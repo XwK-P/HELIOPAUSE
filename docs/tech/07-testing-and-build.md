@@ -1,0 +1,282 @@
+# Testing, build and release
+
+HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone (our guess, not yet budgeted), a decision on how we may use their Mac, a spending limit ($500 a month now, $1,500 later), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented: for a single day during the first experiments (X-14), then regularly from the second gate.
+
+Status: approved by Puyang, 2026-12-25
+
+## 1. Checks come from outside the code
+
+An **oracle** is whatever decides that a result is right.
+
+**Decision.** Whoever writes a piece of code never writes, edits or approves the test that accepts it. **Reason.** In a November 2026 benchmark, AI models' own tests "confirm a misreading instead of exposing it" ([study](https://arxiv.org/pdf/2611.07166)). **Rejected.** Counting the author's own tests; requiring a different model per role, which a build cannot verify. Each role is a separate run of an AI model, possibly the same one.
+
+| Role | Sees | May write |
+|---|---|---|
+| Test author | The simulation or design document | `conformance/`, `oracles/`, `packs/base/scenarios/` |
+| Implementer | Also the code and the failing test | What no other role owns |
+| Reviewer | The document, the change and a running build, not the author's reasons | Nothing |
+| Merge job (a program) | Everything | `baselines/`, `goldens/`, check states, `main` |
+
+Each role has its own GitHub identity, and GitHub refuses its pushes to [other paths](https://raw.githubusercontent.com/github/docs/main/data/reusables/repositories/push-rulesets-overview.md), so splitting work into two changes gains nothing. Changing a tolerance in `docs/simulation/` needs the technical director and a decision record. A number labeled Tuned names the case it was fitted to, which can't also be evidence for that model.
+
+| System | Oracle | Accepted when |
+|---|---|---|
+| Planets, orbits | JPL's DE440 planet positions, read offline with NASA's SPICE toolkit; closed-form orbits; a second integrator | Planets within 1 m; closed forms within 10⁻⁶ ([foundations](../simulation/00-foundations.md) 5, 9) |
+| Time, frames | SPICE; round trips | 1 µs; 0.1 mm in a local scene |
+| Other physics | Test and flight data named in each simulation document | 5% performance, 10% loads and temperatures, 20% peak heating |
+| Contact | Closed-form drops and slides | 5% on distance and peak load (ours) |
+| Whole flights | Published timelines | Event times 2%, velocities 1%, propellant left 2% of load |
+| Failures | Published failure rates | 75 to 125 failures in a fleet sized to expect 100 |
+| Predicted bands | 1,000 flights with new seeds | At each instant checked, a 90% band holds the truth in 87% to 93% |
+
+**One register.** `conformance/register.toml` lists every simulation case (`ORB-V3`) and design check (`REN-10`) with quantity, expected value, tolerance, unit, source, venue and state. The venue says where it runs: design script (evidence made before there was code), component test, headless mission, software graphics or graphics card. Simulation rows are generated from validation tables with those columns. Tests hold no limits of their own.
+
+| State | Meaning | Blocks a merge |
+|---|---|---|
+| Target | The test may fail | No |
+| Passing | Set by the merge job at the first pass | If it ever fails |
+| Documented miss | The simulation document states the true error | If the error grows |
+
+So a failing test can land first. Any backward move needs a decision record.
+
+## 2. The test ladder
+
+A **hash** is a short fingerprint of the whole World. A **seed** fixes a run's random inputs. A **crate** is a separately compiled unit of code.
+
+| Rung | What it shows | When |
+|---|---|---|
+| 1. Unit | Functions do what their author meant | Every change |
+| 2. Property: random inputs against a law | Saves return the same bits. Frame round trips return within 0.1 mm in a local scene, else one part in 10¹⁴ (ours). Mass, momentum and energy, with heat and work, balance within [02](02-simulation-runtime.md)'s limits or the integrator's tolerance | Every change; new seeds nightly |
+| 3. Conformance | Passing ids still pass | Every change, affected crates; all before merge |
+| 4. Repeatability | One hash on every machine in section 3 | Before merge; macOS nightly |
+| 5. Saves | Saving changes nothing (SAV-02); old saves run on ([04](04-saves-and-replay.md)) | Before merge |
+| 6. Scenarios | Procedures fly whole missions | Short before merge; all nightly |
+| 7. Shell | Golden images, checks such as REN-10, and runs of the drawn interface by raw input (TST-19) | 12 views before merge; about 120, and all ids, nightly |
+| 8. Speed | Step cost, frame time, memory | Nightly |
+| 9. Soak | No drift, leaks or save growth | 120 AU probe nightly; 100-year campaign weekly |
+| 10. Feel | It is tense, clear and beautiful | Every milestone |
+
+Rungs 1 to 7 block a merge, images only once calibrated. Every rung blocks a release.
+
+- **No retries.** Two answers from one version are a bug. Each night a random 5% of passing jobs run again; a different hash closes that crate until the technical director reopens it.
+- **Merge limits count work, not seconds**: steps, Procedure instructions, model evaluations. A clock limit at ten times the expected duration only catches hangs and may be retried once.
+
+| Gate | What must exist |
+|---|---|
+| The Stand | Rungs 1 to 4 on Linux, SAV-02, 12 advisory views, nightly Mac and Windows builds; the 120 AU probe from the first week |
+| The Seat | Windows in rung 4, rung 6, blocking images, a real graphics card nightly, a Windows gaming PC bought or rented |
+| The Handover | RUN-11 and RUN-14 (delegated flights) |
+| Orbit and return | All views; weekly campaign and mutation testing, where planted errors must fail a test |
+| First public build | Old-save corpus, crash reports, Steam and release branches, a Windows PC that is always the same one |
+
+Each gate also ends with a headless run of its own content.
+
+## 3. Repeatability
+
+**Fused multiply-add**, a processor instruction, computes a×b+c with one rounding instead of two, which can change the last bit.
+
+| Machine | Build | Threads | Flights | Catches |
+|---|---|---|---|---|
+| Linux x86-64 | Release | 1, 4, 16 | All | Thread order |
+| Same | Release, newer instructions allowed | 4 | All | Fusing by the compiler or by us |
+| Same, emulating a 2008 processor (QEMU `-cpu Nehalem`) | Release | 4 | Short | Libraries that choose a method by processor |
+| Same | Debug | 4 | Short | Optimization |
+| Linux ARM64; Windows x86-64 with Microsoft's toolchain; macOS on Apple silicon (nightly) | Release | 4 | All | Processor, compiler and system |
+
+"All" is a static fire, `mr3-suborbital`, the 120 AU probe and a scenario per existing physics crate; "short" is their first 60 s. Every row also runs each `helio-math` function on 2 million fixed inputs plus edge cases, since flights reach only some.
+
+**Measured here.** Between a real processor and the emulated one, the platform's `sin` differed for 1,422 of 2 million inputs, and two portable libraries, over five functions, for none. Emulated contact physics was about 45 times slower, hence the short flights. `core-math` 1.4.0 compiled for the build machine's own processor and crashed on the older one until `TARGET_CPU` was set, so our builds set it. So far hashes match only on x86-64 Linux and *emulated* ARM64.
+
+A macOS mismatch closes the core to merges until halving the day's changes finds the cause and it is removed.
+
+**Baselines** are the recorded hashes of these flights and of loaded old saves, keyed by content hash. A change that alters one is refused unless labeled "alters results". Then, if every passing id still passes, the merge job records the new hashes and shows the reviewer which flights moved and by how much.
+
+**Core version.** The build computes it from the core's source, locked libraries and compiler version. A replay re-simulates only with the same core version and planet data; its content travels with it (04). **Rejected.** A number raised by hand, which misses code that no flight reaches.
+
+## 4. The `helio` command line
+
+**Decision.** Every test from rung 3 up runs through `helio`, the headless program in [01](01-architecture.md), so one line repeats any failure. **Rejected.** Tests that run only inside the engine.
+
+```
+helio run mr3-suborbital --procedure reference --until splashdown --json
+helio conform ORB-V3 --json            helio conform --all --changed-since main
+helio drive the-stand [--shell]        # commands in, views out, one JSON object per line
+helio dump flight.rec --channels altitude,q --every 0.1s
+helio hash flight.rec --every 60s      helio replay report.bundle --bisect
+helio shot earth-limb-400km            helio compare out/ goldens/ --report sheet.html
+helio content check packs/base         helio soak long-shot --years 100
+```
+
+Standard output carries one JSON object per quantity; standard error carries at most 20 lines per failure, for people. Exit codes: 0 pass or a target's expected failure, 1 failed check, 2 bad input, 3 crash, 4 over the work limit, 5 clock limit. An invented example:
+
+```json
+{"schema":"helio.result.1","check":"ORB-V3","status":"fail","quantity":"position_error",
+ "value":14.2,"limit":10.0,"unit":"m","build":"a41f09c","hash":"9be2…",
+ "repeat":"helio conform ORB-V3 --seed 7"}
+```
+
+Hash results add the first differing tick and object; image results add the worst window's position and both file paths. Document 04 defines `.rec` and `.bundle`.
+
+**Depends on the engine choice.** `helio shot` and `--shell` use the control port (01) of a windowless `helio-game` (Bevy 0.20.1), so `helio` never links the renderer. Under Unreal they would call a rented graphics machine.
+
+## 5. Golden images
+
+A **golden image** is an approved picture of a fixed view, redrawn and compared. Mesa's software Vulkan driver draws it without a graphics card, as in [Bevy's tests](https://raw.githubusercontent.com/bevyengine/bevy/main/.github/workflows/example-run.yml).
+
+**The measure, for every document here.** NVIDIA's FLIP gives an error per pixel. We average it over every 32 × 32 pixel window, stepping 16 pixels, and take the worst. The starting limit is 0.01; a view may set its own. Views are 1280 × 720, or 640 × 360 for the heavy scenes in [03](03-rendering-and-planets.md).
+
+| Change to one picture (true-size Earth, 40 m craft), measured here | Average | Worst window |
+|---|---|---|
+| Newer processor instructions off | 0.00003 | 0.0006 |
+| 3 × 3 pixels of the lit craft blacked out | 0.00001 | 0.009 to 0.012 |
+| 4 × 4 pixels blacked out | 0.00002 | 0.016 to 0.017 |
+| 42 × 115 pixel black rectangle over the engine | 0.0005 | 0.21 |
+| Everything 1/255 brighter | 0.026 | 0.039 |
+| Whole picture moved one pixel | 0.004 to 0.015 | 0.09 to 0.20 |
+
+The measure detects change and does not judge it: a harmless one-pixel shift scores like a missing part. Missing features under about 4 × 4 pixels, or dark on dark, pass, so geometry checks in [06](06-content-and-assets.md) prove small parts. **Rejected.** The picture average; separate 64-pixel tiles, which missed some 8 × 8 patches; a vision model as judge (06).
+
+- **Status.** Advisory until the seeded-defect calibration in 06 passes on our full renderer. Then a change over the limit waits until the reviewer or technical director, never its author, approves a before-and-after sheet.
+- **Pinned drawing.** Rented machines have different processors, so we pin Mesa, fonts and the lowest instruction level (`GALLIUM_OVERRIDE_CPU_CAPS=sse4.1`). Repeat runs on one machine were identical even unpinned. The price, under heavy load at 1920 × 1080: 9.6 s a frame instead of 3.3 to 3.9, and 148 s to a saved picture instead of 55 to 70. `LP_NATIVE_VECTOR_WIDTH=128` crashed the renderer.
+- **Capture.** With exposure and simulation time frozen, the shell waits until no shader, tile or mesh work is pending, then draws four frames and saves the last.
+- **Time.** We budget 50 s a view, about 12 s a frame. This simple scene should take 2.4 s at 1280 × 720 (0.9 s measured unpinned).
+
+Frame time, stutter, Metal, driver faults and beauty need section 6. **Depends on the engine choice.** We found no working report of Unreal 5 on software Vulkan; it would need rented graphics machines.
+
+## 6. Real hardware and people
+
+| Machine | Good for | Not for |
+|---|---|---|
+| Rented Linux, Tesla T4 | A real driver | Frame rates: an old data-center card |
+| Rented Mac | Apple silicon hashes, Metal errors | Frame rates: its virtual graphics device lacks [mesh shaders](https://raw.githubusercontent.com/gfx-rs/wgpu/trunk/wgpu-hal/src/metal/adapter.rs) |
+| Windows gaming PC (none yet) | Players' frame rates | Metal |
+| Windows 10 machine (none yet; GitHub's price list has none) | Showing that the nightly build still starts there, until Puyang decides on Windows 10 (PLT-01) | Frame rates |
+| Puyang's Mac mini (M6, 16 GB) | Metal frame rates, feel, the 10 GB memory limit | Unattended work; battery and laptop heat |
+
+**Frame-time gate.** A benchmark mode in `helio-game` replays recorded flights. From Orbit and return, a gate or release is blocked if it misses a budget in [08](08-platforms-and-performance.md) on a rented or bought gaming PC (PLT-05). Until then we gate on counts: draw calls, tiles, bytes uploaded, pipelines created, core work. The first public build needs a PC that is always the same one. From then on a release is also blocked if its median of three runs is slower than the last release by over three times that PC's measured spread.
+
+**Puyang's Mac.** By default Puyang opens the nightly build, runs the benchmark with one button and sends back the result. Registering the Mac as a build machine is optional and off. Untrusted code can take over such machines ([GitHub](https://raw.githubusercontent.com/github/docs/main/content/actions/reference/security/secure-use.md)), so it would need a separate account without administrator rights or personal files, merged code only, no signing keys, and an off switch.
+
+**Signing.** macOS blocks downloaded apps that Apple has not scanned, or notarized, [until the user overrides it](https://support.apple.com/en-us/102445). So nightly builds are notarized and signed with their own certificate ([Apple allows five](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/)), usable only by the job on `main`. The release certificate works only from a release tag.
+
+**People.** At each milestone Puyang plays a fixed list of moments and newcomers test the teaching. A session is never waived. Nobody has yet been asked to find those newcomers, which the game design calls its largest gap (13.2).
+
+## 7. Build servers and cost
+
+**Decision.** GitHub Actions, private repository, Team plan, the cheapest with 4-core and graphics machines and path rules. **Rejected.** GitHub's merge queue, which on private repositories needs the Enterprise plan.
+
+**Our merge job** handles one batch at a time:
+
+1. Combine up to four approved changes with current `main` and run all merge jobs in parallel.
+2. If all pass, move `main` to exactly the tested state.
+3. If any fails, split the batch and test each half on the newest `main`. A change that fails alone goes back to its author.
+
+Prices are GitHub's on 2026-12-25. Minutes are our estimates, builds included. A **lane** is a set of jobs started together.
+
+| Lane | Billed minutes | Cost |
+|---|---|---|
+| Check, per change | Linux 4-core: build 4, rungs 1 to 3: 1 + 3 + 4 = 12 × $0.012 | $0.144 |
+| Merge: tests | Linux 4-core: build 4, rungs 1, 2, 3, 5, 6: 1 + 3 + 6 + 2 + 4 = 20 × $0.012 | $0.240 |
+| Merge: repeatability | Linux 12 × $0.012; ARM 8 × $0.008; Windows 15 × $0.022 | $0.538 |
+| Merge: shell | Linux 4-core: build 4, views 10, other checks 4 = 18 × $0.012 | $0.216 |
+| **One merge run** | Longest job 20 | **$0.994** |
+| Nightly, The Stand | Linux 4-core 60 × $0.012; macOS 20 × $0.062; Windows 20 × $0.022 | $2.40 |
+| Nightly, full | Linux 8-core 60 × $0.022, 4-core 250 × $0.012; macOS 40 × $0.062; Windows 40 × $0.022; Tesla T4 20 × $0.052 | $8.72 |
+| Weekly | Campaign 300 × $0.012; mutation testing 300 × $0.022 | $10.20 |
+| Release candidate | macOS, Windows, Linux, 60 each | $5.76 |
+
+| Per month | The Stand: 300 changes, 2 per batch, no Windows in merges | Full pipeline: 900 changes, 4 per batch |
+|---|---|---|
+| Check, twice per change | 600 × $0.144 = $86 | 1,800 × $0.144 = $259 |
+| Merge, if 1 change in 20 fails (our guess) | 179 runs × $0.664 = $119 | 396 runs × $0.994 = $394 |
+| Nightly, 30 | $72 | $262 |
+| Weekly; two candidates | | $41 + $12 |
+| Storage | $1 | $6 |
+| One seat, less $18 included use | −$14 | −$14 |
+| **Total** | **about $260** | **about $960** |
+
+The weekly campaign is the reference playthrough of section 10 once that exists. In 300 minutes on four cores we expect about 1,200 powered flights at our goal cost per vehicle ([02](02-simulation-runtime.md), section 15), or a century of 100 coasting craft in about 200 minutes, so the playthrough must keep a modest fleet.
+
+The real figure could be half or double, and excludes the AI models' own cost. We propose a limit of $500 a month now and $1,500 from Orbit and return. The Seat and The Handover fall between the two columns. With 300 changes, Windows in merges and the full nightly run they could cost up to about $515, so we ask Puyang again before The Seat. Rented gaming PCs, and graphics machines for X-01, are not in this table. Reaching it stops merges, so a warning comes at 75%.
+
+## 8. Repository, storage and build times
+
+```
+crates/        helio-*, sim-*, shell crates, and the programs helio and helio-game
+packs/base/    the game's content as text, with the license manifest
+conformance/   the register, acceptance tests and view list
+oracles/       scripts, addresses and checksums of reference data
+baselines/     recorded hashes            goldens/   approved images
+corpus/        old saves and bug reports kept as tests, by checksum
+docs/          simulation/, design/, tech/, decisions/
+third_party/   pinned patches to other people's code
+xtask/         "verify", "verify --fast" and "fetch"
+```
+
+- **Large files.** GitHub refuses files over 100 MiB in ordinary Git, and [DE440](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/) is 114 MB. `xtask fetch` downloads oracles and corpus files by checksum from release attachments, whose total size is unlimited. Images use Git's large-file storage (250 GiB included). Corpus saves are at most 5 MB (our limit), except one century-long campaign.
+- **Compiled libraries.** A first build of Bevy 0.20.1 took 46 processor-minutes and 1.9 GB here; a one-file change took 6 s. So a nightly job builds one archive per compiler, lock file, options and platform, unpacked at the same path everywhere, for lanes and authors to fetch. A change of library or compiler builds from nothing and is exempt from the 12-minute check.
+- **Targets.** `verify --fast` (rung 1, samples of 2 and 3) in 2 minutes, a physics edit to a result in 20 s, a shell edit to a running program in 30 s. Development builds link Bevy dynamically; untried on Windows.
+
+## 9. Known weaknesses of AI authors
+
+| Evidence | Rule |
+|---|---|
+| Best model finished 18.5% of 69 long tasks ([study](https://arxiv.org/pdf/2611.07166)) | One task is one mergeable step, never started on a failing base |
+| In 52% of failed steps the model claimed completion and named no problem (same study) | Only the merge job closes a task. Milestones are lists of ids, compared by script |
+| Best score 37% on art in a game-building test ([study](https://arxiv.org/pdf/2606.17861)) | Measured data and physical light over invented art |
+| Best model resolved 14% of changes to very large systems ([study](https://arxiv.org/abs/2609.37143)) | Small crates, each with a one-page `SPEC.md` naming its governing document |
+| Structure worsened in 77% of runs ([study](https://arxiv.org/abs/2603.24755)); feeding complexity numbers back helped ([study](https://arxiv.org/abs/2611.23817)) | Size limits and cleanup |
+
+- **Size** (our starting values). At most 60 lines and a complexity score of 15 per function, 800 lines per file, 10,000 per crate. A crate over that, or over 30 s for a clean debug build on the 4-core machine, is split into `<crate>-<part>`.
+- **Cleanup.** A weekly task simplifies code; the total over the limits may not rise from week to week.
+- **Libraries.** Exact versions, adopted once 14 days old unless they fix a security hole. A new one needs a page in `docs/decisions/`.
+- **Depends on the engine choice.** Bevy's last three releases came three to five months apart with 70 to 120 migration items each (our count). We upgrade at most once between our releases. Bevy accepts [no AI-authored commits](https://bevy.org/learn/contribute/policies/ai/), so our fixes live in `third_party/`, each with a test. Under Unreal we would stay on 5.9.
+
+## 10. Releases
+
+- **One main line.** Changes live at most two days. One that fails nightly is removed first and studied after.
+- **Who ships.** Only Puyang's account can create a release tag, after rungs 8 to 10 pass and the release's scenario list completes headlessly. The test author writes its Procedures, judged by published flight figures. For the first slice the list is the three gates and the 120 AU probe; from the first public build it is the whole game, static fire to the heliopause crossing, through the commands a player uses ([game design](../design/game-design-document.md) 10.1).
+- **Reference bookmarks.** That playthrough also writes the starting points for later eras that each release ships (game design 6.9), about 55 MB each. It is made again for every release, so a shipped bookmark never needs converting. A physics change that breaks its Procedures must repair them.
+- **From the first public build.** Release branches take fixes only. Steam's `nightly` and `candidate` branches need passwords; `previous` keeps the last release.
+- **After release.** Crash reports (04) join the corpus with their fix. If campaigns are lost, our target is the previous build back in 24 hours and a fix in 3 days. Usage data is opt-in and holds no names, account ids, paths or typed text.
+
+## Acceptance checks
+
+| Id | Check |
+|---|---|
+| TST-01 | A push to a path its identity may not write is refused, even if it touches nothing else. So is a change approved by the identity that wrote it. |
+| TST-02 | Every check id in the documents is in the register. An unknown id, or a limit written inside a conformance test, fails the build. |
+| TST-03 | Every row of section 3 gives the same hashes and `helio-math` bits. |
+| TST-04 | An unlabeled change that alters a baseline is refused. Changing core source, the lock file or the compiler changes the core version; changing only `packs/base` doesn't. |
+| TST-05 | Every corpus save meets SAV-09 and runs a simulated day without a fault; reloading halfway gives the same final hash. |
+| TST-06 | `helio` returns the documented exit code for each outcome in section 4. |
+| TST-07 | For rungs 2 to 6, the `repeat` command gives the same value and hash on a second machine. |
+| TST-08 | Drawing the view list twice with the same machine image and instruction level gives identical pixels. |
+| TST-09 | Blacking out 4 × 4 lit pixels of a craft exceeds the image limit; redrawing the unchanged scene doesn't. |
+| TST-10 | A case that a number was tuned to, listed as evidence for that model, fails the build. |
+| TST-11 | With libraries ready, on the 4-core Linux machine, `verify --fast` takes at most 2 minutes, and 95 of the last 100 batches that passed first time took under 30 minutes. |
+| TST-12 | A library with a disallowed license, a known vulnerability or no decision record fails the build. |
+| TST-13 | No job from an unmerged change can run on a machine we registered ourselves. |
+| TST-14 | A failing "passing" id blocks a merge, a failing "target" doesn't, and a target that passes becomes "passing". |
+| TST-15 | In a two-hour scripted session without Steam or consent, the game opens no socket. |
+| TST-16 | A release tag can't be built until its scenario list completes headlessly. From the first public build that includes one campaign from static fire to crossing, and every shipped bookmark opens and runs a simulated year. |
+| TST-17 | macOS's own assessment tool accepts the nightly build on a fresh Mac. |
+| TST-18 | A clean clone and one `xtask fetch` reproduce every oracle and corpus file by checksum. |
+| TST-19 | Every night from The Seat, and before each release, automated runs with mouse and keyboard alone, and with a gamepad alone, reach every control that PLT-08 ([08](08-platforms-and-performance.md)) covers by then, at each text size. No text is cut off or covered. |
+
+## Open questions
+
+| Question | Who decides |
+|---|---|
+| Are the Team plan, the spending limits, the Apple membership and a bought or rented Windows PC acceptable? | Puyang |
+| May Puyang's Mac be used, and in which of the two ways? | Puyang |
+| Do hashes match on real Apple silicon and Windows? | [First experiments](09-risks-and-first-experiments.md) |
+| Are pinned pictures identical on two processor models, and how long does a real view take? | First experiments |
+| Can our cloud machines push under one identity per role? If not, the technical director approves protected paths. | Technical director, first week |
+| Does the data collection meet privacy law where we sell? | Puyang, with a lawyer |
+
+## Sources
+
+- GitHub [machine prices](https://raw.githubusercontent.com/github/docs/main/content/billing/reference/actions-runner-pricing.md), [storage prices and included use](https://raw.githubusercontent.com/github/docs/main/content/billing/concepts/product-billing/github-actions.md), [merge queue plans](https://raw.githubusercontent.com/github/docs/main/data/reusables/gated-features/merge-queue.md), [path rule plans](https://raw.githubusercontent.com/github/docs/main/data/reusables/gated-features/repo-rules.md), [file limits](https://raw.githubusercontent.com/github/docs/main/data/variables/large_files.yml), [release attachments](https://raw.githubusercontent.com/github/docs/main/content/repositories/releasing-projects-on-github/about-releases.md). The $4 seat is from [a third-party listing](https://costbench.com/software/developer-tools/github/).
+- [Apple membership](https://developer.apple.com/support/enrollment/), [FLIP](https://raw.githubusercontent.com/NVlabs/flip/main/README.md), [core-math](https://raw.githubusercontent.com/jdh8/core-math/main/README.md), [Bevy migration guides](https://bevy.org/learn/migration-guides/0-19-to-0-20/), [Steam branches](https://partner.steamgames.com/doc/store/application/builds).
+- Measured here: 4 virtual cores, Intel Xeon 2.8 GHz, no graphics card, shared with other work; Bevy 0.20.1, Mesa 25.2.8. Treat times as ±50%. Pixel and hash comparisons do not depend on load.
