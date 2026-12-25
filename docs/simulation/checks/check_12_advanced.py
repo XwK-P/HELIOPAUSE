@@ -1,7 +1,7 @@
 """Evidence for docs/simulation/12-advanced-propulsion-and-deep-space.md.
 
 This is design evidence, not game code, and nothing in the game may import it.
-It implements the equations of document 12 (identifiers ADV-M1 to ADV-M12),
+It implements the equations of document 12 (identifiers ADV-M1 to ADV-M16),
 reproduces every worked number in the document and runs every validation case
 marked "checked" (ADV-V..). Python standard library, numpy and scipy only.
 """
@@ -60,22 +60,29 @@ for a in (50, 300, 3000):
             w = wopt(x*vc, vc); r.append(f"dv {x*vc/1e3:5.0f}: w {w/1e3:5.0f}, payload {payload(x*vc, w, vc):.2f}")
         info(f"alpha {a:5d} W/kg, burn {tau} y: vc {vc/1e3:5.0f} km/s; " + "; ".join(r))
 def T_var(D, alpha, lam, k): return (k * D*D / (2*alpha*(1 - math.sqrt(lam))**2))**(1/3)   # k=3 flyby, 12 stop
-def T_const(D, alpha, lam, kt=0.0, n=160):
-    "shortest flyby time with one exhaust speed, best burn and coast split; returns T, w, R, burn, vf"
+def T_const(D, alpha, lam, kt=0.0, n=160, wl=0.0):
+    "shortest flyby time with one exhaust speed, best burn and coast split; wl = speed that carries the ionization loss (ADV-M5); returns T, w, R, burn, vf"
     best = None
     for R in np.linspace(1.05, 1/(lam+0.02), n):
         mp = 1 - 1/R; mps = 1 - lam - mp*(1+kt)
         if mps <= 0: continue
         g = 1 - math.log(R)/(R-1)
         def T(lw):
-            w = math.exp(lw); tb = mp*w*w/(2*alpha*mps); Db = w*tb*g
+            w = math.exp(lw); tb = mp*(w*w + wl*wl)/(2*alpha*mps); Db = w*tb*g
             if Db > D: return 1e30
             return tb + (D - Db)/(w*math.log(R))
         wmax = (D*2*alpha*mps/(mp*g))**(1/3)
+        if wl:      # root of w (w^2 + wl^2) = wmax^3
+            a_, b_ = 0.0, wmax
+            for _ in range(60):
+                m_ = 0.5*(a_+b_)
+                if m_*(m_*m_ + wl*wl) < wmax**3: a_ = m_
+                else: b_ = m_
+            wmax = a_
         lw = golden(T, math.log(wmax*0.05), math.log(wmax*(1-1e-9)), 60)
         t = T(lw)
         if best is None or t < best[0]:
-            w = math.exp(lw); best = (t, w, R, mp*w*w/(2*alpha*mps), w*math.log(R))
+            w = math.exp(lw); best = (t, w, R, mp*(w*w + wl*wl)/(2*alpha*mps), w*math.log(R))
     return best
 # numerical proof of the closed form: variable exhaust speed, a(t) = a0 (1 - t/T)
 D, al, lam = 120*AU, 300.0, 0.25
@@ -97,6 +104,18 @@ for k, (T, s) in RAD.items():
     info(f"{k:34s} {q2(T)/1e3:7.1f} kW/m2, {q2(T)/s/1e3:6.1f} kW/kg; 1 GW needs {1e9/q2(T):8.0f} m2, {1e9/q2(T)*s/1e3:6.0f} t")
 
 info(f"40 TW of jet power with 1% of it as waste heat: {4e11/q2(1000)/1e6:.1f} km2 of panels at 1,000 K, {4e11/q2(1800)/1e6:.2f} km2 at 1,800 K")
+def sublime(T, A=716700.0, S=152.4, M=0.012011):
+    "carbon lost by a hot panel in kg per m2 of one face per second; single atoms only, evaporation coefficient 1"
+    return 1e5*math.exp(-(A - S*T)/(8.314462618*T))*math.sqrt(M/(2*math.pi*8.314462618*T))
+def plith(T): "vapor pressure of lithium, bar, from its boiling point and heat of vaporization"; return math.exp(147000/8.314462618*(1/1615 - 1/T))
+for T in (1500, 1600, 1800, 2000, 2100, 2200, 2400):
+    info(f"{T} K panel: {q2(T)/1e3:5.0f} kW/m2 from both faces, carbon loss in 5 years {sublime(T)*5*YR:9.2g} kg/m2 per face, lithium at {plith(T):.1f} bar; a surface that sees 1% of the view gets {0.01*q2(T)/2/1e3:.1f} kW/m2")
+lo, hi = 1500., 2600.
+for _ in range(50):
+    m = 0.5*(lo+hi)
+    if sublime(m)*5*YR < 0.1: lo = m
+    else: hi = m
+info(f"hottest carbon panel that loses 0.1 kg/m2 per face in 5 years: {lo:.0f} K")
 case("ADV-V4h", "Discovery II radiator, 1,119 MW at 1,325 K (m2 of panel)", 1119e6/q2(1325), 4070, 0.10, "m2")
 
 # =============================================================== ADV-M2
@@ -166,23 +185,25 @@ for f, r, T in (('DT',1,20),('DD',0,50),('DD',0,70),('DHe3',1,50),('DHe3',1,70),
 # =============================================================== ADV-M3
 head("ADV-M3 steady (magnetic) fusion drive")
 PRE = {   # Conservative, Nominal, Optimistic
- 'C': dict(Q=20., bmax=0.3, Bmax=8.,  qw=1e6,  eta_d=0.4, Thot=1150., Tl=500.,  sl=7., fC=0.55, Th=1000., sh=5.,  kc=8e-3,  kd=2e-3,  eB=12e3,  kap=0.05, eta_dc=0.5, eta_n=0.7, kstr=0.20, fb=0.05, ksyn=0.01, peak=1.0),
- 'N': dict(Q=40., bmax=0.5, Bmax=12., qw=5e6,  eta_d=0.5, Thot=1500., Tl=800.,  sl=5., fC=0.55, Th=1300., sh=12., kc=2e-3,  kd=5e-4,  eB=50e3,  kap=0.03, eta_dc=0.7, eta_n=0.8, kstr=0.15, fb=0.10, ksyn=0.01, peak=1.5),
- 'O': dict(Q=75., bmax=0.8, Bmax=15., qw=5e6,  eta_d=0.6, Thot=2000., Tl=1000., sl=5., fC=0.60, Th=1800., sh=6.,  kc=1e-3,  kd=2.5e-4, eB=100e3, kap=0.02, eta_dc=0.8, eta_n=0.8, kstr=0.15, fb=0.20, ksyn=0.01, peak=3.2)}
+ 'C': dict(Q=20., bmax=0.3, Bmax=8.,  qw=1e6,  eta_d=0.4, Thot=1150., Tl=500.,  sl=7., fC=0.55, Th=1000., sh=5.,  kc=8e-3,  kd=2e-3,  eB=12e3,  kap=0.05, eta_dc=0.5, eta_n=0.7, kstr=0.20, fb=0.05, ksyn=0.01, peak=1.0, qn=2.5e6, dpa=20.),
+ 'N': dict(Q=40., bmax=0.5, Bmax=12., qw=5e6,  eta_d=0.5, Thot=1500., Tl=800.,  sl=5., fC=0.55, Th=1300., sh=12., kc=2e-3,  kd=5e-4,  eB=50e3,  kap=0.03, eta_dc=0.7, eta_n=0.8, kstr=0.15, fb=0.10, ksyn=0.01, peak=1.5, qn=5e6, dpa=50.),
+ 'O': dict(Q=75., bmax=0.8, Bmax=15., qw=5e6,  eta_d=0.6, Thot=2000., Tl=1000., sl=5., fC=0.60, Th=1800., sh=6.,  kc=1e-3,  kd=2.5e-4, eB=100e3, kap=0.02, eta_dc=0.8, eta_n=0.8, kstr=0.15, fb=0.20, ksyn=0.01, peak=3.2, qn=10e6, dpa=100.)}
 LAM, KF, FLUMAX, LIFE = 16.0, 1.3, 3e22, 5*YR
+SDPA = 7e-25   # displacements per atom for one neutron per m2, steel, Tuned (about 10 per MW year/m2 at 14 MeV)
 def steady(f, Pf, p, T, r=1.0, bT=0.5, show=False, **over):
     p = dict(p); p.update(over); PEAK = p['peak']
     ch, nu, ne, Z, mb, En = plasma(f, T, r, bT); tot = ch + nu; fn = nu/tot
     fbr = brem(ne, T, Z)/tot/PEAK
     B = p['Bmax']; a = 0.1
-    # size: smallest radius that keeps the wall below its heat limit and beta below its limit (12 fixed passes)
+    # size: smallest radius that keeps the wall below its heat and neutron limits and beta below its limit (12 fixed passes)
     for _ in range(12):
         pd = Pf/(math.pi*a*a*LAM*a); ni = math.sqrt(pd/(PEAK*tot)); press = ni*(1+ne)*T*KEV
         fsy = 4*SIGT*C*(p['Bmax']**2/(2*MU0))*(T/511)*(1+T/204)*ne*ni*p['ksyn']*(B/p['Bmax'])**2/pd
         fx = fbr + fsy; Pd = Pf/p['Q']; Ppl = Pf*(1-fn-fx) + Pd
         aw = math.sqrt((fx*Pf + p['kap']*Ppl)/(p['qw']*2*math.pi*LAM))
         ab = a*(2*MU0*press/(p['bmax']*p['Bmax']**2))**(2/3)
-        a = max(aw, ab)
+        an = math.sqrt(fn*Pf/(p['qn']*2*math.pi*LAM))
+        a = max(aw, ab, an)
         pd = Pf/(math.pi*a**3*LAM); press = math.sqrt(pd/(PEAK*tot))*(1+ne)*T*KEV
         B = min(p['Bmax'], math.sqrt(2*MU0*press/p['bmax']))
     L = LAM*a; V = math.pi*a*a*L; A = 2*math.pi*a*L
@@ -207,15 +228,31 @@ def steady(f, Pf, p, T, r=1.0, bT=0.5, show=False, **over):
     W = 1.5*press*V; loss = Pf*(1-fn-fx) + Pd; tau = W/loss
     ni = math.sqrt(pd/(PEAK*tot)); trip = ne*ni*T*tau
     mf = Pf/(tot/mb*p['fb']); wmax = math.sqrt(2*Pj/mf)
-    o = dict(Pj=Pj, m=mt, alpha=Pj/mt, a=a, B=B, L=L, fn=fn, fx=fx, Pe=Pe, heat=Hhot+Hcold, tau=tau, trip=trip, bohm=tau/(16*B*a*a/(T*1e3)), wmax=wmax, W=W, EB=EB, mf=mf, parts=m, dec=dec, Pn=Pn, En=En, area=Hhot/q2(p['Th'])+Hcold/q2(p['Tl']), Pg=Pg)
+    o = dict(Pj=Pj, m=mt, alpha=Pj/mt, a=a, B=B, L=L, fn=fn, fx=fx, Pe=Pe, heat=Hhot+Hcold, tau=tau, trip=trip, bohm=tau/(16*B*a*a/(T*1e3)), wmax=wmax, W=W, EB=EB, mf=mf, parts=m, dec=dec, Pn=Pn, En=En, area=Hhot/q2(p['Th'])+Hcold/q2(p['Tl']), Pg=Pg, by='heat' if a == aw else 'pressure' if a == ab else 'neutrons', qw=(fx*Pf+p['kap']*Ppl)/A, qn=Pn/A, dpay=Pn/A/(En*MEV)*YR*SDPA if Pn > 0 else 0.0)
+    o['wall'] = p['dpa']/o['dpay'] if o['dpay'] else 1e9; o['Hhot'], o['Hcold'], o['Ppl'], o['eth'], o['Qc'], o['Pcry'] = Hhot, Hcold, Ppl, eth, Qc, Pcry
     if show:
         info(f"{f:5s} {T:3.0f} keV, fusion {Pf/1e6:6.0f} MW: jet {Pj/1e6:6.0f} MW, a {a:.2f} m, L {L:.0f} m, B {B:.1f} T, neutrons {fn:.3f}, X-rays {fx:.3f}, electric {Pe/1e6:.0f} MW, waste heat {(Hhot+Hcold)/1e6:.0f} MW, panels {o['area']:.0f} m2")
-        info(f"      tonnes: " + ", ".join(f"{k} {v/1e3:.1f}" for k, v in m.items()) + f"; total {mt/1e3:.0f}; alpha {Pj/mt:.0f} W/kg; top exhaust speed {wmax/1e3:.0f} km/s; tau {tau:.2f} s = {o['bohm']:.0f} Bohm times; n tau T {trip:.1e}; coil energy {EB/1e9:.2f} GJ; plasma {W/1e6:.0f} MJ; shield {dec:.1f} decades")
+        info(f"      tonnes: " + ", ".join(f"{k} {v/1e3:.1f}" for k, v in m.items()) + f"; total {mt/1e3:.0f}; alpha {Pj/mt:.0f} W/kg; top exhaust speed {wmax/1e3:.0f} km/s; tau {tau:.2f} s = {o['bohm']:.0f} Bohm times; n tau T {trip:.1e}; coil energy {EB/1e9:.2f} GJ; plasma {W/1e6:.0f} MJ; shield {dec:.1f} decades; size set by {o['by']}; wall load {o['qw']/1e6:.1f} MW/m2 of heat and {o['qn']/1e6:.2f} of neutrons, {o['dpay']:.1f} displacements a year, wall lasts {o['wall']:.1f} full-power years")
     return o
 for k in 'CNO':
     print("       preset", k)
     for f, T in (('DHe3', 70), ('DT', 20), ('DD', 50)):
         for Pf in ((3e8, 2.5e9, 8e9) if f == 'DHe3' else (2.5e9,)): steady(f, Pf, PRE[k], T, show=True)
+for Th, sh in ((1300., 12.), (1500., 6.), (1800., 6.), (2000., 6.)):
+    o = steady('DHe3', 2.5e9, PRE['N'], 70, Th=Th, sh=sh); info(f"nominal drive with its hot radiator at {Th:.0f} K and {sh:.0f} kg/m2: hot panels {o['parts']['hotrad']/1e3:.1f} t, {o['alpha']:.0f} W/kg")
+o = steady('DHe3', 2.5e9, PRE['N'], 70, Tl=1000., sl=5.); info(f"nominal drive with its cold loop at 1,000 K instead of 800: cold panels {o['parts']['coldrad']/1e3:.1f} t, {o['alpha']:.0f} W/kg")
+o = steady('DHe3', 2.5e9, PRE['N'], 70, kc=1e-3, kd=2.5e-4); info(f"nominal drive with electrical equipment at half the mass: {o['alpha']:.0f} W/kg")
+for q in (10., 20., 40., 80., 160.):
+    o = steady('DHe3', 2.5e9, PRE['N'], 70, Q=q); info(f"nominal drive with a plasma gain of {q:.0f}: jet {o['Pj']/1e6:.0f} MW, {o['m']/1e3:.0f} t, {o['alpha']:.0f} W/kg, n tau T {o['trip']:.1e}")
+o = steady('DHe3', 2.5e9, PRE['N'], 70); info(f"nominal power flow, MW: plasma {o['Ppl']/1e6:.0f}, X-rays and radio {o['fx']*2500:.0f}, neutrons {o['Pn']/1e6:.0f}, electric {o['Pe']/1e6:.0f} of which cooling {o['Pcry']/1e6:.1f}, heat into turbines {o['Qc']/1e6:.0f} at efficiency {o['eth']:.3f}, plasma power into direct conversion {o['Pg']/1e6:.0f}, hot heat {o['Hhot']/1e6:.0f}, cold heat {o['Hcold']/1e6:.0f}")
+def throttled(o, p, Pf, x):
+    "steady drive at a fraction x of its fusion power with driver, coolers and converters unchanged"
+    Ppl = x*(o['Ppl'] - Pf/p['Q']) + Pf/p['Q']; Hh = 1.1*x*o['Pn'] + x*o['fx']*Pf + p['kap']*Ppl
+    Qc = min(Hh, o['Pe']/o['eth']); Pg = (o['Pe'] - o['eth']*Qc)/p['eta_dc']
+    return p['eta_n']*(Ppl*(1 - p['kap']) - Pg), Hh, Qc
+for x in (1.0, 0.8, 0.6, 0.5, 0.4):
+    a = throttled(o, PRE['N'], 2.5e9, x); info(f"nominal drive throttled to {x:.1f}: jet {a[0]/1e6:.0f} MW, wall and blanket heat {a[1]/1e6:.0f} MW, into turbines {a[2]/1e6:.0f} MW")
+info(f"first wall 5 mm of steel without coolant under 5 MW/m2 warms {5e6/(7800*600*0.005):.0f} K a second")
 # energy closure and the published plasma of Discovery II
 for k in 'CNO':
     o = steady('DHe3', 2.5e9, PRE[k], 70); pin = 2.5e9 + 0.1*o['Pn']; pout = o['heat'] + o['Pj']/PRE[k]['eta_n']
@@ -238,7 +275,7 @@ for k in 'CNO':
     o = steady('DHe3', hi, PRE[k], 70); info(f"{k}: smallest D-He3 drive within {NB[k]:.0f} Bohm times: fusion {hi/1e9:.2f} GW, jet {o['Pj']/1e9:.2f} GW, {o['m']/1e3:.0f} t, {o['alpha']:.0f} W/kg")
 
 head("ADV-M4 pulsed (inertial and magneto-inertial) fusion drive")
-PUL = {'C': dict(G=50., om=0.15, ecap=1e3, fxp=0.20, ret=0.10), 'N': dict(G=100., om=0.05, ecap=5e3, fxp=0.15, ret=0.20), 'O': dict(G=200., om=0.02, ecap=30e3, fxp=0.10, ret=0.30)}
+PUL = {'C': dict(G=50., om=0.15, ecap=1e3, fxp=0.20, ret=0.10, eta_n=0.32), 'N': dict(G=100., om=0.05, ecap=5e3, fxp=0.15, ret=0.20, eta_n=0.42), 'O': dict(G=200., om=0.02, ecap=30e3, fxp=0.10, ret=0.30, eta_n=0.65)}   # 0.32 is VISTA's own figure and 0.42 Hyde's [published]; 0.65 is assumed
 GF = {'DT': 1.0, 'DD': 0.25, 'DHe3': 0.25, 'pB': 0.0}    # gain of other fuels at the same driver energy, Tuned
 def pulsed(f, Ed, rate, p, u, r=1.0, T=70, show=False, tag="", **over):
     p = dict(p); p.update(u); p.update(over)
@@ -353,6 +390,15 @@ head("ADV-M9 burns close to the Sun")
 def oberth(rp, dv): ve = math.sqrt(2*MU/rp); return math.sqrt((ve+dv)**2 - ve**2), ve
 for rs in (3, 5, 10, 20):
     info(f"perihelion {rs} solar radii (escape {oberth(rs*RSUN,0)[1]/1e3:.0f} km/s, {math.sqrt(1)*S0*(AU/(rs*RSUN))**2/1e6:.2f} MW/m2): " + "; ".join(f"{d/1e3:.0f} km/s burn gives {oberth(rs*RSUN,d)[0]/AUYR:.1f} au/y" for d in (1e3, 3e3, 5e3, 10e3)))
+for rs in (3, 5, 7, 10):
+    qs = S0*(AU/(rs*RSUN))**2; Ts = (qs/SB)**0.25; th = 2*math.sqrt(2*(rs*RSUN)**3/MU)*(4/3)
+    info(f"black carbon shield facing the Sun at {rs} solar radii, radiating from its face only: {Ts:.0f} K, loses {sublime(Ts)*3600:.2g} kg/m2 an hour; a parabolic pass is within twice that distance for {th/3600:.1f} h")
+lo, hi = 3.0, 10.0
+for _ in range(50):
+    rs = 0.5*(lo+hi); Ts = (S0*(AU/(rs*RSUN))**2/SB)**0.25
+    if sublime(Ts)*2*math.sqrt(2*(rs*RSUN)**3/MU)*(4/3) > 5: lo = rs
+    else: hi = rs
+info(f"closest pass that costs a black carbon shield under 5 kg/m2: {hi:.1f} solar radii")
 info(f"for 3 km/s at 5 solar radii: {oberth(5*RSUN,3e3)[0]/1e3:.1f} km/s")
 def visviva(r, a): return math.sqrt(MU*(2/r - 1/a))
 aP = AU*(88.0*DAY/ (2*math.pi*math.sqrt(AU**3/MU)))**(2/3)
@@ -370,16 +416,32 @@ for nm, v in (("Voyager 1, 3.57 au/y", 3.57), ("chemical, Jupiter flyby, 7", 7.0
 for k, a in AL.items():
     r = []
     for D in (120, 550, 1000):
-        tc = T_const(D*AU, a, 0.25); r.append(f"{D} au: {fly(D*AU,a):.1f} y best, {tc[0]/YR:.1f} y constant (w {tc[1]/1e3:.0f}, burn {tc[3]/YR:.1f} y, final {tc[4]/AUYR:.0f} au/y = {tc[4]/C:.4f} c), stop {fly(D*AU,a,12):.1f} y")
+        tc = T_const(D*AU, a, 0.25, wl=0.0 if k == 'NEP' else WL); r.append(f"{D} au: {fly(D*AU,a):.1f} y best, {tc[0]/YR:.1f} y constant (w {tc[1]/1e3:.0f}, burn {tc[3]/YR:.1f} y, final {tc[4]/AUYR:.0f} au/y = {tc[4]/C:.4f} c), stop {fly(D*AU,a,12):.1f} y")
     info(f"{k:4s} {a:6.0f} W/kg | " + " | ".join(r))
 for k, a in AL.items():
     for D in (120, 550):
-        t, w, R, tb, vf = T_const(D*AU, a, 0.25); mp = 1-1/R; mps = 1-0.25-mp; acc0 = 2*a*mps/w
+        wl = 0.0 if k == 'NEP' else WL; t, w, R, tb, vf = T_const(D*AU, a, 0.25, wl=wl); mp = 1-1/R; mps = 1-0.25-mp; acc0 = 2*a*mps*w/(w*w + wl*wl)
         info(f"{k:4s} {D} au: propellant {mp:.2f}, power plant {mps:.2f} of the start mass; acceleration {acc0:.4f} to {acc0*R:.4f} m/s2; propellant speed lost to coast {tb/t:.2f} of the trip under power")
+def capped(D, al, lam, cap):
+    "fastest rendezvous with acceleration never above cap: a falls linearly through zero at mid-course, clipped at +-cap"
+    J = 2*al*(1 - math.sqrt(lam))**2; T0_ = T_var(D, al, lam, 12)
+    if 6*D/T0_**2 <= cap: return T0_
+    lo, hi = 2*math.sqrt(D/cap)*(1+1e-12), 100*T0_
+    for _ in range(200):
+        T = 0.5*(lo+hi); xs = math.sqrt(max(0.0, 3 - 12*D/(cap*T*T)))
+        if xs >= 1: hi = T; continue
+        if T*cap*cap*(1 - 2*xs/3) <= J: hi = T
+        else: lo = T
+    return hi
+for nm, D in (("Jupiter", 4.8), ("Saturn", 9.4), ("Uranus", 19.0), ("Neptune", 30.0)):
+    r = []
+    for k in ('C', 'N', 'O'):
+        T = T_var(D*AU, AL[k], 0.25, 12); Tc = capped(D*AU, AL[k], 0.25, 0.01); r.append(f"{k} {T/DAY:.0f} d, starts at {6*D*AU/T**2:.4f} m/s2, held to 0.01: {Tc/DAY:.0f} d")
+    info(f"stop at {nm} ({D} au, empty space): " + "; ".join(r))
 info("ten times the specific power shortens a trip by %.2f" % 10**(1/3))
 # effect of the Sun: constant exhaust, thrust along velocity, from a circular orbit at 1 au
-def withsun(al, D, lam=0.25):
-    t, w, R, tb, vf = T_const(D, al, lam); mp = 1 - 1/R; mdot = mp/tb
+def withsun(al, D, lam=0.25, wl=0.0):
+    t, w, R, tb, vf = T_const(D, al, lam, wl=wl); mp = 1 - 1/R; mdot = mp/tb
     y = np.array([AU, 0., 0., math.sqrt(MU/AU)]); tm = 0.0
     while math.hypot(y[0], y[1]) < D:
         r = math.hypot(y[0], y[1]); sp = math.hypot(y[2], y[3]); h = 0.01*min(math.sqrt(r**3/MU), r/sp)
@@ -389,9 +451,27 @@ def withsun(al, D, lam=0.25):
             return np.array([z[2], z[3], -MU*z[0]/rr**3 + a*z[2]/vv, -MU*z[1]/rr**3 + a*z[3]/vv])
         y0 = y; y = rk4(f, y, h); tm += h
     return tm/YR, t/YR
-for k in ('NEP', 'C', 'N'):
+AL['FFRE'] = 980.
+for D in (120, 550):
+    tc = T_const(D*AU, 980., 0.25, wl=WL); info(f"fission fragments, 980 W/kg, {D} au: {tc[0]/YR:.1f} y in empty space, exhaust {tc[1]/1e3:.0f} km/s, burn {tc[3]/YR:.1f} y, final {tc[4]/AUYR:.0f} au/y")
+for k in ('NEP', 'C', 'FFRE', 'N', 'O'):
     for D in (120, 550):
-        a, b = withsun(AL[k], D*AU); info(f"{k}: with the Sun and the start from Earth's orbit, {D} au in {a:.2f} y against {b:.2f} y in empty space ({100*(a/b-1):+.0f}%)")
+        a, b = withsun(AL[k], D*AU, wl=0.0 if k == 'NEP' else WL); info(f"{k}: with the Sun and the start from Earth's orbit, {D} au in {a:.2f} y against {b:.2f} y in empty space ({100*(a/b-1):+.0f}%)")
+def spiral(F_m0, w, T, h):
+    "thrust along velocity from 1 au; F_m0 starting acceleration; RK4 with step h; plain floats"
+    x, y, vx, vy, t = AU, 0.0, 0.0, math.sqrt(MU/AU), 0.0
+    def f(x, y, vx, vy, t):
+        r3 = (x*x+y*y)**1.5; v = math.sqrt(vx*vx+vy*vy); a = F_m0/(1 - F_m0*t/w)/v
+        return vx, vy, -MU*x/r3 + a*vx, -MU*y/r3 + a*vy
+    n = round(T/h)
+    for _ in range(n):
+        a = f(x, y, vx, vy, t); b = f(x+h/2*a[0], y+h/2*a[1], vx+h/2*a[2], vy+h/2*a[3], t+h/2)
+        c = f(x+h/2*b[0], y+h/2*b[1], vx+h/2*b[2], vy+h/2*b[3], t+h/2); d = f(x+h*c[0], y+h*c[1], vx+h*c[2], vy+h*c[3], t+h)
+        x += h/6*(a[0]+2*b[0]+2*c[0]+d[0]); y += h/6*(a[1]+2*b[1]+2*c[1]+d[1]); vx += h/6*(a[2]+2*b[2]+2*c[2]+d[2]); vy += h/6*(a[3]+2*b[3]+2*c[3]+d[3]); t += h
+    return x, y
+ref = spiral(0.0164, 347e3, 118*DAY, 600.)
+for h in (3600., 14400., 86400.):
+    z = spiral(0.0164, 347e3, 118*DAY, h); info(f"steady burn at 0.016 to 0.032 m/s2 for 118 days, fourth-order steps of {h/3600:.0f} h: position off by {math.hypot(z[0]-ref[0], z[1]-ref[1]):.3g} m")
 info(f"focus of the Sun's gravity at its edge: {RSUN**2*C*C/(4*MU)/AU:.0f} au")
 case("ADV-V8", "start of the gravitational focus (au)", RSUN**2*C*C/(4*MU)/AU, 548, 0.005, "au")
 
@@ -410,7 +490,7 @@ def grun(m): return (2.2e3*m**0.306+15)**-4.38 + 1.3e-9*(m+1e11*m**2+1e27*m**4)*
 def nzod(m_g, R): "zodiacal grains above m grams per m3 at R au, density falling as R^-1.3, flat beyond 3.5 au as in document 10"; return 4*grun(m_g)/17e3*min(R, 3.5)**-1.3
 def column(m_g, R1, R2, n=2000):
     r = np.linspace(R1, R2, n); return float(np.trapezoid([nzod(m_g, x) for x in r], r))*AU
-def nism(m_kg): "interstellar grains above m per m3: mass density RHOD, equal mass per decade from 1e-18 to 1e-12 kg"; k = RHOD/math.log(1e-12/1e-18); return k*(1/m_kg - 1/1e-12) if m_kg < 1e-12 else k/1e-12*(m_kg/1e-12)**-1.1*0.1
+def nism(m_kg): "interstellar grains above m per m3: mass density RHOD, equal mass per decade from 1e-18 to 1e-12 kg"; k = RHOD/math.log(1e-12/1e-18); return (k*(1/m_kg - 1/1e-12) if m_kg < 1e-12 else 0.0) + 0.1*k/1e-12*(max(m_kg, 1e-12)/1e-12)**-1.1
 for m in (1e-9, 1e-6, 1e-3):
     info(f"grains above {m:g} g met per m2: 1 to 50 au {column(m,1,50):.2g}; 50 to 1,000 au of interstellar dust {nism(m*1e-3)*950*AU:.2g}")
 def bigm(A, R1=1., R2=50.):
@@ -424,6 +504,22 @@ def bigm(A, R1=1., R2=50.):
 for A in (10, 100, 1000):
     m = bigm(A); mm = bigm(A*100)
     info(f"front {A} m2, 1 to 50 au: largest grain met on average {m:.2g} g; one ship in a hundred meets {mm:.2g} g. Wall needed (1.8 craters) at 0.0003, 0.001, 0.003, 0.01 c: " + ", ".join(f"{180*crater(mm*1e-3, b*C):.1f}" for b in (0.0003,0.001,0.003,0.01)) + " cm of aluminum")
+
+def whipple(tw, S, v, rhop=2.5, rhob=2.8, sig=57.):
+    "largest grain (g) stopped by a thin sheet S cm ahead of a wall tw cm, document 10's equation carried above its tested speeds"
+    d = 3.918*tw**(2/3)*S**(1/3)*(sig/70)**(1/3)/(rhop**(1/3)*rhob**(1/9)*(v/1e3)**(2/3)); return rhop*math.pi/6*d**3, d
+for A in (10, 100, 1000):
+    mm = bigm(A*100); d = (6*mm/(math.pi*2.5))**(1/3)
+    r = []
+    for b in (0.0003, 0.001, 0.003, 0.01):
+        v = b*C; tw = 0.0
+        lo, hi = 1e-3, 1e3
+        for _ in range(60):
+            t = math.sqrt(lo*hi)
+            if whipple(t, 1000., v)[0] < mm: lo = t
+            else: hi = t
+        tb = 0.25*d; solid = 1.8*100*crater(mm*1e-3, v); r.append(f"{b} c: sheet {10*tb:.2f} mm and wall {10*hi:.1f} mm ({28*(tb+hi):.1f} kg/m2) against solid {10*solid:.0f} mm ({28*solid:.0f} kg/m2)")
+    info(f"front {A} m2, sheet 10 m ahead, one-in-a-hundred grain {mm*1e3:.1f} mg, {10*d:.1f} mm wide: " + "; ".join(r))
 
 head("ADV-M12 relativity")
 def athrust(v, u, ap):
@@ -485,6 +581,27 @@ for R in (1.0, 4.0):
     for nm, eB in (("12 kJ/kg", 12e3), ("50 kJ/kg", 50e3)):
         t, E, m = mshield(R, 3, 10, 4.0, eB); info(f"{R:.0f} GV, 3 m radius, 10 m long, 4 T, {nm}: {t:.1f} m thick, {E/1e9:.2f} GJ, {m/1e3:.0f} t; cooling {(2*math.pi*(3+t)*10+2*math.pi*3*10)*1.0*(300/20-1)/0.1/1e3:.0f} kW")
 
+head("ADV-M15 skimming a giant planet for fuel")
+GP = dict(Jupiter=(126686531.9e9, 71492e3, 0.41354, 30e-6), Saturn=(37931206.23e9, 60268e3, 0.44401, 8e-6), Uranus=(5793951.3e9, 25559e3, 0.71833, 33e-6), Neptune=(6835099.97e9, 24764e3, 0.67125, 33e-6))
+def skim(vr, x3, f=0.5, cd=0.3, etaj=1.0):
+    "per kg of gas caught at relative speed vr: f = share of gas thrown back as propellant, cd = other drag over momentum drag. Returns exhaust speed, jet energy, heat"
+    w = vr*(1+cd)/f; return w, 0.5*f*w*w, 0.5*vr*vr
+for nm, (gm, R, rot, x3) in GP.items():
+    r = R + 400e3; vc = math.sqrt(gm/r); vs = 2*math.pi*R/(rot*DAY); vr = vc - vs; w, e, q = skim(vr, x3)
+    info(f"{nm}: circular speed {vc/1e3:.1f} km/s, spin {vs/1e3:.1f}, relative {vr/1e3:.1f}; exhaust {w/1e3:.0f} km/s ({w/G0:.0f} s); per kg of helium-3: gas {1/x3/1e3:.0f} t, jet energy {e/x3/1e12:.1f} TJ = 1/{5.87e14/(e/x3):.0f} of its fusion energy, heat to reject {q/x3/1e12:.1f} TJ")
+    fi = 1.3*vr/WL; ei = 1.3*vr*WL; dV = 1.1*vr
+    info(f"      with a fusion drive's ionization loss: throw back {min(fi,1):.2f} of the gas at {max(1.3*vr, WL)/1e3:.0f} km/s, plasma energy {ei/x3/1e12:.0f} TJ per kg of helium-3; climb from a cruise in the air with 10% losses, mass ratio " + ", ".join(f"{math.exp(dV/(I*G0)):.1f} at {I:.0f} s" for I in (900., 1870., 2500.)))
+gm, R, rot, x3 = GP['Uranus']; vr = math.sqrt(gm/(R+400e3)) - 2*math.pi*R/(rot*DAY); w, e, q = skim(vr, x3)
+for ton in (1.0,):
+    md = ton*1e3/x3/YR; info(f"{ton:.0f} t of helium-3 a year at Uranus: {md:.2f} kg/s of gas, jet power {md*e/1e6:.0f} MW, heat {md*q/1e6:.0f} MW = {md*q/q2(800):.0f} m2 of 800 K panel, helium separation {1.8e12*ton*1e3/YR/1e6:.0f} MW")
+    for As in (100., 1000., 10000.):
+        rho = md/(0.6*vr*As); info(f"      scoop {As:.0f} m2 catching 60%: density {rho:.2g} kg/m3, pressure of the stream {0.5*rho*vr**2:.3g} Pa, heating {0.5*rho*vr**3/1e3:.3g} kW/m2, scoop face at {(0.5*rho*vr**3/(2*0.85*SB))**0.25:.0f} K")
+o = steady('DHe3', 2.5e9, PRE['N'], 70); ga = o['Pj']/(1.3*vr*WL); g3 = ga*x3*YR/1e3; fed = o['mf']*0.6*YR/1e3
+info(f"nominal fusion drive as a skimmer at Uranus: {ga:.2f} kg/s of gas, {g3:.2f} t of helium-3 a year; it is fed {fed:.2f} t and burns {fed*0.1:.2f} t of helium-3 a year")
+for mt_, V_, LD in ((1000., 150., 12.), (5000., 150., 12.)): info(f"flying plant of {mt_:.0f} t at {V_:.0f} m/s and lift over drag {LD:.0f}: {mt_*1e3*8.87*V_/LD/1e6:.0f} MW of thrust power")
+case("ADV-V11a", "Uranus, speed to orbit after spin, against document 11 (km/s)", (math.sqrt(gm/R) - 2*math.pi*R/(rot*DAY))/1e3, 12.5, 0.02, "km/s")
+xn = 1.52e-5*3.016/(0.152*4.0026 + (1-0.152)*2.01588); info(f"helium-3 by mass from the NASA mining papers' numbers for Uranus: {xn*1e6:.0f} ppm, {1/xn/1e3:.0f} t of gas per kg")
+
 head("Published designs against the drive model")
 def heliotrip(m0, F, w, rp, T0, n=120):
     """Shortest constant-thrust transfer from Earth's circular orbit to a circular orbit of radius rp with matching
@@ -520,10 +637,16 @@ b = heliotrip(D2['m0'], D2['F'], D2['isp']*G0, 5.203*AU, 118*DAY)
 case("ADV-V4d", "Discovery II, Earth orbit to Jupiter (days)", b[0]/DAY, 118, 0.05, "d"); info(f"      final mass {b[1]/1e3:.0f} t, {b[2]:.2f} au from the starting point")
 b = heliotrip(1699e3, 4690*4.4482216, 47205*G0, 9.55*AU, 212*DAY)
 case("ADV-V4i", "Discovery II, Earth orbit to Saturn (days)", b[0]/DAY, 212, 0.05, "d"); info(f"      final mass {b[1]/1e3:.0f} t, {b[2]:.2f} au from the starting point")
-case("ADV-V4e", "VISTA thrust from jet power and Isp (kN)", 2*1.9e10/(1.6e4*G0)/1e3, 240, 0.02, "kN")
-for k in 'NO':
-    o = pulsed('DT', 5e6, 1.9e10/0.34/7.5e9, PRE[k], PUL[k], T=20, G=1500., eta_d=0.12, show=True, tag=k+" VISTA inputs, ")
-    case("ADV-V4f", f"VISTA jet power from its gain and driver, preset {k} (GW)", o['Pj']/1e9, 19, 0.15, "GW"); case("ADV-V4g", f"VISTA jet specific power, preset {k} (kW/kg)", o['alpha']/1e3, 19e6/1735e3, 0.30, "kW/kg")
+for k in 'CNO':
+    o = pulsed('DT', 5e6, 30.0, PRE[k], PUL[k], T=20, G=1500., eta_d=0.06, show=True, tag=k+" VISTA inputs, ")
+    case("ADV-V4e", f"VISTA jet power at 30 Hz, 9% of fusion, preset {k} (GW)", o['Pj']/1e9, 0.09*225, 0.15, "GW", fit=(k != 'O'))
+    case("ADV-V4f", f"VISTA power over mass at 30 Hz, preset {k} (kW/kg)", o['alpha']/1e3, 20., 0.30, "kW/kg")
+case("ADV-V4g", "Direct Fusion Drive thrust, 35% of 1 MW at 10,000 s (N)", 2*0.35e6/(1e4*G0), 7.5, 0.34, "N", True, "published range 5 to 10 N")
+o = steady('DHe3', 1e6, PRE['O'], 70, r=2.5, show=True)
+a_, L_, B_ = 0.24, 1.5, 5.5; V_ = math.pi*a_*a_*L_; ch, nu, ne, Z, mb, En = plasma('DHe3', 70, 2.5); ni = math.sqrt(1e6/V_/(ch+nu)); W_ = 1.5*ni*(1+ne)*70*KEV*V_; loss_ = 1e6*(ch/(ch+nu)) + 1e5 - brem(ne, 70, Z)*ni*ni*V_
+info(f"Direct Fusion Drive with its own plasma, 0.24 m radius (1.5 m length assumed), 5.5 T: must hold heat {W_/loss_:.1f} s = {W_/loss_/(16*B_*a_*a_/70e3):.0f} Bohm times")
+info(f"Direct Fusion Drive size, optimistic: {o['alpha']:.0f} W/kg against about 1,000 hoped for; its plasma would have to hold heat {o['bohm']:.0f} Bohm times")
+FF = 0.5*43*527000*G0; info(f"fission-fragment engine: {FF/1e6:.0f} MW of jet from 1,000 MW, {FF/113.4e3:.0f} W/kg at 113.4 t")
 def tworel(w, r): return C*math.tanh(w/C*math.log(r))
 v1 = tworel(1.06e7, 52670/6670); v2 = tworel(9.21e6, 4980/980); vf = (v1+v2)/(1+v1*v2/C**2)
 case("ADV-V5a", "Daedalus final speed from masses and exhaust speeds (c)", vf/C, 0.122, 0.02, "c")
@@ -534,21 +657,24 @@ info(f"      exhaust speed at 17.5% burn: {o['wmax']/1e3:.0f} km/s against 10,60
 
 head("Flight and laboratory checks")
 info(f"NIF record: 8.6 MJ burns {8.6e6/3.374e14*1e9:.0f} ug of D-T; JET 69.26 MJ burns {69.26e6/3.374e14*1e6:.3f} mg")
-case("ADV-V3f", "D-T burned for JET's 69.26 MJ (mg)", 69.26e6/3.374e14*1e6, 0.21, 0.05, "mg")
+case("ADV-V3f", "D-T burned for JET's 69.26 MJ (mg)", 69.26e6/3.374e14*1e6, 0.20, 0.05, "mg")
 lat, dl = math.radians(35), math.radians(55.0 - 256.0)      # Voyager 1 ecliptic latitude; Earth minus Voyager longitude, 18 Nov 2026
 rl = C*DAY/AU; r = rl
 for _ in range(20): r = math.sqrt(rl**2 - 1 + (math.cos(lat)*math.cos(dl))**2) + math.cos(lat)*math.cos(dl)
 yrs = (2026 + 321/365.25) - (2012 + 237/365.25)
-case("ADV-V6a", "Voyager 1 speed from two published events (au/y)", (r - 121.6)/yrs, 3.57, 0.01, "au/y"); info(f"      one light-day is {rl:.1f} au; from the Sun {r:.1f} au on 17 November 2026; {(r-121.6)/yrs*AUYR/1e3:.2f} km/s")
+case("ADV-V6a", "Voyager 1 speed from two published events (au/y)", (r - 121.6)/yrs, 61155e3/3600/AUYR, 0.01, "au/y"); info(f"      one light-day is {rl:.1f} au; from the Sun {r:.1f} au on 17 November 2026; {(r-121.6)/yrs*AUYR/1e3:.2f} km/s")
 info(f"      at 121.6 au after {2012.65-1977.68:.1f} years: {121.6/(2012.65-1977.68):.2f} au/y on average since launch")
 case("ADV-V6b", "Parker Solar Probe at 9.86 solar radii (thousand km/h)", PARKER, 692, 0.01, "")
 for d, inc in ((1.0, 0), (1.07, 0), (1.07, 20)):
     Fn, Ft = sail(196, d, math.radians(inc)); info(f"IKAROS model, 196 m2 of plain aluminized film, {d} au, {inc} deg: {Fn*1e3:.2f} mN")
+case("ADV-V6c", "IKAROS thrust, 196 m2 of plain film at 1.07 au (mN)", sail(196, 1.07)[0]*1e3, 1.12, 0.10, "mN")
 Fn, _ = sail(32, 1.0); info(f"LightSail 2 model, 32 m2 and 4.93 kg: {Fn*1e3:.3f} mN, {Fn/4.93*1e3:.4f} mm/s2; perfect mirror {2*P0*32/4.93*1e3:.4f} mm/s2")
 
 head("Fuel, supply and drive life")
 o = steady('DHe3', 2.5e9, PRE['N'], 70)
 info(f"nominal 2.5 GW drive burns {2.5e9/3.34e14*YR:.0f} kg a year and must be fed {o['mf']*YR/1e3:.2f} t, of which {o['mf']*YR/1e3*0.6:.2f} t is He3 if nothing is recovered; diluted to 392 km/s it uses {2*o['Pj']/392e3**2*YR/1e3:.0f} t of hydrogen a year")
+t, w, R, tb, vf = T_const(120*AU, o['alpha'], 0.25, wl=WL); mp = 1-1/R; mps = 0.75-mp; M0 = o['m']/mps
+info(f"worked ship: one nominal 2.5 GW drive of {o['m']/1e3:.0f} t sent past 120 au: start mass {M0/1e3:.0f} t, propellant {mp*M0/1e3:.0f} t, payload with tanks and structure {0.25*M0/1e3:.0f} t; exhaust {w/1e3:.0f} km/s, flow {2*o['Pj']/(w*w+WL*WL):.4f} kg/s, thrust {2*o['Pj']*w/(w*w+WL*WL):.0f} N; burn {tb/YR:.2f} y, trip {t/YR:.2f} y; helium-3 fed {o['mf']*0.6*tb/1e3:.2f} t; wall life {o['wall']:.1f} y")
 for e, nm in ((12e3, "C"), (50e3, "N"), (100e3, "O")): info(f"quench, all energy into the coil at 300 J/(kg K) mean: {nm} warms by {e/300:.0f} K")
 
 print(f"\n{sum(k for _, k in RES)} of {len(RES)} checks passed, misses: {[c for c, k in RES if not k]}; {time.time()-T0:.1f} s")

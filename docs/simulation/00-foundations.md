@@ -9,8 +9,8 @@ It says what the game computes. How that runs in software (threads, engine, data
 1. **Real numbers.** True scale, SI units, real constants. A Saturn V in the game needs the velocity the real one needed.
 2. **Model what the player can see, decide on, or die from.** An effect earns its cost if it changes a decision, a display, or an outcome. If it does none of these, we leave it out and write down the error that causes.
 3. **One truth at every speed.** Time warp changes how the answer is computed, never what the answer is. The tolerances are in [section 4](#4-time-warp).
-4. **Everything fails for a reason, and nothing is rolled in flight.** Each failure traces back to a modeled cause, such as a load, a temperature, wear, a defect or a mistake. Chance enters only when a unit is built, when a person joins the crew, and in the environment ([section 8](#8-chance)). The game never shows a reliability percentage.
-5. **Assists change the work, not the universe.** An easier game gives the player an autopilot, perfect navigation, or failures switched off. It does not give them a smaller Earth or a stronger engine.
+4. **Everything fails for a reason, and nothing is rolled in flight.** Each failure traces back to a modeled cause, such as a load, a temperature, wear, a defect or a mistake. Chance enters only when a design is drawn up, when a unit is built, when a person joins the crew, and in the environment ([section 8](#8-chance)). The game never shows a reliability percentage.
+5. **Assists change the work, not the universe.** An easier game gives the player an autopilot, a co-pilot or clearer instruments. It does not give them a smaller Earth or a stronger engine. Two campaign rules, navigation errors and hidden hardware flaws, can be switched off when a campaign starts. They remove a source of error and leave every equation as it is.
 6. **Say what we don't know.** Measured values, engineering correlations, tuned numbers and speculation are labeled as such, in the documents and in the game's own technical displays.
 
 ## 2. Fidelity levels
@@ -78,14 +78,14 @@ Attitude is a unit quaternion, scalar first, that rotates a vector from the vehi
 
 There is one campaign clock, and everything in the campaign shares it. The warp factor is the rate of that clock.
 
-Each vehicle, base or facility is also in one of four regimes, which decide how its state is computed. The regime depends on what is physically happening to the object and on whether the player is watching it. When a booster is landing in Live, a probe near Saturn can stay in Coast, and both advance on the same clock at 1×. The player's warp factor can't exceed the limit of the finest regime that any object needs at that moment.
+Each vehicle, base or facility is also in one of four regimes, which decide how its state is computed. The regime depends on what is physically happening to the object and on what it has been told to do. It never depends on what the player is looking at, because looking must not change what is true. Selecting a satellite only shows its estimated state. A logged command, such as taking its controls, or a simulated event moves it to a finer regime. When a booster is landing in Live, a probe near Saturn can stay in Coast, and both advance on the same clock at 1×. The player's warp factor can't exceed the limit of the finest regime that any object needs at that moment.
 
 | Regime | Highest warp factor | What runs | Allowed when |
 |---|---|---|---|
 | **Live** | 1× | Everything at the levels chosen in documents 01 to 12, mostly F2 | Always |
 | **Fast** | 2× to 10×, as the hardware allows | The same equations with the same step sizes as Live, run more often per real second | Always. If the machine can't keep up, the warp factor drops. The step size never grows. |
-| **Coast** | 10× to 100,000× | Orbits with all perturbations and an adaptive step. Declared attitude modes in place of rigid-body rotation. Orbit-averaged or quasi-steady heat and power. Event-driven consumables. | No contact, no thrust above the low-thrust limit, dynamic pressure below 0.01 Pa, a stable declared attitude mode, and no structural or fluid transient still settling |
-| **Campaign** | up to 10,000,000× (one year in about 3 s) | Averaged orbital elements for closed orbits. Numerical integration for interplanetary cruise. Ledgers for bases, crews and industry. | Same as Coast, and no scheduled event inside the next step |
+| **Coast** | 10× to 100,000× | Orbits with all perturbations and an adaptive step. Declared attitude modes in place of rigid-body rotation. Orbit-averaged or quasi-steady heat and power. Event-driven consumables. | No contact, thrust acceleration at or below 0.01 m/s², dynamic pressure below 0.01 Pa, a stable declared attitude mode, and no structural transient still settling. For crews: no fire, no spacewalk, no hypoxia, and cabin pressure falling by less than 1% per hour |
+| **Campaign** | up to 10,000,000× (one year in about 3 s) | Averaged orbital elements for closed orbits with periods below 6 hours. The Coast integrator for every other orbit and for interplanetary cruise. Ledgers for bases, crews and industry. | Same as Coast, and no scheduled event inside the next step |
 
 Contacts at rest are the exception to "no contact". A landed vehicle or a docked stack that has settled is frozen to its support and may enter Coast or Campaign.
 
@@ -94,9 +94,9 @@ Contacts at rest are the exception to "no contact". A landed vehicle or a docked
 1. **Same answer.** A mission flown at any allowed mix of warp factors ends within the tolerances in section 4.3 of the same mission in Live.
 2. **No skipped events.** Every event is found by solving for its time in simulation time, not by checking once per frame. Examples are an apsis, an eclipse edge, a tank running dry, a dose limit, a closest approach, a scheduled burn and a failure. The object changes to a finer regime before the event, with enough lead for the player to act.
 3. **No free lunch.** Warping never reduces risk, wear, dose, boil-off or crew workload. Hazards accumulate over simulation time and use, not over frames.
-4. **Conserved handoffs.** A regime change conserves mass, linear and angular momentum, stored energy, heat and consumables. What a coarser regime doesn't track, such as slosh or bending, must have decayed first. On the way back it restarts at rest.
+4. **Conserved handoffs.** A regime change conserves mass, linear and angular momentum, stored energy, heat and consumables. What a coarser regime doesn't track, such as slosh or bending, must have decayed first, or its remaining momentum and energy are moved into the rigid body and the propellant's heat. On the way back it restarts at rest.
 5. **Repeatable chance.** The order of play, the frame rate and the warp factor cannot change a random draw. [Section 8](#8-chance) says how draws are made.
-6. **Warp stops for danger.** The default warp-down list is: predicted impact or atmosphere entry, sphere-of-influence change, closest approach to a target, maneuver, consumable below the player's reserve, cabin or component limit within one warp step, solar particle event onset, new failure, loss of attitude control, communications window for a time-critical command. The player can add to the list. Predicted impact, solar particle event onset and new failures cannot be turned off for crewed vehicles.
+6. **Warp stops for danger.** The default warp-down list is: predicted impact or atmosphere entry, sphere-of-influence change, closest approach to a target, maneuver, consumable below the player's reserve, cabin or component limit within one warp step, solar particle event onset, newly detected failure, loss of attitude control, communications window for a time-critical command. Atmosphere entry warns 15 minutes ahead by default, because a capsule returning from the Moon reaches peak heating about two minutes after it first touches the air. A failure that nobody has detected doesn't stop the warp, since that would reveal it. The player can add to the list. Predicted impact, solar particle event onset and newly detected failures cannot be turned off for crewed vehicles.
 
 ### 4.3 Warp tolerances
 
@@ -104,12 +104,12 @@ These compare a warped run with the same run in Live, or with the finest regime 
 
 | Quantity | Coast | Campaign |
 |---|---|---|
-| Position on a closed orbit | 10 m after 1 day | Semi-major axis within 1% of the real decay, node within 0.1° after 30 days. Position along the orbit is not guaranteed; see below. |
+| Position on a closed orbit | 10 m after 1 day | Semi-major axis within 1% of the real decay or 100 m, whichever is larger, node within 0.1° after 30 days. Position along the orbit is not guaranteed; see below. |
 | Position in interplanetary cruise | 1 km after 1 year | 10 km after 1 year |
 | Propellant, gas and water stocks | 0.1% of the amount used | 1% of the amount used |
 | Battery state of charge | 2 percentage points | Not tracked. Minimum depth per orbit is checked against the limit. |
 | Component temperature | 5 K on the hot and cold extremes | Same extremes, no history |
-| Radiation dose | 1% | 1%, with solar particle events still resolved in time |
+| Radiation dose | 1% | 1%, with solar particle events still resolved in time. Low Earth orbit reaches 1% only for stays of 60 days or more, so a crewed vehicle on a shorter stay takes its dose from Coast. |
 | Failures | Same failures in the same order, times within 1% of the exposure | Same failures, and equal fleet statistics to within sampling error |
 
 In Campaign the exact position along a low orbit is lost, as it would be in reality: density forecasts are not good enough to predict it weeks ahead. A vehicle that needs its phase, for a rendezvous or a deorbit target, is moved to Coast before the first phasing maneuver, and its position is then fixed for good. Vehicles under station-keeping stay inside their control box, and the propellant for that is charged to the ledger.
@@ -118,7 +118,7 @@ In Campaign the exact position along a low orbit is lost, as it would be in real
 
 An agency with a mature fleet flies dozens of routine missions a year that nobody watches. These would hold the campaign clock at 1× to 10× during every ascent and landing, so they are computed off the clock.
 
-1. **Flight job.** When a delegated flight is committed, its powered and atmospheric phases run as a separate job from a snapshot of the campaign, with the same equations, step sizes and random draws as Live. The result is a timeline of positions, consumables, wear and events, which the campaign plays back as its clock passes those times. Because hardware truth is fixed at build and the environment is fixed by the campaign seed, the outcome is the one the player would have seen by watching. A job must finish before the clock reaches its launch time. If it can't, the clock waits.
+1. **Flight job.** When a delegated flight is committed, its powered and atmospheric phases run as a separate job from a snapshot of the campaign, with the same equations, step sizes and random draws as Live. The result is a timeline of positions, consumables, wear and events, which the campaign plays back as its clock passes those times. Because hardware truth is fixed at build and the environment is fixed by the campaign seed, the outcome is the one the player would have seen by watching. A job must finish before the clock reaches its launch time. If it can't, the clock waits. A booster recovery flight costs roughly 11 seconds of one processor core ([worked budget](missions/booster-recovery.md)).
 2. **Certified table.** At the fastest warp factors there isn't time for a job per flight. When a vehicle and flight profile are certified, a few hundred jobs with spread-out payloads, winds, temperatures and component conditions are run in the background and reduced to a table of propellant margin, wear, and peak and accumulated loads. Campaign advances each flight from the table. **The table never decides a failure.** It adds the flight's use and loads to that unit's own running totals, and whether a hidden limit is reached follows from those totals ([section 8](#8-chance)). A flight that would bring any total within 10% of a limit, or that lies outside the range of the jobs, is run as a full flight job. The table must reproduce the mean of its jobs within 1%, and it is rebuilt when the vehicle or profile changes.
 3. **Handing over.** If a job predicts a failure, a limit exceeded or a missed target, the clock drops out of warp before that moment and the player can take control from there in Live. Flights outside the certified payload, wind or temperature range can't be delegated by table.
 
@@ -130,17 +130,20 @@ Live needs these rates or better. They are upper limits on step size, taken from
 
 | Model group | Longest step | Set by |
 |---|---|---|
-| Contact, docking, landing gear | 1 ms | Contact stiffness of landing gear and docking hardware |
+| Contact, docking, landing gear, and the rigid-body motion of any vehicle in contact | 1 ms | Contact stiffness of landing gear and docking hardware |
 | Rigid-body motion, engine thrust, control loops, bending modes | 10 ms | Bending modes are kept up to 10 Hz, which gives 10 samples per cycle |
-| Thruster pulses shorter than a step | exact | Applied as an impulse at the correct time inside the step |
+| Engine ignition and shutdown, thruster pulses | exact | Solved as events inside the step. At a fixed throttle, lighting a booster's landing engine one 10 ms step late means touching down at about 6 m/s. |
 | Slosh, tank pressure, propellant feed | 20 ms | Slosh below 1 Hz, valve response around 50 ms |
 | Aerodynamic heating and heat-shield conduction | 50 ms | Implicit in depth, follows the entry pulse |
 | Component temperatures, power buses, cabin air | 1 s | Fastest player-visible time constants are tens of seconds. Bus faults are events. |
-| Life-support machinery, crew state | 10 s | |
+| Life-support machinery, crew state | 10 s | Slow processes |
+| Crew g-load and oxygen supply to the brain | 0.1 s | Only above 1.5 g or while cabin pressure is falling. Consciousness can be lost in 5 to 10 s. |
 | Radiation dose, space weather, surface weather | 60 s | Solar particle event onset takes minutes |
 | Planet and moon positions | Interpolated, exact to 1 m | |
 
-At least four vehicles must be able to run in Live at the same time. That is the case of two side boosters returning while the core and upper stage are still under power.
+Pogo, the 5 to 30 Hz coupling between structure and propellant feed, is too fast for the bending model. Document 03 evaluates it as a stability margin, not as motion in time.
+
+At least four vehicles must be able to run in Live at the same time. That is the case of two side boosters returning while the core and upper stage are still under power. Fairing halves and debris fly as simpler point-mass bodies and don't count.
 
 ## 6. Ownership
 
@@ -148,18 +151,18 @@ One document owns each quantity. The others read it.
 
 | Quantity | Owner | Main readers |
 |---|---|---|
-| Position, velocity, gravity, Sun direction, eclipse, encounter prediction | 01 | all |
-| Thrust, mass flow, engine and tank state, propellant loading and transfer | 02 | 01, 03, 05, 06 |
-| Mass, center of mass, inertia, loads, margins, bending and slosh modes, launch acoustics | 03 | 05, 10 |
-| All neutral atmospheres from the ground to the exobase, wind, dust, launch weather, aerodynamic forces, surface heating, heat-shield response, entry radio blackout | 04 | 01, 03, 05, 06 |
+| Position, velocity, gravity including the Sun's relativistic term, Sun direction, eclipse, encounter prediction | 01 | all |
+| Thrust, mass flow, engine walls, exhaust plume, tank state, propellant loading and transfer, the reactor core of a nuclear thermal rocket | 02 | 01, 03, 04, 05, 06, 09 |
+| Mass, center of mass, inertia, loads, margins, bending and slosh modes, pogo margin, launch acoustics, shield map | 03 | 05, 08, 10 |
+| All neutral atmospheres from the ground to the exobase, wind, dust, launch weather, sea state, aerodynamic forces, surface heating, heat-shield response, entry radio blackout | 04 | 01, 03, 05, 06 |
 | Attitude, control torques, guidance, navigation estimates, communications links | 05 | all |
-| Component temperatures, radiators, sunlight and planet heating, boil-off heat, electric power including fission | 06 | 02, 03, 07, 10 |
+| Component temperatures, radiators, sunlight and planet heating, boil-off heat, ground temperature, electric power including fission, the decay-heat equation for every reactor | 06 | 02, 03, 07, 10 |
 | Cabin air, water, food, crew health and performance, spacesuits, response to dose and gravity | 07 | 10 |
 | Solar activity indices, solar wind, magnetic fields, heliosphere, radiation environment, shielding, dose delivered to crew and parts | 08 | 04, 05, 07, 10 |
 | Terrain and soil properties, landing gear, docking contact, plume effects on the ground, wheels | 09 | 03, 10 |
 | Component health, failure thresholds and propagation, meteoroid and debris impact, diagnosis | 10 | all |
 | Resource extraction, off-world manufacturing, orbital construction, settlement-scale ledgers | 11 | 06, 07 |
-| Fusion and other speculative propulsion, sails, relativistic corrections, precursor interstellar flight | 12 | 01, 06, 08 |
+| Fusion and other speculative propulsion, sails, momentum and clock corrections above 0.01 c, precursor interstellar flight | 12 | 01, 06, 08 |
 | Validation cases, reconstructed missions, order in which models are needed | 13 | all |
 | The agency's estimate of each world, and how missions improve it | 14 | 01, 04, 05, 08, 09 |
 | The agency's estimate of its own hardware, predicted traces and bands, event log, cause chains | 15 | 05, 10 |
@@ -168,32 +171,42 @@ One document owns each quantity. The others read it.
 
 These names are used in every document. Units are SI.
 
-| Packet | Contents |
-|---|---|
-| **ENV** | position and velocity, latitude, longitude, altitude, gravity vector and gradient; air density, temperature, pressure, sound speed, wind, composition; Sun direction, solar flux, eclipse fraction, planet infrared and reflected flux; magnetic field; solar wind speed and density; local radiation environment; dust optical depth |
-| **MASS** | mass, center of mass, inertia tensor, their rates, propellant positions, slosh and bending mode parameters |
-| **FORCE** | force, moment and point of application, one set per source: engines, aerodynamics, thrusters, contact, solar pressure |
-| **HEAT** | heat flow into named thermal nodes, in W or W/m² with area |
-| **POWER** | supply and demand per bus, state of charge, priority of each load |
-| **FLUID** | mass, temperature and pressure of each tank and cabin volume, and flows between them |
-| **DOSE** | dose rate and accumulated dose per crew member and per electronics group, by radiation type |
-| **LOAD** | acceleration, axial force, bending moment, pressure and temperature at each structural station, with the margin against its limit |
-| **HEALTH** | per component: condition from 0 to 1, active faults, and the parameter changes those faults cause |
-| **COMMAND** | requested attitude, throttle, valve and switch states, from the pilot, a script or an autopilot |
+| Packet | Owner | Contents |
+|---|---|---|
+| **ENV** | 01, 04, 06, 08 | position and velocity, latitude, longitude, altitude, gravity vector and gradient; air density, temperature, pressure, sound speed, wind, composition, dust optical depth, surface electric field, sea state; radio loss from entry plasma per antenna; Sun direction, solar flux, solar zenith angle, eclipse fraction averaged over the step, ground temperature; magnetic field, solar and geomagnetic activity indices, solar wind speed, density and temperature, local radiation environment |
+| **MASS** | 03 | mass, center of mass, inertia tensor, their rates, propellant positions, slosh and bending mode parameters, and the shield map: mass per area in 48 directions around each dose point, with hydrogen-rich material counted separately |
+| **FORCE** | each source | force, moment and point of application, one set per source: engines, aerodynamics, thrusters, contact, solar pressure. Aerodynamics also gives normal force and its slope with angle for 24 body segments, and pressure on each external panel. In Campaign it gives drag area over mass for each attitude mode, and density as a function to be called. |
+| **PLUME** | 02 | per engine: nozzle position and direction, thrust, exit pressure, exit Mach number, exit temperature, exit radius, ratio of specific heats, gas constant, propellant class, tail-off after shutdown |
+| **HEAT** | each source | heat flow into named thermal nodes, in W or W/m² with area |
+| **POWER** | 06 | supply and demand per bus, state of charge, priority of each load |
+| **FLUID** | 02, 07 | mass, temperature and pressure of each tank and cabin volume, and flows between them |
+| **DOSE** | 08 | absorbed dose and dose equivalent per crew member at four body depths, dose per electronics group, solar-cell damage fluence, each by radiation source, as rates and totals |
+| **LOAD** | 03 | per structural station and per named fitting: acceleration, axial force (positive in compression), bending moment, pressure, temperature, margin against the limit; seat acceleration; largest safe product of dynamic pressure and angle of attack |
+| **GROUND** | 09 | terrain height and normal, slope, soil class and parameters, rock hazard, contact state, whether the vehicle is frozen to its support |
+| **CREW** | 07 | per person: performance factor by task type, incapacitation, suit state, alarms |
+| **STOCK** | 11 | per site: solids, spare parts, labor hours, production rates, the limiting resource, time to the next event |
+| **HEALTH** | 10 | per component: condition from 0 to 1, active faults, and the parameter changes those faults cause. It exists twice: the true copy goes to the models, and the diagnosed copy goes to displays, scripts and documents 05 and 15. |
+| **BELIEF** | 14, 15 | mean and covariance of what the agency believes about each design, each serial number and each world |
+| **PREDICT** | 15 | per instrument channel: predicted value, band and event windows for each flight phase |
+| **COMMAND** | 05 | requested attitude, throttle, valve and switch states, from the pilot, a script or an autopilot |
+
+Every value declares its unit and its valid number range, and so does every value that a player script reads or writes.
 
 Order inside one Live step: read COMMAND, update ENV, compute MASS, compute every FORCE, HEAT and LOAD from the same state, apply HEALTH changes, integrate, then resolve events. Loops that are stiff across owners, such as tank pressure with boil-off, are solved together by the owner of the faster half.
 
 ## 7. Truth and knowledge
 
-The simulation computes the true state. The crew, ground controllers and flight computers only know what sensors, tracking and telemetry tell them. Displays show estimates with an uncertainty, and scripts read estimates, not truth. [Document 05](05-attitude-guidance-navigation-communication.md) owns the error models. "Perfect navigation" is an assist that sets the errors to zero.
+The simulation computes the true state. The crew, ground controllers and flight computers only know what sensors, tracking and telemetry tell them. Displays show estimates with an uncertainty, and scripts read estimates, not truth. [Document 05](05-attitude-guidance-navigation-communication.md) owns the error models. Switching navigation errors off is a campaign rule that makes the estimate equal the truth. The path still differs from the plan, because of burn errors and because the agency's model of a world is not the world.
 
 The same split applies to failures. A sensor can be wrong, and a component can be close to failing while its gauge looks normal.
 
 It applies to the worlds as well. The agency has an estimate, with an uncertainty, of each destination's gravity, atmosphere, terrain, soil and radiation. Planning tools and the training simulator use that estimate. The vehicle meets the truth. A flyby, orbiter, probe or lander measures particular quantities with particular instruments, and the estimate moves toward the truth as the data comes in. [Document 14](14-world-knowledge.md) gives the starting estimates and how each kind of mission improves them.
 
-**Predictions.** Every quantity an instrument shows also has a predicted value and an uncertainty band, computed before the flight from what the agency believes about its hardware and the destination, and updated during the flight. A 90% band has to contain the true trace 90% of the time, and that is tested. [Document 15](15-prediction-and-explanation.md) owns prediction, bands, the event log and the chain of causes behind each failure.
+**Predictions.** Every quantity an instrument shows also has a predicted value and an uncertainty band, computed before the flight from what the agency believes about its hardware and the destination, and updated during the flight. At any given moment, a 90% band has to contain the true value on 90% of flights, and that is tested. More than half of healthy flights leave such a band briefly at some point, so certification uses a wider band that holds the whole trace. [Document 15](15-prediction-and-explanation.md) owns prediction, bands, the event log and the chain of causes behind each failure.
 
 **Rehearsals.** The training simulator runs on a copy of the campaign state and never changes the original. Two things in the copy are deliberately different. It uses the agency's estimate of the destination in place of the truth, and it uses a different random seed. Without that, a rehearsal would reveal the real failures and the real weather in advance.
+
+**After-flight analysis.** Finding the causes of a failure, and the last moment at which it could have been avoided, needs a second kind of copy that runs on the truth with the same seed. It may show the player only a time, an action and causes that the investigation has already uncovered.
 
 ## 8. Chance
 
@@ -201,11 +214,12 @@ Given how a unit was built and what the environment did, the outcome of a flight
 
 | Source | When it is fixed | Examples |
 |---|---|---|
+| Design | From the campaign seed, as a function of the design's own parameters, so copying a design can't redraw it | The gap between calculated and real performance that every unit of a type shares |
 | Hardware | When the unit is built, per serial number | True strength, true thrust and specific impulse, dry-mass error, hidden flaws, the amount of accumulated wear or damage at which each mechanism gives way |
 | People | When a crew member joins, per person | Tolerance to g, radiation and motion sickness, the accumulated exposure at which a medical event occurs, tremor and reaction time |
 | Environment | From the campaign seed, as a function of place and time | Weather, solar flares, meteoroid arrivals, the individual particle that upsets a computer |
 
-Every draw comes from a counter-based generator keyed by campaign seed, process, and either the serial number (hardware and people) or the place and simulation-time interval (environment).
+Every draw comes from a counter-based generator keyed by campaign seed, process, and the design parameters, the serial number or person, or the place and simulation-time interval.
 
 A mechanism that looks random in statistics, such as a valve that sticks once in a thousand cycles, is handled by a **threshold fixed at build**. The unit is given a hidden limit drawn from the right distribution. Use, load and time add up an exposure, and the fault happens when the exposure reaches the limit. Over a fleet this reproduces the published failure statistics exactly. For one unit it is certain and repeatable, warp can't change it, and inspection or testing can discover it. [Document 10](10-failures-and-reliability.md) owns the method.
 
@@ -221,13 +235,23 @@ Each domain document lists validation cases with an identifier such as `ORB-V3`.
 | Component | Does one model match published test or flight data? | 5% for performance, 10% for loads and temperatures, 20% for peak heating. A domain document may set its own with a reason. |
 | Mission | Does a whole reconstructed flight come out right, with only that vehicle's published data as input? | Event times within 2%, velocities within 1%, propellant remaining within 2% of the load |
 
-A case is **checked** when a script in [`checks/`](checks/) reproduces it today with the simplified equations in the documents. It is a **target** when it needs the real implementation. The scripts are evidence for the design, not game code, and nothing in the game should import them.
+A case is **checked** when a script in [`checks/`](checks/) reproduces it today with the simplified equations in the documents. It is a **target** when it needs the real implementation. It is a **fit** when an input or a tolerance was chosen after seeing the answer, and a fit is never counted as a pass. The scripts are evidence for the design, not game code, and nothing in the game should import them.
 
 A model that misses its tolerance is either fixed or documented with its true error. The tolerance is not widened to make the test pass.
 
+Some quantities need their own default:
+
+| Quantity | Tolerance |
+|---|---|
+| Absolute temperature | 10 K. The 10% default applies to temperature differences. |
+| Upper-atmosphere density | 30%, because measured densities scatter by that much |
+| Burn duration read from a webcast | 10% |
+| Planetary flyby on the JPL ephemeris | 1 hour and 0.1% of the flyby distance |
+| A path that amplifies small starting errors, such as a lunar transfer | Scored by the size of the correction burn that would remove the miss, 5 m/s or less |
+
 ### Reference missions
 
-The domain documents share these where they can, so that one reconstructed flight tests many models.
+The domain documents share these where they can, so that one reconstructed flight tests many models. A reconstruction may use the measured performance of the actual engines and the measured weather of the launch day, because the question is whether the equations are right. It has to say so.
 
 | Mission | Tests |
 |---|---|
@@ -256,7 +280,7 @@ These are requirements on the architecture, with the physical reason for each.
 6. The simulation runs without rendering, faster than real time, so that validation missions and player scripts can be tested automatically.
 7. Every quantity in the packet table can be recorded over time, because failure investigation, player telemetry and validation all read the same record.
 8. A campaign can be saved in any regime and restored to the same state.
-9. Every failure, limit crossing, command and regime change is written to an event log with links to the events that caused it.
+9. Every failure, limit crossing, command and regime change is written to an event log with links to the events that caused it. The log holds the truth. The player sees an event only once an instrument or a person has detected it, which includes the crossing of the heliopause.
 10. A campaign state can be copied and the copy run independently, with its own seed and its own version of the world, for rehearsals ([section 7](#7-truth-and-knowledge)) and for delegated flight jobs ([section 4.4](#44-delegated-flights)). Several copies can run at once in the background.
 
 ## 11. Layout of a domain document
