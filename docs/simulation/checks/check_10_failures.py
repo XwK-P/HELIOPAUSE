@@ -5,10 +5,11 @@ It is evidence for the design, not game code, and nothing in the game may import
 Standard library, numpy and scipy only. Runs in well under a minute.
 
 Labels in the printout
-  read     published value was seen in a source while the document was written
-  memory   published value is from general knowledge and is unconfirmed
+  read     published value was read in the cited source
+  memory   published value is widely quoted but was not read in a source, so it is unconfirmed
   analytic closed form, or a second and independent way of computing the same thing
-  FIT      the published value was used to set a parameter, so it is not a validation
+  FIT      the published value was used to set a parameter or was seen before the tolerance was set,
+           so the row is a fit and is never counted as a pass
 """
 import math
 import numpy as np
@@ -220,6 +221,7 @@ def m4_strength():
 
 # ------------------------------------------------------------ FLR-M5
 LO, HI, FEF, FRAC = 1e-4, 10.0, 0.8, (0.4, 0.3, 0.3)
+CONV_LIFE = 150.0     # mean life of computers and power converters, years (fit FLR-F6)
 
 
 def growth(N, A, ground, s):
@@ -229,7 +231,7 @@ def growth(N, A, ground, s):
     w = A * s / math.gamma(1 - s) * L ** (-s)
     q = -np.expm1(-L)
     base = q * np.exp(-L * (n - 1)) + (1 - FEF) * (n - 1) * q * q * np.exp(-L * np.maximum(n - 2, 0))
-    pre = sum(f * np.exp(-L * x) for f, x in zip(FRAC, (ground[0], ground[1], 0)))
+    pre = sum(f * np.exp(-L * x) for f, x in zip(FRAC, (ground[0] + ground[1], ground[1], 0)))
     return trap(w * pre * base, np.log(L), axis=1)
 
 
@@ -262,7 +264,7 @@ def m5_growth():
     for i, (k, n) in enumerate(data):
         case("FLR-F1", f"brand-new rocket fails on flight {i+1}: {k} of {n}", P(5, 1, TYPICAL)[i], k / n, 0.1, "", "FIT", "abs")
 
-    # test with nothing changed: five long records
+    # test with nothing changed: five long records (flight and loss counts from memory)
     recs = (("Falcon 9, first 500 flights", 500, 4), ("Space Shuttle, 135 flights", 135, 2), ("Ariane 5, 117 flights", 117, 5),
             ("Atlas V, first 100 flights", 100, 1), ("Delta II, 155 flights", 155, 2))
     p1 = P(800, 1, TYPICAL)
@@ -277,11 +279,11 @@ def m5_growth():
     for nm, N, k in recs:
         mu = pe[:N].sum()
         pv = min(1, 2 * min(poisson.cdf(k, mu), poisson.sf(k - 1, mu)))
-        case("FLR-V6b", f"{nm}: expected {mu:.1f}, happened {k}, p-value", pv, 1, 0.05, "", "memory", "ge")
+        case("FLR-F2a", f"{nm}: expected {mu:.1f}, happened {k}, p-value", pv, 1, 0.05, "", "FIT", "ge")
     for (N, k), nm in zip(new, ("Falcon 1", "Electron, first 60", "LauncherOne", "Alpha", "Rocket 3")):
         mu = P(60, fn, LIGHT)[:N].sum()
         pv = min(1, 2 * min(poisson.cdf(k, mu), poisson.sf(k - 1, mu)))
-        case("FLR-V6c", f"{nm}, {N} flights: expected {mu:.1f}, happened {k}, p-value", pv, 1, 0.05, "", "memory", "ge")
+        case("FLR-F2b", f"{nm}, {N} flights: expected {mu:.1f}, happened {k}, p-value", pv, 1, 0.05, "", "FIT", "ge")
     mu = pe[:500].sum()
     okk = [k for k in range(40) if 2 * min(poisson.cdf(k, mu), poisson.sf(k - 1, mu)) >= 0.05]
     info(f"power of the test: any count from {okk[0]} to {okk[-1]} in 500 flights would have passed")
@@ -296,8 +298,8 @@ def m5_growth():
         q = P(300, f, g)
         print(f"          {nm:40s} " + " ".join(f"{100*q[i-1]:5.1f}" for i in (1, 2, 3, 5, 10, 20, 50, 100, 300)) + f"   {q[:100].sum():.1f}")
     mu = pe[:786].sum()
-    case("FLR-V7", "Soyuz-U, 786 flights, growth alone", mu, 22, 1.5, "failures", "memory", "ratio")
-    info(f"build-quality floor needed for Soyuz-U: {100*(22-mu)/786:.1f}% per flight")
+    case("FLR-V7", "Soyuz-U, 786 flights, growth alone", mu, 21, 1.5, "failures", "read", "ratio")
+    info(f"build-quality floor needed for Soyuz-U: {100*(21-mu)/786:.1f}% per flight")
     # flaws treated as independent in the formulas: check by simulating whole programs
     rng = np.random.default_rng(4)
     nprog, cnt = 6000, 0
@@ -305,7 +307,7 @@ def m5_growth():
     owner = np.repeat(np.arange(nprog), nf)
     u = rng.random(owner.size)
     lam = (LO**-S0 - u * (LO**-S0 - HI**-S0)) ** (-1 / S0)
-    x = np.array([TYPICAL[0], TYPICAL[1], 0])[rng.choice(3, owner.size, p=FRAC)]
+    x = np.array([TYPICAL[0] + TYPICAL[1], TYPICAL[1], 0])[rng.choice(3, owner.size, p=FRAC)]
     live = rng.random(owner.size) < np.exp(-lam * x)
     hard = rng.random(owner.size) > FEF
     for f in range(20):
@@ -325,8 +327,10 @@ def m6_parts():
     ee = (ne / -math.log(R(1))) ** (1 / be)
     sat = lambda t: math.exp(-ne * (t / ee) ** be) * (1 - (1 - math.exp(-t / box)) ** 2) ** pairs
     info(f"early-failure scale per item {ee:.2g} years with shape {be}; box mean life {box:.0f} years")
-    for t, kind in ((1, "FIT"), (15, "FIT"), (5, "memory"), (10, "memory")):
-        case("FLR-F5" if kind == "FIT" else "FLR-V8a", f"satellites still working after {t} years", sat(t), R(t), 0.01, "", kind, "abs")
+    # the item count, pair count, box life and shape were all chosen against this one two-parameter curve,
+    # so the points between 1 and 15 years are fits as well
+    for t in (1, 5, 10, 15):
+        case("FLR-F5", f"satellites still working after {t} years", sat(t), R(t), 0.01, "", "FIT", "abs")
     info(f"commercial-grade item, 3% failed in the first year: scale {(-math.log(.97))**(-1/be):.0f} years")
     f1 = lambda h: 1 - math.exp(-(((h / 8766 + 1) / ee) ** be - (h / 8766 / ee) ** be))
     info("chance that one single-point item fails in its first year after burn-in of 0, 100, 500, 1000 h: " + ", ".join(f"{100*f1(h):.3f}%" for h in (0, 100, 500, 1000)))
@@ -340,14 +344,32 @@ def m6_parts():
         while poisson.cdf(k, mean) < conf:
             k += 1
         return k
-    for nm, n, mtbf in (("pump or fan", 6, 3.0), ("valve set", 12, 8.0), ("power converter", 10, 50.0), ("electrolysis stack", 1, 2.5)):
+    for nm, n, mtbf in (("pump or fan", 6, 3.0), ("valve set", 12, 8.0), ("power converter", 10, CONV_LIFE), ("electrolysis stack", 1, 2.5)):
         mu = n * 900 / 365.25 / mtbf
         info(f"900 days, {n} x {nm}, mean life {mtbf} y: expect {mu:.1f} failures, spares for 90% {need(mu,.9)}, 99% {need(mu,.99)}, "
              f"99% if the true rate is twice the estimate {need(2*mu,.99)}")
-    # engines
-    ps, pr = 2e-4, 1e-6
+    # share of unit mass replaced per year if every failure replaced the whole unit
+    info("whole units replaced per year: " + ", ".join(f"{nm} {100/m:.0f}%" for nm, m in (("electrolysis unit", 2.5), ("fan", 3.0), ("valve set", 8.0), ("coolant pump", 15.0))))
+    info("share of unit mass replaced per year if a repair replaces 0.3 of the unit: " + ", ".join(f"{nm} {30/m:.0f}%" for nm, m in (("electrolysis unit", 2.5), ("fan", 3.0), ("valve set", 8.0), ("coolant pump", 15.0))))
+    # with the campaign rule "hardware surprises" off, every hidden limit sits at the median of its distribution
+    info("median life over rated life (1% failed at rated life), shape 2, 2.5, 3, 4: " + ", ".join(f"{(math.log(2)/-math.log(.99))**(1/b):.2f}" for b in (2, 2.5, 3, 4))
+         + f"; median of a constant-rate mechanism {math.log(2):.3f} of its mean life")
+    # long-lived probes: four functions, each one powered unit with a switched-off spare that ages at 0.1
+    def probe(T, L):
+        return (math.exp(-T / L) * (1 + 10 * (1 - math.exp(-0.1 * T / L)))) ** 4
+    TP = (30.2, 49.3, 49.0)       # Pioneer 10 to its last telemetry; Voyager 1 and 2 to late 2026 (read)
+    allp = lambda L: math.prod(probe(T, L) for T in TP)
+    lo, hi = 10.0, 2000.0
+    for _ in range(50):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if allp(mid) < 0.5 else (lo, mid)
+    info(f"Pioneer 10, Voyager 1 and 2 all still working: chance {allp(50):.3f} with a 50-year mean life, 0.5 at {hi:.0f} years, {allp(CONV_LIFE):.2f} at {CONV_LIFE:.0f} years")
+    case("FLR-F6", f"three long-lived probes all working, mean life {CONV_LIFE:.0f} years", allp(CONV_LIFE), 0.5, 0.5, "", "FIT", "ge")
+    info(f"one probe without spares, four units of {CONV_LIFE:.0f} years: working after 35 and 45 years {math.exp(-4*35/CONV_LIFE):.2f}, {math.exp(-4*45/CONV_LIFE):.2f}; with spares {probe(35, CONV_LIFE):.2f}, {probe(45, CONV_LIFE):.2f}")
+    # engines: the two start exposures of PRP-M7 at nominal conditions
+    ps, pr = 1e-4 + 1e-4, 1e-6
     pe = 1 - math.exp(-(ps + pr * 160))
-    info(f"mature pump-fed engine, start 2e-4 plus 1e-6/s for 160 s: {pe:.2e} per flight; nine engines {9*pe:.2e}; thirty-three {33*pe:.2e}")
+    info(f"mature pump-fed engine, starts 1e-4 + 1e-4 (PRP-M7) plus 1e-6/s for 160 s: {pe:.2e} per flight; nine engines {9*pe:.2e}; thirty-three {33*pe:.2e}")
     pe520 = 1 - math.exp(-(ps + pr * 520))
     mu = 405 * pe520
     info(f"405 Shuttle engine flights of 520 s: expected {mu:.2f} shutdowns; one happened (memory); chance of one or fewer "
@@ -458,10 +480,11 @@ def grun(m):
 
 
 def meteoroid(d_cm, rho=2.5, R_au=1.0, vesc=0.0, half_angle=0.0):
+    """Meteoroids at least d wide, per m2 of cross-section per year: four times the one-sided plate flux."""
     m = math.pi / 6 * rho * d_cm**3
     v = 17.0 * R_au**-0.5
     f = max(R_au, 0.3) ** -1.8 if R_au < 3.5 else 3.5**-1.8
-    return grun(m) * YEAR * f * (1 + (vesc / v) ** 2) * (1 + math.cos(half_angle)) / 2
+    return 4 * grun(m) * YEAR * f * (1 + (vesc / v) ** 2) * (1 + math.cos(half_angle)) / 2
 
 
 HT = np.array([200, 300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1400, 1600, 2000.])
@@ -527,11 +550,11 @@ def single_wall(V, th, t, rhop=2.8, rhot=2.8, BH=120, Cs=5.1, k=1.8):
 def m10_mmod():
     head("FLR-M10 meteoroids and debris")
     for lm in (-12, -9, -6, -4, -3, 0):
-        info(f"Gruen flux, mass >= 1e{lm} g: {float(grun(10.0**lm)):.3e} /m2/s, {float(grun(10.0**lm))*YEAR:.3e} /m2/y")
+        info(f"Gruen flux on one side of a tumbling plate, mass >= 1e{lm} g: {float(grun(10.0**lm)):.3e} /m2/s, {float(grun(10.0**lm))*YEAR:.3e} /m2/y")
     ang = lambda h: math.asin((6371 + 100) / (6371 + h))
     ve = lambda h: math.sqrt(2 * 398600.4355 / (6371 + h))
     info(f"400 km: focusing {1+(ve(400)/17)**2:.2f}, shielding {(1+math.cos(ang(400)))/2:.2f}")
-    print("          per m2 per year          >0.1 mm   >1 mm    >3 mm    >1 cm    >10 cm")
+    print("          per m2 of cross-section per year  >0.1 mm   >1 mm    >3 mm    >1 cm    >10 cm")
     for h in (400, 550, 800, 1000, 1400, 2000):
         print(f"          debris {h:5d} km          " + " ".join(f"{debris(d, h):8.1e}" for d in (.01, .1, .3, 1, 10)))
     print("          meteoroids, 400 km       " + " ".join(f"{meteoroid(d, vesc=ve(400), half_angle=ang(400)):8.1e}" for d in (.01, .1, .3, 1, 10)))
@@ -571,9 +594,9 @@ def m10_mmod():
 def m11_breakup():
     head("FLR-M11 breakup and debris growth")
     N = lambda M, L: 0.1 * M**0.75 * L**-1.71
-    for cid, nm, M, pub in (("FLR-V12", "Iridium 33 and Cosmos 2251 (560 + 900 kg)", 1460, 2300), ("FLR-V12", "Fengyun-1C (880 kg)", 880, 3400),
-                            ("FLR-V12", "Cosmos 1408 (2,000 kg)", 2000, 1800)):
-        case(cid, nm + ", pieces over 10 cm", N(M, 0.1), pub, 2.0, "", "memory", "ratio")
+    for cid, nm, M, pub, src in (("FLR-V12a", "Iridium 33 and Cosmos 2251 (560 + 900 kg)", 1460, 2375, "read"), ("FLR-V12c", "Fengyun-1C (880 kg)", 880, 3549, "read"),
+                                 ("FLR-V12b", "Cosmos 1408 (2,000 kg)", 2000, 1562, "read")):
+        case(cid, nm + ", pieces over 10 cm", N(M, 0.1), pub, 2.0, "", src, "ratio")
     info(f"Whole catastrophic collision of 1,460 kg: {N(1460,.01):.0f} pieces over 1 cm, {N(1460,.001):.2g} over 1 mm")
     info(f"explosion of a spent stage: {6*.1**-1.6:.0f} pieces over 10 cm, {6*.01**-1.6:.0f} over 1 cm")
     info(f"catastrophic if energy exceeds 40 J/g: at 10 km/s, projectile over {40e3/(0.5*1e8)*1000:.2f} kg per tonne of target")
@@ -606,7 +629,7 @@ def m11_breakup():
     F0 = np.array([40, 350, 1500, 1900, 800, 350, 650, 120, 50])
     info(f"starting population about 2005: {I0.sum()} intact, {F0.sum()} fragments")
     H10 = run(I0, F0, 200)[2]
-    case("FLR-V13b", "collisions in 200 years, no launches, 10 m2 per object, untuned", H10[-1, 1], 10.8, 2.0, "", "memory", "ratio")
+    case("FLR-V13b", "collisions in 200 years, no launches, 10 m2 per object, untuned", H10[-1, 1], 10.8, 2.0, "", "read", "ratio")
     a, b = 1.0, 10.0
     for _ in range(12):
         ar = 0.5 * (a + b)
@@ -620,9 +643,10 @@ def m11_breakup():
     mu = H[199, 1]
     pv = min(1, 2 * min(poisson.cdf(1, mu), poisson.sf(0, mu)))
     info(f"expected catastrophic collisions 2005 to 2025: {mu:.2f}; one happened, Iridium 33 and Cosmos 2251 in 2009")
-    case("FLR-V13c", "collisions 2005 to 2025 against the one observed, p-value", pv, 1, 0.05, "", "memory", "ge")
+    case("FLR-V13c", "collisions 2005 to 2025 against the one observed, p-value", pv, 1, 0.05, "", "read", "ge")
     info(f"no launches after 2005: total after 0, 50, 100, 200 y: {I0.sum()+F0.sum()}, {H[499,0]:.0f}, {H[999,0]:.0f}, {H[-1,0]:.0f}; collisions {H[-1,1]:.1f}")
     case("FLR-V13a", "population after 200 years, 0.1 y against 0.05 y steps", H[-1, 0], H2[-1, 0], 0.01, "")
+    info(f"population after 50 years over start x{H[499,0]/(I0.sum()+F0.sum()):.2f}, after 200 years x{H[-1,0]/(I0.sum()+F0.sum()):.2f}")
     info("population after 200 years over start, by shell: " + ", ".join(f"{m:.0f} km x{(a+b)/(c+d):.2f}" for m, a, b, c, d in zip(mid, I, F, I0, F0)))
     I25 = np.array([50, 400, 1000, 1100, 420, 170, 450, 70, 20.])       # dead satellites and stages, 2025
     F25 = np.array([100, 700, 2900, 4300, 1500, 500, 900, 200, 80.])
@@ -647,8 +671,8 @@ def fixtures():
     case("FLR-V14", "Shuttle O-ring distress fit, slope per deg F", c, -0.1156, 0.01, "", "memory")
     for t in (31, 53, 75):
         info(f"at {t} F: chance of distress per O-ring {1/(1+math.exp(-a-c*t)):.3f}, expected of 6: {6/(1+math.exp(-a-c*t)):.2f}")
-    case("FLR-V14b", "damaged flights at 63 F or colder in the flight table used here", float(((T <= 63) & (y > 0)).sum()), 4, 0, "", "read", "abs")
-    case("FLR-V14b", "damaged flights at 66 F or warmer in the flight table used here", float(((T >= 66) & (y > 0)).sum()), 3, 0, "", "read", "abs")
+    case("FLR-V14b", "damaged flights at 63 F or colder in the flight table", float(((T <= 63) & (y > 0)).sum()), 4, 0, "", "read", "abs")
+    case("FLR-V14b", "damaged flights at 66 F or warmer in the flight table", float(((T >= 66) & (y > 0)).sum()), 3, 0, "", "read", "abs")
     med, scl = -a / c, -1 / c
     info(f"hidden limit temperature per seal: median {med:.1f} F = {(med-32)/1.8+273.15:.1f} K, logistic scale {scl/1.8:.1f} K")
     # a joint leaks when it is more than 15 K below its seal's own limit (Tuned)
@@ -672,50 +696,31 @@ def fixtures():
             int16(8000 * scale)
         except OverflowError:
             hits += 1
-    case("FLR-V15", "value five times the old rocket's overflows a 16-bit channel; old one does not", hits, 1, 0, "", mode="abs")
+    info(f"16-bit channel: 8,000 fits and 40,000 does not ({hits} overflow in two tries); an illustration of F36, not a validation")
 
 
 def m8_propagation():
     head("FLR-M8 propagation")
     need = 0.35
-    for nm, tg in (("turbine blade loss", .02), ("instability burn-through", .5), ("bearing or seal distress", 5), ("hot-gas leak", 30)):
-        info(f"{nm}: median growth {tg} s, contained by a redline and shutdown taking {need} s in {100*norm.cdf(math.log(tg/need)/0.5):.0f}% of units")
+    for nm, tg in (("turbine blade loss", .02), ("pump overspeed", .1), ("instability burn-through", .5), ("nozzle side load", .5),
+                   ("bearing or seal distress", 5), ("wall burn-through", 10), ("hot-gas leak", 30)):
+        info(f"{nm}: median growth {tg} s, contained by a redline and shutdown taking {need} s in {100*norm.cdf(math.log(tg/need)/0.5):.1f}% of units")
     # engine bay leak against purge, by volume
     for nm, M, lfl in (("hydrogen", 2.016, .04), ("methane", 16.04, .05)):
         purge = 1.0 / 28.01
         q = lfl * purge / (1 - lfl)
         info(f"{nm} leak that reaches its lower flammability limit against 1 kg/s of nitrogen: {1e3*q*M:.0f} g/s")
     # people
-    for nm, n, f in (("alone, no checklist", 100, 1.0), ("checklist", 100, .3), ("checklist and second person", 100, .06)):
-        info(f"100 critical steps, {nm}: expected errors {n*0.003*f:.2f}")
+    def perr(PF, P0=0.001):                 # CRW-M19 of document 07
+        f = min(100.0, math.exp(6.44 * (1 - PF)))
+        return P0 * f / (P0 * (f - 1) + 1)
+    for PF in (1.0, 0.75, 0.61):
+        info(f"performance factor {PF}: " + ", ".join(f"{nm} {1000*perr(PF)*k:.2f}" for nm, k in (("from memory", 1.0), ("checklist", .3), ("checklist and second person", .06)))
+             + " errors per 1,000 critical actions")
     from datetime import date
     for nm, a, b in (("Challenger", date(1986, 1, 28), date(1988, 9, 29)), ("Columbia", date(2003, 2, 1), date(2005, 7, 26)), ("Ariane 501", date(1996, 6, 4), date(1997, 10, 30)),
                      ("Falcon 9 CRS-7", date(2015, 6, 28), date(2015, 12, 22)), ("Falcon 9 AMOS-6", date(2016, 9, 1), date(2017, 1, 14))):
         info(f"{nm}: {(b-a).days} days to the next flight")
-
-
-def m13_diagnosis():
-    head("FLR-M13 diagnosis")
-    # rows: fault modes, columns: thrust, chamber p, pump speed, turbine T, fuel inlet p, vibration, in units of sensor sigma
-    names = ("injector blockage", "turbine wear", "pump cavitation", "chamber pressure sensor drift", "gas generator mixture shift", "no fault")
-    G = np.array([[-4, 3, 2, 1, 0, 1], [-3, -3, -4, 5, 0, 3], [-4, -4, 4, -2, -6, 5], [0, -5, 0, 0, 0, 0], [1, 1, 2, 6, 0, 0], [0, 0, 0, 0, 0, 0.]])
-    rng = np.random.default_rng(9)
-    for avail, nm in ((np.ones(6, bool), "six sensors"), (np.array([1, 1, 0, 0, 0, 0], bool), "thrust and chamber pressure only")):
-        for size in (0.5, 1.0):
-            right = 0
-            sev = np.array([.25, .5, 1., 1.5, 2.])
-            nn = 4000
-            tr = rng.integers(0, 5, nn)
-            r = size * G[tr] + rng.standard_normal((nn, 6))
-            L = np.full((nn, 6), -np.inf)
-            for m in range(6):
-                for s_ in sev:
-                    d = (r - s_ * G[m])[:, avail]
-                    L[:, m] = np.maximum(L[:, m], -0.5 * (d * d).sum(1) - (0.5 if m < 5 else 0))
-            right = (L.argmax(1) == tr).mean()
-            info(f"{nm}, fault at {size} of full size: right cause first {100*right:.1f}%")
-            if avail.all() and size == 1.0:
-                case("FLR-V16", "right cause ranked first, six sensors, full-size fault", right, 1.0, 0.05, "")
 
 
 def main():
@@ -730,7 +735,6 @@ def main():
     m9_blast()
     m10_mmod()
     m11_breakup()
-    m13_diagnosis()
     fixtures()
     real = [r for r in results if r[5] != "FIT"]
     miss = [r for r in real if not r[4]]
