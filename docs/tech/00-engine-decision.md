@@ -44,7 +44,7 @@ Others we ruled out:
 
 **The hardest parts are ours either way.** No engine here includes a true-scale planet that works offline with our physics, a frame system that reaches 120 AU, or consoles generated from vehicles whose shape changes with every design.
 
-**It suits the art we planned.** The look rests on real terrain data, physically correct sunlight, generated machines and plumes driven by simulation. There are no human faces, no walkable interiors and no hand-made levels ([canon](../design/canon-brief.md)), and those are where Unreal's lead is widest.
+**It suits the art we planned.** The look rests on real terrain data, physically correct sunlight, generated machines and plumes driven by simulation. There are no human faces, no walkable interiors and no hand-made levels ([game design](../design/game-design-document.md)), and those are where Unreal's lead is widest.
 
 **We can leave.** Our drawing code will use the graphics library below Bevy (wgpu) through a narrow interface of our own, never Bevy's internals. The makers of *Tiny Glade* kept Bevy's core and wrote their own renderer because their needs [outgrew Bevy's](https://80.lv/articles/exclusive-tiny-glade-developers-discuss-bevy-proceduralism-publishers-cozy-games). It isn't free: we would then also have to draw the interface ourselves.
 

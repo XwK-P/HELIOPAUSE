@@ -19,7 +19,7 @@ Status: draft for review, 2026-12-25. No game code exists yet.
 | [08 Platforms and performance](08-platforms-and-performance.md) | Which computers, and how fast must it be? |
 | [09 Risks and first experiments](09-risks-and-first-experiments.md) | What could sink us, and which cheap test finds out first? |
 
-To read only two, read 00 and 09. The physics is in the [simulation documents](../simulation/00-foundations.md); these say how it runs as software.
+To read only two, read 00 and 09. What the game is comes from the [game design document](../design/game-design-document.md), and the physics from the [simulation documents](../simulation/00-foundations.md). These say how both run as software.
 
 ## The design in ten decisions
 
@@ -47,7 +47,7 @@ To read only two, read 00 and 09. The physics is in the [simulation documents](.
 
 ## What we need from Puyang
 
-Until you answer, design work goes on and only throwaway experiments are built. No game code depends on a default you haven't seen.
+Choices about the game itself are listed in the [game design document](../design/game-design-document.md), section 14.1. These are the technical ones. Until you answer, design work goes on and only throwaway experiments are built. No game code depends on a default you haven't seen.
 
 | When | Decision | Our default |
 |---|---|---|
@@ -56,7 +56,6 @@ Until you answer, design work goes on and only throwaway experiments are built. 
 | Now | Which Mac do you have, and will you run a test build on it and judge two test scenes? ([09](09-risks-and-first-experiments.md)) | We assume Apple Silicon with 16 GB |
 | Before code starts | A monthly limit for test machines ([07](07-testing-and-build.md)) | $500, of which we expect to use about $260 |
 | Before code starts | A paid GitHub plan and an Apple developer membership ([07](07-testing-and-build.md)) | Ask again when each is needed |
-| Before The Seat | No manual save slots; a rewind takes back the whole campaign, not one flight ([04](04-saves-and-replay.md)) | As described |
 | Before The Seat | A Windows gaming PC, bought or rented ([08](08-platforms-and-performance.md)) | Rented by the day |
 | Before the first public build | Three more test machines, a lawyer, voice actors, music ([06](06-content-and-assets.md), [08](08-platforms-and-performance.md)) | None bought |
 | Before the first public build | Do we give up Windows 10, which a fifth of Steam's users still run? ([08](08-platforms-and-performance.md)) | Test it, then decide |

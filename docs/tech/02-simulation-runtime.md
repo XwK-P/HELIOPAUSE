@@ -106,7 +106,7 @@ The shell sends a logged `Hold` when the player takes a vehicle's seat or Consol
 - Separation, moving mechanisms, manual thrusters and all but low thrust need Live. On such a command a coasting vehicle first goes Live, with the rotation of its attitude mode and no bending or slosh.
 - A Procedure that loops every step keeps its vehicle in Live; one that waits on a condition does not.
 
-The **driver** ([01](01-architecture.md), `helio-driver`), the loop that calls `advance`, turns warp into `until`. Only it sees real time. If calls take too long it pauses background jobs, cuts `look_ahead`, then lets the clock slow.
+The **driver** ([01](01-architecture.md), `helio-driver`), the loop that calls `advance`, turns warp into `until`. A slow clock, down to a quarter speed, and pause are only smaller values of `until`, so they change no result. Only the driver sees real time. If calls take too long it pauses background jobs, cuts `look_ahead`, then lets the clock slow.
 
 ## 8. Scenes and contact
 
@@ -150,7 +150,7 @@ An event splits the step at its tick, and events at one tick share a split. Afte
 - **Low closed orbits** become averaged elements plus a nominal angle along the orbit, good enough to draw but not to find encounters. On return to Coast that angle becomes the true one. A maneuver that depends on it sets a lead time covering its first phasing burn.
 - **Background satellites**, up to thousands, follow closed formulas that cost almost nothing. A satellite is background because of what it is and what it has been told to do, never because nobody is looking at it. Selecting one shows its estimated position and changes nothing. It becomes a full craft when a logged command gives it a task, or when the simulation predicts that something will pass close.
 - **Bases, depots and parked craft** are ledgers. Each store has an amount and a rate, so the time it runs out, fills or crosses a reserve is solved directly.
-- **Certified tables** (foundations, section 4.4) will be designed here for release III. Taking over a table-flown flight runs it as a job from launch.
+- **Certified tables** (foundations, section 4.4) will be designed here for release III. A table adds use and load to each unit's own totals and never decides a failure: a flight that would bring any unit within 10% of a hidden limit runs in full. Taking over a table-flown flight runs it as a job from launch.
 
 ## 12. Flight jobs and the Simulator
 
@@ -164,7 +164,7 @@ A **flight job** computes one powered or atmospheric phase of a delegated flight
 | Playback | The World and its hash hold the record and what has happened by the clock. Events, wear, debris and used stores enter the tables only then |
 | Ownership | Until it ends, the job owns every object it has joined. A station it docks with takes its state from the timeline |
 | Change after launch | A change to anything in the record is appended to it with its time. The job reruns from the last kept state before then while the clock waits |
-| End | The pieces join the campaign once each can coast, has settled or is destroyed. At three times the planned simulated duration the player is called instead |
+| End | The pieces join the campaign once each can coast, has settled or is destroyed. At three times the planned simulated duration the player is alerted instead |
 | Kept states | Every 10 simulated seconds, for flights in progress and the next eight, about 50 MB each (estimate). A save holds the record, the timeline and the last kept state |
 | Taking the seat | The last kept state is run forward to the clock, and the flight goes Live in the campaign. This also happens one lead time before meeting a held vehicle |
 | Trouble ahead | The clock stops one lead time before; until then no view shows any difference |
@@ -198,7 +198,7 @@ A path shown at full quality is exactly what the core computes for that estimate
 
 ## 15. Compute budget
 
-**Vehicle cost has a limit and a goal.** The limit is four Live vehicles in one core at 1x, which after contact (8%, measured) and overhead (2%) leaves 2.25 ms per vehicle and step. The goal is 250 µs, because delegated flights run the same code. Neither is proven. A simplified 500-part stand-in took 10 µs on a container core; real models will cost more.
+**Vehicle cost has a limit and a goal.** The limit is four Live vehicles in one core at 1x, which after contact (8%, measured) and overhead (2%) leaves 2.25 ms per vehicle and step. The goal is 250 µs, because delegated flights run the same code. Neither is proven, but the evidence is good. A simplified 500-part stand-in took 10 µs on a container core. The simulation documents count about 4 million operations per simulated second for a vehicle in flight and budget 10 million ([15](../simulation/15-prediction-and-explanation.md), section 6), which at a billion useful operations a second is 40 to 100 µs a step.
 
 **100 craft at 100,000x, nobody Live** (a year passes in 316 s):
 
@@ -218,6 +218,8 @@ A path shown at full quality is exactly what the core computes for that estimate
 |---|---|---|
 | 1 (four-core machine) | 26,000x | 2,900x |
 | 4 (seven cores) | 105,000x | 12,000x |
+
+**Predicted bands on the Bench** use the same background cores. A quick set of simplified runs takes milliseconds and shows at once. The full set, 48 complete ascents, is about 259 core-seconds by the simulation team's count (document 15, section 6): half a minute on eight background cores, over four minutes on one. It is stopped and restarted when the player edits, and flight jobs that are due come first.
 
 **10,000,000x** (a year passes in 3.2 s): we estimate under 0.1% of a core for the Long Shot, 12% for 100 averaged orbits and 12% for 20 bases with ten events a day.
 

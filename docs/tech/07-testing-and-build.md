@@ -1,6 +1,6 @@
 # Testing, build and release
 
-HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone, a decision on using the Mac, a spending limit ($500 a month now, $1,500 later), an Apple developer membership ($99 a year), and later a Windows gaming PC.
+HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone, a decision on using the Mac, a spending limit ($500 a month now, $1,500 later), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented, by the second gate.
 
 Status: draft for review, 2026-12-25
 
@@ -194,6 +194,8 @@ Prices are GitHub's on 2026-12-25. Minutes are our estimates, builds included. A
 | One seat, less $18 included use | −$14 | −$14 |
 | **Total** | **about $260** | **about $960** |
 
+The weekly campaign is the reference playthrough of section 10 once that exists. In 300 minutes on four cores we expect about 1,200 powered flights at our goal cost per vehicle ([02](02-simulation-runtime.md), section 15), or a century of 100 coasting craft in 120 minutes, so the playthrough must keep a modest fleet.
+
 The real figure could be half or double, and excludes the AI models' own cost. We propose a limit of $500 a month now and $1,500 from Orbit and return. Reaching it stops merges, so a warning comes at 75%.
 
 ## 8. Repository, storage and build times
@@ -232,7 +234,8 @@ xtask/         "verify", "verify --fast" and "fetch"
 ## 10. Releases
 
 - **One main line.** Changes live at most two days. One that fails nightly is removed first and studied after.
-- **Who ships.** Only Puyang's account can create a release tag, after rungs 8 to 10 pass and the release's scenario list completes headlessly. The test author writes its Procedures, judged by published flight figures. For the first slice the list is the three gates and the 120 AU probe; later, static fire to the milestone that ends the release's era ([canon](../design/canon-brief.md) 5).
+- **Who ships.** Only Puyang's account can create a release tag, after rungs 8 to 10 pass and the release's scenario list completes headlessly. The test author writes its Procedures, judged by published flight figures. For the first slice the list is the three gates and the 120 AU probe; from the first public build it is the whole game, static fire to the heliopause crossing, through the commands a player uses ([game design](../design/game-design-document.md) 10.1).
+- **Reference bookmarks.** That playthrough also writes the starting points for later eras that each release ships (game design 6.9), up to about 40 MB each. It is made again for every release, so a shipped bookmark never needs converting. A physics change that breaks its Procedures must repair them.
 - **From the first public build.** Release branches take fixes only. Steam's `nightly` and `candidate` branches need passwords; `previous` keeps the last release.
 - **After release.** Crash reports (04) join the corpus with their fix. If campaigns are lost, our target is the previous build back in 24 hours and a fix in 3 days. Usage data is opt-in and holds no names, account ids, paths or typed text.
 
@@ -255,7 +258,7 @@ xtask/         "verify", "verify --fast" and "fetch"
 | TST-13 | No job from an unmerged change can run on a machine we registered ourselves. |
 | TST-14 | A failing "passing" id blocks a merge, a failing "target" doesn't, and a target that passes becomes "passing". |
 | TST-15 | In a two-hour scripted session without Steam or consent, the game opens no socket. |
-| TST-16 | A release tag can't be built until its scenario list completes headlessly. |
+| TST-16 | A release tag can't be built until its scenario list completes headlessly. From the first public build that includes one campaign from static fire to crossing, and every shipped bookmark opens and runs a simulated year. |
 | TST-17 | macOS's own assessment tool accepts the nightly build on a fresh Mac. |
 | TST-18 | A clean clone and one `xtask fetch` reproduce every oracle and corpus file by checksum. |
 

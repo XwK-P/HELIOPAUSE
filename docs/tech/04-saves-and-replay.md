@@ -1,6 +1,6 @@
 # Saves and replay
 
-One campaign is one file. The game saves by itself, in any situation, without pausing. After a crash the player should lose about a second of input and wait up to half a minute (targets, untested). Old campaigns open in every later version: the past stays as recorded, and the new version computes the future. Flights are shared as recordings; vehicles, Procedures and Scenarios as plain text. We estimate 86 MB for a century-long campaign against a target of 100 MB, but that rests on a vehicle size nobody has measured. Three choices here change the game and await Puyang: there are no manual saves, a rewind undoes the whole campaign and not one flight, and a curious player can read hidden flaws in the file.
+One campaign is one file. The game saves by itself, in any situation, without pausing. After a crash the player should lose about a second of input and wait up to half a minute (targets, untested). Old campaigns open in every later version: the past stays as recorded, and the new version computes the future. Flights are shared as recordings; vehicles, Procedures and Scenarios as plain text. We estimate 86 MB for a century-long campaign against a target of 100 MB, but that rests on a vehicle size nobody has measured. A rewind returns the whole campaign to a Commit Gate, as the [game design](../design/game-design-document.md) asks (its section 5.9). One consequence is ours: a curious player can read hidden flaws in the file.
 
 Status: draft for review, 2026-12-25
 
@@ -12,7 +12,7 @@ Status: draft for review, 2026-12-25
 |---|---|---|
 | Campaign file | SQLite: atomic writes that survive crashes and power loss, readable with [standard tools](https://sqlite.org/appfileformat.html) | Our own format: crash safety is hard |
 | Encoding | Protobuf compressed with zstd: mature rules for changing a format | `rkyv`, which needs an unchanged layout |
-| Saving | Automatic. The way back is a Commit Gate | Save slots, which would empty the rewind rule |
+| Saving | Automatic. With Permanence off the player can also keep named saves, which are copies of the file | Named saves as the only way to save: a crash would cost whatever came after |
 | Hidden flaws | Stored, because a later version may draw differently | Recomputing them from the seed |
 
 | Milestone | What is built |
@@ -110,7 +110,7 @@ An autosave happens every 60 s of real time at 1x, every 30 s at higher warp, af
 | SQLite's `quick_check` fails | Open the newest backup and keep the damaged file for a report |
 | The disk is full | Keep playing, warn, and delete nothing until a new save is verified |
 
-SQLite runs with `synchronous=FULL`, and `fullfsync` on macOS, because faster settings [can lose recent transactions](https://sqlite.org/wal.html) in a power cut. Every page carries a [checksum](https://sqlite.org/cksumvfs.html) (cost unmeasured), so `quick_check` also catches damaged history. Backups are compact copies made with [`VACUUM INTO`](https://sqlite.org/lang_vacuum.html): one from each of the last three sessions and one from before each of the last two updates, about 500 MB at most.
+SQLite runs with `synchronous=FULL`, and `fullfsync` on macOS, because faster settings [can lose recent transactions](https://sqlite.org/wal.html) in a power cut. Every page carries a [checksum](https://sqlite.org/cksumvfs.html) (cost unmeasured), so `quick_check` also catches damaged history. Backups are compact copies made with [`VACUUM INTO`](https://sqlite.org/lang_vacuum.html): one from each of the last three sessions and one from before each of the last two updates, about 500 MB at most. They hold only the newest three gates.
 
 ## 5. Rewinds, Inquiries and bookmarks
 
@@ -118,16 +118,19 @@ While the player watches or flies a flight, the game keeps a copy of the World i
 
 | Kind | Made when | Kept |
 |---|---|---|
-| Gate | The player commits at a Commit Gate, takes a seat, or is called to a flight | The newest of each flight, for the three flights flown last, at most one simulated year |
+| Gate | Any test or flight passes a Commit Gate, watched or delegated | Until the player accepts that flight's result. The starting gate of a flight under way is always kept; of all others, 24 at most (our choice) |
+| Named save | The player asks, or loads another save | Until the player deletes it, as a separate file |
 | Bookmark | An era's capstone | Forever, as a separate file that opens as its own campaign |
+
+**The limit matters once dozens of flights are under way for years.** Beyond it the oldest later gates of delegated flights go first, and never a gate of the flight the player is on. The flight's page shows which gates remain. A gate takes up to 9.6 MB (section 6), so 24 take 230 MB and fifty starting gates 480 MB, on this computer only. The cloud copy and the backups hold the newest three, so on a second computer older gates are missing, and the page says so.
 
 If contact delays a gate's snapshot, the last savable copy in memory is written with the commands up to the gate.
 
-**A rewind restores the whole campaign, because there is one clock.** The confirmation lists what else will be undone. One transaction restores the snapshot and deletes every later command, history row and recording. We propose that designs and Procedures written since survive as Bench drafts without evidence, and that a loss holds the clock until the player accepts it or rewinds.
+**A rewind restores the whole campaign, because there is one clock.** The confirmation lists what else will be undone. One transaction restores the snapshot and deletes every later command, history row and recording. The clock holds after a loss until the player accepts it or rewinds. Designs and Procedures written since survive as Bench drafts without evidence. Loading a named save does the same, after keeping the present state as a named save.
 
 **Inquiries never re-fly the campaign from the gate.** Simulation document 15 will define the Last Good Moment. The last copy before it starts a recording that holds that flight, not the whole World. A failed flight job uses its kept states the same way. If the moment is older than every copy, the nearest older snapshot is used.
 
-With Permanence on, gates are not offered. The game offers a backup only after damage or a bad update. A determined player can still misuse backups, which we accept in a single-player game.
+With Permanence on, neither gates nor named saves are offered, and a bookmark opens only as a new campaign. The game offers a backup only after damage or a bad update. A determined player can still misuse backups, which we accept in a single-player game.
 
 ## 6. Size over a century
 
@@ -135,7 +138,7 @@ Our estimates, for 5,000 flights, 50 sites and 300 vehicles of 250 components. A
 
 | Closed file | Arithmetic | MB |
 |---|---|---|
-| One autosave and three gates | 4 × 9.6 + 2.4 | 41 |
+| One autosave and the newest three gates | 4 × 9.6 + 2.4 | 41 |
 | Flight table and key events | 5,000 × 1.2 kB | 6 |
 | Traces of notable flights | Cap, about 400 × 20 kB | 8 |
 | Service histories | 350 active × 12 kB + 3,000 retired × 0.5 kB | 6 |
@@ -147,7 +150,7 @@ Our estimates, for 5,000 flights, 50 sites and 300 vehicles of 250 components. A
 | SQLite overhead | 6%, measured here | 5 |
 | **Total** | | **86** |
 
-The file passes 100 MB if a vehicle needs more than about 40 kB. The first remedy is to leave gates out of the cloud copy, which saves about 30 MB. The open file can reach about 112 MB, with two more autosaves and results for coming flights. Bookmarks are up to about 40 MB each. Commands need little room, because they are kept only back to the older autosave.
+The file passes 100 MB if a vehicle needs more than about 40 kB. The first remedy is to leave gates out of the cloud copy, which saves about 30 MB. The open file is larger: two more autosaves and results for coming flights bring it to about 112 MB, and all gates, with fifty flights under way, to about 790 MB. Bookmarks and named saves are up to about 40 MB each. Commands need little room, because they are kept only back to the older autosave.
 
 We count nothing for compression. It removed 17% from random test values, a worst case that says nothing about real state.
 
@@ -182,10 +185,10 @@ Snapshots are converted one version at a time, by steps never edited after relea
 | Procedure running or waiting | Finishes on the compiled code it started with |
 | Craft or Site on ground whose height data changed | Nothing moves, because the save holds the ground beneath it |
 | Delegated flight in progress | Its past stays. The rest is recomputed from the kept state |
-| Certified Procedure | Stays certified. Its table is rebuilt if a model it uses changed |
+| Certified Procedure | Stays certified. Its bands, and its table if it has one, are computed again if a model it uses changed. The player is told if a margin has gone negative, and it does not launch unattended until that is resolved |
 | Open Inquiry, or a gate | Same evidence and hidden flaws, but a borderline outcome may differ. The game says so |
 
-**Compiled Procedures are saved, and the Procedure machine never changes or drops a released instruction.** The Long Shot's orders run for a century, and a newer compiler lays out code differently, so a saved position would point to the wrong place. New runs use the newest compiler. Rejected: saving positions as places in the source, which every later compiler would have to respect.
+**Compiled Procedures are saved, and the Procedure machine never changes or drops a released instruction.** The Long Shot's orders run for a century, and a newer compiler lays out code differently, so a saved position would point to the wrong place. An uncertified or edited Procedure meets the newest compiler; a certified one keeps launching the code it was certified with ([05](05-procedures-and-mods.md)). Rejected: saving positions as places in the source, which every later compiler would have to respect.
 
 **Ground patches.** When a craft settles or a Site is built, the save keeps the heights beneath it as physics read them. The height function uses the patch until the object leaves, blended into the installed data at its edge, so physics and drawing agree. Rejected: moving objects onto the new surface, which leaves a leg hanging when the slope changes and pulls joined objects apart.
 
@@ -236,7 +239,7 @@ Campaigns are not a sharing format. Players may still copy them, so each is open
 | SAV-05 | Orbit | On the reference machine with a 12 MB World, each of 200 autosaves adds at most 5 ms to the simulation thread and puts no frame over budget. Loading steps 1 to 3 take at most 2 s |
 | SAV-06 | Public build | In 10,000 copies with one random byte changed, the game loads the right World and history or reports damage |
 | SAV-07 | Orbit, with generated vehicles | A scripted century of 5,000 flights and 300 vehicles closes under 100 MB |
-| SAV-08 | Seat | Rewinding to a gate gives that gate's hash, and no command or history row is later |
+| SAV-08 | Seat | Rewinding to any kept gate, during the flight or after it, gives that gate's hash, and no command or history row is later. With 30 flights under way and four gates passed by each, all 30 starting gates and 24 others remain, and the flight being flown has all of its own |
 | SAV-09 | First update | Every corpus campaign opens with mass, momentum, energy (heat included) and stocks equal to one part in 10¹², and its original file unchanged |
 | SAV-10 | Seat | A disk that fills at any step of saving or upgrading leaves the last good save loadable |
 | SAV-11 | Public build | After the ground is raised 5 m, tilted 10° or roughened, a parked lander, two craft joined by a hose and a Site have not moved |
@@ -257,10 +260,7 @@ Campaigns are not a sharing format. Players may still copy them, so each is open
 
 | Question | Who decides |
 |---|---|
-| Are automatic saves without slots, and hidden flaws readable in the file, acceptable? | Puyang |
-| A rewind can undo up to a year of the whole campaign, and an older loss stands. Is that right, and do the held clock and kept drafts fit? | Puyang |
-| After an update, a rewound flight may end differently in a borderline case. Accept that? | Puyang |
-| May players duplicate a campaign, or continue from a bookmark beside the original? We propose yes, when Permanence is off | Puyang |
+| May hidden flaws be readable in the file? We assume yes: hiding them would only slow a determined player | Game design |
 | How large is a real vehicle? | First complete vehicle (SAV-20) |
 | Does the contact rule hold for latches, rough ground and over 120 t? | `sim-surface` owner, by experiment (SAV-21) |
 

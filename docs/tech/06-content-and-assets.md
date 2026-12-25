@@ -144,7 +144,7 @@ The technical director owns each held row; the lawyer confirms. Forbidden as non
 | Vehicle, structure and console geometry | Banned | Output cannot follow a parameter; we found no evidence of dimensionally exact, mating parts |
 | Music | Banned | ElevenLabs excludes games above US$500,000 lifetime revenue below its enterprise plans ([terms](https://elevenlabs.io/eleven-music-model-specific-terms)) |
 | Synthetic voices | Banned unless a performer's signed contract licenses it | Audience reaction; EU transparency duties |
-| A language model running in the game | Banned | [Canon](../design/canon-brief.md) |
+| A language model running in the game | Banned | [game design](../design/game-design-document.md) |
 | Shipped text and translations: radio templates, failure explanations, hints, checklists, Almanac | Written with AI tools, as the code is; fixed templates; `origin = "ai-written"`. Awaits Puyang's decision. | There are no human writers |
 | Concept images | Allowed, never shipped | Not consumed by players |
 | Rocks, ground clutter, sound-effect layers | Allowed after a 10-part trial passes review. Paid hosted plan with no territory limit, private outputs, `origin = "generated"`. | Irregular natural shapes suit generators; ElevenLabs permits its sound effects in games ([terms](https://elevenlabs.io/sound-effects-terms)) |
@@ -276,6 +276,6 @@ Calibration: render each reference Article with seeded defects (missing bolt cir
 
 Links are inline where each fact is used. Also used:
 
-- Project documents: [simulation foundations](../simulation/00-foundations.md) and its `reference/constants.md`, [canon](../design/canon-brief.md), [01-architecture.md](01-architecture.md).
+- Project documents: [simulation foundations](../simulation/00-foundations.md) and its `reference/constants.md`, [game design](../design/game-design-document.md), [01-architecture.md](01-architecture.md).
 - [Blender 5.2 LTS](https://www.blender.org/releases/5-2/), [build123d](https://pypi.org/pypi/build123d/json), [FLIP](https://raw.githubusercontent.com/NVlabs/flip/main/README.md), [EU AI Act, Article 50](https://artificialintelligenceact.eu/article/50/).
 - Measured here, on a shared 4-CPU Linux container without a GPU: shell rendering on software Vulkan, FLIP scores, compression rates on sample rasters.

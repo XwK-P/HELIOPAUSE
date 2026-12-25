@@ -196,9 +196,9 @@ The first playable slice has three gates (see the game design), with a bare prob
 | Gate | Core | Shell | Left out on purpose |
 |---|---|---|---|
 | **Probe**, first week | Maths, time, frames, ephemeris, `sim-orbit`, World, scheduler: one coasting craft, event search, hash | None, only `helio` | Everything else |
-| **The Stand** | Commands, events, saves; one engine and tank; the Procedure machine with a handful of verbs | One generated console, one test stand, plume, sound | Planets beyond a ground plane and sky, warp above 10x |
+| **The Stand** | Commands, events, saves; one engine and tank; the Procedure machine with a handful of verbs | One generated console with predicted traces, one test stand, plume, sound | Planets beyond a ground plane and sky, warp above 10x |
 | **The Seat** | Ground-fixed and local frames, Earth's terrain near the site, atmosphere, one vehicle from pad to splashdown, `rehearsal` for the Simulator | Earth from ground to space, generated cockpit, Pull-Back | Docking, multiple vehicles in contact |
-| **The Handover** | Flight jobs, certification, playback, taking a seat mid-flight | Route and timeline display | Colony ledgers, the full Manifest |
+| **The Handover** | Flight jobs, certification, worst-case margins, playback, taking over mid-flight | A two-line schedule and a minimal Margin Sheet | Colony ledgers, the full Manifest |
 | **Orbit and return** | Coasting fleets, high warp, bookmarks | The Moon and planets as far bodies, reentry glow, Pull-Back to 150 AU | Landing anywhere but Earth |
 
 The probe flies to 120 AU at maximum warp in every nightly test from then on, because clock, precision and save mistakes are cheapest to fix before anything depends on them.
