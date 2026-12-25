@@ -58,19 +58,34 @@ System values include the moons and are what a spacecraft far away feels. Body v
 
 ## Planet size, rotation and surface
 
-Radii, rotation, gravity and escape velocity are from JPL [5]. Oblateness J₂, solar flux and atmosphere values are from the NSSDC fact sheets [6]. Negative rotation is retrograde. JPL's gravity column is GM/r² at the equatorial radius and leaves out rotation. On Jupiter, for example, a body turning with the planet at the equator feels 22.6 m/s², not 24.79. The escape velocity column uses the mean radius. The game computes both from GM, radius and rotation, so these two columns are for reference only.
+Radii, rotation, gravity and escape velocity are from JPL [5]. Solar flux and atmosphere values are from the NSSDC fact sheets [6]. Oblateness is in its own table below. Negative rotation is retrograde. JPL's gravity column is GM/r² at the equatorial radius and leaves out rotation. On Jupiter, for example, a body turning with the planet at the equator feels 22.6 m/s², not 24.79. The escape velocity column uses the mean radius. The game computes both from GM, radius and rotation, so these two columns are for reference only.
 
-| Body | Equatorial radius, km | Mean radius, km | Sidereal rotation, days | Gravity, m/s² | Escape velocity, km/s | J₂ × 10⁶ | Solar flux, W/m² |
-|---|---|---|---|---|---|---|---|
-| Mercury | 2 440.53 | 2 439.4 | 58.6462 | 3.70 | 4.25 | see 01 | 9083 |
-| Venus | 6 051.8 | 6 051.8 | −243.018 | 8.87 | 10.36 | 4.458 | 2601.3 |
-| Earth | 6 378.1366 | 6 371.0084 | 0.997 269 68 | 9.80 | 11.19 | 1082.63 | 1361.0 |
-| Moon | 1 737.4 (mean) | 1 737.4 | 27.3217 | 1.62 | 2.38 | 202.7 | 1361.0 |
-| Mars | 3 396.19 | 3 389.50 | 1.025 956 76 | 3.71 | 5.03 | 1960.45 | 586.2 |
-| Jupiter | 71 492 | 69 911 | 0.413 54 | 24.79 | 60.20 | 14 736 | 50.26 |
-| Saturn | 60 268 | 58 232 | 0.444 01 | 10.44 | 36.09 | 16 298 | 14.82 |
-| Uranus | 25 559 | 25 362 | −0.718 33 | 8.87 | 21.38 | see 01 | 3.70 |
-| Neptune | 24 764 | 24 622 | 0.671 25 | 11.15 | 23.56 | see 01 | 1.51 |
+| Body | Equatorial radius, km | Mean radius, km | Sidereal rotation, days | Gravity, m/s² | Escape velocity, km/s | Solar flux, W/m² |
+|---|---|---|---|---|---|---|
+| Mercury | 2 440.53 | 2 439.4 | 58.6462 | 3.70 | 4.25 | 9083 |
+| Venus | 6 051.8 | 6 051.8 | −243.018 | 8.87 | 10.36 | 2601.3 |
+| Earth | 6 378.1366 | 6 371.0084 | 0.997 269 68 | 9.80 | 11.19 | 1361.0 |
+| Moon | 1 737.4 (mean) | 1 737.4 | 27.3217 | 1.62 | 2.38 | 1361.0 |
+| Mars | 3 396.19 | 3 389.50 | 1.025 956 76 | 3.71 | 5.03 | 586.2 |
+| Jupiter | 71 492 | 69 911 | 0.413 54 | 24.79 | 60.20 | 50.26 |
+| Saturn | 60 268 | 58 232 | 0.444 01 | 10.44 | 36.09 | 14.82 |
+| Uranus | 25 559 | 25 362 | −0.718 33 | 8.87 | 21.38 | 3.70 |
+| Neptune | 24 764 | 24 622 | 0.671 25 | 11.15 | 23.56 | 1.51 |
+
+### Oblateness
+
+J₂ only means something together with the radius it was scaled with. Always use the pair. Higher terms are in [document 01](../01-orbital-mechanics.md).
+
+| Body | J₂ × 10⁶ | Reference radius, km | Source |
+|---|---|---|---|
+| Venus | 4.458 | 6 051.8 | [6] |
+| Earth | 1 082.63 | 6 378.1363 | [6], radius of the EGM2008 field (unconfirmed) |
+| Moon | 203.22 | 1 738.0 | GRAIL field GL0660B [7] |
+| Mars | 1 956.61 | 3 396.0 | GMM-3 field [7] |
+| Jupiter | 14 696.57 | 71 492 | Juno, Iess et al. 2018 [8] |
+| Saturn | 16 290.57 | 60 330 | Cassini, Iess et al. 2019 [8] |
+
+Mercury, Uranus and Neptune are in document 01.
 
 ## Atmosphere summary
 
@@ -94,3 +109,5 @@ Values from [6]. Document 04 uses its own composition for each atmosphere. For J
 4. JPL Solar System Dynamics, [Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/), satellite ephemerides MAR097, JUP365, SAT441, URA111, NEP097, PLU060.
 5. JPL Solar System Dynamics, [Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html).
 6. NASA NSSDC [Planetary Fact Sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) for Venus, Earth, Moon, Mars, Jupiter and Saturn.
+7. NASA PDS Geosciences Node, [GRAIL field GL0660B](https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-5-rdr-v1/grail_1001/shadr/jggrx_0660b_sha.xml) (normalized C₂₀ −9.088 083 5 × 10⁻⁵) and [Mars field GMM-3](https://pgda.gsfc.nasa.gov/products/57) (normalized C₂₀ −8.750 211 3 × 10⁻⁴). J₂ is −√5 C₂₀.
+8. Jupiter: 14 696.572 ± 0.014, Iess et al. 2018, as tabulated in [Astronomy & Astrophysics 2019, Table 1](https://www.aanda.org/articles/aa/full_html/2019/12/aa35938-19/T1.html). Saturn: 16 290.573 ± 0.028, with the constant tide of its moons included, from Iess et al. 2019, [Table 1](https://atmos.nmsu.edu/data_and_services/atmospheres_data/Cassini/logs/Table%201Measured%20gravity%20harmonic%20coefficients.pdf).
