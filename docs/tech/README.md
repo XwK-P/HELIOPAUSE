@@ -2,7 +2,7 @@
 
 These documents say how HELIOPAUSE is built, by AI agents, so that a wrong answer is caught by a machine and a dull one by Puyang. The game is one simulation of the whole campaign with a picture drawn around it. The simulation is ours, runs without a screen, and gives the same result every time. For the picture we use the free Bevy engine with our own drawing code for planets, plumes, clouds and sky, which Puyang chose on 2026-12-25.
 
-Status: draft for review, 2026-12-25. No game code exists yet.
+Status: approved by Puyang, 2026-12-25. No game code exists yet.
 
 ## The documents
 

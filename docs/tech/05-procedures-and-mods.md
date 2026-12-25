@@ -2,7 +2,7 @@
 
 A Procedure is anything done over time: a checklist, an ascent program, a probe's orders for forty years. The player's hand, a Procedure, a test and our automated test pilots operate a vehicle through the same commands, so a hand-flown flight can become a Procedure, be certified and handed over. We build one small language of our own, with physical units checked while typing, shown as sentences or as code. Its machine charges for every instruction, can be saved at any instant, and sleeps through decades of time warp because its waits are conditions the simulation can solve for. First-release mods can't contain programs: they are text files, pictures and sounds. Mods with code may come later; the best-known tool for running strangers' code safely had at least five critical security flaws in 2026.
 
-Status: draft for review, 2026-12-25
+Status: approved by Puyang, 2026-12-25
 
 ## 1. What is built when
 
@@ -103,7 +103,7 @@ Due at The Stand: the first four rows, `gate`, `given`, `let`, `if`, `step`, `no
 | `stop`, `abort`, `alert flight` | `stop` skips the handler. `alert flight` sends a message, and warp stops when it is received (section 7, Light-time) |
 | `limit B else abort` | Lasts with the run; trips when `B` is false. An unknown `B` doesn't trip it (section 6) |
 | `hold C at E until B, bound` | Recomputes `E` ten times a second until `B`; the last value stays |
-| `gate` | Ends on commit, or when `within` expires and its `else` runs (section 7) |
+| `gate` | Ends when it commits or its `else` runs, at the latest when `within` expires (section 7) |
 | `var x = E`, `set x to E` | A `var` can change; a `let` cannot |
 | `together:` with `and:` | Branches run in written order; ends with the last |
 | `repeat N times:`, `repeat every T:` | An overrunning turn skips the missed start |
@@ -160,7 +160,7 @@ stmt     = "step" string ":" block | "set" (address|name) "to" expr
          | ("var"|"let") name "=" expr | "do" address | "wait" expr
          | "wait until" expr "," bound
          | "hold" address "at" expr "until" expr "," bound
-         | "gate" ["auto"] string "needs" expr "within" expr "else:" block
+         | "gate" ["auto" | "hold"] string "needs" expr "within" expr "else:" block
          | "burn" string "with" address "at" expr
            ("by" expr "," expr "," expr | "toward" (name|"?") "using" expr) "," bound
          | "if" expr ":" block ["else:" block] | ("when"|"whenever") expr ":" block
@@ -230,18 +230,18 @@ A channel is one measured or commandable quantity of a vehicle or Site: `engine[
 
 1. The hand with the guard lifted, until the guard closes.
 2. An abort handler, until its run and any run it starts end. A run it starts writes at this rank.
-3. The hand (moving a control sends `TakeChannel`), until `ReturnChannel`.
+3. The hand (moving a control sends `TakeChannel`), until `ReturnChannel` or `Leave`.
 4. The body of a `when` or `whenever`, until it ends.
 
 **Aborts.** An abort cancels the run's other tasks, disarms its limits and runs the handler once. There, a command to an absent part or a faulting statement is skipped, and every `if` needs an `else`, which an unreadable condition takes. Elsewhere a fault is an abort: a non-finite value, a missing or long-invalid channel, or over 16 commands from one run in one step (our choice; a command to `[*]` counts as one). If the run has no handler, it stops, the vehicle keeps its last commands and the player is alerted.
 
-**Gates.** A `gate` is a Commit Gate. `needs` is checked at every grid time until the gate ends. While it holds, a player in the seat or at the Console may `Commit`. While it doesn't, the gate reads no-go and only lifting the guard commits. If `within` expires first, the gate runs its `else` block and, on a flight the player isn't flying, alerts them.
+**Gates.** A `gate` is a Commit Gate. `needs` is checked at every grid time until the gate ends. While it holds, a player in the seat or at the Console may `Commit`. While it doesn't, the gate reads no-go and only lifting the guard commits. Either way they may answer `NoGo` instead, which runs the gate's `else` block at once. If `within` expires first, the gate commits itself if its `needs` hold at that moment. Otherwise it runs its `else` block and, on a flight the player isn't flying, alerts them. In the Simulator the player may also send any gate, condition, bound or limit down the branch they choose, so that every branch can be rehearsed.
 
-A `gate auto` commits itself as soon as `needs` holds. So does any gate on a flight the player isn't attending (02, section 7), or whose signal round trip is longer than its `within`, whether the flight is delegated, waived or a first left to run on its Procedures. Asking for more than 10x releases the vehicle but doesn't end attendance: the clock stops when the next gate opens, and the gate waits. The gate that starts a first always waits for the player. Every gate passed is a point the player can rewind to ([04](04-saves-and-replay.md)).
+A `gate auto` commits itself as soon as `needs` holds. So does any gate on a flight the player isn't attending (02, section 7), or whose signal round trip is longer than its `within`, whether the flight is delegated, waived or a first left to run on its Procedures. Asking for more than 10x releases the vehicle but doesn't end attendance: the clock stops when the next gate opens, and the gate waits. Two kinds of gate never commit themselves, and run their `else` when `within` expires without an answer. One is the gate that starts a test or flight, unless that is delegated or waived. The other is a `gate hold`, a hold point (game design 5.7) that a Procedure places where the vehicle can wait. On any flight it stops the clock and alerts the player when it opens, so that a Console up to about 2 minutes away can approve or abort. Every gate passed is a point the player can rewind to ([04](04-saves-and-replay.md)).
 
-**Light-time.** `runs on ground` executes at a Site: reads are one light-time old, and commands and uploads arrive one light-time later. A player at the Console of an uncrewed vehicle has the same delay. Every command, a `Commit` included, takes hold one light-time after it is sent, and only over an open link. The Console shows the last readings received, with their age (simulation document 05, GNC-M17 and M18). An alert from such a vehicle stops the clock when its signal arrives, and not while the link is down. On a crewed vehicle the seat has no delay, and an alert stops the clock at once.
+**Light-time.** `runs on ground` executes at a Site: reads are one light-time old, and commands and uploads arrive one light-time later. A player at a Console has the light time between that Console and the vehicle. Consoles stand on Earth and wherever named Crew are, aboard a vehicle or at a Site (game design 5.13). Using a crew's Console means taking the seat there, and it needs a working link to the vehicle: line of sight and enough data rate. Every command, a `Commit` included, takes hold one light-time after it is sent, and only over an open link. The Console shows the last readings received there, with their age (simulation document 05, GNC-M17 and M18). An alert from a vehicle with no crew aboard stops the clock when its signal arrives, and not while the link is down. On a crewed vehicle the seat has no delay, and an alert stops the clock at once.
 
-**The Copilot** (game design 8.3) is a shipped Procedure that the player starts, with `take`, on the channels of one axis or one phase. It flies to the plan with the same commands as the hand, so the controls on the Console move, and it shares the player's light-time delay. Touching a control takes that channel back, and `ReturnChannel` hands it over again.
+**The Copilot** (game design 8.3) is a shipped Procedure that the player starts, with `take`, on the channels of one axis or one phase. It flies to the plan with the same commands as the hand, so the controls on the Console move, and it shares the player's light-time delay. Touching a control takes that channel back, and `ReturnChannel` hands it over again. The Copilot works only at the seat or Console in use: `Leave` ends it, and the vehicle's own Procedure has those channels again. If the vehicle has no running Procedure, the interface says so before it sends `Leave`.
 
 **The Watch Bill** (game design 5.14) is the one Procedure `for agency`. It reads the estimates of every craft and Site, and may only use `when`, `whenever`, `if`, `note`, `alert flight` and `quiet`. It can add to the default warp stops of foundations section 4.2 and turn any of them off, except predicted impact, storm onset and newly detected failures on a crewed vehicle. On an unattended flight a planned event, such as a maneuver, an entry or a change of sphere, doesn't stop the clock unless the Watch Bill asks.
 
@@ -273,23 +273,27 @@ Rejected: blocks only, where players of Juno: New Origins call complicated condi
 **A recorded flight becomes a draft by fixed rules, and the player then edits it.**
 
 1. Each gate passed becomes a step that opens with that `gate`. Its `needs` are the limits the player set for it. Its `within`, its `else` block and the `on abort` handler come from the Procedure the flight was flown with, or from the reference Procedure if there was none. Only a limit set for the whole flight becomes a `limit` line.
-2. Each switch or button command becomes `do` or `set`. Each continuous control becomes `hold ... at table(...)` of at most 8 points, fitted within 2% of the control's range (our choice).
+2. Each switch or button command becomes `do` or `set`. Each stretch of continuous control becomes a `hold` on the target it was steering to, such as `guidance.pitch` or an acceleration, at a `table(...)` of at most 8 points. The table is fitted to the vehicle's estimated state, within 2% of the target's range (our choice). The position of a stick or throttle is never written.
 3. A command within 2 s of the previous one follows a timed `wait`. Any other waits on the first channel in a fixed list that rose or fell steadily, such as ground speed; the editor offers others.
 
 The unedited draft is flown as a flight job from the original launch record. If that flight was clean (section 11) and the draft's is too, the recorded flight is its first evidence.
 
 ## 11. Identity, certification and sharing
 
-A Procedure is named by its `id`. Its **logic hash** covers the checked tree without comments, notes, step names, messages and the values on `given` lines, plus the language version and the logic hashes of Procedures it starts, whose modules are stored with it. A certification records the logic hash, the module that flew, the vehicle block, an Envelope (the conditions covered) and the evidence, which is its clean flights. A flight is clean when it succeeded and nothing a limit depends on was worse than the bad edge of its band (game design 5.11). Simulation document 15 owns the statistics and the shape of the Envelope. A flight in which the hand took a channel is evidence only for the draft made from it.
+A Procedure is named by its `id`. Its **logic hash** covers the checked tree without comments, notes, step names, messages and the values on `given` lines, plus the language version and the logic hashes of Procedures it starts, whose modules are stored with it. A certification records the logic hash, the module that flew, the vehicle block, an Envelope (the conditions covered, and whether a crew was aboard) and the evidence, which is its clean flights. A flight is clean when it succeeded and nothing a limit depends on was worse than the bad edge of its band (game design 5.11). The limits are every gate limit and every limit on the Margin Sheet, and a flight that passed a gate on an override is not clean. A run succeeded when it ended at its last statement. One ended by an earlier `stop`, an abort or a fault, or inside a gate's `else`, did not. Each run in a long flight is judged on its own part. Simulation document 15 owns the statistics and the shape of the Envelope. A flight in which the hand or the Copilot took a channel is evidence only for the draft made from it.
 
 | Change | Effect |
 |---|---|
-| Comment, note, step name, message; a `given` value that keeps the flight inside the Envelope | None |
+| Comment, note, step name, message; a `given` value that keeps the flight inside the Envelope and loosens no limit | None |
+| One number in a gate's `needs` or a `limit` line, moved so that the limit is stricter | New logic hash. The certification carries over to it |
+| The same number moved the other way, also through a `given` value | Uncertified until flown. A certification records the limits that flew, so that the core can tell |
 | Game update | Stays certified and keeps launching its stored module; only an edited one meets the new compiler. Its bands are computed again, and it won't launch unattended while any margin is negative |
 | Any other edit, including to a Procedure it starts | New logic hash, uncertified |
 | New block of the Article, or one of its families changed by adopted content | Outside the Envelope for that block: it flies on a waiver, or as a first |
 
-**Waivers** (game design 5.11). When a certified Procedure is scheduled outside its Envelope, the core works out the worst case inside the wider band (simulation document 15). If that clears every limit on the Margin Sheet, the program raises a waiver and alerts the player. Signing it is a logged Commit. The flight then runs unattended, and a clean one widens the Envelope. If any limit isn't cleared, no waiver is offered and the flight is a first.
+**Waivers** (game design 5.11). When a certified Procedure is scheduled outside its Envelope, the core works out the worst case inside the wider band (simulation document 15). If that clears every limit on the Margin Sheet, the program raises a waiver and alerts the player. Signing it is a logged Commit. The flight then runs unattended, and a clean one widens the Envelope. If any limit isn't cleared, no waiver is offered and the flight is a first. The first flight of a Procedure with a crew aboard is always a first, whatever its worst case.
+
+**Inside the Envelope** a flight launches unattended only if its worst case, on what the agency believes by then, still clears every limit. If new evidence such as a teardown means it no longer does, that flight is a first too: the Manifest holds it and alerts the player. The certification stands.
 
 A Procedure is shared as its text (04), without evidence. Import checks it against the player's vehicle and lists every channel it commands.
 
@@ -312,18 +316,18 @@ A Procedure is shared as its text (04), without evidence. Import checks it again
 | PRC-03 | Stand | `base.static-fire` shuts down at the first grid time after a seeded overpressure. With each sensor failed in turn, the engine is shut down within 3 s |
 | PRC-04 | Stand | A run cut by budget stops at the same instruction on x86-64, ARM64, debug and release. 32 runs spending full budgets on the costliest instruction mix take under 200 µs per step on the machine of section 8 |
 | PRC-05 | Seat | Aborted at every statement, with the engine missing, and with every `nav` channel invalid, the ascent always separates the capsule, and later throttle commands change nothing |
-| PRC-06 | Stand; unattended flights at Handover | A gate waits for the player's `Commit` on a flight the player attends, also above 10x, reads no-go whenever its `needs` fail, and runs its `else` at expiry. On a delegated, waived or first flight nobody attends it commits itself when `needs` holds, and a no-go alerts the player |
-| PRC-07 | Handover | Editing a comment keeps the certification; changing a number outside the `given` lines, or a started Procedure, clears it. After a compiler change a certified Procedure launches its stored module |
-| PRC-08 | Handover | Drafts from 20 recorded ascents parse, have at most 40 statements and, flown again, stay inside the flights' bands. Each has the gates and gate limits of its flight |
+| PRC-06 | Stand; unattended flights at Handover | A gate waits for the player's `Commit` on a flight the player attends, also above 10x, reads no-go whenever its `needs` fail, and runs its `else` at once on a `NoGo`, even while they hold. At expiry it commits if its `needs` hold and runs its `else` if not, but a `gate hold`, and the gate that starts a test or flight that isn't delegated or waived, always run their `else`. Any other gate on a delegated, waived or first flight nobody attends commits itself when `needs` holds, and a no-go alerts the player |
+| PRC-07 | Handover | Editing a comment or making a limit stricter keeps the certification. Making a limit looser clears it, on a `given` line too, and so does changing any other number outside the `given` lines, or a started Procedure. A run that ends in a gate's `else`, and a flight that passed a gate on an override, certify nothing. After a compiler change a certified Procedure launches its stored module |
+| PRC-08 | Handover | Drafts from 20 recorded ascents parse, have at most 40 statements and, flown again, stay inside the flights' bands. Each has the gates and gate limits of its flight, and none sets a stick or throttle position |
 | PRC-09 | Orbit | Over 40 years in Coast, the Long Shot orders issue the same commands at the same ticks with `advance` calls of 1 hour and of 30 days. Campaign keeps their order: timed commands at the same ticks, others within 1% of the time since launch (our choice) |
 | PRC-10 | Orbit | Through a 200-day silence and a 10 W step loss of power, the orders hold `earth_point` until the link returns, with plasma off and the transmitter low |
 | PRC-11 | Orbit | A findable wait records its crossing within 1 µs. A stepped input, a condition true at arming, and noise that stays within 1 sigma of a `whenever` threshold each fire once |
-| PRC-12 | Orbit | A ground run at 20 light-minutes reads telemetry 20 minutes old, and its command lands 20 minutes after sending. A hand command and a `Commit` from a Console are delayed the same way, and an alert from the craft stops the clock 20 minutes after it was sent |
+| PRC-12 | Orbit | A ground run at 20 light-minutes reads telemetry 20 minutes old, and its command lands 20 minutes after sending. A hand command and a `Commit` from a Console are delayed the same way, and an alert from the craft stops the clock 20 minutes after it was sent. From the Console of a crew 0.1 light-seconds away, each of these delays is 0.1 s |
 | PRC-13 | Orbit | The Moon flyby's corrections are the same bits on x86-64 and ARM64. An aim that can't be met, or needs more than its allowance, lights no engine. Dragging a burn changes only that burn's numbers. A burn reached after its ignition time lights no engine |
 | PRC-14 | Public build | Two packs patching one field fail to load. Every statement kind can be made and edited by keyboard alone and by gamepad alone |
-| PRC-15 | Public build | A certified Procedure scheduled 10% over its heaviest payload, and one on a new block, each raise a waiver when the worst case clears every limit, fly unattended once signed, and widen the Envelope after a clean flight. With one limit not cleared, no waiver is offered and the flight waits for the player's own Commit |
-| PRC-16 | Seat | With the Copilot on every axis the suborbital flight is completed. Any one axis can be taken back at any moment with one action. Every Copilot command appears as a moved control |
-| PRC-17 | Orbit; storm onset at Public build | A clean delegated flight and a planned Long Shot maneuver don't stop Run Ahead. The three fixed stops on a crewed craft still do, whatever the Watch Bill says |
+| PRC-15 | Public build | A certified Procedure scheduled 10% over its heaviest payload, and one on a new block, each raise a waiver when the worst case clears every limit, fly unattended once signed, and widen the Envelope after a clean flight. With one limit not cleared, or with a crew aboard for the first time, no waiver is offered and the flight waits for the player's own Commit. When new evidence takes the worst case of a scheduled flight inside the Envelope past a limit, that flight is held and the player alerted |
+| PRC-16 | Seat | With the Copilot on every axis the suborbital flight is completed. Any one axis can be taken back at any moment with one action. Every Copilot command appears as a moved control, and after `Leave` it issues none |
+| PRC-17 | Orbit; storm onset at Public build | A delegated flight whose readings all stay inside the 99% band, and a planned Long Shot maneuver, don't stop Run Ahead. The three fixed stops on a crewed craft still do, whatever the Watch Bill says |
 
 ## Open questions
 

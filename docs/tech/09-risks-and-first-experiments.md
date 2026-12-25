@@ -2,7 +2,7 @@
 
 Four things could sink this project technically: the picture may not be beautiful enough, the game may be too slow on a real computer, building our own renderer may crowd out the game, and a large codebase written by AI may rot faster than it grows. None can be settled by writing more documents. This document ranks the risks, gives each an early test with a pass mark set in advance, and says what we do if it fails. Seven tests come before any feature work. Two of them need Puyang's own time (X-01 and X-03), and four need money approved first (X-11, X-08, X-14, and X-01 unless it runs on Puyang's Mac).
 
-Status: draft for review, 2026-12-25
+Status: approved by Puyang, 2026-12-25
 
 ## 1. The risks, worst first
 
@@ -59,7 +59,7 @@ Each has a pass mark set now, so nobody can move it afterwards. "Cloud" means th
 | X-02 | Does the view from space to ground hold up? | Earth from real data around one launch site, from 400 km down to a parked vehicle | REN-05 and REN-07 pass on the recorded descent, REN-13's six sky views pass, no gap shows between tiles in any frame, and Puyang says it holds beside three real photographs | Fix the weakest pass. After two failures, as in X-01 |
 | X-06 | What does a real vehicle cost? | One full vehicle step with the first real models | 250 µs on one core. Between that and 2.25 ms, work goes on, but the time warp we can promise is worked out again and shown to Puyang. Over 2.25 ms fails | Coarser steps for slow models; fewer flights computed at once |
 | X-07 | Does contact hold? | Our own contact model: touchdown, bounce and latch from 5 to 500 t, on slopes and rough ground | Within 5% of worked answers for distance and peak load, landers come to rest and stay there, and saving at any moment changes nothing (SAV-21) | Fix the model once. If it fails again, use a ready-made library (Rapier or Jolt) and accept that a save near touchdown can change a landing slightly |
-| X-09 | How big is Earth? | Lossless packing of one million height tiles, at 60 m and height steps of 0.25, 0.5, 1 and 2 m | Earth fits in 34 GB at 0.25 m steps and decodes at 100 megapixels a second per core | Coarser steps, or coarser land away from Sites. Our rough figure at 0.25 m is up to 51 GB, so this is likely |
+| X-09 | How big is Earth? | Lossless packing of one million height tiles, at 60 m and height steps of 0.25, 0.5, 1 and 2 m | Earth fits in 31 GB at 0.25 m steps and decodes at 100 megapixels a second per core | Coarser steps, or coarser land away from Sites. Our rough figure at 0.25 m is up to 51 GB, so this is likely |
 | X-10 | Do saves survive change? | A campaign saved by one build and converted for the next, which has one changed model | Mass, momentum, energy and stocks kept to one part in 10¹² | Fix before anyone outside plays |
 | X-12 | Can a newcomer read and change a Procedure? | A throwaway mock-up of sentence editing, with three real Procedures | Four of five people who have never coded explain the ascent, change one limit correctly and predict the effect, without help | Redesign the sentence view before The Handover |
 | X-13 | Can a flight cross a cloud layer without a visible change? | Shell clouds and a volumetric prototype at rocket speed | Puyang can't point at the moment of change | Ship shell clouds |

@@ -2,7 +2,7 @@
 
 HELIOPAUSE draws the real Solar System at real size, from a switch in the cockpit to the edge of the Sun's influence, in one continuous view. The ground you see is the ground you land on. Detail loads ahead of the camera, so there are no loading screens between places. Drawing can never change a flight. Two things are not settled: flying through clouds may ship in a simpler form, and frame rate cannot be proven without a real graphics card, so every speed here is a target.
 
-Status: draft for review, 2026-12-25
+Status: approved by Puyang, 2026-12-25
 
 ## 1. Build order
 
@@ -11,6 +11,7 @@ Status: draft for review, 2026-12-25
 | The Stand | View boundary, camera-relative drawing, ground plane and sky, consoles, plume, pad smoke, shimmer, burst and debris, exposure | REN-01 to 04, 10, 15, 17, 18 |
 | The Seat | Earth tiles and streaming, contact tiles, atmosphere, shell clouds, ocean, splash, parachute, abort motors, cockpit atlas, trajectories, Sun and stars, Pull-Back from a switch to the curve of the Earth | REN-05 to 09, 11, 13, 14, 16, 20 to 23 |
 | Orbit and return | Entry plasma, the Moon as a far body, Earth-shadow eclipse, Pull-Back to 150 AU | REN-12, 19 |
+| First public build | Close detail for the Moon (terrain tiles) and Jupiter (cloud-top color tiles), a cube map for every other listed body, a label on areas no mission has mapped, reduced flash and reduced motion | REN-25, 26 |
 | Later | Volumetric clouds, rings, eclipses by several bodies, the Simulator's estimated terrain, other landable bodies, height packs | REN-24 |
 
 ## 2. Boundary with the simulation
@@ -22,6 +23,8 @@ struct View {                          // helio-view: estimates
     time: SimTime,
     instruments: Vec<InstrumentView>,
     predicted: Vec<TrajectoryRef>,     // predicted and estimated paths, for the map
+    tracked: Vec<TrackedView>,         // each craft and Site as the agency knows it: shape,
+                                       // estimated path, attitude, band, time of last signal
     terrain: TerrainId,                // truth or estimate, with data hash
 }
 struct Seen {                          // helio-seen: true positions
@@ -45,13 +48,14 @@ struct VehicleView {
 
 Body data comes from `StaticData`. The camera belongs to the shell, so Sun direction, eclipse fraction and air at the camera are not in the view: the shell calls pure functions of `sim-orbit` and `sim-atmosphere`. The Bench has no World and hands `helio-shape` output to the renderer.
 
-**Truth.** The outside view must show where the vehicle really is; instruments show estimates ([../simulation/00-foundations.md](../simulation/00-foundations.md), section 7). So `Seen` holds true poses in a type that instruments and Procedures cannot name, and drawn future paths use estimates (01).
+**Truth.** Near the seat or Console in use, the outside view must show where things really are. Instruments show estimates ([../simulation/00-foundations.md](../simulation/00-foundations.md), section 7), and so does every view of anything farther away ([01](01-architecture.md), section 4). So `Seen` holds true poses in a type that instruments and Procedures cannot name, and drawn future paths use estimates (01).
 
 **Display time** advances by frame time times warp, never past the newest view, and one 10 ms step behind it in Live and Fast. If the simulation is late it holds. Extrapolation is rejected: it draws contacts and staging wrongly.
 
 | Drawn quantity | Rule |
 |---|---|
-| Every position | `state(object, display_time)` from trajectory segments, in every regime |
+| Position near the seat or Console in use | `state(object, display_time)` from the true segments in `Seen`, in every regime |
+| Position in the orbit and Solar System views, and of anything farther away | The estimated path in `View` at display time, with its band and the age of the last signal. A loss not yet reported isn't drawn. In a Pull-Back the change from true to estimated comes where the craft is smaller than its marker |
 | Attitude | Live and Fast: interpolate between the views around display time, same id, in one frame. Coast and Campaign: the declared attitude mode |
 | Joints, temperatures, effect inputs | Interpolate when both views hold the id, otherwise hold |
 | New or ended objects | Drawn only while display time is inside `alive`, so staging switches at the split time |
@@ -124,7 +128,7 @@ fn fill_tile(store: &TileStore, tile: TileId, out: &mut [f32]) -> Result<(), Mis
 - `TileStore` is part of `StaticData`. The shell's streaming threads, or the harness, fill it; the core never reads files. `Missing` makes `advance` return early and the clock wait.
 - Physics pins the data tiles around every vehicle below 2 km height, requested along its predicted path. The render cache cannot evict them.
 - Height tiles are lossless and decode to the same integers on every machine.
-- `TerrainId` includes the hash of height data and detail recipe. A campaign keeps the heights it started with; a later pack changes only color.
+- `TerrainId` includes the hash of height data and detail recipe. A campaign keeps its heights until the player adopts a later release's content ([06](06-content-and-assets.md), section 7), such as the first heights of Mars. An optional height pack changes only its color.
 
 **The 5 cm rule.** The truth has no feature narrower than 15 cm. Tiles within 15 m of a contact point (about 125 per vehicle) are forced to level 22 with a 65 × 65 grid (3.7 cm spacing) and no sliding. There the drawn surface, including shading detail physics ignores, is within 5 cm of `height`. Elsewhere the target is 2 pixels.
 
@@ -147,7 +151,7 @@ Tile counts are from our selection script on an Earth-size sphere (±30%):
 | **Slots provided** | **2,816** | **1,536** | **768** |
 | Atlas memory | 1.13 GB | 0.61 GB | 0.31 GB |
 
-Every body also keeps a cube map (6 × 512², color and coarse height, about 7 MB) in graphics memory at all times: about 150 MB for 21 bodies. A body uses atlas slots only while its cube map texels exceed a pixel, for Earth inside 36,000 km.
+Every body also keeps a cube map (6 × 512², color and coarse height, about 7 MB) in graphics memory at all times: about 150 MB for 21 bodies. Where the release ships no height tiles for a body, its cube map holds no height either, so the body is drawn on the reference surface that physics uses as its ground ([01](01-architecture.md), section 4). A body uses atlas slots only while its cube map texels exceed a pixel, for Earth inside 36,000 km.
 
 ## 6. Streaming
 
@@ -166,7 +170,7 @@ Rates depend on speed divided by altitude. A planning simulation (4K, all direct
 
 ## 7. The Pull-Back
 
-**Decision.** The camera is (anchor frame, f64 offset, direction, distance). Distance changes at 0.5 s per factor of ten (target), so 0.2 m to 150 AU takes about 7 s, and can stop anywhere. The anchor moves up the frame tree by blending positions in the shared parent frame. A separate map scene was rejected as a loading boundary.
+**Decision.** The camera is (anchor frame, f64 offset, direction, distance). Distance changes at 0.5 s per factor of ten (target), so 0.2 m to 150 AU takes about 7 s, and can stop anywhere. The anchor moves up the frame tree by blending positions in the shared parent frame. A separate map scene was rejected as a loading boundary. With reduced motion on (game design 8.7), this and every other large camera move is a short fade to the end view, once its tiles are loaded. `Attend` is still stamped when the full move would have ended, so the setting gives no head start. A full move to another place, out and in again, is sped up to take 4 s at most (game design 14.3).
 
 During the move, selection uses k = 4, about one sixteenth of the tiles, and the destination's tiles load first. The move slows before showing a tile more than one level coarser than that. After a stop the view reaches playable detail within 1 s.
 
@@ -184,7 +188,7 @@ During the move, selection uses k = 4, about one sixteenth of the tiles, and the
 
 **The join is unsolved.** With one field, coverage can be made to match, but lighting and parallax differ between shell and volume across the 60 to 30 km cross-fade, and reprojection is weakest at rocket speed.
 
-**Exposure.** Light is computed in physical units and scaled by the exposure before it is written to 16-bit float targets. Sunlight spans 23.4 photographic stops between 0.3 and 1,000 AU. "Eye" exposure adapts over about a second, so stars vanish beside sunlit surfaces; "Camera" exposure is manual.
+**Exposure.** Light is computed in physical units and scaled by the exposure before it is written to 16-bit float targets. Sunlight spans 23.4 photographic stops between 0.3 and 1,000 AU. "Eye" exposure adapts over about a second, so stars vanish beside sunlit surfaces; "Camera" exposure is manual. Reduced flash (game design 8.7) is a last pass on the finished picture, interface included, that limits how fast its brightness may change. It changes no light, exposure or instrument value.
 
 ## 9. Physics-driven effects
 
@@ -262,10 +266,12 @@ SV: software Vulkan. CPU: no graphics needed. GPU: real hardware.
 | REN-18 | Every pass runs with shader f64, 64-bit atomics, mesh shaders and ray queries unavailable. | SV |
 | REN-19 | Each pass stays within its budget row in `bench/stand-firing`, `bench/pad-liftoff`, `bench/entry-60km` and `bench/cockpit-300`. | GPU |
 | REN-20 | Normals read back from the graphics card are within 5° of finite differences of `fill_tile` heights. | SV |
-| REN-21 | At 1x, 10x and 100,000x, and across a decoupling (from the Docking prototype also a scene join), every drawn craft is within 0.25 pixel of `state(object, display_time)` and inside its `alive` interval. | CPU |
+| REN-21 | At 1x, 10x and 100,000x, and across a decoupling (from the Docking prototype also a scene join), every craft drawn from `Seen` is within 0.25 pixel of `state(object, display_time)` and inside its `alive` interval, and every craft drawn from `View` is within 0.25 pixel of its estimated path. Breaking up a distant probe changes neither `Seen` nor `View` before its signal could arrive. | CPU |
 | REN-22 | A 90° look in 0.3 s from a cockpit on the pad shows no tile over two levels coarse, reaches one level within 0.5 s and target within 1.5 s. | CPU; timing GPU |
 | REN-23 | Atlas plus cube map memory is within 5% of the section 5.3 figures. | SV |
 | REN-24 | Installing a height pack leaves a saved campaign's World hash unchanged. | CPU |
+| REN-25 | On a recorded low pass of the Moon and of Jupiter, and at a height of six radii (our choice) above every other listed body, no texel of the selected tiles or cube map covers more than k pixels at 4K. A point in an unmapped area shows the label. | CPU; label SV |
+| REN-26 | With reduced flash on, a recorded ignition, staging and burst show at most three flashes in any second, as WCAG 2.3.1 defines a flash (our choice of measure). Reduced flash and reduced motion, on or off, give one World hash for the same commands. | SV |
 
 ## Open questions
 

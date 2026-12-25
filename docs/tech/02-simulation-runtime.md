@@ -2,7 +2,7 @@
 
 The whole campaign shares one clock, but not everything needs the same detail. A landing booster is computed a hundred times per simulated second, a probe at 120 AU in steps of days. Vehicles affect each other only at fixed instants 10 ms apart, so the result is the same at any frame rate and on any number of processor cores. On a slow computer the clock slows; the physics doesn't change. Flights nobody watches set the top speed: with 20 a year and our cost goal met, we expect time warp to hold about 26,000x on four cores and 100,000x on eight.
 
-Status: draft for review, 2026-12-25
+Status: approved by Puyang, 2026-12-25
 
 Physics, step sizes and tolerances belong to the [simulation foundations](../simulation/00-foundations.md) ("foundations"). Of its four regimes, Live and Fast compute everything in 10 ms steps, Coast flies orbits in long steps and Campaign uses averages. A "container core" is one core of the shared 2.8 GHz Xeon cloud machine we measured on (±50%).
 
@@ -25,7 +25,7 @@ A World is a set of typed tables, including truth, belief and waiting commands, 
 
 - **It holds committed state only:** a Live object as it is at the clock, and a coasting craft as it was at its *anchor*, the start of the step that spans the clock. Anything later is derived, kept outside and never hashed.
 - **Copies share storage** in 64 KiB chunks until one writes. For 128 MiB that took 0.03 ms on a container core, against 53 ms in full.
-- **A new id is a hash of the parent's id, the event's time and the piece number,** so debris has one id in a flight job, a rerun and the campaign.
+- **A new id is a hash of the parent's id, the event's time and the piece number,** so debris has one id in a flight job, a rerun and the campaign. Serial numbers of built units and numbers of Crew members are not such ids. The World counts units per family and people for the agency, and a component is numbered from its unit, its place in it and how often it has been replaced there. What is hidden in a unit or a person is keyed by these numbers, never by an id or a time (foundations, section 8), so after a rewind the next unit or person is the same whenever it is built or hired.
 - **Static data** (planets, terrain, content) stays outside; the World holds its hash. It changes only by a logged command, which cuts every object (section 5) and drops all derived results. Existing vehicles [keep their definitions](04-saves-and-replay.md).
 
 ## 3. Time and the 10 ms grid
@@ -84,7 +84,7 @@ enum Progress { Reached(SimTime), Stopped(SimTime, EventId),
 8 return    if warp stops, until is reached or passes run out
 ```
 
-An event's **lead time** is how long before it an object changes regime: 60 s unless the event's kind sets another (our choice). An event first found inside its lead time changes the regime at the next grid time. **The search horizon** is the clock plus the longest lead time of any kind. It is never shortened, because results depend on it; `look_ahead` is only a cache.
+An event's **lead time** is how long before it an object changes regime: 60 s unless the event's kind sets another (our choice). A failure has none, and it changes no regime until an instrument has shown it, because a clock slowing for it would give it away. Until then the craft coasts on with the effects as constant rates (simulation document 10, FLR-M2). A break-up whose signal has not arrived is computed off the clock, like a flight job (section 12). An event first found inside its lead time changes the regime at the next grid time. **The search horizon** is the clock plus the longest lead time of any kind. It is never shortened, because results depend on it; `look_ahead` is only a cache.
 
 **Missing data.** If a terrain tile, job result or committed band isn't in memory, `advance` returns `NeedsData` at the last commit. The caller loads it and calls again.
 
@@ -99,7 +99,7 @@ At each grid time an object gets the finest of these:
 3. Live, if it is *held*;
 4. Coast, or Campaign if the World's `allow_campaign` flag is set.
 
-The shell sends a logged `Attend` when the player takes a vehicle's seat or Console, and `Leave` when they give it up, at any warp. While they attend at 10x or less it also sends `Hold`, and `Release` when they leave or ask for more. Asking for over 100,000x sets `allow_campaign`; asking for less clears it. Everything else coasts whenever physics allows, even at 1x.
+The shell sends a logged `Attend` when the player takes a vehicle's seat or Console, and `Leave` when they give it up, at any warp. `Attend` names the vehicle and the seat or Console it is commanded from, because the light-time delay runs between them. While they attend at 10x or less it also sends `Hold`, and `Release` when they leave or ask for more. Asking for over 100,000x sets `allow_campaign`; asking for less clears it. Everything else coasts whenever physics allows, even at 1x.
 
 - Live and Fast are one computation. Changing warp within a regime changes no bit of the result.
 - An object goes coarser once the conditions of foundations section 4.1 have held for 5 s. Slosh and bending need not die away, which can take hours. With thrust off, bending stress under 1% of its limit and the slosh wave under a tenth of the tank's radius, their momentum goes into the rigid body and their energy into the propellant's heat (simulation document 03, section 4). After 120 s this happens in any case, and is logged.
@@ -107,7 +107,7 @@ The shell sends a logged `Attend` when the player takes a vehicle's seat or Cons
 - Separation, moving mechanisms, manual thrusters and all but low thrust need Live. On such a command a coasting vehicle first goes Live, with the rotation of its attitude mode and no bending or slosh.
 - A Procedure that loops every step keeps its vehicle in Live. One that waits on a condition holds it only in the coarsest regime that offers the channels the condition reads ([05](05-procedures-and-mods.md)).
 
-The **driver** ([01](01-architecture.md), `helio-driver`), the loop that calls `advance`, turns warp into `until`. A slow clock, down to a quarter speed, and pause are only smaller values of `until`, so they change no result. Only the driver sees real time. If calls take too long it pauses background jobs, cuts `look_ahead`, then lets the clock slow.
+The **driver** ([01](01-architecture.md), `helio-driver`), the loop that calls `advance`, turns warp into `until`. A slow clock, down to a quarter speed, and pause are only smaller values of `until`, so they change no result. While paused the shell sends no command to a vehicle, so moving a control then does nothing (game design 5.14). The one exception is the answer at an open Commit Gate, which is sent when the clock resumes. `Attend` counts as such a command: the clock runs while the player moves to the seat, and it is sent when they arrive. Only the driver sees real time. If calls take too long it pauses background jobs, cuts `look_ahead`, then lets the clock slow.
 
 ## 8. Scenes and contact
 
@@ -119,6 +119,8 @@ A **scene** is a group of craft near enough to touch, stepped together in one fr
 | Leave | Gap over 12 km or relative speed over 250 m/s |
 | Contact steps on | From 1 s before predicted contact, if closing slower than 50 m/s |
 | Faster hits | Found as events, sent to the impact model in `sim-failure` |
+
+**A body that isn't landable in the installed release** (its body file says so, [06](06-content-and-assets.md), section 7) gets no contact model. The first touch is one event, an impact or a contact by its speed, that names the limit of the release as its reason (game design 6.9). What is left stays where it touched and takes no more commands. No cause chain is built for the touch, and a soft contact opens no Inquiry. A failure before the touch keeps its own causes. The planner and every Commit Gate say so beforehand when the predicted path reaches such a body.
 
 **All contact forces come from the simulation's own model** (simulation document 09, SRF-M3, M4, M8 and M11): legs, pads, wheels, soil, docking rings, and hull points where two hulls touch. `sim-surface` runs it in ten 1 ms steps with other forces held. Fittings take the 1 ms peak, structural stations the 10 ms mean, and bending modes all ten values. A geometry library may answer only how far apart two hulls are and where, and keeps no memory between steps.
 
@@ -151,7 +153,7 @@ Foundations section 6 sets the order inside a 10 ms step. Contact runs ten times
 - **Low closed orbits** become averaged elements plus a nominal angle along the orbit, good enough to draw but not to find encounters. On return to Coast that angle becomes the true one. A maneuver that depends on it sets a lead time covering its first phasing burn.
 - **Background satellites**, up to thousands, follow closed formulas that cost almost nothing. A satellite is background because of what it is and what it has been told to do, never because nobody is looking at it. Selecting one shows its estimated position and changes nothing. It becomes a full craft when a logged command gives it a task, or when the simulation predicts that something will pass close.
 - **Bases, depots and parked craft** are ledgers. Each store has an amount and a rate, so the time it runs out, fills or crosses a reserve is solved directly.
-- **Certified tables** (foundations, section 4.4) will be designed here for release III. A table adds use and load to each unit's own totals and never decides a failure: a flight that would bring any unit within 10% of a hidden limit runs in full. Taking over a table-flown flight runs it as a job from launch.
+- **Certified tables** (foundations, section 4.4) will be designed here for release III. A table adds use and load to each unit's own totals and never decides a failure. Some flights always run as full jobs: one that would bring any unit within 10% of a hidden limit or lies outside the table's range, a new unit's first firing or flight, and one whose data would narrow a band by more than 1% of its width. Tables are used only while `allow_campaign` is set. Opening a flight under way to watch, inspect or take it over first asks for 100,000x or less. That logged command clears the flag, and a phase then under way runs as a job from its start, so looking still changes nothing by itself. A phase's totals enter the World only when it ends, and the interface never shows which way a flight was computed.
 
 ## 12. Flight jobs and the Simulator
 
@@ -159,7 +161,7 @@ A **flight job** computes one powered or atmospheric phase of any flight running
 
 | Topic | Rule |
 |---|---|
-| Record | Launch time, vehicle with hidden flaws, site, payload, Procedure version, seed, static data hash, and the objects its plan will meet |
+| Record | Launch time, vehicle with its design truth and hidden flaws, the settings of hardware surprises and navigation errors, site, payload, Procedure version, seed, static data hash, and the objects its plan will meet |
 | Unplanned meetings | If a finished timeline passes within joining distance of another object, that is added and the job reruns |
 | Running early | The timeline depends only on the record. If that has changed at launch, the job reruns while the clock waits |
 | Playback | The World and its hash hold the record and what has happened by the clock. Events, wear, debris and used stores enter the tables only then |
@@ -168,13 +170,13 @@ A **flight job** computes one powered or atmospheric phase of any flight running
 | End | The pieces join the campaign once each can coast, has settled or is destroyed. At three times the planned simulated duration the player is alerted instead |
 | Kept states | Every 10 simulated seconds, for flights in progress and the next eight, about 50 MB each (estimate). A save holds the record, the timeline and the last kept state |
 | Taking the seat | The last kept state is run forward to the clock, and the flight goes Live in the campaign. This also happens one lead time before meeting a held vehicle |
-| Trouble ahead | Trouble is a predicted failure, a limit exceeded or a missed target. The clock stops one lead time before it. On a crewed flight it stops at the first caution if that is earlier: a reading that leaves its band (simulation document 15, PRE-M8) or a newly detected failure. Until the stop, views show what the instruments read up to the clock and nothing from beyond it |
+| Trouble ahead | The job knows how the flight ends, and that must never show. The job stops the clock only for what the vehicle's own instruments show (foundations, section 4.4): a caution, a newly detected failure, a gate that ends in its `else`, or a reading outside the band that holds the whole trace on 99% of healthy flights. The clock stops at that moment and never earlier. `alert flight`, the Watch Bill and the three fixed stops on a crewed vehicle stop it as on any other flight ([05](05-procedures-and-mods.md), section 7). With no crew aboard, the moment is when the signal reaches the Console that commands the vehicle. A failure that gives no warning stops the clock when it happens, and a fault nobody has detected yet doesn't stop it. The test is the same for every flight, so about one healthy flight in a hundred stops the clock for nothing. Until the stop, views show what the instruments read up to the clock and nothing from beyond it |
 
-**The Simulator** uses a World built from belief, by code that can't reach the truth tables. Hidden flaws are drawn from the agency's uncertainty with a new seed, so rehearsals vary (simulation document 15). A rehearsal can also start from a kept moment of a flight, for the player's replay from the Last Good Moment ([01](01-architecture.md), section 4). We assume the campaign clock holds while the player is in the Simulator, because rehearsal is free (game design 5.8).
+**The Simulator** uses a World built from belief, by code that can't reach the truth tables. Design truth and hidden flaws are drawn from the agency's uncertainty with a new seed, so rehearsals vary (simulation document 15). A rehearsal can also start from a kept moment of a flight, for the player's replay from the Last Good Moment ([01](01-architecture.md), section 4). The campaign clock waits while the player is in the Simulator (game design 5.8).
 
 ## 13. Views and predicted paths
 
-After `advance` returns, `publish` builds an immutable `View` and `Seen` from committed state. `Seen` holds each object's true segments since the previous view and none past the clock, so the shell can evaluate any moment between. `View` holds only estimates and predicted paths. Poses are true; instruments carry estimates. Future paths on the map come from predictions, never from look-ahead.
+After `advance` returns, `publish` builds an immutable `View` and `Seen` from committed state. `Seen` holds the true segments of each object near the seat or Console in use ([01](01-architecture.md), section 4) since the previous view and none past the clock, so the shell can evaluate any moment between. `View` holds only estimates, with their age, and predicted paths. Future paths on the map come from predictions, never from look-ahead.
 
 **A predicted path** starts from the agency's estimate of the craft, not from its true state, and flies the planned burns through the same gravity code as the real craft. It runs on background threads from a copy, so it can't change the World, and a newer request cancels it. Its **band** is the spread of about 26 such paths with different errors.
 
@@ -265,16 +267,18 @@ Rejected: replacing a bad number with zero, which invents physics.
 | RUN-18 | Seat; playback at Handover; docking at its prototype | Copying or saving at 100 random moments of a landing, docking or playback: one hash |
 | RUN-19 | Seat | A missing terrain tile under a leg returns `NeedsData`, and the final hash is unchanged |
 | RUN-20 | Seat | A 33-engine cutoff, and nine bolts firing at nine ticks of one step, cause no fault. 33 cutoffs at 33 different ticks of one step end within 1 mm/s of the same cutoffs computed with 33 splits |
-| RUN-21 | Handover | Building a view changes no hash. Changing a job's timeline after the clock changes no view before the stop. A crewed job with a slow leak stops when its first reading leaves its band |
+| RUN-21 | Handover | Building a view changes no hash. Changing a job's timeline after the clock changes no view before the stop. A crewed job with a slow leak and no earlier caution stops when its first reading leaves the 99% band of section 12. An uncrewed job whose engine fails without warning stops when that signal reaches the Console, and warp doesn't drop before |
 | RUN-22 | Orbit | With the estimate set equal to the truth, a predicted lunar transfer and the coasting craft that then flies it end within the foundations' section 4.3 tolerances. Predicting changes no hash |
 | RUN-23 | Orbit | A lunar transfer path redraws within 50 ms and its band within 250 ms on the reference machine |
+| RUN-24 | Public build | With the Moon not landable, a soft touch and a hard hit each leave one event that names the limit of the release, no cause chain for the touch, and no Inquiry for the soft one. Later commands to the craft are refused. The planner and each gate had named the limit |
+| RUN-25 | Orbit | While paused, moving a control and taking a seat send nothing, and a `Commit` answered at an open gate takes hold on resuming |
+| RUN-26 | Release III | A flight run from its table and as a full job ends with totals within the 5% of foundations section 4.4. Opening it above 100,000x logs a warp command, and replaying the log gives one hash |
 
 ## Open questions
 
 | Question | Who decides |
 |---|---|
 | How close is "close" for a background satellite to become a full craft, so that one launch to low orbit doesn't wake the whole fleet | `sim-orbit` owner, with us |
-| Does the campaign clock hold while the player is in the Simulator, as we assume? | Game design |
 
 ## Sources
 

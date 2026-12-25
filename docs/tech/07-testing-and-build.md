@@ -2,7 +2,7 @@
 
 HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone (our guess, not yet budgeted), a decision on how we may use their Mac, a spending limit ($500 a month now, $1,500 later), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented: for a single day during the first experiments (X-14), then regularly from the second gate.
 
-Status: draft for review, 2026-12-25
+Status: approved by Puyang, 2026-12-25
 
 ## 1. Checks come from outside the code
 
@@ -51,7 +51,7 @@ A **hash** is a short fingerprint of the whole World. A **seed** fixes a run's r
 | 4. Repeatability | One hash on every machine in section 3 | Before merge; macOS nightly |
 | 5. Saves | Saving changes nothing (SAV-02); old saves run on ([04](04-saves-and-replay.md)) | Before merge |
 | 6. Scenarios | Procedures fly whole missions | Short before merge; all nightly |
-| 7. Shell | Golden images, and checks such as REN-10 | 12 views before merge; about 120, and all ids, nightly |
+| 7. Shell | Golden images, checks such as REN-10, and runs of the drawn interface by raw input (TST-19) | 12 views before merge; about 120, and all ids, nightly |
 | 8. Speed | Step cost, frame time, memory | Nightly |
 | 9. Soak | No drift, leaks or save growth | 120 AU probe nightly; 100-year campaign weekly |
 | 10. Feel | It is tense, clear and beautiful | Every milestone |
@@ -262,6 +262,7 @@ xtask/         "verify", "verify --fast" and "fetch"
 | TST-16 | A release tag can't be built until its scenario list completes headlessly. From the first public build that includes one campaign from static fire to crossing, and every shipped bookmark opens and runs a simulated year. |
 | TST-17 | macOS's own assessment tool accepts the nightly build on a fresh Mac. |
 | TST-18 | A clean clone and one `xtask fetch` reproduce every oracle and corpus file by checksum. |
+| TST-19 | Every night from The Seat, and before each release, automated runs with mouse and keyboard alone, and with a gamepad alone, reach every control that PLT-08 ([08](08-platforms-and-performance.md)) covers by then, at each text size. No text is cut off or covered. |
 
 ## Open questions
 

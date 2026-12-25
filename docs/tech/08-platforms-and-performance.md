@@ -2,7 +2,7 @@
 
 We build for Windows and Apple Silicon Macs together from the first nightly build, keep Linux working all along because our own tests run on it, and plan no console release. Puyang chose this with the engine on 2026-12-25. Windows is where the buyers are: 93.6% of Steam's users in November 2026, against 2.3% on Macs. We build for Windows 11, which 73% have. Windows 10 isn't planned, but we keep starting the nightly build on it in case Puyang wants it. The Mac is there because Puyang judges every build on one, a Mac mini with an M6 chip and 16 GB, and because it costs little to keep both working from the start and a lot to add one later. The simulation runs the same on every machine we support. Only the picture, the highest time warp and the number of unattended flights computed at once depend on how fast a computer is. Every speed here is a target. None has been measured on a real graphics card yet.
 
-Status: draft for review, 2026-12-25
+Status: approved by Puyang, 2026-12-25
 
 ## 1. Decisions
 
@@ -134,9 +134,10 @@ A 16 GB Mac shares one pool between the game's memory, its graphics and the syst
 |---|---|
 | Program, content files, sound, textures | 5 GB |
 | Earth at 60 m | About 31 GB at height steps of 2 m, the only lossless rate we have measured ([06](06-content-and-assets.md)). Our target of 0.25 m steps costs more, perhaps 20 GB more |
-| Every other body as light, shape and cube map | 1 GB |
-| **First full release** | **37 GB at 2 m steps, up to about 57 GB at our 0.25 m target, which is over our limit. X-09 in [09](09-risks-and-first-experiments.md) decides** |
-| Later: the Moon and Mars for landing | Not known until heights are packed without loss |
+| The Moon and Jupiter at close detail | About 3 GB (the Moon at 100 m, 3 bits a texel for height and 1 for color, all levels; Jupiter adds little) |
+| Every other body at distant detail: light, shape and cube map | 1 GB |
+| **First full release** | **40 GB at 2 m steps, which is all of our limit, and up to about 60 GB at our 0.25 m target, which is over it. X-09 in [09](09-risks-and-first-experiments.md) decides** |
+| Later: the Moon's landing sites, and Mars | Not known until heights are packed without loss |
 
 We propose a limit of **40 GB for the first release and 80 GB for the last**. We haven't shown that the first limit holds. If heights without loss don't fit, Earth's far-from-Site land is stored coarser, not the ground near launch and landing Sites. Finer Earth data (30 m) is an optional free download. Seventeen percent of Steam's users have under 100 GB free, which is why this isn't larger. The Stand and The Seat need under 3 GB.
 
@@ -168,7 +169,7 @@ All input becomes Commands ([01](01-architecture.md)), so a control can be remap
 | PLT-04 | Seat | During a flight from pad to splashdown at Minimum settings, a 16 GB Windows PC stays under 8 GB of main and 5 GB of graphics memory, and a 16 GB Mac under 10 GB in total with no growth in swapped memory |
 | PLT-05 | Orbit | On the reference PC, and on Puyang's Mac at Minimum settings and 1080p, each benchmark flight meets its class's frame budget in 99% of frames, and no frame passes 50 ms. Before the first public build, the same on one Minimum PC, one Minimum Mac and a Steam Machine |
 | PLT-06 | Seat | No quality setting changes the World hash of a scripted flight |
-| PLT-07 | Orbit | The packed install of the first full release is under 40 GB |
+| PLT-07 | Public build | The packed install of the first full release is at most 40 GB |
 | PLT-08 | Seat, Public build | At The Seat a flight can be flown from pad to splashdown with a gamepad alone, and with a keyboard alone. By the first public build, so can everything the interface offers |
 | PLT-09 | Public build | With networking disabled, a new campaign can be started, played, saved and loaded |
 | PLT-10 | Orbit, with the power state faked; on a real laptop at Public build | On battery power, flight jobs use at most half the cores, and a paused game draws at most 30 frames a second |

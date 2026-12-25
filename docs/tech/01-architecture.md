@@ -2,7 +2,7 @@
 
 HELIOPAUSE is built as two programs in one. The first is **the core**: a library that holds the whole campaign and computes everything that happens in it, with no window, graphics or sound. The second is **the shell**: everything the player sees, hears and touches. The shell can only ask the core what is true and send it commands. This split lets AI agents build and check the physics on ordinary cloud machines, lets the same code fly a mission a thousand times overnight, and means the engine can be changed later without rewriting the game.
 
-Status: draft for review, 2026-12-25
+Status: approved by Puyang, 2026-12-25
 
 ## 1. The rules everything else follows
 
@@ -128,9 +128,9 @@ pub trait Executor { fn run(&self, count: usize, task: &(dyn Fn(usize) + Sync));
 - **`exec`** runs numbered tasks on whatever threads the caller has. Tests pass one that uses a single thread, or shuffles the order.
 - **`Stopped`** is how warp ends before danger. The list of reasons is in simulation foundations, section 4.2.
 - **`StaticData`** holds the ephemeris, terrain heights and content. It never changes: a new content pack makes a new `StaticData`, adopted by a logged command that puts its hash in the World ([06](06-content-and-assets.md)). `advance` returns `WrongData` if the two don't match. Its hash covers what the data is, not which tiles happen to be loaded. The tile cache inside can only be filled, from any thread.
-- **Missing data.** If the core needs a height that isn't in memory, `advance` returns `NeedsData` and the clock waits. It never uses a coarser height instead, because then the result would depend on disk speed.
+- **Missing data.** If the core needs a height that isn't in memory, `advance` returns `NeedsData` and the clock waits. It never uses a coarser height instead, because then the result would depend on disk speed. Where the installed release ships no heights for a body, its reference surface is the ground, so the clock never waits for a tile that doesn't exist.
 - **`rehearsal` and `what_if`** build a new World and never change an existing one. A rehearsal knows only what the agency believes. From a `KeptState`, which is the craft as the agency estimated it at a kept moment, it is the player's replay from the Last Good Moment, with the causes already revealed set to their true values. `what_if` serves the Why trace after a flight has ended. Its result may show only a time, an action and causes already revealed (foundations, section 7). If the cause lies long before the flight, the copy starts from the flight's starting gate with that one value reset.
-- **`View` and `Seen`.** The view holds predicted paths, instrument values and estimates with their uncertainty. `Seen` holds where things really are, their true trajectories up to the clock included, for drawing and sound. So the outside view shows where a vehicle really is, and the map and the Console show the estimate (game design 9.5). They are separate crates so the compiler keeps instruments honest. `publish` shares unchanged parts with the one before.
+- **`View` and `Seen`.** The view holds predicted paths, instrument values and estimates with their uncertainty. `Seen` holds where things really are, their true trajectories up to the clock included, for drawing and sound. It covers only what is near the seat or Console named by the last logged `Attend`, or near Earth when none is taken. Near means a round trip of light under 0.3 s, about 45,000 km. There the outside view shows where things really are. Consoles, the orbit and Solar System views and any view of something farther away are instruments (game design 9.5): they draw from `View`, which holds the agency's estimate of every craft and Site it tracks, with its band and the time of the last signal. They are separate crates so the compiler keeps instruments honest. `publish` shares unchanged parts with the one before.
 - **Truth** beyond what a camera could see, such as a hidden flaw, is in neither. Only debugging tools and the Record's failure analysis read it.
 
 An Unreal shell would use the same functions through a C interface, with the view passed as flat arrays.
@@ -180,7 +180,7 @@ In a seat, the delay from input to picture is therefore at most two steps (20 ms
 
 With Unreal, the same role is played by a C++ module, and the renderer, effects and audio come from the engine. Planet surfaces, frames beyond 0.29 AU, runtime vehicle geometry and consoles would still be ours.
 
-The shell also contains a control port, off by default in shipped builds. It accepts the same commands and can take screenshots, so agents can play and inspect the real game, not only the core. `helio shot` uses it to draw a picture on a machine with no window or graphics card.
+The shell also contains a control port, off by default in shipped builds. It accepts the same commands, takes raw key, pointer and gamepad events, lists each control on screen with its place and text size, and can take screenshots, so agents can play and inspect the real game, not only the core. `helio shot` uses it to draw a picture on a machine with no window or graphics card.
 
 ## 8. Three seams we expect to use
 
@@ -199,13 +199,13 @@ The first playable slice has three gates (see the game design), with a bare prob
 | Gate | Core | Shell | Left out on purpose |
 |---|---|---|---|
 | **Probe**, first week | Maths, time, frames, ephemeris, `sim-orbit`, World, scheduler: one coasting craft, event search, hash | None, only `helio` | Everything else |
-| **The Stand** | Commands, events, saves, rewind to a firing's gates; one engine and tank; the Procedure machine with gates and a handful of verbs; bands that narrow with evidence; the cause chain and Last Good Moment (simulation document 15); a calendar cost per firing | The Bench for that engine and tank; one generated console with predicted traces, bands and the Call; the Why trace; one test stand, plume, sound | Planets beyond a ground plane and sky, warp above 10x while anything is Live. The days between firings are skipped |
+| **The Stand** | Commands, events, saves, rewind to a firing's gates; one engine and tank; the Procedure machine with gates and a handful of verbs; bands that narrow with evidence; the cause chain and Last Good Moment (simulation document 15); a cost per firing in the stand's workforce time, which is what moves the calendar (game design 7.4) | The Bench for that engine and tank; one generated console with predicted traces, bands and the Call; the Why trace; one test stand, plume, sound | Planets beyond a ground plane and sky, warp above 10x while anything is Live. The days between firings are skipped |
 | **The Seat** | Ground-fixed and local frames, Earth's terrain near the site, atmosphere, one vehicle from pad to splashdown, `rehearsal` for the Simulator, the Copilot | Earth from ground to space, generated cockpit, Pull-Back, hints as captions | Docking, multiple vehicles in contact |
 | **The Handover** | Flight jobs, certification, worst-case margins, playback, taking over mid-flight | A two-line schedule and a minimal Margin Sheet | Colony ledgers, the full Manifest |
 | **Orbit and return** | Coasting fleets, high warp, bookmarks | The Moon and planets as far bodies, reentry glow, Pull-Back to 150 AU | Landing anywhere but Earth |
 | **Docking prototype** | Two craft in one scene in free flight, latch contact, merging two assemblies | A relative-motion display with its band, two docking ports, the Copilot by axis, gates at decreasing range | Docking in a campaign (release II) |
 
-The **first public build** is release 1. It adds everything in game design 11.2 that is not in the rows above, such as Site workforce, the full Manifest, waivers, Crew qualifications, launch and space weather, Free Flight and the accessibility floor. The production plan sets the order.
+The **first public build** is release 1. It adds everything in game design 11.2 that is not in the rows above, such as the rest of Site workforce, the full Manifest, waivers, Crew qualifications, launch and space weather, Free Flight and the accessibility floor. It also gives the Moon and Jupiter close detail (game design 11.1). The production plan sets the order.
 
 The probe flies to 120 AU at maximum warp in every nightly test from then on, because clock, precision and save mistakes are cheapest to fix before anything depends on them.
 
@@ -219,7 +219,7 @@ The probe flies to 120 AU at maximum warp in every nightly test from then on, be
 | ARC-04 | Replaying a recorded player session through the harness gives the hash the game recorded. |
 | ARC-05 | Deleting every shell object mid-flight and rebuilding from the current view gives the same picture, within the image tolerance in [07](07-testing-and-build.md). |
 | ARC-06 | With the renderer artificially slowed to 5 frames per second, a scripted flight ends with the same hash as at 60. |
-| ARC-07 | Every command the interface can send can also be sent from a Procedure or the command line. A generated list proves there are no exceptions. |
+| ARC-07 | Every command the interface can send, in any of the four places, can also be sent from the command line, and every vehicle control on a Console from a Procedure too. A generated list proves there are no exceptions. The player's own Commits, such as a first, a waiver, a hand-over or a Commitment, are refused when a Procedure sends them. |
 | ARC-08 | Two forks of one Runner advance on different threads without affecting each other or the original. |
 | ARC-09 | Emptying everything a Runner holds beyond its World, at 100 random moments of a flight, changes no hash. |
 
@@ -227,7 +227,6 @@ The probe flies to 120 AU at maximum warp in every nightly test from then on, be
 
 | Question | Who decides |
 |---|---|
-| Which engine is the shell | Puyang, see [00](00-engine-decision.md) |
 | How large a view grows with hundreds of vehicles, and whether instruments need their own faster channel | Settled by the first performance test |
 | Whether flight jobs may use every core while the player is at the Bench | Settled by playtesting on a laptop, where heat and fan noise matter |
 
