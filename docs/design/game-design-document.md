@@ -534,7 +534,7 @@ A Commit Gate is a go/no-go point before an irreversible action. A stand test ha
 - Each gate shows the abort options still open and when each expires. The player may answer no-go at any open gate, and its no-go branch runs at once.
 - On a flight the player is not flying, a no-go raises an alert (5.14). If the player is not there, or light-time keeps them from acting, the limits stand and the Procedure's own no-go branch runs. This covers the Long Shot (section 6.10).
 - The same holds if the player is present and does not act in time: a gate inside its limits goes, and a gate outside them runs the no-go branch. Only a delegated or waived flight starts without the player, on the Commit they already made (sections 2.4 and 5.11). Every other test or flight waits for the Commit that starts it.
-- A hold point is a Commit Gate that a Procedure places where the vehicle can wait. It does not go by itself: the vehicle waits there for the answer, so a Console up to about 2 minutes away by round trip can still approve or abort (5.13).
+- A hold point is a Commit Gate that a Procedure places where the vehicle can wait. It does not go by itself: the vehicle waits there for the answer, so a Console up to about 2 minutes away by round trip can still approve or abort (5.13). On any flight, delegated ones included, a hold point stops the clock and raises an alert.
 
 ### 5.8 The Simulator
 
@@ -1768,13 +1768,15 @@ The architecture team has confirmed that it can build to all of the following. S
 | Rewind to a Commit Gate, and ordinary saves with Permanence off (section 5.9) | Agreed, with a condition. The game keeps a limited number of gates, about 24 by default, and the flight's entry on the Manifest shows which. The middle gates of delegated flights go first, and no gate of the flight the player is on is dropped. The starting gate of every flight in progress is always kept, outside that number, in the campaign file and in named saves. A gate is up to about 10 MB, so a backup, or a copy carried to another computer, may hold fewer, and the entry says so. |
 | The same choices give the same result (section 5.9) | Agreed, within one version of the game. |
 | After a rewind, designs and Procedure text written since the gate survive as drafts at the Bench, with no Heritage, Envelope or certification | Agreed |
-| With Permanence on, a bookmark opens only as a new campaign | Agreed. Its Chronicle says where it started. The design adds that it takes a new seed for everything drawn after the bookmark's date, as a campaign started from a reference bookmark does (section 6.9). |
+| With Permanence on, a bookmark opens only as a new campaign | Agreed. Its Chronicle says where it started, and it takes a new seed for everything drawn after the bookmark's date, as a campaign started from a reference bookmark does (section 6.9). |
 | A headless playthrough of every release, which also makes the reference bookmarks (sections 6.9 and 10.1) | Agreed, with a condition. The playthrough flies a modest fleet: about 1,200 powered flights in a weekly five-hour run, by the architecture team's estimate. The campaign document must keep every capstone reachable inside that budget. |
 | Planned burns in the Procedure language (section 5.3) | Agreed. The language has two forms, burn by a set amount and burn toward an aim point (architecture document 05), and the sentence view must say each plainly. |
 | A certified Procedure stays certified when a new version changes its result. Its bands are recomputed, and the player is told if a margin has gone negative. | Agreed |
 | Every body on the campaign document's list at one of two levels of detail in each release (section 11.1) | Agreed, with a cost. Close detail for the Moon adds about 3 GB, and release 1 then uses the whole of the architecture team's 40 GB install limit. If Earth does not pack well, land far from Sites gets coarser. |
 | The world around the seat or Console is the true state, and distant views are instruments (section 9.5) | Agreed. The true picture reaches a round trip of about 0.3 seconds from the seat or Console in use, about 45,000 km, or from Earth when none is taken. |
 | A player can answer no-go at any open gate (section 5.7) | Agreed. Its no-go branch runs at once. |
+| A hold point is a Commit Gate that never goes by itself (sections 5.7 and 5.13) | Agreed. It stops the clock and raises an alert on any flight, delegated ones included. |
+| A capture records actions, targets and conditions as steps, never stick and throttle positions (section 5.11) | Agreed |
 | No multiplayer and no live language model in the shipped game | Agreed |
 | Mouse and keyboard and gamepad first; sticks, throttles and head tracking supported; VR not promised | Agreed |
 
