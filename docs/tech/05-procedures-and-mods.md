@@ -8,12 +8,12 @@ Status: draft for review, 2026-12-25
 
 | Milestone | Built |
 |---|---|
-| The Stand | Grammar, checker, formatter, code view, machine, Stand statements (section 4) |
-| The Seat | Seat statements, gates, hand takeover, read-only sentences, stepping |
-| The Handover | Sentence editing, flight to draft, certification, `start` |
+| The Stand | Grammar, checker, formatter, code view, machine, Stand statements (section 4), gates |
+| The Seat | Seat statements, `start`, hand takeover, the Copilot by axis and by phase, read-only sentences, stepping |
+| The Handover | Sentence editing, flight to draft, certification |
 | Orbit and return | Flight plans (`burn` and aims), waits and limits in Coast and Campaign, ground runs, standing orders, the Watch Bill, a two-stage test ascent |
-| First public build | Frozen instructions and costs, content packs, screen-reader use |
-| Later releases | Pad flows and routes, as `for site` and `for route` (release III, our proposal); code mods if approved |
+| First public build | The whole grammar, `for site` and `for route` included; waivers; frozen instructions and costs; content packs; screen-reader use |
+| Later releases | Pad flows and routes as content (release III); code mods if approved |
 
 **Scope.** Procedures operate vehicles, and later Sites. Building, scheduling, crew assignment and session commands such as `Hold` go through `helio` as command files.
 
@@ -41,16 +41,17 @@ pub struct Run   { module: [u8; 32], source: [u8; 32], host: HostId,
 Values are illustrative. `base.static-fire`, not shown, uses only Stand statements.
 
 ```
-procedure "Suborbital ascent" id base.mr3-ascent language 1
-for family base.mr3
+procedure "Suborbital ascent" id base.first-hop-ascent language 1
+for vehicle base.first-hop
 runs on board
 given cutoff: speed = 2.2 km/s
 limit nav.q < 45 kPa else abort "dynamic pressure"
 on abort:
   do engine[*].shutdown
+  do capsule.separate
   if tower.armed is on: do tower.fire
-  else: do capsule.separate
-  start base.mr3-entry
+  else: note "no tower to fire"
+  start base.first-hop-entry
 
 step "Ignition":
   gate "Go for launch" needs all(pad.ready, capsule.ready) within 10 min else: stop "scrub"
@@ -64,15 +65,16 @@ step "Pitch program":
       until nav.inertial_speed - 2 * nav.inertial_speed.sigma > cutoff
       or engine[1].chamber_pc < 0.5 MPa, at most 150 s else abort "no cutoff"
 step "Cutoff":
+  if nav.inertial_speed < cutoff - 100 m/s: abort "engine out"
   do engine[1].shutdown
   do tower.jettison
   do capsule.separate
-  start base.mr3-entry
+  start base.first-hop-entry
 ```
 
 ```
 procedure "Long Shot standing orders" id base.longshot-orders language 1
-for family base.longshot
+for vehicle base.longshot
 runs on board
 
 whenever power.margin < 5 W:
@@ -90,14 +92,16 @@ repeat every 7 d:
   set attitude.mode to spin_cruise
 ```
 
-Due at The Stand: the first four rows and `given`, `let`, `if`, `step`, `note`. Due at The Handover: `start`. Due at Orbit and return: `burn`. The rest are due at The Seat. A statement ends at once unless its row says otherwise.
+The id after `for vehicle` is a vehicle definition ([06](06-content-and-assets.md), section 7). To use a Procedure on another vehicle, the game checks it against that vehicle, as on import, and keeps a copy that names it.
+
+Due at The Stand: the first four rows, `gate`, `given`, `let`, `if`, `step`, `note` and `on abort`. Due at Orbit and return: `burn`, `aim` and `quiet`. The rest are due at The Seat. A statement ends at once unless its row says otherwise.
 
 | Statement | Rules |
 |---|---|
-| `set C to E`, `do C` | A `set` to the current value sends nothing |
+| `set C to E`, `do C` | A `set` to the current value sends no command, but claims and latches all the same |
 | `wait T`; `wait until B, bound` | Ends when `B` is true, even at once, or at the bound. A missing bound is an error, here and in `hold` |
-| `stop`, `abort`, `alert flight` | `stop` skips the handler. `alert flight` stops warp |
-| `limit B else abort` | Lasts with the run; trips when `B` is false |
+| `stop`, `abort`, `alert flight` | `stop` skips the handler. `alert flight` sends a message, and warp stops when it is received (section 7, Light-time) |
+| `limit B else abort` | Lasts with the run; trips when `B` is false. An unknown `B` doesn't trip it (section 6) |
 | `hold C at E until B, bound` | Recomputes `E` ten times a second until `B`; the last value stays |
 | `gate` | Ends on commit or no-go (section 7) |
 | `var x = E`, `set x to E` | A `var` can change; a `let` cannot |
@@ -105,13 +109,14 @@ Due at The Stand: the first four rows and `given`, `let`, `if`, `step`, `note`. 
 | `repeat N times:`, `repeat every T:` | An overrunning turn skips the missed start |
 | `when B:`, `whenever B:` | Fires when `B` turns true or is true when armed. `when` fires once. `whenever` never overlaps itself and re-arms once `B` has cleared by the larger of 1% and 3 sigma (our choice) |
 | `burn` | Ends at cutoff, or at its bound. See below |
+| `quiet K` | In the Watch Bill only. Turns off one named warp stop, such as `sphere_change` |
 | `start id` | Only as a last statement. The new run inherits the claims |
 
-**A flight plan is part of a Procedure.** The planner in the orbit view ([game design](../design/game-design-document.md) 5.3) edits a draft like this one. Dragging a burn rewrites its `given` values and nothing else.
+**A flight plan is part of a Procedure.** The planner in the orbit view ([game design](../design/game-design-document.md) 5.3) edits a draft like this one. Dragging a burn rewrites the numbers in its `burn` and `aim` lines, or the `given` values they name, and nothing else.
 
 ```
 procedure "Moon flyby" id base.moon-flyby language 1
-for family base.lunar-probe
+for vehicle base.lunar-probe
 runs on board
 given departure: date = 1959-10-04T02:24
 given push: speed = 3.14 km/s
@@ -127,8 +132,9 @@ step "Correct":
 ```
 
 - **What a burn does.** It turns the craft, settles the tanks, lights the engine early by the time half the burn takes, and cuts off when the estimated change of speed is reached. All of that is ordinary commands.
+- **When it begins.** At its `at` time, less half its bound, less the computed time to turn and settle, less 60 s. Its `at most` counts from ignition, and `forever` is refused. If the run gets there after ignition was due, no engine lights and the `else` applies.
 - **`by`** gives the change of speed along the motion, out of the orbit's plane, and outward.
-- **`toward`** solves for the change that meets the aim. The core solves it when the burn's lead time begins, in full gravity, from the agency's estimate (simulation document 01, ORB-M11). The simulation team expects 50 to 120 ms at worst. If ten rounds don't converge, or the answer needs more than the `using` allowance, no engine lights, `solved` is false and the `else` applies. The allowances add up to the correction propellant on the Margin Sheet.
+- **`toward`** solves for the change that meets the aim. The core solves it when the burn begins, in full gravity, from the agency's estimate (simulation document 01, ORB-M11). The simulation team expects 50 to 120 ms at worst. If ten rounds don't converge, or the answer needs more than the `using` allowance, no engine lights and the `else` applies. `solved` is true only once a burn toward the aim has reached its cutoff. The allowances add up to the correction propellant on the Margin Sheet.
 
 | Aim | Goals it can name | For |
 |---|---|---|
@@ -144,7 +150,7 @@ step "Correct":
 ```
 file     = header {decl} {stmt}
 header   = "procedure" string "id" id "language" integer NL
-           "for" ("family"|"site"|"route") id NL "runs on" ("board"|"ground") NL
+           "for" ("vehicle"|"site"|"route") id NL "runs on" ("board"|"ground") NL
            (* or "for agency" NL "runs on ground" NL *)
 decl     = "given" name ":" type "=" expr | "limit" expr "else abort" string
          | "aim" name ":" ("flyby"|"orbit"|"place"|"meeting") id "with" goal {"," goal}
@@ -156,11 +162,11 @@ stmt     = "step" string ":" block | "set" (address|name) "to" expr
          | "hold" address "at" expr "until" expr "," bound
          | "gate" ["auto"] string "needs" expr "within" expr "else:" block
          | "burn" string "with" address "at" expr
-           ("by" expr "," expr "," expr | "toward" name "using" expr) "," bound
+           ("by" expr "," expr "," expr | "toward" (name|"?") "using" expr) "," bound
          | "if" expr ":" block ["else:" block] | ("when"|"whenever") expr ":" block
-         | "together:" block {"and:" block}
+         | "together:" block {"and:" block} | "quiet" name | "?"
          | "repeat" (integer "times" | "every" expr) ":" block
-         | "start" id | ("stop"|"abort"|"alert flight"|"note") string
+         | "start" (id|"?") | ("stop"|"abort"|"alert flight"|"note") string
 bound    = "forever" | "at most" expr "else" ("abort" string | "continue")
 block    = stmt | NL INDENT stmt {stmt} DEDENT
 
@@ -170,9 +176,9 @@ compare  = sum [("<"|"<="|">"|">="|"is"|"is not") sum]
 sum      = term {("+"|"-") term}
 term     = unary {("*"|"/") unary}
 unary    = ["-"] atom ["^" integer]       (* -2^2 is -4 *)
-atom     = date | quantity | number | address | "?" | "(" expr ")"
+atom     = date | quantity | number | address | "(" expr ")"
          | name "(" [expr {"," expr}] ")" | "table(" expr {"," expr ":" expr} ")"
-address  = segment {"." segment}
+address  = "?" | segment {"." segment}
 segment  = name ["[" (integer|"*") "]"]
 
 date     = digits "-" digits "-" digits "T" digits ":" digits [":" digits]
@@ -183,13 +189,14 @@ part     = symbol ["^" ["-"] digit]
 symbol   = whole | [prefix] base          (* longest match *)
 prefix   = "n"|"u"|"µ"|"m"|"c"|"k"|"M"|"G"
 base     = "m"|"g"|"s"|"A"|"K"|"mol"|"rad"|"N"|"Pa"|"J"|"W"|"Hz"|"V"|"ohm"|"Gy"|"Sv"|"L"
-whole    = "kg"|"min"|"h"|"d"|"yr"|"deg"|"t"|"AU"|"bar"|"g0"|"%"|"degC"
+whole    = "kg"|"min"|"h"|"d"|"yr"|"deg"|"t"|"AU"|"bar"|"g0"|"%"
 ```
 
-- A block is indented two spaces; four more continue a statement. `#` starts a comment.
+- A block is indented two spaces; four more continue a statement. `#` starts a comment. A block on the same line as its statement holds one statement without blocks of its own, so an `else:` always belongs to the statement it lines up with.
 - A `name` is lower-case letters, digits and `_`, starting with a letter. An `id` joins names and digits with `.` or `-`. A `type` is a dimension such as `speed`, or `date`, `number`, `count` or `bool`.
-- Quoted words in the statement grammar are reserved, except `on`. A unit is read only directly after a number, so `min(a, b)` is a call.
-- `is` compares states, counts and truth values; quantities have no equality test. `?` is a gap from the sentence view, which saves but will not run.
+- Quoted words in the statement grammar are reserved, except `on`. After a dot in an address any word is allowed, so `engine[1].start` is a channel. A unit is read only directly after a number, so `min(a, b)` is a call.
+- `is` compares states, counts and truth values; quantities have no equality test. `?` is a gap from the sentence view, which saves but will not run. A new empty block holds one `?`.
+- Temperatures are written in kelvin. The interface can show Celsius, but text can't use it, because the minus sign in `-40 degC` would apply after the conversion.
 
 Content files ([06](06-content-and-assets.md)) use `sum` and below with `sqrt`, `min` and `max`. Procedures may call all of `helio-math`, plus `all` and `any`.
 
@@ -197,9 +204,9 @@ Content files ([06](06-content-and-assets.md)) use `sum` and below with `sqrt`, 
 
 ## 6. Channels
 
-A channel is one measured or commandable quantity of a vehicle or Site: `engine[3].chamber_pc`. Indices count from 1; `[*]` means every such part still attached. Navigation channels name their reference: `nav.ground_speed`, `nav.inertial_speed`, `nav.altitude_msl`. A family's file lists the regimes each channel and verb works in.
+A channel is one measured or commandable quantity of a vehicle or Site: `engine[3].chamber_pc`. Indices count from 1; `[*]` means every such part still attached. Navigation channels name their reference: `nav.ground_speed`, `nav.inertial_speed`, `nav.altitude_msl`. A part family's file (06) lists the regimes each channel and verb works in.
 
-**A Procedure reads only estimates,** as the instruments do, each with `.sigma`, `.age` and `.valid`. A comparison on an invalid value is false. When the input of a wait, hold or limit has been invalid for 2 s (our choice), that is a fault.
+**A Procedure reads only estimates,** as the instruments do, each with `.sigma`, `.age` and `.valid`. While a value is invalid, a comparison on it is unknown, and so is its `not`. An unknown condition doesn't end a wait or hold, fire a `when` or trip a limit; an `if` takes its `else`. When the input of a wait, hold or limit has been invalid for 2 s (our choice), that is a fault.
 
 ## 7. Running, warp and control
 
@@ -213,30 +220,34 @@ A channel is one measured or commandable quantity of a vehicle or Site: `engine[
 | Findable: `nav.sun_distance > 85 AU`. Every channel offers its estimate as a segment in the object's regime | By the event search of 02; also checked when armed and on both sides of each segment boundary, so no jump is missed |
 | Sampled: `engine[1].wall_temp > 900 K`, or anything using `.sigma` | At the channel's update period in simulation time: up to one period late, at every warp |
 
-- **Regimes.** A wait holds its vehicle in the coarsest regime that offers its channels. A limit holds nothing; where its channel is missing, it shows as suspended.
+- **Regimes.** A wait holds its vehicle in the coarsest regime that offers its channels. A limit holds nothing; in a regime that doesn't offer its channel, it shows as suspended. A channel whose part is gone is a fault.
 - **Attitude modes.** `set attitude.mode` on a coasting craft is a slew of computed duration and propellant, legal in Coast and Campaign.
-- **Lead time** is 60 s if the statements after a wake issue a command that needs Live, otherwise zero.
+- **Lead time** is 60 s if the statements after a wake issue a command that needs Live, otherwise zero. A burn's is in section 4.
 
 **Claims.** A run claims every channel it writes. A second run needing one is refused unless started with `take`, which drops the first run's writes there meanwhile. Editing never touches a running copy; "Send new orders" issues `ReplaceRun`, which swaps two runs at one grid time.
 
 **Ownership is held, not decided step by step.** A write latches its channel at the writer's rank, and lower-ranked writes are dropped and logged. Steps and holds do not latch. The others, highest first:
 
 1. The hand with the guard lifted, until the guard closes.
-2. An abort handler, until its run and any run it starts end.
+2. An abort handler, until its run and any run it starts end. A run it starts writes at this rank.
 3. The hand (moving a control sends `TakeChannel`), until `ReturnChannel`.
 4. The body of a `when` or `whenever`, until it ends.
 
-**Aborts.** An abort cancels the run's other tasks, disarms its limits and runs the handler once. There, a command to an absent part or a faulting statement is skipped, and every `if` needs an `else`. Elsewhere a fault is an abort: a non-finite value, a missing or long-invalid channel, or over 16 commands from one run in one step (our choice). If the run has no handler, it stops, the vehicle keeps its last commands and the player is alerted.
+**Aborts.** An abort cancels the run's other tasks, disarms its limits and runs the handler once. There, a command to an absent part or a faulting statement is skipped, and every `if` needs an `else`, which an unreadable condition takes. Elsewhere a fault is an abort: a non-finite value, a missing or long-invalid channel, or over 16 commands from one run in one step (our choice; a command to `[*]` counts as one). If the run has no handler, it stops, the vehicle keeps its last commands and the player is alerted.
 
-**Gates.** A `gate` is a Commit Gate. `needs` is checked until true, then a player in the seat or at the Console must `Commit`. If `within` expires first, the gate is no-go and runs its `else` block. Lifting the guard commits despite a failed need. A `gate auto`, or any gate in a delegated flight, commits itself. Every gate passed is a point the player can rewind to ([04](04-saves-and-replay.md)).
+**Gates.** A `gate` is a Commit Gate. `needs` is checked at every grid time until the gate ends. While it holds, a player in the seat or at the Console may `Commit`. While it doesn't, the gate reads no-go and only lifting the guard commits. If `within` expires first, the gate runs its `else` block and, on a flight the player isn't flying, alerts them.
 
-**Ground runs.** `runs on ground` executes at a Site: reads are one light-time old, and commands and uploads arrive one light-time later.
+A `gate auto` commits itself as soon as `needs` holds. So does any gate on a vehicle nobody holds (02, section 7), or whose signal round trip is longer than its `within`, whether the flight is delegated, waived or a first left to run on its Procedures. The gate that starts a first always waits for the player. Every gate passed is a point the player can rewind to ([04](04-saves-and-replay.md)).
 
-**The Watch Bill** (game design 5.14) is the one Procedure `for agency`. It reads the estimates of every craft and Site, and may only use `when`, `whenever`, `if`, `note` and `alert flight`. It adds to the fixed warp stops of foundations section 4.2 and cannot remove them.
+**Light-time.** `runs on ground` executes at a Site: reads are one light-time old, and commands and uploads arrive one light-time later. A player at the Console of an uncrewed vehicle has the same delay. Every command, a `Commit` included, takes hold one light-time after it is sent, and only over an open link. The Console shows the last readings received, with their age (simulation document 05, GNC-M17 and M18). An alert from such a vehicle stops the clock when its signal arrives, and not while the link is down. On a crewed vehicle the seat has no delay, and an alert stops the clock at once.
+
+**The Copilot** (game design 8.3) is a shipped Procedure that the player starts, with `take`, on the channels of one axis or one phase. It flies to the plan with the same commands as the hand, so the controls on the Console move, and it shares the player's light-time delay. Touching a control takes that channel back, and `ReturnChannel` hands it over again.
+
+**The Watch Bill** (game design 5.14) is the one Procedure `for agency`. It reads the estimates of every craft and Site, and may only use `when`, `whenever`, `if`, `note`, `alert flight` and `quiet`. It can add to the default warp stops of foundations section 4.2 and turn any of them off, except predicted impact, storm onset and newly detected failures on a crewed vehicle. On an unattended flight a planned event, such as a maneuver, an entry or a change of sphere, doesn't stop the clock unless the Watch Bill asks.
 
 ## 8. Compiler and machine
 
-The tree, checked against the vehicle family, compiles to a module for a register machine without maps, clocks or random numbers.
+The tree, checked against the vehicle, compiles to a module for a register machine without maps, clocks or random numbers.
 
 - **Metering.** Each instruction has a fixed, published cost in units of about 2.2 ns. A run gets 2,000 units per 10 ms step, 500 of them reserved for limits and the handler, and cannot bank them (our choices). A task out of budget resumes next step.
 - **Costs.** Arithmetic, compare and branch cost 1 (measured); `sin` and its kin 15, from the 30 to 32 ns our research measured; `table`, `all`, `any` and `[*]` 2 per point or part. The rest are set at The Stand.
@@ -253,7 +264,7 @@ The tree, checked against the vehicle family, compiles to a module for a registe
 - **Sentence editing is structural.** The player picks a statement and fills each slot from this vehicle's channels of the right dimension, or with nested slots for arithmetic. An empty slot is `?`. While the code has a syntax error, sentences show the last good version, grayed.
 - **Access.** Each statement is one accessible item named by its sentence and state. **Depends on the engine choice:** AccessKit under Bevy (to be confirmed on 0.20), Slate under Unreal.
 
-At The Handover we test the view with people: four of five non-programmers should explain the ascent, change one threshold and predict the effect.
+X-12 ([09](09-risks-and-first-experiments.md)) tests a mock-up with people before we build editing. At The Handover the real view must pass the same test.
 
 Rejected: blocks only, where players of Juno: New Origins call complicated conditions "the bottleneck" ([thread](https://steamcommunity.com/app/870200/discussions/0/3096727531027778323)); sentences as a second syntax; free layout, which gives one tree two texts.
 
@@ -261,22 +272,24 @@ Rejected: blocks only, where players of Juno: New Origins call complicated condi
 
 **A recorded flight becomes a draft by fixed rules, and the player then edits it.**
 
-1. Each gate passed starts a step, the player's limits become `limit` lines, and the handler comes from the family's reference Procedure.
+1. Each gate passed becomes a step that opens with that `gate`. Its `needs` are the limits the player set for it. Its `within`, its `else` block and the `on abort` handler come from the Procedure the flight was flown with, or from the reference Procedure if there was none. Only a limit set for the whole flight becomes a `limit` line.
 2. Each switch or button command becomes `do` or `set`. Each continuous control becomes `hold ... at table(...)` of at most 8 points, fitted within 2% of the control's range (our choice).
-3. A command within 2 s of the previous one follows a timed `wait`. Any other waits on the first channel in the family's list that rose or fell steadily, such as ground speed; the editor offers others.
+3. A command within 2 s of the previous one follows a timed `wait`. Any other waits on the first channel in a fixed list that rose or fell steadily, such as ground speed; the editor offers others.
 
 The unedited draft is flown as a flight job from the original launch record. If that flight was clean (section 11) and the draft's is too, the recorded flight is its first evidence.
 
 ## 11. Identity, certification and sharing
 
-A Procedure is named by its `id`. Its **logic hash** covers the checked tree without comments, notes, step names and messages, plus the language version and the logic hashes of Procedures it starts, whose modules are stored with it. A certification records the logic hash, the module that flew, the vehicle block, an Envelope (the conditions covered) and the evidence, which is its clean flights. A flight is clean when it succeeded and nothing a limit depends on was worse than the bad edge of its band (game design 5.11). Simulation document 15 owns the statistics and the shape of the Envelope. A flight in which the hand took a channel is evidence only for the draft made from it.
+A Procedure is named by its `id`. Its **logic hash** covers the checked tree without comments, notes, step names, messages and the values on `given` lines, plus the language version and the logic hashes of Procedures it starts, whose modules are stored with it. A certification records the logic hash, the module that flew, the vehicle block, an Envelope (the conditions covered) and the evidence, which is its clean flights. A flight is clean when it succeeded and nothing a limit depends on was worse than the bad edge of its band (game design 5.11). Simulation document 15 owns the statistics and the shape of the Envelope. A flight in which the hand took a channel is evidence only for the draft made from it.
 
 | Change | Effect |
 |---|---|
-| Comment, note, step name, message; parameter inside the Envelope | None |
+| Comment, note, step name, message; a `given` value that keeps the flight inside the Envelope | None |
 | Game update | Stays certified and keeps launching its stored module; only an edited one meets the new compiler. Its bands are computed again, and it won't launch unattended while any margin is negative |
 | Any other edit, including to a Procedure it starts | New logic hash, uncertified |
-| New block of the Article, or its family changed by adopted content | Void for that block |
+| New block of the Article, or one of its families changed by adopted content | Outside the Envelope for that block: it flies on a waiver, or as a first |
+
+**Waivers** (game design 5.11). When a certified Procedure is scheduled outside its Envelope, the core works out the worst case inside the wider band (simulation document 15). If that clears every limit on the Margin Sheet, the program raises a waiver and alerts the player. Signing it is a logged Commit. The flight then runs unattended, and a clean one widens the Envelope. If any limit isn't cleared, no waiver is offered and the flight is a first.
 
 A Procedure is shared as its text (04), without evidence. Import checks it against the player's vehicle and lists every channel it commands.
 
@@ -295,26 +308,28 @@ A Procedure is shared as its text (04), without evidence. Import checks it again
 | Id | First due | Check |
 |---|---|---|
 | PRC-01 | Stand | For 100,000 generated trees, `parse(print(tree)) == tree` |
-| PRC-02 | Stand | Every Procedure here and every expression in `packs/base` parses, as do `3 s`, `min(a, b)` and `-2^2` (as -4); `nav.altitude_msl == 70 km` and 49 other listed strings fail |
-| PRC-03 | Stand | `base.static-fire` shuts down at the first grid time after a seeded overpressure. With each sensor failed in turn, it aborts or alerts the player within 3 s |
+| PRC-02 | Stand | Every Procedure here and every expression in `packs/base` parses, as do `3 s`, `min(a, b)` and `-2^2` (as -4); `nav.altitude_msl == 70 km`, `-40 degC` and 48 other listed strings fail |
+| PRC-03 | Stand | `base.static-fire` shuts down at the first grid time after a seeded overpressure. With each sensor failed in turn, the engine is shut down within 3 s |
 | PRC-04 | Stand | A run cut by budget stops at the same instruction on x86-64, ARM64, debug and release. 32 runs spending full budgets on the costliest instruction mix take under 200 µs per step on the machine of section 8 |
 | PRC-05 | Seat | Aborted at every statement, with the engine missing, and with every `nav` channel invalid, the ascent always separates the capsule, and later throttle commands change nothing |
-| PRC-06 | Seat | A gate waits for a player's `Commit`, is no-go at expiry, and commits itself in a flight job |
-| PRC-07 | Handover | Editing a comment keeps the certification; changing a number, or a started Procedure, clears it. After a compiler change a certified Procedure launches its stored module |
-| PRC-08 | Handover | Drafts from 20 recorded ascents parse, have at most 40 statements and, flown again, stay inside the flights' bands |
-| PRC-09 | Orbit | Over 40 years in Coast, the Long Shot orders issue the same commands at the same ticks with `advance` calls of 1 hour and of 30 days. Campaign keeps their order, with times inside foundations section 4.3 |
+| PRC-06 | Stand; unattended flights at Handover | A gate waits for the player's `Commit` on a held vehicle, reads no-go whenever its `needs` fail, and runs its `else` at expiry. On an unheld delegated, waived or first flight it commits itself when `needs` holds, and a no-go alerts the player |
+| PRC-07 | Handover | Editing a comment keeps the certification; changing a number outside the `given` lines, or a started Procedure, clears it. After a compiler change a certified Procedure launches its stored module |
+| PRC-08 | Handover | Drafts from 20 recorded ascents parse, have at most 40 statements and, flown again, stay inside the flights' bands. Each has the gates and gate limits of its flight |
+| PRC-09 | Orbit | Over 40 years in Coast, the Long Shot orders issue the same commands at the same ticks with `advance` calls of 1 hour and of 30 days. Campaign keeps their order: timed commands at the same ticks, others within 1% of the time since launch (our choice) |
 | PRC-10 | Orbit | Through a 200-day silence and a 10 W step loss of power, the orders hold `earth_point` until the link returns, with plasma off and the transmitter low |
-| PRC-11 | Orbit | A findable wait records its crossing within 1 µs. A stepped input, a condition true at arming, and noise of 1 sigma around a `whenever` threshold each fire once |
-| PRC-12 | Orbit | A ground run at 20 light-minutes reads telemetry 20 minutes old, and its command lands 20 minutes after sending |
-| PRC-13 | Orbit | The Moon flyby's corrections are the same bits on x86-64 and ARM64. An aim that can't be met, or needs more than its allowance, lights no engine. Dragging a burn in the planner changes only `given` values |
+| PRC-11 | Orbit | A findable wait records its crossing within 1 µs. A stepped input, a condition true at arming, and noise that stays within 1 sigma of a `whenever` threshold each fire once |
+| PRC-12 | Orbit | A ground run at 20 light-minutes reads telemetry 20 minutes old, and its command lands 20 minutes after sending. A hand command and a `Commit` from a Console are delayed the same way, and an alert from the craft stops the clock 20 minutes after it was sent |
+| PRC-13 | Orbit | The Moon flyby's corrections are the same bits on x86-64 and ARM64. An aim that can't be met, or needs more than its allowance, lights no engine. Dragging a burn changes only that burn's numbers. A burn reached after its ignition time lights no engine |
 | PRC-14 | Public build | Two packs patching one field fail to load. Every statement kind can be made and edited by keyboard alone and by gamepad alone |
+| PRC-15 | Public build | A certified Procedure scheduled 10% over its heaviest payload, and one on a new block, each raise a waiver when the worst case clears every limit, fly unattended once signed, and widen the Envelope after a clean flight. With one limit not cleared, no waiver is offered and the flight waits for the player's own Commit |
+| PRC-16 | Seat | With the Copilot on every axis the suborbital flight is completed. Any one axis can be taken back at any moment with one action. Every Copilot command appears as a moved control |
+| PRC-17 | Orbit | A clean delegated flight and a planned Long Shot maneuver don't stop Run Ahead. The three fixed stops on a crewed craft still do, whatever the Watch Bill says |
 
 ## Open questions
 
 | Question | Who decides |
 |---|---|
 | Can `sim-control` supply estimates as segments, and attitude slews in closed form, in Coast and Campaign? If not, standing orders cap warp | Simulation lead |
-| Do `for site` and `for route` arrive in release III? | Game design |
 | Does the game ship on the Mac App Store? Rule 2.4.5(iv) bars downloading "additional code, or resources to add functionality" ([guidelines](https://developer.apple.com/app-store/review/guidelines/)), which may cover packs. Are code mods wanted? | Puyang |
 
 ## Sources

@@ -8,9 +8,9 @@ Status: draft for review, 2026-12-25
 
 | Stage | Built | Checks |
 |---|---|---|
-| The Stand | View boundary, camera-relative drawing, ground plane and sky, consoles, plume, pad smoke, shimmer, burst and debris, exposure | REN-01 to 04, 10, 15, 17 to 19 |
+| The Stand | View boundary, camera-relative drawing, ground plane and sky, consoles, plume, pad smoke, shimmer, burst and debris, exposure | REN-01 to 04, 10, 15, 17, 18 |
 | The Seat | Earth tiles and streaming, contact tiles, atmosphere, shell clouds, ocean, splash, parachute, abort motors, cockpit atlas, trajectories, Sun and stars, Pull-Back from a switch to the curve of the Earth | REN-05 to 09, 11, 13, 14, 16, 20 to 23 |
-| Orbit and return | Entry plasma, the Moon as a far body, Earth-shadow eclipse, Pull-Back to 150 AU | REN-12 |
+| Orbit and return | Entry plasma, the Moon as a far body, Earth-shadow eclipse, Pull-Back to 150 AU | REN-12, 19 |
 | Later | Volumetric clouds, rings, eclipses by several bodies, the Simulator's estimated terrain, other landable bodies, height packs | REN-24 |
 
 ## 2. Boundary with the simulation
@@ -21,11 +21,12 @@ Status: draft for review, 2026-12-25
 struct View {                          // helio-view: estimates
     time: SimTime,
     instruments: Vec<InstrumentView>,
-    trajectories: Vec<TrajectoryRef>,  // for state(object, time)
-    events: Vec<VisualEvent>,          // staging, breakup, burst, splash
+    predicted: Vec<TrajectoryRef>,     // predicted and estimated paths, for the map
     terrain: TerrainId,                // truth or estimate, with data hash
 }
 struct Seen {                          // helio-seen: true positions
+    trajectories: Vec<TrajectoryRef>,  // true segments since the last view, none past the clock
+    events: Vec<VisualEvent>,          // staging, breakup, burst, splash
     vehicles: Vec<VehicleView>, debris: Vec<DebrisView>, sites: Vec<SiteView>,
     weather: WeatherRef, sea: Option<SeaState>,
 }
@@ -150,7 +151,7 @@ Every body also keeps a cube map (6 × 512², color and coarse height, about 7 M
 
 ## 6. Streaming
 
-Rates depend on speed divided by altitude. A planning simulation (4K, all directions, 25% margin) gave peaks of 128 tiles per second for entry from orbit and 360 for a steep ballistic entry. At 3.0 bits per pixel for height and 1.0 for color those are 4.2 and 11.8 MB/s. A solid-state disk is required.
+Rates depend on speed divided by altitude. A planning simulation (4K, all directions, 25% margin) gave peaks of 128 tiles per second for entry from orbit and 360 for a steep ballistic entry. At 3.0 bits per pixel for height and 1.0 for color those are 4.2 and 11.8 MB/s. That is for height steps of 2 m. At our target of 0.25 m the steep entry could reach 21 MB/s, just over the limit in REN-08, so X-09 ([09](09-risks-and-first-experiments.md)) settles both. A solid-state disk is required.
 
 1. Requests are ordered by time until needed: inside the camera's view first, coarse before fine.
 2. Selecting a target starts loading its tiles one level coarse. The tiles under a surface target at every level (about 72) load before the first frame there, so a craft never floats or sinks; the old place stays on screen meanwhile.

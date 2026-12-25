@@ -40,26 +40,30 @@ To read only two, read 00 and 09. What the game is comes from the [game design d
 |---|---|
 | A true-size Earth and a spacecraft in one picture, without a graphics card | Any real graphics card. No frame rate here is measured |
 | The same orbit, bit for bit, on three kinds of Intel build, an emulated ARM processor and in a browser format | Real Macs, real Windows machines |
-| Four landers touching down at once for 8% of a processor core | Landings over 120 tons, or on rough ground |
+| Four landers touching down at once with a ready-made physics library, which we then dropped because it can't be saved exactly | Our own model of legs, soil and docking, up to 500 tons and on rough ground |
 | A runaway script stopped at exactly the same instruction, in a ready-made engine and in a prototype of ours | The real Procedure machine |
 | The code structure in document 01, as empty crates: it compiles with no cycles | Unreal, in any form |
-| Time warp with 16 pulling bodies and 1,000 craft | The full cost of one real vehicle, which sets the top speed |
+| Orbits of 1,000 craft with 16 pulling bodies at high time warp | The full cost of one real vehicle, which sets the top speed |
 
 ## What we need from Puyang
 
-Choices about the game itself are listed in the [game design document](../design/game-design-document.md), section 14.1. These are the technical ones. Until you answer, design work goes on and only throwaway experiments are built. No game code depends on a default you haven't seen.
+Choices about the game itself are listed in the [game design document](../design/game-design-document.md), section 14.1. These are the technical ones. There is no date after which we assume an answer. Until you choose an engine, only the experiments that are the same under any engine run (X-11, X-08 and the core half of X-05, in [09](09-risks-and-first-experiments.md)). Everything that draws a picture waits, and so does all feature work.
 
-| When | Decision | Our default |
+| When | Decision | If you don't answer |
 |---|---|---|
-| Now | Engine and platforms ([00](00-engine-decision.md)) | We recommend Bevy, Windows and Mac together, no consoles. No drawing code is kept until you choose |
-| Now | Do you accept Epic's license, so that we may build a comparison scene in Unreal if ours disappoints? | No, so no comparison |
+| Now | Engine and platforms ([00](00-engine-decision.md)). We recommend Bevy, Windows and Mac together, no consoles. This assumes you keep rows 1 and 8 of the game design's section 14.1 (no faces, cutscenes or walkable interiors) | No drawing code is kept |
+| Now | Do you accept Epic's license, so that we may build a comparison scene in Unreal if ours disappoints? | No comparison. If our look fails twice, drawing work stops until you decide |
 | Now | Which Mac do you have, and will you run a test build on it and judge two test scenes? ([09](09-risks-and-first-experiments.md)) | We assume Apple Silicon with 16 GB |
-| Before code starts | A monthly limit for test machines ([07](07-testing-and-build.md)) | $500, of which we expect to use about $260 |
-| Before code starts | A paid GitHub plan and an Apple developer membership ([07](07-testing-and-build.md)) | Ask again when each is needed |
-| Before The Seat | A Windows gaming PC, bought or rented ([08](08-platforms-and-performance.md)) | Rented by the day |
-| Before the first public build | Three more test machines, a lawyer, voice actors, music ([06](06-content-and-assets.md), [08](08-platforms-and-performance.md)) | None bought |
-| Before the first public build | Do we give up Windows 10, which a fifth of Steam's users still run? ([08](08-platforms-and-performance.md)) | Test it, then decide |
-| Before the first public build | Early Access or full release only ([08](08-platforms-and-performance.md)) | Nothing on sale until orbit and return is finished |
+| Now | Money for the first experiments: a paid GitHub plan, about $4 a month per seat plus machine time (X-11, X-08), and one day's rent of a Windows gaming PC (X-14) | We spend nothing. The technical director approves protected files by hand, and X-08 and X-14 wait |
+| Before code starts | A monthly limit for test machines ([07](07-testing-and-build.md)). $500 now, of which we expect about $260. From orbit and return $1,500, of which about $960. Either estimate could be half or double | No feature work starts. Later, we warn you at 75% and work stops at the limit |
+| Before code starts | A monthly limit for AI use, the largest cost of all. We can't estimate it yet; X-05 and X-01 will measure it | We report the cost after each experiment, and no feature work starts until you set a limit |
+| Before The Stand | An Apple developer membership, $99 a year, so that a Mac opens our nightly builds ([07](07-testing-and-build.md)) | You must override a warning to open each build |
+| Before The Stand is judged | Your time and test players. We guess two hours of play per milestone, plus X-01 to X-03. Someone must find at least eight first-time players per gate and five people who have never coded (X-12) | The milestone waits. Nobody has been asked to find players yet |
+| Before The Seat | A Windows gaming PC for regular use, bought or rented ([08](08-platforms-and-performance.md)) | Rented by the day, within the monthly limit |
+| Before orbit and return | Music, bought or commissioned ([06](06-content-and-assets.md)) | The milestone has no music |
+| Before the first public build | Four test machines: one Windows gaming PC that is always the same, a Minimum PC, a Minimum Mac and a Steam Machine. Also a lawyer and a Windows signing certificate ([06](06-content-and-assets.md), [08](08-platforms-and-performance.md)) | None bought, and the first public build can't ship |
+| Before the first public build | Do we support Windows 10, which a fifth of Steam's users still run? ([08](08-platforms-and-performance.md)) | Windows 11 only. We still start every nightly build on Windows 10, so you can say yes later |
+| Before the first public build | Early Access, or full releases only? ([08](08-platforms-and-performance.md)) | Full releases only. Nothing is sold until the first one is finished, including the crossing |
 | Later | Code mods ([05](05-procedures-and-mods.md)) | Not planned |
 
 ## Rules for these documents

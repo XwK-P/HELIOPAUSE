@@ -14,10 +14,10 @@ Physics, step sizes and tolerances belong to the [simulation foundations](../sim
 | The Stand | Live for one fixed vehicle, commands, copies, views, faults |
 | The Seat | Frames, terrain, contact, staging, breakup, Simulator |
 | The Handover | Flight jobs |
-| Orbit, ending release I | Regime changes, coasting fleet, Campaign |
-| Release II | Docking, scenes in flight |
+| Orbit and return | Regime changes, coasting fleet, Campaign |
+| Docking prototype | Docking, scenes in flight |
 | Release III | Four Live vehicles, dozens of flight jobs a year, certified tables |
-| Release IV | Bases and fleets at 10,000,000x |
+| Release IV | Bases, and fleets in Campaign |
 
 ## 2. The World
 
@@ -38,15 +38,14 @@ A World is a set of typed tables, including truth, belief and waiting commands, 
 
 A position is a frame id and three `f64` meters, converted through the two frames' lowest common ancestor. Neighboring `f64` values are 3.9 mm apart at 120 AU and 31 mm at 1,000 AU, but under 0.02 mm inside any planet's sphere of influence. Local scenes need 0.1 mm (foundations).
 
-| Where a Live craft is (our limits) | Its frame | It leaves |
+| Where a Live craft is | Its state is kept as | It changes |
 |---|---|---|
-| Under 1 km above ground and under 200 m/s | Fixed to the ground | Above 1.2 km or 250 m/s |
-| Elsewhere in a sphere of influence | Body-centered inertial | 5% beyond the sphere |
-| Outside every sphere, or flying in a scene | Local origin | When neither holds |
+| Under 1 km above ground | A position fixed to the ground | Above 2 km |
+| Everywhere else | An offset from a local origin | The origin moves when the offset passes 10 km |
 
-Coasting craft use body-centered or barycentric frames. `sim-orbit` owns frame changes.
+These limits belong to simulation document 01 (ORB-M3 and ORB-M6). Coasting craft use the frame of the dominant body, which changes at 1.0 sphere of influence going in and 1.1 going out. `sim-orbit` owns all of it.
 
-A **local origin** is a point in free fall. One subtraction gives a joining craft's relative state, wrong by up to 3.9 mm per axis at 120 AU. From then on **the relative state is the state**; barycentric positions are derived from it. Each member feels its own forces plus the difference in gravity from the origin's. When their center of mass drifts 5 km or 100 m/s from it, one offset moves them all to a new origin. Rejected: higher-precision numbers, which slow every model.
+A **local origin** is a point in free fall, moved by the same integrator as a coasting craft. So a Live craft that feels only gravity follows its Coast path exactly. One subtraction gives a joining craft's relative state, wrong by up to 3.9 mm per axis at 120 AU. From then on **the relative state is the state**; barycentric positions are derived from it. Each member feels its own forces plus the difference in gravity from the origin's. A lone craft's origin moves to the craft itself; a scene's moves to the center of mass of its members, with one offset for all, when that has drifted 10 km. Rejected: higher-precision numbers, which slow every model.
 
 ## 5. Trajectories
 
@@ -103,7 +102,8 @@ At each grid time an object gets the finest of these:
 The shell sends a logged `Hold` when the player takes a vehicle's seat or Console at 10x or less, and `Release` when they leave or ask for more. Asking for over 100,000x sets `allow_campaign`; asking for less clears it. Everything else coasts whenever physics allows, even at 1x.
 
 - Live and Fast are one computation. Changing warp within a regime changes no bit of the result.
-- An object goes coarser once conditions have held for 5 s and slosh and bending have died away.
+- An object goes coarser once the conditions of foundations section 4.1 have held for 5 s. Slosh and bending need not die away, which can take hours. With thrust off, bending stress under 1% of its limit and the slosh wave under a tenth of the tank's radius, their momentum goes into the rigid body and their energy into the propellant's heat (simulation document 03, section 4). After 120 s this happens in any case, and is logged.
+- No model may ask which object the player is watching. The shell never tells the core.
 - Separation, moving mechanisms, manual thrusters and all but low thrust need Live. On such a command a coasting vehicle first goes Live, with the rotation of its attitude mode and no bending or slosh.
 - A Procedure that loops every step keeps its vehicle in Live. One that waits on a condition holds it only in the coarsest regime that offers the channels the condition reads ([05](05-procedures-and-mods.md)).
 
@@ -117,14 +117,12 @@ A **scene** is a group of craft near enough to touch, stepped together in one fr
 |---|---|
 | Join | Gap under 10 km, relative speed under 200 m/s |
 | Leave | Gap over 12 km or relative speed over 250 m/s |
-| Contact steps on | Surfaces closer than 1 m plus 20 ms of closing motion, closing slower than 50 m/s |
+| Contact steps on | From 1 s before predicted contact, if closing slower than 50 m/s |
 | Faster hits | Found as events, sent to the impact model in `sim-failure` |
 
-**Contact uses the Rapier library** while contact steps are on. Fallback: Jolt, whose [velocities are 32-bit](https://raw.githubusercontent.com/jrouwe/JoltPhysics/master/Docs/Architecture.md).
+**All contact forces come from the simulation's own model** (simulation document 09, SRF-M3, M4, M8 and M11): legs, pads, wheels, soil, docking rings, and hull points where two hulls touch. `sim-surface` runs it in ten 1 ms steps with other forces held. Fittings take the 1 ms peak, structural stations the 10 ms mean, and bending modes all ten values. A geometry library may answer only how far apart two hulls are and where, and keeps no memory between steps.
 
-- **Rapier moves the touching bodies** in ten 1 ms steps, with other forces held. Structural loads use the peak contact force; bending modes use all ten values. Our more accurate integrator resumes after contact.
-- **Rapier remembers its last solution.** Copies in memory keep that, but files don't. So we rebuild it from our own state at moments fixed by the simulation alone, whether or not anyone is saving, and a save waits for one ([rule and measurements](04-saves-and-replay.md)).
-- **Rapier silently limits speed** to [400 m/s](https://raw.githubusercontent.com/dimforge/rapier/master/src/dynamics/integration_parameters.rs) by default. We set 1,000 m/s, which nothing in a scene can reach.
+**Rejected: a ready-made physics library such as Rapier.** We tried it first. It has no soil, crushing struts or docking rings, and it remembers its last solution. A save would have to rebuild that memory, and in our test one rebuild within a second of touchdown changed the peak leg load by up to 5.7%. With our own model all of the state is ours and is saved. Rapier, or Jolt, stays the fallback if experiment X-07 ([09](09-risks-and-first-experiments.md)) fails.
 
 ## 9. Vehicles
 
@@ -133,9 +131,9 @@ One connected assembly is one rigid body plus up to 20 bending and slosh modes, 
 Staging names the joints to cut; breakup finds those past their load limit. The rest is the same.
 
 1. Step to the exact moment and remove the joints. Each connected group of parts is a piece.
-2. Each piece gets the average velocity and spin of its parts. Their remaining motion starts its bending modes, and what those can't hold is booked as heat, so momentum and energy are conserved.
+2. Each piece keeps the vehicle's spin and its own local velocity. Its bending modes start at their static deflection and its slosh keeps its motion. Bending energy left over is booked as heat, so momentum and energy are conserved.
 3. The piece with the active command part, or else the heaviest, keeps the vehicle's id.
-4. A piece with crew, a command part, a running Procedure or engine, or a player's tag stays a full vehicle, as do the 32 heaviest others (our choice). The rest become debris with only mass and drag.
+4. At most 12 pieces stay full vehicles: first those with crew, a command part, a running Procedure or engine, or a player's tag, then the heaviest. The rest join up to three debris classes that carry the remaining mass and momentum (simulation document 03, STR-M7).
 
 Docking merges two assemblies by the same rules.
 
@@ -143,7 +141,9 @@ Docking merges two assemblies by the same rules.
 
 Foundations section 6 sets the order inside a 10 ms step. Contact runs ten times per step, motion and control every step, and slower models every *n*th step, with the largest *n* that foundations section 5 allows. Fast models hand flows to slow ones as totals; slow values are held between updates.
 
-An event splits the step at its tick, and events at one tick share a split. After eight splits, the rest are applied together at the next grid time, in order, and this is logged. A threshold can fire again only after its value moves back by 1% (our choice).
+**Engine and thruster events never split the vehicle's step.** The engine or jet model starts or ends its own sequence at the exact tick and gives the step its total impulse and when in the step it acted (simulation documents 01, ORB-M3, and 02, PRP-M7 and M16), however many there are. Any other event splits the step at its tick, and events at one tick share a split. After eight such splits the rest are applied together at the next grid time, in order, and this is logged. A threshold can fire again only after its value moves back by 1% (our choice).
+
+**A model may deliver a result a fixed number of steps after it read its inputs:** 50 for landing guidance, for example. The inputs, or the work done so far, are saved as state, and the result takes hold at its step on every machine. Our own interior-point solver in `sim-control`, with a fixed number of iterations, is accepted (this answers GNC-Q9).
 
 ## 11. Campaign, bases and certified tables
 
@@ -155,7 +155,7 @@ An event splits the step at its tick, and events at one tick share a split. Afte
 
 ## 12. Flight jobs and the Simulator
 
-A **flight job** computes one powered or atmospheric phase of a delegated flight on a copy of the World. Between phases the craft coasts in the campaign.
+A **flight job** computes one powered or atmospheric phase of any flight running unattended (game design 7.3) on a copy of the World. Between phases the craft coasts in the campaign. When the player leaves a flight they were flying, its job starts from that moment.
 
 | Topic | Rule |
 |---|---|
@@ -168,13 +168,13 @@ A **flight job** computes one powered or atmospheric phase of a delegated flight
 | End | The pieces join the campaign once each can coast, has settled or is destroyed. At three times the planned simulated duration the player is alerted instead |
 | Kept states | Every 10 simulated seconds, for flights in progress and the next eight, about 50 MB each (estimate). A save holds the record, the timeline and the last kept state |
 | Taking the seat | The last kept state is run forward to the clock, and the flight goes Live in the campaign. This also happens one lead time before meeting a held vehicle |
-| Trouble ahead | The clock stops one lead time before; until then no view shows any difference |
+| Trouble ahead | Trouble is a predicted failure, a limit exceeded or a missed target. The clock stops one lead time before it. On a crewed flight it stops at the first caution if that is earlier: a reading that leaves its band (simulation document 15, PRE-M8) or a newly detected failure. Until the stop, views show what the instruments read up to the clock and nothing from beyond it |
 
-**The Simulator** uses a World built from belief, by code that can't reach the truth tables. Hidden flaws are drawn from the agency's uncertainty with a new seed, so rehearsals vary (simulation document 15).
+**The Simulator** uses a World built from belief, by code that can't reach the truth tables. Hidden flaws are drawn from the agency's uncertainty with a new seed, so rehearsals vary (simulation document 15). A rehearsal can also start from a kept moment of a flight, for the player's replay from the Last Good Moment ([01](01-architecture.md), section 4). We assume the campaign clock holds while the player is in the Simulator, because rehearsal is free (game design 5.8).
 
 ## 13. Views and predicted paths
 
-After `advance` returns, `publish` builds an immutable `View` and `Seen` from committed state. It holds each object's segments since the previous view and none past the clock, so the shell can evaluate any moment between. Poses are true; instruments carry estimates. Future paths on the map come from predictions, never from look-ahead.
+After `advance` returns, `publish` builds an immutable `View` and `Seen` from committed state. `Seen` holds each object's true segments since the previous view and none past the clock, so the shell can evaluate any moment between. `View` holds only estimates and predicted paths. Poses are true; instruments carry estimates. Future paths on the map come from predictions, never from look-ahead.
 
 **A predicted path** starts from the agency's estimate of the craft, not from its true state, and flies the planned burns through the same gravity code as the real craft. It runs on background threads from a copy, so it can't change the World, and a newer request cancels it. Its **band** is the spread of about 26 such paths with different errors.
 
@@ -195,13 +195,13 @@ A path shown at full quality is exactly what the core computes for that estimate
 |---|---|
 | No clock, files, network, threads or platform math in models | Foundation and physics crates must also build for `aarch64-unknown-none`, a target without Rust's standard library (tried on 1.101). `helio-math` takes `sqrt` from the processor, which rounds it correctly |
 | No fused multiply-add, built-in `min` or `max`, `HashMap` or `HashSet` | Banned by Clippy, Rust's lint tool |
-| Other people's code | Approved by hand. Rapier is pinned, 64-bit, with `enhanced-determinism` on, which needs the standard library (tried on 0.36.1). So `sim-surface` is exempt from the first rule, and contact needs its own scenario in the [processor tests](07-testing-and-build.md) |
+| Other people's code | Approved by hand and pinned. The only library we expect in a physics crate is the geometry library in `sim-surface`. If it needs the standard library, that crate is exempt from the first rule. Contact has its own scenario in the [processor tests](07-testing-and-build.md) |
 | Fixed summation order | Parallel tasks write to numbered slots; one thread adds them |
 | No mixing of units, frames, truth and belief | Distinct types; frame ids compared in test builds |
 
 ## 15. Compute budget
 
-**Vehicle cost has a limit and a goal.** The limit is four Live vehicles in one core at 1x, which after contact (8%, measured) and overhead (2%) leaves 2.25 ms per vehicle and step. The goal is 250 µs, because delegated flights run the same code. Neither is proven, but the evidence is good. A simplified 500-part stand-in took 10 µs on a container core. The simulation documents count about 4 million operations per simulated second for a vehicle in flight and budget 10 million ([15](../simulation/15-prediction-and-explanation.md), section 6), which at a billion useful operations a second is 40 to 100 µs a step.
+**Vehicle cost has a limit and a goal.** The limit is four Live vehicles in one core at 1x, which leaves 2.25 ms per vehicle and step after overhead (2%) and contact (8%, what four landers cost with a ready-made library; by its operation count our own model needs about 1%). The goal is 250 µs, because delegated flights run the same code. Neither is proven, but the evidence is good. A simplified 500-part stand-in took 10 µs on a container core. The simulation documents count about 4 million operations per simulated second for a vehicle in flight and budget 10 million ([15](../simulation/15-prediction-and-explanation.md), section 6), which at a billion useful operations a second is 40 to 100 µs a step. These are averages over a flight. A powered landing peaks near 15 million a second (150 µs a step), and solving its guidance at ignition adds about 1 ms a step for half a second. Both are inside the limit.
 
 **100 craft at 100,000x, nobody Live** (a year passes in 316 s):
 
@@ -209,9 +209,14 @@ A path shown at full quality is exactly what the core computes for that estimate
 |---|---|---|
 | 40 craft in low Earth orbit | 40 × 18 million operations a second (counted for `sim-orbit`), at about one billion a second per core (our measured gravity rate) | 0.72 |
 | 60 craft in cruise or high orbits | Under 1 million operations a second each | 0.06 or less |
+| Radiation dose for the 40, which are inside Earth's belts | 60 s steps of 6,000 operations (simulation document 08) | 0.40 |
+| Heat for the 40 | One repeating-orbit solution every 3 days, at most 11 million operations (06) | 0.17 |
+| Navigation for the 40 | 1,000 operations a simulated minute (05) | 0.07 |
 | Events, 4,950 pairs of craft | Measured on invented orbits | 0.05 |
-| Everything else | Estimate | 0.05 |
-| **Total** | | **about 0.9** |
+| Regimes, ledgers, commits | Estimate | 0.05 |
+| **Total** | | **about 1.5** |
+
+We ask the simulation team to let an uncrewed craft that has kept its orbit for 60 days take its dose from Campaign's orbit table, which would remove most of the second largest line.
 
 **The Moon is the expensive place.** Its uneven gravity makes a craft in low lunar orbit cost about 230 million operations a second at 100,000x, a quarter of a core each. More than a few of them slow the clock. Averaged orbits are the way past that.
 
@@ -224,11 +229,13 @@ A path shown at full quality is exactly what the core computes for that estimate
 
 **Predicted bands on the Bench** use the same background cores. A quick set of simplified runs takes milliseconds and shows at once. The full set, 48 complete ascents, is about 259 core-seconds by the simulation team's count (document 15, section 6): half a minute on eight background cores, over four minutes on one. It is stopped and restarted when the player edits, and flight jobs that are due come first.
 
-**10,000,000x** (a year passes in 3.2 s): we estimate under 0.1% of a core for the Long Shot, 12% for 100 averaged orbits and 12% for 20 bases with ten events a day.
+A band that is only drawn may arrive at any time. The band a flight is judged against is a different thing: it is fixed at the Commit and saved ([04](04-saves-and-replay.md), section 3). The core updates it from readings at fixed times, spread over many steps by the rule in section 10.
+
+**10,000,000x** (a year passes in 3.2 s) is for campaigns with few craft near planets. By the simulation team's counts an averaged low Earth orbit costs 0.012 core, an averaged low lunar one 0.65, and a base with ten events a day 0.12. A craft in a high orbit is still integrated and costs about 0.1; one in cruise, such as the Long Shot, under 0.001. The fleet above with 20 bases would need about 3 cores if its 60 distant craft are in cruise and 9 if all are in high orbits. When cores run short, the clock slows in proportion.
 
 ## 16. When something goes wrong
 
-A crashed task, a NaN or infinity at commit, and 1,000 events from one object at one time are faults. The World stays at the last commit. The game pauses, writes a report with the last snapshot and the commands since, and offers the last Commit Gate or autosave. A fault in a flight job ends only that job, and the player is called at launch.
+A crashed task, a NaN or infinity at commit, and 1,000 events from one object at one time are faults. The World stays at the last commit. The game pauses, writes a report with the last snapshot and the commands since, and offers the last Commit Gate or autosave. A fault in a flight job ends only that job, and the player is alerted at launch.
 
 Rejected: replacing a bad number with zero, which invents physics.
 
@@ -239,26 +246,26 @@ Rejected: replacing a bad number with zero, which invents physics.
 | Id | First due | Check |
 |---|---|---|
 | RUN-01 | Stand | Random `advance` intervals from 10 ms to 1 day, and `passes` cut tenfold: one hash |
-| RUN-02 | Probe | `look_ahead` of zero, 1 and 30 days, also with a content change mid-flight: one hash |
+| RUN-02 | Probe; content change at Stand | `look_ahead` of zero, 1 and 30 days, also with a content change mid-flight: one hash |
 | RUN-03 | Stand | 1, 4 and 16 threads with shuffled tasks: one hash |
-| RUN-04 | Probe | A log applied all at once, or each command at the last moment: one hash |
+| RUN-04 | Stand | A log applied all at once, or each command at the last moment: one hash |
 | RUN-05 | Seat, Orbit | Mercury-Redstone 3, later a one-day low orbit and return, meet foundations section 4.3 on 20 seeded random warp schedules |
-| RUN-06 | Release II | A docking from equal scene coordinates at 120 AU, 1,000 AU and in empty space follows one relative path within 0.1 mm |
-| RUN-07 | Seat | A capsule lighter than 32 fragments stays a full vehicle |
-| RUN-08 | Seat | Staging, breakup, docking and 1,000 frame changes conserve mass, momentum and energy (with booked heat) to one part in 10⁹ |
+| RUN-06 | Docking prototype | A docking from equal scene coordinates at 120 AU, 1,000 AU and in empty space follows one relative path within 0.1 mm |
+| RUN-07 | Seat | A capsule lighter than 12 other pieces stays a full vehicle |
+| RUN-08 | Seat; docking at its prototype | Staging, breakup, docking and 1,000 frame changes conserve mass, momentum and energy (with booked heat) to one part in 10⁹ |
 | RUN-09 | Probe | Known events are found within 1 µs, including two crossings in one step and a grazing pass |
-| RUN-10 | Orbit | At 1x with a booster landing, 100 other craft stay in Coast |
+| RUN-10 | Orbit | At 1x with one vehicle landing Live, 100 other craft stay in Coast |
 | RUN-11 | Handover | A flight run as a job (early, late or paused at random) and watched Live gives the same events, ids, wear and end state |
 | RUN-12 | Handover | A changed input before launch causes one rerun. A target moved during playback, with the job finished early or late: one hash |
 | RUN-13 | Seat | Changing hidden truth leaves a rehearsal's hash unchanged |
 | RUN-14 | Handover | Taking over at 100 random times gives exactly the job's state |
 | RUN-15 | Stand | Each banned function and type, and `extern crate std`, fails the build |
 | RUN-16 | Stand | A forced crash or NaN leaves the last commit's hash, and the report reproduces the fault |
-| RUN-17 | Orbit | Four 500-part, 33-engine vehicles in contact use under one core at 1x on the [reference machine](08-platforms-and-performance.md) |
-| RUN-18 | Seat | Copying or saving at 100 random moments of a landing, docking or playback: one hash |
+| RUN-17 | Release III | Four 500-part, 33-engine vehicles in contact use under one core at 1x on the [reference machine](08-platforms-and-performance.md) |
+| RUN-18 | Seat; playback at Handover; docking at its prototype | Copying or saving at 100 random moments of a landing, docking or playback: one hash |
 | RUN-19 | Seat | A missing terrain tile under a leg returns `NeedsData`, and the final hash is unchanged |
-| RUN-20 | Seat | A 33-engine cutoff, and nine bolts firing at nine ticks of one step, cause no fault |
-| RUN-21 | Handover | Building a view changes no hash; views before a stop are identical for a failing and a sound job |
+| RUN-20 | Seat | A 33-engine cutoff, and nine bolts firing at nine ticks of one step, cause no fault. 33 cutoffs at 33 different ticks of one step end within 1 mm/s of the same cutoffs computed with 33 splits |
+| RUN-21 | Handover | Building a view changes no hash. Changing a job's timeline after the clock changes no view before the stop. A crewed job with a slow leak stops when its first reading leaves its band |
 | RUN-22 | Orbit | With the estimate set equal to the truth, a predicted lunar transfer and the coasting craft that then flies it end within the foundations' section 4.3 tolerances. Predicting changes no hash |
 | RUN-23 | Orbit | A lunar transfer path redraws within 50 ms and its band within 250 ms on the reference machine |
 
@@ -267,8 +274,8 @@ Rejected: replacing a bad number with zero, which invents physics.
 | Question | Who decides |
 |---|---|
 | How close is "close" for a background satellite to become a full craft, so that one launch to low orbit doesn't wake the whole fleet | `sim-orbit` owner, with us |
-| Whether Rapier stays accurate over 100 t on uneven ground (tested: 28 t, flat or 5° slope) | `sim-surface` owner |
-| Whether the campaign clock holds while the player is in the Simulator | Game design |
+| Does the campaign clock hold while the player is in the Simulator, as we assume? | Game design |
+| May an uncrewed craft take its dose from the orbit table (section 15)? | Simulation lead |
 
 ## Sources
 

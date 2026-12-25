@@ -85,7 +85,7 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 | `helio-render`, `helio-audio` | Foundations, both view crates, `helio-tiles`, and the pure functions of `sim-orbit` and `sim-atmosphere` for sunlight and air |
 | `helio-ui` (interface, consoles, maps) | Foundations, `helio-view`, `helio-command`, `helio-procedure`. **Never `helio-seen`**, so an instrument can't show the truth by mistake |
 
-**How the rules are enforced.** `cargo xtask deps` compares every manifest with a table in the repository, on every change. Foundation and physics crates also build for a target that has no standard library ([02](02-simulation-runtime.md), RUN-15), except `sim-surface`, whose contact library needs it. A crate over the size limit in [07](07-testing-and-build.md) is split into `<crate>-<part>`; the parts of one crate may depend on each other.
+**How the rules are enforced.** `cargo xtask deps` compares every manifest with a table in the repository, on every change. Foundation and physics crates also build for a target that has no standard library ([02](02-simulation-runtime.md), RUN-15), except `sim-surface`, whose geometry library may need it. A crate over the size limit in [07](07-testing-and-build.md) is split into `<crate>-<part>`; the parts of one crate may depend on each other.
 
 ## 4. The interface between core and shell
 
@@ -106,7 +106,8 @@ impl Runner {
     fn take_history(&mut self) -> HistoryBatch;     // to the campaign file
     fn supply(&mut self, job: RecordHash, result: Arc<JobTimeline>);
     fn fork(&self) -> Runner;                       // an exact copy
-    fn rehearsal(&self, seed: Seed) -> Runner;      // built from the agency's estimates
+    fn rehearsal(&self, from: Option<&KeptState>, seed: Seed) -> Runner; // from the agency's estimates
+    fn what_if(&self, change: &CauseReset) -> Runner; // after a flight: the truth with one cause reset
     fn world(&self) -> &World;                      // for helio-save
     fn hash(&self) -> StateHash;
 }
@@ -127,7 +128,8 @@ pub trait Executor { fn run(&self, count: usize, task: &(dyn Fn(usize) + Sync));
 - **`Stopped`** is how warp ends before danger. The list of reasons is in simulation foundations, section 4.2.
 - **`StaticData`** holds the ephemeris, terrain heights and content. It never changes: a new content pack makes a new `StaticData`, adopted by a logged command that puts its hash in the World ([06](06-content-and-assets.md)). `advance` returns `WrongData` if the two don't match. Its hash covers what the data is, not which tiles happen to be loaded. The tile cache inside can only be filled, from any thread.
 - **Missing data.** If the core needs a height that isn't in memory, `advance` returns `NeedsData` and the clock waits. It never uses a coarser height instead, because then the result would depend on disk speed.
-- **`View` and `Seen`.** The view holds trajectories, instrument values and estimates with their uncertainty. `Seen` holds where things really are, for drawing and sound. They are separate crates so the compiler keeps instruments honest. `publish` shares unchanged parts with the one before.
+- **`rehearsal` and `what_if`** build a new World and never change an existing one. A rehearsal knows only what the agency believes. From a `KeptState`, which is the craft as the agency estimated it at a kept moment, it is the player's replay from the Last Good Moment, with the causes already revealed set to their true values. `what_if` serves the Why trace after a flight has ended. Its result may show only a time, an action and causes already revealed (foundations, section 7). If the cause lies long before the flight, the copy starts from the flight's starting gate with that one value reset.
+- **`View` and `Seen`.** The view holds predicted paths, instrument values and estimates with their uncertainty. `Seen` holds where things really are, their true trajectories up to the clock included, for drawing and sound. So the outside view shows where a vehicle really is, and the map and the Console show the estimate (game design 9.5). They are separate crates so the compiler keeps instruments honest. `publish` shares unchanged parts with the one before.
 - **Truth** beyond what a camera could see, such as a hidden flaw, is in neither. Only debugging tools and the Record's failure analysis read it.
 
 An Unreal shell would use the same functions through a C interface, with the view passed as flat arrays.
@@ -151,7 +153,7 @@ One moment of play goes like this:
 3. The main thread takes the newest view and chooses a display time one step behind it. Every position comes from evaluating a trajectory at that time, at any warp. Attitudes are interpolated between views.
 4. The camera's position is subtracted in double precision, and everything goes to the graphics card as single-precision offsets from the camera.
 
-The delay from input to picture is therefore at most two steps (20 ms) plus one frame. The simulation can't make the picture stutter, and a slow picture can't change the simulation.
+In a seat, the delay from input to picture is therefore at most two steps (20 ms) plus one frame. At the Console of an uncrewed vehicle the light-time is added ([05](05-procedures-and-mods.md), section 7). The simulation can't make the picture stutter, and a slow picture can't change the simulation.
 
 ## 6. How the game's ideas map to the code
 
@@ -185,7 +187,7 @@ The shell also contains a control port, off by default in shipped builds. It acc
 |---|---|---|
 | Core to shell | The engine stalls, changes terms or can't reach the visual bar | Write a new shell. The core, content, saves and tests stay. |
 | Renderer inside the shell | Bevy's renderer can't do what we need | Replace it and keep the rest of Bevy, as *Tiny Glade*'s developers did |
-| Contact physics | Rapier can't handle heavy landings | Swap in Jolt behind `sim-surface`. Everything else is our own code |
+| Contact physics | Our own contact model can't hold heavy landings on rough ground | Use a ready-made library, Rapier or Jolt, behind `sim-surface` |
 
 Each seam costs a little every day in extra types and copying. We pay it at these three places and nowhere else. In particular there is no general plug-in system, no abstraction over graphics libraries, and no networking layer.
 
@@ -196,10 +198,13 @@ The first playable slice has three gates (see the game design), with a bare prob
 | Gate | Core | Shell | Left out on purpose |
 |---|---|---|---|
 | **Probe**, first week | Maths, time, frames, ephemeris, `sim-orbit`, World, scheduler: one coasting craft, event search, hash | None, only `helio` | Everything else |
-| **The Stand** | Commands, events, saves; one engine and tank; the Procedure machine with a handful of verbs | One generated console with predicted traces, one test stand, plume, sound | Planets beyond a ground plane and sky, warp above 10x |
-| **The Seat** | Ground-fixed and local frames, Earth's terrain near the site, atmosphere, one vehicle from pad to splashdown, `rehearsal` for the Simulator | Earth from ground to space, generated cockpit, Pull-Back | Docking, multiple vehicles in contact |
+| **The Stand** | Commands, events, saves, rewind to a firing's gates; one engine and tank; the Procedure machine with gates and a handful of verbs; bands that narrow with evidence; the cause chain and Last Good Moment (simulation document 15); a calendar cost per firing | The Bench for that engine and tank; one generated console with predicted traces, bands and the Call; the Why trace; one test stand, plume, sound | Planets beyond a ground plane and sky, warp above 10x while anything is Live. The days between firings are skipped |
+| **The Seat** | Ground-fixed and local frames, Earth's terrain near the site, atmosphere, one vehicle from pad to splashdown, `rehearsal` for the Simulator, the Copilot | Earth from ground to space, generated cockpit, Pull-Back, hints as captions | Docking, multiple vehicles in contact |
 | **The Handover** | Flight jobs, certification, worst-case margins, playback, taking over mid-flight | A two-line schedule and a minimal Margin Sheet | Colony ledgers, the full Manifest |
 | **Orbit and return** | Coasting fleets, high warp, bookmarks | The Moon and planets as far bodies, reentry glow, Pull-Back to 150 AU | Landing anywhere but Earth |
+| **Docking prototype** | Two craft in one scene in free flight, latch contact, merging two assemblies | A relative-motion display with its band, two docking ports, the Copilot by axis, gates at decreasing range | Docking in a campaign (release II) |
+
+The **first public build** is release 1. It adds everything in game design 11.2 that is not in the rows above, such as Site workforce, the full Manifest, waivers, Crew qualifications, launch and space weather, Free Flight and the accessibility floor. The production plan sets the order.
 
 The probe flies to 120 AU at maximum warp in every nightly test from then on, because clock, precision and save mistakes are cheapest to fix before anything depends on them.
 
@@ -223,7 +228,6 @@ The probe flies to 120 AU at maximum warp in every nightly test from then on, be
 |---|---|
 | Which engine is the shell | Puyang, see [00](00-engine-decision.md) |
 | How large a view grows with hundreds of vehicles, and whether instruments need their own faster channel | Settled by the first performance test |
-| Whether a distant probe on the outside view is drawn where it is or where tracking puts it. We assume where it is; the map shows the estimate | Game design |
 | Whether flight jobs may use every core while the player is at the Bench | Settled by playtesting on a laptop, where heat and fan noise matter |
 
 ## Sources

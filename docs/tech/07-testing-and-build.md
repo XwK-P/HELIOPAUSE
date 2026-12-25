@@ -1,6 +1,6 @@
 # Testing, build and release
 
-HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone, a decision on using the Mac, a spending limit ($500 a month now, $1,500 later), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented, by the second gate.
+HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone (our guess, not yet budgeted), a decision on using the Mac, a spending limit ($500 a month now, $1,500 later), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented: one day before feature work starts, then regularly from the second gate.
 
 Status: draft for review, 2026-12-25
 
@@ -67,7 +67,7 @@ Rungs 1 to 7 block a merge, images only once calibrated. Every rung blocks a rel
 | The Seat | Windows in rung 4, rung 6, blocking images, a real graphics card nightly, a Windows gaming PC bought or rented |
 | The Handover | RUN-11 and RUN-14 (delegated flights) |
 | Orbit and return | All views; weekly campaign and mutation testing, where planted errors must fail a test |
-| First public build | Old-save corpus, crash reports, Steam and release branches |
+| First public build | Old-save corpus, crash reports, Steam and release branches, a Windows PC that is always the same one |
 
 Each gate also ends with a headless run of its own content.
 
@@ -149,16 +149,16 @@ Frame time, stutter, Metal, driver faults and beauty need section 6. **Depends o
 |---|---|---|
 | Rented Linux, Tesla T4 | A real driver | Frame rates: an old data-center card |
 | Rented Mac | Apple silicon hashes, Metal errors | Frame rates: its virtual graphics device lacks [mesh shaders](https://raw.githubusercontent.com/gfx-rs/wgpu/trunk/wgpu-hal/src/metal/adapter.rs) |
-| Dedicated Windows gaming PC (not owned) | Players' frame rates | Metal |
+| Windows gaming PC (none yet) | Players' frame rates | Metal |
 | Puyang's Mac | Metal frame rates, feel | Unattended work |
 
-**Frame-time gate.** A benchmark mode in `helio-game` replays recorded flights. Once the dedicated PC exists, a precondition of the first public build, a release is blocked if it misses a budget in [08](08-platforms-and-performance.md), or if its median of three runs is slower than the last release by over three times that PC's measured spread. Until then we gate on counts: draw calls, tiles, bytes uploaded, pipelines created, core work.
+**Frame-time gate.** A benchmark mode in `helio-game` replays recorded flights. From Orbit and return, a gate or release is blocked if it misses a budget in [08](08-platforms-and-performance.md) on a rented or bought gaming PC (PLT-05). Until then we gate on counts: draw calls, tiles, bytes uploaded, pipelines created, core work. The first public build needs a PC that is always the same one. From then on a release is also blocked if its median of three runs is slower than the last release by over three times that PC's measured spread.
 
 **Puyang's Mac.** By default Puyang opens the nightly build, runs the benchmark with one button and sends back the result. Registering the Mac as a build machine is optional and off. Untrusted code can take over such machines ([GitHub](https://raw.githubusercontent.com/github/docs/main/content/actions/reference/security/secure-use.md)), so it would need a separate account without administrator rights or personal files, merged code only, no signing keys, and an off switch.
 
 **Signing.** macOS blocks downloaded apps that Apple has not scanned, or notarized, [until the user overrides it](https://support.apple.com/en-us/102445). So nightly builds are notarized and signed with their own certificate ([Apple allows five](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/)), usable only by the job on `main`. The release certificate works only from a release tag.
 
-**People.** At each milestone Puyang plays a fixed list of moments and newcomers test the teaching. A session is never waived.
+**People.** At each milestone Puyang plays a fixed list of moments and newcomers test the teaching. A session is never waived. Nobody has yet been asked to find those newcomers, which the game design calls its largest gap (13.2).
 
 ## 7. Build servers and cost
 
@@ -194,7 +194,7 @@ Prices are GitHub's on 2026-12-25. Minutes are our estimates, builds included. A
 | One seat, less $18 included use | −$14 | −$14 |
 | **Total** | **about $260** | **about $960** |
 
-The weekly campaign is the reference playthrough of section 10 once that exists. In 300 minutes on four cores we expect about 1,200 powered flights at our goal cost per vehicle ([02](02-simulation-runtime.md), section 15), or a century of 100 coasting craft in 120 minutes, so the playthrough must keep a modest fleet.
+The weekly campaign is the reference playthrough of section 10 once that exists. In 300 minutes on four cores we expect about 1,200 powered flights at our goal cost per vehicle ([02](02-simulation-runtime.md), section 15), or a century of 100 coasting craft in about 200 minutes, so the playthrough must keep a modest fleet.
 
 The real figure could be half or double, and excludes the AI models' own cost. We propose a limit of $500 a month now and $1,500 from Orbit and return. Reaching it stops merges, so a warning comes at 75%.
 
@@ -235,7 +235,7 @@ xtask/         "verify", "verify --fast" and "fetch"
 
 - **One main line.** Changes live at most two days. One that fails nightly is removed first and studied after.
 - **Who ships.** Only Puyang's account can create a release tag, after rungs 8 to 10 pass and the release's scenario list completes headlessly. The test author writes its Procedures, judged by published flight figures. For the first slice the list is the three gates and the 120 AU probe; from the first public build it is the whole game, static fire to the heliopause crossing, through the commands a player uses ([game design](../design/game-design-document.md) 10.1).
-- **Reference bookmarks.** That playthrough also writes the starting points for later eras that each release ships (game design 6.9), up to about 40 MB each. It is made again for every release, so a shipped bookmark never needs converting. A physics change that breaks its Procedures must repair them.
+- **Reference bookmarks.** That playthrough also writes the starting points for later eras that each release ships (game design 6.9), about 55 MB each. It is made again for every release, so a shipped bookmark never needs converting. A physics change that breaks its Procedures must repair them.
 - **From the first public build.** Release branches take fixes only. Steam's `nightly` and `candidate` branches need passwords; `previous` keeps the last release.
 - **After release.** Crash reports (04) join the corpus with their fix. If campaigns are lost, our target is the previous build back in 24 hours and a fix in 3 days. Usage data is opt-in and holds no names, account ids, paths or typed text.
 

@@ -1,6 +1,6 @@
 # Content and assets
 
-HELIOPAUSE has no human artists, and the player sets the dimensions of every machine, so nothing can be modeled in advance. The game computes the shape of every Article, launch structure and console as it runs, from the text file that also gives the simulation its mass and connection points. Only fixed things (surface textures, rocks, typefaces) are made ahead of time, by scripts. Planets come from public science data, and a license list stops the build on any input with non-commercial, share-alike or unknown terms. AI services may make concept images and, after a trial, rocks and sound-effect layers, but not vehicles, music or voices, and no language model runs in the game. Engine sound is computed from the simulation. Puyang has one decision now: whether radio and help text written by AI tools may ship. Three purchases are needed, none before the gate called The Seat: a lawyer's time, music and voice recordings. No quotes exist.
+HELIOPAUSE has no human artists, and the player sets the dimensions of every machine, so nothing can be modeled in advance. The game computes the shape of every Article, launch structure and console as it runs, from the text file that also gives the simulation its mass and connection points. Only fixed things (surface textures, rocks, typefaces) are made ahead of time, by scripts. Planets come from public science data, and a license list stops the build on any input with non-commercial, share-alike or unknown terms. AI services may make concept images and, after a trial, rocks and sound-effect layers, but not vehicles or music, and no language model runs in the game. Radio voices are openly synthetic, as the game design asks. Engine sound is computed from the simulation. Two purchases are needed, neither before the gate called The Seat: a lawyer's time and music. No quotes exist.
 
 Status: draft for review, 2026-12-25
 
@@ -13,7 +13,8 @@ Gates are those of [01-architecture.md](01-architecture.md); The Handover adds n
 | The Stand | Revolve, extrusion, shell, pipe, flange, plate, bracket, bevel, opening; one engine, tank, stand and console | 8 materials; welds, fasteners, stencils, soot | None | Engine synthesis; captions |
 | The Seat | Capsule, truss, sweep, cockpit panels, the touch level | Ablator char | Coarse global Earth, two 1 m sites, stars, clouds: under 3 GB | Cabin layers; radio as captions |
 | Orbit and return | Stiffened panels, insulation | About 40 materials; frost | Earth at 60 m | Phrase bank, music |
-| Later releases | Blankets, docking interfaces | | Moon (II), Mars (IV) | Generator trial, public mod tools |
+| Docking prototype | Docking interfaces | | | |
+| Later releases | Blankets | | Moon (II), Mars (IV) | Generator trial, public mod tools |
 
 ## 2. One definition, many products
 
@@ -99,7 +100,7 @@ Drawing and streaming are in 03. The pipeline is scripted and resumable:
 5. Reproject to cube-sphere tiles, build the pyramid and encode. Heights are quantized to integers and stored losslessly, as 03 requires; color may be lossy.
 6. Pack and write the manifest entry.
 
-Sizes are our estimates from compression measured on a small, mountain-biased sample (plus or minus 40%), with lossy heights at 0.9 bits per pixel: Earth alone at 60 m about 16 GB; all bodies about 41 GB with Earth at 60 m and Mars at 100 m, or 80 GB with Earth at 30 m. Lossless heights measured 3.0 bits per pixel on rugged ground. At that rate everywhere, an upper bound, Earth alone at 60 m is about 31 GB.
+Sizes are our estimates from compression measured on a small, mountain-biased sample (plus or minus 40%), with lossy heights at 0.9 bits per pixel: Earth alone at 60 m about 16 GB; all bodies about 41 GB with Earth at 60 m and Mars at 100 m, or 80 GB with Earth at 30 m. Lossless heights measured 3.0 bits per pixel on rugged ground. At that rate everywhere, and at height steps of 2 m, Earth alone at 60 m is about 31 GB. Our target of 0.25 m steps could add about 20 GB ([08](08-platforms-and-performance.md), section 6).
 
 Mars waits for release IV. The 5 m CTX mosaic is 5.6 TB of zip files without overviews, so it cannot be read in part. Working plan: the THEMIS infrared mosaic at 100 m globally, CTX zips for landing sites only.
 
@@ -143,9 +144,9 @@ The technical director owns each held row; the lawyer confirms. Forbidden as non
 |---|---|---|
 | Vehicle, structure and console geometry | Banned | Output cannot follow a parameter; we found no evidence of dimensionally exact, mating parts |
 | Music | Banned | ElevenLabs excludes games above US$500,000 lifetime revenue below its enterprise plans ([terms](https://elevenlabs.io/eleven-music-model-specific-terms)) |
-| Synthetic voices | Banned unless a performer's signed contract licenses it | Audience reaction; EU transparency duties |
+| Radio voices | Openly synthetic, with a radio's narrow sound, and labeled as such. Made ahead of time as a bank of phrases, never imitating a real person, by a tool licensed for a sold game with no revenue cap or territory limit; `origin = "generated"`, `use = "voice"` | [Game design](../design/game-design-document.md) 9.6; Puyang confirms there (14.1, row 9) |
 | A language model running in the game | Banned | [game design](../design/game-design-document.md) |
-| Shipped text and translations: radio templates, failure explanations, hints, checklists, Almanac | Written with AI tools, as the code is; fixed templates; `origin = "ai-written"`. Awaits Puyang's decision. | There are no human writers |
+| Shipped text and translations: radio templates, failure explanations, hints, checklists, Almanac | Written with AI tools, as the code is; fixed templates; `origin = "ai-written"`. Disclosed on the store page (game design 10.6; 14.1, row 16) | There are no human writers |
 | Concept images | Allowed, never shipped | Not consumed by players |
 | Rocks, ground clutter, sound-effect layers | Allowed after a 10-part trial passes review. Paid hosted plan with no territory limit, private outputs, `origin = "generated"`. | Irregular natural shapes suit generators; ElevenLabs permits its sound effects in games ([terms](https://elevenlabs.io/sound-effects-terms)) |
 
@@ -153,7 +154,7 @@ Generated assets may have no US copyright: the Copyright Office holds that "prom
 
 Steam asks about AI content that "ships with your game, and is consumed by players", narrative and localization included ([Steamworks](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)). Our disclosure is generated from `origin`: the program and its text were written with AI tools; vehicles, worlds and engine sound are computed from engineering parameters and public science data; then every `generated` asset by name.
 
-Purchases, all needing quotes: a lawyer before the first public build (machine-made work, the Copernicus clause, CC BY against store copy protection, trademarks); voice actors and music for orbit and return, with captions until then; optionally a generator plan. Audio contracts must grant perpetual worldwide rights for game, trailers and players' streams with no revenue cap, and for voices the right to assemble phrases into new sentences.
+Purchases, all needing quotes: a lawyer before the first public build (machine-made work, the Copernicus clause, CC BY against store copy protection, trademarks); music for orbit and return; the license of a speech tool, if the one we pick isn't free; optionally a generator plan. Audio licenses must grant perpetual worldwide rights for game, trailers and players' streams with no revenue cap.
 
 ## 7. Content as text
 
@@ -212,7 +213,7 @@ Audio reads simulation views and never writes. `render_audio(views, listener, du
 - **Engines.** Synthesized: noise bands shaped by acoustic power and spectrum, crackle at high power, turbopump tones.
 - **Propagation.** Delay of distance over sound speed, air absorption, silence in vacuum, structure-borne sound inside a vehicle.
 - **Mechanisms and cabin.** Short layers triggered by events.
-- **Radio.** Text is templated from simulation facts and doubles as the caption. Speech is assembled from actors' recorded phrases through a radio filter. Roles and call signs come from a fixed recorded list; names the player types appear only in captions.
+- **Radio.** Text is templated from simulation facts and doubles as the caption. Speech is assembled from a bank of synthetic phrases through a radio filter, arrives late by the light-time and drops out in the reentry blackout. Roles and call signs come from a fixed recorded list; names the player types appear only in captions.
 - **Under warp.** Up to 10x, steady synthesis at normal pitch; above that, ambience only.
 
 Audio and wear need more than the `VehicleView` of 03 lists today:
@@ -225,7 +226,7 @@ Audio and wear need more than the `VehicleView` of 03 lists today:
 | Ambient pressure, sound speed | ENV |
 | Per serial number: firing seconds, thermal cycles, entry heat load, age | `sim-failure` |
 
-**Depends on the engine choice.** With Bevy the synthesizer is a Rust module in `helio-game`; under Unreal, a MetaSounds source reading the same views.
+**Depends on the engine choice.** With Bevy the synthesizer is the crate `helio-audio` ([01](01-architecture.md), section 3), which `helio-game` connects to Bevy's sound output; under Unreal, a MetaSounds source reading the same views.
 
 ## 9. How visuals are reviewed
 
@@ -250,23 +251,23 @@ Calibration: render each reference Article with seeded defects (missing bolt cir
 | CON-07 | The nozzle exit diameter built from `finch.family.toml` at defaults is 0.80 m. |
 | CON-08 | A fresh console shows every guarded command and critical channel at least once, no instrument names a missing channel, and overlays survive regeneration. |
 | CON-09 | Six views of a part are unchanged when vehicle, camera and lights are moved and rotated together. |
-| CON-10 | The build fails, naming the file, on: a shipped file or text pack with no manifest entry; an empty `notice`, `evidence` or `origin`; a non-commercial, share-alike or unknown class; a `territory` or `revenue_cap`; `origin = "generated"` with a `use` other than clutter or sound-effect; any Blender file; a name on the trademark blocklist. |
+| CON-10 | The build fails, naming the file, on: a shipped file or text pack with no manifest entry; an empty `notice`, `evidence` or `origin`; a non-commercial, share-alike or unknown class; a `territory` or `revenue_cap`; `origin = "generated"` with a `use` other than clutter, sound-effect or voice; any Blender file; a name on the trademark blocklist. |
 | CON-11 | Every `packs/base` file passes `helio content check`. A bare number where a unit is required, or a unit of the wrong dimension, fails with file, line and field. |
 | CON-12 | `packs/base` loaded from the mod folder gives the same content hash, and every base family has a recorded acceptance pass for that hash. |
 | CON-13 | A save made with pack version N opens under N+1 and with its mod folder deleted, World hash unchanged. After "adopt new content" its replay still reproduces. |
 | CON-14 | Every `.glb` passes the glTF validator, embeds no texture, and loads headlessly in the pinned shell with the expected mesh, level and material counts. |
 | CON-15 | `render_audio` gives an external listener silence at zero ambient pressure. At sea level the first sample arrives at distance over sound speed, within one audio block. |
-| CON-16 | Every value a radio template can emit has a recording or is on the caption-only list; each call's caption equals its template output. |
+| CON-16 | Every value a radio template can emit has a phrase in the bank or is on the caption-only list; each call's caption equals its template output. |
 | CON-17 | Every seeded defect exceeds its asset's image threshold and no harmless change does. |
 | CON-18 | Terrain at each surveyed reference point is within 5 m of its surveyed ellipsoid height, and no ocean point lacks data. |
+| CON-19 | At each text size and in high contrast, consoles for every reference Article and for the parameter extremes of CON-03 keep CON-08, show predicted trace, live trace and band apart in grayscale, and need no two inputs held together. |
 
 ## Open questions
 
 | Question | Who decides |
 |---|---|
-| May player-facing text and translations written by AI tools ship, or is a human editor hired? | Puyang |
 | Does Valve treat assets computed by AI-written code as AI content? | Puyang, by asking Steamworks support |
-| May an actor's contract license a synthetic model of their voice, or is the phrase bank the limit? | Puyang |
+| Which speech tool's license and quality suit the phrase bank? | Technical director, before orbit and return |
 | Do the Copernicus licenses, which do not name commerce, cover a paid game? Is our DE440 repack acceptable to NAIF? | Lawyer |
 | Which Earth rotation model does `helio-frames` use? | Technical director |
 | What height quantization step keeps lossless Earth tiles within the install budget? | Technical director, with 03 |

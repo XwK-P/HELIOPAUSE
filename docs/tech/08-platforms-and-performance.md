@@ -1,6 +1,6 @@
 # Platforms and performance
 
-We propose to build for Windows and Apple Silicon Macs together from the first nightly build, keep Linux working all along because our own tests run on it, and plan no console release. Windows is where the buyers are: 93.6% of Steam's users in November 2026, against 2.3% on Macs. We build for Windows 11 first, which 73% have; whether to support Windows 10 as well is a choice we leave until the game runs. The Mac is there because it is the machine Puyang will judge every build on, and because it costs little to keep both working from the start and a lot to add one later. The simulation runs the same on every machine we support. Only the picture, the highest time warp and the number of unattended flights computed at once depend on how fast a computer is. Every speed here is a target. None has been measured on a real graphics card yet.
+We propose to build for Windows and Apple Silicon Macs together from the first nightly build, keep Linux working all along because our own tests run on it, and plan no console release. Windows is where the buyers are: 93.6% of Steam's users in November 2026, against 2.3% on Macs. We build for Windows 11, which 73% have. Windows 10 isn't planned, but we keep starting the nightly build on it in case Puyang wants it. The Mac is there because it is the machine Puyang will judge every build on, and because it costs little to keep both working from the start and a lot to add one later. The simulation runs the same on every machine we support. Only the picture, the highest time warp and the number of unattended flights computed at once depend on how fast a computer is. Every speed here is a target. None has been measured on a real graphics card yet.
 
 Status: draft for review, 2026-12-25
 
@@ -9,7 +9,7 @@ Status: draft for review, 2026-12-25
 | Topic | Proposal | Reason | Rejected |
 |---|---|---|---|
 | Windows 11, x86-64 | First-class from the first nightly | The market | |
-| Windows 10 | Not promised. The nightly build is started on it too, and we decide before the first public build | 20% of Steam's users, falling by almost a point a month | Dropping it unseen |
+| Windows 10 | Not supported, unless Puyang asks for it before the first public build. The nightly build is started on it, so that stays possible | 20% of Steam's users, falling by almost a point a month | Dropping it unseen |
 | macOS on Apple Silicon | First-class from the first nightly | We assume it is Puyang's machine. About 90% of Mac players on Steam | Intel Macs: macOS 27 no longer runs on them, and macOS 28 drops most support for Intel-only programs ([MacRumors](https://www.macrumors.com/2026/09/24/macos-golden-gate-features-removed/)) |
 | Linux and SteamOS | Builds and passes every test from day one. Sold as a native build once a person has played it there | 4.2% of Steam and growing; our agents work on it | Promising it before anyone has played it |
 | Steam Machine, Valve's living-room PC | Tested after orbit and return. Aim for Valve's Verified mark | One fixed machine, about as fast as an RTX 3060, so above our Minimum: 6 cores, 16 GB, 8 GB of graphics memory ([review](https://gamersnexus.net/pre-built-pc/valve-steam-machine-review-gpu-cpu-benchmarks-steamos-test-thermals-noise-and-price)). Verified asks for [1080p at 30 frames a second](https://partner.steamgames.com/doc/steamhardware/compat) | |
@@ -56,7 +56,7 @@ High is for players who want more. It is not a gate, and nothing is held back fo
 
 **Most Macs are weaker than our Windows Minimum.** About 60% of Macs on Steam have base chips. *Cyberpunk 2077* at 1080p runs at 26 frames a second on a base M4 without upscaling, 39 with it, and 13 on an M1 laptop even with it ([Tom's Hardware](https://www.tomshardware.com/laptops/gaming-laptops/cyberpunk-2077-has-been-tested-on-several-apple-silicon-generations-results-range-from-around-13-to-105fps-at-1080p-depending-on-mac-and-game-settings-tested)). Our scenes are different, so this is a warning and not a prediction. It means the first Mac release needs an upscaler, and that an M1 will be tried but isn't promised. The same chip can also be 40% faster in a laptop with a fan than in one without ([Notebookcheck](https://www.notebookcheck.net/Apple-MacBook-Air-13-M5-gasps-for-air-as-MacBook-Pro-14-M5-shows-40-higher-gaming-performance-in-Cyberpunk-2077.1264788.0.html)), so a test names the laptop, not only the chip.
 
-Where other documents say "the reference machine", they mean the Recommended Windows PC. It doesn't exist yet. Checks that need it start at The Seat, so buying or renting one is a decision for Puyang before then. Until it exists we gate on counts (section 5). An 8 GB Mac isn't supported: 28% of Mac players on Steam have one, but the game, its terrain cache and the system would share those 8 GB.
+Where other documents say "the reference machine", they mean the Recommended Windows PC. It doesn't exist yet. Experiment X-14 ([09](09-risks-and-first-experiments.md)) needs one for a day before any feature work, and checks need one regularly from The Seat. A rented one will do until the first public build. Until it exists we gate on counts (section 5). An 8 GB Mac isn't supported: 28% of Mac players on Steam have one, but the game, its terrain cache and the system would share those 8 GB.
 
 An M1 and an M2 lack hardware ray tracing, and an M1 lacks 64-bit atomics, which is one reason our own drawing code needs neither.
 
@@ -128,7 +128,7 @@ A 16 GB Mac shares one pool between the game's memory, its graphics and the syst
 | Program, content files, sound, textures | 5 GB |
 | Earth at 60 m | About 31 GB at height steps of 2 m, the only lossless rate we have measured ([06](06-content-and-assets.md)). Our target of 0.25 m steps costs more, perhaps 20 GB more |
 | Every other body as light, shape and cube map | 1 GB |
-| **First full release** | **37 GB or more. Not known until X-09 in [09](09-risks-and-first-experiments.md)** |
+| **First full release** | **37 GB at 2 m steps, up to about 57 GB at our 0.25 m target, which is over our limit. X-09 in [09](09-risks-and-first-experiments.md) decides** |
 | Later: the Moon and Mars for landing | Not known until heights are packed without loss |
 
 We propose a limit of **40 GB for the first release and 80 GB for the last**. We haven't shown that the first limit holds. If heights without loss don't fit, Earth's far-from-Site land is stored coarser, not the ground near launch and landing Sites. Finer Earth data (30 m) is an optional free download. Seventeen percent of Steam's users have under 100 GB free, which is why this isn't larger. The Stand and The Seat need under 3 GB.
@@ -149,7 +149,7 @@ All input becomes Commands ([01](01-architecture.md)), so a control can be remap
 - **Mac.** A single Apple Silicon program, signed and scanned by Apple before release. It needs an Apple developer membership at $99 a year ([07](07-testing-and-build.md)).
 - **Windows.** Signed as well, because Windows warns about unsigned programs. The yearly cost depends on the certificate seller and needs a quote.
 - **Steam.** Saves sync through Steam Cloud ([04](04-saves-and-replay.md)). The game runs fully offline and has no account of its own.
-- **Early Access.** Of 91 games that left Early Access in 2026, 21% earned more at full release than at their first launch, and the median stay was 15 months ([GameDiscoverCo](https://newsletter.gamediscover.co/p/what-happened-to-early-access-graduates)). So the first public build is the launch that counts. We propose no public sale until orbit and return is finished and polished. That is a business decision for Puyang.
+- **Early Access.** Of 91 games that left Early Access in 2026, 21% earned more at full release than at their first launch, and the median stay was 15 months ([GameDiscoverCo](https://newsletter.gamediscover.co/p/what-happened-to-early-access-graduates)). So the first public build is the launch that counts. We propose no public sale until the first release is finished, as the game design defines it (section 11.7). Selling earlier, once orbit and return is done, would be Early Access and needs Puyang's yes.
 
 ## Acceptance checks
 
@@ -165,7 +165,7 @@ All input becomes Commands ([01](01-architecture.md)), so a control can be remap
 | PLT-08 | Seat, Public build | At The Seat a flight can be flown from pad to splashdown with a gamepad alone, and with a keyboard alone. By the first public build, so can everything the interface offers |
 | PLT-09 | Public build | With networking disabled, a new campaign can be started, played, saved and loaded |
 | PLT-10 | Orbit | On battery power, flight jobs use at most half the cores, and a paused game draws at most 30 frames a second |
-| PLT-11 | Seat | From key press to changed picture takes at most 50 ms on the reference machine, measured with a high-speed camera |
+| PLT-11 | Seat | From key press to changed picture takes at most 50 ms on the reference machine, measured by the game from the input event to the shown frame. Once that PC is bought, a person confirms it by filming the screen |
 
 ## Open questions
 
@@ -173,10 +173,10 @@ All input becomes Commands ([01](01-architecture.md)), so a control can be remap
 |---|---|
 | Are Windows and Mac together, Linux later and no consoles the right order? | Puyang |
 | Which Mac does Puyang have? It decides whether they see the Minimum or the Recommended picture | Puyang |
-| Buy or rent the reference PC? The Seat's check of input delay needs it, and orbit and return needs it for speed | Puyang, before The Seat |
+| Buy or rent the reference PC? X-14 needs one for a day before feature work, The Seat for input delay, and orbit and return for speed | Puyang, before feature work |
 | Three more test machines before the first public build: a Minimum PC, a Minimum Mac and a Steam Machine | Puyang |
-| Do we give up Windows 10? | Puyang, before the first public build |
-| Early Access after orbit and return, or a full release only? | Puyang |
+| Do we give up Windows 10? We assume yes | Puyang, before the first public build |
+| Early Access after orbit and return, or a full release only? We assume a full release | Puyang |
 | Do the Minimum machines hold 30 frames a second with our terrain and plumes, and does the MetalFX add-on work with our drawing code? | [First experiments](09-risks-and-first-experiments.md) |
 
 ## Sources
