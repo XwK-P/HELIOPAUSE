@@ -16,6 +16,6 @@ Seven digests gathered on 25 December 2026, before the vision was written. They 
 
 - Each digest marks every claim as verified against a listed source or as recalled from memory and unverified. Treat an unverified claim as a lead, not a fact.
 - The digests are snapshots. Player counts, prices, release states and licenses will have moved since.
-- Two digests disagree about whether Kitten Space Agency uses the real Solar System or a fictional one. The game design document makes no claim either way.
+- Two digests disagree about whether Kitten Space Agency uses the real Solar System or a fictional one. The sources can be reconciled: its pre-alpha shows a sketch of the real Solar System, and the finished game is reported to use a fictional one. Section 4.1 of the game design document says so and asks for a recheck before any public comparison.
 - Appendix C of the game design document re-verifies the real-world numbers the design depends on. Where Appendix C and a digest differ, Appendix C is right.
 - The digests keep their authors' spelling and formatting. They are a record of what was found and have not been edited into the house style.

@@ -18,8 +18,8 @@ That one act is the whole game. Two things change on the way out.
 
 ## Five pillars
 
-1. **One act at every scale.** A static fire, a lunar descent, a supply route and a thirty-year crossing are the same act in the same four places. No minigames, no separate tycoon mode.
-2. **The truth, legibly.** Physics, scale, light and the one clock everything shares are never settings. Every prediction shows its uncertainty. Every failure has a physical cause, and the game always names at least the failed component and the moment. Help changes the work, never the outcome. Gravity is always the sum of the Sun, the planets and the moons, so every long flight is planned and then corrected on the way. No dice at flight time.
+1. **One act at every scale.** A static fire, a lunar descent, a supply route and a crossing that takes decades are the same act in the same four places. No minigames, no separate tycoon mode.
+2. **The truth, legibly.** Physics, scale, light and the one clock everything shares are never settings. Every prediction shows its uncertainty. Every failure has a physical cause, and once word of it can reach you the game names at least the failed component and the moment. Help changes the work, never the outcome. Gravity is always the sum of the Sun, the planets and the moons, so every long flight is planned and then corrected on the way. No dice at flight time.
 3. **You built it, and you can sit in it.** The design on the Bench is the same object on the stand, in the cockpit, in the script and in the fleet, and its Console is generated from it. No parts catalog, no decorative switches.
 4. **Proven once, routine forever.** You have one seat. What you have predicted and demonstrated runs without you, under the same physics, and you can take it back at any moment. No compulsory repetition, no cheaper rulebook for flights you are not watching.
 5. **A real place, with people in it.** The real Solar System, a sky and a sound worth the trip, and named Crew whose air, radiation dose and careers are the stakes.
@@ -48,13 +48,13 @@ There is no money and no tech tree. Work costs workforce time and the planets se
 | IV. Worlds | Can we stay? | The quick way home, and live conversation | A Mars colony that lasts a full window without resupply from Earth |
 | V. Heliopause | Can we leave? | Useful sunlight, then the Sun's bubble | A crewed crossing of the heliopause |
 
-Every release contains the whole journey. Era I's finale, after its capstone, is the launch of the **Long Shot**, a small probe on an escape trajectory. By the time you finish any release, a machine of yours has crossed the heliopause, or you can Run Ahead through the decades of decisions until one does. In the fifth release a crew of yours makes the crossing, and the last crewed flight catches the Long Shot, silent or not, and slows beside it.
+Every release contains the whole journey. Era I's finale, after its capstone, is the launch of the **Long Shot**, a small probe on an escape trajectory. By the time you finish any release, a machine of yours has crossed the heliopause, or one is on its way and you can Run Ahead through the decades of decisions until it does. In the fifth release a crew of yours makes the crossing, and the last crewed flight catches the Long Shot, silent or not, and slows beside it.
 
 ## What we will not do
 
 - Sell anything before it is playable.
 - Fake the physics to make the game easier. We make the Help better instead.
-- Roll dice in flight. Chance enters in three places only: when hardware is built, when a person joins the Crew, and in the environment (weather, space weather and debris). None is ever rerolled.
+- Roll dice in flight. Chance enters in four places only: in how far a design's real performance lies from the calculated one, when each unit is built, when a person joins the Crew, and in the environment (weather, space weather and debris). None is ever rerolled.
 - Build faces, cutscenes, walkable interiors or authored story missions. Crew are suited figures, service records and voices on a radio loop.
 - Build multiplayer, combat, aliens or faster-than-light travel.
 
