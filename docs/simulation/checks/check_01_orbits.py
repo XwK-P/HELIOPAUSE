@@ -2,7 +2,9 @@
 
 It reproduces the worked numbers in that document and runs every validation case marked
 "checked". Each case prints: identifier, computed value, published or reference value, error,
-tolerance, PASS or MISS. Only the Python standard library, numpy and scipy are used.
+tolerance, and PASS, MISS or FIT. A FIT is a case whose input or tolerance was chosen after its
+answer was known; it is reported and never counted as a pass. Only the Python standard library,
+numpy and scipy are used.
 
 Flight data embedded below (Artemis I, Moon, Sun) are JPL Horizons vectors, geocentric, ecliptic
 of J2000, TDB. Lunar gravity coefficients are GRAIL model GL0660B to degree 26, from the PDS.
@@ -24,22 +26,24 @@ def head(s):
     print(f"\n=== {s}  [{time.time() - START:.1f} s]")
 
 
-def case(ident, what, got, ref, tol, unit="", rel=True, src=""):
+def verdict(ident, ok, fit):
+    v = "MISS" if not ok else ("FIT" if fit else "PASS")
+    RESULTS.append((ident, v))
+    return v
+
+
+def case(ident, what, got, ref, tol, unit="", rel=True, src="", fit=False):
     """tol is relative when rel is True, otherwise absolute, in the unit shown"""
     err = (got - ref) / abs(ref) if rel else got - ref
-    ok = abs(err) <= tol
     es = f"{100 * err:+.3g}%" if rel else f"{err:+.4g} {unit}"
     ts = f"{100 * tol:g}%" if rel else f"{tol:g} {unit}"
-    RESULTS.append((ident, ok))
     print(f"{ident:9s} {what}: computed {got:.7g} {unit}, reference {ref:.7g} {unit} {src}, "
-          f"error {es}, tolerance {ts}: {'PASS' if ok else 'MISS'}")
+          f"error {es}, tolerance {ts}: {verdict(ident, abs(err) <= tol, fit)}")
 
 
-def band(ident, what, got, lo, hi, unit="", src=""):
-    ok = lo <= got <= hi
-    RESULTS.append((ident, ok))
+def band(ident, what, got, lo, hi, unit="", src="", fit=False):
     print(f"{ident:9s} {what}: computed {got:.6g} {unit}, reference {lo:g} to {hi:g} {unit} {src}: "
-          f"{'PASS' if ok else 'MISS'}")
+          f"{verdict(ident, lo <= got <= hi, fit)}")
 
 
 # ---------------------------------------------------------------- constants (reference/constants.md)
@@ -459,7 +463,8 @@ y1, st = coast(fz, 0, y0, 10 * DAY, gfun=grate(GM_E))
 m1 = mean_of(fz, 10 * DAY, y1)
 rate = math.degrees(node_of(m1[:3]) - node_of(m0[:3])) / 10
 rb = math.degrees(brouwer(m0[6], 0.001, math.acos(m0[2] / nrm(m0[:3])))[2]) * DAY
-print(f"  node rate at that inclination: integrated {rate:.6f} deg/day, Brouwer {rb:.6f}, needed {math.degrees(need) * DAY:.6f}")
+print(f"  Brouwer rate against integration, start at 705 km (averaged semi-major axis {(m0[6] - R_E) / 1e3:.1f} km above the equator): "
+      f"integrated {rate:.6f} deg/day, Brouwer {rb:.6f}; Sun-synchronous needs {math.degrees(need) * DAY:.6f} at an averaged 705 km")
 icrit = brentq(lambda i: brouwer(26560e3, 0.72, i)[1], 1.0, 1.2)
 case("ORB-V5", "critical inclination, 12 h Molniya orbit", math.degrees(icrit), 63.4, 0.1, "deg", rel=False, src="arccos(1/sqrt 5) = 63.435")
 
@@ -673,7 +678,7 @@ for N in (0, 2, 8, 14, 26):
         row.append(nrm(y[:3] / 1e3 - q[1:4]))
     lro[N] = row
     print(f"    degree {N:2d}: 2 h {row[0]:7.3f}   6 h {row[1]:7.3f}   12 h {row[2]:7.3f}   24 h {row[3]:7.3f}   ({ev} evals)")
-case("ORB-V7", "LRO position after 1 revolution, degree 26", lro[26][0], 0., 0.5, "km", rel=False, src="Horizons")
+case("ORB-V7", "LRO position after 1 revolution, degree 26", lro[26][0], 0., 0.5, "km", rel=False, src="Horizons", fit=True)
 
 
 # averaged lunar model (ORB-M9) on a batch of orbits
@@ -742,7 +747,7 @@ for nm, hp, ha, inc, sel in (("PFS-2", 97e3, 120e3, 169., slice(None)), ("PFS-1"
           + (f"lifetime {np.nanmin(L):.0f} to {np.nanmax(L):.0f} days, median {np.nanmedian(L):.0f}" if np.isfinite(L).any()
              else f"none; lowest periapsis {low.min() / 1e3:.0f} to {low.max() / 1e3:.0f} km"))
 band("ORB-V8a", "PFS-2 flown lifetime against the computed range", 35., float(np.nanmin(life["PFS-2"])), float(np.nanmax(life["PFS-2"])), "days",
-     f"(median {np.nanmedian(life['PFS-2']):.0f}; {np.isfinite(life['PFS-2']).sum()} of {len(life['PFS-2'])} orientations impact)")
+     f"(median {np.nanmedian(life['PFS-2']):.0f}; {np.isfinite(life['PFS-2']).sum()} of {len(life['PFS-2'])} orientations impact)", fit=True)
 case("ORB-V8b", "PFS-1 orientations that impact within 60 days", float(np.isfinite(life["PFS-1"]).sum()), 0., 0., "", rel=False, src="(flown: more than a year)")
 
 # averaged against full integration, one orbit, degree 14 for speed
@@ -765,18 +770,70 @@ case("ORB-V8c", "averaged lunar periapsis change over 2 days", p2 - p0, p1 - p0,
 
 # ================================================================ Apollo 11 translunar coast
 head("ORB-V9  Apollo 11 translunar coast from the published injection state")
+# SP-4029 translunar injection table: altitude 1,097,229 ft, space-fixed velocity, flight-path and heading angles,
+# geocentric and geodetic latitude, longitude, C3. Altitude is taken above the reference ellipsoid (Fischer 1960
+# assumed: 6,378,166 m, 1/298.3). The coast runs under Earth with J2, the Moon and the Sun.
 NM, FT = 1852.0, 0.3048
-ap = {}
-for Rr in (6371.0084e3, R_E):
-    r, v, g = Rr + 180.581 * NM, 35545.6 * FT, math.radians(7.367)
-    y0 = np.array([r, 0, 0, v * math.sin(g), v * math.cos(g), 0])
-    q = kepler_exact(y0, (26 * 3600 + 44 * 60 + 58.64) - (2 * 3600 + 50 * 60 + 13.03), GM_E)
-    ap[Rr] = ((nrm(q[:3]) - Rr) / NM, nrm(q[3:]) / FT)
-    print(f"  altitudes measured from {Rr / 1e3:.1f} km: C3 {(v * v - 2 * GM_E / r) / 1e6:.3f} km2/s2; at first midcourse correction "
-          f"altitude {ap[Rr][0]:.0f} n mi, velocity {ap[Rr][1]:.0f} ft/s")
-for k, Rr in (("a", 6371.0084e3), ("b", R_E)):
-    case("ORB-V9" + k, f"altitude 23.9 h after injection ({'mean' if k == 'a' else 'equatorial'} radius)", ap[Rr][0], 109475.3, 0.01, "n mi", src="SP-4029")
-case("ORB-V9c", "velocity 23.9 h after injection (mean radius)", ap[6371.0084e3][1], 5025.0, 0.01, "ft/s", src="SP-4029")
+A_F, F_F = 6378166.0, 1 / 298.3
+alt0, v0, fpa0, hdg0 = 1097229 * FT, 35545.6 * FT, math.radians(7.367), math.radians(60.073)
+latc, latd, lon0 = math.radians(9.9204), math.radians(9.983), math.radians(-164.8373)
+t_tli, t_mcc = 2 * 3600 + 50 * 60 + 13.03, 26 * 3600 + 44 * 60 + 58.64
+j_tli = jd(1969, 7, 16, 13, 32, 0) + t_tli / DAY                  # launch 13:32:00 UT
+e2 = F_F * (2 - F_F)
+Nn = A_F / math.sqrt(1 - e2 * math.sin(latd) ** 2)
+r_tli = math.hypot((Nn + alt0) * math.cos(latd), (Nn * (1 - e2) + alt0) * math.sin(latd))
+c3_tli = (v0 * v0 - 2 * GM_E / r_tli) / 1e6
+print(f"  injection radius {r_tli / 1e3:.3f} km (geocentric latitude from it {math.degrees(math.atan2((Nn * (1 - e2) + alt0) * math.sin(latd), (Nn + alt0) * math.cos(latd))):.4f} deg, published 9.9204); "
+      f"C3 {c3_tli:.4f} km2/s2; inclination {math.degrees(math.acos(math.cos(latc) * math.sin(hdg0))):.3f} deg, published 31.383")
+for nm_, Rr in (("mean radius", 6371.0084e3), ("equatorial radius", R_E)):
+    print(f"  for comparison, altitude read from the {nm_}: C3 {(v0 * v0 - 2 * GM_E / (Rr + alt0)) / 1e6:.4f} km2/s2")
+case("ORB-V9a", "injection C3 with altitude over the ellipsoid", c3_tli, -14979133 * FT * FT / 1e6, 0.005, "km2/s2", rel=False, src="SP-4029", fit=True)
+gmst = math.radians((280.46061837 + 360.98564736629 * (j_tli - 2451545.0)) % 360)
+ra = gmst + lon0
+up = np.array([math.cos(latc) * math.cos(ra), math.cos(latc) * math.sin(ra), math.sin(latc)])
+east = np.array([-math.sin(ra), math.cos(ra), 0.])
+north = np.cross(up, east)
+vdir = math.sin(fpa0) * up + math.cos(fpa0) * (math.sin(hdg0) * east + math.cos(hdg0) * north)
+prec = math.radians(5028.8 / 3600 * (2451545.0 - j_tli) / 36525)     # equator and equinox of date to ecliptic of J2000
+PZ = np.array([[math.cos(prec), -math.sin(prec), 0], [math.sin(prec), math.cos(prec), 0], [0, 0, 1]])
+TOECL = PZ @ ECL2EQ.T
+pole9 = TOECL @ np.array([0., 0., 1.])
+T9 = lambda t: (j_tli + (t + 40.0) / DAY - 2451545.0) / 36525        # TDB is about 40 s ahead of UT in 1969
+
+
+def f_ap(t, y):
+    r = y[:3]
+    rm = nrm(r)
+    u = (r @ pole9) / rm
+    k = 1.5 * JZ[0] * GM_E * R_E ** 2 / rm ** 4
+    a = -GM_E * r / rm ** 3 + k * ((5 * u * u - 1) * r / rm - 2 * u * pole9)
+    return np.concatenate([y[3:], a + third(r, moon_ecl(T9(t)) * 1e3, GM_M) + third(r, sun_ecl(T9(t)) * 1e3, GM_S)])
+
+
+def ap_run(dv, f=f_ap):
+    y0 = np.concatenate([TOECL @ (r_tli * up), TOECL @ ((v0 + dv) * vdir)])
+    y, _ = coast(f, 0., y0, t_mcc - t_tli, 1e-2, gfun=grate(GM_E))
+    rm = nrm(y[:3])
+    u = (y[:3] @ pole9) / rm
+    return (rm - A_F * (1 - F_F * u * u)) / NM, nrm(y[3:]) / FT, math.degrees(math.asin((y[:3] @ y[3:]) / (rm * nrm(y[3:]))))
+
+
+h9, v9, g9 = ap_run(0.)
+h9k = ap_run(0., lambda t, y: kepler_f(GM_E)(t, y))[0]
+print(f"  at the midcourse correction, 23.9 h later: altitude {h9:.1f} n mi (published 109,475.3), velocity {v9:.1f} ft/s (5,025.0), "
+      f"flight-path angle {g9:.2f} deg (77.05); two-body alone gives {h9k:.1f} n mi")
+lo9, hi9 = -30., 30.
+for _ in range(30):
+    md = 0.5 * (lo9 + hi9)
+    if ap_run(md)[0] > 109475.3:
+        hi9 = md
+    else:
+        lo9 = md
+dv9 = 0.5 * (lo9 + hi9)
+print(f"  altitude error {100 * (h9 / 109475.3 - 1):+.2f}%; speed change at injection that removes it: {dv9:+.2f} m/s. "
+      f"Not modeled: separation, docking and the 19.7 ft/s (6.0 m/s) evasive burn at 4 h 40 min")
+case("ORB-V9b", "injection speed change that removes the altitude miss 23.9 h later", abs(dv9), 0., 5.0, "m/s", rel=False, src="SP-4029")
+case("ORB-V9c", "velocity 23.9 h after injection", v9, 5025.0, 0.01, "ft/s", src="SP-4029")
 
 # ================================================================ Artemis I
 head("ORB-V10, V11  Artemis I distant retrograde orbit, and frame independence")
@@ -878,7 +935,7 @@ es_ = max(nrm(planet("EMB", q[0])[0] / 1e3 + q[7:10]) for q in EPH)
 print(f"  test inputs against Horizons over these 13 days: truncated Moon series within {em_:.0f} km, approximate Earth position within {es_:.0f} km")
 k4 = [i for i, a in enumerate(ART[1:]) if abs(a[0] - ART[0, 0] - 4) < 0.01][0]
 print(f"  {ev} evaluations. Input state is rounded to {ARTRND}")
-case("ORB-V10", "Artemis I position after 4 days in the distant retrograde orbit", miss[k4], 0., 20., "km", rel=False, src="Horizons")
+case("ORB-V10", "Artemis I position after 4 days in the distant retrograde orbit", miss[k4], 0., 20., "km", rel=False, src="Horizons", fit=True)
 if miss[-1] > 5 * miss[k4]:
     e = ART[-1, 1:4] - y[:3] / 1e3
     dv = ART[-1, 4:7] - y[3:] / 1e3
@@ -1013,7 +1070,8 @@ coast(cr3, 0, so(g), TN, 1e-10, 1e-10, h0=1e-3, hmax=0.01, out=o)
 dm = [nrm(q[1][:3] - np.array([1 - MU3, 0, 0])) * LU / 1e3 for q in o]
 _, st = coast(cr3, 0, so(g), TN, 1e-3 / LU, 1e-9 * TU / LU, h0=1e-3)
 print(f"  9:2 NRHO: x0 {g[0]:.6f} z0 {g[1]:.6f} vy0 {g[2]:.6f}, period {TN * TU / DAY:.3f} d, apoapsis {max(dm):.0f} km; Coast {st.ev} evals per revolution")
-case("ORB-V14", "9:2 near-rectilinear halo orbit, periapsis radius", min(dm), 3250., 0.05, "km", src="(unconfirmed)")
+case("ORB-V14a", "9:2 near-rectilinear halo orbit, periapsis radius", min(dm), 3500., 0.05, "km", src="NASA, 'about 3,500 km', flight ephemeris model")
+case("ORB-V14b", "9:2 near-rectilinear halo orbit, apoapsis radius", max(dm), 71000., 0.05, "km", src="NASA, 'about 71,000 km'")
 
 
 def half(x0, vy):
@@ -1158,7 +1216,7 @@ for it in range(4):
     line.append(f"{abs(aof(mk) - aof(Xt)):.3g} m, {nrm(yk[:3] - ys[:3]):.3g} m")
     Xk = Xk + (Xt - mk)
 print("  exit map, error in mean semi-major axis and in position for iterations 0 to 3: " + "; ".join(line))
-case("ORB-V17", "Coast to Campaign to Coast round trip, position", float(line[-1].split(", ")[1].split()[0]), 0., 10., "m", rel=False)
+case("ORB-V17", "Coast to Campaign to Coast round trip, position after the two specified repeats", float(line[2].split(", ")[1].split()[0]), 0., 10., "m", rel=False)
 
 # ================================================================ other analytic checks
 head("ORB-V18 to V22  relativity, eclipse, relative motion, low thrust, Hohmann")
@@ -1663,7 +1721,7 @@ r1, v1 = planet("EMB", jd(2020, 8, 10))
 y0 = np.concatenate([r1 * (1 + 0.02), v1 * 1.09])
 yr = dop_fixed(f_cr, 0, y0, 365.25 * DAY / 300, 300)      # reference: fixed 1.2-day steps
 yr2 = dop_fixed(f_cr, 0, y0, 365.25 * DAY / 200, 200)
-print(f"  reference run converged to {nrm(yr[:3] - yr2[:3]):.2g} m")
+print(f"  reference run converged to {nrm(yr[:3] - yr2[:3]):.2g} m, so errors below that are not resolved")
 for tol in (1., 1e-1, 1e-3):
     y, st = coast(f_cr, 0, y0, 365.25 * DAY, tol, gfun=grate(GM_S), h0=1e4)
     print(f"  tolerance {tol:g} m: error {nrm(y[:3] - yr[:3]):.3g} m after 1 year, {st.ns} steps, {st.ev} evaluations, mean step {365.25 / st.ns:.1f} d")
@@ -1683,6 +1741,7 @@ for N in (4, 8, 20, 30, 50, 100):
     print(f"  harmonics degree {N:3d}: about {28 * (N + 1) * (N + 2) // 2:6d} operations")
 
 head("Summary")
-bad = [i for i, ok in RESULTS if not ok]
-print(f"{len(RESULTS)} cases, {len(RESULTS) - len(bad)} PASS, {len(bad)} MISS {bad}")
+bad = [i for i, v in RESULTS if v == "MISS"]
+fits = [i for i, v in RESULTS if v == "FIT"]
+print(f"{len(RESULTS)} cases: {len(RESULTS) - len(bad) - len(fits)} PASS, {len(bad)} MISS {bad}, {len(fits)} FIT {fits}")
 print(f"run time {time.time() - START:.1f} s")

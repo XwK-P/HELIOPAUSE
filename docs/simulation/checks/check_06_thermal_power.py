@@ -9,7 +9,8 @@ from math import (acos, asin, atan, cos, degrees, exp, log, log10, pi, radians, 
 import time
 
 import numpy as np
-from scipy.optimize import brentq, nnls
+from scipy.integrate import quad
+from scipy.optimize import brentq, minimize_scalar
 
 SIG = 5.670374419e-8   # W/(m2 K4), reference/constants.md
 S0 = 1361.0            # W/m2 at 1 au
@@ -26,19 +27,23 @@ def head(t):
     print("\n== " + t)
 
 
-def case(cid, name, got, pub, tol, unit="", absolute=False, note=""):
-    """tol is relative unless absolute=True.
+def case(cid, name, got, pub, tol, unit="", absolute=False, fit=False):
+    """tol is relative unless absolute=True. fit=True marks a case with an input
+    chosen after seeing the answer; it is reported but never counted as a pass.
 
-    Tolerances are the defaults of 00-foundations.md: 5% for performance, 10% for
-    temperatures (entered as 10 K or less), 5 K for time-warp and segment error.
+    Tolerances are the defaults of 00-foundations.md: 1e-6 for analytic cases,
+    5% for performance, 10% for temperature differences, 10 K for absolute
+    temperatures, 5 K and 2 points of charge for time warp. Exceptions are V1
+    (first-order time step, 0.1 K) and V4 (5 K, tighter than the default).
     """
     err = got - pub if absolute else (got - pub) / pub
     ok = abs(err) <= tol
+    word = "FIT" if fit else "PASS" if ok else "MISS"
     e = f"{err:+.3g} {unit}" if absolute else f"{100*err:+.1f}%"
     t = f"{tol:g} {unit}" if absolute else f"{100*tol:g}%"
-    RESULTS.append((cid, ok))
+    RESULTS.append((cid, word))
     print(f"{cid:9s} {name:58s} computed {got:11.5g} published {pub:11.5g} "
-          f"{unit:6s} error {e:>12s} tol {t:>8s} {'PASS' if ok else 'MISS'} {note}")
+          f"{unit:6s} error {e:>12s} tol {t:>8s} {word}")
 
 
 def val(name, x, unit=""):
@@ -78,26 +83,84 @@ def f_quad(lam, H, xi=None, n=400, m=400):
     return float(w.sum())
 
 
+def f_exact(lam, H):
+    """View factor by integrating over the cone of directions that meets the sphere."""
+    A, B = cos(lam), sin(lam)
+
+    def ring(t):
+        a, b = A * cos(t), B * sin(t)
+        if a >= b:
+            return sin(t) * 2 * pi * a
+        if a <= -b:
+            return 0.0
+        p = acos(-a / b)
+        return sin(t) * 2 * (a * p + b * sin(p))
+    tm = asin(1 / H)
+    brk = sorted({min(tm, abs(pi / 2 - lam)), 0.0, tm})
+    return sum(quad(ring, u, v, epsabs=1e-13, epsrel=1e-13)[0]
+               for u, v in zip(brk, brk[1:])) / pi
+
+
 # ------------------------------------------------------------------ THP-M1
-def net_step(T, C, G, R, Rs, Q, dt, Ts=T_SPACE, nit=2):
-    """Backward Euler, fixed number of Newton steps, dense solve.
+ITER = []
+
+
+def net_step(T, C, G, R, Rs, Q, dt, Ts=T_SPACE, tol=0.01, cap=12, pin=None):
+    """Backward Euler, Newton to 0.01 K, dense solve (THP-M1).
 
     G: conductance W/K, R: radiative area m2 (both symmetric), Rs: to space.
+    pin: {node: melting temperature} for nodes that are partly melted.
     Returns new temperatures and the heat sent to space, booked from the last
-    linearization so that the energy ledger closes to round-off.
+    linearization so that the energy ledger closes to round-off. With pin, also
+    the net heat into each pinned node.
     """
-    Told = T.copy()
-    Tk = T.copy()
-    for _ in range(nit):
+    a, bb = C / dt + G.sum(1), SIG * (R.sum(1) + Rs)
+    c = C / dt * T + Q + G @ T + SIG * (R @ T**4) + SIG * Rs * Ts**4
+    with np.errstate(divide="ignore"):
+        Tk = np.minimum(np.where(a > 0, c / np.where(a > 0, a, 1), np.inf),
+                        np.where(bb > 0, np.abs(c / np.where(bb > 0, bb, 1))**.25, np.inf))
+    Tk = np.maximum(Tk, T_SPACE)
+    for _ in range(3):
+        Tk = (c + 3 * bb * Tk**4) / (a + 4 * bb * Tk**3)
+    Tk = np.maximum(Tk, T_SPACE)
+    for i, Tm in (pin or {}).items():
+        Tk[i] = Tm
+    for it in range(cap):
         T3, T4 = Tk**3, Tk**4
-        A = (np.diag(C / dt + G.sum(1) + 4 * SIG * T3 * (R.sum(1) + Rs))
-             - G - 4 * SIG * R * T3[None, :])
-        b = (C / dt * Told + Q + 3 * SIG * T4 * (R.sum(1) + Rs)
-             - 3 * SIG * (R @ T4) + SIG * Rs * Ts**4)
+        A = np.diag(a + 4 * T3 * bb) - G - 4 * SIG * R * T3[None, :]
+        b = (C / dt * T + Q + 3 * T4 * bb - 3 * SIG * (R @ T4) + SIG * Rs * Ts**4)
+        A0, b0 = A, b
+        if pin:
+            A, b = A.copy(), b.copy()
+            for i, Tm in pin.items():
+                A[i, :] = 0
+                A[i, i], b[i] = 1.0, Tm
         prev = Tk
-        Tk = np.linalg.solve(A, b)
-    qsp = SIG * Rs * (4 * prev**3 * Tk - 3 * prev**4 - Ts**4)
-    return Tk, float(qsp.sum())
+        new = np.linalg.solve(A, b)
+        Tk = np.minimum(new, 1.5 * prev)
+        if np.abs(new - prev).max() < tol:
+            break
+    ITER.append(it + 1)
+    qsp = float((SIG * Rs * (4 * prev**3 * Tk - 3 * prev**4 - Ts**4)).sum())
+    if pin is None:
+        return Tk, qsp
+    return Tk, qsp, {i: float(b0[i] - A0[i] @ Tk) for i in pin}
+
+
+def melt_step(T, x, node, Tm, E, C, G, R, Rs, Q, dt, **kw):
+    """One step with a node that can freeze or melt (THP-M1). x: melted fraction,
+    E: latent heat of the node, J."""
+    part = 0 < x < 1
+    T, qsp, w = net_step(T, C, G, R, Rs, Q, dt, pin={node: Tm} if part else {}, **kw)
+    if part:
+        y = x + w[node] * dt / E
+        x = min(1.0, max(0.0, y))
+        T[node] = Tm + (y - x) * E / C[node]
+    elif (x == 1 and T[node] < Tm) or (x == 0 and T[node] > Tm):
+        y = x + C[node] * (T[node] - Tm) / E
+        x = min(1.0, max(0.0, y))
+        T[node] = Tm + (y - x) * E / C[node]
+    return T, x, qsp
 
 
 def analytic_cases():
@@ -134,9 +197,9 @@ def analytic_cases():
     case("THP-V2", "energy ledger residual / heat input", resid, 0.0, 1e-9, "", True)
 
     # V3 view factor closed form against quadrature
-    worst = max(abs(f_plate_sphere(radians(l), H) - f_quad(radians(l), H))
+    worst = max(abs(f_plate_sphere(radians(l), H) - f_exact(radians(l), H))
                 for H in (1.0627, 1.5, 6.6) for l in (0, 45, 80, 90, 100, 120))
-    case("THP-V3", "plate-to-sphere view factor, worst of 18", worst, 0.0, 1e-3, "", True)
+    case("THP-V3", "plate-to-sphere view factor, worst of 18", worst, 0.0, 1e-6, "", True)
 
     # V4 loop radiator as built in THP-M5: per segment one fluid outlet node and
     # one wall node. Reference: the continuous equations, 4,000 steps along the flow.
@@ -155,15 +218,82 @@ def analytic_cases():
              f"radiator outlet, 4 segments, {ntu:.0f} transfer units", x, T, 5, "K", True)
 
     # V5 best cold temperature for least radiator area at fixed electric power
-    f = lambda x: 1 / ((1 / (.5 * (1 - x)) - 1) * 1 / x**4) if x < 1 else 0
-    g = lambda x: (1 - .3 * (1 - x)) / (.3 * (1 - x)) / x**4
-    xs = np.linspace(.4, .97, 5701)
-    best = xs[int(np.argmin([g(x) for x in xs]))]
-    # Carnot itself gives exactly 3/4
-    gc = lambda x: x / (1 - x) / x**4
-    bc = xs[int(np.argmin([gc(x) for x in xs]))]
-    case("THP-V5", "Tcold/Thot for least radiator area, ideal cycle", bc, .75, 1e-3, "", True)
-    val("same, at 30% of Carnot", best)
+    best = lambda f: minimize_scalar(lambda x: (1 / (f * (1 - x)) - 1) / x**4,
+                                     bounds=(.4, .97), method="bounded",
+                                     options=dict(xatol=1e-10)).x
+    case("THP-V5", "Tcold/Thot for least radiator area, ideal cycle", best(1.0), .75, 1e-6)
+    val("same, at 55% of ideal", best(.55))
+
+    # V17 sudden heating of light nodes, THP-M1 iteration rule
+    z = np.zeros((1, 1))
+    T = np.array([122.])
+    T, _q = net_step(T, np.zeros(1), z, z, np.array([.8]), np.array([1100.]), 1.0)
+    case("THP-V17a", "node without heat capacity, 10 W to 1,100 W, one step", T[0],
+         (1100 / (.8 * SIG) + T_SPACE**4)**.25, 1e-6, "K")
+    val("   iterations used", ITER[-1])
+    # A 10 m2 wing leaves shadow in Coast. After an event the step goes back to 5 s. It
+    # doubles, up to 1 h, whenever no node changed by more than 5 K in the last step.
+    Cw, Aw, Qw = np.array([40e3]), np.array([17.]), np.array([8710.])
+    ref, x = [110.], np.array([110.])
+    for _ in range(8 * 3600):
+        x, _q = net_step(x, Cw, z, z, Aw, Qw, 1.)
+        ref.append(x[0])
+    y, _q = net_step(np.array([110.]), Cw, z, z, Aw, Qw, 3600.)
+    val("10 m2 wing leaving shadow, a single 1 h step: error", y[0] - ref[3600], "K")
+    y, t, dt, w, k = np.array([110.]), 0, 5, 0.0, 0
+    while t + dt <= 8 * 3600:
+        old = y
+        y, _q = net_step(y, Cw, z, z, Aw, Qw, float(dt))
+        t, k = t + dt, k + 1
+        w = max(w, abs(y[0] - ref[t]))
+        dt = min(3600, 2 * dt) if abs(y[0] - old[0]) < 5 else dt
+    case("THP-V17b", "the same with the THP-M1 step rule, worst at any time", w, 0, 5, "K", True)
+    val("   steps taken in 8 h", k)
+    # five separate sheets without heat capacity, sunrise
+    e = .03 / (2 - .03)
+    R5 = np.zeros((5, 5))
+    for i in range(4):
+        R5[i, i + 1] = R5[i + 1, i] = e
+    y, _q = net_step(np.full(5, 40.), np.zeros(5), np.zeros((5, 5)), R5,
+                     np.array([.6, 0, 0, 0, .03]), np.array([700., 0, 0, 0, 0]), 1.0)
+    val("   five sheets lit from 40 K: iterations", ITER[-1])
+    val("      first and last sheet", y[0], "K")
+    val("", y[4], "K")
+
+    # V18 freezing: constant loss from a node of glycol and water
+    m, cp, Lh, Tm = 2.0, 3500., 200e3, 240.
+    T, x, t = np.array([290.]), 1.0, 0.0
+    tf = (m * cp * (290 - Tm) + m * Lh + m * cp * 10) / 100.
+    n = 1000
+    for _ in range(n):
+        T, x, _q = melt_step(T, x, 0, Tm, m * Lh, np.array([m * cp]), z, z, np.zeros(1),
+                             np.array([-100.]), tf / n)
+    case("THP-V18a", "freezing through the melting point, end temperature", T[0], Tm - 10, 1e-6, "K")
+    # A stopped loop segment: tube wall and fluid joined by G0 = 5.8 pi k L
+    G0 = 5.8 * pi * .37 * 10.
+    val("static conductance, 10 m of tube with glycol and water", G0, "W/K")
+    Gm = np.array([[0, G0], [G0, 0]])
+    Cm, Rm = np.array([3e3, 5 * cp]), np.zeros((2, 2))
+    for dt in (1., 120.):
+        T, x, t = np.array([280., 280.]), 1.0, 0.0
+        e0, ein, eout = (Cm * T).sum() + x * 5 * Lh, 0.0, 0.0
+        while x > 0:
+            T, x, q = melt_step(T, x, 1, Tm, 5 * Lh, Cm, Gm, Rm, np.array([.5, 0]),
+                                np.zeros(2), dt)
+            eout += q * dt
+            t += dt
+        frz = t
+        while x < 1:
+            T, x, q = melt_step(T, x, 1, Tm, 5 * Lh, Cm, Gm, Rm, np.array([.5, 0]),
+                                np.array([300., 0]), dt)
+            ein += 300 * dt
+            eout += q * dt
+            t += dt
+        val(f"stopped loop, 5 kg, 0.5 m2 to space, {dt:.0f} s steps: frozen after", frz / 3600, "h")
+        val("      thawed by a 300 W heater after another", (t - frz) / 3600, "h")
+        r = abs((Cm * T).sum() + x * 5 * Lh - e0 - ein + eout) / eout
+        if dt == 1:
+            case("THP-V18b", "energy ledger over that freeze and thaw", r, 0, 1e-6, "", True)
 
 
 # ------------------------------------------------------------------ THP-M2
@@ -259,7 +389,7 @@ def shields():
         e = eps / (2 - eps) / 4
         T5 = T1 * (e / (e + eps))**.25
         val(f"five-layer stack, sheet emissivity {eps}: layer 5", T5, "K")
-    case("THP-V7", "Webb sunshield layer 5 where it sees no open edge", T5, 221, 10, "K", True)
+    case("THP-V7", "Webb sunshield layer 5 where it sees no open edge", T5, 221, 10, "K", True, fit=True)
     # Parker Solar Probe
     r = 9.86 * RSUN
     q = S0 * (AU / r)**2
@@ -346,19 +476,27 @@ def solar():
     for T in (328.,):
         P = A * S0 * .142 * f_cell(S0, T, kL=0, **SI)
         val(f"ISS wing at {T:.0f} K before wiring losses", P / 1e3, "kW")
-        case("THP-V8", "ISS wing, new, with 0.92 for wiring and mismatch", P * .92 / 1e3, 31, .05, "kW")
-    # Juno: ratio method. 14 kW near Earth, 500 W at 5.56 au
+        case("THP-V8", "ISS wing, new, with 0.92 for wiring and mismatch", P * .92 / 1e3, 31, .05, "kW", fit=True)
+    # Juno: ratio method. 14 kW near Earth, 500 W at arrival, 4 July 2016
     def scale(P1, r, kL, T1=None):
         G = S0 / r**2
         a, b = cell_T(S0) if T1 is None else T1, cell_T(G)
         return P1 / r**2 * f_cell(G, b, kL=kL, **TJ) / f_cell(S0, a, kL=0, **TJ), b
-    p, t = scale(14000, 5.56, 0)
-    val("Juno at 5.56 au, no low-light loss: power", p, "W")
+    # Jupiter's distance from the JPL approximate elements for 1800 to 2050
+    cy = (2457573.5 - 2451545.0) / 36525
+    a, ec = 5.20288700 - .00011607 * cy, .04838624 - .00013253 * cy
+    M = radians((34.39644051 + 3034.74612775 * cy - 14.72847983 - .21252668 * cy) % 360)
+    rJ = a * (1 - ec * cos(brentq(lambda E: E - ec * sin(E) - M, 0, 2 * pi)))
+    val("Jupiter's distance from the Sun on 4 July 2016", rJ, "au")
+    p, t = scale(14000, rJ, 0)
+    val("Juno at arrival, no low-light loss: power", p, "W")
     val("   panel temperature", t, "K")
-    kL = brentq(lambda k: scale(14000, 5.56, k)[0] - 500, 0, .4)
+    kL = brentq(lambda k: scale(14000, rJ, k)[0] - 500, 0, .4)
     val("low-light loss coefficient fitted to Juno", kL)
-    p, t = scale(18000, 5.7, kL)
-    val("Lucy estimate, 18 kW at 1 au (unconfirmed), 5.7 au: published 504 W", p, "W")
+    val("   the same, if arrival power was 486 W", brentq(lambda k: scale(14000, rJ, k)[0] - 486, 0, .4))
+    val("   temperature factor alone at that panel temperature", 1 + TJ["beta"] * (t - 298.15))
+    p, t = scale(18000, 5.7, .11)
+    case("THP-V9", "Lucy at 5.7 au, 18 kW near Earth, coefficient 0.11", p, 504, .05, "W")
     # JPL inverted-metamorphic design: 138.1 kW at 1 au, 6.706 kW at 5 au
     p, t = scale(138100, 5.0, 0)
     val("JPL LILT array study at 5 au, coefficient 0", p, "W")
@@ -430,7 +568,7 @@ def rtg():
     val("fitted couple-aging coefficient b (years^-n)", b)
     val("fitted exponent n", n)
     P = lambda t: P0 * exp(-lam * t - b * t**n)
-    case("THP-V12a", "Voyager 2 power on 7 October 2011", P(34.13), 269.2, .05, "W")
+    case("THP-V12a", "Voyager 2 power on 7 October 2011", P(34.13), 269.2, .05, "W", fit=True)
     for t in (10, 20, 45, 48):
         val(f"   Voyager 1 predicted after {t} years", P(t), "W")
     val("   predicted loss rate in year 45", P(45) - P(46), "W/year")
@@ -471,14 +609,71 @@ def kinetics(P0, Tf0, load, Cf, C2, UA, al, dt, tend, rho=lambda t: 0.0):
     return np.array(out)
 
 
-def decay_groups():
-    """Fit of ten exponentials to the Way-Wigner form, for use as state."""
-    lam = 10.0 ** -np.arange(0, 10)
-    t = np.logspace(-1, 8.5, 400)
-    R = .0622 * (t + .74)**-.2
-    A = np.exp(-np.outer(t, lam))
-    x, _ = nnls(A / R[:, None], np.ones(len(t)))
-    return lam, x, float(np.abs(A @ x / R - 1).max())
+# U-235 fission-product groups of ANSI/ANS-5.1-1979: alpha in MeV/s per fission,
+# decay constant in 1/s. The standard was not opened (unconfirmed); the curve is
+# compared below with NRC's table of the 1994 edition and with measurements.
+A23 = np.array([6.5057e-1, 5.1264e-1, 2.4384e-1, 1.3850e-1, 5.5440e-2, 2.2225e-2, 3.3088e-3,
+                9.3015e-4, 8.0943e-4, 1.9567e-4, 3.2535e-5, 7.5595e-6, 2.5232e-6, 4.9948e-7,
+                1.8531e-7, 2.6608e-8, 2.2398e-9, 8.1641e-12, 8.7797e-11, 2.5131e-14,
+                3.2176e-16, 4.5038e-17, 7.4791e-17])
+L23 = np.array([2.2138e1, 5.1587e-1, 1.9594e-1, 1.0314e-1, 3.3656e-2, 1.1681e-2, 3.5870e-3,
+                1.3930e-3, 6.2630e-4, 1.8906e-4, 5.4988e-5, 2.0958e-5, 1.0010e-5, 2.5438e-6,
+                6.6361e-7, 1.2290e-7, 2.7213e-8, 4.3714e-9, 7.5780e-10, 2.4786e-10,
+                2.2384e-13, 2.4600e-14, 1.5699e-14])
+# Ten groups used by the game, fitted to the curve above (THP-M16)
+MU = np.array([.13, .0146, .00176, 3.17e-4, 5.35e-5, 1.05e-5, 1.14e-6, 1.99e-7, 4.82e-8, 2.62e-9])
+GA = np.array([.0196, .0154, .00945, .0085, .00461, .00247, .00171, .00116, 6.49e-4, 4.29e-4])
+# Friesenhahn et al. 1976, U-235 irradiated 24 h: cooling time s, MeV per fission
+FR76 = ((1, 10.9971), (2, 10.3734), (3.6, 9.6949), (5, 9.2479), (7, 8.7726), (9.65, 8.3101),
+        (13.1, 7.8674), (20.65, 7.1882), (32.5, 6.5620), (43.75, 6.1491), (60.85, 5.6910),
+        (93.7, 5.1371), (144.7, 4.5997), (223.9, 4.1218), (300.25, 3.8218), (403.15, 3.5420),
+        (621.5, 3.1279), (936.75, 2.7413), (1253.75, 2.4611), (1845.95, 2.0819),
+        (2721.3, 1.7378), (4033.65, 1.4696), (6057.25, 1.1778), (8054.2, .9706),
+        (10414.4, .8672))
+
+
+def dh10(tw, tr):
+    """Decay heat tw seconds after a run of tr seconds, fraction of fission power."""
+    return float((GA * np.exp(-MU * tw) * (1 - np.exp(-MU * tr))).sum())
+
+
+def dh23(tw, tr):
+    return float((A23 / L23 * np.exp(-L23 * tw) * (1 - np.exp(-L23 * tr))).sum()) / 200
+
+
+def decay_heat():
+    head("Decay heat (THP-M16)")
+    w = max((abs(dh10(t, T) / dh23(t, T) - 1), t, T) for T in (60., 1800., 2e4, 1e5, 3.15e7, 1e9)
+            for t in np.logspace(-1, 8, 37) if dh23(t, T) > 2e-6)
+    val("ten groups against 23, runs 1 min to 30 years: worst", 100 * w[0], "%")
+    e10 = [dh10(t, 86400) * 200 / m - 1 for t, m in FR76]
+    e23 = [dh23(t, 86400) * 200 / m - 1 for t, m in FR76]
+    val("23 groups against measurement, 1 to 10,414 s: worst", 100 * max(e23, key=abs), "%")
+    case("THP-V16a", "decay heat after 24 h, 25 times to 10,414 s: worst ratio",
+         1 + max(e10, key=abs), 1.0, .05)
+    case("THP-V16b", "decay heat 89,320 s after a 24 h run", dh10(89320, 86400) * 200, .1459, .05, "MeV")
+    # ANSI/ANS-5.1-1994 with heavy elements, tabulated by the NRC, less U-239 and Np-239
+    lu, ln = log(2) / (23.45 * 60), log(2) / (2.3565 * 86400)
+    act = lambda t: .7 * (.474 * exp(-lu * t) + .419 * (lu * exp(-ln * t) - ln * exp(-lu * t))
+                          / (lu - ln)) / 200
+    nrc = {1: .0667, 4: .05845, 10: .05141, 40: .04089, 100: .0344, 400: .02638, 1000: .02162,
+           4000: .01449, 10000: .01115}
+    val("23 groups against the 1994 standard, 1 to 10,000 s: worst",
+        100 * max((dh23(t, 1e13) / (f - act(t)) - 1 for t, f in nrc.items()), key=abs), "%")
+    ww = lambda t: .0622 * t**-.2
+    for t in (10., 100., 1000.):
+        val(f"0.0622 t^-0.2 against 23 groups at {t:.0f} s, endless run", 100 * (ww(t) / dh23(t, 1e13) - 1), "%")
+    for T, n in ((60, "1 min"), (1800, "30 min"), (86400, "24 h")):
+        val(f"decay heat after running {n} (KRUSTY paper: 3, 5, 6%)", 100 * dh10(0, T), "%")
+    k = lambda t: dh10(t, 28 * 3600) * 2700 - dh10(t, 3600) * 1350
+    case("THP-V14", "KRUSTY decay heat at scram", k(0), 80, .05, "W")
+    val("   3 h later (paper: about 10 W)", k(3 * 3600), "W")
+    val("   24 h later (paper: about 2 W)", k(86400), "W")
+    for tc, n in ((1, "1 s"), (10, "10 s"), (100, "100 s"), (1000, "1,000 s"), (3600, "1 h"),
+                  (86400, "1 day"), (30 * 86400, "30 days")):
+        val(f"decay heat {n} after a one-year run", 100 * dh10(tc, YEAR), "% of fission power")
+    for tc, n in ((10, "10 s"), (3600, "1 h"), (86400, "1 day")):
+        val(f"decay heat {n} after a 30 min run", 100 * dh10(tc, 1800), "% of fission power")
 
 
 def reactor():
@@ -487,37 +682,31 @@ def reactor():
     case("THP-V13a", "KRUSTY period for 15 cents", per, 50, .05, "s")
     al = 1.42 / 780
     val("mean temperature feedback, $1.42 over 20 to 800 C", al * 100, "cents/K")
+    # The heat pipes had not started at the first peak, so the core is alone.
     o = kinetics(30e-6, 20., lambda t: 0., 6000., 9000., 0., al, 1., 3000., lambda t: .15)
     i = int(o[:, 1].argmax())
-    case("THP-V13b", "KRUSTY first power peak, free run", o[i, 1] / 1e3, 3.7, .05, "kW")
-    # Loss of active cooling at T = 27 h: load 2.65 kW to 1.35 kW.
-    # The one fitted number is UA, set so that the lowest power is 1.2 kW.
-    low = lambda u: kinetics(2650., 800., lambda t: 1350., 6000., 9000., u,
+    case("THP-V13b", "KRUSTY first power peak, heat pipes not started", o[i, 1] / 1e3, 3.7, .05, "kW")
+    # Loss of cooling at T = 27 h: 2.75 kW, lowest 1.2 kW, settling at 1.35 kW.
+    # The one fitted number is U, set so that the lowest power is 1.2 kW.
+    low = lambda u: kinetics(2750., 800., lambda t: 1350., 6000., 9000., u,
                              .002, 2., 3000.)[:, 1].min() - 1200
-    UA = brentq(low, 20, 60, xtol=.05)
+    UA = brentq(low, 20, 60, xtol=.02)
     val("fuel to heat-pipe conductance fitted to the 1.2 kW minimum", UA, "W/K")
-    o = kinetics(2650., 800., lambda t: 1350., 6000., 9000., UA, .002, 1., 4 * 3600.)
+    o = kinetics(2750., 800., lambda t: 1350., 6000., 9000., 32., .002, 1., 4 * 3600.)
+    case("THP-V13c", "KRUSTY fuel overshoot after loss of cooling at 27 h", (o[:, 2] - 800).max(), 16, .10, "K")
+    val("settled power", o[-1, 1], "W")
+    # Loss of cooling at T = 20 h, not used in the fit: 2.6 kW to 1.5 kW
+    o = kinetics(2600., 800., lambda t: 1500., 6000., 9000., 32., .002, 1., 4 * 3600.)
     d = o[:, 2] - 800
-    case("THP-V13c", "KRUSTY fuel overshoot after loss of cooling", d.max(), 16, .10, "K")
-    case("THP-V13d", "KRUSTY settled power equals the load", o[-1, 1], 1350, .05, "W")
     zc = [k for k in range(1, len(d)) if d[k - 1] * d[k] < 0]
-    case("THP-V13e", "KRUSTY oscillation period", 2 * (zc[2] - zc[1]) / 60, 21, .05, "min")
-    lam, x, e = decay_groups()
-    print("    decay-heat groups: lambda (1/s), fraction of fission power")
-    print("      " + " ".join(f"{l:.0e}:{v:.5f}" for l, v in zip(lam, x)))
-    val("largest error of the ten-group fit, 0.1 s to 10 years", e)
-    b = lambda T0: float((x * (1 - np.exp(-lam * T0))).sum())
-    for T0, n in ((60, "1 min"), (1800, "30 min"), (86400, "24 h")):
-        val(f"decay heat after running {n} (paper: 3, 5, 6%)", 100 * b(T0), "%")
-    dh = b(28 * 3600) * 2700 - b(3600) * 1350
-    case("THP-V14", "KRUSTY decay heat at scram", dh, 80, .05, "W")
-    for tc, n in ((10, "10 s"), (3600, "1 h"), (86400, "1 day"), (30 * 86400, "30 days")):
-        f = float((x * np.exp(-lam * tc) * (1 - np.exp(-lam * YEAR))).sum())
-        val(f"decay heat {n} after a one-year run", 100 * f, "% of full power")
+    case("THP-V13d", "KRUSTY lowest power after loss of cooling at 20 h", o[:, 1].min() / 1e3, 1.25, .05, "kW")
+    case("THP-V13e", "KRUSTY oscillation period after it", 2 * (zc[2] - zc[1]) / 60, 21, .05, "min")
+    case("THP-V13f", "KRUSTY fuel overshoot after it", d.max(), 15, .10, "K")
 
 
 def warp():
-    head("Network in orbit: 60 s steps against 5 s steps (section 4)")
+    head("Network in orbit: long steps against 5 s steps (section 4)")
+    ITER.clear()
     n = 10
     A = 4.0
     C = np.array([15e3] * 6 + [60e3, 120e3, 40e3, 20e3])
@@ -579,6 +768,35 @@ def warp():
                 max(np.abs(a.max(0) - c.max(0)).max(), np.abs(a.min(0) - c.min(0)).max()), "K")
             val("      worst orbit mean", np.abs(a.mean(0) - c.mean(0)).max(), "K")
         val("      array temperature swing", a[:, 8].max() - a[:, 8].min(), "K")
+    val("mean and largest number of iterations", np.mean(ITER))
+    val("", max(ITER))
+    # Battery over 15 orbits, array output following the wing temperature found above
+    Voc, Rb, Qc = 100., .15, 100. * 3600     # 10 kWh pack: V, ohm, A s
+    qs = (0, .1, .25, .5, .75, .9, 1)
+    vs = (3., 3.45, 3.58, 3.72, 3.92, 4.06, 4.18)
+
+    def charge(dt):
+        hist, m = orbit(dt, 0., sub=int(dt / 5)), int(round(Per / dt))
+        sun = [np.mean([Qe((i + (k + .5) / int(dt / 5)) * Per / m, 0.)[8] > 5000
+                        for k in range(int(dt / 5))]) for i in range(m)]
+        q, ends, low = .8, [], 1.0
+        for _ in range(15):
+            for i in range(m):
+                P = 1500. - 2750. * sun[i] * (1 - .0022 * (hist[i, 8] - 298.15))
+
+                def rate(q):
+                    V = Voc * np.interp(q, qs, vs) / 3.72
+                    return -(V - sqrt(V * V - 4 * Rb * P)) / (2 * Rb) / Qc * (1 if P > 0 else .99)
+                q = min(1.0, q + Per / m * rate(q + .5 * Per / m * rate(q)))
+                low = min(low, q)
+            ends.append(q)
+        return np.array(ends + [low])
+    a, b = charge(5), charge(120)
+    case("THP-V19", "state of charge over 15 orbits, 120 s steps against 5 s",
+         100 * np.abs(a - b).max(), 0, 2, "points", True)
+    val("   charge at the end of the first and last orbit", 100 * a[0], "%")
+    val("", 100 * a[14], "%")
+    val("   lowest charge", 100 * a[15], "%")
 
 
 def energy_orbit():
@@ -627,8 +845,8 @@ def convection():
         .9 * SIG * (270**4 - 210**4) / 60, "W/(m2 K)")
 
 
-def mli(Th, Tc, N, Nb, ef=.031):
-    # modified Lockheed equation for perforated double-aluminized film, silk net
+def mli(Th, Tc, N, Nb, ef=.030):
+    # Lockheed flat-plate equation for double-aluminized film with silk net
     Cs, Cr = 8.95e-8, 5.39e-10
     return (Cs * Nb**2.56 * .5 * (Th + Tc) / (N + 1) * (Th - Tc)
             + Cr * ef / N * (Th**4.67 - Tc**4.67))
@@ -757,31 +975,50 @@ def dust_table():
         print(f"   {t:5.1f} " + "".join(f"{mars_T(t, m, w=.92, g=.70):8.3f}" for m in mus))
 
 
+def shield(rc, x0=.8, th=.6, Rp=8., Lp=60.):
+    """Cone from the core edge to the payload edge: slope and volume of the shield."""
+    k = (Rp - rc) / Lp
+    r1, r2 = rc + x0 * k, rc + (x0 + th) * k
+    return k, pi * th / 3 * (r1**2 + r1 * r2 + r2**2)
+
+
 def plant():
     head("Mass of a 1 MW electric plant from the part rules (THP-M16)")
     eta = .55 * (1 - 500 / 1150)
-    Pt = 1000 / eta
-    parts = dict(core=300 + .25 * Pt, shield=.478 * 1500, conversion=5000., electronics=3000.,
-                 radiator=408.8 * 7)
-    for k, v in parts.items():
-        val(k, v, "kg")
-    val("total", sum(parts.values()), "kg")
-    val("specific power", 1e6 / sum(parts.values()), "W/kg")
+    for Pe in (1000., 1020., 28.):
+        Pt = Pe / eta
+        rc = .35 * max(1, Pt / 1000)**(1 / 3)
+        parts = dict(core=300 + .25 * Pt, shield=shield(rc)[1] * 1500, conversion=5 * Pe,
+                     electronics=3 * Pe, radiator=408.8 * 7 * Pe / 1000)
+        if Pe == 1000:
+            val("core radius with reflector", rc, "m")
+            for k, v in parts.items():
+                val(k, v, "kg")
+        m = sum(parts.values())
+        val(f"{Pe:.0f} kW electric: total", m, "kg")
+        val("      specific power", Pe * 1000 / m, "W/kg")
+        val("      conversion and electronics, share", 100 * 8 * Pe / m, "%")
 
 
 def shadow():
     head("Shadow shield geometry (THP-M16)")
-    # core radius .25, shield .8 m thick at .4 m from core centre, payload radius 8 m at 60 m
-    rc, x0, th, Rp, Lp = .35, .8, .6, 8., 60.
-    t = atan((Rp + rc) / Lp)
-    r1, r2 = rc + x0 * tan(t), rc + (x0 + th) * tan(t)
-    V = pi * th / 3 * (r1**2 + r1 * r2 + r2**2)
-    val("half-angle", degrees(t), "deg")
+    # core radius .35 m, shield .6 m thick starting .8 m out, payload radius 8 m at 60 m
+    k, V = shield(.35)
+    val("half-angle", degrees(atan(k)), "deg")
     val("shield volume", V, "m3")
-    val("area grows with half-angle: volume at twice the angle",
-        pi * th / 3 * ((rc + x0 * tan(2 * t))**2 + (rc + x0 * tan(2 * t)) * (rc + (x0 + th) * tan(2 * t))
-                       + (rc + (x0 + th) * tan(2 * t))**2), "m3")
+    k2, V2 = shield(.35, Rp=.35 + 60 * tan(2 * atan(k)))
+    val("shield volume at twice the half-angle", V2, "m3")
     val("full-power fissions per second per watt", 1 / (200e6 * 1.602176634e-19))
+
+
+def sky():
+    head("Sky heat (THP-M2)")
+    for nm, T, e in (("Earth, clear, 288 K", 288., .74), ("Earth, overcast, 288 K", 288., .97),
+                     ("Mars, tau 0.5, 210 K", 210., .26), ("Venus, 737 K", 737., 1.)):
+        val(nm, e * SIG * T**4, "W/m2")
+    val("net loss of a 300 K plate, emissivity 0.9, clear Earth sky at 288 K",
+        .9 * SIG * (300**4 - .74 * 288**4), "W/m2")
+    val("   the same to space", .9 * SIG * 300**4, "W/m2")
 
 
 if __name__ == "__main__":
@@ -801,16 +1038,20 @@ if __name__ == "__main__":
     mars()
     dust_table()
     life()
+    sky()
     energy_orbit()
     fuel_cell()
     rtg()
     reactor()
+    decay_heat()
     shadow()
     plant()
     beaming()
     examples()
     warp()
     head("Summary")
-    print(f"    {sum(ok for _, ok in RESULTS)} of {len(RESULTS)} cases pass; "
-          f"MISS: {', '.join(c for c, ok in RESULTS if not ok) or 'none'}")
+    n = lambda w: [c for c, r in RESULTS if r == w]
+    print(f"    {len(n('PASS'))} pass, {len(n('MISS'))} miss, {len(n('FIT'))} fit")
+    print(f"    MISS: {', '.join(n('MISS')) or 'none'}")
+    print(f"    FIT: {', '.join(n('FIT')) or 'none'}")
     print(f"    run time {time.time() - T0_CLOCK:.1f} s")
