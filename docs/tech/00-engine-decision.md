@@ -10,7 +10,7 @@ Status: recommendation, waiting for Puyang, 2026-12-25
 |---|---|---|
 | Picture on day one | Behind. Good materials, shadows and an atmosphere that works from space. No ready-made clouds, terrain or film-grade lighting | The best there is, on Windows |
 | Picture in the long run | As good as what we build. Space suits us: one sun, few objects, real data | Better for launch sites and bases. In space, close to even, because most of the planet is ours to build either way |
-| Can agents check a picture is correct? | Yes, on their own machines: small stills, seconds each | Only on a rented machine with a graphics card, or on a Mac |
+| Can agents check a picture is correct? | Yes, on their own machines: small stills, seconds each | Probably only on a rented machine with a graphics card, or on a Mac. We haven't tried (section 2) |
 | Can agents judge beauty, motion and speed? | No. That needs a graphics card and a person | No. The same |
 | Files agents work with | All text | Many are binary, and Epic said in March 2026 that it isn't planning a text form ([Epic staff](https://forums.unrealengine.com/t/saving-unreal-binary-file-assets-as-json-files/2713940)). Its C++ code is text |
 | Tools for agents | Bevy's released remote control can't yet send input or take pictures, so we write that | An official, experimental [tool](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor) lets agents drive the editor and a finished game |
@@ -70,11 +70,11 @@ Others we ruled out:
 | | Bevy | Unreal |
 |---|---|---|
 | License at $10 million lifetime revenue | $0 | $450,000 at the standard 5% of the $9 million above the first million, before the store's share. $315,000 if the game qualified for [Epic's 3.5% rate](https://www.unrealengine.com/news/whats-changing-in-the-unreal-engine-eula-with-5-9); we haven't checked what that requires |
-| A machine with a graphics card | $0.55 to $3.12 an hour, needed for looks and speed. We guess 10 to 40 hours a month, so $6 to $125 | The same price, needed for every picture. Five machines for 8 hours on 22 days: about $480 to $2,750 a month |
+| A machine with a graphics card | $0.55 to $3.12 an hour, needed for looks and speed. We guess 10 to 40 hours a month, so $6 to $125 | The same price, and probably needed for every picture. Five machines for 8 hours on 22 days: about $480 to $2,750 a month |
 | Work the other choice wouldn't need | Clouds, effects, advanced lighting, dense geometry, sound engine, HDR output, Mac upscaling, tools for looking at a scene. We guess 30,000 to 60,000 lines of code | A bridge between Rust and Unreal, and keeping its physics and world system out of the way. We guess a few thousand lines |
-| AI usage | The largest cost under either choice, and we can't estimate it yet. The nine-day Unreal project above used $6,528 of AI at list price. X-01 and X-05 will measure ours | Same |
+| AI usage | The largest cost under either choice, and we can't estimate it yet. The two Unreal projects above used $6,528 (nine days) and about $14,700 (44 hours, one level) of AI at list price. The nine-day project's author actually paid $1,120, a rented PC included, by using subscriptions. X-01 and X-05 will measure ours | Same |
 
-The low machine price is what that project paid for its cloud PC; the high one is [GitHub's](https://raw.githubusercontent.com/github/docs/main/content/billing/reference/actions-runner-pricing.md). Unreal's full Linux editor takes about 70 GB, by one [user's report](https://forums.unrealengine.com/t/storage-required-to-install-unreal-engine-5-8-1/2740177), and doesn't fit the cloud machines we have now.
+The low machine price is our own division of the roughly $120 that the nine-day project paid for its cloud PC, so the real hourly price may have been higher. The high one is [GitHub's](https://raw.githubusercontent.com/github/docs/main/content/billing/reference/actions-runner-pricing.md) for Linux; its Windows machine with a graphics card costs $6.12 an hour. Unreal's full Linux editor takes about 70 GB, by one [user's report](https://forums.unrealengine.com/t/storage-required-to-install-unreal-engine-5-8-1/2740177), and doesn't fit the cloud machines we have now.
 
 **This plan can fail in two ways.** The bigger risk is that the picture never gets good enough: the judge who argued against us expected "a correct, tested game that looks amateur" ([their reasons](evidence/engine-judges.md)). The other is that a good picture takes too long: agents spend their effort rebuilding what Unreal ships, and the game itself waits. So we count it. If drawing and interface work takes more than half of all work between two milestones, the engine decision reopens ([09](09-risks-and-first-experiments.md), section 4).
 

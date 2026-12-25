@@ -143,7 +143,7 @@ Our estimates, for 5,000 flights, 50 sites and 300 vehicles of 250 components. A
 | SQLite overhead | 6%, measured here | 5 |
 | **Total** | | **96** |
 
-That is at the target, with no room to spare: the file passes 100 MB if a vehicle needs more than about 34 kB. The first remedy is to leave gates out of the cloud copy, which saves about 30 MB.
+That is at the target, with no room to spare: the file passes 100 MB if a vehicle needs more than about 34 kB. A file closed in the middle of a flight also holds that flight's band (section 3), which takes it to about 105 MB until the flight ends. The first remedy is to leave gates out of the cloud copy, which saves about 30 MB.
 
 The open file is larger. Two more autosaves and results for coming flights bring it to about 125 MB. Full recordings of 400 notable flights add about 220 MB, and all gates, with fifty flights under way, about 810 MB, so it can pass 1 GB. A named save is about the size of the closed file. A bookmark leaves out gates and recordings and is about 55 MB. Commands need little room, because they are kept only back to the older autosave.
 
@@ -154,8 +154,8 @@ We count nothing for compression. It removed 17% from random test values, a wors
 Full-rate telemetry is never stored: 500 channels at 10 Hz and 4 bytes would be 72 MB an hour. The limits below are our choices.
 
 - **Traces keep shape, not samples.** A point is stored only when a straight line between its neighbors would miss by more than 0.25% of the instrument's range, or 0.1% in a recording. Extremes are exact.
-- **Allowances are fixed:** 20 kB for a notable flight (a first, a failure, flown by hand, or pinned) and 12 kB for the service life of a vehicle or site. When one is full, the tolerance of its older half doubles. At the 8 MB cap, the oldest flights are thinned.
-- **What a routine flight keeps:** its row, its peaks, the conditions it demonstrated, and every event the World still names as the last cause of something, with that event's chain of parents. The rest is dropped once the result is accepted.
+- **Allowances are fixed:** 20 kB for a notable flight (a first, a failure, flown by hand, or pinned), the predicted trace and band at each gate included, and 12 kB for the service life of a vehicle or site. When one is full, the tolerance of its older half doubles. At the 8 MB cap, the oldest flights are thinned.
+- **What a routine flight keeps:** its row, each Call and its gap, each lifted guard, its peaks, the conditions it demonstrated, and every event the World still names as the last cause of something, with that event's chain of parents. The rest is dropped once the result is accepted.
 - **What a notable flight keeps:** also its full record, as a recording (section 10). The 10 MB cap on recordings applies to the closed copy. On this computer all are kept.
 - **Repeated events are counted** on one row. One KSP2 save held about 1.7 million log entries, [33 of them unique](https://forum.kerbalspaceprogram.com/topic/213186-save-files-becoming-extremely-huge).
 - **A failure's chain of causes is never dropped,** and each event carries the numbers that explain it.
@@ -253,7 +253,7 @@ Campaigns are not a sharing format. Players may still copy them, so each is open
 | SAV-22 | First update | A Procedure saved mid-wait and mid-loop in one release issues the same commands in the next |
 | SAV-23 | Stand for a firing, then Seat | Each reference failure leaves an Inquiry recording that starts at or before its Last Good Moment and, re-simulated unchanged, fails the same way |
 | SAV-24 | Stand | The row of an undetected fault appears in no view, alert or Record query until its detection has a row |
-| SAV-25 | Seat | A flight gives the same events and the same certification whether the bands drawn on screen are ready early, late or never |
+| SAV-25 | Seat; certification at Handover | A flight gives the same events and the same certification whether the bands drawn on screen are ready early, late or never |
 
 ## Open questions
 

@@ -1,6 +1,6 @@
 # Testing, build and release
 
-HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone (our guess, not yet budgeted), a decision on using the Mac, a spending limit ($500 a month now, $1,500 later), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented: one day before feature work starts, then regularly from the second gate.
+HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone (our guess, not yet budgeted), a decision on using the Mac, a spending limit ($500 a month now, $1,500 later), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented: for a single day during the first experiments (X-14), then regularly from the second gate.
 
 Status: draft for review, 2026-12-25
 
@@ -150,6 +150,7 @@ Frame time, stutter, Metal, driver faults and beauty need section 6. **Depends o
 | Rented Linux, Tesla T4 | A real driver | Frame rates: an old data-center card |
 | Rented Mac | Apple silicon hashes, Metal errors | Frame rates: its virtual graphics device lacks [mesh shaders](https://raw.githubusercontent.com/gfx-rs/wgpu/trunk/wgpu-hal/src/metal/adapter.rs) |
 | Windows gaming PC (none yet) | Players' frame rates | Metal |
+| Windows 10 machine (none yet; GitHub's price list has none) | Showing that the nightly build still starts there, until Puyang decides on Windows 10 (PLT-01) | Frame rates |
 | Puyang's Mac | Metal frame rates, feel | Unattended work |
 
 **Frame-time gate.** A benchmark mode in `helio-game` replays recorded flights. From Orbit and return, a gate or release is blocked if it misses a budget in [08](08-platforms-and-performance.md) on a rented or bought gaming PC (PLT-05). Until then we gate on counts: draw calls, tiles, bytes uploaded, pipelines created, core work. The first public build needs a PC that is always the same one. From then on a release is also blocked if its median of three runs is slower than the last release by over three times that PC's measured spread.
@@ -196,7 +197,7 @@ Prices are GitHub's on 2026-12-25. Minutes are our estimates, builds included. A
 
 The weekly campaign is the reference playthrough of section 10 once that exists. In 300 minutes on four cores we expect about 1,200 powered flights at our goal cost per vehicle ([02](02-simulation-runtime.md), section 15), or a century of 100 coasting craft in about 200 minutes, so the playthrough must keep a modest fleet.
 
-The real figure could be half or double, and excludes the AI models' own cost. We propose a limit of $500 a month now and $1,500 from Orbit and return. Reaching it stops merges, so a warning comes at 75%.
+The real figure could be half or double, and excludes the AI models' own cost. We propose a limit of $500 a month now and $1,500 from Orbit and return. The Seat and The Handover fall between the two columns. With 300 changes, Windows in merges and the full nightly run they could cost up to about $515, so we ask Puyang again before The Seat. Rented gaming PCs, and graphics machines for X-01, are not in this table. Reaching it stops merges, so a warning comes at 75%.
 
 ## 8. Repository, storage and build times
 

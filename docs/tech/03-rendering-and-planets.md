@@ -262,7 +262,7 @@ SV: software Vulkan. CPU: no graphics needed. GPU: real hardware.
 | REN-18 | Every pass runs with shader f64, 64-bit atomics, mesh shaders and ray queries unavailable. | SV |
 | REN-19 | Each pass stays within its budget row in `bench/stand-firing`, `bench/pad-liftoff`, `bench/entry-60km` and `bench/cockpit-300`. | GPU |
 | REN-20 | Normals read back from the graphics card are within 5° of finite differences of `fill_tile` heights. | SV |
-| REN-21 | At 1x, 10x and 100,000x, and across a decoupling and a scene join, every drawn craft is within 0.25 pixel of `state(object, display_time)` and inside its `alive` interval. | CPU |
+| REN-21 | At 1x, 10x and 100,000x, and across a decoupling (from the Docking prototype also a scene join), every drawn craft is within 0.25 pixel of `state(object, display_time)` and inside its `alive` interval. | CPU |
 | REN-22 | A 90° look in 0.3 s from a cockpit on the pad shows no tile over two levels coarse, reaches one level within 0.5 s and target within 1.5 s. | CPU; timing GPU |
 | REN-23 | Atlas plus cube map memory is within 5% of the section 5.3 figures. | SV |
 | REN-24 | Installing a height pack leaves a saved campaign's World hash unchanged. | CPU |
@@ -272,7 +272,6 @@ SV: software Vulkan. CPU: no graphics needed. GPU: real hardware.
 | Question | Who decides |
 |---|---|
 | Does the cloud join pass review at rocket speed, or do shell clouds stay? | Executive producer, on a build |
-| Lossless height costs more disk than the 0.9 bits per pixel behind the 41 GB install estimate. What budget? | Technical director with 06, after the codec measurement |
 | Should the near plane move from 0.1 m to 0.02 m? Reversed depth loses no precision, and cockpit cameras could come closer. | Technical director |
 
 ## Sources

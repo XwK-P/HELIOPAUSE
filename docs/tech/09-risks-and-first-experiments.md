@@ -1,6 +1,6 @@
 # Risks and first experiments
 
-Four things could sink this project technically: the picture may not be beautiful enough, the game may be too slow on a real computer, building our own renderer may crowd out the game, and a large codebase written by AI may rot faster than it grows. None can be settled by writing more documents. This document ranks the risks, gives each an early test with a pass mark set in advance, and says what we do if it fails. Seven tests come before any feature work. Two of them need Puyang's own time (X-01 and X-03), and three need money approved first (X-11, X-08 and X-14).
+Four things could sink this project technically: the picture may not be beautiful enough, the game may be too slow on a real computer, building our own renderer may crowd out the game, and a large codebase written by AI may rot faster than it grows. None can be settled by writing more documents. This document ranks the risks, gives each an early test with a pass mark set in advance, and says what we do if it fails. Seven tests come before any feature work. Two of them need Puyang's own time (X-01 and X-03), and four need money approved first (X-11, X-08, X-14, and X-01 unless it runs on Puyang's Mac).
 
 Status: draft for review, 2026-12-25
 
@@ -74,6 +74,7 @@ We lean toward Bevy on evidence, and evidence can change. Any one of these reope
 4. Between two milestones, drawing and interface work takes more than half of all work, by AI cost.
 5. An upgrade of Bevy takes more work than writing our own replacement for the parts we use. The answer then is our own shell on the same graphics library, not another engine.
 6. A console release becomes a goal.
+7. Unreal turns out to draw correct pictures without a graphics card. All three judges said this would change their minds ([their reasons](evidence/engine-judges.md)). We can't test it unless Puyang accepts Epic's license.
 
 If we compare with Unreal, the comparison is fair: the same generated engine and console in both, the same time limit, viewed on Puyang's machine, without telling them which is which. Hardware is generated while the program runs, as it will be in the game. Nothing starts until Puyang accepts Epic's license.
 

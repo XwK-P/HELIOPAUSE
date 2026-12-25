@@ -63,7 +63,7 @@ A **local origin** is a point in free fall, moved by the same integrator as a co
 
 ```rust
 struct Effort { passes: u32, look_ahead: SimDuration }
-enum Need     { Tile(TileId), FlightJob(RecordHash) }
+enum Need     { Tile(TileId), FlightJob(RecordHash), Band(BandHash) }
 enum Progress { Reached(SimTime), Stopped(SimTime, EventId),
                 RanOutOfEffort(SimTime), NeedsData(SimTime, Vec<Need>), WrongData }
 ```
@@ -86,7 +86,7 @@ enum Progress { Reached(SimTime), Stopped(SimTime, EventId),
 
 An event's **lead time** is how long before it an object changes regime: 60 s unless the event's kind sets another (our choice). An event first found inside its lead time changes the regime at the next grid time. **The search horizon** is the clock plus the longest lead time of any kind. It is never shortened, because results depend on it; `look_ahead` is only a cache.
 
-**Missing data.** If a terrain tile or job result isn't in memory, `advance` returns `NeedsData` at the last commit. The caller loads it and calls again.
+**Missing data.** If a terrain tile, job result or committed band isn't in memory, `advance` returns `NeedsData` at the last commit. The caller loads it and calls again.
 
 **Finding events.** Each condition is a function that crosses zero, fitted over a segment as a polynomial in Bernstein form. If its coefficients can't rule out a crossing, the segment is halved until each root stands alone. A bound on closing speed rules out most pairs. Rejected: checking only step ends, which [misses double crossings](https://ar5iv.labs.arxiv.org/html/2204.09948).
 
@@ -99,7 +99,7 @@ At each grid time an object gets the finest of these:
 3. Live, if it is *held*;
 4. Coast, or Campaign if the World's `allow_campaign` flag is set.
 
-The shell sends a logged `Hold` when the player takes a vehicle's seat or Console at 10x or less, and `Release` when they leave or ask for more. Asking for over 100,000x sets `allow_campaign`; asking for less clears it. Everything else coasts whenever physics allows, even at 1x.
+The shell sends a logged `Attend` when the player takes a vehicle's seat or Console, and `Leave` when they give it up, at any warp. While they attend at 10x or less it also sends `Hold`, and `Release` when they leave or ask for more. Asking for over 100,000x sets `allow_campaign`; asking for less clears it. Everything else coasts whenever physics allows, even at 1x.
 
 - Live and Fast are one computation. Changing warp within a regime changes no bit of the result.
 - An object goes coarser once the conditions of foundations section 4.1 have held for 5 s. Slosh and bending need not die away, which can take hours. With thrust off, bending stress under 1% of its limit and the slosh wave under a tenth of the tank's radius, their momentum goes into the rigid body and their energy into the propellant's heat (simulation document 03, section 4). After 120 s this happens in any case, and is logged.
@@ -216,7 +216,7 @@ A path shown at full quality is exactly what the core computes for that estimate
 | Regimes, ledgers, commits | Estimate | 0.05 |
 | **Total** | | **about 1.5** |
 
-We ask the simulation team to let an uncrewed craft that has kept its orbit for 60 days take its dose from Campaign's orbit table, which would remove most of the second largest line.
+The table is the worst case. An uncrewed craft that has kept its orbit for 60 days takes its dose from Campaign's orbit table instead, solar particle events excepted, which removes most of the radiation line for a settled fleet. The simulation team checked that table to 0.2% over 180 days; at 30 days it is 1.1% off, so the 60 days can't be shortened.
 
 **The Moon is the expensive place.** Its uneven gravity makes a craft in low lunar orbit cost about 230 million operations a second at 100,000x, a quarter of a core each. More than a few of them slow the clock. Averaged orbits are the way past that.
 
@@ -225,7 +225,7 @@ We ask the simulation team to let an uncrewed craft that has kept its orbit for 
 | Background cores | Warp at the goal | Warp at the limit |
 |---|---|---|
 | 1 (four-core machine) | 26,000x | 2,900x |
-| 4 (seven cores) | 105,000x | 12,000x |
+| 4 (seven cores; eight with the fleet above, which needs about 1.5 at this speed) | 105,000x | 12,000x |
 
 **Predicted bands on the Bench** use the same background cores. A quick set of simplified runs takes milliseconds and shows at once. The full set, 48 complete ascents, is about 259 core-seconds by the simulation team's count (document 15, section 6): half a minute on eight background cores, over four minutes on one. It is stopped and restarted when the player edits, and flight jobs that are due come first.
 
@@ -275,7 +275,6 @@ Rejected: replacing a bad number with zero, which invents physics.
 |---|---|
 | How close is "close" for a background satellite to become a full craft, so that one launch to low orbit doesn't wake the whole fleet | `sim-orbit` owner, with us |
 | Does the campaign clock hold while the player is in the Simulator, as we assume? | Game design |
-| May an uncrewed craft take its dose from the orbit table (section 15)? | Simulation lead |
 
 ## Sources
 

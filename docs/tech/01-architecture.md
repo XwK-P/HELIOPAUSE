@@ -105,6 +105,7 @@ impl Runner {
     fn publish(&self, data: &StaticData, before: Option<&Published>) -> Published;
     fn take_history(&mut self) -> HistoryBatch;     // to the campaign file
     fn supply(&mut self, job: RecordHash, result: Arc<JobTimeline>);
+    fn supply_band(&mut self, band: BandHash, result: Arc<Band>); // the band a Commit names (04, section 3)
     fn fork(&self) -> Runner;                       // an exact copy
     fn rehearsal(&self, from: Option<&KeptState>, seed: Seed) -> Runner; // from the agency's estimates
     fn what_if(&self, change: &CauseReset) -> Runner; // after a flight: the truth with one cause reset
@@ -114,14 +115,14 @@ impl Runner {
 
 pub enum Progress {
     Reached(SimTime), Stopped(SimTime, EventId), RanOutOfEffort(SimTime),
-    NeedsData(SimTime, Vec<Need>),                  // a terrain tile or a flight job
+    NeedsData(SimTime, Vec<Need>),                  // a terrain tile, a flight job or a committed band
     WrongData,                                      // the World expects other static data
 }
 pub struct Published { view: Arc<View>, seen: Arc<Seen> }
 pub trait Executor { fn run(&self, count: usize, task: &(dyn Fn(usize) + Sync)); }
 ```
 
-- **`Runner` and `World`.** The World is the campaign's state: what is saved, copied and hashed. The Runner adds what can be computed again, such as trajectories ahead of the clock and finished flight jobs. Losing that part changes no result.
+- **`Runner` and `World`.** The World is the campaign's state: what is saved, copied and hashed. The Runner adds what can be computed or loaded again, such as trajectories ahead of the clock, finished flight jobs and the band a flight is judged against. The World keeps that band's hash and the readings it has taken in. Losing that part changes no result.
 - **`apply` only queues.** It refuses what is wrong whatever the state: a bad value, an unknown target, a time not after the clock, a repeated number. Each source numbers its own commands from zero. Times round up to the next 10 ms unless the command names a finer instant inside one object. Whether a command is *allowed* is decided when its time comes, inside `advance`. A refusal is an event with a reason the interface can show. So it doesn't matter how early a command was sent.
 - **`advance`** moves the campaign clock toward `until`. `Effort` ([02](02-simulation-runtime.md), section 6) limits the work of one call. It changes how far the call gets, never the result of getting there.
 - **`exec`** runs numbered tasks on whatever threads the caller has. Tests pass one that uses a single thread, or shuffles the order.

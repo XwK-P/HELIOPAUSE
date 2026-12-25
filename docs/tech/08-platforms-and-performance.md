@@ -1,6 +1,6 @@
 # Platforms and performance
 
-We propose to build for Windows and Apple Silicon Macs together from the first nightly build, keep Linux working all along because our own tests run on it, and plan no console release. Windows is where the buyers are: 93.6% of Steam's users in November 2026, against 2.3% on Macs. We build for Windows 11, which 73% have. Windows 10 isn't planned, but we keep starting the nightly build on it in case Puyang wants it. The Mac is there because it is the machine Puyang will judge every build on, and because it costs little to keep both working from the start and a lot to add one later. The simulation runs the same on every machine we support. Only the picture, the highest time warp and the number of unattended flights computed at once depend on how fast a computer is. Every speed here is a target. None has been measured on a real graphics card yet.
+We propose to build for Windows and Apple Silicon Macs together from the first nightly build, keep Linux working all along because our own tests run on it, and plan no console release. Windows is where the buyers are: 93.6% of Steam's users in November 2026, against 2.3% on Macs. We build for Windows 11, which 73% have. Windows 10 isn't planned, but we keep starting the nightly build on it in case Puyang wants it. The Mac is there because we assume it is the machine Puyang will judge every build on, and because it costs little to keep both working from the start and a lot to add one later. The simulation runs the same on every machine we support. Only the picture, the highest time warp and the number of unattended flights computed at once depend on how fast a computer is. Every speed here is a target. None has been measured on a real graphics card yet.
 
 Status: draft for review, 2026-12-25
 
@@ -56,7 +56,7 @@ High is for players who want more. It is not a gate, and nothing is held back fo
 
 **Most Macs are weaker than our Windows Minimum.** About 60% of Macs on Steam have base chips. *Cyberpunk 2077* at 1080p runs at 26 frames a second on a base M4 without upscaling, 39 with it, and 13 on an M1 laptop even with it ([Tom's Hardware](https://www.tomshardware.com/laptops/gaming-laptops/cyberpunk-2077-has-been-tested-on-several-apple-silicon-generations-results-range-from-around-13-to-105fps-at-1080p-depending-on-mac-and-game-settings-tested)). Our scenes are different, so this is a warning and not a prediction. It means the first Mac release needs an upscaler, and that an M1 will be tried but isn't promised. The same chip can also be 40% faster in a laptop with a fan than in one without ([Notebookcheck](https://www.notebookcheck.net/Apple-MacBook-Air-13-M5-gasps-for-air-as-MacBook-Pro-14-M5-shows-40-higher-gaming-performance-in-Cyberpunk-2077.1264788.0.html)), so a test names the laptop, not only the chip.
 
-Where other documents say "the reference machine", they mean the Recommended Windows PC. It doesn't exist yet. Experiment X-14 ([09](09-risks-and-first-experiments.md)) needs one for a day before any feature work, and checks need one regularly from The Seat. A rented one will do until the first public build. Until it exists we gate on counts (section 5). An 8 GB Mac isn't supported: 28% of Mac players on Steam have one, but the game, its terrain cache and the system would share those 8 GB.
+Where other documents say "the reference machine", they mean the Recommended Windows PC. It doesn't exist yet. Experiment X-14 ([09](09-risks-and-first-experiments.md)) needs one for a day before any feature work, and checks need one regularly from The Seat. A rented one will do until the first public build. Until orbit and return we gate on counts (section 5). An 8 GB Mac isn't supported: 28% of Mac players on Steam have one, but the game, its terrain cache and the system would share those 8 GB.
 
 An M1 and an M2 lack hardware ray tracing, and an M1 lacks 64-bit atomics, which is one reason our own drawing code needs neither.
 
@@ -106,7 +106,7 @@ A 16 GB Mac shares one pool between the game's memory, its graphics and the syst
 | Main: terrain heights and content | 2.0 GB | 1.5 GB | 2.5 GB |
 | Main: sound, program, engine and spare | 3.5 GB | 3.0 GB | 4.0 GB |
 
-**Until we own a reference machine, we count work instead of time.** These limits apply on any computer, including one with no graphics card, and a change that breaks one doesn't merge.
+**Until orbit and return, we gate on counted work instead of time** ([07](07-testing-and-build.md), section 6). The counts stay in force afterwards. These limits apply on any computer, including one with no graphics card, and a change that breaks one doesn't merge.
 
 | Count, per frame unless stated | Limit at Recommended |
 |---|---|
@@ -155,7 +155,7 @@ All input becomes Commands ([01](01-architecture.md)), so a control can be remap
 
 | Id | First due | Check |
 |---|---|---|
-| PLT-01 | Stand | The nightly job produces a Mac build and a Windows build. Each starts, runs a scripted static fire and exits cleanly |
+| PLT-01 | Stand | The nightly job produces a Mac build and a Windows build. Each starts, runs a scripted static fire and exits cleanly. The Windows build does so on Windows 11 and on a Windows 10 machine |
 | PLT-02 | Stand | Every count in section 5 is measured for each benchmark flight, and exceeding one blocks the merge |
 | PLT-03 | Stand | The game draws its test views with 64-bit floating-point shader numbers, 64-bit atomics, mesh shaders and ray tracing all turned off |
 | PLT-04 | Seat | During a flight from pad to splashdown at Minimum settings, a 16 GB Windows PC stays under 8 GB of main and 5 GB of graphics memory, and a 16 GB Mac under 10 GB in total with no growth in swapped memory |
