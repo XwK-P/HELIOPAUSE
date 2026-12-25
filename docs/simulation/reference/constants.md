@@ -84,7 +84,7 @@ Only the headline numbers. The working models are in [document 04](../04-aerodyn
 | Jupiter | no surface; 1 bar level used | 0.16 at 1 bar | 27 | 2.22 | H₂ 89.8%, He 10.2% |
 | Saturn | no surface; 1 bar level used | 0.19 at 1 bar | 59.5 | 2.07 | H₂ 96.3%, He 3.25% |
 
-Values from [6].
+Values from [6]. Document 04 uses its own composition for each atmosphere. For Jupiter it follows the Galileo probe, which measured a slightly higher molar mass than the one here.
 
 ## Sources
 

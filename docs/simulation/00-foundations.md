@@ -188,6 +188,8 @@ These names are used in every document. Units are SI.
 | **HEALTH** | 10 | per component: condition from 0 to 1, active faults, and the parameter changes those faults cause. It exists twice: the true copy goes to the models, and the diagnosed copy goes to displays, scripts and documents 05 and 15. |
 | **BELIEF** | 14, 15 | mean and covariance of what the agency believes about each design, each serial number and each world |
 | **PREDICT** | 15 | per instrument channel: predicted value, band and event windows for each flight phase |
+| **NAV** | 05 | estimated position, velocity and attitude, their covariance, time of the last fix, status of each sensor |
+| **LINK** | 05 | per link: data rate, margin, light time, next contact window, data waiting to be sent |
 | **COMMAND** | 05 | requested attitude, throttle, valve and switch states, from the pilot, a script or an autopilot |
 
 Every value declares its unit and its valid number range, and so does every value that a player script reads or writes.

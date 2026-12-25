@@ -2,7 +2,7 @@
 
 This is evidence for the design, not game code. Nothing in the game should import it.
 It reproduces every worked number in the document and runs every validation case
-marked "checked". Needs numpy and scipy. Runs in well under a minute.
+marked "checked" or "fit". Needs numpy and scipy. Runs in about a minute.
 
 Inputs taken from published sources, and the few that are unconfirmed, are at the end of
 the file (SIVB, LMA, LMD, IMU). Design inputs chosen by us are commented "chosen".
@@ -21,23 +21,26 @@ G0, C, KB, AU, SIGMA_S0 = 9.80665, 299792458.0, 1.380649e-23, 149597870700.0, 13
 DEG = math.pi / 180.0
 MU_E, RE, J2_E, OM_E = 398600.435507e9, 6378136.6, 1.08263e-3, 2 * math.pi / (0.99726968 * 86400)
 MU_M, RM, OM_M = 4902.800118e9, 1737.4e3, 2 * math.pi / (27.3217 * 86400)
-RESULTS = []
+RESULTS = []                                            # "PASS", "MISS" or "FIT". A fit used the answer to choose an input or a limit.
 
 
-def report(cid, what, computed, published, tol, relative=True, unit="", note=""):
+def outcome(ok, fit):
+    RESULTS.append("FIT" if fit else "PASS" if ok else "MISS")
+    return RESULTS[-1]
+
+
+def report(cid, what, computed, published, tol, relative=True, unit="", note="", fit=False):
     err = abs(computed - published) / abs(published) if relative else abs(computed - published)
-    ok = err <= tol
-    RESULTS.append(ok)
+    ok = outcome(err <= tol, fit)
     e = f"{100 * err:.3g}%" if relative else f"{err:.3g}{unit}"
     t = f"{100 * tol:.3g}%" if relative else f"{tol:.3g}{unit}"
-    print(f"{cid:9s} {'PASS' if ok else 'MISS'}  {what}: computed {computed:.7g}{unit}, reference {published:.7g}{unit}, "
+    print(f"{cid:9s} {ok:4s}  {what}: computed {computed:.7g}{unit}, reference {published:.7g}{unit}, "
           f"error {e} (tolerance {t}) {note}")
 
 
-def bound(cid, what, computed, limit, unit="", note=""):
-    ok = computed <= limit
-    RESULTS.append(ok)
-    print(f"{cid:9s} {'PASS' if ok else 'MISS'}  {what}: computed {computed:.4g}{unit}, must be at most {limit:.4g}{unit} {note}")
+def bound(cid, what, computed, limit, unit="", note="", fit=False, least=False):
+    ok = outcome(computed >= limit if least else computed <= limit, fit)
+    print(f"{cid:9s} {ok:4s}  {what}: computed {computed:.4g}{unit}, must be at {'least' if least else 'most'} {limit:.4g}{unit} {note}")
 
 
 def info(text):
@@ -159,9 +162,11 @@ def check_flat_spin():
         q, H = att_step(q, H, 0.03, t, lambda _: Iinv, gamma=gamma)
         t += 0.03
     cone = math.acos((rot(q).T @ H)[0]/H0)
-    report("GNC-V3", "cone angle after 300 s with dissipation in the integrator", cone/DEG, math.atan(math.tan(th)*math.exp(H0/It*t/(2*Q)))/DEG, 1e-4, unit=" deg")
+    report("GNC-V3a", "cone angle after 300 s with dissipation in the integrator", cone/DEG, math.atan(math.tan(th)*math.exp(H0/It*t/(2*Q)))/DEG, 1e-4, unit=" deg")
+    info(f"Explorer III quality factor from a doubling in one day, with Explorer I's spin and inertia ratio: {wp*86400/(2*g(10, 20)):.0f}")
+    info(f"time to 60 deg if its first cone was 5 deg instead of 10: {g(5, 60)/g(5, 10):.1f} d")
     days = g(10, 60)/g(10, 20)
-    report("GNC-V3", "Explorer III days from 10 to 60 deg, dissipation fitted to the first doubling only", days, 7.0, 0.5, unit=" d")
+    report("GNC-V3b", "Explorer III days from 10 to 60 deg, dissipation fitted to the first doubling only", days, 7.0, 0.5, unit=" d")
 
 
 # ---------------------------------------------------------------- GNC-M4 disturbances
@@ -198,14 +203,23 @@ def check_gravity_gradient():
     report("GNC-V4", "gravity-gradient pitch libration period", per, 2*math.pi/(n*math.sqrt(3*(1.0e5-2.0e4)/9.0e4)), 1e-3, unit=" s")
 
 
-# ---------------------------------------------------------------- GNC-M3 thruster limit cycle
-def pulse_map(I, F, L, ton, db, isp, tau, x, T):
-    """Deadband limit cycle followed pulse by pulse. Returns propellant rate in kg/s."""
-    dw, a, th = F*L*ton/I, tau/I, -db
-    w, n, t = dw*x, 0, 0.0
+# ---------------------------------------------------------------- GNC-M5 on-off jet law and its limit cycle
+def pulse_isp(isp, ton):
+    return isp*(1 - 0.4*math.exp(-ton/0.05))            # PRP-M16
+
+
+def pulse_map(I, F, L, ton, db, isp, tau, x, T, lag=0.0):
+    """Deadband limit cycle followed pulse by pulse, as Coast does. The pulse acts `lag` after the edge is crossed.
+    Returns propellant rate in kg/s."""
+    acc, a, th = F*L/I, tau/I, -db
+    w, t, log = acc*ton*x, 0.0, []
     while t < T:
-        best = None
-        for edge, s in ((db, 1), (-db, -1)):
+        best, out = None, 1 if th > 0 else -1
+        if abs(th) > db and out*a > 0:
+            u = max(0.0, -w/a)                          # pushed out again before it is back inside the band
+            if out*(th + w*u + .5*a*u*u) > db:
+                best = (u, th + w*u + .5*a*u*u, out)
+        for edge, s in ((db, 1), (-db, -1)) if best is None else ():
             A, B, Cc = .5*a, w, th - edge
             if abs(A) < 1e-30:
                 roots = [-Cc/B]
@@ -215,23 +229,97 @@ def pulse_map(I, F, L, ton, db, isp, tau, x, T):
             for r in roots:
                 if r > 1e-9 and s*(w+a*r) > 0 and (best is None or r < best[0]):
                     best = (r, edge, s)
+        if best is None:
+            break                                       # at rest with no disturbance: nothing more happens
         r, th, s = best
-        t += r
+        t += r + lag
         w += a*r
-        while s*w > 0:
-            w -= s*dw
-            n += 1
-    return n*F*ton/(isp*G0)/t
+        th += w*lag + .5*a*lag*lag
+        w += a*lag
+        on = max(ton, s*w/acc)
+        w -= s*on*acc
+        log.append((t, on))
+    return jet_rate(log, F, isp, ton)
+
+
+def jet_rate(log, F, isp, ton):
+    """Mean propellant rate between the first and the last pulse of a list of (time, on-time)."""
+    return sum(on for _, on in log[1:])*F/(pulse_isp(isp, ton)*G0)/(log[-1][0] - log[0][0])
+
+
+def live_law(I, F, L, ton, db, tau, th, w, T, wn=2.0, z=.7, wdb=0.3*DEG, wmax=20*DEG, h=0.01, delay=2):
+    """The on-off law of GNC-M5 on one axis, run at 100 Hz with two ticks of delay. A pulse acts as an impulse at its center.
+    Ticks at which the law can't act (inside the band, nothing pending) are crossed in one exact jump.
+    Returns (time, on-time) of every pulse, and the last angle and rate."""
+    acc, a = F*L/I, tau/I
+    wdb = max(wdb, 2*acc*ton)
+    due, pend, log, free, k, end = [], 0.0, [], 0.0, 0, int(round(T/h))
+    while k < end:
+        if not due and abs(th) < db and abs(w) < wdb:
+            wait = (wdb - abs(w))/max(abs(a), 1e-30)
+            for edge in (db, -db):
+                A, B, Cc = .5*a, w, th - edge
+                D = B*B - 4*A*Cc
+                roots = [-Cc/B] if A == 0 and B else [(-B+q*math.sqrt(D))/(2*A) for q in (1, -1)] if A and D >= 0 else []
+                wait = min([wait] + [r for r in roots if r > 0])
+            n = min(int(wait/h) - 1, end - k)
+            if n > 1:
+                th, w, k = th + w*n*h + .5*a*(n*h)**2, w + a*n*h, k + n
+                continue
+        t = k*h
+        wk, s = w + pend, 1.0 if th > 0 else -1.0       # rate including pulses already commanded
+        e = abs(th) - db
+        far = e - .1*db                                 # within a tenth of the band past the edge, stopping is enough
+        vt = min(wn/(2*z)*far, math.sqrt(acc*far), wmax) if far > 0 else 0.0
+        need = 0.0
+        if e > 0 and s*wk > -.5*vt:
+            need = -s*(s*wk + vt)                       # drive back toward the band
+        elif abs(wk) > max(wdb, vt):
+            need = -math.copysign(abs(wk) - max(wdb, vt), wk)
+        if need:
+            on = max(ton, abs(need)/acc)
+            d = math.copysign(on*acc, need)
+            start = max(t + delay*h, free)
+            free = start + on
+            due.append((start + .5*on, d))
+            pend += d
+            log.append((t, on))
+        t1, t0 = t + h, t
+        while due and due[0][0] < t1:
+            c, d = due.pop(0)
+            u = c - t0
+            th, w, t0 = th + w*u + .5*a*u*u, w + a*u + d, c
+            pend -= d
+        u = t1 - t0
+        th, w, k = th + w*u + .5*a*u*u, w + a*u, k + 1
+    return log, th, w
 
 
 def check_limit_cycle():
     print("\nThruster attitude hold")
-    p = dict(I=4.0e4, F=2*445.0, L=1.7, ton=0.014, db=0.5*DEG, isp=280.0)   # chosen, lunar-module class jets
-    dw = p['F']*p['L']*p['ton']/p['I']
-    info(f"rate change per pulse {dw/DEG:.4f} deg/s, one-sided above {p['I']*dw*dw/(4*p['db']):.2f} N m")
-    J = p['F']*p['ton']
-    report("GNC-V5", "hold with no disturbance", 86400*pulse_map(**p, tau=0.0, x=.5, T=2e5), 86400*J*dw*.25/(p['db']*p['isp']*G0), 5e-3, unit=" kg/day")
-    report("GNC-V5", "hold against 0.5 N m", 86400*pulse_map(**p, tau=0.5, x=.5, T=2e5), 86400*0.5/(p['L']*p['isp']*G0), 5e-3, unit=" kg/day")
+    p = dict(I=4.0e4, F=2*445.0, L=1.7, ton=0.014, db=0.5*DEG)              # chosen, lunar-module class jets
+    isp, dw = 280.0, p['F']*p['L']*p['ton']/p['I']
+    ip, J = pulse_isp(isp, p['ton']), p['F']*p['ton']
+    info(f"rate change per pulse {dw/DEG:.4f} deg/s, one-sided above {p['I']*dw*dw/(4*p['db']):.2f} N m, specific impulse of a 14 ms pulse {ip:.1f} s")
+    lag = 0.005 + 0.02 + p['ton']/2                     # half a tick to notice, two ticks of delay, half a pulse
+    report("GNC-V5a", "hold with no disturbance, arrival at half a pulse", 86400*pulse_map(**p, isp=isp, tau=0.0, x=.5, T=2e5), 86400*J*dw*.25/(p['db']*ip*G0), 5e-3, unit=" kg/day")
+    report("GNC-V5b", "hold against 0.5 N m", 86400*pulse_map(**p, isp=isp, tau=0.5, x=.5, T=2e5, lag=lag), 86400*0.5/(p['L']*ip*G0), 5e-3, unit=" kg/day")
+    for cid, tau, x in (("GNC-V5c", 0.0, .5), ("GNC-V5d", 0.5, .5)):
+        log, _, _ = live_law(**p, tau=tau, th=-p['db'], w=dw*x, T=864000)
+        report(cid, f"propellant rate over 10 days, 100 Hz law against the Coast pulse map, {tau} N m", 86400*jet_rate(log, p['F'], isp, p['ton']),
+               86400*pulse_map(**p, isp=isp, tau=tau, x=x, T=864000, lag=lag), 1e-3, unit=" kg/day")
+    worst, line = 0.0, []
+    for tau in (.02, .1, .2, .3, .32, .35, 1., 3.):
+        log, _, _ = live_law(**p, tau=tau, th=-p['db'], w=dw*.5, T=864000)
+        a, b = jet_rate(log, p['F'], isp, p['ton']), pulse_map(**p, isp=isp, tau=tau, x=.5, T=864000, lag=lag)
+        worst = max(worst, abs(a/b - 1))
+        line.append(f"{tau} N m {86400*b:.1f} ({100*(a/b - 1):+.3f}%)")
+    info("kg/day in Coast, and Live's difference: " + ", ".join(line))
+    bound("GNC-V5e", "worst difference over eight disturbances, 10 days each", 100*worst, 0.1, "%")
+    for th0, w0 in ((5, 0), (5, 3), (20, -1)):
+        log, th, w = live_law(**p, tau=.02, th=th0*DEG, w=w0*DEG, T=90000)
+        late = [q for q in log if q[0] > 3600]
+        info(f"from {th0} deg off at {w0} deg/s: {sum(on for t, on in log if t <= 3600):.1f} s of jet time in the first hour, then {86400*jet_rate(late, p['F'], isp, p['ton']):.1f} kg/day against 0.02 N m")
 
 
 # ---------------------------------------------------------------- GNC-M6 stability margins
@@ -292,24 +380,55 @@ def spectral_radius(v, k, h=0.01, nd=2):
     return max(abs(np.linalg.eigvals(M)))
 
 
+def panel(v, delay=0.03, near=True):
+    """Every margin of the loop: gain rise, gain cut, phase at each gain crossing, and the Nyquist verdict."""
+    f = np.geomspace(.02, 12, 400)
+    if near:                                            # nine points across each lightly damped mode
+        f = np.unique(np.concatenate([f] + [w/(2*math.pi)*(1 + z*np.arange(-4, 5)) for w, z in ((v['ws'], v['zs']), (v['wb'], v['zb']))]))
+    at = lambda q: loop(v, 2*math.pi*q, delay)
+    l0, l = at(0.0), np.array([at(x) for x in f])
+    up, down, pm = [], [], []
+    if l0.real < -1:
+        down.append((20*math.log10(-l0.real), 0.0))     # static: an aerodynamically unstable rocket needs at least this gain
+    for i in range(len(f)-1):
+        if l[i].imag*l[i+1].imag < 0 and l[i].real + l[i+1].real < 0:
+            x = bisect(lambda q: at(q).imag, f[i], f[i+1])
+            g = 20*math.log10(abs(at(x)))
+            (down if g > 0 else up).append((abs(g), x))
+        if (abs(l[i])-1)*(abs(l[i+1])-1) < 0:
+            x = bisect(lambda q: abs(at(q))-1, f[i], f[i+1])
+            pm.append((180-abs(math.degrees(np.angle(at(x)))), x))
+    turn = np.unwrap(np.angle(1 + np.concatenate([[l0], l])))
+    unstable = int((np.linalg.eigvals(plant(v)[0]).real > 1e-9).sum())
+    stable = round((turn[-1]-turn[0])/math.pi) == unstable
+    i = np.argmax(np.where(f > 1.8, abs(l), 0))
+    return dict(up=min(up), down=min(down), pm=sorted(pm), stable=stable, unstable=unstable, peak=(20*math.log10(abs(l[i])), f[i]), n=len(f))
+
+
 def check_margins():
     print("\nStability margins (invented medium launcher near maximum dynamic pressure)")
-    delay = 0.03                                        # two samples plus two half-sample holds
-    f = np.geomspace(.02, 12, 400)
-    l = np.array([loop(VEH, 2*math.pi*x, delay) for x in f])
-    gm = pm = None
-    for i in range(len(f)-1):
-        if l[i].imag*l[i+1].imag < 0 and l[i].real < 0 and gm is None:
-            x = bisect(lambda q: loop(VEH, 2*math.pi*q, delay).imag, f[i], f[i+1])
-            gm = (x, -20*math.log10(abs(loop(VEH, 2*math.pi*x, delay))))
-        if (abs(l[i])-1)*(abs(l[i+1])-1) < 0 and pm is None:
-            x = bisect(lambda q: abs(loop(VEH, 2*math.pi*q, delay))-1, f[i], f[i+1])
-            pm = (x, 180-abs(math.degrees(np.angle(loop(VEH, 2*math.pi*x, delay)))))
-    i = np.argmax(np.where(f > 1.8, abs(l), 0))
-    info(f"gain margin {gm[1]:.2f} dB at {gm[0]:.2f} Hz, phase margin {pm[1]:.1f} deg at {pm[0]:.2f} Hz, "
-         f"bending peak {20*math.log10(abs(l[i])):.1f} dB at {f[i]:.2f} Hz")
-    onset = 20*math.log10(bisect(lambda k: spectral_radius(VEH, k)-1, 1.0, 6.0))
-    report("GNC-V6", "gain rise at which the sampled loop goes unstable", onset, gm[1], 0.3, relative=False, unit=" dB")
+    s = VEH['I']/(VEH['T']*VEH['lg'])                   # delta_c = -s (wn^2 phi + 2 zeta wn w)
+    wn = math.sqrt(VEH['Kp']/s)
+    info(f"gains correspond to a bandwidth of {wn:.2f} rad/s and damping {VEH['Kd']/(2*s*wn):.2f}")
+    p, coarse = panel(VEH), panel(VEH, near=False)
+    q = np.linspace(2.4, 2.8, 20001)
+    true = max(20*math.log10(abs(loop(VEH, 2*math.pi*x, .03))) for x in q[::10])
+    info(f"{p['unstable']} unstable open-loop pole, Nyquist verdict stable: {p['stable']}, {p['n']} frequencies")
+    info(f"gain may rise {p['up'][0]:.2f} dB (at {p['up'][1]:.2f} Hz) and fall {p['down'][0]:.2f} dB (at {p['down'][1]:.2f} Hz)")
+    info("phase margins " + ", ".join(f"{a:.1f} deg at {b:.2f} Hz" for a, b in p['pm']))
+    info(f"bending peak {p['peak'][0]:.1f} dB at {p['peak'][1]:.2f} Hz, true {true:.1f} dB; without the points near the modes it reads {coarse['peak'][0]:.1f} dB")
+    hi = 20*math.log10(bisect(lambda k: spectral_radius(VEH, k)-1, 1.0, 6.0))
+    lo = -20*math.log10(bisect(lambda k: spectral_radius(VEH, k)-1, .02, 1.0))
+    report("GNC-V6a", "gain rise at which the sampled loop goes unstable", hi, p['up'][0], 0.3, relative=False, unit=" dB")
+    report("GNC-V6b", "gain cut at which the sampled loop goes unstable", lo, p['down'][0], 0.3, relative=False, unit=" dB")
+    gains = np.geomspace(.05, 6, 40)
+    wrong = 0
+    for k in gains:
+        v = dict(VEH, Kp=VEH['Kp']*k, Kd=VEH['Kd']*k)
+        f = np.concatenate([[0.0], np.geomspace(.02, 12, 400)])
+        turn = np.unwrap(np.angle(1 + np.array([loop(v, 2*math.pi*x, .03) for x in f])))
+        wrong += (round((turn[-1]-turn[0])/math.pi) == 1) != (spectral_radius(VEH, k) < 1)
+    bound("GNC-V6c", "gains out of 40 where the Nyquist verdict disagrees with the sampled loop", wrong, 0)
 
 
 # ---------------------------------------------------------------- GNC-M3 wheels and gyros
@@ -445,7 +564,7 @@ def check_integrals():
     half = lambda x, y: (x - .5*y*dt).sum()*dt
     ref = (L[-1], J[-1], half(L, a), half(J, a*t), half(H, a*t*t), H[-1])
     err = max(abs(x/y - 1) for x, y in zip(thrust_integrals(ph), ref))
-    bound("GNC-V7", "worst relative error of L, J, S, Q, P, H", err, 1e-6)
+    bound("GNC-V7a", "worst relative error of L, J, S, Q, P, H", err, 1e-6)
 
 
 def fly_peg(r, v, m, F, isp, tgt, body, Fact=None, cycle=2.0, h=0.1, hold=10.0, u=None, rate=None, iters=12):
@@ -505,9 +624,9 @@ def check_peg():
     tgt = dict(r=ell(la2) + 103.202*NM, v=25561.6*FT, fpa=0.011*DEG, iy=-np.cross(up2, d2), lead=0.18)
     s = SIVB
     t, rf, vf, m, dv = fly_peg(r, v, s['m0'], s['F'], s['isp'], tgt, body)
-    report("GNC-V7", "S-IVB burn time to the flown orbit", t, 147.13, 0.02, unit=" s")
-    bound("GNC-V7", "radius miss at cut-off", abs(math.sqrt(rf @ rf) - tgt['r']), 10.0, " m")
-    bound("GNC-V7", "speed miss at cut-off", abs(math.sqrt(vf @ vf) - tgt['v']), 0.1, " m/s")
+    report("GNC-V7b", "S-IVB burn time to the flown orbit", t, 147.13, 0.02, unit=" s")
+    bound("GNC-V7c", "radius miss at cut-off", abs(math.sqrt(rf @ rf) - tgt['r']), 10.0, " m")
+    bound("GNC-V7c", "speed miss at cut-off", abs(math.sqrt(vf @ vf) - tgt['v']), 0.1, " m/s")
     info(f"velocity change spent {dv:.1f} m/s, mass at cut-off {m/LB:.0f} lb, plane miss {rf @ tgt['iy']:.1f} m")
     t3, r3, v3, m3, dv3 = fly_peg(r, v, s['m0'], s['F'], s['isp'], tgt, body, Fact=.95*s['F'])
     info(f"same burn with the engine 5% weak: {t3:.1f} s, radius miss {math.sqrt(r3@r3)-tgt['r']:.1f} m, speed miss {math.sqrt(v3@v3)-tgt['v']:.2f} m/s")
@@ -528,9 +647,9 @@ def check_lm_ascent():
     tgt = dict(r=RM + s['h'], v=math.hypot(vh, vr), fpa=math.atan2(vr, vh), iy=np.array([0, 0, -1.0]), lead=0.18)
     t2, rf, vf, mf, dv = fly_peg(r, v, m, s['F'], s['isp'], tgt, body, u=up, rate=5*DEG, iters=20)
     dv += s['isp']*G0*math.log(s['m0']/vert)
-    report("GNC-V8", "burn time from lift-off to insertion", t + t2, s['tb'], 0.02, unit=" s")
-    report("GNC-V8", "velocity change", dv, s['dv'], 0.01, unit=" m/s")
-    report("GNC-V8", "mass at insertion", mf, s['mf'], 0.02, unit=" kg")
+    report("GNC-V8a", "burn time from lift-off to insertion", t + t2, s['tb'], 0.02, unit=" s")
+    report("GNC-V8b", "velocity change", dv, s['dv'], 0.01, unit=" m/s")
+    report("GNC-V8c", "mass at insertion", mf, s['mf'], 0.02, unit=" kg")
     info(f"insertion misses: radius {math.sqrt(rf@rf)-tgt['r']:.2f} m, speed {math.sqrt(vf@vf)-tgt['v']:.3f} m/s")
 
 
@@ -625,25 +744,38 @@ def check_descent():
     s = LMD
     a1 = .57*46706/s['m_high']                          # Klumpp: 57% thrust, 60 deg from vertical at the hand-over
     acc = np.array([a1*math.cos(60*DEG) - MU_M/RM**2, -a1*math.sin(60*DEG)])
-    brk = synth(np.array([2200., -7500.]), np.array([-44., 129.]), acc, s['jz'], 60.0)
     app = dict(r=np.array([30., -11.]), v=np.array([-1., 0.]), a=np.array([.08, -.156]), jz=.0036)
-    lead = lambda R: (lambda e: e['high'][0] - e['recovery'][0] if 'recovery' in e else 0.0)(
-        descent(R, s['m0'], s['F'], s['isp'], brk, app, 48814*FT, 5560*FT, -4*FT)[0]) - s['lead']
-    R0 = bisect(lead, 478e3, 500e3, 9)                  # ignition point: throttle recovery a set time before high gate
-    ev, tab = descent(R0, s['m0'], s['F'], s['isp'], brk, app, 48814*FT, 5560*FT, -4*FT)
+
+    def fly(jz):
+        brk = synth(np.array([2200., -7500.]), np.array([-44., 129.]), acc, jz, 60.0)
+        go = lambda R: descent(R, s['m0'], s['F'], s['isp'], brk, app, 48814*FT, 5560*FT, -4*FT)
+        lead = lambda R: (lambda e: e['high'][0] - e['recovery'][0] if 'recovery' in e else 0.0)(go(R)[0]) - s['lead']
+        R0 = bisect(lead, 478e3, 500e3, 9)              # ignition point: throttle recovery a set time before high gate
+        return (R0, brk) + go(R0)
+    at = lambda tab, T: min(tab, key=lambda q: abs(q[0]-T))
+    for jz in (0.0, -.01):
+        _, _, ev, tab = fly(jz)
+        info(f"with a braking jerk of {jz}: altitude at 4:18 {at(tab, 258)[1]/FT:.0f} ft, speed {at(tab, 258)[3]/FT:.0f} ft/s, recovery {ev['recovery'][0]:.0f} s, "
+             f"high gate {ev['high'][0]:.0f} s, low gate {ev['low'][0]:.0f} s, touchdown {ev['touch'][0]:.0f} s")
+    R0, brk, ev, tab = fly(s['jz'])
     info(f"ignition {R0/1e3:.0f} km up-range; braking target r {brk['r'].round(0)}, v {brk['v'].round(1)}, a {brk['a'].round(3)}")
     for k, (t, a, hd, vi, dv, m) in ev.items():
         info(f"{k:9s} t {t:6.1f} s, altitude {a/FT:7.0f} ft, rate {hd/FT:6.1f} ft/s, inertial speed {vi/FT:6.0f} ft/s, delta-v {dv/FT:6.0f} ft/s, mass {m/LB:7.0f} lb")
-    at = lambda T: min(tab, key=lambda q: abs(q[0]-T))
+    worst = 0.0
     for T, alt, vi, dvp in s['profile']:
-        q = at(T)
-        info(f"at {T:3.0f} s: altitude {q[1]/FT:.0f} ft (plan {alt}), speed {q[3]/FT:.0f} ft/s (plan {vi}), delta-v {q[4]/FT:.0f} ft/s" + (f" (plan {dvp})" if dvp else ""))
-    q = at(258)
-    report("GNC-V9", "altitude at 4:18", q[1], 39201*FT, 0.05, unit=" m")
-    report("GNC-V9", "speed at 4:18", q[3], 3065*FT, 0.01, unit=" m/s")
-    report("GNC-V9", "time of high gate", ev['high'][0], 506.0, 0.02, unit=" s")
-    report("GNC-V9", "time of touchdown", ev['touch'][0], 714.0, 0.02, unit=" s")
-    report("GNC-V9", "velocity change to touchdown", ev['touch'][4], 6775*FT, 0.01, unit=" m/s")
+        q = at(tab, T)
+        worst = max(worst, abs(q[1]/FT/alt - 1))
+        info(f"at {T:3.0f} s: altitude {q[1]/FT:.0f} ft (plan {alt}, {100*(q[1]/FT/alt-1):+.1f}%), speed {q[3]/FT:.0f} ft/s (plan {vi}, {100*(q[3]/FT/vi-1):+.1f}%)"
+             + (f", delta-v {q[4]/FT:.0f} ft/s (plan {dvp}, {100*(q[4]/FT/dvp-1):+.1f}%)" if dvp else ""))
+    report("GNC-V9a", "time of throttle recovery", ev['recovery'][0], 384.0, 0.02, unit=" s")
+    report("GNC-V9b", "speed at throttle recovery", ev['recovery'][3], 1456*FT, 0.01, unit=" m/s")
+    report("GNC-V9c", "speed at 4:18", at(tab, 258)[3], 3065*FT, 0.01, unit=" m/s")
+    report("GNC-V9d", "time of high gate", ev['high'][0], 506.0, 0.02, unit=" s")
+    report("GNC-V9e", "time of low gate, 512 ft", ev['low'][0], 606.0, 0.02, unit=" s")
+    # the braking jerk and the approach targets are Tuned, and these three depend on them
+    report("GNC-V9f", "worst altitude over the five plan marks, ratio to plan", 1 + worst, 1.0, 0.05, fit=True)
+    report("GNC-V9g", "time of touchdown", ev['touch'][0], 714.0, 0.02, unit=" s", fit=True)
+    report("GNC-V9h", "velocity change to touchdown", ev['touch'][4], 6827*FT, 0.01, unit=" m/s", fit=True)
     used = (s['m0'] - ev['touch'][5])/(18260.5*LB)
     info(f"propellant used {100*used:.1f}% of the 18 260.5 lb capacity, against {100*(33401.6-16153.2)/18260.5:.1f}% flown with a longer hover")
     return ev
@@ -659,10 +791,13 @@ def directions(dim, k):
     return np.stack([np.cos(p), np.sin(p)*np.cos(t), np.sin(p)*np.sin(t)], 1)
 
 
-def fuel_optimal(tf, N, r0, v0, mw, al, rho1, rho2, g=3.7114, slope=None, facets=48):
+def fuel_optimal(tf, N, r0, v0, mw, al, rho1, rho2, g=3.7114, slope=None, facets=48, rf=None, vf=None, aero=None):
     """Minimum-fuel landing in the lossless convex form of GNC-M11, first axis up. Cones are replaced by facets so that
-    a linear program solves it. Returns fuel used and the node values (u, sigma, z)."""
+    a linear program solves it. rf and vf are the end state (zero by default), aero the drag per mass at the nodes, held fixed.
+    Returns fuel used and the node values (u, sigma, z)."""
     d = len(r0)
+    rf, vf = np.zeros(d) if rf is None else rf, np.zeros(d) if vf is None else vf
+    aero = np.zeros((N+1, d)) if aero is None else aero
     nd, dt, n = d + 2, tf/N, N + 1
     nv, t, S, Z = nd*n, np.arange(n)*dt, d, d + 1
     Cv, Cr = np.zeros((n, n)), np.zeros((n, n))          # velocity and position from piecewise-linear u
@@ -682,7 +817,7 @@ def fuel_optimal(tf, N, r0, v0, mw, al, rho1, rho2, g=3.7114, slope=None, facets
         b.append(rhs)
     for ax in range(d):
         gg = -g if ax == 0 else 0.0
-        for M, rhs in ((Cv, -v0[ax] - gg*tf), (Cr, -r0[ax] - v0[ax]*tf - gg*tf*tf/2)):
+        for M, rhs in ((Cv, vf[ax] - v0[ax] - gg*tf - Cv[N] @ aero[:, ax]), (Cr, rf[ax] - r0[ax] - v0[ax]*tf - gg*tf*tf/2 - Cr[N] @ aero[:, ax])):
             a = np.zeros(nv)
             a[ax::nd] = M[N]
             Ae.append(a)
@@ -710,7 +845,7 @@ def fuel_optimal(tf, N, r0, v0, mw, al, rho1, rho2, g=3.7114, slope=None, facets
             add([o+S, o+Z], [-1, s], -f + s*(e + z0[k]))
         if slope is not None and 0 < k < N:
             for h in sides:
-                c, v, rhs = [], [], r0[0] + v0[0]*t[k] - g*t[k]**2/2
+                c, v, rhs = [], [], r0[0] + v0[0]*t[k] - g*t[k]**2/2 + Cr[k] @ aero[:, 0]
                 for i in range(k+1):
                     c.append(nd*i)
                     v.append(-Cr[k, i])
@@ -718,7 +853,7 @@ def fuel_optimal(tf, N, r0, v0, mw, al, rho1, rho2, g=3.7114, slope=None, facets
                         c.append(nd*i+1+j)
                         v.append(math.tan(slope)*q*Cr[k, i])
                 for j, q in enumerate(h):
-                    rhs -= math.tan(slope)*q*(r0[1+j] + v0[1+j]*t[k])
+                    rhs -= math.tan(slope)*q*(r0[1+j] + v0[1+j]*t[k] + Cr[k] @ aero[:, 1+j])
                 add(c, v, rhs)
         bounds += [(None, None)]*d + [(0, None), (z0[k], z1[k])]
     c = np.zeros(nv)
@@ -741,7 +876,8 @@ def check_convex():
             lo = a
     best = .5*(lo + hi)
     info(f"least fuel {f(best):.1f} kg")
-    report("GNC-V10", "fuel-optimal flight time", best, 78.4, 0.05, unit=" s")
+    report("GNC-V10a", "fuel-optimal flight time", best, 78.4, 0.05, unit=" s")
+    info(f"the optimum is flat: {f(74.0):.1f} kg at 74 s, {f(78.4):.1f} kg at 78.4 s, {f(82.0):.1f} kg at 82 s")
     # planar example with canted engines
     phi = 27*DEG
     al = 1/(225*9.807*math.cos(phi))
@@ -751,36 +887,67 @@ def check_convex():
     plan = fuel_optimal(81, 50, r0, v0, slope=4*DEG, **p)[0]
     info(f"planar case with canted engines: {free:.1f} kg in 72 s with no slope limit, {plan:.1f} kg in 81 s above a 4 deg slope "
          "(387.9 and 399.5 kg from memory of the 2007 paper, unconfirmed)")
-    # closed loop: engines deliver 97% of command. The plan is solved again every 5 s, and the measured ratio of
-    # delivered to commanded thrust, known after the first interval, scales the next command.
-    x, vx, m, tleft, ratio, solves = np.array(r0), np.array(v0), 1905., 81.0, 1.0, 0
-    while tleft > 1e-6:
-        q = dict(p, mw=m, rho2=p['rho2']*ratio, rho1=p['rho1']*ratio)
-        best = None
-        for tf in (tleft, tleft + 2.0, tleft + 4.0):
-            sol = fuel_optimal(tf, max(6, int(tf/1.6)), x, vx, slope=4*DEG if tleft > 20 else None, **q)
-            solves += 1
-            if sol and (best is None or sol[0] < best[0]):
-                best = (sol[0], sol[1], tf)
-        if best is None:
-            info(f"re-solve infeasible with {tleft:.0f} s left")
-            break
-        _, X, tf = best
-        N = len(X) - 1
-        span = 5.0 if tf > 6.5 else tf
-        n = int(round(span/.05))
+    # closed loop as specified: a new plan every second at t_f and t_f + 2 s, drag held along the last plan, engines at 97% of
+    # command with the ratio measured after the first second, a gate 50 m up, then the final phase. The 50-tick delay is left out.
+    cda, gm = 10.0, 3.7114                              # drag area chosen, m2
+    rho = lambda z: .016*math.exp(-z/11e3)
+    drag = lambda x, vx, m: -.5*rho(x[0])*math.sqrt(vx @ vx)*vx*cda/m
+    mland = 1905. - plan
+    af = max(1.0, 1.3*(p['rho1']/mland - gm))
+    vgate, vt = math.sqrt(1 + 2*50*af), 1.0
+    x, vx, m, tleft, ratio, solves, sol, tau = np.array(r0), np.array(v0), 1905., 81.0, 1.0, 0, None, 0.0
+    N, aero, taus = 30, np.zeros((31, 2)), np.linspace(0, 81., 31)
+    end = dict(rf=np.array([50., 0.]), vf=np.array([-vgate, 0.]))
+
+    def replay(X, tf, x, vx):                           # drag at the nodes of a plan
+        dt, a, y, w = tf/N, X[:, :2] + aero + np.array([-gm, 0]), x.copy(), vx.copy()
+        out = [drag(y, w, math.exp(X[0, 3]))]
+        for k in range(N):
+            y = y + w*dt + dt*dt*(a[k]/3 + a[k+1]/6)
+            w = w + dt*(a[k] + a[k+1])/2
+            out.append(drag(y, w, math.exp(X[k+1, 3])))
+        return np.array(out)
+    while tleft > 0:
+        if tleft > 3 or sol is None:
+            q = dict(p, mw=m, rho2=p['rho2']*ratio, rho1=p['rho1']*ratio, slope=4*DEG if tleft > 20 else None, **end)
+            best = None
+            for _ in range(2 if sol is None else 1):    # the first plan is solved twice so that it knows its own drag
+                for tf in (tleft, tleft + 2.0):
+                    ae = np.stack([np.interp(np.linspace(0, tf, N+1) + tau, taus, aero[:, j]) for j in (0, 1)], 1)
+                    got = fuel_optimal(tf, N, x, vx, aero=ae, **q)
+                    solves += 1
+                    if got and (best is None or got[0] < best[0]):
+                        best = (got[0], got[1], tf, ae)
+                if best:
+                    aero = best[3]
+                    aero = replay(best[1], best[2], x, vx)
+                    taus, tau = np.linspace(0, best[2], N+1), 0.0
+            if best:
+                sol, tleft = best[1], best[2]
+                tplan = tleft
+        span = min(1.0, tleft)
+        n = int(math.ceil(span/.05))
         h = span/n
         for i in range(n):
-            w = (i + .5)*h/(tf/N)
+            w = (tau + (i + .5)*h)/(tplan/N)
             j = min(N-1, int(w))
-            u = ((1-w+j)*X[j, :2] + (w-j)*X[j+1, :2])*.97/ratio
-            a = u + np.array([-3.7114, 0])
+            u = ((1-w+j)*sol[j, :2] + (w-j)*sol[j+1, :2])*.97/ratio
+            a = u + np.array([-gm, 0]) + drag(x, vx, m)
             x, vx = x + vx*h + .5*a*h*h, vx + a*h
             m -= m*al*math.sqrt(u @ u)*h
-        ratio, tleft = .97, tf - span
-    info(f"closed loop with engines 3% weak: fuel {1905-m:.1f} kg ({100*((1905-m)/plan-1):.1f}% above the plan), {solves} solutions")
-    bound("GNC-V10", "closed-loop position miss", math.sqrt(x @ x), 1.0, " m")
-    bound("GNC-V10", "closed-loop touchdown speed", math.sqrt(vx @ vx), 0.5, " m/s")
+        ratio, tleft, tau = .97, tleft - span, tau + span
+    info(f"closed loop with engines 3% weak and {cda:.0f} m2 of drag area: gate missed by {math.sqrt((x-end['rf']) @ (x-end['rf'])):.2f} m and "
+         f"{math.sqrt((vx-end['vf']) @ (vx-end['vf'])):.2f} m/s after {solves} solutions")
+    while x[0] > 0 and vx[0] < 0:                       # final phase, thrust against the velocity
+        sp = math.sqrt(vx @ vx)
+        T = m*(gm + max(0.0, sp*sp - vt*vt)/(2*max(x[0], .3)))
+        T = max(p['rho1'], min(p['rho2'], T))
+        a = -vx/sp*T*.97/ratio/m + np.array([-gm, 0]) + drag(x, vx, m)
+        x, vx = x + vx*.01 + .5*a*1e-4, vx + a*.01
+        m -= al*T*.01
+    info(f"gate speed {vgate:.1f} m/s, fuel {1905-m:.1f} kg against {plan:.1f} kg for the ideal landing without a gate, drag or weak engines")
+    bound("GNC-V10b", "closed-loop position miss at touchdown", abs(x[1]), 1.0, " m")
+    bound("GNC-V10b", "closed-loop touchdown speed", math.sqrt(vx @ vx), 1.5, " m/s")
 
 
 # ---------------------------------------------------------------- GNC-M11 backup law and final phase
@@ -836,7 +1003,10 @@ def check_backup():
              f"reaches {v:.2f} m/s at {max(h, 0):.2f} m, uses {28e3-m:.0f} kg")
         if 'drag_test' not in q:
             worst = max(worst, math.sqrt(v*v + 2*G0*max(h, 0)))
-    bound("GNC-V19", "worst touchdown speed of the backup law, five cases", worst, 2.0, " m/s")
+    bound("GNC-V19a", "worst touchdown speed of the backup law, five cases", worst, 2.0, " m/s")
+    near, far = backup_burn(**b), backup_burn(**b, hf=100.0)
+    info(f"with the gate at 100 m: {far[4]:.1f} s below 50 m/s, touchdown {far[1]:.2f} m/s, {near[5]-far[5]:.0f} kg more propellant than a 50 m gate")
+    report("GNC-V19b", "time from 50 m/s to touchdown with a 100 m gate, against 6.6 to 7.4 s on webcasts", far[4], 7.0, 0.1, unit=" s", fit=True)
 
 
 # ---------------------------------------------------------------- GNC-M12 entry guidance
@@ -944,8 +1114,9 @@ def check_relative():
         if off == 1e3:
             keep = err
     bound("GNC-V12", "linear prediction error, 1 km offset, quarter orbit", keep, 1.0, " m")
-    info(f"straight-line approach along the velocity vector costs at least 2 n d = {2*n*200:.2f} m/s for 200 m; along the radius 3 n^2 x t: "
-         f"{3*n*n*100*2000:.2f} m/s for 200 m at 0.1 m/s")
+    d, sp = 200.0, 0.1
+    info(f"straight-line approach over {d:.0f} m: {2*n*d:.2f} m/s along the velocity vector; along the radius at {sp} m/s {3*n*n*d*d/2/sp:.2f} m/s radial "
+         f"plus {2*n*d:.2f} m/s along track, {3*n*n*d*d/2/sp + 2*n*d:.2f} m/s in all")
     v = (MU_E*OM_E)**(1/3)
     info(f"geostationary north-south station-keeping: {v*.765*DEG:.0f} to {v*.952*DEG:.0f} m/s a year for 0.765 to 0.952 deg of drift (document 01)")
 
@@ -987,7 +1158,7 @@ def check_navigation():
     for name, T in (("60 s", 60.), ("600 s", 600.), ("1 h", 3600.)):
         for label, q in (("tactical", IMU), ("navigation", IMU_NAV)):
             x = math.sqrt((q['ab']*T*T/2)**2 + (5*q['gb']*T**3/6)**2 + (q['vrw']**2*T**3/3) + (5*q['arw'])**2*T**5/20)
-            info(f"{label} unit, no fixes for {name} at 5 m/s2: position error {x:.3g} m, attitude {math.degrees(q['gb']*T + q['arw']*math.sqrt(T)):.4f} deg")
+            info(f"{label} unit, no fixes for {name} at 5 m/s2: position error {x:.3g} m, attitude {math.degrees(math.hypot(q['gb']*T, q['arw']*math.sqrt(T))):.4f} deg")
 
     print("\nPulsar navigation against the NICER/SEXTANT flight experiment")
     n = 2*math.pi/5560.
@@ -1015,12 +1186,10 @@ def check_navigation():
             day1 = s
         day2 = s
     info(f"position error, root sum square: {day1/1e3:.1f} km after one day, {day2/1e3:.1f} km after two")
-    bound("GNC-V14", "three-sigma position error after one day", 3*day1/1e3, 30.0, " km")
+    bound("GNC-V14", "three-sigma position error after one day", 3*day1/1e3, 30.0, " km", fit=True)
 
     print("\nDeep Space Network measurements")
-    ang = 0.048e-9*C/8000e3
-    info(f"0.048 ns of random delay error on 8000 km is {ang*1e9:.2f} nrad")
-    report("GNC-V15", "plane-of-sky error at 1 au from 0.048 ns on an 8000 km baseline", ang*AU, 281.0, 0.05, unit=" m")
+    info(f"0.048 ns of random delay error on 8000 km is {0.048e-9*C/8000e3*1e9:.2f} nrad; the handbook gives 1.9")
     info(f"1.9 nrad is {1.9e-9*AU:.0f} m at 1 au and {1.9e-9*120*AU/1e3:.0f} km at 120 au; it equals 10 km at {1e4/1.9e-9/AU:.0f} au")
     info(f"satellite navigation of 1.5 m at 3000 km altitude, growing with distance squared: {1.5*(384400/9378)**2/1e3:.1f} km at the Moon")
     rs, d = 5.2e6, 20*DEG
@@ -1038,29 +1207,39 @@ def space_loss(d, f):
     return 20*math.log10(4*math.pi*d*f/C)
 
 
+L_SYS, L_POL, L_POINT = 2.0, 0.3, 0.1                   # receiver and carrier share; polarization and ground pointing; spacecraft pointing, dB
+
+
+def margin(eirp, f, dist, gain, temp, rate, ebn0, atm=0.05):
+    """GNC-M16: margin in dB above the coding threshold. eirp in dBm, dist in m."""
+    pr = eirp - space_loss(dist, f) + gain - L_POINT - atm - L_POL
+    return pr - (db(KB*temp) + 30) - db(rate) - L_SYS - ebn0
+
+
 def check_link():
-    print("\nCommunications: Voyager 2 on 1 January 1996, 160 bit/s to the 70 m antenna in Canberra (JPL link table)")
+    print("\nCommunications: the lines of the Voyager 2 table for 1 January 1996, 160 bit/s to the 70 m antenna in Canberra")
     f, d = 8415.0e6, 7.273e12
     Ls = space_loss(d, f)
-    report("GNC-V16", "free-space loss", Ls, 308.19, 0.05, relative=False, unit=" dB")
-    raw = 40.90 + 48.20 - Ls + 74.01
-    info(f"power before small losses {raw:.2f} dBm; the table has -145.5, so pointing, polarization and weather take {raw+145.5:.2f} dB. We use 0.45 dB (a fit)")
-    Pr = raw - 0.45
+    Pr = 40.90 + 48.20 - Ls + 74.01 - 0.10 - 0.04 - 0.08 - 0.20   # published power, gains and four small losses
     N0 = db(KB*21.12) + 30
-    report("GNC-V16", "noise density", N0, -185.35, 0.05, relative=False, unit=" dBm/Hz")
-    margin = Pr - 1.25 - N0 - db(160) - 0.72 - 2.34
-    report("GNC-V16", "margin at 160 bit/s", margin, 13.3, 0.5, relative=False, unit=" dB")
-    G34 = 74.01 + 20*math.log10(34/70)
-    for au in (121.6, 172.0):
-        L = space_loss(au*AU, f)
-        for name, G in (("70 m", 74.01), ("34 m", G34)):
-            m = 40.9 + 48.2 - L + G - 0.45 - 1.25 - N0 - db(160) - 0.72 - 2.34
-            info(f"{name} antenna at {au} au: received {40.9+48.2-L+G-0.45:.1f} dBm, margin at 160 bit/s {m:.1f} dB, "
-                 f"highest rate with 2 dB in hand {160*10**((m-2)/10):.0f} bit/s")
+    info(f"free-space loss {Ls:.2f} dB (308.19), received {Pr:.1f} dBm (-145.5), noise density {N0:.2f} dBm/Hz (-185.35)")
+    report("GNC-V16a", "margin at 160 bit/s, every input a line of the same table", Pr - 1.25 - N0 - db(160) - 0.72 - 2.34, 13.3, 0.5, relative=False, unit=" dB", fit=True)
+    print("\nLinks the model was not built from. The measured margin is only known to have been zero or more.")
+    m = margin(70.0, 2.292e9, 80.2*AU, 63.3, 20.0, 16, 3.0)
+    bound("GNC-V16b", "Pioneer 10 last telemetry, 27 April 2002: 16 bit/s from 80.2 au to a 70 m antenna", m, 0.0, " dB", least=True)
+    info(f"zero margin at {80.2*10**(m/20):.0f} au; with a 2 dB reserve the last rate step is lost at {80.2*10**((m-2)/20):.0f} au")
+    m = margin(db(18e3) + 48.2, f, 5.2*AU, 72.1, 22.0, 115200, 2.34)
+    bound("GNC-V16c", "Voyager at Jupiter: 115.2 kbit/s from 5.2 au to a 64 m antenna", m, 0.0, " dB", least=True)
+    nh = lambda au: 10**(margin(db(12e3) + 42.0, 8.438e9, au*AU, 74.2, 20.0, 1, 0.0)/10 - .2)
+    bound("GNC-V16d", "New Horizons rate at 50 au with the 2 dB reserve, 12 W transmitter unconfirmed", nh(50), 700.0, " bit/s", least=True)
+    info(f"and {nh(33):.0f} bit/s at Pluto's 33 au, where the published figure is above 1,000")
+    for name, G, T in (("70 m", 74.2, 20.0), ("34 m", 68.3, 20.0)):
+        m = margin(40.9 + 48.2, f, 121.6*AU, G, T, 160, 2.34)
+        info(f"Voyager 2's radio at 121.6 au into a {name} antenna: margin at 160 bit/s {m:.1f} dB")
     shannon = db(math.log(2))
     info(f"lowest possible bit energy over noise density {shannon:.2f} dB")
     print("\nLight time, one way")
-    for name, x in (("Moon, 384 400 km", 3.844e8), ("Mars closest, 0.37 au", .37*AU), ("Mars farthest, 2.67 au", 2.67*AU), ("Jupiter 5.2 au", 5.2*AU), ("Neptune 30 au", 30*AU)):
+    for name, x in (("Moon, 384 400 km", 3.844e8), ("Mars closest, 0.37 au", .37*AU), ("Mars farthest, 2.67 au", 2.67*AU), ("Jupiter nearest, 4.2 au", 4.2*AU), ("Jupiter farthest, 6.2 au", 6.2*AU), ("Neptune 30 au", 30*AU)):
         info(f"{name}: {x/C:.2f} s = {x/C/60:.2f} min")
     info(f"round trip at 120 au: {2*120*AU/C/3600:.1f} h")
     info(f"heliopause crossing at 121.6 au: {121.6*AU/C/3600:.2f} h; 150 au: {150*AU/C/3600:.2f} h; 17 h is {17*3600*C/AU:.1f} au")
@@ -1070,6 +1249,29 @@ def check_link():
 
 
 # ---------------------------------------------------------------- GNC-M17 geometry
+def heliocentric(el, T):
+    """Position in the ecliptic, au, from JPL's approximate elements (a, e, I, L, perihelion, node and rates per century, deg)."""
+    a, e, inc, L, wp, om = [x + r*T for x, r in zip(el[:6], el[6:])]
+    M = math.radians((L - wp + 180) % 360 - 180)
+    E = M
+    for _ in range(8):
+        E -= (E - e*math.sin(E) - M)/(1 - e*math.cos(E))
+    x, y, w, o, i = a*(math.cos(E) - e), a*math.sqrt(1 - e*e)*math.sin(E), math.radians(wp - om), math.radians(om), math.radians(inc)
+    cw, sw, co, so, ci = math.cos(w), math.sin(w), math.cos(o), math.sin(o), math.cos(i)
+    return np.array([(cw*co - sw*so*ci)*x - (sw*co + cw*so*ci)*y, (cw*so + sw*co*ci)*x - (sw*so - cw*co*ci)*y, math.sin(i)*(sw*x + cw*y)])
+
+
+# element values from memory of JPL's 1800 to 2050 table
+EARTH = (1.00000261, .01671123, -.00001531, 100.46457166, 102.93768193, 0.0, .00000562, -.00004392, -.01294668, 35999.37244981, .32327364, 0.0)
+MARS = (1.52371034, .09339410, 1.84969142, -4.55343205, -23.94362959, 49.55953891, .00001847, .00007882, -.00813131, 19140.30268499, .44441088, -.29257343)
+
+
+def sun_mars_angle(T):
+    e = heliocentric(EARTH, T)
+    m = heliocentric(MARS, T) - e
+    return math.degrees(math.acos(max(-1.0, min(1.0, -(e @ m)/math.sqrt((e @ e)*(m @ m))))))
+
+
 def check_geometry():
     print("\nVisibility")
     for h, name in ((400e3, "400 km orbit"), (550e3, "550 km orbit")):
@@ -1079,11 +1281,15 @@ def check_geometry():
         info(f"{name}: longest pass above 10 deg elevation {2*lam/n/60:.1f} min")
     occ = 2*math.asin(RM/(RM+100e3))/math.sqrt(MU_M/(RM+100e3)**3)/60
     info(f"100 km lunar orbit: out of Earth's sight up to {occ:.0f} min of each {2*math.pi/math.sqrt(MU_M/(RM+100e3)**3)/60:.0f} min orbit")
-    # Sun-Earth-probe angle rate for Mars at conjunction, circular orbits
-    ne, nm, am = 360/365.25, 360/686.98, 1.5237
-    rate = ne - (ne + nm*am)/(1 + am)
-    info(f"Mars at conjunction crosses the sky toward and away from the Sun at {rate:.3f} deg/day: 10 days without commands is a limit of "
-         f"{5*rate:.1f} deg, and a 1.5 deg limit is {3/rate:.0f} days")
+    print("\nMars conjunctions: days with Mars within 2 deg of the Sun, against the dates on which JPL stopped commanding")
+    T0 = 2451545.0
+    for cid, name, jd0, days in (("GNC-V15a", "2017, 22 July to 1 August", 2457961.5, 10.0), ("GNC-V15b", "2019, 28 August to 7 September", 2458728.5, 10.0),
+                                 ("GNC-V15c", "2013, 9 to 26 April", 2456400.5, 17.0)):
+        t = jd0 + np.arange(-30, 30, .02)
+        ang = np.array([sun_mars_angle((x - T0)/36525) for x in t])
+        inside = t[ang < 2.0]
+        info(f"{name}: least angle {ang.min():.2f} deg, inside 2 deg from {inside[0]-jd0:+.1f} to {inside[-1]-jd0:+.1f} days after the reference date")
+        report(cid, f"days within 2 deg, {name}", inside[-1] - inside[0], days, 2.0, relative=False, unit=" d")
     P = SIGMA_S0/C
     info(f"solar pressure at 1 au {P*1e6:.3f} microPa; 100 m2 with a 1 m arm and coefficient 1.3 gives {P*130*1e6:.0f} microN m, {P*130*86400:.1f} N m s per day")
     n = math.sqrt(MU_E/6778e3**3)
@@ -1095,7 +1301,8 @@ def check_geometry():
 # S-IVB first burn, Apollo 11. Thrust, flow, propellant and spacecraft weight are published (SP-4029).
 # 24 852 lb for the empty stage and 4 275 lb for the instrument unit are the published weights used in missions/apollo-11.md.
 SIVB = dict(F=202603*LBF, isp=202603/470.5, m0=(236105 + 100756.4 + 24852 + 4275)*LB)
-# Lunar module ascent. Mass from SP-4029, thrust, targets, burn time and delta-v from TM X-58040. Specific impulse unconfirmed.
+# Lunar module ascent. Mass from SP-4029, thrust, targets, burn time and delta-v from TM X-58040.
+# Specific impulse: Apollo 9's ascent engine averaged 309.7 s in flight.
 LMA = dict(F=3500*LBF, isp=310.0, m0=10776.6*LB, h=60000*FT, vh=5535.6*FT, vr=32*FT, tb=435.0, dv=6056*FT, mf=5928.6*LB)
 # Lunar module descent. Mass after the orbit-lowering burn from SP-4029, thrust from Klumpp, plan from TN D-6846.
 # Specific impulse unconfirmed. m_high is a first guess of the mass at the hand-over, used only to size a target.
@@ -1111,4 +1318,5 @@ if __name__ == '__main__':
         t = time.time()
         f()
         print(f"          [{time.time()-t:.1f} s]")
-    print(f"\n{sum(RESULTS)} of {len(RESULTS)} checks pass, {len(RESULTS)-sum(RESULTS)} miss. Run time {time.time()-START:.0f} s")
+    n = RESULTS.count
+    print(f"\n{len(RESULTS)} comparisons: {n('PASS')} pass, {n('MISS')} miss, {n('FIT')} fits. Run time {time.time()-START:.0f} s")
