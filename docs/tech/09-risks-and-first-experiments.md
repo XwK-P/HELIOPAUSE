@@ -1,6 +1,6 @@
 # Risks and first experiments
 
-Three things could sink this project technically: the picture may not be beautiful enough, the game may be too slow on a real computer, and a large codebase written by AI may rot faster than it grows. None can be settled by writing more documents. This document ranks the risks and gives each one an early, cheap test with a pass mark decided in advance, and says what we do if it fails. The first six tests come before any feature work. Two of them need Puyang: one needs a few minutes with their Mac, the other needs their eye.
+Four things could sink this project technically: the picture may not be beautiful enough, the game may be too slow on a real computer, building our own renderer may crowd out the game, and a large codebase written by AI may rot faster than it grows. None can be settled by writing more documents. This document ranks the risks, gives each an early test with a pass mark set in advance, and says what we do if it fails. Seven tests come before any feature work. Two of those need Puyang: one needs their eye, one a few minutes with their Mac.
 
 Status: draft for review, 2026-12-25
 
@@ -8,18 +8,19 @@ Status: draft for review, 2026-12-25
 
 | # | Risk | Why we believe it | What limits the damage | Tested by |
 |---|---|---|---|---|
-| 1 | **The picture isn't good enough.** | AI scored best at 55% on game mechanics but only 37% on art in a game-building test ([study](https://arxiv.org/pdf/2606.17861)). Bevy's best lighting features are still marked experimental | The scene suits us: one sun, few objects, real terrain data, generated machines. The renderer can be replaced without touching the game ([01](01-architecture.md), section 8) | X-01, X-02 |
+| 1 | **The picture isn't good enough.** | AI scored best at 55% on game mechanics but only 37% on art in a game-building test ([study](https://arxiv.org/pdf/2606.17861)). We found no example of agents building a renderer of this quality. Bevy's best lighting features are still marked experimental | The scene suits us: one sun, few objects, real terrain data, generated machines. The renderer can be replaced without touching the game ([01](01-architecture.md), section 8) | X-01, X-02 |
 | 2 | **It is too slow on real hardware.** | We have drawn it only on machines with no graphics card. Every frame budget is an estimate | Budgets are counted before they are timed ([08](08-platforms-and-performance.md)) | X-03, X-04 |
-| 3 | **The code rots.** | In one study structure worsened in 77% of long AI coding runs ([study](https://arxiv.org/abs/2603.24755)). In another the best model finished 18.5% of long chains of dependent tasks ([study](https://arxiv.org/pdf/2611.07166)) | Small crates, outside tests, size limits, weekly cleanup ([07](07-testing-and-build.md), section 9) | X-05, then every week |
-| 4 | **The scope swallows us.** | KSP2 reportedly promised colonies, interstellar travel and multiplayer before its core flew well, and was abandoned ([00](00-engine-decision.md#what-past-space-games-teach)) | Each release is complete on its own. Three gates, each with a stop rule, come first | The gates themselves |
-| 5 | **One person can't review it all.** | Taste, tension and teaching need people, and there is one executive producer | About two hours of play per milestone, on a fixed list; machines check everything else | X-02, X-12 |
-| 6 | **Unattended flights are too expensive.** | They set the top time warp. Our target of 250 µs per vehicle step is unproven; a simplified stand-in took 10 µs ([02](02-simulation-runtime.md), section 15) | The clock slows, the physics doesn't. Certified tables take over for routine flights | X-06 |
-| 7 | **Landing physics misbehaves.** | The contact library was tested on four landers at 28 t and 120 t on flat and gently sloped ground only | It sits behind one crate and can be swapped | X-07 |
-| 8 | **Results differ between computers.** | They match on Intel Linux and on an *emulated* ARM processor. Real Macs and Windows are untested | Only replays and shared proofs depend on it. Saves and play don't | X-08 |
-| 9 | **The engine moves under us.** | Bevy ships a breaking release every three to five months, takes no AI-written fixes and has two or three paid people | We pin one version, upgrade at most once between our releases, and carry our own patches | Every upgrade |
-| 10 | **Planet data doesn't fit or can't be shipped.** | Lossless heights could double the install. A few sources have unclear terms | Coarser land away from Sites; a license list that stops the build ([06](06-content-and-assets.md)) | X-09 |
-| 11 | **Old campaigns break.** | A century-long save must survive every update | Saves store everything they use, and a collection of old ones is tested on every change ([04](04-saves-and-replay.md)) | X-10 |
-| 12 | **AI-made work brings legal or store trouble.** | Purely machine-made work may have no US copyright, and Steam requires disclosure | Little is generated by AI services; a lawyer before the first public build | Not a test |
+| 3 | **Renderer work crowds out the game.** | We rebuild clouds, effects, sound and tools that Unreal ships, and our only size for that work is a guess. The cost of AI use is not budgeted anywhere yet | We count it: what each change costs, and the share that goes into drawing and interface. Over half reopens the engine choice (section 4) | X-01, X-05, then every milestone |
+| 4 | **The code rots.** | In one study structure worsened in 77% of long AI coding runs ([study](https://arxiv.org/abs/2603.24755)). In another the best model finished 18.5% of long chains of dependent tasks ([study](https://arxiv.org/pdf/2611.07166)) | Small crates, outside tests, size limits, weekly cleanup ([07](07-testing-and-build.md), section 9) | X-05, then every week |
+| 5 | **The scope swallows us.** | KSP2 reportedly promised colonies and multiplayer before its core flew well, and work on it stopped ([00](00-engine-decision.md#6-what-past-space-games-teach)) | Each release is complete on its own. Three gates, each with a stop rule, come first | The gates themselves |
+| 6 | **One person can't review it all.** | Taste, tension and teaching need people, and there is one executive producer | About two hours of play per milestone, on a fixed list; machines check everything else | X-02, X-12 |
+| 7 | **Unattended flights are too expensive.** | They set the top time warp. Our target of 250 µs per vehicle step is unproven; a simplified stand-in took 10 µs ([02](02-simulation-runtime.md), section 15) | The clock slows, the physics doesn't. Certified tables take over for routine flights | X-06 |
+| 8 | **Landing physics misbehaves.** | The contact library was tested on four landers at 28 t and 120 t on flat and gently sloped ground only | It sits behind one crate and can be swapped | X-07 |
+| 9 | **Results differ between computers.** | They match on Intel Linux and on an *emulated* ARM processor. Real Macs and Windows are untested | Only replays and shared proofs depend on it. Saves and play don't | X-08 |
+| 10 | **The engine moves under us.** | Bevy ships a breaking release every three to five months, takes no AI-written fixes and has two or three paid people | We pin one version, upgrade at most once between our releases, and carry our own patches | Every upgrade |
+| 11 | **Planet data doesn't fit or can't be shipped.** | Lossless heights could double the install. A few sources have unclear terms | Coarser land away from Sites; a license list that stops the build ([06](06-content-and-assets.md)) | X-09 |
+| 12 | **Old campaigns break.** | A century-long save must survive every update | Saves store everything they use, and a collection of old ones is tested on every change ([04](04-saves-and-replay.md)) | X-10 |
+| 13 | **AI-made work brings legal or store trouble.** | Purely machine-made work may have no US copyright, and Steam requires disclosure | Little is generated by AI services; a lawyer before the first public build | Not a test |
 
 ## 2. What we already tried
 
@@ -29,49 +30,52 @@ Small throwaway programs, on a shared cloud machine with 4 processor cores and n
 |---|---|
 | Can the engine draw a true-size Earth and a 40 m spacecraft in one picture, with no window and no graphics card? | Yes. Correct blue horizon seen from 400 km, 1.9 s per 1080p frame with two copies running |
 | Does the same orbit calculation give the same bits everywhere? | Yes for 300,000 steps on x86-64 (three builds), emulated ARM64 and WebAssembly, using a shared maths library. The computer's own maths functions disagreed in up to 18% of calls |
-| How fast can we warp? | 3.5 million craft-steps a second per core when 100 or more craft share work, 0.4 million for one alone. 100 coasting craft reach about 80,000x on a quarter of a core |
+| How fast can we warp? | With the pull of 16 bodies and no finer detail, one core does 0.4 million steps a second for a lone craft and 3.5 million when 100 share work. From the full model's operation counts we expect 100 craft at 100,000x to need about one core ([02](02-simulation-runtime.md), section 15) |
 | Can a rocket be many rigid bodies joined together? | No. A 70 m stack of 40 bodies bent 7 m under a side load; a real one would bend an estimated 0.1 to 0.3 m. We use one body per vehicle |
 | What does landing contact cost? | Four landers at 1,000 steps a second took 8% of one core |
-| Can a player's runaway script freeze the game? | No. A counted script stops at exactly the same instruction every time |
+| Can a runaway script be stopped safely? | Yes, in a ready-made script engine and in a prototype of our own: it stopped at exactly the same instruction every time. The real Procedure machine must repeat this (PRC-05) |
 | How long does a change take to see? | A first build of the engine took 46 processor-minutes. Changing one file and rebuilding took 6 seconds |
 
 ## 3. The first experiments
 
-Each has a pass mark set now, so nobody can move it afterwards. "Cloud" means the machines we already have.
+Each has a pass mark set now, so nobody can move it afterwards. "Cloud" means the machines we already have. A round is at most two weeks of work; when it ends we judge what exists.
 
-**Before any feature work**
+**Before any feature work, in this order**
 
 | Id | Question | What we build | Pass | If it fails | Needs |
 |---|---|---|---|---|---|
-| X-01 | Can we make one beautiful thing? | The Stand's engine test as a still and a 20-second clip: one generated engine, test stand, plume, smoke, heat shimmer and night lighting | Puyang says "I would put this in the trailer", beside three photographs of real engine tests | One more round. If that fails too, the same scene is built in Unreal and Puyang compares them | Cloud, then a graphics card or Puyang's Mac |
-| X-02 | Does the view from space to ground hold up? | Earth from real data around one launch site, from 400 km down to a parked vehicle | No seams, no popping, correct horizon color; Puyang judges the look | Fix the weakest pass. Compare with Unreal as above | Same |
-| X-03 | Is it fast enough on a real Mac? | X-01 and X-02 as a program with a "run benchmark" button | At Recommended settings, each of our passes is within twice its budget in [03](03-rendering-and-planets.md) | Cut the pass's cost or replace its method, before building more on it | Puyang's Mac, a few minutes |
-| X-04 | Can agents check their own pictures? | The terrain, cloud and plume passes on software drawing, on two processor models | Under 12 s a frame at 640 × 360, and identical pixels with pinned software | Heavy views move to a rented graphics machine each night | Cloud |
-| X-05 | Does our way of working hold? | `helio-time`, `helio-frames` and the 120 AU probe, built under the full rules of [07](07-testing-and-build.md) | All their checks pass, and a planted error is caught before merge. We record what each finished change cost | Fix the process before adding people to it | Cloud, GitHub |
+| X-11 | Can each role push under its own identity? | Four GitHub identities with path limits ([07](07-testing-and-build.md)) | A push outside a role's paths is refused | The technical director approves protected paths by hand | Paid GitHub plan |
+| X-05 | Does our way of working hold, for picture code too? | `helio-time`, `helio-frames` and the 120 AU probe, plus one console panel driven by commands, under the full rules of [07](07-testing-and-build.md) | All checks pass. The test-author role plants ten errors, some in each part, and at least nine are caught before merge. We report cost and tries per finished change, for core and picture code separately | Fix the process before adding people to it | Cloud, GitHub |
 | X-08 | Do results match on real Macs and Windows? | The orbit test and a contact test on rented Apple, Windows and ARM machines | One hash everywhere | Find the operation that differs and replace it. If contact can't match, replays of landings become recordings only | GitHub |
+| X-01 | Can we make one beautiful thing? | The Stand's engine test as a program that runs live, and a 20-second clip from it: one generated engine, test stand, plume, smoke, heat shimmer and night lighting | Puyang says "I would put this in the trailer", beside three photographs of real engine tests chosen before work starts by someone who isn't building it. The clip is recorded live, with its frame rate shown | One more round. If that fails too, the same scene is built in Unreal, if Puyang has accepted its license, and compared as in section 4 | A graphics card or Puyang's Mac |
+| X-03 | Is it fast enough on a real Mac? | X-01 with a "run benchmark" button | We note the chip and laptop first and use that class's settings from [08](08-platforms-and-performance.md). The whole frame, Bevy's part included, is within 1.5 times the class's budget, and no single pass is over twice its row in [03](03-rendering-and-planets.md) | Cut the pass's cost or replace its method before building more on it | Puyang's Mac, a few minutes |
+| X-14 | Is it fast enough on a Windows PC? | The same benchmark on a rented PC with a current gaming graphics card | The same | The same | A rented PC for a day |
+| X-04 | Can agents check their own pictures? | The plume pass and a terrain patch on software drawing, on two processor models | Under 12 s a frame at 640 × 360, and identical pixels with pinned software | Those views move to a rented graphics machine, and the engine choice reopens | Cloud |
 
 **During The Stand and The Seat**
 
 | Id | Question | What we build | Pass | If it fails |
 |---|---|---|---|---|
-| X-06 | What does a real vehicle cost? | One full vehicle step with the first real models | 250 µs is the goal, 2.25 ms the limit, on one core of the reference machine | Coarser steps for slow models; fewer flights computed at once |
+| X-02 | Does the view from space to ground hold up? | Earth from real data around one launch site, from 400 km down to a parked vehicle | REN-05 and REN-07 pass on the recorded descent, REN-13's six sky views pass, no gap shows between tiles in any frame, and Puyang says it holds beside three real photographs | Fix the weakest pass. After two failures, compare with Unreal as above |
+| X-06 | What does a real vehicle cost? | One full vehicle step with the first real models | 250 µs on one core. Between that and 2.25 ms, work goes on, but the time warp we can promise is worked out again and shown to Puyang. Over 2.25 ms fails | Coarser steps for slow models; fewer flights computed at once |
 | X-07 | Does contact hold? | Touchdown, bounce and latch from 5 to 500 t, on slopes and rough ground | Within 5% of worked answers. Rebuilding the contact state moves no load by more than 1% of its peak (SAV-21) | Save the library's internal state in our own format, or change library |
-| X-09 | How big is Earth? | Lossless packing of one million height tiles | At 60 m Earth fits in 31 GB and decodes at 100 megapixels a second per core | Coarser land away from Sites |
-| X-10 | Do saves survive change? | A campaign saved by one build and opened by the next, with a changed model | SAV-09 passes | Fix before anyone outside plays |
-| X-11 | Can each role push under its own identity? | Four GitHub identities with path limits | A push outside a role's paths is refused | The technical director approves protected paths by hand |
+| X-09 | How big is Earth? | Lossless packing of one million height tiles, at 60 m and height steps of 0.25, 0.5, 1 and 2 m | Earth fits in 34 GB at 0.25 m steps and decodes at 100 megapixels a second per core | Coarser steps, or coarser land away from Sites |
+| X-10 | Do saves survive change? | A campaign saved by one build and converted for the next, which has one changed model | Mass, momentum, energy and stocks kept to one part in 10¹² | Fix before anyone outside plays |
 | X-12 | Can a newcomer read and change a Procedure? | The sentence view with three real Procedures | Four of five people who have never coded change a limit correctly without help | Redesign the sentence view before The Handover |
 | X-13 | Can a flight cross a cloud layer without a visible change? | Shell clouds and a volumetric prototype at rocket speed | Puyang can't point at the moment of change | Ship shell clouds |
 
 ## 4. When we would change engine
 
-We chose the engine on evidence, and evidence can change. Any one of these reopens the decision in [00](00-engine-decision.md):
+We lean toward Bevy on evidence, and evidence can change. Any one of these reopens the decision in [00](00-engine-decision.md):
 
-1. X-01 or X-02 fails twice on looks, and the same scene in Unreal passes.
-2. On a real Mac or the reference PC, a pass that Bevy owns stays over twice its budget after one attempt to fix it and one to replace it.
-3. An upgrade of Bevy takes more work than writing our own replacement for the parts we use.
-4. A console release becomes a goal.
+1. X-01, X-02 or a later look test fails twice.
+2. On Puyang's Mac or a Windows gaming PC, any pass stays over twice its budget after one attempt to fix it and one to replace it.
+3. X-04 fails, so agents can't check our own drawing without a graphics card. That was our main reason for Bevy.
+4. Between two milestones, drawing and interface work takes more than half of all work, by AI cost.
+5. An upgrade of Bevy takes more work than writing our own replacement for the parts we use. The answer then is our own shell on the same graphics library, not another engine.
+6. A console release becomes a goal.
 
-If we ever compare, the comparison is fair: the same generated engine and console in both, equal effort, viewed on Puyang's machine, without telling them which is which. It must use hardware generated while the program runs, because that is where forum reports say Unreal's best features fall short ([00](00-engine-decision.md), section 2), and bought scenery would hide it.
+If we compare with Unreal, the comparison is fair: the same generated engine and console in both, the same time limit, viewed on Puyang's machine, without telling them which is which. Hardware is generated while the program runs, as it will be in the game. Nothing starts until Puyang accepts Epic's license.
 
 A change of engine keeps the core, content, saves, Procedures and tests, which is most of the project. It loses the drawing passes, interface and input code.
 
@@ -89,8 +93,8 @@ A change of engine keeps the core, content, saves, Procedures and tests, which i
 
 | Question | Who decides |
 |---|---|
-| Will Puyang judge X-01 and X-02, and run X-03 on their Mac? | Puyang |
-| May we accept Epic's license to build a comparison scene in Unreal if X-01 or X-02 fails? Downloading the engine means accepting its license, so no agent may do it unasked | Puyang |
+| Will you judge X-01 and X-02, and run X-03 on your Mac? | Puyang |
+| Do you accept Epic's license, so that we may build a comparison scene if X-01 or X-02 fails? Downloading the engine means accepting it, so no agent may do it unasked | Puyang |
 
 ## Sources
 

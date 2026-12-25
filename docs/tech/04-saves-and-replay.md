@@ -50,7 +50,7 @@ These sit in the per-user application data folder, not in Documents, where a syn
 Anything a rule reads is in the World. Of the game's Record, that is Heritage (with Envelopes and certifications), the Atlas, and which Inquiries are open. The Chronicle is history, which leaves the World through one call:
 
 ```rust
-impl World { fn take_history(&mut self) -> HistoryBatch; }       // helio-world
+impl Runner { fn take_history(&mut self) -> HistoryBatch; }      // see 01, section 4
 struct HistoryBatch { first_row: u64, events: Vec<Event>, flights: Vec<FlightRow>, samples: Vec<SampleBlock> }
 struct Second { reached: SimTime, commands: Vec<Stamped>, definitions: Vec<Definition>, history: HistoryBatch }
 ```

@@ -29,7 +29,7 @@ Each role has its own GitHub identity, and GitHub refuses its pushes to [other p
 | Failures | Published failure rates | 75 to 125 failures in a fleet sized to expect 100 |
 | Predicted bands | 1,000 flights with new seeds | At each instant checked, a 90% band holds the truth in 87% to 93% |
 
-**One register.** `conformance/register.toml` lists every simulation case (`ORB-V3`) and design check (`REN-10`) with quantity, expected value, tolerance, unit, source, venue (no graphics, software graphics, graphics card) and state. Simulation rows are generated from validation tables with those columns. Tests hold no limits of their own.
+**One register.** `conformance/register.toml` lists every simulation case (`ORB-V3`) and design check (`REN-10`) with quantity, expected value, tolerance, unit, source, venue and state. The venue says where it runs: design script (evidence made before there was code), component test, headless mission, software graphics or graphics card. Simulation rows are generated from validation tables with those columns. Tests hold no limits of their own.
 
 | State | Meaning | Blocks a merge |
 |---|---|---|
@@ -64,10 +64,10 @@ Rungs 1 to 7 block a merge, images only once calibrated. Every rung blocks a rel
 | Gate | What must exist |
 |---|---|
 | The Stand | Rungs 1 to 4 on Linux, SAV-02, 12 advisory views, nightly Mac and Windows builds; the 120 AU probe from the first week |
-| The Seat | Windows in rung 4, rung 6, blocking images, a real graphics card nightly |
+| The Seat | Windows in rung 4, rung 6, blocking images, a real graphics card nightly, a Windows gaming PC bought or rented |
 | The Handover | RUN-11 and RUN-14 (delegated flights) |
 | Orbit and return | All views; weekly campaign and mutation testing, where planted errors must fail a test |
-| First public build | Old-save corpus, crash reports, Steam and release branches, a dedicated Windows PC |
+| First public build | Old-save corpus, crash reports, Steam and release branches |
 
 Each gate also ends with a headless run of its own content.
 

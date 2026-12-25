@@ -1,6 +1,6 @@
 # Simulation runtime
 
-The whole campaign shares one clock, but not everything needs the same detail. A landing booster is computed a hundred times per simulated second, a probe at 120 AU in steps of minutes or hours. Vehicles affect each other only at fixed instants 10 ms apart, so the result is the same at any frame rate and on any number of processor cores. On a slow computer the clock slows; the physics doesn't change. Flights nobody watches set the top speed: with 20 a year and our cost goal met, we expect time warp to hold about 26,000x on four cores and 100,000x on eight.
+The whole campaign shares one clock, but not everything needs the same detail. A landing booster is computed a hundred times per simulated second, a probe at 120 AU in steps of days. Vehicles affect each other only at fixed instants 10 ms apart, so the result is the same at any frame rate and on any number of processor cores. On a slow computer the clock slows; the physics doesn't change. Flights nobody watches set the top speed: with 20 a year and our cost goal met, we expect time warp to hold about 26,000x on four cores and 100,000x on eight.
 
 Status: draft for review, 2026-12-25
 
@@ -54,19 +54,19 @@ A **local origin** is a point in free fall. One subtraction gives a joining craf
 
 **Everything that moves is stored as polynomial segments**, read by one function, `state(object, time)`. Our accuracy targets are 1 m for planets and in cruise, 1 cm near a body and 1 mm in Live.
 
-- **Coast steps are 10 ms times a power of two and start at a multiple of their own size,** so craft on the same step share the work of locating planets. Size depends only on the craft's state. After an off-grid tick, one short step returns to the grid. A craft that needs less than 10 ms goes Live.
+- **Coast uses the adaptive integrator that [orbital mechanics](../simulation/01-orbital-mechanics.md) chose** (DOP853). A step is a whole number of ticks, and its size depends only on the craft's state: about 220 s in low orbit, days in cruise. Rejected: sizes in powers of two, which let craft share the work of locating planets but need more steps, and the steps are already few. A craft that needs less than 10 ms goes Live.
 - **Integrators ignore waiting commands and messages,** so the result is the same whether a command was queued a year ahead or sent at the last moment.
-- **The cut.** When something changes a craft at time *g*, the segment others have read stands up to *g*. The state at *g* comes from stepping again from the anchor in shorter steps (at most 15 for a 328 s step), and *g* becomes the new anchor. The path may jump by up to the accuracy target.
+- **The cut.** When something changes a craft at time *g*, the segment others have read stands up to *g*. The state at *g* comes from one shorter step from the anchor to *g*, and *g* becomes the new anchor. The path may jump by up to the accuracy target.
 
 ## 6. The scheduler
 
-`advance(until, data, effort)`, from [01](01-architecture.md), moves the clock by repeating the loop below. Only step 4 is parallel.
+`advance`, from [01](01-architecture.md), moves the clock by repeating the loop below. Only step 4 is parallel.
 
 ```rust
 struct Effort { passes: u32, look_ahead: SimDuration }
 enum Need     { Tile(TileId), FlightJob(RecordHash) }
 enum Progress { Reached(SimTime), Stopped(SimTime, EventId),
-                RanOutOfEffort(SimTime), NeedsData(SimTime, Vec<Need>) }
+                RanOutOfEffort(SimTime), NeedsData(SimTime, Vec<Need>), WrongData }
 ```
 
 ```
@@ -106,7 +106,7 @@ The shell sends a logged `Hold` when the player takes a vehicle's seat or Consol
 - Separation, moving mechanisms, manual thrusters and all but low thrust need Live. On such a command a coasting vehicle first goes Live, with the rotation of its attitude mode and no bending or slosh.
 - A Procedure that loops every step keeps its vehicle in Live; one that waits on a condition does not.
 
-The **driver**, the loop in the shell or `helio` that calls `advance`, turns warp into `until`. Only it sees real time. If calls take too long it pauses background jobs, cuts `look_ahead`, then lets the clock slow.
+The **driver** ([01](01-architecture.md), `helio-driver`), the loop that calls `advance`, turns warp into `until`. Only it sees real time. If calls take too long it pauses background jobs, cuts `look_ahead`, then lets the clock slow.
 
 ## 8. Scenes and contact
 
@@ -147,7 +147,8 @@ An event splits the step at its tick, and events at one tick share a split. Afte
 ## 11. Campaign, bases and certified tables
 
 - **Interplanetary cruise** is integrated as in Coast, to a looser tolerance.
-- **Closed orbits** become averaged elements plus a nominal angle along the orbit, good enough to draw but not to find encounters. On return to Coast that angle becomes the true one. A maneuver that depends on it sets a lead time covering its first phasing burn.
+- **Low closed orbits** become averaged elements plus a nominal angle along the orbit, good enough to draw but not to find encounters. On return to Coast that angle becomes the true one. A maneuver that depends on it sets a lead time covering its first phasing burn.
+- **Background satellites**, up to thousands, follow closed formulas that cost almost nothing. A satellite is background because of what it is and what it has been told to do, never because nobody is looking at it. Selecting one shows its estimated position and changes nothing. It becomes a full craft when a logged command gives it a task, or when the simulation predicts that something will pass close.
 - **Bases, depots and parked craft** are ledgers. Each store has an amount and a rate, so the time it runs out, fills or crosses a reserve is solved directly.
 - **Certified tables** (foundations, section 4.4) will be designed here for release III. Taking over a table-flown flight runs it as a job from launch.
 
@@ -172,7 +173,7 @@ A **flight job** computes one powered or atmospheric phase of a delegated flight
 
 ## 13. Views and predicted paths
 
-After `advance` returns, `view()` builds an immutable `View` from committed state. It holds each object's segments since the previous view and none past the clock, so the shell can evaluate any moment between. Poses are true; instruments carry estimates. Future paths on the map come from predictions, never from look-ahead.
+After `advance` returns, `publish` builds an immutable `View` and `Seen` from committed state. It holds each object's segments since the previous view and none past the clock, so the shell can evaluate any moment between. Poses are true; instruments carry estimates. Future paths on the map come from predictions, never from look-ahead.
 
 **A predicted path** starts from the agency's estimate of the craft, not from its true state, and flies the planned burns through the same gravity code as the real craft. It runs on background threads from a copy, so it can't change the World, and a newer request cancels it. Its **band** is the spread of about 26 such paths with different errors.
 
@@ -203,11 +204,13 @@ A path shown at full quality is exactly what the core computes for that estimate
 
 | Work | Arithmetic | Container cores |
 |---|---|---|
-| Gravity of 16 bodies | 1.0 million steps per second, 10 s each, × 0.29 µs if all craft share a step (measured) or 0.51 µs if only ten do (derived) | 0.29 to 0.51 |
-| Uneven gravity near a body | 40 craft (assumed) × 10,000 steps per second × 3 evaluations × 0.3 µs at degree 7 (measured) | 0.36 |
+| 40 craft in low Earth orbit | 40 × 18 million operations a second (counted for `sim-orbit`), at about one billion a second per core (our measured gravity rate) | 0.72 |
+| 60 craft in cruise or high orbits | Under 1 million operations a second each | 0.06 or less |
 | Events, 4,950 pairs of craft | Measured on invented orbits | 0.05 |
 | Everything else | Estimate | 0.05 |
-| **Total** | | **0.75 to 0.97** |
+| **Total** | | **about 0.9** |
+
+**The Moon is the expensive place.** Its uneven gravity makes a craft in low lunar orbit cost about 230 million operations a second at 100,000x, a quarter of a core each. More than a few of them slow the clock. Averaged orbits are the way past that.
 
 **Flight jobs come on top**, on all but three performance cores, and at least one. At the goal, one core computes 40 vehicle-seconds per second. For release III we assume 20 flights a year of 2,400 vehicle-seconds; release I has one.
 
@@ -258,14 +261,12 @@ Rejected: replacing a bad number with zero, which invents physics.
 
 | Question | Who decides |
 |---|---|
-| Which Coast integrator and step hold 10 m a day in low orbit | `sim-orbit` owner, by benchmark |
-| Which gravity degree Live and Coast share. Degree 20 would need 2.5 cores at 100,000x | `sim-orbit` owner |
+| How close is "close" for a background satellite to become a full craft, so that one launch to low orbit doesn't wake the whole fleet | `sim-orbit` owner, with us |
 | Whether Rapier stays accurate over 100 t on uneven ground (tested: 28 t, flat or 5° slope) | `sim-surface` owner |
 | Whether the campaign clock holds while the player is in the Simulator | Game design |
 
 ## Sources
 
 - [Rust's floating-point rules](https://raw.githubusercontent.com/rust-lang/rfcs/master/text/3514-float-semantics.md)
-- [Power-of-two steps](https://arxiv.org/abs/astro-ph/0505010) in GADGET-2
 - Principia's [polynomial trajectories](https://raw.githubusercontent.com/mockingbirdnest/Principia/master/physics/continuous_trajectory_body.hpp) and [integrators](https://raw.githubusercontent.com/mockingbirdnest/Principia/master/ksp_plugin/integrators.cpp)
 - One rigid body per vehicle, shown by KSP's creator on [small model aircraft](https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=2107090&count=60&maxlength=0)

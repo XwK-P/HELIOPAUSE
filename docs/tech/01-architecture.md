@@ -11,89 +11,124 @@ Status: draft for review, 2026-12-25
 | 1 | The core has no engine, window, graphics, clock, file or network access. Anything it needs is passed in. | It runs headless, in tests, and under any engine. |
 | 2 | A campaign is one value, a **World**. It can be copied, saved, compared and run on its own. | The Simulator, delegated flights, rewinds, saves and tests are all the same mechanism. |
 | 3 | **Commands** are the only way to change a World. The player's hand, a Procedure, a test and an agent all send the same commands. | Everything a player can do can be automated and replayed. |
-| 4 | **Events** and **views** are the only way out. Nothing in the shell can write to the World. | A drawing bug can never change a flight. |
+| 4 | Views and events are the only way out. Drawing, sound and interface code never holds a World. | A drawing bug can never change a flight. |
 | 5 | The same World and the same commands give the same result, bit for bit, on every supported computer. | A bug seen on a Mac can be replayed on a cloud machine. |
 | 6 | Vehicles, sites, worlds and Procedures are data in text files, never special cases in code. | The game grows by adding files, and mods use the same path. |
 | 7 | One definition drives everything about a machine: its shape, mass, behavior, console and cost. | The rocket on the Bench, on the pad and in the cockpit can't disagree. |
 
-Rejected: letting the engine's own physics and object system hold the game state. An engine physics upgrade broke the planets of *Outer Wilds* during its development, and KSP2's team reportedly lost about a year to inherited code ([evidence](00-engine-decision.md#what-past-space-games-teach)).
+Rejected: letting the engine's own physics and object system hold the game state. An engine physics upgrade broke the planets of *Outer Wilds* during its development, and KSP2's team reportedly lost about a year to inherited code ([evidence](00-engine-decision.md#6-what-past-space-games-teach)).
 
 ## 2. The big picture
 
 ```
           keyboard, gamepad, sticks                 command line, tests, agents
                      |                                          |
-   +-----------------v------------------+        +--------------v-------------+
-   |  helio-game  (the shell)           |        |  helio  (the harness)      |
-   |  window, input, UI, audio,         |        |  run, drive, measure,      |
-   |  renderer, camera, streaming       |        |  compare, hash, screenshot |
-   +-----------------+------------------+        +--------------+-------------+
-          commands   |   ^  views, events                       |
-   +-----------------v---+--------------------------------------v-------------+
+   +-----------------v------------------+        +--------------v----------------+
+   |  helio-game  (the shell)           |        |  helio  (the harness)         |
+   |  window, input, interface, audio,  |        |  run, measure, compare,       |
+   |  drawing, camera                   |        |  hash, take pictures          |
+   +-----------------+------------------+        +--------------+----------------+
+                     |                                          |
+   +-----------------v------------------------------------------v-------------+
+   |  helio-driver    threads, warp, flight jobs, loading terrain             |
+   +-----------------+---^----------------------------------------------------+
+          commands   |   |  views, history
+   +-----------------v---+----------------------------------------------------+
    |  the core                                                                |
    |  helio-sched     decides who advances, how far, in what regime           |
-   |  helio-world     tables, commands, events, copies, hashes                |
+   |  helio-world     state tables, copies, hashes                            |
+   |  helio-belief    what the agency knows and predicts                      |
    |  helio-procedure the Procedure language and its machine                  |
    |  sim-*           twelve physics crates, one per simulation document      |
-   |  foundations     units, math, time, frames, ephemeris, terrain height,   |
+   |  foundations     math, units, time, frames, ephemeris, terrain height,   |
    |                  geometry, content                                       |
-   +--------------------------------------------------------------------------+
-          |  read only, shared by every World                   |
-   +------v----------------------+                   +----------v-------------+
-   |  planet data, ephemeris,    |                   |  helio-save            |
-   |  part families, sites       |                   |  one file per campaign |
-   +-----------------------------+                   +------------------------+
+   +-----------------^------------------------------------------+-------------+
+                     |  read only, shared                       |
+   +-----------------+------------------+        +--------------v----------------+
+   |  planet data, part families, Sites |        |  helio-save                   |
+   |                                    |        |  one file per campaign        |
+   +------------------------------------+        +-------------------------------+
 ```
 
 The core is written in Rust whichever engine is chosen. Rust defines ordinary floating-point arithmetic exactly ([RFC 3514](https://raw.githubusercontent.com/rust-lang/rfcs/master/text/3514-float-semantics.md)), and its compiler rejects memory errors and data races that would otherwise need a careful human reviewer. C++ would work with strict compiler flags. C# was rejected because its standard allows extra precision in intermediate results.
 
 ## 3. Crates
 
-A crate is Rust's unit of code that compiles on its own. Small crates keep rebuilds short and let several agents work at once without collisions.
+A crate is Rust's unit of code that compiles on its own. Small crates keep rebuilds short and let several agents work at once without collisions. The groups are in order: a crate may depend only on groups above it, and within a group only on crates listed before it.
 
-| Group | Crates | May depend on |
+| Group | Crates, in order | May depend on |
 |---|---|---|
-| Foundations | `helio-units`, `helio-math`, `helio-time`, `helio-frames`, `helio-ephemeris`, `helio-terrain`, `helio-shape`, `helio-content` | Earlier foundations only |
-| Physics | `sim-orbit`, `sim-propulsion`, `sim-structure`, `sim-atmosphere`, `sim-control`, `sim-thermal`, `sim-life`, `sim-spaceweather`, `sim-surface`, `sim-failure`, `sim-industry`, `sim-deepspace` | Foundations. **Never each other.** |
-| Campaign | `helio-world`, `helio-procedure`, `helio-sched` | Foundations and physics |
-| Outside the core | `helio-view` (types for what can be seen), `helio-save` (the campaign file) | `helio-view`: foundations. `helio-save`: everything above it |
-| Shell | `helio-tiles` (which terrain to load, in what order), `helio-render` (our drawing passes) | Foundations and `helio-view`. **Never `helio-world`**, so drawing code can't send a command |
-| Applications | `helio`, `helio-game` | Everything above |
+| Foundations | `helio-math`, `helio-units`, `helio-time`, `helio-frames`, `helio-packets`, `helio-ephemeris`, `helio-terrain`, `helio-shape`, `helio-content`, `helio-data` | Earlier foundations |
+| Physics | `sim-orbit`, `sim-propulsion`, `sim-structure`, `sim-atmosphere`, `sim-control`, `sim-thermal`, `sim-life`, `sim-spaceweather`, `sim-surface`, `sim-failure`, `sim-industry`, `sim-deepspace` | Foundations. **Never each other** |
+| Campaign | `helio-command`, `helio-procedure`, `helio-belief`, `helio-world`, `helio-view`, `helio-seen`, `helio-sched`, `helio-core` | Foundations, physics, earlier campaign crates |
+| Outside the core | `helio-content-load` (reads text files), `helio-save` (the campaign file), `helio-tiles` (which terrain to load, in what order), `helio-driver` (runs the core) | The core, but `helio-tiles` never sees `helio-core` |
+| Shell | `helio-render`, `helio-audio`, `helio-ui` | Named crates only, see below |
+| Programs | `helio`, `helio-game` | Everything. They connect the parts and hold no rules |
 
-The twelve physics crates match simulation documents 01 to 12 one for one. Any crate that grows past the size limit in [07](07-testing-and-build.md) is split into `<crate>-<part>`. They exchange only the packets named in the [simulation foundations](../simulation/00-foundations.md), such as ENV, MASS and FORCE. The packet types live in `helio-units`. `helio-sched` calls the crates in the order that document sets. A build check fails if a physics crate imports another, if anything in the core imports the shell, or if drawing code imports `helio-world`.
+**A crate is created by the first change that needs it.** We built this whole graph as empty crates with the interface below: it compiles, has no cycles, and the core compiles without Rust's standard library.
 
-`helio-shape` is in the core because a part's mass, collision shape and attachment points come from the same geometry as its picture. It produces plain arrays of numbers and knows nothing about graphics cards.
+| Crate | What a builder needs to know |
+|---|---|
+| `helio-packets` | The packets named in the [simulation foundations](../simulation/00-foundations.md), such as ENV, MASS and FORCE. Also a trait for each model one physics owner needs from another, such as heat into a tank; `helio-sched` passes the implementation in |
+| `helio-terrain` | The height function, tile decoding and `TileStore`, the tile cache |
+| `helio-shape` | Geometry as plain arrays, with no graphics. It is in the core because mass, collision shape and attachment points come from the same geometry as the picture |
+| `helio-content` | Typed definitions and their checks. Reading text files is outside the core, in `helio-content-load` |
+| `helio-command` | Commands and events. Drawing and sound may not depend on it |
+| `helio-belief` | What the agency knows: estimates, bands, predicted paths (simulation documents 14 and 15) |
+| `helio-view`, `helio-seen` | Two halves of what leaves the core: estimates and instruments, and true positions for drawing |
+| `helio-sched` | Calls the physics in the order the foundations set. Starts no threads |
+| `helio-core` | Re-exports the interface in section 4 and nothing else |
+| `helio-driver` | Used by both programs. Owns the threads, turns warp into a target time, runs flight jobs and rehearsals, loads what the core asks for. The only crate that holds a running campaign |
+
+| Shell crate | May depend on |
+|---|---|
+| `helio-render`, `helio-audio` | Foundations, both view crates, `helio-tiles`, and the pure functions of `sim-orbit` and `sim-atmosphere` for sunlight and air |
+| `helio-ui` (interface, consoles, maps) | Foundations, `helio-view`, `helio-command`, `helio-procedure`. **Never `helio-seen`**, so an instrument can't show the truth by mistake |
+
+**How the rules are enforced.** `cargo xtask deps` compares every manifest with a table in the repository, on every change. Foundation and physics crates also build for a target that has no standard library ([02](02-simulation-runtime.md), RUN-15), except `sim-surface`, whose contact library needs it. A crate over the size limit in [07](07-testing-and-build.md) is split into `<crate>-<part>`; the parts of one crate may depend on each other.
 
 ## 4. The interface between core and shell
 
 This is the most important boundary in the project. It is small on purpose.
 
 ```rust
-pub struct SimTime(i64);                       // 100 ns ticks of TDB since J2000
+pub struct SimTime(i64);                            // 100 ns ticks of TDB since J2000
 pub struct FramePos { frame: FrameId, pos: DVec3 }  // meters in a named frame
+pub struct Stamped { at: SimTime, source: SourceId, seq: u64, cmd: Command }
 
-pub struct Stamped { at: SimTime, source: Source, seq: u64, cmd: Command }
-
-impl World {
-    fn apply(&mut self, c: Stamped) -> Result<(), Rejection>;
-    fn advance(&mut self, until: SimTime, data: &StaticData, effort: Effort) -> Progress;
-    fn view(&self) -> Arc<View>;
-    fn fork(&self, purpose: ForkPurpose) -> World;
+pub struct Runner { /* a World, plus results that can be derived from it */ }
+impl Runner {
+    fn new(world: World) -> Runner;                 // a new campaign, or one from helio-save
+    fn apply(&mut self, c: Stamped) -> Result<(), Malformed>;
+    fn advance(&mut self, until: SimTime, data: &Arc<StaticData>, effort: Effort,
+               exec: &dyn Executor) -> Progress;
+    fn publish(&self, data: &StaticData, before: Option<&Published>) -> Published;
+    fn take_history(&mut self) -> HistoryBatch;     // to the campaign file
+    fn supply(&mut self, job: RecordHash, result: Arc<JobTimeline>);
+    fn fork(&self) -> Runner;                       // an exact copy
+    fn rehearsal(&self, seed: Seed) -> Runner;      // built from the agency's estimates
+    fn world(&self) -> &World;                      // for helio-save
     fn hash(&self) -> StateHash;
 }
 
 pub enum Progress {
-    Reached(SimTime), Stopped(SimTime, EventId),
-    RanOutOfEffort(SimTime), NeedsData(SimTime, Vec<Need>),   // a terrain tile or a flight job
+    Reached(SimTime), Stopped(SimTime, EventId), RanOutOfEffort(SimTime),
+    NeedsData(SimTime, Vec<Need>),                  // a terrain tile or a flight job
+    WrongData,                                      // the World expects other static data
 }
+pub struct Published { view: Arc<View>, seen: Arc<Seen> }
+pub trait Executor { fn run(&self, count: usize, task: &(dyn Fn(usize) + Sync)); }
 ```
 
-- **`advance`** moves the campaign clock toward `until`. `effort` limits how much work one call may do. It changes how far the call gets, never the result of getting there, because work only stops at the end of a whole step.
+- **`Runner` and `World`.** The World is the campaign's state: what is saved, copied and hashed. The Runner adds what can be computed again, such as trajectories ahead of the clock and finished flight jobs. Losing that part changes no result.
+- **`apply` only queues.** It refuses what is wrong whatever the state: a bad value, an unknown target, a time not after the clock, a repeated number. Each source numbers its own commands from zero. Times round up to the next 10 ms unless the command names a finer instant inside one object. Whether a command is *allowed* is decided when its time comes, inside `advance`. A refusal is an event with a reason the interface can show. So it doesn't matter how early a command was sent.
+- **`advance`** moves the campaign clock toward `until`. `Effort` ([02](02-simulation-runtime.md), section 6) limits the work of one call. It changes how far the call gets, never the result of getting there.
+- **`exec`** runs numbered tasks on whatever threads the caller has. Tests pass one that uses a single thread, or shuffles the order.
 - **`Stopped`** is how warp ends before danger. The list of reasons is in simulation foundations, section 4.2.
-- **`StaticData`** holds the ephemeris, terrain heights and content files. Every World shares one copy, and its hash is stored with the campaign. It changes only through a logged command, such as adopting a new content pack ([06](06-content-and-assets.md)). The core never reads a file: the shell or `helio` loads tiles into it. If the core needs a height that isn't in memory, `advance` returns `NeedsData` and the clock waits. It never substitutes a coarser height, because then the result would depend on disk speed.
-- **`View`** is a read-only picture of what can be seen: trajectories, attitudes, part states and instrument values. It holds two kinds of information in two types. `Seen` is where things really are, and only drawing and sound may read it. Instruments, consoles, maps and Procedures read **estimates** with their uncertainty, and can't name the other type. Unchanged parts are shared with the previous view, so publishing one costs little.
+- **`StaticData`** holds the ephemeris, terrain heights and content. It never changes: a new content pack makes a new `StaticData`, adopted by a logged command that puts its hash in the World ([06](06-content-and-assets.md)). `advance` returns `WrongData` if the two don't match. Its hash covers what the data is, not which tiles happen to be loaded. The tile cache inside can only be filled, from any thread.
+- **Missing data.** If the core needs a height that isn't in memory, `advance` returns `NeedsData` and the clock waits. It never uses a coarser height instead, because then the result would depend on disk speed.
+- **`View` and `Seen`.** The view holds trajectories, instrument values and estimates with their uncertainty. `Seen` holds where things really are, for drawing and sound. They are separate crates so the compiler keeps instruments honest. `publish` shares unchanged parts with the one before.
 - **Truth** beyond what a camera could see, such as a hidden flaw, is in neither. Only debugging tools and the Record's failure analysis read it.
-- **Commands** carry the time they take effect. The core rejects a command that isn't allowed, and says why, in words the interface can show.
 
 An Unreal shell would use the same functions through a C interface, with the view passed as flat arrays.
 
@@ -104,7 +139,7 @@ An Unreal shell would use the same functions through a C interface, with the vie
 | Main | Input, interface, camera, building the frame | Highest |
 | Render | Handing work to the graphics card | Highest |
 | Audio | Sound mixing | Highest, never waits for anything |
-| Simulation | One coordinator and a pool of workers running `advance` for the player's campaign | High |
+| Simulation | One coordinator calling `advance` for the player's campaign, and its pool of workers | High |
 | Streaming | Reading and decoding terrain and textures | Normal |
 | Background | Flight jobs, Simulator preparation, certification runs | Low, gives way to everything |
 | Save | Compressing and writing a copied World | Low |
@@ -127,11 +162,11 @@ The delay from input to picture is therefore at most two steps (20 ms) plus one 
 | **Site** | A ledger with stores, queues and workforce that advances from event to event |
 | **Crew** | Records read by `sim-life` and changed only by commands and events |
 | **Record** | Heritage, the Atlas and open Inquiries live in the World, because rules read them. The Chronicle is history, kept in the campaign file ([04](04-saves-and-replay.md)) |
-| The Simulator | `fork` with the agency's beliefs in place of the truth, and a different seed for the weather |
+| The Simulator | `rehearsal`: a World built from the agency's estimates alone, by a function that is never given the truth, with its own seed |
 | Rewinding to a Commit Gate | Restoring the copy taken at that gate |
-| A delegated flight | A forked World run at full fidelity in the background, then played back |
+| A delegated flight | A `fork` run at full fidelity in the background, handed back with `supply`, then played back |
 | Take the Seat during a played-back flight | Restoring the flight job's nearest kept state and running forward to the current moment |
-| Run to Next Call | `advance` until `Stopped` |
+| Run Ahead | `advance` until `Stopped` |
 | Zero loading screens | One World, one scene, and terrain fetched ahead of the camera. A jump to a distant surface is covered by a 2 to 4 second camera move ([03](03-rendering-and-planets.md)) |
 | Generated consoles | `helio-shape` lays out a console from the vehicle definition; the shell draws it |
 | The Pull-Back | A camera move through the frame tree. Nothing is loaded or swapped as a scene |
@@ -156,29 +191,31 @@ Each seam costs a little every day in extra types and copying. We pay it at thes
 
 ## 9. What is built first
 
-The first playable slice has three gates (see the game design), and orbit and return follows. The architecture grows with them. Each later document has its own table of what is built when.
+The first playable slice has three gates (see the game design), with a bare probe before them and orbit and return after. The architecture grows with them. Each later document has its own table of what is built when.
 
 | Gate | Core | Shell | Left out on purpose |
 |---|---|---|---|
-| **The Stand** | World, commands, events, save and hash; one engine and tank; the Procedure machine with a handful of verbs | One generated console, one test stand, plume, sound | Planets beyond a ground plane and sky, warp above 10x |
-| **The Seat** | Frames, Earth's terrain near the site, atmosphere, one vehicle from pad to splashdown, `fork` for the Simulator | Earth from ground to space, generated cockpit, Pull-Back | Docking, multiple vehicles in contact |
+| **Probe**, first week | Maths, time, frames, ephemeris, `sim-orbit`, World, scheduler: one coasting craft, event search, hash | None, only `helio` | Everything else |
+| **The Stand** | Commands, events, saves; one engine and tank; the Procedure machine with a handful of verbs | One generated console, one test stand, plume, sound | Planets beyond a ground plane and sky, warp above 10x |
+| **The Seat** | Ground-fixed and local frames, Earth's terrain near the site, atmosphere, one vehicle from pad to splashdown, `rehearsal` for the Simulator | Earth from ground to space, generated cockpit, Pull-Back | Docking, multiple vehicles in contact |
 | **The Handover** | Flight jobs, certification, playback, taking a seat mid-flight | Route and timeline display | Colony ledgers, the full Manifest |
 | **Orbit and return** | Coasting fleets, high warp, bookmarks | The Moon and planets as far bodies, reentry glow, Pull-Back to 150 AU | Landing anywhere but Earth |
 
-A bare probe flown to 120 AU at maximum warp runs in the nightly tests from the first week, because clock, precision and save mistakes are cheapest to fix before anything depends on them.
+The probe flies to 120 AU at maximum warp in every nightly test from then on, because clock, precision and save mistakes are cheapest to fix before anything depends on them.
 
 ## Acceptance checks
 
 | Id | Check |
 |---|---|
 | ARC-01 | The core builds and passes its tests on a machine with no graphics driver or window system installed. |
-| ARC-02 | A build check fails when a physics crate depends on another physics crate, or a core crate on the shell. |
-| ARC-03 | Running the same commands with `effort` set to 1, 100 and unlimited gives the same hash. |
+| ARC-02 | `cargo xtask deps` fails on any dependency missing from its table: one physics crate on another, the core on the shell, `helio-ui` on `helio-seen`, `helio-render` on `helio-command`. |
+| ARC-03 | A command refused when its time comes gives the same event and hash whether it was queued a year ahead or one step ahead. |
 | ARC-04 | Replaying a recorded player session through the harness gives the hash the game recorded. |
 | ARC-05 | Deleting every shell object mid-flight and rebuilding from the current view gives the same picture, within the image tolerance in [07](07-testing-and-build.md). |
 | ARC-06 | With the renderer artificially slowed to 5 frames per second, a scripted flight ends with the same hash as at 60. |
 | ARC-07 | Every command the interface can send can also be sent from a Procedure or the command line. A generated list proves there are no exceptions. |
-| ARC-08 | Two forks of one World advance on different threads without affecting each other or the original. |
+| ARC-08 | Two forks of one Runner advance on different threads without affecting each other or the original. |
+| ARC-09 | Emptying everything a Runner holds beyond its World, at 100 random moments of a flight, changes no hash. |
 
 ## Open questions
 

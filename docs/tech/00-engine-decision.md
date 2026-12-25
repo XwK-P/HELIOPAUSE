@@ -1,6 +1,6 @@
 # Engine and platform decision
 
-We recommend building HELIOPAUSE in **Rust, with the free Bevy engine around it and our own renderer for planets, plumes, clouds and sky**, for Windows and Mac together. The main reason is that AI agents will write everything, and with Bevy they can build the game, fly it and look at pictures of it on the machines they already have. Unreal Engine would give a better picture on day one. It is the strong alternative, and it stays available: the simulation, saves, content and tests don't depend on the engine, so a wrong choice costs us the drawing and interface code, not the game. **This is Puyang's decision.**
+We recommend building HELIOPAUSE in **Rust, with the free Bevy engine around it and our own renderer for planets, plumes, clouds and sky**, for Windows and Mac together. AI agents will write everything, and with Bevy they can build the game, fly it and check that a picture is correct on the ordinary machines they already have. Unreal Engine gives a better picture on day one, and nobody has yet shown AI agents building a renderer as good as Unreal's. So this is a lean toward Bevy, not a certainty, and our first experiment is designed to prove it wrong cheaply. The simulation, saves, content and tests don't depend on the engine, so a wrong choice costs the drawing and interface code, not the game. **This is Puyang's decision.**
 
 Status: recommendation, waiting for Puyang, 2026-12-25
 
@@ -8,76 +8,82 @@ Status: recommendation, waiting for Puyang, 2026-12-25
 
 | | Rust and Bevy, our own planet renderer | Unreal Engine 5.9 around the same Rust simulation |
 |---|---|---|
-| Picture on day one | Behind. Good materials, shadows and an atmosphere that works from space; no ready clouds, terrain or film-grade lighting | The best there is, on Windows |
-| Picture in the long run | As good as what we build. Space suits us: one sun, few objects, real data | Better for launch sites and bases; about the same for planets, which we build ourselves either way |
-| Can agents see their work? | Yes, on their own machines, slowly | Only on rented machines with graphics cards |
-| Files agents work with | All text | Many are binary, and Epic said in March 2026 that it isn't planning a text form ([Epic staff](https://forums.unrealengine.com/t/saving-unreal-binary-file-assets-as-json-files/2713940)) |
-| True scale | Ours to build | Ours to build: one Unreal world ends 0.29 AU from its center, short of the Sun from Earth |
-| Mac | First-class through Apple's own graphics system | Works, but several headline features are marked beta or experimental ([Epic](https://dev.epicgames.com/documentation/unreal-engine/macos-development-requirements-for-unreal-engine)) |
-| Consoles | No supported route | Unreal itself runs on them. Our Rust simulation would still need an approved compiler for each: we found one vendor for Xbox and none approved for PlayStation 5 ([Akaganite](https://akaganite-landing-dd5.pages.dev/)) |
-| Price | Free | 5% of revenue after the first $1 million, plus rented machines |
-| Future | A new version every three to five months that breaks things. We pin one | Unreal 6, in early access from late 2027, drops the current way of writing game code ([Epic](https://www.unrealengine.com/news/an-update-on-blueprints-and-the-path-to-ue6)) |
+| Picture on day one | Behind. Good materials, shadows and an atmosphere that works from space. No ready-made clouds, terrain or film-grade lighting | The best there is, on Windows |
+| Picture in the long run | As good as what we build. Space suits us: one sun, few objects, real data | Better for launch sites and bases. In space, close to even, because most of the planet is ours to build either way |
+| Can agents check a picture is correct? | Yes, on their own machines: small stills, seconds each | Only on a rented machine with a graphics card, or on a Mac |
+| Can agents judge beauty, motion and speed? | No. That needs a graphics card and a person | No. The same |
+| Files agents work with | All text | Many are binary, and Epic said in March 2026 that it isn't planning a text form ([Epic staff](https://forums.unrealengine.com/t/saving-unreal-binary-file-assets-as-json-files/2713940)). Its C++ code is text |
+| Tools for agents | Bevy's released remote control can't yet send input or take pictures, so we write that | An official, experimental [tool](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor) lets agents drive the editor and a finished game |
+| True scale | Ours to build. Bevy's positions are 32-bit | Partly built in: 64-bit positions out to 0.29 AU, and a free globe add-on, [Cesium](https://raw.githubusercontent.com/CesiumGS/cesium-unreal/main/README.md). Its world data is an online subscription we can't ship. Beyond 0.29 AU, ours to build |
+| Mac | Runs directly on Apple's graphics system. We haven't tested it. No built-in upscaler, though a [third-party one](https://docs.rs/bevy_metalfx) exists | Runs, with its own upscaler. Several headline features need an M2 or later and are marked beta or experimental ([Epic](https://dev.epicgames.com/documentation/unreal-engine/macos-development-requirements-for-unreal-engine)) |
+| Consoles | No proven route | Unreal runs on them. Our Rust simulation would still need an approved compiler for each. One vendor claims Xbox; we found none confirmed for PlayStation 5 ([Akaganite](https://akaganite-landing-dd5.pages.dev/), an undated vendor page) |
+| Price | Free | 5% of revenue after the first $1 million |
+| Future | A new version every three to five months that breaks things. We pin one | We could pin 5.9 the same way, but it may be the last large Unreal 5 release. Unreal 6 drops Blueprints and the Actor framework ([Epic](https://www.unrealengine.com/news/an-update-on-blueprints-and-the-path-to-ue6)). A thin shell of ours would use little of either |
 
 Others we ruled out:
 
 | Option | Why not |
 |---|---|
-| Unity | The renderer with the features we need gets [no new features](https://unity.com/topics/render-pipelines-strategy-for-2026), and the one with a future doesn't yet draw relative to the camera, which true scale requires. Agents on cloud machines need a license server, and its headless editor draws nothing |
-| Godot 4.8 | Agents work very well in it, and we got a correct picture from it without a graphics card. But it has no way to draw very dense geometry, accepts no AI-written fixes, and we would replace so much of its renderer that little would be left |
+| Unity | The renderer with the features we need gets [no new features](https://unity.com/topics/render-pipelines-strategy-for-2026). Its only supported route for agents on cloud machines needs an Enterprise contract ([Unity](https://unity.com/products)) and [draws nothing](https://docs.unity.com/en-us/engine/7000.0/manual/building-and-publishing/docker/introduction) |
+| Godot 4.8 | The closest runner-up. Agents work very well in it, and we got correct pictures without a graphics card. It has Mac upscaling and HDR, and console tools are due in 2027. But it has no way to draw very dense geometry and no ready ray-traced lighting, and we would replace most of its renderer |
 | Our own engine from nothing | Every space engine of this kind that we could date took many years or many people. Bevy uses the same graphics library we would, so we can still end up here one piece at a time |
 | UNIGINE | Built for simulation and large worlds, but [Windows and Linux only](https://unigine.com/products/community/technical-specs) |
-| BRUTAL, behind *Kitten Space Agency* | A toolkit with no renderer, in C#. The studio using it says the game took over 130,000 hours and is still an early test version |
+| BRUTAL, behind *Kitten Space Agency* | A toolkit with no renderer, in C#. The studio using it reports over 130,000 hours of work on a game that is still an early test version |
 
 ## 2. Why we recommend Bevy
 
-We gave the evidence to three independent AI judges. Two chose without seeing our recommendation, and one was asked to argue against it as hard as it could. All three put Bevy first and were about two-thirds sure. So this is a clear choice, not an easy one.
-
-**Agents can close the loop.** The most useful thing an AI author can have is a fast, honest answer to "did that work?". On our ordinary cloud machines, with no graphics card, we built Bevy 0.20.1, drew a true-size Earth with a 40-meter spacecraft in front of it, and saved the picture from code. A small change rebuilt in six seconds. Bevy's own project [tests itself the same way](https://raw.githubusercontent.com/bevyengine/bevy/main/.github/workflows/example-run.yml). For Unreal 5 we found no working report of drawing without a graphics card, and one where Epic's staff said it [likely can't](https://forums.unrealengine.com/t/running-unreal-editor-game-or-unreal-client-in-a-linux-container/2656254).
+**Agents can close the loop.** The most useful thing an AI author can have is a fast, honest answer to "did that work?". On our cloud machines, with no graphics card, we built Bevy 0.20.1, drew a true-size Earth with a 40-meter spacecraft in front of it, and saved the picture from code. A small change rebuilt in six seconds. Bevy's own project [tests itself the same way](https://raw.githubusercontent.com/bevyengine/bevy/main/.github/workflows/example-run.yml). For Unreal 5 we found no working report of drawing without a graphics card, and one where Epic's staff said it [likely can't](https://forums.unrealengine.com/t/running-unreal-editor-game-or-unreal-client-in-a-linux-container/2656254).
 
 ![A true-size Earth with a blue horizon and a small crude spacecraft in front of it](images/earth-and-craft-no-graphics-card.png)
 
 *Drawn by our test program on a cloud machine without a graphics card. The spacecraft is a placeholder and the ground is empty. It proves the scale and the working loop, not the look.*
 
+**We have not run anything on a real graphics card or a Mac, and we have not run Unreal at all.** The loop above proves correctness only.
+
 **Everything is text.** Code, shaders, scenes and content can be compared, reviewed and merged line by line, which is how many agents work on one project without damaging each other's work.
 
-**The hard parts are ours either way.** No engine here has a true-scale planet, a frame system that reaches 120 AU, vehicles whose shape changes with every design, or consoles generated from them. The more of the picture we make ourselves, the less a big engine adds.
+**The hardest parts are ours either way.** No engine here includes a true-scale planet that works offline with our physics, a frame system that reaches 120 AU, or consoles generated from vehicles whose shape changes with every design.
 
-**Unreal's best features may miss our main objects.** Rockets, consoles and bases are generated while the game runs. Unreal's dense-geometry system is set up in its editor, and one developer reports that its builder [can't be included in a finished game](https://forums.unrealengine.com/t/runtime-dynamic-mesh-nanite-builder/2689146). Others report that the data its lighting wants for generated shapes [crashed finished games](https://forums.unrealengine.com/t/is-the-dynamicmeshcomponents-distance-field-generation-option-editor-only/2244548) and was then dropped; one of them restored it with custom code. These are forum posts, not Epic's word, so it is our least certain reason.
+**It suits the art we planned.** The look rests on real terrain data, physically correct sunlight, generated machines and plumes driven by simulation. There are no human faces, no walkable interiors and no hand-made levels ([canon](../design/canon-brief.md)), and those are where Unreal's lead is widest.
 
-**It suits the art we planned.** The game's look rests on real terrain data, physically correct sunlight, generated machines and plumes driven by simulation. It has no human faces, no walkable interiors and no hand-made levels ([canon](../design/canon-brief.md)), and those are where Unreal's lead is widest.
+**We can leave.** Our drawing code will use the graphics library below Bevy (wgpu) through a narrow interface of our own, never Bevy's internals. The makers of *Tiny Glade* kept Bevy's core and wrote their own renderer because their needs [outgrew Bevy's](https://80.lv/articles/exclusive-tiny-glade-developers-discuss-bevy-proceduralism-publishers-cozy-games). It isn't free: we would then also have to draw the interface ourselves.
 
-**We can leave.** Our drawing passes will use the graphics library below Bevy (wgpu) through a narrow interface of our own, never Bevy's internals. So we can replace its renderer piece by piece, as the makers of [*Tiny Glade*](https://80.lv/articles/exclusive-tiny-glade-developers-discuss-bevy-proceduralism-publishers-cozy-games) did.
+**Unreal's best features may help us less than they seem.** Our rockets, consoles and bases are generated while the game runs, and Unreal's dense-geometry system is prepared in its editor. One developer reports that its builder [can't be included in a finished game](https://forums.unrealengine.com/t/runtime-dynamic-mesh-nanite-builder/2689146). Others report that the data its lighting wants for generated shapes [crashed finished games](https://forums.unrealengine.com/t/is-the-dynamicmeshcomponents-distance-field-generation-option-editor-only/2244548), though one has since made it work. Bevy is no better here: its own dense geometry is experimental and [not suitable](https://docs.rs/crate/bevy_pbr/0.20.1/source/src/meshlet/asset.rs) for generated shapes. So this narrows Unreal's lead; it isn't an advantage for Bevy.
 
 ## 3. The case against us
 
-This is the strongest honest case for Unreal, and our answer.
-
-| The case | Our answer |
+| The case for Unreal | Our answer |
 |---|---|
-| "AAA" is judged on the screen. Unreal ships lighting, dense geometry, clouds, effects and audio that we would spend a long time approaching | True, and most visible at launch sites and bases. So the first experiment is a beauty test with a pass mark ([09](09-risks-and-first-experiments.md), X-01). If we fail it twice, we build the same scene in Unreal and Puyang compares |
-| AI has already built impressive Unreal scenes without a person opening the editor | It has: an online game zone in November 2026, on one rented machine with a graphics card, by a mix of models. Its author called it a very good prototype, not a finished game, and looked at every build and bought or generated the art with other services ([Shazoo](https://shazoo.ru/2026/12/01/194915/entuziast-za-nedeliu-potratil-1266-milliardov-tokenov-i-1120-dollarov-v-claude-fable-52-dlia-sozdaniia-mmorpg-na-unreal-engine-59)) |
-| The first two gates, a test stand and a cockpit, are ground and interior scenes, where Unreal is strongest | True. We expect Unreal to win a side-by-side of the launch pad for the first year or more. The lead is largest on hand-placed scenery, which we have little of, and it doesn't grow while ours improves |
-| Bevy has no large 3D game to its name, two or three paid staff and a breaking release every few months | True. We pin a version, carry our own fixes and use little of it. If Bevy stopped tomorrow, we would still have its source and a working game |
-| Bevy accepts no fixes written by AI | True, under its [contribution policy](https://bevy.org/learn/contribute/policies/ai/). Our fixes stay in our copy |
-| Models know Unreal's C++ better than the newest Bevy | Partly. On 110 real Unreal tasks the best model passed 46% ([study](https://arxiv.org/html/2607.03525v3)). Bevy changes faster than models learn, so agents work from its pinned source |
+| **Nobody has shown AI agents building a renderer of this quality** | True, and it is the biggest risk in this plan. In one game-building test the best agent scored 55% on mechanics and 37% on art ([study](https://arxiv.org/pdf/2606.17861)). X-01 in [09](09-risks-and-first-experiments.md) tests it first |
+| "AAA" is judged on the screen. Unreal ships lighting, dense geometry, clouds, effects and audio that we would spend a long time approaching | True, most of all at launch sites, and our first two milestones, a test stand and a cockpit, are that kind of scene. We expect Unreal to win a side-by-side there for the first year or more. The question for X-01 is whether ours is good enough, not whether it wins |
+| AI has already built impressive Unreal scenes | It has. In November 2026 agents built an online game zone in nine days without a person opening the editor. Its author reviewed every build and called it a very good prototype, not a finished game ([Shazoo](https://shazoo.ru/2026/12/01/194915/entuziast-za-nedeliu-potratil-1266-milliardov-tokenov-i-1120-dollarov-v-claude-fable-52-dlia-sozdaniia-mmorpg-na-unreal-engine-59)). Another project made one playable shooter level from a three-line prompt in about 44 hours ([Wccftech](https://wccftech.com/claude-fable-5-2-builds-playable-gears-of-war-e-day-clone-from-three-line-prompt-but-estimated-cost-reaches-15000/)). We found nothing comparable for Bevy |
+| Bevy has no large 3D game to its name and only two or three paid staff. One studio [left it for Unity](https://deadmoney.gg/news/articles/migrating-away-from-rust) in 2025 after a year, citing breaking updates and AI tools that lagged behind it | True. We pin a version, use little of it, and have agents work from its source. If Bevy stopped tomorrow, we would still have that source and a working game |
+| Bevy won't take our fixes | True in practice. Its [policy](https://bevy.org/learn/contribute/policies/ai/) allows careful AI help but bans commits written by AI. Our fixes stay in our copy |
+| Models know Unreal's C++ better than the newest Bevy | Probably. On 110 real Unreal tasks the best model passed 46% ([study](https://arxiv.org/html/2607.03525v3)). We have no such number for Bevy, and X-05 will give us one |
 
-**Choose Unreal instead if** consoles matter, or launch sites and colonies must look film-grade in the first release, or the first public trailer matters more than how fast we can change things.
+**Choose Unreal instead if** launch sites and colonies must look film-grade in the first release, or the first trailer matters more than how fast we can change things, or consoles matter.
+
+**A second opinion, with its limits.** Three AI judges read the evidence we gathered. Two chose without seeing our recommendation, and one was asked to argue for Unreal as hard as it could. All three put Bevy first, each about two-thirds sure ([their reasons](evidence/engine-judges.md)). They share the gaps in our evidence, so this checks our reasoning, not our facts.
 
 ## 4. What each choice costs
 
 | | Bevy | Unreal |
 |---|---|---|
 | License at $10 million lifetime revenue | $0 | $450,000 (5% of the $9 million above the first million, before the store's share) |
-| Seeing pictures while building | $0 for correctness, on the machines we have. Speed and beauty need a graphics card: Puyang's Mac, or a rented one at about $31 for every 10 hours | About $3.12 an hour for each machine at [GitHub's price](https://raw.githubusercontent.com/github/docs/main/content/billing/reference/actions-runner-pricing.md). Five machines for 8 hours on 22 days is about $2,750 a month. A plain rented PC costs less: the online game above paid about $120 for its machine for nine days |
-| Time to a first build from nothing | 46 processor-minutes, measured | Epic's ready-made Linux build is about 39 GB packed and 70 GB unpacked, by one [user's report](https://forums.unrealengine.com/t/storage-required-to-install-unreal-engine-5-8-1/2740177), and doesn't fit our cloud machines |
-| Work the other choice wouldn't need | Clouds, effects, audio graph, upscaling on the Mac, tools for looking at a scene | A bridge between Rust and Unreal, keeping its physics and world system out of the way, and a decision about Unreal 6 |
+| A machine with a graphics card | $0.55 to $3.12 an hour, needed for looks and speed. We guess 10 to 40 hours a month, so $6 to $125 | The same price, needed for every picture. Five machines for 8 hours on 22 days: about $480 to $2,750 a month |
+| Work the other choice wouldn't need | Clouds, effects, advanced lighting, dense geometry, sound engine, HDR output, Mac upscaling, tools for looking at a scene. We guess 30,000 to 60,000 lines of code | A bridge between Rust and Unreal, and keeping its physics and world system out of the way. We guess a few thousand lines |
+| AI usage | The largest cost under either choice, and we can't estimate it yet. The nine-day Unreal project above used $6,528 of AI at list price. X-01 and X-05 will measure ours | Same |
+
+The low machine price is what that project paid for its cloud PC; the high one is [GitHub's](https://raw.githubusercontent.com/github/docs/main/content/billing/reference/actions-runner-pricing.md). Unreal's full Linux editor takes about 70 GB, by one [user's report](https://forums.unrealengine.com/t/storage-required-to-install-unreal-engine-5-8-1/2740177), and doesn't fit the cloud machines we have now.
+
+**The most likely way this plan fails** is not a bad picture but a slow one to make: agents spend their effort rebuilding what Unreal ships, and the game itself waits. So we count it. If drawing and interface work takes more than half of all work between two milestones, the engine decision reopens ([09](09-risks-and-first-experiments.md), section 4).
 
 ## 5. Platforms
 
 | Platform | Proposal |
 |---|---|
 | Windows | From the first nightly build. 93.6% of [Steam's users](https://store.steampowered.com/hwsurvey/Steam-Hardware-Software-Survey-Welcome-to-Steam) in November 2026 |
-| Mac with Apple Silicon | From the first nightly build. Only 2.3% of Steam's users, but it is where we assume Puyang plays every build, and supporting it later costs more |
+| Mac with Apple Silicon | From the first nightly build. Only 2.3% of Steam's users, but we assume it is where Puyang plays every build, and supporting it later costs more |
 | Linux | Always builds and passes tests. Sold once a person has played it there |
 | Consoles, VR | Not planned |
 
@@ -97,22 +103,25 @@ This is the strongest honest case for Unreal, and our answer.
 
 We found no finished game that combines true scale, vehicles players design by dimension, working cockpits, bases and interstellar flight.
 
-## 7. If Puyang agrees
+## 7. The three answers Puyang can give
 
-1. Bevy 0.20 is pinned, and the first repository skeleton follows [01](01-architecture.md) and [07](07-testing-and-build.md).
-2. The six opening experiments in [09](09-risks-and-first-experiments.md) run first. X-01, the beauty test, comes back to Puyang as a picture and a clip.
-3. The four events in 09, section 4, reopen this decision.
+| Answer | What happens next |
+|---|---|
+| **Bevy** (our recommendation) | Bevy 0.20 is pinned, and the opening experiments in [09](09-risks-and-first-experiments.md) run. X-01, the beauty test, comes back as a picture and a clip. If it fails twice, we build the same scene in Unreal and Puyang compares |
+| **Unreal** | Documents 02, 04, 05 and most of 06 stand. 03, 07 and 08 are rewritten where they say "Depends on the engine choice". Agents need rented machines |
+| **Build X-01 in both first** | The same scene, the same time limit, and Puyang compares them without knowing which is which. It costs a second engine's worth of early work. We don't recommend it, because we already expect Unreal to win that one scene, and the real question is whether ours is good enough |
 
-If Puyang picks Unreal, documents 02, 04, 05 and most of 06 stand. 03, 07 and 08 are rewritten where they are marked "Depends on the engine choice", agents need rented machines, and Puyang has to accept Epic's license first.
+## 8. Epic's license
+
+No agent will open Epic's engine code, installers or containers unless Puyang says so.
 
 ## Open questions
 
 | Question | Who decides |
 |---|---|
 | Engine and platforms | Puyang |
+| Do you accept Epic's license, so that we may build a comparison scene if it comes to that? | Puyang. Until you say yes, we assume no |
 
 ## Sources
 
-Links are inline, read between 2026-12-24 and 2026-12-25. Prices and shares are as of those dates. Our own measurements were made on a shared 4-core cloud machine without a graphics card; treat times as ±50%.
-
-No agent will open Epic's engine code, installers or containers unless Puyang says so.
+Links are inline, read on 2026-12-24 and 25. Prices and shares are as of those dates. Our own measurements were made on a shared 4-core cloud machine without a graphics card; treat times as ±50%. "We guess" means no measurement or source stands behind the number.

@@ -1,6 +1,6 @@
 # Platforms and performance
 
-We propose to build for Windows and Apple Silicon Macs together from the first nightly build, keep Linux working all along because our own tests run on it, and plan no console release. Windows is where the buyers are: 93.6% of Steam's users in November 2026, against 2.3% on Macs. The Mac is there because it is the machine Puyang will judge every build on, and because it costs little to keep both working from the start and a lot to add one later. The simulation runs the same on every machine we support. Only the picture, the highest time warp and the number of unattended flights computed at once depend on how fast a computer is. Every speed here is a target. None has been measured on a real graphics card yet.
+We propose to build for Windows and Apple Silicon Macs together from the first nightly build, keep Linux working all along because our own tests run on it, and plan no console release. Windows is where the buyers are: 93.6% of Steam's users in November 2026, against 2.3% on Macs. We build for Windows 11 first, which 73% have; whether to support Windows 10 as well is a choice we leave until the game runs. The Mac is there because it is the machine Puyang will judge every build on, and because it costs little to keep both working from the start and a lot to add one later. The simulation runs the same on every machine we support. Only the picture, the highest time warp and the number of unattended flights computed at once depend on how fast a computer is. Every speed here is a target. None has been measured on a real graphics card yet.
 
 Status: draft for review, 2026-12-25
 
@@ -9,17 +9,18 @@ Status: draft for review, 2026-12-25
 | Topic | Proposal | Reason | Rejected |
 |---|---|---|---|
 | Windows 11, x86-64 | First-class from the first nightly | The market | |
+| Windows 10 | Not promised. The nightly build is started on it too, and we decide before the first public build | 20% of Steam's users, falling by almost a point a month | Dropping it unseen |
 | macOS on Apple Silicon | First-class from the first nightly | We assume it is Puyang's machine. About 90% of Mac players on Steam | Intel Macs: macOS 27 no longer runs on them, and macOS 28 drops most support for Intel-only programs ([MacRumors](https://www.macrumors.com/2026/09/24/macos-golden-gate-features-removed/)) |
 | Linux and SteamOS | Builds and passes every test from day one. Sold as a native build once a person has played it there | 4.2% of Steam and growing; our agents work on it | Promising it before anyone has played it |
-| Steam Machine, Valve's living-room PC | Tested after orbit and return. Aim for Valve's Verified mark | One fixed machine at about our Minimum: 6 cores, 16 GB, 8 GB of graphics memory ([review](https://gamersnexus.net/pre-built-pc/valve-steam-machine-review-gpu-cpu-benchmarks-steamos-test-thermals-noise-and-price)). Verified asks for [1080p at 30 frames a second](https://partner.steamgames.com/doc/steamhardware/compat) | |
+| Steam Machine, Valve's living-room PC | Tested after orbit and return. Aim for Valve's Verified mark | One fixed machine, about as fast as an RTX 3060, so above our Minimum: 6 cores, 16 GB, 8 GB of graphics memory ([review](https://gamersnexus.net/pre-built-pc/valve-steam-machine-review-gpu-cpu-benchmarks-steamos-test-thermals-noise-and-price)). Verified asks for [1080p at 30 frames a second](https://partner.steamgames.com/doc/steamhardware/compat) | |
 | Steam Deck | Not a target. Try it after orbit and return | Four slow processor cores, shared memory and a small screen for dense instruments | |
-| Consoles | Not planned in any release | No supported route for a Rust game with its own renderer, and nothing in the design needs one | Designing for one just in case |
+| Consoles | Not planned in any release | No proven route for a Rust game with its own renderer, and nothing in the design needs one | Designing for one just in case |
 | Virtual reality | Not planned | 1.6% of Steam users have a headset; the game design makes no promise | |
 | Store | Steam first | It has the players, cloud saves and test branches | |
 
 **Depends on the engine choice.** With Unreal, consoles become easier to reach but not free of doubt, because our Rust simulation still needs an approved compiler on each. The Mac becomes the weaker platform, because several of Unreal's best features are still marked beta or experimental there ([00](00-engine-decision.md)).
 
-**What a console would take.** Bevy's makers say consoles "don't have tier 1 support" because of secrecy agreements ([Bevy 0.15](https://bevy.org/news/bevy-0-15/)). One company offers a Rust compiler for licensed developers that ships on Xbox and is preview-only on PlayStation 5 ([Akaganite](https://akaganite-landing-dd5.pages.dev/)). The next Xbox is announced to play PC games ([Xbox](https://news.xbox.com/en-us/2026/03/11/project-helix-building-next-generation-of-xbox/)), so a Windows game may reach it without a port. We look again before release III.
+**What a console would take.** Bevy's makers say consoles "don't have tier 1 support" because of secrecy agreements ([Bevy 0.15](https://bevy.org/news/bevy-0-15/)). One company says its Rust compiler can already be used to ship on Xbox and is preview-only on PlayStation 5; it is an invitation-only test version and names no released game ([Akaganite](https://akaganite-landing-dd5.pages.dev/)). The next Xbox is announced to play PC games ([Xbox](https://news.xbox.com/en-us/2026/03/11/project-helix-building-next-generation-of-xbox/)), so a Windows game may reach it without a port. We look again before release III.
 
 ## 2. What players own
 
@@ -27,7 +28,7 @@ Status: draft for review, 2026-12-25
 
 | | All of Steam | Macs on Steam |
 |---|---|---|
-| System | Windows 93.6%, Linux 4.2%, macOS 2.3% | |
+| System | Windows 93.6% (Windows 11 73%, Windows 10 20%), Linux 4.2%, macOS 2.3% | |
 | Memory | 16 GB 41%, 32 GB 37%, 8 GB 7% | 16 GB 44%, 8 GB 28%, 24 GB 12% |
 | Graphics memory | 8 GB 35%, 12 GB 21%, 16 GB 17%, 6 GB 7%, 4 GB 6% | Shared with main memory |
 | Processor cores | 8 cores 29%, 6 cores 27%, 4 cores 12% | 10 cores 36%, 8 cores 33% |
@@ -46,14 +47,18 @@ These are our proposals. They become promises only after measurement on the mach
 | Aim | 1080p, 30 frames a second | 1440p, 60 frames a second | 4K, 60, with upscaling |
 | Windows processor | 6 cores, 2020 class | 8 cores, 2023 class | 8 or more, newest |
 | Windows graphics | GTX 1660 or RTX 3050, 6 GB | RTX 4060 class, 8 GB | RTX 5070 class or better, 12 GB |
-| Mac | M1 with 16 GB | M4 Pro with 24 GB | M4 Max, M5 Max |
+| Mac | M2 with 16 GB, about 1280 × 800 scaled up | M5 Pro or M4 Max with 24 GB, 1440p scaled up from about 1080p | M5 Max |
 | Memory | 16 GB | 16 GB (32 GB comfortable) | 32 GB |
 | Disk | Solid-state, required | Same | Same |
 | System | Windows 11; macOS 26 | Same | Same |
 
-Where other documents say "the reference machine", they mean the Recommended Windows PC. It doesn't exist yet: buying or renting one is a decision for Puyang ([07](07-testing-and-build.md)). Until then we gate on counts (section 5). An 8 GB Mac isn't supported: 28% of Mac players on Steam have one, but the game, its terrain cache and the system would share those 8 GB.
+High is for players who want more. It is not a gate, and nothing is held back for it.
 
-An M1 lacks hardware ray tracing and mesh shaders, which is one reason our own drawing code needs neither.
+**Most Macs are weaker than our Windows Minimum.** About 60% of Macs on Steam have base chips. *Cyberpunk 2077* at 1080p runs at 26 frames a second on a base M4 without upscaling, 39 with it, and 13 on an M1 laptop even with it ([Tom's Hardware](https://www.tomshardware.com/laptops/gaming-laptops/cyberpunk-2077-has-been-tested-on-several-apple-silicon-generations-results-range-from-around-13-to-105fps-at-1080p-depending-on-mac-and-game-settings-tested)). Our scenes are different, so this is a warning and not a prediction. It means the first Mac release needs an upscaler, and that an M1 will be tried but isn't promised. The same chip can also be 40% faster in a laptop with a fan than in one without ([Notebookcheck](https://www.notebookcheck.net/Apple-MacBook-Air-13-M5-gasps-for-air-as-MacBook-Pro-14-M5-shows-40-higher-gaming-performance-in-Cyberpunk-2077.1264788.0.html)), so a test names the laptop, not only the chip.
+
+Where other documents say "the reference machine", they mean the Recommended Windows PC. It doesn't exist yet. Checks that need it start at The Seat, so buying or renting one is a decision for Puyang before then. Until it exists we gate on counts (section 5). An 8 GB Mac isn't supported: 28% of Mac players on Steam have one, but the game, its terrain cache and the system would share those 8 GB.
+
+An M1 and an M2 lack hardware ray tracing, and an M1 lacks 64-bit atomics, which is one reason our own drawing code needs neither.
 
 ## 4. What the graphics layer may rely on
 
@@ -61,10 +66,11 @@ An M1 lacks hardware ray tracing and mesh shaders, which is one reason our own d
 |---|---|---|
 | Vulkan 1.3 level features on Windows and Linux; Metal 3 on Macs | Required | Every machine in section 3 has them |
 | Compute shaders, indirect drawing, storage textures, texture arrays | Required | The base of our terrain, plume and console passes |
-| 64-bit numbers in shaders | Never used | Apple's Metal has none |
-| 64-bit atomics, mesh shaders | Optional only | The library we use turns mesh shaders off on [Apple's virtual machines](https://raw.githubusercontent.com/gfx-rs/wgpu/trunk/wgpu-hal/src/metal/adapter.rs), and M1 lacks them |
+| 64-bit floating-point numbers in shaders | Never used | Apple's Metal has none |
+| 64-bit atomics | Optional only | An M1 has none, an M2 only minimum and maximum |
+| Mesh shaders | Optional only | The library we use turns them off on [Apple's virtual machines](https://raw.githubusercontent.com/gfx-rs/wgpu/trunk/wgpu-hal/src/metal/adapter.rs), and they fail on software drawing, so our tests couldn't see them |
 | Hardware ray tracing | Optional, later | Bevy's version is experimental and has no noise removal on the Mac ([Bevy 0.20](https://bevy.org/news/bevy-0-20/)) |
-| Upscaling | Temporal anti-aliasing with our own resolution scale at first. DLSS on NVIDIA cards. FSR and MetalFX later, written by us | Bevy 0.20.1 ships DLSS but neither of the others |
+| Upscaling | Temporal anti-aliasing with our own resolution scale at first. DLSS on NVIDIA cards. Apple's MetalFX by the first Mac release. AMD's FSR after that | Bevy 0.20.1 ships DLSS only. A third-party [MetalFX add-on](https://docs.rs/bevy_metalfx) for it exists; we haven't tried it. AMD's own kit now supports the graphics system we use, by a [news report](https://www.gamingonlinux.com/2026/10/amd-fsr-sdk-2-4-is-out-with-fsr-upscaling-4-1-2-for-older-hardware-and-vulkan-support/) |
 | HDR display output | Planned, after orbit and return | Not in Bevy 0.20.1; merged for a later version |
 
 **The quality ladder.** Settings may change resolution, terrain detail, shadow quality, cloud and plume steps, particle counts and console sharpness. They may never change physics, scale, instrument readings, what a gauge can show, or whether the ground under a landing leg is right.
@@ -73,21 +79,32 @@ An M1 lacks hardware ray tracing and mesh shaders, which is one reason our own d
 
 Per-pass graphics budgets are in [03](03-rendering-and-planets.md), section 11. Simulation costs are in [02](02-simulation-runtime.md), section 15. The rest is here. All are targets.
 
-| Budget | Minimum | Recommended |
-|---|---|---|
-| Frame | 33.3 ms | 16.7 ms |
-| Slowest frame during a change of place | 50 ms | 50 ms |
-| Main thread, per frame | 12 ms | 6 ms |
-| Simulation, one player-flown vehicle at 1x | 25% of one core | 10% of one core |
-| Main memory, whole game | 8 GB | 10 GB |
-| Graphics memory, whole game | 5 GB | 6.5 GB |
-| Terrain cache and body maps, part of that | 0.46 GB | 0.76 GB |
-| Disk reads while flying, peak | 20 MB/s | 20 MB/s |
-| Start to main menu | 20 s | 10 s |
-| Main menu to a loaded campaign | 20 s | 10 s |
-| Input to picture | 80 ms | 50 ms |
+| Budget | Windows Minimum | Mac Minimum | Recommended |
+|---|---|---|---|
+| Frame | 33.3 ms | 33.3 ms | 16.7 ms |
+| Slowest frame during a change of place | 50 ms | 50 ms | 50 ms |
+| Main thread, per frame | 12 ms | 12 ms | 6 ms |
+| Simulation, one player-flown vehicle at 1x | 40% of one core | 40% of one core | 25% at most, 5% as the goal ([02](02-simulation-runtime.md), section 15) |
+| Main memory, whole game | 8 GB | 10 GB for both together | 10 GB |
+| Graphics memory, whole game | 5 GB | in the 10 GB | 6.5 GB |
+| Disk reads while flying, peak | 20 MB/s | 20 MB/s | 20 MB/s |
+| Start to main menu | 20 s | 20 s | 10 s |
+| Main menu to a loaded campaign | 20 s | 20 s | 10 s |
+| Input to picture | 80 ms | 80 ms | 50 ms |
 
-On a Mac, main and graphics memory come out of the same 16 GB, which leaves about 3 GB for the system at Minimum. That is tight, so the Minimum Mac uses the 1080p settings whatever its screen.
+A 16 GB Mac shares one pool between the game's memory, its graphics and the system, so it gets its own, smaller limit.
+
+**Where we expect the memory to go** (estimates; only the terrain rows come from a count in [03](03-rendering-and-planets.md)):
+
+| Part | Windows Minimum | Mac Minimum | Recommended |
+|---|---|---|---|
+| Graphics: terrain cache and body maps | 0.46 GB | 0.46 GB | 0.76 GB |
+| Graphics: frame images and shadows | 1.0 GB | 0.7 GB | 2.0 GB |
+| Graphics: vehicles, Sites, consoles, textures | 2.3 GB | 1.6 GB | 2.5 GB |
+| Graphics: effects, driver and spare | 1.2 GB | 0.7 GB | 1.2 GB |
+| Main: campaign, copies and flight jobs | 2.5 GB | 2.0 GB | 3.5 GB |
+| Main: terrain heights and content | 2.0 GB | 1.5 GB | 2.5 GB |
+| Main: sound, program, engine and spare | 3.5 GB | 3.0 GB | 4.0 GB |
 
 **Until we own a reference machine, we count work instead of time.** These limits apply on any computer, including one with no graphics card, and a change that breaks one doesn't merge.
 
@@ -109,19 +126,19 @@ On a Mac, main and graphics memory come out of the same 16 GB, which leaves abou
 | Part | Estimate |
 |---|---|
 | Program, content files, sound, textures | 5 GB |
-| Earth at 60 m | 16 to 31 GB ([06](06-content-and-assets.md)) |
+| Earth at 60 m | About 31 GB at height steps of 2 m, the only lossless rate we have measured ([06](06-content-and-assets.md)). Our target of 0.25 m steps costs more, perhaps 20 GB more |
 | Every other body as light, shape and cube map | 1 GB |
-| **First full release** | **22 to 37 GB** |
+| **First full release** | **37 GB or more. Not known until X-09 in [09](09-risks-and-first-experiments.md)** |
 | Later: the Moon and Mars for landing | Not known until heights are packed without loss |
 
-We propose a limit of **40 GB for the first release and 80 GB for the last**. If heights without loss don't fit, Earth's far-from-Site land is stored coarser, not the ground near launch and landing Sites. Finer Earth data (30 m) is an optional free download. Seventeen percent of Steam's users have under 100 GB free, which is why this isn't larger. The Stand and The Seat need under 3 GB.
+We propose a limit of **40 GB for the first release and 80 GB for the last**. We haven't shown that the first limit holds. If heights without loss don't fit, Earth's far-from-Site land is stored coarser, not the ground near launch and landing Sites. Finer Earth data (30 m) is an optional free download. Seventeen percent of Steam's users have under 100 GB free, which is why this isn't larger. The Stand and The Seat need under 3 GB.
 
 ## 7. Input
 
 | Device | Support |
 |---|---|
 | Mouse and keyboard | Everything, from the first build |
-| Gamepad | Everything, from The Seat |
+| Gamepad | Flying and consoles from The Seat; everything, including writing Procedures, by the first public build |
 | Flight sticks, throttles, pedals, button boxes | Any device the system reports, with a mapping screen, from orbit and return |
 | Head tracking | From orbit and return, on systems whose tracking software offers an open interface |
 
@@ -140,12 +157,12 @@ All input becomes Commands ([01](01-architecture.md)), so a control can be remap
 |---|---|---|
 | PLT-01 | Stand | The nightly job produces a Mac build and a Windows build. Each starts, runs a scripted static fire and exits cleanly |
 | PLT-02 | Stand | Every count in section 5 is measured for each benchmark flight, and exceeding one blocks the merge |
-| PLT-03 | Stand | The game draws its test views with 64-bit shader numbers, 64-bit atomics, mesh shaders and ray tracing all turned off |
-| PLT-04 | Seat | On a 16 GB machine, a flight from pad to splashdown never uses more than 8 GB of main memory plus 5 GB of graphics memory at Minimum settings |
-| PLT-05 | Orbit | On each machine in section 3, each benchmark flight meets its frame budget in 99% of frames, and no frame passes 50 ms |
+| PLT-03 | Stand | The game draws its test views with 64-bit floating-point shader numbers, 64-bit atomics, mesh shaders and ray tracing all turned off |
+| PLT-04 | Seat | During a flight from pad to splashdown at Minimum settings, a 16 GB Windows PC stays under 8 GB of main and 5 GB of graphics memory, and a 16 GB Mac under 10 GB in total with no growth in swapped memory |
+| PLT-05 | Orbit | On the reference PC and Puyang's Mac, each benchmark flight meets its class's frame budget in 99% of frames, and no frame passes 50 ms. Before the first public build, the same on one Minimum PC, one Minimum Mac and a Steam Machine |
 | PLT-06 | Seat | No quality setting changes the World hash of a scripted flight |
 | PLT-07 | Orbit | The packed install of the first full release is under 40 GB |
-| PLT-08 | Seat | Every command the interface can send can be given with a gamepad alone, and with a keyboard alone |
+| PLT-08 | Seat, Public build | At The Seat a flight can be flown from pad to splashdown with a gamepad alone, and with a keyboard alone. By the first public build, so can everything the interface offers |
 | PLT-09 | Public build | With networking disabled, a new campaign can be started, played, saved and loaded |
 | PLT-10 | Orbit | On battery power, flight jobs use at most half the cores, and a paused game draws at most 30 frames a second |
 | PLT-11 | Seat | From key press to changed picture takes at most 50 ms on the reference machine, measured with a high-speed camera |
@@ -156,9 +173,11 @@ All input becomes Commands ([01](01-architecture.md)), so a control can be remap
 |---|---|
 | Are Windows and Mac together, Linux later and no consoles the right order? | Puyang |
 | Which Mac does Puyang have? It decides whether they see the Minimum or the Recommended picture | Puyang |
-| Buy or rent the reference PC, and when? | Puyang, before the first public build at the latest |
+| Buy or rent the reference PC? The Seat's check of input delay needs it, and orbit and return needs it for speed | Puyang, before The Seat |
+| Three more test machines before the first public build: a Minimum PC, a Minimum Mac and a Steam Machine | Puyang |
+| Do we give up Windows 10? | Puyang, before the first public build |
 | Early Access after orbit and return, or a full release only? | Puyang |
-| Do the Minimum machines hold 30 frames a second with our terrain and plumes? | [First experiments](09-risks-and-first-experiments.md) |
+| Do the Minimum machines hold 30 frames a second with our terrain and plumes, and does the MetalFX add-on work with our drawing code? | [First experiments](09-risks-and-first-experiments.md) |
 
 ## Sources
 

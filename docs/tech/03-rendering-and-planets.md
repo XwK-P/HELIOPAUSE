@@ -18,15 +18,14 @@ Status: draft for review, 2026-12-25
 **Decision.** The renderer reads the `View`, an immutable snapshot of the World owned by [01-architecture.md](01-architecture.md), and the read-only `StaticData`. It sends no Commands and holds nothing a save needs, so a run gives the same result with or without a window. It needs these contents:
 
 ```rust
-struct View {
+struct View {                          // helio-view: estimates
     time: SimTime,
-    seen: Seen,
     instruments: Vec<InstrumentView>,
     trajectories: Vec<TrajectoryRef>,  // for state(object, time)
     events: Vec<VisualEvent>,          // staging, breakup, burst, splash
     terrain: TerrainId,                // truth or estimate, with data hash
 }
-struct Seen {
+struct Seen {                          // helio-seen: true positions
     vehicles: Vec<VehicleView>, debris: Vec<DebrisView>, sites: Vec<SiteView>,
     weather: WeatherRef, sea: Option<SeaState>,
 }
@@ -56,7 +55,7 @@ Body data comes from `StaticData`. The camera belongs to the shell, so Sun direc
 | Joints, temperatures, effect inputs | Interpolate when both views hold the id, otherwise hold |
 | New or ended objects | Drawn only while display time is inside `alive`, so staging switches at the split time |
 
-**Crates.** `helio-view` (view types), `helio-tiles` (tile selection and streaming order, no graphics dependency), `helio-render` (passes). None depends on `helio-world`, so none can build a Command.
+**Crates** ([01](01-architecture.md), section 3). `helio-view` and `helio-seen` (view types), `helio-tiles` (tile selection and streaming order, no graphics dependency), `helio-render` (passes). None depends on `helio-command` or `helio-core`, so none can build or send a Command.
 
 ## 3. Coordinates and depth
 
@@ -234,7 +233,7 @@ Targets in milliseconds, unproven. Resolutions are our assumption; [08-platforms
 
 Terrain is the first row to measure: about 500 tiles and 1 million triangles in view at 1440p (twice that at 4K), plus up to 1 million per vehicle in contact.
 
-**Testing without a graphics card.** Software Vulkan draws on the processor. Only one simple Bevy scene has been measured that way (0.9 s per frame at 720p); our passes are expected to run but are untested. Image tests use 640 × 360, fixed-step volumes and 10,000 particles, limited to 30 s per frame (target). Timing terrain, clouds and plumes there is an experiment for [09-risks-and-first-experiments.md](09-risks-and-first-experiments.md).
+**Testing without a graphics card.** Software Vulkan draws on the processor. Only one simple Bevy scene has been measured that way (0.9 s per frame at 720p); our passes are expected to run but are untested. Image tests use 640 × 360, fixed-step volumes and 10,000 particles, limited to 12 s per frame (target, as in [07](07-testing-and-build.md)). Timing terrain, clouds and plumes there is an experiment for [09-risks-and-first-experiments.md](09-risks-and-first-experiments.md).
 
 ## Acceptance checks
 
@@ -243,7 +242,7 @@ SV: software Vulkan. CPU: no graphics needed. GPU: real hardware.
 | Id | Statement | Runs on |
 |---|---|---|
 | REN-01 | A scenario gives the same World hash with rendering on and off. | CPU |
-| REN-02 | The build fails if `helio-render`, `helio-tiles` or `helio-view` depends on `helio-world`. | CPU |
+| REN-02 | The build fails if `helio-render`, `helio-tiles`, `helio-view` or `helio-seen` depends on `helio-command` or `helio-core`. | CPU |
 | REN-03 | At 1 m, 100 km, 1 AU and 1,000 AU, f32 projected positions are within 0.01 pixel of an f64 reference at 4K. | CPU |
 | REN-04 | Surfaces 50 cm apart at 400 km and 10 cm apart at 100 km draw in the correct depth order. | SV |
 | REN-05 | For 10,000 random cameras, no selected tile above the deepest level has a texel over k pixels, and neighbors differ by one level at most. | CPU |
@@ -274,7 +273,6 @@ SV: software Vulkan. CPU: no graphics needed. GPU: real hardware.
 | Does the cloud join pass review at rocket speed, or do shell clouds stay? | Executive producer, on a build |
 | Lossless height costs more disk than the 0.9 bits per pixel behind the 41 GB install estimate. What budget? | Technical director with 06, after the codec measurement |
 | Should the near plane move from 0.1 m to 0.02 m? Reversed depth loses no precision, and cockpit cameras could come closer. | Technical director |
-| Does `sim-atmosphere` accept ownership of the cloud field, and `sim-surface` of sea state? | Simulation lead |
 
 ## Sources
 
