@@ -70,7 +70,8 @@ enum Progress { Reached(SimTime), Stopped(SimTime, EventId),
 ```
 
 ```
-1 deliver   apply commands and messages due, cut what they change
+1 deliver   apply commands and messages due, run due Procedures
+            (document 05) and apply theirs, cut what they change
 2 regroup   scene joins, leaves and frame changes due
 3 regime    regime changes due
 4 extend    Live: one 10 ms step
@@ -104,7 +105,7 @@ The shell sends a logged `Hold` when the player takes a vehicle's seat or Consol
 - Live and Fast are one computation. Changing warp within a regime changes no bit of the result.
 - An object goes coarser once conditions have held for 5 s and slosh and bending have died away.
 - Separation, moving mechanisms, manual thrusters and all but low thrust need Live. On such a command a coasting vehicle first goes Live, with the rotation of its attitude mode and no bending or slosh.
-- A Procedure that loops every step keeps its vehicle in Live; one that waits on a condition does not.
+- A Procedure that loops every step keeps its vehicle in Live. One that waits on a condition holds it only in the coarsest regime that offers the channels the condition reads ([05](05-procedures-and-mods.md)).
 
 The **driver** ([01](01-architecture.md), `helio-driver`), the loop that calls `advance`, turns warp into `until`. A slow clock, down to a quarter speed, and pause are only smaller values of `until`, so they change no result. Only the driver sees real time. If calls take too long it pauses background jobs, cuts `look_ahead`, then lets the clock slow.
 
@@ -183,6 +184,8 @@ After `advance` returns, `publish` builds an immutable `View` and `Seen` from co
 | Its band | 250 ms. A quick approximate band follows the drag | 26 paths sharing their steps |
 | Low lunar orbit, about ten times the work | 50 ms with coarser gravity during the drag, full gravity on release | The Moon's uneven pull |
 | Chart of transfer windows, about 20,000 simple solutions | Fills while the player watches; the one they pick is refined in full gravity within 1 s | The simulation team's estimate |
+
+**A correction burn in a Procedure** ([05](05-procedures-and-mods.md), section 4) solves for its aim inside the core, as part of the simulation, so it repeats exactly. The simulation team counts up to 120 million operations, 50 to 120 ms, for ten rounds, and expects half that.
 
 A path shown at full quality is exactly what the core computes for that estimate and plan, so a saved plan redraws the same on every machine.
 

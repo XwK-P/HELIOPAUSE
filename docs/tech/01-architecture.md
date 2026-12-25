@@ -73,7 +73,7 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 | `helio-terrain` | The height function, tile decoding and `TileStore`, the tile cache |
 | `helio-shape` | Geometry as plain arrays, with no graphics. It is in the core because mass, collision shape and attachment points come from the same geometry as the picture |
 | `helio-content` | Typed definitions and their checks. Reading text files is outside the core, in `helio-content-load` |
-| `helio-command` | Commands and events. Drawing and sound may not depend on it |
+| `helio-command` | Commands, events and channel addresses and values (`ChannelId`, `Value`, `Estimate`). Drawing and sound may not depend on it |
 | `helio-belief` | What the agency knows: estimates, bands, predicted paths (simulation documents 14 and 15) |
 | `helio-view`, `helio-seen` | Two halves of what leaves the core: estimates and instruments, and true positions for drawing |
 | `helio-sched` | Calls the physics in the order the foundations set. Starts no threads |
