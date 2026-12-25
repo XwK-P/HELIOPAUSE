@@ -1,8 +1,8 @@
 # Engine and platform decision
 
-We recommend building HELIOPAUSE in **Rust, with the free Bevy engine around it and our own renderer for planets, plumes, clouds and sky**, for Windows and Mac together. AI agents will write everything, and with Bevy they can build the game, fly it and check that a picture is correct on the ordinary machines they already have. Unreal Engine gives a better picture on day one, and nobody has yet shown AI agents building a renderer as good as Unreal's. So this is a lean toward Bevy, not a certainty, and X-01, one of seven experiments we run before any feature work, is designed to prove it wrong cheaply. The simulation, saves, content and tests don't depend on the engine, so a wrong choice costs the drawing and interface code, not the game. **This is Puyang's decision.**
+**Puyang chose Bevy on 2026-12-25**, for Windows and Mac together. HELIOPAUSE is built in **Rust, with the free Bevy engine around it and our own renderer for planets, plumes, clouds and sky**. AI agents will write everything, and with Bevy they can build the game, fly it and check that a picture is correct on the ordinary machines they already have. Unreal Engine gives a better picture on day one, and nobody has yet shown AI agents building a renderer as good as Unreal's. So we recommended this as a lean, not a certainty, and X-01, one of seven experiments we run before any feature work, is designed to prove it wrong cheaply. The simulation, saves, content and tests don't depend on the engine, so a wrong choice costs the drawing and interface code, not the game. Section 4 of [09](09-risks-and-first-experiments.md) lists what would reopen the decision.
 
-Status: recommendation, waiting for Puyang, 2026-12-25
+Status: decided by Puyang, 2026-12-25. Sections 1 to 6 are the case as it stood when they chose.
 
 ## 1. The options
 
@@ -30,7 +30,7 @@ Others we ruled out:
 | UNIGINE | Built for simulation and large worlds, but [Windows and Linux only](https://unigine.com/products/community/technical-specs) |
 | BRUTAL, behind *Kitten Space Agency* | A toolkit with no renderer, in C#. The studio using it reports over 130,000 hours of work on a game that is still an early test version |
 
-## 2. Why we recommend Bevy
+## 2. Why we recommended Bevy
 
 **Agents can close the loop.** The most useful thing an AI author can have is a fast, honest answer to "did that work?". On our cloud machines, with no graphics card, we built Bevy 0.20.1, drew a true-size Earth with a 40-meter spacecraft in front of it, and saved the picture from code. A small change rebuilt in six seconds. Bevy's own project [tests itself the same way](https://raw.githubusercontent.com/bevyengine/bevy/main/.github/workflows/example-run.yml). For Unreal 5 we found no working report of drawing without a graphics card, and one where Epic's staff said it [likely can't](https://forums.unrealengine.com/t/running-unreal-editor-game-or-unreal-client-in-a-linux-container/2656254).
 
@@ -61,7 +61,7 @@ Others we ruled out:
 | Bevy won't take our fixes | True in practice. Its [policy](https://bevy.org/learn/contribute/policies/ai/) allows careful AI help but bans commits written by AI. Our fixes stay in our copy |
 | Models know Unreal's C++ better than the newest Bevy | Probably. On 110 real Unreal tasks the best model passed 46% ([study](https://arxiv.org/html/2607.03525v3)). We have no such number for Bevy, and X-05 will give us one |
 
-**Choose Unreal instead if** launch sites and colonies must look film-grade in the first release, or the first trailer matters more than how fast we can change things, or consoles matter, or you want faces, cutscenes or walkable interiors. The game design assumes none of those three, but that is still your decision ([its section 14.1](../design/game-design-document.md), rows 1 and 8). Please settle those two first, because our recommendation leans on them.
+**Unreal would be the better choice if** launch sites and colonies must look film-grade in the first release, or the first trailer matters more than how fast we can change things, or consoles matter, or you want faces, cutscenes or walkable interiors. The game design assumes none of those three, but that is still your decision ([its section 14.1](../design/game-design-document.md), rows 1 and 8). If you change either, tell us, because this choice leans on both.
 
 **A second opinion, with its limits.** Three AI judges read the evidence we gathered. Two chose without seeing our recommendation, and one was asked to argue for Unreal as hard as it could. All three put Bevy first, each about two-thirds sure ([their reasons](evidence/engine-judges.md)). They share the gaps in our evidence, so this checks our reasoning, not our facts.
 
@@ -83,7 +83,7 @@ The low machine price is our own division of the roughly $120 that the nine-day 
 | Platform | Proposal |
 |---|---|
 | Windows | From the first nightly build. 93.6% of [Steam's users](https://store.steampowered.com/hwsurvey/Steam-Hardware-Software-Survey-Welcome-to-Steam) in November 2026 |
-| Mac with Apple Silicon | From the first nightly build. Only 2.3% of Steam's users, but we assume it is where Puyang plays every build, and supporting it later costs more |
+| Mac with Apple Silicon | From the first nightly build. Only 2.3% of Steam's users, but Puyang plays every build on one, and supporting it later costs more |
 | Linux | Always builds and passes tests. Sold once a person has played it there |
 | Consoles, VR | Not planned |
 
@@ -103,13 +103,13 @@ The low machine price is our own division of the roughly $120 that the nine-day 
 
 We found no finished game that combines true scale, vehicles players design by dimension, working cockpits, bases and interstellar flight.
 
-## 7. The three answers Puyang can give
+## 7. What was decided, and what happens next
 
-| Answer | What happens next |
-|---|---|
-| **Bevy** (our recommendation) | Bevy 0.20 is pinned, and the remaining opening experiments in [09](09-risks-and-first-experiments.md) run. X-01, the beauty test, comes back as a picture and a clip. If it fails twice and you have accepted Epic's license, we build the same scene in Unreal and you compare. If you haven't, drawing work stops and you choose: accept the license for a comparison, accept the look as it is, or change what the first release must show |
-| **Unreal** | This also means accepting Epic's license (section 8). Documents 02 and 04 stand. 01, 03, 05, 06, 07 and 08 are rewritten where they say "Depends on the engine choice". Agents need rented machines |
-| **Build X-01 in both first** | This also needs Epic's license accepted first. The same scene, the same time limit, and you compare them without knowing which is which. It costs a second engine's worth of early work. We don't recommend it, because we already expect Unreal to win that one scene, and the real question is whether ours is good enough |
+Puyang was offered three answers: Bevy with our own renderer, Unreal 5.9, or one scene built in both. They chose the first, with Windows and Mac together, Linux kept working and no consoles.
+
+- **Bevy 0.20 is pinned.** Where another document says "Depends on the engine choice", its Bevy half applies. The Unreal half stays as a record of what a change would mean.
+- **X-01, the beauty test, comes back as a program and a clip** that Puyang judges on their Mac ([09](09-risks-and-first-experiments.md)).
+- **If it fails twice,** drawing work stops and Puyang chooses: accept Epic's license so that we can build the same scene in Unreal and compare, accept the look as it is, or change what the first release must show.
 
 ## 8. Epic's license
 
@@ -119,8 +119,7 @@ No agent will open Epic's engine code, installers or containers unless Puyang sa
 
 | Question | Who decides |
 |---|---|
-| Engine and platforms | Puyang |
-| Do you accept Epic's license, so that we may build a comparison scene if it comes to that? | Puyang. Until you say yes, we open nothing more |
+| Do you accept Epic's license, so that we may build a comparison scene? | Puyang, only if our own look fails twice. Until you say yes, we open nothing more |
 
 ## Sources
 

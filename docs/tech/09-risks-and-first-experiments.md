@@ -40,7 +40,7 @@ Small throwaway programs, on a shared cloud machine with 4 processor cores and n
 
 Each has a pass mark set now, so nobody can move it afterwards. "Cloud" means the machines we already have. A round is at most two weeks of work; when it ends we judge what exists.
 
-**Before any feature work, in this order.** X-11, X-08 and the core half of X-05 are the same under any engine, so they can run before Puyang chooses one. The rest wait for that choice.
+**Before any feature work, in this order.** Puyang chose Bevy on 2026-12-25, so none of these waits for the engine any more. X-11, X-08 and X-14 wait for money, and X-01 and X-03 for Puyang's eye and Mac.
 
 | Id | Question | What we build | Pass | If it fails | Needs |
 |---|---|---|---|---|---|
@@ -48,8 +48,8 @@ Each has a pass mark set now, so nobody can move it afterwards. "Cloud" means th
 | X-05 | Does our way of working hold, for picture code too? | `helio-time`, `helio-frames` and the 120 AU probe, plus one console panel driven by commands, under the full rules of [07](07-testing-and-build.md) | All checks pass. The test-author role plants ten errors, some in each part, and at least nine are caught before merge. We report cost and tries per finished change, for core and picture code separately | Fix the process before adding people to it | Cloud, GitHub |
 | X-08 | Do results match on real Macs and Windows? | The orbit test and a small touchdown test on rented Apple, Windows and ARM machines | One hash everywhere | Find the operation that differs and replace it | Paid GitHub plan |
 | X-01 | Can we make one beautiful thing? | The Stand's engine test as a program that runs live, and a 20-second clip from it: one generated engine, test stand, plume, smoke, heat shimmer and night lighting | Puyang says "I would put this in the trailer", beside three photographs of real engine tests chosen before work starts by someone who isn't building it. The clip is recorded live, with its frame rate shown | One more round. If that fails too and Puyang has accepted Epic's license, the same scene is built in Unreal and compared as in section 4. Without the license, drawing work stops and Puyang chooses: accept it for a comparison, accept the look as it is, or change what the first release must show | A graphics card or Puyang's Mac |
-| X-03 | Is it close enough to the speed we need on a real Mac? | X-01 with a "run benchmark" button | We note the chip and laptop first and use that class's settings from [08](08-platforms-and-performance.md). The whole frame, Bevy's part included, is within 1.5 times the class's budget, and no single pass is over twice its row in [03](03-rendering-and-planets.md). This is a go-ahead to keep tuning, not proof of speed: 1.5 times the budget is 20 frames a second at Minimum and 40 at Recommended, and this scene has no terrain, sea or clouds. We report the real frame rate to Puyang. The promise itself is PLT-05 | Cut the pass's cost or replace its method before building more on it | Puyang's Mac, a few minutes |
-| X-14 | The same question on a Windows PC | The same benchmark on a rented PC with a current gaming graphics card | The same | The same | A rented PC for a day |
+| X-03 | Is it close enough to the speed we need on a real Mac? | X-01 with a "run benchmark" button | On Puyang's Mac mini (M6, 16 GB), at Minimum settings and 1080p ([08](08-platforms-and-performance.md), section 3). The whole frame, Bevy's part included, is within 1.5 times the Minimum budget, and no single pass is over twice its row in [03](03-rendering-and-planets.md). This is a go-ahead to keep tuning, not proof of speed: 1.5 times the budget is 20 frames a second, and this scene has no terrain, sea or clouds. We report the real frame rate to Puyang. The promise itself is PLT-05 | Cut the pass's cost or replace its method before building more on it | Puyang's Mac, a few minutes |
+| X-14 | The same question on a Windows PC | The same benchmark on a rented PC with a current gaming graphics card | The same, at Recommended settings: 40 frames a second or better | The same | A rented PC for a day |
 | X-04 | Can agents check their own pictures? | The plume pass and a terrain patch on software drawing, on two processor models | Under 12 s a frame at 640 × 360, and identical pixels with pinned software | Those views move to a rented graphics machine, and the engine choice reopens | Cloud |
 
 **During The Stand and The Seat**
@@ -66,7 +66,7 @@ Each has a pass mark set now, so nobody can move it afterwards. "Cloud" means th
 
 ## 4. When we would change engine
 
-We lean toward Bevy on evidence, and evidence can change. Any one of these reopens the decision in [00](00-engine-decision.md):
+Puyang chose Bevy on our evidence, and evidence can change. Any one of these reopens the decision in [00](00-engine-decision.md):
 
 1. X-01, X-02 or a later look test fails twice.
 2. On Puyang's Mac or a Windows gaming PC, any pass stays over twice its budget after one attempt to fix it and one to replace it.
@@ -94,7 +94,7 @@ A change of engine keeps the core, content, saves, Procedures and tests, which i
 
 | Question | Who decides |
 |---|---|
-| Will you judge X-01 and X-02, and run X-03 on your Mac? | Puyang |
+| Will you judge X-01 and X-02, and run X-03 on your Mac mini? | Puyang |
 | Do you accept Epic's license, so that we may build a comparison scene if X-01 or X-02 fails? Downloading the engine means accepting it, so no agent may do it unasked | Puyang |
 
 ## Sources

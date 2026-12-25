@@ -1,6 +1,6 @@
 # Platforms and performance
 
-We propose to build for Windows and Apple Silicon Macs together from the first nightly build, keep Linux working all along because our own tests run on it, and plan no console release. Windows is where the buyers are: 93.6% of Steam's users in November 2026, against 2.3% on Macs. We build for Windows 11, which 73% have. Windows 10 isn't planned, but we keep starting the nightly build on it in case Puyang wants it. The Mac is there because we assume it is the machine Puyang will judge every build on, and because it costs little to keep both working from the start and a lot to add one later. The simulation runs the same on every machine we support. Only the picture, the highest time warp and the number of unattended flights computed at once depend on how fast a computer is. Every speed here is a target. None has been measured on a real graphics card yet.
+We build for Windows and Apple Silicon Macs together from the first nightly build, keep Linux working all along because our own tests run on it, and plan no console release. Puyang chose this with the engine on 2026-12-25. Windows is where the buyers are: 93.6% of Steam's users in November 2026, against 2.3% on Macs. We build for Windows 11, which 73% have. Windows 10 isn't planned, but we keep starting the nightly build on it in case Puyang wants it. The Mac is there because Puyang judges every build on one, a Mac mini with an M6 chip and 16 GB, and because it costs little to keep both working from the start and a lot to add one later. The simulation runs the same on every machine we support. Only the picture, the highest time warp and the number of unattended flights computed at once depend on how fast a computer is. Every speed here is a target. None has been measured on a real graphics card yet.
 
 Status: draft for review, 2026-12-25
 
@@ -10,7 +10,7 @@ Status: draft for review, 2026-12-25
 |---|---|---|---|
 | Windows 11, x86-64 | First-class from the first nightly | The market | |
 | Windows 10 | Not supported, unless Puyang asks for it before the first public build. The nightly build is started on it, so that stays possible | 20% of Steam's users, falling by almost a point a month | Dropping it unseen |
-| macOS on Apple Silicon | First-class from the first nightly | We assume it is Puyang's machine. About 90% of Mac players on Steam | Intel Macs: macOS 27 no longer runs on them, and macOS 28 drops most support for Intel-only programs ([MacRumors](https://www.macrumors.com/2026/09/24/macos-golden-gate-features-removed/)) |
+| macOS on Apple Silicon | First-class from the first nightly | It is Puyang's machine. About 90% of Mac players on Steam | Intel Macs: macOS 27 no longer runs on them, and macOS 28 drops most support for Intel-only programs ([MacRumors](https://www.macrumors.com/2026/09/24/macos-golden-gate-features-removed/)) |
 | Linux and SteamOS | Builds and passes every test from day one. Sold as a native build once a person has played it there | 4.2% of Steam and growing; our agents work on it | Promising it before anyone has played it |
 | Steam Machine, Valve's living-room PC | Tested after orbit and return. Aim for Valve's Verified mark | One fixed machine, about as fast as an RTX 3060, so above our Minimum: 6 cores, 16 GB, 8 GB of graphics memory ([review](https://gamersnexus.net/pre-built-pc/valve-steam-machine-review-gpu-cpu-benchmarks-steamos-test-thermals-noise-and-price)). Verified asks for [1080p at 30 frames a second](https://partner.steamgames.com/doc/steamhardware/compat) | |
 | Steam Deck | Not a target. Try it after orbit and return | Four slow processor cores, shared memory and a small screen for dense instruments | |
@@ -18,7 +18,7 @@ Status: draft for review, 2026-12-25
 | Virtual reality | Not planned | 1.6% of Steam users have a headset; the game design makes no promise | |
 | Store | Steam first | It has the players, cloud saves and test branches | |
 
-**Depends on the engine choice.** With Unreal, consoles become easier to reach but not free of doubt, because our Rust simulation still needs an approved compiler on each. The Mac becomes the weaker platform, because several of Unreal's best features are still marked beta or experimental there ([00](00-engine-decision.md)).
+**Depends on the engine choice.** With Unreal, consoles would become easier to reach but not free of doubt, because our Rust simulation still needs an approved compiler on each. The Mac would become the weaker platform, because several of Unreal's best features are still marked beta or experimental there ([00](00-engine-decision.md)).
 
 **What a console would take.** Bevy's makers say consoles "don't have tier 1 support" because of secrecy agreements ([Bevy 0.15](https://bevy.org/news/bevy-0-15/)). One company says its Rust compiler can already be used to ship on Xbox and is preview-only on PlayStation 5; it is an invitation-only test version and names no released game ([Akaganite](https://akaganite-landing-dd5.pages.dev/)). The next Xbox is announced to play PC games ([Xbox](https://news.xbox.com/en-us/2026/03/11/project-helix-building-next-generation-of-xbox/)), so a Windows game may reach it without a port. We look again before release III.
 
@@ -55,6 +55,13 @@ These are our proposals. They become promises only after measurement on the mach
 High is for players who want more. It is not a gate, and nothing is held back for it.
 
 **Most Macs are weaker than our Windows Minimum.** About 60% of Macs on Steam have base chips. *Cyberpunk 2077* at 1080p runs at 26 frames a second on a base M4 without upscaling, 39 with it, and 13 on an M1 laptop even with it ([Tom's Hardware](https://www.tomshardware.com/laptops/gaming-laptops/cyberpunk-2077-has-been-tested-on-several-apple-silicon-generations-results-range-from-around-13-to-105fps-at-1080p-depending-on-mac-and-game-settings-tested)). Our scenes are different, so this is a warning and not a prediction. It means the first Mac release needs an upscaler, and that an M1 will be tried but isn't promised. The same chip can also be 40% faster in a laptop with a fan than in one without ([Notebookcheck](https://www.notebookcheck.net/Apple-MacBook-Air-13-M5-gasps-for-air-as-MacBook-Pro-14-M5-shows-40-higher-gaming-performance-in-Cyberpunk-2077.1264788.0.html)), so a test names the laptop, not only the chip.
+
+**Puyang's Mac sits between our two Mac classes.** The base M6 has 12 processor cores, 12 graphics cores and a fan ([Apple](https://support.apple.com/en-us/128108)). On one graphics test it scores 88,922, against 40,148 for our Minimum, the M2, and 131,180 for an M5 Pro ([Geekbench](https://browser.geekbench.com/metal-benchmarks)). That is 2.2 times the first and two thirds of the second. It runs *Cyberpunk 2077* at 1080p, without upscaling, at 56 frames a second on medium settings and 38 on ultra ([a personal test](https://nyaa.sh/reviews/mac-mini-m6-gaming), on a 24 GB machine). What follows from that:
+
+- **What we aim for there:** a 1080p picture scaled up to Puyang's screen, at 30 frames a second or better. X-03 will show whether we get it. Sixty at full settings is not a promise on this machine. The Windows PC and the faster Macs will look better than what Puyang sees.
+- **What it tells us about weaker Macs:** a 1080p picture has twice the pixels we ask of an M2. So Minimum settings at 1080p on this Mac load each unit of graphics power about as hard as the Minimum picture loads an M2. It hints at the M2 result and doesn't replace testing one.
+- **Memory is a real test.** Its 16 GB is exactly our Minimum, so the 10 GB limit of section 5 applies to it in full.
+- **What it can't show:** battery behavior, a laptop's heat, or anything on Windows.
 
 Where other documents say "the reference machine", they mean the Recommended Windows PC. It doesn't exist yet. Experiment X-14 ([09](09-risks-and-first-experiments.md)) needs one for a day before any feature work, and checks need one regularly from The Seat. A rented one will do until the first public build. Until orbit and return we gate on counts (section 5). An 8 GB Mac isn't supported: 28% of Mac players on Steam have one, but the game, its terrain cache and the system would share those 8 GB.
 
@@ -159,22 +166,20 @@ All input becomes Commands ([01](01-architecture.md)), so a control can be remap
 | PLT-02 | Stand | Every count in section 5 is measured for each benchmark flight, and exceeding one blocks the merge |
 | PLT-03 | Stand | The game draws its test views with 64-bit floating-point shader numbers, 64-bit atomics, mesh shaders and ray tracing all turned off |
 | PLT-04 | Seat | During a flight from pad to splashdown at Minimum settings, a 16 GB Windows PC stays under 8 GB of main and 5 GB of graphics memory, and a 16 GB Mac under 10 GB in total with no growth in swapped memory |
-| PLT-05 | Orbit | On the reference PC and Puyang's Mac, each benchmark flight meets its class's frame budget in 99% of frames, and no frame passes 50 ms. Before the first public build, the same on one Minimum PC, one Minimum Mac and a Steam Machine |
+| PLT-05 | Orbit | On the reference PC, and on Puyang's Mac at Minimum settings and 1080p, each benchmark flight meets its class's frame budget in 99% of frames, and no frame passes 50 ms. Before the first public build, the same on one Minimum PC, one Minimum Mac and a Steam Machine |
 | PLT-06 | Seat | No quality setting changes the World hash of a scripted flight |
 | PLT-07 | Orbit | The packed install of the first full release is under 40 GB |
 | PLT-08 | Seat, Public build | At The Seat a flight can be flown from pad to splashdown with a gamepad alone, and with a keyboard alone. By the first public build, so can everything the interface offers |
 | PLT-09 | Public build | With networking disabled, a new campaign can be started, played, saved and loaded |
-| PLT-10 | Orbit | On battery power, flight jobs use at most half the cores, and a paused game draws at most 30 frames a second |
+| PLT-10 | Orbit, with the power state faked; on a real laptop at Public build | On battery power, flight jobs use at most half the cores, and a paused game draws at most 30 frames a second |
 | PLT-11 | Seat | From key press to changed picture takes at most 50 ms on the reference machine, measured by the game from the input event to the shown frame. Once that PC is bought, a person confirms it by filming the screen |
 
 ## Open questions
 
 | Question | Who decides |
 |---|---|
-| Are Windows and Mac together, Linux later and no consoles the right order? | Puyang |
-| Which Mac does Puyang have? It decides whether they see the Minimum or the Recommended picture | Puyang |
 | Buy or rent the reference PC? X-14 needs one for a day before feature work, The Seat for input delay, and orbit and return for speed | Puyang, before feature work |
-| Three more test machines before the first public build: a Minimum PC, a Minimum Mac and a Steam Machine | Puyang |
+| Three more test machines before the first public build: a Minimum PC, a Minimum Mac (best as an M2 laptop, because Puyang's Mac is a desktop) and a Steam Machine | Puyang |
 | Do we give up Windows 10? We assume yes | Puyang, before the first public build |
 | Early Access after orbit and return, or a full release only? We assume a full release | Puyang |
 | Do the Minimum machines hold 30 frames a second with our terrain and plumes, and does the MetalFX add-on work with our drawing code? | [First experiments](09-risks-and-first-experiments.md) |

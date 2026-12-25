@@ -176,7 +176,7 @@ In a seat, the delay from input to picture is therefore at most two steps (20 ms
 
 ## 7. The shell
 
-**Depends on the engine choice.** With Bevy, the shell is a Rust program that uses Bevy for the window, input, entity system, asset loading, interface and basic lighting. Our own code adds planets, atmosphere extensions, clouds, plumes, sky, cockpit displays and the Pull-Back. Bevy's objects are a throwaway picture of the current view: they can be deleted and rebuilt at any time without losing anything.
+**Depends on the engine choice, which is Bevy.** The shell is a Rust program that uses Bevy for the window, input, entity system, asset loading, interface and basic lighting. Our own code adds planets, atmosphere extensions, clouds, plumes, sky, cockpit displays and the Pull-Back. Bevy's objects are a throwaway picture of the current view: they can be deleted and rebuilt at any time without losing anything.
 
 With Unreal, the same role is played by a C++ module, and the renderer, effects and audio come from the engine. Planet surfaces, frames beyond 0.29 AU, runtime vehicle geometry and consoles would still be ours.
 

@@ -1,6 +1,6 @@
 # Technical design
 
-These documents say how HELIOPAUSE is built, by AI agents, so that a wrong answer is caught by a machine and a dull one by Puyang. The game is one simulation of the whole campaign with a picture drawn around it. The simulation is ours, runs without a screen, and gives the same result every time. For the picture we recommend the free Bevy engine with our own drawing code for planets, plumes, clouds and sky. That choice is Puyang's and is still open.
+These documents say how HELIOPAUSE is built, by AI agents, so that a wrong answer is caught by a machine and a dull one by Puyang. The game is one simulation of the whole campaign with a picture drawn around it. The simulation is ours, runs without a screen, and gives the same result every time. For the picture we use the free Bevy engine with our own drawing code for planets, plumes, clouds and sky, which Puyang chose on 2026-12-25.
 
 Status: draft for review, 2026-12-25. No game code exists yet.
 
@@ -8,7 +8,7 @@ Status: draft for review, 2026-12-25. No game code exists yet.
 
 | Document | The question it answers |
 |---|---|
-| [00 Engine decision](00-engine-decision.md) | Which engine and platforms, why, and the best case against our choice |
+| [00 Engine decision](00-engine-decision.md) | Which engine and platforms Puyang chose, why, and the best case against it |
 | [01 Architecture](01-architecture.md) | What are the parts, and which may talk to which? |
 | [02 Simulation runtime](02-simulation-runtime.md) | How do time warp, precision, contact and unattended flights work? |
 | [03 Rendering and planets](03-rendering-and-planets.md) | How do we draw a real-size Solar System without loading screens? |
@@ -47,13 +47,13 @@ To read only two, read 00 and 09. What the game is comes from the [game design d
 
 ## What we need from Puyang
 
-Choices about the game itself are listed in the [game design document](../design/game-design-document.md), section 14.1. These are the technical ones. There is no date after which we assume an answer. Until you choose an engine, only the experiments that are the same under any engine run (X-11, X-08 and the core half of X-05, in [09](09-risks-and-first-experiments.md)). Everything that draws a picture waits, and so does all feature work.
+Choices about the game itself are listed in the [game design document](../design/game-design-document.md), section 14.1. These are the technical ones. There is no date after which we assume an answer.
+
+**Decided on 2026-12-25:** Rust and Bevy with our own renderer, for Windows and Mac together, with Linux kept working and no consoles ([00](00-engine-decision.md)). This leans on two answers in the game design that are still yours to confirm: what "AAA" means, and that there are no faces or walkable interiors (its section 14.1, rows 1 and 8).
 
 | When | Decision | If you don't answer |
 |---|---|---|
-| Now | Engine and platforms ([00](00-engine-decision.md)). We recommend Bevy, Windows and Mac together, no consoles. This assumes you keep rows 1 and 8 of the game design's section 14.1 (no faces, cutscenes or walkable interiors) | Nothing that draws a picture is built, and no feature work starts |
-| Now | Do you accept Epic's license, so that we may build a comparison scene in Unreal if ours disappoints? | No comparison. If our look fails twice, drawing work stops until you decide |
-| Now | Which Mac do you have, and will you run a test build on it and judge two test scenes? ([09](09-risks-and-first-experiments.md)) | We assume Apple Silicon with 16 GB. Feature work waits, because X-01 needs your judgment and X-03 needs your Mac. If you have no Mac, tell us: yours is one of our two reasons for supporting Macs from the start |
+| Now | Will you run a test build on your Mac mini for a few minutes, and judge two test scenes? ([09](09-risks-and-first-experiments.md)). With its M6 and 16 GB we aim for a 1080p picture at 30 frames a second or better ([08](08-platforms-and-performance.md), section 3) | Feature work waits, because X-01 needs your judgment and X-03 needs your Mac |
 | Now | Money for the first experiments: a paid GitHub plan, about $4 a month per seat plus machine time (X-11, X-08); a rented machine with a graphics card for X-01 (we guess $6 to $125 a month); and one day's rent of a Windows gaming PC (X-14; we have no quote and guess under $50). We guess under $300 in all, not counting AI use | We spend nothing. The technical director approves protected files by hand, and X-01 can run only on your Mac. X-08 and X-14 wait, and all feature work waits for them |
 | Now | A monthly limit for AI use, the largest cost of all. The first experiments spend it too. We can't estimate it yet; X-05 and X-01 will measure it. For scale, two short Unreal projects by other people used about $6,500 and $14,700 of AI at list price ([00](00-engine-decision.md), section 4) | The experiments run without a limit. We report the cost after each one, and no feature work starts until you set a limit |
 | Before code starts | A monthly limit for test machines ([07](07-testing-and-build.md)). $500 until orbit and return. We expect about $260 at The Stand, and up to about $515 from The Seat, when Windows and a graphics card join the checks, so we will ask you again before The Seat. From orbit and return $1,500, of which about $960. These estimates leave out rented gaming PCs and could be half or double | No feature work starts. Later, we warn you at 75% and work stops at the limit |
@@ -64,6 +64,7 @@ Choices about the game itself are listed in the [game design document](../design
 | Before orbit and return is finished | Early Access, or full releases only? Early Access would mean selling the game at that point, so everything below marked "Before the first public build" would be due by then ([08](08-platforms-and-performance.md)) | Full releases only. Nothing is sold until the first one is finished, including the crossing |
 | Before the first public build | Four test machines: one Windows gaming PC that is always the same, a Minimum PC, a Minimum Mac and a Steam Machine. Also a lawyer and a Windows signing certificate ([06](06-content-and-assets.md), [08](08-platforms-and-performance.md)) | None bought, and the first public build can't ship |
 | Before the first public build | Do we support Windows 10, which a fifth of Steam's users still run? ([08](08-platforms-and-performance.md)) | Windows 11 only. We will still start every nightly build on Windows 10, so you can say yes later. We haven't found a machine for that yet |
+| Only if our look fails twice | Do you accept Epic's license, so that we may build a comparison scene in Unreal? | No comparison. Drawing work stops until you decide |
 | Later | Code mods ([05](05-procedures-and-mods.md)) | Not planned |
 
 ## Rules for these documents
@@ -72,4 +73,4 @@ Choices about the game itself are listed in the [game design document](../design
 - The simulation documents own what is computed. These own how it runs.
 - Every promise has an acceptance check with an id, such as `RUN-05`. A check that can't be run isn't a check.
 - Numbers say whether they were measured, sourced or guessed.
-- Sections marked "Depends on the engine choice" change if Puyang picks another engine.
+- Sections marked "Depends on the engine choice" describe Bevy, and say what Unreal would change if the decision is ever reopened ([09](09-risks-and-first-experiments.md), section 4).
