@@ -19,10 +19,10 @@ That one act is the whole game. Two things change on the way out.
 ## Five pillars
 
 1. **One act at every scale.** A static fire, a lunar descent, a supply route and a crossing that takes decades are the same act in the same four places. No minigames, no separate tycoon mode.
-2. **The truth, legibly.** Physics, scale, light and the one clock everything shares are never settings. Every prediction shows its uncertainty. Every failure has a physical cause, and once word of it can reach you the game names at least the failed component and the moment. Help changes the work, never the outcome. Gravity is always the sum of the Sun, the planets and the moons, so every long flight is planned and then corrected on the way. No dice at flight time.
-3. **You built it, and you can sit in it.** The design on the Bench is the same object on the stand, in the cockpit, in the script and in the fleet, and its Console is generated from it. No parts catalog, no decorative switches.
+2. **The truth, legibly.** Physics, scale, light and the one clock everything shares are never settings. Every prediction shows its uncertainty. Every failure has a physical cause, and once word of it can reach the agency the game names at least the failed component and the moment. Help changes the work, never the outcome. Speculative technology is labeled as speculative. Gravity is always the sum of the Sun, the planets and the moons, so every long flight is planned and then corrected on the way. No dice at flight time.
+3. **You built it, and you can sit in it.** The design on the Bench is the same object on the stand, in the cockpit, in the script and in the fleet, and its Console is generated from it. Wherever your crews are, you can Take the Seat. No fixed parts catalog as the main way to build, and no decorative switches.
 4. **Proven once, routine forever.** You have one seat. What you have predicted and demonstrated runs without you, under the same physics, and you can take it back at any moment. No compulsory repetition, no cheaper rulebook for flights you are not watching.
-5. **A real place, with people in it.** The real Solar System, a sky and a sound worth the trip, and named Crew whose air, radiation dose and careers are the stakes.
+5. **A real place, with people in it.** The real Solar System at true scale on one clock, a sky and a sound worth the trip, and named crews whose air, radiation dose and careers are the stakes.
 
 ## The content contract
 
@@ -44,11 +44,11 @@ There is no money and no tech tree. Work costs workforce time and the planets se
 |---|---|---|---|
 | I. Fire | Can we get up, and get back? | The air | First crewed orbit and return |
 | II. Moon | Can we go somewhere and land? | Earth's magnetic shelter | First crewed lunar landing and return |
-| III. Cadence | Can we do it every week? | Your own attention | A station kept alive for a year by flights you no longer fly |
+| III. Cadence | Can we do it every week? | Your own attention | A station sustained for a year by delegated routes |
 | IV. Worlds | Can we stay? | The quick way home, and live conversation | A Mars colony that lasts a full window without resupply from Earth |
 | V. Heliopause | Can we leave? | Useful sunlight, then the Sun's bubble | A crewed crossing of the heliopause |
 
-Every release contains the whole journey. Era I's finale, after its capstone, is the launch of the **Long Shot**, a small probe on an escape trajectory. By the time you finish any release, a machine of yours has crossed the heliopause, or one is on its way and you can Run Ahead through the decades of decisions until it does. In the fifth release a crew of yours makes the crossing, and the last crewed flight catches the Long Shot, silent or not, and slows beside it.
+Every release contains the whole journey. Era I's finale, after its capstone, is the launch of the **Long Shot**, a small probe on an escape trajectory. By the time you finish any release, a machine of yours has crossed the heliopause, or one is on its way and you can Run Ahead through the decades of decisions until it does. In the fifth release a crew of yours makes the crossing. In the coda the last crewed flight catches the Long Shot, silent or not, and slows beside it. If the Long Shot was lost or has not crossed, it catches the first of your machines that did.
 
 ## What we will not do
 

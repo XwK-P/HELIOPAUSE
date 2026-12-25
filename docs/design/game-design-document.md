@@ -63,13 +63,13 @@ Numbers marked as targets or as provisional are starting points for the document
 
 This document says what the player experiences and what the design needs from those two. It does not choose a numerical method or an engine. Where this document quotes a physical number, Appendix C gives the source, and where it relies on a simulation rule it names the simulation document that owns the rule.
 
-Both sets of documents are being written alongside this one and arrive in their own pull requests. "Simulation foundations" means `docs/simulation/00-foundations.md`, and "simulation document 15" means the document with that number in the same folder. A reader who cannot find a cited document yet should read the citation as a requirement on it.
+Both sets of documents are being written alongside this one and arrive in their own pull requests. "Simulation foundations" means `docs/simulation/00-foundations.md`, and "simulation document 15" means the document with that number in the same folder. "Architecture document 05" means the document with that number in `docs/tech/`. A reader who cannot find a cited document yet should read the citation as a requirement on it.
 
 ### 0.5 How it was made
 
 Seven research digests were gathered first (the landscape of space games, the simulation niche, the mod scene, management and automation games, the audience, real spaceflight reference facts, and what an all-AI team builds well). Six vision concepts were then written independently from different starting points: the engineer, the pilot, the director, the newcomer, the minimalist, and a house concept. Three judges scored them blind. All three chose the minimalist's structure and named the ideas from the other five worth grafting onto it. This document is that synthesis. Appendix B records which ideas were adopted, which were rejected, and why. The digests are in [research/](research/).
 
-The finished draft was then read by seven adversarial reviewers, each with a different brief: consistency, the letter of the rules, a newcomer's first two hours, a veteran's physics, scope, the needs of the later authors, and the facts. Two verifiers tried to refute each of the 92 findings. Three were refuted, and this version fixes the other 89, together with the conditions the simulation and architecture teams sent after reading the draft.
+The finished draft was then read by seven adversarial reviewers, each with a different brief: consistency, the letter of the rules, a newcomer's first two hours, a veteran's physics, scope, the needs of the later authors, and the facts. Two verifiers tried to refute each of the 92 findings. Three were refuted, and this version fixes the other 89, together with the conditions the simulation and architecture teams sent after reading the draft. Five checkers then read the fix pass against the findings, the other teams' conditions and the vision page. They found 12 of the 89 fixes incomplete and raised about fifty further points, most of them small. This version corrects them, and the points that belong to the simulation team have been sent to it.
 
 ## 1. The game
 
@@ -145,7 +145,7 @@ None is a cutscene or an authored set piece (sections 9.5 and 11.3). Each must a
 
 Moment 11 follows the last Call, which the player made beforehand. Moment 13 is how release 1 ends. Its Era I tag, like moment 10's, marks the Long Shot's launch. The crossing is an event on the campaign clock, decades later, not an end-of-era screen.
 
-The Long Shot has no private rules. It can go silent or be lost, and a silent probe keeps coasting and can still be found on its track. The agency can launch another escape probe at any time, in any era, and the crossing belongs to whichever of the player's machines reads it first (section 6.10). Moment 12 belongs to the Long Shot. If the Long Shot was lost on the way or has not crossed, it falls on the first of the player's machines that did (section 6.11).
+The Long Shot has no private rules. It can go silent or be lost, and a silent probe keeps coasting and can still be found on its track. The agency can launch another escape probe at any time, in any era, and the crossing belongs to whichever of the player's machines reads it first (section 6.10). Moment 12 belongs to the Long Shot. If the Long Shot was lost on the way or has not crossed, it falls on the first of the player's machines that did. If none did, the campaign has no moment 12 (section 6.11).
 
 ### 1.6 The spine
 
@@ -178,7 +178,7 @@ A static fire, a lunar descent, a supply route and a crossing that takes decades
 
 Physics, scale, light and the one clock everything shares are never settings. Every prediction shows its uncertainty. Every failure has a physical cause, and once word of it can reach the agency the game names at least the failed component and the moment. Help changes the work, never the outcome. Speculative technology is labeled as speculative.
 
-- **In play.** What the agency does not know is drawn as a band. How far up the chain of causes you can see depends on what you instrumented (section 5.10). Chance enters in four places only: in how far a design's real performance lies from the calculated one, when each unit is built, when a person joins the Crew, and in the environment (section 5.6). Example: a reference Procedure (section 8.3) will fly your lunar descent, and the extra propellant it burns is real propellant your design must carry.
+- **In play.** What the agency does not know is drawn as a band. How far up the chain of causes you can see depends on what you instrumented (section 5.10). Chance enters in four places only: in how far a design's real performance lies from the calculated one, when each unit is built, when a person joins the Crew, and in the environment (section 5.6). Gravity is always the sum of the Sun, the planets and the moons, so every long flight is planned and then corrected on the way (section 5.3). Example: a reference Procedure (section 8.3) will fly your lunar descent, and the extra propellant it burns is real propellant your design must carry.
 - **Rules out.** Dice at flight time, physics difficulty modes, secret rescue nudges, unforecast weather, flight-critical facts with no instrument.
 - **Test.** When this goes wrong, what is the physical cause, which instrument showed it coming, and which component and moment will the Why trace name?
 
@@ -232,14 +232,14 @@ Anything engineered, from a suit to a starship.
 Anything done over time.
 
 - **Contains.** Steps in one language for checklists, guidance programs, pad flows, routes, standing orders and Watch Bills. It reads as sentences and edits as code, both views of the same thing. A later document must not split it in two. Standing orders are a Procedure left with a vehicle or crew too far away for timely commands or help.
-- **Generated or earned.** Every control on a Console is also a Procedure step, and a hand-flown flight is captured as a draft Procedure. A Procedure is certified on an Article block for an Envelope (section 5.11). The same interface reaches the player's actions in all four places. The Commits that are the player's own, such as a first or a waiver, can be issued through it by the player or by a test agent, and are never steps in a Procedure.
+- **Generated or earned.** Every control on a Console is also a Procedure step, and a hand-flown flight is captured as a draft Procedure. A Procedure is certified on an Article block for an Envelope (section 5.11). The Procedure interface, through which the player's hand, a script or a test agent issues steps (section 10.1), reaches the player's actions in all four places. The Commits that are the player's own, such as a first or a waiver, can be issued through it by the player or by a test agent, and are never steps in a Procedure.
 - **Relations.** Written at the Bench, run at a Console by hand, by Copilot or unattended. A delegated Procedure on a schedule between two Sites is a route (section 7.3).
 
 #### Site
 
 A place where Articles are put to work. A test stand, a pad, a shipyard and a colony are the same kind of object.
 
-- **Contains.** Stores, throughput, a queue and a workforce. A Site's own facilities, such as a stand, a pad or a tracking station, are part of the Site and are set by its parameters. They are not Articles. Everything built at a Site or delivered to it is an Article.
+- **Contains.** Stores, throughput, a queue and a workforce. A Site's own fixed works, such as the structure of a stand, the tower of a pad or the antenna of a tracking station, are part of the Site and are set by its parameters. They are not Articles. Everything built at a Site or delivered to it is an Article.
 - **Generated or earned.** Generated from parameters, which the player sets on the Manifest when founding or expanding the Site (section 7.9). The Earth-side workforce grows when the agency keeps its Commitments. Off-world, the workforce is the people living there, bounded by the Site's life support, and they arrive by transport (section 7.4).
 - **Relations.** Builds and services Articles, hosts Crew, anchors routes. A starship is an Article that carries a Site.
 
@@ -369,7 +369,7 @@ Later documents must not quote these figures as targets. Each wall gets a path i
 
 ### 3.5 The hardcore simulation audience
 
-Players who buy full-fidelity space simulators are few. Reentry holds 97 percent positive from 1,365 Steam reviews, and SteamSpy's estimate for Children of a Dead Earth, flagged as stale, is 50,000 to 100,000 owners (research digest R2). DCS World has far more owners by the same kind of estimate, 5 to 10 million on Steam, but it is free and half of them play for about an hour or less. Set that against the 15 million flight simulator players in section 3.2. These players are the veteran end of the experience axis, not a fifth type.
+Players who buy full-fidelity space simulators are few. Reentry holds 97 percent positive from 1,365 Steam reviews, and SteamSpy's estimate for Children of a Dead Earth, flagged as stale, is 50,000 to 100,000 owners (research digest R2). Set those against the 15 million players of Microsoft Flight Simulator in section 3.2. DCS World has far more owners by the same kind of estimate, 5 to 10 million on Steam, but it is free and half of them play for about an hour or less. These players are the veteran end of the experience axis, not a fifth type.
 
 Their endorsement matters more than their headcount, because this audience audits. Two rules follow.
 
@@ -504,6 +504,8 @@ A band is the uncertainty of a prediction. An Envelope is the set of conditions 
 - A band must hold the truth as often as it claims (`docs/simulation/`, foundations section 7).
 - A band is not a guarantee. In this document the worst case inside a band means its bad edge. Simulation document 15 sets the coverage used for certification, delegation and waivers, and the player can see it.
 - Only new information narrows a band: a test in new conditions, a flight, a teardown, a probe's measurement. Repeating a test in the same conditions teaches almost nothing.
+- A band on a trace can be read two ways. Moment by moment, a 90 percent band holds the true value on 90 percent of flights, and on a healthy flight the trace often leaves such a band briefly. The band the rules read is wider and holds the whole trace. Certification, delegation, waivers and the alert on an unattended flight all read it (simulation foundations, sections 4.4 and 7). The Line must draw that wider band, so the edge the player watches is the edge the rules use. Whether the Line also draws the narrower band is open (section 14.2).
+- A changed design starts from the bands of its nearest tested relative, widened by how far the change moved it. A small change keeps most of what was known, and a different propellant, engine cycle, material or shield type starts wide (5.6).
 - An Envelope belongs to an Article block, or to a Procedure on an Article block. It is stored in the Record, under Heritage.
 - An Envelope widens only by demonstration in a real test or flight. A veteran at a Console or in command of a Site does not widen any Envelope.
 
@@ -512,7 +514,7 @@ A band is the uncertainty of a prediction. An Envelope is the set of conditions 
 Chance enters in four places only:
 
 - **When a design is drawn.** A design's real performance lies some way from the calculated one. That gap is its design truth. Every unit of the design shares it, the campaign seed fixes it, and copying the design never redraws it. The gap varies smoothly with the design's own numbers, so a small change keeps nearly the same gap and cannot be used to redraw it. A different propellant, engine cycle, material or shield type has a gap of its own (`docs/simulation/`, document 15).
-- **When hardware is built.** Each unit's true strength and flaws are fixed then. They are its hardware truth. With the Rule hardware surprises off (section 8.1), every design performs as calculated and every unit is exactly as designed.
+- **When hardware is built.** Each unit's true strength and flaws are fixed then. They are its hardware truth. Design truth and hardware truth are drawn under either setting of the Rule hardware surprises (section 8.1). While it is off they are masked: every design performs as calculated and every unit is exactly as designed.
 - **When a person joins the Crew.** Their tolerance to acceleration, radiation and motion sickness is fixed then.
 - **In the environment.** Weather, space weather and debris are fixed by the campaign seed (section 6.8) and forecast from the Atlas with honest uncertainty.
 
@@ -531,7 +533,8 @@ A Commit Gate is a go/no-go point before an irreversible action. A stand test ha
 - In flight each limit sits beside its live value. A value outside its limit makes the gate read no-go. Going anyway means lifting a guard, and the Record keeps the override.
 - Each gate shows the abort options still open and when each expires.
 - On a flight the player is not flying, a no-go raises an alert (5.14). If the player is not there, or light-time keeps them from acting, the limits stand and the Procedure's own no-go branch runs. This covers the Long Shot (section 6.10).
-- The same holds if the player is present and does not act in time: a gate inside its limits goes, and a gate outside them runs the no-go branch. The Commit that starts a test or flight never happens by itself.
+- The same holds if the player is present and does not act in time: a gate inside its limits goes, and a gate outside them runs the no-go branch. Only a delegated or waived flight starts without the player, on the Commit they already made (sections 2.4 and 5.11). Every other test or flight waits for the Commit that starts it.
+- A hold point is a Commit Gate that a Procedure places where the vehicle can wait. It does not go by itself: the vehicle waits there for the answer, so a Console up to about 2 minutes away by round trip can still approve or abort (5.13).
 
 ### 5.8 The Simulator
 
@@ -547,7 +550,7 @@ Rehearsal is free and unlimited. The Simulator is the Console in rehearsal, with
 The campaign Rule Permanence (section 8.1) is off by default. With Permanence off:
 
 - The player may rewind a real test or flight, delegated flights included, to any of its Commit Gates that the game still keeps, the last by default, at any time during the flight or when it ends. The whole campaign returns to that moment.
-- The game keeps a limited number of gates, about 24 by default (`docs/tech/`), and the flight's page shows which. It must always keep the starting gate of every flight in progress and every gate of the flight the player is on. The middle gates of delegated flights go first.
+- The game always keeps the starting gate of every flight in progress and every gate of the flight the player is on. Beyond those it keeps a limited number of gates, about 24 by default (`docs/tech/`), and the middle gates of delegated flights go first. The flight's entry on the Manifest shows which gates are kept (section 14.3).
 - The rewound time leaves nothing in the Record: no data, no narrower band, no wider Envelope, no certification, no Inquiry. This is deliberate: the campaign is back before that data existed. Designs and Procedure text written since that gate survive as drafts at the Bench, with no Heritage, no Envelope and no certification.
 - Design truth, hardware truth, crew tolerances and campaign weather are never rerolled. Each is tied to the campaign seed and to the design, the serial number, the person, or the place and time (`docs/simulation/`, foundations section 8), so nothing built or hired after a rewind differs. Within one version of the game the same choices give the same result, inside the warp tolerances named in section 8.1 (section 14.3).
 - The player sees what happened before choosing, including the free part of the Why trace (5.10). The game does not pretend the player has forgotten it. The choice must state what accepting keeps and what rewinding discards. After a stand test, accepting is the default.
@@ -558,7 +561,7 @@ With Permanence on there is one continuous save and no rewind. Turning Permanenc
 
 ### 5.10 The Why trace
 
-After any failure the Record shows the failed component and the moment, free. For a distant vehicle with no crew aboard they appear no sooner than a signal sent at that moment could reach the agency (section 8.2). If no report can arrive, the Record shows contact lost, with the time of the last report, and names the component only when a later report, an inspection or a recovery brings the evidence.
+After any failure that an instrument or a person has detected, the Record shows the failed component and the moment, free. A failure that nothing has detected yet, such as a spare unit that fails while switched off, stays unknown until something detects it, and the clock does not stop for it (simulation foundations, section 4.2). For a distant vehicle with no crew aboard they appear no sooner than a signal sent at that moment could reach the agency (section 8.2). If no report can arrive, the Record shows contact lost, with the time of the last report, and names the component only when a later report, an inspection or a recovery brings the evidence.
 
 - Extra instrumentation buys the upstream chain. A link appears only where an instrument on the Article could see it and its reading reached the agency, and instruments cost mass and power on the Margin Sheet.
 - Every sentence is templated from the simulation's event log (`docs/simulation/`, document 15). The trace may say "several causes" or "unknown beyond this point". It must never guess.
@@ -567,26 +570,26 @@ After any failure the Record shows the failed component and the moment, free. Fo
 
 ### 5.11 Certified means predicted
 
-A flight certifies a Procedure on an Article block when it succeeded and reality was no worse than the bad edge of the band on any quantity a limit depends on. Such a flight is clean. A test certifies the same way.
+A flight certifies a Procedure on an Article block when it succeeded, passed no gate on an override, and reality was no worse than the bad edge of the band on any quantity a limit depends on. Such a flight is clean. A test certifies the same way.
 
-A limit here is every gate limit (5.7) and every limit on the Margin Sheet (section 2.3), so setting fewer gate limits never makes certification easier. A flight that passed a gate on an override does not certify. Loosening a gate limit is a change that must be flown, and tightening one is not.
+In the certification rule above, a limit is every gate limit (5.7) and every limit on the Margin Sheet (section 2.3). The limits on the Margin Sheet always count, so removing gate limits cannot empty the test. A flight that passed a gate on an override is not clean and does not certify. Loosening a gate limit is a change that must be flown, and tightening one is not.
 
-- A Procedure succeeded when it reached its own stated end. Each Procedure run in a long flight is judged on its own part, and a run that ends on a no-go branch has not succeeded.
+- A Procedure succeeded when it reached its own stated end. Each Procedure run in a long mission is judged on its own part, and a run that ends on a no-go branch has not succeeded.
 - A branch that a clean flight did not take is certified with the Procedure as written. It gained no data, so its bands stay wide (5.5), and it still runs when a limit breaks (5.7).
 - The test is one-sided: doing better than predicted is fine.
 - The bands that count are the ones shown at the last Commit Gate passed before that part of the flight (5.7).
 - A lucky escape is a flight that was worse than the predicted worst case and survived anyway. It does not certify. It widens the band, and the next flight usually will certify.
 - The exact statistics behind the test belong to simulation document 15 (section 14.2).
 - One clean flight certifies a narrow Envelope, and more clean flights widen it. No document may require a fixed number of repeats.
-- A flight flown by hand, by Copilot, by a borrowed reference Procedure or by the player's own script certifies equally. A flight flown by hand or by Copilot certifies the draft Procedure captured from it (section 2.3). A capture records targets and conditions as steps, never the positions of the controls.
+- A flight flown by hand, by Copilot, by a borrowed reference Procedure or by the player's own script certifies equally. A flight flown by hand or by Copilot certifies the draft Procedure captured from it (section 2.3). A capture records actions, targets and conditions as steps. It never records where the stick and throttle were from moment to moment.
 - A certified Procedure is certified as flown. Change what it does and the change must be flown before it runs on the program's authority. A supervised flight counts.
 
 Later documents must use these four words exactly.
 
 - **Certified.** A Procedure is certified on an Article block for an Envelope, by the rule above.
 - **Delegated.** A delegated flight is a certified Procedure running inside its Envelope on the program's authority: the Manifest schedules it and the player does not Commit each time. A delegated Procedure on a schedule between two Sites is a route.
-- **Waiver.** Outside the Envelope, if the worst case inside the wider band still clears every limit on the Margin Sheet, the program raises a waiver. Signing it is a Commit. The flight then runs unattended, and a clean waived flight widens the Envelope. A waiver can never override a limit that the worst case does not clear. A new block is outside the Envelope: it flies on a waiver if the worst case inside its wider bands still clears every limit, and otherwise its next flight is a first. No waiver is offered for the first flight of a Procedure with a crew aboard.
-- **First.** A first is any test or flight that no certified Procedure covers, even with a waiver. The first flight of a Procedure with a crew aboard is always a first (section 7.3). A flight inside the Envelope whose worst case no longer clears every limit, for example after a teardown, is also a first: the Manifest holds it and raises an alert. A first runs only on the player's own Commit. The player may fly it, supervise it, or let it run on its Procedures, which is the only choice beyond light-time reach, as with the Long Shot (section 6.10). The program will not schedule a first as routine.
+- **Waiver.** Outside the Envelope, if the worst case inside the wider band still clears every limit on the Margin Sheet, the program raises a waiver. Signing it is a Commit. The flight then runs unattended, and a clean waived flight widens the Envelope. A waiver can never override a limit that the worst case does not clear. A new block is outside the Envelope: it flies on a waiver if the worst case inside its wider bands still clears every limit on the Margin Sheet, and otherwise its next flight is a first. No waiver is offered for the first flight of a Procedure with a crew aboard.
+- **First.** A first is any test or flight that no certified Procedure covers, even with a waiver. The first flight of a Procedure with a crew aboard is always a first (section 7.3). A flight inside the Envelope whose worst case no longer clears every limit on the Margin Sheet, for example after a teardown, is also a first: the Manifest holds it and raises an alert. A first runs only on the player's own Commit. The player may fly it, supervise it, or let it run on its Procedures, which is the only choice beyond light-time reach, as with the Long Shot (section 6.10). The program will not schedule a first as routine.
 
 Wide bands certify easily but force fat margins. A delegated or waived flight runs only where the worst case inside the band still clears every limit on the Margin Sheet, so a wider band holds back reserve the payload cannot use. Knowledge buys payload, physically. A certification is never withdrawn. Only this worst-case test stops a flight from running on the program's authority.
 
@@ -599,10 +602,10 @@ The one-seat rule: the player can fly one thing at a time, and everything else r
 
 The hand-over is the step at which a certified Procedure becomes delegated (5.11). Any Procedure can be handed over, not only a flight. In a campaign the first hand-over is an acceptance firing on the stand or a sounding-rocket flight (section 3.3).
 
-- Delegating carries no penalty. A delegated flight is decided by the same physics, hardware truth and campaign weather as a watched one, and its data and wear count the same (section 7.3).
+- Delegating carries no penalty. A delegated flight is decided by the same physics, design truth, hardware truth and campaign weather as a watched one, and its data and wear count the same (section 7.3).
 - A delegated flight inside its Envelope may be advanced from a table built from full runs, for propellant, wear and loads. The table adds use and load to each unit's own totals. Whether a unit reaches one of its hidden limits is decided by its own accumulated use and load, and any flight that would come within 10 percent of a hidden limit is run in full. The table never decides a failure (5.6; `docs/simulation/`, foundations section 4.4). A flight is advanced from the table only when it repeats conditions the Record already knows, so its data would narrow no band by more than about 1 percent of the band's width. A new unit's first firing or flight is always run in full. The game does not show which way a flight was computed.
 - The player can inspect, take over or change a delegated flight at any moment. Taking over means Take the Seat on a crewed vehicle, or a Console with the real light-time delay on an uncrewed one (5.13). A change must be flown first (5.11).
-- If a delegated flight shows that it is heading for trouble, the clock is out of warp by then and the player is alerted. What shows it is what a watched flight would show on the vehicle's own instruments: a trace leaving its band, a caution, or a no-go at a Commit Gate. The alert never comes from hardware truth that no instrument has shown, and a failure with no warning sign is alerted when it happens. The test is the same for every flight, good or bad, so the stop itself gives nothing away (section 7.3).
+- If a delegated flight shows that it is heading for trouble, the clock is out of warp by then and the player is alerted. What shows it is what a watched flight would show on the vehicle's own instruments: a caution, a no-go at a Commit Gate, or a trace leaving the wide band that holds the whole trace (5.5). The alert never comes from hardware truth that no instrument has shown, and a failure with no warning sign is alerted when it is first detected, which is usually when it happens. The test is the same for every flight, good or bad, so the stop itself gives nothing away (section 7.3).
 - On a crewed flight the alert is the crew's first caution. It reaches the player at once, because the seat is aboard (5.13), with time to act wherever physics allows it. A report from an uncrewed vehicle reaches a Console at the speed of light, with its age. No crew is lost unannounced.
 
 ### 5.13 Take the Seat
@@ -612,7 +615,7 @@ Any crewed vehicle anywhere can be entered at any moment, including a delegated 
 - Light-time delay is a Law everywhere (section 8.2). In the seat there is no delay, because the Crew member is aboard.
 - Uncrewed vehicles are commanded from a Console at the speed of light. The delay is the light time between the vehicle and the Console that commands it. That Console shows the vehicle's state as last received, with its age.
 - Consoles stand on Earth and wherever named Crew are, aboard a vehicle or at a Site. A crew in orbit around Mars can command a lander below them with almost no delay, while they have a working link to it: line of sight and enough data rate (`docs/simulation/`, document 05). To use such a Console the player Takes the Seat there, and the one-seat rule holds (5.12).
-- What a Console can do depends on the round trip. Under about 0.3 seconds the vehicle can be flown by hand. Up to about 3 seconds, which covers the Moon from Earth, the player can move and wait: drive a rover slowly, or supervise an automatic landing. From about 3 seconds to about 2 minutes the player can still approve or abort at planned hold points. Beyond that a vehicle runs its Procedures or nothing. The figures are the simulation team's (section 14.2). In this document light-time reach means a round trip short enough for the action in question.
+- What a Console can do depends on the round trip. Under about 0.3 seconds the vehicle can be flown by hand. Up to about 3 seconds, which covers the Moon from Earth, the player can move and wait: drive a rover slowly, or supervise an automatic landing. From about 3 seconds to about 2 minutes the player can still approve or abort at planned hold points (5.7). Beyond that a vehicle runs its Procedures or nothing. The figures are the simulation team's (section 14.2). In this document light-time reach means a round trip short enough for the action in question.
 - The Copilot shares the player's delay and cannot stand in for a Procedure beyond light-time reach (section 8.3).
 - The player can only be where their people are, and no Help or Rule may lift that. It is why crews go.
 
@@ -620,8 +623,8 @@ Any crewed vehicle anywhere can be entered at any moment, including a delegated 
 
 Run Ahead advances the clock to the next Attention Point, never to a menu. An Attention Point is a moment that needs the player, such as a Commit that is theirs to make, a delegated flight showing trouble, a waiver to sign, or anything the Watch Bill names. What it raises is an alert.
 
-- A quiet ship may run fast, and an unresolved caution caps the rate (`docs/simulation/`, foundations section 4).
-- The Watch Bill is a Procedure that says what alerts the player. It cannot silence the three stops the simulation team fixes for crewed vehicles: predicted impact, storm onset and new failures (`docs/simulation/`, foundations section 4.2).
+- A quiet ship may run fast (`docs/simulation/`, foundations section 4), and an unresolved caution caps the rate.
+- The Watch Bill is a Procedure that says what alerts the player. It cannot silence the three stops the simulation team fixes for crewed vehicles: predicted impact, the onset of a storm that brings dose, and newly detected failures (`docs/simulation/`, foundations section 4.2).
 - With only release 1 installed, Run Ahead carries the player through the decades of decisions to the crossing of the heliopause (section 6.10).
 - A slow clock, down to a quarter speed, is Help (section 8.1) in the Simulator and in real flights.
 - Pause is always available. While paused the player can look at anything and move between places, and controls act only when the clock runs. Take the Seat is a control like any other: it acts only when the clock runs, and the move takes its few seconds on the campaign clock (5.12). The one exception is the answer at an open Commit Gate, which may be chosen while paused and acts when the clock resumes.
@@ -646,9 +649,9 @@ On the Manifest, the station's supply route has three flights this month. Two ar
 
 Thursday's cargo is 300 kg above the heaviest the Procedure has flown, outside the Envelope. The program has raised a waiver, because the worst case inside the wider propellant band still clears every limit on the Margin Sheet. You sign, which is a Commit, and the flight will run unattended.
 
-A teardown is waiting too: booster seven, opened after its tenth flight, has narrowed the wear band on a turbopump bearing toward its bad edge. At the Bench you enlarge the bearing. That starts a new block, which keeps Heritage on everything the change did not touch (section 2.3). The turbopump's bands are wide again, so you add a stand test to the Manifest.
+A teardown is waiting too: booster seven, opened after its tenth flight, has narrowed the wear band on a turbopump bearing toward its bad edge. At the Bench you enlarge the bearing. That starts a new block, which keeps Heritage on everything the change did not touch (section 2.3). The turbopump's bands are wider again, so you add a stand test to the Manifest.
 
-You press Run Ahead. Thursday's flight leaves and returns clean without stopping the clock, and the Envelope now reaches the heavier mass. Then you are alerted: the new turbopump is on the stand. The worst case inside its wide bands does not clear the limits, so no waiver is offered and the test is a first. The Commit is yours, and so is the Call.
+You press Run Ahead. Thursday's flight leaves and returns clean without stopping the clock, and the Envelope now reaches the heavier mass. Then you are alerted: the new turbopump is on the stand. The worst case inside its wider bands does not clear every limit on the Margin Sheet, so no waiver is offered and the test is a first. The Commit is yours, and so is the Call.
 
 ## 6. Progression
 
@@ -665,7 +668,7 @@ The journey outward crosses six boundaries. Five are physical places and one, yo
 | Your own attention (Era III) | Not a place: the moment the Manifest shows two flights that overlap. It first shows itself in Era I. Era III is the era about it. | Watching everything you fly. | The overlap, marked on the Manifest (section 5.12). |
 | The quick way home and live conversation (Era IV) | The edge of Earth's neighborhood: Earth's sphere of influence, about 925,000 km from Earth's center. Light time there is still seconds. At another planet the trip home waits for a planetary window, and light time is minutes: 3 to 22 at Mars. | An abort home in days, and a ground Console that answers while the problem is still happening. | Beyond the edge, the age of the last report on a Console on Earth grows from seconds into minutes, the abort options at a Commit Gate show the last return to Earth expire, and the earliest return on the Manifest is a window. At the edge itself the planner switches its main body from Earth to the Sun, which is a convention and not a reading. |
 | Useful sunlight (Era V) | Gradual, with no line: 43 percent of Earth's sunlight at Mars, under 4 percent at Jupiter, about 1 percent at Saturn. Large arrays still work. Their mass is what fails. | Power from sunlight at a mass worth carrying. | Array output falls along its Line until power no longer closes on the Margin Sheet. |
-| The Sun's bubble (Era V) | The termination shock, then the heliopause. Voyager 1 and Voyager 2 crossed the shock at 94 and 84 AU and the heliopause at 121 and 119 AU (appendix C.5). The distance depends on direction and is smallest toward the nose of the bubble, the side that faces the Sun's own motion. Both boundaries move with the Sun's activity. In the game the shock lies at about 75 to 95 AU and the heliopause at about 105 to 125 AU in the directions the Voyagers took. Toward the tail the heliopause is much farther, and there the game's distance is a labeled model (`docs/simulation/`). | The solar wind, which keeps out most galactic cosmic rays. | A step in the solar wind trace at the termination shock. At the heliopause solar particles fall away, galactic cosmic rays rise and the plasma thickens. |
+| The Sun's bubble (Era V) | The termination shock, then the heliopause. Voyager 1 and Voyager 2 crossed the shock at 94 and 84 AU and the heliopause at 121 and 119 AU (appendix C.5). The distance depends on direction. Both boundaries move with the Sun's activity. In the game the shock lies at about 75 to 95 AU and the heliopause at about 105 to 125 AU in the directions the Voyagers took. No probe has crossed toward the tail. There the game's model puts the heliopause much farther, and that distance is labeled a model (`docs/simulation/`). | The solar wind, which keeps out most galactic cosmic rays. | A step in the solar wind trace at the termination shock. At the heliopause solar particles fall away, galactic cosmic rays rise and the plasma thickens. |
 
 - Every physical boundary must have a reading on an instrument that an Article can carry. No crossing is marked only by a message.
 - The player learns to read a crossing at the first boundary, on the first flight above the Kármán line, so that the last crossing is a climax and not a puzzle.
@@ -704,7 +707,7 @@ An uncrewed lunar flyby is available as the stepping stone to the Long Shot (sec
 - **Your role:** commander.
 - **Capstone:** first crewed lunar landing and return.
 - **New problems:** a path to the Moon that is planned and then corrected on the way (section 5.3), rendezvous and docking, radiation belts and solar storms, a hand-flown lunar descent, working on a surface. Two of the three walls are here, each with a path (section 8.5): rendezvous and docking, the steepest, whose path is still to be designed, and landing on another world and coming back.
-- **Articles:** docking hardware, a lunar lander, storm shelter, and the suit for work outside. It is the smallest Article, with its own consumables clock. The suit a crew wears in the cabin from Era I is part of the capsule (section 11.2).
+- **Articles:** docking hardware, a lunar lander, storm shelter, and the suit for work outside. It is the smallest Article, with its own consumables clock. The suit a crew wears in the cabin from Era I is part of the capsule, in the capsule and heat shield family (section 11.2).
 - **Sites:** the lunar landing site.
 - **Procedures:** rendezvous, docking, powered descent, the move to shelter when a storm is forecast, and surface work, which is first-person and functional and not a character-action game.
 - **Worth flying by hand:** the lunar descent and the first docking.
@@ -766,12 +769,12 @@ A colony sits stable once built correctly and needs attention only to expand or 
 - **Protection removed:** useful sunlight, then the Sun's bubble.
 - **The wait:** years to decades.
 - **Your role:** expedition architect, then a seat among the crew.
-- **Capstone:** a crewed crossing of the heliopause. The coda is catching the Long Shot.
+- **Capstone:** a crewed crossing of the heliopause. The coda is catching the Long Shot, or the first of your machines that crossed if the Long Shot was lost or has not crossed (section 6.11).
 - **New problems:** the outer system on nuclear power, fusion drives labeled speculative, years without resupply, standing orders for a crew nobody can help.
 - **Articles:** fusion propulsion, and the starship, an Article that carries a Site.
 - **Sites:** the Site the starship carries. The ship is laid down at a shipyard you founded decades earlier.
 - **Procedures:** standing orders for a crew more than half a light-day from help.
-- **Worth flying by hand:** a descent to an outer moon, the fusion start, and the approach to the Long Shot in the coda (section 6.11).
+- **Worth flying by hand:** a descent to an outer moon, the fusion start, and the approach to the machine the coda follows (section 6.11).
 
 The outer system comes first, on the fission power opened in Era IV, because that is where useful sunlight ends. The crewed expedition follows.
 
@@ -817,30 +820,30 @@ An era gate is a prerequisite in the Record. Achieving an era's capstone is the 
 The game keeps a bookmark at each capstone: the whole campaign state at that moment, with its seed, every design's and every serial number's fixed truth and every Crew member's fixed tolerances. A bookmark must load in every later release. The Era I capstone is the first crewed orbit and return. The Long Shot's launch is Era I's finale, not part of the capstone, and the bookmark is set at the capstone.
 
 - **When the last installed era's capstone is achieved,** play continues. Once an escape probe is on its way, the player can Run Ahead to the crossing (section 6.10). If none is, the game says so, and the agency can launch one.
-- **When a later release arrives,** a campaign may continue from wherever it is, or from a bookmark. From a bookmark, everything after that date is played again, the Long Shot's flight included. Returning to one of a campaign's own bookmarks is loading an earlier save, so it needs Permanence off (section 8.8). With Permanence on, a bookmark opens only as a new campaign, whose Chronicle says where it started.
+- **When a later release arrives,** a campaign may continue from wherever it is, or from a bookmark. From a bookmark, everything after that date is played again, the Long Shot's flight included. Returning to one of a campaign's own bookmarks is loading an earlier save, so it needs Permanence off (section 8.8). With Permanence on, a bookmark opens only as a new campaign, whose Chronicle says where it started. Like a campaign started from a reference bookmark, it takes a new seed for everything drawn after the bookmark's date.
 - **Starting later.** Each release also ships a reference bookmark for every earlier era, taken from the team's own headless playthrough, so a player can start at any installed era with a reference agency. This is how a veteran skips an era (section 8.6). That playthrough flies a modest fleet, and the campaign document must keep every capstone reachable inside its budget (section 10.1).
 
-Nothing is rerolled across a campaign's own bookmark, so a replayed stretch meets the same Sun. A campaign started from a reference bookmark takes a new seed for everything drawn after the bookmark's date, so its storms cannot be looked up. A vehicle in mid-flight continues under the newer release's physics, so an identical result is not promised (section 14.3).
+With Permanence off, nothing is rerolled across a campaign's own bookmark, so a replayed stretch meets the same Sun. A campaign started from a reference bookmark, or opened from a bookmark with Permanence on, takes a new seed for everything drawn after the bookmark's date, so its storms cannot be looked up. A vehicle in mid-flight continues under the newer release's physics, so an identical result is not promised (section 14.3).
 
 ### 6.10 The Long Shot
 
 The Long Shot is a small probe launched as Era I's finale on a chemical escape trajectory with a Jupiter assist. Jupiter is more than half an hour away at the speed of light, so the flyby runs on standing orders.
 
 - **It has no private rules.** It is an Article with a serial number, flown by Procedures, and its trajectory has a reference Procedure like every hard maneuver (section 8.3). Its flight is a first, so it runs only on the player's own Commit, and beyond light-time reach only on its Procedures, no-go branches included (sections 5.7 and 7.3). It can go silent or be lost. A silent probe keeps coasting and can still be found on its track. The agency can launch another escape probe at any time, in any era.
-- **Its launch window is a real decision.** Jupiter sends a probe a different way in each window, and the distance to the heliopause depends on direction (section 6.1). In the simulation team's first results, a probe of Voyager's class crosses 35 to 40 years after launch in 13 of the 23 yearly windows from 1955 to 1980, and the windows of 1960 to 1962 and 1972 to 1974 point down the tail and take 63 to 87 years (section 14.2). Before the Commit, the planner must show the predicted crossing year with its band.
+- **Its launch window is a real decision.** Jupiter sends a probe a different way in each window, and the distance to the heliopause depends on direction (section 6.1). In first results from the simulation team's Long Shot study, which the team has not yet reviewed, a probe of Voyager's class crosses 35 to 40 years after launch in 13 of the 23 launch windows from 1955 to 1980, and the windows of 1960 to 1962 and 1972 to 1974 point down the tail and take 63 to 87 years (section 14.2). Before the Commit, the planner must show the predicted crossing year with its band.
 - **It must still have power when it arrives.** Pioneer 10 is the real reference for the path, and the Voyagers, which read the crossing, are the reference for power, communications and instruments (appendix C.5). In the same first results a copy of Pioneer 10 runs out of power 10 to 23 years before it arrives, and the game lets that happen. The shipped reference probe must keep power to the crossing on a good window.
-- **It is tended, not watched.** Its radioisotope generator fades over decades, and the player decides which instruments stay on. For the Long Shot, Run Ahead (section 5.14) stops only for those decisions, for a caution, and for what the instruments find.
+- **It is tended, not watched.** Its radioisotope generators fade over decades, and the player decides which instruments stay on. For the Long Shot, Run Ahead (section 5.14) stops only for those decisions, for a caution, and for what the instruments find.
 - **It is reconnaissance.** It reads the termination shock long before a crew does. Its heliopause crossing is read from data that left the probe more than half a day earlier, on whichever instruments still have power.
 - **The crossing belongs to whichever of the player's machines reads it first.** That machine need not be the Long Shot, and no rule orders the crossings.
 - **Every release contains the whole journey.** By the time a player finishes any release, a machine of theirs has crossed the heliopause, or one is on its way and they can Run Ahead until it does. If the Long Shot is lost and no other escape probe is flying, the game says so, and the agency can launch another. The crossing is an event on the campaign clock, not an end-of-era screen. With only release 1 installed, Run Ahead carries the player through the decades of decisions to the crossing.
 
 ### 6.11 The ending and after
 
-The last capstone is a crewed crossing of the heliopause. The crew reads it on instruments, as every physical boundary before it was read, and you can Take the Seat for it, acting through a named Crew member as in every seat (section 5.13). In the coda the last crewed flight follows the track of the Long Shot, catches it, silent or not, and slows beside it. If the Long Shot was lost or has not crossed, the coda follows the first of your machines that did cross. By then that machine is well beyond the heliopause and still receding, so the ship and its supplies are sized for the catch and not only for the crossing. If no machine of yours crossed before the crew, there is no coda, and the crew's reading is the first. The Chronicle records both. There is no cutscene (section 11.3) and no end screen.
+The last capstone is a crewed crossing of the heliopause. The crew reads it on instruments, as every physical boundary before it was read, and you can Take the Seat for it, acting through a named Crew member as in every seat (section 5.13). In the coda the last crewed flight follows the track of the Long Shot, catches it, silent or not, and slows beside it. If the Long Shot was lost or has not crossed, the coda follows the first of your machines that did cross. By then that machine is well beyond the heliopause and still receding, so the ship and its supplies are sized for the catch and not only for the crossing. If no machine of yours crossed before the crew, there is no coda, and the crew's reading is the first. The Chronicle records the crossing, and the coda when there is one. There is no cutscene (section 11.3) and no end screen.
 
-The expedition is planned as a round trip. After the crossing and the coda the crew still has to come home, and that flight belongs to the open play that follows.
+The expedition is planned as a round trip. After the crossing and the coda the crew still has to come home.
 
-After that the campaign continues as open play, with every Site, route and crew still active. Nothing further is promised.
+The campaign then continues as open play, with every Site, route and crew still active, and the flight home is its first business. Nothing further is promised.
 
 ## 7. How the systems fit together
 
@@ -856,7 +859,7 @@ HELIOPAUSE has no system with private rules. Every system here is a behavior of 
 | **Crew** | Service records, qualifications and training; lifetime dose budgets; careers | Training time, flights, dose | Seats the player can take, people for Consoles and Site commands |
 | **Record** | Heritage with its Envelopes, the Atlas with its forecasts, the Chronicle, Inquiries; the Why trace | Traces from every test and flight, probe and observatory measurements, teardowns | Narrower bands, wider Envelopes, forecasts, Study prerequisites, named causes |
 
-A Site is a place where Articles are put to work. Its own facilities are part of the Site, everything built there or delivered to it is an Article, and a starship is an Article that carries a Site (section 2.3).
+A Site is a place where Articles are put to work. Its own fixed works are part of the Site, everything built there or delivered to it is an Article, and a starship is an Article that carries a Site (section 2.3).
 
 The worlds, their weather and the Sun are the stage, not a sixth noun. What the agency knows of them is the Atlas, and forecasts come from the Atlas, with bands.
 
@@ -889,11 +892,11 @@ The contract is collected here, and everything that runs unattended must meet ev
 4. **Certified.** A Procedure is certified on an Article block for an Envelope. A real flight certifies it when the flight succeeded and reality was no worse than the bad edge of the band on any quantity a limit depends on (section 5.11), whoever or whatever flew it. A limit there means every gate limit and every limit on the Margin Sheet. A lucky escape does not certify, and neither does a rehearsal or a flight that passed a gate on an override. A Procedure is certified as flown: a change to what it does must be flown before it runs on the program's authority, and a supervised flight counts.
 5. **What an Envelope records.** An Envelope is stored in the Record, under Heritage, and belongs to an Article block or to a Procedure on an Article block. A Procedure's Envelope records the Article block, whether a crew was aboard, and every condition its bands depend on. For a launch these are the mass range flown, the Site and the weather range. The Record document lists them for each kind of Procedure. One clean flight records a narrow Envelope. It widens only by demonstration: clean flights in new conditions.
 6. **Delegated.** A delegated flight is a certified Procedure running inside its Envelope on the program's authority: the Manifest schedules it and the player does not Commit each time. A delegated Procedure on a schedule between two Sites is a route.
-7. **Waiver.** Outside the Envelope, if the worst case inside the wider band still clears every limit on the Margin Sheet, the program raises a waiver. Signing it is a Commit. The flight then runs unattended, and a clean waived flight widens the Envelope. A waiver can never override a limit that the worst case does not clear. A new block is outside the Envelope: it flies on a waiver if the worst case inside its wider bands still clears every limit, and otherwise its next flight is a first. No waiver is offered for the first flight of a Procedure with a crew aboard.
-8. **First.** A first is any test or flight that no certified Procedure covers, even with a waiver. The first flight of a Procedure with a crew aboard is always a first. A flight inside the Envelope whose worst case no longer clears every limit is also a first: the Manifest holds it and raises an alert. A first runs only on the player's own Commit, and the program will not schedule one as routine. The player may fly it, supervise it, or let it run on its Procedures, which is the only choice beyond light-time reach, as with the Long Shot (section 6.10).
+7. **Waiver.** Outside the Envelope, if the worst case inside the wider band still clears every limit on the Margin Sheet, the program raises a waiver. Signing it is a Commit. The flight then runs unattended, and a clean waived flight widens the Envelope. A waiver can never override a limit that the worst case does not clear. A new block is outside the Envelope: it flies on a waiver if the worst case inside its wider bands still clears every limit on the Margin Sheet, and otherwise its next flight is a first. No waiver is offered for the first flight of a Procedure with a crew aboard.
+8. **First.** A first is any test or flight that no certified Procedure covers, even with a waiver. The first flight of a Procedure with a crew aboard is always a first. A flight inside the Envelope whose worst case no longer clears every limit on the Margin Sheet is also a first: the Manifest holds it and raises an alert. A first runs only on the player's own Commit, and the program will not schedule one as routine. The player may fly it, supervise it, or let it run on its Procedures, which is the only choice beyond light-time reach, as with the Long Shot (section 6.10).
 9. **One seat.** The player can fly one thing at a time, and everything else runs on Procedures (section 5.12). Nothing forbids two firsts from overlapping: the Manifest marks the overlap, and the one the player is not flying runs on its Procedures, unprotected by any Envelope. Two emergencies at once do not suspend the rule: the other crew runs its own emergency Procedures, moving between seats is a Pull-Back of a few seconds, and the game never pauses one emergency for another.
 10. **Named deviations.** When an unattended flight departs from its prediction, the cause is physical and of five kinds: a named design's design truth, a named serial number's wear or hardware truth, a named Crew member's fixed tolerance, the environment (weather, space weather or debris), or conditions off the Envelope (section 5.6). It is never an unnamed roll, and the Why trace works exactly as on a watched flight (section 5.10).
-11. **The alert.** If an unattended flight shows that it is heading for a failure, a broken limit or a missed target, the clock is out of warp by then and an Attention Point raises an alert. What shows it is what a watched flight would show on the vehicle's own instruments: a trace leaving its band, a caution, or a no-go at a Commit Gate. The alert never comes from hardware truth that no instrument has shown, and a failure with no warning sign is alerted when it happens. The simulation computes an unattended flight ahead of the clock, and that foresight is used only to stop the clock at the right moment, never earlier. The test is the same for every flight, good or bad, so the stop itself gives nothing away: a caution, a gate no-go, or a trace outside the band that holds the whole trace on 99 percent of healthy flights. About one healthy flight in a hundred therefore stops the clock for nothing (section 14.2). A report from an uncrewed vehicle reaches a Console at the speed of light, with its age (section 8.2). A crew's first caution reaches the player at once, because the seat is aboard (section 5.13), with time to act wherever physics allows it, and no crew is lost unannounced (section 5.12). The Watch Bill (section 5.14) cannot silence the three stops the simulation team fixes for crewed vehicles: predicted impact, storm onset and new failures.
+11. **The alert.** If an unattended flight shows that it is heading for a failure, a broken limit or a missed target, the clock is out of warp by then and an Attention Point raises an alert. What shows it is what a watched flight would show on the vehicle's own instruments: a caution, a no-go at a Commit Gate, or a trace leaving the wide band that holds the whole trace on 99 percent of healthy flights (section 5.5). The alert never comes from hardware truth that no instrument has shown, and a failure with no warning sign is alerted when it is first detected, which is usually when it happens. The simulation computes an unattended flight ahead of the clock, and that foresight is used only to stop the clock at the right moment, never earlier. The test is the same for every flight, good or bad, so the stop itself gives nothing away. About one healthy flight in a hundred therefore stops the clock for nothing (section 14.2). A report from an uncrewed vehicle reaches a Console at the speed of light, with its age (section 8.2). A crew's first caution reaches the player at once, because the seat is aboard (section 5.13), with time to act wherever physics allows it, and no crew is lost unannounced (section 5.12). The Watch Bill (section 5.14) cannot silence the three stops the simulation team fixes for crewed vehicles: predicted impact, the onset of a storm that brings dose, and newly detected failures.
 12. **Taking over.** The player can inspect any unattended flight at any moment and take it over. Taking over means Take the Seat on a crewed vehicle (section 5.13), or a Console with the real light-time delay on an uncrewed one. If a Commit Gate's limit is broken and the player is not there, does not act in time, or is kept from acting by light-time, the limits stand and the Procedure's own no-go branch runs (section 5.7). This covers the Long Shot.
 
 ### 7.4 Workforce and Commitments
@@ -950,7 +953,7 @@ The Sun is the campaign's season, on an eleven-year cycle. Storms and low-orbit 
 
 - The cycle follows the real record while one exists and is generated from the campaign seed afterward. Individual storms are always generated from the campaign seed, at rates that fit the cycle, so nobody can look up a storm's date. An option chosen when the campaign is created generates the whole Sun from the seed (sections 6.8 and 8.1).
 - Forecasts come from the Atlas, carry honest uncertainty shown as a band, and improve with the player's own solar observatories.
-- Storms are named causes of three effects: drag, radio blackouts and dose. Each appears by name in Why traces and in alerts, and the Watch Bill cannot silence storm onset for a crewed vehicle (section 7.3).
+- Storms are named causes of three effects: drag, radio blackouts and dose. Each appears by name in Why traces and in alerts, and the Watch Bill cannot silence the onset of a storm that brings dose for a crewed vehicle (section 7.3).
 - A campaign's storms never change. A rewind meets the same storm at the same time (section 5.9), and the Simulator does not reveal it in advance (section 5.8).
 
 ### 7.9 Launch-complex logistics
@@ -999,7 +1002,7 @@ HELIOPAUSE has no difficulty level. The physics is the same for every player. Wh
 
 ### 8.1 The three lists (Laws, Help, Rules)
 
-Every realism or assistance decision sits in exactly one of three lists, and a later document must not move it. Pause (below) and the settings of section 8.7 are outside the lists, because they change neither the simulation nor who does the work.
+Every realism or assistance decision sits in exactly one of three lists, and a later document must not move it. Pause (below) and the settings of section 8.7 are outside the lists, because they change neither the simulation nor who does the work. The choice of how the Sun is generated is outside them too, because it is made once, with the campaign seed (below).
 
 **Laws never change.** They hold in every campaign and Scenario, in Free Flight and in the Simulator. No Help or Rule touches one.
 
@@ -1022,7 +1025,7 @@ Every realism or assistance decision sits in exactly one of three lists, and a l
 |---|---|
 | Copilot | Flies any axis or phase you hand it by visibly moving the real controls. |
 | Reference Procedures | A conservative shipped Procedure for every hard maneuver, borrowed for any flight. |
-| Reference designs | A finished Article from the reference vehicle library (section 11.2), imported in a campaign once its families are open. It arrives with no Heritage, so its bands start wide (section 7.11). |
+| Reference vehicles | A finished Article from the reference vehicle library (section 11.2), imported in a campaign once its families are open. It arrives with no Heritage, so its bands start wide (section 7.11). |
 | Guided steps | The teaching of section 8.4. Each step shows the control, the reason and the effect, and a Checkride turns the steps off for one idea. |
 | Plain, Working or Raw wording | The same reading as a sentence, a gauge or full data, chosen per instrument. |
 | Flight-controller hints | Radio callouts that go from a question to a cue to a demonstration. |
@@ -1037,7 +1040,7 @@ Pause is always available and is not Help. While paused the player can look at a
 | Rule | Campaign default | What it changes |
 |---|---|---|
 | Permanence | Off | Off: the player may rewind a real test or flight to any of its Commit Gates still kept, and may keep and load ordinary saves. On: one continuous save and no rewind (section 5.9). |
-| Hardware surprises | On | Off: every design performs as calculated and every unit is exactly as designed, with no hidden flaws and no unit-to-unit spread. Every limit sits at its typical published value. Wear remains, because wear is physics, and exceeding a limit still breaks hardware. The hardware part of every band then shrinks to nothing, so a static fire has almost nothing left to teach, and gaps come only from weather, navigation and what the agency does not know about other worlds. |
+| Hardware surprises | On | Off: every design performs as calculated and every unit is exactly as designed, with no hidden flaws and no unit-to-unit spread. Every limit sits at its typical value. Wear remains, because wear is physics, and exceeding a limit still breaks hardware. The hardware part of every band then shrinks to nothing, so a static fire has almost nothing left to teach, and gaps come only from weather, navigation and what the agency does not know about other worlds. |
 | Navigation errors | On | Off: every vehicle's estimate of its position and velocity equals the truth (`docs/simulation/`). That changes where a vehicle goes, so it is a Rule and not Help. Corrections then shrink to burn errors and to the difference between the Atlas and the world. |
 | Pace | Standard | How generous the workforce is (section 7.4). Transfer times and windows do not move. |
 
@@ -1058,7 +1061,7 @@ The Law holds everywhere.
 - Taking over a flight means Take the Seat on a crewed vehicle, or a Console with the real delay on an uncrewed one.
 - The delay is the light time between a vehicle and the Console that commands it. What can still be done across it depends on the round trip (section 5.13).
 - A Console shows a distant vehicle's state as last received, with its age. So do the orbit and Solar System views (section 9.5).
-- A failure far away is reported no sooner than its signal could arrive (section 5.10).
+- A failure on a distant vehicle with no crew aboard is reported no sooner than its signal could arrive (section 5.10).
 - The game does not police what the player themselves knows.
 
 A player who never wanted to program meets the delay when the Long Shot passes Jupiter on standing orders, and again at Mars, where it is 3 to 22 minutes one way (appendix C.3). Three things keep that from becoming a wall.
@@ -1075,7 +1078,7 @@ A player who never opens the code view must be able to finish every era, and rel
 
 **Reference Procedures.** A reference Procedure holds larger reserves than a tuned one, and the vehicle pays for them in real propellant, shown on the Margin Sheet before Commit. Only shipped reference Procedures pay that price. An edited copy is the player's own, and once it is certified by flight it carries whatever margins the player gave it. To run delegated, the worst case inside its bands must still clear every limit on the Margin Sheet (section 5.11).
 
-**Reference designs.** A reference vehicle (section 11.2) can be imported once its families are open, then changed at the Bench like any design. It arrives with no Heritage, so its bands start wide and it has to be tested (section 7.11).
+**Reference vehicles.** A reference vehicle (section 11.2) can be imported once its families are open, then changed at the Bench like any design. It arrives with no Heritage, so its bands start wide and it has to be tested (section 7.11).
 
 **Corrections.** A newcomer is never asked to do the sums. The planner solves a correction on request (section 5.3). Within light-time reach the Copilot flies it, and beyond that the reference Procedure for the transfer carries its correction burns.
 
@@ -1138,7 +1141,7 @@ Mouse and keyboard, and gamepad, come first, and the campaign must be completabl
 
 A thirty-minute session must finish one thing and leave something permanent in the Record (section 5.1): a test series, a short flight or a pass over the Manifest. The campaign document must name, for each era, what such a session can finish.
 
-The game can be stopped at any moment, mid-flight included, and resumed in the same state (`docs/simulation/`), under either setting of Permanence. Loading an earlier save is a rewind, with the same consequence, and needs Permanence off (section 5.9).
+The game can be stopped at any moment, mid-flight included, and resumed in the same state (`docs/simulation/`), under either setting of Permanence. Loading an earlier save has the same consequence for the Record as a rewind, and needs Permanence off (section 5.9).
 
 No flight is shortened to fit a session. Run Ahead carries a stretch that needs no decision to the next Attention Point (section 5.14), and a delegated flight runs without you.
 
@@ -1310,7 +1313,7 @@ Each rule is a requirement on later documents. Facts about other games and proje
 | Systems over assets | Articles, Consoles and Sites are generated from parameters, and worlds come from public science data. A new Article family arrives as a definition and the outside reference it is checked against. A feature must not depend on a hand-made model, panel or level. | Several small agent-built games made all geometry, textures and sound in code, so no art pipeline could break. None is near this scope, and in-code sound at this quality is untested (research digest R7). |
 | One data model | Every feature is data in the five nouns (section 2.3), with one way to do each thing. | In one agent-built game, human testers found about 100 bugs, many where an agent had fixed only one of several duplicated code paths. |
 | The Procedure interface is the test harness | An agent plays through the interface the player uses, without rendering and with no private shortcut. The interface reaches the player's actions in all four places (section 2.3). Every release must be completed headlessly by an agent, from static fire to crossing, before it ships. That playthrough flies a modest fleet: the architecture team's estimate is about 1,200 powered flights in a weekly five-hour run, and the campaign document must keep every capstone reachable inside that budget (section 14.3). | The most-tested rules are the ones the player uses. |
-| History is the oracle | Where a real mission exists, an Article family, body or reference Procedure ships with an acceptance flight that reproduces its published figures. Where none exists (families labeled studied or speculative, places nobody has visited), the reference is the published study or science data, checked by an independent team (section 10.2), and the technology status label tells the player which kind of evidence stands behind it. Tolerances belong to `docs/simulation/`. | Agents do their best work against a known-good outside reference. The author of an agent-built C compiler credited its tests and a reference compiler. |
+| History is the oracle | Where a real mission exists, an Article family, a reference Procedure or a body that a reference Procedure visits ships with an acceptance flight that reproduces its published figures. A body that no reference Procedure visits is checked against published orbit and physical data, without a flight (section 11.7). Where none exists (families labeled studied or speculative, places nobody has visited), the reference is the published study or science data, checked by an independent team (section 10.2), and the technology status label tells the player which kind of evidence stands behind it. Tolerances belong to `docs/simulation/`. | Agents do their best work against a known-good outside reference. The author of an agent-built C compiler credited its tests and a reference compiler. |
 | The library is the regression suite | Each reference vehicle and Scenario (section 11.2) carries its expected result, and agents fly them again whenever the game changes. | The pilot's way in doubles as testing. |
 | No live language model in the shipped game | Why traces, Inquiry summaries, hints, radio callouts and Chronicle entries are templated from simulation facts, so an agent can check every sentence against those facts. | A sentence written live by a model cannot be checked before the player reads it. |
 | No faces or performances | No faces, cutscenes or acted characters. Voices are radio callouts and openly synthetic (sections 9.4 and 9.6). | The research judged this the work agents do worst and players punish hardest. Arc Raiders re-recorded some AI voice lines with actors after player criticism. |
@@ -1358,7 +1361,7 @@ The project keeps a license ledger from day one.
 This is a decision for the executive producer (section 14.1). The recommendation is to say openly that the game is built by AI and checked against real missions.
 
 - **Steam requires disclosure.** Its rule covers AI-made art, sound and writing that ships with the game and is "consumed by players", and AI-made assets in marketing materials. For us that means at least the written lines, the synthetic radio voices and any AI-made marketing material.
-- **The label is common, but rare among widely reviewed games.** By one Reddit user's count of developers' own declarations, reported by Dexerto, about 40 percent of 2026 Steam releases disclosed generative AI, and about half of those released in October. Among 2026 games with 1,000 or more reviews, 14 percent did. Bloomberg describes PC gamers as "obstinately hostile" to AI. That is the reason to pair the disclosure with the claim below.
+- **The label is common, but rare among widely reviewed games.** By one Reddit user's count of developers' own declarations, reported by Dexerto, about 40 percent of 2026 Steam releases disclosed generative AI, and about half of October's releases did. Among 2026 games with 1,000 or more reviews, 14 percent did. Bloomberg describes PC gamers as "obstinately hostile" to AI. That is the reason to pair the disclosure with the claim below.
 - **"Checked against real missions" is a claim a player can test.** Every public claim of accuracy should point to an acceptance flight and its published source. The Record should include a validation page that lists the real missions the simulation was checked against and how close it came. The page may name missions and sources as plain citations (section 9.7). The claim reaches only as far as real missions do. Beyond them, the technology status label says which kind of evidence applies (section 10.1). Inside a flown family, numbers with no public source, such as unit-to-unit spread and wear limits, carry the simulation team's evidence label (simulation foundations, section 2), and the validation page lists them as tuned.
 
 Section 13.1 tracks the risk.
@@ -1385,7 +1388,7 @@ Five rules hold for every release.
 - **The whole journey.** By the time a player finishes any release, a machine of theirs has crossed the heliopause, or one is on its way and they can Run Ahead until it does. The crossing is an event on the campaign clock, not an end-of-era screen, and it belongs to whichever of the player's machines reads it first (section 6.10).
 - **One campaign.** The game keeps a bookmark at each capstone, and a campaign may also continue from wherever it is when a new release arrives. Each release also ships a reference bookmark for every earlier era, taken from the team's own headless playthrough, so a player can start at any installed era with a reference agency (section 6.9).
 - **Every body from the start.** Every body on a list the campaign document fixes is present from release 1 as true-scale gravity, light and data, so it can be orbited, flown past and observed. The list gives each body one of two levels of detail in each release: close, which holds up from a low pass, or distant, which holds up from a flyby. Release 1 must give close detail to Earth, the Moon and Jupiter, which the Long Shot passes. Areas no mission has mapped are labeled as unmapped.
-- **Landable worlds.** Landable means a vehicle can touch down and a Site can stand there. Before a world is landable, a vehicle that reaches its surface is recorded as an impact or a contact, and nothing can be operated there. This is a limit of the installed release, not a failure. The planner says so before the flight, the Record says so by name, and no cause is invented for it (section 6.9). The campaign document must name the selected small bodies and outer moons, assign each small body to release 4 or 5, and assign the outer moons to release 5.
+- **Landable worlds.** Landable means a vehicle can touch down and a Site can stand there. Before a world is landable, a vehicle that reaches its surface is recorded as an impact or a contact, and nothing can be operated there. This is a limit of the installed release, not of the physics. The planner and every Commit Gate say so before the flight, the Record says so by name, and no cause is invented for it. A soft contact is not a failure (section 6.9). The campaign document must name the selected small bodies and outer moons, assign each small body to release 4 or 5, and assign the outer moons to release 5.
 
 ### 11.2 Release 1 in detail
 
@@ -1409,7 +1412,7 @@ Release 1 is Era I. It ships every mechanic in section 5 that Era I can use, all
 - an uncrewed lunar flyby
 - the Long Shot's escape trajectory with a Jupiter assist, and its standing orders
 
-The last item puts interplanetary trajectory planning (section 5.3) inside release 1 (the Long Shot risk in section 13.1). A player who never opens the code view must still be able to plan and Commit it (section 8).
+The last item puts interplanetary trajectory planning (section 5.3) inside release 1 (the Long Shot risk in section 13.1). A player who never opens the code view must still be able to plan and Commit it (section 8). The launch window is a real decision, so before the Commit the planner must show the predicted crossing year with its band. The shipped reference probe must keep power to the crossing on a good window (section 6.10).
 
 **Sites.** The test stand, the assembly building (where serial numbers are built), the pad, the range and tracking stations, and a recovery ship.
 
@@ -1417,7 +1420,7 @@ The last item puts interplanetary trajectory planning (section 5.3) inside relea
 
 **Record.** All four parts: Heritage, the Atlas, the Chronicle with its Almanac page, and Inquiries.
 
-**Reference vehicles.** A small library of finished Articles with no private rules, each shipped with the reference Procedures that fly it. They are for Scenarios and Free Flight. In a campaign a reference design can be imported once its families are open, and it arrives with no Heritage (section 7.11). Importing one is Help (section 8.1). Release 1 should ship a vehicle to fly each reference Procedure above, the slice's vehicle among them (section 12), and a satellite launcher with a satellite.
+**Reference vehicles.** A small library of finished Articles with no private rules, each shipped with the reference Procedures that fly it. They are for Scenarios and Free Flight. In a campaign a reference vehicle can be imported once its families are open, and it arrives with no Heritage (section 7.11). Importing one is Help (section 8.1). Release 1 should ship a vehicle to fly each reference Procedure above, the slice's vehicle among them (section 12), and a satellite launcher with a satellite.
 
 **Scenarios.** A Scenario is a saved starting situation made of the five nouns (section 2). It is shareable and needs no campaign. Release 1 should ship at least these, one or more for each player type (section 3.2):
 
@@ -1472,7 +1475,7 @@ None of these is planned for any of the five releases, and none is rejected for 
 - **VR.** Not a launch promise. Head tracking is supported (section 8.7).
 - **Winged vehicles and spaceplanes.** Section 14.1 holds the decision. The Space Shuttle is in the simulation team's validation set only to check the models, and it adds no winged vehicles to scope.
 - **Targets beyond the heliopause.** After the coda the campaign continues as open play (section 6.11).
-- **More landable worlds.** Every other body is already present as gravity, light and data (section 11.1).
+- **More landable worlds.** Every other body on the campaign document's list is already present as gravity, light and data (section 11.1).
 
 No store text, trailer or in-game text may present one as coming. A later document must not add scope to prepare for one unless this section changes first.
 
@@ -1490,7 +1493,7 @@ A non-goal is outside the subject of the game. It will not move to section 11.5.
 
 A release is finished when all four conditions hold for the build that ships. Each is one kind of evidence (section 10.3), and no condition stands in for another.
 
-- **Headless campaign (correctness).** An agent completes the campaign from the first static fire to the crossing, through the Procedure interface the player uses (section 10.1).
+- **Headless campaign (correctness).** An agent completes the campaign from the first static fire to the crossing, through the Procedure interface the player uses (section 10.1). That playthrough flies a modest fleet, about 1,200 powered flights in a weekly five-hour run by the architecture team's estimate, and every capstone must be reachable inside that budget.
 - **Acceptance flights (correctness).** Every family, body and reference Procedure in the release passes its acceptance flight, within the tolerances in `docs/simulation/`. Where a real mission exists, the flight reproduces its published figures. Where none exists (families labeled studied or speculative, places nobody has visited), the reference is the published study or science data, checked by an independent team, and the technology status label tells the player which kind of evidence stands behind it (section 10.1). A body that no reference Procedure visits passes by matching published orbit and physical data, without a flight.
 - **Feel list (feel).** The executive producer has played the release's fixed list of moments and signed it (section 10.4).
 - **Newcomer session (teaching).** A session with real first-time players meets targets written down before it ran. The production plan must set each release's targets. They must include several players who play the release's era from start to finish over many sessions, at least one of them without opening the code view. For release 1 they must also include the first two hours of section 3.3.
@@ -1533,7 +1536,7 @@ You say what an engine will do, fire it, and read the gap. Then you change it at
 
 | Hypothesis | Passes if | A failure names |
 |---|---|---|
-| Predicting is fun | At least three quarters of the players move a Call off the plan, or say before a firing what the trace will do, and change something at the Bench and test again without being asked. | The Call and the Line |
+| Predicting is fun | At least three quarters of the players do both without being asked: they predict, by moving a Call off the plan or by saying before a firing what the trace will do, and they change something at the Bench and test again. | The Call and the Line |
 | Diagnosing is fun | At least three quarters name the true cause of a failure within five minutes of it. The true cause is the deepest link in the simulation's event log that the engine's instruments could show, beyond the free component and moment. | The Why trace |
 | Agent-made spectacle passes the executive producer's eye | The executive producer signs off plume, sound and light against the reference sets (sections 9.5 and 9.6). The sets must exist before the gate is judged. | Generated spectacle |
 
@@ -1700,7 +1703,7 @@ Each of these changes the product. The document assumes the answer shown so that
 | 10 | Setting | Our Earth and sky on the real calendar from 1 January 1951, with the history of spaceflight after that date unwritten. No real nations, companies, programs, insignia or living people (sections 9.1 and 9.7). | A fictional or contemporary setting changes the Almanac, the Chronicle and the reference vehicles. |
 | 11 | One agency, no rivals | The player's agency is the only space program in the campaign world (section 9.1). | A rival is a second program to simulate, and it turns the calendar into a race. |
 | 12 | Aircraft | Runway aircraft are not a focus (section 11.3). Winged vehicles and spaceplanes are on the "later, not promised" list (section 11.5). | HELIOPAUSE is billed as an aerospace simulator. If wings are wanted in the five releases, they belong in Era III and add an Article family, a flight regime and Sites. |
-| 13 | The campaign Rules and their defaults | Permanence off, hardware surprises on, navigation errors on, pace standard. Rules may change during a campaign. A change applies from that moment, hardware truth is kept under either setting, and the Chronicle notes each change (section 8.1). | Hardware surprises off by default leaves a first campaign no hidden flaws to find. |
+| 13 | The campaign Rules and their defaults | Permanence off, hardware surprises on, navigation errors on, pace standard. Rules may change during a campaign. A change applies from that moment to every unit and flight, design truth and hardware truth are kept under either setting, and the Chronicle notes each change (section 8.1). | Hardware surprises off by default leaves a first campaign no hidden flaws to find. |
 | 14 | The rewind rule | With Permanence off, the player may rewind a real test or flight, during it or when it ends, to any of its Commit Gates still kept, the last by default: the whole campaign returns to that moment, the rewound time leaves nothing in the Record, and nothing is rerolled, so the same choices give the same result. An accepted loss keeps its data and opens an Inquiry, and with Permanence on there is one continuous save and no rewind (section 5.9). The player keeps what they saw, so a rewind gives foresight of storms and of a unit's flaws. Permanence on is for players who refuse that. | Permanence by default raises the stakes and the cost of any defect in the game itself. |
 | 15 | Light-time delay | It is a Law everywhere and cannot be switched off (section 8.2). | As an option it removes the main reason for Procedures and for crews beyond the Moon. |
 | 16 | Disclosure | The game says openly that it is built by AI and checked against real missions (section 10.6). | Steam requires disclosure of AI-made content in any case. |
@@ -1714,8 +1717,8 @@ Agreed with the simulation team while this document was written. The simulation 
 |---|---|
 | Assists change the work and never the physics | Agreed. Simulation foundations, principle 5. |
 | Technology status labels (flown, ground-tested, studied, speculative), shown to the player | Agreed. Simulation foundations, section 2. |
-| Time warp gives the same outcome at any speed and stops for danger | Agreed. Simulation foundations, section 4. |
-| The campaign starts on 1 January 1951. The solar cycle follows the real record while one exists and is generated from the campaign seed afterwards. An option generates the whole Sun from the seed. | Agreed. Simulation document 08. |
+| Time warp gives the same outcome at any speed, within the tolerances of simulation foundations, section 4.3, and stops for danger | Agreed. Simulation foundations, section 4. |
+| The campaign starts on 1 January 1951. The solar cycle follows the real record while one exists and is generated from the campaign seed afterward. An option generates the whole Sun from the seed. | Agreed. Simulation document 08. |
 | Storms are always generated from the campaign seed, at rates that fit the cycle, so nobody can look up a storm's date (section 6.8) | Agreed. Simulation document 08. |
 | Delegated flights run off the campaign clock with the same equations and draws as watched ones | Agreed. Simulation foundations, section 4.4. |
 | No failure is ever taken from a table. Any delegated flight that would come within 10 percent of a hidden limit runs in full (section 7.3). | Agreed. Simulation foundations, section 4.4. |
@@ -1728,13 +1731,13 @@ Agreed with the simulation team while this document was written. The simulation 
 | The trajectory planner: the player drags a burn and the path and band follow, and offered solutions appear at once and sharpen when chosen (section 5.3) | Agreed as feasible. The simulation team's targets are 50 milliseconds for the path and 250 for the band, estimated from operation counts. The architecture team will measure them. |
 | Navigation errors is a campaign Rule, not Help (section 8.1) | Agreed. Simulation foundations, section 7, and simulation document 05. |
 | No dice at flight time. Chance enters in four places only: when a design is drawn (its design truth, shared by every unit of the design), when a unit is built, when a person joins the Crew, and in the environment, all fixed by the campaign seed. Wear and load decide the rest. | Agreed. Simulation foundations, section 8. |
-| With hardware surprises off, the design gap, unit-to-unit spread and hidden flaws are all zero, every limit sits at its typical published value, and wear still counts (section 8.1) | Agreed. |
-| A predicted value with a band for every displayed quantity, and a cause chain for every failure | Agreed. Simulation document 15. A 90 percent band must contain the real trace 90 percent of the time. |
-| The Long Shot: a chemical escape trajectory with a Jupiter assist, plannable in Era I | In progress. Pioneer 10 is the real reference for the path. It fell silent at about 80 AU, so the Voyagers are the reference for power, communications and reading the boundary (appendix C.5). First results, which the simulation team has not yet reviewed: a probe of Voyager's class crosses 35 to 40 years after launch in 13 of the 23 yearly windows from 1955 to 1980, the windows of 1960 to 1962 and 1972 to 1974 point down the tail and take 63 to 87 years, and a copy of Pioneer 10 runs out of power 10 to 23 years before it arrives. The planner shows the crossing year with its band, and the reference probe is sized with generators of Voyager's type. Probe mass, the ground antenna and final figures to follow. |
+| With hardware surprises off, the design gap, unit-to-unit spread and hidden flaws are all zero, every limit sits at its typical value, and wear still counts (section 8.1) | Agreed. |
+| A predicted value with a band for every displayed quantity, and a cause chain for every failure | Agreed. Simulation document 15. At any moment a 90 percent band must contain the true value on 90 percent of flights. Certification and the alert read wider bands that hold the whole trace (section 5.5). |
+| The Long Shot: a chemical escape trajectory with a Jupiter assist, plannable in Era I | In progress. Pioneer 10 is the real reference for the path. It fell silent at about 80 AU, so the Voyagers are the reference for power, communications and reading the boundary (appendix C.5). First results, which the simulation team has not yet reviewed: a probe of Voyager's class crosses 35 to 40 years after launch in 13 of the 23 launch windows from 1955 to 1980, the windows of 1960 to 1962 and 1972 to 1974 point down the tail and take 63 to 87 years, and a copy of Pioneer 10 runs out of power 10 to 23 years before it arrives. The planner shows the crossing year with its band, and the reference probe is sized with generators of Voyager's type. Probe mass, the ground antenna and final figures to follow. |
 | Remote control by round-trip delay: by hand under about 0.3 seconds, move and wait up to about 3 seconds (which covers the Moon from Earth), approve or abort at planned hold points up to about 2 minutes, and Procedures or nothing beyond (section 5.13) | Agreed. The figures are the simulation team's. |
 | How wide a newly opened family starts (section 6.7) | Agreed. Simulation document 15. The simulation team's starting choices put the uncertainty in thrust at 2 percent for flown technology, 3 for ground-tested, 5 for studied and 10 for speculative. |
-| The two boundaries of the Sun's bubble are ranges that depend on direction and move with the Sun (section 6.1) | Agreed. With the real solar record the model puts Voyager 1's heliopause crossing at 118 AU against the real 121.6, and Voyager 2's at 123 against 119.0. The model's size was set from those crossings, so this is a fit and not a prediction. |
-| The alert on an unattended flight comes only from what the vehicle's own instruments show (section 7.3) | Agreed after the adversarial review. Simulation foundations, section 4.4. The test is the same for every flight, good or bad: a caution, a gate no-go, or a trace outside the band that holds the whole trace on 99 percent of healthy flights. About one healthy flight in a hundred stops the clock for nothing. A failure with no sign stops it when it happens. For an uncrewed vehicle, each moment is when the signal reaches the Console in use. |
+| The two boundaries of the Sun's bubble are ranges that depend on direction and move with the Sun (section 6.1) | Agreed. With the real solar record the model puts Voyager 1's heliopause crossing at 118 AU against the real 121, and Voyager 2's at 123 against the real 119 (appendix C.5). The model's size was set from those crossings, so this is a fit and not a prediction. |
+| The alert on an unattended flight comes only from what the vehicle's own instruments show (section 7.3) | Agreed after the adversarial review. Simulation foundations, section 4.4. The test is the same for every flight, good or bad: a caution, a gate no-go, or a trace outside the band that holds the whole trace on 99 percent of healthy flights. About one healthy flight in a hundred stops the clock for nothing. A failure with no sign stops it when it happens. For an uncrewed vehicle, each moment is when the signal reaches the Console that commands it. |
 | A flight is advanced from a table only when its data would narrow no band by more than about 1 percent of the band's width (section 7.3) | Agreed after the adversarial review. Simulation foundations, section 4.4. The 1 percent is the simulation team's starting value. A new unit's first firing or flight, and any flight the player opens or takes over, runs in full. |
 | A Console where a crew is commands a nearby uncrewed vehicle with the local delay (section 5.13) | Agreed after the adversarial review, with the same delay limits. It needs a working link: line of sight and enough data rate. Simulation document 05. |
 | Design truth across a design change (section 5.6) | Agreed. Simulation document 15. The gap is a smooth function of the design's own numbers, so nearby designs have nearly the same gap: raising an engine's chamber pressure by 10 percent keeps a correlation of 0.98 with the old gap, and raising it by 65 percent keeps 0.61. A different propellant, engine cycle, material or shield type has a gap of its own. A new block's bands start from its nearest tested relative by the same rule, so truth and belief agree. |
@@ -1742,7 +1745,7 @@ Agreed with the simulation team while this document was written. The simulation 
 
 Still open between the two:
 
-1. **The exact statistics behind one-sided certification, and the coverage the player sees.** They are drafted in simulation document 15 and not yet finished (section 5.5).
+1. **The exact statistics behind one-sided certification, and the coverage the player sees.** They are drafted in simulation document 15 and not yet finished (section 5.5). The design asks that the Line draw the band the rules read, and that certification and the alert share one coverage if they can.
 2. **The cost of fleets.** The simulation team's estimate is about 11 seconds of one processor core for each booster-recovery job, and both tables and full runs are needed. It stays an estimate until the architecture team measures it.
 3. **The forecast band for the last Call.** How it is built from the moving boundary and from a probe's earlier reading, and where the boundary lies in directions no probe has crossed (section 6.6).
 
@@ -1757,17 +1760,17 @@ The architecture team has confirmed that it can build to all of the following. S
 | One Procedure interface serves the player's hand, checklists, scripts and the team's own agents, and the game can be played through it without rendering | Agreed |
 | Deterministic replay, and shareable files for Articles, Procedures, Scenarios and replays from the first release | Agreed, with a condition. Re-running a flight from its inputs gives the identical result only on the same version of the simulation. A shared replay carries the recorded flight, which plays on any later version, and the inputs, which re-run exactly on the matching version. |
 | One campaign save that grows across five releases and more than a century of game time, with a bookmark at each capstone (section 6.9) | Agreed, with a condition. Bookmarks carry forward, but a vehicle in mid-flight continues under the new version's physics. The design must not promise that a continued flight ends exactly as it would have in the older version. |
-| Rewind to a Commit Gate, and ordinary saves with Permanence off (section 5.9) | Agreed, with a condition. The game keeps a limited number of gates, about 24 by default, and the flight's page shows which. The middle gates of delegated flights go first. The starting gate of every flight in progress and every gate of the flight the player is on are always kept. |
+| Rewind to a Commit Gate, and ordinary saves with Permanence off (section 5.9) | Agreed, with a condition. The game keeps a limited number of gates, about 24 by default, and the flight's entry on the Manifest shows which. The middle gates of delegated flights go first, and no gate of the flight the player is on is dropped. The design adds that the starting gate of every flight in progress is always kept, outside that number. The architecture team has still to confirm this. |
 | The same choices give the same result (section 5.9) | Agreed, within one version of the game. |
 | After a rewind, designs and Procedure text written since the gate survive as drafts at the Bench, with no Heritage, Envelope or certification | Agreed |
-| With Permanence on, a bookmark opens only as a new campaign | Agreed. Its Chronicle says where it started. |
+| With Permanence on, a bookmark opens only as a new campaign | Agreed. Its Chronicle says where it started. The design adds that it takes a new seed for everything drawn after the bookmark's date, as a campaign started from a reference bookmark does (section 6.9). |
 | A headless playthrough of every release, which also makes the reference bookmarks (sections 6.9 and 10.1) | Agreed, with a condition. The playthrough flies a modest fleet: about 1,200 powered flights in a weekly five-hour run, by the architecture team's estimate. The campaign document must keep every capstone reachable inside that budget. |
 | Planned burns in the Procedure language (section 5.3) | Agreed. The language has two forms, burn by a set amount and burn toward an aim point (architecture document 05), and the sentence view must say each plainly. |
 | A certified Procedure stays certified when a new version changes its result. Its bands are recomputed, and the player is told if a margin has gone negative. | Agreed |
 | No multiplayer and no live language model in the shipped game | Agreed |
 | Mouse and keyboard and gamepad first; sticks, throttles and head tracking supported; VR not promised | Agreed |
 
-Nothing is open between the two at this version. Two figures are still to be measured by the architecture team: the planner's speed (section 14.2) and the cost of fleets.
+One item is open between the two at this version: whether the starting gate of every flight in progress can always be kept, outside the limited number (section 5.9). Two figures are still to be measured by the architecture team: the planner's speed (section 14.2) and the cost of fleets.
 
 ### 14.4 For the later design documents
 
@@ -1825,18 +1828,18 @@ One entry per canonical term, in alphabetical order that ignores a leading "the"
 | **Article** | Noun. Anything engineered. Parametric, generated from its definition, with families, blocks and serial numbers. An Article may be built from other Articles. | 2.3 |
 | **Atlas** | Part of the Record: what the agency knows about the worlds, the Sun and the weather. Forecasts come from it. | 2.3 |
 | **Attention Point** | A moment that needs the player. Run Ahead stops the clock there. | 5.14 |
-| **band** | The uncertainty of a prediction. New information narrows it. | 5.5 |
+| **band** | The uncertainty of a prediction. New information narrows it. On a trace, the band the Line draws and the rules read is the wide one that holds the whole trace. | 5.5 |
 | **Bench** | Place. Where the player designs Articles and Procedures. | 2.5 |
 | **block** | A design revision of an Article. It keeps Heritage on the subsystems the change did not touch. | 2.3 |
-| **bookmark** | A saved point the game keeps at each capstone. Each release also ships a reference bookmark for every earlier era, so a player can start at any installed era. With Permanence on, a bookmark opens only as a new campaign. | 6.9 |
+| **bookmark** | A saved point the game keeps at each capstone. Each release also ships a reference bookmark for every earlier era, so a player can start at any installed era. With Permanence on, a bookmark opens only as a new campaign with a new seed for what comes after. | 6.9 |
 | **boundary** | One of six thresholds on the journey outward, each removing one protection. Five are physical places, and the player's own attention is not. | 6.1 |
 | **the Call** | The player's one explicit prediction, made on the world itself at a first or a Commit Gate. The plan is the default Call. | 5.4 |
 | **capacity** | What the agency has, which can be lost and rebuilt: workforce, Sites, built Articles, stores and Crew qualifications. Never called progress. | 2.3 |
 | **capstone** | Each era's gating achievement: the prerequisite in the Record for the next era's Studies. Dates do not gate eras. | 6.9 |
-| **certified** | A Procedure is certified on an Article block for an Envelope. A flight certifies it when it succeeded and reality was no worse than the bad edge of the band on any quantity a limit depends on. A certification is never withdrawn. | 5.11 |
+| **certified** | A Procedure is certified on an Article block for an Envelope. A flight certifies it when it succeeded, passed no gate on an override, and reality was no worse than the bad edge of the band on any quantity a limit depends on. A certification is never withdrawn. | 5.11 |
 | **Checkride** | Help. A test in the Simulator that removes teaching and grants nothing. | 8.6 |
 | **Chronicle** | Part of the Record: what the program has done, written as it happens. | 2.3 |
-| **clean** | Said of a flight or test that succeeded with reality no worse than the bad edge of the band on any quantity a limit depends on. A clean flight certifies. | 5.11 |
+| **clean** | Said of a flight or test that succeeded and passed no gate on an override, with reality no worse than the bad edge of the band on any quantity a limit depends on. A clean flight certifies. | 5.11 |
 | **Commit** | The one verb. The player makes what they predicted irreversible. | 2.4 |
 | **Commit Gate** | A go/no-go point with gate limits set beforehand. A shipped Procedure arrives with them set, and the player may change them. A stand test has one to three, and an ascent or a descent three to seven. | 5.7 |
 | **Commitment** | A dated goal the player publishes, which is a Commit. Keeping it grows the Earth-side workforce, and missing it shrinks it toward a floor. | 7.4 |
@@ -1848,14 +1851,15 @@ One entry per canonical term, in alphabetical order that ignores a leading "the"
 | **Envelope** | The conditions under which an Article block, or a Procedure on an Article block, has been demonstrated. A Procedure's Envelope records the block, whether a crew was aboard, and every condition its bands depend on. Bands are narrow inside it and wide outside, and it widens only by demonstration. | 5.5, 7.3 |
 | **era** | One of five campaign stages: Fire, Moon, Cadence, Worlds, Heliopause. Each asks one question. | 6 |
 | **family** | A parametric set of design rules for Articles, not a list of parts. | 2.3 |
-| **first** | Any test or flight that no certified Procedure covers, even with a waiver. The first flight of a Procedure with a crew aboard is one, and so is a flight inside the Envelope whose worst case no longer clears every limit. A first runs only on the player's own Commit. | 5.11 |
-| **flight** | Any Procedure run for real, from a stand firing to a supply route. A long mission is several Procedures run in turn, and each is judged on its own part. | 5.11, 7.3 |
+| **first** | Any test or flight that no certified Procedure covers, even with a waiver. The first flight of a Procedure with a crew aboard is one, and so is a flight inside the Envelope whose worst case no longer clears every limit on the Margin Sheet. A first runs only on the player's own Commit. | 5.11 |
+| **flight** | A Procedure run for real. In the delegation contract (section 7.3) the word also covers a stand test and a supply route. A long mission is several Procedures run in turn, and each is judged on its own part. | 5.11, 7.3 |
 | **Free Flight** | A sandbox on any date with everything unlocked. Its Record never enters a campaign. | 11.2 |
 | **gap** | The difference between a prediction and what happened. The player traces it to a physical cause. | 5.3 |
 | **hand-over** | The step at which a certified Procedure becomes delegated. Any Procedure can be handed over, not only a flight. | 5.12 |
 | **hardware truth** | Each unit's true strength and flaws, fixed when it is built and never rerolled. It includes the unit's hidden limits. | 5.6 |
 | **Help** | The list of assists. Each changes the work, never the outcome, at any time with no penalty. | 8.1 |
 | **Heritage** | Part of the Record: what the agency knows about its hardware and Procedures, including every Envelope. | 2.3 |
+| **hold point** | A Commit Gate that a Procedure places where the vehicle can wait. It does not go by itself, so a Console up to about 2 minutes away by round trip can approve or abort there. | 5.7, 5.13 |
 | **Inquiry** | Part of the Record: why a thing failed. It opens when the player accepts a loss. By default it closes when they accept a finding and Commit to a corrective action. | 2.3, 7.6 |
 | **Last Good Moment** | The last moment at which a different action, among those the flight itself offered, could still have avoided the outcome. The Why trace marks it. | 5.10 |
 | **Laws** | The list of things that never change, such as true scale and light-time delay. | 8.1 |
@@ -1864,7 +1868,7 @@ One entry per canonical term, in alphabetical order that ignores a leading "the"
 | **the Line** | The predicted trace, with its band, that every instrument draws beside the live one. | 5.3 |
 | **the Long Shot** | The small probe launched on an escape trajectory as Era I's finale. It has no private rules and can go silent or be lost. | 6.10 |
 | **lucky escape** | A flight that was worse than the predicted worst case and survived anyway. It does not certify, and it widens the band. | 5.11 |
-| **Manifest** | Place. Where the player schedules Sites, Crew, windows and the clock. | 2.5 |
+| **Manifest** | Place. Where the player schedules Sites, Crew, windows and the clock, and founds and expands Sites. | 2.5 |
 | **Margin Sheet** | The one sheet every Article has: mass, propellant, power, heat, consumables, dose, wear. Each line carries the limit the design sets for it. | 2.3 |
 | **one-seat rule** | The player can fly one thing at a time, and everything else runs on Procedures. Nothing forbids two firsts from overlapping. | 5.12 |
 | **Permanence** | Rule, off by default. On, it leaves one continuous save and no rewind. | 8.1 |
@@ -1881,7 +1885,7 @@ One entry per canonical term, in alphabetical order that ignores a leading "the"
 | **Scenario** | A saved starting situation made of the five nouns. It is not a noun. | 2.2 |
 | **serial number** | One built unit of an Article, with its own hardware truth, wear and biography. | 2.3 |
 | **the Simulator** | Free, unlimited rehearsal that runs on what the agency believes, with a different random seed. | 5.8 |
-| **Site** | Noun. A place where Articles are put to work: its own facilities, and the stores, throughput, queue and workforce around them. | 2.3 |
+| **Site** | Noun. A place where Articles are put to work: its own fixed works, and the stores, throughput, queue and workforce around them. | 2.3 |
 | **standing orders** | A Procedure left with a vehicle or crew too far away for timely commands or help. | 2.3 |
 | **Study** | Workforce time, with prerequisites in the Record, that opens a family, or a technology within one, for design, with wide bands. | 6.7 |
 | **Take the Seat** | The player goes to where a crew is, aboard any crewed vehicle or at a Site with named Crew, at any moment, and acts through a named Crew member. | 5.13 |
@@ -1953,7 +1957,7 @@ Six concepts came first: A (engineer), B (pilot), C (house), D (director), E (ne
 | 5 | No term, gauge or equation shown before its problem, as a hard rule | E | It cannot coexist with a Console that exposes every switch, or with veterans who want Raw data. | Feel it, then see it, then number it is the default layering, never a gate (section 8.4). |
 | 6 | Cause chains built only from the player's own instruments, or written as free prose | A, E | To a newcomer a blank is an unexplained explosion. One confident false explanation destroys trust. | The failed component and the moment are always free. Wording is templated from the event log (section 5.10). |
 | 7 | No stand-in of any kind for vehicles nobody is watching | A | It guarantees a performance wall or a broken pillar when the player owns the most machines. | The delegation contract, under which no failure is ever taken from a table (section 7.3). Stand-ins with private rules stay ruled out (section 2.1). |
-| 8 | Parameter ranges that open only as far as test data | F | It is a tech tree in disguise. Split: one judge wanted to adopt it. | Any design may be drawn in an open family. Outside the Envelope its bands are wide (sections 5.5 and 6.7). |
+| 8 | Parameter ranges that open only as far as test data | F | It is a tech tree in disguise. Split: one judge wanted to adopt it. | Any design may be drawn inside what a Study has opened. Outside the Envelope its bands are wide (sections 5.5 and 6.7). |
 | 9 | Reliability as a number, or delegated outcomes drawn from a reliability record | C, D | A per-flight chance of success is a die, however it is worded. | No chance of success is shown for any part or flight, and no random failure rate is applied. Chance enters in four places only (section 5.6). |
 | 10 | The Manifest as the first screen | D | It is the wrong first screen for three of the four player types. | It appears at the first hand-over as a short schedule, and grows with the second simultaneous obligation (section 6.2). |
 | 11 | The crossing date as the only score, and a "ghost" that judges the player's dates against real ones | C, D | Both push players to rush and to skip tests and side goals. | No score. Real dates of real firsts appear only on the Almanac, an optional page (section 6.8). |
@@ -1965,7 +1969,7 @@ Six concepts came first: A (engineer), B (pilot), C (house), D (director), E (ne
 | 17 | Seven eras, with the outer planets as their own | C | With the rest of C's plan it cannot be shipped. The outer planets' new problem is mostly dimmer sunlight. | Five eras. The outer planets fold into Era V (section 6.6). |
 | 18 | A first slice with orbit, a station or a booster landing | A, C, D, E, F | With everything in one slice, a failure does not say which idea failed. | "Stand to Splashdown", suborbital, in three gates (section 12). |
 | 19 | Veterans whose experience widens an Envelope | D; editors' review | It widens an Envelope without a demonstration, against the definition. One judge had adopted it. | An Envelope widens only by demonstration. A veteran at a Console or in command of a Site widens none (sections 5.5 and 7.6). |
-| 20 | A change to a Rule that applies only to units built afterward | Adversarial review | It leaves a mixed fleet whose units obey different rules, and the Chronicle's line about the change no longer says what the campaign is. | A change applies from that moment to every unit, and hardware truth is kept under either setting (section 8.1). |
+| 20 | A change to a Rule that applies only to units built afterward | Adversarial review | It leaves a mixed fleet whose units obey different rules, and the Chronicle's line about the change no longer says what the campaign is. | A change applies from that moment to every unit and flight, and design truth and hardware truth are kept under either setting (section 8.1). |
 
 ## Appendix C. Reference facts
 
@@ -2034,12 +2038,12 @@ A flown example: the Juno orbiter's solar arrays could make about 14 kW at Earth
 | Shielding | The heliosphere keeps out more than 70% of cosmic-ray radiation | [NASA](https://www.nasa.gov/solar-system/voyager-2-illuminates-boundary-of-interstellar-space/) | verified |
 | Direction of each crossing | Voyager 1 left close to the front of the heliosphere, relative to the bubble's movement through space. Voyager 2 left closer to the flank. | [NASA](https://www.nasa.gov/solar-system/voyager-2-illuminates-boundary-of-interstellar-space/) | verified |
 | The only craft outside | Voyager 1 and Voyager 2 are the only spacecraft to have operated outside the heliosphere. | [NASA](https://science.nasa.gov/mission/voyager/interstellar-mission) | verified |
-| Pioneer 10's last signal | Received on 23 January 2003, from about 80 AU (12.2 billion km) from Earth. Its radioisotope generators had decayed too far to power the transmitter. Its launch mass was 258 kg. | [NASA](https://science.nasa.gov/mission/pioneer-10), [Wikipedia](https://en.wikipedia.org/wiki/Pioneer_10) | verified |
+| Pioneer 10's last signal | Received on 23 January 2003, when the probe was about 80 AU (12.2 billion km) from Earth. Its radioisotope generators had decayed too far to power the transmitter. Its launch mass was 258 kg. | [NASA](https://science.nasa.gov/mission/pioneer-10), [Wikipedia](https://en.wikipedia.org/wiki/Pioneer_10) | verified |
 | One light-day from Earth | Voyager 1 on 18 November 2026, at 25.9 billion km and about 61,000 km/h, which is about 3.6 AU a year (computed) | [JPL](https://www.jpl.nasa.gov/news/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/) | verified |
 
 ### C.6 Real firsts
 
-The Flight column identifies the real flight so the row can be checked. The Almanac may name it as a plain citation (section 9.7). It is not used anywhere else in the campaign. The first two rows predate the campaign's start date (section 6.8).
+The Flight column identifies the real flight so the row can be checked. The Almanac, the validation page and the credits may name it as a plain citation (section 9.7). It is not game content anywhere else. The first two rows predate the campaign's start date (section 6.8).
 
 | First | Date (UTC) | Flight | Source | Status |
 |---|---|---|---|---|
