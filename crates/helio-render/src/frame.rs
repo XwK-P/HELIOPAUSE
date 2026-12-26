@@ -70,7 +70,8 @@ pub struct FrameUniform {
     pub fog_color: Vec3,
     pub spare: f32,
     pub bucket_exit: Vec3,
-    pub spare2: f32,
+    /// Angle one pixel covers, radians.
+    pub pixel_angle: f32,
     pub emitters: [EmitterUniform; MAX_EMITTERS],
     pub lamps: [LampUniform; MAX_LAMPS],
 }

@@ -18,7 +18,7 @@ fn evaluate_material(id: u32, seed: u32, position: vec3f, uv: vec2f, normal: vec
     s.wet = 0.0;
     let grime = fbm2(uv * 1.3 + f32(seed) * 7.1, 4, seed);
     switch id {
-        case 0u: { s.albedo = vec3f(0.32, 0.31, 0.29) * (0.7 + 0.5 * grime); s.roughness = 0.8; }
+        case 0u: { let w = smoothstep(0.45, 0.6, fbm2(position.xz * 0.35, 4, 5u)); s.albedo = vec3f(0.32, 0.31, 0.29) * (0.7 + 0.5 * grime) * mix(1.0, 0.45, w); s.roughness = mix(0.7, 0.12, w); s.wet = w; s.normal = normalize(normal + vec3f(noise2(position.xz * 9.0, 8u) - 0.5, 0.0, noise2(position.xz * 9.0, 9u) - 0.5) * 0.03); }
         case 1u: { s.albedo = vec3f(0.17, 0.14, 0.11) * (0.6 + 0.8 * fbm2(position.xz * 0.6, 5, 3u)); s.roughness = 0.95; }
         case 2u: { s.albedo = vec3f(0.42, 0.43, 0.42) * (0.75 + 0.4 * grime); s.roughness = 0.5; }
         case 3u: { s.albedo = vec3f(0.55, 0.54, 0.52); s.roughness = 0.35; s.metallic = 1.0; }

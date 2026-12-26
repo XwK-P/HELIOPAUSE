@@ -115,7 +115,7 @@ fn settled(histogram: &[u32]) -> Option<f32> {
 }
 
 /// Exposure for the darkest night: starlit ground is just visible.
-const BRIGHTEST_EXPOSURE: f32 = 6.0;
+const BRIGHTEST_EXPOSURE: f32 = 45.0;
 
 /// How the eye follows: quickly toward brighter, slowly back to the dark (direction sheet, 4.8).
 #[derive(Clone, Copy, Debug, Default)]

@@ -57,7 +57,7 @@ struct Frame {
     fog_color: vec3f,
     spare: f32,
     bucket_exit: vec3f,          // center of the opening the turned exhaust leaves through
-    spare2: f32,
+    pixel_angle: f32,            // angle one pixel covers, radians
     emitters: array<Emitter, 16>,
     lamps: array<Lamp, 8>,
 }

@@ -74,7 +74,7 @@ fn turned_light(place: Vec3, in_bucket: bool, chamber: f32) -> Vec3 {
     let wide = (0.38 + 0.24 * along).min(1.9);
     // The sheet's cross-section: a bell across its thickness, a flat top across its width.
     let area = thick * (std::f32::consts::PI / 1.2).sqrt() * wide * 1.81;
-    let hot = (-past / 3.6).exp() * (0.80 - 0.035 * past).max(0.0);
+    let hot = (-past / 3.2).exp() * (0.80 - 0.075 * past).max(0.0);
     let tint = Vec3::new(1.95, 0.60, 0.03).lerp(Vec3::new(1.45, 0.88, 0.26), hot.clamp(0.0, 1.0));
     tint * (TURNED_GLOW * chamber * hot * (0.25 + 0.7 * hot) * 0.6 * area * stretch)
 }

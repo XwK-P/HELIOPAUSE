@@ -8,7 +8,7 @@
 //!include plume
 
 const JET_STEPS: u32 = 48u;
-const TURNED_STEPS: u32 = 40u;
+const TURNED_STEPS: u32 = 48u;
 
 // Where a ray is inside a box: entry and exit distance.
 fn box_span(o: vec3f, d: vec3f, low: vec3f, high: vec3f) -> vec2f {
@@ -50,7 +50,7 @@ fn plume_fs(in: Fullscreen) -> @location(0) vec4f {
     let jet_low = vec3f(frame.nozzle.x - reach, frame.impact.y, frame.nozzle.z - reach);
     let jet_high = vec3f(frame.nozzle.x + reach, frame.nozzle.y + 0.4, frame.nozzle.z + reach);
     var jet = box_span(o, d, jet_low, jet_high);
-    var turned = box_span(o, d, vec3f(frame.impact.x - 0.6, 0.0, -2.1), vec3f(frame.bucket_exit.x + 13.0, frame.impact.y + 1.6, 2.1));
+    var turned = box_span(o, d, vec3f(frame.impact.x - 0.6, -0.2, -2.3), vec3f(frame.bucket_exit.x + 17.0, frame.impact.y + 2.6, 2.3));
     jet.y = min(jet.y, end);
     turned.y = min(turned.y, end);
     let a = march(o, d, jet, JET_STEPS, noise.x, false);

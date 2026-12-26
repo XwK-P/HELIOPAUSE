@@ -5,6 +5,7 @@ pub mod gbuffer;
 pub mod glare;
 pub mod lighting;
 pub mod meter;
+pub mod mirror;
 pub mod output;
 pub mod plume;
 pub mod shadows;

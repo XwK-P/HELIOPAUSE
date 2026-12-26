@@ -12,7 +12,7 @@ pub mod scene;
 mod shaders;
 mod view;
 
-use glam::{Vec2, Vec3};
+use glam::{Mat4, Vec2, Vec3};
 use helio_packets::Plume;
 use helio_seen::Seen;
 use helio_shape::{EngineShape, StandLayout};
@@ -61,6 +61,8 @@ pub struct Renderer {
     frame: FrameUniform,
     frame_buffer: Buffer,
     frame_group: BindGroup,
+    mirror_buffer: Buffer,
+    mirror_group: BindGroup,
     passes: Passes,
     view: View,
     eye: Adaptation,
@@ -73,10 +75,13 @@ impl Renderer {
         let scene = Scene::new(&gpu, site.layout, site.engine);
         let frame = FrameUniform::default();
         let frame_buffer = gpu.uniform("frame", &frame);
-        let (frame_layout, frame_group) = frame_binding(&gpu, &frame_buffer);
+        let mirror_buffer = gpu.uniform("mirrored frame", &frame);
+        let shared = Shared::new(&gpu);
+        let (frame_layout, frame_group) = shared.bind(&gpu, &frame_buffer);
+        let (_, mirror_group) = shared.bind(&gpu, &mirror_buffer);
         let passes = Passes::new(&gpu, &frame_layout, &scene, &site, quality, output_format);
         let view = View::new(&gpu, &passes, size);
-        Renderer { exposure: Exposure::Eye(0.0), gpu, scene, frame, frame_buffer, frame_group, passes, view, eye: Adaptation::default() }
+        Renderer { exposure: Exposure::Eye(0.0), gpu, scene, frame, frame_buffer, frame_group, mirror_buffer, mirror_group, passes, view, eye: Adaptation::default() }
     }
 
     pub fn resize(&mut self, size: [u32; 2]) {
@@ -137,14 +142,14 @@ impl Renderer {
     /// Records one picture into `target`.
     pub fn draw(&mut self, encoder: &mut CommandEncoder, camera: &Camera, target: &TextureView) {
         self.aim(camera);
-        self.view.draw(encoder, &mut self.passes, &self.frame_group, &self.scene, self.frame.index as usize % 2, target);
+        self.view.draw(encoder, &mut self.passes, &self.frame_group, &self.mirror_group, &self.scene, self.frame.index as usize % 2, target);
     }
 
     fn aim(&mut self, camera: &Camera) {
         let f = &mut self.frame;
         let size = Vec2::new(self.view.size[0] as f32, self.view.size[1] as f32);
         let eye = camera.position.as_vec3();
-        let view = glam::Mat4::look_at_rh(eye, camera.target.as_vec3(), Vec3::Y);
+        let view = Mat4::look_at_rh(eye, camera.target.as_vec3(), Vec3::Y);
         let aspect = size.x / size.y;
         f.index += 1;
         f.jitter = halton(f.index % 16) * 2.0 / size;
@@ -154,25 +159,61 @@ impl Renderer {
         f.inv_view_proj = f.view_proj.inverse();
         f.camera = eye;
         f.size = size;
+        f.pixel_angle = camera.fov / size.y;
         self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(f));
+        self.gpu.queue.write_buffer(&self.mirror_buffer, 0, bytemuck::bytes_of(&mirrored(f)));
     }
 }
 
-/// Group 0 of every pass: the frame, three samplers and the noise tile.
-fn frame_binding(gpu: &Gpu, buffer: &Buffer) -> (BindGroupLayout, BindGroup) {
-    let sampler = |filter, address| gpu.device.create_sampler(&SamplerDescriptor {
-        mag_filter: filter, min_filter: filter,
-        address_mode_u: address, address_mode_v: address, address_mode_w: address, ..Default::default()
-    });
-    let clamp = sampler(FilterMode::Linear, AddressMode::ClampToEdge);
-    let repeat = sampler(FilterMode::Linear, AddressMode::Repeat);
-    let nearest = sampler(FilterMode::Nearest, AddressMode::ClampToEdge);
-    let n = blue_noise::SIZE as u32;
-    let noise = gpu.texture("blue noise", [n, n, 1], TextureDimension::D2, TextureFormat::Rgba8Unorm, TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST, 1);
-    gpu.upload(&noise, 0, &blue_noise::rgba8(), n * 4);
-    let noise = noise.create_view(&Default::default());
-    let binds = [Bind::Uniform(buffer), Bind::Sampler(&clamp), Bind::Sampler(&repeat), Bind::Sampler(&nearest), Bind::Tex(&noise, TextureViewDimension::D2)];
-    let layout = gpu.layout("frame", ShaderStages::VERTEX_FRAGMENT | ShaderStages::COMPUTE, &binds);
-    let group = gpu.bind("frame", &layout, &binds);
-    (layout, group)
+/// The same frame as seen from below the ground, at half size.
+fn mirrored(f: &FrameUniform) -> FrameUniform {
+    let flip = Mat4::from_scale(Vec3::new(1.0, -1.0, 1.0));
+    let view_proj = f.view_proj * flip;
+    FrameUniform {
+        view_proj,
+        inv_view_proj: view_proj.inverse(),
+        view_proj_steady: f.view_proj_steady * flip,
+        prev_view_proj: f.prev_view_proj * flip,
+        camera: f.camera * Vec3::new(1.0, -1.0, 1.0),
+        size: (f.size * 0.5).ceil(),
+        pixel_angle: f.pixel_angle * 2.0,
+        mirror: 1.0,
+        ..*f
+    }
+}
+
+/// What group 0 of every pass holds besides the frame: three samplers and the noise tile.
+struct Shared {
+    clamp: Sampler,
+    repeat: Sampler,
+    nearest: Sampler,
+    noise: TextureView,
+}
+
+impl Shared {
+    fn new(gpu: &Gpu) -> Shared {
+        let sampler = |filter, address| gpu.device.create_sampler(&SamplerDescriptor {
+            mag_filter: filter, min_filter: filter,
+            address_mode_u: address, address_mode_v: address, address_mode_w: address, ..Default::default()
+        });
+        let n = blue_noise::SIZE as u32;
+        let noise = gpu.texture("blue noise", [n, n, 1], TextureDimension::D2, TextureFormat::Rgba8Unorm, TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST, 1);
+        gpu.upload(&noise, 0, &blue_noise::rgba8(), n * 4);
+        Shared {
+            clamp: sampler(FilterMode::Linear, AddressMode::ClampToEdge),
+            repeat: sampler(FilterMode::Linear, AddressMode::Repeat),
+            nearest: sampler(FilterMode::Nearest, AddressMode::ClampToEdge),
+            noise: noise.create_view(&Default::default()),
+        }
+    }
+
+    fn bind(&self, gpu: &Gpu, frame: &Buffer) -> (BindGroupLayout, BindGroup) {
+        let binds = [
+            Bind::Uniform(frame), Bind::Sampler(&self.clamp), Bind::Sampler(&self.repeat), Bind::Sampler(&self.nearest),
+            Bind::Tex(&self.noise, TextureViewDimension::D2),
+        ];
+        let layout = gpu.layout("frame", ShaderStages::VERTEX_FRAGMENT | ShaderStages::COMPUTE, &binds);
+        let group = gpu.bind("frame", &layout, &binds);
+        (layout, group)
+    }
 }
