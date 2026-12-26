@@ -91,9 +91,11 @@ def overlap(a, b):
     return a == b or a.startswith(b + "/") or b.startswith(a + "/")
 
 
-def tech_checks():
-    """Every acceptance check in docs/tech, with the stage it is first due, where a document says so."""
+def document_checks():
+    """Every acceptance check in docs/tech and docs/direction, with the stage it is first due, where a document says so."""
     found = {}
+    for f in sorted((REPO / "docs/direction").rglob("*.md")):
+        found.update(dict.fromkeys(re.findall(r"^\| ((?:ART|AUD|IFC)-\d+) \| ", f.read_text(), re.M)))
     for f in sorted((REPO / "docs/tech").glob("0*.md")):
         for line in f.read_text().splitlines():
             m = re.match(r"\| ((?:ARC|RUN|REN|SAV|PRC|CON|TST|PLT)-\d+) \| ([^|]*)", line)
@@ -190,7 +192,7 @@ def verify(data, pk):
                 if j not in ("release/saves",)]
 
     # Every acceptance check has one owner, at the milestone its document names.
-    due = tech_checks()
+    due = document_checks()
     owner = collections.defaultdict(list)
     for i, p in pk.items():
         for c in p.get("checks", []):
@@ -202,7 +204,7 @@ def verify(data, pk):
             bad.append(f"{c} has {len(owner[c])} owners: {owner[c]}")
         elif st and owner[c][0] != "later" and owner[c][0].split("/")[0] != st:
             bad.append(f"{c} is due at {st} but {owner[c][0]} owns it")
-    bad += [f"{c} is not in docs/tech" for c in owner if c not in due]
+    bad += [f"{c} is not in docs/tech or docs/direction" for c in owner if c not in due]
 
     # Every simulation model is built once, or left for a later release.
     where = collections.defaultdict(list)

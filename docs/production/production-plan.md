@@ -104,6 +104,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 **What a thread's brief contains.** The package's entry from [work-packages.md](work-packages.md), the documents it must follow, the checks it must turn to passing, and these standing rules:
 
 - Change only the paths the package owns. If you need another path, ask the technical director for an interface change.
+- Settle the open points that other documents hand to yours. The art, audio and interface directions list theirs in their last section.
 - Work in steps that merge within two days, and push unfinished work to your branch at every step.
 - You never write or edit the test that accepts your code. Tests come from a test-author package, which is merged before your package starts.
 - A change to a protected path (tests, reference data, baselines, build rules) goes in a pull request of its own, which the technical director merges.
