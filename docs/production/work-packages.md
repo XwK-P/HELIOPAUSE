@@ -266,6 +266,7 @@ One panel whose needles and switch act only through commands (X-05, picture half
 - builder, interface, size S
 - Starts after: [ground/test-rules](#groundtest-rules), [ground/probe-tests](#groundprobe-tests), [ground/night-engine](#groundnight-engine)
 - Owns: `crates/helio-command`, `crates/helio-view`, `crates/helio-ui-console`
+- Must turn to passing: CON-20 to 22
 
 <a id="groundwindows-benchmark"></a>**Measure the scene on Windows** (`ground/windows-benchmark`)
 

@@ -66,7 +66,7 @@ struct Element {
 2. Profiles are built-in generators with named arguments: `bell` (throat and exit diameter, length percent), `chamber` (throat diameter, contraction ratio, length), `dome` (diameter, aspect), `ogive`, `cone`, `polyline`.
 3. Wall thickness is always a field: a number, or an expression of pressure, radius and the material's allowable stress. `sim-structure` judges the result against true loads and never sizes geometry.
 
-**Consoles.** `layout_console` takes the channels of a whole vehicle. A channel is one commandable or measured quantity with an address such as `engine[3].chamber_pc`, shared with Commands and Procedures ([05-procedures-and-mods.md](05-procedures-and-mods.md)). The generator groups channels by system, picks an instrument by channel type (guarded switch, gauge, tape, annunciator), places by criticality, and folds identical units into one bank. Player edits are an overlay keyed by instrument id, re-applied after regeneration; an edit whose channel has gone is reported.
+**Consoles.** `layout_console` takes the channels of a whole vehicle. A channel is one commandable or measured quantity with an address such as `engine[3].chamber_pc`, shared with Commands and Procedures ([05-procedures-and-mods.md](05-procedures-and-mods.md)). The generator groups channels by system, picks an instrument by channel type (guarded switch, gauge, tape, annunciator), places by criticality, and folds identical units into one bank. Player edits are an overlay keyed by instrument id, re-applied after regeneration; an edit whose channel has gone is reported. The lever of a switch shows the ordered position. The view changes it as soon as `apply` takes the command, also while the clock is paused, and changes it back if the command is refused. What the craft itself reports is shown by the reading beside the switch.
 
 ## 3. Making generated hardware read as real
 
@@ -267,6 +267,9 @@ Calibration: render each reference Article with seeded defects (missing bolt cir
 | CON-17 | Every seeded defect exceeds its asset's image threshold and no harmless change does. |
 | CON-18 | Terrain at each surveyed reference point is within 5 m of its surveyed ellipsoid height, and no ocean point lacks data. |
 | CON-19 | At each text size and in high contrast, consoles for every reference Article and for the parameter extremes of CON-03 keep CON-08, show predicted trace, live trace and band apart in grayscale, and need no two inputs held together. |
+| CON-20 | A gauge read off its own lines, by where the needle, the plan pointer and the band's edges stand among the ticks, gives the values of the view to within 0.5% of the scale. Beyond an end of the scale the needle rests at that end, and the drawing differs from that of a reading at the end itself. Without a reading there is no needle, and the plan and its band stay. |
+| CON-21 | Throwing a switch that has no guard, or whose guard is up, sends one command with the switch's address and the position it was thrown to. Nothing else sends one. No input moves a needle or a lever: only a new view does. |
+| CON-22 | What a panel of gauges and switches draws follows from the last view, its size and settings, which guards are up and where the focus is, and from nothing else. After 10,000 random inputs and views, a panel built anew from those draws exactly the same. |
 
 ## Open questions
 

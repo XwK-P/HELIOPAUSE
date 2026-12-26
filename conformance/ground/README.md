@@ -1,0 +1,181 @@
+# Tests of the 120 AU probe and the first console panel
+
+These tests were written before the code, by someone who doesn't write the code. They use no function of the game. They run two programs, talk to them in lines of JSON, and report what they measure. The limits are in the [register](../register/ground), as for every check.
+
+- **The probe** is `helio drive` and `helio run`. It proves the clock, the planets, the coasting integrator, the search for events and the hash.
+- **The panel** is an example program of `helio-ui-console`. It proves that needles and switches act only through views and commands.
+
+This page is the only description of what the two programs must understand and answer. If it is unclear or wrong, ask the test author. Builders may not change it.
+
+## How a program talks
+
+- It is started through Cargo. Its standard output carries nothing but lines of JSON, each sent at once.
+- Its first line names the protocol: `{"protocol":"helio.drive.1"}` or `{"protocol":"helio.panel.1"}`.
+- Then it reads one JSON object per line. The key `do` names the request. Each request gets exactly one line in answer, in order.
+- A request that can't be carried out gets `{"error":"<one sentence>"}`, changes nothing, and the program goes on. That includes an unknown request, an unknown name and a key it doesn't know.
+- When the input ends, the program ends with exit code 0.
+- A test waits at most two minutes for an answer.
+
+**Numbers.** A time is a whole number of 100 ns ticks of TDB since J2000, as `SimTime`. Everything else is in SI: meters, meters per second, kilograms. Vectors are lists of three numbers along the ICRF axes. A number is written with as many digits as give the same `f64` back.
+
+## The probe: `helio drive`
+
+```
+cargo run --quiet --locked --package helio -- drive <scenario file>
+```
+
+`helio` finds its planet positions by itself. They must come with the repository, because these tests also run where nobody has fetched anything.
+
+### The scenario
+
+```toml
+start = -5995728000000000       # ticks, or a date in UTC as text: "1981-01-01T00:00:00Z"
+
+[craft]
+name        = "probe"
+mass        = 822.0             # kg
+sunlit_area = 10.0              # m². The craft is a sphere to sunlight, with C_r = 1.3 (ORB-M5). 0 for none
+about       = "sun"             # r and v are measured from the center of this body, or from the "barycenter"
+r           = [0.0, 0.0, 0.0]
+v           = [0.0, 0.0, 0.0]
+targets     = ["rock"]          # may be left out. Closest approaches are found to these bodies
+
+[[body]]                        # may be left out, and usually is
+name   = "rock"
+gm     = 1.0                    # m³/s²
+radius = 1.0e7                  # m
+sphere = 3.0e7                  # m, its sphere of influence. One body has none: it is the origin where no sphere holds the craft
+at     = [0.0, 0.0, 0.0]        # m, from the barycenter
+```
+
+**Without `[[body]]` the sky is the real one.** Its bodies are `sun`, `mercury`, `venus`, `earth`, `moon`, and `mars system`, `jupiter system`, `saturn system`, `uranus system`, `neptune system` and `pluto system`, each at the barycenter of the planet and its moons. All of them pull, as ORB-M5 says, and so does the Sun's relativity term. Gravity fields (ORB-M2) are not part of the probe.
+
+**With `[[body]]` only the bodies of the file exist.** Each stays at rest at its place forever. This is a sky in which the right answer is known in closed form. The relativity term and sunlight come from a body named `sun`, if there is one. The pole of such a body is the third axis.
+
+The gravity of planets and stars, where the origin is, how steps are chosen and how events are found follow [docs/simulation/01](../../docs/simulation/01-orbital-mechanics.md) (ORB-M1, M4, M5, M6, M8) and [docs/tech/02](../../docs/tech/02-simulation-runtime.md), sections 3 to 7.
+
+### Requests
+
+| Request | Answer | Meaning |
+|---|---|---|
+| `{"do":"advance","until":T}` | `{"clock":T}` | Moves the campaign clock to T, a grid time (a multiple of 100,000 ticks). A stop for danger doesn't end the request: `helio` calls `advance` again until the clock is there |
+| the same with `"look_ahead":n` | | `Effort::look_ahead` of each call, in ticks. 0 if left out |
+| the same with `"warp":w` | | Moves the clock as the driver does at this warp factor: 60 calls for each real second, so each goes w/60 seconds further, rounded up to a grid time. Above 100,000 Campaign is allowed (docs/tech/02, section 7). If left out, one call goes all the way |
+| `{"do":"hash"}` | `{"hash":"9be2…"}` | The hash of the World, as text |
+| `{"do":"events"}` | `{"events":[{"at":t,"kind":"enter","body":"rock"}]}` | Every event from the start up to the clock, in order, and none after it |
+| `{"do":"hold","origin":"moon"}` | `{"clock":T}` | From the clock on, the craft's numbers are kept about this body, whatever the spheres of influence say. `null` gives the choice back to them. It changes no force and cuts the path as a command does |
+| `{"do":"truth","from":"earth"}` | `{"clock":T,"origin":"moon","r":[…],"v":[…]}` | **For tests only.** Where the craft really is, measured from this body or from the `"barycenter"`, and the body its numbers are kept about. Only `helio` answers it, from `Runner::world()`. No `View`, no `Seen` and no part of the game may offer it |
+| `{"do":"body","name":"moon","from":"earth","at":t}` | `{"r":[…],"v":[…]}` | A body of the sky at any time, measured from another or from the `"barycenter"` |
+| `{"do":"axes","body":"mars","at":t}` | `{"axes":[[…],[…],[…]]}` | The axes that turn with a body, each along the ICRF axes: the first through the prime meridian, the third the pole. The bodies are `sun`, `mercury`, `venus`, `earth`, `moon`, `mars`, `jupiter`, `saturn`, `uranus`, `neptune` and `pluto` |
+| `{"do":"ticks","utc":"1999-01-01T00:00:00.250Z"}` | `{"ticks":t}` | A date in UTC as a time |
+
+**Events** (ORB-M8). `at` is the tick at which it happens, not the grid time after it.
+
+| Kind | When | Body |
+|---|---|---|
+| `periapsis`, `apoapsis` | **r** · **v** rises or falls through zero | The origin |
+| `ascending node`, `descending node` | **r** · pole rises or falls through zero | The origin |
+| `enter`, `leave` | The distance falls through the sphere of influence, or rises through 1.1 times that | The body whose sphere it is. A craft is inside from an `enter` to the next `leave`, so neither comes twice in a row. They are found while the origin is held, too |
+| `closest` | The closest approach to a target | The target |
+| `impact` | The distance falls through the body's radius | The body. The craft is gone after it: a request for its `truth` gets an error |
+
+**UTC** is turned into TDB as SPICE does with `naif0012.tls`: leap seconds, 32.184 s, and that file's formula for TDB minus TT. A leap second is written `23:59:60`.
+
+## The probe: `helio run`
+
+```
+cargo run --quiet --locked --package helio -- run <scenario file> --until <ticks> [options]
+```
+
+It flies the scenario to the time given and ends with the exit code of [docs/tech/07, section 4](../../docs/tech/07-testing-and-build.md#4-the-helio-command-line). The scenario may hold checks. Each gives one JSON object on standard output, in the form shown there.
+
+```toml
+[[check]]
+id       = "near-earth"
+quantity = "distance"           # at the end of the flight, from the center of this body
+from     = "earth"
+below    = 1.0e7                # m
+state    = "passing"            # or "target"
+```
+
+| Option | Meaning | Exit code |
+|---|---|---|
+| none | Every check with the state `passing` holds, or there is none | 0 |
+| | A check with the state `passing` doesn't hold | 1 |
+| | The file or the command line can't be used: no such file, not TOML, an unknown key, name or option, a value that is not a number, a time before the start | 2 |
+| `--crash-at <ticks>` | The core panics when its clock gets there. This is how the exit code of a crash is shown | 3 |
+| `--work <n>` | The flight may take at most this many evaluations of the forces | 4 if it needs more |
+| `--seconds <s>` | It may take at most this many seconds of real time | 5 if it needs more |
+
+## The panel
+
+```
+cargo run --quiet --locked --package helio-ui-console --example panel
+```
+
+The program is a panel without a window. The test plays both the simulation, by sending views, and the player, by pointing and acting. The answer to every request says what the panel asked for and everything it draws.
+
+### Requests
+
+| Request | Meaning |
+|---|---|
+| `{"do":"open","size":[1920,1080],"text":1.0,"channels":[…]}` | Builds a new panel of this size in pixels with this text size setting (0.75 to 2). The one before is gone. No view has come yet, all guards are down |
+| `{"do":"view","readings":[…],"switches":[…]}` | A new view. It replaces the one before as a whole |
+| `{"do":"click","at":[x,y]}` | The player points there and acts, once |
+| `{"do":"next"}` | Moves the focus to the next control |
+| `{"do":"accept"}` | The input that accepts. It acts on the control with the focus as a click would, but a switch with a guard never answers to it |
+
+A **channel** is a reading or a switch:
+
+```json
+{"address":"engine[1].chamber_pc","name":"Chamber pressure","unit":"Pa","scale":[0.0,3.0e6]}
+{"address":"engine[1].run","name":"Fire","guarded":true}
+```
+
+A **view** carries readings in the unit of their channel, and the ordered position of each switch. The plan and its band are always there. `value` is `null` when there is no reading.
+
+```json
+{"address":"engine[1].chamber_pc","value":2.12e6,"plan":2.1e6,"band":[2.04e6,2.19e6]}
+{"address":"engine[1].run","on":false}
+```
+
+A gauge is labeled in the unit a person reads: `Pa` in bar, `N` in kN, `K` in °C, `rad/s` in rpm, a plain number (`""`) in %, and `kg/s` as it is.
+
+### The answer
+
+```json
+{"commands":[{"address":"engine[1].run","to":true}],
+ "focus":{"address":"engine[1].run","part":"guard"},
+ "controls":[{"address":"engine[1].run","part":"guard","up":false,"rect":[40,600,64,48]},
+             {"address":"engine[1].run","part":"switch","rect":[40,660,64,48]}],
+ "marks":[{"of":"engine[1].chamber_pc","kind":"tick","label":"10","line":[310,200,316,190]},
+          {"of":"engine[1].chamber_pc","kind":"needle","line":[300,220,350,140]},
+          {"of":"engine[1].chamber_pc","kind":"text","text":"Chamber pressure","rect":[250,300,130,14],"capital":12.0}]}
+```
+
+- **`commands`** are those the panel sent since its last answer.
+- **`focus`** is `null` when no control has it.
+- **`controls`** are the places that answer to a click, as left, top, width and height in pixels. A guard is a control of its own. Clicking it lifts it or puts it down. A guard that is down keeps its switch from being thrown.
+- **`marks`** are everything drawn, in the order in which it is drawn. The panel must not also send the value that a gauge shows.
+
+| Kind | What it is |
+|---|---|
+| `tick` | A division of a gauge's scale. `label` is the number beside it, and is left out where none is drawn. Both ends of the scale have one with a label. From one with a label to the next the scale is even and turns by less than half a circle |
+| `needle` | The live value |
+| `plan pointer`, `band edge` | The predicted value, and the two edges of its band |
+| `lever` | The lever of a switch, in its ordered position |
+| `text` | Lettering, with the height of its capitals in pixels |
+| anything else | Whatever else a panel needs, such as a dial's arc or a guard, under a name of your own |
+
+A gauge is round. Its ticks, needle, plan pointer and band edges are lines that lie on rays from one pivot, and each line starts at the end near the pivot. The test finds the pivot from the ticks and reads the gauge as a person would. No gauge turns through a full circle.
+
+## Which checks these are
+
+| Test | Checks | On |
+|---|---|---|
+| `tests/orbits` | ORB-V1a, V1b, V3, V11, V18, V24, V38, V45 to V47, ESC-T3 | `helio drive` |
+| `tests/runtime` | RUN-02, RUN-09 | `helio drive` |
+| `tests/program` | ARC-01, TST-06, TST-18 | `helio run`, Cargo and `cargo xtask fetch` |
+| `tests/panel` | CON-20 to CON-22, IFC-07, IFC-08, IFC-13 | The panel |
+
+The planet positions, dates, axes and reference flights that the tests compare with are in [oracles/ground](../../oracles/ground), with the script that made them from NASA's data.

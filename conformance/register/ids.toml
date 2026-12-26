@@ -216,6 +216,9 @@ CON-16 = { in = "docs/tech/06-content-and-assets.md", words = "d620f522" }
 CON-17 = { in = "docs/tech/06-content-and-assets.md", words = "8324fe9d" }
 CON-18 = { in = "docs/tech/06-content-and-assets.md", words = "7bb572ed" }
 CON-19 = { in = "docs/tech/06-content-and-assets.md", words = "3f14fff5" }
+CON-20 = { in = "docs/tech/06-content-and-assets.md", words = "17db7b94" }
+CON-21 = { in = "docs/tech/06-content-and-assets.md", words = "df1f930d" }
+CON-22 = { in = "docs/tech/06-content-and-assets.md", words = "07f58e6f" }
 CRW-V1 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "1%", words = "6b68366e" }
 CRW-V10 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "5e5cb486" }
 CRW-V11 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "66427735" }
@@ -477,6 +480,9 @@ ORB-V41 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1 mm", word
 ORB-V42 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "100 m, within 10 iterations", words = "576e2b3d" }
 ORB-V43 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1%", words = "4d8a3374" }
 ORB-V44 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1%", words = "f0e06620" }
+ORB-V45 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1 m", words = "51350c5c" }
+ORB-V46 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1 µs", words = "e6f8e456" }
+ORB-V47 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "10⁻⁸ rad", words = "6b5f3d39" }
 ORB-V5 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1°", words = "65aad689" }
 ORB-V6a = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.05", words = "849c3df6" }
 ORB-V6b = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.05", words = "849c3df6" }

@@ -1,0 +1,127 @@
+# The first console panel, measured by conformance/ground on the example program of helio-ui-console.
+
+[[check]]
+id       = "CON-20"
+quantity = "largest error of a gauge read off its lines"
+at_most  = 0.5
+unit     = "%"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "CON-20"
+quantity = "gauges that look the same past an end of the scale and at it"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says the drawing differs, so no gauge may look the same."
+
+[[check]]
+id       = "CON-20"
+quantity = "gauges without a reading that draw a needle or lose the plan or its band"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says there is no needle and the plan stays, so no gauge may do otherwise."
+
+[[check]]
+id       = "CON-21"
+quantity = "inputs and views that send another command than the throw they are"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says one command for a throw and none for anything else, so no input may differ."
+
+[[check]]
+id       = "CON-21"
+quantity = "inputs that move a needle, a pointer or a lever"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says no input does."
+
+[[check]]
+id       = "CON-21"
+quantity = "views after which a lever is not in the ordered position"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, section 2"
+venue    = "component test"
+state    = "target"
+note     = "The document says the lever shows the ordered position and a view moves it, so no view may leave it elsewhere."
+
+[[check]]
+id       = "CON-22"
+quantity = "panels that draw differently when they are built anew"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says exactly the same, so none may differ. The 10,000 inputs and views are shared among four text sizes."
+
+[[check]]
+id       = "IFC-07"
+quantity = "smallest capital on the first panel at four text sizes"
+at_least = 9
+unit     = "px"
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "IFC-07"
+quantity = "pieces of lettering on the first panel cut off or overlapping"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says no text is clipped or overlapping. The first panel stands in for the Consoles of the reference Articles, which get rows of their own."
+
+[[check]]
+id       = "IFC-08"
+quantity = "smallest side of a control on the first panel"
+at_least = 28
+unit     = "px"
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "IFC-08"
+quantity = "controls of the first panel that share a place, such as a guard and its switch"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says a guard and its switch are separate targets, so none may share a place."
+
+[[check]]
+id       = "IFC-13"
+quantity = "guarded switches of the first panel that have the first focus, answer to accept, or don't take exactly two actions"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says never the starting focus, not bound to accept, and two actions, so no guarded switch may differ. That the prediction is in view is tested with the first Console that has one."

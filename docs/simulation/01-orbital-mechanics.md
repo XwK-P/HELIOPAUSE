@@ -516,7 +516,7 @@ A stored Coast step takes 400 bytes, so a day in low Earth orbit is 156 kB.
 
 ## 8. Validation cases
 
-Checked cases are reproduced by the script today. A fit is a case whose input or tolerance was settled after its answer was known, and it doesn't count as a pass. Of 48 scripted cases, 43 pass, 1 misses its tolerance and 4 are fits; 8 more are targets for the real implementation. The venue for every checked case and fit is the design script.
+Checked cases are reproduced by the script today. A fit is a case whose input or tolerance was settled after its answer was known, and it doesn't count as a pass. Of 48 scripted cases, 43 pass, 1 misses its tolerance and 4 are fits; 11 more are targets for the real implementation. The venue for every checked case and fit is the design script.
 
 | ID | Quantity | Kind | Computed | Expected | Tolerance | Source | Status |
 |---|---|---|---|---|---|---|---|
@@ -572,6 +572,9 @@ Checked cases are reproduced by the script today. A fit is a case whose input or
 | ORB-V42 | Lunar transfer corrected from the patched-conic guess to a 100 km periapsis and a set arrival time: periapsis miss, after 2 iterations and 22 m/s | Component | 20 m | 0 | 100 m, within 10 iterations | goal tolerance of ORB-M11 | Checked, pass |
 | ORB-V43 | Sunlit share of one low orbit from its shadow edges | Analytic | 0.60989 | 0.60988 | 0.1% | 40,000 samples | Checked, pass |
 | ORB-V44 | Sunlight force on a sphere of 200,000 flat plates, as a share of pressure × area | Analytic | 1.0444 | 1.0444 | 0.1% | closed form | Checked, pass |
+| ORB-V45 | Sun, Mercury, Venus, Earth, Moon and the barycenters of the systems of Mars to Pluto, each from the Solar System barycenter, 1951 to 2149, also at the ends of segments: largest distance | Component | | 0 | 1 m | DE440 [1], read with SPICE [30] | Target, component test |
+| ORB-V46 | UTC dates turned into TDB, 1972 to 2149, around and inside every leap second: largest error | Analytic | | 0 | 1 µs | SPICE's formula with the leap seconds of naif0012 [31], worked out in more digits than a double holds | Target, component test |
+| ORB-V47 | Body-fixed axes of the Sun, the planets and the Moon, 1951 to 2149: largest angle | Component | | 0 | 10⁻⁸ rad | pck00011 [25], read with SPICE [30] | Target, component test |
 
 Notes on the evidence:
 
@@ -629,3 +632,5 @@ None are open.
 27. NASA PDS Geosciences Node, Magellan gravity model to degree 120, [SHGJ120P.A01](https://pds-geosciences.wustl.edu/mgn/mgn-v-rss-5-gravity-l2-v1/mg_5201/gravity/shgj120p.a01). Opened to degree 32. Reference radius 6,051.0 km.
 28. NASA, [Landsat 8](https://landsat.gsfc.nasa.gov/satellites/landsat-8/). Opened. 705 km, 98.2°.
 29. NASA, [Webb's orbit](https://science.nasa.gov/mission/webb/orbit/). Opened. L2 at 1.5 million km.
+30. JPL NAIF, [SPICE toolkit](https://naif.jpl.nasa.gov/naif/toolkit.html), version N0067. Used for ORB-V45 to V47. Older versions can't read the terms for Mars in [25].
+31. JPL NAIF, [leap seconds file naif0012](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/lsk/naif0012.tls). Opened. Leap seconds to 1 January 2017 and the formula for TDB minus TT.
