@@ -1,18 +1,18 @@
 //! Ids that somebody names and nobody defines.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
-use super::index::Index;
+use crate::documents::Defined;
 use crate::{files, ids};
 
 const PLACES: [&str; 5] = ["docs", "crates", "conformance", "packs", "xtask"];
 /// It names checks that are gone.
 const HISTORY: &str = "docs/decisions/checks.md";
 
-pub fn problems(index: &Index) -> Result<Vec<String>, String> {
-    let areas: BTreeSet<&str> = index.keys().map(|id| ids::area(id)).collect();
+pub fn problems(defined: &BTreeMap<String, Defined>) -> Result<Vec<String>, String> {
+    let areas: BTreeSet<&str> = defined.keys().map(|id| ids::area(id)).collect();
     // An id of a subject that has no document yet can't be judged.
-    let unknown = |id: &str| areas.contains(ids::area(id)) && !index.keys().any(|known| ids::means(id, known));
+    let unknown = |id: &str| areas.contains(ids::area(id)) && !defined.keys().any(|known| ids::means(id, known));
     let mut found = Vec::new();
     for path in PLACES.iter().map(|top| files::below(top)).collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?.concat() {
         let kind = files::extension(&path);

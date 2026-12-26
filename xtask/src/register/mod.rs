@@ -42,7 +42,7 @@ fn problems() -> Result<Vec<String>, String> {
     found.extend(simulation::compare(&documents, &generated));
     let all = rows::read()?;
     found.extend(rows::problems(&all, &index, &defined));
-    found.extend(mentions::problems(&index)?);
+    found.extend(mentions::problems(&defined)?);
     found.extend(history::problems(defined)?);
     Ok(found)
 }
