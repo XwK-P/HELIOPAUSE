@@ -79,7 +79,7 @@ The gravity of planets and stars, where the origin is, how steps are chosen and 
 | `closest` | The closest approach to a target | The target |
 | `impact` | The distance falls through the body's radius | The body. The craft is gone after it: a request for its `truth` gets an error |
 
-**UTC** is turned into TDB as SPICE does with `naif0012.tls`: leap seconds, 32.184 s, and that file's formula for TDB minus TT. A leap second is written `23:59:60`.
+**UTC** is turned into TDB as SPICE does with `naif0012.tls`: leap seconds, 32.184 s, and that file's formula for TDB minus TT. A leap second is written `23:59:60`. Before 1972 TAI minus UTC is held at 9 s ([docs/simulation/00](../../docs/simulation/00-foundations.md), section 3).
 
 ## The probe: `helio run`
 
@@ -155,17 +155,19 @@ A gauge is labeled in the unit a person reads: `Pa` in bar, `N` in kN, `K` in °
 
 - **`commands`** are those the panel sent since its last answer.
 - **`focus`** is `null` when no control has it.
-- **`controls`** are the places that answer to a click, as left, top, width and height in pixels. A guard is a control of its own. Clicking it lifts it or puts it down. A guard that is down keeps its switch from being thrown.
+- **`controls`** are the places that answer to a click, as left, top, width and height in pixels. Pixels may have fractions, here and in `marks`. A guard is a control of its own. Clicking it lifts it or puts it down. A guard that is down keeps its switch from being thrown.
 - **`marks`** are everything drawn, in the order in which it is drawn. The panel must not also send the value that a gauge shows.
 
 | Kind | What it is |
 |---|---|
 | `tick` | A division of a gauge's scale. `label` is the number beside it, and is left out where none is drawn. Both ends of the scale have one with a label. From one with a label to the next the scale is even and turns by less than half a circle |
-| `needle` | The live value |
-| `plan pointer`, `band edge` | The predicted value, and the two edges of its band |
-| `lever` | The lever of a switch, in its ordered position |
+| `needle` | The live value. There is none when there is no reading. Past an end of the scale it rests at that end, and something else that is drawn shows that the value is past it (CON-20) |
+| `plan pointer`, `band edge` | The predicted value, and the two edges of its band. They stay when there is no reading |
+| `lever` | The lever of a switch, in its ordered position. Only a view moves it (CON-21) |
 | `text` | Lettering, with the height of its capitals in pixels |
 | anything else | Whatever else a panel needs, such as a dial's arc or a guard, under a name of your own |
+
+The rules for the panel are in [docs/tech/06](../../docs/tech/06-content-and-assets.md), section 2 and CON-20 to CON-22, and in [docs/direction/30](../../docs/direction/30-interface.md), IFC-07, IFC-08 and IFC-13.
 
 A gauge is round. Its ticks, needle, plan pointer and band edges are lines that lie on rays from one pivot, and each line starts at the end near the pivot. The test finds the pivot from the ticks and reads the gauge as a person would. No gauge turns through a full circle.
 

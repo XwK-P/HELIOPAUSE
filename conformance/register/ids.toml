@@ -279,7 +279,7 @@ FIR-V3 = { in = "docs/simulation/missions/first-static-firing.md", limit = "10%"
 FIR-V4 = { in = "docs/simulation/missions/first-static-firing.md", words = "aa8cb40a" }
 FIR-V5 = { in = "docs/simulation/missions/first-static-firing.md", limit = "0.5", words = "6d66157d" }
 FIR-V6 = { in = "docs/simulation/missions/first-static-firing.md", limit = "1%", words = "8c2f8026" }
-FIR-V7 = { in = "docs/simulation/missions/first-static-firing.md", limit = "1%; 5%; 3%; 10 K", words = "49bc580d" }
+FIR-V7 = { in = "docs/simulation/missions/first-static-firing.md", limit = "1%; 5%; 3%; 10 K", words = "494d525a" }
 FIR-V8 = { in = "docs/simulation/missions/first-static-firing.md", limit = "0.05 s; 0.1 s; 10%", words = "f8dd7c16" }
 FIR-V9 = { in = "docs/simulation/missions/first-static-firing.md", limit = "10%; exact", words = "3f56acbe" }
 FLR-V10 = { in = "docs/simulation/10-failures-and-reliability.md", limit = "10%", words = "a22040b6" }
@@ -554,7 +554,7 @@ PRP-V16 = { in = "docs/simulation/02-propulsion.md", limit = "10% in time and im
 PRP-V17 = { in = "docs/simulation/02-propulsion.md", limit = "5%", words = "53e47a34" }
 PRP-V18 = { in = "docs/simulation/02-propulsion.md", limit = "20% in pressure rate", words = "b5834ca9" }
 PRP-V19 = { in = "docs/simulation/02-propulsion.md", limit = "2% of load", words = "dceb6c4f" }
-PRP-V2 = { in = "docs/simulation/02-propulsion.md", limit = "0.1%", words = "368ddae2" }
+PRP-V2 = { in = "docs/simulation/02-propulsion.md", limit = "0.1%; 0.1%; 0.25%", words = "0c5692eb" }
 PRP-V20 = { in = "docs/simulation/02-propulsion.md", limit = "2%", words = "00c01126" }
 PRP-V21 = { in = "docs/simulation/02-propulsion.md", limit = "0.1%, 5 K", words = "2fc59e85" }
 PRP-V22 = { in = "docs/simulation/02-propulsion.md", limit = "0.1%", words = "a08f203c" }
@@ -567,6 +567,9 @@ PRP-V28 = { in = "docs/simulation/02-propulsion.md", limit = "100 K; –; 13%", 
 PRP-V3 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%; 3%", words = "168d4cee" }
 PRP-V30 = { in = "docs/simulation/02-propulsion.md", limit = "3 dB; 5 dB; 5%", words = "53059bcb" }
 PRP-V31 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%; 10%", words = "27bdbbd3" }
+PRP-V32 = { in = "docs/simulation/02-propulsion.md", limit = "0.2%; 0.01", words = "18388206" }
+PRP-V33 = { in = "docs/simulation/02-propulsion.md", limit = "1%; 5%; 10%", words = "a86b2805" }
+PRP-V34 = { in = "docs/simulation/02-propulsion.md", limit = "2%; 0.5%; 0.5%", words = "1de7e040" }
 PRP-V4 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%", words = "84ccb7e5" }
 PRP-V5 = { in = "docs/simulation/02-propulsion.md", limit = "all", words = "e98029af" }
 PRP-V6 = { in = "docs/simulation/02-propulsion.md", limit = "10%; flow 15%", words = "ca57b44e" }

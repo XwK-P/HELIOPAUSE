@@ -33,20 +33,20 @@ The milestones are those of the production plan. A row can hold several comparis
 | Milestone | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
 | Probe | 7 | 0 | 0 | 0 | 0 | 4 | 11 |
-| Stand | 42 | 0 | 4 | 4 | 12 | 22 | 84 |
+| Stand | 47 | 0 | 4 | 4 | 13 | 22 | 90 |
 | Seat | 72 | 0 | 16 | 4 | 1 | 7 | 100 |
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Orbit | 74 | 0 | 11 | 22 | 2 | 27 | 136 |
 | Release 1 | 71 | 2 | 24 | 40 | 3 | 21 | 161 |
 | Later | 114 | 1 | 52 | 35 | 2 | 40 | 244 |
-| **All** | 382 | 3 | 107 | 105 | 20 | 122 | 739 |
+| **All** | 387 | 3 | 107 | 105 | 21 | 122 | 745 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
 | Document | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
 | [01-orbital-mechanics](01-orbital-mechanics.md) | 39 | 0 | 1 | 4 | 3 | 8 | 55 |
-| [02-propulsion](02-propulsion.md) | 19 | 0 | 1 | 5 | 12 | 5 | 42 |
+| [02-propulsion](02-propulsion.md) | 24 | 0 | 1 | 5 | 13 | 5 | 48 |
 | [03-structures-and-mass](03-structures-and-mass.md) | 28 | 0 | 11 | 12 | 0 | 8 | 59 |
 | [04-aerodynamics-atmospheres-entry](04-aerodynamics-atmospheres-entry.md) | 28 | 3 | 11 | 3 | 0 | 11 | 56 |
 | [05-attitude-guidance-navigation-communication](05-attitude-guidance-navigation-communication.md) | 32 | 0 | 5 | 8 | 0 | 14 | 59 |
@@ -64,7 +64,7 @@ The milestones are those of the production plan. A row can hold several comparis
 | [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
 | [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 382 | 3 | 107 | 105 | 20 | 122 | 739 |
+| **All** | 387 | 3 | 107 | 105 | 21 | 122 | 745 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.
@@ -120,11 +120,11 @@ Most misses are small or concern a comparison that the game never shows. These a
 
 Some models read tables that a computer has to make once, or data that has to be fetched and packaged. A model without its table can't pass its cases, so each of these jobs belongs to a milestone too. None of them needs a decision, except the two marked with a license question.
 
+The tables that the Stand needs are made. Combustion tables for seven pairs of propellants and for peroxide, and property curves of nine liquids, are in [oracles/stand](../../oracles/stand/README.md) with the scripts that make them. PRP-V32 to V34 check them.
+
 | First needed by | Table or data | Made from | Used in |
 |---|---|---|---|
 | Probe | Positions of the Sun, planets and Moon, refitted to one compact format | JPL DE440 | [01](01-orbital-mechanics.md), ORB-M1 |
-| Stand | Property curves of peroxide and kerosene | Published handbooks | [02](02-propulsion.md), PRP-M17 |
-| | Combustion tables, liquid oxygen with 75% alcohol first, then one set for each pair of propellants | NASA's CEA program | [02](02-propulsion.md), PRP-M1 |
 | Seat | Drag and lift of library shapes other than capsules through the speed of sound | Published wind-tunnel data, with our own flow solutions for the gaps | [04](04-aerodynamics-atmospheres-entry.md), AER-M7 |
 | | Loads measured in water-impact tests of capsules, as a check | NASA drop tests and the Mercury-Redstone 3 record | [09](09-surface-contact-and-landing.md), SRF-V12, SRF-V19 |
 | | Ground temperature through a clear day in January and in July at one station | A public station record | [06](06-thermal-and-power.md), THP-V28 |
@@ -133,6 +133,7 @@ Some models read tables that a computer has to make once, or data that has to be
 | | Signatures of 60 faults on 30 sensors for each kind of component, the engine first | Our own models, run with and without each fault | [10](10-failures-and-reliability.md), FLR-M13 |
 | Orbit and return | Measured solar and magnetic activity, for replays of real flights | The CelesTrak space weather file | [08](08-space-weather-and-radiation.md), SWX-M1 |
 | | Height decay of the Space Station near a solar minimum and maximum | Published orbit elements | [04](04-aerodynamics-atmospheres-entry.md), AER-V32 |
+| | Property curves of nitrogen tetroxide and the hydrazines | Published handbooks and the RocketProps package, sources 63 and 64 of document 02 | [02](02-propulsion.md), PRP-M17 |
 | | Restart and tank tests with hydrogen | Two NASA reports found but not opened | [02](02-propulsion.md), PRP-V16, PRP-V18 |
 | Release 1 | Moons of Jupiter and Saturn, longer than the published span | JPL satellite ephemerides, continued by our own integration | [01](01-orbital-mechanics.md), ORB-M1 |
 | | Gravity fields of the Moon, Mars, Jupiter, Saturn and Mercury | Published coefficient files | [01](01-orbital-mechanics.md), ORB-M2 |
@@ -143,6 +144,7 @@ Some models read tables that a computer has to make once, or data that has to be
 | | Believed atmospheres of Mars, Venus, Titan and the giant planets | 20,000 synthetic atmospheres for each explanation | [14](14-world-knowledge.md), WLD-M4 |
 | Later | Mars climate by season, latitude and dust | Mars Climate Database or Mars-GRAM (license question AER-Q12) | [04](04-aerodynamics-atmospheres-entry.md), AER-M3 |
 | | Orbits around libration points for 12 pairs of bodies; orbits of asteroids and comets | Our own integration; JPL small-body elements | [01](01-orbital-mechanics.md), ORB-M11, ORB-M1 |
+| | Combustion table of rubber with oxygen, for hybrid motors | NASA's CEA program, once the rubber's composition is chosen | [02](02-propulsion.md), PRP-M1, PRP-M15 |
 | | Burning surface of star, finned and slotted solid motors | A distance map of each cross-section | [02](02-propulsion.md), PRP-M14 |
 | | Real missions flown before each later start date | Compiled by hand from mission records | [14](14-world-knowledge.md), WLD-M10 |
 
