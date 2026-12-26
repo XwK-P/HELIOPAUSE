@@ -1,0 +1,129 @@
+//! Experiment X-03: a fixed test, filmed from every camera, with its frames timed.
+
+mod report;
+
+use helio_command::Command;
+use helio_view::{Step, View};
+
+pub use report::{Card, GOALS, GoAhead, Goal, Machine, PassTime, PassTimes, Report};
+
+/// The picture is always this size inside, whatever the window.
+pub const SIZE: [u32; 2] = [1920, 1080];
+/// Length of the measured part, s.
+pub const LENGTH: f32 = 40.0;
+/// The engine runs from 10 s to 36 s, so that the last cameras see all the steam there will be.
+pub const PLANNED_SECONDS: f64 = 26.0;
+/// Frames drawn before measuring, for shaders, caches and history to settle, s.
+const SETTLE: f32 = 3.0;
+
+/// Which camera from when: idle, count, ignition, then the growing cloud from everywhere.
+const CUTS: [(f32, usize); 10] = [(0.0, 0), (4.0, 4), (7.0, 5), (9.5, 0), (16.0, 4), (20.0, 5), (23.0, 6), (27.0, 3), (31.0, 1), (34.0, 2)];
+/// The end, back in the first place with the cloud at its largest.
+const LAST_CUT: (f32, usize) = (36.0, 0);
+
+pub fn camera_at(t: f32) -> usize {
+    if t >= LAST_CUT.0 {
+        return LAST_CUT.1;
+    }
+    CUTS.iter().rev().find(|(from, _)| t >= *from).map_or(0, |(_, shot)| *shot)
+}
+
+/// The time of one measured frame, all in seconds.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Sample {
+    /// Since the frame before.
+    pub frame: f32,
+    /// Processor time of the frame outside our renderer: Bevy or the browser host, input, simulation, sound.
+    pub host: f32,
+    /// Processor time spent recording our renderer's commands.
+    pub renderer: f32,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Stage {
+    #[default]
+    Settling,
+    Measuring,
+    Done,
+}
+
+/// What the session must do this frame.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Direction {
+    pub shot: usize,
+    pub command: Option<Command>,
+}
+
+/// One run. Start it with a fresh simulation, so that every run sees the same test.
+#[derive(Clone, Debug, Default)]
+pub struct Run {
+    settled: f32,
+    /// Time since the count started, s.
+    time: f32,
+    armed: bool,
+    fired: bool,
+    samples: Vec<(usize, Sample)>,
+}
+
+impl Run {
+    /// `dt` is how far the scene moves this frame.
+    pub fn direct(&mut self, view: &View, dt: f32) -> Direction {
+        if !self.fired {
+            return self.prepare(view, dt);
+        }
+        self.time += dt;
+        Direction { shot: camera_at(self.time), command: None }
+    }
+
+    pub fn stage(&self) -> Stage {
+        match self.time {
+            _ if !self.fired => Stage::Settling,
+            t if t < LENGTH => Stage::Measuring,
+            _ => Stage::Done,
+        }
+    }
+
+    /// 0 to 1.
+    pub fn progress(&self) -> f32 {
+        (self.time / LENGTH).min(1.0)
+    }
+
+    fn prepare(&mut self, view: &View, dt: f32) -> Direction {
+        self.settled += dt;
+        let command = if !self.armed && view.buttons.arm.is_ok() {
+            self.armed = true;
+            Some(Command::Arm { seconds: PLANNED_SECONDS })
+        } else if view.step == Step::Armed && view.buttons.fire.is_ok() && self.settled > SETTLE {
+            self.fired = true;
+            Some(Command::Fire)
+        } else {
+            None
+        };
+        Direction { shot: camera_at(0.0), command }
+    }
+
+    pub fn record(&mut self, sample: Sample) {
+        if self.fired && self.time > 0.0 && self.time < LENGTH {
+            self.samples.push((camera_at(self.time), sample));
+        }
+    }
+
+    /// The camera and times of every measured frame.
+    pub fn take_samples(&mut self) -> Vec<(usize, Sample)> {
+        std::mem::take(&mut self.samples)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_camera_is_used() {
+        for shot in 0..crate::camera::SHOTS.len() {
+            assert!((0..400).any(|i| camera_at(i as f32 * 0.1) == shot), "{shot}");
+        }
+        assert_eq!(camera_at(39.0), 0);
+        assert_eq!(camera_at(5.0), 4);
+    }
+}

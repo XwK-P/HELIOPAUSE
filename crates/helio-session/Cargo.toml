@@ -1,0 +1,18 @@
+[package]
+name = "helio-session"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+helio-command.workspace = true
+helio-driver.workspace = true
+helio-seen.workspace = true
+helio-packets.workspace = true
+helio-ui.workspace = true
+helio-view.workspace = true
