@@ -2,7 +2,7 @@
 
 use helio_math::{PI, cos, sin};
 
-use crate::buildings::LAMP_POSTS;
+use crate::buildings::{LAMP_POSTS, POST_TOP};
 use crate::desert::ground_height;
 use crate::layout::StandLayout;
 use crate::mesh::{MaterialId, Mesh};
@@ -15,7 +15,7 @@ pub fn rigging(m: &mut Mesh, l: &StandLayout) {
     let y = l.tower_top - 0.35;
     // The guys go to the sides and the rear, clear of every view of the jet.
     for (i, (top, [x, z])) in [
-        ([-h - 0.13, y, FRONT], [-19.5, 1.5]),
+        ([-h - 0.13, y, FRONT], [-19.5, 6.5]),
         ([h + 0.13, y, FRONT], [21.0, 5.5]),
         ([-h - 0.13, y, REAR], [-16.0, -21.0]),
         ([h + 0.13, y, REAR], [17.5, -22.5]),
@@ -51,7 +51,7 @@ fn guy(m: &mut Mesh, top: V3, ground: V3, seed: u32) {
         let p = step(b, up, 0.32 + 0.11 * f64::from(k));
         m.rod(p, step(p, up, 0.035), 0.024, 8, rust);
     }
-    m.rod(step(b, up, 1.2), step(b, up, 1.38), 0.03, 7, MaterialId::RedPaint.of(seed));
+    m.rod(step(b, up, 1.2), step(b, up, 1.38), 0.03, 7, MaterialId::FadedRed.of(seed));
     m.ring(step(top, up, -0.05), UP, 0.05, 0.012, 14, 6, rust);
 }
 
@@ -60,7 +60,7 @@ fn overhead_leads(m: &mut Mesh, l: &StandLayout) {
     let mut dice = Dice::new(130);
     let h = l.tower_half;
     for (i, ([x, z], corner)) in [(LAMP_POSTS[0], [-h - 0.2, 12.6, FRONT]), (LAMP_POSTS[1], [h + 0.2, 12.6, REAR + 0.4])].into_iter().enumerate() {
-        let post = [x, 7.75, z];
+        let post = [x, POST_TOP - 0.25, z];
         let away = unit([corner[0] - post[0], 0.0, corner[2] - post[2]]);
         for k in 0..3 {
             let drop = 0.16 * f64::from(k);
@@ -105,5 +105,5 @@ fn wind_mast(m: &mut Mesh, foot: V3) {
     m.rod(step(pin, wind, 0.30), step(pin, wind, -0.28), 0.007, 6, steel);
     m.ball(step(pin, wind, 0.31), 0.022, 10, MaterialId::RustySteel.of(142));
     let tail = step(pin, wind, -0.36);
-    m.block(&crate::vec::Place::facing(tail, [wind[2], 0.0, -wind[0]], UP), [0.10, 0.09, 0.002], MaterialId::RedPaint.of(143));
+    m.block(&crate::vec::Place::facing(tail, [wind[2], 0.0, -wind[0]], UP), [0.10, 0.09, 0.002], MaterialId::FadedRed.of(143));
 }

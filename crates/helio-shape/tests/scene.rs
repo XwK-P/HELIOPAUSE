@@ -1,48 +1,9 @@
 //! What must hold for the whole site, whatever is added to it.
 
-use std::sync::OnceLock;
+mod support;
 
-use helio_shape::{EngineShape, Mesh, StandLayout, build_scene, ground_height};
-
-type V3 = [f64; 3];
-
-const ENGINE: EngineShape = EngineShape { throat_radius: 0.108, exit_radius: 0.205, chamber_radius: 0.17, chamber_length: 0.42, nozzle_length: 0.42 };
-
-fn scene() -> &'static Mesh {
-    static SCENE: OnceLock<Mesh> = OnceLock::new();
-    SCENE.get_or_init(|| build_scene(&StandLayout::default(), &ENGINE).0)
-}
-
-fn sub(a: V3, b: V3) -> V3 {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-fn cross(a: V3, b: V3) -> V3 {
-    [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-}
-fn dot(a: V3, b: V3) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-
-fn triangles(m: &Mesh) -> impl Iterator<Item = [V3; 3]> + '_ {
-    m.indices.chunks(3).map(|t| [0, 1, 2].map(|k| m.vertices[t[k] as usize].position.map(f64::from)))
-}
-
-/// How far along `from` to `to` (0 to 1) the ray meets the triangle.
-fn hit(from: V3, to: V3, t: &[V3; 3]) -> Option<f64> {
-    let d = sub(to, from);
-    let (e1, e2) = (sub(t[1], t[0]), sub(t[2], t[0]));
-    let p = cross(d, e2);
-    let det = dot(e1, p);
-    if det.abs() < 1e-14 {
-        return None;
-    }
-    let s = sub(from, t[0]);
-    let u = dot(s, p) / det;
-    let q = cross(s, e1);
-    let v = dot(d, q) / det;
-    let k = dot(e2, q) / det;
-    (u >= 0.0 && v >= 0.0 && u + v <= 1.0 && (0.0..1.0).contains(&k)).then_some(k)
-}
+use helio_shape::{StandLayout, build_scene, ground_height};
+use support::{ENGINE, V3, cross, dot, hit, scene, sub, triangles};
 
 #[test]
 fn the_free_jet_is_in_plain_view() {

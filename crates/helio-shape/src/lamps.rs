@@ -4,7 +4,7 @@ use helio_math::{PI, cos, sin};
 
 use crate::mesh::{MaterialId, Mesh, Skin};
 use crate::parts::dome;
-use crate::vec::{Place, UP, V3, step, sub, unit};
+use crate::vec::{Place, UP, V3, step, unit};
 
 /// A floodlight.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -20,44 +20,30 @@ pub struct LampSpec {
 }
 
 impl Mesh {
-    /// A round floodlight whose glass is at `at`, shining toward `target`, tilting in a yoke.
-    pub fn floodlight(&mut self, at: V3, target: V3, radius: f64, seed: u32) {
-        let front = unit(sub(target, at));
-        let place = Place::facing(at, front, UP);
+    /// A 150 W bulb in an enamel shade, open along `axis`. The middle of the bulb is at `at`.
+    /// A deeper shade throws a narrower beam.
+    pub fn shaded_bulb(&mut self, at: V3, axis: V3, radius: f64, depth: f64, seed: u32) {
+        let axis = unit(axis);
         let r = radius;
-        let shell = MaterialId::PaintedSteel.of(seed);
-        self.revolve(step(at, front, -1.5 * r), front, &[(0.0, 0.0), (0.0, r * 0.3), (0.35 * r, r * 0.36), (0.45 * r, r * 0.62), (0.9 * r, r * 0.92), (1.45 * r, r), (1.45 * r, r * 1.1), (1.6 * r, r * 1.1), (1.6 * r, r * 0.98), (1.47 * r, r * 0.96)], 28, shell);
-        // The glass: uv.y runs from 0 at the rim to the radius at the filament.
-        self.revolve(step(at, front, -0.03 * r), front, &[(0.0, r * 0.97), (0.02 * r, 0.0)], 24, MaterialId::LampGlass.of(seed));
-        let steel = MaterialId::BareSteel.of(seed);
-        for i in 0..4 {
-            let x = (f64::from(i) - 1.5) * r * 0.45;
-            self.rod(place.point([x, -r * 0.95, 0.07 * r]), place.point([x, r * 0.95, 0.07 * r]), 0.0035, 5, steel);
-        }
-        let yoke: Vec<V3> = (0..=10).map(|i| {
-            let a = PI * f64::from(i) / 10.0;
-            place.point([1.22 * r * cos(a), -1.3 * r * sin(a), -0.6 * r])
-        }).collect();
-        self.tube(&yoke, r * 0.06, 6, shell);
-        for s in [-1.0, 1.0] {
-            self.rod(place.point([s * r * 0.85, 0.0, -0.6 * r]), place.point([s * r * 1.32, 0.0, -0.6 * r]), r * 0.09, 8, steel);
-        }
-        for i in 0..5 {
-            let y = (f64::from(i) - 2.0) * r * 0.13;
-            self.block(&Place { at: place.point([0.0, y, -1.45 * r]), ..place }, [r * 0.42, r * 0.02, r * 0.2], shell);
-        }
+        let bulb = 0.040;
+        let back = step(at, axis, -0.62 * depth);
+        let outside = [(-0.30 * r, 0.0), (-0.30 * r, 0.16 * r), (0.0, 0.2 * r), (0.12 * depth, 0.55 * r), (0.5 * depth, 0.93 * r), (depth, r), (depth + 0.012, r * 1.03)];
+        self.revolve(back, axis, &outside, 28, MaterialId::OlivePaint.of(seed));
+        let inside = [(depth + 0.012, r * 1.03), (depth, 0.985 * r), (0.5 * depth, 0.905 * r), (0.14 * depth, 0.52 * r), (0.05 * depth, 0.0)];
+        self.revolve(back, axis, &inside, 28, MaterialId::LitEnamel.of(seed));
+        let mut p = vec![(-0.55 * depth, 0.013), (-0.045, 0.016), (-0.022, 0.034)];
+        p.extend(dome(0.0, bulb, bulb, 6));
+        self.revolve(at, axis, &p, 14, MaterialId::LampGlass.of(seed));
     }
 
-    /// An enameled dish with a bare bulb under it. The bulb is at `at`.
-    pub fn dish_lamp(&mut self, at: V3, down: V3, radius: f64, seed: u32) {
-        let axis = unit(down);
-        let r = radius;
-        let bulb = 0.034;
-        self.revolve(step(at, axis, -0.62 * r), axis, &[(-0.3 * r, 0.0), (-0.3 * r, 0.16 * r), (0.0, 0.2 * r), (0.1 * r, 0.5 * r), (0.45 * r, 0.96 * r), (0.55 * r, r)], 28, MaterialId::OlivePaint.of(seed));
-        self.revolve(step(at, axis, -0.62 * r), axis, &[(0.55 * r, r), (0.44 * r, 0.93 * r), (0.12 * r, 0.48 * r), (0.04 * r, 0.0)], 28, MaterialId::WhitePaint.of(seed));
-        let mut p = vec![(-0.5 * r, 0.012), (-0.2 * r, 0.014)];
-        p.extend(dome(0.0, bulb, bulb, 6));
-        self.revolve(step(at, axis, -0.4 * bulb), axis, &p, 14, MaterialId::LampGlass.of(seed));
+    /// A stirrup that lets a shade tilt, from a stud at `at` + `up`.
+    pub fn stirrup(&mut self, at: V3, axis: V3, up: V3, radius: f64, skin: Skin) {
+        let across = unit(crate::vec::cross(axis, UP));
+        let side = |s: f64, y: f64| step(step(at, across, s * radius), up, y);
+        self.tube(&[side(-1.08, 0.0), side(-1.08, 0.6), side(-0.6, 1.0), side(0.6, 1.0), side(1.08, 0.6), side(1.08, 0.0)], 0.009, 6, skin);
+        for s in [-1.0, 1.0] {
+            self.rod(side(s * 0.90, 0.0), side(s * 1.14, 0.0), 0.016, 8, skin);
+        }
     }
 
     /// A small lamp in a wire guard: a stud base, a glowing dome.

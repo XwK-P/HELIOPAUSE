@@ -22,7 +22,7 @@ pub fn gpu() -> Option<Gpu> {
 }
 
 pub fn engine() -> EngineShape {
-    EngineShape { throat_radius: 0.108, exit_radius: 0.205, chamber_radius: 0.17, chamber_length: 0.42, nozzle_length: 0.42 }
+    EngineShape { throat_radius: 0.120, exit_radius: 0.240, chamber_radius: 0.21, chamber_length: 0.45, nozzle_length: 0.48 }
 }
 
 pub fn steam(gpu: &Gpu, quality: SteamQuality) -> Steam {

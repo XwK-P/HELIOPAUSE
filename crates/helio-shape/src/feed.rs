@@ -13,8 +13,8 @@ use crate::vec::{Dice, Place, UP, V3, add, mix, step};
 /// Center of the pump shaft, which runs along x.
 const SHAFT: V3 = [0.10, 0.62, -0.66];
 /// Where the pump's supply pipes come down through the deck.
-pub const OXYGEN_IN: V3 = [-0.62, 2.1, -0.66];
-pub const ALCOHOL_IN: V3 = [0.95, 2.1, -0.66];
+pub const OXYGEN_IN: V3 = [-0.62, 2.38, -0.66];
+pub const ALCOHOL_IN: V3 = [0.95, 2.38, -0.66];
 /// Where the turbine's steam leaves, and its direction.
 pub const EXHAUST: V3 = [1.45, -0.35, -1.25];
 
@@ -92,11 +92,11 @@ fn oxygen_line(m: &mut Mesh, e: &EngineShape) {
     let top = e.top() + 0.105;
     let r = 0.046;
     let from = [SHAFT[0] - 0.30, SHAFT[1] + 0.12, SHAFT[2] + 0.13];
-    let valve = [-0.36, top, -0.30];
-    m.tube(&bend(&[from, [from[0], from[1] + 0.12, -0.50], [-0.36, top - 0.02, -0.56], valve], 0.10, 8), r, 20, cold);
+    let valve = [-0.40, top, -0.30];
+    m.tube(&bend(&[from, [from[0], from[1] + 0.12, -0.50], [-0.40, top - 0.02, -0.56], valve], 0.10, 8), r, 20, cold);
     m.main_valve(valve, [0.0, 0.0, 1.0], [-1.0, 0.0, 0.0], r, cold);
-    m.tube(&bend(&[[-0.36, top, -0.20], [-0.36, top, 0.0], [-0.14, top, 0.0]], 0.13, 8), r, 20, cold);
-    m.flange([-0.225, top, 0.0], [1.0, 0.0, 0.0], r, cold);
+    m.tube(&bend(&[[-0.40, top, -0.20], [-0.40, top, 0.0], [-0.17, top, 0.0]], 0.13, 8), r, 20, cold);
+    m.flange([-0.262, top, 0.0], [1.0, 0.0, 0.0], r, cold);
 }
 
 /// Pump to the ring at the nozzle lip, through the main alcohol valve.
@@ -119,12 +119,12 @@ fn alcohol_line(m: &mut Mesh, e: &EngineShape) {
 /// Water from the air freezes on the oxygen side and hangs from everything cold.
 fn icicles(m: &mut Mesh, e: &EngineShape) {
     let mut dice = Dice::new(78);
-    let valve = [-0.36, e.top() + 0.105, -0.30];
+    let valve = [-0.40, e.top() + 0.105, -0.30];
     let lines = [
         ([SHAFT[0] - 0.50, SHAFT[1] - 0.066, SHAFT[2]], [OXYGEN_IN[0], SHAFT[1] - 0.05, SHAFT[2]], 9),
         ([SHAFT[0] - 0.42, SHAFT[1] - 0.12, SHAFT[2]], [SHAFT[0] - 0.22, SHAFT[1] - 0.12, SHAFT[2]], 8),
         ([valve[0], valve[1] - 0.075, -0.52], [valve[0], valve[1] - 0.045, -0.06], 12),
-        ([-0.30, valve[1] - 0.045, -0.01], [-0.18, valve[1] - 0.045, 0.0], 5),
+        ([-0.35, valve[1] - 0.045, -0.01], [-0.30, valve[1] - 0.045, 0.0], 3),
         ([OXYGEN_IN[0] - 0.09, 0.985, OXYGEN_IN[2] + 0.05], [OXYGEN_IN[0] + 0.09, 0.985, OXYGEN_IN[2] + 0.06], 7),
     ];
     for (a, b, count) in lines {
@@ -139,7 +139,7 @@ fn icicles(m: &mut Mesh, e: &EngineShape) {
 /// A plain steel screen between the engine and the wiring on the tower. It also gives the eye
 /// a calm surface to read the engine against.
 fn screen(m: &mut Mesh) {
-    let (z, low, high) = (-1.60, 0.02, 1.98);
+    let (z, low, high) = (-1.60, 0.10, 2.10);
     let skin = MaterialId::PaintedSteel.of(120);
     for (i, (x0, x1)) in [(-2.02, -0.72), (-0.70, 0.62), (0.64, 1.92)].into_iter().enumerate() {
         let drop = 0.02 * i as f64;
@@ -152,7 +152,7 @@ fn screen(m: &mut Mesh) {
         m.beam([x0, low + drop, z - 0.03], [x1, low + drop, z - 0.03], Section::Angle(0.05, 0.05), UP, skin);
     }
     for x in [-2.04, -0.71, 0.63, 1.94] {
-        m.beam([x, low - 0.03, z - 0.06], [x, 2.15, z - 0.06], Section::Angle(0.06, 0.06), [0.0, 0.0, -1.0], MaterialId::RustySteel.of(126));
+        m.beam([x, low - 0.03, z - 0.06], [x, 2.42, z - 0.06], Section::Angle(0.06, 0.06), [0.0, 0.0, -1.0], MaterialId::RustySteel.of(126));
     }
 }
 
@@ -201,7 +201,7 @@ fn cradle(m: &mut Mesh) {
     let tube = MaterialId::Primer.of(80);
     let posts = [[-0.80, -0.42], [1.16, -0.42], [1.16, -1.22], [-1.10, -1.22]];
     for (i, [x, z]) in posts.into_iter().enumerate() {
-        m.beam([x, 0.20, z], [x, 2.1, z], Section::Angle(0.05, 0.05), [if i % 2 == 0 { 1.0 } else { -1.0 }, 0.0, 0.3], tube);
+        m.beam([x, 0.20, z], [x, 2.38, z], Section::Angle(0.05, 0.05), [if i % 2 == 0 { 1.0 } else { -1.0 }, 0.0, 0.3], tube);
     }
     for y in [0.28, 0.90] {
         for i in 0..4 {
@@ -259,7 +259,7 @@ fn instruments(m: &mut Mesh, e: &EngineShape) {
         let y0 = if x < 0.0 { 1.22 } else { 0.79 };
         for _ in 0..7 {
             let (a, b) = (from + dice.between(-0.07, 0.07), x + dice.between(-0.06, 0.06));
-            let path = [[a, y0, -0.36], [a, y0 + 0.16, -0.37], [b, y0 + 0.40, -0.44], [b + dice.between(-0.03, 0.03), 2.2, -0.46]];
+            let path = [[a, y0, -0.36], [a, y0 + 0.16, -0.37], [b, y0 + 0.40, -0.44], [b + dice.between(-0.03, 0.03), 2.48, -0.46]];
             m.pipe(&path, dice.between(0.005, 0.011), 0.12, 6, MaterialId::Rubber.of(dice.seed()));
         }
     }

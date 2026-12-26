@@ -31,6 +31,11 @@ impl EngineShape {
         self.nozzle_length + NECK + self.chamber_length
     }
 
+    /// Height of the plate that pushes against the stand.
+    pub(crate) fn mount_top(&self) -> f64 {
+        self.top() + 0.56
+    }
+
     /// Radius of the gas side of the wall at height `y` above the exit.
     pub fn wall(&self, y: f64) -> f64 {
         let (throat, l) = (self.throat_radius, self.nozzle_length);
@@ -164,8 +169,8 @@ fn bands(m: &mut Mesh, e: &EngineShape) {
             let a = 0.74 * (2.0 * u - 1.0);
             place.point([patch * sin(a), 0.13 * v - 0.066, patch * cos(a)])
         });
-        m.stencil_around([0.0, middle + 0.026, 0.0], front, patch, "SN 001", 0.046, MaterialId::Rubber.of(31));
-        m.stencil_around([0.0, middle - 0.040, 0.0], front, patch, "LOX/ALC 93 KN", 0.019, MaterialId::Rubber.of(32));
+        m.stencil_around([0.0, middle + 0.026, 0.0], front, patch, "SN 001", 0.054, MaterialId::Rubber.of(31));
+        m.stencil_around([0.0, middle - 0.040, 0.0], front, patch, "LOX/ALC 93 KN", 0.022, MaterialId::Rubber.of(32));
     }
 }
 
@@ -229,7 +234,7 @@ fn igniter(m: &mut Mesh, e: &EngineShape) {
     m.rod(step(plug, front, 0.05), step(plug, front, 0.10), 0.011, 10, MaterialId::WhitePaint.of(61));
     let end = step(plug, front, 0.10);
     let lead = crate::sweep::bend(&[end, step(end, front, 0.09), add(end, [-0.28, -0.10, -0.02]), [-0.62, top + 0.05, -0.12], [-0.60, top + 0.86, -0.32]], 0.12, 6);
-    m.tube(&lead, 0.008, 8, MaterialId::RedPaint.of(62));
+    m.tube(&lead, 0.008, 8, MaterialId::Copper.of(62));
 }
 
 /// Stiff arms that hold the swinging engine still during a test. Each anchor hangs from a girder

@@ -1,6 +1,6 @@
 //! The water-cooled steel elbow that turns the jet, and the concrete trench it blows along.
 
-use helio_math::{PI, max, sin};
+use helio_math::{PI, cos, max, sin, sqrt};
 
 use crate::layout::StandLayout;
 use crate::mesh::{MaterialId, Mesh};
@@ -15,39 +15,42 @@ pub const PIT_HALF: f64 = 2.6;
 pub const BLOCK_HALF: f64 = 4.6;
 pub const BLOCK_REAR: f64 = -8.3;
 
-/// The line the exhaust follows down the middle of the elbow.
+/// The line the exhaust follows down the middle of the elbow: a straight face at 45 degrees through
+/// the point where the jet's axis lands, then an arc that turns level at the foot.
 struct Curve {
-    p: [[f64; 2]; 4],
+    lip: [f64; 2],
+    /// Where the arc begins, its radius, and the whole length of the line.
+    bend: [f64; 2],
+    radius: f64,
+    length: f64,
 }
 
+/// How far the face reaches up beyond the jet's axis, m, across and up alike.
+const LIP: f64 = 0.80;
+
 impl Curve {
-    /// A straight ramp that bends level at its foot. Where the bend begins is chosen so that
-    /// the plate passes exactly through the point where the jet's axis lands.
     fn new(l: &StandLayout) -> Curve {
+        let [x, y, _] = l.impact;
         let foot = [l.bucket_exit[0], l.bucket_exit[1] - l.bucket_half_size[1] + 0.22];
-        let mut c = Curve { p: [[-0.65, 2.88], [0.35, 1.73], [0.0, foot[1]], foot] };
-        let (mut near, mut far) = (0.0, foot[0]);
-        for _ in 0..40 {
-            c.p[2][0] = 0.5 * (near + far);
-            if c.height_at(l.impact[0]) < l.impact[1] { near = c.p[2][0] } else { far = c.p[2][0] }
-        }
-        c
+        let half = sqrt(0.5);
+        // The arc is as wide as makes it end exactly at the foot.
+        let radius = (foot[0] - x - (y - foot[1])) / (2.0 * half - 1.0);
+        let start = foot[0] - half * radius;
+        let bend = [start, y - (start - x)];
+        Curve { lip: [x - LIP, y + LIP], bend, radius, length: (start - x + LIP) / half + 0.25 * PI * radius }
     }
 
-    /// Height of the plate above a given x.
-    fn height_at(&self, x: f64) -> f64 {
-        let (mut lo, mut hi) = (0.0, 1.0);
-        for _ in 0..40 {
-            let t = 0.5 * (lo + hi);
-            if self.at(t)[0] < x { lo = t } else { hi = t }
-        }
-        self.at(lo)[1]
-    }
-
+    /// The point a share `t` of the way along, 0 at the lip and 1 at the foot.
     fn at(&self, t: f64) -> [f64; 2] {
-        let s = 1.0 - t;
-        let w = [s * s * s, 3.0 * s * s * t, 3.0 * s * t * t, t * t * t];
-        [0, 1].map(|k| (0..4).map(|i| w[i] * self.p[i][k]).sum())
+        let half = sqrt(0.5);
+        let straight = (self.bend[0] - self.lip[0]) / half;
+        let s = t * self.length;
+        if s <= straight {
+            return [self.lip[0] + half * s, self.lip[1] - half * s];
+        }
+        let a = 0.25 * PI - (s - straight) / self.radius;
+        let center = [self.bend[0] + half * self.radius, self.bend[1] + half * self.radius];
+        [center[0] - self.radius * sin(a), center[1] - self.radius * cos(a)]
     }
 
     /// A point `out` meters off the surface, toward the jet if positive.
@@ -164,7 +167,7 @@ fn legs(m: &mut Mesh, c: &Curve, w: f64, l: &StandLayout) {
 
 /// Water main, the header behind the lip, side headers and their nozzles.
 fn deluge(m: &mut Mesh, c: &Curve, w: f64) {
-    let pipe = MaterialId::RedPaint.of(470);
+    let pipe = MaterialId::FadedRed.of(470);
     let brass = MaterialId::Copper.of(471);
     let lip = c.off(0.02, -0.20, 0.0);
     let reach = w + 0.42;
@@ -338,11 +341,25 @@ fn block(m: &mut Mesh, l: &StandLayout) {
 mod tests {
     use super::*;
 
+    /// Height of the plate above a given x.
+    fn height_at(c: &Curve, x: f64) -> f64 {
+        let (mut lo, mut hi) = (0.0, 1.0);
+        for _ in 0..40 {
+            let t = 0.5 * (lo + hi);
+            if c.at(t)[0] < x { lo = t } else { hi = t }
+        }
+        c.at(lo)[1]
+    }
+
     #[test]
     fn the_plate_meets_the_jet_where_the_layout_says() {
         let l = StandLayout::default();
         let c = Curve::new(&l);
-        assert!((c.height_at(l.impact[0]) - l.impact[1]).abs() < 1e-3);
+        assert!((height_at(&c, l.impact[0]) - l.impact[1]).abs() < 1e-3);
+        assert!((height_at(&c, l.impact[0] - 0.1) - height_at(&c, l.impact[0] + 0.1) - 0.2).abs() < 1e-3, "45 degrees where the axis lands");
+        assert!((l.nozzle_exit[1] - l.impact[1] - 9.0 * 0.48).abs() < 1e-9, "nine exit diameters of free jet");
+        let end = c.at(1.0);
+        assert!((end[0] - l.bucket_exit[0]).abs() < 1e-9 && c.radius > 0.5, "ends at the foot, {end:?}, bend {}", c.radius);
         assert!((0..20).all(|i| c.at(f64::from(i) / 20.0)[1] > c.at(f64::from(i + 1) / 20.0)[1] - 1e-9), "always downhill");
     }
 }

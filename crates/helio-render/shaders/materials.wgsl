@@ -76,8 +76,8 @@ fn emboss(n: vec3f, p: vec3f, size: f32, height: f32, px: f32) -> vec3f {
 fn upright(n: vec3f) -> f32 { return sqrt(clamp(1.0 - n.y * n.y, 0.0, 1.0)); }
 
 fn rust_color(a: f32, b: f32) -> vec3f {
-    let dark = mix(vec3f(0.060, 0.034, 0.024), vec3f(0.150, 0.066, 0.030), a);
-    return mix(dark, vec3f(0.300, 0.125, 0.040), b * b * 0.8);
+    let dark = mix(vec3f(0.058, 0.040, 0.031), vec3f(0.135, 0.077, 0.046), a);
+    return mix(dark, vec3f(0.225, 0.125, 0.064), b * b * 0.8);
 }
 
 // Paint over primer over steel: chipped, streaked with rust below the chips, dusty on top.
@@ -103,8 +103,8 @@ fn painted(t: Spot, color: vec3f, wear: f32) -> Surface {
     let dust = clamp(t.n.y, 0.0, 1.0) * 0.45;
     var c = color * (0.66 + 0.40 * large) * (0.86 + 0.24 * middle) * (1.0 - 0.38 * grime);
     c = mix(c, vec3f(0.21, 0.17, 0.13), dust);
-    c = mix(c, vec3f(0.170, 0.080, 0.036), streak * 0.8);
-    c = mix(c, vec3f(0.17, 0.055, 0.032), primed);
+    c = mix(c, vec3f(0.140, 0.080, 0.046), streak * 0.8);
+    c = mix(c, vec3f(0.145, 0.078, 0.052), primed);
     s.albedo = mix(c, rust_color(middle, small), bare);
     s.roughness = mix(0.40 + 0.24 * middle + 0.25 * dust, 0.88, max(bare, streak * 0.6));
     s.metallic = 0.0;
@@ -433,25 +433,27 @@ fn evaluate_material(id: u32, seed: u32, position: vec3f, uv: vec2f, normal: vec
         case 6u: { return frosted(t); }
         case 7u: { return plain(mix(vec3f(0.62, 0.33, 0.20), vec3f(0.26, 0.15, 0.10), layer(t.q, 0.06, px)), 0.38, 0.95, normal); }
         case 8u: { return plain(vec3f(0.026, 0.025, 0.024) * (0.7 + 0.9 * layer(t.q, 0.2, px)), 0.62, 0.0, normal); }
-        case 9u: { return glow(vec3f(1.0, 0.72, 0.42), 9.0 + 260.0 * smoothstep(0.055, 0.0, abs(0.145 - uv.y)) * step(0.09, uv.y), normal); }
+        case 9u: { return glow(vec3f(1.0, 0.72, 0.42), 80.0, normal); }
         case 10u: { return galvanized(t, 0.9); }
-        case 11u: { return painted(t, vec3f(0.50, 0.31, 0.045), 0.5); }
+        case 11u: { return painted(t, vec3f(0.40, 0.275, 0.085), 0.75); }
         case 12u, 14u: { return painted(t, vec3f(0.54, 0.53, 0.48), 0.10 + 0.35 * chance); }
         case 13u: { return apron(t); }
-        case 15u: { return painted(t, vec3f(0.36, 0.045, 0.030), 0.45); }
+        case 15u: { return painted(t, vec3f(0.31, 0.050, 0.034), 0.60); }
         case 16u: { return painted(t, vec3f(0.115, 0.125, 0.075), 0.40); }
         case 17u: { return scorched(t); }
         case 18u: { return galvanized(t, 0.0); }
         case 19u: { return glow(vec3f(1.0, 0.045, 0.02), 1.6, normal); }
         case 20u: { return glow(vec3f(1.0, 0.42, 0.06), 0.5, normal); }
-        case 21u: { return glow(vec3f(0.80, 0.50, 0.24) * (0.5 + 0.7 * layer(t.q, 0.3, px)), 0.045, normal); }
+        case 21u: { return glow(vec3f(0.050, 0.030, 0.014) * (0.5 + 0.7 * layer(t.q, 0.3, px)), 0.045, normal); }
         case 22u: { return plain(vec3f(0.018, 0.022, 0.022), 0.07, 0.0, normal); }
         case 23u: { return stone(t); }
         case 24u: { return foliage(t); }
         case 25u: { return wood(t); }
         case 26u: { return hill(t); }
         case 27u: { return dial(t); }
-        case 28u: { return painted(t, vec3f(0.235, 0.070, 0.038), 0.60); }
+        case 28u: { return painted(t, mix(vec3f(0.150, 0.085, 0.058), vec3f(0.115, 0.080, 0.062), chance), 0.75); }
+        case 29u: { return painted(t, vec3f(0.165, 0.092, 0.070), 0.90); }
+        case 30u: { return glow(vec3f(0.80, 0.58, 0.34), 2.0, normal); }
         default: { return plain(vec3f(0.5), 0.6, 0.0, normal); }
     }
 }

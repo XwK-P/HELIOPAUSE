@@ -45,6 +45,10 @@ pub enum MaterialId {
     GaugeFace = 27,
     /// Red lead primer, on steel that never got its top coat.
     Primer = 28,
+    /// Red paint that the sun has bleached and rust has eaten into.
+    FadedRed = 29,
+    /// The inside of a lamp's shade while its bulb burns.
+    LitEnamel = 30,
 }
 
 impl MaterialId {

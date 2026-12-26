@@ -173,7 +173,7 @@ impl Mesh {
             place.point([r * cos(t * 2.0 * PI), r * sin(t * 2.0 * PI) * 1.12, 0.03 + 0.044 * (t % 4.0)])
         }).collect();
         self.tube(&path, 0.028, 8, skin);
-        self.rod(place.point([0.0, radius * 0.95, 0.0]), place.point([0.0, radius * 0.95, 0.25]), 0.03, 8, MaterialId::RedPaint.of(skin.seed));
+        self.rod(place.point([0.0, radius * 0.95, 0.0]), place.point([0.0, radius * 0.95, 0.25]), 0.03, 8, MaterialId::RustySteel.of(skin.seed));
     }
 
     /// A foot plate with anchor bolts under a column.

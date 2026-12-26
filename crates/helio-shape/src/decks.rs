@@ -96,12 +96,12 @@ fn clutter(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
     m.sign([0.30, y + 0.80, 0.54], front, &["DANGER", "HIGH PRESSURE"], 0.08, MaterialId::RedPaint.of(62), MaterialId::WhitePaint);
     m.sign([EDGE + 0.04, y + 0.80, 1.2], [1.0, 0.0, 0.0], &["NO SMOKING", "WITHIN 100 M"], 0.13, MaterialId::RedPaint.of(63), MaterialId::WhitePaint);
     // A tool chest, a drum, a coil of hose, two extinguishers.
-    m.cuboid([-3.3, y, 1.7], [-2.4, y + 0.55, 2.2], MaterialId::RedPaint.of(64));
+    m.cuboid([-3.3, y, 1.7], [-2.4, y + 0.55, 2.2], MaterialId::OlivePaint.of(64));
     m.cuboid([-3.32, y + 0.38, 1.68], [-2.38, y + 0.40, 2.22], MaterialId::BareSteel.of(65));
     m.revolve([3.1, y, 2.1], UP, &[(0.0, 0.0), (0.0, 0.28), (0.02, 0.29), (0.29, 0.285), (0.30, 0.297), (0.31, 0.285), (0.57, 0.285), (0.58, 0.297), (0.59, 0.285), (0.86, 0.29), (0.88, 0.28), (0.85, 0.27), (0.85, 0.0)], 28, MaterialId::OlivePaint.of(66));
     m.hose_coil([-EDGE + 0.05, y + 0.72, 0.8], [1.0, 0.0, 0.0], 0.26, 9, MaterialId::Rubber.of(67));
     for (x, z) in [(EDGE - 0.16, 0.2), (-EDGE + 0.16, -0.4)] {
-        m.gas_bottle([x, y + 0.02, z], UP, 0.085, 0.55, MaterialId::RedPaint.of(68));
+        m.gas_bottle([x, y + 0.02, z], UP, 0.085, 0.55, MaterialId::FadedRed.of(68));
     }
     // Planks and pipe ends.
     for i in 0..4 {
