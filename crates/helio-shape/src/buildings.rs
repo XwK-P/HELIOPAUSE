@@ -20,22 +20,25 @@ pub fn buildings(m: &mut Mesh, l: &StandLayout) {
 }
 
 /// Low concrete walls with a viewing slit, banked with earth. The eye point is just behind the slit.
+/// Its two slits are 0.10 m high in 0.46 m of concrete. One who stands close behind the first sees the whole stand.
+/// The glass isn't drawn, because every surface here is solid.
 fn bunker(m: &mut Mesh, eye: V3) {
     let front = unit([-eye[0], 0.0, -eye[2]]);
-    let place = Place::facing([eye[0], 0.0, eye[2]], front, UP);
+    // The inner face of the front wall is 0.95 m before the room's middle and 0.30 m before the eye.
+    let place = Place::facing(step([eye[0], 0.0, eye[2]], front, -0.65), front, UP);
     let mut b = |lo: V3, hi: V3, material: MaterialId| {
         let half = [0, 1, 2].map(|i| 0.5 * (hi[i] - lo[i]));
         let mid = [0, 1, 2].map(|i| 0.5 * (hi[i] + lo[i]));
         m.block(&Place { at: place.point(mid), ..place }, half, material.of(801));
     };
     let c = MaterialId::Concrete;
-    let (low, high) = (eye[1] - 0.20, eye[1] + 0.20);
+    let (low, high) = (eye[1] - 0.05, eye[1] + 0.05);
     let roof = eye[1] + 0.85;
     // Front wall below and above the slits, and the piers between them.
-    b([-5.0, -0.6, 0.95], [5.0, low, 1.45], c);
-    b([-5.0, high, 0.95], [5.0, roof, 1.45], c);
-    for (x0, x1) in [(-5.0, -4.2), (-2.0, -1.6), (1.6, 2.0), (4.2, 5.0)] {
-        b([x0, low, 0.95], [x1, high, 1.45], c);
+    b([-5.0, -0.6, 0.95], [5.0, low, 1.41], c);
+    b([-5.0, high, 0.95], [5.0, roof, 1.41], c);
+    for (x0, x1) in [(-5.0, -0.305), (0.305, 1.40), (2.01, 5.0)] {
+        b([x0, low, 0.95], [x1, high, 1.41], c);
     }
     b([-5.0, -0.6, -4.5], [-4.5, roof, 0.95], c);
     b([4.5, -0.6, -4.5], [5.0, roof, 0.95], c);

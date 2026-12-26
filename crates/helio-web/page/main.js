@@ -49,6 +49,7 @@ class Page {
     this.addCameras();
     this.addChoices();
     if (asked.has('quick')) game.draw_coarsely();
+    if (asked.has('reduced-flash')) game.reduced_flash = true;
     if (asked.has('lines')) game.height = Number(asked.get('lines'));
     if (asked.has('shot')) game.choose(Number(asked.get('shot')) - 1);
     const channel = new MessageChannel();
@@ -77,6 +78,8 @@ class Page {
       quality: () => this.game.next_quality(),
       height: () => this.game.next_height(),
       sound: () => this.speaker.toggle(),
+      motion: () => (this.game.reduced_motion = !this.game.reduced_motion),
+      flash: () => (this.game.reduced_flash = !this.game.reduced_flash),
       full: () => this.fullScreen(),
       hide: () => (this.hidden = !this.hidden),
       rate: () => (this.rate = !this.rate),
@@ -93,6 +96,8 @@ class Page {
     const keys = { KeyT: acts.take, KeyM: acts.sound, KeyF: acts.full, KeyH: acts.hide, F3: acts.rate, Escape: escape };
     listen(this.game, parts.picture, parts.switch, keys, this.touched);
     parts.close.onclick = () => parts.card.close();
+    // A hidden page is drawn seldom or not at all.
+    document.addEventListener('visibilitychange', () => document.hidden && this.measuring && this.giveUp());
     parts.copy.onclick = () => this.copy();
   }
 
@@ -166,7 +171,9 @@ class Page {
     write(parts.pressure, pressure);
     dials.forEach((words, i) => write(parts.dials.children[i], words));
     this.cameras.forEach((button, i) => button.setAttribute('aria-pressed', i === r.shot));
-    write(parts.quality, `Quality: ${this.game.quality}`);
+    write(parts.quality, `Quality: ${this.game.quality}${this.game.quality_waits ? ', after this test' : ''}`);
+    write(parts.motion, `Reduced motion: ${this.game.reduced_motion ? 'on' : 'off'}`);
+    write(parts.flash, `Reduced flash: ${this.game.reduced_flash ? 'on' : 'off'}`);
     write(parts.height, `Picture: ${this.game.height} lines`);
     parts.sound.firstChild.data = this.speaker.muted ? 'Sound: off ' : 'Sound: on ';
     if (now - this.written > 500) {
@@ -201,11 +208,20 @@ class Page {
     const { system, graphics, software } = this.computer;
     const outcome = this.game.outcome(system, graphics, software);
     if (!outcome) return;
-    for (const id of ['verdict', 'average', 'low', 'goals', 'slowest']) write(parts[id], outcome[id]);
-    parts['full-result'].value = outcome.full;
+    this.card(outcome);
+    console.log(outcome.full);
+  }
+
+  giveUp() {
+    this.game.stand_down();
+    this.card({ verdict: 'The page was hidden, so the result would mean nothing. Run it again and leave the page in front.' });
+  }
+
+  card(outcome) {
+    for (const id of ['verdict', 'average', 'low', 'goals', 'slowest']) write(parts[id], outcome[id] ?? '');
+    parts['full-result'].value = outcome.full ?? outcome.verdict;
     parts['full-result'].hidden = true;
     write(parts.copy, 'Copy the full result');
-    console.log(outcome.full);
     parts.card.showModal();
   }
 
@@ -229,7 +245,7 @@ async function open() {
   try {
     const [code, computer] = await Promise.all([load(), machine()]);
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const game = await Game.open(parts.picture, Number(asked.get('seed') ?? 1), still);
+    const game = await Game.open(parts.picture, asked.has('seed') ? Number(asked.get('seed')) : undefined, still);
     const page = new Page(game, code, computer);
     if (asked.has('take')) game.play_take(asked.get('take') === 'c');
     if (asked.has('benchmark')) game.start_benchmark();

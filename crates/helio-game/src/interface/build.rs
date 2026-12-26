@@ -65,7 +65,7 @@ pub struct Slit;
 pub struct StripImage(pub Handle<Image>);
 
 /// Size of the strip in points, and how many pixels each has.
-pub const STRIP: [f32; 2] = [480.0, 92.0];
+pub const STRIP: [f32; 2] = [550.0, 92.0];
 pub const STRIP_PIXELS: f32 = 2.0;
 /// The switch plate and the guard over it.
 pub const PLATE: [f32; 2] = [84.0, 112.0];

@@ -45,7 +45,7 @@ fn main() -> AppExit {
 }
 
 /// Smaller than this, the instruments would lie over each other.
-const SMALLEST: [u32; 2] = [1080, 600];
+const SMALLEST: [u32; 2] = [1152, 620];
 
 fn window(options: &Options) -> Window {
     let mut window = Window { title: "HELIOPAUSE".into(), present_mode: PresentMode::AutoVsync, ..default() };

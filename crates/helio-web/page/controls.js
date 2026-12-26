@@ -31,10 +31,9 @@ export function listen(game, canvas, lever, acts, touched) {
     }
   });
   addEventListener('keyup', (event) => {
-    if (throwsSwitch(event)) {
-      event.preventDefault();
-      hold(false);
-    }
+    // Elsewhere the space bar presses a button, and does so when it is let go.
+    if (held) event.preventDefault();
+    if (throwsSwitch(event)) hold(false);
     down.delete(event.code);
     walk();
   });

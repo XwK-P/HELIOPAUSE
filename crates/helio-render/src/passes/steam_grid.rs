@@ -59,7 +59,7 @@ impl SteamGrid {
         let center = Vec3::new(exit.x + 1.0, ground, exit.z);
         let stretch = Vec3::new(13.0, 8.0, 8.0);
         let low = Vec3::new(-24.0, ground, -60.0);
-        let high = Vec3::new(150.0, 100.0, 44.0);
+        let high = Vec3::new(150.0, 135.0, 44.0);
         let place = |p: Vec3| ((p - center) / stretch).map(f32::asinh);
         SteamGrid { cells, center, stretch, first: place(low), span: place(high) - place(low) }
     }

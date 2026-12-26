@@ -19,10 +19,14 @@ pub fn decks(m: &mut Mesh, l: &StandLayout) {
     let grey = MaterialId::SafetyPaint.of(40);
     m.handrail(&[[EDGE, y, REAR], [EDGE, y, DECK_FRONT], [-EDGE, y, DECK_FRONT], [-EDGE, y, -2.9]], grey);
     m.handrail(&[[-EDGE, y, -4.1], [-EDGE, y, REAR], [EDGE, y, REAR]], grey);
-    m.handrail(&[[-1.15, y, 0.5], [1.45, y, 0.5]], grey);
+    // Around the hatch, as far as the tanks' legs, which close its rear.
+    m.handrail(&[[-1.15, y, -0.2], [-1.15, y, 0.5], [1.45, y, 0.5], [1.45, y, -0.8]], grey);
 
     let front = FRONT + 0.2;
-    floor(m, [-EDGE, REAR], [EDGE, front], PLATFORM, |_, _| false, &mut dice);
+    // The ladder from below comes up through the floor; one steps off toward the left.
+    let (left, right, fore) = (2.25, 3.15, REAR + 1.2);
+    floor(m, [-EDGE, REAR], [EDGE, front], PLATFORM, |x, z| x > left && x < right && z < fore, &mut dice);
+    m.handrail(&[[left, PLATFORM, fore], [right, PLATFORM, fore], [right, PLATFORM, REAR]], MaterialId::Galvanized.of(41));
     for z in [REAR + 1.4, REAR + 2.8, REAR + 4.2] {
         m.beam([-EDGE, PLATFORM - 0.12, z], [EDGE, PLATFORM - 0.12, z], Section::Channel(0.15, 0.06), UP, MaterialId::RustySteel.of(dice.seed()));
     }
@@ -83,8 +87,15 @@ fn outside_stair(m: &mut Mesh, l: &StandLayout) {
         let outer = if z_lo < z1 { z_lo } else { z_hi };
         let inner = if z_lo < z1 { z_hi } else { z_lo };
         m.handrail(&[[near + 0.46, y, outer], [far - 0.46, y, outer], [far - 0.46, y, inner]], rail);
+        // Only the top landing leads on to the deck.
+        if y < l.deck - 0.1 {
+            m.handrail(&[[near + 0.46, y, inner], [near + 0.46, y, outer]], rail);
+        }
     }
     m.grating([STAIR_X + 0.47, z1 - 1.0], [-EDGE - 0.01, z1], l.deck, 0.041, MaterialId::Grating.of(dice.seed()));
+    for z in [z1 - 1.0, z1] {
+        m.handrail(&[[near + 0.46, l.deck, z], [-EDGE, l.deck, z]], rail);
+    }
     for (i, (x, z)) in [(far - 0.5, z0 + 0.95), (near + 0.5, z0 + 0.95), (far - 0.5, z1 - 0.95), (near + 0.5, z1 - 0.95)].into_iter().enumerate() {
         let top = if i < 2 { 2.0 * rise } else { l.deck + 1.05 };
         m.rod([x, 0.02, z], [x, top, z], 0.045, 14, MaterialId::Primer.of(52));

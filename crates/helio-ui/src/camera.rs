@@ -23,10 +23,12 @@ pub struct Shot {
     position: [f64; 3],
     target: [f64; 3],
     fov_degrees: f32,
+    /// How far the camera wanders by itself, as a share of the usual.
+    drift: f64,
 }
 
 const fn shot(name: &'static str, position: [f64; 3], target: [f64; 3], fov_degrees: f32) -> Shot {
-    Shot { name, position, target, fov_degrees }
+    Shot { name, position, target, fov_degrees, drift: 1.0 }
 }
 
 /// In the order of the number keys, from 1. The first three are the direction's positions A, B and
@@ -34,7 +36,8 @@ const fn shot(name: &'static str, position: [f64; 3], target: [f64; 3], fov_degr
 /// Exhaust leaves the stand along +x, to the right in all of them.
 pub const SHOTS: [Shot; 7] = [
     shot("A  60 m", [30.0, 2.2, 51.96], [7.0, 8.0, 0.0], 26.0),
-    shot("B  Bunker 150 m", [-75.0, 2.0, 129.9], [6.0, 9.0, 0.0], 15.0),
+    // Eyes close behind the slit, where a step to the side would show nothing but wall.
+    Shot { drift: 0.01, ..shot("B  Bunker 150 m", [-75.0, 2.5, 130.0], [6.0, 9.0, 0.0], 15.0) },
     shot("C  1000 m", [258.8, 9.0, 965.9], [12.0, 38.0, 0.0], 10.0),
     shot("Stand", [-15.0, 1.7, 30.0], [2.5, 6.6, 0.0], 34.0),
     shot("Engine", [-4.5, 4.2, 9.0], [0.2, 5.0, 0.0], 38.0),
@@ -45,10 +48,13 @@ pub const CLOSE: usize = 0;
 pub const BUNKER: usize = 1;
 pub const OBSERVATION: usize = 2;
 
-/// Inside the bunker the stand is seen through a slit and heard behind glass. The room is as wide as the camera's
-/// own drift takes it, m.
+/// Inside the bunker the stand is seen through a slit and heard behind glass. The room reaches 5 m back from the
+/// slit and as far to both sides (`buildings.rs` in helio-shape).
 pub fn in_bunker(position: DVec3) -> bool {
-    position.distance(DVec3::from_array(SHOTS[BUNKER].position)) < 8.0
+    let eye = DVec3::from_array(SHOTS[BUNKER].position);
+    let front = DVec3::new(-eye.x, 0.0, -eye.z).normalize();
+    let from_eye = position - eye;
+    (-5.5..0.5).contains(&from_eye.dot(front)) && from_eye.dot(front.cross(DVec3::Y)).abs() < 5.0 && from_eye.y < 0.9
 }
 
 impl Shot {
@@ -199,8 +205,8 @@ fn drifting(shot: &Shot, age: f64) -> Pose {
     let home = shot.pose();
     let target = home.target;
     let from = home.position - target;
-    let swing = 0.035 * (age * std::f64::consts::TAU / 90.0).sin();
-    let push = 1.0 - 0.035 * (0.5 - 0.5 * (age * std::f64::consts::TAU / 120.0).cos());
+    let swing = 0.035 * shot.drift * (age * std::f64::consts::TAU / 90.0).sin();
+    let push = 1.0 - 0.035 * shot.drift * (0.5 - 0.5 * (age * std::f64::consts::TAU / 120.0).cos());
     let mut position = target + glam::DQuat::from_rotation_y(swing) * from * push;
     position.y = home.position.y;
     Pose { position, ..home }
@@ -251,13 +257,29 @@ mod tests {
 
     #[test]
     fn drift_stays_near_the_chosen_place() {
+        for shot in [CLOSE, BUNKER] {
+            let mut rig = Rig::default();
+            rig.choose(shot);
+            let home = SHOTS[shot].pose().position;
+            for _ in 0..4000 {
+                let pose = rig.update(&Input::default(), 1.0, 0.05);
+                assert!((pose.position - home).length() < 0.08 * home.length());
+                assert_eq!(in_bunker(pose.position), shot == BUNKER);
+            }
+        }
+    }
+
+    #[test]
+    fn the_bunker_camera_looks_through_its_slit() {
+        let layout = helio_shape::StandLayout::default();
+        assert_eq!(SHOTS[BUNKER].position, layout.bunker_eye);
+        // Inner and outer face of the wall, 0.30 and 0.76 m before the eye, with a slit 0.61 by 0.10 m.
         let mut rig = Rig::default();
-        rig.choose(1);
-        let home = SHOTS[1].pose().position;
+        rig.choose(BUNKER);
         for _ in 0..4000 {
-            let pose = rig.update(&Input::default(), 1.0, 0.05);
-            assert!((pose.position - home).length() < 0.08 * home.length());
-            assert!(in_bunker(pose.position));
+            let eye = rig.update(&Input::default(), 1.0, 0.05).position - DVec3::from_array(layout.bunker_eye);
+            let front = DVec3::new(-layout.bunker_eye[0], 0.0, -layout.bunker_eye[2]).normalize();
+            assert!(eye.dot(front) < 0.25 && eye.dot(front.cross(DVec3::Y)).abs() < 0.12 && eye.y.abs() < 0.02, "{eye}");
         }
     }
 }

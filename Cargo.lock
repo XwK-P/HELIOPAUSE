@@ -2543,6 +2543,7 @@ version = "0.1.0"
 dependencies = [
  "glam",
  "helio-command",
+ "helio-shape",
  "helio-time",
  "helio-view",
 ]

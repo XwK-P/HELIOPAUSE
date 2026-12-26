@@ -234,12 +234,7 @@ impl Report {
         let _ = writeln!(
             t,
             "\nPicture        {} x {} inside, window {} x {}, {} settings, vsync {}",
-            self.size[0],
-            self.size[1],
-            self.window[0],
-            self.window[1],
-            self.quality,
-            self.vsync
+            self.size[0], self.size[1], self.window[0], self.window[1], self.quality, self.vsync
         );
         let m = &self.machine;
         let _ = writeln!(t, "Computer       {}\nGraphics       {} ({}) {}", m.system, m.graphics, m.interface, m.driver);

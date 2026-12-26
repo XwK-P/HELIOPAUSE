@@ -7,9 +7,9 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use helio_audio::{Listener, Range, scene_values};
 use helio_render::{Camera as Eye, QUALITIES, Quality, Renderer, Site};
-use helio_session::{Controls, Frame, Session};
+use helio_session::{Controls, Frame, Session, USUAL_NIGHT};
 use helio_shape::{EngineShape, StandLayout};
-use helio_ui::benchmark::{self, Machine, PassTimes, Report, Sample};
+use helio_ui::benchmark::{self, Machine, PassTimes, Report, Sample, Stage};
 use helio_ui::camera::CLOSE;
 use helio_ui::frame_times::Recent;
 use helio_ui::picture_size::{HEIGHTS, USUAL_HEIGHT, fitted};
@@ -30,8 +30,12 @@ pub struct Game {
     ready: bool,
     /// The scene and the quality that the renderer was made for.
     made_for: (u32, usize),
-    /// One of `QUALITIES`, or beyond them for checks without a graphics card.
+    /// What the player chose: one of `QUALITIES`, or beyond them for checks without a graphics card.
     quality: usize,
+    /// What the picture is drawn with. A new choice waits for the end of a test, because a new renderer starts
+    /// without the cloud.
+    drawn_with: usize,
+    reduced_flash: bool,
     session: Session,
     controls: Controls,
     /// The switch is held right now.
@@ -59,10 +63,10 @@ pub struct Outcome {
 
 #[wasm_bindgen]
 impl Game {
-    /// `still` is for people who asked their system for less motion.
-    pub async fn open(canvas: HtmlCanvasElement, seed: u32, still: bool) -> Result<Game, JsError> {
+    /// `seed` picks another night than the usual one. `still` is for people who asked their system for less motion.
+    pub async fn open(canvas: HtmlCanvasElement, seed: Option<u32>, still: bool) -> Result<Game, JsError> {
         let screen = Screen::open(canvas).await?;
-        let mut session = Session::new(u64::from(seed));
+        let mut session = Session::new(seed.map_or(USUAL_NIGHT, u64::from));
         session.rig.still = still;
         session.rig.choose(CLOSE);
         Ok(Game {
@@ -71,6 +75,8 @@ impl Game {
             ready: false,
             made_for: (0, 0),
             quality: 0,
+            drawn_with: 0,
+            reduced_flash: false,
             session,
             controls: Controls::default(),
             held: false,
@@ -123,8 +129,6 @@ impl Game {
 
     pub fn start_benchmark(&mut self) {
         self.passes = PassTimes::default();
-        // Every benchmark measures the same thing.
-        self.quality = if self.quality < QUALITIES.len() { 0 } else { self.quality };
         self.session.start_benchmark();
     }
 
@@ -140,6 +144,34 @@ impl Game {
     #[wasm_bindgen(getter)]
     pub fn quality(&self) -> String {
         QUALITIES.get(self.quality).map_or("Check", |q| q.0).into()
+    }
+
+    /// The chosen quality comes into the picture when this test is over.
+    #[wasm_bindgen(getter)]
+    pub fn quality_waits(&self) -> bool {
+        self.quality != self.drawn_with
+    }
+
+    /// Brightness on the screen rises slowly, never at once.
+    #[wasm_bindgen(getter)]
+    pub fn reduced_flash(&self) -> bool {
+        self.reduced_flash
+    }
+
+    #[wasm_bindgen(setter)]
+    pub fn set_reduced_flash(&mut self, on: bool) {
+        self.reduced_flash = on;
+    }
+
+    /// A camera that stays put, and a short fade in place of the take's push.
+    #[wasm_bindgen(getter)]
+    pub fn reduced_motion(&self) -> bool {
+        self.session.rig.still
+    }
+
+    #[wasm_bindgen(setter)]
+    pub fn set_reduced_motion(&mut self, on: bool) {
+        self.session.rig.still = on;
     }
 
     /// Goes on to the next size of the picture.
@@ -216,8 +248,9 @@ impl Game {
         let report = Report {
             build: concat!(env!("CARGO_PKG_VERSION"), " in a browser").into(),
             machine: Machine { system, graphics, interface: "WebGPU".into(), driver: String::new(), software },
-            quality: self.quality(),
+            quality: QUALITIES.get(self.drawn_with).map_or("Check", |q| q.0).into(),
             window: self.window,
+            vsync: "up to the browser",
             passes: self.passes.list(),
             ..report
         };
@@ -235,11 +268,17 @@ impl Game {
 impl Game {
     /// Builds a renderer when there is none for this scene. Says whether it did.
     fn keep_renderer(&mut self) -> bool {
-        let wanted = (self.session.scene(), self.quality);
+        let scene = self.session.scene();
+        if self.renderer.is_none() || self.made_for.0 != scene || self.session.is_at_rest() {
+            // Every benchmark measures the same thing, whatever the player has chosen.
+            let measuring = self.session.benchmark().is_some() && self.quality < QUALITIES.len();
+            self.drawn_with = if measuring { 0 } else { self.quality };
+        }
+        let wanted = (scene, self.drawn_with);
         let fresh = self.renderer.is_none() || self.made_for != wanted;
         if fresh {
             self.made_for = wanted;
-            let quality = QUALITIES.get(self.quality).map_or(Quality::CHECK, |q| q.1);
+            let quality = QUALITIES.get(self.drawn_with).map_or(Quality::CHECK, |q| q.1);
             let site = Site { layout: StandLayout::default(), engine: EngineShape::default(), rated: self.session.rated_exhaust() };
             self.renderer = Some(Renderer::new(self.screen.gpu.clone(), self.size(), self.screen.format(), site, quality));
         }
@@ -253,12 +292,17 @@ impl Game {
 
     fn draw(&mut self, frame: &Frame) {
         self.screen.resize(self.window.map(|v| v.max(8)));
-        let (size, measuring) = (self.size(), self.session.benchmark().is_some());
+        let stage = self.session.benchmark().map(|run| run.stage());
+        let size = self.size();
         let (Some(renderer), Some(onto)) = (&mut self.renderer, self.screen.next()) else {
             return;
         };
-        renderer.profile(measuring);
-        if let Some(times) = renderer.profiler().and_then(|p| p.collect()) {
+        renderer.reduced_flash = self.reduced_flash;
+        renderer.profile(stage.is_some());
+        // The quiet seconds before the test would make every average look better.
+        if let Some(times) = renderer.profiler().and_then(|p| p.collect())
+            && stage == Some(Stage::Measuring)
+        {
             self.passes.add(&times);
         }
         renderer.resize(size);

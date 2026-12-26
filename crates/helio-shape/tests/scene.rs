@@ -37,6 +37,18 @@ fn the_free_jet_is_in_plain_view() {
     assert!(blocked.is_empty(), "{} rays blocked, first {:?}", blocked.len(), &blocked[..blocked.len().min(5)]);
 }
 
+/// The slit's upper and lower edge leave the whole engine and the deflector free.
+#[test]
+fn the_bunker_looks_out_through_its_slit() {
+    let eye = StandLayout::default().bunker_eye;
+    let targets = [[0.0, 0.8, 0.0], [0.0, 9.0, 0.0], [-10.0, 6.0, 0.0], [14.0, 6.0, 0.0]];
+    for t in triangles(scene()).filter(|t| t.iter().all(|p| (p[0] - eye[0]).hypot(p[2] - eye[2]) < 12.0)) {
+        for target in targets {
+            assert!(hit(eye, target, &t).is_none(), "something at {:?} stands before {target:?}", t[0]);
+        }
+    }
+}
+
 #[test]
 fn every_triangle_has_an_area() {
     let m = scene();

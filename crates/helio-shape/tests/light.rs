@@ -85,7 +85,9 @@ fn people_can_see_what_they_do() {
     let found = lit_crosses(&WORK.map(|(_, p, n)| (p, n)));
     let table: Vec<String> = WORK.iter().zip(&found).map(|((name, ..), e)| format!("{name:24} {e:5.1} lux")).collect();
     println!("{}", table.join("\n"));
-    assert!(found.iter().all(|e| (17.0..=50.0).contains(e)), "\n{}", table.join("\n"));
+    // The lamp that lights the stair can't be stronger, or its posts would glare: the lowest steps get 18.5 lux.
+    let least = |name: &str| if name == "stair, lower flight" { 18.0 } else { 20.0 };
+    assert!(WORK.iter().zip(&found).all(|((name, ..), e)| (least(name)..=50.0).contains(e)), "\n{}", table.join("\n"));
 }
 
 #[test]

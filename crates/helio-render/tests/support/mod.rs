@@ -17,7 +17,8 @@ pub fn gpu() -> Option<Gpu> {
         eprintln!("SKIPPED: no graphics driver here, not even a software one");
         return None;
     };
-    let (device, queue) = pollster::block_on(adapter.request_device(&DeviceDescriptor { required_limits: adapter.limits(), ..Default::default() })).expect("a device");
+    let (device, queue) =
+        pollster::block_on(adapter.request_device(&DeviceDescriptor { required_limits: adapter.limits(), ..Default::default() })).expect("a device");
     Some(Gpu { device, queue })
 }
 
@@ -40,7 +41,12 @@ pub fn seen(chamber: f64, vent: f64, wind: [f64; 2]) -> Seen {
 }
 
 pub fn read_buffer(gpu: &Gpu, copy: impl FnOnce(&mut CommandEncoder, &Buffer), size: u64) -> Vec<u8> {
-    let buffer = gpu.device.create_buffer(&BufferDescriptor { label: Some("readback"), size, usage: BufferUsages::COPY_DST | BufferUsages::MAP_READ, mapped_at_creation: false });
+    let buffer = gpu.device.create_buffer(&BufferDescriptor {
+        label: Some("readback"),
+        size,
+        usage: BufferUsages::COPY_DST | BufferUsages::MAP_READ,
+        mapped_at_creation: false,
+    });
     let mut encoder = gpu.device.create_command_encoder(&Default::default());
     copy(&mut encoder, &buffer);
     gpu.queue.submit([encoder.finish()]);
@@ -69,7 +75,11 @@ pub fn read_rgba(gpu: &Gpu, texture: &Texture) -> Vec<[u8; 4]> {
     let size = texture.size();
     let row = (size.width * 4).next_multiple_of(COPY_BYTES_PER_ROW_ALIGNMENT);
     let layout = TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(row), rows_per_image: Some(size.height) };
-    let bytes = read_buffer(gpu, |encoder, buffer| encoder.copy_texture_to_buffer(texture.as_image_copy(), TexelCopyBufferInfo { buffer, layout }, size), u64::from(row * size.height));
+    let bytes = read_buffer(
+        gpu,
+        |encoder, buffer| encoder.copy_texture_to_buffer(texture.as_image_copy(), TexelCopyBufferInfo { buffer, layout }, size),
+        u64::from(row * size.height),
+    );
     bytes.chunks_exact(row as usize).flat_map(|line| line[..size.width as usize * 4].as_chunks::<4>().0.to_vec()).collect()
 }
 
@@ -86,15 +96,27 @@ pub fn read_grid(gpu: &Gpu, view: &TextureView) -> Vec<[f32; 4]> {
     let size = texture.size();
     let row = (size.width * 8).next_multiple_of(COPY_BYTES_PER_ROW_ALIGNMENT);
     let total = u64::from(row) * u64::from(size.height * size.depth_or_array_layers);
-    let bytes = read_buffer(gpu, |encoder, buffer| {
-        encoder.copy_texture_to_buffer(
-            texture.as_image_copy(),
-            TexelCopyBufferInfo { buffer, layout: TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(row), rows_per_image: Some(size.height) } },
-            size,
-        );
-    }, total);
-    bytes.chunks_exact(row as usize)
-        .flat_map(|line| line[..(size.width * 8) as usize].as_chunks::<8>().0.iter().map(|t| [0, 2, 4, 6].map(|i| half(u16::from_le_bytes([t[i], t[i + 1]])))).collect::<Vec<_>>())
+    let bytes = read_buffer(
+        gpu,
+        |encoder, buffer| {
+            encoder.copy_texture_to_buffer(
+                texture.as_image_copy(),
+                TexelCopyBufferInfo { buffer, layout: TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(row), rows_per_image: Some(size.height) } },
+                size,
+            );
+        },
+        total,
+    );
+    bytes
+        .chunks_exact(row as usize)
+        .flat_map(|line| {
+            line[..(size.width * 8) as usize]
+                .as_chunks::<8>()
+                .0
+                .iter()
+                .map(|t| [0, 2, 4, 6].map(|i| half(u16::from_le_bytes([t[i], t[i + 1]]))))
+                .collect::<Vec<_>>()
+        })
         .collect()
 }
 
@@ -103,7 +125,13 @@ fn half(bits: u16) -> f32 {
     let (exponent, fraction) = (i32::from(bits >> 10 & 31), f32::from(bits & 1023) / 1024.0);
     sign * match exponent {
         0 => fraction * 2f32.powi(-14),
-        31 => if fraction == 0.0 { f32::INFINITY } else { f32::NAN },
+        31 => {
+            if fraction == 0.0 {
+                f32::INFINITY
+            } else {
+                f32::NAN
+            }
+        }
         e => (1.0 + fraction) * 2f32.powi(e - 15),
     }
 }

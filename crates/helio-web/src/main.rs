@@ -8,6 +8,8 @@ use std::process::{Command, ExitCode, Stdio};
 
 /// Scripts of the page, in the order they need each other.
 const SCRIPTS: [&str; 3] = ["controls.js", "speaker.js", "main.js"];
+/// What the folder holds in the end.
+const FILES: [&str; 4] = ["index.html", "helio_web.js", "helio_web_bg.wasm", "sound.js"];
 const FONTS: [&str; 2] = ["B612-Regular-web.woff", "Barlow-Light-web.woff"];
 
 fn main() -> ExitCode {
@@ -24,9 +26,8 @@ fn main() -> ExitCode {
 fn build(folder: &Path) -> Result<(), String> {
     let bindgen = bindgen()?;
     show("cargo", &["build", "--locked", "--profile", "web", "--target", "wasm32-unknown-unknown", "--package", "helio-web", "--lib"])?;
-    if folder.exists() {
-        fs::remove_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
-    }
+    // Files of the same names are written over; whatever else is in the folder stays.
+    fs::create_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
     let out = folder.to_str().ok_or("the folder's name isn't text")?;
     show(
         bindgen,
@@ -140,8 +141,8 @@ fn write(path: &Path, text: &str) -> Result<(), String> {
 }
 
 fn sizes(folder: &Path) -> Result<Vec<(String, u64)>, String> {
-    let entries = fs::read_dir(folder).map_err(|e| e.to_string())?;
-    let mut sizes: Vec<_> = entries.flatten().filter_map(|e| Some((e.file_name().into_string().ok()?, e.metadata().ok()?.len()))).collect();
+    let size = |name: &str| fs::metadata(folder.join(name)).map(|m| (name.to_owned(), m.len())).map_err(|e| format!("{name}: {e}"));
+    let mut sizes = FILES.into_iter().map(size).collect::<Result<Vec<_>, _>>()?;
     sizes.sort_by_key(|(_, bytes)| std::cmp::Reverse(*bytes));
     Ok(sizes)
 }

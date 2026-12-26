@@ -65,10 +65,5 @@ fn mixture(view: &View) -> Gauge {
     let flow = |c| view.reading(c).map_or(0.0, |r| r.value);
     let alcohol = flow(Channel::AlcoholFlow);
     let ratio = (alcohol > LEAST_FLOW).then(|| flow(Channel::OxygenFlow) / alcohol);
-    Gauge {
-        label: "Mixture",
-        text: ratio.map_or("\u{2013}".into(), |r| format!("{r:.2}")),
-        unit: "O/F",
-        trouble: None,
-    }
+    Gauge { label: "Mixture", text: ratio.map_or("\u{2013}".into(), |r| format!("{r:.2}")), unit: "O/F", trouble: None }
 }

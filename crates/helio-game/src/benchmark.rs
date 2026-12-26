@@ -97,12 +97,7 @@ fn measure(mut desk: ResMut<Desk>, mut bench: ResMut<Bench>, timing: Res<Timing>
     desk.session.record(Sample { frame: since, host: (timing.busy_seconds() - renderer).max(0.0), renderer });
 }
 
-fn finish(
-    mut desk: ResMut<Desk>,
-    mut bench: ResMut<Bench>,
-    adapter: Res<RenderAdapterInfo>,
-    window: Single<&Window, With<PrimaryWindow>>,
-) {
+fn finish(mut desk: ResMut<Desk>, mut bench: ResMut<Bench>, adapter: Res<RenderAdapterInfo>, window: Single<&Window, With<PrimaryWindow>>) {
     let Some(report) = desk.session.take_result().and_then(|samples| Report::from_samples(&samples)) else {
         return;
     };
