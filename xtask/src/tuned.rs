@@ -15,8 +15,10 @@ fn problems() -> Result<Vec<String>, String> {
     let known: Vec<String> = index::read()?.into_keys().collect();
     let mut found = Vec::new();
     for placed in &rows {
-        let both = placed.row.evidence_for.iter().filter(|m| placed.row.tuned_for.contains(m));
-        found.extend(both.map(|m| format!("{}: evidence for {m}, and a number of {m} was tuned to it", placed.name())));
+        // Another row of the same case is the same flight or test.
+        let tuned = |model: &String| rows.iter().any(|p| p.row.id == placed.row.id && p.row.tuned_for.contains(model));
+        let both = placed.row.evidence_for.iter().filter(|m| tuned(m));
+        found.extend(both.map(|m| format!("{}: evidence for {m}, and a number of {m} was tuned to {}", placed.name(), placed.row.id)));
     }
     for top in ["crates", "packs"] {
         for path in files::below(top).map_err(|e| format!("{top}: {e}"))? {

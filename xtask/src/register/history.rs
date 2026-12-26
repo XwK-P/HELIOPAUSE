@@ -6,7 +6,7 @@ use conformance_register::{Row, State};
 
 use super::index::{self, Index};
 use super::{FOLDER, rows};
-use crate::{files, ids};
+use crate::{files, ids, numbers};
 
 const DECISIONS: &str = "docs/decisions/checks.md";
 
@@ -52,7 +52,7 @@ fn steps_back(before: &Snapshot, now: &Snapshot) -> Vec<(String, String)> {
     for (id, old) in &before.index {
         match now.index.get(id) {
             None => found.push((id.clone(), "it was removed".into())),
-            Some(new) if !old.limit.is_empty() && old.limit != new.limit => {
+            Some(new) if !old.limit.is_empty() && old.limit != new.limit && !tightened(&old.limit, &new.limit) => {
                 found.push((id.clone(), format!("its limit went from \"{}\" to \"{}\"", old.limit, new.limit)));
             }
             Some(_) => {}
@@ -66,6 +66,14 @@ fn steps_back(before: &Snapshot, now: &Snapshot) -> Vec<(String, String)> {
         found.extend(change.map(|what| (id.clone(), format!("\"{quantity}\": {what}"))));
     }
     found
+}
+
+/// Whether two limits read the same but for numbers that got smaller. Any other change of words needs a person.
+fn tightened(old: &str, new: &str) -> bool {
+    let shape = |text: &str| text.replace(|c: char| c.is_ascii_digit() || c == '.' || c == ',', "");
+    let floor = ["least", "above", "more", "over", "≥", ">"].iter().any(|w| old.to_lowercase().contains(w));
+    let (before, after) = (numbers::all(old), numbers::all(new));
+    !floor && shape(old) == shape(new) && before.len() == after.len() && before.iter().zip(&after).all(|(b, a)| (0.0..=*b).contains(a))
 }
 
 fn loosened(old: &Row, new: &Row) -> Option<String> {
@@ -97,6 +105,22 @@ mod tests {
     fn row(keys: &str) -> Row {
         let text = format!("[[check]]\nid='ABC-V1'\nquantity='q'\nsource='s'\n{keys}");
         conformance_register::rows(&text).unwrap().remove(0)
+    }
+
+    #[test]
+    fn a_smaller_tolerance_is_stricter_and_a_smaller_least_is_not() {
+        for (old, new, stricter) in [
+            ("1 mm", "0.5 mm", true),
+            ("factor 2", "factor 1.5", true),
+            ("5% on speed, 10 m", "5% on speed, 9 m", true),
+            ("1 mm", "2 mm", false),
+            ("1 mm", "0.5 m", false),
+            ("at least 5", "at least 4", false),
+            ("6.5 × 10⁻⁵", "6.5 × 10⁻⁴", false),
+            ("5%", "5% or 1%", false),
+        ] {
+            assert_eq!(tightened(old, new), stricter, "{old} to {new}");
+        }
     }
 
     #[test]

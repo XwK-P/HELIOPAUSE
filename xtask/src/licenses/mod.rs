@@ -180,8 +180,8 @@ fn changed(placed: &Placed) -> Result<Vec<String>, String> {
     let folder = &placed.ledger[..placed.ledger.len() - LEDGER.len()];
     let used = |pattern: &&String| placed.covers.iter().any(|f| matches(pattern, &f[folder.len()..]));
     let mut found: Vec<String> = e.files.iter().filter(|p| !used(p)).map(|p| format!("{name}: no shipped file matches {p}")).collect();
-    if e.files.is_empty() && e.class == "ours" {
-        found.push(format!("{name}: names no files"));
+    if e.files.is_empty() && e.used_as != "tool" {
+        found.push(format!("{name}: names no files, which only the entry of a tool may"));
     }
     if placed.covers.is_empty() || e.class == "ours" && e.sha256.is_none() {
         return Ok(found);

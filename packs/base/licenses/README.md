@@ -33,15 +33,18 @@ For something we bought, `license` is `LicenseRef-Purchased-` and the seller's n
 
 `use` is one of `terrain`, `sky`, `ephemeris`, `table` (numbers a model reads), `content` (families, sites, Procedures), `texture`, `geometry`, `clutter`, `typeface`, `icon`, `text`, `citation` (the Almanac, the validation page and the credits), `sound-effect`, `music`, `voice`, `marketing` and `tool` (a generation model or a synthetic voice).
 
-`cargo xtask licenses --fingerprints` prints the `sha256` of every entry. For several files it is the fingerprint of the list of their fingerprints.
+The entry of a tool names no files, and its `origin` is `human-made`: it is somebody's product, and only what it makes is generated.
+
+`cargo xtask licenses --fingerprints` prints the `sha256` of every entry. For several files it is that of a list with one line for each, sorted by path: its own SHA-256, two spaces, its path from the ledger's folder, and a line feed.
 
 ## What stops the build
 
-- a file without an entry, a pattern that matches nothing, or a file two entries claim
+- a file without an entry, a pattern that matches nothing, a file two entries claim, an entry without files whose `use` is not `tool`, or an `id` used twice
 - an empty or missing `source`, `license`, `evidence`, `notice` or `origin`, or a word in `class`, `origin` or `use` that is not above
 - a license that is non-commercial, share-alike, or not on the list in `xtask/src/licenses/terms.rs`. A new one is added there after the technical director has read its terms
+- a `class` other than the one that list gives for the license, because the class decides what the credits must say
 - a `territory` or a `revenue_cap`
 - `origin = "generated"` with a `use` other than `clutter`, `sound-effect`, `voice` or `marketing`, or without a `made_with` that names a `tool` entry
 - a file that no longer matches its `sha256`
 - a Blender file anywhere in the repository
-- a real agency, company or program named in anything the player can see, except in files whose `use` is `citation` ([game design, section 9.7](../../../docs/design/game-design-document.md#97-real-names)). The list is `xtask/src/licenses/names.rs`. In TOML, comments and the keys `source`, `evidence` and `reference` are not looked at
+- a real agency, company or program named in anything the player can see, except in files whose `use` is `citation` ([game design, section 9.7](../../../docs/design/game-design-document.md#97-real-names)). The list is `xtask/src/licenses/names.rs`. Capitals make no difference, and names of files and of TOML keys count. In TOML, comments and what stands under the keys `source`, `evidence` and `reference` don't. Names that are also places or ordinary words, such as Apollo or Mercury, are on the list only in a form that can't be mistaken. Rust code and the ledger itself are not searched

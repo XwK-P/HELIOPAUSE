@@ -82,10 +82,10 @@ const NAMES: [&str; 77] = [
     "RL10",
 ];
 
-/// Real names that stand in a text as words of their own. Names in capitals count only in capitals.
+/// Real names that stand in a text as words of their own, in capitals or not.
 pub fn found(text: &str) -> Vec<&'static str> {
     let lower = text.to_lowercase();
-    NAMES.iter().copied().filter(|name| if name.chars().any(char::is_lowercase) { word(&lower, &name.to_lowercase()) } else { word(text, name) }).collect()
+    NAMES.iter().copied().filter(|name| word(&lower, &name.to_lowercase())).collect()
 }
 
 /// The same in the name of a file, where `_` and `-` part words.
@@ -108,7 +108,7 @@ mod tests {
 
     #[test]
     fn tells_a_real_name_from_a_word_that_holds_it() {
-        assert_eq!(found("Built by spacex, not for NASA."), ["NASA", "SpaceX"]);
+        assert_eq!(found("Built by spacex, not for Nasa."), ["NASA", "SpaceX"]);
         assert!(found("Nasal, Mesa, the planet Mercury, a long marching order, RS-250").is_empty());
         assert_eq!(in_path("families/saturn_v/nasa.toml"), ["NASA", "Saturn V"]);
         assert!(in_path("bodies/saturn/view.toml").is_empty());

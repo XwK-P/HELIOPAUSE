@@ -67,21 +67,22 @@ fn index(raised: char) -> u8 {
     RAISED.iter().position(|r| *r == raised).unwrap_or(0) as u8
 }
 
-/// Every number in a text, without its sign, because a hyphen before one is often not a minus.
+/// Every number in a text. A hyphen is a minus unless it follows a letter or a digit, as in `3-5`.
 pub fn all(text: &str) -> Vec<f64> {
     let mut found = Vec::new();
-    let (mut rest, mut before) = (text, ' ');
+    let (mut rest, mut before, mut earlier) = (text, ' ', ' ');
     while let Some(c) = rest.chars().next() {
         if c.is_ascii_digit()
             && !before.is_alphanumeric()
             && let Some((value, after)) = leading(rest)
         {
-            found.push(value);
+            let minus = matches!(before, '-' | '−') && !earlier.is_alphanumeric();
+            found.push(if minus { -value } else { value });
             before = '0';
             rest = after;
             continue;
         }
-        before = c;
+        (earlier, before) = (before, c);
         rest = &rest[c.len_utf8()..];
     }
     let words = text.split(|c: char| !c.is_alphabetic()).map(str::to_lowercase);
@@ -109,5 +110,6 @@ mod tests {
         }
         assert_eq!(all("At 3 to 4 stops, within 5%, three flashes. ORB-V9 and F1"), [3.0, 4.0, 5.0, 3.0]);
         assert_eq!(all("1, 4 and 16 threads"), [1.0, 4.0, 16.0]);
+        assert_eq!(all("−1.5 to -2, 3-5, 3−5, ±6 | -7"), [-1.5, -2.0, 3.0, 5.0, 3.0, 5.0, 6.0, -7.0]);
     }
 }

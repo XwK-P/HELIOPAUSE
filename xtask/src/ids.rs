@@ -88,8 +88,8 @@ mod tests {
 
     #[test]
     fn finds_ids_and_nothing_that_only_looks_like_one() {
-        assert_eq!(all("TST-02 (ORB-V9a), `ESC-T1`; REN-10's"), ["TST-02", "ORB-V9a", "ESC-T1", "REN-10"]);
-        assert!(all("ORB-M9 THP-Q7 XTST-02 A-TST-02 TST-2x3 X-05 TST- TST-2abc").is_empty());
+        assert_eq!(all("ABC-02 (ABC-V9a), `ABC-T1`; ABC-10's"), ["ABC-02", "ABC-V9a", "ABC-T1", "ABC-10"]);
+        assert!(all("ABC-M9 ABC-Q7 XABC-02 A-ABC-02 ABC-2x3 X-05 ABC- ABC-2abc").is_empty());
         assert_eq!(leading_model("STR-M2)"), Some("STR-M2"));
         assert_eq!(leading_model("STR-V2"), None);
     }
@@ -97,20 +97,20 @@ mod tests {
     #[test]
     fn reads_the_short_forms_of_a_first_cell() {
         let ids = |cell| listed(cell).unwrap().unwrap();
-        assert_eq!(ids("ORB-V2a, b"), ["ORB-V2a", "ORB-V2b"]);
-        assert_eq!(ids("**PRP-V3, V4**"), ["PRP-V3", "PRP-V4"]);
-        assert_eq!(ids("ORB-V16an, bn"), ["ORB-V16an", "ORB-V16bn"]);
-        assert_eq!(ids("GNC-V1 and GNC-V2"), ["GNC-V1", "GNC-V2"]);
-        assert_eq!(ids("SWX-V9a–c, e"), ["SWX-V9a", "SWX-V9b", "SWX-V9c", "SWX-V9e"]);
+        assert_eq!(ids("ABC-V2a, b"), ["ABC-V2a", "ABC-V2b"]);
+        assert_eq!(ids("**ABC-V3, V4**"), ["ABC-V3", "ABC-V4"]);
+        assert_eq!(ids("ABC-V16an, bn"), ["ABC-V16an", "ABC-V16bn"]);
+        assert_eq!(ids("ABC-V1 and ABC-V2"), ["ABC-V1", "ABC-V2"]);
+        assert_eq!(ids("ABC-V9a–c, e"), ["ABC-V9a", "ABC-V9b", "ABC-V9c", "ABC-V9e"]);
         assert!(listed("Finch 1").is_none());
-        for lost in ["ORB-V3 to V5", "ORB-V3–V5", "ORB-V3a–", "ORB-V3c–a", "ORB-V3 (see text)"] {
+        for lost in ["ABC-V3 to V5", "ABC-V3–V5", "ABC-V3a–", "ABC-V3c–a", "ABC-V3 (see text)"] {
             assert!(listed(lost).unwrap().is_err(), "{lost}");
         }
     }
 
     #[test]
     fn a_whole_id_means_its_parts() {
-        assert!(means("ORB-V9", "ORB-V9a") && means("ORB-V9a", "ORB-V9a"));
-        assert!(!means("ORB-V9a", "ORB-V9ab") && !means("ORB-V9", "ORB-V91") && !means("ORB-V9a", "ORB-V9"));
+        assert!(means("ABC-V9", "ABC-V9a") && means("ABC-V9a", "ABC-V9a"));
+        assert!(!means("ABC-V9a", "ABC-V9ab") && !means("ABC-V9", "ABC-V91") && !means("ABC-V9a", "ABC-V9"));
     }
 }

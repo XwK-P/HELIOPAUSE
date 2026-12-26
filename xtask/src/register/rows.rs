@@ -66,5 +66,5 @@ pub fn problems(all: &[Placed], index: &Index, defined: &BTreeMap<String, Define
 fn missing(row: &Row, words: &str) -> Vec<f64> {
     let there = numbers::all(words);
     let same = |a: f64, b: f64| (a - b).abs() <= 1e-9 * a.abs();
-    row.limit_numbers().into_iter().filter(|n| !there.iter().any(|t| same(n.abs(), *t))).collect()
+    row.limit_numbers().into_iter().filter(|n| !there.iter().any(|t| same(*n, *t))).collect()
 }
