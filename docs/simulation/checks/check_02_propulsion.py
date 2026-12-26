@@ -239,6 +239,7 @@ class File:
             elif l[0] == '[': k = l.strip()[1:-1]
             elif k not in s.col: s.col[k] = w; s.v[k] = []
             else: s.v[k].append([float(x) for x in w])
+        if not all(np.isfinite(r).all() for r in s.v.values()): raise ValueError(f'{name}: a value is missing')      # max() below would pass over it
         for k, r in s.v.items():
             a = np.array(r); n = [q[0] for q in s.ax]; d = 1
             while np.prod(n[:d]) < len(a): d += 1
@@ -1103,7 +1104,7 @@ def file_checks(gp):
     check('PRP-V33', 'RP-1 conductivity at 288.7 K, reference model', q('rp1', 'conductivity_W_mK', 288.7), .11276, .05, 'C', 'W/m/K')
     check('PRP-V33', 'RP-1 heat capacity at 293 K, reference model', q('rp1', 'heat_capacity_J_kgK', 293.15), 1941, .05, 'C', 'J/kg/K')
     check('PRP-V33', '90% peroxide, vapor pressure at 448 K, table of the handbook', q('peroxide90', 'vapor_pressure_Pa', 448.15)/1e3, 37.4*6.894757, .10, 'C', 'kPa')
-    hv = {k: R*298.15*gp.th(np.array([298.15]))[1][0][gp.names.index(k)]/mm(SP[k][0])-REAC[k][1] for k in ('H2O', 'H2O2')}; hv['C2H5OH'] = 42.3e3/.0460684          # alcohol: [77]
+    hv = {k: R*298.15*gp.th(np.array([298.15]))[1][0][gp.names.index(k)]/mm(SP[k][0])-REAC[k][1] for k in ('H2O', 'H2O2')}; hv['C2H5OH'] = 42.3e3/.0460684          # alcohol: [76]
     for c_ in (.98, .90, .76):                                # the maker's table gives 70% and 100%; volume and heat capacity between them go by mass
         k = f'peroxide{100*c_:.0f}'; w = (c_-.7)/.3; at = lambda a, b: a+(b-a)*w
         check('PRP-V33', f'{100*c_:.0f}% peroxide, density at 293 K, a maker\'s table', q(k, 'density_kg_m3', 293.15), 1/at(1/1289, 1/1450), .005, 'C', 'kg/m3'); check('PRP-V33', f'{100*c_:.0f}% peroxide, viscosity at 293 K, a maker\'s table', 1e3*q(k, 'viscosity_Pa_s', 293.15), at(1.23, 1.25), .02, 'C', 'mPa s')

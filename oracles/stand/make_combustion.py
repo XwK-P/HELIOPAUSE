@@ -114,6 +114,8 @@ def table(key):
             nz[i, j] = np.stack([iv / cs, p.frozen(s, pc, ax[2]) / iv, np.log(s.P[2:] / s.P[0]), s.Mach[2:], s.T[2:] / s.T[0]]).T
             x = [np.asarray(s.mole_fractions[k])[2:] if k in s.mole_fractions else np.zeros(N[2]) for k in SPECIES]
             ex[i, j] = np.stack([s.gamma_s[2:], s.M[2:], *x]).T
+    if not all(np.isfinite(a).all() for a in (ch, nz, ex)):
+        raise RuntimeError(f"{key}: CEA gave no value somewhere")
     if ex[..., 2:].sum(-1).min() < 0.997:
         raise RuntimeError(f"{key}: a species is missing from the exhaust")
     return p, ax, ch, nz, ex
