@@ -76,3 +76,4 @@ Choices about the game itself are listed in the [game design document](../design
 - Every promise has an acceptance check with an id, such as `RUN-05`. A check that can't be run isn't a check.
 - Numbers say whether they were measured, sourced or guessed.
 - Sections marked "Depends on the engine choice" describe Bevy, and say what Unreal would change if the decision is ever reopened ([09](09-risks-and-first-experiments.md), section 4).
+A line for practice.
