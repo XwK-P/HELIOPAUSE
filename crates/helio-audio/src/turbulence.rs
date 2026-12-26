@@ -48,7 +48,7 @@ const LOPSIDED: f32 = 0.15;
 const BURST_FLOOR: f32 = 2.2;
 const BURST_SQUARE: f32 = 11.24;
 /// How far a pressure of one deviation runs ahead when it crackles most, in diameters over
-/// speeds, and how this grows with the crackle. Tuned to FIR-V14's skewness.
+/// speeds, and how this grows with the crackle. Tuned to FIR-V14 for PRP-M23, to its skewness.
 const MOST_AHEAD: f32 = 9.0;
 const AHEAD_GROWTH: f32 = 2.6;
 

@@ -5,9 +5,10 @@ use crate::dsp::{Glide, OnePole, Stereo, Svf, TICK};
 
 /// Mass keeps sound out, 6 dB more for each octave up: 20 log f + 6 dB for wall and glass
 /// together in the first-static-firing page's table. Below this frequency it gets no thinner.
-/// Tuned to the bunker's row of FIR-V13.
+/// Tuned to FIR-V13 for PRP-M23, to its row for the bunker.
 const WALL_HZ: f32 = 12.0;
-/// Pressure that gets through at the lowest notes. The room adds to it. Tuned to the same row.
+/// Pressure that gets through at the lowest notes. The room adds to it.
+/// Tuned to FIR-V13 for PRP-M23 as well.
 const WALL: f32 = 0.048;
 /// Ways across the room and back, s, and how long a sound takes to fall by 60 dB. Tuned by judgment
 /// to a small hard room.

@@ -107,7 +107,8 @@ Two things we take as settled by your approval of the design on 25 December: the
 - Settle the open points that other documents hand to yours. The art, audio and interface directions list theirs in their last section.
 - Work in steps that merge within two days, and push unfinished work to your branch at every step.
 - You never write or edit the test that accepts your code. Tests come from a test-author package, which is merged before your package starts.
-- A change to a protected path (tests, reference data, baselines, build rules) goes in a pull request of its own, which the technical director merges.
+- A change to a protected path (tests, reference data, baselines, build rules) goes in a pull request of its own, which the technical director merges. It may carry documents and `Cargo.lock`.
+- A change to a table of checks in any document runs `cargo xtask register --write` and carries the changed `conformance/register/ids.toml`. It needs `cargo xtask verify`, holds no code, and the technical director merges it. If a check got looser, `docs/decisions/checks.md` gets a line.
 - Before you ask for a merge, a fresh agent reviews the change against the document without seeing your reasoning.
 - When your last pull request is merged, tell the production thread at once, with what the package cost and how many tries it took. Nothing that waits for your package can start before that, and the cost replaces our guesses.
 - Large fan-outs of agents are for reviews before a milestone, not for everyday work.

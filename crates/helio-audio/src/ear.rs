@@ -14,10 +14,10 @@ use crate::dsp::{Block, Glide, Stereo, Svf, TICK, from_db, reach};
 /// weighting of ITU-R BS.1770, both ears summed.
 const ROAR: f32 = 134.0;
 const NIGHT: f32 = 38.0;
-/// How far below the roar the night sits, beyond the window's own width, dB. Tuned to the sheet's 35 to
-/// 40 loudness units at the default range.
+/// How far below the roar the night sits, beyond the window's own width, dB. Tuned by
+/// judgment to the sheet's 35 to 40 loudness units at the default range.
 const NIGHT_BELOW_WINDOW: f32 = 7.0;
-/// Where the loudest seconds of the roar sit, LUFS. Tuned to the sheet's -12.
+/// Where the loudest seconds of the roar sit, LUFS. Tuned by judgment to the sheet's -12.
 const ROAR_LUFS: f32 = -12.2;
 /// The most that a sound may stand above the window, dB. The window jumps the rest of the way.
 /// Tuned by judgment.

@@ -12,8 +12,10 @@ pub fn check() -> Vec<String> {
 
 fn measure() -> io::Result<Vec<String>> {
     let mut folders = vec![PathBuf::from("xtask")];
-    for entry in fs::read_dir("crates")? {
-        folders.push(entry?.path());
+    for top in ["crates", "conformance"] {
+        for entry in fs::read_dir(top)? {
+            folders.push(entry?.path());
+        }
     }
     let mut found = Vec::new();
     for folder in folders {
