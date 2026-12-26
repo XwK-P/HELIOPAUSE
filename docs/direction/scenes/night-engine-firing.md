@@ -2,9 +2,11 @@
 
 This sheet sets how HELIOPAUSE's first engine test looks and sounds at night, how the player reads it, and how it is judged. It is written first because the scene is being built first: it is experiment X-01 of the technical design ("Can we make one beautiful thing?") and the heart of Gate 1, The Stand (GDD 12.2). It is also signature moment 1 of the game: "The first static fire, whose sound arrives seconds after the light" (GDD 1.5).
 
-Status: direction for the build, second issue, 2026-12-26. The physical numbers now come from the simulation's worked page for this firing, [`first-static-firing.md`](../../simulation/missions/first-static-firing.md), and from its plume, light and sound models (PRP-M21, PRP-M22 and PRP-M23 in simulation document 02). Where this sheet and those pages differ, the simulation governs the physics and this sheet governs how it is shown. An independent check of the worked page was still running when this was written, so small changes are possible.
+Status: direction for the build, third issue, 2026-12-26. The physical numbers come from the simulation's worked page for this firing, [`first-static-firing.md`](../../simulation/missions/first-static-firing.md), and from its plume, light and sound models (PRP-M21, PRP-M22 and PRP-M23 in simulation document 02). Where this sheet and those pages differ, the simulation governs the physics and this sheet governs how it is shown. The worked page has now passed its independent check, and this issue carries the values that check moved.
 
-What changed from the first issue: four bright spots fit in the jet and not three. The flame is dimmer than first assumed, about as bright as the face of the full Moon. The shutdown takes three seconds and ends in an orange flare, the brightest moment of the firing. There is no flame beyond the deflector, only white cloud. The take is 24 seconds long, not 20.
+What changed from the second issue. The light is a little lower: 11,300 candela and not 12,300, which gives 3.1, 0.49 and 0.009 lux at the three positions. The glare where the jet strikes the deflector is 14,000 cd/m² and not 25,000, so it is four times the jet's brightness and not seven. The shutdown flare reaches eight times the steady light and not seven. The stutter does not flicker the light by 25%: it swings the bright spots by about 6%. The leftover flame has a size, 1.5 m wide and 2.9 m tall. The sound has three reference recordings (section 5.6). Colors, the four spots, the white cloud and every sound level are as they were.
+
+What changed from the first issue to the second: four bright spots fit in the jet and not three. The flame is dimmer than first assumed, about as bright as the face of the full Moon. The shutdown takes three seconds and ends in an orange flare, the brightest moment of the firing. There is no flame beyond the deflector, only white cloud. The take is 24 seconds long, not 20.
 
 How to read the labels: **must** is what the scene is judged on. **Should** is what makes it better and may slip to the next round. **Must not** is a known way to make it look or sound fake.
 
@@ -18,7 +20,7 @@ Three things are being proved, and every choice below serves one of them.
 2. **The sound is late.** At the observation point the light arrives at once and the roar arrives three seconds later. At shutdown the flame gutters, flares and dies while the roar is still at full strength, and the roar follows three seconds behind (GDD 9.6).
 3. **Nothing is canned.** Plume shape, color, brightness and sound all come from the engine's state and the air around it. A different engine would look and sound different without anyone drawing or recording anything (GDD 9.5, 10.1).
 
-**What is judged.** Puyang looks at three stills and one 24-second take beside the three reference photographs in section 3 and says, or does not say, "I would put this in the trailer" (technical design 09, X-01). Before that, agents check the numbers in section 8, because where a moment has a physical measure the number comes before the review (GDD 10.4).
+**What is judged.** Puyang looks at three stills and one 24-second take beside the three reference photographs in section 3, hears the take beside the three reference recordings in section 5.6, and says, or does not say, "I would put this in the trailer" (technical design 09, X-01). Before that, agents check the numbers in section 8, because where a moment has a physical measure the number comes before the review (GDD 10.4).
 
 ## 2. The facts of the scene
 
@@ -65,30 +67,30 @@ Only these exist in the scene. Each is a real feature of the simulation, the Sit
 |---|---|---|
 | Stars | The night sky. No Moon in this scene | About 0.002 lux on the ground. The sky itself is near 0.0002 cd/m² (direction's figure for a dark site) |
 | Work lamps | A handful of 150 W incandescent bulbs in enamel shades on the stand, 2,800 to 2,950 K, warm white. One small red lamp on top. No sodium lamps (wrong period) and nothing that looks like a modern white LED | 20 to 50 lux beneath each, so the steel under a lamp is 1.6 to 4 cd/m². A bare bulb is near 60,000 cd/m², twenty times the jet |
-| The plume | Emission of the exhaust gas, computed by PRP-M22 from temperature, sodium and soot in each piece of gas | 12,300 cd in all: 6,900 from the free jet and 5,400 from the small zone where it strikes the deflector. The jet's core averages 3,300 cd/m² and the strike zone 25,000 cd/m² |
-| Lit cloud | Steam and spray that scatter the plume's light. It gives no light of its own. This is the largest bright thing in every wide view | 350 cd/m² at 3 m from the fire, 125 at 5 m, 31 at 10 m and 8 at 20 m |
+| The plume | Emission of the exhaust gas, computed by PRP-M22 from temperature, sodium and soot in each piece of gas | 11,300 cd in all: 6,900 from the free jet and 4,400 from the small zone where it strikes the deflector. The jet's core averages 3,300 cd/m² and the strike zone 14,000 cd/m². The strike zone is a layer 6 cm thick on the plate and faces away from the bunker |
+| Lit cloud | Steam and spray that scatter the plume's light. It gives no light of its own. This is the largest bright thing in every wide view | 320 cd/m² at 3 m from the fire, 115 at 5 m, 29 at 10 m and 7 at 20 m |
 | Hot metal | Anything the simulation heats past about 800 K glows as a black body at its simulated temperature. **Should**, since the technical design builds hot surfaces at The Seat | With the water on, nothing outside the engine gets that hot in this firing. If the water fails, the deflector plates glow, and that is how the player sees it |
 
 The jet's core is roughly as bright as the face of the full Moon, on a column the width of a tree trunk. That is fainter than a clear daytime sky, which is why such a flame is nearly invisible by day and why this test is run at night. The simulation gives its brightness to within a factor of 3 either way, because no measurement of such a firing at night was found. The picture is built so that this does not matter: every fire-lit surface gets its light from the plume and so sits a fixed number of stops under it. A stop is a factor of two in light.
 
 | Surface | Brightness, cd/m² | Stops from the jet's core |
 |---|---|---|
-| Strike zone on the deflector | 25,000 | 2.9 over |
+| Strike zone on the deflector | 14,000 | 2.1 over |
 | First bright spot, with the burning layer around it | 8,500 | 1.4 over |
 | Jet between spots | 3,250 | level |
-| Cloud 3 m from the fire | 350 | 3.2 under |
-| Cloud 10 m from the fire | 31 | 6.7 under |
-| Cloud 20 m from the fire | 8 | 8.7 under |
-| Steel facing the fire at 3 m; at 5 m; at 10 m | 109; 39; 10 | 4.9; 6.4; 8.4 under |
+| Cloud 3 m from the fire | 320 | 3.4 under |
+| Cloud 10 m from the fire | 29 | 6.8 under |
+| Cloud 20 m from the fire | 7 | 8.9 under |
+| Steel facing the fire at 3 m; at 5 m; at 10 m | 100; 36; 9 | 5.0; 6.5; 8.5 under |
 | Steel under a work lamp | 1.6 to 4 | 10 to 11 under |
-| Flat ground 10 m from the fire; 30 m; 100 m | 1.8; 0.07; 0.002 | 11; 15.5; 21 under |
+| Flat ground 10 m from the fire; 30 m; 100 m | 1.6; 0.07; 0.002 | 11; 15.5; 21 under |
 | Night sky; starlit ground | 0.0002; 0.0001 | 24 to 25 under |
 
 Three things follow, and the picture should show all three.
 
-- Within about 16 to 25 m the fire outshines the lamps on anything that faces it. The stand's legs and the undersides of its platforms belong to the fire. The tops of the platforms still belong to their lamps.
+- Within about 15 to 24 m the fire outshines the lamps on anything that faces it. The stand's legs and the undersides of its platforms belong to the fire. The tops of the platforms still belong to their lamps.
 - From the first bright spot down to fire-lit steel at the top of the stand is about ten stops. The close view has to hold that in one frame (section 4.8).
-- At the observation point the fire adds 0.010 lux, five times starlight and a twenty-fifth of full moonlight. The fire is a fierce small lantern there. It does not turn night into day, and it does not put the stars out.
+- At the observation point the fire adds 0.009 lux, nearly five times starlight and a twenty-seventh of full moonlight. The fire is a fierce small lantern there. It does not turn night into day, and it does not put the stars out.
 
 ### 4.2 The plume, zone by zone
 
@@ -99,19 +101,19 @@ Three things follow, and the picture should show all three.
 | Core between spots | Expanded, cooler gas | Pale yellow and see-through. The stand's steel behind the jet reads through it | An opaque flame with a hard edge |
 | Burning layer | Unburned fuel in the exhaust burns where it meets air, in a layer that thickens from 2 cm to 15 cm down the jet | A thin, slightly brighter and yellower sheath. Its edge is ragged and alive | One flat color from axis to edge |
 | Turbine exhaust | 0.6 kg a second of steam and oxygen from the peroxide turbine, from its own small pipe, from spin-up until about a second after cutoff | **Should.** Clear at the pipe and white within a few pipe widths. It has no light of its own and is lit only by the plume | Leaving it out, or making it a second flame |
-| Strike on the deflector | The jet stops against the plate and its gas reheats to 2,940 K | The brightest place on the stand: a small, flat, yellow-white patch about half a meter across, six to eight times the jet's brightness. It gives almost as much light as the whole free jet, from lower down, so it lights the undersides | Lighting the stand only from the thin free jet, or making the strike a large fireball |
+| Strike on the deflector | The jet stops against the plate and its gas reheats to about 2,770 K in a layer 6 cm thick | The brightest place on the stand: a small, flat, yellow-white patch about half a meter across, four times the jet's brightness. It gives about two thirds as much light as the whole free jet, from lower down, so it lights the undersides. It faces down the exhaust, so the bunker behind the stand may not see it at all | Lighting the stand only from the thin free jet, or making the strike a large fireball |
 | Beyond the deflector | The water quenches what is left of the burning and the outflow leaves at 366 K and 350 m/s | **No flame.** Dense white cloud that leaves the plate fast and flat (section 4.5) | A second flame running along the ground. That belongs to a stand without water |
-| Leftover flame | Alcohol left below the valves burns at the nozzle lip after the last flow | A lazy, soft, orange-yellow flame with no spots. It starts almost as bright as the whole jet was and falls to about a tenth of the steady light in three seconds | Cutting from full flame to nothing in one frame |
+| Leftover flame | Alcohol left below the valves burns under the nozzle lip after the last flow | A lazy, soft, orange-yellow flame with no spots, 1.5 m wide and 2.9 m tall. It starts almost as bright as the whole jet was. In three seconds it shrinks to half that size and falls to about a tenth of the steady light | Cutting from full flame to nothing in one frame |
 
-**The start**, in seconds after the command, from the worked page. A spark shows inside the nozzle. At 0.31 s the first flame appears: soft, sooty, yellow-orange, and only 0.29 m wide in the 0.48 m nozzle, because the flow has not yet filled it. For a moment at 0.37 s it gives three times the steady light. Steam puffs from the turbine pipe and frost falls from the oxygen lines in plates. At 0.6 s the nozzle runs full and the orange clears to pale yellow from the nozzle down. Eight close, faint spots appear and spread along the jet as pressure rises: five at 1.0 s, four at 1.3 s. Pressure overshoots by 9% at 1.3 s and is steady by 2 s.
+**The start**, in seconds after the command, from the worked page. A spark shows inside the nozzle. At 0.31 s the first flame appears: soft, sooty, yellow-orange, and only 0.29 m wide in the 0.48 m nozzle, because the flow has not yet filled it. For a moment at 0.37 s it gives over three times the steady light. Steam puffs from the turbine pipe, and all the frost on the oxygen tank and lines falls in plates over the next two seconds. At 0.6 s the nozzle runs full and the orange clears to pale yellow from the nozzle down. Eight close, faint spots appear and spread along the jet as pressure rises: five at 1.0 s, four at 1.3 s. Pressure overshoots by 9% at 1.3 s and is steady by 2 s.
 
-**The shutdown** is not the start in reverse, and it is the most beautiful part of the firing. After the cutoff command the spots draw together: five at 0.6 s, six at 0.9 s, ten at 1.2 s. At 1.1 s the flow lets go of the nozzle wall, and the jet narrows and turns orange. As the pressure dies the flame grows sooty and far brighter, and at 2.3 s it flares to seven times the steady light. At 3.2 s the flow ends and the leftover flame takes over. The simulation calls this flare its least certain number: it rests on one assumption about soot at low pressure, and on a slow shutdown fitted to one larger engine. The picture follows whatever the simulation gives.
+**The shutdown** is not the start in reverse, and it is the most beautiful part of the firing. After the cutoff command the spots draw together: five at 0.6 s, six at 0.9 s, ten at 1.2 s. At 1.1 s the flow lets go of the nozzle wall, and the jet narrows and turns orange. As the pressure dies the flame grows sooty and far brighter, and at 2.3 s it flares to about eight times the steady light. At 3.2 s the flow ends and the leftover flame takes over. The simulation calls this flare its least certain number: it rests on one assumption about soot at low pressure, and on a slow shutdown fitted to one larger engine. The picture follows whatever the simulation gives.
 
 ### 4.3 Color
 
 **Must.** The plume is a translucent **pale yellow**, the color of candlelight, going to yellow-white at the spots and the strike. The first flame and the dying flame are a deeper, sootier orange.
 
-The simulation gives the jet's color as CIE x 0.52, y 0.41, which is where a candle flame sits. About 70% of the light is sodium's yellow, most of the rest is the glow of a trace of soot, and about 5% is a blue-white glow from burning carbon monoxide.
+The simulation gives the jet's color as CIE x 0.52, y 0.42, which is where a candle flame sits, and the strike zone's as 0.54, 0.43, a shade deeper. About 70% of the light is sodium's yellow, most of the rest is the glow of a trace of soot, and about 5% is a blue-white glow from burning carbon monoxide.
 
 The best evidence is a 1949 spectrograph study of the V-2's alcohol and oxygen jet (Ballistic Research Laboratories Report 708). Nearly all its visible light came from traces of sodium and other impurities. The hydrocarbon bands that make a flame blue were too weak to detect. A NASA conference paper of 1967, quoted by the simulation, calls an alcohol jet "transparent, and is in fact nearly invisible", while kerosene jets are "optically dense and brilliantly bright".
 
@@ -131,7 +133,7 @@ The gas crosses the free jet in about 2 milliseconds. In one frame at 60 frames 
 - **Must.** Visible motion belongs to the slow parts: the ragged edge of the burning layer, the cloud, the spray, the leftover flame.
 - **Must.** The whole plume does not pulse. The simulation gives its light a flicker of 12%, but nearly all of it is faster than 300 times a second. Only 2% is slow enough to see. The light on the stand and cloud comes from the same field as the visible flame, so the two stay in step frame by frame.
 - **Must.** A frame shows the average light over the time it stands for. Flicker faster than the frame rate is averaged and never sampled, or it would beat against the display as a slow false flicker.
-- Every start and every shutdown passes through a stutter between 100 and 230 times a second, which the simulation calls chug. It is heard (section 5.2). Its 25% flicker is too fast to see and, by the rule above, is not shown as flashing.
+- Every start and every shutdown passes through a stutter between 100 and 230 times a second, which the simulation calls chug. It is heard (section 5.2). It makes the bright spots swing in and out along the jet by about 6% and hardly changes the total light. That is too fast to see and, by the rule above, is never shown as flashing.
 
 ### 4.5 Cloud, vapor and dust
 
@@ -187,7 +189,7 @@ The technical design already gives two exposures (03, section 8). The direction 
 
 The technical design says eye exposure adapts "over about a second". The direction keeps that toward brighter and asks for the slower return toward darker, because the slow return of the dark is half of this scene. It is one parameter, and it is listed in section 11.
 
-The firing has two swells of light that the eye must ride and not fight. At the start the first third of a second is overexposed and then settles. At shutdown the flare builds over about a second to seven times the steady light, almost three stops, and the eye follows it up and then down into the dark. Each is one rise and one fall, not a flicker.
+The firing has two swells of light that the eye must ride and not fight. At the start the first third of a second is overexposed and then settles. At shutdown the flare builds over about a second to eight times the steady light, three stops, and the eye follows it up and then down into the dark. Each is one rise and one fall, not a flicker.
 
 **Glare.** The eye scatters about a tenth of the light that enters it into a wide veil. Draw that and nothing else.
 
@@ -297,6 +299,18 @@ The loop travels by wire, so at the observation point "Ignition" arrives with th
 
 The tone is the game's: earnest, dry, no exclamation marks (GDD 9.2). The speaker is named by position and never shown.
 
+### 5.6 The three reference recordings
+
+The ear needs real things to judge by, as the eye has section 3. The recordings are listed with their records, time codes, measurements and terms in [the reference list](../reference/README.md#recordings). They are heard beside the take and nowhere else: the game plays no recorded rocket and samples nothing from them (5.1, rule 2).
+
+| | What it is | What to hear in it | What not to take from it |
+|---|---|---|---|
+| S1 | A small hybrid motor fired on an open stand for six seconds, recorded close | How hard a small motor starts and stops: full level within half a second, gone within a second and a half. A broad sound with real energy from 250 Hz to 4 kHz, the range that has to carry power on small speakers | Its start has no valves, pumps or stutter, and ours has all three. It does not crackle |
+| S2 | A large liquid engine with pumps, running for five minutes on a test stand | That a running engine is restless and has no musical pitch: its level wanders about 4 dB from one second to the next. That starting and stopping happen in steps and not at a switch | Its pitch and its size: it burns hydrogen and has about twenty times our thrust. Its timing: it takes six seconds to reach its first level, and ours is at full pressure in two. The published copy has lost its low end |
+| S3 | A Moon rocket's launch heard from kilometers away | What position C should be like in two ways: nothing at all, and then a roar that is low and dull because the air has taken its highs | The slow swell and the long fade, which belong to a rocket climbing away. Ours arrives all at once, 2.9 s late, and ends 3.2 s after cutoff. Its depth, which belongs to a vehicle hundreds of times as powerful. Its harshness: the recorder overloads for more than two minutes |
+
+**What the set cannot show.** Crackle, above all. S1 and S2 do not crackle in the copies we have, and S3 overloads exactly where it would, as did every launch recording we measured. Crackle must not be made by distortion (5.2), so an overloaded recording is the wrong teacher, and a clean one is still wanted. None of the three is an alcohol engine, and none was made inside a bunker. For all of these the written evidence in 5.2 and check AUD-04 govern. None is calibrated, so loudness is judged by 5.4 and never against them. They were chosen by measurement, by an agent that cannot hear, so Puyang's first listen is also the check that each one is clean.
+
 ## 6. The sequence and the take
 
 ### 6.1 The firing
@@ -316,8 +330,8 @@ Times are in seconds from the ignition command and come from the worked page. A 
 | Cutoff | Valves begin to close | The spots draw together | The roar sinks |
 | +0.4 | Burning roughens | | The stutter returns, falling in pitch |
 | +1.1 | The flow lets go of the nozzle wall | The jet narrows and turns orange | The pitch drops |
-| +2.3 | The flare | A sooty orange flame at seven times the steady light. The whole stand and the base of the cloud light up | 117 dB at A |
-| +3.2 | Last flow | The leftover flame at the nozzle lip, fading over seconds. The cloud goes dark from the bottom up and rises away | Silence a fifth of a second later at A, then echo |
+| +2.3 | The flare | A sooty orange flame at eight times the steady light. The whole stand and the base of the cloud light up | 117 dB at A |
+| +3.2 | Last flow | The leftover flame under the nozzle lip, shrinking and fading over seconds. The cloud goes dark from the bottom up and rises away | Silence a fifth of a second later at A, then echo |
 | After | Cooling | The lamps slowly reclaim the stand. The last puff of cloud drifts off, hiding stars. The stars return | Flutter of the flame, water, ticking metal, wind |
 
 ### 6.2 The 24-second take: "Three seconds"
@@ -373,7 +387,7 @@ These are checked before Puyang looks. Ids starting ART and AUD will be defined 
 | Id | What is checked | Expected | Venue |
 |---|---|---|---|
 | ART-01 | Lights out: with every simulated light source set to zero, the world picture | Every pixel black | Software drawing |
-| ART-02 | The plume's light equals the simulation's: light falling on a white card facing the engine at A, B and C from the plume alone, at steady burn | 3.4, 0.53 and 0.010 lux, each within 20% | Software drawing |
+| ART-02 | The plume's light equals the simulation's: light falling on a white card facing the engine at A, B and C from the plume alone, at steady burn | 3.1, 0.49 and 0.009 lux, each within 20%. At B the strike zone may be hidden by its own plate, which leaves 0.30 lux from the free jet alone: the check takes whichever the scene's geometry gives | Software drawing |
 | ART-03 | No flow, no flame: at zero mass flow the plume's emission, its light on the card and its pixel count | Zero (extends REN-15) | Software drawing |
 | ART-04 | The bright spots, measured from the brightness profile along the axis of the drawn jet at steady burn | Four, at 0.48, 1.70, 2.85 and 3.94 m below the nozzle, each within 10% of a cell (0.12 m). Each dimmer than the one before | Software drawing |
 | ART-05 | The core is still: at fixed exposure in steady burn, the brightness of the free jet from frame to frame, and the position of each spot | Brightness within 4% RMS. Spots move less than 5% of a cell | Recorded frames |
@@ -388,9 +402,9 @@ These are checked before Puyang looks. Ids starting ART and AUD will be defined 
 | ART-14 | Hot metal follows its temperature, where the scene draws it: the glow of a surface at a known simulated temperature | Black-body brightness within 20% (2.7 cd/m² at 1,000 K, 140 at 1,200 K). No glow under 800 K | Software drawing |
 | ART-15 | Cost of plume, particles and shimmer in this scene | Within the row in technical design 03 at Minimum (3.5 ms). X-03 governs Puyang's Mac | Real hardware |
 | ART-16 | Both ends hold: one frame of the take at A in steady burn, in eye exposure | Gas between the spots under 95%. Each of the first three spots at least 4 points brighter than the gap after it. Steel facing the fire within 5 m at 20% or more | Recorded frames |
-| ART-17 | Start and shutdown follow the simulation: light on the card at A through the whole firing | Highest light after cutoff 7.3 times steady, within 20%, at 2.3 s ± 0.2 s after the command. A leftover flame after the last flow | Software drawing |
+| ART-17 | Start and shutdown follow the simulation: light on the card at A through the whole firing | Highest light after cutoff 8.1 times steady, within 20%, at 2.3 s ± 0.2 s after the command. A leftover flame after the last flow | Software drawing |
 | ART-18 | Stars survive at the observation point: stars brighter than magnitude 4 that show more than 2° from the fire, before ignition and at steady burn | At least four in five remain | Recorded frames |
-| ART-19 | Fast flicker is averaged: with the stutter's 25% flicker forced on at 100 and at 230 Hz, the brightness of fire-lit areas from frame to frame at 30 and 60 frames a second | Changes under 3% | Recorded frames |
+| ART-19 | Fast flicker is averaged: with a test flicker of 25% forced onto the plume's light at 100 and at 230 Hz, far more than the stutter gives, the brightness of fire-lit areas from frame to frame at 30 and 60 frames a second | Changes under 3% | Recorded frames |
 | AUD-01 | Arrival: first engine sound at each position after first flame, and the start of the roar's fall after the cutoff command | 0.18, 0.44 and 2.94 s at 15 °C, within one audio block (CON-15) | Offline render |
 | AUD-02 | Level in pascals, before the ear stage, at steady burn | 134.8 dB at A, 116.5 at B outside, 106.7 at C and 68.0 inside the bunker, each within 2 dB | Offline render |
 | AUD-03 | Spectrum in third-octave bands from 31.5 Hz to 8 kHz at A, B and C | Each band within 3 dB of the worked page's table | Offline render |
@@ -413,9 +427,10 @@ Numbers cannot say whether it is good (GDD 9.5). These are the questions for the
 2. Beside R2: does the fire light the stand, and is the dark really dark?
 3. Beside R3: is the cloud the lantern, and is most of the frame night?
 4. In the take: do the three seconds of silence land? Do you wait for the sound?
-5. When the roar arrives, does it feel like power arriving, on whatever you are listening through?
-6. At shutdown: is the flare, and the dark and the quiet after it, as good as the fire?
-7. The one verdict the design asks for: do you want to do that again (GDD 10.4)?
+5. When the roar arrives, does it feel like power arriving, on whatever you are listening through? Beside S3: does it come out of nothing, low and dull, as sound does after a kilometer of air?
+6. Beside S1 and S2: does the close view start and stop as hard as a real motor, and is the steady burn restless and without a musical note?
+7. At shutdown: is the flare, and the dark and the quiet after it, as good as the fire?
+8. The one verdict the design asks for: do you want to do that again (GDD 10.4)?
 
 One thing to say before the review and not after it: an alcohol flame is modest. It is pale, clear and far dimmer than the kerosene and hydrogen firings in the photographs, and the scene is built to be beautiful because of that and not in spite of it. If the fire reads as too weak, the honest dials are the lamps on the stand, the exposure and the lens. The flame's own brightness belongs to the simulation.
 
@@ -439,23 +454,23 @@ Never give way on: the plume lighting the stand, ground and cloud. The bright sp
 
 | Point | Owner |
 |---|---|
-| The independent check of the worked page, and any value it moves | Simulation thread |
 | The flame's brightness, known to a factor of 3, and the shutdown flare, which rests on one assumption. One measured light level of a real alcohol engine at night would settle both | Simulation thread. Direction will pass on any measurement it finds |
 | White balance of the world picture, proposed here as lamp light near 3,200 K | Direction, at the first review with Puyang |
 | How the eye meters, so that it holds both ends in the close view and stays near its night setting at the observation point | Build thread proposes, direction agrees |
 | Eye exposure returning to the dark more slowly than the "about a second" in technical design 03, section 8 | Direction asks, technical design agrees or objects |
 | Where star data comes from, and whether the far view shows the Milky Way | Technical design |
+| A clean recording of crackle: every launch recording we measured overloads, and the two engine tests do not crackle in their web copies. Also any recording of an alcohol engine. Puyang's first listen to S1, S2 and S3 is the check that they hold no speech or music | Direction keeps looking. Puyang listens at the first review |
 | The speech tool for loop voices. Until then, captions only | Technical design 06 |
 | The Site's real terrain and its echo surfaces | Campaign |
 | Tuning of the ear's window, the dark-adaptation times and the loudness targets | Direction, at the first review with Puyang |
 
-Settled since the first issue: the engine burns 75% alcohol. The free jet stays at 9 exit diameters and shows four spots. The deflector gets 180 kg of water a second. The worked firing lasts 30 seconds and the take's lasts 14.
+Settled since the first issue: the worked page passed its independent check. The engine burns 75% alcohol. The free jet stays at 9 exit diameters and shows four spots. The deflector gets 180 kg of water a second. The worked firing lasts 30 seconds and the take's lasts 14.
 
 ## Sources
 
 Read on the page unless marked. Research notes with every figure and its source are kept with the art and audio direction.
 
-- Simulation, *First static firing at night*, [`docs/simulation/missions/first-static-firing.md`](../../simulation/missions/first-static-firing.md), and models PRP-M21 to PRP-M23 in [`docs/simulation/02-propulsion.md`](../../simulation/02-propulsion.md). Every engine, plume, light and sound value in this sheet is from these two pages. They arrive on main with the simulation's pull request.
+- Simulation, *First static firing at night*, [`docs/simulation/missions/first-static-firing.md`](../../simulation/missions/first-static-firing.md), and models PRP-M21 to PRP-M23 in [`docs/simulation/02-propulsion.md`](../../simulation/02-propulsion.md). Every engine, plume, light and sound value in this sheet is from these two pages.
 - Edson, *Optical Studies of the Jet Flame of the V-2 Missile in Flight*, Ballistic Research Laboratories Report 708, 1949: https://apps.dtic.mil/sti/pdfs/AD0801723.pdf
 - *Molecular radiation and its application to diagnostic techniques*, conference at Marshall Space Flight Center, 1967, as quoted in simulation document 02: https://ntrs.nasa.gov/api/citations/19680008613/downloads/19680008613.pdf
 - Lubert, Gee and Tsutsumi, "Supersonic jet noise from launch vehicles: 50 years since NASA SP-8072", Journal of the Acoustical Society of America, 2022: https://physics.byu.edu/docs/publication/4678
