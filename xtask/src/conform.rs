@@ -62,7 +62,7 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
         broken += 1;
         println!("FAIL  {id}, {quantity}: reported, and has no row in the register");
     }
-    println!("{} rows: {broken} broken, {not_yet} targets not met yet, {} passed for the first time", rows.len(), first.len());
+    println!("rows: {}, {broken} broken, {not_yet} targets not met yet, {} passed for the first time", rows.len(), first.len());
     if broken > 0 {
         eprintln!("{said}");
     }

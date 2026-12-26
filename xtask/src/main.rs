@@ -77,8 +77,14 @@ fn command(words: &[&str]) -> Option<bool> {
     Some(match words {
         ["verify"] => verify::run(false),
         ["verify", "--fast"] => verify::run(true),
-        ["conform", "--settle", ids @ ..] => conform::run(ids, true),
-        ["conform", ids @ ..] if !ids.iter().any(|id| id.starts_with('-')) => conform::run(ids, false),
+        ["conform", rest @ ..] => {
+            let (options, ids): (Vec<&str>, Vec<&str>) = rest.iter().partition(|w| w.starts_with('-'));
+            match options[..] {
+                [] => conform::run(&ids, false),
+                ["--settle"] => conform::run(&ids, true),
+                _ => return None,
+            }
+        }
         ["fetch"] => fetch::run(None),
         ["fetch", folder] => fetch::run(Some(folder)),
         ["register", "--write"] => done(register::write()),

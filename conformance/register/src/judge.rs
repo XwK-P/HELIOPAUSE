@@ -24,7 +24,7 @@ pub fn judge(row: &Row, values: &[f64], runs_here: bool) -> Verdict {
         return match row.state {
             State::Target => Verdict::NotYet("not measured".into()),
             _ if !runs_here => Verdict::NotYet("not measured on this machine".into()),
-            _ => Verdict::Broken("nothing measured it, and it counts as measured".into()),
+            _ => Verdict::Broken("nothing measures it any more".into()),
         };
     };
     // docs/tech/07, section 2: two answers from one version are a bug.
