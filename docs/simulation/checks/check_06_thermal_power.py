@@ -398,7 +398,7 @@ def moon():
 # Earth: air climate where a site file gives none, and the ground under it (Tuned)
 CLIMATE = {  # class: yearly half-range per degree of latitude, coldest day, daily half-range
     "sea": (None, 50, 1.), "coast": (.21, 25, 4.), "land": (.35, 20, 6.),
-    "desert": (.35, 20, 9.), "ice": (.35, 20, 4.)}
+    "desert": (.35, 20, 9.), "ice": (.18, 20, 4.)}
 GROUND = {   # albedo, emissivity, conductivity, density x specific heat, wetness
     "concrete": (.30, .92, 1.4, 2.1e6, 0.), "desert": (.35, .92, .30, 1.3e6, 0.),
     "coast": (.25, .95, 1.0, 2.0e6, .3), "land": (.20, .96, 1.0, 2.2e6, .4),
@@ -411,7 +411,7 @@ def sea_T(lat, day):
     la = abs(radians(lat))
     d0 = 50 if lat >= 0 else 50 + 182.6
     return max(271.35, 301 - 33 * sin(la)**2.5
-               - (.5 + 4.5 * sin(2 * la)**2) * cos(2 * pi * (day - d0) / 365.25))
+               - (.5 * min(1, abs(lat) / 5) + 4.5 * sin(2 * la)**2) * cos(2 * pi * (day - d0) / 365.25))
 
 
 def air_T(lat, day, hour, cls, z=0., c=0.):

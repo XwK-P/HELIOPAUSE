@@ -155,7 +155,7 @@ On 1 January 1955 the distance $R_n$ goes from no data to published in every cam
 - **Termination shock.** $R_n/1.4$, with a further spread of 0.10, until a probe has crossed it. Models put the ratio between 1.33 and 1.52 [28].
 - **Other directions.** $R_n$ times the shape factor of SWX-M14 for the angle from the nose, with a further spread of 0.05 (Tuned). More than 120° from the nose, $T$ enters as well. Until an ultraviolet photometer has found the nose, the factor is 1.35 with a spread of 0.30 in every direction, which is what the shape gives over the whole sky.
 
-**The crossing year.** The planner flies the path to 3,000 boundaries drawn from this estimate. Each swings by 4.5 au either way in 11 years with an unknown phase and carries a ripple of 0.8 au. In the last year before a crossing the phase is known, because the boundary follows the wind measured near Earth 1.6 years earlier (SWX-M14). A crossing that hasn't happened yet is a reading as well: the planner drops every boundary that the probe has already passed. It draws the one band that the player sees anywhere, which holds the truth 99 times in 100 ([PRE-M6](15-prediction-and-explanation.md#pre-m6-the-drawn-band-and-certification)). The table is for a Voyager-class probe 60° from the nose, which crosses at 121 au, on average 36.5 years after launch. Ends and widths are medians of 300 campaigns.
+**The crossing year.** The planner flies the path to 3,000 boundaries drawn from this estimate. Each swings by 4.5 au either way in 11 years with an unknown phase and carries a ripple of 0.8 au. In the last year before a crossing the phase is known, because the boundary follows the wind measured near Earth 1.6 years earlier (SWX-M14). By then the probe has also read the falling wind speed (WLD-M6). It did so on its own path, so for this probe the further spread of 0.05 for the shape is left out. A crossing that hasn't happened yet is a reading as well: the planner drops every boundary that the probe has already passed. It draws the one band that the player sees anywhere, which holds the truth 99 times in 100 ([PRE-M6](15-prediction-and-explanation.md#pre-m6-the-drawn-band-and-certification)). The table is for a Voyager-class probe 60° from the nose, which crosses at 121 au, on average 36.5 years after launch. Ends and widths are medians of 300 campaigns.
 
 | What the agency knows | Crossing, 99% range, years after launch | Width, years | Width of the 68% range |
 |---|---|---|---|
@@ -165,7 +165,7 @@ On 1 January 1955 the distance $R_n$ goes from no data to published in every cam
 | For a later probe: an earlier one has crossed the heliopause | 29 to 46 | 16 | 6.4 |
 | One year before this probe crosses | 35.5 to 41.6 | 5.5 | 2.0 |
 
-**No moment before the crossing gives a drawn band of two to three years.** That figure is the width of the 68% range, 3.1 years, for an agency that knew the mean distance to 3%, and its 99% range would be 7.5 years. If the mean distance were known exactly, the solar cycle and the ripples would still leave 3.6 years. Once the instruments have read the crossing and the data is home, its date is known to about a day. Straight down the tail with $R_n$ known, the 99% range of $T$ alone puts the heliopause between 226 and 554 au and the crossing 69 to 172 years after launch.
+**No moment before the crossing gives a drawn band of two to three years.** That figure is the width of the 68% range, 3.1 years, for an agency that knew the mean distance to 3%, and its 99% range would be 7.5 years. If the mean distance were known exactly, the solar cycle and the ripples would still leave 3.6 years. Once the instruments have read the crossing and the data is home, its date is known to about a day. Straight down the tail with $R_n$ known, the 99% range of $T$ alone puts the heliopause between 225 and 554 au, which a Voyager-class probe reaches 62 to 156 years after launch ([escape probe](missions/escape-probe.md#dates-down-the-tail)).
 
 ### WLD-M2 The update rule
 
@@ -301,7 +301,7 @@ Noise and bias are standard deviations, in the logarithm where a percentage is g
 | Drag tracking | Satellite of known mass and shape, below about 600 km | Earth's air density at the height of its orbit | Formula below | 10% for a sphere, 25% otherwise | Drag computed beforehand was 20 to 30% wrong [29] |
 | Puncture panels | Any | Meteoroid flux | $1/\sqrt{n+0.5}$ | 0.3 | Five holes fix the rate between 0.48 and 1.8 times the true one [16]. Our form gives 0.50 to 2.02. |
 
-A reading of $R_n$ is made from the true mean surface of SWX-M14 along the probe's path and turned into a nose distance with the shape factor, so it carries the shape's error as part of its bias.
+A reading of $R_n$ is made from the true mean surface of SWX-M14 along the probe's path and turned into a nose distance with the shape factor of the surface that was read (for a crossing of the shock, the shock's own), so it carries the shape's error as part of its bias.
 
 **Air density from drag.** A satellite that loses $\Delta a=\bar\rho\,(C_dA/m)\sqrt{\mu a}\,t$ of semi-major axis in $t$ seconds runs ahead of its predicted place. From $N$ evenly spaced fixes with an error $\sigma_s$ along the track (m), the noise in the logarithm of density is
 
@@ -432,7 +432,7 @@ A warning between planets stops the clock and brings the craft to Live. The reco
 
 1. Every entry in the register names a sign, an instrument that shows it, and the exposure at which harm begins. On a reference approach with only the instruments every vehicle carries (tracking, crew dosimeter, cabin and tank gauges, accelerometer), the first warning must come at 10% of the harmful exposure or less.
 2. Entries and landings happen once and leave no time to react. For these the sign is the plan itself: the status "published, never measured" or "no data" is shown next to each edge, and a crewed plan lists it as an open threat that the player must acknowledge. The game never blocks the launch.
-3. **Which craft must stay in Coast.** A *region* is the space inside the sphere of influence of one planet or moon ([ORB-M6](01-orbital-mechanics.md#orb-m6-frames-and-dominant-body)). The space between the planets, out to 1,000 au, is not a region, so a probe crosses the outer Solar System in Campaign. A region has no data for a craft while the agency holds no estimate that passes the test there, for some quantity that the craft's instruments read along its orbit. An estimate passes once it has absorbed one day of readings and the next day has given no warning (Tuned). Until then the craft's 10-minute readings are scheduled events, which by the foundations' rule for Campaign keep it in Coast or finer. Afterwards it may use Campaign, where the test runs on daily means as it does between planets. A warning puts the region back to no data.
+3. **Which craft must stay in Coast.** A *region* is the space inside the sphere of influence of one planet or moon ([ORB-M6](01-orbital-mechanics.md#orb-m6-frames-and-dominant-body)). The space between the planets, out to 1,000 au, is not a region, so a probe crosses the outer Solar System in Campaign. A region has no data for a craft while the agency holds no estimate that passes the test there, for some quantity that the craft's instruments read along its orbit. An estimate passes once it has absorbed one day of readings and the next day has given no warning (Tuned). For Campaign the record of 34 daily means must be full as well. Until then the craft's 10-minute readings are scheduled events, which by the foundations' rule for Campaign keep it in Coast or finer. Afterwards it may use Campaign, where the test runs on daily means as it does between planets. A warning puts the region back to no data.
 
 | Danger | What the 1951 plan says | First sign | Sign against harm |
 |---|---|---|---|
@@ -492,8 +492,8 @@ An update is an event, not a step. It happens when data arrives, and costs the s
 
 | Regime | What runs |
 |---|---|
-| Live, Fast, Coast | Readings are taken when an instrument passes over its target. The warning test takes one reading per channel per 10 minutes of simulation time in all three, and daily means between planets, so warp can't change when a warning comes. |
-| Campaign | Survey instruments deliver one batch per day: the mean of the day's readings and their number. The warning test reads the same daily means (WLD-M9). |
+| Live, Fast, Coast | Readings are taken when an instrument passes over its target. The warning test takes one reading per channel per 10 minutes of simulation time in all three, and daily means between planets. |
+| Campaign | Survey instruments deliver one batch per day: the mean of the day's readings and their number. The warning test reads the same daily means (WLD-M9). Between planets a warning therefore comes on the same day in every regime. In a region with data, a slow change that the 10-minute test would catch in Coast can take up to 7 days longer in Campaign. |
 
 A batch of $n$ readings of one class on one day equals $n$ single updates exactly, because only their mean matters. Order doesn't matter either, so data that arrives late from a distant probe is absorbed as it comes. A delegated flight writes its readings into the same queue with their arrival times. A flight whose data would narrow a band by more than 1% of its width runs as a full job, never from a table ([foundations, section 4.4](00-foundations.md#44-delegated-flights)).
 
@@ -526,7 +526,7 @@ Nothing here runs inside the 10 ms vehicle step.
 | Map of a large world | 64,800 tiles × 5 numbers, 1.3 MB in single precision | 20 operations per tile imaged |
 | Ore site with 30 cores | 30 readings | 15,000 to solve, 1 million for the mean grade |
 | Corridor and landing region | None | 128 entries per explanation, about 1 million operations each, on a background core |
-| Warning test | 34 daily means per channel between planets, none elsewhere | 100 operations per channel per 10 minutes, or per day between planets |
+| Warning test | 34 daily means per channel | 100 operations per channel per 10 minutes, or per day between planets |
 | Crossing year of one probe | None | 3,000 draws, about 3 million operations, on a background core |
 
 ## 7. Limits that feed the failure model

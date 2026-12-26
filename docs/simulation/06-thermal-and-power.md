@@ -168,7 +168,7 @@ Albedos are common reference values (unconfirmed here); $w$ is Tuned, except tha
 
 | Body | Sky emissivity $\varepsilon_{sky}$ (Tuned) |
 |---|---|
-| Earth | $(0.74+0.23c)\,p/p_{surface}$ |
+| Earth | $(0.74+0.23c)\,p/101{,}325\ \mathrm{Pa}$ |
 | Mars | $0.2+0.12\tau$, at most 0.9 |
 | Venus, Titan, giant planets | $\min(1,\ p/20\ \mathrm{kPa})$ |
 
@@ -339,7 +339,7 @@ The surface has no thickness: $(1-A)S\cos\theta+k\,\partial T/\partial z=\vareps
 
 **Earth: sea.** *F1, Tuned.* The sea surface has no column of its own. With latitude $\varphi$, day of the year $d$, and $d_0$ = 50 in the north and 232.6 in the south,
 
-$$T_{sea}=\max\Big(271.35,\ 301-33|\sin\varphi|^{2.5}-\big(0.5+4.5\sin^2 2\varphi\big)\cos\tfrac{2\pi(d-d_0)}{365.25}\Big)\ \text{K}$$
+$$T_{sea}=\max\Big(271.35,\ 301-33|\sin\varphi|^{2.5}-\big(0.5\min(1,|\varphi|/5°)+4.5\sin^2 2\varphi\big)\cos\tfrac{2\pi(d-d_0)}{365.25}\Big)\ \text{K}$$
 
 It is the same by day and night, because the real sea changes by less than 1 K over most days (unconfirmed). It ignores ocean currents, so it reads 8 K warm off San Francisco in summer and 7 K warm off Boston in winter (THP-V27). A floating vehicle exchanges heat with the sea through $G=500\,A$ W/K for every outer node below the waterline (Tuned), about 50 times what it loses to still air. A capsule wall therefore reaches the water's temperature within minutes.
 
@@ -347,7 +347,7 @@ It is the same by day and night, because the real sea changes by less than 1 K o
 
 $$(1-a)S_g+\varepsilon_g\varepsilon_{sky}\sigma T_{air}^4+h(T_{air}-T_g)+w\,L_v\frac{h}{\rho c_p}\big(\rho_v-\rho_{sat}(T_g)\big)+k\frac{\partial T}{\partial z}=\varepsilon_g\sigma T_g^4$$
 
-with $h$ from M9 for $L_c$ = 1 m, $L_v$ = 2.5 MJ/kg, $\rho_v$ from ENV and $\rho_{sat}$ the saturation density of water vapor over water. The wetness $w$ is the share of evaporation that open water would have; when $\rho_v$ is the larger, dew forms and $w$ = 1. $S_g=0.807\,S\cos\xi\,e^{-0.057/\cos\xi}(1-0.75c^{3.4})$ is the sunlight on level ground under cloud cover $c$ (standard clear-sky and cloud forms, unconfirmed). Facets of a vehicle near the ground get a beam of $0.85(1-c)S_g/\cos\xi$ at their own angle to the Sun, and the rest of $S_g$ evenly from the sky (Tuned; $\cos\xi$ not below 0.05).
+with $h$ from M9 for $L_c$ = 1 m, $L_v$ = 2.5 MJ/kg, $\rho_v$ from ENV and $\rho_{sat}=611.2\,e^{17.62t/(243.12+t)}/(461.5\,T)$ the saturation density of water vapor over water in kg/m³, with $t$ in °C and $T$ in K. The wetness $w$ is the share of evaporation that open water would have; when $\rho_v$ is the larger, dew forms and $w$ = 1. $S_g=0.807\,S\cos\xi\,e^{-0.057/\cos\xi}(1-0.75c^{3.4})$ is the sunlight on level ground under cloud cover $c$ (standard clear-sky and cloud forms, unconfirmed). Facets of a vehicle near the ground get a beam of $0.85(1-c)S_g/\cos\xi$ at their own angle to the Sun, and the rest of $S_g$ evenly from the sky (Tuned; $\cos\xi$ not below 0.05).
 
 | Surface | Albedo $a$ | $\varepsilon_g$ | $k$, W/(m K) | Density × specific heat, MJ/(m³ K) | $w$ |
 |---|---|---|---|---|---|
@@ -359,7 +359,7 @@ with $h$ from M9 for $L_c$ = 1 m, $L_v$ = 2.5 MJ/kg, $\rho_v$ from ENV and $\rho
 
 The surface class comes from the terrain tiles of [SRF-M1](09-surface-contact-and-landing.md), and a site file marks its concrete. All values are Tuned within ordinary handbook ranges.
 
-**Air at the site.** Document 04 publishes it in ENV from the values here (AER-M1). Where a site file gives no climate, the day's mean at height $z$ in m is $300-45|\sin\varphi|^3-0.0065z-A_y|\varphi|\cos\big(2\pi(d-d_0)/365.25\big)$ K, with $\varphi$ in degrees in the last term, and the air swings around it by $\pm A_d(1-0.6c)$, warmest at 15:00 local solar time (Tuned). $A_y$ is 0.21 on a coast and 0.35 inland, $A_d$ is 4 K on a coast, 6 on other land, 9 in a desert and 4 on ice, and $d_0$ is 25 on a coast and 20 inland, 182.6 days later in the south. Over the sea the mean is $T_{sea}$ and $A_d$ = 1 K.
+**Air at the site.** Document 04 publishes it in ENV from the values here (AER-M1). Where a site file gives no climate, the day's mean at height $z$ in m is $300-45|\sin\varphi|^3-0.0065z-A_y|\varphi|\cos\big(2\pi(d-d_0)/365.25\big)$ K, with $\varphi$ in degrees in the last term, and the air swings around it by $\pm A_d(1-0.6c)$, warmest at 15:00 local solar time (Tuned). $A_y$ is 0.21 on a coast, 0.35 inland and 0.18 on ice, $A_d$ is 4 K on a coast, 6 on other land, 9 in a desert and 4 on ice, and $d_0$ is 25 on a coast and 20 inland, 182.6 days later in the south. Over the sea the mean is $T_{sea}$ and $A_d$ = 1 K.
 
 | Clear day, 3 m/s of wind | Air, K | Ground before dawn and highest, mid-January | Air, K | The same, mid-July |
 |---|---|---|---|---|
@@ -772,7 +772,7 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 - **Speculative:** fission above 1 kW/kg. **Studied, never flown:** liquid droplet radiators, megawatt reactors, hot Brayton and Rankine cycles, kilometer-scale beamed power.
 - Insulation and joint conductance are the weakest numbers in ordinary spacecraft. The heat leak of each carries a hidden spread of ±40%: 35% shared by the design and 20% per unit (Tuned). A thermal vacuum test on the ground measures it. Battery capacity (±3%), cell output (±2%) and cooler efficiency (±10%) vary per unit. All are fixed at design or build, and all are zero while the campaign rule "hardware surprises" is off.
 - The unconfirmed values that matter most are surface properties, dust optical properties, solar-cell temperature coefficients and reactor plant masses.
-- Ground and air temperatures at sites on Earth are Tuned averages. They have no cold waves or heat waves, which move real launch sites by 10 K or more.
+- Ground and air temperatures at sites on Earth are Tuned averages. They have no cold waves or heat waves, which move real launch sites by 10 K or more. In winter they read 10 K or more too cold in northern Europe and on the Alaskan coast, which the sea keeps mild (from memory, unconfirmed), so every launch site in the game gets its own monthly means in its site file.
 - Solar array output beyond 3 au rests on two fits and one comparison that misses by 15%.
 - Reactor constants come from one small reactor. Larger cores will differ, and moderated cores also have xenon poisoning, which we leave out. Restarts of moderated reactors are therefore too easy. Decay heat covers fission products of uranium-235 only.
 - Left out because no decision depends on it: thermal bending of structure, two-phase loop instabilities, electrical switching transients, partial-shadow hot spots, Saturn ring shine, and temperature-dependent emissivity.

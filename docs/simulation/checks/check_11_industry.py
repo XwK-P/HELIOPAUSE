@@ -1007,10 +1007,10 @@ val("      20 t road tankers of oxygen per launch", lo / 20e3)
 val("      least work to separate oxygen from air", R * 300 * (math.log(1 / 0.2095) + 0.7905 / 0.2095 * math.log(1 / 0.7905)) / (M['O2'] * 1e-3) / KWH, "kWh/kg")
 
 
-def cadence(make, store, m, loss, scrub_loss, p_scrub, t_pad, boil=0.0):
+def cadence(make, store, m, loss, scrub_loss, p_scrub, t_pad, boil=0.0, t_scrub=0.0):
     """Launches per day that production and pad allow. kg/day, kg, kg per launch, days."""
     use = m * (1 + loss) + m * scrub_loss * p_scrub / (1 - p_scrub)
-    return min((make - boil * store) / use, 1 / t_pad)
+    return min((make - boil * store) / use, 1 / (t_pad + t_scrub * p_scrub / (1 - p_scrub)))
 
 
 def burst(make, store, m, loss, dt):
@@ -1043,7 +1043,7 @@ val("      oxygen in the Atlas tank", sl_at * 3.785412e-3 * 1141 / 1e3, "t")
 for sl_nm, sl_fuel, sl_lox, sl_rate, sl_both, sl_chill, sl_top in (("V-2", 3.8, 4.9, 6., 0, 10, 5), ("Redstone class, 25 t", 11., 14., 6., 0, 10, 5), ("Thor class, 45 t", 14., 31., 100., 1, 5, 2), ("Atlas class, 120 t", 36., 82., 100., 1, 5, 2)):
     sl_tf, sl_to = sl_fuel * 1e3 / sl_rate / 60, sl_lox * 1e3 / sl_rate / 60
     val(f"Time to load, {sl_nm}", (max(sl_tf, sl_chill + sl_to) if sl_both else sl_tf + sl_chill + sl_to) + sl_top, "min")
-val("Launches a month, 25 t launcher (14 t of oxygen), 5 t of oxygen a day, 20 t stored, 28-day pad", 30 * cadence(5e3, 2e4, 14e3, .33, .33, .3, 28.))
+val("Launches a month, 25 t launcher (14 t of oxygen), 5 t of oxygen a day, 20 t stored, 28-day pad", 30 * cadence(5e3, 2e4, 14e3, .33, .33, .3, 28., t_scrub=2.))
 
 
 def tankers(need, d, b, dt):
