@@ -18,6 +18,7 @@ mod numbers;
 mod register;
 mod size;
 mod spdx;
+mod store;
 mod syntax;
 mod table;
 mod tuned;
@@ -33,7 +34,7 @@ cargo xtask verify --fast           the checks that take seconds
 cargo xtask conform [ID ...]        run acceptance tests and judge them by the register
 cargo xtask conform --settle        also set targets that pass now to passing
 cargo xtask register --write        bring the register in line with the documents
-cargo xtask fetch [folder]          download reference data and check it
+cargo xtask fetch [folder]          bring reference data, from the store or its address, and check it
 
 One check alone:
   deps        who may depend on whom
@@ -48,6 +49,7 @@ One check alone:
   advisories  no library has a known vulnerability (asks osv.dev)
 
 guard <commit> judges a commit that was fetched, without checking it out.
+HELIO_STORE names another store than ~/.cache/heliopause/fetched for what `fetch` brought once.
 --in <folder>, before the other words, checks that folder instead of this repository.";
 
 fn main() -> ExitCode {

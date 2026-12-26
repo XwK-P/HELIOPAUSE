@@ -120,6 +120,8 @@ Two campaign concepts were written independently before this document: one start
 | 21 | The solar observatory carries the plasma probe and the ultraviolet photometer that the Long Shot's window needs | It gives the satellite with the thinnest use in Era I a reason the player has just met, and it needs no new kind of Article | CAM 2.8 |
 | 22 | Earth's night side shows the lights of settlement, from one measured map that never changes | The campaign's Earth is inhabited, a generated pattern would be invented, and a history of lights would be too | CAM 4.6 |
 | 23 | The five choices put to the executive producer stand as written, including the last expedition as its crew's last flight | The executive producer left them to the team, and the senior producer decided them on 26 December 2026. The sizing of the ship stays open with the simulation team (ask S11). | CAM 6.1 |
+| 24 | The plain surface under a crewed vehicle lies on the ground the installed release holds for the body, and the first touch of any vehicle is found there | The art direction showed that the reference shape, which the first version named, lies kilometers from the Moon's drawn ground in release 1 | CAM 4.5 |
+| 25 | The night-light map is not drawn near the eye, and its lights have one chosen color | A cell of the map is half a kilometer across and holds brightness only. What is drawn depends on nothing but how large a cell is in the view, so the pattern stays the measured one. | CAM 4.6 |
 
 ### C.3 Rejected
 

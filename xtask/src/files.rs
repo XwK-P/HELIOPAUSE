@@ -24,11 +24,12 @@ fn walk(folder: &str, found: &mut Vec<String>) -> io::Result<()> {
         let name = entry.file_name();
         let Some(name) = name.to_str() else { return Err(io::Error::other(format!("{folder} holds a file whose name is not UTF-8"))) };
         let path = if folder == "." { name.to_owned() } else { format!("{folder}/{name}") };
+        let is_folder = entry.file_type()?.is_dir();
         // What builds leave behind, and what the Mac's file window does.
-        if matches!(path.as_str(), ".git" | "target" | "out") || name == ".DS_Store" {
+        if matches!(path.as_str(), ".git" | "target" | "out") || name == ".DS_Store" && !is_folder {
             continue;
         }
-        if entry.file_type()?.is_dir() {
+        if is_folder {
             walk(&path, found)?;
         } else {
             found.push(path);
@@ -125,5 +126,18 @@ mod tests {
         let answer = "ab12 blob 4\na\nb\n\nmain:x y missing\nab12 blob 0\n\n";
         assert_eq!(parts(answer.as_bytes(), &["a", "x y", "c"]).unwrap(), [Some("a\nb\n".into()), None, Some(String::new())]);
         assert_eq!(parts(b"ab12 blob 40\nshort", &["a"]), None);
+    }
+
+    #[test]
+    fn a_folder_with_the_name_of_a_file_we_skip_is_read() {
+        let top = std::env::temp_dir().join(format!("xtask-below-{}", std::process::id()));
+        for folder in ["a", "a/.DS_Store"] {
+            fs::create_dir_all(top.join(folder)).unwrap();
+            fs::write(top.join(folder).join("b"), "").unwrap();
+        }
+        fs::write(top.join(".DS_Store"), "").unwrap();
+        let top = top.to_str().unwrap();
+        assert_eq!(below(top).unwrap(), [format!("{top}/a/.DS_Store/b"), format!("{top}/a/b")]);
+        fs::remove_dir_all(top).unwrap();
     }
 }
