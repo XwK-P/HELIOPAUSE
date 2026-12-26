@@ -292,6 +292,7 @@ dependencies = [
  "helio-render-plume",
  "helio-seen",
  "helio-shape",
+ "pollster",
  "wgpu",
 ]
 

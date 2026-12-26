@@ -2,6 +2,7 @@
 //!include frame
 //!include fullscreen
 //!include sky
+//!include steam_read
 
 @group(1) @binding(0) var g_albedo: texture_2d<f32>;
 @group(1) @binding(1) var g_shading: texture_2d<f32>;
@@ -68,7 +69,7 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
         if dot(n, l) <= 0.0 { continue; }
         let spin = fract(noise + f32(i) * vec4f(0.618, 0.755, 0.570, 0.819));
         let vis = emitter_visibility(i, start, spin.xyz * 2.0 - 1.0);
-        light += brdf(s, n, v, l, clamp(e.radius / sqrt(r2) * 0.5, 0.0, 0.5)) * e.intensity * (vis / r2);
+        light += brdf(s, n, v, l, clamp(e.radius / sqrt(r2) * 0.5, 0.0, 0.5)) * e.intensity * (vis * steam_shadow(i, p) / r2);
     }
     for (var i = 0u; i < frame.lamp_count; i++) {
         let to = frame.lamps[i].position - p;
@@ -78,6 +79,7 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
         light += brdf(s, n, v, normalize(to), 0.01) * beam * (vis / dot(to, to));
     }
     light += brdf(s, n, v, frame.moon_direction, 0.01) * frame.moon_light;
+    light += s.diffuse / PI * steam_ambient(p, n);
     light += s.diffuse / PI * frame.sky_light * (0.5 + 0.5 * n.y);
     let glow = (exp2(a.w * 16.0) - 1.0) * 1000.0 * albedo;
     return vec4f((light + glow) * frame.exposure, 1.0);

@@ -23,18 +23,22 @@ use passes::gbuffer::{GbufferImages, GbufferPass};
 use passes::lighting::LightingPass;
 use passes::output::OutputPass;
 use passes::shadows::Shadows;
+use passes::steam::{Steam, SteamQuality};
+use passes::steam_light::SteamLight;
+use passes::steam_march::{SteamImages, SteamMarch};
 use scene::{Scene, v3};
 
 /// Settings that trade picture quality for speed. They never change what happens.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Quality {
     pub shadow_resolution: u32,
+    pub steam: SteamQuality,
 }
 
 impl Quality {
-    pub const MINIMUM: Quality = Quality { shadow_resolution: 512 };
+    pub const MINIMUM: Quality = Quality { shadow_resolution: 512, steam: SteamQuality::MINIMUM };
     /// For checks on a machine without a graphics card.
-    pub const CHECK: Quality = Quality { shadow_resolution: 256 };
+    pub const CHECK: Quality = Quality { shadow_resolution: 256, steam: SteamQuality::CHECK };
 }
 
 /// Images whose size follows the window.
@@ -43,6 +47,7 @@ struct Sized {
     images: GbufferImages,
     lit: TextureView,
     lighting: BindGroup,
+    steam: SteamImages,
     output: BindGroup,
 }
 
@@ -56,6 +61,9 @@ pub struct Renderer {
     gbuffer: GbufferPass,
     lighting: LightingPass,
     output: OutputPass,
+    steam: Steam,
+    steam_light: SteamLight,
+    steam_march: SteamMarch,
     sized: Sized,
 }
 
@@ -74,16 +82,20 @@ impl Renderer {
         let images = GbufferImages::new(&gpu, size);
         let lit = gpu.target("lit", size, HDR);
         let gbuffer = GbufferPass::new(&gpu, &frame_layout);
-        let lighting = LightingPass::new(&gpu, &frame_layout, &images, &shadows);
+        let steam = Steam::new(&gpu, &scene.layout, &scene.engine, quality.steam);
+        let steam_light = SteamLight::new(&gpu, &frame_layout, &shadows, &steam);
+        let steam_march = SteamMarch::new(&gpu, &frame_layout, &images, &shadows, &steam, &steam_light);
+        let lighting = LightingPass::new(&gpu, &frame_layout, &images, &shadows, &steam_light.read_layout);
         let output = OutputPass::new(&gpu, &frame_layout, &lit, output_format);
         let sized = Sized {
             size,
             lighting: lighting.group(&gpu, &images, &shadows),
+            steam: steam_march.images(&gpu, size, &images, &shadows, &steam, &steam_light),
             output: output.group(&gpu, &lit),
             images,
             lit,
         };
-        Renderer { gpu, scene, frame, frame_buffer, frame_group, shadows, gbuffer, lighting, output, sized }
+        Renderer { gpu, scene, frame, frame_buffer, frame_group, shadows, gbuffer, lighting, output, steam, steam_light, steam_march, sized }
     }
 
     pub fn resize(&mut self, size: [u32; 2]) {
@@ -95,6 +107,7 @@ impl Renderer {
         self.sized = Sized {
             size,
             lighting: self.lighting.group(&self.gpu, &images, &self.shadows),
+            steam: self.steam_march.images(&self.gpu, size, &images, &self.shadows, &self.steam, &self.steam_light),
             output: self.output.group(&self.gpu, &lit),
             images,
             lit,
@@ -103,18 +116,20 @@ impl Renderer {
 
     /// Moves everything that drifts (steam, exposure) forward by `dt` seconds to the moment `seen` shows.
     pub fn advance(&mut self, seen: &Seen, dt: f32) {
+        self.steam.advance(&self.gpu, seen, dt);
         let f = &mut self.frame;
         f.time = seen.time.seconds() as f32;
         f.dt = dt;
         let engine = seen.engines.first().copied().unwrap_or_default();
         f.engine_level = engine.chamber as f32;
         f.igniter = engine.igniter as f32;
-        // Until the plume model lands: 4 million candela, spread along the exhaust.
-        let total = 4.0e6 * engine.chamber.max(0.0).powf(1.2) as f32;
+        // Until the plume model lands: 30,000 candela in the free jet, five times that in the bucket and beyond.
+        let total = 1.8e5 * engine.chamber.max(0.0).powf(1.2) as f32;
         let tint = Vec3::new(1.0, 0.55, 0.22) / 0.62;
         f.emitters = self.scene.emitters;
-        for e in &mut f.emitters {
-            e.intensity = tint * total / 16.0;
+        for (i, e) in f.emitters.iter_mut().enumerate() {
+            let share = if i < 8 { 1.0 / 48.0 } else if i < 10 { 0.10 } else { 0.18 - 0.0253 * (i - 10) as f32 };
+            e.intensity = tint * total * share;
         }
         for (slot, lamp) in f.lamps.iter_mut().zip(&self.scene.lamps) {
             *slot = *lamp;
@@ -122,7 +137,7 @@ impl Renderer {
         }
         f.lamp_count = self.scene.lamps.len() as u32;
         f.emitter_count = if total > 0.0 { 16 } else { 0 };
-        let lux = total / 900.0 + 60.0 * seen.stand.floodlights as f32 + 0.3;
+        let lux = total / 45.0 + 60.0 * seen.stand.floodlights as f32 + 0.3;
         let target = 1.0 / (lux * 0.12);
         let settle = if f.exposure <= 0.0 { 1.0 } else if target < f.exposure { 1.0 - (-dt / 0.25).exp() } else { 1.0 - (-dt / 1.2).exp() };
         f.prev_exposure = f.exposure;
@@ -134,7 +149,12 @@ impl Renderer {
         self.update_frame(camera);
         let f = &self.frame_group;
         self.gbuffer.run(encoder, f, &self.scene, &self.sized.images);
-        self.lighting.run(encoder, f, &self.sized.lighting, &self.sized.lit);
+        self.steam_light.run(&self.gpu, encoder, f, &mut self.steam, &self.frame);
+        self.steam_march.run(encoder, f, &self.sized.steam, &self.steam_light);
+        self.lighting.run(encoder, f, &self.sized.lighting, &self.steam_light.read, &self.sized.lit);
+        self.steam_march.composite_back(encoder, f, &self.sized.steam, &self.sized.lit);
+        // The burning jet goes here.
+        self.steam_march.composite_front(encoder, f, &self.sized.steam, &self.sized.lit);
         self.output.run(encoder, f, &self.sized.output, target);
     }
 
@@ -158,6 +178,7 @@ impl Renderer {
         f.nozzle = v3(self.scene.layout.nozzle_exit);
         f.nozzle_radius = self.scene.engine.exit_radius as f32;
         f.impact = v3(self.scene.layout.impact);
+        f.haze = 4.0e-4;
         let exposed = FrameUniform { exposure: f.exposure * camera.exposure_bias.exp2(), ..*f };
         self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(&exposed));
     }

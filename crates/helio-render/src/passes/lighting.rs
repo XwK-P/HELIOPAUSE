@@ -23,9 +23,9 @@ fn binds<'a>(images: &'a GbufferImages, shadows: &'a Shadows) -> [Bind<'a>; 5] {
 }
 
 impl LightingPass {
-    pub fn new(gpu: &Gpu, frame_layout: &BindGroupLayout, images: &GbufferImages, shadows: &Shadows) -> LightingPass {
+    pub fn new(gpu: &Gpu, frame_layout: &BindGroupLayout, images: &GbufferImages, shadows: &Shadows, steam_layout: &BindGroupLayout) -> LightingPass {
         let layout = gpu.layout("lighting", ShaderStages::FRAGMENT, &binds(images, shadows));
-        let pipeline = gpu.fullscreen(&gpu.shader("lighting"), "lighting_fs", &[frame_layout, &layout], HDR, None);
+        let pipeline = gpu.fullscreen(&gpu.shader("lighting"), "lighting_fs", &[frame_layout, &layout, steam_layout], HDR, None);
         LightingPass { layout, pipeline }
     }
 
@@ -33,7 +33,7 @@ impl LightingPass {
         gpu.bind("lighting", &self.layout, &binds(images, shadows))
     }
 
-    pub fn run(&self, encoder: &mut CommandEncoder, frame: &BindGroup, group: &BindGroup, target: &TextureView) {
-        draw_fullscreen(encoder, "lighting", target, false, &self.pipeline, &[frame, group]);
+    pub fn run(&self, encoder: &mut CommandEncoder, frame: &BindGroup, group: &BindGroup, steam: &BindGroup, target: &TextureView) {
+        draw_fullscreen(encoder, "lighting", target, false, &self.pipeline, &[frame, group, steam]);
     }
 }
