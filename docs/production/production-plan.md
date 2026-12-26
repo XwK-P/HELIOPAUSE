@@ -38,7 +38,7 @@ Expect the right-hand column more than the left. Some milestone will fail. Both 
 Four rules carry the plan.
 
 1. **One milestone at a time.** Nothing of a later milestone is built before the one in front of it has passed. Only documents, figures and the numbered experiments run ahead.
-2. **At most three busy threads.** Our speed is set by the usage limit of Puyang's Claude plan and not by the number of threads. On 25 December, six busy threads used up a five-hour allowance in 33 minutes, and work ran for about 4 of 21 hours. On 26 December, five used one up in 27 minutes, six used up the next in 74, and after each everything waited about four hours. The third lasted almost three and a half hours, because the five threads busy in it used far fewer helpers.
+2. **At most three busy threads.** Our speed is set by the usage limit of Puyang's Claude plan and not by the number of threads. On 25 December, six busy threads used up a five-hour allowance in 33 minutes, and work ran for about 4 of 21 hours. On 26 December, five used one up in 27 minutes, six used up the next in 74, and after each everything waited about four hours. The third lasted almost three and a half hours, because the five threads busy in it used far fewer helpers. The fourth lasted almost two and a half, with about seven busy.
 3. **One thread, one package, its own paths.** The work is cut into 170 packages for threads, 22 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
 4. **The next judgment comes first.** Of all packages that can start, the one the next judgment needs goes before the rest.
 
@@ -47,7 +47,7 @@ Four rules carry the plan.
 | By when | What | If nothing happens |
 |---|---|---|
 | Now | Only if you want to: name documents you want to approve before they are merged. We suggest art and audio, the campaign, and teaching | We review and merge all of them, and tell you |
-| Now | Unlock the Mac mini's screen for about 15 minutes, and a few more times until the first scene is measured. A locked Mac draws no window | The night engine can't be recorded, measured or judged |
+| Now, until the first scene is measured | Keep the Mac mini awake with its screen unlocked, as you did on 26 December. A locked Mac draws no window | The night engine can't be recorded, measured or judged |
 | Now | Start looking for players: 12 for the Stand (8 and 4 in reserve) and 5 who have never coded ([section 8](#8-players)) | The Stand is ready and nobody is booked |
 | Before the Stand is judged | Join Apple's developer program, $99 a year | Players with a Mac can't open the game, so the Stand can't be judged |
 | When we know what a finished change costs | Set a limit for release 1: a date, or an amount of work | Orbit and return can't be judged |
@@ -87,7 +87,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 | When this happens | Start |
 |---|---|
-| Now. The probe's tests, the check of pictures and the night engine's own tests are being written, and the campaign is finished but for Puyang's answers | The Bench document |
+| Now. The probe's tests, the check of pictures and the night engine's own tests are being written, and the campaign is being merged as written, as Puyang left its open choices to us on 26 December | The Bench document |
 | The probe's tests are merged | The probe and the console panel |
 | Another place is free | The Record document, then the Procedures document, then teaching. The numbers for the Seat only when nothing for the Stand can start, because nobody needs them before the Stand is judged |
 | The night engine's tests pass, and its clip is recorded on the Mac mini | Ask Puyang to judge it |
@@ -135,7 +135,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 ### Groundwork: 28 packages, about 26 allowances
 
-The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, and the night engine, whose thread stays open for repairs. Three packages are open: the probe's tests, the check of pictures, and the campaign design, which waits for Puyang's answers. Only the crew document needs the campaign, and nothing before orbit and return does.
+The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, and the night engine, whose thread stays open for repairs. Three packages are open: the probe's tests, the check of pictures, and the campaign design, which is about to be merged. Only the crew document needs the campaign, and nothing before orbit and return does.
 
 Then, in this order:
 
@@ -149,7 +149,7 @@ All seven experiments that [the technical plan](../tech/09-risks-and-first-exper
 
 ### The Stand: 27 packages, about 32 allowances
 
-The technical director freezes the interfaces first and creates every empty crate, so that builders never touch a shared file. A test author then writes the tests. After that, most packages can run in any order, and two long chains decide the date, so their first packages go first. One is the simulation: the runtime, then `stand/wiring`, which connects the physics, then the bands and the Why trace. The other is what the player sees: content, shapes, the Console, then the Bench. `stand/design`, the calculation behind the Bench, ties them together: it waits for the shapes, and the bands and the Bench both wait for it. So it starts as soon as the shapes are merged. Both chains end in the assembled game.
+The technical director freezes the interfaces first and creates every empty crate, so that builders never touch a shared file. A test author then writes the tests. After that, most packages can run in any order, and two long chains decide the date, so their first packages go first. One is the simulation: the runtime, then `stand/wiring`, which connects the physics, then the bands and the Why trace. The other is what the player sees: content, shapes, the Console, then the Bench. `stand/design`, the calculation behind the Bench, ties them together: the bands and the Bench both wait for it. It can be built beside the shapes, once the content, the engine and the structure are merged. Both chains end in the assembled game.
 
 Four things settled here are expensive to change later: the layout of the event log, the order of random draws, the names of failure mechanisms, and the conditions a band is learned from. The interface package must fix them for the whole game and not only for one engine, so it waits for the documents that decide them.
 
