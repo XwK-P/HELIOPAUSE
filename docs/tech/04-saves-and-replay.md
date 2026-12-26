@@ -46,13 +46,14 @@ These sit in the per-user application data folder, not in Documents, where a syn
 | `flight_job` | Record, timeline and one kept state per delegated flight in progress; results waiting for launch |
 | `recording` | Recordings (section 10) and the evidence of Inquiries |
 | `definition`, `pack` | By hash: text of everything built or run, compiled Procedures, certified tables. Content packs in use |
+| `draft` | The Bench's drafts of designs and Procedures, as text, with their names. No World hash covers them, and a rewind keeps them. An edit is written with the next second, though it is not a command |
 
 Anything a rule reads is in the World. That includes the four campaign Rules (Permanence, hardware surprises, navigation errors, pace). Changing one is a logged command, so a rewind or a replay brings back the Rules in force at that moment. Of the game's Record, that is Heritage (with Envelopes and certifications), the Atlas, and which Inquiries are open. The Chronicle is history, which leaves the World through one call:
 
 ```rust
 impl Runner { fn take_history(&mut self) -> HistoryBatch; }      // see 01, section 4
 struct HistoryBatch { first_row: u64, events: Vec<Event>, flights: Vec<FlightRow>, samples: Vec<SampleBlock> }
-struct Second { reached: SimTime, commands: Vec<Stamped>, definitions: Vec<Definition>, history: HistoryBatch }
+struct Second { reached: SimTime, commands: Vec<Stamped>, definitions: Vec<Definition>, drafts: Vec<Draft>, history: HistoryBatch }
 ```
 
 `helio-save` writes one `Second` per real second in one transaction, even when nothing happened. For every quantity an event can change, the World keeps the id of the last event that changed it, because that is how causes are linked (simulation document 15, PRE-M10). It also keeps the next row number and a running hash of all rows, so equal World hashes mean equal histories.
@@ -123,7 +124,7 @@ While the player watches or flies a flight, the game keeps a copy of the World i
 
 **The limit matters once dozens of flights are under way for years.** Beyond it the oldest later gates of delegated flights go first, and never a gate of the flight the player is on. The flight's entry on the Manifest shows which gates remain. A gate takes up to about 10 MB (section 6), so 24 take 250 MB and fifty starting gates 520 MB, on this computer only. The cloud copy and the backups hold the newest three, so on a second computer older gates are missing, and the entry says so.
 
-**A rewind restores the whole campaign, because there is one clock.** The confirmation lists what else will be undone. One transaction restores the snapshot and deletes every later command, history row and recording. The clock holds after a loss until the player accepts it or rewinds. With no crew aboard, a loss or the end of a flight counts, here and in the table above, from when section 2 lets it be shown, not from when it happened. Designs and Procedures written since survive as Bench drafts without evidence. Loading a named save does the same, after keeping the present state as a named save.
+**A rewind restores the whole campaign, because there is one clock.** The confirmation lists what else will be undone. One transaction restores the snapshot and deletes every later command, history row and recording. The clock holds after a loss until the player accepts it or rewinds. With no crew aboard, a loss or the end of a flight counts, here and in the table above, from when section 2 lets it be shown, not from when it happened. Drafts at the Bench stay as they are. A block or a Procedure first committed since then becomes a draft again, without evidence, and a vehicle's draft that named the block now names that draft. Loading a named save does the same, after keeping the present state as a named save. The present drafts go along and replace those in the save.
 
 **Inquiries never re-fly the campaign from the gate.** Simulation document 15 (PRE-M12) defines the Last Good Moment. The last copy before it starts a recording that holds that flight, not the whole World. The recording runs on the truth and is used only to find causes and that moment. The player's own replay from it is a rehearsal, which runs on what the agency believes ([01](01-architecture.md), section 4). A failed flight job uses its kept states the same way. If the moment is older than every copy, the nearest older snapshot is used.
 
@@ -262,6 +263,7 @@ Campaigns are not a sharing format. Players may still copy them, so each is open
 | SAV-25 | Seat; certification at Handover | A flight gives the same events and the same certification whether the bands drawn on screen are ready early, late or never |
 | SAV-26 | Handover | Turning hardware surprises off and on again changes no hidden value except a limit passed meanwhile, and nothing fails at that moment. A delegated flight in progress follows each change from its moment, as a watched one does. After Permanence is turned on and off, no earlier gate or named save is offered |
 | SAV-27 | Stand; hiring and reference bookmarks at Public build | After a rewind, a unit built or a person hired a day later than before has the same hidden truth, also if hardware surprises was off at the time. Two new campaigns started from one bookmark share every design and unit already drawn and no later storm |
+| SAV-28 | Stand; design flaws at the Seat | After a rewind, and after loading a named save, each block first committed since is a draft again. Every other draft is as it was just before, except that a part whose block is undone names the draft it became. Such a block, committed once more, has the same hash, the same gap and the same design flaws. An edit made more than 1 real second before the game is killed is there afterward |
 
 ## Open questions
 
