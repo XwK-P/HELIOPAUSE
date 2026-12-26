@@ -154,7 +154,7 @@ fn download(address: &str, to: &str) -> Result<(), String> {
     said(Command::new("curl").args(words).stdout(Stdio::null()), "curl")
 }
 
-/// Our repository is private, so its attachments come through GitHub's own tool, which is signed in.
+/// Attachments come through GitHub's own tool, which is signed in, so it works for a private repository too.
 fn attachment(tag: &str, name: &str, to: &str) -> Result<(), String> {
     let query = format!(".assets[] | select(.name == {}) | .id", serde_json::Value::from(name));
     let out = Command::new("gh").args(["api", &format!("repos/{REPOSITORY}/releases/tags/{tag}"), "--jq", &query]).output().map_err(|e| format!("gh: {e}"))?;

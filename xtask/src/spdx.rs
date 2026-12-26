@@ -1,6 +1,7 @@
-//! Reads the license a library names, such as `(MIT OR Apache-2.0) AND Unicode-3.0`, and says whether we can sell under it.
+//! Reads the license a library names, such as `(MIT OR Apache-2.0) AND Unicode-3.0`, and says whether it goes with ours.
 
-/// Licenses that let us sell a closed game and ask for no more than a notice.
+/// Licenses that ask for no more than a notice, so that they go with the GPL 3.0 or later, and with the exception we give
+/// for Steam's library. A library under the GPL itself doesn't carry that exception, so the GPL is not here.
 /// A new one goes in after the technical director has read it.
 const ALLOWED: [&str; 14] = [
     "0BSD",

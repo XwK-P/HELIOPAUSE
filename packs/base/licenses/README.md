@@ -1,6 +1,6 @@
 # The license ledger
 
-Everything that ships with the game and is not code has an entry that says where it comes from and on what terms we may sell it. A file without one stops the build. The credits and the store's disclosure of AI work are written from these entries. The rules are those of [content, section 5](../../../docs/tech/06-content-and-assets.md#5-planet-data-and-the-license-manifest).
+Everything that ships with the game and is not code has an entry that says where it comes from and on what terms we may pass it on and sell it. A file without one stops the build. The credits and the store's disclosure of AI work are written from these entries. The rules are those of [content, section 5](../../../docs/tech/06-content-and-assets.md#5-planet-data-and-the-license-manifest).
 
 ## Where entries go
 
@@ -29,7 +29,7 @@ conditions = "..."                       # optional: on passing it on and on wor
 made_with  = "voice.tool-name"           # needed for generated files: the id of the tool's own entry
 ```
 
-For something we bought, `license` is `LicenseRef-Purchased-` and the seller's name, and `evidence` says where the contract and the receipt are kept. Our own files: `license = "LicenseRef-Proprietary"`, `class = "ours"`, `notice = "none"`, and `evidence` names the script or says who wrote it.
+For something we bought, `license` is `LicenseRef-Purchased-` and the seller's name, and `evidence` says where the contract and the receipt are kept. Our own files: `class = "ours"`, `notice = "none"`, `evidence` names the script or says who wrote it, and `license` is `CC-BY-SA-4.0`, or `GPL-3.0-or-later` for what is code.
 
 `use` is one of `terrain`, `sky`, `ephemeris`, `table` (numbers a model reads), `content` (families, sites, Procedures), `texture`, `geometry`, `clutter`, `typeface`, `icon`, `text`, `citation` (the Almanac, the validation page and the credits), `sound-effect`, `music`, `voice`, `marketing` and `tool` (a generation model or a synthetic voice).
 
@@ -41,7 +41,8 @@ The entry of a tool names no files, and its `origin` is `human-made`: it is some
 
 - a file without an entry, a pattern that matches nothing, a file two entries claim, an entry without files whose `use` is not `tool`, or an `id` used twice
 - an empty or missing `source`, `license`, `evidence`, `notice` or `origin`, or a word in `class`, `origin` or `use` that is not above
-- a license that is non-commercial, share-alike, or not on the list in `xtask/src/licenses/terms.rs`. A new one is added there after the technical director has read its terms
+- somebody else's license that is non-commercial, share-alike, or not on the list in `xtask/src/licenses/terms.rs`. A new one is added there after the technical director has read its terms
+- one of our files under any license but our two
 - a `class` other than the one that list gives for the license, because the class decides what the credits must say
 - a `territory` or a `revenue_cap`
 - `origin = "generated"` with a `use` other than `clutter`, `sound-effect`, `voice` or `marketing`, or without a `made_with` that names a `tool` entry

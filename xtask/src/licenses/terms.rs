@@ -24,9 +24,10 @@ pub const USES: [&str; 17] = [
 /// What a generation model may have made (docs/tech/06, section 6).
 pub const GENERATED_USES: [&str; 4] = ["clutter", "sound-effect", "voice", "marketing"];
 
-pub const OURS: &str = "LicenseRef-Proprietary";
+/// What we publish our own work under: code, and everything else.
+const OURS: [&str; 2] = ["GPL-3.0-or-later", "CC-BY-SA-4.0"];
 /// Licenses whose terms the technical director has read, and the class each belongs to (docs/tech/06, section 5).
-const READ: [(&str, &str); 13] = [
+const READ: [(&str, &str); 12] = [
     ("CC0-1.0", "public-domain"),
     ("US-Government-Work", "public-domain"),
     ("GEBCO", "public-domain"),
@@ -39,13 +40,15 @@ const READ: [(&str, &str); 13] = [
     ("Apache-2.0", "attribution"),
     ("BSD-2-Clause", "attribution"),
     ("BSD-3-Clause", "attribution"),
-    (OURS, "ours"),
 ];
 /// A bought license is named after its seller, and its contract is the evidence.
 const BOUGHT: &str = "LicenseRef-Purchased-";
 
 /// Why something under this license can't ship as an asset of this class, if it can't.
 pub fn refused(license: &str, class: &str) -> Option<String> {
+    if class == "ours" {
+        return (!OURS.contains(&license)).then(|| format!("license {license} is not one of ours: {}", OURS.join(", ")));
+    }
     let parts: Vec<String> = license.split(|c: char| !c.is_alphanumeric()).map(str::to_lowercase).collect();
     let says = |word: &str| parts.iter().any(|p| p == word);
     if says("nc") || says("noncommercial") || says("non") && says("commercial") {
