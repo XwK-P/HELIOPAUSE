@@ -446,6 +446,15 @@ days = 2
 what = "Run a test build on the Mac mini, or connect it so that a thread can build and measure there. Our threads have no graphics card, so the night engine can only be recorded and judged on it."
 
 [[package]]
+id = "ask/mac-screen"
+title = "Unlock the Mac mini's screen"
+lane = "puyang"
+who = "Puyang"
+days = 1
+what = "About 15 minutes with the screen unlocked. A locked Mac draws no window, so the night engine's clip can't be recorded there and its speed can't be measured. We need it a few times until the benchmark is done, so a Mac that doesn't lock by itself during these weeks would save asking again."
+needs = ["ask/mac"]
+
+[[package]]
 id = "ask/windows-day"
 title = "Rent a Windows gaming PC for a day"
 lane = "puyang"
@@ -522,11 +531,6 @@ owns = [
   "crates/helio-shot", "crates/helio-audio", "crates/helio-game", "crates/sim-propulsion", "crates/helio-packets",
   "crates/helio-command", "crates/helio-view", "crates/helio-seen", "crates/helio-world", "crates/helio",
   "crates/helio-core", "crates/helio-driver", "crates/helio-ui", "crates/helio-session", "crates/helio-web",
-]
-checks = [
-  "ART-01", "ART-02", "ART-03", "ART-04", "ART-05", "ART-06", "ART-07", "ART-08", "ART-09", "ART-10", "ART-11",
-  "ART-12", "ART-13", "ART-14", "ART-16", "ART-17", "ART-18", "ART-19", "AUD-01", "AUD-02", "AUD-03", "AUD-04",
-  "AUD-05", "AUD-06", "AUD-07", "AUD-08", "AUD-09", "AUD-10", "AUD-11",
 ]
 
 [[package]]
@@ -674,13 +678,29 @@ owns = ["conformance/views", "conformance/register/views", "goldens", "prototype
 checks = ["TST-08", "TST-09"]
 
 [[package]]
+id = "ground/night-engine-tests"
+title = "Write the night engine's tests"
+lane = "tests"
+who = "test author"
+size = "M"
+follows = "ground/picture-checks"
+what = "Whether the drawn picture and the sound show what the simulation computed: section 8 of the night firing sheet (docs/direction/scenes), written by someone who did not build the scene. Pictures are drawn in software as the picture checks settled it, and sound is rendered offline. The builder's thread stays open and repairs what the tests find, and neither changes the other's files. Done when every row passes, because the design wants the numbers met before Puyang looks (GDD 10.4)."
+needs = ["ground/test-rules", "ground/night-engine", "ground/look-and-sound", "ground/picture-checks"]
+owns = ["conformance/night-engine", "conformance/register/night-engine"]
+checks = [
+  "ART-01", "ART-02", "ART-03", "ART-04", "ART-05", "ART-06", "ART-07", "ART-08", "ART-09", "ART-10", "ART-11",
+  "ART-12", "ART-13", "ART-14", "ART-16", "ART-17", "ART-18", "ART-19", "AUD-01", "AUD-02", "AUD-03", "AUD-04",
+  "AUD-05", "AUD-06", "AUD-07", "AUD-08", "AUD-09", "AUD-10", "AUD-11",
+]
+
+[[package]]
 id = "ground/engine-review"
 title = "Review the night engine's code"
 lane = "integration"
 who = "technical director"
 size = "S"
 what = "Its code was written before the test rules existed. A fresh thread reviews it under them and repairs it, before the Stand builds on it. The probe and the console panel do the same for the crates they take over."
-needs = ["ground/test-rules", "ground/night-engine"]
+needs = ["ground/test-rules", "ground/night-engine-tests"]
 owns = [
   "crates/helio-render", "crates/helio-render-plume", "crates/helio-shape", "crates/helio-shot",
   "crates/helio-audio", "crates/helio-game", "crates/sim-propulsion", "crates/helio-seen", "crates/helio-core",
@@ -694,8 +714,8 @@ lane = "judge"
 who = "Puyang"
 days = 1
 if_fails = "One more round. After a second failure drawing stops and Puyang chooses."
-what = "Puyang watches the scene and the clip beside three photographs. Pass: \"I would put this in the trailer\" (X-01)."
-needs = ["ground/night-engine", "ground/references", "ask/mac"]
+what = "Puyang watches the scene and the clip beside three photographs. Pass: \"I would put this in the trailer\" (X-01). Puyang may look earlier. A yes then counts once the tests pass too, unless a repair has visibly changed the scene."
+needs = ["ground/night-engine-tests", "ground/references", "ask/mac-screen"]
 
 [[package]]
 id = "ground/benchmark"

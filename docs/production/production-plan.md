@@ -39,7 +39,7 @@ Four rules carry the plan.
 
 1. **One milestone at a time.** Nothing of a later milestone is built before the one in front of it has passed. Only documents, figures and the numbered experiments run ahead.
 2. **At most three busy threads.** Our speed is set by the usage limit of Puyang's Claude plan and not by the number of threads. On 25 December, six busy threads used up a five-hour allowance in 33 minutes, and work ran for about 4 of 21 hours. On 26 December, five used one up in 27 minutes, six used up the next in 74, and after each everything waited about four hours. The third lasted almost three and a half hours, because the five threads busy in it used far fewer helpers.
-3. **One thread, one package, its own paths.** The work is cut into 168 packages for threads, 21 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
+3. **One thread, one package, its own paths.** The work is cut into 169 packages for threads, 22 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
 4. **The next judgment comes first.** Of all packages that can start, the one the next judgment needs goes before the rest.
 
 ## 2. What we need from Puyang
@@ -47,6 +47,7 @@ Four rules carry the plan.
 | By when | What | If nothing happens |
 |---|---|---|
 | Now | Only if you want to: name documents you want to approve before they are merged. We suggest art and audio, the campaign, and teaching | We review and merge all of them, and tell you |
+| Now | Unlock the Mac mini's screen for about 15 minutes, and a few more times until the first scene is measured. A locked Mac draws no window | The night engine can't be recorded, measured or judged |
 | Now | Start looking for players: 12 for the Stand (8 and 4 in reserve) and 5 who have never coded ([section 8](#8-players)) | The Stand is ready and nobody is booked |
 | Before the Stand is judged | Join Apple's developer program, $99 a year | Players with a Mac can't open the game, so the Stand can't be judged |
 | When we know what a finished change costs | Set a limit for release 1: a date, or an amount of work | Orbit and return can't be judged |
@@ -86,9 +87,10 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 | When this happens | Start |
 |---|---|
-| Now. The probe's tests are being written, and the campaign is finished but for Puyang's answers | Nothing new until a place is free. The probe and the console panel follow once these and the night engine are merged, because they take over crates it began |
-| A place is free | The Bench document, then the Record and Procedures documents. The simulation thread goes on with the numbers for the Stand |
-| The night engine is built. Its reference photographs are merged and the Mac mini is connected | Ask Puyang to judge it |
+| Now. The night engine is merged, the probe's tests are being written, and the campaign is finished but for Puyang's answers | The check of pictures without a graphics card, then the night engine's own tests in the same thread |
+| The probe's tests are merged | The probe and the console panel |
+| Another place is free | The Bench document, then the Record and Procedures documents |
+| The night engine's tests pass, and its clip is recorded on the Mac mini | Ask Puyang to judge it |
 | The two changes that still follow from the test rules are merged | The merge job, in the same thread |
 
 **When things go wrong:**
@@ -131,15 +133,15 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 [work-packages.md](work-packages.md) holds the full list: what each package needs, owns, builds and must pass. This section explains the shape.
 
-### Groundwork: 27 packages, about 25 allowances
+### Groundwork: 28 packages, about 26 allowances
 
-The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules. Three packages are open: the night engine, the numbers for the Stand, and the campaign design, which waits for Puyang's answers. Only the crew document needs the campaign, and nothing before orbit and return does.
+The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules and the night engine, whose thread stays open for repairs. Three packages are open: the probe's tests, the numbers for the Stand, and the campaign design, which waits for Puyang's answers. Only the crew document needs the campaign, and nothing before orbit and return does.
 
 Then, in this order:
 
 1. **Test rules** (`ground/test-rules`): the register of checks, the guard and the verify command. They need no GitHub machines. **The merge job** (`ground/merge-job`) follows. GitHub's free machines work for us: on 26 December the verify command passed on Linux, Windows and Mac in 16 to 34 seconds. That was before the workspace contained Bevy, whose build is the real test of a free machine.
 2. **The 120 AU probe** with its tests, and **one console panel**. Together they are experiment X-05, a trial of how we work. Once both are merged, `ground/planted-errors` plants ten errors in copies of them, each written from the documents alone. Our checks and an ordinary review must catch nine. The list doesn't exist while the two are being built, so nobody has to hide it.
-3. **The night engine is judged**, then measured on the Mac mini and on a rented Windows PC. Its code was started before the test rules existed, so `ground/engine-review` checks it under them before the Stand builds on it.
+3. **The night engine is tested, then judged**, then measured on the Mac mini and on a rented Windows PC. Someone who didn't build it writes its tests (`ground/night-engine-tests`), and its numbers are met before Puyang looks. Its code was started before the test rules existed, so `ground/engine-review` checks it under them before the Stand builds on it.
 4. **Our way of working is judged** (`ground/way-of-working`). It reports what a finished change really costs. The coordinator then replaces the sizes in this plan, the number of threads and the dates.
 5. **Four design documents** for the Stand: Bench, Record, teaching, Procedures. Each starts with the part the Stand needs.
 
@@ -423,7 +425,7 @@ The game design lists [fifteen risks](../design/game-design-document.md#131-the-
 
 | Guess | Based on | Replaced by |
 |---|---|---|
-| Package sizes, 219 allowances in all | Our judgment, one package at a time | `ground/way-of-working` measures real ones |
+| Package sizes, 220 allowances in all | Our judgment, one package at a time | `ground/way-of-working` measures real ones |
 | Every size times 1.5 to 2.5 for review and repair | The long corrections of the first documents | The same |
 | 1 to 3 allowances a day | One day of use, and one model that reached a longer limit after it. We don't know how large that limit is | The coordinator's record of each week |
 | What a failure costs: 15% of the stage's work, 7 days for new players, and the judging again | Nothing | The first failure |

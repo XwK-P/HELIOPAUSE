@@ -8,14 +8,14 @@ Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: S 
 
 | Stage | Packages | Allowances | Drawing and interface |
 |---|---|---|---|
-| [Groundwork](#groundwork) | 27 | 25 | 10% |
+| [Groundwork](#groundwork) | 28 | 26 | 10% |
 | [The Stand](#the-stand) | 26 | 31 | 21% |
 | [The Seat](#the-seat) | 36 | 45 | 22% |
 | [The Handover](#the-handover) | 10 | 11 | 41% |
 | [Orbit and return](#orbit-and-return) | 32 | 46.5 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 2.5 | 0% |
 | [Release 1](#release-1) | 35 | 57.5 | 17% |
-| All | 168 | 218.5 | 19% |
+| All | 169 | 219.5 | 19% |
 
 ## Asks for Puyang
 
@@ -24,7 +24,8 @@ Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: S 
 | <a id="askbudget"></a>`ask/budget` | **Approve the first budget.** One amount up to the day the Stand is judged, and the limit for AI use. | Now | [ask/windows-day](#askwindows-day), [ground/same-bits](#groundsame-bits), [stand/interfaces](#standinterfaces) | 2 |
 | <a id="askmerging"></a>`ask/merging` | **Say who may merge.** Once the checks run, the merge job of docs/tech/07 merges what passes. Until then every pull request waits for you, unless you let someone else merge what a second reader has passed. | Now | [stand/interfaces](#standinterfaces) | 2 |
 | <a id="asklicenses"></a>`ask/licenses` | **Choose the open source licenses.** One license for the code and one for the content. Without one, people can read the game but have no right to use or change it. | Now | [stand/nightly](#standnightly) | 2 |
-| <a id="askmac"></a>`ask/mac` | **Connect the Mac mini.** Run a test build on the Mac mini, or connect it so that a thread can build and measure there. Our threads have no graphics card, so the night engine can only be recorded and judged on it. | Now | [judge/night-engine](#judgenight-engine), [ground/benchmark](#groundbenchmark) | 2 |
+| <a id="askmac"></a>`ask/mac` | **Connect the Mac mini.** Run a test build on the Mac mini, or connect it so that a thread can build and measure there. Our threads have no graphics card, so the night engine can only be recorded and judged on it. | Now | [ask/mac-screen](#askmac-screen), [ground/benchmark](#groundbenchmark) | 2 |
+| <a id="askmac-screen"></a>`ask/mac-screen` | **Unlock the Mac mini's screen.** About 15 minutes with the screen unlocked. A locked Mac draws no window, so the night engine's clip can't be recorded there and its speed can't be measured. We need it a few times until the benchmark is done, so a Mac that doesn't lock by itself during these weeks would save asking again. | [ask/mac](#askmac) | [judge/night-engine](#judgenight-engine) | 1 |
 | <a id="askwindows-day"></a>`ask/windows-day` | **Rent a Windows gaming PC for a day.** One day on a PC with a current gaming graphics card, to run the benchmark once (X-14). | [ask/budget](#askbudget) | [ground/windows-benchmark](#groundwindows-benchmark) | 3 |
 | <a id="askplayers"></a>`ask/players` | **Find players for the Stand.** Eight people who have never seen the game, plus four on call, booked before the Stand is ready. | Now | [judge/stand](#judgestand) | 14 |
 | <a id="askapple"></a>`ask/apple` | **Join Apple's developer program.** $99 a year, so that players with a Mac can open the game. | Now | [stand/nightly](#standnightly) | 2 |
@@ -47,7 +48,7 @@ Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: S 
 
 | Id | What | Starts after | Opens | Days, a guess |
 |---|---|---|---|---|
-| <a id="judgenight-engine"></a>`judge/night-engine` | **Judge the night engine firing.** Puyang watches the scene and the clip beside three photographs. Pass: "I would put this in the trailer" (X-01). | [ground/night-engine](#groundnight-engine), [ground/references](#groundreferences), [ask/mac](#askmac) | [ground/benchmark](#groundbenchmark), [stand/interfaces](#standinterfaces), [stand/engine](#standengine), [stand/picture](#standpicture) and 1 more | 1 |
+| <a id="judgenight-engine"></a>`judge/night-engine` | **Judge the night engine firing.** Puyang watches the scene and the clip beside three photographs. Pass: "I would put this in the trailer" (X-01). Puyang may look earlier. A yes then counts once the tests pass too, unless a repair has visibly changed the scene. | [ground/night-engine-tests](#groundnight-engine-tests), [ground/references](#groundreferences), [ask/mac-screen](#askmac-screen) | [ground/benchmark](#groundbenchmark), [stand/interfaces](#standinterfaces), [stand/engine](#standengine), [stand/picture](#standpicture) and 1 more | 1 |
 | <a id="judgestand"></a>`judge/stand` | **Judge the Stand.** Puyang signs plume, sound and light against the reference sets. Eight first-time players predict, fire, diagnose and change the engine. | [stand/headless](#standheadless), [stand/nightly](#standnightly), [stand/session-kit](#standsession-kit), [ask/players](#askplayers) | [seat/shapes](#seatshapes), [seat/bands](#seatbands), [seat/simulator](#seatsimulator), [seat/saves](#seatsaves) and 7 more | 7 |
 | <a id="judgeearth"></a>`judge/earth` | **Judge Earth from space to ground.** Puyang compares the descent with three real photographs (X-02) and tries to point at the moment a flight enters a cloud (X-13). | [seat/planet](#seatplanet), [seat/sky](#seatsky) | [seat/effects](#seateffects), [seat/pull-back](#seatpull-back), [seat/graphics-lane](#seatgraphics-lane) | 1 |
 | <a id="judgeseat"></a>`judge/seat` | **Judge the Seat.** Puyang launches ten times and says whether the guarded switch still has weight. Eight new players fly with Help on. | [seat/headless](#seatheadless), [ask/players-seat](#askplayers-seat) | [handover/interfaces](#handoverinterfaces) | 10 |
@@ -66,10 +67,10 @@ Packages in one row can run at the same time. A row can start before the row abo
 |---|---|
 | 1 | [ground/simulation-docs](#groundsimulation-docs), [ground/workspace](#groundworkspace), [ground/references](#groundreferences), [ground/campaign](#groundcampaign), [ground/open-source](#groundopen-source) |
 | 2 | [ground/plume-models](#groundplume-models), [ground/night-engine](#groundnight-engine), [ground/look-and-sound](#groundlook-and-sound), [ground/test-rules](#groundtest-rules), [ground/doc-bench](#grounddoc-bench), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/doc-crew](#grounddoc-crew) |
-| 3 | [ground/validation-plan](#groundvalidation-plan), [ground/merge-job](#groundmerge-job), [ground/probe-tests](#groundprobe-tests), [ground/picture-checks](#groundpicture-checks), [ground/engine-review](#groundengine-review), [ground/benchmark](#groundbenchmark), [ground/doc-teaching](#grounddoc-teaching), [ground/doc-sites](#grounddoc-sites) |
-| 4 | [ground/probe](#groundprobe), [ground/console-panel](#groundconsole-panel), [ground/windows-benchmark](#groundwindows-benchmark) |
-| 5 | [ground/planted-errors](#groundplanted-errors), [ground/same-bits](#groundsame-bits) |
-| 6 | [ground/way-of-working](#groundway-of-working) |
+| 3 | [ground/validation-plan](#groundvalidation-plan), [ground/merge-job](#groundmerge-job), [ground/probe-tests](#groundprobe-tests), [ground/picture-checks](#groundpicture-checks), [ground/doc-teaching](#grounddoc-teaching), [ground/doc-sites](#grounddoc-sites) |
+| 4 | [ground/probe](#groundprobe), [ground/console-panel](#groundconsole-panel), [ground/night-engine-tests](#groundnight-engine-tests) |
+| 5 | [ground/planted-errors](#groundplanted-errors), [ground/same-bits](#groundsame-bits), [ground/engine-review](#groundengine-review), [ground/benchmark](#groundbenchmark) |
+| 6 | [ground/way-of-working](#groundway-of-working), [ground/windows-benchmark](#groundwindows-benchmark) |
 
 <a id="groundsimulation-docs"></a>**Specify the spaceflight simulation model** (`ground/simulation-docs`)
 
@@ -127,7 +128,6 @@ One engine firing at night, as a live program that starts on the Mac mini in one
 - builder, picture, size L, goes on in the thread of [ground/workspace](#groundworkspace)
 - Starts after: [ground/workspace](#groundworkspace)
 - Owns: `Cargo.toml`, `Cargo.lock`, `crates/helio-render`, `crates/helio-render-plume`, `crates/helio-shape`, `crates/helio-shot`, `crates/helio-audio`, `crates/helio-game`, `crates/sim-propulsion`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-world`, `crates/helio`, `crates/helio-core`, `crates/helio-driver`, `crates/helio-ui`, `crates/helio-session`, `crates/helio-web`
-- Must turn to passing: ART-01 to 14, ART-16 to 19, AUD-01 to 11
 
 <a id="groundlook-and-sound"></a>**Set art, audio and interface direction** (`ground/look-and-sound`)
 
@@ -215,24 +215,6 @@ The night plume and a throwaway patch of terrain, drawn in software on two proce
 - Must turn to passing: TST-08, TST-09
 - If it misses its pass mark: Move those pictures to a rented graphics machine. The choice of engine reopens (X-04).
 
-<a id="groundengine-review"></a>**Review the night engine's code** (`ground/engine-review`)
-
-Its code was written before the test rules existed. A fresh thread reviews it under them and repairs it, before the Stand builds on it. The probe and the console panel do the same for the crates they take over.
-
-- technical director, integration, size S
-- Starts after: [ground/test-rules](#groundtest-rules), [ground/night-engine](#groundnight-engine)
-- Owns: `crates/helio-render`, `crates/helio-render-plume`, `crates/helio-shape`, `crates/helio-shot`, `crates/helio-audio`, `crates/helio-game`, `crates/sim-propulsion`, `crates/helio-seen`, `crates/helio-core`, `crates/helio-driver`, `crates/helio-ui`, `crates/helio-session`, `crates/helio-web`
-
-<a id="groundbenchmark"></a>**Measure the scene on your Mac** (`ground/benchmark`)
-
-The night scene with a benchmark button on the Mac mini. Passes at 20 frames a second or better, a go-ahead to keep tuning toward 30 (X-03).
-
-- builder, tests, size S
-- Starts after: [judge/night-engine](#judgenight-engine), [ask/mac](#askmac)
-- Owns: `bench/scene`
-- Must turn to passing: ART-15
-- If it misses its pass mark: Cut the cost of the slowest drawing step or replace it, before more is built on it (X-03).
-
 <a id="grounddoc-teaching"></a>**Design teaching and assists** (`ground/doc-teaching`)
 
 Help, hints, Checkrides and the paths over the three walls, orbit first and docking later. The first firing and the first explained failure come first.
@@ -267,14 +249,14 @@ One panel whose needles and switch act only through commands (X-05, picture half
 - Starts after: [ground/test-rules](#groundtest-rules), [ground/probe-tests](#groundprobe-tests), [ground/night-engine](#groundnight-engine)
 - Owns: `crates/helio-command`, `crates/helio-view`, `crates/helio-ui-console`
 
-<a id="groundwindows-benchmark"></a>**Measure the scene on Windows** (`ground/windows-benchmark`)
+<a id="groundnight-engine-tests"></a>**Write the night engine's tests** (`ground/night-engine-tests`)
 
-The same benchmark on the rented PC. Passes at 40 frames a second or better (X-14).
+Whether the drawn picture and the sound show what the simulation computed: section 8 of the night firing sheet (docs/direction/scenes), written by someone who did not build the scene. Pictures are drawn in software as the picture checks settled it, and sound is rendered offline. The builder's thread stays open and repairs what the tests find, and neither changes the other's files. Done when every row passes, because the design wants the numbers met before Puyang looks (GDD 10.4).
 
-- builder, tests, size S
-- Starts after: [ground/benchmark](#groundbenchmark), [ask/windows-day](#askwindows-day)
-- Owns: `bench/scene`
-- If it misses its pass mark: Cut the cost of the slowest drawing step or replace it, before more is built on it (X-14).
+- test author, tests, size M, goes on in the thread of [ground/picture-checks](#groundpicture-checks)
+- Starts after: [ground/test-rules](#groundtest-rules), [ground/night-engine](#groundnight-engine), [ground/look-and-sound](#groundlook-and-sound), [ground/picture-checks](#groundpicture-checks)
+- Owns: `conformance/night-engine`, `conformance/register/night-engine`
+- Must turn to passing: ART-01 to 14, ART-16 to 19, AUD-01 to 11
 
 <a id="groundplanted-errors"></a>**Plant ten errors** (`ground/planted-errors`)
 
@@ -294,6 +276,24 @@ The orbit test and a small throwaway touchdown test on GitHub's Apple, Windows a
 - Must turn to passing: TST-04, TST-07
 - If it misses its pass mark: Find the operation that differs between machines and replace it (X-08).
 
+<a id="groundengine-review"></a>**Review the night engine's code** (`ground/engine-review`)
+
+Its code was written before the test rules existed. A fresh thread reviews it under them and repairs it, before the Stand builds on it. The probe and the console panel do the same for the crates they take over.
+
+- technical director, integration, size S
+- Starts after: [ground/test-rules](#groundtest-rules), [ground/night-engine-tests](#groundnight-engine-tests)
+- Owns: `crates/helio-render`, `crates/helio-render-plume`, `crates/helio-shape`, `crates/helio-shot`, `crates/helio-audio`, `crates/helio-game`, `crates/sim-propulsion`, `crates/helio-seen`, `crates/helio-core`, `crates/helio-driver`, `crates/helio-ui`, `crates/helio-session`, `crates/helio-web`
+
+<a id="groundbenchmark"></a>**Measure the scene on your Mac** (`ground/benchmark`)
+
+The night scene with a benchmark button on the Mac mini. Passes at 20 frames a second or better, a go-ahead to keep tuning toward 30 (X-03).
+
+- builder, tests, size S
+- Starts after: [judge/night-engine](#judgenight-engine), [ask/mac](#askmac)
+- Owns: `bench/scene`
+- Must turn to passing: ART-15
+- If it misses its pass mark: Cut the cost of the slowest drawing step or replace it, before more is built on it (X-03).
+
 <a id="groundway-of-working"></a>**Judge our way of working** (`ground/way-of-working`)
 
 Count what a finished change cost, in core and in picture code, and how many of the ten planted errors were caught. Nine pass X-05. Replaces the sizes and dates of this plan, and gives Puyang a first estimate of release 1.
@@ -302,6 +302,15 @@ Count what a finished change cost, in core and in picture code, and how many of 
 - Starts after: [ground/planted-errors](#groundplanted-errors)
 - Owns: `docs/production`
 - If it misses its pass mark: Fix the process before more threads join it (X-05).
+
+<a id="groundwindows-benchmark"></a>**Measure the scene on Windows** (`ground/windows-benchmark`)
+
+The same benchmark on the rented PC. Passes at 40 frames a second or better (X-14).
+
+- builder, tests, size S
+- Starts after: [ground/benchmark](#groundbenchmark), [ask/windows-day](#askwindows-day)
+- Owns: `bench/scene`
+- If it misses its pass mark: Cut the cost of the slowest drawing step or replace it, before more is built on it (X-14).
 
 ## The Stand
 
