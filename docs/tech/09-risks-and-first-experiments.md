@@ -1,8 +1,8 @@
 # Risks and first experiments
 
-Four things could sink this project technically: the picture may not be beautiful enough, the game may be too slow on a real computer, building our own renderer may crowd out the game, and a large codebase written by AI may rot faster than it grows. None can be settled by writing more documents. This document ranks the risks, gives each an early test with a pass mark set in advance, and says what we do if it fails. Seven tests come before any feature work. Two of them need Puyang's own time (X-01 and X-03), and four need money approved first (X-11, X-08, X-14, and X-01 unless it runs on Puyang's Mac).
+Four things could sink this project technically: the picture may not be beautiful enough, the game may be too slow on a real computer, building our own renderer may crowd out the game, and a large codebase written by AI may rot faster than it grows. None can be settled by writing more documents. This document ranks the risks, gives each an early test with a pass mark set in advance, and says what we do if it fails. Seven tests come before any feature work, and one has its answer (X-11). Two of the others need Puyang's own time (X-01 and X-03), and three need money approved first (X-08, X-14, and X-01 unless it runs on Puyang's Mac).
 
-Status: approved by Puyang, 2026-12-25
+Status: approved by Puyang, 2026-12-25. X-11's result added on 2026-12-26.
 
 ## 1. The risks, worst first
 
@@ -10,7 +10,7 @@ Status: approved by Puyang, 2026-12-25
 |---|---|---|---|---|
 | 1 | **The picture isn't good enough.** | AI scored best at 55% on game mechanics but only 37% on art in a game-building test ([study](https://arxiv.org/pdf/2606.17861)). We found no example of agents building a renderer of this quality. Bevy's best lighting features are still marked experimental | The scene suits us: one sun, few objects, real terrain data, generated machines. The renderer can be replaced without touching the game ([01](01-architecture.md), section 8) | X-01, X-02 |
 | 2 | **It is too slow on real hardware.** | We have drawn it only on machines with no graphics card. Every frame budget is an estimate | Budgets are counted before they are timed ([08](08-platforms-and-performance.md)) | X-03, X-14 |
-| 3 | **Renderer work crowds out the game.** | We rebuild clouds, effects, sound and tools that Unreal ships, and our only size for that work is a guess. The cost of AI use is not budgeted anywhere yet | We count it: what each change costs, and the share that goes into drawing and interface. Over half reopens the engine choice (section 4) | X-01, X-05, then every milestone |
+| 3 | **Renderer work crowds out the game.** | We rebuild clouds, effects, sound and tools that Unreal ships, and our only size for that work is a guess. AI use is limited to what Puyang's Claude plan allows, and nobody has measured yet how far that goes | We count it: what each change costs, and the share that goes into drawing and interface. Over half reopens the engine choice (section 4) | X-01, X-05, then every milestone |
 | 4 | **The code rots.** | In one study structure worsened in 77% of long AI coding runs ([study](https://arxiv.org/abs/2603.24755)). In another the best model finished 18.5% of long chains of dependent tasks ([study](https://arxiv.org/pdf/2611.07166)) | Small crates, outside tests, size limits, weekly cleanup ([07](07-testing-and-build.md), section 9) | X-05, then every week |
 | 5 | **The scope swallows us.** | KSP2 reportedly promised colonies and multiplayer before its core flew well, and work on it stopped ([00](00-engine-decision.md#6-what-past-space-games-teach)) | Each release is complete on its own. Three gates, each with a stop rule, come first | The gates themselves |
 | 6 | **One person can't review it all.** | Taste, tension and teaching need people, and there is one executive producer | About two hours of play per milestone, on a fixed list; machines check everything else. The hours are our guess, and nobody has been asked to find first-time players yet | X-02, X-12 |
@@ -40,7 +40,7 @@ Small throwaway programs, on a shared cloud machine with 4 processor cores and n
 
 Each has a pass mark set now, so nobody can move it afterwards. "Cloud" means the machines we already have. A round is at most two weeks of work; when it ends we judge what exists.
 
-**Before any feature work, in this order.** Puyang chose Bevy on 2026-12-25, so none of these waits for the engine any more. X-11, X-08 and X-14 wait for money, and X-01 and X-03 for Puyang's eye and Mac.
+**Before any feature work, in this order.** Puyang chose Bevy on 2026-12-25, so none of these waits for the engine any more. X-08 and X-14 wait for money, and X-01 and X-03 for Puyang's eye and Mac. **X-11 failed on 2026-12-25 without a test:** all our threads push as one GitHub user, whatever plan we pay for. Its fallback applies, together with a guard check ([07](07-testing-and-build.md), section 1). X-01 began on 2026-12-25 beside the others instead of after them, before the rules of X-05 existed, so its code is reviewed again under those rules before The Stand builds on it.
 
 | Id | Question | What we build | Pass | If it fails | Needs |
 |---|---|---|---|---|---|

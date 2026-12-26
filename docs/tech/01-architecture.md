@@ -115,7 +115,7 @@ impl Runner {
 
 pub enum Progress {
     Reached(SimTime), Stopped(SimTime, EventId), RanOutOfEffort(SimTime),
-    NeedsData(SimTime, Vec<Need>),                  // a terrain tile, a flight job or a committed band
+    NeedsData(SimTime, Vec<Need>),                  // a terrain tile, flight job, committed band or table
     WrongData,                                      // the World expects other static data
 }
 pub struct Published { view: Arc<View>, seen: Arc<Seen> }

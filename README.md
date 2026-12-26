@@ -11,11 +11,12 @@ HELIOPAUSE is being designed and built by AI (Claude Fable and Claude Opus) unde
 | `docs/design/` | Vision, game design document, pillars, progression, systems overview |
 | `docs/tech/` | Engine, platforms and technical architecture |
 | `docs/simulation/` | The simulation model: physics, life support, space weather |
+| `docs/production/` | The plan to the first release, the list of work packages, and what is running now |
 | `docs/decisions/` | Libraries we use and why |
 | `crates/` | The game's code. [Architecture](docs/tech/01-architecture.md), section 3, says what each crate is for |
 | `xtask/` | Our own checks |
 
-Later documents (detailed systems, campaign, art, audio, interface, production) will get their own folders under `docs/` and build on the vision in `docs/design/`.
+Later documents (detailed systems, campaign, art, audio, interface) will get their own folders under `docs/` and build on the vision in `docs/design/`.
 
 ## Building and checking
 
