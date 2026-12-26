@@ -25,7 +25,8 @@ pub fn check() -> Vec<String> {
 
 fn problems() -> Result<Vec<String>, String> {
     let base = files::base()?;
-    if files::at(&base, "xtask/src/guard.rs")?.is_none() {
+    let [guard, before] = &files::at(&base, &["xtask/src/guard.rs", LOCK])?[..] else { return Err("git: no answer".into()) };
+    if guard.is_none() {
         println!("note  main has no guard yet, so nothing is refused");
         return Ok(Vec::new());
     }
@@ -33,8 +34,7 @@ fn problems() -> Result<Vec<String>, String> {
     let listed = files::git(&["diff", "--name-only", "--no-renames", "-z", &base])?;
     let new = files::git(&["ls-files", "--others", "--exclude-standard", "-z"])?;
     let changed: BTreeSet<&str> = listed.split('\0').chain(new.split('\0')).filter(|p| !p.is_empty()).collect();
-    let before = files::at(&base, LOCK)?.unwrap_or_default();
-    judge(&changed, || Ok((before, files::read(LOCK)?)))
+    judge(&changed, || Ok((before.clone().unwrap_or_default(), files::read(LOCK)?)))
 }
 
 /// Judges a list of names and two copies of Cargo.lock from files, for the merge job.

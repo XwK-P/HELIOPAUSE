@@ -33,13 +33,16 @@ fn now() -> Result<Snapshot, String> {
 }
 
 fn at(commit: &str) -> Result<Snapshot, String> {
-    let index = files::at(commit, index::FILE)?.map_or(Ok(Index::new()), |text| index::parse(&text))?;
-    let listing = files::git(&["ls-tree", "-r", "--name-only", commit, "--", FOLDER])?;
+    let listing = files::git(&["ls-tree", "-r", "-z", "--name-only", commit, "--", FOLDER])?;
+    let mut paths = vec![index::FILE, DECISIONS];
+    paths.extend(listing.split('\0').filter(|p| rows::holds_rows(p)));
+    let mut texts = files::at(commit, &paths)?.into_iter().map(Option::unwrap_or_default);
+    let (index, decisions) = (texts.next().unwrap_or_default(), texts.next().unwrap_or_default());
     let mut all = Vec::new();
-    for path in listing.lines().filter(|p| rows::holds_rows(p)) {
-        all.extend(rows::parse(path, &files::at(commit, path)?.unwrap_or_default())?);
+    for (path, text) in paths[2..].iter().zip(texts) {
+        all.extend(rows::parse(path, &text)?);
     }
-    Ok(snapshot(index, all.into_iter().map(|p| p.row).collect(), files::at(commit, DECISIONS)?.unwrap_or_default()))
+    Ok(snapshot(index::parse(&index)?, all.into_iter().map(|p| p.row).collect(), decisions))
 }
 
 fn snapshot(index: Index, rows: Vec<Row>, decisions: String) -> Snapshot {

@@ -1,8 +1,9 @@
 //! The files of the repository we stand in, and what git knows about them.
 
+use std::io::Write;
 use std::path::Path;
-use std::process::Command;
-use std::{fs, io};
+use std::process::{Command, Stdio};
+use std::{fs, io, thread};
 
 /// Every file below a folder, as sorted paths with `/`. A folder that isn't there has none.
 pub fn below(top: &str) -> io::Result<Vec<String>> {
@@ -52,15 +53,50 @@ pub fn git(words: &[&str]) -> Result<String, String> {
 
 /// The commit of `main` that the present state grew from.
 pub fn base() -> Result<String, String> {
-    let main = ["origin/main", "main"].into_iter().find(|b| git(&["rev-parse", "--verify", "--quiet", &format!("{b}^{{commit}}")]).is_ok());
-    let main = main.ok_or("git: there is no branch main to compare with. Fetch it first")?;
-    Ok(git(&["merge-base", main, "HEAD"])?.trim().to_owned())
+    let main = ["origin/main", "main"].into_iter().find_map(|b| git(&["merge-base", b, "HEAD"]).ok());
+    main.map(|commit| commit.trim().to_owned()).ok_or("git: there is no branch main to compare with. Fetch it first".into())
 }
 
-/// A file as it was at a commit, or None if it wasn't there.
-pub fn at(commit: &str, path: &str) -> Result<Option<String>, String> {
-    if git(&["ls-tree", "--name-only", commit, "--", path])?.trim().is_empty() {
-        return Ok(None);
+/// Files as they were at a commit, with None for each that wasn't there. All in one call, because there can be many.
+pub fn at(commit: &str, paths: &[&str]) -> Result<Vec<Option<String>>, String> {
+    let mut child = Command::new("git").args(["cat-file", "--batch"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().map_err(|e| format!("git: {e}"))?;
+    let wanted: String = paths.iter().map(|p| format!("{commit}:{p}\n")).collect();
+    let mut pipe = child.stdin.take().ok_or("git takes no input")?;
+    // Git answers while it reads, so somebody else has to write or both wait forever.
+    let writer = thread::spawn(move || pipe.write_all(wanted.as_bytes()));
+    let out = child.wait_with_output().map_err(|e| format!("git: {e}"))?;
+    if !matches!(writer.join(), Ok(Ok(()))) || !out.status.success() {
+        return Err(format!("git: could not read files of {commit}"));
     }
-    git(&["show", &format!("{commit}:{path}")]).map(Some)
+    parts(&out.stdout, paths).ok_or(format!("git: could not read files of {commit}"))
+}
+
+/// Takes the answer of `git cat-file --batch` apart: `<hash> blob <size>`, the file, a line feed; or `<name> missing`.
+fn parts(mut answer: &[u8], paths: &[&str]) -> Option<Vec<Option<String>>> {
+    let mut found = Vec::new();
+    for _ in paths {
+        let end = answer.iter().position(|b| *b == b'\n')?;
+        let head = str::from_utf8(&answer[..end]).ok()?;
+        answer = &answer[end + 1..];
+        if head.ends_with(" missing") {
+            found.push(None);
+            continue;
+        }
+        let size: usize = head.rsplit(' ').next()?.parse().ok()?;
+        found.push(Some(String::from_utf8(answer.get(..size)?.to_vec()).ok()?));
+        answer = answer.get(size + 1..)?;
+    }
+    Some(found)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn takes_an_answer_with_empty_and_missing_files_apart() {
+        let answer = "ab12 blob 4\na\nb\n\nmain:x y missing\nab12 blob 0\n\n";
+        assert_eq!(parts(answer.as_bytes(), &["a", "x y", "c"]).unwrap(), [Some("a\nb\n".into()), None, Some(String::new())]);
+        assert_eq!(parts(b"ab12 blob 40\nshort", &["a"]), None);
+    }
 }
