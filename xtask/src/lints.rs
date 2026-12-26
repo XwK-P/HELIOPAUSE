@@ -25,7 +25,8 @@ const LEVELS: [&str; 2] = ["allow", "expect"];
 /// Clippy takes its thresholds from the nearest of these files. Ours is at the root, and protected.
 const SETTINGS: [&str; 2] = ["clippy.toml", ".clippy.toml"];
 /// What decides for a folder and those below it which programs `cargo` runs. The guard protects it everywhere else.
-const STEERING: [&str; 4] = ["/.cargo/config.toml", "/.cargo/config", "/rust-toolchain.toml", "/rust-toolchain"];
+/// A file called `.cargo` is a link to such a folder.
+const STEERING: [&str; 5] = ["/.cargo/config.toml", "/.cargo/config", "/.cargo", "/rust-toolchain.toml", "/rust-toolchain"];
 /// The only package of its name.
 const OURS: &str = "xtask/Cargo.toml";
 
@@ -166,6 +167,7 @@ mod tests {
             ("third_party/w/templates/Cargo.toml", "name = {{ name }}", false),
             ("third_party/w/.cargo/config.toml", "", true),
             ("third_party/w/.cargo/config", "", true),
+            ("third_party/w/.cargo", "", true),
             ("third_party/w/rust-toolchain", "", true),
             ("third_party/w/docs/config.toml", "", false),
             ("third_party/w/.cargo/config_fast_builds.toml", "", false),
