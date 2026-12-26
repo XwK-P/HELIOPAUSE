@@ -1,5 +1,6 @@
 # Ethanol, 75% with 25% water by mass. Liquid properties of PRP-M17, made by make_liquids.py.
 # Density measured from 293 to 333 K, heat capacity and conductivity from the correlation of [7] there, viscosity measured from 273 to 333 K [8]. Beyond, mixing rules on the pure liquids at 50 bar.
+# At its own vapor pressure the liquid would be 0.8% less dense at 433 K and 1.5% at 480 K.
 # Vapor pressure from the pure liquids [1] with van Laar's activity coefficients [9], within 3.2% of measurements from 309 to 424 K [10]. Latent heat is that of boiling the whole mixture away.
 axis,temperature_K,23,linear,260,480
 [liquid]

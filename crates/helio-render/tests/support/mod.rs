@@ -70,17 +70,28 @@ pub fn rated() -> Plume {
     }
 }
 
-/// Every pixel of an 8-bit picture.
-pub fn read_rgba(gpu: &Gpu, texture: &Texture) -> Vec<[u8; 4]> {
+/// Every texel of an image or a grid whose texels take `N` bytes, x fastest.
+fn read_texels<const N: usize>(gpu: &Gpu, texture: &Texture) -> Vec<[u8; N]> {
     let size = texture.size();
-    let row = (size.width * 4).next_multiple_of(COPY_BYTES_PER_ROW_ALIGNMENT);
+    let line = size.width as usize * N;
+    let row = (line as u32).next_multiple_of(COPY_BYTES_PER_ROW_ALIGNMENT);
     let layout = TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(row), rows_per_image: Some(size.height) };
     let bytes = read_buffer(
         gpu,
         |encoder, buffer| encoder.copy_texture_to_buffer(texture.as_image_copy(), TexelCopyBufferInfo { buffer, layout }, size),
-        u64::from(row * size.height),
+        u64::from(row) * u64::from(size.height * size.depth_or_array_layers),
     );
-    bytes.chunks_exact(row as usize).flat_map(|line| line[..size.width as usize * 4].as_chunks::<4>().0.to_vec()).collect()
+    bytes.chunks_exact(row as usize).flat_map(|r| r[..line].as_chunks::<N>().0.to_vec()).collect()
+}
+
+/// Every pixel of an 8-bit picture.
+pub fn read_rgba(gpu: &Gpu, texture: &Texture) -> Vec<[u8; 4]> {
+    read_texels(gpu, texture)
+}
+
+/// Every pixel of an image of two 32-bit floats.
+pub fn read_pairs(gpu: &Gpu, texture: &Texture) -> Vec<[f32; 2]> {
+    read_texels::<8>(gpu, texture).iter().map(|t| [0, 4].map(|i| f32::from_le_bytes([t[i], t[i + 1], t[i + 2], t[i + 3]]))).collect()
 }
 
 /// The finest level of one of the solver's buffers.
@@ -90,34 +101,9 @@ pub fn read_numbers(gpu: &Gpu, from: &Buffer, cells: [u32; 3]) -> Vec<f32> {
     bytes.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b)).collect()
 }
 
-/// Every cell of a half-float grid, x fastest.
+/// Every texel of an image or a grid of four half-size floats, x fastest.
 pub fn read_grid(gpu: &Gpu, view: &TextureView) -> Vec<[f32; 4]> {
-    let texture = view.texture();
-    let size = texture.size();
-    let row = (size.width * 8).next_multiple_of(COPY_BYTES_PER_ROW_ALIGNMENT);
-    let total = u64::from(row) * u64::from(size.height * size.depth_or_array_layers);
-    let bytes = read_buffer(
-        gpu,
-        |encoder, buffer| {
-            encoder.copy_texture_to_buffer(
-                texture.as_image_copy(),
-                TexelCopyBufferInfo { buffer, layout: TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(row), rows_per_image: Some(size.height) } },
-                size,
-            );
-        },
-        total,
-    );
-    bytes
-        .chunks_exact(row as usize)
-        .flat_map(|line| {
-            line[..(size.width * 8) as usize]
-                .as_chunks::<8>()
-                .0
-                .iter()
-                .map(|t| [0, 2, 4, 6].map(|i| half(u16::from_le_bytes([t[i], t[i + 1]]))))
-                .collect::<Vec<_>>()
-        })
-        .collect()
+    read_texels::<8>(gpu, view.texture()).iter().map(|t| [0, 2, 4, 6].map(|i| half(u16::from_le_bytes([t[i], t[i + 1]])))).collect()
 }
 
 fn half(bits: u16) -> f32 {

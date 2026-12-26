@@ -22,6 +22,7 @@ AL = P.Table.PAIRS['LOX/ethanol 75%'][:2]; RP = P.Table.PAIRS['LOX/RP-1'][:2]; E
 
 # ---------------------------------------------------------------- inputs. Published, chosen or Tuned as the page's table says
 PC, EPS, MR0, FSL = 16., 4., 1.3, 93e3            # bar, area ratio, mixture ratio, N at sea level
+SONIC = 1.75                                      # chamber over outside pressure below which the throat is no longer sonic
 T_CUT, T_WATER, T_WOFF = 30., -5., 50.            # s: cutoff command, water on, water off
 GAP = 9.                                          # exit diameters between nozzle and deflector
 DELTA, LAM_, CUT = 45., .2, 3.4                   # deflector angle deg, momentum lost, sound lost dB
@@ -256,7 +257,7 @@ def main():
         return (1-a)*((1-b)*A[i, j]+b*A[i, j+1])+a*((1-b)*A[i+1, j]+b*A[i+1, j+1])
     t, uo, uf, ut, m, s = fire().T; mr = np.where(m > 0, np.clip(MR0*uo/np.maximum(uf, 1e-3), .75, 2.), 0.)
     cs0 = tab(MR0, PC, EPS)['cstar'][0]; cs = tab(np.clip(mr, .7, 2.), np.maximum(PC*m, 1.), EPS)['cstar']; md = md0*m*cs0/cs; mo, mf = md*mr/(1+np.where(mr > 0, mr, 1)), md/(1+mr); mo[mr == 0] = 0.; mf[mr == 0] = 0.
-    es = at(grid(lambda o: o['es']), m, mr); As = es*At; q0 = tab(np.clip(mr, .7, 2.), np.maximum(PC*m, 1.), es); kF = (FSL+PA*ch['Ae'])/(PC*1e5*At*tab(MR0, PC, EPS)['cfv'][0]); F = np.maximum(0., np.where(PC*m > 1.75*1.01325, PC*m*1e5*At*q0['cfv']*kF-PA*As, md*at(grid(lambda o: o['uj']), m, mr))); F[m <= 0] = 0.
+    es = at(grid(lambda o: o['es']), m, mr); As = es*At; q0 = tab(np.clip(mr, .7, 2.), np.maximum(PC*m, 1.), es); kF = (FSL+PA*ch['Ae'])/(PC*1e5*At*tab(MR0, PC, EPS)['cfv'][0]); F = np.maximum(0., np.where(PC*m > SONIC*1.01325, PC*m*1e5*At*q0['cfv']*kF-PA*As, md*at(grid(lambda o: o['uj']), m, mr))); F[m <= 0] = 0.
     on = (m > .01).astype(float); lo = np.minimum(1., m/MG[0]); up = int(np.argmax(m)); J = {k: at(grid(f), m, mr)*on for k, f in dict(uj=lambda o: o['uj'], Me=lambda o: o['Me'], pe=lambda o: o['pe'], Te=lambda o: o['Te'], D=lambda o: o['D'], Mj=lambda o: o['Mj'], cell=lambda o: o['cell'], xc=lambda o: o['xc'], xf=lambda o: o['xf'], Dj=lambda o: o['Dj'], burned=lambda o: o['burned'], ps=lambda o: o['p_s'], hot=lambda o: o['hot']).items()}
     lg = lambda f: np.exp(at(np.log(np.maximum(grid(f), 1e-3)), m, mr))*lo*on; Ifree, Is = lg(lambda o: o['I_free'][1]), lg(lambda o: o['I_s'][1])
     # spots at 1.3 only, as functions of chamber pressure
@@ -289,7 +290,8 @@ def main():
     # ------------------------------------------------ sound against time
     Ls = {k: np.array([sound(max(1., np.interp(mm, m[:up+1], F[:up+1])), G[i][2]['uj'], G[i][2]['D'], r, th, G[i][2]['es'] < EPS-1e-6) for i, mm in enumerate(MG)]) for k, (r, th) in POS.items()}
     def listen(k):
-        r = POS[k][0]; mm = np.interp(t-r/C0, t, m, left=0.); L = np.array([np.interp(mm, MG, Ls[k][:, b]) for b in range(len(FB))]).T; L[mm < MG[0]] = -20.; low = (mm > .01) & (mm < MG[0]); L[low] = Ls[k][0]+30*np.log10(mm[low, None]/MG[0]); return L
+        # below SONIC times the outside pressure the roar fades with the pressure as PRP-M23 says, from the spectrum it has there
+        r = POS[k][0]; mm = np.interp(t-r/C0, t, m, left=0.); q = np.maximum(mm, SONIC*1.01325/PC); L = np.array([np.interp(q, MG, Ls[k][:, b]) for b in range(len(FB))]).T+30*np.log10(np.maximum(mm/q, 1e-9))[:, None]; L[mm < .001] = -20.; return L
     LT = {k: listen(k) for k in POS}; LT['bunker'] = inside(LT['B'], True); OA = {k: np.maximum(esum(v), 0) for k, v in LT.items()}
 
     # ------------------------------------------------ steady table
@@ -310,7 +312,7 @@ def main():
     print('  push at start and pull at shutdown, Pa: '+', '.join(f"{k} {p_.max():+.1f} ({dB(p_.max()/np.sqrt(2)):.0f} dB) and {p_.min():+.1f}" for k, p_ in ((k, 2*(RHOA/(4*np.pi*r)*np.gradient(sm(Vd), .01)+np.cos(np.radians(th))/(4*np.pi*r*C0)*np.gradient(sm(F), .01))) for k, (r, th) in POS.items())))
 
     # ------------------------------------------------ events
-    head('events'); i9 = np.argmax(m > .9); ic = int(T_CUT/.01); after = lambda c_: t[ic+np.argmax(m[ic:] < c_)]; k1 = np.argmax(PC*m > 1.75*1.01325); kfull = np.argmax((es > EPS-1e-3) & (m > .1)); pk = ic+int(np.argmax(I[ic:])); ps_ = int(np.argmax(I[:200]))
+    head('events'); i9 = np.argmax(m > .9); ic = int(T_CUT/.01); after = lambda c_: t[ic+np.argmax(m[ic:] < c_)]; k1 = np.argmax(PC*m > SONIC*1.01325); kfull = np.argmax((es > EPS-1e-3) & (m > .1)); pk = ic+int(np.argmax(I[ic:])); ps_ = int(np.argmax(I[:200]))
     print(f"  first flow {t[np.argmax(m > 0)]:.2f} s, sonic throat {t[k1]:.2f} s, nozzle flows full {t[kfull]:.2f} s at {100*m[kfull]:.0f}%, 90% {t[i9]:.2f} s, highest {100*m[:300].max():.1f}% at {t[int(np.argmax(m[:300]))]:.2f} s; start flash {I[ps_]:.0f} cd at {t[ps_]:.2f} s")
     kk = ic+np.argmax(es[ic:] < EPS-1e-3); print(f"  cutoff {T_CUT:.0f} s: 90% {after(.9):.2f}, half {after(.5):.2f}, separates {t[kk]:.2f}, 10% {after(.1):.2f}, none {after(.001):.2f}; impulse after cutoff {F[ic:].sum()*.01/FSL:.2f} s of full thrust, pressure summed over time {m[ic:].sum()*.01:.2f} s; flash {I[pk]:.0f} cd at {t[pk]:.2f} s, {I[pk]/I[n]:.1f} times steady; leftover flame {Ires[int(tz/.01)+1]:.0f} cd at {tz:.1f} s, {Ires[int(tz/.01)+300]:.0f} cd 3 s later, {wd[int(tz/.01)+1]:.2f} m and {wd[int(tz/.01)+300]:.2f} m wide, twice as tall")
     print('  sound first and last heard: '+', '.join(f"{k} {.3+r/C0:.2f} and {after(.001)+r/C0:.2f} s" for k, (r, _) in POS.items())+f"; propellant burned {md.sum()*.01:.0f} kg: oxygen {mo.sum()*.01:.0f}, alcohol {mf.sum()*.01:.0f}; steam {steam.sum()*.01/1e3:.2f} t")

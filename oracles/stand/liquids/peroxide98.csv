@@ -1,5 +1,5 @@
 # Hydrogen peroxide, 98% with 2% water by mass. Liquid properties of PRP-M17, made by make_liquids.py.
-# Density measured from 273 to 466 K, vapor pressure from 273 to 363 K, viscosity from 273 to 358 K, heat capacity nearly constant to 400 K [6].
+# Density measured from 273 to 466 K, heat capacity nearly constant to 400 K, vapor pressure from 273 to 363 K, viscosity from 273 to 358 K [6].
 # It decomposes faster as it warms, and the handbook warns of runaway: these are the properties of the liquid while it lasts.
 axis,temperature_K,20,linear,270,460
 [liquid]

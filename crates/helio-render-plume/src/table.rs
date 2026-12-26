@@ -46,24 +46,23 @@ pub fn pressure_level(chamber: f64) -> f64 {
 }
 
 impl JetTable {
-    /// Works out the jet of the engine whose exhaust at rated pressure is `rated`. Light is the simulation's
-    /// own value times `dial`.
-    pub fn new(rated: &Plume, length: f64, dial: f64) -> JetTable {
+    /// Works out the jet of the engine whose exhaust at rated pressure is `rated`.
+    pub fn new(rated: &Plume, length: f64) -> JetTable {
         let radius = [1.5 * rated.exit_radius, 0.145];
         let mut table = JetTable { texels: Vec::with_capacity(ALONG * ACROSS * LEVELS), pieces: vec![], length, radius };
         for level in 0..LEVELS {
             let chamber = level_pressure(level);
             if chamber < SLOW_FLAME {
-                table.add_level(dial, |_, x, r| slow_flame(rated, chamber, x, r));
+                table.add_level(|_, x, r| slow_flame(rated, chamber, x, r));
             } else {
                 let field = Field::new(rated, chamber, length);
-                table.add_level(dial, |i, _, r| field.at(i, r));
+                table.add_level(|i, _, r| field.at(i, r));
             }
         }
         table
     }
 
-    fn add_level(&mut self, dial: f64, gas: impl Fn(usize, f64, f64) -> Parcel) {
+    fn add_level(&mut self, gas: impl Fn(usize, f64, f64) -> Parcel) {
         let mut pieces = [[0.0; 3]; PIECES];
         let mut texels = vec![[0.0; 4]; ALONG * ACROSS];
         let dx = self.length / ALONG as f64;
@@ -76,7 +75,7 @@ impl JetTable {
             let open = lines_open(sodium_column(column), 1.0);
             for (j, parcel) in across.into_iter().enumerate() {
                 let parcel = Parcel { open, ..parcel };
-                let glow = emission(&parcel).map(|g| g * dial);
+                let glow = emission(&parcel);
                 texels[j * ALONG + i] = [glow[0] as f32, glow[1] as f32, glow[2] as f32, extinction(&parcel) as f32];
                 let volume = 2.0 * std::f64::consts::PI * (j as f64 + 0.5) * dr * dr * dx;
                 for (sum, g) in pieces[i * PIECES / ALONG].iter_mut().zip(glow) {
@@ -187,7 +186,7 @@ mod tests {
     /// FIR-V11: 11,300 cd from the jet and its impact, of which the free jet gives 6,900, both within a fifth.
     #[test]
     fn the_free_jet_gives_the_light_the_simulation_expects() {
-        let t = JetTable::new(&rated(), 4.32, 1.0);
+        let t = JetTable::new(&rated(), 4.32);
         let light = candela(&t.pieces[14]);
         assert!((5_500.0..8_300.0).contains(&light), "{light}");
     }
@@ -196,7 +195,7 @@ mod tests {
     /// docs/simulation/reference/first-static-firing.csv after cutoff. The model there is good to a factor of three.
     #[test]
     fn a_dying_flame_flares() {
-        let t = JetTable::new(&rated(), 4.32, 1.0);
+        let t = JetTable::new(&rated(), 4.32);
         let light = |chamber: f64| {
             let at = pressure_level(chamber) * LEVELS as f64 - 0.5;
             let (i, f) = (at as usize, at.fract());
@@ -212,7 +211,7 @@ mod tests {
 
     #[test]
     fn every_level_is_finite() {
-        let t = JetTable::new(&rated(), 4.32, 1.0);
+        let t = JetTable::new(&rated(), 4.32);
         assert!(t.texels.iter().flatten().all(|v| v.is_finite() && *v >= 0.0));
     }
 

@@ -17,7 +17,7 @@ mod view;
 use glam::{Mat4, Vec2, Vec3};
 use helio_packets::Plume;
 use helio_seen::Seen;
-use helio_shape::{EngineShape, StandLayout};
+use helio_shape::{EngineShape, Mesh, StandLayout};
 use wgpu::*;
 
 pub use frame::Camera;
@@ -28,6 +28,7 @@ use passes::plume::FIRE_DIAL;
 use passes::steam::SteamQuality;
 use profile::Profiler;
 use scene::{Scene, v3};
+pub use view::Inside;
 use view::{Passes, View};
 
 /// Light the clear desert air scatters out of a beam, 1/m. One can see 20 km (PRP-M22).
@@ -79,6 +80,23 @@ pub enum Exposure {
     Fixed(f32),
 }
 
+/// Makes the exhaust's light swing by `share` of itself, `hertz` times a second, for a check.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Flicker {
+    pub share: f64,
+    pub hertz: f64,
+}
+
+impl Flicker {
+    /// The light over its steady value, on average over the `dt` seconds before `time`.
+    fn mean(self, time: f64, dt: f64) -> f64 {
+        let turn = std::f64::consts::TAU * self.hertz;
+        let half = 0.5 * turn * dt;
+        let washed_out = if half > 1e-6 { half.sin() / half } else { 1.0 };
+        1.0 + self.share * (turn * time - half).sin() * washed_out
+    }
+}
+
 pub struct Renderer {
     pub exposure: Exposure,
     /// The night sky's light: 1, or 0 for a check in the dark.
@@ -87,6 +105,8 @@ pub struct Renderer {
     pub reduced_flash: bool,
     /// How far each part of the eye adapts to the light near it: 0 not at all, 1 all the way to middle gray.
     pub local_eye: f32,
+    /// Forced on the exhaust's light by a check.
+    pub flicker: Option<Flicker>,
     gpu: Gpu,
     scene: Scene,
     frame: FrameUniform,
@@ -100,13 +120,25 @@ pub struct Renderer {
     /// The next picture has none before it to go by.
     fresh: bool,
     camera: Option<Camera>,
+    /// Chamber pressure over rated at the end of the last picture's time.
+    level_before: Option<f32>,
 }
 
 impl Renderer {
     /// Creates every pipeline and everything that depends only on the scene.
     /// `size` is the size drawn at; the target may be larger or smaller.
     pub fn new(gpu: Gpu, size: [u32; 2], output_format: TextureFormat, site: Site, quality: Quality) -> Renderer {
-        let scene = Scene::new(&gpu, site.layout, site.engine);
+        Renderer::build(gpu, size, output_format, site, quality, None)
+    }
+
+    /// As `new`, with more solid parts standing in the scene, for a check. They are drawn, lit and throw shadows like
+    /// the stand. Steam passes through them, and no light bounces off them.
+    pub fn with_props(gpu: Gpu, size: [u32; 2], output_format: TextureFormat, site: Site, quality: Quality, props: &Mesh) -> Renderer {
+        Renderer::build(gpu, size, output_format, site, quality, Some(props))
+    }
+
+    fn build(gpu: Gpu, size: [u32; 2], output_format: TextureFormat, site: Site, quality: Quality, props: Option<&Mesh>) -> Renderer {
+        let scene = Scene::new(&gpu, site.layout, site.engine, props);
         let frame = FrameUniform::default();
         let frame_buffer = gpu.uniform("frame", &frame);
         let mirror_buffer = gpu.uniform("mirrored frame", &frame);
@@ -120,6 +152,8 @@ impl Renderer {
             night: 1.0,
             reduced_flash: false,
             local_eye: LOCAL_EYE,
+            flicker: None,
+            level_before: None,
             fresh: true,
             camera: None,
             gpu,
@@ -165,7 +199,11 @@ impl Renderer {
         f.time = seen.time.seconds() as f32;
         f.dt = dt;
         let engine = seen.engines.first().copied().unwrap_or_default();
-        f.engine_level = engine.chamber as f32;
+        // A picture shows the mean of the time it stands for. Light that swings faster would beat against the
+        // pictures if it were read at one moment (direction sheet, 4.4).
+        let level = engine.chamber as f32;
+        f.engine_level = 0.5 * (level + self.level_before.replace(level).unwrap_or(level));
+        f.fire_dial = FIRE_DIAL * self.flicker.map_or(1.0, |flicker| flicker.mean(seen.time.seconds(), f64::from(dt))) as f32;
         f.igniter = engine.igniter as f32;
         f.lazy = (engine.lazy_flow / LAZY_FLOW).min(1.0) as f32;
         f.wind = Vec3::new(seen.air.wind[0] as f32, 0.0, seen.air.wind[1] as f32);
@@ -222,6 +260,17 @@ impl Renderer {
         self.view.draw(encoder, &self.gpu, &mut self.passes, [&self.frame_group, &self.mirror_group], &self.scene, &self.frame, target);
     }
 
+    /// The images the last `draw` left behind, for checks.
+    pub fn inside(&self) -> Inside<'_> {
+        self.view.inside(&self.frame)
+    }
+
+    /// Draws how far hot air bent the last picture's lines of sight, in radians to the right and down, into an
+    /// `Rg32Float` image of the picture's size.
+    pub fn draw_bend(&mut self, encoder: &mut CommandEncoder, target: &TextureView) {
+        self.view.draw_bend(encoder, &self.gpu, &self.passes, &self.frame_group, &self.frame, target);
+    }
+
     fn aim(&mut self, camera: &Camera) {
         let cut = self.camera.is_none_or(|before| before.cuts_to(camera));
         self.camera = Some(*camera);
@@ -243,7 +292,6 @@ impl Renderer {
         f.size = size;
         f.pixel_angle = camera.fov / size.y;
         f.haze = HAZE;
-        f.fire_dial = FIRE_DIAL;
         f.local_eye = if matches!(self.exposure, Exposure::Fixed(_)) { 0.0 } else { self.local_eye };
         self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(f));
         self.gpu.queue.write_buffer(&self.mirror_buffer, 0, bytemuck::bytes_of(&mirrored(f)));

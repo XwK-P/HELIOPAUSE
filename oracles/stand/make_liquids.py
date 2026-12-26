@@ -72,8 +72,12 @@ def peroxide(w):
     chart = {98: ((0, 1.82), (20, 1.26), (25, 1.158), (50, .81), (60, .72), (80, .58), (120, .42)), 70: ((0, 1.95), (20, 1.23), (25, 1.123), (50, .75), (104, .40))}
     log_mu = {s: poly([(1e5 / (a + 273.15), np.log(b)) for a, b in v], 2, 1e5 / t) for s, v in chart.items()}
     mu = 1e-3 * np.exp(log_mu[70] + (log_mu[98] - log_mu[70]) * (w - 70) / 28)
+    seen = "Density measured from 273 to 466 K, heat capacity nearly constant to 400 K" + {
+        98: ", vapor pressure from 273 to 363 K, viscosity from 273 to 358 K [6].",
+        90: ", vapor pressure from 273 to 363 K [6]. Viscosity lies between that of 98%, measured to 358 K, and of 70%, to about 335 K.",
+        76: " [6]. Vapor pressure lies between that of 75% and 90%, measured from 273 to 363 K, and viscosity between that of 98%, to 358 K, and of 70%, to about 335 K."}[w]
     return f"Hydrogen peroxide, {w}% with {100 - w}% water by mass", t, (rho, pv, latent, cp, k, mu), (
-        "Density measured from 273 to 466 K, vapor pressure from 273 to 363 K, viscosity from 273 to 358 K, heat capacity nearly constant to 400 K [6].",
+        seen,
         "It decomposes faster as it warms, and the handbook warns of runaway: these are the properties of the liquid while it lasts.")
 
 
@@ -118,6 +122,7 @@ def ethanol75():
     latent = np.array([fe * boil("Ethanol", a) + (1 - fe) * cold(boil, a, False) for a in map(float, t)])
     return "Ethanol, 75% with 25% water by mass", t, (out["D"], pv, latent, out["C"], out["L"], out["V"]), (
         "Density measured from 293 to 333 K, heat capacity and conductivity from the correlation of [7] there, viscosity measured from 273 to 333 K [8]. Beyond, mixing rules on the pure liquids at 50 bar.",
+        "At its own vapor pressure the liquid would be 0.8% less dense at 433 K and 1.5% at 480 K.",
         "Vapor pressure from the pure liquids [1] with van Laar's activity coefficients [9], within 3.2% of measurements from 309 to 424 K [10]. Latent heat is that of boiling the whole mixture away.")
 
 
