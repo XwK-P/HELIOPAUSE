@@ -38,8 +38,8 @@ The milestones are those of the production plan. A row can hold several comparis
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Orbit | 74 | 0 | 11 | 22 | 2 | 27 | 136 |
 | Release 1 | 71 | 2 | 24 | 40 | 3 | 21 | 161 |
-| Later | 113 | 1 | 52 | 35 | 2 | 40 | 243 |
-| **All** | 381 | 3 | 107 | 105 | 20 | 119 | 735 |
+| Later | 114 | 1 | 52 | 35 | 2 | 40 | 244 |
+| **All** | 382 | 3 | 107 | 105 | 20 | 119 | 736 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
@@ -55,7 +55,7 @@ The milestones are those of the production plan. A row can hold several comparis
 | [08-space-weather-and-radiation](08-space-weather-and-radiation.md) | 23 | 0 | 15 | 8 | 1 | 1 | 48 |
 | [09-surface-contact-and-landing](09-surface-contact-and-landing.md) | 14 | 0 | 6 | 8 | 0 | 8 | 36 |
 | [10-failures-and-reliability](10-failures-and-reliability.md) | 20 | 0 | 4 | 7 | 0 | 12 | 43 |
-| [11-off-world-industry](11-off-world-industry.md) | 16 | 0 | 7 | 6 | 0 | 4 | 33 |
+| [11-off-world-industry](11-off-world-industry.md) | 17 | 0 | 7 | 6 | 0 | 4 | 34 |
 | [12-advanced-propulsion-and-deep-space](12-advanced-propulsion-and-deep-space.md) | 17 | 0 | 6 | 2 | 0 | 3 | 28 |
 | [14-world-knowledge](14-world-knowledge.md) | 14 | 0 | 2 | 7 | 0 | 5 | 28 |
 | [15-prediction-and-explanation](15-prediction-and-explanation.md) | 25 | 0 | 4 | 2 | 2 | 0 | 33 |
@@ -64,7 +64,7 @@ The milestones are those of the production plan. A row can hold several comparis
 | [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
 | [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 381 | 3 | 107 | 105 | 20 | 119 | 735 |
+| **All** | 382 | 3 | 107 | 105 | 20 | 119 | 736 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.

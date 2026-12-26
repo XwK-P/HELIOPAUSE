@@ -78,7 +78,7 @@ milligrams of feed, where $c_p$ is the fraction carried to the next interval. Fo
 
 $$y=\rho_{kp}+n_p|a_{kp}|,\qquad q_{kp}=\lfloor y/10^6\rfloor,\qquad \rho_{kp}\leftarrow y-10^6q_{kp}$$
 
-The stock changes by $q_{kp}$ with the sign of $a_{kp}$, and the largest product takes whatever makes the sum zero. To stay inside 64 bits, multiply the part of $n_p$ above $10^6$ and the part below it apart. Without the remainders a slow process cut into short intervals would lose its smaller products altogether, while the total mass still balanced (IND-V26).
+The stock changes by $q_{kp}$ with the sign of $a_{kp}$, and the largest product takes whatever makes the sum zero. It never goes down that way, because it may have been shipped already: when the smaller products of an interval would weigh more than its feed, some of their milligrams stay in their remainders for the next interval, in order of commodity number. In 300 random recipes no remainder passed 2.2 mg, and 3,000 intervals came within 2 mg of a single one. To stay inside 64 bits, multiply the part of $n_p$ above $10^6$ and the part below it apart. Without the remainders a slow process cut into short intervals would lose its smaller products altogether, while the total mass still balanced (IND-V26).
 
 **Finding the rates.** Let $x_p=r_p/R_p$ be the running fraction, where $R_p$ is capacity in kg/s: rated capacity times condition from HEALTH times the scheduled share of the day. The rates solve
 
@@ -528,7 +528,7 @@ One settlement in Campaign at full speed, with one event a day, costs about 13 m
 
 ## 8. Validation
 
-[`checks/check_11_industry.py`](checks/check_11_industry.py) prints every worked number above in about 4 seconds. Its 56 comparisons give 37 passes, 7 misses and 12 fits. A fit had an input or a tolerance chosen with the answer in view and is never counted as a pass. The venue of every scripted case is the design script. Plant energies and masses are allowed 10%, because the published charts can be read no better than about 0.5 kW. "Memory" marks a widely quoted value that is unconfirmed, so a pass there is weak evidence.
+[`checks/check_11_industry.py`](checks/check_11_industry.py) prints every worked number above in about 10 seconds. Its 57 comparisons give 38 passes, 7 misses and 12 fits. A fit had an input or a tolerance chosen with the answer in view and is never counted as a pass. The venue of every scripted case is the design script. Plant energies and masses are allowed 10%, because the published charts can be read no better than about 0.5 kW. "Memory" marks a widely quoted value that is unconfirmed, so a pass there is weak evidence.
 
 | ID | Quantity | Computed | Expected, and source | Tolerance | Status |
 |---|---|---|---|---|---|
@@ -561,6 +561,7 @@ One settlement in Campaign at full speed, with one event a day, costs about 13 m
 | IND-V19 | Polar plant, 2,178 t of oxygen a year, kWh per kg of oxygen | 14.3 | 11.3 [16], through [22] | 10% | Checked, **miss** |
 | IND-V22 | Carbothermal plant, 10 t a year, 12% yield, kW | 25.2 | 55.7 [17] | 10% | Checked, **miss** |
 | IND-V26 | 60,000 s of work at 1 mg of feed a minute, in one interval against 1,000 and 60,000, for two recipes: largest difference in any stock, mg | 0, 0 | 0, analytic | 1 | Checked, pass |
+| IND-V26 | 1 mg of feed in each of 4,000 intervals, with the largest product shipped after each: the two smaller products made, mg | 1,999 | 2,000, analytic | 2 | Checked, pass |
 
 **The NASA plant.** The study's power covers 1.2 times the production needed, and the comparison does the same. Our allowance of 1.40 came from its totals, so every part that uses the allowance is at best a fit. Soil heat does not use it. Heat for typical soil is 17% too high and the freezer and Sabatier reactor 21% too low, which partly cancel in the total.
 

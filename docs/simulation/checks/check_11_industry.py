@@ -623,15 +623,21 @@ class Ledger:
         sum over any number of intervals is the same as one interval that spans them all."""
         d, rem = {k: 0 for k in self.S}, [dict(r) for r in self.rem]
         for i, p in enumerate(self.P):
-            tot = 0
+            q = {}
             for k, c in p.coef.items():
                 if k != p.close:
-                    q, rem[i][k] = divmod(self.rem[i][k] + n[i] * abs(c), Q)
-                    q = q if c > 0 else -q
-                    d[k] += q
-                    tot += q
+                    q[k], rem[i][k] = divmod(self.rem[i][k] + n[i] * abs(c), Q)
+            short = sum(v if p.coef[k] > 0 else -v for k, v in q.items())
+            for k in sorted(q):                          # never take back a product that may have been shipped:
+                if short > 0 and p.coef[k] > 0:          # a smaller one waits instead
+                    back = min(short, q[k])
+                    q[k] -= back
+                    rem[i][k] += back * Q
+                    short -= back
+            for k, v in q.items():
+                d[k] += v if p.coef[k] > 0 else -v
             if p.close:
-                d[p.close] -= tot                        # the largest product takes the rounding
+                d[p.close] -= short                      # the largest product takes the rounding
         return d, rem
 
     def advance(self, dt, r):
@@ -784,6 +790,38 @@ for nm, co in (('half and half', {'feed': -Q, 'a': Q // 2, 'b': Q // 2}), ('thre
         got.append(dict(L4.S))
     case('IND-V26', f'One interval against 1,000 and 60,000, {nm}: largest difference', max(abs(got[0][k] - g[k]) for g in got for k in co), 0, 1, 'mg', mode='abs')
     print("     ", got)
+
+# 1 mg of feed per interval, and a customer who takes all of the largest product at once
+co = {'feed': -Q, 'large': Q // 2, 'a': Q // 4, 'b': Q // 4}
+L5, took, owed = Ledger({**{k: 0 for k in co}, 'feed': 1.0}, {k: 10.0 for k in co}, [Proc('shipped at once', co, 1.0)]), 0, 0
+for _ in range(4000):
+    L5.advance(60.0, [1e-6 / 60 * (1 + 1e-12)])
+    took += L5.S['large']
+    L5.S['large'] = 0
+    owed = max(owed, *L5.rem[0].values())
+case('IND-V26', 'Largest product shipped after each of 4,000 intervals: smaller products made', L5.S['a'] + L5.S['b'], 2000, 2, 'mg', mode='abs')
+val("      largest product shipped, mg; feed used, mg; most ever owed, mg; intervals that didn't run", took, f"; {1_000_000 - L5.S['feed']}; {owed / Q:.2f}; {L5.lost}")
+
+# the same for 300 random recipes with two feeds and two to six products, 1 to 5 mg of feed per interval
+rr, owed, split, idle = np.random.default_rng(26), 0, 0, 0
+for _ in range(300):
+    w = rr.random(int(rr.integers(2, 7)))**2 + 1e-6
+    c = [int(Q * v / w.sum()) for v in w]
+    c[0] += Q - sum(c)
+    f1 = int(rr.integers(1, Q))
+    co, per, ends = {'f1': -f1, 'f2': f1 - Q, **{f'p{i}': v for i, v in enumerate(c)}}, int(rr.integers(1, 6)), []
+    for cuts in (3000, 1):
+        L5, took = Ledger({k: float(k[0] == 'f') for k in co}, {k: 10.0 for k in co}, [Proc('random', co, 1.0)]), 0
+        big = L5.P[0].close
+        for _ in range(cuts):
+            L5.advance(1.0, [1e-6 * per * 3000 / cuts * (1 + 1e-12)])
+            took += L5.S[big]
+            L5.S[big] = 0
+            owed = max(owed, *L5.rem[0].values())
+        ends.append({**L5.S, big: took})
+        idle += L5.lost
+    split = max(split, max(abs(ends[0][k] - ends[1][k]) for k in co))
+val("      300 random recipes: most ever owed, mg; 3,000 intervals against one, mg; intervals that didn't run", owed / Q, f"; {split}; {idle}")
 
 # random networks: compare the dispatch with an independent solver, then run them through time
 rng = np.random.default_rng(11)
