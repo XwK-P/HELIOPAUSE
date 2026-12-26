@@ -731,14 +731,14 @@ def coo_photons(l, T):
     return 1e-27*np.interp(l, COO[:, 0], COO[:, 1])*np.exp(-np.interp(l, COO[:, 0], COO[:, 2])/T)
 
 
-NAF = (.641, .320); NAL = (588.995, 589.592); NAG = 4e9     # oscillator strengths, wavelengths nm, Lorentz half width at half maximum Hz
+NAF = (.641, .320); NAL = (588.995, 589.592); NAG = 4e9     # oscillator strengths, wavelengths nm, Lorentz half width at half maximum at 1 atm, Hz
 
 
-def na_width(NL):
-    """Equivalent width, nm, of the two sodium D lines for a column of NL atoms per m2; linear when thin, square root when thick."""
+def na_width(NL, p=1.):
+    """Equivalent width, nm, of the two sodium D lines for a column of NL atoms per m2 at p atm; linear when thin, square root when thick."""
     w = 0.
     for f, l in zip(NAF, NAL):
-        S_ = 2.654e-6*f*NL; u = S_/(2*np.pi*NAG); w = w+S_/np.sqrt(1+np.pi*u/2)*(l*1e-9)**2/CL*1e9
+        S_ = 2.654e-6*f*NL; u = S_/(2*np.pi*NAG*p); w = w+S_/np.sqrt(1+np.pi*u/2)*(l*1e-9)**2/CL*1e9
     return w
 
 
@@ -759,7 +759,7 @@ class Emit:
         """Radiance along paths. Yp (paths, steps), ds (paths, steps) in m. Returns XYZ from soot, CO + O and sodium, and the soot optical depth at 550 nm."""
         T = np.interp(Yp, s.yt, s.T); ld = np.interp(Yp, s.yt, s.load)*(1. if burn is None else burn); k = soot_k(LAM, ld[..., None]); tau = np.cumsum(k*ds[..., None], 1); tr = np.exp(-(tau-.5*k*ds[..., None])); e = 1-np.exp(-k*ds[..., None])
         Ls = (planck(LAM, np.maximum(T-s.dTs, 300.)[..., None])*np.exp(-(tau-k*ds[..., None]))*e).sum(1); jc = np.stack([np.interp(Yp, s.yt, s.jco[:, m]) for m in range(len(LAM))], -1); Lc = (jc*tr*ds[..., None]).sum(1)
-        N = np.interp(Yp, s.yt, s.nNa); col = (N*ds).sum(1); W = na_width(np.maximum(col, 1.)); B = (planck(589.3, T)*N*ds*np.exp(-soot_k(589.3, ld*ds).cumsum(1))).sum(1)/np.maximum(col, 1.)
+        N = np.interp(Yp, s.yt, s.nNa); col = (N*ds).sum(1); W = na_width(np.maximum(col, 1.), s.ex.p/1.01325); B = (planck(589.3, T)*N*ds*np.exp(-soot_k(589.3, ld*ds).cumsum(1))).sum(1)/np.maximum(col, 1.)
         return xyz(Ls), xyz(Lc), (683*cmf(np.array([589.3]))[:, 0][None]*(B*W)[:, None]), tau[:, -1, int(np.argmin(abs(LAM-550)))]
 
 
@@ -850,6 +850,15 @@ def fog_end(ex, w, rh=.5, out=(0., 288.)):
 def rayleigh(M, g):
     """Pressure at the stagnation point of a plate behind a normal shock, over the pressure of the stream."""
     return ((g+1)/2*M*M)**(g/(g-1))/((2*g*M*M-(g-1))/(g+1))**(1/(g-1))
+
+
+def strike(ex, soot, na, dT, Dj, th, pa=1., Y=1., uh=1., delta=45.):
+    """Hot layer where the jet meets a face at delta degrees. Dj and thickness th in m, pa in atm; Y and uh: exhaust share and speed ratio on the axis there.
+    The gas comes to rest behind a normal shock, then expands along the face to its mean pressure. Returns pressure at rest and mean (atm), both temperatures, luminance (X, Y, Z in cd/m2) and area (m2)."""
+    ps = pa*(rayleigh(ex.Mj, ex.gam) if ex.Mj > 1 else (1+(ex.gam-1)/2*ex.Mj**2)**(ex.gam/(ex.gam-1))); ps = pa+(ps-pa)*uh*uh; Y = np.array([max(Y, .05)]); b = Y[:, None]*ex.b+(1-Y[:, None])*ex.ba+1e-12
+    s0 = ex.g.eq('H', b, np.array([ps*1.01325]), Y*ex.h0+(1-Y)*ex.ha, T0=np.array([2600.])); pm = pa+(max(pa, .73*ps)-pa)*np.sin(np.radians(delta))**2; T0 = float(s0['T'][0]); T = float(ex.g.eq('S', b, np.array([pm*1.01325]), s0['s'], T0=s0['T'])['T'][0])
+    P_ = pm*PA; nl = na*Y[0]*P_/(KB*T)*th; ld = soot*Y[0]*P_*ex.M/(R*T); L = xyz(planck(LAM, max(T-dT, 300.))*(1-np.exp(-soot_k(LAM, ld)*th)))+683*cmf(np.array([589.3]))[:, 0]*planck(589.3, T)*float(na_width(np.array(nl), pm))
+    return ps, pm, T0, T, L, np.pi/4*(1.2*Dj)**2/np.sin(np.radians(delta))
 
 
 def blast(mf, r, share=.2, q=6e6):
@@ -943,8 +952,8 @@ def plume_checks(A7, tab):
             T, k, js, jc, nn = em.at(y); ls_ = nn; ld = float(np.interp(y, em.yt, em.load)); Te_ = max(T-em.dTs, 300.); NA = lambda d_: 683*cmf(np.array([589.3]))[1, 0]*planck(589.3, T)*float(na_width(np.array(nn*d_))); print(f"    {y:.1f} {T:5.0f} {ld:.3g} "+' '.join(f"{soot_k(l, ld):.3g}" for l in (610., 550., 465.))+' '+' '.join(f"{planck(l, Te_):.3g}" for l in (610., 550., 465.))+f" {xyz(js)[1]:.3g} {xyz(jc)[1]:.3g} {nn:.3g} {NA(.1):.3g} {NA(.5):.3g}")
     e_, f_, em, ls = res['LOX/kerosene']; Lk = np.interp(5, xs[:len(ls)], [q['L0'][1] for q in ls]); Tb = float(np.interp(Lk, [bbY(np.array(t))[1] for t in np.arange(1400., 2800., 20)], np.arange(1400., 2800., 20))); check('PRP-V28', 'kerosene jet, brightness temperature at 5 De', Tb, 2000., 100, 'C', 'K', True, True)
     e_, f_, em, ls = res['LOX/alcohol']; La = np.interp(5, xs[:len(ls)], [q['L0'][1] for q in ls]); check('PRP-V28', 'alcohol jet over a 5,000 cd/m2 sky, below', La/5000, .8, .7, 'C', '', True, True)
-    v9 = total([q for q in ls if q['x'] <= 9.3*D1])[1]; va = total(ls)[1]; Tst = float(e_.g.eq('H', np.array([e_.b])+1e-12, np.array([5.]), np.array([e_.h0]))['T'][0]); nn = 1e-7*5e5/(KB*Tst); Ls = 683*cmf(np.array([589.3]))[1, 0]*planck(589.3, Tst)*float(na_width(np.array(nn*.06))); ksp = soot_k(LAM, 2e-6*5e5*e_.M/(R*Tst))*.06; Lsp = Ls+xyz(planck(LAM, Tst)*ksp)[1]
-    print(f"  worked engine: whole jet {va:.3g} cd, first 9 De {v9:.3g} cd; where the jet strikes: {Tst:.0f} K, {Lsp:.3g} cd/m2 through 0.06 m, times {np.pi/4*(1.2*Dj*De)**2:.3f} m2 = {Lsp*np.pi/4*(1.2*Dj*De)**2:.3g} cd")
+    v9 = total([q for q in ls if q['x'] <= 9.3*D1])[1]; va = total(ls)[1]; st_ = strike(e_, 2e-6, 1e-7, 0., Dj*De, .06); Tst = st_[2]; Lsp = st_[4][1]
+    print(f"  worked engine: whole jet {va:.3g} cd, first 9 De {v9:.3g} cd, {v9*(De/D1)**2.5:.3g} cd at the engine's own {De:.3f} m; where the jet strikes a 45 degree face: {Tst:.0f} K at rest, {st_[3]:.0f} K at the mean {st_[1]:.2f} atm, {Lsp:.3g} cd/m2 through 0.06 m, times {st_[5]:.3f} m2 = {Lsp*st_[5]:.3g} cd")
     A_ = np.pi*Dj*De*f['xf']; Tg = 2300.; qg = .22*SIG*Tg**4*A_; T3 = np.array([298.15]); cold = .3*ex.h0+.7*ex.ha; n3 = ex.complete(.3); hcold = R*298.15*(n3*ex.g.th(T3)[1][0]).sum(); Q = (cold-hcold)/.3
     print(f"  chemical power {md*Q/1e6:.0f} MW ({Q/1e6:.2f} MJ/kg, water as steam); infrared from hot steam and CO2, emissivity 0.22 at 2,300 K over {A_:.1f} m2: {qg/1e6:.1f} MW = {100*qg/(md*Q):.1f}%; light {va*4*np.pi/250/1e3:.1f} kW")
     check('PRP-V28', 'solid motor emittance, 0.25 at 2,450 K', .25*SIG*2450**4/1e4, 46, .13, 'C', 'W/cm2', True); print(f"  solid motor luminance {.25*bbY(np.array(2450.))[1]:.3g} cd/m2")
@@ -976,10 +985,10 @@ def plume_checks(A7, tab):
     OC = [TO[i] for i in range(12, 40, 3)]; print('  worked engine, octave bands '+', '.join(f"{o:.0f}" for o in OC)+' Hz, direction 60 deg, deflector 3.4 dB'); out = {}
     for r in (60., 150., 1000.):
         for th in (30., 60., 75., 90., 120.):
-            L, tot = listener(*E['worked'][:3], r, th, cut=3.4); o = [10*np.log10((10**(L[i-1:i+2]/10)).sum()) for i in range(12, 40, 3)]; out[r, th] = o
+            L, tot = listener(*E['worked'][:3], r, th, cut=3.4); o = [10*np.log10((10**(L[i-1:i+2]/10)).sum()) for i in range(12, 40, 3)]; out[r, th] = L
             print(f"    {r:.0f} m, {th:.0f} deg: overall {tot:.0f} dB; "+' '.join(f"{v:.0f}" for v in o)+(f"; third octaves from 16 Hz: "+' '.join(f"{v:.0f}" for v in L[12:]) if th == 60. or (r, th) in ((150., 120.), (1000., 75.)) else ''))
-    print('  bunker at 150 m, 120 deg: outside, through 0.46 m of concrete, through two open slits (0.124 m2, 10 m2 of absorption), slits with 25 mm glass'); o = np.array(out[150., 120.]); f_o = np.array(OC); wall = o-np.maximum(20*np.log10(1050*f_o)-47, 0)+3; sl = o+10*np.log10(.124/10); gl = sl-np.maximum(20*np.log10(62*f_o)-47, 0); tot = lambda v: 10*np.log10((10**(v/10)).sum())
-    for n, v in (('outside', o), ('wall', wall), ('open slits', sl), ('glass', gl), ('wall and glass', 10*np.log10(10**(wall/10)+10**(gl/10)))): print(f"    {n}: "+' '.join(f"{q:.0f}" for q in v)+f"; overall {tot(v):.0f} dB")
+    print('  bunker at 150 m, 120 deg: outside, through 0.46 m of concrete, through two open slits (0.124 m2, 10 m2 of absorption), slits with 25 mm glass'); o = np.array(out[150., 120.]); f_o = TO; wall = o-np.maximum(20*np.log10(1050*f_o)-47, 0)+3; sl = o+10*np.log10(.124/10); gl = sl-np.maximum(20*np.log10(62*f_o)-47, 0); tot = lambda v: 10*np.log10((10**(v/10)).sum())
+    for n, v in (('outside', o), ('wall', wall), ('open slits', sl), ('glass', gl), ('wall and glass', 10*np.log10(10**(wall/10)+10**(gl/10)))): print(f"    {n}: "+' '.join(f"{tot(v[i-1:i+2]):.0f}" for i in range(12, 40, 3))+f"; overall {tot(v):.0f} dB")
     Vd = md*wet_mix(ex, 1/ex.Yst-1, 0.)[3]/ex.Yst; c0 = 340.3
     for r in (60., 150., 1000.): p1 = 2*1.225*Vd/.4/(4*np.pi*r); p2 = 93e3/.4*.5/(4*np.pi*r*c0)*2; print(f"  start in 0.4 s at {r:.0f} m: gas push {p1:.2f} Pa, thrust {p2:.2f} Pa, together {20*np.log10((p1+p2)/2e-5):.0f} dB; sound arrives {r/c0:.2f} s after the light; 1 kg of unburned propellant {blast(1., r):.0f} Pa ({20*np.log10(blast(1., r)/2e-5):.0f} dB peak), 5 kg {blast(5., r):.0f} Pa")
     th_ = 1.0*ch['cs']/(R/.0232*3063*.95); z = th_/(.6e-3/np.sqrt(16/70)); need, fr = chug_need(z); print(f"  chug of the worked engine: filling time {1e3*th_:.2f} ms, needed drop {need:.3f}, {fr/(.6e-3/np.sqrt(16/70)):.0f} Hz")

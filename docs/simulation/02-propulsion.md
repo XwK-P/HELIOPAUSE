@@ -738,7 +738,7 @@ Within $x_c$ the plate meets the undiminished core. Pressure at the stagnation p
 
 $$\left(\tfrac{\gamma+1}2M_j^2\right)^{\frac{\gamma}{\gamma-1}}\left(\frac{2\gamma M_j^2-\gamma+1}{\gamma+1}\right)^{-\frac1{\gamma-1}}$$
 
-6.8 atm for the worked engine, and the gas there reaches 2,940 K. Beyond $x_c$, scale the excess pressure by $(u_c/u_j)^2$. On a surface at angle $\delta$ to the jet, the pressure excess is $\sin^2\delta$ of this, and the force normal to it is the thrust times $\sin\delta$. A flat plate splits the flow into shares $(1\pm\cos\delta)/2$ along and against the slope. A curved bucket turns nearly all of it.
+6.8 atm for the worked engine, and the gas there reaches 2,970 K. Beyond $x_c$, scale the excess pressure by $(u_c/u_j)^2$. On a surface at angle $\delta$ to the jet, the pressure excess is $\sin^2\delta$ of this, its mean over the struck area starts from 0.73 of the value at rest (Tuned), and the force normal to it is the thrust times $\sin\delta$. A flat plate splits the flow into shares $(1\pm\cos\delta)/2$ along and against the slope. A curved bucket turns nearly all of it.
 
 The flow leaves a bucket at $u=(1-\Lambda)u_j/(1+a+w)$. Here $a$ is the air drawn in, per kilogram of exhaust, which is the flow ratio in the table above minus one at the nozzle's height. $w$ is the water that actually touches the jet, and $\Lambda$ the share of momentum lost, 0.2 by default and 0.1 to 0.3 (Tuned). Its temperature follows from the enthalpy of exhaust, air and water, with steam limited to saturation. All contacted water boils up to
 
@@ -775,7 +775,7 @@ with entrainment $\gamma_e$ = 0.64 [27] and air stability $s$ in s⁻². Three s
 | Emitter | Absorption, 1/m | Emission per meter | Color (CIE $x$, $y$) |
 |---|---|---|---|
 | Soot, $\rho_s$ kg per m³ of gas | $2.58\times10^{-3}\rho_s/\lambda$ ($\lambda$ in m): 4,230, 4,690 and 5,550 times $\rho_s$ at 610, 550 and 465 nm. Grains are about 40 nm across [30], so scattering is negligible. | absorption times $B_\lambda(T)$ | 0.52, 0.42 at 2,000 K; 0.48, 0.42 at 2,400 K |
-| Sodium atoms, $n$ per m³, at 589.0 and 589.6 nm | only within the lines | radiance along a path $l$: $B_{589}(T)\sum W$, with $W=\frac{\lambda^2}{c}\frac{S}{\sqrt{1+S/(4\gamma_L)}}$, $S=2.654\times10^{-6}f\,n\,l$, $f$ = 0.641 and 0.320, half width $\gamma_L$ = 4 GHz (Tuned) | 0.57, 0.43 |
+| Sodium atoms, $n$ per m³, at 589.0 and 589.6 nm | only within the lines | radiance along a path $l$: $B_{589}(T)\sum W$, with $W=\frac{\lambda^2}{c}\frac{S}{\sqrt{1+S/(4\gamma_L)}}$, $S=2.654\times10^{-6}f\,n\,l$, $f$ = 0.641 and 0.320, half width $\gamma_L$ = 4 GHz per atm of pressure (Tuned) | 0.57, 0.43 |
 | CO meeting O atoms, blue-white glow | none | $\frac{hc}{4\pi\lambda}k_\lambda e^{-E/T}[\mathrm{CO}][\mathrm O]$, with $k_\lambda$ in 10⁻²⁷ photons m³/(s nm) and $E$ in K: 1.57 and 1,102 at 458 nm, 0.73 and 1,085 at 554 nm, 0.49 and 1,119 at 606 nm [31] | 0.22, 0.21 |
 | Alumina particles, $\rho_p$ kg/m³ | about 200 $\rho_p$ in all, mostly scattering (unconfirmed). The jet as a whole emits like a gray body of emissivity 0.25 at 2,450 K. | that emissivity times $B_\lambda$ | 0.48, 0.42 |
 | Hot steam and CO₂ | invisible, but the jet's infrared emissivity is about $0.22(D_j/0.45\,\mathrm m)^{0.4}$ (Tuned) | heat only | none |
@@ -834,14 +834,14 @@ Light carries little of the energy. The worked engine turns 368 MW of chemical p
 
 | Zone | Gas | Luminance, cd/m² | Light, cd | Look |
 |---|---|---|---|---|
-| Free jet, core | 2,280 K, clear | 3,300 | with the next row, 6,800 | Pale yellow, see-through |
+| Free jet, core | 2,280 K, clear | 3,300 | with the next row, 6,900 | Pale yellow, see-through |
 | Its first bright spot; the later ones | 2,530 K; 2,390 K | 4.7 times and 2.1 times the core's | included | Yellow-white, 0.4 $D_e$ long |
 | Mixing and burning layer | 2,330 to 2,440 K, thickening from 0.05 to 0.3 $D_e$ | adds up to 1,600 | included | Yellow edge, flickering |
-| Flame where the jet strikes | 2,940 K, 6 cm thick, 0.22 m² | 25,000 | 5,300 | Brightest place on the stand, yellow-white |
+| Flame where the jet strikes, on a face at 45° | 2,770 K at a mean 3.0 atm, 6 cm thick, 0.31 m² | 14,000 | 4,400 | Brightest place on the stand, yellow-white |
 | Flame leaving the bucket dry | 2,300 to 2,500 K | as the mixing layer | 5,800 | Hidden by pit walls in most views. Water above 2 kg/kg puts it out. |
 | White cloud lit from inside and by the jet | steam at 366 K | $0.8E/\pi$: about 35 where the jet gives 140 lux | reflects | Warm white, brightest near the jet |
 
-A viewer who sees the free jet and the strike, but not the pit, gets 3.4 lux at 60 m, 0.54 lux at 150 m and 0.012 lux at 1,000 m. Up close that is more than ten times moonlight. At 1,000 m it is far less than moonlight, though the flame itself is still brighter than anything around it.
+A viewer who sees the free jet and the strike, but not the pit, gets 3.1 lux at 60 m, 0.49 lux at 150 m and 0.009 lux at 1,000 m, with a visibility of 20 km. The gas on the struck face has come to rest behind a normal shock and then expanded, without loss, to the mean pressure there. Up close that is more than ten times moonlight. At 1,000 m it is far less than moonlight, though the flame itself is still brighter than anything around it.
 
 **Start and shutdown.** Soot depends on chamber pressure as
 
@@ -932,7 +932,7 @@ where $\dot V$ is the volume flow of burned exhaust and $\theta$ the listener's 
 | 1,000 m, 60° | 109 | 89 | 96 | 102 | 104 | 103 | 101 | 96 | 88 | 83 | 80 |
 | 1,000 m, 75° | 107 | 84 | 92 | 97 | 101 | 101 | 100 | 96 | 88 | 84 | 81 |
 | 1,000 m, 90° | 102 | 78 | 86 | 91 | 95 | 97 | 96 | 93 | 85 | 79 | 76 |
-| Inside a bunker at 150 m and 120°, glazed slits | 67 | 60 | 62 | 62 | 60 | 56 | 51 | 43 | 33 | 22 | 9 |
+| Inside a bunker at 150 m and 120°, glazed slits | 68 | 60 | 61 | 61 | 60 | 56 | 51 | 44 | 34 | 23 | 10 |
 | Same, open slits | 97 | 71 | 79 | 84 | 89 | 91 | 92 | 90 | 86 | 81 | 74 |
 
 In one-third octaves from 16 Hz to 10 kHz, in dB:
@@ -943,7 +943,7 @@ In one-third octaves from 16 Hz to 10 kHz, in dB:
 
 A person without hearing protection at 60 m would be hurt.
 
-**The bunker** has concrete walls 0.46 m thick, 20 m² of them facing the stand (assumed), with two viewing slits of 0.10 by 0.61 m, as at White Sands [25]. A wall of mass $m''$ per square meter lowers sound by $20\log_{10}(m''f)-47$ dB (mass law, unconfirmed). Sound through an opening of area $S_o$ arrives inside at the outside level plus $10\log_{10}(S_o/A)$, with $A$ = 10 m² of absorption in the room (Tuned). With 25 mm glass in the slits the wall and the slits matter about equally, and what remains is a deep rumble. Open slits let in 30 dB more.
+**The bunker** has concrete walls 0.46 m thick, 20 m² of them facing the stand (assumed), with two viewing slits of 0.10 by 0.61 m, as at White Sands [25]. A wall of mass $m''$ per square meter lowers sound by $20\log_{10}(m''f)-47$ dB (mass law, unconfirmed). Sound through an opening of area $S_o$ arrives inside at the outside level plus $10\log_{10}(S_o/A)$, with $A$ = 10 m² of absorption in the room (Tuned). With 25 mm glass in the slits the wall and the slits matter about equally, and what remains is a deep rumble. Open slits let in 29 dB more.
 
 **Levels of real engines** at the loudest angle / at 90°, dB, without deflector or water:
 

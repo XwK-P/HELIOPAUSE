@@ -84,11 +84,8 @@ def jet(fuel, De, tab, m, mr, pa=1., gap_m=None, Ta=TA, water=None):
     o['I_all'] = P.total(ls); o['I_free'] = P.total(ls[:kh+1]) if kh else 0*o['I_all']; o['L5'] = np.interp(5*D, [l['x'] for l in ls], [l['L0'][1] for l in ls])
     o['cell'] = P.cell(ex.Me, q, ex.gam)*D if ex.Mj > 1.02 else 0.
     o['spots'] = spots(o)
-    # where the jet strikes: exhaust of the axis share brought to rest at 0.73 of the stagnation pressure, 6 cm thick
-    ps = pa*(P.rayleigh(ex.Mj, ex.gam) if ex.Mj > 1 else (1+(ex.gam-1)/2*ex.Mj**2)**(ex.gam/(ex.gam-1))); ps = pa+(ps-pa)*o['uh']**2; Y = np.array([max(o['yh'], .05)]); b = Y[:, None]*ex.b+(1-Y[:, None])*ex.ba
-    pg = max(pa, .73*ps)*1.01325; s = ex.g.eq('H', b+1e-12, np.array([pg]), Y*ex.h0+(1-Y)*ex.ha, T0=np.array([2600.])); Ts = float(s['T'][0]); n = f['na']*Y[0]*pg*1e5/(P.KB*Ts); th = .06*D/De
-    ld = soot_share(f, m)*Y[0]*pg*1e5*ex.M/(R*Ts); L = P.xyz(P.planck(P.LAM, max(Ts-f['dT'], 300.))*(1-np.exp(-P.soot_k(P.LAM, ld)*th))); ln = 683*P.cmf(np.array([589.3]))[:, 0]*P.planck(589.3, Ts)*float(P.na_width(np.array(n*th))); L = L+ln
-    o['A_s'] = np.pi/4*(1.2*o['Dj'])**2; o['L_s'] = L; o['I_s'] = L*o['A_s']; o['p_s'] = ps; o['T_s'] = Ts
+    # where the jet strikes the deflector: a hot layer 6 cm thick at full size
+    o['p_s'], o['p_m'], o['T_r'], o['T_s'], o['L_s'], o['A_s'] = P.strike(ex, soot_share(f, m), f['na'], f['dT'], o['Dj'], .06*D/De, pa, o['yh'], o['uh'], DELTA); o['I_s'] = o['L_s']*o['A_s']
     return o
 
 
@@ -161,14 +158,14 @@ def more(S):
     tk = P.Table('LOX/RP-1'); ck = build('kerosene')
     f_ = ck['Fv']*(ch['Dt']/ck['Dt'])**2; ck = P.chamber(*RP, 2.27, PC, EPS, f_, 'HC', .975, film=.10); Fk = f_-PA*ck['Ae']; K1 = jet('kerosene', De, tk, 1., 2.27); kx = K1['ex']
     for nm, o in (('alcohol', J1), ('kerosene', K1)):
-        e = o['ex']; f = FUELS[nm]; fuel = lambda y: np.maximum(0., (y-e.Yst)/(1-e.Yst)); gz, gw = np.polynomial.hermite_e.hermegauss(15); gw = gw/gw.sum(); fb = lambda y: float((fuel(np.clip(y+P.SGY*np.sqrt(y*(1-y))*gz, 0, 1))*gw).sum())
+        e = o['ex']; f = FUELS[nm]; fb = lambda y: float(P.unburned(y, e.Yst))
         print(f"  {nm}, mixed with air at 1 atm: exhaust share, mean K, unburned K, kg/m3, soot g/m3, sodium 1/m3, heat released MJ per kg of mixture (stoichiometric share {e.Yst:.3f}, heat {e.heat()/1e6:.2f} MJ/kg of exhaust)")
         for y in (1., .9, .8, .7, .6, .5, .4, .3, .2, .1):
             T = float(np.interp(y, o['fl']['yt'], o['fl']['Tt'])); ro = float(np.interp(y, o['fl']['yt'], o['fl']['rt'])); sb = min(1., max(.05, 2*y/e.Yst-1)); print(f"    {y:.1f} {T:5.0f} {float(e.state(np.array([y]), False)[0][0]):5.0f} {ro:.3f} {1e3*f['soot'][0]*y*ro*sb:.3g} {f['na']*y*ro/e.M*6.022e23:.2g} {e.heat()/1e6*(y-fb(y)):.2f}")
         xs = np.array([3, 5, 9, 13, 16, 20, 25, 30.])*De; fl = P.jet_field(e, De, xs); print('    along the free jet: x/De, axis m/s, exhaust share, axis K, half-speed radius/De, flow ratio, heat released: '+'; '.join(f"{q['x']/De:.0f}, {q['uc']*e.uj:.0f}, {q['yc']:.2f}, {q['T'][0]:.0f}, {(max(0., .5*e.Dj*(1-q['x']/fl['xc']))*De+q['b'])/De:.2f}, {q['ent']:.2f}, {100*q['burned']:.0f}%" for q in fl['st']))
     LK = sound(Fk, kx.uj, De, 60., 60.); LAa = S['LT']['A'][n]
     head('the same engine with kerosene'); print(f"  thrust {Fk/1e3:.1f} kN, {ck['mdot']:.1f} kg/s, sea-level I {Fk/ck['mdot']/g0:.0f} s; exit Mach {kx.Me:.2f}, {K1['pe']:.2f} atm, {kx.Te:.0f} K, expanded {kx.Mj:.2f}, {kx.uj:.0f} m/s, {kx.Tj:.0f} K, chamber {kx.Tc:.0f} K; cell {K1['cell']/De:.2f} De, first spot {K1['spots'][0][0]/De:.2f}, in the gap {sum(a < h for a, *_ in K1['spots'])}, core {K1['xc']/De:.1f} De, tip {K1['xf']/De:.1f} De, hottest {K1['hot']:.0f} K, at the plate air {K1['ent']-1:.2f}, burned {100*K1['burned']:.0f}%")
-    ik = K1['I_free']+K1['I_s']; print(f"  free jet {K1['I_free'][1]:.3g} cd, strike {K1['I_s'][1]:.3g} cd at {K1['L_s'][1]:.3g} cd/m2 and {K1['T_s']:.0f} K, all {ik[1]:.3g} cd, color {cxy(ik)[0]:.3f}, {cxy(ik)[1]:.3f}; lux "+', '.join(f"{k} {ik[1]/r**2*np.exp(-3.9*r/VIS):.3g}" for k, (r, _) in POS.items())+f"; luminance at 5 De {K1['L5']:.3g}, highest {max(l['L0'][1] for l in K1['ls']):.3g} cd/m2, soot optical depth across {np.interp(5*De, [l['x'] for l in K1['ls']], [l['tau'] for l in K1['ls']]):.2f}; sound at A {esum(LK):.1f} dB, loudest {FB[int(np.argmax(LK))]:.0f} Hz")
+    ik = K1['I_free']+K1['I_s']; print(f"  free jet {K1['I_free'][1]:.3g} cd, strike {K1['I_s'][1]:.3g} cd at {K1['L_s'][1]:.3g} cd/m2, {K1['T_r']:.0f} K at rest and {K1['T_s']:.0f} K on average, all {ik[1]:.3g} cd, color {cxy(ik)[0]:.3f}, {cxy(ik)[1]:.3f}; lux "+', '.join(f"{k} {ik[1]/r**2*np.exp(-3.9*r/VIS):.3g}" for k, (r, _) in POS.items())+f"; luminance at 5 De {K1['L5']:.3g}, highest {max(l['L0'][1] for l in K1['ls']):.3g} cd/m2, soot optical depth across {np.interp(5*De, [l['x'] for l in K1['ls']], [l['tau'] for l in K1['ls']]):.2f}; sound at A {esum(LK):.1f} dB, loudest {FB[int(np.argmax(LK))]:.0f} Hz")
 
     head('shock cells of the worked engine from the flow solution (inviscid, good to about 5 De)')
     q = J1['q']; x, r, W = P.euler_jet(ex.Me, q, 1.5, ex.gam, 24, 7.5, tconv=4.); p, T = W[3], W[3]/W[0]*1.5/q*ex.Te; rb = P.outline(x, r, W, ex.gam, ex.Me, q, 1.5); rm = p/np.sqrt(T/ex.Tj)*P.planck(589.3, T)/P.planck(589.3, ex.Tj); a = r < .35; side = rm[:, a].mean(1); ar = (rm[:, a]*r[a]).sum(1)/r[a].sum()
@@ -200,11 +197,11 @@ def more(S):
     fc = need(hi)[1]/(tb/np.sqrt(hi)); f1 = need(1.)[1]/tb; print(f"  chug: needed drop {need(1.)[0]:.3f} at full pressure ({f1:.0f} Hz); with a rated drop of 0.25 the limit is {100*hi:.0f}% and {fc:.0f} Hz; tone at A, B, C "+', '.join(f"{dB(2*RHOA*.1*hi*md0/ex.rj*2*np.pi*fc/(4*np.pi*r_)/np.sqrt(2)):.0f}" for r_, _ in POS.values())+' dB; frequency at 80, 60, 40, 20, 10% of rated pressure '+', '.join(f"{need(a)[1]/(tb/np.sqrt(a)):.0f}" for a in (.8, .6, .4, .2, .1))+' Hz')
     print(f"  the start is below the chug limit until {t[np.argmax(m > hi)]:.2f} s, the shutdown from {t[3000+np.argmax(m[3000:] < hi)]:.2f} s")
     i0 = int(10/.01); T0 = S['wall'](m, S['mf'])[i0]
-    def hot(block, mfs=1.): T = S['wall'](m[i0:], S['mf'][i0:]*mfs, block, -1., T0); g = lambda c_: f"{np.argmax(T > c_)*.01:.2f} s" if (T > c_).any() else 'never'; return f"settles at {T[1500]:.0f} K, past 1,100 K after {g(1100.)}, nickel melts (1,728 K) after {g(1728.)}"
-    print(f"  throat: half the coolant flow: {hot(.5**.8)}; a quarter: {hot(.25**.8)}; none: {hot(0.)}; a 2.5 mm steel wall (25 W/mK) would run {S['qr']/1e6*2.5e-3*1e6*(1/25-1/60):.0f} K hotter than nickel")
+    def hot(share): T = S['wall'](m[i0:], S['mf'][i0:]*share, T0)[:1900]; g = lambda c_: f"{np.argmax(T > c_)*.01:.2f} s" if (T > c_).any() else 'never'; return f"settles at {T[1500]:.0f} K, past 1,100 K after {g(1100.)}, nickel melts (1,728 K) after {g(1728.)}"
+    print(f"  throat: half the coolant flow: {hot(.5)}; 40%: {hot(.4)}; a quarter: {hot(.25)}; none: {hot(0.)}; the film of vapor forms below {100*(S['qw']/S['qb'])**2:.0f}% of the flow; a 2.5 mm steel wall (25 W/mK) would settle at {S['wall'](np.ones(1500), np.full(1500, S['mfr']), T0, 25.)[-1]:.0f} K")
     aC = np.sqrt(ch['r']['c']['gs'][0]*Rg*Tc) if 'gs' in ch['r']['c'] else np.sqrt(1.16*Rg*Tc); Dc = np.sqrt(S['CR'])*ch['Dt']; f1T = .586*aC/Dc; Vj = .8*np.sqrt(2*.25*PC*1e5/856); Sx = .1*Vj/5e-3/f1T; haz = .05/(1+np.exp(-(Sx-.6)/.04)); print(f"  instability: chamber {Dc:.2f} m across, first tangential {f1T:.0f} Hz, second {.972/.586*f1T:.0f}, radial {1.22/.586*f1T:.0f}; index {Sx:.2f} with 5 mm orifices, share of engines unstable in 30 s {100*(1-np.exp(-30*haz)):.2f}%, with 3 mm {.1*Vj/3e-3/f1T:.2f}, {100*(1-np.exp(-30*.05/(1+np.exp(-(.1*Vj/3e-3/f1T-.6)/.04)))):.0f}%")
     om = 10000*2*np.pi/60
-    for nm, md_, ro, pv in (('oxygen', md0*MR0/(1+MR0), 1141., 101e3), ('alcohol', md0/(1+MR0), 856., 6e3)): Y = (om*np.sqrt(md_/ro)/(25000/2733))**(4/3); print(f"  suction at 10,000 rpm, {nm}: {Y:.0f} J/kg = {Y*ro/1e3:.0f} kPa above vapor pressure, {(Y*ro+pv)/1e5:.2f} bar at the inlet")
+    for nm, md_, ro, pv, S_ in (('oxygen', md0*MR0/(1+MR0), 1141., 101e3, 28000), ('alcohol', md0/(1+MR0), 856., 6e3, 11000)): Y = (om*np.sqrt(md_/ro)/(S_/2733))**(4/3); print(f"  suction at 10,000 rpm, {nm}: {Y:.0f} J/kg = {Y*ro/1e3:.0f} kPa above vapor pressure, {(Y*ro+pv)/1e5:.2f} bar at the inlet")
     print('  cavitation: inlet margin over requirement, chamber pressure after 3 s: '+', '.join(f"{a:.2f} {100*fire(t1=13., head_=lambda t_, a=a: 1. if t_ < 10 else 1-1.7*(1-a))[-1, 4]:.0f}%" for a in (.95, .9, .85, .8, .7)))
     print(f"  mixture trim 1.5% off: one tank empties {30*.015:.2f} s before the other in a 30 s burn; at mixture 0.75: core {jet('alcohol', De, tab, 1., .75)['Tj']:.0f} K; oxygen left alone: no flame")
 
@@ -213,6 +210,7 @@ def more(S):
     case('FIR-V1', 'V-2 engine, sea-level specific impulse', I2, 203., .05, 's', '[3]')
     case('FIR-V1', 'Viking engine, sea-level specific impulse, 95% alcohol', (111e3-PA*(e := P.chamber(*E95, 1.5, PC, EPS, 111e3, 'HC', .975, film=.1))['Ae'])/e['mdot']/g0, 92.5e3/(110*.45359)/g0, .05, 's', '[1] [2]')
     case('FIR-V1', 'exit diameter against the published thrusts', De, .473, .05, 'm', '[2]', 'fit')
+    v3 = P.chamber(*AL, 1.13, 15.9, 2.83, 290e3, 'HC', .975, film=.10); print(f"  V-2 with the area ratio of PRP-V27, 2.83 at 15.9 bar and MR 1.13: {(290e3-PA*v3['Ae'])/v3['mdot']/g0:.1f} s; its quoted thrust and flow, 55,000 lbf and 286 lb/s: {55000/286:.0f} s")
     ref = fire(dt=.001); g1 = lambda a: a[:, 4].sum()*(a[1, 0]-a[0, 0]); case('FIR-V2', 'pressure impulse of the firing, 10 ms against 1 ms', g1(fire()), g1(ref), .005, 's', 'Analytic'); t9 = lambda a: a[np.argmax(a[:, 4] > .9), 0]; case('FIR-V2', 'time to 90%, 10 ms against 1 ms', t9(fire()), t9(ref), .02, 's', 'Analytic', absolute=True)
     case('FIR-V3', 'shock-cell length, flow solution against the formula', x[pk[1]]-x[pk[0]], J1['cell']/De, .10, 'De', 'Analytic'); case('FIR-V3', 'first bright spot, flow solution against the formula', x[pk[0]], J1['spots'][0][0]/De, .10, 'De', 'Analytic')
     vx = P.Exhaust(*AL, 158/128, 218/14.504, 3.42); mv = 286*.45359; vj = dict(ex=vx, uj=vx.uj, ent=2.17); wv = water(vj, mv, 900*3.785/60*.998); print(f"  V-2 on the White Sands stand of 1946: {900*3.785/60*.998:.0f} kg/s of water on {mv:.0f} kg/s of exhaust, outflow {wv[0]:.0f} K at {wv[1]:.0f} m/s")
@@ -221,7 +219,7 @@ def more(S):
     case('FIR-V6', 'heat in the outflow: water warmed and boiled against heat given up', balance(J1, md0), 1., .01, '', 'Analytic')
     ev = S['EV']; at20 = {k: S['OA'][k][n] for k in S['OA']}; ik = (K1['I_free']+K1['I_s'])[1]; w1 = water(J1, md0, W_DEL*W_TOUCH); T_ = lambda c_, w_, v_, tol, u_: case(c_, w_, None, v_, tol, u_, 'This page', 'target')
     for a in (('FIR-V7', 'sea-level thrust at steady burn', 93., .01, 'kN'), ('FIR-V7', 'propellant flow', md0, .01, 'kg/s'), ('FIR-V7', 'exit pressure', J1['pe'], .05, 'atm'), ('FIR-V7', 'expanded jet speed', ex.uj, .03, 'm/s'), ('FIR-V7', 'throat wall, hot side', S['Tw'][n], 10., 'K'),
-              ('FIR-V8', 'time from command to 90% of chamber pressure', ev['t90'], .05, 's'), ('FIR-V8', 'thrust half gone, after cutoff', ev['half'], .1, 's'), ('FIR-V8', 'pressure at 10%, after cutoff', ev['ten'], .1, 's'), ('FIR-V8', 'impulse after cutoff', ev['imp'], .10, 's of full thrust'),
+              ('FIR-V8', 'time from command to 90% of chamber pressure', ev['t90'], .05, 's'), ('FIR-V8', 'pressure at half, after cutoff', ev['half'], .1, 's'), ('FIR-V8', 'pressure at 10%, after cutoff', ev['ten'], .1, 's'), ('FIR-V8', 'impulse after cutoff', ev['imp'], .10, 's of full thrust'),
               ('FIR-V9', 'shock-cell length', J1['cell'], .10, 'm'), ('FIR-V9', 'first bright spot below the lip', J1['spots'][0][0], .10, 'm'), ('FIR-V9', 'bright spots in the gap', 4., 0., ''), ('FIR-V9', 'axis pressure, temperature and outline of the profile table, to 5 De', 1., .10, 'relative'),
               ('FIR-V10', 'share of afterburning heat released at the plate', J1['burned'], .05, 'absolute'), ('FIR-V10', 'end of afterburning without a deflector', J1['xf']/De, .15, 'De'),
               ('FIR-V11', 'light of jet and strike, alcohol', S['I'][n], .20, 'cd'), ('FIR-V11', 'illuminance at A', S['lux']['A'][n], .20, 'lx'), ('FIR-V11', 'illuminance at B', S['lux']['B'][n], .20, 'lx'), ('FIR-V11', 'illuminance at C', S['lux']['C'][n], .20, 'lx'), ('FIR-V11', 'light of jet and strike, kerosene', ik, .20, 'cd'), ('FIR-V11', 'highest light after cutoff over steady', ev['flash'], .20, ''),
@@ -271,15 +269,22 @@ def main():
     # water and steam against chamber pressure at rated mixture
     wg = np.array([water(row[2], md0*mm, W_DEL*W_TOUCH) for row, mm in zip(G, MG)]); wt = lambda k: np.interp(m, np.concatenate([[0], MG]), np.concatenate([[(TA, 0, 0, W_DEL*W_TOUCH, 0)[k]], wg[:, k]])); Tout, uout, steam = wt(0), wt(1), wt(2)
     # throat wall: nickel 2.5 mm
-    CR, LS = 3., 1.; tw_, kw, rw, cw = 2.5e-3, 60., 8900., 520.; g_f = .002; Tc_ = ex.Tc; qr, Qw = P.heat(ch, CR, LS, 850., EPS); c = ch['r']['c']; gf = c['cpf'][0]/(c['cpf'][0]-R/c['M'][0]); Taw = Tc_*(1+(4*gf/(9*gf-5))**(1/3)*(gf-1)/2)/(1+(gf-1)/2)*(1-.7*.1); hgr = qr/(Tc_*(1+(4*gf/(9*gf-5))**(1/3)*(gf-1)/2)/(1+(gf-1)/2)-850.)
+    CR, LS = 3., 1.; tw_, kw, rw, cw = 2.5e-3, 60., 8900., 520.; g_f = .002; Tc_ = ex.Tc; qr, Qw = P.heat(ch, CR, LS, 850., EPS); c = ch['r']['c']; gf = c['cpf'][0]/(c['cpf'][0]-R/c['M'][0]); TB = np.log([1.013, 10., 16., 20., 26., 30.]), [352.9, 424., 444., 454., 466., 473.]; Taw = Tc_*(1+(4*gf/(9*gf-5))**(1/3)*(gf-1)/2)/(1+(gf-1)/2)*(1-.7*.1); hgr = qr/(Tc_*(1+(4*gf/(9*gf-5))**(1/3)*(gf-1)/2)/(1+(gf-1)/2)-850.)
     mfr = md0/(1+MR0); v = mfr/(856*np.pi*(ch['Dt']+2*tw_)*g_f); Re = 856*v*2*g_f/9e-4; hcr = .023*.25/(2*g_f)*Re**.8*12**.4; Tco = 293+.5*Qw/(mfr*3200)
-    def wall(m, mf, block=1., t_b=1e9, T=293.):
-        out = np.zeros(len(m))
+    def wall(m, mf, T=293., kw=kw):
+        """PRP-M6. The coolant side can't pass 5 K above the boiling point at the jacket's pressure (26 bar when rated) until the flux passes burnout; then a film of vapor cuts the wall off."""
+        out = np.zeros(len(m)); film = False; C = rw*cw*tw_/.01
         for i in range(len(m)):
-            hg = hgr*max(m[i], 0)**.8; hc = hcr*max(mf[i]/mfr, 0.)**.8*(block if t[i] > t_b else 1.)+50.+(800*np.exp(-(t[i]-tz)/1.5) if t[i] > tz else 0.); G2 = 1/(tw_/kw+1/hc); Tg = Taw if m[i] > .01 else T; C = rw*cw*tw_/.01; Tk = Tco if mf[i] > .1 else 330.; T = (C*T+hg*Tg+G2*Tk)/(C+hg+G2); out[i] = T
+            hg = hgr*max(m[i], 0)**.8; hc = hcr*max(mf[i]/mfr, 0.)**.8+50.+(800*np.exp(-(t[i]-tz)/1.5) if t[i] > tz else 0.); Tg = Taw if m[i] > .01 else T; Tk = Tco if mf[i] > .1 else 330.; G2 = 1/(tw_/kw+1/hc)
+            if mf[i] > .1:
+                Tb = np.interp(np.log(max(26*m[i], 1.013)), *TB)+5.; q = G2*(T-Tk); boil = Tk+q/hc > Tb
+                if boil: G2, Tk = kw/tw_, Tb; q = G2*(T-Tb)
+                film = film or q > 15e6*np.sqrt(v*mf[i]/mfr/20)
+            if film: G2, Tk = 50., Tco
+            T = (C*T+hg*Tg+G2*Tk)/(C+hg+G2); out[i] = T
         return out
-    Tw = wall(m, mf)
-    head('throat'); print(f"  heat flux {qr/1e6:.1f} MW/m2, heat to coolant {Qw/1e6:.2f} MW, coolant {v:.0f} m/s, warmed by {Qw/(mfr*3200):.0f} K in all, coefficients {hgr:.0f} and {hcr:.0f} W/m2K; hot side {Tw[int(20/.01)]:.0f} K, highest {Tw.max():.0f} K, 90% of its rise after {t[np.argmax(Tw > 293+.9*(Tw.max()-293))]:.1f} s")
+    Tw = wall(m, mf); qw = hgr*(Taw-Tw[2000]); qb = 15e6*np.sqrt(v/20)
+    head('throat'); print(f"  heat flux {qw/1e6:.1f} MW/m2 with film cooling at the settled wall ({qr/1e6:.1f} without film at 850 K), burnout {qb/1e6:.1f}; driving temperature {Taw:.0f} K, coolant side {Tw[2000]-qw*tw_/kw:.0f} K; heat to coolant {Qw/1e6:.2f} MW, coolant {v:.0f} m/s, warmed by {Qw/(mfr*3200):.0f} K in all, coefficients {hgr:.0f} and {hcr:.0f} W/m2K; hot side {Tw[int(20/.01)]:.0f} K, highest {Tw.max():.0f} K, 90% of its rise after {t[np.argmax(Tw > 293+.9*(Tw.max()-293))]:.1f} s")
 
     # ------------------------------------------------ sound against time
     Ls = {k: np.array([sound(max(1., np.interp(mm, m[:up+1], F[:up+1])), G[i][2]['uj'], G[i][2]['D'], r, th, G[i][2]['es'] < EPS-1e-6) for i, mm in enumerate(MG)]) for k, (r, th) in POS.items()}
@@ -289,7 +294,7 @@ def main():
 
     # ------------------------------------------------ steady table
     n = int(20/.01); head('steady burn, 20 s after the command')
-    w1 = water(J1, md0, W_DEL*W_TOUCH); print(f"  chamber {PC*m[n]:.2f} bar, {md[n]:.1f} kg/s, MR {mr[n]:.2f}, thrust {F[n]/1e3:.1f} kN; free jet {Ifree[n]:.0f} cd, strike {Is[n]:.0f} cd at {J1['L_s'][1]:.0f} cd/m2 and {J1['T_s']:.0f} K, all {I[n]:.0f} cd; undisturbed jet without a deflector {J1['I_all'][1]:.0f} cd; color free jet {cxy(J1['I_free'])[0]:.3f}, {cxy(J1['I_free'])[1]:.3f}, strike {cxy(J1['I_s'])[0]:.3f}, {cxy(J1['I_s'])[1]:.3f}")
+    w1 = water(J1, md0, W_DEL*W_TOUCH); print(f"  chamber {PC*m[n]:.2f} bar, {md[n]:.1f} kg/s, MR {mr[n]:.2f}, thrust {F[n]/1e3:.1f} kN; free jet {Ifree[n]:.0f} cd, strike {Is[n]:.0f} cd at {J1['L_s'][1]:.0f} cd/m2, {J1['T_r']:.0f} K at rest, {J1['T_s']:.0f} K at the mean {J1['p_m']:.2f} atm over {J1['A_s']:.3f} m2, all {I[n]:.0f} cd; undisturbed jet without a deflector {J1['I_all'][1]:.0f} cd; color free jet {cxy(J1['I_free'])[0]:.3f}, {cxy(J1['I_free'])[1]:.3f}, strike {cxy(J1['I_s'])[0]:.3f}, {cxy(J1['I_s'])[1]:.3f}")
     print('  lux: '+', '.join(f"{k} {lux[k][n]:.3g}" for k in POS)+f"; luminance at 5 De {J1['L5']:.0f} cd/m2; bright spots (m, De, T ratio, p ratio, brightness): "+'; '.join(f"{a:.2f}, {a/De:.2f}, {b:.3f}, {c_:.2f}, {d:.1f}" for a, b, c_, d in J1['spots']))
     print(f"  spots in the gap {sum(a < h for a, *_ in J1['spots'])}; cell {J1['cell']:.2f} m = {J1['cell']/De:.2f} De; core {J1['xc']/De:.1f} De, flame tip {J1['xf']/De:.1f} De; at the plate air drawn in {J1['ent']-1:.2f}, afterburned {100*J1['burned']:.0f}%")
     print(f"  plate: {J1['p_s']:.2f} atm at rest, {1+(J1['p_s']-1)*np.sin(np.radians(DELTA))**2:.2f} atm on a {DELTA:.0f} deg face, normal force {md0*ex.uj/1e3*np.sin(np.radians(DELTA)):.0f} kN; outflow {w1[0]:.0f} K, {w1[1]:.0f} m/s, steam {w1[2]:.0f} kg/s, liquid {w1[3]:.0f} + {W_DEL*(1-W_TOUCH):.0f} kg/s that never touched, {w1[4]:.0f} m3/s")
@@ -307,7 +312,7 @@ def main():
     # ------------------------------------------------ events
     head('events'); i9 = np.argmax(m > .9); ic = int(T_CUT/.01); after = lambda c_: t[ic+np.argmax(m[ic:] < c_)]; k1 = np.argmax(PC*m > 1.75*1.01325); kfull = np.argmax((es > EPS-1e-3) & (m > .1)); pk = ic+int(np.argmax(I[ic:])); ps_ = int(np.argmax(I[:200]))
     print(f"  first flow {t[np.argmax(m > 0)]:.2f} s, sonic throat {t[k1]:.2f} s, nozzle flows full {t[kfull]:.2f} s at {100*m[kfull]:.0f}%, 90% {t[i9]:.2f} s, highest {100*m[:300].max():.1f}% at {t[int(np.argmax(m[:300]))]:.2f} s; start flash {I[ps_]:.0f} cd at {t[ps_]:.2f} s")
-    kk = ic+np.argmax(es[ic:] < EPS-1e-3); print(f"  cutoff {T_CUT:.0f} s: 90% {after(.9):.2f}, half {after(.5):.2f}, separates {t[kk]:.2f}, 10% {after(.1):.2f}, none {after(.001):.2f}; impulse after cutoff {F[ic:].sum()*.01/FSL:.2f} s of full thrust; flash {I[pk]:.0f} cd at {t[pk]:.2f} s, {I[pk]/I[n]:.1f} times steady; leftover flame {Ires[int(tz/.01)+1]:.0f} cd at {tz:.1f} s, {Ires[int(tz/.01)+300]:.0f} cd 3 s later")
+    kk = ic+np.argmax(es[ic:] < EPS-1e-3); print(f"  cutoff {T_CUT:.0f} s: 90% {after(.9):.2f}, half {after(.5):.2f}, separates {t[kk]:.2f}, 10% {after(.1):.2f}, none {after(.001):.2f}; impulse after cutoff {F[ic:].sum()*.01/FSL:.2f} s of full thrust, pressure summed over time {m[ic:].sum()*.01:.2f} s; flash {I[pk]:.0f} cd at {t[pk]:.2f} s, {I[pk]/I[n]:.1f} times steady; leftover flame {Ires[int(tz/.01)+1]:.0f} cd at {tz:.1f} s, {Ires[int(tz/.01)+300]:.0f} cd 3 s later, {wd[int(tz/.01)+1]:.2f} m and {wd[int(tz/.01)+300]:.2f} m wide, twice as tall")
     print('  sound first and last heard: '+', '.join(f"{k} {.3+r/C0:.2f} and {after(.001)+r/C0:.2f} s" for k, (r, _) in POS.items())+f"; propellant burned {md.sum()*.01:.0f} kg: oxygen {mo.sum()*.01:.0f}, alcohol {mf.sum()*.01:.0f}; steam {steam.sum()*.01/1e3:.2f} t")
     print('  during start and shutdown: t, % pressure, MR, thrust kN, separation area ratio, radius m, exit atm, cell m, spots in the gap, core m, light cd, lux A, sound A, C, steam kg/s, outflow K, m/s, wall K')
     for tt in (.35, .5, .6, .7, .8, .9, 1.0, 1.1, 1.3, 2., 20., 30.3, 30.6, 30.9, 31.2, 31.6, 32., 32.4, 32.8, 33.2, 34., 36., 38.):
@@ -326,7 +331,7 @@ def main():
         fo.write(','.join(hd)+'\n')
         for i in keep: fo.write(','.join(fm(c_[i], d) for c_, d in cols)+'\n')
     print(f"  wrote {len(keep)} rows of {len(hd)} columns, {os.path.getsize(path)/1e3:.0f} kB")
-    more(dict(ch=ch, tab=tab, J1=J1, G=G, MG=MG, t=t, m=m, md=md, mf=mf, F=F, I=I, lux=lux, OA=OA, LT=LT, n=n, wall=wall, mfr=mfr, Tw=Tw, De=De, At=At, md0=md0, after=after, qr=qr, Qw=Qw, h=h, CR=CR, LS=LS, EV=dict(t90=t[i9], half=after(.5)-T_CUT, ten=after(.1)-T_CUT, imp=F[ic:].sum()*.01/FSL, flash=I[pk]/I[n])))
+    more(dict(ch=ch, tab=tab, J1=J1, G=G, MG=MG, t=t, m=m, md=md, mf=mf, F=F, I=I, lux=lux, OA=OA, LT=LT, n=n, wall=wall, qw=qw, qb=qb, mfr=mfr, Tw=Tw, De=De, At=At, md0=md0, after=after, qr=qr, Qw=Qw, h=h, CR=CR, LS=LS, EV=dict(t90=t[i9], half=after(.5)-T_CUT, ten=after(.1)-T_CUT, imp=F[ic:].sum()*.01/FSL, flash=I[pk]/I[n])))
     if '--cases' in sys.argv:
         print('id,quantity,expected,tolerance,unit,source,venue,status')
         for c_ in CASES: print(','.join(f'"{v_}"' if isinstance(v_, str) and ',' in v_ else f'{v_:.6g}' if isinstance(v_, float) else str(v_) for v_ in c_))
