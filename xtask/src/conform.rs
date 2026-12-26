@@ -6,86 +6,176 @@ use std::process::{Command, Stdio};
 use std::{fs, io, thread};
 
 use conformance_register::{REPORTS, Row, State, Venue, Verdict, judge};
+use serde::{Deserialize, Serialize};
 
 use crate::register::rows::{self, Placed};
-use crate::{files, limits};
+use crate::{deps, files, limits, report};
 
 const OUT: &str = "out/conformance";
+/// What each run found, for the merge job, which has several machines measure the same rows.
+const RESULTS: &str = "out/conformance/results.json";
 const LOST: &str = "nothing measures it any more. If its test needs graphics that this machine doesn't have, it says so with conformance_register::not_here";
 const MUTE: &str = "its test ended without a report, or never ran. A folder of tests needs a main.rs that names its files";
 
-/// Runs the tests of the ids named, or all. `settle` also sets targets that pass to passing.
-pub fn run(only: &[&str], settle: bool) -> bool {
-    match conform(only, settle) {
-        Ok(passed) => passed,
-        Err(e) => {
-            eprintln!("{e}");
-            false
+/// What this machine found about one row.
+#[derive(Serialize, Deserialize)]
+struct Found {
+    id: String,
+    quantity: String,
+    /// One of the words below.
+    verdict: String,
+    /// One that isn't a number is null.
+    values: Vec<Option<f64>>,
+}
+
+const HOLDS: &str = "holds";
+const FIRST: &str = "first pass";
+const NOT_YET: &str = "not yet";
+const NOT_HERE: &str = "not here";
+const BROKEN: &str = "broken";
+
+/// Which tests run. A package of tests says in its Cargo.toml that it is slow, so no single row can hide.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Pace {
+    /// What `verify` runs.
+    Quick,
+    /// What the merge job runs beside it.
+    Slow,
+    All,
+}
+
+/// Runs the tests of the ids named, or all of that pace. `settle` also sets targets that pass to passing.
+pub fn run(only: &[&str], pace: Pace, settle: bool) -> bool {
+    conform(only, pace, settle).unwrap_or_else(|e| report(&[e]))
+}
+
+fn conform(only: &[&str], pace: Pace, settle: bool) -> Result<bool, String> {
+    let all = rows::read()?;
+    if let Some(id) = only.iter().find(|id| !all.iter().any(|p| p.row.id == **id)) {
+        return Err(format!("{id} has no row in the register"));
+    }
+    let asked = |id: &str| only.is_empty() || only.contains(&id);
+    let measured = measure(only, pace)?;
+    let rows: Vec<&Placed> = all.iter().filter(|p| asked(&p.row.id) && (pace != Pace::Slow || measured.runs(p))).collect();
+    let (found, silent) = judged(&rows, &measured, !only.is_empty());
+    let count = |word: &str| found.iter().filter(|f| f.verdict == word).count();
+    let mut broken = count(BROKEN);
+    let named = measured.values.keys().chain(measured.excused.keys()).filter(|(id, _)| asked(id));
+    for (id, quantity) in named.filter(|(id, quantity)| !all.iter().any(|p| (&p.row.id, &p.row.quantity) == (id, quantity))) {
+        broken += 1;
+        eprintln!("FAIL  {id}, {quantity}: a test names it, and it has no row in the register");
+    }
+    let (first, not_yet, elsewhere) = (count(FIRST), count(NOT_YET), count(NOT_HERE));
+    println!("rows: {}, {broken} broken, {not_yet} not met yet, {first} passed for the first time, {elsewhere} not measured here", rows.len());
+    if !measured.left_out.is_empty() {
+        let folders: BTreeSet<&str> = measured.left_out.iter().map(folder).collect();
+        println!("slow, so left out here: {}. The merge job runs them too: cargo xtask conform --slow", Vec::from_iter(folders).join(", "));
+    }
+    if broken + silent > 0 || !only.is_empty() && not_yet > 0 {
+        eprintln!("{}", measured.said);
+    }
+    if settle {
+        set_first_passes(&[found])?;
+    } else {
+        fs::create_dir_all(OUT).map_err(|e| format!("{OUT}: {e}"))?;
+        fs::write(RESULTS, serde_json::to_string_pretty(&found).map_err(|e| e.to_string())?).map_err(|e| format!("{RESULTS}: {e}"))?;
+        if first > 0 {
+            println!("The merge job sets them to passing");
         }
+    }
+    Ok(broken == 0)
+}
+
+/// Judges and prints each row, and counts the tests that ran and said nothing. `aloud` prints the targets without a test too.
+fn judged(rows: &[&Placed], measured: &Measured, aloud: bool) -> (Vec<Found>, usize) {
+    let mut found = Vec::new();
+    let mut silent = 0;
+    for placed in rows {
+        let Row { id, quantity, .. } = &placed.row;
+        let key = (id.clone(), quantity.clone());
+        let values = measured.values.get(&key).map(Vec::as_slice).unwrap_or_default();
+        let runs = measured.runs(placed);
+        let (word, mut text) = if !runs && is_about(&measured.left_out, placed) {
+            (NOT_HERE, "its test is slow".into())
+        } else {
+            told(placed, values, measured.excused.get(&key).map(String::as_str))
+        };
+        // A test that ran and said nothing has failed on its way.
+        let mute = word == NOT_YET && values.is_empty() && runs;
+        if mute {
+            silent += 1;
+            MUTE.clone_into(&mut text);
+        }
+        if word == BROKEN {
+            eprintln!("FAIL  {id}, {quantity}: {text}");
+        } else if word != NOT_YET || aloud || !values.is_empty() || mute {
+            println!("{}  {id}, {quantity}: {text}", if matches!(word, HOLDS | FIRST) { "pass" } else { word });
+        }
+        let values = values.iter().map(|v| v.is_finite().then_some(*v)).collect();
+        found.push(Found { id: id.clone(), quantity: quantity.clone(), verdict: word.into(), values });
+    }
+    (found, silent)
+}
+
+fn is_about(calls: &[limits::Call], placed: &Placed) -> bool {
+    calls.iter().any(|c| c.is_about(&placed.row))
+}
+
+/// The folder in `conformance/` that a report stands in.
+fn folder(call: &limits::Call) -> &str {
+    call.file.split('/').nth(1).unwrap_or_default()
+}
+
+fn told(placed: &Placed, values: &[f64], excuse: Option<&str>) -> (&'static str, String) {
+    match verdict(placed, values, excuse) {
+        // As far off as its document says. That blocks nothing, and it is no pass either.
+        Verdict::Holds(text) if placed.row.state == State::Miss => (NOT_YET, text),
+        Verdict::Holds(text) => (HOLDS, text),
+        Verdict::FirstPass(text) => (FIRST, format!("{text}. For the first time")),
+        Verdict::Broken(text) => (BROKEN, text),
+        Verdict::NotYet(_) if values.is_empty() && !runs_here(&placed.row, excuse) => (NOT_HERE, excuse.unwrap_or("measured by a design script").into()),
+        Verdict::NotYet(text) => (NOT_YET, text),
     }
 }
 
-fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
-    let rows: Vec<Placed> = rows::read()?.into_iter().filter(|p| only.is_empty() || only.contains(&p.row.id.as_str())).collect();
-    if let Some(id) = only.iter().find(|id| !rows.iter().any(|p| p.row.id == **id)) {
-        return Err(format!("{id} has no row in the register"));
-    }
-    let Measured { values, excused, calls, said } = measure(only)?;
-    let mut broken = 0;
-    let mut silent = 0;
-    let mut elsewhere = 0;
-    let mut first = Vec::new();
-    let mut not_yet = 0;
-    for placed in &rows {
-        let row = &placed.row;
-        let key = (row.id.clone(), row.quantity.clone());
-        let of_row = values.get(&key).map(Vec::as_slice).unwrap_or_default();
-        let excuse = excused.get(&key).map(String::as_str);
-        let line = |word: &str, text: &str| format!("{word}  {}, {}: {text}", row.id, row.quantity);
-        match verdict(placed, of_row, excuse) {
-            Verdict::Holds(text) => println!("{}", line("pass", &text)),
-            Verdict::FirstPass(text) => {
-                println!("{}", line("pass", &format!("{text}. For the first time")));
-                first.push(placed);
-            }
-            Verdict::NotYet(_) if of_row.is_empty() && row.state != State::Target => {
-                elsewhere += 1;
-                println!("{}", line("not here", excuse.unwrap_or("measured by a design script")));
-            }
-            Verdict::NotYet(text) => {
-                not_yet += 1;
-                // A test that ran and said nothing has failed on its way.
-                let mute = of_row.is_empty() && calls.iter().any(|c| c.is_about(row)) && runs_here(row, excuse);
-                silent += usize::from(mute);
-                if !only.is_empty() || !of_row.is_empty() || mute {
-                    println!("{}", line("not yet", if mute { MUTE } else { &text }));
-                }
-            }
-            Verdict::Broken(text) => {
-                broken += 1;
-                println!("{}", line("FAIL", &text));
-            }
+/// Sets every row to passing that passed for the first time, by what each machine found. One that any of them has seen fail
+/// stays as it is, or the next change would be refused for it. And a check that passes must still be measured somewhere.
+pub fn settle(results: &[&str]) -> Vec<String> {
+    let read = |path: &&str| serde_json::from_str(&files::read(path)?).map_err(|e| format!("{path}: {e}"));
+    let settled = || {
+        let machines: Vec<Vec<Found>> = results.iter().map(read).collect::<Result<_, String>>()?;
+        let lost = lost(&machines)?;
+        if lost.is_empty() { set_first_passes(&machines).map(|()| lost) } else { Ok(lost) }
+    };
+    settled().unwrap_or_else(|e: String| vec![e])
+}
+
+/// The rows that no machine could measure, though they are no targets. GitHub has no machine with a graphics card, so a row
+/// for one waits until there is another.
+fn lost(machines: &[Vec<Found>]) -> Result<Vec<String>, String> {
+    let is_held = |row: &Row| row.state != State::Target && !matches!(row.venue, Venue::DesignScript | Venue::GraphicsCard);
+    let rows = rows::read()?;
+    let lost = rows.iter().filter(|p| is_held(&p.row)).filter(|p| {
+        let said: Vec<&str> = verdicts(machines, p).collect();
+        !said.is_empty() && said.iter().all(|word| *word == NOT_HERE)
+    });
+    Ok(lost.map(|p| format!("{}: no machine measured it, and it is no target", p.name())).collect())
+}
+
+fn verdicts<'a>(machines: &'a [Vec<Found>], placed: &'a Placed) -> impl Iterator<Item = &'a str> {
+    machines.iter().flatten().filter(|f| f.id == placed.row.id && f.quantity == placed.row.quantity).map(|f| f.verdict.as_str())
+}
+
+fn set_first_passes(machines: &[Vec<Found>]) -> Result<(), String> {
+    for placed in &rows::read()? {
+        let said = |word: &str| verdicts(machines, placed).any(|v| v == word);
+        // What a design script measured, no test confirms.
+        let may = matches!(placed.row.state, State::Target | State::Miss) && placed.row.venue != Venue::DesignScript;
+        if may && said(FIRST) && !said(NOT_YET) && !said(BROKEN) {
+            set_passing(placed)?;
         }
     }
-    let unknown = values
-        .keys()
-        .chain(excused.keys())
-        .filter(|(id, quantity)| (only.is_empty() || only.contains(&id.as_str())) && !rows.iter().any(|p| (&p.row.id, &p.row.quantity) == (id, quantity)));
-    for (id, quantity) in unknown {
-        broken += 1;
-        println!("FAIL  {id}, {quantity}: a test names it, and it has no row in the register");
-    }
-    let first_passes = first.len();
-    println!("rows: {}, {broken} broken, {not_yet} targets not met yet, {first_passes} passed for the first time, {elsewhere} not measured here", rows.len());
-    if broken + silent > 0 || !only.is_empty() && not_yet > 0 {
-        eprintln!("{said}");
-    }
-    if settle {
-        first.iter().try_for_each(|p| set_passing(p))?;
-    } else if !first.is_empty() {
-        println!("To set them to passing, in a change of its own: cargo xtask conform --settle");
-    }
-    Ok(broken == 0)
+    Ok(())
 }
 
 fn verdict(placed: &Placed, values: &[f64], excuse: Option<&str>) -> Verdict {
@@ -118,16 +208,34 @@ struct Measured {
     excused: BTreeMap<(String, String), String>,
     /// What the tests report, or would if they came that far.
     calls: Vec<limits::Call>,
+    /// The same for the tests of another pace, which didn't run.
+    left_out: Vec<limits::Call>,
     /// What the tests printed.
     said: String,
 }
 
-/// Runs the test crates that report the wanted ids.
-fn measure(only: &[&str]) -> Result<Measured, String> {
-    let calls: Vec<limits::Call> = limits::reports()?.calls.into_iter().filter(|c| !c.excuse).collect();
+impl Measured {
+    /// Whether a test that ran is about a row. One that computes its quantity could be about every row of its id, so it
+    /// is about none that a test of another pace names in full.
+    fn runs(&self, placed: &Placed) -> bool {
+        let key = (placed.row.id.clone(), placed.row.quantity.clone());
+        let is_named = |calls: &[limits::Call]| calls.iter().any(|c| c.quantity.is_some() && c.is_about(&placed.row));
+        let said = self.values.contains_key(&key) || self.excused.contains_key(&key);
+        said || is_about(&self.calls, placed) && (is_named(&self.calls) || !is_named(&self.left_out))
+    }
+}
+
+/// Runs the test crates of that pace that report the wanted ids.
+fn measure(only: &[&str], pace: Pace) -> Result<Measured, String> {
+    let name = |folder: &str| format!("conformance-{folder}");
+    let slow: BTreeSet<String> = deps::read()?.into_iter().filter(|c| c.slow).map(|c| c.name).collect();
+    let runs = |c: &limits::Call| pace == Pace::All || (pace == Pace::Slow) == slow.contains(&name(folder(c)));
+    let (calls, left_out): (Vec<limits::Call>, Vec<limits::Call>) = limits::reports()?.calls.into_iter().filter(|c| !c.excuse).partition(runs);
     let wanted = calls.iter().filter(|c| only.is_empty() || only.contains(&c.id.as_str()));
-    let crates: BTreeSet<String> = wanted.filter_map(|c| c.file.split('/').nth(1)).map(|folder| format!("conformance-{folder}")).collect();
-    let mut found = Measured { calls, ..Measured::default() };
+    let crates: BTreeSet<String> = wanted.map(|c| name(folder(c))).collect();
+    // For the slow ones the others aren't left out. They have a run of their own.
+    let left_out = if pace == Pace::Quick { left_out } else { Vec::new() };
+    let mut found = Measured { calls, left_out, ..Measured::default() };
     if crates.is_empty() {
         return Ok(found);
     }
@@ -196,27 +304,29 @@ fn set_passing(placed: &Placed) -> Result<(), String> {
 
 /// The file with one row's state set to passing and everything else left as it was written.
 fn settled(text: &str, id: &str, quantity: &str) -> Option<String> {
-    const HEAD: &str = "[[check]]";
-    let mut parts: Vec<String> = text.split(HEAD).map(str::to_owned).collect();
-    let is = |part: &str| {
-        let rows = conformance_register::rows(&format!("{HEAD}{part}")).unwrap_or_default();
-        rows.first().is_some_and(|r| r.id == id && r.quantity == quantity)
-    };
-    let part = parts.iter_mut().skip(1).find(|p| is(p))?;
-    let key = |line: &str| line.split('=').next().unwrap_or_default().trim().to_owned();
-    let lines = part.split_inclusive('\n').filter(|l| key(l) != "error");
-    let mut done = false;
-    let new: String = lines
-        .map(|l| match key(l).as_str() {
-            "state" => {
-                done = true;
-                l.replacen("target", "passing", 1).replacen("miss", "passing", 1)
-            }
-            _ => l.to_owned(),
-        })
-        .collect();
-    *part = new;
-    done.then(|| parts.join(HEAD))
+    #[derive(Deserialize)]
+    struct File {
+        check: Vec<Place>,
+    }
+    #[derive(Deserialize)]
+    struct Place {
+        id: String,
+        quantity: String,
+        state: toml::Spanned<String>,
+        error: Option<toml::Spanned<f64>>,
+    }
+    let place = toml::from_str::<File>(text).ok()?.check.into_iter().find(|p| p.id == id && p.quantity == quantity)?;
+    let mut new = vec![(place.state.span(), "\"passing\"")];
+    // A passing row has no error, so its whole line goes.
+    if let Some(error) = place.error {
+        let start = text[..error.span().start].rfind('\n').map_or(0, |at| at + 1);
+        let end = text[error.span().end..].find('\n').map_or(text.len(), |at| error.span().end + at + 1);
+        new.push((start..end, ""));
+    }
+    new.sort_by_key(|(place, _)| std::cmp::Reverse(place.start));
+    let mut text = text.to_owned();
+    new.into_iter().for_each(|(place, words)| text.replace_range(place, words));
+    Some(text)
 }
 
 #[cfg(test)]
@@ -252,5 +362,24 @@ mod tests {
         let why = Some("no graphics driver");
         assert_eq!([kind("graphics card", &[], None), kind("graphics card", &[], why), kind("graphics card", &[1.0], None)], ["broken", "not here", "holds"]);
         assert_eq!([kind("component test", &[], why), kind("design script", &[], None), kind("design script", &[1.0], None)], ["broken", "not here", "broken"]);
+    }
+
+    #[test]
+    fn a_slow_test_hides_no_other() {
+        let call = |id: &str| limits::Call { file: "conformance/a/tests/a.rs".into(), line: 1, id: id.into(), quantity: None, excuse: false };
+        let row = |id: &str| {
+            let text = format!("[[check]]\nid='{id}'\nquantity='q'\nat_most=1\nunit=''\nsource='s'\nvenue='component test'\nstate='passing'");
+            Placed { file: "a.toml".into(), row: conformance_register::rows(&text).unwrap().remove(0) }
+        };
+        let named = |id: &str| limits::Call { quantity: Some("q".into()), ..call(id) };
+        let measured = Measured {
+            calls: vec![call("ABC-V2"), call("ABC-V3"), call("ABC-V5"), named("ABC-V6")],
+            left_out: vec![call("ABC-V1"), call("ABC-V2"), named("ABC-V5"), call("ABC-V6")],
+            ..Measured::default()
+        };
+        let words = |id: &str| judged(&[&row(id)], &measured, false).0.remove(0).verdict;
+        // Slow, in both kinds of package, quick, and in none. Then in both, and named in full by the slow or the quick one.
+        assert_eq!(["ABC-V1", "ABC-V2", "ABC-V3", "ABC-V4"].map(words), [NOT_HERE, BROKEN, BROKEN, BROKEN]);
+        assert_eq!(["ABC-V5", "ABC-V6"].map(words), [NOT_HERE, BROKEN]);
     }
 }

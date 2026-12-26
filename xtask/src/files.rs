@@ -60,10 +60,10 @@ pub fn git(words: &[&str]) -> Result<String, String> {
     String::from_utf8(out.stdout).map_err(|_| format!("git {}: the answer is not UTF-8", words.join(" ")))
 }
 
-/// The branch `main`, as it was last fetched.
+/// The branch `main`, as it was last fetched. By its full name, because a tag called `origin/main` would win over the short one.
 pub fn main() -> Result<&'static str, String> {
     let has = |branch: &&str| git(&["rev-parse", "--quiet", "--verify", branch]).is_ok();
-    ["origin/main", "main"].into_iter().find(has).ok_or("git: there is no branch main to compare with. Fetch it first".into())
+    ["refs/remotes/origin/main", "refs/heads/main"].into_iter().find(has).ok_or("git: there is no branch main to compare with. Fetch it first".into())
 }
 
 /// The commit of `main` that a commit grew from. For `HEAD` that means the present state: in a merge that isn't committed yet
