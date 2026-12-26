@@ -25,7 +25,12 @@ export function listen(game, canvas, lever, acts, touched) {
     } else if (!event.repeat) {
       const digit = /^Digit([1-9])$/.exec(event.code);
       if (digit) game.choose(Number(digit[1]) - 1);
-      acts[event.code]?.();
+      const act = acts[event.code];
+      if (act) {
+        // The browser has uses of its own for some keys, such as F3.
+        event.preventDefault();
+        act();
+      }
       down.add(event.code);
       walk();
     }

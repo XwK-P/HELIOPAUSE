@@ -14,12 +14,14 @@ heliopause [options]
   --take-c               the same, but never leave the observation point
   --save-frames FOLDER   with a take: save every picture at a fixed 30 a second, slowly, then quit
   --record FOLDER        with a take: play it live, save what is on the screen 30 times a second, then quit
+                         The folder of either may not hold another take
   --benchmark            run the benchmark (X-03), save the result, and quit
   --reduced-motion       a camera that stays put, and a short fade in place of the take's push
   --reduced-flash        brightness on the screen rises slowly, never at once
   --quick                coarse steam and shadows, for checks without a graphics card
   --out FOLDER           where results go, instead of Documents/HELIOPAUSE
   --seed N               another night: its gusts, flicker and instrument noise
+  --help                 this list
 ";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -30,6 +32,7 @@ pub enum TakeChoice {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Options {
+    pub help: bool,
     pub window: Option<[u32; 2]>,
     pub inside: Option<[u32; 2]>,
     pub shot: usize,
@@ -50,6 +53,7 @@ pub struct Options {
 impl Default for Options {
     fn default() -> Options {
         Options {
+            help: false,
             window: None,
             inside: None,
             shot: 0,
@@ -78,6 +82,7 @@ impl Options {
         while let Some(arg) = args.next() {
             let mut value = || args.next().ok_or(format!("{arg} needs a value"));
             match arg.as_str() {
+                "--help" | "-h" => o.help = true,
                 "--windowed" => o.window = o.window.or(Some(WINDOW)),
                 "--window" => o.window = Some(size(&value()?)?),
                 "--inside" => o.inside = Some(size(&value()?)?),
@@ -132,6 +137,7 @@ mod tests {
         let o = parse("--window 1280x720 --shot 3 --fire --silent").unwrap();
         assert_eq!((o.window, o.shot, o.fire, o.silent), (Some([1280, 720]), 2, true, true));
         assert_eq!(parse("--windowed").unwrap().window, Some(WINDOW));
+        assert!(parse("--help").unwrap().help && parse("-h").unwrap().help && !o.help);
         assert!(parse("--window 12").is_err());
         assert!(parse("--sideways").is_err());
         assert!(parse("--save-frames out").is_err());

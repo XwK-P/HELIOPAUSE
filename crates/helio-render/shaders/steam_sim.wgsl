@@ -158,7 +158,8 @@ fn boil(p: vec3f) -> vec4f {
     // Water in the trench flashes along its whole length.
     let q = vec2f(p.z / 3.2, (p.y - 1.0) / 2.0);
     let trench = exp(-dot(q, q)) * smoothstep(12.0, 20.0, p.x) * smoothstep(36.0, 24.0, p.x) * smoothstep(0.35, 0.7, bubble);
-    let spray = exp(-p.y * 2.2) * exp(-pow(p.z / 6.0, 2.0)) * smoothstep(4.0, 9.0, p.x) * smoothstep(40.0, 14.0, p.x)
+    let aside = p.z / 6.0;
+    let spray = exp(-p.y * 2.2) * exp(-aside * aside) * smoothstep(4.0, 9.0, p.x) * smoothstep(40.0, 14.0, p.x)
         * smoothstep(0.42, 0.7, noise3(vec3f(p.xz * 0.35, steam.time * 0.5)));
     let strength = min(steam.deluge, 1.2) * sqrt(steam.level);
     return vec4f(0.0, trench * 14.0, 0.0, trench * 1.6 + spray * 0.05) * strength;

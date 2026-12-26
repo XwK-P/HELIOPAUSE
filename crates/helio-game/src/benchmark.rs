@@ -1,7 +1,7 @@
 //! Runs the benchmark (experiment X-03): no waiting for the screen, a fixed picture size, every
 //! frame timed. Then says what came out, on screen and in two files.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -162,10 +162,23 @@ fn save(report: &Report, folder: Option<&str>) -> Result<PathBuf, String> {
     let text = folder.join("benchmark.txt");
     let write = || {
         std::fs::create_dir_all(&folder)?;
+        keep_earlier(&folder)?;
         std::fs::write(&text, report.text())?;
         std::fs::write(folder.join("benchmark.json"), report.json())
     };
     write().map(|()| text).map_err(|e| format!("The result could not be saved in {}: {e}", folder.display()))
+}
+
+/// The result that is there gets the next free number, so that two can be compared.
+fn keep_earlier(folder: &Path) -> std::io::Result<()> {
+    let numbered = |n: u32| ["txt", "json"].map(|kind| (folder.join(format!("benchmark.{kind}")), folder.join(format!("benchmark-{n}.{kind}"))));
+    let free = (1..).map(numbered).find(|pair| pair.iter().all(|(_, kept)| !kept.exists()));
+    for (last, kept) in free.into_iter().flatten() {
+        if last.exists() {
+            std::fs::rename(last, kept)?;
+        }
+    }
+    Ok(())
 }
 
 fn documents() -> Option<PathBuf> {
@@ -234,7 +247,24 @@ fn amount(text: &str) -> Option<u64> {
 
 #[cfg(test)]
 mod tests {
-    use super::amount;
+    use super::*;
+
+    #[test]
+    fn earlier_results_are_kept() {
+        let folder = std::env::temp_dir().join(format!("heliopause-benchmark-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        for run in ["first", "second", "third"] {
+            keep_earlier(&folder).unwrap();
+            for kind in ["txt", "json"] {
+                std::fs::write(folder.join(format!("benchmark.{kind}")), run).unwrap();
+            }
+        }
+        for kind in ["txt", "json"] {
+            let read = |name: &str| std::fs::read_to_string(folder.join(format!("{name}.{kind}"))).unwrap();
+            assert_eq!(["benchmark-1", "benchmark-2", "benchmark"].map(read), ["first", "second", "third"]);
+        }
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
 
     #[test]
     fn reads_amounts_of_memory() {

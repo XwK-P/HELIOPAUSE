@@ -15,7 +15,7 @@ Meters, y up, the origin on the ground under the nozzle. The jet points down, st
 | Part | Crates | Reads | Gives |
 |---|---|---|---|
 | Engine and stand | `sim-propulsion`, `helio-command`, `helio-core`, `helio-driver` | commands | `Seen` (the truth, for drawing and sound) and `View` (instrument readings) |
-| Geometry | `helio-shape` | a seed | 400,000 triangles in a tenth of a second |
+| Geometry | `helio-shape` | the layout, the engine's shape | 400,000 triangles in a tenth of a second |
 | Fire | `helio-render-plume`, then `passes/plume.rs` | the engine's `Plume` | the jet's light in a table, 10 light sources, the picture of the jet |
 | Steam | `passes/steam*.rs` | water flow, engine, wind | a wind tunnel of 1.2 million cells on the graphics card, 2 million at Recommended |
 | Picture | `helio-render` | `Seen`, a camera | one frame in a texture |

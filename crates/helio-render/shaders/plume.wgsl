@@ -77,24 +77,26 @@ fn lazy_flame(p: vec3f) -> Fire {
     let size = pow(frame.lazy, 1.0 / 3.0);
     let q = (p - frame.nozzle) / size;
     let r = length(q.xz);
-    // Below the lip it widens and tapers off, above it a ring climbs the outside of the bell.
+    // It is widest under the lip and tapers off downward. Above the lip it climbs the outside of the bell.
     let down = -q.y / 2.1;
     let up = q.y / 0.8;
     let reach = max(down, up);
     if reach >= 1.0 || r > 1.0 { return Fire(vec3f(0.0), 0.0); }
-    let below = r / mix(0.30, 0.80, smoothstep(0.0, 0.4, down) * (1.0 - 0.75 * smoothstep(0.45, 1.0, down)));
-    let bell = frame.nozzle_radius / size;
-    let above = abs(r - bell * 1.35 - 0.10 * q.y) / 0.20;
-    let from_edge = select(below, above, q.y > 0.0);
+    let wall = 1.1 * frame.nozzle_radius / size;
+    let lip = wall + 0.24;
+    let below = r / (mix(lip, max(lip, 0.80), smoothstep(0.0, 0.4, down)) * (1.0 - 0.75 * smoothstep(0.35, 1.0, down)));
+    let above = max(r - wall, 0.0) / 0.24;
+    let climbs = smoothstep(-0.15, 0.10, q.y);
+    let from_edge = mix(below, above, climbs);
     let t = frame.time;
     let turn = atan2(q.z, q.x);
     // Tongues of flame rise a meter or two a second, whatever the size of the fire.
     let sway = noise3(vec3f(q.x * 2.4, p.y * 1.5 - t * 1.6, q.z * 2.4 + 3.0));
     let lick = noise3(vec3f(q.x * 6.0 + sway * 2.0, p.y * 3.2 - t * 4.0, q.z * 6.0));
     let tongue = noise3(vec3f(cos(turn) * 2.6, t * 1.3 - p.y, sin(turn) * 2.6));
-    // The ring is whole where it leaves the lip and breaks into tongues higher up.
-    let whole = 0.7 * (1.0 - smoothstep(0.0, 0.35, up)) * step(0.0, q.y);
-    let body = 1.05 + whole - from_edge * from_edge - reach * reach * 0.9 + (sway - 0.5) * 1.7 + (lick - 0.5) * 1.1 + (tongue - 0.6) * 1.6 * smoothstep(0.0, 0.4, reach);
+    // It is whole where it curls around the lip and breaks into tongues higher up.
+    let whole = 0.5 * climbs * (1.0 - smoothstep(0.0, 0.35, up));
+    let body = 1.05 + whole - from_edge * from_edge - reach * reach * 0.9 + (sway - 0.5) * 1.7 + (lick - 0.5) * 1.1 + (tongue - 0.6) * mix(0.8, 1.6, climbs) * smoothstep(0.0, 0.4, reach);
     let heat = smoothstep(0.05, 0.9, body);
     if heat <= 0.0 { return Fire(vec3f(0.0), 0.0); }
     let tint = mix(vec3f(2.6, 0.63, 0.02), vec3f(1.95, 0.80, 0.08), heat);

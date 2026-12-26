@@ -348,7 +348,8 @@ fn ground(t: Spot) -> Surface {
     c = mix(c, vec3f(0.275, 0.225, 0.168) * (0.8 + 0.3 * middle), road * 0.75);
     c = mix(c, vec3f(0.20, 0.155, 0.112), rut * 0.6);
     // Swept and blackened by the exhaust beyond the trench.
-    let fan = exp(-pow(p.z / (2.6 + 0.24 * max(p.x - 18.0, 0.0)), 2.0)) * smoothstep(17.0, 20.0, p.x) * (1.0 - smoothstep(28.0, 62.0, p.x));
+    let aside = p.z / (2.6 + 0.24 * max(p.x - 18.0, 0.0));
+    let fan = exp(-aside * aside) * smoothstep(17.0, 20.0, p.x) * (1.0 - smoothstep(28.0, 62.0, p.x));
     let ray = layer(vec3f(p.z / max(p.x - 6.0, 4.0) * 40.0, 0.0, p.x * 0.05), 1.0, t.px * 2.0);
     c = mix(c, vec3f(0.055, 0.047, 0.042), clamp(fan * (0.35 + 0.8 * ray), 0.0, 1.0) * 0.85);
     s.albedo = c;

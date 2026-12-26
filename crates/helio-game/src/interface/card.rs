@@ -27,8 +27,10 @@ pub enum Act {
     Close,
 }
 
+const COPY: &str = "Copy the full result";
+
 pub fn build(commands: &mut Commands, fonts: &Fonts) {
-    let row = |row, size, alpha| (row, fonts.text("", size, alpha));
+    let row = |row, size, alpha| (row, fonts.lines("", size, alpha, Justify::Left));
     let card = Node {
         flex_direction: FlexDirection::Column,
         row_gap: px(12),
@@ -63,7 +65,7 @@ pub fn build(commands: &mut Commands, fonts: &Fonts) {
                 row(Row::Goals, 21.0, QUIET),
                 row(Row::Slowest, 21.0, QUIET),
                 row(Row::Saved, 17.0, QUIET),
-                (acts, children![(Act::Copy, fonts.text("Copy the full result", 22.0, CLEAR)), (Act::Close, fonts.text("Close", 22.0, CLEAR))]),
+                (acts, children![(Act::Copy, fonts.text(COPY, 22.0, CLEAR)), (Act::Close, fonts.text("Close", 22.0, CLEAR))]),
             ],
         )],
     ));
@@ -107,6 +109,9 @@ pub fn show(
     }
     if close {
         bench.outcome = None;
+        for (_, _, mut text) in acts.iter_mut().filter(|(act, ..)| **act == Act::Copy) {
+            text.0 = COPY.into();
+        }
     }
 }
 

@@ -1,6 +1,7 @@
 //! Where the cameras stand, and how they breathe.
 
 use glam::DVec3;
+use helio_shape::ground_height;
 
 /// Where the picture is taken from. Meters in the scene's frame, y up, engine axis at x = z = 0.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -106,6 +107,7 @@ impl Default for Rig {
     }
 }
 
+/// Over the ground, m.
 const LOWEST: f64 = 0.25;
 const FARTHEST: f64 = 1500.0;
 const FOV_RANGE: (f32, f32) = (0.03, 1.4);
@@ -178,7 +180,7 @@ impl Rig {
         }
         if let Stance::Free { position, .. } = &mut self.stance {
             *position = (*position + self.velocity * dt).clamp_length_max(FARTHEST);
-            position.y = position.y.max(LOWEST);
+            position.y = position.y.max(ground_height(position.x, position.z) + LOWEST);
         }
     }
 
@@ -249,10 +251,14 @@ mod tests {
 
     #[test]
     fn the_player_stays_above_ground_and_on_the_site() {
-        let mut rig = Rig::default();
-        for _ in 0..2000 {
-            let pose = rig.update(&Input { walk: [0.3, -1.0, 1.0], fast: true, ..Input::default() }, 1.0, 0.05);
-            assert!(pose.position.y >= LOWEST && pose.position.length() <= FARTHEST + 1.0);
+        for (shot, forward) in [(CLOSE, 1.0), (CLOSE, -1.0), (OBSERVATION, 1.0), (OBSERVATION, -1.0)] {
+            let mut rig = Rig::default();
+            rig.choose(shot);
+            for _ in 0..2000 {
+                let pose = rig.update(&Input { walk: [0.3, -1.0, forward], fast: true, ..Input::default() }, 1.0, 0.05);
+                let ground = ground_height(pose.position.x, pose.position.z);
+                assert!(pose.position.y >= ground + LOWEST - 1e-9 && pose.position.length() <= FARTHEST + 1.0);
+            }
         }
     }
 

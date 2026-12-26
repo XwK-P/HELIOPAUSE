@@ -8,6 +8,6 @@ Geometry made by code: plain arrays of points and triangles, no graphics. Today 
 
 **Rules**
 - `StandLayout` holds every position that two parts share. Drawing, steam and sound read it, so tell them before changing one.
-- The same seed gives the same stand on every machine: mathematics only through `helio-math`, `no_std`.
+- The same layout and engine shape give the same stand on every machine: mathematics only through `helio-math`, `no_std`.
 - `Mesh::reflected` counts the triangles at the front of the list that the wet ground mirrors. Small parts stay out of it.
 - No part hides the free jet from camera A (`tests/scene.rs`), and lamps give 20 to 50 lux where people work, but 18.5 on the lowest steps of the stair (`tests/light.rs`). From the bunker one looks out through a slit 0.10 m high (`tests/scene.rs`). Its glass isn't drawn.

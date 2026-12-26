@@ -113,6 +113,7 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
     light += s.diffuse / PI * steam_ambient(p, n);
     light += s.diffuse / PI * frame.sky_light * (0.5 + 0.5 * n.y);
     let glow = (exp2(a.w * 16.0) - 1.0) * 1000.0 * albedo;
-    let shown = (light + glow) * frame.exposure + mirror_light + indirect;
-    return vec4f(within_range(shown * through_air(distance(frame.camera, p))), 1.0);
+    // The mirrored picture has already lost light to the air all the way to the camera.
+    let shown = ((light + glow) * frame.exposure + indirect) * through_air(distance(frame.camera, p)) + mirror_light;
+    return vec4f(within_range(shown), 1.0);
 }

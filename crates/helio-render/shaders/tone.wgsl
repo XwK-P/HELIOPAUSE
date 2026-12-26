@@ -32,12 +32,11 @@ fn night_vision(c: vec3f, real: f32) -> vec3f {
 }
 
 // Each part of the retina adapts to the light that falls near it, so the eye reads a flame and the steel beside
-// it at once, where a camera must choose. `around` is the light of the wider neighborhood.
+// it at once, where a camera must choose. `around` is the light of the wider neighborhood: with that alone,
+// what is brighter than its neighbor stays so, and the bright spots of the jet keep their contrast.
 fn locally_adapted(c: vec3f, around: vec3f) -> vec3f {
     if frame.local_eye <= 0.0 { return c; }
-    let own = log2(luminance(c) / 0.18 + 1e-4);
-    let near = log2(luminance(around) / 0.18 + 1e-4);
-    let stops = mix(near, own, 0.5);
+    let stops = log2(luminance(around) / 0.18 + 1e-4);
     // It closes against glare far more than it opens for the dark.
     return c * exp2(-frame.local_eye * select(0.25 * stops, stops, stops > 0.0));
 }

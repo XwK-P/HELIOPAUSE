@@ -28,7 +28,7 @@ pub struct RecordingPlugin;
 
 impl Plugin for RecordingPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<Recording>().add_systems(Startup, clear).add_systems(Update, (record.after(DeskSystems), quit));
+        app.init_resource::<Recording>().add_systems(Update, (record.after(DeskSystems), quit));
     }
 }
 
@@ -45,19 +45,16 @@ pub struct Recording {
     sound: Vec<f32>,
 }
 
-/// Takes away the last take in the folder, or its pictures would fill the gaps of this one.
-fn clear(desk: Res<Desk>) {
-    let entries = desk.options.recorded().and_then(|folder| std::fs::read_dir(folder).ok());
-    for entry in entries.into_iter().flatten().flatten() {
-        if entry.file_name().to_str().is_some_and(is_ours)
-            && let Err(problem) = std::fs::remove_file(entry.path())
-        {
-            warn!("{}: {problem}", entry.path().display());
-        }
+/// A folder with pictures of another take would mix the two, and nothing there is ever written over.
+pub fn check(folder: &str) -> Result<(), String> {
+    let entries = std::fs::read_dir(folder).into_iter().flatten().flatten();
+    match entries.map(|e| e.file_name()).find(|name| name.to_str().is_some_and(would_write)) {
+        Some(name) => Err(format!("{folder} already holds {}. Name another folder for this take.", name.display())),
+        None => Ok(()),
     }
 }
 
-fn is_ours(name: &str) -> bool {
+fn would_write(name: &str) -> bool {
     name == SOUND || name.strip_suffix(".png").is_some_and(|n| n.len() == 4 && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
@@ -180,11 +177,18 @@ fn wav(path: &Path, samples: &[f32]) -> std::io::Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::is_ours;
+    use super::*;
 
     #[test]
-    fn only_an_older_take_is_cleared() {
-        assert!(is_ours("0123.png") && is_ours("sound.wav"));
-        assert!(!is_ours("photo.png") && !is_ours("12345.png") && !is_ours("0123.jpg") && !is_ours("other.wav"));
+    fn an_older_take_is_never_written_over() {
+        let folder = std::env::temp_dir().join(format!("heliopause-take-{}", std::process::id()));
+        let name = folder.to_str().unwrap();
+        assert_eq!(check(name), Ok(()));
+        for (file, taken) in [("photo.png", false), ("12345.png", false), ("0123.jpg", false), ("0123.png", true), ("sound.wav", true)] {
+            create_dir_all(&folder).unwrap();
+            std::fs::write(folder.join(file), "").unwrap();
+            assert_eq!(check(name).is_err(), taken, "{file}");
+            std::fs::remove_dir_all(&folder).unwrap();
+        }
     }
 }

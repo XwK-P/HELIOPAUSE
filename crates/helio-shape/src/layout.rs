@@ -15,6 +15,9 @@ pub struct StandLayout {
     pub trench_x: [f64; 2],
     pub trench_half_width: f64,
     pub trench_floor: f64,
+    /// Top of its walls at the near and the far end, on the side of the cameras (+z) and on the other. The first
+    /// is low, so that the exhaust stays in view.
+    pub trench_walls: [[f64; 2]; 2],
     /// Top of the engine deck.
     pub deck: f64,
     /// Half the tower's width.
@@ -38,6 +41,7 @@ impl Default for StandLayout {
             trench_x: [2.6, 16.0],
             trench_half_width: 2.2,
             trench_floor: -0.2,
+            trench_walls: [[0.27, 0.22], [1.45, 0.95]],
             deck: 9.0,
             tower_half: 3.4,
             tower_top: 18.0,

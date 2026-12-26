@@ -54,8 +54,8 @@ fn smooth_air(@builtin(global_invocation_id) id: vec3u) {
     for (var i = 0u; i < frame.emitter_count; i++) { color += frame.emitters[i].intensity; }
     color *= frame.haze * frame.exposure / max(luminance(color), 1e-6);
     let dir = view_ray((vec2f(pixel) + 0.5 + corner_of_block()) / vec2f(n));
-    let split = clamp(fire_split(frame.camera, dir), 0.0, span.x);
-    let front = stretch(frame.camera, dir, 0.0, split, span.y, textureLoad(part_front, pixel, 0).a);
+    let split = clamp(max(fire_split(frame.camera, dir), air_begins(dir)), 0.0, span.x);
+    let front = stretch(frame.camera, dir, min(air_begins(dir), split), split, span.y, textureLoad(part_front, pixel, 0).a);
     let back = stretch(frame.camera, dir, split, span.x, span.z, textureLoad(part_back, pixel, 0).a);
     textureStore(air_front, pixel, vec4f(within_range(color * (front * share.x)), 0.0));
     textureStore(air_back, pixel, vec4f(within_range(color * (back * share.y)), 0.0));

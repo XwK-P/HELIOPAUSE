@@ -161,7 +161,8 @@ fn part(m: ptr<function, March>, r: Ray, a: f32, b: f32, noise: vec4f) -> f32 {
 fn movement(r: Ray, uv: vec2f, t: f32) -> vec2f {
     let p = r.origin + r.dir * t;
     let v = billow_speed(p, textureSampleLevel(flow, linear_clamp, grid_uv(p), 0.0).xyz);
-    let q = frame.prev_view_proj * vec4f(p - v * frame.dt, 1.0);
+    // The steam takes no step longer than its own, and none while the game is paused.
+    let q = frame.prev_view_proj * vec4f(p - v * min(frame.dt, steam.dt), 1.0);
     return vec2f(q.x / q.w, -q.y / q.w) * 0.5 + 0.5 - uv + vec2f(frame.jitter.x, -frame.jitter.y) * 0.5;
 }
 
@@ -183,12 +184,12 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     let across = cross_box(frame.camera, dir);
     let footprint = length(view_ray(uv + vec2f(0.0, 1.0 / f32(n.y))) - dir);
     let ray = Ray(frame.camera, dir, across.x, across.y, footprint);
-    let split = clamp(fire_split(frame.camera, dir), 0.0, end);
+    let split = clamp(max(fire_split(frame.camera, dir), air_begins(dir)), 0.0, end);
     let noise = pixel_noise(id.xy);
     let first = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
 
     var front = March(first, vec3f(0.0), 1.0, 0.0, 0u);
-    let seen_front = part(&front, ray, 0.0, split, noise);
+    let seen_front = part(&front, ray, min(air_begins(dir), split), split, noise);
     var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, front.steps);
     var seen_back = seen_front;
     if front.open > 0.012 { seen_back = part(&back, ray, split, end, noise.yzwx); }

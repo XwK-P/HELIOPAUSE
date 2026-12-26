@@ -21,12 +21,20 @@ use options::Options;
 
 fn main() -> AppExit {
     let options = match Options::parse(std::env::args().skip(1)) {
+        Ok(options) if options.help => {
+            print!("{}", options::HELP);
+            return AppExit::Success;
+        }
         Ok(options) => options,
         Err(problem) => {
             eprintln!("{problem}\n\n{}", options::HELP);
             return AppExit::error();
         }
     };
+    if let Some(Err(problem)) = options.recorded().map(recording::check) {
+        eprintln!("{problem}");
+        return AppExit::error();
+    }
     let mut app = App::new();
     // Drawing on the thread that reads input takes a frame of delay out, and there is little for a
     // second thread to do.

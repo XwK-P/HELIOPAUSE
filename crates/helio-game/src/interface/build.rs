@@ -141,7 +141,7 @@ fn caption(commands: &mut Commands, fonts: &Fonts) {
             CaptionWords,
             words,
             BackgroundColor(BACKING),
-            children![(Line::Speaker, fonts.text("", 18.0, QUIET)), (Line::Caption, fonts.lines("", 34.0, CLEAR))]
+            children![(Line::Speaker, fonts.text("", 18.0, QUIET)), (Line::Caption, fonts.lines("", 34.0, CLEAR, Justify::Center))]
         )],
     ));
 }

@@ -8,7 +8,6 @@ use helio_shape::StandLayout;
 
 use super::steam_grid::{SteamGrid, cell_count};
 
-const WALL_HEIGHT: f64 = 1.5;
 const WALL_THICKNESS: f64 = 0.35;
 /// How far the bucket reaches behind the point the jet hits.
 const BUCKET_REACH: f64 = 1.6;
@@ -23,7 +22,9 @@ fn is_solid(l: &StandLayout, [x, y, z]: [f64; 3], width: f64) -> bool {
     }
     let from_wall = z.abs() - l.trench_half_width;
     if from_wall >= 0.0 {
-        return y < WALL_HEIGHT && from_wall < WALL_THICKNESS.max(width);
+        let [near, far] = l.trench_walls[(z < 0.0) as usize];
+        let along = (x / l.trench_x[1]).max(0.0);
+        return y < near + (far - near) * along && from_wall < WALL_THICKNESS.max(width);
     }
     // The bucket's curved plate turns the jet from down to +x.
     let turn = iy + 0.6;
@@ -113,7 +114,9 @@ mod tests {
         let find = |gates: &Gates, p: [f64; 3]| -> usize {
             gates.at(std::array::from_fn(|a| (0..gates.size[a]).find(|i| grid.along(a, f64::from(i + 1) / f64::from(gates.size[a])) > p[a]).unwrap()))
         };
-        assert!(fine.solid[find(&fine, [8.0, 0.8, 2.3])], "the wall");
+        assert!(fine.solid[find(&fine, [8.0, 0.8, -2.3])], "the wall behind");
+        assert!(fine.solid[find(&fine, [8.0, 0.1, 2.3])], "the wall before the cameras");
+        assert!(!fine.solid[find(&fine, [8.0, 0.8, 2.3])], "the air above it");
         assert!(!fine.solid[find(&fine, [8.0, 0.8, 0.0])], "the trench");
         let coarse = fine.coarser();
         let flow = coarse.open[find(&coarse, [8.0, 0.4, 0.2])];

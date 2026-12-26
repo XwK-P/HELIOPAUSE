@@ -16,7 +16,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 command -v cargo >/dev/null || stop "Rust is missing. Get it from https://rustup.rs, then start this again."
 
 # The first build takes some minutes, later ones less than one.
-cargo build --locked --profile play --package helio-game
+cargo build --locked --profile play --target-dir target --package helio-game
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 app=target/HELIOPAUSE.app

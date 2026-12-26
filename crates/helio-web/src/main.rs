@@ -25,7 +25,10 @@ fn main() -> ExitCode {
 
 fn build(folder: &Path) -> Result<(), String> {
     let bindgen = bindgen()?;
-    show("cargo", &["build", "--locked", "--profile", "web", "--target", "wasm32-unknown-unknown", "--package", "helio-web", "--lib"])?;
+    show(
+        "cargo",
+        &["build", "--locked", "--profile", "web", "--target", "wasm32-unknown-unknown", "--target-dir", "target", "--package", "helio-web", "--lib"],
+    )?;
     // Files of the same names are written over; whatever else is in the folder stays.
     fs::create_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
     let out = folder.to_str().ok_or("the folder's name isn't text")?;

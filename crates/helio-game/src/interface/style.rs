@@ -38,8 +38,8 @@ impl Fonts {
     }
 
     /// Text that goes on in a new line where the window ends.
-    pub fn lines(&self, text: &str, size: f32, alpha: f32) -> impl Bundle + use<> {
-        styled(&self.text, text, size, alpha, 0.0, TextLayout::justify(Justify::Center))
+    pub fn lines(&self, text: &str, size: f32, alpha: f32, justify: Justify) -> impl Bundle + use<> {
+        styled(&self.text, text, size, alpha, 0.0, TextLayout::justify(justify))
     }
 
     pub fn title(&self, text: &str, size: f32, alpha: f32) -> impl Bundle + use<> {
