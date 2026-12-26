@@ -109,7 +109,8 @@ impl Steam {
             billows: super::steam_noise::billows(gpu, quality.noise),
         };
         let clamp = linear_clamp(gpu);
-        let shared_binds = [Bind::Uniform(&fields.uniform), Bind::Sampler(&clamp), Bind::Storage(&fields.axes)];
+        let gates = gpu.buffer_with("steam gates", bytemuck::cast_slice(&super::steam_solid::gates(&grid, layout)), BufferUsages::STORAGE);
+        let shared_binds = [Bind::Uniform(&fields.uniform), Bind::Sampler(&clamp), Bind::Storage(&fields.axes), Bind::Storage(&gates)];
         let shared_layout = gpu.layout("steam", ShaderStages::COMPUTE, &shared_binds);
         let shared = gpu.bind("steam", &shared_layout, &shared_binds);
 
@@ -137,7 +138,7 @@ impl Steam {
             carry: task(&moving, "carry", half, &[Some(read(&fields.flow)), Some(read(&fields.drift[0])), Some(read(&fields.drift[1])), Some(write(&carried[0])), Some(write(&carried[1]))]),
             thickest: task(&moving, "thickest", quarter, &[Some(read(&fields.flow)), None, None, Some(write(&rough))]),
             widen: task(&moving, "widen", quarter, &[None, None, None, Some(write(&fields.cover)), None, Some(read(&rough))]),
-            solver: Solver::new(gpu, &grid, &fields, &pressure, &source),
+            solver: Solver::new(gpu, &grid, &fields, [&pressure, &source, &gates]),
             quality,
             state,
             fields,
@@ -215,9 +216,9 @@ impl Steam {
 }
 
 impl Solver {
-    fn new(gpu: &Gpu, grid: &SteamGrid, fields: &SteamFields, pressure: &Buffer, source: &Buffer) -> Solver {
+    fn new(gpu: &Gpu, grid: &SteamGrid, fields: &SteamFields, [pressure, source, gates]: [&Buffer; 3]) -> Solver {
         let module = gpu.shader("steam_solve");
-        let binds = [Bind::Uniform(&fields.uniform), Bind::Storage(&fields.axes), Bind::StorageRw(pressure), Bind::StorageRw(source)];
+        let binds = [Bind::Uniform(&fields.uniform), Bind::Storage(&fields.axes), Bind::StorageRw(pressure), Bind::StorageRw(source), Bind::Storage(gates)];
         let shared_layout = gpu.layout("steam solver", ShaderStages::COMPUTE, &binds);
         let levels = level_table(&grid.levels());
         let buffers: Vec<_> = levels.iter().map(|l| gpu.uniform("steam level", l)).collect();

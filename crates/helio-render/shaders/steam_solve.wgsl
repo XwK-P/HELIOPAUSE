@@ -1,7 +1,7 @@
 // Finds the pressure that keeps the air from piling up: one multigrid cycle per step,
 // starting from the last step's pressure. Every level lives in the same two buffers.
 //!include steam_grid
-//!include steam_solid
+//!include steam_gates
 
 struct Level {
     size: vec3u,
@@ -17,27 +17,23 @@ struct Level {
 @group(0) @binding(1) var<storage, read> axes: array<vec4f>;
 @group(0) @binding(2) var<storage, read_write> pressure: array<f32>;
 @group(0) @binding(3) var<storage, read_write> source: array<f32>;
+@group(0) @binding(4) var<storage, read> gates: array<u32>;
 @group(1) @binding(0) var<uniform> level: Level;
 
 fn index(id: vec3u) -> u32 { return level.base + id.x + level.size.x * (id.y + level.size.y * id.z); }
 
-struct Stencil { low: vec3f, high: vec3f }
+struct Stencil { low: vec3f, high: vec3f, walls: bool }
 
 fn stencil(id: vec3u) -> Stencil {
     let x = axes[level.axes + id.x];
     let y = axes[level.axes + level.size.x + id.y];
     let z = axes[level.axes + level.size.x + level.size.y + id.z];
-    var s = Stencil(vec3f(x.z, y.z, z.z), vec3f(x.w, y.w, z.w));
+    var s = Stencil(vec3f(x.z, y.z, z.z), vec3f(x.w, y.w, z.w), false);
     let p = vec3f(x.x, y.x, z.x);
     let h = vec3f(x.y, y.y, z.y);
-    if near_solids(p, h) || id.y < 2u {
-        if is_solid(p, h) { return Stencil(vec3f(0.0), vec3f(0.0)); }
-        for (var a = 0; a < 3; a++) {
-            var d = vec3f(0.0);
-            d[a] = h[a];
-            if is_solid(p - d, h) { s.low[a] = 0.0; }
-            if is_solid(p + d, h) { s.high[a] = 0.0; }
-        }
+    if near_solids(p, h) {
+        let f = faces(index(id), level.size.x, level.size.x * level.size.y);
+        s = Stencil(s.low * f.low, s.high * f.high, true);
     }
     return s;
 }
@@ -65,7 +61,7 @@ fn relax(half_id: vec3u, color: u32) {
     let s = stencil(id);
     let w = weight(s);
     let i = index(id);
-    if w <= 0.0 { pressure[i] = 0.0; return; }
+    if w <= 1e-9 { pressure[i] = 0.0; return; }
     pressure[i] = (pull(id, s) - source[i]) / w;
 }
 
@@ -78,7 +74,7 @@ fn relax_black(@builtin(global_invocation_id) id: vec3u) { relax(id, 1u); }
 fn left_over(id: vec3u) -> f32 {
     let s = stencil(id);
     let w = weight(s);
-    if w <= 0.0 { return 0.0; }
+    if w <= 1e-9 { return 0.0; }
     let i = index(id);
     return source[i] - (pull(id, s) - w * pressure[i]);
 }
@@ -108,8 +104,10 @@ fn coarse_pressure(at: vec3i) -> f32 {
 fn add_correction(@builtin(global_invocation_id) id: vec3u) {
     if any(id >= level.size) { return; }
     let s = stencil(id);
-    if weight(s) <= 0.0 { return; }
+    if weight(s) <= 1e-9 { return; }
     let near = vec3i(id / 2u);
+    // Beside a wall only the cell's own parent counts: the others may lie behind it.
+    if s.walls { pressure[index(id)] += coarse_pressure(near); return; }
     let side = vec3i(id & vec3u(1u)) * 2 - 1;
     var sum = 0.0;
     for (var k = 0; k < 8; k++) {

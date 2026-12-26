@@ -52,7 +52,8 @@ pub struct SteamGrid {
 
 impl SteamGrid {
     pub fn new(cells: [u32; 3], layout: &StandLayout) -> SteamGrid {
-        let ground = layout.trench_floor.min(0.0) as f32;
+        // The trench is hardly deeper than the ground, so the box starts at the ground.
+        let ground = 0.0;
         let exit = v3(layout.bucket_exit);
         let center = Vec3::new(exit.x + 1.0, ground, exit.z);
         let stretch = Vec3::new(16.0, 8.0, 9.0);
