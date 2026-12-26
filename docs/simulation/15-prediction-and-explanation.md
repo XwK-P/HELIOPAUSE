@@ -95,7 +95,7 @@ At half a length, a well-tested relative cuts the starting spread to 55% of a fr
 | Heat-shield conductivity | 10 | 15 | 25 | 35 | 3 |
 | Strength over allowable, mean 1.09 | 2.0 | same | same | same | 2.9 |
 | Heat into the chamber wall, on $h_g$ of PRP-M6 | 5 | 10 | 15 | 25 | 3 |
-| Tone index $S$ of PRP-M10 | 10 | 15 | 20 | 30 | 3 |
+| Tone index $S$ of PRP-M10 | 8 | 15 | 20 | 30 | 3 |
 | Injector pressure drop | none | none | none | none | 5 |
 | Pump efficiency | none | none | none | none | 1 |
 | Mixture trim | none | none | none | none | 1.5 |
@@ -111,7 +111,7 @@ Mass growth is drawn once per design, so weighing one unit teaches something abo
 
 **Launch-day conditions** join the uncertain inputs under their own names, and their spread is measured instead of believed once sensors read them: oxygen temperature 0.7 K, fuel temperature 5 K and tank pressure 2% ([PRP-M8](02-propulsion.md)), air density and wind ([AER-M1 and AER-M5](04-aerodynamics-atmospheres-entry.md)).
 
-**Heat and tone.** Wall and coolant temperatures teach the agency about the heat. No instrument reads the tone index, so its band narrows only with the status of the family.
+**Heat and tone.** Wall and coolant temperatures teach the agency about the heat. No instrument reads the tone index, so its band narrows only with the status of the family. That is why a flown family starts at 8%.
 
 **Every other channel** gets its band from the Tuned coefficients behind it, which its own document lists. They join this table when the first vehicle that shows the channel is built. A channel with no named parameter shows its value with the note "no prediction band yet", never a band of zero width.
 
