@@ -417,7 +417,7 @@ NOSE = ecl(5.1, 255.7)
 SHAPE = {"TS": (79.8, .15, .035, .20), "HP": (109.3, .35, .075, .23)}
 
 
-TAIL = math.exp(1.645 * .4)                             # 90% range of the tail factor: divide and multiply by this
+TAIL = math.exp(2.576 * .4)                             # 99% range of the tail factor: divide and multiply by this
 
 
 def boundary(k, u, T=1.):
@@ -736,7 +736,7 @@ for i in WIN:
     a, b, c = BY[("A", i)], BY[("B", i)], BY[("C", i)]
     print(f"  | {cal(DEP[i])[:7]} | {low[i]:.0f} | {DLA[b['k']]:+.0f} | {b['off']:.0f} | {b['HP']:.0f} | {b['y']:.0f} | {int(b['cross'])} | {PV(b['y']):.0f} | {a['y']:.0f} | {int(a['cross'])} | {units(PP, 4, a['y'])} | "
           f"{best_rate(P_EIRP, P_F, 63.3, 20., a['HP'], P_EB)[0]:.1f} | {c['y']:.0f} |")
-print(f"  the tail windows' crossings for tail factors {1 / TAIL:.2f}, 1 and {TAIL:.2f} (90% of the estimate in document 14), paths fixed: heliopause au, years, calendar year, supply W, units for 200 W (Voyager class) or 60 W (Pioneer class)")
+print(f"  the tail windows' crossings for tail factors {1 / TAIL:.2f}, 1 and {TAIL:.2f} (99% of the estimate in document 14), paths fixed: heliopause au, years, calendar year, supply W, units for 200 W (Voyager class) or 60 W (Pioneer class)")
 for tag, nm, f, n, need in (("B", "Voyager", PV, 3, 200.), ("A", "Pioneer", PP, 4, 60.), ("C", "fast", PV, 3, 200.)):
     for i in WIN:
         q = BY[(tag, i)]

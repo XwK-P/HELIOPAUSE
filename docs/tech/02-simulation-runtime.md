@@ -149,7 +149,7 @@ Foundations section 6 sets the order inside a 10 ms step. Contact runs ten times
 
 ## 11. Campaign, bases and certified tables
 
-- **Interplanetary cruise** is integrated as in Coast, to a looser tolerance.
+- **Interplanetary cruise** is integrated as in Coast, to the same tolerance of 1 mm per step (ORB-M4).
 - **Low closed orbits** become averaged elements plus a nominal angle along the orbit, good enough to draw but not to find encounters. On return to Coast that angle becomes the true one. A maneuver that depends on it sets a lead time covering its first phasing burn.
 - **Background satellites**, up to thousands, follow closed formulas that cost almost nothing. A satellite is background because of what it is and what it has been told to do, never because nobody is looking at it. Selecting one shows its estimated position and changes nothing. It becomes a full craft when a logged command gives it a task, or when the simulation predicts that something will pass close.
 - **Bases, depots and parked craft** are ledgers. Each store has an amount and a rate, so the time it runs out, fills or crosses a reserve is solved directly.

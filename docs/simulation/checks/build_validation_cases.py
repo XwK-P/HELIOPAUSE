@@ -21,26 +21,26 @@ COLUMNS = ["id", "row", "quantity", "expected", "tolerance", "unit", "source", "
 # When a build must first pass each case. "x to y" is a range of numbers or letters. A case with a
 # letter goes with its number unless the letter is listed itself.
 MILESTONES = {
-    "probe": "ORB-V1, ORB-V3, ORB-V11, ORB-V18, ORB-V24, ESC-T3",
+    "probe": "ORB-V1, ORB-V3, ORB-V11, ORB-V18, ORB-V24, ORB-V38, ESC-T3",
     "stand": "FIR-V1 to V20, PRP-V1 to V8, PRP-V12, PRP-V15, PRP-V22 to V40, STR-V8, FLR-V1, FLR-V2, FLR-V4, "
              "FLR-V8, PRE-V1, PRE-V2, PRE-V4 to V7, PRE-V9, PRE-V13 to V16, PRE-V19, PRE-V20, THP-V26",
-    "seat": "SUB-V1 to V9, ORB-V1c, ORB-V2, ORB-V27, ORB-V33, ORB-V37, PRP-V10, PRP-V11, STR-V3, STR-V4, "
+    "seat": "SUB-V1 to V9, ORB-V1c, ORB-V2, ORB-V27, ORB-V33, ORB-V37, ORB-V39 to V41, PRP-V10, PRP-V11, STR-V3, STR-V4, "
             "STR-V14, STR-V20, STR-V27, STR-V29, AER-V1, AER-V6 to V8, AER-V11, AER-V12, AER-V15, AER-V42 to V44, "
-            "SRF-V12, SRF-V19, SRF-V20, GNC-V1, GNC-V2, GNC-V13, THP-V1, THP-V2, THP-V17a, THP-V25, CRW-V5 to V8, CRW-V10, "
+            "SRF-V12, SRF-V19, SRF-V20, GNC-V1, GNC-V2, GNC-V13, THP-V1, THP-V2, THP-V17a, THP-V25, THP-V27, THP-V28, CRW-V5 to V8, CRW-V10, "
             "CRW-V20, FLR-V5, FLR-V10, FLR-F1, PRE-V8, PRE-V10, PRE-V11, PRE-V17, PRE-V21, PRE-V23, WLD-T2",
     "handover": "PRE-V12, MBR-V11",
-    "orbit": "ORB-V4, ORB-V5, ORB-V16, ORB-V17, ORB-V19, ORB-V29, ORB-V34, ORB-V35, PRP-V16, PRP-V18, PRP-V19, "
+    "orbit": "ORB-V4, ORB-V5, ORB-V16, ORB-V17, ORB-V19, ORB-V29, ORB-V34, ORB-V35, ORB-V43, ORB-V44, PRP-V16, PRP-V18, PRP-V19, "
              "PRP-V21, STR-V1, STR-V2, STR-V9, STR-V10, STR-V12, STR-V13, STR-V15, STR-V21 to V23, STR-V26, "
              "STR-V28, AER-V2, AER-V3, AER-V9, AER-V17, AER-V20, AER-V31, AER-V32, AER-V35, AER-V39, "
              "SRF-V17, GNC-V4 to V8, GNC-V11, GNC-V16a, GNC-V18, GNC-V26 to V28, GNC-V31, THP-V3, THP-V4, "
              "THP-V8, THP-V15, THP-V17b, THP-V18, THP-V19, THP-V23, CRW-V1 to V4, CRW-V9, CRW-V15, CRW-V16, "
-             "CRW-V19, SWX-V1, FLR-V9, FLR-V20, FLR-V21, FLR-V23, FLR-V24, PRE-V18, PRE-V22, WLD-V1 to V3, "
+             "CRW-V19, SWX-V1, FLR-V9, FLR-V20, FLR-V21, FLR-V23, FLR-V24, PRE-V18, PRE-V22, WLD-V1 to V3, WLD-V17, "
              "MBR-V1 to V3, APO-V1",
-    "release 1": "ORB-V6 to V10, ORB-V12, ORB-V22, ORB-V23, ORB-V30 to V32, ORB-V36, PRP-V9, PRP-V17, STR-V5, "
+    "release 1": "ORB-V6 to V10, ORB-V12, ORB-V22, ORB-V23, ORB-V30 to V32, ORB-V36, ORB-V42, PRP-V9, PRP-V17, STR-V5, "
                  "STR-V11, STR-V25, AER-V4, AER-V5, AER-V13, AER-V16, AER-V21, AER-V33, AER-V36, AER-V40, "
                  "AER-V41, GNC-V3, GNC-V15, GNC-V16, GNC-V20, GNC-V29, GNC-V30, THP-V9, THP-V12, SWX-V2 to V14, "
                  "SWX-V16 to V23, FLR-V3, FLR-V6, FLR-V7, FLR-V11, FLR-V14, FLR-V17, FLR-V22, FLR-V25 to V27, "
-                 "FLR-F2, FLR-F3, FLR-F5, FLR-F6, PRE-V3, WLD-V4, WLD-V7, WLD-V9, WLD-V10, WLD-V12, WLD-V14, "
+                 "FLR-F2, FLR-F3, FLR-F5, FLR-F6, PRE-V3, WLD-V4, WLD-V7, WLD-V9, WLD-V10, WLD-V12, WLD-V14, WLD-V16, WLD-V18, WLD-V19, "
                  "WLD-T1, WLD-T3, IND-V9, ESC-V1 to V9, ESC-T1, ESC-T2, ESC-T4, APO-V2, APO-V3",
     "later": "ORB-V13, ORB-V14, ORB-V20, ORB-V21, ORB-V25, ORB-V26, ORB-V28, ADV-V1 to V20, PRP-V13, PRP-V14, "
              "PRP-V20, STR-V6, STR-V7, STR-V16 to V19, STR-V24, AER-V10, AER-V18, AER-V19, AER-V22 to V30, "
@@ -48,7 +48,7 @@ MILESTONES = {
              "GNC-V14, GNC-V17, GNC-V19, GNC-V21 to V25, GNC-V32, GNC-V33, THP-V5 to V7, THP-V10, THP-V11, "
              "THP-V12b, THP-V13, THP-V14, THP-V16, THP-V20 to V22, THP-V24, CRW-V11 to V14, CRW-V17, CRW-V18, "
              "SWX-V15, FLR-V12, FLR-V13, FLR-V15, FLR-V16, FLR-V18, FLR-V19, FLR-V28, FLR-F4, WLD-V5, WLD-V6, "
-             "WLD-V8, WLD-V11, WLD-V13, WLD-V15, WLD-T4, WLD-T5, IND-V1 to V8, IND-V10 to V25, MBR-V4 to V10, "
+             "WLD-V8, WLD-V11, WLD-V13, WLD-V15, WLD-T4, WLD-T5, IND-V1 to V8, IND-V10 to V26, MBR-V4 to V10, "
              "APO-V4 to V8",
 }
 PREFIX = {"01": "ORB", "02": "PRP", "03": "STR", "04": "AER", "05": "GNC", "06": "THP", "07": "CRW",

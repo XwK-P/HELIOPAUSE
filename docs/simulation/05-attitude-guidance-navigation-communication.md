@@ -416,9 +416,10 @@ The filter accepts these measurements. The defaults are replaced by the values o
 
 | Sensor | Row $\mathbf h$ picks out | Default noise, 1 σ | Works when |
 |---|---|---|---|
-| Star tracker, 1 Hz | Attitude, 3 axes | 5″ across the view, 30″ about it | Turning slower than 2°/s, no Sun or lit body within 25° |
+| Star tracker, 1 Hz | Attitude, 3 axes | 5″ across the view, 30″ about it | Turning slower than 2°/s, no Sun or lit body within 25°, fewer than 1,000 protons above 30 MeV per cm² per second (F34) |
 | Sun or horizon sensor, 1 Hz | Attitude, 2 axes | 0.1° | Sunlit, or within 5 radii of the body |
 | Satellite navigation, 1 Hz | Position and velocity | 1.5 m and 0.05 m/s up to 3,000 km altitude, then growing with distance squared from Earth's center | Earth, with a clear antenna. At lunar distance this gives about 2.5 km, once per 10 minutes. |
+| Air-data probe, 10 Hz | Dynamic pressure; airspeed, once air density is known; angle of attack | 1% of dynamic pressure, at least 20 Pa, and 0.25° | In air, below 60 km. Higher up, dynamic pressure is worked out from the accelerometers, the mass and the drag coefficient. |
 | Radar altimeter, 1 Hz | Height along the vertical | 1% of height, at least 0.1 m | Below 12 km, tilt under 45° |
 | Landing radar, 1 Hz | Velocity, 3 axes | 0.5% of speed, at least 0.05 m/s | Below 7 km. Apollo 11's plan took its first altitude update at 11.9 km and velocity at 6.9 km [20]. |
 | Docking lidar, 10 Hz | Relative position and angles | 0.5% of range, at least 5 mm, 0.1° | Within 5 km of a cooperative target |
@@ -566,11 +567,11 @@ Delegated flight jobs run every model here as Live does. A flight advanced from 
 
 | Packet | Read | Written |
 |---|---|---|
-| ENV | Gravity gradient, Sun direction, magnetic field, activity indices, flare X-ray flux, scintillation index, air data, dust optical depth, blackout loss | |
+| ENV | Gravity gradient, Sun direction, magnetic field, activity indices, flare X-ray flux, proton intensity above 30 MeV, scintillation index, air data, dust optical depth, blackout loss | |
 | MASS | Everything | |
 | FORCE | All sources, for torque; normal-force slope by segment, for the stability panel | Thruster on-times (02 returns the force) |
 | LOAD | Limits on body rate and on dynamic pressure times angle of attack | |
-| GROUND | Terrain height for radar and laser sensors, contact state | |
+| GROUND | Terrain height for radar and laser sensors, contact state, optical depth of raised dust along a line of sight | |
 | CREW | Performance factor for manual tasks and supervision | |
 | POWER | Bus state | Wheels, gyros, radios, computers |
 | HEAT | | Actuator, transmitter and dissipation heat |
@@ -607,10 +608,10 @@ Everything here uses fixed iteration counts. The functions needed from the share
 
 | Quantity | Limit | What 10 does with it |
 |---|---|---|
-| `thruster_pulses` per jet | Rated cycle count from 02 | Valve leak or stuck-closed risk |
+| `pulses` per jet | Rated cycle count from 02 | Valve leak or stuck-closed risk |
 | `gimbal_travel` (rad, summed) | Rated travel | Actuator wear |
 | `gimbal_saturation_time` at $\delta_{max}$ | 0.5 s in atmosphere | Loss-of-control warning |
-| `wheel_revolutions` and `wheel_zero_crossings` | Rated life | Bearing friction, then seizure |
+| `wheel_revolutions` | Rated life | Bearing friction, then seizure |
 | `cmg_bearing_load` = $h_0\dot\delta$ (N m) | Rated torque | Spin-bearing failure, as on the Station's CMG 1 (unconfirmed detail) |
 | `momentum_fraction` | 1.0 | Loss of attitude control event |
 | `body_rate` | Limit from 03 at the outermost part, 07 for crew | Structural or crew load |

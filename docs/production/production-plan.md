@@ -132,7 +132,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 ### Groundwork: 26 packages, about 25 allowances
 
-The code workspace is merged. The repository is public. Five threads are open: the night engine, the simulation documents, the test rules, the art, audio and interface direction, and the campaign design. The campaign can wait if the usage runs short. Only the crew document needs it, and nothing before orbit and return does.
+The code workspace is merged. The repository is public. The art, audio and interface direction is merged. Four threads are open: the night engine, the simulation documents, the test rules and the campaign design. The campaign can wait if the usage runs short. Only the crew document needs it, and nothing before orbit and return does.
 
 Then, in this order:
 

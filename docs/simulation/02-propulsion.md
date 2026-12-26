@@ -600,7 +600,7 @@ with heat capacity $\kappa$ = 3.6 kJ/K per MW of rated power (Tuned). At power $
 
 **Decay heat** uses the ten groups of [document 06](06-thermal-and-power.md) (THP-M16), one state each, so any sequence of burns is covered. The groups follow the standard curve within 6% for runs from 1 minute to 30 years. Thirty minutes at rated power leave 3.2% of it 10 s after shutdown, 0.16% after one hour and 0.003% after a day. Cooldown also removes the core's stored heat, so cooldown hydrogen is 2.4% of what the burn used if radiators take over at 0.1% of rated power, which happens after 92 minutes, and 4.1% if hydrogen carries a full day. For a 10-minute burn the shares are 3.8% and 7.3%. It leaves at about 1,500 K with $I$ near 640 s, a small, long thrust that the maneuver planner must include.
 
-**Life.** Fuel erodes and cracks. Damage $D$ grows by $dt/L$ with $L=1 \text{h}\cdot e^{-(T_{ch}-2550 \text{K})/60 \text{K}}$, at most 10 h, and by 1/60 per start (Tuned). Document 08 owns the dose from the spent engine. It receives $P_f$, $P_d$, position and direction of the core, shield layers and cone, and the share of fission products lost with eroded fuel, $0.01D$ (Tuned).
+**Life.** Fuel erodes and cracks. Damage $D$ grows by $dt/L$ with $L=1 \text{h}\cdot e^{-(T_{ch}-2550 \text{K})/60 \text{K}}$, at most 10 h, and by 1/60 per start (Tuned). Document 08 owns the dose from the spent engine. It receives the powers $P_0P_f$ and $P_0P_d$ in watts, position and direction of the core, shield layers and cone, and the share of fission products lost with eroded fuel, $0.01D$ (Tuned).
 
 ### PRP-M20 Electric thrusters
 
@@ -986,11 +986,12 @@ Measured levels agree within 4 dB out to 12 km (section 8). Farther out, wind an
 | ENV | outside pressure and composition, gravity | |
 | MASS | slosh amplitude | mass, position and flow of each propellant |
 | FORCE | base pressure (04) | thrust vector and application point per engine, side load, vane forces, vent and pulse impulses |
-| PLUME | | per engine, below |
+| PLUME | exhaust of the drives of document 12 | per engine, below |
 | HEAT | heat into each tank zone | heat from engine walls, nuclear core and power processors |
 | POWER | bus voltage and available power | demand of pumps, thrusters, valves, heaters |
 | FLUID | | mass, temperature and pressure of every tank zone, and all flows |
 | LOAD | acceleration along each tank | chamber, manifold and tank pressures, oscillation amplitude and frequency |
+| DOSE | | of a nuclear engine: fission and decay power in watts, position and axis of the core, shield layers and cone, share of fission products lost |
 | HEALTH | the true copy: efficiency and valve faults | damage $D$, starts used, exposures, and the quantities in section 7 |
 
 **The PLUME packet** carries, per engine, with values for the worked engine of PRP-M21 at mainstage:

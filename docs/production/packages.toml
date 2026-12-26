@@ -601,7 +601,7 @@ title = "Fly a bare probe to 120 AU"
 lane = "core"
 who = "builder"
 size = "L"
-what = "Maths, units, time, frames, planet positions, the coasting integrator, the World, the scheduler and the headless program (X-05, core half). Starts from the small versions the night engine left. From then on it flies every night. The Long Shot will depend on it for a whole campaign."
+what = "Maths, units, time, frames, planet positions refitted from JPL's DE440, the coasting integrator, the World, the scheduler and the headless program (X-05, core half). Starts from the small versions the night engine left. From then on it flies every night. The Long Shot will depend on it for a whole campaign."
 needs = ["ground/test-rules", "ground/simulation-docs", "ground/probe-tests", "ground/night-engine"]
 owns = [
   "crates/helio-math", "crates/helio-units", "crates/helio-time", "crates/helio-frames",
@@ -768,7 +768,7 @@ title = "Settle numbers for the Stand"
 lane = "data"
 who = "simulation team"
 size = "M"
-what = "Find or compute what the documents still mark unconfirmed for a fixed engine: combustion tables, propellant properties, cooling limits, the tank alloy, and sensor fault rates. Start from the notes in /mnt/project-files/production/simulation-inputs.md."
+what = "Fetch or compute the tables that document 13, section 6, lists for the Stand: property curves of peroxide and kerosene, and the combustion tables, liquid oxygen with 75% alcohol first. Settle what the documents still mark unconfirmed for a fixed engine. The notes in /mnt/project-files/production/simulation-inputs.md say what that was."
 needs = ["ground/validation-plan"]
 owns = ["docs/simulation", "oracles/stand"]
 
@@ -1133,7 +1133,7 @@ lane = "data"
 who = "simulation team"
 size = "M"
 early = "documents"
-what = "Mercury-Redstone figures, wind profiles, capsule drag ratios, parachute and heat-shield values, landing injury limits, blast data, a period gyro platform and an abort motor. Start from the notes in /mnt/project-files/production/simulation-inputs.md."
+what = "The tables that document 13, section 6, lists for the Seat, except the elevation of Earth (seat/earth-data) and the fault signatures (seat/failures). Surface properties of materials (THP-Q7) and monthly temperatures of the launch site. Also Mercury-Redstone figures, wind profiles, capsule drag ratios, parachute and heat-shield values, blast data, a period gyro platform and an abort motor, where the documents still mark them unconfirmed. Start from the notes in /mnt/project-files/production/simulation-inputs.md."
 needs = ["stand/inputs"]
 owns = ["docs/simulation", "oracles/seat"]
 
@@ -1778,7 +1778,7 @@ lane = "data"
 who = "simulation team"
 size = "M"
 early = "documents"
-what = "Upper-air density, cooling and radiator values, period batteries and solar cells, 1950s tracking accuracy and turbine gas data. For the Long Shot proof also generator data, radio thresholds and data rates, antenna dates and the lowest transmitter power. Start from the notes in /mnt/project-files/production/simulation-inputs.md."
+what = "The tables that document 13, section 6, lists for orbit and return. The record of solar and magnetic activity stays out of the repository until a lawyer has read its terms. Also upper-air density, cooling and radiator values, 1950s tracking accuracy and turbine gas data. For the Long Shot proof also generator data, radio thresholds and data rates, antenna dates and the lowest transmitter power. Start from the notes in /mnt/project-files/production/simulation-inputs.md."
 needs = ["seat/inputs"]
 owns = ["docs/simulation", "oracles/orbit"]
 
@@ -2275,7 +2275,7 @@ lane = "data"
 who = "simulation team"
 size = "L"
 early = "documents"
-what = "Belt and cutoff tables, Jupiter's moons, planetary air and gravity data, and solid grain tables. Start from the notes in /mnt/project-files/production/simulation-inputs.md."
+what = "The tables that document 13, section 6, lists for release 1: moons of Jupiter and Saturn, gravity fields, radiation belts and cosmic rays, debris, and 20,000 sampled atmospheres. The belt data stay out of the repository until a lawyer has read their terms. Also check values from JPL Horizons, solid grain tables, and monthly temperatures for each of the three launch sites, because our general formula is 10 K or more too cold in winter in northern Europe and on the Alaskan coast. Start from the notes in /mnt/project-files/production/simulation-inputs.md."
 needs = ["orbit/inputs"]
 owns = ["docs/simulation", "oracles/release"]
 
