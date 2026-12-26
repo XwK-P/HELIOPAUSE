@@ -1,6 +1,7 @@
 //! Reference data too large for Git: downloaded by name, and trusted only if the checksum is right.
 //!
-//! A `fetch.toml` in `oracles/` or `corpus/` lists files. Each is kept in a folder `data/` beside it, which Git ignores.
+//! A `fetch.toml` in `oracles/` or `corpus/` lists files. Each is kept in a folder `data/` beside it, which Git ignores, and once
+//! more in a store outside the repository, for the next clean clone.
 //!
 //! ```toml
 //! [[file]]
@@ -21,6 +22,7 @@ use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
 use crate::files;
+use crate::store::{self, Store};
 
 const PLACES: [&str; 2] = ["oracles", "corpus"];
 const REPOSITORY: &str = "XwK-P/HELIOPAUSE";
@@ -49,7 +51,7 @@ impl Placed {
     }
 }
 
-/// Downloads every file that isn't here yet, in the lists below `only` or in all.
+/// Brings every file that isn't here yet, in the lists below `only` or in all.
 pub fn run(only: Option<&str>) -> bool {
     let all = match read() {
         Ok((all, problems)) if problems.is_empty() => all,
@@ -60,7 +62,13 @@ pub fn run(only: Option<&str>) -> bool {
     if let Some(top) = only.filter(|_| wanted.is_empty()) {
         return crate::report(&[format!("{top}: no fetch.toml here or below")]);
     }
-    let failed = wanted.into_iter().filter(|p| !fetch(p)).count();
+    let store = match Store::open() {
+        Ok(store) => store,
+        Err(e) => return crate::report(&[e]),
+    };
+    store.sweep();
+    wanted.iter().filter_map(|p| Path::new(&p.list).parent()).for_each(|beside| store::sweep(&beside.join("data")));
+    let failed = wanted.into_iter().filter(|p| !fetch(p, &store)).count();
     failed == 0
 }
 
@@ -106,10 +114,11 @@ fn faults(w: &Wanted) -> Vec<&'static str> {
     found
 }
 
-fn fetch(placed: &Placed) -> bool {
+fn fetch(placed: &Placed, store: &Store) -> bool {
     let (w, path) = (&placed.wanted, placed.path());
-    if right(&path, w).is_ok() {
+    if right(Path::new(&path), w).is_ok() {
         println!("have  {path}");
+        store.keep(&path, &w.sha256, |kept| right(kept, w).is_ok());
         return true;
     }
     if let Some(folder) = Path::new(&path).parent()
@@ -118,14 +127,34 @@ fn fetch(placed: &Placed) -> bool {
         return crate::report(&[format!("{path}: {e}")]);
     }
     // Under its own name a file is always whole and right.
-    let part = format!("{path}.part");
-    let mut problems = Vec::new();
-    for address in &w.from {
-        let done = download(address, &part).and_then(|()| right(&part, w)).and_then(|()| fs::rename(&part, &path).map_err(|e| e.to_string()));
+    let part = store::aside(Path::new(&path));
+    let place = |came: Result<(), String>| {
+        let done = came.and_then(|()| right(&part, w)).and_then(|()| fs::rename(&part, &path).map_err(|e| e.to_string()));
         let _ = fs::remove_file(&part);
-        match done {
+        done
+    };
+    let mut problems = Vec::new();
+    if let Some(kept) = store.holds(&w.sha256) {
+        match place(store::copy(&kept, &part).map_err(|e| e.to_string())) {
             Ok(()) => {
+                println!("kept  {path}, from {}", kept.display());
+                return true;
+            }
+            // Only a wrong file leaves the store. A full disk or a wrong list says nothing against it.
+            Err(_) if fingerprint(&kept).is_ok_and(|(_, sum)| sum != w.sha256) => {
+                println!("note  {}: is spoiled. So {path} is fetched again", kept.display());
+                let _ = fs::remove_file(&kept);
+            }
+            Err(e) => problems.push(format!("{path}: from {}: {e}", kept.display())),
+        }
+    }
+    for address in &w.from {
+        match place(download(address, &part.to_string_lossy())) {
+            Ok(()) => {
+                // One dead address out of two shows nowhere else.
+                problems.iter().for_each(|p| println!("note  {p}"));
                 println!("got   {path}, {:.1} MB", w.bytes as f64 / 1e6);
+                store.keep(&path, &w.sha256, |kept| right(kept, w).is_ok());
                 return true;
             }
             Err(e) => problems.push(format!("{path}: {address}: {e}")),
@@ -134,23 +163,29 @@ fn fetch(placed: &Placed) -> bool {
     crate::report(&problems)
 }
 
-fn right(path: &str, w: &Wanted) -> Result<(), String> {
-    let mut file = File::open(path).map_err(|e| e.to_string())?;
-    let length = file.metadata().map_err(|e| e.to_string())?.len();
+fn right(path: &Path, w: &Wanted) -> Result<(), String> {
+    let (length, sum) = fingerprint(path).map_err(|e| e.to_string())?;
     if length != w.bytes {
         return Err(format!("{length} bytes instead of {}", w.bytes));
     }
-    let (mut hash, mut block) = (Sha256::new(), vec![0; 1 << 20]);
+    if sum == w.sha256 { Ok(()) } else { Err(format!("its SHA-256 is {sum} instead of {}", w.sha256)) }
+}
+
+/// The length and the SHA-256 of a file.
+fn fingerprint(path: &Path) -> io::Result<(u64, String)> {
+    let mut file = File::open(path)?;
+    let (mut hash, mut block, mut length) = (Sha256::new(), vec![0; 1 << 20], 0);
     loop {
         match file.read(&mut block) {
-            Ok(0) => break,
-            Ok(n) => hash.update(&block[..n]),
+            Ok(0) => return Ok((length, crate::hex(&hash.finalize()))),
+            Ok(n) => {
+                hash.update(&block[..n]);
+                length += n as u64;
+            }
             Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
-            Err(e) => return Err(e.to_string()),
+            Err(e) => return Err(e),
         }
     }
-    let sum = crate::hex(&hash.finalize());
-    if sum == w.sha256 { Ok(()) } else { Err(format!("its SHA-256 is {sum} instead of {}", w.sha256)) }
 }
 
 fn download(address: &str, to: &str) -> Result<(), String> {
@@ -181,6 +216,8 @@ fn said(command: &mut Command, name: &str) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    use std::path::PathBuf;
+
     use super::*;
 
     fn wanted(from: &str) -> Wanted {
@@ -205,11 +242,92 @@ mod tests {
         for (source, text, arrives) in [("good", "right", true), ("bad", "wrong", false), ("long", "right!", false)] {
             fs::write(at(source), text).unwrap();
             let placed = Placed { list: at(&format!("{source}-list/fetch.toml")), wanted: wanted(&format!("file://{}", at(source))) };
-            assert_eq!(fetch(&placed), arrives, "{source}");
+            let store = Store::at(&folder.join(format!("{source}-store")));
+            assert_eq!(fetch(&placed, &store), arrives, "{source}");
             assert_eq!(Path::new(&placed.path()).exists(), arrives, "{source}");
-            assert!(!Path::new(&format!("{}.part", placed.path())).exists());
-            assert_eq!(fetch(&placed), arrives, "{source} again");
+            let parts = fs::read_dir(Path::new(&placed.path()).parent().unwrap()).unwrap().filter(|f| f.as_ref().unwrap().file_name() != "a.txt");
+            assert_eq!(parts.count(), 0, "{source}");
+            assert_eq!(fetch(&placed, &store), arrives, "{source} again");
+            assert_eq!(store.holds(&placed.wanted.sha256).is_some(), arrives, "{source} in the store");
         }
         fs::remove_dir_all(&folder).unwrap();
+    }
+
+    /// Some clones, one store and one address that has the file or not.
+    struct Desk {
+        folder: PathBuf,
+        store: Store,
+        kept: PathBuf,
+    }
+
+    impl Desk {
+        fn new(name: &str) -> Desk {
+            let folder = std::env::temp_dir().join(format!("xtask-store-{name}-{}", std::process::id()));
+            fs::create_dir_all(&folder).unwrap();
+            Desk { store: Store::at(&folder.join("store")), kept: folder.join("store").join(crate::fingerprint(b"right")), folder }
+        }
+
+        fn publish(&self, there: bool) {
+            let source = self.folder.join("source");
+            if there { fs::write(source, "right").unwrap() } else { fs::remove_file(source).unwrap() }
+        }
+
+        fn clone(&self, name: &str) -> Placed {
+            let source = format!("file://{}/source", self.folder.display());
+            Placed { list: format!("{}/{name}/fetch.toml", self.folder.display()), wanted: wanted(&source) }
+        }
+
+        fn holds_the_right_one(&self) -> bool {
+            fs::read(&self.kept).is_ok_and(|text| text == b"right")
+        }
+    }
+
+    impl Drop for Desk {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.folder);
+        }
+    }
+
+    #[test]
+    fn a_file_fetched_once_needs_no_address() {
+        let desk = Desk::new("once");
+        desk.publish(true);
+        assert!(fetch(&desk.clone("first"), &desk.store));
+        desk.publish(false);
+        assert!(fetch(&desk.clone("second"), &desk.store));
+        assert_eq!(fs::read(desk.clone("second").path()).unwrap(), b"right");
+        // What a clone has already is kept too, also in place of one that was spoiled.
+        for left in [None, Some(""), Some("wrong")] {
+            fs::remove_file(&desk.kept).unwrap();
+            left.iter().for_each(|text| fs::write(&desk.kept, text).unwrap());
+            assert!(fetch(&desk.clone("second"), &desk.store) && desk.holds_the_right_one());
+        }
+    }
+
+    #[test]
+    fn a_spoiled_file_never_passes_and_only_a_spoiled_one_leaves_the_store() {
+        let desk = Desk::new("spoiled");
+        desk.publish(true);
+        assert!(fetch(&desk.clone("first"), &desk.store));
+        desk.publish(false);
+        // A wrong list, and a clone that has no place for the file.
+        let mut wrong = desk.clone("second");
+        wrong.wanted.bytes = 6;
+        fs::create_dir_all(desk.clone("third").path()).unwrap();
+        assert!(!fetch(&wrong, &desk.store) && !fetch(&desk.clone("third"), &desk.store) && desk.holds_the_right_one());
+        for spoiled in ["wrong", "short", ""] {
+            fs::write(&desk.kept, spoiled).unwrap();
+            assert!(!fetch(&desk.clone("fourth"), &desk.store) && !Path::new(&desk.clone("fourth").path()).exists(), "{spoiled}");
+        }
+        fs::write(&desk.kept, "wrong").unwrap();
+        desk.publish(true);
+        assert!(fetch(&desk.clone("fourth"), &desk.store) && desk.holds_the_right_one());
+    }
+
+    #[test]
+    fn a_store_that_cannot_be_written_costs_only_the_next_download() {
+        let desk = Desk::new("closed");
+        desk.publish(true);
+        assert!(fetch(&desk.clone("first"), &Store::at(&desk.folder.join("source"))));
     }
 }
