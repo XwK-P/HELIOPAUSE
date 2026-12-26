@@ -24,7 +24,7 @@ origin   = "measured-data"               # measured-data, procedural-code, human
 use      = "terrain"
 evidence = "https://dataspace.copernicus.eu/..."  # where the terms can be read, or how we made it
 notice   = "..."                         # the text the license wants shown, or "none"
-sha256   = "..."                         # needed unless the class is ours
+sha256   = "..."                         # needed for files whose class is not ours
 conditions = "..."                       # optional: on passing it on and on work made from it
 made_with  = "voice.tool-name"           # needed for generated files: the id of the tool's own entry
 ```

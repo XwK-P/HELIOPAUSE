@@ -1,6 +1,8 @@
 //! Tests in `conformance/` measure and never judge (conformance/register/README.md). This reads their code.
 
 use std::collections::HashMap;
+use std::fs;
+use std::io::Read;
 
 use proc_macro2::{Span, TokenStream, TokenTree};
 use syn::punctuated::Punctuated;
@@ -19,6 +21,7 @@ const KEYS: [&str; 7] = ["within", "within_percent", "within_factor", "tolerance
 const SCRIPTS: [&str; 9] = ["py", "sh", "js", "ts", "lua", "rb", "pl", "ps1", "bat"];
 /// The same comparisons, written as calls.
 const COMPARING: [&str; 5] = ["lt", "le", "gt", "ge", "partial_cmp"];
+const EQUAL: [&str; 2] = ["eq", "ne"];
 const CUTTING: [&str; 3] = ["min", "max", "clamp"];
 
 pub fn check() -> Vec<String> {
@@ -59,11 +62,17 @@ pub fn reports() -> Result<Reports, String> {
         match files::extension(&path) {
             "rs" => all.add(&path, &files::read(&path)?),
             "toml" => all.problems.extend(keys(&path, &files::read(&path)?)),
-            e if SCRIPTS.contains(&e) => all.problems.push(format!("{path}: tests are written in Rust, so that their limits can be found")),
+            e if SCRIPTS.contains(&e) || is_script(&path) => all.problems.push(format!("{path}: tests are written in Rust, so that their limits can be found")),
             _ => {}
         }
     }
     Ok(all)
+}
+
+/// Whether a file says which program runs it.
+fn is_script(path: &str) -> bool {
+    let mut start = [0; 2];
+    fs::File::open(path).and_then(|mut f| f.read_exact(&mut start)).is_ok() && &start == b"#!"
 }
 
 fn keys(path: &str, text: &str) -> Vec<String> {
@@ -102,8 +111,9 @@ impl Reports {
 /// What a name in a test file stands for.
 #[derive(Clone, Copy, PartialEq)]
 enum Meaning {
-    /// A number written out.
-    Constant,
+    /// A number written out, whole or with a decimal point.
+    Whole,
+    Decimal,
     Range,
     /// Anything else, or two different things.
     Other,
@@ -114,21 +124,27 @@ struct Names(HashMap<String, Meaning>);
 
 impl Names {
     fn add(&mut self, name: &syn::Ident, value: Option<&Expr>) {
-        let meaning = match value {
-            Some(value) if constant(value) => Meaning::Constant,
-            Some(value) if matches!(bare(value), Expr::Range(_)) => Meaning::Range,
-            _ => Meaning::Other,
-        };
+        let meaning = value.map_or(Meaning::Other, |v| self.meaning(v));
         self.0.entry(name.to_string()).and_modify(|m| *m = if *m == meaning { meaning } else { Meaning::Other }).or_insert(meaning);
     }
 
-    fn mean(&self, e: &Expr, meaning: Meaning) -> bool {
-        matches!(bare(e), Expr::Path(p) if p.path.get_ident().is_some_and(|i| self.0.get(&i.to_string()) == Some(&meaning)))
+    /// What an expression is, here or where its name comes from.
+    fn meaning(&self, e: &Expr) -> Meaning {
+        match bare(e) {
+            Expr::Range(_) => Meaning::Range,
+            Expr::Path(p) => p.path.get_ident().and_then(|i| self.0.get(&i.to_string())).copied().unwrap_or(Meaning::Other),
+            e if !constant(e) => Meaning::Other,
+            e if decimal(e) => Meaning::Decimal,
+            _ => Meaning::Whole,
+        }
     }
 
-    /// Whether an expression is a number written out, here or where its name comes from.
     fn constant(&self, e: &Expr) -> bool {
-        constant(e) || self.mean(e, Meaning::Constant)
+        matches!(self.meaning(e), Meaning::Whole | Meaning::Decimal)
+    }
+
+    fn any_decimal<'e>(&self, all: impl IntoIterator<Item = &'e Expr>) -> bool {
+        all.into_iter().any(|e| self.meaning(e) == Meaning::Decimal)
     }
 }
 
@@ -195,14 +211,9 @@ impl Reader<'_> {
 
 impl<'ast> Visit<'ast> for Reader<'_> {
     fn visit_expr_binary(&mut self, e: &'ast ExprBinary) {
-        let decimal = |e: &Expr| match literal(e) {
-            Some(Lit::Float(_)) => true,
-            Some(Lit::Int(n)) => n.suffix().starts_with('f'),
-            _ => false,
-        };
         match e.op {
             BinOp::Lt(_) | BinOp::Le(_) | BinOp::Gt(_) | BinOp::Ge(_) => self.refuse_unless_told(e.span(), "this compares sizes"),
-            BinOp::Eq(_) | BinOp::Ne(_) if decimal(&e.left) || decimal(&e.right) => self.refuse_unless_told(e.span(), "this compares with a number"),
+            BinOp::Eq(_) | BinOp::Ne(_) if self.names.any_decimal([&*e.left, &*e.right]) => self.refuse_unless_told(e.span(), "this compares with a number"),
             _ => {}
         }
         visit::visit_expr_binary(self, e);
@@ -210,9 +221,11 @@ impl<'ast> Visit<'ast> for Reader<'_> {
 
     fn visit_expr_method_call(&mut self, e: &'ast ExprMethodCall) {
         let name = e.method.to_string();
-        let range = matches!(bare(&e.receiver), Expr::Range(_)) || self.names.mean(&e.receiver, Meaning::Range);
+        let range = matches!(bare(&e.receiver), Expr::Range(_)) || self.names.meaning(&e.receiver) == Meaning::Range;
         if COMPARING.contains(&name.as_str()) || name == "contains" && range {
             self.refuse_unless_told(e.span(), "this compares sizes");
+        } else if EQUAL.contains(&name.as_str()) && self.names.any_decimal(e.args.iter().chain([&*e.receiver])) {
+            self.refuse_unless_told(e.span(), "this compares with a number");
         } else if CUTTING.contains(&name.as_str()) && e.args.iter().chain([&*e.receiver]).any(|a| self.names.constant(a)) {
             self.refuse_unless_told(e.span(), "this cuts a value off at a number");
         }
@@ -228,6 +241,8 @@ impl<'ast> Visit<'ast> for Reader<'_> {
                 self.report(e);
             } else if CUTTING.contains(&name.as_str()) && e.args.iter().any(|a| self.names.constant(a)) {
                 self.refuse_unless_told(e.span(), "this cuts a value off at a number");
+            } else if EQUAL.contains(&name.as_str()) && self.names.any_decimal(&e.args) {
+                self.refuse_unless_told(e.span(), "this compares with a number");
             } else if COMPARING.contains(&name.as_str()) {
                 self.refuse_unless_told(e.span(), "this compares sizes");
             }
@@ -349,6 +364,17 @@ fn constant(e: &Expr) -> bool {
     }
 }
 
+/// Whether a constant expression has a number with a decimal point in it, or one of that type.
+fn decimal(e: &Expr) -> bool {
+    match bare(e) {
+        Expr::Binary(e) => decimal(&e.left) || decimal(&e.right),
+        Expr::Unary(e) => decimal(&e.expr),
+        Expr::Cast(e) => matches!(&*e.ty, syn::Type::Path(t) if t.path.is_ident("f64") || t.path.is_ident("f32")) || decimal(&e.expr),
+        Expr::Lit(e) => matches!(&e.lit, Lit::Float(_)) || matches!(&e.lit, Lit::Int(n) if n.suffix().starts_with('f')),
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -384,6 +410,9 @@ mod tests {
             "macro_rules! m { ($a:expr) => { assert!($a) } }",
             "let v = 0.0; report(\"ABC-V1\", \"q\", v);",
             "const MOST: f64 = 3.0; report(\"ABC-V1\", \"q\", e.min(MOST));",
+            "let a = 0.0; let b = a; report(\"ABC-V1\", \"q\", b);",
+            "const HALF: f64 = 0.5; let ok = e == HALF;",
+            "let ok = e.eq(&0.5);",
             "let r = 0.0..1.0; let ok = r.contains(&e);",
             "let e = (\"// not a limit: no\", a < b);",
         ] {
