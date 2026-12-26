@@ -42,32 +42,35 @@ struct List {
     view: Vec<View>,
 }
 
+/// The views in the order of their moments.
 fn list() -> List {
-    toml::from_str(include_str!("../views.toml")).expect("views.toml has the form of the list")
+    let mut list: List = toml::from_str(include_str!("../views.toml")).expect("views.toml has the form of the list");
+    list.view.sort_by_key(|view| steps(view.time));
+    list
 }
 
-/// In the order of their moments.
 pub fn views() -> Vec<View> {
     list().view
 }
 
+fn steps(time: f64) -> i64 {
+    (time / STEP).round() as i64 // not a limit: the times in the list are whole steps
+}
+
 /// Draws all of them in one simulated test of the engine, and hands each over with the seconds that its last picture took.
-///
-/// # Panics
-/// If the list goes back in time.
 pub fn draw(studio: &Studio, mut each: impl FnMut(&View, Picture, f64)) {
     let list = list();
     let mut firing = Firing::planned(list.firing);
     let mut stage = studio.night_stand(SIZE, None);
-    let mut now = list.view.first().map_or(0.0, |v| v.time) - 2.0;
+    let mut last = None;
     for view in &list.view {
-        let steps = ((view.time - now) / STEP).round() as i64;
-        assert!(steps >= 0, "{}: the views are listed in the order of their times", view.name);
-        for left in (0..steps).rev() {
-            firing.go_to(view.time - left as f64 * STEP);
+        // The scene gets two seconds before the first view.
+        let done = last.unwrap_or_else(|| steps(view.time) - 20);
+        for step in done..steps(view.time) {
+            firing.go_to((step + 1) as f64 * STEP);
             stage.advance(&firing.seen(), STEP);
         }
-        now = view.time;
+        last = Some(steps(view.time));
         stage.renderer.exposure = view.exposure.map_or(Exposure::Settled(0.0), Exposure::Fixed);
         let camera = camera(view.position, view.target, view.view);
         let mut took = 0.0;

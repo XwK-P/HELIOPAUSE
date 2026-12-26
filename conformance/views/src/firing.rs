@@ -22,7 +22,8 @@ impl Firing {
 
     /// Moves on to `time`, which must not go backward.
     pub fn go_to(&mut self, time: f64) {
-        self.runner.advance(SimTime::from_millis(((time + COMMAND) * 1000.0).round() as i64));
+        let ms = ((time + COMMAND) * 1000.0).round() as i64; // not a limit: the clock counts whole milliseconds
+        self.runner.advance(SimTime::from_millis(ms));
     }
 
     /// What there is to see and hear now.

@@ -60,9 +60,9 @@ fn file(folder: &Path, view: &str) -> std::path::PathBuf {
 
 fn compare(folder: &Path) -> Result<(), String> {
     let goldens = Path::new(GOLDENS);
-    let read = |at: &Path| fs::read_to_string(at.join(DRIVER)).unwrap_or_default();
+    let read = |at: &Path| fs::read_to_string(at.join(DRIVER)).unwrap_or_else(|_| "one nobody noted".into());
     if read(goldens) != read(folder) {
-        println!("note: the approved pictures were drawn by another driver, {}", read(goldens).trim());
+        println!("note: the approved pictures were drawn by another driver: {}", read(goldens).trim());
     }
     for view in views() {
         let new = Picture::load(&file(folder, &view.name))?;

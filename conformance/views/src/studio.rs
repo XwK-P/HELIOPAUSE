@@ -107,7 +107,7 @@ fn half(bits: u16) -> f32 {
     let (exponent, fraction) = (i32::from(bits >> 10 & 31), f32::from(bits & 1023) / 1024.0);
     sign * match exponent {
         0 => fraction * 2f32.powi(-14),
-        31 if fraction == 0.0 => f32::INFINITY,
+        31 if bits & 1023 == 0 => f32::INFINITY,
         31 => f32::NAN,
         e => (1.0 + fraction) * 2f32.powi(e - 15),
     }

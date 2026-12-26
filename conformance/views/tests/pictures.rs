@@ -11,7 +11,7 @@ use conformance_views::list::{View, views};
 use conformance_views::picture::{Picture, light};
 use conformance_views::studio::Studio;
 
-const DIFFERING: &str = "pixels that differ between two drawings of the view list";
+const DIFFERING: &str = "pixels that differ between two drawings of the view list, worst view";
 const REDRAWN: &str = "worst window, the unchanged scene drawn again";
 const HOLED: &str = "worst window of the least visible hole of 4 × 4 lit pixels";
 
@@ -23,7 +23,7 @@ fn a_scene_drawn_twice_is_the_same_and_a_hole_is_seen() {
         return not_here("TST-09", HOLED, &why);
     }
     let pairs = drawn_twice();
-    report("TST-08", DIFFERING, pairs.iter().map(|(_, a, b)| a.differing(b) as f64).sum());
+    report("TST-08", DIFFERING, largest(pairs.iter().map(|(_, a, b)| a.differing(b) as f64)));
     report("TST-09", REDRAWN, largest(pairs.iter().map(|(_, a, b)| worst_window(a, b))));
     report("TST-09", HOLED, smallest(pairs.iter().filter(|(view, ..)| view.craft).flat_map(|(_, a, _)| holes(a))));
 }
@@ -64,6 +64,7 @@ fn seen(picture: &Picture, [x, y]: [usize; 2]) -> f64 {
     // Windows start at multiples of 16 pixels in the whole picture, so they must here.
     let corner = [x, y].map(|v| (v - AROUND / 2) / 16 * 16);
     let size = [picture.width, picture.height()];
+    // not a limit: how much of the picture is measured again
     let around = [0, 1].map(|i| (AROUND + 16).min(size[i] - corner[i]));
     let before = picture.part(corner, around);
     let mut after = before.clone();

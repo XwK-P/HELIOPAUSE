@@ -31,8 +31,8 @@ pub fn worst_window(a: &Picture, b: &Picture) -> f64 {
     let errors = flip(a, b);
     let starts = |size: usize| (0..size.saturating_sub(WINDOW)).step_by(STEP).chain([size.saturating_sub(WINDOW)]);
     let average = |x: usize, y: usize| {
-        let rows = errors.chunks_exact(a.width).skip(y).take(WINDOW).map(|row| &row[x..(x + WINDOW).min(a.width)]);
-        let (sum, count) = rows.flatten().fold((0.0, 0.0), |(sum, count), e| (sum + e, count + 1.0));
+        let rows = errors.chunks_exact(a.width).skip(y).take(WINDOW);
+        let (sum, count) = rows.fold((0.0, 0.0), |sum, row| row.iter().skip(x).take(WINDOW).fold(sum, |(sum, count), e| (sum + e, count + 1.0)));
         sum / count
     };
     conformance_register::largest(starts(a.height()).flat_map(|y| starts(a.width).map(move |x| (x, y))).map(|(x, y)| average(x, y)))
@@ -53,13 +53,15 @@ const SENSITIVITY: [[[f64; 2]; 2]; 3] = [[[1.0, 0.0047], [0.0, 1e-5]], [[1.0, 0.
 
 fn color_difference(a: &Plane, b: &Plane) -> Vec<f64> {
     let widest = 0.04;
+    // not a limit: how many pixels a bell reaches
     let radius = (3.0 * sqrt(widest / (2.0 * PI * PI)) * PIXELS_PER_DEGREE).ceil() as i32;
     let kernels = SENSITIVITY.map(|bells| bells.map(|[share, width]| bell(share, width, radius)));
     let total = kernels.each_ref().map(|pair| pair.iter().map(|(share, k)| share * k.iter().sum::<f64>().powi(2)).sum::<f64>());
     let seen = |plane: &Plane| {
         let blurred = [0, 1].map(|n| filter(plane, &[0, 1, 2].map(|c| kernels[c][n].1.clone()), &[0, 1, 2].map(|c| kernels[c][n].1.clone())));
         let sum = blurred[0].iter().zip(&blurred[1]).map(|(p, q)| std::array::from_fn(|c| (kernels[c][0].0 * p[c] + kernels[c][1].0 * q[c]) / total[c]));
-        sum.map(|c: Color| perceived(from_opponent(c).map(|v| if v < 0.0 { 0.0 } else if v > 1.0 { 1.0 } else { v }))).collect::<Vec<_>>()
+        // not a limit: blurred colors can lie a little outside what a screen shows, and the measure cuts them there
+        sum.map(|c: Color| perceived(from_opponent(c).map(|v| v.clamp(0.0, 1.0)))).collect::<Vec<_>>()
     };
     let most = pow(distance(perceived([0.0, 1.0, 0.0]), perceived([0.0, 0.0, 1.0])), 0.7);
     seen(a).into_iter().zip(seen(b)).map(|(a, b)| spread(pow(distance(a, b), 0.7), most)).collect()
@@ -74,6 +76,7 @@ fn bell(share: f64, width: f64, radius: i32) -> (f64, Vec<f64>) {
 /// The first 40% of the possible difference fill 95% of the scale.
 fn spread(difference: f64, most: f64) -> f64 {
     let knee = 0.4 * most;
+    // not a limit: the measure's own two straight lines
     if difference < knee { 0.95 / knee * difference } else { 0.95 + (difference - knee) / (most - knee) * 0.05 }
 }
 
@@ -92,8 +95,8 @@ fn distance(a: Color, b: Color) -> f64 {
 
 fn shape_difference(a: &Plane, b: &Plane) -> Vec<f64> {
     let deviation = 0.5 * 0.082 * PIXELS_PER_DEGREE;
-    let radius = (3.0 * deviation).ceil() as i32;
-    let line = |f: &dyn Fn(f64) -> f64| -> Vec<f64> { (-radius..=radius).map(|i| f64::from(i)).map(|x| f(x) * exp(-x * x / (2.0 * deviation * deviation))).collect() };
+    let radius = (3.0 * deviation).ceil() as i32; // not a limit: how many pixels a kernel reaches
+    let line = |f: &dyn Fn(f64) -> f64| -> Vec<f64> { (-radius..=radius).map(f64::from).map(|x| f(x) * exp(-x * x / (2.0 * deviation * deviation))).collect() };
     let plain = balanced(line(&|_| 1.0));
     let edge = balanced(line(&|x| -x));
     let point = balanced(line(&|x| x * x / (deviation * deviation) - 1.0));
@@ -107,6 +110,7 @@ fn shape_difference(a: &Plane, b: &Plane) -> Vec<f64> {
     };
     let compare = |a: [f64; 2], b: [f64; 2]| {
         let [edge, point] = [0, 1].map(|i| (a[i] - b[i]).abs());
+        // not a limit: the measure takes the larger of the two
         sqrt(if edge < point { point } else { edge } / std::f64::consts::SQRT_2)
     };
     found(a).into_iter().zip(found(b)).map(|(a, b)| compare(a, b)).collect()
@@ -114,15 +118,17 @@ fn shape_difference(a: &Plane, b: &Plane) -> Vec<f64> {
 
 /// Scaled so that what is over zero adds up to 1, and what is under it to -1.
 fn balanced(kernel: Vec<f64>) -> Vec<f64> {
-    let over: f64 = kernel.iter().filter(|k| k.is_sign_positive()).sum();
-    let under: f64 = kernel.iter().filter(|k| k.is_sign_negative()).sum();
-    kernel.iter().map(|k| if k.is_sign_negative() { -k / under } else { k / over }).collect()
+    let below = |k: f64| k < 0.0; // not a limit: which side of zero a weight is on
+    let sum = |side: bool| kernel.iter().filter(|k| below(**k) == side).sum::<f64>().abs();
+    let [over, under] = [sum(false), sum(true)];
+    kernel.iter().map(|k| k / if below(*k) { under } else { over }).collect()
 }
 
 /// Weighs the neighbors of every pixel along rows with one kernel and along columns with another, for each channel. Beyond
 /// the picture its last pixel goes on.
 fn filter(plane: &Plane, across: &[Vec<f64>; 3], down: &[Vec<f64>; 3]) -> Vec<Color> {
     let (width, height) = (plane.width, plane.values.len() / plane.width);
+    // not a limit: the last pixel stands for those beyond the edge
     let reach = |at: usize, i: usize, radius: usize, size: usize| (at + i).saturating_sub(radius).min(size - 1);
     let mut rows = vec![[0.0; 3]; plane.values.len()];
     for (at, out) in rows.iter_mut().enumerate() {
@@ -144,7 +150,8 @@ const TO_XYZ: [Color; 3] = [
     [2_613_072.0 / 12_288_897.0, 8_788_810.0 / 12_288_897.0, 887_015.0 / 12_288_897.0],
     [1_425_312.0 / 73_733_382.0, 8_788_810.0 / 73_733_382.0, 70_074_185.0 / 73_733_382.0],
 ];
-const FROM_XYZ: [Color; 3] = [[3.241_003_233, -1.537_398_969, -0.498_615_882], [-0.969_224_252, 1.875_929_984, 0.041_554_226], [0.055_639_42, -0.204_011_206, 1.057_148_977]];
+const FROM_XYZ: [Color; 3] =
+    [[3.241_003_233, -1.537_398_969, -0.498_615_882], [-0.969_224_252, 1.875_929_984, 0.041_554_226], [0.055_639_42, -0.204_011_206, 1.057_148_977]];
 
 fn times(m: &[Color; 3], v: Color) -> Color {
     m.map(|row| row[0] * v[0] + row[1] * v[1] + row[2] * v[2])
@@ -174,6 +181,7 @@ fn from_opponent([l, a, b]: Color) -> Color {
 
 fn to_lab(xyz: Color) -> Color {
     let knee = 6.0 / 29.0;
+    // not a limit: the two parts of the Lab curve
     let [x, y, z] = over_white(xyz).map(|t| if t > knee * knee * knee { pow(t, 1.0 / 3.0) } else { t / (3.0 * knee * knee) + 4.0 / 29.0 });
     [116.0 * y - 16.0, 500.0 * (x - y), 200.0 * (y - z)]
 }

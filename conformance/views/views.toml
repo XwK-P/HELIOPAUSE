@@ -1,5 +1,5 @@
 # The fixed views that show whether a change altered the picture (docs/tech/07, section 5). They are drawn from one simulated
-# test of the engine, so they stand in the order of their times.
+# test of the engine.
 #
 # A view stays as it is once it has an approved picture in goldens/. For something new to watch, add a view.
 
