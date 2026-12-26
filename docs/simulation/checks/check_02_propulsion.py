@@ -12,6 +12,7 @@ mixing and afterburning, light, deflector water and sound.
 Run: python check_02_propulsion.py          prints every result
      python check_02_propulsion.py --csv    adds one line per case: id,quantity,expected,tolerance,unit,source,venue,status
 """
+import os
 import sys
 import time
 import numpy as np
@@ -221,6 +222,34 @@ class Table:
 
     def inside(s, mr):
         return bool(np.all((np.asarray(mr) >= s.lo[0]) & (np.asarray(mr) <= s.hi[0])))
+
+
+class File:
+    """A table the game reads, in oracles/stand: evenly spaced axes, blocks of columns, last axis fastest. Read with the same cubic."""
+    LOG = ('vapor_pressure_Pa', 'viscosity_Pa_s')             # read through their logarithms
+
+    def __init__(s, name):
+        s.ax, s.col, s.v = [], {}, {}; k = None
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'oracles', 'stand')
+        for l in open(os.path.join(root, name), encoding='utf-8'):
+            w = l.strip().split(',')
+            if l[0] == '#': continue
+            if w[0] == 'axis': s.ax.append((int(w[2]), w[3] == 'log', float(w[4]), float(w[5])))
+            elif l[0] == '[': k = l.strip()[1:-1]
+            elif k not in s.col: s.col[k] = w; s.v[k] = []
+            else: s.v[k].append([float(x) for x in w])
+        for k, r in s.v.items():
+            a = np.array(r); n = [q[0] for q in s.ax]; d = 1
+            while np.prod(n[:d]) < len(a): d += 1
+            s.v[k] = np.where([c in File.LOG for c in s.col[k]], np.log(np.maximum(a, 1e-300)), a).reshape(*n[:d], -1)
+
+    def __call__(s, k, *x):
+        v = s.v[k]; x = [np.atleast_1d(np.asarray(q, float)) for q in x]; x = np.broadcast_arrays(*x); v = np.broadcast_to(v[None], (len(x[0]), *v.shape)); b = np.arange(len(x[0]))[:, None]
+        for (n, lg, lo, hi), q in zip(s.ax, x):               # one axis at a time, always the second one of v
+            f = np.log if lg else (lambda z: z); u = (np.clip(f(q), f(lo), f(hi))-f(lo))/(f(hi)-f(lo))*(n-1); i = np.clip(np.floor(u), 1, n-3).astype(int); t = u-i
+            W = np.stack([-t*(t-1)*(t-2)/6, (t+1)*(t-1)*(t-2)/2, -(t+1)*t*(t-2)/2, (t+1)*t*(t-1)/6], 1)
+            v = np.einsum('bi,bi...->b...', W, v[b, i[:, None]+np.arange(-1, 3)])
+        return {c: np.exp(v[:, j]) if c in File.LOG else v[:, j] for j, c in enumerate(s.col[k])}
 
 
 # ---------------------------------------------------------------- reporting
@@ -1007,11 +1036,58 @@ def plume_checks(A7, tab):
     head('PRP-M22 small things: oxygen vent, turbine exhaust, shimmer')
     print('  oxygen boiled off by the heat of THP-M7, g/s per m2 of bare tank: '+'; '.join(f"{n} {q1/213:.1f} at first, {q2/213:.1f} after two hours" for n, q1, q2 in (('still air', 2200., 1800.), ('5 m/s wind', 4100., 2400.))))
     a = np.linspace(.5, 60, 600); T = (a*1005*288.15+918*92)/(a*1005+918); xv = .5*psat_w(288.15)/101325*a/.02896/(a/.02896+1/.032); fog = xv*101325 > psat_w(np.maximum(T, 200.)); print(f"  vented oxygen gas stays white until mixed with {a[fog][-1]:.0f} kg of air per kg, {T[fog][-1]-273.15:.0f} C; cloud {(1+a[fog][-1])/1.28:.0f} m3 per kg")
-    P = md*(1.12*16e5*1.3/2.3/1141/.72+1.46*16e5/2.3/856/.70); w_ = tw(.37, 1700, 686, 1.297, 18.); print(f"  peroxide turbine of the worked engine: {P/1e3:.0f} kW, {P/w_:.2f} kg/s, exhaust {686-w_/1700:.0f} K, {100*(.24+.76*18.015/34.015):.0f}% steam and {100*.76*16/34.015:.0f}% oxygen by mass")
+    P = md*(1.12*16e5*1.3/2.3/1141/.72+1.46*16e5/2.3/856/.70); w_ = tw(.37, 1700, 666, 1.297, 18.); print(f"  peroxide turbine of the worked engine: {P/1e3:.0f} kW, {P/w_:.2f} kg/s, exhaust {666-w_/1700:.0f} K, {100*(.24+.76*18.015/34.015):.0f}% steam and {100*.76*16/34.015:.0f}% oxygen by mass")
     print(f"  shimmer: air at 15 C has n-1 = 2.8e-4; next to gas at 2,000 K the difference is {2.8e-4*(1-288/2000):.1e}, at 600 K {2.8e-4*(1-288/600):.1e}")
 
     for nm, T_, M_, g_ in (('hydrogen', 25., 2.016e-3, 1.67), ('oxygen', 95., 31.998e-3, 1.40)): us = np.sqrt(2*g_*R/M_*T_/(g_+1)); print(f"  vented {nm} at {T_:.0f} K through a plain hole: {us*(1+1/g_):.0f} m/s = {us*(1+1/g_)/g0:.0f} s")
     so, sf = 4.72/1141, .75/810; print(f"  propellant temperature, LOX/RP-1 at MR 2.27: 1 K warmer oxygen changes its flow by {-100*2/3*so:.2f}%, 5 K warmer fuel its flow by {-100*2/3*5*sf:.2f}%; thrust {-100*2/3*so*2.27/3.27:.2f}% and {-100*2/3*5*sf/3.27:.2f}%")
+
+
+FILES = {'LOX/LH2': 'lox-lh2', 'LOX/RP-1': 'lox-rp1', 'LOX/CH4': 'lox-lch4', 'NTO/UDMH': 'nto-udmh', 'NTO/A-50': 'nto-a50', 'LOX/ethanol 75%': 'lox-ethanol75'}
+
+
+def file_checks(gp):
+    """The tables in oracles/stand against numbers they were not made from. gp: gas of H and O."""
+    head('PRP-V32 combustion files of the game, made with NASA CEA, against the check solver at 60 points per pair')
+    rng = np.random.default_rng(32); w_ = np.zeros(2)
+    for nm, fn in FILES.items():
+        fu, ox, lo, hi = Table.PAIRS[nm]; u = rng.random((60, 3)); mr = lo+(hi-lo)*u[:, 0]; pc = 400**u[:, 1]; ep = 1.5*(400/1.5)**u[:, 2]
+        T_ = File(f'combustion/{fn}.csv'); a, b = T_('chamber', mr, pc), T_('nozzle', mr, pc, ep); r = rocket(fu, ox, mr, pc, ep, True)
+        c_ = np.abs(a['cstar_m_s']/r['cstar']-1).max(); i_ = np.abs(a['cstar_m_s']*b['cf_vacuum']/g0/r['ivac']-1).max(); w_ = np.maximum(w_, [c_, i_])
+        check('PRP-V32', f'{nm} file, worst c*', c_, 0, .002, 'C'); check('PRP-V32', f'{nm} file, worst vacuum I', i_, 0, .002, 'C')
+        print(f"  {nm}: worst Tc {np.abs(a['T_K']/r['c']['T']-1).max():.1e}, frozen to shifting {np.abs(b['frozen_over_shifting_I']/(r['ivac_fr']/r['ivac'])-1).max():.1e}, exit pressure {np.abs(np.exp(b['ln_pe_over_pc'])/r['pepc']-1).max():.1e}, exit temperature {np.abs(b['T_exit_over_T_chamber']/(r['e']['T']/r['c']['T'])-1).max():.1e}, frozen heat capacity {np.abs(a['cp_frozen_J_kgK']/r['c']['cpf']-1).max():.1e}")
+
+    head('PRP-V33 liquid files of the game against measurements they were not made from')
+    L = {k: File(f'liquids/{k}.csv') for k in ('rp1', 'peroxide98', 'peroxide90', 'peroxide76', 'ethanol75', 'oxygen', 'hydrogen', 'methane', 'nitrogen')}
+    q = lambda k, c, t: L[k]('liquid', t)[c][0]
+    check('PRP-V33', 'RP-1 density at 296.5 K, another sample', q('rp1', 'density_kg_m3', 296.47), 799.04, .01, 'C', 'kg/m3')
+    check('PRP-V33', 'RP-1 viscosity at 288.7 K, reference model', q('rp1', 'viscosity_Pa_s', 288.7)*1e3, 1.90, .05, 'C', 'mPa s')
+    check('PRP-V33', 'RP-1 conductivity at 288.7 K, reference model', q('rp1', 'conductivity_W_mK', 288.7), .11276, .05, 'C', 'W/m/K')
+    check('PRP-V33', 'RP-1 heat capacity at 293 K, reference model', q('rp1', 'heat_capacity_J_kgK', 293.15), 1941, .05, 'C', 'J/kg/K')
+    check('PRP-V33', '90% peroxide, vapor pressure at 448 K', q('peroxide90', 'vapor_pressure_Pa', 448.15)/1e3, 37.4*6.894757, .10, 'C', 'kPa')
+    check('PRP-V33', '75% alcohol, viscosity at 343 K', q('ethanol75', 'viscosity_Pa_s', 343.15)*1e3, .6725, .05, 'C', 'mPa s')     # between .695 for 70% and .650 for 80% [47]
+    for t, p in ((316.2, 19.71), (381.4, 283.), (423.7, 941.)): check('PRP-V33', f'75% alcohol, vapor pressure at {t:.0f} K', q('ethanol75', 'vapor_pressure_Pa', t)/1e3, p, .05, 'C', 'kPa', fit=True)
+    F5 = (('oxygen', 90.188, (9.445, -.637, .226), 154.60, 213.1, .316), ('hydrogen', 20.271, (6.006, 1.054, .929), 32.938, 446.1, .230), ('methane', 111.667, (9.178, -.502, 1.036), 190.564, 510.8, .332), ('nitrogen', 77.355, (9.1, -.681, 1.206), 126.192, 199.2, .354))
+    for n, t1, c, tc, h1, m in F5:
+        ax = L[n].ax[0]; t = np.linspace(ax[2], ax[3], 4*ax[0]); v = L[n]('liquid', t); p = 101325*np.exp(np.dot(c, [(1-t1/t)**k for k in (1, 2, 3)]))
+        print(f"  {n}, formulas of PRP-M17 against the file: vapor pressure within {np.abs(p/v['vapor_pressure_Pa']-1).max():.1%}, latent heat within {np.abs(1e3*h1*((tc-t)/(tc-t1))**m/v['latent_heat_J_kg']-1).max():.1%}")
+
+    head('PRP-V34 gas from decomposed peroxide')
+    P = File('combustion/peroxide.csv'); check('PRP-V34', 'turbine inlet of the Redstone A-7, 76% peroxide', P('gas', 76.)['T_K'][0], 666.5, .02, 'C', 'K')
+    for c_ in (.76, .90, .98):
+        h0 = c_*REAC['H2O2'][1]+(1-c_)*REAC['H2O'][1]-MIXED(c_); n_, Tc, cpm, gm = decomposed(gp, c_, h0)
+        check('PRP-V34', f'{100*c_:.0f}% file against the check solver, gas temperature', P('gas', 100*c_)['T_K'][0], Tc, .005, 'C', 'K')
+
+
+MIXED = lambda c: 4184*np.interp(100*c, (70, 75, 90, 95, 98, 100), (9., 8.15, 4.3, 2.4, 1., 0))
+
+
+def decomposed(gp, c, h0):
+    """Peroxide of mass share c turned into steam and oxygen at enthalpy h0: mol per kg, temperature, heat capacity, gamma."""
+    n = np.array([[{'H2O': c/.0340147+(1-c)/.0180153, 'O2': .5*c/.0340147}.get(k, 1e-30) for k in gp.names]]); T = 900.
+    for k in range(40):
+        cp, h, S0 = gp.th(np.array([T])); T = T-(R*T*(n*h).sum()-h0)/(R*(n*cp).sum())
+    cp = gp.th(np.array([T]))[0]; cpm = R*(n*cp).sum(); return n, T, cpm, cpm/(cpm-n.sum()*R)
 
 
 def main():
@@ -1144,13 +1220,12 @@ def main():
     check('PRP-V6', 'RD-180 turbine power / pump power', Pt/P1, 1, .10, 'U')
     print('Decomposed hydrogen peroxide: turbine gas, turbine flow of the Redstone A-7 at its published 758 hp (efficiency 0.37, pressure ratio 18), and monopropellant thruster')
     gp = Gas(['H', 'O'])
-    for c_ in (.76, .90, .98):
-        n_ = np.array([[{'H2O': c_/.0340147+(1-c_)/.0180153, 'O2': .5*c_/.0340147}.get(k, 1e-30) for k in gp.names]]); h0 = c_*REAC['H2O2'][1]+(1-c_)*REAC['H2O'][1]; Tc = 900.
-        for k in range(40):
-            cp, h, S0 = gp.th(np.array([Tc])); Tc = Tc-(R*Tc*(n_*h).sum()-h0)/(R*(n_*cp).sum())
-        cp, h, S0 = gp.th(np.array([Tc])); nt = n_.sum(); cpm = R*(n_*cp).sum(); gm = cpm/(cpm-nt*R); s0 = R*(n_*(S0-np.log(n_/nt))).sum(1)-nt*R*np.log(10.)
+    for c_ in (.76, .90, .98):                            # with the heat of mixing peroxide and water, cal/g of solution [52]
+        h0 = c_*REAC['H2O2'][1]+(1-c_)*REAC['H2O'][1]-MIXED(c_); n_, Tc, cpm, gm = decomposed(gp, c_, h0)
+        nt = n_.sum(); s0 = R*(n_*(gp.th(np.array([Tc]))[2]-np.log(n_/nt))).sum(1)-nt*R*np.log(10.)
         i_ = frozen_nozzle(gp, n_, np.array([h0]), s0, np.array([Tc]), np.array([10.]), np.array([50.]))['ivac_fr'][0]; w = tw(.37, cpm, Tc, gm, 18.)
         print(f"  {100*c_:.0f}%: {Tc:.0f} K, cp {cpm:.0f} J/kg/K, gamma {gm:.3f}, turbine work {w/1e3:.0f} kJ/kg, A-7 turbine flow {758*hp/w:.2f} kg/s = {100*758*hp/w/(355*lb):.1f}% of engine flow; thruster at eps 50: ideal {i_:.1f} s, x0.93 {.93*i_:.1f} s")
+    file_checks(gp)
     a7 = res['Redstone A-7']; pe = a7['pe']*1e5; q_ = .5*1.2*pe*a7['Me']**2; b_ = np.sqrt(a7['Me']**2-1)
     print(f"  A-7 jet at the exit: {pe/1e5:.2f} bar, Mach {a7['Me']:.2f}, dynamic pressure {q_/1e3:.0f} kPa; four 0.03 m2 vanes: side force of a pair at 10 deg {2*.03*q_*4/b_*np.radians(10)/1e3:.1f} kN ({100*2*.03*q_*4/b_*np.radians(10)/369e3:.1f}% of thrust), drag at zero angle {100*4*.03*q_*.05/369e3:.1f}%, pair at 10 deg adds {100*2*.03*q_*4/b_*np.radians(10)**2/369e3:.1f}%")
     print('Turbine gas from the check solver, frozen heat capacity')

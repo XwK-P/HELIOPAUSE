@@ -52,7 +52,9 @@ Symbols: $p_c$ chamber pressure, $p_a$ outside pressure, $A_t$ and $D_t$ throat 
 
 ### PRP-M1 Combustion tables
 
-**F1 from F3, Established.** One table set per propellant pair is built offline with NASA CEA [1] for an infinite-area combustor and a flow that stays in chemical equilibrium (shifting). Frozen flow, which keeps the chamber's composition, is stored as a ratio. Leave condensed carbon out of the products: soot needs longer to form than the gas spends in the nozzle.
+**F1 from F3, Established.** One table set per propellant pair is built offline with NASA CEA [1] for an infinite-area combustor and a flow that stays in chemical equilibrium (shifting). Frozen flow, which keeps the chamber's composition, is stored as a ratio. Leave soot, water drops and ice out of the products: they need longer to form than the gas spends in the nozzle.
+
+The tables for seven pairs are made. They are in [oracles/stand](../../oracles/stand/README.md), with the script that makes them and the format of the files.
 
 | Table | Axes | Stored values |
 |---|---|---|
@@ -65,7 +67,7 @@ $$w_0=-\tfrac16t(t-1)(t-2),\quad w_1=\tfrac12(t+1)(t-1)(t-2),\quad w_2=-\tfrac12
 
 One pair takes 29,304 values, 229 KiB. Outside the grid, clamp to the edge and raise a "table range" flag. Below 1 bar hold $c^{\ast}$.
 
-Performance below is at 100 bar and $\varepsilon = 40$. HTPB with oxygen (PRP-M15) gets its own table.
+Performance below is at 100 bar and $\varepsilon = 40$. Rubber (HTPB) with oxygen, for hybrid motors (PRP-M15), gets its own table, which isn't made yet.
 
 | Pair | Range of $MR$ | Best $MR$ | Ideal vacuum $I$, s | $c^{\ast}$, m/s | $T_c$, K | Bulk density, kg/m³ |
 |---|---|---|---|---|---|---|
@@ -202,11 +204,11 @@ $$I_t=\frac1{g_0}\sqrt{\frac{\gamma R_g T_o}{1+2(\gamma-1)}}\left(2+\frac1{2\gam
 | LOX/RP-1 or CH4, oxygen-rich | 1100 | 1.31 | 700 to 900 | |
 | N2O4 with hydrazines, fuel-rich | 3000 | 1.23 | 1150 | Frozen. The Titan's turbines ran at 1,172 and 1,181 K [42] |
 | N2O4 with hydrazines, oxidizer-rich | 1150 | 1.31 | 800 to 950 | $MR$ 32 |
-| Hydrogen peroxide, 76% / 90% | 1700 / 1800 | 1.297 / 1.265 | 686 / 1030 | |
+| Hydrogen peroxide, 76% / 90% | 1690 / 1790 | 1.300 / 1.265 | 666 / 1020 | With the heat of mixing [52], and any strength from 70% in [a table](../../oracles/stand/README.md). The Redstone's turbine ran at 667 K [42] |
 
 Other values come from the check solver. Gas generators use turbine efficiency 0.60 and pressure ratio 18.
 
-**Peroxide turbine.** Early engines such as the Redstone's drove the turbine with catalyst-decomposed peroxide from its own tank. The gas-generator equations apply, with turbine efficiency 0.37, as measured on the Redstone's A-7 engine [42]. Its 758 hp takes 2.7 kg/s of 76% peroxide by this model, 1.7% of the engine's flow. The real engine used 3.0 kg/s.
+**Peroxide turbine.** Early engines such as the Redstone's drove the turbine with catalyst-decomposed peroxide from its own tank. The gas-generator equations apply, with turbine efficiency 0.37, as measured on the Redstone's A-7 engine [42]. Its 758 hp takes 2.8 kg/s of 76% peroxide by this model, 1.7% of the engine's flow. The real engine used 3.0 kg/s.
 
 **Staged cycles** send the turbine exhaust to the main chamber, so $\pi$ sets how high the pumps must push. Each pump $i$ on a shaft moves a fraction $y_i$ of the engine's flow and must reach $p_c(a_i\pi+b_i)$. The turbine passes a fraction $x_t$. The shaft balances only if some $\pi$ gives
 
@@ -257,16 +259,16 @@ $T_w$ is the hot-side temperature, $t_w$ and $k_w$ wall thickness and conductivi
 
 | Cooling | Limit | Value |
 |---|---|---|
-| Regenerative, copper alloy | hot-side wall temperature | 800 K (unconfirmed) |
+| Regenerative, copper alloy | hot-side wall temperature | 800 K. A design study allows 811 K [58]. |
 | Regenerative, nickel alloy or steel | same | 1100 K. Steel takes up carbon above 1,144 K, and nickel alloys serve to 1,200 K [45]. |
 | RP-1 as coolant | coolant-side wall, above which coke builds up | 730 K. Coking starts between 700 and 756 K [45]. |
 | Aerozine-50 as coolant | coolant-side wall | 589 K [45] |
-| Methane as coolant | same | 950 K (unconfirmed) |
+| Methane as coolant | same | 950 K (Tuned). Copper channels ran clean at 863 K [59], and methane breaks down from about 1,033 K [60]. A copper wall reaches its own limit first. |
 | Alcohol as coolant | burnout, when a vapor film cuts the wall off from the liquid | heat flux above $15\sqrt{v/20}$ MW/m² at coolant speed $v$ in m/s (Tuned) |
-| Radiative, niobium / rhenium | wall temperature | 1640 / 2400 K (unconfirmed). Balance $q=\epsilon\sigma_{SB} T_w^4$. |
+| Radiative, niobium / rhenium | wall temperature | 1640 / 2400 K. They run at about 1,700 and 2,500 K [61]. Balance $q=\epsilon\sigma_{SB} T_w^4$. |
 | Ablative | throat grows as $\dot r=\dot r_{70}(p_c/7 \text{bar})^{0.8}$ | $\dot r_{70}$ = 0.01 mm/s, Tuned |
 
-Below burnout, a coolant that boils at the wall holds it within a few degrees of the boiling point at its pressure: 466 K for 75% alcohol at 26 bar (PRP-M17). Designs keep the flux at least 15% below burnout [45].
+Below burnout, a coolant that boils at the wall holds it within a few degrees of the boiling point at its pressure: 469 K for 75% alcohol at 26 bar (PRP-M17). Designs keep the flux at least 15% below burnout [45].
 
 Film cooling multiplies the driving temperature $T_{aw}$ by $1-1.5f$ in the chamber and $1-0.7f$ at the throat (Tuned, for $f$ up to 0.2).
 
@@ -360,7 +362,7 @@ $a$ is acceleration along the tank, $h$ the liquid depth above the pump, and $\D
 
 $$h_{pt}=0.69\left(\frac{Q^2}{a}\right)^{1/5}$$
 
-(after Lubin and Springer [51], coefficient unconfirmed), halved by a sump or anti-vortex vanes (Tuned). Below that depth the gas share is $1-h/h_{pt}$, so a pump stops almost at once. The liquid below $h_{pt}$ and in the feed line is the unusable residual. One F-1 oxygen inlet at 3.5 $g_0$ gives 0.41 m.
+(Lubin and Springer [51], as quoted in [62], for a flat bottom, a wide tank and a small outlet), halved by a sump or anti-vortex vanes (Tuned). Below that depth the gas share is $1-h/h_{pt}$, so a pump stops almost at once. The liquid below $h_{pt}$ and in the feed line is the unusable residual. One F-1 oxygen inlet at 3.5 $g_0$ gives 0.41 m.
 
 ### PRP-M9 Throttling and chug
 
@@ -468,7 +470,7 @@ Values without a source are unconfirmed. Thrust is $F=0.96 C_{F,v}(\varepsilon) 
 |---|---|---|---|
 | Cold nitrogen | 76.0 | 0.92 | 293 K, $\varepsilon$ = 50 |
 | Cold helium | 176.0 | 0.92 | Leaks, needs heavy tanks |
-| Hydrogen peroxide, 90% / 98% | 172 / 187 | 0.93 | $T_c$ 1030 / 1225 K, $\varepsilon$ = 50; Mercury's attitude jets |
+| Hydrogen peroxide, 90% / 98% | 171 / 187 | 0.93 | $T_c$ 1020 / 1223 K, $\varepsilon$ = 50; Mercury's attitude jets |
 | Hydrazine, 40 to 60% of ammonia broken down | 247 to 237 | 0.93 | $T_c$ 1341 to 1184 K |
 | N2O4/MMH, 10 to 500 N | from table | 0.87 | Delivers 280 to 310 s |
 
@@ -513,47 +515,62 @@ The wall cools by the same heat. At 300 bar and 293 K the bottle holds 43 kg/m³
 
 **Transfer in orbit** (Studied for large cryogenic tanks): settle or use screens, chill the receiver, fill, top off. Flow is $\dot m=0.8A\sqrt{2\rho \Delta p}$ or pump-limited. Chilling 1,000 kg of aluminum from 293 K takes 54 kg of hydrogen, 195 kg of methane or 473 kg of oxygen when 70% of the vapor's warming is used. The receiver can stay sealed below its relief pressure.
 
-**Vapor pressure and latent heat** of a pure fluid, with $X=1-T_1/T$:
+**Liquid properties.** The game reads nine liquids from [oracles/stand](../../oracles/stand/README.md): oxygen, hydrogen, methane, nitrogen, 75% ethanol, RP-1, and peroxide of 98%, 90% and 76%. Each file gives density, vapor pressure, latent heat, heat capacity, conductivity and viscosity on an even grid of temperature, with its sources and how far to trust it. Curves for nitrogen tetroxide and the hydrazines have not been made yet.
+
+Vapor pressure and latent heat of the pure fluids also follow short formulas, with $X=1-T_1/T$:
 
 $$\ln\frac{p_v}{1\,\mathrm{atm}}=c_1X+c_2X^2+c_3X^3,\qquad h_{fg}=h_1\left(\frac{T_c-T}{T_c-T_1}\right)^n$$
 
-| Fluid (fitted to [4] within 0.5% in pressure) | $T_1$, K | $c_1$, $c_2$, $c_3$ | $T_c$, K | $h_1$, kJ/kg | $n$ |
+| Fluid (fitted to [4]) | $T_1$, K | $c_1$, $c_2$, $c_3$ | $T_c$, K | $h_1$, kJ/kg | $n$ |
 |---|---|---|---|---|---|
 | Oxygen | 90.188 | 9.445, −0.637, 0.226 | 154.60 | 213.1 | 0.316 |
-| Hydrogen | 20.369 | 6.018, 1.037, 0.839 | 33.144 | 448.7 | 0.223 |
+| Hydrogen, all para | 20.271 | 6.006, 1.054, 0.929 | 32.938 | 446.1 | 0.230 |
 | Methane | 111.667 | 9.178, −0.502, 1.036 | 190.564 | 510.8 | 0.332 |
 | Nitrogen | 77.355 | 9.100, −0.681, 1.206 | 126.192 | 199.2 | 0.354 |
 | Pure ethanol | 351.57 | 13.872, −2.393, −1.425 | 514.71 | 849.6 | 0.357 |
 
+From 0.15 to 8 bar they hold within 0.5% in pressure and 1.5% in latent heat, or 9% for hydrogen. Where they differ from a file, the file counts.
+
 Liquid oxygen at 70, 90, 100 and 120 K has a viscosity of 372, 196, 153 and 97 µPa s and conducts 0.180, 0.151, 0.137 and 0.107 W/(m K). Its heat capacity is 1,699 J/(kg K) at 90 K and 2,021 at 125 K, and its density falls by 5.0 kg/m³ per kelvin near 90 K [4].
 
-**75% ethanol with water** by mass, the first engine's fuel and coolant. Vapor pressure is calculated from the pure liquids with a van Laar correction (coefficients from memory, unconfirmed). It is $101{,}325\,e^{-4931(1/T-1/352.9)}$ Pa within 10% from 285 to 440 K, and the mixture boils at 424, 444, 454, 466 and 473 K at 10, 16, 20, 26 and 30 bar. Latent heat is 1.21 MJ/kg at 353 K.
+**75% ethanol with water** by mass is the first engine's fuel and coolant. Near room temperature its properties are measured. Beyond, they follow mixing rules on the pure liquids, corrected by what the measurements showed (italics). Vapor pressure is calculated from the pure liquids with van Laar's correction. It agrees with measurements within 3.2% from 309 to 424 K and within 1.5% above 320 K [57]. The mixture boils at 353, 426, 446, 456, 469 and 477 K at 1, 10, 16, 20, 26 and 30 bar. Latent heat is 1.21 MJ/kg at 353 K.
 
 | $T$, K | 273 | 293 | 313 | 333 | 353 | 393 | 433 |
 |---|---|---|---|---|---|---|---|
-| Vapor pressure, kPa | 1.5 | 5.4 | 16.7 | 44 | 103 | 414 | 1,240 |
-| Density, kg/m³ [46] | – | 856 | 838 | 820 | – | – | – |
-| Heat capacity, J/(kg K) [46], italics extrapolated | – | 3,250 | 3,390 | 3,520 | *3,650* | *3,920* | *4,190* |
-| Conductivity, W/(m K) [46] | – | 0.221 | 0.220 | 0.219 | – | – | – |
-| Viscosity, mPa s [47] | 4.2 | 2.2 | 1.3 | 0.82 | – | – | – |
+| Vapor pressure, kPa | 1.6 | 5.7 | 17.2 | 45 | 103 | 403 | 1,180 |
+| Density, kg/m³ [46] | *870* | 856 | 838 | 820 | *802* | *761* | *708* |
+| Heat capacity, J/(kg K) [46] | *3,140* | 3,250 | 3,390 | 3,520 | *3,690* | *4,090* | *4,540* |
+| Conductivity, W/(m K) [46] | *0.221* | 0.221 | 0.220 | 0.219 | *0.218* | *0.214* | *0.208* |
+| Viscosity, mPa s [47] | 4.2 | 2.2 | 1.3 | 0.82 | *0.55* | *0.29* | *0.17* |
 
-Beyond the last value, continue density along its last slope and hold conductivity and viscosity. Curves for RP-1, peroxide, nitrogen tetroxide and the hydrazines go into the same offline table and have not been made yet.
+**RP-1 and peroxide**, from the same files ([52] to [55]):
 
-**Propellants.** Oxygen, hydrogen, methane, nitrous oxide, ammonia, xenon and krypton are from CoolProp 8.1.0 [4], and 75% ethanol is from the tables above. The rest are unconfirmed.
+| | RP-1, 293 K | RP-1, 400 K | RP-1, 500 K | Peroxide 98%, 293 K | Peroxide 90%, 293 K | Peroxide 76%, 293 K |
+|---|---|---|---|---|---|---|
+| Vapor pressure | 64 Pa | 12.5 kPa | 170 kPa | 0.21 kPa | 0.31 kPa | 0.53 kPa |
+| Density, kg/m³ | 805 | 725 | 641 | 1,438 | 1,392 | 1,318 |
+| Heat capacity, J/(kg K) | 2,010 | 2,390 | 2,810 | 2,650 | 2,770 | 3,000 |
+| Conductivity, W/(m K) | 0.113 | 0.093 | 0.078 | 0.58 | 0.58 | 0.58 |
+| Viscosity, mPa s | 1.75 | 0.45 | 0.21 | 1.26 | 1.25 | 1.24 |
+| Latent heat, MJ/kg | 0.29 | 0.26 | 0.21 | 1.55 | 1.64 | 1.78 |
+
+RP-1 breaks down within minutes above 600 K, where its curves end.
+
+**Propellants.** Oxygen, hydrogen, methane, nitrous oxide, ammonia, xenon and krypton are from CoolProp 8.1.0 [4], and 75% ethanol, RP-1 and peroxide from the curves above. Nitrogen tetroxide is from [63], and hydrazine and its relatives from [64]. Published densities of these differ by up to 0.6%.
 
 | Propellant | Density, kg/m³ | Boils at 1 atm, K | Freezes, K | Storage and hazard |
 |---|---|---|---|---|
 | Oxygen | 1141 (1253 at 66.5 K) | 90.2 | 54.4 | Cryogenic. Fire |
 | Hydrogen | 70.8 | 20.3 | 13.8 | Cryogenic. Fire, leaks |
 | Methane | 422 (446 at 95 K) | 111.7 | 90.7 | Cryogenic. Fire |
-| RP-1 | 810 | about 490 | 225 | Low hazard |
+| RP-1 | 810 at 286 K | 476 to 490 [56] | 200 to 228 [56] | Low hazard |
 | Ethanol, 75% with water | 856 | 353 | below 220 | Low hazard |
-| N2O4 | 1440 | 294 | 262 | Very toxic |
-| MMH | 875 | 361 | 221 | Very toxic, carcinogen |
-| UDMH | 786 | 336 | 216 | Very toxic, carcinogen |
-| Aerozine-50 | 900 | 343 | 267 | Very toxic, carcinogen |
-| Hydrazine | 1004 | 387 | 275 | Must be heated. Very toxic, carcinogen |
-| Hydrogen peroxide, 98% | 1431 | 423 | 271 | Slowly decomposes. Burns skin |
+| N2O4 | 1433 at 298 K | 294 | 262 | Very toxic |
+| MMH | 875 at 298 K | 361 | 221 | Very toxic, carcinogen |
+| UDMH | 786 at 298 K | 335 | 216 | Very toxic, carcinogen |
+| Aerozine-50 | 899 at 298 K | 343 | 268 | Very toxic, carcinogen |
+| Hydrazine | 1006 at 298 K | 387 | 275 | Must be heated. Very toxic, carcinogen |
+| Hydrogen peroxide, 98% / 76% | 1433 / 1313 at 298 K | 422 / 403 | 271 / 242 | Slowly decomposes. Burns skin |
 | Nitrous oxide | 743 at 298 K (57 bar) | 184.7 | 182.3 | Own pressure. Vapor can detonate |
 | Ammonia | 603 at 298 K (10 bar) | 239.8 | 195.5 | Own pressure. Toxic |
 | Xenon | 1809 at 313 K, 150 bar | 165.1 | 161.4 | High-pressure gas |
@@ -865,7 +882,7 @@ with $Y_{s,1}$ = 10⁻⁴ for alcohol and 0.03 for kerosene and methane (Tuned),
 |---|---|---|
 | Oxygen vent plume | From loading until the vent closes for pressurization | Flow is the boil-off, $\dot Q/h_{fg}$, with the heat that THP-M7 gives ([06](06-thermal-and-power.md)): 10 g/s per m² of bare tank in still air, falling to 8.5 after two hours as frost builds, and 19 falling to 11 in 5 m/s of wind. Gas at 92 K sinks. It is white until mixed with about 15 kg of air per kilogram, 13 m³ of cloud per kilogram (15 °C, 50% humidity). |
 | Frost on bare oxygen tanks, lines and valves | From first cooldown | THP-M7 owns its growth: at first 1.3 mm per hour in still air and 2.4 in 5 m/s of wind, and 2.5 and 4.4 mm after two hours. It all falls in the first 2 s of thrust, and in patches where a line is struck. None forms where insulation keeps the surface above 0 °C. |
-| Turbine exhaust, peroxide drive | From spin-up until about 1 s after cutoff | 0.6 kg/s for the worked engine (131 kW of pumps): 64% steam and 36% oxygen at about 560 K. Clear at the pipe, white within a few pipe diameters, no light of its own. A V-2 passed about 1.8 kg/s [28]. |
+| Turbine exhaust, peroxide drive | From spin-up until about 1 s after cutoff | 0.65 kg/s for the worked engine (131 kW of pumps): 64% steam and 36% oxygen at about 550 K. Clear at the pipe, white within a few pipe diameters, no light of its own. A V-2 passed about 1.8 kg/s [28]. |
 | Heat shimmer | While hot gas or a hot plate remains | Air's refractive index exceeds 1 by $2.9\times10^{-4}(273/T)(p/1\,\mathrm{atm})$. A ray crossing a hot edge bends by 1 to 5 × 10⁻⁴ rad (Tuned), so a background 100 m behind the jet shakes by 1 to 5 cm, at the flicker rates above. |
 
 **Cost.** Two lookup tables per class, 101 mixture shares by 8 values. The totals above take about 300 operations per engine per frame. The renderer's own cost is its owner's.
@@ -1059,7 +1076,7 @@ A 33-engine booster with two tanks takes about 15,000 operations per 10 ms step,
 
 ## 8. Validation
 
-Of the script's 172 comparisons, 124 are checked and pass, 14 are checked and miss, and 34 are fits, where the case helped to choose a setting. The script runs in about a minute. Another 5 are targets for the real implementation: component tests (V16 to V18) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
+Of the script's 197 comparisons, 146 are checked and pass, 14 are checked and miss, and 37 are fits, where the case helped to choose a setting. The script runs in about a minute. Another 5 are targets for the real implementation: component tests (V16 to V18) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
 
 | Case | What | Tolerance | Result | Source | Status |
 |---|---|---|---|---|---|
@@ -1097,6 +1114,11 @@ Of the script's 172 comparisons, 124 are checked and pass, 14 are checked and mi
 | PRP-V30 | Loudest level: Space Launch System at 1.48, 12.1, 30.4, 49.5 km | 5 dB | +0.9, +1.7, **+9.4, +24.8** | [34] | 2 pass, **2 miss** |
 | PRP-V30 | Loudest level: Falcon 9 at 8.45 km, Saturn V at 5.6 km. Atlas on its stand at 1,067 m | 5 dB | −1.0, +0.1; +3.7 | [36], [39]; [26] | Pass |
 | PRP-V30 | Air absorption at 1 kHz | 5% | −1.1% | Memory | Pass |
+| PRP-V32 | Combustion files against the check solver, 6 pairs at 60 points each: $c^{\ast}$ and vacuum $I$ | 0.2% | worst 0.15% | [1] | Pass |
+| PRP-V33 | RP-1 file: density of another sample; viscosity, conductivity, heat capacity of a reference model | 1%; 5% | +0.4%; +0.9%, +1.5%, +3.7% | [53]; [54] | Pass |
+| PRP-V33 | 90% peroxide file: vapor pressure at 448 K | 10% | +4.1% | [52] | Pass |
+| PRP-V33 | 75% alcohol file: viscosity at 343 K; vapor pressure at 316, 381 and 424 K | 5% | −0.3%; +1.9%, −1.4%, −0.4% | [47]; [57] | Pass; fit |
+| PRP-V34 | Turbine inlet of the Redstone A-7 from 76% peroxide; files of 76%, 90% and 98% against the check solver | 2%; 0.5% | −0.1%; 0.01% | [9]; [1] | Pass |
 | PRP-V31 | Redstone A-7 sea-level $I$ against the mean of four flights, 216.4 s | 2.5% | **+3.0%** | [41] | **Miss** |
 | PRP-V31 | A-7 shutdown impulse against 1.0 s, longer schedule | 10% | +5.3% | [41] | Fit |
 | PRP-V31 | A-7 cut off on its pad, time until chamber pressure is gone, 0.73 s: shorter schedule; longer | 10% | −4.5%; **+326%** | [41] | Pass; **miss** |
@@ -1225,6 +1247,22 @@ Read for engines, tanks and small motors:
 48. Baber, Carter and English, *Flight test of a Little Joe boosted full-scale spacecraft model and escape system for Project Mercury*, NASA technical memorandum, [NTRS 19670022650](https://ntrs.nasa.gov/citations/19670022650).
 49. Weebau, [Mercury](https://weebau.com/flights/mercury.htm).
 50. Lee, *Qualification evaluation of the tower jettison motor for the Apollo spacecraft program launch escape system*, NASA technical note, [NTRS 19710015557](https://ntrs.nasa.gov/citations/19710015557).
+
+Read for the liquids and for limits of walls and tanks:
+
+52. Rocketdyne, *Hydrogen Peroxide Handbook*, AFRPL-TR-67-144, 1967, [copy](https://archive.org/details/DTIC_AD0819081). Properties of the liquid, and the heat given off when peroxide and water mix.
+53. Outcalt, Laesecke and Brumback, *Thermophysical properties measurements of rocket propellants RP-1 and RP-2*, Journal of Propulsion and Power 25(5), 2009, [copy](https://typeset.io/pdf/thermophysical-properties-measurements-of-rocket-propellants-3vq015ydib.pdf).
+54. Magee and others, *Thermophysical properties measurements and models for rocket propellant RP-1: phase I*, NISTIR 6646, 2007, [copy](https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir6646.pdf).
+55. Abdulagatov and Azizov, *Heat capacity of rocket propellant (RP-1 fuel) at high temperatures and high pressures*, Fuel 90, 2011, [copy](https://www.academia.edu/19547413/Heat_capacity_of_rocket_propellant_RP_1_fuel_at_high_temperatures_and_high_pressures).
+56. RocketProps, [page on RP-1](https://rocketprops.readthedocs.io/en/latest/rp1_prop.html), with points from NIST's REFPROP program (boiling at 476 K); and Aerojet, [*Properties and performance of liquid rocket propellants*](https://rocketprops.readthedocs.io/en/stable/_static/Aerojet_Propellant_Properties.pdf) (boiling at 490 K, freezing at 200 to 228 K).
+57. Measured vapor pressure of ethanol and water, in NIST's ThermoML archive: [Voutsas and others, 2011](https://trc.nist.gov/ThermoML/10.1016/j.fluid.2011.06.009.html), 13 to 33 kPa; [Journal of Chemical Thermodynamics 68, 13](https://trc.nist.gov/ThermoML/10.1016/j.jct.2013.08.020.html), 1 atm; and [Cristino and others, 2013](https://trc.nist.gov/ThermoML/10.1016/j.fluid.2012.12.014.html), 363 to 424 K. Values for 75% are interpolated between their mixtures.
+58. Shoji, *Low-thrust chemical rocket engine study*, Rocketdyne, NASA CR-165275, [NTRS 19810012596](https://ntrs.nasa.gov/citations/19810012596). Page 29. Newer copper alloys go higher.
+59. *Hydrocarbon-fuel/combustion-chamber-liner materials compatibility*, Aerojet, NASA CR-187104, 1991, [NTRS 19910011994](https://ntrs.nasa.gov/citations/19910011994). Traces of sulfur in the fuel do more harm than heat.
+60. Schoenman, *Low-thrust Isp sensitivity study*, Aerojet, NASA CR-165621, [NTRS 19820014435](https://ntrs.nasa.gov/citations/19820014435). Page 172.
+61. Schneider, *Advanced liquid rockets*, NASA TM-105633, 1992, [NTRS 19920015317](https://ntrs.nasa.gov/citations/19920015317).
+62. Wollen and Ostoich, *Design of a low gravity vane liquid acquisition device for cryogenic liquids*, Thermal and Fluids Analysis Workshop, 2024, [slides](https://tfaws.nasa.gov/wp-content/uploads/TFAWS2024-CR-1.pdf).
+63. *USAF propellant handbooks: nitric acid/nitrogen tetroxide oxidizers, volume II*, AFRPL-TR-76-76, 1977, [copy](https://rocketprops.readthedocs.io/en/stable/_static/AFRPL-TR_76-76_MON_propellants.pdf). Sheet 2.3.1.
+64. RocketProps 0.1.10, Python package, its data for MMH, UDMH, Aerozine-50 and hydrazine; [documentation](https://rocketprops.readthedocs.io/en/latest/).
 
 Found by search but not opened:
 
