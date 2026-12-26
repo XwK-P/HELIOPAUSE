@@ -27,7 +27,9 @@ pub fn feed(m: &mut Mesh, exit: V3, e: &EngineShape) {
     exhaust_duct(&mut part);
     steam_generator(&mut part);
     cradle(&mut part);
+    screen(&mut part);
     instruments(&mut part, e);
+    icicles(&mut part, e);
     m.stamp(&part, &Place::new(exit), 200);
 }
 
@@ -112,6 +114,46 @@ fn alcohol_line(m: &mut Mesh, e: &EngineShape) {
     // A small bypass with its own valve.
     m.pipe(&[[0.50, 0.50, -0.20], [0.66, 0.50, -0.10], [0.66, 0.16, -0.10], [0.50, 0.12, -0.20]], 0.009, 0.05, 8, MaterialId::BareSteel.of(41));
     m.gate_valve([0.66, 0.33, -0.10], UP, [0.3, 0.0, 1.0], 0.010, MaterialId::Copper.of(42), MaterialId::RedPaint.of(42));
+}
+
+/// Water from the air freezes on the oxygen side and hangs from everything cold.
+fn icicles(m: &mut Mesh, e: &EngineShape) {
+    let mut dice = Dice::new(78);
+    let valve = [-0.36, e.top() + 0.105, -0.30];
+    let lines = [
+        ([SHAFT[0] - 0.50, SHAFT[1] - 0.066, SHAFT[2]], [OXYGEN_IN[0], SHAFT[1] - 0.05, SHAFT[2]], 9),
+        ([SHAFT[0] - 0.42, SHAFT[1] - 0.12, SHAFT[2]], [SHAFT[0] - 0.22, SHAFT[1] - 0.12, SHAFT[2]], 8),
+        ([valve[0], valve[1] - 0.075, -0.52], [valve[0], valve[1] - 0.045, -0.06], 12),
+        ([-0.30, valve[1] - 0.045, -0.01], [-0.18, valve[1] - 0.045, 0.0], 5),
+        ([OXYGEN_IN[0] - 0.09, 0.985, OXYGEN_IN[2] + 0.05], [OXYGEN_IN[0] + 0.09, 0.985, OXYGEN_IN[2] + 0.06], 7),
+    ];
+    for (a, b, count) in lines {
+        for _ in 0..count {
+            let p = mix(a, b, dice.roll());
+            let long = 0.02 + 0.10 * dice.roll() * dice.roll();
+            m.taper(&[p, step(p, UP, -0.5 * long), step(p, UP, -long)], |t| 0.0065 * (1.0 - 0.85 * t), 6, MaterialId::FrostedAluminum.of(dice.seed()));
+        }
+    }
+}
+
+/// A plain steel screen between the engine and the wiring on the tower. It also gives the eye
+/// a calm surface to read the engine against.
+fn screen(m: &mut Mesh) {
+    let (z, low, high) = (-1.60, 0.02, 1.98);
+    let skin = MaterialId::PaintedSteel.of(120);
+    for (i, (x0, x1)) in [(-2.02, -0.72), (-0.70, 0.62), (0.64, 1.92)].into_iter().enumerate() {
+        let drop = 0.02 * i as f64;
+        m.cuboid([x0, low + drop, z - 0.004], [x1, high, z], MaterialId::PaintedSteel.of(121 + i as u32));
+        for x in [x0 + 0.04, x1 - 0.04] {
+            for k in 0..7 {
+                m.bolt([x, low + drop + 0.10 + 0.29 * f64::from(k), z], [0.0, 0.0, 1.0], 0.022, MaterialId::RustySteel.of(125));
+            }
+        }
+        m.beam([x0, low + drop, z - 0.03], [x1, low + drop, z - 0.03], Section::Angle(0.05, 0.05), UP, skin);
+    }
+    for x in [-2.04, -0.71, 0.63, 1.94] {
+        m.beam([x, low - 0.03, z - 0.06], [x, 2.15, z - 0.06], Section::Angle(0.06, 0.06), [0.0, 0.0, -1.0], MaterialId::RustySteel.of(126));
+    }
 }
 
 /// The turbine's steam is led away from the stand through a wide thin pipe.

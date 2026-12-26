@@ -171,6 +171,11 @@ fn lamp_posts(m: &mut Mesh) {
             let s = if i % 2 == 0 { 1.0 } else { -1.0 };
             m.rod([x + s * 0.08, y, z], [x + s * 0.24, y, z], 0.010, 6, MaterialId::RustySteel.of(seed));
         }
+        // Loudspeakers for the warning before a test.
+        for aim in [[-0.6, -0.12, 1.0], [0.8, -0.12, 0.6]] {
+            let d = unit(aim);
+            m.revolve(step([x, 6.7, z], d, 0.10), d, &[(0.0, 0.0), (0.0, 0.07), (0.12, 0.07), (0.16, 0.03), (0.30, 0.06), (0.44, 0.14), (0.52, 0.24), (0.52, 0.23), (0.42, 0.11)], 22, MaterialId::PaintedSteel.of(seed + 2));
+        }
         let arm = mix([x, 7.55, z], [0.0, 7.55, 0.0], 0.42 / 12.5);
         m.rod([x, 7.55, z], arm, 0.03, 10, MaterialId::Galvanized.of(seed));
     }

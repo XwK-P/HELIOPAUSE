@@ -263,10 +263,10 @@ pub fn trench(m: &mut Mesh, l: &StandLayout) {
     let floor = l.trench_floor;
     let end = l.trench_x[1];
     // The side toward the cameras is low, so that the exhaust stays in view.
-    wall(m, &Wall { x: [-1.6, end], z: half, out: 1.0, bottom: floor, top: [0.42, 0.34], seed: 500 });
+    wall(m, &Wall { x: [-1.6, end], z: half, out: 1.0, bottom: floor, top: [0.27, 0.22], seed: 500 });
     wall(m, &Wall { x: [BLOCK_HALF, end], z: -half, out: -1.0, bottom: floor, top: [1.45, 0.95], seed: 501 });
     let skin = MaterialId::Concrete.of(502);
-    m.cuboid([PIT_X[0], -0.5, -PIT_HALF], [-1.6, 0.34, PIT_HALF], skin);
+    m.cuboid([PIT_X[0], -0.5, -PIT_HALF], [-1.6, 0.24, PIT_HALF], skin);
     // The floor falls toward a gutter along each side, then climbs out to the desert.
     m.sheet(180, 44, MaterialId::Apron.of(503), |u, v| {
         let x = -1.6 + (PIT_X[1] + 1.6) * u;
