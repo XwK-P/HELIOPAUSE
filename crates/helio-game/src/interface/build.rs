@@ -12,6 +12,7 @@ use helio_ui::camera::SHOTS;
 
 use super::card;
 use super::style::{BACKING, CLEAR, FAINT, Fonts, GUARD, QUIET, ink};
+use crate::canvas::Canvas;
 use crate::input::Press;
 use crate::picture::Picture;
 
@@ -84,8 +85,8 @@ fn column(gap: f32) -> Node {
     Node { flex_direction: FlexDirection::Column, row_gap: px(gap), ..default() }
 }
 
-pub fn build(mut commands: Commands, fonts: Res<Fonts>, mut images: ResMut<Assets<Image>>) {
-    commands.spawn((Camera2d, Msaa::Off, CameraRenderGraph::new(Picture)));
+pub fn build(mut commands: Commands, canvas: Res<Canvas>, fonts: Res<Fonts>, mut images: ResMut<Assets<Image>>) {
+    commands.spawn((Camera2d, IsDefaultUiCamera, canvas.0.clone(), Msaa::Off, CameraRenderGraph::new(Picture)));
     commands.spawn((Veil, at(px(0), px(0), px(0), px(0)), BackgroundColor(Color::BLACK), ZIndex(-1)));
     slit(&mut commands);
     commands.spawn((

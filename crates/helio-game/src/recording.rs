@@ -14,6 +14,7 @@ use bevy::render::render_resource::TextureFormat;
 use bevy::render::view::screenshot::{Screenshot, ScreenshotCaptured};
 use helio_audio::Synth;
 
+use crate::canvas::Canvas;
 use crate::desk::{Desk, DeskSystems};
 use crate::picture::Shown;
 use crate::sound::listener;
@@ -58,7 +59,7 @@ fn would_write(name: &str) -> bool {
     name == SOUND || name.strip_suffix(".png").is_some_and(|n| n.len() == 4 && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
-fn record(desk: Res<Desk>, shown: Res<Shown>, mut recording: ResMut<Recording>, mut commands: Commands) {
+fn record(desk: Res<Desk>, shown: Res<Shown>, canvas: Res<Canvas>, mut recording: ResMut<Recording>, mut commands: Commands) {
     let (Some(folder), Some(take), true) = (desk.options.recorded(), desk.session.take(), desk.ready) else {
         return;
     };
@@ -80,7 +81,7 @@ fn record(desk: Res<Desk>, shown: Res<Shown>, mut recording: ResMut<Recording>, 
     recording.asked += 1;
     let path = PathBuf::from(folder).join(format!("{number:04}.png"));
     let saved = recording.saved.clone();
-    commands.spawn(Screenshot::primary_window()).observe(move |captured: On<ScreenshotCaptured>| {
+    commands.spawn(Screenshot(canvas.0.clone())).observe(move |captured: On<ScreenshotCaptured>| {
         let (image, path, saved) = (captured.image.clone(), path.clone(), saved.clone());
         // Packing a picture takes longer than drawing it, so the game doesn't wait for that.
         std::thread::spawn(move || {

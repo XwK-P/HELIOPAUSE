@@ -4,6 +4,7 @@ mod follow;
 mod history;
 pub mod index;
 mod mentions;
+mod pairs;
 pub mod rows;
 pub mod simulation;
 mod steps;

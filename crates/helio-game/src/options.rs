@@ -15,6 +15,8 @@ heliopause [options]
   --save-frames FOLDER   with a take: save every picture at a fixed 30 a second, slowly, then quit
   --record FOLDER        with a take: play it live, save what is on the screen 30 times a second, then quit
                          The folder of either may not hold another take
+  --no-window            with a recorded take or the benchmark: draw into memory, 1920x1080 or as --window says,
+                         which works while the computer's screen is locked
   --benchmark            run the benchmark (X-03), save the result, and quit
   --reduced-motion       a camera that stays put, and a short fade in place of the take's push
   --reduced-flash        brightness on the screen rises slowly, never at once
@@ -42,6 +44,7 @@ pub struct Options {
     pub take: Option<TakeChoice>,
     pub save_frames: Option<String>,
     pub record: Option<String>,
+    pub no_window: bool,
     pub benchmark: bool,
     pub reduced_motion: bool,
     pub reduced_flash: bool,
@@ -63,6 +66,7 @@ impl Default for Options {
             take: None,
             save_frames: None,
             record: None,
+            no_window: false,
             benchmark: false,
             reduced_motion: false,
             reduced_flash: false,
@@ -94,6 +98,7 @@ impl Options {
                 "--take-c" => o.take = Some(TakeChoice::StayAtC),
                 "--save-frames" => o.save_frames = Some(value()?),
                 "--record" => o.record = Some(value()?),
+                "--no-window" => o.no_window = true,
                 "--benchmark" => o.benchmark = true,
                 "--reduced-motion" => o.reduced_motion = true,
                 "--reduced-flash" => o.reduced_flash = true,
@@ -105,6 +110,9 @@ impl Options {
         }
         if o.recorded().is_some() && o.take.is_none() {
             return Err("--save-frames and --record need --take or --take-c".into());
+        }
+        if o.no_window && !o.benchmark && o.recorded().is_none() {
+            return Err("--no-window shows nothing: it needs --benchmark, --record or --save-frames".into());
         }
         Ok(o)
     }
@@ -141,5 +149,7 @@ mod tests {
         assert!(parse("--window 12").is_err());
         assert!(parse("--sideways").is_err());
         assert!(parse("--save-frames out").is_err());
+        assert!(parse("--no-window --take").is_err());
+        assert!(parse("--no-window --benchmark").unwrap().no_window);
     }
 }

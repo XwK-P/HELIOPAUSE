@@ -4,6 +4,7 @@
 //! (`picture`), and `helio-session` runs the test and the camera.
 
 mod benchmark;
+mod canvas;
 mod desk;
 mod input;
 mod interface;
@@ -15,7 +16,6 @@ mod timing;
 
 use bevy::prelude::*;
 use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
-use bevy::window::{MonitorSelection, PresentMode, WindowMode, WindowResizeConstraints, WindowResolution};
 
 use options::Options;
 
@@ -38,10 +38,11 @@ fn main() -> AppExit {
     let mut app = App::new();
     // Drawing on the thread that reads input takes a frame of delay out, and there is little for a
     // second thread to do.
-    app.add_plugins(DefaultPlugins.set(WindowPlugin { primary_window: Some(window(&options)), ..default() }).disable::<PipelinedRenderingPlugin>());
+    app.add_plugins(canvas::plugins(&options).disable::<PipelinedRenderingPlugin>());
     app.insert_resource(ClearColor(Color::BLACK));
     app.add_plugins((
         timing::TimingPlugin,
+        canvas::CanvasPlugin { options: options.clone() },
         picture::PicturePlugin,
         desk::DeskPlugin { options },
         benchmark::BenchmarkPlugin,
@@ -50,21 +51,4 @@ fn main() -> AppExit {
         recording::RecordingPlugin,
     ));
     app.run()
-}
-
-/// Smaller than this, the instruments would lie over each other.
-const SMALLEST: [u32; 2] = [1152, 620];
-
-fn window(options: &Options) -> Window {
-    let mut window = Window { title: "HELIOPAUSE".into(), present_mode: PresentMode::AutoVsync, ..default() };
-    match options.window {
-        Some([w, h]) => window.resolution = WindowResolution::new(w, h),
-        None => window.mode = WindowMode::BorderlessFullscreen(MonitorSelection::Current),
-    }
-    // Checks without a graphics card ask for less.
-    if options.window.is_none_or(|[w, h]| w >= SMALLEST[0] && h >= SMALLEST[1]) {
-        let [min_width, min_height] = SMALLEST.map(|v| v as f32);
-        window.resize_constraints = WindowResizeConstraints { min_width, min_height, ..default() };
-    }
-    window
 }

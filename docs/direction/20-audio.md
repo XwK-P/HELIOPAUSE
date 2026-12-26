@@ -79,7 +79,7 @@ The engine's sound is synthesized from the engine (technical design 06). The nig
 
 - **Must.** Outdoors there is no reverberation, only echoes: each named surface of a Site returns the sound at its true delay.
 - **Must.** Wind, rain and surf come from the weather the simulation flies in. Thunder follows its lightning by three seconds for every kilometer.
-- **Must.** A world's air is that world's sound. On Mars the air is about a sixtieth as dense as Earth's: everything is far quieter, the high bands die within tens of meters, and sound travels at about 240 m/s, so it is later than on Earth. The same model runs with each world's air, and no world gets a sound of its own by hand.
+- **Must.** A world's air is that world's sound. On Mars the air is about a sixtieth as dense as Earth's: everything is far quieter, the high bands die within tens of meters, and sound travels at about 240 m/s, so it is later than on Earth. The same model runs with each world's air, and no world gets a sound of its own by hand. Every world that has air has it from the first release (campaign design 4.5), so the model runs with each of those airs from then on, for anything that carries an ear into them.
 - **Must.** Flight through air is heard. Inside, the rush over the skin grows with dynamic pressure, peaks where the simulation says the loads peak, and is gone by the edge of space. On the outside of the vehicle, once it is faster than sound, the engines cannot be heard through the air at all.
 - **Must.** An explosion is a pressure pulse with the size the simulation gives it, late by its distance. From far away it is a flash, a silence and then one blunt thump. Nothing lingers and nothing is added.
 - **Open.** The simulation leaves out the sonic boom, so a returning vehicle is not yet heard from the ground the way a real one is. Until it has a model it is silent, and it **must not** be played as an effect.
@@ -175,7 +175,7 @@ Every callout is templated text before it is voice (GDD 9.6). The loop says five
 
 The loop is a simulated signal (GDD 9.6).
 
-- **Must.** It is late by the light time. A crew at the Moon is 1.3 seconds late, at Mars between 3 and 22 minutes, and at the heliopause between about 15 and 17 hours. The caption of a late call carries its age.
+- **Must.** It is late by the light time. A crew at the Moon is 1.3 seconds late, at Mars between 3 and 22 minutes, and at the heliopause 15 hours or more: 17 hours at 124 au, where the campaign design has the crew stop, and 15 to 19 where the Long Shot crosses in the simulation's study (campaign design 2.9 and 3.5). The caption of a late call carries its age.
 - **Must.** Beyond about three seconds of round trip, calls are written as whole messages that expect no reply. The loop stops being a conversation and becomes a correspondence, which is what it would be.
 - **Must.** It weakens as the link weakens: noise rises, and words are lost when the simulation's link margin is gone. An old analog link fades into hiss. A later digital one stays clean and then breaks into gaps.
 - **Must.** It drops out in the entry blackout, for exactly as long as the simulation says. The caption line shows the loss. Nothing covers the silence.
@@ -265,6 +265,7 @@ When the audio budget is short, quality gives way in this order: the number of e
 | The loop | The Seat | Flight controllers and a crew on a loop through an ascent, for the cadence and brevity of the calls. For rhythm only: no voice or tone is imitated |
 | Entry and landing | Orbit and return | A cabin through entry, parachutes and landing |
 | Another world | Release 4 | Microphone recordings made on Mars |
+| A world with thick air | Release 5, when Titan becomes landable (campaign design 4.4) | Any recording made in Titan's air. From memory, a probe recorded sound during its descent there in 2005. Unconfirmed |
 | The score | Orbit and return | Three pieces of existing music that have the wanted restraint, named and not kept |
 
 Each set says what it cannot show, as the night firing set does. Recordings are kept in the repository only when their terms allow it and someone has listened to all of them. The agents that choose and measure recordings cannot hear them, so every set's first listening is the executive producer's.
@@ -325,7 +326,7 @@ The audio direction adds five things that the game design document does not alre
 |---|---|
 | The speech tool and its license, and how many voices a phrase bank can afford | Technical design 06 |
 | The music: written as notes and played by the game, or bought (section 7.3) | Executive producer, after one trial piece |
-| The list of console positions and their call signs. This document supplies how they sound | Campaign, and the Procedure language and the Console |
+| The list of console positions and their call signs. This document supplies how they sound. The campaign design gives no such list: it names the Crew of Era I and says where Consoles stand away from Earth (campaign design 2.14, 3.4 and 6.5) | The Procedure language and the Console (GDD 14.4) |
 | The warning as a level above the caution. The design and the simulation name the caution and the alert. The warning is the direction's proposal, shared with the interface direction | The Procedure language and the Console |
 | The sonic boom, which the simulation leaves out | Simulation |
 | How the simulation's level for a zone of the vehicle becomes sound in the cabin: the wall's loss by frequency, and the cabin's own air | Simulation and audio direction |

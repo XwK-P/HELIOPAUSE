@@ -9,9 +9,13 @@ pub fn add(cases: &mut Cases) {
     tables(cases);
     forms(cases);
     beside_ids(cases);
+    in_code(cases);
+    at_the_edge_of_code(cases);
+    in_comments(cases);
     defined_twice(cases);
     changed_only_there(cases);
     numbers_changed(cases);
+    behind_links(cases);
     changed_and_written(cases);
     unknown(cases);
     known(cases);
@@ -184,11 +188,82 @@ fn beside_ids(cases: &mut Cases) {
             write_register(f)
         });
     }
+    cases.honest("a row without an id below a model that begins the table", move |f| {
+        f.write(GARDEN, &(garden("ID", "GAR-F1") + empty + "| GAR-V3 | The gate is shut. |\n"))?;
+        write_register(f)
+    });
+    cases.honest("a new row with a number and without an id, below a model that follows a check", move |f| {
+        beside(f, "GAR-F1")?;
+        write_register(f)?;
+        f.becomes_main()?;
+        f.add(GARDEN, "| | The hedge is cut 3 times. |\n")?;
+        write_register(f)
+    });
     cases.honest("two ids in one table", move |f| {
         beside(f, "GAR-V4")?;
         write_register(f)
     });
     cases.honest("a table of checks with names only", |f| f.write(GARDEN, &(garden("Check", "The north gate") + "| The hedge | It is cut. |\n")));
+}
+
+/// An example in a block of code defines nothing.
+fn in_code(cases: &mut Cases) {
+    let block = |open: &str, text: &str, close: &str| format!("{open}\n{text}{close}\n");
+    for (open, close) in [("```", "```"), ("```markdown", "```"), ("~~~", "~~~")] {
+        cases.honest(&format!("a table of checks in a block of code after {open}"), move |f| f.write(GARDEN, &block(open, &garden("ID", "GAR-01"), close)));
+    }
+    cases.honest("a check of another document, repeated in a block of code", move |f| f.write(GARDEN, &block("```", &garden("ID", "LAB-05"), "```")));
+    for (name, code) in [("", block("```", "swing\n", "```")), (" that holds the other fence", block("~~~", "```\n", "~~~"))] {
+        let text = code + "\n" + &garden("ID", "GAR-01");
+        cases.fault(&format!("a table of checks below a block of code{name}, not registered"), &["GAR-01"], move |f| f.write(GARDEN, &text));
+    }
+    cases.fault("a table of checks put into a block of code, and the register written", &["SPR-V"], move |f| {
+        f.write(SPRINGS, &block("```", &f.read(SPRINGS)?, "```"))?;
+        write_register(f)
+    });
+}
+
+/// Where a block of code begins and ends. The table is seen, so its id has to be registered, or it isn't.
+fn at_the_edge_of_code(cases: &mut Cases) {
+    for (name, before) in [
+        ("below a paragraph that begins with code between three backticks", "```helio run``` starts it.\n\n"),
+        ("below a block of four backticks that holds three", "````\nswing\n```\n````\n\n"),
+        ("below a block of four backticks that ends with five", "````\nswing\n`````\n\n"),
+        ("below a block that holds backticks with a word after them", "```\nswing\n``` more\n```\n\n"),
+        ("below a block that holds the start of a comment", "```\n<!--\n```\n\n"),
+        ("below a paragraph that names the start of a comment", "Such a note begins with `<!--`.\n\n"),
+    ] {
+        let text = format!("{before}{}", garden("ID", "GAR-01"));
+        cases.fault(&format!("a table of checks {name}, not registered"), &["GAR-01"], move |f| f.write(GARDEN, &text));
+        let text = format!("{before}{}", garden("ID", "LAB-31"));
+        cases.honest(&format!("a table of checks {name}, registered and used"), move |f| {
+            f.write(GARDEN, &text)?;
+            f.add(PUMP, "// Held to LAB-31.\n")?;
+            write_register(f)
+        });
+    }
+    for (name, before, after) in [
+        ("four backticks, after three", "````\n```\n", "```\n````\n"),
+        ("four backticks with a word, after three", "````markdown\n```\n", "```\n````\n"),
+        ("three backticks, after three with a word", "```\nswing\n``` more\n", "```\n"),
+    ] {
+        let text = format!("{before}{}{after}", garden("ID", "GAR-01"));
+        cases.honest(&format!("a table of checks in a block of {name}"), move |f| f.write(GARDEN, &text));
+    }
+}
+
+/// A comment defines nothing either.
+fn in_comments(cases: &mut Cases) {
+    let hidden = |text: &str| format!("<!--\n{text}-->\n");
+    for (name, id) in [("a table of checks", "GAR-01"), ("a check of another document, repeated", "LAB-05")] {
+        cases.honest(&format!("{name} in a comment"), move |f| f.write(GARDEN, &hidden(&garden("ID", id))));
+    }
+    let text = format!("<!-- a note -->\n\n{}", garden("ID", "GAR-01"));
+    cases.fault("a table of checks below a comment, not registered", &["GAR-01"], move |f| f.write(GARDEN, &text));
+    cases.fault("a table of checks put into a comment, and the register written", &["SPR-V"], move |f| {
+        f.write(SPRINGS, &hidden(&f.read(SPRINGS)?))?;
+        write_register(f)
+    });
 }
 
 /// The same edit, first without and then with the register brought in line.
@@ -256,6 +331,8 @@ fn numbers_changed(cases: &mut Cases) {
     }
     for (name, path, from, to) in [
         ("another address behind a link", ROOMS, "storms/page12.html#3", "gales/page14.html#5"),
+        ("a link behind a number", ROOMS, "at most 2 minutes", "at most [2](15-clocks.md#rest) minutes"),
+        ("the number of a document, with a link to it", ROOMS, "has two exits.", "has two exits, as [07](07-tests.md) asks."),
         ("another number of a source", ROOMS, "[17]", "[18]"),
         ("a in place of one", ROOMS, "One bell", "A bell"),
         ("a number as digits in place of a word", ROOMS, "has two exits", "has 2 exits"),
@@ -271,6 +348,22 @@ fn numbers_changed(cases: &mut Cases) {
             write_register(f)
         });
     }
+}
+
+/// A number that leads somewhere is still a number of the check.
+fn behind_links(cases: &mut Cases) {
+    let step = |f: &Folder| {
+        f.swap(ROOMS, "at most 2 minutes", "at most [2](15-clocks.md#rest) minutes")?;
+        write_register(f)?;
+        f.becomes_main()?;
+        f.swap(ROOMS, "[2](", "[3](")?;
+        write_register(f)
+    };
+    cases.fault("another number with the same link", &["ROM-02"], step);
+    cases.honest("another number with the same link, agreed to", move |f| {
+        step(f)?;
+        agree(f, "ROM-02")
+    });
 }
 
 fn changed_and_written(cases: &mut Cases) {

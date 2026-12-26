@@ -71,6 +71,7 @@ pub struct Report {
     pub machine: Machine,
     pub quality: String,
     pub size: [u32; 2],
+    /// Zero if the pictures went into memory only.
     pub window: [u32; 2],
     /// Whether frames waited for the screen, in a word or two.
     pub vsync: &'static str,
@@ -231,11 +232,11 @@ impl Report {
             let _ = writeln!(t, "{:<16} {:4.0} fps  {}", goal.name, goal.fps, if self.meets(goal) { "yes" } else { "no" });
         }
         let _ = writeln!(t, "Go-ahead (X-03)  {}", self.go_ahead());
-        let _ = writeln!(
-            t,
-            "\nPicture        {} x {} inside, window {} x {}, {} settings, vsync {}",
-            self.size[0], self.size[1], self.window[0], self.window[1], self.quality, self.vsync
-        );
+        let window = match self.window {
+            [0, 0] => "no window".into(),
+            [w, h] => format!("window {w} x {h}, vsync {}", self.vsync),
+        };
+        let _ = writeln!(t, "\nPicture        {} x {} inside, {} settings, {window}", self.size[0], self.size[1], self.quality);
         let m = &self.machine;
         let _ = writeln!(t, "Computer       {}\nGraphics       {} ({}) {}", m.system, m.graphics, m.interface, m.driver);
         if let Some(bytes) = self.peak_memory {

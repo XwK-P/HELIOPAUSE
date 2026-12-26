@@ -60,7 +60,7 @@ The Mac mini (M6, 12 graphics cores), 1920 × 1080, Minimum settings, steady bur
 | A, zoomed in on the engine | 18.7 ms | 20.3 ms |
 | C, the observation point | 7.9 ms | 8.6 ms |
 
-It uses under 800 MB of memory. The whole frame, with the time of each pass, comes from the game's own benchmark (`--benchmark`).
+It uses under 800 MB of memory. The whole frame, with the time of each pass, comes from the game's own benchmark (`--benchmark`). A computer whose screen is locked, or that is used from afar with nobody connected, shows no window and gives nothing to draw to. There `--no-window` lets the benchmark and a recorded take draw into memory instead. The picture and the work are the same, and only the hand-over to the screen is missing.
 
 ## What to know before changing it
 

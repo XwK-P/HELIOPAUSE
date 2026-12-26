@@ -28,9 +28,11 @@ pub fn run(fast: bool) -> bool {
     if !fast {
         results.push(step("no known vulnerability", || report(&advisories::check(advisories::SERVICE))));
         results.push(step("no warnings", || cargo(&["clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"])));
-        if deps::read().is_ok_and(|crates| crates.iter().any(|c| c.name == BROWSER)) {
-            let words = ["clippy", "--package", BROWSER, "--lib", "--target", WEB, "--locked", "--", "-D", "warnings"];
-            results.push(step("no warnings in the browser version", || cargo(&words)));
+        let words = ["clippy", "--package", BROWSER, "--lib", "--target", WEB, "--locked", "--", "-D", "warnings"];
+        match deps::read() {
+            Ok(crates) if !crates.iter().any(|c| c.name == BROWSER) => {}
+            Ok(_) => results.push(step("no warnings in the browser version", || cargo(&words))),
+            Err(e) => results.push(step("no warnings in the browser version", || report(&[e]))),
         }
     }
     results.push(step("tests", unit_tests));

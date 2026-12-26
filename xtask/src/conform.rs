@@ -1,8 +1,9 @@
 //! Runs the acceptance tests in `conformance/` and judges what they report by the register.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
-use std::process::Command;
+use std::io::{BufRead, BufReader, Read};
+use std::process::{Command, Stdio};
+use std::{fs, io, thread};
 
 use conformance_register::{REPORTS, Row, State, Venue, Verdict, judge};
 
@@ -29,7 +30,7 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
     if let Some(id) = only.iter().find(|id| !rows.iter().any(|p| p.row.id == **id)) {
         return Err(format!("{id} has no row in the register"));
     }
-    let Measured { values, excused, tested, said } = measure(only)?;
+    let Measured { values, excused, calls, said } = measure(only)?;
     let mut broken = 0;
     let mut silent = 0;
     let mut elsewhere = 0;
@@ -54,7 +55,7 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
             Verdict::NotYet(text) => {
                 not_yet += 1;
                 // A test that ran and said nothing has failed on its way.
-                let mute = of_row.is_empty() && tested.contains(&row.id) && runs_here(row, excuse);
+                let mute = of_row.is_empty() && calls.iter().any(|c| c.is_about(row)) && runs_here(row, excuse);
                 silent += usize::from(mute);
                 if !only.is_empty() || !of_row.is_empty() || mute {
                     println!("{}", line("not yet", if mute { MUTE } else { &text }));
@@ -68,10 +69,11 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
     }
     let unknown = values
         .keys()
+        .chain(excused.keys())
         .filter(|(id, quantity)| (only.is_empty() || only.contains(&id.as_str())) && !rows.iter().any(|p| (&p.row.id, &p.row.quantity) == (id, quantity)));
     for (id, quantity) in unknown {
         broken += 1;
-        println!("FAIL  {id}, {quantity}: reported, and has no row in the register");
+        println!("FAIL  {id}, {quantity}: a test names it, and it has no row in the register");
     }
     let first_passes = first.len();
     println!("rows: {}, {broken} broken, {not_yet} targets not met yet, {first_passes} passed for the first time, {elsewhere} not measured here", rows.len());
@@ -114,24 +116,25 @@ struct Measured {
     values: BTreeMap<(String, String), Vec<f64>>,
     /// Why this machine can't measure a quantity, as its test says.
     excused: BTreeMap<(String, String), String>,
-    /// The ids that a test reports, or would if it came that far.
-    tested: BTreeSet<String>,
+    /// What the tests report, or would if they came that far.
+    calls: Vec<limits::Call>,
     /// What the tests printed.
     said: String,
 }
 
 /// Runs the test crates that report the wanted ids.
 fn measure(only: &[&str]) -> Result<Measured, String> {
-    let calls = limits::reports()?.calls;
-    let mut found = Measured { tested: calls.iter().map(|c| c.id.clone()).collect(), ..Measured::default() };
+    let calls: Vec<limits::Call> = limits::reports()?.calls.into_iter().filter(|c| !c.excuse).collect();
     let wanted = calls.iter().filter(|c| only.is_empty() || only.contains(&c.id.as_str()));
     let crates: BTreeSet<String> = wanted.filter_map(|c| c.file.split('/').nth(1)).map(|folder| format!("conformance-{folder}")).collect();
+    let mut found = Measured { calls, ..Measured::default() };
     if crates.is_empty() {
         return Ok(found);
     }
     fs::create_dir_all(OUT).map_err(|e| format!("{OUT}: {e}"))?;
     let here = std::env::current_dir().map_err(|e| e.to_string())?;
-    let reports = here.join(OUT).join("reports.jsonl");
+    // Another run in this folder has a file of its own.
+    let reports = here.join(OUT).join(format!("reports-{}.jsonl", std::process::id()));
     fs::write(&reports, "").map_err(|e| format!("{}: {e}", reports.display()))?;
 
     let packages: Vec<&str> = crates.iter().flat_map(|name| ["--package", name]).collect();
@@ -144,15 +147,44 @@ fn measure(only: &[&str]) -> Result<Measured, String> {
     // A test that panics has measured nothing, which `judge` sees. So the exit code says nothing new.
     let mut tests = Command::new("cargo");
     tests.args(["test", "--locked", "--quiet", "--no-fail-fast"]).args(&packages).env(REPORTS, &reports);
-    let ran = tests.env("XTASK", std::env::current_exe().map_err(|e| e.to_string())?).output().map_err(|e| format!("cargo: {e}"))?;
-    for r in conformance_register::read_reports(&files::read(&reports.to_string_lossy())?)? {
+    found.said = listen(tests.env("XTASK", std::env::current_exe().map_err(|e| e.to_string())?)).map_err(|e| format!("cargo: {e}"))?;
+    let told = files::read(&reports.to_string_lossy())?;
+    fs::remove_file(&reports).map_err(|e| format!("{}: {e}", reports.display()))?;
+    for r in conformance_register::read_reports(&told)? {
         match r.not_here {
             Some(why) => drop(found.excused.insert((r.id, r.quantity), why)),
             None => found.values.entry((r.id, r.quantity)).or_default().push(r.value.unwrap_or(f64::NAN)),
         }
     }
-    found.said = format!("{}{}", String::from_utf8_lossy(&ran.stdout), String::from_utf8_lossy(&ran.stderr));
     Ok(found)
+}
+
+/// Runs the tests and gives back all they said. What Cargo says about one that takes long is passed on at once, or nobody
+/// would learn which test never ends.
+fn listen(tests: &mut Command) -> io::Result<String> {
+    let mut child = tests.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
+    let errors = child.stderr.take().map(|mut pipe| {
+        thread::spawn(move || {
+            let mut all = Vec::new();
+            pipe.read_to_end(&mut all).map(|_| all)
+        })
+    });
+    let mut said = String::new();
+    if let Some(pipe) = child.stdout.take() {
+        for line in BufReader::new(pipe).split(b'\n') {
+            let line = String::from_utf8_lossy(&line?).into_owned();
+            if line.contains("has been running for over") {
+                eprintln!("{line}");
+            }
+            said.push_str(&line);
+            said.push('\n');
+        }
+    }
+    child.wait()?;
+    if let Some(Ok(all)) = errors.map(thread::JoinHandle::join) {
+        said.push_str(&String::from_utf8_lossy(&all?));
+    }
+    Ok(said)
 }
 
 fn set_passing(placed: &Placed) -> Result<(), String> {
