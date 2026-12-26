@@ -12,8 +12,8 @@
 
 // Fastest change that this pass makes, in display white per second. Tuned by judgment: the ignition takes over a second.
 const PACE: f32 = 0.35;
-// The pace after a fall of HOLD or more, until that fall is forgotten, which takes about a second. A swing of 5% then
-// comes back once a second at most (ART-10).
+// The pace after a fall of HOLD or more, until that fall is forgotten. However far a cell fell, that takes a second or
+// two. A swing of 5% then comes back once a second at most (ART-10).
 const PACE_AFTER_FALL: f32 = 0.04;
 const HOLD: f32 = 0.025;
 const FORGET: f32 = 1.0;
@@ -54,7 +54,7 @@ fn limit_fs(in: Fullscreen) -> @location(0) vec4f {
     // approached at the same pace.
     let allowed = min(cell.now, clamp(cell.settled, last - PACE * frame.dt, last + pace * frame.dt));
     let share = allowed / max(cell.now, vec2f(1e-4));
-    return vec4f(allowed, pow(min(share.x, share.y), 2.2), fallen + max(last.x - allowed.x, 0.0));
+    return vec4f(allowed, pow(min(share.x, share.y), 2.2), min(fallen + max(last.x - allowed.x, 0.0), 2.0 * HOLD));
 }
 
 // Lets everything through, and is ready for the choice to change.

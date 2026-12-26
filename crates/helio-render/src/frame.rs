@@ -84,7 +84,7 @@ pub struct FrameUniform {
     pub local_eye: f32,
     /// Exposure where the eye is heading over the one it has now, 1 at most.
     pub still_to_close: f32,
-    /// Light of the fire over what it was in the last picture, where both have some.
+    /// Light of the fire and the lamps over what it was in the last picture.
     pub kindled: f32,
     /// The same as `still_to_close` for the eye's parts, which adapt ahead of the whole. 1 with reduced flash on.
     pub parts_ahead: f32,

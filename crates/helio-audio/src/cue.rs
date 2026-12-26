@@ -78,7 +78,7 @@ numbers! {
         power,
         /// Speed of the exhaust at the outside pressure, m/s.
         speed,
-        /// The speed that sets the roar's pitch, m/s. It stays up while the last of the roar fades.
+        /// The speed that sets the roar's pitch, m/s. It nearly stays up while the last of the roar fades.
         pitch,
         diameter,
         /// 0 to 1, whether the flow has left the nozzle's wall.
@@ -134,6 +134,10 @@ const BURNED_VOLUME: f32 = 15.5;
 const SONIC: f64 = 1.75;
 
 /// Sound power of an engine's jet, W, and the exhaust speed that sets the pitch, m/s.
+///
+/// PRP-M23 keeps the roar's spectrum from the moment the throat was last sonic. A cue knows only its own moment, so
+/// this takes the spectrum that its present gas would have there. The gas cools a little meanwhile, and the last fifth of
+/// a second comes out up to 1.5 dB quieter and a third of an octave lower.
 fn roar(engine: &EngineFx) -> (f32, f32) {
     let plume = &engine.plume;
     let over = (engine.chamber_pressure / plume.ambient_pressure).max(1.0);

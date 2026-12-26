@@ -12,8 +12,11 @@ use wgpu::*;
 
 use crate::gpu::Gpu;
 
-/// Readings per frame: one where the first pass starts and one where each ends. A frame has about forty passes.
+/// Readings per frame: one where each pass ends, and where the first of those handed over together starts. A frame
+/// has about forty passes.
 const MOST: u32 = 96;
+/// Time in which the card waited for more commands. It belongs to no group.
+const WAITING: &str = "";
 /// Results come back a few frames late. A frame that finds no free buffer isn't timed.
 const IN_FLIGHT: usize = 4;
 
@@ -28,6 +31,8 @@ pub struct Profiler {
     slot: Option<usize>,
     /// Readings taken in this frame.
     taken: u32,
+    /// Whether the card may have waited since the last pass, so that the next also says when it starts.
+    waited: bool,
     /// Each group's name, and how many readings had been taken when it ended.
     groups: Vec<(&'static str, u32)>,
     ms_per_tick: f32,
@@ -61,6 +66,7 @@ impl Profiler {
                 .collect(),
             slot: None,
             taken: 0,
+            waited: true,
             groups: vec![],
             ms_per_tick: gpu.queue.get_timestamp_period() * 1e-6,
         })
@@ -78,23 +84,33 @@ impl Profiler {
         }
         self.slot = self.returns.iter().position(|r| r.state.load(Ordering::Acquire) == FREE);
         self.taken = 0;
+        self.waited = true;
         self.groups.clear();
     }
 
-    /// The readings for the next pass: the frame's first also says when it starts.
+    /// The readings for the next pass: where it starts, if the card may have waited for it, and where it ends.
     fn next(&mut self) -> Option<(&QuerySet, Option<u32>, u32)> {
-        if self.slot.is_none() || self.taken.max(1) == MOST {
+        if self.slot.is_none() || self.taken + 2 > MOST {
             return None;
         }
-        let start = (self.taken == 0).then_some(0);
-        let end = self.taken.max(1);
-        self.taken = end + 1;
-        Some((&self.set, start, end))
+        let start = std::mem::take(&mut self.waited).then_some(self.taken);
+        if start.is_some() {
+            self.taken += 1;
+            self.mark(WAITING);
+        }
+        self.taken += 1;
+        Some((&self.set, start, self.taken - 1))
     }
 
     /// Everything since the last mark belongs to `name`.
     pub fn mark(&mut self, name: &'static str) {
         self.groups.push((name, self.taken));
+    }
+
+    /// The commands so far are handed over by themselves, and belong to `name`.
+    pub fn hand_over(&mut self, name: &'static str) {
+        self.mark(name);
+        self.waited = true;
     }
 
     /// Times passes that somebody else recorded since the last mark, once they are done with `onto`. It loads and
@@ -119,7 +135,7 @@ impl Profiler {
         r.state.store(FILLED, Ordering::Release);
     }
 
-    /// The times of an earlier frame, once each.
+    /// The times of an earlier frame, once each. None as well if the card gave no time for the frame's start.
     pub fn collect(&mut self) -> Option<Times> {
         let r = self.returns.iter().find(|r| r.state.load(Ordering::Acquire) == READY)?;
         let ticks: Vec<u64> = {
@@ -128,21 +144,26 @@ impl Profiler {
         };
         r.buffer.unmap();
         r.state.store(FREE, Ordering::Release);
-        Some(shares(&ticks, &r.groups).map(|(name, ticks)| (name, ticks as f32 * self.ms_per_tick)).collect())
+        let shares = shares(&ticks, &r.groups)?;
+        Some(shares.into_iter().map(|(name, ticks)| (name, ticks as f32 * self.ms_per_tick)).collect())
     }
 }
 
-/// What each group adds to the end of everything before it. `ticks` are the frame's start and the end of each pass.
-fn shares(ticks: &[u64], groups: &[(&'static str, u32)]) -> impl Iterator<Item = (&'static str, u64)> {
-    let mut latest = ticks[0];
-    let mut from = 1;
-    groups.iter().map(move |(name, to)| {
-        let to = (*to as usize).max(from);
-        // Metal gives the highest number for a reading that failed.
-        let end = ticks[from..to].iter().copied().filter(|t| *t != u64::MAX).fold(latest, u64::max);
-        from = to;
-        (*name, end - std::mem::replace(&mut latest, end))
-    })
+/// What each group adds to the end of everything before it.
+fn shares(ticks: &[u64], groups: &[(&'static str, u32)]) -> Option<Vec<(&'static str, u64)>> {
+    // Metal gives the highest number for a reading that failed.
+    let read = |ticks: &[u64], since: u64| ticks.iter().copied().filter(|t| *t != u64::MAX).fold(since, u64::max);
+    let mut latest = *ticks.first().filter(|t| **t != u64::MAX)?;
+    let mut from = 0;
+    let mut shares = Vec::with_capacity(groups.len());
+    for (name, to) in groups {
+        let end = read(&ticks[from..*to as usize], latest);
+        if *name != WAITING {
+            shares.push((*name, end - latest));
+        }
+        (latest, from) = (end, *to as usize);
+    }
+    Some(shares)
 }
 
 /// Commands being recorded, and the clock that times their passes while profiling.
@@ -203,12 +224,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn overlapping_work_counts_once() {
-        // The second group starts while the first still runs, the third ends before the second does, and one
-        // reading failed.
-        let ticks = [100, 130, 150, 180, u64::MAX, 170, 200];
-        let groups = [("a", 3), ("b", 5), ("c", 6), ("nothing", 6), ("d", 7)];
-        let shares: Vec<_> = shares(&ticks, &groups).collect();
-        assert_eq!(shares, [("a", 50), ("b", 30), ("c", 0), ("nothing", 0), ("d", 20)]);
+    fn overlapping_work_counts_once_and_waiting_not_at_all() {
+        // The second group starts while the first still runs, the third ends before the second does, one reading
+        // failed, and the last group had to wait from 180 to 190.
+        let ticks = [100, 130, 150, 180, u64::MAX, 170, 190, 200];
+        let groups = [(WAITING, 1), ("a", 3), ("b", 5), ("c", 6), ("nothing", 6), (WAITING, 7), ("d", 8)];
+        assert_eq!(shares(&ticks, &groups).unwrap(), [("a", 50), ("b", 30), ("c", 0), ("nothing", 0), ("d", 10)]);
+        assert_eq!(shares(&[u64::MAX, 130], &[(WAITING, 1), ("a", 2)]), None);
     }
 }

@@ -22,7 +22,7 @@ use helio_shape::{EngineShape, Mesh, StandLayout};
 use wgpu::*;
 
 pub use frame::Camera;
-use frame::{EmitterUniform, FrameUniform, halton, inverse, projection};
+use frame::{FrameUniform, halton, inverse, projection};
 use gpu::{Bind, Gpu};
 use passes::meter::Adaptation;
 use passes::plume::FIRE_DIAL;
@@ -199,7 +199,7 @@ impl Renderer {
         }
         self.passes.steam.advance(&self.gpu, seen, dt, clock);
         if let Some(clock) = &mut self.passes.profiler {
-            clock.mark("steam air");
+            clock.hand_over("steam air");
         }
         let f = &mut self.frame;
         f.time = seen.time.seconds() as f32;
@@ -230,9 +230,7 @@ impl Renderer {
         f.emitter_count = if f.engine_level + f.lazy + f.igniter > 0.0 { f.emitters.len() as u32 } else { 0 };
         let mut emitters = self.scene.emitters;
         self.passes.plume.light(f, f.engine_level, &mut emitters);
-        let light = |emitters: &[EmitterUniform]| emitters.iter().map(|e| e.intensity.element_sum()).sum::<f32>();
-        let (before, now) = (light(&f.emitters), light(&emitters));
-        f.kindled = if before.min(now) > 0.0 { (now / before).clamp(0.1, 10.0) } else { 1.0 };
+        let before = all_light(f);
         f.emitters = emitters;
         for (slot, lamp) in f.lamps.iter_mut().zip(&self.scene.lamps) {
             *slot = *lamp;
@@ -241,6 +239,7 @@ impl Renderer {
         f.floodlights = seen.stand.floodlights as f32;
         f.night = self.night;
         f.lamp_count = self.scene.lamps.len() as u32;
+        f.kindled = if before > 0.0 { (all_light(f) / before).clamp(0.1, 10.0) } else { 1.0 };
         f.sky_light = Vec3::new(0.8, 0.9, 1.0) * 0.002 * self.night;
     }
 
@@ -306,6 +305,11 @@ impl Renderer {
         self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(f));
         self.gpu.queue.write_buffer(&self.mirror_buffer, 0, bytemuck::bytes_of(&mirrored(f)));
     }
+}
+
+/// Light of the fire and of the lamps together, cd over the three colors.
+fn all_light(f: &FrameUniform) -> f32 {
+    f.emitters.iter().map(|e| e.intensity).chain(f.lamps.iter().map(|l| l.intensity)).sum::<Vec3>().element_sum()
 }
 
 /// How a solid at this temperature glows: its color, brightest channel 1, and that channel's strength in cd/m².
