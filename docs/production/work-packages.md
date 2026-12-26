@@ -97,7 +97,7 @@ Three real photographs and recordings, chosen by someone who is not building the
 
 <a id="groundcampaign"></a>**Design the campaign** (`ground/campaign`)
 
-Paused, with notes saved. Eras, capstones, Studies, Commitments by era, launch sites, reference vehicles, Scenarios, Free Flight, the list of bodies, and a flight budget for the weekly automated campaign that counts bands, coasting craft and rehearsals.
+Eras, capstones, Studies, Commitments by era, launch sites, reference vehicles, Scenarios, Free Flight, the list of bodies, and a flight budget for the weekly automated campaign that counts bands, coasting craft and rehearsals.
 
 - design, design, size L
 - Starts after: nothing
@@ -1745,5 +1745,5 @@ What [game design](../design/game-design-document.md) 11.2 and 11.7 ask of relea
 
 ## Left for later releases
 
-- Acceptance checks: SAV-09, SAV-15, SAV-22, RUN-17, RUN-26, REN-24
+- Acceptance checks: SAV-09, SAV-15, SAV-22, RUN-17, RUN-26, RUN-27, REN-24
 - Simulation models: ADV-M1 to M16, CRW-M6, CRW-M16, CRW-M18, FLR-M11, GNC-M10, GNC-M11, IND-M1 to M4, IND-M6 to M13, ORB-M13, PRP-M15, PRP-M19, PRP-M20, SRF-M4, SRF-M6 to M8, SRF-M10 to M14, STR-M13, STR-M15, STR-M16, SWX-M12, THP-M8, THP-M10, THP-M14, THP-M16, THP-M17, WLD-M8
