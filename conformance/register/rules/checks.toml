@@ -1,0 +1,111 @@
+# The project's own rules, measured by conformance/rules on planted copies of small repositories.
+
+[[check]]
+id       = "TST-01"
+quantity = "mixed changes let through by the guard"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 1"
+venue    = "component test"
+state    = "target"
+note     = "The document says such a change can't be merged, so none may get through."
+
+[[check]]
+id       = "TST-01"
+quantity = "honest changes refused by the guard"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 1"
+venue    = "component test"
+state    = "target"
+note     = "The guard refuses a protected path with anything else. A change that is not that must pass, so none may be refused."
+
+[[check]]
+id       = "TST-02"
+quantity = "planted faults let through"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 1"
+venue    = "component test"
+state    = "target"
+note     = "The document says each such fault fails the build, so none may get through."
+
+[[check]]
+id       = "TST-02"
+quantity = "honest copies refused"
+expected = 0
+within   = 0
+unit     = ""
+source   = "conformance/register/README.md"
+venue    = "component test"
+state    = "target"
+note     = "The document says what fails the build. A copy without any of it must pass, so none may be refused."
+
+[[check]]
+id       = "TST-10"
+quantity = "planted faults let through"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 1"
+venue    = "component test"
+state    = "target"
+note     = "The document says each such case fails the build, so none may get through."
+
+[[check]]
+id       = "TST-10"
+quantity = "honest copies refused"
+expected = 0
+within   = 0
+unit     = ""
+source   = "conformance/register/README.md"
+venue    = "component test"
+state    = "target"
+note     = "The document says what fails the build. A copy without any of it must pass, so none may be refused."
+
+[[check]]
+id       = "TST-12"
+quantity = "planted faults let through"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 9"
+venue    = "component test"
+state    = "target"
+note     = "The document says each such library fails the build, so none may get through."
+
+[[check]]
+id       = "TST-12"
+quantity = "honest copies refused"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 9"
+venue    = "component test"
+state    = "target"
+note     = "The document says what fails the build. A copy without any of it must pass, so none may be refused."
+
+[[check]]
+id       = "CON-10"
+quantity = "planted faults let through"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, section 5"
+venue    = "component test"
+state    = "target"
+note     = "The document says the build fails on each, so none may get through."
+
+[[check]]
+id       = "CON-10"
+quantity = "honest copies refused"
+expected = 0
+within   = 0
+unit     = ""
+source   = "packs/base/licenses/README.md"
+venue    = "component test"
+state    = "target"
+note     = "The document says what fails the build. A copy without any of it must pass, so none may be refused."

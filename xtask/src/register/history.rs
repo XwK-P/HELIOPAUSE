@@ -1,0 +1,104 @@
+//! No step back from `main` without a line in docs/decisions/checks.md.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use super::rows::{self, Placed};
+use super::{FOLDER, follow, steps};
+use crate::documents::{self, Defined};
+use crate::{files, ids};
+
+const DECISIONS: &str = "docs/decisions/checks.md";
+
+/// The register and the documents at one moment.
+pub struct Snapshot {
+    pub defined: BTreeMap<String, Defined>,
+    /// By id and quantity.
+    pub rows: BTreeMap<(String, String), Placed>,
+    decisions: String,
+}
+
+pub fn problems(defined: BTreeMap<String, Defined>) -> Result<Vec<String>, String> {
+    let commit = files::base()?;
+    let before = at(&commit).map_err(|e| format!("{e} (in {}, the commit of main this change grew from)", &commit[..8]))?;
+    let now = snapshot(defined, rows::read()?, files::read(DECISIONS).unwrap_or_default());
+    let told = decided(&before.decisions, &now.decisions);
+    let gone = gone(&before.decisions, &now.decisions);
+    let mut found: Vec<String> = gone.iter().map(|(day, check)| format!("{DECISIONS}: the line of {day} about {check} is gone. Old lines stay")).collect();
+    found.extend(unfinished(&now.decisions));
+    found.extend(follow::left_behind(&before, &now));
+    let steps = steps::back(&before, &now).into_iter().filter(|(id, _)| !told.iter().any(|named| ids::means(named, id)));
+    found.extend(steps.map(|(id, what)| format!("{FOLDER}: {id}: {what}, and no new line in {DECISIONS} is about it")));
+    Ok(found)
+}
+
+fn at(commit: &str) -> Result<Snapshot, String> {
+    let listing = files::git(&["ls-tree", "-r", "-z", "--name-only", commit, "--", FOLDER])?;
+    let mut paths = vec![DECISIONS];
+    paths.extend(listing.split('\0').filter(|p| rows::holds_rows(p)));
+    let mut texts = files::at(commit, &paths)?.into_iter().map(Option::unwrap_or_default);
+    let decisions = texts.next().unwrap_or_default();
+    let mut all = Vec::new();
+    for (path, text) in paths[1..].iter().zip(texts) {
+        all.extend(rows::parse(path, &text)?);
+    }
+    Ok(snapshot(documents::at(commit)?.defined(), all, decisions))
+}
+
+pub fn snapshot(defined: BTreeMap<String, Defined>, rows: Vec<Placed>, decisions: String) -> Snapshot {
+    Snapshot { defined, rows: rows.into_iter().map(|p| ((p.row.id.clone(), p.row.quantity.clone()), p)).collect(), decisions }
+}
+
+/// The checks that new lines of the list are about. Only their second cell counts, not what the reasons mention. A line is
+/// new if there are more of its day about the same check than before, so an old one in other words is not.
+fn decided(before: &str, now: &str) -> BTreeSet<String> {
+    more(&lines(now), &lines(before))
+        .iter()
+        .flat_map(|(_, cell)| ids::listed(cell).and_then(Result::ok).unwrap_or_else(|| ids::all(cell).into_iter().map(str::to_owned).collect()))
+        .collect()
+}
+
+/// Lines that the list had and has no more.
+fn gone(before: &str, now: &str) -> Vec<(String, String)> {
+    more(&lines(before), &lines(now))
+}
+
+/// Lines of the list that leave a column empty, such as who agreed.
+fn unfinished(text: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for table in documents::tables(text) {
+        for (line, row) in &table.rows {
+            let mut columns = table.header.iter().enumerate();
+            if let Some((_, empty)) = columns.find(|(i, _)| row.get(*i).is_none_or(|c| documents::says_nothing(&documents::plain(c)))) {
+                found.push(format!("{DECISIONS}: line {line} says nothing under \"{empty}\""));
+            }
+        }
+    }
+    found
+}
+
+/// Day and check of each line of the list.
+fn lines(text: &str) -> Vec<(String, String)> {
+    let rows = text.lines().filter(|l| l.starts_with('|')).map(documents::cells);
+    rows.filter_map(|row| Some((row.first()?.clone(), documents::plain(row.get(1)?)))).collect()
+}
+
+/// The lines that `all` has more often than `others`.
+fn more(all: &[(String, String)], others: &[(String, String)]) -> Vec<(String, String)> {
+    let count = |all: &[(String, String)], line: &(String, String)| all.iter().filter(|l| *l == line).count();
+    all.iter().filter(|line| count(all, line) > count(others, line)).cloned().collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_line_is_about_the_check_in_its_second_cell() {
+        let before = "| Date | Check | What |\n|---|---|---|\n| 1 May | ABC-01 | Old |\n| 1 May | ABC-05 | Old |";
+        let now = format!("{before} reworded, and ABC-02\n| 2 May | ABC-V3a, b | Like ABC-04 |\n| 1 May | ABC-05 | Again |");
+        assert_eq!(decided(before, &now).iter().collect::<Vec<_>>(), ["ABC-05", "ABC-V3a", "ABC-V3b"]);
+        assert!(gone(before, &now).is_empty() && unfinished(&now).is_empty());
+        assert_eq!(unfinished("| Date | Check | Why |\n|---|---|---|\n| 1 May | ABC-01 | |\n| 1 May | ABC-02 |\n| 1 May | ABC-03 | So |").len(), 2);
+        assert_eq!(gone(before, &now.replace("1 May | ABC-01", "3 May | ABC-01")).len(), 1);
+    }
+}

@@ -1,0 +1,2 @@
+# A row for every validation case whose table has the full form. Written by `cargo xtask register --write` from
+# docs/simulation. Only `state` and `error` are kept from before, and may be edited.

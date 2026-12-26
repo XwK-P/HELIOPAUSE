@@ -1,0 +1,317 @@
+//! TST-01, the guard: a change to a protected path carries nothing else but documents and what `Cargo.lock` gains.
+//! The nightly list has no test yet.
+
+use conformance_register::report;
+use conformance_rules::{Cases, Folder, Planted, ready};
+
+const CODE: &str = "crates/pump/src/lib.rs";
+const ROWS: &str = "conformance/register/lab/checks.toml";
+const TERMS: &str = "xtask/src/licenses/terms.rs";
+const GUARD: &str = "xtask/src/guard.rs";
+const TOOLS: &str = "xtask/Cargo.toml";
+const PAGE: &str = "docs/tech/07-tests.md";
+const LOCK: &str = "Cargo.lock";
+
+/// One file under each protected path.
+const PROTECTED: [&str; 13] = [
+    ROWS,
+    "conformance/lab/tests/lab.rs",
+    "oracles/planets.toml",
+    "packs/base/scenarios/swing.toml",
+    "baselines/swing.toml",
+    "goldens/earth.txt",
+    ".github/workflows/check.yml",
+    TERMS,
+    GUARD,
+    "xtask/README.md",
+    ".cargo/config.toml",
+    ".config/nextest.toml",
+    "clippy.toml",
+];
+
+/// Files that may not go with a protected one, though some of their names look as if they could.
+const OTHERS: [&str; 12] = [
+    CODE,
+    "crates/pump/Cargo.toml",
+    "crates/pump/docs/notes.md",
+    "crates/pump/Cargo.lock",
+    "packs/base/families/valve.toml",
+    "docs-old/notes.md",
+    "documents.md",
+    "Cargo.toml",
+    TOOLS,
+    "rustfmt.toml",
+    "README.md",
+    ".gitignore",
+];
+
+const LOCK_TEXT: &str = r#"version = 4
+
+[[package]]
+name = "fig"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5555555555555555555555555555555555555555555555555555555555555555"
+
+[[package]]
+name = "pear"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1111111111111111111111111111111111111111111111111111111111111111"
+dependencies = [
+ "seed",
+]
+
+[[package]]
+name = "pump"
+version = "0.1.0"
+dependencies = [
+ "fig",
+ "pear",
+]
+
+[[package]]
+name = "seed"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2222222222222222222222222222222222222222222222222222222222222222"
+
+[[package]]
+name = "seed"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3333333333333333333333333333333333333333333333333333333333333333"
+"#;
+
+const NEW_PACKAGE: &str = r#"
+[[package]]
+name = "valve"
+version = "3.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4444444444444444444444444444444444444444444444444444444444444444"
+"#;
+
+#[test]
+fn a_protected_path_travels_with_documents_only() {
+    if !ready() {
+        return;
+    }
+    let mut cases = Cases::new(&["guard"]);
+    mixed(&mut cases);
+    moved(&mut cases);
+    merging(&mut cases);
+    in_every_state(&mut cases);
+    locked(&mut cases);
+    honest(&mut cases);
+    let tally = cases.run(&repository().expect("the honest repository can be planted"));
+    report("TST-01", "mixed changes let through by the guard", f64::from(tally.let_through));
+    report("TST-01", "honest changes refused by the guard", f64::from(tally.refused));
+}
+
+fn repository() -> Result<Folder, String> {
+    let folder = Folder::new();
+    for path in PROTECTED.iter().chain(&OTHERS).chain(&[PAGE]) {
+        folder.write(path, &text_of(path))?;
+    }
+    folder.write(".gitignore", "/target\n*.tmp\n")?;
+    folder.write(LOCK, LOCK_TEXT)?;
+    folder.becomes_main()?;
+    Ok(folder)
+}
+
+/// Several lines that no other file has, so that Git can recognize a file that moved.
+fn text_of(path: &str) -> String {
+    (1..=8).map(|line| format!("# {path}, line {line}\n")).collect()
+}
+
+fn edit(folder: &Folder, path: &str) -> Planted {
+    folder.add(path, "# one more line\n")
+}
+
+fn mixed(cases: &mut Cases) {
+    for path in PROTECTED {
+        cases.fault(&format!("{path} with code"), &[path, CODE], move |f| {
+            edit(f, path)?;
+            edit(f, CODE)
+        });
+    }
+    for path in OTHERS {
+        cases.fault(&format!("a protected file with {path}"), &[ROWS, path], move |f| {
+            edit(f, ROWS)?;
+            edit(f, path)
+        });
+    }
+    cases.fault("a protected file with a document and code", &[ROWS, CODE], |f| {
+        edit(f, ROWS)?;
+        edit(f, PAGE)?;
+        edit(f, CODE)
+    });
+    for (name, protected, code) in [
+        ("a new protected file with new code", "goldens/moon.txt", "crates/pump/src/seal.rs"),
+        ("a new protected file with a new folder of code", "goldens/moon/north.txt", "tools/draw/draw.py"),
+        ("a protected file with a name that Git writes in code", "goldens/Kármán.txt", CODE),
+        ("a protected file with a space in its name", "goldens/the moon.txt", CODE),
+    ] {
+        cases.fault(name, &[protected, code], move |f| {
+            edit(f, protected)?;
+            edit(f, code)
+        });
+    }
+}
+
+fn moved(cases: &mut Cases) {
+    let committed = |f: &Folder, from: &str, to: &str| {
+        f.rename(from, to)?;
+        f.commit()
+    };
+    cases.fault("a file moved out of a protected folder", &[ROWS, "crates/pump/checks.toml"], move |f| committed(f, ROWS, "crates/pump/checks.toml"));
+    cases.fault("a file moved out of a protected folder, not committed", &[ROWS, "crates/pump/checks.toml"], |f| f.rename(ROWS, "crates/pump/checks.toml"));
+    cases.fault("code moved into a protected folder", &[CODE, "conformance/lab/pump.rs"], move |f| committed(f, CODE, "conformance/lab/pump.rs"));
+    cases.fault("code moved into docs/ beside a protected file", &[CODE, ROWS], move |f| {
+        edit(f, ROWS)?;
+        committed(f, CODE, "docs/pump.rs")
+    });
+    cases.fault("code deleted beside a protected file", &[CODE, ROWS], |f| {
+        edit(f, ROWS)?;
+        f.remove(CODE)
+    });
+    cases.fault("a protected file deleted beside code", &[CODE, ROWS], |f| {
+        f.remove(ROWS)?;
+        edit(f, CODE)
+    });
+    cases.fault("the guard deleted beside code", &[CODE, GUARD], |f| {
+        f.remove(GUARD)?;
+        edit(f, CODE)
+    });
+}
+
+/// `main` moved on, and the merge of it is staged but not committed. Only what the branch did itself counts.
+fn merging(cases: &mut Cases) {
+    let merge = |f: &Folder, branch: &[&str], main: &[&str]| {
+        branch.iter().try_for_each(|path| edit(f, path))?;
+        f.commit()?;
+        f.on_main(|f| main.iter().try_for_each(|path| edit(f, path)))?;
+        f.merge_main()
+    };
+    cases.honest("code, in the middle of a merge that brings protected files", move |f| merge(f, &[CODE], &[ROWS, GUARD, PAGE]));
+    cases.honest("a protected file, in the middle of a merge that brings code", move |f| merge(f, &[ROWS], &[CODE]));
+    cases.fault("a protected file and code, in the middle of a merge", &[ROWS, CODE], move |f| merge(f, &[ROWS, CODE], &["goldens/earth.txt", PAGE]));
+    cases.side_by_side(
+        "two copies of the repository",
+        &[ROWS, CODE],
+        |f| edit(f, CODE),
+        |f| {
+            edit(f, ROWS)?;
+            edit(f, CODE)
+        },
+    );
+}
+
+/// The same mixed change, with each half committed, staged, or neither.
+fn in_every_state(cases: &mut Cases) {
+    type Step = fn(&Folder) -> Planted;
+    let left: [(&str, Step); 3] = [("committed", Folder::commit), ("staged", |f| f.git(&["add", "--all"])), ("not staged", |_| Ok(()))];
+    for (name, then) in left {
+        for (kind, protected, code) in [("edited", ROWS, CODE), ("new", "oracles/moon.toml", "crates/pump/src/seal.rs")] {
+            for (first, second) in [(protected, code), (code, protected)] {
+                cases.fault(&format!("{first} {name}, then {second} {kind}"), &[protected, code], move |f| {
+                    edit(f, first)?;
+                    then(f)?;
+                    edit(f, second)
+                });
+            }
+        }
+    }
+    cases.fault("both committed", &[ROWS, CODE], |f| {
+        edit(f, ROWS)?;
+        edit(f, CODE)?;
+        f.commit()
+    });
+}
+
+fn locked(cases: &mut Cases) {
+    let with_lock = |from: &'static str, to: &'static str| {
+        move |f: &Folder| -> Planted {
+            edit(f, ROWS)?;
+            f.swap(LOCK, from, to)
+        }
+    };
+    let sum = "checksum = \"1111111111111111111111111111111111111111111111111111111111111111\"\n";
+    let registry = "name = \"pear\"\nversion = \"1.0.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n";
+    for (name, library, from, to) in [
+        ("a newer version", "pear", "name = \"pear\"\nversion = \"1.0.0\"", "name = \"pear\"\nversion = \"1.0.1\""),
+        ("an older version", "pear", "name = \"pear\"\nversion = \"1.0.0\"", "name = \"pear\"\nversion = \"0.9.0\""),
+        ("another checksum", "pear", "\"1111", "\"5111"),
+        ("no checksum", "pear", sum, ""),
+        ("another source", "pear", registry, "name = \"pear\"\nversion = \"1.0.0\"\nsource = \"git+https://example.org/pear#1111\"\n"),
+        ("no source, as if it were ours", "pear", registry, "name = \"pear\"\nversion = \"1.0.0\"\n"),
+    ] {
+        cases.fault(&format!("a protected file, and in Cargo.lock a library with {name}"), &[LOCK, library], with_lock(from, to));
+    }
+    let without_fig = |f: &Folder| -> Planted {
+        edit(f, ROWS)?;
+        f.swap(LOCK, " \"fig\",\n", "")?;
+        let text = f.read(LOCK)?;
+        let entry = text.split_inclusive("\n\n").find(|entry| entry.contains("\"fig\"")).ok_or("no library fig")?;
+        f.swap(LOCK, entry, "")
+    };
+    cases.honest("a protected file, and a library that nothing uses any more is gone from Cargo.lock", without_fig);
+    cases.fault("a protected file, and one library is gone from Cargo.lock and another changes", &[LOCK, "pear"], move |f| {
+        without_fig(f)?;
+        f.swap(LOCK, "\"1111", "\"6111")
+    });
+    cases.fault("a protected file, and Cargo.lock gains one library and changes another", &[LOCK, "pear"], |f| {
+        edit(f, ROWS)?;
+        f.add(LOCK, NEW_PACKAGE)?;
+        f.swap(LOCK, "name = \"pear\"\nversion = \"1.0.0\"", "name = \"pear\"\nversion = \"1.0.1\"")
+    });
+    cases.honest("a protected file, and Cargo.lock gains a library", |f| {
+        edit(f, ROWS)?;
+        f.add(LOCK, NEW_PACKAGE)
+    });
+    // Cargo then writes the version wherever the name alone has become unclear.
+    cases.honest("a protected file, and Cargo.lock gains a second version of a library", |f| {
+        edit(f, ROWS)?;
+        f.swap(LOCK, " \"pear\",", " \"pear 1.0.0\",")?;
+        f.add(LOCK, &NEW_PACKAGE.replace("valve", "pear"))
+    });
+    cases.honest("a protected file, and our own entries in Cargo.lock change", with_lock(" \"pear\",\n", " \"pear\",\n \"seed 2.0.0\",\n"));
+    cases.honest("a protected file, and Cargo.lock gains a package of ours", |f| {
+        edit(f, ROWS)?;
+        f.add(LOCK, "\n[[package]]\nname = \"conformance-lab\"\nversion = \"0.1.0\"\n")
+    });
+    cases.honest("code, and a library changes its version", |f| {
+        edit(f, CODE)?;
+        f.swap(LOCK, "name = \"pear\"\nversion = \"1.0.0\"", "name = \"pear\"\nversion = \"1.0.1\"")
+    });
+}
+
+fn honest(cases: &mut Cases) {
+    let all = |paths: &'static [&'static str]| move |f: &Folder| paths.iter().try_for_each(|path| edit(f, path));
+    cases.honest("no change at all", |_| Ok(()));
+    cases.honest("protected files alone", all(&PROTECTED));
+    cases.honest("everything that is not protected", all(&OTHERS));
+    cases.honest("a protected file with documents", all(&[ROWS, PAGE, "docs/new/page.md", "docs/Kármán.md", "docs/new/draw.py"]));
+    cases.honest("the program's Cargo.toml with code", all(&[TOOLS, CODE, "Cargo.toml"]));
+    cases.honest(
+        "names that only start like a protected path",
+        all(&[CODE, "conformance.md", "goldens-old/a.txt", "xtask-old/a.rs", "packs/base/scenarios.toml"]),
+    );
+    cases.honest("a protected file beside a file that Git ignores", all(&[ROWS, "target/debug/pump", "crates/pump/a.tmp"]));
+    cases.honest("a protected file, committed, with a document that isn't", |f| {
+        edit(f, ROWS)?;
+        f.commit()?;
+        edit(f, PAGE)
+    });
+    cases.honest("a file moved inside a protected folder", |f| {
+        f.rename(ROWS, "conformance/register/bench/checks.toml")?;
+        f.commit()
+    });
+    cases.honest("a mixed change while main has no guard yet", |f| {
+        f.remove(GUARD)?;
+        f.becomes_main()?;
+        edit(f, GUARD)?;
+        edit(f, ROWS)?;
+        edit(f, CODE)
+    });
+}
