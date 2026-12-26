@@ -202,13 +202,26 @@ Electrolysis takes 81% of the large plant's energy before the allowance. With su
 
 ### IND-M5 Launch sites and depots
 
-**F0. Established arithmetic, Tuned losses. State: 6 per site or depot. 30 operations per event.** With production plus delivery $\dot M$ (kg/day), boil-off $\dot M_{boil}$ (kg/day), tank capacity $S_m$, propellant per launch $m$, loss fraction $\ell$ = 0.10 for chilling, venting and boil-off during loading, a scrub that wastes $\ell_s$ = 0.05 of the load, $p_s$ the share of past countdowns that were scrubbed, and pad turnaround $t_{pad}$ (days):
+**F0. Established arithmetic, Tuned losses. State: 6 per site or depot. 30 operations per event.** With production plus delivery $\dot M$ (kg/day), boil-off $\dot M_{boil}$ (kg/day), tank capacity $S_m$, propellant per launch $m$, loss fraction $\ell$ = 0.10 for chilling, venting and boil-off during loading (0.33 for oxygen in the bare tanks of early rockets, below), a scrub that wastes $\ell_s$ = 0.05 of the load, $p_s$ the share of past countdowns that were scrubbed, and pad turnaround $t_{pad}$ (days):
 
 $$N_{day}=\min\left[\frac{\dot M-\dot M_{boil}}{m(1+\ell)+m\ell_sp_s/(1-p_s)},\ \frac1{t_{pad}}\right],\qquad n_{burst}=\left\lfloor\frac{S_m-\dot M\Delta t}{m(1+\ell)-\dot M\Delta t}\right\rfloor$$
 
 $n_{burst}$ is how many launches full tanks support at a spacing of $\Delta t$ days. If $\dot M\Delta t\ge m(1+\ell)$, supply never limits the burst. Each propellant is checked and the worst one rules. These are planning figures. Actual launches, scrubs and delegated flights ([foundations 4.4](00-foundations.md#44-delegated-flights)) draw on the stocks. A site that makes 1,200 t of oxygen a day and stores 10,000 t, for a rocket that takes 3,600 t and scrubs one countdown in five, sustains a launch every 3.3 days, or three on consecutive days.
 
 **Loading.** Time to load is $t_{chill}+m/\dot m_{fill}+t_{top}$, with flow owned by PRP-M17. The third Starship version loaded for 37 minutes in its May 2026 countdown [6], and 5,000 t is reported for one of its fueling tests [7] (unconfirmed), a mean of 2.3 t/s. We use $\dot m_{fill}$ = 2.6 t/s for that class, 5 minutes to chill and 2 to top off (Tuned).
+
+Rockets of the 1950s and 1960s load far more slowly. The rates below are Tuned to the published times beside them. Small trucks and pumps fill the first two classes with fuel and then oxygen, so their two filling times add. Fixed ground equipment fills the other two with both at once, so the longer one counts.
+
+| Class | Propellant | Fill rate, each propellant | Chill, top-off | Time to load | Published |
+|---|---|---|---|---|---|
+| V-2 | 8.7 t | 6 kg/s | 10, 5 min | 39 min | Alcohol in about 10 minutes, oxygen no more than an hour before firing [26] |
+| Redstone | 25 t | 6 kg/s | 10, 5 min | 84 min | None found |
+| Thor | 45 t | 100 kg/s | 5, 2 min | 12 min | About 15 minutes for the whole sequence, with raising the missile [27] |
+| Atlas | 120 t | 100 kg/s | 5, 2 min | 21 min | None found |
+
+Their oxygen tanks are bare metal. A 1965 study of Atlas-Centaur launches [28] gives flows from which the full Atlas tank boils off 13% of its oxygen an hour, and a whole countdown loses a third of the load to chilling, boil-off and bleeds. That is the 0.33 above. Topping off therefore runs until launch, and a loaded rocket of this kind may be held for 2 hours at most, the limit reported for Thor [29].
+
+**Pad turnaround**, from one launch to the next on the same pad, is 28 days for these rockets (Tuned). The middle interval was 27 to 40 days on three Thor pads in 1957 to 1959, with a shortest of 13 [30], and 55 to 77 days on three Atlas pads in the 1960s [31]. A site built for fast reuse gets 1 day (Tuned, not yet shown by any). A scrub after loading closes the pad for 2 days, as the 1965 study assumed. The pad, not the propellant, then limits an early site: a 25 t rocket needs 14 t of oxygen, and a plant that makes 5 t a day with 20 t of storage could supply one every four days, but one pad allows 1.07 launches in a 30-day month.
 
 **Energy on Earth.** Separating oxygen from air needs at least 0.053 kWh/kg. Making and liquefying it takes 0.45, liquefying methane 0.35, and hydrogen by electrolysis and liquefaction 65 (all Tuned). One 5,000 t launch a day needs 4,300 t of oxygen, 1,200 t of methane and a steady 98 MW.
 
@@ -596,6 +609,13 @@ Opened and read, December 2026:
 - [23] A. Olson, *Lunar Helium-3: Mining Concepts, Extraction Research, and Potential ISRU Synergies*, 2021. https://ntrs.nasa.gov/citations/20210012628
 - [24] Voyager 2 measurement of helium at Uranus. https://ntrs.nasa.gov/citations/19880039587
 - [25] P. Mahaffy and others, on deuterium in Martian water, Science, 2015. https://ntrs.nasa.gov/citations/20150007120
+
+- [26] v2rocket.com, *German Mobile Firing Procedure for A-4/V-2*. https://www.v2rocket.com/start/deployment/procedure.html
+- [27] BCAR.org.uk, *Thor Missile*. https://www.bcar.org.uk/thor-missile
+- [28] General Dynamics, *Atlas/Centaur Launch-on-Time Study*, 1965. https://ntrs.nasa.gov/api/citations/19660001951/downloads/19660001951.pdf
+- [29] Wikipedia, *Project Emily*. https://en.wikipedia.org/wiki/Project_Emily
+- [30] Wikipedia, *List of Thor and Delta launches (1957–1959)*, launch dates by pad. https://en.wikipedia.org/wiki/List_of_Thor_and_Delta_launches_(1957–1959)
+- [31] Wikipedia, *List of Atlas launches (1960–1969)*, launch dates by pad. https://en.wikipedia.org/wiki/List_of_Atlas_launches_(1960–1969)
 
 Seen in search results only, so nothing here has been checked against them ([16] is quoted through [22]):
 

@@ -84,7 +84,7 @@ The text takes the models in the order in which they build on each other. State 
 
 ### ORB-M1 Ephemeris and body rotation
 
-The source for the Sun, planets and Moon is DE440, which spans 1550 to 2650 [1] and so covers a campaign that starts on 1 January 1951. DE440 fits lunar laser ranging to about 1.3 cm in recent data and Mars orbiter ranging to about 0.7 m [2]. Past 2650 the game switches to DE441, which runs to the year 17191 and is less accurate for the present century [1]. Other moons use the JPL satellite ephemerides named in the constants file. These cover a shorter span, so an offline job continues each moon system to the end of the campaign by numerical integration with the harmonics in ORB-M2 and refits the result.
+The source for the Sun, planets and Moon is DE440, which spans 1550 to 2650 [1] and so covers a campaign that starts on 1 January 1951. DE440 fits lunar laser ranging to about 1.3 cm in recent data and Mars orbiter ranging to about 0.7 m [2]. Past 2650 the game switches to DE441, which runs to the year 17191 and is less accurate for the present century [1]. Other moons use the JPL satellite ephemerides named in the constants file. Two newer files are used where they exist: MAR099 for Mars and URA184 for Uranus. The files begin in 1800 or earlier and end in 2199 (Pluto), 2200 (Jupiter, with a continuation to 2600), 2250 (Saturn), 2399 (Uranus, Neptune) and 2600 (Mars) [24], so they cover the first 248 years of a campaign. For later years an offline job continues each moon system by numerical integration with the harmonics in ORB-M2 and refits the result.
 
 All bodies are stored in one format: for each body a fixed segment length, and per segment 14 Chebyshev coefficients for each of x, y and z.
 
@@ -104,7 +104,7 @@ Here $t_0$ is the segment start, Δ its length in seconds, and $T_k$ the Chebysh
 
 Segment lengths keep the fit within 0.5 m of a Kepler orbit of the same size. Real orbits carry short-period terms, so the fitting job measures the error against the source and halves the segment if it exceeds 0.5 m. Phobos, which takes more than half the storage, and Deimos are streamed in ten-year blocks.
 
-Pole direction and prime meridian come from the IAU working group's 2015 report [3]. The 13 lunar libration terms are pre-tabulated as Chebyshev series of the three angles. With them the sub-Earth point averages 0.01° from zero longitude with swings of 7.9° and 6.8°, as it should.
+Pole direction and prime meridian come from the IAU working group's 2015 report [3], read from JPL's constants file pck00011 [25]. That report no longer covers Earth and the Moon, so the file keeps the 2009 values for them, and so do we. For Earth, with $T$ in Julian centuries and $d$ in days from J2000, the pole is at right ascension −0.641° $T$ and declination 90° − 0.557° $T$, and the prime meridian at 190.147° + 360.9856235° $d$. The 13 lunar libration terms are pre-tabulated as Chebyshev series of the three angles. With them the sub-Earth point averages 0.01° from zero longitude with swings of 7.9° and 6.8°, as it should.
 
 **Asteroids and comets** follow their own Chebyshev tables, made offline from JPL small-body elements. They attract a craft only within 1,000 body radii.
 
@@ -129,7 +129,7 @@ $$\mathbf g=\frac{\mu}{r^2}\left[(A_1,A_2,A_3)+A_4\,(s,t,u)\right]$$
 
 $\delta_{m0}$ is 1 for m = 0 and otherwise 0. E and F are zero for m = 0, $\bar H_{n,n+1}=0$, and the $b_{nm}$ term is absent when n − m = 1. The recurrence starts at n = 1 and runs to N + 1. Sums run from n = 2 to N and m = 0 to n, in that order, always. This excludes the central term, which is added separately. The coefficients $a,b,k$ are computed once.
 
-**How many terms.** The error of stopping at degree N follows from Kaula's rule, in which a coefficient of degree n has a typical size K/n². The real lunar field used here gives K = 2.4 × 10⁻⁴ for degrees 10 to 26. For Earth and Mars K is taken as 1.0 × 10⁻⁵ and 1.3 × 10⁻⁴ (both unconfirmed). Dividing the neglected acceleration by the square of the orbital rate gives a length that is close to the position error after one revolution: 48 m for Earth at 400 km and degree 8, 15 m for the Moon at 100 km and degree 50, 121 m for Mars at 200 km and degree 20. For the Lunar Reconnaissance Orbiter (LRO), 31 to 46 km above the surface at periapsis on 10 January 2012, it is 200 to 480 m at degree 26, and the measured error against tracking is 340 m:
+**How many terms.** The error of stopping at degree N follows from Kaula's rule, in which a coefficient of degree n has a typical size K/n². The real lunar field used here gives K = 2.4 × 10⁻⁴ for degrees 10 to 26. For Earth and Mars K is taken as 1.0 × 10⁻⁵, Kaula's round figure, and 1.3 × 10⁻⁴. Their coefficient files give 0.87 × 10⁻⁵ for degrees 3 to 10 and 0.62 × 10⁻⁵ for 10 to 26 for Earth, and 1.4 × 10⁻⁴ for Mars, so Earth's errors here are overstated by up to 1.6 times. Dividing the neglected acceleration by the square of the orbital rate gives a length that is close to the position error after one revolution: 48 m for Earth at 400 km and degree 8, 15 m for the Moon at 100 km and degree 50, 121 m for Mars at 200 km and degree 20. For the Lunar Reconnaissance Orbiter (LRO), 31 to 46 km above the surface at periapsis on 10 January 2012, it is 200 to 480 m at degree 26, and the measured error against tracking is 340 m:
 
 | Highest degree used | Point mass | 2 | 8 | 14 | 26 |
 |---|---|---|---|---|---|
@@ -145,7 +145,7 @@ These are differences from the real planet. The player never sees them, because 
 | Mars | 20 | always | 3.1 R | 6.3 R | 14.2 R | GMM-3 [6] |
 | Jupiter | 8, zonal | | | | | [7] |
 | Saturn | 10, zonal | | | | | [8] |
-| Mercury, Venus | 4 | | | | | [9], constants file |
+| Mercury, Venus | 4 | | | | | [9], [27] |
 | Uranus, Neptune | 4, zonal | | | | | see note |
 | Large moons | 2 | | | | | J₂ and C₂₂ from JPL, where measured |
 
@@ -153,15 +153,15 @@ The game ships the coefficient files. The unnormalized low-degree values below a
 
 | Body | R, km | J₂ × 10⁶ | J₃ × 10⁶ | J₄ × 10⁶ | Other × 10⁶ | Status |
 |---|---|---|---|---|---|---|
-| Earth | 6,378.1363 | 1,082.627 | −2.533 | −1.620 | C₂₂ 1.574, S₂₂ −0.904 | EGM2008, from memory (unconfirmed). The script uses 6,378.1366 km, which changes the J₂ term by 10⁻⁷ of itself. |
+| Earth | 6,378.1363 | 1,082.626 | −2.532 | −1.620 | C₂₂ 1.575, S₂₂ −0.904 | Converted from the EGM2008 file, tide-free [26]. The script uses 6,378.1366 km, which changes the J₂ term by 10⁻⁷ of itself. |
 | Moon | 1,738.0 | 203.22 | 8.460 | −9.704 | C₂₂ 22.38, C₃₁ 28.48 | Converted from the GL0660B file [5] |
 | Mars | 3,396.0 | 1,956.61 | 31.47 | −15.39 | C₂₂ −54.63, S₂₂ 31.59 | Converted from the GMM-3 file [6] |
 | Jupiter | 71,492 | 14,696.572 | −0.042 | −586.609 | J₆ 34.198, J₈ −2.426 | Juno [7]. J₃ and the radius are from memory (unconfirmed). |
 | Saturn | 60,330 | 16,290.573 | 0.059 | −935.314 | J₆ 86.340, J₈ −14.624, J₁₀ 4.672 | Cassini [8]. J₂ includes the constant tide raised by the moons. |
 | Uranus | 25,559 | 3,509.3 | | −35.5 | | From [14] |
 | Neptune | 25,225 | 3,401.7 | | −33.3 | | From [14] |
-| Mercury | 2,440 | 50.3 | | | C₂₂ 8.0 | HgM008 [9], from memory (unconfirmed) |
-| Venus | 6,051.8 | 4.458 | | | | constants.md |
+| Mercury | 2,440 | 50.291 | 12.632 | 17.445 | C₂₂ 8.042 | Converted from the HgM008 file [9] |
+| Venus | 6,051.0 | 4.405 | −2.109 | −2.148 | C₂₂ 0.555, S₂₂ −0.061 | Converted from the Magellan file to degree 120 [27]. |
 
 Always use the reference radius that belongs to the coefficients. For the Moon, Mars, Saturn and Neptune it is not the body's own radius. The series is used down to the ground, including below the reference sphere: at the lowest point of the Moon the degree-50 terms are 1.33 times their size on the sphere, which is harmless.
 
@@ -311,7 +311,7 @@ Requirements on the runtime, which owns the search:
 
 ### ORB-M9 Campaign: averaged orbits
 
-**Where it applies.** Closed orbits with a period under 6 hours and eccentricity under 0.9, whose periapsis stays above the atmosphere-entry event. All other orbits, including geostationary, Molniya, halo and interplanetary ones, use ORB-M4 in Campaign too. Their steps are long, and averaging would lose the resonance with the planet's rotation that moves a geostationary satellite along the equator.
+**Where it applies.** Closed orbits with a period under 6 hours and eccentricity under 0.9, whose periapsis stays above the atmosphere-entry event. All other orbits, including Molniya, halo and interplanetary ones, use ORB-M4 in Campaign too, with the same tolerance. Their steps are long, and averaging would lose the resonance with the planet's rotation that moves a geostationary satellite along the equator. A geostationary craft is therefore never averaged: it is integrated, or belongs to the ledger while it is kept in its box (ORB-M13).
 
 The state is the averaged specific angular momentum **h** (m²/s) and eccentricity vector **e**, which points at periapsis. They have no singularity at zero eccentricity or any inclination, unlike the classical elements [11]. Semi-major axis is $a=h^2/(\mu(1-e^2))$. For a perturbing acceleration **p** (everything except the central term):
 
@@ -435,9 +435,11 @@ Where a path is too slow to meet the target while dragging, the planner lowers t
 
 ### ORB-M13 Fleet ledger
 
-**Membership.** A craft is in the ledger when it is uncrewed, in a closed orbit that meets the Campaign conditions, has been put in routine operation, and has no command waiting other than station-keeping. Membership never depends on whether the player has selected it or is looking at it. Selecting a ledger craft shows its estimated position and nothing else changes. Two things move it to ORB-M9 or ORB-M4: a logged command, such as taking its controls or scheduling a burn, and a simulated event, such as a predicted close approach, a fault or a consumable limit.
+**Membership.** A craft is in the ledger when it is uncrewed, has been put in routine operation, is either in an orbit that ORB-M9 may average or geostationary and kept in its control box, and has no command waiting other than station-keeping. Membership never depends on whether the player has selected it or is looking at it. Selecting a ledger craft shows its estimated position and nothing else changes. Two things move it to ORB-M9 or ORB-M4: a logged command, such as taking its controls or scheduling a burn, and a simulated event, such as a predicted close approach, a fault or a consumable limit.
 
-**Motion.** Brouwer's closed-form rates for node, periapsis and mean anomaly (first order in J₂ and J₄, second in J₂), and altitude loss at $\dot a=-\bar\rho\,\frac{C_dA}{m}\sqrt{\mu a}$. Here $\bar\rho$ is density averaged over the orbit in kg/m³ and C_dA/m the drag coefficient times area over mass, in m²/kg. In geostationary orbit the ledger charges 41 to 51 m/s a year for north–south station-keeping.
+**Motion.** Brouwer's closed-form rates for node, periapsis and mean anomaly (first order in J₂ and J₄, second in J₂), and altitude loss at $\dot a=-\bar\rho\,\frac{C_dA}{m}\sqrt{\mu a}$. Here $\bar\rho$ is density averaged over the orbit in kg/m³ and C_dA/m the drag coefficient times area over mass, in m²/kg.
+
+**Geostationary craft** need neither averaging nor integration while they are kept in their box, because station-keeping holds them there. The ledger carries the assigned longitude, known to the half-width of the box (0.1° is 74 km), and charges 41 to 51 m/s a year for north–south and up to 1.8 m/s for east–west station-keeping, the most that Earth's oval equator can ask. The craft moves to ORB-M4 when that propellant runs out, when station-keeping stops, or on a command, and drifts from there. For the screening below, its position error is the box in place of the 10 km. A craft in any other orbit longer than 6 hours is not a ledger member and is integrated.
 
 **Close approaches.** Once per simulated day, and whenever a craft in Live, Fast or Coast changes its orbit, each ledger craft is screened against every craft in those regimes. Craft in ORB-M9 are not screened, because their position along the orbit is not tracked. Pairs whose altitude ranges, padded by 30 km, don't overlap are skipped. For the rest, the separation over the next 24 hours is computed from the closed-form positions, and the ledger craft is promoted if it falls below 30 km: 20 km of margin, twice the distance at which craft join a local scene, plus 10 km for the error of the closed-form position. That allowance covers the short-period J₂ motion that mean elements leave out, about 2 km radially and 3 km along the track in low Earth orbit, and less than 1 km of along-track drift in a day from a 10% error in mean density (Tuned). Ledger craft are not screened against each other; collisions among background objects and with craft in ORB-M9 belong to the debris model of document 10, [FLR-M11](10-failures-and-reliability.md#flr-m11-breakup-collisions-and-debris-growth).
 
@@ -452,6 +454,8 @@ Where a path is too slow to meet the target while dragging, the planner lowers t
 A craft returned from Campaign before one full revolution has passed is restored from its saved entry state and propagated in Coast. This stops repeated switching from adding small errors.
 
 **Delegated flights** ([foundations 4.4](00-foundations.md#44-delegated-flights)). A flight job runs ORB-M3 and ORB-M4 as Live does, so its path is the one the player would have seen by watching. A certified table holds propellant, wear and loads but no path, so a craft advanced from one enters the campaign in the orbit of its flight plan, at the planned time. If the player opens that flight, the position and speed shown are those of its full job, without a scale factor, and the recorded orbit doesn't change. Taking over makes the job's path the craft's own from that moment.
+
+**Cruise uses the tolerance of ORB-M4 in every regime**, including Campaign at the fastest warp. A looser one would save little and would give two paths for one flight: a year of cruise takes only 829 force evaluations at 1 mm, against 517 at 10 cm.
 
 In the tested cases the tolerances of foundations 4.3 are met: 0.01 m a day against 10 m on a closed orbit, 2 m a year against 1 km in cruise, and 0.3% and 0.003° against 1% and 0.1° in Campaign.
 
@@ -512,7 +516,7 @@ A stored Coast step takes 400 bytes, so a day in low Earth orbit is 156 kB.
 
 ## 8. Validation cases
 
-Checked cases are reproduced by the script today. A fit is a case whose input or tolerance was settled after its answer was known, and it doesn't count as a pass. Of 41 scripted cases, 36 pass, 1 misses and 4 are fits; 8 more are targets for the real implementation. The venue for every checked case and fit is the design script.
+Checked cases are reproduced by the script today. A fit is a case whose input or tolerance was settled after its answer was known, and it doesn't count as a pass. Of 48 scripted cases, 43 pass, 1 misses its tolerance and 4 are fits; 8 more are targets for the real implementation. The venue for every checked case and fit is the design script.
 
 | ID | Quantity | Kind | Computed | Expected | Tolerance | Source | Status |
 |---|---|---|---|---|---|---|---|
@@ -521,7 +525,7 @@ Checked cases are reproduced by the script today. A fit is a case whose input or
 | ORB-V1c | Live position error, LEO, 1 day at 10 ms, scaled by h² from a 1 s run | Analytic | 0.028 m | 0 | 1 m | closed form | Checked, pass |
 | ORB-V2a, b | Relative change of energy and polar angular momentum with J₂ to J₄, 1 day | Analytic | 1.3 × 10⁻¹⁰, 0.7 × 10⁻¹⁰ | 0 | 10⁻⁹ | conservation | Checked, pass |
 | ORB-V3 | Apsis time error on a transfer orbit | Analytic | 0.28 ms | 0 | 1 ms | closed form | Checked, pass |
-| ORB-V4 | Sun-synchronous inclination at 705 km | Component | 98.23° | 98.2° | 0.1° | Landsat 8 (unconfirmed) | Checked, pass |
+| ORB-V4 | Sun-synchronous inclination at 705 km | Component | 98.23° | 98.2° | 0.1° | Landsat 8 [28] | Checked, pass |
 | ORB-V5 | Critical inclination with second-order terms, 12 h orbit | Analytic | 63.42° | 63.435° | 0.1° | arccos(1/√5) | Checked, pass |
 | ORB-V6a, b | Geostationary inclination drift from the equator, 1997 and 2006 | Component | 0.765, 0.952° a year | 0.75, 0.95 | 0.05 | textbook range (unconfirmed) | Checked, pass |
 | ORB-V7 | LRO position error after one revolution, degree 26 | Component | 0.34 km | 0 | 0.5 km | JPL Horizons [15] | Fit: the tolerance was set after the first run |
@@ -534,7 +538,7 @@ Checked cases are reproduced by the script today. A fit is a case whose input or
 | ORB-V10 | Artemis I position error after 4 days in its distant retrograde orbit | Mission | 7.8 km | 0 | 20 km | JPL Horizons [15] | Fit: the tolerance was set after the first run |
 | ORB-V11 | Same motion computed in Earth and Moon frames, 4 days | Analytic | 1.4 × 10⁻⁶ m | 0 | 0.1 m | | Checked, pass |
 | ORB-V12 | Patched conics against N-body on a lunar transfer | Comparison | see opening | | none | | Checked, no pass criterion, not counted |
-| ORB-V13a | Sun–Earth L2 distance | Component | 1.508 million km | 1.5 | 1% | rounded figure (unconfirmed) | Checked, pass |
+| ORB-V13a | Sun–Earth L2 distance | Component | 1.508 million km | 1.5 | 1% | NASA, rounded [29] | Checked, pass |
 | ORB-V14a | 9:2 near-rectilinear halo orbit, lowest radius | Component | 3,257 km | about 3,500 km | 5% | [23] | **Checked, miss: −6.9%** |
 | ORB-V14b | Same orbit, highest radius | Component | 71,222 km | about 71,000 km | 5% | [23] | Checked, pass |
 | ORB-V16a, b | Campaign decay over 30 days, two orbits | Analytic | +0.29%, −0.05% | Coast | 1% | Coast | Checked, pass |
@@ -561,6 +565,13 @@ Checked cases are reproduced by the script today. A fit is a case whose input or
 | ORB-V35 | Same burn queued at different times before it falls due | Analytic | | identical bits | exact | | Target, component test |
 | ORB-V36 | Planner redraw of a lunar transfer on one core | Component | | path 50 ms, band 250 ms | not exceeded | section 3, ORB-M12 | Target, component test |
 | ORB-V37 | Live burn of 60 s with two sloshing tanks, 150 t on 700 t, and a 1° gimbal swing each way: position | Analytic | 0.08 mm | 0 | 0.1 m | high-order run | Checked, pass |
+| ORB-V38 | Coast over 4 days with 8 changes of origin body between Earth and Moon: position | Analytic | 5 × 10⁻⁷ m | 0 | 0.1 m | one frame throughout | Checked, pass |
+| ORB-V39 | 60 thruster pulses in 60 s at random times inside the 10 ms steps: position | Analytic | 0.0005 mm | 0 | 1 mm | exact restarts | Checked, pass |
+| ORB-V40 | 60 s of thrust on a surface anchor, from 900 m: position over the ground | Analytic | 0.0002 mm | 0 | 10 mm | high-order run in inertial axes | Checked, pass |
+| ORB-V41 | Two craft 5 km apart in a shared scene for 600 s: separation | Analytic | 0.0001 mm | 0 | 1 mm | two separate high-order runs | Checked, pass |
+| ORB-V42 | Lunar transfer corrected from the patched-conic guess to a 100 km periapsis and a set arrival time: periapsis miss, after 2 iterations and 22 m/s | Component | 20 m | 0 | 100 m, within 10 iterations | goal tolerance of ORB-M11 | Checked, pass |
+| ORB-V43 | Sunlit share of one low orbit from its shadow edges | Analytic | 0.60989 | 0.60988 | 0.1% | 40,000 samples | Checked, pass |
+| ORB-V44 | Sunlight force on a sphere of 200,000 flat plates, as a share of pressure × area | Analytic | 1.0444 | 1.0444 | 0.1% | closed form | Checked, pass |
 
 Notes on the evidence:
 
@@ -569,14 +580,14 @@ Notes on the evidence:
 - **ORB-V9.** The table in [18] doesn't say what its altitude is measured from. Read from the mean radius or the equatorial radius, the injection energy comes out −1.507 or −1.380 km²/s²; read from an ellipsoid (the Fischer 1960 figure is assumed) at the published latitude, it matches the published energy, and the published geocentric latitude and inclination are recovered as well. The coast uses Earth with J₂, the Moon and the Sun. It leaves out the separation, the docking and the crew's 6.0 m/s evasive burn 1 h 50 min after injection, whose direction the table doesn't give. Two-body motion alone would end 0.59% high.
 - **ORB-V14a.** The reference is a rounded figure for the flight orbit in the real ephemeris; the computed value is the member of the circular three-body family with the same period. The miss stands until multiple shooting in the ephemeris has been run.
 - **Reference runs.** To save time, some long Coast reference runs used a looser tolerance than 1 mm: 0.1 m for ORB-V7, V8c and V21, and 1 cm for V9, V12 and V16.
-- **Not covered.** Thruster pulses, surface anchors, shared scenes, frame switches with hysteresis, plate-model sunlight pressure, the eclipse-fraction average, differential correction, ledger screening and cross-platform repeatability have no test yet. The lunar field was tested at degree 26, not the shipped 50. ORB-M9 was compared with Coast using J₂ to J₄, drag in an exponential atmosphere, Sun and Moon near Earth, and degree 14 at the Moon, but not with sunlight, low thrust or its full degree. The slosh case has constant mass and turns in one plane only. The ledger's altitude loss was not compared with ORB-M9. The Lambert solver was tested for zero revolutions only. Multiple shooting, Sims–Flanagan and free return are specified but have not been run.
+- **Not covered.** The hysteresis of frame switches (ORB-V38 forces its switches), the averaging of plates over spin and dead band, differential correction for the goals `flyby`, `place` and `meeting`, ledger screening, geostationary craft in the ledger and cross-platform repeatability have no test yet. The lunar field was tested at degree 26, not the shipped 50. ORB-M9 was compared with Coast using J₂ to J₄, drag in an exponential atmosphere, Sun and Moon near Earth, and degree 14 at the Moon, but not with sunlight, low thrust or its full degree. The slosh case has constant mass and turns in one plane only. The ledger's altitude loss was not compared with ORB-M9. The Lambert solver was tested for zero revolutions only. Multiple shooting, Sims–Flanagan and free return are specified but have not been run.
 
 ## 9. Uncertain or speculative
 
 Nothing here is speculative physics. The uncertain parts are these:
 
 - **Decay forecasts** are limited by the density from 04, not by the 0.3% that the method adds.
-- **Moon ephemerides beyond the JPL span.** The offline continuation has not been built, and its error is unknown.
+- **Moon ephemerides beyond the JPL span**, which ends between 2199 and 2600. The offline continuation has not been built, and its error is unknown.
 - **Values marked (unconfirmed)** are standard figures that were not checked against a source.
 - **Tuned values**: default reflectivities, event accuracies, goal tolerances of the differential correction, the ledger's 30 km screening distance, and the station-keeping boxes in section 7.
 - **Operation counts** are estimates from the equations; the timing targets in ORB-M12 are untested.
@@ -591,13 +602,13 @@ None are open.
 
 1. JPL, [DE440 and DE441](https://ssd.jpl.nasa.gov/doc/de440_de441.html). Opened.
 2. Park et al., 2021, "The JPL Planetary and Lunar Ephemerides DE440 and DE441", *Astronomical Journal* 161:105, [PDF](https://ssd.jpl.nasa.gov/doc/Park.2021.AJ.DE440.pdf). Opened.
-3. Archinal et al., [Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015](https://www.usgs.gov/publications/report-iau-working-group-cartographic-coordinates-and-rotational-elements-2015). Listed. The lunar terms in the script were written from memory and checked only through the libration test in ORB-M1.
+3. Archinal et al., [Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015](https://www.usgs.gov/publications/report-iau-working-group-cartographic-coordinates-and-rotational-elements-2015). Listed; its values are read from [25]. The lunar terms in the script agree with that file.
 4. [Non-singular representations of the gravitational potential](https://tdl-ir.tdl.org/items/d8e85783-122a-4584-bfd4-71cbdd576496), Texas Digital Library. Listed. The equations here agree with a numerical gradient of the potential to 2 × 10⁻¹⁰.
 5. NASA PDS Geosciences Node, GRAIL gravity model GL0660B, [label](https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-5-rdr-v1/grail_1001/shadr/jggrx_0660b_sha.xml) and [coefficients](https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-5-rdr-v1/grail_1001/shadr/jggrx_0660b_sha.tab). Opened. Reference radius 1,738.0 km; degrees 2 to 26 are used in the script.
 6. NASA Goddard, [Mars Gravity Field: GMM-3](https://pgda.gsfc.nasa.gov/products/57), with the [coefficients](https://pds-geosciences.wustl.edu/mro/mro-m-rss-5-sdp-v1/mrors_1xxx/data/shadr/gmm3_120_sha.tab) at the PDS. Opened. Reference radius 3,396.0 km.
 7. Iess et al., 2018, Jupiter's gravity from Juno, as tabulated in *Astronomy & Astrophysics* 2019, [Table 1](https://www.aanda.org/articles/aa/full_html/2019/12/aa35938-19/T1.html). Opened. The later [Durante et al. 2020 model](https://pdsatmospheres.nmsu.edu/data_and_services/atmospheres_data/JUNO/logs/The%20Durante2020%20Gravity%20Field%20Model.pdf) was opened but its description doesn't list the harmonics.
 8. Iess et al., 2019, "Measurement and implications of Saturn's gravity field and ring mass", *Science* 364, [Table 1 at the PDS Atmospheres Node](https://atmos.nmsu.edu/data_and_services/atmospheres_data/Cassini/logs/Table%201Measured%20gravity%20harmonic%20coefficients.pdf). Opened. Reference radius 60,330 km.
-9. NASA Goddard, [Mercury Gravity Field: HgM008](https://pgda.gsfc.nasa.gov/products/71). Listed.
+9. NASA Goddard, [Mercury Gravity Field: HgM008](https://pgda.gsfc.nasa.gov/products/71), with the [coefficients](https://pds-geosciences.wustl.edu/messenger/mess-h-rss_mla-5-sdp-v1/messrs_1001/data/shadr/ggmes_100v08_sha.tab) at the PDS. File opened. Reference radius 2,440 km.
 10. Williams, [dop853](https://github.com/jacobwilliams/dop853), modern Fortran version of the Hairer and Wanner code. Listed. The script uses the same coefficients from SciPy.
 11. Rosengren, [doctoral dissertation](https://ccar.colorado.edu/scheeres/scheeres/assets/ThesesAbstracts/rosengren_dissertation.pdf), University of Colorado, on averaged dynamics in vector elements. Listed.
 12. Brouwer, 1959, ["Solution of the problem of artificial satellite theory without drag"](https://articles.adsabs.harvard.edu/pdf/1959AJ.....64..378B), *Astronomical Journal* 64, 378. Listed. The node rate used here agrees with integration to 5 × 10⁻⁶ degrees a day.
@@ -612,3 +623,9 @@ None are open.
 21. JPL, [Three-Body Periodic Orbits API](https://ssd-api.jpl.nasa.gov/doc/periodic_orbits.html). Listed.
 22. Di Carlo and Vasile, 2021, [Analytical solutions for low-thrust orbit transfers](https://strathprints.strath.ac.uk/77117/1/Di_Carlo_Vasile_CMDA_2021_Analytical_solutions_for_low_thrust_orbit_transfers.pdf). Listed.
 23. NASA, [paper on the near-rectilinear halo orbit planned for the Gateway](https://ntrs.nasa.gov/api/citations/20190029093/downloads/20190029093.pdf), NTRS 20190029093. Opened. Gives a perilune radius of about 3,500 km, an apolune radius of about 71,000 km and a period of about 6.5 days.
+24. JPL NAIF, [summaries of the satellite ephemeris files](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/aa_summaries.txt). Opened. Bodies and time spans.
+25. JPL NAIF, [planetary constants file pck00011](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc). Opened. Poles, prime meridians and libration terms from the IAU reports.
+26. GFZ, International Centre for Global Earth Models, [EGM2008 coefficients](https://icgem.gfz.de/tom_longtime), and the description by Pavlis and others, [table 13](https://topex.ucsd.edu/pub/sandwell/NGA_proposal/EGM2008-pip.pdf). Opened to degree 32. Reference radius 6,378.1363 km.
+27. NASA PDS Geosciences Node, Magellan gravity model to degree 120, [SHGJ120P.A01](https://pds-geosciences.wustl.edu/mgn/mgn-v-rss-5-gravity-l2-v1/mg_5201/gravity/shgj120p.a01). Opened to degree 32. Reference radius 6,051.0 km.
+28. NASA, [Landsat 8](https://landsat.gsfc.nasa.gov/satellites/landsat-8/). Opened. 705 km, 98.2°.
+29. NASA, [Webb's orbit](https://science.nasa.gov/mission/webb/orbit/). Opened. L2 at 1.5 million km.

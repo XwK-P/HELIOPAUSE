@@ -78,8 +78,8 @@ J₂ only means something together with the radius it was scaled with. Always us
 
 | Body | J₂ × 10⁶ | Reference radius, km | Source |
 |---|---|---|---|
-| Venus | 4.458 | 6 051.8 | [6] |
-| Earth | 1 082.63 | 6 378.1363 | [6], radius of the EGM2008 field (unconfirmed) |
+| Venus | 4.405 | 6 051.0 | Magellan field to degree 120 [9] |
+| Earth | 1 082.626 | 6 378.1363 | EGM2008 field, tide-free [10] |
 | Moon | 203.22 | 1 738.0 | GRAIL field GL0660B [7] |
 | Mars | 1 956.61 | 3 396.0 | GMM-3 field [7] |
 | Jupiter | 14 696.57 | 71 492 | Juno, Iess et al. 2018 [8] |
@@ -106,8 +106,10 @@ Values from [6]. Document 04 uses its own composition for each atmosphere. For J
 1. BIPM, *The International System of Units (SI Brochure)*, 9th edition, 2019. The defining constants are exact.
 2. JPL Solar System Dynamics, [Astrodynamic Parameters](https://ssd.jpl.nasa.gov/astro_par.html), citing CODATA 2018, IAU 2012 Resolution B1, and Park et al. 2021 for DE440. Read December 2026.
 3. NASA NSSDC, [Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html). Same value as the IAU 2015 nominal total solar irradiance.
-4. JPL Solar System Dynamics, [Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/), satellite ephemerides MAR097, JUP365, SAT441, URA111, NEP097, PLU060.
+4. JPL Solar System Dynamics, [Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/), satellite ephemerides MAR097, JUP365, SAT441, URA111, NEP097, PLU060. NAIF has since released MAR099 and URA184, which the game uses.
 5. JPL Solar System Dynamics, [Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html).
 6. NASA NSSDC [Planetary Fact Sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) for Venus, Earth, Moon, Mars, Jupiter and Saturn.
 7. NASA PDS Geosciences Node, [GRAIL field GL0660B](https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-5-rdr-v1/grail_1001/shadr/jggrx_0660b_sha.xml) (normalized C₂₀ −9.088 083 5 × 10⁻⁵) and [Mars field GMM-3](https://pgda.gsfc.nasa.gov/products/57) (normalized C₂₀ −8.750 211 3 × 10⁻⁴). J₂ is −√5 C₂₀.
 8. Jupiter: 14 696.572 ± 0.014, Iess et al. 2018, as tabulated in [Astronomy & Astrophysics 2019, Table 1](https://www.aanda.org/articles/aa/full_html/2019/12/aa35938-19/T1.html). Saturn: 16 290.573 ± 0.028, with the constant tide of its moons included, from Iess et al. 2019, [Table 1](https://atmos.nmsu.edu/data_and_services/atmospheres_data/Cassini/logs/Table%201Measured%20gravity%20harmonic%20coefficients.pdf).
+9. NASA PDS Geosciences Node, Magellan gravity model to degree 120, [SHGJ120P.A01](https://pds-geosciences.wustl.edu/mgn/mgn-v-rss-5-gravity-l2-v1/mg_5201/gravity/shgj120p.a01).
+10. GFZ, International Centre for Global Earth Models, [EGM2008 coefficients](https://icgem.gfz.de/tom_longtime).

@@ -1019,6 +1019,17 @@ val("      launches in a burst one day apart", burst(1.2e6, 1e7, 3.6e6, .1, 1.0)
 case('IND-V9', 'Burst formula against a day-by-day loop', burst(1.2e6, 1e7, 3.6e6, .1, 1.0), burst_loop(1.2e6, 1e7, 3.6e6, .1, 1.0), 0, 'launches', mode='abs')
 
 
+# a small launcher of the 1950s and 1960s. Oxygen budget of one Atlas-Centaur countdown at Complex 36 (General Dynamics, 1965), US gallons
+sl_at, sl_ce, sl_bo, sl_bl, sl_cb, sl_ch = 18960, 2775, 40 * 60, 10 * 60, 3 * 70, 4000
+val("Atlas-Centaur countdown: oxygen lost to chilling, boil-off and bleeds, share of the load", (sl_bo + sl_bl + sl_cb + sl_ch) / (sl_at + sl_ce))
+val("      boil-off of a full uninsulated tank, share per hour", sl_bo / sl_at)
+val("      oxygen in the Atlas tank", sl_at * 3.785412e-3 * 1141 / 1e3, "t")
+for sl_nm, sl_fuel, sl_lox, sl_rate, sl_both, sl_chill, sl_top in (("V-2", 3.8, 4.9, 6., 0, 10, 5), ("Redstone class, 25 t", 11., 14., 6., 0, 10, 5), ("Thor class, 45 t", 14., 31., 100., 1, 5, 2), ("Atlas class, 120 t", 36., 82., 100., 1, 5, 2)):
+    sl_tf, sl_to = sl_fuel * 1e3 / sl_rate / 60, sl_lox * 1e3 / sl_rate / 60
+    val(f"Time to load, {sl_nm}", (max(sl_tf, sl_chill + sl_to) if sl_both else sl_tf + sl_chill + sl_to) + sl_top, "min")
+val("Launches a month, 25 t launcher (14 t of oxygen), 5 t of oxygen a day, 20 t stored, 28-day pad", 30 * cadence(5e3, 2e4, 14e3, .33, .33, .3, 28.))
+
+
 def tankers(need, d, b, dt):
     """Deliveries of d kg, dt days apart, boil-off b kg/day, until need kg is aboard."""
     if d <= b * dt:

@@ -32,39 +32,39 @@ The milestones are those of the production plan. A row can hold several comparis
 <!-- counts by milestone: written by checks/build_validation_cases.py -->
 | Milestone | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
-| Probe | 6 | 0 | 0 | 0 | 0 | 1 | 7 |
+| Probe | 7 | 0 | 0 | 0 | 0 | 1 | 8 |
 | Stand | 42 | 0 | 4 | 4 | 12 | 22 | 84 |
-| Seat | 67 | 0 | 15 | 4 | 1 | 7 | 94 |
+| Seat | 72 | 0 | 16 | 4 | 1 | 7 | 100 |
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
-| Orbit | 71 | 0 | 11 | 22 | 2 | 27 | 133 |
-| Release 1 | 69 | 2 | 24 | 37 | 3 | 21 | 156 |
+| Orbit | 74 | 0 | 11 | 22 | 2 | 27 | 136 |
+| Release 1 | 71 | 2 | 24 | 40 | 3 | 21 | 161 |
 | Later | 112 | 1 | 52 | 35 | 2 | 40 | 242 |
-| **All** | 369 | 3 | 106 | 102 | 20 | 119 | 719 |
+| **All** | 380 | 3 | 107 | 105 | 20 | 119 | 734 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
 | Document | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
-| [01-orbital-mechanics](01-orbital-mechanics.md) | 32 | 0 | 1 | 4 | 3 | 5 | 45 |
+| [01-orbital-mechanics](01-orbital-mechanics.md) | 39 | 0 | 1 | 4 | 3 | 5 | 52 |
 | [02-propulsion](02-propulsion.md) | 19 | 0 | 1 | 5 | 12 | 5 | 42 |
 | [03-structures-and-mass](03-structures-and-mass.md) | 28 | 0 | 11 | 12 | 0 | 8 | 59 |
 | [04-aerodynamics-atmospheres-entry](04-aerodynamics-atmospheres-entry.md) | 28 | 3 | 11 | 3 | 0 | 11 | 56 |
 | [05-attitude-guidance-navigation-communication](05-attitude-guidance-navigation-communication.md) | 32 | 0 | 5 | 8 | 0 | 14 | 59 |
-| [06-thermal-and-power](06-thermal-and-power.md) | 14 | 0 | 12 | 4 | 0 | 6 | 36 |
-| [07-life-support-and-crew](07-life-support-and-crew.md) | 13 | 0 | 1 | 0 | 1 | 9 | 24 |
+| [06-thermal-and-power](06-thermal-and-power.md) | 15 | 0 | 12 | 4 | 0 | 7 | 38 |
+| [07-life-support-and-crew](07-life-support-and-crew.md) | 14 | 0 | 2 | 0 | 1 | 8 | 25 |
 | [08-space-weather-and-radiation](08-space-weather-and-radiation.md) | 23 | 0 | 15 | 8 | 1 | 1 | 48 |
 | [09-surface-contact-and-landing](09-surface-contact-and-landing.md) | 14 | 0 | 6 | 8 | 0 | 8 | 36 |
 | [10-failures-and-reliability](10-failures-and-reliability.md) | 20 | 0 | 4 | 7 | 0 | 12 | 43 |
 | [11-off-world-industry](11-off-world-industry.md) | 15 | 0 | 7 | 6 | 0 | 4 | 32 |
 | [12-advanced-propulsion-and-deep-space](12-advanced-propulsion-and-deep-space.md) | 17 | 0 | 6 | 2 | 0 | 3 | 28 |
-| [14-world-knowledge](14-world-knowledge.md) | 12 | 0 | 2 | 4 | 0 | 5 | 23 |
+| [14-world-knowledge](14-world-knowledge.md) | 14 | 0 | 2 | 7 | 0 | 5 | 28 |
 | [15-prediction-and-explanation](15-prediction-and-explanation.md) | 25 | 0 | 4 | 2 | 2 | 0 | 33 |
 | [missions/apollo-11](missions/apollo-11.md) | 24 | 0 | 6 | 9 | 0 | 0 | 39 |
 | [missions/booster-recovery](missions/booster-recovery.md) | 22 | 0 | 6 | 7 | 0 | 2 | 37 |
 | [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
 | [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 369 | 3 | 106 | 102 | 20 | 119 | 719 |
+| **All** | 380 | 3 | 107 | 105 | 20 | 119 | 734 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.
@@ -127,8 +127,8 @@ Some models read tables that a computer has to make once, or data that has to be
 | | Combustion tables, liquid oxygen with 75% alcohol first, then one set for each pair of propellants | NASA's CEA program | [02](02-propulsion.md), PRP-M1 |
 | Seat | Drag and lift of library shapes other than capsules through the speed of sound | Published wind-tunnel data, with our own flow solutions for the gaps | [04](04-aerodynamics-atmospheres-entry.md), AER-M7 |
 | | Loads measured in water-impact tests of capsules, as a check | NASA drop tests and the Mercury-Redstone 3 record | [09](09-surface-contact-and-landing.md), SRF-V12, SRF-V19 |
+| | Ground temperature through a clear day in January and in July at one station | A public station record | [06](06-thermal-and-power.md), THP-V28 |
 | | Elevation of the Earth at 30 m, and 1 m surveys at launch and landing sites | Published elevation data | [09](09-surface-contact-and-landing.md), SRF-M1 |
-| | Landing-impact limits for a seated person | The memoranda named by NASA's standard, not yet read | [07](07-life-support-and-crew.md), CRW-M12 |
 | | Signatures of 60 faults on 30 sensors for each kind of component, the engine first | Our own models, run with and without each fault | [10](10-failures-and-reliability.md), FLR-M13 |
 | Orbit and return | Measured solar and magnetic activity, for replays of real flights | The CelesTrak space weather file | [08](08-space-weather-and-radiation.md), SWX-M1 |
 | | Height decay of the Space Station near a solar minimum and maximum | Published orbit elements | [04](04-aerodynamics-atmospheres-entry.md), AER-V32 |
@@ -166,7 +166,6 @@ These cases are described in prose in their documents. Their rows stand here so 
 | CRW-V17 | Twins Study, changes over 340 days | Published study | 20% | [07](07-life-support-and-crew.md) | Headless mission | Target | 07 |
 | CRW-V18 | Apollo 13 cabin cooling | Cabin temperature history, to be found | 3 K | [07](07-life-support-and-crew.md) | Headless mission | Target | 07 |
 | CRW-V19 | Soyuz 11, 1971: cabin pressure after the valve opened | Investigation record, to be found | 10% in time | [07](07-life-support-and-crew.md) | Headless mission | Target | 07 |
-| CRW-V20 | Landing-impact response against the published limit tables | Tables, to be found | 5% | [07](07-life-support-and-crew.md) | Component test | Target | 07 |
 | FLR-V25 | Shutdowns of the Space Shuttle's main engine over its flight and ground-test record | One in 405 engine flights; the class table gives 0.29 | Factor 2 | [10](10-failures-and-reliability.md) | Component test | Target | 10 |
 | FLR-V26 | Debris flux at five altitudes | NASA's ORDEM model | Factor 2 | [10](10-failures-and-reliability.md) | Component test | Target | 10 |
 | FLR-V27 | Craters on Station covers brought back to Earth | Published counts | Factor 2 | [10](10-failures-and-reliability.md) | Component test | Target | 10 |
