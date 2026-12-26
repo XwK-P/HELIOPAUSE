@@ -13,7 +13,7 @@ fn main() {
         ambient_pressure: 101_325.0,
         ..Default::default()
     };
-    let t = JetTable::new(&rated, 4.6, 1.0);
+    let t = JetTable::new(&rated, 4.6);
     let level = 14;
     for i in (0..ALONG).step_by(8) {
         let x = (i as f64 + 0.5) * t.length / ALONG as f64;

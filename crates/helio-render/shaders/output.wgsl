@@ -42,6 +42,12 @@ fn shimmer(uv: vec2f) -> vec2f {
     return bend * (reach * amount * LARGEST_BEND / frame.pixel_angle) / frame.size;
 }
 
+// The same bend as an image, in radians to the right and down, for a check.
+@fragment
+fn bend_fs(in: Fullscreen) -> @location(0) vec4f {
+    return vec4f(shimmer(in.uv) * frame.size * frame.pixel_angle, 0.0, 0.0);
+}
+
 // Share of its light that this place keeps. The strictest limit close by holds, or a bright place would leak past
 // the edge of its cell.
 fn kept(uv: vec2f) -> f32 {

@@ -141,7 +141,7 @@ fn the_cloud_has_no_light_of_its_own() {
     let mut steam = steam(&gpu, SMALL);
     fire(&gpu, &mut steam, 30);
     let mut encoder = gpu.device.create_command_encoder(&Default::default());
-    let scene = Scene::new(&gpu, StandLayout::default(), engine());
+    let scene = Scene::new(&gpu, StandLayout::default(), engine(), None);
     let shadows = Shadows::new(&gpu, &mut encoder, &scene, 64);
     gpu.queue.submit([encoder.finish()]);
     let mut frame = FrameUniform { exposure: 1.0, emitters: scene.emitters, emitter_count: scene.emitters.len() as u32, ..Default::default() };

@@ -33,7 +33,7 @@ fn free_jet(p: vec3f) -> Fire {
     let t = textureSampleLevel(jet_table, linear_clamp, uvw, 0.0);
     let streak = 1.0 + outer * (0.35 + 0.45 * grown) * n * 1.3;
     let fade = smoothstep(0.0, 0.16, level);
-    return Fire(t.rgb * (JET_TABLE_SCALE * streak * fade), t.a * fade);
+    return Fire(t.rgb * (JET_TABLE_SCALE * frame.fire_dial * streak * fade), t.a * fade);
 }
 
 // Looking up into the bell: hotter gas toward the throat.
@@ -43,7 +43,7 @@ fn nozzle_throat_glow(x: f32, r: f32) -> Fire {
     let level = sqrt(max(frame.engine_level, 0.0) / 1.1);
     let exit = textureSampleLevel(jet_table, linear_clamp, vec3f(0.002, 0.1, level), 0.0);
     let fade = smoothstep(0.0, 0.16, level);
-    return Fire(exit.rgb * (JET_TABLE_SCALE * exp2(6.0 * up) * fade), exit.a * fade);
+    return Fire(exit.rgb * (JET_TABLE_SCALE * frame.fire_dial * exp2(6.0 * up) * fade), exit.a * fade);
 }
 
 // Where the jet stops against the deflector's sloping face, its gas reheats to 2,770 K: a small flat patch,

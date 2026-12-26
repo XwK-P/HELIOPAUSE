@@ -28,7 +28,7 @@ pub struct PlumePass {
 impl PlumePass {
     /// `length` is the free distance between nozzle and deflector.
     pub fn new(gpu: &Gpu, frame_layout: &BindGroupLayout, rated: &Plume, length: f64) -> PlumePass {
-        let jet = JetTable::new(rated, length, f64::from(FIRE_DIAL));
+        let jet = JetTable::new(rated, length);
         let table = upload(gpu, &jet);
         let layout = gpu.layout(
             "plume",
@@ -52,7 +52,7 @@ impl PlumePass {
     }
 
     /// Light the whole exhaust sends out from each emitter's place, so that the scene is lit by
-    /// the same fire the camera sees.
+    /// the same fire the camera sees. `frame.fire_dial` counts for both.
     pub fn light(&self, frame: &FrameUniform, chamber: f32, emitters: &mut [EmitterUniform]) {
         let at = (pressure_level(f64::from(chamber)) * LEVELS as f64 - 0.5).clamp(0.0, LEVELS as f64 - 1.001);
         let (low, blend) = (at as usize, at.fract());
@@ -63,9 +63,9 @@ impl PlumePass {
             e.intensity = if i < PIECES {
                 let mix = |k: usize| self.pieces[low][i][k] * (1.0 - blend) + self.pieces[low + 1][i][k] * blend;
                 let jet = Vec3::new(mix(0) as f32, mix(1) as f32, mix(2) as f32) * fade as f32;
-                jet + small_light(frame, i)
+                jet * frame.fire_dial + small_light(frame, i)
             } else {
-                strike_light(chamber) / STRIKE_PIECES as f32
+                strike_light(chamber) * frame.fire_dial / STRIKE_PIECES as f32
             };
         }
     }
@@ -75,7 +75,7 @@ impl PlumePass {
 /// The first `LAZY_PIECES` lights below the nozzle share the leftover flame, which hangs about 2 m down.
 fn small_light(frame: &FrameUniform, piece: usize) -> Vec3 {
     let sparks = if piece == 0 { 50.0 * frame.igniter } else { 0.0 };
-    let lazy = if piece < LAZY_PIECES { LAZY_LIGHT * FIRE_DIAL * frame.lazy / LAZY_PIECES as f32 } else { 0.0 };
+    let lazy = if piece < LAZY_PIECES { LAZY_LIGHT * frame.fire_dial * frame.lazy / LAZY_PIECES as f32 } else { 0.0 };
     Vec3::new(2.0, 0.78, 0.13) * sparks + Vec3::new(2.2, 0.72, 0.05) * lazy
 }
 const LAZY_PIECES: usize = 3;
@@ -86,7 +86,7 @@ const LAZY_LIGHT: f32 = 9700.0;
 /// The jet no longer reaches the plate at speed below a fifth of rated pressure (light_strike_cd in
 /// docs/simulation/reference/first-static-firing.csv).
 fn strike_light(chamber: f32) -> Vec3 {
-    Vec3::new(2.05, 0.74, 0.06) * (4400.0 * FIRE_DIAL * chamber * ((chamber - 0.14) / 0.06).clamp(0.0, 1.0))
+    Vec3::new(2.05, 0.74, 0.06) * (4400.0 * chamber * ((chamber - 0.14) / 0.06).clamp(0.0, 1.0))
 }
 
 fn upload(gpu: &Gpu, jet: &JetTable) -> TextureView {
