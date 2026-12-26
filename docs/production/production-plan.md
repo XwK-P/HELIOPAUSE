@@ -149,7 +149,7 @@ All seven experiments that [the technical plan](../tech/09-risks-and-first-exper
 
 ### The Stand: 27 packages, about 32 allowances
 
-The technical director freezes the interfaces first and creates every empty crate, so that builders never touch a shared file. A test author then writes the tests. After that, most packages can run in any order, and two long chains decide the date, so their first packages go first. One is the simulation: the runtime, then `stand/wiring`, which connects the physics, then the bands and the Why trace. The other is what the player sees: content, shapes, the Console, then the Bench. Both end in the assembled game.
+The technical director freezes the interfaces first and creates every empty crate, so that builders never touch a shared file. A test author then writes the tests. After that, most packages can run in any order, and two long chains decide the date, so their first packages go first. One is the simulation: the runtime, then `stand/wiring`, which connects the physics, then the bands and the Why trace. The other is what the player sees: content, shapes, the Console, then the Bench. `stand/design`, the calculation behind the Bench, ties them together: it waits for the shapes, and the bands and the Bench both wait for it. So it starts as soon as the shapes are merged. Both chains end in the assembled game.
 
 Four things settled here are expensive to change later: the layout of the event log, the order of random draws, the names of failure mechanisms, and the conditions a band is learned from. The interface package must fix them for the whole game and not only for one engine, so it waits for the documents that decide them.
 
