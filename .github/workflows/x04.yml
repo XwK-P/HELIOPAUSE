@@ -30,10 +30,10 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -yq mesa-vulkan-drivers=25.2.8-0ubuntu0.24.04.5
       - run: |
           chmod +x out/*
-          echo "RESULT $(lscpu | grep -E 'Model name|^CPU family|^Model:|Stepping' | tr -s ' ' | tr '\n' ' ')"
+          echo "RESULT cpu $(lscpu | grep -E 'Model name|^CPU family|^Model:|Stepping' | tr -s ' ' | tr '\n' ' ')"
           echo "RESULT $(ldd --version | head -1); $(dpkg -l | grep -E 'libllvm20|mesa-vulkan' | awk '{print $2, $3}' | tr '\n' ' ')"
           for view in low middle high; do
-            out/terrain-patch --view $view --size 640x360 --frames 3 --out $view.png | sed "s/^/RESULT terrain $view: /"
+            GALLIUM_OVERRIDE_CPU_CAPS=sse4.1 MESA_SHADER_CACHE_DISABLE=true out/terrain-patch --view $view --size 640x360 --frames 3 --out $view.png | sed "s/^/RESULT terrain $view: /"
           done
           out/conformance-views draw views | sed 's/^/RESULT /'
           sha256sum low.png middle.png high.png views/*.png | cut -c1-16,65- | sed 's/^/RESULT /'
