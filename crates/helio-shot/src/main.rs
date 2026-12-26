@@ -61,8 +61,10 @@ fn main() {
     for (name, camera) in args.cameras.iter().zip(&cameras) {
         for exposure in &exposures {
             studio.renderer.exposure = *exposure;
-            if several {
-                (0..args.settle).for_each(|_| studio.draw(camera));
+            // Time stands still, and only the new exposure and camera are taken over.
+            for _ in 0..if several { args.settle } else { 0 } {
+                studio.renderer.advance(&subject.at(args.at), 0.0);
+                studio.draw(camera);
             }
             let path = match exposure {
                 _ if !several => args.out.clone(),
