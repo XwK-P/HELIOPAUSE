@@ -87,11 +87,13 @@ Every Study of Era II has the Era I capstone as a prerequisite (CAM 1.3, rule 7)
 | Study | The further fact in the Record | The problem the player has met |
 |---|---|---|
 | Docking hardware | Two Articles of the agency were in orbit at once, with their closest approach in the Record | They passed, and nothing could join them |
-| Lunar lander | An Article of the agency reached the Moon's surface, as an impact or a contact | It arrived, and nothing slowed it |
+| Lunar lander | An Article of the agency orbited the Moon, or reached its surface as an impact or a contact | It got there, and nothing aboard could set it down |
 | Storm shelter | A dose trace from beyond Earth's magnetic shelter, in Heritage | The agency has measured what a crew would sit in |
 | Suit for work outside | None | |
 
 The heavy launcher needs no Study. It is a larger design in families that have been open since Era I, on a stand and a pad that had to grow first (CAM 1.3, rule 6).
+
+**No flight is flown only to open a Study.** On the reference path the orbiter of rung 4 supplies the lander Study's fact as soon as it has braked into lunar orbit, so the Study can run while the orbiter maps, and the robot lander of rung 5 is built in the family it opens. An impact supplies the same fact: a probe aimed at the Moon in Era I, or an orbiter whose braking burn failed (CAM 1.3, rule 4). A flyby does not, because an agency that has only passed the Moon has not yet had to stop there.
 
 ### How far work in a suit goes
 
@@ -227,6 +229,7 @@ A Mars probe can leave in Era I, and nothing stops it (GDD 6.9). Because every b
 | 9 | A colony of the founding headcount is in place, with a named Crew member present | Yes |
 | 10 | **Capstone:** the colony lasts a full window on its own stores and loops | Yes |
 
+- **The order the Studies ask for.** The flyby of rung 5 leaves before rung 3 on the reference path. The measured output of its array at Mars's distance is the fact that opens the reactor Study, unless the robot lander of Era II was kept alive through a lunar night, which supplies it sooner. The entry probe's trace then opens the Study for Mars entry and landing vehicles, and the lander is built in that family. The shortest path flies the flyby, the entry probe and the lander, and leaves out the orbiter.
 - **Mars sets the calendar.** Windows return every 780 days (appendix B.4). The reference path uses about seven of them (ours), so this era is the longest on the calendar and must not be the longest at the desk. Almost all of it is Run Ahead.
 - **Everything done tonight is for two years from now.** That is the era's session, and it is why standing orders are written as sentences and rehearsed against the worst day in the Atlas (CAM 1.8).
 - **The power plant decides how soon a crew can come home.** Making a kilogram of methane and oxygen on Mars takes about 9.3 kWh, and refilling a 1,200 tonne ship within a 500-day stay needs about a megawatt running day and night and 590 tonnes of mined ice (SIM 11). The player meets this on the way-home row (CAM 1.9).
