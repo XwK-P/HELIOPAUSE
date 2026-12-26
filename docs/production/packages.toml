@@ -26,7 +26,7 @@
 # later_*     checks and models that no package before release 1 needs.
 # pending_models  announced by the simulation team and not in a document yet.
 
-later_checks = ["SAV-09", "SAV-15", "SAV-22", "RUN-17", "RUN-26", "REN-24"]
+later_checks = ["SAV-09", "SAV-15", "SAV-22", "RUN-17", "RUN-26", "RUN-27", "REN-24"]
 later_models = [
   "ADV-M1", "ADV-M2", "ADV-M3", "ADV-M4", "ADV-M5", "ADV-M6", "ADV-M7", "ADV-M8", "ADV-M9", "ADV-M10",
   "ADV-M11", "ADV-M12", "ADV-M13", "ADV-M14", "ADV-M15", "ADV-M16", "CRW-M6", "CRW-M16", "CRW-M18",
