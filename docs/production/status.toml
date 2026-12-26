@@ -54,3 +54,8 @@ since = 2026-12-26
 path = "xtask"
 to = "ground/test-rules"
 since = 2026-12-26
+
+# What each finished package took, in its thread's own words. ground/way-of-working reads it.
+[[cost]]
+id = "ground/test-rules"
+tries = "One author of tests who saw only the documents, 10 rounds: 940 planted faults, 522 honest copies. One reviewer, 2 rounds. Three agents who tried to get past the checks. Four reviewers of the technical director. Two smaller changes follow."

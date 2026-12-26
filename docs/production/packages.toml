@@ -24,6 +24,7 @@
 # tries       parts of release 1 it only tries out, without finish, to show their real size.
 #
 # later_*     checks and models that no package before release 1 needs.
+#             Whoever tests the base ledger (IND) one day starts with IND-V26, because many numbers hang on it.
 # pending_models  announced by the simulation team and not in a document yet.
 
 later_checks = ["SAV-09", "SAV-15", "SAV-22", "RUN-17", "RUN-26", "RUN-27", "REN-24", "ART-33", "AUD-13"]
