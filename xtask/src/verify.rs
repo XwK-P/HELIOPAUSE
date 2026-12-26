@@ -1,0 +1,55 @@
+//! Every check a change must pass, in order of cost. It goes on after a failure, so one run finds them all.
+
+use std::process::Command;
+use std::time::Instant;
+
+use crate::{deps, report, size};
+
+const BARE: &str = "x86_64-unknown-none";
+
+pub fn run(fast: bool) -> bool {
+    let mut results = vec![
+        step("written in one style", || cargo(&["fmt", "--all", "--check"])),
+        step("depends only on what it may", || report(&deps::check())),
+        step("small enough to read", || report(&size::check())),
+        step("core builds without a standard library", bare_core),
+    ];
+    if !fast {
+        results.push(step("no warnings", || cargo(&["clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"])));
+    }
+    results.push(step("tests", || cargo(&["test", "--workspace", "--locked", "--quiet"])));
+    let failed = results.iter().filter(|passed| !**passed).count();
+    println!("{}", if failed == 0 { "verify: all passed".into() } else { format!("verify: {failed} of {} failed", results.len()) });
+    failed == 0
+}
+
+fn step(name: &str, check: impl FnOnce() -> bool) -> bool {
+    let start = Instant::now();
+    let passed = check();
+    println!("{}  {name}, {:.1} s", if passed { "pass" } else { "FAIL" }, start.elapsed().as_secs_f32());
+    passed
+}
+
+/// Runs Cargo and shows what it said only if it failed.
+fn cargo(words: &[&str]) -> bool {
+    let out = match Command::new("cargo").args(words).output() {
+        Ok(out) => out,
+        Err(e) => return report(&[format!("cargo: {e}")]),
+    };
+    if !out.status.success() {
+        eprint!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    }
+    out.status.success()
+}
+
+fn bare_core() -> bool {
+    let crates = match deps::read() {
+        Ok(crates) => crates,
+        Err(e) => return report(&[e]),
+    };
+    let mut words = vec!["check", "--quiet", "--locked", "--target", BARE];
+    for name in deps::without_std(&crates) {
+        words.extend(["--package", name]);
+    }
+    cargo(&words)
+}

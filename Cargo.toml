@@ -11,25 +11,23 @@ license = "LicenseRef-Proprietary"
 
 [workspace.dependencies]
 # Exact versions, adopted once 14 days old (docs/tech/07, section 9). Each has a page in docs/decisions/.
-bytemuck = { version = "=1.25.2", features = ["derive"] }
-glam = { version = "=0.33.2", features = ["bytemuck"] }
 libm = "=0.2.16"
-wgpu = { version = "=30.0.2", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal", "dx12", "webgpu"] }
-pollster = "=1.0.3"
-png = "=0.18.1"
+serde_json = "=1.0.154"
 
-helio-math = { path = "crates/helio-math" }
-helio-time = { path = "crates/helio-time" }
-helio-packets = { path = "crates/helio-packets" }
-helio-shape = { path = "crates/helio-shape" }
-helio-seen = { path = "crates/helio-seen" }
-helio-render = { path = "crates/helio-render" }
-helio-render-plume = { path = "crates/helio-render-plume" }
-sim-propulsion = { path = "crates/sim-propulsion" }
+helio = { path = "crates/helio" }
 helio-command = { path = "crates/helio-command" }
-helio-world = { path = "crates/helio-world" }
+helio-ephemeris = { path = "crates/helio-ephemeris" }
+helio-frames = { path = "crates/helio-frames" }
+helio-math = { path = "crates/helio-math" }
+helio-packets = { path = "crates/helio-packets" }
+helio-sched = { path = "crates/helio-sched" }
+helio-seen = { path = "crates/helio-seen" }
+helio-time = { path = "crates/helio-time" }
+helio-ui-console = { path = "crates/helio-ui-console" }
+helio-units = { path = "crates/helio-units" }
 helio-view = { path = "crates/helio-view" }
-helio-core = { path = "crates/helio-core" }
+helio-world = { path = "crates/helio-world" }
+sim-orbit = { path = "crates/sim-orbit" }
 
 [profile.dev]
 opt-level = 1
@@ -49,3 +47,12 @@ incremental = true
 [workspace.lints.rust]
 unsafe_code = "deny"
 unused_must_use = "deny"
+
+[workspace.lints.clippy]
+# The size limits of docs/tech/07, section 9. The numbers are in clippy.toml.
+too_many_lines = "warn"
+cognitive_complexity = "warn"
+
+[workspace.lints.cargo]
+# Every crate has its line above before anything needs it, so that threads don't edit this file at the same time.
+unused_workspace_dependencies = "allow"
