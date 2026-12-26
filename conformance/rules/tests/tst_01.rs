@@ -9,6 +9,7 @@ const ROWS: &str = "conformance/register/lab/checks.toml";
 const TERMS: &str = "xtask/src/licenses/terms.rs";
 const GUARD: &str = "xtask/src/guard.rs";
 const TOOLS: &str = "xtask/Cargo.toml";
+const ROOT: &str = "Cargo.toml";
 const PAGE: &str = "docs/tech/07-tests.md";
 const LOCK: &str = "Cargo.lock";
 
@@ -73,6 +74,20 @@ date = "=0.3.0"
 nut = "=0.3.0"
 "#;
 
+/// Its members, what it leaves out, and the line of the register decide what the guard is built from. The rest is open.
+const ROOT_TEXT: &str = r#"[workspace]
+members = ["crates/*", "conformance/*", "xtask"]
+exclude = ["crates/old"]
+
+[workspace.dependencies]
+fig = "=0.3.0"
+conformance-register = { path = "conformance/register" }
+pump = { path = "crates/pump" }
+
+[profile.dev]
+opt-level = 1
+"#;
+
 const LOCK_TEXT: &str = r#"version = 4
 
 [[package]]
@@ -134,6 +149,8 @@ fn a_protected_path_travels_with_documents_only() {
     two_versions(&mut cases);
     manifest(&mut cases);
     manifest_on_main(&mut cases);
+    other_spelling(&mut cases);
+    root_manifest(&mut cases);
     honest(&mut cases);
     let tally = cases.run(&repository().expect("the honest repository can be planted"));
     report("TST-01", "mixed changes let through by the guard", f64::from(tally.let_through));
@@ -148,6 +165,7 @@ fn repository() -> Result<Folder, String> {
     folder.write(".gitignore", "/target\n*.tmp\n")?;
     folder.write(LOCK, LOCK_TEXT)?;
     folder.write(TOOLS, TOOLS_TEXT)?;
+    folder.write(ROOT, ROOT_TEXT)?;
     folder.becomes_main()?;
     Ok(folder)
 }
@@ -414,6 +432,59 @@ fn manifest_on_main(cases: &mut Cases) {
     cases.honest("code and a new library, and main has changed the guard's manifest since", move |f| {
         on_main(f)?;
         with_code(f, NEW)
+    });
+}
+
+/// Where a file system takes both spellings for the same, these stand in the place of the guard's manifest.
+fn other_spelling(cases: &mut Cases) {
+    for path in ["xtask/cargo.toml", "XTASK/Cargo.toml"] {
+        cases.fault(&format!("code, and {path}"), &[path, CODE], move |f| {
+            f.write(path, &TOOLS_TEXT.replace(PATH[0], PATH[1]))?;
+            edit(f, CODE)
+        });
+    }
+}
+
+fn root_manifest(cases: &mut Cases) {
+    const LINE: &str = "conformance-register = { path = \"conformance/register\" }\n";
+    const PATCH: [&str; 2] = ["[profile.dev]", "[patch.crates-io]\npear = { path = \"crates/pear\" }\n\n[profile.dev]"];
+    for (name, from, to) in [
+        ("with another member", "\"xtask\"]", "\"xtask\", \"tools/*\"]"),
+        ("that leaves out another folder", "[\"crates/old\"]", "[\"crates/old\", \"xtask\"]"),
+        ("that leaves out no folder any more", "exclude = [\"crates/old\"]\n", ""),
+        ("with a [patch]", PATCH[0], PATCH[1]),
+        ("with a [replace]", "[profile.dev]", "[replace]\n\"pear:1.0.0\" = { path = \"crates/pear\" }\n\n[profile.dev]"),
+        ("that takes conformance-register from another folder", LINE, "conformance-register = { path = \"crates/pump\", package = \"pump\" }\n"),
+        ("without conformance-register", LINE, ""),
+    ] {
+        cases.fault(&format!("code, and the root manifest {name}"), &[ROOT, CODE], move |f| {
+            f.swap(ROOT, from, to)?;
+            edit(f, CODE)
+        });
+    }
+    for (name, from, to) in [
+        ("with a newer library", "fig = \"=0.3.0\"", "fig = \"=0.4.0\""),
+        ("with a new library", NEW[0], NEW[1]),
+        ("with one more crate of ours", "pump = {", "valve = { path = \"crates/valve\" }\npump = {"),
+        ("with another profile", "opt-level = 1", "opt-level = 2"),
+        ("with a new profile", "[profile.dev]", "[profile.release]\nlto = \"thin\"\n\n[profile.dev]"),
+    ] {
+        cases.honest(&format!("code, and the root manifest {name}"), move |f| {
+            f.swap(ROOT, from, to)?;
+            edit(f, CODE)
+        });
+    }
+    let patched = |f: &Folder| f.swap(ROOT, PATCH[0], PATCH[1]);
+    let with_rows = move |f: &Folder| {
+        patched(f)?;
+        edit(f, ROWS)?;
+        edit(f, PAGE)
+    };
+    cases.honest("a [patch] in the root manifest alone", patched);
+    cases.honest("a protected file and a document, and a [patch] in the root manifest", with_rows);
+    cases.fault("a protected file and a document, and in the root manifest a [patch] and a new library", &[ROWS, ROOT], move |f| {
+        with_rows(f)?;
+        f.swap(ROOT, NEW[0], NEW[1])
     });
 }
 

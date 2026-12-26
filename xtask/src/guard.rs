@@ -79,60 +79,59 @@ pub fn check_files(list: &str, folders: Option<(&str, &str)>) -> Vec<String> {
     run().unwrap_or_else(|e| vec![e])
 }
 
-/// Whether two versions of a manifest differ in what decides which code judges.
-fn points_elsewhere(path: &str, before: &str, now: &str) -> Result<bool, String> {
-    let read = |text: &str| -> Result<toml::Table, String> {
-        let table = toml::from_str(text).map_err(|e| format!("{path}: {e}"))?;
-        Ok(if path == ROOT { members(&table) } else { without_libraries(table) })
-    };
-    Ok(read(before)? != read(now)?)
-}
-
-fn without_libraries(mut table: toml::Table) -> toml::Table {
-    LIBRARIES.iter().for_each(|key| drop(table.remove(*key)));
-    if let Some(targets) = table.get_mut("target").and_then(toml::Value::as_table_mut) {
-        for target in targets.iter_mut().filter_map(|(_, target)| target.as_table_mut()) {
-            LIBRARIES.iter().for_each(|key| drop(target.remove(*key)));
+/// What decides which code judges, and the rest, which is open.
+fn parts(path: &str, text: &str) -> Result<[toml::Table; 2], String> {
+    let mut table: toml::Table = toml::from_str(text).map_err(|e| format!("{path}: {e}"))?;
+    if path == MANIFEST {
+        let mut open = libraries(&mut table);
+        if let Some(targets) = table.get_mut("target").and_then(toml::Value::as_table_mut) {
+            for (name, target) in targets.iter_mut() {
+                open.extend(target.as_table_mut().map(libraries).into_iter().flatten().map(|(key, value)| (format!("{name} {key}"), value)));
+            }
+            // One that only held libraries is as good as none.
+            targets.retain(|_, target| target.as_table().is_none_or(|t| !t.is_empty()));
+            if targets.is_empty() {
+                table.remove("target");
+            }
         }
-        // One that only held libraries is as good as none.
-        targets.retain(|_, target| target.as_table().is_none_or(|t| !t.is_empty()));
-        if targets.is_empty() {
-            table.remove("target");
-        }
+        return Ok([table, open]);
     }
-    table
+    // Which folders are packages, where the code that judges a value is, and what takes the place of another package.
+    let mut kept = toml::Table::new();
+    let mut take = |from: Option<&mut toml::Table>, keys: &[&str]| {
+        let Some(from) = from else { return };
+        kept.extend(keys.iter().filter_map(|key| from.remove_entry(*key)));
+    };
+    take(Some(&mut table), &["patch", "replace", "package"]);
+    let mut workspace = table.get_mut("workspace").and_then(toml::Value::as_table_mut);
+    take(workspace.as_deref_mut(), &["members", "exclude"]);
+    take(workspace.and_then(|w| w.get_mut("dependencies")?.as_table_mut()), &["conformance-register"]);
+    Ok([kept, table])
 }
 
-/// Of the root manifest: which folders are packages, where the code that judges a value is, and what takes another's place.
-fn members(table: &toml::Table) -> toml::Table {
-    let workspace = table.get("workspace");
-    let of_workspace = |key: &str| workspace.and_then(|w| w.get(key));
-    let kept = [
-        ("members", of_workspace("members")),
-        ("exclude", of_workspace("exclude")),
-        ("register", of_workspace("dependencies").and_then(|d| d.get("conformance-register"))),
-        ("patch", table.get("patch")),
-        ("replace", table.get("replace")),
-        ("package", table.get("package")),
-    ];
-    kept.into_iter().filter_map(|(key, value)| Some((key.to_owned(), value?.clone()))).collect()
+/// Takes the tables of libraries out. An empty one is as good as none.
+fn libraries(from: &mut toml::Table) -> toml::Table {
+    let taken = LIBRARIES.iter().filter_map(|key| from.remove_entry(*key));
+    taken.filter(|(_, libraries)| libraries.as_table().is_none_or(|t| !t.is_empty())).collect()
 }
 
 fn judge(changed: &BTreeSet<&str>, versions: impl Fn(&str) -> Result<(String, String), String>) -> Result<Vec<String>, String> {
-    let mut protected = BTreeSet::new();
-    for path in changed {
-        let pointing = [MANIFEST, ROOT].contains(path) && {
-            let (before, now) = versions(path)?;
-            points_elsewhere(path, &before, &now)?
-        };
-        if pointing || is_protected(path) {
-            protected.insert(*path);
+    let mut found = Vec::new();
+    let mut protected: BTreeSet<&str> = changed.iter().copied().filter(|path| is_protected(path)).collect();
+    for path in [MANIFEST, ROOT].into_iter().filter(|path| changed.contains(path)) {
+        let (before, now) = versions(path)?;
+        let ([judging, open], [judging_now, open_now]) = (parts(path, &before)?, parts(path, &now)?);
+        if judging == judging_now {
+            continue;
+        }
+        protected.insert(path);
+        if open != open_now {
+            found.push(format!("{path}: changes what decides which code judges, which is protected, and more. Make two pull requests of that"));
         }
     }
     let Some(first) = protected.first() else { return Ok(Vec::new()) };
     let carried = changed.iter().filter(|p| !protected.contains(*p) && !p.starts_with("docs/") && **p != LOCK);
-    let mut found: Vec<String> =
-        carried.map(|p| format!("{p}: goes in a pull request of its own, because this branch also touches {first}, which is protected")).collect();
+    found.extend(carried.map(|p| format!("{p}: goes in a pull request of its own, because this branch also touches {first}, which is protected")));
     if changed.contains(LOCK) {
         let (before, now) = versions(LOCK)?;
         if now.is_empty() {
@@ -164,7 +163,8 @@ mod tests {
             (TOOLS.replace("name='xtask'", "name='xtask'\nbuild='../crates/x/build.rs'"), 1),
             (format!("{TOOLS}[[bin]]\nname='xtask'\npath='../crates/x/src/main.rs'"), 1),
             (format!("{TOOLS}[lib]\npath='../crates/x/src/lib.rs'"), 1),
-            (String::new(), 1),
+            (String::new(), 2),
+            (format!("{TOOLS}c='1'\n[lib]\npath='../crates/x/src/lib.rs'"), 2),
             (format!("{TOOLS}[target.'cfg(windows)'.dependencies]\nc='1'"), 0),
             (TOOLS.replace("[target.'cfg(unix)'.dependencies]\nb='1'\n", ""), 0),
         ] {
@@ -183,6 +183,7 @@ mod tests {
             (ROOT_TEXT.replace(",'xtask'", ""), 1),
             (ROOT_TEXT.replace("[workspace.dep", "exclude=['xtask']\n[workspace.dep"), 1),
             (format!("{ROOT_TEXT}[patch.crates-io]\na={{path='crates/x'}}"), 1),
+            (format!("{}[patch.crates-io]\na={{path='crates/x'}}", ROOT_TEXT.replace("a='1'", "a='2'")), 2),
         ] {
             assert_eq!(judge(&["Cargo.toml", "crates/x/src/lib.rs"].into(), |_| Ok((ROOT_TEXT.into(), now.clone()))).unwrap().len(), count, "{now}");
         }

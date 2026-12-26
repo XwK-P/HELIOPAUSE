@@ -49,7 +49,9 @@ fn mixed(cases: &mut Cases) {
             agree(f, "GLA-V1")
         });
     }
-    cases.honest("under Error (limit), a smaller limit", |f| end(f, "| ID | Case | Error (limit) |", "0.6 K (5)", "0.6 K (4)"));
+    for (name, now) in [("a smaller limit", "0.6 K (4)"), ("a larger error before the limit", "0.9 K (5)")] {
+        cases.honest(&format!("under Error (limit), {name}"), move |f| end(f, "| ID | Case | Error (limit) |", "0.6 K (5)", now));
+    }
 }
 
 fn beside_the_tolerance(cases: &mut Cases) {
@@ -94,9 +96,12 @@ fn units(cases: &mut Cases) {
 fn one_more_row(cases: &mut Cases) {
     type Step = fn(&Folder) -> Planted;
     const ROW: &str = "| GLA-V1 | Bend of a pane | 14 mm | 5% |";
-    let steps: [(&str, &str, Step); 3] = [
+    let steps: [(&str, &str, Step); 4] = [
         ("one more row", "GLA-V1", |f| table(f, TOLERANCE, ROW, &format!("{ROW}\n| GLA-V1 | Bend in the wind | 16 mm | 5% |"))),
         ("one more row, whose first cell is empty", "GLA-V1", |f| table(f, TOLERANCE, ROW, &format!("{ROW}\n| | Bend in the wind | 16 mm | 5% |"))),
+        ("one more row, whose only number is its tolerance", "GLA-V1", |f| {
+            table(f, TOLERANCE, ROW, &format!("{ROW}\n| GLA-V1 | Bend in the wind | As measured | 5% |"))
+        }),
         ("one more row in the full form", "PEN-V1", |f| {
             f.swap(PENDULUM, "| PEN-V2 |", "| PEN-V1 | period of a wide swing | 2.1 | 0.002 | s | Closed form | component test | PEN-M1 | |\n| PEN-V2 |")?;
             write_register(f)
@@ -109,4 +114,7 @@ fn one_more_row(cases: &mut Cases) {
             agree(f, id)
         });
     }
+    cases.honest("a check that gets one more row without a number", |f| {
+        table(f, TOLERANCE, ROW, &format!("{ROW}\n| GLA-V1 | Bend in the wind | As measured | |"))
+    });
 }

@@ -311,10 +311,14 @@ fn design_scripts(cases: &mut Cases) {
             edit_row(f, ROWS, LOAD, "state", "state = \"target\"")
         });
     }
-    cases.honest("a design script that gives way to a component test and still passes", move |f| {
-        on_main(f)?;
-        to(f, "component test")
-    });
+    for (name, quantity, state) in [("", LOAD, "passing"), (" in other words", "load lifted", "passing"), (" in other words", "load lifted", "target")] {
+        cases.honest(&format!("a design script that gives way to a component test{name}, whose row says {state}"), move |f| {
+            on_main(f)?;
+            to(f, "component test")?;
+            edit_row(f, ROWS, LOAD, "state", &format!("state = {state:?}"))?;
+            edit_row(f, ROWS, LOAD, "quantity", &format!("quantity = {quantity:?}"))
+        });
+    }
     type Change = fn(&Folder) -> Planted;
     let changes: [(&str, Change); 3] = [
         ("a design script that gives way to a test with a looser limit", |f| edit_row(f, ROWS, LOAD, "at_least", "at_least = 10")),
