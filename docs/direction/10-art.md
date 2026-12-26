@@ -72,12 +72,19 @@ The Pull-Back is one continuous move, so the world has no separate "map look" (G
 | The limb | From orbit the air is a thin bright line, blue at its top, that carries sunrise and sunset colors around the edge of the night side. It is the same air the player launched through | The same model |
 | Clouds | One cloud field, shared with the weather the simulation flies in (technical design 03). The player sees the deck the rocket will punch through, and afterward sees its shadow from above. Clouds are lit by the Sun, the sky and the ground, and they shadow the ground | Cloud field, wind |
 | Night on a world with air | Starlight, moonlight when the Moon is up, and the Site's own lamps. Moonlight is sunlight four hundred thousand times weaker, and with the eye model of section 1.2 it comes out pale and nearly colorless. No blue night grade is painted over it | Ephemeris, phase |
+| Earth's night side | The lights of settlement, from one measured map of the light that leaves the ground at night (campaign design 4.6). The map says how much light leaves each cell of ground, and the game adds nothing to it. That light then passes through the air, the clouds and the eye as every other light does: cloud hides a city, haze dims one near the limb, and a lit cabin drowns them all. Beside it, as before, are moonlight, lightning from the weather's storms and the lamps of the player's own Sites | The map, the cloud field, eye exposure |
 | Eclipses and shadow | A vehicle entering a planet's shadow passes through the red ring of every sunset on that world. The light does not switch off, it sets | The simulation's Sun and eclipse query (ORB-M7) |
 
 - **Must.** The sky is continuous from the pad to orbit. There is no cut, no skybox swap and no altitude at which "space" begins. The blue thins, the horizon curves, the stars come out as the eye allows.
 - **Must.** What the weather shows is what the weather is. A launch held for clouds is held under clouds the player can see.
 - **Must not** paint a nebula, a galaxy backdrop or a lens-flared Sun. The real sky is mostly black with points in it, and it is the more moving for it.
-- **Open.** The lights of human settlement on a night side. The design bars nations and borders (GDD 9.7), the campaign starts in 1951, and no data source is cleared. Until the campaign document decides, the night side of Earth is dark except for moonlight, lightning and the player's own Sites.
+- **Must.** Earth's night side shows the lights of settlement, because Earth is inhabited in the campaign's world (campaign design 4.6). They come from one published map measured from orbit, used as it is. The same map serves the whole campaign: the pattern is that of the map's own year, in 1951 as in any later year, and the credits say what the map is and when it was measured.
+- **Must not** redraw the map. No light is added, moved, sharpened or made to flicker, nothing is generated beneath a cell of it, and it does not grow with the years. No name, line or label marks anything on it (GDD 9.7). Where the measured pattern follows a border, it shows as it does from orbit and nothing points it out.
+- **Must.** The whole map may be dimmed by one factor and is never brightened. The first value of the factor is 1: what leaves the ground is what was measured. What reaches the player is less, by the air, the clouds and the eye.
+- **Must.** Such a map holds brightness and no color, so the lights get one color everywhere: that of a lamp near 2,200 K, a first value to judge when Earth from orbit is first reviewed. The map's figure is a radiance over the band of the sensor that measured it. It is turned into visible light once, by the spectrum of that one lamp, and the package that does so states the figure it used.
+- **Must.** The map says how much light leaves a cell about half a kilometer across, and nothing about where in the cell a lamp stands. It is therefore drawn only from far enough that a cell is small in the view: in full beyond 50 km from the eye, where a cell is as wide as the Moon in the sky, fading to nothing at 20 km, and not at all nearer (first values). Ground near the eye never glows. At a Site by night the only lamps are the Site's own, as the night firing sheet has it.
+- **Must.** The map also holds the lamps of real launch sites, whether or not the player has built there, which the campaign design accepts. Seen from above, a player's Site adds its own lamps to the map's.
+- **Must.** The lights are scenery. No instrument reads them, nothing the player does changes them, and no other rule of this direction depends on them. If no map can be cleared for use (technical design 06, section 5), the night side is dark except for moonlight, lightning and the player's own Sites. The two candidates read so far are in the [reference sets](reference/README.md).
 
 ## 3. Engine plumes
 
@@ -134,7 +141,7 @@ That label is about what real missions have measured. What the agency in the cam
 
 ### 5.1 Levels of detail for bodies
 
-The design gives every body one of two levels of detail in each release, and the campaign document fixes the list (GDD 11.1). The art direction says what each level has to hold up to.
+The design gives every body one of two levels of detail in each release, and the campaign design fixes the list: which bodies, the level of each in each of the five releases, and the release in which each becomes landable (GDD 11.1, campaign design 4.2 to 4.4). The art direction says what each level has to hold up to.
 
 | Level | Holds up from | What it needs |
 |---|---|---|
@@ -144,8 +151,19 @@ The design gives every body one of two levels of detail in each release, and the
 
 - **Must.** Every body on the list is present from the first release at its true place, size and brightness, so the sky is right everywhere (GDD 11.1).
 - **Must.** Release 1 gives close detail to Earth, the Moon and Jupiter, which the Long Shot passes. Jupiter is the first thing in the game that is not home, and it gets a reference set of its own.
+- **Must.** Every other body on the list has distant detail in release 1. Later releases bring bodies close in the order the campaign design sets, and the reference sets are planned by its releases ([reference sets](reference/README.md)).
+- **Must.** A world's air does not wait for its ground. Every body that has air has it from release 1, whatever its level of detail (campaign design 4.5). Venus, Mars, Titan and the giant planets show their true limb, haze and sky from the first release, and a probe that enters such air sees that world's sky above ground that is still soft.
+- **Must.** If a release must shrink, bodies give up close detail in the order the campaign design sets (4.3 and 4.4). A body that gives up close detail keeps distant detail. No body on the list ever leaves the sky.
 - **Must.** A body with distant detail is honest about it up close. If a vehicle comes nearer than the level was built for, the surface stays soft and the instruments mark it "unmapped at this range". It does not sharpen into invented features.
 - **Open.** The colors of the Moon, Jupiter and the distant bodies have no cleared data source yet (technical design 06, section 5). The reference sets for those bodies wait for it.
+
+**A crewed vehicle at rest on a world that is not yet landable.** A vehicle with a crew aboard that touches such a world softly rests on a plain surface and stays a working vehicle, and nothing can be done outside it (campaign design 4.5). The world carries no label, so what the player sees there has to be honest by itself.
+
+- **Must.** The ground is drawn as that body's level of detail holds it, and nothing is added for the occasion: no rocks, no dust that answers the engine, no prints under the legs and no scorch. Up close it stays soft, as any ground does when it is seen from nearer than its level was built for.
+- **Must.** The vehicle is seen to rest on the ground that is drawn. It never hangs above that ground or stands sunk into it.
+- **Must.** The sky, the Sun, the shadows and the vehicle's own lights are true there, as everywhere, and the plume is the engine's true plume in that world's air or in vacuum.
+- **Must not** show a figure outside the vehicle.
+- The words that say the surface is not modeled in the installed release belong to the planner, the Commit Gate and the Record (interface direction, section 5).
 
 ### 5.2 The crossing
 
@@ -325,11 +343,13 @@ The art direction adds four things that the game design document does not alread
 
 | Point | Owner |
 |---|---|
-| The list of bodies and the level of each in each release. This document supplies what each level must hold up to | Campaign, with art direction |
 | Data sources for star positions and colors, the Milky Way, cloud climatology, and the color of the Moon, Jupiter and the distant bodies | Technical design 06 |
 | The eye returning to the dark more slowly than the "about a second" of technical design 03, section 8 | Technical design agrees or objects |
 | How the simulated heating of a zone and of the gas in front of it becomes light at a window. The surface is a black body at its temperature. The gas needs a stated model | Simulation and art direction |
-| Lights on the night side of Earth | Campaign |
+| Which measured map of Earth's night lights is cleared for use, and its credit. Two candidates are in the reference sets, and neither is cleared | Technical design 06, section 5 |
+| The color of Earth's night lights, the factor that may dim them and the distances at which the map fades near the eye. All are first values | Art direction, when Earth from orbit is first reviewed |
+| The height of the plain surface under a crewed vehicle on a body that has close detail before it is landable, which is the Moon in release 1. The campaign design asks for that surface at the body's reference shape (its ask S8), and the Moon's drawn terrain lies kilometers above and below that shape. The vehicle must be seen to rest on the drawn ground (section 5.1) | Simulation and technical design, with the campaign design |
+| A check that the night lights are the map's and nothing more, and one for the ground under a crewed vehicle at rest. Neither rule has a check yet | Art direction, once the production plan says which packages build them |
 | What is shown at the moment a Crew member is lost outside a vehicle | Game design |
 | The thresholds at which the eye loses color, quoted here from memory of the standard ranges of vision, and the history of colored bands on real suits | Art direction confirms both before the first review |
 | The curve that maps light to the display. The technical design names exposure and does not yet name the curve | Technical design 03 |
