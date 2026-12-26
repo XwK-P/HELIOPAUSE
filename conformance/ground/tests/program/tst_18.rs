@@ -69,7 +69,7 @@ fn a_clean_clone_fetches_everything() {
     let clone = Clone::new();
     let xtask = std::env::var_os("XTASK").expect("cargo xtask conform says where xtask is. Run the tests with it");
     // It says itself what it couldn't get, and the files are counted below.
-    let _ = Command::new(xtask).arg("fetch").current_dir(&clone.0).status().expect("xtask starts");
+    let _ = Command::new(xtask).arg("--in").arg(&clone.0).arg("fetch").status().expect("xtask starts");
     let lists: Vec<PathBuf> = ["oracles", "corpus"].into_iter().flat_map(|top| lists(&clone.0.join(top))).collect();
     let wrong: Vec<String> = lists.iter().flat_map(|list| wrong(list)).collect();
     println!("{} lists, wrong: {wrong:?}", lists.len());
