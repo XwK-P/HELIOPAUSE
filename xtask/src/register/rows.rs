@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, HashMap};
 use conformance_register::Row;
 
 use super::index::{self, Index};
-use super::{FOLDER, simulation};
+use super::{FOLDER, HINT, simulation};
 use crate::documents::Defined;
 use crate::{files, numbers};
 
@@ -54,7 +54,11 @@ pub fn problems(all: &[Placed], index: &Index, defined: &BTreeMap<String, Define
             && let Some(d) = defined.get(&row.id)
         {
             found.extend(missing(row, d).iter().map(|(n, place)| {
-                let advice = if placed.file == simulation::FILE { "Write it there" } else { "Correct it, or add a note that says where it comes from" };
+                let advice = match placed.file == simulation::FILE {
+                    true if n.starts_with("the error") => "If the document has a new one, write that in `error` here, which may be edited",
+                    true => HINT,
+                    false => "Correct it, or add a note that says where it comes from",
+                };
                 format!("{name}: {n} doesn't stand in the {place} of {} in {}. {advice}", row.id, d.place)
             }));
         }

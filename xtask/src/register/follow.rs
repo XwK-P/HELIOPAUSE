@@ -5,9 +5,10 @@ use std::collections::BTreeSet;
 use conformance_register::Row;
 
 use super::history::Snapshot;
+use super::pairs::cancel;
 use super::rows::Placed;
 use super::simulation;
-use super::steps::{alone, cancel, sizes};
+use super::steps::{alone, sizes};
 use crate::documents::Defined;
 
 /// A number and its unit, if one is given with it.
@@ -28,7 +29,7 @@ pub fn left_behind(before: &Snapshot, now: &Snapshot) -> Vec<String> {
         let check = Check { id, place: &is.place, before, now, kept };
         let mut named = BTreeSet::new();
         check.tell_of_more(&lost);
-        let problems = check.noted().into_iter().chain(check.short_of(&lost)).chain(check.untaken(was, is));
+        let problems = check.noted().into_iter().chain(check.short_of(&lost, &gained)).chain(check.untaken(was, is));
         for (rows, why) in problems {
             let new: Vec<&&Placed> = rows.iter().filter(|p| named.insert(p.name())).collect();
             if let [first, ..] = &new[..] {
@@ -66,12 +67,12 @@ impl<'a> Check<'a> {
     }
 
     /// The words lost a number more often than the rows did.
-    fn short_of(&self, lost: &[Amount]) -> Vec<Stale<'a>> {
+    fn short_of(&self, lost: &[Amount], gained: &[Amount]) -> Vec<Stale<'a>> {
         let held = |all: &Snapshot| all.rows.values().filter(|p| p.row.id == self.id).flat_map(|p| in_row(&p.row)).collect::<Vec<_>>();
         let (let_go, _) = moved(held(self.before), held(self.now));
         let holds = |row: &Row, n: f64| in_row(row).iter().filter(|(m, _)| *m == n).count();
         let mut found = Vec::new();
-        for n in lost.iter().map(|(n, _)| *n) {
+        for (n, unit) in lost.iter().map(|(n, unit)| (*n, unit)) {
             let times = |all: &[Amount]| all.iter().filter(|(m, _)| *m == n).count();
             // Who writes a new note has looked.
             let answered = self.kept.iter().filter(|(old, new)| old.row.note != new.row.note && holds(&new.row, n) > 0).count();
@@ -80,7 +81,11 @@ impl<'a> Check<'a> {
                 self.kept.iter().filter(|(old, new)| new.row.note.is_none() && holds(&old.row, n) > 0 && holds(&new.row, n) > 0).map(|(_, new)| *new).collect();
             if short > 0 && !still.is_empty() {
                 let which = if still.len() > short { format!("{short} of these rows has") } else { "this has".into() };
-                found.push((still, format!("{n} stands less often in the words of {} in {} than before, so {which} to follow. Correct it, or say in its note which number of the words it means", self.id, self.place)));
+                let what = match gained.iter().find(|(m, other)| *m == n && !unit.is_empty() && other != unit) {
+                    Some((_, other)) => format!("{n} {unit} became {n} {other} in the words of {} in {}", self.id, self.place),
+                    None => format!("{n} stands less often in the words of {} in {} than before", self.id, self.place),
+                };
+                found.push((still, format!("{what}, so {which} to follow. Correct it, or say in its note which number of the words it means")));
             }
         }
         found

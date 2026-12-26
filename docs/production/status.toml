@@ -13,12 +13,14 @@ done = [
   "ground/simulation-docs", "ground/plume-models", "ground/validation-plan",  # merged 2026-12-26
   "ground/workspace", "ground/references", "ground/open-source",
   "ground/look-and-sound",  # merged 2026-12-26
-  "ground/night-engine",  # merged 2026-12-26. Its thread stays open for one more change, for the clip from the Mac mini and for
-  # what the tests and Puyang find. Until then the crates it still changes are lent to it below.
+  "ground/campaign",  # merged 2026-12-26. Puyang left its open choices to us the same day
+  "ground/night-engine",  # merged 2026-12-26, with a second change the same day (pull request 31). Its thread stays open for the
+  # clip from the Mac mini and for what the tests and Puyang find. The crates it still changes are lent to it below.
   "ground/test-rules",  # merged 2026-12-26. Two smaller changes to xtask follow from the same thread. Nobody waits for them
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
   "ask/licenses",  # 2026-12-26: GPL 3.0 or later for code, with an exception for Steam's library. CC BY-SA 4.0 for the rest
+  "ask/mac-screen",  # 2026-12-26: "Mac mini is unlocked." It must stay unlocked until the speed test and the clip are done
   "ask/mac",  # 2026-12-26: "Mac mini should be connected." It answers under Remote Control
   "ask/merging",  # 2026-12-26: "The GitHub repo is all yours. Merge any PR if look good to you."
 ]
@@ -31,12 +33,6 @@ failed = []
 #   [[repair]]  id = the failed judgment or experiment, branch, since. It counts as a thread. paths = [...], if the repair
 #               needs only some of the paths it may change. Then only packages that use those paths stop.
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
-
-[[running]]
-id = "ground/campaign"
-branch = "claude/project-thread-dcq4hp"
-since = 2026-12-25
-waits_until = "Puyang answers its open choices"
 
 [[running]]
 id = "ground/probe-tests"
@@ -74,22 +70,12 @@ to = "ground/night-engine"
 since = 2026-12-26
 
 [[loan]]
-path = "crates/helio-session"
-to = "ground/night-engine"
-since = 2026-12-26
-
-[[loan]]
 path = "crates/helio-ui"
 to = "ground/night-engine"
 since = 2026-12-26
 
 [[loan]]
 path = "crates/helio-game"
-to = "ground/night-engine"
-since = 2026-12-26
-
-[[loan]]
-path = "crates/sim-propulsion"
 to = "ground/night-engine"
 since = 2026-12-26
 

@@ -143,7 +143,7 @@ fn faults(e: &Entry, all: &[Placed]) -> Vec<String> {
     let mut found = Vec::new();
     for (key, value) in [("id", &e.id), ("source", &e.source), ("license", &e.license), ("evidence", &e.evidence), ("notice", &e.notice)] {
         if documents::says_nothing(value) || key != "notice" && value.trim().eq_ignore_ascii_case("none") {
-            found.push(format!("has no {key}: \"{value}\""));
+            found.push(format!("has no {key}{}", documents::start_again(value)));
         }
     }
     for (key, value, words) in [("class", &e.class, &terms::CLASSES[..]), ("origin", &e.origin, &terms::ORIGINS), ("use", &e.used_as, &terms::USES)] {
@@ -160,8 +160,8 @@ fn faults(e: &Entry, all: &[Placed]) -> Vec<String> {
             found.push(format!("has a {key}. We only ship what we may sell everywhere and without a limit"));
         }
     }
-    if e.conditions.as_deref().is_some_and(documents::says_nothing) {
-        found.push("has empty conditions".into());
+    if let Some(given) = e.conditions.as_deref().filter(|given| documents::says_nothing(given)) {
+        found.push(format!("has empty conditions{}", documents::start_again(given)));
     }
     if all.iter().filter(|p| p.entry.id == e.id).count() > 1 {
         found.push("another entry has the same id".into());

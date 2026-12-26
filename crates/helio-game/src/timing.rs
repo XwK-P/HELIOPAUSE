@@ -40,7 +40,7 @@ impl Plugin for TimingPlugin {
         app.insert_resource(timing.clone()).add_systems(First, begin);
         let render = app.sub_app_mut(RenderApp);
         render.insert_resource(timing);
-        // Only the wait for the screen's next picture lies between these two, and none of Bevy's own preparation.
+        // Only the wait for the screen's next picture, or for the graphics card without a window, lies between these two, and none of Bevy's own preparation.
         let begin_wait = begin_wait.in_set(RenderSystems::PrepareViews).after(create_surfaces).before(prepare_windows);
         render.add_systems(Render, (begin_wait, end_wait.after(prepare_windows), end.after(render_system)));
     }
@@ -50,11 +50,11 @@ fn begin(timing: Res<Timing>) {
     timing.with(|c| c.busy_since = Some(Instant::now()));
 }
 
-fn begin_wait(timing: Res<Timing>) {
+pub fn begin_wait(timing: Res<Timing>) {
     timing.with(|c| c.waiting_since = Some(Instant::now()));
 }
 
-fn end_wait(timing: Res<Timing>) {
+pub fn end_wait(timing: Res<Timing>) {
     timing.with(|c| c.waited = c.waiting_since.take().map_or(0.0, |t| t.elapsed().as_secs_f32()));
 }
 

@@ -8,6 +8,7 @@ This folder holds the vision for HELIOPAUSE and the top-level game design. Every
 |---|---|---|
 | [vision.md](vision.md) | The game on one page: the spine, the pillars, the content contract, the five eras | You have five minutes |
 | [game-design-document.md](game-design-document.md) | The top-level game design document. Sections are numbered so other documents can cite them. | You are about to design or build anything |
+| [campaign/](campaign/) | The campaign design document: what the player does from the first static firing to the heliopause, with release 1 in full, the list of bodies and the flight budget of the weekly automated playthrough | You are building or planning anything a player lives through |
 | [research/](research/) | The seven research digests the vision was built on, with sources and verification marks | You want the evidence behind a decision |
 
 ## Authority

@@ -4,12 +4,20 @@ use std::process::Command;
 
 use serde_json::Value;
 
-use crate::table::{CAMPAIGN, CORE_LIBRARIES, FOUNDATIONS, MAY_NEED_STD, MAY_RUN_TESTS, NEVER, ONLY, OUTSIDE, PHYSICS, PROGRAMS, SHELL, TESTS};
+use crate::table::{CAMPAIGN, CHECKER, CORE_LIBRARIES, FOUNDATIONS, MAY_NEED_STD, MAY_RUN_TESTS, NEVER, ONLY, OUTSIDE, PHYSICS, PROGRAMS, SHELL, TESTS};
 
 pub struct Crate {
     pub name: String,
-    /// Name, and whether it is one of ours.
-    needs: Vec<(String, bool)>,
+    /// The folder it stands in, from the root of the repository.
+    folder: String,
+    needs: Vec<Need>,
+}
+
+struct Need {
+    name: String,
+    ours: bool,
+    /// The folder that the manifest names, if any.
+    folder: Option<String>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -48,9 +56,16 @@ pub fn read() -> Result<Vec<Crate>, String> {
     }
     let all: Value = serde_json::from_slice(&out.stdout).map_err(|e| format!("cargo metadata: {e}"))?;
     let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
+    let root = text(&all["workspace_root"]);
+    let from_root = |path: &str| path.strip_prefix(&root).unwrap_or(path).trim_start_matches(['/', '\\']).replace('\\', "/");
     let packages = all["packages"].as_array().ok_or("cargo metadata names no packages")?;
-    let needs = |p: &Value| p["dependencies"].as_array().into_iter().flatten().map(|d| (text(&d["name"]), d["source"].is_null())).collect();
-    Ok(packages.iter().map(|p| Crate { name: text(&p["name"]), needs: needs(p) }).collect())
+    let need = |d: &Value| Need { name: text(&d["name"]), ours: d["source"].is_null(), folder: d["path"].as_str().map(from_root) };
+    let one = |p: &Value| Crate {
+        name: text(&p["name"]),
+        folder: from_root(&text(&p["manifest_path"])).trim_end_matches("/Cargo.toml").to_owned(),
+        needs: p["dependencies"].as_array().into_iter().flatten().map(need).collect(),
+    };
+    Ok(packages.iter().map(one).collect())
 }
 
 /// Core crates that have to build where there is no standard library.
@@ -66,13 +81,27 @@ fn problems(crates: &[Crate]) -> Vec<String> {
             found.push(format!("{}: not in xtask/src/table.rs", c.name));
             continue;
         }
-        for (need, ours) in &c.needs {
-            if !allowed(&c.name, need, *ours) {
-                found.push(format!("{}: may not depend on {need} (docs/tech/01, section 3)", c.name));
+        if c.folder != home(&c.name) {
+            found.push(format!("{}: stands in {} and belongs in {}", c.name, c.folder, home(&c.name)));
+        }
+        for need in &c.needs {
+            if !allowed(&c.name, &need.name, need.ours) {
+                found.push(format!("{}: may not depend on {} (docs/tech/01, section 3)", c.name, need.name));
+            }
+            if let Some(folder) = need.folder.as_ref().filter(|folder| **folder != home(&need.name)) {
+                found.push(format!("{}: takes {} from {folder}, and that belongs in {}", c.name, need.name, home(&need.name)));
             }
         }
     }
     found
+}
+
+/// The folder of a crate of ours.
+fn home(name: &str) -> String {
+    if name == CHECKER.0 {
+        return name.into();
+    };
+    name.strip_prefix("conformance-").map_or_else(|| format!("crates/{name}"), |folder| format!("conformance/{folder}"))
 }
 
 /// Group, order in it, and the crate's name in the table. `helio-render-plume` is a part of `helio-render`
@@ -88,6 +117,9 @@ fn allowed(from: &str, to: &str, ours: bool) -> bool {
     let Some((group, order, base)) = place(from) else { return false };
     if !ours {
         return group > Group::Campaign || CORE_LIBRARIES.contains(&to);
+    }
+    if from == CHECKER.0 || from == CHECKER.1 {
+        return (from, to) == CHECKER;
     }
     let Some((to_group, to_order, to_base)) = place(to) else { return false };
     if base == to_base || to_group == Group::Tests && MAY_RUN_TESTS.contains(&base) {
@@ -111,7 +143,8 @@ mod tests {
     use super::*;
 
     fn found(name: &str, needs: &[(&str, bool)]) -> usize {
-        problems(&[Crate { name: name.into(), needs: needs.iter().map(|(n, o)| ((*n).into(), *o)).collect() }]).len()
+        let needs = needs.iter().map(|(name, ours)| Need { name: (*name).into(), ours: *ours, folder: ours.then(|| home(name)) });
+        problems(&[Crate { name: name.into(), folder: home(name), needs: needs.collect() }]).len()
     }
 
     /// The four dependencies ARC-02 names, and their neighbors.
@@ -128,11 +161,16 @@ mod tests {
             ("helio-math", "helio-time"),
             ("helio-driver", "helio-game"),
             ("helio-game", "conformance-register"),
+            ("xtask", "helio-units"),
+            ("conformance-register", "helio-units"),
+            ("xtask", "conformance-rules"),
         ] {
             assert_eq!(found(from, &[(to, true)]), 1, "{from} on {to}");
         }
         assert_eq!(found("sim-orbit", &[("bevy", false)]), 1);
         assert_eq!(found("helio-unheard-of", &[]), 1);
+        let taken = Need { name: "conformance-register".into(), ours: true, folder: Some("crates/helio-units".into()) };
+        assert_eq!(problems(&[Crate { name: "xtask".into(), folder: "crates/helper".into(), needs: vec![taken] }]).len(), 2);
     }
 
     #[test]
