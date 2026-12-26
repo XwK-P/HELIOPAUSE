@@ -83,6 +83,10 @@ impl Svf {
         self.a3 = g * self.a2;
     }
 
+    pub fn silence(&mut self) {
+        (self.s1, self.s2) = (0.0, 0.0);
+    }
+
     #[inline]
     pub fn step(&mut self, x: f32) -> Split {
         let v3 = x - self.s2;

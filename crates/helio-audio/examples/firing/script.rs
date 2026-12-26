@@ -1,7 +1,8 @@
 //! A stand-in for the simulation: one scripted test firing.
 //!
 //! The engine's numbers are those of docs/simulation/missions/first-static-firing.md and its table
-//! over time, reference/first-static-firing.csv.
+//! over time, reference/first-static-firing.csv. What the page leaves open, chill, vent and turbine
+//! exhaust, follows `helio run first-static-firing --csv FILE`.
 
 use helio_audio::Listener;
 use helio_packets::Plume;
@@ -93,7 +94,7 @@ const STOP: [[f64; 3]; 18] = [
 
 /// Chamber pressure over rated, then thrust in kN, flow in kg/s, and the state where the flow
 /// leaves the nozzle's wall: pressure in atmospheres, Mach number, temperature in K, radius in m.
-const STATES: [[f64; 7]; 15] = [
+const STATES: [[f64; 7]; 16] = [
     [0.0, 0.0, 0.0, 0.22, 1.79, 1_408.0, 0.147],
     [0.016, 0.5, 0.8, 0.22, 1.79, 1_408.0, 0.147],
     [0.034, 0.9, 1.6, 0.23, 1.76, 1_968.0, 0.147],
@@ -103,6 +104,7 @@ const STATES: [[f64; 7]; 15] = [
     [0.167, 8.1, 7.6, 0.39, 1.93, 2_331.0, 0.163],
     [0.221, 11.5, 10.1, 0.32, 2.20, 2_225.0, 0.192],
     [0.311, 16.9, 14.1, 0.25, 2.48, 2_085.0, 0.234],
+    [0.400, 26.0, 18.1, 0.30, 2.55, 1_951.0, 0.240],
     [0.435, 30.0, 19.6, 0.33, 2.52, 2_076.0, 0.240],
     [0.568, 44.8, 25.6, 0.43, 2.52, 2_085.0, 0.240],
     [0.705, 60.0, 31.7, 0.53, 2.52, 2_093.0, 0.240],
@@ -175,18 +177,18 @@ impl Script {
 
     pub fn engine(&self, t: f64) -> EngineFx {
         let chamber = self.chamber(t);
-        let start = smooth(0.16, 0.26, t - self.command) * (1.0 - smooth(0.56, 0.91, t - self.command));
-        let after = t - self.cutoff - 1.8;
-        let dribble = if after > 0.0 { smooth(0.0, 1.2, after) * (-after / 1.6).exp() } else { 0.0 };
+        // From the last flow until nitrogen blows the flame out, as in sim-propulsion.
+        let after = t - self.cutoff - 3.2;
+        let lazy_flow = if (0.0..3.4).contains(&after) { 0.3 * (-after / 1.5).exp() } else { 0.0 };
         EngineFx {
             phase: self.phase(t),
             chamber,
             chamber_pressure: 16.0e5 * chamber,
             shaft_speed: self.shaft(t),
             igniter: smooth(0.0, 0.05, t - self.command) * (1.0 - smooth(0.9, 1.1, t - self.command)),
-            chill_flow: 1.2 * smooth(2.0, 3.0, t) * (1.0 - smooth(-0.9, -0.6, t - self.command)),
-            turbine_exhaust: 0.6 * self.shaft(t).powi(2),
-            lazy_flow: 1.6 * start + 2.2 * dribble,
+            chill_flow: 0.15 * smooth(2.0, 3.0, t) * (1.0 - smooth(-0.9, -0.6, t - self.command)),
+            turbine_exhaust: 0.6 * self.shaft(t).powi(2) * (1.0 - smooth(0.0, 1.2, t - self.cutoff)),
+            lazy_flow,
             plume: plume(chamber),
             ..EngineFx::default()
         }
@@ -194,7 +196,9 @@ impl Script {
 
     pub fn seen(&self, t: f64) -> Seen {
         let water = smooth(self.deluge_on, self.deluge_on + 1.5, t) * (1.0 - smooth(self.deluge_off, self.deluge_off + 2.0, t));
-        let vent = 0.05 * (1.0 - smooth(-3.1, -3.0, t - self.command));
+        // Open until the tanks are pressurized. After the run it lets their pressure go in 7 s.
+        let after = t - self.cutoff - 3.3;
+        let vent = if after > 0.0 { 0.06 + 0.55 * (1.0 - after / 7.0).max(0.0) } else { 0.06 * (1.0 - smooth(-3.1, -3.0, t - self.command)) };
         let stand = StandFx { deluge_flow: 180.0 * water, tank_vent: vent, floodlights: 1.0, beacon: t < self.cutoff };
         Seen { time: SimTime::from_millis((t * 1_000.0) as i64), engines: vec![self.engine(t)], stand, air: Script::air() }
     }

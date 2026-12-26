@@ -72,6 +72,8 @@ numbers! {
     Cue, CUE_VALUES {
         /// Seconds until the next frame.
         dt,
+        /// Number of the scene it belongs to. Frames of two scenes are never blended.
+        scene,
         /// Sound power of the jet, W.
         power,
         /// Speed of the exhaust at the outside pressure, m/s.
@@ -81,6 +83,8 @@ numbers! {
         separated,
         /// Volume of burned exhaust made per second, m³/s.
         outflow,
+        /// Force of the jet, N.
+        thrust,
         chamber,
         shaft,
         igniter,
@@ -120,9 +124,12 @@ pub mod phase {
 
 /// Sound power over the jet's mechanical power (STR-M11 and PRP-M23).
 const ACOUSTIC_EFFICIENCY: f32 = 0.005;
-/// Room that a kilogram of exhaust takes up once it has burned with the air around it, m³.
-/// It gives PRP-M23's push of 6.6 Pa at 60 m for a start of 0.4 s.
-const BURNED_VOLUME: f32 = 18.0;
+/// Room that a kilogram of the worked engine's exhaust takes up once it has burned with the air
+/// around it, m³ (PRP-M21, as in check_mission_static_firing.py).
+const BURNED_VOLUME: f32 = 15.5;
+
+/// After a longer gap than this, s, the sound catches up faster than the time went by.
+const LONGEST_FRAME: f64 = 0.25;
 
 /// Limits a value to what the synthesizer can handle. Anything that is not a number becomes `low`.
 fn number(x: f64, low: f64, high: f64) -> f32 {
@@ -132,7 +139,7 @@ fn number(x: f64, low: f64, high: f64) -> f32 {
 impl Cue {
     pub fn new(seen: &Seen, listener: &Listener, range: Range, dt_until_next: f64) -> Cue {
         let mut cue = Cue {
-            dt: number(dt_until_next, 0.004, 0.25),
+            dt: number(dt_until_next, 0.004, LONGEST_FRAME),
             deluge: number(seen.stand.deluge_flow, 0.0, 2_000.0),
             vent: number(seen.stand.tank_vent, 0.0, 20.0),
             pressure: number(seen.air.pressure / helio_math::ATM, 0.0, 2.0),
@@ -161,6 +168,7 @@ impl Cue {
             self.separated = ((1.0 - left_wall / exit.max(1.0e-3)) / 0.03).clamp(0.0, 1.0);
         }
         self.outflow += BURNED_VOLUME * number(plume.mass_flow, 0.0, 1.0e5);
+        self.thrust += thrust;
         self.power += power;
         self.diameter = self.diameter.hypot(2.0 * left_wall);
         self.chamber = self.chamber.max(number(engine.chamber, 0.0, 1.5));

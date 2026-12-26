@@ -6,15 +6,18 @@ use wasm_bindgen::prelude::*;
 #[wasm_bindgen]
 pub struct Sound {
     synth: Synth,
-    rate: u32,
     both: Vec<f32>,
 }
 
 #[wasm_bindgen]
 impl Sound {
     #[wasm_bindgen(constructor)]
-    pub fn new(rate: u32) -> Sound {
-        Sound { synth: Synth::new(rate), rate, both: vec![0.0; 256] }
+    pub fn new(rate: u32) -> Result<Sound, JsError> {
+        let synth = Synth::new(rate);
+        if synth.sample_rate() != rate {
+            return Err(JsError::new("the speakers run at a rate that the game can't make"));
+        }
+        Ok(Sound { synth, both: vec![0.0; 256] })
     }
 
     /// Takes over one frame, as made by `Game.sound`.
@@ -24,9 +27,10 @@ impl Sound {
         }
     }
 
-    /// Forgets the last scene, with whatever was still on its way to the ear.
+    /// The next frame belongs to a new scene. The last one fades out, with whatever was still on its
+    /// way to the ear.
     pub fn start_over(&mut self) {
-        self.synth = Synth::new(self.rate);
+        self.synth.scene += 1;
     }
 
     /// Fills one block for each ear.

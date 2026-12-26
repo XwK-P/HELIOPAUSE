@@ -4,9 +4,10 @@ use crate::acoustics::{Path, Place};
 use crate::dsp::Stereo;
 use crate::hiss::{Hiss, Texture};
 
+// Textures are Tuned by judgment.
 const WIND: Texture = Texture { hz: 340.0, q: 0.35, grains: 1.0, grain_seconds: 0.1, grainy: 0.0, flutter_hz: 0.25, flutter: 0.35 };
 const SCRUB: Texture = Texture { hz: 2_300.0, q: 0.5, grains: 1.0, grain_seconds: 0.1, grainy: 0.0, flutter_hz: 0.4, flutter: 0.45 };
-/// Pressure of a 3 m/s wind at the ears, Pa rms: about 34 dB.
+/// Pressure of a 3 m/s wind at the ears, Pa rms: about 34 dB. Tuned by judgment.
 const WIND_PRESSURE: f32 = 1.0e-3;
 
 pub struct Night {

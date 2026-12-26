@@ -7,22 +7,29 @@
 
 use crate::dsp::{Block, Glide, Stereo, Svf, TICK, from_db, reach};
 
+// The sheet gives the window's three widths and where the roar and the night sit (5.4). The rest is
+// Tuned by judgment and open until the first review of the scene (section 11).
+
 /// Loudness of the roar at 60 m and of the undisturbed night, in dB over 20 µPa after the
 /// weighting of ITU-R BS.1770, both ears summed.
 const ROAR: f32 = 134.0;
 const NIGHT: f32 = 38.0;
-/// How far below the roar the night sits, beyond the window's own width.
+/// How far below the roar the night sits, beyond the window's own width, dB. Tuned to the sheet's 35 to
+/// 40 loudness units at the default range.
 const NIGHT_BELOW_WINDOW: f32 = 7.0;
-/// Where the loudest seconds of the roar sit, LUFS.
+/// Where the loudest seconds of the roar sit, LUFS. Tuned to the sheet's -12.
 const ROAR_LUFS: f32 = -12.2;
 /// The most that a sound may stand above the window, dB. The window jumps the rest of the way.
+/// Tuned by judgment.
 const MOST_ABOVE_DB: f32 = 14.0;
+/// Time constants, s. Tuned by judgment; `RELAX` also to AUD-07's 8 to 15 s.
 const TIGHTEN: f32 = 0.025;
 /// The last few decibels take longer, so that a sudden roar arrives louder than it stays.
+/// Tuned by judgment.
 const STARTLE_DB: f32 = 5.0;
 const SETTLE: f32 = 0.45;
 const RELAX: f32 = 2.1;
-/// While the picture has just cut elsewhere.
+/// While the picture has just cut elsewhere. Tuned by judgment.
 const REFOCUS: f32 = 0.12;
 
 /// The weighting that loudness meters use: less bass, more presence.
@@ -109,6 +116,8 @@ fn speaker_level(top: f32, window: f32) -> f32 {
 const CEILING: f32 = 0.861;
 /// Hard stop at 1 dB below full scale, for what the peak meter's filter can't see.
 const STOP: f32 = 0.891;
+/// Time in which the limiter lets go, s. Tuned by judgment.
+const RELEASE: f32 = 0.09;
 const TAPS: usize = 12;
 const HOLD: usize = TICK + TAPS / 2;
 
@@ -133,7 +142,7 @@ impl Limiter {
                 if x.abs() < 1.0e-6 { 1.0 } else { angle.sin() / angle * window * window }
             })
         });
-        Limiter { late: [[0.0; HOLD]; 2], history: [[0.0; TAPS]; 2], between, needed: 1.0, gain: 1.0, release: reach(0.09, rate) }
+        Limiter { late: [[0.0; HOLD]; 2], history: [[0.0; TAPS]; 2], between, needed: 1.0, gain: 1.0, release: reach(RELEASE, rate) }
     }
 
     fn apply(&mut self, sound: &mut Stereo) {

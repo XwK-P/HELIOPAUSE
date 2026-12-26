@@ -34,7 +34,8 @@ export class Speaker {
       return;
     }
     try {
-      this.#context = new AudioContext({ latencyHint: 'interactive' });
+      // The browser fits this to the speakers, whatever rate they run at.
+      this.#context = new AudioContext({ latencyHint: 'interactive', sampleRate: 48000 });
     } catch (problem) {
       console.warn('No sound:', problem);
       return;

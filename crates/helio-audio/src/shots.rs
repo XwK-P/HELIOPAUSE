@@ -18,6 +18,7 @@ struct Shape {
     ring_hz: f32,
 }
 
+/// Pressures, lengths and pitches of each event. All of them are Tuned by judgment.
 fn shape(kind: EventKind, s: f32, chance: &mut Noise) -> Shape {
     match kind {
         EventKind::Valve | EventKind::Tick => metal(kind, s, chance),
@@ -76,10 +77,6 @@ pub struct Shots {
 impl Shots {
     pub fn new(rate: f32) -> Self {
         Shots { shots: [Shot::default(); SHOTS], chance: Noise::new(600), noise: Noise::new(601), rate }
-    }
-
-    pub fn silence(&mut self) {
-        self.shots = [Shot::default(); SHOTS];
     }
 
     /// Starts an event heard with the given gains per pascal at 1 m. `dull` stretches and softens

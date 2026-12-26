@@ -5,14 +5,17 @@ use crate::dsp::{Glide, OnePole, Stereo, Svf, TICK};
 
 /// Mass keeps sound out, 6 dB more for each octave up: 20 log f + 6 dB for wall and glass
 /// together in the first-static-firing page's table. Below this frequency it gets no thinner.
+/// Tuned to the bunker's row of FIR-V13.
 const WALL_HZ: f32 = 12.0;
-/// Pressure that gets through at the lowest notes. The room adds to it.
+/// Pressure that gets through at the lowest notes. The room adds to it. Tuned to the same row.
 const WALL: f32 = 0.048;
-/// Ways across the room and back, s, and how long a sound takes to fall by 60 dB.
+/// Ways across the room and back, s, and how long a sound takes to fall by 60 dB. Tuned by judgment
+/// to a small hard room.
 const ROOM_SECONDS: [f32; 8] = [0.0071, 0.0089, 0.0107, 0.0133, 0.0151, 0.0179, 0.0211, 0.0247];
 const ROOM_FADE: f32 = 0.22;
 const ROOM_SLOTS: usize = 4_096;
 /// Notes under this have waves longer than the room is wide, and reach both ears together.
+/// Tuned by judgment.
 const APART_HZ: f32 = 340.0;
 
 struct RoomPath {
@@ -44,7 +47,12 @@ impl Bunker {
     }
 
     pub fn silence(&mut self, indoors: f32) {
-        self.room.iter_mut().for_each(|path| path.line.fill(0.0));
+        for path in &mut self.room {
+            path.line.fill(0.0);
+            path.plaster.value = 0.0;
+        }
+        self.wall.iter_mut().for_each(|wall| wall.value = 0.0);
+        self.apart.silence();
         self.inside = Glide::ZERO;
         self.inside.now = indoors;
     }

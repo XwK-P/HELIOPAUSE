@@ -44,6 +44,8 @@ pub struct Game {
     window: [u32; 2],
     recent: Recent,
     last: Option<Frame>,
+    /// What the sound is heard on, which decides how loud and how quiet it may get.
+    range: Range,
     renderer_ms: f64,
     passes: PassTimes,
     waiting: Arc<AtomicU32>,
@@ -84,6 +86,7 @@ impl Game {
             window: [0; 2],
             recent: Recent::default(),
             last: None,
+            range: Range::default(),
             renderer_ms: 0.0,
             passes: PassTimes::default(),
             waiting: Arc::default(),
@@ -234,11 +237,30 @@ impl Game {
         self.waiting.load(Ordering::Relaxed)
     }
 
+    /// Goes on to the next thing that the sound may be heard on.
+    pub fn next_range(&mut self) {
+        self.range = match self.range {
+            Range::Medium => Range::Narrow,
+            Range::Narrow => Range::Wide,
+            Range::Wide => Range::Medium,
+        };
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn range(&self) -> String {
+        match self.range {
+            Range::Wide => "headphones",
+            Range::Medium => "speakers",
+            Range::Narrow => "small speakers",
+        }
+        .into()
+    }
+
     /// What the audio thread must know about the last frame, for `Sound.describe`.
     pub fn sound(&self) -> Option<Vec<f32>> {
         let frame = self.last.as_ref()?;
         let listener = Listener { position: frame.pose.position.to_array(), right: frame.pose.right().to_array(), indoors: f32::from(u8::from(frame.slit)) };
-        Some(scene_values(&frame.seen, &listener, Range::default(), f64::from(frame.dt)).to_vec())
+        Some(scene_values(&frame.seen, &listener, self.range, f64::from(frame.dt)).to_vec())
     }
 
     /// The result of a benchmark that has just ended, once. The page knows better than this crate

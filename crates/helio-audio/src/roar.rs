@@ -111,7 +111,7 @@ fn loudest(levels: &[f32; NODES]) -> (f32, f32) {
 }
 
 /// Skewness of the pressure's rate of change that the crackle should have: 3 is continuous
-/// crackle, 9 is intense. `slowness` is the outside air's speed of sound.
+/// crackle, 9 is intense. `angle` is in degrees from the exhaust's direction.
 pub fn crackle(speed: f32, sound_speed: f32, angle: f32) -> f32 {
     let toward = (-((angle - 65.0) / 25.0).powi(2)).exp();
     10.0 * toward * (0.5 * (0.7 * speed / sound_speed - 1.0)).clamp(0.0, 1.0)

@@ -6,7 +6,7 @@ use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
 use bevy::prelude::*;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-use cpal::{ErrorKind, FromSample, SampleFormat, SizedSample, Stream, StreamConfig};
+use cpal::{Device, ErrorKind, FromSample, SampleFormat, SizedSample, Stream, StreamConfig, SupportedStreamConfig};
 use helio_audio::{Listener, SceneReceiver, SceneSender, Synth, scene_link};
 use helio_ui::camera::Pose;
 
@@ -15,8 +15,8 @@ use crate::picture::Shown;
 
 /// How long to wait before looking for speakers again, s.
 const RETRY: f32 = 10.0;
-/// How fast sound comes and goes when it is switched on and off, s.
-const FADE: f32 = 0.03;
+/// Samples a second, for speakers whose own rate the synthesizer can't make.
+const USUAL_RATE: u32 = 48_000;
 
 pub struct SoundPlugin;
 
@@ -36,11 +36,11 @@ struct Speakers {
     retry_in: f32,
 }
 
+/// One stream for all scenes: the synthesizer fades from one to the next.
 struct Playing {
     /// Sound stops when this is dropped.
     _stream: Stream,
     link: SceneSender,
-    scene: u32,
     muted: Arc<AtomicBool>,
     lost: Arc<AtomicBool>,
 }
@@ -51,33 +51,39 @@ pub fn listener(shown: &Shown, desk: &Desk) -> Listener {
 }
 
 fn play(mut speakers: NonSendMut<Speakers>, desk: Res<Desk>, shown: Res<Shown>, time: Res<Time>) {
-    if desk.options.save_frames.is_some() || !desk.ready {
+    if desk.options.save_frames.is_some() {
         return;
     }
-    // A new scene starts with nothing on its way to the ear.
-    if speakers.playing.as_ref().is_some_and(|p| p.scene != shown.scene || p.lost.load(Ordering::Relaxed)) {
+    if let Some(playing) = &speakers.playing {
+        // The last scene mustn't sound on while the next one is prepared.
+        playing.muted.store(!desk.settings.sound || !desk.ready, Ordering::Relaxed);
+    }
+    if !desk.ready {
+        return;
+    }
+    if speakers.playing.as_ref().is_some_and(|p| p.lost.load(Ordering::Relaxed)) {
         speakers.playing = None;
     }
     if speakers.playing.is_none() {
         let measuring = desk.session.benchmark().is_some();
-        speakers.look_for_some(shown.scene, time.delta_secs(), measuring);
+        speakers.look_for_some(time.delta_secs(), measuring);
     }
     if let Some(playing) = &mut speakers.playing {
         playing.link.range = desk.settings.range;
-        playing.muted.store(!desk.settings.sound, Ordering::Relaxed);
+        playing.link.scene = shown.scene;
         // A full link means that the speakers are behind; the next frame will do.
         playing.link.send(&shown.seen, &listener(&shown, &desk), f64::from(shown.dt));
     }
 }
 
 impl Speakers {
-    fn look_for_some(&mut self, scene: u32, dt: f32, measuring: bool) {
+    fn look_for_some(&mut self, dt: f32, measuring: bool) {
         let Some(opening) = &self.opening else {
             self.retry_in -= dt;
             // Where there were none, a benchmark isn't disturbed by looking again.
             if self.retry_in <= 0.0 && !(self.complained && measuring) {
                 let (send, receive) = channel();
-                std::thread::spawn(move || send.send(open(scene)));
+                std::thread::spawn(move || send.send(open()));
                 self.opening = Some(receive);
             }
             return;
@@ -89,8 +95,7 @@ impl Speakers {
         };
         self.opening = None;
         match opened {
-            // A new scene may have begun meanwhile; its speakers are opened next.
-            Ok(playing) => self.playing = (playing.scene == scene).then_some(playing),
+            Ok(playing) => self.playing = Some(playing),
             Err(problem) => {
                 self.retry_in = RETRY;
                 if !std::mem::replace(&mut self.complained, true) {
@@ -101,12 +106,16 @@ impl Speakers {
     }
 }
 
-fn open(scene: u32) -> Result<Playing, String> {
+fn open() -> Result<Playing, String> {
     let device = cpal::default_host().default_output_device().ok_or("no speakers")?;
-    let config = device.default_output_config().map_err(|e| e.to_string())?;
+    let config = fitting(&device)?;
+    let synth = Synth::new(config.sample_rate());
+    if synth.sample_rate() != config.sample_rate() {
+        return Err(format!("the speakers want {} samples a second", config.sample_rate()));
+    }
     let (link, receiver) = scene_link();
     let (muted, lost) = (Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false)));
-    let voice = Voice { synth: Synth::new(config.sample_rate()), receiver, muted: muted.clone(), volume: 0.0, both: vec![0.0; 1 << 16] };
+    let voice = Voice { synth, receiver, muted: muted.clone(), both: vec![0.0; 1 << 16] };
     let format = config.sample_format();
     let stream = match format {
         SampleFormat::F32 => voice.speak::<f32>(&device, config.into(), lost.clone()),
@@ -117,7 +126,28 @@ fn open(scene: u32) -> Result<Playing, String> {
     };
     let stream = stream.map_err(|e| e.to_string())?;
     stream.play().map_err(|e| e.to_string())?;
-    Ok(Playing { _stream: stream, link, scene, muted, lost })
+    Ok(Playing { _stream: stream, link, muted, lost })
+}
+
+/// The device's own settings, with another rate only if the synthesizer can't make its own: on some
+/// systems a new rate changes the device for every program.
+fn fitting(device: &Device) -> Result<SupportedStreamConfig, String> {
+    let own = device.default_output_config().map_err(|e| e.to_string())?;
+    if Synth::RATES.contains(&own.sample_rate()) {
+        return Ok(own);
+    }
+    let offered = device.supported_output_configs().map_err(|e| e.to_string())?;
+    let alike: Vec<_> = offered.filter(|c| c.channels() == own.channels() && c.sample_format() == own.sample_format()).collect();
+    let rate = nearest_rate(alike.iter().map(|c| (c.min_sample_rate(), c.max_sample_rate())));
+    let fits = rate.and_then(|rate| alike.into_iter().find_map(|c| c.try_with_sample_rate(rate)));
+    fits.ok_or_else(|| format!("the speakers want {} samples a second", own.sample_rate()))
+}
+
+/// The rate nearest to the usual one that both the speakers and the synthesizer can do.
+fn nearest_rate(offered: impl Iterator<Item = (u32, u32)>) -> Option<u32> {
+    let (lowest, highest) = Synth::RATES.into_inner();
+    let shared = offered.map(|(low, high)| (low.max(lowest), high.min(highest))).filter(|(low, high)| low <= high);
+    shared.map(|(low, high)| USUAL_RATE.clamp(low, high)).min_by_key(|rate| rate.abs_diff(USUAL_RATE))
 }
 
 /// Lives on the audio thread, where nothing may wait.
@@ -125,14 +155,13 @@ struct Voice {
     synth: Synth,
     receiver: SceneReceiver,
     muted: Arc<AtomicBool>,
-    volume: f32,
     both: Vec<f32>,
 }
 
 impl Voice {
-    fn speak<T: SizedSample + FromSample<f32>>(mut self, device: &cpal::Device, config: StreamConfig, lost: Arc<AtomicBool>) -> Result<Stream, cpal::Error> {
-        let (channels, rate) = (usize::from(config.channels), config.sample_rate as f32);
-        let fill = move |out: &mut [T], _: &cpal::OutputCallbackInfo| self.fill(out, channels, rate);
+    fn speak<T: SizedSample + FromSample<f32>>(mut self, device: &Device, config: StreamConfig, lost: Arc<AtomicBool>) -> Result<Stream, cpal::Error> {
+        let channels = usize::from(config.channels);
+        let fill = move |out: &mut [T], _: &cpal::OutputCallbackInfo| self.fill(out, channels);
         let trouble = move |e: cpal::Error| {
             if !matches!(e.kind(), ErrorKind::Xrun | ErrorKind::DeviceChanged | ErrorKind::RealtimeDenied) {
                 lost.store(true, Ordering::Relaxed);
@@ -141,15 +170,13 @@ impl Voice {
         device.build_output_stream(config, fill, trouble, None)
     }
 
-    fn fill<T: SizedSample + FromSample<f32>>(&mut self, out: &mut [T], channels: usize, rate: f32) {
+    fn fill<T: SizedSample + FromSample<f32>>(&mut self, out: &mut [T], channels: usize) {
         self.synth.receive(&mut self.receiver);
-        let goal = if self.muted.load(Ordering::Relaxed) { 0.0 } else { 1.0 };
-        let step = 1.0 / (FADE * rate);
+        self.synth.muted = self.muted.load(Ordering::Relaxed);
         for out in out.chunks_mut(channels * self.both.len() / 2) {
             let both = &mut self.both[..out.len() / channels * 2];
             self.synth.render(both);
             for (frame, ears) in out.chunks_mut(channels).zip(both.as_chunks::<2>().0) {
-                self.volume += (goal - self.volume).clamp(-step, step);
                 for (i, sample) in frame.iter_mut().enumerate() {
                     // One speaker hears both ears; more than two leave the rest silent.
                     let heard = match (channels, i) {
@@ -157,7 +184,7 @@ impl Voice {
                         (_, 0 | 1) => ears[i],
                         _ => 0.0,
                     };
-                    *sample = T::from_sample(heard * self.volume);
+                    *sample = T::from_sample(heard);
                 }
             }
         }
@@ -172,11 +199,21 @@ mod tests {
     fn any_number_of_speakers_is_filled() {
         for channels in [1, 2, 6] {
             let (_, receiver) = scene_link();
-            let mut voice = Voice { synth: Synth::new(48_000), receiver, muted: Arc::default(), volume: 0.0, both: vec![0.0; 64] };
+            let mut voice = Voice { synth: Synth::new(48_000), receiver, muted: Arc::default(), both: vec![0.0; 64] };
             // No quiet sound comes near this.
             let mut out = vec![i16::MIN; 500 * channels];
-            voice.fill(&mut out, channels, 48_000.0);
+            voice.fill(&mut out, channels);
             assert!(out.iter().all(|s| *s != i16::MIN), "{channels}");
         }
+    }
+
+    #[test]
+    fn speakers_run_at_a_rate_that_the_synthesizer_can_make() {
+        let nearest = |offered: &[(u32, u32)]| nearest_rate(offered.iter().copied());
+        assert_eq!(nearest(&[(8_000, 384_000)]), Some(48_000));
+        assert_eq!(nearest(&[(16_000, 16_000), (44_100, 44_100), (384_000, 384_000)]), Some(44_100));
+        assert_eq!(nearest(&[(176_400, 384_000), (8_000, 32_000)]), Some(32_000));
+        assert_eq!(nearest(&[(8_000, 16_000), (384_000, 768_000)]), None);
+        assert_eq!(nearest(&[]), None);
     }
 }

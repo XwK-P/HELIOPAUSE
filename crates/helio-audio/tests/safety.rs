@@ -167,6 +167,71 @@ fn sudden_parameters_make_no_clicks() {
     }
 }
 
+/// Two seconds of full thrust, then two of the quiet night of a new scene.
+fn into_the_next_scene(first: Listener, then: Listener) -> Vec<f64> {
+    let mut synth = Synth::new(RATE);
+    let mut samples = Vec::new();
+    for frame in 0..240 {
+        let (seen, place) = if frame < 120 { (Script::default().seen(20.0), first) } else { (steady(0.0, 1.0, 2.0, |_| {}), then) };
+        synth.scene = 7 + frame / 120;
+        synth.set_scene(&seen, &place, FRAME);
+        let mut block = [0.0; 1_600];
+        synth.render(&mut block);
+        samples.extend(block);
+    }
+    left(&samples)
+}
+
+#[test]
+fn a_new_scene_fades_in_after_the_last_one() {
+    let bunker = Listener { indoors: 1.0, ..position_b() };
+    // At C a roar that was still on its way would be heard for three more seconds.
+    for (name, first, then) in [("A to C", position_a(), position_c()), ("bunker to bunker", bunker, bunker)] {
+        let sound = into_the_next_scene(first, then);
+        let part = |from: f64, to: f64| &sound[(from * 48_000.0) as usize..(to * 48_000.0) as usize];
+        let peak = |x: &[f64]| x.iter().fold(0.0f64, |a, b| a.max(b.abs()));
+        let steepest = |x: &[f64]| peak(&slope(x));
+        assert!(peak(part(0.0, 0.002)) < 0.1 * peak(part(1.0, 2.0)), "{name}: the first sound fades in");
+        assert!(peak(part(2.0, 2.01)) > 0.3 * peak(part(1.0, 2.0)), "{name}: the roar isn't cut off");
+        let (roar, change) = (steepest(part(1.0, 2.0)), steepest(part(2.0, 2.1)));
+        assert!(change <= roar, "{name}: a step of {change:.3} where the roar has {roar:.3}");
+        let (after, night) = (decibels(rms(part(2.07, 2.5))), decibels(rms(part(3.0, 4.0))));
+        println!("{name}: steps of {roar:.3} and {change:.3}; right after {after:.1} dB, later {night:.1} dB");
+        assert!((after - night).abs() < 3.0, "{name}: {after:.1} dB right after, {night:.1} dB later");
+    }
+}
+
+#[test]
+fn muted_is_silent_and_comes_back_without_a_step() {
+    let mut synth = Synth::new(RATE);
+    let mut samples = Vec::new();
+    for frame in 0..180 {
+        synth.muted = (60..120).contains(&frame);
+        synth.set_scene(&Script::default().seen(20.0), &position_a(), FRAME);
+        let mut block = [0.0; 1_600];
+        synth.render(&mut block);
+        samples.extend(block);
+    }
+    let sound = left(&samples);
+    let part = |from: f64, to: f64| &sound[(from * 48_000.0) as usize..(to * 48_000.0) as usize];
+    assert!(part(1.04, 1.99).iter().all(|x| *x == 0.0));
+    let steepest = |x: &[f64]| slope(x).iter().fold(0.0f64, |a, b| a.max(b.abs()));
+    assert!(steepest(part(1.0, 1.04)).max(steepest(part(1.99, 2.04))) <= steepest(part(0.3, 1.0)));
+    assert!(rms(part(2.1, 3.0)) > 0.05);
+}
+
+#[test]
+fn a_sound_that_begins_in_the_middle_of_a_burn_has_no_start() {
+    // Nothing but the push of gas and force, and the thump of a light-up if there were one.
+    let sound = render(4.0, true, |t| {
+        let quiet = |e: &mut helio_seen::EngineFx| (e.plume.exit_mach, e.shaft_speed, e.turbine_exhaust) = (0.0, 0.0, 0.0);
+        (steady(t, 0.0, 100.0, quiet), position_a())
+    });
+    let most = sound.iter().fold(0.0f32, |a, b| a.max(b.abs()));
+    println!("{most:.3} Pa");
+    assert!(most < 0.1, "{most} Pa");
+}
+
 /// Seconds this thread has spent computing. Other programs on a shared computer do not count.
 fn spent(since: std::time::Instant) -> f64 {
     let nanoseconds = std::fs::read_to_string("/proc/thread-self/schedstat").ok().and_then(|text| text.split_whitespace().next()?.parse::<f64>().ok());

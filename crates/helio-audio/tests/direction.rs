@@ -6,7 +6,7 @@ mod common;
 
 use common::script::{Script, TAKE, TAKE_SECONDS, flown};
 use common::*;
-use helio_audio::Listener;
+use helio_audio::{Listener, Range};
 
 /// Speed of sound at 15 °C, m/s.
 const SOUND: f64 = 340.4;
@@ -46,16 +46,27 @@ fn aud_04_crackle_is_sudden_pressure_rises_at_full_thrust_only() {
     assert!(upstream < 0.5 * rises, "crackle belongs downstream: {upstream:.2} at 120 degrees");
 }
 
+/// How strong 1 kHz is in the 20 ms around a moment.
+fn tone(sound: &[f64], t: f64) -> f64 {
+    let from = ((t - 0.01) * f64::from(RATE)) as usize;
+    let turn = |i: usize| std::f64::consts::TAU * 1_000.0 * i as f64 / f64::from(RATE);
+    let (sin, cos) =
+        sound[from..from + RATE as usize / 50].iter().enumerate().fold((0.0, 0.0), |(s, c), (i, x)| (s + x * turn(i).sin(), c + x * turn(i).cos()));
+    sin.hypot(cos)
+}
+
 #[test]
 fn aud_05_a_flying_camera_bends_no_pitch() {
-    // The pump's blade tone, seven per turn of a 166 Hz shaft, set to 1 kHz.
-    let tone = 1_000.0 / (7.0 * 166.0);
-    let sound = left(&render(9.0, true, |t| {
+    // The pump's blade tone, seven per turn of a 166 Hz shaft, set to 1 kHz. It starts before the
+    // move and stops after it.
+    let pitch = 1_000.0 / (7.0 * 166.0);
+    let (on, off) = (1.0, 9.0);
+    let sound = left(&render(10.0, true, |t| {
         let distance = 1_000.0 - 940.0 * ((t - 5.0) / 3.0).clamp(0.0, 1.0);
         let seen = steady(t, 0.0, 100.0, |engine| {
             engine.plume.thrust = 0.0;
             engine.chamber = 0.0;
-            engine.shaft_speed = tone;
+            engine.shaft_speed = if (on..off).contains(&t) { pitch } else { 0.0 };
         });
         (seen, listener(distance, 75.0, 3.0))
     }));
@@ -65,18 +76,26 @@ fn aud_05_a_flying_camera_bends_no_pitch() {
         let bin = (250..450).max_by(|a, b| power[*a].total_cmp(&power[*b])).unwrap();
         assert!((bin_hz(bin) - 1_000.0).abs() < 5.0, "{start} s: {} Hz", bin_hz(bin));
     }
+    // The delay is right at both ends of the move, within a video frame and an audio block.
+    let steps = |from: f64, to: f64| (0..((to - from) / 0.002) as u32).map(move |i| from + 0.002 * f64::from(i));
+    let usual = |from: f64, to: f64| steps(from, to).map(|t| tone(&sound, t)).sum::<f64>() / steps(from, to).count() as f64;
+    let first = steps(0.1, 4.9).find(|t| tone(&sound, *t) > 0.5 * usual(4.1, 4.9)).unwrap() - on;
+    let last = steps(8.5, 9.9).rfind(|t| tone(&sound, *t) > 0.5 * usual(8.3, 8.9)).unwrap() - off;
+    println!("heard {first:.3} s late at 1,000 m, {last:.3} s at 60 m");
+    assert!((first - 1_000.0 / SOUND).abs() < 0.038, "{first:.3} s late at 1,000 m");
+    assert!((last - 60.0 / SOUND).abs() < 0.038, "{last:.3} s late at 60 m");
 }
 
 #[test]
 fn aud_06_true_peak_stays_under_minus_1_db() {
-    let mut sounds = vec![render(TAKE_SECONDS, false, |t| (TAKE.seen(t), flown(t)))];
-    for place in [listener(10.0, 60.0, 1.7), position_a(), position_c()] {
-        sounds.push(render(36.0, false, |t| (Script::default().seen(t), place)));
-    }
-    for sound in sounds {
-        let peak = true_peak(&sound);
-        println!("{peak:.2} dBTP");
-        assert!(peak <= -1.0, "{peak:.2} dBTP");
+    for range in [Range::Wide, Range::Medium, Range::Narrow] {
+        let mut sounds = vec![render_for(range, TAKE_SECONDS, |t| (TAKE.seen(t), flown(t)))];
+        for place in [listener(10.0, 60.0, 1.7), position_a(), position_c()] {
+            sounds.push(render_for(range, 36.0, |t| (Script::default().seen(t), place)));
+        }
+        let peaks: Vec<f64> = sounds.iter().map(|sound| true_peak(sound)).collect();
+        println!("{range:?}: {peaks:.2?} dBTP");
+        assert!(peaks.iter().all(|peak| *peak <= -1.0), "{range:?}: {peaks:.2?} dBTP");
     }
 }
 
@@ -85,6 +104,14 @@ fn aud_07_the_night_returns_8_to_15_seconds_after_shutdown() {
     let script = Script { deluge_off: 26.0, ..Script::default() };
     for (place, delay) in [(position_a(), 0.2), (position_c(), 2.9)] {
         let sound = render(44.0, false, |t| (script.seen(t), place));
+        let pressure = render(44.0, true, |t| (script.seen(t), place));
+        // What the ear adds, which leaves out the flame, the vent and whatever else still sounds.
+        let gain = |from: f64| loudness(between(&sound, from, from + 1.5)) - loudness(between(&pressure, from, from + 1.5));
+        let over = script.cutoff + delay;
+        let (rested, soon, late) = (gain(0.4), gain(over + 6.3), gain(over + 13.5));
+        println!("7 s after the cutoff the ear hears {:.1} dB less than at night, after 14 s {:.1} dB", rested - soon, rested - late);
+        assert!(rested - soon > 3.0, "back too early: {:.1} dB less after 7 s", rested - soon);
+        assert!((rested - late).abs() < 3.0, "{:.1} dB less after 14 s", rested - late);
         let night = loudness(between(&sound, 0.6, 1.9));
         let after = |t: f64| loudness(between(&sound, script.cutoff + delay + t - 0.75, script.cutoff + delay + t + 0.75));
         let back = after(14.2);

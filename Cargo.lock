@@ -2393,6 +2393,7 @@ dependencies = [
  "helio-math",
  "helio-packets",
  "helio-seen",
+ "helio-shape",
  "helio-time",
 ]
 

@@ -125,6 +125,29 @@ fn fir_v14_sound_takes_its_time() {
     }
 }
 
+/// Highest and lowest pressure of one firing, Pa, from its gas and its force alone.
+fn push(place: Listener) -> (f64, f64) {
+    let script = Script { deluge_on: 1.0e6, command: 1.0, cutoff: 6.0, deluge_off: 2.0e6, throttle: 1.0 };
+    let sound = left(&render(12.0, true, |t| {
+        let mut seen = script.seen(t);
+        // An exhaust that stands still doesn't roar.
+        let plume = helio_packets::Plume { exit_mach: 0.0, ..seen.engines[0].plume };
+        seen.engines[0] = EngineFx { plume, ..EngineFx::default() };
+        (seen, place)
+    }));
+    (sound.iter().fold(0.0, |a, b| a.max(*b)), sound.iter().fold(0.0, |a, b| a.min(*b)))
+}
+
+/// PRP-M23's push. Section 4 of the page gives it at A, and check_mission_static_firing.py at B too.
+#[test]
+fn the_start_pushes_and_the_shutdown_pulls() {
+    for (name, place, start, stop) in [("A", position_a(), 3.8, -1.9), ("B", position_b(), 1.2, -0.5)] {
+        let (most, least) = push(place);
+        println!("{name}: {most:+.2} and {least:+.2} Pa, page {start:+} and {stop:+}");
+        assert!((most - start).abs() < 0.1 && (least - stop).abs() < 0.1, "{name}: {most:.2} and {least:.2} Pa, page {start} and {stop}");
+    }
+}
+
 #[test]
 fn fir_v15_shut_valves_make_no_sound() {
     let off = |engines: bool| {
@@ -139,7 +162,9 @@ fn fir_v15_shut_valves_make_no_sound() {
     assert_eq!(off(true), off(false));
 }
 
-/// Seconds since the command and level at A, dB, from reference/first-static-firing.csv.
+/// Seconds since the command and level at A, dB, from reference/first-static-firing.csv. The last three
+/// are PRP-M23's formula for the page's thrust and speed at that moment, because below 7.5% of rated
+/// pressure the page's own table is a shortcut that says 109, 104 and 100.
 const OVER_TIME: [(f64, f64); 13] = [
     (0.8, 129.0),
     (1.0, 132.0),
@@ -151,19 +176,19 @@ const OVER_TIME: [(f64, f64); 13] = [
     (31.6, 126.0),
     (32.0, 121.0),
     (32.4, 116.0),
-    (32.8, 109.0),
-    (33.0, 104.0),
-    (33.1, 100.0),
+    (32.8, 111.7),
+    (33.0, 110.0),
+    (33.1, 108.6),
 ];
 
 #[test]
 fn levels_follow_the_start_and_the_shutdown() {
-    // A starting engine is uneven, so one tenth of a second of one firing says little. Eight
+    // A starting engine is uneven, so one tenth of a second of one firing says little. Sixteen
     // firings, each at another moment of the noise, give the level.
-    const FIRINGS: u32 = 8;
+    const FIRINGS: u32 = 16;
     let mut powers = [0.0; OVER_TIME.len()];
     for firing in 0..FIRINGS {
-        let command = 1.0 + 0.37 * f64::from(firing);
+        let command = 1.0 + 0.17 * f64::from(firing);
         let script = Script { deluge_on: 1.0e6, command, cutoff: command + 14.0, deluge_off: 2.0e6, throttle: 1.0 };
         let sound = left(&render(command + 18.0, true, |t| (script.seen(t), position_a())));
         for (power, (t, _)) in powers.iter_mut().zip(OVER_TIME) {
@@ -176,9 +201,6 @@ fn levels_follow_the_start_and_the_shutdown() {
     let levels = powers.map(|p| decibels(p.sqrt()));
     println!("{levels:.1?}, page {OVER_TIME:?}");
     for (level, (t, expected)) in levels.into_iter().zip(OVER_TIME) {
-        // In the last 0.3 s the page falls below what its own formula makes of its own thrust and
-        // speed (109 dB at 33.0 s). The synthesizer follows the formula.
-        let room = if t < 32.9 { 3.0 } else { 8.0 };
-        assert!((level - expected).abs() < room, "{t} s: {level:.1} dB, page {expected}");
+        assert!((level - expected).abs() < 3.0, "{t} s: {level:.1} dB, page {expected}");
     }
 }

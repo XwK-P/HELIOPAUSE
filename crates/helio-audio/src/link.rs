@@ -20,6 +20,10 @@ pub struct SceneSender {
     ring: Arc<Ring>,
     /// How loud and quiet are spread over the speakers.
     pub range: Range,
+    /// Number of the scene. With a new one the sound starts over, as with [`crate::Synth::scene`].
+    pub scene: u32,
+    /// Time of the frames that were refused since the last one that got through, s.
+    owed: f64,
 }
 
 /// The audio thread's end, for [`crate::Synth::receive`].
@@ -31,18 +35,21 @@ pub struct SceneReceiver {
 pub fn scene_link() -> (SceneSender, SceneReceiver) {
     let ring =
         Arc::new(Ring { slots: std::array::from_fn(|_| std::array::from_fn(|_| AtomicU32::new(0))), written: AtomicUsize::new(0), read: AtomicUsize::new(0) });
-    (SceneSender { ring: ring.clone(), range: Range::default() }, SceneReceiver { ring })
+    (SceneSender { ring: ring.clone(), range: Range::default(), scene: 0, owed: 0.0 }, SceneReceiver { ring })
 }
 
 impl SceneSender {
     /// Call once per video frame. `dt_until_next` is how long this frame will stay on screen, s.
-    /// Returns false, and drops the frame, when the audio thread has stopped listening.
+    /// Returns false when there is no room, because the audio thread is slow or has stopped. The next
+    /// frame then takes over the refused one's time, so the synthesizer always gets the latest state.
     pub fn send(&mut self, seen: &Seen, listener: &Listener, dt_until_next: f64) -> bool {
         let written = self.ring.written.load(Ordering::Relaxed);
         if written.wrapping_sub(self.ring.read.load(Ordering::Acquire)) >= SLOTS {
+            self.owed += dt_until_next;
             return false;
         }
-        let values = Cue::new(seen, listener, self.range, dt_until_next).to_array();
+        let cue = Cue::new(seen, listener, self.range, dt_until_next + std::mem::take(&mut self.owed));
+        let values = Cue { scene: self.scene as f32, ..cue }.to_array();
         for (slot, value) in self.ring.slots[written % SLOTS].iter().zip(values) {
             slot.store(value.to_bits(), Ordering::Relaxed);
         }
@@ -112,5 +119,22 @@ mod tests {
         assert!(!send());
         assert!(receiver.next().is_some());
         assert!(send());
+    }
+
+    #[test]
+    fn after_a_stall_the_latest_state_arrives_with_the_time_of_the_lost_ones() {
+        let (mut sender, mut receiver) = scene_link();
+        let mut send = |flow: usize| {
+            let mut seen = Seen::default();
+            seen.stand.deluge_flow = flow as f64;
+            sender.send(&seen, &Listener::default(), 0.016)
+        };
+        let sent = (0..SLOTS + 5).filter(|flow| send(*flow)).count();
+        assert_eq!(sent, SLOTS);
+        while receiver.next().is_some() {}
+        assert!(send(99) && send(100));
+        let (late, usual) = (receiver.next().unwrap(), receiver.next().unwrap());
+        assert_eq!((late.deluge, usual.deluge), (99.0, 100.0));
+        assert!((late.dt - 6.0 * 0.016).abs() < 1.0e-4 && usual.dt == 0.016, "{} {}", late.dt, usual.dt);
     }
 }

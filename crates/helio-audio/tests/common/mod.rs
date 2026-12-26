@@ -5,7 +5,7 @@ pub mod measure;
 #[path = "../../examples/firing/script.rs"]
 pub mod script;
 
-use helio_audio::{Listener, Synth};
+use helio_audio::{Listener, Range, Synth};
 use helio_seen::{EngineFx, EnginePhase, Seen};
 pub use measure::*;
 use script::Script;
@@ -28,7 +28,17 @@ pub fn position_c() -> Listener {
 
 /// Pressures in pascals, or speaker samples, for a scene and a listener that depend on time.
 pub fn render(seconds: f64, pressure: bool, scene: impl Fn(f64) -> (Seen, Listener)) -> Vec<f32> {
+    render_with(Synth::new(RATE), seconds, pressure, scene)
+}
+
+/// Speaker samples for one of the three listening ranges.
+pub fn render_for(range: Range, seconds: f64, scene: impl Fn(f64) -> (Seen, Listener)) -> Vec<f32> {
     let mut synth = Synth::new(RATE);
+    synth.range = range;
+    render_with(synth, seconds, false, scene)
+}
+
+fn render_with(mut synth: Synth, seconds: f64, pressure: bool, scene: impl Fn(f64) -> (Seen, Listener)) -> Vec<f32> {
     let per_frame = 2 * (f64::from(RATE) * FRAME) as usize;
     let mut samples = vec![0.0; (seconds / FRAME).round() as usize * per_frame];
     for (frame, block) in samples.chunks_mut(per_frame).enumerate() {

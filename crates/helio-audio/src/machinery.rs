@@ -5,6 +5,7 @@ use crate::dsp::{Glide, Noise, Stereo, TICK, Wander, sine};
 use crate::hiss::{Hiss, Texture};
 use crate::timeline::Emission;
 
+// Textures, pressures at 1 m and tones are Tuned by judgment. The page says nothing about them.
 const IGNITER: Texture = Texture { hz: 3_600.0, q: 0.5, grains: 70.0, grain_seconds: 0.004, grainy: 0.75, flutter_hz: 9.0, flutter: 0.2 };
 const CHILL: Texture = Texture { hz: 1_300.0, q: 0.45, grains: 12.0, grain_seconds: 0.03, grainy: 0.25, flutter_hz: 3.0, flutter: 0.25 };
 const VENT: Texture = Texture { hz: 2_600.0, q: 0.5, grains: 1.0, grain_seconds: 0.1, grainy: 0.0, flutter_hz: 0.8, flutter: 0.2 };
@@ -15,11 +16,20 @@ const FLAME: Texture = Texture { hz: 150.0, q: 0.5, grains: 11.0, grain_seconds:
 /// The turbopump's shaft at rated speed, turns per second.
 const SHAFT_HZ: f32 = 166.0;
 /// Blades that pass a fixed point in each turn, the tone's strength, and its roughness.
+/// Tuned by judgment.
 const TONES: [(f32, f32, f32); 5] = [(1.0, 0.35, 0.3), (7.0, 1.0, 0.25), (14.0, 0.4, 0.3), (21.0, 0.16, 0.35), (57.0, 0.5, 0.4)];
 /// What this engine's turbine lets go at full power, kg/s.
 const RATED_STEAM: f32 = 0.6;
-/// Pressure of the strongest tone at 1 m at rated speed, Pa.
+/// Pressure of the strongest tone at 1 m at rated speed, Pa. Tuned by judgment.
 const WHINE: f32 = 30.0;
+/// Pressures at 1 m, Pa rms, at full strength, or for a flow of 1 kg/s where they follow its root.
+/// Tuned by judgment.
+const IGNITER_PRESSURE: f32 = 3.5;
+const CHILL_PRESSURE: f32 = 1.0;
+const VENT_PRESSURE: f32 = 0.4;
+const TURBINE_PRESSURE: f32 = 7.0;
+/// 18 Pa for the 0.3 kg/s at the last flow, which keeps the flutter above the water.
+const FLAME_PRESSURE: f32 = 33.0;
 
 struct Tone {
     phase: f32,
@@ -97,11 +107,11 @@ impl Machinery {
         let nozzle = place.path(site::NOZZLE);
         let air = place.pressure * place.shelter(site::NOZZLE);
         self.whine.render(sent.shaft, place, out);
-        self.igniter.render(air * 3.5 * sent.igniter, &nozzle, out);
-        self.chill.render(air * 1.0 * sent.chill.sqrt(), &nozzle, out);
-        self.vent.render(air * 0.4 * sent.vent.sqrt(), &place.path(site::VENT), out);
+        self.igniter.render(air * IGNITER_PRESSURE * sent.igniter, &nozzle, out);
+        self.chill.render(air * CHILL_PRESSURE * sent.chill.sqrt(), &nozzle, out);
+        self.vent.render(air * VENT_PRESSURE * sent.vent.sqrt(), &place.path(site::VENT), out);
         let pipe = place.path(site::TURBINE_PIPE);
-        self.turbine_exhaust.render(air * 7.0 * (sent.steam / RATED_STEAM).min(1.5), &pipe, out);
-        self.flame.render(air * 18.0 * sent.lazy.sqrt(), &nozzle, out);
+        self.turbine_exhaust.render(air * TURBINE_PRESSURE * (sent.steam / RATED_STEAM).min(1.5), &pipe, out);
+        self.flame.render(air * FLAME_PRESSURE * sent.lazy.sqrt(), &nozzle, out);
     }
 }

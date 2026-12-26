@@ -21,6 +21,7 @@ pub struct Stretch {
     bursts: f32,
 }
 
+/// The shares, swells and bursts are Tuned by judgment: `jet` brings each band to the page's level.
 pub const STRETCHES: [Stretch; 5] = [
     Stretch { strouhal: 0.011, share: 0.07, height: 2.2, swell_hz: 1.6, swell: 0.18, bursts: 6.0 },
     Stretch { strouhal: 0.0195, share: 0.39, height: 1.5, swell_hz: 3.5, swell: 0.21, bursts: 22.0 },
@@ -37,16 +38,17 @@ impl Stretch {
     }
 }
 
+/// Edges of a stretch's hump, over its pitch. Tuned by judgment.
 const LOW_EDGE: f32 = 0.62;
 const HIGH_EDGE: f32 = 1.35;
 const EDGE_Q: f32 = 0.75;
-/// Turbulence pushes harder than it pulls.
+/// Turbulence pushes harder than it pulls. Tuned by judgment.
 const LOPSIDED: f32 = 0.15;
-/// Mean and mean square of a burst's height: 2.2 plus an exponential.
+/// Mean and mean square of a burst's height: 2.2 plus an exponential. Tuned by judgment.
 const BURST_FLOOR: f32 = 2.2;
 const BURST_SQUARE: f32 = 11.24;
 /// How far a pressure of one deviation runs ahead when it crackles most, in diameters over
-/// speeds, and how this grows with the crackle. Both are fitted to PRP-M23's skewness.
+/// speeds, and how this grows with the crackle. Tuned to FIR-V14's skewness.
 const MOST_AHEAD: f32 = 9.0;
 const AHEAD_GROWTH: f32 = 2.6;
 

@@ -80,6 +80,7 @@ class Page {
       sound: () => this.speaker.toggle(),
       motion: () => (this.game.reduced_motion = !this.game.reduced_motion),
       flash: () => (this.game.reduced_flash = !this.game.reduced_flash),
+      range: () => this.game.next_range(),
       full: () => this.fullScreen(),
       hide: () => (this.hidden = !this.hidden),
       rate: () => (this.rate = !this.rate),
@@ -176,6 +177,7 @@ class Page {
     write(parts.flash, `Reduced flash: ${this.game.reduced_flash ? 'on' : 'off'}`);
     write(parts.height, `Picture: ${this.game.height} lines`);
     parts.sound.firstChild.data = this.speaker.muted ? 'Sound: off ' : 'Sound: on ';
+    write(parts.range, `Heard on: ${this.game.range}`);
     if (now - this.written > 500) {
       this.written = now;
       const progress = this.measuring ? `Benchmark ${Math.round(r.benchmark * 100)}%, Esc stops it   ` : '';

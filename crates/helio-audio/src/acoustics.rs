@@ -5,14 +5,14 @@ use crate::dsp::{Block, OnePole};
 
 pub type V3 = [f32; 3];
 
-/// Where things are on the stand. The same numbers as `StandLayout` in helio-shape.
+/// Where things are on the stand. The same numbers as `StandLayout` in helio-shape; a test compares them.
 pub mod site {
     use super::V3;
     pub const NOZZLE: V3 = [0.0, 6.32, 0.0];
     /// Where the deflector turns the exhaust toward +x. Distances to the roar count from here.
     pub const FOOT: V3 = [0.0, 2.0, 0.0];
     pub const BUCKET_EXIT: V3 = [2.6, 0.9, 0.0];
-    pub const PUMPS: V3 = [0.3, 8.6, 0.4];
+    pub const PUMPS: V3 = [0.1, 6.94, -0.66];
     pub const VENT: V3 = [1.2, 17.0, 0.6];
     pub const TURBINE_PIPE: V3 = [1.45, 5.91, -1.25];
 }
@@ -40,8 +40,10 @@ pub struct Path {
 }
 
 /// Half the distance between the two microphones, m. Wide, as film sound recordists place them.
+/// Tuned by judgment.
 const HALF_SPACING: f32 = 0.55;
 /// The most that one microphone may lag the middle, m, so that the two still add up in mono.
+/// Tuned by judgment.
 const MOST_LAG: f32 = 0.08;
 
 impl Place {
@@ -76,6 +78,7 @@ impl Place {
     /// Part of a small source's pressure that is left once steel, earth walls and the ground have
     /// hidden it. Far away, valves and pumps fade faster than open air alone would have it.
     pub fn shelter(&self, source: V3) -> f32 {
+        // Tuned by judgment.
         const HIDDEN_BEYOND: f32 = 300.0;
         1.0 / (1.0 + (self.distance(source) / HIDDEN_BEYOND).powi(2))
     }
@@ -108,10 +111,15 @@ impl Place {
         (watts * 415.0 * self.pressure / (4.0 * std::f32::consts::PI)).sqrt()
     }
 
-    /// Angle between the exhaust's direction, +x, and the way to the listener, degrees.
-    pub fn angle_from_jet(&self, source: V3) -> f32 {
+    /// Cosine of the angle between the exhaust's direction, +x, and the way to the listener.
+    pub fn cos_from_jet(&self, source: V3) -> f32 {
         let toward = subtract(self.position, source);
-        (toward[0] / length(toward).max(0.1)).clamp(-1.0, 1.0).acos().to_degrees()
+        (toward[0] / length(toward).max(0.1)).clamp(-1.0, 1.0)
+    }
+
+    /// The same angle in degrees.
+    pub fn angle_from_jet(&self, source: V3) -> f32 {
+        self.cos_from_jet(source).acos().to_degrees()
     }
 }
 
@@ -221,9 +229,30 @@ fn length(a: V3) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use helio_shape::{EngineShape, StandLayout, build_scene};
 
     fn standard_air() -> Place {
         Place { temperature: 293.15, humidity: 0.5, pressure: 1.0, sound_speed: 343.2, right: [1.0, 0.0, 0.0], ..Place::default() }
+    }
+
+    #[test]
+    fn sound_comes_from_where_things_are_drawn() {
+        let layout = StandLayout::default();
+        let pairs = [
+            (site::NOZZLE, layout.nozzle_exit),
+            (site::FOOT, layout.impact),
+            (site::BUCKET_EXIT, layout.bucket_exit),
+            (site::VENT, layout.vent),
+            (site::TURBINE_PIPE, layout.turbine_exhaust),
+        ];
+        for (heard, drawn) in pairs {
+            assert_eq!(heard, drawn.map(|v| v as f32));
+        }
+        // The layout doesn't hold the pump, so ask the picture: its casing lies around the shaft.
+        let (mesh, _) = build_scene(&layout, &EngineShape::default());
+        let near = mesh.vertices.iter().filter(|v| length(subtract(v.position, site::PUMPS)) < 0.3).count();
+        println!("{near} corners near the pump");
+        assert!(near > 500, "no pump at {:?}", site::PUMPS);
     }
 
     #[test]

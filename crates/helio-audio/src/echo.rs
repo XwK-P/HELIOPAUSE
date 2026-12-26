@@ -11,7 +11,7 @@ use crate::timeline::Timeline;
 /// A surface that throws sound back.
 pub struct Surface {
     middle: V3,
-    /// How much it returns: pressure at 1 m from it over the pressure that meets it.
+    /// How much it returns: pressure at 1 m from it over the pressure that meets it, m.
     size: f32,
     /// How far most of its parts lie one behind the other, m.
     depth: f32,
@@ -19,16 +19,17 @@ pub struct Surface {
     dull: f32,
 }
 
-pub const SURFACES: [Surface; 4] = [
+/// Only what is drawn, at its place in helio-shape. Size, depth and dullness are Tuned by judgment:
+/// a flat wall returns about its area over the wavelength, a round tank about half its radius and more.
+pub const SURFACES: [Surface; 2] = [
     // The bunker's wall.
     Surface { middle: [-75.0, 1.8, 130.0], size: 18.0, depth: 4.0, dull: 1.3 },
-    // A rock bluff, a ridge and a range of hills.
-    Surface { middle: [-215.0, 9.0, -150.0], size: 78.0, depth: 40.0, dull: 2.5 },
-    Surface { middle: [-260.0, 30.0, -400.0], size: 80.0, depth: 130.0, dull: 4.0 },
-    Surface { middle: [420.0, 60.0, -880.0], size: 32.0, depth: 170.0, dull: 7.0 },
+    // The water tower's tank.
+    Surface { middle: [13.0, 17.7, -78.0], size: 2.5, depth: 3.0, dull: 1.2 },
 ];
 
 /// Parts of each surface: how deep each lies, in units of `depth`, and its share of the pressure.
+/// Tuned by judgment.
 const PARTS: [(f32, f32); 8] = [(0.0, 0.50), (0.19, 0.62), (0.41, 0.45), (0.66, 0.33), (1.0, 0.22), (1.45, 0.13), (2.0, 0.07), (2.7, 0.035)];
 
 impl Surface {
@@ -73,9 +74,9 @@ struct Return {
 }
 
 /// Brush, rocks and uneven ground between the stand and the listener send back a little of the
-/// roar from all around: part of the direct pressure per square root of a kilometer.
+/// roar from all around: part of the direct pressure per square root of a kilometer. Tuned by judgment.
 const SCATTER: f32 = 0.26;
-/// Extra way of the scattered sound, m, and its share.
+/// Extra way of the scattered sound, m, and its share. Tuned by judgment.
 const SCATTER_PARTS: [(f32, f32); 5] = [(10.0, 0.6), (28.0, 0.52), (65.0, 0.42), (130.0, 0.32), (240.0, 0.22)];
 
 pub struct Echo {
@@ -154,5 +155,24 @@ impl Return {
                 out[i] += self.tops[side].low(body) * self.gains[side].next();
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use helio_shape::{EngineShape, StandLayout, build_scene};
+
+    #[test]
+    fn every_surface_is_drawn() {
+        let layout = StandLayout::default();
+        let (mesh, _) = build_scene(&layout, &EngineShape::default());
+        for surface in &SURFACES {
+            let near = mesh.vertices.iter().filter(|v| v.position[1] > 1.0 && distance(v.position, surface.middle) < 5.0).count();
+            println!("{near} corners near {:?}", surface.middle);
+            assert!(near > 20, "nothing stands at {:?}", surface.middle);
+        }
+        let bunker = layout.bunker_eye.map(|v| v as f32);
+        assert!(distance(SURFACES[0].middle, bunker) < 3.0, "the bunker has moved to {bunker:?}");
     }
 }

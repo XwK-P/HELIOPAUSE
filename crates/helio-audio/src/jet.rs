@@ -1,7 +1,7 @@
 //! The roar and its crackle, as they arrive.
 //!
 //! `turbulence` makes the noise, `roar` says how loud each band of it is at the listener, and an
-//! equalizer brings the two together. The ground and the tanks then throw some of it back.
+//! equalizer brings the two together. The ground then throws some of it back.
 
 use crate::acoustics::{Place, V3, site};
 use crate::dsp::{Glide, OnePole, Stereo, TICK, Wander, from_db, smoothstep};
@@ -10,46 +10,39 @@ use crate::roar::{self, NODES, Sent, node_hz};
 use crate::timeline::Timeline;
 use crate::turbulence::{STRETCHES, Turbulence, read, shape};
 
-/// Slots of a delay line long enough for the stand's own reflections.
+/// Slots of a delay line long enough for the sound that the ground returns.
 const LONG: usize = 8_192;
 
-/// Large round things near the stand that throw sound back: two tanks, their middle and radius.
-const TANKS: [(V3, f32); 2] = [([-15.0, 2.6, -7.0], 2.4), ([10.0, 2.2, -19.0], 2.0)];
-/// Heights that stand for the whole spread of the source over the ground.
-const GROUND_HEIGHTS: [f32; 3] = [0.5, 1.3, 2.9];
-/// How much of the pressure hard-packed desert returns for each height.
+/// Heights that stand for the whole spread of the source over the ground, m, and the highest
+/// frequency that the ground returns from each. Tuned by judgment.
+const HEIGHTS: [f32; 3] = [0.5, 1.3, 2.9];
+const BOUNCE_HZ: [f32; HEIGHTS.len()] = [5_000.0, 3_400.0, 2_400.0];
+/// How much of the pressure hard-packed desert returns for each height. Tuned by judgment.
 const GROUND: f32 = 0.28;
-const DETOURS: usize = GROUND_HEIGHTS.len() + TANKS.len();
-/// Highest frequency that each reflection keeps.
-const BOUNCE_HZ: [f32; DETOURS] = [5_000.0, 3_400.0, 2_400.0, 4_000.0, 5_000.0];
 /// Up to this far away, m, it matters that the sound comes from along the exhaust and not from
 /// one point. PRP-M23 puts it at 100 diameters.
 const CLOSE: f32 = 48.0;
 
 /// The noise keeps the pitch of an exhaust this fast, m/s, when the real one is slower.
+/// Tuned by judgment.
 const SLOWEST: f32 = 550.0;
 /// How far and how fast a steady engine's roar wanders, in nepers and Hz. With the noise's own
 /// chance it makes about 2 dB either way from one half second to the next, which lies between the
-/// two recorded engines that the direction sheet listens to.
+/// two recorded engines that the direction sheet listens to. Tuned by judgment.
 const RESTLESS: f32 = 0.13;
 const RESTLESS_HZ: f32 = 1.2;
 
-/// A later, duller way to the listener.
-#[derive(Clone, Copy, Debug, Default)]
-struct Detour {
-    /// Seconds after the straight way.
-    late: f32,
-    gain: f32,
-}
+/// How much moving air between the stand and the ears focuses and blurs the sound over 1 km, in
+/// nepers. Tuned by judgment.
+const BLUR: f32 = 0.24;
 
 struct Ear {
     memory: Memory,
     /// Takes out what little steady pressure the lopsided noise leaves.
     rest: OnePole,
     line: Box<[f32; LONG]>,
-    bounces: [OnePole; DETOURS],
-    delays: [Glide; DETOURS],
-    gains: [Glide; DETOURS],
+    bounces: [OnePole; HEIGHTS.len()],
+    delays: [Glide; HEIGHTS.len()],
     gain: Glide,
 }
 
@@ -60,8 +53,7 @@ impl Ear {
             rest: OnePole::new(4.0, rate),
             line: Box::new([0.0; LONG]),
             bounces: BOUNCE_HZ.map(|hz| OnePole::new(hz, rate)),
-            delays: [Glide::default(); DETOURS],
-            gains: [Glide::default(); DETOURS],
+            delays: [Glide::default(); HEIGHTS.len()],
             gain: Glide::default(),
         }
     }
@@ -70,6 +62,7 @@ impl Ear {
         self.memory = Memory::default();
         self.rest.value = 0.0;
         self.line.fill(0.0);
+        self.bounces.iter_mut().for_each(|bounce| bounce.value = 0.0);
         self.gain = Glide::default();
     }
 
@@ -78,8 +71,8 @@ impl Ear {
         let pressure = self.rest.high(pressure) * self.gain.next();
         self.line[write % LONG] = pressure;
         let mut sum = pressure;
-        for ((bounce, delay), gain) in self.bounces.iter_mut().zip(&mut self.delays).zip(&mut self.gains) {
-            sum += bounce.low(read(&self.line, write, delay.next())) * gain.next();
+        for (bounce, delay) in self.bounces.iter_mut().zip(&mut self.delays) {
+            sum += bounce.low(read(&self.line, write, delay.next())) * GROUND;
         }
         sum
     }
@@ -91,7 +84,7 @@ pub struct Jet {
     sputter: Wander,
     restless: Wander,
     air_swell: [Wander; 3],
-    shimmer: [Wander; GROUND_HEIGHTS.len()],
+    shimmer: [Wander; HEIGHTS.len()],
     ears: [Ear; 2],
     /// Exhaust speed over diameter, 1/s, and diameter, kept while the jet is out.
     pace: f32,
@@ -137,6 +130,11 @@ impl Jet {
         place.distance(Self::middle(place)).max(2.0)
     }
 
+    /// Cosine of the angle between the exhaust and the way to the listener.
+    pub fn cos(place: &Place) -> f32 {
+        place.cos_from_jet(Self::middle(place))
+    }
+
     /// Adds the roar to `out`, in pascals.
     pub fn render(&mut self, timeline: &Timeline, place: &Place, out: &mut Stereo) {
         let loudness = self.aim(timeline, place);
@@ -166,11 +164,11 @@ impl Jet {
             (self.pace, self.width) = (jet.speed.max(SLOWEST) / jet.diameter, jet.diameter);
         }
         let crackle = roar::crackle(jet.speed, place.sound_speed, angle);
-        let detours = self.detours(place, distance);
+        let late = self.ground_delays(place);
         let mut pressure = 0.0;
         if burning {
             let wanted = roar::levels(&jet, place, distance, angle);
-            let returned = returned(&detours);
+            let returned = returned(&late);
             let missing = std::array::from_fn(|i| wanted[i] - returned[i] - shape(node_hz(i) / self.pace, crackle));
             pressure = 2.0e-5 * from_db(self.equalizer.tune(&missing));
         }
@@ -181,59 +179,48 @@ impl Jet {
         });
         self.turbulence.aim(self.pace, crackle, offsets);
         let unsteady = self.sputter.swell(0.35 * sent.rough).min(1.6) * self.restless.swell(RESTLESS * (1.0 - sent.rough));
-        self.aim_ears(place, distance, pressure * unsteady, &detours);
+        self.aim_ears(distance, pressure * unsteady, &late);
         pressure
     }
 
-    fn aim_ears(&mut self, place: &Place, distance: f32, pressure: f32, detours: &[Detour; DETOURS]) {
+    fn aim_ears(&mut self, distance: f32, pressure: f32, late: &[f32; HEIGHTS.len()]) {
         let shared = self.air_swell[2].tick();
-        // Moving air between the stand and the ears focuses and blurs the sound.
-        let blur = 0.24 * (distance / 1_000.0).sqrt().min(1.5);
+        let blur = BLUR * (distance / 1_000.0).sqrt().min(1.5);
         for (side, ear) in self.ears.iter_mut().enumerate() {
             let own = self.air_swell[side].tick();
             ear.gain.aim(pressure * (blur * (0.8 * shared + 0.6 * own) - blur * blur).exp());
-            for (i, detour) in detours.iter().enumerate() {
-                let offset = if i < GROUND_HEIGHTS.len() { 0.0 } else { place.ear_offsets(TANKS[i - GROUND_HEIGHTS.len()].0)[side] + 0.5 };
-                let delay = 1.0 + (detour.late + offset / place.sound_speed) * self.rate;
-                ear.delays[i].aim(delay.clamp(1.0, LONG as f32 - 4.0));
-                ear.gains[i].aim(detour.gain);
+            for (delay, late) in ear.delays.iter_mut().zip(late) {
+                delay.aim((1.0 + late * self.rate).clamp(1.0, LONG as f32 - 4.0));
             }
         }
     }
 
-    fn detours(&mut self, place: &Place, distance: f32) -> [Detour; DETOURS] {
+    /// How much later the roar comes by way of the ground, s.
+    fn ground_delays(&mut self, place: &Place) -> [f32; HEIGHTS.len()] {
         let middle = Self::middle(place);
         std::array::from_fn(|i| {
-            if let Some(shimmer) = self.shimmer.get_mut(i) {
-                // Turbulence in the air near the ground keeps these ways from ever being quite steady.
-                let height = GROUND_HEIGHTS[i] * (0.12 * shimmer.tick()).exp();
-                return Detour { late: place.ground_detour([middle[0], height, 0.0]) / place.sound_speed, gain: GROUND };
-            }
-            let (tank, radius) = TANKS[i - GROUND_HEIGHTS.len()];
-            let there = ((tank[0] - middle[0]).powi(2) + (tank[2] - middle[2]).powi(2)).sqrt();
-            let back = place.distance(tank).max(3.0);
-            // A cylinder scatters about half its radius times the pressure that meets it.
-            let gain = (0.5 * radius * distance / (there * back)).min(0.5);
-            Detour { late: (there + back - distance).max(0.0) / place.sound_speed, gain }
+            // Turbulence in the air near the ground keeps these ways from ever being quite steady.
+            let height = HEIGHTS[i] * (0.12 * self.shimmer[i].tick()).exp();
+            place.ground_detour([middle[0], height, 0.0]) / place.sound_speed
         })
     }
 }
 
-/// What the detours add to the straight way in each node's band, dB.
-fn returned(detours: &[Detour; DETOURS]) -> [f32; NODES] {
+/// What the ground adds to the straight way in each node's band, dB.
+fn returned(late: &[f32; HEIGHTS.len()]) -> [f32; NODES] {
     std::array::from_fn(|node| {
         let hz = node_hz(node);
-        let strength = |i: usize| detours[i].gain / (1.0 + (hz / BOUNCE_HZ[i]).powi(2)).sqrt();
+        let strength = |i: usize| GROUND / (1.0 + (hz / BOUNCE_HZ[i]).powi(2)).sqrt();
         // A band's width and the unsteady ways blur what would be sharp peaks and notches.
         let together = |late: f32| {
             let turn = std::f32::consts::TAU * hz * late;
             turn.cos() * (-0.009 * turn * turn).exp()
         };
         let mut power = 1.0;
-        for (i, detour) in detours.iter().enumerate() {
-            power += strength(i).powi(2) + 2.0 * strength(i) * together(detour.late);
-            for (j, other) in detours.iter().enumerate().take(i) {
-                power += 2.0 * strength(i) * strength(j) * together(detour.late - other.late);
+        for i in 0..late.len() {
+            power += strength(i).powi(2) + 2.0 * strength(i) * together(late[i]);
+            for j in 0..i {
+                power += 2.0 * strength(i) * strength(j) * together(late[i] - late[j]);
             }
         }
         10.0 * power.max(0.05).log10()

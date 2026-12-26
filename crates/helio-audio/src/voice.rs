@@ -26,6 +26,7 @@ pub struct Voice {
     /// The next event to arrive straight from the stand, and by way of each surface.
     direct: u64,
     returning: [u64; SURFACES.len()],
+    rate: f32,
 }
 
 impl Voice {
@@ -43,16 +44,21 @@ impl Voice {
             bunker: Bunker::new(rate),
             direct: 0,
             returning: [0; SURFACES.len()],
+            rate,
         }
     }
 
-    /// Starts listening somewhere, as if from the middle of whatever is going on.
+    /// Starts listening somewhere, as if from the middle of whatever is going on. Allocates nothing.
     pub fn begin(&mut self, timeline: &Timeline, place: Place) {
         self.place = place;
         self.jet.silence();
-        self.pulse.silence();
-        self.shots.silence();
         self.bunker.silence(place.indoors);
+        self.pulse = Pulse::new(self.rate);
+        self.machinery = Machinery::new(self.rate);
+        self.water = Water::new(self.rate);
+        self.shots = Shots::new(self.rate);
+        self.echo = Echo::new(self.rate);
+        self.air = AirFilter::new(self.rate);
         self.direct = timeline.event_cursor(place.delay(site::NOZZLE));
         self.returning = SURFACES.each_ref().map(|surface| timeline.event_cursor(surface.delay(&place)));
     }
@@ -67,7 +73,7 @@ impl Voice {
         self.air.tune(&place, Jet::distance(&place));
         self.air.apply(&mut out.left, &mut out.right);
         self.jet.render(timeline, &place, out);
-        self.pulse.render(timeline, &place, Jet::distance(&place), out);
+        self.pulse.render(timeline, &place, out);
         self.echo.render(timeline, &place, out);
         self.bunker.apply(place.indoors, out);
         self.night.render(&place, out);
