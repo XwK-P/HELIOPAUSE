@@ -51,6 +51,8 @@ pub enum MaterialId {
     FadedRed = 29,
     /// The inside of a lamp's shade while its bulb burns.
     LitEnamel = 30,
+    /// Throws back all light alike. Stands in no scene, only in checks that measure light.
+    WhiteCard = 31,
 }
 
 impl MaterialId {
