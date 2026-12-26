@@ -54,7 +54,7 @@ Four rules carry the plan.
 | While the Stand is built | Approve the next budget | The Seat can't start |
 | While the Stand is built | Buy or rent a Windows gaming PC, and look for 12 more new players | The Seat can't be finished or judged |
 | After the Seat | Approve the budget for orbit | Orbit and return can't start |
-| After the Seat | The music, 12 more new players, and a Steam account with its $100 fee | Orbit can't be finished or judged. Without the account there are no free players through Steam |
+| After the Seat | A lawyer's answer on one data set ([section 11](#11-who-watches-the-risks)), the music, 12 more new players, and a Steam account with its $100 fee | Orbit can't be finished or judged. Without the account there are no free players through Steam |
 | After the Handover | Whether we sell the game at all, now that its source is open. If so, Early Access or finished releases only | Finished releases only |
 | After orbit and return | Your feel list ([section 7](#7-puyangs-time)), eight players for a whole era, a voice tool, a lawyer, a Windows signing certificate, four test machines, the price, and whether later releases are sold as expansions or as one growing edition | Release 1 can't ship |
 
@@ -88,9 +88,9 @@ Two things we take as settled by your approval of the design on 25 December: the
 | When this happens | Start |
 |---|---|
 | Now. Five threads run instead of three, and a sixth makes the repository public, because Puyang asked on 26 December to continue all work | Nothing new until fewer than three run, except the next package of a thread that ends one. If the usage limit stops them again, the campaign pauses first |
-| The simulation documents are merged | Their thread goes on with plumes, then the validation plan. The Bench, Record and Procedures documents may start |
+| A place is free. The simulation documents are merged, with plumes and the validation plan | The Bench document, then the Record and Procedures documents. The simulation thread goes on with the numbers for the Stand |
 | The night engine is built and its reference photographs are merged. The Mac mini is connected | Ask Puyang to judge it |
-| The test rules and the simulation documents are merged | The probe's tests. The probe and the console panel follow once the night engine is merged too, because they take over crates it began |
+| The test rules are merged | The probe's tests, before the documents above. The probe and the console panel follow once the night engine is merged too, because they take over crates it began |
 
 **When things go wrong:**
 
@@ -214,7 +214,7 @@ The [game design](../design/game-design-document.md#12-the-first-playable-slice)
 | Tests | Passes if |
 |---|---|
 | Can we make one beautiful thing? (X-01) | Puyang says "I would put this in the trailer", beside three photographs of real tests that someone else chose first |
-| Is it fast enough? (X-03, X-14) | At least 20 frames a second on the Mac mini, and 40 on a current Windows gaming PC. The goal on the Mac mini is 30, and orbit and return must reach it |
+| Is it fast enough? (X-03, X-14) | At least 20 frames a second on the Mac mini, and 40 on a current Windows gaming PC. The goal on the Mac mini is 30, and orbit and return must reach it. An early version of the scene ran there at about 30 to 100 on 26 December, at 1080p on the lowest quality |
 
 **Stop.** One more round. After a second failure drawing stops, and Puyang chooses between the options in [the technical plan](../tech/09-risks-and-first-experiments.md#3-the-first-experiments). The Stand can't start until then. The test rules and the documents go on. So does the probe, as long as the production thread lists in `status.toml` the paths the repair really needs and leaves the probe's crates out. If only the speed fails, we cut or replace the slowest drawing step first.
 
@@ -415,6 +415,8 @@ The game design lists [fifteen risks](../design/game-design-document.md#131-the-
 | 15 | Release 1 is too large | Coordinator, with `orbit/try-worlds` and `orbit/try-agency` | Orbit and return |
 
 **The license ledger** of the game design is `packs/base`'s license manifest ([technical plan](../tech/06-content-and-assets.md#5-planet-data-and-the-license-manifest)). `ground/test-rules` fixes its form. Each package writes the entries for its own files beside them, and a file without an entry stops the build. Until then, a thread that brings in outside data, sounds or photographs lists the source and terms in its pull request. The technical director reads the ledger at every milestone. It now decides what we may publish at all, from the first day and not only at release. The lawyer reads it once before release 1.
+
+**Three data sets stay out of the repository until a lawyer has read their terms**, because putting them there already publishes them. The record of solar and magnetic activity is needed first, for orbit and return, and there the question is only how to credit it. The radiation belt tables are needed for release 1. The Mars climate tables are for a later release, and until then we ship our own fit to published values ([SWX-Q4](../simulation/08-space-weather-and-radiation.md#10-questions-for-other-teams), [AER-Q12](../simulation/04-aerodynamics-atmospheres-entry.md#10-questions-for-other-teams)).
 
 ## 12. How sure we are
 

@@ -35,7 +35,7 @@ later_models = [
   "SRF-M6", "SRF-M7", "SRF-M8", "SRF-M10", "SRF-M11", "SRF-M12", "SRF-M13", "SRF-M14", "STR-M13", "STR-M15",
   "STR-M16", "SWX-M12", "THP-M8", "THP-M10", "THP-M14", "THP-M16", "THP-M17", "WLD-M8",
 ]
-pending_models = ["PRP-M21", "PRP-M22", "PRP-M23"]
+pending_models = []
 
 [sizes]
 S = 0.5
@@ -2247,7 +2247,7 @@ title = "Set up for selling the game"
 lane = "puyang"
 who = "Puyang"
 days = 30
-what = "A lawyer, a Windows signing certificate, four test machines, the answer on Windows 10, the price, and whether later releases are sold as expansions or as one growing edition."
+what = "A lawyer, who also checks the data sets named in section 11 of the plan, a Windows signing certificate, four test machines, the answer on Windows 10, the price, and whether later releases are sold as expansions or as one growing edition."
 needs = ["ask/early-access", "ask/feel-list", "ask/store-account"]
 
 [[package]]

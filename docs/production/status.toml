@@ -10,6 +10,7 @@ slots = 3
 
 # Merged, answered or judged. An experiment is done only when it is merged and met its pass mark.
 done = [
+  "ground/simulation-docs", "ground/plume-models", "ground/validation-plan",  # merged 2026-12-26
   "ground/workspace",  # merged 2026-12-26
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
   "ask/licenses",  # 2026-12-26: GPL 3.0 or later for code, with an exception for Steam's library. CC BY-SA 4.0 for the rest
@@ -31,9 +32,9 @@ branch = "claude/project-thread-52yhlj"
 since = 2026-12-26
 
 [[running]]
-id = "ground/simulation-docs"
+id = "stand/inputs"
 branch = "claude/project-thread-uu4ci9"
-since = 2026-12-25
+since = 2026-12-26
 
 [[running]]
 id = "ground/references"
