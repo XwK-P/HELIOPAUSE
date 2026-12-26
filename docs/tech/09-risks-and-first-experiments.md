@@ -1,8 +1,8 @@
 # Risks and first experiments
 
-Four things could sink this project technically: the picture may not be beautiful enough, the game may be too slow on a real computer, building our own renderer may crowd out the game, and a large codebase written by AI may rot faster than it grows. None can be settled by writing more documents. This document ranks the risks, gives each an early test with a pass mark set in advance, and says what we do if it fails. Seven tests come before any feature work, and one has its answer (X-11). Two of the others need Puyang's own time (X-01 and X-03), and three need money approved first (X-08, X-14, and X-01 unless it runs on Puyang's Mac).
+Four things could sink this project technically: the picture may not be beautiful enough, the game may be too slow on a real computer, building our own renderer may crowd out the game, and a large codebase written by AI may rot faster than it grows. None can be settled by writing more documents. This document ranks the risks, gives each an early test with a pass mark set in advance, and says what we do if it fails. Seven tests come before any feature work, and two have their answers (X-11 and X-04). Two of the others need Puyang's own time (X-01 and X-03), and three need money approved first (X-08, X-14, and X-01 unless it runs on Puyang's Mac).
 
-Status: approved by Puyang, 2026-12-25. X-11's result added on 2026-12-26.
+Status: approved by Puyang, 2026-12-25. The results of X-11 and X-04 added on 2026-12-26.
 
 ## 1. The risks, worst first
 
@@ -40,7 +40,7 @@ Small throwaway programs, on a shared cloud machine with 4 processor cores and n
 
 Each has a pass mark set now, so nobody can move it afterwards. "Cloud" means the machines we already have. A round is at most two weeks of work; when it ends we judge what exists.
 
-**Before any feature work, in this order.** Puyang chose Bevy on 2026-12-25, so none of these waits for the engine any more. X-08 waits for GitHub's test machines, X-14 for a rented PC, and X-01 and X-03 for Puyang's eye. **X-11 failed on 2026-12-25 without a test:** all our threads push as one GitHub user, whatever plan we pay for. Its fallback applies, together with a guard check ([07](07-testing-and-build.md), section 1). X-01 began on 2026-12-25 beside the others instead of after them, before the rules of X-05 existed, so its code is reviewed again under those rules before The Stand builds on it.
+**Before any feature work, in this order.** Puyang chose Bevy on 2026-12-25, so none of these waits for the engine any more. X-08 waits for GitHub's test machines, X-14 for a rented PC, and X-01 and X-03 for Puyang's eye. **X-11 failed on 2026-12-25 without a test:** all our threads push as one GitHub user, whatever plan we pay for. Its fallback applies, together with a guard check ([07](07-testing-and-build.md), section 1). **X-04 passed on 2026-12-26:** six Intel and AMD processor models drew identical pictures. The first picture of a program took up to 8.1 s, or 10.4 s with other work beside it, and later ones about 1 s or less ([evidence](evidence/x04-software-pictures.md)). X-01 began on 2026-12-25 beside the others instead of after them, before the rules of X-05 existed, so its code is reviewed again under those rules before The Stand builds on it.
 
 | Id | Question | What we build | Pass | If it fails | Needs |
 |---|---|---|---|---|---|
