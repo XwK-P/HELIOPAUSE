@@ -2,7 +2,7 @@
 
 Agents work on machines that have no graphics card. Experiment X-04 in [document 09](../09-risks-and-first-experiments.md) asked whether they can check their own pictures there: Mesa's software Vulkan driver had to draw the night plume and a patch of terrain in under 12 s a frame at 640 × 360, with identical pixels on two processor models.
 
-**It passed on 2026-12-26.** Six processor models from two makers drew the same pixels. The slowest picture took 8.1 s: the first of the plume's program, for which the driver builds its shaders. The first of the terrain's took up to 1.6 s, and every later one 1 s or less. With other work beside it, the cloud machine once needed 10.4 s for the slowest. The choice of Bevy stands on this point.
+**It passed on 2026-12-26.** Six processor models from two makers drew the same pixels. The slowest picture took 8.1 s: the first of the plume's program, for which the driver builds its shaders. The first of the terrain's took up to 1.6 s, and later ones about 1 s or less. With other work beside it, the cloud machine once needed 10.4 s for the slowest. The choice of Bevy stands on this point.
 
 ## What was drawn
 
@@ -12,7 +12,7 @@ Agents work on machines that have no graphics card. Experiment X-04 in [document
 | Pictures | 8 moments and cameras of one firing: lamps, first flame, engine, jet, stand, ground, the view from 1 km, last flame | 3 heights over a true-size Earth: 2 m up, middle and high |
 | Machines | This project's cloud machine and 48 of GitHub's, in three runs of 16 | The same |
 | First picture | 4.3 to 8.1 s | 0.7 to 1.6 s |
-| Later pictures | 0.2 to 1.0 s | 0.2 to 0.6 s |
+| Later pictures | 0.2 to about 1 s | 0.2 to 0.6 s |
 | Pixels that differ between machines | None | None |
 
 The time of a picture counts the drawing alone. Before the first one the plume's program also builds the scene and lets two seconds of steam rise, which took about 11 s more on the cloud machine (timed once, without a log).
@@ -33,7 +33,7 @@ Every machine had 4 processor cores, Ubuntu 24.04, `mesa-vulkan-drivers` 25.2.8-
 
 - `terrain_first_s` is the first of three pictures of a height, and `terrain_later_s` the second and third.
 - `firing_first_s` is the program's very first picture. `firing_other_first_s` is the first of the eight pictures drawn of each later moment. Only the third run and the cloud machine noted these two. `firing_last_s` is the last of the eight. Those between weren't noted.
-- `terrain_pictures` and `firing_pictures` stand for all pictures of a machine: the first 8 digits of the SHA-256 of the pictures' own fingerprints as the log has them, in the order of their names and with a space between them.
+- `terrain_pictures` and `firing_pictures` stand for all pictures of a machine: the first 8 digits of the SHA-256 of the codes that stand beside the file names at the end of its log, in the order of the names and with a space between them.
 
 **The three runs differ from each other in these ways,** so pictures are compared within a run:
 

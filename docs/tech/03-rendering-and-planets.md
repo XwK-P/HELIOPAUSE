@@ -238,7 +238,7 @@ Targets in milliseconds, unproven. Resolutions are our assumption; [08-platforms
 
 Terrain is the first row to measure: about 500 tiles and 1 million triangles in view at 1440p (twice that at 4K), plus up to 1 million per vehicle in contact.
 
-**Testing without a graphics card.** Software Vulkan draws on the processor. One simple Bevy scene took 0.9 s per frame at 720p. Our night plume and a throwaway patch of terrain with clouds, air and dust took up to 10.4 s for the first picture at 640 × 360 and 1 s or less for each later one, with the same pixels on six processor models (X-04, [evidence](evidence/x04-software-pictures.md)). Image tests use 640 × 360, fixed-step volumes and 10,000 particles, limited to 12 s per frame (target, as in [07](07-testing-and-build.md)). The real terrain and the sea are still to be timed.
+**Testing without a graphics card.** Software Vulkan draws on the processor. One simple Bevy scene took 0.9 s per frame at 720p. Our night plume and a throwaway patch of terrain with clouds, air and dust took up to 10.4 s for the first picture at 640 × 360 and about 1 s or less for each later one, with the same pixels on six processor models (X-04, [evidence](evidence/x04-software-pictures.md)). Image tests use 640 × 360, fixed-step volumes and 10,000 particles, limited to 12 s per frame (target, as in [07](07-testing-and-build.md)). The real terrain and the sea are still to be timed.
 
 ## Acceptance checks
 
