@@ -1,12 +1,13 @@
-//! The sound outside, heard from inside the bunker: a dull thump through the wall, a thin bright
-//! leak through the slit, and a small hard room.
+//! The sound outside, heard from inside the bunker: what comes through 0.46 m of concrete and two
+//! slits with 25 mm glass, into a small hard room.
 
 use crate::dsp::{Glide, OnePole, Stereo, Svf, TICK};
 
-const WALL_HZ: f32 = 85.0;
-/// Pressure that gets through the wall at its lowest notes, and through the slit.
-const WALL: f32 = 0.06;
-const SLIT: f32 = 0.016;
+/// Mass keeps sound out, 6 dB more for each octave up: 20 log f + 6 dB for wall and glass
+/// together in the first-static-firing page's table. Below this frequency it gets no thinner.
+const WALL_HZ: f32 = 12.0;
+/// Pressure that gets through at the lowest notes. The room adds to it.
+const WALL: f32 = 0.048;
 /// Ways across the room and back, s, and how long a sound takes to fall by 60 dB.
 const ROOM_SECONDS: [f32; 8] = [0.0071, 0.0089, 0.0107, 0.0133, 0.0151, 0.0179, 0.0211, 0.0247];
 const ROOM_FADE: f32 = 0.22;
@@ -22,8 +23,7 @@ struct RoomPath {
 }
 
 pub struct Bunker {
-    wall: [[Svf; 2]; 2],
-    slit: [[Svf; 2]; 2],
+    wall: [OnePole; 2],
     room: [RoomPath; 8],
     /// What the ears hear differently.
     apart: Svf,
@@ -41,8 +41,7 @@ impl Bunker {
             plaster: OnePole::new(2_600.0, rate),
         });
         Bunker {
-            wall: [[Svf::new(WALL_HZ, 0.6, rate), Svf::new(1.6 * WALL_HZ, 0.6, rate)]; 2],
-            slit: [[Svf::new(520.0, 0.6, rate), Svf::new(5_200.0, 0.6, rate)]; 2],
+            wall: [OnePole::new(WALL_HZ, rate); 2],
             room,
             apart: Svf::new(APART_HZ, 0.7, rate),
             write: 0,
@@ -69,18 +68,11 @@ impl Bunker {
         self.idle = false;
         for i in 0..TICK {
             let outside = [sound.left[i], sound.right[i]];
-            let mut heard = [0.0; 2];
-            for side in 0..2 {
-                let [wall, wall_top] = &mut self.wall[side];
-                let [slit, slit_top] = &mut self.slit[side];
-                let through = wall_top.step(wall.step(outside[side]).low).low * WALL;
-                let leak = slit_top.step(slit.step(outside[side]).high).low * SLIT;
-                heard[side] = through + leak;
-            }
+            let heard = [WALL * self.wall[0].low(outside[0]), WALL * self.wall[1].low(outside[1])];
             let room = self.reflect(heard);
             let inside = self.inside.next();
             let open = (1.0 - inside) * (1.0 - inside);
-            let [left, right] = [0.8 * heard[0] + room[0], 0.8 * heard[1] + room[1]];
+            let [left, right] = [0.8 * heard[0] - room[0], 0.8 * heard[1] - room[1]];
             let shared = 0.5 * (left + right);
             let apart = self.apart.step(0.5 * (left - right)).high;
             sound.left[i] = open * outside[0] + inside * (shared + apart);

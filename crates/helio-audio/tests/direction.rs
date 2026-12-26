@@ -1,4 +1,6 @@
 //! The sound checks AUD-01 to AUD-09 of the direction sheet for the night engine firing.
+//!
+//! AUD-02 and AUD-03, levels and spectrum against PRP-M23, are in `sound_model.rs`.
 
 mod common;
 
@@ -7,49 +9,23 @@ use common::*;
 use helio_audio::Listener;
 
 /// Speed of sound at 15 °C, m/s.
-const SOUND: f64 = 340.3;
+const SOUND: f64 = 340.4;
 
 #[test]
 fn aud_01_roar_arrives_and_stops_at_distance_over_sound_speed() {
     for (place, distance) in [(position_a(), 60.0), (position_b(), 150.0), (position_c(), 1_000.0)] {
+        // No flow of gas, because one that stops within a frame would suck at the air and hide the end.
         let (on, off) = (1.0, 3.0);
-        let sound = left(&render(8.0, true, |t| (steady(t, on, off, |_| {}), place)));
+        let sound = left(&render(8.0, true, |t| (steady(t, on, off, |e| e.plume.mass_flow = 0.0), place)));
         let roar = rms(&sound[(5 * RATE as usize)..(5 * RATE as usize + 4_800)]).max(rms(&sound[2 * RATE as usize..3 * RATE as usize]));
         let first = sound.iter().position(|p| p.abs() > 0.2 * roar).unwrap() as f64 / f64::from(RATE);
-        let last = sound.iter().rposition(|p| p.abs() > 0.5 * roar).unwrap() as f64 / f64::from(RATE);
+        let last = sound.iter().rposition(|p| p.abs() > 0.9 * roar).unwrap() as f64 / f64::from(RATE);
         let delay = distance / SOUND;
         // One video frame of ramp and one audio block of 1,024 samples.
+        println!("{distance} m: arrives {:.3} s and falls {:.3} s after, expected {delay:.3}", first - on, last - off);
         assert!((first - on - delay).abs() < 0.038, "{distance} m: first sound {:.3} s after, expected {delay:.3}", first - on);
-        assert!((last - off - delay).abs() < 0.060, "{distance} m: last sound {:.3} s after, expected {delay:.3}", last - off);
+        assert!((last - off - delay).abs() < 0.038, "{distance} m: last sound {:.3} s after, expected {delay:.3}", last - off);
     }
-}
-
-#[test]
-fn aud_02_levels_agree_with_str_m11_less_what_deflector_and_water_take() {
-    let level = |place: Listener| {
-        let sound = render(12.0, true, |_| (Script::default().seen(20.0), place));
-        decibels(rms(&left(between(&sound, 5.0, 12.0))))
-    };
-    let (a, b, c) = (level(position_a()), level(position_b()), level(position_c()));
-    assert!((130.0..138.0).contains(&a), "A {a:.1} dB");
-    assert!((119.0..127.0).contains(&b), "B, outdoors {b:.1} dB");
-    assert!((103.0..111.0).contains(&c), "C {c:.1} dB");
-    let inside = level(Listener { indoors: 1.0, ..position_b() });
-    assert!((80.0..90.0).contains(&inside), "B, indoors {inside:.1} dB");
-}
-
-#[test]
-fn aud_03_strongest_band_lies_near_90_to_130_hz_and_the_top_falls_slowly() {
-    let sound = left(&render(24.0, true, |_| (Script::default().seen(20.0), position_a())));
-    let bands = third_octaves(&sound[RATE as usize..]);
-    let peak = strongest(&bands);
-    assert!((79.0..160.0).contains(&peak), "{peak} Hz: {bands:?}");
-    let level = |hz: f64| bands.iter().min_by(|a, b| (a.0 - hz).abs().total_cmp(&(b.0 - hz).abs())).unwrap().1;
-    // Measured rocket spectra fall by about 10 dB per decade in third octaves once shocks have formed.
-    let fall = level(125.0) - level(1_250.0);
-    assert!((6.0..14.0).contains(&fall), "{fall} dB from 125 Hz to 1.25 kHz");
-    let fall = level(630.0) - level(6_300.0);
-    assert!((9.0..20.0).contains(&fall), "{fall} dB from 630 Hz to 6.3 kHz");
 }
 
 #[test]
@@ -63,8 +39,9 @@ fn aud_04_crackle_is_sudden_pressure_rises_at_full_thrust_only() {
     let (pressure, rises) = measure(1.0, position_a());
     assert!(rises > 3.0, "skewness of the pressure's rate of change {rises:.2}, wanted above 3");
     assert!(pressure > 0.3, "skewness of the pressure {pressure:.2}, wanted above 0.3");
-    let (_, low) = measure(0.1, position_a());
-    assert!(low < 1.0, "at a tenth of the thrust {low:.2}, wanted under 1");
+    // At a twentieth of the pressure the exhaust is slower than 1.4 times sound, where PRP-M23's crackle ends.
+    let (_, low) = measure(0.05, position_a());
+    assert!(low < 1.0, "at a twentieth of the pressure {low:.2}, wanted under 1");
     let (_, upstream) = measure(1.0, position_b());
     assert!(upstream < 0.5 * rises, "crackle belongs downstream: {upstream:.2} at 120 degrees");
 }

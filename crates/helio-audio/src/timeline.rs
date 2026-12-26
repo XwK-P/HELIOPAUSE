@@ -17,9 +17,10 @@ numbers! {
     Emission, EMISSION_VALUES {
         /// Sound power of the jet, W.
         power,
-        velocity,
+        speed,
         diameter,
-        mismatch,
+        separated,
+        outflow,
         chamber,
         shaft,
         igniter,
@@ -159,6 +160,7 @@ impl Timeline {
             self.elapsed = if late < self.tick_seconds { late } else { 0.0 };
             // Catch up gently when frames have piled up behind a stalled callback.
             self.length = self.to.dt / (1.0 + 0.5 * self.pending_count as f32);
+            keep_jet(&mut self.from, &mut self.to);
             self.move_valves(self.to.phase);
             cut = is_cut(&self.from, &self.to);
             if cut {
@@ -184,9 +186,10 @@ impl Timeline {
         let unsteady = smoothstep(0.005, 0.1, now.chamber) * (1.0 - smoothstep(0.6, 0.92, now.chamber));
         let emission = Emission {
             power: now.power,
-            velocity: now.velocity,
+            speed: now.speed,
             diameter: now.diameter,
-            mismatch: now.mismatch,
+            separated: now.separated,
+            outflow: now.outflow,
             chamber: now.chamber,
             shaft: now.shaft,
             igniter: now.igniter,
@@ -316,6 +319,16 @@ const FASTEST_MOVE: f32 = 1_500.0;
 fn is_cut(from: &Cue, to: &Cue) -> bool {
     let moved = [from.x - to.x, from.y - to.y, from.z - to.z].iter().map(|d| d * d).sum::<f32>().sqrt();
     moved > 4.0 + FASTEST_MOVE * to.dt || (from.indoors - to.indoors).abs() > 0.5
+}
+
+/// A jet that starts or stops within a frame does so by its power. Its pitch stays as it was.
+fn keep_jet(from: &mut Cue, to: &mut Cue) {
+    let copy = |to: &mut Cue, from: &Cue| (to.speed, to.diameter, to.separated) = (from.speed, from.diameter, from.separated);
+    if to.power <= 0.0 {
+        copy(to, from);
+    } else if from.power <= 0.0 {
+        copy(from, to);
+    }
 }
 
 impl Stand {

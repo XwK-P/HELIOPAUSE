@@ -7,6 +7,7 @@ use crate::echo::{Echo, SURFACES};
 use crate::jet::Jet;
 use crate::machinery::Machinery;
 use crate::night::Night;
+use crate::pulse::Pulse;
 use crate::shots::Shots;
 use crate::timeline::Timeline;
 use crate::water::Water;
@@ -15,6 +16,7 @@ pub struct Voice {
     pub place: Place,
     pub night: Night,
     jet: Jet,
+    pulse: Pulse,
     machinery: Machinery,
     water: Water,
     shots: Shots,
@@ -32,6 +34,7 @@ impl Voice {
             place: Place::default(),
             night: Night::new(rate),
             jet: Jet::new(rate),
+            pulse: Pulse::new(rate),
             machinery: Machinery::new(rate),
             water: Water::new(rate),
             shots: Shots::new(rate),
@@ -47,6 +50,7 @@ impl Voice {
     pub fn begin(&mut self, timeline: &Timeline, place: Place) {
         self.place = place;
         self.jet.silence();
+        self.pulse.silence();
         self.shots.silence();
         self.bunker.silence(place.indoors);
         self.direct = timeline.event_cursor(place.delay(site::NOZZLE));
@@ -60,9 +64,10 @@ impl Voice {
         self.machinery.render(&sent, &place, out);
         self.water.render(&sent, &place, out);
         self.shots.render(out);
-        self.air.tune(&place, Jet::distance(&place), 0.0);
+        self.air.tune(&place, Jet::distance(&place));
         self.air.apply(&mut out.left, &mut out.right);
         self.jet.render(timeline, &place, out);
+        self.pulse.render(timeline, &place, Jet::distance(&place), out);
         self.echo.render(timeline, &place, out);
         self.bunker.apply(place.indoors, out);
         self.night.render(&place, out);

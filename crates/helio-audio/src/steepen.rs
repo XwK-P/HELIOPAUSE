@@ -6,16 +6,16 @@
 //! other the shock is placed by the equal-area rule. That is the exact solution of the lossless
 //! Burgers equation (Hopf and Lax), found here as the upper envelope of a set of lines.
 
-const RING: usize = 2_048;
+const RING: usize = 8_192;
 
 /// The most a sample may be advanced, as a fraction of the samples held back.
 const REACH: f32 = 0.94;
 
 pub struct Steepener {
-    advance: [f32; RING],
-    integral: [f64; RING],
+    advance: Box<[f32; RING]>,
+    integral: Box<[f64; RING]>,
     /// Indices of the samples that can still win, oldest first.
-    front: [u32; RING],
+    front: Box<[u32; RING]>,
     head: u32,
     tail: u32,
     written: u32,
@@ -26,11 +26,11 @@ pub struct Steepener {
 
 impl Steepener {
     pub fn new(rate: f32) -> Self {
-        let held = ((rate / 300.0) as u32).clamp(32, RING as u32 / 4);
+        let held = ((rate / 120.0) as u32).clamp(32, RING as u32 / 4);
         let mut steepener = Steepener {
-            advance: [0.0; RING],
-            integral: [0.0; RING],
-            front: [0; RING],
+            advance: Box::new([0.0; RING]),
+            integral: Box::new([0.0; RING]),
+            front: Box::new([0; RING]),
             head: 0,
             tail: 1,
             written: 0,
@@ -38,10 +38,19 @@ impl Steepener {
             last: 0.0,
             held,
         };
-        for _ in 0..held {
-            steepener.step(0.0);
-        }
+        steepener.silence();
         steepener
+    }
+
+    /// Forgets everything.
+    pub fn silence(&mut self) {
+        self.advance.fill(0.0);
+        self.integral.fill(0.0);
+        self.front.fill(0);
+        (self.head, self.tail, self.written, self.total, self.last) = (0, 1, 0, 0.0, 0.0);
+        for _ in 0..self.held {
+            self.step(0.0);
+        }
     }
 
     /// Samples between input and output.
@@ -139,7 +148,7 @@ mod tests {
     fn quiet_sound_passes_unchanged_but_late() {
         let out = steepened(0.01, 200.0, 3_000);
         for (i, y) in out.iter().enumerate().skip(1_000) {
-            let expected = 0.01 * (std::f32::consts::TAU * (i as f32 - 160.0) / 200.0).sin();
+            let expected = 0.01 * (std::f32::consts::TAU * (i as f32 - 400.0) / 200.0).sin();
             assert!((y - expected).abs() < 1.0e-4, "{i}: {y} {expected}");
         }
     }
@@ -165,7 +174,7 @@ mod tests {
         let mut noise = crate::dsp::Noise::new(1);
         for _ in 0..200_000 {
             let y = steepener.step(noise.white() * 500.0);
-            assert!(y.is_finite() && y.abs() <= 320.0);
+            assert!(y.is_finite() && y.abs() <= 800.0);
         }
     }
 }

@@ -74,10 +74,13 @@ numbers! {
         dt,
         /// Sound power of the jet, W.
         power,
-        velocity,
+        /// Speed of the exhaust at the outside pressure, m/s.
+        speed,
         diameter,
-        /// 0 to 1, how badly the nozzle's pressure misses the outside air's.
-        mismatch,
+        /// 0 to 1, whether the flow has left the nozzle's wall.
+        separated,
+        /// Volume of burned exhaust made per second, m³/s.
+        outflow,
         chamber,
         shaft,
         igniter,
@@ -113,12 +116,11 @@ pub mod phase {
     pub const SHUTDOWN: f32 = 6.0;
 }
 
-/// Sound power over the jet's mechanical power (NASA SP-8072, and STR-M11).
+/// Sound power over the jet's mechanical power (STR-M11 and PRP-M23).
 const ACOUSTIC_EFFICIENCY: f32 = 0.005;
-/// Below this exhaust speed, m/s, turbulence no longer outruns sound by enough to radiate as well.
-const EFFICIENT_SPEED: f32 = 1_700.0;
-/// The most that deluge water quiets the jet, dB. STR-M11 allows 0 to 8.
-const DELUGE_RELIEF_DB: f64 = 3.0;
+/// Room that a kilogram of exhaust takes up once it has burned with the air around it, m³.
+/// It gives PRP-M23's push of 6.6 Pa at 60 m for a start of 0.4 s.
+const BURNED_VOLUME: f32 = 18.0;
 
 /// Limits a value to what the synthesizer can handle. Anything that is not a number becomes `low`.
 fn number(x: f64, low: f64, high: f64) -> f32 {
@@ -141,7 +143,6 @@ impl Cue {
         for engine in &seen.engines {
             cue.add_engine(engine);
         }
-        cue.quiet_by_water(seen);
         cue.place(listener);
         cue
     }
@@ -149,16 +150,17 @@ impl Cue {
     fn add_engine(&mut self, engine: &EngineFx) {
         let plume = &engine.plume;
         let thrust = number(plume.thrust, 0.0, 2.0e7);
-        let velocity = number(plume.exit_velocity, 0.0, 6_000.0);
-        let diameter = 2.0 * number(plume.separation_radius.min(plume.exit_radius), 0.0, 3.0);
-        let efficiency = ACOUSTIC_EFFICIENCY * (velocity / EFFICIENT_SPEED).powi(2).min(1.0);
-        let power = 0.5 * efficiency * thrust * velocity;
+        let speed = number(plume.expanded().speed, 0.0, 6_000.0);
+        let exit = number(plume.exit_radius, 0.0, 3.0);
+        let left_wall = number(plume.separation_radius, 0.0, 3.0).min(exit);
+        let power = 0.5 * ACOUSTIC_EFFICIENCY * thrust * speed;
         if power > self.power {
-            self.velocity = velocity;
-            self.mismatch = mismatch(plume.exit_pressure, plume.ambient_pressure);
+            self.speed = speed;
+            self.separated = ((1.0 - left_wall / exit.max(1.0e-3)) / 0.03).clamp(0.0, 1.0);
         }
+        self.outflow += BURNED_VOLUME * number(plume.mass_flow, 0.0, 1.0e5);
         self.power += power;
-        self.diameter = self.diameter.hypot(diameter);
+        self.diameter = self.diameter.hypot(2.0 * left_wall);
         self.chamber = self.chamber.max(number(engine.chamber, 0.0, 1.5));
         self.shaft = self.shaft.max(number(engine.shaft_speed, 0.0, 1.5));
         self.igniter = self.igniter.max(number(engine.igniter, 0.0, 1.0));
@@ -174,13 +176,6 @@ impl Cue {
             EnginePhase::Shutdown => phase::SHUTDOWN,
         };
         self.phase = self.phase.max(phase);
-    }
-
-    fn quiet_by_water(&mut self, seen: &Seen) {
-        let exhaust: f64 = seen.engines.iter().map(|e| e.plume.mass_flow.max(0.0)).sum();
-        let ratio = f64::from(self.deluge) / number(exhaust, 1.0, 1.0e5) as f64;
-        let relief = DELUGE_RELIEF_DB * (1.0 - (-0.5 * ratio).exp());
-        self.power *= 10f64.powf(-0.1 * relief) as f32;
     }
 
     /// This frame with the listener of another.
@@ -200,11 +195,6 @@ impl Cue {
     }
 }
 
-fn mismatch(exit: f64, outside: f64) -> f32 {
-    let ratio = number(exit, 1.0e3, 1.0e7) / number(outside, 1.0e3, 1.0e7);
-    (0.35 + 0.5 * ratio.ln().abs()).min(1.0)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -222,10 +212,13 @@ mod tests {
     }
 
     #[test]
-    fn jet_makes_half_a_megawatt_of_sound() {
-        let plume = Plume { thrust: 93.0e3, exit_velocity: 2_150.0, ..Plume::default() };
+    fn the_rated_jet_makes_177_db_of_sound() {
+        let (gamma, gas_constant, exit_temperature, exit_mach) = (1.172, 344.5, 2_196.0, 2.51);
+        let exhaust = Plume { exit_pressure: 0.767 * 101_325.0, ambient_pressure: 101_325.0, exit_temperature, exit_mach, gamma, gas_constant, ..Plume::default() };
+        let plume = Plume { thrust: 93.0e3, exit_radius: 0.24, separation_radius: 0.24, ..exhaust };
         let seen = Seen { engines: vec![EngineFx { plume, ..EngineFx::default() }], ..Seen::default() };
         let cue = Cue::new(&seen, &Listener::default(), Range::Medium, 0.016);
-        assert!((cue.power - 5.0e5).abs() < 1.0e3, "{}", cue.power);
+        let level = 10.0 * cue.power.log10() + 120.0;
+        assert!((level - 177.2).abs() < 0.1 && cue.separated == 0.0, "{level} dB");
     }
 }
