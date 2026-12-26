@@ -33,20 +33,20 @@ The milestones are those of the production plan. A row can hold several comparis
 | Milestone | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
 | Probe | 7 | 0 | 0 | 0 | 0 | 1 | 8 |
-| Stand | 57 | 0 | 4 | 6 | 14 | 22 | 103 |
+| Stand | 56 | 0 | 4 | 7 | 14 | 22 | 103 |
 | Seat | 72 | 0 | 16 | 4 | 1 | 7 | 100 |
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Orbit | 74 | 0 | 11 | 22 | 2 | 27 | 136 |
 | Release 1 | 71 | 2 | 24 | 40 | 3 | 21 | 161 |
 | Later | 114 | 1 | 52 | 35 | 2 | 40 | 244 |
-| **All** | 397 | 3 | 107 | 107 | 22 | 119 | 755 |
+| **All** | 396 | 3 | 107 | 108 | 22 | 119 | 755 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
 | Document | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
 | [01-orbital-mechanics](01-orbital-mechanics.md) | 39 | 0 | 1 | 4 | 3 | 5 | 52 |
-| [02-propulsion](02-propulsion.md) | 34 | 0 | 1 | 7 | 14 | 5 | 61 |
+| [02-propulsion](02-propulsion.md) | 33 | 0 | 1 | 8 | 14 | 5 | 61 |
 | [03-structures-and-mass](03-structures-and-mass.md) | 28 | 0 | 11 | 12 | 0 | 8 | 59 |
 | [04-aerodynamics-atmospheres-entry](04-aerodynamics-atmospheres-entry.md) | 28 | 3 | 11 | 3 | 0 | 11 | 56 |
 | [05-attitude-guidance-navigation-communication](05-attitude-guidance-navigation-communication.md) | 32 | 0 | 5 | 8 | 0 | 14 | 59 |
@@ -64,7 +64,7 @@ The milestones are those of the production plan. A row can hold several comparis
 | [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
 | [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 397 | 3 | 107 | 107 | 22 | 119 | 755 |
+| **All** | 396 | 3 | 107 | 108 | 22 | 119 | 755 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.

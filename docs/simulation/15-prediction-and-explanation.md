@@ -69,13 +69,15 @@ With these lengths, 10% more chamber pressure keeps a correlation of 0.98 with t
 | Wear rate | ln chamber pressure, ln thrust, ln $k_{tech}$ |
 | Mass of the engine | ln thrust, ln $k_{tech}$ |
 
-A different type of injector element counts as one more correlation length for thrust, specific impulse and wear, which keeps 0.61 of the old offset (Tuned).
+The type of injector element is one more variable of thrust, specific impulse and wear. Like-on-like, unlike, coaxial and pintle each have an axis of their own, on which the chosen type stands at $1/\sqrt2$ and the others at 0. Two different types are then one correlation length apart, which keeps 0.61 of the old offset (Tuned).
 
 Different propellant pairs, engine cycles, materials and shield types are separate families with separate functions. A parameter that varies within a flight is stored at up to five knots, with straight lines between them, in truth and belief alike. Drag uses Mach 0.4, 0.9, 1.2, 2 and 4.
 
-**A new block** (a revised design) starts from its nearest relative at distance $\delta$ in $\mathbf w$. With $\rho=e^{-\delta^2/2}$, $\mathbf m$ and $P$ the relative's mean and covariance of type offsets, and $P_0$ the starting covariance:
+**A new block** (a revised design) starts from its nearest relative. Each offset $j$ has its own distance $\delta_j$ in the variables it reads, and $\rho_j=e^{-\delta_j^2/2}$. With $R$ the diagonal matrix of the $\rho_j$, $\mathbf m$ and $P$ the relative's mean and covariance of type offsets, and $P_0$ the starting covariance, which is diagonal:
 
-$$\mathbf m_{new}=\rho \mathbf m,\qquad P_{new}=\rho^2P+(1-\rho^2)P_0$$
+$$\mathbf m_{new}=R\,\mathbf m,\qquad P_{new}=RPR+P_0-RP_0R$$
+
+The nearest relative is the one with the largest sum of $\rho_j$.
 
 At half a length, a well-tested relative cuts the starting spread to 55% of a fresh design's, and at one length to 82%.
 

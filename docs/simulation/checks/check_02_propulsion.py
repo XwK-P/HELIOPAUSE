@@ -1062,17 +1062,20 @@ def price_checks():
             lo_, hi_ = 1e-3, 1.
             for k in range(60): M = .5*(lo_+hi_); lo_, hi_ = (lo_, M) if (2/(g+1)*(1+(g-1)/2*M*M))**((g+1)/2/(g-1))/M < c else (M, hi_)
             worst = max(worst, (1+g*M*M)/(1+(g-1)/2*M*M)**(g/(g-1))-1-.21/c**2, key=abs)
-    check('PRP-V35', 'gas loss 0.21/c^2 against heated flow, worst of 60', worst, 0, .01, 'A')
+    check('PRP-V35', 'gas loss 0.21/c^2 against heated flow, worst of 60', worst, 0, .01, 'A', '', True)
 
     def jacket(Dt, eps, c, Ls, mf, v, tw_=2.5e-3, rho=856., mu=9e-4, ks=5e-6):
-        """Friction in one gap all along the wall, bar: by Swamee and Jain's formula with 5 um of roughness, and by the rule of PRP-M6. Then the whole drop, gap and effective length."""
+        """Friction in one gap all along the wall, bar: summed with Swamee and Jain's formula, and by the rule of PRP-M6. Then the whole drop, gap and effective length."""
         x, r = contour(Dt, eps, c, Ls); s = np.concatenate([[0.], np.cumsum(np.hypot(np.diff(x), np.diff(r)))]); ss = np.linspace(0, s[-1], 400); r = np.interp(ss, s, r)
-        h = mf/(rho*np.pi*(Dt+2*tw_)*v); u = mf/(rho*np.pi*(2*r+2*tw_)*h); f = .25/np.log10(ks/3.7/(2*h)+5.74/(rho*u*2*h/mu)**.9)**2; q = .5*rho*v*v; Le = np.trapezoid((Dt/2/r)**2, ss); b = .23*(rho*v*2*h/mu)**-.2*Le/(2*h)
+        h = mf/(rho*np.pi*(Dt+2*tw_)*v); u = mf/(rho*np.pi*(2*r+2*tw_)*h); f = .25/np.log10(ks/3.7/(2*h)+5.74/(rho*u*2*h/mu)**.9)**2; q = .5*rho*v*v; Le = np.trapezoid((Dt/2/r)**2, ss); b = .11*(100*mu/(rho*v*2*h)+ks/(2*h))**.25*Le/(2*h)
         return np.trapezoid(f/(2*h)*.5*rho*u*u, ss)/1e5, b*q/1e5, (3+b)*q/1e5, h, Le
     Dt, md = ch['Dt'], ch['mdot']; mf = md/2.3; mo = md-mf
     print('  first engine, coolant speed: gap mm, drop over pc: '+'; '.join(f"{v:.0f} m/s {1e3*j[3]:.2f}, {j[2]/16:.3f}" for v in (8., 10., 12., 15., 18., 20.) for j in [jacket(Dt, 4., 3., 1., mf, v)])+f"; effective length {jacket(Dt, 4., 3., 1., mf, 15.)[4]:.2f} m")
-    w = [(jacket(d_, e_, c_, l_, m_, v)[:2]) for d_, e_, c_, l_, m_ in ((.12, 4., 4., 1., 5.), (Dt, 4., 3., 1., mf), (.30, 8., 2., 1.2, 60.), (.45, 10., 1.6, 1., 200.)) for v in (8., 14., 20.)]
-    print('  rule over summed friction, four sizes at 8, 14 and 20 m/s: '+', '.join(f'{q/p:.2f}' for p, q in w)); check('PRP-V35', 'jacket friction, four sizes at three speeds, worst', max((q/p-1 for p, q in w), key=abs), 0, .15, 'A', '', True)
+    wj = []
+    for nm, vs, rho, mu, share in (('alcohol, RP-1 and storables', (8., 14., 20.), (856., 810., 900.), (9e-4, 1.6e-3, 8e-4), 1.), ('methane', (15., 30., 60.), (400.,), (1e-4,), .47), ('hydrogen', (50., 150., 300.), (70.,), (1.3e-5,), .24)):
+        w = [jacket(d_, e_, c_, l_, m_*share, v, rho=ro_, mu=mu_)[:2] for ro_, mu_ in zip(rho, mu) for d_, e_, c_, l_, m_ in ((.12, 4., 4., 1., 5.), (Dt, 4., 3., 1., mf), (.30, 8., 2., 1.2, 60.), (.45, 10., 1.6, 1., 200.)) for v in vs]
+        print(f'  {nm}, rule over summed friction, four sizes at three speeds: '+', '.join(f'{q/p:.2f}' for p, q in w)); wj += [q/p-1 for p, q in w]
+    check('PRP-V35', f'jacket friction, five liquids, four sizes, three speeds, worst of {len(wj)}', max(wj, key=abs), 0, .20, 'A', '', True)
 
     # NASA SP-8107, tables I and II: weight in lb, power in hp and speed in rpm of each pump. Where the table gives only the sum, it is split by flow times head
     TP = {'A-7': (332, (320, 4718), (418, 4718)), 'MB-3': (562, (1830, 6303), (1210, 6303)), 'LR87-AJ-3': (720, (1991, 7949), (1688, 8780)), 'LR91-AJ-3': (204, (825, 8945), (654, 25207)), 'H-1': (520, (2340, 6680), (1670, 6680)),
@@ -1082,6 +1085,14 @@ def price_checks():
     p = np.polyfit(np.log([tq[n] for n in old]), np.log([kg[n] for n in old]), 1); k_ = np.exp(np.mean([np.log(kg[n]/tq[n]**.6) for n in old])); mtp = lambda t: 1.7*t**.6
     print(f"  turbopump mass against torque, free fit to {len(old)}: {np.exp(p[1]):.2f} x torque^{p[0]:.2f}; with exponent 0.6: {k_:.2f}. Rule over real: "+', '.join(f"{n} {mtp(tq[n])/kg[n]:.2f}" for n in TP))
     check('PRP-V35', f'turbopump mass from torque, rms of {len(old)}', np.sqrt(np.mean([np.log(mtp(tq[n])/kg[n])**2 for n in old])), 0, .25, 'C', '', True)
+    print(f"  left out, Atlas MA-5 booster: rule {mtp((1800+1151)*745.7/(6314*np.pi/30)):.0f} kg; the table gives {875*.45359237:.0f} kg without saying whether for one pump or for both engines")
+    # an engine with its real pumps against the pump that PRP-M4 refers to: flow kg/s, density, vapor pressure bar, suction speed for each side; default discharge over pc; lowest inlet; efficiencies
+    for n, F_, e_, p_, kt, sides, geared, pin in (('F-1', 7.77, 16, 70., 1., ((1789, 1141, 1.01, 35e3, 1.45, .75), (788, 810, .01, 25e3, 1.65, .73)), True, 3.), ('H-1', 1., 8, 48., 1., ((246, 1141, 1.01, 35e3, 1.45, .75), (110, 810, .01, 25e3, 1.65, .73)), True, 3.),
+                                                  ('J-2', 1.023, 27.5, 54., 1., ((209, 1141, 1.01, 35e3, 1.45, .75), (38, 71, 1.01, 98e3, 1.65, .73)), False, 3.), ('LR87-AJ-7', 1.05, 8, 54., 1., ((265, 1450, .96, 35e3, 1.45, .75), (137, 900, .15, 25e3, 1.65, .73)), False, 3.),
+                                                  ('A-7', .40, 4, 22., 1.6, ((94, 1141, 1.01, 28e3, 1.12, .72), (69, 856, .06, 11e3, 1.46, .70)), True, 2.)):
+        om = [((pin-pv)*1e5/1.3/ro)**.75*S_/2733/np.sqrt(q/ro) for q, ro, pv, S_, k, e in sides]; om = [min(om)]*2 if geared else om
+        t0 = sum(q/ro*(k*p_-pin-1)*1e5/e/o for (q, ro, pv, S_, k, e), o in zip(sides, om)); real = sum(tq[m_] for m_ in ((n,) if n != 'J-2' else ('J-2 oxygen', 'J-2 hydrogen')))
+        d = kt*(mtp(real)-mtp(t0)); print(f"  {n}: reference pump {mtp(t0):.0f} kg at {'/'.join(f'{o*30/np.pi:.0f}' for o in om)} rpm, real torque {mtp(real):.0f} kg; the engine's fitted mass moves by {100*d/(1168*F_**.998*(e_/30)**.311*(p_/100)**-.337*kt):+.0f}%")
     for n in ('SSME oxygen', 'SSME hydrogen'): check('PRP-V35', f'turbopump mass, {n}', mtp(tq[n]), kg[n], .30, 'C', 'kg')
 
     ut = 1.1; t, m = engine_run(lambda t: (1., ut), 12., .01, .35, y0=1.); K_ = .63; lo_, hi_ = .5, 3.
@@ -1095,22 +1106,30 @@ def price_checks():
         P = (vo*(do*16e5-pi_[0])/.72+vf*(df*16e5-pi_[1])/.70); print(f"  first engine: discharge {do:.3f} and {df:.3f} of pc, {16*do:.1f} and {16*df:.1f} bar; inlets {pi_[0]/1e5:.1f} and {pi_[1]/1e5:.1f} bar: {P/1e3:.0f} kW, {P/W:.3f} kg/s of peroxide, torque at 10,000 rpm {P/1047.2:.0f} N m, turbopump {mtp(P/1047.2):.0f} kg")
     nmax = lambda pin, S_, Q, rho, pv: 1e4*((pin-pv)/1.3/rho/y(1e4, Q, S_))**.75
     print(f"  10,000 rpm with 1.3 times the margin needs {(1.3*1141*y(1e4, vo, 28000)+101e3)/1e5:.2f} bar of oxygen and {(1.3*856*y(1e4, vf, 11000)+5.6e3)/1e5:.2f} of alcohol; speed allowed at 1.5, 2 and 3 bar: "+', '.join(f"{min(nmax(q, 28000, vo, 1141, 101e3), nmax(q, 11000, vf, 856, 5.6e3)):.0f}" for q in (1.5e5, 2e5, 3e5))+' rpm')
+    t0 = sum(q*(k*16e5-3e5)/e for q, k, e in ((vo, 1.12, .72), (vf, 1.46, .70)))/(min(nmax(2e5, 28000, vo, 1141, 101e3), nmax(2e5, 11000, vf, 856, 5.6e3))*np.pi/30); print(f"  reference pump of the first engine: {mtp(t0):.1f} kg; a boost pump raises the speed 2.83 times and leaves {2.83**-.6:.2f} of the pump's mass")
     m0 = 1168*(Fv/1e6)**.998*(4/30)**.311*(16/100)**-.337; print(f"  mass by the fit of PRP-M4: {m0:.0f} kg conventional, {1.6*m0:.0f} sturdy, {.53*m0:.0f} light")
     # wall between coolant and gas at the throat: yield in MPa at temperatures in K, conductivity, limit of the hot side
     TY = [300, 500, 600, 700, 800, 900, 1000]; WALL = {'nickel': ([148, 148, 131, 112, 92, 62, 40], 60., 1100), 'steel': ([205, 162, 148, 138, 129, 116, 103], 25., 1100), 'copper alloy': ([250, 200, 170, 130, 80], 330., 800)}
-    q0, _ = heat(ch, 3., 1., 850., 4.); c = ch['r']['c']; g = c['cpf'][0]/(c['cpf'][0]-R/c['M'][0]); Ta = c['T'][0]*(1+(4*g/(9*g-5))**(1/3)*(g-1)/2)/(1+(g-1)/2); hg = q0/(Ta-850)
+    c = ch['r']['c']; g = c['cpf'][0]/(c['cpf'][0]-R/c['M'][0]); Ta = c['T'][0]*(1+(4*g/(9*g-5))**(1/3)*(g-1)/2)/(1+(g-1)/2)
+    TG = np.linspace(400., 1600., 25); HG = [heat(ch, 3., 1., T_, 4.)[0]/(Ta-T_) for T_ in TG]
     boil = lambda p: np.interp(np.log(p), np.log([10., 16., 20., 26., 30., 40.]), [426.3, 446.2, 456.4, 469.2, 476.5, 491.])+5
-    def throat(n, p, t_):
-        """Hot side, K, and least thickness, m, at chamber pressure p bar for a wall of thickness t_."""
-        y_, k, _ = WALL[n]; h_ = hg*(p/16)**.8; Tb = boil(df*p); Th = (h_*.93*Ta+k/t_*Tb)/(h_+k/t_); return Th, max(1e-3, 1.4*(df-.57)*p*1e5*Dt/2/(np.interp((Th+Tb)/2, TY[:len(y_)], y_)*1e6))
-    print('  nickel throat wall, mm: hot side K, least mm: '+'; '.join(f"{1e3*t_:.1f}: {a:.0f}, {1e3*b:.2f}" for t_ in (1.5e-3, 2.35e-3, 2.5e-3, 3.5e-3, 5e-3) for a, b in [throat('nickel', 16., t_)]))
-    for n in WALL:
-        o = []
-        for p in (16., 18., 20., 21., 22., 24., 28.):
-            t_ = 1e-3
-            for i in range(300): t_ = min(.7*t_+.3*throat(n, p, t_)[1], .03)
-            Th = throat(n, p, t_)[0]; o.append(f"{p:.0f} bar {1e3*t_:.2f} mm, {Th:.0f} K, {hg*(p/16)**.8*(.93*Ta-Th)/1e6:.1f} MW/m2"+('' if Th < WALL[n][2] else ' (too hot)'))
-        print(f"  {n}, thinnest wall that holds the coolant, same throat, coolant at 15 m/s with burnout at {15*np.sqrt(.75):.1f} MW/m2: "+'; '.join(o))
+    def throat(n, p, t_, v=15.):
+        """Chamber pressure p bar, wall t_ m, coolant speed v m/s: hot side K, least thickness m, heat flux W/m2, discharge over chamber pressure. More pressure means more alcohol, so the gap grows."""
+        y_, k, _ = WALL[n]; pd = p*(1+.25+.03+.21/9)+jacket(Dt, 4., 3., 1., mf*p/16, v, t_)[2]; Tb = boil(pd); Th = 800.
+        for i in range(60): h_ = np.interp(Th, TG, HG)*(p/16)**.8; Th = .5*Th+.5*(h_*.93*Ta+k/t_*Tb)/(h_+k/t_)
+        return Th, max(1e-3, 1.4*(pd-.57*p)*1e5*Dt/2/(np.interp((Th+Tb)/2, TY[:len(y_)], y_)*1e6)), h_*(.93*Ta-Th), pd/p
+    def sound(n, p, v=15.):
+        t_ = 1e-3
+        for i in range(60): t_ = min(.4*t_+.6*throat(n, p, t_, v)[1], .03)
+        return t_, *throat(n, p, t_, v)
+    print('  nickel throat wall, mm: hot side K, least mm: '+'; '.join(f"{1e3*t_:.1f}: {a:.0f}, {1e3*b:.2f}" for t_ in (1.5e-3, 2.35e-3, 2.5e-3, 3.5e-3, 5e-3) for a, b, _, _ in [throat('nickel', 16., t_)]))
+    print('  the same 2.5 mm at another coolant speed, then the thinnest sound wall: '+'; '.join(f"{v:.0f} m/s {throat('nickel', 16., 2.5e-3, v)[0]:.0f} K, {1e3*w_[0]:.2f} mm {w_[1]:.0f} K" for v in (10., 15., 20.) for w_ in [sound('nickel', 16., v)]))
+    for n, v in (('nickel', 15.), ('steel', 15.), ('copper alloy', 15.), ('nickel', 20.), ('copper alloy', 20.)):
+        o = []; end = 15*np.sqrt(v/20)
+        for p in (14., 16., 18., 20., 21., 22., 23., 24., 26., 27., 28.):
+            t_, Th, _, q_, k_d = sound(n, p, v); o.append(f"{p:.0f} bar {1e3*t_:.2f} mm, {Th:.0f} K, {q_/1e6:.1f} MW/m2, {k_d:.2f}"+(' too hot' if Th > WALL[n][2] else '')+(' burnout' if q_/1e6 > end else ''))
+            if Th > WALL[n][2] or q_/1e6 > end: break
+        print(f"  {n}, thinnest sound wall, same throat, coolant at {v:.0f} m/s with burnout at {end:.1f} MW/m2: "+'; '.join(o))
     print('  combustion efficiency against drawn over default characteristic length: '+', '.join(f"{x:g}: {.01*(1-np.exp(3*(1-x))):+.4f}" for x in (.5, .65, .8, 1.25, 1.5, 2.)))
     RT = R/c['M'][0]*c['T'][0]; V = np.pi/4*Dt**2; gather = .05*md*.12
     print(f"  hard start: unlit propellant gathers to at most {gather:.2f} kg at 5% flow; passes 1.35, 1.5 and 1.8 times rated pressure after "+', '.join(f"{-.12*np.log(1-f*16e5*V/RT/gather):.3f}" for f in (1.35, 1.5, 1.8))+' s')

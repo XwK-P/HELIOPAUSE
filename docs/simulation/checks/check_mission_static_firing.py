@@ -189,8 +189,8 @@ def more(S):
         print(f"    {nm}: {o['q']:.2f}, {o['Mj']:.2f}, {o['cell']/De:.2f}, {sum(a_ < h-.3*De for a_, *_ in o['spots'])}, {o['uj']:.0f}, {o['Tj']:.0f}, {o['hot']:.0f}, {i:.0f}, {F/1e3:.1f}, {L:.0f}")
     for a in (('worked', ), ('stand at 1,200 m, 0.865 atm', 1., MR0, .865), ('0.5 atm', 1., MR0, .5), ('80%', .8), ('60%', .6), ('40%', .4), ('mixture 1.1', 1., 1.1), ('mixture 1.5', 1., 1.5)): cond(*a)
 
-    head('ways to fail'); Tc, Rg = ex.Tc, R/float(ex.r['c']['M'][0]); Vc = S['LS']*At; mu = 1.5*PC*1e5*Vc/(Rg*Tc); cu = np.cumsum(S['md'])*.01; td = t[np.argmax(cu > mu)]-.31
-    mu = float(mu); print(f"  hard start: chamber {Vc:.4f} m3; a spike of 1.5 times rated needs {mu:.3f} kg, which has flowed {td*1e3:.0f} ms after the valves open; blast Pa and dB peak at A, B, C: "+'; '.join(f"{q_} kg "+', '.join(f"{P.blast(q_, r_):.0f} ({dB(P.blast(q_, r_)):.0f})" for r_, _ in POS.values()) for q_ in (round(mu, 2), 1., 5.)))
+    head('ways to fail'); Tc, Rg = ex.Tc, R/float(ex.r['c']['M'][0]); Vc = S['LS']*At; mu = 1.8*PC*1e5*Vc/(Rg*Tc); td = -.12*np.log(1-mu/(.05*ch['mdot']*.12))
+    mu = float(mu); print(f"  hard start: chamber {Vc:.4f} m3; a spike of 1.8 times rated needs {mu:.3f} kg, which has gathered {td*1e3:.0f} ms after the valves open to 5% flow; blast Pa and dB peak at A, B, C: "+'; '.join(f"{q_} kg "+', '.join(f"{P.blast(q_, r_):.0f} ({dB(P.blast(q_, r_)):.0f})" for r_, _ in POS.values()) for q_ in (round(mu, 2), 1., 5.)))
     cs = ch['cs']; tb = .6e-3/np.sqrt(PC/70); TH = S['LS']*cs/(Rg*Tc*.95)
     def need(mm): return P.chug_need(TH/(tb/np.sqrt(mm)))
     lo, hi = .2, 1.

@@ -192,7 +192,20 @@ A **life flaw** adds one mechanism with shape 1 and scale $X_{ref}/\lambda$ to e
 
 The draws are keyed by the campaign seed and the design's own parameters, so a copy of a design, or the same design entered again, has the same flaws. A revised design keeps each flaw with probability $\rho$ from PRE-M1 and gains new ones on the share $1-\rho$, so redesigning is not a free reroll.
 
-**Flaws sit in one part.** The row of the failure-mode table decides which: chamber, nozzle, cooling, pumps or valves of an engine, and shell, gas system, insulation or outlet of a tank. A revised design keeps every flaw in the parts it leaves alone. In a changed part $\rho$ comes from the variables of that part, and a change that none of them describes counts as one correlation length, $\rho$ = 0.61 (Tuned). A changed part counts as half new in $\nu_{new}$.
+**Flaws sit in one part**, which follows from the row of the failure-mode table. A revised design keeps every flaw in the parts it leaves alone. In a changed part it keeps each flaw with the part's own $\rho$, worked out from these variables with the lengths of PRE-M1:
+
+| Part | Rows | Variables |
+|---|---|---|
+| Engine: chamber with injector and igniter | F05, F07, F08 | ln chamber pressure, ln thrust, mixture ratio over best, type of injector element |
+| Nozzle | F09 | ln chamber pressure, ln expansion ratio |
+| Cooling | F06 | ln chamber pressure, ln thrust, mixture ratio over best |
+| Pumps and turbine | F01, F02, F03 | ln chamber pressure, ln thrust, ln $k_{tech}$ |
+| Valves and lines | F04, F14 | ln chamber pressure, ln thrust |
+| Tank: shell | F19, F20, F22 | ln diameter, ln load per area, ln tank pressure |
+| Gas system | F12, F13 | ln tank pressure |
+| Anything else | its row | None |
+
+A change that none of the variables describes, such as another valve, counts as one correlation length, $\rho$ = 0.61 (Tuned). The changed part gains $1-\rho$ of the new flaws that an all-new one would have. $\nu_{new}$ is only for the first block of a design.
 
 **Expected result.** Let $x_i$ be the flight-equivalents of ground test that can expose flaws of kind $i$ (share $\phi_i$): component testing plus static fire for the first kind, static fire for the second and zero for the third. Flight $n$ is lost with probability $1-e^{-m_n}$, where $q=1-e^{-\lambda}$ and
 
