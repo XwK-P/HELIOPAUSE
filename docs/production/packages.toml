@@ -935,7 +935,7 @@ needs = [
   "stand/procedures", "stand/content", "stand/tests", "stand/physics-tests",
 ]
 owns = ["crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio"]
-checks = ["CON-11"]
+checks = ["CON-11", "CON-23"]
 
 [[package]]
 id = "stand/bands"
@@ -943,9 +943,9 @@ title = "Predict every reading with bands"
 lane = "core"
 who = "builder"
 size = "L"
-what = "What the agency believes: starting widths, learning from a firing, rehearsal runs, and the bands under the Line and the Call."
-needs = ["stand/wiring", "stand/inputs", "ground/doc-record", "stand/tests"]
-owns = ["crates/helio-belief"]
+what = "What the agency believes: starting widths, learning from a firing, rehearsal runs, and the bands under the Line and the Call and on the figures of the Bench."
+needs = ["stand/wiring", "stand/design", "stand/inputs", "ground/doc-record", "stand/tests"]
+owns = ["crates/helio-belief", "crates/helio-design"]
 models = ["PRE-M1", "PRE-M2", "PRE-M3", "PRE-M4", "PRE-M5", "PRE-M6", "PRE-M7", "PRE-M8"]
 covers = ["the-line", "the-call"]
 
@@ -1010,6 +1010,19 @@ owns = ["crates/helio-shape"]
 checks = ["CON-01", "CON-02", "CON-03", "CON-04", "CON-07", "ART-31", "ART-34"]
 
 [[package]]
+id = "stand/design"
+title = "Work out what a design is worth"
+lane = "core"
+who = "builder"
+size = "M"
+what = "The calculation behind the Bench: sizes the walls, solves the throat for a thrust the player types, and gives the figures, the Margin Sheet and the hours of work of an engine and a tank, or the reasons when no engine closes (docs/tech/06, section 7.3)."
+needs = [
+  "stand/engine", "stand/structure", "stand/content", "stand/shapes", "stand/tests", "stand/physics-tests",
+]
+owns = ["crates/helio-design"]
+checks = ["CON-24"]
+
+[[package]]
 id = "stand/picture"
 title = "Draw the Stand near final quality"
 lane = "picture"
@@ -1054,7 +1067,9 @@ lane = "interface"
 who = "builder"
 size = "M"
 what = "Change the engine and tank, see what it does to the prediction at once, and see what a firing costs in stand time."
-needs = ["stand/content", "ground/doc-bench", "ground/look-and-sound", "stand/tests", "stand/console"]
+needs = [
+  "stand/content", "stand/design", "ground/doc-bench", "ground/look-and-sound", "stand/tests", "stand/console",
+]
 owns = ["crates/helio-ui-bench"]
 covers = ["place-bench"]
 
@@ -1075,17 +1090,17 @@ title = "Put the Stand together"
 lane = "integration"
 who = "builder"
 size = "L"
-what = "The playable program: start, fire, read, change, fire again. Joins bands, the Why trace and saves to the running simulation, adds replay to the headless program, and fixes what does not fit together."
+what = "The playable program: start, fire, read, change, fire again. Joins bands, the Why trace, saves and the design calculation to the running simulation, adds replay to the headless program, and fixes what does not fit together."
 needs = [
   "stand/wiring", "stand/bands", "stand/why", "stand/saves", "stand/picture", "stand/sound", "stand/console",
-  "stand/bench", "stand/why-view", "stand/tests",
+  "stand/design", "stand/bench", "stand/why-view", "stand/tests",
 ]
 owns = [
   "crates/helio-game", "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
 checks = [
   "ARC-04", "ARC-05", "ARC-06", "ARC-07", "REN-01", "REN-10", "REN-17", "SAV-23", "SAV-24", "SAV-27",
-  "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08",
+  "SAV-28", "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08", "CON-25",
 ]
 
 [[package]]
@@ -1434,9 +1449,9 @@ who = "builder"
 size = "M"
 early = "allowed"
 what = "Capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. The separation half of CON-06 already holds here. The docking prototype completes it."
-needs = ["seat/interfaces", "stand/content", "stand/shapes", "ground/doc-bench", "seat/tests"]
+needs = ["seat/interfaces", "stand/content", "stand/shapes", "stand/bands", "ground/doc-bench", "seat/tests"]
 owns = [
-  "crates/helio-shape", "crates/helio-content", "packs/base/families/capsule",
+  "crates/helio-shape", "crates/helio-content", "crates/helio-design", "packs/base/families/capsule",
   "packs/base/families/separation", "packs/base/families/thrusters", "packs/base/families/recovery",
   "packs/base/families/guidance", "packs/base/families/instruments", "packs/base/sites/pad",
 ]
@@ -1731,7 +1746,7 @@ who = "builder"
 size = "M"
 what = "A small Margin Sheet that a delegated flight must clear."
 needs = ["handover/interfaces", "ground/doc-bench", "handover/tests"]
-owns = ["crates/helio-ui-bench"]
+owns = ["crates/helio-ui-bench", "crates/helio-design"]
 covers = ["margin-sheet"]
 
 [[package]]
@@ -2068,7 +2083,7 @@ size = "L"
 what = "Guidance, recovery and instruments that the player shapes at the Bench, not only the engine and tank. All five are open on day one of a campaign."
 needs = ["judge/handover", "seat/shapes", "handover/margins", "ground/doc-bench", "orbit/tests"]
 owns = [
-  "crates/helio-shape", "crates/helio-content", "crates/helio-ui-bench", "packs/base/families/recovery",
+  "crates/helio-shape", "crates/helio-content", "crates/helio-design", "crates/helio-ui-bench", "packs/base/families/recovery",
   "packs/base/families/guidance", "packs/base/families/instruments",
 ]
 covers = ["family-guidance", "family-recovery", "family-instruments"]
@@ -2082,7 +2097,7 @@ size = "L"
 what = "Stages, fairing, power and communications families, and a one-person orbital capsule, with shapes."
 needs = ["orbit/families", "orbit/tests"]
 owns = [
-  "crates/helio-shape", "crates/helio-content", "packs/base/families/capsule",
+  "crates/helio-shape", "crates/helio-content", "crates/helio-design", "packs/base/families/capsule",
   "packs/base/families/separation", "packs/base/families/fairing", "packs/base/families/power",
   "packs/base/families/communications", "packs/base/reference/orbital",
 ]
@@ -2543,7 +2558,7 @@ size = "L"
 what = "Probe bus, power with radioisotope generators opened by a Study, and communications in full, with shapes and Bench pages."
 needs = ["release/interfaces", "release/inputs", "orbit/launcher", "ground/doc-bench", "release/tests"]
 owns = [
-  "crates/helio-shape", "crates/helio-content", "crates/helio-ui-bench", "packs/base/families/probe",
+  "crates/helio-shape", "crates/helio-content", "crates/helio-design", "crates/helio-ui-bench", "packs/base/families/probe",
   "packs/base/families/power", "packs/base/families/communications",
 ]
 covers = ["family-probe", "family-power", "family-communications", "rtg"]
@@ -2557,7 +2572,7 @@ size = "L"
 what = "Capsule and heat shield, reaction control, and separation and fairing, shaped by the player at the Bench instead of supplied in one configuration."
 needs = ["release/families", "release/tests"]
 owns = [
-  "crates/helio-shape", "crates/helio-content", "crates/helio-ui-bench", "packs/base/families/capsule",
+  "crates/helio-shape", "crates/helio-content", "crates/helio-design", "crates/helio-ui-bench", "packs/base/families/capsule",
   "packs/base/families/thrusters", "packs/base/families/separation", "packs/base/families/fairing",
 ]
 covers = ["family-capsule", "family-thrusters", "family-separation"]
