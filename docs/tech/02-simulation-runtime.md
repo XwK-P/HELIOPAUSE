@@ -63,7 +63,7 @@ A **local origin** is a point in free fall, moved by the same integrator as a co
 
 ```rust
 struct Effort { passes: u32, look_ahead: SimDuration }
-enum Need     { Tile(TileId), FlightJob(RecordHash), Band(BandHash) }
+enum Need     { Tile(TileId), FlightJob(RecordHash), Band(BandHash), Table(TableHash) }
 enum Progress { Reached(SimTime), Stopped(SimTime, EventId),
                 RanOutOfEffort(SimTime), NeedsData(SimTime, Vec<Need>), WrongData }
 ```
@@ -86,7 +86,7 @@ enum Progress { Reached(SimTime), Stopped(SimTime, EventId),
 
 An event's **lead time** is how long before it an object changes regime: 60 s unless the event's kind sets another (our choice). A failure has none, and it changes no regime until an instrument has shown it, because a clock slowing for it would give it away. Until then the craft coasts on with the effects as constant rates (simulation document 10, FLR-M2). A break-up whose signal has not arrived is computed off the clock, like a flight job (section 12). An event first found inside its lead time changes the regime at the next grid time. **The search horizon** is the clock plus the longest lead time of any kind. It is never shortened, because results depend on it; `look_ahead` is only a cache.
 
-**Missing data.** If a terrain tile, job result or committed band isn't in memory, `advance` returns `NeedsData` at the last commit. The caller loads it and calls again.
+**Missing data.** If a terrain tile, job result, committed band or certified table isn't in memory, `advance` returns `NeedsData` at the last commit. The caller loads it and calls again.
 
 **Finding events.** Each condition is a function that crosses zero, fitted over a segment as a polynomial in Bernstein form. If its coefficients can't rule out a crossing, the segment is halved until each root stands alone. A bound on closing speed rules out most pairs. Rejected: checking only step ends, which [misses double crossings](https://ar5iv.labs.arxiv.org/html/2204.09948).
 
@@ -153,8 +153,8 @@ Foundations section 6 sets the order inside a 10 ms step. Contact runs ten times
 - **Low closed orbits** become averaged elements plus a nominal angle along the orbit, good enough to draw but not to find encounters. On return to Coast that angle becomes the true one. A maneuver that depends on it sets a lead time covering its first phasing burn.
 - **Background satellites**, up to thousands, follow closed formulas that cost almost nothing. A satellite is background because of what it is and what it has been told to do, never because nobody is looking at it. Selecting one shows its estimated position and changes nothing. It becomes a full craft when a logged command gives it a task, or when the simulation predicts that something will pass close.
 - **Bases, depots and parked craft** are ledgers. Each store has an amount and a rate, so the time it runs out, fills or crosses a reserve is solved directly.
-- **Certified tables** (foundations, section 4.4) will be designed here for release III. A table adds use and load to each unit's own totals and never decides a failure. Some flights always run as full jobs: one that would bring any unit within 10% of a hidden limit or lies outside the table's range, a new unit's first firing or flight, one whose data would narrow a band by more than 1% of its width, and one the player has chosen to fly or supervise. This is settled at the Commit, from these rules alone, so neither warp nor looking plays a part. A phase's totals enter the World only when it ends, and the interface never shows which way a flight was computed.
-- **Opening a table-flown flight changes nothing.** Its full job is run from the launch record (section 12), only to be shown. Each reading of propellant, charge, wear and load is scaled by one constant factor, at most 5% from 1, so that it ends at the table's total. The World keeps the table's figures. Taking over is a logged command: the core computes the same job and factors itself, and the flight goes Live from exactly what was on the screen.
+- **Certified tables** (foundations, section 4.4) will be designed here for release III. A table adds use and load to each unit's own totals and never decides a failure. Some flights always run as full jobs: one that would bring any unit within 10% of a hidden limit or lies outside the table's range, a new unit's first firing or flight, one whose data would narrow a band by more than 1% of its width, and one the player has chosen to fly or supervise. This is settled at the Commit, from these rules alone, so neither warp nor looking plays a part. If the table a flight needs is still being built at its Commit, `advance` returns `NeedsData` and the clock waits, so the choice never depends on the computer's speed either. A phase's totals enter the World only when it ends, and the interface never shows which way a flight was computed.
+- **Opening a table-flown flight changes nothing.** Its full job is run from the launch record (section 12), only to be shown. Each reading of propellant, reactant, battery charge, wear and load is scaled by one constant factor, at most 5% from 1, so that it ends at the table's total. The World keeps the table's figures. Taking over is a logged command: the core computes the same job and factors itself, and the flight goes Live from exactly what was on the screen. The core does the same without the player one lead time before the flight plan meets a held vehicle. After a logged change to anything in the launch record, a Rule included, the full job goes on from those figures and its totals count.
 
 ## 12. Flight jobs and the Simulator
 
@@ -280,6 +280,7 @@ Rejected: replacing a bad number with zero, which invents physics.
 | Question | Who decides |
 |---|---|
 | What a player sees when they open a table-flown flight and the full job shows trouble that the table left out, such as a reading outside its band or a hit by debris | Simulation lead, before release III |
+| How a table-flown flight shows what a table doesn't hold: its Commit Gates and Calls, its stocks during a phase, and something at once when it is opened, although its full job takes about a minute. None of it may show how the flight was computed | Simulation lead, with us, before release III |
 | How close is "close" for a background satellite to become a full craft, so that one launch to low orbit doesn't wake the whole fleet | `sim-orbit` owner, with us |
 
 ## Sources
