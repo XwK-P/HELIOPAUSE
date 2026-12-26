@@ -59,7 +59,7 @@ impl MeterPass {
             pass.set_pipeline(&self.pipeline);
             pass.set_bind_group(0, frame, &[]);
             pass.set_bind_group(1, group, &[]);
-            pass.dispatch_workgroups(size[0].div_ceil(32), size[1].div_ceil(32), 1);
+            pass.dispatch_workgroups(size[0].div_ceil(16), size[1].div_ceil(16), 1);
         }
         self.pending = self.slots.iter().position(|s| s.state.load(Ordering::Acquire) == FREE);
         if let Some(i) = self.pending {
@@ -92,28 +92,23 @@ impl MeterPass {
     }
 }
 
-/// Meters what is lit and ignores the fire's own core, which may run to white.
+/// The exposure for a picture with this many samples at each brightness. The eye takes its bearing from all
+/// the light that reaches it, so a small fierce fire counts for as much as its light and no more: near the
+/// stand it closes the eye down, and from a kilometer away it hardly does.
 fn settled(histogram: &[u32]) -> Option<f32> {
-    let total: u32 = histogram.iter().sum();
-    if total == 0 {
+    let total = histogram.iter().sum::<u32>() as f32;
+    if total == 0.0 {
         return None;
     }
-    let level = |bin: f32| (DARKEST + (bin + 0.5) / BINS_PER_STOP).exp2();
-    let share = |s: f32| {
-        let mut left = (total as f32 * s) as u32;
-        for (i, n) in histogram.iter().enumerate() {
-            if *n > left {
-                return level(i as f32);
-            }
-            left -= n;
-        }
-        level(BINS as f32)
-    };
-    let mean_log = histogram.iter().enumerate().map(|(i, n)| i as f32 * *n as f32).sum::<f32>() / total as f32;
-    let candidates = [0.16 / level(mean_log), 0.75 / share(0.93), 14.0 / share(0.995), BRIGHTEST_EXPOSURE];
-    Some(candidates.into_iter().fold(f32::MAX, f32::min))
+    let level = |bin: usize| (DARKEST + (bin as f32 + 0.5) / BINS_PER_STOP).exp2();
+    let mean = histogram.iter().enumerate().map(|(i, n)| level(i) * *n as f32).sum::<f32>() / total;
+    Some((MIDDLE_GRAY / (GRAY_OVER_MEAN * mean)).min(BRIGHTEST_EXPOSURE))
 }
 
+const MIDDLE_GRAY: f32 = 0.18;
+/// Brightness drawn as middle gray over the mean brightness in view. In the close view at steady burn this puts
+/// middle gray four stops under the jet (direction sheet, 4.8).
+const GRAY_OVER_MEAN: f32 = 10.0;
 /// Exposure for the darkest night: starlit ground is just visible.
 const BRIGHTEST_EXPOSURE: f32 = 45.0;
 

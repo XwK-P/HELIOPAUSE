@@ -3,6 +3,7 @@
 use std::io::Write;
 
 use helio_core::command::USUAL_TEST;
+use helio_core::seen::EngineFx;
 use helio_core::view::{Channel, Step, ValveId, View};
 use helio_core::{Command, Published, Runner, SimTime, SourceId, Stamped, StateHash, World};
 
@@ -59,6 +60,8 @@ fn row(p: &Published) -> Vec<(&'static str, f64)> {
         ("pump_share", e.shaft_speed),
         ("nozzle_kg_s", e.plume.mass_flow),
         ("mixture", e.plume.mixture_ratio),
+        ("soot", e.plume.soot_fraction),
+        ("tail_off_s", e.plume.tail_off),
         ("separation_radius_m", e.plume.separation_radius),
         ("exit_bar", e.plume.exit_pressure / 1e5),
         ("exit_mach", e.plume.exit_mach),
@@ -118,23 +121,43 @@ impl Trace {
         picked.iter().sum::<f64>() / picked.len() as f64
     }
 
+    /// Seconds from the ignition command, or from cutoff, until chamber pressure passes a share of rated.
+    fn passes(&self, from: Step, share: f64) -> f64 {
+        let clock = |p: &Published| p.seen.time.seconds();
+        let first = |step| self.rows.iter().position(|p| p.view.step == step);
+        let Some(begin) = first(from) else { return f64::NAN };
+        let rising = from == Step::Start;
+        let there = |p: &&Published| (p.seen.engines[0].chamber >= share) == rising;
+        // The step that carries the command out still shows the state it had.
+        self.rows[begin..].iter().find(there).map_or(f64::NAN, |p| clock(p) - clock(&self.rows[begin]))
+    }
+
+    fn impulse_after_cutoff(&self) -> f64 {
+        let ending = self.rows.iter().filter(|p| p.view.step == Step::Shutdown);
+        ending.map(|p| 0.01 * p.seen.engines[0].plume.thrust).sum()
+    }
+
+    /// FIR-V7 and FIR-V8 of missions/first-static-firing.md.
     fn limits(&self) -> Vec<Limit> {
-        let plume = |f: fn(&helio_core::seen::EngineFx) -> f64| self.steady(|p| f(&p.seen.engines[0]));
-        let thrust = plume(|e| e.plume.thrust);
-        let flow = plume(|e| e.plume.mass_flow);
-        let limit = |name, unit, value, low, high| Limit { name, unit, value, range: [low, high] };
+        let engine = |f: fn(&EngineFx) -> f64| self.steady(|p| f(&p.seen.engines[0]));
+        let limit = |name, unit, value, expected: f64, allowed: f64| Limit { name, unit, value, range: [expected - allowed, expected + allowed] };
+        let thrust = engine(|e| e.plume.thrust);
         vec![
-            limit("Thrust, main nozzle", "kN", thrust / 1e3, 89.6, 95.2),
-            limit("Chamber pressure", "bar", plume(|e| e.chamber_pressure) / 1e5, 18.2, 19.8),
-            limit("Mixture ratio", "", plume(|e| e.plume.mixture_ratio), 1.22, 1.38),
-            limit("Nozzle flow", "kg/s", flow, 41.5, 45.0),
-            limit("Impulse at sea level, main nozzle", "s", thrust / flow / 9.80665, 214.0, 222.0),
-            limit("Turbine exhaust", "kg/s", plume(|e| e.turbine_exhaust), 0.58, 0.66),
-            limit("Exit pressure", "bar", plume(|e| e.plume.exit_pressure) / 1e5, 1.0, 1.15),
-            limit("Exit temperature", "K", plume(|e| e.plume.exit_temperature), 2000.0, 2250.0),
-            limit("Exit Mach number", "", plume(|e| e.plume.exit_mach), 2.40, 2.50),
-            limit("Exit velocity", "m/s", plume(|e| e.plume.exit_velocity), 2180.0, 2300.0),
+            limit("Thrust, main nozzle", "kN", thrust / 1e3, 93.0, 0.93),
+            limit("Propellant flow", "kg/s", engine(|e| e.plume.mass_flow), 44.9, 0.449),
+            limit("Exit pressure", "atm", engine(|e| e.plume.exit_pressure) / 101_325.0, 0.767, 0.038),
+            limit("Expanded jet speed", "m/s", engine(|e| e.plume.expanded().speed), 2275.0, 68.0),
+            limit("Throat wall at the end", "K", self.last_wall(), 984.0, 10.0),
+            limit("Command to 90%", "s", self.passes(Step::Start, 0.9), 1.07, 0.05),
+            limit("Cutoff to half pressure", "s", self.passes(Step::Shutdown, 0.5), 0.91, 0.1),
+            limit("Cutoff to 10%", "s", self.passes(Step::Shutdown, 0.1), 2.04, 0.1),
+            limit("Impulse after cutoff", "s", self.impulse_after_cutoff() / thrust, 0.86, 0.086),
         ]
+    }
+
+    fn last_wall(&self) -> f64 {
+        let burning = self.rows.iter().rfind(|p| p.view.step == Step::Mainstage);
+        burning.map_or(f64::NAN, |p| p.seen.engines[0].wall_temperature[0])
     }
 
     /// Prints the result. With `check` it is false when a value is outside its range.
@@ -144,7 +167,7 @@ impl Trace {
             let inside = (l.range[0]..=l.range[1]).contains(&l.value);
             good &= inside;
             let verdict = if inside { "ok" } else { "OUTSIDE" };
-            println!("{:34} {:9.3} {:5} {:>8} to {:<8} {verdict}", l.name, l.value, l.unit, l.range[0], l.range[1]);
+            println!("{:26} {:9.3} {:5} {:9.3} to {:<9.3} {verdict}", l.name, l.value, l.unit, l.range[0], l.range[1]);
         }
         let last = &self.rows[self.rows.len() - 1].view;
         for c in &last.callouts {

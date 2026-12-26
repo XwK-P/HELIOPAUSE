@@ -6,7 +6,7 @@ use helio_shape::{EngineShape, LampSpec, Mesh, StandLayout, build_scene};
 
 pub type V3 = [f64; 3];
 
-pub const ENGINE: EngineShape = EngineShape { throat_radius: 0.120, exit_radius: 0.240, chamber_radius: 0.21, chamber_length: 0.45, nozzle_length: 0.48 };
+pub const ENGINE: EngineShape = EngineShape { throat_radius: 0.120, exit_radius: 0.240, chamber_radius: 0.21, chamber_length: 0.45, nozzle_length: 0.46 };
 
 fn site() -> &'static (Mesh, Vec<LampSpec>) {
     static SITE: OnceLock<(Mesh, Vec<LampSpec>)> = OnceLock::new();

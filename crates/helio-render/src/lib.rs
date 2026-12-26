@@ -23,12 +23,16 @@ pub use frame::Camera;
 use frame::{FrameUniform, halton, projection};
 use gpu::{Bind, Gpu};
 use passes::meter::Adaptation;
+use passes::plume::FIRE_DIAL;
 use passes::steam::SteamQuality;
 use scene::{Scene, v3};
 use view::{Passes, View};
 
 /// Light the clear desert air scatters out of a beam, 1/m. One can see 30 km.
 const HAZE: f32 = 1.3e-4;
+
+/// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
+const LAZY_FLOW: f64 = 0.3;
 
 /// Settings that trade picture quality for speed. They never change what happens.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -56,6 +60,8 @@ pub struct Site {
 pub enum Exposure {
     /// Adapts as an eye does, then shifts by this many stops.
     Eye(f32),
+    /// An eye that has had all the time it needs, for single pictures.
+    Settled(f32),
     /// Set by hand like a photograph: display white over candela per square meter.
     Fixed(f32),
 }
@@ -108,7 +114,7 @@ impl Renderer {
         let engine = seen.engines.first().copied().unwrap_or_default();
         f.engine_level = engine.chamber as f32;
         f.igniter = engine.igniter as f32;
-        f.lazy = engine.lazy_flow as f32;
+        f.lazy = (engine.lazy_flow / LAZY_FLOW).min(1.0) as f32;
         f.wind = Vec3::new(seen.air.wind[0] as f32, 0.0, seen.air.wind[1] as f32);
         self.light_up(seen);
         self.expose(dt);
@@ -124,7 +130,7 @@ impl Renderer {
         f.impact = v3(layout.impact);
         f.bucket_exit = v3(layout.bucket_exit);
         f.emitters = self.scene.emitters;
-        f.emitter_count = if f.engine_level > 0.0 { f.emitters.len() as u32 } else { 0 };
+        f.emitter_count = if f.engine_level + f.lazy + f.igniter > 0.0 { f.emitters.len() as u32 } else { 0 };
         let mut emitters = f.emitters;
         self.passes.plume.light(f, f.engine_level, &mut emitters);
         f.emitters = emitters;
@@ -140,7 +146,8 @@ impl Renderer {
         self.frame.prev_exposure = self.frame.exposure;
         self.frame.exposure = match self.exposure {
             Exposure::Fixed(e) => e,
-            Exposure::Eye(bias) => match self.passes.meter.target() {
+            Exposure::Eye(bias) | Exposure::Settled(bias) => match self.passes.meter.target() {
+                Some(goal) if matches!(self.exposure, Exposure::Settled(_)) => goal * bias.exp2(),
                 Some(goal) => self.eye.follow(goal, dt) * bias.exp2(),
                 // Nothing measured yet: a guess from the lamps' own light.
                 None => self.frame.exposure.max(0.05),
@@ -170,6 +177,7 @@ impl Renderer {
         f.size = size;
         f.pixel_angle = camera.fov / size.y;
         f.haze = HAZE;
+        f.fire_dial = FIRE_DIAL;
         self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(f));
         self.gpu.queue.write_buffer(&self.mirror_buffer, 0, bytemuck::bytes_of(&mirrored(f)));
     }

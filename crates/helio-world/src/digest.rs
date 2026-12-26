@@ -52,7 +52,7 @@ fn take_command(d: &mut Digest, command: &Command) {
 impl Stand {
     fn digest(&self, d: &mut Digest) {
         let Stand { id, stage, planned_seconds, mainstage_seconds, tests, last_clock, .. } = self;
-        let Stand { floodlights, deluge_by_hand, deluge_valve, serial, engine, tanks, peroxide, .. } = self;
+        let Stand { floodlights, deluge_by_hand, deluge_valve, built, engine, tanks, peroxide, .. } = self;
         let none = SimTime::ZERO;
         let (tag, at, cause) = match *stage {
             Stage::Safe => (0, none, 0),
@@ -62,10 +62,11 @@ impl Stand {
             Stage::Stopping { since, cause } => (4, since, cause as u64),
             Stage::Cooldown { since } => (5, since, 0),
         };
-        for w in [id.0, tag, at.0 as u64, cause, *tests as u64, *deluge_by_hand as u64, *serial, last_clock.is_some() as u64] {
+        for w in [id.0, tag, at.0 as u64, cause, *tests as u64, *deluge_by_hand as u64, last_clock.is_some() as u64] {
             d.word(w);
         }
         d.numbers(&[*planned_seconds, *mainstage_seconds, last_clock.unwrap_or(0.0), *floodlights, *deluge_valve, *peroxide]);
+        built.digest(d);
         engine.digest(d);
         for t in tanks {
             t.digest(d);

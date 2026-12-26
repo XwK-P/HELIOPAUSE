@@ -55,7 +55,9 @@ pub enum Malformed {
     /// Not after the clock.
     TooLate,
     /// Not the source's next number.
-    WrongNumber { expected: u64 },
+    WrongNumber {
+        expected: u64,
+    },
 }
 
 /// Why a well-formed command could not be carried out when its time came.
@@ -69,7 +71,6 @@ pub enum Refusal {
     StandNotSafe,
     /// The pumps are still too warm for liquid oxygen.
     PumpNotChilled,
-    TanksNotPressurized,
     NotEnoughPropellant,
     /// The deflector needs its water while the engine burns.
     DelugeNeeded,
@@ -86,7 +87,6 @@ impl Refusal {
             Refusal::EngineRunning => "The engine is running.",
             Refusal::StandNotSafe => "The last test is still being made safe.",
             Refusal::PumpNotChilled => "The pump is too warm for liquid oxygen.",
-            Refusal::TanksNotPressurized => "The tanks are not up to pressure yet.",
             Refusal::NotEnoughPropellant => "There is not enough propellant for the planned run.",
             Refusal::DelugeNeeded => "The deflector needs its water while the engine burns.",
             Refusal::NothingToStop => "There is nothing to stop.",
@@ -111,12 +111,18 @@ pub enum CutoffCause {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum EventKind {
-    Refused { cmd: Command, why: Refusal },
+    Refused {
+        cmd: Command,
+        why: Refusal,
+    },
     Armed,
     CountStarted,
-    /// The count was stopped or the stand stood down before the main valves opened.
+    /// The count was stopped or the stand stood down before the ignition command.
     StoodDown,
     DelugeOn,
+    /// The oxygen vent has closed and nitrogen flows in.
+    TanksPressurized,
+    /// The ignition command, which is zero on the test clock.
     IgniterLit,
     MainValvesOpen,
     ChamberLit,

@@ -69,8 +69,10 @@ fn dials(world: &World, engine: &Engine) -> [Dial; 14] {
     };
     let level = |channel, share| Dial::new(channel, share, 1.0).limits(Some(0.05), None);
     [
-        Dial::new(Channel::ChamberPressure, s.pressure(), 30e5).rated(r.chamber_pressure).limits(low, Some(1.2 * r.chamber_pressure)),
-        Dial::new(Channel::Thrust, engine.thrust(s, world.site.pressure), 125e3).rated(r.thrust),
+        Dial::new(Channel::ChamberPressure, engine.pressure(s, world.site.pressure), 25e5)
+            .rated(r.chamber_pressure)
+            .limits(low, Some(1.2 * r.chamber_pressure)),
+        Dial::new(Channel::Thrust, engine.thrust(s, world.site.pressure), 125e3).rated(r.thrust + r.exhaust_thrust),
         Dial::new(Channel::PumpSpeed, s.speed() * r.pump_speed, 1.3 * r.pump_speed).rated(r.pump_speed).limits(None, Some(1.15 * r.pump_speed)),
         tank(Channel::OxygenTankPressure, OXYGEN),
         tank(Channel::AlcoholTankPressure, ALCOHOL),

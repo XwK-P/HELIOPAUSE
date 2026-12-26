@@ -90,24 +90,26 @@ fn prp_m3_the_a7_flows_full_at_sea_level_and_separates_when_throttled() {
     close("margin", separation_margin(d.mixture_ratio, 3e5, 101_325.0, at, d.area_ratio), 1.0, 1e-4);
 }
 
-/// The throat and exit that helio-shape draws are 0.108 m and 0.205 m.
 #[test]
-fn prp_m4_the_design_gives_93_kn_from_the_drawn_nozzle() {
+fn fir_v7_the_design_gives_93_kn_from_an_exit_0_480_m_across() {
     let e = Engine::new(EngineDesign::alcohol_93_kn(), Built::default(), 0);
-    close("throat", e.throat_radius, 0.108, 2e-3);
-    close("exit", e.exit_radius, 0.205, 2e-3);
+    close("throat", e.throat_radius, 0.120, 2e-3);
+    close("exit", e.exit_radius, 0.240, 2e-3);
+    close("chamber", e.chamber_volume, 0.045, 2e-3);
     close("thrust", e.rated.thrust, 93e3, 2e-3);
-    close("impulse", e.rated.impulse, 216.3, 2e-3);
-    close("vacuum impulse", e.rated.vacuum_impulse, 247.4, 2e-3);
+    close("flow", e.rated.flow[0] + e.rated.flow[1], 44.9, 2e-3);
+    close("impulse", e.rated.thrust / G0 / 44.9, 211.0, 2e-3);
     close("mixture", e.rated.flow[0] / e.rated.flow[1], 1.30, 1e-9);
+    // 0.6 kg/s for 155 kW of pumps (PRP-M22).
+    close("peroxide", e.rated.peroxide_flow, 0.61, 0.01);
 }
 
 /// The model gives a nearly ideal engine. The real XLR10-RM-2 is published at 179.6 s at sea level and 214.5 s in
-/// vacuum (Wikipedia, "Viking (rocket)"), 17% and 13% below ours. This fails when that gap changes.
+/// vacuum (Wikipedia, "Viking (rocket)"), 14% below ours both times. This fails when that gap changes.
 #[test]
 fn documented_miss_the_real_xlr10_was_less_efficient() {
     let e = Engine::new(EngineDesign::alcohol_93_kn(), Built::default(), 0);
-    assert!((1.19..1.22).contains(&(e.rated.impulse / 179.6)), "{}", e.rated.impulse / 179.6);
+    assert!((1.15..1.19).contains(&(e.rated.impulse / 179.6)), "{}", e.rated.impulse / 179.6);
     assert!((1.14..1.17).contains(&(e.rated.vacuum_impulse / 214.5)), "{}", e.rated.vacuum_impulse / 214.5);
 }
 

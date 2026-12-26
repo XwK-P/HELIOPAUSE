@@ -10,8 +10,8 @@ use crate::frame::FrameUniform;
 use crate::gpu::{Bind, Gpu};
 
 const GRID: TextureFormat = TextureFormat::Rgba16Float;
-/// Emitters of the free jet, the bucket, and the near and far halves of the trench. Mirrors `fire_part`.
-const PARTS: [std::ops::Range<usize>; 4] = [0..8, 8..10, 10..13, 13..16];
+/// Emitters of the free jet's upper and lower half and of the two ends of its strike. Mirrors `fire_part`.
+const PARTS: [std::ops::Range<usize>; 4] = [0..4, 4..8, 8..9, 9..10];
 
 struct Task {
     pipeline: ComputePipeline,

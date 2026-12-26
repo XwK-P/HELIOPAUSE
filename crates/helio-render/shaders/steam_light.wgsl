@@ -23,7 +23,7 @@
 @group(2) @binding(7) var billows: texture_3d<f32>;
 //!include light
 
-const SIMILAR: f32 = 0.14;
+const SIMILAR: f32 = 0.11;
 const SWALLOWED: f32 = 0.004;   // share of the turned light lost to soot and dark water
 const LEAK: f32 = 0.11;         // how fast light leaves through clear air, 1/m
 const CLEAR: f32 = 0.15;        // least extinction the diffusion works with, 1/m
@@ -35,9 +35,9 @@ fn outside(id: vec3u) -> bool { return any(id >= vec3u(steam.light_cells)); }
 fn thicken(@builtin(global_invocation_id) id: vec3u) {
     if outside(id) { return; }
     let uv = (vec3f(id) + 0.5) / steam.light_cells;
-    let w = textureSampleLevel(flow, linear_clamp, uv, 0.0).w * (1.0 - near_edge(uv));
-    let level = textureSampleLevel(cover, linear_clamp, uv, 0.0).x;
-    textureStore(out_a, id, vec4f(mean_extinction(w, level), 0.0, 0.0, 0.0));
+    let edge = 1.0 - near_edge(uv);
+    let s = steam_at(uv);
+    textureStore(out_a, id, vec4f(mean_extinction(place(id), Steamy(s.share * edge, s.level, s.fill * edge)), 0.0, 0.0, 0.0));
 }
 
 // Light left after crossing the steam between `p` and `light`.
@@ -73,8 +73,7 @@ fn shade(@builtin(global_invocation_id) id: vec3u) {
         let e = frame.emitters[i];
         let to = e.position - p;
         let r2 = max(dot(to, to), max(e.radius * e.radius, least));
-        let part = select(select(select(3, 2, i < 13u), 1, i < 10u), 0, i < 8u);
-        let lux = e.intensity * share[part] * emitter_visibility(i, p, vec3f(0.0)) / r2;
+        let lux = e.intensity * share[fire_part(i)] * emitter_visibility(i, p, vec3f(0.0)) / r2;
         let y = luminance(lux);
         light += lux;
         toward += to / sqrt(max(dot(to, to), 1e-4)) * y;

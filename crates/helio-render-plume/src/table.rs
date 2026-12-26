@@ -3,7 +3,7 @@
 
 use helio_packets::Plume;
 
-use crate::glow::{Parcel, Rgb, emission, extinction};
+use crate::glow::{Parcel, Rgb, emission, extinction, lines_open, sodium_column, soot_share};
 use crate::inviscid::{Slice, Wear, march};
 
 pub const ALONG: usize = 320;
@@ -12,20 +12,20 @@ pub const LEVELS: usize = 16;
 /// Pieces the light of the free jet is summed over, one per emitter.
 pub const PIECES: usize = 8;
 
-/// Heat the unburned part of the exhaust releases in air, J per kg of exhaust, and the air it takes, kg.
-/// From 80% of the oxygen that 75% alcohol needs.
-const AFTERBURN_HEAT: f64 = 1.79e6;
-const AFTERBURN_AIR: f64 = 0.60;
-/// Share of that heat found in the average flame. Turbulence keeps fuel and air apart for a while.
-const AFTERBURN_SHARE: f64 = 0.4;
-/// Part of the heat of slowing down that the hot layer has already lost by mixing and radiating.
-const RECOVERY_LOSS: f64 = 0.25;
+/// Mean temperature of exhaust mixed with air and burning in it, by exhaust share in tenths, K (PRP-M22).
+/// The peak between 0.7 and 0.9 is 60 K lower than there, which brings the free jet to the 6,900 cd it should give.
+const MIXED: [f64; 11] = [288.0, 999.0, 1535.0, 1934.0, 2193.0, 2300.0, 2300.0, 2310.0, 2375.0, 2368.0, 2278.0];
+/// Gas that the jet brings to rest on the deflector: temperature, K, and pressure, atm (PRP-M21).
+const AT_REST: (f64, f64) = (2941.0, 3.9);
+/// Depth of that gas, m.
+const REST_DEPTH: f64 = 0.10;
 /// Below this share of rated pressure the nozzle no longer runs supersonic and a slow flame comes out.
 const SLOW_FLAME: f64 = 0.14;
-/// Ratio of heat capacities once the gas is in the open. It crosses a diamond too fast for its chemistry
-/// to keep up, so it heats and cools more than it did in the nozzle.
-const FROZEN_GAMMA: f64 = 1.21;
-const AIR_HEAT_CAPACITY: f64 = 1150.0;
+/// Ratio of heat capacities once the gas is in the open. It crosses a diamond in 0.1 ms, too fast for all of
+/// its chemistry to keep up, so it heats and cools a little more than it did in the nozzle.
+const FROZEN_GAMMA: f64 = 1.20;
+const AIR_GAS_CONSTANT: f64 = 287.0;
+const ATMOSPHERE: f64 = 101_325.0;
 
 pub struct JetTable {
     /// Emission as Rec. 709 (cd/m² per meter) and extinction (per meter), distance fastest, then radius, then level.
@@ -48,57 +48,83 @@ pub fn pressure_level(chamber: f64) -> f64 {
 }
 
 impl JetTable {
-    /// Works out the jet of the engine whose exhaust at rated pressure is `rated`.
-    pub fn new(rated: &Plume, length: f64) -> JetTable {
+    /// Works out the jet of the engine whose exhaust at rated pressure is `rated`. Light is the simulation's
+    /// own value times `dial`.
+    pub fn new(rated: &Plume, length: f64, dial: f64) -> JetTable {
         let radius = [1.5 * rated.exit_radius, 0.145];
         let mut table = JetTable { texels: Vec::with_capacity(ALONG * ACROSS * LEVELS), pieces: vec![], length, radius };
         for level in 0..LEVELS {
             let chamber = level_pressure(level);
             if chamber < SLOW_FLAME {
-                let strength = chamber / SLOW_FLAME;
-                table.add_level(|_, x, r| slow_flame(rated, strength, x, r));
+                table.add_level(dial, |_, x, r| slow_flame(rated, chamber, x, r));
             } else {
                 let field = Field::new(rated, chamber, length);
-                table.add_level(|i, _, r| field.at(i, r));
+                table.add_level(dial, |i, _, r| field.at(i, r));
             }
         }
         table
     }
 
-    fn add_level(&mut self, gas: impl Fn(usize, f64, f64) -> Parcel) {
+    fn add_level(&mut self, dial: f64, gas: impl Fn(usize, f64, f64) -> Parcel) {
         let mut pieces = [[0.0; 3]; PIECES];
+        let mut texels = vec![[0.0; 4]; ALONG * ACROSS];
         let dx = self.length / ALONG as f64;
-        for j in 0..ACROSS {
-            for i in 0..ALONG {
-                let x = (i as f64 + 0.5) * dx;
-                let dr = (self.radius[0] + self.radius[1] * x) / ACROSS as f64;
-                let r = (j as f64 + 0.5) * dr;
-                let parcel = gas(i, x, r);
-                let glow = emission(&parcel);
-                self.texels.push([glow[0] as f32, glow[1] as f32, glow[2] as f32, extinction(&parcel) as f32]);
-                let volume = 2.0 * std::f64::consts::PI * r * dr * dx;
+        for i in 0..ALONG {
+            let x = (i as f64 + 0.5) * dx;
+            let dr = (self.radius[0] + self.radius[1] * x) / ACROSS as f64;
+            let across: Vec<Parcel> = (0..ACROSS).map(|j| gas(i, x, (j as f64 + 0.5) * dr)).collect();
+            // A look straight through the jet fills the sodium lines this far.
+            let column = 1.6 * dr * across.iter().map(|p| p.density).sum::<f64>();
+            let open = lines_open(sodium_column(column), 1.0);
+            for (j, parcel) in across.into_iter().enumerate() {
+                let parcel = Parcel { open, ..parcel };
+                let glow = emission(&parcel).map(|g| g * dial);
+                texels[j * ALONG + i] = [glow[0] as f32, glow[1] as f32, glow[2] as f32, extinction(&parcel) as f32];
+                let volume = 2.0 * std::f64::consts::PI * (j as f64 + 0.5) * dr * dr * dx;
                 for (sum, g) in pieces[i * PIECES / ALONG].iter_mut().zip(glow) {
                     *sum += g * volume;
                 }
             }
         }
+        self.texels.extend(texels);
         self.pieces.push(pieces);
     }
 }
 
+/// Temperature of a mixture that is `exhaust` parts from the nozzle, whose unmixed gas is at `core` kelvin.
+fn mixed(exhaust: f64, core: f64) -> f64 {
+    let at = (exhaust.clamp(0.0, 1.0) * 10.0).min(9.999);
+    let (i, f) = (at as usize, at.fract());
+    MIXED[i] * (1.0 - f) + MIXED[i + 1] * f + exhaust * (core - MIXED[10])
+}
+
+/// Above about 2,450 K half of any further heat goes into breaking molecules apart.
+fn dissociated(temperature: f64) -> f64 {
+    temperature.min(2450.0 + 0.5 * (temperature - 2450.0))
+}
+
+/// Exhaust in a cubic meter of the mixture, kg.
+fn density(exhaust: f64, temperature: f64, pressure: f64, gas_constant: f64) -> f64 {
+    exhaust * pressure / ((exhaust * gas_constant + (1.0 - exhaust) * AIR_GAS_CONSTANT) * temperature)
+}
+
 /// A rich, slow flame hanging from the nozzle while the engine starts or dies away.
-fn slow_flame(jet: &Plume, strength: f64, x: f64, r: f64) -> Parcel {
-    let width = 0.8 * jet.exit_radius + 0.10 * x;
-    let center = (1.6 * strength + 0.4) / (1.0 + (x / (2.0 + 3.0 * strength)).powi(2));
+fn slow_flame(jet: &Plume, chamber: f64, x: f64, r: f64) -> Parcel {
+    let strength = (chamber / SLOW_FLAME).min(0.62);
+    let width = 0.6 * jet.exit_radius + 0.07 * x;
+    let center = 1.6 * strength.sqrt() / (1.0 + (x / (1.0 + 5.0 * strength)).powi(2));
     let exhaust = (center * (-(r / width).powi(2)).exp()).min(1.0);
-    let burning = 4.0 * exhaust * (1.0 - exhaust);
-    Parcel { temperature: 700.0 + 1150.0 * burning.sqrt(), density: 1.0, exhaust, flame: 2.0 * burning * strength.min(1.0) }
+    let temperature = mixed(exhaust, 2290.0);
+    Parcel { temperature, density: density(exhaust, temperature, jet.ambient_pressure, jet.gas_constant), exhaust, soot: soot_share(chamber), open: 1.0 }
 }
 
 /// The jet at one chamber pressure.
 struct Field {
     slices: Vec<Slice>,
     jet: Plume,
+    soot: f64,
+    /// Below half pressure the mixture runs rich, and the gas is this much colder, K.
+    cooler: f64,
     length: f64,
 }
 
@@ -107,42 +133,26 @@ impl Field {
         let mach = rated.exit_mach * (rated.gamma / FROZEN_GAMMA).sqrt();
         let jet = Plume { exit_pressure: rated.exit_pressure * chamber, exit_mach: mach, gamma: FROZEN_GAMMA, ..*rated };
         // A nozzle far below its design pressure lets go of its wall, and the jet leaves narrower.
-        let hold = (jet.exit_pressure / (0.4 * jet.ambient_pressure)).min(1.0);
+        let hold = (jet.exit_pressure / (0.3 * jet.ambient_pressure)).min(1.0);
         let jet = Plume { separation_radius: jet.exit_radius * (0.55 + 0.45 * hold), ..jet };
-        Field { slices: march(&jet, length, ALONG, Wear::JET), jet, length }
+        Field { slices: march(&jet, length, ALONG, Wear::JET), jet, soot: soot_share(chamber), cooler: 330.0 * ((0.5 - chamber) / 0.4).clamp(0.0, 1.0), length }
     }
 
     /// Gas at the middle of table column `i`, `r` from the axis.
     fn at(&self, i: usize, r: f64) -> Parcel {
-        let s = &self.slices[i + 1];
+        let (s, jet) = (&self.slices[i + 1], &self.jet);
         let cell = (r / s.edge * s.cells.len() as f64) as usize;
         let core = s.cells[cell.min(s.cells.len() - 1)];
-        let spread = 0.004 + 0.042 * s.x;
-        let exhaust = 0.5 * libm::erfc((r - s.edge) / spread);
-        let lean = (1.0 - exhaust) / AFTERBURN_AIR;
-        let lit = AFTERBURN_SHARE * (1.0 - (-s.x / 1.5).exp());
-        let burned = exhaust.min(lean) * lit;
-
-        let jet = &self.jet;
-        let capacity = jet.gamma * jet.gas_constant / (jet.gamma - 1.0);
-        let core_t = core.p / (core.rho * jet.gas_constant);
-        let speed = core.u * exhaust;
-        let heat = exhaust * (capacity * core_t + 0.5 * core.u * core.u) + (1.0 - exhaust) * AIR_HEAT_CAPACITY * 285.0
-            + AFTERBURN_HEAT * burned - 0.5 * speed * speed
-            - RECOVERY_LOSS * exhaust * (1.0 - exhaust) * core.u * core.u;
-        let mixed = heat / (exhaust * capacity + (1.0 - exhaust) * AIR_HEAT_CAPACITY);
-        // Above about 2,400 K heat goes into breaking molecules apart instead.
-        let temperature = if mixed > 2400.0 { 2400.0 + 0.7 * (mixed - 2400.0) } else { mixed };
-        let pressure = if r < s.edge { core.p } else { jet.ambient_pressure };
-        let reference = 101_325.0 / 1900.0;
-        // The last of the free jet piles up in front of the deflector.
-        let near = ((s.x - self.length) / 0.25 + 1.0).clamp(0.0, 1.0);
-        Parcel {
-            temperature: temperature + 350.0 * near * near * exhaust,
-            density: pressure / temperature / reference * (1.0 + 2.0 * near * near),
-            exhaust,
-            flame: if exhaust > 1e-4 { lit * 4.0 * exhaust * (1.0 - exhaust) } else { 0.0 },
-        }
+        // Air eats into the jet from its edge, and the layer where they mix and burn grows with distance.
+        let layer = 0.004 + 0.042 * s.x;
+        let whole = (s.edge - 0.55 * layer).max(0.0);
+        let exhaust = (-(((r - whole) / layer).max(0.0)).powi(2)).exp2();
+        let mut temperature = mixed(exhaust, dissociated(core.p / (core.rho * jet.gas_constant)) - self.cooler);
+        let mut pressure = if r < s.edge { core.p } else { jet.ambient_pressure };
+        let stopped = ((s.x - self.length) / REST_DEPTH + 1.0).clamp(0.0, 1.0) * exhaust;
+        temperature += (AT_REST.0 - temperature).max(0.0) * stopped;
+        pressure += (AT_REST.1 * ATMOSPHERE - pressure).max(0.0) * stopped;
+        Parcel { temperature, density: density(exhaust, temperature, pressure, jet.gas_constant), exhaust, soot: self.soot, open: 1.0 }
     }
 }
 
@@ -150,27 +160,63 @@ impl Field {
 mod tests {
     use super::*;
 
-    pub fn rated() -> Plume {
+    /// The engine worked in docs/simulation/missions/first-static-firing.md.
+    fn rated() -> Plume {
         Plume {
-            exit_radius: 0.205, separation_radius: 0.205, exit_pressure: 0.8e5, exit_temperature: 1800.0, exit_angle: 0.19, exit_mach: 2.5,
-            gamma: 1.2, gas_constant: 360.0, ambient_pressure: 101_325.0, ..Default::default()
+            exit_radius: 0.240, separation_radius: 0.240, exit_pressure: 0.767 * 101_325.0, exit_temperature: 2196.0, exit_angle: 0.0, exit_mach: 2.51,
+            gamma: 1.171, gas_constant: 345.0, ambient_pressure: 101_325.0, ..Default::default()
         }
     }
 
+    fn candela(pieces: &[Rgb; PIECES]) -> f64 {
+        pieces.iter().map(|c| 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]).sum()
+    }
+
+    /// FIR-V11: 12,300 cd from the jet and its impact, of which the free jet gives 6,900, both within a fifth.
     #[test]
-    fn every_level_is_finite_and_brightness_grows_with_pressure() {
-        let t = JetTable::new(&rated(), 4.6);
-        assert!(t.texels.iter().flatten().all(|v| v.is_finite() && *v >= 0.0));
-        let last: Vec<f64> = t.pieces.iter().map(|p| p.iter().map(|c| c[1]).sum()).collect();
-        assert!(last[LEVELS - 1] > last[LEVELS / 2] && last[LEVELS / 2] > last[0], "{last:?}");
+    fn the_free_jet_gives_the_light_the_simulation_expects() {
+        let t = JetTable::new(&rated(), 4.32, 1.0);
+        // The last piece holds the gas at rest on the deflector, so it is left out.
+        let first = candela(&t.pieces[14]) - candela(&std::array::from_fn(|k| if k < PIECES - 1 { [0.0; 3] } else { t.pieces[14][k] }));
+        let light = first * PIECES as f64 / (PIECES - 1) as f64;
+        assert!((5_500.0..8_300.0).contains(&light), "{light}");
+    }
+
+    /// Light while the engine starts and stops: columns pc_bar and light_jet_cd of
+    /// docs/simulation/reference/first-static-firing.csv after cutoff. The model there is good to a factor of three.
+    #[test]
+    fn a_dying_flame_flares() {
+        let t = JetTable::new(&rated(), 4.32, 1.0);
+        let light = |chamber: f64| {
+            let at = pressure_level(chamber) * LEVELS as f64 - 0.5;
+            let (i, f) = (at as usize, at.fract());
+            candela(&t.pieces[i]) * (1.0 - f) + candela(&t.pieces[i + 1]) * f
+        };
+        for (chamber, expected) in [(0.44, 7_800.0), (0.31, 14_800.0), (0.17, 38_500.0), (0.10, 61_200.0), (0.083, 79_900.0), (0.05, 56_600.0)] {
+            let ratio = light(chamber) / expected;
+            assert!((0.33..3.0).contains(&ratio), "{chamber}: {:.0} cd against {expected}", light(chamber));
+        }
+        let flare = (4..20).map(|i| light(f64::from(i) * 0.01)).fold(0.0, f64::max);
+        assert!((5.8..8.8).contains(&((flare + 60.0) / 12_300.0)), "flare {flare:.0} cd");
     }
 
     #[test]
-    fn gaps_between_diamonds_are_dim() {
-        let t = JetTable::new(&rated(), 4.6);
-        let level = 14;
-        let axis: Vec<f32> = (0..ALONG * 3 / 4).map(|i| t.texels[level * ALONG * ACROSS + i][1]).collect();
-        let (low, high) = axis[20..].iter().fold((f32::MAX, 0.0f32), |(l, h), &v| (l.min(v), h.max(v)));
-        assert!(high > 15.0 * low, "{low} {high}");
+    fn every_level_is_finite() {
+        let t = JetTable::new(&rated(), 4.32, 1.0);
+        assert!(t.texels.iter().flatten().all(|v| v.is_finite() && *v >= 0.0));
+    }
+
+    /// FIR-V9: bright spots at 0.48 and 1.70 m, pressure and temperature on the axis within a tenth.
+    #[test]
+    fn the_axis_follows_the_simulations_flow() {
+        let field = Field::new(&rated(), 1.0, 4.32);
+        // The bright spots themselves are left out: a flow without mixing is sharper there than the table.
+        for (x, atm, kelvin) in [(0.5, 0.77, 2197.0), (1.5, 1.16, 2337.0), (2.0, 0.94, 2267.0), (2.5, 0.69, 2168.0),
+            (3.5, 1.26, 2369.0), (4.0, 1.17, 2342.0)] {
+            let i = (x * 0.48 / 4.32 * ALONG as f64) as usize;
+            let g = field.slices[i].cells[0];
+            let (p, t) = (g.p / ATMOSPHERE, g.p / (g.rho * 345.0));
+            assert!((p / atm - 1.0).abs() < 0.1 && (t / kelvin - 1.0).abs() < 0.1, "{x}: {p:.2} atm against {atm}, {t:.0} K against {kelvin}");
+        }
     }
 }

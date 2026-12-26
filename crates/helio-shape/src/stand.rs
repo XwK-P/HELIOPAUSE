@@ -123,7 +123,7 @@ mod tests {
     #[test]
     #[ignore = "prints a table, checks nothing"]
     fn where_the_triangles_go() {
-        let e = EngineShape { throat_radius: 0.120, exit_radius: 0.240, chamber_radius: 0.21, chamber_length: 0.45, nozzle_length: 0.48 };
+        let e = EngineShape { throat_radius: 0.120, exit_radius: 0.240, chamber_radius: 0.21, chamber_length: 0.45, nozzle_length: 0.46 };
         let mut m = Mesh::default();
         for (name, tolerance, part) in parts(&StandLayout::default(), &e) {
             let before = m.triangles();

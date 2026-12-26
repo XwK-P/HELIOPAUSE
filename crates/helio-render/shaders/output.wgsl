@@ -25,8 +25,8 @@ fn film(color: vec3f) -> vec3f {
     return pow(max(outset * c, vec3f(0.0)), vec3f(2.2));
 }
 
-// Eyes and film used to lamplight take it for nearly white: 4,000 K drawn as the screen's white (Bradford).
-const LAMPLIGHT = mat3x3f(0.8692, 0.0108, 0.0176, -0.2259, 1.0737, 0.0626, -0.0384, -0.0137, 1.7211);
+// Eyes and film used to lamplight take it for nearly white: 3,200 K drawn as the screen's white (Bradford).
+const LAMPLIGHT = mat3x3f(0.8034, 0.0169, 0.0361, -0.3605, 1.1280, 0.1333, -0.0760, -0.0300, 2.5356);
 
 // In very dim light the eye sees no color and is more sensitive to blue.
 fn night_vision(c: vec3f) -> vec3f {

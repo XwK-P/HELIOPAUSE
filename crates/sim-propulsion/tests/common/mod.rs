@@ -19,10 +19,15 @@ pub struct Bench {
 pub struct Moment {
     pub time: f64,
     pub phase: Phase,
-    pub pressure: f64,
+    /// Chamber pressure over rated.
+    pub share: f64,
+    /// Main nozzle, N.
     pub thrust: f64,
     pub speed: f64,
+    /// Through the main nozzle, kg/s.
     pub flow: f64,
+    /// Where the flow leaves the wall, m, and 0 without flow.
+    pub radius: f64,
 }
 
 impl Bench {
@@ -34,7 +39,7 @@ impl Bench {
         }
         Bench {
             engine: Engine::new(EngineDesign::alcohol_93_kn(), built, 11),
-            state: EngineState::chilled(OUTSIDE, 285.0),
+            state: EngineState::chilled(288.15),
             tanks,
             peroxide: 45.0,
             time: 0.0,
@@ -49,7 +54,7 @@ impl Bench {
             usable: self.tanks.map(|t| t.liquid - 60.0),
             peroxide: self.peroxide,
             outside: OUTSIDE,
-            alcohol_temperature: 285.0,
+            alcohol_temperature: 288.15,
         };
         let orders = Orders { igniter: self.igniter && self.time < 2.0, run, purge, chill: false };
         let drawn = self.engine.step(&mut self.state, &orders, &feed, DT);
@@ -58,21 +63,23 @@ impl Bench {
         }
         self.peroxide -= drawn.peroxide;
         self.time += DT;
+        let plume = self.engine.plume(&self.state, OUTSIDE);
         Moment {
             time: self.time,
             phase: self.state.phase,
-            pressure: self.state.pressure(),
-            thrust: self.engine.thrust(&self.state, OUTSIDE),
+            share: self.state.chamber_share(),
+            thrust: plume.thrust,
             speed: self.state.speed(),
-            flow: self.state.flows.nozzle,
+            flow: plume.mass_flow,
+            radius: if plume.mass_flow > 0.0 { plume.separation_radius } else { 0.0 },
         }
     }
 
-    /// Runs for `seconds` of open valves, then until `end`.
+    /// Cuts off `seconds` after the start command, purges 6.5 s later, and goes on until `end`.
     pub fn fire(&mut self, seconds: f64, end: f64) -> Vec<Moment> {
         let steps = (end / DT).round() as usize;
         let cut = (seconds / DT).round() as usize;
-        (0..steps).map(|k| self.step(k < cut, k > cut + 300)).collect()
+        (0..steps).map(|k| self.step(k < cut, k >= cut + 650)).collect()
     }
 }
 

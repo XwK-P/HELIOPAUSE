@@ -5,10 +5,6 @@
 @group(2) @binding(1) var steam_shade: texture_3d<f32>;   // share of light from each of four parts of the fire
 @group(2) @binding(2) var steam_veil: texture_3d<f32>;    // the cloud's own brightness times its cover, with mips
 
-fn fire_part(emitter: u32) -> u32 {
-    return select(select(select(3u, 2u, emitter < 13u), 1u, emitter < 10u), 0u, emitter < 8u);
-}
-
 // Share of emitter `i`'s light that gets through the steam to `p`.
 fn steam_shadow(i: u32, p: vec3f) -> f32 {
     let uv = clamp(grid_uv(p), vec3f(0.0), vec3f(1.0));

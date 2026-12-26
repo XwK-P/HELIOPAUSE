@@ -32,7 +32,8 @@ pub struct EngineFx {
     pub igniter: f64,
     /// Liquid oxygen bleeding through the engine, kg/s.
     pub chill_flow: f64,
-    /// Unburned or slow-burning propellant leaving the nozzle at start and shutdown, kg/s.
+    /// Leftover alcohol that burns slowly at the nozzle lip once the main valves have closed, kg/s. It falls
+    /// by half every second.
     pub lazy_flow: f64,
     /// Steam and oxygen from the peroxide turbine, leaving by its own duct, kg/s.
     pub turbine_exhaust: f64,
@@ -63,6 +64,13 @@ pub struct SiteAir {
     pub relative_humidity: f64,
     /// Horizontal wind, m/s, east and south in the scene's x and z.
     pub wind: [f64; 2],
+}
+
+impl SiteAir {
+    /// m/s, in dry air (PRP-M23).
+    pub fn sound_speed(&self) -> f64 {
+        20.05 * helio_math::sqrt(self.temperature)
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
