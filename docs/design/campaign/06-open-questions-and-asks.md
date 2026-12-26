@@ -1,12 +1,12 @@
 # 06 Open questions and asks
 
-This document collects what the campaign design could not settle alone: what the executive producer may want to decide, what it asks of the simulation and architecture teams and of the game design document, what it hands to the later design documents, and where it is still unsure of itself.
+This document collects what the campaign design could not settle alone: the five choices that shape what the player lives through and how they were decided, what it asks of the simulation and architecture teams and of the game design document, what it hands to the later design documents, and where it is still unsure of itself.
 
 Nothing here blocks the first playable slice. The items marked **release 1** must be answered before release 1's content is built.
 
 ## Contents
 
-- [6.1 For the executive producer](#61-for-the-executive-producer)
+- [6.1 The five choices, decided](#61-the-five-choices-decided)
 - [6.2 Asks to the simulation team](#62-asks-to-the-simulation-team)
 - [6.3 Asks to the architecture team](#63-asks-to-the-architecture-team)
 - [6.4 Questions for the game design document](#64-questions-for-the-game-design-document)
@@ -14,16 +14,16 @@ Nothing here blocks the first playable slice. The items marked **release 1** mus
 - [6.6 The risk of the same evening four times](#66-the-risk-of-the-same-evening-four-times)
 - [6.7 Open inside this document](#67-open-inside-this-document)
 
-## 6.1 For the executive producer
+## 6.1 The five choices, decided
 
-These are choices this document made that shape what the player lives through. Each has a default that the work proceeds on. Any of them can be overruled at review.
+These are choices this document made that shape what the player lives through. The first version put them to the executive producer, each with a default and an alternative. The executive producer left them to the team, and on 26 December 2026 the senior producer decided all five as written. They are settled, and the alternatives below are kept as the record of what was not chosen. One part of choice 4 stays open, and its row says which.
 
-| # | Choice made here | The alternative | Where |
+| # | Decided | The alternative, not taken | Where |
 |---|---|---|---|
 | 1 | The reference Long Shot leaves in **July 1964**, four years after the reference capstone, because every window from 1960 to 1963 arrives later than waiting does. With only release 1 installed, the era then ends on a launch and about two hours of tending across four decades. | Leave in December 1957, before the capstone on the reference calendar. The lesson about windows is lost, and the agency has had no time to build a station that can hear a probe at Jupiter. | CAM 1.6, 2.9 |
 | 2 | A campaign has **no other scientists.** Nothing enters the Atlas unless the agency measured it, so the player must fly a plasma probe, an ultraviolet photometer and a radar session before the Long Shot's window can be chosen well. The one exception is the simulation team's: the theory of 1955 on the heliosphere's size (CAM 1.5). | Let the world's real discoveries arrive on their real dates. It is easier and it rewards waiting. | CAM 1.5 |
 | 3 | The three launch sites of release 1 are **Cape Canaveral, Kourou and Kodiak,** named as places. | Other sites from the list in CAM 2.7, or invented places | CAM 2.7 |
-| 4 | By the simulation team's figures, the crew of the last expedition **spends several careers' worth of radiation dose,** and the game shows that plainly on the Margin Sheet with a name on each line. It is the last flight of everyone aboard. | A shorter expedition without the coda, a faster ship, or a different ending. This goes to the game design thread once the simulation team has sized the ship (CAM 6.4, question 1). | CAM 3.5 |
+| 4 | By the simulation team's figures, the crew of the last expedition **spends several careers' worth of radiation dose,** and the game shows that plainly on the Margin Sheet with a name on each line. It is the last flight of everyone aboard. | A shorter expedition without the coda, a faster ship, or a different ending. **Still open:** the simulation team has not yet sized the ship (ask S11). If its figures would change this ending, the choice returns to the senior producer and to the game design thread (CAM 6.4, question 1). | CAM 3.5 |
 | 5 | A crew that touches a world the installed release cannot yet land on **stays alive in a working vehicle and may leave.** | Refuse the descent at its Commit Gate | CAM 4.5 |
 
 ## 6.2 Asks to the simulation team

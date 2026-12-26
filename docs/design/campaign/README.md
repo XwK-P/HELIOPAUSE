@@ -1,6 +1,6 @@
 # Campaign design
 
-Status: first version, 26 December 2026. Written by the campaign designer for review by the executive producer.
+Status: first version, 26 December 2026, written by the campaign designer. The executive producer left its five open choices to the team, and all five were decided as written on the same day (CAM 6.1).
 
 This folder says what the player does from the first static firing on 1 January 1951 to the crossing of the heliopause. It is the campaign document that the game design document asks for in its section 7.12, and it answers the questions that section 14.4 leaves to it. Release 1, which is Era I, is designed in full. Eras II to V are designed far enough to fix their capstones, their Studies, their new kind of flight and their evening, and to show that the whole arc fits the weekly automated playthrough.
 
@@ -13,7 +13,7 @@ This folder says what the player does from the first static firing on 1 January 
 | [03 Eras II to V](03-eras-2-to-5.md) | Each later era: what it takes away, its Studies, its ladder, its capstone as an exact condition, and the answers on suit work, Consoles away from Earth and the way home | You are planning past release 1 |
 | [04 Bodies](04-bodies.md) | The list of bodies, their level of detail in each release, which become landable and when, what happens on a world that is not yet landable, and the lights on Earth's night side | You are building worlds or planning data |
 | [05 The flight budget](05-flight-budget.md) | What the weekly automated playthrough flies, what it costs, and the rules that keep every capstone inside the budget | You are building the headless campaign or pricing a feature |
-| [06 Open questions and asks](06-open-questions-and-asks.md) | What this document asks of the simulation, architecture and other design documents, the decisions left for the executive producer, and the risks | You own one of those documents |
+| [06 Open questions and asks](06-open-questions-and-asks.md) | What this document asks of the simulation, architecture and other design documents, the five choices decided on 26 December 2026, and the risks | You own one of those documents |
 | [07 Appendices](07-appendices.md) | The six decision tests for every feature added here, the reference facts with sources, and the decision log | You want the evidence behind a choice |
 | [checks/](checks/) | Two scripts and one data file. They compute every number this document calls "ours". | You want to change a number |
 

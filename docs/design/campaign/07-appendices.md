@@ -119,6 +119,7 @@ Two campaign concepts were written independently before this document: one start
 | 20 | The window list shows each window's difference from the selected one, and the crossing year is a Call offered at the Commit and again at the termination shock | The simulation team's band at the Commit is 63 years wide, and what the planner really knows is the order of the windows | CAM 2.9 |
 | 21 | The solar observatory carries the plasma probe and the ultraviolet photometer that the Long Shot's window needs | It gives the satellite with the thinnest use in Era I a reason the player has just met, and it needs no new kind of Article | CAM 2.8 |
 | 22 | Earth's night side shows the lights of settlement, from one measured map that never changes | The campaign's Earth is inhabited, a generated pattern would be invented, and a history of lights would be too | CAM 4.6 |
+| 23 | The five choices put to the executive producer stand as written, including the last expedition as its crew's last flight | The executive producer left them to the team, and the senior producer decided them on 26 December 2026. The sizing of the ship stays open with the simulation team (ask S11). | CAM 6.1 |
 
 ### C.3 Rejected
 
