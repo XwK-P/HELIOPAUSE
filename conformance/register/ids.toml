@@ -124,17 +124,17 @@ ARC-08 = { in = "docs/tech/01-architecture.md", words = "d06bd048" }
 ARC-09 = { in = "docs/tech/01-architecture.md", words = "b24a7a41" }
 ART-01 = { in = "docs/direction/scenes/night-engine-firing.md", words = "dc99ffd5" }
 ART-02 = { in = "docs/direction/scenes/night-engine-firing.md", words = "a1df109d" }
-ART-03 = { in = "docs/direction/scenes/night-engine-firing.md", words = "2c2c42e4" }
+ART-03 = { in = "docs/direction/scenes/night-engine-firing.md", words = "4e0a7111" }
 ART-04 = { in = "docs/direction/scenes/night-engine-firing.md", words = "2040e5ff" }
 ART-05 = { in = "docs/direction/scenes/night-engine-firing.md", words = "a11f6475" }
-ART-06 = { in = "docs/direction/scenes/night-engine-firing.md", words = "cb8b1582" }
-ART-07 = { in = "docs/direction/scenes/night-engine-firing.md", words = "c691095f" }
+ART-06 = { in = "docs/direction/scenes/night-engine-firing.md", words = "3a90ccde" }
+ART-07 = { in = "docs/direction/scenes/night-engine-firing.md", words = "0fd20f3b" }
 ART-08 = { in = "docs/direction/scenes/night-engine-firing.md", words = "c8db136b" }
 ART-09 = { in = "docs/direction/scenes/night-engine-firing.md", words = "6ab13bf3" }
 ART-10 = { in = "docs/direction/scenes/night-engine-firing.md", words = "ecfca219" }
 ART-11 = { in = "docs/direction/scenes/night-engine-firing.md", words = "6713039a" }
 ART-12 = { in = "docs/direction/scenes/night-engine-firing.md", words = "35234a2f" }
-ART-13 = { in = "docs/direction/scenes/night-engine-firing.md", words = "38226164" }
+ART-13 = { in = "docs/direction/scenes/night-engine-firing.md", words = "59b2827a" }
 ART-14 = { in = "docs/direction/scenes/night-engine-firing.md", words = "23466449" }
 ART-15 = { in = "docs/direction/scenes/night-engine-firing.md", words = "6a570446" }
 ART-16 = { in = "docs/direction/scenes/night-engine-firing.md", words = "93c9d87d" }
@@ -220,13 +220,16 @@ CRW-V18 = { in = "docs/simulation/13-validation-plan.md", limit = "3 K", words =
 CRW-V19 = { in = "docs/simulation/13-validation-plan.md", limit = "10% in time", words = "aa9febd1" }
 CRW-V1c = { in = "docs/simulation/07-life-support-and-crew.md", limit = "1%", words = "98fa5db5" }
 CRW-V2 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "fa0e5d9b" }
-CRW-V20 = { in = "docs/simulation/13-validation-plan.md", limit = "5%", words = "a74d2233" }
+CRW-V20a = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "4355f18d" }
+CRW-V20b = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "c09d5af6" }
+CRW-V20c = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "4355f18d" }
+CRW-V20d = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "4355f18d" }
 CRW-V2c = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "0f437e9b" }
 CRW-V3 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "fffdd922" }
 CRW-V4a = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "ed63d2bd" }
 CRW-V4b = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "b8fe7597" }
 CRW-V5 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "10%", words = "19ee7f0c" }
-CRW-V6 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "10⁻⁶", words = "fa456b70" }
+CRW-V6 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "10⁻⁶", words = "f3d9739f" }
 CRW-V7 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "published range", words = "93f00987" }
 CRW-V7c = { in = "docs/simulation/07-life-support-and-crew.md", limit = "—", words = "46f2d955" }
 CRW-V8 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "10⁻⁹", words = "75237eba" }
@@ -399,6 +402,7 @@ IND-V2 = { in = "docs/simulation/11-off-world-industry.md", limit = "2%", words 
 IND-V20 = { in = "docs/simulation/11-off-world-industry.md", words = "4b53c8e4" }
 IND-V21 = { in = "docs/simulation/11-off-world-industry.md", words = "207e67b6" }
 IND-V22 = { in = "docs/simulation/11-off-world-industry.md", limit = "10%", words = "8cb11588" }
+IND-V26 = { in = "docs/simulation/11-off-world-industry.md", limit = "1; 2", words = "a4480359" }
 IND-V3 = { in = "docs/simulation/11-off-world-industry.md", limit = "1%", words = "e9a17c76" }
 IND-V4 = { in = "docs/simulation/11-off-world-industry.md", limit = "10⁻⁶", words = "6fa468c1" }
 IND-V5 = { in = "docs/simulation/11-off-world-industry.md", limit = "1%; 10⁻⁶; 0", words = "0848b0fe" }
@@ -420,7 +424,7 @@ MBR-V9 = { in = "docs/simulation/13-validation-plan.md", limit = "5%", words = "
 ORB-V10 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "20 km", words = "b8ddc341" }
 ORB-V11 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1 m", words = "0037a2eb" }
 ORB-V12 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "none", words = "e73e7d33" }
-ORB-V13a = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1%", words = "e5c28ea7" }
+ORB-V13a = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1%", words = "085964e1" }
 ORB-V14a = { in = "docs/simulation/01-orbital-mechanics.md", limit = "5%", words = "48253547" }
 ORB-V14b = { in = "docs/simulation/01-orbital-mechanics.md", limit = "5%", words = "41c9484e" }
 ORB-V16a = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1%", words = "f222c8c3" }
@@ -456,7 +460,14 @@ ORB-V34 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "none missed
 ORB-V35 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "exact", words = "eaadb001" }
 ORB-V36 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "not exceeded", words = "3a8abeb3" }
 ORB-V37 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1 m", words = "23f6f20e" }
-ORB-V4 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1°", words = "2b91ee8e" }
+ORB-V38 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1 m", words = "233a7195" }
+ORB-V39 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1 mm", words = "ae440cb2" }
+ORB-V4 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1°", words = "306f8bd1" }
+ORB-V40 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "10 mm", words = "b861cff7" }
+ORB-V41 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1 mm", words = "fe7e28c8" }
+ORB-V42 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "100 m, within 10 iterations", words = "576e2b3d" }
+ORB-V43 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1%", words = "4d8a3374" }
+ORB-V44 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1%", words = "f0e06620" }
 ORB-V5 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1°", words = "65aad689" }
 ORB-V6a = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.05", words = "849c3df6" }
 ORB-V6b = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.05", words = "849c3df6" }
@@ -785,6 +796,9 @@ THP-V23 = { in = "docs/simulation/06-thermal-and-power.md", limit = "5 K, 2 poin
 THP-V24 = { in = "docs/simulation/06-thermal-and-power.md", limit = "10 K", words = "7a6cdeb7" }
 THP-V25 = { in = "docs/simulation/06-thermal-and-power.md", limit = "10⁻⁹", words = "e28c7ea4" }
 THP-V26 = { in = "docs/simulation/06-thermal-and-power.md", limit = "factor of 2", words = "645c8635" }
+THP-V27a = { in = "docs/simulation/06-thermal-and-power.md", limit = "10 K", words = "b8b8d85c" }
+THP-V27b = { in = "docs/simulation/06-thermal-and-power.md", limit = "10 K", words = "b8b8d85c" }
+THP-V28 = { in = "docs/simulation/06-thermal-and-power.md", limit = "10 K", words = "0076128e" }
 THP-V3 = { in = "docs/simulation/06-thermal-and-power.md", limit = "10⁻⁶", words = "d6ba654d" }
 THP-V4a = { in = "docs/simulation/06-thermal-and-power.md", limit = "5", words = "87da5d52" }
 THP-V4b = { in = "docs/simulation/06-thermal-and-power.md", limit = "5", words = "87da5d52" }
@@ -827,6 +841,11 @@ WLD-V13 = { in = "docs/simulation/14-world-knowledge.md", limit = "4", words = "
 WLD-V14a = { in = "docs/simulation/14-world-knowledge.md", limit = "5 to 95", words = "73aaed76" }
 WLD-V14b = { in = "docs/simulation/14-world-knowledge.md", limit = "5 to 95", words = "9b3f6a60" }
 WLD-V15 = { in = "docs/simulation/14-world-knowledge.md", limit = "0.05", words = "ce22307d" }
+WLD-V16 = { in = "docs/simulation/14-world-knowledge.md", limit = "6 or more", words = "8be6c149" }
+WLD-V17 = { in = "docs/simulation/14-world-knowledge.md", limit = "10%", words = "b1eefd6d" }
+WLD-V18a = { in = "docs/simulation/14-world-knowledge.md", limit = "5", words = "adf6c87f" }
+WLD-V18b = { in = "docs/simulation/14-world-knowledge.md", limit = "1", words = "41cac645" }
+WLD-V19 = { in = "docs/simulation/14-world-knowledge.md", limit = "97.3 or more, which allows 8 misses", words = "8ed76ebd" }
 WLD-V2 = { in = "docs/simulation/14-world-knowledge.md", limit = "10⁻⁹ relative", words = "6a9e80a6" }
 WLD-V3 = { in = "docs/simulation/14-world-knowledge.md", limit = "10⁻⁹", words = "187bd439" }
 WLD-V4 = { in = "docs/simulation/14-world-knowledge.md", limit = "1.5", words = "504c593a" }
@@ -836,4 +855,4 @@ WLD-V7a = { in = "docs/simulation/14-world-knowledge.md", limit = "13.5 or more"
 WLD-V7b = { in = "docs/simulation/14-world-knowledge.md", limit = "16 or more, the 5% point of a binomial", words = "9fe1e246" }
 WLD-V7c = { in = "docs/simulation/14-world-knowledge.md", limit = "5 to 95", words = "5e8dae12" }
 WLD-V8 = { in = "docs/simulation/14-world-knowledge.md", limit = "10%", words = "60f38ef9" }
-WLD-V9 = { in = "docs/simulation/14-world-knowledge.md", limit = "10%; 15%", words = "75b6d608" }
+WLD-V9 = { in = "docs/simulation/14-world-knowledge.md", limit = "10%; 15%", words = "43aeffb6" }

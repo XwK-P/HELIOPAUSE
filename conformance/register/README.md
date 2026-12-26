@@ -55,7 +55,7 @@ state    = "target"
 
 Each folder beside this one is a test crate, named `conformance-<folder>`.
 
-If its tests need a library that the project doesn't use yet, the exact version goes in the crate's own `Cargo.toml` and a line in `docs/decisions/README.md`. The root `Cargo.toml` can't travel with a test.
+If its tests need a library that the project doesn't use yet, a change of its own comes first: the exact version in the root `Cargo.toml`, which can't travel with a test, and a line in `docs/decisions/README.md`. The test crate then says `workspace = true`, so the library can be upgraded later without touching a protected path.
 
 ```rust
 #[test]
@@ -70,18 +70,18 @@ fn coast_returns_to_its_start() {
 - an id that is not in the register, or is not written out in the call, and a quantity written out there that has no row
 - a value written out in the call, such as `report("ORB-V1a", "...", 0.0)`, or under a name that stands for nothing else
 - `assert!` and its relatives, and `#[ignore]`
-- a row with the venue `software graphics` or `graphics card` that is `passing` or a `miss` and that no test reports any more. Rows of other venues are missed when the tests run
+- a row with the venue `software graphics` or `graphics card` that is `passing` or a `miss` and that no test reports any more. Rows of other venues are missed when the tests run, but those of a `design script` never are, because nothing here runs one
 - the keys `within`, `within_percent`, `within_factor`, `at_least`, `at_most`, `tolerance` and `limit` in a TOML file of a test
 - a macro that reports, asserts or compares in a form that can't be read, such as one the test defines itself
 - a script in another language. Tests are written in Rust, so that a limit in one can be found
 - what can judge a value or hide a bad one:
   - comparing sizes: `<`, `>`, `<=`, `>=`, `contains` on a range, a range as a pattern, a test of a sign, or a call such as `a.lt(&b)`, `a.partial_cmp(&b)` or `a.is_positive()`
   - comparing with a decimal number
-  - `clamp`, and `min` or `max` of two values, also handed on as a function, because they pass over a value that is not a number: the largest of NaN and 1 is 1. `conformance_register::largest` and `smallest` of a list don't. They give NaN, which never passes, if the list is empty or holds one
+  - `clamp`, `max_by` and its relatives, and `min` or `max` of two values, also handed on as a function, because they pass over a value that is not a number: the largest of NaN and 1 is 1. `conformance_register::largest` and `smallest` of a list don't. They give NaN, which never passes, if the list is empty or holds one
   - a number in the place of one nobody measured, as in `unwrap_or(0.0)`, `or(Some(0.0))` or `unwrap_or_default()`. `unwrap_or(f64::NAN)` is fine, `f64::INFINITY` isn't
   - rounding
 
-A number with a name counts as a number. If something in the last group only steers the test, or handles whole numbers or text that nobody judges, write `// not a limit:` and the reason on the same line or the line above. Sorting with `total_cmp` is fine. The command can't find every way to hide a bad value, such as `if let Some(x) = measured { x } else { 0.0 }`, so a reviewer looks for them too.
+A number with a name counts as a number. If something in the last group only steers the test, or handles whole numbers or text that nobody judges, write `// not a limit:` and the reason on the same line or the line above. Sorting with `total_cmp` is fine, but one that is not a number can end up at either end of the list and be cut off there. The command can't find every way to hide a bad value. `if let Some(x) = measured { x } else { 0.0 }` and `measured as i32`, which makes 0 of what is not a number, are two. So a reviewer looks for them too.
 
 A test that can't finish may panic. Its rows then count as not measured, and `cargo xtask conform` prints what the test said.
 

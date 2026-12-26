@@ -47,7 +47,7 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
             }
             Verdict::NotYet(_) if of_row.is_empty() && row.state != State::Target => {
                 elsewhere += 1;
-                println!("{}", line("not here", "measured on another machine"));
+                println!("{}", line("not here", "measured on another machine or by a design script"));
             }
             Verdict::NotYet(text) => {
                 not_yet += 1;

@@ -1,6 +1,7 @@
 //! The rules every crate is built under. The root Cargo.toml and a crate's own may be changed with code, so a copy of the
 //! rules is kept here, where they may not.
 
+use proc_macro2::{TokenStream, TokenTree};
 use syn::spanned::Spanned;
 use syn::visit::Visit;
 
@@ -20,6 +21,7 @@ cognitive_complexity = "warn"
 /// Rules that code may not switch off for itself, and the groups that hold them. (An unsafe block needs
 /// `allow(unsafe_code)`, which shows by itself.)
 const KEPT: [&str; 7] = ["too_many_lines", "cognitive_complexity", "all", "pedantic", "nursery", "complexity", "warnings"];
+const LEVELS: [&str; 2] = ["allow", "expect"];
 /// Clippy takes its thresholds from the nearest of these files. Ours is at the root, and protected.
 const SETTINGS: [&str; 2] = ["clippy.toml", ".clippy.toml"];
 
@@ -76,15 +78,32 @@ fn weaker(rules: &toml::Table, given: &toml::Table) -> Vec<String> {
     found
 }
 
+fn holds_kept(tokens: &TokenStream) -> bool {
+    words(tokens).iter().any(|w| KEPT.contains(&w.as_str()))
+}
+
+/// Whether an `allow(...)` or `expect(...)` somewhere in the tokens, as in a `cfg_attr`, holds a kept rule.
+fn lowers(tokens: &TokenStream) -> bool {
+    let mut after_level = false;
+    for token in tokens.clone() {
+        if let TokenTree::Group(group) = &token
+            && (after_level && holds_kept(&group.stream()) || lowers(&group.stream()))
+        {
+            return true;
+        }
+        after_level = matches!(&token, TokenTree::Ident(i) if LEVELS.iter().any(|l| i == l));
+    }
+    false
+}
+
 /// The lines where a file switches off one of the kept rules.
 fn switched_off(text: &str) -> Vec<usize> {
     struct Attributes(Vec<usize>);
     impl<'ast> Visit<'ast> for Attributes {
         fn visit_attribute(&mut self, a: &'ast syn::Attribute) {
-            let mut words = a.meta.require_list().map(|l| words(&l.tokens)).unwrap_or_default();
-            words.extend(a.path().get_ident().map(ToString::to_string));
-            let has = |any: &[&str]| words.iter().any(|w| any.contains(&w.as_str()));
-            if has(&["allow", "expect"]) && has(&KEPT) {
+            let Ok(list) = a.meta.require_list() else { return };
+            let here = LEVELS.iter().any(|l| a.path().is_ident(l)) && holds_kept(&list.tokens);
+            if here || lowers(&list.tokens) {
                 self.0.push(a.span().start().line);
             }
         }
@@ -109,6 +128,7 @@ mod tests {
             ("#[allow(clippy::pedantic)]", true),
             ("#[cfg_attr(test, allow(clippy::all))]", true),
             ("#[allow(unsafe_code)]", false),
+            ("#[cfg_attr(all(unix, test), allow(dead_code))]", false),
             ("/// To allow all of it\n#[inline]", false),
         ] {
             assert_eq!(!switched_off(&format!("{attribute}\nfn f() {{}}")).is_empty(), off, "{attribute}");

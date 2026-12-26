@@ -174,10 +174,16 @@ fn constant(e: &Expr) -> bool {
         Expr::Lit(e) => matches!(e.lit, Lit::Float(_) | Lit::Int(_) | Lit::Bool(_)),
         Expr::Block(e) => matches!(&e.block.stmts[..], [syn::Stmt::Expr(inner, None)] if constant(inner)),
         // `f64::from(3)` or `3_f64.sqrt()`. Any other call may measure.
-        Expr::Call(e) => matches!(bare(&e.func), Expr::Path(p) if p.path.segments.last().is_some_and(|s| s.ident == "from")) && e.args.iter().all(constant),
+        Expr::Call(e) => matches!(bare(&e.func), Expr::Path(p) if converts(&p.path)) && e.args.iter().all(constant),
         Expr::MethodCall(e) => constant(&e.receiver) && e.args.iter().all(constant),
         _ => false,
     }
+}
+
+/// Whether a path is that of `f64::from` or the like.
+fn converts(path: &syn::Path) -> bool {
+    let parts: Vec<String> = path.segments.iter().map(|s| s.ident.to_string()).collect();
+    matches!(&parts[..], [of, from] if from == "from" && of.starts_with(['f', 'i', 'u']) && of[1..].parse::<u8>().is_ok())
 }
 
 /// Whether a constant expression has a number with a decimal point in it, or one of that type.

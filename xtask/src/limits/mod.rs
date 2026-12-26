@@ -30,7 +30,7 @@ const COMPARING: [&str; 14] =
 /// Parts of the names that crates for comparing numbers use.
 const CLOSE: [&str; 3] = ["abs_diff_eq", "relative_eq", "ulps_eq"];
 const EQUAL: [&str; 2] = ["eq", "ne"];
-const CUTTING: [&str; 3] = ["min", "max", "clamp"];
+const CUTTING: [&str; 7] = ["min", "max", "clamp", "min_by", "max_by", "min_by_key", "max_by_key"];
 /// They put something in the place of a value that isn't there.
 const STANDING_IN: [&str; 6] = ["unwrap_or", "unwrap_or_else", "map_or", "map_or_else", "or", "or_else"];
 const ROUNDING: [&str; 4] = ["round", "floor", "ceil", "trunc"];
@@ -190,7 +190,7 @@ impl Reader<'_> {
             _ if COMPARING.contains(&name) => "this compares sizes",
             _ if CLOSE.iter().any(|c| name.contains(c)) => "this compares with a tolerance",
             _ if EQUAL.contains(&name) && self.names.any_decimal(values.iter().copied()) => "this compares with a number",
-            // A list has these too, without a second value.
+            // A list has `min` and `max` too, without a second value.
             _ if CUTTING.contains(&name) && values.len() > 1 => {
                 "this can cut a value off, and passes over one that is not a number. For the best or worst of several there is conformance_register::largest or smallest"
             }
@@ -367,6 +367,7 @@ mod tests {
             "let v = measure().unwrap_or_default();",
             "let worst = all.iter().copied().fold(0.0, f64::max);",
             "let worst = all.iter().copied().fold(0, max);",
+            "let worst = all.iter().copied().max_by(f64::total_cmp);",
             "let r = 0.0..1.0; let ok = r.contains(&e);",
             "let e = (\"// not a limit: no\", a < b);",
         ] {
@@ -381,7 +382,7 @@ mod tests {
              report(\"ABC-V1\", \"in one call\", drift(&Orbit::circular(400e3), 86_400.0));\n\
              report(\"ABC-V1\", \"in a chain\", Tank::filled(0.9).drain_for(30.0).pressure());\n\
              let known = names.get(0).copied().unwrap_or(\"none\").is_empty() || flag.unwrap_or(false);\n\
-             let (mut most, start) = (0.0, 0.0); let e = 0.0; let e = f(e); report(\"ABC-V1\", \"most\", f(most)); let far = all.iter().max(); let max = far; f(max); let v = measure().unwrap_or(f64::NAN);\n\
+             let (mut most, start) = (0.0, 0.0); let e = 0.0; let e = f(e); report(\"ABC-V1\", \"most\", f(most)); let far = all.iter().max(); let max = far; f(max); report(\"ABC-V1\", \"in a type of ours\", Kelvin::from(300.0).radiated()); let v = measure().unwrap_or(f64::NAN);\n\
              macro_rules! m { ($a:expr) => { f($a) } }\n\
              while t < end { t += 1.0; } // not a limit: steers the run\n\
              // not a limit: skips the ends\n\
@@ -391,7 +392,7 @@ mod tests {
              conformance_register::report(\"ABC-V2\", \"count\", list.len() as f64);",
         );
         assert!(reports.problems.is_empty(), "{:?}", reports.problems);
-        assert_eq!(reports.calls.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["ABC-V1", "ABC-V1", "ABC-V1", "ABC-V1", "ABC-V2"]);
+        assert_eq!(reports.calls.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["ABC-V1", "ABC-V1", "ABC-V1", "ABC-V1", "ABC-V1", "ABC-V2"]);
         assert_eq!(keys("a.toml", "[[step]]\nat = 3\ntolerance = 2"), ["a.toml: the key tolerance is a limit, which belongs in the register"]);
     }
 }

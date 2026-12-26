@@ -30,7 +30,7 @@ Install [Rust](https://rustup.rs). It fetches the version in `rust-toolchain.tom
 ```
 cargo xtask verify --fast    # checks that take seconds
 cargo xtask verify           # every check a change must pass; paste the result into the pull request
-cargo xtask conform ORB-V3   # the acceptance tests of one check
+cargo xtask conform TST-01   # the acceptance tests of one check
 ```
 
 ## Working agreement
