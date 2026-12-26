@@ -121,7 +121,7 @@ How a plume looks and sounds, and one worked page of the first static firing to 
 
 <a id="groundnight-engine"></a>**Build the night engine firing** (`ground/night-engine`)
 
-One engine firing at night, as a live program that starts on the Mac mini in one step and records its 20-second clip there, with the frame rate shown (X-01). Brings small first versions of the crates between the simulation and the picture, just enough for one stand and one engine. It may add its own crates to xtask/src/table.rs and its libraries to docs/decisions, which otherwise belong to the test rules.
+One engine firing at night, as a live program that starts on the Mac mini in one step and records its 24-second clip there, with the frame rate shown (X-01). Brings small first versions of the crates between the simulation and the picture, just enough for one stand and one engine. It may add its own crates to xtask/src/table.rs and its libraries to docs/decisions, which otherwise belong to the test rules.
 
 - builder, picture, size L, goes on in the thread of [ground/workspace](#groundworkspace)
 - Starts after: [ground/workspace](#groundworkspace)
@@ -187,7 +187,7 @@ Document 13: every validation case and every published figure in one place, each
 
 <a id="groundmerge-job"></a>**Let machines guard the main branch** (`ground/merge-job`)
 
-The guard and the merge job on GitHub, and the nightly list of commits that touched protected files. Prebuilt libraries, so that a check does not compile Bevy again. Its test jobs get no secrets and a token that can only read, because they may run a stranger's code. First it finds out whether a Bevy build fits on GitHub's free 4-core machines, and whether GitHub's own merge queue, free for a public repository of an organization, would save us the job.
+The guard and the merge job on GitHub, and the nightly list of commits that touched protected files. Prebuilt libraries, so that a check does not compile Bevy again. Its test jobs get no secrets and a token that can only read, because they may run a stranger's code. Before its first workflow is merged, Puyang or it confirms that a stranger's pull request waits for approval before anything runs. First it finds out whether a Bevy build fits on GitHub's free 4-core machines, and whether GitHub's own merge queue, free for a public repository of an organization, would save us the job.
 
 - technical director, integration, size M
 - Starts after: [ground/test-rules](#groundtest-rules), [ground/open-source](#groundopen-source)
