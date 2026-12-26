@@ -141,6 +141,23 @@ ART-16 = { in = "docs/direction/scenes/night-engine-firing.md", words = "93c9d87
 ART-17 = { in = "docs/direction/scenes/night-engine-firing.md", words = "d118d6a3" }
 ART-18 = { in = "docs/direction/scenes/night-engine-firing.md", words = "dac6c80f" }
 ART-19 = { in = "docs/direction/scenes/night-engine-firing.md", words = "bafe8ebd" }
+ART-20 = { in = "docs/direction/10-art.md", words = "cd5bdd5d" }
+ART-21 = { in = "docs/direction/10-art.md", words = "729eb522" }
+ART-22 = { in = "docs/direction/10-art.md", words = "3534f00a" }
+ART-23 = { in = "docs/direction/10-art.md", words = "ed1373a9" }
+ART-24 = { in = "docs/direction/10-art.md", words = "bfe5b5ff" }
+ART-25 = { in = "docs/direction/10-art.md", words = "f19a0f8b" }
+ART-26 = { in = "docs/direction/10-art.md", words = "b99d0541" }
+ART-27 = { in = "docs/direction/10-art.md", words = "b4ec1bd0" }
+ART-28 = { in = "docs/direction/10-art.md", words = "7b7ab577" }
+ART-29 = { in = "docs/direction/10-art.md", words = "b57fe0f6" }
+ART-30 = { in = "docs/direction/10-art.md", words = "2e3500d3" }
+ART-31 = { in = "docs/direction/10-art.md", words = "74ab3a5d" }
+ART-32 = { in = "docs/direction/10-art.md", words = "da298aa5" }
+ART-33 = { in = "docs/direction/10-art.md", words = "8c024e49" }
+ART-34 = { in = "docs/direction/10-art.md", words = "de8eb957" }
+ART-35 = { in = "docs/direction/10-art.md", words = "79bfd2e3" }
+ART-36 = { in = "docs/direction/10-art.md", words = "dbd3b617" }
 AUD-01 = { in = "docs/direction/scenes/night-engine-firing.md", words = "cc8de2cb" }
 AUD-02 = { in = "docs/direction/scenes/night-engine-firing.md", words = "4e01ddd5" }
 AUD-03 = { in = "docs/direction/scenes/night-engine-firing.md", words = "e3d80f0d" }
@@ -152,6 +169,25 @@ AUD-08 = { in = "docs/direction/scenes/night-engine-firing.md", words = "62eac33
 AUD-09 = { in = "docs/direction/scenes/night-engine-firing.md", words = "16cb146d" }
 AUD-10 = { in = "docs/direction/scenes/night-engine-firing.md", words = "c29d5d6e" }
 AUD-11 = { in = "docs/direction/scenes/night-engine-firing.md", words = "39a7031d" }
+AUD-12 = { in = "docs/direction/20-audio.md", words = "7029df9c" }
+AUD-13 = { in = "docs/direction/20-audio.md", words = "cdb17a4f" }
+AUD-14 = { in = "docs/direction/20-audio.md", words = "cb979c7d" }
+AUD-15 = { in = "docs/direction/20-audio.md", words = "b3da66ba" }
+AUD-16 = { in = "docs/direction/20-audio.md", words = "ba2f14dc" }
+AUD-17 = { in = "docs/direction/20-audio.md", words = "c0a09921" }
+AUD-18 = { in = "docs/direction/20-audio.md", words = "12d440c4" }
+AUD-19 = { in = "docs/direction/20-audio.md", words = "b06a4e21" }
+AUD-20 = { in = "docs/direction/20-audio.md", words = "0baafc20" }
+AUD-21 = { in = "docs/direction/20-audio.md", words = "be7444d0" }
+AUD-22 = { in = "docs/direction/20-audio.md", words = "058bfcb5" }
+AUD-23 = { in = "docs/direction/20-audio.md", words = "5dde52e2" }
+AUD-24 = { in = "docs/direction/20-audio.md", words = "55f06313" }
+AUD-25 = { in = "docs/direction/20-audio.md", words = "ceb54f90" }
+AUD-26 = { in = "docs/direction/20-audio.md", words = "a96c0aa6" }
+AUD-27 = { in = "docs/direction/20-audio.md", words = "bdaa7958" }
+AUD-28 = { in = "docs/direction/20-audio.md", words = "d30038b6" }
+AUD-29 = { in = "docs/direction/20-audio.md", words = "512f71ae" }
+AUD-30 = { in = "docs/direction/20-audio.md", words = "c7a834fa" }
 CON-01 = { in = "docs/tech/06-content-and-assets.md", words = "34457dcd" }
 CON-02 = { in = "docs/tech/06-content-and-assets.md", words = "2222b5cf" }
 CON-03 = { in = "docs/tech/06-content-and-assets.md", words = "a55f604c" }
@@ -326,6 +362,28 @@ GNC-V9e = { in = "docs/simulation/05-attitude-guidance-navigation-communication.
 GNC-V9f = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Plan [20], 5%", words = "da62042b" }
 GNC-V9g = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "714 s [20], 2%", words = "9539b023" }
 GNC-V9h = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "2,080.9 m/s [20], 1%", words = "4a1e4292" }
+IFC-01 = { in = "docs/direction/30-interface.md", words = "28541f28" }
+IFC-02 = { in = "docs/direction/30-interface.md", words = "dfeb1541" }
+IFC-03 = { in = "docs/direction/30-interface.md", words = "6c2a3e5a" }
+IFC-04 = { in = "docs/direction/30-interface.md", words = "b4abb140" }
+IFC-05 = { in = "docs/direction/30-interface.md", words = "f67ac799" }
+IFC-06 = { in = "docs/direction/30-interface.md", words = "791e05a2" }
+IFC-07 = { in = "docs/direction/30-interface.md", words = "1e03ebeb" }
+IFC-08 = { in = "docs/direction/30-interface.md", words = "2efcaef6" }
+IFC-09 = { in = "docs/direction/30-interface.md", words = "8834b7f9" }
+IFC-10 = { in = "docs/direction/30-interface.md", words = "4cc41cc7" }
+IFC-11 = { in = "docs/direction/30-interface.md", words = "ef92a4fa" }
+IFC-12 = { in = "docs/direction/30-interface.md", words = "c2fb6d61" }
+IFC-13 = { in = "docs/direction/30-interface.md", words = "7c265e74" }
+IFC-14 = { in = "docs/direction/30-interface.md", words = "d3648e45" }
+IFC-15 = { in = "docs/direction/30-interface.md", words = "6c028da5" }
+IFC-16 = { in = "docs/direction/30-interface.md", words = "9f63eb32" }
+IFC-17 = { in = "docs/direction/30-interface.md", words = "10e629be" }
+IFC-18 = { in = "docs/direction/30-interface.md", words = "aa164591" }
+IFC-19 = { in = "docs/direction/30-interface.md", words = "1b112fb9" }
+IFC-20 = { in = "docs/direction/30-interface.md", words = "ce97abb1" }
+IFC-21 = { in = "docs/direction/30-interface.md", words = "11cfb217" }
+IFC-22 = { in = "docs/direction/30-interface.md", words = "ff2f14c6" }
 IND-V1 = { in = "docs/simulation/11-off-world-industry.md", limit = "0; 2", words = "a013dce1" }
 IND-V10 = { in = "docs/simulation/11-off-world-industry.md", limit = "10⁻⁶", words = "c1a401dd" }
 IND-V11 = { in = "docs/simulation/11-off-world-industry.md", limit = "10%; 10%; 5%", words = "ee78bf19" }
