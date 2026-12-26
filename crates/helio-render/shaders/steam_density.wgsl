@@ -74,7 +74,8 @@ fn billow_layer(q: vec3f, eddy: f32, blur: f32) -> f32 {
         let turned = vec3f(q.x * 0.8 - q.z * 0.6, q.y, q.z * 0.8 + q.x * 0.6) + 5.7;
         let large = textureSampleLevel(billows, linear_repeat, turned / (LARGE * TILE), log2(max(blur * texels / LARGE, 1.0)));
         let big = sizes * LARGE;
-        let c = pow(big / eddy, vec4f(SLOPE)) * smoothstep(vec4f(2.2 * eddy), vec4f(0.8 * eddy), big);
+        // Fades in from nothing, or its start would show as a seam through the cloud.
+        let c = smoothstep(2.0, 4.0, eddy) * pow(big / eddy, vec4f(SLOPE)) * smoothstep(vec4f(2.2 * eddy), vec4f(0.8 * eddy), big);
         sum += dot(large - MIDDLE, c);
         total += dot(c, c);
     }
