@@ -87,9 +87,9 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 | When this happens | Start |
 |---|---|
-| Now. The night engine is merged, the probe's tests are being written, and the campaign is finished but for Puyang's answers | The check of pictures without a graphics card, then the night engine's own tests in the same thread |
+| Now. The probe's tests, the check of pictures and the night engine's own tests are being written, and the campaign is finished but for Puyang's answers | The Bench document |
 | The probe's tests are merged | The probe and the console panel |
-| Another place is free | The Bench document, then the Record and Procedures documents |
+| Another place is free | The Record document, then the Procedures document, then teaching. The numbers for the Seat only when nothing for the Stand can start, because nobody needs them before the Stand is judged |
 | The night engine's tests pass, and its clip is recorded on the Mac mini | Ask Puyang to judge it |
 | The two changes that still follow from the test rules are merged | The merge job, in the same thread |
 
@@ -135,7 +135,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 ### Groundwork: 28 packages, about 26 allowances
 
-The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules and the night engine, whose thread stays open for repairs. Three packages are open: the probe's tests, the numbers for the Stand, and the campaign design, which waits for Puyang's answers. Only the crew document needs the campaign, and nothing before orbit and return does.
+The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, and the night engine, whose thread stays open for repairs. Three packages are open: the probe's tests, the check of pictures, and the campaign design, which waits for Puyang's answers. Only the crew document needs the campaign, and nothing before orbit and return does.
 
 Then, in this order:
 
