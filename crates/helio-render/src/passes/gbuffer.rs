@@ -34,7 +34,8 @@ impl GbufferPass {
         GbufferPass { pipeline }
     }
 
-    pub fn run(&self, encoder: &mut CommandEncoder, frame: &BindGroup, scene: &Scene, images: &GbufferImages) {
+    /// Draws the first `count` indices of the scene.
+    pub fn run(&self, encoder: &mut CommandEncoder, frame: &BindGroup, scene: &Scene, count: u32, images: &GbufferImages) {
         let color = |view| Some(RenderPassColorAttachment {
             view, depth_slice: None, resolve_target: None,
             ops: Operations { load: LoadOp::Clear(Color::TRANSPARENT), store: StoreOp::Store },
@@ -51,6 +52,6 @@ impl GbufferPass {
         });
         pass.set_pipeline(&self.pipeline);
         pass.set_bind_group(0, frame, &[]);
-        scene.draw(&mut pass);
+        scene.draw_first(&mut pass, count);
     }
 }

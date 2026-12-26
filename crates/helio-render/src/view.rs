@@ -59,9 +59,10 @@ impl Passes {
         }
     }
 
-    /// Draws everything that gives light or stands in its way, as seen by `frame`.
-    fn paint(&self, encoder: &mut CommandEncoder, frame: &BindGroup, scene: &Scene, on: &Canvas) {
-        self.gbuffer.run(encoder, frame, scene, &on.images);
+    /// Draws everything that gives light or stands in its way, as seen by `frame`: of the solid scene,
+    /// the first `count` indices.
+    fn paint(&self, encoder: &mut CommandEncoder, frame: &BindGroup, scene: &Scene, count: u32, on: &Canvas) {
+        self.gbuffer.run(encoder, frame, scene, count, &on.images);
         self.steam_march.run(encoder, frame, &on.steam, &self.steam_light);
         self.lighting.run(encoder, frame, &on.lighting, &self.steam_light.read, &on.lit);
         self.steam_march.composite_back(encoder, frame, &on.steam, &on.lit);
@@ -130,8 +131,8 @@ impl View {
         let [frame, mirrored] = frames;
         let turn = now.index as usize % 2;
         p.steam_light.run(gpu, encoder, frame, &mut p.steam, now);
-        p.paint(encoder, mirrored, scene, &self.mirror);
-        p.paint(encoder, frame, scene, &self.canvas);
+        p.paint(encoder, mirrored, scene, scene.reflected_count, &self.mirror);
+        p.paint(encoder, frame, scene, scene.index_count, &self.canvas);
         p.meter.run(encoder, frame, &self.meter, self.size);
         p.taa.run(encoder, frame, &self.taa, turn);
         p.glare.run(encoder, frame, &self.glare, turn);

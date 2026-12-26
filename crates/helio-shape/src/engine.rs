@@ -8,6 +8,9 @@ use crate::parts::dome;
 use crate::sweep::Section;
 use crate::vec::{Place, UP, V3, add, mix, scale, step, sub, unit};
 
+/// The engine is also seen from arm's length, so its curves are drawn finer, m.
+pub(crate) const CLOSE: f64 = 0.0012;
+
 /// Outer dimensions of one engine, m.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EngineShape {
@@ -63,7 +66,7 @@ impl EngineShape {
 }
 
 pub fn engine(m: &mut Mesh, exit: V3, e: &EngineShape) {
-    let mut part = Mesh::default();
+    let mut part = Mesh::with_tolerance(crate::engine::CLOSE);
     tube_wall(&mut part, e, true);
     tube_wall(&mut part, e, false);
     lip(&mut part, e);
@@ -77,7 +80,7 @@ pub fn engine(m: &mut Mesh, exit: V3, e: &EngineShape) {
 /// The wall of half-round tubes, seen from outside or from the hot side.
 fn tube_wall(m: &mut Mesh, e: &EngineShape, outside: bool) {
     let skin = if outside { MaterialId::NickelAlloy.of(1) } else { MaterialId::ScorchedSteel.of(2) };
-    let (rows, facets) = if outside { (52, 6) } else { (30, 3) };
+    let (rows, facets) = if outside { (38, 4) } else { (22, 2) };
     let top = e.top() - 0.01;
     let base = m.vertices.len() as u32;
     let columns = TUBES * (facets + 1);

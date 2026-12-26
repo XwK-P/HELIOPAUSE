@@ -19,7 +19,7 @@ pub const ALCOHOL_IN: V3 = [0.95, 2.1, -0.66];
 pub const EXHAUST: V3 = [1.45, -0.35, -1.25];
 
 pub fn feed(m: &mut Mesh, exit: V3, e: &EngineShape) {
-    let mut part = Mesh::default();
+    let mut part = Mesh::with_tolerance(crate::engine::CLOSE);
     pump(&mut part);
     supply(&mut part);
     oxygen_line(&mut part, e);
@@ -105,7 +105,7 @@ fn alcohol_line(m: &mut Mesh, e: &EngineShape) {
     let r = 0.044;
     let from = [SHAFT[0] + 0.40, SHAFT[1] - 0.05, SHAFT[2] + 0.16];
     let valve = [0.50, 0.36, -0.20];
-    m.tube(&bend(&[from, [0.50, 0.57, -0.36], [0.50, 0.50, -0.20], valve], 0.08, 8), r, 20, paint);
+    m.tube(&bend(&[from, [0.50, 0.61, -0.38], [0.50, 0.56, -0.20], valve], 0.10, 8), r, 20, paint);
     m.main_valve(valve, UP, [1.0, 0.0, 0.0], r, paint);
     let ring = e.skin(0.0) + 0.02;
     let end = [ring * 0.86, 0.05, -ring * 0.5];

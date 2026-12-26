@@ -8,20 +8,23 @@ use crate::parts::vessel;
 use crate::sweep::{Section, turn};
 use crate::vec::{Place, UP, V3};
 
+/// Parked well behind everything, m of tolerance.
+const FAR: f64 = 0.006;
+
 pub fn vehicles(m: &mut Mesh) {
     let park = |x: f64, z: f64, angle: f64| Place::turned([x, ground_height(x, z), z], angle);
-    let mut truck = Mesh::default();
+    let mut truck = Mesh::with_tolerance(FAR);
     cab(&mut truck, MaterialId::OlivePaint.of(1));
     flatbed(&mut truck);
     m.stamp(&truck, &park(-27.0, -24.0, 1.1), 900);
-    let mut tanker = Mesh::default();
+    let mut tanker = Mesh::with_tolerance(FAR);
     cab(&mut tanker, MaterialId::PaintedSteel.of(5));
     tank_trailer(&mut tanker);
     m.stamp(&tanker, &park(27.0, -30.0, -1.9), 920);
-    let mut van = Mesh::default();
+    let mut van = Mesh::with_tolerance(FAR);
     instrument_van(&mut van);
     m.stamp(&van, &park(-33.0, -13.5, 1.35), 940);
-    let mut pickup = Mesh::default();
+    let mut pickup = Mesh::with_tolerance(FAR);
     cab(&mut pickup, MaterialId::RustySteel.of(9));
     pickup_bed(&mut pickup);
     m.stamp(&pickup, &park(-87.0, 121.0, 0.9), 960);

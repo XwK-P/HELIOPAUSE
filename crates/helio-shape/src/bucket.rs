@@ -224,17 +224,17 @@ struct Wall {
 fn wall(m: &mut Mesh, w: &Wall) {
     let skin = MaterialId::Concrete.of(w.seed as u32);
     let long = w.x[1] - w.x[0];
-    let n = (long / 0.09) as u32;
+    let n = (long / 0.15) as u32;
     let x = |u: f64| w.x[0] + long * u;
     let top = |u: f64| w.top[0] + (w.top[1] - w.top[0]) * u - 0.5 * max(0.0, rough(x(u) * 0.9, 3.7, 3, w.seed + 5) - 0.6);
     let flip = |u: f64| if w.out > 0.0 { 1.0 - u } else { u };
     let inner = |u: f64, y: f64| [x(u), y, w.z + w.out * spall(x(u), y, w.seed)];
-    m.sheet(n, 16, skin, |u, v| {
+    m.sheet(n, 10, skin, |u, v| {
         let u = flip(u);
         inner(u, w.bottom + (top(u) - w.bottom) * v)
     });
     let outer = w.z + w.out * 0.4;
-    m.sheet(n, 4, skin, |u, v| {
+    m.sheet(n, 3, skin, |u, v| {
         let u = flip(u);
         mix(inner(u, top(u)), [x(u), top(u) - 0.015 * noise(x(u) * 3.0, 9.0, w.seed), outer], v)
     });
@@ -268,9 +268,14 @@ pub fn trench(m: &mut Mesh, l: &StandLayout) {
     let skin = MaterialId::Concrete.of(502);
     m.cuboid([PIT_X[0], -0.5, -PIT_HALF], [-1.6, 0.24, PIT_HALF], skin);
     // The floor falls toward a gutter along each side, then climbs out to the desert.
-    m.sheet(180, 44, MaterialId::Apron.of(503), |u, v| {
+    // Rows stand close together at the gutters and far apart between them.
+    let across = |v: f64| {
+        let s = 2.0 * v - 1.0;
+        s.signum() * (1.0 - helio_math::pow(1.0 - s.abs(), 1.6))
+    };
+    m.sheet(90, 24, MaterialId::Apron.of(503), |u, v| {
         let x = -1.6 + (PIT_X[1] + 1.6) * u;
-        let z = half * (1.0 - 2.0 * v);
+        let z = -half * across(v);
         let near = (half - z.abs()) / 0.18;
         let gutter = if (0.4..1.6).contains(&near) { 0.05 * sin((near - 0.4) / 1.2 * PI) } else { 0.0 };
         let climb = max(0.0, (x - end) / (PIT_X[1] - end));
@@ -291,11 +296,11 @@ fn block(m: &mut Mesh, l: &StandLayout) {
     let x = |u: f64| BLOCK_HALF * (2.0 * u - 1.0);
     let dent = |u: f64, y: f64| spall(x(u), y, 511) * 0.8 * (1.0 - 0.6 * (y / PLINTH));
     let edge = |u: f64| 0.05 * max(0.0, rough(x(u) * 1.5, 8.0, 3, 512) - 0.5);
-    m.sheet((wide / 0.09) as u32, 18, skin, |u, v| {
+    m.sheet((wide / 0.13) as u32, 13, skin, |u, v| {
         let y = l.trench_floor + (PLINTH - edge(u) - l.trench_floor) * v;
         [x(u), y, front - dent(u, y)]
     });
-    m.sheet((wide / 0.09) as u32, 3, skin, |u, v| {
+    m.sheet((wide / 0.13) as u32, 2, skin, |u, v| {
         let y = PLINTH - edge(u);
         mix([x(u), y, front - dent(u, y)], [x(u), PLINTH, front - 0.4], v)
     });

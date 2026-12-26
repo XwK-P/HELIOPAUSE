@@ -14,6 +14,7 @@ mod layout;
 mod mesh;
 mod parts;
 mod piping;
+mod reflected;
 mod rigging;
 mod site;
 mod stand;

@@ -119,7 +119,9 @@ fn normals_agree_with_winding() {
 fn the_scene_fits_its_budget() {
     let n = scene().triangles();
     println!("{n} triangles, {} vertices", scene().vertices.len());
-    assert!((300_000..1_500_000).contains(&n), "{n} triangles");
+    assert!((300_000..450_000).contains(&n), "{n} triangles");
+    let reflected = scene().reflected as usize / 3;
+    assert!((20_000..80_000).contains(&reflected), "{reflected} of them drawn in reflections");
 }
 
 #[test]

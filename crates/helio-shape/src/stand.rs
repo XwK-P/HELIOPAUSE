@@ -13,22 +13,39 @@ use crate::{bucket, decks, desert, engine, feed, piping, rigging, site, tanks, t
 /// Everything solid on the site, and its lamps.
 pub fn build_scene(l: &StandLayout, e: &EngineShape) -> (Mesh, Vec<LampSpec>) {
     let mut m = Mesh::default();
-    engine::engine(&mut m, l.nozzle_exit, e);
-    feed::feed(&mut m, l.nozzle_exit, e);
-    engine::stiff_arms(&mut m, l.nozzle_exit, e, [[-tower::GIRDER, 7.4, -1.9], [tower::GIRDER, 7.4, -1.9]], l.deck - 0.67);
-    tower::tower(&mut m, l);
-    decks::decks(&mut m, l);
-    rigging::rigging(&mut m, l);
-    tanks::tanks(&mut m, l);
-    piping::piping(&mut m, l);
-    bucket::bucket(&mut m, l);
-    bucket::trench(&mut m, l);
-    site::site(&mut m, l);
-    let lamps = lamps(&mut m, l);
-    buildings(&mut m, l);
-    vehicles::vehicles(&mut m);
-    desert::desert(&mut m, l.bunker_eye);
-    (m, lamps)
+    let mut lit = vec![];
+    for (_, tolerance, part) in parts(l, e) {
+        m.tolerance = tolerance;
+        part(&mut m, &mut lit);
+    }
+    m.put_reflected_first();
+    (m, lit)
+}
+
+type Part<'a> = Box<dyn Fn(&mut Mesh, &mut Vec<LampSpec>) + 'a>;
+
+/// Every part of the site, and how far its facets may lie from the true shape, m: a third of a pixel
+/// from 60 m through the longest lens that the scene is judged with, and more for what is farther away.
+fn parts<'a>(l: &'a StandLayout, e: &'a EngineShape) -> Vec<(&'static str, f64, Part<'a>)> {
+    const NEAR: f64 = 0.003;
+    const FAR: f64 = 0.007;
+    vec![
+        ("engine", NEAR, Box::new(|m, _| engine::engine(m, l.nozzle_exit, e))),
+        ("feed", NEAR, Box::new(|m, _| feed::feed(m, l.nozzle_exit, e))),
+        ("stiff arms", NEAR, Box::new(|m, _| engine::stiff_arms(m, l.nozzle_exit, e, [[-tower::GIRDER, 7.4, -1.9], [tower::GIRDER, 7.4, -1.9]], l.deck - 0.67))),
+        ("tower", NEAR, Box::new(|m, _| tower::tower(m, l))),
+        ("decks", NEAR, Box::new(|m, _| decks::decks(m, l))),
+        ("rigging", NEAR, Box::new(|m, _| rigging::rigging(m, l))),
+        ("tanks", NEAR, Box::new(|m, _| tanks::tanks(m, l))),
+        ("piping", NEAR, Box::new(|m, _| piping::piping(m, l))),
+        ("bucket", NEAR, Box::new(|m, _| bucket::bucket(m, l))),
+        ("trench", NEAR, Box::new(|m, _| bucket::trench(m, l))),
+        ("site", NEAR, Box::new(|m, _| site::site(m, l))),
+        ("lamps", NEAR, Box::new(|m, lit| *lit = lamps(m, l))),
+        ("buildings", FAR, Box::new(|m, _| buildings(m, l))),
+        ("vehicles", FAR, Box::new(|m, _| vehicles::vehicles(m))),
+        ("desert", FAR, Box::new(|m, _| desert::desert(m, l.bunker_eye))),
+    ]
 }
 
 /// A few small incandescent lamps, 20 to 50 lux where people work, and one red lamp on top.
@@ -79,4 +96,26 @@ fn lamps(m: &mut Mesh, l: &StandLayout) -> Vec<LampSpec> {
     m.rod(mast, step(mast, UP, 1.25), 0.025, 8, steel);
     m.marker_light(step(mast, UP, 1.25), UP, 0.055, MaterialId::RedMarker.of(3));
     lamps
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Where the triangles go: `cargo test -p helio-shape where_the -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "prints a table, checks nothing"]
+    fn where_the_triangles_go() {
+        let e = EngineShape { throat_radius: 0.108, exit_radius: 0.205, chamber_radius: 0.17, chamber_length: 0.42, nozzle_length: 0.42 };
+        let mut m = Mesh::default();
+        for (name, tolerance, part) in parts(&StandLayout::default(), &e) {
+            let before = m.triangles();
+            m.tolerance = tolerance;
+            part(&mut m, &mut vec![]);
+            println!("{name:12} {:7}", m.triangles() - before);
+        }
+        println!("{:12} {:7}", "all", m.triangles());
+        m.put_reflected_first();
+        println!("{:12} {:7}", "reflected", m.reflected / 3);
+    }
 }

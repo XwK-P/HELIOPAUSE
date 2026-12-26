@@ -98,6 +98,10 @@ impl Mesh {
 
     /// Like `tube`, with a radius that depends on how far along the path (0 to 1) it is.
     pub fn taper(&mut self, path: &[V3], radius: impl Fn(f64) -> f64, sides: u32, skin: Skin) {
+        let whole = (path.len() - 1) as f64;
+        let all: Vec<(V3, f64)> = path.iter().enumerate().map(|(i, p)| (*p, radius(i as f64 / whole))).collect();
+        let sides = self.sides(all.iter().map(|p| p.1).fold(1e-6, f64::max), sides);
+        let (path, radii): (Vec<V3>, Vec<f64>) = thinned(&all, self.tolerance).into_iter().unzip();
         let n = path.len();
         let mut side = sides_of(unit(sub(path[1], path[0]))).0;
         let mut along = 0.0;
@@ -109,7 +113,7 @@ impl Mesh {
             if i > 0 {
                 along += length(sub(path[i], path[i - 1]));
             }
-            let r = radius(i as f64 / (n - 1) as f64);
+            let r = radii[i];
             for k in 0..=sides {
                 let t = f64::from(k % sides) / f64::from(sides) * 2.0 * PI;
                 let radial = add(scale(side, cos(t)), scale(up, sin(t)));
@@ -123,7 +127,9 @@ impl Mesh {
                 self.indices.extend([a, a + 1, a + ring + 1, a, a + ring + 1, a + ring]);
             }
         }
-        for (end, inward) in [(0, 1), (n - 1, n - 2)] {
+        // Nobody sees the ends of a wire.
+        let ends = if self.resolves(2.0 * radii[0].max(radii[n - 1])) { &[(0, 1), (n - 1, n - 2)][..] } else { &[] };
+        for &(end, inward) in ends {
             self.cap(base + end as u32 * ring, sides, unit(sub(path[end], path[inward])), end > 0, skin);
         }
     }
@@ -149,12 +155,33 @@ impl Mesh {
     #[allow(clippy::too_many_arguments)]
     pub fn ring(&mut self, center: V3, axis: V3, radius: f64, thick: f64, steps: u32, sides: u32, skin: Skin) {
         let place = Place::along(center, axis);
+        let (steps, sides) = (self.sides(radius + thick, steps).max(6), self.sides(thick, sides));
         self.sheet(steps, sides, skin, |u, v| {
             let (a, b) = (turn(u), turn(v));
             let r = radius + thick * cos(b);
             place.point([r * cos(a), thick * sin(b), -r * sin(a)])
         });
     }
+}
+
+/// Leaves out the points of a path of (center, radius) that lie on the line between the others.
+fn thinned(path: &[(V3, f64)], tolerance: f64) -> Vec<(V3, f64)> {
+    let last = path.len() - 1;
+    let ((a, ra), (b, rb)) = (path[0], path[last]);
+    let chord = sub(b, a);
+    let size = dot(chord, chord);
+    let off = |(p, r): (V3, f64)| {
+        let t = if size > 1e-12 { (dot(sub(p, a), chord) / size).clamp(0.0, 1.0) } else { 0.0 };
+        length(sub(p, mix(a, b, t))) + (r - ra - (rb - ra) * t).abs()
+    };
+    let farthest = (1..last).map(|i| (i, off(path[i]))).fold((0, 0.0), |m, x| if x.1 > m.1 { x } else { m });
+    if farthest.1 <= tolerance {
+        return vec![path[0], path[last]];
+    }
+    let mut out = thinned(&path[..=farthest.0], tolerance);
+    out.pop();
+    out.extend(thinned(&path[farthest.0..], tolerance));
+    out
 }
 
 fn angle_between(a: V3, b: V3) -> f64 {
