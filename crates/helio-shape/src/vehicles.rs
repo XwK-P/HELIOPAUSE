@@ -24,7 +24,7 @@ pub fn vehicles(m: &mut Mesh) {
     let mut pickup = Mesh::default();
     cab(&mut pickup, MaterialId::RustySteel.of(9));
     pickup_bed(&mut pickup);
-    m.stamp(&pickup, &park(-62.0, 118.0, 0.5), 960);
+    m.stamp(&pickup, &park(-87.0, 121.0, 0.9), 960);
 }
 
 fn wheel(m: &mut Mesh, at: V3, radius: f64, width: f64) {

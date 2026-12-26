@@ -27,6 +27,30 @@ pub fn piping(m: &mut Mesh, l: &StandLayout) {
     boxes(m, l, &mut dice);
     headers(m, l, &mut dice);
     loose_wires(m, &mut dice);
+    cladding(m, l, &mut dice);
+}
+
+/// Corrugated iron nailed to the back of the frame against the wind. Some sheets are gone.
+fn cladding(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
+    let wide = 0.76;
+    let n = (2.0 * l.tower_half / wide) as u32;
+    for row in 0..3 {
+        for i in 0..n {
+            if dice.roll() < [0.12, 0.45, 0.62][row] {
+                continue;
+            }
+            let material = [MaterialId::Galvanized, MaterialId::RustySteel, MaterialId::Galvanized, MaterialId::Primer][dice.pick(4) as usize];
+            let (x0, y0) = (-l.tower_half + wide * f64::from(i), 1.75 + 2.35 * row as f64 + dice.between(-0.06, 0.06));
+            let (tilt, z) = (dice.between(-0.012, 0.012), REAR + 0.19 + dice.between(0.0, 0.015));
+            m.sheet(80, 1, material.of(dice.seed()), |u, v| {
+                let (x, y) = (wide * 1.06 * u, 2.4 * v);
+                [x0 + x + tilt * y, y0 + y - tilt * x, z + 0.011 * helio_math::sin(u * 20.0 * helio_math::PI)]
+            });
+        }
+    }
+    for y in [2.3, 3.4, 4.6, 5.8, 7.0, 8.2] {
+        m.beam([-l.tower_half, y, REAR + 0.14], [l.tower_half, y, REAR + 0.14], Section::Angle(0.06, 0.06), UP, MaterialId::RustySteel.of(dice.seed()));
+    }
 }
 
 fn pipe_skin(dice: &mut Dice) -> Skin {
@@ -137,6 +161,8 @@ fn boxes(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
             m.pipe(&[[cx, y - 0.5 * h, z], [cx, y - 0.5 * h - 0.25, z - 0.04], [cx + dice.between(-0.4, 0.4), y - 0.5 * h - 0.6, FRONT + 0.1]], 0.011, 0.08, 7, MaterialId::Galvanized.of(dice.seed()));
         }
     }
+    // Seen past the jet from both sides, so the fire itself lights it.
+    m.sign([-0.18, 6.52, FRONT + 0.34], TOWARD, &["ENGINE", "SN 001"], 0.125, MaterialId::WhitePaint.of(619), MaterialId::Rubber);
     m.sign([1.95, 7.95, FRONT + 0.30], TOWARD, &["LIQUID OXYGEN", "NO OIL"], 0.075, MaterialId::WhitePaint.of(620), MaterialId::RedPaint);
     m.sign([-1.55, 3.15, FRONT + 0.32], TOWARD, &["DANGER", "KEEP CLEAR"], 0.085, MaterialId::RedPaint.of(621), MaterialId::WhitePaint);
     m.sign([2.62, 4.52, FRONT + 0.30], TOWARD, &["440 V"], 0.08, MaterialId::SafetyPaint.of(622), MaterialId::Rubber);

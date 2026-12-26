@@ -315,8 +315,18 @@ fn block(m: &mut Mesh, l: &StandLayout) {
         let y = 0.25 + 0.27 * f64::from(i);
         m.pipe(&[[-4.2, y, front - 0.05], [-4.2, y, front + 0.12], [-3.85, y, front + 0.12], [-3.85, y, front - 0.05]], 0.010, 0.03, 6, iron);
     }
-    let place = Place::new([3.3, 0.95, front + 0.004]);
-    m.stencil(&place, "NO 1", 0.42, MaterialId::WhitePaint.of(514));
+    let paint = MaterialId::WhitePaint.of(514);
+    m.stencil(&Place::new([3.05, 1.12, front + 0.006]), "TEST STAND", 0.27, paint);
+    m.stencil(&Place::new([3.05, 0.62, front + 0.006]), "1", 0.42, paint);
+    // Drains with their long stains, and a conduit that somebody added later.
+    for x in [-3.3, 1.75, 4.3] {
+        m.rod([x, 0.72, front - 0.05], [x, 0.70, front + 0.10], 0.045, 14, iron);
+        m.rod([x, 0.70, front + 0.1005], [x, 0.70, front + 0.102], 0.036, 12, MaterialId::Rubber.of(516));
+    }
+    m.pipe(&[[1.35, PLINTH + 0.1, front + 0.03], [1.35, 0.30, front + 0.03], [4.55, 0.22, front + 0.03], [4.55, PLINTH + 0.1, front + 0.03]], 0.017, 0.12, 8, MaterialId::Galvanized.of(515));
+    for x in [2.0, 2.9, 3.8] {
+        m.clamp([x, 0.284 - 0.025 * (x - 1.35), front + 0.03], [1.0, 0.0, 0.0], [0.0, 0.0, -1.0], 0.017, MaterialId::Galvanized.of(517));
+    }
 }
 
 #[cfg(test)]
