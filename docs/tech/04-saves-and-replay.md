@@ -45,7 +45,6 @@ These sit in the per-user application data folder, not in Documents, where a syn
 | `event`, `event_cause`, `flight`, `trace` | History: events and their causes, a row per flight, each Call and lifted guard, the predicted trace and band shown at each gate, thinned telemetry and past trajectories |
 | `flight_job` | Record, timeline and one kept state per delegated flight in progress; results waiting for launch |
 | `recording` | Recordings (section 10) and the evidence of Inquiries |
-| `note` | What a player's looking leaves behind, which no rule reads: pins, and a trace found outside its band when a table-flown flight was opened ([02](02-simulation-runtime.md), section 11). Not in the World or its hash. A rewind deletes notes on the time it undoes |
 | `definition`, `pack` | By hash: text of everything built or run, compiled Procedures, certified tables. Content packs in use |
 
 Anything a rule reads is in the World. That includes the four campaign Rules (Permanence, hardware surprises, navigation errors, pace). Changing one is a logged command, so a rewind or a replay brings back the Rules in force at that moment. Of the game's Record, that is Heritage (with Envelopes and certifications), the Atlas, and which Inquiries are open. The Chronicle is history, which leaves the World through one call:
