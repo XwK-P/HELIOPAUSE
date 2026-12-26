@@ -79,7 +79,7 @@ fn turned_exhaust(p: vec3f) -> Fire {
     let tint = mix(vec3f(1.95, 0.60, 0.03), vec3f(1.45, 0.88, 0.26), smoothstep(0.1, 0.9, hot));
     return Fire(tint * (TURNED_GLOW * level * hot * (0.25 + hot)), 0.25 * body * heat);
 }
-const TURNED_GLOW: f32 = 2.6e5;
+const TURNED_GLOW: f32 = 6.5e5;
 
 fn fire(p: vec3f) -> Fire {
     let j = free_jet(p);

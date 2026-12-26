@@ -22,6 +22,9 @@ const AFTERBURN_SHARE: f64 = 0.4;
 const RECOVERY_LOSS: f64 = 0.25;
 /// Below this share of rated pressure the nozzle no longer runs supersonic and a slow flame comes out.
 const SLOW_FLAME: f64 = 0.14;
+/// Ratio of heat capacities once the gas is in the open. It crosses a diamond too fast for its chemistry
+/// to keep up, so it heats and cools more than it did in the nozzle.
+const FROZEN_GAMMA: f64 = 1.21;
 const AIR_HEAT_CAPACITY: f64 = 1150.0;
 
 pub struct JetTable {
@@ -101,7 +104,8 @@ struct Field {
 
 impl Field {
     fn new(rated: &Plume, chamber: f64, length: f64) -> Field {
-        let jet = Plume { exit_pressure: rated.exit_pressure * chamber, ..*rated };
+        let mach = rated.exit_mach * (rated.gamma / FROZEN_GAMMA).sqrt();
+        let jet = Plume { exit_pressure: rated.exit_pressure * chamber, exit_mach: mach, gamma: FROZEN_GAMMA, ..*rated };
         // A nozzle far below its design pressure lets go of its wall, and the jet leaves narrower.
         let hold = (jet.exit_pressure / (0.4 * jet.ambient_pressure)).min(1.0);
         let jet = Plume { separation_radius: jet.exit_radius * (0.55 + 0.45 * hold), ..jet };

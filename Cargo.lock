@@ -277,6 +277,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "helio-audio"
+version = "0.1.0"
+dependencies = [
+ "helio-math",
+ "helio-packets",
+ "helio-seen",
+ "helio-time",
+]
+
+[[package]]
 name = "helio-command"
 version = "0.1.0"
 dependencies = [

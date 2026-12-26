@@ -13,7 +13,7 @@ use crate::gpu::{Bind, Gpu, HDR, half_float};
 /// Mirrors `JET_TABLE_SCALE` in shaders/plume.wgsl.
 const TABLE_SCALE: f32 = 1024.0;
 /// Mirrors `TURNED_GLOW` in shaders/plume.wgsl.
-const TURNED_GLOW: f32 = 2.6e5;
+const TURNED_GLOW: f32 = 6.5e5;
 
 pub struct PlumePass {
     table: TextureView,

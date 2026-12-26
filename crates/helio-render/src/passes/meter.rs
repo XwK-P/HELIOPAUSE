@@ -110,7 +110,7 @@ fn settled(histogram: &[u32]) -> Option<f32> {
         level(BINS as f32)
     };
     let mean_log = histogram.iter().enumerate().map(|(i, n)| i as f32 * *n as f32).sum::<f32>() / total as f32;
-    let candidates = [0.16 / level(mean_log), 0.55 / share(0.93), 5.0 / share(0.995), BRIGHTEST_EXPOSURE];
+    let candidates = [0.16 / level(mean_log), 0.75 / share(0.93), 14.0 / share(0.995), BRIGHTEST_EXPOSURE];
     Some(candidates.into_iter().fold(f32::MAX, f32::min))
 }
 
