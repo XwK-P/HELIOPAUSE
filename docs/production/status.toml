@@ -44,6 +44,11 @@ branch = "claude/project-thread-0tirme"
 since = 2026-12-26
 
 [[running]]
+id = "ground/picture-checks"  # ground/night-engine-tests follows in the same thread and on the same branch
+branch = "claude/project-thread-dq0xm5"
+since = 2026-12-26
+
+[[running]]
 id = "ground/doc-bench"
 branch = "claude/project-thread-5k1peb"
 since = 2026-12-26
