@@ -54,6 +54,15 @@ impl SceneSender {
     }
 }
 
+/// How many numbers describe one frame.
+pub const SCENE_VALUES: usize = CUE_VALUES;
+
+/// The same frame as plain numbers, for an audio thread that shares no memory with the game, as in
+/// a browser. The other end is [`crate::Synth::set_scene_values`].
+pub fn scene_values(seen: &Seen, listener: &Listener, range: Range, dt_until_next: f64) -> [f32; SCENE_VALUES] {
+    Cue::new(seen, listener, range, dt_until_next).to_array()
+}
+
 impl SceneReceiver {
     pub(crate) fn next(&mut self) -> Option<Cue> {
         let read = self.ring.read.load(Ordering::Relaxed);

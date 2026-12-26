@@ -8,6 +8,7 @@ mod blue_noise;
 pub mod frame;
 pub mod gpu;
 pub mod passes;
+pub mod profile;
 pub mod scene;
 mod shaders;
 mod trace;
@@ -25,6 +26,7 @@ use gpu::{Bind, Gpu};
 use passes::meter::Adaptation;
 use passes::plume::FIRE_DIAL;
 use passes::steam::SteamQuality;
+use profile::Profiler;
 use scene::{Scene, v3};
 use view::{Passes, View};
 
@@ -50,9 +52,13 @@ pub struct Quality {
 
 impl Quality {
     pub const MINIMUM: Quality = Quality { shadow_resolution: 512, steam: SteamQuality::MINIMUM };
+    pub const RECOMMENDED: Quality = Quality { shadow_resolution: 1024, steam: SteamQuality::RECOMMENDED };
     /// For checks on a machine without a graphics card.
     pub const CHECK: Quality = Quality { shadow_resolution: 256, steam: SteamQuality::CHECK };
 }
+
+/// The choices for players, by name.
+pub const QUALITIES: [(&str, Quality); 2] = [("Minimum", Quality::MINIMUM), ("Recommended", Quality::RECOMMENDED)];
 
 /// What stands on the site and never changes.
 #[derive(Clone, Copy, Debug)]
@@ -103,6 +109,18 @@ impl Renderer {
         Renderer { exposure: Exposure::Eye(0.0), gpu, scene, frame, frame_buffer, frame_group, mirror_buffer, mirror_group, passes, view, eye: Adaptation::default() }
     }
 
+    /// Times each group of passes on the graphics card, or stops doing so.
+    pub fn profile(&mut self, on: bool) {
+        if on != self.passes.profiler.is_some() {
+            self.passes.profiler = if on { Profiler::new(&self.gpu) } else { None };
+        }
+    }
+
+    /// There while profiling, if this graphics card can.
+    pub fn profiler(&mut self) -> Option<&mut Profiler> {
+        self.passes.profiler.as_mut()
+    }
+
     pub fn resize(&mut self, size: [u32; 2]) {
         if size != self.view.size {
             self.view = View::new(&self.gpu, &self.passes, size);
@@ -114,7 +132,9 @@ impl Renderer {
     /// The commands recorded by the last `draw` must have been submitted.
     pub fn advance(&mut self, seen: &Seen, dt: f32) {
         self.passes.meter.collect();
+        self.passes.stamp(&self.gpu, |clock, encoder| clock.begin(encoder));
         self.passes.steam.advance(&self.gpu, seen, dt);
+        self.passes.stamp(&self.gpu, |clock, encoder| clock.mark(encoder, "steam air"));
         let f = &mut self.frame;
         f.time = seen.time.seconds() as f32;
         f.dt = dt;

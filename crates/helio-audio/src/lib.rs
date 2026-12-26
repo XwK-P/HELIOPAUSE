@@ -28,5 +28,5 @@ mod voice;
 mod water;
 
 pub use cue::{Listener, Range};
-pub use link::{SceneReceiver, SceneSender, scene_link};
+pub use link::{SCENE_VALUES, SceneReceiver, SceneSender, scene_link, scene_values};
 pub use synth::Synth;

@@ -1,7 +1,7 @@
 use helio_seen::Seen;
 
 use crate::acoustics::Place;
-use crate::cue::{Cue, Listener, Range};
+use crate::cue::{CUE_VALUES, Cue, Listener, Range};
 use crate::dsp::{Stereo, TICK};
 use crate::ear::Ear;
 use crate::link::SceneReceiver;
@@ -57,6 +57,11 @@ impl Synth {
         while let Some(cue) = link.next() {
             self.timeline.push(cue);
         }
+    }
+
+    /// Takes over one frame made by [`crate::scene_values`].
+    pub fn set_scene_values(&mut self, values: [f32; CUE_VALUES]) {
+        self.timeline.push(Cue::from_array(values));
     }
 
     /// Fills `out` with interleaved left and right samples between -0.9 and 0.9.

@@ -16,6 +16,7 @@ use crate::passes::steam_light::SteamLight;
 use crate::passes::steam_march::{SteamImages, SteamMarch};
 use crate::passes::taa::{TaaImages, TaaPass};
 use crate::frame::FrameUniform;
+use crate::profile::Profiler;
 use crate::scene::Scene;
 use crate::{Quality, Site};
 
@@ -32,6 +33,7 @@ pub struct Passes {
     glare: GlarePass,
     pub meter: MeterPass,
     output: OutputPass,
+    pub profiler: Option<Profiler>,
 }
 
 impl Passes {
@@ -56,18 +58,39 @@ impl Passes {
             bounce,
             steam,
             steam_light,
+            profiler: None,
+        }
+    }
+
+    /// The work since the last mark goes under this name in a benchmark. The mirror's goes under the same names.
+    fn mark(&mut self, encoder: &mut CommandEncoder, name: &'static str) {
+        if let Some(profiler) = &mut self.profiler {
+            profiler.mark(encoder, name);
+        }
+    }
+
+    /// Reads the graphics card's clock between two pieces of work that are handed over by themselves.
+    pub fn stamp(&mut self, gpu: &Gpu, stamp: impl FnOnce(&mut Profiler, &mut CommandEncoder)) {
+        if let Some(profiler) = &mut self.profiler {
+            let mut encoder = gpu.device.create_command_encoder(&CommandEncoderDescriptor { label: Some("clock") });
+            stamp(profiler, &mut encoder);
+            gpu.queue.submit([encoder.finish()]);
         }
     }
 
     /// Draws everything that gives light or stands in its way, as seen by `frame`: of the solid scene,
     /// the first `count` indices.
-    fn paint(&self, encoder: &mut CommandEncoder, frame: &BindGroup, scene: &Scene, count: u32, on: &Canvas) {
+    fn paint(&mut self, encoder: &mut CommandEncoder, frame: &BindGroup, scene: &Scene, count: u32, on: &Canvas) {
         self.gbuffer.run(encoder, frame, scene, count, &on.images);
+        self.mark(encoder, "solids");
         self.steam_march.run(encoder, frame, &on.steam, &self.steam_light);
+        self.mark(encoder, "steam");
         self.lighting.run(encoder, frame, &on.lighting, &self.steam_light.read, &on.lit);
+        self.mark(encoder, "surfaces");
         self.steam_march.composite_back(encoder, frame, &on.steam, &on.lit);
         self.plume.run(encoder, frame, &on.plume, &on.lit);
         self.steam_march.composite_front(encoder, frame, &on.steam, &on.lit);
+        self.mark(encoder, "jet");
     }
 }
 
@@ -131,11 +154,14 @@ impl View {
         let [frame, mirrored] = frames;
         let turn = now.index as usize % 2;
         p.steam_light.run(gpu, encoder, frame, &mut p.steam, now);
+        p.mark(encoder, "steam light");
         p.paint(encoder, mirrored, scene, scene.reflected_count, &self.mirror);
         p.paint(encoder, frame, scene, scene.index_count, &self.canvas);
         p.meter.run(encoder, frame, &self.meter, self.size);
         p.taa.run(encoder, frame, &self.taa, turn);
+        p.mark(encoder, "averaging");
         p.glare.run(encoder, frame, &self.glare, turn);
         p.output.run(encoder, frame, &self.output[turn], target);
+        p.mark(encoder, "lens");
     }
 }

@@ -21,6 +21,13 @@ pub struct EngineShape {
     pub nozzle_length: f64,
 }
 
+/// The engine on the night stand.
+impl Default for EngineShape {
+    fn default() -> EngineShape {
+        EngineShape { throat_radius: 0.120, exit_radius: 0.240, chamber_radius: 0.21, chamber_length: 0.45, nozzle_length: 0.46 }
+    }
+}
+
 /// Length of the narrowing part between chamber and throat.
 const NECK: f64 = 0.12;
 const TUBES: u32 = 64;

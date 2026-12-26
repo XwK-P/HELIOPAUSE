@@ -1,0 +1,28 @@
+[package]
+name = "helio-game"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "heliopause"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy.workspace = true
+cpal.workspace = true
+glam.workspace = true
+helio-audio.workspace = true
+helio-packets.workspace = true
+helio-render.workspace = true
+helio-seen.workspace = true
+helio-session.workspace = true
+helio-shape.workspace = true
+helio-ui.workspace = true
+png.workspace = true
+wgpu.workspace = true

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HELIOPAUSE: the first engine test</title>
+<meta name="claude:search" content="HELIOPAUSE night rocket engine test, playable in a browser with WebGPU">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="picture" aria-label="A rocket engine on its test stand at night"></canvas>
+<div id="slit" hidden></div>
+<div id="veil"></div>
+
+<div id="message" role="status">HELIOPAUSE<small>Building the test stand</small></div>
+
+<main id="interface" hidden>
+  <header id="title"><h1>HELIOPAUSE</h1><p>The first engine test</p></header>
+
+  <button id="rate" class="plain" title="F3"></button>
+
+  <nav id="choices" class="panel fleeting" aria-label="Choices">
+    <button id="take">Play the take <kbd>T</kbd></button>
+    <button id="take-far">Play it from 1000 m</button>
+    <button id="benchmark">Run benchmark</button>
+    <button id="quality"></button>
+    <button id="height"></button>
+    <button id="sound">Sound: on <kbd>M</kbd></button>
+    <button id="full">Full screen <kbd>F</kbd></button>
+    <button id="hide">Clean picture <kbd>H</kbd></button>
+  </nav>
+
+  <nav id="cameras" class="panel fleeting" aria-label="Cameras"></nav>
+
+  <section id="strip" class="panel" aria-label="Chamber pressure">
+    <div class="ends"><span id="pressure"></span><span id="clock"></span></div>
+    <div id="trace"><canvas width="1120" height="208"></canvas></div>
+    <div class="ends" id="dials"><span></span><span></span><span></span></div>
+    <p class="legend">dashed: expected &nbsp; hatched: its spread &nbsp; solid: measured</p>
+  </section>
+
+  <section id="commit">
+    <button id="switch" aria-describedby="prompt"><i class="slot"></i><i class="lever"></i><b class="guard"></b></button>
+    <p id="prompt"></p>
+  </section>
+</main>
+
+<div id="caption" aria-live="polite" hidden><span id="speaker"></span><span id="line"></span></div>
+
+<dialog id="card" aria-label="Benchmark">
+  <p class="quiet">Benchmark</p>
+  <p id="verdict"></p>
+  <p id="average"></p>
+  <p id="low"></p>
+  <p id="goals" class="quiet"></p>
+  <p id="slowest" class="quiet"></p>
+  <div><button id="copy">Copy the full result</button><button id="close">Close</button></div>
+  <textarea id="full-result" readonly hidden aria-label="Full result"></textarea>
+</dialog>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

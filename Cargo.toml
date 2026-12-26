@@ -17,11 +17,21 @@ libm = "=0.2.16"
 wgpu = { version = "=30.0.2", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal", "dx12", "webgpu"] }
 pollster = "=1.0.3"
 png = "=0.18.1"
+# Window, input, interface and nothing else: our own renderer draws the picture.
+bevy = { version = "=0.20.1", default-features = false, features = ["std", "async_executor", "multi_threaded", "bevy_log", "bevy_asset", "bevy_winit", "x11", "keyboard", "mouse", "bevy_render", "bevy_core_pipeline", "bevy_ui", "bevy_ui_render"] }
+# The computer's speakers.
+cpal = "=0.18.2"
+# The browser version. The three are released together and must match each other and wasm-bindgen-cli.
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "=0.4.80"
+web-sys = { version = "=0.3.107", features = ["HtmlCanvasElement"] }
 serde_json = "=1.0.154"
 
 helio = { path = "crates/helio" }
+helio-audio = { path = "crates/helio-audio" }
 helio-command = { path = "crates/helio-command" }
 helio-core = { path = "crates/helio-core" }
+helio-driver = { path = "crates/helio-driver" }
 helio-ephemeris = { path = "crates/helio-ephemeris" }
 helio-frames = { path = "crates/helio-frames" }
 helio-math = { path = "crates/helio-math" }
@@ -30,8 +40,10 @@ helio-render = { path = "crates/helio-render" }
 helio-render-plume = { path = "crates/helio-render-plume" }
 helio-sched = { path = "crates/helio-sched" }
 helio-seen = { path = "crates/helio-seen" }
+helio-session = { path = "crates/helio-session" }
 helio-shape = { path = "crates/helio-shape" }
 helio-time = { path = "crates/helio-time" }
+helio-ui = { path = "crates/helio-ui" }
 helio-ui-console = { path = "crates/helio-ui-console" }
 helio-units = { path = "crates/helio-units" }
 helio-view = { path = "crates/helio-view" }
@@ -53,6 +65,21 @@ debug = "line-tables-only"
 lto = "thin"
 codegen-units = 16
 incremental = true
+
+# The game with its interface, quick to rebuild: cargo run --profile play -p helio-game
+[profile.play]
+inherits = "release"
+debug = false
+lto = false
+
+# The browser version, small to load. Its hard work is done by the graphics card.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+debug = false
+lto = true
+codegen-units = 1
+incremental = false
 
 [workspace.lints.rust]
 unsafe_code = "deny"

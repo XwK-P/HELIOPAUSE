@@ -22,7 +22,7 @@ fn main() {
     let args = Args::from_env();
     let gpu = open_gpu();
     let layout = StandLayout::default();
-    let engine = EngineShape { throat_radius: 0.120, exit_radius: 0.240, chamber_radius: 0.21, chamber_length: 0.45, nozzle_length: 0.46 };
+    let engine = EngineShape::default();
     let started = std::time::Instant::now();
     let mut renderer = Renderer::new(gpu.clone(), args.size, wgpu::TextureFormat::Rgba8UnormSrgb, Site { layout, engine, rated: firing::rated_exhaust() }, args.quality);
     eprintln!("load {:.1} s", started.elapsed().as_secs_f32());

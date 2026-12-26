@@ -1,0 +1,168 @@
+//! The player's desk: the running session, the settings, and what they put on the screen.
+
+use bevy::prelude::*;
+use bevy::time::Real;
+use bevy::window::PrimaryWindow;
+use helio_render::{Camera as Eye, QUALITIES, Quality};
+use helio_session::{Controls, Session};
+use helio_ui::benchmark;
+use helio_ui::frame_times::Recent;
+use helio_ui::picture_size::{HEIGHTS, USUAL_HEIGHT, fitted};
+
+use crate::input::{self, Asked};
+use crate::options::{Options, TakeChoice};
+use crate::picture::{Drawn, Shown};
+use crate::recording::{self, Recording};
+
+/// The scene doesn't try to keep up below this rate, s.
+const LONGEST_STEP: f32 = 0.1;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Settings {
+    pub quality: usize,
+    pub height: usize,
+    pub frame_rate: bool,
+    pub hidden: bool,
+    pub sound: bool,
+}
+
+#[derive(Resource)]
+pub struct Desk {
+    pub session: Session,
+    pub settings: Settings,
+    pub recent: Recent,
+    /// Seconds since the player last touched anything.
+    pub idle: f32,
+    /// How black the picture is, 0 to 1.
+    pub fade: f32,
+    pub slit: bool,
+    /// Pictures are coming.
+    pub ready: bool,
+    pub options: Options,
+}
+
+pub struct DeskPlugin {
+    pub options: Options,
+}
+
+/// Input and the simulation, before the interface looks at them.
+#[derive(SystemSet, Clone, Debug, PartialEq, Eq, Hash)]
+pub struct DeskSystems;
+
+impl Plugin for DeskPlugin {
+    fn build(&self, app: &mut App) {
+        let desk = Desk::new(self.options.clone());
+        app.insert_resource(desk.first_picture()).insert_resource(desk).init_resource::<Asked>();
+        app.add_systems(Update, (input::gather, step, input::window).chain().in_set(DeskSystems));
+    }
+}
+
+impl Desk {
+    fn new(options: Options) -> Desk {
+        let mut session = Session::new(options.seed);
+        session.rig.choose(options.shot);
+        match options.take {
+            Some(choice) => session.play_take(choice == TakeChoice::StayAtC),
+            None if options.benchmark => session.start_benchmark(),
+            None if options.fire => session.fire_by_itself(),
+            None => {}
+        }
+        let settings = Settings { quality: 0, height: USUAL_HEIGHT, frame_rate: true, hidden: options.hide, sound: true };
+        Desk { session, settings, recent: Recent::default(), idle: 0.0, fade: 1.0, slit: false, ready: false, options }
+    }
+
+    /// Something to extract before the first step.
+    fn first_picture(&self) -> Shown {
+        Shown {
+            seen: default(),
+            eye: eye(self.session.rig.pose()),
+            dt: 0.0,
+            size: [1280, 720],
+            quality: self.quality(),
+            rated: self.session.rated_exhaust(),
+            scene: self.session.scene(),
+            profile: false,
+        }
+    }
+
+    pub fn quality_name(&self) -> &'static str {
+        if self.options.quick { "Check" } else { QUALITIES[self.settings.quality].0 }
+    }
+
+    pub fn quality(&self) -> Quality {
+        if self.options.quick { Quality::CHECK } else { QUALITIES[self.settings.quality].1 }
+    }
+
+    /// The picture's own size for a window of this many pixels.
+    pub fn inside(&self, window: [u32; 2]) -> [u32; 2] {
+        if let Some(size) = self.options.inside {
+            return size;
+        }
+        if self.session.benchmark().is_some() {
+            return benchmark::SIZE;
+        }
+        fitted(HEIGHTS[self.settings.height], window)
+    }
+
+    fn apply(&mut self, asked: &Asked) {
+        let s = &mut self.settings;
+        if asked.next_quality {
+            s.quality = (s.quality + 1) % QUALITIES.len();
+        }
+        if asked.next_height {
+            s.height = (s.height + 1) % HEIGHTS.len();
+        }
+        s.frame_rate ^= asked.frame_rate;
+        s.hidden ^= asked.hide;
+        s.sound ^= asked.sound;
+        if let Some(stay) = asked.take {
+            self.session.play_take(stay);
+        }
+        if asked.benchmark {
+            // Every benchmark measures the same thing.
+            self.settings.quality = 0;
+            self.session.start_benchmark();
+        }
+        if asked.stop {
+            self.session.stop();
+        }
+    }
+}
+
+fn eye(pose: helio_ui::camera::Pose) -> Eye {
+    Eye { position: pose.position, target: pose.target, fov: pose.fov }
+}
+
+fn step(
+    mut desk: ResMut<Desk>,
+    asked: Res<Asked>,
+    drawn: Res<Drawn>,
+    time: Res<Time<Real>>,
+    window: Single<&Window, With<PrimaryWindow>>,
+    recording: Res<Recording>,
+    mut shown: ResMut<Shown>,
+) {
+    let desk = &mut *desk;
+    let frame = if desk.options.save_frames.is_some() { 1.0 / recording::RATE as f32 } else { time.delta_secs() };
+    desk.recent.push(frame);
+    desk.idle = if asked.touched { 0.0 } else { desk.idle + frame };
+    desk.apply(&asked);
+
+    shown.quality = desk.quality();
+    shown.scene = desk.session.scene();
+    shown.profile = desk.session.benchmark().is_some();
+    shown.size = desk.inside([window.physical_width(), window.physical_height()]);
+    desk.ready = drawn.scene == Some(shown.scene);
+    if !desk.ready || recording.is_behind() {
+        desk.fade = if desk.ready { desk.fade } else { 1.0 };
+        shown.dt = 0.0;
+        return;
+    }
+    let controls = if desk.session.is_playing() { asked.controls } else { Controls::default() };
+    let next = desk.session.update(&controls, frame.min(LONGEST_STEP));
+    shown.seen = next.seen;
+    shown.eye = eye(next.pose);
+    shown.dt = next.dt;
+    desk.fade = next.fade;
+    desk.slit = next.slit;
+}

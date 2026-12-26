@@ -1,0 +1,118 @@
+//! What can be asked for on the command line.
+
+pub const HELP: &str = "\
+heliopause [options]
+
+  --windowed             a window instead of the whole screen
+  --window 1280x720      the window's size (implies --windowed)
+  --inside 1280x720      the size the picture is drawn at, for tests; the menu offers the usual ones
+  --shot 1..7            start with this camera
+  --fire                 arm and fire without being asked
+  --hide                 start without the interface
+  --take                 play the 20-second take \"Three seconds\", then hand over the controls
+  --take-c               the same, but never leave the observation point
+  --save-frames FOLDER   with a take: save every picture at a fixed 30 a second, then quit
+  --benchmark            run the benchmark (X-03), save the result, and quit
+  --quick                coarse steam and shadows, for checks without a graphics card
+  --out FOLDER           where results go, instead of Documents/HELIOPAUSE
+  --seed N               which engine is on the stand
+";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TakeChoice {
+    Push,
+    StayAtC,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Options {
+    pub window: Option<[u32; 2]>,
+    pub inside: Option<[u32; 2]>,
+    pub shot: usize,
+    pub fire: bool,
+    pub hide: bool,
+    pub take: Option<TakeChoice>,
+    pub save_frames: Option<String>,
+    pub benchmark: bool,
+    pub quick: bool,
+    pub out: Option<String>,
+    pub seed: u64,
+}
+
+impl Default for Options {
+    fn default() -> Options {
+        Options {
+            window: None,
+            inside: None,
+            shot: 0,
+            fire: false,
+            hide: false,
+            take: None,
+            save_frames: None,
+            benchmark: false,
+            quick: false,
+            out: None,
+            seed: 1951,
+        }
+    }
+}
+
+const WINDOW: [u32; 2] = [1600, 900];
+
+impl Options {
+    pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> {
+        let mut o = Options::default();
+        let mut args = args.into_iter();
+        while let Some(arg) = args.next() {
+            let mut value = || args.next().ok_or(format!("{arg} needs a value"));
+            match arg.as_str() {
+                "--windowed" => o.window = o.window.or(Some(WINDOW)),
+                "--window" => o.window = Some(size(&value()?)?),
+                "--inside" => o.inside = Some(size(&value()?)?),
+                "--shot" => o.shot = number::<usize>(&value()?)?.saturating_sub(1),
+                "--fire" => o.fire = true,
+                "--hide" => o.hide = true,
+                "--take" => o.take = Some(TakeChoice::Push),
+                "--take-c" => o.take = Some(TakeChoice::StayAtC),
+                "--save-frames" => o.save_frames = Some(value()?),
+                "--benchmark" => o.benchmark = true,
+                "--quick" => o.quick = true,
+                "--out" => o.out = Some(value()?),
+                "--seed" => o.seed = number(&value()?)?,
+                _ => return Err(format!("unknown option {arg}")),
+            }
+        }
+        if o.save_frames.is_some() && o.take.is_none() {
+            return Err("--save-frames needs --take or --take-c".into());
+        }
+        Ok(o)
+    }
+}
+
+fn number<T: std::str::FromStr>(s: &str) -> Result<T, String> {
+    s.parse().map_err(|_| format!("{s} is not a number"))
+}
+
+fn size(s: &str) -> Result<[u32; 2], String> {
+    let (w, h) = s.split_once('x').ok_or(format!("{s} is not a size such as 1280x720"))?;
+    Ok([number(w)?, number(h)?])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse(line: &str) -> Result<Options, String> {
+        Options::parse(line.split_whitespace().map(str::to_owned))
+    }
+
+    #[test]
+    fn reads_options() {
+        let o = parse("--window 1280x720 --shot 3 --fire").unwrap();
+        assert_eq!((o.window, o.shot, o.fire), (Some([1280, 720]), 2, true));
+        assert_eq!(parse("--windowed").unwrap().window, Some(WINDOW));
+        assert!(parse("--window 12").is_err());
+        assert!(parse("--sideways").is_err());
+        assert!(parse("--save-frames out").is_err());
+    }
+}
