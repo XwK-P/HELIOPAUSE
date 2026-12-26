@@ -46,7 +46,6 @@ Four rules carry the plan.
 
 | By when | What | If nothing happens |
 |---|---|---|
-| Only if we ask | Fix the [GitHub billing problem](https://github.com/settings/billing). GitHub refused to start test machines while the repository was private. On a public one they are free, and we try that first | No check runs by itself, and the Stand can't start |
 | Now | Only if you want to: name documents you want to approve before they are merged. We suggest art and audio, the campaign, and teaching | We review and merge all of them, and tell you |
 | Now | Start looking for players: 12 for the Stand (8 and 4 in reserve) and 5 who have never coded ([section 8](#8-players)) | The Stand is ready and nobody is booked |
 | Before the Stand is judged | Join Apple's developer program, $99 a year | Players with a Mac can't open the game, so the Stand can't be judged |
@@ -132,11 +131,11 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 ### Groundwork: 26 packages, about 25 allowances
 
-The code workspace is merged. Six threads are open: the night engine, the simulation documents, the test rules, the art, audio and interface direction, the campaign design, and a short one that makes the repository public. The campaign can wait if the usage runs short. Only the crew document needs it, and nothing before orbit and return does.
+The code workspace is merged. The repository is public. Five threads are open: the night engine, the simulation documents, the test rules, the art, audio and interface direction, and the campaign design. The campaign can wait if the usage runs short. Only the crew document needs it, and nothing before orbit and return does.
 
 Then, in this order:
 
-1. **Test rules** (`ground/test-rules`): the register of checks, the guard and the verify command. They need no GitHub machines. **The merge job** (`ground/merge-job`) follows as soon as the repository is public and GitHub starts a test machine for us.
+1. **Test rules** (`ground/test-rules`): the register of checks, the guard and the verify command. They need no GitHub machines. **The merge job** (`ground/merge-job`) follows. GitHub's free machines work for us: on 26 December the verify command passed on Linux, Windows and Mac in 16 to 34 seconds. That was before the workspace contained Bevy, whose build is the real test of a free machine.
 2. **The 120 AU probe** with its tests, and **one console panel**. Together they are experiment X-05, a trial of how we work. A test author plants ten errors, and nine must be caught.
 3. **The night engine is judged**, then measured on the Mac mini and on a rented Windows PC. Its code was started before the test rules existed, so `ground/engine-review` checks it under them before the Stand builds on it.
 4. **Our way of working is judged** (`ground/way-of-working`). It reports what a finished change really costs. The coordinator then replaces the sizes in this plan, the number of threads and the dates.
