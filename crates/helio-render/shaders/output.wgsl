@@ -25,12 +25,15 @@ fn film(color: vec3f) -> vec3f {
     return pow(max(outset * c, vec3f(0.0)), vec3f(2.2));
 }
 
+// Eyes and film used to lamplight take it for nearly white: 4,000 K drawn as the screen's white (Bradford).
+const LAMPLIGHT = mat3x3f(0.8692, 0.0108, 0.0176, -0.2259, 1.0737, 0.0626, -0.0384, -0.0137, 1.7211);
+
 // In very dim light the eye sees no color and is more sensitive to blue.
 fn night_vision(c: vec3f) -> vec3f {
     let real = luminance(c) / frame.exposure;
     let day = smoothstep(-2.0, 0.5, log2(max(real, 1e-7)) / 3.3219);
     let rod = dot(c, vec3f(0.08, 0.60, 0.42));
-    return mix(rod * vec3f(0.82, 1.0, 1.06), c, day);
+    return mix(rod * vec3f(0.82, 1.0, 1.06), max(LAMPLIGHT * c, vec3f(0.0)), day);
 }
 
 // Largest bend, radians. Real hot air bends light by a thousandth of a radian or less.
