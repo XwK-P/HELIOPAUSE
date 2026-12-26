@@ -62,7 +62,10 @@ impl Gpu {
             label: Some(vs),
             layout: None,
             vertex: VertexState { module: &self.shader, entry_point: Some(vs), compilation_options: Default::default(), buffers: &[] },
-            primitive: PrimitiveState { topology: if specks { PrimitiveTopology::TriangleStrip } else { PrimitiveTopology::TriangleList }, ..Default::default() },
+            primitive: PrimitiveState {
+                topology: if specks { PrimitiveTopology::TriangleStrip } else { PrimitiveTopology::TriangleList },
+                ..Default::default()
+            },
             depth_stencil: depth.map(|write| DepthStencilState {
                 format: DEPTH,
                 depth_write_enabled: Some(write),
@@ -71,7 +74,12 @@ impl Gpu {
                 bias: Default::default(),
             }),
             multisample: Default::default(),
-            fragment: fs.map(|entry| FragmentState { module: &self.shader, entry_point: Some(entry), compilation_options: Default::default(), targets: &targets }),
+            fragment: fs.map(|entry| FragmentState {
+                module: &self.shader,
+                entry_point: Some(entry),
+                compilation_options: Default::default(),
+                targets: &targets,
+            }),
             multiview_mask: None,
             cache: None,
         })
@@ -167,7 +175,8 @@ impl Scene {
         };
         let samplers =
             [smooth(AddressMode::ClampToEdge, None), smooth(AddressMode::Repeat, None), smooth(AddressMode::ClampToEdge, Some(CompareFunction::GreaterEqual))];
-        let views = [&images.colors, &images.slopes, &images.shadows].map(|t| t.create_view(&TextureViewDescriptor { dimension: Some(TextureViewDimension::D2Array), ..Default::default() }));
+        let views = [&images.colors, &images.slopes, &images.shadows]
+            .map(|t| t.create_view(&TextureViewDescriptor { dimension: Some(TextureViewDimension::D2Array), ..Default::default() }));
         let bumps = images.bumps.create_view(&Default::default());
         let pass = |pipeline: RenderPipeline, first: &[u32], second: &[u32], lit: &TextureView| {
             let shared = |&b: &u32| (b, if b < 4 { buffers[b as usize].as_entire_binding() } else { BindingResource::Sampler(&samplers[b as usize - 4]) });
@@ -185,7 +194,8 @@ impl Scene {
             Pass { pipeline, groups }
         };
         let over = BlendState::PREMULTIPLIED_ALPHA_BLENDING;
-        let synth = pass(gpu.pipeline("whole_vs", Some("synth_fs"), &[TextureFormat::Rgba8Unorm, TextureFormat::Rg8Unorm], None, None), &[1, 3], &[], &images.lit);
+        let synth =
+            pass(gpu.pipeline("whole_vs", Some("synth_fs"), &[TextureFormat::Rgba8Unorm, TextureFormat::Rg8Unorm], None, None), &[1, 3], &[], &images.lit);
         let transmittance = pass(gpu.pipeline("whole_vs", Some("transmittance_fs"), &[HDR], None, None), &[], &[], &images.lit);
         prepare(gpu, images, tiles.len() as u32, &synth, &transmittance);
         let indices = grid();
@@ -240,8 +250,10 @@ impl Pass {
 }
 
 fn begin<'a>(encoder: &'a mut CommandEncoder, colors: &[&TextureView], depth: Option<(&TextureView, LoadOp<f32>)>, load: LoadOp<Color>) -> RenderPass<'a> {
-    let colors: Vec<_> =
-        colors.iter().map(|view| Some(RenderPassColorAttachment { view, depth_slice: None, resolve_target: None, ops: Operations { load, store: StoreOp::Store } })).collect();
+    let colors: Vec<_> = colors
+        .iter()
+        .map(|view| Some(RenderPassColorAttachment { view, depth_slice: None, resolve_target: None, ops: Operations { load, store: StoreOp::Store } }))
+        .collect();
     encoder.begin_render_pass(&RenderPassDescriptor {
         color_attachments: &colors,
         depth_stencil_attachment: depth.map(|(view, load)| RenderPassDepthStencilAttachment {
