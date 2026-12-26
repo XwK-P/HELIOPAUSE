@@ -47,6 +47,9 @@ pub fn visibility(desk: Res<Desk>, mut groups: Query<(&Group, &mut Visibility), 
 /// A narrower place at the foot of a take would break lines too often, points.
 const FOOT_ROOM: f32 = 560.0;
 
+/// Letters in the longest caption that stays on one line.
+const LONG_CAPTION: usize = 36;
+
 /// In a take, captions go to the foot of the picture, in lines short enough to stay clear of the strip. In a
 /// window too narrow for that they stay above it.
 pub fn caption_place(
@@ -68,6 +71,11 @@ pub fn caption_place(
     }
 }
 
+/// A long caption breaks after its first sentence and not wherever its line is full.
+fn broken(line: &str) -> String {
+    if line.len() > LONG_CAPTION { line.replacen(". ", ".\n", 1) } else { line.to_owned() }
+}
+
 pub fn texts(desk: Res<Desk>, time: Res<Time>, mut since: Local<f32>, mut lines: Query<(&Line, &mut Text, &mut Node)>) {
     *since += time.delta_secs();
     // The frame rate is read, not watched.
@@ -81,7 +89,7 @@ pub fn texts(desk: Res<Desk>, time: Res<Time>, mut since: Local<f32>, mut lines:
     for (line, mut text, mut node) in &mut lines {
         let words = match *line {
             Line::Speaker => s.caption().map_or("", |c| c.speaker.title()).to_owned(),
-            Line::Caption => s.caption().map_or("", |c| &c.line).to_owned(),
+            Line::Caption => s.caption().map_or(String::new(), |c| broken(&c.line)),
             Line::Prompt => refusal(s.view()).unwrap_or(s.face().prompt()).to_owned(),
             Line::Button => s.face().button().to_owned(),
             Line::Pressure => dials[0].to_string(),

@@ -13,6 +13,7 @@ use crate::voice::Voice;
 /// How long a cut between two places takes to cross over, s. Tuned by judgment.
 const CROSSFADE: f32 = 0.12;
 /// How long all sound takes to come and go, s: at the start, between two scenes and when muted.
+/// Tuned by judgment.
 const FADE: f32 = 0.03;
 
 /// The sound of the test stand for one listener.

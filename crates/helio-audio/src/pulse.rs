@@ -1,8 +1,9 @@
 //! What a changing jet does to the air besides roaring.
 //!
 //! New gas pushes the air away as the engine starts, and leaves room for it to fall back as the
-//! engine stops. The jet's own force pushes along its direction as well. While starting and stopping, chamber and feed lines also pulse against each other,
-//! which is heard as a short hum. PRP-M23, "Start, shutdown and rough running".
+//! engine stops. The jet's own force pushes along its direction as well. While starting and
+//! stopping, chamber and feed lines also pulse against each other, which is heard as a short hum.
+//! PRP-M23, "Start, shutdown and rough running".
 
 use std::f32::consts::PI;
 

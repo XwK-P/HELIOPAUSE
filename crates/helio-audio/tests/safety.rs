@@ -215,7 +215,12 @@ fn muted_is_silent_and_comes_back_without_a_step() {
     let sound = left(&samples);
     let part = |from: f64, to: f64| &sound[(from * 48_000.0) as usize..(to * 48_000.0) as usize];
     assert!(part(1.04, 1.99).iter().all(|x| *x == 0.0));
-    let steepest = |x: &[f64]| slope(x).iter().fold(0.0f64, |a, b| a.max(b.abs()));
+    let peak = |x: &[f64]| x.iter().fold(0.0f64, |a, b| a.max(b.abs()));
+    let steepest = |x: &[f64]| peak(&slope(x));
+    // The roar's own steps are as large as a cut, so look at how it fades as well.
+    let roar = peak(part(0.3, 1.0));
+    assert!(peak(part(1.0, 1.01)) > 0.3 * roar, "the roar is cut off");
+    assert!(peak(part(2.0, 2.002)) < 0.1 * roar, "the roar comes back at once");
     assert!(steepest(part(1.0, 1.04)).max(steepest(part(1.99, 2.04))) <= steepest(part(0.3, 1.0)));
     assert!(rms(part(2.1, 3.0)) > 0.05);
 }

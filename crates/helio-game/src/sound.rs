@@ -54,11 +54,11 @@ fn play(mut speakers: NonSendMut<Speakers>, desk: Res<Desk>, shown: Res<Shown>, 
     if desk.options.save_frames.is_some() {
         return;
     }
-    if let Some(playing) = &speakers.playing {
-        // The last scene mustn't sound on while the next one is prepared.
-        playing.muted.store(!desk.settings.sound || !desk.ready, Ordering::Relaxed);
-    }
     if !desk.ready {
+        // The last scene mustn't sound on while the next one is prepared.
+        if let Some(playing) = &speakers.playing {
+            playing.muted.store(true, Ordering::Relaxed);
+        }
         return;
     }
     if speakers.playing.as_ref().is_some_and(|p| p.lost.load(Ordering::Relaxed)) {
@@ -73,6 +73,8 @@ fn play(mut speakers: NonSendMut<Speakers>, desk: Res<Desk>, shown: Res<Shown>, 
         playing.link.scene = shown.scene;
         // A full link means that the speakers are behind; the next frame will do.
         playing.link.send(&shown.seen, &listener(&shown, &desk), f64::from(shown.dt));
+        // Only now, or the last scene would be heard again until the first frame of the new one arrives.
+        playing.muted.store(!desk.settings.sound, Ordering::Release);
     }
 }
 
@@ -114,7 +116,8 @@ fn open() -> Result<Playing, String> {
         return Err(format!("the speakers want {} samples a second", config.sample_rate()));
     }
     let (link, receiver) = scene_link();
-    let (muted, lost) = (Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false)));
+    // Silent until the next frame says whether sound is switched on.
+    let (muted, lost) = (Arc::new(AtomicBool::new(true)), Arc::new(AtomicBool::new(false)));
     let voice = Voice { synth, receiver, muted: muted.clone(), both: vec![0.0; 1 << 16] };
     let format = config.sample_format();
     let stream = match format {
@@ -171,8 +174,8 @@ impl Voice {
     }
 
     fn fill<T: SizedSample + FromSample<f32>>(&mut self, out: &mut [T], channels: usize) {
+        self.synth.muted = self.muted.load(Ordering::Acquire);
         self.synth.receive(&mut self.receiver);
-        self.synth.muted = self.muted.load(Ordering::Relaxed);
         for out in out.chunks_mut(channels * self.both.len() / 2) {
             let both = &mut self.both[..out.len() / channels * 2];
             self.synth.render(both);

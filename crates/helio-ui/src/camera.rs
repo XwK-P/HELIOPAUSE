@@ -38,7 +38,8 @@ pub const SHOTS: [Shot; 7] = [
     shot("A  60 m", [30.0, 2.2, 51.96], [7.0, 8.0, 0.0], 26.0),
     // Eyes close behind the slit, where a step to the side would show nothing but wall.
     Shot { drift: 0.01, ..shot("B  Bunker 150 m", [-75.0, 2.5, 130.0], [6.0, 9.0, 0.0], 15.0) },
-    shot("C  1000 m", [258.8, 9.0, 965.9], [12.0, 38.0, 0.0], 10.0),
+    // Over the brow of its rise, so that the ground the fire lights is in sight.
+    shot("C  1000 m", [258.8, 12.0, 965.9], [12.0, 38.0, 0.0], 10.0),
     shot("Stand", [-15.0, 1.7, 30.0], [2.5, 6.6, 0.0], 34.0),
     shot("Engine", [-4.5, 4.2, 9.0], [0.2, 5.0, 0.0], 38.0),
     shot("Wet ground", [-9.0, 0.32, 21.0], [2.5, 4.4, 0.0], 42.0),

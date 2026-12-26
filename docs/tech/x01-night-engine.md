@@ -38,7 +38,7 @@ Meters, y up, the origin on the ground under the nozzle. The jet points down, st
 
 **The steam's box** reaches from 24 m behind the bucket to 150 m past it and 135 m up. Cells are smallest at the bucket. Above 75 m the cloud thins out, so the cloud never ends in a flat lid.
 
-**The air** is clear enough to see 20 km through (`HAZE`), which still leaves a faint glow around the fire. It lights up only where the fire or a lamp reaches it.
+**The air** is clear enough to see 20 km through (`HAZE`), which still leaves a faint glow around the fire. It lights up only where the fire or a lamp reaches it. What a light gives to a stretch of air is worked out exactly. Each ray only guesses how much of that stretch lies in shadow, and neighbors settle on one share, so that no specks hang in the air when the fire starts.
 
 **Bounced light** is traced on the processor's own copy of the scene once, for each light source by itself, and kept. A frame only weighs the results by how bright each source is.
 
