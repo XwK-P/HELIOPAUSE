@@ -201,7 +201,7 @@ Acceptance tests for the 120 AU probe and the console panel, from the simulation
 
 - test author, tests, size S
 - Starts after: [ground/test-rules](#groundtest-rules), [ground/simulation-docs](#groundsimulation-docs)
-- Owns: `conformance/ground`, `oracles/ground`
+- Owns: `conformance/ground`, `conformance/register/ground`, `oracles/ground`
 - Must turn to passing: TST-18
 
 <a id="groundpicture-checks"></a>**Check pictures without a graphics card** (`ground/picture-checks`)
@@ -210,7 +210,7 @@ The night plume and a throwaway patch of terrain, drawn in software on two proce
 
 - test author, tests, size S
 - Starts after: [ground/night-engine](#groundnight-engine), [ground/test-rules](#groundtest-rules)
-- Owns: `conformance/views`, `goldens`, `prototypes/terrain-patch`
+- Owns: `conformance/views`, `conformance/register/views`, `goldens`, `prototypes/terrain-patch`
 - Must turn to passing: TST-08, TST-09
 - If it misses its pass mark: Move those pictures to a rented graphics machine. The choice of engine reopens (X-04).
 
@@ -290,7 +290,7 @@ The orbit test and a small throwaway touchdown test on GitHub's Apple, Windows a
 
 - test author, tests, size S
 - Starts after: [ground/probe](#groundprobe), [ground/merge-job](#groundmerge-job), [ask/budget](#askbudget)
-- Owns: `conformance/same-bits`, `baselines`, `prototypes/touchdown`
+- Owns: `conformance/same-bits`, `conformance/register/same-bits`, `baselines`, `prototypes/touchdown`
 - Must turn to passing: TST-04, TST-07
 - If it misses its pass mark: Find the operation that differs between machines and replace it (X-08).
 
@@ -541,7 +541,7 @@ An agent fires, fails, explains and improves the engine through the Procedure in
 
 - test author, tests, size S
 - Starts after: [stand/game](#standgame)
-- Owns: `conformance/headless/stand`
+- Owns: `conformance/headless-stand`, `conformance/register/headless-stand`
 - Must turn to passing: CON-17
 
 ## The Seat
@@ -793,7 +793,7 @@ The real 1961 flight, headless, on the game's own Articles set to published valu
 
 - test author, tests, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
 - Starts after: [seat/wiring](#seatwiring), [seat/physics-tests](#seatphysics-tests)
-- Owns: `conformance/headless/mercury`, `packs/base/reference/mercury`
+- Owns: `conformance/headless-mercury`, `conformance/register/headless-mercury`, `packs/base/reference/mercury`
 - Must turn to passing: RUN-05
 
 <a id="seatsaves"></a>**Save a flight at any moment** (`seat/saves`)
@@ -889,7 +889,7 @@ An agent flies the flight, then changes the Article and shows that Console, cock
 
 - test author, tests, size S
 - Starts after: [seat/game](#seatgame)
-- Owns: `conformance/headless/seat`
+- Owns: `conformance/headless-seat`, `conformance/register/headless-seat`
 
 ## The Handover
 
@@ -993,7 +993,7 @@ One flight flown from the same state unattended, unattended and opened, and supe
 
 - test author, tests, size S
 - Starts after: [handover/game](#handovergame)
-- Owns: `conformance/headless/handover`
+- Owns: `conformance/headless-handover`, `conformance/register/headless-handover`
 
 ## Orbit and return
 
@@ -1268,7 +1268,7 @@ A probe made of parts that release 1 has, with a plain probe bus and standing or
 
 - test author, tests, size M
 - Starts after: [ground/probe](#groundprobe), [orbit/wiring](#orbitwiring), [orbit/procedures](#orbitprocedures), [orbit/launcher](#orbitlauncher)
-- Owns: `conformance/headless/long-shot`, `packs/base/reference/long-shot`
+- Owns: `conformance/headless-long-shot`, `conformance/register/headless-long-shot`, `packs/base/reference/long-shot`
 - Delivers: Procedure: the Long Shot and its standing orders
 - If it misses its pass mark: Change the reference probe, its window or the Era I parts, with the simulation team and the campaign design.
 
@@ -1306,7 +1306,7 @@ The first weekly campaign run, with planted errors that must fail a test. Then t
 
 - test author, tests, size M
 - Starts after: [orbit/speed](#orbitspeed)
-- Owns: `conformance/headless/orbit`
+- Owns: `conformance/headless-orbit`, `conformance/register/headless-orbit`
 
 ## Docking prototype
 
@@ -1641,7 +1641,7 @@ An agent plays from the first firing to the crossing every week, and writes the 
 
 - test author, tests, size L
 - Starts after: [release/campaign](#releasecampaign), [release/tests](#releasetests), [release/saves](#releasesaves), [release/worlds-close](#releaseworlds-close), [release/physics-tests](#releasephysics-tests)
-- Owns: `conformance/headless/release`
+- Owns: `conformance/headless-release`, `conformance/register/headless-release`
 - Must turn to passing: TST-16, CON-12
 - Delivers: A headless campaign, static fire to crossing
 

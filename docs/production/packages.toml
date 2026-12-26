@@ -597,7 +597,7 @@ who = "test author"
 size = "S"
 what = "Acceptance tests for the 120 AU probe and the console panel, from the simulation documents and NASA data, written before the code. Plants the ten errors of X-05."
 needs = ["ground/test-rules", "ground/simulation-docs"]
-owns = ["conformance/ground", "oracles/ground"]
+owns = ["conformance/ground", "conformance/register/ground", "oracles/ground"]
 checks = ["TST-18"]
 
 [[package]]
@@ -646,7 +646,7 @@ size = "S"
 if_fails = "Find the operation that differs between machines and replace it (X-08)."
 what = "The orbit test and a small throwaway touchdown test on GitHub's Apple, Windows and ARM machines (X-08). One result everywhere passes. Records the first baselines."
 needs = ["ground/probe", "ground/merge-job", "ask/budget"]
-owns = ["conformance/same-bits", "baselines", "prototypes/touchdown"]
+owns = ["conformance/same-bits", "conformance/register/same-bits", "baselines", "prototypes/touchdown"]
 checks = ["TST-04", "TST-07"]
 
 [[package]]
@@ -658,7 +658,7 @@ size = "S"
 if_fails = "Move those pictures to a rented graphics machine. The choice of engine reopens (X-04)."
 what = "The night plume and a throwaway patch of terrain, drawn in software on two processor models: under 12 seconds a frame, with identical pixels (X-04)."
 needs = ["ground/night-engine", "ground/test-rules"]
-owns = ["conformance/views", "goldens", "prototypes/terrain-patch"]
+owns = ["conformance/views", "conformance/register/views", "goldens", "prototypes/terrain-patch"]
 checks = ["TST-08", "TST-09"]
 
 [[package]]
@@ -1083,7 +1083,7 @@ who = "test author"
 size = "S"
 what = "An agent fires, fails, explains and improves the engine through the Procedure interface, checked against published test figures. Then the build that people judge is frozen."
 needs = ["stand/game"]
-owns = ["conformance/headless/stand"]
+owns = ["conformance/headless-stand", "conformance/register/headless-stand"]
 checks = ["CON-17"]
 
 [[package]]
@@ -1436,7 +1436,7 @@ size = "M"
 early = "allowed"
 what = "The real 1961 flight, headless, on the game's own Articles set to published values, driven by a file of commands."
 needs = ["seat/wiring", "seat/physics-tests"]
-owns = ["conformance/headless/mercury", "packs/base/reference/mercury"]
+owns = ["conformance/headless-mercury", "conformance/register/headless-mercury", "packs/base/reference/mercury"]
 checks = ["RUN-05"]
 
 [[package]]
@@ -1596,7 +1596,7 @@ who = "test author"
 size = "S"
 what = "An agent flies the flight, then changes the Article and shows that Console, cockpit, Simulator and flight all follow. Then the build that people judge is frozen."
 needs = ["seat/game"]
-owns = ["conformance/headless/seat"]
+owns = ["conformance/headless-seat", "conformance/register/headless-seat"]
 
 [[package]]
 id = "judge/seat"
@@ -1727,7 +1727,7 @@ who = "test author"
 size = "S"
 what = "One flight flown from the same state unattended, unattended and opened, and supervised. Then the build that people judge is frozen."
 needs = ["handover/game"]
-owns = ["conformance/headless/handover"]
+owns = ["conformance/headless-handover", "conformance/register/headless-handover"]
 
 [[package]]
 id = "judge/handover"
@@ -2064,7 +2064,7 @@ size = "M"
 if_fails = "Change the reference probe, its window or the Era I parts, with the simulation team and the campaign design."
 what = "A probe made of parts that release 1 has, with a plain probe bus and standing orders, flies headless to the heliopause and still has power and a link at the crossing. The game design wants this before orbit and return is judged."
 needs = ["ground/probe", "orbit/wiring", "orbit/procedures", "orbit/launcher"]
-owns = ["conformance/headless/long-shot", "packs/base/reference/long-shot"]
+owns = ["conformance/headless-long-shot", "conformance/register/headless-long-shot", "packs/base/reference/long-shot"]
 covers = ["long-shot"]
 
 [[package]]
@@ -2214,7 +2214,7 @@ who = "test author"
 size = "M"
 what = "The first weekly campaign run, with planted errors that must fail a test. Then the build that people judge is frozen."
 needs = ["orbit/speed"]
-owns = ["conformance/headless/orbit"]
+owns = ["conformance/headless-orbit", "conformance/register/headless-orbit"]
 
 [[package]]
 id = "judge/orbit"
@@ -2699,7 +2699,7 @@ what = "An agent plays from the first firing to the crossing every week, and wri
 needs = [
   "release/campaign", "release/tests", "release/saves", "release/worlds-close", "release/physics-tests",
 ]
-owns = ["conformance/headless/release"]
+owns = ["conformance/headless-release", "conformance/register/headless-release"]
 checks = ["TST-16", "CON-12"]
 covers = ["headless-campaign"]
 
