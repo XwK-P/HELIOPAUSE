@@ -549,7 +549,7 @@ title = "Design the campaign"
 lane = "design"
 who = "design"
 size = "L"
-what = "Paused, with notes saved. Eras, capstones, Studies, Commitments by era, launch sites, reference vehicles, Scenarios, Free Flight, the list of bodies, and a flight budget for the weekly automated campaign that counts bands, coasting craft and rehearsals."
+what = "Eras, capstones, Studies, Commitments by era, launch sites, reference vehicles, Scenarios, Free Flight, the list of bodies, and a flight budget for the weekly automated campaign that counts bands, coasting craft and rehearsals."
 owns = ["docs/design/campaign"]
 
 [[package]]

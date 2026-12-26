@@ -97,7 +97,7 @@ Three real photographs and recordings, chosen by someone who is not building the
 
 <a id="groundcampaign"></a>**Design the campaign** (`ground/campaign`)
 
-Paused, with notes saved. Eras, capstones, Studies, Commitments by era, launch sites, reference vehicles, Scenarios, Free Flight, the list of bodies, and a flight budget for the weekly automated campaign that counts bands, coasting craft and rehearsals.
+Eras, capstones, Studies, Commitments by era, launch sites, reference vehicles, Scenarios, Free Flight, the list of bodies, and a flight budget for the weekly automated campaign that counts bands, coasting craft and rehearsals.
 
 - design, design, size L
 - Starts after: nothing
