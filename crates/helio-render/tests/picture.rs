@@ -1,0 +1,108 @@
+//! Checks on the finished picture (docs/direction, night engine firing, section 8). Runs on a software driver.
+
+mod support;
+
+use glam::DVec3;
+use helio_render::gpu::Gpu;
+use helio_render::{Camera, Exposure, Quality, Renderer, Site};
+use helio_seen::Seen;
+use helio_shape::{EngineShape, StandLayout};
+use support::{gpu, rated, read_rgba};
+use wgpu::*;
+
+const SIZE: [u32; 2] = [256, 144];
+
+fn camera() -> Camera {
+    Camera { position: DVec3::new(30.0, 1.8, 52.0), target: DVec3::new(4.0, 8.2, 0.0), fov: 26f32.to_radians() }
+}
+
+fn renderer(gpu: &Gpu) -> Renderer {
+    let site = Site { layout: StandLayout::default(), engine: EngineShape::default(), rated: rated() };
+    let mut r = Renderer::new(gpu.clone(), SIZE, TextureFormat::Rgba8UnormSrgb, site, Quality::CHECK);
+    r.exposure = Exposure::Fixed(1.0);
+    r
+}
+
+const FRAME: f32 = 1.0 / 30.0;
+
+/// The last of `count` pictures drawn 1/30 s apart.
+fn draw(gpu: &Gpu, r: &mut Renderer, seen: &Seen, count: usize) -> Vec<[u8; 4]> {
+    let usage = TextureUsages::RENDER_ATTACHMENT | TextureUsages::COPY_SRC;
+    let target = gpu.texture("picture", [SIZE[0], SIZE[1], 1], TextureDimension::D2, TextureFormat::Rgba8UnormSrgb, usage, 1);
+    let view = target.create_view(&Default::default());
+    for _ in 0..count {
+        r.advance(seen, FRAME);
+        let mut encoder = gpu.device.create_command_encoder(&Default::default());
+        r.draw(&mut encoder, &camera(), &view);
+        gpu.queue.submit([encoder.finish()]);
+    }
+    read_rgba(gpu, &target)
+}
+
+/// ART-01: with every light off, every pixel is black.
+#[test]
+fn no_light_makes_a_black_picture() {
+    let Some(gpu) = gpu() else { return };
+    let mut r = renderer(&gpu);
+    r.night = 0.0;
+    let picture = draw(&gpu, &mut r, &Seen::default(), 4);
+    let lit = picture.iter().filter(|p| p[..3] != [0; 3]).count();
+    assert_eq!(lit, 0, "pixels with light");
+}
+
+/// A lamp-lit stand that nothing moves on doesn't crawl: thin wires and railings settle.
+#[test]
+fn a_still_view_stands_still() {
+    let Some(gpu) = gpu() else { return };
+    let mut r = renderer(&gpu);
+    let mut seen = Seen::default();
+    seen.stand.floodlights = 1.0;
+    let before = draw(&gpu, &mut r, &seen, 40);
+    let after = draw(&gpu, &mut r, &seen, 1);
+    let change = |(a, b): (&[u8; 4], &[u8; 4])| (0..3).map(|i| f64::from(a[i].abs_diff(b[i])).powi(2)).sum::<f64>() / 3.0;
+    let rms = (before.iter().zip(&after).map(change).sum::<f64>() / before.len() as f64).sqrt();
+    // Tuned by judgment: 2.1 now, and at full size a quarter of a percent of the pixels still change by over 8 of 255.
+    assert!(rms < 2.5, "{rms:.2} of 255 from one picture to the next");
+}
+
+/// Average value on the screen, 0 to 1, in a grid of 8 by 8 cells.
+fn cells(picture: &[[u8; 4]]) -> Vec<f32> {
+    let [w, h] = SIZE.map(|v| v as usize);
+    let mut sums = vec![0.0; 64];
+    for (i, p) in picture.iter().enumerate() {
+        let (x, y) = (i % w * 8 / w, i / w * 8 / h);
+        sums[y * 8 + x] += (0..3).map(|k| f32::from(p[k])).sum::<f32>() / 765.0;
+    }
+    sums.iter().map(|s| s * 64.0 / (w * h) as f32).collect()
+}
+
+/// ART-10 with reduced flash on: an engine that starts at full light in one frame comes up slowly, and is never
+/// brighter on the way than when the eye has settled.
+#[test]
+fn reduced_flash_slows_the_ignition() {
+    let Some(gpu) = gpu() else { return };
+    let mut r = renderer(&gpu);
+    r.exposure = Exposure::Eye(0.0);
+    let mut seen = Seen::default();
+    seen.stand.floodlights = 1.0;
+    let dark = cells(&draw(&gpu, &mut r, &seen, 30));
+    let mut running = support::seen(1.0, 0.0, [0.0; 2]);
+    (running.engines[0].plume, running.stand.floodlights, running.stand.deluge_flow) = (rated(), 1.0, 0.0);
+    let ignite = |r: &mut Renderer| (0..75).map(|_| cells(&draw(&gpu, r, &running, 1))).collect::<Vec<_>>();
+    let steps = |pictures: &[Vec<f32>]| {
+        let mut before = &dark;
+        let mut most = 0.0_f32;
+        for now in pictures {
+            most = before.iter().zip(now).map(|(b, n)| n - b).fold(most, f32::max);
+            before = now;
+        }
+        most
+    };
+    r.reduced_flash = true;
+    let slow = ignite(&mut r);
+    // The pass works on its own, smaller cells, so one of these may go a little faster than its pace of 0.35 a second.
+    assert!(steps(&slow) < FRAME, "a cell rose by {:.3} in one frame", steps(&slow));
+    let whole = |cells: &Vec<f32>| cells.iter().sum::<f32>() / cells.len() as f32;
+    let over = slow.iter().map(whole).fold(0.0_f32, f32::max) - whole(slow.last().unwrap());
+    assert!(over < 0.01, "a picture {over:.3} brighter than when settled");
+}

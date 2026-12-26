@@ -1,0 +1,37 @@
+# The typefaces, whole for the program and cut down to the letters we use for the page.
+
+[[asset]]
+id       = "typeface.b612"
+files    = ["B612-Regular.ttf", "B612-Regular-web.woff"]
+source   = "https://github.com/polarsys/b612"
+license  = "OFL-1.1"
+class    = "attribution"
+origin   = "human-made"
+use      = "typeface"
+evidence = "https://github.com/polarsys/b612/blob/master/OFL.txt"
+notice   = "Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612). SIL Open Font License 1.1"
+sha256   = "76fb31085897dd30293180bfd6cf2d19f9931fcb0b0da028cd5a44d7ff2a6355"
+
+[[asset]]
+id       = "typeface.barlow"
+files    = ["Barlow-Light.ttf", "Barlow-Light-web.woff"]
+source   = "https://github.com/jpt/barlow"
+license  = "OFL-1.1"
+class    = "attribution"
+origin   = "human-made"
+use      = "typeface"
+evidence = "https://github.com/jpt/barlow/blob/main/OFL.txt"
+notice   = "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow). SIL Open Font License 1.1"
+sha256   = "4f29d00d940e5fe7265fc8fa81598a095ddae324d33de25cc1d3cc626c00b39a"
+
+[[asset]]
+id       = "typeface.licenses"
+files    = ["B612-OFL.txt", "Barlow-OFL.txt"]
+source   = "https://openfontlicense.org"
+license  = "OFL-1.1"
+class    = "attribution"
+origin   = "human-made"
+use      = "citation"
+evidence = "https://openfontlicense.org/open-font-license-official-text/"
+notice   = "The license texts that travel with the typefaces"
+sha256   = "a6d08b8d1c8e5c9fb7d16c7763d16b584cd52315757ab0891528466da0293926"
