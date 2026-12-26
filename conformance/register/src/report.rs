@@ -31,8 +31,8 @@ pub fn report(id: &str, quantity: &str, value: f64) {
     file.and_then(|mut f| f.write_all(text.as_bytes())).expect("the reports file can be written");
 }
 
-/// The largest of some measured values. Not a number if one of them isn't, or if there are none, because then the
-/// measurement failed. `f64::max` would pass over both.
+/// The largest of some measured values. Not a number if one of them isn't or is infinite, or if there are none, because
+/// then the measurement failed. `f64::max` would pass over all of that.
 pub fn largest(values: impl IntoIterator<Item = f64>) -> f64 {
     choose(values, f64::max)
 }
@@ -43,8 +43,9 @@ pub fn smallest(values: impl IntoIterator<Item = f64>) -> f64 {
 }
 
 fn choose(values: impl IntoIterator<Item = f64>, better: fn(f64, f64) -> f64) -> f64 {
+    let sound = |value: f64| if value.is_finite() { value } else { f64::NAN };
     let pick = |a: f64, b: f64| if a.is_nan() || b.is_nan() { f64::NAN } else { better(a, b) };
-    values.into_iter().reduce(pick).unwrap_or(f64::NAN)
+    values.into_iter().map(sound).reduce(pick).unwrap_or(f64::NAN)
 }
 
 /// Everything reported in one run.
@@ -59,6 +60,7 @@ mod tests {
     #[test]
     fn a_failed_measurement_is_never_the_best_one() {
         assert_eq!((largest([1.0, 3.0, 2.0]), smallest([1.0, 3.0, -2.0])), (3.0, -2.0));
+        assert!(smallest([f64::INFINITY, 1.0]).is_nan() && largest([1.0, f64::NEG_INFINITY]).is_nan());
         assert!(largest([]).is_nan() && largest([f64::NAN, 1.0]).is_nan() && smallest([1.0, f64::NAN]).is_nan());
     }
 

@@ -77,7 +77,7 @@ fn coast_returns_to_its_start() {
 - what can judge a value or hide a bad one:
   - comparing sizes: `<`, `>`, `<=`, `>=`, `contains` on a range, a range as a pattern, a test of a sign, or a call such as `a.lt(&b)`, `a.partial_cmp(&b)` or `a.is_positive()`
   - comparing with a decimal number
-  - `clamp`, `max_by` and its relatives, and `min` or `max` of two values, also handed on as a function, because they pass over a value that is not a number: the largest of NaN and 1 is 1. `conformance_register::largest` and `smallest` of a list don't. They give NaN, which never passes, if the list is empty or holds one
+  - `clamp`, `max_by` and its relatives, and `min` or `max` of two values, also handed on as a function, because they pass over a value that is not a number: the largest of NaN and 1 is 1. `conformance_register::largest` and `smallest` of a list don't. They give NaN, which never passes, if the list is empty or holds a NaN or an infinite value
   - a number in the place of one nobody measured, as in `unwrap_or(0.0)`, `or(Some(0.0))` or `unwrap_or_default()`. `unwrap_or(f64::NAN)` is fine, `f64::INFINITY` isn't
   - rounding
 
