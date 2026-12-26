@@ -16,4 +16,4 @@ The gas leaves the nozzle straight and even, as in the simulation's own flow sol
 
 **Known difference:** a smoky flame is drawn 560 K colder with six times the soot. That leaves its light alone and gives it its orange, which PRP-M22 allows (it sets the amount of soot by judgment).
 
-**Known difference:** the bright spots stand where the direction wants them and fade as it asks, but each is about twice as long as the 0.2 m it gives. The gas behind a shock cools that slowly in the simulation's own flow solution too (its table of core brightness from the side).
+**Known difference:** the bright spots stand where the direction wants them and fade as it asks, but they are longer than the 0.2 m it gives: 0.35 m for the first and 0.6 m for the second, between the points half as high as their tops. The simulation's own flow solution has them as long (the row "Core brightness from the side" of its table along the axis).

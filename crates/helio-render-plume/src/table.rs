@@ -147,7 +147,7 @@ impl Field {
         let smoky = ((0.5 - chamber) / 0.4).clamp(0.0, 1.0);
         let soot = soot_share(chamber) * (1.0 + (SMOKY_THICKER - 1.0) * smoky);
         let slices = march(&jet, length, ALONG, Wear::JET);
-        Field { core_end: core_length(&slices[0], jet.gamma), slices, jet, soot, cooler: (330.0 + SMOKY_COLDER) * smoky }
+        Field { core_end: core_length(&slices[0], rated.gamma), slices, jet, soot, cooler: (330.0 + SMOKY_COLDER) * smoky }
     }
 
     /// Gas at the middle of table column `i`, `r` from the axis.
@@ -155,9 +155,11 @@ impl Field {
         let (s, jet) = (&self.slices[i + 1], &self.jet);
         let cell = (r / s.edge * s.cells.len() as f64) as usize;
         let core = s.cells[cell.min(s.cells.len() - 1)];
-        // Air eats into the jet from its edge, and the layer where they mix and burn grows with distance.
+        // Air eats into the jet, and the layer where they mix and burn grows with distance. The edge that throws the
+        // pressure waves back moves inward through that layer, but the gas it leaves outside still counts.
         let layer = 0.004 + 0.042 * s.x;
-        let whole = s.edge * (1.0 - s.x / self.core_end).max(0.0);
+        let outline = s.edge + Wear::JET.entrainment * s.x;
+        let whole = outline * (1.0 - s.x / self.core_end).max(0.0);
         let exhaust = (-(((r - whole) / layer).max(0.0)).powi(2)).exp2();
         let temperature = mixed(exhaust, dissociated(core.p / (core.rho * jet.gas_constant)) - self.cooler);
         let pressure = if r < s.edge { core.p } else { jet.ambient_pressure };
