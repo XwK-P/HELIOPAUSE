@@ -458,6 +458,7 @@ fn evaluate_material(id: u32, seed: u32, position: vec3f, uv: vec2f, normal: vec
         case 28u: { return painted(t, mix(vec3f(0.150, 0.085, 0.058), vec3f(0.115, 0.080, 0.062), chance), 0.75); }
         case 29u: { return painted(t, vec3f(0.165, 0.092, 0.070), 0.90); }
         case 30u: { return glow(0.7 * TUNGSTEN, 4.0, normal); }
+        case 31u: { return plain(vec3f(1.0), 1.0, 0.0, normal); }
         default: { return plain(vec3f(0.5), 0.6, 0.0, normal); }
     }
 }

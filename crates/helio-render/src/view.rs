@@ -120,6 +120,18 @@ impl Canvas {
     }
 }
 
+/// The images the last picture left behind, for checks. Stored light times `candela` is cd/m².
+pub struct Inside<'a> {
+    /// The newest frame by itself.
+    pub lit: &'a TextureView,
+    /// The average of the last frames, which the glare is made of.
+    pub averaged: &'a TextureView,
+    /// Its glare.
+    pub veil: &'a TextureView,
+    pub depth: &'a TextureView,
+    pub candela: f32,
+}
+
 /// Everything whose size follows the window.
 pub struct View {
     pub size: [u32; 2],
@@ -152,6 +164,22 @@ impl View {
             taa,
             glare,
         }
+    }
+
+    /// What the picture drawn with `now` left behind.
+    pub fn inside(&self, now: &FrameUniform) -> Inside<'_> {
+        Inside {
+            lit: &self.canvas.lit,
+            averaged: &self.taa.results[now.index as usize % 2],
+            veil: self.glare.veil(),
+            depth: &self.canvas.images.depth,
+            candela: 1.0 / now.exposure,
+        }
+    }
+
+    /// Where the picture drawn with `now` was moved by hot air (see `OutputPass::bend`).
+    pub fn draw_bend(&self, encoder: &mut CommandEncoder, gpu: &Gpu, p: &Passes, frame: &BindGroup, now: &FrameUniform, target: &TextureView) {
+        p.output.bend(gpu, encoder, frame, &self.output[now.index as usize % 2], target);
     }
 
     /// `frames` are the camera's own frame and the same frame seen from below the wet ground.
