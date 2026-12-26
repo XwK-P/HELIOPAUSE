@@ -1,6 +1,7 @@
 pub struct Args {
     pub out: String,
-    pub camera: String,
+    /// One, or several for the same moment.
+    pub cameras: Vec<String>,
     pub size: [u32; 2],
     pub at: f64,
     pub from: f64,
@@ -12,8 +13,8 @@ pub struct Args {
     pub chamber: f64,
     /// Length of a simulated test, s. 0 holds the engine at `chamber` instead.
     pub firing: f64,
-    /// Exposure held by hand. Not a number: the eye's own.
-    pub exposure: f64,
+    /// Exposures held by hand, one picture for each. None: the eye's own.
+    pub exposures: Vec<f64>,
     /// Stops brighter or darker than the eye's own exposure.
     pub bias: f32,
     pub quality: helio_render::Quality,
@@ -23,7 +24,7 @@ impl Args {
     pub fn from_env() -> Args {
         let mut a = Args {
             out: "out/shot.png".into(),
-            camera: "hero".into(),
+            cameras: vec!["hero".into()],
             size: [1280, 720],
             at: 0.0,
             from: f64::NAN,
@@ -32,7 +33,7 @@ impl Args {
             settle: 8,
             chamber: 1.0,
             firing: 0.0,
-            exposure: f64::NAN,
+            exposures: vec![],
             bias: 0.0,
             quality: helio_render::Quality::CHECK,
         };
@@ -42,7 +43,7 @@ impl Args {
             let number = || value.parse::<f64>().unwrap_or_else(|_| panic!("{flag}: {value} is not a number"));
             match flag.as_str() {
                 "--out" => a.out = value,
-                "--camera" => a.camera = value,
+                "--camera" => a.cameras = value.split(',').map(String::from).collect(),
                 "--size" => {
                     let (w, h) = value.split_once('x').expect("--size takes WIDTHxHEIGHT");
                     a.size = [w, h].map(|n| n.parse().expect("--size takes WIDTHxHEIGHT"));
@@ -54,7 +55,9 @@ impl Args {
                 "--settle" => a.settle = number() as i64,
                 "--firing" => a.firing = number(),
                 "--chamber" => a.chamber = number(),
-                "--exposure" => a.exposure = number(),
+                "--exposure" => {
+                    a.exposures = value.split(',').map(|e| e.parse().expect("--exposure takes numbers with commas between")).collect();
+                }
                 "--quality" => {
                     a.quality = match value.as_str() {
                         "check" => helio_render::Quality::CHECK,
