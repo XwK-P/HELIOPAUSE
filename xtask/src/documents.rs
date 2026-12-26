@@ -1,6 +1,6 @@
 //! The check ids that the documents define: every table row that starts with one, under a header that says so.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{files, ids};
 
@@ -9,6 +9,8 @@ const FOLDER: &str = "docs";
 const FIRST: [&str; 6] = ["id", "case", "check", "check id", "test", "target"];
 /// Columns that say how it went and not what is wanted. They change with every run of a design script.
 const OUTCOMES: [&str; 4] = ["computed", "result", "status", "error"];
+/// A table in docs/simulation with all of these has the full form: each row becomes one of the register.
+const FULL: [&str; 9] = ["id", "quantity", "expected", "tolerance", "unit", "source", "venue", "evidence for", "tuned"];
 const LIMITS: [&str; 3] = ["tolerance", "allowed", "limit"];
 
 /// What the documents say about one id.
@@ -20,7 +22,7 @@ pub struct Defined {
     pub words: String,
     /// Its tolerance as written, if the table has a column for it.
     pub limit: String,
-    /// What else is wanted, without that column.
+    /// What else is wanted, without that column, and without expected values that a row of the register holds.
     pub rest: String,
     /// Every cell, also those that say how it went.
     pub all: String,
@@ -36,6 +38,10 @@ pub struct TableRow {
 impl TableRow {
     pub fn cell(&self, name: &str) -> Option<&str> {
         self.cells.iter().find(|(header, _)| header == name).map(|(_, cell)| cell.as_str())
+    }
+
+    pub fn is_full(&self) -> bool {
+        self.place.starts_with("docs/simulation/") && FULL.iter().all(|c| self.cell(c).is_some())
     }
 }
 
@@ -87,7 +93,7 @@ impl Documents {
                 let row = cells(line);
                 let first = plain(&row[0]);
                 if !defines {
-                    self.strays.extend(ids::leading(&first).map(|id| (format!("{path}: line {}", number + 1), id.to_owned())));
+                    self.strays.extend(ids::leading(&first).filter(|id| ids::ours(id)).map(|id| (format!("{path}: line {}", number + 1), id.to_owned())));
                     continue;
                 }
                 match ids::listed(&first) {
@@ -109,14 +115,24 @@ impl Documents {
         }
     }
 
-    /// Ids that can't be read, or that would be lost because of a table's form.
+    /// Ids that can't be read, that would be lost because of a table's form, or that two documents define.
     pub fn problems(&self) -> Vec<String> {
         let defined = self.defined();
         let lost = self.strays.iter().filter(|(_, id)| !defined.keys().any(|known| ids::means(id, known)));
         let lost = lost.map(|(place, id)| {
             format!("{place}: no table defines {id}. One that does has a first column named {}", FIRST.map(|f| format!("\"{f}\"")).join(", "))
         });
-        self.problems.iter().cloned().chain(lost).collect()
+        let mut homes: BTreeMap<&str, &str> = BTreeMap::new();
+        let mut twice = BTreeSet::new();
+        for row in &self.rows {
+            for id in &row.ids {
+                let home = homes.entry(id).or_insert(&row.place);
+                if *home != row.place {
+                    twice.insert(format!("{}: {id} is defined in {home} already. Keep the table in one of them", row.place));
+                }
+            }
+        }
+        self.problems.iter().cloned().chain(lost).chain(twice).collect()
     }
 
     pub fn defined(&self) -> BTreeMap<String, Defined> {
@@ -134,7 +150,7 @@ impl Documents {
                     entry.place.clone_from(&row.place);
                 }
                 join(&mut entry.words, &pick(&|name| !outcome(name), " | "));
-                join(&mut entry.rest, &pick(&|name| !outcome(name) && !is_limit(name), " | "));
+                join(&mut entry.rest, &pick(&|name| !outcome(name) && !is_limit(name) && !(name == "expected" && row.is_full()), " | "));
                 join(&mut entry.all, &row.cells.iter().skip(1).map(|(_, cell)| cell.as_str()).collect::<Vec<_>>().join(" | "));
                 if !limit.is_empty() && !entry.limit.split("; ").any(|l| l == limit) {
                     join(&mut entry.limit, &limit);
@@ -224,7 +240,7 @@ mod tests {
         let b = &found["ABC-V1b"];
         assert_eq!((b.place.as_str(), b.words.as_str(), b.limit.as_str()), ("docs/a.md", "Speed | 5%; Height | depth | 10%", "5%; 10%"));
         assert_eq!(found["ABC-V1a"].words, "Speed | 5%; Height | depth | 10%; Again");
-        assert_eq!(documents.problems().len(), 1);
+        assert!(matches!(&documents.problems()[..], [unread, twice] if unread.contains("V4") && twice.starts_with("docs/b.md: ABC-V1a")));
     }
 
     #[test]

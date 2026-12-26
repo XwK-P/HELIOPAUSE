@@ -57,7 +57,7 @@ fn judge(changed: &BTreeSet<&str>, locks: impl FnOnce() -> Result<(String, Strin
     if changed.contains(LOCK) {
         let (before, now) = locks()?;
         let lost = lock::changed(&before, &now)?;
-        found.extend(lost.iter().map(|l| format!("{LOCK}: {l} changed or went away. Beside a protected path no library may")));
+        found.extend(lost.iter().map(|l| format!("{LOCK}: {l} changed. Beside a protected path no library may")));
     }
     Ok(found)
 }

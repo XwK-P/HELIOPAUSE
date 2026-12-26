@@ -16,15 +16,15 @@ These files need an entry:
 ```toml
 [[asset]]
 id       = "earth.height.glo30"          # unique in the whole game
-files    = ["height/*.tile"]             # beside this file or below it. * stops at a slash, ** doesn't
+files    = ["height/*.tile"]             # beside this file or below it. * stops at a slash, ** doesn't. A pattern ends in a kind of file
 source   = "https://registry.opendata.aws/copernicus-dem/"
 license  = "Copernicus-DEM"
 class    = "attribution"                 # public-domain, attribution, purchased or ours
 origin   = "measured-data"               # measured-data, procedural-code, human-made, ai-written or generated
 use      = "terrain"
 evidence = "https://dataspace.copernicus.eu/..."  # where the terms can be read, or how we made it
-notice   = "..."                         # the text the license wants shown, or "none"
-sha256   = "..."                         # needed for files whose class is not ours
+notice   = "..."                         # the text the license wants shown, or "none" if it wants none
+sha256   = "..."                         # needed unless all the files are ours and text
 conditions = "..."                       # optional: on passing it on and on work made from it
 made_with  = "voice.tool-name"           # needed for generated files: the id of the tool's own entry
 ```
@@ -40,12 +40,13 @@ The entry of a tool names no files, and its `origin` is `human-made`: it is some
 ## What stops the build
 
 - a file without an entry, a pattern that matches nothing, a file two entries claim, an entry without files whose `use` is not `tool`, or an `id` used twice
-- an empty or missing `source`, `license`, `evidence`, `notice` or `origin`, or a word in `class`, `origin` or `use` that is not above
+- a pattern that takes in every kind of file, such as `**` or `images/*`
+- an empty or missing `source`, `license`, `evidence`, `notice` or `origin`, "TODO" in place of one, `notice = "none"` for the class `attribution`, or a word in `class`, `origin` or `use` that is not above
 - somebody else's license that is non-commercial, share-alike, or not on the list in `xtask/src/licenses/terms.rs`. A new one is added there after the technical director has read its terms
 - one of our files under any license but our two
 - a `class` other than the one that list gives for the license, because the class decides what the credits must say
 - a `territory` or a `revenue_cap`
 - `origin = "generated"` with a `use` other than `clutter`, `sound-effect`, `voice` or `marketing`, or without a `made_with` that names a `tool` entry
-- a file that no longer matches its `sha256`
+- a file that no longer matches its `sha256`, or files without one that are somebody else's or not text
 - a Blender file anywhere in the repository
-- a real agency, company or program named in anything the player can see, except in files whose `use` is `citation` ([game design, section 9.7](../../../docs/design/game-design-document.md#97-real-names)). The list is `xtask/src/licenses/names.rs`. Capitals make no difference, and names of files and of TOML keys count. In TOML, comments and what stands under the keys `source`, `evidence` and `reference` don't. Names that are also places or ordinary words, such as Apollo or Mercury, are on the list only in a form that can't be mistaken. Rust code and the ledger itself are not searched
+- a real agency, company or program named in anything the player can see, except in files whose `use` is `citation` ([game design, section 9.7](../../../docs/design/game-design-document.md#97-real-names)). The list is `xtask/src/licenses/names.rs`. Capitals make no difference, except for names of three letters, which count only in capitals in a text. Neither does what stands between two words of a name, such as a hyphen or a new line. Names of files and of TOML keys count. In TOML, comments and what stands under the keys `source`, `evidence` and `reference` don't. Names that are also places or ordinary words, such as Apollo or Mercury, are on the list only in a form that can't be mistaken. Rust code and the ledger itself are not searched

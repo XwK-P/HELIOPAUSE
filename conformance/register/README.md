@@ -37,7 +37,7 @@ state    = "target"
 | `expected` and `within_factor` | between `expected` divided by the factor and `expected` times it |
 | `at_least`, `at_most`, or both | not below, not above |
 
-**Every number in a limit must stand in the words of the check** in its document. If it can't, because the document says "never" and the test counts to zero, a `note` says how the number follows from the words.
+**Every number in a limit must stand in the words of the check** in its document. So must the `error` of a miss, in any column. If a number can't, because the document says "never" and the test counts to zero, a `note` says how it follows from the words.
 
 **The venue** is where it runs: `design script`, `component test`, `headless mission`, `software graphics` or `graphics card`. The first is evidence made before there was code.
 
@@ -68,12 +68,14 @@ fn coast_returns_to_its_start() {
 - an id that is not in the register, or is not written out in the call
 - a value written out in the call, such as `report("ORB-V1a", "...", 0.0)`, or under a name that stands for nothing else
 - `assert!` and its relatives, and `#[ignore]`
-- comparing sizes (`<`, `>`, `<=`, `>=`), comparing with a decimal number, `contains` on a range, a range as a pattern, and `min`, `max` or `clamp` with a number, also when the number or range has a name. The same written as calls, such as `a.lt(&b)` or `a.partial_cmp(&b)`. Taking the largest of a list with `fold(0.0, f64::max)` and sorting with `total_cmp` are fine. If one of these only steers the test, write `// not a limit:` and the reason on the same line or the line above
+- comparing sizes (`<`, `>`, `<=`, `>=`), comparing with a decimal number, `contains` on a range, a range as a pattern, and `min`, `max` or `clamp` with a number, also when the number or range has a name. The same written as calls, such as `a.lt(&b)` or `a.partial_cmp(&b)`. Named numbers count as numbers. If one of these only steers the test, write `// not a limit:` and the reason on the same line or the line above
+- a number that stands in for one nobody measured, as in `unwrap_or(0.0)` or `unwrap_or_default()`, rounding, tests of a sign, and `f64::max` or `f64::min` handed on as a function, because `[NAN, 1.0]` folded with it gives 1. The largest and smallest of a list come from `conformance_register::largest` and `smallest`. They give NaN, which never passes, for an empty list and for one that holds a NaN. Sorting with `total_cmp` is fine
+- a row that is `passing` or a `miss`, needs another machine, and that no test reports any more
 - the keys `within`, `within_percent`, `within_factor`, `at_least`, `at_most`, `tolerance` and `limit` in a TOML file of a test
 - a macro that reports, asserts or compares in a form that can't be read, such as one the test defines itself
 - a script in another language. Tests are written in Rust, so that a limit in one can be found
 
-A test that can't finish may panic. Its rows then count as not measured.
+A test that can't finish may panic. Its rows then count as not measured, and `cargo xtask conform` prints what the test said.
 
 ## Running
 
@@ -89,9 +91,15 @@ Until the merge job runs, a change that only settles states goes in by itself, a
 
 `cargo xtask register` compares this folder with the documents, and with the commit of `main` that the change grew from. It fails when:
 
+- two documents define the same id, or a table that seems to define one can't be read. A table defines checks when its first column is named `ID`, `Case`, `Check`, `Check ID`, `Test` or `Target`
 - a document defines an id that is not here, or its words or limit changed there and not here. `cargo xtask register --write` brings the two together, in the same change
 - a row names an id that nobody defines, or code or a document names one of a known subject, such as `ORB-V`. Only the list of loosened checks may name one that is gone, and the design scripts under `docs/`, which number their own steps, are not searched
-- a row or an id disappears; a row's expected value, unit or venue changes, its limit gets looser, its state goes backward, the error of a miss grows, or `tuned_for` loses a model; or the tolerance in a table reads differently in more than smaller numbers. In all these cases it passes when [the list of loosened checks](../../docs/decisions/checks.md) has a new line that names the check
+- a row or an id disappears; a row's expected value, unit or venue changes, its limit gets looser, its state goes backward, the error of a miss grows, or `tuned_for` loses a model
+- the tolerance in a table reads differently, unless it is a single number that became smaller, or the other words of a check hold different numbers than before
+
+The last two pass when [the list of loosened checks](../../docs/decisions/checks.md) has a new line about the check. A document that loosens a check in words alone, such as "always" that becomes "usually", shows only as changed words, so its reviewer has to see it.
+
+So a change to a table of checks also carries `ids.toml`. That makes it a change to a protected path: it may hold documents, `Cargo.lock` and protected files, and the technical director merges it.
 
 ## The full form of a validation table
 
@@ -109,4 +117,4 @@ A table in `docs/simulation/` becomes rows by itself when it has the columns bel
 | `Evidence for` | The models it tests, such as `STR-M2, STR-M9`, or empty |
 | `Tuned` | The models with a number that was chosen after seeing this case, or empty |
 
-Numbers may be written as `4,679`, `−1.3916` or `6.5 × 10⁻⁵`. The command lists every row it can't read.
+Numbers may be written as `4,679`, `−1.3916` or `6.5 × 10⁻⁵`. `cargo xtask register` names every row it can't read, without failing.

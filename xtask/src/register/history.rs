@@ -63,7 +63,7 @@ fn steps_back(before: &Snapshot, now: &Snapshot) -> Vec<(String, String)> {
                 format!("its limit went from \"{}\" to \"{}\"", old.limit, new.limit)
             }
             Some(new) if sizes(&old.rest) != sizes(&new.rest) => {
-                let list = |all: Vec<f64>| all.iter().map(f64::to_string).collect::<Vec<_>>().join(", ");
+                let list = |all: Vec<f64>| if all.is_empty() { "none".into() } else { all.iter().map(f64::to_string).collect::<Vec<_>>().join(", ") };
                 format!("the numbers in its words went from {} to {}", list(sizes(&old.rest)), list(sizes(&new.rest)))
             }
             Some(_) => continue,
@@ -83,7 +83,12 @@ fn steps_back(before: &Snapshot, now: &Snapshot) -> Vec<(String, String)> {
 /// The numbers in the words of a check, in order of size. Ids, links and numbers of sources such as `[17]` are left out.
 fn sizes(words: &str) -> Vec<f64> {
     let mut kept = String::new();
-    for part in words.split_inclusive(']') {
+    let mut plainer = words.to_owned();
+    while let Some(start) = plainer.find("](") {
+        let end = plainer[start..].find(')').map_or(plainer.len(), |end| start + end + 1);
+        plainer.replace_range(start + 1..end, "");
+    }
+    for part in plainer.split_inclusive(']') {
         let source = |inside: &str| inside.chars().all(|c| c.is_ascii_digit() || ", ]–-†".contains(c));
         kept.push_str(part.rfind('[').filter(|open| source(&part[open + 1..])).map_or(part, |open| &part[..open]));
     }

@@ -37,7 +37,9 @@ fn problems() -> Result<Vec<String>, String> {
     let index = index::read()?;
     let mut found = documents.problems();
     found.extend(index::compare(&defined, &index));
-    found.extend(simulation::compare(&documents, &simulation::read()?));
+    let generated = simulation::read()?;
+    simulation::tell(&simulation::generate(&documents, &generated));
+    found.extend(simulation::compare(&documents, &generated));
     let all = rows::read()?;
     found.extend(rows::problems(&all, &index, &defined));
     found.extend(mentions::problems(&index)?);

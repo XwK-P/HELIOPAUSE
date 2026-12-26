@@ -15,7 +15,6 @@ const HEAD: &str = "\
 # A row for every validation case whose table has the full form. Written by `cargo xtask register --write` from
 # docs/simulation. Only `state` and `error` are kept from before, and may be edited.
 ";
-const COLUMNS: [&str; 9] = ["id", "quantity", "expected", "tolerance", "unit", "source", "venue", "evidence for", "tuned"];
 
 #[derive(Default)]
 pub struct Generated {
@@ -29,8 +28,7 @@ pub fn read() -> Result<Vec<Placed>, String> {
 
 pub fn generate(documents: &Documents, before: &[Placed]) -> Generated {
     let mut made = Generated::default();
-    let full = documents.rows.iter().filter(|r| r.place.starts_with("docs/simulation/") && COLUMNS.iter().all(|c| r.cell(c).is_some()));
-    for table_row in full {
+    for table_row in documents.rows.iter().filter(|r| r.is_full()) {
         match row(table_row) {
             Ok(mut row) => {
                 if let Some(old) = before.iter().find(|p| (&p.row.id, &p.row.quantity) == (&row.id, &row.quantity)) {
