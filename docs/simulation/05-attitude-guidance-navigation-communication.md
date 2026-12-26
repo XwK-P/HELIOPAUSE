@@ -101,7 +101,7 @@ Explorer 1 spun at 11 revolutions per second with an inertia ratio of about 75 [
 
 F2, Established unless marked.
 
-**Thrusters.** Document 02 supplies force, mass flow, valve delays, the minimum on-time $t_{min}$ of each jet (10 to 40 ms) and the lower specific impulse of short pulses ([PRP-M16](02-propulsion.md#prp-m16-small-thrusters)). This document chooses which jets fire. At design time, and again when a jet fails or the center of mass moves more than 2% of the smallest jet arm, solve twelve small linear programs, one for each positive and negative unit force and torque:
+**Thrusters.** Document 02 supplies force, mass flow, valve delays, the minimum on-time $t_{min}$ of each jet (10 to 40 ms, 14 ms on the lunar module [44]) and the lower specific impulse of short pulses ([PRP-M16](02-propulsion.md#prp-m16-small-thrusters)). This document chooses which jets fire. At design time, and again when a jet fails or the center of mass moves more than 2% of the smallest jet arm, solve twelve small linear programs, one for each positive and negative unit force and torque:
 
 $$\min_{u\ge0}\sum_j\dot m_ju_j\quad\text{subject to}\quad Bu=\mathbf e_k$$
 
@@ -157,7 +157,7 @@ No firing is shorter than $t_{min}$.
 
 | Parameter | Default | Basis |
 |---|---|---|
-| $\theta_{db}$ | 0.3° | Lunar module study [3] |
+| $\theta_{db}$ | 0.3°. The player can also set 1° or 5°. | The three settings of the lunar module [44] |
 | $\omega_{db}$ | 0.3°/s, or the rate change of two minimum pulses if larger | The study's threshold for capturing a new attitude [3] |
 | $\omega_{max}$ | 20°/s | GNC-M7 |
 | $\omega_n$ with jets | 2 rad/s | Tuned |
@@ -169,7 +169,7 @@ $$\dot m=\frac{F t_{min}\,\Delta\omega\,x(1-x)}{\theta_{db}I_{pulse}g_0}$$
 
 $I_{pulse}$ is the short-pulse specific impulse of PRP-M16. With a steady disturbance above $I\Delta\omega^2/4\theta_{db}$ the pulses all come from one side, and the rate is $\tau_d/(LI_{pulse}g_0)$ whatever the deadband.
 
-Take 40,000 kg m², a pair of 445 N jets at 1.7 m, 14 ms pulses (quicker than document 02's default of 20 ms), a 0.5° deadband and 280 s, of which a 14 ms pulse delivers 195 s. The hold costs at most 8.5 kg per day with no disturbance (at $x$ = ½) and 13.3 kg per day against 0.5 N m. The first number falls with a wider deadband and the second doesn't. Just below the changeover at 0.32 N m the two sides fight each other: 0.3 N m costs 21 kg per day and 0.35 N m only 9.3.
+Take 40,000 kg m², a pair of 445 N jets at 1.7 m, the lunar module's 14 ms pulses (document 02's default is 20 ms), a 0.5° deadband and 280 s, of which a 14 ms pulse delivers 195 s. The hold costs at most 8.5 kg per day with no disturbance (at $x$ = ½) and 13.3 kg per day against 0.5 N m. The first number falls with a wider deadband and the second doesn't. Just below the changeover at 0.32 N m the two sides fight each other: 0.3 N m costs 21 kg per day and 0.35 N m only 9.3.
 
 ### 3.7 GNC-M6 Stability margins
 
@@ -208,7 +208,7 @@ F2 for the response, Tuned for the rating.
 |---|---|---|
 | Direct | Fires jets or moves gimbals and surfaces | Keeps rotating |
 | Pulse | One minimum pulse per click | Keeps rotating |
-| Rate command, attitude hold | Sets rate, up to 20°/s coarse or 4°/s fine (unconfirmed lunar module values) | Holds the attitude reached |
+| Rate command, attitude hold | Sets rate, up to 20°/s coarse or 4°/s fine, as on the lunar module [44], and a tenth of these with another vehicle docked | Holds the attitude reached |
 | Local-vertical hold | As above, about axes that turn with the orbit | Holds relative to the ground |
 | Translation | Sets acceleration, or velocity steps when docking | Keeps drifting, or holds position with an autopilot |
 | Rate of descent | One click changes vertical speed by 0.3 m/s [4] | Holds vertical speed |
@@ -322,7 +322,7 @@ $$z_0\le z\le\ln(m_0-\alpha\rho_1t),\qquad r_x\ge\tan\gamma_{gs}\,|\mathbf r_{ho
 
 $\alpha=1/(I_{sp}g_0\cos\phi_c)$ for engines canted by $\phi_c$. $\rho_1,\rho_2$ are the lowest and highest net thrust along the vehicle axis, $\theta_{max}$ the tilt limit and $\gamma_{gs}$ the glide slope. $\mathbf a_{aero}$ is drag along the previous solution, held fixed during a solve. Ends are fixed: the current state, then the gate of the final phase below, upright.
 
-Use 30 time intervals with $\mathbf u,\sigma$ linear in each. Solve with a primal–dual interior-point method written for this block-banded structure, exactly 20 iterations, no early exit. The iteration count and its cost are estimates until [GNC-V33](#8-validation) is run. The check script solves the same problem with a general linear-program solver. Pick $t_f$ by 12 golden-section solves at ignition, then keep the clock running and try only $t_f$ and $t_f$ + 2 s once a second. Scale $\rho_1,\rho_2$ by the measured ratio of delivered to commanded thrust. Accept a solution whose residuals are below 10⁻⁴ of scale. If none is accepted, fly the last one. After three failures in a row, or with less than 3 s to go, use the backup law.
+Use 30 time intervals with $\mathbf u,\sigma$ linear in each. Solve with a primal–dual interior-point method written for this block-banded structure, exactly 20 iterations, no early exit. We write this solver ourselves, because it has to give the same bits on every computer. For that it has no time limit and never reads a clock, takes its functions from the shared deterministic math library, and keeps to the other [determinism rules](../tech/02-simulation-runtime.md#14-determinism-rules) of the runtime, such as no fused multiply-add. The iteration count and its cost are estimates until [GNC-V33](#8-validation) is run. The check script solves the same problem with a general linear-program solver. Pick $t_f$ by 12 golden-section solves at ignition, then keep the clock running and try only $t_f$ and $t_f$ + 2 s once a second. Scale $\rho_1,\rho_2$ by the measured ratio of delivered to commanded thrust. Accept a solution whose residuals are below 10⁻⁴ of scale. If none is accepted, fly the last one. After three failures in a row, or with less than 3 s to go, use the backup law.
 
 **Final phase.** The plan above ends at a gate, not at the pad, because real boosters ease off near the ground. The gate is $h_f$ above the pad at speed $v_f$. From there thrust is $T/m=g+(v^2-v_t^2)/2h$ against the velocity, with height $h$ (not below 0.3 m) and touchdown speed $v_t$ = 1 m/s:
 
@@ -330,11 +330,19 @@ $$v_f=\sqrt{v_t^2+2h_fa_f},\qquad a_f=\max\left(1\ \mathrm{m/s^2},\ 1.3\left(\fr
 
 $m_{land}$ is the planned landing mass, and 1.3 and 1 m/s² are Tuned. An engine whose lowest thrust exceeds the weight can't hover, so it has to arrive near zero speed at zero height and shut down at contact.
 
-The gate height is a setting of the vehicle's landing program: 50 m to save propellant, or 100 m for a gentler end, which is the default for boosters. In the example below the gentle setting takes 7.3 s from 50 m/s to touchdown against 5.8 s, and costs 135 kg more propellant. Webcasts of real boosters show 6.6 to 7.4 s ([booster recovery](missions/booster-recovery.md)).
+The gate height is a setting of the vehicle's landing program. The default is 60 m, fitted to the webcasts of three [booster recoveries](missions/booster-recovery.md), which show 6.6, 7.3 and 7.4 s from 50 m/s to touchdown. How long the model takes also depends on the thrust above the gate:
+
+| Gate | Constant deceleration to the gate, as on that page | Backup law below | Full thrust to the gate, close to the plan above |
+|---|---|---|---|
+| 50 m | 0%, −6%, −6% | +6%, +2%, +2% | −5%, −9%, −10% |
+| 60 m | +3%, −2%, −3% | +10%, +5%, +5% | −1%, −6%, −6% |
+| 100 m | +14%, +10%, +9% | +21%, +16%, +16% | +12%, +7%, +7% |
+
+The entries are errors against the three webcast times. No other height we tried has a smaller error over all nine, about 5% (root mean square). On the first of these flights the 60 m gate costs 0.3 t more propellant than no gate and 0.1 t less than 100 m. It tolerates ignition up to 2.4 s late, against 2.0 s without a gate and 2.6 s with 100 m.
 
 **Backup law (F1).** A simpler landing program can use this as its only law. Which law a vehicle carries is part of its design and never depends on whether anyone is watching. Once a second, integrate a burn against the velocity at 85% of full thrust, with drag, in 0.25 s midpoint steps (at most 120), until the speed is $v_f$. The height there, less $h_f$, is the spare height. Dropping toward zero, it gives the ignition time by a straight line through the last two values. Ignition is a time-tagged command, early by the engine's own start time from [PRP-M7](02-propulsion.md#prp-m7-start-throttle-and-shutdown), because 10 ms of error matters. After ignition, two secant steps on the throttle twice a second keep the predicted height on $h_f$, and the final phase takes over at the gate. The P64 equations close the horizontal position.
 
-Drag has to be in the prediction. An invented 28 t booster falling at 650 m/s from 15 km lights at 1.27 km with it and at 2.13 km without it, which costs 430 kg more propellant (50 m gate). With the engine 3% weak, the air 10% thin or ignition up to 1 s late, it still touches down at 1.2 to 1.6 m/s. Most drag vanishes when an engine fires into the wind, so the prediction uses the table in [AER-M11](04-aerodynamics-atmospheres-entry.md#aer-m11-engine-plumes-and-the-vehicles-own-flow).
+Drag has to be in the prediction. An invented 28 t booster falling at 650 m/s from 15 km lights at 1.28 km with it and at 2.14 km without it, which costs 430 kg more propellant. With the engine 3% weak, the air 10% thin or ignition up to 1 s late, it still touches down at 1.2 to 1.6 m/s. Most drag vanishes when an engine fires into the wind, so the prediction uses the table in [AER-M11](04-aerodynamics-atmospheres-entry.md#aer-m11-engine-plumes-and-the-vehicles-own-flow).
 
 In the published Mars example with canted engines, the ideal landing takes 387.3 kg, or 398.8 kg with a 4° glide slope (387.9 and 399.5 kg in the paper, unconfirmed). Flown closed loop with a new plan every second, engines 3% weak, 10 m² of drag area and a 50 m gate, it takes 422 kg. The best flight time is a flat optimum: fuel changes by only 0.5% over 8 s.
 
@@ -393,10 +401,14 @@ $b$ is the faulty reading less the healthy one, worked out from the scale, bias,
 - A sensor that reads $N$ times in one step counts as one measurement at the end of the step, with noise $\sigma_m/\sqrt{\min(N,10)}$. The 10 is Tuned and stands for errors that repeat from one reading to the next.
 - Every draw is keyed by vehicle serial number, sensor serial number, state or measurement number, and the start time of the step.
 
-| Inertial unit | Gyro bias | Gyro noise | Accelerometer bias | Accelerometer noise | Drift after 600 s of 5 m/s², no fixes |
-|---|---|---|---|---|---|
-| Tactical, LN-200 class [32] | 1°/h | 0.07°/√h | 300 µg | 35 µg/√Hz (unconfirmed) | 1.0 km, 0.17° |
-| Navigation (unconfirmed) | 0.005°/h | 0.005°/√h | 30 µg | 8 µg/√Hz | 55 m, 0.002° |
+| Inertial unit | Gyro bias | Gyro noise | Accelerometer bias | Accelerometer noise | Attitude error at release (Tuned) | Drift after 600 s of 5 m/s² from a perfect start, no fixes |
+|---|---|---|---|---|---|---|
+| Two free gyros and one accelerometer, as in the V-2 and Mercury-Redstone | 10°/h [53] | 0.5°/√h | 5,000 µg | 500 µg/√Hz | 0.5° | 12.5 km, 1.7° |
+| Stabilized platform of the mid-1950s | 1°/h | 0.1°/√h | 500 µg | 50 µg/√Hz | 0.03° | 1.3 km, 0.17° |
+| Tactical, LN-200 class [32] | 1°/h | 0.07°/√h | 300 µg | 35 µg/√Hz (unconfirmed) | 0.02° | 1.0 km, 0.17° |
+| Navigation, HG9900 class [52] | 0.003°/h | 0.002°/√h | 25 µg | 8 µg/√Hz (Tuned) | 0.01° | 45 m, 0.001° |
+
+The two oldest rows are Tuned except for the 10°/h, which F. K. Mueller gives for early aircraft gyros. He says only that missile gyros of about 1959 drifted at a fraction of it. With the first row, half of all V-2 shots to 200 km land within 3.3 km because of the instruments alone, where 5 km was reported for all causes together [53]. A faulty unit can do much worse: a stiff accelerometer pivot gave Mercury-Redstone 1A 80 m/s too much speed [54]. At release, position is known to 10 m and velocity to 0.01 m/s (Tuned).
 
 ### 3.16 GNC-M15 Sensors and tracking
 
@@ -411,12 +423,15 @@ The filter accepts these measurements. The defaults are replaced by the values o
 | Landing radar, 1 Hz | Velocity, 3 axes | 0.5% of speed, at least 0.05 m/s | Below 7 km. Apollo 11's plan took its first altitude update at 11.9 km and velocity at 6.9 km [20]. |
 | Docking lidar, 10 Hz | Relative position and angles | 0.5% of range, at least 5 mm, 0.1° | Within 5 km of a cooperative target |
 | Optical navigation, one per 10 min | Two angles to a body's center or a landmark | 0.1 pixel, 10 µrad for a 100 µrad pixel | Target lit and more than 3 pixels wide |
+| Tracking radar of about 1950, SCR-584, 1 Hz | Range and two angles from the station | 23 m and 2.9 mrad [46] | Within 46 km [46], or 740 km with a transponder on the vehicle, as for the first Redstones [55] |
+| Tracking radar of about 1960, AN/FPS-16, 1 Hz | The same | 4.6 m and 0.1 mrad [45] | Within 366 km [45], or 1,500 km with a transponder (Tuned) |
+| Minitrack, from 1957, one per pass | Two angles from the station | 0.1 mrad [47] | The vehicle sends at least 10 mW at 108 MHz, crosses a beam 10° wide east to west and 100° north to south [56], and is within 2,400 km [48] |
 | Ground range, one per pass | Position along the line of sight | 1 m. Thermal noise alone is 0.2 to 0.3 m [13]. | Two-way link |
 | Ground Doppler, one per minute | Velocity along the line of sight | 0.1 mm/s at X band [26] | Two-way link |
 | Delta-DOR, one per booking | Two angles in the plane of the sky | 1.9 nrad [12] | Two stations see the vehicle |
 | X-ray pulsars, one per 5,000 s | Position along the line to one pulsar | 10 km, or 33 µs of arrival time [14] | Detector powered and pointed |
 
-An angle measurement from distance $\rho$ has the row of the plane-of-sky unit vector divided by $\rho$. A tracking pass from a rotating Earth station is one batch at its end: range, plus two angles from the daily Doppler signature. A station at distance $r_s$ = 5,200 km from the spin axis moves at $\omega_Er_s\cos\delta$ along the line of sight to declination $\delta$. Eight hours of 0.1 mm/s Doppler points fix the angle to about 18 nrad before systematic errors, so the model never lets a single pass do better than 50 nrad (Tuned).
+An angle measurement from distance $\rho$ has the row of the plane-of-sky unit vector divided by $\rho$. At 1,000 km an AN/FPS-16 therefore fixes a vehicle to about 5 m along the line of sight and 100 m across it, and an SCR-584 to 23 m and 2.9 km. A tracking pass from a rotating Earth station is one batch at its end: range, plus two angles from the daily Doppler signature. A station at distance $r_s$ = 5,200 km from the spin axis moves at $\omega_Er_s\cos\delta$ along the line of sight to declination $\delta$. Eight hours of 0.1 mm/s Doppler points fix the angle to about 18 nrad before systematic errors, so the model never lets a single pass do better than 50 nrad (Tuned).
 
 Deep-space error therefore grows with distance. Delta-DOR's 1.9 nrad [12] is 284 m at 1 au and 34 km at 120 au. Pulsars give about 10 km anywhere, so they win beyond roughly 35 au. SEXTANT held its error under 10 km on the Space Station [14].
 
@@ -428,7 +443,7 @@ F1, Established. Received power in dBm:
 
 $$P_r=P_t+G_t+G_r-20\log_{10}\frac{4\pi\rho f}{c}-L_{point}-L_{atm}-L_{plasma}-L_{Sun}-L_{misc}$$
 
-$P_t$ is transmitter power after circuit losses, $\rho$ distance (m), $f$ frequency (Hz). An antenna of diameter $D$ and efficiency $\eta$ (default 0.6) has gain $10\log_{10}[\eta(\pi Df/c)^2]$ and beamwidth $\theta_3=70c/(fD)$ degrees. Pointing error $\epsilon$, from the attitude and ephemeris errors, costs the spacecraft's antenna $L_{point}=12(\epsilon/\theta_3)^2$ dB, capped at 40 dB. $L_{misc}$ = 0.3 dB covers polarization and the ground station's pointing [15]. $L_{atm}$ is 0.05 dB at S and X band [27] and 0.4 dB at Ka band (unconfirmed), divided by the sine of elevation. $L_{plasma}$ comes from [AER-M18](04-aerodynamics-atmospheres-entry.md#aer-m18-plasma-and-radio-blackout).
+$P_t$ is transmitter power after circuit losses, $\rho$ distance (m), $f$ frequency (Hz). An antenna of diameter $D$ and efficiency $\eta$ (default 0.6) has gain $10\log_{10}[\eta(\pi Df/c)^2]$ and beamwidth $\theta_3=70c/(fD)$ degrees. Pointing error $\epsilon$, from the attitude and ephemeris errors, costs the spacecraft's antenna $L_{point}=12(\epsilon/\theta_3)^2$ dB, capped at 40 dB. $L_{misc}$ = 0.3 dB covers polarization and the ground station's pointing [15]. $L_{atm}$ is 0.05 dB at S and X band [27] and 0.27 dB at Ka band, a value not exceeded 90% of the time at Goldstone [27], divided by the sine of elevation. $L_{plasma}$ comes from [AER-M18](04-aerodynamics-atmospheres-entry.md#aer-m18-plasma-and-radio-blackout).
 
 **Solar flares** block low frequencies on the sunlit side of Earth. A signal that crosses the lower ionosphere there is lost when its frequency is below $10\log_{10}F+65$ MHz, with $F$ the flare's X-ray flux in W/m² from [08](08-space-weather-and-radiation.md). That is 15 to 35 MHz for strong flares, so it cuts short-wave radio and leaves S band alone.
 
@@ -446,25 +461,27 @@ The ladder is a design input and can't change after launch. Pioneer 10's doubles
 
 $$P_r+10\log_{10}\kappa-N_0-10\log_{10}B_L\ \ge\ 10\ \mathrm{dB}$$
 
-$B_L$ is the narrowest tracking loop of the receiver, one-sided: 0.2 Hz at stations with digital receivers [40], from about 1995, then going back 0.5 Hz to about 1975 and 6 Hz before that (dates and older values unconfirmed). It is 10 Hz on vehicles (unconfirmed). The 10 dB is customary (unconfirmed). The default $\kappa$ is fitted to Pioneer 10, whose published −178 dBm [38] is 10 dB below the total power in this model. With a 3 dB coding threshold, lock is what limits a link below 6 bit/s with the 0.2 Hz loop, 16 bit/s with 0.5 Hz and 190 bit/s with 6 Hz. $\kappa$ is also a design input: a radio meant for 2 bit/s does best with a quarter of its power in the carrier.
+$B_L$ is the narrowest tracking loop of the receiver, one-sided. It is 0.2 Hz at stations with digital receivers [40], which came into service in May 1995 [50]. Before that it is 0.5 Hz back to about 1975, and 6 Hz earlier (both unconfirmed). JPL counted on a 3 Hz loop for the receivers of 1976 [50]. If that is a two-sided width, 0.5 Hz is 5 dB too kind. The 6 Hz has some support: with it the model loses Pioneer 10 at 19 au into a 64 m antenna, and in 1976 JPL expected to lose its 16 bit/s at 22 au [50]. The loop is 10 Hz on vehicles (unconfirmed). The 10 dB is the Deep Space Network's own design value [27]. The default $\kappa$ is fitted to Pioneer 10, whose published −178 dBm [38] is 10 dB below the total power in this model. With a 3 dB coding threshold, lock is what limits a link below 6 bit/s with the 0.2 Hz loop, 16 bit/s with 0.5 Hz and 190 bit/s with 6 Hz. $\kappa$ is also a design input: a radio meant for 2 bit/s does best with a quarter of its power in the carrier.
 
 | Coding | $(E_b/N_0)_{req}$, dB |
 |---|---|
-| None | 9.6 (unconfirmed) |
-| Long convolutional code with sequential decoding, Pioneer 10 class | 3 (unconfirmed) |
+| None | 9.6, for one wrong bit in 100,000 (exact for phase-shift keying) |
+| Long convolutional code with sequential decoding, Pioneer 10 class | 3 (Tuned). At least 2.65 with a perfect carrier reference, and several dB more at 16 bit/s with a loop of 3 to 24 Hz [49]. |
 | Voyager telemetry at 160 bit/s | 2.34 [15] |
 | Modern turbo or low-density parity-check code | 0.0 (unconfirmed) |
 | Physical limit | −1.59 |
 
 | Ground antenna | In service from | S band (2.3 GHz): gain, dBi; noise, K | X band (8.4 GHz): gain, dBi; noise, K |
 |---|---|---|---|
+| Minitrack array | 1957 | 16 at 108 MHz [48]; 1,500 (Tuned) | None |
 | 26 m, before maser amplifiers | 1958 | 46 at 0.96 GHz (scaled); 1,000 (Tuned) | None |
-| 26 m | Early 1960s | 53.7; 16, on the best-equipped station in 1972 [25] | None |
+| 26 m | 1961 | 53.7; 16, on the best-equipped station in 1972 [25] | None |
 | 64 m | 1966 | 61.4; 25 in 1971 [30], 20 in 1987 [24] | 72.1; 22 [24] |
 | 70 m | 1988 | 63.3; 20 [24] [26] | 74.2; 20 [24] [26] |
-| 34 m, high efficiency | Mid-1980s | 56.0; 38 [26] [27] | 68.3; 20 [26] [27] |
+| 34 m, high efficiency | 1984 | 56.0; 38 [26] [27] | 68.3; 20 [26] [27] |
+| 11.3 m, near-Earth network | 1990s (unconfirmed) | 45.1; 200 [51] | 57.5; 117 [51] |
 
-Service dates other than the 70 m's are from memory (unconfirmed). Noise is for a station pointing high in a clear sky.
+Service dates are those of the first antenna, at Goldstone, from [50] unless marked. Noise is for a station pointing high in a clear sky, except for the 11.3 m antenna, whose values are for 5° (S band) and 10° of elevation (X band).
 
 **Laser links** (F1, Tuned). The peak rate is $R=8.3\ \mathrm{Mbit/s}\,(390\ \mathrm{Gm}/\rho)^2$, up to 267 Mbit/s, for the terminal flown on Psyche into a 5 m telescope [16]. It scales with transmitter power and with both aperture areas. The same law gives 24.7 Mbit/s at 226 Gm, where 25 was flown [17]. The sustained rate was 6.25 Mbit/s at 390 Gm, so plan on 75% of peak. Cloud over the station, from 04's cloud field, blocks the link. Pointing error above 5 µrad breaks it (Tuned).
 
@@ -654,7 +671,7 @@ The script is [checks/check_05_gnc.py](checks/check_05_gnc.py). It also reproduc
 | GNC-V17 | Laser link at 226 million km | 24.7 Mbit/s | 25 Mbit/s [17], 5% | Pass, 1.1% |
 | GNC-V18 | Station pitch angle with no net torque | 7.71° | 7.5° [21], 5% | Pass, 2.8% |
 | GNC-V19a | Backup landing law, worst of five cases | 1.6 m/s | Own limit, 2 m/s | Pass |
-| GNC-V19b | Time from 50 m/s to touchdown, 100 m gate | 7.3 s | 6.6 to 7.4 s on webcasts, 10% | Fit |
+| GNC-V19b | Time from 50 m/s to touchdown on SAOCOM 1A, CRS-11 and CRS-12, backup law, 60 m gate | 7.2, 7.7 and 7.8 s | 6.6, 7.3 and 7.4 s on webcasts, 10% | Fit, worst +9.5% |
 
 ### Targets for the real implementation
 
@@ -664,7 +681,7 @@ The script is [checks/check_05_gnc.py](checks/check_05_gnc.py). It also reproduc
 | GNC-V21 | Apollo 11 landing as flown, with the crew's long hover | Mass at landing 16,153 lb [22], within 2% of the 18,184 lb of propellant [loaded](missions/apollo-11.md) | Headless mission |
 | GNC-V22 | Station attitude held for one day on gyros alone | Momentum stays under 19,040 N m s [2] | Headless mission |
 | GNC-V23 | Mars Science Laboratory entry from its real state and winds | Miss at parachute opening 2.4 km [36], within a factor of 2 | Headless mission |
-| GNC-V24 | [Booster recovery](missions/booster-recovery.md) flown with GNC-M11, 100 m gate | Last part of the landing burn, from 50 m/s, 6.6 to 7.4 s, within 10% | Headless mission |
+| GNC-V24 | [Booster recovery](missions/booster-recovery.md) flown with GNC-M11's convex plan, 60 m gate | From 50 m/s to touchdown 6.6 s on SAOCOM 1A, 7.3 s on CRS-11 and 7.4 s on CRS-12, each within 10%. A fit, because the gate was chosen on these flights. | Headless mission |
 | GNC-V25 | Automated docking, 1,000 runs with navigation errors | 99% inside the contact limits of the docking standard [6] | Headless mission |
 | GNC-V26 | Attitude propellant over 10 days on three coupled axes with a disturbance that varies around the orbit, Coast against Live | 0.1% | Component test |
 | GNC-V27 | Navigation error over 10 days at any mix of Live, Fast, Coast and, in cruise, Campaign | Identical to the last bit | Component test |
@@ -688,7 +705,7 @@ The script is [checks/check_05_gnc.py](checks/check_05_gnc.py). It also reproduc
 - **Mathematics:** V1 to V6 (without V3b and V5e), V7a and V12 show that the equations are solved correctly. V13 uses one model for both the filter and the truth, so it shows only that the two agree.
 - **Limits we set ourselves:** V7c, V10b, V11 and V19a show that the methods work, not that they match history.
 - **Flight and published data:** V7b, V8, V9d, V15 and V17 are the strongest. In V8 a change of 1 s in specific impulse moves the burn by 0.4 s and the final mass by 5 kg. We use 310 s. Apollo 9's ascent engine averaged 309.7 s [37].
-- **One-sided:** V16b to V16d show that links known to have worked also close here. They can't show that the model is too generous, and V16b rests on an unconfirmed 3 dB coding threshold. The published −178 dBm [38] is 10 dB below this model. No code could carry 16 bit/s at that level, so we read it as the carrier alone. V16c assumes the 18 W transmitter setting and a 64 m antenna, and V16d a 12 W transmitter (unconfirmed).
+- **One-sided:** V16b to V16d show that links known to have worked also close here. They can't show that the model is too generous, and V16b rests on a 3 dB coding threshold that is only 0.35 dB above the least possible. The published −178 dBm [38] is 10 dB below this model. No code could carry 16 bit/s at that level, so we read it as the carrier alone. V16c assumes the 18 W transmitter setting and a 64 m antenna, and V16d a 12 W transmitter (unconfirmed).
 
 ## 9. Uncertain or speculative
 
@@ -697,15 +714,16 @@ Nothing here is speculative physics. These parts are uncertain:
 - **Quality factors** for energy dissipation (GNC-M2) span a factor of 2,700 between vehicles, and only the two Explorers rest on flight data.
 - **Handling ratings** (GNC-M7) turn task error into a score by thresholds of our own. A real rating is a pilot's opinion.
 - **The convex solver's** iteration count and cost (GNC-M11) are estimates.
-- **Carrier lock** (GNC-M16) rests on one published signal level and on tracking loops of older stations that we couldn't check.
+- **Carrier lock** (GNC-M16) rests on one published signal level and on tracking loops of older stations that we could check only in part.
+- **Instruments of the 1950s** (GNC-M14) are Tuned. We found no measured drift for a missile platform of that time.
 - **Laser links** (GNC-M16) are scaled from one flown terminal, read out to 390 million km.
 - **Pulsar navigation** has been shown only in low Earth orbit. Its deep-space accuracy is an extrapolation.
 - **Halo station-keeping** (GNC-M13) is a standard method that the check script doesn't run.
-- **Values marked (unconfirmed)** couldn't be read in a source. The main ones are the coding thresholds, the navigation-grade inertial unit, the lunar module's rate limits, and Ka-band atmospheric loss.
+- **Values marked (unconfirmed)** couldn't be read in a source. The main ones are the threshold of modern codes, the LN-200's accelerometer noise, the tracking loops of stations before 1995, and the loop on vehicles.
 
 ## 10. Questions for other teams
 
-- **GNC-Q5 (architecture).** Is an interior-point solver written in-house acceptable for GNC-M11, so that it repeats to the last bit?
+No questions are open.
 
 ## 11. Sources
 
@@ -754,3 +772,16 @@ Nothing here is speculative physics. These parts are uncertain:
 41. TRW, [Apollo 10 LM-4 descent propulsion system final flight evaluation](https://www.nasa.gov/wp-content/uploads/static/history/afj/ap10fj/pdf/19690026326_a10-lm4-dps-final-flight-eval-trw-19690808.pdf), 1969. Thrust 9,841 lbf.
 42. NASA, [Apollo 16 descent propulsion system final flight evaluation](https://ntrs.nasa.gov/api/citations/19740024177/downloads/19740024177.pdf). Thrust 9,839 lbf.
 43. NASA, [Apollo 14 descent propulsion system performance](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a14/a14DPSPerformance.pdf).
+44. MIT Charles Stark Draper Laboratory, [Guidance System Operations Plan for Manned LM Missions, Section 3, Digital Autopilot](https://www.ibiblio.org/apollo/Documents/j2-80-R-567-SEC3-REV8_text.pdf), R-567 Revision 8, 1972. Stick rates, deadbands and minimum pulse.
+45. US Army, [TM 11-487C-1, page on the AN/FPS-16](https://radar.tpub.com/TM-11-487C-1/TM-11-487C-10105.htm). Accuracy at 20 dB of signal over noise, and range.
+46. US Navy, [US Radar: Operational Characteristics, section 6](https://ibiblio.org/hyperwar/USN/ref/Radar/Radar-6.html). Average errors and reliable range of the SCR-584.
+47. P. E. Schmid, [NASA Minitrack Interferometer Refraction Corrections](https://ntrs.nasa.gov/api/citations/19710009090/downloads/19710009090.pdf), NASA TN D-5966, 1971. System resolution of 0.1 mrad.
+48. Naval Research Laboratory, [Project Vanguard Report No. 23, Minitrack Report No. 3, Receiver System](https://apps.dtic.mil/sti/pdfs/AD0419878.pdf), NRL Report 5055, 1957. Antenna gain, satellite power and range.
+49. J. A. Heller, [Performance of Pioneer-Type Sequential Decoding Communications Systems With Noisy Oscillators](https://ntrs.nasa.gov/api/citations/19690007159/downloads/19690007159.pdf), JPL Space Programs Summary 37-53, volume III, 1968.
+50. D. J. Mudgway, [Uplink-Downlink: A History of the Deep Space Network](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4227.pdf), NASA SP-4227, 2001 (year from memory).
+51. NASA, [Near Earth Network Users' Guide, Revision 4](https://explorers.larc.nasa.gov/2021APMIDEX/pdf_files/453-UG-002905.pdf), 2019. The SG1 antenna. Noise follows from its gain and its ratio of gain to noise.
+52. Honeywell, [HG9900 inertial measurement unit data sheet](https://manuals.plus/m/84d9d360fa2c7f8553b9beff81fbb3fed5695229cab3a9e5ef4d109d8cac6bd3), copy on a manuals site. The values are upper limits.
+53. F. K. Mueller, [A History of Inertial Guidance](https://apps.dtic.mil/sti/pdfs/AD0419538.pdf), Army Ballistic Missile Agency, about 1960.
+54. NASA, [The Mercury-Redstone Project](https://ntrs.nasa.gov/api/citations/19670028606/downloads/19670028606.pdf), TM X-53107, 1964 (year from memory).
+55. Wikipedia, [SCR-584 radar](https://en.wikipedia.org/wiki/SCR-584_radar). A secondary source.
+56. NASA, [Vanguard: A History, chapter 9](https://www.nasa.gov/wp-content/uploads/static/history/sputnik/chapter9.html). Beam and stations of Minitrack.

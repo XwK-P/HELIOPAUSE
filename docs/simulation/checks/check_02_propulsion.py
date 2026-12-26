@@ -16,6 +16,7 @@ import sys
 import time
 import numpy as np
 from scipy.integrate import solve_ivp
+from scipy.special import ndtr
 from scipy.optimize import brentq
 
 R = 8.314462618; g0 = 9.80665
@@ -465,7 +466,7 @@ def ntr_start(dt, TT, HH, Tr=2700., ramp=80., t_end=60., Mc=3.6e-3, dTf=200.):
 
 
 # ---------------------------------------------------------------- PRP-M17: tank with ullage gas, surface layer and bulk liquid
-RHE, CPHE, BHE = 2077.1, 5193., 2.95e-3     # helium: gas constant, heat capacity, co-volume m3/kg (unconfirmed)
+RHE, CPHE, BHE = 2077.1, 5193., 2.95e-3     # helium: gas constant, heat capacity, co-volume m3/kg (CoolProp gives 0.00284 to 0.00300 from 100 to 350 K, up to 400 bar)
 O2 = dict(rho=1141., cl=1699., cpv=920., Rv=259.8, Z=.968, hfg=213.05e3, T0=90.19, Tsat=lambda p: 1/(1/90.19-259.8/213053.8*np.log(p/101325)), psat=lambda T: psat_o2(T))
 H2 = dict(rho=70.8, cl=9700., cpv=12000., Rv=4124.2, Z=.905, hfg=446.1e3, T0=20.27, Tsat=lambda p: float(np.interp(np.log(p), np.log(PH2[:, 1]), PH2[:, 0])), psat=lambda T: float(np.exp(np.interp(T, PH2[:, 0], np.log(PH2[:, 1])))))
 FREE, THRUST = (5., 20., 2., .2), (30., 100., 10., .5)      # surface coefficients h_i, h_s, h_b in W/m2/K and wall-heat share f_s
@@ -644,9 +645,9 @@ class Exhaust:
             md = .5*(lo+hi); up = R*md*(n*s.g.th(md)[1]).sum(1) < h; lo, hi = np.where(up, md, lo), np.where(up, hi, md)
         return lo
 
-    def state(s, Y, burn=True, u=None):
-        """Temperature, density and composition (mole fractions) after mixing; equilibrium when burn, otherwise the exit's composition."""
-        Y = np.atleast_1d(np.asarray(Y, float)); u = Y*s.uj if u is None else u; h = Y*s.h0+(1-Y)*s.ha-.5*u*u; T = np.zeros(len(Y)); X = np.zeros((len(Y), len(s.ne)))
+    def state(s, Y, burn=True, u=None, lost=0.):
+        """Temperature, density and composition (mole fractions) after mixing; equilibrium when burn, otherwise the exit's composition. lost: heat not yet released, J per kg of mixture."""
+        Y = np.atleast_1d(np.asarray(Y, float)); u = Y*s.uj if u is None else u; h = Y*s.h0+(1-Y)*s.ha-.5*u*u-lost; T = np.zeros(len(Y)); X = np.zeros((len(Y), len(s.ne)))
         for k, y in enumerate(Y):
             X[k] = s.complete(y) if burn else s.ne*y+s.na*(1-y)
         T = s.T_of(X, h)
@@ -661,15 +662,20 @@ class Exhaust:
         return (x('CO', 0)*(dh['CO']-dh['CO2'])+(x('H2', 0)+.5*x('OH', 0)+.5*x('H', 0))*(dh['H2']-dh['H2O']))/s.M
 
 
-SGY = .40                                          # rms of the exhaust share over sqrt(Y(1-Y)), Tuned
+SGY = .40                                          # rms of the exhaust share over sqrt(Y(1-Y)), at most half the share, Tuned
+
+
+def unburned(y, Yst):
+    """Exhaust whose fuel has not burned yet, kg per kg of mixture: mean of max(0, (Y-Yst)/(1-Yst)) over a normal distribution about y."""
+    y = np.asarray(y, float); s_ = np.maximum(np.minimum(SGY*np.sqrt(np.maximum(y*(1-y), 0.)), .5*y), 1e-9); z = (y-Yst)/s_
+    return np.minimum(y, s_/(1-Yst)*(z*ndtr(z)+np.exp(-.5*z*z)/np.sqrt(2*np.pi)))
 
 
 def jet_field(ex, De, xs, nr=120, burn=True):
     """Mean mixing field of one free jet. Returns per station: axis share and speed, half widths, heat released so far, radial arrays."""
-    D = ex.Dj*De; mj = np.pi/4*D*D*ex.rj*ex.uj; xc = core_len(ex.Me)*De; yt = np.linspace(0, 1, 101); Tt, rt, Xt = ex.state(yt, burn); Tt[0] = ex.Ta
-    fuel = lambda y: np.maximum(0., (y-ex.Yst)/(1-ex.Yst)); gz, gw = np.polynomial.hermite_e.hermegauss(15); gw = gw/gw.sum()
-    left = lambda y: (fuel(np.clip(y[:, None]+SGY*np.sqrt(y*(1-y))[:, None]*gz, 0, 1))*gw).sum(1)
-    if burn: T1 = np.maximum(Tt-(left(yt)-fuel(yt))*ex.heat()/ex.cp, ex.Ta); rt = rt*Tt/T1; Tt = T1       # heat not yet released where fuel and air are only mixed on average
+    D = ex.Dj*De; mj = np.pi/4*D*D*ex.rj*ex.uj; xc = core_len(ex.Me)*De; yt = np.linspace(0, 1, 101)**(1 if ex.Yst > .1 else 2)
+    fuel = lambda y: np.maximum(0., (y-ex.Yst)/(1-ex.Yst)); left = lambda y: unburned(y, ex.Yst)
+    Tt, rt, Xt = ex.state(yt, burn, None, (left(yt)-fuel(yt))*ex.heat() if burn else 0.); Tt[0] = ex.Ta       # heat is held back where fuel and air are only mixed on average
     rs = 1.2 if not burn else float(np.interp(ex.Yst, yt, rt)); ds = D*np.sqrt(ex.rj/rs); da = D*np.sqrt(ex.rj/1.2); xf = xc+5*ds*(1/ex.Yst-1); out = []
     for x in xs:
         if x <= xc: rc, uc, yc = D/2*(1-x/xc), 1., 1.
@@ -740,7 +746,7 @@ class Emit:
     """Emission of mixed gas. soot: kg of soot per kg of exhaust; na: free sodium atoms per exhaust molecule; tox: soot burn-out time, s."""
 
     def __init__(s, ex, soot, na, fld=None, dTs=0.):
-        s.ex, s.soot, s.na, s.dTs = ex, soot, na, dTs; s.yt = np.linspace(0, 1, 101); s.T, s.rho, s.X = ex.state(s.yt) if fld is None else (fld['Tt'], fld['rt'], fld['Xt']); s.T = s.T.copy(); s.T[0] = ex.Ta
+        s.ex, s.soot, s.na, s.dTs = ex, soot, na, dTs; s.yt = np.linspace(0, 1, 101) if fld is None else fld['yt']; s.T, s.rho, s.X = ex.state(s.yt) if fld is None else (fld['Tt'], fld['rt'], fld['Xt']); s.T = s.T.copy(); s.T[0] = ex.Ta
         n = ex.p*1e5/(KB*s.T); i = ex.i; s.nCO, s.nO = n*s.X[:, i['CO']], n*s.X[:, i['O']]
         s.nNa = na*s.yt*s.rho/ex.M*6.02214e23           # atoms per m3, conserved with the exhaust
         s.load = soot*s.yt*s.rho
@@ -945,7 +951,9 @@ def plume_checks(A7, tab):
     for nm, so, na in (('mainstage', 2e-6, 1e-7), ('soot 1e-5', 1e-5, 1e-7), ('soot 1e-4', 1e-4, 1e-7), ('sodium 1e-8', 2e-6, 1e-8), ('sodium 1e-6', 2e-6, 1e-6)): l_ = jet_light(Emit(e_, so, na, f_), f_, 40*D1); v = total(l_); print(f"  alcohol jet with {nm}: {v[1]:.3g} cd, color {cxy(v)}, axis luminance at 5 De {np.interp(5, xs[:len(l_)], [q['L0'][1] for q in l_]):.3g} cd/m2")
     for pk_, tk_ in ((1.78, 1.15), (1.29, 1.09)): t1, t0_ = ex.Te*tk_, ex.Tj; print(f"  in a bright spot at {pk_} atm and {t1:.0f} K against {t0_:.0f} K: soot emission x{pk_*t0_/t1*planck(570., t1)/planck(570., t0_):.1f}, sodium x{np.sqrt(pk_*t0_/t1)*np.sqrt(pk_)*planck(589.3, t1)/planck(589.3, t0_):.1f}")
     for nm, pr, mr, pc, eps in (('alcohol', AL, 1.3, 16., 4.), ('kerosene', RP, 2.27, 40., 8.)): o_ = mr/.9/(1+mr/.9); mw = 3*o_/(1+3*(1-o_)); e2 = Exhaust(*pr, mw, pc, eps); print(f"  wall layer, {nm}: MR {mw:.2f}, exit {e2.Te:.0f} K, black body {bbY(np.array(e2.Tj))[1]:.3g} cd/m2")
-    ne = 2*15.3/.6; r_ = .08*10.6; fz = .2*1500/(.8*De); print(f"  flicker of the worked jet: 8% temperature swings give {100*r_:.0f}% locally, {100*r_/np.sqrt(ne):.0f}% over {ne:.0f} eddies, main rate {fz:.0f} Hz, below 25 Hz {100*r_/np.sqrt(ne)*np.sqrt(25/(1.5*fz)):.1f}%")
+    ne = 2*15.3/.6; r_ = .08*10.6; fz = .2*1500/(.8*De); print(f"  flicker of the worked jet: 8% temperature swings give {100*r_:.0f}% locally, {100*r_/np.sqrt(ne):.0f}% over {ne:.0f} eddies, main rate {fz:.0f} Hz, below 25 Hz {100*r_/np.sqrt(ne)*np.sqrt(25/(2.5*fz)):.1f}% in the core and {100*r_/np.sqrt(ne)*np.sqrt(25/(2.5*300)):.1f}% at the flame tip")
+    for pc_ in (14.4, 17.6): e2 = Exhaust(*AL, 1.3, pc_, 4.); f2 = jet_field(e2, D1, xs*D1); l2 = jet_light(Emit(e2, 2e-6, 1e-7, f2), f2, 201*D1); print(f"  steady chamber pressure of {pc_} bar: light of the jet {total(l2)[1]:.4g} cd against {va:.4g}, axis luminance at 5 De {np.interp(5, xs[:len(l2)], [q['L0'][1] for q in l2]):.3g} cd/m2, cell {cell(e2.Me, e2.pe/1.01325, e2.gam):.2f} De")
+    Xn = cmf(np.array([589.3]))[:, 0]; Xn = Xn/Xn[1]; print('  sodium light of 1 cd/m2 in linear Rec. 709 red, green, blue: '+', '.join(f"{v:.2f}" for v in np.array([[3.2406, -1.5372, -.4986], [-.9689, 1.8758, .0415], [.0557, -.2040, 1.0570]])@Xn))
     print('  flicker: '+', '.join(f"{l} nm at {T} K, light changes {14.388e6/(l*T):.1f}% per 1% of temperature" for l, T in ((589, 2300), (550, 2000))))
 
     head('PRP-V29 deflector, water, steam')
@@ -967,10 +975,10 @@ def plume_checks(A7, tab):
     print('  highest level (62 deg) and at 90 deg, dB, no deflector or water: '+'; '.join(f"{n} {L_}: "+', '.join(f"{listener(*E[n][:3], r, 62., E[n][3])[1]:.0f}/{listener(*E[n][:3], r, 90., E[n][3])[1]:.0f} at {r} m" for r in (100, 1000, 10000)) for n, L_ in ((n, f"({bands(*E[n])[2]:.1f} dB)") for n in E)))
     OC = [TO[i] for i in range(12, 40, 3)]; print('  worked engine, octave bands '+', '.join(f"{o:.0f}" for o in OC)+' Hz, direction 60 deg, deflector 3.4 dB'); out = {}
     for r in (60., 150., 1000.):
-        for th in (30., 60., 90., 120.):
+        for th in (30., 60., 75., 90., 120.):
             L, tot = listener(*E['worked'][:3], r, th, cut=3.4); o = [10*np.log10((10**(L[i-1:i+2]/10)).sum()) for i in range(12, 40, 3)]; out[r, th] = o
-            print(f"    {r:.0f} m, {th:.0f} deg: overall {tot:.0f} dB; "+' '.join(f"{v:.0f}" for v in o)+(f"; third octaves from 16 Hz: "+' '.join(f"{v:.0f}" for v in L[12:]) if th == 60. else ''))
-    print('  bunker at 150 m, 60 deg: outside, through 0.46 m of concrete, through two open slits (0.124 m2, 10 m2 of absorption), slits with 25 mm glass'); o = np.array(out[150., 60.]); f_o = np.array(OC); wall = o-np.maximum(20*np.log10(1050*f_o)-47, 0)+3; sl = o+10*np.log10(.124/10); gl = sl-np.maximum(20*np.log10(62*f_o)-47, 0); tot = lambda v: 10*np.log10((10**(v/10)).sum())
+            print(f"    {r:.0f} m, {th:.0f} deg: overall {tot:.0f} dB; "+' '.join(f"{v:.0f}" for v in o)+(f"; third octaves from 16 Hz: "+' '.join(f"{v:.0f}" for v in L[12:]) if th == 60. or (r, th) in ((150., 120.), (1000., 75.)) else ''))
+    print('  bunker at 150 m, 120 deg: outside, through 0.46 m of concrete, through two open slits (0.124 m2, 10 m2 of absorption), slits with 25 mm glass'); o = np.array(out[150., 120.]); f_o = np.array(OC); wall = o-np.maximum(20*np.log10(1050*f_o)-47, 0)+3; sl = o+10*np.log10(.124/10); gl = sl-np.maximum(20*np.log10(62*f_o)-47, 0); tot = lambda v: 10*np.log10((10**(v/10)).sum())
     for n, v in (('outside', o), ('wall', wall), ('open slits', sl), ('glass', gl), ('wall and glass', 10*np.log10(10**(wall/10)+10**(gl/10)))): print(f"    {n}: "+' '.join(f"{q:.0f}" for q in v)+f"; overall {tot(v):.0f} dB")
     Vd = md*wet_mix(ex, 1/ex.Yst-1, 0.)[3]/ex.Yst; c0 = 340.3
     for r in (60., 150., 1000.): p1 = 2*1.225*Vd/.4/(4*np.pi*r); p2 = 93e3/.4*.5/(4*np.pi*r*c0)*2; print(f"  start in 0.4 s at {r:.0f} m: gas push {p1:.2f} Pa, thrust {p2:.2f} Pa, together {20*np.log10((p1+p2)/2e-5):.0f} dB; sound arrives {r/c0:.2f} s after the light; 1 kg of unburned propellant {blast(1., r):.0f} Pa ({20*np.log10(blast(1., r)/2e-5):.0f} dB peak), 5 kg {blast(5., r):.0f} Pa")
@@ -983,13 +991,14 @@ def plume_checks(A7, tab):
     check('PRP-V31', 'A-7 sea-level I, mean of four flights', A7, 216.4, .025, 'C', 's')
     for nm, off in (('valve 0.3 to 0.7 s', lambda t: (max(0., 1-max(0., t-.3)/.4), max(0., 1-t/.25))), ('valve 0.3 to 3.2 s', lambda t: (max(0., 1-max(0., t-.3)/2.9), max(0., 1-t/1.2)))):
         t, m = engine_run(off, 6., .01, .35, y0=1., mmin=.05); print(f"  main {nm}: {m.sum()*.01:.2f} s of full thrust, half thrust at {t[np.argmax(m < .5)]:.2f} s, 10% at {t[np.argmax(m < .1)]:.2f} s, 1% at {t[np.argmax(m < .01)]:.2f} s")
+        if '0.7 s' in nm: check('PRP-V31', 'A-7 cut off on the pad (MR-1), pressure gone, short schedule', t[np.argmax(m < .01)], .733, .10, 'C', 's')
+    check('PRP-V31', 'A-7 cut off on the pad (MR-1), pressure gone, slow schedule', t[np.argmax(m < .01)], .733, .10, 'C', 's')
     check('PRP-V31', 'A-7 shutdown impulse, seconds of thrust', m.sum()*.01, 1.00, .10, 'C', 's', True)
 
-    head('PRP-M22 small things: oxygen vent, frost, turbine exhaust, shimmer')
-    for wind, h in (('still air', 8.), ('5 m/s wind', 20.)):
-        rhov = .5*psat_w(288.15)/(461.5*288.15); mf = h/(1.225*1005)*rhov; q = h*(288-130)+mf*2.83e6; print(f"  bare oxygen tank, {wind}: frost {3600*mf:.2f} kg/m2 per hour, {3600*mf/150*1e3:.1f} mm per hour at 150 kg/m3, heat {q:.0f} W/m2, oxygen boiled off {1e3*q/213e3:.1f} g/s per m2")
+    head('PRP-M22 small things: oxygen vent, turbine exhaust, shimmer')
+    print('  oxygen boiled off by the heat of THP-M7, g/s per m2 of bare tank: '+'; '.join(f"{n} {q1/213:.1f} at first, {q2/213:.1f} after two hours" for n, q1, q2 in (('still air', 2200., 1800.), ('5 m/s wind', 4100., 2400.))))
     a = np.linspace(.5, 60, 600); T = (a*1005*288.15+918*92)/(a*1005+918); xv = .5*psat_w(288.15)/101325*a/.02896/(a/.02896+1/.032); fog = xv*101325 > psat_w(np.maximum(T, 200.)); print(f"  vented oxygen gas stays white until mixed with {a[fog][-1]:.0f} kg of air per kg, {T[fog][-1]-273.15:.0f} C; cloud {(1+a[fog][-1])/1.28:.0f} m3 per kg")
-    P = md*(1.45*16e5*1.3/2.3/1141+1.65*16e5/2.3/856)/.72; w_ = tw(.45, 1700, 686, 1.297, 18.); print(f"  peroxide turbine of the worked engine: {P/1e3:.0f} kW, {P/w_:.2f} kg/s, exhaust {686-w_/1700:.0f} K, {100*(.24+.76*18.015/34.015):.0f}% steam and {100*.76*16/34.015:.0f}% oxygen by mass")
+    P = md*(1.12*16e5*1.3/2.3/1141/.72+1.46*16e5/2.3/856/.70); w_ = tw(.37, 1700, 686, 1.297, 18.); print(f"  peroxide turbine of the worked engine: {P/1e3:.0f} kW, {P/w_:.2f} kg/s, exhaust {686-w_/1700:.0f} K, {100*(.24+.76*18.015/34.015):.0f}% steam and {100*.76*16/34.015:.0f}% oxygen by mass")
     print(f"  shimmer: air at 15 C has n-1 = 2.8e-4; next to gas at 2,000 K the difference is {2.8e-4*(1-288/2000):.1e}, at 600 K {2.8e-4*(1-288/600):.1e}")
 
     for nm, T_, M_, g_ in (('hydrogen', 25., 2.016e-3, 1.67), ('oxygen', 95., 31.998e-3, 1.40)): us = np.sqrt(2*g_*R/M_*T_/(g_+1)); print(f"  vented {nm} at {T_:.0f} K through a plain hole: {us*(1+1/g_):.0f} m/s = {us*(1+1/g_)/g0:.0f} s")
@@ -1114,21 +1123,24 @@ def main():
 
     head('PRP-V6 pump power and gas-generator flow')
     hp, psi, lb, gpm = 745.7, 6894.757, .45359237, 6.30902e-5
-    P1 = 24811*gpm*(1600-65)*psi/.746; P2 = 15471*gpm*(1870-45)*psi/.726
-    check('PRP-V6', 'F-1 turbopump power', (P1+P2)/1e6, 55000*hp/1e6, .10, 'U', 'MW')
-    check('PRP-V6', 'F-1 gas-generator flow', (P1+P2)/tw(.605, 2734, 1063, 1.124, 16.4), 167*lb, .15, 'U', 'kg/s')
-    P1 = 8365*gpm*(1225-30)*psi/.73; P2 = 2933*gpm*(1080-39)*psi/.80
-    check('PRP-V6', 'J-2 fuel pump power', P1/1e6, 7800*hp/1e6, .10, 'C', 'MW'); check('PRP-V6', 'J-2 oxidizer pump power', P2/1e6, 2200*hp/1e6, .10, 'C', 'MW')
+    P1 = 25200*gpm*(1600-65)*psi/.746; P2 = 15250*gpm*(1856-45)*psi/.726        # NASA SP-8107, tables II and III
+    check('PRP-V6', 'F-1 turbopump power', (P1+P2)/1e6, 52900*hp/1e6, .10, 'C', 'MW')
+    check('PRP-V6', 'F-1 gas-generator flow', (P1+P2)/tw(.605, 2734, 1061, 1.124, 16.4), 171.8*lb, .15, 'C', 'kg/s')
+    P1 = 8530*gpm*(1238-30)*psi/.73; P2 = 2920*gpm*(1114-39)*psi/.80
+    check('PRP-V6', 'J-2 fuel pump power', P1/1e6, 7977*hp/1e6, .10, 'C', 'MW'); check('PRP-V6', 'J-2 oxidizer pump power', P2/1e6, 2358*hp/1e6, .10, 'C', 'MW')
+    P1 = 1290*gpm*(356-49.8)*psi/.72+1190*gpm*(464-42.5)*psi/.70; check('PRP-V6', 'Redstone A-7 turbopump power', P1/1e3, 758*hp/1e3, .10, 'C', 'kW')
+    check('PRP-V6', 'Redstone A-7 peroxide flow, turbine efficiency 0.372', 758*hp/tw(.372, 1700, 666.5, 1.297, 21.2), 6.68*lb, .15, 'C', 'kg/s')
+    print(f"  A-7 pump flows of 205 and 150 lb/s and 6.68 lb/s of peroxide at 78,000 lbf: sea-level I {78000/361.68:.1f} s")
     P1 = 914*60.2e6/(1141*.67)+336*50.6e6/(810*.74); Pt = 930*tw(.79, 1100, 772, 1.313, 1.94)
     check('PRP-V6', 'RD-180 turbine power / pump power', Pt/P1, 1, .10, 'U')
-    print('Decomposed hydrogen peroxide: turbine gas, turbine flow of the Redstone A-7 at its published 758 hp (efficiency 0.45, pressure ratio 18), and monopropellant thruster')
+    print('Decomposed hydrogen peroxide: turbine gas, turbine flow of the Redstone A-7 at its published 758 hp (efficiency 0.37, pressure ratio 18), and monopropellant thruster')
     gp = Gas(['H', 'O'])
     for c_ in (.76, .90, .98):
         n_ = np.array([[{'H2O': c_/.0340147+(1-c_)/.0180153, 'O2': .5*c_/.0340147}.get(k, 1e-30) for k in gp.names]]); h0 = c_*REAC['H2O2'][1]+(1-c_)*REAC['H2O'][1]; Tc = 900.
         for k in range(40):
             cp, h, S0 = gp.th(np.array([Tc])); Tc = Tc-(R*Tc*(n_*h).sum()-h0)/(R*(n_*cp).sum())
         cp, h, S0 = gp.th(np.array([Tc])); nt = n_.sum(); cpm = R*(n_*cp).sum(); gm = cpm/(cpm-nt*R); s0 = R*(n_*(S0-np.log(n_/nt))).sum(1)-nt*R*np.log(10.)
-        i_ = frozen_nozzle(gp, n_, np.array([h0]), s0, np.array([Tc]), np.array([10.]), np.array([50.]))['ivac_fr'][0]; w = tw(.45, cpm, Tc, gm, 18.)
+        i_ = frozen_nozzle(gp, n_, np.array([h0]), s0, np.array([Tc]), np.array([10.]), np.array([50.]))['ivac_fr'][0]; w = tw(.37, cpm, Tc, gm, 18.)
         print(f"  {100*c_:.0f}%: {Tc:.0f} K, cp {cpm:.0f} J/kg/K, gamma {gm:.3f}, turbine work {w/1e3:.0f} kJ/kg, A-7 turbine flow {758*hp/w:.2f} kg/s = {100*758*hp/w/(355*lb):.1f}% of engine flow; thruster at eps 50: ideal {i_:.1f} s, x0.93 {.93*i_:.1f} s")
     a7 = res['Redstone A-7']; pe = a7['pe']*1e5; q_ = .5*1.2*pe*a7['Me']**2; b_ = np.sqrt(a7['Me']**2-1)
     print(f"  A-7 jet at the exit: {pe/1e5:.2f} bar, Mach {a7['Me']:.2f}, dynamic pressure {q_/1e3:.0f} kPa; four 0.03 m2 vanes: side force of a pair at 10 deg {2*.03*q_*4/b_*np.radians(10)/1e3:.1f} kN ({100*2*.03*q_*4/b_*np.radians(10)/369e3:.1f}% of thrust), drag at zero angle {100*4*.03*q_*.05/369e3:.1f}%, pair at 10 deg adds {100*2*.03*q_*4/b_*np.radians(10)**2/369e3:.1f}%")
@@ -1222,8 +1234,13 @@ def main():
                                  ('preliminary flight rating, baffles', 5.79, 23.2, 2, 'none in 11,040 s'), ('flight, baffles', 7.14, 17.1, 2, 'none; damps a bomb')):
         S = .1*V_/(d_*1e-3)/f1/kd; print(f"    {nm}: fuel orifice {d_} mm at {V_} m/s, index {S:.2f}, hazard {haz(S):.1e} per s, expected in 11,040 s {11040*haz(S):.2g}, chance in 12 s {100*(1-np.exp(-12*haz(S))):.1f}%, in 150 s {100*(1-np.exp(-150*haz(S))):.3f}%; seen: {seen}")
     for S in (.3, .4, .5, .6, .8): print(f"  index {S:.2f}: hazard {haz(S):.1e} per s, chance in 150 s {100*(1-np.exp(-150*haz(S))):.2f}%, after two test series {100*(1-np.exp(-1.5*haz(S))):.3f}%")
-    for n, N, Q, S, rho in (('J-2 LOX', 8600, 2933, 25000, 1141), ('J-2 LH2', 27000, 8365, 45000, 71)):
-        w_ = N*2*np.pi/60; q_ = Q*gpm; H = (w_*np.sqrt(q_)/(S/2733))**(4/3); print(f"  {n}: suction specific energy needed {H:.0f} J/kg = {H/g0:.1f} m = {H*rho/1e5:.2f} bar above vapor pressure")
+    print('  suction specific speed (rpm, gpm, ft) from NASA SP-8107 table II, at the inlet head the engine accepts / at 2% head loss')
+    for n, N, Q, h1, h2 in (('A-7 oxygen', 4718, 1290, 18, 11), ('A-7 alcohol', 4718, 1190, 40, 35), ('MB-3 oxygen', 6303, 2870, 55, 0), ('MA-5 booster oxygen', 6314, 2862, 40, 0), ('H-1 oxygen', 6680, 3410, 35, 25), ('H-1 RP-1', 6680, 2130, 35, 28),
+                            ('F-1 oxygen', 5488, 25200, 65, 60), ('F-1 RP-1', 5488, 15250, 70, 55), ('LR87 N2O4', 8382, 2700, 44, 0), ('LR87 Aerozine-50', 9209, 2180, 43, 0), ('J-2 oxygen', 8753, 2920, 25, 18), ('J-2 hydrogen', 27130, 8530, 130, 75)):
+        print(f"    {n}: {N*np.sqrt(Q)/h1**.75:.0f}"+(f" / {N*np.sqrt(Q)/h2**.75:.0f}, head ratio {h1/h2:.2f}" if h2 else ''))
+    for n, N, Q, S, rho, pv in (('F-1 oxygen', 5490, 1800/1141., 40000, 1141, 103), ('F-1 oxygen', 5490, 1800/1141., 25000, 1141, 103), ('worked engine, oxygen at 10,000 rpm', 10000, 44.9*1.3/2.3/1141, 28000, 1141, 101), ('worked engine, alcohol at 10,000 rpm', 10000, 44.9/2.3/856, 11000, 856, 5.4)):
+        H = (N*2*np.pi/60*np.sqrt(Q)/(S/2733))**(4/3); print(f"  {n}, S {S}: {H:.0f} J/kg = {H*rho/1e3:.0f} kPa above vapor pressure, {H*rho/1e3+pv:.0f} kPa at the inlet")
+    print('  vapor pressure curves of PRP-M17 against CoolProp 8.1.0, 1 atm at Tb: '+', '.join(f"{n} {t:g} K {101325*np.exp(np.dot(c, [(1-tb/t)**k for k in (1, 2, 3)]))/p_-1:+.1%}" for n, tb, c, pts in (('oxygen', 90.188, (9.445, -.637, .226), ((66, 2881.9), (80, 30123), (100, 2.54e5), (120, 1.0223e6))),) for t, p_ in pts))
 
     head('PRP-V9 solid motor')
     rho_, n_ = 1757., .35; r625 = .368*.0254; a_ = r625/(625*psi)**n_; cs = 1541.

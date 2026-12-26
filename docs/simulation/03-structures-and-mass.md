@@ -21,7 +21,7 @@ This document decides how heavy a vehicle is, how strong it is, how it bends, an
 | Decision | Reason |
 |---|---|
 | Size each wall for its loads, then multiply by one published allowance for welds, frames and fittings | A fixed percentage of propellant mass would hide the choices the player is making |
-| State the error openly. Across 14 real stages the computed dry mass is 6% light on average, with a typical (root-mean-square) error of 22% | A new design's mass is good to about one part in four ([section 8](#8-validation)) |
+| State the error openly. Across 14 large real stages the computed dry mass is 6% light on average, with a typical (root-mean-square) error of 22%. The small Mercury-Redstone booster of 1961 comes out 40% light | A new design's mass is good to about one part in four, and worse for a small early rocket ([section 8](#8-validation)) |
 | Give real vehicles in the catalog their published mass | A Saturn V weighs what it weighed |
 | Find loads in flight by cutting the vehicle at about 24 places (stations) and balancing the forces forward of each cut | One method for every vehicle, at about 5,300 operations per step in total |
 | Show the player the design strength, and give each part a real strength when it is built, usually a little higher | Passing a limit is a risk and not an instant break, as with real hardware |
@@ -34,7 +34,7 @@ This document decides how heavy a vehicle is, how strong it is, how it bends, an
 | Effect | Level | Evidence | Error left |
 |---|---|---|---|
 | Shell and tank sizing | F2, at design time | Established | Pressure-sized walls within 4% of the S-IC's lower walls. Compression-sized walls 16% heavy to 28% light in NASA's worked examples [2] |
-| Secondary masses | F1, at design time | Established | Up to a factor of 2.8 on one part, 22% on a stage total |
+| Secondary masses | F1, at design time | Established | Up to a factor of 2.8 on one part, 22% on a large stage's total, 40% on a small one's |
 | Center of mass and inertia | F2 | Established | Settled liquid turns with the tank in pitch, apart from the slosh mass: at most 5% too much pitch inertia on a full Saturn V |
 | Loads along the vehicle | F2 | Established | Beam theory, within 6% of Apollo 11's axial loads. Local stress at fittings, tank ends and joints is covered only by the allowance |
 | Strength and margins | F2 | Established limits, Tuned scatter | No stress peaks at openings and welds |
@@ -59,11 +59,11 @@ Symbols used throughout: $R$ shell radius (m); $t$ skin thickness, the wall that
 
 ### STR-M1 Materials
 
-**F2 tables, no state. Entries marked * are typical handbook values (unconfirmed).** The strengths of metals are allowables: values that nearly every batch exceeds. For 2219-T87 they are 8% below the 472 and 381 MPa that NIST measured on plate [14], and within 2% of the Aluminum Association's guaranteed 441 and 352 MPa [24].
+**F2 tables, no state. Entries marked * are typical handbook values (unconfirmed).** The strengths of metals are allowables: values that nearly every batch exceeds. The default alloy of a new tank is 2219-T87, because its strengths from 20 to 600 K are confirmed. They are 8% below the 472 and 381 MPa that NIST measured on plate [14]. The Aluminum Association guarantees 441 and 352 MPa for sheet and plate up to 76 mm thick [24], and the ultimate strength used here is set 2% under that.
 
 | Material | Density, kg/m³ | $E$, GPa | $F_{tu}$, MPa | $F_{ty}$, MPa | Use up to, K | Fatigue $\sigma'_f$, MPa | Fatigue $b_f$ | Good for |
 |---|---|---|---|---|---|---|---|---|
-| Aluminum 2219-T87 | 2,840 [24] | 72.4 [24] | 434* | 352 [24] | 420 | 942 [23] | −0.125 [23] | Welded cryogenic tanks |
+| Aluminum 2219-T87 | 2,840 [24] | 72.4 [24] | 434 [24] | 352 [24] | 420 | 942 [23] | −0.125 [23] | Welded cryogenic tanks |
 | Aluminum-lithium 2195-T8 | 2,700 [16] | 78* | 558* | 517* | 400 | 942, as 2219 (Tuned) | −0.125, as 2219 (Tuned) | Light cryogenic tanks |
 | Aluminum 2014-T6 | 2,800* | 72.4* | 462* | 407* | 400 | 1,559 [23] | −0.163 [23] | Older welded tanks |
 | Aluminum 7075-T6 | 2,810* | 71* | 530* | 460* | 390 | 3,345 [23] | −0.247 [23] | Dry structure, not welded |
@@ -77,11 +77,11 @@ Symbols used throughout: $R$ shell radius (m); $t$ skin thickness, the wall that
 
 The fatigue constants from [23] are least-squares fits to its room-temperature axial tests at amplitudes of 172 MPa and more. The tests scatter about the fits by a factor of 1.3 to 2.2 in life. No test data for 2195 were found. Composites use $N_f=10^{(1-\sigma_{max}/F_{tu})/0.1}$ (Tuned) for fatigue and an ultimate factor of 2.0 instead of 1.4 at openings and joints [1].
 
-Factors on $F_{tu}$, $F_{ty}$ and $E$ relative to room temperature, interpolated linearly and held constant beyond the ends. All are *, except the cold strengths of 2219, 2014 and 7075, read from the test curves in [23], and the 20 K strengths of 2195, which are NIST's 4 K measurements on a close relative, Weldalite 049-T851 [14]:
+Factors on $F_{tu}$, $F_{ty}$ and $E$ relative to room temperature, interpolated linearly and held constant beyond the ends. All are *, except the cold strengths of 2219, 2014 and 7075, read from the test curves in [23], the hot strengths of 2219 up to 600 K, read from the curves for half an hour at temperature in [24], and the 20 K strengths of 2195, which are NIST's 4 K measurements on a close relative, Weldalite 049-T851 [14]:
 
 | Material | 20 K | 77 K | 295 K | 420 K | 600 K | 800 K | 1,000 K | 1,200 K |
 |---|---|---|---|---|---|---|---|---|
-| 2219 | 1.45 / 1.25 / 1.10 | 1.26 / 1.18 / 1.08 | 1 / 1 / 1 | 0.82 / 0.85 / 0.94 | 0.33 / 0.35 / 0.78 | 0.05 / 0.05 / 0.4 | 0 | 0 |
+| 2219 | 1.45 / 1.25 / 1.10 | 1.26 / 1.18 / 1.08 | 1 / 1 / 1 | 0.81 / 0.80 / 0.94 | 0.28 / 0.28 / 0.78 | 0.05 / 0.05 / 0.4 | 0 | 0 |
 | 2014 | 1.38 / 1.24 / 1.10 | 1.20 / 1.14 / 1.08 | 1 / 1 / 1 | as 2219 | as 2219 | as 2219 | 0 | 0 |
 | 2195 | 1.35 / 1.28 / 1.10 | 1.20 / 1.14 / 1.08 | 1 / 1 / 1 | 0.80 / 0.82 / 0.94 | 0.25 / 0.25 / 0.78 | 0.05 / 0.05 / 0.4 | 0 | 0 |
 | 7075 | 1.28 / 1.20 / 1.10 | 1.26 / 1.18 / 1.08 | 1 / 1 / 1 | 0.72 / 0.75 / 0.93 | 0.15 / 0.15 / 0.70 | 0.03 / 0.03 / 0.4 | 0 | 0 |
@@ -176,13 +176,15 @@ A 100 m³ tank of 1.85 m radius at 300 kPa weighs 1,030 kg in 2219, 761 kg in 21
 | Small bare liquid tank | $27.34\,V+2$ | $V$ liquid volume, m³ |
 | Solid motor case | $0.135\,m_p$ | $m_p$ propellant, kg |
 
-One weak spot is known: the S-IC thrust structure weighed about 24 tons [5] and the relationship gives 8.6 t. The published coefficient is kept, since changing it for one stage would be tuning. Feed lines and pressurization hardware outside document 02 have no relationship here, which helps explain why new designs come out light.
+One weak spot is known: the S-IC thrust structure weighed about 24 tons [5] and the relationship gives 8.6 t. The published coefficient is kept, since changing it for one stage would be tuning. A real vehicle in the catalog corrects it through its as-built factor.
 
-**Growth.** Real programs grow. A new design therefore shows its basic mass and a predicted mass, which adds an allowance to everything but engines: 15% at concept, 10% when all parts are chosen, 5% after the first full-scale test and 0% after the first unit is weighed (Tuned, unconfirmed against the industry standard AIAA S-120). Performance is planned on predicted mass.
+**Feed lines and gas plumbing** are sized like tank walls. Each line of diameter $D_l$ and length $\ell_l$ weighs $1.8\,\pi D_l\ell_lt\rho_m$, with $t$ from the pressure rule of STR-M2 and at least 1.6 mm, and valves, regulators and gas plumbing add 30% to the lines (Tuned). For the five 17-inch oxygen lines of the S-IC, taken as 13 m long, that is 0.9 t, or 0.7% of the stage. The stages in section 8 were computed without it.
+
+**Growth.** Real programs grow. A new design therefore shows its basic mass and a predicted mass, which adds an allowance to everything but engines: 15% at concept, 10% when all parts are chosen, 5% after the first full-scale test and 0% after the first unit is weighed. These are the steps for structure in the guideline that a NASA center adapted from the industry standard AIAA S-120 [27]. Performance is planned on predicted mass.
 
 True mass has two draws, both fixed before flight ([section 4](#4-behavior-under-time-warp)). The design's growth is $1+\max(0,g)$ on basic mass, where $g$ is normal with mean 60% and standard deviation 40% of the 15% concept allowance (Tuned), shared by every unit of the design. A third of it appears in the basic mass at each of the three milestones, so the spread left is always 40% of the allowance left. Each serial number then differs from its design by a normal draw of 0.5% of dry mass (Tuned).
 
-**As-built factor.** For a vehicle in the catalog, $f_{ab}=m_{published}/m_{computed}$ scales the shell and secondary masses, not the engines. New designs use 1.
+**As-built factor.** For a vehicle in the catalog, $f_{ab}=m_{published}/m_{computed}$ scales the shell and secondary masses, not the engines. For the Mercury-Redstone booster (3,717 kg empty) it is 1.93. New designs use 1. A capsule in the catalog has its published mass and no factor.
 
 ### STR-M4 Mass properties
 
@@ -192,7 +194,7 @@ Each item $i$ has mass $m_i$, center $\mathbf r_i$ and inertia $\mathbf J_i$ abo
 
 $$M=\sum m_i,\quad \mathbf c=\frac1M\sum m_i\mathbf r_i,\quad \mathbf J=\sum\left[\mathbf J_i+m_i\left(d_i^2\mathbf 1-\mathbf d_i\mathbf d_i^T\right)\right],\quad \mathbf d_i=\mathbf r_i-\mathbf c$$
 
-Sums run in fixed item order. A thin cylindrical shell has $J_x=mR^2$ and $J_y=J_z=m(R^2/2+L^2/12)$. A settled liquid column has $J_y=J_z=m(R^2/4+h^2/12)$ and $J_x=0$, because a liquid hardly follows the tank in roll. The sloshing part of the liquid (STR-M9) is taken out of the rigid item and carried as its own moving mass, which moves with the tank along the axis and freely across it.
+Sums run in fixed item order. A thin cylindrical shell has $J_x=mR^2$ and $J_y=J_z=m(R^2/2+L^2/12)$. A settled liquid column has $J_y=J_z=m(R^2/4+h^2/12)$ and $J_x=0$, because a liquid hardly follows the tank in roll. Frost counts as well. For each outer node on which it has formed, the frost mass that [document 06](06-thermal-and-power.md) publishes (THP-M7) is added to the item of that skin, at the same place. It leaves in equal parts over the first 2 s of thrust, with the vehicle's own velocity, so it gives no push. Two hours in still air put about 11 kg on 30 m² of bare oxygen tank. The sloshing part of the liquid (STR-M9) is taken out of the rigid item and carried as its own moving mass, which moves with the tank along the axis and freely across it.
 
 Rates $\dot M$, $\dot{\mathbf c}$ and $\dot{\mathbf J}$ in MASS come from the tank mass flows by differentiating the same sums. Jet damping belongs to [document 05](05-attitude-guidance-navigation-communication.md).
 
@@ -241,10 +243,10 @@ where $p$ is the pressure at that depth in the tank. In dry sections the pressur
 | Buckling, when $N_c>0$ | $0.605\,\gamma E(T)\bar t^2/(RN_c)-1$, with $\gamma$ = 1 for stiffened walls | Collapse of the section |
 | Rupture | $F_{tu}(T)\,t/\max(N_\theta,N_t)-1$ | Tank bursts |
 | Yield | $F_{ty}(T)/\sigma_v-1$, with $\sigma_v^2=\sigma_x^2-\sigma_x\sigma_\theta+\sigma_\theta^2$ and $\sigma_\theta=N_\theta/t$. The worse of $\sigma_x=N_t/\bar t$ and $\sigma_x=-N_c/\bar t$ counts | Permanent strain, HEALTH falls |
-| Outside pressure | $p_{cr}/(p_a-p)-1$ when $p_a>p$, with $p_{cr}=0.69\,E\,(\bar t/R)^{5/2}R/L$ ($L$ barrel length; 0.75 of the classical value, unconfirmed) | Tank crushed, for example by vent failure on descent |
+| Outside pressure | $p_{cr}/(p_a-p)-1$ when $p_a>p$, with $p_{cr}$ the larger of $0.69\,E\,(\bar t/R)^{5/2}R/L$ and, for very long tubes, $0.247\,E\,(\bar t/R)^3$ ($L$ barrel length; 0.75 and 0.90 of the classical values [3]) | Tank crushed, for example when it is drained without letting gas in, or by vent failure on descent |
 | Fitting | rated load over applied load, minus 1 | Joint, strut or adapter fails |
 
-Strengths follow the wall temperature. [Document 06](06-thermal-and-power.md) gives four wall temperatures around every ring that holds a station, and the hottest sets the strength. Internal pressure also raises $\gamma$, by up to about 0.2 (unconfirmed). That bonus is ignored, which is conservative.
+Strengths follow the wall temperature. [Document 06](06-thermal-and-power.md) gives four wall temperatures around every ring that holds a station, and the hottest sets the strength. Internal pressure also raises $\gamma$, by up to about 0.2 (unconfirmed). That bonus is ignored, which is conservative. Suction crushes thin tanks easily: the plain-skinned 100 m³ tank of STR-M2 in 2219 fails when its gas is only 0.4 kPa below the air outside.
 
 **Hull points.** [Document 09](09-surface-contact-and-landing.md) lets up to 16 places on the hull touch the ground or another vehicle (SRF-M3), and needs the load that crushes the skin at each. It is taken at a dent of $\delta_c$ = 1 cm (Tuned):
 
@@ -323,7 +325,7 @@ Then $a_i=\bar a+\dot\omega s_i$, $v'=v^0-k\,a_i$ and $y'=y^0-\tfrac12h_sk\,a_i$
 
 Wave height at the wall is $\eta=\frac{2\xi\tau}{\xi^2-1}\,y=1.54\,\tau y$, which document 02 also reads.
 
-**Damping.** A smooth wall gives $\zeta=0.79\,Re^{-1/2}$ for deep liquid, with $Re=\sqrt{aR^3}/\nu_l$ and $\nu_l$ the kinematic viscosity (m²/s) [8]. For the S-IC oxygen tank this is 0.005%, a decay time of 2.6 hours. A ring baffle of width $w$ at depth $d$ below the surface adds, for wave height $\eta$ at the wall (Miles' equation as given in NASA slosh reports, coefficients unconfirmed):
+**Damping.** A smooth wall gives $\zeta=0.79\,Re^{-1/2}$ for deep liquid, with $Re=\sqrt{aR^3}/\nu_l$ and $\nu_l$ the kinematic viscosity (m²/s) [8]. For the S-IC oxygen tank this is 0.005%, a decay time of 2.6 hours. A ring baffle of width $w$ at depth $d$ below the surface adds, for wave height $\eta$ at the wall and liquid deeper than $2R$ (Miles' equation [8]):
 
 $$\zeta_b=2.83\,e^{-4.60d/R}\left[\frac wR\left(2-\frac wR\right)\right]^{3/2}\sqrt{\frac{\eta}{R}}$$
 
@@ -341,7 +343,7 @@ $p$ is inlet pressure oscillation (Pa), $K_T$ thrust change per pascal of inlet 
 
 $$g=\frac{\phi_eK_TB}{M_g},\qquad g_{crit}=\frac1{\omega_h^2}\left[\omega_s^2+\omega_h^2+c_sc_h-\frac{c_s\omega_h^2+c_h\omega_s^2}{c_s+c_h}-\frac{(c_s+c_h)\,\omega_s^2\omega_h^2}{c_s\omega_h^2+c_h\omega_s^2}\right]$$
 
-When the two frequencies meet, $g_{crit}=4\zeta_s\zeta_h$, which is tiny. The indicator shown to the player is $20\log_{10}(g_{crit}/g)$, checked for the first four axial modes and every feed line at nine propellant levels. Because the axial frequencies can be wrong by up to 27% (STR-V11), $g_{crit}$ is the lowest value for any structure frequency within 30% of the computed one. Green is above 6 dB (customary, unconfirmed).
+When the two frequencies meet, $g_{crit}=4\zeta_s\zeta_h$, which is tiny. The indicator shown to the player is $20\log_{10}(g_{crit}/g)$, checked for the first four axial modes and every feed line at nine propellant levels. Because the axial frequencies can be wrong by up to 27% (STR-V11), $g_{crit}$ is the lowest value for any structure frequency within 30% of the computed one. Green is above 6 dB (Tuned).
 
 $K_T$ is the inlet gain of PRP-M8: raising inlet pressure by 5% of chamber pressure raises flow by 2.2%, so $K_T=0.44\,T/p_c$ per engine. On Apollo 11 the F-1 showed only about half of this gain, so for an engine like it the margin reads about 6 dB too low. An example for the S-IC oxygen side uses $\phi_t$ = 0.9, $h$ = 4 m, $\ell_f$ = 13 m, $M_g$ = 400 t, $\zeta_s$ = 0.01 and $\zeta_h$ = 0.05, all unconfirmed. The loop gain is 0.10.
 
@@ -490,7 +492,7 @@ While the campaign rule "hardware surprises" is off ([foundations, section 1](00
 | ENV | Outside pressure and density, gravity for display only | |
 | FORCE | Every source with its point of application. From document 04: normal force and its slope with angle for 24 body segments, buffet pressure, and pressure on each external panel | Slosh force and moment at each tank, separation forces |
 | FLUID | Mass, temperature and gas pressure of each tank, cabin pressure | |
-| HEAT | Four wall temperatures around each ring that holds a station | Dissipated slosh and bending energy |
+| HEAT | Four wall temperatures around each ring that holds a station, frost mass per outer node | Dissipated slosh and bending energy |
 | HEALTH | Workmanship and repair factors | Damage $D$, permanent strain, leak area |
 | COMMAND | Release commands | |
 | MASS | | Mass, center, inertia and rates; propellant positions; slosh parameters and states; bending frequencies, damping, and shapes at gimbals, sensors and segments; shield map in kg/m² for 48 directions around each dose point, metal and hydrogen-rich separately |
@@ -546,7 +548,7 @@ The limits on strength and life are the true ones of each unit, hidden until a t
 
 ## 8. Validation
 
-[checks/check_03_structures.py](checks/check_03_structures.py) makes 57 comparisons in under 30 seconds: 35 pass, 10 miss and 12 are fits. A fit had a coefficient, a rule or an input chosen with the answer in view, and is never counted as a pass. Analytic tolerances are looser than the foundations' 10⁻⁶ where the check itself is a coarse numerical sum. The venue of every case in the first two tables is the design script, and some rows hold several comparisons.
+[checks/check_03_structures.py](checks/check_03_structures.py) makes 58 comparisons in under 30 seconds: 35 pass, 11 miss and 12 are fits. A fit had a coefficient, a rule or an input chosen with the answer in view, and is never counted as a pass. Analytic tolerances are looser than the foundations' 10⁻⁶ where the check itself is a coarse numerical sum. The venue of every case in the first two tables is the design script, and some rows hold several comparisons.
 
 | Case | Kind | Quantity | Computed | Expected | Error | Tolerance | Source | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -587,7 +589,7 @@ The limits on strength and life are the true ones of each unit, hidden until a t
 
 STR-V20 takes the stage masses of [12] as input. STR-V8 uses the pressure rule alone, with ullage pressures of 200 kPa for kerosene, which Apollo 11 recorded just before liftoff, and 159 kPa for oxygen, which is inside that flight's predicted range [12].
 
-### Stage dry masses (STR-V9 and STR-V15)
+### Stage dry masses (STR-V9, STR-V15 and STR-V29)
 
 The kind is Component. The tolerance is ±30% per stage and ±10% on the average, because NASA's course quotes ±30% for its own top-down tank formula [2].
 
@@ -609,8 +611,9 @@ The kind is Component. The tolerance is ±30% per stage and ±10% on the average
 | STR-V15 | H-IIA first stage | 8,669 | 13,600 | −36% | [21] | Checked, **miss** |
 | STR-V15 | H-IIA second stage | 2,688 | 3,000 | −10% | [21] | Checked, pass |
 | STR-V15 | Mean of the four, computed over published | 0.774 | 1 | −23% | | Checked, **miss** |
+| STR-V29 | Mercury-Redstone booster | 2,239 | 3,717 | −40% | [Mission](missions/suborbital-mercury-redstone-3.md) | Checked, **miss** |
 
-**How far to trust this.** The first ten stages were in view while the sizing rules were written. They decided the load cases and the allowance of 1.80 (1.54 leaves them 9% light), so they are a fit and their average error of +0.1% is flattering. The last four were used for no choice of rule, and they are 23% light on average. The figures to quote are those for all fourteen: average −6%, root-mean-square 22%, worst +48%.
+**How far to trust this.** The first ten stages were in view while the sizing rules were written. They decided the load cases and the allowance of 1.80 (1.54 leaves them 9% light), so they are a fit and their average error of +0.1% is flattering. The last four were used for no choice of rule, and they are 23% light on average. The figures to quote are those for all fourteen: average −6%, root-mean-square 22%, worst +48%. The Mercury-Redstone booster is far smaller and older, and was computed last, from assumed tank pressures and engine mass and with the default alloy. With it the average is −9% and the root-mean-square 24%.
 
 The script lists each stage's tank pressures, load factors, engine masses and masses carried on top, most of them unconfirmed. These rules matter to the totals:
 
@@ -623,6 +626,7 @@ The scatter has a pattern:
 
 - **Cores built to fly with side boosters** (Atlas V, Delta IV, H-IIA) come out 30 to 36% light. They carry attachment loads that the inputs do not show.
 - **Centaur** comes out 48% heavy. Half of that is the bending default: at 855 Pa rad it is 24% heavy. The rest is avionics and wiring relationships that are too heavy for a 2 t stage, and an allowance that assumes more frames than a balloon tank has.
+- **The Mercury-Redstone booster** is 40% light. The rules were built on much larger stages. They have no entry for its instrument section, and the default alloy is probably stronger than the metal of its tanks (unconfirmed).
 - The rest are within 28%. For the Saturn stages, both External Tanks and the SLS core, the allowance that would match lies between 1.45 and 1.96.
 
 ### Other misses and their reasons
@@ -648,7 +652,7 @@ The scatter has a pattern:
 
 ## 9. What is uncertain or speculative
 
-- **Material data are the weakest input.** Tests support 2219, the cold strength of the aluminum alloys, and the fatigue constants of four alloys. The entries marked * need a licensed materials handbook before release, and 2195's fatigue life needs data of its own.
+- **Material data are the weakest input.** Tests and specifications support 2219, the cold strength of the aluminum alloys, and the fatigue constants of four alloys. The entries marked * need a licensed materials handbook before release, and 2195's fatigue life needs data of its own.
 - **Fatigue lives** depend on the 4th to 17th power of stress, by material. A 10% error in stress changes life by a factor of 1.5 to 5, so rankings between designs are safer than numbers of flights.
 - **Pogo** margins depend on gas volume at the pump inlet, which is rarely published, and on axial frequencies that miss by up to 27%. Treat the number as a design warning.
 - **Stiffened shells** are sized with a shortcut that has no stiffener spacing. A bad stringer layout cannot be detected.
@@ -656,7 +660,7 @@ The scatter has a pattern:
 
 ## 10. Questions for other teams
 
-- **STR-Q5 (13).** The published thrust-structure relationship is low by a factor of 2.8 for the S-IC. Is there a second published one to compare?
+None are open.
 
 ## 11. Sources
 
@@ -664,7 +668,7 @@ Opened for this document unless noted.
 
 1. NASA, [NASA-STD-5001B with Change 3, Structural Design and Test Factors of Safety for Spaceflight Hardware](https://standards.nasa.gov/sites/default/files/standards/NASA/B-w/CHANGE-3/3/2022-10-24-NASA-STD-5001B-w-Change-3-Approved.pdf), 2022.
 2. NASA, [Launch Vehicle Loads and Sizing](https://ntrs.nasa.gov/api/citations/20240002646/downloads/05-LV_Loads_Sizing.pdf), course slides, NTRS 20240002646, 2024.
-3. NASA, [Buckling of Thin-Walled Circular Cylinders, NASA/SP-8007 Rev 2](https://ntrs.nasa.gov/api/citations/20205011530/downloads/20205011530%20Rev%202FINALa%201-2023.pdf), NTRS 20205011530. The sections on bending, pressure and combined loads could not be read.
+3. NASA, [Buckling of Thin-Walled Circular Cylinders, NASA/SP-8007 Rev 2](https://ntrs.nasa.gov/api/citations/20205011530/downloads/20205011530%20Rev%202FINALa%201-2023.pdf), NTRS 20205011530. The sections on axial compression and on external pressure were read, those on bending and combined loads were not.
 4. University of Maryland, [ENAE 483 Mass Estimating Relationships](https://spacecraft.ssl.umd.edu/academics/483F24/483F24L08.MERs/483F24L08.MERsx.pdf), lecture notes, 2024. Cites NASA CR-2420, TM-78661, TN D-6349 and JSC-26098.
 5. Aircraft Engine Historical Society, [Rocket Propulsion Evolution 8.10: S-IC Stage](https://enginehistory.org/Rockets/RPE08.10/RPE08.10.shtml).
 6. Presidential Commission on the Space Shuttle Challenger Accident, [Report, volume 1](https://ntrs.nasa.gov/api/citations/19860015255/downloads/19860015255.pdf), 1986, chapter 3.
@@ -688,3 +692,4 @@ Opened for this document unless noted.
 24. R. F. Muraca and J. S. Whittick for NASA, [Materials Data Handbook: Aluminum Alloy 2219, second edition](https://ntrs.nasa.gov/api/citations/19720022811/downloads/19720022811.pdf), NTRS 19720022811.
 25. NASA SP-413, Space Settlements: A Design Study, [chapter 5](https://settlement.nss.org/75SummerStudy/Chapt5.html), with table 5-2 of component masses.
 26. S. A. Karamanos and K. P. Andreadakis, [Denting of internally pressurized tubes under lateral loads](https://ir.lib.uth.gr/xmlui/handle/11615/29002), 2006. Only the abstract was read.
+27. G. Karpati, T. Hyde, H. Peabody and M. Garrison, [Resource Management and Contingencies in Aerospace Concurrent Engineering](https://ntrs.nasa.gov/api/citations/20120013284/downloads/20120013284.pdf), NTRS 20120013284. Table VI-1, growth allowances adapted from AIAA S-120.

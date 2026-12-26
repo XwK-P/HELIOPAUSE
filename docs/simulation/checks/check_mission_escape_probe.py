@@ -10,7 +10,8 @@ times published in UTC are used without the 42 to 51 s offset, which moves a pla
 Python standard library, numpy and scipy only.
 
 Published values marked "(read)" in the output were read in the sources listed in the document, and so were the
-planet elements and their stated errors. Values marked "(unconfirmed)" and the stage masses were entered from memory.
+planet elements and their stated errors. The Centaur and Saturn stage masses and the 65.9 deg inclination at Saturn were entered
+from memory and are unconfirmed.
 "FIT" marks a comparison in which an input or the tolerance was chosen after seeing the answer; a fit is not a pass.
 Tolerances that are foundations defaults: 1% for speed, 2% of flight time for event times, 5% for performance.
 """
@@ -39,7 +40,7 @@ def info(s):
     print("    " + s)
 
 
-def case(ident, what, got, pub, tol, unit="", rel=True, note="(unconfirmed)", fit=""):
+def case(ident, what, got, pub, tol, unit="", rel=True, note="(read)", fit=""):
     err = (got - pub) / abs(pub) if rel else got - pub
     ok = abs(err) <= tol
     RESULTS.append((ident, "FIT" if fit and ok else "PASS" if ok else "MISS"))
@@ -274,11 +275,11 @@ def inj(c3, h=185.):
 P10L, P10J = jd(1972, 3, 3, 1, 49), jd(1973, 12, 4, 2, 25)
 
 
-def pioneer(br, eph, rp=203240., full=True):
+def pioneer(br, eph, rp=203240., full=True, inc=13.8):
     rE, vE, rJ, vJ, _, vi = leg("EMB", P10L, "Jupiter", P10J)
 
     def state(v):
-        p, w = from_B(v, aim(v, rp, 13.8, KJ, br, GM["Jupiter"]), GM["Jupiter"])
+        p, w = from_B(v, aim(v, rp, inc, KJ, br, GM["Jupiter"]), GM["Jupiter"])
         return np.concatenate([rJ + p, vJ + w])
     v, _ = solve(lambda v: (prop(state(v), P10J, P10L, eph)[:3] - rE) / 1e5, vi, np.array([1e-3] * 3))
     y = state(v)
@@ -343,6 +344,8 @@ for br in (0, 1):
         P10 = dict(p, h=h, k=k)
 h, k = P10["h"], P10["k"]
 info(f"distance at the last signal, 23 January 2003: {k['r']:.2f} au, published 82.1 au (read); no tolerance was set in advance, so this is not a case")
+_h = helio(pioneer(0, EPH, rp=2.84 * 71372., full=False, inc=14.)["y87"])
+info(f"with 2.84 radii of 71,372 km and 14 deg, as published: escape speed {1000 * (_h['vinf'] - h['vinf']):+.0f} m/s, 1987 distance {_h['r'] - h['r']:+.3f} au, plane {_h['ieq']:.2f} deg, node {_h['node']:.2f} deg")
 case("ESC-V2a", "asymptotic escape speed", h["vinf"], math.sqrt(GMS / 1033394633.), .01, "km/s")
 info("the two solutions differ by 2 m/s in escape speed; the northbound one was chosen because its plane matches, so ESC-V2c and V2d are fits")
 case("ESC-V2b", "eccentricity of the escape orbit", h["e"], 1.733593601, .01, fit=TOL)
@@ -363,8 +366,8 @@ info("the ecliptic, northbound, was chosen because it reproduces the published e
 info(f"Saturn distance read as 3.09 radii of 60,330 km (186,400 km) in place of 184,300 km: 2012 distance {helio(voyager(EPH, rs=186400.)['y12'])['r']:.1f} au")
 case("ESC-V3a", "Jupiter closest approach distance (published 4.89 radii of 71,398 km)", V1["q"], 4.89 * 71398., .02, "km", note="(read)", fit=TOL)
 case("ESC-V3b", "Jupiter closest approach time", V1["dt"], 0., .02 * 546 * 24, "h", rel=False, note="(2% of the flight time; read)")
-case("ESC-V3c", "speed relative to the Sun on 25 August 2012", h["v"], 17.0, .01, "km/s", fit=PLANE)
-case("ESC-V3d", "distance on 25 August 2012", h["r"], 121.6, .01, "au", fit=PLANE)
+case("ESC-V3c", "speed relative to the Sun on 25 August 2012", h["v"], 17.043, .01, "km/s", note="(read; quoted for September 2012)", fit=PLANE)
+case("ESC-V3d", "distance on 25 August 2012", h["r"], 121.7, .01, "au", fit=PLANE)
 case("ESC-V3e", "distance on 16 December 2004 (termination shock)", g["r"], 94.0, .01, "au", note="(read)", fit=PLANE)
 
 # ================================================================ what the approximate planet positions cost
@@ -414,10 +417,17 @@ NOSE = ecl(5.1, 255.7)
 SHAPE = {"TS": (79.8, .15, .035, .20), "HP": (109.3, .35, .075, .23)}
 
 
-def boundary(k, u):
-    "au, along unit vector u (ecliptic): R0, sharpness, north-south term, polar term"
+TAIL = math.exp(1.645 * .4)                             # 90% range of the tail factor: divide and multiply by this
+
+
+def boundary(k, u, T=1.):
+    "au, along unit vector u (ecliptic): R0, sharpness, north-south term, polar term; T is the tail factor of SWX-M14, for the heliopause beyond 120 deg from the nose"
     R, al, a, b = SHAPE[k]
-    return R * (2 / (1 + np.maximum(np.tensordot(NOSE, u, 1), -.9))) ** al * (1 + a * u[2] + b * np.minimum(u[2] ** 2, .45))
+    c = np.tensordot(NOSE, u, 1)
+    g = (2 / (1 + np.maximum(c, -.9))) ** al
+    if k == "HP":
+        g = np.where(c < -.5, 4 ** al + T * (g - 4 ** al), g)
+    return R * g * (1 + a * u[2] + b * np.minimum(u[2] ** 2, .45))
 
 
 def after(d, tof, r2, vJ, va, rp):
@@ -428,7 +438,8 @@ def after(d, tof, r2, vJ, va, rp):
     ok = a < 0
     yr = lambda R: np.where(ok, tof + t_out(r2, v, np.where(ok, R, 1.) * AU) / DAY, 1e9) / YEAR
     TS, HP = boundary("TS", u), boundary("HP", u)
-    return dict(vesc=vi, u=u, turn=turn, ang=ang, TS=TS, HP=HP, yTS=yr(TS), yHP=yr(HP), y120=yr(np.full(len(d), 120.)), y82=yr(np.full(len(d), 82.)))
+    lo, hi = [np.maximum(boundary("HP", u, T), TS) for T in (1 / TAIL, TAIL)]
+    return dict(HPlo=lo, HPhi=hi, ylo=yr(lo), yhi=yr(hi), y200=yr(np.full(len(d), 200.)), y2000=yr(np.full(len(d), 2000.)), vesc=vi, u=u, turn=turn, ang=ang, TS=TS, HP=HP, yTS=yr(TS), yHP=yr(HP), y120=yr(np.full(len(d), 120.)), y82=yr(np.full(len(d), 82.)))
 
 
 def reach(y, j, R):
@@ -468,7 +479,8 @@ for tag, cap, rp in (("A", 93., 2.84), ("B", 105., 4.9), ("C", 150., 4.9)):
         off = math.degrees(math.acos(NOSE @ s["u"][:, k]))
         good = m & (s["yHP"] <= s["yHP"][k] + 1.)
         days = 3 * len(np.unique(D[good]))
-        BY[tag, i] = dict(k=k, y=s["yHP"][k], off=off, lo=lo, vesc=s["vesc"][k], HP=s["HP"][k], cross=dec_year(D[k]) + s["yHP"][k], yTS=s["yTS"][k], TS=s["TS"][k], y82=s["y82"][k])
+        BY[tag, i] = dict(k=k, y=s["yHP"][k], off=off, lo=lo, vesc=s["vesc"][k], HP=s["HP"][k], cross=dec_year(D[k]) + s["yHP"][k], yTS=s["yTS"][k], TS=s["TS"][k], y82=s["y82"][k],
+                          band=[(s[a][k], s[b][k], dec_year(D[k]) + s[b][k]) for a, b in (("HPlo", "ylo"), ("HP", "yHP"), ("HPhi", "yhi"))], y200=s["y200"][k], y2000=s["y2000"][k])
         print(f"  {cal(D[k])}  {low[i]:5.1f}  {C3[k]:5.1f}  {DLA[k]:+5.0f}   {TOF[k]:4.0f}   {np.linalg.norm(VA[:, k]):6.2f}  {s['vesc'][k]:6.2f}   {lo:4.0f}   {off:4.0f}   {s['TS'][k]:3.0f} {s['yTS'][k]:5.1f}   "
               f"{s['HP'][k]:4.0f}  {s['yHP'][k]:5.1f}   {dec_year(D[k]) + s['yHP'][k]:6.1f}   {days:3d}   {s['y120'][k]:5.1f}")
 worst = 0.
@@ -533,7 +545,7 @@ info(f"Pioneer 10 pass, 2.84 radii at 8.5 km/s: {pass_dose(2.84, 8.52):.0f} krad
 
 # ================================================================ launchers
 head("ESC-V6  what period launchers can throw")
-KICK = (1039., 84., 283.6)                                          # TE-M-364-4: propellant, burnout mass (kg), vacuum specific impulse (s)
+KICK = (1039.6, 83.1, 283.6)                                         # TE-M-364-4: propellant, burnout mass (kg), vacuum specific impulse (s)
 STAGE = {"Atlas-Centaur": (13490., 1850., 444.), "Titan IIIE-Centaur": (13600., 1950., 444.)}      # Centaur propellant, burnout, specific impulse
 
 
@@ -549,7 +561,7 @@ def end_speed(m, lv, kick, v0):
 
 
 V0 = {"Atlas-Centaur": brentq(lambda v: end_speed(258., "Atlas-Centaur", True, v) - inj(P10["c3"]), 0, 9),
-      "Titan IIIE-Centaur": brentq(lambda v: end_speed(825., "Titan IIIE-Centaur", True, v) - inj(V1["c3"]), 0, 9)}
+      "Titan IIIE-Centaur": brentq(lambda v: end_speed(822., "Titan IIIE-Centaur", True, v) - inj(V1["c3"]), 0, 9)}
 info("speed credited to the lower stages, fitted to one flight each: " + ", ".join(f"{k} {v:.2f} km/s" for k, v in V0.items()))
 c3of = lambda m, lv, kick: end_speed(m, lv, kick, V0[lv]) ** 2 - inj(0) ** 2
 info(f"tests on other flights: Surveyor 1 (995 kg, Atlas-Centaur, no solid stage) C3 {c3of(995., 'Atlas-Centaur', False):.1f} km2/s2; Viking (3527 kg, Titan IIIE-Centaur, no solid stage) C3 {c3of(3527., 'Titan IIIE-Centaur', False):.1f}")
@@ -587,10 +599,9 @@ for c in (85, 93, 105, 150):
 head("ESC-V7  generator output")
 LAM = math.log(2) / 87.7
 PV = lambda t: 471. * np.exp(-LAM * t - .0317 * np.asarray(t, float) ** .63)       # three Voyager-type units, THP-M15
-B19 = (-math.log(65. / 160.) - LAM * 29.) / 29. ** .63                                # Pioneer units: one coefficient fitted at 29 years, exponent from THP-M15
-PP = lambda t: 160. * np.exp(-LAM * t - B19 * np.asarray(t, float) ** .63)
-info(f"Pioneer-type coefficient b = {B19:.4f} (Voyager type 0.0317)")
-case("ESC-V7a", "Pioneer 10 loss rate in 1987", (PP(14.5) - PP(15.5)), 2.6, .05, "W/yr", note="(read)")
+PP = lambda t: 160. * np.exp(-LAM * t - .0597 * np.asarray(t, float) ** .719)         # four SNAP-19 units, THP-M15
+case("ESC-V7a", "Pioneer 10 loss rate in 1987", (PP(14.5) - PP(15.5)), 2.6, .05, "W/yr", fit="THP-M15's row is fitted to this probe's output at the start of 1987 and after 29 years")
+info(f"Pioneer 10 supply at its last telemetry, 30.15 yr after launch: {PP(30.15):.1f} W")
 ok = PP(30.9) < 60
 RESULTS.append(("ESC-V7b", "PASS" if ok else "MISS"))
 print(f"ESC-V7b  Pioneer 10 supply at its last signal, 30.9 yr after launch: computed {PP(30.9):.1f} W, published under 60 W, error {max(0, PP(30.9) - 60):+.1f} W, tolerance 0 W: {RESULTS[-1][1]} (read)")
@@ -609,7 +620,8 @@ for t in (0, 10, 20, 25, 30, 35, 40, 45, 50, 60):
 # ================================================================ radio
 head("ESC-V8  radio link (GNC-M16)")
 db = lambda x: 10 * math.log10(x)
-LSMALL, LSYS = .3 + .05 / math.sin(math.radians(30)), 2.     # polarization and ground pointing, air at 30 deg elevation; receiver and carrier
+LSMALL, LREC = .3 + .05 / math.sin(math.radians(30)), 1.54   # polarization and ground pointing, air at 30 deg elevation; receiver
+LOOPS = ((.2, "from about 1995"), (.5, "about 1975 to 1995"), (6., "before about 1975"))      # one-sided carrier loop, Hz
 S_BAND = (("26 m", 53.7, 16.), ("64 m", 61.4, 20.), ("70 m", 63.3, 20.))          # gain (dBi) and noise (K), GNC-M16
 X_BAND = (("34 m", 68.3, 20.), ("64 m", 72.1, 22.), ("70 m", 74.2, 20.))
 P_EIRP, P_F, P_EB = 70., 2.292e9, 3.                                              # Pioneer: 8 W, 2.74 m dish, coded
@@ -626,33 +638,66 @@ def cn0(eirp, f, Gr, T, au):
     return Pr, Pr - db(KB * T) - 30
 
 
-def free_rate(eirp, f, Gr, T, au, eb):
-    "bit rate the link supports: 2 dB held back above 40 bit/s, nothing at or below it"
-    x = cn0(eirp, f, Gr, T, au)[1] - LSYS - eb
-    return 10 ** ((x - 2) / 10) if x - 2 > db(40) else min(10 ** (x / 10), 40.)
+def need_data(R, eb, kap=.1):
+    "signal over noise density (dB-Hz) for rate R with a share kap of the power in the carrier, nothing held back"
+    return db(R) + eb + LREC - db(1 - kap)
 
 
-def link_end(eirp, f, Gr, T, eb, R):
-    "distance (au) at which rate R has no margin left"
-    return 100 * 10 ** ((cn0(eirp, f, Gr, T, 100.)[1] - LSYS - eb - db(R)) / 20)
+def need_lock(kap=.1, loop=.2):
+    "the same for holding the carrier in a loop of this width (Hz), 10 dB above its noise"
+    return 10 + db(loop) - db(kap)
+
+
+def ends(eirp, f, Gr, T, need):
+    "distance (au) at which the signal over noise density has fallen to this need"
+    return 100 * 10 ** ((cn0(eirp, f, Gr, T, 100.)[1] - need) / 20)
+
+
+def link_end(eirp, f, Gr, T, eb, R, kap=.1, loop=.2):
+    return ends(eirp, f, Gr, T, max(need_data(R, eb, kap), need_lock(kap, loop)))
+
+
+def best_rate(eirp, f, Gr, T, au, eb, loop=.2):
+    "highest rate and its carrier share when the split of power is chosen for this distance; 2 dB held back above 40 bit/s"
+    c = 10 ** (cn0(eirp, f, Gr, T, au)[1] / 10)
+    kap = 10 * loop / c
+    if kap >= 1:
+        return 0., 1.
+    r = c * (1 - kap) / 10 ** ((eb + LREC) / 10)
+    return (max(r / 10 ** .2, 40.) if r > 40 else r), kap
+
+
+def flown_rate(eirp, f, Gr, T, au, eb, kap=.1, loop=.2):
+    "the same with a tenth of the power in the carrier"
+    x = cn0(eirp, f, Gr, T, au)[1]
+    if x < need_lock(kap, loop):
+        return 0.
+    r = 10 ** ((x - need_data(1., eb, kap)) / 10)
+    return max(r / 10 ** .2, 40.) if r > 40 else r
 
 
 for nm, eirp, f, eb, band, slow in (("Pioneer radio, 70 dBm radiated at 2.292 GHz", P_EIRP, P_F, P_EB, S_BAND, 16), ("Voyager radio, 89.1 dBm radiated at 8.415 GHz", V_EIRP, V_F, V_EB, X_BAND, 160)):
     for au in (110., 120., 137., 166.):
-        info(f"{nm}, {au:.0f} au: " + "; ".join(f"{g} {free_rate(eirp, f, G, T, au, eb):.3g} bit/s" for g, G, T in band))
+        info(f"{nm}, {au:.0f} au: " + "; ".join(f"{g} {flown_rate(eirp, f, G, T, au, eb):.3g} bit/s, {best_rate(eirp, f, G, T, au, eb)[0]:.3g} with {100 * best_rate(eirp, f, G, T, au, eb)[1]:.0f}% in the carrier" for g, G, T in band))
     info(f"{nm}: its {slow} bit/s rate runs out at " + ", ".join(f"{link_end(eirp, f, G, T, eb, slow):.0f} au into {g}" for g, G, T in band))
-info("Pioneer radio with a 4 bit/s step added: runs out at " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, 4):.0f} au into {g}" for g, G, T in S_BAND)
-     + "; with a 1 bit/s step, " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, 1):.0f} au into {g}" for g, G, T in S_BAND))
+for loop, when in LOOPS:
+    info(f"carrier with a tenth of the power is lost in a {loop} Hz loop ({when}) beyond " + "; ".join(f"{nm} " + ", ".join(f"{ends(e, f, G, T, need_lock(.1, loop)):.0f} au into {g}" for g, G, T in band)
+         for nm, e, f, band in (("Pioneer radio", P_EIRP, P_F, S_BAND), ("Voyager radio", V_EIRP, V_F, X_BAND))))
+for kap in (.1, .25, .41):
+    info(f"Pioneer radio with {100 * kap:.0f}% of its power in the carrier: " + "; ".join(f"{R} bit/s to " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, R, kap):.0f} au into {g}" for g, G, T in S_BAND) for R in (16, 8, 4, 2, 1)))
+info("a quarter in the carrier and 2 bit/s, with the 0.5 Hz loop of 1975 to 1995: " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, 2, .25, .5):.0f} au into {g}" for g, G, T in S_BAND))
+info("Voyager radio, slower steps of its ladder: " + "; ".join(f"{R} bit/s to " + ", ".join(f"{link_end(V_EIRP, V_F, G, T, V_EB, R):.0f} au into {g}" for g, G, T in X_BAND) for R in (40, 20, 10)))
 Pr, x = cn0(P_EIRP, P_F, 63.3, 20., 80.2)
-mg = x - LSYS - P_EB - db(16)
+mg = x - need_data(16, P_EB)
 info(f"Pioneer 10's last telemetry, 27 April 2002, 80.2 au, 16 bit/s into the 70 m antenna: {Pr:.1f} dBm, {mg:+.2f} dB of margin; with 2 dB held back the link would end at {link_end(P_EIRP, P_F, 63.3, 20., P_EB, 16) / 10 ** .1:.0f} au")
 ok = mg >= 0
 RESULTS.append(("ESC-V8a", "FIT" if ok else "MISS"))
 print(f"ESC-V8a  margin of a link that is known to have worked: computed {mg:.2f} dB, published 0 dB or more, tolerance 0 dB: {RESULTS[-1][1]} (read); "
       "fit because GNC-M16 dropped its reserve for slow telemetry after this case missed by 0.8 dB")
-Pr, x = cn0(db(5e3) + gain(2.74, .96e9), .96e9, 46., 1000., 120.)
-r58 = 10 ** ((x - LSYS - 9.6) / 10)
-info(f"1958 radio, 5 W, 2.74 m dish, 0.96 GHz, uncoded, 26 m antenna at 1,000 K, 120 au: {Pr:.1f} dBm, {r58:.2g} bit/s, one bit in {1 / r58 / 60:.0f} minutes")
+E58 = db(5e3) + gain(2.74, .96e9)
+Pr, x = cn0(E58, .96e9, 46., 1000., 120.)
+info(f"1958 radio, 5 W, 2.74 m dish, 0.96 GHz, uncoded, 26 m antenna at 1,000 K, 120 au: {Pr:.1f} dBm, "
+     f"{need_lock(.1, 6.) - x:.0f} dB too weak to hold the carrier in a 6 Hz loop; carrier lost beyond {ends(E58, .96e9, 46., 1000., need_lock(.1, 6.)):.2f} au")
 for nm, D_, f in (("Pioneer", 2.74, 2.292e9), ("Voyager", 3.66, 8.415e9)):
     th, off = 70 * C * 1e3 / f / D_, math.degrees(math.asin(1 / 120))
     info(f"{nm} beam {th:.2f} deg; Earth is up to {off:.2f} deg from the Sun seen from 120 au; a dish left pointing at the Sun loses up to {12 * (off / th) ** 2:.1f} dB")
@@ -660,7 +705,7 @@ for nm, D_, f in (("Pioneer", 2.74, 2.292e9), ("Voyager", 3.66, 8.415e9)):
 # ================================================================ the designer's table
 head("What the probe needs, by launch energy (good windows, flyby at 4.9 radii or farther)")
 NEED, VC = 60., math.sqrt(GME / (RE + 185))                  # W that Pioneer 10 last ran on; circular speed at 185 km
-units = lambda f, n, t: math.ceil(NEED / (f(t) / n) - 1e-9)
+units = lambda f, n, t, need=NEED: math.ceil(need / (f(t) / n) - 1e-9)
 print("    C3   above   windows  years to     heliopause  SNAP-19 units  Voyager-type  Pioneer radio into 70 m,  into 64 m,")
 print("         orbit   open     heliopause   au          for 60 W       units, 60 W   bit/s                     bit/s")
 for c in (90, 93, 95, 100, 105, 120, 150):
@@ -670,7 +715,7 @@ for c in (90, 93, 95, 100, 105, 120, 150):
         if len(m):
             k = m[s49["yHP"][m].argmin()]
             y.append(s49["yHP"][k]), hp.append(s49["HP"][k])
-    r70, r64 = [[free_rate(P_EIRP, P_F, G, 20., a, P_EB) for a in (max(hp), min(hp))] for G in (63.3, 61.4)]
+    r70, r64 = [[best_rate(P_EIRP, P_F, G, 20., a, P_EB)[0] for a in (max(hp), min(hp))] for G in (63.3, 61.4)]
     print(f"    {c:3d}  {inj(c) - VC:5.2f}   {len(y):2d}/{len(GOOD)}    {min(y):4.1f}-{max(y):4.1f}    {min(hp):3.0f}-{max(hp):3.0f}     {units(PP, 4, min(y))}-{units(PP, 4, max(y))}"
           f"            {units(PV, 3, min(y))}-{units(PV, 3, max(y))}           {r70[0]:.1f}-{r70[1]:.1f}                  {r64[0]:.1f}-{r64[1]:.1f}")
 ya = [BY[("A", i)]["y"] for i in GOOD]
@@ -681,16 +726,25 @@ for nm, W in (("good", GOOD), ("side", [i for i in WIN if i not in GOOD and BY[(
     A, B, Cc = [[BY[(t, i)] for i in W] for t in "ABC"]
     info(f"{nm} windows ({', '.join(cal(DEP[i])[:4] for i in W)}): {rng([q['off'] for q in B])} deg from the nose")
     info(f"   Voyager class {rng([q['y'] for q in B])} yr, crossing {rng([int(q['cross']) for q in B], '{}')}, heliopause {rng([q['HP'] for q in B])} au, "
-         f"{rng([PV(q['y']) for q in B])} W at the crossing; fast class {rng([q['y'] for q in Cc])} yr, crossing {rng([int(q['cross']) for q in Cc], '{}')}")
+         f"{rng([PV(q['y']) for q in B])} W at the crossing, {rng([units(PV, 3, q['y'], 200.) for q in B], '{}')} units for 200 W; fast class {rng([q['y'] for q in Cc])} yr, crossing {rng([int(q['cross']) for q in Cc], '{}')}")
     info(f"   Pioneer class {rng([q['y'] for q in A])} yr, crossing {rng([int(q['cross']) for q in A], '{}')}, heliopause {rng([q['HP'] for q in A])} au, {rng([PP(q['y']) for q in A])} W at the crossing, "
          f"82 au after {rng([q['y82'] for q in A])} yr; for 60 W at the crossing {rng([units(PP, 4, q['y']) for q in A], '{}')} SNAP-19 units or {rng([units(PV, 3, q['y']) for q in A], '{}')} Voyager-type; "
-         f"its radio then carries {rng([free_rate(P_EIRP, P_F, 63.3, 20., q['HP'], P_EB) for q in A], '{:.1f}')} bit/s into 70 m, {rng([free_rate(P_EIRP, P_F, 61.4, 20., q['HP'], P_EB) for q in A], '{:.1f}')} into 64 m, "
-         f"{rng([free_rate(P_EIRP, P_F, 53.7, 16., q['HP'], P_EB) for q in A], '{:.2f}')} into 26 m")
+         f"a radio split for that distance then carries {rng([best_rate(P_EIRP, P_F, 63.3, 20., q['HP'], P_EB)[0] for q in A], '{:.1f}')} bit/s into 70 m, {rng([best_rate(P_EIRP, P_F, 61.4, 20., q['HP'], P_EB)[0] for q in A], '{:.1f}')} into 64 m, "
+         f"{rng([best_rate(P_EIRP, P_F, 53.7, 16., q['HP'], P_EB)[0] for q in A], '{:.2f}')} into 26 m")
 print("  the document's table by window: least C3; Voyager class declination, angle from the nose, heliopause, years, crossing year, watts then; Pioneer class years, crossing year, SNAP-19 units for 60 W, bit/s into 70 m; fast class years")
 for i in WIN:
     a, b, c = BY[("A", i)], BY[("B", i)], BY[("C", i)]
     print(f"  | {cal(DEP[i])[:7]} | {low[i]:.0f} | {DLA[b['k']]:+.0f} | {b['off']:.0f} | {b['HP']:.0f} | {b['y']:.0f} | {int(b['cross'])} | {PV(b['y']):.0f} | {a['y']:.0f} | {int(a['cross'])} | {units(PP, 4, a['y'])} | "
-          f"{free_rate(P_EIRP, P_F, 63.3, 20., a['HP'], P_EB):.1f} | {c['y']:.0f} |")
+          f"{best_rate(P_EIRP, P_F, 63.3, 20., a['HP'], P_EB)[0]:.1f} | {c['y']:.0f} |")
+print(f"  the tail windows' crossings for tail factors {1 / TAIL:.2f}, 1 and {TAIL:.2f} (90% of the estimate in document 14), paths fixed: heliopause au, years, calendar year, supply W, units for 200 W (Voyager class) or 60 W (Pioneer class)")
+for tag, nm, f, n, need in (("B", "Voyager", PV, 3, 200.), ("A", "Pioneer", PP, 4, 60.), ("C", "fast", PV, 3, 200.)):
+    for i in WIN:
+        q = BY[(tag, i)]
+        if q["off"] > 120:
+            print(f"  {nm:8s} {cal(DEP[i])[:7]}  {q['off']:4.0f} deg from the nose  " + "   ".join(f"{h:4.0f} au {y:5.1f} yr {int(c)} {f(y):4.0f} W {units(f, n, y, need):2d} units" for h, y, c in q["band"]))
+b200, b2000 = [[BY[("B", i)][k] for i in GOOD] for k in ("y200", "y2000")]
+info(f"Voyager class in good windows reaches 200 au after {min(b200):.0f} to {max(b200):.0f} yr and 2,000 au after {min(b2000):.0f} to {max(b2000):.0f} yr")
+info(f"35 years at Coast's limit of 100,000 times: {35 * YEAR * DAY / 1e5 / 3600:.1f} h")
 y82 = [BY[("A", i)]["y82"] for i in GOOD]
 info(f"class A in good windows reaches 82 au, where the flown 16 bit/s link ends, after {min(y82):.1f} to {max(y82):.1f} yr; its supply falls to 60 W after {brentq(lambda t: PP(t) - 60, 5, 80):.1f} yr")
 

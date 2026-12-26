@@ -4,7 +4,7 @@ This document defines the air on every body that has any, the force and heat it 
 
 One set of engineering equations covers everything from the launch pad to lunar-return entry. The expensive part, finding coefficients for a shape the player has just drawn, happens in the vehicle editor and not in flight. In flight the game looks up tables, integrates the trajectory at 10 ms, and solves heat conduction through the shield at 50 ms. One vehicle on entry costs about 33,000 arithmetic operations per 10 ms step.
 
-We flew the published entry state of seven real vehicles through these models. Peak deceleration came out within 5% on all five that have a figure to compare with, peak heating on Apollo 11 within 9%, and the time to parachute speed within 2% on three. The models do worse elsewhere. The Artemis I skip entry ends 7% too early, the Mars Science Laboratory parachute opens 0.9 km too low, the total heat on Apollo 11 is 24% below the published figure, and a launch rocket drawn as a plain cone and cylinder has up to 23% less drag than the real one showed in flight. Of 77 results, 53 pass, 6 more agree with reference values we could not confirm, 3 are fits that prove nothing, and 15 miss. [Section 8](#8-validation) explains each miss.
+We flew the published entry state of seven real vehicles through these models. Peak deceleration came out within 5% on all five that have a figure to compare with, peak heating on Apollo 11 within 9%, and the time to parachute speed within 2% on three. The models do worse elsewhere. The Artemis I skip entry ends 7% too early, the Mars Science Laboratory parachute opens 0.9 km too low, the total heat on Apollo 11 is 24% below the published figure, and a launch rocket drawn as a plain cone and cylinder has up to 23% less drag than the real one showed in flight. Of 84 results, 60 pass, 6 more agree with reference values we could not confirm, 3 are fits that prove nothing, and 15 miss. [Section 8](#8-validation) explains each miss.
 
 ## 1. What this covers and what the player notices
 
@@ -31,7 +31,7 @@ Not covered here: dust carried in on suits (document 09), temperature inside the
 | Earth thermosphere above 120 km | F1 closed form | Established | Five gases in closed form replace an empirical model with thousands of coefficients | Within 16% at low and 13% at high solar activity, 18 to 31% too thin at moderate activity |
 | Mars, Venus, Titan, giant planets | F1 table | Established for Mars, Venus and Titan, Tuned for the giants | A temperature profile plus the hydrostatic equation gives pressure and density that agree with each other | Titan 3%, Venus 3% up to 90 km, Mars about 20% (estimate), Jupiter 13% at 100 to 200 km above the 1 bar level, other giants unknown |
 | Weather and clouds | F1 fields fixed by the campaign seed | Tuned | The launch rules, the optical sensors and the picture must agree about the sky | Right in statistics, never the weather of a real date |
-| Aerodynamic coefficients | F1 table, filled by F2 and F3 tools offline | Established | A lookup costs 250 operations, a flow solution billions | Drag 3 to 7% high on one capsule, and up to 23% off on one rocket drawn without its engine housings. 10% in lift slope (estimate). |
+| Aerodynamic coefficients | F1 table, filled by F2 and F3 tools offline | Established | A lookup costs 250 operations, a flow solution billions | Drag within 9% of wind-tunnel data on one capsule, and up to 23% off on one rocket drawn without its engine housings. 10% in lift slope (estimate). |
 | Rarefied flow | F1 bridging | Established | The layer is crossed in seconds on entry | 10 to 15% in drag for Knudsen numbers of 0.01 to 1 (estimate) |
 | Entry trajectory | F2 | Established | The player flies it | Peak load within 5% on five flights, 7% in the duration of a skip |
 | Stagnation heating | F2 | Established | A correlation costs one square root | 10% at the peak and up to 25% in total heat, each from one flight |
@@ -72,7 +72,7 @@ From 86 to 120 km, interpolate $\ln\rho$ and $T$ linearly in the table below and
 | $\rho$, kg/m³ | 6.958e−6 | 3.416e−6 | 1.393e−6 | 5.604e−7 | 2.325e−7 | 9.708e−8 | 4.289e−8 | 2.222e−8 |
 | $T$, K | 186.87 | 186.87 | 188.42 | 195.08 | 208.84 | 240.0 | 300.0 | 360.0 |
 
-The densities at 90, 100, 110 and 120 km agree with a copy of the standard's table [41]. The other entries are from memory (unconfirmed). The sound speed is up to 5% low near 120 km, where nothing depends on it.
+The densities at 90, 100, 110 and 120 km agree with one copy of the standard's table [41], and those at 95, 105 and 115 km and every temperature from 90 km up with another, within 0.5% [47]. The 86 km entry joins the layers above. The sound speed is up to 5% low near 120 km, where nothing depends on it.
 
 **Water vapor** is published with the composition in ENV up to 11 km, because frost, fog and steam clouds need it. The vapor pressure at the ground is a site's usual relative humidity times the saturation pressure at the day's mean temperature: 0.75 for sea and coast, 0.30 for desert and 0.65 for other land and ice (Tuned). It is held through the day, so relative humidity rises at night, and it is capped at saturation, where fog or dew forms. Above the ground, vapor density falls as $e^{-z/2\,\mathrm{km}}$, the usual scale for a mean atmosphere (unconfirmed). Its effect on air density, below 1.5% on a hot coast, is left out.
 
@@ -203,11 +203,11 @@ Jupiter's second table and its molar mass, which includes methane and ammonia, w
 | Titan | Eastward: 1 at the ground, 30 at 60 km, 5 at 75 km, 120 at 120 km | 20% |
 | Jupiter, Saturn, Uranus, Neptune | 100, 400, −100 and −350 at the equator, constant with depth | 10% |
 
-These profiles are simplified and unconfirmed. Below 2 km on Earth and Mars, wind falls with height above ground $z_g$ as $u=u_{18}(z_g/18.3\,\mathrm m)^{0.14}$, where $u_{18}$ is the wind at 18.3 m from AER-M6. Surface gusts reach 1.4 times the mean. On Mars a dust devil crosses a site about once in 100 sols with a 25 m/s gust (Tuned), which cleans solar panels in document 06.
+These profiles are simplified and unconfirmed. NASA's environment specification for SLS prints no mean profile. It takes its winds from the Earth-GRAM 2010 model and from soundings at Kennedy Space Center [10], and that data would replace the row for Earth. Below 2 km on Earth and Mars, wind falls with height above ground $z_g$ as $u=u_{18}(z_g/18.3\,\mathrm m)^{0.14}$, where $u_{18}$ is the wind at 18.3 m from AER-M6. Surface gusts reach 1.4 times the mean. On Mars a dust devil crosses a site about once in 100 sols with a 25 m/s gust (Tuned), which cleans solar panels in document 06.
 
 On July 16, 1969, when Apollo 11 left, the strongest wind near maximum dynamic pressure was 9.6 m/s from 297° at 11.4 km [43]. The model's summer mean there is 21 m/s eastward with a 1σ of 8.4 m/s, so that day was 1.5σ calmer than average. Apollo 9, on March 3 of that year, met 76.2 m/s from 264° at 11.7 km [43], which is 2.9σ above the full winter mean. Strong winter winds over Florida are therefore too rare in the model.
 
-**Ascent gust.** One gust with a $\tfrac12(1-\cos)$ shape, 9 m/s high and 300 m from edge to edge, occurs at a height drawn between 5 and 15 km for each site and hour. This is a common structural design case (unconfirmed). Final values should come from NASA's natural-environment specification for SLS [10].
+**Ascent gust.** One gust with a $\tfrac12(1-\cos)$ shape, 300 m from edge to edge, occurs at a height drawn between 4 and 16 km for each site and hour. Its peak is the specification's value for severe turbulence at that height and a half-width of 150 m [10], linear between: 8.1, 9.2, 9.8, 9.3, 8.0, 5.7 and 3.7 m/s at 4, 6, 8, 10, 12, 14 and 16 km.
 
 **Turbulence** is filtered noise of the Dryden form [11]. For each axis, with airspeed $V$, step $\Delta t$, scale $L$ and unit normal draws $n_k$ keyed by serial number and step time:
 
@@ -264,7 +264,7 @@ The default rules are the ones NASA published for Falcon 9 with Crew Dragon [12]
 
 **If the player launches anyway,** the rocket and its exhaust act as a long conductor and can start a strike in a field that would not make lightning by itself, as happened to Apollo 12. Exposure adds up as $X=\int(E/E_0)^3\,dt/t_0$, with $E$ the field in cloud on the flight path, $E_0=50$ kV/m and $t_0=5$ s. The strike comes when $X$ passes a threshold that the campaign seed fixes for that site and hour, from a unit exponential distribution (Tuned). It goes to document 10 as event F31 with a peak current from a log-normal distribution with median 30 kA (Tuned).
 
-**Sea state** at splashdown and recovery sites follows the wind $U$ (m/s), the mean of $u_{18}$ at five times over the last 12 hours: significant wave height $H_s=0.21\,U^2/g_0$ plus a 1 m swell added in quadrature, peak period $7.2\,U/g_0$ seconds, and root-mean-square wave slope $\sqrt{0.003+0.005\,U}$. The first two are the usual fully developed sea formulas [14] (constants from memory, unconfirmed).
+**Sea state** at splashdown and recovery sites follows the wind $U$ (m/s), the mean of $u_{18}$ at five times over the last 12 hours: significant wave height $H_s=0.21\,U^2/g_0$ plus a 1 m swell added in quadrature, peak period $7.2\,U/g_0$ seconds, and root-mean-square wave slope $\sqrt{0.003+0.005\,U}$. Height and period are those of a fully developed sea by Pierson and Moskowitz, whose wind is measured at 19.5 m [14]. The swell is Tuned and the slope law is from memory (unconfirmed).
 
 ## 4. Models: aerodynamic forces
 
@@ -276,7 +276,7 @@ Shared definitions. The air-relative velocity is $\mathbf V=\mathbf v-\boldsymbo
 
 1. **Build-up (AER-M8, M10, M11), at once.** Closed-form sums, under 50 ms on one core for a full table.
 2. **Panel run (AER-M9), in the background.** Up to 4,000 surface panels, for Mach 5 and above and for free-molecular flow. A few seconds.
-3. **Correction ratios.** For library shapes (blunt capsules, a winged orbiter, a booster with legs, grid fins) we ship the ratio of better data to the build-up. Published wind-tunnel data comes first, and our own offline flow solutions fill the gaps. Every entry is labeled with its origin. A player's shape uses the ratio of the nearest library shape, limited to 0.8 to 1.25.
+3. **Correction ratios.** For library shapes (blunt capsules, a winged orbiter, a booster with legs, grid fins) we ship the ratio of better data to the build-up. Published wind-tunnel data comes first, and our own offline flow solutions fill the gaps. Every entry is labeled with its origin. The first entry, for blunt capsules, is in AER-M8 with the rule for using it. A library shape without an entry yet uses 1, which leaves the errors of section 2. A player's shape uses the ratio of the nearest library shape, limited to 0.8 to 1.25.
 
 | Table | Axes | Size, 32-bit values |
 |---|---|---|
@@ -307,13 +307,21 @@ If no attached shock exists, use $C_{p,max}\sin^2\theta$ from AER-M9. The segmen
 
 $$C_{A,b}=\frac{A_b}{S}\times\begin{cases}0.12+0.13\,Ma^2 & Ma<1\\ 0.25/Ma & Ma\ge1\end{cases}\qquad\text{and never more than }\frac{A_b}{S}\,\frac{2}{\gamma Ma^2}.$$
 
-This is a common missile-design correlation (unconfirmed). With engines firing, AER-M11 replaces it.
+This is a common missile-design correlation, taken from a university's course slides [48]. With engines firing, AER-M11 replaces it.
 
 **Blunt bodies.** Where the forebody is a shallow cap or a cone steeper than 45°, forebody and base combine into one law. $C_{D,N}$ is the drag coefficient from the panel run at $C_{p,max}=1.90$:
 
 $$C_D(Ma)=C_{D,N}\,\frac{C_{p,max}(Ma)}{1.90}+\frac{0.25}{Ma}\quad(Ma\ge1.2),\qquad 1.05\ \text{below Mach 0.9 (Tuned)},\ \text{linear between.}$$
 
-Scale the panel table's other coefficients by the same pressure ratio. The entries in section 8 use this law. The panel values of $C_{D,N}$ are 1.52 for Mars Science Laboratory at 16°, 1.41 for Apollo at 20°, 1.68 for Pathfinder, 1.43 for Stardust, 1.48 for Huygens and 1.69 for the Mercury capsule at zero angle.
+Scale the panel table's other coefficients by the same pressure ratio.
+
+The correction ratio for capsules comes from the wind-tunnel drag of the Mercury capsule at zero angle, Mach 0.5 to 14 [49]. It multiplies $C_D$ and the table's other coefficients. Below Mach 1.2, where the law above is Tuned, it applies to every blunt capsule. From Mach 1.2 up it applies only to a cap and afterbody close to Mercury's, and other capsules use 1.
+
+| Mach | up to 0.5 | 0.7 | 0.8 | 0.9 | 1.0 | 1.1 | 1.2 to 1.6 | 2 and above |
+|---|---|---|---|---|---|---|---|---|
+| Ratio | 0.97 | 1.05 | 1.10 | 1.17 | 1.09 | 1.01 | 0.93 | 0.94 |
+
+The entries in section 8 use the law without this ratio. The panel values of $C_{D,N}$ are 1.52 for Mars Science Laboratory at 16°, 1.41 for Apollo at 20°, 1.68 for Pathfinder, 1.43 for Stardust, 1.48 for Huygens and 1.69 for the Mercury capsule at zero angle.
 
 **Normal force on bodies.** Slender-body theory plus the drag of the flow across the body:
 
@@ -441,10 +449,10 @@ $S_0=\pi D_0^2/4$ is the nominal area, $D_0$ the nominal diameter and $V_{ls}$ t
 |---|---|---|---|---|---|---|
 | Disk-gap-band, Mars | 0.59 | 1.40 | 12.8 | 2 | 2.2 | 1,100 Pa |
 | Ribbon or conical ribbon drogue | 0.55 | 1.05 | 10 | 1 | 2.0 | 15 kPa |
-| Ringsail main | 0.80 | 1.10 | 8 | 1 | 0.6 | 1 kPa reefed, 0.3 kPa full |
+| Ringsail main | 0.73 up to 20 m across, 0.80 at 26 m, 0.88 at 39 m and above, linear between | 1.10 | 8 | 1 | 0.6 | 1 kPa reefed, 0.3 kPa full |
 | Parafoil | 0.15, lift-to-drag 3 | 1.3 | 4 | 1 | 0.3 | 0.5 kPa |
 
-Only the product $C_{D0}C_x$ of the disk-gap-band is measured. Three ASPIRE sounding-rocket tests of a 21.35 m canopy recorded peak loads of 144, 225 and 300 kN at 495, 747 and 1,020 Pa [20], which gives 0.813, 0.840 and 0.821. The mean, 0.825, predicts 146 kN for Mars Science Laboratory, which measured 154 kN [16]. The inflation times of 0.41 to 0.51 s correspond to 11 to 13.5 diameters of travel. Its split into two factors is Tuned, and the other rows are typical design values (unconfirmed).
+Only the product $C_{D0}C_x$ of the disk-gap-band is measured. Three ASPIRE sounding-rocket tests of a 21.35 m canopy recorded peak loads of 144, 225 and 300 kN at 495, 747 and 1,020 Pa [20], which gives 0.813, 0.840 and 0.821. The mean, 0.825, predicts 146 kN for Mars Science Laboratory, which measured 154 kN [16]. The inflation times of 0.41 to 0.51 s correspond to 11 to 13.5 diameters of travel. Its split into two factors is Tuned. The ringsail's drag comes from drop tests of canopies of 64.7, 85.6 and 128.8 ft [50][51]. Alan Shepard's 63 ft canopy fits: his mean speed under it gives 0.73 ([mission](missions/suborbital-mercury-redstone-3.md)). Its $K_{inf}$ is within 10% of the 8.5 found for reefed ringsails [50]. The remaining values are typical design figures (unconfirmed).
 
 **Failure.** Each canopy has a true strength fixed when it is built: a mean of 1.5 times its rated load with a spread of 8% (Tuned). It tears when the peak load passes that strength (F30 in document 10). Above its Mach limit, drag swings by ±30% at a frequency of $0.2V/D_0$ and the canopy gains damage at 10% per second, which lowers its strength in proportion. In a cluster, multiply the average load per canopy by 1.2 and lose 10% of total drag.
 
@@ -578,9 +586,10 @@ with $\Delta h_{ox}=9.2$ MJ/kg, $\Delta h_{sub}=22.8$ MJ/kg and $p_v\le0.9p_e$. 
 | Avcoat class (Flown) | 513 (260) | 0.24 virgin, 0.4 to 1.2 char | 1,500 | 0.85 | 600–1,000 | Bondline 533 K, gas pressure against char strength |
 | Silica tile, LI-900 class (Flown) | 144 | 0.05 at 300 K, 0.13 at 1,300 K, at entry pressure | 630 to 1,260 | 0.85 | none | Surface 1,533 K for reuse, 1,750 K once. Bondline 450 K |
 | Reinforced carbon–carbon (Flown) | 1,580 | 5 to 8 | 770 to 1,600 | 0.80 | none | 1,900 K for reuse, 2,030 K once. Oxidizes if its coating is broken |
+| Beryllium heat sink (Flown, on suborbital capsules) | 1,850 | 200 to 90 | 1,900 to 2,900 | 0.6 | none | 1,100 K for reuse, melts at 1,560 K |
 | Stainless steel skin (Ground-tested as an orbital heat shield) | 7,900 | 16 to 28 | 500 to 640 | 0.6 to 0.8 | none | 1,150 K short term |
 
-Where a range is given, interpolate linearly from 300 to 1,300 K. The PICA-class properties below follow TACOT, an open material model of the same family [28]. The flown Stardust shield was 58.2 mm of PICA at 266 kg/m³ [27]. LI-900 values can be checked in NASA's TPSX database [29]. All property values here are from memory and unconfirmed.
+Where a range is given, interpolate linearly from 300 to 1,300 K. The PICA-class densities, emissivities and the table below are those of TACOT, an open material model of the same family, and agree to about 5% with its published polynomials [28]. The flown Stardust shield was 58.2 mm of PICA at 266 kg/m³ [27]. LI-900 values can be checked in NASA's TPSX database [29]. The other rows, including beryllium, are from memory (unconfirmed).
 
 | $T$, K | 256 | 298 | 444 | 556 | 644 | 833 | 1,111 | 1,389 | 1,667 | 1,944 | 2,222 | 2,778 | 3,333 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -783,10 +792,11 @@ The Artemis I heat shield lost char because gas could not escape a low-permeabil
 | | time from 450 km to 6.352 km/s | 74.7 s | 74.55 s | +0.2% | 2% | PASS |
 | AER-V40 | Share of storms overhead from the cloud field against its input | 0.068 | 0.070 | −2.5% | 10% | PASS |
 | AER-V42 | Mercury capsule: drag coefficient at Mach 2, 3 and 4.5 | 1.60, 1.65, 1.66 | 1.55, the average above Mach 1 in flight [45] | +3.4, +6.4, +7.2% | 10% | PASS |
+| AER-V44 | The same capsule at Mach 0.5, 0.8, 1, 1.2, 2, 4 and 10 | 1.05, 1.05, 1.18, 1.45, 1.60, 1.66, 1.68 | 1.02, 1.15, 1.29, 1.35, 1.50, 1.58, 1.58 in wind tunnels [49] | +3, −9, −8, +8, +7, +5, +6% | 10% | PASS |
 | AER-V43 | Atlas–Centaur drawn as a plain cone and cylinder: axial coefficient at Mach 2 | 0.443 | 0.47 [44] | −5.7% | 10% | PASS |
 | | the same at Mach 0.6, 1.1, 3 and 5 | 0.246, 0.632, 0.360, 0.296 | 0.32, 0.81, 0.325, 0.25 [44] | −23, −22, +11, +18% | 10% | **MISS**, all four |
 
-The rows hold 77 results, because several list more than one height or Mach number. Of these, 9 passes test the mathematics against exact or converged answers and 44 test the models against opened sources. A further 6 are provisional, 3 are fits and 15 miss.
+The rows hold 84 results, because several list more than one height or Mach number. Of these, 9 passes test the mathematics against exact or converged answers and 51 test the models against opened sources. A further 6 are provisional, 3 are fits and 15 miss.
 
 Tolerances that differ from the foundations: 30% for the radiative cross-check, because the authors of the formula claim no better than 20 to 30%, and 2 to 3% for V8 to V10, which is the error we accept from an approximation. The foundations have no default for altitudes, for which we used 5 or 10% as shown.
 
@@ -924,11 +934,11 @@ Stagnation-point radiative flux in MW/m² for an adiabatic, inviscid shock layer
 7. Laboratoire de Météorologie Dynamique, [Mars Climate Database v6.1 design document](https://www-mars.lmd.jussieu.fr/mars/info_web/ddd_MCD_v6.1.pdf). Listed.
 8. NASA, [Mars-GRAM 2010 users guide](https://ntrs.nasa.gov/api/citations/20140003184/downloads/20140003184.pdf). Listed.
 9. Planetary Data System, [Viking lander sol-averaged surface pressure](https://atmos.nmsu.edu/data_and_services/atmospheres_data/MARS/viking/sol_avg_sur_press_data.html). Listed.
-10. NASA, [SLS-SPEC-159, *Cross-Program Design Specification for Natural Environments*, revision H](https://ntrs.nasa.gov/api/citations/20205007447/downloads/SLS-SPEC-159%20Cross-Program%20Design%20Specification%20for%20Natural%20Environments%20(DSNE)%20REVISION%20H.pdf). Listed.
+10. NASA, [SLS-SPEC-159, *Cross-Program Design Specification for Natural Environments*, revision H](https://ntrs.nasa.gov/api/citations/20205007447/downloads/SLS-SPEC-159%20Cross-Program%20Design%20Specification%20for%20Natural%20Environments%20(DSNE)%20REVISION%20H.pdf), 2020. Read in part: section 3.2.5, winds aloft and discrete gusts.
 11. MathWorks, [Dryden Wind Turbulence Model (Continuous)](https://www.mathworks.com/help/aeroblks/drydenwindturbulencemodelcontinuous.html). Listed.
 12. NASA, [Falcon 9 Crew Dragon launch weather criteria fact sheet](https://www.nasa.gov/wp-content/uploads/2021/07/falcon9_crewdragon_launch_weather_criteria_fact_sheet.pdf). Read.
 13. NASA, [NASA-STD-4010A](https://standards.nasa.gov/sites/default/files/standards/NASA/A/0/NASA-STD-4010A-Approved.pdf), lightning launch commit criteria. Listed.
-14. R. Stewart, *Introduction to Physical Oceanography*, [section 16.4, Ocean-Wave Spectra](https://geo.libretexts.org/Bookshelves/Oceanography/Introduction_to_Physical_Oceanography_(Stewart)/16:_Ocean_Waves/16.4:_Ocean-Wave_Spectra). Listed.
+14. R. Stewart, *Introduction to Physical Oceanography*, [section 16.4, Ocean-Wave Spectra](https://geo.libretexts.org/Bookshelves/Oceanography/Introduction_to_Physical_Oceanography_(Stewart)/16:_Ocean_Waves/16.4:_Ocean-Wave_Spectra). Read.
 15. J. N. Moss, F. A. Greene, K. A. Boyles, [*Orion Aerodynamics for Hypersonic Free Molecular to Continuum Conditions*](https://ntrs.nasa.gov/citations/20060056443), AIAA 2006-8081, 2006. Abstract only.
 16. D. W. Way, J. L. Davis, J. D. Shidner, [*Assessment of the Mars Science Laboratory Entry, Descent, and Landing Simulation*](https://ntrs.nasa.gov/api/citations/20130010129/downloads/20130010129.pdf), AAS 13-420, 2013. Read.
 17. NASA, *Apollo by the Numbers*, SP-4029, [Entry, Splashdown and Recovery](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-40_Entry_Splashdown_and_Recovery.htm). Read.
@@ -942,7 +952,7 @@ Stagnation-point radiative flux in MW/m² for an adiabatic, inviscid shock layer
 25. K. Sutton, L. C. Hartung, [*Equilibrium Radiative Heating Tables for Earth Entry*](https://ntrs.nasa.gov/api/citations/19900014359/downloads/19900014359.pdf), NASA TM 102652, 1990. Read.
 26. M. E. Tauber, K. Sutton, [*Stagnation-point radiative heating relations for earth and Mars entries*](https://ntrs.nasa.gov/citations/19910048758), 1991. Abstract only.
 27. M. A. Covington, [*Performance of a Light-Weight Ablative Thermal Protection Material for the Stardust Mission Sample Return Capsule*](https://ntrs.nasa.gov/api/citations/20070014634/downloads/20070014634.pdf). Read.
-28. MIRGE-Com project, [TACOT material model source code](https://mirgecom.readthedocs.io/en/latest/_modules/mirgecom/materials/tacot.html). Listed.
+28. MIRGE-Com project, [TACOT material model source code](https://mirgecom.readthedocs.io/en/latest/_modules/mirgecom/materials/tacot.html). Read.
 29. NASA Ames, [TPSX material database](https://tpsx.arc.nasa.gov/Material?id=1). Listed.
 30. [*Post-Flight Evaluation of Stardust PICA Forebody Heatshield Material*](https://repository.gatech.edu/entities/publication/91e3b578-1955-4723-921a-23b4fa94d631). Listed.
 31. NASA, [RAM C flight experiment report](https://ntrs.nasa.gov/api/citations/19700008892/downloads/19700008892.pdf). Listed.
@@ -961,3 +971,8 @@ Stagnation-point radiative flux in MW/m² for an adiabatic, inviscid shock layer
 44. General Dynamics/Convair, [*Atlas Base Drag Study*](https://ntrs.nasa.gov/api/citations/19660009183/downloads/19660009183.pdf), GD/C-BTD65-089, 1965. Read. Figures 2-5 and 2-6.
 45. H. T. Baber, H. S. Carter, R. D. English, [*Flight Test of a Little Joe Boosted Full-Scale Spacecraft Model and Escape System for Project Mercury*](https://ntrs.nasa.gov/api/citations/19670022650/downloads/19670022650.pdf), NASA TM X-629, 1962. Read. Capsule dimensions and drag.
 46. NASA Lewis Research Center, [performance evaluation of Atlas-Centaur AC-9](https://ntrs.nasa.gov/api/citations/19680025885/downloads/19680025885.pdf), NASA TM X-1647. Read. Vehicle length and nose fairing.
+47. R. Carmichael, Public Domain Aeronautical Software, [tables of the US Standard Atmosphere, 1976](https://www.pdas.com/bigtables.html). Read. Rows from 80 to 125 km.
+48. Trantoo project, [missile performance](https://trantoo.sourceforge.net/missilePage.html). Read. Reproduces the base-drag formulas from a Georgia Tech presentation.
+49. S. W. Brown, W. C. Moseley Jr., [*Summary of Wind-Tunnel Investigations of the Static Longitudinal Stability Characteristics of the Production Mercury Configurations*](https://ntrs.nasa.gov/api/citations/19710069960/downloads/19710069960.pdf), NASA TM X-491, 1960. Read. Drag from the faired curve of figure 22.
+50. Defense Technical Information Center, [AD0745335](https://apps.dtic.mil/sti/pdfs/AD0745335.pdf), report on the design of ringsail parachutes. Read in part, from a poor scan.
+51. L. C. Norman, K. L. Suit, [*An Investigation of the Initial Century Series Ringsail Parachute*](https://ntrs.nasa.gov/api/citations/19700026594/downloads/19700026594.pdf), NASA TN D-5968, 1970. Read in part. Drag of the 128.8 ft canopy.

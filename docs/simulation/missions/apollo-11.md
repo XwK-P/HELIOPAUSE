@@ -1,6 +1,6 @@
 # Apollo 11 reconstruction
 
-The flight models planned for the game reproduce Apollo 11 from release at the pad to parachute altitude. Of 39 comparisons with published flight data, 24 pass and 7 miss. The other 8 agree only because an input was added or tuned after a run had shown its result, so they are marked Fit and don't count as passes. Starting from the state after the midcourse correction, the spacecraft passes the Moon at 103 km against 114 km published, and 1 s late. The lander touches down with 639 lb of descent propellant left against 770 lb. Deceleration at entry peaks at 6.50 g against 6.56 g.
+The flight models planned for the game reproduce Apollo 11 from release at the pad to parachute altitude. Of 39 comparisons with published flight data, 24 pass and 6 miss. The other 9 agree only because an input was added or tuned after a run had shown its result, so they are marked Fit and don't count as passes. Starting from the state after the midcourse correction, the spacecraft passes the Moon at 103 km against 114 km published, and 1 s late. The lander touches down with 840 lb of descent propellant left against 770 lb. Deceleration at entry peaks at 6.50 g against 6.56 g.
 
 | Decision | Reason |
 |---|---|
@@ -27,7 +27,7 @@ This is the first of the [reference missions](../00-foundations.md#reference-mis
 
 All run at level F2 except the inlet gain, which is F1. In the game, the long coasts run in Coast and everything else in Live or Fast. That includes the parking orbit, whose dynamic pressure of about 0.01 Pa is at the limit for Coast.
 
-As foundations allows, engine thrust and flow are measured flight values, so the engine model PRP-M2 is not tested. Neither are rotation, slosh, structural margins, wind, heating, navigation or crew systems. Document 04 checks the heating of this entry as AER-V21.
+As foundations allows, engine thrust and flow are measured flight values, so the engine model PRP-M2 is not tested. Neither are rotation, slosh, structural margins, heating, navigation or crew systems. Document 04 checks the heating of this entry as AER-V21.
 
 ## 2. Inputs
 
@@ -51,14 +51,15 @@ Units are those of the published tables. One nautical mile (n mi) is 1.852 km. T
 | Pad; flight azimuth | 28.608° N, 80.6041° W; 72.058° | [1] |
 | Pitch program | 13.2 to 160.0 s | [3] |
 | Ground air temperature | 302.6 K | [3] table A-1 |
-| Drag coefficient on 79.5 m² | 0.28 at Mach 0.6, 0.52 at Mach 1.2, 0.20 from Mach 6 | (unconfirmed); full curve in the script |
+| Wind | 9.6 m/s from 297° at 11.40 km, the strongest near maximum dynamic pressure, fading above and below it like the jet stream of AER-M5 | [3]; shape from 04 |
+| Drag coefficient on 79.5 m² | 0.28 at Mach 0.6, 0.52 at Mach 1.2, 0.20 from Mach 6 | (unconfirmed), compared with a real curve in [section 5](#5-what-the-misses-mean); full curve in the script |
 
 | Moon and entry | Value | Source |
 |---|---|---|
 | Service engine | 20,500 lbf (rated), 314.5 s | (unconfirmed), as in 02 |
 | Spacecraft before insertion; before the return burn | 96,061.6 lb; 36,965.7 lb | [1] |
 | Lunar module at descent ignition | 33,401.6 lb; 49,376 ft, 5,564.9 ft/s, +0.03° | [1]; [2] table 5-III |
-| Descent engine | 92.7% of 46,706 N, 303 s | (unconfirmed), as in 05 |
+| Descent engine | 92.7% of 46,706 N, 303 s | GNC-M10 in 05, whose sources give 301.1 to 306.9 s for three flights |
 | Descent propellant loaded; used before this burn | 18,184 lb; 268.0 lb | [2] 9.13.1; [1] |
 | Ascent stage at liftoff; propellant loaded | 10,776.6 lb; 5,238 lb | [1]; [2] |
 | Ascent engine, mean of two readings | 3,451.5 lbf, 309.1 s | [2] table 9.9-I |
@@ -93,7 +94,7 @@ Each phase starts from the published state at its beginning, so an error stays i
 
 | Phase | Steering | Set to match |
 |---|---|---|
-| First stage | Vertical rise, one tilt of 1.745° over 10 s, then thrust along the airspeed until 160.0 s | Altitude at S-IC cutoff, 35.701 n mi |
+| First stage | Vertical rise, one tilt of 1.904° over 10 s, then thrust along the airspeed until 160.0 s | Altitude at S-IC cutoff, 35.701 n mi |
 | S-II, S-IVB and second burn | GNC-M9, which solves for the rest of the climb again every cycle | Published altitude, speed, path angle and orbit plane at cutoff |
 | Lunar orbit insertion | Fixed inertial attitude to 5,479.0 ft/s | Path angle of −0.20° at cutoff, plane through the landing site |
 | Descent | GNC-M10. From 400 ft the altitudes and speeds follow the crew's calls [4], so this part tests propellant use and not guidance. | Ignition 487 km short of the site, so that throttle-down comes 121 s before the approach phase |
@@ -117,19 +118,19 @@ These cases run in the design script. The game repeats them as headless missions
 | Case | Quantity | Computed | Published | Error | Allowed | Source | Status |
 |---|---|---|---|---|---|---|---|
 | APO-V1a | S-IC cutoff, s | 159.68 | 161.63 | −1.21% | 2% | [1] | Pass |
-| APO-V1b | Speed there, ft/s | 9,080 | 9,068.6 | +0.13% | 1% | [1] | Fit |
+| APO-V1b | Speed there, ft/s | 9,086 | 9,068.6 | +0.20% | 1% | [1] | Fit |
 | APO-V1c | Mach 1, s | 64.8 | 66.3 | −2.26% | 2% | [1] | **Miss** |
 | APO-V1d | Maximum dynamic pressure, s | 76.05 | 83.0 | −8.37% | 2% | [1] | **Miss** |
-| APO-V1e | Maximum dynamic pressure, lb/ft² | 701 | 735.17 | −4.62% | 10% | [1] | Pass |
+| APO-V1e | Maximum dynamic pressure, lb/ft² | 695 | 735.17 | −5.40% | 10% | [1] | Pass |
 | APO-V1f | Peak S-IC acceleration, g | 4.01 | 3.94 | +1.77% | 10% | [1] | Pass |
 | APO-V1n | S-IC flow before center cutoff, kg/s | 13,662 | 13,430 | +1.73% | 5% | [3] | Pass |
 | APO-V1g | S-II burn, s | 382.66 | 384.22 | −0.41% | 2% | [1] | Pass |
 | APO-V1h | Peak S-II acceleration, g | 1.83 | 1.82 | +0.58% | 10% | [1] | Pass |
-| APO-V1i | Speed at S-II cutoff, ft/s | 22,689 | 22,690.8 | −0.01% | 1% | [1] | Fit |
-| APO-V1j | Altitude there, n mi | 101.97 | 101.142 | +0.82% | 5% | [1] | Pass |
-| APO-V1k | S-IVB first burn, s | 148.72 | 147.13 | +1.08% | 2% | [1] | Fit |
-| APO-V1l | Orbital cutoff, s | 697.4 | 699.33 | −0.27% | 2% | [1] | Fit |
-| APO-V1m | Mass there, lb | 297,738 | 298,026 | −288 | 4,722 | [3] | Fit |
+| APO-V1i | Speed at S-II cutoff, ft/s | 22,696 | 22,690.8 | +0.02% | 1% | [1] | Fit |
+| APO-V1j | Altitude there, n mi | 101.96 | 101.142 | +0.81% | 5% | [1] | Pass |
+| APO-V1k | S-IVB first burn, s | 148.36 | 147.13 | +0.84% | 2% | [1] | Fit |
+| APO-V1l | Orbital cutoff, s | 697.1 | 699.33 | −0.33% | 2% | [1] | Fit |
+| APO-V1m | Mass there, lb | 297,908 | 298,026 | −118 | 4,722 | [3] | Fit |
 | APO-V2a | S-IVB second burn, s | 349.2 | 346.83 | +0.69% | 2% | [1] | Fit |
 | APO-V2b | Mass at second cutoff, lb | 138,988 | 139,308 | −320 | 4,722 | [3] | Pass |
 | APO-V2c | Distance between cutoff points | 0.74° | 0 | 0.74° | 1° | [1], [2] | Fit |
@@ -168,14 +169,14 @@ A patched conic uses only Earth's gravity until 66,183 km from the Moon, and onl
 | APO-V4d | Orbit high point, n mi | 167.5 | 169.7 | −1.28% | 5% | [1] | Pass |
 | APO-V4e | Orbit low point, n mi | 59.6 | 60.0 | −0.69% | 5% | [1] | Pass |
 | APO-V5a | Approach phase begins, s | 514 | 507 | +1.38% | 2% | [1] | Pass |
-| APO-V5b | Touchdown if left automatic, s | 720 | 714 (plan) | +0.84% | 2% | [6] | Fit |
-| APO-V5c | Passing 400 ft, s | 642 | 621 | +3.38% | 2% | [4] | **Miss** |
-| APO-V5d | Descent propellant left, lb | 639 | 770 | −131 | 364 | [2] | Pass |
+| APO-V5b | Touchdown if left automatic, s | 716 | 714 (plan) | +0.25% | 2% | [6] | Fit |
+| APO-V5c | Passing 400 ft, s | 620 | 621 | −0.16% | 2% | [4] | Fit |
+| APO-V5d | Descent propellant left, lb | 840 | 770 | +70 | 364 | [2] | Pass |
 | APO-V6a | Lunar ascent burn, s | 441.4 | 434.88 | +1.50% | 2% | [1] | Pass |
 | APO-V6b | Propellant used, lb | 4,929 | 4,767 | +162 | 105 | [2] | **Miss** |
 | APO-V6c | Velocity change, ft/s | 6,079 | 6,070.1 | +0.15% | 1% | [1] | Pass |
 
-V5 times count from descent ignition. V5b is a fit because document 05 tuned the approach targets. The insertion burn has to turn the orbit plane by 4.9° to pass over the landing site. Without that turn, V4c comes out 1.4% low.
+V5 times count from descent ignition. V5b and V5c are fits because document 05 fitted the approach targets to the flight plan. The lander passes 512 ft at 612 s, and the plan says 606 s. V5d is a pass because it was inside its tolerance before that fit as well. The insertion burn has to turn the orbit plane by 4.9° to pass over the landing site. Without that turn, V4c comes out 1.4% low.
 
 ### Return and entry
 
@@ -191,27 +192,29 @@ The correction in V7c is 4.5 ft/s, and the crew's was 4.8 ft/s. After it, the sc
 
 ## 5. What the misses mean
 
-**The first minutes of the climb are too low and too early (V1c, V1d).** Maximum dynamic pressure comes at 5.98 n mi and not 7.33. Changing drag by 20% or using standard air moves either time by 0.3 s or less, so neither is the cause. The likely one is the single tilt that stands in for the flown pitch table, together with the missing wind. We haven't confirmed that.
+**The first minutes of the climb are too low and too early (V1c, V1d).** Maximum dynamic pressure comes at 5.97 n mi and not 7.33. Changing drag by 20%, using standard air, or leaving out or tripling the wind moves either time by 0.3 s or less, so none of these is the cause. The likely one is the single tilt that stands in for the flown pitch table. We haven't confirmed that. The wind of that day was light and from behind. It lowers maximum dynamic pressure by 6 lb/ft² and puts 170 lb more in orbit.
+
+**The drag curve is our own.** The curve that document 04 gives for the Atlas–Centaur, taken from flight ([AER-M8](../04-aerodynamics-atmospheres-entry.md#aer-m8-component-build-up-mach-0-to-5)), is 3 to 17% higher up to Mach 0.6 and from Mach 2, and up to 86% higher around Mach 1. With it the first stage still burns out at 159.7 s, because its propellant sets that time, but 48 ft/s slower, and the mass in orbit falls by 1,208 lb.
 
 **Small launch effects add up.** Each row reruns the launch with one change.
 
 | Change | S-IC cutoff, s | Speed at S-II cutoff, ft/s | Mass in orbit, lb |
 |---|---|---|---|
-| No change | 159.7 | 22,689 | 297,738 |
-| S-IC thrust at standard inlet pressure | 164.0 | 22,497 | −4,238 |
-| No thrust-decay impulses | 159.7 | 22,619 | −1,743 |
-| Pressurizing gas counted as lost | 159.7 | 22,638 | −1,113 |
-| All three of these | 164.0 | 22,376 | −7,071 |
-| No inlet gain | 162.3 | 22,610 | −1,789 |
-| Drag up 20%; down 20% | 159.7 | 22,650; 22,727 | −847; +853 |
+| No change | 159.7 | 22,696 | 297,908 |
+| S-IC thrust at standard inlet pressure | 164.0 | 22,505 | −4,237 |
+| No thrust-decay impulses | 159.7 | 22,626 | −1,744 |
+| Pressurizing gas counted as lost | 159.7 | 22,646 | −1,114 |
+| All three of these | 164.0 | 22,384 | −7,071 |
+| No inlet gain | 162.3 | 22,617 | −1,791 |
+| Drag up 20%; down 20% | 159.7 | 22,658; 22,735 | −846; +851 |
+| Atlas–Centaur drag | 159.7 | 22,642 | −1,208 |
+| No wind | 159.7 | 22,689 | −170 |
 
 The inlet gain in PRP-M8 raises S-IC flow by 3.3% between release and center cutoff, and the flight showed 1.6%. Without the gain, cutoff comes 0.4% late instead of 1.2% early, so the gain is too strong for this engine. In orbit, the hydrogen vent raises altitude at the second ignition from 97.5 to 103.8 n mi, against 105.8 published.
 
 **A published injection state can't start a lunar coast unaided (V3a).** The state comes from [1] and the closest approach from the spacecraft trajectory in [2], a separate reconstruction. Adding 2.18 ft/s at injection restores the altitude and brings the time within 20 s, so a small error in the starting state explains the whole miss.
 
 **Rated thrust is not flown thrust (V4a).** The published masses and burn time imply 21,133 lbf, which gives 359.9 s. A reference mission must load the real unit's offset, which [foundations section 8](../00-foundations.md#8-chance) fixes per serial number. V7a uses the same thrust but is a weak test: the published masses give the same flow, 67.19 lb/s, for both burns, so they look calculated and not measured.
-
-**The approach guidance is slow near the ground (V5c).** It passes 512 ft at 632 s, and the flight plan says 606 s. The likely cause is the Tuned approach targets in GNC-M10. The 21 s delay to 400 ft costs about 185 lb, more than the whole shortfall in V5d.
 
 **Some published figures don't agree with each other (V6b, V7b).** The published velocity change and masses need a specific impulse of 315.7 s from the lunar ascent engine, which delivered 309.1 s. They need 315.1 s from the service engine at insertion and 316.6 s on the return burn. The thrusters drew another 69 lb from the ascent tanks [2], which explains part of the first gap. The rest is unexplained.
 
@@ -221,11 +224,11 @@ Opened:
 
 1. NASA SP-4029, *Apollo by the Numbers*: [summary](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11a_Summary.htm), [ascent](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11d_Ascent_Phase.htm), [Earth orbit](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11e_Earth_Orbit_Phase.htm), [translunar](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11f_Translunar_Phase.htm), [lunar orbit](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11g_Lunar_Orbit_Phase.htm), [transearth](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11h_Transearth_Phase.htm), [timeline](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm), [ignition weights](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-19_Ground_Ignition_Weights.htm), [injection](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-24_Translunar_Injection.htm), [mission weights](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-37_Selected_Mission_Weights.htm), [entry](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-40_Entry_Splashdown_and_Recovery.htm).
 2. NASA, [Apollo 11 Mission Report](https://www.nasa.gov/wp-content/uploads/static/apollo50th/pdf/A11_MissionReport.pdf), 1969.
-3. NASA, [Saturn V Launch Vehicle Flight Evaluation Report, AS-506](https://ibiblio.org/apollo/Documents/lvfea-AS506-Apollo11.pdf), 1969.
+3. NASA, [Saturn V Launch Vehicle Flight Evaluation Report, AS-506](https://ibiblio.org/apollo/Documents/lvfea-AS506-Apollo11.pdf), MPR-SAT-FE-69-9, 1969.
 4. NASA, Apollo 11 Lunar Surface Journal, [The First Lunar Landing](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html).
 5. JPL, [Horizons](https://ssd.jpl.nasa.gov/api/horizons.api) vectors for Moon and Sun, July 1969, ephemeris DE441.
 
 Not opened:
 
 6. F. V. Bennett, [Mission Planning for Lunar Module Descent and Ascent](https://www.nasa.gov/wp-content/uploads/static/history/alsj/nasa-tnd-6846pt.1.pdf), NASA TN D-6846, 1972. The planned times of 606 s and 714 s are taken from [document 05](../05-attitude-guidance-navigation-communication.md).
-7. [Apollo/Saturn V Postflight Trajectory AS-506](https://archive.org/details/apollo-saturn-v-postflight-trajectory-as-506/page/n19/mode/2up). Look here for the flown pitch table and wind.
+7. [Apollo/Saturn V Postflight Trajectory AS-506](https://archive.org/details/apollo-saturn-v-postflight-trajectory-as-506/page/n19/mode/2up). Look here for the flown pitch table and the wind at every height.

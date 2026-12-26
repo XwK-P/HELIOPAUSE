@@ -536,6 +536,16 @@ BLIND = [
 ]
 
 
+# Mercury-Redstone booster. Liftoff, empty and spacecraft masses, thrust and chamber pressure are those of
+# missions/suborbital-mercury-redstone-3.md. Tank pressures, 350 kg of peroxide and gas, the engine's 658 kg and the
+# default alloy (the real tanks were of another one) are assumed. Propellant is split at the published ratio of 1.324.
+_prop = 29982 - 3717 - 1833 - 350
+REDSTONE = dict(name="Redstone", actual=3717, D=1.78, mat="2219", cb=False, build="stiffened",
+                nfull=1.25, nq=1.5, nburn=6.3, above=1833, top=7.9, S=2.49, L=25.4, m0=29982, T=397.9e3,
+                neng=1, pc=2.19e6, engines=658,
+                tanks=[T_("alcohol", _prop / 2.324, 860, 250, 200), T_("LOX", _prop * 1.324 / 2.324, 1141, 250, 200)])
+
+
 def saturn_sections(fill):
     """Saturn V stack: x0, x1, dry mass, liquid mass, radius, smeared wall thickness.
     Walls come from the mass model above, not from Saturn drawings."""
@@ -739,6 +749,10 @@ def main():
     print(f"  blind mean {100*eb.mean():+.1f}%; all {len(ea)} stages: mean {100*ea.mean():+.1f}%, "
           f"rms {100*math.sqrt((ea**2).mean()):.1f}%")
     case("STR-V15", "blind mean ratio, model over actual", 1 + eb.mean(), 1.0, 0.10, "")
+    tot, parts, _, gauge = stage_mass(REDSTONE)
+    case("STR-V29", "Mercury-Redstone booster dry mass", tot, REDSTONE["actual"], 0.30, "kg")
+    fab = (REDSTONE["actual"] - 658) / (tot - 658)
+    print("  Redstone parts: " + ", ".join(f"{k} {v:.0f}" for k, v in parts.items()) + f"; as-built factor {fab:.2f}")
     g = []
     for s in FLEET + BLIND:
         t = stage_mass(s)[0]
@@ -830,6 +844,16 @@ def axial_modes(fill, E=72.4e9):
 
 def worked():
     head("Worked numbers")
+    # feed lines, STR-M3: wall by pressure or 1.6 mm, 1.8 for flanges and bellows, 1.3 for valves and gas plumbing
+    d, l = 17 * 0.0254, 13.0
+    one = math.pi * d * l * 1.6e-3 * 2840 * 1.8 * 1.3
+    print(f"  S-IC oxygen feed lines, five of 17 in and 13 m: {5*one:.0f} kg, {100*5*one/130422:.1f}% of the dry mass")
+    # outside pressure, STR-M6: a short tank by the 5/2 rule and the floor for long ones
+    for nm, R, L, t in (("100 m3 tank", 1.85, 6.7, 1.79e-3), ("Redstone-size tank, 1.6 mm", 0.89, 5.0, 1.6e-3)):
+        a, b = 0.69 * 72.4e9 * (t / R) ** 2.5 * R / L, 0.247 * 72.4e9 * (t / R) ** 3
+        print(f"  crushing pressure of the {nm}: {max(a, b)/1e3:.2f} kPa (long-tube floor {b/1e3:.2f})")
+    # frost, THP-M7: 2.5 mm at 150 kg/m3 after two hours in still air
+    print(f"  frost on 30 m2 of bare oxygen tank after two hours: {30*2.5e-3*150:.0f} kg")
     print("  Saturn V slosh, pogo, separation and similar examples used in the document")
     w, m1, mr, lp = slosh(1499479, 5.03, 1499479 / 1141 / (math.pi * 5.03**2), 1.2 * G0)
     print(f"  S-IC LOX at liftoff, 1.2 g: f {w/2/math.pi:.3f} Hz, slosh mass {m1/1e3:.0f} t, pendulum {lp:.2f} m")

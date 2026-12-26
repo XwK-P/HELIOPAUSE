@@ -12,11 +12,12 @@ This document defines the ground, everything that touches it, and everything tha
 | Ground below the measured data is generated from a hash of position (F1) | The same rock is there on every visit, in any order, without storing it. |
 | Nothing is rolled at contact | Soil strength, rocks and deck motion are fixed by place and time. How far out of line a docking latch still catches is fixed when the unit is built. |
 | Plume erosion uses the 2024 energy-flux law with soil that hardens with depth (F1) | With two inputs fitted to the Apollo record it removes 22 t of soil in one Apollo landing. The published estimate is 11 to 26 t. |
+| Whether a floating hull stays upright or turns over is computed from its shape and the place of its center of mass (F2) | Players will splash down in shapes nobody has flown. Model tests of the Apollo capsule check the method. |
 | Docking is one six-axis spring and damper with the international standard's capture limits (F2) | It gives the two things a pilot can fail at: arriving outside the limits, and arriving too hard. |
 
 **Most important number:** a lander tips when its sideways speed is caught by the ground. For the Apollo lunar module with all pads caught at once, that speed is 2.6 m/s on level ground, 1.8 m/s on a 12° slope and zero at 39.6°. A 120 t lander that stands 50 m tall on legs reaching 7 m out has 1.8 m/s on level ground, 0.5 m/s at 10°, and none at 14°. Footprint and height decide this, not engine power.
 
-**How well it is tested.** Of 30 comparisons in the check script, 17 pass, 8 are fits (an input or a limit was chosen after seeing the answer, so they prove nothing) and 5 miss. Three of the misses are the Apollo 11 touchdown, where the model's pads slide 55 cm and the mission report gives 2.5 to 7.6 cm. In the other two, a rover climbs 3.6° steeper than soil tests allow, and a sampling arm sinks 0.59 m into an asteroid where about 0.49 m was reported ([section 8](#8-validation-cases)).
+**How well it is tested.** Of 37 comparisons in the check script, 22 pass, 8 are fits (an input or a limit was chosen after seeing the answer, so they prove nothing) and 7 miss. Three of the misses are the Apollo 11 touchdown, where the model's pads slide 55 cm and the mission report gives 2.5 to 7.6 cm. Two more are a rover that climbs 3.6° steeper than soil tests allow and a sampling arm that sinks 0.59 m into an asteroid where about 0.49 m was reported. In the last two, a floating capsule with an off-center load turns over with its center of mass 15 to 24 cm lower than in NASA's model tests ([section 8](#8-validation-cases)).
 
 Values marked "(unconfirmed)" were not checked against an opened page and must be checked before implementation. Values marked Tuned are ours.
 
@@ -42,7 +43,8 @@ Not owned: guidance down to the surface and hand flying (05), engine thrust, its
 | Plume erosion in vacuum | F1 | Established law, two fitted inputs | About a factor of 2 on mass |
 | Plume in an atmosphere, deep cratering | F1 | Tuned | Order of magnitude on crater depth |
 | Wheels | F2 | Established | Climbs 3.6° steeper than test data. Energy per kilometer unconfirmed. |
-| Splashdown | F1 | Established, unconfirmed against flight | ±30% between the two standard added-mass rules |
+| Splashdown | F1 | Established, unconfirmed against flight | ±20% between the mean and the two standard added-mass rules |
+| Floating and capsize | F2 | Established | 2 to 24 cm on the height of the center of mass at which a capsule turns over |
 | Airbags | F1 | Established | ±30% on peak load |
 | Small-body surfaces | F1 | Fitted to one contact | Sinks 22% too deep in that contact. Factor of 5 between bodies |
 | Docking capture and loads | F2 | Established limits, Tuned ring stiffness | 20% on peak load |
@@ -115,19 +117,23 @@ $$T(z,N)=\mu N+B\,z,\qquad B=2cD_p\sqrt{K_p}+\tfrac12\rho_s g K_p D_p z,\qquad K
 
 with $N$ the normal load (N), $c$ cohesion (Pa), $\phi$ friction angle, $\rho_s$ density (kg/m³) and $D_p$ the pad width (m). The $B$ term is soil piled against the side of a sunken pad.
 
-| Surface | $k_c$, N/m² | $k_\phi$, N/m³ | $n$ | $c$, Pa | $\phi$ | $\mu$ on metal | $\rho_s$, kg/m³ | $K$, mm | Label |
+| Surface | $k_c$, N/m$^{n+1}$ | $k_\phi$, N/m$^{n+2}$ | $n$ | $c$, Pa | $\phi$ | $\mu$ on metal | $\rho_s$, kg/m³ | $K$, mm | Label |
 |---|---|---|---|---|---|---|---|---|---|
 | Lunar soil, nominal | 1,400 | 820,000 | 1 | 170 | 35° | 0.4 | 1,600 | 18 | Established [4], $\mu$ from [2]; side grip too low (section 8) |
 | Lunar, soft spot (10% of ground) | 0 | 300,000 | 1 | 50 | 31° | 0.4 | 1,350 | 25 | Tuned |
 | Mars, sand or drift | 1,400 | 820,000 | 1 | 300 | 30° | 0.4 | 1,400 | 18 | Tuned |
 | Mars, crusted soil | 1,400 | 2,000,000 | 1 | 1,000 | 35° | 0.5 | 1,600 | 18 | Tuned |
+| Earth, dry sand | 990 | 1,528,000 | 1.1 | 1,000 | 28° | 0.5 | 1,600 | 25 | $k_c$, $k_\phi$, $n$ from [15]; $c$, $\phi$ unconfirmed; rest Tuned |
+| Earth, bare soil (sandy loam) | 5,270 | 1,515,000 | 0.7 | 1,700 | 29° | 0.5 | 1,500 | 25 | As dry sand |
+| Earth, grass | 5,270 | 1,515,000 | 0.7 | 5,000 | 29° | 0.5 | 1,500 | 25 | Bare soil held by roots, Tuned |
+| Earth, wet clay | 13,190 | 692,200 | 0.5 | 4,100 | 13° | 0.3 | 1,700 | 25 | As dry sand |
 | Rock, ice below 150 K, concrete, steel deck | $Q$ = 10 MPa × $A$ | | | | | 0.6; ice 0.3 | | | Tuned |
 | Loose asteroid surface | $p_0$ = 100 Pa | 0 | 1 | 1 | 40° | 0.6 | 500 | 18 | Fitted, SRF-M10 |
 | Comet crust | $p_0$ = 1,000 Pa | 0 | 1 | 100 | 30° | 0.4 | 500 | 18 | Tuned |
 
 The lunar row is the middle of the Apollo rover's preliminary-design range: $k_c$ 0 to 0.4 lb/in², $k_\phi$ 3.0 lb/in³, $c$ 0 to 0.05 lb/in², $\phi$ 35 ± 4°, $K$ 0.7 ± 0.3 in [4]. The soil set used for the lunar module pad in [1], 350 kN per meter of sinkage, is 505 kPa/m over the pad area against 823 kPa/m here.
 
-$k_\phi$ varies from place to place by a log-normal factor of 1.5 per standard deviation, correlated over 5 m and keyed by position like the terrain detail (Tuned). Slopes steeper than $\phi$ don't hold loose soil and are given the rock row. Where $n<1$, the slope $dQ/dz$ is evaluated at a sinkage of at least 1 mm.
+$k_\phi$ varies from place to place by a log-normal factor of 1.5 per standard deviation, correlated over 5 m and keyed by position like the terrain detail (Tuned). On Earth the surface class of SRF-M1 picks the row (Tuned): dry sand for coast and desert, rock with ice friction for ice, and for other land grass, with wet clay as soft spots on 10% of the ground. A site file may name another row, such as bare soil. Slopes steeper than $\phi$ don't hold loose soil and are given the rock row. Where $n<1$, the slope $dQ/dz$ is evaluated at a sinkage of at least 1 mm.
 
 ### SRF-M3 Ground contact
 
@@ -289,7 +295,23 @@ Validity: loads that sink the wheel less than a third of its radius. Beyond that
 
 $$m_a=\tfrac43\rho_w a^3,\qquad (M+m_a)\,\dot v=Mg-\frac{dm_a}{dz}v^2-[a=a_{max}]\,\tfrac12\rho_w\pi a^2v^2$$
 
-Here $dm_a/dz=2\rho_w(2wR_b)^{3/2}\sqrt z$ until the edge is wet and zero after. $w$ = 1 is von Karman's rule and $w$ = 1.5 Wagner's, which counts the water piled up at the edge. A flat entry of a 5.3 t Apollo command module at 9.5 m/s peaks at 19 g by the first and 28 g by the second. The game uses their mean, solved offline into a table over speed, mass and tilt. Tilt $\beta$ multiplies the peak by $\cos^2(2\beta)$ down to 0.35 (Tuned). Wave slope adds to $\beta$ and wave heave to $V$, both from 04. After the impact the vehicle floats on a buoyancy spring; capsize belongs to its shape table. A capsule that lowers a landing bag before impact, as Mercury did ([mission](missions/suborbital-mercury-redstone-3.md)), meets the water through a venting airbag in series with this model.
+Here $dm_a/dz=2\rho_w(2wR_b)^{3/2}\sqrt z$ until the edge is wet and zero after. $w$ = 1 is von Karman's rule and $w$ = 1.5 Wagner's, which counts the water piled up at the edge. A flat entry of a 5.3 t Apollo command module at 9.5 m/s peaks at 19 g by the first and 28 g by the second. The game uses $w$ = 1.25, which gives 23 g, the mean of the two within 1%, and integrates the equation directly at the 1 ms step. A Mercury-size capsule (1.05 t, 8.9 m/s) peaks at 26 g without its bag. Tilt $\beta$ multiplies the peak by $\cos^2(2\beta)$ down to 0.35 (Tuned). Wave slope adds to $\beta$ and wave heave to $V$, both from 04. A capsule that lowers a landing bag before impact, as Mercury did ([mission](missions/suborbital-mercury-redstone-3.md)), meets the water through a venting airbag in series with this model.
+
+**A blunt base on land** uses $Q(z)$ of SRF-M2 in place of hull points, with $A=\pi(2R_bz-z^2)$ up to the edge and $b=\sqrt{A/\pi}$. Without its bag, the Mercury-size capsule at 8.9 m/s peaks at 49 g on dry sand, 65 g on bare soil or grass and 51 g on wet clay, and sinks 14 to 18 cm. A landing bag acts in series here too.
+
+**Floating and capsize.** After the impact the hull floats, and its shape decides which way up. The hull is the profile of axisymmetric segments from [AER-M7](04-aerodynamics-atmospheres-entry.md#aer-m7-how-any-player-built-shape-gets-its-coefficients), cut into 240 slices of thickness $ds$ at station $s$ above the base with radius $r$. Let $\theta$ be the tilt of the axis from the vertical (0° base down, 180° upside down) and $h$ the height of the water plane above the point where the axis meets the base. A slice is wet on its low side, beyond the distance $d$ from the axis:
+
+$$d=\frac{s\cos\theta-h}{\sin\theta}\ \text{limited to}\ \pm r,\qquad A_w=r^2\arccos(d/r)-d\sqrt{r^2-d^2},\qquad S_w=\tfrac23(r^2-d^2)^{3/2}$$
+
+1. For each tilt, 48 bisections find the $h$ at which the wet volume $V_w=\sum A_w\,ds$ equals $M/\rho_w$. $\sin\theta$ is kept at or above $10^{-4}$.
+2. The lift acts at the horizontal distance $X_B=\left(\sin\theta\sum A_ws\,ds+\cos\theta\sum S_w\,ds\right)/V_w$ from the base point, toward the side the top leans to.
+3. $h$ and $X_B$ are stored every 5° from 0 to 180°, with the water-plane area $A_p$ (the change of $V_w$ per meter of $h$). The table is built when the vehicle is designed and again when its mass changes by 1%, spread over 100 steps while the old one stays in use. It doesn't depend on the center of mass.
+
+In flight the hull feels a lift $\rho_wg\,[M/\rho_w+A_p(h'-h)]$ upward, never below zero, at $X_B$. Here $h'$ is the actual height of the local water plane above the base point, and $\theta$ is measured from that plane's normal, so waves from 04 rock the hull. Damping is 0.3 of critical in heave and 0.2 in tilt (Tuned). An uprighting bag is a sphere fixed to the hull whose wet volume adds its own lift.
+
+For the designer's display, with the center of mass at height $s_g$ and $e_g$ off the axis, the righting lever is $X_B-(s_g\sin\theta+e_g\cos\theta)$, and a negative $\theta$ leans the top away from the heavy side ($X_B$ changes sign with $\theta$). The hull can rest wherever the lever passes from negative to positive as $\theta$ grows. If that happens beyond 90° too, the display says it can float upside down and a rough sea can put it there. The vehicle has capsized when it settles beyond 90°.
+
+**Taking on water.** An opening of area $A_o$ whose center is a depth $h_o$ below the water lets in $0.6A_o\sqrt{2gh_o}$ m³/s. The water adds to the vehicle's mass at the lowest compartment that is open, and the vehicle sinks when its mass exceeds $\rho_w$ times the hull's volume.
 
 **Seat loads.** During water impact, airbag stroke and gear contact, the rigid-body acceleration at every seat is computed at the 1 ms step along all three seat axes and published in LOAD. Document 07's landing-injury model is driven by it.
 
@@ -390,10 +412,10 @@ Results don't depend on frame rate or warp factor: the contact step is fixed at 
 
 | Packet | Read | Written |
 |---|---|---|
-| GROUND | | Terrain height and normal, slope, soil class and parameters, rock hazard, contact state, frozen flag with its three margins, highest elevation per 1° tile and per body, surface class, optical depth of raised dust along a line of sight, dust carried in per airlock cycle |
+| GROUND | | Terrain height and normal, slope, soil class and parameters, rock hazard, contact state, floating tilt, frozen flag with its three margins, highest elevation per 1° tile and per body, surface class, optical depth of raised dust along a line of sight, dust carried in per airlock cycle |
 | ENV | Gravity, air density and pressure, wind, sea state, ground temperature | |
 | PLUME | Per engine: nozzle position and direction, thrust, exit Mach number, temperature and pressure, $\gamma$, gas constant, tail-off | |
-| MASS | Mass, center of mass, inertia | Joined mass properties at hard capture; stroke changes pad positions |
+| MASS | Mass, center of mass, inertia | Joined mass properties at hard capture; stroke changes pad positions; water taken in |
 | FORCE | | Contact force and moment per leg, hull point, wheel, ring and arm |
 | COMMAND | Gear deploy, latch, undock, arm motion, wheel drive and steering | |
 | LOAD | Hull crush loads and leg attachment limits | Supplied to document 03, which publishes them: force at each leg and ring fitting at 1 ms, and rigid-body acceleration at every seat on three axes at 1 ms |
@@ -417,7 +439,8 @@ Touchdown dispersions for sizing gear and for certified tables are in [document 
 | Plume and soil | 48 per site | 3,000 | 100 ms |
 | Raised dust along sight lines | 0 | 200 per sensor | 100 ms |
 | Rover with four wheels | 25 | 750, plus 1,600 for slip at each update | 10 ms |
-| Splashdown | 3 | 50 (table) | 1 ms |
+| Splashdown | 3 | 60 | 1 ms |
+| Floating hull | 1 (water taken in) | 60; 4 million for each new table, spread over 100 steps | 10 ms |
 | Airbag, each | 4 | 60 | 1 ms |
 | Docking ring | 13 per vehicle | 400 | 1 ms |
 | Arm | 14 | 300 | 10 ms |
@@ -440,6 +463,8 @@ A four-legged lander with 16 hull points costs about 2,700 operations per 1 ms s
 | `ejecta_fluence` | 0.1 kg/m² on optics, 1 kg/m² on solar cells and radiators, 10 kg/m² on structure (Tuned) | Abrasion |
 | `seal_dust` | Dust mass on each hatch seal, from SRF-M14 | Slow leak |
 | `splash_accel` | From 03 and 07 | Structure or crew injury |
+| `float_tilt` | 90° when settled | Hatch and antennas under water until uprighted |
+| `flood_mass` | $\rho_w$ times hull volume, less vehicle mass | Vehicle sinks |
 | `airbag_pressure`, `rock_height_under_bag` | Bag rating; remaining gap | Bag bursts |
 | `capture_margin` | 1.0 to 1.5 times the capture limits, hidden, fixed at build | No capture; ring pushes back |
 | `scs_load`, `hcs_load` | Table in SRF-M11 | Ring damage; hook failure |
@@ -453,7 +478,7 @@ Crushable struts are not reusable, so their stroke is a running total per unit.
 
 ## 8. Validation cases
 
-[`checks/check_09_surface.py`](checks/check_09_surface.py) makes 30 comparisons: 17 pass, 8 are fits and 5 miss. A fit is never counted as a pass. Eight more cases are targets that need the real implementation. [Document 13](13-validation-plan.md) collects them all.
+[`checks/check_09_surface.py`](checks/check_09_surface.py) makes 37 comparisons: 22 pass, 8 are fits and 7 miss. A fit is never counted as a pass. Eight more cases are targets that need the real implementation. [Document 13](13-validation-plan.md) collects them all.
 
 | ID | Quantity | Kind | Computed | Expected | Tolerance | Unit | Source | Venue | Status |
 |---|---|---|---|---|---|---|---|---|---|
@@ -490,8 +515,11 @@ Crushable struts are not reusable, so their stroke is a running total per unit.
 | SRF-V17 | Frozen landing after one campaign year against Live | Analytic | | Same pose | 1 mm | m | Section 4 | Headless mission | Target |
 | SRF-V18 | Rover route in Coast against the same route in Live | Analytic | | Same energy | 5% | W h | Section 4 | Headless mission | Target |
 | SRF-V19 | Mercury-Redstone 3 water impact with landing bag | Mission | | Flight report | 20% | g | [Mission](missions/suborbital-mercury-redstone-3.md) | Headless mission | Target |
+| SRF-V20a | Floating cylinder: righting lever at 1° | Analytic | 5.497 | 5.527 | 1% | mm | Closed form | Design script | Checked, pass |
+| SRF-V20b | Apollo capsule models of 9,000 lb: lowest center of mass at which each can also float upside down. Outer shape, then pressure vessel, each centered and 40 in off center | Component | 0.70, 0.92, 0.89, 1.07 | 0.66, 0.90, 0.93, 1.04 | 0.10 | m | [16] | Design script | Checked, pass (4 comparisons) |
+| SRF-V20c | The same outer shape: highest center of mass at which it can still float upright, 10 and 20 in off center | Component | 1.49, 0.99 | 1.73, 1.13 | 0.10 | m | [16] | Design script | Checked, **miss** (2 comparisons) |
 
-Tolerances that differ from the foundations' defaults: 2% for SRF-V1a because the energy balance ignores half of the elastic give, 6% for SRF-V3a because the test lander's legs are stiff springs and the search grid has 2% steps, and 20% for the contact targets because soil varies by a factor of 2.
+Tolerances that differ from the foundations' defaults: 2% for SRF-V1a because the energy balance ignores half of the elastic give, 6% for SRF-V3a because the test lander's legs are stiff springs and the search grid has 2% steps, 20% for the contact targets because soil varies by a factor of 2, and 0.10 m for SRF-V20b and c, set before the run, because the values were read from a small printed figure.
 
 **The Apollo 11 case.** The 2026 paper [1] gives two input sets. The rows use the first as published: the reconstructed speeds and tilt, a 4.5° slope, the nominal 7,063.5 kg, and soil of 350 kN/m with $\mu$ = 0.33. The second (4,932 kg, which the paper calls Apollo 11's mass, 4.2° and $\mu$ = 0.36) has a soil damper that the paper doesn't define, so it is only a cross-check: slide 38 cm, main stroke 0.2 cm, stroke error 30 cm. The sources don't define the slope direction or the tilt signs, so all 32 combinations were run. The table gives medians; the slide ranges from 36 to 104 cm. Slide is the largest distance any pad ends from its first touch. A leg's left and right struts are read as seen looking outward, which is closer to all four published simulations (14 to 27 cm against 39 to 52 cm). The engine's fading thrust was left out. The limits were settled after an exploratory run, so rows that land inside them are fits.
 
@@ -503,6 +531,8 @@ Tolerances that differ from the foundations' defaults: 2% for SRF-V1a because th
 
 **OSIRIS-REx.** The burn is assumed even over its 24 s. The comparison was set up after the numbers were known, so the time that agrees is a fit. The depth misses either way.
 
+**The floating miss.** The model turns the capsule over too early when its load is off center, so it errs toward warning the player. The outline was read from the same small figure, and the slope of the righting lever near upright depends strongly on the radius at the waterline, but the cause isn't settled.
+
 **The climbing miss.** The model gives the soil's full friction angle to the wheel. The tests reached a lower figure because a slipping wheel digs and pushes soil downhill. Route planning caps slopes at 23° until the slip-sinkage term has been fitted.
 
 ## 9. What is uncertain or speculative
@@ -512,8 +542,8 @@ Tolerances that differ from the foundations' defaults: 2% for SRF-V1a because th
 3. **Two soil laws miss their tests:** side grip of a sunk pad on lunar soil (SRF-V5a) and resistance with depth on a loose asteroid (SRF-V9b).
 4. **Tuned contact values.** Changing the damping ratio from 0.5 to 0.1 moves the stroke by less than 0.1%. Stiffness matters more, through the elastic give: with strut and ground four times softer, the permanent stroke is 9% shorter.
 5. **Dust speed and specific surface.** The optical depth could be wrong by a factor of 3, which changes what the player sees at 20 m but not at 5 m.
-6. **No public data was compared** for tower catch, booster legs, deck response, dust carried in, splashdown and airbags. The first four are Tuned throughout.
-7. **Unconfirmed values** are marked where they appear: in SRF-M1, SRF-M7, SRF-M10 and SRF-M12, and in rows SRF-V8 and SRF-V9b.
+6. **No public data was compared** for tower catch, booster legs, deck response, dust carried in, water impact and airbags. The first four are Tuned throughout. No test of a landing on Earth soil was compared either.
+7. **Unconfirmed values** are marked where they appear: in SRF-M1, SRF-M2, SRF-M7, SRF-M10 and SRF-M12, and in rows SRF-V8 and SRF-V9b.
 
 ## 10. Questions for other teams
 
@@ -535,3 +565,5 @@ Tolerances that differ from the foundations' defaults: 2% for SRF-V1a because th
 12. ESA, *Three touchdowns for Rosetta's lander*, 2014. https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Three_touchdowns_for_Rosetta_s_lander . Read. Touchdown times, rebound speed, hop duration.
 13. NASA Scientific Visualization Studio, *OSIRIS-REx Sample Collection Science Results*, transcript. https://svs.gsfc.nasa.gov/vis/a010000/a014100/a014179/TAG_Science_Transcript.html . Read. Thrusters fired 6 s after contact for 24 s; reversal at nine seconds, nearly half a meter down.
 14. NASA, *OSIRIS-REx TAGs Surface of Asteroid Bennu*, 2020. https://www.nasa.gov/solar-system/osiris-rex-tags-surface-of-asteroid-bennu . Read. Contact at 10 cm/s, back-away at 40 cm/s.
+15. University of Maryland, ENAE 788X, *Terramechanics 1: Passive Rolling Resistance*, 2024. https://spacecraft.ssl.umd.edu/academics/788XF24/788XF24L07.terramechanics1.pdf . Read. Sinkage constants of dry sand, sandy loam, clay and lunar soil.
+16. R. D. White, *Apollo Experience Report: Command Module Uprighting System*, NASA TN D-7081. https://ntrs.nasa.gov/api/citations/19730010171/downloads/19730010171.pdf . Read. The two floating attitudes and, in figure 3, model tests of which one each center of mass gives.

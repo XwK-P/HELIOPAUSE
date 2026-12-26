@@ -420,6 +420,8 @@ info(f"CHECK flow from published masses and burn times: insertion {(96061.6 - 72
 # ================================================================ 1 ascent
 head("1  Saturn V ascent (PRP-M8, AER-M1, GNC-M9)")
 CDM = ([0, .6, .8, .95, 1.05, 1.2, 1.5, 2, 3, 4, 6, 10], [.30, .28, .30, .38, .47, .52, .50, .41, .30, .24, .20, .20])   # unconfirmed
+CDA = ([.3, .6, .8, .9, 1, 1.1, 1.3, 1.5, 2, 2.5, 3, 4, 5, 6, 8], [.30, .32, .39, .63, .79, .81, .75, .65, .47, .375, .325, .28, .25, .235, .22])     # Atlas-Centaur from flight, document 04, AER-M8
+WIND = 9.6, 297., 11400.                                        # strongest wind near maximum dynamic pressure, m/s, direction it came from, altitude, FER (document 04, AER-M5)
 S_REF = 79.5                                                    # 33 ft diameter, AN
 F1_SL, F1_MD = 34.35e6, 13220.                                  # five engines at release, FER figure 5-3
 F1_VAC = F1_MD * 2982.                                          # the same figure, above the air
@@ -469,11 +471,13 @@ def first_stage(kick, H=1.):
     up0 = unit(geodetic(1., LAT0, LON0) - geodetic(0., LAT0, LON0))
     e = unit(np.cross(Z3, up0))
     dr = math.cos(AZ0 * DEG) * np.cross(up0, e) + math.sin(AZ0 * DEG) * e
+    west = WIND[0] * (-math.sin(WIND[1] * DEG) * e - math.cos(WIND[1] * DEG) * np.cross(up0, e))
+    wind = lambda z: west * math.exp(-((z - WIND[2]) / 5e3) ** 2)          # the height profile of AER-M5's jet stream, moved to the measured peak
     side, v, m, t, g, u, rec = np.cross(up0, dr), WE * np.cross(Z3, r), M_REL, .3, 1.2, up0, []
 
     def acc(r, v, m, F):
         p, rho, a = air(alt_e(r))
-        w = v - WE * np.cross(Z3, r)
+        w = v - WE * np.cross(Z3, r) - wind(alt_e(r))
         V = nrm(w)
         ax = ((F - n / 5 * p * F1_AE) * u - .5 * rho * V * S_REF * np.interp(V / a, *CDM) * w) / m
         return ax + gEz(r), nrm(ax) / G0, V / a, .5 * rho * V * V
@@ -486,7 +490,7 @@ def first_stage(kick, H=1.):
         if INLET:       # PRP-M8: 5% of chamber pressure more at the inlet raises flow by 2.2%. Oxygen column from the stack of document 03
             col = max(0., 1 - (M_REL - m) * .7 / LOX_REL)
             k = 1 + .44 * 1141 * G0 * (g * (21.6 + 14.4 * col) - 1.2 * 36.) / 67.7e5
-        w = v - WE * np.cross(Z3, r)
+        w = v - WE * np.cross(Z3, r) - wind(alt_e(r))
         if t < TILT[0]:
             u = up0
         elif t < TILT[0] + 10:
@@ -599,6 +603,11 @@ variant("no inlet gain", INLET=False)
 variant("drag times 0.8", CDM=(CDM[0], [.8 * c for c in CDM[1]]))
 variant("drag times 1.2", CDM=(CDM[0], [1.2 * c for c in CDM[1]]))
 variant("standard air", DT0=0.)
+variant("no wind", WIND=(0., 297., 11400.))
+variant("wind three times as strong", WIND=(28.8, 297., 11400.))
+variant("drag of the Atlas-Centaur", CDM=CDA)
+ms = np.array(CDA[0])
+info("Atlas-Centaur axial coefficient over the Saturn V drag coefficient used here: " + ", ".join(f"Mach {a:g} {b / np.interp(a, *CDM):.2f}" for a, b in zip(ms, CDA[1])))
 HALF = []
 kh = solve_kick(H=.5)
 a = first_stage(kh, H=.5)
@@ -797,7 +806,7 @@ for lab, F in (("rated thrust 20,500 lbf", SPS_F), ("thrust from the published m
 # ================================================================ 5 powered descent
 head("5  Powered descent (GNC-M10)")
 RATED = 46706.
-DPS_F, DPS_I = .927 * RATED, 303.                           # specific impulse unconfirmed, as in document 05
+DPS_F, DPS_I = .927 * RATED, 303.                           # as in document 05, GNC-M10; three flights gave 301.1 to 306.9 s
 M_PDI, M_TD = 33401.6 * LB, 16153.2 * LB                    # AN
 A1 = .57 * RATED / 8700.
 A1V = np.array([A1 * math.cos(60 * DEG) - GMM / RM ** 2, -A1 * math.sin(60 * DEG)])
@@ -805,7 +814,7 @@ JZ, TAIL = -.005, 60.
 j_ = np.array([0., JZ])
 R1T, V1T = np.array([2200., -7500.]), np.array([-44., 129.])
 BRK = dict(r=R1T + V1T * TAIL + A1V * TAIL ** 2 / 2 + j_ * TAIL ** 3 / 6, v=V1T + A1V * TAIL + j_ * TAIL ** 2 / 2, a=A1V + j_ * TAIL, jz=JZ)
-APP = dict(r=np.array([30., -11.]), v=np.array([-1., 0.]), a=np.array([.08, -.156]), jz=.0036)
+APP = dict(r=np.array([30., -11.]), v=np.array([-1., 0.]), a=np.array([-.02, -.25]), jz=0.)          # approach acceleration and jerk fitted to the flight plan in document 05
 # crew's final phase from the altitude and speed calls, LSJ: seconds after the 400 ft call at 102:43:26, altitude ft, forward speed ft/s
 CREW = np.array([[0, 400, 58], [7, 350, 55], [9, 330, 53], [20, 300, 47], [26, 270, 38], [41, 250, 19], [50, 220, 13], [58, 200, 11], [65, 160, 10], [74, 120, 9],
                  [79, 100, 9], [88, 75, 6], [102, 60, 2], [111, 40, 3], [115, 30, 4], [119, 20, 2], [133.9, 5, 0]], float)
@@ -891,11 +900,11 @@ left = lambda e: LOAD - DOI_USE - (M_PDI - e["touch"][2]) / LB
 info(f"automatic landing: approach phase at {auto['high'][0]:.0f} s, 512 ft at {auto['low'][0]:.0f} s against 606 s in the flight plan, touchdown at {auto['touch'][0]:.1f} s, propellant left {left(auto):.0f} lb")
 case("APO-V5a", "start of the approach phase", auto["high"][0], 507.0, .02, "s")
 case("APO-V5b", "automatic touchdown against the flight plan; approach targets tuned in document 05", auto["touch"][0], 714.0, .02, "s", fit=True)
-case("APO-V5c", "time at the 400 ft call", E["manual"][0], 621.0, .02, "s")
+case("APO-V5c", "time at the 400 ft call; approach targets fitted in document 05", E["manual"][0], 621.0, .02, "s", fit=True)
 case("APO-V5d", "descent propellant left, tolerance 2% of the load", left(E), 770., .02 * LOAD, "lb", rel=False)
 use = E["touch"][2] * GMM / RLS ** 2 / DPS_I / G0 / LB
 info(f"touchdown {E['touch'][0]:.1f} s, published 754.9; {E['touch'][3] / FT:.1f} ft/s; mass {E['touch'][2] / LB:.0f} lb, published {M_TD / LB:.0f}; hover uses {use:.1f} lb/s")
-info(f"the crew's phase starts {E['manual'][0] - 621:.0f} s late, which costs {(E['manual'][0] - 621) * use:.0f} lb; velocity change {DPS_I * G0 * math.log(M_PDI / E['touch'][2]) / FT:.0f} ft/s, published about 6775 or 6930 (MR)")
+info(f"velocity change {DPS_I * G0 * math.log(M_PDI / E['touch'][2]) / FT:.0f} ft/s, published about 6775 or 6930 (MR)")
 e = descend(R0, True, .05)
 info(f"half the step size: approach phase {e['high'][0] - E['high'][0]:+.1f} s, 400 ft {e['manual'][0] - E['manual'][0]:+.1f} s, propellant left {left(e) - left(E):+.0f} lb")
 

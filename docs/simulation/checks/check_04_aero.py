@@ -932,6 +932,7 @@ def main():
     # densities as printed beside the altitudes in NASA TM 102652 (its own atmosphere differs above 50 km)
     for z, r in ((30e3, 1.8410e-2), (36e3, 7.2579e-3), (42e3, 2.9948e-3), (48e3, 1.3167e-3)):
         case("AER-V1", "US1976 density at %.0f km" % (z / 1e3), ussa76(z)[2], r, 1e-3, "kg/m3")
+    info("US1976 at the 86 km joint: density, temperature", "%.4g kg/m3  %.2f K" % (ussa76(85.999e3)[2], ussa76(85.999e3)[0]))
     for z, r in ((150, 2.076e-9), (200, 2.541e-10), (300, 1.916e-11), (400, 2.803e-12), (500, 5.215e-13),
                  (600, 1.137e-13), (800, 1.136e-14), (1000, 3.561e-15)):
         case("AER-V2", "Closed form against US1976 table at %d km, 1000 K" % z, bates(z * 1e3, 1000.0)[1], r, 0.05, "kg/m3")
@@ -1018,6 +1019,13 @@ def main():
     info("Mercury: cap radius in, zero-angle CD", "%.1f  %.3f" % (rc, cd_merc))
     for M in (2.0, 3.0, 4.5):  # the flight's supersonic points run from Mach 2.4 to 4.7, the average is 1.55
         case("AER-V42", "Mercury capsule drag coefficient, Mach %g" % M, blunt_cd(cd_merc)(M), 1.55, 0.10)
+    # Wind-tunnel drag of the reentry configuration at zero angle, faired curve of figure 22 in NASA TM X-491
+    TUN = ((0.5, 1.02), (0.7, 1.10), (0.8, 1.15), (0.9, 1.23), (1.0, 1.29), (1.1, 1.33), (1.2, 1.35), (1.4, 1.40), (1.6, 1.44),
+           (2.0, 1.50), (3.0, 1.555), (4.0, 1.58), (6.0, 1.58), (10.0, 1.58), (14.0, 1.58))
+    for M, cd in TUN:
+        if M in (0.5, 0.8, 1.0, 1.2, 2.0, 4.0, 10.0):
+            case("AER-V44", "Mercury capsule, law against wind tunnel, Mach %g" % M, blunt_cd(cd_merc)(M), cd, 0.10)
+    info("Mercury correction ratio, tunnel over law", ", ".join("%g: %.2f" % (M, cd / blunt_cd(cd_merc)(M)) for M, cd in TUN))
     # Atlas-Centaur drawn as a plain cone and cylinder: 10 ft across, 113 ft long, 16 ft nose cone. Friction, nose and
     # base of AER-M8, the whole base counted. Reference: total and base coefficient read from figures 2-5 and 2-6 of
     # GD/C-BTD65-089, on 78.5 sq ft. The heights only set the Reynolds number and are typical ones for an ascent.

@@ -959,7 +959,8 @@ def check_convex():
 
 
 # ---------------------------------------------------------------- GNC-M11 backup law and final phase
-def backup_burn(m, h, v, Tmax, Tmin, isp, cda, mland, weak=1.0, thin=1.0, late=0.0, drag_test=True, hf=50.0, vt=1.0, dt=0.01):
+GATE = 60.0         # default gate height, m, fitted to the last seconds of three webcast landings
+def backup_burn(m, h, v, Tmax, Tmin, isp, cda, mland, weak=1.0, thin=1.0, late=0.0, drag_test=True, hf=GATE, vt=1.0, dt=0.01):
     """Vertical descent of a booster on the backup law, with the true engine `weak` and air `thin`. The onboard model has neither."""
     rho = lambda z: 1.225*math.exp(-z/8500)
     vf = math.sqrt(vt*vt + 2*hf*max(1.0, 1.3*(Tmin/mland - G0)))
@@ -1012,9 +1013,26 @@ def check_backup():
         if 'drag_test' not in q:
             worst = max(worst, math.sqrt(v*v + 2*G0*max(h, 0)))
     bound("GNC-V19a", "worst touchdown speed of the backup law, five cases", worst, 2.0, " m/s")
-    near, far = backup_burn(**b), backup_burn(**b, hf=100.0)
-    info(f"with the gate at 100 m: {far[4]:.1f} s below 50 m/s, touchdown {far[1]:.2f} m/s, {near[5]-far[5]:.0f} kg more propellant than a 50 m gate")
-    report("GNC-V19b", "time from 50 m/s to touchdown with a 100 m gate, against 6.6 to 7.4 s on webcasts", far[4], 7.0, 0.1, unit=" s", fit=True)
+    base = backup_burn(**b)
+    for hf in (50.0, 75.0, 100.0):
+        q = backup_burn(**b, hf=hf)
+        info(f"gate at {hf:.0f} m: {q[4]:.1f} s below 50 m/s against {base[4]:.1f} s, touchdown {q[1]:.2f} m/s, {base[5]-q[5]:+.0f} kg of propellant, lit 1 s late {backup_burn(**b, hf=hf, late=1.)[1]:.2f} m/s")
+    print("\nThree real boosters on the backup law: mass and thrust from missions/booster-recovery.md, seconds from 50 m/s to touchdown read from webcasts")
+    fly = [(name, seen, dict(m=(land + 7.3)*1e3, h=8e3, v=340.0, Tmax=845e3*k, Tmin=.57*845e3*k, isp=287.5, cda=11.6, mland=land*1e3))
+           for name, k, land, seen in (("SAOCOM 1A", .985, 34.6, 6.6), ("CRS-11", .934, 33.6, 7.3), ("CRS-12", .940, 34.0, 7.4))]
+    errs = {}
+    for hf in (50.0, 55.0, GATE, 65.0, 70.0, 80.0, 100.0):
+        t50 = [backup_burn(**q, hf=hf)[4] for _, _, q in fly]
+        errs[hf] = [t/seen - 1 for t, (_, seen, _) in zip(t50, fly)]
+        info(f"gate at {hf:.0f} m: " + ", ".join(f"{name} {t:.2f} s ({100*x:+.0f}%)" for (name, _, _), t, x in zip(fly, t50, errs[hf])) + f", rms {100*math.sqrt(sum(x*x for x in errs[hf])/3):.1f}%")
+    for hf in (50.0, GATE, 100.0):                           # GNC-M11's convex plan ends at full thrust: speed 50 m/s to the gate at full thrust, then the final phase
+        out = []
+        for name, seen, q in fly:
+            vf = math.sqrt(1 + 2*hf*max(1.0, 1.3*(q['Tmin']/q['mland'] - G0)))
+            t = (50 - vf)/(q['Tmax']/(q['mland'] + 1e3) - G0) + 2*hf/(vf + 1)
+            out.append(f"{name} {t:.2f} s ({100*(t/seen - 1):+.0f}%)")
+        info(f"full thrust down to a gate at {hf:.0f} m: " + ", ".join(out))
+    bound("GNC-V19b", f"worst error of the time from 50 m/s to touchdown on three flights, {GATE:.0f} m gate", 100*max(map(abs, errs[GATE])), 10.0, "%", fit=True)
 
 
 # ---------------------------------------------------------------- GNC-M12 entry guidance
@@ -1164,9 +1182,15 @@ def check_navigation():
     stat = ((z@np.linalg.inv(P*np.outer(d, d)))*z).sum(1).mean()
     report("GNC-V13", "mean normalised squared error of 15 states, 3000 runs", stat, 15.0, 0.02)
     for name, T in (("60 s", 60.), ("600 s", 600.), ("1 h", 3600.)):
-        for label, q in (("tactical", IMU), ("navigation", IMU_NAV)):
+        for label, q in (("free-gyro", IMU_FREE), ("1950s platform", IMU_50), ("tactical", IMU), ("navigation", IMU_NAV)):
             x = math.sqrt((q['ab']*T*T/2)**2 + (5*q['gb']*T**3/6)**2 + (q['vrw']**2*T**3/3) + (5*q['arw'])**2*T**5/20)
             info(f"{label} unit, no fixes for {name} at 5 m/s2: position error {x:.3g} m, attitude {math.degrees(math.hypot(q['gb']*T, q['arw']*math.sqrt(T))):.4f} deg")
+    tb = np.linspace(0, 65, 651)                          # a V-2 like burn: 12.8 t losing 125 kg/s at 2,050 m/s of exhaust speed for 65 s, then 250 s of fall
+    fs = 2050*125/(12800 - 125*tb)
+    for label, q, a0 in (("free-gyro", IMU_FREE, .5), ("1950s platform", IMU_50, .03)):
+        side = 250*math.sqrt((np.trapezoid(fs, tb)*a0*DEG)**2 + (np.trapezoid(fs*tb, tb)*q['gb'])**2)
+        far = 2*1500/G0*q['ab']*65
+        info(f"{label} unit on a V-2 shot to 200 km: {side/1e3:.2f} km sideways and {far/1e3:.2f} km in range (1 sigma), half the shots within {.589*(side + far)/1e3:.1f} km; 5 km was reported, all causes together")
 
     print("\nPulsar navigation against the NICER/SEXTANT flight experiment")
     n = 2*math.pi/5560.
@@ -1245,6 +1269,15 @@ sun_loss = lambda m: 7.1*m + 5.8*m*m
 
 
 def check_link():
+    print("\nGround stations of the 1950s, and coding thresholds")
+    for name, sr, sa in (("SCR-584", 22.9, 3*math.pi/3200), ("AN/FPS-16", 4.6, .1*math.pi/3200), ("Minitrack", None, 1e-4)):
+        info(f"{name}: " + (f"{sr:.1f} m in range and " if sr else "") + f"{sa*1e3:.2f} mrad, or {sa*1e6:.0f} m across at 1,000 km")
+    lam = C/108e6
+    info(f"Minitrack: one electrical degree on 500 ft at 108 MHz is {lam/152.4/360*1e3:.3f} mrad; 10 mW from 1,500 miles into a gain of 40 gives {.01*40*(lam/4/math.pi/2.414e6)**2:.1e} W (the report says about 1e-15)")
+    x = bisect(lambda q: .5*math.erfc(math.sqrt(10**(q/10))) - 1e-5, 5., 12.)
+    info(f"uncoded phase-shift keying at one wrong bit in 100,000 needs {x:.2f} dB; sequential decoding at rate 1/2 at least {10*math.log10(2*math.log(2)) + 1.25:.2f} dB")
+    info(f"11.3 m station: noise {10**((45.1 - 22.1)/10):.0f} K at S band and {10**((57.5 - 36.8)/10):.0f} K at X band from its gain and G/T")
+
     print("\nCommunications: the lines of the Voyager 2 table for 1 January 1996, 160 bit/s to the 70 m antenna in Canberra")
     f, d = 8415.0e6, 7.273e12
     Ls = space_loss(d, f)
@@ -1349,9 +1382,11 @@ LMA = dict(F=3500*LBF, isp=310.0, m0=10776.6*LB, h=60000*FT, vh=5535.6*FT, vr=32
 # Specific impulse: flights measured 304.0 s (Apollo 10), 301.1 s (Apollo 14) and 306.9 s (Apollo 16). m_high is a first guess of the mass at the hand-over, used only to size a target.
 LMD = dict(m0=33401.6*LB, F=.927*46706, isp=303.0, m_high=8700.0, jz=-0.005, lead=120.0,
            profile=((26, 48725, 5529, None), (176, 44934, 4000, 1572), (258, 39201, 3065, 2536), (384, 24639, 1456, None), (506, 7515, 506, None)))
-# LN-200 class unit and a navigation-grade unit
+# Two units of the 1950s (Tuned; the 10 deg/h is Mueller's figure for early aircraft gyros), an LN-200 class unit and an HG9900 class unit
+IMU_FREE = dict(gb=10.*DEG/3600, arw=0.5*DEG/60, ab=5000e-6*G0, vrw=500e-6*G0)
+IMU_50 = dict(gb=1.*DEG/3600, arw=0.1*DEG/60, ab=500e-6*G0, vrw=50e-6*G0)
 IMU = dict(gb=1.0*DEG/3600, arw=0.07*DEG/60, ab=300e-6*G0, vrw=35e-6*G0)
-IMU_NAV = dict(gb=0.005*DEG/3600, arw=0.005*DEG/60, ab=30e-6*G0, vrw=8e-6*G0)
+IMU_NAV = dict(gb=0.003*DEG/3600, arw=0.002*DEG/60, ab=25e-6*G0, vrw=8e-6*G0)
 
 if __name__ == '__main__':
     for f in (check_rotation, check_flat_spin, check_gravity_gradient, check_limit_cycle, check_margins, check_momentum_devices,

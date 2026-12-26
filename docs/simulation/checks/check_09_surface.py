@@ -632,7 +632,89 @@ def splash(M, V, R, a_max, tilt_deg=0.0, w=1.0, rho=1025.0, dt=1e-4):
 
 for V in (8.5, 9.5, 11.0):
     a, b = splash(5300, V, 4.69, 1.95), splash(5300, V, 4.69, 1.95, w=1.5)
-    show(f"Apollo command module flat at {V} m/s: von Karman / Wagner", f"{a[0]:.1f} / {b[0]:.1f} g")
+    c = splash(5300, V, 4.69, 1.95, w=1.25)
+    show(f"Apollo command module flat at {V} m/s: von Karman / Wagner / w = 1.25", f"{a[0]:.1f} / {b[0]:.1f} / {c[0]:.1f} g")
+for M, V, R, a_max in ((1051, 8.9, 2.03, 0.946), (9300, 8.0, 6.04, 2.51)):
+    a, b, c = (splash(M, V, R, a_max, w=w)[0] for w in (1.0, 1.5, 1.25))
+    show(f"{M} kg, {V} m/s, base radius {a_max} m, no bag: mean of the two rules / w = 1.25", f"{(a + b)/2:.1f} / {c:.1f} g")
+
+
+def righting(prof, vol, sg, eg, tilts, n=240):
+    """Hull of revolution floating with displaced volume vol. prof: (station, radius) from the base. sg, eg: center of
+    mass along the axis and across it, toward the side that goes down. Returns righting levers at the given tilts (rad)."""
+    xs = np.array([q[0] for q in prof]); rs = np.array([q[1] for q in prof])
+    ds = (xs[-1] - xs[0])/n
+    s = xs[0] + (np.arange(n) + 0.5)*ds
+    r = np.maximum(np.interp(s, xs, rs), 1e-6)
+    out = []
+    for th in tilts:
+        sn, cs = math.sin(th), math.cos(th)
+        sn = math.copysign(max(abs(sn), 1e-4), sn if sn else 1.0)
+        lo, hi = -2*(xs[-1] + rs.max()), 2*(xs[-1] + rs.max())
+        for _ in range(48):                                  # height of the water plane, by bisection on the volume
+            h = 0.5*(lo + hi)
+            d = np.clip((s*cs - h)/abs(sn), -r, r)
+            A = r*r*np.arccos(d/r) - d*np.sqrt(r*r - d*d)
+            lo, hi = (h, hi) if A.sum()*ds < vol else (lo, h)
+        mom = 2/3*(r*r - d*d)**1.5*math.copysign(1.0, sn)    # first moment of each wetted segment, toward the low side
+        xb = (((A*s).sum()*sn + mom.sum()*cs)*ds)/vol
+        out.append(xb - (sg*sn + eg*cs))
+    return np.array(out)
+
+
+def rest_attitudes(prof, vol, sg, eg, step=1.0):
+    """Tilts (degrees) at which the hull floats stably: the lever passes from below zero to above it."""
+    t = np.arange(-180 + step/2, 180 + step, step)
+    gz = righting(prof, vol, sg, eg, np.radians(t))
+    return [t[i] - step*gz[i]/(gz[i+1] - gz[i]) for i in range(len(t) - 1) if gz[i] < 0 <= gz[i+1]]
+
+
+def boundary(prof, vol, eg, test, lo, hi):
+    """Height of the center of mass at which test(attitudes) changes from true (low) to false (high)."""
+    for _ in range(12):
+        m = 0.5*(lo + hi)
+        lo, hi = (m, hi) if test(rest_attitudes(prof, vol, m, eg, 2.0)) else (lo, m)
+    return 0.5*(lo + hi)
+
+
+R_, H_ = 1.0, 3.0                                            # upright cylinder, relative density 0.5: closed form
+gz_ = righting([(0, R_), (H_, R_)], math.pi*R_*R_*1.5, 0.6, 0.0, [math.radians(1.0)])[0]
+case("SRF-V20a", "floating cylinder: righting lever at 1 deg", gz_,
+     (0.75 + R_*R_/(4*1.5)*(1 + 0.5*math.tan(math.radians(1.0))**2) - 0.6)*math.sin(math.radians(1.0)), 0.01, "m")
+# Outlines and zones read from figure 3 of NASA TN D-7081 (inches): models of the Apollo command module at 9,000 lb.
+cap = [(184.8 - math.sqrt(184.8**2 - q*q), q) for q in range(0, 72, 4)]
+OUT = [(a*INCH, b*INCH) for a, b in cap + [(20.0, 77.3), (85, 39), (85.01, 15), (118.7, 15), (126.5, 0)]]
+INN = [(a*INCH, b*INCH) for a, b in ((5.4, 0), (7, 25), (15, 59), (46, 61), (84.7, 36), (84.71, 13.5), (118.7, 13.5), (126, 0))]
+VOL = 9000*LB/1000.0
+up = lambda a: any(abs(q) < 90 for q in a)
+only_up = lambda a: all(abs(q) < 90 for q in a)
+FLOAT = (("outer shape, centered: lowest center of mass that floats inverted", OUT, 0.0, only_up, 26.0),
+         ("outer shape, 40 in off center: the same", OUT, 40.0, only_up, 35.4),
+         ("outer shape, 10 in off center: highest that floats upright", OUT, 10.0, up, 68.0),
+         ("outer shape, 20 in off center: the same", OUT, 20.0, up, 44.6),
+         ("pressure vessel, centered: lowest that floats inverted", INN, 0.0, only_up, 36.5),
+         ("pressure vessel, 40 in off center: the same", INN, 40.0, only_up, 41.0))
+for what, prof, off, test, pub in FLOAT:
+    case("SRF-V20c" if test is up else "SRF-V20b", what, boundary(prof, VOL, off*INCH, test, 0.1, 3.0), pub*INCH, 0.10, "m", kind="abs")
+
+
+def land_cap(M, V, Rb, a_max, soil, g=G0, dt=1e-5):
+    """Blunt base pressed into SRF-M2 soil: the area is that of the cap at the present depth. Returns peak g and depth."""
+    kc, kphi, n, rho = soil
+    z, v, pk = 0.0, V, 0.0
+    while v > 0:
+        area = min(math.pi*(2*Rb*z - z*z), math.pi*a_max**2)
+        b = max(math.sqrt(area/math.pi), 1e-3)
+        f = area*((kc/b + kphi)*z**n + rho*v*v)
+        pk = max(pk, f/M)
+        v += (g - f/M)*dt
+        z += v*dt
+    return pk/G0, z
+
+
+for nm, soil in (("dry sand", (990, 1.528e6, 1.1, 1600)), ("bare soil or grass", (5270, 1.515e6, 0.7, 1500)), ("wet clay", (13190, 692.2e3, 0.5, 1700))):
+    q = land_cap(1051, 8.9, 2.03, 0.946, soil)
+    show(f"Mercury-size capsule without a bag on {nm}, 8.9 m/s: peak, depth", f"{q[0]:.0f} g, {q[1]:.2f} m")
 
 
 def airbag(M, V, R, p_abs, p_atm, gam=1.4, dt=1e-5, g=G_MARS):
