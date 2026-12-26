@@ -43,6 +43,11 @@ id = "ground/probe-tests"
 branch = "claude/project-thread-0tirme"
 since = 2026-12-26
 
+[[running]]
+id = "ground/doc-bench"
+branch = "claude/project-thread-5k1peb"
+since = 2026-12-26
+
 [[loan]]
 path = "xtask"
 to = "ground/test-rules"
