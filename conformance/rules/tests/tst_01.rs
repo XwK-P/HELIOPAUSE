@@ -207,12 +207,15 @@ fn locked(cases: &mut Cases) {
         }
     };
     let sum = "checksum = \"1111111111111111111111111111111111111111111111111111111111111111\"\n";
+    let registry = "name = \"pear\"\nversion = \"1.0.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n";
     let old_seed = LOCK_TEXT.split_inclusive("\n\n").find(|p| p.contains("version = \"1.0.0\"") && p.contains("\"seed\"\n")).unwrap_or_default();
     for (name, library, from, to) in [
         ("a newer version", "pear", "name = \"pear\"\nversion = \"1.0.0\"", "name = \"pear\"\nversion = \"1.0.1\""),
         ("an older version", "pear", "name = \"pear\"\nversion = \"1.0.0\"", "name = \"pear\"\nversion = \"0.9.0\""),
         ("another checksum", "pear", "\"1111", "\"5111"),
         ("no checksum", "pear", sum, ""),
+        ("another source", "pear", registry, "name = \"pear\"\nversion = \"1.0.0\"\nsource = \"git+https://example.org/pear#1111\"\n"),
+        ("no source, as if it were ours", "pear", registry, "name = \"pear\"\nversion = \"1.0.0\"\n"),
         ("one of its two versions gone", "seed", old_seed, ""),
     ] {
         cases.fault(&format!("a protected file, and in Cargo.lock a library with {name}"), &[LOCK, library], with_lock(from, to));

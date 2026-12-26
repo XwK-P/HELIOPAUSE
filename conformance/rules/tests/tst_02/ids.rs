@@ -35,7 +35,8 @@ fn changed_only_there(cases: &mut Cases) {
         ("a tolerance in a simulation table", "PEN-V1", PENDULUM, "| 2.006 | 0.002 |", "| 2.006 | 0.001 |"),
         ("a bound in a simulation table", "PEN-V3a", PENDULUM, "| Above 12 |", "| Above 13 |"),
         ("a power of ten in a simulation table", "PEN-V3b", PENDULUM, "10⁻⁵ | factor 2 |", "10⁻⁵ | factor 1.5 |"),
-        ("a limit in a table without the full form", "SPR-V1", SPRINGS, "| 1 mm |", "| 0.5 mm |"),
+        ("a tolerance in a table without the full form", "SPR-V1", SPRINGS, "| 1 mm |", "| 0.5 mm |"),
+        ("one tolerance of two in such a table", "SPR-V2", SPRINGS, "| 3 N, 5 N when wet |", "| 3 N, 4 N when wet |"),
     ];
     for (name, id, path, from, to) in edits {
         cases.fault(&format!("{name} changed in the document only"), &[id, path], move |f| f.swap(path, from, to));
@@ -72,6 +73,11 @@ fn changed_and_written(cases: &mut Cases) {
     cases.honest("the same, agreed to", move |f| {
         drop_lamp(f)?;
         agree(f, "LAB-05")
+    });
+    cases.fault("a check dropped as agreed, and a document that still names it", &["LAB-05", "docs/tech/08-rooms.md"], move |f| {
+        drop_lamp(f)?;
+        agree(f, "LAB-05")?;
+        f.add("docs/tech/08-rooms.md", "\nThe cellar has the lamp of LAB-05.\n")
     });
     cases.honest("a check dropped long ago, still in the list", move |f| {
         drop_lamp(f)?;

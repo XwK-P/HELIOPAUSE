@@ -64,13 +64,14 @@ The period depends on the length alone.
 | PEN-V10 | stretch of the string | 1 to 3 | | mm | Lab book, page 20 | component test | PEN-M2 | PEN-M1 |
 ";
 
-// Not the full form, so only its ids are registered.
+// Not the full form, so it makes no rows. Its ids are registered, with the tolerance as written.
 const SPRINGS_TEXT: &str = "\
 # Springs
 
 | ID | Case | Expected | Tolerance |
 |---|---|---|---|
 | SPR-V1 | Stretch under 2 kg | 14 mm | 1 mm |
+| SPR-V2 | Force at rest | 20 N | 3 N, 5 N when wet |
 ";
 
 const LOOSENED_TEXT: &str = "\
@@ -127,6 +128,8 @@ unit = "mm"
 source = "docs/tech/07"
 venue = "component test"
 state = "target"
+evidence_for = ["PEN-M1"]
+tuned_for = ["PEN-M2"]
 
 [[check]]
 id = "LAB-06"
@@ -169,7 +172,7 @@ fn clock() {{
 }
 
 fn package(name: &str) -> String {
-    format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"LicenseRef-Proprietary\"\n")
+    format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"GPL-3.0-or-later\"\n")
 }
 
 /// The honest repository, without Git. Its register is written by the program.

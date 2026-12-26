@@ -1,6 +1,6 @@
 //! Rows: whether their numbers are the document's, and steps back from `main`.
 
-use conformance_rules::lab::{CHECKS, LOOSENED, PENDULUM, ROWS, SIMULATION};
+use conformance_rules::lab::{CHECKS, LOOSENED, PENDULUM, ROWS, SIMULATION, SPRINGS};
 use conformance_rules::lab::{agree, edit_row, replace_row, row, write_register};
 use conformance_rules::{Cases, Folder, Planted};
 
@@ -13,6 +13,8 @@ pub fn add(cases: &mut Cases) {
     steps_back(cases);
     agreed_wrongly(cases);
     simulation(cases);
+    springs(cases);
+    main_moved_on(cases);
     honest(cases);
 }
 
@@ -58,7 +60,7 @@ fn numbers(cases: &mut Cases) {
 type Step = (&'static str, &'static str, fn(&Folder) -> Planted);
 
 /// Each by itself is refused, and passes once it is agreed to. Every new number stands in the words of its check.
-const STEPS: [Step; 15] = [
+const STEPS: [Step; 19] = [
     ("a row removed", "LAB-02", |f| replace_row(f, "load carried", "")),
     ("one of two rows of an id removed", "LAB-01", |f| replace_row(f, "clock error after a day", "")),
     ("a looser at_most", "LAB-01", |f| edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")),
@@ -79,6 +81,10 @@ const STEPS: [Step; 15] = [
         edit_row(f, ROWS, STOVE, "state", "state = \"target\"")?;
         edit_row(f, ROWS, STOVE, "error", "")
     }),
+    ("another venue", "LAB-02", |f| edit_row(f, ROWS, "load carried", "venue", "venue = \"graphics card\"")),
+    ("a miss that grew", "LAB-06", |f| edit_row(f, ROWS, STOVE, "error", "error = 9")),
+    ("the only tuned model gone", "LAB-04", |f| edit_row(f, ROWS, NEEDLE, "tuned_for", "tuned_for = []")),
+    ("another tuned model in its place", "LAB-04", |f| edit_row(f, ROWS, NEEDLE, "tuned_for", "tuned_for = [\"PEN-M12\"]")),
     ("a looser limit, committed", "LAB-01", |f| {
         edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")?;
         f.commit()
@@ -133,6 +139,8 @@ fn simulation(cases: &mut Cases) {
         ("a larger factor", "PEN-V3b", "| factor 2 |", "| factor 5 |"),
         ("a wider range", "PEN-V10", "| 1 to 3 |", "| 1 to 4 |"),
         ("another expected value", "PEN-V2", "| 45 | 5% |", "| 44 | 5% |"),
+        ("another venue", "PEN-V3a", "| headless mission |", "| graphics card |"),
+        ("a tuned model gone", "PEN-V2", "| PEN-M1 | PEN-M2 |", "| PEN-M1 | |"),
         ("a case removed", "PEN-V3b", "| PEN-V3b | share of the swing lost | 6.5 × 10⁻⁵ | factor 2 | | Lab book, page 14 | component test | | |\n", ""),
     ];
     for (name, id, from, to) in edits {
@@ -158,7 +166,56 @@ fn simulation(cases: &mut Cases) {
     });
 }
 
+/// Tolerances in a table without the full form, where a program can only tell that a number got smaller.
+fn springs(cases: &mut Cases) {
+    for (name, id, from, to) in [
+        ("a larger number", "SPR-V1", "| 1 mm |", "| 2 mm |"),
+        ("a smaller number in a larger unit", "SPR-V1", "| 1 mm |", "| 0.5 cm |"),
+        ("one number smaller and one larger", "SPR-V2", "| 3 N, 5 N when wet |", "| 2 N, 6 N when wet |"),
+        ("other words", "SPR-V2", "| 3 N, 5 N when wet |", "| 3 N, 5 N when cold |"),
+        ("half of it gone", "SPR-V2", "| 3 N, 5 N when wet |", "| 3 N |"),
+        ("nothing left", "SPR-V1", "| 1 mm |", "| |"),
+    ] {
+        let step = move |f: &Folder| -> Planted {
+            f.swap(SPRINGS, from, to)?;
+            write_register(f)
+        };
+        cases.fault(&format!("a tolerance with {name}, and the register written"), &[id], step);
+        cases.honest(&format!("a tolerance with {name}, agreed to"), move |f| {
+            step(f)?;
+            agree(f, id)
+        });
+    }
+    cases.honest("a tolerance with two smaller numbers", |f| {
+        f.swap(SPRINGS, "| 3 N, 5 N when wet |", "| 2 N, 4.5 N when wet |")?;
+        write_register(f)
+    });
+}
+
+/// What counts is the commit the change grew from, not what `main` has become since.
+fn main_moved_on(cases: &mut Cases) {
+    let on_main = |f: &Folder, step: fn(&Folder) -> Planted| -> Planted {
+        f.git(&["switch", "--quiet", "main"])?;
+        step(f)?;
+        f.commit()?;
+        f.git(&["switch", "--quiet", "change"])
+    };
+    cases.honest("a limit that main has made stricter since", move |f| on_main(f, |f| edit_row(f, ROWS, "clock error after a day", "at_most", "at_most = 5")));
+    cases.honest("a row that main has gained since", move |f| {
+        on_main(f, |f| f.add(ROWS, &row("LAB-05", "expected = 0\nwithin = 0\nnote = \"Always, so it may never fail to.\"")))
+    });
+    cases.fault("a looser limit that main has agreed to since, without that agreement", &["LAB-01", ROWS], move |f| {
+        on_main(f, |f| {
+            agree(f, "LAB-01")?;
+            edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")
+        })?;
+        edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")
+    });
+}
+
 fn honest(cases: &mut Cases) {
+    cases.honest("a miss that shrank", |f| edit_row(f, ROWS, STOVE, "error", "error = 6"));
+    cases.honest("one more tuned model", |f| edit_row(f, ROWS, NEEDLE, "tuned_for", "tuned_for = [\"PEN-M12\", \"PEN-M2\"]"));
     cases.honest("a stricter at_most", |f| edit_row(f, ROWS, "clock error after a day", "at_most", "at_most = 5"));
     cases.honest("a stricter within", |f| edit_row(f, ROWS, NEEDLE, "within", "within = 0\nnote = \"The needle is digital now.\""));
     cases.honest("a stricter bound in a simulation table", |f| {

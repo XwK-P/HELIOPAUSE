@@ -37,7 +37,7 @@ fn fields(cases: &mut Cases) {
         fault(cases, &format!("the {key} {word:?}"), Entry::thing().with(key, word));
     }
     fault(cases, "no class", Entry::thing().without("class"));
-    for (key, words) in [("class", ["public-domain", "purchased"]), ("origin", ["human-made", "procedural-code"]), ("use", ["sky", "citation"])] {
+    for (key, words) in [("origin", ["human-made", "procedural-code"]), ("use", ["sky", "citation"])] {
         for word in words {
             cases.honest(&format!("the {key} {word}"), move |f| plant(f, &Entry::thing().with(key, word)));
         }
@@ -56,13 +56,35 @@ fn licenses(cases: &mut Cases) {
     {
         fault(cases, &format!("the license {license}"), Entry::thing().with("license", license));
     }
-    for class in ["ours", "public-domain", "purchased"] {
-        let entry = Entry::thing().with("license", "CC-BY-NC-4.0").with("class", class);
-        fault(cases, &format!("a non-commercial license under the class {class}"), entry);
+    for (name, entry) in [("public domain", Entry::free()), ("bought", Entry::bought())] {
+        fault(cases, &format!("something that is {name}, with a non-commercial license"), entry.with("license", "CC-BY-NC-4.0"));
     }
+    for license in ["LicenseRef-Proprietary", "MIT", "CC-BY-4.0", "CC0-1.0", "CC-BY-NC-SA-4.0", "CC-BY-SA-3.0", "GPL-3.0-only"] {
+        let entry = Entry::ours("extra.thing", "thing.bin", "content").with("license", license);
+        fault(cases, &format!("something of ours under {license}"), entry);
+    }
+    cases.honest("something of ours under CC-BY-SA-4.0", |f| plant(f, &Entry::ours("extra.thing", "thing.bin", "content").with("license", "CC-BY-SA-4.0")));
+    cases.honest("code of ours under GPL-3.0-or-later", |f| {
+        f.write("packs/base/extra/draw.py", "print(3)\n")?;
+        f.write(EXTRA, &Entry::ours("extra.draw", "draw.py", "content").with("license", "GPL-3.0-or-later").text())
+    });
+    fault(cases, "something bought from nobody", Entry::bought().with("license", "LicenseRef-Purchased-"));
     // The documents list CC BY 4.0 and CC0 among the cleared terms.
-    for license in ["CC-BY-4.0", "CC0-1.0"] {
-        cases.honest(&format!("the license {license}"), move |f| plant(f, &Entry::thing().with("license", license)));
+    cases.honest("the license CC-BY-4.0", |f| plant(f, &Entry::thing().with("license", "CC-BY-4.0")));
+    cases.honest("the license CC0-1.0", |f| plant(f, &Entry::free()));
+    for (license, class) in [
+        ("Copernicus-DEM", "public-domain"),
+        ("Copernicus-DEM", "purchased"),
+        ("Copernicus-DEM", "ours"),
+        ("CC-BY-4.0", "public-domain"),
+        ("CC0-1.0", "attribution"),
+        ("LicenseRef-Purchased-Example", "ours"),
+        ("LicenseRef-Purchased-Example", "attribution"),
+        ("CC-BY-SA-4.0", "public-domain"),
+        ("CC-BY-SA-4.0", "purchased"),
+        ("GPL-3.0-or-later", "attribution"),
+    ] {
+        fault(cases, &format!("{license} under the class {class}"), Entry::thing().with("license", license).with("class", class));
     }
 }
 
@@ -89,12 +111,13 @@ fn generated(cases: &mut Cases) {
 
 /// The same rules hold for an entry that has no file, and in every folder with a ledger.
 fn every_ledger(cases: &mut Cases) {
-    let tool = || Entry::ours("tool.voice", "", "tool").without("files").with("origin", "procedural-code");
+    let tool = || Entry::ours("tool.voice", "", "tool").without("files");
     cases.honest("a second tool", move |f| f.add(TOOLS, &tool().text()));
     for (name, entry) in [
         ("no evidence", tool().without("evidence")),
         ("a non-commercial license", tool().with("license", "CC-BY-NC-4.0")),
         ("a revenue cap", tool().with("revenue_cap", 100_000)),
+        ("the origin of what it makes", tool().with("origin", "generated").with("made_with", "tool.noise")),
     ] {
         cases.fault(&format!("a tool with {name}"), &[TOOLS], move |f| f.add(TOOLS, &entry.text()));
     }

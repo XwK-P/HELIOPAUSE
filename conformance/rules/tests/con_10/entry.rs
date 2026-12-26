@@ -19,7 +19,7 @@ impl Entry {
             .with("id", id)
             .with("files", &[files])
             .with("source", "Made for the lab")
-            .with("license", "LicenseRef-Proprietary")
+            .with("license", "CC-BY-SA-4.0")
             .with("class", "ours")
             .with("origin", "human-made")
             .with("use", usage)
@@ -37,6 +37,19 @@ impl Entry {
             .with("evidence", "https://example.org/terms")
             .with("notice", "Contains things by Example.")
             .with("sha256", THING_SHA256)
+    }
+
+    /// `thing.bin`, bought.
+    pub fn bought() -> Entry {
+        Entry::thing()
+            .with("license", "LicenseRef-Purchased-Example")
+            .with("class", "purchased")
+            .with("evidence", "The contract and the receipt are in the lab's safe")
+    }
+
+    /// `thing.bin`, which belongs to nobody.
+    pub fn free() -> Entry {
+        Entry::thing().with("license", "CC0-1.0").with("class", "public-domain")
     }
 
     /// `thing.bin`, made by the tool that the honest repository has an entry for.
@@ -104,8 +117,7 @@ pub fn repository() -> Result<Folder, String> {
         Entry::ours("lab.scenarios", "scenarios/*.toml", "content").with("origin", "ai-written"),
     ];
     folder.write(LEDGER, &base.map(|e| e.text()).concat())?;
-    // The tool has no file of its own, so its entry names none.
-    let tool = Entry::ours("tool.noise", "", "tool").without("files").with("origin", "procedural-code");
+    let tool = Entry::ours("tool.noise", "", "tool").without("files");
     folder.write("packs/base/licenses/licenses.toml", &tool.text())?;
     folder.write("marketing/licenses.toml", &Entry::ours("poster", "poster.txt", "marketing").text())?;
     folder.write("crates/pump/assets/licenses.toml", &Entry::ours("gauge", "gauge.svg", "icon").text())?;

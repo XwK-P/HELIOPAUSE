@@ -23,6 +23,12 @@ fn refused(cases: &mut Cases) {
     }
     for (place, text) in [
         ("with other capitals", "title = \"The Nasa stand\"\n"),
+        ("without capitals", "title = \"the nasa stand\"\n"),
+        ("in a key", "nasa = 3\n"),
+        ("in part of a key", "nasa_stand = 3\n"),
+        ("in a key in quotes", "\"Blue Origin\" = 3\n"),
+        ("in the name of a table", "[stand.nasa]\nwidth = 3\n"),
+        ("in a key on one line", "stand = { nasa = 3 }\n"),
         ("in the possessive", "title = \"NASA's stand\"\n"),
         ("before a hyphen", "title = \"A NASA-built stand\"\n"),
         ("in a list", "lines = [\"The gate\", \"The NASA stand\"]\n"),
@@ -36,8 +42,15 @@ fn refused(cases: &mut Cases) {
         cases.fault(&format!("a real name {place}"), &[WORDS], move |f| shown(f, "words.toml", "text", text));
     }
     for (name, usage) in [("words.txt", "text"), ("words.json", "text"), ("words.md", "text"), ("sign.toml", "content"), ("sign.svg", "icon")] {
-        let text = if name.ends_with(".toml") { "title = \"The NASA stand\"\n" } else { "<b title=\"stand\">The NASA stand</b>\n" };
+        let text = match name {
+            "sign.toml" => "title = \"The NASA stand\"\n",
+            "sign.svg" => "<svg><text>The NASA stand</text></svg>\n",
+            _ => "\"The NASA stand\"\n",
+        };
         cases.fault(&format!("a real name in {name}"), &[&format!("packs/base/extra/{name}")], move |f| shown(f, name, usage, text));
+    }
+    for name in ["nasa.bin", "nasa_stand.bin", "SpaceX-gate.bin", "blue-origin.bin", "stand.soyuz.bin"] {
+        cases.fault(&format!("a file named {name}"), &[&format!("packs/base/extra/{name}")], move |f| shown(f, name, "geometry", "one small thing\n"));
     }
     cases.fault("a real name in marketing", &["marketing/poster.txt"], |f| f.add("marketing/poster.txt", "As flown by NASA.\n"));
     cases.fault("a real name in a picture beside the code", &["crates/pump/assets/gauge.svg"], |f| {
@@ -56,6 +69,9 @@ fn allowed(cases: &mut Cases) {
         ("source", "drag = 0.3\nsource = \"NASA, page 3\"\n"),
         ("evidence", "drag = 0.3\nevidence = \"https://www.nasa.gov/valve, read by us\"\n"),
         ("reference", "drag = 0.3\nreference = \"NASA, page 3\"\n"),
+        ("a table under reference", "drag = 0.3\n[reference]\nagency = \"NASA\"\npage = 3\n"),
+        ("a key under source", "drag = 0.3\nsource = { nasa = 3 }\n"),
+        ("a list under evidence", "drag = 0.3\nevidence = [\"The bench\", \"NASA, page 3\"]\n"),
         ("the source of a table further down", "[stand.gate]\nwidth = 3\nsource = \"Space Shuttle, ESA's copy\"\n"),
     ] {
         cases.honest(&format!("a real name in {place}"), move |f| shown(f, "valve.toml", "content", text));
@@ -68,10 +84,16 @@ fn allowed(cases: &mut Cases) {
     cases.honest("a real name as the source of an entry", |f| {
         plant(f, &Entry::thing().with("source", "https://www.nasa.gov/things").with("evidence", "Terms of NASA, page 3"))
     });
+    cases.honest("a notice that names a company, as its license wants", |f| {
+        plant(f, &Entry::thing().with("notice", "© DLR and © Airbus Defence and Space, provided by the European Union and ESA"))
+    });
+    cases.honest("a file with a real name, a citation", |f| shown(f, "nasa-history.txt", "citation", "Flown on 5 May 1961.\n"));
+    cases.honest("a real name in the text of code", |f| f.add("crates/pump/src/lib.rs", "pub const TABLE: &str = \"NASA, page 3\";\n"));
     cases.honest("a real name in a comment in code", |f| f.add("crates/pump/src/lib.rs", "// After NASA's tables.\n"));
     for (what, text) in [
         ("words that hold the letters of a name", "title = \"Mesa ridge, in the lee of a mesa. Vanasana.\"\n"),
         ("the planet Mercury", "title = \"Mercury\"\n"),
+        ("the crater Apollo", "title = \"Apollo\"\nplace = \"A crater on the far side of the Moon\"\n"),
         ("places, people that units and lines are named after, and dates", "title = \"The Kármán line over Cape Canaveral, 20 July 1969\"\n"),
     ] {
         cases.honest(what, move |f| shown(f, "places.toml", "text", text));

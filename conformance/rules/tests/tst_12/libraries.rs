@@ -1,7 +1,6 @@
 //! Licenses, exact versions and decision records.
 //!
-//! The planted workspace has two crates of ours. `pump` uses the library `pear`, which uses the library `seed`. Both
-//! have a record, because the documents don't say whether a library that only another library uses needs one.
+//! The planted workspace has two crates of ours. `pump` uses the library `pear`, which uses the library `seed`.
 
 use conformance_rules::{Cases, Folder, Planted};
 
@@ -14,7 +13,7 @@ const SEED: &str = "vendor/seed/Cargo.toml";
 pub fn repository() -> Result<Folder, String> {
     let folder = Folder::new();
     let own = |name: &str, more: &str| {
-        format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"LicenseRef-Proprietary\"\npublish = false\n{more}")
+        format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"GPL-3.0-or-later\"\npublish = false\n{more}")
     };
     folder.write(ROOT, "[workspace]\nresolver = \"3\"\nmembers = [\"crates/*\"]\n\n[workspace.dependencies]\npear = \"=1.0.1\"\n")?;
     folder.write(PUMP, &own("pump", "\n[dependencies]\npear.workspace = true\nvalve = { path = \"../valve\" }\n"))?;
@@ -104,6 +103,7 @@ fn records(cases: &mut Cases) {
         f.swap(DECISIONS, &record("pear", "1.0.1"), "")?;
         f.swap(DECISIONS, "| It is small |", "| It is smaller than `pear` 1.0.1 |")
     });
+    cases.honest("no record for a library that only another library uses", |f| f.swap(DECISIONS, &record("seed", "1.0.0"), ""));
     cases.honest("a record for a second version beside the right one", |f| f.add(DECISIONS, &record("pear", "1.0.0")));
     cases.honest("text under the table", |f| f.add(DECISIONS, "\nNext to try: `plum` 2.0.0.\n"));
 }

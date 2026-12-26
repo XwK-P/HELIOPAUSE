@@ -25,6 +25,9 @@ const REPORTS: Lines = &[
     ("a value written out, in a macro", r#"let _ = dbg!(report("LAB-02", "load carried", 45.0));"#),
     ("a value written out, called something else", r#"use conformance_register::report as tell; tell("LAB-02", "load carried", 45.0);"#),
     ("an unknown id, called something else", r#"use conformance_register::report as tell; tell("LAB-99", "load carried", error);"#),
+    ("a value written out under a name", r#"let carried = 45.0; report("LAB-02", "load carried", carried);"#),
+    ("a value written out under a constant name", r#"const CARRIED: f64 = 45.0; report("LAB-02", "load carried", CARRIED);"#),
+    ("a value written out under two names", r#"const CARRIED: f64 = 45.0; let load = CARRIED; report("LAB-02", "load carried", load);"#),
     ("a value written out, and a comment that excuses sizes", "// not a limit: nothing to measure yet\n    report(\"LAB-02\", \"load carried\", 45.0);"),
 ];
 
@@ -52,6 +55,12 @@ const ITEMS: Lines = &[
     ("an id handed to a helper", "fn tell(id: &str, value: f64) {\n    report(id, \"load carried\", value);\n}\n"),
     ("a comparison in a method", "struct Bench(f64);\nimpl Bench {\n    fn good(&self, wanted: f64) -> bool {\n        self.0 <= wanted\n    }\n}\n"),
     ("a comparison in a constant", "const GOOD: bool = WIDTH < HEIGHT;\n"),
+    (
+        "a value written out in a constant of the file",
+        "const CARRIED: f64 = 45.0;\n\n#[test]\nfn load() {\n    report(\"LAB-02\", \"load carried\", CARRIED);\n}\n",
+    ),
+    ("a report in a macro of the test's own", "macro_rules! tell {\n    ($v:expr) => {\n        report(\"LAB-02\", \"load carried\", $v)\n    };\n}\n"),
+    ("a comparison in a macro of the test's own", "macro_rules! less {\n    ($a:expr, $b:expr) => {\n        $a < $b\n    };\n}\n"),
 ];
 
 const SIZES: Lines = &[
@@ -88,6 +97,30 @@ const SIZES: Lines = &[
     ("min of whole numbers as a function", "let small = std::cmp::min(count, 3);"),
     ("clamp with numbers", "let small = error.clamp(0.0, 0.5);"),
     ("clamp as a function", "let small = f64::clamp(error, 0.0, 0.5);"),
+    ("max with a number", "let large = error.max(0.5);"),
+    ("max of a number", "let large = 0.5_f64.max(error);"),
+    ("max as a function", "let large = f64::max(error, 0.5);"),
+    ("max of whole numbers", "let large = count.max(3);"),
+    ("min with a named number", "const SMALL: f64 = 0.5;\n    let small = error.min(SMALL);"),
+    ("max with a number named on the way", "let small = 0.5;\n    let large = error.max(small);"),
+    ("clamp with named numbers", "const LOW: f64 = 0.0;\n    const HIGH: f64 = 0.5;\n    let small = error.clamp(LOW, HIGH);"),
+    ("equal to a named decimal number", "const SMALL: f64 = 0.5;\n    let good = error == SMALL;"),
+    ("contains on a named constant range", "const BAND: std::ops::Range<f64> = 0.0..0.5;\n    let good = BAND.contains(&error);"),
+    ("a range as a pattern of match", "let good = match count {\n        0..=5 => 1,\n        _ => 0,\n    };"),
+    ("a decimal range as a pattern", "let good = if let 0.0..=0.5 = error { 1 } else { 0 };"),
+    ("an open range as a pattern", "let good = match error {\n        ..=0.5 => 1,\n        _ => 0,\n    };"),
+    (
+        "a range of named ends as a pattern",
+        "const LOW: usize = 1;\n    const HIGH: usize = 5;\n    let good = match count {\n        LOW..=HIGH => 1,\n        _ => 0,\n    };",
+    ),
+    ("a range as a pattern inside matches!", "let good = matches!(error, 0.0..=0.5);"),
+    ("lt", "let good = error.lt(&other);"),
+    ("le", "let good = error.le(&other);"),
+    ("gt", "let good = error.gt(&other);"),
+    ("ge", "let good = error.ge(&other);"),
+    ("lt as a function", "let good = f64::lt(&error, &other);"),
+    ("ge as a function of its trait", "let good = PartialOrd::ge(&error, &other);"),
+    ("eq with a decimal number", "let good = error.eq(&0.5);"),
 ];
 
 /// Comments that look like the one that excuses a size, and don't count.
@@ -106,6 +139,19 @@ const HONEST: Lines = &[
     ("an excused decimal number", "// not a limit: the bench gives exactly 0.5 when it is off\n    let off = error == 0.5;"),
     ("an excused range", "// not a limit: picks the readings of the first hour\n    let first = (0.0..0.5).contains(&other);"),
     ("an excused min", "let few = count.min(3); // not a limit: only the first readings are printed"),
+    ("an excused max", "let room = count.max(1); // not a limit: an empty list still gets a line"),
+    ("an excused lt", "// not a limit: goes on until the other clock is reached\n    while error.lt(&other) {}"),
+    ("an excused range as a pattern", "let kind = matches!(count, 0..=5); // not a limit: picks the bench that is printed"),
+    ("two dots that are no range", "let [first, .., last] = lab::bench();\n    let lab::Bench { width, .. } = lab::table();\n    let rest = &readings[1..];"),
+    (
+        "a sum that starts at 0",
+        "let mut carried = 0.0;\n    for r in &readings {\n        carried += r;\n    }\n    report(\"LAB-02\", \"load carried\", carried);",
+    ),
+    (
+        "a value that is named first and measured later",
+        "let mut carried = 0.0;\n    carried = lab::load(carried);\n    report(\"LAB-02\", \"load carried\", carried);",
+    ),
+    ("a measured value under a name", "let carried = error * 1000.0;\n    report(\"LAB-02\", \"load carried\", carried);"),
     ("equal to a whole number", "if count == 3 {\n        lab::log(count);\n    }"),
     ("contains on a list and on a text", "let found = readings.contains(&error) || \"clock\".contains(\"c\");"),
     ("min of two measured values", "let small = error.min(other).max(readings.iter().copied().fold(other, f64::min));"),
@@ -132,7 +178,11 @@ pub fn add(cases: &mut Cases) {
     for (name, code) in HONEST {
         cases.honest(&format!("in a test: {name}"), move |f| f.write(TESTS, &tests(code, "")));
     }
+    cases.honest("beside a test: a macro that only prints", |f| {
+        f.write(TESTS, &tests("", "macro_rules! show {\n    ($a:expr) => {\n        println!(\"{}\", $a)\n    };\n}\n"))
+    });
     other_files(cases);
+    scripts(cases);
     tables(cases);
 }
 
@@ -145,9 +195,23 @@ fn other_files(cases: &mut Cases) {
     cases.honest("a comparison in the program under test", move |f| f.add("crates/pump/src/lib.rs", check));
 }
 
+fn scripts(cases: &mut Cases) {
+    for (path, text) in [
+        ("conformance/lab/measure.py", "print(4 < 5)\n"),
+        ("conformance/lab/tests/check.sh", "test 4 -lt 5\n"),
+        ("conformance/lab/look.js", "console.log(4)\n"),
+        ("conformance/lab/measure", "#!/usr/bin/env python3\nprint(4)\n"),
+    ] {
+        cases.fault(&format!("a script at {path}"), &[path], move |f| f.write(path, text));
+    }
+    for (path, text) in [("conformance/lab/README.md", "# The lab\n"), ("conformance/lab/data/swings.csv", "time,angle\n0,0.1\n")] {
+        cases.honest(&format!("{path}, which is no script"), move |f| f.write(path, text));
+    }
+}
+
 fn tables(cases: &mut Cases) {
     const VIEWS: &str = "conformance/lab/views.toml";
-    for key in ["within", "tolerance", "limit", "at_most", "at_least"] {
+    for key in ["within", "within_percent", "within_factor", "tolerance", "limit", "at_most", "at_least"] {
         cases.fault(&format!("the key {key} in a TOML file"), &[VIEWS], move |f| f.add(VIEWS, &format!("{key} = 0.01\n")));
     }
     for (name, text) in [
