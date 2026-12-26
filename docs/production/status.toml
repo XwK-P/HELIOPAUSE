@@ -45,6 +45,11 @@ branch = "claude/project-thread-dcq4hp"
 since = 2026-12-25
 waits_until = "Puyang answers its open choices"
 
+[[running]]
+id = "ground/probe-tests"
+branch = "claude/project-thread-0tirme"
+since = 2026-12-26
+
 [[loan]]
 path = "xtask"
 to = "ground/test-rules"
