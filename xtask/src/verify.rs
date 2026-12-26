@@ -3,7 +3,7 @@
 use std::process::Command;
 use std::time::Instant;
 
-use crate::{deps, report, size};
+use crate::{advisories, conform, deps, fetch, guard, libraries, licenses, limits, lints, register, report, size, tuned};
 
 const BARE: &str = "x86_64-unknown-none";
 
@@ -11,13 +11,25 @@ pub fn run(fast: bool) -> bool {
     let mut results = vec![
         step("written in one style", || cargo(&["fmt", "--all", "--check"])),
         step("depends only on what it may", || report(&deps::check())),
+        step("every crate under the same rules", || report(&lints::check())),
         step("small enough to read", || report(&size::check())),
+        step("nothing protected changed beside code", || report(&guard::check())),
+        step("register agrees with the documents", || report(&register::check())),
+        step("no limit inside a test", || report(&limits::check())),
+        step("no case tests what it tuned", || report(&tuned::check())),
+        step("every shipped file has a license", || report(&licenses::check())),
+        step("every library has a license and a reason", || report(&libraries::check())),
+        step("reference data has checksums", || report(&fetch::check())),
         step("core builds without a standard library", bare_core),
     ];
     if !fast {
+        results.push(step("no known vulnerability", || report(&advisories::check(advisories::SERVICE))));
         results.push(step("no warnings", || cargo(&["clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"])));
     }
-    results.push(step("tests", || cargo(&["test", "--workspace", "--locked", "--quiet"])));
+    results.push(step("tests", unit_tests));
+    if !fast {
+        results.push(step("acceptance tests", || conform::run(&[], false)));
+    }
     let failed = results.iter().filter(|passed| !**passed).count();
     println!("{}", if failed == 0 { "verify: all passed".into() } else { format!("verify: {failed} of {} failed", results.len()) });
     failed == 0
@@ -40,6 +52,19 @@ fn cargo(words: &[&str]) -> bool {
         eprint!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     }
     out.status.success()
+}
+
+/// Our own tests. The acceptance tests only report, and `conform` runs them.
+fn unit_tests() -> bool {
+    let crates = match deps::read() {
+        Ok(crates) => crates,
+        Err(e) => return report(&[e]),
+    };
+    let mut words = vec!["test", "--workspace", "--locked", "--quiet"];
+    for name in crates.iter().map(|c| c.name.as_str()).filter(|n| n.starts_with("conformance-") && *n != "conformance-register") {
+        words.extend(["--exclude", name]);
+    }
+    cargo(&words)
 }
 
 fn bare_core() -> bool {
