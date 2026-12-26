@@ -10,3 +10,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+helio-math.workspace = true
+helio-time.workspace = true
+helio-command.workspace = true
+sim-propulsion.workspace = true

@@ -4,7 +4,7 @@ A spaceflight and aerospace engineering simulator that follows humanity's whole 
 
 HELIOPAUSE is being designed and built by AI (Claude Fable and Claude Opus) under human executive direction. It is open source.
 
-**There is no game to play yet.** So far there are design documents, a model of the physics with scripts that check it against real flights, and the first code. Everything the documents say about the game is a plan.
+**There is one scene to play so far:** a rocket engine on a test stand at night, which you arm, fire and watch from seven places. Around it are the design documents, a model of the physics with scripts that check it against real flights, and the first parts of the game's code. Everything else the documents say about the game is a plan.
 
 ## Where things live
 
@@ -23,12 +23,22 @@ HELIOPAUSE is being designed and built by AI (Claude Fable and Claude Opus) unde
 
 Later documents (detailed systems, campaign, art, audio, interface) will get their own folders under `docs/` and build on the vision in `docs/design/`.
 
-## Building and checking
+## Playing the scene
 
-Install [Rust](https://rustup.rs). It fetches the version in `rust-toolchain.toml` by itself. Then:
+Install [Rust](https://rustup.rs). It fetches the version in `rust-toolchain.toml` by itself. On a Mac it also needs Apple's command line tools (`xcode-select --install`), on Linux the headers for sound (`libasound2-dev pkg-config` on Debian and Ubuntu, `alsa-lib-devel pkgconf` on Fedora). Then:
 
 ```
-cargo xtask verify --fast    # checks that take seconds
+cargo run --profile play -p helio-game              # the scene; the first build takes some minutes
+cargo run --profile play -p helio-game -- --help    # what else it can do
+tools/mac-app.sh --run                              # on a Mac, the same as an app with an icon
+```
+
+## Building and checking
+
+This takes the same tools.
+
+```
+cargo xtask verify --fast    # all but the lints, the known vulnerabilities and the acceptance tests
 cargo xtask verify           # every check a change must pass; paste the result into the pull request
 cargo xtask conform TST-01   # the acceptance tests of one check
 ```

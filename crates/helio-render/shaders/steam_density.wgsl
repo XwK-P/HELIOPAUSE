@@ -1,0 +1,173 @@
+// How thick the steam is, down to its finest billows.
+// The including shader declares `flow`, `cover`, `inward`, `drift_a`, `drift_b` and `billows`.
+//!include steam_grid
+
+const THICKNESS: f32 = 300.0;   // extinction per share of steam, 1/m: fresh droplets of 3 to 4 micrometers
+const THICKEST: f32 = 14.0;     // no steam hides more than this, 1/m
+const DRY: f32 = 0.0040;        // the air dissolves steam this thin, and sooner in the creases
+const LOWEST_CUT: f32 = 0.16;   // how far crests stand out from the cloud, and
+const DEEPEST_CUT: f32 = 0.86;  // how far clear air reaches into the creases
+const TILE: f32 = 13.0;         // size of the noise tile, m
+const FINE: f32 = 5.3;          // the second look at the tile is this much finer
+const QUICK_LIFE: f32 = 0.22;   // seconds a billow lasts beside the bucket
+
+// What the grids know of the steam at one place.
+struct Steamy {
+    share: f32,     // of source fluid; negative for cold vapor
+    level: f32,     // what it reaches nearby
+    fill: f32,      // how full of steam the surroundings are
+    flow: vec3f,    // m/s
+}
+
+// Around the free jet and where it strikes, the water stays vapor and the fire is seen through it.
+fn scorched(p: vec3f) -> f32 {
+    let nearest = vec3f(steam.impact.x, clamp(p.y, steam.impact.y - 0.3, steam.nozzle.y + 0.5), steam.impact.z);
+    let r = length(p - nearest) / 1.4;
+    return min(steam.level, 1.0) * exp(-r * r * r * r);
+}
+
+// How much the smooth map of the surroundings counts against the flow's own cells. Beside the bucket the steam
+// ends within one cell, whose layers would show.
+fn evenness(p: vec3f) -> f32 { return mix(0.72, 0.55, smoothstep(3.0, 16.0, length(p - steam.exit))); }
+
+// Extinction, 1/m. The cloud's surface lies where the mix of its own share and its surroundings' passes
+// `cut`; `soft` is how gradually.
+fn extinction(p: vec3f, s: Steamy, cut: f32, soft: f32) -> f32 {
+    let ratio = min(abs(s.share) / (s.level + 1e-4), 1.0);
+    let kept = smoothstep(cut, cut + soft, mix(ratio, s.fill, evenness(p)));
+    let most = max(abs(s.share), 0.7 * s.level);
+    let dry = DRY * (1.0 + 3.0 * (cut - LOWEST_CUT));
+    let wet = THICKNESS * most * smoothstep(dry, 1.6 * dry, most) * kept;
+    let hot = 1.0 - 0.98 * smoothstep(0.25, 0.75, scorched(p) * (1.25 - cut));
+    // Fades in, or traces of vapor in the hot cloud would cut it into the layers of the grid.
+    let cold = 1.0 - 0.8 * smoothstep(0.0, 0.5, -s.share / (s.level + 1e-4));
+    return wet * hot * cold / (1.0 + wet / THICKEST);
+}
+
+// Average over the billows, for light on the coarse grid.
+fn mean_extinction(p: vec3f, s: Steamy) -> f32 { return extinction(p, s, 0.28, 0.45); }
+
+// Nothing can be seen where even the highest crest does not reach.
+fn is_empty(p: vec3f, s: Steamy) -> bool {
+    return s.level <= DRY || mix(min(abs(s.share) / (s.level + 1e-4), 1.0), s.fill, evenness(p)) < LOWEST_CUT;
+}
+
+// Size of the largest billows at `p`: small near the source, tens of meters far away.
+fn eddy_size(p: vec3f) -> f32 {
+    return 0.8 + 0.16 * length(max(abs(p - steam.exit) - vec3f(2.0, 1.0, 1.0), vec3f(0.0)));
+}
+
+// One look at the tile where the air now at `p` was when the layer was laid down.
+// x: how far above the average, y: how much lies in the largest billows.
+fn billow_layer(q: vec3f, eddy: f32, blur: f32) -> f32 {
+    let texels = f32(textureDimensions(billows).x) / TILE;
+    let lump = TILE / 5.0;
+    let sizes = lump * vec4f(1.0, 0.5, 0.25, 0.125);
+    let coarse = textureSampleLevel(billows, linear_repeat, q / TILE, log2(max(blur * texels, 1.0)));
+    // Lumps larger than the local eddies fade out. The smaller ones stand out by less, in step with their size.
+    var a = pow(sizes / eddy, vec4f(SLOPE)) * smoothstep(vec4f(2.2 * eddy), vec4f(0.8 * eddy), sizes);
+    a.w = 0.0;
+    var sum = dot(coarse - MIDDLE, a);
+    var total = dot(a, a);
+    if blur < 0.4 {
+        let turned = vec3f(q.x * 0.8 + q.z * 0.6, q.y, q.z * 0.8 - q.x * 0.6) + 3.1;
+        let fine = textureSampleLevel(billows, linear_repeat, turned * FINE / TILE, log2(max(blur * FINE * texels, 1.0)));
+        let small = sizes / FINE;
+        let b = pow(small / eddy, vec4f(SLOPE)) * smoothstep(vec4f(2.2 * eddy), vec4f(0.8 * eddy), small);
+        sum += dot(fine - MIDDLE, b);
+        total += dot(b, b);
+    }
+    return sum / sqrt(total);
+}
+const SLOPE: f32 = 1.0;
+const MIDDLE: f32 = 0.67;
+
+struct Layers { age: vec2f, weight: vec2f }
+
+fn quick_layers() -> Layers {
+    let at = fract(steam.time / QUICK_LIFE + vec2f(0.0, 0.5));
+    return Layers(at * QUICK_LIFE, 1.0 - abs(2.0 * at - 1.0));
+}
+
+fn quick_shift(k: f32) -> vec3f {
+    return fract(floor(steam.time / QUICK_LIFE + 0.5 * k) * vec3f(0.7549, 0.5698, 0.6180) + 0.31 * k) * TILE;
+}
+
+fn quickness(p: vec3f) -> f32 { return smoothstep(17.0, 10.0, length(p - steam.exit)); }
+
+// How fast billows move in air that moves at `v`. Beside the bucket they keep to the stream as a whole:
+// carried by every layer of it at its own speed they would be drawn out to threads.
+fn billow_speed(p: vec3f, v: vec3f) -> vec3f {
+    let stream = vec3f(30.0 * sqrt(min(steam.level, 1.0)) * exp(-max(p.x - steam.exit.x, 0.0) / 25.0), 0.0, 0.0);
+    return mix(v, stream, quickness(p) * min(steam.level, 1.0));
+}
+
+// Beside the bucket the stream shears everything apart within a moment, so billows there live briefly.
+// Farther off they are carried along for as long as they keep their shape, and where the flow has torn
+// them (w of the drift), brief ones take their place.
+fn billow(p: vec3f, uv: vec3f, v: vec3f, eddy: f32, blur: f32) -> f32 {
+    var quick = quickness(p);
+    var a = vec4f(0.0);
+    var b = vec4f(0.0);
+    var slow = steam.layer_weight * (1.0 - quick);
+    if quick < 1.0 {
+        a = textureSampleLevel(drift_a, linear_clamp, uv, 0.0);
+        b = textureSampleLevel(drift_b, linear_clamp, uv, 0.0);
+        let torn = slow * vec2f(a.w, b.w);
+        slow -= torn;
+        quick += torn.x + torn.y;
+    }
+    var sum = 0.0;
+    var parts = 0.0;
+    if quick > 0.0 {
+        let l = quick_layers();
+        let along = billow_speed(p, v);
+        for (var k = 0; k < 2; k++) {
+            let w = l.weight[k] * quick;
+            if w < 0.03 { continue; }
+            sum += w * billow_layer(p - along * l.age[k] + quick_shift(f32(k)), eddy, blur);
+            parts += w * w;
+        }
+    }
+    if slow.x > 0.03 {
+        sum += slow.x * billow_layer(p - a.xyz + steam.layer_shift[0].xyz, eddy, blur);
+        parts += slow.x * slow.x;
+    }
+    if slow.y > 0.03 {
+        sum += slow.y * billow_layer(p - b.xyz + steam.layer_shift[1].xyz, eddy, blur);
+        parts += slow.y * slow.y;
+    }
+    return clamp(0.5 + sum / sqrt(max(parts, 1e-6)) * RELIEF, 0.0, 1.0);
+}
+const RELIEF: f32 = 1.5;
+const BULGE: f32 = 0.7;         // height of a billow over its crease, in sizes of the largest billows
+
+// Where the flow ends within a cell or two, its surface is smooth, whatever `cut` says. There a billow is
+// looked up nearer to the cloud's middle and a crease farther out, which moves the surface itself.
+fn bulged(p: vec3f, uv: vec3f, s: Steamy, eddy: f32, n: f32) -> Steamy {
+    let slow = 1.0 - quickness(p);
+    if slow <= 0.0 { return s; }
+    let push = textureSampleLevel(inward, linear_clamp, uv, 0.0).xyz * (n - 0.5) * BULGE * min(eddy, 5.0) * slow;
+    if dot(push, push) < 0.0004 { return s; }
+    return steam_at(grid_uv(p + push));
+}
+
+// Extinction with every billow, and in y how far under the crests the point lies (1 is a crest).
+fn detailed(p: vec3f, uv: vec3f, s: Steamy, blur: f32) -> vec2f {
+    let eddy = eddy_size(p);
+    let n = billow(p, uv, s.flow, eddy, blur * 1.6);
+    let soft = mix(0.12, 0.25, smoothstep(3.0, 12.0, eddy));
+    // The stream is whole where it leaves the bucket, and folds air in on its way.
+    let deepest = mix(0.40, DEEPEST_CUT, smoothstep(1.0, 12.0, length(p - steam.exit)));
+    let edge = 1.0 - near_edge(uv);
+    let b = bulged(p, uv, s, eddy, n);
+    return vec2f(extinction(p, Steamy(b.share * edge, b.level, b.fill * edge, b.flow), mix(deepest, LOWEST_CUT, n), soft), n);
+}
+
+fn steam_at(uv: vec3f) -> Steamy { return steam_in(uv, textureSampleLevel(cover, linear_clamp, uv, 0.0).xyz); }
+
+// The same where `cover` has been read already.
+fn steam_in(uv: vec3f, around: vec3f) -> Steamy {
+    let here = textureSampleLevel(flow, linear_clamp, uv, 0.0);
+    return Steamy(here.w, around.x, around.z, here.xyz);
+}
