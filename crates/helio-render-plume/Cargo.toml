@@ -11,4 +11,3 @@ workspace = true
 
 [dependencies]
 helio-packets.workspace = true
-libm.workspace = true

@@ -8,7 +8,7 @@ use helio_ui::gauges::gauges;
 use helio_ui::picture_size::HEIGHTS;
 use helio_ui::switch::{refusal, test_clock};
 
-use super::build::{GUARD_HEIGHT, Group, Guard, Lever, Line, STRIP, STRIP_PIXELS, Slit, StripImage, Veil};
+use super::build::{CAPTION_HEIGHTS, CaptionRow, GUARD_HEIGHT, Group, Guard, Lever, Line, STRIP, STRIP_PIXELS, Slit, StripImage, Veil};
 use super::style::{CLEAR, QUIET, ink};
 use crate::desk::Desk;
 use crate::input::Press;
@@ -37,6 +37,13 @@ pub fn visibility(desk: Res<Desk>, mut groups: Query<(&Group, &mut Visibility), 
     }
     for mut visibility in &mut slits {
         visibility.set_if_neq(if desk.slit { Visibility::Inherited } else { Visibility::Hidden });
+    }
+}
+
+pub fn caption_height(desk: Res<Desk>, mut row: Single<&mut Node, With<CaptionRow>>) {
+    let bottom = px(CAPTION_HEIGHTS[desk.session.take().is_some() as usize]);
+    if row.bottom != bottom {
+        row.bottom = bottom;
     }
 }
 

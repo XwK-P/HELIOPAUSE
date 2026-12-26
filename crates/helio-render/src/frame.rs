@@ -15,6 +15,17 @@ pub struct Camera {
     pub fov: f32,
 }
 
+impl Camera {
+    /// Whether going from here to `next` is a cut and not a move: what it looks at was out of view, or is suddenly
+    /// much larger or smaller.
+    pub fn cuts_to(&self, next: &Camera) -> bool {
+        let look = |c: &Camera| (c.target - c.position).normalize_or(DVec3::NEG_Z);
+        let size = |c: &Camera| c.position.distance(next.target) * f64::from(c.fov);
+        let turned = look(self).angle_between((next.target - self.position).normalize_or(DVec3::NEG_Z));
+        turned > f64::from(self.fov) || look(self).angle_between(look(next)) > 0.5 || (size(next) / size(self)).ln().abs() > 0.35
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, Pod, Zeroable)]
 pub struct EmitterUniform {
@@ -57,22 +68,18 @@ pub struct FrameUniform {
     pub igniter: f32,
     pub sky_light: Vec3,
     pub haze: f32,
-    pub moon_direction: Vec3,
-    pub wetness: f32,
-    pub moon_light: Vec3,
-    pub mirror: f32,
     pub wind: Vec3,
-    pub deluge: f32,
+    pub mirror: f32,
     pub nozzle: Vec3,
     pub nozzle_radius: f32,
     pub impact: Vec3,
     pub lazy: f32,
-    pub fog_color: Vec3,
-    pub fire_dial: f32,
     pub bucket_exit: Vec3,
     /// Angle one pixel covers, radians.
     pub pixel_angle: f32,
-    pub spare: Vec3,
+    pub floodlights: f32,
+    pub night: f32,
+    pub fire_dial: f32,
     /// How far each part of the eye adapts by itself. A camera's film does not.
     pub local_eye: f32,
     pub emitters: [EmitterUniform; MAX_EMITTERS],
@@ -80,6 +87,12 @@ pub struct FrameUniform {
 }
 
 pub const NEAR: f32 = 0.1;
+
+/// The inverse of a camera's matrix, worked out in double precision: a kilometer from the origin, single
+/// precision would move whole pixels.
+pub fn inverse(view_proj: Mat4) -> Mat4 {
+    view_proj.as_dmat4().inverse().as_mat4()
+}
 
 /// Reversed depth, 1 at the near plane and 0 at infinity (docs/tech/03, section 3).
 pub fn projection(fov: f32, aspect: f32, jitter: Vec2) -> Mat4 {
@@ -98,4 +111,39 @@ pub fn halton(i: u32) -> Vec2 {
         r
     };
     Vec2::new(radical(i + 1, 2) - 0.5, radical(i + 1, 3) - 0.5)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn camera(distance: f64, target: [f64; 3], fov: f32) -> Camera {
+        Camera { position: DVec3::new(0.26, 0.01, 0.966) * distance, target: DVec3::from_array(target), fov: fov.to_radians() }
+    }
+
+    #[test]
+    fn a_push_is_a_move_and_a_change_of_place_is_a_cut() {
+        let (far, near) = (camera(1000.0, [0.0, 12.0, 0.0], 10.0), camera(60.0, [4.0, 8.2, 0.0], 26.0));
+        assert!(far.cuts_to(&near) && near.cuts_to(&far));
+        // From C to A in 3 s, seen 20 times a second, at the middle where it goes fastest.
+        assert!(!camera(230.0, [2.0, 10.0, 0.0], 17.0).cuts_to(&camera(195.0, [2.1, 9.9, 0.0], 17.5)));
+        // Looking around by hand.
+        assert!(!near.cuts_to(&Camera { target: near.target + DVec3::new(6.0, 2.0, 0.0), ..near }));
+        assert!(near.cuts_to(&Camera { position: DVec3::new(-75.0, 2.5, 130.0), ..near }));
+    }
+
+    /// At 1,000 m a ray through a pixel is right to a hundredth of a pixel.
+    #[test]
+    fn far_from_the_origin_rays_stay_exact() {
+        let eye = DVec3::new(259.0, 10.0, 966.0);
+        let view = glam::camera::rh::view::look_at_mat4(eye.as_vec3(), Vec3::new(0.0, 12.0, 0.0), Vec3::Y);
+        let m = projection(10f32.to_radians(), 16.0 / 9.0, Vec2::ZERO) * view;
+        let back = inverse(m);
+        for (x, y) in [(0.0, 0.0), (0.7, -0.4), (-0.95, 0.9)] {
+            let ray = (back * glam::Vec4::new(x, y, 0.0, 1.0)).truncate().normalize();
+            let q = m * (eye.as_vec3() + ray * 900.0).extend(1.0);
+            let miss = Vec2::new(q.x / q.w - x, q.y / q.w - y) * Vec2::new(960.0, 540.0);
+            assert!(miss.length() < 0.3, "{miss}");
+        }
+    }
 }

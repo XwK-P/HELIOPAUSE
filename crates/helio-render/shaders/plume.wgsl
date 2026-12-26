@@ -42,15 +42,16 @@ fn nozzle_throat_glow(x: f32, r: f32) -> Fire {
     if r > frame.nozzle_radius * mix(0.97, 0.5, up) { return Fire(vec3f(0.0), 0.0); }
     let level = sqrt(max(frame.engine_level, 0.0) / 1.1);
     let exit = textureSampleLevel(jet_table, linear_clamp, vec3f(0.002, 0.1, level), 0.0);
-    return Fire(exit.rgb * (JET_TABLE_SCALE * exp2(6.0 * up)), exit.a);
+    let fade = smoothstep(0.0, 0.16, level);
+    return Fire(exit.rgb * (JET_TABLE_SCALE * exp2(6.0 * up) * fade), exit.a * fade);
 }
 
-// Where the jet stops against the deflector's sloping face, its gas reheats to 2,940 K: a small flat patch,
+// Where the jet stops against the deflector's sloping face, its gas reheats to 2,770 K: a small flat patch,
 // the brightest place on the stand. The water puts out whatever goes on along the bucket.
 // Its light is `strike_light` in src/passes/plume.rs.
 fn strike(p: vec3f) -> Fire {
     let level = frame.engine_level;
-    if level < 0.05 { return Fire(vec3f(0.0), 0.0); }
+    if level <= 0.14 { return Fire(vec3f(0.0), 0.0); }
     let q = p - frame.impact;
     let off = (q.x + q.y) * 0.7071;             // out of the plate
     let down = (q.x - q.y) * 0.7071;            // along it, the way the gas goes
@@ -60,7 +61,7 @@ fn strike(p: vec3f) -> Fire {
     let u = vec3f(down / spread, (off - 0.04 - 0.05 * max(down, 0.0)) / STRIKE_SIZE.y, q.z / STRIKE_SIZE.z);
     let far = dot(u, u) * (1.0 + 0.9 * (n + 0.6 * m) * smoothstep(0.3, 2.0, dot(u, u)));
     let heat = exp(-far);
-    let strength = clamp((level - 0.15) / 0.2, 0.0, 1.0) * level;
+    let strength = clamp((level - 0.14) / 0.06, 0.0, 1.0) * level;
     let tint = mix(vec3f(2.15, 0.70, 0.02), vec3f(1.90, 0.79, 0.12), heat);
     return Fire(tint * (STRIKE_GLOW * frame.fire_dial * strength * heat), 0.0);
 }
@@ -83,28 +84,23 @@ fn lazy_flame(p: vec3f) -> Fire {
     if reach >= 1.0 || r > 1.0 { return Fire(vec3f(0.0), 0.0); }
     let below = r / mix(0.30, 0.80, smoothstep(0.0, 0.4, down) * (1.0 - 0.75 * smoothstep(0.45, 1.0, down)));
     let bell = frame.nozzle_radius / size;
-    let above = abs(r - bell * 1.2 - 0.10 * q.y) / (0.12 + 0.08 * q.y);
+    let above = abs(r - bell * 1.35 - 0.10 * q.y) / 0.20;
     let from_edge = select(below, above, q.y > 0.0);
     let t = frame.time;
     let turn = atan2(q.z, q.x);
     // Tongues of flame rise a meter or two a second, whatever the size of the fire.
     let sway = noise3(vec3f(q.x * 2.4, p.y * 1.5 - t * 1.6, q.z * 2.4 + 3.0));
     let lick = noise3(vec3f(q.x * 6.0 + sway * 2.0, p.y * 3.2 - t * 4.0, q.z * 6.0));
-    let tongue = noise3(vec3f(cos(turn) * 1.7, t * 0.8 - p.y, sin(turn) * 1.7));
-    let body = 1.05 - from_edge * from_edge - reach * reach * 0.9 + (sway - 0.5) * 1.7 + (lick - 0.5) * 1.1 + (tongue - 0.6) * 1.2 * smoothstep(0.0, 0.3, reach);
+    let tongue = noise3(vec3f(cos(turn) * 2.6, t * 1.3 - p.y, sin(turn) * 2.6));
+    // The ring is whole where it leaves the lip and breaks into tongues higher up.
+    let whole = 0.7 * (1.0 - smoothstep(0.0, 0.35, up)) * step(0.0, q.y);
+    let body = 1.05 + whole - from_edge * from_edge - reach * reach * 0.9 + (sway - 0.5) * 1.7 + (lick - 0.5) * 1.1 + (tongue - 0.6) * 1.6 * smoothstep(0.0, 0.4, reach);
     let heat = smoothstep(0.05, 0.9, body);
     if heat <= 0.0 { return Fire(vec3f(0.0), 0.0); }
     let tint = mix(vec3f(2.6, 0.63, 0.02), vec3f(1.95, 0.80, 0.08), heat);
     return Fire(tint * (LAZY_GLOW * frame.fire_dial * heat * heat), 0.4 * heat);
 }
 const LAZY_GLOW: f32 = 1.34e4;   // cd/m² per meter: soot at 1,700 K (PRP-M22, leftover flame)
-
-fn fire(p: vec3f) -> Fire {
-    let j = free_jet(p);
-    let t = strike(p);
-    let l = lazy_flame(p);
-    return Fire(j.glow + t.glow + l.glow, j.extinction + t.extinction + l.extinction);
-}
 
 // Sparks the igniter throws down through the nozzle, as streaks of light seen along a ray.
 fn sparks(o: vec3f, d: vec3f, end: f32) -> vec3f {
@@ -116,7 +112,7 @@ fn sparks(o: vec3f, d: vec3f, end: f32) -> vec3f {
     for (var i = 0; i < 40; i++) {
         let clock = frame.time * 1.6 + hash3(vec3i(i, 1, 0));
         let life = i32(floor(clock));
-        let age = fract(clock) * 0.62;
+        let age = fract(clock) * SPARK_LIFE;
         let h = vec3f(hash3(vec3i(i, life, 1)), hash3(vec3i(i, life, 2)), hash3(vec3i(i, life, 3)));
         let turn = h.x * 2.0 * PI;
         let out = 1.7 * h.y;
@@ -138,4 +134,6 @@ fn sparks(o: vec3f, d: vec3f, end: f32) -> vec3f {
     }
     return light * (SPARK_GLOW * frame.igniter);
 }
-const SPARK_GLOW: f32 = 4.0e5;  // cd/m²: burning grains near 2,000 K
+const SPARK_LIFE: f32 = 0.3;    // s
+// cd/m². Together the 40 streaks give the igniter's 50 cd, `small_light` in src/passes/plume.rs.
+const SPARK_GLOW: f32 = 3.4e3;

@@ -2,7 +2,7 @@
 //!
 //! helio-shot --out out/a.png [--camera hero] [--at 3.0] [--size 1280x720]
 //!            [--from -1.0 --fps 30 --every 1]   run and save a sequence instead of one moment
-//!            [--firing 14]        simulate a test of this many seconds; times count from the main valves
+//!            [--firing 14]        simulate a test of this many seconds; times count from the ignition command
 //!            [--chamber 1.0]      or hold the engine at a level
 //!            [--bias -1]          stops brighter or darker
 //!            [--quality minimum]  what the Mac mini draws; slow without a graphics card

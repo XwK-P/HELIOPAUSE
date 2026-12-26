@@ -95,18 +95,17 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
         if dot(n, l) <= 0.0 { continue; }
         let spin = fract(noise + f32(i) * vec4f(0.618, 0.755, 0.570, 0.819));
         let vis = emitter_visibility(i, start, spin.xyz * 2.0 - 1.0);
-        light += brdf(s, n, v, l, clamp(e.radius / sqrt(r2) * 0.5, 0.0, 0.5)) * e.intensity * (vis * steam_shadow(i, p) / r2);
+        light += brdf(s, n, v, l, clamp(e.radius / sqrt(r2) * 0.5, 0.0, 0.5)) * e.intensity * (vis * steam_shadow(i, p) * through_air(sqrt(r2)) / r2);
     }
     for (var i = 0u; i < frame.lamp_count; i++) {
         let to = frame.lamps[i].position - p;
         let beam = lamp_beam(i, p);
         if beam.x + beam.y <= 0.0 { continue; }
         let vis = lamp_visibility(i, start, noise.xy * 2.0 - 1.0);
-        light += brdf(s, n, v, normalize(to), 0.01) * beam * (vis / dot(to, to));
+        light += brdf(s, n, v, normalize(to), 0.01) * beam * (vis * through_air(length(to)) / dot(to, to));
     }
-    light += brdf(s, n, v, frame.moon_direction, 0.01) * frame.moon_light;
     if wet > 0.0 && frame.mirror < 0.5 && n.y > 0.8 {
-        let facing = max(dot(n, v), 0.0);
+        let facing = clamp(dot(n, v), 0.0, 1.0);
         let shine = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
         mirror_light = wet_reflection(p, v, n, rough, noise) * (shine * wet);
     }
@@ -114,5 +113,6 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
     light += s.diffuse / PI * steam_ambient(p, n);
     light += s.diffuse / PI * frame.sky_light * (0.5 + 0.5 * n.y);
     let glow = (exp2(a.w * 16.0) - 1.0) * 1000.0 * albedo;
-    return vec4f(within_range((light + glow) * frame.exposure + mirror_light + indirect), 1.0);
+    let shown = (light + glow) * frame.exposure + mirror_light + indirect;
+    return vec4f(within_range(shown * through_air(distance(frame.camera, p))), 1.0);
 }

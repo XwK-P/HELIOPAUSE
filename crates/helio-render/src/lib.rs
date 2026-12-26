@@ -21,7 +21,7 @@ use helio_shape::{EngineShape, StandLayout};
 use wgpu::*;
 
 pub use frame::Camera;
-use frame::{FrameUniform, halton, projection};
+use frame::{FrameUniform, halton, inverse, projection};
 use gpu::{Bind, Gpu};
 use passes::meter::Adaptation;
 use passes::plume::FIRE_DIAL;
@@ -30,8 +30,8 @@ use profile::Profiler;
 use scene::{Scene, v3};
 use view::{Passes, View};
 
-/// Light the clear desert air scatters out of a beam, 1/m. One can see 30 km.
-const HAZE: f32 = 1.3e-4;
+/// Light the clear desert air scatters out of a beam, 1/m. One can see 20 km (PRP-M22).
+const HAZE: f32 = 3.9 / 20_000.0;
 
 /// Images store light this many times darker than the screen shows it. A lamp's bulb is a million times
 /// brighter than the wall it lights, more than a half-size float can hold otherwise.
@@ -81,6 +81,8 @@ pub enum Exposure {
 
 pub struct Renderer {
     pub exposure: Exposure,
+    /// The night sky's light: 1, or 0 for a check in the dark.
+    pub night: f32,
     gpu: Gpu,
     scene: Scene,
     frame: FrameUniform,
@@ -91,6 +93,9 @@ pub struct Renderer {
     passes: Passes,
     view: View,
     eye: Adaptation,
+    /// The next picture has none before it to go by.
+    fresh: bool,
+    camera: Option<Camera>,
 }
 
 impl Renderer {
@@ -108,6 +113,9 @@ impl Renderer {
         let view = View::new(&gpu, &passes, size);
         Renderer {
             exposure: Exposure::Eye(0.0),
+            night: 1.0,
+            fresh: true,
+            camera: None,
             gpu,
             scene,
             frame,
@@ -136,7 +144,7 @@ impl Renderer {
     pub fn resize(&mut self, size: [u32; 2]) {
         if size != self.view.size {
             self.view = View::new(&self.gpu, &self.passes, size);
-            self.frame.prev_exposure = 0.0;
+            self.fresh = true;
         }
     }
 
@@ -177,8 +185,10 @@ impl Renderer {
             *slot = *lamp;
             slot.intensity *= seen.stand.floodlights as f32;
         }
+        f.floodlights = seen.stand.floodlights as f32;
+        f.night = self.night;
         f.lamp_count = self.scene.lamps.len() as u32;
-        f.sky_light = Vec3::new(0.8, 0.9, 1.0) * 0.002;
+        f.sky_light = Vec3::new(0.8, 0.9, 1.0) * 0.002 * self.night;
     }
 
     fn expose(&mut self, dt: f32) {
@@ -207,7 +217,12 @@ impl Renderer {
     }
 
     fn aim(&mut self, camera: &Camera) {
+        let cut = self.camera.is_none_or(|before| before.cuts_to(camera));
+        self.camera = Some(*camera);
         let f = &mut self.frame;
+        if std::mem::take(&mut self.fresh) || cut {
+            f.prev_exposure = 0.0;
+        }
         let size = Vec2::new(self.view.size[0] as f32, self.view.size[1] as f32);
         let eye = camera.position.as_vec3();
         let view = glam::camera::rh::view::look_at_mat4(eye, camera.target.as_vec3(), Vec3::Y);
@@ -217,7 +232,7 @@ impl Renderer {
         f.prev_view_proj = f.view_proj_steady;
         f.view_proj_steady = projection(camera.fov, aspect, Vec2::ZERO) * view;
         f.view_proj = projection(camera.fov, aspect, f.jitter) * view;
-        f.inv_view_proj = f.view_proj.inverse();
+        f.inv_view_proj = inverse(f.view_proj);
         f.camera = eye;
         f.size = size;
         f.pixel_angle = camera.fov / size.y;
@@ -235,7 +250,7 @@ fn mirrored(f: &FrameUniform) -> FrameUniform {
     let view_proj = f.view_proj * flip;
     FrameUniform {
         view_proj,
-        inv_view_proj: view_proj.inverse(),
+        inv_view_proj: inverse(view_proj),
         view_proj_steady: f.view_proj_steady * flip,
         prev_view_proj: f.prev_view_proj * flip,
         camera: f.camera * Vec3::new(1.0, -1.0, 1.0),

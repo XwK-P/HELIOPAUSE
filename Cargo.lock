@@ -2485,7 +2485,6 @@ name = "helio-render-plume"
 version = "0.1.0"
 dependencies = [
  "helio-packets",
- "libm",
 ]
 
 [[package]]
@@ -2528,7 +2527,6 @@ dependencies = [
  "helio-core",
  "helio-packets",
  "helio-render",
- "helio-render-plume",
  "helio-seen",
  "helio-shape",
  "png",

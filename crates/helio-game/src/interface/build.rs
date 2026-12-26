@@ -46,6 +46,10 @@ pub enum Group {
     Preparing,
 }
 
+/// The row that holds the caption, and how high it sits: over the switch, or at the foot of a take.
+#[derive(Component)]
+pub struct CaptionRow;
+pub const CAPTION_HEIGHTS: [f32; 2] = [286.0, 76.0];
 #[derive(Component)]
 pub struct Guard;
 #[derive(Component)]
@@ -58,7 +62,7 @@ pub struct Slit;
 pub struct StripImage(pub Handle<Image>);
 
 /// Size of the strip in points, and how many pixels each has.
-pub const STRIP: [f32; 2] = [560.0, 104.0];
+pub const STRIP: [f32; 2] = [480.0, 92.0];
 pub const STRIP_PIXELS: f32 = 2.0;
 /// The switch plate and the guard over it.
 pub const PLATE: [f32; 2] = [84.0, 112.0];
@@ -123,7 +127,8 @@ fn slit(commands: &mut Commands) {
 fn caption(commands: &mut Commands, fonts: &Fonts) {
     let words = Node { padding: UiRect::axes(px(22), px(12)), align_items: AlignItems::Center, row_gap: px(2), ..column(2.0) };
     commands.spawn((
-        Node { width: percent(100), justify_content: JustifyContent::Center, ..at(px(0), auto(), auto(), px(286)) },
+        CaptionRow,
+        Node { width: percent(100), justify_content: JustifyContent::Center, ..at(px(0), auto(), auto(), px(CAPTION_HEIGHTS[0])) },
         children![(
             Group::Caption,
             words,
@@ -199,7 +204,8 @@ fn strip(commands: &mut Commands, fonts: &Fonts, images: &mut Assets<Image>) {
         padding: UiRect::all(px(18)),
         row_gap: px(6),
         border_radius: BorderRadius::all(px(4)),
-        ..at(px(38), auto(), auto(), px(38))
+        // The cloud leaves to the right in every close view, so this corner hides the least.
+        ..at(auto(), px(38), auto(), px(38))
     }
     .stacked();
     let head = Node { justify_content: JustifyContent::SpaceBetween, align_items: AlignItems::Baseline, ..default() };
@@ -218,15 +224,15 @@ fn strip(commands: &mut Commands, fonts: &Fonts, images: &mut Assets<Image>) {
     });
 }
 
-/// Words under each other, on the right.
-fn list(place: Node) -> Node {
-    Node { row_gap: px(7), align_items: AlignItems::FlexEnd, padding: UiRect::axes(px(18), px(16)), border_radius: BorderRadius::all(px(4)), ..place }.stacked()
+/// Words under each other.
+fn list(align_items: AlignItems, place: Node) -> Node {
+    Node { row_gap: px(7), align_items, padding: UiRect::axes(px(18), px(16)), border_radius: BorderRadius::all(px(4)), ..place }.stacked()
 }
 
 fn cameras(commands: &mut Commands, fonts: &Fonts) {
-    commands.spawn((Group::Choices, list(at(auto(), px(38), auto(), px(38))), BackgroundColor(BACKING))).with_children(|p| {
+    commands.spawn((Group::Choices, list(AlignItems::FlexStart, at(px(38), auto(), auto(), px(38))), BackgroundColor(BACKING))).with_children(|p| {
         for (i, shot) in SHOTS.iter().enumerate() {
-            p.spawn((Press::Shot(i), fonts.text(&format!("{}   {}", shot.name, i + 1), 19.0, QUIET)));
+            p.spawn((Press::Shot(i), fonts.text(&format!("{}   {}", i + 1, shot.name), 19.0, QUIET)));
         }
         p.spawn((Node { margin: UiRect::top(px(8)), ..default() }, fonts.text("drag to look, W A S D to walk, wheel to zoom", 15.0, 0.5)));
     });
@@ -236,7 +242,7 @@ fn choices(commands: &mut Commands, fonts: &Fonts) {
     let choice = |press, text: &str| (press, fonts.text(text, 19.0, QUIET));
     commands.spawn((
         Group::Choices,
-        list(at(auto(), px(38), px(88), auto())),
+        list(AlignItems::FlexEnd, at(auto(), px(38), px(88), auto())),
         BackgroundColor(BACKING),
         children![
             choice(Press::Take, "Play the take   T"),

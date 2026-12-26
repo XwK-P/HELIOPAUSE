@@ -1,7 +1,7 @@
 // The night sky, candela per square meter.
 //!include noise
 
-// Stars by brightness as the real sky has them: about 9,000 down to magnitude 6.5, and four times
+// Stars by brightness as the real sky has them: about 9,000 down to magnitude 6.5, and five times
 // as many for every magnitude and a half fainter. Places are random.
 const STAR_FAINTEST: f32 = 6.4e-9;      // lux from a star of magnitude 6.5
 const STAR_CELLS: f32 = 80.0;           // cells across half a face of the cube around the camera
@@ -38,11 +38,11 @@ fn sky_luminance(dir: vec3f) -> vec3f {
     let up = max(dir.y, 0.0);
     // Air glows faintly everywhere, more along the long path near the horizon.
     var c = vec3f(0.00017, 0.00021, 0.00024) * (1.0 + 2.6 * exp(-up * 7.0));
-    if dir.y <= 0.0 { return c; }
+    if dir.y <= 0.0 { return c * frame.night; }
     if frame.exposure > 0.0025 {
         let clear = 1.0 - exp(-up * 9.0);
         c += stars(dir) * clear;
         if frame.exposure > 0.125 { c += milky_way(dir) * clear; }
     }
-    return c;
+    return c * frame.night;
 }

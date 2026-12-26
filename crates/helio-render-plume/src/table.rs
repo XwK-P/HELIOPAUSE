@@ -14,10 +14,6 @@ pub const PIECES: usize = 8;
 
 /// Mean temperature of exhaust mixed with air and burning in it, by exhaust share in tenths, K (PRP-M22).
 const MIXED: [f64; 11] = [288.0, 999.0, 1536.0, 1938.0, 2195.0, 2330.0, 2363.0, 2396.0, 2435.0, 2396.0, 2278.0];
-/// Gas that the jet brings to rest on the deflector: temperature, K, and pressure, atm (PRP-M21).
-const AT_REST: (f64, f64) = (2770.0, 3.0);
-/// Depth of that gas, m.
-const REST_DEPTH: f64 = 0.06;
 /// Below this share of rated pressure the nozzle no longer runs supersonic and a slow flame comes out.
 const SLOW_FLAME: f64 = 0.14;
 /// A smoky flame gives off heat fast and burns this much colder, K, with this many times the soot. The two
@@ -28,7 +24,6 @@ const SMOKY_THICKER: f64 = 6.0;
 /// its chemistry to keep up, so it heats and cools a little more than it did in the nozzle.
 const FROZEN_GAMMA: f64 = 1.20;
 const AIR_GAS_CONSTANT: f64 = 287.0;
-const ATMOSPHERE: f64 = 101_325.0;
 
 pub struct JetTable {
     /// Emission as Rec. 709 (cd/m² per meter) and extinction (per meter), distance fastest, then radius, then level.
@@ -134,7 +129,6 @@ struct Field {
     soot: f64,
     /// Below half pressure the mixture runs rich, and the gas is this much colder, K.
     cooler: f64,
-    length: f64,
 }
 
 impl Field {
@@ -146,7 +140,7 @@ impl Field {
         let jet = Plume { separation_radius: jet.exit_radius * (0.55 + 0.45 * hold), ..jet };
         let smoky = ((0.5 - chamber) / 0.4).clamp(0.0, 1.0);
         let soot = soot_share(chamber) * (1.0 + (SMOKY_THICKER - 1.0) * smoky);
-        Field { slices: march(&jet, length, ALONG, Wear::JET), jet, soot, cooler: (330.0 + SMOKY_COLDER) * smoky, length }
+        Field { slices: march(&jet, length, ALONG, Wear::JET), jet, soot, cooler: (330.0 + SMOKY_COLDER) * smoky }
     }
 
     /// Gas at the middle of table column `i`, `r` from the axis.
@@ -158,11 +152,8 @@ impl Field {
         let layer = 0.004 + 0.042 * s.x;
         let whole = (s.edge - 0.55 * layer).max(0.0);
         let exhaust = (-(((r - whole) / layer).max(0.0)).powi(2)).exp2();
-        let mut temperature = mixed(exhaust, dissociated(core.p / (core.rho * jet.gas_constant)) - self.cooler);
-        let mut pressure = if r < s.edge { core.p } else { jet.ambient_pressure };
-        let stopped = ((s.x - self.length) / REST_DEPTH + 1.0).clamp(0.0, 1.0) * exhaust;
-        temperature += (AT_REST.0 - temperature).max(0.0) * stopped;
-        pressure += (AT_REST.1 * ATMOSPHERE - pressure).max(0.0) * stopped;
+        let temperature = mixed(exhaust, dissociated(core.p / (core.rho * jet.gas_constant)) - self.cooler);
+        let pressure = if r < s.edge { core.p } else { jet.ambient_pressure };
         Parcel { temperature, density: density(exhaust, temperature, pressure, jet.gas_constant), exhaust, soot: self.soot, open: 1.0 }
     }
 }
@@ -170,6 +161,8 @@ impl Field {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const ATMOSPHERE: f64 = 101_325.0;
 
     /// The engine worked in docs/simulation/missions/first-static-firing.md.
     fn rated() -> Plume {
@@ -195,9 +188,7 @@ mod tests {
     #[test]
     fn the_free_jet_gives_the_light_the_simulation_expects() {
         let t = JetTable::new(&rated(), 4.32, 1.0);
-        // The last piece holds the gas at rest on the deflector, so it is left out.
-        let first = candela(&t.pieces[14]) - candela(&std::array::from_fn(|k| if k < PIECES - 1 { [0.0; 3] } else { t.pieces[14][k] }));
-        let light = first * PIECES as f64 / (PIECES - 1) as f64;
+        let light = candela(&t.pieces[14]);
         assert!((5_500.0..8_300.0).contains(&light), "{light}");
     }
 

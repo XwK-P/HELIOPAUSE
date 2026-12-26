@@ -19,7 +19,7 @@ impl Plugin for InterfacePlugin {
         app.init_resource::<style::Fonts>().add_systems(Startup, build::build);
         app.add_systems(
             Update,
-            (scale, update::visibility, update::texts, update::switch, update::strip, update::veil, update::cameras, card::show).after(DeskSystems),
+            (scale, update::visibility, update::caption_height, update::texts, update::switch, update::strip, update::veil, update::cameras, card::show).after(DeskSystems),
         );
     }
 }

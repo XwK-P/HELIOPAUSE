@@ -44,21 +44,17 @@ struct Frame {
     igniter: f32,
     sky_light: vec3f,            // illuminance from the night sky, lux
     haze: f32,                   // scattering of the clear night air, 1/m
-    moon_direction: vec3f,       // toward the moon
-    wetness: f32,                // 0 dry, 1 after long deluge
-    moon_light: vec3f,           // lux
-    mirror: f32,                 // 1 while drawing the reflected view
     wind: vec3f,
-    deluge: f32,                 // water flow over rated
+    mirror: f32,                 // 1 while drawing the reflected view
     nozzle: vec3f,               // center of the nozzle exit
     nozzle_radius: f32,
     impact: vec3f,               // where the jet meets the deflector
-    lazy: f32,                   // slow yellow flame at start and shutdown, 0 to 1
-    fog_color: vec3f,
-    fire_dial: f32,              // light of the exhaust over what the simulation expects
+    lazy: f32,                   // leftover alcohol burning after the last flow, over the most there is
     bucket_exit: vec3f,          // center of the opening the turned exhaust leaves through
     pixel_angle: f32,            // angle one pixel covers, radians
-    spare: vec3f,
+    floodlights: f32,            // the stand's own lamps, 0 to 1
+    night: f32,                  // the sky's light, 1, or 0 for a check in the dark
+    fire_dial: f32,              // light of the exhaust over what the simulation expects
     local_eye: f32,              // how far each part of the eye adapts by itself, 0 for a camera
     emitters: array<Emitter, 10>,
     lamps: array<Lamp, 8>,
@@ -76,9 +72,14 @@ fn world_from_depth(uv: vec2f, d: f32) -> vec3f {
     return p.xyz / p.w;
 }
 
+// Depth 0 lies at infinity, where the camera's own place drops out. Taking the difference to a point close by
+// instead would lose whole pixels to rounding a kilometer from the origin.
 fn view_ray(uv: vec2f) -> vec3f {
-    return normalize(world_from_depth(uv, 0.5) - frame.camera);
+    return normalize((frame.inv_view_proj * vec4f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, 0.0, 1.0)).xyz);
 }
+
+// Share of light that clear air lets through over this many meters (PRP-M22).
+fn through_air(distance: f32) -> f32 { return exp(-frame.haze * distance); }
 
 // Four independent values in 0..1 per pixel, different each frame.
 fn pixel_noise(pixel: vec2u) -> vec4f {

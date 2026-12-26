@@ -140,7 +140,7 @@ fn scatter(half_id: vec3u, color: u32) {
     let thin = 1.0 - smoothstep(0.02, 0.14, here.w);
     // The wet ground takes most of what falls on it.
     let leak = LEAK * thin + select(0.0, 0.35 / y.y, id.y == 0u);
-    let sky = 2.0 * (frame.sky_light + frame.moon_light);
+    let sky = 2.0 * frame.sky_light;
     let source = textureLoad(direct, id, 0).rgb / max(frame.exposure, 1e-9) * here.w + sky * LEAK * thin;
     let value = (sum + source) / (total + leak + here.w * SWALLOWED);
     spread[i] = vec4f(max(mix(here.rgb, value, 1.6), vec3f(0.0)), here.w);

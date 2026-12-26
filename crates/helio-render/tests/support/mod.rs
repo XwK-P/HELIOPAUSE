@@ -49,6 +49,30 @@ pub fn read_buffer(gpu: &Gpu, copy: impl FnOnce(&mut CommandEncoder, &Buffer), s
     buffer.get_mapped_range(..).expect("readable").to_vec()
 }
 
+/// The exhaust of the engine worked in docs/simulation/missions/first-static-firing.md.
+pub fn rated() -> Plume {
+    Plume {
+        exit_radius: 0.240,
+        separation_radius: 0.240,
+        exit_pressure: 0.767 * 101_325.0,
+        exit_temperature: 2196.0,
+        exit_mach: 2.51,
+        gamma: 1.171,
+        gas_constant: 345.0,
+        ambient_pressure: 101_325.0,
+        ..Default::default()
+    }
+}
+
+/// Every pixel of an 8-bit picture.
+pub fn read_rgba(gpu: &Gpu, texture: &Texture) -> Vec<[u8; 4]> {
+    let size = texture.size();
+    let row = (size.width * 4).next_multiple_of(COPY_BYTES_PER_ROW_ALIGNMENT);
+    let layout = TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(row), rows_per_image: Some(size.height) };
+    let bytes = read_buffer(gpu, |encoder, buffer| encoder.copy_texture_to_buffer(texture.as_image_copy(), TexelCopyBufferInfo { buffer, layout }, size), u64::from(row * size.height));
+    bytes.chunks_exact(row as usize).flat_map(|line| line[..size.width as usize * 4].as_chunks::<4>().0.to_vec()).collect()
+}
+
 /// The finest level of one of the solver's buffers.
 pub fn read_numbers(gpu: &Gpu, from: &Buffer, cells: [u32; 3]) -> Vec<f32> {
     let size = u64::from(cells.iter().product::<u32>()) * 4;

@@ -22,9 +22,9 @@ fn squeeze(color: vec3f) -> vec3f {
 }
 fn release(c: vec3f) -> vec3f { return c * SQUEEZE_FROM / max(1.0 - max(c.r, max(c.g, c.b)), 1e-3); }
 
-// Where this pixel's content was in the last frame.
+// Where this pixel's content was in the last frame. What was drawn this time is shifted by the jitter.
 fn previous_uv(uv: vec2f, depth: f32) -> vec2f {
-    let clip = vec4f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, max(depth, 1e-7), 1.0);
+    let clip = vec4f(vec2f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0) + frame.jitter, max(depth, 1e-7), 1.0);
     let w = frame.inv_view_proj * clip;
     let q = frame.prev_view_proj * vec4f(w.xyz / w.w, 1.0);
     return vec2f(q.x / q.w, -q.y / q.w) * 0.5 + 0.5;
@@ -51,6 +51,9 @@ fn history_at(uv: vec2f) -> vec3f {
     let total = w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y;
     return max(s / total, vec3f(0.0));
 }
+
+const STILL_RANGE: f32 = 3.0;     // standard deviations
+const STILL_TRUST: f32 = 0.75;
 
 @fragment
 fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
@@ -85,11 +88,13 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let known = frame.prev_exposure > 0.0 && all(before > vec2f(0.0)) && all(before < vec2f(1.0));
     if !known { return vec4f(release(from_ycocg(now)), 1.0); }
     let old = to_ycocg(squeeze(history_at(before) * (frame.exposure / frame.prev_exposure)));
-    // Pull the old color toward the range its neighborhood shows now.
-    let offset = (old - mean) / max(spread * 1.6, vec3f(2e-4 / SQUEEZE_FROM));
-    let far = max(1.0, max(abs(offset.x), max(abs(offset.y), abs(offset.z))));
-    let kept = mean + (old - mean) / far;
     let moved = length((before - in.uv) * frame.size);
+    let moving = clamp(moved * 4.0, 0.0, 1.0);
+    // Pull the old color toward the range its neighborhood shows now. Where nothing moves the range is wider and
+    // the pull is slower: a wire or a bulb smaller than a pixel is missed by some frames, and would blink.
+    let offset = (old - mean) / max(spread * mix(STILL_RANGE, 1.6, moving), vec3f(2e-4 / SQUEEZE_FROM));
+    let far = max(1.0, max(abs(offset.x), max(abs(offset.y), abs(offset.z))));
+    let kept = mix(mean + (old - mean) / far, old, STILL_TRUST * (1.0 - moving));
     let blend = mix(0.07, 0.16, clamp(moved * 0.25, 0.0, 1.0));
     return vec4f(max(release(from_ycocg(mix(kept, now, blend))), vec3f(0.0)), 1.0);
 }

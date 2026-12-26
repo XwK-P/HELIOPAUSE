@@ -56,7 +56,9 @@ impl PlumePass {
     pub fn light(&self, frame: &FrameUniform, chamber: f32, emitters: &mut [EmitterUniform]) {
         let at = (pressure_level(f64::from(chamber)) * LEVELS as f64 - 0.5).clamp(0.0, LEVELS as f64 - 1.001);
         let (low, blend) = (at as usize, at.fract());
+        // The same fade as in shaders/plume.wgsl.
         let fade = (pressure_level(f64::from(chamber)) / 0.16).clamp(0.0, 1.0);
+        let fade = fade * fade * (3.0 - 2.0 * fade);
         for (i, e) in emitters.iter_mut().enumerate() {
             e.intensity = if i < PIECES {
                 let mix = |k: usize| self.pieces[low][i][k] * (1.0 - blend) + self.pieces[low + 1][i][k] * blend;
@@ -81,9 +83,10 @@ const LAZY_PIECES: usize = 3;
 const LAZY_LIGHT: f32 = 9700.0;
 
 /// Candela from the patch where the jet strikes the deflector: `strike` in shaders/plume.wgsl summed up.
-/// The jet no longer reaches the plate at speed below a fifth of rated pressure.
+/// The jet no longer reaches the plate at speed below a fifth of rated pressure (light_strike_cd in
+/// docs/simulation/reference/first-static-firing.csv).
 fn strike_light(chamber: f32) -> Vec3 {
-    Vec3::new(2.05, 0.74, 0.06) * (4400.0 * FIRE_DIAL * chamber * ((chamber - 0.15) / 0.2).clamp(0.0, 1.0))
+    Vec3::new(2.05, 0.74, 0.06) * (4400.0 * FIRE_DIAL * chamber * ((chamber - 0.14) / 0.06).clamp(0.0, 1.0))
 }
 
 fn upload(gpu: &Gpu, jet: &JetTable) -> TextureView {

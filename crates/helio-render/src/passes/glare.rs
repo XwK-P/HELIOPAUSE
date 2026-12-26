@@ -45,7 +45,7 @@ impl GlarePass {
         GlarePass {
             down: gpu.fullscreen(&module, "glare_down_fs", &[frame_layout, &one], HDR, None),
             up: gpu.fullscreen(&module, "glare_up_fs", &[frame_layout, &two], HDR, None),
-            settle: gpu.fullscreen(&module, "glare_settle_fs", &[frame_layout, &one], HDR, Some(BlendState::ALPHA_BLENDING)),
+            settle: gpu.fullscreen(&module, "glare_settle_fs", &[frame_layout, &one], HDR, Some(BlendState::PREMULTIPLIED_ALPHA_BLENDING)),
             one,
             two,
         }

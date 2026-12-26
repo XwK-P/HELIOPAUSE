@@ -4,7 +4,7 @@ use glam::Vec3;
 use helio_shape::Mesh;
 
 /// Smaller triangles (bolts, wires) hardly change bounced light and are left out.
-const SMALLEST: f32 = 5e-3;
+const SMALLEST: f32 = 2.5e-3;
 const LEAF: usize = 4;
 
 struct Triangle {

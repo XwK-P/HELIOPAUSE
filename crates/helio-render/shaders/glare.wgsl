@@ -20,8 +20,13 @@ fn halved(uv: vec2f) -> vec3f {
 fn glare_down_fs(in: Fullscreen) -> @location(0) vec4f { return vec4f(halved(in.uv), 1.0); }
 
 // Blended over what is there, so that a speck that falls between pixels in one frame doesn't make the veil flicker.
+// What is there was stored at the last frame's exposure, and counts for nothing after a cut.
 @fragment
-fn glare_settle_fs(in: Fullscreen) -> @location(0) vec4f { return vec4f(halved(in.uv), 0.2); }
+fn glare_settle_fs(in: Fullscreen) -> @location(0) vec4f {
+    let kept = select(0.0, 0.8, frame.prev_exposure > 0.0);
+    let scale = min(frame.exposure / max(frame.prev_exposure, 1e-12), 1.25);
+    return vec4f(halved(in.uv) * (1.0 - kept), 1.0 - kept * scale);
+}
 
 @group(1) @binding(1) var wider: texture_2d<f32>;
 

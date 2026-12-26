@@ -5,6 +5,7 @@
 //! weighted by how bright each light is now.
 
 use glam::Vec3;
+use helio_shape::MaterialId;
 use wgpu::*;
 
 use crate::frame::{EmitterUniform, LampUniform, MAX_EMITTERS};
@@ -90,7 +91,7 @@ fn kept(scene: &Scene) -> Vec<[Sent; LIGHTS]> {
     }
     bytemuck::bytes_of(&scene.emitters).hash(&mut hash);
     bytemuck::cast_slice::<_, u8>(&scene.lamps).hash(&mut hash);
-    (POINTS, RAYS, LIGHTS).hash(&mut hash);
+    (POINTS, RAYS, LIGHTS, REFLECTANCES.map(|(_, share)| share.to_bits())).hash(&mut hash);
     let path = std::path::Path::new(&folder).join(format!("bounce-{:016x}", hash.finish()));
     if let Ok(bytes) = std::fs::read(&path)
         && bytes.len() == POINTS * size_of::<[Sent; LIGHTS]>()
@@ -172,13 +173,63 @@ fn illuminance(tracer: &Tracer, scene: &Scene, light: usize, p: Vec3, n: Vec3) -
         .lamps
         .iter()
         .map(|l| {
+            // The beam's edge as `lamp_beam` in shaders/light.wgsl draws it.
             let inside = (p - l.position).normalize_or(Vec3::Y).dot(l.direction);
-            if inside < l.cos_outer { 0.0 } else { l.intensity.max_element() * from_point(l.position + l.direction * 0.4, 0.1) }
+            let t = ((inside - l.cos_outer) / (l.cos_inner - l.cos_outer)).clamp(0.0, 1.0);
+            let edge = t * t * (3.0 - 2.0 * t);
+            if t <= 0.0 { 0.0 } else { l.intensity.max_element() * edge * edge * from_point(l.position + l.direction * 0.4, 0.1) }
         })
         .sum()
 }
 
-/// Share of light a material sends back, on average over its texture.
+/// Share of light a material sends back, on average over its texture (shaders/materials.wgsl) where the fire's
+/// light falls on it: the slab by the trench is wet and scorched.
+const REFLECTANCES: [(MaterialId, f32); 31] = [
+    (MaterialId::Concrete, 0.15),
+    (MaterialId::Ground, 0.16),
+    (MaterialId::PaintedSteel, 0.22),
+    (MaterialId::BareSteel, 0.36),
+    (MaterialId::RustySteel, 0.10),
+    (MaterialId::NickelAlloy, 0.42),
+    (MaterialId::FrostedAluminum, 0.65),
+    (MaterialId::Copper, 0.35),
+    (MaterialId::Rubber, 0.03),
+    (MaterialId::LampGlass, 0.10),
+    (MaterialId::Grating, 0.30),
+    (MaterialId::SafetyPaint, 0.21),
+    (MaterialId::Stencil, 0.42),
+    (MaterialId::Apron, 0.07),
+    (MaterialId::WhitePaint, 0.42),
+    (MaterialId::RedPaint, 0.09),
+    (MaterialId::OlivePaint, 0.10),
+    (MaterialId::ScorchedSteel, 0.07),
+    (MaterialId::Galvanized, 0.33),
+    (MaterialId::RedMarker, 0.10),
+    (MaterialId::AmberMarker, 0.10),
+    (MaterialId::Window, 0.10),
+    (MaterialId::DarkGlass, 0.02),
+    (MaterialId::Rock, 0.18),
+    (MaterialId::Foliage, 0.09),
+    (MaterialId::Wood, 0.14),
+    (MaterialId::Hill, 0.09),
+    (MaterialId::GaugeFace, 0.50),
+    (MaterialId::Primer, 0.08),
+    (MaterialId::FadedRed, 0.09),
+    (MaterialId::LitEnamel, 0.50),
+];
+
 fn reflectance(material: u32) -> f32 {
-    [0.24, 0.13, 0.32, 0.45, 0.13, 0.45, 0.75, 0.5, 0.04, 0.5, 0.25, 0.3, 0.5].get(material as usize).copied().unwrap_or(0.25)
+    REFLECTANCES[material as usize].1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_material_has_its_own_reflectance() {
+        for (i, (material, share)) in REFLECTANCES.into_iter().enumerate() {
+            assert!(material as usize == i && (0.0..1.0).contains(&share), "{material:?}");
+        }
+    }
 }
