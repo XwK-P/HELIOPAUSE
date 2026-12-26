@@ -123,6 +123,18 @@ impl Program {
         self.read(line)
     }
 
+    /// Closes its input. Its exit code, or nothing if it goes on or a signal ended it.
+    pub fn end(mut self) -> Option<i32> {
+        drop(self.input.take());
+        for _ in 0..200 {
+            std::thread::sleep(Duration::from_millis(50));
+            if let Ok(Some(ended)) = self.child.try_wait() {
+                return ended.code();
+            }
+        }
+        None
+    }
+
     fn read(&mut self, what: &str) -> Value {
         let line = self.lines.recv_timeout(PATIENCE).unwrap_or_else(|e| panic!("no answer to {what}: {e}"));
         serde_json::from_str(&line).unwrap_or_else(|e| panic!("{what} was answered with something that isn't JSON, {e}: {line}"))

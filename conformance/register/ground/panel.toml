@@ -29,18 +29,18 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The document says a gauge gives the values of the view. One that stands under the name of another gives them to the wrong channel, so none may. Four text sizes, with the guards down and up."
+note     = "The document says a gauge gives the values of the view. One that stands under the name of another gives them to the wrong channel, so none may. Two sets of channels and five text sizes, with the guards down and up, on 1920 x 1080, the only size of the first panel that is tested."
 
 [[check]]
 id       = "CON-20"
-quantity = "gauges that look the same past an end of the scale and at it"
+quantity = "gauges that don't tell a value past an end of the scale from one on it, or show the wrong end"
 expected = 0
 within   = 0
 unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The document says the drawing differs, so no gauge may look the same."
+note     = "The document says the drawing differs, so no gauge may look the same at an end and past it. What is added then says so, and doesn't show while the value is on the scale."
 
 [[check]]
 id       = "CON-20"
@@ -88,14 +88,14 @@ note     = "The document says the lever shows the ordered position and a view mo
 
 [[check]]
 id       = "CON-21"
-quantity = "wrong requests to the first panel that get no error or change something"
+quantity = "wrong requests to the first panel that get no error or change something, and other ends than exit code 0"
 expected = 0
 within   = 0
 unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The document says only a throw sends a command and only a view moves a needle or a lever. A request that is neither, and no other input, may do nothing."
+note     = "The document says only a throw sends a command and only a view moves a needle or a lever. A request that is neither, and no other input, may do nothing. When its input ends, the panel ends as README.md of conformance/ground says."
 
 [[check]]
 id       = "CON-22"
@@ -106,22 +106,22 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The document says exactly the same, so none may differ. One panel gets 10,000 inputs and views, and three with other text sizes get 500 each."
+note     = "The document says exactly the same, so none may differ. One panel gets 10,000 inputs and views, and three with other text sizes get 500 each, two of them with other channels."
 
 [[check]]
 id       = "CON-22"
-quantity = "times that a guard or the focus of the first panel moved and the drawing stayed the same"
+quantity = "answers in which the first panel doesn't draw the focus and every guard where and as they are"
 expected = 0
 within   = 0
 unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The document says the drawing follows from which guards are up and where the focus is, so it changes with both."
+note     = "The document says the drawing follows from which guards are up and where the focus is, so it shows both as they are."
 
 [[check]]
 id       = "IFC-07"
-quantity = "smallest capital on the first panel at four text sizes"
+quantity = "smallest capital on the first panel at five text sizes"
 at_least = 9
 unit     = "px"
 source   = "docs/direction/30, acceptance checks"
@@ -151,6 +151,16 @@ state    = "target"
 note     = "The document says text scales, so every name grows from each text size to the next, and every number, unit and figure from the default size on. Below it they may already be at 9 px. A text that isn't there can't be read either."
 
 [[check]]
+id       = "IFC-07"
+quantity = "least growth of lettering on the first panel, as a share of that of the text size"
+at_least = 90
+unit     = "%"
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says text scales with the setting to twice the default. So at one and a half and two times the default, capitals are larger by the same factor. A tenth less than that growth leaves room for sizes in whole pixels."
+
+[[check]]
 id       = "IFC-08"
 quantity = "smallest side of a control on the first panel"
 at_least = 28
@@ -168,7 +178,17 @@ unit     = ""
 source   = "docs/direction/30, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The document says a guard and its switch are separate targets, so none may share a place. One that is not wholly on the panel is no target at all. Section 8 says a target grows with the setting, which counts from the default size on. Four text sizes, with the guards down and up."
+note     = "The document says a guard and its switch are separate targets, so none may share a place. One that is not wholly on the panel is no target at all. Section 8 says a target grows with the setting, which counts from the default size on. Two sets of channels and five text sizes, with the guards down and up."
+
+[[check]]
+id       = "IFC-08"
+quantity = "least growth of a control on the first panel, as a share of that of the text size"
+at_least = 90
+unit     = "%"
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Section 8 says a target grows with the setting. So at one and a half and two times the default size, both of its sides are larger by the same factor. A tenth less than that growth leaves room for sizes in whole pixels."
 
 [[check]]
 id       = "IFC-09"

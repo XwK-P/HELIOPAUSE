@@ -56,6 +56,9 @@ pub struct Rect {
     pub height: f64,
 }
 
+/// How much of a pixel two places may share and still count as apart, because left and width often are 32-bit numbers.
+const SLACK: f64 = 0.01;
+
 impl Rect {
     pub fn middle(self) -> [f64; 2] {
         [self.left + self.width / 2.0, self.top + self.height / 2.0]
@@ -63,15 +66,27 @@ impl Rect {
 
     /// Whether it lies wholly on a panel of this size.
     pub fn lies_on(self, size: [u32; 2]) -> bool {
-        // not a limit: whether it is on the panel at all
-        self.left >= 0.0 && self.top >= 0.0 && self.left + self.width <= f64::from(size[0]) && self.top + self.height <= f64::from(size[1])
+        Rect { left: 0.0, top: 0.0, width: f64::from(size[0]), height: f64::from(size[1]) }.contains(self)
+    }
+
+    /// Whether the other one lies wholly on it.
+    pub fn contains(self, other: Rect) -> bool {
+        // not a limit: whether it holds the other one from left to right
+        let across = other.left >= self.left - SLACK && other.left + other.width <= self.left + self.width + SLACK;
+        // not a limit: the same from top to bottom
+        across && other.top >= self.top - SLACK && other.top + other.height <= self.top + self.height + SLACK
     }
 
     pub fn overlaps(self, other: Rect) -> bool {
         // not a limit: whether two places on the screen share a pixel
-        let apart = self.left + self.width <= other.left || other.left + other.width <= self.left;
+        let apart = self.left + self.width <= other.left + SLACK || other.left + other.width <= self.left + SLACK;
         // not a limit: the same from top to bottom
-        !(apart || self.top + self.height <= other.top || other.top + other.height <= self.top)
+        !(apart || self.top + self.height <= other.top + SLACK || other.top + other.height <= self.top + SLACK)
+    }
+
+    /// Whether both are the same place.
+    pub fn is(self, other: Rect) -> bool {
+        self.contains(other) && other.contains(self)
     }
 
     /// How far it is from a point, 0 if the point lies on it.
@@ -115,11 +130,7 @@ pub struct Shown {
 
 impl Shown {
     fn read(answer: &Value) -> Shown {
-        let rect = |of: &Value| {
-            let [left, top, width, height] = numbers(&of["rect"]);
-            Rect { left, top, width, height }
-        };
-        let control = |c: &Value| Control { address: text(c, "address").into(), part: text(c, "part").into(), up: c["up"].as_bool(), rect: rect(c) };
+        let control = |c: &Value| Control { address: text(c, "address").into(), part: text(c, "part").into(), up: c["up"].as_bool(), rect: place(c) };
         let command = |c: &Value| Command { address: text(c, "address").into(), to: c["to"].as_bool().expect("a command says where to") };
         let focus = answer.get("focus").expect("the answer says where the focus is");
         Shown {
@@ -154,19 +165,72 @@ impl Shown {
     }
 
     pub fn lettering(&self) -> Vec<Lettering> {
-        let read = |m: &Value| {
-            let [left, top, width, height] = numbers(&m["rect"]);
-            let rect = Rect { left, top, width, height };
-            Lettering { of: m["of"].clone(), is_figure: m["kind"] == "figure", words: text(m, "text").into(), rect, capital: number(m, "capital") }
+        let read = |m: &Value| Lettering {
+            of: m["of"].clone(),
+            is_figure: m["kind"] == "figure",
+            words: text(m, "text").into(),
+            rect: place(m),
+            capital: number(m, "capital"),
         };
         self.marks.iter().filter(|m| m["kind"] == "text" || m["kind"] == "figure").map(read).collect()
     }
 
-    /// Whether these words are written on a channel's gauge or switch, perhaps broken into several pieces.
+    /// Whether these words are written on a channel's gauge or switch, perhaps broken into several pieces that follow each other
+    /// to the right or down.
     pub fn says(&self, address: &str, words: &str) -> bool {
-        let pieces: Vec<String> = self.lettering().into_iter().filter(|l| l.of == address && !l.is_figure).map(|l| l.words).collect();
-        pieces.join(" ").contains(words)
+        let pieces: Vec<Lettering> = self.lettering().into_iter().filter(|l| l.of == address && !l.is_figure).collect();
+        let follows = |pair: &[Lettering]| {
+            let [before, after] = [pair[0].rect, pair[1].rect];
+            let down = after.top >= before.top + before.height - SLACK; // not a limit: whether it is in a line below
+            down || after.left >= before.left + before.width - SLACK // not a limit: whether it is to the right
+        };
+        let reads = |run: &[Lettering]| run.iter().map(|l| l.words.as_str()).collect::<Vec<_>>().join(" ").contains(words) && run.windows(2).all(follows);
+        (0..pieces.len()).any(|from| (from..pieces.len()).any(|to| reads(&pieces[from..=to])))
     }
+
+    /// Whether the drawing shows the focus where it is, and each guard where and as it is.
+    pub fn shows_its_state(&self) -> bool {
+        let drawn = |kind: &str| self.marks.iter().filter(|m| m["kind"] == *kind).collect::<Vec<&Value>>();
+        let shows_focus = match (&self.focus, &drawn("focus")[..]) {
+            (None, []) => true,
+            // It is around this control and no other one.
+            (Some((address, part)), [mark]) => {
+                mark["of"] == **address && self.controls.iter().all(|c| place(mark).contains(c.rect) == ((&c.address, &c.part) == (address, part)))
+            }
+            _ => false,
+        };
+        let (guards, marks) = (self.controls.iter().filter(|c| c.part == "guard"), drawn("guard"));
+        let is_shown = |g: &Control| marks.iter().filter(|m| m["of"] == *g.address && m["up"].as_bool() == g.up && place(m).is(g.rect)).count() == 1;
+        shows_focus && guards.clone().count() == marks.len() && guards.into_iter().all(is_shown)
+    }
+
+    /// Lines, lettering, guards and brackets that something drawn later hides. A mark of a kind that README.md doesn't know hides
+    /// what is under its `rect`.
+    pub fn hidden(&self) -> usize {
+        let is_known = |m: &Value| KNOWN.iter().any(|kind| m["kind"] == **kind);
+        let area = |m: &Value| if m["line"].is_null() { place(m) } else { around(numbers(&m["line"])) };
+        let mut hidden = 0;
+        for (n, cover) in self.marks.iter().enumerate().filter(|(_, m)| !is_known(m) && !m["rect"].is_null()) {
+            hidden += self.marks[..n].iter().filter(|m| is_known(m) && area(m).overlaps(place(cover))).count();
+        }
+        hidden
+    }
+}
+
+/// Every kind of mark that README.md describes.
+const KNOWN: [&str; 9] = ["tick", "needle", "plan pointer", "band edge", "lever", "figure", "text", "guard", "focus"];
+
+fn place(of: &Value) -> Rect {
+    let [left, top, width, height] = numbers(&of["rect"]);
+    Rect { left, top, width, height }
+}
+
+/// The smallest rectangle around a line.
+pub fn around([x1, y1, x2, y2]: [f64; 4]) -> Rect {
+    let [mut across, mut down] = [[x1, x2], [y1, y2]];
+    across.sort_by(f64::total_cmp);
+    down.sort_by(f64::total_cmp);
+    Rect { left: across[0], top: down[0], width: across[1] - across[0], height: down[1] - down[0] }
 }
 
 /// A piece of lettering, with its place and the height of its capitals.
@@ -186,9 +250,10 @@ impl Lettering {
         self.words.contains(|c: char| c.is_ascii_digit())
     }
 
-    /// Whether the place it gives is too small for its letters. The narrowest letter is about a third as wide as a capital is high.
+    /// Whether the place it gives is too small for its letters. No type for reading has words narrower than two
+    /// fifths of that for each letter.
     pub fn is_cramped(&self) -> bool {
-        let least = self.capital * self.words.chars().count() as f64 / 4.0;
+        let least = self.capital * self.words.chars().count() as f64 * 0.4;
         self.rect.height < self.capital || self.rect.width < least // not a limit: whether letters of this size can lie there at all
     }
 }
@@ -217,11 +282,13 @@ impl Panel {
         gauges.chain(self.switches.iter().map(|s| (s.address.as_str(), s.name)))
     }
 
-    /// Builds the panel anew in the same program.
+    /// Builds the panel anew in the same program. Every other channel is a switch, as long as there are any.
     pub fn open_again(&mut self, size: [u32; 2], text: f64) -> Shown {
         let gauges = self.gauges.iter().map(|g| json!({"address": g.address, "name": g.name, "unit": g.unit, "scale": g.scale}));
         let switches = self.switches.iter().map(|s| json!({"address": s.address, "name": s.name, "guarded": s.guarded}));
-        let channels: Vec<Value> = gauges.chain(switches).collect();
+        let mut channels: Vec<(usize, Value)> = gauges.enumerate().chain(switches.enumerate()).collect();
+        channels.sort_by_key(|(n, _)| *n);
+        let channels: Vec<Value> = channels.into_iter().map(|(_, channel)| channel).collect();
         self.ask(&json!({"do": "open", "size": size, "text": text, "channels": channels}))
     }
 
@@ -240,6 +307,11 @@ impl Panel {
 
     pub fn click(&mut self, at: [f64; 2]) -> Shown {
         self.ask(&json!({"do": "click", "at": at}))
+    }
+
+    /// Ends the panel's input, and says with which exit code the program ends.
+    pub fn end(self) -> Option<i32> {
+        self.program.end()
     }
 
     /// The answer to any line, right or wrong.

@@ -4,11 +4,11 @@ use std::cmp::Ordering;
 
 use conformance_ground::Dice;
 use conformance_ground::gauge::Dial;
-use conformance_ground::panel::{Gauge, Lettering, Panel, Rect, Shown};
+use conformance_ground::panel::{Gauge, Lettering, Panel, Rect, Shown, around};
 use conformance_ground::program::numbers;
 use conformance_register::{report, smallest};
 
-use super::{SCREEN, TEXTS, gauges, switches, view};
+use super::{SCREEN, everywhere, open, view};
 
 /// Where each channel of a panel is. All of these come with an address.
 pub struct Places {
@@ -52,12 +52,12 @@ impl Places {
     }
 }
 
-/// The smallest rectangle around a line.
-pub fn around([x1, y1, x2, y2]: [f64; 4]) -> Rect {
-    let [mut across, mut down] = [[x1, x2], [y1, y2]];
-    across.sort_by(f64::total_cmp);
-    down.sort_by(f64::total_cmp);
-    Rect { left: across[0], top: down[0], width: across[1] - across[0], height: down[1] - down[0] }
+/// How much sizes grow, as a share in percent of the growth of the text size from its default to this one.
+pub fn growth(default: &[f64], now: &[f64], text: f64) -> Vec<f64> {
+    if default.len() != now.len() {
+        return vec![f64::NAN];
+    }
+    default.iter().zip(now).map(|(default, now)| (now / default - 1.0) / (text - 1.0) * 100.0).collect()
 }
 
 /// How many of these sizes are not larger than before. One that is missing isn't.
@@ -66,16 +66,23 @@ pub fn still(small: &[f64], large: &[f64]) -> usize {
     small.len().abs_diff(large.len()) + small.iter().zip(large).filter(|pair| !grew(pair)).count()
 }
 
-/// Lines that nobody can see, because they leave the panel or are shorter than a pixel.
-fn unseen(shown: &Shown) -> usize {
+/// Lines that nobody can see, because they leave the panel or are shorter than a pixel, a needle because it doesn't get halfway
+/// to the ticks, and anything because something else is drawn over it.
+fn unseen(shown: &Shown, panel: &Panel) -> usize {
     let is_short = |line: Rect| line.width.hypot(line.height) < 1.0; // not a limit: whether it covers a pixel
     let cannot_be_seen = |line: Rect| is_short(line) || !line.lies_on(SCREEN);
-    shown.marks.iter().filter(|m| !m["line"].is_null()).filter(|m| cannot_be_seen(around(numbers(&m["line"])))).count()
+    let lines = shown.marks.iter().filter(|m| !m["line"].is_null()).filter(|m| cannot_be_seen(around(numbers(&m["line"])))).count();
+    let stubs = |g: &Gauge| {
+        let dial = Dial::of(shown, &g.address);
+        shown.lines(&g.address, "needle").into_iter().filter(|&needle| !dial.is_long(needle)).count()
+    };
+    lines + panel.gauges.iter().map(stubs).sum::<usize>() + shown.hidden()
 }
 
-/// Lettering of a channel that stands nearer to another one.
-fn astray(shown: &Shown, places: &Places) -> usize {
-    let strays = |l: &&Lettering| l.of.as_str().is_some_and(|address| !places.is_beside(l.rect, address));
+/// Lettering of a channel that stands nearer to another one. A guard that is up may have left its name behind, so it is enough
+/// to be beside its channel either now or while the guards are `down`.
+fn astray(shown: &Shown, now: &Places, down: &Places) -> usize {
+    let strays = |l: &&Lettering| l.of.as_str().is_some_and(|address| ![now, down].iter().any(|places| places.is_beside(l.rect, address)));
     let all = shown.lettering();
     let astray: Vec<&Lettering> = all.iter().filter(strays).collect();
     if let Some(first) = astray.first() {
@@ -87,15 +94,19 @@ fn astray(shown: &Shown, places: &Places) -> usize {
 #[test]
 fn everything_stands_where_it_belongs() {
     let (mut dice, mut wrong) = (Dice(25), 0);
-    for text in TEXTS {
-        let (mut panel, first) = Panel::open(SCREEN, text, gauges(), switches());
+    for (set, text) in everywhere() {
+        let (mut panel, first) = open(set, text);
         let mut shown = vec![first];
-        shown.extend((0..10).map(|_| panel.view(&view(&mut dice))));
-        let last = panel.view(&view(&mut dice));
+        for _ in 0..5 {
+            let view = view(&mut dice, &panel);
+            shown.push(panel.view(&view));
+        }
+        let last = panel.step();
         shown.push(panel.lift(last));
+        let down = Places::of(&shown[0], &panel);
         for now in &shown {
             let places = Places::of(now, &panel);
-            wrong += unseen(now) + astray(now, &places) + places.covered();
+            wrong += unseen(now, &panel) + astray(now, &places, &down) + places.covered();
         }
     }
     report("CON-20", "names, units, dials and lines on the first panel that stand beside another channel, lie over a dial or can't be seen", wrong as f64);

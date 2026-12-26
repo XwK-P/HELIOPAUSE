@@ -1,11 +1,11 @@
-//! IFC-07: lettering on the first panel at four text sizes.
+//! IFC-07: lettering on the first panel at every text size.
 
 use conformance_ground::Dice;
 use conformance_ground::panel::{Lettering, Panel, Reading, Shown, View, shown};
 use conformance_register::{report, smallest};
 
-use super::places::still;
-use super::{SCREEN, TEXTS, gauges, switches, view};
+use super::places::{growth, still};
+use super::{SCREEN, SETS, TEXTS, open, view};
 
 /// Lettering that runs off the panel, over other lettering or over the control of another channel, or whose place is too small
 /// for it, so that nobody knows what it runs over.
@@ -34,33 +34,52 @@ fn sizes(panel: &mut Panel) -> (Vec<f64>, Vec<f64>) {
     (names, others.collect())
 }
 
-#[test]
-fn lettering_can_be_read_at_every_size() {
-    let mut dice = Dice(7);
-    let (mut capitals, mut clash, mut missing) = (Vec::new(), 0, 0);
-    let mut before: Option<(f64, Vec<f64>, Vec<f64>)> = None;
-    for text in TEXTS {
-        let (mut panel, _) = Panel::open(SCREEN, text, gauges(), switches());
-        for step in 0..24 {
-            let mut now = panel.view(&view(&mut dice));
-            if step == 20 {
+/// What the test counts at every text size and with both sets of channels.
+#[derive(Default)]
+struct Counts {
+    capitals: Vec<f64>,
+    clash: usize,
+    missing: usize,
+    growth: Vec<f64>,
+}
+
+impl Counts {
+    fn read(&mut self, dice: &mut Dice, panel: &mut Panel) {
+        for step in 0..12 {
+            let view = view(dice, panel);
+            let mut now = panel.view(&view);
+            if step == 9 {
                 // From here on every guard is up, and may cover something else.
                 now = panel.lift(now);
             }
-            capitals.extend(now.lettering().iter().map(|l| l.capital));
-            clash += clashes(&now);
-            missing += panel.channels().filter(|(address, name)| !now.says(address, name)).count();
+            self.capitals.extend(now.lettering().iter().map(|l| l.capital));
+            self.clash += clashes(&now);
+            self.missing += panel.channels().filter(|(address, name)| !now.says(address, name)).count();
         }
-        let (names, others) = sizes(&mut panel);
-        if let Some((last, small_names, small_others)) = &before {
-            missing += still(small_names, &names);
-            // Numbers and units may already be as small as they can be at the default size.
-            let from_default = *last >= 1.0; // not a limit: which of the four sizes it is
-            missing += if from_default { still(small_others, &others) } else { 0 };
-        }
-        before = Some((text, names, others));
     }
-    report("IFC-07", "smallest capital on the first panel at four text sizes", smallest(capitals));
-    report("IFC-07", "pieces of lettering on the first panel cut off or overlapping", clash as f64);
-    report("IFC-07", "names on the first panel that are missing, and lettering that doesn't grow with the text size", missing as f64);
+}
+
+#[test]
+fn lettering_can_be_read_at_every_size() {
+    let (mut dice, mut counts) = (Dice(7), Counts::default());
+    for set in SETS {
+        let mut all: Vec<(Vec<f64>, Vec<f64>)> = Vec::new();
+        for text in TEXTS {
+            let (mut panel, _) = open(set, text);
+            counts.read(&mut dice, &mut panel);
+            all.push(sizes(&mut panel));
+        }
+        for (n, pair) in all.windows(2).enumerate() {
+            // Numbers and units may already be as small as they can be at the default size, which is the second.
+            let others = if n == 0 { 0 } else { still(&pair[0].1, &pair[1].1) };
+            counts.missing += still(&pair[0].0, &pair[1].0) + others;
+        }
+        for (n, text) in [(3, 1.5), (4, 2.0)] {
+            counts.growth.extend(growth(&all[1].0, &all[n].0, text).into_iter().chain(growth(&all[1].1, &all[n].1, text)));
+        }
+    }
+    report("IFC-07", "smallest capital on the first panel at five text sizes", smallest(counts.capitals));
+    report("IFC-07", "pieces of lettering on the first panel cut off or overlapping", counts.clash as f64);
+    report("IFC-07", "names on the first panel that are missing, and lettering that doesn't grow with the text size", counts.missing as f64);
+    report("IFC-07", "least growth of lettering on the first panel, as a share of that of the text size", smallest(counts.growth));
 }

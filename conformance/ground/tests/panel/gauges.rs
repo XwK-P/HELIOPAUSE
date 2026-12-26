@@ -2,11 +2,12 @@
 
 use conformance_ground::Dice;
 use conformance_ground::gauge::{Dial, value};
-use conformance_ground::panel::{Gauge, Lettering, Panel, Reading, Shown, View, shown};
+use conformance_ground::panel::{Gauge, Lettering, Reading, Shown, View, around, shown};
 use conformance_ground::program::numbers;
 use conformance_register::{largest, report, smallest};
+use serde_json::Value;
 
-use super::{SCREEN, TEXTS, gauges, switches, view};
+use super::{SETS, everywhere, open, view};
 
 /// How far the lines of one kind are from the values they should point at, in the unit of the scale. A line that is missing
 /// or one too many is no reading.
@@ -29,7 +30,8 @@ fn resting([low, high]: [f64; 2], value: f64) -> f64 {
     in_order[1]
 }
 
-/// The largest error of everything on one gauge in percent of its scale. Without its unit nobody can read it.
+/// The largest error of everything on one gauge in percent of its scale. Nobody reads one right that has no unit or goes
+/// counterclockwise.
 fn worst(now: &Shown, gauge: &Gauge, reading: &Reading) -> f64 {
     let dial = Dial::of(now, &gauge.address);
     let ([low, high], ends) = (gauge.scale.map(|end| shown(gauge.unit, end)), dial.ends());
@@ -39,7 +41,7 @@ fn worst(now: &Shown, gauge: &Gauge, reading: &Reading) -> f64 {
     for (kind, wanted) in [("needle", &needle[..]), ("plan pointer", &[reading.plan]), ("band edge", &reading.band)] {
         errors.extend(off(now, &dial, gauge, kind, wanted));
     }
-    if now.says(&gauge.address, low.1) { largest(errors) / (high.0 - low.0) * 100.0 } else { f64::NAN }
+    if now.says(&gauge.address, low.1) && dial.is_clockwise() { largest(errors) / (high.0 - low.0) * 100.0 } else { f64::NAN }
 }
 
 /// Whether a figure says this value of a gauge, to half of its last digit. Without a value it holds no number.
@@ -76,11 +78,11 @@ fn misleading(now: &Shown, gauges: &[Gauge], readings: &[Option<f64>]) -> usize 
 #[test]
 fn a_gauge_reads_what_the_view_says() {
     let (mut dice, mut errors, mut wrong) = (Dice(20), Vec::new(), 0);
-    for text in TEXTS {
-        let (mut panel, first) = Panel::open(SCREEN, text, gauges(), switches());
+    for (set, text) in everywhere() {
+        let (mut panel, first) = open(set, text);
         wrong += misleading(&first, &panel.gauges, &vec![None; panel.gauges.len()]);
-        for _ in 0..150 {
-            let view = view(&mut dice);
+        for _ in 0..60 {
+            let view = view(&mut dice, &panel);
             let now = panel.view(&view);
             errors.extend(panel.gauges.iter().zip(&view.readings).map(|(g, r)| worst(&now, g, r)));
             wrong += misleading(&now, &panel.gauges, &view.readings.iter().map(|r| r.value).collect::<Vec<_>>());
@@ -90,33 +92,58 @@ fn a_gauge_reads_what_the_view_says() {
     report("CON-20", "numbers on the first panel that aren't beside the tick they belong to, and figures that don't say the reading", wrong as f64);
 }
 
-/// Whether two drawings of one gauge differ.
-fn differs(one: &Shown, other: &Shown, address: &str) -> bool {
-    let of = |s: &Shown| s.marks.iter().filter(|m| m["of"] == address).cloned().collect::<Vec<_>>();
-    of(one) != of(other)
+/// What is drawn for a gauge besides its needle and a figure.
+fn rest(now: &Shown, gauge: &Gauge) -> Vec<Value> {
+    now.marks.iter().filter(|m| m["of"] == *gauge.address && m["kind"] != "needle" && m["kind"] != "figure").cloned().collect()
+}
+
+/// Whether a gauge tells a value past an end of its scale from one on it. `past` shows the first, `on` the second in the
+/// middle and at that end, `end` and `other` are the two ends of the scale, and `is_past` is whether a number is past this one.
+fn tells(gauge: &Gauge, past: &Shown, on: [&Shown; 2], [end, other]: [f64; 2], is_past: &dyn Fn(f64) -> bool) -> bool {
+    let [middle, at_end, beyond] = [on[0], on[1], past].map(|now| rest(now, gauge));
+    let added: Vec<&Value> = beyond.iter().filter(|m| !middle.contains(m)).collect();
+    let dial = Dial::of(past, &gauge.address);
+    // A line stands at the end that the value is past.
+    let is_there = |mark: &&Value| {
+        let from = |end: f64| around(dial.tick_at(end)).apart(around(numbers(&mark["line"])));
+        mark["line"].is_null() || from(end) < from(other) // not a limit: which end it is nearer to
+    };
+    let figures = past.lettering().into_iter().filter(|l| l.is_figure && l.of == *gauge.address);
+    let figure_tells = beyond == middle && figures.filter_map(|l| value(&l.words)).any(is_past); // not a limit: one that is no number says nothing
+    middle == at_end && (figure_tells || !added.is_empty() && added.iter().all(is_there))
 }
 
 #[test]
 fn past_the_end_is_not_the_end() {
-    let (mut panel, first) = Panel::open(SCREEN, 1.0, gauges(), switches());
-    // Every gauge gets this value, with its plan in the middle of the scale.
-    let at = |panel: &mut Panel, value: fn([f64; 2]) -> Option<f64>| {
-        let share = |[low, high]: [f64; 2], share: f64| low + share * (high - low);
-        let reading = |g: &Gauge| Reading { value: value(g.scale), plan: share(g.scale, 0.5), band: [share(g.scale, 0.4), share(g.scale, 0.6)] };
-        let view = View { readings: panel.gauges.iter().map(reading).collect(), on: vec![false; panel.switches.len()] };
-        panel.view(&view)
-    };
-    let low = at(&mut panel, |[low, _]| Some(low));
-    let under = at(&mut panel, |[low, high]| Some(low - 0.01 * (high - low)));
-    let high = at(&mut panel, |[_, high]| Some(high));
-    let over = at(&mut panel, |[low, high]| Some(high + 0.01 * (high - low)));
-    let none = at(&mut panel, |_| None);
-    let same = |a: &Shown, b: &Shown| panel.gauges.iter().filter(|g| !differs(a, b, &g.address)).count();
-    report("CON-20", "gauges that look the same past an end of the scale and at it", (same(&low, &under) + same(&high, &over)) as f64);
-    let unlike = |shown: &Shown, wanted: [usize; 3]| {
-        let count = |g: &Gauge| ["needle", "plan pointer", "band edge"].map(|kind| shown.lines(&g.address, kind).len());
-        panel.gauges.iter().filter(|g| count(g) != wanted).count()
-    };
-    let bare = unlike(&none, [0, 1, 2]) + unlike(&first, [0, 0, 0]);
+    let (mut alike, mut bare) = (0, 0);
+    for set in SETS {
+        let (mut panel, first) = open(set, 1.0);
+        // Every gauge gets the value at this share of its scale, with its plan in the middle.
+        let mut at = |share: Option<f64>| {
+            let on = |[low, high]: [f64; 2], share: f64| low + share * (high - low);
+            let reading = |g: &Gauge| Reading { value: share.map(|s| on(g.scale, s)), plan: on(g.scale, 0.5), band: [on(g.scale, 0.4), on(g.scale, 0.6)] };
+            let view = View { readings: panel.gauges.iter().map(reading).collect(), on: vec![false; panel.switches.len()] };
+            panel.view(&view)
+        };
+        // The first two are on the same side of the band, and so are the last two.
+        let [low, below, above, high] = [0.0, 0.3, 0.7, 1.0].map(|share| at(Some(share)));
+        let past = [(false, -3.0), (false, -0.01), (true, 1.01), (true, 4.0)].map(|(is_over, share)| (is_over, at(Some(share))));
+        let none = at(None);
+        for (gauge, (is_over, past)) in panel.gauges.iter().flat_map(|g| past.iter().map(move |p| (g, p))) {
+            let [bottom, top] = gauge.scale.map(|end| shown(gauge.unit, end).0);
+            let told = if *is_over {
+                tells(gauge, past, [&above, &high], [top, bottom], &|figure| figure > top) // not a limit: whether it says that the value is past the end
+            } else {
+                tells(gauge, past, [&below, &low], [bottom, top], &|figure| figure < bottom) // not a limit: the same at the other end
+            };
+            alike += usize::from(!told);
+        }
+        let unlike = |shown: &Shown, wanted: [usize; 3]| {
+            let count = |g: &Gauge| ["needle", "plan pointer", "band edge"].map(|kind| shown.lines(&g.address, kind).len());
+            panel.gauges.iter().filter(|g| count(g) != wanted).count()
+        };
+        bare += unlike(&none, [0, 1, 2]) + unlike(&first, [0, 0, 0]);
+    }
+    report("CON-20", "gauges that don't tell a value past an end of the scale from one on it, or show the wrong end", alike as f64);
     report("CON-20", "gauges that draw a needle without a reading, lose the plan or its band then, or draw one of them before the first view", bare as f64);
 }

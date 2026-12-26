@@ -14,6 +14,8 @@ pub struct Dial {
     pub radius: f64,
     /// Direction and value of each tick with a label, from the lowest value to the highest. Directions only grow or only fall.
     ticks: Vec<(f64, f64)>,
+    /// The lines and the values of the ticks with a label.
+    labeled: Vec<([f64; 4], f64)>,
     /// The ticks without a label.
     between: Vec<[f64; 4]>,
 }
@@ -34,7 +36,7 @@ impl Dial {
         for i in 1..ticks.len() {
             ticks[i].0 = ticks[i - 1].0 + short_way(ticks[i].0 - ticks[i - 1].0);
         }
-        Dial { pivot, radius, ticks, between: between.into_iter().map(|m| numbers(&m["line"])).collect() }
+        Dial { pivot, radius, ticks, labeled, between: between.into_iter().map(|m| numbers(&m["line"])).collect() }
     }
 
     /// The values at the two ends of the scale.
@@ -43,9 +45,37 @@ impl Dial {
         [first.1, last.1]
     }
 
+    /// The tick with a label that is nearest to this value.
+    pub fn tick_at(&self, value: f64) -> [f64; 4] {
+        let mut near: Vec<(f64, [f64; 4])> = self.labeled.iter().map(|&(line, label)| ((label - value).abs(), line)).collect();
+        near.sort_by(|a, b| a.0.total_cmp(&b.0));
+        near.first().expect("a gauge has a tick with a label").1
+    }
+
+    /// Whether the values grow clockwise, as on every instrument.
+    pub fn is_clockwise(&self) -> bool {
+        // On a screen y grows downward, and so does the angle clockwise.
+        self.ticks.windows(2).all(|pair| pair[1].0 > pair[0].0) // not a limit: which way round the scale goes
+    }
+
+    /// Whether this line reaches at least half as far from the pivot as the ticks.
+    pub fn is_long(&self, line: [f64; 4]) -> bool {
+        self.far_end(line).1 >= self.radius / 2.0 // not a limit: whether a person sees where it points
+    }
+
+    /// The end of a line that is farther from the pivot, as its direction and its distance. A person takes that one for the point.
+    fn far_end(&self, [x1, y1, x2, y2]: [f64; 4]) -> (f64, f64) {
+        let mut ends = [[x1, y1], [x2, y2]].map(|[x, y]| {
+            let (across, down) = (x - self.pivot[0], y - self.pivot[1]);
+            (down.atan2(across), across.hypot(down))
+        });
+        ends.sort_by(|a, b| a.1.total_cmp(&b.1));
+        ends[1]
+    }
+
     /// The value that a line points at, by the two ticks with a label that it stands between, or the last two before the end that it is past.
     pub fn read(&self, line: [f64; 4]) -> f64 {
-        let at = direction(self.pivot, line);
+        let at = self.far_end(line).0;
         let from_middle = |pair: &[(f64, f64)]| short_way(at - (pair[0].0 + pair[1].0) / 2.0);
         let outside = |pair: &[(f64, f64)]| from_middle(pair).abs() - (pair[1].0 - pair[0].0).abs() / 2.0;
         let mut pairs: Vec<&[(f64, f64)]> = self.ticks.windows(2).collect();

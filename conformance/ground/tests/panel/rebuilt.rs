@@ -4,7 +4,7 @@ use conformance_ground::Dice;
 use conformance_ground::panel::{Panel, Shown, View};
 use conformance_register::report;
 
-use super::{SCREEN, gauges, switches, view};
+use super::{SCREEN, channels, open, view};
 
 /// Builds a panel anew and brings it to the same view, guards and focus.
 fn rebuilt(panel: &mut Panel, text: f64, view: &View, like: &Shown) -> Shown {
@@ -23,13 +23,17 @@ fn rebuilt(panel: &mut Panel, text: f64, view: &View, like: &Shown) -> Shown {
 }
 
 /// Sends random inputs and views to one panel, and counts how often a new one draws something else. `fresh` is a program
-/// that has already shown other panels.
-fn differing(dice: &mut Dice, fresh: &mut Panel, text: f64, steps: usize) -> usize {
-    let (mut old, mut shown) = Panel::open(SCREEN, text, gauges(), switches());
+/// that has already shown other panels, also with the other set of channels.
+fn differing(dice: &mut Dice, fresh: &mut Panel, (set, text): (usize, f64), steps: usize) -> usize {
+    let (mut old, mut shown) = open(set, text);
+    (fresh.gauges, fresh.switches) = channels(set);
     let (mut last, mut differ) = (None, 0);
     for step in 0..steps {
         shown = match dice.pick(5) {
-            0 => old.view(last.insert(view(dice))),
+            0 => {
+                let view = view(dice, &old);
+                old.view(last.insert(view))
+            }
             1 => old.step(),
             2 => old.accept(),
             3 => old.click([dice.between(0.0, f64::from(SCREEN[0])), dice.between(0.0, f64::from(SCREEN[1]))]),
@@ -48,7 +52,8 @@ fn differing(dice: &mut Dice, fresh: &mut Panel, text: f64, steps: usize) -> usi
 #[test]
 fn a_panel_built_anew_draws_the_same() {
     let mut dice = Dice(24);
-    let (mut fresh, _) = Panel::open(SCREEN, 1.0, gauges(), switches());
-    let differ: usize = [(0.75, 500), (2.0, 500), (1.0, 10_000), (1.5, 500)].map(|(text, steps)| differing(&mut dice, &mut fresh, text, steps)).iter().sum();
+    let (mut fresh, _) = open(0, 1.0);
+    let runs = [((0, 0.75), 500), ((1, 2.0), 500), ((0, 1.0), 10_000), ((1, 1.5), 500)];
+    let differ: usize = runs.map(|(panel, steps)| differing(&mut dice, &mut fresh, panel, steps)).iter().sum();
     report("CON-22", "panels that draw differently when they are built anew", differ as f64);
 }
