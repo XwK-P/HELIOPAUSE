@@ -51,16 +51,22 @@ fn limit(old: &Defined, new: &Defined) -> Option<(String, String)> {
     });
     // In other words it is known by its numbers, and then by the words that it kept.
     pairs.extend(pair(&mut was, &mut is, |a, b| usize::from(!sizes(a).is_empty() && sizes(a) == sizes(b))));
+    // Words can deceive, so what they pair must also hold without them.
+    let all = (was.clone(), is.clone());
     pairs.extend(pair(&mut was, &mut is, shared));
     if let Some((a, b)) = pairs.into_iter().find(|(a, b)| !no_looser(&a.limit, &b.limit, &a.rest)) {
         return Some((a.limit.clone(), b.limit.clone()));
     }
-    // Of the others only the tolerances can be compared.
+    others(all.0, all.1, &old.rest()).or_else(|| others(was, is, &old.rest()))
+}
+
+/// Of rows that nothing pairs only the tolerances can be compared.
+fn others(was: Vec<&Part>, is: Vec<&Part>, rest: &str) -> Option<(String, String)> {
     let given = |parts: Vec<&'_ Part>| parts.into_iter().map(|p| p.limit.clone()).filter(|l| !l.is_empty()).collect::<Vec<_>>();
-    let (mut was, mut is, rest) = (given(was), given(is), old.rest());
-    cancel(&mut was, &mut is, |a, b| a == b || got_its_unit(a, b, &rest));
-    let added = was.is_empty() && is.iter().all(|l| no_looser("", l, &rest));
-    let paired = was.len() == is.len() && was.iter().zip(&is).all(|(a, b)| no_looser(a, b, &rest));
+    let (mut was, mut is) = (given(was), given(is));
+    cancel(&mut was, &mut is, |a, b| a == b || got_its_unit(a, b, rest));
+    let added = was.is_empty() && is.iter().all(|l| no_looser("", l, rest));
+    let paired = was.len() == is.len() && was.iter().zip(&is).all(|(a, b)| no_looser(a, b, rest));
     (!added && !paired).then(|| (was.join("; "), is.join("; ")))
 }
 
@@ -356,6 +362,10 @@ pub mod tests {
         let old = table(&[("Shuts slowly at rest", "2%"), ("Shuts slowly in the wind", "5%")]);
         assert!(limit(&old, &table(&[("Shuts softly at rest", "5%"), ("Shuts softly in the wind", "2%")])).is_some());
         assert!(limit(&old, &table(&[("Shuts softly in the wind", "5%"), ("Shuts softly at rest", "2%")])).is_none());
+        // Words that pair a row with the wrong one hide nothing.
+        let old = table(&[("Speed at rest", "2%"), ("Speed in the wind", "5%")]);
+        assert!(limit(&old, &table(&[("Speed in the calm", "4%"), ("Speed, strong wind", "1%")])).is_some());
+        assert!(limit(&old, &table(&[("Speed when at rest", "1%"), ("Speed in a wind", "4%")])).is_none());
         // Rows before them that nothing can be compared with don't hide them.
         let old = table(&[("Mass; 5", "3%"), ("Force; 6", "4%"), ("Speed, m/s; 1,661", "1%"), ("Height, km; 40", "2%")]);
         assert!(limit(&old, &table(&[("Mass; 7", "3%"), ("Force; 8", "4%"), ("Speed; 1,661 m/s", "2%"), ("Height; 40 km", "1%")])).is_some());
