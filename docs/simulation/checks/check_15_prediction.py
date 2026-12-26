@@ -123,6 +123,20 @@ for j, d in ((1, 0.5), (2, 1.0)):
     rho = math.exp(-0.5 * d * d); s_new = math.sqrt(rho**2 * V1 + 1 - rho**2)
     case("PRE-V2", f"coverage of a new block's starting range, {d:g} lengths from its relative", (np.abs(draws[:, j] - rho * m1) <= Z90 * s_new).mean(), 0.90, 0.01, "", "abs", "calibration")
     show("   its starting spread, in units of the type spread", s_new)
+def chain(place, err, cross=True):
+    """Blocks one after the other: each starts from all before it by the rule of PRE-M1 and is then tested once with the error err and the reading readings[i]. Returns mean and spread of the last at its start."""
+    kern = lambda a, b: np.exp(-0.5 * ((a[:, None] - b[None]) ** 2).sum(-1)); m = np.zeros(0); P = np.zeros((0, 0))
+    for i in range(len(place)):
+        k = kern(place[:i], place[i:i + 1])[:, 0]; c_ = np.linalg.solve(kern(place[:i], place[:i]), k); start = float(c_ @ m), float(c_ @ P @ c_ + 1 - k @ c_)
+        C = P @ c_ if cross else np.zeros(i); m = np.append(m, start[0]); P = np.block([[P, C[:, None]], [C[None], np.array([[start[1]]])]])
+        g = P[:, i] / (P[i, i] + err**2); m = m + g * (readings[i] - m[i]); P = P - np.outer(g, P[i])
+    return start[0], math.sqrt(start[1])
+
+
+place = np.array([[0.0, 0.0], [0.19, 0.0], [0.38, 0.1], [0.5, 0.45], [0.8, 0.3], [1.1, 0.3], [0.9, 0.7]]); readings = np.random.default_rng(3).standard_normal(7); kern = lambda a, b: np.exp(-0.5 * ((a[:, None] - b[None]) ** 2).sum(-1))
+g_ = np.linalg.solve(kern(place[:6], place[:6]) + 0.35**2 * np.eye(6), kern(place[:6], place[6:7])[:, 0]); m_, s_ = chain(place, 0.35)
+case("PRE-V2", "seventh block of a tested chain against one solution with all six tests, worse of mean and spread", max(abs(m_ - g_ @ readings[:6]), abs(s_ - math.sqrt(1 - g_ @ kern(place[:6], place[6:7])[:, 0]))), 0, 1e-9, "", "abs")
+line = np.array([[0.19 * i, 0.0] for i in range(7)]); show("spread of blocks 2 to 6 at their start, 0.19 lengths apart, each tested", *[chain(line[:n], 0.35)[1] for n in range(2, 7)]); show("   the same if the covariance with the relatives is forgotten", *[chain(line[:n], 0.35, False)[1] for n in range(2, 7)])
 W, ph = make_features(np.random.default_rng(7), 64, ell)
 a, b, c = offset(np.array([[0.2, 0.1], [0.2, 0.1], [0.25, 0.1]]), W, ph, 1.0)
 show("same design asked twice, then a design 0.05 lengths away", a, b, c)

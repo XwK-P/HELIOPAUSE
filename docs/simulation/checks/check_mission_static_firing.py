@@ -130,18 +130,20 @@ def valves(t):
     return o, f, u
 
 
-def fire(dt=.01, t0=0., t1=40., head_=lambda t: 1.):
-    """Pressures over rated. head_: pump head left after cavitation. Returns columns t, uo, uf, ut, m, speed."""
-    pin = .03; dpr = 1.6; K = dpr-1+pin; N = int(round((t1-t0)/dt)); E = 0.; out = np.zeros((N+1, 6))
+def fire(dt=.01, t0=0., t1=40., suction=None):
+    """Pressures over rated. suction(t): inlet margin over what the pump needs at rated speed and flow. The need falls when the pump slows (PRP-M8). Below m = 0.05 the flame
+    is out for good, and the shaft has no load (PRP-M7). Returns columns t, uo, uf, ut, m, speed."""
+    pin = .03; dpr = 1.6; K = dpr-1+pin; N = int(round((t1-t0)/dt)); E = 0.; out = np.zeros((N+1, 6)); last = 1.; dead = False
 
     def rate(t, E):
-        o, f, u = valves(t); um = min(o, f) if t < T_CUT else .5*(o+f); hd = head_(t)
+        o, f, u = valves(t); um = min(o, f) if t < T_CUT else .5*(o+f); hd = 1. if suction is None else min(1., max(0., 1-1.7*(1-suction(t)/max(1e-6, np.sqrt(E*last))**(4/3))))
+        if dead: return 2/.35*(1.02*u*np.sqrt(E)-.02*E), 0., (o, f, u)
         if um <= 1e-3: m = 0.
         else: A = K/um**2+.25*dpr*hd; m = (-1+np.sqrt(1+4*A*(1.25*dpr*hd*E+pin)))/(2*A)
         z = m/np.sqrt(max(E, 1e-6)); e = min(1., max(.3, 2*z-z*z)); st = .25 if .3 <= t < 1.3 else 0.
         return 2/.35*((1.02*u*m if m >= .05 else 0.)+st-m*(1.25*E-.25*m*m)/e-.02*E), m, (o, f, u)
     for i in range(N+1):
-        t = t0+i*dt; k, m, v = rate(t, E); out[i] = (t, *v, m, np.sqrt(E)); E = max(0., E+dt*rate(t+dt/2, max(0., E+dt/2*k))[0])
+        t = t0+i*dt; k, m, v = rate(t, E); dead = dead or suction is not None and t > 5 and m < .05; out[i] = (t, *v, 0. if dead else m, np.sqrt(E)); last = max(m, .01); E = max(0., E+dt*rate(t+dt/2, max(0., E+dt/2*k))[0])
     return out
 
 
@@ -203,7 +205,11 @@ def more(S):
     aC = np.sqrt(ch['r']['c']['gs'][0]*Rg*Tc) if 'gs' in ch['r']['c'] else np.sqrt(1.16*Rg*Tc); Dc = np.sqrt(S['CR'])*ch['Dt']; f1T = .586*aC/Dc; Vj = .8*np.sqrt(2*.25*PC*1e5/856); Sx = .1*Vj/5e-3/f1T; haz = .05/(1+np.exp(-(Sx-.6)/.04)); print(f"  instability: chamber {Dc:.2f} m across, first tangential {f1T:.0f} Hz, second {.972/.586*f1T:.0f}, radial {1.22/.586*f1T:.0f}; index {Sx:.2f} with 5 mm orifices, share of engines unstable in 30 s {100*(1-np.exp(-30*haz)):.2f}%, with 3 mm {.1*Vj/3e-3/f1T:.2f}, {100*(1-np.exp(-30*.05/(1+np.exp(-(.1*Vj/3e-3/f1T-.6)/.04)))):.0f}%")
     om = 10000*2*np.pi/60
     for nm, md_, ro, pv, S_ in (('oxygen', md0*MR0/(1+MR0), 1141., 101e3, 28000), ('alcohol', md0/(1+MR0), 856., 6e3, 11000)): Y = (om*np.sqrt(md_/ro)/(S_/2733))**(4/3); print(f"  suction at 10,000 rpm, {nm}: {Y:.0f} J/kg = {Y*ro/1e3:.0f} kPa above vapor pressure, {(Y*ro+pv)/1e5:.2f} bar at the inlet")
-    print('  cavitation: inlet margin over requirement, chamber pressure after 3 s: '+', '.join(f"{a:.2f} {100*fire(t1=13., head_=lambda t_, a=a: 1. if t_ < 10 else 1-1.7*(1-a))[-1, 4]:.0f}%" for a in (.95, .9, .85, .8, .7)))
+    def starve(a, ramp=0.):
+        """The margin falls to a times the rated need, 10 s after the command, within ramp seconds."""
+        return fire(t1=16., suction=lambda t_: 2. if t_ < 10 else a if t_ >= 10+ramp else 1+(a-1)*(t_-10)/ramp)
+    print('  cavitation: inlet margin over the need at rated speed, chamber pressure and speed when settled: '+', '.join(f"{a:.2f} {100*o_[1200, 4]:.0f}% {o_[1200, 5]:.2f}" for a in (.95, .9, .85, .8, .7, .6, .5, .4, .35) for o_ in [starve(a)]))
+    for r_ in (0., 2., 5.): o_ = starve(0., r_); out_ = np.argmax((o_[:, 0] > 10) & (o_[:, 4] < .05)); q_ = 1+(0-1)*(o_[out_, 0]-10)/r_ if r_ else 0.; print(f"    margin lost within {r_:g} s: flame out at {q_:.2f} of the rated need with the shaft at {o_[out_, 5]:.2f}, past 1.2 times rated speed {(np.argmax((o_[:, 0] > 10) & (o_[:, 5] > 1.2))-out_)*.01:.2f} s later")
     print(f"  mixture trim 1.5% off: one tank empties {30*.015:.2f} s before the other in a 30 s burn; at mixture 0.75: core {jet('alcohol', De, tab, 1., .75)['Tj']:.0f} K; oxygen left alone: no flame")
 
     head('cases')

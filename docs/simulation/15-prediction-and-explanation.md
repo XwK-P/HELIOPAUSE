@@ -27,7 +27,7 @@ Before a flight, every instrument shows the trace the agency expects, with an un
 | Cause links | Exact record | Rules chosen by us | Causes with a share below 10% are not shown |
 | Last good moment | F2 runs | Definition chosen by us | 0.05 s, if the outcome switches at most once between two marks |
 
-**Left out.** Unequal tails on the band, learning that passes from a new design back to its parent, and overlooked physics. The prediction uses the same equations as the truth, so the agency is wrong only about parameters. Offsets that vary with conditions stand in for errors of theory.
+**Left out.** Unequal tails on the band, and overlooked physics. The prediction uses the same equations as the truth, so the agency is wrong only about parameters. Offsets that vary with conditions stand in for errors of theory.
 
 ## 3. Models: belief
 
@@ -77,7 +77,11 @@ Different propellant pairs, engine cycles, materials and shield types are separa
 
 $$\mathbf m_{new}=C\,\mathbf m,\qquad P_{new}=CPC^T+D,\qquad D_{jj}=\tau_j^2\,(1-\mathbf k_j\cdot\mathbf c_j)$$
 
-This is the rule by which PRE-M3 carries a lesson to other conditions. With one relative, $\mathbf c_j$ is the single number $\rho_j=e^{-\delta_j^2/2}$. Relatives closer than 0.05 lengths in the variables of an offset count as one for it. A block that was never tested is no relative. So ten steps of 5% without a test leave the same band as one step of 65%, as they should, because the truth moved just as far. A ninth tested block replaces the one that is farthest from it.
+The covariance between the new block and its relatives is $CP$. It stays in the belief, so a test of the new block also teaches about its relatives, and a later test of a relative teaches about the new block. A belief that forgot it would lose what a chain of blocks has taught. If each block has 10% more chamber pressure than the last and each is tested once, the sixth would start with 13 times the right spread.
+
+This is the rule by which PRE-M3 carries a lesson to other conditions. With one relative, $\mathbf c_j$ is the single number $\rho_j=e^{-\delta_j^2/2}$. Of relatives closer than 0.05 lengths to each other in the variables of an offset, only the one with the smallest variance in $P$ counts for it, or the oldest of equals. A block that was never tested is no relative. So ten steps of 5% without a test leave the same band as one step of 65%, as they should, because the truth moved just as far. A ninth tested block replaces the one that is farthest from it.
+
+The four parameters with $\gamma>0$ are held in two pieces (PRE-M3). $f_1$ follows the rule as it stands, with $(1-\gamma^2)\tau_j^2$ for $\tau_j^2$. For $\gamma f_2$ each pair of a relative and one of its anchor conditions counts as one relative, with the squared distances in design and in conditions added up and $\gamma^2\tau_j^2$ for $\tau_j^2$. The new block starts with the anchors of its nearest relative.
 
 At half a length, a well-tested relative cuts the starting spread to 55% of a fresh design's, and at one length to 82%.
 
@@ -212,7 +216,7 @@ As a test, the example vehicle was given a commanded cutoff at 1,680 m/s, with a
 
 **Failures inside rehearsals.** Because hidden limits are drawn too, some rehearsals fail. Remove those runs from the band. Report each mechanism as a named threat with its smallest margin, for example "pump inlet pressure comes within 4% of its limit near the end of the burn". Never report how many runs failed, because that is a reliability percentage.
 
-**On the Bench** the runs of a firing plan switch off the breaking, and nothing else. A tank still runs dry, a pump still races and a wall still heats past its limit. Otherwise a design past a limit would leave no run to draw, just when the player needs the picture. The trace goes on past the crossing, and the limit it crossed is the named threat. Crossing a limit therefore doesn't make another sequence of events here. An early cutoff, a pump that races or a dry tank does. One more run has every input at its mean. The figures that the Bench prints come from that run, while each band stays centered on the average of the others.
+**On the Bench** the runs of a firing plan switch off the breaking, and nothing else. A tank still runs dry, a pump still races, though only up to its burst speed (PRP-M7), and a wall still heats past its limit. Otherwise a design past a limit would leave no run to draw, just when the player needs the picture. The trace goes on past the crossing, and the limit it crossed is the named threat. Crossing a limit therefore doesn't make another sequence of events here. An early cutoff, a pump that races or a dry tank does. One more run has every input at its mean. The figures that the Bench prints come from that run, while each band stays centered on the average of the others.
 
 **Quick runs.** Point-mass flight with attitude held on its program, stepped with a fourth-order Runge–Kutta method at up to 1.5 s and landing exactly on each event, reproduced a converged run within 0.002% in apogee and 0.003% in peak dynamic pressure. Quick runs serve sensitivities, learning from flights and large design edits. Bands on temperatures, tanks, control and loads need full runs with the step sizes of the [foundations](00-foundations.md#5-step-sizes).
 
@@ -536,7 +540,7 @@ We budget 10 million operations per simulated second for a full run. At a billio
 
 ## 7. Validation
 
-The script makes 96 comparisons in under a minute: 89 pass, 4 miss and 3 are fits. Of the passes, 33 compare with a closed form, a converged run or an exhaustive search, 43 count how often a band holds the truth, and 13 are bookkeeping, where the right answer is known by construction and a pass shows only that the rule was coded as written.
+The script makes 97 comparisons in under a minute: 90 pass, 4 miss and 3 are fits. Of the passes, 34 compare with a closed form, a converged run or an exhaustive search, 43 count how often a band holds the truth, and 13 are bookkeeping, where the right answer is known by construction and a pass shows only that the rule was coded as written.
 
 ### Calibration
 
@@ -566,6 +570,7 @@ Every checked case runs in the design script. PRE-V6 and V17 are printed results
 | PRE-V1 | Uncertainty after 1, 2, 4, 10 and 100 repeats | equal to 10⁻¹² | Closed form (10⁻⁶) | Checked, pass |
 | PRE-V2 | Correlation of type offsets at 0, 0.5, 1, 2 lengths | 1.007, 0.885, 0.604, 0.133 | 1, 0.882, 0.607, 0.135 (0.03) | Checked, pass |
 | PRE-V2 | Coverage of a new block's starting range, 0.5 and 1 length from its relative | 90.0%, 90.0% | 90% (1 point) | Checked, pass |
+| PRE-V2 | Six blocks in a chain, each tested once and started from all before it: mean and spread of a seventh, against one solution with all six tests | equal to 10⁻¹² | Direct solution (10⁻⁹) | Checked, pass |
 | PRE-V3 | Belief after a proof test: unit mean and spread; type mean shift and spread | 1.5288, 0.07935; 0.0093, 0.0533 | Numerical integration (0.01%; 0.2%) | Checked, pass |
 | PRE-V4 | Flight model: burnout speed; apogee with 60 steps | −5 × 10⁻⁵%; −0.0014% | Rocket equation (0.01%); 1,200 steps (0.1%) | Checked, pass |
 | PRE-V5 | Error in band width, 26 chosen and 128 Sobol runs | 0.3%, 1.6% | 65,536 runs (3%, 5%) | Checked, pass |

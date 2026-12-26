@@ -207,7 +207,7 @@ The origin is the dominant body: the smallest sphere of influence that contains 
 
 $$\mathbf r_{new}=\mathbf r_{old}+\mathbf X_{old}-\mathbf X_{new},\qquad \mathbf v_{new}=\mathbf v_{old}+\dot{\mathbf X}_{old}-\dot{\mathbf X}_{new}$$
 
-In Live only the anchor is converted; the offset from it stays the same, because all inertial axes are parallel.
+In Live only the anchor is converted; the offset from it stays the same, because all inertial axes are parallel. The same switch is made where two segments of one body's ephemeris join (ORB-M1), with $\mathbf X_{old}$ from the segment that ends and $\mathbf X_{new}$ from the one that begins.
 
 In a body-centered frame the integrated equation is
 
