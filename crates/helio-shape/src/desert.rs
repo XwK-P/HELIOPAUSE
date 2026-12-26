@@ -1,0 +1,199 @@
+//! Open ground, hills on the horizon, stones and scrub.
+
+use helio_math::{PI, cos, max, min, pow, sin};
+
+use crate::mesh::{MaterialId, Mesh};
+use crate::sweep::turn;
+use crate::vec::{Dice, Place, V3, add, cross, length, rough, scale, step, sub, unit};
+
+/// The slab around the stand: x range and z range.
+pub const APRON_X: [f64; 2] = [-18.0, 24.0];
+pub const APRON_Z: [f64; 2] = [-15.0, 22.0];
+/// The observation point, 1,000 m from the engine, on a low rise.
+pub const OBSERVATION: [f64; 2] = [259.0, 966.0];
+
+fn ease(t: f64) -> f64 {
+    let t = helio_math::clamp(t, 0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// Meters outside the slab. Negative inside.
+fn outside(x: f64, z: f64) -> f64 {
+    max(max(APRON_X[0] - x, x - APRON_X[1]), max(APRON_Z[0] - z, z - APRON_Z[1]))
+}
+
+/// Height of the surface a person would stand on, for placing cameras and things.
+pub fn ground_height(x: f64, z: f64) -> f64 {
+    let d = outside(x, z);
+    if d <= 0.0 {
+        return 0.0;
+    }
+    let bumps = 0.10 * (rough(x / 2.6, z / 2.6, 3, 41) - 0.5) * (0.6 + 0.4 * ease(d / 3.0));
+    let swells = 1.6 * (rough(x / 70.0, z / 70.0, 3, 42) - 0.5) * ease((d - 10.0) / 120.0);
+    let plain = 16.0 * (rough(x / 900.0, z / 900.0, 3, 43) - 0.5) * ease(d / 2500.0);
+    let (dx, dz) = (x - OBSERVATION[0], z - OBSERVATION[1]);
+    let rise = 9.0 * helio_math::exp(-(dx * dx + dz * dz) / (2.0 * 240.0 * 240.0));
+    // The blast has swept a shallow apron of its own beyond the end of the trench.
+    let swept = 0.12 * helio_math::exp(-((x - 27.0) * (x - 27.0) / 40.0 + z * z / 14.0));
+    bumps + swells + plain + rise - swept - 0.015
+}
+
+pub fn desert(m: &mut Mesh, bunker: V3) {
+    ground(m);
+    hills(m);
+    stones(m, bunker);
+    scrub(m, bunker);
+}
+
+/// Grid lines 1 m apart near the stand and ever farther apart beyond.
+fn spread(t: f64) -> f64 {
+    let i = (t - 0.5) * 172.0;
+    let a = i.abs();
+    let far = if a <= 46.0 { a } else { 46.0 + (pow(1.2, a - 46.0) - 1.0) / 0.2 };
+    if i < 0.0 { -far } else { far }
+}
+
+fn ground(m: &mut Mesh) {
+    m.sheet(172, 172, MaterialId::Ground.of(700), |u, v| {
+        let (x, z) = (spread(u) + 3.0, 3.5 - spread(v));
+        // Sand laps over the slab's edge here and there; farther in, the ground drops out of sight.
+        let d = outside(x, z);
+        let y = if d < -1.6 { -0.9 } else if d < 0.0 { 0.09 * (rough(x / 1.7, z / 1.7, 2, 44) - 0.5) + 0.03 * d - 0.01 } else { ground_height(x, z) };
+        [x, y, z]
+    });
+}
+
+/// Three rows of ridges, each farther and higher than the one before.
+fn hills(m: &mut Mesh) {
+    for (row, (radius, height)) in [(4200.0, 95.0), (6000.0, 210.0), (8200.0, 380.0)].into_iter().enumerate() {
+        let seed = 50 + row as u64;
+        let crest = |a: f64| {
+            let (x, z) = (cos(a) * 7.0, sin(a) * 7.0);
+            let ridge = 1.0 - (2.0 * rough(x * 1.3, z * 1.3, 5, seed) - 1.0).abs() * 2.2;
+            // Lower toward the observation point's side of the plain.
+            let behind = 0.55 + 0.45 * ease(0.5 - 0.6 * sin(-a));
+            height * behind * (0.25 + 0.75 * max(0.0, ridge)) * (0.5 + rough(x * 0.5, z * 0.5, 2, seed + 9))
+        };
+        m.sheet(900, 5, MaterialId::Hill.of(710 + row as u32), |u, v| {
+            let a = turn(1.0 - u);
+            let r = radius + 900.0 * v + 160.0 * (rough(cos(a) * 30.0, sin(a) * 30.0 + v * 2.0, 2, seed + 3) - 0.5);
+            [r * cos(a), -20.0 + (crest(a) + 20.0) * pow(v, 0.8), -r * sin(a)]
+        });
+    }
+}
+
+/// A lumpy stone of radius 1.
+fn stone(seed: u64) -> Mesh {
+    let mut m = Mesh::default();
+    let mut dice = Dice::new(seed);
+    let squash = [dice.between(0.8, 1.25), dice.between(0.45, 0.8), dice.between(0.7, 1.1)];
+    m.sheet(9, 6, MaterialId::Rock.of(0), |u, v| {
+        let (a, b) = (turn(u), PI * (v - 0.5));
+        let ring = if v <= 0.0 || v >= 1.0 { 0.0 } else { cos(b) };
+        let d = [ring * cos(a), sin(b), -ring * sin(a)];
+        let r = 0.72 + 0.55 * rough(d[0] * 1.4 + d[1] * 2.0, d[2] * 1.4 - d[1], 2, seed);
+        [d[0] * r * squash[0], d[1] * r * squash[1], d[2] * r * squash[2]]
+    });
+    m
+}
+
+fn stones(m: &mut Mesh, bunker: V3) {
+    let shapes: Vec<Mesh> = (0..8).map(|i| stone(800 + i)).collect();
+    let mut dice = Dice::new(61);
+    let place = |m: &mut Mesh, x: f64, z: f64, size: f64, dice: &mut Dice| {
+        if near(x, z, bunker) < 7.0 {
+            return;
+        }
+        let at = [x, ground_height(x, z) + 0.12 * size, z];
+        m.stamp(&shapes[dice.pick(8) as usize], &Place::turned(at, dice.between(0.0, 2.0 * PI)).scaled(size), dice.seed());
+    };
+    for _ in 0..900 {
+        let (a, r) = (dice.between(0.0, 2.0 * PI), 20.0 + 75.0 * pow(dice.roll(), 1.4));
+        let (x, z) = (3.0 + r * cos(a) * 1.15, 3.0 + r * sin(a));
+        if outside(x, z) > 0.4 {
+            let size = 0.035 + 0.22 * pow(dice.roll(), 5.0);
+            place(m, x, z, size, &mut dice);
+        }
+    }
+    // Rubble thrown out beyond the end of the trench.
+    for _ in 0..260 {
+        let (x, z) = (24.4 + 14.0 * pow(dice.roll(), 1.5), dice.between(-6.0, 6.0));
+        let size = 0.04 + 0.16 * pow(dice.roll(), 3.0);
+        place(m, x, z, size, &mut dice);
+    }
+}
+
+fn near(x: f64, z: f64, p: V3) -> f64 {
+    length([x - p[0], 0.0, z - p[2]])
+}
+
+/// A creosote bush about 1 m high: bare stems that fan out, small leaves near their ends.
+fn bush(seed: u64, stems: u32, leaves: u32, leaf: f64, sides: u32) -> Mesh {
+    let mut m = Mesh::default();
+    let mut dice = Dice::new(seed);
+    let skin = MaterialId::Foliage.of(1);
+    let mut tips = vec![];
+    for i in 0..stems {
+        let a = f64::from(i) * 2.399 + dice.between(-0.3, 0.3);
+        let lean = dice.between(0.15, 0.85);
+        let tall = dice.between(0.6, 1.05);
+        let out = [cos(a), 0.0, sin(a)];
+        let p = |t: f64, wobble: f64| add(scale(out, 0.05 + lean * t * (0.7 + 0.3 * t) + wobble), [wobble, tall * t * (1.15 - 0.25 * lean * t), wobble]);
+        let path = [p(0.0, 0.0), p(0.4, dice.between(-0.03, 0.03)), p(0.75, dice.between(-0.05, 0.05)), p(1.0, 0.0)];
+        m.taper(&path, |t| 0.009 * (1.0 - 0.7 * t), sides, MaterialId::Wood.of(2));
+        tips.push(path);
+    }
+    for _ in 0..leaves {
+        let path = tips[dice.pick(stems) as usize];
+        let k = 1 + dice.pick(2) as usize;
+        let on = step(path[k], sub(path[k + 1], path[k]), dice.roll());
+        let jitter = |dice: &mut Dice, s: f64| [dice.between(-s, s), dice.between(-s, s), dice.between(-s, s)];
+        let c = add(on, jitter(&mut dice, 0.09));
+        let d = scale(unit(add(jitter(&mut dice, 1.0), [0.0, 0.4, 0.0])), leaf);
+        let side = scale(unit(add(jitter(&mut dice, 1.0), [0.01, 0.0, 0.0])), leaf * 0.45);
+        // Shaded as part of a round crown, so that a bush reads as one soft shape.
+        let normal = unit(add(c, [0.0, -0.15, 0.0]));
+        let base = m.vertices.len() as u32;
+        for (p, uv) in [(sub(c, side), [0.0, 0.0]), (add(c, side), [1.0, 0.0]), (add(c, d), [0.5, 1.0])] {
+            m.vertex(p, normal, uv, skin);
+        }
+        if length(cross(side, d)) > 1e-6 {
+            m.indices.extend([base, base + 1, base + 2]);
+        }
+    }
+    m
+}
+
+fn scrub(m: &mut Mesh, bunker: V3) {
+    let close: Vec<Mesh> = (0..5).map(|i| bush(900 + i, 22, 260, 0.05, 4)).collect();
+    let distant: Vec<Mesh> = (0..4).map(|i| bush(950 + i, 9, 90, 0.10, 3)).collect();
+    let mut dice = Dice::new(71);
+    let mut placed = 0;
+    while placed < 620 {
+        let (a, r) = (dice.between(0.0, 2.0 * PI), 26.0 + 210.0 * pow(dice.roll(), 1.3));
+        let (x, z) = (3.0 + r * cos(a), 3.0 + r * sin(a));
+        let sparse = rough(x / 14.0, z / 14.0, 2, 72);
+        // Nothing grows where the exhaust blows, on the road, or in front of the cameras.
+        let blown = x > 20.0 && z.abs() < 5.0 + 0.25 * (x - 20.0) && x < 75.0;
+        let watched = [[30.0, 52.0], [-15.0, 30.0]].iter().any(|c| near(x, z, [c[0], 0.0, c[1]]) < 7.0);
+        if outside(x, z) < 2.0 || sparse < 0.42 || blown || watched || on_road(x, z) || near(x, z, bunker) < 9.0 {
+            placed += u32::from(dice.roll() < 0.02);
+            continue;
+        }
+        placed += 1;
+        let shapes = if r < 62.0 { &close } else { &distant };
+        let size = dice.between(0.45, 1.0) * min(1.0, 0.55 + r / 150.0);
+        let at = [x, ground_height(x, z) - 0.02, z];
+        m.stamp(&shapes[dice.pick(shapes.len() as u32) as usize], &Place::turned(at, dice.between(0.0, 2.0 * PI)).scaled(size), dice.seed());
+    }
+}
+
+/// The dirt road from the slab's left edge to the gate. The ground material draws the same line.
+pub fn on_road(x: f64, z: f64) -> bool {
+    x < -16.0 && (z - road(x)).abs() < 3.4
+}
+
+/// Middle of the road, z for a given x.
+pub fn road(x: f64) -> f64 {
+    -8.0 - 9.0 * sin((x + 18.0) * 0.022)
+}
