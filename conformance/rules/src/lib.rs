@@ -1,0 +1,9 @@
+//! Tests of the project's own rules. Each plants copies of a tiny repository, some with one fault and some honest, and
+//! counts how often `cargo xtask` is wrong about them.
+
+mod cases;
+mod folder;
+pub mod lab;
+
+pub use cases::{Cases, Tally, ready, xtask};
+pub use folder::{Folder, Planted};

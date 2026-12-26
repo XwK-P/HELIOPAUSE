@@ -1,0 +1,141 @@
+//! A planted repository in a temporary folder.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::{env, fs, io};
+
+/// Whether a copy could be made as its case describes it.
+pub type Planted = Result<(), String>;
+
+/// Deleted when it goes out of scope.
+pub struct Folder(PathBuf);
+
+impl Folder {
+    /// # Panics
+    /// If the temporary folder can't be written, because then nothing here can be measured.
+    pub fn new() -> Folder {
+        static NEXT: AtomicU32 = AtomicU32::new(0);
+        let name = format!("conformance-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
+        let path = env::temp_dir().join(name);
+        fs::create_dir_all(&path).expect("the temporary folder can be written");
+        Folder(path)
+    }
+
+    /// # Panics
+    /// As `new`.
+    pub fn copy(&self) -> Folder {
+        let copy = Folder::new();
+        copy_into(&self.0, &copy.0).expect("a planted folder can be copied");
+        if copy.0.join(".git").is_dir() {
+            // Git tells unchanged files by their dates, and those of a copy are new. A failure only costs time.
+            let _ = copy.git(&["update-index", "-q", "--refresh"]);
+        }
+        copy
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.0
+    }
+
+    pub fn read(&self, path: &str) -> Result<String, String> {
+        fs::read_to_string(self.0.join(path)).map_err(|e| format!("{path}: {e}"))
+    }
+
+    pub fn write(&self, path: &str, text: &str) -> Planted {
+        let full = self.0.join(path);
+        let folder = full.parent().map_or(Ok(()), fs::create_dir_all);
+        folder.and_then(|()| fs::write(&full, text)).map_err(|e| format!("{path}: {e}"))
+    }
+
+    /// Adds to the end of a file, or starts one.
+    pub fn add(&self, path: &str, text: &str) -> Planted {
+        let before = self.read(path).unwrap_or_default();
+        self.write(path, &(before + text))
+    }
+
+    /// Replaces a text that stands in the file exactly once.
+    pub fn swap(&self, path: &str, from: &str, to: &str) -> Planted {
+        let text = self.read(path)?;
+        match text.matches(from).count() {
+            1 => self.write(path, &text.replace(from, to)),
+            n => Err(format!("{path} holds {from:?} {n} times, not once")),
+        }
+    }
+
+    pub fn remove(&self, path: &str) -> Planted {
+        fs::remove_file(self.0.join(path)).map_err(|e| format!("{path}: {e}"))
+    }
+
+    pub fn rename(&self, from: &str, to: &str) -> Planted {
+        let text = self.read(from)?;
+        self.write(to, &text)?;
+        self.remove(from)
+    }
+
+    pub fn git(&self, words: &[&str]) -> Planted {
+        let mut git = Command::new("git");
+        for (key, value) in [("user.name", "Test"), ("user.email", "test@example.org"), ("commit.gpgsign", "false"), ("core.autocrlf", "false")] {
+            git.arg("-c").arg(format!("{key}={value}"));
+        }
+        run(git.args(words).current_dir(&self.0))
+    }
+
+    /// Puts everything on the branch `main`, and starts a branch for the change.
+    pub fn becomes_main(&self) -> Planted {
+        if self.0.join(".git").is_dir() {
+            self.commit()?;
+            return self.git(&["branch", "--force", "main"]);
+        }
+        self.git(&["init", "--quiet", "--initial-branch=main", "--template="])?;
+        self.commit()?;
+        self.git(&["switch", "--quiet", "--create", "change"])
+    }
+
+    pub fn commit(&self) -> Planted {
+        self.git(&["add", "--all"])?;
+        self.git(&["commit", "--quiet", "--no-verify", "--message", "A step"])
+    }
+
+    /// Writes `Cargo.lock` as Cargo does.
+    pub fn lock(&self) -> Planted {
+        let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+        run(Command::new(cargo).args(["generate-lockfile", "--offline", "--quiet"]).current_dir(&self.0))
+    }
+}
+
+impl Default for Folder {
+    fn default() -> Folder {
+        Folder::new()
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        // What is left behind is in the temporary folder, which the system empties.
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn run(command: &mut Command) -> Planted {
+    // Inside a Git hook these would point at the real repository.
+    for name in ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE"] {
+        command.env_remove(name);
+    }
+    let out = command.output().map_err(|e| format!("{command:?}: {e}"))?;
+    if out.status.success() { Ok(()) } else { Err(format!("{command:?}: {}", String::from_utf8_lossy(&out.stderr))) }
+}
+
+fn copy_into(from: &Path, to: &Path) -> io::Result<()> {
+    for entry in fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            fs::create_dir(&target)?;
+            copy_into(&entry.path(), &target)?;
+        } else {
+            fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
+}

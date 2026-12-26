@@ -27,6 +27,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "conformance-rules"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "serde_json",
+]
+
+[[package]]
 name = "const-oid"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
