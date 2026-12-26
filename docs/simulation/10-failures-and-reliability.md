@@ -192,6 +192,8 @@ A **life flaw** adds one mechanism with shape 1 and scale $X_{ref}/\lambda$ to e
 
 The draws are keyed by the campaign seed and the design's own parameters, so a copy of a design, or the same design entered again, has the same flaws. A revised design keeps each flaw with probability $\rho$ from PRE-M1 and gains new ones on the share $1-\rho$, so redesigning is not a free reroll.
 
+**Flaws sit in one part.** The row of the failure-mode table decides which: chamber, nozzle, cooling, pumps or valves of an engine, and shell, gas system, insulation or outlet of a tank. A revised design keeps every flaw in the parts it leaves alone. In a changed part $\rho$ comes from the variables of that part, and a change that none of them describes counts as one correlation length, $\rho$ = 0.61 (Tuned). A changed part counts as half new in $\nu_{new}$.
+
 **Expected result.** Let $x_i$ be the flight-equivalents of ground test that can expose flaws of kind $i$ (share $\phi_i$): component testing plus static fire for the first kind, static fire for the second and zero for the third. Flight $n$ is lost with probability $1-e^{-m_n}$, where $q=1-e^{-\lambda}$ and
 
 $$m_n=\sum_i\phi_i\int g(\lambda)\,e^{-\lambda x_i}\left[q(1-q)^{n-1}+0.2\,(n-1)\,q^2(1-q)^{n-2}\right]d\lambda$$
@@ -539,8 +541,8 @@ This is the starting set. The cause column names the quantity and its limit, wit
 | F03 | Pump overspeed | Inlet margin below 0.4, or gas above 2% [02] | Speed jump, low inlet pressure | Cutoff or burst | Settle propellant, raise tank pressure |
 | F04 | Chug | Injector pressure margin below 1 [02] | Thrust swings by 10% | Valves and lines wear ten times faster | Throttle up |
 | F05 | High-frequency instability | Hazard from PRP-M10, use | Loud vibration, 0.5 s | Burn-through | Fast cutoff; baffles in the next design |
-| F06 | Chamber wall burns through | Wall temperature over PRP-M6 limit [02] | Wall temperature, bright streak, lost performance | Hot-gas leak, fire | Throttle down, more film cooling |
-| F07 | Hard start | Pressure spike over 1.5 times rated [02] | Spike at ignition | Chamber breaks | Stop, purge, chill, try again |
+| F06 | Chamber wall burns through | Wall temperature over PRP-M6 limit, or coolant pressure over the strength of the throat wall [02] | Wall temperature, bright streak, lost performance | Hot-gas leak, fire | Throttle down, more film cooling |
+| F07 | Hard start | Pressure spike over the burst pressure, 1.5 times rated for a conventional engine [02] | Spike at ignition | Chamber breaks | Stop, purge, chill, try again |
 | F08 | No ignition | Starts, use [02] | No chamber pressure | No thrust | Second igniter, other engines |
 | F09 | Nozzle side load | Separation margin below 1 [02] | Actuator load, shaking | Actuator or nozzle breaks | Throttle up or shut down |
 | F10 | Solid motor joint leaks | Seal temperature below the unit's own limit, FLR-M4 [02, 06] | Flame at the joint, slightly low pressure | Burns the neighbor, loss of vehicle | Escape. Limit on launch temperature. |

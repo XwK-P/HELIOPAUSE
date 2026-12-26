@@ -21,7 +21,7 @@ Time 0 is the ignition command. Position A is 60 m from the nozzle, B is the bun
 
 | Time, s | What happens | Seen | Heard at A |
 |---|---|---|---|
-| Hours before | Oxygen tank filled | Frost grows on the bare oxygen tank and lines, at first 1.3 mm per hour in still air and 2.4 in a wind of 5 m/s. The vent passes 60 g/s of cold oxygen, which makes 0.8 m³/s of sinking white vapor. | Hiss of the vent |
+| Hours before | Oxygen tank filled | Frost grows on the bare oxygen tank and lines, at first 1.3 mm per hour in still air and 2.4 in a wind of 5 m/s. The vent passes 70 g/s of cold oxygen, which makes 0.9 m³/s of sinking white vapor. | Hiss of the vent |
 | −5 | Deflector water on | Spray | Rush of water |
 | −3 | Oxygen vent closes, tanks pressurized | The vapor stops | Hiss ends |
 | 0 | Igniter | A spark inside the nozzle, 50 cd from 0.05 s | Faint fizz |
@@ -52,13 +52,13 @@ Grades: **B** is a published measurement or period record, **C** a secondary sou
 | Chamber pressure | 16 bar. The V-2 had 15.0 bar [3]. No figure was found for the Viking. | Chosen | D |
 | Area ratio; mixture ratio; exit diameter | 4; 1.3; 0.480 m | Chosen | D |
 | Chamber | 0.42 m across, 0.045 m³. Injector pressure drop 0.25 of chamber pressure. | Chosen | D |
-| Throat wall | Nickel, 2.5 mm, 60 W/(m K), 8,900 kg/m³, 520 J/(kg K). All the alcohol cools it through a 2 mm gap at 15 m/s and 26 bar: 856 kg/m³, 0.25 W/(m K), 9 × 10⁻⁴ Pa s, 3,200 J/(kg K), Prandtl number 12. | Chosen | D |
+| Throat wall | Nickel, 2.5 mm, 60 W/(m K), 8,900 kg/m³, 520 J/(kg K). All the alcohol cools it through a 2 mm gap at 15 m/s and 26 bar, the pressure its pump delivers ([PRP-M5](../02-propulsion.md#prp-m5-engine-cycles-and-power-balance)): 856 kg/m³, 0.25 W/(m K), 9 × 10⁻⁴ Pa s, 3,200 J/(kg K), Prandtl number 12. | Chosen | D |
 | Burn | 30 s, the nominal static firing of a Viking, which an alcohol level sensor ended | [5] | B |
 | Combustion and film losses | [PRP-M2](../02-propulsion.md#prp-m2-delivered-thrust-and-specific-impulse) | Tuned | D |
 | Valves, start | Alcohol opens from 0.27 to 0.67 s, oxygen from 0.30 to 0.70 s, turbine from 0.6 to 1.1 s. The starter adds 0.25 of rated power from 0.3 to 1.3 s. $u_m$ in [PRP-M7](../02-propulsion.md#prp-m7-start-throttle-and-shutdown) is the smaller of the two main valves. | Tuned, chosen | D |
 | Valves, shutdown | Turbine closes from 30.0 to 31.2 s, oxygen from 30.2 to 33.1 s, alcohol from 30.3 to 33.2 s. $u_m$ is their mean. The mixture is 1.3 times oxygen over alcohol opening, held between 0.75 and 2. | Tuned, chosen | D |
 | Turbine exhaust | 0.65 kg/s, 64% steam and 36% oxygen, at about 550 K, from 0.3 to 31 s. White within a few pipe diameters. | [PRP-M22](../02-propulsion.md#prp-m22-light-from-the-exhaust) | D |
-| Oxygen tank | 1 m³ with 6 m² of bare wall. Boil-off is 10 g/s per m² in still air, falling to 8.5 after two hours. | Chosen; PRP-M22 | D |
+| Tanks | Oxygen 1.56 m³ with 7 m² of bare wall, alcohol 1.60 m³, both 1.1 m across. They hold enough for 60 s. Oxygen boils off at 10 g/s per m² in still air, falling to 8.5 after two hours. | Chosen; PRP-M22 | D |
 | Leftover alcohol | 0.3 kg/s at 33.2 s, falling with a time constant of 1.5 s. It burns at 1.2 MW/m³ and 1,700 K, with 6.3 × 10⁻³ g/m³ of soot. | Tuned | D |
 | Soot and sodium in the exhaust | PRP-M22 | Tuned | D |
 | Deflector | Face at 45°, curved foot, a fifth of the momentum lost, 3.4 dB of sound lost | Chosen | D |
@@ -307,7 +307,7 @@ No failure is drawn by chance during the firing. Each follows from how the unit 
 
 | Failure | Cause | Before | At failure |
 |---|---|---|---|
-| Hard start | Propellant gathers unlit. The first 50 ms of flow, 0.10 kg, is enough to pass 1.5 times rated pressure. | Late light after the valves open. No other warning. | A bang and a white flash. 0.1 kg gives 146 dB peak at A and 122 dB at C, 1 kg gives 153 and 129 dB. The chamber may split. |
+| Hard start | Propellant gathers unlit. After 0.06 s at the ignition flow the chamber holds 0.10 kg, which is enough to pass 1.5 times rated pressure. | Late light after the valves open. No other warning. | A bang and a white flash. 0.1 kg gives 146 dB peak at A and 122 dB at C, 1 kg gives 153 and 129 dB. The chamber may split. |
 | Chug, a slow pulsing between chamber and feed lines | Injector pressure drop below what the chamber needs: under 83% of rated pressure with a rated drop of 0.25 | Every start and stop passes through it. In mainstage: low manifold pressure. | ±10% in pressure at 230 Hz, falling to 100 Hz near 10% pressure. A tone of up to 134 dB at A. The spots swing in and out by about 6%, too fast to see, and the total light hardly changes. Lines crack over time. |
 | Burn-through at the throat | Blocked or lost cooling | None. Boiling holds the wall at 835 K until less than 45% of the coolant is left. Below that a film of vapor cuts the wall off, and it passes 1,100 K in 0.4 s. | Nickel melts after 1.6 s. An orange streak runs down one side of the jet, then a second flame leaves the side of the nozzle and thrust falls. |
 | Combustion instability | An injector that feeds the chamber's own tone. With 5 mm orifices 0.1% of engines do so in 30 s, with 3 mm 17%. | Vibration jumps for half a second | A scream near 1,560 Hz. The injector face burns through, the jet turns ragged and bright, then breakup. |

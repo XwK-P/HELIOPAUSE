@@ -101,6 +101,12 @@ $$MR_{core}=\frac{MR}{1-f},\qquad o=\frac{MR_{core}}{1+MR_{core}},\qquad w_{wall
 
 The engines marked "fit" in section 8 set the 0.99 and the film fractions. A poor injector or a short chamber lowers $\eta_{c^{\ast}}$ to as little as 0.92, and development tests buy it back.
 
+**Chamber length.** Drops need time to burn. With $x$ the drawn characteristic length over the default of PRP-M4, add to $\eta_{c^{\ast}}$ (Tuned):
+
+$$\Delta\eta_{c^{\ast}}=0.01\left[1-e^{3(1-x)}\right]$$
+
+That is −0.035 at half the default length, −0.008 at 0.8, +0.005 at 1.25 and +0.008 at 1.5. A longer chamber pays with mass and with more wall to cool. The type of injector moves $\eta_{c^{\ast}}$ too (PRP-M10).
+
 **Kinetic loss.** The gas leaves too fast to recombine fully. Its frozen share $\phi$ was fitted to finite-rate results in RocketIsp [3], with $p_c$ in bar and throat radius $R_t$ in meters:
 
 $$\eta_{kin}=1-\phi\left(1-\frac{I_{frozen}}{I_{shifting}}\right),\qquad \phi=\left[1+A p_c^{ a}\left(\frac{R_t}{0.1}\right)^{b}\left(\frac{\varepsilon}{40}\right)^{c}\right]^{-1}$$
@@ -163,7 +169,18 @@ with $t$ the time since ignition. $\theta_0$, $f_j$ (1 to 8 Hz) and $\varphi_j$ 
 
 $$m_{eng}=1168 F_v^{0.998}\left(\frac{\varepsilon}{30}\right)^{0.311}\left(\frac{p_c}{100}\right)^{-0.337}k_{cycle}k_{tech}\quad\text{kg}$$
 
-$k_{cycle}$ is 1.33 for staged combustion and full flow, and 1 for other cycles. $k_{tech}$ is 1.6 for first-generation engines (from the Redstone A-7 alone), 1.0 for conventional ones and 0.53 for the lightest, such as Merlin 1D, Raptor 2, NK-33 and RD-253. The lightest have less margin (Tuned, section 7). Higher $p_c$ makes an engine lighter, at the price of a hotter turbine and a shorter life (PRP-M11).
+$k_{cycle}$ is 1.33 for staged combustion and full flow, and 1 for other cycles. $k_{tech}$ is 1.6 for first-generation engines, which are sturdy (from the Redstone A-7 alone), 1.0 for conventional ones and 0.53 for the lightest, such as Merlin 1D, Raptor 2, NK-33 and RD-253. The lightest have less margin and the sturdy ones more (Tuned, section 7). Higher $p_c$ makes an engine lighter, at the price of a hotter turbine and a shorter life (PRP-M11).
+
+**What the drawing changes.** The fit holds for engines of default proportions. Two parts are computed from the drawing, and their difference from the defaults is added to the fit.
+
+- **Walls.** Sum both walls of chamber and nozzle over the drawn contour, and subtract the same sum for the default contour at the same area ratio. The inner wall is as thick as drawn, and $t_{min}$ of PRP-M6 in the default. The outer one is of 304L steel, $1.4\,p_dr/F_{tu}$ thick with $F_{tu}$ = 515 MPa, $p_d$ the fuel pump's discharge pressure and $r$ the radius, and at least 1 mm.
+- **Turbopump**, in cycles whose turbine exhaust leaves the engine, and in expanders. With $\tau$ the sum over all pumps of power over shaft speed, in N m, a turbopump weighs
+
+$$m_{tp}=1.7\,\tau^{0.6}\quad\text{kg}$$
+
+This is a fit to 13 turbopumps from the Agena's 27 kg to the F-1's 1,430 kg, with an error of 17% rms [42]. Two high-pressure pumps of the RS-25 weigh 22% and 41% less than the rule says, so it isn't used for staged cycles. Add $k_{tech}\,[m_{tp}(\tau)-m_{tp}(\tau_0)]$ to the engine, where $\tau_0$ belongs to the same design with the default discharge pressures of PRP-M5, without inducers, at the speed that a 2 bar inlet allows (PRP-M8). Slow pumps, fast coolant and a high injector drop are paid for here.
+
+An engine for many starts weighs 1.25 times as much (Tuned, PRP-M11). Injector parts add the shares in PRP-M10. At 111 kN and 16 bar the fit gives 129 kg for a conventional engine and 207 kg for a first-generation one, of which the turbopump is 31 kg.
 
 Other hardware (Tuned, unconfirmed unless sourced; document 03 owns tanks and structure):
 
@@ -196,6 +213,16 @@ $$I_t=\frac1{g_0}\sqrt{\frac{\gamma R_g T_o}{1+2(\gamma-1)}}\left(2+\frac1{2\gam
 | Same, expander | 1.35 | 2.2 (includes jacket and turbine) |
 | Same, electric pump | 1.35 | 1.5 |
 | Pump efficiency | 0.75, 1950s 0.72 [42] | 0.73 RP-1, ethanol and hydrogen, 0.72 methane, 1950s 0.70 [42] |
+
+**From the drawing.** The defaults serve an engine that is only a list of numbers. For a drawn engine in an open cycle, add up what the pump must overcome. All terms are shares of $p_c$:
+
+$$\frac{p_d}{p_c}=1+\frac{\Delta p_{inj}}{p_c}+k_l+\frac{0.21}{(A_c/A_t)^2}+\frac{\Delta p_{jacket}}{p_c}$$
+
+- $k_l$ is lines and valve: 0.03 for the short lines of a 1950s engine and 0.20 for later ones (Tuned), which gives back the 1.45 and 1.65 above at a contraction ratio of 2, an injector drop of 0.20 and a jacket of 0.20.
+- The fourth term is gas that loses pressure because it is heated while it already moves. A narrow chamber costs 5% at a contraction ratio of 2, a wide one 1.3% at 4. The form holds within 0.7% of $p_c$ from 1.5 to 5.
+- The jacket counts on the fuel side only (PRP-M6).
+
+The engine of the [first static firing](missions/first-static-firing.md) has a drop of 0.25, a contraction ratio of 3 and a jacket of 0.32. Its pumps deliver 1.30 and 1.63 times 16 bar, which is 20.9 and 26.0 bar. Rated power counts inlets 1 bar above the lowest pressure that the player chose (PRP-M8), here 2.6 bar. The pumps then take 133 kW, and the turbine 0.65 kg/s of peroxide. The Redstone's 1.12 and 1.46 are measured values of an engine with a smaller drop, and the oxygen side would be too low for this one.
 
 | Turbine gas | $c_p$, J/(kg K) | $\gamma$ | $T_t$, K | Notes |
 |---|---|---|---|---|
@@ -269,7 +296,35 @@ $T_w$ is the hot-side temperature, $t_w$ and $k_w$ wall thickness and conductivi
 | Radiative, niobium / rhenium | wall temperature | 1640 / 2400 K. They run at about 1,700 and 2,500 K [61]. Balance $q=\epsilon\sigma_{SB} T_w^4$. |
 | Ablative | throat grows as $\dot r=\dot r_{70}(p_c/7 \text{bar})^{0.8}$ | $\dot r_{70}$ = 0.01 mm/s, Tuned |
 
-Below burnout, a coolant that boils at the wall holds it within a few degrees of the boiling point at its pressure: 469 K for 75% alcohol at 26 bar (PRP-M17). Designs keep the flux at least 15% below burnout [45].
+Below burnout, a coolant that boils at the wall holds it within a few degrees of the boiling point at its pressure: 469 K for 75% alcohol at 26 bar (PRP-M17). That is the pressure at the pump. At the throat part of it is already lost and the alcohol boils about 6 K lower, which the model leaves out. Designs keep the flux at least 15% below burnout [45].
+
+**Jacket pressure drop.** Fast coolant cools better and costs pump power. For one gap of height $h$ all along the wall, with $v$ the speed at the throat, $t_w$ the wall and $D$ the diameter along the contour:
+
+$$\Delta p_{jacket}=\tfrac12\rho v^2\left(3+0.23\,Re^{-0.2}\frac{\ell_e}{2h}\right),\quad h=\frac{\dot m_c}{\rho v\pi(D_t+2t_w)},\quad Re=\frac{2\rho vh}{\mu},\quad \ell_e=\int\left(\frac{D_t}{D}\right)^2ds$$
+
+The second term is pipe friction with 5 µm of roughness, within 12% of a sum along the wall for coolant flows from 5 to 200 kg/s. The 3 stands for inlet, turn and outlet (Tuned). The first engine has $\ell_e$ = 0.36 m:
+
+| Coolant speed at the throat, m/s | 8 | 10 | 12 | 15 | 18 | 20 |
+|---|---|---|---|---|---|---|
+| Gap, mm | 3.7 | 3.0 | 2.5 | 2.0 | 1.6 | 1.5 |
+| $\Delta p_{jacket}/p_c$ | 0.07 | 0.12 | 0.19 | 0.32 | 0.51 | 0.66 |
+| Burnout limit, MW/m², against 8.7 at the throat | 9.5 | 10.6 | 11.6 | 13.0 | 14.2 | 15.0 |
+
+**Thickness of the hot wall.** A thin wall runs cooler. How thin it may be follows from the coolant's pressure, which tries to crush the throat inward. For a chamber of two walls with one gap between them:
+
+$$t_{min}=\max\left[1\text{ mm},\ 1.4\,\frac{(p_d-0.57p_c)D_t}{2F_{ty}(\overline T)}\right]$$
+
+with $\overline T$ the mean of the wall's two sides and $p_d$ the pressure at the fuel pump. This is hoop stress alone, since the ribs in the gap hold the wall round. Chambers of tubes or milled channels span a much smaller width and are not covered.
+
+| Hot wall | $k_w$, W/(m K) | Yield $F_{ty}$ in MPa at 300, 500, 600, 700, 800, 900, 1,000 K | Basis |
+|---|---|---|---|
+| Nickel, annealed | 60 | 148, 148, 131, 112, 92, 62, 40 | The maker's curve [78] |
+| Steel 304L | 25 | 205, 162, 148, 138, 129, 116, 103 | STR-M1, typical values |
+| Copper with chromium | 330 | 250, 200, 170, 130, 80, not above 800 K | Tuned |
+
+The first engine needs 2.35 mm of nickel and has 2.5 mm. **A thicker wall is hotter**, by about 110 K per millimeter here, and passes 1,100 K at 5 mm. The cures for a throat that is too hot are more film, faster coolant or a thinner wall. Since a hot wall is also a weak one, each metal has an end. At this throat and coolant speed the thinnest sound wall of nickel passes 1,100 K at 21 bar. Steel is too hot at 16 bar already. Copper stays cool but takes more heat, and reaches the burnout limit near 22 bar.
+
+A wall drawn thinner than $t_{min}$ is allowed. It fails when the coolant's pressure over the gas exceeds what the wall holds without the factor 1.4, times the unit's own strength factor of STR-M6 (F06 in document 10).
 
 Film cooling multiplies the driving temperature $T_{aw}$ by $1-1.5f$ in the chamber and $1-0.7f$ at the throat (Tuned, for $f$ up to 0.2).
 
@@ -307,7 +362,7 @@ One record disagrees. When the first Mercury-Redstone was cut off just as it lif
 
 Pressure-fed engines have no shaft and follow $\dot p_c=(p_{c,cmd}-p_c)/\tau$ with $\tau$ = 0.05 s below 1 kN and 0.15 s above. Electric pumps use $\tau$ = 0.25 s.
 
-**Throttle and mixture.** The controller drives $u_t$ toward $\epsilon_c+J$ at up to 100% per second, where $\epsilon_c$ is commanded minus actual $p_c/p_{c,r}$ and $\dot J=2\epsilon_c$ per second, starting from the current $u_t$. $u_t$ stays between 0.05 and 1.1, and $J$ stops integrating while $\epsilon_c$ pushes past either limit. Steps between 40% and 100% settle within 5% in 1.1 to 3.3 s, with at most 9% overshoot. A second valve trims mixture ratio within ±10%. Without trim, $MR$ follows $\sqrt{\rho_o\Delta p_o/(\rho_f\Delta p_f)}$.
+**Throttle and mixture.** The controller drives $u_t$ toward $\epsilon_c+J$ at up to 100% per second, where $\epsilon_c$ is commanded minus actual $p_c/p_{c,r}$ and $\dot J=2\epsilon_c$ per second, starting from the current $u_t$. $u_t$ stays between 0.05 and 1.1, and $J$ stops integrating while $\epsilon_c$ pushes past either limit. At $u_t$ = 1.1 the pressure settles at 1.07 of rated, the highest an engine can be asked for. Steps between 40% and 100% settle within 5% in 1.1 to 3.3 s, with at most 9% overshoot. A second valve trims mixture ratio within ±10%. Without trim, $MR$ follows $\sqrt{\rho_o\Delta p_o/(\rho_f\Delta p_f)}$.
 
 ```mermaid
 stateDiagram-v2
@@ -324,7 +379,7 @@ stateDiagram-v2
     Shutdown --> Off: flow below 0.1%
 ```
 
-**Ignition.** Storable propellants light on contact. Spark torches can relight without limit, cartridges of triethylaluminum–triethylborane or pyrotechnics once each. The Redstone lit in two steps: oxygen under gravity and alcohol under tank pressure burned at the igniter, and when that flame burned through a link, the main alcohol and peroxide valves opened [9]. Give such an ignition stage 5% of rated flow for 1 s (Tuned). Unburned propellant $m_u$ gathered before ignition burns at once, with a pressure spike $\Delta p=m_uR_gT_c/V_c$.
+**Ignition.** Storable propellants light on contact. Spark torches can relight without limit, cartridges of triethylaluminum–triethylborane or pyrotechnics once each. The Redstone lit in two steps: oxygen under gravity and alcohol under tank pressure burned at the igniter, and when that flame burned through a link, the main alcohol and peroxide valves opened [9]. Give such an ignition stage 5% of rated flow for 1 s (Tuned). Unburned propellant $m_u$ gathered before ignition burns at once, with a pressure spike $\Delta p=m_uR_gT_c/V_c$. It falls out of the nozzle with a time constant of 0.12 s (Tuned), so at 5% of rated flow the first engine gathers at most 0.27 kg. An igniter that comes 0.06 s after the propellant makes a spike of 1.5 times rated pressure, enough to burst a conventional chamber.
 
 **Failed starts** follow from exposure, in document 10's form for a hazard: each start adds to a running sum, and the fault comes when the sum reaches a hidden limit fixed at build. All values are Tuned.
 
@@ -350,6 +405,12 @@ $$Y_{req}=\left(\frac{\omega\sqrt{Q}}{S/2733}\right)^{4/3}\ \text{J/kg},\qquad Y
 | Default for a new design with an inducer | 35,000 | RP-1 and storables 25,000, hydrogen 98,000, methane 35,000 (Tuned) |
 
 Real engines were given 1.1 to 1.7 times this margin at the inlet. The F-1's oxygen pump, at 5,490 rpm and 1,800 kg/s, needs 181 J/kg. That is 206 kPa above vapor pressure, or 309 kPa at the inlet, and the engine's rated inlet pressure was 448 kPa [42]. An engine of 93 kN with an A-7 class turbopump at 10,000 rpm needs 43 kPa above vapor pressure for its oxygen and 114 kPa for its alcohol. That is 144 and 120 kPa at the inlets, so both tanks need some pressure.
+
+**Speed of a new design.** The player names the lowest inlet pressure, and the pump runs as fast as that allows, with 1.3 times the needed margin on the side that is tighter:
+
+$$\omega=\min_i\left[\left(\frac{p_{in,i}-p_{v,i}}{1.3\,\rho_i}\right)^{3/4}\frac{S_i/2733}{\sqrt{Q_i}}\right]$$
+
+At 10,000 rpm the first engine then needs 1.57 bar of oxygen and 1.54 bar of alcohol. With 1.5, 2 and 3 bar at both inlets it may turn at 9,000, 12,200 and 16,700 rpm. Low pressure makes a light tank and a heavy, slow turbopump (PRP-M4).
 
 $a$ is acceleration along the tank, $h$ the liquid depth above the pump, and $\Delta p_{line}=5\dot m^2/(2\rho A_{line}^2)$ for a line of cross-section $A_{line}$ (Tuned). Below the requirement, pump head is multiplied by $1-1.7(1-Y/Y_{req})$, reaching zero near 40% of the requirement, and wear rises tenfold (Tuned). Swallowed gas above 2% by volume also stops the pump. Boost pumps cut the main pump's requirement by 75% for 3% more engine mass (Tuned).
 
@@ -390,7 +451,16 @@ $k_d$ is 1.0 for a plain chamber, 2 with baffles, 1.5 with acoustic cavities and
 
 The constants were set on the F-1's test history [10]. Its early injectors score 1.87 plain and 0.85 with baffles, which gives a 45% chance of instability in a 12 s test (assumed length). In 44 early tests, 20 were unstable. The flight-rating injector scores 0.30, which predicts 0.3 cases in the 11,040 s it ran without one. One engine family set the scale, so the index is a rule for the game, not a prediction for a real engine. In 150 s, 0.4% of engines go unstable at $S$ = 0.3, 5% at 0.4, 43% at 0.5 and 98% at 0.6, before any test series.
 
-Fine orifices mix better, adding $0.01\log_2(5/d)$ to $\eta_{c^{\ast}}$ ($d$ in mm, within ±0.01), but raise $S$. The worked example rings at 1937 Hz. Like-on-like 5 mm orifices give $S$ = 1.01 plain and 0.34 with baffles and cavities.
+Fine orifices mix better, adding $0.01\log_2(5/d)$ to $\eta_{c^{\ast}}$ ($d$ in mm, within ±0.01), but raise $S$. Other choices are priced as follows (Tuned). The first engine has like-on-like elements and nothing else.
+
+| Choice | Gain | Cost |
+|---|---|---|
+| Unlike elements instead of like-on-like | $\eta_{c^{\ast}}$ +0.01 | $St$ doubles; 10% more heat to the chamber wall |
+| Pintle | $S$ = 0.3 without baffles; throttles deeply (PRP-M9) | $\eta_{c^{\ast}}$ −0.015 |
+| Baffles | $k_d$ 2 | $\eta_{c^{\ast}}$ −0.005; 3% of engine mass |
+| Acoustic cavities | $k_d$ 1.5 | 1% of engine mass; film fraction $f$ +0.02 |
+
+The worked example rings at 1937 Hz. Like-on-like 5 mm orifices give $S$ = 1.01 plain and 0.34 with baffles and cavities.
 
 ### PRP-M11 Wear and life
 
@@ -399,6 +469,8 @@ Fine orifices mix better, adding $0.01\log_2(5/d)$ to $\eta_{c^{\ast}}$ ($d$ in 
 $$D=\sum_{starts}\frac1{N_r}+\int\frac{1}{L_r}\left(\frac{p_c}{p_{c,r}}\right)^{8}\exp\left(\frac{T_t-T_{t,r}}{25 \text{K}}\right)dt$$
 
 $N_r$ and $L_r$ are the design life in starts and seconds: 5 and 2,000 for expendable engines, 50 and 25,000 for reusable ones, 1,000 and 25,000 for small storable engines. A turbine designed to run hotter than 750 K in oxygen-rich gas, or than the gas-generator or 900 K burner values of PRP-M5 in fuel-rich gas, halves $L_r$ for each 50 K. For engines without a turbine, drop the temperature term. Refurbishment lowers $D$ but never below 20% of what had built up. Wear also costs performance: $\eta_{c^{\ast}}$ drops by $0.01D$ and pump efficiency by $0.05D$.
+
+**Vibration reading** (Tuned). A sensor on the turbopump shows $10\,m$ in $g_0$ rms, with $m$ the flow over rated. It rises evenly to five times that as $D$ goes from 0.9 to 1, which is how a worn bearing shows itself (F01 in document 10). Chug adds a tone at its own frequency with an amplitude of 10% of thrust over engine mass, and high-frequency instability raises the whole reading ten times. Bearing temperature is not modeled.
 
 ### PRP-M12 Thrust vector control actuators
 
@@ -883,7 +955,7 @@ with $Y_{s,1}$ = 10⁻⁴ for alcohol and 0.03 for kerosene and methane (Tuned),
 |---|---|---|
 | Oxygen vent plume | From loading until the vent closes for pressurization | Flow is the boil-off, $\dot Q/h_{fg}$, with the heat that THP-M7 gives ([06](06-thermal-and-power.md)): 10 g/s per m² of bare tank in still air, falling to 8.5 after two hours as frost builds, and 19 falling to 11 in 5 m/s of wind. Gas at 92 K sinks. It is white until mixed with about 15 kg of air per kilogram, 13 m³ of cloud per kilogram (15 °C, 50% humidity). |
 | Frost on bare oxygen tanks, lines and valves | From first cooldown | THP-M7 owns its growth: at first 1.3 mm per hour in still air and 2.4 in 5 m/s of wind, and 2.5 and 4.4 mm after two hours. It all falls in the first 2 s of thrust, and in patches where a line is struck. None forms where insulation keeps the surface above 0 °C. |
-| Turbine exhaust, peroxide drive | From spin-up until about 1 s after cutoff | 0.65 kg/s for the worked engine (131 kW of pumps): 64% steam and 36% oxygen at about 550 K. Clear at the pipe, white within a few pipe diameters, no light of its own. A V-2 passed about 1.8 kg/s [28]. |
+| Turbine exhaust, peroxide drive | From spin-up until about 1 s after cutoff | 0.65 kg/s for the worked engine (133 kW of pumps): 64% steam and 36% oxygen at about 550 K. Clear at the pipe, white within a few pipe diameters, no light of its own. A V-2 passed about 1.8 kg/s [28]. |
 | Heat shimmer | While hot gas or a hot plate remains | Air's refractive index exceeds 1 by $2.9\times10^{-4}(273/T)(p/1\,\mathrm{atm})$. A ray crossing a hot edge bends by 1 to 5 × 10⁻⁴ rad (Tuned), so a background 100 m behind the jet shakes by 1 to 5 cm, at the flicker rates above. |
 
 **Cost.** Two lookup tables per class, 101 mixture shares by 8 values. The totals above take about 300 operations per engine per frame. The renderer's own cost is its owner's.
@@ -1055,14 +1127,15 @@ A 33-engine booster with two tanks takes about 15,000 operations per 10 ms step,
 | Inlet suction margin $Y/Y_{req}$ | below 1; below 0.4 | cavitation wear and head loss; overspeed |
 | Gas at the pump inlet | above 2% by volume | overspeed and shutdown |
 | Turbine inlet temperature $T_t$ | 1.1 times rated | blade failure |
-| Shaft speed | 1.15 times rated, 1.10 for the lightest engines | burst |
+| Shaft speed | 1.15 times rated, 1.10 for the lightest engines, 1.20 for sturdy ones | burst |
 | Start exposures (PRP-M7) | hidden limits fixed at build | no ignition; bearing or seal distress |
-| Chamber pressure | 1.2 times rated | burst at 1.5 times, 1.35 for the lightest |
+| Chamber pressure | 1.2 times rated | burst at 1.5 times, 1.35 for the lightest, 1.8 for sturdy ones |
 | Wall temperature | table in PRP-M6 | coking, burn-through, hot-gas leak |
+| Coolant's pressure on the throat wall | what $t_{min}$ of PRP-M6 allows without its 1.4 | wall crushed inward, hot-gas leak |
 | Chug margin, actual over needed $\Delta p/p_c$ | below 1 | oscillation, valve and line fatigue |
 | Instability exposure (PRP-M10) | hidden limit fixed at build | burn-through |
 | Separation margin $p_{wall}/p_{sep}$ | below 1 | side load on actuators and nozzle |
-| Unburned mass at ignition | spike above 1.5 times rated $p_c$ | hard start |
+| Unburned mass at ignition | spike above the burst pressure, 1.5 times rated $p_c$ for a conventional engine | hard start |
 | Gas generator or burner flow | below 5% of rated | flame-out, shutdown |
 | Damage $D$ | 0.8 warning, 1 end of design life | rising failure rate |
 | Tank pressure | relief, burst, below outside pressure | vent, rupture, buckling (03) |
@@ -1079,7 +1152,7 @@ A 33-engine booster with two tanks takes about 15,000 operations per 10 ms step,
 
 ## 8. Validation
 
-Of the script's 415 comparisons, 364 are checked and pass, 14 are checked and miss, and 37 are fits, where the case helped to choose a setting. The script runs in one to two minutes. Another 5 are targets for the real implementation: component tests (V16 to V18) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
+Of the script's 421 comparisons, 367 are checked and pass, 15 are checked and miss, and 39 are fits, where the case helped to choose a setting. The script runs in one to two minutes. Another 5 are targets for the real implementation: component tests (V16 to V18) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
 
 | Case | What | Tolerance | Result | Source | Status |
 |---|---|---|---|---|---|
@@ -1131,6 +1204,11 @@ Of the script's 415 comparisons, 364 are checked and pass, 14 are checked and mi
 | PRP-V33 | Files of oxygen at 70, 90 and 110 K, hydrogen at 16, 20 and 26 K, methane at 100, 120 and 150 K and nitrogen at 80 and 100 K, against surveys by NASA and the National Bureau of Standards: density and latent heat; vapor pressure; heat capacity; viscosity; conductivity | 0.5%; 2%; 5%; 7%; 9% | worst −0.3%; +1.3%; +4.1%; +4.5%; +6.3%. Nothing judges colder liquid, where the sources differ by up to 21% ([README of the tables](../../oracles/stand/README.md#liquids)) | [68] to [73] | Pass |
 | PRP-V34 | Turbine inlet of the Redstone A-7 from 76% peroxide; files of 76%, 90% and 98% against the check solver; $c^{\ast}$ of 13 strengths against a gas that keeps its composition | 2%; 0.5%; 0.5% | −0.1%; 0.01%; 0.18% | [9]; [1]; Analytic | Pass |
 | PRP-V34 | The same file at 13 strengths against the check solver: molar mass, $\gamma$, heat capacity, sound speed, share of steam; viscosity against simple kinetic theory | 0.5%; 25% | worst 0.07%; +9% | [1]; [67] | Pass |
+| PRP-V35 | Pressure lost by gas heated in a narrow chamber, as a share of $p_c$: $0.21/(A_c/A_t)^2$ against heated flow, 60 cases | 0.01 | worst 0.007 | Analytic | Pass |
+| PRP-V35 | Chamber pressure with the turbine valve at 1.1: engine transient against the root of its equations | 0.1% | 1.070, below 0.001% | Analytic | Pass |
+| PRP-V35 | Friction in the cooling jacket: rule against a sum along the wall, 12 cases | 15% | worst −12% | Analytic | Fit |
+| PRP-V35 | Turbopump mass from torque: 13 turbopumps | 25% rms | 17% rms | [42] | Fit |
+| PRP-V35 | The same rule for the oxygen and the hydrogen pump of the RS-25, as designed in 1973 | 30% | +28%, **+68%** | [42] | Pass; **miss** |
 | PRP-V31 | Redstone A-7 sea-level $I$ against the mean of four flights, 216.4 s | 2.5% | **+3.0%** | [41] | **Miss** |
 | PRP-V31 | A-7 shutdown impulse against 1.0 s, longer schedule | 10% | +5.3% | [41] | Fit |
 | PRP-V31 | A-7 cut off on its pad, time until chamber pressure is gone, 0.73 s: shorter schedule; longer | 10% | −4.5%; **+326%** | [41] | Pass; **miss** |
@@ -1184,6 +1262,7 @@ The ten checked hydrogen engines average +0.25%, with 1.1% rms. For hydrocarbon 
 - **NRX-A6.** The published 869 s exceeds even the ideal 855 s at the published 2,406 K with $\varepsilon$ = 100 (assumed), so it probably refers to other conditions.
 - **SPT-100D.** The coefficients come from the older SPT-100B.
 - **Chug.** The model asks for more pressure drop than the reference at every point, so it is conservative.
+- **Turbopumps of the RS-25.** The rule comes from pumps for chamber pressures up to 77 bar. The RS-25's run at far higher power for their weight. PRP-M4 uses the rule only in cycles whose turbine exhaust leaves the engine, and in expanders.
 - **Shock cells.** At $q$ = 1.25 the flow solution's second cell is 10% shorter than the formula, which is why PRP-M21 shortens later cells. The V-2's report counted eight or nine cells 10 feet apart, and the model's core holds 3.4. Counting on to where the axis turns subsonic gives 5. Real cells outlast the core, so draw at least five in flight.
 - **Core length.** The 80,000 lbf engine exits at a fifth of an atmosphere, below the range of $q$ in PRP-M21, where the formula shouldn't be used.
 - **Axis temperature at 95 ft.** The published curve is itself an estimate that seems to leave out afterburning. Without afterburning the model gives 998 K, with it 1,995 K, and the source 1,366 K.
@@ -1192,7 +1271,7 @@ The ten checked hydrogen engines average +0.25%, with 1.1% rms. For hydrocarbon 
 ## 9. What is uncertain or speculative
 
 - **Values from memory.** H-1, NK-33 and Apollo service engine data, RD-180 pump data, RS-25 heat flux, the wall limits of copper, methane and radiating nozzles, and the coefficient of the pull-through depth should be checked against sources first.
-- **Tuned with no data behind it:** side-load size, wear exponents, start timings, alcohol burnout flux, start exposures, reactor feedback, tank surface coefficients and vane wear. The instability hazard rests on one engine family.
+- **Tuned with no data behind it:** side-load size, wear exponents, start timings, alcohol burnout flux, start exposures, reactor feedback, tank surface coefficients, vane wear, the efficiency lost in a short chamber, the prices of injector parts, the margins of sturdy engines and the vibration reading. The instability hazard rests on one engine family.
 - **Fuel-rich hydrocarbon turbine gas** is not in chemical equilibrium. The methane values are the weakest.
 - **Light.** The soot and sodium in each class of exhaust are chosen to look right against descriptions, not measured. A photograph with a known exposure, or one lux reading, would settle more than any calculation.
 - **The jet's end.** Mixing constants come from cold jets. Afterburning, buoyancy in the slow part of the flame, and a deflector close to the nozzle all change them.
@@ -1288,6 +1367,7 @@ Read for the liquids and for limits of walls and tanks:
 75. Evonik, [physico-chemical properties of hydrogen peroxide](https://www.evonik.com/en/company/businesslines/ao/products-and-services/hydrogen-peroxide/general-information/physico-chemical-properties.html). It lists 70% and 100%. The values between are interpolated by mass.
 76. NIST Chemistry WebBook, [ethanol](https://webbook.nist.gov/cgi/cbook.cgi?ID=C64175&Mask=4): latent heat of 42.3 kJ/mol at 298 K, the average of 12 values.
 77. Zhou, Che, Wu, Shen and He, *Thermal conductivity of DMSO + C2H5OH, DMSO + H2O, and DMSO + C2H5OH + H2O mixtures*, Journal of Chemical and Engineering Data 58, 663, 2013, in [NIST's ThermoML archive](https://trc.nist.gov/ThermoML/10.1021/je301171y.html). Values for 75% are interpolated between 70% and 80%.
+78. Special Metals, [Nickel 200 and 201](https://www.specialmetals.com/documents/technical-bulletins/nickel-200.pdf). Yield strength of annealed Nickel 200 read from figure 3.
 
 Found by search but not opened:
 

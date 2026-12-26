@@ -52,13 +52,24 @@ There are $K=64$ waves [5]. Each component of $\boldsymbol\omega_k$ is a unit no
 
 | Design variable | Correlation length (Tuned) |
 |---|---|
-| Engine: ln chamber pressure, ln thrust, ln expansion ratio, mixture ratio over best | 0.5, 1.0, 0.7, 0.15 |
+| Engine: ln chamber pressure, ln thrust, ln expansion ratio, mixture ratio over best, ln $k_{tech}$ ([PRP-M4](02-propulsion.md#prp-m4-from-choices-to-an-engine)) | 0.5, 1.0, 0.7, 0.15, 0.5 |
 | Structure: ln diameter, ln load per area, ln tank pressure | 0.7, 0.7, 0.7 |
 | Shape: nose bluntness, length over diameter, flare angle | 0.3, 4, 10° |
 | Within a flight, drag: $\ln(1+\text{Mach})$ | 0.35 |
 | Within a flight, heat shield: ln heat flux, ln pressure | 0.7, 1.0 |
 
 With these lengths, 10% more chamber pressure keeps a correlation of 0.98 with the old offset, and 65% more keeps 0.61.
+
+**An engine offset reads only the variables of its own part.** A change elsewhere leaves it alone, so an engine with a new nozzle keeps what its tests taught about combustion:
+
+| Offset | Variables |
+|---|---|
+| Thrust; specific impulse | ln chamber pressure, ln thrust, mixture ratio over best |
+| Specific impulse, part that appears only at altitude | ln expansion ratio, ln chamber pressure |
+| Wear rate | ln chamber pressure, ln thrust, ln $k_{tech}$ |
+| Mass of the engine | ln thrust, ln $k_{tech}$ |
+
+A different type of injector element counts as one more correlation length for thrust, specific impulse and wear, which keeps 0.61 of the old offset (Tuned).
 
 Different propellant pairs, engine cycles, materials and shield types are separate families with separate functions. A parameter that varies within a flight is stored at up to five knots, with straight lines between them, in truth and belief alike. Drag uses Mach 0.4, 0.9, 1.2, 2 and 4.
 

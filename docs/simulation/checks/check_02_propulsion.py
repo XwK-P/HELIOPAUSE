@@ -1038,7 +1038,7 @@ def plume_checks(A7, tab):
     head('PRP-M22 small things: oxygen vent, turbine exhaust, shimmer')
     print('  oxygen boiled off by the heat of THP-M7, g/s per m2 of bare tank: '+'; '.join(f"{n} {q1/213:.1f} at first, {q2/213:.1f} after two hours" for n, q1, q2 in (('still air', 2200., 1800.), ('5 m/s wind', 4100., 2400.))))
     a = np.linspace(.5, 60, 600); T = (a*1005*288.15+918*92)/(a*1005+918); xv = .5*psat_w(288.15)/101325*a/.02896/(a/.02896+1/.032); fog = xv*101325 > psat_w(np.maximum(T, 200.)); print(f"  vented oxygen gas stays white until mixed with {a[fog][-1]:.0f} kg of air per kg, {T[fog][-1]-273.15:.0f} C; cloud {(1+a[fog][-1])/1.28:.0f} m3 per kg")
-    P = md*(1.12*16e5*1.3/2.3/1141/.72+1.46*16e5/2.3/856/.70); w_ = tw(.37, 1690, 666, 1.300, 18.); print(f"  peroxide turbine of the worked engine: {P/1e3:.0f} kW, {P/w_:.2f} kg/s, exhaust {666-w_/1690:.0f} K, {100*(.24+.76*18.015/34.015):.0f}% steam and {100*.76*16/34.015:.0f}% oxygen by mass")
+    P = md*((1.303*16e5-2.7e5)*1.3/2.3/1141/.72+(1.626*16e5-2.4e5)/2.3/856/.70); w_ = tw(.37, 1690, 666, 1.300, 18.); print(f"  peroxide turbine of the worked engine: {P/1e3:.0f} kW, {P/w_:.2f} kg/s, exhaust {666-w_/1690:.0f} K, {100*(.24+.76*18.015/34.015):.0f}% steam and {100*.76*16/34.015:.0f}% oxygen by mass")
     print(f"  shimmer: air at 15 C has n-1 = 2.8e-4; next to gas at 2,000 K the difference is {2.8e-4*(1-288/2000):.1e}, at 600 K {2.8e-4*(1-288/600):.1e}")
 
     for nm, T_, M_, g_ in (('hydrogen', 25., 2.016e-3, 1.67), ('oxygen', 95., 31.998e-3, 1.40)): us = np.sqrt(2*g_*R/M_*T_/(g_+1)); print(f"  vented {nm} at {T_:.0f} K through a plain hole: {us*(1+1/g_):.0f} m/s = {us*(1+1/g_)/g0:.0f} s")
@@ -1048,6 +1048,72 @@ def plume_checks(A7, tab):
 FILES = {'LOX/LH2': 'lox-lh2', 'LOX/RP-1': 'lox-rp1', 'LOX/CH4': 'lox-lch4', 'NTO/UDMH': 'nto-udmh', 'NTO/A-50': 'nto-a50', 'LOX/ethanol 75%': 'lox-ethanol75', 'NTO/MMH': 'nto-mmh'}
 WORD = {'T': 'chamber temperature', 'M': 'chamber molar mass', 'gs': 'chamber gamma_s', 'a': 'chamber sound speed', 'cpf': 'frozen heat capacity', 'cp': 'equilibrium heat capacity', 'cs': 'c*', 'I': 'vacuum I', 'mu': 'viscosity, simple theory', 'fr': 'frozen over shifting I',
         'pe': 'exit pressure', 'Te': 'exit temperature', 'Me': 'exit Mach number', 'ge': 'exit gamma_s', 'Mx': 'exit molar mass'}
+
+
+def price_checks():
+    """What design choices cost: the rules of PRP-M4 to M8. The first engine is the one of the first static firing."""
+    al = Table.PAIRS['LOX/ethanol 75%'][:2]; Fv = 111e3
+    for k in range(4): ch = chamber(*al, 1.3, 16., 4., Fv, 'HC', .975, film=.10); Fv *= 93e3/(Fv-PA*ch['Ae'])
+    head('PRP-V35 prices of design choices')
+    # gas heated while it moves: injector end over nozzle stagnation pressure, constant-area heating from rest to the Mach number that the contraction ratio sets
+    worst = 0.
+    for g in (1.10, 1.15, 1.20, 1.25):
+        for c in np.linspace(1.5, 5., 15):
+            lo_, hi_ = 1e-3, 1.
+            for k in range(60): M = .5*(lo_+hi_); lo_, hi_ = (lo_, M) if (2/(g+1)*(1+(g-1)/2*M*M))**((g+1)/2/(g-1))/M < c else (M, hi_)
+            worst = max(worst, (1+g*M*M)/(1+(g-1)/2*M*M)**(g/(g-1))-1-.21/c**2, key=abs)
+    check('PRP-V35', 'gas loss 0.21/c^2 against heated flow, worst of 60', worst, 0, .01, 'A')
+
+    def jacket(Dt, eps, c, Ls, mf, v, tw_=2.5e-3, rho=856., mu=9e-4, ks=5e-6):
+        """Friction in one gap all along the wall, bar: by Swamee and Jain's formula with 5 um of roughness, and by the rule of PRP-M6. Then the whole drop, gap and effective length."""
+        x, r = contour(Dt, eps, c, Ls); s = np.concatenate([[0.], np.cumsum(np.hypot(np.diff(x), np.diff(r)))]); ss = np.linspace(0, s[-1], 400); r = np.interp(ss, s, r)
+        h = mf/(rho*np.pi*(Dt+2*tw_)*v); u = mf/(rho*np.pi*(2*r+2*tw_)*h); f = .25/np.log10(ks/3.7/(2*h)+5.74/(rho*u*2*h/mu)**.9)**2; q = .5*rho*v*v; Le = np.trapezoid((Dt/2/r)**2, ss); b = .23*(rho*v*2*h/mu)**-.2*Le/(2*h)
+        return np.trapezoid(f/(2*h)*.5*rho*u*u, ss)/1e5, b*q/1e5, (3+b)*q/1e5, h, Le
+    Dt, md = ch['Dt'], ch['mdot']; mf = md/2.3; mo = md-mf
+    print('  first engine, coolant speed: gap mm, drop over pc: '+'; '.join(f"{v:.0f} m/s {1e3*j[3]:.2f}, {j[2]/16:.3f}" for v in (8., 10., 12., 15., 18., 20.) for j in [jacket(Dt, 4., 3., 1., mf, v)])+f"; effective length {jacket(Dt, 4., 3., 1., mf, 15.)[4]:.2f} m")
+    w = [(jacket(d_, e_, c_, l_, m_, v)[:2]) for d_, e_, c_, l_, m_ in ((.12, 4., 4., 1., 5.), (Dt, 4., 3., 1., mf), (.30, 8., 2., 1.2, 60.), (.45, 10., 1.6, 1., 200.)) for v in (8., 14., 20.)]
+    print('  rule over summed friction, four sizes at 8, 14 and 20 m/s: '+', '.join(f'{q/p:.2f}' for p, q in w)); check('PRP-V35', 'jacket friction, four sizes at three speeds, worst', max((q/p-1 for p, q in w), key=abs), 0, .15, 'A', '', True)
+
+    # NASA SP-8107, tables I and II: weight in lb, power in hp and speed in rpm of each pump. Where the table gives only the sum, it is split by flow times head
+    TP = {'A-7': (332, (320, 4718), (418, 4718)), 'MB-3': (562, (1830, 6303), (1210, 6303)), 'LR87-AJ-3': (720, (1991, 7949), (1688, 8780)), 'LR91-AJ-3': (204, (825, 8945), (654, 25207)), 'H-1': (520, (2340, 6680), (1670, 6680)),
+          'MA-5 sustainer': (229, (1018, 10160), (620, 10160)), 'F-1': (3150, (30200, 5488), (22100, 5488)), 'Agena': (60.5, (219, 25389), (133, 14410)), 'LR87-AJ-7': (484, (2560, 8382), (2480, 9209)), 'LR91-AJ-7': (256, (960, 8405), (1090, 23685)),
+          'RL10A-3-3': (76.1, (94, 12100), (592, 30250)), 'J-2 oxygen': (305, (2358, 8753)), 'J-2 hydrogen': (369, (7977, 27130)), 'SSME oxygen': (555, (27400, 31000)), 'SSME hydrogen': (701, (76400, 37400))}
+    tq = {n: sum(p*745.7/(s_*np.pi/30) for p, s_ in v[1:]) for n, v in TP.items()}; kg = {n: v[0]*.45359237 for n, v in TP.items()}; old = [n for n in TP if n[:4] != 'SSME']
+    p = np.polyfit(np.log([tq[n] for n in old]), np.log([kg[n] for n in old]), 1); k_ = np.exp(np.mean([np.log(kg[n]/tq[n]**.6) for n in old])); mtp = lambda t: 1.7*t**.6
+    print(f"  turbopump mass against torque, free fit to {len(old)}: {np.exp(p[1]):.2f} x torque^{p[0]:.2f}; with exponent 0.6: {k_:.2f}. Rule over real: "+', '.join(f"{n} {mtp(tq[n])/kg[n]:.2f}" for n in TP))
+    check('PRP-V35', f'turbopump mass from torque, rms of {len(old)}', np.sqrt(np.mean([np.log(mtp(tq[n])/kg[n])**2 for n in old])), 0, .25, 'C', '', True)
+    for n in ('SSME oxygen', 'SSME hydrogen'): check('PRP-V35', f'turbopump mass, {n}', mtp(tq[n]), kg[n], .30, 'C', 'kg')
+
+    ut = 1.1; t, m = engine_run(lambda t: (1., ut), 12., .01, .35, y0=1.); K_ = .63; lo_, hi_ = .5, 3.
+    def bal(E): A = K_+.4; m_ = (-1+np.sqrt(1+4*A*(2*E+.03)))/2/A; z = m_/np.sqrt(E); return 1.02*ut*m_-m_*(1.25*E-.25*m_*m_)/min(1., 2*z-z*z)-.02*E, m_
+    for k in range(60): E = .5*(lo_+hi_); lo_, hi_ = (E, hi_) if bal(E)[0] > 0 else (lo_, E)
+    check('PRP-V35', 'pressure with the turbine valve at 1.1, run against root', m[-1], bal(E)[1], .001, 'A'); print(f"  that is {m[-1]:.3f} of rated pressure, where wear runs {m[-1]**8:.2f} times as fast")
+
+    y = lambda n, Q, S_: (n*np.pi/30*np.sqrt(Q)/(S_/2733))**(4/3); vo, vf = mo/1141, mf/856; W = tw(.37, 1690, 666, 1.300, 18.)
+    j = jacket(Dt, 4., 3., 1., mf, 15.)[2]/16; do, df = 1+.25+.03+.21/9, 1+.25+.03+.21/9+j
+    for pi_ in ((2.57e5, 2.57e5), (2.7e5, 2.4e5)):
+        P = (vo*(do*16e5-pi_[0])/.72+vf*(df*16e5-pi_[1])/.70); print(f"  first engine: discharge {do:.3f} and {df:.3f} of pc, {16*do:.1f} and {16*df:.1f} bar; inlets {pi_[0]/1e5:.1f} and {pi_[1]/1e5:.1f} bar: {P/1e3:.0f} kW, {P/W:.3f} kg/s of peroxide, torque at 10,000 rpm {P/1047.2:.0f} N m, turbopump {mtp(P/1047.2):.0f} kg")
+    nmax = lambda pin, S_, Q, rho, pv: 1e4*((pin-pv)/1.3/rho/y(1e4, Q, S_))**.75
+    print(f"  10,000 rpm with 1.3 times the margin needs {(1.3*1141*y(1e4, vo, 28000)+101e3)/1e5:.2f} bar of oxygen and {(1.3*856*y(1e4, vf, 11000)+5.6e3)/1e5:.2f} of alcohol; speed allowed at 1.5, 2 and 3 bar: "+', '.join(f"{min(nmax(q, 28000, vo, 1141, 101e3), nmax(q, 11000, vf, 856, 5.6e3)):.0f}" for q in (1.5e5, 2e5, 3e5))+' rpm')
+    m0 = 1168*(Fv/1e6)**.998*(4/30)**.311*(16/100)**-.337; print(f"  mass by the fit of PRP-M4: {m0:.0f} kg conventional, {1.6*m0:.0f} sturdy, {.53*m0:.0f} light")
+    # wall between coolant and gas at the throat: yield in MPa at temperatures in K, conductivity, limit of the hot side
+    TY = [300, 500, 600, 700, 800, 900, 1000]; WALL = {'nickel': ([148, 148, 131, 112, 92, 62, 40], 60., 1100), 'steel': ([205, 162, 148, 138, 129, 116, 103], 25., 1100), 'copper alloy': ([250, 200, 170, 130, 80], 330., 800)}
+    q0, _ = heat(ch, 3., 1., 850., 4.); c = ch['r']['c']; g = c['cpf'][0]/(c['cpf'][0]-R/c['M'][0]); Ta = c['T'][0]*(1+(4*g/(9*g-5))**(1/3)*(g-1)/2)/(1+(g-1)/2); hg = q0/(Ta-850)
+    boil = lambda p: np.interp(np.log(p), np.log([10., 16., 20., 26., 30., 40.]), [426.3, 446.2, 456.4, 469.2, 476.5, 491.])+5
+    def throat(n, p, t_):
+        """Hot side, K, and least thickness, m, at chamber pressure p bar for a wall of thickness t_."""
+        y_, k, _ = WALL[n]; h_ = hg*(p/16)**.8; Tb = boil(df*p); Th = (h_*.93*Ta+k/t_*Tb)/(h_+k/t_); return Th, max(1e-3, 1.4*(df-.57)*p*1e5*Dt/2/(np.interp((Th+Tb)/2, TY[:len(y_)], y_)*1e6))
+    print('  nickel throat wall, mm: hot side K, least mm: '+'; '.join(f"{1e3*t_:.1f}: {a:.0f}, {1e3*b:.2f}" for t_ in (1.5e-3, 2.35e-3, 2.5e-3, 3.5e-3, 5e-3) for a, b in [throat('nickel', 16., t_)]))
+    for n in WALL:
+        o = []
+        for p in (16., 18., 20., 21., 22., 24., 28.):
+            t_ = 1e-3
+            for i in range(300): t_ = min(.7*t_+.3*throat(n, p, t_)[1], .03)
+            Th = throat(n, p, t_)[0]; o.append(f"{p:.0f} bar {1e3*t_:.2f} mm, {Th:.0f} K, {hg*(p/16)**.8*(.93*Ta-Th)/1e6:.1f} MW/m2"+('' if Th < WALL[n][2] else ' (too hot)'))
+        print(f"  {n}, thinnest wall that holds the coolant, same throat, coolant at 15 m/s with burnout at {15*np.sqrt(.75):.1f} MW/m2: "+'; '.join(o))
+    print('  combustion efficiency against drawn over default characteristic length: '+', '.join(f"{x:g}: {.01*(1-np.exp(3*(1-x))):+.4f}" for x in (.5, .65, .8, 1.25, 1.5, 2.)))
+    RT = R/c['M'][0]*c['T'][0]; V = np.pi/4*Dt**2; gather = .05*md*.12
+    print(f"  hard start: unlit propellant gathers to at most {gather:.2f} kg at 5% flow; passes 1.35, 1.5 and 1.8 times rated pressure after "+', '.join(f"{-.12*np.log(1-f*16e5*V/RT/gather):.3f}" for f in (1.35, 1.5, 1.8))+' s')
 
 
 def viscosity(names, x, T):
@@ -1501,6 +1567,7 @@ def main():
         check('PRP-V14', f'{n} thrust', T_*1e3, Tp, .05, 'C', 'mN', ft); check('PRP-V14', f'{n} Isp, model thrust and flow', T_/(md*g0), Isp_, .05, 'C', 's', ft); print(f"    xenon {md*1e6:.2f} mg/s, efficiency {T_**2/(2*md*Id*Vd):.3f}")
 
     plume_checks(res['Redstone A-7']['Is'], TAB['LOX/ethanol 75%'])
+    price_checks()
 
     ok = [r for r in ROWS if not r[3]]; an = [r for r in ok if r[2] == 'A']; print(f"\n{len(ROWS)} rows: {sum(r[1] for r in ok)} checked pass, {sum(not r[1] for r in ok)} checked miss, {len(ROWS)-len(ok)} fit. Of the checked rows {len(an)} are analytic and {len(ok)-len(an)} compare with published values. {time.time()-t00:.1f} s")
     if '--csv' in sys.argv:
