@@ -1,0 +1,47 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+license = "LicenseRef-Proprietary"
+
+[workspace.dependencies]
+# Exact versions, adopted once 14 days old (docs/tech/07, section 9). Each has a page in docs/decisions/.
+bytemuck = { version = "=1.25.2", features = ["derive"] }
+glam = { version = "=0.33.2", features = ["bytemuck"] }
+libm = "=0.2.16"
+wgpu = { version = "=30.0.2", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal", "dx12", "webgpu"] }
+pollster = "=1.0.3"
+png = "=0.18.1"
+
+helio-math = { path = "crates/helio-math" }
+helio-time = { path = "crates/helio-time" }
+helio-packets = { path = "crates/helio-packets" }
+helio-shape = { path = "crates/helio-shape" }
+helio-seen = { path = "crates/helio-seen" }
+helio-render = { path = "crates/helio-render" }
+helio-render-plume = { path = "crates/helio-render-plume" }
+sim-propulsion = { path = "crates/sim-propulsion" }
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+[profile.dev.package."*"]
+opt-level = 3
+debug = false
+
+# Used for everything a person or a picture check runs.
+[profile.release]
+opt-level = 3
+debug = "line-tables-only"
+lto = "thin"
+codegen-units = 16
+incremental = true
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unused_must_use = "deny"
