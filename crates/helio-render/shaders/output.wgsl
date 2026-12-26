@@ -34,7 +34,7 @@ fn night_vision(c: vec3f) -> vec3f {
 }
 
 // Largest bend, radians. Real hot air bends light by a thousandth of a radian or less.
-const LARGEST_BEND: f32 = 0.0007;
+const LARGEST_BEND: f32 = 0.0012;
 
 // How far the hot air between the camera and what lies behind it moves the picture.
 fn shimmer(uv: vec2f) -> vec2f {
@@ -47,7 +47,10 @@ fn shimmer(uv: vec2f) -> vec2f {
     if t <= 0.0 { t = dot(frame.bucket_exit - o, d); }
     if t <= 0.0 { return vec2f(0.0); }
     let depth = textureLoad(scene_depth, vec2u(uv * frame.size), 0);
-    if depth > 0.0 && distance(world_from_depth(uv, depth), o) < t { return vec2f(0.0); }
+    // Bent light moves what is far behind the gas and hardly anything right behind it.
+    var reach = 1.0;
+    if depth > 0.0 { reach = 1.0 - t / distance(world_from_depth(uv, depth), o); }
+    if reach <= 0.0 { return vec2f(0.0); }
     let p = o + d * t;
     let above = max(p.y - 1.0, 0.0);
     let along = smoothstep(-2.0, 2.0, p.x) * exp(-max(p.x - 6.0, 0.0) * 0.07);
@@ -57,7 +60,7 @@ fn shimmer(uv: vec2f) -> vec2f {
     if amount < 0.01 { return vec2f(0.0); }
     let q = vec2f(p.x * 2.2 - frame.time * 1.5, p.y * 1.5 - frame.time * 5.0);
     let bend = vec2f(noise2(q, 3u) + 0.5 * noise2(q * 2.7, 4u), noise2(q + 9.0, 5u) + 0.5 * noise2(q * 2.7 + 9.0, 6u)) - 0.75;
-    return bend * (amount * LARGEST_BEND / 0.75 / frame.pixel_angle) / frame.size;
+    return bend * (reach * amount * LARGEST_BEND / 0.75 / frame.pixel_angle) / frame.size;
 }
 
 fn sharpened(uv: vec2f) -> vec3f {
