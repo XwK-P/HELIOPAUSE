@@ -35,7 +35,7 @@ later_models = [
   "SRF-M6", "SRF-M7", "SRF-M8", "SRF-M10", "SRF-M11", "SRF-M12", "SRF-M13", "SRF-M14", "STR-M13", "STR-M15",
   "STR-M16", "SWX-M12", "THP-M8", "THP-M10", "THP-M14", "THP-M16", "THP-M17", "WLD-M8",
 ]
-pending_models = ["PRP-M21", "PRP-M22", "PRP-M23"]
+pending_models = []
 
 [sizes]
 S = 0.5
@@ -421,20 +421,20 @@ days = 2
 what = "One amount up to the day the Stand is judged, and the limit for AI use."
 
 [[package]]
-id = "ask/billing"
-title = "Fix GitHub billing and buy Pro"
-lane = "puyang"
-who = "Puyang"
-days = 2
-what = "GitHub starts no test machine until the payment problem on the account is fixed. GitHub Pro, about $4 a month, then lets the main branch refuse a change whose checks fail."
-
-[[package]]
 id = "ask/merging"
 title = "Say who may merge"
 lane = "puyang"
 who = "Puyang"
 days = 2
 what = "Once the checks run, the merge job of docs/tech/07 merges what passes. Until then every pull request waits for you, unless you let someone else merge what a second reader has passed."
+
+[[package]]
+id = "ask/licenses"
+title = "Choose the open source licenses"
+lane = "puyang"
+who = "Puyang"
+days = 2
+what = "One license for the code and one for the content. Without one, people can read the game but have no right to use or change it."
 
 [[package]]
 id = "ask/mac"
@@ -467,7 +467,7 @@ title = "Specify the spaceflight simulation model"
 lane = "design"
 who = "simulation team"
 size = "L"
-what = "Finish correcting the simulation documents and merge them (pull request 1)."
+what = "Finish correcting the simulation documents and merge them."
 owns = ["docs/simulation"]
 
 [[package]]
@@ -553,6 +553,15 @@ what = "Eras, capstones, Studies, Commitments by era, launch sites, reference ve
 owns = ["docs/design/campaign"]
 
 [[package]]
+id = "ground/open-source"
+title = "Make HELIOPAUSE open source"
+lane = "integration"
+who = "producer"
+size = "S"
+what = "Check the history and every file for anything private or not ours to publish, make the repository public, set it up for strangers as section 3 of the plan says, and name a private place for what must not be published. Start one trivial test run, and ask Puyang to fix GitHub's billing only if it is refused. Once Puyang has chosen the licenses, add them, and change the license line in Cargo.toml, which otherwise belongs to the night engine."
+owns = ["LICENSE", "LICENSES", "README.md", "CONTRIBUTING.md", "SECURITY.md"]
+
+[[package]]
 id = "ground/test-rules"
 title = "Set up tests nobody can bend"
 lane = "integration"
@@ -570,8 +579,8 @@ title = "Let machines guard the main branch"
 lane = "integration"
 who = "technical director"
 size = "M"
-what = "The guard and the merge job on GitHub, and the nightly list of commits that touched protected files. Prebuilt libraries, so that a check does not compile Bevy again. First it finds out whether a Bevy build fits on GitHub's 2-core machines."
-needs = ["ground/test-rules", "ask/billing"]
+what = "The guard and the merge job on GitHub, and the nightly list of commits that touched protected files. Prebuilt libraries, so that a check does not compile Bevy again. Its test jobs get no secrets and a token that can only read, because they may run a stranger's code. First it finds out whether a Bevy build fits on GitHub's free 4-core machines, and whether GitHub's own merge queue, free for a public repository of an organization, would save us the job."
+needs = ["ground/test-rules", "ground/open-source"]
 owns = [".github"]
 checks = ["TST-01", "TST-13", "TST-14"]
 
@@ -630,7 +639,7 @@ lane = "tests"
 who = "test author"
 size = "S"
 if_fails = "Find the operation that differs between machines and replace it (X-08)."
-what = "The orbit test and a small throwaway touchdown test on rented Apple, Windows and ARM machines (X-08). One result everywhere passes. Records the first baselines."
+what = "The orbit test and a small throwaway touchdown test on GitHub's Apple, Windows and ARM machines (X-08). One result everywhere passes. Records the first baselines."
 needs = ["ground/probe", "ground/merge-job", "ask/budget"]
 owns = ["conformance/same-bits", "baselines", "prototypes/touchdown"]
 checks = ["TST-04", "TST-07"]
@@ -1048,7 +1057,7 @@ lane = "integration"
 who = "technical director"
 size = "S"
 what = "A Mac build that opens without a warning, and a Windows build. No Windows 10 machine has been found yet, so that half of PLT-01 stays open."
-needs = ["stand/game", "ground/merge-job", "ask/apple"]
+needs = ["stand/game", "ground/merge-job", "ask/apple", "ask/licenses"]
 owns = [".github"]
 checks = ["PLT-01", "TST-17"]
 
@@ -1088,7 +1097,7 @@ title = "Approve the budget for the Seat"
 lane = "puyang"
 who = "Puyang"
 days = 2
-what = "A new limit before the Seat: test machines rise to about $515 a month, plus the Windows PC and the graphics machine."
+what = "A new limit before the Seat: the Windows PC, a rented graphics machine, and a testing service if we use one. The other test machines are free."
 needs = ["judge/night-engine"]
 
 [[package]]
@@ -1534,7 +1543,7 @@ title = "Test on real graphics cards"
 lane = "integration"
 who = "technical director"
 size = "S"
-what = "A nightly run on a rented graphics machine and regular runs on the Windows PC. Prices an organization against a rented machine first."
+what = "A nightly run on a rented graphics machine and regular runs on the Windows PC. Prices an organization against a rented machine first. A rented machine fetches merged code by itself and is never registered with GitHub, because strangers can send code there."
 needs = ["judge/stand", "ask/windows", "judge/earth"]
 owns = [".github", "bench/machines"]
 checks = ["REN-09", "REN-22"]
@@ -1723,7 +1732,7 @@ title = "Approve the budget for orbit"
 lane = "puyang"
 who = "Puyang"
 days = 2
-what = "Test machines rise to about $960 a month. The proposed limit is $1,500."
+what = "A limit for orbit and return: the graphics machine, regular days on a gaming PC, player sessions and music."
 needs = ["judge/seat"]
 
 [[package]]
@@ -1732,7 +1741,7 @@ title = "Choose the music"
 lane = "puyang"
 who = "Puyang"
 days = 14
-what = "Bought or commissioned."
+what = "Bought or commissioned. Its license must allow CC BY-SA 4.0, or the files stay outside the repository."
 needs = ["judge/seat"]
 
 [[package]]
@@ -1741,7 +1750,7 @@ title = "Decide on Early Access"
 lane = "puyang"
 who = "Puyang"
 days = 2
-what = "Sell the game at orbit and return, or only when release 1 is finished. No answer means finished releases only."
+what = "First, whether we sell the game at all, now that its source is open. If so, from orbit and return or only when release 1 is finished. No answer means finished releases only."
 needs = ["judge/handover"]
 
 [[package]]
@@ -2238,7 +2247,7 @@ title = "Set up for selling the game"
 lane = "puyang"
 who = "Puyang"
 days = 30
-what = "A lawyer, a Windows signing certificate, four test machines, the answer on Windows 10, the price, and whether later releases are sold as expansions or as one growing edition."
+what = "A lawyer, who also checks the data sets named in section 11 of the plan, a Windows signing certificate, four test machines, the answer on Windows 10, the price, and whether later releases are sold as expansions or as one growing edition."
 needs = ["ask/early-access", "ask/feel-list", "ask/store-account"]
 
 [[package]]
@@ -2256,7 +2265,7 @@ title = "Choose a voice tool"
 lane = "puyang"
 who = "Puyang"
 days = 7
-what = "A license for a speech tool, if none that is free is good enough."
+what = "A license for a speech tool, if none that is free is good enough. It must allow CC BY-SA 4.0 for what it makes, or the files stay outside the repository."
 needs = ["judge/orbit"]
 
 [[package]]
