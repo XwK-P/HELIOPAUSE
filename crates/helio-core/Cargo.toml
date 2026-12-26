@@ -12,6 +12,7 @@ workspace = true
 [dependencies]
 helio-math.workspace = true
 helio-time.workspace = true
+helio-packets.workspace = true
 helio-command.workspace = true
 helio-world.workspace = true
 helio-view.workspace = true

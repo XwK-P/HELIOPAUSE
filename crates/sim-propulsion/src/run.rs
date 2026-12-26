@@ -204,7 +204,11 @@ impl EngineState {
 impl Engine {
     /// Chamber pressure over rated, measured from outside pressure, so an engine at rest shows 0.
     pub fn chamber_share(&self, s: &EngineState, outside: f64) -> f64 {
-        max(0.0, (s.fluid.pressure - outside) / (self.rated.chamber_pressure - outside))
+        self.share_of_rated(s.fluid.pressure, outside)
+    }
+
+    pub(crate) fn share_of_rated(&self, pressure: f64, outside: f64) -> f64 {
+        max(0.0, (pressure - outside) / (self.rated.chamber_pressure - outside))
     }
 
     /// One 10 ms step.

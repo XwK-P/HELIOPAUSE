@@ -254,3 +254,27 @@ fn instruments_read_close_to_the_truth_but_not_exactly() {
     let thrust = p.view.reading(Channel::Thrust).unwrap();
     assert!((85e3..101e3).contains(&thrust.value));
 }
+
+#[test]
+fn the_rated_exhaust_is_what_steady_running_settles_to() {
+    let mut r = firing(20.0);
+    let rated = r.rated_exhaust();
+    r.advance(ms(24_000));
+    let (mut pressure, mut flow, mut thrust) = (0.0, 0.0, 0.0);
+    for k in 1..=1000 {
+        r.advance(ms(24_000 + 10 * k));
+        let plume = r.publish().seen.engines[0].plume;
+        pressure += plume.exit_pressure / 1000.0;
+        flow += plume.mass_flow / 1000.0;
+        thrust += plume.thrust / 1000.0;
+        assert_eq!(plume.exit_angle, rated.exit_angle);
+        assert_eq!(plume.separation_radius, rated.separation_radius);
+        assert!((plume.exit_mach / rated.exit_mach - 1.0).abs() < 0.01);
+        assert!((plume.exit_temperature / rated.exit_temperature - 1.0).abs() < 0.02);
+    }
+    // One built engine runs within a few percent of its rated point (PRP-M18).
+    for (got, wanted) in [(pressure, rated.exit_pressure), (flow, rated.mass_flow), (thrust, rated.thrust)] {
+        assert!((got / wanted - 1.0).abs() < 0.03, "{got}, rated {wanted}");
+    }
+    assert_eq!(rated, r.rated_exhaust());
+}
