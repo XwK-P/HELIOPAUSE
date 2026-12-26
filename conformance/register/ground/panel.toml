@@ -73,7 +73,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The document says exactly the same, so none may differ. The 10,000 inputs and views are shared among four text sizes."
+note     = "The document says exactly the same, so none may differ. One panel gets 10,000 inputs and views, and three with other text sizes get 500 each."
 
 [[check]]
 id       = "IFC-07"
@@ -96,6 +96,17 @@ state    = "target"
 note     = "The document says no text is clipped or overlapping. The first panel stands in for the Consoles of the reference Articles, which get rows of their own."
 
 [[check]]
+id       = "IFC-07"
+quantity = "names and numbers on the first panel that are missing, or names that don't grow with the text size"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says text scales, so every name grows from each text size to the next. A text that isn't there can't be read either."
+
+[[check]]
 id       = "IFC-08"
 quantity = "smallest side of a control on the first panel"
 at_least = 28
@@ -106,14 +117,14 @@ state    = "target"
 
 [[check]]
 id       = "IFC-08"
-quantity = "controls of the first panel that share a place, such as a guard and its switch"
+quantity = "controls of the first panel that share a place, such as a guard and its switch, or are not on it"
 expected = 0
 within   = 0
 unit     = ""
 source   = "docs/direction/30, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The document says a guard and its switch are separate targets, so none may share a place."
+note     = "The document says a guard and its switch are separate targets, so none may share a place. One that is not wholly on the panel is no target at all."
 
 [[check]]
 id       = "IFC-13"
@@ -125,3 +136,14 @@ source   = "docs/direction/30, acceptance checks"
 venue    = "component test"
 state    = "target"
 note     = "The document says never the starting focus, not bound to accept, and two actions, so no guarded switch may differ. That the prediction is in view is tested with the first Console that has one."
+
+[[check]]
+id       = "IFC-13"
+quantity = "times that a guard of the first panel moved without an action on it, or stayed after one"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says two actions, guard and switch. If anything else lifts a guard, one is enough, so none may move that way."

@@ -28,7 +28,7 @@ fn cruises_for_a_year() {
     report("ORB-V24", "largest distance from the reference flights after a year of cruise", largest(flights().into_iter().map(miss)));
 }
 
-/// Voyager 1 from seven weeks after Saturn, past 120 au, to 1 January 2016.
+/// Voyager 1 from seven weeks after Saturn, past 120 au, to 2 January 2016.
 #[test]
 fn arrives_at_the_same_place_at_every_warp() {
     let years = 35;

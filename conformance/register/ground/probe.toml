@@ -131,14 +131,14 @@ state    = "target"
 
 [[check]]
 id       = "RUN-09"
-quantity = "known events missed, found twice, told too early or invented"
+quantity = "known events missed, found twice, out of order, told too early or invented"
 expected = 0
 within   = 0
 unit     = ""
 source   = "docs/tech/02, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The document says known events are found, so none may be missed. An event nobody caused is as wrong as a missing one, and section 7 shows none before the clock is there."
+note     = "The document says known events are found, so none may be missed. An event nobody caused is as wrong as a missing one. Section 6, step 7, logs events in the order of time, and none before the clock is there. A craft that is still there after it hit the ground, or gone without a hit, counts as one more."
 
 [[check]]
 id       = "ARC-01"
@@ -149,7 +149,7 @@ unit     = ""
 source   = "docs/tech/01, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The document says the core passes its tests, so none may fail."
+note     = "The document says the core passes its tests, so none may fail. The core is Foundations, Physics and Campaign in section 3."
 
 [[check]]
 id       = "ARC-01"
@@ -160,7 +160,7 @@ unit     = ""
 source   = "docs/tech/01, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The machine of the document has none installed, and a program that names one doesn't start there."
+note     = "The machine of the document has none installed. A program that names one either is linked to it and doesn't start there, or looks for it while it runs, which the core never does."
 
 [[check]]
 id       = "TST-06"
@@ -171,7 +171,7 @@ unit     = ""
 source   = "docs/tech/07, section 4"
 venue    = "headless mission"
 state    = "target"
-note     = "The document says the documented code for each outcome, so none may differ."
+note     = "The document says the documented code for each outcome, so none may differ. An outcome that writes anything but JSON to standard output counts as wrong, too (section 4)."
 
 [[check]]
 id       = "TST-18"

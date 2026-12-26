@@ -2,6 +2,8 @@
 
 use std::f64::consts::{PI, TAU};
 
+use serde_json::Value;
+
 use crate::panel::Shown;
 use crate::program::{numbers, text};
 
@@ -10,25 +12,23 @@ pub struct Dial {
     pivot: [f64; 2],
     /// Direction and value of each tick with a label, from the lowest value to the highest. Directions only grow or only fall.
     ticks: Vec<(f64, f64)>,
+    /// The ticks without a label.
+    between: Vec<[f64; 4]>,
 }
 
 impl Dial {
     pub fn of(shown: &Shown, address: &str) -> Dial {
-        let labeled: Vec<([f64; 4], f64)> = shown
-            .marks
-            .iter()
-            .filter(|m| m["of"] == address && m["kind"] == "tick" && !m["label"].is_null())
-            .map(|m| (numbers(&m["line"]), value(text(m, "label"))))
-            .collect();
-        let lines: Vec<[f64; 4]> = shown.lines(address, "tick");
-        let pivot = pivot(&lines);
+        let pivot = pivot(&shown.lines(address, "tick"));
+        let (labeled, between): (Vec<&Value>, Vec<&Value>) =
+            shown.marks.iter().filter(|m| m["of"] == address && m["kind"] == "tick").partition(|m| !m["label"].is_null());
+        let labeled: Vec<([f64; 4], f64)> = labeled.into_iter().map(|m| (numbers(&m["line"]), value(text(m, "label")))).collect();
         let mut ticks: Vec<(f64, f64)> = labeled.iter().map(|(line, value)| (direction(pivot, *line), *value)).collect();
         ticks.sort_by(|a, b| a.1.total_cmp(&b.1));
         // A dial's scale is less than a full turn and its ticks are close together, so from tick to tick take the short way.
         for i in 1..ticks.len() {
             ticks[i].0 = ticks[i - 1].0 + short_way(ticks[i].0 - ticks[i - 1].0);
         }
-        Dial { pivot, ticks }
+        Dial { pivot, ticks, between: between.into_iter().map(|m| numbers(&m["line"])).collect() }
     }
 
     /// The values at the two ends of the scale.
@@ -48,10 +48,30 @@ impl Dial {
         (low + high) / 2.0 + short_way(at - (from + to) / 2.0) / (to - from) * (high - low)
     }
 
-    /// How far a line's own direction is from the ray on which its outer end lies, in radians. The two agree when it lies on that ray.
+    /// How far a line is from lying on a ray, as the angle at which its outer end sees the inner one beside the ray, in radians.
     pub fn slant(&self, line: [f64; 4]) -> f64 {
-        let [x1, y1, x2, y2] = line;
-        short_way((y2 - y1).atan2(x2 - x1) - direction(self.pivot, line)).abs()
+        let ([x, y], [x1, y1, x2, y2]) = (self.pivot, line);
+        let long = (x2 - x).hypot(y2 - y);
+        (((x2 - x) * (y1 - y) - (y2 - y) * (x1 - x)) / (long * long)).abs()
+    }
+
+    /// How far each tick without a label is from its place, if the ticks between two labels divide the scale there into equal
+    /// parts. In the unit of the labels.
+    pub fn uneven(&self) -> Vec<f64> {
+        let mut values: Vec<f64> = self.between.iter().map(|&line| self.read(line)).collect();
+        values.sort_by(f64::total_cmp);
+        let mut errors = Vec::new();
+        for pair in self.ticks.windows(2) {
+            let (low, high) = (pair[0].1, pair[1].1);
+            let inside: Vec<f64> = values.iter().copied().filter(|&v| low < v && v < high).collect(); // not a limit: between which labels a tick stands
+            let part = (high - low) / (inside.len() + 1) as f64;
+            errors.extend(inside.iter().enumerate().map(|(n, v)| (v - low - (n + 1) as f64 * part).abs()));
+        }
+        // One that stands between no two labels has no place at all.
+        if errors.len() != values.len() {
+            errors.push(f64::NAN);
+        }
+        errors
     }
 }
 

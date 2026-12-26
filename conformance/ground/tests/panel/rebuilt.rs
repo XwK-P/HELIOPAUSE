@@ -1,17 +1,17 @@
-//! CON-22: a panel has no memory but its guards and its focus.
+//! CON-22: a panel has no memory but its last view, its guards and its focus.
 
 use conformance_ground::Dice;
-use conformance_ground::panel::{Panel, Shown};
+use conformance_ground::panel::{Panel, Shown, View};
 use conformance_register::report;
 
 use super::{SCREEN, gauges, switches, view};
 
 /// Builds a panel anew and brings it to the same view, guards and focus.
-fn rebuilt(panel: &mut Panel, text: f64, view: &conformance_ground::panel::View, like: &Shown) -> Shown {
+fn rebuilt(panel: &mut Panel, text: f64, view: &View, like: &Shown) -> Shown {
     panel.open_again(SCREEN, text);
     let mut now = panel.view(view);
     for guard in like.controls.iter().filter(|c| c.up == Some(true)) {
-        now = panel.click(guard.rect.middle());
+        now = panel.click(now.control(&guard.address, "guard").rect.middle());
     }
     for _ in 0..=like.controls.len() {
         if now.focus == like.focus {
@@ -22,33 +22,33 @@ fn rebuilt(panel: &mut Panel, text: f64, view: &conformance_ground::panel::View,
     now
 }
 
+/// Sends random inputs and views to one panel, and counts how often a new one draws something else. `fresh` is a program
+/// that has already shown other panels.
+fn differing(dice: &mut Dice, fresh: &mut Panel, text: f64, steps: usize) -> usize {
+    let (mut old, mut shown) = Panel::open(SCREEN, text, gauges(), switches());
+    let (mut last, mut differ) = (None, 0);
+    for step in 0..steps {
+        shown = match dice.pick(5) {
+            0 => old.view(last.insert(view(dice))),
+            1 => old.step(),
+            2 => old.accept(),
+            3 => old.click([dice.between(0.0, f64::from(SCREEN[0])), dice.between(0.0, f64::from(SCREEN[1]))]),
+            _ => old.click(shown.controls[dice.pick(shown.controls.len())].rect.middle()),
+        };
+        if let Some(last) = &last
+            && (step % 100 == 0 || step + 1 == steps)
+        {
+            let again = rebuilt(fresh, text, last, &shown);
+            differ += usize::from(again.marks != shown.marks || again.controls != shown.controls || again.focus != shown.focus);
+        }
+    }
+    differ
+}
+
 #[test]
 fn a_panel_built_anew_draws_the_same() {
     let mut dice = Dice(24);
-    let mut differ = 0;
-    // 10,000 inputs and views in all, compared after every 100.
-    for round in 0..4 {
-        let text = [0.75, 1.0, 1.5, 2.0][round];
-        let (mut old, _) = Panel::open(SCREEN, text, gauges(), switches());
-        let (mut fresh, _) = Panel::open(SCREEN, text, gauges(), switches());
-        let mut last = view(&mut dice);
-        let mut shown = old.view(&last);
-        for step in 1..=2500 {
-            shown = match dice.pick(5) {
-                0 => {
-                    last = view(&mut dice);
-                    old.view(&last)
-                }
-                1 => old.step(),
-                2 => old.accept(),
-                3 => old.click([dice.between(0.0, f64::from(SCREEN[0])), dice.between(0.0, f64::from(SCREEN[1]))]),
-                _ => old.click(shown.controls[dice.pick(shown.controls.len())].rect.middle()),
-            };
-            if step % 100 == 0 {
-                let again = rebuilt(&mut fresh, text, &last, &shown);
-                differ += usize::from(again.marks != shown.marks || again.controls != shown.controls || again.focus != shown.focus);
-            }
-        }
-    }
+    let (mut fresh, _) = Panel::open(SCREEN, 1.0, gauges(), switches());
+    let differ: usize = [(0.75, 500), (2.0, 500), (1.0, 10_000), (1.5, 500)].map(|(text, steps)| differing(&mut dice, &mut fresh, text, steps)).iter().sum();
     report("CON-22", "panels that draw differently when they are built anew", differ as f64);
 }

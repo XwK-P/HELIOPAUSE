@@ -7,22 +7,18 @@ use conformance_register::{largest, report};
 
 use super::{SCREEN, gauges, switches, view};
 
-/// How far the lines of one kind are from the values they should point at, in percent of the scale. A line that is missing,
-/// one too many or not on a ray from the pivot is no reading.
-fn off(shown_now: &Shown, gauge: &Gauge, kind: &str, wanted: &[f64]) -> f64 {
-    let dial = Dial::of(shown_now, &gauge.address);
-    let lines = shown_now.lines(&gauge.address, kind);
-    if lines.is_empty() && wanted.is_empty() {
-        return 0.0;
-    }
+/// How far the lines of one kind are from the values they should point at, in the unit of the scale. A line that is missing
+/// or one too many is no reading.
+fn off(now: &Shown, dial: &Dial, gauge: &Gauge, kind: &str, wanted: &[f64]) -> Vec<f64> {
+    let lines = now.lines(&gauge.address, kind);
     if lines.len() != wanted.len() {
         println!("{}: {} lines of the kind {kind}", gauge.address, lines.len());
-        return f64::NAN;
+        return vec![f64::NAN];
     }
-    let [low, high] = gauge.scale.map(|end| shown(gauge.unit, end));
-    let mut found: Vec<f64> = lines.iter().map(|&line| dial.read(line) + dial.slant(line) * (high - low)).collect();
-    found.sort_by(f64::total_cmp);
-    largest(found.iter().zip(wanted).map(|(found, wanted)| (found - shown(gauge.unit, *wanted)).abs() / (high - low) * 100.0))
+    let [low, high] = dial.ends();
+    let mut found: Vec<(f64, f64)> = lines.iter().map(|&line| (dial.read(line), dial.slant(line) * (high - low))).collect();
+    found.sort_by(|a, b| a.0.total_cmp(&b.0));
+    found.iter().zip(wanted).map(|((found, slant), &wanted)| (found - shown(gauge.unit, wanted).0).abs() + slant).collect()
 }
 
 /// Where the needle should point. It rests at the end of the scale that the value is past.
@@ -32,13 +28,17 @@ fn resting([low, high]: [f64; 2], value: f64) -> f64 {
     in_order[1]
 }
 
-/// The largest error of everything on one gauge, with the ends of its scale.
+/// The largest error of everything on one gauge in percent of its scale. Without its unit nobody can read it.
 fn worst(now: &Shown, gauge: &Gauge, reading: &Reading) -> f64 {
+    let dial = Dial::of(now, &gauge.address);
+    let ([low, high], ends) = (gauge.scale.map(|end| shown(gauge.unit, end)), dial.ends());
+    let mut errors = vec![(ends[0] - low.0).abs(), (ends[1] - high.0).abs()];
+    errors.extend(dial.uneven());
     let needle: Vec<f64> = reading.value.map(|value| resting(gauge.scale, value)).into_iter().collect();
-    let [low, high] = gauge.scale.map(|end| shown(gauge.unit, end));
-    let ends = Dial::of(now, &gauge.address).ends();
-    let scale = largest([ends[0] - low, ends[1] - high].map(f64::abs)) / (high - low) * 100.0;
-    largest([scale, off(now, gauge, "needle", &needle), off(now, gauge, "plan pointer", &[reading.plan]), off(now, gauge, "band edge", &reading.band)])
+    for (kind, wanted) in [("needle", &needle[..]), ("plan pointer", &[reading.plan]), ("band edge", &reading.band)] {
+        errors.extend(off(now, &dial, gauge, kind, wanted));
+    }
+    if now.says(&gauge.address, low.1) { largest(errors) / (high.0 - low.0) * 100.0 } else { f64::NAN }
 }
 
 #[test]
@@ -55,7 +55,7 @@ fn a_gauge_reads_what_the_view_says() {
     report("CON-20", "largest error of a gauge read off its lines", largest(errors));
 }
 
-/// One gauge's marks and whether they differ from another drawing of it.
+/// Whether two drawings of one gauge differ.
 fn differs(one: &Shown, other: &Shown, address: &str) -> bool {
     let of = |s: &Shown| s.marks.iter().filter(|m| m["of"] == address).cloned().collect::<Vec<_>>();
     of(one) != of(other)
@@ -64,12 +64,10 @@ fn differs(one: &Shown, other: &Shown, address: &str) -> bool {
 #[test]
 fn past_the_end_is_not_the_end() {
     let (mut panel, _) = Panel::open(SCREEN, 1.0, gauges(), switches());
+    // Every gauge gets this value, with its plan in the middle of the scale.
     let at = |panel: &mut Panel, value: fn([f64; 2]) -> Option<f64>| {
-        let reading = |g: &Gauge| Reading {
-            value: value(g.scale),
-            plan: (g.scale[0] + g.scale[1]) / 2.0,
-            band: [g.scale[0] * 0.6 + g.scale[1] * 0.4, g.scale[0] * 0.4 + g.scale[1] * 0.6],
-        };
+        let share = |[low, high]: [f64; 2], share: f64| low + share * (high - low);
+        let reading = |g: &Gauge| Reading { value: value(g.scale), plan: share(g.scale, 0.5), band: [share(g.scale, 0.4), share(g.scale, 0.6)] };
         let view = View { readings: panel.gauges.iter().map(reading).collect(), on: vec![false; panel.switches.len()] };
         panel.view(&view)
     };
@@ -80,9 +78,7 @@ fn past_the_end_is_not_the_end() {
     let none = at(&mut panel, |_| None);
     let same = |a: &Shown, b: &Shown| panel.gauges.iter().filter(|g| !differs(a, b, &g.address)).count();
     report("CON-20", "gauges that look the same past an end of the scale and at it", (same(&low, &under) + same(&high, &over)) as f64);
-    // The needle's lines are counted with the other errors above. What a missing reading must not take along is the plan.
-    let bare = |g: &&Gauge| {
-        !none.lines(&g.address, "needle").is_empty() || none.lines(&g.address, "plan pointer").len() != 1 || none.lines(&g.address, "band edge").len() != 2
-    };
+    let count = |g: &Gauge, kind: &str| none.lines(&g.address, kind).len();
+    let bare = |g: &&Gauge| [count(g, "needle"), count(g, "plan pointer"), count(g, "band edge")] != [0, 1, 2];
     report("CON-20", "gauges without a reading that draw a needle or lose the plan or its band", panel.gauges.iter().filter(bare).count() as f64);
 }

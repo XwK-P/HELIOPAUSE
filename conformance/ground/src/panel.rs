@@ -21,15 +21,15 @@ pub struct Switch {
     pub guarded: bool,
 }
 
-/// A value of a gauge as a person reads it, from README.md.
-pub fn shown(unit: &str, value: f64) -> f64 {
+/// A value of a gauge as a person reads it, and the unit that is written beside it, from README.md.
+pub fn shown(unit: &str, value: f64) -> (f64, &'static str) {
     match unit {
-        "Pa" => value / 1e5,
-        "N" => value / 1e3,
-        "K" => value - 273.15,
-        "rad/s" => value * 30.0 / std::f64::consts::PI,
-        "" => value * 100.0,
-        "kg/s" => value,
+        "Pa" => (value / 1e5, "bar"),
+        "N" => (value / 1e3, "kN"),
+        "K" => (value - 273.15, "°C"),
+        "rad/s" => (value * 30.0 / std::f64::consts::PI, "rpm"),
+        "" => (value * 100.0, "%"),
+        "kg/s" => (value, "kg/s"),
         _ => panic!("README.md has no unit {unit}"),
     }
 }
@@ -59,6 +59,12 @@ pub struct Rect {
 impl Rect {
     pub fn middle(self) -> [f64; 2] {
         [self.left + self.width / 2.0, self.top + self.height / 2.0]
+    }
+
+    /// Whether it lies wholly on a panel of this size.
+    pub fn lies_on(self, size: [u32; 2]) -> bool {
+        // not a limit: whether it is on the panel at all
+        self.left >= 0.0 && self.top >= 0.0 && self.left + self.width <= f64::from(size[0]) && self.top + self.height <= f64::from(size[1])
     }
 
     pub fn overlaps(self, other: Rect) -> bool {
@@ -131,14 +137,29 @@ impl Shown {
         self.marks.iter().filter(|m| ["needle", "lever", "plan pointer", "band edge"].iter().any(|k| m["kind"] == *k)).collect()
     }
 
-    /// Each piece of lettering, with its place and the height of its capitals.
-    pub fn lettering(&self) -> Vec<(String, Rect, f64)> {
+    pub fn lettering(&self) -> Vec<Lettering> {
         let read = |m: &Value| {
             let [left, top, width, height] = numbers(&m["rect"]);
-            (text(m, "text").into(), Rect { left, top, width, height }, number(m, "capital"))
+            Lettering { of: m["of"].clone(), words: text(m, "text").into(), rect: Rect { left, top, width, height }, capital: number(m, "capital") }
         };
         self.marks.iter().filter(|m| m["kind"] == "text").map(read).collect()
     }
+
+    /// Whether these words are written on a channel's gauge or switch, perhaps broken into several pieces.
+    pub fn says(&self, address: &str, words: &str) -> bool {
+        let pieces: Vec<String> = self.lettering().into_iter().filter(|l| l.of == address).map(|l| l.words).collect();
+        pieces.join(" ").contains(words)
+    }
+}
+
+/// A piece of lettering, with its place and the height of its capitals.
+#[derive(Clone, Debug)]
+pub struct Lettering {
+    /// The address of a channel, or null.
+    pub of: Value,
+    pub words: String,
+    pub rect: Rect,
+    pub capital: f64,
 }
 
 /// The panel's program with its channels.
@@ -154,6 +175,12 @@ impl Panel {
         let mut panel = Panel { program: Program::start(panel(), &[], "helio.panel.1"), gauges, switches };
         let first = panel.open_again(size, text);
         (panel, first)
+    }
+
+    /// The address and the name of every gauge and switch.
+    pub fn channels(&self) -> impl Iterator<Item = (&str, &str)> {
+        let gauges = self.gauges.iter().map(|g| (g.address.as_str(), g.name));
+        gauges.chain(self.switches.iter().map(|s| (s.address.as_str(), s.name)))
     }
 
     /// Builds the panel anew in the same program.

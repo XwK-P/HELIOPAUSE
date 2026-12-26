@@ -177,15 +177,18 @@ def extrapolated(y, t, end, steps, push):
 
 def flights():
     """One year of cruise near the Earth's orbit and one beyond Saturn (ORB-V24)."""
-    # About 3 million km ahead of the Earth and faster than it, on its way outward, as in the design script.
+    # 3 million km farther out than the Earth and faster than it, as in the design script, but a million km beside the line
+    # from the Sun through the Earth. On that line the Earth would cover part of the Sun for two hours.
     first = midnight("2020-08-10")
     earth = spice.spkgeo(3, first, "J2000", 10)[0] * 1e3
-    inner = np.round(np.concatenate([earth[:3] * 1.02, earth[3:] * 1.09]), 3)
-    # Voyager 1 seven weeks after Saturn, about the Sun, from JPL Horizons on 2026-12-26.
-    outer = 1e3 * np.array([-1.448269478731572e09, -1.584583999870691e08, 5.003874917154542e07,
-                            -6.099996439464008, -20.08477617966203, 4.448104569753352])
+    inner = np.round(np.concatenate([earth[:3] * 1.02 + [0, 0, 1e9], earth[3:] * 1.09]), 3)
+    # Voyager 1 seven weeks after Saturn, about the Sun, from JPL Horizons on 2026-12-26. A day earlier its table still
+    # holds a rough path from before the flight.
+    second = midnight("1981-01-02")
+    outer = 1e3 * np.array([-1.448809499432769e09, -1.601473892761098e08, 5.046886491320078e07,
+                            -6.097174443688577, -20.07333797313526, 4.457870684835476])
     rows = []
-    for name, y, start, mass, area in (("inner", inner, first, 1000.0, 20.0), ("outer", outer, midnight("1981-01-01"), 822.0, 10.0)):
+    for name, y, start, mass, area in (("inner", inner, first, 1000.0, 20.0), ("outer", outer, second, 822.0, 10.0)):
         push = 1.3 * area / mass
         sun = spice.spkgeo(10, start, "J2000", 0)[0] * 1e3
         end = start + 365 * DAY
@@ -194,7 +197,7 @@ def flights():
         print(f"{name}: {apart[0]:.2g} m from half as many steps, {apart[2]:.2g} m from the second method")
         r = there[1][:3] - spice.spkgeo(10, end, "J2000", 0)[0][:3] * 1e3
         rows.append((name, mass, area, start * TICKS, end * TICKS, *(repr(float(v)) for v in y), *(repr(round(float(v), 3)) for v in r)))
-    write("flights.csv", ["A year of cruise under ORB-M5 on DE440, about the Sun. Meters and m/s along the ICRF axes, kg and m²."],
+    write("flights.csv", ["A year of cruise under ORB-M5 on DE440 in full sunlight, about the Sun. Meters and m/s along the ICRF axes, kg and m²."],
           ["flight", "mass", "area", "start", "end", "x0", "y0", "z0", "vx0", "vy0", "vz0", "x", "y", "z"], rows)
 
 

@@ -7,7 +7,7 @@ What NASA's own files and software say about the planets, about time and about t
 | `planets.csv` | Positions of 11 bodies in DE440 at 553 instants each, from 1951 to 2149, from the Solar System's barycenter | ORB-V45 |
 | `axes.csv` | The axes that turn with the same bodies, at 25 instants each, from pck00011 | ORB-V47 |
 | `dates.csv` | Dates in UTC and the same instants in TDB: 100 at random from 1972 to 2149, and three around each leap second | ORB-V46 |
-| `flights.csv` | Two years of cruise: one beside the Earth's orbit, one as Voyager 1 flew it from 1 January 1981 | ORB-V24, ESC-T3 |
+| `flights.csv` | Two years of cruise: one beside the Earth's orbit, one as Voyager 1 flew it from 2 January 1981 | ORB-V24, ESC-T3 |
 
 Times are whole ticks of 100 ns TDB since J2000. Everything else is in meters, meters per second and kilograms along the ICRF axes. Lines that start with `#` are notes, and the first line after them names the columns.
 
@@ -29,12 +29,12 @@ NASA's SPICE toolkit, version N0067, reads them, through the Python package spic
 
 **Dates.** SPICE counts seconds in a double, which near 2149 holds them only to about 1 µs. So the script counts ticks in whole numbers and takes only the difference between TDB and UTC from SPICE.
 
-**Flights.** The forces are those of ORB-M5 for a sphere far from every planet: all 11 bodies as points, the Sun's relativity term and full sunlight, without shadows. They are flown with an order-8 Runge–Kutta method in 730 equal steps. Two other runs show how good that is:
+**Flights.** The forces are those of ORB-M5 for a sphere far from every planet: all 11 bodies as points, the Sun's relativity term and full sunlight, without shadows. They are flown with an order-8 Runge–Kutta method in 730 equal steps. Three other runs show how good that is. A fresh agent wrote the third with its own reader for DE440 and its own code for the forces.
 
-| Flight | Against half as many steps | Against a second method, the extrapolated midpoint rule |
-|---|---|---|
-| Beside the Earth's orbit | 0.004 m | 0.02 m |
-| Voyager 1 | 0.002 m | 0.1 m |
+| Flight | Half as many steps | A second method, the extrapolated midpoint rule | A program written apart from this one |
+|---|---|---|---|
+| Beside the Earth's orbit | 0.001 m | 0.02 m | 0.06 m |
+| Voyager 1 | 0.002 m | 0.06 m | 0.007 m |
 
 The check allows 1 km, so the reference is 10,000 times better than what it judges.
 

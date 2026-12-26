@@ -13,7 +13,7 @@ This page is the only description of what the two programs must understand and a
 - Its first line names the protocol: `{"protocol":"helio.drive.1"}` or `{"protocol":"helio.panel.1"}`.
 - Then it reads one JSON object per line. The key `do` names the request. Each request gets exactly one line in answer, in order.
 - A request that can't be carried out gets `{"error":"<one sentence>"}`, changes nothing, and the program goes on. That includes an unknown request, an unknown name and a key it doesn't know.
-- When the input ends, the program ends with exit code 0.
+- When the input ends, the program ends with exit code 0. A scenario file that can't be used ends `helio drive` with exit code 2 before its first line.
 - A test waits at most two minutes for an answer.
 
 **Numbers.** A time is a whole number of 100 ns ticks of TDB since J2000, as `SimTime`. Everything else is in SI: meters, meters per second, kilograms. Vectors are lists of three numbers along the ICRF axes. A number is written with as many digits as give the same `f64` back.
@@ -29,7 +29,7 @@ cargo run --quiet --locked --package helio -- drive <scenario file>
 ### The scenario
 
 ```toml
-start = -5995728000000000       # ticks, or a date in UTC as text: "1981-01-01T00:00:00Z"
+start = -5995728000000000       # ticks, or a date in UTC as text, such as "1977-09-05T12:56:00Z"
 
 [craft]
 name        = "probe"
@@ -43,7 +43,7 @@ targets     = ["rock"]          # may be left out. Closest approaches are found 
 [[body]]                        # may be left out, and usually is
 name   = "rock"
 gm     = 1.0                    # m³/s²
-radius = 1.0e7                  # m
+radius = 5.0e6                  # m
 sphere = 3.0e7                  # m, its sphere of influence. One body has none: it is the origin where no sphere holds the craft
 at     = [0.0, 0.0, 0.0]        # m, from the barycenter
 ```
@@ -121,9 +121,11 @@ The program is a panel without a window. The test plays both the simulation, by 
 |---|---|
 | `{"do":"open","size":[1920,1080],"text":1.0,"channels":[…]}` | Builds a new panel of this size in pixels with this text size setting (0.75 to 2). The one before is gone. No view has come yet, all guards are down |
 | `{"do":"view","readings":[…],"switches":[…]}` | A new view. It replaces the one before as a whole |
-| `{"do":"click","at":[x,y]}` | The player points there and acts, once |
-| `{"do":"next"}` | Moves the focus to the next control |
-| `{"do":"accept"}` | The input that accepts. It acts on the control with the focus as a click would, but a switch with a guard never answers to it |
+| `{"do":"click","at":[x,y]}` | The player points there and acts, once. Where there is no control, nothing happens |
+| `{"do":"next"}` | Moves the focus to the next control in the order of the channels, a guard before its switch, and from the last one to the first |
+| `{"do":"accept"}` | The input that accepts. It acts on the control with the focus as a click would, but a switch with a guard never answers to it, even if its guard is up. The input that throws such a switch without pointing comes with a later Console |
+
+An input that does nothing, such as a click beside every control or a throw with the guard down, is no error. It gets a whole answer without a command.
 
 A **channel** is a reading or a switch:
 
@@ -132,44 +134,46 @@ A **channel** is a reading or a switch:
 {"address":"engine[1].run","name":"Fire","guarded":true}
 ```
 
-A **view** carries readings in the unit of their channel, and the ordered position of each switch. The plan and its band are always there. `value` is `null` when there is no reading.
+The tests use panels of 1920 × 1080 pixels with up to six gauges and four switches, and send one of them 10,000 requests. Every channel gets a gauge or a switch of its own.
+
+A **view** names every channel once. It carries readings in the unit of their channel, and the ordered position of each switch. The plan and its band are always there and on the scale. `value` is `null` when there is no reading. Before the first view a panel draws no needle, plan, band or lever, and a throw does nothing.
 
 ```json
 {"address":"engine[1].chamber_pc","value":2.12e6,"plan":2.1e6,"band":[2.04e6,2.19e6]}
 {"address":"engine[1].run","on":false}
 ```
 
-A gauge is labeled in the unit a person reads: `Pa` in bar, `N` in kN, `K` in °C, `rad/s` in rpm, a plain number (`""`) in %, and `kg/s` as it is.
+A gauge is labeled in the unit a person reads, and that unit is written on it: `Pa` in bar, `N` in kN, `K` in °C, `rad/s` in rpm, a plain number (`""`) in %, and `kg/s` as it is.
 
 ### The answer
 
 ```json
 {"commands":[{"address":"engine[1].run","to":true}],
  "focus":{"address":"engine[1].run","part":"guard"},
- "controls":[{"address":"engine[1].run","part":"guard","up":false,"rect":[40,600,64,48]},
+ "controls":[{"address":"engine[1].run","part":"guard","up":true,"rect":[40,600,64,48]},
              {"address":"engine[1].run","part":"switch","rect":[40,660,64,48]}],
  "marks":[{"of":"engine[1].chamber_pc","kind":"tick","label":"10","line":[310,200,316,190]},
           {"of":"engine[1].chamber_pc","kind":"needle","line":[300,220,350,140]},
           {"of":"engine[1].chamber_pc","kind":"text","text":"Chamber pressure","rect":[250,300,130,14],"capital":12.0}]}
 ```
 
-- **`commands`** are those the panel sent since its last answer.
-- **`focus`** is `null` when no control has it.
-- **`controls`** are the places that answer to a click, as left, top, width and height in pixels. Pixels may have fractions, here and in `marks`. A guard is a control of its own. Clicking it lifts it or puts it down. A guard that is down keeps its switch from being thrown.
-- **`marks`** are everything drawn, in the order in which it is drawn. The panel must not also send the value that a gauge shows.
+- **`commands`** are those the panel sent since its last answer. `to` is the position that the switch was thrown to, the other one than in the last view.
+- **`focus`** is `null` when no control has it, as after `open`. `next` moves it, a click may give it to the control that was hit, and nothing else changes it.
+- **`controls`** are the places that answer to a click, as left, top, width and height in pixels. Pixels may have fractions, here and in `marks`. They lie wholly on the panel. A guard is a control of its own. Clicking it lifts it or puts it down, and nothing else moves it but `accept` while it has the focus. A guard that is down keeps its switch from being thrown. One that is up may lie elsewhere than when it is down.
+- **`marks`** are everything drawn, in the order in which it is drawn. `of` is the address of the channel they belong to, or `null`. The value of a reading may be drawn as lettering, but no other key may hold it: the test reads the gauge by its lines.
 
 | Kind | What it is |
 |---|---|
-| `tick` | A division of a gauge's scale. `label` is the number beside it, and is left out where none is drawn. Both ends of the scale have one with a label. From one with a label to the next the scale is even and turns by less than half a circle |
-| `needle` | The live value. There is none when there is no reading. Past an end of the scale it rests at that end, and something else that is drawn shows that the value is past it (CON-20) |
-| `plan pointer`, `band edge` | The predicted value, and the two edges of its band. They stay when there is no reading |
-| `lever` | The lever of a switch, in its ordered position. Only a view moves it (CON-21) |
-| `text` | Lettering, with the height of its capitals in pixels |
+| `tick` | A division of a gauge's scale, as a `line`. `label` is the number beside it, and is left out where none is drawn. It is a plain number such as `−12.5`, without a unit or separators, and exact enough for CON-20. Both ends of the scale have one with a label. From one with a label to the next the scale is even and turns by less than half a circle, and the ticks between them divide it into equal parts |
+| `needle` | The live value, as a `line`. There is none when there is no reading. Past an end of the scale it rests at that end, and something else that is drawn shows that the value is past it (CON-20) |
+| `plan pointer`, `band edge` | The predicted value, and the two edges of its band, each as a `line`. They stay when there is no reading |
+| `lever` | The lever of a switch, in its ordered position, as a `line` from its pivot to its free end. It points up on the screen when the switch is on and down when it is off. Only a view moves it (CON-21) |
+| `text` | A piece of lettering in one line, with its place and the height of its capitals in pixels. All lettering is sent this way, also the numbers of a scale. The name of a channel may be broken into several pieces at its spaces. Every piece is something a flight depends on, so none may be too small to read (IFC-07), and the capitals of names grow with the text size |
 | anything else | Whatever else a panel needs, such as a dial's arc or a guard, under a name of your own |
 
-The rules for the panel are in [docs/tech/06](../../docs/tech/06-content-and-assets.md), section 2 and CON-20 to CON-22, and in [docs/direction/30](../../docs/direction/30-interface.md), IFC-07, IFC-08 and IFC-13.
+The rules for the panel are in [docs/tech/06](../../docs/tech/06-content-and-assets.md), section 2 and CON-20 to CON-22, and in [docs/direction/30](../../docs/direction/30-interface.md), IFC-07, IFC-08 and IFC-13. Nothing else from those documents has to be on this first panel.
 
-A gauge is round. Its ticks, needle, plan pointer and band edges are lines that lie on rays from one pivot, and each line starts at the end near the pivot. The test finds the pivot from the ticks and reads the gauge as a person would. No gauge turns through a full circle.
+A gauge is round. Its ticks, needle, plan pointer and band edges are lines that lie on rays from one pivot, and each line starts at the end near the pivot. A needle may start with a tail on the other side of the pivot. The test finds the pivot from the ticks and reads the gauge as a person would. No gauge turns through a full circle.
 
 ## Which checks these are
 

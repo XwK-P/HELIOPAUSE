@@ -10,13 +10,15 @@ use conformance_register::{largest, report};
 
 const LOOKS: [Ticks; 3] = [0, DAY, 30 * DAY];
 
-/// Around the Moon and away from it, through the spheres of influence of the Moon and the Earth and on around the Sun,
-/// and a cruise with long steps. All start at 0h TDB on 26 November 2022.
-fn flights() -> [Scenario; 3] {
+/// Around the Moon just outside its sphere of influence, into that sphere and out again, out of the Earth's sphere and on
+/// around the Sun, and a cruise with long steps. All start at 0h TDB on 26 November 2022.
+fn flights() -> [Scenario; 4] {
+    let closer = State { v: plus(ORION.v, [0.0, 300.0, 0.0]), ..ORION };
     let faster = State { v: plus(ORION.v, [900.0, -900.0, 0.0]), ..ORION };
     let cruise = State { r: [1.2e11, 1.1e11, 4.0e10], v: [-2.2e4, 2.3e4, 1.0e4] };
     let sunlit = Scenario { sunlit_area: 15.0, ..Scenario::new(IN_LUNAR_ORBIT, "sun", cruise) };
-    [Scenario::new(IN_LUNAR_ORBIT, "earth", ORION), Scenario::new(IN_LUNAR_ORBIT, "earth", faster), sunlit]
+    let from_earth = |first| Scenario::new(IN_LUNAR_ORBIT, "earth", first);
+    [from_earth(ORION), from_earth(closer), from_earth(faster), sunlit]
 }
 
 /// The hash after 1, 3, 9 and 27 days, reached in calls of a day.

@@ -19,18 +19,19 @@ fn gauges() -> Vec<Gauge> {
         gauge("engine[1].pump_speed", "Pump speed", "rad/s", [0.0, 418.879_020_478_639_1]),
         gauge("tank[1].temperature", "Oxygen tank", "K", [73.15, 323.15]),
         gauge("tank[1].level", "Oxygen level", "", [0.0, 1.0]),
-        gauge("stand.water_flow", "Water", "kg/s", [-10.0, 60.0]),
+        gauge("stand.water_flow", "Water flow", "kg/s", [-10.0, 60.0]),
     ]
 }
 
-/// Two switches with a guard and two without.
+/// Two switches with a guard and two without. The first has one, so that a panel is found out if its focus starts on the first
+/// control.
 fn switches() -> Vec<Switch> {
     let switch = |address: &str, name, guarded| Switch { address: address.into(), name, guarded };
     vec![
-        switch("stand.water", "Water", false),
         switch("engine[1].run", "Fire", true),
-        switch("stand.lights", "Lights", false),
+        switch("stand.water", "Water valve", false),
         switch("tank[1].vent", "Vent", true),
+        switch("stand.lights", "Lights", false),
     ]
 }
 
