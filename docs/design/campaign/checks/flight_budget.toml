@@ -1,0 +1,1010 @@
+# The flight budget ledger of the campaign document (document 05).
+#
+# It lists what a playthrough does in each era. `count` is how often the full playthrough does a thing:
+# every rung of every ladder, with rehearsals and a working fleet. `minimum` is how often the shortest
+# sensible path to that era's capstone does it. The weekly run must complete the shortest path.
+# check_flight_budget.py multiplies and adds. Change a number here and run the script again.
+#
+# Where a figure comes from: "SIM" is docs/simulation, "TECH" is docs/tech, "MBR" is the booster-recovery
+# mission page, "MR3" the Mercury-Redstone 3 page, "APO" the Apollo 11 page. "ours" is this document's own
+# estimate, to be replaced by a measurement.
+
+[budget]
+minutes = 300          # TECH 07 section 7: the weekly campaign job
+cores = 4              # TECH 07 section 7: a four-core Linux machine
+step_ms = 10           # TECH 02 section 3: one vehicle step
+goal_us = 250          # TECH 02 section 15: the goal cost of one vehicle step
+limit_us = 2250        # TECH 02 section 15: the limit
+counted_us = 100       # SIM 15 section 6: 10 million operations per simulated second, at a billion a second
+flight_seconds = 2400  # TECH 02 section 15: the vehicle-seconds in one "powered flight"
+
+[costs]
+band_runs = 48               # SIM 15 section 6: a full prediction is 48 complete runs (2n runs, n at most 24)
+band_fixed = 77              # SIM 15 section 6: the drawn band's factor, 77 billion operations per flight plan
+cause_runs = 31              # SIM 15 section 6: a cause test is up to 31 runs
+last_good_moment_runs = 15   # SIM 15 section 6: about 15 runs
+loss_share = 0.5             # ours: a cause test re-flies about half of the flight, from the Commit to the failure
+
+# Vehicle-seconds of full simulation in one run of each part of a flight. Coasts between them cost almost
+# nothing and are counted under [coast].
+[parts]
+stand_firing = 150           # ours: start, burn and shutdown; MR3 gives a 142 s burn
+long_firing = 400            # ours: a full-duration stage or nuclear engine firing; APO: 347 to 384 s burns
+sounding_flight = 600        # ours: boost, the climb through the air, and the descent under a parachute
+suborbital_flight = 940      # MR3 section 5: 93,500 steps of 10 ms
+ascent = 600                 # SIM 15 section 6: a 540 s ascent, with a margin
+heavy_ascent = 700           # APO: orbit at 699 s
+ascent_with_recovery = 944   # MBR section 4: 46,900 + 47,000 steps of 10 ms and 5,000 of 1 ms, two vehicles
+orbit_work = 300             # ours: attitude and small burns of a crewed day in orbit; the rest coasts
+entry_splashdown = 900       # APO: 541 s from entry to drogues; MR3: 474 s from entry to the sea; plus retrofire
+injection = 350              # APO: 347 s
+correction = 30              # ours; APO's midcourse burn lasts 3 s
+orbit_insertion = 360        # APO: 358 s
+return_burn = 150            # APO: 151 s
+lunar_descent = 720          # APO: 714 to 720 s
+lunar_ascent = 435           # APO: 435 s
+docking_pair = 3000          # ours: two vehicles for 1,500 s each, from the last few hundred meters to hard
+                             # capture; SIM 09 holds both in Live or Fast through soft capture and 5 minutes more
+suit_hour = 3600             # SIM 07 section 4: a suit in use is never in Coast; one suit for one hour
+host_hour = 3600             # the vehicle or Site a suited crew works from, for the same hour
+reboost = 150                # ours
+long_burn = 1800             # ours: a nuclear thermal departure or capture burn
+mars_capture = 600           # ours
+mars_entry_landing = 600     # ours: entry to touchdown, with a margin
+mars_ascent = 600            # ours
+outer_moon_descent = 720     # ours, as the lunar descent
+outer_moon_ascent = 480      # ours
+fusion_test = 600            # ours: charge, start, a short run and a stop, in Live (SIM 12 section 4)
+drive_start = 200            # ours: one start or relight of a fusion drive in Live (SIM 12 section 4)
+wall_change = 3600           # ours: the stop, the robots' work and the relight (SIM 12 section 7, F67)
+expedition_run = 2800        # SIM 12 section 6: 60 operations per 1 s step of a running drive, for 15 years of
+                             # burning, written as vehicle-seconds at the simulation team's count
+
+# Core-seconds for one craft or Site for one simulated year.
+[coast]
+low_orbit_coast = 10.7       # TECH 02 section 15: (0.72 + 0.40 + 0.17 + 0.07) cores for 40 craft, a year in 316 s
+low_orbit_campaign = 0.04    # TECH 02 section 15: 0.012 core at 10,000,000x, a year in 3.2 s
+low_lunar_coast = 79.0       # TECH 02 section 15: a quarter of a core each at 100,000x
+low_lunar_campaign = 2.1     # TECH 02 section 15: 0.65 core at 10,000,000x
+high_orbit = 0.32            # TECH 02 section 15: about 0.1 core at 10,000,000x
+cruise = 0.003               # TECH 02 section 15: under 0.001 core at 10,000,000x
+base = 0.4                   # TECH 02 section 15: 0.12 core for a base with ten events a day
+ship_underway = 2.0          # SIM 12 section 6: 60 operations per 1 s step; rounded up for the crew's ledger
+
+[caps]
+flights = 600                # half of the architecture team's "about 1,200 powered flights" (GDD 10.1)
+flights_share = 0.25         # the flights and firings of the full playthrough, at the goal price
+full_share = 1.00            # the full playthrough, at the documents' own prices
+minimum_share = 0.60         # the shortest path, at the documents' own prices
+goal_price_release = 3       # the shortest path must fit through this release with every run at the goal price
+
+[caps.craft]
+low_orbit_coast = 20
+low_lunar_coast = 2
+
+# ---------------------------------------------------------------------------------------------------------
+[[era]]
+name = "Era I: Fire"
+share = 0.105
+
+[[era.line]]
+what = "Firings of the supplied engine: acceptance, the search for its limits, the hand-over"
+kind = "flight"
+parts = ["stand_firing"]
+count = 6
+minimum = 3
+
+[[era.line]]
+what = "Development firings of the first launcher's booster engine"
+kind = "flight"
+parts = ["stand_firing"]
+count = 8
+minimum = 4
+
+[[era.line]]
+what = "Development firings of the first launcher's upper-stage engine"
+kind = "flight"
+parts = ["stand_firing"]
+count = 5
+minimum = 2
+
+[[era.line]]
+what = "Development firings of the capsule launcher's engines, where it is a second design"
+kind = "flight"
+parts = ["stand_firing"]
+count = 10
+minimum = 0
+
+[[era.line]]
+what = "Stage firings before first flight"
+kind = "flight"
+parts = ["long_firing"]
+count = 3
+minimum = 1
+
+[[era.line]]
+what = "Sounding-rocket flights"
+kind = "flight"
+parts = ["sounding_flight"]
+count = 4
+minimum = 1
+
+[[era.line]]
+what = "Staged and guided suborbital test flights"
+kind = "flight"
+parts = ["suborbital_flight"]
+count = 3
+minimum = 1
+
+[[era.line]]
+what = "Crewed suborbital hop, the player's choice"
+kind = "flight"
+parts = ["suborbital_flight"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Satellite launches, the first attempts"
+kind = "flight"
+parts = ["ascent"]
+count = 3
+minimum = 1
+
+[[era.line]]
+what = "Satellite launches on the program's authority; the shortest path flies the first one, the weather satellite"
+kind = "flight"
+parts = ["ascent"]
+count = 5
+minimum = 1
+
+[[era.line]]
+what = "Uncrewed capsule to orbit and back"
+kind = "flight"
+parts = ["ascent", "entry_splashdown"]
+count = 2
+minimum = 1
+
+[[era.line]]
+what = "Crewed orbit and return, the capstone"
+kind = "flight"
+parts = ["ascent", "orbit_work", "entry_splashdown"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Uncrewed lunar flyby"
+kind = "flight"
+parts = ["ascent", "injection", "correction"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "The Long Shot's launch, injection and corrections"
+kind = "flight"
+parts = ["ascent", "injection", "correction", "correction", "correction"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "A second escape probe on a later window"
+kind = "flight"
+parts = ["ascent", "injection", "correction", "correction", "correction"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Stand plans: the supplied engine twice, then each new engine"
+kind = "band"
+parts = ["stand_firing"]
+count = 6
+minimum = 3
+
+[[era.line]]
+what = "Stage firing plan"
+kind = "band"
+parts = ["long_firing"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Sounding flight plan"
+kind = "band"
+parts = ["sounding_flight"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Staged and guided suborbital flight plan"
+kind = "band"
+parts = ["suborbital_flight"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Crewed hop plan, crew aboard"
+kind = "band"
+parts = ["suborbital_flight"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Satellite ascent plan"
+kind = "band"
+parts = ["ascent"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Capsule ascent plan"
+kind = "band"
+parts = ["ascent"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Entry and splashdown plan"
+kind = "band"
+parts = ["entry_splashdown"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Crewed orbit plan, crew aboard"
+kind = "band"
+parts = ["ascent", "orbit_work", "entry_splashdown"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Lunar flyby plan"
+kind = "band"
+parts = ["ascent", "injection", "correction"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Long Shot plan"
+kind = "band"
+parts = ["ascent", "injection", "correction", "correction", "correction"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Stand losses explained"
+kind = "loss"
+parts = ["stand_firing"]
+count = 3
+minimum = 1
+
+[[era.line]]
+what = "Flight losses explained"
+kind = "loss"
+parts = ["ascent"]
+count = 3
+minimum = 2
+
+[[era.line]]
+what = "Rehearsals before firsts"
+kind = "rehearsal"
+parts = ["ascent", "entry_splashdown"]
+count = 4
+minimum = 0
+
+[[era.line]]
+what = "Satellites in low orbit"
+kind = "coast"
+regime = "low_orbit_coast"
+years = 3
+count = 6
+minimum = 1
+
+[[era.line]]
+what = "Observatory and relay craft in high orbits"
+kind = "coast"
+regime = "high_orbit"
+years = 10
+count = 2
+minimum = 0
+
+[[era.line]]
+what = "The Long Shot's cruise to the crossing, July 1964 to 2006"
+kind = "coast"
+regime = "cruise"
+years = 42
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "A second escape probe on a later window"
+kind = "coast"
+regime = "cruise"
+years = 40
+count = 1
+minimum = 0
+
+# ---------------------------------------------------------------------------------------------------------
+[[era]]
+name = "Era II: Moon"
+share = 0.185
+
+[[era.line]]
+what = "Development firings: the heavy booster engine, the hydrogen upper engine, the lander's engines"
+kind = "flight"
+parts = ["stand_firing"]
+count = 24
+minimum = 10
+
+[[era.line]]
+what = "Stage firings"
+kind = "flight"
+parts = ["long_firing"]
+count = 4
+minimum = 2
+
+[[era.line]]
+what = "Heavy launcher test flights"
+kind = "flight"
+parts = ["heavy_ascent"]
+count = 2
+minimum = 1
+
+[[era.line]]
+what = "Lunar orbiter"
+kind = "flight"
+parts = ["ascent", "injection", "correction", "orbit_insertion"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Lunar soft lander"
+kind = "flight"
+parts = ["ascent", "injection", "correction", "lunar_descent"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Crewed rendezvous and docking in Earth orbit"
+kind = "flight"
+parts = ["ascent", "ascent", "docking_pair", "entry_splashdown"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "First work outside in a suit, in Earth orbit"
+kind = "flight"
+parts = ["suit_hour", "host_hour"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Crewed flight around the Moon and back"
+kind = "flight"
+parts = ["heavy_ascent", "injection", "correction", "orbit_insertion", "return_burn", "entry_splashdown"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Crewed lunar landing and return, the capstone, with one hour outside for two"
+kind = "flight"
+parts = ["heavy_ascent", "injection", "correction", "orbit_insertion", "lunar_descent", "suit_hour", "suit_hour",
+         "host_hour", "lunar_ascent", "docking_pair", "return_burn", "entry_splashdown"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Satellite and probe launches on the program's authority"
+kind = "flight"
+parts = ["ascent"]
+count = 6
+minimum = 0
+
+[[era.line]]
+what = "Stand plans: three new engines"
+kind = "band"
+parts = ["stand_firing"]
+count = 3
+minimum = 3
+
+[[era.line]]
+what = "Stage firing plans"
+kind = "band"
+parts = ["long_firing"]
+count = 2
+minimum = 1
+
+[[era.line]]
+what = "Heavy launcher ascent plan"
+kind = "band"
+parts = ["heavy_ascent"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Orbiter plan: injection and lunar orbit insertion"
+kind = "band"
+parts = ["injection", "correction", "orbit_insertion"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Lander plan: injection and descent"
+kind = "band"
+parts = ["injection", "correction", "lunar_descent"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Rendezvous and docking plan"
+kind = "band"
+parts = ["docking_pair"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Suit work plan"
+kind = "band"
+parts = ["suit_hour"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Crewed lunar flight plan, without a landing"
+kind = "band"
+parts = ["injection", "correction", "orbit_insertion", "return_burn", "entry_splashdown"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Crewed landing plan"
+kind = "band"
+parts = ["heavy_ascent", "injection", "correction", "orbit_insertion", "lunar_descent", "lunar_ascent",
+         "docking_pair", "return_burn", "entry_splashdown"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Stand losses explained"
+kind = "loss"
+parts = ["stand_firing"]
+count = 4
+minimum = 2
+
+[[era.line]]
+what = "Flight losses explained"
+kind = "loss"
+parts = ["heavy_ascent"]
+count = 3
+minimum = 2
+
+[[era.line]]
+what = "Rehearsals: the descent, the ascent and the docking"
+kind = "rehearsal"
+parts = ["lunar_descent", "lunar_ascent", "docking_pair"]
+count = 6
+minimum = 0
+
+[[era.line]]
+what = "Earth satellites in low orbit"
+kind = "coast"
+regime = "low_orbit_coast"
+years = 8
+count = 8
+minimum = 0
+
+[[era.line]]
+what = "Lunar orbiter, one year in low lunar orbit"
+kind = "coast"
+regime = "low_lunar_coast"
+years = 1
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Relay and observatory craft in high orbits"
+kind = "coast"
+regime = "high_orbit"
+years = 8
+count = 4
+minimum = 0
+
+# ---------------------------------------------------------------------------------------------------------
+[[era]]
+name = "Era III: Cadence"
+share = 0.19
+
+[[era.line]]
+what = "Development firings of the reusable engine, life tests included"
+kind = "flight"
+parts = ["stand_firing"]
+count = 30
+minimum = 12
+
+[[era.line]]
+what = "Stage firings"
+kind = "flight"
+parts = ["long_firing"]
+count = 4
+minimum = 2
+
+[[era.line]]
+what = "Booster recovery firsts: an attempt, a landing, a reflight"
+kind = "flight"
+parts = ["ascent_with_recovery"]
+count = 4
+minimum = 2
+
+[[era.line]]
+what = "Station modules launched and joined"
+kind = "flight"
+parts = ["ascent_with_recovery", "docking_pair"]
+count = 3
+minimum = 1
+
+[[era.line]]
+what = "Crew flights flown or supervised before the hand-over"
+kind = "flight"
+parts = ["ascent_with_recovery", "docking_pair", "entry_splashdown"]
+count = 3
+minimum = 2
+
+[[era.line]]
+what = "Cargo flights flown or supervised before the hand-over"
+kind = "flight"
+parts = ["ascent_with_recovery", "docking_pair"]
+count = 2
+minimum = 1
+
+[[era.line]]
+what = "The station's year: crew flights on the route"
+kind = "flight"
+parts = ["ascent_with_recovery", "docking_pair", "entry_splashdown"]
+count = 4
+minimum = 2
+
+[[era.line]]
+what = "The station's year: cargo and reboost flights on the route"
+kind = "flight"
+parts = ["ascent_with_recovery", "docking_pair"]
+count = 8
+minimum = 3
+
+[[era.line]]
+what = "Other launches on the program's authority"
+kind = "flight"
+parts = ["ascent_with_recovery"]
+count = 8
+minimum = 0
+
+[[era.line]]
+what = "Stand plans: the reusable engine and its upper-stage relative"
+kind = "band"
+parts = ["stand_firing"]
+count = 2
+minimum = 2
+
+[[era.line]]
+what = "Stage firing plan"
+kind = "band"
+parts = ["long_firing"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Ascent with booster landing plan"
+kind = "band"
+parts = ["ascent_with_recovery"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Module launch and joining plan"
+kind = "band"
+parts = ["ascent_with_recovery", "docking_pair"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Crew route plan"
+kind = "band"
+parts = ["ascent_with_recovery", "docking_pair", "entry_splashdown"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Cargo route plan"
+kind = "band"
+parts = ["ascent_with_recovery", "docking_pair"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Reboost plan"
+kind = "band"
+parts = ["reboost"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Stand losses explained"
+kind = "loss"
+parts = ["stand_firing"]
+count = 4
+minimum = 2
+
+[[era.line]]
+what = "Flight losses explained"
+kind = "loss"
+parts = ["ascent_with_recovery"]
+count = 4
+minimum = 2
+
+[[era.line]]
+what = "Rehearsals: the booster landing and the station approach"
+kind = "rehearsal"
+parts = ["ascent_with_recovery", "docking_pair"]
+count = 6
+minimum = 0
+
+[[era.line]]
+what = "The station"
+kind = "coast"
+regime = "low_orbit_coast"
+years = 3
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Earth satellites in low orbit"
+kind = "coast"
+regime = "low_orbit_coast"
+years = 12
+count = 12
+minimum = 0
+
+[[era.line]]
+what = "Relay, navigation and observatory craft in high orbits"
+kind = "coast"
+regime = "high_orbit"
+years = 12
+count = 6
+minimum = 0
+
+# ---------------------------------------------------------------------------------------------------------
+[[era]]
+name = "Era IV: Worlds"
+share = 0.275
+
+[[era.line]]
+what = "Development firings: the nuclear thermal engine and the Mars landers' engines"
+kind = "flight"
+parts = ["long_firing"]
+count = 16
+minimum = 8
+
+[[era.line]]
+what = "Launches that build and fill the depot and the shipyard"
+kind = "flight"
+parts = ["ascent_with_recovery", "docking_pair"]
+count = 14
+minimum = 6
+
+[[era.line]]
+what = "Lunar base flights: cargo landers and a crew"
+kind = "flight"
+parts = ["ascent_with_recovery", "injection", "orbit_insertion", "lunar_descent"]
+count = 4
+minimum = 0
+
+[[era.line]]
+what = "Mars reconnaissance: a flyby, an entry probe, an orbiter, a lander"
+kind = "flight"
+parts = ["ascent_with_recovery", "injection", "correction", "mars_entry_landing"]
+count = 4
+minimum = 3
+
+[[era.line]]
+what = "Launches and joinings for the ships that go to Mars"
+kind = "flight"
+parts = ["ascent_with_recovery", "docking_pair"]
+count = 24
+minimum = 12
+
+[[era.line]]
+what = "Cargo and colony ships: departure, corrections, entry and landing"
+kind = "flight"
+parts = ["long_burn", "correction", "correction", "mars_entry_landing"]
+count = 8
+minimum = 4
+
+[[era.line]]
+what = "First crewed Mars landing and return, with one hour outside for two"
+kind = "flight"
+parts = ["long_burn", "correction", "mars_capture", "mars_entry_landing", "suit_hour", "suit_hour", "host_hour",
+         "mars_ascent", "docking_pair", "long_burn", "entry_splashdown"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Other launches on the program's authority"
+kind = "flight"
+parts = ["ascent_with_recovery"]
+count = 10
+minimum = 0
+
+[[era.line]]
+what = "Stand plans: the nuclear thermal engine twice, a lander engine"
+kind = "band"
+parts = ["long_firing"]
+count = 3
+minimum = 2
+
+[[era.line]]
+what = "Depot transfer plan"
+kind = "band"
+parts = ["docking_pair"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Shipyard berthing plan"
+kind = "band"
+parts = ["docking_pair"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Lunar cargo landing plan"
+kind = "band"
+parts = ["injection", "orbit_insertion", "lunar_descent"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Mars probe plans"
+kind = "band"
+parts = ["injection", "correction", "mars_entry_landing"]
+count = 3
+minimum = 2
+
+[[era.line]]
+what = "Departure burn plan"
+kind = "band"
+parts = ["long_burn", "correction"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Cargo entry, descent and landing plan"
+kind = "band"
+parts = ["mars_entry_landing"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Crewed Mars landing and return plan"
+kind = "band"
+parts = ["mars_capture", "mars_entry_landing", "mars_ascent", "docking_pair", "long_burn", "entry_splashdown"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Stand losses explained"
+kind = "loss"
+parts = ["long_firing"]
+count = 3
+minimum = 1
+
+[[era.line]]
+what = "Flight losses explained"
+kind = "loss"
+parts = ["long_burn"]
+count = 4
+minimum = 2
+
+[[era.line]]
+what = "Rehearsals: Mars entry, descent and landing, and berthing"
+kind = "rehearsal"
+parts = ["mars_entry_landing", "docking_pair"]
+count = 8
+minimum = 0
+
+[[era.line]]
+what = "Earth satellites in low orbit, fleet in the Campaign regime"
+kind = "coast"
+regime = "low_orbit_campaign"
+years = 25
+count = 15
+minimum = 0
+
+[[era.line]]
+what = "Mars orbiters, priced as low Earth orbit"
+kind = "coast"
+regime = "low_orbit_coast"
+years = 6
+count = 2
+minimum = 1
+
+[[era.line]]
+what = "Depot, shipyard, lunar base, the colony and its Sites"
+kind = "coast"
+regime = "base"
+years = 25
+count = 6
+minimum = 3
+
+[[era.line]]
+what = "Ships in cruise"
+kind = "coast"
+regime = "cruise"
+years = 10
+count = 8
+minimum = 4
+
+# ---------------------------------------------------------------------------------------------------------
+[[era]]
+name = "Era V: Heliopause"
+share = 0.245
+
+[[era.line]]
+what = "Fusion drive test firings"
+kind = "flight"
+parts = ["fusion_test"]
+count = 12
+minimum = 6
+
+[[era.line]]
+what = "Outer-system probes: departure, capture and a landing"
+kind = "flight"
+parts = ["long_burn", "correction", "orbit_insertion", "outer_moon_descent"]
+count = 3
+minimum = 1
+
+[[era.line]]
+what = "Crewed expedition to an outer moon, with one hour outside for two"
+kind = "flight"
+parts = ["long_burn", "correction", "orbit_insertion", "outer_moon_descent", "suit_hour", "suit_hour", "host_hour",
+         "outer_moon_ascent", "docking_pair", "long_burn", "entry_splashdown"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Launches and joinings that build and fuel the starship"
+kind = "flight"
+parts = ["ascent_with_recovery", "docking_pair"]
+count = 20
+minimum = 12
+
+[[era.line]]
+what = "Starship shakedown"
+kind = "flight"
+parts = ["drive_start", "drive_start", "docking_pair"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "The expedition: drive starts, and relights after faults"
+kind = "flight"
+parts = ["drive_start"]
+# SIM 12: one random drive fault per year of running. check_campaign_numbers.py gives 23 years of running for the
+# round trip with the coda, and 6.7 years for the outward leg to the crossing. The full playthrough therefore
+# counts 23 relights after faults and 5 planned starts, and the shortest path 7 and 3.
+count = 28
+minimum = 10
+
+[[era.line]]
+what = "Wall changes with the drive stopped"
+kind = "flight"
+parts = ["wall_change"]
+# SIM 12: the first wall lasts 3.6 years at full power. 23 years of running need 6 changes, 6.7 years need 1.
+count = 6
+minimum = 1
+
+[[era.line]]
+what = "The catch: the approach to the machine the coda follows"
+kind = "flight"
+parts = ["docking_pair"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Arrival home"
+kind = "flight"
+parts = ["drive_start", "docking_pair"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Fusion test plans"
+kind = "band"
+parts = ["fusion_test"]
+count = 2
+minimum = 1
+
+[[era.line]]
+what = "Outer-system probe plan"
+kind = "band"
+parts = ["long_burn", "correction", "orbit_insertion", "outer_moon_descent"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Crewed outer-moon plan"
+kind = "band"
+parts = ["orbit_insertion", "outer_moon_descent", "outer_moon_ascent", "docking_pair", "long_burn",
+         "entry_splashdown"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Expedition plan: departure and the burn outward"
+kind = "band"
+parts = ["drive_start", "expedition_run"]
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Catch and approach plan"
+kind = "band"
+parts = ["docking_pair"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Return and arrival plan"
+kind = "band"
+parts = ["drive_start", "expedition_run", "docking_pair"]
+count = 1
+minimum = 0
+
+[[era.line]]
+what = "Test losses explained"
+kind = "loss"
+parts = ["fusion_test"]
+count = 3
+minimum = 1
+
+[[era.line]]
+what = "Flight losses explained"
+kind = "loss"
+parts = ["long_burn"]
+count = 2
+minimum = 1
+
+[[era.line]]
+what = "Rehearsals: an outer-moon descent, the fusion start, the approach"
+kind = "rehearsal"
+parts = ["outer_moon_descent", "drive_start", "docking_pair"]
+count = 6
+minimum = 0
+
+[[era.line]]
+what = "Outer-system orbiters"
+kind = "coast"
+regime = "high_orbit"
+years = 15
+count = 4
+minimum = 1
+
+[[era.line]]
+what = "The starship under way"
+kind = "coast"
+regime = "ship_underway"
+years = 30
+count = 1
+minimum = 1
+
+[[era.line]]
+what = "Bases, colonies and stations"
+kind = "coast"
+regime = "base"
+years = 30
+count = 8
+minimum = 4
+
+[[era.line]]
+what = "Earth and Mars satellites, fleet in the Campaign regime"
+kind = "coast"
+regime = "low_orbit_campaign"
+years = 30
+count = 20
+minimum = 0
