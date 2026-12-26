@@ -11,7 +11,8 @@ const BINS: usize = 128;
 /// These two mirror shaders/meter.wgsl.
 const BINS_PER_STOP: f32 = 4.0;
 const DARKEST: f32 = -14.0;
-const BYTES: u64 = BINS as u64 * 4;
+/// One row of bins for the whole picture, then one for its steam alone.
+const BYTES: u64 = 2 * BINS as u64 * 4;
 /// Results on their way back from the graphics card.
 const SLOTS: usize = 3;
 
@@ -39,7 +40,7 @@ impl MeterPass {
         let buffer = |label, usage| gpu.device.create_buffer(&BufferDescriptor { label: Some(label), size: BYTES, usage, mapped_at_creation: false });
         let bins = buffer("brightness bins", BufferUsages::STORAGE | BufferUsages::COPY_SRC | BufferUsages::COPY_DST);
         let any = gpu.target("any", [1, 1], HDR);
-        let layout = gpu.layout("meter", ShaderStages::COMPUTE, &[Bind::Tex(&any, TextureViewDimension::D2), Bind::StorageRw(&bins)]);
+        let layout = gpu.layout("meter", ShaderStages::COMPUTE, &binds(&any, &[any.clone(), any.clone()], &bins));
         let pipeline = gpu.compute(&gpu.shader("meter"), "meter_cs", &[frame_layout, &layout]);
         let slots = (0..SLOTS).map(|_| Slot {
             buffer: buffer("brightness readback", BufferUsages::MAP_READ | BufferUsages::COPY_DST),
@@ -48,8 +49,8 @@ impl MeterPass {
         MeterPass { layout, pipeline, bins, slots, pending: None, histogram: None }
     }
 
-    pub fn group(&self, gpu: &Gpu, lit: &TextureView) -> BindGroup {
-        gpu.bind("meter", &self.layout, &[Bind::Tex(lit, TextureViewDimension::D2), Bind::StorageRw(&self.bins)])
+    pub fn group(&self, gpu: &Gpu, lit: &TextureView, steam: &[TextureView; 2]) -> BindGroup {
+        gpu.bind("meter", &self.layout, &binds(lit, steam, &self.bins))
     }
 
     pub fn run(&mut self, encoder: &mut CommandEncoder, frame: &BindGroup, group: &BindGroup, size: [u32; 2]) {
@@ -92,27 +93,58 @@ impl MeterPass {
     }
 }
 
-/// Meters what is lit and ignores the fire's own core, which may run to white.
-fn settled(histogram: &[u32]) -> Option<f32> {
-    let total: u32 = histogram.iter().sum();
-    if total == 0 {
-        return None;
+fn binds<'a>(lit: &'a TextureView, steam: &'a [TextureView; 2], bins: &'a Buffer) -> [Bind<'a>; 4] {
+    let flat = |view| Bind::Tex(view, TextureViewDimension::D2);
+    [flat(lit), Bind::StorageRw(bins), flat(&steam[0]), flat(&steam[1])]
+}
+
+/// How many pixels have which brightness.
+struct Count<'a>(&'a [u32]);
+
+impl Count<'_> {
+    fn total(&self) -> f32 {
+        self.0.iter().sum::<u32>() as f32
     }
-    let level = |bin: f32| (DARKEST + (bin + 0.5) / BINS_PER_STOP).exp2();
-    let share = |s: f32| {
-        let mut left = (total as f32 * s) as u32;
-        for (i, n) in histogram.iter().enumerate() {
+
+    /// Brightness that `share` of the pixels stay below.
+    fn below(&self, share: f32) -> f32 {
+        let mut left = (self.total() * share) as u32;
+        for (i, n) in self.0.iter().enumerate() {
             if *n > left {
                 return level(i as f32);
             }
             left -= n;
         }
         level(BINS as f32)
-    };
-    let mean_log = histogram.iter().enumerate().map(|(i, n)| i as f32 * *n as f32).sum::<f32>() / total as f32;
-    let candidates = [0.16 / level(mean_log), 0.75 / share(0.93), 14.0 / share(0.995), BRIGHTEST_EXPOSURE];
+    }
+
+    fn typical(&self) -> f32 {
+        level(self.0.iter().enumerate().map(|(i, n)| i as f32 * *n as f32).sum::<f32>() / self.total())
+    }
+}
+
+fn level(bin: f32) -> f32 {
+    (DARKEST + (bin + 0.5) / BINS_PER_STOP).exp2()
+}
+
+/// Meters what is lit and ignores the fire's own core, which may run to white. The brightest tenth of the
+/// steam ends just below white (direction sheet, 4.7), however small it is in the picture.
+fn settled(histogram: &[u32]) -> Option<f32> {
+    let (all, steam) = histogram.split_at(BINS);
+    let (all, steam) = (Count(all), Count(steam));
+    if all.total() == 0.0 {
+        return None;
+    }
+    let mut candidates = vec![0.16 / all.typical(), 0.75 / all.below(0.93), 14.0 / all.below(0.995), BRIGHTEST_EXPOSURE];
+    let share = steam.total() / all.total();
+    if share > 0.0 {
+        candidates.push(0.75 / (steam.below(0.9) * (share / STEAM_THAT_COUNTS).min(1.0)));
+    }
     Some(candidates.into_iter().fold(f32::MAX, f32::min))
 }
+
+/// Less steam than this share of the picture only counts in part.
+const STEAM_THAT_COUNTS: f32 = 0.003;
 
 /// Exposure for the darkest night: starlit ground is just visible.
 const BRIGHTEST_EXPOSURE: f32 = 45.0;
