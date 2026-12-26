@@ -1,0 +1,386 @@
+//! Draws HELIOPAUSE's outside view (docs/tech/03).
+//!
+//! The renderer reads what the simulation shows (`helio-seen`) and never writes back.
+//! It needs a wgpu device and a texture to draw into, and nothing of the engine around it, so the
+//! same code runs inside the game's window, in a browser, and on a machine without a screen.
+
+mod blue_noise;
+pub mod frame;
+pub mod gpu;
+pub mod passes;
+pub mod profile;
+pub mod scene;
+mod shaders;
+mod trace;
+mod view;
+
+use glam::{Mat4, Vec2, Vec3, Vec4};
+use helio_packets::Plume;
+use helio_render_plume::glow::black_body;
+use helio_seen::Seen;
+use helio_shape::{EngineShape, Mesh, StandLayout};
+use wgpu::*;
+
+pub use frame::Camera;
+use frame::{FrameUniform, halton, inverse, projection};
+use gpu::{Bind, Gpu};
+use passes::meter::Adaptation;
+use passes::plume::FIRE_DIAL;
+use passes::steam::SteamQuality;
+use profile::Profiler;
+use scene::{Scene, v3};
+pub use view::Inside;
+use view::{Passes, View};
+
+/// Light the clear desert air scatters out of a beam, 1/m. One can see 20 km (PRP-M22).
+const HAZE: f32 = 3.9 / 20_000.0;
+
+/// Images store light this many times darker than the screen shows it. A lamp's bulb is a million times
+/// brighter than the wall it lights, more than a half-size float can hold otherwise.
+const HEADROOM: f32 = 8.0;
+
+/// Share of a difference in brightness, in stops, that the eye evens out between parts of the view.
+const LOCAL_EYE: f32 = 0.6;
+
+/// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
+const LAZY_FLOW: f64 = 0.3;
+
+/// Settings that trade picture quality for speed. They never change what happens.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Quality {
+    pub shadow_resolution: u32,
+    pub steam: SteamQuality,
+}
+
+impl Quality {
+    pub const MINIMUM: Quality = Quality { shadow_resolution: 512, steam: SteamQuality::MINIMUM };
+    pub const RECOMMENDED: Quality = Quality { shadow_resolution: 1024, steam: SteamQuality::RECOMMENDED };
+    /// For checks on a machine without a graphics card.
+    pub const CHECK: Quality = Quality { shadow_resolution: 256, steam: SteamQuality::CHECK };
+}
+
+/// The choices for players, by name.
+pub const QUALITIES: [(&str, Quality); 2] = [("Minimum", Quality::MINIMUM), ("Recommended", Quality::RECOMMENDED)];
+
+/// What stands on the site and never changes.
+#[derive(Clone, Copy, Debug)]
+pub struct Site {
+    pub layout: StandLayout,
+    pub engine: EngineShape,
+    /// The engine's exhaust at rated chamber pressure.
+    pub rated: Plume,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Exposure {
+    /// Adapts as an eye does, then shifts by this many stops.
+    Eye(f32),
+    /// An eye that has had all the time it needs, for single pictures.
+    Settled(f32),
+    /// Set by hand like a photograph: display white over candela per square meter.
+    Fixed(f32),
+}
+
+/// Makes the exhaust's light swing by `share` of itself, `hertz` times a second, for a check.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Flicker {
+    pub share: f64,
+    pub hertz: f64,
+}
+
+impl Flicker {
+    /// The light over its steady value, on average over the `dt` seconds before `time`.
+    fn mean(self, time: f64, dt: f64) -> f64 {
+        let turn = std::f64::consts::TAU * self.hertz;
+        let half = 0.5 * turn * dt;
+        let washed_out = if half > 1e-6 { half.sin() / half } else { 1.0 };
+        1.0 + self.share * (turn * time - half).sin() * washed_out
+    }
+}
+
+pub struct Renderer {
+    pub exposure: Exposure,
+    /// The night sky's light: 1, or 0 for a check in the dark.
+    pub night: f32,
+    /// Lets brightness on the screen rise only slowly (game design, 8.7).
+    pub reduced_flash: bool,
+    /// How far each part of the eye adapts to the light near it: 0 not at all, 1 all the way to middle gray.
+    pub local_eye: f32,
+    /// Forced on the exhaust's light by a check.
+    pub flicker: Option<Flicker>,
+    gpu: Gpu,
+    scene: Scene,
+    frame: FrameUniform,
+    frame_buffer: Buffer,
+    frame_group: BindGroup,
+    mirror_buffer: Buffer,
+    mirror_group: BindGroup,
+    passes: Passes,
+    view: View,
+    eye: Adaptation,
+    /// The next picture has none before it to go by.
+    fresh: bool,
+    camera: Option<Camera>,
+    /// Chamber pressure over rated at the end of the last picture's time.
+    level_before: Option<f32>,
+}
+
+impl Renderer {
+    /// Creates every pipeline and everything that depends only on the scene.
+    /// `size` is the size drawn at; the target may be larger or smaller.
+    pub fn new(gpu: Gpu, size: [u32; 2], output_format: TextureFormat, site: Site, quality: Quality) -> Renderer {
+        Renderer::build(gpu, size, output_format, site, quality, None)
+    }
+
+    /// As `new`, with more solid parts standing in the scene, for a check. They are drawn, lit and throw shadows like
+    /// the stand. Steam passes through them, and no light bounces off them.
+    pub fn with_props(gpu: Gpu, size: [u32; 2], output_format: TextureFormat, site: Site, quality: Quality, props: &Mesh) -> Renderer {
+        Renderer::build(gpu, size, output_format, site, quality, Some(props))
+    }
+
+    fn build(gpu: Gpu, size: [u32; 2], output_format: TextureFormat, site: Site, quality: Quality, props: Option<&Mesh>) -> Renderer {
+        let scene = Scene::new(&gpu, site.layout, site.engine, props);
+        let frame = FrameUniform::default();
+        let frame_buffer = gpu.uniform("frame", &frame);
+        let mirror_buffer = gpu.uniform("mirrored frame", &frame);
+        let shared = Shared::new(&gpu);
+        let (frame_layout, frame_group) = shared.bind(&gpu, &frame_buffer);
+        let (_, mirror_group) = shared.bind(&gpu, &mirror_buffer);
+        let passes = Passes::new(&gpu, &frame_layout, &scene, &site, quality, output_format);
+        let view = View::new(&gpu, &passes, size);
+        Renderer {
+            exposure: Exposure::Eye(0.0),
+            night: 1.0,
+            reduced_flash: false,
+            local_eye: LOCAL_EYE,
+            flicker: None,
+            level_before: None,
+            fresh: true,
+            camera: None,
+            gpu,
+            scene,
+            frame,
+            frame_buffer,
+            frame_group,
+            mirror_buffer,
+            mirror_group,
+            passes,
+            view,
+            eye: Adaptation::default(),
+        }
+    }
+
+    /// Times each group of passes on the graphics card, or stops doing so.
+    pub fn profile(&mut self, on: bool) {
+        if on != self.passes.profiler.is_some() {
+            self.passes.profiler = if on { Profiler::new(&self.gpu) } else { None };
+        }
+    }
+
+    /// There while profiling, if this graphics card can.
+    pub fn profiler(&mut self) -> Option<&mut Profiler> {
+        self.passes.profiler.as_mut()
+    }
+
+    pub fn resize(&mut self, size: [u32; 2]) {
+        if size != self.view.size {
+            self.view = View::new(&self.gpu, &self.passes, size);
+            self.fresh = true;
+        }
+    }
+
+    /// Moves everything that drifts (steam, exposure) forward by `dt` seconds to the moment `seen` shows.
+    /// The commands recorded by the last `draw` must have been submitted.
+    pub fn advance(&mut self, seen: &Seen, dt: f32) {
+        self.passes.meter.collect();
+        let mut clock = self.passes.profiler.as_mut();
+        if let Some(clock) = &mut clock {
+            clock.begin();
+        }
+        self.passes.steam.advance(&self.gpu, seen, dt, clock);
+        if let Some(clock) = &mut self.passes.profiler {
+            clock.hand_over("steam air");
+        }
+        let f = &mut self.frame;
+        f.time = seen.time.seconds() as f32;
+        f.dt = dt;
+        let engine = seen.engines.first().copied().unwrap_or_default();
+        // A picture shows the mean of the time it stands for. Light that swings faster would beat against the
+        // pictures if it were read at one moment (direction sheet, 4.4).
+        let level = engine.chamber as f32;
+        f.engine_level = 0.5 * (level + self.level_before.replace(level).unwrap_or(level));
+        f.fire_dial = FIRE_DIAL * self.flicker.map_or(1.0, |flicker| flicker.mean(seen.time.seconds(), f64::from(dt))) as f32;
+        f.igniter = engine.igniter as f32;
+        f.lazy = (engine.lazy_flow / LAZY_FLOW).min(1.0) as f32;
+        f.lip_glow = glow_of_metal(engine.wall_temperature[1]);
+        f.wind = Vec3::new(seen.air.wind[0] as f32, 0.0, seen.air.wind[1] as f32);
+        self.light_up(seen);
+        self.expose(dt);
+        let f = &self.frame;
+        self.passes.bounce.update(&self.gpu, &f.emitters, &f.lamps, &self.scene, f.exposure);
+    }
+
+    fn light_up(&mut self, seen: &Seen) {
+        let layout = &self.scene.layout;
+        let f = &mut self.frame;
+        f.nozzle = v3(layout.nozzle_exit);
+        f.nozzle_radius = self.scene.engine.exit_radius as f32;
+        f.impact = v3(layout.impact);
+        f.bucket_exit = v3(layout.bucket_exit);
+        f.emitter_count = if f.engine_level + f.lazy + f.igniter > 0.0 { f.emitters.len() as u32 } else { 0 };
+        let mut emitters = self.scene.emitters;
+        self.passes.plume.light(f, f.engine_level, &mut emitters);
+        let before = all_light(f);
+        f.emitters = emitters;
+        for (slot, lamp) in f.lamps.iter_mut().zip(&self.scene.lamps) {
+            *slot = *lamp;
+            slot.intensity *= seen.stand.floodlights as f32;
+        }
+        f.floodlights = seen.stand.floodlights as f32;
+        f.night = self.night;
+        f.lamp_count = self.scene.lamps.len() as u32;
+        f.kindled = if before > 0.0 { (all_light(f) / before).clamp(0.1, 10.0) } else { 1.0 };
+        f.sky_light = Vec3::new(0.8, 0.9, 1.0) * 0.002 * self.night;
+    }
+
+    fn expose(&mut self, dt: f32) {
+        self.frame.prev_exposure = self.frame.exposure;
+        let (shown, goal) = match (self.exposure, self.passes.meter.target()) {
+            (Exposure::Fixed(e), _) => (e, e),
+            (Exposure::Settled(bias), Some(goal)) => (goal * bias.exp2(), goal * bias.exp2()),
+            (Exposure::Eye(bias), Some(goal)) => (self.eye.follow(goal, dt) * bias.exp2(), goal * bias.exp2()),
+            // Nothing measured yet: a guess from the lamps' own light.
+            (_, None) => (self.exposure_now().max(0.05), f32::MAX),
+        };
+        self.frame.exposure = shown / HEADROOM;
+        self.frame.still_to_close = (goal / shown).min(1.0);
+        self.frame.parts_ahead = if self.reduced_flash { 1.0 } else { self.frame.still_to_close };
+    }
+
+    /// What light is multiplied by before the film curve, 1/(cd/m²).
+    pub fn exposure_now(&self) -> f32 {
+        self.frame.exposure * HEADROOM
+    }
+
+    /// Records one picture into `target`.
+    pub fn draw(&mut self, encoder: &mut CommandEncoder, camera: &Camera, target: &TextureView) {
+        self.aim(camera);
+        self.passes.reduced_flash.on = self.reduced_flash;
+        self.view.draw(encoder, &self.gpu, &mut self.passes, [&self.frame_group, &self.mirror_group], &self.scene, &self.frame, target);
+    }
+
+    /// The images the last `draw` left behind, for checks.
+    pub fn inside(&self) -> Inside<'_> {
+        self.view.inside(&self.frame)
+    }
+
+    /// Draws how far hot air bent the last picture's lines of sight, in radians to the right and down, into an
+    /// `Rg32Float` image of the picture's size.
+    pub fn draw_bend(&mut self, encoder: &mut CommandEncoder, target: &TextureView) {
+        self.view.draw_bend(encoder, &self.gpu, &self.passes, &self.frame_group, &self.frame, target);
+    }
+
+    fn aim(&mut self, camera: &Camera) {
+        let cut = self.camera.is_none_or(|before| before.cuts_to(camera));
+        self.camera = Some(*camera);
+        let f = &mut self.frame;
+        if std::mem::take(&mut self.fresh) || cut {
+            f.prev_exposure = 0.0;
+        }
+        let size = Vec2::new(self.view.size[0] as f32, self.view.size[1] as f32);
+        let eye = camera.position.as_vec3();
+        let view = glam::camera::rh::view::look_at_mat4(eye, camera.target.as_vec3(), Vec3::Y);
+        let aspect = size.x / size.y;
+        f.index += 1;
+        f.jitter = halton(f.index % 16) * 2.0 / size;
+        f.prev_view_proj = f.view_proj_steady;
+        f.view_proj_steady = projection(camera.fov, aspect, Vec2::ZERO) * view;
+        f.view_proj = projection(camera.fov, aspect, f.jitter) * view;
+        f.inv_view_proj = inverse(f.view_proj);
+        f.camera = eye;
+        f.size = size;
+        f.pixel_angle = camera.fov / size.y;
+        f.haze = HAZE;
+        f.local_eye = if matches!(self.exposure, Exposure::Fixed(_)) { 0.0 } else { self.local_eye };
+        self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(f));
+        self.gpu.queue.write_buffer(&self.mirror_buffer, 0, bytemuck::bytes_of(&mirrored(f)));
+    }
+}
+
+/// Light of the fire and of the lamps together, cd over the three colors.
+fn all_light(f: &FrameUniform) -> f32 {
+    f.emitters.iter().map(|e| e.intensity).chain(f.lamps.iter().map(|l| l.intensity)).sum::<Vec3>().element_sum()
+}
+
+/// How a solid at this temperature glows: its color, brightest channel 1, and that channel's strength in cd/m².
+fn glow_of_metal(kelvin: f64) -> Vec4 {
+    if kelvin < 800.0 {
+        return Vec4::ZERO;
+    }
+    let light = v3(black_body(kelvin));
+    let most = light.max_element();
+    (light / most).extend(most)
+}
+
+/// The same frame as seen from below the ground, at half size.
+fn mirrored(f: &FrameUniform) -> FrameUniform {
+    let flip = Mat4::from_scale(Vec3::new(1.0, -1.0, 1.0));
+    let view_proj = f.view_proj * flip;
+    FrameUniform {
+        view_proj,
+        inv_view_proj: inverse(view_proj),
+        view_proj_steady: f.view_proj_steady * flip,
+        prev_view_proj: f.prev_view_proj * flip,
+        camera: f.camera * Vec3::new(1.0, -1.0, 1.0),
+        size: (f.size * 0.5).ceil(),
+        pixel_angle: f.pixel_angle * 2.0,
+        mirror: 1.0,
+        ..*f
+    }
+}
+
+/// What group 0 of every pass holds besides the frame: three samplers and the noise tile.
+struct Shared {
+    clamp: Sampler,
+    repeat: Sampler,
+    nearest: Sampler,
+    noise: TextureView,
+}
+
+impl Shared {
+    fn new(gpu: &Gpu) -> Shared {
+        let sampler = |filter, address| {
+            gpu.device.create_sampler(&SamplerDescriptor {
+                mag_filter: filter,
+                min_filter: filter,
+                address_mode_u: address,
+                address_mode_v: address,
+                address_mode_w: address,
+                ..Default::default()
+            })
+        };
+        let n = blue_noise::SIZE as u32;
+        let noise =
+            gpu.texture("blue noise", [n, n, 1], TextureDimension::D2, TextureFormat::Rgba8Unorm, TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST, 1);
+        gpu.upload(&noise, 0, &blue_noise::rgba8(), n * 4);
+        Shared {
+            clamp: sampler(FilterMode::Linear, AddressMode::ClampToEdge),
+            repeat: sampler(FilterMode::Linear, AddressMode::Repeat),
+            nearest: sampler(FilterMode::Nearest, AddressMode::ClampToEdge),
+            noise: noise.create_view(&Default::default()),
+        }
+    }
+
+    fn bind(&self, gpu: &Gpu, frame: &Buffer) -> (BindGroupLayout, BindGroup) {
+        let binds = [
+            Bind::Uniform(frame),
+            Bind::Sampler(&self.clamp),
+            Bind::Sampler(&self.repeat),
+            Bind::Sampler(&self.nearest),
+            Bind::Tex(&self.noise, TextureViewDimension::D2),
+        ];
+        let layout = gpu.layout("frame", ShaderStages::VERTEX_FRAGMENT | ShaderStages::COMPUTE, &binds);
+        let group = gpu.bind("frame", &layout, &binds);
+        (layout, group)
+    }
+}

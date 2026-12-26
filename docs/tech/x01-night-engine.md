@@ -1,0 +1,70 @@
+# X-01: one engine firing at night
+
+How the first playable scene is put together, for whoever builds on it. It answers experiments X-01 and X-03 in [09](09-risks-and-first-experiments.md): one rocket engine tested at night, run live on a Mac mini (M6, 16 GB) and good enough to show in the trailer.
+
+- **What it must look and sound like:** the [direction sheet](../direction/scenes/night-engine-firing.md).
+- **What happens and when:** [the first static firing](../simulation/missions/first-static-firing.md) and PRP-M1 to M23 in [the propulsion model](../simulation/02-propulsion.md).
+- **How to run it:** `cargo run --release -p helio-game -- --windowed`, or `tools/mac-app.sh --run` for a Mac app. `--help` lists the rest.
+
+## The scene
+
+Meters, y up, the origin on the ground under the nozzle. The jet points down, strikes a water-cooled steel deflector and leaves along +x. Cameras stand on the +z side: A at 60 m, B in a bunker at 150 m behind glass, C at 1,000 m. `StandLayout` in `helio-shape` holds every position that two parts share.
+
+## Parts
+
+| Part | Crates | Reads | Gives |
+|---|---|---|---|
+| Engine and stand | `sim-propulsion`, `helio-command`, `helio-core`, `helio-driver` | commands | `Seen` (the truth, for drawing and sound) and `View` (instrument readings) |
+| Geometry | `helio-shape` | the layout, the engine's shape | 400,000 triangles in a tenth of a second |
+| Fire | `helio-render-plume`, then `passes/plume.rs` | the engine's `Plume` | the jet's light in a table, 10 light sources, the picture of the jet |
+| Steam | `passes/steam*.rs` | water flow, engine, wind | a wind tunnel of 1.2 million cells on the graphics card, 2 million at Recommended |
+| Picture | `helio-render` | `Seen`, a camera | one frame in a texture |
+| Sound | `helio-audio` | `Seen`, a listener | samples |
+| One sitting | `helio-session`, `helio-ui` | controls | the test sequence, the 24-second take, captions, instruments |
+| Program and web page | `helio-game`, `helio-web` | all of it | the window |
+
+`helio-render` never sees Bevy. It gets Bevy's own `wgpu` device and draws into its texture, so the same code also runs in a browser and on a machine without a screen (`helio-shot`).
+
+## One frame
+
+1. The exposure follows what the meter read from the last frame. The light sources take the engine's state.
+2. The steam's air moves: carry, push, make it free of divergence, thicken and thin.
+3. Two layers of fine billows, each a second old at most, are carried along by the air. Where it has drawn them out of shape, brief ones take their place.
+4. Light is worked out through the steam from each source, on a coarse grid with many scatterings.
+5. Everything is drawn twice: as the wet ground mirrors it, at half size, and then from the camera.
+   Each time: solids (position, material), steam (marched at half size), surfaces (10 fire lights with shadows, 8 lamps, bounced light, starlight), steam behind the jet, the jet, steam in front of it.
+6. The meter reads the picture. Averaging over frames smooths edges and noise.
+7. The veil of glare is made. The last pass adds shimmer, glare, the eye's local adaptation, night vision and the film curve.
+
+**The steam's box** reaches from 24 m behind the bucket to 150 m past it and 135 m up. Cells are smallest at the bucket. Above 75 m the cloud thins out, so the cloud never ends in a flat lid.
+
+**The air** is clear enough to see 20 km through (`HAZE`), which still leaves a faint glow around the fire. It lights up only where the fire or a lamp reaches it. What a light gives to a stretch of air is worked out exactly. Each ray only guesses how much of that stretch lies in shadow, and neighbors settle on one share, so that no specks hang in the air when the fire starts.
+
+**The start.** The exhaust's front needs time to cross the pad: it gets as far as the root of time and flow lets it (Hill and Ouellette, 1999), and no water boils ahead of it. The fire's light also jumps by more than ten times within a few pictures, which would leave dark rings and doubled edges in everything that remembers earlier ones. So light spreading through the steam, and the picture averaged over frames, are first scaled by how much the light has changed since the last picture (`kindled`), the picture only where it shows that change, and there it forgets faster.
+
+**The cloud's shaded side.** The coarse grid knows how much light seeps through the cloud, but not its billows. Two short looks toward the light shape them. Where a billow hides the light, the second look goes along the cloud's surface instead, because what reaches the shade comes past the billows beside it.
+
+**Bounced light** is traced on the processor's own copy of the scene once, for each light source by itself, and kept. A frame only weighs the results by how bright each source is.
+
+**Light units.** Candela, lux and cd/m², in linear Rec. 709. Images hold light times `frame.exposure`, eight times darker than the screen shows it, because a lamp's bulb is a million times brighter than the wall it lights. `within_range` dims what still doesn't fit without changing its color.
+
+**The eye.** The meter takes the mean of the square roots of brightness and follows 65% of a change in stops. Then each part of the view is darkened by three fifths of the stops by which the light around it lies above middle gray, or brightened by 15% of those below. The night hides what that costs: an even gray surface would be drawn darker beside a strong source than far from it, so a scene by day needs a neighborhood that ends at strong edges. While the whole eye still closes, its parts already adapt to what will be left to them. White is lamplight at 3,400 K. With reduced flash on, `passes/reduced_flash.rs` lets no part of the screen grow brighter by more than 0.35 of its white per second, and never past where it settles. A part that has just grown darker comes back nine times more slowly, so a flickering fire keeps the brightness of its darker moments. The interface is drawn over the scene and keeps to rules of its own ([03](03-rendering-and-planets.md), section 8). `Exposure::Fixed` gives a camera instead, for the stills beside the photographs.
+
+## What it costs
+
+The Mac mini (M6, 12 graphics cores), 1920 × 1080, Minimum settings, steady burn with all its steam, before Bevy, the interface and the sound are added:
+
+| Camera | Typical frame | Worst of 721 frames |
+|---|---|---|
+| A, the close position | 14.4 ms | 15.8 ms |
+| A, zoomed in on the engine | 18.7 ms | 20.3 ms |
+| C, the observation point | 7.9 ms | 8.6 ms |
+
+It uses under 800 MB of memory. The whole frame, with the time of each pass, comes from the game's own benchmark (`--benchmark`).
+
+## What to know before changing it
+
+- Look at every picture you make: `cargo run --release -p helio-shot -- --out out/a.png --camera A --firing 14 --from -1 --at 8`. `HELIO_SHADERS=crates/helio-render/shaders` reads shaders from disk, so a change needs no rebuild.
+- Thin bright things, such as a bulb or the far jet, are smaller than a pixel. Averaging over frames would lose their light, so the glare is made from the newest frame before averaging.
+- The scene has no ambient light, no lens effects, no grain and no vignette (ART-20, ART-21). Anything that glows must be a source in the simulation.
+- The jet, its light on the stand and its sound all come from one `Plume`. Nothing is timed by hand.

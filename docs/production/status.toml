@@ -13,6 +13,10 @@ done = [
   "ground/simulation-docs", "ground/plume-models", "ground/validation-plan",  # merged 2026-12-26
   "ground/workspace", "ground/references", "ground/open-source",
   "ground/look-and-sound",  # merged 2026-12-26
+  "ground/night-engine",  # merged 2026-12-26. Its thread stays open for one more change, for the clip from the Mac mini and for
+  # what the tests and Puyang find. Until then the crates it still changes are lent to it below.
+  "ground/test-rules",  # merged 2026-12-26. Two smaller changes to xtask follow from the same thread. Nobody waits for them
+  "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
   "ask/licenses",  # 2026-12-26: GPL 3.0 or later for code, with an exception for Steam's library. CC BY-SA 4.0 for the rest
   "ask/mac",  # 2026-12-26: "Mac mini should be connected." It answers under Remote Control
@@ -22,27 +26,87 @@ done = [
 # Judgments and experiments that missed their pass mark and have not passed since.
 failed = []
 
-# One entry for each thread. waits_until = the day its usage limit ends, and then it takes no place. Two more kinds exist:
+# One entry for each thread. waits_until = what it waits for, such as the end of its usage limit or an answer from Puyang.
+# It then takes no place. Two more kinds exist:
 #   [[repair]]  id = the failed judgment or experiment, branch, since. It counts as a thread. paths = [...], if the repair
 #               needs only some of the paths it may change. Then only packages that use those paths stop.
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
 
 [[running]]
-id = "ground/night-engine"
-branch = "claude/project-thread-52yhlj"
-since = 2026-12-26
-
-[[running]]
-id = "stand/inputs"
-branch = "claude/project-thread-uu4ci9"
-since = 2026-12-26
-
-[[running]]
-id = "ground/test-rules"
-branch = "claude/project-thread-o32hnr"
-since = 2026-12-26
-
-[[running]]
 id = "ground/campaign"
 branch = "claude/project-thread-dcq4hp"
 since = 2026-12-25
+waits_until = "Puyang answers its open choices"
+
+[[running]]
+id = "ground/probe-tests"
+branch = "claude/project-thread-0tirme"
+since = 2026-12-26
+
+[[running]]
+id = "ground/picture-checks"  # ground/night-engine-tests follows in the same thread and on the same branch
+branch = "claude/project-thread-dq0xm5"
+since = 2026-12-26
+
+[[running]]
+id = "ground/doc-bench"
+branch = "claude/project-thread-5k1peb"
+since = 2026-12-26
+
+[[loan]]
+path = "xtask"
+to = "ground/test-rules"
+since = 2026-12-26
+
+[[loan]]
+path = "crates/helio-render"
+to = "ground/night-engine"
+since = 2026-12-26
+
+[[loan]]
+path = "crates/helio-render-plume"
+to = "ground/night-engine"
+since = 2026-12-26
+
+[[loan]]
+path = "crates/helio-audio"
+to = "ground/night-engine"
+since = 2026-12-26
+
+[[loan]]
+path = "crates/helio-session"
+to = "ground/night-engine"
+since = 2026-12-26
+
+[[loan]]
+path = "crates/helio-ui"
+to = "ground/night-engine"
+since = 2026-12-26
+
+[[loan]]
+path = "crates/helio-game"
+to = "ground/night-engine"
+since = 2026-12-26
+
+[[loan]]
+path = "crates/sim-propulsion"
+to = "ground/night-engine"
+since = 2026-12-26
+
+[[loan]]
+path = "crates/helio-shape"
+to = "ground/night-engine"
+since = 2026-12-26
+
+# What each finished package took, in its thread's own words. ground/way-of-working reads it.
+[[cost]]
+id = "ground/test-rules"
+tries = "One author of tests who saw only the documents, 10 rounds: 940 planted faults, 522 honest copies. One reviewer, 2 rounds. Three agents who tried to get past the checks. Four reviewers of the technical director. Two smaller changes follow."
+
+[[cost]]
+id = "ground/night-engine"
+tries = "One builder, from 25 December 20:03 to 26 December 17:47 UTC, with long waits for the usage limit. Its thread counts about 80 findings in the review of the code and 26 more from the last fresh readers, all repaired."
+
+[[cost]]
+id = "stand/inputs"
+tries = "One thread, about six tries: one for the tables themselves, five for saying honestly how accurate they are. Two reviewers side by side who worked the tables out again, then one fresh reviewer for each of the two pull requests, and the technical director before each merge."

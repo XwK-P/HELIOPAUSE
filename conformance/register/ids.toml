@@ -152,7 +152,7 @@ ART-18 = { in = "docs/direction/scenes/night-engine-firing.md", words = "dac6c80
 ART-19 = { in = "docs/direction/scenes/night-engine-firing.md", words = "7879d55b" }
 ART-20 = { in = "docs/direction/10-art.md", words = "cd5bdd5d" }
 ART-21 = { in = "docs/direction/10-art.md", words = "729eb522" }
-ART-22 = { in = "docs/direction/10-art.md", words = "5e51e50b" }
+ART-22 = { in = "docs/direction/10-art.md", words = "d9275fbc" }
 ART-23 = { in = "docs/direction/10-art.md", words = "ed1373a9" }
 ART-24 = { in = "docs/direction/10-art.md", words = "bfe5b5ff" }
 ART-25 = { in = "docs/direction/10-art.md", words = "f19a0f8b" }
@@ -203,7 +203,7 @@ CON-03 = { in = "docs/tech/06-content-and-assets.md", words = "a55f604c" }
 CON-04 = { in = "docs/tech/06-content-and-assets.md", words = "18909f03" }
 CON-05 = { in = "docs/tech/06-content-and-assets.md", words = "992604eb" }
 CON-06 = { in = "docs/tech/06-content-and-assets.md", words = "a62c7e9a" }
-CON-07 = { in = "docs/tech/06-content-and-assets.md", words = "f45b6121" }
+CON-07 = { in = "docs/tech/06-content-and-assets.md", words = "984c088d" }
 CON-08 = { in = "docs/tech/06-content-and-assets.md", words = "cefea2cb" }
 CON-09 = { in = "docs/tech/06-content-and-assets.md", words = "abb174f6" }
 CON-10 = { in = "docs/tech/06-content-and-assets.md", words = "ad11bf9a" }
@@ -216,6 +216,9 @@ CON-16 = { in = "docs/tech/06-content-and-assets.md", words = "d620f522" }
 CON-17 = { in = "docs/tech/06-content-and-assets.md", words = "8324fe9d" }
 CON-18 = { in = "docs/tech/06-content-and-assets.md", words = "7bb572ed" }
 CON-19 = { in = "docs/tech/06-content-and-assets.md", words = "3f14fff5" }
+CON-23 = { in = "docs/tech/06-content-and-assets.md", words = "d09c8fbe" }
+CON-24 = { in = "docs/tech/06-content-and-assets.md", words = "a9e2bbc1" }
+CON-25 = { in = "docs/tech/06-content-and-assets.md", words = "a76d88bc" }
 CRW-V1 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "1%", words = "6b68366e" }
 CRW-V10 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "5e5cb486" }
 CRW-V11 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "66427735" }
@@ -276,7 +279,7 @@ FIR-V3 = { in = "docs/simulation/missions/first-static-firing.md", limit = "10%"
 FIR-V4 = { in = "docs/simulation/missions/first-static-firing.md", words = "aa8cb40a" }
 FIR-V5 = { in = "docs/simulation/missions/first-static-firing.md", limit = "0.5", words = "6d66157d" }
 FIR-V6 = { in = "docs/simulation/missions/first-static-firing.md", limit = "1%", words = "8c2f8026" }
-FIR-V7 = { in = "docs/simulation/missions/first-static-firing.md", limit = "1%; 5%; 3%; 10 K", words = "49bc580d" }
+FIR-V7 = { in = "docs/simulation/missions/first-static-firing.md", limit = "1%; 5%; 3%; 10 K", words = "494d525a" }
 FIR-V8 = { in = "docs/simulation/missions/first-static-firing.md", limit = "0.05 s; 0.1 s; 10%", words = "f8dd7c16" }
 FIR-V9 = { in = "docs/simulation/missions/first-static-firing.md", limit = "10%; exact", words = "3f56acbe" }
 FLR-V10 = { in = "docs/simulation/10-failures-and-reliability.md", limit = "10%", words = "a22040b6" }
@@ -548,7 +551,7 @@ PRP-V16 = { in = "docs/simulation/02-propulsion.md", limit = "10% in time and im
 PRP-V17 = { in = "docs/simulation/02-propulsion.md", limit = "5%", words = "53e47a34" }
 PRP-V18 = { in = "docs/simulation/02-propulsion.md", limit = "20% in pressure rate", words = "b5834ca9" }
 PRP-V19 = { in = "docs/simulation/02-propulsion.md", limit = "2% of load", words = "dceb6c4f" }
-PRP-V2 = { in = "docs/simulation/02-propulsion.md", limit = "0.1%", words = "368ddae2" }
+PRP-V2 = { in = "docs/simulation/02-propulsion.md", limit = "0.1%; 0.1%; 0.25%", words = "0c5692eb" }
 PRP-V20 = { in = "docs/simulation/02-propulsion.md", limit = "2%", words = "00c01126" }
 PRP-V21 = { in = "docs/simulation/02-propulsion.md", limit = "0.1%, 5 K", words = "2fc59e85" }
 PRP-V22 = { in = "docs/simulation/02-propulsion.md", limit = "0.1%", words = "a08f203c" }
@@ -561,6 +564,9 @@ PRP-V28 = { in = "docs/simulation/02-propulsion.md", limit = "100 K; –; 13%", 
 PRP-V3 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%; 3%", words = "168d4cee" }
 PRP-V30 = { in = "docs/simulation/02-propulsion.md", limit = "3 dB; 5 dB; 5%", words = "53059bcb" }
 PRP-V31 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%; 10%", words = "27bdbbd3" }
+PRP-V32 = { in = "docs/simulation/02-propulsion.md", limit = "0.2%; 0.01; 0.5%; 5%; 0.3%; 3%; 0.01; 25%", words = "c013bec9" }
+PRP-V33 = { in = "docs/simulation/02-propulsion.md", limit = "1%; 5%; 10%; 0.5%; 2%; 0.5%; 5%; 0.5%; 2%; 5%; 7%; 9%", words = "3f590069" }
+PRP-V34 = { in = "docs/simulation/02-propulsion.md", limit = "2%; 0.5%; 0.5%; 0.5%; 25%", words = "8053c5cd" }
 PRP-V4 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%", words = "84ccb7e5" }
 PRP-V5 = { in = "docs/simulation/02-propulsion.md", limit = "all", words = "e98029af" }
 PRP-V6 = { in = "docs/simulation/02-propulsion.md", limit = "10%; flow 15%", words = "ca57b44e" }
@@ -647,6 +653,7 @@ SAV-24 = { in = "docs/tech/04-saves-and-replay.md", words = "e9e17838" }
 SAV-25 = { in = "docs/tech/04-saves-and-replay.md", words = "b12cb30e" }
 SAV-26 = { in = "docs/tech/04-saves-and-replay.md", words = "c1650a93" }
 SAV-27 = { in = "docs/tech/04-saves-and-replay.md", words = "2df5d6b3" }
+SAV-28 = { in = "docs/tech/04-saves-and-replay.md", words = "a512b500" }
 SRF-V10a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0 kN", words = "5ebfb52f" }
 SRF-V10b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "10⁻⁶ m", words = "0ada5f31" }
 SRF-V11a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "5% of the upper end", words = "0c7a2f9f" }

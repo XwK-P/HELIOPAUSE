@@ -24,6 +24,7 @@
 # tries       parts of release 1 it only tries out, without finish, to show their real size.
 #
 # later_*     checks and models that no package before release 1 needs.
+#             Whoever tests the base ledger (IND) one day starts with IND-V26, because many numbers hang on it.
 # pending_models  announced by the simulation team and not in a document yet.
 
 later_checks = ["SAV-09", "SAV-15", "SAV-22", "RUN-17", "RUN-26", "RUN-27", "REN-24", "ART-33", "AUD-13"]
@@ -445,6 +446,15 @@ days = 2
 what = "Run a test build on the Mac mini, or connect it so that a thread can build and measure there. Our threads have no graphics card, so the night engine can only be recorded and judged on it."
 
 [[package]]
+id = "ask/mac-screen"
+title = "Unlock the Mac mini's screen"
+lane = "puyang"
+who = "Puyang"
+days = 1
+what = "About 15 minutes with the screen unlocked. A locked Mac draws no window, so the night engine's clip can't be recorded there and its speed can't be measured. We need it a few times until the benchmark is done, so a Mac that doesn't lock by itself during these weeks would save asking again."
+needs = ["ask/mac"]
+
+[[package]]
 id = "ask/windows-day"
 title = "Rent a Windows gaming PC for a day"
 lane = "puyang"
@@ -522,11 +532,6 @@ owns = [
   "crates/helio-command", "crates/helio-view", "crates/helio-seen", "crates/helio-world", "crates/helio",
   "crates/helio-core", "crates/helio-driver", "crates/helio-ui", "crates/helio-session", "crates/helio-web",
 ]
-checks = [
-  "ART-01", "ART-02", "ART-03", "ART-04", "ART-05", "ART-06", "ART-07", "ART-08", "ART-09", "ART-10", "ART-11",
-  "ART-12", "ART-13", "ART-14", "ART-16", "ART-17", "ART-18", "ART-19", "AUD-01", "AUD-02", "AUD-03", "AUD-04",
-  "AUD-05", "AUD-06", "AUD-07", "AUD-08", "AUD-09", "AUD-10", "AUD-11",
-]
 
 [[package]]
 id = "ground/references"
@@ -595,9 +600,9 @@ title = "Write the probe tests"
 lane = "tests"
 who = "test author"
 size = "S"
-what = "Acceptance tests for the 120 AU probe and the console panel, from the simulation documents and NASA data, written before the code. Plants the ten errors of X-05."
+what = "Acceptance tests for the 120 AU probe and the console panel, from the simulation documents and NASA data, written before the code."
 needs = ["ground/test-rules", "ground/simulation-docs"]
-owns = ["conformance/ground", "oracles/ground"]
+owns = ["conformance/ground", "conformance/register/ground", "oracles/ground"]
 checks = ["TST-18"]
 
 [[package]]
@@ -622,9 +627,20 @@ title = "Drive one console panel"
 lane = "interface"
 who = "builder"
 size = "S"
-what = "One panel whose needles and switch act only through commands (X-05, picture half)."
+what = "One panel whose needles and switch act only through commands (X-05, picture half). Its tests reach it through a small example program: commands in, views out, one JSON object per line, as docs/tech/07 plans for helio drive."
 needs = ["ground/test-rules", "ground/probe-tests", "ground/night-engine"]
 owns = ["crates/helio-command", "crates/helio-view", "crates/helio-ui-console"]
+
+[[package]]
+id = "ground/planted-errors"
+title = "Plant ten errors"
+lane = "tests"
+who = "test author"
+size = "S"
+what = "Shows whether our checks and reviews catch what a builder gets wrong (X-05). A fresh agent that has seen only the documents writes ten errors, six in the core and four in the panel, and names the sentence each one breaks. The list is saved before the first is planted. Each goes into its own copy of the merged code, once the rows of the two packages are set to passing, and verify runs. What verify lets through goes to a fresh reviewer as part of the builder's whole change, without a hint that anything was planted. It counts as caught only if the reviewer names it. The tests don't change until the count is final."
+follows = "ground/probe-tests"
+needs = ["ground/probe", "ground/console-panel", "ground/probe-tests"]
+owns = ["docs/production/x05"]
 
 [[package]]
 id = "ground/way-of-working"
@@ -633,8 +649,8 @@ lane = "tests"
 who = "producer"
 size = "S"
 if_fails = "Fix the process before more threads join it (X-05)."
-what = "Count what a finished change cost, in core and in picture code, and how many of the ten planted errors were caught before merging. Nine pass X-05. Replaces the sizes and dates of this plan, and gives Puyang a first estimate of release 1."
-needs = ["ground/probe-tests", "ground/probe", "ground/console-panel"]
+what = "Count what a finished change cost, in core and in picture code, and how many of the ten planted errors were caught. Nine pass X-05. Replaces the sizes and dates of this plan, and gives Puyang a first estimate of release 1."
+needs = ["ground/planted-errors"]
 owns = ["docs/production"]
 
 [[package]]
@@ -646,7 +662,7 @@ size = "S"
 if_fails = "Find the operation that differs between machines and replace it (X-08)."
 what = "The orbit test and a small throwaway touchdown test on GitHub's Apple, Windows and ARM machines (X-08). One result everywhere passes. Records the first baselines."
 needs = ["ground/probe", "ground/merge-job", "ask/budget"]
-owns = ["conformance/same-bits", "baselines", "prototypes/touchdown"]
+owns = ["conformance/same-bits", "conformance/register/same-bits", "baselines", "prototypes/touchdown"]
 checks = ["TST-04", "TST-07"]
 
 [[package]]
@@ -658,8 +674,24 @@ size = "S"
 if_fails = "Move those pictures to a rented graphics machine. The choice of engine reopens (X-04)."
 what = "The night plume and a throwaway patch of terrain, drawn in software on two processor models: under 12 seconds a frame, with identical pixels (X-04)."
 needs = ["ground/night-engine", "ground/test-rules"]
-owns = ["conformance/views", "goldens", "prototypes/terrain-patch"]
+owns = ["conformance/views", "conformance/register/views", "goldens", "prototypes/terrain-patch"]
 checks = ["TST-08", "TST-09"]
+
+[[package]]
+id = "ground/night-engine-tests"
+title = "Write the night engine's tests"
+lane = "tests"
+who = "test author"
+size = "M"
+follows = "ground/picture-checks"
+what = "Whether the drawn picture and the sound show what the simulation computed: section 8 of the night firing sheet (docs/direction/scenes), written by someone who did not build the scene. Pictures are drawn in software as the picture checks settled it, and sound is rendered offline. The builder's thread stays open and repairs what the tests find, and neither changes the other's files. Done when every row passes, because the design wants the numbers met before Puyang looks (GDD 10.4)."
+needs = ["ground/test-rules", "ground/night-engine", "ground/look-and-sound", "ground/picture-checks"]
+owns = ["conformance/night-engine", "conformance/register/night-engine"]
+checks = [
+  "ART-01", "ART-02", "ART-03", "ART-04", "ART-05", "ART-06", "ART-07", "ART-08", "ART-09", "ART-10", "ART-11",
+  "ART-12", "ART-13", "ART-14", "ART-16", "ART-17", "ART-18", "ART-19", "AUD-01", "AUD-02", "AUD-03", "AUD-04",
+  "AUD-05", "AUD-06", "AUD-07", "AUD-08", "AUD-09", "AUD-10", "AUD-11",
+]
 
 [[package]]
 id = "ground/engine-review"
@@ -668,7 +700,7 @@ lane = "integration"
 who = "technical director"
 size = "S"
 what = "Its code was written before the test rules existed. A fresh thread reviews it under them and repairs it, before the Stand builds on it. The probe and the console panel do the same for the crates they take over."
-needs = ["ground/test-rules", "ground/night-engine"]
+needs = ["ground/test-rules", "ground/night-engine-tests"]
 owns = [
   "crates/helio-render", "crates/helio-render-plume", "crates/helio-shape", "crates/helio-shot",
   "crates/helio-audio", "crates/helio-game", "crates/sim-propulsion", "crates/helio-seen", "crates/helio-core",
@@ -682,8 +714,8 @@ lane = "judge"
 who = "Puyang"
 days = 1
 if_fails = "One more round. After a second failure drawing stops and Puyang chooses."
-what = "Puyang watches the scene and the clip beside three photographs. Pass: \"I would put this in the trailer\" (X-01)."
-needs = ["ground/night-engine", "ground/references", "ask/mac"]
+what = "Puyang watches the scene and the clip beside three photographs. Pass: \"I would put this in the trailer\" (X-01). Puyang may look earlier. A yes then counts once the tests pass too, unless a repair has visibly changed the scene."
+needs = ["ground/night-engine-tests", "ground/references", "ask/mac-screen"]
 
 [[package]]
 id = "ground/benchmark"
@@ -903,7 +935,7 @@ needs = [
   "stand/procedures", "stand/content", "stand/tests", "stand/physics-tests",
 ]
 owns = ["crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio"]
-checks = ["CON-11"]
+checks = ["CON-11", "CON-23"]
 
 [[package]]
 id = "stand/bands"
@@ -911,9 +943,9 @@ title = "Predict every reading with bands"
 lane = "core"
 who = "builder"
 size = "L"
-what = "What the agency believes: starting widths, learning from a firing, rehearsal runs, and the bands under the Line and the Call."
-needs = ["stand/wiring", "stand/inputs", "ground/doc-record", "stand/tests"]
-owns = ["crates/helio-belief"]
+what = "What the agency believes: starting widths, learning from a firing, rehearsal runs, and the bands under the Line and the Call and on the figures of the Bench."
+needs = ["stand/wiring", "stand/design", "stand/inputs", "ground/doc-record", "stand/tests"]
+owns = ["crates/helio-belief", "crates/helio-design"]
 models = ["PRE-M1", "PRE-M2", "PRE-M3", "PRE-M4", "PRE-M5", "PRE-M6", "PRE-M7", "PRE-M8"]
 covers = ["the-line", "the-call"]
 
@@ -978,6 +1010,19 @@ owns = ["crates/helio-shape"]
 checks = ["CON-01", "CON-02", "CON-03", "CON-04", "CON-07", "ART-31", "ART-34"]
 
 [[package]]
+id = "stand/design"
+title = "Work out what a design is worth"
+lane = "core"
+who = "builder"
+size = "M"
+what = "The calculation behind the Bench: sizes the walls, solves the throat for a thrust the player types, and gives the figures, the Margin Sheet and the hours of work of an engine and a tank, or the reasons when no engine closes (docs/tech/06, section 7.3)."
+needs = [
+  "stand/engine", "stand/structure", "stand/content", "stand/shapes", "stand/tests", "stand/physics-tests",
+]
+owns = ["crates/helio-design"]
+checks = ["CON-24"]
+
+[[package]]
 id = "stand/picture"
 title = "Draw the Stand near final quality"
 lane = "picture"
@@ -1022,7 +1067,9 @@ lane = "interface"
 who = "builder"
 size = "M"
 what = "Change the engine and tank, see what it does to the prediction at once, and see what a firing costs in stand time."
-needs = ["stand/content", "ground/doc-bench", "ground/look-and-sound", "stand/tests", "stand/console"]
+needs = [
+  "stand/content", "stand/design", "ground/doc-bench", "ground/look-and-sound", "stand/tests", "stand/console",
+]
 owns = ["crates/helio-ui-bench"]
 covers = ["place-bench"]
 
@@ -1043,17 +1090,17 @@ title = "Put the Stand together"
 lane = "integration"
 who = "builder"
 size = "L"
-what = "The playable program: start, fire, read, change, fire again. Joins bands, the Why trace and saves to the running simulation, adds replay to the headless program, and fixes what does not fit together."
+what = "The playable program: start, fire, read, change, fire again. Joins bands, the Why trace, saves and the design calculation to the running simulation, adds replay to the headless program, and fixes what does not fit together."
 needs = [
   "stand/wiring", "stand/bands", "stand/why", "stand/saves", "stand/picture", "stand/sound", "stand/console",
-  "stand/bench", "stand/why-view", "stand/tests",
+  "stand/design", "stand/bench", "stand/why-view", "stand/tests",
 ]
 owns = [
   "crates/helio-game", "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
 checks = [
   "ARC-04", "ARC-05", "ARC-06", "ARC-07", "REN-01", "REN-10", "REN-17", "SAV-23", "SAV-24", "SAV-27",
-  "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08",
+  "SAV-28", "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08", "CON-25",
 ]
 
 [[package]]
@@ -1083,7 +1130,7 @@ who = "test author"
 size = "S"
 what = "An agent fires, fails, explains and improves the engine through the Procedure interface, checked against published test figures. Then the build that people judge is frozen."
 needs = ["stand/game"]
-owns = ["conformance/headless/stand"]
+owns = ["conformance/headless-stand", "conformance/register/headless-stand"]
 checks = ["CON-17"]
 
 [[package]]
@@ -1402,9 +1449,9 @@ who = "builder"
 size = "M"
 early = "allowed"
 what = "Capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. The separation half of CON-06 already holds here. The docking prototype completes it."
-needs = ["seat/interfaces", "stand/content", "stand/shapes", "ground/doc-bench", "seat/tests"]
+needs = ["seat/interfaces", "stand/content", "stand/shapes", "stand/bands", "ground/doc-bench", "seat/tests"]
 owns = [
-  "crates/helio-shape", "crates/helio-content", "packs/base/families/capsule",
+  "crates/helio-shape", "crates/helio-content", "crates/helio-design", "packs/base/families/capsule",
   "packs/base/families/separation", "packs/base/families/thrusters", "packs/base/families/recovery",
   "packs/base/families/guidance", "packs/base/families/instruments", "packs/base/sites/pad",
 ]
@@ -1436,7 +1483,7 @@ size = "M"
 early = "allowed"
 what = "The real 1961 flight, headless, on the game's own Articles set to published values, driven by a file of commands."
 needs = ["seat/wiring", "seat/physics-tests"]
-owns = ["conformance/headless/mercury", "packs/base/reference/mercury"]
+owns = ["conformance/headless-mercury", "conformance/register/headless-mercury", "packs/base/reference/mercury"]
 checks = ["RUN-05"]
 
 [[package]]
@@ -1596,7 +1643,7 @@ who = "test author"
 size = "S"
 what = "An agent flies the flight, then changes the Article and shows that Console, cockpit, Simulator and flight all follow. Then the build that people judge is frozen."
 needs = ["seat/game"]
-owns = ["conformance/headless/seat"]
+owns = ["conformance/headless-seat", "conformance/register/headless-seat"]
 
 [[package]]
 id = "judge/seat"
@@ -1699,7 +1746,7 @@ who = "builder"
 size = "M"
 what = "A small Margin Sheet that a delegated flight must clear."
 needs = ["handover/interfaces", "ground/doc-bench", "handover/tests"]
-owns = ["crates/helio-ui-bench"]
+owns = ["crates/helio-ui-bench", "crates/helio-design"]
 covers = ["margin-sheet"]
 
 [[package]]
@@ -1727,7 +1774,7 @@ who = "test author"
 size = "S"
 what = "One flight flown from the same state unattended, unattended and opened, and supervised. Then the build that people judge is frozen."
 needs = ["handover/game"]
-owns = ["conformance/headless/handover"]
+owns = ["conformance/headless-handover", "conformance/register/headless-handover"]
 
 [[package]]
 id = "judge/handover"
@@ -2036,7 +2083,7 @@ size = "L"
 what = "Guidance, recovery and instruments that the player shapes at the Bench, not only the engine and tank. All five are open on day one of a campaign."
 needs = ["judge/handover", "seat/shapes", "handover/margins", "ground/doc-bench", "orbit/tests"]
 owns = [
-  "crates/helio-shape", "crates/helio-content", "crates/helio-ui-bench", "packs/base/families/recovery",
+  "crates/helio-shape", "crates/helio-content", "crates/helio-design", "crates/helio-ui-bench", "packs/base/families/recovery",
   "packs/base/families/guidance", "packs/base/families/instruments",
 ]
 covers = ["family-guidance", "family-recovery", "family-instruments"]
@@ -2050,7 +2097,7 @@ size = "L"
 what = "Stages, fairing, power and communications families, and a one-person orbital capsule, with shapes."
 needs = ["orbit/families", "orbit/tests"]
 owns = [
-  "crates/helio-shape", "crates/helio-content", "packs/base/families/capsule",
+  "crates/helio-shape", "crates/helio-content", "crates/helio-design", "packs/base/families/capsule",
   "packs/base/families/separation", "packs/base/families/fairing", "packs/base/families/power",
   "packs/base/families/communications", "packs/base/reference/orbital",
 ]
@@ -2064,7 +2111,7 @@ size = "M"
 if_fails = "Change the reference probe, its window or the Era I parts, with the simulation team and the campaign design."
 what = "A probe made of parts that release 1 has, with a plain probe bus and standing orders, flies headless to the heliopause and still has power and a link at the crossing. The game design wants this before orbit and return is judged."
 needs = ["ground/probe", "orbit/wiring", "orbit/procedures", "orbit/launcher"]
-owns = ["conformance/headless/long-shot", "packs/base/reference/long-shot"]
+owns = ["conformance/headless-long-shot", "conformance/register/headless-long-shot", "packs/base/reference/long-shot"]
 covers = ["long-shot"]
 
 [[package]]
@@ -2214,7 +2261,7 @@ who = "test author"
 size = "M"
 what = "The first weekly campaign run, with planted errors that must fail a test. Then the build that people judge is frozen."
 needs = ["orbit/speed"]
-owns = ["conformance/headless/orbit"]
+owns = ["conformance/headless-orbit", "conformance/register/headless-orbit"]
 
 [[package]]
 id = "judge/orbit"
@@ -2511,7 +2558,7 @@ size = "L"
 what = "Probe bus, power with radioisotope generators opened by a Study, and communications in full, with shapes and Bench pages."
 needs = ["release/interfaces", "release/inputs", "orbit/launcher", "ground/doc-bench", "release/tests"]
 owns = [
-  "crates/helio-shape", "crates/helio-content", "crates/helio-ui-bench", "packs/base/families/probe",
+  "crates/helio-shape", "crates/helio-content", "crates/helio-design", "crates/helio-ui-bench", "packs/base/families/probe",
   "packs/base/families/power", "packs/base/families/communications",
 ]
 covers = ["family-probe", "family-power", "family-communications", "rtg"]
@@ -2525,7 +2572,7 @@ size = "L"
 what = "Capsule and heat shield, reaction control, and separation and fairing, shaped by the player at the Bench instead of supplied in one configuration."
 needs = ["release/families", "release/tests"]
 owns = [
-  "crates/helio-shape", "crates/helio-content", "crates/helio-ui-bench", "packs/base/families/capsule",
+  "crates/helio-shape", "crates/helio-content", "crates/helio-design", "crates/helio-ui-bench", "packs/base/families/capsule",
   "packs/base/families/thrusters", "packs/base/families/separation", "packs/base/families/fairing",
 ]
 covers = ["family-capsule", "family-thrusters", "family-separation"]
@@ -2699,7 +2746,7 @@ what = "An agent plays from the first firing to the crossing every week, and wri
 needs = [
   "release/campaign", "release/tests", "release/saves", "release/worlds-close", "release/physics-tests",
 ]
-owns = ["conformance/headless/release"]
+owns = ["conformance/headless-release", "conformance/register/headless-release"]
 checks = ["TST-16", "CON-12"]
 covers = ["headless-campaign"]
 

@@ -52,7 +52,7 @@ ORB-V42,1,"Lunar transfer corrected from the patched-conic guess to a 100 km per
 ORB-V43,1,Sunlit share of one low orbit from its shadow edges,0.60988,0.1%,,"40,000 samples",design script,pass,0.60989,"Checked, pass",analytic,orbit,01-orbital-mechanics.md
 ORB-V44,1,"Sunlight force on a sphere of 200,000 flat plates, as a share of pressure × area",1.0444,0.1%,,closed form,design script,pass,1.0444,"Checked, pass",analytic,orbit,01-orbital-mechanics.md
 PRP-V1,1,Check solver against CEA 3.3.4: $c^{\ast}$ and vacuum $I$ at 14 conditions,,0.2%,,"[1], [5]",design script,pass,worst 0.06%,Pass,,stand,02-propulsion.md
-PRP-V2,1,Table interpolation: 60 points for each of 6 pairs; 22 engines,,0.1%,,Analytic,design script,pass,worst 0.083%; 0.007%,Pass,,stand,02-propulsion.md
+PRP-V2,1,Table interpolation: 60 points for each of 6 pairs; 22 engines; the two worst places found by a dense scan,,0.1%; 0.1%; 0.25%,,Analytic,design script,pass,worst 0.083%; 0.007%; 0.20%,Pass,,stand,02-propulsion.md
 "PRP-V3, V4",1,"Specific impulse, vacuum and sea level, 22 engines",,2.5%,,Next table,design script,mixed,next table,"13 pass, 2 miss, 19 fit",,stand,02-propulsion.md
 PRP-V3,1,"Throat diameter, RL10A-3-3A and -3-3",,3%,,[3],design script,pass,"−0.5%, +1.8%",Pass,,stand,02-propulsion.md
 PRP-V5,1,"Eight nozzles, full or separated at sea level",,all,,"Memory, J-2 [16]",design script,pass,"8 of 8, two trivial",Pass,,stand,02-propulsion.md
@@ -85,6 +85,20 @@ PRP-V30,1,Sound power: Space Launch System; Saturn V,,3 dB,,[40]; [39],design sc
 PRP-V30,2,"Loudest level: Space Launch System at 1.48, 12.1, 30.4, 49.5 km",,5 dB,,[34],design script,mixed,"+0.9, +1.7, +9.4, +24.8","2 pass, 2 miss",,stand,02-propulsion.md
 PRP-V30,3,"Loudest level: Falcon 9 at 8.45 km, Saturn V at 5.6 km. Atlas on its stand at 1,067 m",,5 dB,,"[36], [39]; [26]",design script,pass,"−1.0, +0.1; +3.7",Pass,,stand,02-propulsion.md
 PRP-V30,4,Air absorption at 1 kHz,,5%,,Memory,design script,pass,−1.1%,Pass,,stand,02-propulsion.md
+PRP-V32,1,"Combustion files against the check solver, 7 pairs at 60 points each: $c^{\ast}$ and vacuum $I$; mole fractions in the exhaust",,0.2%; 0.01,,[1],design script,pass,worst 0.15%; 0.005,Pass,,stand,02-propulsion.md
+PRP-V32,2,"The same at 300 more points each, 200 of them where the gas changes fastest. Temperature, molar mass, $\gamma_s$, sound speed and frozen heat capacity in the chamber; equilibrium heat capacity",,0.5%; 5%,,[1],design script,pass,worst 0.44%; 3.0%,Pass,,stand,02-propulsion.md
+PRP-V32,3,"The same points. $c^{\ast}$, vacuum $I$, frozen over shifting $I$, molar mass at the exit; pressure, temperature, Mach number and $\gamma_s$ at the exit; mole fractions there",,0.3%; 3%; 0.01,,[1],design script,pass,worst 0.21%; 1.5%; 0.005,Pass,,stand,02-propulsion.md
+PRP-V32,4,"Viscosity in the chamber against simple kinetic theory, the same points",,25%,,[67],design script,pass,worst +20%,Pass,,stand,02-propulsion.md
+PRP-V33,1,RP-1 file against NIST's measurements: density at 296 K; viscosity at 313 K of the same sample and of three others,,1%; 5%,,[54],design script,pass,"+0.4%; +4.9%, −1.8%, −3.1%, −3.4%",Pass,,stand,02-propulsion.md
+PRP-V33,2,RP-1 file against reference models: conductivity at 289 K; heat capacity at 293 K,,5%,,[65]; [56],design script,pass,+1.5%; +3.7%,Pass,,stand,02-propulsion.md
+PRP-V33,3,"90% peroxide file: vapor pressure at 448 K, against the handbook's calculated table",,10%,,[52],design script,pass,+4.1%,Pass,,stand,02-propulsion.md
+PRP-V33,4,"75% alcohol file: viscosity at 343 K; vapor pressure at 316, 381 and 424 K",,5%,,[47]; [57],design script,mixed,"−0.3%; +1.9%, −1.4%, −0.4%",Pass; fit,,stand,02-propulsion.md
+PRP-V33,5,"Peroxide files of 98%, 90% and 76% against a maker's table: density; viscosity and heat capacity",,0.5%; 2%,,[75],design script,pass,worst −0.05%; +0.8%,Pass,,stand,02-propulsion.md
+PRP-V33,6,"75% alcohol file: density at 283, 293, 303 and 313 K; conductivity at 299 and 338 K",,0.5%; 5%,,[74]; [77],design script,pass,worst −0.08%; −2.6%,Pass,,stand,02-propulsion.md
+PRP-V33,7,"Latent heat at 298 K: three peroxide files, from heats of formation; 75% alcohol file, from the pure liquids",,2%,,"[5], memory; [76]",design script,pass,worst +0.4%; +0.1%,Pass,,stand,02-propulsion.md
+PRP-V33,8,"Files of oxygen at 70, 90 and 110 K, hydrogen at 16, 20 and 26 K, methane at 100, 120 and 150 K and nitrogen at 80 and 100 K, against surveys by NASA and the National Bureau of Standards: density and latent heat; vapor pressure; heat capacity; viscosity; conductivity",,0.5%; 2%; 5%; 7%; 9%,,[68] to [73],design script,pass,"worst −0.3%; +1.3%; +4.1%; +4.5%; +6.3%. Nothing judges colder liquid, where the sources differ by up to 21% (README of the tables)",Pass,,stand,02-propulsion.md
+PRP-V34,1,"Turbine inlet of the Redstone A-7 from 76% peroxide; files of 76%, 90% and 98% against the check solver; $c^{\ast}$ of 13 strengths against a gas that keeps its composition",,2%; 0.5%; 0.5%,,[9]; [1]; Analytic,design script,pass,−0.1%; 0.01%; 0.18%,Pass,,stand,02-propulsion.md
+PRP-V34,2,"The same file at 13 strengths against the check solver: molar mass, $\gamma$, heat capacity, sound speed, share of steam; viscosity against simple kinetic theory",,0.5%; 25%,,[1]; [67],design script,pass,worst 0.07%; +9%,Pass,,stand,02-propulsion.md
 PRP-V31,1,"Redstone A-7 sea-level $I$ against the mean of four flights, 216.4 s",,2.5%,,[41],design script,miss,+3.0%,Miss,,stand,02-propulsion.md
 PRP-V31,2,"A-7 shutdown impulse against 1.0 s, longer schedule",,10%,,[41],design script,fit,+5.3%,Fit,,stand,02-propulsion.md
 PRP-V31,3,"A-7 cut off on its pad, time until chamber pressure is gone, 0.73 s: shorter schedule; longer",,10%,,[41],design script,mixed,−4.5%; +326%,Pass; miss,,stand,02-propulsion.md
@@ -673,7 +687,7 @@ FIR-V5,1,"Sound power summed over bands and directions, dB",177.2,0.5,dB,Analyti
 FIR-V6,1,Heat taken up by water over heat given up,1,1%,,Analytic,design script,pass,0.9999,Pass,,stand,missions/first-static-firing.md
 FIR-V7,1,Thrust; propellant flow,93.0 kN; 44.9 kg/s,1%,kN,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V7,2,Exit pressure; expanded jet speed,"0.767 atm; 2,275 m/s",5%; 3%,atm,see document,component test,target,,,,stand,missions/first-static-firing.md
-FIR-V7,3,"Throat wall, hot side",832 K,10 K,K,see document,component test,target,,,,stand,missions/first-static-firing.md
+FIR-V7,3,"Throat wall, hot side",835 K,10 K,K,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V8,1,Command to 90% pressure,1.07 s,0.05 s,s,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V8,2,Cutoff to half pressure; to 10%,0.91; 2.04 s,0.1 s,s,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V8,3,"Impulse after cutoff, seconds of full thrust",0.86 s,10%,s,see document,component test,target,,,,stand,missions/first-static-firing.md
