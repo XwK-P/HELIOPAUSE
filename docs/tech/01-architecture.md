@@ -62,8 +62,8 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 | Physics | `sim-orbit`, `sim-propulsion`, `sim-structure`, `sim-atmosphere`, `sim-control`, `sim-thermal`, `sim-life`, `sim-spaceweather`, `sim-surface`, `sim-failure`, `sim-industry`, `sim-deepspace` | Foundations. **Never each other** |
 | Campaign | `helio-command`, `helio-procedure`, `helio-belief`, `helio-world`, `helio-view`, `helio-seen`, `helio-sched`, `helio-core` | Foundations, physics, earlier campaign crates |
 | Outside the core | `helio-content-load` (reads text files), `helio-save` (the campaign file), `helio-tiles` (which terrain to load, in what order), `helio-driver` (runs the core) | The core, but `helio-tiles` never sees `helio-core` |
-| Shell | `helio-render`, `helio-audio`, `helio-ui` | Named crates only, see below |
-| Programs and tools | `helio`, `helio-game`, `helio-shot` (takes pictures of a scene without a window), `xtask` (our own checks) | Everything. They connect the parts and hold no rules |
+| Shell | `helio-render`, `helio-audio`, `helio-ui`, `helio-session` | Named crates only, see below |
+| Programs and tools | `helio`, `helio-game`, `helio-web` (a preview in the browser, not a platform we release on), `helio-shot` (takes pictures of a scene without a window), `xtask` (our own checks) | Everything. They connect the parts and hold no rules |
 
 **A crate is created by the first change that needs it.** We built this whole graph as empty crates with the interface below: it compiles, has no cycles, and the core compiles without Rust's standard library.
 
@@ -78,12 +78,13 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 | `helio-view`, `helio-seen` | Two halves of what leaves the core: estimates and instruments, and true positions for drawing |
 | `helio-sched` | Calls the physics in the order the foundations set. Starts no threads |
 | `helio-core` | Re-exports the interface in section 4 and nothing else |
-| `helio-driver` | Used by both programs. Owns the threads, turns warp into a target time, runs flight jobs and rehearsals, loads what the core asks for. The only crate that holds a running campaign |
+| `helio-driver` | Used by every program that plays. Owns the threads, turns warp into a target time, runs flight jobs and rehearsals, loads what the core asks for. The only crate that holds a running campaign |
 
 | Shell crate | May depend on |
 |---|---|
 | `helio-render`, `helio-audio` | Foundations, both view crates, `helio-tiles`, and the pure functions of `sim-orbit` and `sim-atmosphere` for sunlight and air |
 | `helio-ui` (interface, consoles, maps) | Foundations, `helio-view`, `helio-command`, `helio-procedure`. **Never `helio-seen`**, so an instrument can't show the truth by mistake |
+| `helio-session` (one sitting: connects the driver, the controls and the camera, the same for the desktop game and the browser. Holds no rules, and the running campaign stays in `helio-driver`) | Everything above it |
 
 **How the rules are enforced.** `cargo xtask deps` compares every manifest with a table in the repository, `xtask/src/table.rs`, on every change. Foundation and physics crates also build for a target that has no standard library ([02](02-simulation-runtime.md), RUN-15), except `sim-surface`, whose geometry library may need it. A crate over the size limit in [07](07-testing-and-build.md) is split into `<crate>-<part>`; the parts of one crate may depend on each other.
 

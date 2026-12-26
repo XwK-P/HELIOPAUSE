@@ -26,19 +26,19 @@ flowchart LR
 |---|---|---|---|---|---|
 | Night engine | Watch one engine fire at night | Puyang | 1 h | 1 | 2 |
 | **The Stand** | Predict, fire, break and change an engine | Puyang, 8 players | 2 h | 9 | 12 |
-| Earth from space | Fall from 400 km to the pad | Puyang | 1 h | 9 | 10 |
-| **The Seat** | Fly a capsule above 100 km and home | Puyang, 8 players | 4 h | 16 | 22 |
+| Earth from space | Fall from 400 km to the pad | Puyang | 1 h | 8 | 9 |
+| **The Seat** | Fly a capsule above 100 km and home | Puyang, 8 players | 4 h | 15 | 22 |
 | **The Handover** | Watch your own flight leave without you | Puyang, 8 players | 2 h | 18 | 27 |
-| **Orbit and return** | Start a campaign, reach orbit, come home | Puyang, 8 players | 3 h | 27 | 40 |
-| Docking prototype | Dock by hand | Puyang, 8 players | 1 h | 28 | 42 |
-| **Release 1** | The whole first era, ending with the crossing | Puyang, 16 players | 10 h | 40 | 60 |
+| **Orbit and return** | Start a campaign, reach orbit, come home | Puyang, 8 players | 3 h | 26 | 39 |
+| Docking prototype | Dock by hand | Puyang, 8 players | 1 h | 27 | 42 |
+| **Release 1** | The whole first era, ending with the crossing | Puyang, 16 players | 10 h | 39 | 59 |
 
-Expect the right-hand column more than the left. Some milestone will fail. Both columns use the middle of our guesses, and the full range is 25 to 112 weeks. What decides it is how much AI use a week allows ([section 9](#9-money)).
+Expect the right-hand column more than the left. Some milestone will fail. Both columns use the middle of our guesses, and the full range is 25 to 110 weeks. What decides it is how much AI use a week allows ([section 9](#9-money)).
 
 Four rules carry the plan.
 
 1. **One milestone at a time.** Nothing of a later milestone is built before the one in front of it has passed. Only documents, figures and the numbered experiments run ahead.
-2. **At most three busy threads.** Our speed is set by the usage limit of Puyang's Claude plan and not by the number of threads. On 25 December, six busy threads used up a five-hour allowance in 33 minutes, and work ran for about 4 of 21 hours. On 26 December, five used one up in 27 minutes and then waited four and a half hours.
+2. **At most three busy threads.** Our speed is set by the usage limit of Puyang's Claude plan and not by the number of threads. On 25 December, six busy threads used up a five-hour allowance in 33 minutes, and work ran for about 4 of 21 hours. On 26 December, five used one up in 27 minutes, six used up the next in 74, and after each everything waited about four hours.
 3. **One thread, one package, its own paths.** The work is cut into 167 packages for threads, 21 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
 4. **The next judgment comes first.** Of all packages that can start, the one the next judgment needs goes before the rest.
 
@@ -104,9 +104,11 @@ Two things we take as settled by your approval of the design on 25 December: the
 **What a thread's brief contains.** The package's entry from [work-packages.md](work-packages.md), the documents it must follow, the checks it must turn to passing, and these standing rules:
 
 - Change only the paths the package owns. If you need another path, ask the technical director for an interface change.
+- Settle the open points that other documents hand to yours. The art, audio and interface directions list theirs in their last section.
 - Work in steps that merge within two days, and push unfinished work to your branch at every step.
 - You never write or edit the test that accepts your code. Tests come from a test-author package, which is merged before your package starts.
-- A change to a protected path (tests, reference data, baselines, build rules) goes in a pull request of its own, which the technical director merges.
+- A change to a protected path (tests, reference data, baselines, build rules) goes in a pull request of its own, which the technical director merges. It may carry documents and `Cargo.lock`.
+- A change to a table of checks in any document runs `cargo xtask register --write` and carries the changed `conformance/register/ids.toml`. It needs `cargo xtask verify`, holds no code, and the technical director merges it. If a check got looser, `docs/decisions/checks.md` gets a line.
 - Before you ask for a merge, a fresh agent reviews the change against the document without seeing your reasoning.
 - When your last pull request is merged, tell the production thread at once, with what the package cost and how many tries it took. Nothing that waits for your package can start before that, and the cost replaces our guesses.
 - Large fan-outs of agents are for reviews before a milestone, not for everyday work.
@@ -131,7 +133,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 ### Groundwork: 26 packages, about 25 allowances
 
-The code workspace is merged. The repository is public. The art, audio and interface direction is merged. Four threads are open: the night engine, the simulation documents, the test rules and the campaign design. The campaign can wait if the usage runs short. Only the crew document needs it, and nothing before orbit and return does.
+The code workspace is merged. The repository is public. The art, audio and interface direction is merged. Four threads are open: the night engine, the simulation documents, the test rules and the campaign design, of which the last two are in review. Only the crew document needs the campaign, and nothing before orbit and return does.
 
 Then, in this order:
 
@@ -145,7 +147,7 @@ All seven experiments that [the technical plan](../tech/09-risks-and-first-exper
 
 ### The Stand: 26 packages, about 31 allowances
 
-The technical director freezes the interfaces first and creates every empty crate, so that builders never touch a shared file. A test author then writes the tests. After that, ten packages can run in any order. Then `stand/wiring` connects the physics, and the parts that need a working simulation follow: bands, the Why trace, the assembled game. That is the longest chain, so the runtime starts first.
+The technical director freezes the interfaces first and creates every empty crate, so that builders never touch a shared file. A test author then writes the tests. After that, most packages can run in any order, and two long chains decide the date, so their first packages go first. One is the simulation: the runtime, then `stand/wiring`, which connects the physics, then the bands and the Why trace. The other is what the player sees: content, shapes, the Console, then the Bench. Both end in the assembled game.
 
 Four things settled here are expensive to change later: the layout of the event log, the order of random draws, the names of failure mechanisms, and the conditions a band is learned from. The interface package must fix them for the whole game and not only for one engine, so it waits for the documents that decide them.
 
@@ -157,7 +159,7 @@ This is the largest step of the slice. The view of Earth is experiment X-02 and 
 
 Short and mostly interface. One experiment comes first: five people who have never coded read and change a Procedure in a mock-up (X-12). If they can't, the sentence view is redesigned before we build it.
 
-### Orbit and return: 32 packages, about 46 allowances
+### Orbit and return: 32 packages, about 47 allowances
 
 Orbital physics, the trajectory planner, the first two hours of a campaign, the workforce, the first five part families and the two-stage launcher. Three packages protect release 1:
 
@@ -361,7 +363,7 @@ At least two of each eight should play on a Mac, and at least two on Windows. Fo
 | The Seat is built | A Windows gaming PC, bought or rented by the day | No quote yet |
 | Player sessions from the Seat on | A testing service, if we use one | $550 to $1,250 for the Seat, up to $2,900 for orbit |
 | Orbit and return | The Steam fee | $100 |
-| Orbit and return is finished | Music | No quote yet |
+| Orbit and return is finished | Music, unless Puyang likes the trial piece that the game plays from notes | No quote yet |
 | Release 1's whole-era test | Thanks or pay for eight people | About $3,000 to $4,800 at $15 an hour |
 | Release 1 ships | A lawyer, four test machines, and perhaps a voice tool | No quotes yet |
 | Release 1 ships | A Windows signing certificate | Free from [SignPath](https://signpath.org/terms) if every part is open source and it accepts us. Otherwise $10 a month, or $150 to $300 a year outside the USA and Canada ([Microsoft](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options)) |
@@ -372,8 +374,8 @@ While the repository was private, we expected test machines to cost about $10,00
 
 | Allowances we can really use each day | The Stand is judged after | Release 1 after |
 |---|---|---|
-| 1 | 22 weeks | 95 weeks |
-| 2, our guess | 12 weeks | 60 weeks |
+| 1 | 20 weeks | 93 weeks |
+| 2, our guess | 12 weeks | 59 weeks |
 | 3 | 9 weeks | 49 weeks |
 
 We don't ask for more AI use yet, because we don't know what a finished change costs. `ground/way-of-working` measures it, and then we bring Puyang this table with real numbers.
@@ -421,12 +423,12 @@ The game design lists [fifteen risks](../design/game-design-document.md#131-the-
 
 | Guess | Based on | Replaced by |
 |---|---|---|
-| Package sizes, 217 allowances in all | Our judgment, one package at a time | `ground/way-of-working` measures real ones |
+| Package sizes, 218 allowances in all | Our judgment, one package at a time | `ground/way-of-working` measures real ones |
 | Every size times 1.5 to 2.5 for review and repair | The long corrections of the first documents | The same |
 | 1 to 3 allowances a day | One day of use, and one model that reached a longer limit after it. We don't know how large that limit is | The coordinator's record of each week |
 | What a failure costs: 15% of the stage's work, 7 days for new players, and the judging again | Nothing | The first failure |
 | People's waits, such as 14 days to find players | Nothing | The first real search |
-| Release 1 in 25 to 112 weeks | A small simulation of all the above. The short end has large allowances, little rework and no failure. The long end has every judgment failing once. The middle is 40 without a failure and 60 with all of them | `plan.py schedule`, run again at each milestone |
+| Release 1 in 25 to 110 weeks | A small simulation of all the above. The short end has large allowances, little rework and no failure. The long end has every judgment failing once. The middle is 39 without a failure and 59 with all of them | `plan.py schedule`, run again at each milestone |
 
 Two things would break this plan rather than stretch it. If the night engine fails twice, drawing stops and the engine choice may reopen. If our way of working fails its trial, we fix the process before more threads join it.
 

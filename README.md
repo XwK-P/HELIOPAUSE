@@ -15,9 +15,11 @@ HELIOPAUSE is being designed and built by AI (Claude Fable and Claude Opus) unde
 | `docs/simulation/` | The simulation model: physics, life support, space weather |
 | `docs/direction/` | Art, audio and interface direction, scene sheets and reference sets |
 | `docs/production/` | The plan to the first release, the list of work packages, and what is running now |
-| `docs/decisions/` | Libraries we use and why |
+| `docs/decisions/` | Libraries we use and why, and every check we loosened |
 | `crates/` | The game's code. [Architecture](docs/tech/01-architecture.md), section 3, says what each crate is for |
-| `xtask/` | Our own checks |
+| `conformance/` | [The register of checks](conformance/register/README.md) and the acceptance tests. Whoever writes the code may not change them |
+| `packs/` | The game's content, with [the license ledger](packs/base/licenses/README.md) |
+| `xtask/` | Our own checks. `cargo xtask` lists them |
 
 Later documents (detailed systems, campaign, art, audio, interface) will get their own folders under `docs/` and build on the vision in `docs/design/`.
 
@@ -28,6 +30,7 @@ Install [Rust](https://rustup.rs). It fetches the version in `rust-toolchain.tom
 ```
 cargo xtask verify --fast    # checks that take seconds
 cargo xtask verify           # every check a change must pass; paste the result into the pull request
+cargo xtask conform TST-01   # the acceptance tests of one check
 ```
 
 ## Working agreement

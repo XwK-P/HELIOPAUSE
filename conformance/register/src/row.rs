@@ -1,0 +1,241 @@
+//! One line of the register.
+
+use std::fmt;
+
+use serde::Deserialize;
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Row {
+    pub id: String,
+    pub quantity: String,
+    pub expected: Option<f64>,
+    pub within: Option<f64>,
+    pub within_percent: Option<f64>,
+    pub within_factor: Option<f64>,
+    pub at_least: Option<f64>,
+    pub at_most: Option<f64>,
+    pub unit: String,
+    pub source: String,
+    pub venue: Venue,
+    pub state: State,
+    /// Of a documented miss: how far off it is, as the document states it. See `Limit::stated`.
+    pub error: Option<f64>,
+    /// How the limit follows from the document's words, if its numbers don't stand there.
+    pub note: Option<String>,
+    #[serde(default)]
+    pub evidence_for: Vec<String>,
+    #[serde(default)]
+    pub tuned_for: Vec<String>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+pub enum Venue {
+    #[serde(rename = "design script")]
+    DesignScript,
+    #[serde(rename = "component test")]
+    ComponentTest,
+    #[serde(rename = "headless mission")]
+    HeadlessMission,
+    #[serde(rename = "software graphics")]
+    SoftwareGraphics,
+    #[serde(rename = "graphics card")]
+    GraphicsCard,
+}
+
+/// In order: a move to an earlier one is a step back.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "lowercase")]
+pub enum State {
+    Target,
+    Miss,
+    Passing,
+}
+
+/// What decides whether a value passes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Limit {
+    Within { expected: f64, off: f64 },
+    Percent { expected: f64, off: f64 },
+    Factor { expected: f64, off: f64 },
+    Between { least: f64, most: f64 },
+}
+
+impl Limit {
+    /// How far a value is from what is wanted, in the measure the limit is given in.
+    pub fn distance(self, value: f64) -> f64 {
+        match self {
+            Limit::Within { expected, .. } => (value - expected).abs(),
+            Limit::Percent { expected, .. } => (value - expected).abs() / expected.abs() * 100.0,
+            Limit::Factor { expected, .. } => {
+                let ratio = value / expected;
+                if ratio > 0.0 {
+                    ratio.max(1.0 / ratio)
+                } else if value.is_nan() {
+                    value
+                } else {
+                    f64::INFINITY
+                }
+            }
+            Limit::Between { .. } if value.is_nan() => value,
+            Limit::Between { least, most } => (least - value).max(value - most).max(0.0),
+        }
+    }
+
+    /// An error as `distance` measures it. Documents state a factor from either side: 0.2 of what is expected is 5 times off.
+    pub fn stated(self, error: f64) -> f64 {
+        match self {
+            Limit::Factor { .. } if error > 0.0 && error < 1.0 => 1.0 / error,
+            _ => error,
+        }
+    }
+
+    pub fn allowed(self) -> f64 {
+        match self {
+            Limit::Within { off, .. } | Limit::Percent { off, .. } | Limit::Factor { off, .. } => off,
+            Limit::Between { .. } => 0.0,
+        }
+    }
+
+    pub fn holds(self, value: f64) -> bool {
+        value.is_finite() && self.distance(value) <= self.allowed()
+    }
+
+    /// Whether every value this limit lets through also passes `before`.
+    pub fn as_strict_as(self, before: Limit) -> bool {
+        match (self, before) {
+            (Limit::Within { expected: a, off: x }, Limit::Within { expected: b, off: y })
+            | (Limit::Percent { expected: a, off: x }, Limit::Percent { expected: b, off: y })
+            | (Limit::Factor { expected: a, off: x }, Limit::Factor { expected: b, off: y }) => a == b && x <= y,
+            (Limit::Between { least: a, most: x }, Limit::Between { least: b, most: y }) => a >= b && x <= y,
+            _ => false,
+        }
+    }
+}
+
+impl fmt::Display for Limit {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match *self {
+            Limit::Within { expected, off } => write!(f, "{expected} within {off}"),
+            Limit::Percent { expected, off } => write!(f, "{expected} within {off}%"),
+            Limit::Factor { expected, off } => write!(f, "{expected} within a factor of {off}"),
+            Limit::Between { least, most } if most == f64::INFINITY => write!(f, "at least {least}"),
+            Limit::Between { least, most } if least == f64::NEG_INFINITY => write!(f, "at most {most}"),
+            Limit::Between { least, most } => write!(f, "{least} to {most}"),
+        }
+    }
+}
+
+impl Row {
+    /// The one limit the row gives.
+    pub fn limit(&self) -> Result<Limit, String> {
+        let limit = match (self.expected, self.within, self.within_percent, self.within_factor, self.at_least, self.at_most) {
+            (Some(expected), Some(off), None, None, None, None) => Limit::Within { expected, off },
+            (Some(expected), None, Some(off), None, None, None) if expected != 0.0 => Limit::Percent { expected, off },
+            (Some(expected), None, None, Some(off), None, None) if expected != 0.0 && off >= 1.0 => Limit::Factor { expected, off },
+            (None, None, None, None, least, most) if least.or(most).is_some() => {
+                Limit::Between { least: least.unwrap_or(f64::NEG_INFINITY), most: most.unwrap_or(f64::INFINITY) }
+            }
+            (Some(0.0), None, Some(_), None, None, None) => return Err("allows a share of 0, which is 0. Give a number in the row's unit instead".into()),
+            _ => return Err("needs one limit: expected with within, within_percent or within_factor, or at_least, at_most or both".into()),
+        };
+        let numbers = self.limit_numbers();
+        if numbers.iter().any(|n| !n.is_finite()) || limit.allowed() < 0.0 {
+            return Err("has a limit that is not a finite number, or allows less than nothing".into());
+        }
+        if matches!(limit, Limit::Between { least, most } if least > most) {
+            return Err("has at_least above at_most, so nothing can pass".into());
+        }
+        Ok(limit)
+    }
+
+    /// The numbers the limit is written with.
+    pub fn limit_numbers(&self) -> Vec<f64> {
+        [self.expected, self.within, self.within_percent, self.within_factor, self.at_least, self.at_most].into_iter().flatten().collect()
+    }
+
+    /// What is wrong with the row by itself.
+    pub fn problems(&self) -> Vec<String> {
+        let mut found = Vec::new();
+        found.extend(self.limit().err());
+        for (key, text) in [("quantity", &self.quantity), ("source", &self.source)] {
+            if text.trim().is_empty() {
+                found.push(format!("has an empty {key}"));
+            }
+        }
+        if (self.state == State::Miss) != self.error.is_some() {
+            found.push("error belongs to state = \"miss\", and only there".into());
+        }
+        if self.error.is_some_and(|e| !e.is_finite() || e < 0.0) {
+            found.push("has an error that is not a finite number, or has a minus sign".into());
+        }
+        found
+    }
+}
+
+/// The rows of one file.
+pub fn rows(text: &str) -> Result<Vec<Row>, String> {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct File {
+        #[serde(default)]
+        check: Vec<Row>,
+    }
+    toml::from_str::<File>(text).map(|f| f.check).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn limit(keys: &str) -> Result<Limit, String> {
+        let text = format!("[[check]]\nid='A'\nquantity='q'\nunit=''\nsource='s'\nvenue='component test'\nstate='target'\n{keys}");
+        rows(&text)?.remove(0).limit()
+    }
+
+    #[test]
+    fn each_kind_of_limit_holds_at_its_edge_and_not_past_it() {
+        for (keys, inside, outside) in [
+            ("expected = 10\nwithin = 2", [8.0, 12.0], [7.9, 12.1]),
+            ("expected = -10\nwithin_percent = 10", [-9.0, -11.0], [-8.9, -11.1]),
+            ("expected = 10\nwithin_factor = 2", [5.0, 20.0], [4.9, 20.1]),
+            ("at_least = 1\nat_most = 3", [1.0, 3.0], [0.9, 3.1]),
+            ("at_most = 3", [-1e300, 3.0], [3.1, f64::NEG_INFINITY]),
+            ("expected = 0\nwithin = 0", [0.0, -0.0], [1e-300, -1e-300]),
+        ] {
+            let limit = limit(keys).unwrap();
+            assert!(inside.iter().all(|v| limit.holds(*v)), "{keys}");
+            assert!(outside.iter().all(|v| !limit.holds(*v)), "{keys}");
+            assert!(!limit.holds(f64::NAN), "{keys}");
+        }
+        assert!(!limit("expected = 10\nwithin_factor = 2").unwrap().holds(-10.0));
+    }
+
+    #[test]
+    fn refuses_limits_that_decide_nothing_or_twice() {
+        for keys in [
+            "",
+            "expected = 1",
+            "within = 1",
+            "expected = 1\nwithin = 1\nat_most = 3",
+            "expected = 0\nwithin_percent = 5",
+            "at_least = 3\nat_most = 1",
+            "expected = 1\nwithin = inf",
+            "expected = 1\nwithin = -1",
+            "at_most = nan",
+        ] {
+            assert!(limit(keys).is_err(), "{keys}");
+        }
+    }
+
+    #[test]
+    fn knows_which_limit_is_stricter() {
+        let strict = |a: &str, b: &str| limit(a).unwrap().as_strict_as(limit(b).unwrap());
+        assert!(strict("expected = 1\nwithin = 1", "expected = 1\nwithin = 2"));
+        assert!(!strict("expected = 1\nwithin = 2", "expected = 1\nwithin = 1"));
+        assert!(!strict("expected = 1.5\nwithin = 1", "expected = 1\nwithin = 2"));
+        assert!(strict("at_least = 1\nat_most = 2", "at_most = 2"));
+        assert!(!strict("at_most = 2", "at_least = 1\nat_most = 2"));
+        assert!(!strict("at_most = 2", "expected = 0\nwithin = 2"));
+    }
+}

@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "xtask"]
+# A folder of conformance/ is a crate of tests, so its files never need a line here.
+members = ["crates/*", "conformance/*", "xtask"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,7 +13,14 @@ license = "GPL-3.0-or-later"
 [workspace.dependencies]
 # Exact versions, adopted once 14 days old (docs/tech/07, section 9). Each has a page in docs/decisions/.
 libm = "=0.2.16"
-serde_json = "=1.0.154"
+proc-macro2 = { version = "=1.0.107", features = ["span-locations"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+sha2 = "=0.11.3"
+syn = { version = "=3.0.10", features = ["full", "visit"] }
+toml = { version = "=1.2.3", default-features = false, features = ["display", "parse", "serde", "std"] }
+
+conformance-register = { path = "conformance/register" }
 
 helio = { path = "crates/helio" }
 helio-command = { path = "crates/helio-command" }
