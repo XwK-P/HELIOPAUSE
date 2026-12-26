@@ -93,6 +93,50 @@ Study material, not part of any test:
 | A small engine on a busy stand, wet concrete with a streaky sheen | NASA 9413153, 1994: https://images.nasa.gov/details/9413153 |
 | A whole stand at late dusk, steam running from white through amber to black | NASA SSC-20040819-S04145, 2004: https://images.nasa.gov/details/SSC-20040819-S04145 |
 
+## The Stand by day
+
+The set for the test stand in daylight: three photographs. With the night set above it makes up what Gate 1 is judged beside for plume and light. The night set's recordings serve by day too, because sound does not change with the light.
+
+All three photographs come from the NASA Image and Video Library, from the collection of the Marshall Space Flight Center. Their records name no photographer and no outside rights holder. The terms are those quoted for the night set above: credit NASA, and do not imply that NASA endorses the game. D1 was taken before NASA existed, on a United States Army program, and is published in NASA's library like the rest. D3 shows the words "U.S. ARMY" on the stand and "UNITED STATES" on the stage. Nothing of that kind goes into the game (GDD 9.7), and like the night set these pictures stay in this document and go nowhere else.
+
+| File | What it is | Record | Source |
+|---|---|---|---|
+| [`d1-no-flame-redstone-early-1950s.jpg`](stand-by-day/d1-no-flame-redstone-early-1950s.jpg) | A Redstone rocket (liquid oxygen and alcohol) fired in a small steel stand at the Redstone Test Stand, by day, in black and white | NASA 9513303, "early 1950's" | https://images.nasa.gov/details/9513303 |
+| [`d2-clear-jet-j2-1960s.jpg`](stand-by-day/d2-clear-jet-j2-1960s.jpg) | A J-2 engine (liquid oxygen and liquid hydrogen) in a static firing, seen from close by against daylight. The record gives no date beyond the 1960s | NASA 6975832 | https://images.nasa.gov/details/6975832 |
+| [`d3-cloud-saturn-1-1960.jpg`](stand-by-day/d3-cloud-saturn-1-1960.jpg) | One of the first firings of a Saturn I first stage (eight engines, liquid oxygen and kerosene) at Marshall, under an overcast sky | NASA 9808562, 1960 | https://images.nasa.gov/details/9808562 |
+
+The art direction chose these on 2026-12-26 from twelve candidates and looked at each in full. No person can be recognized in any of them.
+
+| | What to see in it | What not to take from it |
+|---|---|---|
+| D1 | The scene itself: an engine of our kind, with about four times our thrust, in a stand of our time, running in daylight. **No flame can be seen.** What shows that the engine is running is haze, dust and vapor drifting from the base, frost on the tank, and everything standing well back: a sandbag wall, a trailer with a loudspeaker, hoses, a board walk. This is how plain a small stand is, and how little a clean flame gives the eye by day | Its grays. It is a black and white negative, so it teaches nothing about color and little about brightness |
+| D2 | A clean jet close up by day: below the nozzle there is no bright flame, only pale streaks and a white floor of vapor. The hardware is lit from two sides at once, cool daylight from behind and warm firelight from the right. Bare metal, lines and frost are all readable | Its size and its propellant. It burns hydrogen and has about ten times our thrust. Our alcohol flame is a little more visible than this, pale yellow, and still loses to the sky |
+| D3 | The cloud by day: it is the largest thing in the picture, far larger than the stand, lit gray by the sky and warm only where it is near the flame, and it leans with the wind. Green ground and a dull sky give the true key of an overcast day | Its flame. Eight kerosene engines have about seventy times our thrust and give many thousands of times our light, so they show plainly by day. Ours would not |
+
+**What the set cannot show.** A color photograph of an alcohol flame by day, which we did not find with clear terms. The pale yellow of our jet in daylight comes from the simulation. A hard, low Sun on bare steel is also missing: D2 has daylight from behind and D3 an overcast sky. Until a better picture is found, sunlight on hardware is judged against the white card and gray card checks of the technical design and against ordinary experience of sunlit steel.
+
+Study material, not part of any test:
+
+| What it is good for | Record |
+|---|---|
+| A small methane engine in daylight, from a stand camera: a faint blue cone under the nozzle and frosted lines. A video frame with blown highlights | NASA SSC-20120625-S01319P, 2012: https://images.nasa.gov/details/SSC-20120625-S01319P |
+| A large stand at dusk under a deep blue sky, with a kerosene flame smeared by a long exposure | NASA 6413599, 1964: https://images.nasa.gov/details/6413599 |
+| A rocket of our time waiting in its stand, in black and white: the shape of a 1950s stand, its ladders and platforms | NASA 9306795, late 1950s: https://images.nasa.gov/details/9306795 |
+
 ## Sets still to fix
 
-The art direction and the audio direction will add a set for each of these before its gate is judged: sky and atmosphere, engine plumes by day and at altitude, reentry, terrain under real light, hardware and instruments, and the sound of engines, the radio loop and the cabin.
+Each set below is fixed before its subject is built, by someone who is not building it, and under the rules at the top of this page. The art direction (section 10) and the audio direction (section 10) say what each must hold.
+
+| Set | Kind | Needed before |
+|---|---|---|
+| A clean recording that crackles | Recording | The Stand is judged |
+| A hard, low Sun on bare steel, to add to the Stand by day | Photograph | The Stand is judged |
+| Plume at altitude, and a launch at several distances | Photographs and recordings | The first flight |
+| Sky from the ground to orbit, and Earth from orbit | Photographs | The Seat is judged |
+| Hardware and instruments | Photographs | The Seat is judged |
+| The cabin, and the loop | Recordings | The Seat is judged |
+| Reentry, and entry and landing | Photographs and recordings | Orbit and return is judged |
+| The score | Three named pieces of music, not kept | Orbit and return is judged |
+| Jupiter, and the Moon from a low pass | Photographs | Release 1 |
+| The Moon's surface | Photographs | Release 2 |
+| Mars, and its sound | Photographs and recordings | Release 4 |
