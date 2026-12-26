@@ -442,7 +442,7 @@ Calibration: render each reference Article with seeded defects (missing bolt cir
 |---|---|
 | CON-01 | `build_physical` output and every mesh level of each reference Article hash identically on Windows, macOS and Linux, x86-64 and ARM64, whichever levels were built and however long workers took. |
 | CON-02 | Integrals of a cylinder, cone, sphere and 2:1 elliptical dome shell match closed forms to 1e-9 relative. The dome reference is the Steiner formula for a constant-thickness offset. |
-| CON-03 | At all pairwise combinations of parameter extremes and 1,000 seeded random points per family, every design that closes gives meshes that are closed at every level, with unchanged attachment ids. Where the geometry itself doesn't close (`chamber-too-short`, `outlet-too-wide`), `build_physical` returns a `ShapeError` and there is no mesh. |
+| CON-03 | At all pairwise combinations of parameter extremes and 1,000 seeded random points per family: where the shape can't exist, which is exactly where `settle` or `design` gives `chamber-too-short` or `outlet-too-wide`, `build_physical` returns a `ShapeError` and there is no mesh. At every other one, every mesh level is closed and attachment ids are unchanged. |
 | CON-04 | At each level no triangle edge midpoint or centroid is farther from the analytic surface than the tolerance, round features have the minimum sides, and an Article's triangle count never rises at a coarser level. |
 | CON-05 | For a bracket on a barrel and for a truss node, the error in total wall volume is under 1% of the joined feature's volume. |
 | CON-06 | At every separation joint of every reference Article the halves have zero contact penetration at separation; a probe reaches its docked position in a drogue. |
