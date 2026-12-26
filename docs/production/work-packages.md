@@ -8,14 +8,14 @@ Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: S 
 
 | Stage | Packages | Allowances | Drawing and interface |
 |---|---|---|---|
-| [Groundwork](#groundwork) | 26 | 24.5 | 10% |
+| [Groundwork](#groundwork) | 27 | 25 | 10% |
 | [The Stand](#the-stand) | 26 | 31 | 21% |
 | [The Seat](#the-seat) | 36 | 45 | 22% |
 | [The Handover](#the-handover) | 10 | 11 | 41% |
 | [Orbit and return](#orbit-and-return) | 32 | 46.5 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 2.5 | 0% |
 | [Release 1](#release-1) | 35 | 57.5 | 17% |
-| All | 167 | 218 | 19% |
+| All | 168 | 218.5 | 19% |
 
 ## Asks for Puyang
 
@@ -68,7 +68,8 @@ Packages in one row can run at the same time. A row can start before the row abo
 | 2 | [ground/plume-models](#groundplume-models), [ground/night-engine](#groundnight-engine), [ground/look-and-sound](#groundlook-and-sound), [ground/test-rules](#groundtest-rules), [ground/doc-bench](#grounddoc-bench), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/doc-crew](#grounddoc-crew) |
 | 3 | [ground/validation-plan](#groundvalidation-plan), [ground/merge-job](#groundmerge-job), [ground/probe-tests](#groundprobe-tests), [ground/picture-checks](#groundpicture-checks), [ground/engine-review](#groundengine-review), [ground/benchmark](#groundbenchmark), [ground/doc-teaching](#grounddoc-teaching), [ground/doc-sites](#grounddoc-sites) |
 | 4 | [ground/probe](#groundprobe), [ground/console-panel](#groundconsole-panel), [ground/windows-benchmark](#groundwindows-benchmark) |
-| 5 | [ground/way-of-working](#groundway-of-working), [ground/same-bits](#groundsame-bits) |
+| 5 | [ground/planted-errors](#groundplanted-errors), [ground/same-bits](#groundsame-bits) |
+| 6 | [ground/way-of-working](#groundway-of-working) |
 
 <a id="groundsimulation-docs"></a>**Specify the spaceflight simulation model** (`ground/simulation-docs`)
 
@@ -197,7 +198,7 @@ The guard and the merge job on GitHub, and the nightly list of commits that touc
 
 <a id="groundprobe-tests"></a>**Write the probe tests** (`ground/probe-tests`)
 
-Acceptance tests for the 120 AU probe and the console panel, from the simulation documents and NASA data, written before the code. Plants the ten errors of X-05.
+Acceptance tests for the 120 AU probe and the console panel, from the simulation documents and NASA data, written before the code.
 
 - test author, tests, size S
 - Starts after: [ground/test-rules](#groundtest-rules), [ground/simulation-docs](#groundsimulation-docs)
@@ -260,7 +261,7 @@ Maths, units, time, frames, planet positions refitted from JPL's DE440, the coas
 
 <a id="groundconsole-panel"></a>**Drive one console panel** (`ground/console-panel`)
 
-One panel whose needles and switch act only through commands (X-05, picture half).
+One panel whose needles and switch act only through commands (X-05, picture half). Its tests reach it through a small example program: commands in, views out, one JSON object per line, as docs/tech/07 plans for helio drive.
 
 - builder, interface, size S
 - Starts after: [ground/test-rules](#groundtest-rules), [ground/probe-tests](#groundprobe-tests), [ground/night-engine](#groundnight-engine)
@@ -275,14 +276,13 @@ The same benchmark on the rented PC. Passes at 40 frames a second or better (X-1
 - Owns: `bench/scene`
 - If it misses its pass mark: Cut the cost of the slowest drawing step or replace it, before more is built on it (X-14).
 
-<a id="groundway-of-working"></a>**Judge our way of working** (`ground/way-of-working`)
+<a id="groundplanted-errors"></a>**Plant ten errors** (`ground/planted-errors`)
 
-Count what a finished change cost, in core and in picture code, and how many of the ten planted errors were caught before merging. Nine pass X-05. Replaces the sizes and dates of this plan, and gives Puyang a first estimate of release 1.
+Shows whether our checks and reviews catch what a builder gets wrong (X-05). A fresh agent that has seen only the documents writes ten errors, six in the core and four in the panel, and names the sentence each one breaks. The list is saved before the first is planted. Each goes into its own copy of the merged code, once the rows of the two packages are set to passing, and verify runs. What verify lets through goes to a fresh reviewer as part of the builder's whole change, without a hint that anything was planted. It counts as caught only if the reviewer names it. The tests don't change until the count is final.
 
-- producer, tests, size S
-- Starts after: [ground/probe-tests](#groundprobe-tests), [ground/probe](#groundprobe), [ground/console-panel](#groundconsole-panel)
-- Owns: `docs/production`
-- If it misses its pass mark: Fix the process before more threads join it (X-05).
+- test author, tests, size S, goes on in the thread of [ground/probe-tests](#groundprobe-tests)
+- Starts after: [ground/probe](#groundprobe), [ground/console-panel](#groundconsole-panel), [ground/probe-tests](#groundprobe-tests)
+- Owns: `docs/production/x05`
 
 <a id="groundsame-bits"></a>**Compare results on Mac and Windows** (`ground/same-bits`)
 
@@ -293,6 +293,15 @@ The orbit test and a small throwaway touchdown test on GitHub's Apple, Windows a
 - Owns: `conformance/same-bits`, `conformance/register/same-bits`, `baselines`, `prototypes/touchdown`
 - Must turn to passing: TST-04, TST-07
 - If it misses its pass mark: Find the operation that differs between machines and replace it (X-08).
+
+<a id="groundway-of-working"></a>**Judge our way of working** (`ground/way-of-working`)
+
+Count what a finished change cost, in core and in picture code, and how many of the ten planted errors were caught. Nine pass X-05. Replaces the sizes and dates of this plan, and gives Puyang a first estimate of release 1.
+
+- producer, tests, size S
+- Starts after: [ground/planted-errors](#groundplanted-errors)
+- Owns: `docs/production`
+- If it misses its pass mark: Fix the process before more threads join it (X-05).
 
 ## The Stand
 

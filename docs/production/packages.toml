@@ -595,7 +595,7 @@ title = "Write the probe tests"
 lane = "tests"
 who = "test author"
 size = "S"
-what = "Acceptance tests for the 120 AU probe and the console panel, from the simulation documents and NASA data, written before the code. Plants the ten errors of X-05."
+what = "Acceptance tests for the 120 AU probe and the console panel, from the simulation documents and NASA data, written before the code."
 needs = ["ground/test-rules", "ground/simulation-docs"]
 owns = ["conformance/ground", "conformance/register/ground", "oracles/ground"]
 checks = ["TST-18"]
@@ -622,9 +622,20 @@ title = "Drive one console panel"
 lane = "interface"
 who = "builder"
 size = "S"
-what = "One panel whose needles and switch act only through commands (X-05, picture half)."
+what = "One panel whose needles and switch act only through commands (X-05, picture half). Its tests reach it through a small example program: commands in, views out, one JSON object per line, as docs/tech/07 plans for helio drive."
 needs = ["ground/test-rules", "ground/probe-tests", "ground/night-engine"]
 owns = ["crates/helio-command", "crates/helio-view", "crates/helio-ui-console"]
+
+[[package]]
+id = "ground/planted-errors"
+title = "Plant ten errors"
+lane = "tests"
+who = "test author"
+size = "S"
+what = "Shows whether our checks and reviews catch what a builder gets wrong (X-05). A fresh agent that has seen only the documents writes ten errors, six in the core and four in the panel, and names the sentence each one breaks. The list is saved before the first is planted. Each goes into its own copy of the merged code, once the rows of the two packages are set to passing, and verify runs. What verify lets through goes to a fresh reviewer as part of the builder's whole change, without a hint that anything was planted. It counts as caught only if the reviewer names it. The tests don't change until the count is final."
+follows = "ground/probe-tests"
+needs = ["ground/probe", "ground/console-panel", "ground/probe-tests"]
+owns = ["docs/production/x05"]
 
 [[package]]
 id = "ground/way-of-working"
@@ -633,8 +644,8 @@ lane = "tests"
 who = "producer"
 size = "S"
 if_fails = "Fix the process before more threads join it (X-05)."
-what = "Count what a finished change cost, in core and in picture code, and how many of the ten planted errors were caught before merging. Nine pass X-05. Replaces the sizes and dates of this plan, and gives Puyang a first estimate of release 1."
-needs = ["ground/probe-tests", "ground/probe", "ground/console-panel"]
+what = "Count what a finished change cost, in core and in picture code, and how many of the ten planted errors were caught. Nine pass X-05. Replaces the sizes and dates of this plan, and gives Puyang a first estimate of release 1."
+needs = ["ground/planted-errors"]
 owns = ["docs/production"]
 
 [[package]]
