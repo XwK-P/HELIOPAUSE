@@ -9,13 +9,13 @@ Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: S 
 | Stage | Packages | Allowances | Drawing and interface |
 |---|---|---|---|
 | [Groundwork](#groundwork) | 28 | 26 | 10% |
-| [The Stand](#the-stand) | 26 | 31 | 21% |
+| [The Stand](#the-stand) | 27 | 32 | 20% |
 | [The Seat](#the-seat) | 36 | 45 | 22% |
 | [The Handover](#the-handover) | 10 | 11 | 41% |
 | [Orbit and return](#orbit-and-return) | 32 | 46.5 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 2.5 | 0% |
 | [Release 1](#release-1) | 35 | 57.5 | 17% |
-| All | 169 | 219.5 | 19% |
+| All | 170 | 220.5 | 19% |
 
 ## Asks for Puyang
 
@@ -322,7 +322,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 | 2 | [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests), [stand/session-kit](#standsession-kit) |
 | 3 | [stand/runtime](#standruntime), [stand/engine](#standengine), [stand/structure](#standstructure), [stand/air](#standair), [stand/failures](#standfailures), [stand/procedures](#standprocedures), [stand/content](#standcontent), [stand/sound](#standsound) |
 | 4 | [stand/calendar](#standcalendar), [stand/saves](#standsaves), [stand/shapes](#standshapes) |
-| 5 | [stand/wiring](#standwiring), [stand/picture](#standpicture), [stand/console](#standconsole) |
+| 5 | [stand/wiring](#standwiring), [stand/design](#standdesign), [stand/picture](#standpicture), [stand/console](#standconsole) |
 | 6 | [stand/bands](#standbands), [stand/why](#standwhy), [stand/bench](#standbench), [stand/why-view](#standwhy-view) |
 | 7 | [stand/game](#standgame) |
 | 8 | [stand/nightly](#standnightly), [stand/headless](#standheadless) |
@@ -476,7 +476,16 @@ Every physics crate of the Stand called in the right order by the scheduler, and
 - builder, core, size M
 - Starts after: [stand/runtime](#standruntime), [stand/engine](#standengine), [stand/structure](#standstructure), [stand/air](#standair), [stand/failures](#standfailures), [stand/calendar](#standcalendar), [stand/procedures](#standprocedures), [stand/content](#standcontent), [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests)
 - Owns: `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: CON-11
+- Must turn to passing: CON-11, CON-23
+
+<a id="standdesign"></a>**Work out what a design is worth** (`stand/design`)
+
+The calculation behind the Bench: sizes the walls, solves the throat for a thrust the player types, and gives the figures, the Margin Sheet and the hours of work of an engine and a tank, or the reasons when no engine closes (docs/tech/06, section 7.3).
+
+- builder, core, size M
+- Starts after: [stand/engine](#standengine), [stand/structure](#standstructure), [stand/content](#standcontent), [stand/shapes](#standshapes), [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests)
+- Owns: `crates/helio-design`
+- Must turn to passing: CON-24
 
 <a id="standpicture"></a>**Draw the Stand near final quality** (`stand/picture`)
 
@@ -499,11 +508,11 @@ The frame around every screen, with the clock, the seat, the alerts and the capt
 
 <a id="standbands"></a>**Predict every reading with bands** (`stand/bands`)
 
-What the agency believes: starting widths, learning from a firing, rehearsal runs, and the bands under the Line and the Call.
+What the agency believes: starting widths, learning from a firing, rehearsal runs, and the bands under the Line and the Call and on the figures of the Bench.
 
 - builder, core, size L
-- Starts after: [stand/wiring](#standwiring), [stand/inputs](#standinputs), [ground/doc-record](#grounddoc-record), [stand/tests](#standtests)
-- Owns: `crates/helio-belief`
+- Starts after: [stand/wiring](#standwiring), [stand/design](#standdesign), [stand/inputs](#standinputs), [ground/doc-record](#grounddoc-record), [stand/tests](#standtests)
+- Owns: `crates/helio-belief`, `crates/helio-design`
 - Builds models: PRE-M1 to M8
 - Delivers: The Line on every instrument, The Call
 
@@ -522,7 +531,7 @@ The event log, the walk back to the true cause, and the Last Good Moment, found 
 Change the engine and tank, see what it does to the prediction at once, and see what a firing costs in stand time.
 
 - builder, interface, size M
-- Starts after: [stand/content](#standcontent), [ground/doc-bench](#grounddoc-bench), [ground/look-and-sound](#groundlook-and-sound), [stand/tests](#standtests), [stand/console](#standconsole)
+- Starts after: [stand/content](#standcontent), [stand/design](#standdesign), [ground/doc-bench](#grounddoc-bench), [ground/look-and-sound](#groundlook-and-sound), [stand/tests](#standtests), [stand/console](#standconsole)
 - Owns: `crates/helio-ui-bench`
 - Delivers: The Bench
 
@@ -537,12 +546,12 @@ The free component and moment, the chain to walk, the Last Good Moment, and the 
 
 <a id="standgame"></a>**Put the Stand together** (`stand/game`)
 
-The playable program: start, fire, read, change, fire again. Joins bands, the Why trace and saves to the running simulation, adds replay to the headless program, and fixes what does not fit together.
+The playable program: start, fire, read, change, fire again. Joins bands, the Why trace, saves and the design calculation to the running simulation, adds replay to the headless program, and fixes what does not fit together.
 
 - builder, integration, size L
-- Starts after: [stand/wiring](#standwiring), [stand/bands](#standbands), [stand/why](#standwhy), [stand/saves](#standsaves), [stand/picture](#standpicture), [stand/sound](#standsound), [stand/console](#standconsole), [stand/bench](#standbench), [stand/why-view](#standwhy-view), [stand/tests](#standtests)
+- Starts after: [stand/wiring](#standwiring), [stand/bands](#standbands), [stand/why](#standwhy), [stand/saves](#standsaves), [stand/picture](#standpicture), [stand/sound](#standsound), [stand/console](#standconsole), [stand/design](#standdesign), [stand/bench](#standbench), [stand/why-view](#standwhy-view), [stand/tests](#standtests)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: ARC-04 to 07, REN-01, REN-10, REN-17, SAV-23, SAV-24, SAV-27, PRC-03, PRC-06, PLT-02, SAV-02, SAV-08
+- Must turn to passing: ARC-04 to 07, REN-01, REN-10, REN-17, SAV-23, SAV-24, SAV-27, SAV-28, PRC-03, PRC-06, PLT-02, SAV-02, SAV-08, CON-25
 
 <a id="standnightly"></a>**Build for Mac and Windows every night** (`stand/nightly`)
 
@@ -754,8 +763,8 @@ Ground and local frames, scenes, staging, breakup and Earth's terrain under the 
 Capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. The separation half of CON-06 already holds here. The docking prototype completes it.
 
 - builder, content, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
-- Starts after: [seat/interfaces](#seatinterfaces), [stand/content](#standcontent), [stand/shapes](#standshapes), [ground/doc-bench](#grounddoc-bench), [seat/tests](#seattests)
-- Owns: `crates/helio-shape`, `crates/helio-content`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/thrusters`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/sites/pad`
+- Starts after: [seat/interfaces](#seatinterfaces), [stand/content](#standcontent), [stand/shapes](#standshapes), [stand/bands](#standbands), [ground/doc-bench](#grounddoc-bench), [seat/tests](#seattests)
+- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/thrusters`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/sites/pad`
 - Must turn to passing: CON-05
 - Delivers: Site: pad
 
@@ -993,7 +1002,7 @@ A small Margin Sheet that a delegated flight must clear.
 
 - builder, interface, size M
 - Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-bench](#grounddoc-bench), [handover/tests](#handovertests)
-- Owns: `crates/helio-ui-bench`
+- Owns: `crates/helio-ui-bench`, `crates/helio-design`
 - Delivers: The Margin Sheet
 
 <a id="handovergame"></a>**Put the Handover together** (`handover/game`)
@@ -1175,7 +1184,7 @@ Guidance, recovery and instruments that the player shapes at the Bench, not only
 
 - builder, content, size L
 - Starts after: [judge/handover](#judgehandover), [seat/shapes](#seatshapes), [handover/margins](#handovermargins), [ground/doc-bench](#grounddoc-bench), [orbit/tests](#orbittests)
-- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-ui-bench`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`
+- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `crates/helio-ui-bench`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`
 - Delivers: Family: guidance and avionics, Family: recovery, Family: instruments
 
 <a id="orbitworkforce"></a>**Give the agency a workforce** (`orbit/workforce`)
@@ -1202,7 +1211,7 @@ Stages, fairing, power and communications families, and a one-person orbital cap
 
 - builder, content, size L
 - Starts after: [orbit/families](#orbitfamilies), [orbit/tests](#orbittests)
-- Owns: `crates/helio-shape`, `crates/helio-content`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/fairing`, `packs/base/families/power`, `packs/base/families/communications`, `packs/base/reference/orbital`
+- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/fairing`, `packs/base/families/power`, `packs/base/families/communications`, `packs/base/reference/orbital`
 
 <a id="orbitwiring"></a>**Connect the orbital physics** (`orbit/wiring`)
 
@@ -1480,7 +1489,7 @@ Probe bus, power with radioisotope generators opened by a Study, and communicati
 
 - builder, content, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [release/inputs](#releaseinputs), [orbit/launcher](#orbitlauncher), [ground/doc-bench](#grounddoc-bench), [release/tests](#releasetests)
-- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-ui-bench`, `packs/base/families/probe`, `packs/base/families/power`, `packs/base/families/communications`
+- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `crates/helio-ui-bench`, `packs/base/families/probe`, `packs/base/families/power`, `packs/base/families/communications`
 - Delivers: Family: probe bus, Family: power, Family: communications, Radioisotope generators, opened by a Study
 
 <a id="releaseworlds-close"></a>**Bring the Moon and Jupiter close** (`release/worlds-close`)
@@ -1568,7 +1577,7 @@ Capsule and heat shield, reaction control, and separation and fairing, shaped by
 
 - builder, content, size L
 - Starts after: [release/families](#releasefamilies), [release/tests](#releasetests)
-- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-ui-bench`, `packs/base/families/capsule`, `packs/base/families/thrusters`, `packs/base/families/separation`, `packs/base/families/fairing`
+- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `crates/helio-ui-bench`, `packs/base/families/capsule`, `packs/base/families/thrusters`, `packs/base/families/separation`, `packs/base/families/fairing`
 - Delivers: Family: capsule and heat shield, Family: reaction control, Family: separation and fairing
 
 <a id="releasemore-sites"></a>**Add more launch sites** (`release/more-sites`)

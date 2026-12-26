@@ -3,6 +3,7 @@
 use wgpu::*;
 
 use crate::gpu::{DEPTH, Gpu, HDR};
+use crate::profile::{Work, color};
 use crate::scene::{Scene, VERTEX_LAYOUT};
 
 /// The images one view of the solid scene fills.
@@ -36,25 +37,10 @@ impl GbufferPass {
     }
 
     /// Draws the first `count` indices of the scene.
-    pub fn run(&self, encoder: &mut CommandEncoder, frame: &BindGroup, scene: &Scene, count: u32, images: &GbufferImages) {
-        let color = |view| {
-            Some(RenderPassColorAttachment {
-                view,
-                depth_slice: None,
-                resolve_target: None,
-                ops: Operations { load: LoadOp::Clear(Color::TRANSPARENT), store: StoreOp::Store },
-            })
-        };
-        let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
-            label: Some("gbuffer"),
-            color_attachments: &[color(&images.albedo), color(&images.shading)],
-            depth_stencil_attachment: Some(RenderPassDepthStencilAttachment {
-                view: &images.depth,
-                depth_ops: Some(Operations { load: LoadOp::Clear(0.0), store: StoreOp::Store }),
-                stencil_ops: None,
-            }),
-            ..Default::default()
-        });
+    pub fn run(&self, work: &mut Work, frame: &BindGroup, scene: &Scene, count: u32, images: &GbufferImages) {
+        let colors = [&images.albedo, &images.shading].map(|view| Some(color(view, LoadOp::Clear(Color::TRANSPARENT))));
+        let depth_ops = Some(Operations { load: LoadOp::Clear(0.0), store: StoreOp::Store });
+        let mut pass = work.render("gbuffer", &colors, Some(RenderPassDepthStencilAttachment { view: &images.depth, depth_ops, stencil_ops: None }));
         pass.set_pipeline(&self.pipeline);
         pass.set_bind_group(0, frame, &[]);
         scene.draw_first(&mut pass, count);

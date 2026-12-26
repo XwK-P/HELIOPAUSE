@@ -31,6 +31,7 @@ struct Steam {
     layer_weight: vec2f,
     layer_shift: array<vec4f, 2>,
     turbine: vec4f,         // where the turbine's exhaust pipe ends, and its flow, kg/s
+    reach: vec4f,           // x: how far from the bucket the exhaust has got since it began to flow, m
     clusters: array<vec4f, 4>,  // brightness-weighted places of the fire's parts
 }
 
