@@ -3,6 +3,7 @@
 use conformance_register::{Row, State, Venue};
 
 use super::history::Snapshot;
+use super::simulation;
 use crate::documents::{self, Defined, Part};
 use crate::{ids, numbers};
 
@@ -23,7 +24,10 @@ pub fn back(before: &Snapshot, now: &Snapshot) -> Vec<(String, String)> {
     for ((id, quantity), old) in &before.rows {
         let change = match now.rows.get(&(id.clone(), quantity.clone())) {
             None => Some("the row was removed".into()),
-            Some(new) => loosened(&old.row, &new.row),
+            Some(new) => loosened(&old.row, &new.row).map(|what| {
+                let regained = new.file == simulation::FILE && new.row.state < old.row.state;
+                if regained { format!("{what} (its state may be edited in {})", new.file) } else { what }
+            }),
         };
         found.extend(change.map(|what| (id.clone(), format!("\"{quantity}\": {what}"))));
     }
@@ -38,27 +42,47 @@ fn quoted(limit: &str) -> String {
 fn limit(old: &Defined, new: &Defined) -> Option<(String, String)> {
     let (mut was, mut is): (Vec<&Part>, Vec<&Part>) = (old.parts.iter().collect(), new.parts.iter().collect());
     cancel(&mut was, &mut is, |a, b| a == b);
+    let mut pairs = Vec::new();
     // The same quantity is compared with itself.
-    let mut moved = Vec::new();
     was.retain(|part| {
         let Some(i) = is.iter().position(|p| p.rest == part.rest) else { return true };
-        moved.push((part.limit.as_str(), is.remove(i).limit.as_str()));
+        pairs.push((*part, is.remove(i)));
         false
     });
-    let given = |parts: Vec<&'_ Part>| parts.into_iter().map(|p| p.limit.clone()).filter(|l| !l.is_empty()).collect::<Vec<_>>();
-    let (mut was, mut is) = (given(was), given(is));
-    cancel(&mut was, &mut is, |a, b| a == b || got_its_unit(a, b));
-    // A tolerance may move from the words into a column of its own.
-    let packed = |text: &str| text.split_whitespace().collect::<String>();
-    let rest = packed(&old.rest());
-    let stood = |limit: &str| rest.contains(&packed(limit));
-    let fine = |a: &str, b: &str| a == b || tightened(a, b) || got_its_unit(a, b) || a.is_empty() && stood(b);
-    if let Some((a, b)) = moved.into_iter().find(|(a, b)| !fine(a, b)) {
-        return Some((a.into(), b.into()));
+    // In other words it is known by its numbers, if no other one has the same.
+    let known = |part: &Part, all: &[&Part]| all.iter().filter(|p| sizes(&p.rest) == sizes(&part.rest)).count() == 1;
+    let alike: Vec<bool> = was.iter().map(|part| !sizes(&part.rest).is_empty() && known(part, &was) && known(part, &is)).collect();
+    let mut alike = alike.into_iter();
+    was.retain(|part| {
+        let i = is.iter().position(|p| sizes(&p.rest) == sizes(&part.rest));
+        let Some(i) = i.filter(|_| alike.next() == Some(true)) else { return true };
+        pairs.push((*part, is.remove(i)));
+        false
+    });
+    if let Some((a, b)) = pairs.into_iter().find(|(a, b)| !no_looser(&a.limit, &b.limit, &a.rest)) {
+        return Some((a.limit.clone(), b.limit.clone()));
     }
-    let (paired, added) = (was.len() == is.len(), was.is_empty() && is.iter().all(|l| stood(l)));
-    let fine = added || paired && was.iter().zip(&is).all(|(a, b)| fine(a, b));
-    (!fine).then(|| (was.join("; "), is.join("; ")))
+    // Of the others only the tolerances can be compared.
+    let given = |parts: Vec<&'_ Part>| parts.into_iter().map(|p| p.limit.clone()).filter(|l| !l.is_empty()).collect::<Vec<_>>();
+    let (mut was, mut is, rest) = (given(was), given(is), old.rest());
+    cancel(&mut was, &mut is, |a, b| a == b || got_its_unit(a, b, &rest));
+    let added = was.is_empty() && is.iter().all(|l| no_looser("", l, &rest));
+    let paired = was.len() == is.len() && was.iter().zip(&is).all(|(a, b)| no_looser(a, b, &rest));
+    (!added && !paired).then(|| (was.join("; "), is.join("; ")))
+}
+
+/// Whether a tolerance is the same or stricter, or stood in the other words before it moved into a column of its own.
+fn no_looser(old: &str, new: &str, words: &str) -> bool {
+    let stood = || {
+        let Some((n, unit)) = alone(new) else { return false };
+        numbers::followed(words).iter().any(|(m, after)| *m == n && (unit.is_empty() || begins_with(after.trim_start(), &unit)))
+    };
+    old == new || tightened(old, new) || got_its_unit(old, new, words) || old.is_empty() && stood()
+}
+
+/// Whether a text begins with a unit: `5 m` holds an `m`, `5 ms` and `5 m/s` don't.
+fn begins_with(text: &str, unit: &str) -> bool {
+    text.strip_prefix(unit).is_some_and(|after| !after.starts_with(|c: char| c.is_alphanumeric() || "/·⁻²³%°^".contains(c)))
 }
 
 /// Takes away pairs that are the same.
@@ -120,11 +144,12 @@ pub fn sizes(words: &str) -> Vec<f64> {
     found
 }
 
-/// A number that stands alone in a cell, and its unit.
+/// A number that stands alone in a cell, and its unit. That of `factor 2` is `factor`.
 pub fn alone(text: &str) -> Option<(f64, String)> {
-    let text = ["±", "≤", "factor ", "within "].iter().find_map(|word| text.strip_prefix(word)).unwrap_or(text);
+    let factor = text.strip_prefix("factor ");
+    let text = factor.or_else(|| ["±", "≤", "within "].iter().find_map(|word| text.strip_prefix(word))).unwrap_or(text);
     let (number, unit) = numbers::leading(text.trim())?;
-    let unit = unit.trim();
+    let unit = if factor.is_some() && unit.is_empty() { "factor" } else { unit.trim() };
     (!unit.contains(|c: char| c.is_ascii_digit())).then(|| (number, unit.to_owned()))
 }
 
@@ -135,9 +160,11 @@ fn tightened(old: &str, new: &str) -> bool {
     matches!((plain(old), plain(new)), (Some((before, unit)), Some((after, same))) if unit == same && (0.0..=before).contains(&after))
 }
 
-/// Whether only a unit was added, as when a table gets a column for it.
-fn got_its_unit(old: &str, new: &str) -> bool {
-    matches!((alone(old), alone(new)), (Some((before, unit)), Some((after, _))) if unit.is_empty() && before == after)
+/// Whether only a unit was added that the words had already, as when a table gets a column for it.
+fn got_its_unit(old: &str, new: &str, words: &str) -> bool {
+    let (Some((before, none)), Some((after, unit))) = (alone(old), alone(new)) else { return false };
+    let starts = words.match_indices(&unit).filter(|(i, _)| !words[..*i].ends_with(|c: char| c.is_alphabetic() || "/·".contains(c)));
+    none.is_empty() && before == after && starts.into_iter().any(|(i, _)| begins_with(&words[i..], &unit))
 }
 
 fn loosened(old: &Row, new: &Row) -> Option<String> {
@@ -277,6 +304,27 @@ pub mod tests {
         {
             assert_eq!(limit(&table(&[("Off by at most 5 ms", "")]), &table(&[(words, tolerance)])).is_none(), fine);
         }
-        assert!(limit(&table(&[("7 m", "0.05")]), &table(&[("7", "0.05 m")])).is_none());
+        for (words, old, new, fine) in [
+            ("Length; 7 m", "0.05", "0.05 m", true),
+            ("Speed, m/s", "5", "5 m/s", true),
+            ("Speed, m/s", "5", "5 m", false),
+            ("Speed, m/s", "5", "5 s", false),
+            ("Speed, m/s", "5", "5 km/s", false),
+            ("327; 325 K", "5", "5%", false),
+            ("Length; 7 m", "5", "factor 5", false),
+            ("Length; 7 m", "5", "factor 3", false),
+            ("At most 0.5%", "", "5%", false),
+            ("At most 1.5 m", "", "5 m", false),
+            ("Below 10⁻¹²", "", "10⁻¹", false),
+            ("At most 5 ms", "", "5 m", false),
+            ("At most 5 ms", "", "5 ms", true),
+            ("Below 10⁻¹²", "", "10⁻¹²", true),
+        ] {
+            assert_eq!(limit(&table(&[(words, old)]), &table(&[(words, new)])).is_none(), fine, "{words}: {old} to {new}");
+        }
+        // Two that trade places are found, also in other words.
+        let old = table(&[("Speed, m/s; 1,661", "1%"), ("Height, km; 40", "2%")]);
+        assert!(limit(&old, &table(&[("Speed; 1,661 m/s", "2%"), ("Height; 40 km", "1%")])).is_some());
+        assert!(limit(&old, &table(&[("Height; 40 km", "2%"), ("Speed; 1,661 m/s", "1%")])).is_none());
     }
 }

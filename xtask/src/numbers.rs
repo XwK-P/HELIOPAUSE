@@ -72,12 +72,38 @@ pub fn all(text: &str) -> Vec<f64> {
     marked(text).into_iter().map(|(n, _)| n).collect()
 }
 
-/// Every number in a text, and whether it is a percentage, as both are in `15, 30%`. A hyphen is a minus unless it follows
-/// a letter or a digit, as in `3-5`.
+/// Every number in a text, and whether it is a percentage, as both are in `15, 30%`.
 pub fn marked(text: &str) -> Vec<(f64, bool)> {
     let mut found = Vec::new();
     // Where a list of numbers that may share a percent sign starts, and where its last number ends.
-    let (mut list, mut end) = (0, 0);
+    let (mut list, mut before) = (0, 0);
+    for (value, start, end) in places(text) {
+        let joined = [",", "/", "–", "-", "to", "and", "or", ", ±", ", −"].contains(&text[before..start].trim());
+        if !joined {
+            list = found.len();
+        }
+        let percent = text[end..].trim_start().starts_with('%') || text[end..].trim_start().starts_with("percent");
+        found.push((value, percent));
+        if percent {
+            found[list..].iter_mut().for_each(|(_, is)| *is = true);
+        }
+        before = end;
+    }
+    let words: Vec<String> = text.split(|c: char| !c.is_alphabetic()).map(str::to_lowercase).collect();
+    let percent = |i: usize| words.get(i + 1).is_some_and(|w| w == "percent");
+    found.extend(words.iter().enumerate().filter_map(|(i, w)| Some((WORDS.iter().position(|n| n == w)? as f64, percent(i)))));
+    found
+}
+
+/// Every number written in digits, with what follows it.
+pub fn followed(text: &str) -> Vec<(f64, &str)> {
+    places(text).into_iter().map(|(value, _, end)| (value, &text[end..])).collect()
+}
+
+/// Every number written in digits, with its first byte and the one after its last. A hyphen is a minus unless it follows a
+/// letter or a digit, as in `3-5`.
+fn places(text: &str) -> Vec<(f64, usize, usize)> {
+    let mut found = Vec::new();
     let (mut rest, mut before, mut earlier) = (text, ' ', ' ');
     while let Some(c) = rest.chars().next() {
         if c.is_ascii_digit()
@@ -85,16 +111,7 @@ pub fn marked(text: &str) -> Vec<(f64, bool)> {
             && let Some((value, after)) = leading(rest)
         {
             let minus = matches!(before, '-' | '−') && !earlier.is_alphanumeric();
-            let percent = after.trim_start().starts_with('%') || after.trim_start().starts_with("percent");
-            let joined = [",", "/", "–", "-", "to", "and", "or", ", ±", ", −"].contains(&text[end..text.len() - rest.len()].trim());
-            if !joined {
-                list = found.len();
-            }
-            found.push((if minus { -value } else { value }, percent));
-            if percent {
-                found[list..].iter_mut().for_each(|(_, is)| *is = true);
-            }
-            end = text.len() - after.len();
+            found.push((if minus { -value } else { value }, text.len() - rest.len(), text.len() - after.len()));
             before = '0';
             rest = after;
             continue;
@@ -102,9 +119,6 @@ pub fn marked(text: &str) -> Vec<(f64, bool)> {
         (earlier, before) = (before, c);
         rest = &rest[c.len_utf8()..];
     }
-    let words: Vec<String> = text.split(|c: char| !c.is_alphabetic()).map(str::to_lowercase).collect();
-    let percent = |i: usize| words.get(i + 1).is_some_and(|w| w == "percent");
-    found.extend(words.iter().enumerate().filter_map(|(i, w)| Some((WORDS.iter().position(|n| n == w)? as f64, percent(i)))));
     found
 }
 

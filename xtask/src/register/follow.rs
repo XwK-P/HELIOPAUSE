@@ -27,6 +27,7 @@ pub fn left_behind(before: &Snapshot, now: &Snapshot) -> Vec<String> {
             now.rows.iter().filter(|((of, _), p)| of == id && p.file != simulation::FILE).filter_map(|(key, p)| Some((before.rows.get(key)?, p))).collect();
         let check = Check { id, place: &is.place, before, now, kept };
         let mut named = BTreeSet::new();
+        check.tell_of_more(&lost);
         let problems = check.noted().into_iter().chain(check.short_of(&lost)).chain(check.untaken(was, is));
         for (rows, why) in problems {
             let new: Vec<&&Placed> = rows.iter().filter(|p| named.insert(p.name())).collect();
@@ -85,6 +86,27 @@ impl<'a> Check<'a> {
         found
     }
 
+    /// Says when more rows let go of a number than the words did: one of them followed a change that wasn't its own.
+    fn tell_of_more(&self, lost: &[Amount]) {
+        let times = |row: &Row, n: f64| in_row(row).iter().filter(|(m, _)| *m == n).count();
+        let mut numbers: Vec<f64> = lost.iter().map(|(n, _)| *n).collect();
+        numbers.dedup();
+        for n in numbers {
+            let in_words = lost.iter().filter(|(m, _)| *m == n).count();
+            let let_go: Vec<&str> =
+                self.kept.iter().filter(|(old, new)| times(&old.row, n) > times(&new.row, n)).map(|(_, new)| new.row.quantity.as_str()).collect();
+            if let_go.len() > in_words {
+                println!(
+                    "note  {}: {n} went from {} rows ({}), and in {} only {in_words} of its numbers did. Compare each row with its own words",
+                    self.id,
+                    let_go.len(),
+                    let_go.join(", "),
+                    self.place
+                );
+            }
+        }
+    }
+
     /// A tolerance changed to a number that no row has.
     fn untaken(&self, was: &Defined, is: &Defined) -> Vec<Stale<'a>> {
         let limits = |d: &Defined| d.parts.iter().map(|p| p.limit.clone()).collect::<Vec<_>>();
@@ -122,7 +144,7 @@ fn in_row(row: &Row) -> Vec<Amount> {
         with(row.at_most, &row.unit),
         with(row.within, &row.unit),
         with(row.within_percent, "%"),
-        with(row.within_factor, ""),
+        with(row.within_factor, "factor"),
     ];
     amounts.into_iter().flatten().collect()
 }

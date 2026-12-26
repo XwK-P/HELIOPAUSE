@@ -112,6 +112,10 @@ impl Documents {
     fn add_checks(&mut self, path: &str, table: Table, firsts: &[(usize, String)]) {
         let has_ids = firsts.iter().any(|(_, first)| ids::leading(first).is_some());
         let mut last = Vec::new();
+        let named = firsts.iter().position(|(_, first)| !first.is_empty()).unwrap_or_default();
+        let orphans = firsts[..named].iter().filter(|_| has_ids);
+        self.problems
+            .extend(orphans.map(|(line, _)| format!("{path}: line {line}: this row has no id, and no check stands above it that it could go on with")));
         for ((line, first), (_, row)) in firsts.iter().zip(table.rows) {
             match ids::listed(first) {
                 Some(Ok(ids)) => last = ids,
@@ -316,12 +320,13 @@ mod tests {
     fn an_id_is_found_or_missed_aloud() {
         let mut documents = Documents::default();
         documents.add("docs/a.md", "| **ID** | Check |\n|---|---|\n| <a id=\"x\"></a>ABC-01 | One |\n| [ABC-02](#y) | Two |");
-        documents.add("docs/c.md", "| Case | What |\n|---|---|\n| Saturn | A name |\n| V4 | Another |\n\n| Case |\n|---|\n| ABC-03 |\n| V4 |\n| ABC-Q4 |");
+        documents.add("docs/c.md", "| Case | What |\n|---|---|\n| Saturn | A name |\n| V4 | Another |\n\n| Case |\n|---|\n| |\n| ABC-03 |\n| V4 |\n| ABC-Q4 |");
         documents.add("docs/b.md", "| Rule | Check |\n|---|---|\n| ABC-01 | Known |\n| XYZ-01 | Lost |\n| Plain | |");
         assert_eq!(documents.defined().keys().collect::<Vec<_>>(), ["ABC-01", "ABC-02", "ABC-03"]);
         let problems = documents.problems();
-        let [name, stray] = &problems[..] else { panic!("{problems:?}") };
-        assert!(name.starts_with("docs/c.md: line 9: V4 is no check id") && stray.starts_with("docs/b.md: line 4: no table defines XYZ-01"));
+        let [orphan, name, stray] = &problems[..] else { panic!("{problems:?}") };
+        assert!(orphan.starts_with("docs/c.md: line 8: this row has no id"));
+        assert!(name.starts_with("docs/c.md: line 10: V4 is no check id") && stray.starts_with("docs/b.md: line 4: no table defines XYZ-01"));
     }
 
     #[test]
