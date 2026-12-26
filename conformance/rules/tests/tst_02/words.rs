@@ -8,6 +8,7 @@ use std::{env, fs};
 pub fn add(cases: &mut Cases) {
     tolerance_column(cases);
     signs(cases);
+    digits(cases);
     shares(cases);
     left_behind(cases);
     several_behind(cases);
@@ -101,9 +102,23 @@ fn signs(cases: &mut Cases) {
         ("a factor", "The lamp gives 60 W to within a factor of 5.", lamp("expected = 60\nwithin_factor = 5", "W")),
         ("an error in percent", "The lamp gives 60 W to within 5%. It is 15% off.", miss(WATTS, "W", "15")),
         ("an error whose minus sign stands in the words only", "The lamp gives 60 W to within 5%. It is at −6.9%.", miss(WATTS, "W", "6.9")),
-        ("an error past a bound", "The lamp answers within 3 s. It is 2 s late.", miss("at_most = 3", "s", "2")),
+        ("an error past a bound", "The lamp answers within 3 s. It is 2 s late.", miss("at_most = 3", "s", "2.0")),
     ] {
         cases.honest(&format!("a row with {name}"), move |f| says(f, text, &row));
+    }
+}
+
+/// Rounding must not hide more than a tenth of an error.
+fn digits(cases: &mut Cases) {
+    let off = |f: &Folder, error: &str| {
+        let text = format!("The lamp gives 60 W to within 5%. It is {error}% off.");
+        says(f, &text, &miss("expected = 60\nwithin_percent = 5", "W", error))
+    };
+    for error in ["4", "1", "0.4", "0.1", "0", "0.0"] {
+        cases.fault(&format!("a miss whose error is {error}"), &["LAB-05", ROWS], move |f| off(f, error));
+    }
+    for error in ["4.0", "1.0", "0.10", "5", "0.5", "0.05"] {
+        cases.honest(&format!("a miss whose error is {error}"), move |f| off(f, error));
     }
 }
 
@@ -111,16 +126,16 @@ fn signs(cases: &mut Cases) {
 fn shares(cases: &mut Cases) {
     const TEXT: &str = "The lamp gives 60 W to within a factor of 3. It gives 0.2 of that, 0.25 at noon and 0.1 at night, so 5 times too little.";
     let now = |f: &Folder, error: &str| {
-        says(f, TEXT, &miss("expected = 60\nwithin_factor = 3", "W", "0.2"))?;
+        says(f, TEXT, &miss("expected = 60\nwithin_factor = 3", "W", "0.20"))?;
         f.becomes_main()?;
         edit_row(f, ROWS, "something else", "error", &format!("error = {error}"))
     };
-    cases.honest("a miss that is a share", |f| says(f, TEXT, &miss("expected = 60\nwithin_factor = 3", "W", "0.2")));
+    cases.honest("a miss that is a share", |f| says(f, TEXT, &miss("expected = 60\nwithin_factor = 3", "W", "0.20")));
     cases.honest("a share that came nearer", move |f| now(f, "0.25"));
-    cases.honest("a share that is written as a factor now", move |f| now(f, "5"));
-    cases.fault("a share that got smaller, so the miss grew", &["LAB-05", ROWS], move |f| now(f, "0.1"));
+    cases.honest("a share that is written as a factor now", move |f| now(f, "5.0"));
+    cases.fault("a share that got smaller, so the miss grew", &["LAB-05", ROWS], move |f| now(f, "0.10"));
     cases.honest("a share that got smaller, agreed to", move |f| {
-        now(f, "0.1")?;
+        now(f, "0.10")?;
         f.add(LOOSENED, "| 2027-01-15 | LAB-05 | The error from 0.2 to 0.1 | The nights were not counted | Technical director |\n")
     });
 }

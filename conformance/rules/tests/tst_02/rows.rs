@@ -17,6 +17,7 @@ pub fn add(cases: &mut Cases) {
     old_agreements(cases);
     empty_columns(cases);
     placeholders(cases);
+    hidden_lines(cases);
     other_words(cases);
     design_scripts(cases);
     simulation(cases);
@@ -89,7 +90,7 @@ const STEPS: [Step; 19] = [
         edit_row(f, ROWS, CLOCK, "quantity", "quantity = \"clock error, 2 hours\"")
     }),
     ("passing back to target", "LAB-01", |f| edit_row(f, ROWS, CLOCK, "state", "state = \"target\"")),
-    ("passing back to miss", "LAB-02", |f| edit_row(f, ROWS, "load carried", "state", "state = \"miss\"\nerror = 3")),
+    ("passing back to miss", "LAB-02", |f| edit_row(f, ROWS, "load carried", "state", "state = \"miss\"\nerror = 3.0")),
     ("miss back to target", "LAB-06", |f| {
         edit_row(f, ROWS, STOVE, "state", "state = \"target\"")?;
         edit_row(f, ROWS, STOVE, "error", "")
@@ -279,28 +280,85 @@ fn empty_columns(cases: &mut Cases) {
     }
 }
 
-/// Words that fill a column of an agreement and say nothing.
+/// A looser limit, and a line for it with this text in one of the columns.
+fn loosened_with(f: &Folder, column: &str, text: &str) -> Planted {
+    let cells =
+        [("Date", "2026-12-27"), ("Check", "LAB-01"), ("What changed", "Its limit"), ("Why", "The bench was replaced"), ("Agreed by", "Technical director")];
+    let line: String = cells.iter().map(|(name, usual)| format!(" {} |", if *name == column { text } else { usual })).collect();
+    edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")?;
+    f.add(LOOSENED, &format!("|{line}\n"))
+}
+
+/// Words that fill a column of an agreement and say nothing, or that begin like it.
 fn placeholders(cases: &mut Cases) {
-    let loosened = |f: &Folder, what: &str, why: &str, who: &str| {
-        edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")?;
-        f.add(LOOSENED, &format!("| 2026-12-27 | LAB-01 | {what} | {why} | {who} |\n"))
-    };
+    let mut empty = Vec::new();
     for word in ["TODO", "?", "-", "To be decided"] {
-        for (column, [what, why, who]) in [
-            ("What changed", [word, "The bench was replaced", "Technical director"]),
-            ("Why", ["Its limit", word, "Technical director"]),
-            ("Agreed by", ["Its limit", "The bench was replaced", word]),
-        ] {
-            cases.fault(&format!("a looser limit, and an agreement with {word} under {column}"), &["LAB-01", ROWS, LOOSENED], move |f| {
-                loosened(f, what, why, who)
-            });
-        }
+        empty.extend(["What changed", "Why", "Agreed by"].map(|column| (column, word)));
     }
-    cases.honest("a looser limit, and an agreement whose reason starts like a placeholder", move |f| {
-        loosened(f, "Its limit", "To be in line with Landsat 8", "Technical director")
-    });
-    cases.honest("a looser limit, and an agreement that asks and answers", move |f| {
-        loosened(f, "Its limit - from 5 to 20 ms", "Is the old bench gone? Yes, and the new one is slower", "Technical director")
+    empty.extend([
+        ("Date", "To be set"),
+        ("What changed", "TODO: say from what to what"),
+        ("What changed", "to be measured again in May"),
+        ("What changed", "Later, when the bench is back"),
+        ("Why", "To be in line with Landsat 8"),
+        ("Why", "To-do"),
+        ("Why", "To do before the merge"),
+        ("Why", "TBA in the next change"),
+        ("Why", "WIP, the bench is still moving"),
+        ("Why", "Fill in what the seller says"),
+        ("Why", "Not known at this time"),
+        ("Why", "Unknown"),
+        ("Agreed by", "To be approved by the technical director"),
+        ("Agreed by", "Pending the answer of the seller"),
+        ("Agreed by", "TBD, somebody of the lab"),
+    ]);
+    for (column, text) in empty {
+        cases.fault(&format!("a looser limit, and an agreement with {text:?} under {column}"), &["LAB-01", ROWS, LOOSENED], move |f| {
+            loosened_with(f, column, text)
+        });
+    }
+    for (column, text) in [
+        ("What changed", "Its limit - from 5 to 20 ms"),
+        ("What changed", "Its limit, to be the same as after a day"),
+        ("Why", "Is the old bench gone? Yes, and the new one is slower"),
+        ("Why", "In line with Landsat 8"),
+        ("Why", "The seller's answer is still pending, and the bench goes on Monday"),
+        ("Why", "Unknown wear of the old bench, found in May"),
+        // Words that only share their first letters with those above.
+        ("Why", "Lateral wind on the new bench"),
+        ("Why", "To bend the old rail took longer"),
+        ("Agreed by", "Technical director, later the lab too"),
+    ] {
+        cases.honest(&format!("a looser limit, and an agreement with {text:?} under {column}"), move |f| loosened_with(f, column, text));
+    }
+}
+
+/// An agreement counts in the table that a reader sees, and nowhere else.
+fn hidden_lines(cases: &mut Cases) {
+    const HEAD: &str = "| Date | Check | What changed | Why | Agreed by |\n|---|---|---|---|---|\n";
+    const LINE: &str = "| 2026-12-27 | LAB-01 | Its limit | The bench was replaced | Technical director |\n";
+    let loosened = |f: &Folder, text: &str| {
+        edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")?;
+        f.add(LOOSENED, text)
+    };
+    let places = [
+        ("in a block of code below the table", format!("```\n{LINE}```\n")),
+        ("in a table in a block of code", format!("\n```\n{HEAD}{LINE}```\n")),
+        ("in a comment below the table", format!("<!--\n{LINE}-->\n")),
+        ("in a table in a comment", format!("\n<!--\n{HEAD}{LINE}-->\n")),
+        ("in a comment on one line", format!("<!-- {} -->\n", LINE.trim_end())),
+        ("after an empty line", format!("\n{LINE}")),
+        ("indented like code", format!("    {LINE}")),
+    ];
+    for (name, text) in places {
+        let both = format!("{LINE}{text}");
+        cases.fault(&format!("a looser limit, and an agreement {name}"), &["LAB-01", ROWS], move |f| loosened(f, &text));
+        cases.honest(&format!("a looser limit with an agreement, and another {name}"), move |f| loosened(f, &both));
+    }
+    cases.fault("an old agreement put into a comment, and nothing looser", &[LOOSENED], |f| {
+        f.add(LOOSENED, LINE)?;
+        f.becomes_main()?;
+        f.swap(LOOSENED, LINE, &format!("<!--\n{LINE}-->\n"))
     });
 }
 

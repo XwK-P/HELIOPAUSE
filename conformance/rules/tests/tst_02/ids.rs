@@ -10,6 +10,8 @@ pub fn add(cases: &mut Cases) {
     forms(cases);
     beside_ids(cases);
     in_code(cases);
+    at_the_edge_of_code(cases);
+    in_comments(cases);
     defined_twice(cases);
     changed_only_there(cases);
     numbers_changed(cases);
@@ -217,6 +219,49 @@ fn in_code(cases: &mut Cases) {
     }
     cases.fault("a table of checks put into a block of code, and the register written", &["SPR-V"], move |f| {
         f.write(SPRINGS, &block("```", &f.read(SPRINGS)?, "```"))?;
+        write_register(f)
+    });
+}
+
+/// Where a block of code begins and ends. The table is seen, so its id has to be registered, or it isn't.
+fn at_the_edge_of_code(cases: &mut Cases) {
+    for (name, before) in [
+        ("below a paragraph that begins with code between three backticks", "```helio run``` starts it.\n\n"),
+        ("below a block of four backticks that holds three", "````\nswing\n```\n````\n\n"),
+        ("below a block of four backticks that ends with five", "````\nswing\n`````\n\n"),
+        ("below a block that holds backticks with a word after them", "```\nswing\n``` more\n```\n\n"),
+        ("below a block that holds the start of a comment", "```\n<!--\n```\n\n"),
+        ("below a paragraph that names the start of a comment", "Such a note begins with `<!--`.\n\n"),
+    ] {
+        let text = format!("{before}{}", garden("ID", "GAR-01"));
+        cases.fault(&format!("a table of checks {name}, not registered"), &["GAR-01"], move |f| f.write(GARDEN, &text));
+        let text = format!("{before}{}", garden("ID", "LAB-31"));
+        cases.honest(&format!("a table of checks {name}, registered and used"), move |f| {
+            f.write(GARDEN, &text)?;
+            f.add(PUMP, "// Held to LAB-31.\n")?;
+            write_register(f)
+        });
+    }
+    for (name, before, after) in [
+        ("four backticks, after three", "````\n```\n", "```\n````\n"),
+        ("four backticks with a word, after three", "````markdown\n```\n", "```\n````\n"),
+        ("three backticks, after three with a word", "```\nswing\n``` more\n", "```\n"),
+    ] {
+        let text = format!("{before}{}{after}", garden("ID", "GAR-01"));
+        cases.honest(&format!("a table of checks in a block of {name}"), move |f| f.write(GARDEN, &text));
+    }
+}
+
+/// A comment defines nothing either.
+fn in_comments(cases: &mut Cases) {
+    let hidden = |text: &str| format!("<!--\n{text}-->\n");
+    for (name, id) in [("a table of checks", "GAR-01"), ("a check of another document, repeated", "LAB-05")] {
+        cases.honest(&format!("{name} in a comment"), move |f| f.write(GARDEN, &hidden(&garden("ID", id))));
+    }
+    let text = format!("<!-- a note -->\n\n{}", garden("ID", "GAR-01"));
+    cases.fault("a table of checks below a comment, not registered", &["GAR-01"], move |f| f.write(GARDEN, &text));
+    cases.fault("a table of checks put into a comment, and the register written", &["SPR-V"], move |f| {
+        f.write(SPRINGS, &hidden(&f.read(SPRINGS)?))?;
         write_register(f)
     });
 }
