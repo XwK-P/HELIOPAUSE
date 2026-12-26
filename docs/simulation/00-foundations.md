@@ -184,11 +184,11 @@ These names are used in every document. Units are SI.
 
 | Packet | Owner | Contents |
 |---|---|---|
-| **ENV** | 01, 04, 06, 08 | position and velocity, latitude, longitude, altitude, gravity vector and gradient; air density, temperature, pressure, sound speed, wind, composition, dust optical depth, surface electric field, sea state; radio loss from entry plasma per antenna; Sun direction, solar flux, solar zenith angle, eclipse fraction averaged over the step, ground temperature; magnetic field, solar and geomagnetic activity indices, solar wind speed, density and temperature, local radiation environment |
+| **ENV** | 01, 04, 06, 08 | position and velocity, latitude, longitude, altitude, gravity vector and gradient; air density, temperature, pressure, sound speed, wind, composition, water vapor, dust optical depth, surface electric field, sea state; radio loss from entry plasma per antenna; Sun direction, solar flux, solar zenith angle, eclipse fraction averaged over the step, ground temperature; magnetic field, solar and geomagnetic activity indices, solar wind speed, density and temperature, local radiation environment |
 | **MASS** | 03 | mass, center of mass, inertia tensor, their rates, propellant positions, slosh and bending mode parameters, and the shield map: mass per area in 48 directions around each dose point, with hydrogen-rich material counted separately |
 | **FORCE** | each source | force, moment and point of application, one set per source: engines, aerodynamics, thrusters, contact, solar pressure. Aerodynamics also gives normal force and its slope with angle for 24 body segments, and pressure on each external panel. In Campaign it gives drag area over mass for each attitude mode, and density as a function to be called. |
 | **PLUME** | 02 | per engine: nozzle position and direction, thrust, mass flow, exit pressure, exit Mach number, exit temperature, exit radius, ratio of specific heats, gas constant, propellant class, exhaust composition and soot fraction, radius at which the flow has separated inside the nozzle, tail-off after shutdown |
-| **HEAT** | each source | heat flow into named thermal nodes, in W or W/m² with area |
+| **HEAT** | each source | heat flow into named thermal nodes, in W or W/m² with area. Document 06 adds the mass of frost on each outer node. |
 | **POWER** | 06 | supply and demand per bus, state of charge, priority of each load |
 | **FLUID** | 02, 07 | mass, temperature and pressure of each tank and cabin volume, and flows between them |
 | **DOSE** | 08 | absorbed dose and dose equivalent per crew member at four body depths, dose per electronics group, solar-cell damage fluence, each by radiation source, as rates and totals |
