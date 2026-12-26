@@ -2,22 +2,27 @@
 
 use wgpu::*;
 
-use crate::gpu::{Bind, Gpu, draw_fullscreen};
+use crate::gpu::{Bind, Gpu, HDR, draw_fullscreen};
 
 pub struct OutputPass {
     layout: BindGroupLayout,
     pipeline: RenderPipeline,
 }
 
+fn binds<'a>(hdr: &'a TextureView, veil: &'a TextureView) -> [Bind<'a>; 2] {
+    [Bind::Tex(hdr, TextureViewDimension::D2), Bind::Tex(veil, TextureViewDimension::D2)]
+}
+
 impl OutputPass {
-    pub fn new(gpu: &Gpu, frame_layout: &BindGroupLayout, hdr: &TextureView, format: TextureFormat) -> OutputPass {
-        let layout = gpu.layout("output", ShaderStages::FRAGMENT, &[Bind::Tex(hdr, TextureViewDimension::D2)]);
+    pub fn new(gpu: &Gpu, frame_layout: &BindGroupLayout, format: TextureFormat) -> OutputPass {
+        let any = gpu.target("any", [1, 1], HDR);
+        let layout = gpu.layout("output", ShaderStages::FRAGMENT, &binds(&any, &any));
         let pipeline = gpu.fullscreen(&gpu.shader("output"), "output_fs", &[frame_layout, &layout], format, None);
         OutputPass { layout, pipeline }
     }
 
-    pub fn group(&self, gpu: &Gpu, hdr: &TextureView) -> BindGroup {
-        gpu.bind("output", &self.layout, &[Bind::Tex(hdr, TextureViewDimension::D2)])
+    pub fn groups(&self, gpu: &Gpu, sources: &[TextureView; 2], veil: &TextureView) -> [BindGroup; 2] {
+        [0, 1].map(|i| gpu.bind("output", &self.layout, &binds(&sources[i], veil)))
     }
 
     pub fn run(&self, encoder: &mut CommandEncoder, frame: &BindGroup, group: &BindGroup, target: &TextureView) {

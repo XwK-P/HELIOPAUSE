@@ -13,8 +13,6 @@ pub struct Camera {
     pub target: DVec3,
     /// Vertical angle of view, radians.
     pub fov: f32,
-    /// Stops brighter or darker than the automatic exposure.
-    pub exposure_bias: f32,
 }
 
 #[repr(C)]

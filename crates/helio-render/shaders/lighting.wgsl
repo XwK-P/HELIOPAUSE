@@ -27,7 +27,7 @@ fn brdf(s: Shaded, n: vec3f, v: vec3f, l: vec3f, widen: f32) -> vec3f {
     let nl = max(dot(n, l), 0.0);
     let nv = max(dot(n, v), 1e-3);
     let nh = max(dot(n, h), 0.0);
-    let vh = max(dot(v, h), 0.0);
+    let vh = clamp(dot(v, h), 0.0, 1.0);
     let a = clamp(s.alpha + widen, 0.002, 1.0);
     let a2 = a * a;
     let d = nh * nh * (a2 - 1.0) + 1.0;

@@ -6,7 +6,7 @@ use helio_render::Camera;
 pub fn named(name: &str) -> Camera {
     let view = |position: [f64; 3], target: [f64; 3], fov_degrees: f32| Camera {
         position: DVec3::from_array(position), target: DVec3::from_array(target),
-        fov: fov_degrees.to_radians(), exposure_bias: 0.0,
+        fov: fov_degrees.to_radians(),
     };
     // Judged positions (docs/direction, night engine firing): distance, angle off the exhaust, height.
     let around = |distance: f64, degrees: f64, height: f64, target: [f64; 3], fov: f32| {

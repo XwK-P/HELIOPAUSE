@@ -11,7 +11,7 @@ mod png_file;
 use args::Args;
 use helio_packets::Plume;
 use helio_render::gpu::Gpu;
-use helio_render::{Quality, Renderer, Site};
+use helio_render::{Exposure, Quality, Renderer, Site};
 use helio_seen::{EngineFx, EnginePhase, Seen, SiteAir, StandFx};
 use helio_shape::{EngineShape, StandLayout};
 use helio_time::SimTime;
@@ -25,6 +25,9 @@ fn main() {
     let mut renderer = Renderer::new(gpu.clone(), args.size, wgpu::TextureFormat::Rgba8UnormSrgb, Site { layout, engine, rated: rated() }, Quality::CHECK);
     eprintln!("load {:.1} s", started.elapsed().as_secs_f32());
 
+    if args.exposure.is_finite() {
+        renderer.exposure = Exposure::Fixed(args.exposure as f32);
+    }
     let target = gpu.texture("shot", [args.size[0], args.size[1], 1], wgpu::TextureDimension::D2, wgpu::TextureFormat::Rgba8UnormSrgb, wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC, 1);
     let view = target.create_view(&Default::default());
     let camera = cameras::named(&args.camera);
@@ -41,6 +44,7 @@ fn main() {
             let mut encoder = gpu.device.create_command_encoder(&Default::default());
             renderer.draw(&mut encoder, &camera, &view);
             gpu.queue.submit([encoder.finish()]);
+            gpu.device.poll(wgpu::PollType::wait_indefinitely()).expect("the graphics driver stopped");
             if save {
                 let path = if args.every > 0 { format!("{}-{saved:04}.png", args.out.trim_end_matches(".png")) } else { args.out.clone() };
                 png_file::save(&gpu, &target, &path);

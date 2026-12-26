@@ -2,7 +2,10 @@
 //! (no pipeline is made afterwards, REN-10), and records commands when asked.
 
 pub mod gbuffer;
+pub mod glare;
 pub mod lighting;
+pub mod meter;
 pub mod output;
 pub mod plume;
 pub mod shadows;
+pub mod taa;
