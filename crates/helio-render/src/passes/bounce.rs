@@ -40,7 +40,7 @@ impl Bounce {
         let textures = [0, 1, 2].map(|_| gpu.texture("bounced light", size, TextureDimension::D3, TextureFormat::Rgba16Float, usage, 1));
         let views = [0, 1, 2].map(|i: usize| textures[i].create_view(&Default::default()));
         // Rust, sand and scorched concrete all take a little blue out.
-        Bounce { textures, views, sent: gather(scene), tint: Vec3::new(1.08, 0.99, 0.88) }
+        Bounce { textures, views, sent: kept(scene), tint: Vec3::new(1.08, 0.99, 0.88) }
     }
 
     /// Adds up the grid for this frame's lights, times `exposure`.
@@ -76,6 +76,36 @@ fn position(i: usize) -> Vec3 {
     let cell = [i % GRID[0], i / GRID[0] % GRID[1], i / (GRID[0] * GRID[1])];
     let t = Vec3::from_array(std::array::from_fn(|k| cell[k] as f32 / (GRID[k] - 1) as f32));
     LOW + (HIGH - LOW) * t
+}
+
+/// The same light as last time, if `HELIO_KEEP` names a folder and nothing solid has moved. Only saves
+/// time while we work on the picture.
+#[cfg(not(target_arch = "wasm32"))]
+fn kept(scene: &Scene) -> Vec<[Sent; LIGHTS]> {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let Some(folder) = std::env::var_os("HELIO_KEEP") else { return gather(scene) };
+    let mut hash = DefaultHasher::new();
+    for v in &scene.mesh.vertices {
+        (v.position.map(f32::to_bits), v.material).hash(&mut hash);
+    }
+    bytemuck::bytes_of(&scene.emitters).hash(&mut hash);
+    bytemuck::cast_slice::<_, u8>(&scene.lamps).hash(&mut hash);
+    (POINTS, RAYS, LIGHTS).hash(&mut hash);
+    let path = std::path::Path::new(&folder).join(format!("bounce-{:016x}", hash.finish()));
+    if let Ok(bytes) = std::fs::read(&path) && bytes.len() == POINTS * size_of::<[Sent; LIGHTS]>() {
+        let numbers: Vec<Sent> = bytemuck::pod_collect_to_vec(&bytes);
+        return numbers.as_chunks().0.to_vec();
+    }
+    let sent = gather(scene);
+    if let Err(e) = std::fs::write(&path, bytemuck::cast_slice::<_, u8>(sent.as_flattened())) {
+        eprintln!("{}: {e}", path.display());
+    }
+    sent
+}
+
+#[cfg(target_arch = "wasm32")]
+fn kept(scene: &Scene) -> Vec<[Sent; LIGHTS]> {
+    gather(scene)
 }
 
 fn gather(scene: &Scene) -> Vec<[Sent; LIGHTS]> {
