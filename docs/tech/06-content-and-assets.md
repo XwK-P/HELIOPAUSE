@@ -1,0 +1,288 @@
+# Content and assets
+
+HELIOPAUSE has no human artists, and the player sets the dimensions of every machine, so nothing can be modeled in advance. The game computes the shape of every Article, launch structure and console as it runs, from the text file that also gives the simulation its mass and connection points. Only fixed things (surface textures, rocks, typefaces) are made ahead of time, by scripts. Planets come from public science data, and a license list stops the build on any input with non-commercial, share-alike or unknown terms. AI services may make concept images and, after a trial, rocks and sound-effect layers, but not vehicles or music, and no language model runs in the game. Radio voices are openly synthetic, as the game design asks. Engine sound is computed from the simulation. Two purchases are needed, neither before the gate called The Seat: a lawyer's time and music. The license of a speech tool may be a third. No quotes exist.
+
+Status: approved by Puyang, 2026-12-25
+
+## 1. What is built first
+
+Gates are those of [01-architecture.md](01-architecture.md); The Handover adds nothing here. Counts and sizes are our estimates.
+
+| Gate | Geometry | Surface | Data | Sound and text |
+|---|---|---|---|---|
+| The Stand | Revolve, extrusion, shell, pipe, flange, plate, bracket, bevel, opening; one engine, tank, stand and console | 8 materials; welds, fasteners, stencils, soot | None | Engine synthesis; captions |
+| The Seat | Capsule, truss, sweep, cockpit panels, the touch level | Ablator char | Coarse global Earth, two 1 m sites, stars, clouds: under 3 GB | Cabin layers; radio as captions |
+| Orbit and return | Stiffened panels, insulation | About 40 materials; frost | Earth at 60 m | Phrase bank, music |
+| Docking prototype | Docking interfaces | | | |
+| First public build | | | The Moon and Jupiter at close detail, the other listed bodies at distant detail | |
+| Later releases | Blankets | | Moon landing sites (II), Mars (IV) | Generator trial, public mod tools |
+
+## 2. One definition, many products
+
+`helio-shape` is a core library that uses only `helio-math`: no GPU, files or clock. Rejected: meshes modeled offline, which cannot follow a parameter; a solid-modeling kernel such as OpenCascade, a large C++ dependency with no promise of identical results across platforms.
+
+```rust
+fn build_physical(def: &ShapeDef, p: &Params) -> Result<Physical, ShapeError>;
+fn build_mesh(def: &ShapeDef, p: &Params, level: Level) -> Result<Mesh, ShapeError>;
+fn layout_console(channels: &[ChannelAnchor], rules: &ConsoleRules) -> ConsoleDef;
+
+struct Physical {                 // f64, SI, part frame
+    elements: Vec<Element>,
+    stations: Vec<Station>,       // x, section area, second moments, thickness, material
+    collision: Vec<ConvexPiece>,
+    attach: Vec<AttachPoint>,     // stable id, kind, frame, diameter, clearance volume
+    channels: Vec<ChannelAnchor>, // address, type, position
+}
+struct Element {
+    material: MaterialId,
+    wall_volume: f64,
+    fill_table: Vec<(f64, f64, [f64; 3])>, // fill height, enclosed volume, centroid
+    outer_area: f64, inner_area: f64,
+    centroid: [f64; 3],
+    second_moments: [f64; 6],              // of the wall, per unit density
+}
+```
+
+- **Physics never depends on pictures.** The core calls `build_physical` synchronously when a block is committed; it has no level argument. `sim-structure` multiplies by density, adds fluids and owns mass ([foundations](../simulation/00-foundations.md), section 6).
+- **Meshes belong to the shell.** `build_mesh` runs on worker threads, cached by a hash of definition, parameters, level and library version. The old mesh shows until the new one is ready. Targets shared with [03-rendering-and-planets.md](03-rendering-and-planets.md), unmeasured: 100 ms per Article, 1 s per vehicle.
+- **Integrals are exact**: closed-form or polygon integrals, never sampled from triangles. A shell has constant thickness along the surface normal.
+- **No volume is counted twice.** There are no general boolean operations, only parametric openings (hatch, vent, window). Features meet at a declared joint that trims one to the other's surface: a bracket ends on the skin, truss members at the node fitting.
+- **Hollow stays hollow.** A closed solid collides as one cylinder, cone or convex hull. A shell, nozzle, fairing, drogue or truss bay emits convex wall staves, enough to keep the inner gap within 1 cm (our target). The render mesh is never used.
+- **Wear is visual.** The shader reads counters and noise keyed by serial number (section 8). Persistent scorch masks are deferred.
+
+**Levels of detail.** Each level tessellates the definition again; nothing is decimated. A round feature gets the finer of the chord tolerance (largest gap between surface and triangles) and the minimum side count. Values are estimates.
+
+| Level | Chord tolerance | Minimum sides | Omits features under |
+|---|---|---|---|
+| Touch (console and cockpit parts) | 0.1 mm, about one 4K pixel at 0.2 m | 32 | Nothing |
+| 0 | 2 mm | 24 | Nothing |
+| 1 | 2 cm | 12 | 10 cm |
+| 2 | 20 cm | 8 | 1 m |
+| 3 | Shell of about 200 triangles per Article | | All but main bodies |
+
+**How parameters reach geometry.**
+
+1. Any field may be an expression: a string starting with `=`. The closed grammar has parameter names, material properties, numbers with units, `+ - * /`, `sqrt`, `min` and `max`. `helio-content` checks units and evaluates expressions before `build_physical` runs.
+2. Profiles are built-in generators with named arguments: `bell` (throat and exit diameter, length percent), `chamber` (throat diameter, contraction ratio, length), `dome` (diameter, aspect), `ogive`, `cone`, `polyline`.
+3. Wall thickness is always a field: a number, or an expression of pressure, radius and the material's allowable stress. `sim-structure` judges the result against true loads and never sizes geometry.
+
+**Consoles.** `layout_console` takes the channels of a whole vehicle. A channel is one commandable or measured quantity with an address such as `engine[3].chamber_pc`, shared with Commands and Procedures ([05-procedures-and-mods.md](05-procedures-and-mods.md)). The generator groups channels by system, picks an instrument by channel type (guarded switch, gauge, tape, annunciator), places by criticality, and folds identical units into one bank. Player edits are an overlay keyed by instrument id, re-applied after regeneration; an edit whose channel has gone is reported.
+
+## 3. Making generated hardware read as real
+
+Detail follows how the part is made. Each rule is data in the family file, tuned against reference photographs.
+
+- **Seams and fasteners.** A barrel is rings no taller than the family's stock plate width, each with a longitudinal seam; domes split into gores. Every flange and access panel gets a bolt circle at a pitch set by fastener diameter.
+- **Insulation.** A declared tank layer (none, sprayed foam, internal, blanket) with thickness and material. It is an `Element`, so it has mass, and `sim-thermal` reads it for boil-off. Default: none for liquid oxygen, foam for liquid hydrogen. Bare cold tanks frost from wall temperature.
+- **Stencils and soot.** Stencils print real data (serial number, propellant, hazard marks) at the actual ports. Soot follows the wear counters.
+
+Small detail comes from one texture atlas, placed as thin quads on the surface. Base materials tile at true physical scale in the part's own frame, using coordinates in meters that `helio-shape` generates along each profile and around each circumference; irregular shapes use three-axis projection in that frame. Rejected: a unique texture per part, which a parametric part cannot have; tiling in world space, which slides across a moving hull.
+
+Each entry in the material library, one text file, holds render parameters and the density, allowable stress and optical properties the simulation reads. Agency, maker and family names are fictional and checked against a blocklist of real marks; NASA's insignia "are not in the public domain" ([NASA](https://www.nasa.gov/nasa-brand-center/merchandise-approvals/)).
+
+## 4. Offline pipeline for fixed assets
+
+Each fixed asset (detail atlas, material textures, stencil glyphs, ground clutter, icons) is made by a committed Python script.
+
+- **Tools.** Blender 5.2 LTS through its `bpy` package, and build123d 0.15.0, both pinned. Blender is under the GPL, so nothing of it ships ([Blender](https://www.blender.org/about/license/)).
+- **Geometry.** glTF 2.0 binary (`.glb`), meters, tangents, no embedded textures, no compression extension. Each level is a mesh named `name_lodN`, read by our loader.
+- **Textures.** A `.glb` names materials from the material library, which points to standalone KTX2 files with mip levels. Compression is applied to the whole pack.
+
+**Depends on the engine choice.** Bevy 0.20.1 loads KTX2 files, but its glTF loader lists `KHR_texture_basisu`, `EXT_meshopt_compression`, `KHR_mesh_quantization` and Draco as unsupported ([source](https://raw.githubusercontent.com/bevyengine/bevy/v0.20.1/crates/bevy_gltf/src/lib.rs)), hence this contract. Unreal would import the same files at build time.
+
+## 5. Planet data and the license manifest
+
+Drawing and streaming are in 03. The pipeline is scripted and resumable:
+
+1. Fetch and verify checksums. Read at reduced resolution only from sources confirmed as cloud-optimized (Copernicus DEM, WorldCover); otherwise fetch whole files one at a time.
+2. Convert heights to the reference ellipsoid. GLO-30 heights are, as we recall, above the EGM2008 geoid; confirm in its handbook.
+3. Inside Sites, remove tree canopy and buildings using WorldCover classes, because GLO-30 is a surface model.
+4. Merge by priority: GLO-30, GLO-90 where tiles are missing, GEBCO below sea level, then a sea surface.
+5. Reproject to cube-sphere tiles, build the pyramid and encode. Heights are quantized to integers and stored losslessly, as 03 requires; color may be lossy.
+6. Pack and write the manifest entry.
+
+Sizes are our estimates from compression measured on a small, mountain-biased sample (plus or minus 40%), with lossy heights at 0.9 bits per pixel: Earth alone at 60 m about 16 GB; all bodies about 41 GB with Earth at 60 m and Mars at 100 m, or 80 GB with Earth at 30 m. Lossless heights measured 3.0 bits per pixel on rugged ground. At that rate everywhere, and at height steps of 2 m, Earth alone at 60 m is about 31 GB. Our target of 0.25 m steps could add about 20 GB ([08](08-platforms-and-performance.md), section 6).
+
+Mars waits for release IV. The 5 m CTX mosaic is 5.6 TB of zip files without overviews, so it cannot be read in part. Working plan: the THEMIS infrared mosaic at 100 m globally, CTX zips for landing sites only.
+
+```toml
+[[asset]]
+id       = "earth.height.glo30"
+source   = "https://registry.opendata.aws/copernicus-dem/"
+license  = "Copernicus-DEM"
+class    = "attribution"      # public-domain | attribution | purchased | ours
+origin   = "measured-data"    # procedural-code | human-made | ai-written | generated
+use      = "terrain"          # texture | clutter | sound-effect | music | voice | text ...
+evidence = "https://..."
+notice   = "..."              # text the license requires
+conditions = "..."            # on redistribution and derived work
+made_with  = "..."            # if generated: the id of the model's or voice's own entry
+sha256   = "..."
+```
+
+Every shipped dataset, texture, typeface, sound, 3D model and text pack has an entry. So does every generation model and synthetic voice, before its first output enters the game. AI-made marketing material has one too, with `use = "marketing"`, because Steam's disclosure covers it (game design 10.6). A `territory` or `revenue_cap` field fails the build. Credits and the store disclosure are generated from the manifest.
+
+| Cleared | Evidence |
+|---|---|
+| Copernicus DEM GLO-30 and GLO-90 | Free; its notice must be passed on to users, so the end-user agreement needs a clause ([license](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf)) |
+| GEBCO sea floor | Public domain; acknowledge ([GEBCO](https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use)) |
+| ESA WorldCover color composites and land cover | CC BY 4.0 ([composites](https://raw.githubusercontent.com/awslabs/open-data-registry/main/datasets/esa-worldcover-vito-composites.yaml), [classes](https://raw.githubusercontent.com/ESA-WorldCover/esa-worldcover-datasets/main/README.md)) |
+| Moon LOLA points; Mars CTX and HiRISE terrain models, THEMIS mosaics | CC0 ([LOLA](https://raw.githubusercontent.com/awslabs/open-data-registry/main/datasets/nasa-usgs-lunar-orbiter-laser-altimeter.yaml), [CTX](https://raw.githubusercontent.com/awslabs/open-data-registry/main/datasets/nasa-usgs-controlled-mro-ctx-dtms.yaml), [HiRISE](https://raw.githubusercontent.com/awslabs/open-data-registry/main/datasets/nasa-usgs-mars-hirise-dtms.yaml), [THEMIS](https://raw.githubusercontent.com/awslabs/open-data-registry/main/datasets/nasa-usgs-themis-mosaics.yaml)) |
+| CTX global mosaic V01 | "Free use ... for all purposes", acknowledge ([Caltech](https://murray-lab.caltech.edu/CTX/index.html)) |
+| JPL DE440 | Unmodified kernels may be redistributed; a modified one must carry the modifier's name, not the producer's ([NAIF](https://naif.jpl.nasa.gov/naif/rules.html)). Our repacked segments ship under our name, as derived from DE440. |
+
+| Held | Needed by | Fallback |
+|---|---|---|
+| Cloud, snow and ice climatology: no source chosen | The Seat | Procedural, from latitude, season and land cover |
+| Yale Bright Star Catalog (chosen in 03): terms not read | The Seat | Written ESA permission for Hipparcos |
+| Milky Way: no source | The Seat | Procedural model |
+| SLDEM2015 Moon height: no license stated | First public build | LOLA points |
+| Color of the Moon, Jupiter and the bodies at distant detail: no source chosen | Orbit and return, which first draws the Moon and planets as far bodies | None yet |
+| MOLA-only Mars height: page not read | Release IV | None found |
+
+The technical director owns each held row; the lawyer confirms. Forbidden as non-commercial, share-alike or barred from offline use: [EOX Sentinel-2 cloudless](https://cloudless.eox.at/license-non-commercial) from 2018; [Gaia](https://cosmos.esa.int/web/gaia-users/license), and NASA Deep Star Maps 2020 built from it (inheritance is our inference); the USGS MOLA plus HRSC Mars blend; [Cesium ion](https://cesium.com/legal/terms-of-service/) and Google 3D Tiles.
+
+## 6. Generative AI, disclosure and purchases
+
+| Use | Rule | Reason |
+|---|---|---|
+| Vehicle, structure and console geometry | Banned | Output cannot follow a parameter; we found no evidence of dimensionally exact, mating parts |
+| Music | Banned | ElevenLabs excludes games above US$500,000 lifetime revenue below its enterprise plans ([terms](https://elevenlabs.io/eleven-music-model-specific-terms)) |
+| Radio voices | Openly synthetic, with a radio's narrow sound, and labeled as such. Made ahead of time as a bank of phrases, never imitating a real person, by a tool licensed for a sold game with no revenue cap or territory limit; `origin = "generated"`, `use = "voice"` | [Game design](../design/game-design-document.md) 9.6; Puyang confirms there (14.1, row 9) |
+| A language model running in the game | Banned | [game design](../design/game-design-document.md) |
+| Shipped text and translations: radio templates, failure explanations, hints, checklists, Almanac | Written with AI tools, as the code is; fixed templates; `origin = "ai-written"`. Disclosed on the store page (game design 10.6; 14.1, row 16) | There are no human writers |
+| Concept images | Allowed, never shipped | Not consumed by players |
+| Rocks, ground clutter, sound-effect layers | Allowed after a 10-part trial passes review. Paid hosted plan with no territory limit, private outputs, `origin = "generated"`. | Irregular natural shapes suit generators; ElevenLabs permits its sound effects in games ([terms](https://elevenlabs.io/sound-effects-terms)) |
+
+Generated assets may have no US copyright: the Copyright Office holds that "prompts alone do not provide sufficient human control" ([Copyright Office](https://www.copyright.gov/ai/)).
+
+Steam asks about AI content that "ships with your game, and is consumed by players", narrative and localization included ([Steamworks](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)). Our disclosure is generated from `origin`: the program and its text were written with AI tools; vehicles, worlds and engine sound are computed from engineering parameters and public science data; then every `generated` asset by name.
+
+Purchases, all needing quotes: a lawyer before the first public build (machine-made work, the Copernicus clause, CC BY against store copy protection, trademarks); music for orbit and return; the license of a speech tool, if the one we pick isn't free; optionally a generator plan. Audio licenses must grant perpetual worldwide rights for game, trailers and players' streams with no revenue cap.
+
+## 7. Content as text
+
+Content files are TOML 1.0, except Procedures, which use the language in 05 and are referred to by id. A field with a physical dimension is a string whose unit must match it (grammar from `helio-units`, shared with 05). Ratios and counts are plain numbers. Any other form is an error. Schemas are generated from the Rust types in `helio-content`.
+
+| Kind | Contents | Written by | First gate |
+|---|---|---|---|
+| Family | Parameter ranges, shape, joints, channels, detail rules, acceptance | Us, modders | Stand |
+| Block | A family id and chosen parameter values | The Bench | Stand |
+| Vehicle | Parts, each a named block or another vehicle, and joints between their attachment points. Its hash covers the hashes of its parts and is its own block, the one a certification names (05, section 11), so changing any part starts a new block of everything that contains it | The Bench | Stand |
+| Site | Position, and parameters that set its fixed works, throughput, starting stores, queue and workforce. A fixed work, such as the structure of a stand or the tower of a pad, has a type written like a family, but it is part of the Site and not an Article (game design 2.3): no block, Heritage or Margin Sheet. Its number only keys its test bias (simulation document 15, PRE-M1) | Us; the Manifest, when the player founds or expands a Site | Stand; the Manifest at the first public build |
+| Console overlay | Player edits by instrument id | The Bench | Stand |
+| Materials, text pack, scenario, manifest | | Us | Stand |
+| Body | Ephemeris id, rotation model, ordered terrain list, atmosphere, detail level (close or distant), whether it is landable, and a mask of the areas no mission has mapped. GM and radii are never retyped: the file names an entry in `reference/constants.md`. | Us | Seat |
+
+```toml
+# finch.family.toml, values illustrative
+schema = "family.engine/1"
+id     = "base.finch"
+status = "flown"
+
+[parameters]
+chamber_pressure = { min = "3 MPa", max = "8 MPa", default = "5 MPa" }
+throat_diameter  = { min = "0.10 m", max = "0.30 m", default = "0.20 m" }
+area_ratio       = { min = 6, max = 60, default = 16 }
+
+[shape.nozzle]
+primitive = "shell"
+profile   = "bell"
+throat_diameter = "= throat_diameter"
+exit_diameter   = "= throat_diameter * sqrt(area_ratio)"   # 0.80 m at the defaults
+length_percent  = 80
+material  = "nickel-alloy"
+thickness = "= max(1 mm, chamber_pressure * throat_diameter / material.allowable)"
+
+[channels]
+start      = { type = "command.guarded", critical = true }
+chamber_pc = { type = "measure.pressure" }
+```
+
+**A family may list technologies,** such as radioisotope generators in the power family. Each has an id and its own `status`, and a Study can open it on its own. A block that uses one names it, shows its label and meets the acceptance rule for that status.
+
+**Checks.** The loader and `helio content check` run only schema, unit and reference checks, naming file, line and field. `helio content accept` runs physics cases in the harness and records a pass against the pack hash. An `[acceptance]` entry has `case` (an id in the simulation documents' format, such as `ORB-V3`), `params`, `quantity`, `expected`, `tolerance` and `source`. Flown and ground-tested families need a measured figure, studied ones a published design figure, speculative ones only conservation and limit checks. Acceptance is mandatory for `packs/base`, whose entries live in `conformance/`, where the family's author can't edit them ([07](07-testing-and-build.md)); a mod carries its own. A mod without a pass loads labeled "unverified".
+
+**When content changes.**
+
+1. The campaign file stores the resolved text of every family, block, vehicle, Site, body and text template it uses, addressed by hash. Tiles and the ephemeris are recorded by hash only.
+2. A campaign opens on its stored definitions even if a pack was patched or a mod removed.
+3. "Adopt new content" is an explicit one-way step at load. It lists the changes and is logged as a Command, so replays stay valid. Built units keep their block.
+4. The Bench inside a campaign reads that campaign's content. Live reload of an edited file applies only to a Bench session outside a campaign. A developer switch forks the World with new static data, marked not replayable.
+
+The base game is `packs/base`, loaded by the same code as a mod: a folder with `pack.toml` (id, version, dependencies, license) and files of these kinds. What mods may script is in 05.
+
+## 8. Audio, and what presentation reads
+
+Audio reads simulation views and never writes. `render_audio(views, listener, duration)` returns samples offline for tests.
+
+- **Engines.** Synthesized: noise bands shaped by acoustic power and spectrum, crackle at high power, turbopump tones.
+- **Propagation.** Delay of distance over sound speed, air absorption, silence in vacuum, structure-borne sound inside a vehicle.
+- **Mechanisms and cabin.** Short layers triggered by events.
+- **Radio.** Text is templated from simulation facts and doubles as the caption. Speech is assembled from a bank of synthetic phrases through a radio filter, arrives late by the light-time and drops out in the reentry blackout. Roles and call signs come from a fixed recorded list; names the player types appear only in captions.
+- **Under warp.** Up to 10x, steady synthesis at normal pitch; above that, ambience only.
+
+Audio and wear need more than the `VehicleView` of 03 lists today:
+
+| Quantity | Owner |
+|---|---|
+| Chamber pressure, mass flow, mixture, exhaust velocity, nozzle exit diameter, turbopump speed | `sim-propulsion` |
+| Acoustic power and spectrum | `sim-structure` |
+| Valve and mechanism events | Event log |
+| Ambient pressure, sound speed | ENV |
+| Per serial number: firing seconds, thermal cycles, entry heat load, age | `sim-failure` |
+
+**Depends on the engine choice.** With Bevy the synthesizer is the crate `helio-audio` ([01](01-architecture.md), section 3), which `helio-game` connects to Bevy's sound output; under Unreal, a MetaSounds source reading the same views.
+
+## 9. How visuals are reviewed
+
+1. **Geometry assertions** fail the build: closed surfaces, triangle budgets, integrals, joints, channel anchors.
+2. **Fixed renders.** Six views of each reference Article at fixed parameters, light and camera, drawn by the game on software Vulkan with Mesa pinned. Measured: 1 to 2 s per frame without a GPU.
+3. **Golden images**, compared by the measure in [07](07-testing-and-build.md), section 5. Advisory until calibrated and shown stable across driver versions.
+4. **Model critique.** A vision model checks the views against a defect list. Advisory only: the best 2025 model spotted 45.2% of image changes ([VideoGameQA-Bench](https://arxiv.org/html/2505.15952v2)).
+5. **Contact sheet.** Once per milestone Puyang judges taste, beside the reference set for each subject (game design 9.5): reference Articles at three parameter extremes, five designs with their plumes that the merge job picks at random from the parameter ranges (five is our choice), a console and a launch structure.
+
+Calibration: render each reference Article with seeded defects (missing bolt circle, stencil or hatch, flipped normals, wrong material, black texture) and with harmless changes, and set thresholds between the groups. A mean alone fails: two different renderers scored 0.0054 on a simple scene and 0.083 on a detailed one. A replaced golden image needs approval from someone who didn't make the change, the technical director included; the before and after pair goes on the next contact sheet.
+
+## Acceptance checks
+
+| Id | Statement |
+|---|---|
+| CON-01 | `build_physical` output and every mesh level of each reference Article hash identically on Windows, macOS and Linux, x86-64 and ARM64, whichever levels were built and however long workers took. |
+| CON-02 | Integrals of a cylinder, cone, sphere and 2:1 elliptical dome shell match closed forms to 1e-9 relative. The dome reference is the Steiner formula for a constant-thickness offset. |
+| CON-03 | At all pairwise combinations of parameter extremes and 1,000 seeded random points per family, every mesh level is closed and attachment ids are unchanged. |
+| CON-04 | At each level no triangle edge midpoint or centroid is farther from the analytic surface than the tolerance, round features have the minimum sides, and an Article's triangle count never rises at a coarser level. |
+| CON-05 | For a bracket on a barrel and for a truss node, the error in total wall volume is under 1% of the joined feature's volume. |
+| CON-06 | At every separation joint of every reference Article the halves have zero contact penetration at separation; a probe reaches its docked position in a drogue. |
+| CON-07 | The nozzle exit diameter built from `finch.family.toml` at defaults is 0.80 m. |
+| CON-08 | A fresh console shows every guarded command and critical channel at least once, no instrument names a missing channel, and overlays survive regeneration. |
+| CON-09 | Six views of a part are unchanged when vehicle, camera and lights are moved and rotated together. |
+| CON-10 | The build fails, naming the file, on: a shipped file or text pack with no manifest entry; an empty `notice`, `evidence` or `origin`; a non-commercial, share-alike or unknown class; a `territory` or `revenue_cap`; `origin = "generated"` with a `use` other than clutter, sound-effect, voice or marketing, or with no `made_with`; any Blender file; a name on the trademark blocklist. |
+| CON-11 | Every `packs/base` file passes `helio content check`. A bare number where a unit is required, or a unit of the wrong dimension, fails with file, line and field. |
+| CON-12 | `packs/base` loaded from the mod folder gives the same content hash, and every base family has a recorded acceptance pass for that hash. |
+| CON-13 | A save made with pack version N opens under N+1 and with its mod folder deleted, World hash unchanged. After "adopt new content" its replay still reproduces. |
+| CON-14 | Every `.glb` passes the glTF validator, embeds no texture, and loads headlessly in the pinned shell with the expected mesh, level and material counts. |
+| CON-15 | `render_audio` gives an external listener silence at zero ambient pressure. At sea level the first sample arrives at distance over sound speed, within one audio block. |
+| CON-16 | Every value a radio template can emit has a phrase in the bank or is on the caption-only list; each call's caption equals its template output. |
+| CON-17 | Every seeded defect exceeds its asset's image threshold and no harmless change does. |
+| CON-18 | Terrain at each surveyed reference point is within 5 m of its surveyed ellipsoid height, and no ocean point lacks data. |
+| CON-19 | At each text size and in high contrast, consoles for every reference Article and for the parameter extremes of CON-03 keep CON-08, show predicted trace, live trace and band apart in grayscale, and need no two inputs held together. |
+
+## Open questions
+
+| Question | Who decides |
+|---|---|
+| Does Valve treat assets computed by AI-written code as AI content? | Puyang, by asking Steamworks support |
+| Which speech tool's license and quality suit the phrase bank? | Technical director, before orbit and return |
+| Do the Copernicus licenses, which do not name commerce, cover a paid game? Is our DE440 repack acceptable to NAIF? | Lawyer |
+| Which Earth rotation model does `helio-frames` use? | Technical director |
+| What height quantization step keeps lossless Earth tiles within the install budget? | Technical director, with 03 |
+| Are software-rendered images stable across driver versions? | Technical director, by experiment in [09-risks-and-first-experiments.md](09-risks-and-first-experiments.md) |
+
+## Sources
+
+Links are inline where each fact is used. Also used:
+
+- Project documents: [simulation foundations](../simulation/00-foundations.md) and its `reference/constants.md`, [game design](../design/game-design-document.md), [01-architecture.md](01-architecture.md).
+- [Blender 5.2 LTS](https://www.blender.org/releases/5-2/), [build123d](https://pypi.org/pypi/build123d/json), [FLIP](https://raw.githubusercontent.com/NVlabs/flip/main/README.md), [EU AI Act, Article 50](https://artificialintelligenceact.eu/article/50/).
+- Measured here, on a shared 4-CPU Linux container without a GPU: shell rendering on software Vulkan, FLIP scores, compression rates on sample rasters.

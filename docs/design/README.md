@@ -1,0 +1,26 @@
+# Design documents
+
+This folder holds the vision for HELIOPAUSE and the top-level game design. Every later document (detailed systems, campaign, art, audio, interface, production) builds on what is here.
+
+## Reading order
+
+| Document | What it is | Read it when |
+|---|---|---|
+| [vision.md](vision.md) | The game on one page: the spine, the pillars, the content contract, the five eras | You have five minutes |
+| [game-design-document.md](game-design-document.md) | The top-level game design document. Sections are numbered so other documents can cite them. | You are about to design or build anything |
+| [research/](research/) | The seven research digests the vision was built on, with sources and verification marks | You want the evidence behind a decision |
+
+## Authority
+
+1. The game design document is the source of truth for what the game is. Where another design document disagrees with it, the game design document wins until it is changed by a pull request.
+2. `docs/simulation/` is the source of truth for what the game computes, and `docs/tech/` for how the software is built. The game design document states what the player experiences and leaves those subjects to them. Section 14 lists what each side has asked of the other.
+3. The research digests are evidence, not design. An idea that appears only in a digest is not part of the game.
+4. Appendix B of the game design document lists ideas that were considered and rejected, with the reason. A later document that wants one of them back should argue for it in a pull request against the game design document, not adopt it quietly.
+
+## How to cite
+
+Cite by section number: "GDD 5.9" for the rewind rule, "GDD 7.3" for the delegation contract. Section numbers are stable. New material gets a new number and old numbers are not reused.
+
+## Changing the vision
+
+The pillars and the content contract (GDD section 2) are meant to be hard to change. A proposal that needs a sixth noun, a fifth place, or an exception to a pillar is a change to the vision. It should be made as its own pull request, and the executive producer decides.
