@@ -585,6 +585,7 @@ class Ledger:
         self.S = {k: int(round(v * 1e6)) for k, v in stock.items()}      # mg
         self.C = {k: int(round(v * 1e6)) for k, v in cap.items()}
         self.P, self.carry, self.t, self.events = procs, [0.0] * len(procs), 0.0, 0
+        self.rem = [{k: 0 for k in p.coef} for p in procs]               # millionths of a mg owed, per process and commodity
         self.cache, self.lost, self.trims, self.maxpiv = {}, 0, 0, 0
         self.fl, self.ce = set(), set()
         self.lo, self.hi = {}, {}            # flag distances, mg: all users, or all makers, at capacity for the shortest step
@@ -618,17 +619,20 @@ class Ledger:
         return self.cache[key]
 
     def deltas(self, n):
-        d = {k: 0 for k in self.S}
+        """Whole milligrams per commodity, and what is left over. The remainder waits for the next interval, so the
+        sum over any number of intervals is the same as one interval that spans them all."""
+        d, rem = {k: 0 for k in self.S}, [dict(r) for r in self.rem]
         for i, p in enumerate(self.P):
             tot = 0
             for k, c in p.coef.items():
                 if k != p.close:
-                    q = n[i] * c // Q if c > 0 else -(n[i] * -c // Q)
+                    q, rem[i][k] = divmod(self.rem[i][k] + n[i] * abs(c), Q)
+                    q = q if c > 0 else -q
                     d[k] += q
                     tot += q
             if p.close:
                 d[p.close] -= tot                        # the largest product takes the rounding
-        return d
+        return d, rem
 
     def advance(self, dt, r):
         """Apply rates for dt to all processes at once. Total mass is conserved to the milligram."""
@@ -639,7 +643,7 @@ class Ledger:
             self.carry[i] = x - n[i]
         order = sorted(range(len(self.P)), key=lambda i: (self.P[i].weight, i))
         for rnd in range(33):
-            d = self.deltas(n)
+            d, rem = self.deltas(n)
             bad = [k for k in sorted(self.S) if self.S[k] + d[k] < 0 or self.S[k] + d[k] > self.C[k]]
             if not bad:
                 break
@@ -661,6 +665,7 @@ class Ledger:
                         break
         for k in self.S:
             self.S[k] += d[k]
+        self.rem = rem
         self.t += dt
 
     def run(self, t_end, power, breaks):
@@ -760,7 +765,7 @@ def dispatch_list(procs, floor, ceil, supply, passes=32):
 
 for label, order in (('ore first', (0, 1, 2, 3, 4, 5)), ('product first', (0, 5, 4, 3, 2, 1))):
     L3, cache3 = polar_plant(h), {}
-    L3.P = [L3.P[i] for i in order]
+    L3.P, L3.rem = [L3.P[i] for i in order], [L3.rem[i] for i in order]
     for n in range(int(round(yrs * YEAR / h))):
         L3.flags()
         key3 = (frozenset(L3.fl), frozenset(L3.ce), power_ridge(L3.t + 1.0))
@@ -768,6 +773,17 @@ for label, order in (('ore first', (0, 1, 2, 3, 4, 5)), ('product first', (0, 5,
             cache3[key3] = dispatch_list(L3.P, L3.fl, L3.ce, key3[2])
         L3.advance(h, cache3[key3])
     val(f"Same plant run by a fixed priority list, {label}: shipped", L3.S['sold'] / 1e9, f"t ({100*L3.S['sold']/L2.S['sold']:.0f}% of the optimizer)")
+
+# the same work cut into one interval, 1,000 or 60,000: 1 mg of feed a minute, half to each product, and a recipe with three products
+for nm, co in (('half and half', {'feed': -Q, 'a': Q // 2, 'b': Q // 2}), ('three products', {'feed': -Q, 'a': 333333, 'b': 71, 'c': Q - 333404})):
+    got = []
+    for cuts in (1, 1000, 60000):
+        L4 = Ledger({**{k: 0 for k in co}, 'feed': 1.0}, {k: 10.0 for k in co}, [Proc(nm, co, 1.0)])
+        for _ in range(cuts):
+            L4.advance(60000.0 / cuts, [1e-6 / 60])
+        got.append(dict(L4.S))
+    case('IND-V26', f'One interval against 1,000 and 60,000, {nm}: largest difference', max(abs(got[0][k] - g[k]) for g in got for k in co), 0, 1, 'mg', mode='abs')
+    print("     ", got)
 
 # random networks: compare the dispatch with an independent solver, then run them through time
 rng = np.random.default_rng(11)

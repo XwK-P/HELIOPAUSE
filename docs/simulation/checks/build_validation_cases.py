@@ -48,7 +48,7 @@ MILESTONES = {
              "GNC-V14, GNC-V17, GNC-V19, GNC-V21 to V25, GNC-V32, GNC-V33, THP-V5 to V7, THP-V10, THP-V11, "
              "THP-V12b, THP-V13, THP-V14, THP-V16, THP-V20 to V22, THP-V24, CRW-V11 to V14, CRW-V17, CRW-V18, "
              "SWX-V15, FLR-V12, FLR-V13, FLR-V15, FLR-V16, FLR-V18, FLR-V19, FLR-V28, FLR-F4, WLD-V5, WLD-V6, "
-             "WLD-V8, WLD-V11, WLD-V13, WLD-V15, WLD-T4, WLD-T5, IND-V1 to V8, IND-V10 to V25, MBR-V4 to V10, "
+             "WLD-V8, WLD-V11, WLD-V13, WLD-V15, WLD-T4, WLD-T5, IND-V1 to V8, IND-V10 to V26, MBR-V4 to V10, "
              "APO-V4 to V8",
 }
 PREFIX = {"01": "ORB", "02": "PRP", "03": "STR", "04": "AER", "05": "GNC", "06": "THP", "07": "CRW",

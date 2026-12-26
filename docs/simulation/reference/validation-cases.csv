@@ -473,6 +473,7 @@ IND-V18,1,"Molten electrolysis, 10 t a year: power, kW; mass, t",32.7; 0.373 [21
 IND-V18,2,"Same plant in a thesis of the same year, kW",56.5 [15],10%,kW,[15],design script,miss,32.7,"Checked, miss",,later,11-off-world-industry.md
 IND-V19,1,"Polar plant, 2,178 t of oxygen a year, kWh per kg of oxygen","11.3 [16], through [22]",10%,kWh per kg of oxygen,[16] [22],design script,miss,14.3,"Checked, miss",,later,11-off-world-industry.md
 IND-V22,1,"Carbothermal plant, 10 t a year, 12% yield, kW",55.7 [17],10%,kW,[17],design script,miss,25.2,"Checked, miss",,later,11-off-world-industry.md
+IND-V26,1,"60,000 s of work at 1 mg of feed a minute, in one interval against 1,000 and 60,000, for two recipes: largest difference in any stock, mg","0, analytic",1,,see document,design script,pass,"0, 0","Checked, pass",,later,11-off-world-industry.md
 IND-V15,1,"Station assembly replayed flight by flight, with $t_1$ fitted on the first half",Hours of the second half within 25%,in expected,%,see document,component test,target,,,,later,11-off-world-industry.md
 IND-V16,1,"BIOS-3 and Biosphere 2 gas balance, with oxygen lost to soil and concrete",Final oxygen within 10%,in expected,%,see document,component test,target,,,,later,11-off-world-industry.md
 IND-V20,1,"Base with nonlinear machines, faults and a dust storm, 90 days detailed against ledger",Stocks within 1%,in expected,%,see document,component test,target,,,,later,11-off-world-industry.md

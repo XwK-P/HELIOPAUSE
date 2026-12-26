@@ -68,13 +68,17 @@ Commodities in a settlement ledger, 26 in all: O₂, N₂, H₂, CO₂, CO, CH�
 
 ### IND-M2 Rates, events and stocks
 
-**F0, Established. State: 2 values per commodity and 2 per process. About 100,000 operations per event for 30 processes. No longest step.**
+**F0, Established. State: 2 values per commodity, 2 per process, and a remainder for each commodity of each process except its largest product. About 100,000 operations per event for 30 processes. No longest step.**
 
 **Stocks.** Stock $S_k$ is a 64-bit integer in milligrams, which covers 9 billion tonnes. Between events every rate is constant, so stocks change linearly and the result does not depend on how the interval is cut. Over an interval $\Delta t$ (s), process $p$ running at $r_p$ (kg of feed per s) handles
 
 $$x=10^6\,r_p\Delta t+c_p,\qquad n_p=\lfloor x\rfloor,\qquad c_p\leftarrow x-n_p$$
 
-milligrams of feed, where $c_p$ is the fraction carried to the next interval. Each commodity changes by $n_pa_{kp}/10^6$ rounded toward zero, except the largest product, which takes whatever makes the sum zero.
+milligrams of feed, where $c_p$ is the fraction carried to the next interval. For every commodity $k$ except the process's largest product, a whole-number remainder $\rho_{kp}$, in millionths of a milligram, is carried as well:
+
+$$y=\rho_{kp}+n_p|a_{kp}|,\qquad q_{kp}=\lfloor y/10^6\rfloor,\qquad \rho_{kp}\leftarrow y-10^6q_{kp}$$
+
+The stock changes by $q_{kp}$ with the sign of $a_{kp}$, and the largest product takes whatever makes the sum zero. To stay inside 64 bits, multiply the part of $n_p$ above $10^6$ and the part below it apart. Without the remainders a slow process cut into short intervals would lose its smaller products altogether, while the total mass still balanced (IND-V26).
 
 **Finding the rates.** Let $x_p=r_p/R_p$ be the running fraction, where $R_p$ is capacity in kg/s: rated capacity times condition from HEALTH times the scheduled share of the day. The rates solve
 
@@ -94,7 +98,7 @@ A running fraction below 1 for the people's process is a shortage event, and doc
 
 **Small buffers.** A vessel that holds less than two days of throughput is not a ledger stock. Its two neighbors are joined into one recipe, and its contents are held as a constant "in process" mass.
 
-**Worked example.** A plant on a lunar polar ridge has 300 kW for 80% of each lunar day and 15 kW for the rest, soil with 5.6% ice, and 12 people. In two years it digs 6,000 t of soil and ships 239 t of hydrogen and oxygen. That takes 148 events, against 70,128 steps of 15 minutes.
+**Worked example.** A plant on a lunar polar ridge has 300 kW for 80% of each lunar day and 15 kW for the rest, soil with 5.6% ice, and 12 people. In two years it digs 6,000 t of soil and ships 239 t of hydrogen and oxygen. That takes 149 events, against 70,128 steps of 15 minutes.
 
 ### IND-M3 Least energies and real ones
 
@@ -497,7 +501,7 @@ Events added to the warp-down list: a crew stock below its reserve, crew demand 
 | Object | State, 64-bit values | Operations | Longest step |
 |---|---|---|---|
 | Machine in Live | 4 | 40 per step | 10 s |
-| Settlement ledger, 26 commodities and 30 processes | 112, plus 200 for population and 60 for crops, labor and jobs | 100,000 per event, at most 1.1 million | None |
+| Settlement ledger, 26 commodities and 30 processes | 112, plus about 90 remainders, 200 for population and 60 for crops, labor and jobs | 100,000 per event, at most 1.1 million | None |
 | Template for expanding a base | 8 per compartment, 4 per tank, 3 per machine | 5,000 per conversion | |
 | Launch site or depot | 6 | 30 per event | None |
 | Construction job and its joint groups | 6, and 4 per group | 50 per event | None |
@@ -524,7 +528,7 @@ One settlement in Campaign at full speed, with one event a day, costs about 13 m
 
 ## 8. Validation
 
-[`checks/check_11_industry.py`](checks/check_11_industry.py) prints every worked number above in about 3 seconds. Its 54 comparisons give 35 passes, 7 misses and 12 fits. A fit had an input or a tolerance chosen with the answer in view and is never counted as a pass. The venue of every scripted case is the design script. Plant energies and masses are allowed 10%, because the published charts can be read no better than about 0.5 kW. "Memory" marks a widely quoted value that is unconfirmed, so a pass there is weak evidence.
+[`checks/check_11_industry.py`](checks/check_11_industry.py) prints every worked number above in about 4 seconds. Its 56 comparisons give 37 passes, 7 misses and 12 fits. A fit had an input or a tolerance chosen with the answer in view and is never counted as a pass. The venue of every scripted case is the design script. Plant energies and masses are allowed 10%, because the published charts can be read no better than about 0.5 kW. "Memory" marks a widely quoted value that is unconfirmed, so a pass there is weak evidence.
 
 | ID | Quantity | Computed | Expected, and source | Tolerance | Status |
 |---|---|---|---|---|---|
@@ -556,6 +560,7 @@ One settlement in Campaign at full speed, with one event a day, costs about 13 m
 | IND-V18 | Same plant in a thesis of the same year, kW | 32.7 | 56.5 [15] | 10% | Checked, **miss** |
 | IND-V19 | Polar plant, 2,178 t of oxygen a year, kWh per kg of oxygen | 14.3 | 11.3 [16], through [22] | 10% | Checked, **miss** |
 | IND-V22 | Carbothermal plant, 10 t a year, 12% yield, kW | 25.2 | 55.7 [17] | 10% | Checked, **miss** |
+| IND-V26 | 60,000 s of work at 1 mg of feed a minute, in one interval against 1,000 and 60,000, for two recipes: largest difference in any stock, mg | 0, 0 | 0, analytic | 1 | Checked, pass |
 
 **The NASA plant.** The study's power covers 1.2 times the production needed, and the comparison does the same. Our allowance of 1.40 came from its totals, so every part that uses the allowance is at best a fit. Soil heat does not use it. Heat for typical soil is 17% too high and the freezer and Sabatier reactor 21% too low, which partly cancel in the total.
 
