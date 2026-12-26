@@ -131,14 +131,14 @@ def write(key, path):
 
 
 def write_peroxide(path):
-    """Complete decomposition into steam and oxygen at 25 C and 30 bar. Pressure hardly matters as long as the steam stays dry."""
+    """Complete decomposition into steam and oxygen at 25 C and 30 bar. Pressure hardly matters, because the steam is kept dry."""
     names, strength = ["H2O2(L)", "H2O(L)"], np.linspace(70.0, 100.0, 13)
-    reac, prod = cea.Mixture(names), cea.Mixture(names, products_from_reactants=True, omit=["H2O(cr)"])
+    reac, prod = cea.Mixture(names), cea.Mixture(names, products_from_reactants=True, omit=["H2O(L)", "H2O(cr)"])
     solver = cea.RocketSolver(prod, reactants=reac, transport=True)
     f = lambda v: format(float(v), ".6g")
     with open(path, "w", encoding="utf-8", newline="\n") as o:
         o.write(f"# Hydrogen peroxide decomposed on a catalyst, the rest of the liquid water. Made by make_combustion.py with NASA CEA {cea.__version__}.\n")
-        o.write("# Liquid at 298.15 K, 30 bar, with the heat of mixing. The gas keeps its composition as it expands.\n")
+        o.write("# Liquid at 298.15 K, 30 bar, with the heat of mixing. The gas keeps its composition as it expands, and its steam stays dry.\n")
         o.write(f"axis,peroxide_percent_by_mass,{len(strength)},linear,70,100\n[gas]\n{','.join(PEROXIDE)}\n")
         for x in strength:
             w = np.array([x / 100, 1 - x / 100])

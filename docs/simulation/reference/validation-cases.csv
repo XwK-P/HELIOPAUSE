@@ -89,7 +89,7 @@ PRP-V32,1,"Combustion files against the check solver, 7 pairs at 60 points each:
 PRP-V33,1,"RP-1 file: density of another sample; viscosity, conductivity, heat capacity of a reference model",,1%; 5%,,[53]; [54],design script,pass,"+0.4%; +0.9%, +1.5%, +3.7%",Pass,,stand,02-propulsion.md
 PRP-V33,2,90% peroxide file: vapor pressure at 448 K,,10%,,[52],design script,pass,+4.1%,Pass,,stand,02-propulsion.md
 PRP-V33,3,"75% alcohol file: viscosity at 343 K; vapor pressure at 316, 381 and 424 K",,5%,,[47]; [57],design script,mixed,"−0.3%; +1.9%, −1.4%, −0.4%",Pass; fit,,stand,02-propulsion.md
-PRP-V34,1,"Turbine inlet of the Redstone A-7 from 76% peroxide; files of 76%, 90% and 98% against the check solver",,2%; 0.5%,,[9]; [1],design script,pass,−0.1%; 0.01%,Pass,,stand,02-propulsion.md
+PRP-V34,1,"Turbine inlet of the Redstone A-7 from 76% peroxide; files of 76%, 90% and 98% against the check solver; $c^{\ast}$ of 13 strengths against a gas that keeps its composition",,2%; 0.5%; 0.5%,,[9]; [1]; Analytic,design script,pass,−0.1%; 0.01%; 0.18%,Pass,,stand,02-propulsion.md
 PRP-V31,1,"Redstone A-7 sea-level $I$ against the mean of four flights, 216.4 s",,2.5%,,[41],design script,miss,+3.0%,Miss,,stand,02-propulsion.md
 PRP-V31,2,"A-7 shutdown impulse against 1.0 s, longer schedule",,10%,,[41],design script,fit,+5.3%,Fit,,stand,02-propulsion.md
 PRP-V31,3,"A-7 cut off on its pad, time until chamber pressure is gone, 0.73 s: shorter schedule; longer",,10%,,[41],design script,mixed,−4.5%; +326%,Pass; miss,,stand,02-propulsion.md

@@ -1076,7 +1076,7 @@ A 33-engine booster with two tanks takes about 15,000 operations per 10 ms step,
 
 ## 8. Validation
 
-Of the script's 199 comparisons, 148 are checked and pass, 14 are checked and miss, and 37 are fits, where the case helped to choose a setting. The script runs in about a minute. Another 5 are targets for the real implementation: component tests (V16 to V18) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
+Of the script's 200 comparisons, 149 are checked and pass, 14 are checked and miss, and 37 are fits, where the case helped to choose a setting. The script runs in about a minute. Another 5 are targets for the real implementation: component tests (V16 to V18) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
 
 | Case | What | Tolerance | Result | Source | Status |
 |---|---|---|---|---|---|
@@ -1118,7 +1118,7 @@ Of the script's 199 comparisons, 148 are checked and pass, 14 are checked and mi
 | PRP-V33 | RP-1 file: density of another sample; viscosity, conductivity, heat capacity of a reference model | 1%; 5% | +0.4%; +0.9%, +1.5%, +3.7% | [53]; [54] | Pass |
 | PRP-V33 | 90% peroxide file: vapor pressure at 448 K | 10% | +4.1% | [52] | Pass |
 | PRP-V33 | 75% alcohol file: viscosity at 343 K; vapor pressure at 316, 381 and 424 K | 5% | −0.3%; +1.9%, −1.4%, −0.4% | [47]; [57] | Pass; fit |
-| PRP-V34 | Turbine inlet of the Redstone A-7 from 76% peroxide; files of 76%, 90% and 98% against the check solver | 2%; 0.5% | −0.1%; 0.01% | [9]; [1] | Pass |
+| PRP-V34 | Turbine inlet of the Redstone A-7 from 76% peroxide; files of 76%, 90% and 98% against the check solver; $c^{\ast}$ of 13 strengths against a gas that keeps its composition | 2%; 0.5%; 0.5% | −0.1%; 0.01%; 0.18% | [9]; [1]; Analytic | Pass |
 | PRP-V31 | Redstone A-7 sea-level $I$ against the mean of four flights, 216.4 s | 2.5% | **+3.0%** | [41] | **Miss** |
 | PRP-V31 | A-7 shutdown impulse against 1.0 s, longer schedule | 10% | +5.3% | [41] | Fit |
 | PRP-V31 | A-7 cut off on its pad, time until chamber pressure is gone, 0.73 s: shorter schedule; longer | 10% | −4.5%; **+326%** | [41] | Pass; **miss** |

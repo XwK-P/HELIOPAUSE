@@ -1077,6 +1077,8 @@ def file_checks(gp):
     for c_ in (.76, .90, .98):
         h0 = c_*REAC['H2O2'][1]+(1-c_)*REAC['H2O'][1]-MIXED(c_); n_, Tc, cpm, gm = decomposed(gp, c_, h0)
         check('PRP-V34', f'{100*c_:.0f}% file against the check solver, gas temperature', P('gas', 100*c_)['T_K'][0], Tc, .005, 'C', 'K')
+    v = P('gas', np.linspace(70, 100, 13)); g_ = v['gamma_s']; c_ = np.sqrt(1e3*R*v['T_K']/v['molar_mass_g_mol']/g_)*((g_+1)/2)**((g_+1)/2/(g_-1))
+    check('PRP-V34', 'file, worst c* of 13 strengths against a gas that keeps its composition', np.abs(v['cstar_m_s']/c_-1).max(), 0, .005, 'A')
 
 
 MIXED = lambda c: 4184*np.interp(100*c, (70, 75, 90, 95, 98, 100), (9., 8.15, 4.3, 2.4, 1., 0))

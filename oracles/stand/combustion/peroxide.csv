@@ -1,9 +1,9 @@
 # Hydrogen peroxide decomposed on a catalyst, the rest of the liquid water. Made by make_combustion.py with NASA CEA 3.3.4.
-# Liquid at 298.15 K, 30 bar, with the heat of mixing. The gas keeps its composition as it expands.
+# Liquid at 298.15 K, 30 bar, with the heat of mixing. The gas keeps its composition as it expands, and its steam stays dry.
 axis,peroxide_percent_by_mass,13,linear,70,100
 [gas]
 T_K,molar_mass_g_mol,gamma_s,cstar_m_s,cp_J_kgK,sound_speed_m_s,viscosity_uPa_s,steam_mass_share
-513.065,21.0431,1.31793,687.822,1637.9,516.888,22.7671,0.670743
+513.065,21.0431,1.31793,670.613,1637.9,516.888,22.7671,0.670743
 576.996,21.1702,1.31022,710.38,1658.76,544.898,25.6411,0.658984
 640.572,21.2988,1.30274,747.656,1679.83,570.761,28.451,0.647224
 704.349,21.429,1.29555,783.078,1700.82,595.03,31.2053,0.635465
