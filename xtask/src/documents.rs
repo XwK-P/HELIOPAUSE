@@ -252,16 +252,16 @@ pub struct Table {
     pub rows: Vec<(usize, Vec<String>)>,
 }
 
-/// Every table but those in a block of code, which are examples.
+/// Every table that a reader sees. One in a block of code is an example, and one in a comment is hidden.
 pub fn tables(text: &str) -> Vec<Table> {
     let mut found: Vec<Table> = Vec::new();
     let (mut above, mut inside) = ("", false);
-    let mut code: Option<&str> = None;
+    let mut block: Option<Block> = None;
     for (number, line) in text.lines().enumerate() {
         let line = line.trim();
-        let fence = ["```", "~~~"].into_iter().find(|f| line.starts_with(f));
-        if code.is_some() || fence.is_some() {
-            code = if code.is_none() { fence } else { code.filter(|_| code != fence) };
+        let open = block.or_else(|| Block::opened_by(line));
+        if let Some(open) = open {
+            block = Some(open).filter(|open| !open.ends_with(line, block.is_none()));
             inside = false;
         } else if !line.starts_with('|') {
             inside = false;
@@ -274,6 +274,35 @@ pub fn tables(text: &str) -> Vec<Table> {
         above = line;
     }
     found
+}
+
+/// Lines that are no Markdown.
+#[derive(Clone, Copy)]
+enum Block {
+    /// Of code, with the sign that opened it and how often it stood there.
+    Code(char, usize),
+    Comment,
+}
+
+impl Block {
+    fn opened_by(line: &str) -> Option<Block> {
+        if line.starts_with("<!--") {
+            return Some(Block::Comment);
+        }
+        let sign = line.chars().next().filter(|c| matches!(c, '`' | '~'))?;
+        let rest = line.trim_start_matches(sign);
+        let length = line.len() - rest.len();
+        // "```helio run``` starts it" is a sentence.
+        (length >= 3 && !(sign == '`' && rest.contains(sign))).then_some(Block::Code(sign, length))
+    }
+
+    /// Whether a line is the last of the block. Its first line can be that only for a comment.
+    fn ends_with(self, line: &str, first: bool) -> bool {
+        match self {
+            Block::Code(sign, length) => !first && line.len() >= length && line.chars().all(|c| c == sign),
+            Block::Comment => line.contains("-->"),
+        }
+    }
 }
 
 /// The line of hyphens under a table's header.
@@ -290,41 +319,23 @@ pub fn cells(line: &str) -> Vec<String> {
 }
 
 /// Whether a cell or a value only holds the place of one, as "", "...", "TODO: ask", "n/a" and "unknown" do. "Unknown
-/// photographer, 1969" and "To be in line with Landsat 8" say something.
+/// photographer, 1969" says something. "To be in line with Landsat 8" may too, but no list tells it from "To be looked up".
+/// So nothing begins like that.
 pub fn says_nothing(text: &str) -> bool {
-    const LATER: [&str; 14] = [
-        "found",
-        "done",
-        "decided",
-        "confirmed",
-        "determined",
-        "defined",
-        "added",
-        "written",
-        "filled",
-        "checked",
-        "agreed",
-        "announced",
-        "supplied",
-        "completed",
-    ];
     let text = text.to_lowercase().replace('.', "");
     let words: Vec<&str> = text.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
-    // Whether these words stand alone, before a comma and the like or before "yet".
-    let alone = |phrase: &str| {
-        let mut rest = text.trim_start();
-        let begins = phrase.split(' ').all(|word| rest.strip_prefix(word).map(|after| rest = after.trim_start()).is_some());
-        begins && (!rest.starts_with(char::is_alphanumeric) || rest.starts_with("yet"))
-    };
     match words[..] {
-        [] | ["n", "a"] | ["na" | "pending" | "placeholder" | "missing"] => true,
-        ["todo" | "tbd" | "tbc" | "fixme" | "xxx", ..] | ["no", "idea", ..] => true,
-        ["to", "be", next, ..] if LATER.contains(&next) => true,
-        // "To be measured" says as little, and "To be measured against Landsat 8" may be an answer.
-        ["to", "be", next] if next.ends_with("ed") || matches!(next, "set" | "chosen" | "given") => true,
-        ["to", "do", "later" | "soon" | "next", ..] => true,
-        _ => ["unknown", "unclear", "not known", "to do", "to be"].into_iter().any(alone),
+        [] | ["n", "a"] | ["na" | "placeholder" | "missing"] => true,
+        ["todo" | "tbd" | "tbc" | "tba" | "wip" | "fixme" | "xxx" | "pending" | "later", ..] => true,
+        ["to", "do" | "be", ..] | ["not", "known", ..] | ["no", "idea", ..] | ["fill", "in", ..] | ["unknown" | "unclear", "yet", ..] => true,
+        [first @ ("unknown" | "unclear"), ..] => !text.trim_start().trim_start_matches(first).trim_start().starts_with(char::is_alphanumeric),
+        _ => false,
     }
+}
+
+/// What to do about such a cell or value, if there is something in it.
+pub fn start_again(text: &str) -> String {
+    if text.trim().is_empty() { String::new() } else { format!(": \"{}\" begins like something still to be written. Start with other words", text.trim()) }
 }
 
 /// What a text says, without its Markdown, where its links lead and numbers of sources such as `[17]`.
@@ -400,6 +411,27 @@ mod tests {
     }
 
     #[test]
+    fn only_a_table_that_a_reader_sees_counts() {
+        let table = "| ID |\n|---|\n| ABC-V1 |";
+        for (before, after, seen) in [
+            ("", "", true),
+            ("```helio run``` starts it.\n", "", true),
+            ("```\ncode\n```\n", "", true),
+            ("```\ncode\n````  \n", "", true),
+            ("<!-- counts -->\n", "\n<!-- end -->", true),
+            ("```toml\n", "\n```", false),
+            ("````\n```\n", "\n```\n````", false),
+            ("```\n~~~\n", "\n```", false),
+            ("```\n```toml\n", "\n```", false),
+            ("~~~ a`b\n", "\n~~~", false),
+            ("<!--\n", "\n-->", false),
+            ("<!-- Old:\n\n", "", false),
+        ] {
+            assert_eq!(tables(&format!("{before}{table}{after}")).len(), usize::from(seen), "{before}{table}{after}");
+        }
+    }
+
+    #[test]
     fn a_limit_is_kept_apart_from_what_shares_its_cell() {
         let mut documents = Documents::default();
         documents.add("docs/a.md", "| ID | Mass, kg | Reference and tolerance |\n|---|---|---|\n| ABC-V1 | 7 | 4 m/s [22], **2%** |");
@@ -464,9 +496,22 @@ mod tests {
             "To be supplied by the seller",
             "To be completed",
             "To be measured",
+            "To be approved by the technical director",
+            "To be looked up",
+            "To be in line with Landsat 8",
+            "To-do",
+            "To do before the merge",
+            "Not known at this time",
+            "TBA",
+            "WIP",
+            "Later",
+            "Fill in after the review",
+            "Pending the answer of the seller",
             "Unclear",
+            "Unclear yet",
         ] {
             assert!(says_nothing(nothing), "{nothing}");
+            assert!(nothing.trim().is_empty() || start_again(nothing).ends_with("Start with other words"));
         }
         for value in [
             "none",
@@ -477,10 +522,9 @@ mod tests {
             "Unknown photographer, 1969",
             "Torben",
             "我们",
-            "To be in line with Landsat 8",
-            "Not known before: the noise",
-            "To do justice to it",
-            "To be based on Landsat 8",
+            "In line with Landsat 8",
+            "The noise, not known before",
+            "Depends on what is still to be measured",
         ] {
             assert!(!says_nothing(value), "{value}");
         }

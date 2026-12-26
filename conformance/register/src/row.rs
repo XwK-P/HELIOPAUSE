@@ -166,7 +166,7 @@ impl Row {
     /// The largest error that a miss may be measured with, because it is rounded like the one stated.
     pub fn worst(&self) -> Option<f64> {
         let (limit, error) = (self.limit().ok()?, self.error?);
-        let half = 0.5 * 0.1_f64.powi(i32::try_from(self.decimals).unwrap_or(i32::MAX));
+        let half = self.half();
         // A share is worse the smaller it is.
         let least = error - half;
         Some(if !limit.is_share(error) {
@@ -176,6 +176,16 @@ impl Row {
         } else {
             f64::INFINITY
         })
+    }
+
+    /// Whether the last digit of `error` lets it grow by more than a tenth: 0.1 of what is wanted would hold down to 0.05.
+    fn is_too_coarse(&self) -> bool {
+        self.error.is_some_and(|error| self.half() > error / 10.0 * (1.0 + 1e-9))
+    }
+
+    /// Half the last digit that `error` is written with.
+    fn half(&self) -> f64 {
+        0.5 * 0.1_f64.powi(i32::try_from(self.decimals).unwrap_or(i32::MAX))
     }
 
     /// The numbers the limit is written with.
@@ -197,6 +207,14 @@ impl Row {
         }
         if self.error.is_some_and(|e| !e.is_finite() || e < 0.0) {
             found.push("has an error that is not a finite number, or has a minus sign".into());
+        } else if self.error == Some(0.0) {
+            found.push("has an error of 0, and a miss is off by more than nothing. Write as many digits as show it".into());
+        } else if self.is_too_coarse() {
+            found.push(format!(
+                "has an error with too few digits, because rounding to them could hide a tenth of it. Write one more: {:.*}",
+                self.decimals + 1,
+                self.error.unwrap_or_default()
+            ));
         }
         found
     }
@@ -277,6 +295,30 @@ mod tests {
             "at_most = nan",
         ] {
             assert!(limit(keys).is_err(), "{keys}");
+        }
+    }
+
+    #[test]
+    fn the_error_of_a_miss_has_enough_digits_to_hold_it() {
+        for (error, enough) in [
+            ("7", true),
+            ("5", true),
+            ("4", false),
+            ("4.0", true),
+            ("0.1", false),
+            ("0.10", true),
+            ("0.5", true),
+            ("0.2", false),
+            ("12", true),
+            ("1e-3", false),
+            ("1.0e-3", true),
+            ("0", false),
+            ("0.000", false),
+        ] {
+            let text = format!(
+                "[[check]]\nid='A'\nquantity='q'\nexpected=1\nwithin_factor=2\nunit=''\nsource='s'\nvenue='component test'\nstate='miss'\nerror={error}"
+            );
+            assert_eq!(rows(&text).unwrap().remove(0).problems().is_empty(), enough, "{error}");
         }
     }
 
