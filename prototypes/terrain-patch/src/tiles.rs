@@ -100,7 +100,8 @@ impl Tile {
     }
 
     fn in_sight(self, look: &Look) -> bool {
-        let center = direction(self.uv(DVec2::splat(0.5))) * EARTH;
+        let middle = direction(self.uv(DVec2::splat(0.5)));
+        let center = middle * (EARTH + height(middle, self.width() / 8.0));
         let to = center - look.eye;
         let reach = self.width() * 0.75 + 4_000.0f64.min(self.width());
         let over = look.eye.length() - EARTH;
