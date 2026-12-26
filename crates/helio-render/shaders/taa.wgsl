@@ -14,7 +14,7 @@ fn from_ycocg(c: vec3f) -> vec3f {
     return vec3f(t + c.y, c.x + c.z, t - c.y);
 }
 // Compresses very bright pixels, so that one spark doesn't dominate an average and edges of a flame stay soft.
-const SQUEEZE_FROM: f32 = 16.0;    // times what a white wall shows
+const SQUEEZE_FROM: f32 = 2.0;    // in stored light, 16 times the screen's white
 fn squeeze(color: vec3f) -> vec3f {
     let c = min(color, vec3f(6e4));    // a value past the range of the image would spread as not-a-number
     return c / (SQUEEZE_FROM + max(c.r, max(c.g, c.b)));

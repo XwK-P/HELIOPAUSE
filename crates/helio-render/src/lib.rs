@@ -31,6 +31,10 @@ use view::{Passes, View};
 /// Light the clear desert air scatters out of a beam, 1/m. One can see 30 km.
 const HAZE: f32 = 1.3e-4;
 
+/// Images store light this many times darker than the screen shows it. A lamp's bulb is a million times
+/// brighter than the wall it lights, more than a half-size float can hold otherwise.
+const HEADROOM: f32 = 8.0;
+
 /// Share of a difference in brightness, in stops, that the eye evens out between parts of the view.
 const LOCAL_EYE: f32 = 0.5;
 
@@ -147,20 +151,21 @@ impl Renderer {
 
     fn expose(&mut self, dt: f32) {
         self.frame.prev_exposure = self.frame.exposure;
-        self.frame.exposure = match self.exposure {
+        let shown = match self.exposure {
             Exposure::Fixed(e) => e,
             Exposure::Eye(bias) | Exposure::Settled(bias) => match self.passes.meter.target() {
                 Some(goal) if matches!(self.exposure, Exposure::Settled(_)) => goal * bias.exp2(),
                 Some(goal) => self.eye.follow(goal, dt) * bias.exp2(),
                 // Nothing measured yet: a guess from the lamps' own light.
-                None => self.frame.exposure.max(0.05),
+                None => self.exposure_now().max(0.05),
             },
         };
+        self.frame.exposure = shown / HEADROOM;
     }
 
     /// What light is multiplied by before the film curve, 1/(cd/m²).
     pub fn exposure_now(&self) -> f32 {
-        self.frame.exposure
+        self.frame.exposure * HEADROOM
     }
 
     /// Records one picture into `target`.

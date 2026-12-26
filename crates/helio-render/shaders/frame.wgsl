@@ -1,6 +1,6 @@
 // Group 0, shared by every pass. Mirrors `FrameUniform` in src/frame.rs.
 // Lengths are meters, light is photometric and linear Rec. 709: candela for sources,
-// candela per square meter for what the camera sees. `exposure` turns that into display range
+// candela per square meter for what the camera sees. `exposure` turns that into what images store
 // and is applied before anything is written to a 16-bit float target.
 
 const PI: f32 = 3.14159265359;
@@ -88,3 +88,6 @@ fn pixel_noise(pixel: vec2u) -> vec4f {
 }
 
 fn luminance(c: vec3f) -> f32 { return dot(c, vec3f(0.2126, 0.7152, 0.0722)); }
+
+// Dims light an image could not hold, all colors alike. Two such layers still add up to less than a half-size float ends at.
+fn within_range(c: vec3f) -> vec3f { return c * min(1.0, 3e4 / max(max(c.r, max(c.g, c.b)), 1.0)); }

@@ -69,5 +69,5 @@ fn plume_fs(in: Fullscreen) -> @location(0) vec4f {
     let light = (a.light * b.through + b.light) * leftover.through + leftover.light + sparks(o, d, end);
     let through = a.through * b.through * leftover.through;
     if light.x <= 0.0 { discard; }
-    return vec4f(light * frame.exposure, 1.0 - through);
+    return vec4f(within_range(light * frame.exposure), 1.0 - through);
 }

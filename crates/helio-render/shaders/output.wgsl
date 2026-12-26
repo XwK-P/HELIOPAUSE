@@ -7,6 +7,9 @@
 @group(1) @binding(1) var veil: texture_2d<f32>;
 @group(1) @binding(2) var scene_depth: texture_depth_2d;
 
+// Mirrors the constant of the same name in src/lib.rs.
+const HEADROOM: f32 = 8.0;
+
 // Share of light the eye scatters into the veil (docs/direction, night engine firing, 4.8).
 const VEIL: f32 = 0.10;
 
@@ -30,7 +33,7 @@ const LAMPLIGHT = mat3x3f(0.8228, 0.0150, 0.0299, -0.3184, 1.1099, 0.1095, -0.06
 
 // In very dim light the eye sees no color and is more sensitive to blue.
 fn night_vision(c: vec3f) -> vec3f {
-    let real = luminance(c) / frame.exposure;
+    let real = luminance(c) / (HEADROOM * frame.exposure);
     let day = smoothstep(-3.5, -1.0, log2(max(real, 1e-7)) / 3.3219);
     let rod = dot(c, vec3f(0.08, 0.60, 0.42));
     return mix(rod * vec3f(0.82, 1.0, 1.06), max(LAMPLIGHT * c, vec3f(0.0)), day);
@@ -90,8 +93,8 @@ fn sharpened(uv: vec2f) -> vec3f {
 
 @fragment
 fn output_fs(in: Fullscreen) -> @location(0) vec4f {
-    let around = textureSampleLevel(veil, linear_clamp, in.uv, 0.0).rgb;
-    let c = locally_adapted(mix(sharpened(in.uv + shimmer(in.uv)), around, VEIL), around);
+    let around = HEADROOM * textureSampleLevel(veil, linear_clamp, in.uv, 0.0).rgb;
+    let c = locally_adapted(mix(HEADROOM * sharpened(in.uv + shimmer(in.uv)), around, VEIL), around);
     let dither = (pixel_noise(vec2u(in.position.xy)).x - 0.5) / 255.0;
     return vec4f(film(night_vision(c)) + dither, 1.0);
 }

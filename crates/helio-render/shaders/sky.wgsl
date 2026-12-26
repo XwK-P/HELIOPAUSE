@@ -39,10 +39,10 @@ fn sky_luminance(dir: vec3f) -> vec3f {
     // Air glows faintly everywhere, more along the long path near the horizon.
     var c = vec3f(0.00017, 0.00021, 0.00024) * (1.0 + 2.6 * exp(-up * 7.0));
     if dir.y <= 0.0 { return c; }
-    if frame.exposure > 0.02 {
+    if frame.exposure > 0.0025 {
         let clear = 1.0 - exp(-up * 9.0);
         c += stars(dir) * clear;
-        if frame.exposure > 1.0 { c += milky_way(dir) * clear; }
+        if frame.exposure > 0.125 { c += milky_way(dir) * clear; }
     }
     return c;
 }
