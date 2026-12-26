@@ -222,6 +222,7 @@ The Manifest is where the player schedules (GDD 2.5). It is a chart of time.
 - **Must.** A date is drawn with the marks of the Line: a hollow tick for the plan, a hatched span for its band, a solid tick for what happened. A window is a span with its edges hatched as wide as their uncertainty.
 - **Must.** A Commitment is a dated mark with its name, and it shows its distance from the plan it depends on.
 - **Must.** A queue is shown as a queue: each vehicle in its place in line, with what it is waiting for (GDD 7.9).
+- **Must.** Where something is being built to reach a thing that is moving out of reach, the Manifest shows both dates on one row: the build's finishing date with its band, and the date on which the thing passes beyond what the present equipment can reach. For the Long Shot these are the finishing date of the antenna and its receiver, and the date on which the probe passes out of the present antenna's reach, with the planner's band on the crossing year lying across both (campaign design 2.7). The second date has a narrow band, because the probe's distance on any date is well known, and the crossing band is decades wide. The player reads the bet off one row, and it opens no screen.
 - **Must.** The clock's controls are here and in the frame, and they are the same controls.
 
 ### 4.5 The Record
@@ -256,10 +257,33 @@ Commit is the one verb (GDD 2.4), and it has one control.
 | The gate's state | "Go" when every row is go, "no go" otherwise |
 | What happens next | What the gate will do by itself and when: "Goes in 12 s", "Runs the no-go branch in 12 s", at a hold point "Waiting for your answer", or at the gate that starts a test or a flight "Waiting for your Commit" |
 | The ways out | Each abort option still open, with the time left to it as a figure and a shrinking bar. Under ten seconds the figure is in tenths |
+| The way home | On every gate of a crewed flight, one row: the best return still open from here, or "none" (below) |
+| What the release lacks | On every gate of an approach to a world that is not landable in the installed release, one row that says so (below) |
 | The Call | The default, in place, to move or leave |
 | The answer | Go and no go. When the gate reads no go, go is under a guard, and the Record keeps the override. At the gate that starts a test or a flight, go is the guarded Commit control |
 
 - **Must.** The panel can be answered while paused, and the answer acts when the clock resumes (GDD 5.14).
+
+**The way home.** Every crewed flight plan shows its way home, from the first crewed flight on (campaign design 1.9). The Crew document owns the rule. This is how it is shown.
+
+- **Must.** It is one row, the same in the planner and on every Commit Gate of a crewed flight: the best return still open from here, with its arrival date and place, and the worst case left on each line of the Margin Sheet that limits it, among propellant, consumables, dose and wear. Each figure has its band, like any other.
+- **Must.** The row is the same in every era, and only its figures grow. In Era I it is a splashdown time and whether the recovery ship is inside the band: "Way home: splashdown 14:32 to 14:41. Recovery ship inside the band." Home is any Site that can keep the crew, and the row names it.
+- **Must.** When no return clears every limit inside its bands, the row reads "none". "A way home exists" is a gate limit that every crewed gate carries by default, so it has its own row among the limits. With the way home at "none" that row reads no go, and so does the gate.
+- **Must.** Going past it is the player's own act. Go is under its guard, as at any gate that reads no go, and beside the guard stands what the Record will say: "No way home exists. Going is your override, and the Record will name it." It is a statement and not a question, because the guard is the question.
+- **Must.** A loss in flight that closes the last way home is an alert at once, as any broken limit is (section 6.1). Its line names the quantity that ran out and the date.
+
+**A world that is not yet landable.** Before a world is landable, a vehicle that reaches its surface is recorded as a contact or an impact, and the planner and every Commit Gate say so before the flight (GDD 6.9). The campaign design rules what happens to a crew there and leaves the words to this document (campaign design 4.5).
+
+- **Must.** When a flight plan's path touches a world that is not landable in the installed release, the planner and every Commit Gate of the approach carry one row that says so, always in view. It names the limit of the installed release. It invents no cause, and it never calls a soft contact a failure.
+
+| Case | First wording, with the Moon as the example |
+|---|---|
+| Nobody aboard | "The surface of the Moon is not modeled in the installed release. The vehicle will be recorded as a contact or an impact and will take no more commands. Everything measured up to the touch is kept." |
+| Crew aboard | "The surface of the Moon is not modeled in the installed release. The vehicle will rest on a plain surface. It stays a working vehicle and can lift off. Nothing can be done outside it." |
+| Crew aboard, if the plain surface cannot be built in time, which is the campaign design's fallback | The plan cannot be Committed. In place of the Commit control stands the reason: "The surface of the Moon is not modeled in the installed release, so a crewed vehicle cannot be Committed to touch it." |
+
+- **Must.** On a crewed descent to such a world the way-home row is there as on any crewed flight. It shows the liftoff with its bands, which are wide on a plain surface, and says why: "Liftoff bands are wide, because the surface is plain."
+- **Must.** Afterward the Record says the same in its own pages, and the Chronicle records a contact and never a landing. No capstone and no first is shown for it (campaign design 4.5).
 - **Must.** Limits are set at the Bench, on the Procedure, on a panel of the same form.
 
 ## 6. Alerts and the clock
@@ -343,6 +367,10 @@ A path looks different depending on what it is drawn against, so the frame is al
 - **Must.** The planner offers solutions to pick from, as a short list and as marks on a strip of time: each with its departure, its arrival, its propellant with a band, and its flight time (GDD 5.3).
 - **Must.** Options appear at once. A solution not yet worked out in full gravity is drawn as a dotted sketch tagged "approximate". When the full model has sharpened it, the sketch is replaced by the dashed path and its band. There is no spinner and no wait.
 - **Must.** A correction on request is one control at a correction point: "Solve". The result is a burn like any other, and its cost comes out of the allowance on the Margin Sheet.
+- **Must.** Where the choice is between launch windows, the list holds at least the next eight, so that poor windows and the good ones beyond them are seen together (campaign design 2.9). One window is the selected one. Each row shows the window's date, its launch energy, its departure direction beside what the player's own launch site can reach, what that direction costs from this site (campaign design 2.7), the predicted date of what the flight is for with its band, and that date's difference from the selected window's with the band of the difference. For the Long Shot the date is the crossing year.
+- **Must.** The difference is drawn with its own band and is never left to be read off two dates. The error that both windows share cancels in it, so the planner can say that one window arrives decades before another while it cannot say within thirty years when either arrives. Two wide bands side by side would hide the one thing the player can know.
+- **Must.** A figure that rests on a part of the model which the simulation documents call speculative carries the tag "speculative" in its row, as a crossing down the heliosphere's tail does. A band too wide to give a date says so in words: "No year can be named."
+- **Must.** The cost of the player's launch site is shown here, where windows are compared. It is not shown where a campaign is created, because nobody can use it there (campaign design 2.7).
 
 ## 8. Input
 
@@ -447,3 +475,6 @@ The interface direction adds six things that the game design document does not a
 | Whether the Bench should offer more than drawings. The direction says no and keeps the built Article for the world | Executive producer, at the first Bench review |
 | Instruments that would work without power, such as a mechanical gauge. The art and interface direction treat an instrument's face as a drawing, and the Articles document should say which instruments need no power | Articles and the Bench |
 | Small screens. The sizes here assume a desk or a television. A handheld is not a target (technical design 08) | Technical design |
+| The band on the difference between two windows' crossing years, and the crossing band for the smaller probe. This document gives how they are shown | Simulation, on the campaign design's ask S1 |
+| The final wording of the way-home row and of the rows for a world that is not yet landable. The wordings in section 5 are first wordings | The Crew document for the way home, and the Record document for what the Record says |
+| Checks for the way-home row, the rows for a world that is not yet landable, the list of windows and the Manifest's two dates. None of these rules has a check yet | Interface direction, once the production plan says which packages build them |

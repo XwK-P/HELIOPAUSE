@@ -5,6 +5,9 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::{fs, io, thread};
 
+/// Copies of other people's libraries that we had to change.
+pub const THIRD_PARTY: &str = "third_party/";
+
 /// Every file below a folder, as sorted paths with `/`. A folder that isn't there has none.
 pub fn below(top: &str) -> io::Result<Vec<String>> {
     let mut found = Vec::new();
@@ -21,11 +24,12 @@ fn walk(folder: &str, found: &mut Vec<String>) -> io::Result<()> {
         let name = entry.file_name();
         let Some(name) = name.to_str() else { return Err(io::Error::other(format!("{folder} holds a file whose name is not UTF-8"))) };
         let path = if folder == "." { name.to_owned() } else { format!("{folder}/{name}") };
+        let is_folder = entry.file_type()?.is_dir();
         // What builds leave behind, and what the Mac's file window does.
-        if matches!(path.as_str(), ".git" | "target" | "out") || name == ".DS_Store" {
+        if matches!(path.as_str(), ".git" | "target" | "out") || name == ".DS_Store" && !is_folder {
             continue;
         }
-        if entry.file_type()?.is_dir() {
+        if is_folder {
             walk(&path, found)?;
         } else {
             found.push(path);
@@ -43,6 +47,11 @@ pub fn read(path: &str) -> Result<String, String> {
     fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))
 }
 
+/// A file as Git keeps it, if it is there: of a link the path that it leads to, so that what stands there can't pass for it.
+pub fn own(path: &str) -> Option<String> {
+    fs::read_link(path).map(|to| to.to_string_lossy().into_owned()).or_else(|_| fs::read_to_string(path)).ok()
+}
+
 pub fn git(words: &[&str]) -> Result<String, String> {
     let out = Command::new("git").args(words).output().map_err(|e| format!("git: {e}"))?;
     if !out.status.success() {
@@ -51,15 +60,29 @@ pub fn git(words: &[&str]) -> Result<String, String> {
     String::from_utf8(out.stdout).map_err(|_| format!("git {}: the answer is not UTF-8", words.join(" ")))
 }
 
-/// The commit of `main` that the present state grew from. In a merge that isn't committed yet, the state already holds what
-/// it brings in.
-pub fn base() -> Result<String, String> {
-    let merging = git(&["rev-parse", "--quiet", "--verify", "MERGE_HEAD"]);
-    let main = ["origin/main", "main"].into_iter().find_map(|main| {
-        let words = ["merge-base", main, "HEAD"];
-        git(&words.into_iter().chain(merging.as_deref().ok().map(str::trim)).collect::<Vec<_>>()).ok()
-    });
-    main.map(|commit| commit.trim().to_owned()).ok_or("git: there is no branch main to compare with. Fetch it first".into())
+/// The branch `main`, as it was last fetched.
+pub fn main() -> Result<&'static str, String> {
+    let has = |branch: &&str| git(&["rev-parse", "--quiet", "--verify", branch]).is_ok();
+    ["origin/main", "main"].into_iter().find(has).ok_or("git: there is no branch main to compare with. Fetch it first".into())
+}
+
+/// The commit of `main` that a commit grew from. For `HEAD` that means the present state: in a merge that isn't committed yet
+/// it already holds what it brings in.
+pub fn base(of: &str) -> Result<String, String> {
+    let merging = if of == "HEAD" { git(&["rev-parse", "--quiet", "--verify", "MERGE_HEAD"]).ok() } else { None };
+    let words: Vec<&str> = ["merge-base", main()?, of].into_iter().chain(merging.as_deref().map(str::trim)).collect();
+    git(&words).map(|commit| commit.trim().to_owned()).map_err(|_| {
+        let has = git(&["cat-file", "-e", &format!("{of}^{{commit}}")]).is_ok();
+        let short = || git(&["rev-parse", "--is-shallow-repository"]).is_ok_and(|answer| answer.trim() == "true");
+        let why = match has {
+            false => format!("this copy doesn't hold the commit {of}. Fetch it first"),
+            true if short() => {
+                "this copy holds only the last part of the history, and where it left main isn't in it. Run: git fetch --unshallow origin".into()
+            }
+            true => "this branch and main have no commit in common".into(),
+        };
+        format!("git: {why}")
+    })
 }
 
 /// Files as they were at a commit, with None for each that wasn't there. All in one call, because there can be many.
@@ -103,5 +126,18 @@ mod tests {
         let answer = "ab12 blob 4\na\nb\n\nmain:x y missing\nab12 blob 0\n\n";
         assert_eq!(parts(answer.as_bytes(), &["a", "x y", "c"]).unwrap(), [Some("a\nb\n".into()), None, Some(String::new())]);
         assert_eq!(parts(b"ab12 blob 40\nshort", &["a"]), None);
+    }
+
+    #[test]
+    fn a_folder_with_the_name_of_a_file_we_skip_is_read() {
+        let top = std::env::temp_dir().join(format!("xtask-below-{}", std::process::id()));
+        for folder in ["a", "a/.DS_Store"] {
+            fs::create_dir_all(top.join(folder)).unwrap();
+            fs::write(top.join(folder).join("b"), "").unwrap();
+        }
+        fs::write(top.join(".DS_Store"), "").unwrap();
+        let top = top.to_str().unwrap();
+        assert_eq!(below(top).unwrap(), [format!("{top}/a/.DS_Store/b"), format!("{top}/a/b")]);
+        fs::remove_dir_all(top).unwrap();
     }
 }

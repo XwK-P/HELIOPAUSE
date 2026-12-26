@@ -8,6 +8,7 @@ const TOOLS: &str = "packs/base/licenses/licenses.toml";
 
 pub fn add(cases: &mut Cases) {
     fields(cases);
+    begins_like(cases);
     licenses(cases);
     generated(cases);
     every_ledger(cases);
@@ -62,6 +63,33 @@ fn fields(cases: &mut Cases) {
     fault(cases, "a revenue cap of 0", Entry::thing().with("revenue_cap", 0));
     fault(cases, "a revenue cap on something of ours", Entry::ours("extra.thing", "thing.txt", "content").with("revenue_cap", 100_000));
     cases.honest("conditions", |f| plant(f, &Entry::thing().with("conditions", "The notice goes to every territory we sell in.")));
+}
+
+/// Text that begins like something still to be written says nothing, whatever follows.
+fn begins_like(cases: &mut Cases) {
+    for (key, text) in [
+        ("source", "To be asked from the seller"),
+        ("source", "pending an answer"),
+        ("evidence", "Pending the answer of the seller"),
+        ("notice", "TO BE AGREED WITH THE MAKER"),
+    ] {
+        fault(cases, &format!("the {key} {text:?}"), Entry::thing().with(key, text));
+    }
+    fault(
+        cases,
+        "something of ours with evidence to be written",
+        Entry::ours("extra.thing", "thing.txt", "content").with("evidence", "To be written by the lab"),
+    );
+    for (key, text) in [
+        ("source", "A drawing still to be dated, National Archives"),
+        ("evidence", "The terms are in the lab's safe, pending a copy here"),
+        ("notice", "Contains things by Example, later changed by the lab."),
+        // These only share their first letters with such words.
+        ("source", "Lateral Sounds, a studio"),
+        ("evidence", "To bend it we asked the maker, whose answer is in the lab's safe"),
+    ] {
+        cases.honest(&format!("the {key} {text:?}"), move |f| plant(f, &Entry::thing().with(key, text)));
+    }
 }
 
 fn licenses(cases: &mut Cases) {

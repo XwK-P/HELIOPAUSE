@@ -6,8 +6,8 @@ use std::path::Path;
 
 use conformance_register::{Row, State, Venue};
 
-use super::HINT;
 use super::rows::{self, Placed};
+use super::{HINT, pairs};
 use crate::documents::{Documents, TableRow};
 use crate::{files, ids, numbers};
 
@@ -43,19 +43,26 @@ pub fn generate(documents: &Documents, before: &[Placed]) -> Generated {
             _ => {}
         }
     }
-    let of = |all: &[&Row], id: &str| all.iter().filter(|r| r.id == id).count();
-    let old: Vec<&Row> = before.iter().map(|p| &p.row).collect();
-    let single: Vec<bool> = made.rows.iter().map(|r| of(&made.rows.iter().collect::<Vec<_>>(), &r.id) == 1 && of(&old, &r.id) == 1).collect();
-    for (row, single) in made.rows.iter_mut().zip(single) {
-        // The only row of a check stays the same row when its quantity is put into other words.
-        let same = |old: &Row| old.id == row.id && (single || old.quantity == row.quantity);
+    keep_states(&mut made.rows, before);
+    made
+}
+
+/// Every row starts from the state that it had. A row whose quantity was put into other words is known by the rest of it, and
+/// the only row of a check by that.
+fn keep_states(rows: &mut [Row], before: &[Placed]) {
+    let mut old: Vec<&Row> = before.iter().map(|p| &p.row).collect();
+    let made = rows.to_vec();
+    let mut new: Vec<&Row> = made.iter().collect();
+    let mut pairs = pairs::pair(&mut old, &mut new, |a, b| usize::from((&a.id, &a.quantity) == (&b.id, &b.quantity)));
+    pairs.extend(pairs::pair(&mut old, &mut new, pairs::reworded));
+    pairs.extend(pairs::pair(&mut old, &mut new, |a, b| usize::from(a.id == b.id)));
+    for row in rows {
+        let was = pairs.iter().find(|(_, new)| *new == row).map(|(old, _)| old);
         // What a design script showed, a test in its place has yet to show.
-        let replaced = |old: &Row| old.venue == Venue::DesignScript && row.venue != Venue::DesignScript;
-        if let Some(old) = old.iter().find(|old| same(old) && !replaced(old)) {
-            (row.state, row.error) = (old.state, old.error);
+        if let Some(old) = was.filter(|old| old.venue != Venue::DesignScript || row.venue == Venue::DesignScript) {
+            (row.state, row.error, row.decimals) = (old.state, old.error, old.decimals);
         }
     }
-    made
 }
 
 fn row(from: &TableRow) -> Result<Row, String> {
@@ -80,6 +87,7 @@ fn row(from: &TableRow) -> Result<Row, String> {
         venue: venue(&cell("venue"))?,
         state: State::Target,
         error: None,
+        decimals: 0,
         note: None,
         evidence_for: models("evidence for")?,
         tuned_for: models("tuned")?,
@@ -113,7 +121,7 @@ fn limit(row: &mut Row, expected: &str, tolerance: &str) -> Result<(), String> {
     row.expected = Some(number(expected)?);
     if let Some(percent) = tolerance.strip_suffix('%') {
         row.within_percent = Some(number(percent)?);
-    } else if let Some(factor) = tolerance.to_lowercase().strip_prefix("factor ") {
+    } else if let Some(factor) = numbers::factor(tolerance) {
         row.within_factor = Some(number(factor)?);
     } else {
         row.within = Some(number(tolerance)?);
@@ -159,7 +167,7 @@ pub fn text(rows: &[Row]) -> String {
         let state = format!("{:?}", row.state).to_lowercase();
         let _ = writeln!(out, "state = \"{state}\"");
         if let Some(error) = row.error {
-            let _ = writeln!(out, "error = {}", toml::Value::from(error));
+            let _ = writeln!(out, "error = {error:.*}", row.decimals);
         }
     }
     out

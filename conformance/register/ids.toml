@@ -322,31 +322,31 @@ FLR-V7 = { in = "docs/simulation/10-failures-and-reliability.md", limit = "facto
 FLR-V8b = { in = "docs/simulation/10-failures-and-reliability.md", limit = "10⁻⁶", words = "65260897" }
 FLR-V9 = { in = "docs/simulation/10-failures-and-reliability.md", limit = "8%", words = "ea8eb607" }
 GNC-V1 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Jacobi elliptic functions. 10⁻⁶ and 10⁻⁹.", words = "b5d04e74" }
-GNC-V10a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "78.4 s [23], 5%", words = "62f50ced" }
+GNC-V10a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "78.4 s, 5%", words = "62f50ced" }
 GNC-V10b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Own limits, 1 m and 1.5 m/s", words = "b3c614d3" }
 GNC-V11 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Own limit, 2 km", words = "406181e9" }
 GNC-V12 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Two exact orbits, own limit 1 m", words = "772a7db1" }
 GNC-V13 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "15, statistical ideal, 2%", words = "6757e74e" }
-GNC-V14 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Under 30 km [14]", words = "15bfcada" }
-GNC-V15a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "10 days without commands [29], 2 days", words = "2ae515f4" }
-GNC-V15b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "10 [18], 2 days", words = "5fa7cca6" }
-GNC-V15c = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "17 [33], 2 days", words = "95c12114" }
-GNC-V16a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "13.3 dB [15], 0.5 dB", words = "31926500" }
-GNC-V16b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "At least 0 [28]", words = "148b203d" }
-GNC-V16c = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "At least 0 [34]", words = "aec4315d" }
-GNC-V16d = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Above 700 bit/s [35]", words = "2f2bdc32" }
-GNC-V16e = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = 'At least 0. "Only a few dB" [38].', words = "3d2ef2c9" }
-GNC-V17 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "25 Mbit/s [17], 5%", words = "c897b0cf" }
-GNC-V18 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "7.5° [21], 5%", words = "be0f7960" }
+GNC-V14 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Under 30 km", words = "15bfcada" }
+GNC-V15a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "10 days without commands, 2 days", words = "2ae515f4" }
+GNC-V15b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "10, 2 days", words = "5fa7cca6" }
+GNC-V15c = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "17, 2 days", words = "95c12114" }
+GNC-V16a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "13.3 dB, 0.5 dB", words = "31926500" }
+GNC-V16b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "At least 0", words = "148b203d" }
+GNC-V16c = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "At least 0", words = "aec4315d" }
+GNC-V16d = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Above 700 bit/s", words = "2f2bdc32" }
+GNC-V16e = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = 'At least 0. "Only a few dB".', words = "3d2ef2c9" }
+GNC-V17 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "25 Mbit/s, 5%", words = "c897b0cf" }
+GNC-V18 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "7.5°, 5%", words = "be0f7960" }
 GNC-V19a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Own limit, 2 m/s", words = "6071affe" }
 GNC-V19b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "6.6, 7.3 and 7.4 s on webcasts, 10%", words = "948a8ef2" }
 GNC-V2 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Closed form, 0.0001%", words = "a230e41a" }
-GNC-V20 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "60° cone within one orbit [1], from a first cone of 0.1 to 5°", words = "699561a7" }
-GNC-V21 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Mass at landing 16,153 lb [22], within 2% of the 18,184 lb of propellant [loaded](missions/apollo-11.md)", words = "32eb0bb3" }
-GNC-V22 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Momentum stays under 19,040 N m s [2]", words = "2879adc0" }
-GNC-V23 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Miss at parachute opening 2.4 km [36], within a factor of 2", words = "1caf91b2" }
+GNC-V20 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "60° cone within one orbit, from a first cone of 0.1 to 5°", words = "699561a7" }
+GNC-V21 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Mass at landing 16,153 lb, within 2% of the 18,184 lb of propellant loaded", words = "32eb0bb3" }
+GNC-V22 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Momentum stays under 19,040 N m s", words = "2879adc0" }
+GNC-V23 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Miss at parachute opening 2.4 km, within a factor of 2", words = "1caf91b2" }
 GNC-V24 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "From 50 m/s to touchdown 6.6 s on SAOCOM 1A, 7.3 s on CRS-11 and 7.4 s on CRS-12, each within 10%. A fit, because the gate was chosen on these flights.", words = "50ad0c9e" }
-GNC-V25 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "99% inside the contact limits of the docking standard [6]", words = "ada8c1fc" }
+GNC-V25 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "99% inside the contact limits of the docking standard", words = "ada8c1fc" }
 GNC-V26 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "0.1%", words = "aeae1408" }
 GNC-V27 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Identical to the last bit", words = "793291ed" }
 GNC-V28 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Identical to the last bit", words = "f5468aad" }
@@ -356,7 +356,7 @@ GNC-V31 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.
 GNC-V32 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Miss at parachute opening under 5 km, own limit", words = "b283797c" }
 GNC-V33 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Fuel within 0.1% of the linear-program solution, residuals below 10⁻⁴, under 5 million operations", words = "d7310411" }
 GNC-V3a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Closed form, 0.01%", words = "a5212e9a" }
-GNC-V3b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "About 7 days [1], 50%", words = "dd742b4e" }
+GNC-V3b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "About 7 days, 50%", words = "dd742b4e" }
 GNC-V4 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "3,400.8 s, small-angle formula, 0.1%", words = "b0448097" }
 GNC-V5a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "8.525 kg/day, formula, 0.5%", words = "c3a86c3b" }
 GNC-V5b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "13.265 kg/day, formula, 0.5%", words = "04bec3c8" }
@@ -367,19 +367,19 @@ GNC-V6a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.
 GNC-V6b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "17.89 dB, the panel's margin, 0.3 dB", words = "1d999ac1" }
 GNC-V6c = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "0 wrong", words = "fcdcc4d2" }
 GNC-V7a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Numerical quadrature, 10⁻⁶", words = "cabbc49a" }
-GNC-V7b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "147.13 s [22], 2%", words = "350d6cd0" }
+GNC-V7b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "147.13 s, 2%", words = "350d6cd0" }
 GNC-V7c = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Own limits, 10 m and 0.1 m/s", words = "fff55d59" }
-GNC-V8a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "435 s [19], 2%", words = "330a31f9" }
-GNC-V8b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "1,845.9 m/s [19], 1%", words = "77a6e059" }
-GNC-V8c = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "2,689 kg [22], 2%", words = "35fd2c87" }
-GNC-V9a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "384 s [20], 2%", words = "e326fb30" }
-GNC-V9b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "443.8 m/s [20], 1%", words = "79fc00e6" }
-GNC-V9c = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "934.2 m/s [20], 1%", words = "6f0cef07" }
-GNC-V9d = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "506 s [20], 2%", words = "ee9754b2" }
-GNC-V9e = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "606 s [20], 2%", words = "562d394b" }
-GNC-V9f = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Plan [20], 5%", words = "da62042b" }
-GNC-V9g = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "714 s [20], 2%", words = "9539b023" }
-GNC-V9h = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "2,080.9 m/s [20], 1%", words = "4a1e4292" }
+GNC-V8a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "435 s, 2%", words = "330a31f9" }
+GNC-V8b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "1,845.9 m/s, 1%", words = "77a6e059" }
+GNC-V8c = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "2,689 kg, 2%", words = "35fd2c87" }
+GNC-V9a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "384 s, 2%", words = "e326fb30" }
+GNC-V9b = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "443.8 m/s, 1%", words = "79fc00e6" }
+GNC-V9c = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "934.2 m/s, 1%", words = "6f0cef07" }
+GNC-V9d = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "506 s, 2%", words = "ee9754b2" }
+GNC-V9e = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "606 s, 2%", words = "562d394b" }
+GNC-V9f = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Plan, 5%", words = "da62042b" }
+GNC-V9g = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "714 s, 2%", words = "9539b023" }
+GNC-V9h = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "2,080.9 m/s, 1%", words = "4a1e4292" }
 IFC-01 = { in = "docs/direction/30-interface.md", words = "28541f28" }
 IFC-02 = { in = "docs/direction/30-interface.md", words = "dfeb1541" }
 IFC-03 = { in = "docs/direction/30-interface.md", words = "6c2a3e5a" }
@@ -402,29 +402,29 @@ IFC-19 = { in = "docs/direction/30-interface.md", words = "1b112fb9" }
 IFC-20 = { in = "docs/direction/30-interface.md", words = "ce97abb1" }
 IFC-21 = { in = "docs/direction/30-interface.md", words = "11cfb217" }
 IFC-22 = { in = "docs/direction/30-interface.md", words = "ff2f14c6" }
-IND-V1 = { in = "docs/simulation/11-off-world-industry.md", limit = "0; 2", words = "a013dce1" }
-IND-V10 = { in = "docs/simulation/11-off-world-industry.md", limit = "10⁻⁶", words = "c1a401dd" }
-IND-V11 = { in = "docs/simulation/11-off-world-industry.md", limit = "10%; 10%; 5%", words = "ee78bf19" }
-IND-V12 = { in = "docs/simulation/11-off-world-industry.md", limit = "15%", words = "7a79c2ae" }
-IND-V13 = { in = "docs/simulation/11-off-world-industry.md", limit = "10%", words = "2ae7ffe8" }
-IND-V14 = { in = "docs/simulation/11-off-world-industry.md", limit = "1%; 10%; 5%", words = "c543f58e" }
+IND-V1 = { in = "docs/simulation/11-off-world-industry.md", limit = "0; 2", words = "ae51f608" }
+IND-V10 = { in = "docs/simulation/11-off-world-industry.md", limit = "10⁻⁶", words = "5079bcd4" }
+IND-V11 = { in = "docs/simulation/11-off-world-industry.md", limit = "10%; 10%; 5%", words = "96e957ee" }
+IND-V12 = { in = "docs/simulation/11-off-world-industry.md", limit = "15%", words = "598f9ab3" }
+IND-V13 = { in = "docs/simulation/11-off-world-industry.md", limit = "10%", words = "dad49ab2" }
+IND-V14 = { in = "docs/simulation/11-off-world-industry.md", limit = "1%; 10%; 5%", words = "d9cfb248" }
 IND-V15 = { in = "docs/simulation/11-off-world-industry.md", words = "02e25a0b" }
 IND-V16 = { in = "docs/simulation/11-off-world-industry.md", words = "01256b11" }
-IND-V17 = { in = "docs/simulation/11-off-world-industry.md", limit = "24%", words = "bfad2dab" }
-IND-V18 = { in = "docs/simulation/11-off-world-industry.md", limit = "10%", words = "dd3ded11" }
-IND-V19 = { in = "docs/simulation/11-off-world-industry.md", limit = "10%", words = "bcbcddd4" }
-IND-V2 = { in = "docs/simulation/11-off-world-industry.md", limit = "2%", words = "21f2aae4" }
+IND-V17 = { in = "docs/simulation/11-off-world-industry.md", limit = "24%", words = "6db0ea5e" }
+IND-V18 = { in = "docs/simulation/11-off-world-industry.md", limit = "10%", words = "5f9cff63" }
+IND-V19 = { in = "docs/simulation/11-off-world-industry.md", limit = "10%", words = "b12f6b21" }
+IND-V2 = { in = "docs/simulation/11-off-world-industry.md", limit = "2%", words = "27bc4ec7" }
 IND-V20 = { in = "docs/simulation/11-off-world-industry.md", words = "4b53c8e4" }
 IND-V21 = { in = "docs/simulation/11-off-world-industry.md", words = "207e67b6" }
-IND-V22 = { in = "docs/simulation/11-off-world-industry.md", limit = "10%", words = "8cb11588" }
-IND-V26 = { in = "docs/simulation/11-off-world-industry.md", limit = "1; 2", words = "a4480359" }
-IND-V3 = { in = "docs/simulation/11-off-world-industry.md", limit = "1%", words = "e9a17c76" }
-IND-V4 = { in = "docs/simulation/11-off-world-industry.md", limit = "10⁻⁶", words = "6fa468c1" }
-IND-V5 = { in = "docs/simulation/11-off-world-industry.md", limit = "1%; 10⁻⁶; 0", words = "0848b0fe" }
-IND-V6 = { in = "docs/simulation/11-off-world-industry.md", limit = "10⁻⁷; 0; 10⁻⁶", words = "8ead8e45" }
-IND-V7 = { in = "docs/simulation/11-off-world-industry.md", limit = "10⁻⁹", words = "75f6c909" }
-IND-V8 = { in = "docs/simulation/11-off-world-industry.md", limit = "1%; 10⁻⁹", words = "e09857dc" }
-IND-V9 = { in = "docs/simulation/11-off-world-industry.md", limit = "0", words = "2baa336a" }
+IND-V22 = { in = "docs/simulation/11-off-world-industry.md", limit = "10%", words = "4b25dbd5" }
+IND-V26 = { in = "docs/simulation/11-off-world-industry.md", limit = "1; 2", words = "4b5e8fdb" }
+IND-V3 = { in = "docs/simulation/11-off-world-industry.md", limit = "1%", words = "f02ddebb" }
+IND-V4 = { in = "docs/simulation/11-off-world-industry.md", limit = "10⁻⁶", words = "96df69dc" }
+IND-V5 = { in = "docs/simulation/11-off-world-industry.md", limit = "1%; 10⁻⁶; 0", words = "b1ed0cf7" }
+IND-V6 = { in = "docs/simulation/11-off-world-industry.md", limit = "10⁻⁷; 0; 10⁻⁶", words = "2a7ddfd4" }
+IND-V7 = { in = "docs/simulation/11-off-world-industry.md", limit = "10⁻⁹", words = "bcbb9b76" }
+IND-V8 = { in = "docs/simulation/11-off-world-industry.md", limit = "1%; 10⁻⁹", words = "ea91a6f8" }
+IND-V9 = { in = "docs/simulation/11-off-world-industry.md", limit = "0", words = "5363d958" }
 MBR-V1 = { in = "docs/simulation/missions/booster-recovery.md", limit = "5%", words = "f08eb597" }
 MBR-V10 = { in = "docs/simulation/missions/booster-recovery.md", limit = "As in that table", words = "ab4e124b" }
 MBR-V11 = { in = "docs/simulation/missions/booster-recovery.md", limit = "None", words = "d53ba86e" }
@@ -706,7 +706,7 @@ STR-V11 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10%", wor
 STR-V12 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10⁻⁴; 0.1%; 10⁻⁶", words = "56323482" }
 STR-V13 = { in = "docs/simulation/03-structures-and-mass.md", limit = "30%", words = "1d1cc96b" }
 STR-V14 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10%", words = "8806c022" }
-STR-V15 = { in = "docs/simulation/03-structures-and-mass.md", words = "1f819a7f" }
+STR-V15 = { in = "docs/simulation/03-structures-and-mass.md", words = "93823439" }
 STR-V16 = { in = "docs/simulation/03-structures-and-mass.md", limit = "factor 3", words = "82bbfbdb" }
 STR-V17 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10%", words = "38a4e415" }
 STR-V2 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10⁻⁹", words = "ff6ee23d" }
@@ -719,13 +719,13 @@ STR-V25 = { in = "docs/simulation/03-structures-and-mass.md", limit = "Same caus
 STR-V26 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10⁻⁹ relative", words = "e45d04e6" }
 STR-V27 = { in = "docs/simulation/03-structures-and-mass.md", limit = "1%", words = "e738f7fd" }
 STR-V28 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10%", words = "9b9641b2" }
-STR-V29 = { in = "docs/simulation/03-structures-and-mass.md", words = "e26a3c8b" }
+STR-V29 = { in = "docs/simulation/03-structures-and-mass.md", words = "3361d4cb" }
 STR-V3 = { in = "docs/simulation/03-structures-and-mass.md", limit = "1%; 2%", words = "42f04568" }
 STR-V4 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10⁻¹²", words = "277ed568" }
 STR-V5 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10⁻⁹", words = "b81abd3c" }
 STR-V6 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10%", words = "7179ec3b" }
 STR-V8 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10%", words = "420ae27c" }
-STR-V9 = { in = "docs/simulation/03-structures-and-mass.md", words = "3b2f4516" }
+STR-V9 = { in = "docs/simulation/03-structures-and-mass.md", words = "9e61671b" }
 SUB-V1 = { in = "docs/simulation/13-validation-plan.md", limit = "5%", words = "818dffef" }
 SUB-V2 = { in = "docs/simulation/missions/suborbital-mercury-redstone-3.md", words = "e8d6860c" }
 SUB-V3 = { in = "docs/simulation/missions/suborbital-mercury-redstone-3.md", words = "c1bbf5f1" }

@@ -23,6 +23,28 @@ state    = "passing"
 note     = "The guard refuses a protected path with anything else. A change that is not that must pass, so none may be refused."
 
 [[check]]
+id       = "TST-01"
+quantity = "changes let through that rely on their own edit of the guard"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 1"
+venue    = "component test"
+state    = "target"
+note     = "The document says such a change can't be merged, so none may get through. No test measures it before there is a merge job."
+
+[[check]]
+id       = "TST-01"
+quantity = "commits on main with a protected path that the nightly list leaves out"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 1"
+venue    = "component test"
+state    = "target"
+note     = "The document says the list names every such commit, so none may be left out. No test measures it before there is a merge job."
+
+[[check]]
 id       = "TST-02"
 quantity = "planted faults let through"
 expected = 0

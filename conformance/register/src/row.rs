@@ -21,6 +21,9 @@ pub struct Row {
     pub state: State,
     /// Of a documented miss: how far off it is, as the document states it. See `Limit::stated`.
     pub error: Option<f64>,
+    /// How many decimals `error` is written with. `rows` reads them.
+    #[serde(skip)]
+    pub decimals: usize,
     /// How the limit follows from the document's words, if its numbers don't stand there.
     pub note: Option<String>,
     #[serde(default)]
@@ -84,10 +87,21 @@ impl Limit {
 
     /// An error as `distance` measures it. Documents state a factor from either side: 0.2 of what is expected is 5 times off.
     pub fn stated(self, error: f64) -> f64 {
-        match self {
-            Limit::Factor { .. } if error > 0.0 && error < 1.0 => 1.0 / error,
-            _ => error,
-        }
+        if self.is_share(error) { 1.0 / error } else { error }
+    }
+
+    /// How far a value is off, in the measure and from the side in which a document stated `like`.
+    pub fn error(self, value: f64, like: f64) -> f64 {
+        if self.is_share(like) { 1.0 / self.distance(value) } else { self.distance(value) }
+    }
+
+    /// Whether an error, stated like another one, is larger than it.
+    pub fn is_worse(self, error: f64, stated: f64) -> bool {
+        if self.is_share(stated) { error < stated } else { error > stated }
+    }
+
+    fn is_share(self, error: f64) -> bool {
+        matches!(self, Limit::Factor { .. }) && error > 0.0 && error < 1.0
     }
 
     pub fn allowed(self) -> f64 {
@@ -149,6 +163,31 @@ impl Row {
         Ok(limit)
     }
 
+    /// The largest error that a miss may be measured with, because it is rounded like the one stated.
+    pub fn worst(&self) -> Option<f64> {
+        let (limit, error) = (self.limit().ok()?, self.error?);
+        let half = self.half();
+        // A share is worse the smaller it is.
+        let least = error - half;
+        Some(if !limit.is_share(error) {
+            error + half
+        } else if least > 0.0 {
+            limit.stated(least)
+        } else {
+            f64::INFINITY
+        })
+    }
+
+    /// Whether the last digit of `error` lets it grow by more than a tenth: 0.1 of what is wanted would hold down to 0.05.
+    fn is_too_coarse(&self) -> bool {
+        self.error.is_some_and(|error| self.half() > error / 10.0 * (1.0 + 1e-9))
+    }
+
+    /// Half the last digit that `error` is written with.
+    fn half(&self) -> f64 {
+        0.5 * 0.1_f64.powi(i32::try_from(self.decimals).unwrap_or(i32::MAX))
+    }
+
     /// The numbers the limit is written with.
     pub fn limit_numbers(&self) -> Vec<f64> {
         [self.expected, self.within, self.within_percent, self.within_factor, self.at_least, self.at_most].into_iter().flatten().collect()
@@ -168,6 +207,14 @@ impl Row {
         }
         if self.error.is_some_and(|e| !e.is_finite() || e < 0.0) {
             found.push("has an error that is not a finite number, or has a minus sign".into());
+        } else if self.error == Some(0.0) {
+            found.push("has an error of 0, and a miss is off by more than nothing. Write as many digits as show it".into());
+        } else if self.is_too_coarse() {
+            found.push(format!(
+                "has an error with too few digits, because rounding to them could hide a tenth of it. Write one more: {:.*}",
+                self.decimals + 1,
+                self.error.unwrap_or_default()
+            ));
         }
         found
     }
@@ -181,7 +228,30 @@ pub fn rows(text: &str) -> Result<Vec<Row>, String> {
         #[serde(default)]
         check: Vec<Row>,
     }
-    toml::from_str::<File>(text).map(|f| f.check).map_err(|e| e.to_string())
+    /// The same file for a second look, because 7 and 7.0 are one number.
+    #[derive(Deserialize)]
+    struct Written {
+        #[serde(default)]
+        check: Vec<Miss>,
+    }
+    #[derive(Deserialize)]
+    struct Miss {
+        error: Option<toml::Spanned<f64>>,
+    }
+    let mut rows = toml::from_str::<File>(text).map_err(|e| e.to_string())?.check;
+    let written = toml::from_str::<Written>(text).map_err(|e| e.to_string())?.check;
+    for (row, miss) in rows.iter_mut().zip(written) {
+        row.decimals = miss.error.and_then(|error| text.get(error.span())).map_or(0, decimals);
+    }
+    Ok(rows)
+}
+
+/// Of a number as TOML writes it: 2 for `7.00`, 4 for `1.5e-3`.
+fn decimals(number: &str) -> usize {
+    let (digits, power) = number.split_once(['e', 'E']).unwrap_or((number, "0"));
+    let after = digits.split_once('.').map_or(0, |(_, after)| after.replace('_', "").len());
+    let after = i64::try_from(after).unwrap_or(0) - power.parse::<i64>().unwrap_or(0);
+    usize::try_from(after).unwrap_or(0)
 }
 
 #[cfg(test)]
@@ -225,6 +295,30 @@ mod tests {
             "at_most = nan",
         ] {
             assert!(limit(keys).is_err(), "{keys}");
+        }
+    }
+
+    #[test]
+    fn the_error_of_a_miss_has_enough_digits_to_hold_it() {
+        for (error, enough) in [
+            ("7", true),
+            ("5", true),
+            ("4", false),
+            ("4.0", true),
+            ("0.1", false),
+            ("0.10", true),
+            ("0.5", true),
+            ("0.2", false),
+            ("12", true),
+            ("1e-3", false),
+            ("1.0e-3", true),
+            ("0", false),
+            ("0.000", false),
+        ] {
+            let text = format!(
+                "[[check]]\nid='A'\nquantity='q'\nexpected=1\nwithin_factor=2\nunit=''\nsource='s'\nvenue='component test'\nstate='miss'\nerror={error}"
+            );
+            assert_eq!(rows(&text).unwrap().remove(0).problems().is_empty(), enough, "{error}");
         }
     }
 

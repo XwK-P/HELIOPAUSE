@@ -37,7 +37,10 @@ pub const PROGRAMS: &[&str] = &["helio", "helio-game", "helio-web", "helio-shot"
 
 /// Acceptance tests may call everything. Nothing may depend on them but the tools that run them.
 pub const TESTS: &[&str] = &["conformance"];
-pub const MAY_RUN_TESTS: &[&str] = &["helio", "xtask"];
+pub const MAY_RUN_TESTS: &[&str] = &["helio"];
+
+/// The program that judges uses one crate of ours, so that no other code can get into it.
+pub const CHECKER: (&str, &str) = ("xtask", "conformance-register");
 
 /// These see the foundations and exactly the crates named here.
 pub const ONLY: &[(&str, &[&str])] = &[

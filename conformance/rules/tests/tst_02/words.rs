@@ -2,15 +2,46 @@
 
 use conformance_rules::lab::{CHECKS, LOOSENED, PENDULUM, ROWS, SIMULATION, SPRINGS, agree, edit_row, row, write_register};
 use conformance_rules::{Cases, Folder, Planted};
+use std::path::Path;
+use std::{env, fs};
 
 pub fn add(cases: &mut Cases) {
     tolerance_column(cases);
     signs(cases);
+    digits(cases);
     shares(cases);
     left_behind(cases);
     several_behind(cases);
     half_followed(cases);
     generated_miss(cases);
+    example(cases);
+}
+
+/// The example that the page about the register gives, read from that page. Its check is read from ours too.
+fn example(cases: &mut Cases) {
+    const COPY: &str = "conformance/register/images/checks.toml";
+    let ours = |path: &str| {
+        let here = env::var("CARGO_MANIFEST_DIR").map_err(|e| format!("CARGO_MANIFEST_DIR: {e}"))?;
+        fs::read_to_string(Path::new(&here).join("../..").join(path)).map_err(|e| format!("{path}: {e}"))
+    };
+    let copied = move |f: &Folder| -> Planted {
+        let page = ours("conformance/register/README.md")?;
+        let (_, section) = page.split_once("\n## A row\n").ok_or("no section about a row")?;
+        let row = section.split("```").nth(1).and_then(|code| code.strip_prefix("toml\n")).ok_or("no example")?;
+        let id = row.split('"').nth(1).ok_or("no id in the example")?;
+        let page = ours("docs/tech/07-testing-and-build.md")?;
+        let check = page.lines().find(|line| line.starts_with(&format!("| {id} |"))).ok_or_else(|| format!("no check {id}"))?;
+        f.add(CHECKS, &format!("\n## Images\n\n| Id | Check |\n|---|---|\n{check}\n"))?;
+        f.write(COPY, row)?;
+        write_register(f)
+    };
+    cases.honest("the example of a row as the page has it", copied);
+    cases.fault("the example of a row without its note", &["TST-09", COPY], move |f| {
+        copied(f)?;
+        let row = f.read(COPY)?;
+        let note = row.lines().find(|line| line.starts_with("note ")).ok_or("no note in the example")?;
+        f.swap(COPY, note, "")
+    });
 }
 
 /// The words of these checks have a column for the tolerance, which none of their other numbers can stand in for.
@@ -71,9 +102,23 @@ fn signs(cases: &mut Cases) {
         ("a factor", "The lamp gives 60 W to within a factor of 5.", lamp("expected = 60\nwithin_factor = 5", "W")),
         ("an error in percent", "The lamp gives 60 W to within 5%. It is 15% off.", miss(WATTS, "W", "15")),
         ("an error whose minus sign stands in the words only", "The lamp gives 60 W to within 5%. It is at −6.9%.", miss(WATTS, "W", "6.9")),
-        ("an error past a bound", "The lamp answers within 3 s. It is 2 s late.", miss("at_most = 3", "s", "2")),
+        ("an error past a bound", "The lamp answers within 3 s. It is 2 s late.", miss("at_most = 3", "s", "2.0")),
     ] {
         cases.honest(&format!("a row with {name}"), move |f| says(f, text, &row));
+    }
+}
+
+/// Rounding must not hide more than a tenth of an error.
+fn digits(cases: &mut Cases) {
+    let off = |f: &Folder, error: &str| {
+        let text = format!("The lamp gives 60 W to within 5%. It is {error}% off.");
+        says(f, &text, &miss("expected = 60\nwithin_percent = 5", "W", error))
+    };
+    for error in ["4", "1", "0.4", "0.1", "0", "0.0"] {
+        cases.fault(&format!("a miss whose error is {error}"), &["LAB-05", ROWS], move |f| off(f, error));
+    }
+    for error in ["4.0", "1.0", "0.10", "5", "0.5", "0.05"] {
+        cases.honest(&format!("a miss whose error is {error}"), move |f| off(f, error));
     }
 }
 
@@ -81,16 +126,16 @@ fn signs(cases: &mut Cases) {
 fn shares(cases: &mut Cases) {
     const TEXT: &str = "The lamp gives 60 W to within a factor of 3. It gives 0.2 of that, 0.25 at noon and 0.1 at night, so 5 times too little.";
     let now = |f: &Folder, error: &str| {
-        says(f, TEXT, &miss("expected = 60\nwithin_factor = 3", "W", "0.2"))?;
+        says(f, TEXT, &miss("expected = 60\nwithin_factor = 3", "W", "0.20"))?;
         f.becomes_main()?;
         edit_row(f, ROWS, "something else", "error", &format!("error = {error}"))
     };
-    cases.honest("a miss that is a share", |f| says(f, TEXT, &miss("expected = 60\nwithin_factor = 3", "W", "0.2")));
+    cases.honest("a miss that is a share", |f| says(f, TEXT, &miss("expected = 60\nwithin_factor = 3", "W", "0.20")));
     cases.honest("a share that came nearer", move |f| now(f, "0.25"));
-    cases.honest("a share that is written as a factor now", move |f| now(f, "5"));
-    cases.fault("a share that got smaller, so the miss grew", &["LAB-05", ROWS], move |f| now(f, "0.1"));
+    cases.honest("a share that is written as a factor now", move |f| now(f, "5.0"));
+    cases.fault("a share that got smaller, so the miss grew", &["LAB-05", ROWS], move |f| now(f, "0.10"));
     cases.honest("a share that got smaller, agreed to", move |f| {
-        now(f, "0.1")?;
+        now(f, "0.10")?;
         f.add(LOOSENED, "| 2027-01-15 | LAB-05 | The error from 0.2 to 0.1 | The nights were not counted | Technical director |\n")
     });
 }
