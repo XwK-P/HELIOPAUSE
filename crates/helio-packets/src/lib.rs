@@ -18,6 +18,8 @@ pub struct Plume {
     pub exit_radius: f64,
     /// Radius at which the flow leaves the wall, m. Equal to `exit_radius` when the nozzle flows full.
     pub separation_radius: f64,
+    /// Angle between the nozzle wall and its axis at the exit, radians.
+    pub exit_angle: f64,
     pub exit_pressure: f64,
     pub exit_temperature: f64,
     pub exit_mach: f64,

@@ -4,6 +4,9 @@
 //! (docs/tech/07, section 3), so foundation and physics crates call these instead.
 #![no_std]
 
+pub mod chance;
+pub mod digest;
+
 /// Standard gravity, m/s².
 pub const G0: f64 = 9.806_65;
 /// Molar gas constant, J/(mol K).

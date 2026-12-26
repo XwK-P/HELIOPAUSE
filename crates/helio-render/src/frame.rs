@@ -13,8 +13,6 @@ pub struct Camera {
     pub target: DVec3,
     /// Vertical angle of view, radians.
     pub fov: f32,
-    /// Stops brighter or darker than the automatic exposure.
-    pub exposure_bias: f32,
 }
 
 #[repr(C)]
@@ -71,6 +69,9 @@ pub struct FrameUniform {
     pub lazy: f32,
     pub fog_color: Vec3,
     pub spare: f32,
+    pub bucket_exit: Vec3,
+    /// Angle one pixel covers, radians.
+    pub pixel_angle: f32,
     pub emitters: [EmitterUniform; MAX_EMITTERS],
     pub lamps: [LampUniform; MAX_LAMPS],
 }

@@ -1,0 +1,18 @@
+// Counts how many pixels have which brightness, so that the eye can settle on the scene.
+//!include frame
+
+@group(1) @binding(0) var lit: texture_2d<f32>;
+@group(1) @binding(1) var<storage, read_write> bins: array<atomic<u32>, 128>;
+
+// Mirrors `STOPS` and `DARKEST` in src/passes/meter.rs.
+const BINS_PER_STOP: f32 = 4.0;
+const DARKEST: f32 = -14.0;    // log2 of candela per square meter
+
+@compute @workgroup_size(8, 8)
+fn meter_cs(@builtin(global_invocation_id) id: vec3u) {
+    let pixel = id.xy * 4u + 2u;
+    if any(pixel >= vec2u(frame.size)) { return; }
+    let c = textureLoad(lit, pixel, 0).rgb / frame.exposure;
+    let b = (log2(max(luminance(c), 1e-6)) - DARKEST) * BINS_PER_STOP;
+    atomicAdd(&bins[u32(clamp(b, 0.0, 127.0))], 1u);
+}

@@ -1,0 +1,91 @@
+// Averages each pixel with what it showed in the last frames, following the camera's motion.
+//!include frame
+//!include fullscreen
+
+@group(1) @binding(0) var lit: texture_2d<f32>;
+@group(1) @binding(1) var history: texture_2d<f32>;
+@group(1) @binding(2) var scene_depth: texture_depth_2d;
+
+fn to_ycocg(c: vec3f) -> vec3f {
+    return vec3f(0.25 * c.r + 0.5 * c.g + 0.25 * c.b, 0.5 * c.r - 0.5 * c.b, -0.25 * c.r + 0.5 * c.g - 0.25 * c.b);
+}
+fn from_ycocg(c: vec3f) -> vec3f {
+    let t = c.x - c.z;
+    return vec3f(t + c.y, c.x + c.z, t - c.y);
+}
+// Compresses very bright pixels, so that one spark doesn't dominate an average.
+fn squeeze(color: vec3f) -> vec3f {
+    let c = min(color, vec3f(6e4));    // a value past the range of the image would spread as not-a-number
+    return c / (1.0 + max(c.r, max(c.g, c.b)));
+}
+fn release(c: vec3f) -> vec3f { return c / max(1.0 - max(c.r, max(c.g, c.b)), 1e-3); }
+
+// Where this pixel's content was in the last frame.
+fn previous_uv(uv: vec2f, depth: f32) -> vec2f {
+    let clip = vec4f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, max(depth, 1e-7), 1.0);
+    let w = frame.inv_view_proj * clip;
+    let q = frame.prev_view_proj * vec4f(w.xyz / w.w, 1.0);
+    return vec2f(q.x / q.w, -q.y / q.w) * 0.5 + 0.5;
+}
+
+// Bicubic with five reads, sharper than bilinear so that repeated averaging doesn't blur.
+fn history_at(uv: vec2f) -> vec3f {
+    let p = uv * frame.size;
+    let c = floor(p - 0.5) + 0.5;
+    let f = p - c;
+    let w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+    let w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+    let w2 = f * (0.5 + f * (2.0 - 1.5 * f));
+    let w3 = f * f * (-0.5 + 0.5 * f);
+    let w12 = w1 + w2;
+    let t0 = (c - 1.0) / frame.size;
+    let t3 = (c + 2.0) / frame.size;
+    let t12 = (c + w2 / w12) / frame.size;
+    var s = textureSampleLevel(history, linear_clamp, vec2f(t12.x, t0.y), 0.0).rgb * (w12.x * w0.y);
+    s += textureSampleLevel(history, linear_clamp, vec2f(t0.x, t12.y), 0.0).rgb * (w0.x * w12.y);
+    s += textureSampleLevel(history, linear_clamp, t12, 0.0).rgb * (w12.x * w12.y);
+    s += textureSampleLevel(history, linear_clamp, vec2f(t3.x, t12.y), 0.0).rgb * (w3.x * w12.y);
+    s += textureSampleLevel(history, linear_clamp, vec2f(t12.x, t3.y), 0.0).rgb * (w12.x * w3.y);
+    let total = w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y;
+    return max(s / total, vec3f(0.0));
+}
+
+@fragment
+fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
+    let pixel = vec2i(in.position.xy);
+    let last = vec2i(frame.size) - 1;
+    var mean = vec3f(0.0);
+    var square = vec3f(0.0);
+    var here = vec3f(0.0);
+    var weight = 0.0;
+    var closest = 0.0;
+    var now = vec3f(0.0);
+    for (var y = -1; y <= 1; y++) {
+        for (var x = -1; x <= 1; x++) {
+            let q = clamp(pixel + vec2i(x, y), vec2i(0), last);
+            let c = to_ycocg(squeeze(textureLoad(lit, q, 0).rgb));
+            mean += c;
+            square += c * c;
+            // Undo this frame's sub-pixel shift, so that a still picture stays put.
+            let d = vec2f(f32(x), f32(y)) - vec2f(frame.jitter.x, -frame.jitter.y) * 0.5 * frame.size;
+            let w = exp(-2.2 * dot(d, d));
+            now += c * w;
+            weight += w;
+            closest = max(closest, textureLoad(scene_depth, q, 0));
+        }
+    }
+    mean /= 9.0;
+    now /= weight;
+    let spread = sqrt(max(square / 9.0 - mean * mean, vec3f(0.0)));
+    let before = previous_uv(in.uv, closest);
+    let known = frame.prev_exposure > 0.0 && all(before > vec2f(0.0)) && all(before < vec2f(1.0));
+    if !known { return vec4f(release(from_ycocg(now)), 1.0); }
+    let old = to_ycocg(squeeze(history_at(before) * (frame.exposure / frame.prev_exposure)));
+    // Pull the old color toward the range its neighborhood shows now.
+    let offset = (old - mean) / max(spread * 1.6, vec3f(2e-4));
+    let far = max(1.0, max(abs(offset.x), max(abs(offset.y), abs(offset.z))));
+    let kept = mean + (old - mean) / far;
+    let moved = length((before - in.uv) * frame.size);
+    let blend = mix(0.07, 0.16, clamp(moved * 0.25, 0.0, 1.0));
+    return vec4f(max(release(from_ycocg(mix(kept, now, blend))), vec3f(0.0)), 1.0);
+}
