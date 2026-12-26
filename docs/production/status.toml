@@ -16,7 +16,7 @@ done = [
   "ground/campaign",  # merged 2026-12-26. Puyang left its open choices to us the same day
   "ground/night-engine",  # merged 2026-12-26, with a second change the same day (pull request 31). Its thread stays open for the
   # clip from the Mac mini and for what the tests and Puyang find. The crates it still changes are lent to it below.
-  "ground/test-rules",  # merged 2026-12-26. Two smaller changes to xtask follow from the same thread. Nobody waits for them
+  "ground/test-rules",  # merged 2026-12-26, with two more changes the same day (pull requests 30 and 37)
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
   "ask/licenses",  # 2026-12-26: GPL 3.0 or later for code, with an exception for Steam's library. CC BY-SA 4.0 for the rest
@@ -49,9 +49,25 @@ id = "ground/doc-bench"
 branch = "claude/project-thread-5k1peb"
 since = 2026-12-26
 
+[[running]]
+id = "ground/merge-job"  # in the thread that set up the test rules
+branch = "claude/project-thread-o32hnr"
+since = 2026-12-26
+
+# What the workflow files call lives in xtask, where it can be tested without GitHub.
 [[loan]]
 path = "xtask"
-to = "ground/test-rules"
+to = "ground/merge-job"
+since = 2026-12-26
+
+[[loan]]
+path = "conformance/rules"
+to = "ground/merge-job"
+since = 2026-12-26
+
+[[loan]]
+path = "conformance/register/rules"
+to = "ground/merge-job"
 since = 2026-12-26
 
 [[loan]]
@@ -87,7 +103,7 @@ since = 2026-12-26
 # What each finished package took, in its thread's own words. ground/way-of-working reads it.
 [[cost]]
 id = "ground/test-rules"
-tries = "One author of tests who saw only the documents, 10 rounds: 940 planted faults, 522 honest copies. One reviewer, 2 rounds. Three agents who tried to get past the checks. Four reviewers of the technical director. Two smaller changes follow."
+tries = "One author of tests who saw only the documents, 10 rounds: 940 planted faults, 522 honest copies. One reviewer, 2 rounds. Three agents who tried to get past the checks. Four reviewers of the technical director. Then pull request 30, planned as a small change: a builder, a separate test author, two reviewers and three rounds of repairs, because reading the tables of the documents exactly was harder than it looked. Then pull request 37, about an hour: one reviewer and two rounds of repairs."
 
 [[cost]]
 id = "ground/night-engine"
