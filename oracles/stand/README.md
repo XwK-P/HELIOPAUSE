@@ -85,7 +85,7 @@ Near freezing, our sources for the pure liquids disagree. Compared with the surv
 | Nitrogen | Conductivity | 10% at 70 K, 8% at 75 K, 6% at 80 K |
 | Nitrogen | Viscosity | 7% at 70 K, 6% at 75 K, 5% at 80 K |
 
-We can't tell which side is right, because the surveys disagree too. At 75 K the file agrees with the viscosity of oxygen in source 68, which PRP-V33 uses, but it is 8% above source 72. From 80 K up it is within 4% of both. PRP-V33 judges hydrogen from 16 K, oxygen from 70 K and nitrogen from 80 K.
+We can't tell which side is right, because the surveys disagree too. At 75 K the file agrees with the viscosity of oxygen in source 68, which PRP-V33 uses, but it is 8% above source 72. From 80 to 126 K it is within 4% of both. In warmer oxygen it agrees with source 72 and falls below source 68, by 16% at 144 K. PRP-V33 judges hydrogen from 16 K, oxygen from 70 K and nitrogen from 80 K.
 
 RP-1 breaks down when hot: half of it in 167 min at 648 K, 30 min at 698 K and 11 min at 773 K [3]. Its file ends at 600 K.
 
