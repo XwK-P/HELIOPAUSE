@@ -8,6 +8,7 @@ use super::steam::{Steam, dispatch};
 use super::steam_grid::cell_count;
 use crate::frame::FrameUniform;
 use crate::gpu::{Bind, Gpu};
+use crate::profile::Work;
 
 const GRID: TextureFormat = TextureFormat::Rgba16Float;
 /// Emitters of the free jet's upper and lower half and of the two ends of its strike. Mirrors `fire_part`.
@@ -99,10 +100,10 @@ impl SteamLight {
     }
 
     /// Lights the cloud as it is now. Runs once per picture, before anything asks for its light.
-    pub fn run(&self, gpu: &Gpu, encoder: &mut CommandEncoder, frame: &BindGroup, steam: &mut Steam, lights: &FrameUniform) {
+    pub fn run(&self, gpu: &Gpu, work: &mut Work, frame: &BindGroup, steam: &mut Steam, lights: &FrameUniform) {
         steam.state.clusters = clusters(lights);
         gpu.queue.write_buffer(&steam.fields.uniform, 0, bytemuck::bytes_of(&steam.state));
-        let mut pass = encoder.begin_compute_pass(&ComputePassDescriptor { label: Some("steam light"), timestamp_writes: None });
+        let mut pass = work.compute("steam light");
         pass.set_bind_group(0, frame, &[]);
         pass.set_bind_group(1, &self.shared, &[]);
         let mut run = |task: &Task| dispatch(&mut pass, &task.pipeline, &[(2, &task.group)], task.size);

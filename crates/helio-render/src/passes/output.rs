@@ -3,6 +3,7 @@
 use wgpu::*;
 
 use crate::gpu::{Bind, DEPTH, Gpu, HDR, draw_fullscreen};
+use crate::profile::Work;
 
 pub struct OutputPass {
     layout: BindGroupLayout,
@@ -28,13 +29,13 @@ impl OutputPass {
         [0, 1].map(|i| gpu.bind("output", &self.layout, &binds(&sources[i], veil, depth, &allowed[i])))
     }
 
-    pub fn run(&self, encoder: &mut CommandEncoder, frame: &BindGroup, group: &BindGroup, target: &TextureView) {
-        draw_fullscreen(encoder, "output", target, false, &self.pipeline, &[frame, group]);
+    pub fn run(&self, work: &mut Work, frame: &BindGroup, group: &BindGroup, target: &TextureView) {
+        draw_fullscreen(work, "output", target, false, &self.pipeline, &[frame, group]);
     }
 
     /// How far hot air bends the lines of sight of the same picture, into an `Rg32Float` image.
-    pub fn bend(&self, gpu: &Gpu, encoder: &mut CommandEncoder, frame: &BindGroup, group: &BindGroup, target: &TextureView) {
+    pub fn bend(&self, gpu: &Gpu, work: &mut Work, frame: &BindGroup, group: &BindGroup, target: &TextureView) {
         let pipeline = gpu.fullscreen(&gpu.shader("output"), "bend_fs", &[&self.frame_layout, &self.layout], TextureFormat::Rg32Float, None);
-        draw_fullscreen(encoder, "bend", target, false, &pipeline, &[frame, group]);
+        draw_fullscreen(work, "bend", target, false, &pipeline, &[frame, group]);
     }
 }

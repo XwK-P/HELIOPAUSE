@@ -7,6 +7,7 @@ use super::shadows::Shadows;
 use super::steam::{Steam, SteamQuality};
 use super::steam_light::SteamLight;
 use crate::gpu::{Bind, Gpu, HDR, draw_fullscreen};
+use crate::profile::Work;
 
 /// Images whose size follows the window, and the groups that hold them.
 pub struct SteamImages {
@@ -79,8 +80,8 @@ impl SteamMarch {
         }
     }
 
-    pub fn run(&self, encoder: &mut CommandEncoder, frame: &BindGroup, images: &SteamImages, light: &SteamLight) {
-        let mut pass = encoder.begin_compute_pass(&ComputePassDescriptor { label: Some("steam march"), timestamp_writes: None });
+    pub fn run(&self, work: &mut Work, frame: &BindGroup, images: &SteamImages, light: &SteamLight) {
+        let mut pass = work.compute("steam march");
         for (pipeline, own) in [(&self.march, &images.march), (&self.air, &images.air)] {
             pass.set_pipeline(pipeline);
             for (slot, group) in [frame, own, &light.read].into_iter().enumerate() {
@@ -91,13 +92,13 @@ impl SteamMarch {
     }
 
     /// Lays what is behind the fire over the solid scene. Draw the fire after this.
-    pub fn composite_back(&self, encoder: &mut CommandEncoder, frame: &BindGroup, images: &SteamImages, lit: &TextureView) {
-        draw_fullscreen(encoder, "steam behind the fire", lit, true, &self.back, &[frame, &images.composite]);
+    pub fn composite_back(&self, work: &mut Work, frame: &BindGroup, images: &SteamImages, lit: &TextureView) {
+        draw_fullscreen(work, "steam behind the fire", lit, true, &self.back, &[frame, &images.composite]);
     }
 
     /// Lays what is in front of the fire over everything.
-    pub fn composite_front(&self, encoder: &mut CommandEncoder, frame: &BindGroup, images: &SteamImages, lit: &TextureView) {
-        draw_fullscreen(encoder, "steam in front of the fire", lit, true, &self.front, &[frame, &images.composite]);
+    pub fn composite_front(&self, work: &mut Work, frame: &BindGroup, images: &SteamImages, lit: &TextureView) {
+        draw_fullscreen(work, "steam in front of the fire", lit, true, &self.front, &[frame, &images.composite]);
     }
 }
 
