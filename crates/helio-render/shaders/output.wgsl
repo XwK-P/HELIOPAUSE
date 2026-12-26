@@ -20,18 +20,18 @@ fn film(color: vec3f) -> vec3f {
     let v4 = v2 * v2;
     var c = 15.5 * v4 * v2 - 40.14 * v4 * v + 31.96 * v4 - 6.868 * v2 * v + 0.4298 * v2 + 0.1191 * v - 0.00232;
     // A little deeper shadows and fuller color than the plain curve.
-    c = pow(max(c, vec3f(0.0)), vec3f(1.25));
-    c = mix(vec3f(luminance(c)), c, 1.28);
+    c = pow(max(c, vec3f(0.0)), vec3f(1.45));
+    c = mix(vec3f(luminance(c)), c, 1.4);
     return pow(max(outset * c, vec3f(0.0)), vec3f(2.2));
 }
 
-// Eyes and film used to lamplight take it for nearly white: 3,200 K drawn as the screen's white (Bradford).
-const LAMPLIGHT = mat3x3f(0.8034, 0.0169, 0.0361, -0.3605, 1.1280, 0.1333, -0.0760, -0.0300, 2.5356);
+// Eyes and film used to lamplight take it for nearly white: 3,400 K drawn as the screen's white (Bradford).
+const LAMPLIGHT = mat3x3f(0.8228, 0.0150, 0.0299, -0.3184, 1.1099, 0.1095, -0.0635, -0.0245, 2.2609);
 
 // In very dim light the eye sees no color and is more sensitive to blue.
 fn night_vision(c: vec3f) -> vec3f {
     let real = luminance(c) / frame.exposure;
-    let day = smoothstep(-2.0, 0.5, log2(max(real, 1e-7)) / 3.3219);
+    let day = smoothstep(-3.5, -1.0, log2(max(real, 1e-7)) / 3.3219);
     let rod = dot(c, vec3f(0.08, 0.60, 0.42));
     return mix(rod * vec3f(0.82, 1.0, 1.06), max(LAMPLIGHT * c, vec3f(0.0)), day);
 }

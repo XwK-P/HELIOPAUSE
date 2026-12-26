@@ -13,12 +13,11 @@ pub const LEVELS: usize = 16;
 pub const PIECES: usize = 8;
 
 /// Mean temperature of exhaust mixed with air and burning in it, by exhaust share in tenths, K (PRP-M22).
-/// The peak between 0.7 and 0.9 is 60 K lower than there, which brings the free jet to the 6,900 cd it should give.
-const MIXED: [f64; 11] = [288.0, 999.0, 1535.0, 1934.0, 2193.0, 2300.0, 2300.0, 2310.0, 2375.0, 2368.0, 2278.0];
+const MIXED: [f64; 11] = [288.0, 999.0, 1536.0, 1938.0, 2195.0, 2330.0, 2363.0, 2396.0, 2435.0, 2396.0, 2278.0];
 /// Gas that the jet brings to rest on the deflector: temperature, K, and pressure, atm (PRP-M21).
-const AT_REST: (f64, f64) = (2941.0, 3.9);
+const AT_REST: (f64, f64) = (2770.0, 3.0);
 /// Depth of that gas, m.
-const REST_DEPTH: f64 = 0.10;
+const REST_DEPTH: f64 = 0.06;
 /// Below this share of rated pressure the nozzle no longer runs supersonic and a slow flame comes out.
 const SLOW_FLAME: f64 = 0.14;
 /// Ratio of heat capacities once the gas is in the open. It crosses a diamond in 0.1 ms, too fast for all of
@@ -172,7 +171,7 @@ mod tests {
         pieces.iter().map(|c| 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]).sum()
     }
 
-    /// FIR-V11: 12,300 cd from the jet and its impact, of which the free jet gives 6,900, both within a fifth.
+    /// FIR-V11: 11,300 cd from the jet and its impact, of which the free jet gives 6,900, both within a fifth.
     #[test]
     fn the_free_jet_gives_the_light_the_simulation_expects() {
         let t = JetTable::new(&rated(), 4.32, 1.0);
@@ -192,12 +191,12 @@ mod tests {
             let (i, f) = (at as usize, at.fract());
             candela(&t.pieces[i]) * (1.0 - f) + candela(&t.pieces[i + 1]) * f
         };
-        for (chamber, expected) in [(0.44, 7_800.0), (0.31, 14_800.0), (0.17, 38_500.0), (0.10, 61_200.0), (0.083, 79_900.0), (0.05, 56_600.0)] {
+        for (chamber, expected) in [(0.44, 7_700.0), (0.31, 14_900.0), (0.17, 39_100.0), (0.10, 66_100.0), (0.083, 82_800.0), (0.05, 58_300.0)] {
             let ratio = light(chamber) / expected;
             assert!((0.33..3.0).contains(&ratio), "{chamber}: {:.0} cd against {expected}", light(chamber));
         }
         let flare = (4..20).map(|i| light(f64::from(i) * 0.01)).fold(0.0, f64::max);
-        assert!((5.8..8.8).contains(&((flare + 60.0) / 12_300.0)), "flare {flare:.0} cd");
+        assert!((6.5..9.7).contains(&((flare + 90.0) / 11_300.0)), "flare {flare:.0} cd");
     }
 
     #[test]

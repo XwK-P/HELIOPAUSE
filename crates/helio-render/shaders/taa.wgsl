@@ -13,12 +13,13 @@ fn from_ycocg(c: vec3f) -> vec3f {
     let t = c.x - c.z;
     return vec3f(t + c.y, c.x + c.z, t - c.y);
 }
-// Compresses very bright pixels, so that one spark doesn't dominate an average.
+// Compresses very bright pixels, so that one spark doesn't dominate an average and edges of a flame stay soft.
+const SQUEEZE_FROM: f32 = 16.0;    // times what a white wall shows
 fn squeeze(color: vec3f) -> vec3f {
     let c = min(color, vec3f(6e4));    // a value past the range of the image would spread as not-a-number
-    return c / (1.0 + max(c.r, max(c.g, c.b)));
+    return c / (SQUEEZE_FROM + max(c.r, max(c.g, c.b)));
 }
-fn release(c: vec3f) -> vec3f { return c / max(1.0 - max(c.r, max(c.g, c.b)), 1e-3); }
+fn release(c: vec3f) -> vec3f { return c * SQUEEZE_FROM / max(1.0 - max(c.r, max(c.g, c.b)), 1e-3); }
 
 // Where this pixel's content was in the last frame.
 fn previous_uv(uv: vec2f, depth: f32) -> vec2f {
@@ -82,7 +83,7 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     if !known { return vec4f(release(from_ycocg(now)), 1.0); }
     let old = to_ycocg(squeeze(history_at(before) * (frame.exposure / frame.prev_exposure)));
     // Pull the old color toward the range its neighborhood shows now.
-    let offset = (old - mean) / max(spread * 1.6, vec3f(2e-4));
+    let offset = (old - mean) / max(spread * 1.6, vec3f(2e-4 / SQUEEZE_FROM));
     let far = max(1.0, max(abs(offset.x), max(abs(offset.y), abs(offset.z))));
     let kept = mean + (old - mean) / far;
     let moved = length((before - in.uv) * frame.size);

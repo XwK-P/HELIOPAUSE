@@ -80,7 +80,7 @@ const LAZY_LIGHT: f32 = 1300.0;
 /// Candela from the patch where the jet strikes the deflector: `strike` in shaders/plume.wgsl summed up.
 /// The jet no longer reaches the plate at speed below a fifth of rated pressure.
 fn strike_light(chamber: f32) -> Vec3 {
-    Vec3::new(2.05, 0.74, 0.06) * (5400.0 * FIRE_DIAL * chamber * ((chamber - 0.15) / 0.2).clamp(0.0, 1.0))
+    Vec3::new(2.05, 0.74, 0.06) * (4400.0 * FIRE_DIAL * chamber * ((chamber - 0.15) / 0.2).clamp(0.0, 1.0))
 }
 
 fn upload(gpu: &Gpu, jet: &JetTable) -> TextureView {

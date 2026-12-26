@@ -50,11 +50,12 @@ fn main() {
             renderer.draw(&mut encoder, &camera, &view);
             gpu.queue.submit([encoder.finish()]);
             gpu.device.poll(wgpu::PollType::wait_indefinitely()).expect("the graphics driver stopped");
+            let took = frame.elapsed().as_secs_f32();
             if save {
                 let path = if args.every > 0 { format!("{}-{saved:04}.png", args.out.trim_end_matches(".png")) } else { args.out.clone() };
                 png_file::save(&gpu, &target, &path);
                 saved += 1;
-                eprintln!("{path}  t={t:.2}  {:.2} s", frame.elapsed().as_secs_f32());
+                eprintln!("{path}  t={t:.2}  {:.2} s  exposure {:.5}", took, renderer.exposure_now());
             }
         }
     }

@@ -32,7 +32,7 @@ use view::{Passes, View};
 const HAZE: f32 = 1.3e-4;
 
 /// Share of a difference in brightness, in stops, that the eye evens out between parts of the view.
-const LOCAL_EYE: f32 = 0.6;
+const LOCAL_EYE: f32 = 0.5;
 
 /// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
 const LAZY_FLOW: f64 = 0.3;
@@ -156,6 +156,11 @@ impl Renderer {
                 None => self.frame.exposure.max(0.05),
             },
         };
+    }
+
+    /// What light is multiplied by before the film curve, 1/(cd/m²).
+    pub fn exposure_now(&self) -> f32 {
+        self.frame.exposure
     }
 
     /// Records one picture into `target`.

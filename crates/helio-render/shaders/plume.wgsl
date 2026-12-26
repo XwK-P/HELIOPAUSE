@@ -64,9 +64,9 @@ fn strike(p: vec3f) -> Fire {
     let tint = mix(vec3f(2.15, 0.70, 0.02), vec3f(1.90, 0.79, 0.12), heat);
     return Fire(tint * (STRIKE_GLOW * frame.fire_dial * strength * heat), 0.0);
 }
-const STRIKE_SIZE = vec3f(0.24, 0.05, 0.25);    // along the plate, out of it, across it, m
-// cd/m² per meter. Adds up to the 5,400 cd of PRP-M22's worked stand.
-const STRIKE_GLOW: f32 = 2.15e5;
+const STRIKE_SIZE = vec3f(0.32, 0.06, 0.32);    // along the plate, out of it, across it, m
+// cd/m² per meter. Adds up to the 4,400 cd of PRP-M22's worked stand.
+const STRIKE_GLOW: f32 = 8.5e4;
 
 // What is left in the engine burns in the open air after shutdown: slow, sooty tongues that hang from the
 // lip, curl around it and rise. Their light is `lazy_light` in src/passes/plume.rs.

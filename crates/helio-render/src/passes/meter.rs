@@ -92,24 +92,24 @@ impl MeterPass {
     }
 }
 
-/// The exposure for a picture with this many samples at each brightness. The eye takes its bearing from all
-/// the light that reaches it, so a small fierce fire counts for as much as its light and no more: near the
-/// stand it closes the eye down, and from a kilometer away it hardly does.
+/// The exposure for a picture with this many samples at each brightness. The eye takes its bearing from the
+/// whole view, and averages square roots: a fire that fills the view closes it down, and the same fire as
+/// a speck a kilometer away leaves it open for the stars.
 fn settled(histogram: &[u32]) -> Option<f32> {
     let total = histogram.iter().sum::<u32>() as f32;
     if total == 0.0 {
         return None;
     }
-    let level = |bin: usize| (DARKEST + (bin as f32 + 0.5) / BINS_PER_STOP).exp2();
-    let mean = histogram.iter().enumerate().map(|(i, n)| level(i) * *n as f32).sum::<f32>() / total;
-    Some((EXPOSURE_AT_ONE * mean.powf(-SHARE_FOLLOWED)).min(BRIGHTEST_EXPOSURE))
+    let root = |bin: usize| ((DARKEST + (bin as f32 + 0.5) / BINS_PER_STOP) * 0.5).exp2();
+    let mean = histogram.iter().enumerate().map(|(i, n)| root(i) * *n as f32).sum::<f32>() / total;
+    Some((EXPOSURE_AT_ONE * mean.powf(-2.0 * SHARE_FOLLOWED)).min(BRIGHTEST_EXPOSURE))
 }
 
 /// Share of a change in brightness, in stops, that the whole eye follows. The rest is seen: a dark night
 /// looks darker than a floodlit stand. Tuned by judgment against the direction sheet, 4.8.
-const SHARE_FOLLOWED: f32 = 0.67;
-/// Exposure for a view with a mean brightness of 1 cd/m². Tuned by judgment with it.
-const EXPOSURE_AT_ONE: f32 = 0.175;
+const SHARE_FOLLOWED: f32 = 0.65;
+/// Exposure for a view that shows 1 cd/m² everywhere. Tuned by judgment with it.
+const EXPOSURE_AT_ONE: f32 = 0.069;
 /// Exposure for the darkest night: starlit ground is just visible.
 const BRIGHTEST_EXPOSURE: f32 = 45.0;
 
