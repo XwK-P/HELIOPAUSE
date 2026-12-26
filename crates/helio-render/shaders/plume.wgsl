@@ -73,7 +73,7 @@ fn turned_exhaust(p: vec3f) -> Fire {
     let v = p.z / wide;
     let shape = exp(-u * u * 1.2 - v * v * v * v) ;
     let body = max(shape + n * (0.9 + 0.16 * past) * smoothstep(0.02, 0.5, shape) - 0.05 - 0.075 * past, 0.0);
-    let heat = exp(-past / 3.2) * smoothstep(-0.2, 0.3, along);
+    let heat = exp(-pow(length(p - frame.impact) / 0.55, 2.0));
     let hot = body * heat;
     // Hot parts are yellow, cooler ones go to deep orange.
     let tint = mix(vec3f(1.95, 0.60, 0.03), vec3f(1.45, 0.88, 0.26), smoothstep(0.1, 0.9, hot));

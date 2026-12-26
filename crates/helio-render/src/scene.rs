@@ -71,7 +71,7 @@ fn place_emitters(layout: &StandLayout, engine: &EngineShape) -> [EmitterUniform
     std::array::from_fn(|i| {
         let (position, radius) = match i {
             0..8 => (nozzle.lerp(impact, (i as f32 + 0.5) / 8.0), engine.exit_radius as f32 * (0.9 + 0.1 * i as f32)),
-            8..10 => (impact.lerp(exit, 0.25 + 0.5 * (i - 8) as f32), 0.6),
+            8..10 => (impact.lerp(exit, 0.04 + 0.1 * (i - 8) as f32), 0.4),
             _ => {
                 let t = (i - 10) as f32;
                 (exit + Vec3::new(0.8 + 1.9 * t, 0.1 + 0.12 * t * t, 0.0), 0.8 + 0.15 * t)

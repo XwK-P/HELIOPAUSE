@@ -67,6 +67,8 @@ impl PlumePass {
 /// Candela from a stretch of the turned exhaust: `turned_exhaust` in shaders/plume.wgsl summed over its
 /// cross-section. `place` is measured from the bucket's opening.
 fn turned_light(place: Vec3, in_bucket: bool, chamber: f32) -> Vec3 {
+    if !in_bucket { return Vec3::ZERO; }
+    if in_bucket { return Vec3::new(1.45, 0.88, 0.26) * 2800.0 * chamber; }
     let past = place.x.max(0.0);
     let along = if in_bucket { 1.4 + place.x * 0.5 } else { 2.12 + past };
     let stretch = if in_bucket { 1.2 } else { 1.9 };

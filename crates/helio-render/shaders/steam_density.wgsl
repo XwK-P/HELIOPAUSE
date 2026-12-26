@@ -15,14 +15,12 @@ struct Steamy {
     fill: f32,      // how full of steam the surroundings are
 }
 
-// Near the free jet and the sheet of flame in the trench the water stays vapor, and the fire is seen through it.
+// Around the free jet and where it strikes, the water stays vapor and the fire is seen through it.
 fn scorched(p: vec3f) -> f32 {
-    let past = p.x - steam.exit.x;
-    let q = vec2f((p.y - steam.exit.y - 0.3 - 0.08 * max(past, 0.0)) / (1.5 + 0.06 * max(past, 0.0)), p.z / 3.4);
-    let sheet = exp(-dot(q, q) * dot(q, q)) * smoothstep(-2.6, -1.0, past) * smoothstep(9.0, 3.0, past);
-    let r = length(p.xz - steam.nozzle.xz) / 1.5;
-    let jet = exp(-r * r * r * r) * smoothstep(1.0, 2.0, p.y) * smoothstep(steam.nozzle.y + 1.5, steam.nozzle.y, p.y);
-    return min(steam.level, 1.0) * max(sheet, jet);
+    let along = vec3f(p.x, clamp(p.y, steam.impact.y - 0.3, steam.nozzle.y + 0.5), p.z);
+    let axis = vec3f(steam.impact.x, along.y, steam.impact.z);
+    let r = length(p - axis) / 1.4;
+    return min(steam.level, 1.0) * exp(-r * r * r * r);
 }
 
 // Extinction, 1/m. The cloud's surface lies where the mix of its own share and its surroundings' passes
@@ -31,8 +29,7 @@ fn extinction(p: vec3f, s: Steamy, cut: f32, soft: f32) -> f32 {
     let ratio = min(abs(s.share) / (s.level + 1e-4), 1.0);
     let kept = smoothstep(cut, cut + soft, mix(ratio, s.fill, 0.55));
     let wet = max(mix(abs(s.share), s.level, 0.35) - DRY, 0.0) * kept;
-    // Undiluted exhaust is too hot for droplets, so the core of the stream is clear.
-    let hot = 1.0 - 0.98 * max(smoothstep(0.28, 0.55, s.share), smoothstep(0.25, 0.75, scorched(p) * (1.25 - cut)));
+    let hot = 1.0 - 0.98 * smoothstep(0.25, 0.75, scorched(p) * (1.25 - cut));
     let cold = select(1.0, 0.15, s.share < 0.0);
     return THICKNESS * wet * hot * cold / (1.0 + 3.0 * wet);
 }
