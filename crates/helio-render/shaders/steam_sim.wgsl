@@ -21,7 +21,9 @@ const MOST_RISE: f32 = 10.0;     // no gas falls upward faster than gravity pull
 const CURL: f32 = 0.07;         // vorticity confinement
 const TOP_SPEED: f32 = 55.0;
 const JET_SPEED: f32 = 42.0;
-const STREAM: f32 = 20.0;       // length of the stream that the exhaust pushes along, m
+const STREAM: f32 = 25.0;       // length of the stream that the exhaust pushes along, m
+const FOLDING: f32 = 0.7;
+const THINNING: f32 = 0.35;     // steam lost to the air it takes in, so that folding spreads it and makes none
 const BLOCK: f32 = 1.6;         // length of the region that throws the steam, m
 
 struct Cell { center: vec3f, size: vec3f }
@@ -56,6 +58,10 @@ fn advect(@builtin(global_invocation_id) id: vec3u) {
     textureStore(out_flow, id, sample_flow(flow, departure(p, v)));
 }
 
+// How fast folds finer than the grid carry steam into the air next to it, 1/s. Least beside the stand,
+// where the stream is still too fast to spread. It ends with the firing, or the cloud would go on growing.
+fn folding(p: vec3f) -> f32 { return FOLDING * min(steam.level, 1.0) * smoothstep(10.0, 32.0, p.x); }
+
 // Sharpens the carried value with what the trip back shows was lost, within the range it came from.
 fn corrected(id: vec3u, p: vec3f) -> vec4f {
     let now = textureLoad(flow, id, 0);
@@ -73,7 +79,8 @@ fn corrected(id: vec3u, p: vec3f) -> vec4f {
         high = max(high, c);
     }
     // The velocity gets less of it: fully sharpened, neighboring cells start to jitter against each other.
-    return clamp(moved + vec4f(0.25, 0.25, 0.25, 0.5) * (now - back), low, high);
+    let f = clamp(moved + vec4f(0.25, 0.25, 0.25, 0.5) * (now - back), low, high);
+    return vec4f(f.xyz, mix(f.w, max(high.w, f.w), min(steam.dt * folding(p), 0.5)));
 }
 
 // Keeps small eddies turning that the grid would otherwise smear out.
@@ -104,7 +111,7 @@ fn thrown(p: vec3f) -> Source {
     let t = steam.time;
     let gust = vec3f(noise3(vec3f(p.yz * 0.9, t * 9.0)), noise3(vec3f(p.zy * 0.9 + 31.0, t * 8.0)), noise3(vec3f(p.yz * 0.9 - 17.0, t * 8.0))) - 0.5;
     let speed = JET_SPEED * sqrt(steam.level);
-    let v = speed * vec3f(1.0 + 0.5 * gust.x, 0.16 + 0.7 * gust.y, 0.9 * gust.z);
+    let v = speed * vec3f(1.0 + 0.5 * gust.x, 0.10 + 0.5 * gust.y, 0.8 * gust.z);
     let wet = clamp(steam.deluge, 0.15, 1.2);
     return Source(inside, vec4f(v, (0.55 + 0.65 * smoothstep(0.7, 0.1, r)) * wet * (0.8 + 0.5 * gust.x)));
 }
@@ -124,8 +131,8 @@ fn stream_push(p: vec3f, v: vec3f) -> vec3f {
     return drawn + vec3f(max(goal - v.x, 0.0) * exp(-2.0 * dot(q, q)) * 4.0 * (1.0 - along), 0.0, 0.0);
 }
 
-// How fast the cloud grows by drawing in air through folds finer than the grid, 1/s.
-fn swelling(w: f32) -> f32 { return 0.60 * smoothstep(0.008, 0.12, w); }
+// How fast the air expands where steam heats it, 1/s.
+fn swelling(w: f32) -> f32 { return 0.25 * smoothstep(0.008, 0.12, w); }
 
 fn shake(q: vec3f) -> vec3f {
     return vec3f(noise3(q), noise3(q.yzx + 19.0), noise3(q.zxy - 23.0)) - 0.5;
@@ -149,12 +156,12 @@ fn boil(p: vec3f) -> vec4f {
     if p.x < 4.0 || p.x > 40.0 || p.y > 6.0 || abs(p.z) > 14.0 { return vec4f(0.0); }
     let bubble = noise3(vec3f(p * 0.8) + vec3f(0.0, -steam.time * 2.0, 0.0));
     // Water in the trench flashes along its whole length.
-    let q = vec2f(p.z / 2.6, (p.y - 1.0) / 1.5);
-    let trench = exp(-dot(q, q)) * smoothstep(6.0, 12.0, p.x) * smoothstep(26.0, 16.0, p.x) * smoothstep(0.35, 0.7, bubble);
+    let q = vec2f(p.z / 3.2, (p.y - 1.0) / 2.0);
+    let trench = exp(-dot(q, q)) * smoothstep(12.0, 20.0, p.x) * smoothstep(36.0, 24.0, p.x) * smoothstep(0.35, 0.7, bubble);
     let spray = exp(-p.y * 2.2) * exp(-pow(p.z / 6.0, 2.0)) * smoothstep(4.0, 9.0, p.x) * smoothstep(40.0, 14.0, p.x)
         * smoothstep(0.42, 0.7, noise3(vec3f(p.xz * 0.35, steam.time * 0.5)));
     let strength = min(steam.deluge, 1.2) * sqrt(steam.level);
-    return vec4f(0.0, trench * 12.0, 0.0, trench * 1.2 + spray * 0.05) * strength;
+    return vec4f(0.0, trench * 14.0, 0.0, trench * 1.6 + spray * 0.05) * strength;
 }
 
 // Cold vapor falling from the tank's vent and, before ignition, from the nozzle.
@@ -189,7 +196,7 @@ fn mist(p: vec3f) -> Source {
 // so its pull upward is held back by as much.
 fn lift(p: vec3f, w: f32) -> f32 {
     let pull = RISE * w / (1.0 + RISE / MOST_RISE * abs(w));
-    let held = mix(1.0, smoothstep(1.5, 10.0, p.x - steam.exit.x), min(steam.level, 1.0));
+    let held = mix(1.0, smoothstep(6.0, 18.0, p.x - steam.exit.x), min(steam.level, 1.0));
     return pull * select(1.0, held, w > 0.0);
 }
 
@@ -219,7 +226,7 @@ fn push(@builtin(global_invocation_id) id: vec3u) {
     if p.x < 8.0 && p.y < 20.0 { f = blend(blend(blend(f, cold(p)), mist(p)), turbine_jet(p)); }
 
     // Mixing with dry air takes the thinnest steam first.
-    f.w = sign(f.w) * max(abs(f.w) * (1.0 - dt * (0.012 + swelling(f.w))) - dt * 0.0009, 0.0);
+    f.w = sign(f.w) * max(abs(f.w) * (1.0 - dt * (0.012 + swelling(f.w) + THINNING * folding(p))) - dt * 0.0009, 0.0);
     let edge = near_edge(grid_uv(p));
     f = mix(f, still_air(p), min(edge * edge * dt * 3.0, 1.0));
     let speed = length(f.xyz);

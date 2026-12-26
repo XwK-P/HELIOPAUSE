@@ -60,5 +60,6 @@ fn wind_at(height: f32) -> vec3f {
 // 0 deep inside the box, 1 at its open sides, so that nothing ends in a flat wall.
 fn near_edge(uv: vec3f) -> f32 {
     let side = max(abs(uv.x - 0.5), abs(uv.z - 0.5)) * 2.0;
-    return smoothstep(0.88, 0.99, max(side, uv.y));
+    // The tower would climb on, so its top thins out over a longer way.
+    return max(smoothstep(0.88, 0.99, side), smoothstep(0.68, 0.98, uv.y));
 }

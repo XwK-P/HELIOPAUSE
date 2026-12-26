@@ -15,7 +15,7 @@ fn composite(in: Fullscreen, layer: texture_2d<f32>, behind: bool) -> vec4f {
     let depth = textureLoad(solid_depth, vec2i(in.position.xy), 0);
     var far = SKY;
     if depth > 0.0 { far = min(length(world_from_depth(in.uv, depth) - frame.camera), SKY); }
-    let at = in.uv * vec2f(n) - 0.5;
+    let at = in.uv * vec2f(n) - 0.5 - corner_of_block();
     let base = vec2i(floor(at));
     let f = at - floor(at);
     var sum = vec4f(0.0);

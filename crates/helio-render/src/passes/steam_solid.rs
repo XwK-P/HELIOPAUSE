@@ -49,24 +49,32 @@ impl Gates {
         let width = |i: u32| grid.along(2, f64::from(i + 1) / f64::from(size[2])) - grid.along(2, f64::from(i) / f64::from(size[2]));
         let solid = cells(size).map(|[x, y, z]| is_solid(layout, [center(0, x), center(1, y), center(2, z)], width(z))).collect();
         let mut gates = Gates { size, open: vec![], solid };
-        gates.open = cells(size).map(|c| std::array::from_fn(|axis| {
-            if c[axis] == 0 {
-                return if axis == 1 { 0.0 } else { 1.0 };
-            }
-            let mut before = c;
-            before[axis] -= 1;
-            if gates.solid[gates.at(c)] || gates.solid[gates.at(before)] { 0.0 } else { 1.0 }
-        })).collect();
+        gates.open = cells(size)
+            .map(|c| {
+                std::array::from_fn(|axis| {
+                    if c[axis] == 0 {
+                        return if axis == 1 { 0.0 } else { 1.0 };
+                    }
+                    let mut before = c;
+                    before[axis] -= 1;
+                    if gates.solid[gates.at(c)] || gates.solid[gates.at(before)] { 0.0 } else { 1.0 }
+                })
+            })
+            .collect();
         gates
     }
 
     fn coarser(&self) -> Gates {
         let size = self.size.map(|n| n / 2);
         let corner = |c: [u32; 3], k: u32| [c[0] * 2 + (k & 1), c[1] * 2 + (k >> 1 & 1), c[2] * 2 + (k >> 2)];
-        let open = cells(size).map(|c| std::array::from_fn(|axis| {
-            let faces = (0..8).filter(|k| k >> axis & 1 == 0);
-            faces.map(|k| self.open[self.at(corner(c, k))][axis]).sum::<f32>() / 4.0
-        })).collect();
+        let open = cells(size)
+            .map(|c| {
+                std::array::from_fn(|axis| {
+                    let faces = (0..8).filter(|k| k >> axis & 1 == 0);
+                    faces.map(|k| self.open[self.at(corner(c, k))][axis]).sum::<f32>() / 4.0
+                })
+            })
+            .collect();
         let solid = cells(size).map(|c| (0..8).all(|k| self.solid[self.at(corner(c, k))])).collect();
         Gates { size, open, solid }
     }

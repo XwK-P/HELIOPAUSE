@@ -44,16 +44,27 @@ impl SteamLight {
         let d3 = TextureViewDimension::D3;
         let size = steam.quality.cells.map(|c| c / 2);
         let image = |label| gpu.grid(label, size, GRID);
-        let [body, shade, direct, straight, toward, glow] = ["steam body", "steam shade", "steam direct", "steam straight", "steam toward", "steam glow"].map(image);
+        let [body, shade, direct, straight, toward, glow] =
+            ["steam body", "steam shade", "steam direct", "steam straight", "steam toward", "steam glow"].map(image);
         let mips = size.iter().min().unwrap().ilog2().clamp(1, 5);
         let veil = gpu.texture("steam veil", size, TextureDimension::D3, GRID, TextureUsages::STORAGE_BINDING | TextureUsages::TEXTURE_BINDING, mips);
         let veil_mip = |mip| veil.create_view(&TextureViewDescriptor { base_mip_level: mip, mip_level_count: Some(1), ..Default::default() });
-        let spread = gpu.device.create_buffer(&BufferDescriptor { label: Some("steam scattered light"), size: u64::from(cell_count(size)) * 16, usage: BufferUsages::STORAGE, mapped_at_creation: false });
+        let spread = gpu.device.create_buffer(&BufferDescriptor {
+            label: Some("steam scattered light"),
+            size: u64::from(cell_count(size)) * 16,
+            usage: BufferUsages::STORAGE,
+            mapped_at_creation: false,
+        });
 
         let f = &steam.fields;
         let binds = [
-            Bind::Uniform(&f.uniform), Bind::Storage(&f.axes), Bind::Tex(&f.flow, d3), Bind::Tex(&f.cover, d3),
-            Bind::Depth(&shadows.maps, TextureViewDimension::D2Array), Bind::SamplerCompare(&shadows.sampler), Bind::StorageRw(&spread),
+            Bind::Uniform(&f.uniform),
+            Bind::Storage(&f.axes),
+            Bind::Tex(&f.flow, d3),
+            Bind::Tex(&f.cover, d3),
+            Bind::Depth(&shadows.maps, TextureViewDimension::D2Array),
+            Bind::SamplerCompare(&shadows.sampler),
+            Bind::StorageRw(&spread),
         ];
         let shared_layout = gpu.layout("steam light", ShaderStages::COMPUTE, &binds);
         let shared = gpu.bind("steam light", &shared_layout, &binds);

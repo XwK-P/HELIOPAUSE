@@ -91,7 +91,14 @@ impl SteamMarch {
     }
 }
 
-fn march_binds<'a>(effort: &'a Buffer, parts: &'a Parts, images: &'a GbufferImages, shadows: &'a Shadows, steam: &'a Steam, light: &'a SteamLight) -> [Bind<'a>; 16] {
+fn march_binds<'a>(
+    effort: &'a Buffer,
+    parts: &'a Parts,
+    images: &'a GbufferImages,
+    shadows: &'a Shadows,
+    steam: &'a Steam,
+    light: &'a SteamLight,
+) -> [Bind<'a>; 16] {
     use TextureViewDimension::{D2, D2Array, D3};
     let f = &steam.fields;
     [

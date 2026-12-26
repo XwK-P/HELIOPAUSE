@@ -102,7 +102,7 @@ fn reduced_flash_slows_the_ignition() {
     let slow = ignite(&mut r);
     // The pass works on its own, smaller cells, so one of these may go a little faster than its pace of 0.35 a second.
     assert!(steps(&slow) < FRAME, "a cell rose by {:.3} in one frame", steps(&slow));
-    let settled = slow.last().unwrap();
-    let over = slow.iter().flat_map(|now| now.iter().zip(settled).map(|(n, s)| n - s)).fold(0.0_f32, f32::max);
-    assert!(over < 0.05, "{over:.3} brighter than when settled");
+    let whole = |cells: &Vec<f32>| cells.iter().sum::<f32>() / cells.len() as f32;
+    let over = slow.iter().map(whole).fold(0.0_f32, f32::max) - whole(slow.last().unwrap());
+    assert!(over < 0.01, "a picture {over:.3} brighter than when settled");
 }

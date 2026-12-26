@@ -49,6 +49,8 @@ fn carry(@builtin(global_invocation_id) id: vec3u) {
     textureStore(out_b, id, vec4f(b, 0.0));
 }
 
+const FULL: f32 = 1.9;     // blocks inside the cloud are uneven, and still count as full
+
 // Thickest steam in a block of 4 cells, and the average.
 @compute @workgroup_size(4, 4, 4)
 fn thickest(@builtin(global_invocation_id) id: vec3u) {
@@ -62,7 +64,8 @@ fn thickest(@builtin(global_invocation_id) id: vec3u) {
         most = max(most, w);
         sum += w;
     }
-    textureStore(out_a, id, vec4f(most, sum / 8.0, 0.0, 0.0));
+    // y: how much of the block is steam.
+    textureStore(out_a, id, select(vec4f(0.0), vec4f(most, sum / 8.0 / most, 0.0, 0.0), most > 0.002));
 }
 
 // x: smooth level of the steam nearby. y: the most there can be within a block, for skipping.
@@ -81,5 +84,5 @@ fn widen(@builtin(global_invocation_id) id: vec3u) {
         sum += c * w.x * w.y * w.z / 64.0;
         most = max(most, c.x);
     }
-    textureStore(out_a, id, vec4f(sum.x, most, min(sum.y / (sum.x + 1e-5) * 1.25, 1.0), 0.0));
+    textureStore(out_a, id, vec4f(sum.x, most, min(sum.y * FULL, 1.0), 0.0));
 }

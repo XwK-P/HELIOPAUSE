@@ -77,6 +77,33 @@ pub struct SteamFields {
     pub source: Buffer,
 }
 
+impl SteamFields {
+    fn new(gpu: &Gpu, grid: &SteamGrid, state: &SteamUniform, quality: SteamQuality) -> SteamFields {
+        let half = quality.cells.map(|c| c / 2);
+        let quarter = quality.cells.map(|c| c / 4);
+        let image = |label, size| gpu.grid(label, size, GRID);
+        let total: u32 = grid.levels().iter().map(|l| cell_count(*l)).sum();
+        let numbers = |label| {
+            gpu.device.create_buffer(&BufferDescriptor {
+                label: Some(label),
+                size: u64::from(total) * 4,
+                usage: BufferUsages::STORAGE | BufferUsages::COPY_SRC,
+                mapped_at_creation: false,
+            })
+        };
+        SteamFields {
+            uniform: gpu.uniform("steam", state),
+            axes: gpu.buffer_with("steam axes", bytemuck::cast_slice(&grid.axes()), BufferUsages::STORAGE),
+            flow: image("steam flow", quality.cells),
+            cover: image("steam cover", quarter),
+            drift: [image("steam drift a", half), image("steam drift b", half)],
+            billows: super::steam_noise::billows(gpu, quality.noise),
+            pressure: numbers("steam pressure"),
+            source: numbers("steam source"),
+        }
+    }
+}
+
 pub struct Steam {
     pub quality: SteamQuality,
     pub state: SteamUniform,
@@ -101,18 +128,7 @@ impl Steam {
         let half = quality.cells.map(|c| c / 2);
         let quarter = quality.cells.map(|c| c / 4);
         let image = |label, size| gpu.grid(label, size, GRID);
-        let total: u32 = grid.levels().iter().map(|l| cell_count(*l)).sum();
-        let numbers = |label| gpu.device.create_buffer(&BufferDescriptor { label: Some(label), size: u64::from(total) * 4, usage: BufferUsages::STORAGE | BufferUsages::COPY_SRC, mapped_at_creation: false });
-        let fields = SteamFields {
-            uniform: gpu.uniform("steam", &state),
-            axes: gpu.buffer_with("steam axes", bytemuck::cast_slice(&grid.axes()), BufferUsages::STORAGE),
-            flow: image("steam flow", quality.cells),
-            cover: image("steam cover", quarter),
-            drift: [image("steam drift a", half), image("steam drift b", half)],
-            billows: super::steam_noise::billows(gpu, quality.noise),
-            pressure: numbers("steam pressure"),
-            source: numbers("steam source"),
-        };
+        let fields = SteamFields::new(gpu, &grid, &state, quality);
         let clamp = linear_clamp(gpu);
         let gates = gpu.buffer_with("steam gates", bytemuck::cast_slice(&super::steam_solid::gates(&grid, layout)), BufferUsages::STORAGE);
         let shared_binds = [Bind::Uniform(&fields.uniform), Bind::Sampler(&clamp), Bind::Storage(&fields.axes), Bind::Storage(&gates)];
@@ -137,7 +153,12 @@ impl Steam {
             push: task(&sim, "push", quality.cells, &[Some(read(&fields.flow)), Some(read(&ahead)), Some(read(&spin)), None, Some(write(&next))]),
             measure: task(&sim, "measure", quality.cells, &[Some(read(&next)), None, None, None, Some(write(&spin)), Some(Bind::StorageRw(&fields.source))]),
             project: task(&sim, "project", quality.cells, &[Some(read(&next)), None, None, Some(Bind::Storage(&fields.pressure)), Some(write(&fields.flow))]),
-            carry: task(&moving, "carry", half, &[Some(read(&fields.flow)), Some(read(&fields.drift[0])), Some(read(&fields.drift[1])), Some(write(&carried[0])), Some(write(&carried[1]))]),
+            carry: task(
+                &moving,
+                "carry",
+                half,
+                &[Some(read(&fields.flow)), Some(read(&fields.drift[0])), Some(read(&fields.drift[1])), Some(write(&carried[0])), Some(write(&carried[1]))],
+            ),
             thickest: task(&moving, "thickest", quarter, &[Some(read(&fields.flow)), None, None, Some(write(&rough))]),
             widen: task(&moving, "widen", quarter, &[None, None, None, Some(write(&fields.cover)), None, Some(read(&rough))]),
             solver: Solver::new(gpu, &grid, &fields, &gates),
@@ -221,7 +242,13 @@ impl Steam {
 impl Solver {
     fn new(gpu: &Gpu, grid: &SteamGrid, fields: &SteamFields, gates: &Buffer) -> Solver {
         let module = gpu.shader("steam_solve");
-        let binds = [Bind::Uniform(&fields.uniform), Bind::Storage(&fields.axes), Bind::StorageRw(&fields.pressure), Bind::StorageRw(&fields.source), Bind::Storage(gates)];
+        let binds = [
+            Bind::Uniform(&fields.uniform),
+            Bind::Storage(&fields.axes),
+            Bind::StorageRw(&fields.pressure),
+            Bind::StorageRw(&fields.source),
+            Bind::Storage(gates),
+        ];
         let shared_layout = gpu.layout("steam solver", ShaderStages::COMPUTE, &binds);
         let levels = level_table(&grid.levels());
         let buffers: Vec<_> = levels.iter().map(|l| gpu.uniform("steam level", l)).collect();
@@ -252,7 +279,7 @@ impl Solver {
         self.smooth(pass, last, 12);
         for (depth, (size, group)) in self.levels.iter().enumerate().take(last).rev() {
             dispatch(pass, &self.add_correction, &[(1, group)], *size);
-            self.smooth(pass, depth, if depth == 0 { 1 } else { 2 });
+            self.smooth(pass, depth, 2);
         }
     }
 
@@ -268,16 +295,29 @@ impl Solver {
 
 fn level_table(sizes: &[[u32; 3]]) -> Vec<Level> {
     let (mut base, mut axes) = (0, 0);
-    let starts: Vec<_> = sizes.iter().map(|s| {
-        let at = (base, axes);
-        base += cell_count(*s);
-        axes += s.iter().sum::<u32>();
-        at
-    }).collect();
-    (0..sizes.len()).map(|i| {
-        let next = (i + 1).min(sizes.len() - 1);
-        Level { size: sizes[i], base: starts[i].0, coarse_size: sizes[next], coarse_base: starts[next].0, axes: starts[i].1, coarse_axes: starts[next].1, pad: [0; 2] }
-    }).collect()
+    let starts: Vec<_> = sizes
+        .iter()
+        .map(|s| {
+            let at = (base, axes);
+            base += cell_count(*s);
+            axes += s.iter().sum::<u32>();
+            at
+        })
+        .collect();
+    (0..sizes.len())
+        .map(|i| {
+            let next = (i + 1).min(sizes.len() - 1);
+            Level {
+                size: sizes[i],
+                base: starts[i].0,
+                coarse_size: sizes[next],
+                coarse_base: starts[next].0,
+                axes: starts[i].1,
+                coarse_axes: starts[next].1,
+                pad: [0; 2],
+            }
+        })
+        .collect()
 }
 
 /// Runs a pipeline whose workgroups are 4 cells on a side over a whole grid.

@@ -79,6 +79,13 @@ fn view_ray(uv: vec2f) -> vec3f {
     return normalize((frame.inv_view_proj * vec4f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, 0.0, 1.0)).xyz);
 }
 
+// Where in its block of pixels a ray drawn at half size passes, in units of the block from its middle.
+// It takes turns, so that over four frames every pixel is seen.
+fn corner_of_block() -> vec2f {
+    let k = frame.index & 3u;
+    return vec2f(f32(k & 1u), f32((k ^ (k >> 1u)) & 1u)) * 0.5 - 0.25;
+}
+
 // Share of light that clear air lets through over this many meters (PRP-M22).
 fn through_air(distance: f32) -> f32 { return exp(-frame.haze * distance); }
 

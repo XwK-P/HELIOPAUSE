@@ -82,7 +82,8 @@ fn shade(@builtin(global_invocation_id) id: vec3u) {
     }
     for (var i = 0u; i < frame.lamp_count; i++) {
         let to = frame.lamps[i].position - p;
-        let beam = lamp_beam(i, p) / dot(to, to);
+        // A cell beside a lamp stands for air much farther from it.
+        let beam = lamp_beam(i, p) / max(dot(to, to), 25.0);
         if luminance(beam) < 0.02 { continue; }
         let lux = beam * lamp_visibility(i, p, vec2f(0.0)) * through(p, frame.lamps[i].position, 8);
         light += lux;

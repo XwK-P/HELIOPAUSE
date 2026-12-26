@@ -79,18 +79,15 @@ fn long_runs_stay_finite_and_bounded() {
     assert!(thickest < 1.6, "a share of {thickest}");
 }
 
-/// Away from the walls, whose faces the solver treats on their own.
-#[test]
-fn one_solver_cycle_removes_most_of_the_divergence() {
-    let Some(gpu) = gpu() else { return };
-    let mut steam = steam(&gpu, SMALL);
-    fire(&gpu, &mut steam, 40);
-    let pressure = read_numbers(&gpu, &steam.fields.pressure, SMALL.cells);
-    let source = read_numbers(&gpu, &steam.fields.source, SMALL.cells);
+/// How much divergence the last step met, and how much its solver cycle left: squares summed over the box,
+/// away from the walls, whose faces the solver treats on their own.
+fn divergence(gpu: &Gpu, steam: &Steam) -> [f64; 2] {
+    let pressure = read_numbers(gpu, &steam.fields.pressure, SMALL.cells);
+    let source = read_numbers(gpu, &steam.fields.source, SMALL.cells);
     let axes = axes();
     let size = SMALL.cells.map(|n| n as usize);
     let stride = [1, size[0], size[0] * size[1]];
-    let (mut before, mut after) = (0.0f64, 0.0f64);
+    let mut sums = [0.0; 2];
     for (cell, &wanted) in source.iter().enumerate() {
         let at = place(cell);
         if axes[1][at[1]][0] < 8.0 {
@@ -104,11 +101,27 @@ fn one_solver_cycle_removes_most_of_the_divergence() {
             found += low * (below - pressure[cell]) + high * (above - pressure[cell]);
         }
         let v = f64::from(volume(&axes, cell));
-        before += v * f64::from(wanted).powi(2);
-        after += v * f64::from(wanted - found).powi(2);
+        sums[0] += v * f64::from(wanted).powi(2);
+        sums[1] += v * f64::from(wanted - found).powi(2);
     }
-    let factor = (before / after).sqrt();
-    println!("divergence falls by a factor of {factor:.0}");
+    sums
+}
+
+/// Over several moments of a firing, because the factor of a single step swings with the flow.
+#[test]
+fn one_solver_cycle_removes_most_of_the_divergence() {
+    let Some(gpu) = gpu() else { return };
+    let mut steam = steam(&gpu, SMALL);
+    fire(&gpu, &mut steam, 20);
+    let mut sums = [0.0; 2];
+    for _ in 0..8 {
+        fire(&gpu, &mut steam, 5);
+        let [before, after] = divergence(&gpu, &steam);
+        println!("divergence falls by a factor of {:.1}", (before / after).sqrt());
+        sums = [sums[0] + before, sums[1] + after];
+    }
+    let factor = (sums[0] / sums[1]).sqrt();
+    println!("over all of them by {factor:.1}");
     assert!(factor > 8.0, "only by a factor of {factor}");
 }
 

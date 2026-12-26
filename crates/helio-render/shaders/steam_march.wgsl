@@ -44,7 +44,7 @@ const SHADE: f32 = 0.6;         // how dark the side of a billow turned away fro
 fn shade_depth(q: vec3f, reach: f32, footprint: f32) -> f32 {
     let uv = grid_uv(q);
     let s = steam_at(uv);
-    if is_empty(s) { return 0.0; }
+    if is_empty(q, s) { return 0.0; }
     return detailed(q, uv, s, max(footprint, reach * 0.4)).x;
 }
 
@@ -87,6 +87,14 @@ fn surface(r: Ray, a: f32, b: f32, blur: f32) -> vec3f {
     return vec3f(high, found);
 }
 
+// Where the map of blocks reads nothing at `p`, the next five cells along each axis hold nothing either.
+// Cells shrink toward the bucket, so the distance is measured on the grid itself.
+fn empty_stretch(r: Ray, p: vec3f, uv: vec3f) -> f32 {
+    let beyond = grid_point(uv + sign(r.dir) * 5.0 / steam.cells);
+    let reach = abs(beyond - p) / max(abs(r.dir), vec3f(1e-3));
+    return max(min(reach.x, min(reach.y, reach.z)), 0.3);
+}
+
 fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
     var t = max((*m).t, r.enter);
     let end = min(stop, r.leave);
@@ -96,16 +104,14 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
         let p = r.origin + r.dir * t;
         let uv = grid_uv(p);
         let size = cell_size(p);
-        let near = textureSampleLevel(cover, nearest_clamp, uv, 0.0).y;
-        if near <= DRY {
-            let block = 4.0 * size / max(abs(r.dir), vec3f(1e-3));
-            t += max(min(block.x, min(block.y, block.z)), 0.3);
-            continue;
-        }
-        let s = steam_at(uv);
-        let eddy = eddy_size(p);
-        let ds = max(0.08 + 0.10 * eddy, r.footprint * t * 1.2);
-        if is_empty(s) { t += ds * 1.5; clear = true; continue; }
+        let around = textureSampleLevel(cover, linear_clamp, uv, 0.0).xyz;
+        let across = size / max(abs(r.dir), vec3f(1e-3));
+        let cells = min(across.x, min(across.y, across.z));
+        if around.y <= 0.0 { t += empty_stretch(r, p, uv); clear = true; continue; }
+        let ds = max(0.08 + 0.10 * eddy_size(p), r.footprint * t * 1.2);
+        if around.x <= DRY || mix(1.0, around.z, evenness(p)) < LOWEST_CUT { t += max(ds * 1.5, cells); clear = true; continue; }
+        let s = steam_in(uv, around);
+        if is_empty(p, s) { t += ds * 1.5; clear = true; continue; }
         var here = detailed(p, uv, s, r.footprint * t);
         if clear && here.x * ds > 0.7 {
             // The surface lies between here and the last step: look for it, or its edge would be as rough as the steps.
@@ -118,7 +124,7 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
             let lost = exp(-here.x * ds);
             let q = r.origin + r.dir * t;
             let seen = steam_glow(q, grid_uv(q), r.dir, here, r.footprint * t);
-            (*m).light += seen * (*m).open * (1.0 - lost);
+            (*m).light += seen * through_air(t) * (*m).open * (1.0 - lost);
             (*m).open *= lost;
             if (*m).open < 0.95 && (*m).first <= 0.0 { (*m).first = t; }
         }
@@ -137,12 +143,13 @@ fn part(m: ptr<function, March>, r: Ray, a: f32, b: f32, noise: vec4f) {
     (*m).light += air * frame.haze * frame.exposure;
 }
 
-// Where on the picture the steam at distance `t` was in the last frame, as seen from where it is now.
+// Where on the picture the steam at distance `t` was in the last frame, as seen from where it is now. The ray
+// was drawn with this frame's sub-pixel shift, the last frame's matrix has none.
 fn movement(r: Ray, uv: vec2f, t: f32) -> vec2f {
     let p = r.origin + r.dir * t;
-    let v = textureSampleLevel(flow, linear_clamp, grid_uv(p), 0.0).xyz;
+    let v = billow_speed(p, textureSampleLevel(flow, linear_clamp, grid_uv(p), 0.0).xyz);
     let q = frame.prev_view_proj * vec4f(p - v * frame.dt, 1.0);
-    return vec2f(q.x / q.w, -q.y / q.w) * 0.5 + 0.5 - uv;
+    return vec2f(q.x / q.w, -q.y / q.w) * 0.5 + 0.5 - uv + vec2f(frame.jitter.x, -frame.jitter.y) * 0.5;
 }
 
 @compute @workgroup_size(8, 8, 1)
@@ -156,7 +163,7 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
         let at = min(corner + vec2i(vec2u(k % effort.scale, k / effort.scale)), full - 1);
         depth = min(depth, textureLoad(solid_depth, at, 0));
     }
-    let uv = (vec2f(id.xy) + 0.5) / vec2f(n);
+    let uv = (vec2f(id.xy) + 0.5 + corner_of_block()) / vec2f(n);
     let dir = view_ray(uv);
     var end = SKY;
     if depth > 0.0 { end = min(length(world_from_depth(uv, depth) - frame.camera), SKY); }
@@ -176,6 +183,7 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     textureStore(out_span, id.xy, vec4f(end, front.first, back.first, 0.0));
     let t = select(back.first, front.first, front.first > 0.0 && front.open < 0.5);
     var moved = vec3f(0.0);
-    if t > 0.0 { moved = vec3f(movement(ray, uv, t), 1.0 - front.open * back.open); }
+    let solid = 1.0 - front.open * back.open;
+    if t > 0.0 { moved = vec3f(movement(ray, uv, t) * solid, solid); }
     textureStore(out_moved, id.xy, vec4f(moved, 0.0));
 }

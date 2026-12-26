@@ -83,8 +83,8 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     now /= weight;
     let spread = sqrt(max(square / 9.0 - mean * mean, vec3f(0.0)));
     var before = previous_uv(in.uv, closest);
-    let steam = textureLoad(steam_moved, vec2i(in.uv * vec2f(textureDimensions(steam_moved))), 0);
-    if steam.z > 0.5 { before = in.uv + steam.xy; }
+    let steam = textureSampleLevel(steam_moved, linear_clamp, in.uv, 0.0);
+    if steam.z > 0.5 { before = in.uv + steam.xy / steam.z; }
     let known = frame.prev_exposure > 0.0 && all(before > vec2f(0.0)) && all(before < vec2f(1.0));
     if !known { return vec4f(release(from_ycocg(now)), 1.0); }
     let old = to_ycocg(squeeze(history_at(before) * (frame.exposure / frame.prev_exposure)));
