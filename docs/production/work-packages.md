@@ -22,7 +22,6 @@ Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: S 
 | Id | What | Starts after | Waits for it | Days, a guess |
 |---|---|---|---|---|
 | <a id="askbudget"></a>`ask/budget` | **Approve the first budget.** One amount up to the day the Stand is judged, and the limit for AI use. | Now | [ask/windows-day](#askwindows-day), [ground/same-bits](#groundsame-bits), [stand/interfaces](#standinterfaces) | 2 |
-| <a id="askbilling"></a>`ask/billing` | **Fix GitHub billing, if it still blocks us.** Only if GitHub refuses our first test run although the repository is public: update the payment method. A public repository gets the test machines free, and GitHub Pro is not needed. | Now | [ground/merge-job](#groundmerge-job) | 2 |
 | <a id="askmerging"></a>`ask/merging` | **Say who may merge.** Once the checks run, the merge job of docs/tech/07 merges what passes. Until then every pull request waits for you, unless you let someone else merge what a second reader has passed. | Now | [stand/interfaces](#standinterfaces) | 2 |
 | <a id="asklicenses"></a>`ask/licenses` | **Choose the open source licenses.** One license for the code and one for the content. Until then people can read the game but have no right to use or change it. | Now | [stand/nightly](#standnightly) | 2 |
 | <a id="askmac"></a>`ask/mac` | **Connect the Mac mini.** Run a test build on the Mac mini, or connect it so that a thread can build and measure there. Our threads have no graphics card, so the night engine can only be recorded and judged on it. | Now | [judge/night-engine](#judgenight-engine), [ground/benchmark](#groundbenchmark) | 2 |
@@ -106,11 +105,11 @@ Eras, capstones, Studies, Commitments by era, launch sites, reference vehicles, 
 
 <a id="groundopen-source"></a>**Make HELIOPAUSE open source** (`ground/open-source`)
 
-Check the history and every file for anything private or not ours to publish, make the repository public, and prepare the choice of licenses. Then set the repository up for strangers as section 3 of the plan says.
+Check the history and every file for anything private or not ours to publish, make the repository public, set it up for strangers as section 3 of the plan says, and name a private place for what must not be published. Start one trivial test run, and ask Puyang to fix GitHub's billing only if it is refused. Once Puyang has chosen the licenses, add them, and change the license line in Cargo.toml, which otherwise belongs to the night engine.
 
 - producer, integration, size S
 - Starts after: nothing
-- Owns: `LICENSE`, `LICENSES`, `CONTRIBUTING.md`, `SECURITY.md`
+- Owns: `LICENSE`, `LICENSES`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`
 
 <a id="groundplume-models"></a>**Specify plume, light and sound** (`ground/plume-models`)
 
@@ -188,10 +187,10 @@ Document 13: every validation case and every published figure in one place, each
 
 <a id="groundmerge-job"></a>**Let machines guard the main branch** (`ground/merge-job`)
 
-The guard and the merge job on GitHub, and the nightly list of commits that touched protected files. Prebuilt libraries, so that a check does not compile Bevy again. It never gives a stranger's code a token or a machine of ours. First it finds out whether a Bevy build fits on GitHub's free 4-core machines, and whether GitHub's own merge queue, free for a public repository of an organization, would save us the job.
+The guard and the merge job on GitHub, and the nightly list of commits that touched protected files. Prebuilt libraries, so that a check does not compile Bevy again. Its test jobs get no secrets and a token that can only read, because they may run a stranger's code. First it finds out whether a Bevy build fits on GitHub's free 4-core machines, and whether GitHub's own merge queue, free for a public repository of an organization, would save us the job.
 
 - technical director, integration, size M
-- Starts after: [ground/test-rules](#groundtest-rules), [ground/open-source](#groundopen-source), [ask/billing](#askbilling)
+- Starts after: [ground/test-rules](#groundtest-rules), [ground/open-source](#groundopen-source)
 - Owns: `.github`
 - Must turn to passing: TST-01, TST-13, TST-14
 

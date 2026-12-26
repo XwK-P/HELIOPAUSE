@@ -421,14 +421,6 @@ days = 2
 what = "One amount up to the day the Stand is judged, and the limit for AI use."
 
 [[package]]
-id = "ask/billing"
-title = "Fix GitHub billing, if it still blocks us"
-lane = "puyang"
-who = "Puyang"
-days = 2
-what = "Only if GitHub refuses our first test run although the repository is public: update the payment method. A public repository gets the test machines free, and GitHub Pro is not needed."
-
-[[package]]
 id = "ask/merging"
 title = "Say who may merge"
 lane = "puyang"
@@ -566,8 +558,8 @@ title = "Make HELIOPAUSE open source"
 lane = "integration"
 who = "producer"
 size = "S"
-what = "Check the history and every file for anything private or not ours to publish, make the repository public, and prepare the choice of licenses. Then set the repository up for strangers as section 3 of the plan says."
-owns = ["LICENSE", "LICENSES", "CONTRIBUTING.md", "SECURITY.md"]
+what = "Check the history and every file for anything private or not ours to publish, make the repository public, set it up for strangers as section 3 of the plan says, and name a private place for what must not be published. Start one trivial test run, and ask Puyang to fix GitHub's billing only if it is refused. Once Puyang has chosen the licenses, add them, and change the license line in Cargo.toml, which otherwise belongs to the night engine."
+owns = ["LICENSE", "LICENSES", "README.md", "CONTRIBUTING.md", "SECURITY.md"]
 
 [[package]]
 id = "ground/test-rules"
@@ -587,8 +579,8 @@ title = "Let machines guard the main branch"
 lane = "integration"
 who = "technical director"
 size = "M"
-what = "The guard and the merge job on GitHub, and the nightly list of commits that touched protected files. Prebuilt libraries, so that a check does not compile Bevy again. It never gives a stranger's code a token or a machine of ours. First it finds out whether a Bevy build fits on GitHub's free 4-core machines, and whether GitHub's own merge queue, free for a public repository of an organization, would save us the job."
-needs = ["ground/test-rules", "ground/open-source", "ask/billing"]
+what = "The guard and the merge job on GitHub, and the nightly list of commits that touched protected files. Prebuilt libraries, so that a check does not compile Bevy again. Its test jobs get no secrets and a token that can only read, because they may run a stranger's code. First it finds out whether a Bevy build fits on GitHub's free 4-core machines, and whether GitHub's own merge queue, free for a public repository of an organization, would save us the job."
+needs = ["ground/test-rules", "ground/open-source"]
 owns = [".github"]
 checks = ["TST-01", "TST-13", "TST-14"]
 

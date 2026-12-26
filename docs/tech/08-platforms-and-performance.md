@@ -182,7 +182,7 @@ All input becomes Commands ([01](01-architecture.md)), so a control can be remap
 | Buy or rent the reference PC? X-14 needs one for a day before feature work, The Seat for input delay, and orbit and return for speed | Puyang, before feature work |
 | Three more test machines before the first public build: a Minimum PC, a Minimum Mac (best as an M2 laptop, because Puyang's Mac is a desktop) and a Steam Machine | Puyang |
 | Do we give up Windows 10? We assume yes | Puyang, before the first public build |
-| Early Access after orbit and return, or a full release only? We assume a full release | Puyang |
+| Is the open source game sold at all? If so, in Early Access after orbit and return, or as a full release only? We assume a full release | Puyang |
 | Do the Minimum machines hold 30 frames a second with our terrain and plumes, and does the MetalFX add-on work with our drawing code? | [First experiments](09-risks-and-first-experiments.md) |
 
 ## Sources

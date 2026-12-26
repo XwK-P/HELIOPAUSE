@@ -1,8 +1,8 @@
 # Testing, build and release
 
-HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone (our guess, not yet budgeted), a decision on how we may use their Mac, a spending limit (one budget until The Stand, then one for each milestone), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented: for a single day during the first experiments (X-14), then regularly from the second gate.
+HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone (our guess, not yet budgeted), a spending limit (one budget until The Stand, then one for each milestone), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented: for a single day during the first experiments (X-14), then regularly from the second gate.
 
-Status: approved by Puyang, 2026-12-25. Changed on 2026-12-26, with the technical director's agreement, because separate GitHub identities turned out to be impossible (X-11): sections 1, 7 and 10, TST-01 and TST-11. Changed again that day because Puyang made the repository public: sections 6 and 7, TST-11.
+Status: approved by Puyang, 2026-12-25. Changed on 2026-12-26, with the technical director's agreement, because separate GitHub identities turned out to be impossible (X-11): sections 1, 7 and 10, TST-01 and TST-11. Changed again that day because Puyang made the repository public: sections 6, 7, 8 and 10, TST-11.
 
 ## 1. Checks come from outside the code
 
@@ -175,7 +175,7 @@ Frame time, stutter, Metal, driver faults and beauty need section 6. **Depends o
 
 **The machines** have 4 cores, 16 GB of memory and 14 GB of disk (Linux, Windows and ARM), or 3 cores and 7 GB (Mac). Whether a Bevy build fits on one is the first thing `ground/merge-job` tries. The checks are split over machines that run side by side and share the prebuilt libraries.
 
-**Strangers' code.** A pull request from outside runs only on GitHub's machines, only after one of us has read it and approved the run, and without secrets. No workflow uses `pull_request_target`, which would hand it a token. A machine of ours is never registered with GitHub (section 6).
+**Strangers' code.** A pull request from outside runs only on GitHub's machines, only after one of us has read it and approved the run, and without secrets. A repository setting must ask for that approval for every outside contributor. Only the guard uses `pull_request_target`: it reads the list of changed files, never fetches or runs the change, and its token can only read. A batch of the merge job may hold a stranger's change too, so its test jobs also get no secrets and a token that can only read. A last job, which runs no code from the batch, moves `main`. A machine of ours is never registered with GitHub (section 6).
 
 **Our merge job** handles one batch at a time:
 
@@ -215,7 +215,7 @@ third_party/   pinned patches to other people's code
 xtask/         "verify", "verify --fast" and "fetch"
 ```
 
-- **Large files.** GitHub refuses files over 100 MiB in ordinary Git, and [DE440](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/) is 114 MB. `xtask fetch` downloads oracles and corpus files by checksum from release attachments, whose total size is unlimited. Images use Git's large-file storage (250 GiB included). Corpus saves are at most 5 MB (our limit), except one century-long campaign.
+- **Large files.** GitHub refuses files over 100 MiB in ordinary Git, and [DE440](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/) is 114 MB. `xtask fetch` downloads oracles and corpus files by checksum from release attachments, whose total size is unlimited. Those attachments are public like the rest. Approved images are ordinary Git files of our small test size. We don't use Git's large-file storage: the free plan includes 10 GiB of downloads a month, everyone's copies count, and at the limit [it is switched off until the next month](https://docs.github.com/en/billing/concepts/product-billing/git-lfs). Corpus saves are at most 5 MB (our limit), except one century-long campaign.
 - **Compiled libraries.** A first build of Bevy 0.20.1 took 46 processor-minutes and 1.9 GB here; a one-file change took 6 s. So a nightly job builds one archive per compiler, lock file, options and platform, unpacked at the same path everywhere, for lanes and authors to fetch. A change of library or compiler builds from nothing and is exempt from the 12-minute check.
 - **Targets.** `verify --fast` (rung 1, samples of 2 and 3) in 2 minutes, a physics edit to a result in 20 s, a shell edit to a running program in 30 s. Development builds link Bevy dynamically; untried on Windows.
 
@@ -240,7 +240,7 @@ xtask/         "verify", "verify --fast" and "fetch"
 - **Who ships.** Puyang signs a release, after rungs 8 to 10 pass and the release's scenario list completes headlessly. The test author writes its Procedures, judged by published flight figures. For the first slice the list is the three gates and the 120 AU probe; from the first public build it is the whole game, static fire to the heliopause crossing, through the commands a player uses ([game design](../design/game-design-document.md) 10.1).
 - **Reference bookmarks.** That playthrough also writes the starting points for later eras that each release ships (game design 6.9), about 55 MB each. It is made again for every release, so a shipped bookmark never needs converting. A physics change that breaks its Procedures must repair them.
 - **From the first public build.** Release branches take fixes only. Steam's `nightly` and `candidate` branches need passwords; `previous` keeps the last release.
-- **After release.** Crash reports (04) join the corpus with their fix. If campaigns are lost, our target is the previous build back in 24 hours and a fix in 3 days. Usage data is opt-in and holds no names, account ids, paths or typed text.
+- **After release.** A crash report (04) joins the corpus with its fix only if the player agreed to publish it, because the corpus is public. Otherwise we rebuild the fault as a test of our own. If campaigns are lost, our target is the previous build back in 24 hours and a fix in 3 days. Usage data is opt-in and holds no names, account ids, paths or typed text.
 
 ## Acceptance checks
 
