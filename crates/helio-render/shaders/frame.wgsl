@@ -41,7 +41,7 @@ struct Frame {
     dt: f32,
     emitter_count: u32,
     lamp_count: u32,
-    engine_level: f32,           // chamber pressure over rated, the mean over this picture's time
+    engine_level: f32,           // how hard the jet blows, the mean over this picture's time: `jet_strength` in src/lib.rs
     igniter: f32,
     sky_light: vec3f,            // illuminance from the night sky, lux
     haze: f32,                   // scattering of the clear night air, 1/m

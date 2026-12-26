@@ -76,6 +76,20 @@ fn a_card_shows_the_fire_and_the_mean_of_a_fast_flicker() {
     }
 }
 
+/// ART-03: no flow, no flame, whatever the chamber's pressure.
+#[test]
+fn the_jet_goes_out_when_its_gas_stops() {
+    let Some(gpu) = gpu() else { return };
+    let (mut r, camera) = card(&gpu);
+    let mut seen = burning();
+    // Twice each, because light is the mean of two moments.
+    (0..2).for_each(|_| picture(&gpu, &mut r, &camera, &seen, FRAME));
+    assert!(shown(&gpu, &r) > 0.0, "no light from a fire");
+    seen.engines[0].plume.mass_flow = 0.0;
+    (0..2).for_each(|_| picture(&gpu, &mut r, &camera, &seen, FRAME));
+    assert_eq!(shown(&gpu, &r), 0.0, "light without gas");
+}
+
 #[test]
 fn hot_air_bends_the_view_and_only_over_the_fire() {
     let Some(gpu) = gpu() else { return };

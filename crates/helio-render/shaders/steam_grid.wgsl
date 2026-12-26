@@ -8,7 +8,7 @@ struct Steam {
     stretch: vec3f,         // distance over which cells start to grow
     time: f32,
     first: vec3f,
-    level: f32,             // chamber pressure over rated
+    level: f32,             // how hard the jet blows: `jet_strength` in src/lib.rs
     span: vec3f,
     deluge: f32,            // water flow over rated
     cells: vec3f,

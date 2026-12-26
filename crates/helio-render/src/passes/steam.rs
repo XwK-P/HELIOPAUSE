@@ -201,7 +201,7 @@ impl Steam {
         if s.tick < 0.5 {
             s.previous_dt = dt;
         }
-        s.level = engine.chamber.clamp(0.0, 1.5) as f32;
+        s.level = crate::jet_strength(&engine).clamp(0.0, 1.5) as f32;
         s.reach.x = if s.level > 0.001 { (s.reach.x * s.reach.x + TIP * s.level.sqrt() * dt).sqrt() } else { 0.0 };
         s.deluge = (seen.stand.deluge_flow / 200.0) as f32;
         s.vent = (seen.stand.tank_vent / 0.05).clamp(0.0, 1.0) as f32;
