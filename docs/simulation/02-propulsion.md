@@ -475,7 +475,7 @@ $$\left(\frac{\Delta p_{inj}}{p_c}\right)_{min}=\frac1{2\sqrt{1+(\omega\Theta)^2
 
 Default $\tau_b$ is 0.6 ms for two liquids, 0.25 ms for gas and liquid, and 0.05 ms for two gases (Tuned), divided by $(p_c/70)^{0.5}$ with $p_c$ in bar.
 
-With fixed orifices $\Delta p/p_c$ falls in proportion to throttle, while the need rises as combustion slows. The lowest throttle is where the two meet (40 bisections), or where the flow separates if that comes first. The worked example needs 0.105 at full thrust, and with a rated drop of 0.20 it can throttle to 64%. A pintle injector changes its orifice area and holds the drop nearly constant, which allows 10:1. Below the limit, thrust oscillates by ±10% at the frequency above and damage builds in document 10. The frequency is mostly faster than a record of 100 readings a second can follow, so the swing isn't stepped: every reading that swings shows its highest and lowest value in each 0.1 s.
+With fixed orifices $\Delta p/p_c$ falls in proportion to throttle, while the need rises as combustion slows. The lowest throttle is where the two meet (40 bisections), or where the flow separates if that comes first. The worked example needs 0.105 at full thrust, and with a rated drop of 0.20 it can throttle to 64%. A pintle injector changes its orifice area and holds the drop nearly constant, which allows 10:1. Below the limit, thrust oscillates by ±10% at the frequency above and damage builds in document 10. The frequency is mostly faster than a record of 100 readings a second can follow, so the swing isn't stepped. Every sample of a reading holds the lowest and the highest value since the sample before.
 
 ### PRP-M10 High-frequency instability index
 
