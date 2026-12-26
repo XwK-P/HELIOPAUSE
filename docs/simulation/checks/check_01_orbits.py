@@ -1562,8 +1562,8 @@ for alt in (100e3, 30e3):
                     - F26.acc(rs * (R_M + alt) - d[:, None]) + F2_.acc(rs * (R_M + alt) - d[:, None])) / 200. for d in np.eye(3) * 100.])
     rl = np.sqrt((G2 ** 2).sum((0, 1))) / (math.sqrt(6) * GM_M / (R_M + alt) ** 3)
     print(f"  gravity gradient from degrees 3 to 26 over the central one, Moon at {alt / 1e3:.0f} km: rms {100 * math.sqrt((rl ** 2).mean()):.2f}%, largest {100 * rl.max():.2f}%")
-head("Table: Chebyshev ephemeris, degree 13 (14 coefficients), segments needed for 0.5 m")
-tot = 0.
+head("Table: Chebyshev ephemeris, degree 13 (14 coefficients), segments needed for 0.5 m, and for a jump of 1e-5 m/s where two join")
+tot = tot_j = 0.
 for nm, a_, P_, e_ in (("Mercury", 57.909e9, 87.969, .2056), ("Venus", 108.21e9, 224.70, .0068), ("Earth", 149.6e9, 365.26, .0167), ("Mars", 227.94e9, 686.98, .0934),
                        ("Jupiter", 778.34e9, 4332.6, .0484), ("Saturn", 1426.7e9, 10759., .0539), ("Moon", 384.4e6, 27.32, .0549), ("Phobos", 9.376e6, .31891, .0151),
                        ("Deimos", 23.46e6, 1.2624, .0003), ("Io", 421.8e6, 1.769138, .0041), ("Europa", 671.1e6, 3.551181, .0094), ("Ganymede", 1070.4e6, 7.1546, .0013),
@@ -1584,8 +1584,17 @@ for nm, a_, P_, e_ in (("Mercury", 57.909e9, 87.969, .2056), ("Venus", 108.21e9,
             break
     mb = 100 * 365.25 / (P_ / N) * 3 * 14 * 8 / 1e6
     tot += mb
-    print(f"  {nm:9s} {N:3d} segments per orbit, {P_ / N:8.3f} d each, error {w:.2g} m, {mb:8.2f} MB per century")
-print(f"  total {tot:.0f} MB per century")
+    n_ = P_ / N                                                         # days; shorten it until the speed at the joints fits
+    while True:
+        hw = math.pi * n_ / P_
+        cf = [Ch.chebder(np.linalg.solve(Ch.chebvander(xn, 13), pos(hw * (2 * k + 1 + xn)).T)) for k in range(300)]
+        kick = max(np.linalg.norm(Ch.chebval(-1., b) - Ch.chebval(1., a)) for a, b in zip(cf, cf[1:])) / (n_ * 43200.)
+        if kick <= 1e-5:
+            break
+        n_ *= .99
+    tot_j += mb * P_ / N / n_
+    print(f"  {nm:9s} {N:3d} segments per orbit, {P_ / N:8.3f} d each, error {w:.2g} m, {mb:8.2f} MB per century; joints need {n_:.3g} d")
+print(f"  total {tot:.0f} MB per century, {tot_j:.0f} with the joints")
 head("ORB-V25  small-body gravity: homogeneous triaxial ellipsoid (Phobos)")
 
 

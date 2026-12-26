@@ -27,7 +27,7 @@ NASA's SPICE toolkit, version N0067, reads them, through the Python package spic
 
 ## How the tables are made
 
-**Planets.** One random instant in each of 150 equal parts of the campaign, its two ends and J2000. A fitted curve is worst at the ends of its segments, and the tests don't know where the game's segments begin. So there are 400 more instants, close together over one stretch as long as a segment of ORB-M1. At least one end lies in it, with instants close to both of its sides. The bodies from Mars outward are the barycenters of a planet and its moons.
+**Planets.** One random instant in each of 150 equal parts of the campaign, its two ends and J2000. A fitted curve is worst at the ends of its segments, and the tests don't know where the game's segments begin. So there are 400 more instants, close together over one stretch that is at least as long as a segment of ORB-M1. At least one end lies in it, with instants close to both of its sides. The bodies from Mars outward are the barycenters of a planet and its moons.
 
 **Dates.** SPICE counts seconds in a double, which near 2149 holds them only to about 1 µs. So the script counts ticks in whole numbers and takes only the difference between TDB and UTC from SPICE. Before 1972 SPICE holds TAI minus UTC at 9 s, and so does the game. Every fifth of the random dates has no fraction of a second.
 

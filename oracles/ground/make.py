@@ -64,8 +64,8 @@ def planets(rng):
     """Every body at one random instant in each of 150 equal parts of the campaign, so no part of it is left out, and at its ends.
 
     A fitted curve is worst at the ends of its segments, and we don't know where the game's begin. So add 400 instants
-    close together over one stretch as long as ORB-M1's segment for the body, in whole days. The Earth has that of the
-    Earth-Moon barycenter.
+    close together over one stretch at least as long as ORB-M1's segment for the body, in whole days. The Earth has that
+    of the Earth-Moon barycenter.
     """
     first, last, rows = midnight("1951-01-01"), midnight("2150-01-01"), []
     parts = np.linspace(first, last, 151)

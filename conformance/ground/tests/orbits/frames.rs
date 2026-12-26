@@ -12,7 +12,7 @@ const HALF_DAY: Ticks = DAY / 2;
 ///
 /// Where two segments of a fitted Moon meet, it jumps, and a craft whose numbers are kept about it must not jump along. The
 /// tests don't know where that is. These flights last 4 days each and cover 11.5 days without a gap, and ORB-M1's segments of
-/// the Moon last 9.1 days or less. So wherever they begin, one ends during a flight, and at least 18 hours before its end.
+/// the Moon last 4.55 days. So wherever they begin, one ends during a flight, and at least 18 hours before its end.
 fn starts() -> [Scenario; 4] {
     let mut probe = Probe::fly(&Scenario::new(IN_LUNAR_ORBIT, "earth", ORION));
     [0, 1, 2, 3].map(|n| {
