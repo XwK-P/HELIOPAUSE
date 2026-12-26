@@ -17,22 +17,22 @@ numbers! {
     Emission, EMISSION_VALUES {
         /// Sound power of the jet, W.
         power,
-        velocity,
+        speed,
         diameter,
-        mismatch,
+        separated,
+        outflow,
         chamber,
         shaft,
         igniter,
         chill,
         lazy,
+        steam,
         /// 0 to 1, how unevenly the engine burns while starting and stopping.
         rough,
         deluge,
         /// 0 to 1, water flashing to steam on hot steel.
         boil,
         vent,
-        /// 0 to 1, nitrogen blowing the lines clear after shutdown.
-        purge,
     }
 }
 
@@ -46,8 +46,6 @@ pub enum EventKind {
     LightUp,
     /// A pocket of unburned propellant going off in the open.
     Pop,
-    /// The last chamber gas leaving after the valves close.
-    Chuff,
     /// Metal shrinking under frost, or cooling after a run.
     Tick,
 }
@@ -76,25 +74,13 @@ struct Stand {
     /// Unburned propellant gathered in the chamber and nozzle, kg.
     pooled: f32,
     heat: f32,
-    purge: f32,
-    purge_left: f32,
     /// Seconds since the engine last burned.
     since_fire: f32,
 }
 
 impl Default for Stand {
     fn default() -> Self {
-        Stand {
-            chance: Noise::new(77),
-            phase: phase::OFF,
-            igniter_lit: false,
-            burning: false,
-            pooled: 0.0,
-            heat: 0.0,
-            purge: 0.0,
-            purge_left: 0.0,
-            since_fire: 1.0e3,
-        }
+        Stand { chance: Noise::new(77), phase: phase::OFF, igniter_lit: false, burning: false, pooled: 0.0, heat: 0.0, since_fire: 1.0e3 }
     }
 }
 
@@ -159,6 +145,7 @@ impl Timeline {
             self.elapsed = if late < self.tick_seconds { late } else { 0.0 };
             // Catch up gently when frames have piled up behind a stalled callback.
             self.length = self.to.dt / (1.0 + 0.5 * self.pending_count as f32);
+            keep_jet(&mut self.from, &mut self.to);
             self.move_valves(self.to.phase);
             cut = is_cut(&self.from, &self.to);
             if cut {
@@ -175,28 +162,28 @@ impl Timeline {
     }
 
     fn emit(&mut self) -> Emission {
-        let (now, dt, rate) = (self.now, self.tick_seconds, self.rate);
+        let (now, rate) = (self.now, self.rate);
         let stand = &mut self.stand;
         let burn = smoothstep(0.1, 0.6, now.chamber);
         stand.heat += (burn - stand.heat) * reach(if burn > stand.heat { 2.5 } else { 11.0 }, rate);
-        stand.purge_lines(now.chamber, dt, rate);
         let changing = stand.phase != phase::MAINSTAGE;
         let unsteady = smoothstep(0.005, 0.1, now.chamber) * (1.0 - smoothstep(0.6, 0.92, now.chamber));
         let emission = Emission {
             power: now.power,
-            velocity: now.velocity,
+            speed: now.speed,
             diameter: now.diameter,
-            mismatch: now.mismatch,
+            separated: now.separated,
+            outflow: now.outflow,
             chamber: now.chamber,
             shaft: now.shaft,
             igniter: now.igniter,
             chill: now.chill,
             lazy: now.lazy,
+            steam: now.steam,
             rough: if changing { unsteady } else { 0.0 },
             deluge: now.deluge,
             boil: stand.heat * smoothstep(0.0, 80.0, now.deluge),
             vent: now.vent,
-            purge: stand.purge,
         };
         self.light_and_stop(&now);
         self.pop_and_tick(&now);
@@ -234,15 +221,14 @@ impl Timeline {
         if !stand.burning {
             stand.pooled += (now.lazy - 2.0 * stand.pooled) * dt;
         }
-        if now.chamber > 0.03 && !stand.burning {
+        if now.chamber > 0.03 && !stand.burning && stand.phase != phase::SHUTDOWN {
             let strength = 0.22 + 0.78 * (stand.pooled / 1.5).min(1.0);
             stand.burning = true;
             stand.pooled = 0.0;
             self.record(EventKind::LightUp, strength);
-        } else if now.chamber < 0.12 && stand.burning && stand.phase == phase::SHUTDOWN {
+        } else if now.chamber < 0.01 && stand.burning {
             stand.burning = false;
             stand.since_fire = 0.0;
-            self.record(EventKind::Chuff, 1.0);
         }
     }
 
@@ -253,7 +239,9 @@ impl Timeline {
         let lit = now.igniter.max(smoothstep(0.02, 0.1, now.chamber)).max((-stand.since_fire / 1.5).exp());
         let pops = 7.0 * lit * (now.lazy / 1.5).min(1.0);
         if stand.chance.unit() < pops * dt {
-            let strength = stand.chance.between(0.1, 0.6);
+            // The flame left over after a run flutters more than it bangs.
+            let starting = stand.phase == phase::IGNITION || stand.phase == phase::SPOOL;
+            let strength = stand.chance.between(0.1, 0.6) * if starting { 1.0 } else { 0.3 };
             self.record(EventKind::Pop, strength);
         }
         let stand = &mut self.stand;
@@ -318,17 +306,13 @@ fn is_cut(from: &Cue, to: &Cue) -> bool {
     moved > 4.0 + FASTEST_MOVE * to.dt || (from.indoors - to.indoors).abs() > 0.5
 }
 
-impl Stand {
-    fn purge_lines(&mut self, chamber: f32, dt: f32, rate: f32) {
-        let closed = chamber < 0.12 && self.phase != phase::SPOOL && self.phase != phase::IGNITION;
-        if chamber > 0.5 {
-            self.purge_left = 3.2;
-        } else if closed {
-            self.purge_left = (self.purge_left - dt).max(0.0);
-        }
-        let open = closed && self.purge_left > 0.0;
-        let target = if open { 1.0 } else { 0.0 };
-        self.purge += (target - self.purge) * reach(if open { 0.06 } else { 0.7 }, rate);
+/// A jet that starts or stops within a frame does so by its power. Its pitch stays as it was.
+fn keep_jet(from: &mut Cue, to: &mut Cue) {
+    let copy = |to: &mut Cue, from: &Cue| (to.speed, to.diameter, to.separated) = (from.speed, from.diameter, from.separated);
+    if to.power <= 0.0 {
+        copy(to, from);
+    } else if from.power <= 0.0 {
+        copy(from, to);
     }
 }
 
@@ -369,5 +353,22 @@ mod tests {
         }
         let heard = heard.unwrap();
         assert!((750..770).contains(&heard), "{heard}");
+    }
+
+    #[test]
+    fn an_engine_lights_once_however_slowly_it_dies() {
+        let mut timeline = Timeline::new(48_000.0);
+        let mut lit = 0;
+        for tick in 0..6 * 750 {
+            let t = tick as f32 / 750.0;
+            if tick % 12 == 0 {
+                let (chamber, phase) = if t < 2.0 { (t.min(1.0), phase::MAINSTAGE) } else { ((3.0 - t) / 4.0, phase::SHUTDOWN) };
+                timeline.push(Cue { chamber: chamber.max(0.0), phase, ..cue(1.0) });
+            }
+            let before = timeline.event_count;
+            timeline.advance();
+            lit += (before..timeline.event_count).filter(|i| timeline.events[*i as usize % EVENTS].kind == EventKind::LightUp).count();
+        }
+        assert_eq!(lit, 1);
     }
 }

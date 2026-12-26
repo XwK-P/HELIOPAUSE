@@ -76,7 +76,7 @@ fn any_input_gives_finite_samples_under_full_scale() {
 
 #[test]
 fn the_size_of_audio_blocks_changes_nothing() {
-    let script = Script { deluge_on: 0.0, igniter: 0.1, first_flame: 0.4, cutoff: 1.6, deluge_off: 2.0, throttle: 1.0 };
+    let script = Script { deluge_on: 0.0, command: 0.1, cutoff: 1.6, deluge_off: 2.0, throttle: 1.0 };
     let play = |sizes: &[usize]| {
         let mut synth = Synth::new(RATE);
         let mut samples = Vec::new();
@@ -102,7 +102,7 @@ fn the_size_of_audio_blocks_changes_nothing() {
 
 #[test]
 fn the_link_carries_the_same_sound_as_direct_calls() {
-    let script = Script { deluge_on: 0.0, igniter: 0.1, first_flame: 0.4, cutoff: 1.6, deluge_off: 2.0, throttle: 1.0 };
+    let script = Script { deluge_on: 0.0, command: 0.1, cutoff: 1.6, deluge_off: 2.0, throttle: 1.0 };
     let (mut sender, mut receiver) = scene_link();
     let (mut direct, mut linked) = (Synth::new(RATE), Synth::new(RATE));
     for frame in 0..120 {
@@ -120,7 +120,7 @@ fn the_link_carries_the_same_sound_as_direct_calls() {
 #[test]
 fn vacuum_is_silent() {
     let sound = render(3.0, false, |t| {
-        let mut seen = Script { first_flame: 0.5, igniter: 0.2, ..Script::default() }.seen(t);
+        let mut seen = Script { command: 0.2, ..Script::default() }.seen(t);
         seen.air.pressure = 0.0;
         (seen, position_a())
     });
@@ -169,9 +169,7 @@ fn sudden_parameters_make_no_clicks() {
 
 /// Seconds this thread has spent computing. Other programs on a shared computer do not count.
 fn spent(since: std::time::Instant) -> f64 {
-    let nanoseconds = std::fs::read_to_string("/proc/thread-self/schedstat")
-        .ok()
-        .and_then(|text| text.split_whitespace().next()?.parse::<f64>().ok());
+    let nanoseconds = std::fs::read_to_string("/proc/thread-self/schedstat").ok().and_then(|text| text.split_whitespace().next()?.parse::<f64>().ok());
     nanoseconds.map_or(since.elapsed().as_secs_f64(), |n| n * 1.0e-9)
 }
 

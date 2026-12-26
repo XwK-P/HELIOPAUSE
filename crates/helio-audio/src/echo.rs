@@ -3,8 +3,9 @@
 //! There is no reverberation in the open. A steady roar's echo is noise that starts and stops
 //! when the way there and back says, so it needs only the history of the jet's power.
 
-use crate::acoustics::{Place, V3, directivity, site};
-use crate::dsp::{Glide, Noise, OnePole, Stereo, Svf, TICK, Wander};
+use crate::acoustics::{Place, V3, site};
+use crate::dsp::{Glide, Noise, OnePole, Stereo, Svf, TICK, Wander, smoothstep};
+use crate::roar::{overall_favor, spread_favor};
 use crate::timeline::Timeline;
 
 /// A surface that throws sound back.
@@ -28,8 +29,7 @@ pub const SURFACES: [Surface; 4] = [
 ];
 
 /// Parts of each surface: how deep each lies, in units of `depth`, and its share of the pressure.
-const PARTS: [(f32, f32); 8] =
-    [(0.0, 0.50), (0.19, 0.62), (0.41, 0.45), (0.66, 0.33), (1.0, 0.22), (1.45, 0.13), (2.0, 0.07), (2.7, 0.035)];
+const PARTS: [(f32, f32); 8] = [(0.0, 0.50), (0.19, 0.62), (0.41, 0.45), (0.66, 0.33), (1.0, 0.22), (1.45, 0.13), (2.0, 0.07), (2.7, 0.035)];
 
 impl Surface {
     fn way(&self, place: &Place) -> f32 {
@@ -39,7 +39,9 @@ impl Surface {
     /// Pressure at the listener for 1 Pa at 1 m from the stand.
     fn gain(&self, place: &Place) -> f32 {
         let back = place.distance(self.middle).max(self.size.sqrt() * 3.0);
-        self.size / (distance(self.middle, site::BUCKET_EXIT) * back)
+        // Someone right at a wall hears it as part of the sound itself, not as an echo.
+        let apart = smoothstep(10.0, 45.0, place.distance(self.middle));
+        apart * self.size / (distance(self.middle, site::BUCKET_EXIT) * back)
     }
 
     pub fn delay(&self, place: &Place) -> f32 {
@@ -99,7 +101,7 @@ impl Echo {
             }
             let toward = Place { position: surface.middle, ..*place };
             let angle = toward.angle_from_jet(site::BUCKET_EXIT);
-            let level = square.sqrt() * surface.gain(place) * directivity(angle, 60.0);
+            let level = square.sqrt() * surface.gain(place) * overall_favor(angle);
             returned.render(level, place.balance(surface.middle), way, self.rate, out);
         }
         self.scatter_along_the_way(timeline, place, out);
@@ -114,7 +116,7 @@ impl Echo {
             square += pressure * pressure;
         }
         let part = SCATTER * (straight / 1_000.0).sqrt().min(1.2);
-        let level = part * square.sqrt() / straight;
+        let level = part * spread_favor() * square.sqrt() / straight;
         self.scatter.render(level, (1.0, 1.0), straight, self.rate, out);
     }
 }

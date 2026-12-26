@@ -8,7 +8,6 @@ use crate::timeline::Emission;
 const IGNITER: Texture = Texture { hz: 3_600.0, q: 0.5, grains: 70.0, grain_seconds: 0.004, grainy: 0.75, flutter_hz: 9.0, flutter: 0.2 };
 const CHILL: Texture = Texture { hz: 1_300.0, q: 0.45, grains: 12.0, grain_seconds: 0.03, grainy: 0.25, flutter_hz: 3.0, flutter: 0.25 };
 const VENT: Texture = Texture { hz: 2_600.0, q: 0.5, grains: 1.0, grain_seconds: 0.1, grainy: 0.0, flutter_hz: 0.8, flutter: 0.2 };
-const PURGE: Texture = Texture { hz: 2_900.0, q: 0.45, grains: 1.0, grain_seconds: 0.1, grainy: 0.0, flutter_hz: 5.0, flutter: 0.08 };
 const TURBINE_EXHAUST: Texture = Texture { hz: 1_700.0, q: 0.4, grains: 30.0, grain_seconds: 0.02, grainy: 0.15, flutter_hz: 12.0, flutter: 0.12 };
 /// Fire that flaps rather than roars.
 const FLAME: Texture = Texture { hz: 150.0, q: 0.5, grains: 11.0, grain_seconds: 0.05, grainy: 0.6, flutter_hz: 7.0, flutter: 0.35 };
@@ -17,6 +16,8 @@ const FLAME: Texture = Texture { hz: 150.0, q: 0.5, grains: 11.0, grain_seconds:
 const SHAFT_HZ: f32 = 166.0;
 /// Blades that pass a fixed point in each turn, the tone's strength, and its roughness.
 const TONES: [(f32, f32, f32); 5] = [(1.0, 0.35, 0.3), (7.0, 1.0, 0.25), (14.0, 0.4, 0.3), (21.0, 0.16, 0.35), (57.0, 0.5, 0.4)];
+/// What this engine's turbine lets go at full power, kg/s.
+const RATED_STEAM: f32 = 0.6;
 /// Pressure of the strongest tone at 1 m at rated speed, Pa.
 const WHINE: f32 = 30.0;
 
@@ -76,7 +77,6 @@ pub struct Machinery {
     igniter: Hiss,
     chill: Hiss,
     vent: Hiss,
-    purge: Hiss,
     turbine_exhaust: Hiss,
     flame: Hiss,
 }
@@ -88,7 +88,6 @@ impl Machinery {
             igniter: Hiss::new(IGNITER, rate, 310),
             chill: Hiss::new(CHILL, rate, 320),
             vent: Hiss::new(VENT, rate, 330),
-            purge: Hiss::new(PURGE, rate, 340),
             turbine_exhaust: Hiss::new(TURBINE_EXHAUST, rate, 350),
             flame: Hiss::new(FLAME, rate, 360),
         }
@@ -96,14 +95,13 @@ impl Machinery {
 
     pub fn render(&mut self, sent: &Emission, place: &Place, out: &mut Stereo) {
         let nozzle = place.path(site::NOZZLE);
-        let pumps = place.path(site::PUMPS);
         let air = place.pressure * place.shelter(site::NOZZLE);
         self.whine.render(sent.shaft, place, out);
         self.igniter.render(air * 3.5 * sent.igniter, &nozzle, out);
         self.chill.render(air * 1.0 * sent.chill.sqrt(), &nozzle, out);
         self.vent.render(air * 0.4 * sent.vent.sqrt(), &place.path(site::VENT), out);
-        self.purge.render(air * 3.0 * sent.purge, &nozzle, out);
-        self.turbine_exhaust.render(air * 7.0 * sent.shaft * sent.shaft, &pumps, out);
+        let pipe = place.path(site::TURBINE_PIPE);
+        self.turbine_exhaust.render(air * 7.0 * (sent.steam / RATED_STEAM).min(1.5), &pipe, out);
         self.flame.render(air * 18.0 * sent.lazy.sqrt(), &nozzle, out);
     }
 }

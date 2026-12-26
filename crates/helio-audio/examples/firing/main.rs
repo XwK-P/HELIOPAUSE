@@ -3,7 +3,7 @@
 //! `cargo run --release -p helio-audio --example firing -- out/firing.wav --distance 60`
 //!
 //! `--distance` takes 10, 60, 150 or 1000 m: a close camera, position A, position B inside the
-//! bunker (`--outdoors` for its roof) and position C. `--take` renders the 20-second take instead,
+//! bunker (`--outdoors` for its roof) and position C. `--take` renders the 24-second take instead,
 //! `--range wide|medium|narrow` sets the listening range, and `--pressure` writes pascals.
 
 mod script;
@@ -13,7 +13,7 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use helio_audio::{Listener, Range, Synth};
-use script::Script;
+use script::{Script, TAKE, TAKE_SECONDS, flown, listener};
 
 const RATE: u32 = 48_000;
 const FRAMES_PER_SECOND: u32 = 60;
@@ -28,14 +28,7 @@ struct Options {
 }
 
 fn options() -> Result<Options, String> {
-    let mut options = Options {
-        path: PathBuf::from("out/firing.wav"),
-        distance: 60.0,
-        outdoors: false,
-        take: false,
-        pressure: false,
-        range: Range::Medium,
-    };
+    let mut options = Options { path: PathBuf::from("out/firing.wav"), distance: 60.0, outdoors: false, take: false, pressure: false, range: Range::Medium };
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -61,33 +54,18 @@ fn options() -> Result<Options, String> {
     Ok(options)
 }
 
-/// A listener who faces the stand, `degrees` off the exhaust's direction.
-fn listener(distance: f64, degrees: f64, height: f64, indoors: f32) -> Listener {
-    let (sin, cos) = degrees.to_radians().sin_cos();
-    Listener { position: [distance * cos, height, distance * sin], right: [sin, 0.0, -cos], indoors }
-}
-
 fn still(options: &Options) -> Listener {
     match options.distance {
-        d if (100.0..500.0).contains(&d) => listener(d, 120.0, 1.7, if options.outdoors { 0.0 } else { 1.0 }),
-        d if d >= 500.0 => listener(d, 75.0, 12.0, 0.0),
-        d => listener(d, 60.0, 1.7, 0.0),
+        d if (100.0..500.0).contains(&d) => Listener { indoors: if options.outdoors { 0.0 } else { 1.0 }, ..listener(d, 120.0, 1.7) },
+        d if d >= 500.0 => listener(d, 75.0, 12.0),
+        d => listener(d, 60.0, 1.7),
     }
-}
-
-/// The take: from position C to position A in one smooth push between 8 and 11 s.
-fn flown(t: f64) -> Listener {
-    let x = ((t - 8.0) / 3.0).clamp(0.0, 1.0);
-    let x = x * x * x * (x * (6.0 * x - 15.0) + 10.0);
-    let distance = 1_000.0 * (60.0f64 / 1_000.0).powf(0.35 * x) * (1.0 - x) + 60.0 * x;
-    listener(distance, 75.0 - 15.0 * x, 12.0 - 10.3 * x, 0.0)
 }
 
 fn main() -> Result<(), String> {
     let options = options()?;
-    let take = Script { deluge_on: -10.0, igniter: 2.4, first_flame: 3.0, cutoff: 17.0, deluge_off: 22.0, throttle: 1.0 };
-    let script = if options.take { take } else { Script::default() };
-    let seconds = if options.take { 26.0 } else { 35.0 + options.distance / 340.0 };
+    let script = if options.take { TAKE } else { Script::default() };
+    let seconds = if options.take { TAKE_SECONDS } else { 35.0 + options.distance / 340.0 };
     let mut synth = Synth::new(RATE);
     synth.range = options.range;
     let per_frame = (2 * RATE / FRAMES_PER_SECOND) as usize;

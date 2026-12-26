@@ -29,11 +29,8 @@ pub struct SceneReceiver {
 
 /// Connects one game thread to one audio thread.
 pub fn scene_link() -> (SceneSender, SceneReceiver) {
-    let ring = Arc::new(Ring {
-        slots: std::array::from_fn(|_| std::array::from_fn(|_| AtomicU32::new(0))),
-        written: AtomicUsize::new(0),
-        read: AtomicUsize::new(0),
-    });
+    let ring =
+        Arc::new(Ring { slots: std::array::from_fn(|_| std::array::from_fn(|_| AtomicU32::new(0))), written: AtomicUsize::new(0), read: AtomicUsize::new(0) });
     (SceneSender { ring: ring.clone(), range: Range::default() }, SceneReceiver { ring })
 }
 

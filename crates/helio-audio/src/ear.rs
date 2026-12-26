@@ -133,14 +133,7 @@ impl Limiter {
                 if x.abs() < 1.0e-6 { 1.0 } else { angle.sin() / angle * window * window }
             })
         });
-        Limiter {
-            late: [[0.0; HOLD]; 2],
-            history: [[0.0; TAPS]; 2],
-            between,
-            needed: 1.0,
-            gain: 1.0,
-            release: reach(0.09, rate),
-        }
+        Limiter { late: [[0.0; HOLD]; 2], history: [[0.0; TAPS]; 2], between, needed: 1.0, gain: 1.0, release: reach(0.09, rate) }
     }
 
     fn apply(&mut self, sound: &mut Stereo) {
