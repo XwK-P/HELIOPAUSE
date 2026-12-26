@@ -60,7 +60,7 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 |---|---|---|
 | Foundations | `helio-math`, `helio-units`, `helio-time`, `helio-frames`, `helio-packets`, `helio-ephemeris`, `helio-terrain`, `helio-shape`, `helio-content`, `helio-data` | Earlier foundations |
 | Physics | `sim-orbit`, `sim-propulsion`, `sim-structure`, `sim-atmosphere`, `sim-control`, `sim-thermal`, `sim-life`, `sim-spaceweather`, `sim-surface`, `sim-failure`, `sim-industry`, `sim-deepspace` | Foundations. **Never each other** |
-| Campaign | `helio-command`, `helio-procedure`, `helio-belief`, `helio-world`, `helio-view`, `helio-seen`, `helio-sched`, `helio-core` | Foundations, physics, earlier campaign crates |
+| Campaign | `helio-command`, `helio-procedure`, `helio-belief`, `helio-world`, `helio-view`, `helio-seen`, `helio-design`, `helio-sched`, `helio-core` | Foundations, physics, earlier campaign crates |
 | Outside the core | `helio-content-load` (reads text files), `helio-save` (the campaign file), `helio-tiles` (which terrain to load, in what order), `helio-driver` (runs the core) | The core, but `helio-tiles` never sees `helio-core` |
 | Shell | `helio-render`, `helio-audio`, `helio-ui`, `helio-session` | Named crates only, see below |
 | Programs and tools | `helio`, `helio-game`, `helio-web` (a preview in the browser, not a platform we release on), `helio-shot` (takes pictures of a scene without a window), `xtask` (our own checks) | Everything. They connect the parts and hold no rules |
@@ -76,7 +76,8 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 | `helio-command` | Commands, events and channel addresses and values (`ChannelId`, `Value`, `Estimate`). Drawing and sound may not depend on it |
 | `helio-belief` | What the agency knows: estimates, bands, predicted paths (simulation documents 14 and 15) |
 | `helio-view`, `helio-seen` | Two halves of what leaves the core: estimates and instruments, and true positions for drawing |
-| `helio-sched` | Calls the physics in the order the foundations set. Starts no threads |
+| `helio-design` | What a design is worth, from its numbers and from what the agency knows: sizing, figures with bands, Margin Sheet and work ([06](06-content-and-assets.md), section 7.3). Pure functions, never given the truth |
+| `helio-sched` | Calls the physics in the order the foundations set, and `helio-design` when a block is committed. Starts no threads |
 | `helio-core` | Re-exports the interface in section 4 and nothing else |
 | `helio-driver` | Used by every program that plays. Owns the threads, turns warp into a target time, runs flight jobs and rehearsals, loads what the core asks for. The only crate that holds a running campaign |
 

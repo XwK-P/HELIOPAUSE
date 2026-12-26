@@ -203,7 +203,7 @@ CON-03 = { in = "docs/tech/06-content-and-assets.md", words = "a55f604c" }
 CON-04 = { in = "docs/tech/06-content-and-assets.md", words = "18909f03" }
 CON-05 = { in = "docs/tech/06-content-and-assets.md", words = "992604eb" }
 CON-06 = { in = "docs/tech/06-content-and-assets.md", words = "a62c7e9a" }
-CON-07 = { in = "docs/tech/06-content-and-assets.md", words = "f45b6121" }
+CON-07 = { in = "docs/tech/06-content-and-assets.md", words = "984c088d" }
 CON-08 = { in = "docs/tech/06-content-and-assets.md", words = "cefea2cb" }
 CON-09 = { in = "docs/tech/06-content-and-assets.md", words = "abb174f6" }
 CON-10 = { in = "docs/tech/06-content-and-assets.md", words = "ad11bf9a" }
@@ -219,6 +219,9 @@ CON-19 = { in = "docs/tech/06-content-and-assets.md", words = "3f14fff5" }
 CON-20 = { in = "docs/tech/06-content-and-assets.md", words = "17db7b94" }
 CON-21 = { in = "docs/tech/06-content-and-assets.md", words = "df1f930d" }
 CON-22 = { in = "docs/tech/06-content-and-assets.md", words = "07f58e6f" }
+CON-23 = { in = "docs/tech/06-content-and-assets.md", words = "d09c8fbe" }
+CON-24 = { in = "docs/tech/06-content-and-assets.md", words = "a9e2bbc1" }
+CON-25 = { in = "docs/tech/06-content-and-assets.md", words = "a76d88bc" }
 CRW-V1 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "1%", words = "6b68366e" }
 CRW-V10 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "5e5cb486" }
 CRW-V11 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "66427735" }
@@ -656,6 +659,7 @@ SAV-24 = { in = "docs/tech/04-saves-and-replay.md", words = "e9e17838" }
 SAV-25 = { in = "docs/tech/04-saves-and-replay.md", words = "b12cb30e" }
 SAV-26 = { in = "docs/tech/04-saves-and-replay.md", words = "c1650a93" }
 SAV-27 = { in = "docs/tech/04-saves-and-replay.md", words = "2df5d6b3" }
+SAV-28 = { in = "docs/tech/04-saves-and-replay.md", words = "a512b500" }
 SRF-V10a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0 kN", words = "5ebfb52f" }
 SRF-V10b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "10⁻⁶ m", words = "0ada5f31" }
 SRF-V11a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "5% of the upper end", words = "0c7a2f9f" }
