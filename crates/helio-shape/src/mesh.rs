@@ -45,6 +45,10 @@ pub enum MaterialId {
     GaugeFace = 27,
     /// Red lead primer, on steel that never got its top coat.
     Primer = 28,
+    /// Red paint that the sun has bleached and rust has eaten into.
+    FadedRed = 29,
+    /// The inside of a lamp's shade while its bulb burns.
+    LitEnamel = 30,
 }
 
 impl MaterialId {
@@ -72,18 +76,46 @@ pub struct Vertex {
     pub seed: u32,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Mesh {
     pub vertices: Vec<Vertex>,
     pub indices: Vec<u32>,
+    /// How many of the leading `indices` are worth drawing in a reflection: large parts near the
+    /// stand. Set by `put_reflected_first`.
+    pub reflected: u32,
+    /// How far a flat facet may lie from the round shape it stands for, m.
+    pub(crate) tolerance: f64,
+}
+
+impl Default for Mesh {
+    fn default() -> Mesh {
+        Mesh::with_tolerance(0.003)
+    }
 }
 
 /// Neighboring faces that meet at less than about 35 degrees are shaded as one curve.
 const CREASE: f64 = 0.82;
 
 impl Mesh {
+    /// An empty mesh whose round parts stay within `tolerance` meters of their true shape.
+    pub fn with_tolerance(tolerance: f64) -> Mesh {
+        Mesh { vertices: vec![], indices: vec![], reflected: 0, tolerance }
+    }
+
     pub fn triangles(&self) -> usize {
         self.indices.len() / 3
+    }
+
+    /// Whether a detail of this size, m, can be told apart at all.
+    pub(crate) fn resolves(&self, size: f64) -> bool {
+        size > 7.0 * self.tolerance
+    }
+
+    /// Sides enough for a round part of this radius, and no more than `asked`.
+    pub(crate) fn sides(&self, radius: f64, asked: u32) -> u32 {
+        let c = (1.0 - self.tolerance / radius).max(0.0);
+        let half_side = helio_math::atan2(sqrt(1.0 - c * c), c);
+        ((PI / half_side).ceil() as u32).clamp(3, asked.max(3))
     }
 
     pub fn append(&mut self, other: &Mesh) {
@@ -164,13 +196,17 @@ impl Mesh {
     /// A straight round bar from `a` to `b` with flat ends.
     pub fn rod(&mut self, a: V3, b: V3, radius: f64, sides: u32, skin: Skin) {
         let len = length(sub(b, a));
-        self.revolve(a, unit(sub(b, a)), &[(0.0, 0.0), (0.0, radius), (len, radius), (len, 0.0)], sides, skin);
+        let bar = [(0.0, 0.0), (0.0, radius), (len, radius), (len, 0.0)];
+        // Nobody sees the ends of a wire.
+        let bar = if self.resolves(2.0 * radius) { &bar[..] } else { &bar[1..3] };
+        self.revolve(a, unit(sub(b, a)), bar, sides, skin);
     }
 
     /// Sweeps a profile of (distance along the axis, radius) points around an axis.
     /// Going from the start of the axis outward and forward gives outward normals.
     pub fn revolve(&mut self, origin: V3, axis: V3, profile: &[(f64, f64)], sides: u32, skin: Skin) {
         let axis = unit(axis);
+        let sides = self.sides(profile.iter().map(|p| p.1).fold(1e-6, f64::max), sides);
         let (side, up) = sides_of(axis);
         let around: Vec<(V3, f64)> = (0..=sides).map(|i| {
             let t = f64::from(i % sides) / f64::from(sides) * 2.0 * PI;
@@ -205,7 +241,7 @@ impl Mesh {
     }
 
     pub fn ball(&mut self, center: V3, radius: f64, sides: u32, skin: Skin) {
-        let n = sides / 2;
+        let n = (self.sides(radius, sides) / 2).max(2);
         let profile: Vec<_> = (0..=n).map(|i| {
             let a = f64::from(i) / f64::from(n) * PI;
             (-radius * cos(a), if i == 0 || i == n { 0.0 } else { radius * sin(a) })
@@ -300,11 +336,11 @@ mod tests {
         m.cuboid([1.0, 2.0, 3.0], [2.0, 4.0, 6.0], skin);
         assert!((signed_volume(&m) - 6.0).abs() < 1e-5);
         for (a, b) in [([0.0; 3], [0.0, 2.0, 0.0]), ([1.0, 0.0, 0.0], [3.0, 0.0, 0.0]), ([0.0; 3], [0.0, 0.0, -2.0])] {
-            let mut m = Mesh::default();
+            let mut m = Mesh::with_tolerance(1e-5);
             m.rod(a, b, 0.5, 256, skin);
             assert!((signed_volume(&m) - 0.5 * PI).abs() < 1e-3, "{}", signed_volume(&m));
         }
-        let mut m = Mesh::default();
+        let mut m = Mesh::with_tolerance(1e-5);
         m.ball([3.0, 1.0, 2.0], 1.0, 128, skin);
         assert!((signed_volume(&m) - 4.0 / 3.0 * PI).abs() < 0.01, "{}", signed_volume(&m));
         let mut m = Mesh::default();

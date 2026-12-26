@@ -7,20 +7,25 @@ use crate::sweep::Section;
 use crate::vec::{Dice, Place, UP, V3, add, cross, length, mix, step, sub, unit};
 
 impl Mesh {
-    /// A hexagon head standing on a surface. `across` is its width.
+    /// A bolt head standing on a surface, `across` wide: a hexagon up close, a square elsewhere,
+    /// nothing where it could not be seen.
     pub fn bolt(&mut self, at: V3, axis: V3, across: f64, skin: Skin) {
+        if !self.resolves(across) {
+            return;
+        }
+        let sides = if self.resolves(0.25 * across) { 6 } else { 4 };
         let place = Place::along(at, axis);
         let turned = (at[0] + at[1] * 3.0 + at[2] * 7.0) * 40.0;
-        let ring = |r: f64, y: f64| -> [V3; 6] {
-            core::array::from_fn(|i| {
-                let a = turned + i as f64 / 6.0 * 2.0 * PI;
+        let r = across * 0.5 / cos(PI / f64::from(sides));
+        let ring = |y: f64| -> Vec<V3> {
+            (0..sides).map(|i| {
+                let a = turned + f64::from(i) / f64::from(sides) * 2.0 * PI;
                 place.point([r * cos(a), y, -r * sin(a)])
-            })
+            }).collect()
         };
-        let (r, h) = (across * 0.577, across * 0.65);
-        let (low, high) = (ring(r, 0.0), ring(r, h));
-        for i in 0..6 {
-            let j = (i + 1) % 6;
+        let (low, high) = (ring(0.0), ring(across * 0.65));
+        for i in 0..sides as usize {
+            let j = (i + 1) % sides as usize;
             self.face(&[low[i], low[j], high[j], high[i]], skin);
         }
         self.face(&high, skin);
@@ -60,6 +65,7 @@ impl Mesh {
     }
 
     /// One panel of open floor: upright bars along its longer side, thin rods across, a frame.
+    /// Bars and rods are blades without thickness, seen from both sides.
     /// `lo` and `hi` are corners in x and z, `y` is the walking surface.
     pub fn grating(&mut self, lo: [f64; 2], hi: [f64; 2], y: f64, pitch: f64, skin: Skin) {
         let along_x = hi[0] - lo[0] > hi[1] - lo[1];
@@ -69,28 +75,22 @@ impl Mesh {
         let n = ((b1 - b0) / pitch) as u32;
         for i in 0..=n {
             let b = b0 + half + (b1 - b0 - 2.0 * half) * f64::from(i) / f64::from(n);
-            self.open_bar(p(a0, b - half, y - depth), p(a1, b + half, y), along_x, skin);
+            self.face(&[p(a0, b, y - depth), p(a1, b, y - depth), p(a1, b, y), p(a0, b, y)], skin);
+            self.strip(p(a0, b - half, y), p(a1, b + half, y), skin);
         }
         let n = ((a1 - a0) / 0.12) as u32;
         for i in 0..=n {
             let a = a0 + half + (a1 - a0 - 2.0 * half) * f64::from(i) / f64::from(n);
-            let low = if i == 0 || i == n { depth } else { 0.008 };
-            self.open_bar(p(a - half, b0, y - low), p(a + half, b1, y), !along_x, skin);
+            self.strip(p(a - half, b0, y - 0.001), p(a + half, b1, y - 0.001), skin);
+            if i == 0 || i == n {
+                self.face(&[p(a, b0, y - depth), p(a, b1, y - depth), p(a, b1, y), p(a, b0, y)], skin);
+            }
         }
     }
 
-    /// A box without its two ends, which run along x or along z.
-    fn open_bar(&mut self, lo: V3, hi: V3, along_x: bool, skin: Skin) {
-        let p = |x: usize, y: usize, z: usize| [[lo[0], hi[0]][x], [lo[1], hi[1]][y], [lo[2], hi[2]][z]];
-        self.face(&[p(0, 1, 1), p(1, 1, 1), p(1, 1, 0), p(0, 1, 0)], skin);
-        self.face(&[p(0, 0, 0), p(1, 0, 0), p(1, 0, 1), p(0, 0, 1)], skin);
-        if along_x {
-            self.face(&[p(0, 0, 1), p(1, 0, 1), p(1, 1, 1), p(0, 1, 1)], skin);
-            self.face(&[p(1, 0, 0), p(0, 0, 0), p(0, 1, 0), p(1, 1, 0)], skin);
-        } else {
-            self.face(&[p(1, 0, 1), p(1, 0, 0), p(1, 1, 0), p(1, 1, 1)], skin);
-            self.face(&[p(0, 0, 0), p(0, 0, 1), p(0, 1, 1), p(0, 1, 0)], skin);
-        }
+    /// A level rectangle between two corners, facing up.
+    fn strip(&mut self, lo: V3, hi: V3, skin: Skin) {
+        self.face(&[[lo[0], lo[1], hi[2]], hi, [hi[0], lo[1], lo[2]], lo], skin);
     }
 
     /// Posts, two rails and a toe board along a path of level or sloping stretches.
@@ -105,7 +105,6 @@ impl Mesh {
             for i in 0..=n {
                 let p = mix(a, b, f64::from(i) / f64::from(n));
                 self.rod(p, lift(p, 1.07), 0.021, 8, skin);
-                self.ball(lift(p, 1.07), 0.024, 8, skin);
             }
             if (a[1] - b[1]).abs() < 1e-6 {
                 self.beam(lift(a, 0.055), lift(b, 0.055), Section::Tube(0.10, 0.006), UP, skin);
@@ -156,7 +155,9 @@ impl Mesh {
             let place = Place { at: p, x: side, y: UP, z: run };
             for k in 0..6 {
                 let z = -0.11 + f64::from(k) * 0.044;
-                self.block(&Place { at: place.point([0.0, 0.0, z]), ..place }, [width * 0.5, 0.013, 0.003], tread);
+                let corner = |x: f64, y: f64, z: f64| place.point([x * width, y, z]);
+                self.face(&[corner(-0.5, -0.013, z), corner(0.5, -0.013, z), corner(0.5, 0.013, z), corner(-0.5, 0.013, z)], tread);
+                self.face(&[corner(-0.5, 0.013, z + 0.003), corner(0.5, 0.013, z + 0.003), corner(0.5, 0.013, z - 0.003), corner(-0.5, 0.013, z - 0.003)], tread);
             }
             self.block(&Place { at: place.point([0.0, 0.0, -0.13]), ..place }, [width * 0.5, 0.016, 0.012], tread);
         }

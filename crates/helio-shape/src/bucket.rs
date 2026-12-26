@@ -1,6 +1,6 @@
 //! The water-cooled steel elbow that turns the jet, and the concrete trench it blows along.
 
-use helio_math::{PI, max, sin};
+use helio_math::{PI, cos, max, sin, sqrt};
 
 use crate::layout::StandLayout;
 use crate::mesh::{MaterialId, Mesh};
@@ -15,39 +15,42 @@ pub const PIT_HALF: f64 = 2.6;
 pub const BLOCK_HALF: f64 = 4.6;
 pub const BLOCK_REAR: f64 = -8.3;
 
-/// The line the exhaust follows down the middle of the elbow.
+/// The line the exhaust follows down the middle of the elbow: a straight face at 45 degrees through
+/// the point where the jet's axis lands, then an arc that turns level at the foot.
 struct Curve {
-    p: [[f64; 2]; 4],
+    lip: [f64; 2],
+    /// Where the arc begins, its radius, and the whole length of the line.
+    bend: [f64; 2],
+    radius: f64,
+    length: f64,
 }
 
+/// How far the face reaches up beyond the jet's axis, m, across and up alike.
+const LIP: f64 = 0.80;
+
 impl Curve {
-    /// A straight ramp that bends level at its foot. Where the bend begins is chosen so that
-    /// the plate passes exactly through the point where the jet's axis lands.
     fn new(l: &StandLayout) -> Curve {
+        let [x, y, _] = l.impact;
         let foot = [l.bucket_exit[0], l.bucket_exit[1] - l.bucket_half_size[1] + 0.22];
-        let mut c = Curve { p: [[-0.65, 2.88], [0.35, 1.73], [0.0, foot[1]], foot] };
-        let (mut near, mut far) = (0.0, foot[0]);
-        for _ in 0..40 {
-            c.p[2][0] = 0.5 * (near + far);
-            if c.height_at(l.impact[0]) < l.impact[1] { near = c.p[2][0] } else { far = c.p[2][0] }
-        }
-        c
+        let half = sqrt(0.5);
+        // The arc is as wide as makes it end exactly at the foot.
+        let radius = (foot[0] - x - (y - foot[1])) / (2.0 * half - 1.0);
+        let start = foot[0] - half * radius;
+        let bend = [start, y - (start - x)];
+        Curve { lip: [x - LIP, y + LIP], bend, radius, length: (start - x + LIP) / half + 0.25 * PI * radius }
     }
 
-    /// Height of the plate above a given x.
-    fn height_at(&self, x: f64) -> f64 {
-        let (mut lo, mut hi) = (0.0, 1.0);
-        for _ in 0..40 {
-            let t = 0.5 * (lo + hi);
-            if self.at(t)[0] < x { lo = t } else { hi = t }
-        }
-        self.at(lo)[1]
-    }
-
+    /// The point a share `t` of the way along, 0 at the lip and 1 at the foot.
     fn at(&self, t: f64) -> [f64; 2] {
-        let s = 1.0 - t;
-        let w = [s * s * s, 3.0 * s * s * t, 3.0 * s * t * t, t * t * t];
-        [0, 1].map(|k| (0..4).map(|i| w[i] * self.p[i][k]).sum())
+        let half = sqrt(0.5);
+        let straight = (self.bend[0] - self.lip[0]) / half;
+        let s = t * self.length;
+        if s <= straight {
+            return [self.lip[0] + half * s, self.lip[1] - half * s];
+        }
+        let a = 0.25 * PI - (s - straight) / self.radius;
+        let center = [self.bend[0] + half * self.radius, self.bend[1] + half * self.radius];
+        [center[0] - self.radius * sin(a), center[1] - self.radius * cos(a)]
     }
 
     /// A point `out` meters off the surface, toward the jet if positive.
@@ -164,7 +167,7 @@ fn legs(m: &mut Mesh, c: &Curve, w: f64, l: &StandLayout) {
 
 /// Water main, the header behind the lip, side headers and their nozzles.
 fn deluge(m: &mut Mesh, c: &Curve, w: f64) {
-    let pipe = MaterialId::RedPaint.of(470);
+    let pipe = MaterialId::FadedRed.of(470);
     let brass = MaterialId::Copper.of(471);
     let lip = c.off(0.02, -0.20, 0.0);
     let reach = w + 0.42;
@@ -224,17 +227,17 @@ struct Wall {
 fn wall(m: &mut Mesh, w: &Wall) {
     let skin = MaterialId::Concrete.of(w.seed as u32);
     let long = w.x[1] - w.x[0];
-    let n = (long / 0.09) as u32;
+    let n = (long / 0.15) as u32;
     let x = |u: f64| w.x[0] + long * u;
     let top = |u: f64| w.top[0] + (w.top[1] - w.top[0]) * u - 0.5 * max(0.0, rough(x(u) * 0.9, 3.7, 3, w.seed + 5) - 0.6);
     let flip = |u: f64| if w.out > 0.0 { 1.0 - u } else { u };
     let inner = |u: f64, y: f64| [x(u), y, w.z + w.out * spall(x(u), y, w.seed)];
-    m.sheet(n, 16, skin, |u, v| {
+    m.sheet(n, 10, skin, |u, v| {
         let u = flip(u);
         inner(u, w.bottom + (top(u) - w.bottom) * v)
     });
     let outer = w.z + w.out * 0.4;
-    m.sheet(n, 4, skin, |u, v| {
+    m.sheet(n, 3, skin, |u, v| {
         let u = flip(u);
         mix(inner(u, top(u)), [x(u), top(u) - 0.015 * noise(x(u) * 3.0, 9.0, w.seed), outer], v)
     });
@@ -268,9 +271,14 @@ pub fn trench(m: &mut Mesh, l: &StandLayout) {
     let skin = MaterialId::Concrete.of(502);
     m.cuboid([PIT_X[0], -0.5, -PIT_HALF], [-1.6, 0.24, PIT_HALF], skin);
     // The floor falls toward a gutter along each side, then climbs out to the desert.
-    m.sheet(180, 44, MaterialId::Apron.of(503), |u, v| {
+    // Rows stand close together at the gutters and far apart between them.
+    let across = |v: f64| {
+        let s = 2.0 * v - 1.0;
+        s.signum() * (1.0 - helio_math::pow(1.0 - s.abs(), 1.6))
+    };
+    m.sheet(90, 24, MaterialId::Apron.of(503), |u, v| {
         let x = -1.6 + (PIT_X[1] + 1.6) * u;
-        let z = half * (1.0 - 2.0 * v);
+        let z = -half * across(v);
         let near = (half - z.abs()) / 0.18;
         let gutter = if (0.4..1.6).contains(&near) { 0.05 * sin((near - 0.4) / 1.2 * PI) } else { 0.0 };
         let climb = max(0.0, (x - end) / (PIT_X[1] - end));
@@ -291,11 +299,11 @@ fn block(m: &mut Mesh, l: &StandLayout) {
     let x = |u: f64| BLOCK_HALF * (2.0 * u - 1.0);
     let dent = |u: f64, y: f64| spall(x(u), y, 511) * 0.8 * (1.0 - 0.6 * (y / PLINTH));
     let edge = |u: f64| 0.05 * max(0.0, rough(x(u) * 1.5, 8.0, 3, 512) - 0.5);
-    m.sheet((wide / 0.09) as u32, 18, skin, |u, v| {
+    m.sheet((wide / 0.13) as u32, 13, skin, |u, v| {
         let y = l.trench_floor + (PLINTH - edge(u) - l.trench_floor) * v;
         [x(u), y, front - dent(u, y)]
     });
-    m.sheet((wide / 0.09) as u32, 3, skin, |u, v| {
+    m.sheet((wide / 0.13) as u32, 2, skin, |u, v| {
         let y = PLINTH - edge(u);
         mix([x(u), y, front - dent(u, y)], [x(u), PLINTH, front - 0.4], v)
     });
@@ -333,11 +341,25 @@ fn block(m: &mut Mesh, l: &StandLayout) {
 mod tests {
     use super::*;
 
+    /// Height of the plate above a given x.
+    fn height_at(c: &Curve, x: f64) -> f64 {
+        let (mut lo, mut hi) = (0.0, 1.0);
+        for _ in 0..40 {
+            let t = 0.5 * (lo + hi);
+            if c.at(t)[0] < x { lo = t } else { hi = t }
+        }
+        c.at(lo)[1]
+    }
+
     #[test]
     fn the_plate_meets_the_jet_where_the_layout_says() {
         let l = StandLayout::default();
         let c = Curve::new(&l);
-        assert!((c.height_at(l.impact[0]) - l.impact[1]).abs() < 1e-3);
+        assert!((height_at(&c, l.impact[0]) - l.impact[1]).abs() < 1e-3);
+        assert!((height_at(&c, l.impact[0] - 0.1) - height_at(&c, l.impact[0] + 0.1) - 0.2).abs() < 1e-3, "45 degrees where the axis lands");
+        assert!((l.nozzle_exit[1] - l.impact[1] - 9.0 * 0.48).abs() < 1e-9, "nine exit diameters of free jet");
+        let end = c.at(1.0);
+        assert!((end[0] - l.bucket_exit[0]).abs() < 1e-9 && c.radius > 0.5, "ends at the foot, {end:?}, bend {}", c.radius);
         assert!((0..20).all(|i| c.at(f64::from(i) / 20.0)[1] > c.at(f64::from(i + 1) / 20.0)[1] - 1e-9), "always downhill");
     }
 }

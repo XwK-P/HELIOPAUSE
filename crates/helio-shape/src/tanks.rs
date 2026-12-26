@@ -25,8 +25,8 @@ pub fn tanks(m: &mut Mesh, l: &StandLayout) {
     shell(m, &alcohol);
     m.stencil_around(step(oxygen.foot, UP, 2.35), front, oxygen.radius, "LIQUID", 0.30, MaterialId::Rubber.of(302));
     m.stencil_around(step(oxygen.foot, UP, 1.90), front, oxygen.radius, "OXYGEN", 0.30, MaterialId::Rubber.of(303));
-    m.stencil_around(step(alcohol.foot, UP, 1.75), front, alcohol.radius, "ALCOHOL", 0.22, MaterialId::RedPaint.of(304));
-    m.stencil_around(step(alcohol.foot, UP, 1.42), front, alcohol.radius, "75%", 0.22, MaterialId::RedPaint.of(305));
+    m.stencil_around(step(alcohol.foot, UP, 1.75), front, alcohol.radius, "ALCOHOL", 0.22, MaterialId::Rubber.of(304));
+    m.stencil_around(step(alcohol.foot, UP, 1.42), front, alcohol.radius, "75%", 0.22, MaterialId::Rubber.of(305));
     outlets(m, l, &oxygen, &alcohol);
     tops(m, l, &oxygen, &alcohol);
     sight_glass(m, &alcohol);
@@ -66,7 +66,7 @@ fn shell(m: &mut Mesh, t: &Tank) {
 /// From the bottom of each tank down through the deck to the engine.
 fn outlets(m: &mut Mesh, l: &StandLayout, oxygen: &Tank, alcohol: &Tank) {
     let exit = l.nozzle_exit;
-    let red = MaterialId::RedPaint.of(330);
+    let red = MaterialId::FadedRed.of(330);
     for (t, inlet, skin) in [(oxygen, OXYGEN_IN, oxygen.skin), (alcohol, ALCOHOL_IN, MaterialId::PaintedSteel.of(331))] {
         let end = add(exit, inlet);
         let start = step(t.foot, UP, -t.bulge + 0.02);

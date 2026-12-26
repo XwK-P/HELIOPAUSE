@@ -162,11 +162,11 @@ fn fence(m: &mut Mesh, dice: &mut Dice) {
 fn lamp_posts(m: &mut Mesh) {
     for ([x, z], seed) in [(LAMP_POSTS[0], 840), (LAMP_POSTS[1], 841)] {
         let wood = MaterialId::Wood.of(seed);
-        m.taper(&[[x, -0.3, z], [x, 4.0, z], [x, 8.0, z]], |t| 0.12 - 0.03 * t, 14, wood);
+        m.taper(&[[x, -0.3, z], [x, POST_TOP, z]], |t| 0.14 - 0.05 * t, 14, wood);
         m.revolve([x, 0.0, z], UP, &[(0.0, 0.0), (0.0, 0.32), (0.12, 0.30), (0.14, 0.13)], 18, MaterialId::Concrete.of(seed));
-        m.rod([x, 0.9, z + 0.13], [x, 7.2, z + 0.12], 0.016, 8, MaterialId::Galvanized.of(seed));
+        m.rod([x, 0.9, z + 0.13], [x, POST_TOP - 0.8, z + 0.10], 0.016, 8, MaterialId::Galvanized.of(seed));
         m.junction_box([x, 1.35, z + 0.18], [0.0, 0.0, 1.0], [0.22, 0.32, 0.12], MaterialId::PaintedSteel.of(seed));
-        for i in 0..12 {
+        for i in 0..17 {
             let y = 2.2 + 0.42 * f64::from(i);
             let s = if i % 2 == 0 { 1.0 } else { -1.0 };
             m.rod([x + s * 0.08, y, z], [x + s * 0.24, y, z], 0.010, 6, MaterialId::RustySteel.of(seed));
@@ -176,10 +176,12 @@ fn lamp_posts(m: &mut Mesh) {
             let d = unit(aim);
             m.revolve(step([x, 6.7, z], d, 0.10), d, &[(0.0, 0.0), (0.0, 0.07), (0.12, 0.07), (0.16, 0.03), (0.30, 0.06), (0.44, 0.14), (0.52, 0.24), (0.52, 0.23), (0.42, 0.11)], 22, MaterialId::PaintedSteel.of(seed + 2));
         }
-        let arm = mix([x, 7.55, z], [0.0, 7.55, 0.0], 0.42 / 12.5);
-        m.rod([x, 7.55, z], arm, 0.03, 10, MaterialId::Galvanized.of(seed));
+        let arm = mix([x, POST_TOP - 0.45, z], [0.0, POST_TOP - 0.45, 0.0], 0.42 / 12.5);
+        m.rod([x, POST_TOP - 0.45, z], arm, 0.03, 10, MaterialId::Galvanized.of(seed));
     }
 }
 
-/// Where the two poles stand, x and z.
-pub const LAMP_POSTS: [[f64; 2]; 2] = [[-12.5, 3.2], [11.8, -9.6]];
+/// Height of the poles that carry floodlights.
+pub const POST_TOP: f64 = 10.0;
+/// Where the two of them stand, x and z.
+pub const LAMP_POSTS: [[f64; 2]; 2] = [[-13.8, -1.4], [11.8, -9.6]];

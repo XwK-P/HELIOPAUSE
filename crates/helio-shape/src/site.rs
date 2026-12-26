@@ -126,7 +126,7 @@ fn scrap(m: &mut Mesh, dice: &mut Dice) {
     }
     let drum = [(0.0, 0.0), (0.0, 0.28), (0.29, 0.285), (0.30, 0.297), (0.31, 0.285), (0.57, 0.285), (0.58, 0.297), (0.59, 0.285), (0.88, 0.28), (0.85, 0.27), (0.85, 0.0)];
     for (x, z) in [(-8.9, -9.2), (-8.3, -9.5), (-8.6, -8.7), (15.5, -10.4), (16.2, -10.2)] {
-        let paint: Skin = [MaterialId::OlivePaint, MaterialId::RedPaint, MaterialId::RustySteel][dice.pick(3) as usize].of(dice.seed());
+        let paint: Skin = [MaterialId::OlivePaint, MaterialId::FadedRed, MaterialId::RustySteel][dice.pick(3) as usize].of(dice.seed());
         m.revolve([x, 0.0, z], UP, &drum, 24, paint);
     }
     m.revolve([-9.8, 0.285, -8.2], [0.7, 0.0, 0.7], &drum, 24, rust(dice));
@@ -142,7 +142,7 @@ fn scrap(m: &mut Mesh, dice: &mut Dice) {
 
 /// Fire hoses lying where they were dropped, and two water monitors aimed at the pit.
 fn hoses(m: &mut Mesh, dice: &mut Dice) {
-    let red = MaterialId::RedPaint.of(90);
+    let red = MaterialId::FadedRed.of(90);
     let brass = MaterialId::Copper.of(91);
     for (x, z, aim) in [(6.4, -4.6, [4.0, 1.5, 0.0]), (-3.6, 4.9, [-0.4, 2.0, 0.6])] {
         let at: V3 = [x, 0.62, z];

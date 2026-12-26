@@ -55,7 +55,7 @@ fn cladding(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
 
 fn pipe_skin(dice: &mut Dice) -> Skin {
     use MaterialId::*;
-    [PaintedSteel, WhitePaint, RustySteel, Galvanized, RedPaint, OlivePaint, BareSteel, PaintedSteel][dice.pick(8) as usize].of(dice.seed())
+    [PaintedSteel, WhitePaint, RustySteel, Galvanized, FadedRed, OlivePaint, BareSteel, PaintedSteel][dice.pick(8) as usize].of(dice.seed())
 }
 
 /// Upright pipes of many sizes that jog sideways between lanes, with flanges, valves and clamps.
@@ -95,7 +95,7 @@ fn fittings(m: &mut Mesh, path: &[V3], r: f64, skin: Skin, dice: &mut Dice) {
         m.flange(mix(w[0], w[1], dice.between(0.2, 0.4)), UP, r, skin);
         if long > 1.4 && dice.roll() < 0.75 {
             let at = mix(w[0], w[1], dice.between(0.55, 0.8));
-            let wheel = [MaterialId::RedPaint, MaterialId::SafetyPaint, MaterialId::OlivePaint][dice.pick(3) as usize].of(dice.seed());
+            let wheel = [MaterialId::FadedRed, MaterialId::SafetyPaint, MaterialId::OlivePaint][dice.pick(3) as usize].of(dice.seed());
             m.gate_valve(at, UP, [dice.between(-0.7, 0.7), 0.0, 1.0], r, skin, wheel);
         }
         for (y, back) in RACKS {
@@ -142,7 +142,7 @@ fn panel(m: &mut Mesh, at: V3, dice: &mut Dice) {
     for i in 0..6u32 {
         let gx = x - 0.45 + 0.18 * f64::from(i);
         m.rod([gx, y - 0.25, z], [gx, y - 0.25, z + 0.07], 0.010, 8, MaterialId::Copper.of(602));
-        m.handwheel([gx, y - 0.25, z + 0.08], TOWARD, 0.042, [MaterialId::RedPaint, MaterialId::BareSteel, MaterialId::SafetyPaint][(i % 3) as usize].of(603 + i));
+        m.handwheel([gx, y - 0.25, z + 0.08], TOWARD, 0.042, [MaterialId::FadedRed, MaterialId::BareSteel, MaterialId::SafetyPaint][(i % 3) as usize].of(603 + i));
         m.pipe(&[[gx, y - 0.42, z - 0.05], [gx, y - 0.7 - 0.05 * f64::from(i), z - 0.05], [x + 1.6, y - 0.7 - 0.05 * f64::from(i), z - 0.05], [x + 2.0, y - 0.2, z + 0.6]], 0.006, 0.05, 6, MaterialId::Copper.of(610 + i));
     }
     for s in [-0.58, 0.58] {
@@ -162,11 +162,11 @@ fn boxes(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
         }
     }
     // Seen past the jet from both sides, so the fire itself lights it.
-    m.sign([-0.18, 6.52, FRONT + 0.34], TOWARD, &["ENGINE", "SN 001"], 0.125, MaterialId::WhitePaint.of(619), MaterialId::Rubber);
+    m.sign([-0.18, 6.08, FRONT + 0.34], TOWARD, &["ENGINE", "SN 001"], 0.125, MaterialId::WhitePaint.of(619), MaterialId::Rubber);
     m.sign([1.95, 7.95, FRONT + 0.30], TOWARD, &["LIQUID OXYGEN", "NO OIL"], 0.075, MaterialId::WhitePaint.of(620), MaterialId::RedPaint);
     m.sign([-1.55, 3.15, FRONT + 0.32], TOWARD, &["DANGER", "KEEP CLEAR"], 0.085, MaterialId::RedPaint.of(621), MaterialId::WhitePaint);
     m.sign([2.62, 4.52, FRONT + 0.30], TOWARD, &["440 V"], 0.08, MaterialId::SafetyPaint.of(622), MaterialId::Rubber);
-    m.hose_coil([3.15, 2.9, FRONT + 0.32], TOWARD, 0.24, 8, MaterialId::RedPaint.of(623));
+    m.hose_coil([3.15, 2.9, FRONT + 0.32], TOWARD, 0.24, 8, MaterialId::Rubber.of(623));
     // Clocks and a horn above the deck, where the operators would look before leaving.
     m.gauge([-2.6, l.deck + 1.9, FRONT + 0.25], TOWARD, 0.16, 624);
     m.revolve([3.15, l.deck + 2.2, FRONT + 0.25], [0.3, -0.1, 1.0], &[(0.0, 0.0), (0.0, 0.07), (0.12, 0.07), (0.16, 0.03), (0.30, 0.05), (0.42, 0.10), (0.48, 0.17), (0.48, 0.16), (0.40, 0.08)], 24, MaterialId::PaintedSteel.of(625));
@@ -175,7 +175,7 @@ fn boxes(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
 /// Wide pipes that cross the tower level, and nitrogen bottles standing on the block.
 fn headers(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
     let h = l.tower_half;
-    for (y, z, r, skin) in [(2.35, FRONT + 0.42, 0.085, MaterialId::RedPaint.of(630)), (4.85, FRONT - 0.35, 0.11, MaterialId::PaintedSteel.of(631)), (7.65, FRONT - 0.30, 0.07, MaterialId::RustySteel.of(632))] {
+    for (y, z, r, skin) in [(2.35, FRONT + 0.42, 0.085, MaterialId::FadedRed.of(630)), (4.85, FRONT - 0.35, 0.11, MaterialId::PaintedSteel.of(631)), (7.65, FRONT - 0.30, 0.07, MaterialId::RustySteel.of(632))] {
         m.pipe(&[[-h - 0.5, y, z], [h + 0.35, y, z], [h + 0.35, y, REAR + 0.6], [h + 0.35, 0.5, REAR + 0.4]], r, 0.25, 20, skin);
         for x in [-2.3, 0.1, 2.0] {
             m.flange([x + dice.between(-0.3, 0.3), y, z], [1.0, 0.0, 0.0], r, skin);

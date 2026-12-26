@@ -13,12 +13,15 @@ pub const REAR: f64 = -7.4;
 pub const PLINTH: f64 = 1.5;
 /// Half the distance between the two cantilevered deck girders.
 pub const GIRDER: f64 = 2.3;
+/// Height of those girders. Their tops lie 5 cm under the floor.
+pub const GIRDER_DEPTH: f64 = 0.62;
 /// How far the engine deck reaches toward the cameras.
 pub const DECK_FRONT: f64 = 2.7;
 /// The upper working platform.
 pub const PLATFORM: f64 = 13.4;
 
-pub fn tower(m: &mut Mesh, l: &StandLayout) {
+/// `thrust` is the height of the plate on top of the engine that pushes against the stand.
+pub fn tower(m: &mut Mesh, l: &StandLayout, thrust: f64) {
     let mut dice = Dice::new(11);
     let h = l.tower_half;
     let columns = [[-h, FRONT], [h, FRONT], [h, REAR], [-h, REAR]];
@@ -47,7 +50,7 @@ pub fn tower(m: &mut Mesh, l: &StandLayout) {
     m.beam([-h, 5.1, FRONT - 0.1], [-0.4, PLINTH, FRONT - 0.1], Section::Angle(0.12, 0.12), UP, old);
     m.rod([h, 5.0, FRONT - 0.12], [0.5, PLINTH, FRONT - 0.12], 0.05, 14, MaterialId::Primer.of(3));
     brace(m, [-h, PLATFORM, FRONT], [h, l.tower_top - 0.5, FRONT], 1, &mut dice);
-    thrust_structure(m, l, &mut dice);
+    thrust_structure(m, l, thrust, &mut dice);
 }
 
 /// Structural steel from four different jobs.
@@ -161,10 +164,10 @@ fn brace(m: &mut Mesh, low: V3, high: V3, make: usize, dice: &mut Dice) {
     }
 }
 
-/// The two girders that carry the deck out over the pit, and the beams that take the thrust.
-fn thrust_structure(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
+/// The two girders that carry the deck out over the pit, with everything that hangs between them.
+fn thrust_structure(m: &mut Mesh, l: &StandLayout, thrust: f64, dice: &mut Dice) {
     let top = l.deck - 0.05;
-    let deep = 0.62;
+    let deep = GIRDER_DEPTH;
     for s in [-1.0, 1.0] {
         let x = s * GIRDER;
         let skin = if s < 0.0 { MaterialId::PaintedSteel.of(31) } else { MaterialId::Primer.of(32) };
@@ -188,23 +191,40 @@ fn thrust_structure(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
         m.rod(mix(a, b, 0.80), mix(a, b, 0.86), 0.04, 6, MaterialId::RustySteel.of(34));
         m.gusset([x, top + 0.14, DECK_FRONT - 0.33], [s, 0.0, 0.0], [0.2, 0.3], skin);
     }
-    // The engine pushes up against this pair of beams.
-    let low = l.nozzle_exit[1] + 1.52;
+    thrust_beams(m, thrust, top - deep);
+    joists(m, l, dice);
+}
+
+/// The pair of beams that the engine pushes up against. They push on the girders from below.
+fn thrust_beams(m: &mut Mesh, low: f64, high: f64) {
+    let (middle, deep) = (0.5 * (low + high), high - low);
+    let skin = MaterialId::PaintedSteel.of(35);
+    let end = GIRDER + 0.16;
     for z in [-0.12, 0.12] {
-        m.beam([-GIRDER, low + 0.24, z], [GIRDER, low + 0.24, z], Section::Wide(0.48, 0.2), UP, MaterialId::PaintedSteel.of(35));
+        m.beam([-end, middle, z], [end, middle, z], Section::Wide(deep, 0.2), UP, skin);
+        // Four bolts and a packing plate at each girder.
+        for s in [-1.0, 1.0] {
+            m.cuboid([s * GIRDER - 0.15, high - 0.001, z - 0.1], [s * GIRDER + 0.15, high + 0.012, z + 0.1], MaterialId::RustySteel.of(41));
+            for (dx, dz) in [(-0.07, -0.055), (0.07, -0.055), (0.07, 0.055), (-0.07, 0.055)] {
+                m.bolt([s * GIRDER + dx, high - 0.024, z + dz], [0.0, -1.0, 0.0], 0.038, MaterialId::BareSteel.of(42));
+            }
+        }
     }
     for x in [-1.6, -0.8, -0.22, 0.22, 0.8, 1.6] {
         for z in [-0.23, 0.23] {
-            m.cuboid([x - 0.008, low + 0.03, z - 0.085], [x + 0.008, low + 0.45, z + 0.085], MaterialId::PaintedSteel.of(36));
+            m.cuboid([x - 0.008, low + 0.03, z - 0.085], [x + 0.008, high - 0.03, z + 0.085], MaterialId::PaintedSteel.of(36));
         }
     }
-    m.cuboid([-0.32, low - 0.03, -0.24], [0.32, low, 0.24], MaterialId::BareSteel.of(37));
+    m.cuboid([-0.32, low, -0.24], [0.32, low + 0.022, 0.24], MaterialId::BareSteel.of(37));
     for x in [-0.27, 0.27] {
         for z in [-0.19, 0.19] {
-            m.bolt([x, low - 0.03, z], [0.0, -1.0, 0.0], 0.045, MaterialId::BareSteel.of(38));
+            m.bolt([x, low, z], [0.0, -1.0, 0.0], 0.045, MaterialId::BareSteel.of(38));
         }
     }
-    // Joists under the floor.
+}
+
+/// The light channels under the floor, open around the engine.
+fn joists(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
     let mut z = REAR + 0.7;
     while z < DECK_FRONT {
         let hatch = z > -1.6 && z < 0.55;

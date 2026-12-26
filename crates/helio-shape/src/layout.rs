@@ -5,7 +5,8 @@
 pub struct StandLayout {
     /// Center of the nozzle exit.
     pub nozzle_exit: [f64; 3],
-    /// Where the jet's axis meets the deflector.
+    /// Where the jet's axis meets the deflector, whose face stands at 45 degrees there. The free jet
+    /// between the two is 9 exit diameters long, 4.32 m.
     pub impact: [f64; 3],
     /// Center of the opening the deflected exhaust leaves through, and its half width and height.
     pub bucket_exit: [f64; 3],
@@ -30,7 +31,7 @@ pub struct StandLayout {
 impl Default for StandLayout {
     fn default() -> Self {
         StandLayout {
-            nozzle_exit: [0.0, 6.6, 0.0],
+            nozzle_exit: [0.0, 6.32, 0.0],
             impact: [0.0, 2.0, 0.0],
             bucket_exit: [2.6, 0.9, 0.0],
             bucket_half_size: [0.9, 1.3],
@@ -41,7 +42,7 @@ impl Default for StandLayout {
             tower_half: 3.4,
             tower_top: 18.0,
             vent: [1.2, 17.0, 0.6],
-            turbine_exhaust: [1.45, 6.19, -1.25],
+            turbine_exhaust: [1.45, 5.91, -1.25],
             bunker_eye: [-75.0, 2.5, 130.0],
         }
     }

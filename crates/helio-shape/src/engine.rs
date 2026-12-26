@@ -8,6 +8,9 @@ use crate::parts::dome;
 use crate::sweep::Section;
 use crate::vec::{Place, UP, V3, add, mix, scale, step, sub, unit};
 
+/// The engine is also seen from arm's length, so its curves are drawn finer, m.
+pub(crate) const CLOSE: f64 = 0.0012;
+
 /// Outer dimensions of one engine, m.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EngineShape {
@@ -26,6 +29,11 @@ impl EngineShape {
     /// Height of the chamber's top above the nozzle exit.
     pub fn top(&self) -> f64 {
         self.nozzle_length + NECK + self.chamber_length
+    }
+
+    /// Height of the plate that pushes against the stand.
+    pub(crate) fn mount_top(&self) -> f64 {
+        self.top() + 0.56
     }
 
     /// Radius of the gas side of the wall at height `y` above the exit.
@@ -63,7 +71,7 @@ impl EngineShape {
 }
 
 pub fn engine(m: &mut Mesh, exit: V3, e: &EngineShape) {
-    let mut part = Mesh::default();
+    let mut part = Mesh::with_tolerance(crate::engine::CLOSE);
     tube_wall(&mut part, e, true);
     tube_wall(&mut part, e, false);
     lip(&mut part, e);
@@ -77,7 +85,7 @@ pub fn engine(m: &mut Mesh, exit: V3, e: &EngineShape) {
 /// The wall of half-round tubes, seen from outside or from the hot side.
 fn tube_wall(m: &mut Mesh, e: &EngineShape, outside: bool) {
     let skin = if outside { MaterialId::NickelAlloy.of(1) } else { MaterialId::ScorchedSteel.of(2) };
-    let (rows, facets) = if outside { (52, 6) } else { (30, 3) };
+    let (rows, facets) = if outside { (38, 4) } else { (22, 2) };
     let top = e.top() - 0.01;
     let base = m.vertices.len() as u32;
     let columns = TUBES * (facets + 1);
@@ -151,8 +159,19 @@ fn bands(m: &mut Mesh, e: &EngineShape) {
         m.ring([0.0, y, 0.0], UP, r, 0.003, 64, 6, sleeve);
         m.bolt_circle([0.0, y, 0.0], UP, r + 0.001, 24, 0.006, sleeve);
     }
-    m.stencil_around([0.0, 0.5 * (y0 + y1) + 0.03, 0.0], [0.1, 0.0, 1.0], r, "SN 001", 0.056, MaterialId::Rubber.of(31));
-    m.stencil_around([0.0, 0.5 * (y0 + y1) - 0.045, 0.0], [0.1, 0.0, 1.0], r, "LOX/ALC 93 KN", 0.022, MaterialId::Rubber.of(32));
+    // Black stencil on a white patch, once toward each side that the cameras stand on.
+    let middle = 0.5 * (y0 + y1);
+    for (i, turned) in [0.6f64, -0.9].into_iter().enumerate() {
+        let front = [sin(turned), 0.0, cos(turned)];
+        let place = Place::facing([0.0, middle, 0.0], front, UP);
+        let patch = r + 0.0012;
+        m.sheet(24, 1, MaterialId::WhitePaint.of(33 + i as u32), |u, v| {
+            let a = 0.74 * (2.0 * u - 1.0);
+            place.point([patch * sin(a), 0.13 * v - 0.066, patch * cos(a)])
+        });
+        m.stencil_around([0.0, middle + 0.026, 0.0], front, patch, "SN 001", 0.054, MaterialId::Rubber.of(31));
+        m.stencil_around([0.0, middle - 0.040, 0.0], front, patch, "LOX/ALC 93 KN", 0.022, MaterialId::Rubber.of(32));
+    }
 }
 
 /// The bolted head: two thick flanges, the frosted oxygen dome, bosses for pressure lines.
@@ -215,7 +234,7 @@ fn igniter(m: &mut Mesh, e: &EngineShape) {
     m.rod(step(plug, front, 0.05), step(plug, front, 0.10), 0.011, 10, MaterialId::WhitePaint.of(61));
     let end = step(plug, front, 0.10);
     let lead = crate::sweep::bend(&[end, step(end, front, 0.09), add(end, [-0.28, -0.10, -0.02]), [-0.62, top + 0.05, -0.12], [-0.60, top + 0.86, -0.32]], 0.12, 6);
-    m.tube(&lead, 0.008, 8, MaterialId::RedPaint.of(62));
+    m.tube(&lead, 0.008, 8, MaterialId::Copper.of(62));
 }
 
 /// Stiff arms that hold the swinging engine still during a test. Each anchor hangs from a girder

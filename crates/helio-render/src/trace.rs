@@ -158,7 +158,7 @@ mod tests {
         let mut m = Mesh::default();
         for i in 0..40 {
             let x = f64::from(i) * 3.0;
-            m.cuboid([x, 0.0, 0.0], [x + 1.0, 1.0, 1.0], MaterialId::Concrete, 0);
+            m.cuboid([x, 0.0, 0.0], [x + 1.0, 1.0, 1.0], MaterialId::Concrete.of(0));
         }
         let t = Tracer::new(&m);
         let hit = t.hit(Vec3::new(-5.0, 0.5, 0.4), Vec3::X, 100.0).unwrap();

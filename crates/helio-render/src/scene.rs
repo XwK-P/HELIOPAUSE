@@ -25,6 +25,8 @@ pub struct Scene {
     pub vertices: Buffer,
     pub indices: Buffer,
     pub index_count: u32,
+    /// The leading indices that are worth drawing in what wet ground reflects.
+    pub reflected_count: u32,
     /// Fixed places along the exhaust. Only their brightness changes.
     pub emitters: [EmitterUniform; MAX_EMITTERS],
     pub lamps: Vec<LampUniform>,
@@ -40,6 +42,7 @@ impl Scene {
             vertices: gpu.buffer_with("scene vertices", &vertex_bytes, BufferUsages::VERTEX),
             indices: gpu.buffer_with("scene indices", bytemuck::cast_slice(&mesh.indices), BufferUsages::INDEX),
             index_count: mesh.indices.len() as u32,
+            reflected_count: mesh.reflected,
             emitters: place_emitters(&layout, &engine),
             lamps: lamps.iter().take(MAX_LAMPS).enumerate().map(|(i, l)| lamp(l, i as u32)).collect(),
             layout,
@@ -49,9 +52,14 @@ impl Scene {
     }
 
     pub fn draw(&self, pass: &mut RenderPass) {
+        self.draw_first(pass, self.index_count);
+    }
+
+    /// Only the first `count` indices.
+    pub fn draw_first(&self, pass: &mut RenderPass, count: u32) {
         pass.set_vertex_buffer(0, self.vertices.slice(..));
         pass.set_index_buffer(self.indices.slice(..), IndexFormat::Uint32);
-        pass.draw_indexed(0..self.index_count, 0, 0..1);
+        pass.draw_indexed(0..count, 0, 0..1);
     }
 }
 
