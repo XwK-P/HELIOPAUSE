@@ -38,6 +38,8 @@ pub struct Path {
 
 /// Half the distance between the two microphones, m. Wide, as film sound recordists place them.
 const HALF_SPACING: f32 = 0.55;
+/// Ratio by which pressure speeds a wave up: 1 + (1.4 - 1) / 2.
+pub const STEEPENING: f32 = 1.2;
 /// The most that one microphone may lag the middle, m, so that the two still add up in mono.
 const MOST_LAG: f32 = 0.15;
 
@@ -124,12 +126,28 @@ impl Place {
         8.686 * square * (1.84e-11 / p * t.sqrt() + t.powf(-2.5) * (oxygen + nitrogen))
     }
 
+    /// Air's stiffness against steepening, density times sound speed cubed, Pa/s.
+    pub fn stiffness(&self) -> f32 {
+        self.pressure.max(0.01) * 353.0 / self.temperature * self.sound_speed.powi(3)
+    }
+
+    /// What a length of air takes from a frequency, dB, for a wave of `push` Pa rms at 1 m.
+    ///
+    /// Shocks refill the high notes that air absorbs. Close by they do so faster than it can
+    /// take them, and from `refilled` meters on, where the wave has thinned out, air wins.
+    fn loss(&self, hz: f32, distance: f32, push: f32) -> f32 {
+        let absorption = self.absorption(hz).max(1.0e-9);
+        let refilled = STEEPENING * std::f32::consts::TAU * hz * push / self.stiffness() * 8.686 / absorption;
+        let refilled = refilled.max(1.0e-5 * distance);
+        absorption * (distance - refilled * (distance / refilled).ln_1p()).max(0.0)
+    }
+
     /// The frequency that loses `loss` dB over a distance.
-    pub fn frequency_losing(&self, loss: f32, distance: f32) -> f32 {
+    fn frequency_losing(&self, loss: f32, distance: f32, push: f32) -> f32 {
         let (mut low, mut high) = (40.0f32, 40_000.0f32);
         for _ in 0..12 {
             let middle = (low * high).sqrt();
-            if self.absorption(middle) * distance < loss { low = middle } else { high = middle }
+            if self.loss(middle, distance, push) < loss { low = middle } else { high = middle }
         }
         (low * high).sqrt()
     }
@@ -150,22 +168,25 @@ pub struct AirFilter {
     left: [OnePole; 3],
     right: [OnePole; 3],
     distance: f32,
+    push: f32,
     rate: f32,
 }
 
 impl AirFilter {
     pub fn new(rate: f32) -> Self {
         let open = OnePole::new(0.4 * rate, rate);
-        AirFilter { left: [open; 3], right: [open; 3], distance: -1.0, rate }
+        AirFilter { left: [open; 3], right: [open; 3], distance: -1.0, push: 0.0, rate }
     }
 
-    pub fn tune(&mut self, place: &Place, distance: f32) {
-        if (distance - self.distance).abs() < 0.01 * distance {
+    /// `push` is the pressure at 1 m of a sound loud enough to form shocks, Pa rms, or 0.
+    pub fn tune(&mut self, place: &Place, distance: f32, push: f32) {
+        if (distance - self.distance).abs() < 0.01 * distance && (push - self.push).abs() <= 0.01 * push {
             return;
         }
         self.distance = distance;
+        self.push = push;
         // Three gentle filters that lose 3 dB each where the air has taken 9 dB.
-        let hz = place.frequency_losing(9.0, distance).min(0.45 * self.rate);
+        let hz = place.frequency_losing(9.0, distance, push).min(0.45 * self.rate);
         for pole in self.left.iter_mut().chain(&mut self.right) {
             pole.tune(hz, self.rate);
         }

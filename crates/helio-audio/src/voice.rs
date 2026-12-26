@@ -2,7 +2,7 @@
 
 use crate::acoustics::{AirFilter, Place, site};
 use crate::bunker::Bunker;
-use crate::dsp::{Stereo, TICK};
+use crate::dsp::Stereo;
 use crate::echo::{Echo, SURFACES};
 use crate::jet::Jet;
 use crate::machinery::Machinery;
@@ -57,16 +57,15 @@ impl Voice {
         let place = self.place;
         let sent = timeline.read(place.delay(site::NOZZLE));
         self.start_events(timeline);
-        self.jet.render(timeline, &place, out);
         self.machinery.render(&sent, &place, out);
         self.water.render(&sent, &place, out);
         self.shots.render(out);
-        self.air.tune(&place, Jet::distance(&place));
+        self.air.tune(&place, Jet::distance(&place), 0.0);
         self.air.apply(&mut out.left, &mut out.right);
+        self.jet.render(timeline, &place, out);
         self.echo.render(timeline, &place, out);
-        let loudness = (out.left.iter().map(|x| x * x).sum::<f32>() / TICK as f32).sqrt();
         self.bunker.apply(place.indoors, out);
-        self.night.render(&place, loudness, out);
+        self.night.render(&place, out);
     }
 
     fn start_events(&mut self, timeline: &Timeline) {
