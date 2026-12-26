@@ -127,6 +127,7 @@ fn a_protected_path_travels_with_documents_only() {
     let mut cases = Cases::new(&["guard"]);
     mixed(&mut cases);
     moved(&mut cases);
+    merging(&mut cases);
     in_every_state(&mut cases);
     locked(&mut cases);
     manifest(&mut cases);
@@ -213,6 +214,28 @@ fn moved(cases: &mut Cases) {
         f.remove(GUARD)?;
         edit(f, CODE)
     });
+}
+
+/// `main` moved on, and the merge of it is staged but not committed. Only what the branch did itself counts.
+fn merging(cases: &mut Cases) {
+    let merge = |f: &Folder, branch: &[&str], main: &[&str]| {
+        branch.iter().try_for_each(|path| edit(f, path))?;
+        f.commit()?;
+        f.on_main(|f| main.iter().try_for_each(|path| edit(f, path)))?;
+        f.merge_main()
+    };
+    cases.honest("code, in the middle of a merge that brings protected files", move |f| merge(f, &[CODE], &[ROWS, GUARD, PAGE]));
+    cases.honest("a protected file, in the middle of a merge that brings code", move |f| merge(f, &[ROWS], &[CODE]));
+    cases.fault("a protected file and code, in the middle of a merge", &[ROWS, CODE], move |f| merge(f, &[ROWS, CODE], &["goldens/earth.txt", PAGE]));
+    cases.side_by_side(
+        "two copies of the repository",
+        &[ROWS, CODE],
+        |f| edit(f, CODE),
+        |f| {
+            edit(f, ROWS)?;
+            edit(f, CODE)
+        },
+    );
 }
 
 /// The same mixed change, with each half committed, staged, or neither.

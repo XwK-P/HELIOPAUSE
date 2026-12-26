@@ -51,9 +51,14 @@ pub fn git(words: &[&str]) -> Result<String, String> {
     String::from_utf8(out.stdout).map_err(|_| format!("git {}: the answer is not UTF-8", words.join(" ")))
 }
 
-/// The commit of `main` that the present state grew from.
+/// The commit of `main` that the present state grew from. In a merge that isn't committed yet, the state already holds what
+/// it brings in.
 pub fn base() -> Result<String, String> {
-    let main = ["origin/main", "main"].into_iter().find_map(|b| git(&["merge-base", b, "HEAD"]).ok());
+    let merging = git(&["rev-parse", "--quiet", "--verify", "MERGE_HEAD"]);
+    let main = ["origin/main", "main"].into_iter().find_map(|main| {
+        let words = ["merge-base", main, "HEAD"];
+        git(&words.into_iter().chain(merging.as_deref().ok().map(str::trim)).collect::<Vec<_>>()).ok()
+    });
     main.map(|commit| commit.trim().to_owned()).ok_or("git: there is no branch main to compare with. Fetch it first".into())
 }
 

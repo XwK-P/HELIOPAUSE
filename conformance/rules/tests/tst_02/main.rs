@@ -1,5 +1,6 @@
 //! TST-02: the register holds every check, and no test holds a limit.
 
+mod compared;
 mod full;
 mod ids;
 mod limits;
@@ -25,6 +26,7 @@ fn the_register_and_the_tests_agree_with_the_documents() {
     ids::add(&mut in_register);
     rows::add(&mut in_register);
     words::add(&mut in_register);
+    compared::add(&mut in_register);
     full::add(&mut in_register);
     tally += in_register.run(&base);
 

@@ -55,9 +55,15 @@ fn main() -> ExitCode {
     let words: Vec<String> = std::env::args().skip(1).collect();
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     // Every check reads the whole repository, wherever it was started from.
-    let (folder, words) = match words[..] {
-        ["--in", folder, ref rest @ ..] | [ref rest @ .., "--in", folder] => (folder, rest),
-        _ => (concat!(env!("CARGO_MANIFEST_DIR"), "/.."), &words[..]),
+    // Cargo says where that is each time it runs us. A path compiled in would be that of another copy if two share a build.
+    let ours = std::env::var("CARGO_MANIFEST_DIR").map(|xtask| format!("{xtask}/.."));
+    let (folder, words) = match (&words[..], &ours) {
+        (["--in", folder, rest @ ..] | [rest @ .., "--in", folder], _) => (*folder, rest),
+        (words, Ok(folder)) => (folder.as_str(), words),
+        _ => {
+            eprintln!("Run it as cargo xtask, or name a folder with --in");
+            return ExitCode::from(2);
+        }
     };
     if let Err(e) = std::env::set_current_dir(folder) {
         eprintln!("{folder}: {e}");
