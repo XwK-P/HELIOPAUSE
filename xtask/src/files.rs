@@ -59,7 +59,16 @@ pub fn base() -> Result<String, String> {
         let words = ["merge-base", main, "HEAD"];
         git(&words.into_iter().chain(merging.as_deref().ok().map(str::trim)).collect::<Vec<_>>()).ok()
     });
-    main.map(|commit| commit.trim().to_owned()).ok_or("git: there is no branch main to compare with. Fetch it first".into())
+    main.map(|commit| commit.trim().to_owned()).ok_or_else(|| {
+        let has = |branch: &&str| git(&["rev-parse", "--quiet", "--verify", branch]).is_ok();
+        let short = || git(&["rev-parse", "--is-shallow-repository"]).is_ok_and(|answer| answer.trim() == "true");
+        let why = match ["origin/main", "main"].iter().any(has) {
+            false => "there is no branch main to compare with. Fetch it first",
+            true if short() => "this copy holds only the last part of the history, and where it left main isn't in it. Run: git fetch --unshallow origin",
+            true => "this branch and main have no commit in common",
+        };
+        format!("git: {why}")
+    })
 }
 
 /// Files as they were at a commit, with None for each that wasn't there. All in one call, because there can be many.

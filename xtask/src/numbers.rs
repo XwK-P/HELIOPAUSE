@@ -67,6 +67,12 @@ fn index(raised: char) -> u8 {
     RAISED.iter().position(|r| *r == raised).unwrap_or(0) as u8
 }
 
+/// What follows `factor`, `Factor of` or `A factor of`.
+pub fn factor(text: &str) -> Option<&str> {
+    let after = |words: &str| text.split_at_checked(words.len()).filter(|(start, _)| start.eq_ignore_ascii_case(words)).map(|(_, rest)| rest);
+    ["a factor of ", "factor of ", "factor "].into_iter().find_map(after)
+}
+
 /// Every number in a text.
 pub fn all(text: &str) -> Vec<f64> {
     marked(text).into_iter().map(|(n, _)| n).collect()

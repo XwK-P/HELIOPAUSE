@@ -10,10 +10,12 @@ const FIRST: [&str; 6] = ["id", "case", "check", "check id", "test", "target"];
 /// Columns that say how it went and not what is wanted. They change with every run of a design script.
 const OUTCOMES: [&str; 4] = ["computed", "result", "status", "error"];
 /// Columns that say where a number comes from or where it is measured. Page numbers in them limit nothing.
-const NOTES: [&str; 8] = ["source", "sources", "source of the pass value", "venue", "where it runs", "runs on", "evidence for", "tuned"];
+const NOTES: [&str; 10] = ["source", "sources", "source of the pass value", "document", "where", "venue", "where it runs", "runs on", "evidence for", "tuned"];
 /// A table of checks in docs/simulation with all of these columns has the full form: each row becomes one of the register.
 const FULL: [&str; 8] = ["quantity", "expected", "tolerance", "unit", "source", "venue", "evidence for", "tuned"];
 const LIMITS: [&str; 3] = ["tolerance", "allowed", "limit"];
+/// In a column such as `Expected (tolerance)` a smaller number may be another expected value.
+const EXPECTED: [&str; 3] = ["expected", "reference", "published"];
 
 /// What the documents say about one id.
 #[derive(Debug, Default, PartialEq)]
@@ -35,8 +37,13 @@ pub struct Defined {
 /// What one row of a table promises.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Part {
+    /// The tolerance, with its unit if the table has a column for units.
     pub limit: String,
+    /// What stands in that column.
+    pub unit: String,
     pub rest: String,
+    /// Whether the tolerance may hold the expected value too.
+    pub mixed: bool,
 }
 
 impl Defined {
@@ -154,7 +161,10 @@ impl Documents {
             for id in &row.ids {
                 let home = homes.entry(id).or_insert(&row.place);
                 if *home != row.place {
-                    twice.insert(format!("{}: {id} is defined in {home} already. Keep the table in one of them", row.place));
+                    twice.insert(format!(
+                        "{}: {id} is defined in {home} already. Keep the table in one of them. If one only lists checks, give its first column another header, such as \"What must pass\"",
+                        row.place
+                    ));
                 }
             }
         }
@@ -165,11 +175,18 @@ impl Documents {
         let mut found: BTreeMap<String, Defined> = BTreeMap::new();
         for row in &self.rows {
             let outcome = |name: &str| OUTCOMES.iter().any(|o| name.contains(o)) && !is_limit(name) && !name.contains("expected");
-            let pick = |keep: &dyn Fn(&str) -> bool, between: &str| {
-                let kept = row.cells.iter().skip(1).filter(|(name, _)| keep(name)).map(|(name, cell)| only_limit(name, cell));
-                kept.collect::<Vec<_>>().join(between)
+            let kept = |keep: &dyn Fn(&str) -> bool| {
+                row.cells.iter().skip(1).filter(|(name, _)| keep(name)).map(|(name, cell)| (name, only_limit(name, cell))).collect::<Vec<_>>()
             };
-            let mut limit = pick(&|name| is_limit(name), " ");
+            let pick = |keep: &dyn Fn(&str) -> bool, between: &str| kept(keep).into_iter().map(|(_, cell)| cell).collect::<Vec<_>>().join(between);
+            let mut limit = said(&pick(&|name| is_limit(name), " "));
+            // The unit in a header such as `Published, kg` belongs to every number below it.
+            let measured = kept(&|name| !outcome(name)).into_iter().map(|(name, cell)| match name.rsplit_once(", ") {
+                Some((_, unit)) if cell.contains(|c: char| c.is_ascii_digit()) => format!("{cell} {unit}"),
+                _ => cell.to_owned(),
+            });
+            let words = measured.collect::<Vec<_>>().join(" | ");
+            let mixed = row.cells.iter().any(|(name, _)| is_limit(name) && EXPECTED.iter().any(|e| name.contains(e)));
             // `1` in a table with a column of units is the `1 m` of a table without one.
             if let (Some((_, "")), Some(unit)) = (numbers::leading(&limit), row.cell("unit").filter(|u| !u.is_empty())) {
                 limit = format!("{limit} {unit}");
@@ -179,10 +196,10 @@ impl Documents {
                 if entry.place.is_empty() {
                     entry.place.clone_from(&row.place);
                 }
-                join(&mut entry.words, &pick(&|name| !outcome(name), " | "));
+                join(&mut entry.words, &words);
                 join(&mut entry.promised, &pick(&|name| !outcome(name) && !NOTES.contains(&name), " | "));
-                let rest = pick(&|name| !outcome(name) && !is_limit(name) && !NOTES.contains(&name), " | ");
-                entry.parts.push(Part { limit: limit.clone(), rest });
+                let rest = said(&pick(&|name| !outcome(name) && !is_limit(name) && !NOTES.contains(&name), " | "));
+                entry.parts.push(Part { limit: limit.clone(), unit: row.cell("unit").map(said).unwrap_or_default(), rest, mixed });
                 join(&mut entry.all, &row.cells.iter().skip(1).map(|(_, cell)| cell.as_str()).collect::<Vec<_>>().join(" | "));
                 if !limit.is_empty() && !entry.limit.split("; ").any(|l| l == limit) {
                     join(&mut entry.limit, &limit);
@@ -197,12 +214,12 @@ fn is_limit(column: &str) -> bool {
     LIMITS.iter().any(|l| column.contains(l))
 }
 
-/// In a column such as `Error (limit)` only what stands in the last brackets is a promise.
+/// In a column such as `Error (limit)` only what stands in the last brackets is a promise. Without them there is none.
 fn only_limit<'a>(column: &str, cell: &'a str) -> &'a str {
     if !(is_limit(column) && column.contains("error")) {
         return cell;
     }
-    cell.rfind('(').map_or(cell, |open| cell[open..].trim_matches(['(', ')']))
+    cell.rfind('(').map_or("", |open| cell[open..].trim_matches(['(', ')']))
 }
 
 fn join(text: &mut String, more: &str) {
@@ -219,12 +236,18 @@ pub struct Table {
     pub rows: Vec<(usize, Vec<String>)>,
 }
 
+/// Every table but those in a block of code, which are examples.
 pub fn tables(text: &str) -> Vec<Table> {
     let mut found: Vec<Table> = Vec::new();
     let (mut above, mut inside) = ("", false);
+    let mut code: Option<&str> = None;
     for (number, line) in text.lines().enumerate() {
         let line = line.trim();
-        if !line.starts_with('|') {
+        let fence = ["```", "~~~"].into_iter().find(|f| line.starts_with(f));
+        if code.is_some() || fence.is_some() {
+            code = if code.is_none() { fence } else { code.filter(|_| code != fence) };
+            inside = false;
+        } else if !line.starts_with('|') {
             inside = false;
         } else if is_rule(line) {
             found.push(Table { header: cells(above).iter().map(|c| plain(c).to_lowercase()).collect(), rows: Vec::new() });
@@ -251,16 +274,39 @@ pub fn cells(line: &str) -> Vec<String> {
 }
 
 /// Whether a cell or a value only holds the place of one, as "", "...", "TODO: ask", "n/a" and "unknown" do. "Unknown
-/// photographer, 1969" says something.
+/// photographer, 1969" and "To be in line with Landsat 8" say something.
 pub fn says_nothing(text: &str) -> bool {
+    const LATER: [&str; 12] =
+        ["found", "done", "decided", "confirmed", "determined", "defined", "added", "written", "filled", "checked", "agreed", "announced"];
     let text = text.to_lowercase().replace('.', "");
     let words: Vec<&str> = text.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+    // Whether these words stand alone, before a comma and the like or before "yet".
+    let alone = |phrase: &str| {
+        let mut rest = text.trim_start();
+        let begins = phrase.split(' ').all(|word| rest.strip_prefix(word).map(|after| rest = after.trim_start()).is_some());
+        begins && (!rest.starts_with(char::is_alphanumeric) || rest.starts_with("yet"))
+    };
     match words[..] {
         [] | ["n", "a"] | ["na" | "pending" | "placeholder" | "missing"] => true,
-        ["todo" | "tbd" | "tbc" | "fixme" | "xxx", ..] | ["to", "do" | "be", ..] | ["not", "known", ..] | ["no", "idea", ..] => true,
-        [first @ ("unknown" | "unclear"), ..] => !text.trim_start().trim_start_matches(first).trim_start().starts_with(char::is_alphanumeric),
-        _ => false,
+        ["todo" | "tbd" | "tbc" | "fixme" | "xxx", ..] | ["no", "idea", ..] => true,
+        ["to", "be", next, ..] if LATER.contains(&next) => true,
+        _ => ["unknown", "unclear", "not known", "to do", "to be"].into_iter().any(alone),
     }
+}
+
+/// What a text says, without its Markdown, where its links lead and numbers of sources such as `[17]`.
+pub fn said(text: &str) -> String {
+    let mut plainer = text.to_owned();
+    while let Some(start) = plainer.find("](") {
+        let end = plainer[start..].find(')').map_or(plainer.len(), |end| start + end + 1);
+        plainer.replace_range(start + 1..end, "");
+    }
+    let mut kept = String::new();
+    for part in plainer.split_inclusive(']') {
+        let source = |inside: &str| inside.chars().all(|c| c.is_ascii_digit() || ", ]–-†".contains(c));
+        kept.push_str(part.rfind('[').filter(|open| source(&part[open + 1..])).map_or(part, |open| part[..open].trim_end()));
+    }
+    plain(&kept)
 }
 
 /// A cell without its Markdown: `**ID**`, `<a id="x"></a>TST-01` and `[TST-01](#x)` say what a reader sees.
@@ -317,6 +363,20 @@ mod tests {
     }
 
     #[test]
+    fn a_limit_is_kept_apart_from_what_shares_its_cell() {
+        let mut documents = Documents::default();
+        documents.add("docs/a.md", "| ID | Mass, kg | Reference and tolerance |\n|---|---|---|\n| ABC-V1 | 7 | 4 m/s [22], **2%** |");
+        documents.add("docs/b.md", "| ID | Error (limit) | Tolerance | Document |\n|---|---|---|---|\n| ABC-V2 | +4% | | 07 |");
+        documents.add("docs/c.md", "~~~\n| ID |\n|---|\n| ABC-V1 |\n~~~\n| ID |\n|---|\n| ABC-V3 |");
+        let found = documents.defined();
+        let part = |id: &str| (found[id].parts[0].limit.as_str(), found[id].parts[0].rest.as_str(), found[id].parts[0].mixed);
+        assert_eq!((part("ABC-V1"), part("ABC-V2")), (("4 m/s, 2%", "7", true), ("", "", false)));
+        assert_eq!((found["ABC-V1"].words.as_str(), found.len()), ("7 kg | 4 m/s [22], **2%**", 3));
+        assert!(documents.problems().is_empty());
+        assert_eq!(said("[Loaded](a.md) `x` [17, 3] and **5** [6]"), "Loaded x and 5");
+    }
+
+    #[test]
     fn an_id_is_found_or_missed_aloud() {
         let mut documents = Documents::default();
         documents.add("docs/a.md", "| **ID** | Check |\n|---|---|\n| <a id=\"x\"></a>ABC-01 | One |\n| [ABC-02](#y) | Two |");
@@ -350,10 +410,25 @@ mod tests {
             "unknown - ask",
             "not known",
             "Placeholder",
+            "To do: ask the seller",
+            "not known yet",
+            "Unclear",
         ] {
             assert!(says_nothing(nothing), "{nothing}");
         }
-        for value in ["none", "MIT", "Todorov 1999", "https://example.org/unknown", "NASA", "Unknown photographer, 1969", "Torben", "我们"] {
+        for value in [
+            "none",
+            "MIT",
+            "Todorov 1999",
+            "https://example.org/unknown",
+            "NASA",
+            "Unknown photographer, 1969",
+            "Torben",
+            "我们",
+            "To be in line with Landsat 8",
+            "Not known before: the noise",
+            "To do justice to it",
+        ] {
             assert!(!says_nothing(value), "{value}");
         }
     }

@@ -26,6 +26,7 @@ unit     = "FLIP"                               # "" for a pure number
 source   = "docs/tech/07, section 5"            # where the limit comes from
 venue    = "software graphics"
 state    = "target"
+note     = "The limit for a window in section 5."  # needed here, because the check's own words don't hold 0.01
 ```
 
 **The limit** is one of these. A value that is not a number never passes.
@@ -49,7 +50,7 @@ state    = "target"
 | `passing` | Has passed once | If it fails, or if nothing measures it any more |
 | `miss` | Misses its limit, and `error` holds the true distance from it that the document states | If the distance grows |
 
-**The `error` of a miss** is the whole distance from what is wanted, not from the limit, and without a sign. It must stand in the document, in any column, and for a generated row somewhere in its table.
+**The `error` of a miss** is the whole distance from what is wanted, not from the limit, and without a sign. It must stand in the document, in any column, and for a generated row somewhere in its table. What the test measures is rounded to as many decimals as the error has, so a document that says 6.9% holds the miss at 6.9 and one that says 7% lets it grow to 7.4. Write as many as should hold.
 
 | Limit | `error` is |
 |---|---|
@@ -82,7 +83,7 @@ fn coast_returns_to_its_start() {
 
 `cargo xtask limits` reads the code of these tests and refuses:
 
-- an id that is not in the register, or is not written out in the call, and a quantity written out there that has no row
+- an id that is not in the register, or is not written out in the call, and a quantity written out there that has no row, in `report` and in `not_here`
 - a value written out in the call, such as `report("ORB-V1a", "...", 0.0)`, or under a name that stands for nothing else
 - `assert!` and its relatives, and `#[ignore]`
 - a row with the venue `software graphics` or `graphics card` that is `passing` or a `miss` and that no test reports any more. Rows of a `component test` or a `headless mission` are missed when the tests run
@@ -107,7 +108,7 @@ A number with a name counts as a number. If something in the last group only ste
 
 Report each quantity once in a run, such as the largest of a list and not every value of it. A folder in `tests/` needs a `main.rs` that names its files, or Cargo never builds them. A test that can't finish may panic. Its rows then count as not measured, which fails for those that are `passing` or a `miss`, and `cargo xtask conform` prints what the test said.
 
-Only for the venues `software graphics` and `graphics card` may a test say that this machine can't measure: `conformance_register::not_here("REN-10", "worst pixel", "no graphics driver")`, once it has looked for a driver and found none. A test that ends with neither has failed, on every machine.
+Only for the venues `software graphics` and `graphics card` may a test say that this machine can't measure: `conformance_register::not_here("REN-10", "worst pixel", "no graphics driver")`, once it has looked for a driver and found none. A test that ends with neither has failed, on every machine. For a row with another venue `cargo xtask limits` refuses the call.
 
 ## Running
 
@@ -123,15 +124,18 @@ Until the merge job runs, a change that only settles states goes in by itself, a
 
 `cargo xtask register` compares this folder with the documents, and with the commit of `main` that the change grew from. While you merge `main`, it and the guard judge your files as they will after the commit of the merge. Like every check, they read the copy of the repository in which you started `cargo`, also if two copies share a build. It fails when:
 
-- two documents define the same id, or a table that seems to define one can't be read. A table defines checks when its first column is named `ID`, `Case`, `Check`, `Check ID`, `Test` or `Target`. There, a cell that was meant to be an id and isn't, such as `ORB-V3-1` or `ORB V3`, fails too, and so does any name in a table where other rows have ids. An empty cell goes on with the check above it, and fails with none above, and an id with another letter, such as `FLR-F1`, may stand there. Under another name, an id with V, T or a number that starts with 0, such as `ORB-V3` or `ART-01`, has to be defined elsewhere
+- two documents define the same id, or a table that seems to define one can't be read. A table defines checks when its first column is named `ID`, `Case`, `Check`, `Check ID`, `Test` or `Target`, unless it stands in a block of code. There, a cell that was meant to be an id and isn't, such as `ORB-V3-1` or `ORB V3`, fails too, and so does any name in a table where other rows have ids. An empty cell goes on with the check above it, and fails with none above, and an id with another letter, such as `FLR-F1`, may stand there. Under another name, an id with V, T or a number that starts with 0, such as `ORB-V3` or `ART-01`, has to be defined elsewhere
 - a document defines an id that is not here, or its words or limit changed there and not here. `cargo xtask register --write` brings the two together, in the same change
 - a row names an id that nobody defines, or code or a document names one of a known subject, such as `ORB-V`. Only the list of loosened checks may name one that is gone, and the design scripts under `docs/`, which number their own steps, are not searched
 - a number changed in the words of a check, and a row that holds it in its limit stayed as it was. For a row with a `note`, any number counts. If several rows hold it, as many of them have to follow. Correct the row, or say in its note how it follows from the new words. Of the other rows of such a check the command prints a note
 - the tolerance in a table changed to a number that no row of the check has, or to another unit, and the check has a row with a tolerance that stayed as it was. If that row is about another tolerance in the same cell, its note says which
-- a row or an id disappears, or a check has fewer rows in its tables; a row's expected value, unit or venue changes, its limit gets looser, its state goes backward, the error of a miss grows, or `tuned_for` loses a model. A design script may give way to a test
-- the tolerance in a table reads differently, unless it is a single number that became smaller in the same unit, it got a unit that the words of its row already had as a whole word, as when a table gets the column `Unit`, or it stood in the other words before, as in "at most 5 ms", and moved into a column of its own, or the other words of a check hold different numbers than before. Numbers written as words count, up to twelve and except "one". Ids, links, source numbers such as [17] (so write a range as 5 to 10 and not as [5, 10]) and the columns `Source`, `Source of the pass value`, `Venue`, `Where it runs`, `Runs on`, `Evidence for` and `Tuned` don't, nor do columns that say how it went: `Computed`, `Result`, `Status` and `Error`. Neither does an expected value that a row of the register holds before and after, because the row says whether it moved
+- a row or an id disappears, or a check has fewer rows in its tables; a row of this folder whose quantity only got other words, with the same numbers, is still the same one; a row's expected value, unit or venue changes, its limit gets looser, its state goes backward, the error of a miss grows, or `tuned_for` loses a model. A design script may give way to a test
+- the tolerance in a table reads differently, unless it is a single number that became smaller in the same unit, it got a unit that the words of its row already had as a whole word, as when a table gets the column `Unit`, or it stood in the other words before, as in "at most 5 ms", and moved into a column of its own. In a column that may hold the expected value too, such as `Expected (tolerance)`, a smaller number counts as well. In one such as `Error (limit)` the tolerance is what stands in the last brackets
+- the unit of a row in the column `Unit` changes, or the other words of a check hold different numbers than before, also because it got another row. Numbers written as words count, up to twelve and except "one"
 
-The last two pass when [the list of loosened checks](../../docs/decisions/checks.md) has a new line about the check, with every column filled, and not with words such as "TODO", "?" or "-". An old line in new words is not a new one, and old lines stay with their date and check. A document that loosens a check without another number, such as "always" that becomes "usually" or 2 minutes that become 2 hours, shows only as changed words, so its reviewer has to see it.
+In the last two, bold and other Markdown, ids, where links lead, source numbers such as [17] (so write a range as 5 to 10 and not as [5, 10]) and the columns `Source`, `Source of the pass value`, `Document`, `Where`, `Venue`, `Where it runs`, `Runs on`, `Evidence for` and `Tuned` don't count, nor do columns that say how it went: `Computed`, `Result`, `Status` and `Error`. Neither does an expected value that a row of the register holds before and after, because the row says whether it moved
+
+The last three pass when [the list of loosened checks](../../docs/decisions/checks.md) has a new line about the check, with every column filled, and not with words such as "TODO", "?" or "-". An old line in new words is not a new one, and old lines stay with their date and check. A document that loosens a check without another number, such as "always" that becomes "usually" or 2 minutes that become 2 hours, shows only as changed words, so its reviewer has to see it.
 
 So a change to a table of checks also carries `ids.toml`. That makes it a change to a protected path: it may hold documents, `Cargo.lock` and protected files, and the technical director merges it.
 
@@ -153,4 +157,11 @@ A table in `docs/simulation/` becomes rows by itself when it has the columns bel
 
 Numbers may be written as `4,679`, `−1.3916` or `6.5 × 10⁻⁵`. `cargo xtask register` names every row it can't read, and every table that lacks only one or two of the columns, without failing.
 
-Giving an old table the full form changes no number, so it needs no line in the list of loosened checks. Splitting a row that several ids share does, and so does a unit that stood nowhere in the row. One line can name all of them. When the only row of a check gets another quantity, it keeps its state.
+Giving an old table the full form needs no line in the list of loosened checks as long as each number stays where it was, in the tolerance or outside it. These need one, and one line can name all the checks of a table:
+
+- a tolerance that shared a cell with the expected value, as in `Closed form (10⁻⁶)`
+- a limit that moves from the tolerance to `Expected`, as `13.5 or more` or `0.03 to 0.32`, and `range`, which goes
+- a row that several ids share and that is split
+- a unit that stood nowhere in the row
+
+A row that only gets another quantity keeps its state, if it is the only one of its check or everything else about it stays.

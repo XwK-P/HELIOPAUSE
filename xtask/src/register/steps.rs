@@ -3,6 +3,7 @@
 use conformance_register::{Row, State, Venue};
 
 use super::history::Snapshot;
+use super::pairs::{cancel, pair, reworded, shared};
 use super::simulation;
 use crate::documents::{self, Defined, Part};
 use crate::{ids, numbers};
@@ -14,32 +15,46 @@ pub fn back(before: &Snapshot, now: &Snapshot) -> Vec<(String, String)> {
         let what = match now.defined.get(id) {
             None => Some("it was removed".into()),
             Some(new) if new.parts.len() < old.parts.len() => Some(format!("its tables had {} rows about it and have {}", old.parts.len(), new.parts.len())),
-            Some(new) => {
-                let limit = limit(old, new).map(|(old, new)| format!("its limit went from {} to {}", quoted(&old), quoted(&new)));
-                limit.or_else(|| words(id, (old, before), (new, now)))
-            }
+            Some(new) => limit(old, new).or_else(|| words(id, (old, before), (new, now))).map(|what| another_row(old, new).unwrap_or(what)),
         };
         found.extend(what.map(|what| (id.clone(), what)));
     }
-    for ((id, quantity), old) in &before.rows {
-        let change = match now.rows.get(&(id.clone(), quantity.clone())) {
-            None => Some("the row was removed".into()),
-            Some(new) => loosened(&old.row, &new.row).map(|what| {
-                let regained = new.file == simulation::FILE && new.row.state < old.row.state;
-                if regained { format!("{what} (its state may be edited in {})", new.file) } else { what }
-            }),
-        };
-        found.extend(change.map(|what| (id.clone(), format!("\"{quantity}\": {what}"))));
+    let placed = |all: &'_ Snapshot, others: &Snapshot| {
+        all.rows.iter().filter(|(key, _)| !others.rows.contains_key(*key)).map(|(key, _)| key.clone()).collect::<Vec<_>>()
+    };
+    let (gone, fresh) = (placed(before, now), placed(now, before));
+    let row = |all: &'_ Snapshot, keys: &[(String, String)]| keys.iter().map(|key| all.rows[key].row.clone()).collect::<Vec<Row>>();
+    let (gone, fresh) = (row(before, &gone), row(now, &fresh));
+    let (mut gone, mut fresh): (Vec<&Row>, Vec<&Row>) = (gone.iter().collect(), fresh.iter().collect());
+    // A row whose quantity was put into other words is the same one.
+    let mut kept = pair(&mut gone, &mut fresh, reworded);
+    kept.extend(before.rows.iter().filter_map(|(key, old)| Some((&old.row, &now.rows.get(key)?.row))));
+    for (old, new) in kept {
+        let key = (new.id.clone(), new.quantity.clone());
+        let change = loosened(old, new).map(|what| {
+            let regained = now.rows[&key].file == simulation::FILE && new.state < old.state;
+            if regained { format!("{what} (its state may be edited in {})", simulation::FILE) } else { what }
+        });
+        found.extend(change.map(|what| (new.id.clone(), format!("\"{}\": {what}", new.quantity))));
     }
+    found.extend(gone.iter().map(|old| (old.id.clone(), format!("\"{}\": the row was removed", old.quantity))));
     found
+}
+
+/// Names a row that came to those that a check had, if they all stayed as they were.
+fn another_row(old: &Defined, new: &Defined) -> Option<String> {
+    let (mut was, mut is): (Vec<&Part>, Vec<&Part>) = (old.parts.iter().collect(), new.parts.iter().collect());
+    cancel(&mut was, &mut is, |a, b| a == b);
+    let first = is.first().filter(|_| was.is_empty())?;
+    Some(format!("it got another row, \"{}\" with the tolerance {}", first.rest, quoted(&first.limit)))
 }
 
 fn quoted(limit: &str) -> String {
     if limit.is_empty() { "none".into() } else { format!("\"{limit}\"") }
 }
 
-/// The tolerances of a check that read differently and didn't get stricter beyond doubt.
-fn limit(old: &Defined, new: &Defined) -> Option<(String, String)> {
+/// What changed about the tolerances of a check, unless they got stricter beyond doubt.
+fn limit(old: &Defined, new: &Defined) -> Option<String> {
     let (mut was, mut is): (Vec<&Part>, Vec<&Part>) = (old.parts.iter().collect(), new.parts.iter().collect());
     cancel(&mut was, &mut is, |a, b| a == b);
     let mut pairs = Vec::new();
@@ -50,63 +65,38 @@ fn limit(old: &Defined, new: &Defined) -> Option<(String, String)> {
         false
     });
     // In other words it is known by its numbers, and then by the words that it kept.
-    pairs.extend(pair(&mut was, &mut is, |a, b| usize::from(!sizes(a).is_empty() && sizes(a) == sizes(b))));
-    pairs.extend(pair(&mut was, &mut is, shared));
-    if let Some((a, b)) = pairs.into_iter().find(|(a, b)| !no_looser(&a.limit, &b.limit, &a.rest)) {
-        return Some((a.limit.clone(), b.limit.clone()));
+    pairs.extend(pair(&mut was, &mut is, |a, b| usize::from(!sizes(&a.rest).is_empty() && sizes(&a.rest) == sizes(&b.rest))));
+    pairs.extend(pair(&mut was, &mut is, |a, b| shared(&a.rest, &b.rest)));
+    if let Some((a, b)) = pairs.iter().find(|(a, b)| !no_looser(a, b, &a.rest)) {
+        return Some(format!("its limit went from {} to {}", quoted(&a.limit), quoted(&b.limit)));
+    }
+    if let Some((a, b)) = pairs.iter().find(|(a, b)| a.unit != b.unit && !a.unit.is_empty() && !b.unit.is_empty()) {
+        return Some(format!("its unit went from {} to {}", a.unit, b.unit));
     }
     // Of the others only the tolerances can be compared.
-    let given = |parts: Vec<&'_ Part>| parts.into_iter().map(|p| p.limit.clone()).filter(|l| !l.is_empty()).collect::<Vec<_>>();
-    let (mut was, mut is, rest) = (given(was), given(is), old.rest());
-    cancel(&mut was, &mut is, |a, b| a == b || got_its_unit(a, b, &rest));
-    let added = was.is_empty() && is.iter().all(|l| no_looser("", l, &rest));
+    was.retain(|part| !part.limit.is_empty());
+    is.retain(|part| !part.limit.is_empty());
+    let (none, rest) = (Part::default(), old.rest());
+    cancel(&mut was, &mut is, |a, b| a.limit == b.limit || !a.mixed && got_its_unit(&a.limit, &b.limit, &rest));
+    let added = was.is_empty() && is.iter().all(|new| no_looser(&none, new, &rest));
     let paired = was.len() == is.len() && was.iter().zip(&is).all(|(a, b)| no_looser(a, b, &rest));
-    (!added && !paired).then(|| (was.join("; "), is.join("; ")))
-}
-
-/// Takes out the rows that are most alike, unless one of the two is as much like a third.
-fn pair<'a>(was: &mut Vec<&'a Part>, is: &mut Vec<&'a Part>, alike: impl Fn(&str, &str) -> usize) -> Vec<(&'a Part, &'a Part)> {
-    let likeness: Vec<Vec<usize>> = was.iter().map(|a| is.iter().map(|b| alike(&a.rest, &b.rest)).collect()).collect();
-    let mut found = Vec::new();
-    for (i, row) in likeness.iter().enumerate() {
-        let best = |k: &usize| row[*k] > 0 && row.iter().chain(likeness.iter().map(|other| &other[*k])).filter(|n| **n >= row[*k]).count() == 2;
-        found.extend((0..row.len()).find(best).map(|k| (was[i], is[k])));
-    }
-    was.retain(|part| !found.iter().any(|(a, _)| std::ptr::eq(*a, *part)));
-    is.retain(|part| !found.iter().any(|(_, b)| std::ptr::eq(*b, *part)));
-    found
-}
-
-/// How many words two texts share, if that is at least half of the longer one.
-fn shared(a: &str, b: &str) -> usize {
-    let split = |text: &str| text.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(str::to_lowercase).collect::<Vec<_>>();
-    let (mut a, mut b) = (split(a), split(b));
-    let (first, longer) = (a.len(), a.len().max(b.len()));
-    cancel(&mut a, &mut b, |a, b| a == b);
-    Some(first - a.len()).filter(|same| same * 2 >= longer).unwrap_or(0)
+    let list = |all: &[&Part]| quoted(&all.iter().map(|p| p.limit.as_str()).collect::<Vec<_>>().join("; "));
+    (!added && !paired).then(|| format!("its limit went from {} to {}", list(&was), list(&is)))
 }
 
 /// Whether a tolerance is the same or stricter, or stood in the other words before it moved into a column of its own.
-fn no_looser(old: &str, new: &str, words: &str) -> bool {
+fn no_looser(old: &Part, new: &Part, words: &str) -> bool {
+    let (was, is) = (&old.limit, &new.limit);
     let stood = || {
-        let Some((n, unit)) = alone(new) else { return false };
+        let Some((n, unit)) = alone(is) else { return false };
         numbers::followed(words).iter().any(|(m, after)| *m == n && (unit.is_empty() || begins_with(after.trim_start(), &unit)))
     };
-    old == new || tightened(old, new) || got_its_unit(old, new, words) || old.is_empty() && stood()
+    was == is || !old.mixed && (tightened(was, is, &[&old.unit, &new.unit]) || got_its_unit(was, is, words)) || was.is_empty() && stood()
 }
 
 /// Whether a text begins with a unit: `5 m` holds an `m`, `5 ms` and `5 m/s` don't.
 fn begins_with(text: &str, unit: &str) -> bool {
     text.strip_prefix(unit).is_some_and(|after| !after.starts_with(|c: char| c.is_alphanumeric() || "/·⁻²³%°^".contains(c)))
-}
-
-/// Takes away pairs that are the same.
-pub fn cancel<T>(before: &mut Vec<T>, now: &mut Vec<T>, same: impl Fn(&T, &T) -> bool) {
-    before.retain(|a| {
-        let Some(i) = now.iter().position(|b| same(a, b)) else { return true };
-        now.remove(i);
-        false
-    });
 }
 
 /// The other numbers in the words of a check, if they changed without a row that says whether they moved back.
@@ -134,17 +124,7 @@ fn words(id: &str, (old, before): (&Defined, &Snapshot), (new, now): (&Defined, 
 
 /// The numbers in the words of a check, in order of size. Ids, links and numbers of sources such as `[17]` are left out.
 pub fn sizes(words: &str) -> Vec<f64> {
-    let mut kept = String::new();
-    let mut plainer = words.to_owned();
-    while let Some(start) = plainer.find("](") {
-        let end = plainer[start..].find(')').map_or(plainer.len(), |end| start + end + 1);
-        plainer.replace_range(start + 1..end, "");
-    }
-    for part in plainer.split_inclusive(']') {
-        let source = |inside: &str| inside.chars().all(|c| c.is_ascii_digit() || ", ]–-†".contains(c));
-        kept.push_str(part.rfind('[').filter(|open| source(&part[open + 1..])).map_or(part, |open| &part[..open]));
-    }
-    let mut kept = documents::plain(&kept);
+    let mut kept = documents::said(words);
     for id in ids::all(&kept.clone()) {
         kept = kept.replace(id, " ");
     }
@@ -161,7 +141,7 @@ pub fn sizes(words: &str) -> Vec<f64> {
 
 /// A number that stands alone in a cell, and its unit. That of `factor 2` is `factor`.
 pub fn alone(text: &str) -> Option<(f64, String)> {
-    let factor = text.strip_prefix("factor ");
+    let factor = numbers::factor(text);
     let text = factor.or_else(|| ["±", "≤", "within "].iter().find_map(|word| text.strip_prefix(word))).unwrap_or(text);
     let (number, unit) = numbers::leading(text.trim())?;
     let unit = if factor.is_some() && unit.is_empty() { "factor" } else { unit.trim() };
@@ -169,10 +149,10 @@ pub fn alone(text: &str) -> Option<(f64, String)> {
 }
 
 /// Whether a limit got stricter beyond doubt: one number with its unit, smaller than before. Of anything longer, such as
-/// "1% after 100 days", only a person can tell.
-fn tightened(old: &str, new: &str) -> bool {
+/// "1% after 100 days", only a person can tell. `units` are those that the table names, and may hold several words.
+fn tightened(old: &str, new: &str, units: &[&str]) -> bool {
     let (old, new) = without_brackets(old, new);
-    let plain = |text: &str| alone(text).filter(|(_, unit)| !unit.contains(char::is_whitespace));
+    let plain = |text: &str| alone(text).filter(|(_, unit)| !unit.contains(char::is_whitespace) || units.contains(&unit.as_str()));
     matches!((plain(old), plain(new)), (Some((before, unit)), Some((after, same))) if unit == same && (0.0..=before).contains(&after))
 }
 
@@ -254,8 +234,13 @@ pub mod tests {
             ("5%", "5% or 1%", false),
             ("(5%)", "(4%)", true),
             ("5%", "(4%)", false),
+            ("Factor 2", "a factor of 1.5", true),
+            ("factor of 2", "Factor 3", false),
+            ("5 N m", "4 N m", true),
+            ("5 N m", "6 N m", false),
+            ("5 or more", "4 or more", false),
         ] {
-            assert_eq!(tightened(old, new), stricter, "{old} to {new}");
+            assert_eq!(tightened(old, new, &["N m"]), stricter, "{old} to {new}");
         }
     }
 
@@ -301,6 +286,30 @@ pub mod tests {
             assert_eq!(!back(&old, &then(words, "", &[row])).is_empty(), stepped, "{words}, {row}");
         }
         assert!(!back(&then("Slow\nLow", "5%", &[]), &then("Slow", "5%", &[])).is_empty());
+    }
+
+    #[test]
+    fn a_row_in_other_words_is_the_same_row() {
+        let two = |first: &str, second: &str| {
+            let rows = [first, second].into_iter().map(|quantity| {
+                let row = Row { quantity: quantity.into(), ..row("expected=1\nwithin=2\nunit='m'\nvenue='component test'\nstate='passing'") };
+                Placed { file: "a.toml".into(), row }
+            });
+            super::super::history::snapshot(then("Slow", "", &[]).defined, rows.collect(), String::new())
+        };
+        let old = two("speed on one core, band", "height");
+        for (first, second, steps) in [
+            ("speed on one processor core, band", "height", 0),
+            ("height", "speed on one processor core", 0),
+            ("speed on two cores, band", "height", 1),
+            ("speed on one processor core, band", "speed on one core, band", 0),
+            ("speed after 3 days", "height", 1),
+        ] {
+            assert_eq!(back(&old, &two(first, second)).len(), steps, "{first}, {second}");
+        }
+        let mut fewer = two("height", "speed on one processor core");
+        fewer.rows.retain(|(_, quantity), _| quantity != "height");
+        assert_eq!(back(&old, &fewer)[0].1, "\"height\": the row was removed");
     }
 
     #[test]

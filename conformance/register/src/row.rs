@@ -84,10 +84,21 @@ impl Limit {
 
     /// An error as `distance` measures it. Documents state a factor from either side: 0.2 of what is expected is 5 times off.
     pub fn stated(self, error: f64) -> f64 {
-        match self {
-            Limit::Factor { .. } if error > 0.0 && error < 1.0 => 1.0 / error,
-            _ => error,
-        }
+        if self.is_share(error) { 1.0 / error } else { error }
+    }
+
+    /// How far a value is off, in the measure and from the side in which a document stated `like`.
+    pub fn error(self, value: f64, like: f64) -> f64 {
+        if self.is_share(like) { 1.0 / self.distance(value) } else { self.distance(value) }
+    }
+
+    /// Whether an error, stated like another one, is larger than it.
+    pub fn is_worse(self, error: f64, stated: f64) -> bool {
+        if self.is_share(stated) { error < stated } else { error > stated }
+    }
+
+    fn is_share(self, error: f64) -> bool {
+        matches!(self, Limit::Factor { .. }) && error > 0.0 && error < 1.0
     }
 
     pub fn allowed(self) -> f64 {

@@ -69,7 +69,9 @@ fn unfinished(text: &str) -> Vec<String> {
         for (line, row) in &table.rows {
             let mut columns = table.header.iter().enumerate();
             if let Some((_, empty)) = columns.find(|(i, _)| row.get(*i).is_none_or(|c| documents::says_nothing(&documents::plain(c)))) {
-                found.push(format!("{DECISIONS}: line {line} says nothing under \"{empty}\""));
+                let cell = row.iter().zip(&table.header).find(|(_, name)| *name == empty).map(|(cell, _)| cell).filter(|cell| !cell.is_empty());
+                let read = cell.map(|cell| format!(": \"{cell}\" reads as if it is still to be written")).unwrap_or_default();
+                found.push(format!("{DECISIONS}: line {line} says nothing under \"{empty}\"{read}"));
             }
         }
     }

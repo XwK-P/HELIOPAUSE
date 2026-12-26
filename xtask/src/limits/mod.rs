@@ -60,14 +60,17 @@ pub fn check() -> Vec<String> {
     };
     match reports() {
         Ok(read) => {
-            let lost =
-                rows.iter().filter(|p| p.row.state != State::Target && ELSEWHERE.contains(&p.row.venue) && !read.calls.iter().any(|c| c.reports(&p.row)));
+            let lost = rows
+                .iter()
+                .filter(|p| p.row.state != State::Target && ELSEWHERE.contains(&p.row.venue) && !read.calls.iter().any(|c| !c.excuse && c.is_about(&p.row)));
             let lost: Vec<String> = lost.map(|p| format!("{}: no test reports it any more, and it is no target", p.name())).collect();
             let wrong = read.calls.iter().filter_map(|c| {
                 let name = format!("{}:{}: {}{}", c.file, c.line, c.id, c.quantity.as_ref().map(|q| format!(", \"{q}\"")).unwrap_or_default());
-                let its: Vec<&Placed> = rows.iter().filter(|p| c.reports(&p.row)).collect();
+                let its: Vec<&Placed> = rows.iter().filter(|p| c.is_about(&p.row)).collect();
                 match &its[..] {
                     [] => Some(format!("{name} has no row in the register")),
+                    _ if c.excuse => (!its.iter().any(|p| ELSEWHERE.contains(&p.row.venue)))
+                        .then(|| format!("{name}: not_here is for a row whose venue is software graphics or graphics card, and its row has another")),
                     [first, ..] if its.iter().all(|p| p.row.venue == Venue::DesignScript) => Some(format!("{name}: {}", by_script(first))),
                     _ => None,
                 }
@@ -79,18 +82,20 @@ pub fn check() -> Vec<String> {
     }
 }
 
-/// One `report` in a test.
+/// One `report` or `not_here` in a test.
 pub struct Call {
     pub file: String,
     pub line: usize,
     pub id: String,
     /// None if it is not written out in the call.
     pub quantity: Option<String>,
+    /// Whether it says that this machine can't measure it.
+    pub excuse: bool,
 }
 
 impl Call {
-    /// Whether it reports a row, as far as the code shows.
-    fn reports(&self, row: &Row) -> bool {
+    /// Whether it names a row, as far as the code shows.
+    fn is_about(&self, row: &Row) -> bool {
         self.id == row.id && self.quantity.as_ref().is_none_or(|q| *q == row.quantity)
     }
 }
@@ -201,15 +206,15 @@ impl Reader<'_> {
         }
     }
 
-    fn report(&mut self, call: &ExprCall) {
+    fn report(&mut self, call: &ExprCall, excuse: bool) {
         let args: Vec<&Expr> = call.args.iter().collect();
-        let [id, quantity, value] = args[..] else { return self.refuse(call.span(), "report takes an id, a quantity and a value") };
+        let [id, quantity, value] = args[..] else { return self.refuse(call.span(), "this takes an id, a quantity and a value, or a reason") };
         let text = |e: &Expr| if let Some(Lit::Str(s)) = names::literal(e) { Some(s.value()) } else { None };
         match text(id) {
-            Some(id) => self.out.calls.push(Call { file: self.path.to_owned(), line: call.span().start().line, id, quantity: text(quantity) }),
+            Some(id) => self.out.calls.push(Call { file: self.path.to_owned(), line: call.span().start().line, id, quantity: text(quantity), excuse }),
             None => self.refuse(call.span(), "the id of a report has to be written out, so that it can be found"),
         }
-        if self.names.constant(value) {
+        if !excuse && self.names.constant(value) {
             self.refuse(call.span(), "this reports a value that is written out and not measured");
         }
     }
@@ -264,8 +269,8 @@ impl<'ast> Visit<'ast> for Reader<'_> {
     fn visit_expr_call(&mut self, e: &'ast ExprCall) {
         let Expr::Path(path) = names::bare(&e.func) else { return visit::visit_expr_call(self, e) };
         let name = path.path.segments.last().map(|s| s.ident.to_string()).unwrap_or_default();
-        if name == "report" {
-            self.report(e);
+        if ["report", "not_here"].contains(&name.as_str()) {
+            self.report(e, name == "not_here");
         } else {
             self.call(e.span(), &name, None, &e.args.iter().collect::<Vec<_>>());
         }
@@ -292,8 +297,8 @@ impl<'ast> Visit<'ast> for Reader<'_> {
     }
 
     fn visit_use_rename(&mut self, u: &'ast UseRename) {
-        if u.ident == "report" || u.ident == "conformance_register" {
-            self.refuse(u.span(), "report keeps its own name, so that it can be found");
+        if ["report", "not_here", "conformance_register"].iter().any(|own| u.ident == own) {
+            self.refuse(u.span(), &format!("{} keeps its own name, so that it can be found", u.ident));
         }
     }
 
