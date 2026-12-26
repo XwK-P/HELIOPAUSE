@@ -171,6 +171,21 @@ fn the_loudest_seconds_of_the_roar_sit_near_minus_12_lufs_and_the_night_35_to_40
 }
 
 #[test]
+fn both_speakers_push_together_below_200_hz() {
+    let bunker = Listener { indoors: 1.0, ..position_b() };
+    for (name, place) in [("A", position_a()), ("bunker", bunker)] {
+        let sound = render(16.0, true, |_| (Script::default().seen(20.0), place));
+        let sound = between(&sound, 1.0, 16.0);
+        let (left, right) = (left(sound), left(&sound[1..]));
+        let sum: Vec<f64> = left.iter().zip(&right).map(|(l, r)| 0.5 * (l + r)).collect();
+        for ((one, other), both) in third_octaves(&left).iter().zip(third_octaves(&right)).zip(third_octaves(&sum)) {
+            let lost = 0.5 * (one.1 + other.1) - both.1;
+            assert!(one.0 > 170.0 || lost < 0.5, "{name}: mono loses {lost:.2} dB at {:.0} Hz", one.0);
+        }
+    }
+}
+
+#[test]
 fn the_roar_survives_small_speakers_and_mono() {
     let sound = render(22.0, false, |t| (Script::default().seen(t), position_a()));
     let sound = between(&sound, 11.0, 21.0);

@@ -11,6 +11,8 @@ const SLIT: f32 = 0.016;
 const ROOM_SECONDS: [f32; 8] = [0.0071, 0.0089, 0.0107, 0.0133, 0.0151, 0.0179, 0.0211, 0.0247];
 const ROOM_FADE: f32 = 0.22;
 const ROOM_SLOTS: usize = 4_096;
+/// Notes under this have waves longer than the room is wide, and reach both ears together.
+const APART_HZ: f32 = 340.0;
 
 struct RoomPath {
     line: Box<[f32; ROOM_SLOTS]>,
@@ -23,6 +25,8 @@ pub struct Bunker {
     wall: [[Svf; 2]; 2],
     slit: [[Svf; 2]; 2],
     room: [RoomPath; 8],
+    /// What the ears hear differently.
+    apart: Svf,
     write: usize,
     inside: Glide,
     idle: bool,
@@ -40,6 +44,7 @@ impl Bunker {
             wall: [[Svf::new(WALL_HZ, 0.6, rate), Svf::new(1.6 * WALL_HZ, 0.6, rate)]; 2],
             slit: [[Svf::new(520.0, 0.6, rate), Svf::new(5_200.0, 0.6, rate)]; 2],
             room,
+            apart: Svf::new(APART_HZ, 0.7, rate),
             write: 0,
             inside: Glide::default(),
             idle: true,
@@ -75,8 +80,11 @@ impl Bunker {
             let room = self.reflect(heard);
             let inside = self.inside.next();
             let open = (1.0 - inside) * (1.0 - inside);
-            sound.left[i] = open * outside[0] + inside * (0.8 * heard[0] + room[0]);
-            sound.right[i] = open * outside[1] + inside * (0.8 * heard[1] + room[1]);
+            let [left, right] = [0.8 * heard[0] + room[0], 0.8 * heard[1] + room[1]];
+            let shared = 0.5 * (left + right);
+            let apart = self.apart.step(0.5 * (left - right)).high;
+            sound.left[i] = open * outside[0] + inside * (shared + apart);
+            sound.right[i] = open * outside[1] + inside * (shared - apart);
         }
     }
 

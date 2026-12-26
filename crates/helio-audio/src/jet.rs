@@ -5,7 +5,7 @@
 //! small and high near the deflector, large and low downstream. Their sum then travels to the
 //! listener and steepens on the way, in proportion to its own pressure.
 
-use crate::acoustics::{Place, V3, directivity, site};
+use crate::acoustics::{AirFilter, Place, STEEPENING, V3, directivity, site};
 use crate::dsp::{Glide, Noise, OnePole, Stereo, Svf, TICK, Wander, smoothstep};
 use crate::steepen::Steepener;
 use crate::timeline::Timeline;
@@ -200,8 +200,6 @@ const GROUND_HEIGHTS: [f32; 3] = [0.5, 1.3, 2.9];
 const GROUND: f32 = 0.28;
 /// Where shocks begin to form, in nozzle diameters from the exhaust.
 const SHOCKS_BEGIN: f32 = 6.0;
-/// Ratio by which pressure speeds a wave up: 1 + (1.4 - 1) / 2.
-const STEEPENING: f32 = 1.2;
 /// Deviation of the advance, in seconds, past which air's own losses hold it back.
 const MOST_ADVANCE: f32 = 6.5e-4;
 
@@ -215,6 +213,7 @@ pub struct Jet {
     sputter: Wander,
     air_swell: [Wander; 3],
     ears: [Ear; 2],
+    air: AirFilter,
     /// Samples of advance per pascal.
     ahead: Glide,
     hump_width: f32,
@@ -223,11 +222,6 @@ pub struct Jet {
     write: usize,
     quiet_ticks: u32,
     rate: f32,
-}
-
-/// Air's stiffness for the steepening, density times sound speed cubed, Pa/s.
-fn stiffness(place: &Place) -> f32 {
-    place.pressure.max(0.01) * 353.0 / place.temperature * place.sound_speed.powi(3)
 }
 
 impl Jet {
@@ -243,6 +237,7 @@ impl Jet {
             sputter: Wander::new(13.0, rate, 152),
             air_swell: [153, 154, 155].map(|seed| Wander::new(0.45, rate, seed)),
             ears: [Ear::new(rate, 1), Ear::new(rate, 2)],
+            air: AirFilter::new(rate),
             ahead: Glide::default(),
             hump_width: hump_width(),
             pace: 5_000.0,
@@ -276,7 +271,8 @@ impl Jet {
         if self.quiet_ticks as usize > LONG / TICK + 8 {
             return;
         }
-        for (left, right) in out.left.iter_mut().zip(&mut out.right) {
+        let mut roar = Stereo::SILENT;
+        for (left, right) in roar.left.iter_mut().zip(&mut roar.right) {
             let mut sums = [0.0f32; 2];
             let shock = self.shock.hump.step(self.shock.white.white()).band * self.shock.gain.next();
             for (index, source) in self.sources.iter_mut().enumerate() {
@@ -291,10 +287,11 @@ impl Jet {
                 let pressure = ear.rest.high(pressure);
                 *sum = ear.gather(pressure, self.write);
             }
-            *left += sums[0];
-            *right += sums[1];
+            [*left, *right] = sums;
             self.write = self.write.wrapping_add(1);
         }
+        self.air.apply(&mut roar.left, &mut roar.right);
+        out.add(&roar);
     }
 
     /// Points every parameter at its value one tick from now. Returns the pressure to expect, Pa.
@@ -325,10 +322,12 @@ impl Jet {
         }
         self.aim_shock_noise(square.sqrt() * main.mismatch * sputter);
         let formed = (1.0 + distance / (SHOCKS_BEGIN * main.diameter.max(0.1))).ln();
-        let ahead = STEEPENING * formed * distance / stiffness(place) * self.rate;
+        let ahead = STEEPENING * formed * distance / place.stiffness() * self.rate;
         self.ahead.aim(ahead.min(MOST_ADVANCE * self.rate / square.sqrt().max(1.0e-9)).clamp(1.0e-5, 1.0e3));
         self.aim_ears(place, distance);
-        let sharpness = SHARP_HZ * (square.sqrt() * distance / SHARP_PRESSURE).powf(1.6);
+        let push = square.sqrt() * distance;
+        self.air.tune(place, distance, push);
+        let sharpness = SHARP_HZ * (push / SHARP_PRESSURE).powf(1.6);
         for ear in &mut self.ears {
             ear.thickness.tune(sharpness.clamp(800.0, 0.45 * self.rate), self.rate);
         }

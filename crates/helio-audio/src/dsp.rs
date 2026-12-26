@@ -201,6 +201,12 @@ pub struct Stereo {
 
 impl Stereo {
     pub const SILENT: Stereo = Stereo { left: [0.0; TICK], right: [0.0; TICK] };
+
+    pub fn add(&mut self, other: &Stereo) {
+        for (sum, x) in self.left.iter_mut().zip(&other.left).chain(self.right.iter_mut().zip(&other.right)) {
+            *sum += x;
+        }
+    }
 }
 
 #[cfg(test)]
