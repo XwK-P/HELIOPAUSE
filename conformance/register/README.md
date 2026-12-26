@@ -118,7 +118,13 @@ cargo xtask conform ORB-V1a TST-12  only these
 cargo xtask conform --settle        also set targets that pass now to passing
 ```
 
-Until the merge job runs, a change that only settles states goes in by itself, and the technical director merges it.
+Without `--settle` it also writes `out/conformance/results.json`: a list with one entry for each row it judged, such as
+
+```json
+{ "id": "ORB-V1a", "quantity": "position error in a low orbit after 1 day", "verdict": "first pass", "values": [0.0002] }
+```
+
+The verdict is `holds`, `first pass` for a target or a miss that is now within its limit, `not yet` for one that isn't, `not here` for a row that this machine can't measure, or `broken`. `values` holds what the test reported, with `null` for what isn't a number. `cargo xtask settle <file> ...` takes such files of several machines and sets a row to `passing` if one says `first pass` and none says `not yet` or `broken`. That is how the merge job does it. Until it runs, a change that only settles states goes in by itself, and the technical director merges it.
 
 ## Changing a check
 

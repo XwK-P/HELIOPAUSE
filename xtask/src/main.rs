@@ -1,6 +1,7 @@
 //! The project's own checks. `cargo xtask` lists them.
 
 mod advisories;
+mod candidate;
 mod comments;
 mod conform;
 mod deps;
@@ -21,8 +22,10 @@ mod spdx;
 mod store;
 mod syntax;
 mod table;
+mod touched;
 mod tuned;
 mod verify;
+mod workflows;
 
 use std::process::ExitCode;
 
@@ -48,7 +51,12 @@ One check alone:
   libraries   every library has a good license, an exact version and a reason
   advisories  no library has a known vulnerability (asks osv.dev)
 
-guard <commit> judges a commit that was fetched, without checking it out.
+For the merge job, which runs them from main:
+  guard <commit>                    judges a commit that was fetched, without checking it out
+  candidate <commit> <message>      makes the merge of a commit with main, without checking it out, and judges it
+  settle <results> ...              sets targets to passing that passed on every machine that measured them
+  touched                           every commit on main that touched a protected path
+
 HELIO_STORE names another store than ~/.cache/heliopause/fetched for what `fetch` brought once.
 --in <folder>, before the other words, checks that folder instead of this repository.";
 
@@ -100,6 +108,10 @@ fn command(words: &[&str]) -> Option<bool> {
         ["licenses", "--fingerprints"] => done(licenses::fingerprints()),
         ["advisories", "--from", service] => report(&advisories::check(service)),
         ["guard", commit] => report(&guard::check_commit(commit)),
+        ["candidate", commit, message] => report(&candidate::run(commit, message, false)),
+        ["candidate", commit, message, candidate::AGREED] => report(&candidate::run(commit, message, true)),
+        ["settle", results @ ..] if !results.is_empty() => done(conform::settle(results)),
+        ["touched"] => done(touched::list()),
         [name] => report(&single(name)?()),
         _ => return None,
     })

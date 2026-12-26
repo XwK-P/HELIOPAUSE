@@ -6,13 +6,34 @@ use std::process::{Command, Stdio};
 use std::{fs, io, thread};
 
 use conformance_register::{REPORTS, Row, State, Venue, Verdict, judge};
+use serde::{Deserialize, Serialize};
 
 use crate::register::rows::{self, Placed};
 use crate::{files, limits};
 
 const OUT: &str = "out/conformance";
+/// What each run found, for the merge job, which has several machines measure the same rows.
+const RESULTS: &str = "out/conformance/results.json";
 const LOST: &str = "nothing measures it any more. If its test needs graphics that this machine doesn't have, it says so with conformance_register::not_here";
 const MUTE: &str = "its test ended without a report, or never ran. A folder of tests needs a main.rs that names its files";
+
+/// What this machine found about one row.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Found {
+    id: String,
+    quantity: String,
+    /// One of the words below.
+    verdict: String,
+    /// One that isn't a number is null.
+    values: Vec<Option<f64>>,
+}
+
+const HOLDS: &str = "holds";
+const FIRST: &str = "first pass";
+const NOT_YET: &str = "not yet";
+const NOT_HERE: &str = "not here";
+const BROKEN: &str = "broken";
 
 /// Runs the tests of the ids named, or all. `settle` also sets targets that pass to passing.
 pub fn run(only: &[&str], settle: bool) -> bool {
@@ -31,42 +52,32 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
         return Err(format!("{id} has no row in the register"));
     }
     let Measured { values, excused, calls, said } = measure(only)?;
-    let mut broken = 0;
+    let mut found = Vec::new();
     let mut silent = 0;
-    let mut elsewhere = 0;
-    let mut first = Vec::new();
-    let mut not_yet = 0;
     for placed in &rows {
-        let row = &placed.row;
-        let key = (row.id.clone(), row.quantity.clone());
+        let Row { id, quantity, .. } = &placed.row;
+        let key = (id.clone(), quantity.clone());
         let of_row = values.get(&key).map(Vec::as_slice).unwrap_or_default();
-        let excuse = excused.get(&key).map(String::as_str);
-        let line = |word: &str, text: &str| format!("{word}  {}, {}: {text}", row.id, row.quantity);
-        match verdict(placed, of_row, excuse) {
-            Verdict::Holds(text) => println!("{}", line("pass", &text)),
-            Verdict::FirstPass(text) => {
-                println!("{}", line("pass", &format!("{text}. For the first time")));
-                first.push(placed);
-            }
-            Verdict::NotYet(_) if of_row.is_empty() && row.state != State::Target => {
-                elsewhere += 1;
-                println!("{}", line("not here", excuse.unwrap_or("measured by a design script")));
-            }
-            Verdict::NotYet(text) => {
-                not_yet += 1;
-                // A test that ran and said nothing has failed on its way.
-                let mute = of_row.is_empty() && calls.iter().any(|c| c.is_about(row)) && runs_here(row, excuse);
-                silent += usize::from(mute);
-                if !only.is_empty() || !of_row.is_empty() || mute {
-                    println!("{}", line("not yet", if mute { MUTE } else { &text }));
-                }
-            }
-            Verdict::Broken(text) => {
-                broken += 1;
-                println!("{}", line("FAIL", &text));
-            }
+        let (word, mut text) = told(placed, of_row, excused.get(&key).map(String::as_str));
+        // A test that ran and said nothing has failed on its way.
+        let mute = word == NOT_YET && of_row.is_empty() && calls.iter().any(|c| c.is_about(&placed.row));
+        if mute {
+            silent += 1;
+            MUTE.clone_into(&mut text);
         }
+        let print = match word {
+            HOLDS | FIRST => "pass",
+            BROKEN => "FAIL",
+            other => other,
+        };
+        if word != NOT_YET || !only.is_empty() || !of_row.is_empty() || mute {
+            println!("{print}  {id}, {quantity}: {text}");
+        }
+        let values = of_row.iter().map(|v| v.is_finite().then_some(*v)).collect();
+        found.push(Found { id: id.clone(), quantity: quantity.clone(), verdict: word.into(), values });
     }
+    let count = |word: &str| found.iter().filter(|f| f.verdict == word).count();
+    let mut broken = count(BROKEN);
     let unknown = values
         .keys()
         .chain(excused.keys())
@@ -75,17 +86,49 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
         broken += 1;
         println!("FAIL  {id}, {quantity}: a test names it, and it has no row in the register");
     }
-    let first_passes = first.len();
-    println!("rows: {}, {broken} broken, {not_yet} targets not met yet, {first_passes} passed for the first time, {elsewhere} not measured here", rows.len());
+    let (first, not_yet, elsewhere) = (count(FIRST), count(NOT_YET), count(NOT_HERE));
+    println!("rows: {}, {broken} broken, {not_yet} targets not met yet, {first} passed for the first time, {elsewhere} not measured here", rows.len());
     if broken + silent > 0 || !only.is_empty() && not_yet > 0 {
         eprintln!("{said}");
     }
     if settle {
-        first.iter().try_for_each(|p| set_passing(p))?;
-    } else if !first.is_empty() {
-        println!("To set them to passing, in a change of its own: cargo xtask conform --settle");
+        set_first_passes(&[found])?;
+    } else {
+        fs::create_dir_all(OUT).map_err(|e| format!("{OUT}: {e}"))?;
+        fs::write(RESULTS, serde_json::to_string_pretty(&found).map_err(|e| e.to_string())?).map_err(|e| format!("{RESULTS}: {e}"))?;
+        if first > 0 {
+            println!("The merge job sets them to passing. Until it runs, in a change of its own: cargo xtask conform --settle");
+        }
     }
     Ok(broken == 0)
+}
+
+fn told(placed: &Placed, values: &[f64], excuse: Option<&str>) -> (&'static str, String) {
+    match verdict(placed, values, excuse) {
+        Verdict::Holds(text) => (HOLDS, text),
+        Verdict::FirstPass(text) => (FIRST, format!("{text}. For the first time")),
+        Verdict::Broken(text) => (BROKEN, text),
+        Verdict::NotYet(_) if values.is_empty() && !runs_here(&placed.row, excuse) => (NOT_HERE, excuse.unwrap_or("measured by a design script").into()),
+        Verdict::NotYet(text) => (NOT_YET, text),
+    }
+}
+
+/// Sets every row to passing that passed for the first time, by what each machine found. One that any of them has seen fail
+/// stays as it is, or the next change would be refused for it.
+pub fn settle(results: &[&str]) -> Result<(), String> {
+    let read = |path: &&str| serde_json::from_str(&files::read(path)?).map_err(|e| format!("{path}: {e}"));
+    let machines: Vec<Vec<Found>> = results.iter().map(read).collect::<Result<_, String>>()?;
+    set_first_passes(&machines)
+}
+
+fn set_first_passes(machines: &[Vec<Found>]) -> Result<(), String> {
+    for placed in &rows::read()? {
+        let said = |word: &str| machines.iter().flatten().any(|f| f.id == placed.row.id && f.quantity == placed.row.quantity && f.verdict == word);
+        if said(FIRST) && !said(NOT_YET) && !said(BROKEN) && matches!(placed.row.state, State::Target | State::Miss) {
+            set_passing(placed)?;
+        }
+    }
+    Ok(())
 }
 
 fn verdict(placed: &Placed, values: &[f64], excuse: Option<&str>) -> Verdict {
