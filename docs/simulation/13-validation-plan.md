@@ -128,6 +128,7 @@ Some models read tables that a computer has to make once, or data that has to be
 | Seat | Drag and lift of library shapes other than capsules through the speed of sound | Published wind-tunnel data, with our own flow solutions for the gaps | [04](04-aerodynamics-atmospheres-entry.md), AER-M7 |
 | | Loads measured in water-impact tests of capsules, as a check | NASA drop tests and the Mercury-Redstone 3 record | [09](09-surface-contact-and-landing.md), SRF-V12, SRF-V19 |
 | | Ground temperature through a clear day in January and in July at one station | A public station record | [06](06-thermal-and-power.md), THP-V28 |
+| | Mean temperature of each month at every launch and landing site on Earth, because the general formula is 10 K or more too cold in winter near mild seas | Public station records | [06](06-thermal-and-power.md), THP-M8 |
 | | Elevation of the Earth at 30 m, and 1 m surveys at launch and landing sites | Published elevation data | [09](09-surface-contact-and-landing.md), SRF-M1 |
 | | Signatures of 60 faults on 30 sensors for each kind of component, the engine first | Our own models, run with and without each fault | [10](10-failures-and-reliability.md), FLR-M13 |
 | Orbit and return | Measured solar and magnetic activity, for replays of real flights | The CelesTrak space weather file | [08](08-space-weather-and-radiation.md), SWX-M1 |
