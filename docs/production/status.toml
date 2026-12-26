@@ -87,6 +87,11 @@ path = "crates/sim-propulsion"
 to = "ground/night-engine"
 since = 2026-12-26
 
+[[loan]]
+path = "crates/helio-shape"
+to = "ground/night-engine"
+since = 2026-12-26
+
 # What each finished package took, in its thread's own words. ground/way-of-working reads it.
 [[cost]]
 id = "ground/test-rules"
@@ -94,4 +99,4 @@ tries = "One author of tests who saw only the documents, 10 rounds: 940 planted 
 
 [[cost]]
 id = "ground/night-engine"
-tries = "One builder, from 25 December 20:03 to 26 December 17:47 UTC, with long waits for the usage limit. Its thread counts 78 findings in the code review and 26 from the last fresh readers, all repaired."
+tries = "One builder, from 25 December 20:03 to 26 December 17:47 UTC, with long waits for the usage limit. Its thread counts about 80 findings in the review of the code and 26 more from the last fresh readers, all repaired."
