@@ -415,6 +415,9 @@ fn stone(t: Spot) -> Surface {
     return plain(mix(c, vec3f(0.22, 0.175, 0.125), 0.4 * clamp(t.n.y, 0.0, 1.0)), 0.9, 0.0, emboss(t.n, t.q, 0.03, 0.2, t.px));
 }
 
+// The color of a filament at 2,850 K. A bulb's glass glows at 60,000 candela per square meter.
+const TUNGSTEN = vec3f(1.0, 0.454, 0.126);
+
 fn evaluate_material(id: u32, seed: u32, position: vec3f, uv: vec2f, normal: vec3f) -> Surface {
     // Measured here because the branches below are not uniform control flow.
     let px = max(length(dpdx(position)), length(dpdy(position))) + 1e-5;
@@ -433,7 +436,7 @@ fn evaluate_material(id: u32, seed: u32, position: vec3f, uv: vec2f, normal: vec
         case 6u: { return frosted(t); }
         case 7u: { return plain(mix(vec3f(0.62, 0.33, 0.20), vec3f(0.26, 0.15, 0.10), layer(t.q, 0.06, px)), 0.38, 0.95, normal); }
         case 8u: { return plain(vec3f(0.026, 0.025, 0.024) * (0.7 + 0.9 * layer(t.q, 0.2, px)), 0.62, 0.0, normal); }
-        case 9u: { return glow(vec3f(1.0, 0.72, 0.42), 80.0, normal); }
+        case 9u: { return glow(TUNGSTEN, 110.0, normal); }
         case 10u: { return galvanized(t, 0.9); }
         case 11u: { return painted(t, vec3f(0.40, 0.275, 0.085), 0.75); }
         case 12u, 14u: { return painted(t, vec3f(0.54, 0.53, 0.48), 0.10 + 0.35 * chance); }
@@ -444,7 +447,7 @@ fn evaluate_material(id: u32, seed: u32, position: vec3f, uv: vec2f, normal: vec
         case 18u: { return galvanized(t, 0.0); }
         case 19u: { return glow(vec3f(1.0, 0.045, 0.02), 1.6, normal); }
         case 20u: { return glow(vec3f(1.0, 0.42, 0.06), 0.5, normal); }
-        case 21u: { return glow(vec3f(0.050, 0.030, 0.014) * (0.5 + 0.7 * layer(t.q, 0.3, px)), 0.045, normal); }
+        case 21u: { return glow(0.05 * TUNGSTEN * (0.5 + 0.7 * layer(t.q, 0.3, px)), 0.045, normal); }
         case 22u: { return plain(vec3f(0.018, 0.022, 0.022), 0.07, 0.0, normal); }
         case 23u: { return stone(t); }
         case 24u: { return foliage(t); }
@@ -453,7 +456,7 @@ fn evaluate_material(id: u32, seed: u32, position: vec3f, uv: vec2f, normal: vec
         case 27u: { return dial(t); }
         case 28u: { return painted(t, mix(vec3f(0.150, 0.085, 0.058), vec3f(0.115, 0.080, 0.062), chance), 0.75); }
         case 29u: { return painted(t, vec3f(0.165, 0.092, 0.070), 0.90); }
-        case 30u: { return glow(vec3f(0.80, 0.58, 0.34), 2.0, normal); }
+        case 30u: { return glow(0.7 * TUNGSTEN, 4.0, normal); }
         default: { return plain(vec3f(0.5), 0.6, 0.0, normal); }
     }
 }

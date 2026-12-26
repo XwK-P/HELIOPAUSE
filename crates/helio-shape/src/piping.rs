@@ -162,7 +162,7 @@ fn boxes(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
         }
     }
     // Seen past the jet from both sides, so the fire itself lights it.
-    m.sign([-0.18, 6.52, FRONT + 0.34], TOWARD, &["ENGINE", "SN 001"], 0.125, MaterialId::WhitePaint.of(619), MaterialId::Rubber);
+    m.sign([-0.18, 6.08, FRONT + 0.34], TOWARD, &["ENGINE", "SN 001"], 0.125, MaterialId::WhitePaint.of(619), MaterialId::Rubber);
     m.sign([1.95, 7.95, FRONT + 0.30], TOWARD, &["LIQUID OXYGEN", "NO OIL"], 0.075, MaterialId::WhitePaint.of(620), MaterialId::RedPaint);
     m.sign([-1.55, 3.15, FRONT + 0.32], TOWARD, &["DANGER", "KEEP CLEAR"], 0.085, MaterialId::RedPaint.of(621), MaterialId::WhitePaint);
     m.sign([2.62, 4.52, FRONT + 0.30], TOWARD, &["440 V"], 0.08, MaterialId::SafetyPaint.of(622), MaterialId::Rubber);
