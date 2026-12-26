@@ -1,0 +1,50 @@
+//! Who may depend on whom (docs/tech/01, section 3). This file is the rule; `deps` applies it.
+
+/// Crates of the core, in order. A crate may depend only on those before it.
+pub const FOUNDATIONS: &[&str] = &[
+    "helio-math",
+    "helio-units",
+    "helio-time",
+    "helio-frames",
+    "helio-packets",
+    "helio-ephemeris",
+    "helio-terrain",
+    "helio-shape",
+    "helio-content",
+    "helio-data",
+];
+/// Physics crates may depend on foundations and never on each other.
+pub const PHYSICS: &[&str] = &[
+    "sim-orbit",
+    "sim-propulsion",
+    "sim-structure",
+    "sim-atmosphere",
+    "sim-control",
+    "sim-thermal",
+    "sim-life",
+    "sim-spaceweather",
+    "sim-surface",
+    "sim-failure",
+    "sim-industry",
+    "sim-deepspace",
+];
+pub const CAMPAIGN: &[&str] = &["helio-command", "helio-procedure", "helio-belief", "helio-world", "helio-view", "helio-seen", "helio-sched", "helio-core"];
+/// Around the core, in order. They see the whole core, except as `ONLY` says.
+pub const OUTSIDE: &[&str] = &["helio-content-load", "helio-save", "helio-tiles", "helio-driver"];
+pub const SHELL: &[&str] = &["helio-render", "helio-audio", "helio-ui"];
+/// Programs and tools connect the parts and hold no rules. Nothing may depend on them.
+pub const PROGRAMS: &[&str] = &["helio", "helio-game", "helio-shot", "xtask"];
+
+/// These see the foundations and exactly the crates named here.
+pub const ONLY: &[(&str, &[&str])] = &[
+    ("helio-render", &["helio-view", "helio-seen", "helio-tiles", "sim-orbit", "sim-atmosphere"]),
+    ("helio-audio", &["helio-view", "helio-seen", "helio-tiles", "sim-orbit", "sim-atmosphere"]),
+    ("helio-ui", &["helio-view", "helio-command", "helio-procedure"]),
+];
+/// These see everything their group allows but the crates named here.
+pub const NEVER: &[(&str, &[&str])] = &[("helio-tiles", &["helio-core"])];
+
+/// Other people's libraries the core may use. All of them give the same bits on every machine as we use them.
+pub const CORE_LIBRARIES: &[&str] = &["libm"];
+/// Crates of the core that must build without a standard library (docs/tech/02, RUN-15).
+pub const MAY_NEED_STD: &[&str] = &["sim-surface"];
