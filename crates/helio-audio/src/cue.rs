@@ -78,6 +78,8 @@ numbers! {
         power,
         /// Speed of the exhaust at the outside pressure, m/s.
         speed,
+        /// The speed that sets the roar's pitch, m/s. It stays up while the last of the roar fades.
+        pitch,
         diameter,
         /// 0 to 1, whether the flow has left the nozzle's wall.
         separated,
@@ -128,6 +130,30 @@ const ACOUSTIC_EFFICIENCY: f32 = 0.005;
 /// around it, m³ (PRP-M21, as in check_mission_static_firing.py).
 const BURNED_VOLUME: f32 = 15.5;
 
+/// Chamber over outside pressure below which the throat is no longer sonic (PRP-M23, "The last of the roar").
+const SONIC: f64 = 1.75;
+
+/// Sound power of an engine's jet, W, and the exhaust speed that sets the pitch, m/s.
+fn roar(engine: &EngineFx) -> (f32, f32) {
+    let plume = &engine.plume;
+    let over = (engine.chamber_pressure / plume.ambient_pressure).max(1.0);
+    // What a choked flow as weak as this one would need. It falls to zero with the flow, as PRP-M7's pressure does.
+    let made = over * (1.0 - over.powi(-8));
+    let speed = plume.expanded().speed;
+    // An engine without a pressure is one that somebody only described by its jet.
+    if made >= SONIC || engine.chamber_pressure <= 0.0 {
+        let speed = number(speed, 0.0, 6_000.0);
+        return (0.5 * ACOUSTIC_EFFICIENCY * number(plume.thrust, 0.0, 2.0e7) * speed, speed);
+    }
+    let g = plume.gamma;
+    let total = plume.exit_temperature * (1.0 + 0.5 * (g - 1.0) * plume.exit_mach * plume.exit_mach);
+    let heat = 2.0 * g / (g - 1.0) * plume.gas_constant * total;
+    let sonic = number((heat * (1.0 - SONIC.powf((1.0 - g) / g))).sqrt(), 0.0, 6_000.0);
+    // 30 dB per decade of pressure is its third power, and the flow already brings the first.
+    let left = (made / SONIC) as f32;
+    (0.5 * ACOUSTIC_EFFICIENCY * number(plume.mass_flow, 0.0, 1.0e5) * sonic * sonic * left * left, sonic)
+}
+
 /// After a longer gap than this, s, the sound catches up faster than the time went by.
 const LONGEST_FRAME: f64 = 0.25;
 
@@ -159,12 +185,12 @@ impl Cue {
     fn add_engine(&mut self, engine: &EngineFx) {
         let plume = &engine.plume;
         let thrust = number(plume.thrust, 0.0, 2.0e7);
-        let speed = number(plume.expanded().speed, 0.0, 6_000.0);
         let exit = number(plume.exit_radius, 0.0, 3.0);
         let left_wall = number(plume.separation_radius, 0.0, 3.0).min(exit);
-        let power = 0.5 * ACOUSTIC_EFFICIENCY * thrust * speed;
+        let (power, pitch) = roar(engine);
         if power > self.power {
-            self.speed = speed;
+            self.speed = number(plume.expanded().speed, 0.0, 6_000.0);
+            self.pitch = pitch;
             self.separated = ((1.0 - left_wall / exit.max(1.0e-3)) / 0.03).clamp(0.0, 1.0);
         }
         self.outflow += BURNED_VOLUME * number(plume.mass_flow, 0.0, 1.0e5);

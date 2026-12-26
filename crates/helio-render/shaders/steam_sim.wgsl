@@ -98,6 +98,9 @@ fn confinement(id: vec3u, size: vec3f) -> vec3f {
     return push * w.w / (1.0 + 0.02 * w.w);
 }
 
+// Whether the exhaust has come this far from the bucket since the engine started.
+fn arrived(past: f32) -> f32 { return smoothstep(steam.reach.x, 0.8 * steam.reach.x - 1.0, past); }
+
 struct Source { weight: f32, flow: vec4f }
 
 // The mixture of exhaust and flash-boiled water leaving the bucket along +x.
@@ -128,7 +131,7 @@ fn stream_push(p: vec3f, v: vec3f) -> vec3f {
     let along = past / STREAM;
     let q = vec2f(p.z, p.y - 1.0 - 0.06 * past) / (1.6 + 0.12 * past);
     let goal = JET_SPEED * sqrt(steam.level) * (1.0 - 0.5 * along);
-    return drawn + vec3f(max(goal - v.x, 0.0) * exp(-2.0 * dot(q, q)) * 4.0 * (1.0 - along), 0.0, 0.0);
+    return drawn + vec3f(max(goal - v.x, 0.0) * exp(-2.0 * dot(q, q)) * 4.0 * (1.0 - along) * arrived(past), 0.0, 0.0);
 }
 
 // How fast the air expands where steam heats it, 1/s.
@@ -155,13 +158,13 @@ fn boil(p: vec3f) -> vec4f {
     if steam.level <= 0.001 || steam.deluge <= 0.0 { return vec4f(0.0); }
     if p.x < 4.0 || p.x > 40.0 || p.y > 6.0 || abs(p.z) > 14.0 { return vec4f(0.0); }
     let bubble = noise3(vec3f(p * 0.8) + vec3f(0.0, -steam.time * 2.0, 0.0));
-    // Water in the trench flashes along its whole length.
+    // Water in the trench flashes along its whole length, once the exhaust is there.
     let q = vec2f(p.z / 3.2, (p.y - 1.0) / 2.0);
     let trench = exp(-dot(q, q)) * smoothstep(12.0, 20.0, p.x) * smoothstep(36.0, 24.0, p.x) * smoothstep(0.35, 0.7, bubble);
     let aside = p.z / 6.0;
     let spray = exp(-p.y * 2.2) * exp(-aside * aside) * smoothstep(4.0, 9.0, p.x) * smoothstep(40.0, 14.0, p.x)
         * smoothstep(0.42, 0.7, noise3(vec3f(p.xz * 0.35, steam.time * 0.5)));
-    let strength = min(steam.deluge, 1.2) * sqrt(steam.level);
+    let strength = min(steam.deluge, 1.2) * sqrt(steam.level) * arrived(p.x - steam.exit.x);
     return vec4f(0.0, trench * 14.0, 0.0, trench * 1.6 + spray * 0.05) * strength;
 }
 

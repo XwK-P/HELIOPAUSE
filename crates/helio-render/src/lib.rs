@@ -14,14 +14,15 @@ mod shaders;
 mod trace;
 mod view;
 
-use glam::{Mat4, Vec2, Vec3};
+use glam::{Mat4, Vec2, Vec3, Vec4};
 use helio_packets::Plume;
+use helio_render_plume::glow::black_body;
 use helio_seen::Seen;
 use helio_shape::{EngineShape, Mesh, StandLayout};
 use wgpu::*;
 
 pub use frame::Camera;
-use frame::{FrameUniform, halton, inverse, projection};
+use frame::{EmitterUniform, FrameUniform, halton, inverse, projection};
 use gpu::{Bind, Gpu};
 use passes::meter::Adaptation;
 use passes::plume::FIRE_DIAL;
@@ -192,9 +193,14 @@ impl Renderer {
     /// The commands recorded by the last `draw` must have been submitted.
     pub fn advance(&mut self, seen: &Seen, dt: f32) {
         self.passes.meter.collect();
-        self.passes.stamp(&self.gpu, |clock, encoder| clock.begin(encoder));
-        self.passes.steam.advance(&self.gpu, seen, dt);
-        self.passes.stamp(&self.gpu, |clock, encoder| clock.mark(encoder, "steam air"));
+        let mut clock = self.passes.profiler.as_mut();
+        if let Some(clock) = &mut clock {
+            clock.begin();
+        }
+        self.passes.steam.advance(&self.gpu, seen, dt, clock);
+        if let Some(clock) = &mut self.passes.profiler {
+            clock.mark("steam air");
+        }
         let f = &mut self.frame;
         f.time = seen.time.seconds() as f32;
         f.dt = dt;
@@ -206,6 +212,7 @@ impl Renderer {
         f.fire_dial = FIRE_DIAL * self.flicker.map_or(1.0, |flicker| flicker.mean(seen.time.seconds(), f64::from(dt))) as f32;
         f.igniter = engine.igniter as f32;
         f.lazy = (engine.lazy_flow / LAZY_FLOW).min(1.0) as f32;
+        f.lip_glow = glow_of_metal(engine.wall_temperature[1]);
         f.wind = Vec3::new(seen.air.wind[0] as f32, 0.0, seen.air.wind[1] as f32);
         self.light_up(seen);
         self.expose(dt);
@@ -220,10 +227,12 @@ impl Renderer {
         f.nozzle_radius = self.scene.engine.exit_radius as f32;
         f.impact = v3(layout.impact);
         f.bucket_exit = v3(layout.bucket_exit);
-        f.emitters = self.scene.emitters;
         f.emitter_count = if f.engine_level + f.lazy + f.igniter > 0.0 { f.emitters.len() as u32 } else { 0 };
-        let mut emitters = f.emitters;
+        let mut emitters = self.scene.emitters;
         self.passes.plume.light(f, f.engine_level, &mut emitters);
+        let light = |emitters: &[EmitterUniform]| emitters.iter().map(|e| e.intensity.element_sum()).sum::<f32>();
+        let (before, now) = (light(&f.emitters), light(&emitters));
+        f.kindled = if before.min(now) > 0.0 { (now / before).clamp(0.1, 10.0) } else { 1.0 };
         f.emitters = emitters;
         for (slot, lamp) in f.lamps.iter_mut().zip(&self.scene.lamps) {
             *slot = *lamp;
@@ -246,6 +255,7 @@ impl Renderer {
         };
         self.frame.exposure = shown / HEADROOM;
         self.frame.still_to_close = (goal / shown).min(1.0);
+        self.frame.parts_ahead = if self.reduced_flash { 1.0 } else { self.frame.still_to_close };
     }
 
     /// What light is multiplied by before the film curve, 1/(cd/m²).
@@ -296,6 +306,16 @@ impl Renderer {
         self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(f));
         self.gpu.queue.write_buffer(&self.mirror_buffer, 0, bytemuck::bytes_of(&mirrored(f)));
     }
+}
+
+/// How a solid at this temperature glows: its color, brightest channel 1, and that channel's strength in cd/m².
+fn glow_of_metal(kelvin: f64) -> Vec4 {
+    if kelvin < 800.0 {
+        return Vec4::ZERO;
+    }
+    let light = v3(black_body(kelvin));
+    let most = light.max_element();
+    (light / most).extend(most)
 }
 
 /// The same frame as seen from below the ground, at half size.

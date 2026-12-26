@@ -115,6 +115,14 @@ impl OnePole {
         self.a = 1.0 - (-TAU * hz / rate).exp();
     }
 
+    /// What `low` makes of a steady tone: the part in step with it, and the part a quarter turn ahead.
+    pub fn response(&self, hz: f32, rate: f32) -> [f32; 2] {
+        let kept = 1.0 - self.a;
+        let (sin, cos) = (TAU * hz / rate).sin_cos();
+        let [x, y] = [1.0 - kept * cos, kept * sin];
+        [x, -y].map(|part| self.a * part / (x * x + y * y))
+    }
+
     #[inline]
     pub fn low(&mut self, x: f32) -> f32 {
         self.value += self.a * (x - self.value);

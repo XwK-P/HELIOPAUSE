@@ -1,6 +1,7 @@
-// For people whom sudden light harms (game design, 8.7): brightness on the screen rises slowly and never
-// passes what it will be once the eye has settled. A coarse grid over the picture remembers how bright each cell was allowed to be. It limits the screen, not
-// the light: exposure, shadows and instruments stay the same.
+// For people whom sudden light harms (game design, 8.7): brightness on the screen rises slowly, still more slowly
+// after a fall, and never passes what it will be once the eye has settled. So a fire that flickers keeps the
+// brightness of its darker moments. A coarse grid over the picture remembers what each cell was allowed. It limits
+// the screen, not the light: exposure, shadows and instruments stay the same.
 //!include frame
 //!include fullscreen
 //!include tone
@@ -11,6 +12,11 @@
 
 // Fastest change that this pass makes, in display white per second. Tuned by judgment: the ignition takes over a second.
 const PACE: f32 = 0.35;
+// The pace after a fall of HOLD or more, until that fall is forgotten, which takes about a second. A swing of 5% then
+// comes back once a second at most (ART-10).
+const PACE_AFTER_FALL: f32 = 0.04;
+const HOLD: f32 = 0.025;
+const FORGET: f32 = 1.0;
 
 // Average and highest value on the screen in one cell, as a share of its white: now, and when the eye has settled.
 struct Cell { now: vec2f, settled: vec2f }
@@ -32,22 +38,25 @@ fn look(uv: vec2f) -> Cell {
     return cell;
 }
 
-// What was allowed, and the share of its light that the picture keeps.
+// What was allowed, the share of its light that the picture keeps, and how far the cell fell of late.
 @fragment
 fn limit_fs(in: Fullscreen) -> @location(0) vec4f {
     let cell = look(in.uv);
     // A cut to another camera is a new picture, not a flash.
-    if frame.prev_exposure <= 0.0 { return vec4f(cell.now, 1.0, 1.0); }
+    if frame.prev_exposure <= 0.0 { return vec4f(cell.now, 1.0, 0.0); }
     let was = frame.prev_view_proj * vec4f(view_ray(in.uv), 0.0);
     let uv = vec2f(was.x, -was.y) / max(was.w, 1e-6) * 0.5 + 0.5;
-    let last = textureSampleLevel(before, linear_clamp, uv, 0.0).xy;
+    let memory = textureSampleLevel(before, linear_clamp, uv, 0.0);
+    let last = memory.xy;
+    let fallen = memory.w * exp(-frame.dt / FORGET);
+    let pace = mix(PACE, PACE_AFTER_FALL, saturate(fallen / HOLD));
     // Light that the last frames still average makes the settled picture look too dark at first, so that is
     // approached at the same pace.
-    let allowed = min(cell.now, clamp(cell.settled, last - PACE * frame.dt, last + PACE * frame.dt));
+    let allowed = min(cell.now, clamp(cell.settled, last - PACE * frame.dt, last + pace * frame.dt));
     let share = allowed / max(cell.now, vec2f(1e-4));
-    return vec4f(allowed, pow(min(share.x, share.y), 2.2), 1.0);
+    return vec4f(allowed, pow(min(share.x, share.y), 2.2), fallen + max(last.x - allowed.x, 0.0));
 }
 
 // Lets everything through, and is ready for the choice to change.
 @fragment
-fn free_fs(in: Fullscreen) -> @location(0) vec4f { return vec4f(look(in.uv).now, 1.0, 1.0); }
+fn free_fs(in: Fullscreen) -> @location(0) vec4f { return vec4f(look(in.uv).now, 1.0, 0.0); }

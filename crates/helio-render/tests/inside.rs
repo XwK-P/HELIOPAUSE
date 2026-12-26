@@ -96,3 +96,25 @@ fn hot_air_bends_the_view_and_only_over_the_fire() {
     // The left edge looks past the stand, away from the trench.
     assert!(hot.iter().step_by(SIZE[0] as usize).all(|b| *b == 0.0));
 }
+
+/// PRP-M22: hot metal glows as a black body does. The camera sees nothing but the nozzle's lowest 8 cm.
+#[test]
+fn the_nozzles_lip_glows_as_hot_as_it_is() {
+    let Some(gpu) = gpu() else { return };
+    let (mut r, _) = card(&gpu);
+    let [x, y, z] = StandLayout::default().nozzle_exit;
+    let camera = Camera { position: DVec3::new(x + 2.4, y + 0.05, z + 1.8), target: DVec3::new(x, y + 0.05, z), fov: 1.5f32.to_radians() };
+    let mut luminance = |kelvin: f64| {
+        let mut seen = Seen { engines: vec![Default::default()], ..Default::default() };
+        seen.engines[0].wall_temperature = [kelvin; 2];
+        picture(&gpu, &mut r, &camera, &seen, FRAME);
+        let inside = r.inside();
+        let pixels = read_grid(&gpu, inside.lit);
+        let light = |p: &[f32; 4]| 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2];
+        pixels.iter().map(light).sum::<f32>() / pixels.len() as f32 * inside.candela
+    };
+    for (kelvin, expected) in [(790.0, 0.0f32), (1_000.0, 2.7), (1_200.0, 140.0)] {
+        let shown = luminance(kelvin);
+        assert!((shown - expected).abs() <= 0.1 * expected, "{shown:.2} cd/m² at {kelvin} K, and a black body has {expected}");
+    }
+}

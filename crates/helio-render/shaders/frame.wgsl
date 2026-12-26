@@ -6,6 +6,7 @@
 const PI: f32 = 3.14159265359;
 const MAX_EMITTERS: u32 = 10u;
 const MAX_LAMPS: u32 = 8u;
+const GLOW_STEPS: f32 = 17.0;    // the solids' image holds a glow of up to 2^17 cd/m², by its logarithm
 
 // A piece of burning exhaust that lights the scene.
 struct Emitter {
@@ -57,6 +58,9 @@ struct Frame {
     fire_dial: f32,              // light of the fire over what the simulation expects
     local_eye: f32,              // how far each part of the eye adapts by itself, 0 for a camera
     still_to_close: f32,         // exposure where the eye is heading over the one it has now, 1 at most
+    kindled: f32,                // light of the fire over what it was in the last picture
+    parts_ahead: f32,            // share of the light that the eye's parts already adapt to, 1 with reduced flash on
+    lip_glow: vec4f,             // color of the glow of the nozzle's hot lip, and its strength in cd/m²
     emitters: array<Emitter, 10>,
     lamps: array<Lamp, 8>,
 }

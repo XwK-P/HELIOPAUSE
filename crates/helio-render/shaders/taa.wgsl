@@ -88,7 +88,10 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     if steam.z > 0.5 { before = in.uv + steam.xy / steam.z; }
     let known = frame.prev_exposure > 0.0 && all(before > vec2f(0.0)) && all(before < vec2f(1.0));
     if !known { return vec4f(release(from_ycocg(now)), steam.z); }
-    let old = to_ycocg(squeeze(history_at(before) * (frame.exposure / frame.prev_exposure)));
+    // Nearly all light is the fire's. When that jumps, the last pictures are brought nearer to the new light and count
+    // for less, or a dark ring of the old one would stay around everything that stands before the sky.
+    let old = to_ycocg(squeeze(history_at(before) * (frame.exposure / frame.prev_exposure * clamp(frame.kindled, 0.5, 2.0))));
+    let jump = smoothstep(0.1, 1.0, abs(log2(frame.kindled)));
     let moved = length((before - in.uv) * frame.size);
     let moving = clamp(moved * 4.0, 0.0, 1.0);
     // Where a cloud's edge has come or gone since, the last frames show something else.
@@ -100,8 +103,8 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     // nothing so small.
     let offset = (old - mean) / max(spread * mix(STILL_RANGE, 1.6, moving), vec3f(2e-4 / SQUEEZE_FROM));
     let far = max(1.0, max(abs(offset.x), max(abs(offset.y), abs(offset.z))));
-    let trust = STILL_TRUST * (1.0 - moving) * (1.0 - smoothstep(0.0, 0.1, cloud));
+    let trust = STILL_TRUST * (1.0 - moving) * (1.0 - smoothstep(0.0, 0.1, cloud)) * (1.0 - jump);
     let kept = mix(mean + (old - mean) / far, old, trust);
-    let blend = mix(mix(0.07, 0.16, clamp(moved * 0.25, 0.0, 1.0)), 1.0, changed);
+    let blend = mix(max(mix(0.07, 0.16, clamp(moved * 0.25, 0.0, 1.0)), 0.8 * jump), 1.0, changed);
     return vec4f(max(release(from_ycocg(mix(kept, now, blend))), vec3f(0.0)), cloud);
 }

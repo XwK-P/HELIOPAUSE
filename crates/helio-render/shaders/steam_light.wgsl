@@ -104,7 +104,8 @@ fn settle(@builtin(global_invocation_id) id: vec3u) {
     if outside(id) { return; }
     let n = vec3u(steam.light_cells);
     let i = index(id, n);
-    spread[i].w = textureLoad(body, id, 0).x * SIMILAR;
+    // The sweeps go on from the last picture's light. Nearly all of it is the fire's, and follows that at once.
+    spread[i] = vec4f(spread[i].rgb * frame.kindled, textureLoad(body, id, 0).x * SIMILAR);
 }
 
 fn spreading(turned: f32) -> f32 { return 1.0 / (3.0 * max(turned, CLEAR)); }

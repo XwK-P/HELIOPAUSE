@@ -11,7 +11,8 @@ use crate::dsp::{from_db, smoothstep};
 pub struct Sent {
     /// Sound power before the deflector takes its part, W.
     pub power: f32,
-    /// Speed of the exhaust once it has reached the outside pressure, m/s.
+    /// Speed of the exhaust once it has reached the outside pressure, m/s. While the last of the roar fades,
+    /// the speed that it had when the throat was last sonic.
     pub speed: f32,
     /// Diameter of the flow where it leaves the nozzle, m.
     pub diameter: f32,
