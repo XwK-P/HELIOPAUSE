@@ -8,7 +8,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 publish = false
-license = "LicenseRef-Proprietary"
+license = "GPL-3.0-or-later"
 
 [workspace.dependencies]
 # Exact versions, adopted once 14 days old (docs/tech/07, section 9). Each has a page in docs/decisions/.

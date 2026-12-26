@@ -1,8 +1,8 @@
 # Testing, build and release
 
-HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone (our guess, not yet budgeted), a decision on how we may use their Mac, a spending limit (one budget until The Stand, then a monthly one), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented: for a single day during the first experiments (X-14), then regularly from the second gate.
+HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone (our guess, not yet budgeted), a spending limit (one budget until The Stand, then one for each milestone), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented: for a single day during the first experiments (X-14), then regularly from the second gate.
 
-Status: approved by Puyang, 2026-12-25. Changed on 2026-12-26, with the technical director's agreement, because separate GitHub identities turned out to be impossible (X-11): sections 1, 7 and 10, TST-01 and TST-11. Changed again on the same day when the test rules were built: what may travel with a protected path, what is protected, and the form of the register (sections 1 and 8, TST-01).
+Status: approved by Puyang, 2026-12-25. Changed on 2026-12-26, with the technical director's agreement, because separate GitHub identities turned out to be impossible (X-11): sections 1, 7 and 10, TST-01 and TST-11. Changed again that day because Puyang made the repository public: sections 6, 7, 8 and 10, TST-11. And again when the test rules were built: what may travel with a protected path, what is protected, and the form of the register (sections 1 and 8, TST-01).
 
 ## 1. Checks come from outside the code
 
@@ -164,7 +164,7 @@ Frame time, stutter, Metal, driver faults and beauty need section 6. **Depends o
 
 **Frame-time gate.** A benchmark mode in `helio-game` replays recorded flights. From Orbit and return, a gate or release is blocked if it misses a budget in [08](08-platforms-and-performance.md) on a rented or bought gaming PC (PLT-05). Until then we gate on counts: draw calls, tiles, bytes uploaded, pipelines created, core work. The first public build needs a PC that is always the same one. From then on a release is also blocked if its median of three runs is slower than the last release by over three times that PC's measured spread.
 
-**Puyang's Mac.** By default Puyang opens the nightly build, runs the benchmark with one button and sends back the result. Registering the Mac as a build machine is optional and off. Untrusted code can take over such machines ([GitHub](https://raw.githubusercontent.com/github/docs/main/content/actions/reference/security/secure-use.md)), so it would need a separate account without administrator rights or personal files, merged code only, no signing keys, and an off switch.
+**Puyang's Mac.** By default Puyang opens the nightly build, runs the benchmark with one button and sends back the result. The Mac is connected so that a thread can build and measure merged code or our own branches there, never a stranger's. We don't register it with GitHub as a build machine: the repository is public, and untrusted code can take over such machines ([GitHub](https://raw.githubusercontent.com/github/docs/main/content/actions/reference/security/secure-use.md)).
 
 **Signing.** macOS blocks downloaded apps that Apple has not scanned, or notarized, [until the user overrides it](https://support.apple.com/en-us/102445). So nightly builds are notarized and signed with their own certificate ([Apple allows five](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/)), usable only by the job on `main`. The release certificate stays with Puyang and never goes on GitHub, because all our threads work through Puyang's account and could create a release tag themselves.
 
@@ -172,9 +172,11 @@ Frame time, stutter, Metal, driver faults and beauty need section 6. **Depends o
 
 ## 7. Build servers and cost
 
-**Decision.** GitHub Actions, private repository, on Puyang's personal account with the Pro plan (about $4 a month), which can make checks required before a merge. **Rejected.** The Team plan now: it needs an organization, its path rules give nothing while we are one user, and its 4-core and graphics machines aren't needed until The Seat. We price it then, against a rented graphics machine that we connect ourselves. Also GitHub's merge queue, which on private repositories needs the Enterprise plan.
+**Decision.** GitHub Actions on a public repository, on Puyang's personal account with the free plan. Puyang decided on 2026-12-26 that the game is open source. On a public repository GitHub's standard machines are [free and unlimited](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), and the free plan can [make checks required](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) before a merge. **Rejected.** A paid plan: its larger machines cost money on public repositories too, and its path rules give nothing while we are one user. GitHub's merge queue needs an organization, and is then free for public repositories. `ground/merge-job` compares moving there with writing our own ([production plan](../production/work-packages.md)).
 
-**Smaller machines.** Pro has only 2-core machines, with 8 GB of memory and 14 GB of disk. They cost half as much a minute as the 4-core ones below, so the totals barely change. To keep merges quick, the rungs are split over machines that run side by side and share the prebuilt libraries. Whether a Bevy build fits on one is the first thing `ground/merge-job` tries ([production plan](../production/work-packages.md)).
+**The machines** have 4 cores, 16 GB of memory and 14 GB of disk (Linux, Windows and ARM), or 3 cores and 7 GB (Mac). Whether a Bevy build fits on one is the first thing `ground/merge-job` tries. The checks are split over machines that run side by side and share the prebuilt libraries.
+
+**Strangers' code.** A pull request from outside runs only on GitHub's machines, only after one of us has read it and approved the run, and without secrets. A repository setting must ask for that approval for every outside contributor. Only the guard uses `pull_request_target`: it reads the list of changed files, never fetches or runs the change, and its token can only read. A batch of the merge job may hold a stranger's change too, so its test jobs also get no secrets and a token that can only read. A last job, which runs no code from the batch, moves `main`. A machine of ours is never registered with GitHub (section 6).
 
 **Our merge job** handles one batch at a time:
 
@@ -182,33 +184,23 @@ Frame time, stutter, Metal, driver faults and beauty need section 6. **Depends o
 2. If all pass, move `main` to exactly the tested state.
 3. If any fails, split the batch and test each half on the newest `main`. A change that fails alone goes back to its author.
 
-Prices are GitHub's on 2026-12-25. Minutes are our estimates, builds included. A **lane** is a set of jobs started together.
+Minutes are our estimates, builds included. A **lane** is a set of jobs started together.
 
-| Lane | Billed minutes | Cost |
-|---|---|---|
-| Check, per change | Linux 4-core: build 4, rungs 1 to 3: 1 + 3 + 4 = 12 × $0.012 | $0.144 |
-| Merge: tests | Linux 4-core: build 4, rungs 1, 2, 3, 5, 6: 1 + 3 + 6 + 2 + 4 = 20 × $0.012 | $0.240 |
-| Merge: repeatability | Linux 12 × $0.012; ARM 8 × $0.008; Windows 15 × $0.022 | $0.538 |
-| Merge: shell | Linux 4-core: build 4, views 10, other checks 4 = 18 × $0.012 | $0.216 |
-| **One merge run** | Longest job 20 | **$0.994** |
-| Nightly, The Stand | Linux 4-core 60 × $0.012; macOS 20 × $0.062; Windows 20 × $0.022 | $2.40 |
-| Nightly, full | Linux 8-core 60 × $0.022, 4-core 250 × $0.012; macOS 40 × $0.062; Windows 40 × $0.022; Tesla T4 20 × $0.052 | $8.72 |
-| Weekly | Campaign 300 × $0.012; mutation testing 300 × $0.022 | $10.20 |
-| Release candidate | macOS, Windows, Linux, 60 each | $5.76 |
-
-| Per month | The Stand: 300 changes, 2 per batch, no Windows in merges | Full pipeline: 900 changes, 4 per batch |
-|---|---|---|
-| Check, twice per change | 600 × $0.144 = $86 | 1,800 × $0.144 = $259 |
-| Merge, if 1 change in 20 fails (our guess) | 179 runs × $0.664 = $119 | 396 runs × $0.994 = $394 |
-| Nightly, 30 | $72 | $262 |
-| Weekly; two candidates | | $41 + $12 |
-| Storage | $1 | $6 |
-| One seat, less $18 included use | −$14 | −$14 |
-| **Total** | **about $260** | **about $960** |
+| Lane | Machine minutes |
+|---|---|
+| Check, per change | Linux 12: build 4, rungs 1 to 3: 1 + 3 + 4 |
+| Merge: tests | Linux 20: build 4, rungs 1, 2, 3, 5, 6: 1 + 3 + 6 + 2 + 4 |
+| Merge: repeatability | Linux 12, ARM 8, Windows 15 |
+| Merge: shell | Linux 18: build 4, views 10, other checks 4 |
+| **One merge run** | Longest job 20 |
+| Nightly, The Stand | Linux 60, macOS 20, Windows 20 |
+| Nightly, full | Linux 370, macOS 40, Windows 40, and 20 on a rented machine with a graphics card |
+| Weekly | Campaign 300, mutation testing 600 in several jobs |
+| Release candidate | macOS, Windows, Linux, 60 each |
 
 The weekly campaign is the reference playthrough of section 10 once that exists. In 300 minutes on four cores we expect about 1,200 powered flights at our goal cost per vehicle ([02](02-simulation-runtime.md), section 15), or a century of 100 coasting craft in about 200 minutes, so the playthrough must keep a modest fleet.
 
-The real figure could be half or double, and excludes the AI models' own cost. The limit until The Stand is judged is in the [production plan](../production/production-plan.md#9-money). From Orbit and return we propose $1,500 a month. The Seat and The Handover fall between the two columns. With 300 changes, Windows in merges and the full nightly run they could cost up to about $515, so we ask Puyang again before The Seat. Rented gaming PCs, and graphics machines for X-01, are not in this table. Reaching it stops merges, so a warning comes at 75%.
+**Cost.** Nothing, except the graphics machine (about $31 a month at GitHub's price of $0.052 a minute on 2026-12-25) and perhaps a few dollars of storage. GitHub's page doesn't say whether storage is free for public repositories, so we plan with the free plan's 500 MB of build results and 10 GB of cache. On a private repository the same work would cost about $260 a month at The Stand and $960 with the full pipeline. Rented gaming PCs are not included. The limits are in the [production plan](../production/production-plan.md#9-money).
 
 ## 8. Repository, storage and build times
 
@@ -225,7 +217,7 @@ xtask/         "verify", "verify --fast", "conform", "register --write" and "fet
 .cargo/        settings of Cargo, such as the 14 days before a library is adopted (section 9)
 ```
 
-- **Large files.** GitHub refuses files over 100 MiB in ordinary Git, and [DE440](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/) is 114 MB. `xtask fetch` downloads oracles and corpus files by checksum, from where they were published or from attachments to our releases, whose total size is unlimited. Images use Git's large-file storage (250 GiB included). Corpus saves are at most 5 MB (our limit), except one century-long campaign.
+- **Large files.** GitHub refuses files over 100 MiB in ordinary Git, and [DE440](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/) is 114 MB. `xtask fetch` downloads oracles and corpus files by checksum, from where they were published or from attachments to our releases, whose total size is unlimited. Those attachments are public like the rest. Approved images are ordinary Git files of our small test size. We don't use Git's large-file storage: the free plan includes 10 GiB of downloads a month, everyone's copies count, and at the limit [it is switched off until the next month](https://docs.github.com/en/billing/concepts/product-billing/git-lfs). Corpus saves are at most 5 MB (our limit), except one century-long campaign.
 - **Compiled libraries.** A first build of Bevy 0.20.1 took 46 processor-minutes and 1.9 GB here; a one-file change took 6 s. So a nightly job builds one archive per compiler, lock file, options and platform, unpacked at the same path everywhere, for lanes and authors to fetch. A change of library or compiler builds from nothing and is exempt from the 12-minute check.
 - **Targets.** `verify --fast` (rung 1, samples of 2 and 3) in 2 minutes, a physics edit to a result in 20 s, a shell edit to a running program in 30 s. Development builds link Bevy dynamically; untried on Windows.
 
@@ -250,7 +242,7 @@ xtask/         "verify", "verify --fast", "conform", "register --write" and "fet
 - **Who ships.** Puyang signs a release, after rungs 8 to 10 pass and the release's scenario list completes headlessly. The test author writes its Procedures, judged by published flight figures. For the first slice the list is the three gates and the 120 AU probe; from the first public build it is the whole game, static fire to the heliopause crossing, through the commands a player uses ([game design](../design/game-design-document.md) 10.1).
 - **Reference bookmarks.** That playthrough also writes the starting points for later eras that each release ships (game design 6.9), about 55 MB each. It is made again for every release, so a shipped bookmark never needs converting. A physics change that breaks its Procedures must repair them.
 - **From the first public build.** Release branches take fixes only. Steam's `nightly` and `candidate` branches need passwords; `previous` keeps the last release.
-- **After release.** Crash reports (04) join the corpus with their fix. If campaigns are lost, our target is the previous build back in 24 hours and a fix in 3 days. Usage data is opt-in and holds no names, account ids, paths or typed text.
+- **After release.** A crash report (04) joins the corpus with its fix only if the player agreed to publish it, because the corpus is public. Otherwise we rebuild the fault as a test of our own. If campaigns are lost, our target is the previous build back in 24 hours and a fix in 3 days. Usage data is opt-in and holds no names, account ids, paths or typed text.
 
 ## Acceptance checks
 
@@ -266,7 +258,7 @@ xtask/         "verify", "verify --fast", "conform", "register --write" and "fet
 | TST-08 | Drawing the view list twice with the same machine image and instruction level gives identical pixels. |
 | TST-09 | Blacking out 4 × 4 lit pixels of a craft exceeds the image limit; redrawing the unchanged scene doesn't. |
 | TST-10 | A case that a number was tuned to, listed as evidence for that model, fails the build. |
-| TST-11 | With libraries ready, `verify --fast` takes at most 2 minutes on a thread's own 4-core cloud machine, and 95 of the last 100 batches that passed first time took under 30 minutes on GitHub's 2-core machines. |
+| TST-11 | With libraries ready, `verify --fast` takes at most 2 minutes on a thread's own 4-core cloud machine, and 95 of the last 100 batches that passed first time took under 30 minutes on GitHub's free machines. |
 | TST-12 | A library with a disallowed license, a known vulnerability or no decision record fails the build. |
 | TST-13 | No job from an unmerged change can run on a machine we registered ourselves. |
 | TST-14 | A failing "passing" id blocks a merge, a failing "target" doesn't, and a target that passes becomes "passing". |
@@ -280,8 +272,7 @@ xtask/         "verify", "verify --fast", "conform", "register --write" and "fet
 
 | Question | Who decides |
 |---|---|
-| Are the Pro plan, the spending limits, the Apple membership and a bought or rented Windows PC acceptable? | Puyang |
-| May Puyang's Mac be used, and in which of the two ways? | Puyang |
+| Is a bought or rented Windows PC acceptable from The Seat on? | Puyang |
 | Do hashes match on real Apple silicon and Windows? | [First experiments](09-risks-and-first-experiments.md) |
 | Are pinned pictures identical on two processor models, and how long does a real view take? | First experiments |
 | Does the data collection meet privacy law where we sell? | Puyang, with a lawyer |
