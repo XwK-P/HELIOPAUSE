@@ -31,28 +31,28 @@ The art direction chose these on 2026-12-26 from eighteen candidates. The thread
 
 ### Recordings
 
-The game plays no recorded rocket. Its engine sound is computed from the engine (scene sheet, 5.1), and these three recordings are for the ear to judge by, as the photographs are for the eye. Puyang hears the take beside them.
+The game plays no recorded rocket. Its engine sound is computed from the engine (scene sheet, 5.1), and these three recordings are for the ear to judge by, as the photographs are for the eye. Puyang hears the take beside them. They are numbered H1 to H3, for heard, because S1 to S3 are the scene's stills.
 
 | | What it is | Record | Passages to hear |
 |---|---|---|---|
-| S1 | A 14-inch hybrid rocket motor, solid fuel with gaseous oxygen, fired on an open stand at Marshall Space Flight Center. A 16-second clip that holds one firing of about 6 seconds | NASA PSI_Test-ID_28, dated 2025-04-28, credit NASA: https://images.nasa.gov/details/PSI_Test-ID_28 | The firing, 0:00 to 0:10 |
-| S2 | RS-25 engine No. 2063, liquid oxygen and liquid hydrogen, fired on the Fred Haise Test Stand at Stennis Space Center. 5 min 28 s, about five minutes of it burning | NASA SSC_2026-01-22_RS-25_Engine_Test, dated 2026-01-22, no photographer named: https://images.nasa.gov/details/SSC_2026-01-22_RS-25_Engine_Test | The start, 0:05 to 0:45. The shutdown, 4:58 to 5:28 |
-| S3 | The launch of Artemis II from Launch Complex 39B at Kennedy Space Center, heard by a microphone the record calls South Beach. 14 min 44 s, sound only. The library's original is one channel at 192 kHz | NASA KSC-20260401-AU-LMM01-0001-Artemis_II_Live_Launch_Coverage_South_Beach, dated 2026-04-01, credit NASA/Lorne Mathre: https://images.nasa.gov/details/KSC-20260401-AU-LMM01-0001-Artemis_II_Live_Launch_Coverage_South_Beach | The arrival, 7:50 to 8:50. The fade, 9:56 to 10:36 |
+| H1 | A 14-inch hybrid rocket motor, solid fuel with gaseous oxygen, fired on an open stand at Marshall Space Flight Center. A 16-second clip that holds one firing of about 6 seconds | NASA PSI_Test-ID_28, dated 2025-04-28, credit NASA: https://images.nasa.gov/details/PSI_Test-ID_28 | The firing, 0:00 to 0:10 |
+| H2 | RS-25 engine No. 2063, liquid oxygen and liquid hydrogen, fired on the Fred Haise Test Stand at Stennis Space Center. 5 min 28 s, about five minutes of it burning | NASA SSC_2026-01-22_RS-25_Engine_Test, dated 2026-01-22, no photographer named: https://images.nasa.gov/details/SSC_2026-01-22_RS-25_Engine_Test | The start, 0:05 to 0:45. The shutdown, 4:58 to 5:28 |
+| H3 | The launch of Artemis II from Launch Complex 39B at Kennedy Space Center, heard by a microphone the record calls South Beach. 14 min 44 s, sound only. The library's original is one channel at 192 kHz | NASA KSC-20260401-AU-LMM01-0001-Artemis_II_Live_Launch_Coverage_South_Beach, dated 2026-04-01, credit NASA/Lorne Mathre: https://images.nasa.gov/details/KSC-20260401-AU-LMM01-0001-Artemis_II_Live_Launch_Coverage_South_Beach | The arrival, 7:50 to 8:50. The fade, 9:56 to 10:36 |
 
-All three come from the NASA Image and Video Library, and none names an outside rights holder. The record of S3 is marked "PAO Approved For Release". NASA's media guidelines cover audio and video in the same words as images.
+All three come from the NASA Image and Video Library, and none names an outside rights holder. The record of H3 is marked "PAO Approved For Release". NASA's media guidelines cover audio and video in the same words as images.
 
 **The cuts are not kept in this repository.** Nobody has listened to them yet, so nobody can say that no voice or music lies under the engine. The five listening copies are in the project's shared files, at `/mnt/project-files/direction/reference/night-engine-firing/sound/`, and anyone can cut them again from the records with the time codes above.
 
 What each one is for:
 
-| | S1, a small motor close by | S2, an engine on a test stand | S3, a launch from far away |
+| | H1, a small motor close by | H2, an engine on a test stand | H3, a launch from far away |
 |---|---|---|---|
 | Hear in it | How hard a small motor starts and stops, and how much of its sound sits between 250 Hz and 4 kHz | A running engine that is restless and has no musical pitch. A start and a stop that happen in steps | Great power from far off: nothing at all, then a roar that is low and dull because the air has taken its highs |
 | Do not take from it | A start with no valves, pumps or stutter. The absence of crackle | Its pitch and size (hydrogen, about twenty times our thrust), its slow start, its missing low end | The slow swell and the long fade of a rocket that climbs away. The depth of a vehicle hundreds of times as powerful. The harshness of its loudest minutes, which is partly the recorder overloading |
 
 What was measured, on the library's web copies. Levels are in dB relative to full scale, because no copy is calibrated.
 
-| | S1 | S2 | S3 |
+| | H1 | H2 | H3 |
 |---|---|---|---|
 | Start | 20 dB above the background within 0.1 s, full level within half a second | Sound begins at 0:11. A first level by 0:17, held to 0:23, and the running level by 0:25 | Background until 8:00.7. Then 10 dB up in 0.8 s, 20 dB up in 6 s, and full level, 37 dB over the background, after 15 s |
 | Running | 5.5 s. The level holds within 1.5 dB either way | 4 min 45 s. The level wanders about 4 dB either way from one half second to the next | About a minute at full level |
@@ -69,8 +69,8 @@ The art and audio direction chose these on 2026-12-26 from nine recordings it fe
 
 **What the set cannot show.**
 
-- **Crackle.** No recording in the set shows it in a way that can be trusted. The scene asks for hard crackle at position A and at position C (skewness 9.6 and 8.5). S1 and S2 measure as not crackling, and their web copies may have lost what they had. S3 overloads exactly where it would crackle. So did every other launch recording we measured: six microphones at three launches all sit at full scale through the loud part. Crackle must never be made by distortion (scene sheet, 5.2), so an overloaded recording is the wrong teacher. The written evidence in the scene sheet and check AUD-04 govern, and a clean recording is still wanted.
-- **Our engine.** None is an alcohol and oxygen engine of 93 kN. S1 is smaller and S2 and S3 are far larger, so none of them gives the pitch.
+- **Crackle.** No recording in the set shows it in a way that can be trusted. The scene asks for hard crackle at position A and at position C (skewness 9.6 and 8.5). H1 and H2 measure as not crackling, and their web copies may have lost what they had. H3 overloads exactly where it would crackle. So did every other launch recording we measured: six microphones at three launches all sit at full scale through the loud part. Crackle must never be made by distortion (scene sheet, 5.2), so an overloaded recording is the wrong teacher. The written evidence in the scene sheet and check AUD-04 govern, and a clean recording is still wanted.
+- **Our engine.** None is an alcohol and oxygen engine of 93 kN. H1 is smaller and H2 and H3 are far larger, so none of them gives the pitch.
 - **The bunker.** No recording was made behind 0.46 m of concrete.
 - **Loudness.** None is calibrated. Loudness is judged by the scene sheet, 5.4.
 - **A listener.** They were chosen from the records and from measurement, by an agent that cannot hear. Puyang's first listen is also the check that each is what its record says. If one holds a voice or music, the direction replaces it.
@@ -79,8 +79,8 @@ Also measured, and kept as study material:
 
 | What it is good for | Record |
 |---|---|
-| The same launch as S3 from a microphone on the causeway. If the two files start together, as their equal length suggests, the sound arrives 21 s later there, so about 7 km farther off. Duller still, and overloaded harder | NASA KSC-20260401-AU-LMM01-0001-Artemis_II_Live_Launch_Coverage_Causeway: https://images.nasa.gov/details/KSC-20260401-AU-LMM01-0001-Artemis_II_Live_Launch_Coverage_Causeway |
-| A full 500-second firing on the same stand as S2, with 97 s of the stand's own noise before the engine starts | NASA SSC_2025-06-20_RS-25_Engine_Test: https://images.nasa.gov/details/SSC_2025-06-20_RS-25_Engine_Test |
+| The same launch as H3 from a microphone on the causeway. If the two files start together, as their equal length suggests, the sound arrives 21 s later there, so about 7 km farther off. Duller still, and overloaded harder | NASA KSC-20260401-AU-LMM01-0001-Artemis_II_Live_Launch_Coverage_Causeway: https://images.nasa.gov/details/KSC-20260401-AU-LMM01-0001-Artemis_II_Live_Launch_Coverage_Causeway |
+| A full 500-second firing on the same stand as H2, with 97 s of the stand's own noise before the engine starts | NASA SSC_2025-06-20_RS-25_Engine_Test: https://images.nasa.gov/details/SSC_2025-06-20_RS-25_Engine_Test |
 
 ### Photographs kept as study material
 

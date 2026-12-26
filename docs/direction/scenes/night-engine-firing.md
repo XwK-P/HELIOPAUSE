@@ -45,15 +45,15 @@ The nearest real engine of this class burned 95% alcohol. The game's engine is i
 
 ## 3. The three reference photographs
 
-X-01 asks for three photographs of real engine tests, chosen before work starts by someone who is not building the scene. The art direction chose these three, and the build thread's own search arrived at the same three. They are NASA photographs. The library records name no photographer and no outside rights holder, so they are United States government works, free to reuse with credit to NASA and without implying NASA's endorsement. Files, sources and rights are in [`../reference/README.md`](../reference/README.md).
+X-01 asks for three photographs of real engine tests, chosen before work starts by someone who is not building the scene. The art direction chose these three, and the build thread's own search arrived at the same three. They are NASA photographs. The library records name no photographer and no outside rights holder, and NASA's media guidelines allow them to be shown for information with NASA credited and no endorsement implied. They are shown in this document and used nowhere else: not in the game, and not in a trailer or on a store page. Files, sources and terms are in [`../reference/README.md`](../reference/README.md).
 
 | | Photograph | It is the reference for | Do not take from it |
 |---|---|---|---|
 | R1 | ![R1](../reference/night-engine-firing/r1-beads-marshall-1990.jpg) A 40,000 lbf engine fired at dusk, Marshall Space Flight Center, 1990 (NASA 9018491) | **The jet.** A chain of bright shock nodes in a narrow, see-through jet. Each node is dimmer and softer than the last. The stand's posts show through the gas between nodes. Low spray under the jet, and one streaky reflection on wet ground | The green tint, which is partly film. The count of nodes, which comes from our own flow (section 4.2) |
-| R2 | ![R2](../reference/night-engine-firing/r2-key-light-marshall-1997.jpg) A kerosene engine at night from close by, Marshall, 1997 (NASA 9705978) | **The flame as the key light.** Steel that faces the fire is warm and bright, steel that faces away is black, and there is almost no fill. Light falls off fast. Soft-edged shadows point away from the fire. Wet concrete carries a dull warm sheen. Small lamps stay visible as separate cool points | The flame itself. Kerosene burns opaque and creamy with soot, and by the simulation's figures gives some 360 times our light. Ours is dimmer, cleaner and see-through |
+| R2 | ![R2](../reference/night-engine-firing/r2-key-light-marshall-1997.jpg) A kerosene engine at night from close by, Marshall, 1997 (NASA 9705978) | **The flame as the key light.** Steel that faces the fire is warm and bright, steel that faces away is black, and there is almost no fill. Light falls off fast. Soft-edged shadows point away from the fire. Wet concrete carries a dull warm sheen. Small lamps stay visible as separate cool points | The flame itself. Kerosene burns opaque and creamy with soot, and by the simulation's figures gives some 310 times our light. Ours is dimmer, cleaner and see-through |
 | R3 | ![R3](../reference/night-engine-firing/r3-lantern-stennis-2015.jpg) A hydrogen engine at night seen across water, Stennis Space Center, 2015 (NASA SSC-2015-00064) | **The distant view.** A small clipped source at the foot of the stand and a cloud many times larger than the stand, lit from inside, bright near the fire and falling to dark gray on its far side. The stand's own lamps as tiny points. Most of the frame is dark | The strong yellow, which comes largely from a long exposure and sodium lamps. How far the light reaches: in ours the bright part of the cloud is its inner twenty to forty meters |
 
-Six more photographs in the same folder are study material and not part of the test.
+Four more photographs are listed in the reference list as study material and are not part of the test. The thread building the scene keeps six runners-up of its own in the project's shared files.
 
 **None of the three is an alcohol engine.** We found no color night photograph of an alcohol and oxygen engine with clear reuse terms. The photographs therefore set the photographic qualities: how a plume exposes, how it lights its cloud and its stand, how much of a night frame stays dark. The color, clarity and brightness of our flame come from the simulation and from the evidence in section 4.3.
 
@@ -131,7 +131,7 @@ The gas crosses the free jet in about 2 milliseconds. In one frame at 60 frames 
 
 - **Must.** The supersonic core looks still: a steady blade of light with steady spots. Fine streaks along the flow are right. Any texture that visibly scrolls is wrong at every speed.
 - **Must.** Visible motion belongs to the slow parts: the ragged edge of the burning layer, the cloud, the spray, the leftover flame.
-- **Must.** The whole plume does not pulse. The simulation gives its light a flicker of 12%, but nearly all of it is faster than 300 times a second. Only 2% is slow enough to see. The light on the stand and cloud comes from the same field as the visible flame, so the two stay in step frame by frame.
+- **Must.** The whole plume does not pulse. The simulation gives its light a flicker of 12%, but most of it is at 300 to 800 times a second. Only 2% is slower than 25 times a second, which is slow enough to see. The light on the stand and cloud comes from the same field as the visible flame, so the two stay in step frame by frame.
 - **Must.** A frame shows the average light over the time it stands for. Flicker faster than the frame rate is averaged and never sampled, or it would beat against the display as a slow false flicker.
 - Every start and every shutdown passes through a stutter between 100 and 230 times a second, which the simulation calls chug. It is heard (section 5.2). It makes the bright spots swing in and out along the jet by about 6% and hardly changes the total light. That is too fast to see and, by the rule above, is never shown as flashing.
 
@@ -142,7 +142,7 @@ The gas crosses the free jet in about 2 milliseconds. In one frame at 60 frames 
 - **Must.** Near the source it has crisp, lumpy billows. Higher and farther it becomes soft and thins away where it has mixed with enough air. It drifts with the scene's wind.
 - **Must.** After the last flow the cloud is no longer fed. The last of it rises as one slow puff, about 34 m in the first 5 seconds, lit for a few seconds more by the leftover flame.
 - **Should.** Before the firing the deflector water runs for 5 seconds as spray, lit by the lamps.
-- **Should.** Cold white vapor sinks from the oxygen vent and pools low until the vent closes 3 seconds before the command. Frost whitens the bare oxygen lines, growing a millimeter or two an hour, and falls in plates in the first second of the engine's vibration. A historical account calls the vent plume the sign that the tanks are full.
+- **Should.** Cold white vapor sinks from the oxygen vent and pools low until the vent closes 3 seconds before the command. Frost whitens the bare oxygen lines, growing a millimeter or two an hour, and falls in plates in the first two seconds of the engine's vibration. A historical account calls the vent plume the sign that the tanks are full.
 - **Should.** Dust and grit lift where the outflow meets dry ground beyond the wet concrete.
 - **Must not** repeat visibly, sit still like a painted card, or pop when the camera moves.
 
@@ -301,15 +301,15 @@ The tone is the game's: earnest, dry, no exclamation marks (GDD 9.2). The speake
 
 ### 5.6 The three reference recordings
 
-The ear needs real things to judge by, as the eye has section 3. The recordings are listed with their records, time codes, measurements and terms in [the reference list](../reference/README.md#recordings). They are heard beside the take and nowhere else: the game plays no recorded rocket and samples nothing from them (5.1, rule 2).
+The ear needs real things to judge by, as the eye has section 3. The recordings are listed with their records, time codes, measurements and terms in [the reference list](../reference/README.md#recordings). They are numbered H1 to H3, for heard, so that they are not confused with the stills S1 to S3. They are heard beside the take and nowhere else: the game plays no recorded rocket and samples nothing from them (5.1, rule 2).
 
 | | What it is | What to hear in it | What not to take from it |
 |---|---|---|---|
-| S1 | A small hybrid motor fired on an open stand for six seconds, recorded close | How hard a small motor starts and stops: full level within half a second, gone within a second and a half. A broad sound with real energy from 250 Hz to 4 kHz, the range that has to carry power on small speakers | Its start has no valves, pumps or stutter, and ours has all three. It does not crackle |
-| S2 | A large liquid engine with pumps, running for five minutes on a test stand | That a running engine is restless and has no musical pitch: its level wanders about 4 dB from one second to the next. That starting and stopping happen in steps and not at a switch | Its pitch and its size: it burns hydrogen and has about twenty times our thrust. Its timing: it takes six seconds to reach its first level, and ours is at full pressure in two. The published copy has lost its low end |
-| S3 | A Moon rocket's launch heard from kilometers away | What position C should be like in two ways: nothing at all, and then a roar that is low and dull because the air has taken its highs | The slow swell and the long fade, which belong to a rocket climbing away. Ours arrives all at once, 2.9 s late, and ends 3.2 s after cutoff. Its depth, which belongs to a vehicle hundreds of times as powerful. Its harshness: the recorder overloads for more than two minutes |
+| H1 | A small hybrid motor fired on an open stand for six seconds, recorded close | How hard a small motor starts and stops: full level within half a second, gone within a second and a half. A broad sound with real energy from 250 Hz to 4 kHz, the range that has to carry power on small speakers | Its start has no valves, pumps or stutter, and ours has all three. It does not crackle |
+| H2 | A large liquid engine with pumps, running for five minutes on a test stand | That a running engine is restless and has no musical pitch: its level wanders about 4 dB either way from one half second to the next. That starting and stopping happen in steps and not at a switch | Its pitch and its size: it burns hydrogen and has about twenty times our thrust. Its timing: it takes six seconds to reach its first level, and ours is at full pressure in two. The published copy has lost its low end |
+| H3 | A Moon rocket's launch heard from kilometers away | What position C should be like in two ways: nothing at all, and then a roar that is low and dull because the air has taken its highs | The slow swell and the long fade, which belong to a rocket climbing away. Ours arrives all at once, 2.9 s late, and ends 3.2 s after cutoff. Its depth, which belongs to a vehicle hundreds of times as powerful. Its harshness: the recorder overloads for more than two minutes |
 
-**What the set cannot show.** Crackle, above all. S1 and S2 do not crackle in the copies we have, and S3 overloads exactly where it would, as did every launch recording we measured. Crackle must not be made by distortion (5.2), so an overloaded recording is the wrong teacher, and a clean one is still wanted. None of the three is an alcohol engine, and none was made inside a bunker. For all of these the written evidence in 5.2 and check AUD-04 govern. None is calibrated, so loudness is judged by 5.4 and never against them. They were chosen by measurement, by an agent that cannot hear, so Puyang's first listen is also the check that each one is clean.
+**What the set cannot show.** Crackle, above all. H1 and H2 do not crackle in the copies we have, and H3 overloads exactly where it would, as did every launch recording we measured. Crackle must not be made by distortion (5.2), so an overloaded recording is the wrong teacher, and a clean one is still wanted. None of the three is an alcohol engine, and none was made inside a bunker. For all of these the written evidence in 5.2 and check AUD-04 govern. None is calibrated, so loudness is judged by 5.4 and never against them. They were chosen by measurement, by an agent that cannot hear, so Puyang's first listen is also the check that each one is clean.
 
 ## 6. The sequence and the take
 
@@ -323,10 +323,10 @@ Times are in seconds from the ignition command and come from the worked page. A 
 | −5 | Deflector water on | Spray in the lamp light | Rush of water |
 | −3 | Vent closes, tanks pressurized. The count | The vapor stops | The hiss ends. Valves |
 | 0 | Igniter | A spark inside the nozzle | Faint fizz |
-| 0.31 | First flame | A soft, narrow, sooty orange flame that for a moment gives three times the steady light. Steam from the turbine pipe. Frost falls in plates. The frame overexposes | A soft thump and a push of air |
+| 0.31 | First flame | A soft, narrow, sooty orange flame that for a moment gives over three times the steady light. Steam from the turbine pipe. Frost begins to fall in plates. The frame overexposes | A soft thump and a push of air |
 | 0.6 | The nozzle runs full | The orange clears to pale yellow. Eight faint spots spread along the jet | The roar rising, with stutter and the first crackle |
-| 1.07 | 90% of full pressure | Five spots, then four. White cloud pours from the deflector | The stutter stops. 133 dB at A |
-| 1.3 to 2 | Overshoot, then steady | A steady blade with four spots. The cloud climbing and leaning, lit from below. Long soft shadows from the stand's legs. A streaked reflection on wet concrete. The lamp pools sink toward black and the bulbs stay as points. In the close view the stars are gone | Roar and crackle, 135 dB at A |
+| 1.07 | 90% of full pressure | Five spots, then four | The stutter stops. 133 dB at A |
+| 1.3 to 2 | Overshoot, then steady | A steady blade with four spots. White cloud pours from the deflector, then climbs and leans, lit from below. Long soft shadows from the stand's legs. A streaked reflection on wet concrete. The lamp pools sink toward black and the bulbs stay as points. In the close view the stars are gone | Roar and crackle, 135 dB at A |
 | Cutoff | Valves begin to close | The spots draw together | The roar sinks |
 | +0.4 | Burning roughens | | The stutter returns, falling in pitch |
 | +1.1 | The flow lets go of the nozzle wall | The jet narrows and turns orange | The pitch drops |
@@ -395,16 +395,16 @@ These are checked before Puyang looks. Ids starting ART and AUD will be defined 
 | ART-07 | Eye exposure toward darker, after the leftover flame is gone | 3 stops in 1.5 s ± 0.5 s, then no faster than 1 stop per 3 s | Recorded frames |
 | ART-08 | No flat saturated patch: in the three stills, any connected area with one screen channel at 98% or more and another at 60% or less | Smaller than 0.2% of the frame | Stills |
 | ART-09 | Area at display white in the three stills | Under 2% of the frame at A and under 1% at C | Stills |
-| ART-10 | Flash rule on the recorded take (WCAG 2.3.1) | At most 3 flashes in any second. With reduced flash on, at most 1, and fire-lit areas swing under 5% of display white | Recorded frames |
+| ART-10 | Flash rule on the recorded take (WCAG 2.3.1) | At most 3 flashes in any second. With reduced flash on, at most 1, fire-lit areas swing by more than 5% of display white at most once a second, and no frame of the ignition rise or the shutdown flare is brighter than the settled frame that follows it | Recorded frames |
 | ART-11 | Glare conserves energy and has no threshold: total light before and after the glare pass, and the share scattered from a gray card and from a bright one | Totals within 1%. Shares equal | Software drawing |
-| ART-12 | Shimmer is bounded: the largest bend anywhere, and the bend where no hot gas lies in front | At most 6 ten-thousandths of a radian. Zero | Software drawing |
+| ART-12 | Shimmer is bounded: the largest bend anywhere, and the bend where no hot gas lies in front | At most 6 ten-thousandths of a radian, which is the simulation's 5 plus a fifth. Zero | Software drawing |
 | ART-13 | The cloud has no light of its own: with the plume's emission zero and lamps off, the cloud | Black | Software drawing |
 | ART-14 | Hot metal follows its temperature, where the scene draws it: the glow of a surface at a known simulated temperature | Black-body brightness within 20% (2.7 cd/m² at 1,000 K, 140 at 1,200 K). No glow under 800 K | Software drawing |
 | ART-15 | Cost of plume, particles and shimmer in this scene | Within the row in technical design 03 at Minimum (3.5 ms). X-03 governs Puyang's Mac | Real hardware |
 | ART-16 | Both ends hold: one frame of the take at A in steady burn, in eye exposure | Gas between the spots under 95%. Each of the first three spots at least 4 points brighter than the gap after it. Steel facing the fire within 5 m at 20% or more | Recorded frames |
-| ART-17 | Start and shutdown follow the simulation: light on the card at A through the whole firing | Highest light after cutoff 8.1 times steady, within 20%, at 2.3 s ± 0.2 s after the command. A leftover flame after the last flow | Software drawing |
+| ART-17 | Start and shutdown follow the simulation: light on the card at A through the whole firing | Highest light after cutoff 8.1 times steady, within 20%, at 2.3 s ± 0.2 s after the cutoff command. At the last flow, 3.2 s after cutoff, the leftover flame gives 9,700 cd, and 3 s later 1,300 cd, each within 30% | Software drawing |
 | ART-18 | Stars survive at the observation point: stars brighter than magnitude 4 that show more than 2° from the fire, before ignition and at steady burn | At least four in five remain | Recorded frames |
-| ART-19 | Fast flicker is averaged: with a test flicker of 25% forced onto the plume's light at 100 and at 230 Hz, far more than the stutter gives, the brightness of fire-lit areas from frame to frame at 30 and 60 frames a second | Changes under 3% | Recorded frames |
+| ART-19 | Fast flicker is averaged and not sampled: with a test flicker of 25% forced onto the plume's light at 100 and at 230 Hz, far more than the stutter gives, the linear brightness of a fire-lit card in each frame at 30 and 60 frames a second | Within 1% of steady brightness of the true mean of the forced light over that frame's time. The true mean itself still moves from frame to frame, by up to 3.6% at 30 frames a second and 7.2% at 60 for the 100 Hz test, so the check compares with it and not with a flat line | Recorded frames |
 | AUD-01 | Arrival: first engine sound at each position after first flame, and the start of the roar's fall after the cutoff command | 0.18, 0.44 and 2.94 s at 15 °C, within one audio block (CON-15) | Offline render |
 | AUD-02 | Level in pascals, before the ear stage, at steady burn | 134.8 dB at A, 116.5 at B outside, 106.7 at C and 68.0 inside the bunker, each within 2 dB | Offline render |
 | AUD-03 | Spectrum in third-octave bands from 31.5 Hz to 8 kHz at A, B and C | Each band within 3 dB of the worked page's table | Offline render |
@@ -427,8 +427,8 @@ Numbers cannot say whether it is good (GDD 9.5). These are the questions for the
 2. Beside R2: does the fire light the stand, and is the dark really dark?
 3. Beside R3: is the cloud the lantern, and is most of the frame night?
 4. In the take: do the three seconds of silence land? Do you wait for the sound?
-5. When the roar arrives, does it feel like power arriving, on whatever you are listening through? Beside S3: does it come out of nothing, low and dull, as sound does after a kilometer of air?
-6. Beside S1 and S2: does the close view start and stop as hard as a real motor, and is the steady burn restless and without a musical note?
+5. When the roar arrives, does it feel like power arriving, on whatever you are listening through? Beside H3: does it come out of nothing, low and dull, as sound does after a kilometer of air?
+6. Beside H1 and H2: does the close view start and stop as hard as a real motor, and is the steady burn restless and without a musical note?
 7. At shutdown: is the flare, and the dark and the quiet after it, as good as the fire?
 8. The one verdict the design asks for: do you want to do that again (GDD 10.4)?
 
@@ -459,7 +459,7 @@ Never give way on: the plume lighting the stand, ground and cloud. The bright sp
 | How the eye meters, so that it holds both ends in the close view and stays near its night setting at the observation point | Build thread proposes, direction agrees |
 | Eye exposure returning to the dark more slowly than the "about a second" in technical design 03, section 8 | Direction asks, technical design agrees or objects |
 | Where star data comes from, and whether the far view shows the Milky Way | Technical design |
-| A clean recording of crackle: every launch recording we measured overloads, and the two engine tests do not crackle in their web copies. Also any recording of an alcohol engine. Puyang's first listen to S1, S2 and S3 is the check that they hold no speech or music | Direction keeps looking. Puyang listens at the first review |
+| A clean recording of crackle: every launch recording we measured overloads, and the two engine tests do not crackle in their web copies. Also any recording of an alcohol engine. Puyang's first listen to H1, H2 and H3 is the check that they hold no speech or music | Direction keeps looking. Puyang listens at the first review |
 | The speech tool for loop voices. Until then, captions only | Technical design 06 |
 | The Site's real terrain and its echo surfaces | Campaign |
 | Tuning of the ear's window, the dark-adaptation times and the loudness targets | Direction, at the first review with Puyang |
