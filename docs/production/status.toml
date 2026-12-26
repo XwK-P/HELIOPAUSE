@@ -1,4 +1,4 @@
-# What is finished and what has a thread. Only the coordinator changes this file, in a small commit of its own
+# What is finished and what has a thread. Only the production thread changes this file, in a small pull request of its own
 # right after a merge, an answer or a judgment. checks/plan.py next reads it and says what can start.
 
 # May threads build parts of the next milestone that no player sees while people judge this one?
@@ -37,4 +37,13 @@ since = 2026-12-25
 id = "ground/references"
 branch = "claude/project-thread-sb6hi6"
 since = 2026-12-25
-waits_until = 2026-12-29
+
+[[running]]
+id = "ground/test-rules"
+branch = "(not pushed yet)"
+since = 2026-12-26
+
+[[running]]
+id = "ground/campaign"
+branch = "(not pushed yet)"
+since = 2026-12-25
