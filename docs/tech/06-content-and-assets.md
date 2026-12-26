@@ -240,14 +240,14 @@ The example is shortened. The file the tests use has every parameter the schema 
 |---|---|
 | `critical` | Always on a fresh Console. A measured channel then needs `min = 1` sensor or more |
 | `regimes` | Where it works: `live`, `coast`, `campaign`. `live` includes Fast, because the two are one computation, and is the default |
-| `full_scale` | The end of the gauge, a number or an expression. The Console rounds it up to a round number |
+| `full_scale` | The end of the gauge, a number or an expression, which may also name a calculated figure, such as the pump speed. The Console rounds it up to a round number |
 | `sensors` | How many may be fitted. The number chosen is a value of the block. It touches no subsystem, so a block that differs only in its sensors keeps all its Heritage |
 | `needs_power` | `false` for an instrument that works without power, such as a mechanical gauge. `true` is the default |
 | `min`, `max`, `step`, `default` | For a setting. The ends may be expressions. `step` is one click of the control. The simulation takes any value between the ends and refuses others |
 
 How well a sensor measures, and what several of them do together, belongs to the simulation documents and is not in the file.
 
-**Work.** `[work.build]`, `[work.firing]` and `[work.turnaround]` say what a design costs in hours of labor, entry by entry. An expression here may also name calculated figures, such as `dry_mass`. They are the calculation's own numbers, never the agency's estimate and never the truth. Otherwise a test would change the price of a design, and a price could give away a hidden flaw.
+**Work.** `[work.build]`, `[work.mount]`, `[work.firing]` and `[work.turnaround]` say what a design costs in hours of labor, entry by entry. `[work.mount]` is charged when a part goes onto the stand, `[work.firing]` before every firing. An expression here may also name calculated figures, such as `dry_mass`, and in `[work.firing]` figures of the plan, such as `loaded_mass`. Until there is a plan, the Bench shows a firing with full tanks. Calculated figures are the calculation's own numbers, never the agency's estimate and never the truth. Otherwise a test would change the price of a design, and a price could give away a hidden flaw.
 
 **A family may list technologies,** such as radioisotope generators in the power family. Each has an id and its own `status`, and a Study can open it on its own. A block that uses one names it, shows its label and meets the acceptance rule for that status.
 
