@@ -289,7 +289,6 @@ version = "0.1.0"
 dependencies = [
  "helio-command",
  "helio-math",
- "helio-packets",
  "helio-seen",
  "helio-time",
  "helio-view",
@@ -380,6 +379,7 @@ name = "helio-world"
 version = "0.1.0"
 dependencies = [
  "helio-command",
+ "helio-math",
  "helio-time",
  "sim-propulsion",
 ]

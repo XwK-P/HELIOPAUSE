@@ -1,15 +1,23 @@
 //! Engines, plumes and tanks (docs/simulation/02-propulsion.md).
 #![no_std]
 
-/// Placeholder until the real model lands: chamber pressure follows the valves with a lag.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct EngineState {
-    pub chamber: f64,
-}
+mod chill;
+mod combustion;
+mod design;
+mod flows;
+mod jet;
+mod performance;
+mod readout;
+mod run;
+mod shaft;
+mod tank;
+mod wall;
 
-impl EngineState {
-    pub fn step(&mut self, firing: bool, dt: f64) {
-        let target = if firing { 1.0 } else { 0.0 };
-        self.chamber += (target - self.chamber) * helio_math::min(1.0, dt / 0.25);
-    }
-}
+pub use chill::cold;
+pub use combustion::{ChamberGas, IdealNozzle, chamber_gas, ideal_nozzle};
+pub use design::{ALCOHOL, Built, DENSITY, Engine, EngineDesign, OXYGEN, Rated, turbine};
+pub use flows::Flows;
+pub use performance::{Delivered, Losses, deliver, separation_area, separation_margin, separation_ratio, streams};
+pub use run::{Drawn, EngineState, Feed, Orders, Phase, Trip};
+pub use tank::{TankDesign, TankState};
+pub use wall::WALL_LIMIT;

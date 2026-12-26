@@ -1,7 +1,13 @@
 //! The interface between the simulation and the programs that show it (docs/tech/01, section 4).
+//!
+//! A program makes a `Runner` from a `World`, sends it stamped commands with `apply`, moves its clock with
+//! `advance` and reads the result with `publish`.
 #![no_std]
 extern crate alloc;
 
+mod callouts;
+mod instruments;
+mod physics;
 mod publish;
 mod sequence;
 
@@ -12,11 +18,13 @@ pub use helio_time::SimTime;
 use helio_time::GRID_TICKS;
 pub use helio_view::{self as view, View};
 pub use helio_world::World;
+use sim_propulsion::{Built, Engine, EngineDesign};
 
 /// A World, plus what can be worked out from it again.
 #[derive(Clone, Debug)]
 pub struct Runner {
     world: World,
+    engine: Arc<Engine>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -37,11 +45,13 @@ pub struct StateHash(pub u64);
 
 impl Runner {
     pub fn new(world: World) -> Runner {
-        Runner { world }
+        let built = Built::draw(world.seed, world.stand.serial);
+        let engine = Engine::new(EngineDesign::alcohol_93_kn(), built, world.seed);
+        Runner { world, engine: Arc::new(engine) }
     }
 
-    /// Queues a command for the first 10 ms step at or after its time. Whether it is allowed is
-    /// decided when that step comes, and a refusal is an event in the `View`.
+    /// Queues a command for the first 10 ms step at or after its time, which must be later than the clock.
+    /// Whether it is allowed is decided when that step comes, and a refusal is an event in the `View`.
     pub fn apply(&mut self, c: Stamped) -> Result<(), Malformed> {
         let expected = self.world.next_number.get(&c.source).copied().unwrap_or(0);
         check(&c, &self.world, expected)?;
@@ -50,18 +60,24 @@ impl Runner {
         Ok(())
     }
 
-    /// Moves the clock toward `until` in 10 ms steps. How the time is split between calls changes nothing.
+    /// Moves the clock toward `until` in 10 ms steps. How the time is split between calls changes nothing, so
+    /// keep `until` as a running total and not as the clock plus a frame.
     pub fn advance(&mut self, until: SimTime) -> Progress {
         while self.world.clock.plus_ticks(GRID_TICKS) <= until {
+            let orders = sequence::orders(&self.world);
+            physics::step(&mut self.world, &self.engine, &orders);
             self.world.clock = self.world.clock.plus_ticks(GRID_TICKS);
-            sequence::deliver(&mut self.world);
-            sequence::step(&mut self.world);
+            sequence::deliver(&mut self.world, &self.engine);
+            sequence::follow(&mut self.world);
         }
         Progress::Reached(self.world.clock)
     }
 
     pub fn publish(&self) -> Published {
-        Published { view: Arc::new(publish::view(&self.world)), seen: Arc::new(publish::seen(&self.world)) }
+        Published {
+            view: Arc::new(publish::view(&self.world, &self.engine)),
+            seen: Arc::new(publish::seen(&self.world, &self.engine)),
+        }
     }
 
     /// An exact copy.
@@ -73,8 +89,9 @@ impl Runner {
         &self.world
     }
 
+    /// Equal for equal states, on any machine and however the clock got here.
     pub fn hash(&self) -> StateHash {
-        StateHash(self.world.clock.0 as u64)
+        StateHash(self.world.digest())
     }
 }
 

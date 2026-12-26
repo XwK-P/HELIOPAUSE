@@ -2,22 +2,55 @@
 #![no_std]
 extern crate alloc;
 
+mod digest;
 mod stand;
 
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
-use helio_command::{Command, Event, EventKind, SourceId, StandId};
+use helio_command::{Command, CutoffCause, Event, EventKind, SourceId, StandId};
 use helio_time::SimTime;
-pub use stand::{Stand, Stage};
+pub use stand::{RESIDUAL, Stage, Stand};
 
-/// How many of the latest events the World keeps for the interface.
-const KEPT_EVENTS: usize = 64;
+/// How many of the latest events, and of the latest spoken lines, the World keeps for the interface.
+const KEPT: usize = 64;
+
+/// Air at the site.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Site {
+    pub pressure: f64,
+    pub temperature: f64,
+    /// 0 to 1.
+    pub relative_humidity: f64,
+    /// Mean wind along the scene's x and z, m/s.
+    pub wind: [f64; 2],
+}
+
+/// Something said on the control room's loop.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Line {
+    StandClear,
+    RecordersOn,
+    Number(u8),
+    Ignition,
+    Mainstage,
+    Shutdown,
+    Result { seconds: u32, cause: CutoffCause, good: bool },
+    Stopped,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Said {
+    pub number: u64,
+    pub at: SimTime,
+    pub line: Line,
+}
 
 #[derive(Clone, Debug)]
 pub struct World {
     pub clock: SimTime,
     /// Fixes everything hidden, such as how this engine differs from its drawings.
     pub seed: u64,
+    pub site: Site,
     pub stand: Stand,
     pub attended: Option<StandId>,
     /// Commands that have not taken hold, in the order they will.
@@ -26,28 +59,45 @@ pub struct World {
     pub next_number: BTreeMap<SourceId, u64>,
     pub events: Vec<Event>,
     pub event_count: u64,
+    pub said: Vec<Said>,
+    pub said_count: u64,
 }
 
 impl World {
-    /// The night test stand, tanks full and the pump already cold.
+    /// The night test stand of the first static firing: tanks full and the pump already cold.
     pub fn night_stand(seed: u64) -> World {
+        let site = Site { pressure: helio_math::ATM, temperature: 288.15, relative_humidity: 0.75, wind: [0.9, -1.3] };
         World {
             clock: SimTime::ZERO,
             seed,
-            stand: Stand::new(StandId(1)),
+            stand: Stand::new(StandId(1), &site),
+            site,
             attended: None,
             waiting: BTreeMap::new(),
             next_number: BTreeMap::new(),
             events: Vec::new(),
             event_count: 0,
+            said: Vec::new(),
+            said_count: 0,
         }
     }
 
     pub fn log(&mut self, kind: EventKind) {
-        if self.events.len() == KEPT_EVENTS {
-            self.events.remove(0);
-        }
-        self.events.push(Event { number: self.event_count, at: self.clock, kind });
+        let event = Event { number: self.event_count, at: self.clock, kind };
+        keep(&mut self.events, event);
         self.event_count += 1;
     }
+
+    pub fn say(&mut self, line: Line) {
+        let said = Said { number: self.said_count, at: self.clock, line };
+        keep(&mut self.said, said);
+        self.said_count += 1;
+    }
+}
+
+fn keep<T>(list: &mut Vec<T>, item: T) {
+    if list.len() == KEPT {
+        list.remove(0);
+    }
+    list.push(item);
 }
