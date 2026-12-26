@@ -44,28 +44,6 @@ pub fn rated_exhaust() -> Plume {
     Runner::new(World::night_stand(1)).rated_exhaust()
 }
 
-fn held(chamber: f64) -> Subject {
-        Subject::Held { chamber, rated: rated_exhaust() }
-    }
-
-    /// The scene `time` seconds after the main valves open. Times must not go backward.
-    pub fn at(&mut self, time: f64) -> Seen {
-        match self {
-            Subject::Firing(runner) => {
-                runner.advance(SimTime::from_millis(((time + T_ZERO) * 1000.0) as i64));
-                (*runner.publish().seen).clone()
-            }
-            Subject::Held { chamber, rated } => held(time, *chamber, rated),
-        }
-    }
-}
-
-/// The engine's steady exhaust, taken from a firing four seconds in.
-pub fn rated_exhaust() -> Plume {
-    let plume = Subject::firing(14.0).at(4.0).engines[0];
-    Plume { exit_pressure: plume.plume.exit_pressure / plume.chamber, ..plume.plume }
-}
-
 fn held(time: f64, chamber: f64, rated: &Plume) -> Seen {
     let engine = EngineFx {
         phase: if chamber > 0.0 { EnginePhase::Mainstage } else { EnginePhase::Off },
