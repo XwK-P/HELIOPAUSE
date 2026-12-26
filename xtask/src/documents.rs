@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::{files, ids};
+use crate::{files, ids, numbers};
 
 const FOLDER: &str = "docs";
 /// Headers of a first column that holds check ids.
@@ -149,7 +149,11 @@ impl Documents {
                 let kept = row.cells.iter().skip(1).filter(|(name, _)| keep(name)).map(|(name, cell)| only_limit(name, cell));
                 kept.collect::<Vec<_>>().join(between)
             };
-            let limit = pick(&|name| is_limit(name), " ");
+            let mut limit = pick(&|name| is_limit(name), " ");
+            // `1` in a table with a column of units is the `1 m` of a table without one.
+            if let (Some((_, "")), Some(unit)) = (numbers::leading(&limit), row.cell("unit").filter(|u| !u.is_empty())) {
+                limit = format!("{limit} {unit}");
+            }
             for id in &row.ids {
                 let entry = found.entry(id.clone()).or_default();
                 if entry.place.is_empty() {
@@ -248,6 +252,9 @@ mod tests {
         let b = &found["ABC-V1b"];
         assert_eq!((b.place.as_str(), b.words.as_str(), b.limit.as_str()), ("docs/a.md", "Speed | 5%; Height | depth | 10%", "5%; 10%"));
         assert_eq!(found["ABC-V1a"].words, "Speed | 5%; Height | depth | 10%; Again");
+        let mut full = Documents::default();
+        full.add("docs/c.md", "| ID | Tolerance | Unit |\n|---|---|---|\n| ABC-V1 | 1 | m |\n| ABC-V2 | 1% | m |\n| ABC-V3 | 1 | |");
+        assert_eq!(full.defined().values().map(|d| d.limit.as_str()).collect::<Vec<_>>(), ["1 m", "1%", "1"]);
         assert!(matches!(&documents.problems()[..], [unread, twice] if unread.contains("V4") && twice.starts_with("docs/b.md: ABC-V1a")));
     }
 
