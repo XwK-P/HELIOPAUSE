@@ -93,7 +93,7 @@ stateDiagram-v2
 | Docking mechanism | rated dockings, 2 | 50 y | $10^{-3}$ per docking | 0.05 |
 | Excavator, surface processing machine | rated hours, 2 | 0.5 y of running | | 0.20 |
 | Fission reactor drive or loop | rated hours, 3 | 30 y | | 0.10 |
-| Fusion drive (**Speculative**) | rated hours, 2 | 0.1 y of running | $10^{-3}$ per start | 0.05 |
+| Fusion drive (**Speculative**) | rated hours, 2 | 1 y of running | $10^{-3}$ per start | 0.05 |
 
 With these values a mature pump-fed engine started in good conditions has a problem on $3.6\times10^{-4}$ of 160 s burns, so a nine-engine first stage sees an engine-out on 0.32% of flights and a 33-engine stage on 1.2%. Document 02 multiplies the start exposures when inlet conditions are poor. The half-year life of surface machines counts worn teeth and bearings, replaced as parts. Document 11's rated 2,000 hours is the wear life of the whole machine.
 
@@ -654,7 +654,6 @@ Seven people died aboard Challenger: Francis Scobee, Michael Smith, Judith Resni
 
 ## 10. Questions for other teams
 
-- **FLR-Q1 (06).** Can heat from a failure to its neighbors use the same view shares as your thermal network?
 - **FLR-Q2 (game design).** The fitted model loses 45% of first flights of an all-new rocket. The rate is never displayed. Is it right for the campaign, given an uncrewed prototype and a restart that costs only labor time?
 
 ## 11. Sources

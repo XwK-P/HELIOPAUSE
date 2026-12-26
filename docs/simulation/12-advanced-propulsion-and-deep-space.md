@@ -455,7 +455,7 @@ Star trackers and radio links use these factors: received frequency is $\sqrt{1-
 
 *No new model.* What keeps a ship alive is owned elsewhere. These numbers say what it adds up to.
 
-- **Parts.** Lives and spares follow the class table, FLR-M2 and FLR-M6 in [document 10](10-failures-and-reliability.md). A ship with 2,000 replaceable units of 60-year mean life (an assumed mix) loses one every 11 days for as long as it flies. Holding 20 types at 99% together takes 7 spares of each for 10 years, 14 for 30 and 19 for 50 if 10 of the type are installed, and 3, 4 and 5 if one is. A workshop that makes parts ([document 11](11-off-world-industry.md)) beats spares once a trip passes about 20 years (Tuned). The fusion drive is the exception: its class has a mean life of 0.1 year of running, so a 2.2-year burn meets about 22 drive faults, each repaired on board ([ADV-Q7](#10-questions-for-other-teams)).
+- **Parts.** Lives and spares follow the class table, FLR-M2 and FLR-M6 in [document 10](10-failures-and-reliability.md). A fusion drive has a mean life of one year of running between random faults (Speculative), so the default ship's 2.2-year burn meets about two. A ship with 2,000 replaceable units of 60-year mean life (an assumed mix) loses one every 11 days for as long as it flies. Holding 20 types at 99% together takes 7 spares of each for 10 years, 14 for 30 and 19 for 50 if 10 of the type are installed, and 3, 4 and 5 if one is. A workshop that makes parts ([document 11](11-off-world-industry.md)) beats spares once a trip passes about 20 years (Tuned). The fusion drive is the exception: its class has a mean life of 0.1 year of running, so a 2.2-year burn meets about 22 drive faults, each repaired on board ([ADV-Q7](#10-questions-for-other-teams)).
 - **People and fuel.** Air, water, food and health are [document 07](07-life-support-and-crew.md)'s, radiation is document 08's, and THP-M7's coolers must keep hydrogen for the return trip cold for years.
 - **Talking.** GNC-M16 and M17 in [document 05](05-attitude-guidance-navigation-communication.md) apply without change. With a modern code, into one 70 m antenna at X band (74.2 dBi, 20 K), and 2 dB held back above 40 bit/s:
 
@@ -632,8 +632,6 @@ There is no flight data for most of this document. The cases show that the arith
 ## 10. Questions for other teams
 
 - **ADV-Q1 (executive producer).** Should pulsed Orion be available at all? It would be the strongest engine for a Mars-class crewed ship, but it runs on nuclear charges. It is off by default.
-- **ADV-Q4 (11).** NASA's mining studies use a helium-3 to helium-4 ratio of 1.0 × 10⁻⁴ at Uranus against Jupiter's 1.66 × 10⁻⁴ [20]. Should Uranus drop from 33 to 20 parts per million?
-- **ADV-Q7 (10).** Is a mean life of 0.1 year of running meant for the fusion drive class? It gives 22 faults in the default ship's burn, while the limits in section 7 are in years. One year would leave about two.
 
 ## 11. Sources
 

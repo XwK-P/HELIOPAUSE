@@ -722,7 +722,6 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 | ID | To | Request |
 |---|---|---|
 | THP-Q7 | Reference data | Before tuning starts we need sourced values for surface properties, radiator masses and solar-cell efficiency below 200 K. |
-| THP-Q12 | 04 | Can the air composition in ENV include water vapor near Earth's surface? Frost in M7 needs it. Until then it uses 50% relative humidity. |
 
 ## 11. Sources
 

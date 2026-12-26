@@ -264,7 +264,7 @@ State: scour depth in 48 rings from 0.3 to 200 m, stored with the site and stepp
 
 **Deep cratering (Speculative).** If $P_0$ exceeds the soil's bearing pressure $46c_{10}$, with $c_{10}$ = 500 Pa the cohesion 10 cm down (so 23 kPa), the ground under the jet fails instead of eroding grain by grain. The pit deepens at $0.01\sqrt{(P_0-23\text{ kPa})/\rho_s}$ and widens to keep a 35° wall. Apollo at engine cutoff reached 11 kPa and stayed below the limit. Landers with a few hundred tonnes of thrust on Mars exceed it for the whole final descent, and rocks thrown at the engines are then the main hazard.
 
-**Launch and landing pads.** A concrete or steel pad does not erode by the law above, and removes all soil erosion inside its radius. The pads that can be built off Earth are in [IND-M6](11-off-world-industry.md): sintered soil behaves as bare concrete here. Heat into it goes to its ledger: bare concrete spalls 2 mm per second at 10 MW/m², in proportion (Tuned). Water-cooled steel is undamaged while water flow exceeds absorbed heat divided by 2.6 MJ/kg. A flame trench turns the exhaust away and leaves 10% of the heat (Tuned). Sound suppression belongs to 03.
+**Launch and landing pads.** A concrete or steel pad does not erode by the law above, and removes all soil erosion inside its radius. The pads that can be built off Earth are in [IND-M6](11-off-world-industry.md): sintered soil behaves as bare concrete here. The pressure, gas temperature and speed at the pad or deflector come from [PRP-M21](02-propulsion.md). Heat into it goes to its ledger: bare concrete spalls 2 mm per second at 10 MW/m², in proportion (Tuned). Water-cooled steel is undamaged while water flow exceeds absorbed heat divided by 2.6 MJ/kg. A flame trench turns the exhaust away and leaves 10% of the heat (Tuned). Sound suppression belongs to 03.
 
 ### SRF-M8 Wheels
 
@@ -518,7 +518,6 @@ Tolerances that differ from the foundations' defaults: 2% for SRF-V1a because th
 ## 10. Questions for other teams
 
 - **SRF-Q1 (13, [Apollo 11 mission](missions/apollo-11.md)).** The touchdown reconstruction needs the original analysis behind the mission report's 1 to 3 inch slide: the slope direction, the sign conventions for tilt, the soil grip it assumed, and the landed mass, for which the 2026 paper gives both 7,063.5 and 4,932 kg.
-- **SRF-Q6 (03).** Leg and ring loads are supplied as 1 ms force histories, as LOAD expects. Still needed: the crush load of hull skin at each hull point, and confirmation of the docked-joint stiffness in SRF-M11.
 
 ## 11. Sources
 

@@ -86,6 +86,10 @@ At half a length, a well-tested relative cuts the starting spread to 55% of a fr
 
 Mass growth is drawn once per design, so weighing one unit teaches something about the next. The belief about it is centered 60% of the way into the allowance. The example vehicle uses a plain 3% spread.
 
+**Launch-day conditions** join the uncertain inputs under their own names, and their spread is measured instead of believed once sensors read them: oxygen temperature 0.7 K, fuel temperature 5 K and tank pressure 2% ([PRP-M8](02-propulsion.md)), air density and wind ([AER-M1 and AER-M5](04-aerodynamics-atmospheres-entry.md)).
+
+**Every other channel** gets its band from the Tuned coefficients behind it, which its own document lists. They join this table when the first vehicle that shows the channel is built. A channel with no named parameter shows its value with the note "no prediction band yet", never a band of zero width.
+
 **The builder and the predictor read the same table.** The generator draws truth from these widths and the agency starts its belief with them. A later change must alter both together, or the bands stop being honest. While the campaign rule "hardware surprises" is off ([FLR-M14](10-failures-and-reliability.md#flr-m14-the-hardware-surprises-rule)), type and unit spreads are zero and every limit sits at its typical value. Bands then hold only weather, loading, wear and navigation.
 
 Design flaws and build defects from [document 10](10-failures-and-reliability.md) are not in this table. The band describes a healthy vehicle.
@@ -575,8 +579,7 @@ Nothing here is Speculative in the sense of the foundations.
 
 ## 10. Questions for other teams
 
-- **PRE-Q9 (all owners).** Please name the uncertain parameters behind your channels, so that they can join the PRE-M2 table.
-- **PRE-Q10 (02).** On eight Saturn V flights, thrust and flow moved together by about 0.5% while specific impulse barely changed. PRP-M8 gives the change in flow with inlet pressure. Please add the change with propellant temperature and the usual spread of both on launch day, so that they can join the PRE-M2 table.
+None are open.
 
 ## 11. Sources
 

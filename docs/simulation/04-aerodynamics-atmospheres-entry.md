@@ -74,6 +74,8 @@ From 86 to 120 km, interpolate $\ln\rho$ and $T$ linearly in the table below and
 
 The densities at 90, 100, 110 and 120 km agree with a copy of the standard's table [41]. The other entries are from memory (unconfirmed). The sound speed is up to 5% low near 120 km, where nothing depends on it.
 
+**Water vapor** is published with the composition in ENV up to 11 km, because frost, fog and steam clouds need it. The vapor pressure at the ground is a site's usual relative humidity times the saturation pressure at the day's mean temperature: 0.75 for sea and coast, 0.30 for desert and 0.65 for other land and ice (Tuned). It is held through the day, so relative humidity rises at night, and it is capped at saturation, where fog or dew forms. Above the ground, vapor density falls as $e^{-z/2\,\mathrm{km}}$, the usual scale for a mean atmosphere (unconfirmed). Its effect on air density, below 1.5% on a hot coast, is left out.
+
 **Real days differ.** Density is multiplied by $\exp(\sigma_\rho\xi-\tfrac12\sigma_\rho^2)$, with $\xi$ a seeded field of $L$ = 1,000 km, $D$ = 20 km and $\tau$ = 24 h. Above 100 km $\xi$ keeps its value at 100 km. $\sigma_\rho$ is linear between the heights below (all Tuned).
 
 | Height, km | 0 | 30 | 60 | 80 | 90 | 100 and above |
@@ -404,7 +406,7 @@ with $\omega$ the pitch rate (rad/s). Blunt capsules differ: below about Mach 3 
 
 **Base force in ascent.** Base pressure is $p_b=\max(p+C_{pb}\,q,\;k_p\,p_e)$ with $C_{pb}=-(0.12+0.13Ma^2)$ below Mach 1 and $-0.25/Ma$ above it, and $k_p=0.03$ for four or more nozzles, 0.01 otherwise (Tuned). The axial force on the base is $-(p_b-p)(A_b-\sum A_e)$, positive aft, so it turns from drag into a small push once the plume is wide. $p_b$ goes into FORCE as the pressure on the base panel at the nozzle exits. When the engines face the wind it is $p+0.9\,k\,C_{p,max}\,q$, with $k$ from the table below and $C_{p,max}=1+Ma^2/4$ below Mach 1 (Tuned). [PRP-M3](02-propulsion.md#prp-m3-flow-separation) uses the previous step's value to find where the flow separates inside a nozzle, while thrust itself is measured from free-stream pressure. The exit areas are left out of the base force here, so no force is counted twice. When $p_e/p$ is above 100, fins lose lift by the factor $\max(0.4,\,1-0.15\log_{10}(p_e/100p))$ (Tuned).
 
-**Base heating.** The base is one skin zone. It receives plume radiation of $E_p\,(p/101{,}325)^{0.3}$ with $E_p=200$ kW/m² for kerosene and solid propellant, 60 for methane and 30 for hydrogen. Clusters of four or more add 30 kW/m² of recirculating gas once $p_e/p>10$. All four numbers are Tuned guesses, to be replaced from the Saturn V flight evaluation (AER-V39). While engines fire into the wind, as in a booster's entry burn, multiply the convective heat to the base by 0.4 (Tuned).
+**Base heating.** The base is one skin zone. It receives plume radiation of $E_p\,(p/101{,}325)^{0.3}$ with $E_p=200$ kW/m² for kerosene and solid propellant, 60 for methane, 45 for alcohol and for nitrogen tetroxide with hydrazines, and 30 for hydrogen. The value for alcohol and hydrazines is the kerosene value times the ratio of their emissivities, 0.22 to 1 ([PRP-M22](02-propulsion.md)). Clusters of four or more add 30 kW/m² of recirculating gas once $p_e/p>10$. All these numbers are Tuned guesses, to be replaced from the Saturn V flight evaluation (AER-V39). While engines fire into the wind, as in a booster's entry burn, multiply the convective heat to the base by 0.4 (Tuned).
 
 **Flying engines first.** Take the normal force from AER-M8 with the body reversed. The axial coefficient with engines off, $C_{A,0}$, is that of a flat face: $0.9\,C_{p,max}(Ma)+0.25/Ma$ above Mach 1.2 and 0.9 below Mach 0.8, linear between (Tuned), plus friction, grid fins (AER-M10) and legs. For a booster of the Falcon 9 class with fins out and legs folded, on its own cross-section, use this table instead:
 
@@ -828,7 +830,7 @@ Tolerances that differ from the foundations: 30% for the radiative cross-check, 
 
 ## 10. Questions for other teams
 
-- **AER-Q12 (architecture).** May tables extracted from the Mars Climate Database be shipped under its license, or should we use Mars-GRAM?
+- **AER-Q12 (executive producer).** Tables extracted from the Mars Climate Database need a legal review of its terms before any is shipped, together with the belt data of SWX-Q4. Until then the game ships only the fallback profile of AER-M3, which is our own fit to published values.
 
 ## Appendix: radiative heating table for Earth
 

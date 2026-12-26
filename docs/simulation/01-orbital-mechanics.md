@@ -583,7 +583,7 @@ Nothing here is speculative physics. The uncertain parts are these:
 
 ## 10. Questions for other teams
 
-- **ORB-Q4 (foundations).** Section 4.4 lists what a certified table holds, but not where the craft ends up. Is the orbit of the flight plan right, as section 4 here assumes?
+None are open.
 
 ## 11. Sources
 

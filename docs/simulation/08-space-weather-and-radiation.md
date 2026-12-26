@@ -648,9 +648,6 @@ The cosmic-ray constants were set with the Mars cruise and the lunar lander, so 
 Answered in this document: the spread of index forecasts for AER-Q11 (M15), the flare flux and radio flicker for GNC-Q4 (M2, M4), and the fusion neutron shield for ADV-Q5 (M11).
 
 - **SWX-Q4 (producer).** Legal review of the terms in M8's table, before any belt table is shipped.
-- **SWX-Q9 (10).** F54 should sum the consequential upset rate of M13, not every upset. Does your counter take a rate that already includes the memory's error correction?
-- **SWX-Q10 (14, missions/escape-probe).** The tail factor $T$ of M14 is a hidden value of the world. Document 14 should hold the agency's estimate of it, and the escape probe's tail windows should show their crossing dates with the band it implies.
-- **SWX-Q11 (06).** The fluence table of M13 is for 100 µm of glass with one side exposed. We will make it offline for your 500 µm option and for the back-side shielding of 0.15 and 0.02 g/cm². Are those the only cases?
 
 ## 11. Sources
 

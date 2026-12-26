@@ -440,7 +440,7 @@ One tonne at 10 ppb means stripping 23 km² to a depth of 3 m. Without heat reco
 |---|---|---|---|
 | Jupiter | 0.157, with ³He/⁴He 1.66 × 10⁻⁴ [13] | 30 ppm | 34 t |
 | Saturn | 0.034 from [constants](reference/constants.md), poorly known; isotope ratio **assumed** equal to Jupiter's | 8 ppm | 127 t |
-| Uranus | 0.18, from a helium share of 0.152 ± 0.033 [24]; isotope ratio **assumed** equal to Jupiter's | 33 ppm | 30 t |
+| Uranus | 0.18, from a helium share of 0.152 ± 0.033 [24]; isotope ratio **assumed** equal to Jupiter's, the only one measured at a giant planet. NASA's mining studies assume 1.0 × 10⁻⁴, which gives 20 ppm and 50 t | 33 ppm | 30 t |
 
 Separation costs no more than liquefying all the gas. At Uranus, at 20% of ideal with heat rejected at 300 K and nothing recovered, that is 1.8 TJ per kg of helium-3, 1/320 of the fuel's worth.
 
@@ -571,9 +571,7 @@ One settlement in Campaign at full speed, with one event a day, costs about 13 m
 
 ## 10. Questions for other teams
 
-- **IND-Q4 (06).** We take a power supply that is constant between events and a daily-mean $T_0$ per site. Will you supply both in Campaign?
 - **IND-Q9 (game design).** Are settlers above 200 people anonymous, and does the charter setting for family size meet the content rules?
-- **IND-Q10 (foundations).** May routine outside work at a base run as ledger labor in Campaign, as section 4 describes?
 
 ## 11. Sources
 

@@ -509,7 +509,7 @@ Run [`checks/check_07_crew.py`](checks/check_07_crew.py). It takes about 5 secon
 
 ## 10. Questions for other teams
 
-- **CRW-Q1 (03, 09):** the Brinkley model needs seat acceleration at the 1 ms contact step along all three seat axes. Confirm that LOAD carries it for every seat, not only for the vehicle reference point.
+None are open.
 
 ## 11. Sources
 
