@@ -72,7 +72,7 @@ impl PlumePass {
 /// Candela from the igniter's sparks and from fuel that burns at the lip after shutdown.
 /// The first `LAZY_PIECES` lights below the nozzle share the leftover flame, which hangs about 2 m down.
 fn small_light(frame: &FrameUniform, piece: usize) -> Vec3 {
-    let sparks = if piece == 0 { 120.0 * frame.igniter } else { 0.0 };
+    let sparks = if piece == 0 { 50.0 * frame.igniter } else { 0.0 };
     let lazy = if piece < LAZY_PIECES { LAZY_LIGHT * FIRE_DIAL * frame.lazy / LAZY_PIECES as f32 } else { 0.0 };
     Vec3::new(2.0, 0.78, 0.13) * sparks + Vec3::new(2.2, 0.72, 0.05) * lazy
 }
