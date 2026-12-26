@@ -159,6 +159,8 @@ def write_peroxide(path):
             if not s.converged:
                 raise RuntimeError(f"no solution at {x}%")
             row = s.T[0], s.M[0], s.gamma_s[0], s.c_star[1], s.cp_fr[0] * 1e3, s.sonic_velocity[0], s.viscosity[0] * 100, s.mass_fractions["H2O"][0]
+            if not np.isfinite(row).all():
+                raise RuntimeError(f"CEA gave no value at {x}%")
             o.write(",".join(map(f, row)) + "\n")
 
 

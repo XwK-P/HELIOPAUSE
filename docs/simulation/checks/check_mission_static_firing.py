@@ -290,8 +290,8 @@ def main():
     # ------------------------------------------------ sound against time
     Ls = {k: np.array([sound(max(1., np.interp(mm, m[:up+1], F[:up+1])), G[i][2]['uj'], G[i][2]['D'], r, th, G[i][2]['es'] < EPS-1e-6) for i, mm in enumerate(MG)]) for k, (r, th) in POS.items()}
     def listen(k):
-        # below SONIC times the outside pressure the roar fades as PRP-M23 says, from the spectrum of that moment, and ends at .16 times
-        r = POS[k][0]; mm = np.interp(t-r/C0, t, m, left=0.); q = np.maximum(mm, SONIC*1.01325/PC); L = np.array([np.interp(q, MG, Ls[k][:, b]) for b in range(len(FB))]).T+30*np.log10(np.maximum(mm/q, 1e-9))[:, None]; L[PC*mm < .16*1.01325] = -20.; return L
+        # below SONIC times the outside pressure the roar fades with the pressure as PRP-M23 says, from the spectrum it has there
+        r = POS[k][0]; mm = np.interp(t-r/C0, t, m, left=0.); q = np.maximum(mm, SONIC*1.01325/PC); L = np.array([np.interp(q, MG, Ls[k][:, b]) for b in range(len(FB))]).T+30*np.log10(np.maximum(mm/q, 1e-9))[:, None]; L[mm < .001] = -20.; return L
     LT = {k: listen(k) for k in POS}; LT['bunker'] = inside(LT['B'], True); OA = {k: np.maximum(esum(v), 0) for k, v in LT.items()}
 
     # ------------------------------------------------ steady table

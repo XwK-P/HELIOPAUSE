@@ -926,7 +926,7 @@ Loud waves steepen and refill the high bands that absorption removes. Above the 
 
 **Delay.** Sound arrives $r/c$ after the light, with $c=20.05\sqrt T$: 0.18 s at 60 m, 0.44 s at 150 m, 2.9 s at 1,000 m, 29 s at 10 km. Play each instant's spectrum with the engine state of $r/c$ earlier.
 
-**The last of the roar.** Once the chamber pressure of PRP-M7 falls below 1.75 times the outside pressure, the throat is no longer sonic. The jet slows down, and the roar fades faster than $Fu_e$ says. Keep the spectrum of that moment and lower every band by $30\log_{10}(1.75\,p_a/p_c)$ dB. The sound ends at 0.16 times the outside pressure, where it is 31 dB weaker. The start runs the same way in reverse. The 30 is Tuned by judgment. A cold jet alone would fade faster. But some fuel still burns in the open air, and its sound fades more slowly.
+**The last of the roar.** Once the chamber pressure of PRP-M7 falls below 1.75 times the outside pressure, the throat is no longer sonic. The jet slows down, and the roar fades faster than $Fu_e$ says. Keep the spectrum of that moment and lower every band by $30\log_{10}(1.75\,p_a/p_c)$ dB. PRP-M7's pressure falls to zero with the flow, and the sound fades out with it. The start is the same in reverse: until the pressure reaches 1.75 times the outside pressure, use the spectrum that the jet will have there. The 30 is Tuned by judgment. A cold jet alone would fade faster. But some fuel still burns in the open air, and its sound fades more slowly.
 
 **Crackle** is a train of sudden pressure jumps with slow falls. Its measure is the skewness $S_d$ of the pressure's time derivative: about 3 gives continuous crackle, 9 intense crackle [35]. Falcon 9 launches reached 6 to 33 at 8.45 km [36]. Use
 

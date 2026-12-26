@@ -56,7 +56,7 @@ How far the interpolated files can differ from CEA:
 | Exit `gamma_s` | 0.23% | 2.7% |
 | Exit molar mass; mole fractions | 0.04%; 0.001 | 0.23%; 0.006 |
 
-The middle column holds for 84,000 states spread evenly over the seven files. To find the worst ones, we tried 168,000 more in the two places where the gas changes fastest: the lowest mixture ratios, where soot would form, and exactly enough oxygen. Most lie in kerosene near a mixture ratio of 1.18, the others in Aerozine-50 at 2.249. The worst `gamma_s` at the exit is kerosene's at 1 bar and an area ratio of 2.1.
+The middle column holds for 84,000 states spread evenly over the seven files. To find the worst ones, we tried 168,000 more in the two places where the gas changes fastest: the lowest mixture ratios, where soot would form, and exactly enough oxygen. Most of the worst ones lie in kerosene near a mixture ratio of 1.18, the others in Aerozine-50 at 2.249. The worst `gamma_s` at the exit is kerosene's at 1 bar and an area ratio of 2.1.
 
 The peroxide file has one axis, the strength in percent by mass, and one block, `[gas]`. The gas is steam and oxygen only: `steam_mass_share` is the steam, and the rest is oxygen. It doesn't react further, so it has one heat capacity, `cp_J_kgK`, and its `gamma_s` is also the ratio of its heat capacities. The file adds the heat that peroxide and water gave off when they were mixed [6]. Without it, 76% peroxide would come out 20 K too hot. The heat from mixing ethanol and water is left out of the alcohol file. By a rough estimate it would lower `cstar` by a few hundredths of a percent.
 
@@ -64,14 +64,14 @@ Hybrid motors that burn rubber with oxygen have no table yet, because the compos
 
 ## Liquids
 
-The first column of each file is density at the liquid's own vapor pressure, or at 1 atm if that is higher. The alcohol above 333 K is an exception: there the mixing rule gives its density at 50 bar, lowered by the 0.6% that the measurement at 333 K asks for. At its own vapor pressure it would be 0.8% less dense at 433 K and 1.5% at 480 K.
+The first column of each file is density at the liquid's own vapor pressure, or at 1 atm if that is higher. The alcohol above 333 K is an exception: there it follows a mixing rule at 50 bar, raised by the 1.8% that the measurement at 333 K and 1 atm asks for. At 50 bar the real liquid would be 0.6% denser than the file. At its own vapor pressure it would be 0.8% less dense at 433 K and 1.5% at 480 K.
 
 | Liquid | Measured | Continued by us | Trust |
 |---|---|---|---|
 | RP-1 | Density 270 to 470 K and viscosity 293 to 373 K [2]; conductivity 303 to 648 K [3]; heat capacity 294 to 634 K [5] | Density above 470 K through three densities of [3], raised by 0.9%, the difference between the two samples at 450 K. Vapor pressure through three points [4]. Latent heat from one value [11] by Watson's rule | Density 1%, heat capacity 4%, conductivity 3%, latent heat 15%. Viscosity 5% from 313 to 373 K, 10% colder and 20% hotter: see below. Vapor pressure 40% near boiling and a factor of 2 to 3 below 400 K: Aerojet's sheet, quoted by [4], puts the boiling point at 490 K, not 476 K. We follow NIST's program |
 | Peroxide 98%, 90%, 76% | Density 273 to 466 K, vapor pressure 273 to 363 K, viscosity of 98% to 358 K and of 70% to about 335 K, heat capacity to 400 K, conductivity of 98% at 273 and 298 K [6] | Conductivity along the handbook's own estimate, and viscosity along its dashed curves to 393 K. Latent heat from its value at 298 K by Watson's rule. The viscosities of 90% and 76% are interpolated between 98% and 70%, and the vapor pressure, latent heat and heat capacity of 76% between the handbook's 75% and 90% | Density 0.3%, vapor pressure 5% and 10% above 363 K, heat capacity 2%, viscosity 5% where measured and 15% beyond, conductivity 10%, latent heat 4% |
 | Ethanol 75% | Density 293 to 333 K [7]; viscosity 273 to 333 K [8]. Heat capacity and conductivity from the correlation of [7], made from other mixtures between 288 and 308 K | Mixing rules on pure ethanol and water at 50 bar [1], corrected by what the measurements showed. Vapor pressure with van Laar's coefficients [9], whose logarithms are taken to go as 1/T because that fits the measurements [10] | From 293 to 333 K: density 0.3%, conductivity 3%, heat capacity and viscosity 6%. Vapor pressure 3% from 309 to 424 K. Beyond: density 2%, heat capacity 8%, conductivity 10%, viscosity 25%, vapor pressure 5% |
-| Oxygen, hydrogen (all para), methane, nitrogen | Reference equations in CoolProp [1] | | Density and vapor pressure 0.5%, latent heat 1%, heat capacity 2%, viscosity 5%, conductivity 6%. Near freezing the errors are larger: see below |
+| Oxygen, hydrogen (all para), methane, nitrogen | Reference equations in CoolProp [1] | | Density and vapor pressure 0.5%, latent heat 1%, heat capacity 2%, viscosity 5%, conductivity 6%. Near freezing the errors may be larger: see below |
 
 RP-1 varies from batch to batch by about 1% in density and 10% in viscosity. NIST measured four samples at 313 K [3]. The file is 5% above the first, whose composition NIST found unusual, and 2 to 3% below the other three. Only the first was measured colder than 298 K, and there the file is 8 to 10% high, from 273 down to 243 K.
 
@@ -85,7 +85,7 @@ Near freezing, our sources for the pure liquids disagree. Compared with the surv
 | Nitrogen | Conductivity | 10% at 70 K, 8% at 75 K, 6% at 80 K |
 | Nitrogen | Viscosity | 7% at 70 K, 6% at 75 K, 5% at 80 K |
 
-We can't tell which side is right. Two of the surveys give viscosities of oxygen at 75 K that differ by 8% from each other. PRP-V33 judges hydrogen from 16 K, oxygen from 70 K and nitrogen from 80 K.
+We can't tell which side is right, because the surveys disagree too. At 75 K the file agrees with the viscosity of oxygen in source 68, which PRP-V33 uses, but it is 8% above source 72. From 80 K up it is within 4% of both. PRP-V33 judges hydrogen from 16 K, oxygen from 70 K and nitrogen from 80 K.
 
 RP-1 breaks down when hot: half of it in 167 min at 648 K, 30 min at 698 K and 11 min at 773 K [3]. Its file ends at 600 K.
 

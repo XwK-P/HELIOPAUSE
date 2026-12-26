@@ -239,7 +239,7 @@ class File:
             elif l[0] == '[': k = l.strip()[1:-1]
             elif k not in s.col: s.col[k] = w; s.v[k] = []
             else: s.v[k].append([float(x) for x in w])
-        if not all(np.isfinite(r).all() for r in s.v.values()): raise ValueError(f'{name}: a value is missing')      # max() below would pass over it
+        if not all(np.isfinite(r).all() for r in s.v.values()): raise ValueError(f'{name}: a value is missing')      # Python's max(), which file_checks uses, would pass over it
         for k, r in s.v.items():
             a = np.array(r); n = [q[0] for q in s.ax]; d = 1
             while np.prod(n[:d]) < len(a): d += 1
