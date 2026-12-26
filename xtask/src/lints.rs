@@ -24,6 +24,10 @@ const KEPT: [&str; 7] = ["too_many_lines", "cognitive_complexity", "all", "pedan
 const LEVELS: [&str; 2] = ["allow", "expect"];
 /// Clippy takes its thresholds from the nearest of these files. Ours is at the root, and protected.
 const SETTINGS: [&str; 2] = ["clippy.toml", ".clippy.toml"];
+/// What decides for a folder and those below it which programs `cargo` runs. The guard protects it everywhere else.
+const STEERING: [&str; 4] = ["/.cargo/config.toml", "/.cargo/config", "/rust-toolchain.toml", "/rust-toolchain"];
+/// The only package of its name.
+const OURS: &str = "xtask/Cargo.toml";
 
 pub fn check() -> Vec<String> {
     problems().unwrap_or_else(|e| vec![e])
@@ -37,12 +41,9 @@ fn problems() -> Result<Vec<String>, String> {
     let mut found = weaker(&rules, given.unwrap_or(&toml::Table::new()));
     for path in files::below(".").map_err(|e| e.to_string())? {
         if path != SETTINGS[0] && path.rsplit('/').next().is_some_and(|name| SETTINGS.contains(&name)) {
-            found.push(format!("{path}: Clippy's settings are the clippy.toml at the root"));
+            found.push(format!("{path}: Clippy's settings are the clippy.toml at the root. Delete this one"));
         }
-        // From such a folder `cargo xtask` would start a program of that name in it.
-        if path != FILE && path.ends_with("/Cargo.toml") && !path.starts_with(files::THIRD_PARTY) && read(&path)?.contains_key("workspace") {
-            found.push(format!("{path}: has a [workspace] of its own. The one at the root holds all our code"));
-        }
+        found.extend(misleads(&path, || read(&path).ok()).map(|why| format!("{path}: {why}")));
     }
     for top in ["crates", "conformance", "xtask"] {
         for path in files::below(top).map_err(|e| format!("{top}: {e}"))? {
@@ -60,6 +61,19 @@ fn problems() -> Result<Vec<String>, String> {
         }
     }
     Ok(found)
+}
+
+/// Whether `cargo xtask` could start something else than our checks because of a file, in its folder or one that leads there.
+fn misleads(path: &str, manifest: impl Fn() -> Option<toml::Table>) -> Option<&'static str> {
+    // A Mac or Windows finds a file in capitals too.
+    let low = path.to_ascii_lowercase();
+    if low.starts_with(files::THIRD_PARTY) && STEERING.iter().any(|end| low.ends_with(end)) {
+        return Some("counts only for a cargo that is started in there, and could give `cargo xtask` another meaning. Delete it from the copy");
+    }
+    // A manifest that can't be read starts nothing.
+    let named = |t: toml::Table| t.get("package").or(t.get("project")).and_then(|p| p.get("name")).and_then(toml::Value::as_str) == Some("xtask");
+    (path != OURS && low.rsplit('/').next() == Some("cargo.toml") && manifest().is_some_and(named))
+        .then_some("only our checks may be called xtask, or `cargo xtask` could start this instead. Give it another name, or delete it from a copy")
 }
 
 /// The workspace may have more rules than the copy, and stricter ones. So a new one goes into Cargo.toml first.
@@ -136,6 +150,27 @@ mod tests {
             ("/// To allow all of it\n#[inline]", false),
         ] {
             assert_eq!(!switched_off(&format!("{attribute}\nfn f() {{}}")).is_empty(), off, "{attribute}");
+        }
+    }
+
+    #[test]
+    fn nothing_else_answers_to_the_name_of_the_checks() {
+        for (path, manifest, wrong) in [
+            ("tools/Cargo.toml", "[workspace]\n[package]\nname = 'xtask'", true),
+            ("tools/Cargo.toml", "[package]\nname = 'xtask'\nworkspace = '../third_party/w'", true),
+            ("third_party/w/tools/Cargo.toml", "[package]\nname = 'xtask'", true),
+            ("third_party/w/cargo.toml", "[project]\nname = 'xtask'", true),
+            ("xtask/Cargo.toml", "[package]\nname = 'xtask'", false),
+            ("prototypes/patch/Cargo.toml", "[workspace]\n[package]\nname = 'patch'", false),
+            ("third_party/w/Cargo.toml", "[workspace]\nmembers = ['xtask']", false),
+            ("third_party/w/templates/Cargo.toml", "name = {{ name }}", false),
+            ("third_party/w/.cargo/config.toml", "", true),
+            ("third_party/w/.cargo/config", "", true),
+            ("third_party/w/rust-toolchain", "", true),
+            ("third_party/w/docs/config.toml", "", false),
+            ("third_party/w/.cargo/config_fast_builds.toml", "", false),
+        ] {
+            assert_eq!(misleads(path, || toml::from_str(manifest).ok()).is_some(), wrong, "{path}: {manifest}");
         }
     }
 

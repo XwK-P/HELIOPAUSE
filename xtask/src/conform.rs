@@ -30,7 +30,7 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
     if let Some(id) = only.iter().find(|id| !rows.iter().any(|p| p.row.id == **id)) {
         return Err(format!("{id} has no row in the register"));
     }
-    let Measured { values, excused, tested, said } = measure(only)?;
+    let Measured { values, excused, calls, said } = measure(only)?;
     let mut broken = 0;
     let mut silent = 0;
     let mut elsewhere = 0;
@@ -55,7 +55,7 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
             Verdict::NotYet(text) => {
                 not_yet += 1;
                 // A test that ran and said nothing has failed on its way.
-                let mute = of_row.is_empty() && tested.contains(&row.id) && runs_here(row, excuse);
+                let mute = of_row.is_empty() && calls.iter().any(|c| c.is_about(row)) && runs_here(row, excuse);
                 silent += usize::from(mute);
                 if !only.is_empty() || !of_row.is_empty() || mute {
                     println!("{}", line("not yet", if mute { MUTE } else { &text }));
@@ -116,8 +116,8 @@ struct Measured {
     values: BTreeMap<(String, String), Vec<f64>>,
     /// Why this machine can't measure a quantity, as its test says.
     excused: BTreeMap<(String, String), String>,
-    /// The ids that a test reports, or would if it came that far.
-    tested: BTreeSet<String>,
+    /// What the tests report, or would if they came that far.
+    calls: Vec<limits::Call>,
     /// What the tests printed.
     said: String,
 }
@@ -125,9 +125,9 @@ struct Measured {
 /// Runs the test crates that report the wanted ids.
 fn measure(only: &[&str]) -> Result<Measured, String> {
     let calls: Vec<limits::Call> = limits::reports()?.calls.into_iter().filter(|c| !c.excuse).collect();
-    let mut found = Measured { tested: calls.iter().map(|c| c.id.clone()).collect(), ..Measured::default() };
     let wanted = calls.iter().filter(|c| only.is_empty() || only.contains(&c.id.as_str()));
     let crates: BTreeSet<String> = wanted.filter_map(|c| c.file.split('/').nth(1)).map(|folder| format!("conformance-{folder}")).collect();
+    let mut found = Measured { calls, ..Measured::default() };
     if crates.is_empty() {
         return Ok(found);
     }

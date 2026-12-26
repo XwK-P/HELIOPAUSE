@@ -95,7 +95,7 @@ pub struct Call {
 
 impl Call {
     /// Whether it names a row, as far as the code shows.
-    fn is_about(&self, row: &Row) -> bool {
+    pub fn is_about(&self, row: &Row) -> bool {
         self.id == row.id && self.quantity.as_ref().is_none_or(|q| *q == row.quantity)
     }
 }
