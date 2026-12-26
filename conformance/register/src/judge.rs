@@ -41,8 +41,7 @@ pub fn judge(row: &Row, values: &[f64], runs_here: bool) -> Verdict {
             let stated = row.error.unwrap_or(0.0);
             let now = limit.error(value, stated);
             // The document rounded its error, so the measured one is rounded like it.
-            let decimals = stated.to_string().split_once('.').map_or(0, |(_, digits)| digits.len());
-            let rounded = format!("{now:.decimals$}").parse().unwrap_or(f64::NAN);
+            let rounded = format!("{now:.*}", row.decimals).parse().unwrap_or(f64::NAN);
             if limit.distance(value).is_finite() && !limit.is_worse(rounded, stated) {
                 Verdict::Holds(format!("{said}, a documented miss"))
             } else {
@@ -84,6 +83,11 @@ mod tests {
         for (limit, value, holds) in [
             ("expected=3500\nwithin_percent=5\nerror=6.9", 3257.0, true),
             ("expected=3500\nwithin_percent=5\nerror=6.9", 3256.0, false),
+            ("expected=100\nwithin=5\nerror=7", 107.4, true),
+            ("expected=100\nwithin=5\nerror=7.0", 107.4, false),
+            ("expected=100\nwithin=5\nerror=7.0", 107.04, true),
+            ("expected=100\nwithin=5\nerror=70e-1", 107.4, false),
+            ("expected=100\nwithin=5\nerror=0.7e1", 107.4, true),
             ("expected=34800\nwithin_factor=3\nerror=0.27", 9250.0, true),
             ("expected=34800\nwithin_factor=3\nerror=0.27", 9200.0, false),
             ("expected=3402\nwithin_percent=30\nerror=73.4", 5900.0, true),

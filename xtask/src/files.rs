@@ -51,21 +51,26 @@ pub fn git(words: &[&str]) -> Result<String, String> {
     String::from_utf8(out.stdout).map_err(|_| format!("git {}: the answer is not UTF-8", words.join(" ")))
 }
 
-/// The commit of `main` that the present state grew from. In a merge that isn't committed yet, the state already holds what
-/// it brings in.
-pub fn base() -> Result<String, String> {
-    let merging = git(&["rev-parse", "--quiet", "--verify", "MERGE_HEAD"]);
-    let main = ["origin/main", "main"].into_iter().find_map(|main| {
-        let words = ["merge-base", main, "HEAD"];
-        git(&words.into_iter().chain(merging.as_deref().ok().map(str::trim)).collect::<Vec<_>>()).ok()
-    });
-    main.map(|commit| commit.trim().to_owned()).ok_or_else(|| {
-        let has = |branch: &&str| git(&["rev-parse", "--quiet", "--verify", branch]).is_ok();
+/// The branch `main`, as it was last fetched.
+pub fn main() -> Result<&'static str, String> {
+    let has = |branch: &&str| git(&["rev-parse", "--quiet", "--verify", branch]).is_ok();
+    ["origin/main", "main"].into_iter().find(has).ok_or("git: there is no branch main to compare with. Fetch it first".into())
+}
+
+/// The commit of `main` that a commit grew from. For `HEAD` that means the present state: in a merge that isn't committed yet
+/// it already holds what it brings in.
+pub fn base(of: &str) -> Result<String, String> {
+    let merging = if of == "HEAD" { git(&["rev-parse", "--quiet", "--verify", "MERGE_HEAD"]).ok() } else { None };
+    let words: Vec<&str> = ["merge-base", main()?, of].into_iter().chain(merging.as_deref().map(str::trim)).collect();
+    git(&words).map(|commit| commit.trim().to_owned()).map_err(|_| {
+        let has = git(&["cat-file", "-e", &format!("{of}^{{commit}}")]).is_ok();
         let short = || git(&["rev-parse", "--is-shallow-repository"]).is_ok_and(|answer| answer.trim() == "true");
-        let why = match ["origin/main", "main"].iter().any(has) {
-            false => "there is no branch main to compare with. Fetch it first",
-            true if short() => "this copy holds only the last part of the history, and where it left main isn't in it. Run: git fetch --unshallow origin",
-            true => "this branch and main have no commit in common",
+        let why = match has {
+            false => format!("this copy doesn't hold the commit {of}. Fetch it first"),
+            true if short() => {
+                "this copy holds only the last part of the history, and where it left main isn't in it. Run: git fetch --unshallow origin".into()
+            }
+            true => "this branch and main have no commit in common".into(),
         };
         format!("git: {why}")
     })

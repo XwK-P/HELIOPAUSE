@@ -5,16 +5,18 @@ use std::process::Command;
 
 use serde_json::Value;
 
-use crate::{documents, files, spdx};
+use crate::{documents, files, lock, spdx};
 
 const THIRD_PARTY: &str = "/third_party/";
 const DECISIONS: &str = "docs/decisions/README.md";
 
 pub fn check() -> Vec<String> {
-    match (metadata(), files::read(DECISIONS)) {
-        (Ok(all), Ok(decisions)) => problems(&all, &recorded(&decisions)),
-        (Err(e), _) | (_, Err(e)) => vec![e],
-    }
+    let run = || {
+        let mut found = lock::strangers(&files::read("Cargo.lock")?)?;
+        found.extend(problems(&metadata()?, &recorded(&files::read(DECISIONS)?)));
+        Ok(found)
+    };
+    run().unwrap_or_else(|e: String| vec![e])
 }
 
 /// Every package of the build, ours and others', as Cargo resolves them.

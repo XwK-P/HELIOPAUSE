@@ -183,7 +183,7 @@ impl Documents {
             // The unit in a header such as `Published, kg` belongs to every number below it.
             let measured = kept(&|name| !outcome(name)).into_iter().map(|(name, cell)| match name.rsplit_once(", ") {
                 Some((_, unit)) if cell.contains(|c: char| c.is_ascii_digit()) => format!("{cell} {unit}"),
-                _ => cell.to_owned(),
+                _ => cell,
             });
             let words = measured.collect::<Vec<_>>().join(" | ");
             let mixed = row.cells.iter().any(|(name, _)| is_limit(name) && EXPECTED.iter().any(|e| name.contains(e)));
@@ -214,12 +214,28 @@ fn is_limit(column: &str) -> bool {
     LIMITS.iter().any(|l| column.contains(l))
 }
 
-/// In a column such as `Error (limit)` only what stands in the last brackets is a promise. Without them there is none.
-fn only_limit<'a>(column: &str, cell: &'a str) -> &'a str {
+/// In a column such as `Error (limit)` only what stands in the last brackets, and after them, is a promise. Without them there
+/// is none.
+fn only_limit(column: &str, cell: &str) -> String {
     if !(is_limit(column) && column.contains("error")) {
-        return cell;
+        return cell.to_owned();
     }
-    cell.rfind('(').map_or("", |open| cell[open..].trim_matches(['(', ')']))
+    let cell = said(cell);
+    let (mut depth, mut last) = (0, None);
+    for (i, c) in cell.char_indices() {
+        match c {
+            '(' => {
+                last = if depth == 0 { Some((i + 1, cell.len())) } else { last };
+                depth += 1;
+            }
+            ')' if depth > 0 => {
+                depth -= 1;
+                last = last.map(|(open, end)| (open, if depth == 0 { i } else { end }));
+            }
+            _ => {}
+        }
+    }
+    last.map_or(String::new(), |(open, end)| format!("{}{}", &cell[open..end], cell[end..].trim_start_matches(')')))
 }
 
 fn join(text: &mut String, more: &str) {
@@ -373,6 +389,16 @@ mod tests {
         assert_eq!((part("ABC-V1"), part("ABC-V2")), (("4 m/s, 2%", "7", true), ("", "", false)));
         assert_eq!((found["ABC-V1"].words.as_str(), found.len()), ("7 kg | 4 m/s [22], **2%**", 3));
         assert!(documents.problems().is_empty());
+        for (cell, limit) in [
+            ("**+4.2% (5%)**", "5%"),
+            ("+4.2% (5%) [1]", "5%"),
+            ("+4.2% (5%), [Rate](a.md#b)", "5%, Rate"),
+            ("+4.2% (as of today) (5% (3 σ)) after 2 days", "5% (3 σ) after 2 days"),
+            ("+4.2% (5%", "5%"),
+            ("+4.2%", ""),
+        ] {
+            assert_eq!(only_limit("error (limit)", cell), limit, "{cell}");
+        }
         assert_eq!(said("[Loaded](a.md) `x` [17, 3] and **5** [6]"), "Loaded x and 5");
     }
 

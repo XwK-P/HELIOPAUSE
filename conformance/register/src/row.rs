@@ -21,6 +21,9 @@ pub struct Row {
     pub state: State,
     /// Of a documented miss: how far off it is, as the document states it. See `Limit::stated`.
     pub error: Option<f64>,
+    /// How many decimals `error` is written with. `rows` reads them.
+    #[serde(skip)]
+    pub decimals: usize,
     /// How the limit follows from the document's words, if its numbers don't stand there.
     pub note: Option<String>,
     #[serde(default)]
@@ -192,7 +195,30 @@ pub fn rows(text: &str) -> Result<Vec<Row>, String> {
         #[serde(default)]
         check: Vec<Row>,
     }
-    toml::from_str::<File>(text).map(|f| f.check).map_err(|e| e.to_string())
+    /// The same file for a second look, because 7 and 7.0 are one number.
+    #[derive(Deserialize)]
+    struct Written {
+        #[serde(default)]
+        check: Vec<Miss>,
+    }
+    #[derive(Deserialize)]
+    struct Miss {
+        error: Option<toml::Spanned<f64>>,
+    }
+    let mut rows = toml::from_str::<File>(text).map_err(|e| e.to_string())?.check;
+    let written = toml::from_str::<Written>(text).map_err(|e| e.to_string())?.check;
+    for (row, miss) in rows.iter_mut().zip(written) {
+        row.decimals = miss.error.and_then(|error| text.get(error.span())).map_or(0, decimals);
+    }
+    Ok(rows)
+}
+
+/// Of a number as TOML writes it: 2 for `7.00`, 4 for `1.5e-3`.
+fn decimals(number: &str) -> usize {
+    let (digits, power) = number.split_once(['e', 'E']).unwrap_or((number, "0"));
+    let after = digits.split_once('.').map_or(0, |(_, after)| after.replace('_', "").len());
+    let after = i64::try_from(after).unwrap_or(0) - power.parse::<i64>().unwrap_or(0);
+    usize::try_from(after).unwrap_or(0)
 }
 
 #[cfg(test)]

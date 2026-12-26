@@ -18,7 +18,7 @@ pub struct Snapshot {
 }
 
 pub fn problems(defined: BTreeMap<String, Defined>) -> Result<Vec<String>, String> {
-    let commit = files::base()?;
+    let commit = files::base("HEAD")?;
     let before = at(&commit).map_err(|e| format!("{e} (in {}, the commit of main this change grew from)", &commit[..8]))?;
     let now = snapshot(defined, rows::read()?, files::read(DECISIONS).unwrap_or_default());
     let told = decided(&before.decisions, &now.decisions);

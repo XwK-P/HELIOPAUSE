@@ -60,7 +60,7 @@ fn keep_states(rows: &mut [Row], before: &[Placed]) {
         let was = pairs.iter().find(|(_, new)| *new == row).map(|(old, _)| old);
         // What a design script showed, a test in its place has yet to show.
         if let Some(old) = was.filter(|old| old.venue != Venue::DesignScript || row.venue == Venue::DesignScript) {
-            (row.state, row.error) = (old.state, old.error);
+            (row.state, row.error, row.decimals) = (old.state, old.error, old.decimals);
         }
     }
 }
@@ -87,6 +87,7 @@ fn row(from: &TableRow) -> Result<Row, String> {
         venue: venue(&cell("venue"))?,
         state: State::Target,
         error: None,
+        decimals: 0,
         note: None,
         evidence_for: models("evidence for")?,
         tuned_for: models("tuned")?,
@@ -166,7 +167,7 @@ pub fn text(rows: &[Row]) -> String {
         let state = format!("{:?}", row.state).to_lowercase();
         let _ = writeln!(out, "state = \"{state}\"");
         if let Some(error) = row.error {
-            let _ = writeln!(out, "error = {}", toml::Value::from(error));
+            let _ = writeln!(out, "error = {error:.*}", row.decimals);
         }
     }
     out

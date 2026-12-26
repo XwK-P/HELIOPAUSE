@@ -39,6 +39,6 @@ pub fn shared(a: &str, b: &str) -> usize {
 /// measure differs. A test may take the place of a design script at the same time.
 pub fn reworded(old: &Row, new: &Row) -> usize {
     let venue = if old.venue == Venue::DesignScript { old.venue } else { new.venue };
-    let put = Row { quantity: old.quantity.clone(), venue, state: old.state, error: old.error, note: old.note.clone(), ..new.clone() };
+    let put = Row { quantity: old.quantity.clone(), venue, state: old.state, error: old.error, decimals: old.decimals, note: old.note.clone(), ..new.clone() };
     if put == *old && sizes(&old.quantity) == sizes(&new.quantity) { 1 + shared(&old.quantity, &new.quantity) } else { 0 }
 }

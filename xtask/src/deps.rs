@@ -118,8 +118,8 @@ fn allowed(from: &str, to: &str, ours: bool) -> bool {
     if !ours {
         return group > Group::Campaign || CORE_LIBRARIES.contains(&to);
     }
-    if from == CHECKER.0 {
-        return to == CHECKER.1;
+    if from == CHECKER.0 || from == CHECKER.1 {
+        return (from, to) == CHECKER;
     }
     let Some((to_group, to_order, to_base)) = place(to) else { return false };
     if base == to_base || to_group == Group::Tests && MAY_RUN_TESTS.contains(&base) {
@@ -162,6 +162,7 @@ mod tests {
             ("helio-driver", "helio-game"),
             ("helio-game", "conformance-register"),
             ("xtask", "helio-units"),
+            ("conformance-register", "helio-units"),
             ("xtask", "conformance-rules"),
         ] {
             assert_eq!(found(from, &[(to, true)]), 1, "{from} on {to}");

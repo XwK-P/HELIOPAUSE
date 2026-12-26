@@ -101,11 +101,14 @@ fn begins_with(text: &str, unit: &str) -> bool {
 
 /// The other numbers in the words of a check, if they changed without a row that says whether they moved back.
 fn words(id: &str, (old, before): (&Defined, &Snapshot), (new, now): (&Defined, &Snapshot)) -> Option<String> {
-    // A number may move into the column for tolerances, which `limit` compares.
-    if sizes(&old.promised) == sizes(&new.promised) {
+    // A number may move into the column for tolerances, which `limit` compares, if none comes out of it instead.
+    let stay = sizes(&old.promised) == sizes(&new.promised);
+    let (mut old, mut new) = (sizes(&old.rest()), sizes(&new.rest()));
+    let (mut left, mut came) = (old.clone(), new.clone());
+    cancel(&mut left, &mut came, |a, b| a == b);
+    if stay && came.is_empty() {
         return None;
     }
-    let (mut old, mut new) = (sizes(&old.rest()), sizes(&new.rest()));
     for (key, row) in before.rows.iter().filter(|((of, _), _)| of == id) {
         let Some(after) = now.rows.get(key) else { continue };
         let wanted = |row: &Row| [row.expected, row.at_least, row.at_most];
@@ -125,7 +128,11 @@ fn words(id: &str, (old, before): (&Defined, &Snapshot), (new, now): (&Defined, 
 /// The numbers in the words of a check, in order of size. Ids, links and numbers of sources such as `[17]` are left out.
 pub fn sizes(words: &str) -> Vec<f64> {
     let mut kept = documents::said(words);
-    for id in ids::all(&kept.clone()) {
+    // The longest first, because `ORB-V1` also begins `ORB-V14a`.
+    let whole = kept.clone();
+    let mut named = ids::all(&whole);
+    named.sort_by_key(|id| std::cmp::Reverse(id.len()));
+    for id in named {
         kept = kept.replace(id, " ");
     }
     let mut found = numbers::all(&kept);
@@ -190,7 +197,9 @@ fn loosened(old: &Row, new: &Row) -> Option<String> {
         return Some(format!("its state went back from {:?} to {:?}", old.state, new.state));
     }
     let error = |row: &Row| Some(row.limit().ok()?.stated(row.error?));
-    let grew = old.state == State::Miss && new.state == State::Miss && error(new) > error(old);
+    // The same error with fewer decimals lets more pass.
+    let coarser = error(new) == error(old) && new.decimals < old.decimals;
+    let grew = old.state == State::Miss && new.state == State::Miss && (error(new) > error(old) || coarser);
     grew.then(|| "its documented miss grew".into())
 }
 
@@ -248,15 +257,19 @@ pub mod tests {
     fn numbers_in_words_are_compared_and_references_are_not() {
         assert_eq!(sizes("At most 2 minutes ([08](08-platforms.md), SAV-09) [17, 3], three times"), [2.0, 3.0]);
         assert_eq!(sizes("At most 20 minutes [18] for one of 1 or two"), [1.0, 2.0, 20.0]);
+        assert_eq!(sizes("As ORB-V1, ORB-V14a and ORB-V1 say, 3"), [3.0]);
     }
 
     #[test]
     fn tells_a_step_back_from_a_step_forward() {
-        let old = row("expected=1\nwithin=2\nunit='m'\nvenue='component test'\nstate='miss'\nerror=3");
+        let old = row("expected=1\nwithin=2\nunit='m'\nvenue='component test'\nstate='miss'\nerror=3.0");
         for (new, back) in [
-            ("expected=1\nwithin=1\nunit='m'\nvenue='component test'\nstate='miss'\nerror=3", false),
+            ("expected=1\nwithin=1\nunit='m'\nvenue='component test'\nstate='miss'\nerror=3.0", false),
             ("expected=1\nwithin=2\nunit='m'\nvenue='component test'\nstate='passing'", false),
             ("expected=1\nwithin=2\nunit='m'\nvenue='component test'\nstate='miss'\nerror=4", true),
+            ("expected=1\nwithin=2\nunit='m'\nvenue='component test'\nstate='miss'\nerror=3", true),
+            ("expected=1\nwithin=2\nunit='m'\nvenue='component test'\nstate='miss'\nerror=3.00", false),
+            ("expected=1\nwithin=2\nunit='m'\nvenue='component test'\nstate='miss'\nerror=2.9", false),
             ("expected=1\nwithin=2\nunit='m'\nvenue='component test'\nstate='target'", true),
             ("expected=1\nwithin=3\nunit='m'\nvenue='component test'\nstate='passing'", true),
             ("expected=2\nwithin=1\nunit='m'\nvenue='component test'\nstate='passing'", true),
@@ -286,6 +299,11 @@ pub mod tests {
             assert_eq!(!back(&old, &then(words, "", &[row])).is_empty(), stepped, "{words}, {row}");
         }
         assert!(!back(&then("Slow\nLow", "5%", &[]), &then("Slow", "5%", &[])).is_empty());
+        let more = back(&then("Slow", "5%", &[]), &then("Slow\nLow", "5%", &[]));
+        assert_eq!(more[0].1, "it got another row, \"Low\" with the tolerance \"5%\"");
+        // The tolerance got smaller, and only because it took the place of the expected value.
+        assert_eq!(back(&then("3", "30%", &[]), &then("30", "3%", &[]))[0].1, "the numbers in its words went from 3 to 30");
+        assert!(back(&then("At most 5 ms", "", &[]), &then("Delay", "5 ms", &[])).is_empty());
     }
 
     #[test]
