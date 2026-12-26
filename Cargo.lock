@@ -1694,6 +1694,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "conformance-night-engine"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "conformance-views",
+ "glam",
+ "helio-audio",
+ "helio-math",
+ "helio-render",
+ "helio-seen",
+ "helio-session",
+ "helio-shape",
+ "helio-ui",
+ "helio-view",
+ "wgpu",
+]
+
+[[package]]
 name = "conformance-register"
 version = "0.1.0"
 dependencies = [

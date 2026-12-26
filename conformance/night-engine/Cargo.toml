@@ -1,0 +1,24 @@
+[package]
+name = "conformance-night-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+conformance-register.workspace = true
+conformance-views = { path = "../views" }
+glam.workspace = true
+helio-audio.workspace = true
+helio-math.workspace = true
+helio-render.workspace = true
+helio-seen.workspace = true
+helio-session.workspace = true
+helio-shape.workspace = true
+helio-ui.workspace = true
+helio-view.workspace = true
+wgpu.workspace = true
