@@ -210,7 +210,7 @@ impl Renderer {
         let f = &mut self.frame;
         let size = Vec2::new(self.view.size[0] as f32, self.view.size[1] as f32);
         let eye = camera.position.as_vec3();
-        let view = Mat4::look_at_rh(eye, camera.target.as_vec3(), Vec3::Y);
+        let view = glam::camera::rh::view::look_at_mat4(eye, camera.target.as_vec3(), Vec3::Y);
         let aspect = size.x / size.y;
         f.index += 1;
         f.jitter = halton(f.index % 16) * 2.0 / size;

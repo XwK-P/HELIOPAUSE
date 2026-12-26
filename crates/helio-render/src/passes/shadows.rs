@@ -76,12 +76,12 @@ impl Shadows {
 
 /// Layer and matrix of every map. The cube's faces match `cube_face` in shaders/light.wgsl.
 fn views(scene: &Scene) -> Vec<(u32, Mat4)> {
-    let proj = Mat4::perspective_infinite_reverse_rh(std::f32::consts::FRAC_PI_2, 1.0, NEAR);
+    let proj = glam::camera::rh::proj::directx::perspective_infinite_reverse(std::f32::consts::FRAC_PI_2, 1.0, NEAR);
     let faces = [(Vec3::X, Vec3::Y), (Vec3::NEG_X, Vec3::Y), (Vec3::Y, Vec3::NEG_Z), (Vec3::NEG_Y, Vec3::Z), (Vec3::Z, Vec3::Y), (Vec3::NEG_Z, Vec3::Y)];
     let mut out = vec![];
     for (i, e) in scene.emitters.iter().enumerate() {
         for (f, (forward, up)) in faces.iter().enumerate() {
-            out.push((i as u32 * CUBE_FACES + f as u32, proj * Mat4::look_to_rh(e.position, *forward, *up)));
+            out.push((i as u32 * CUBE_FACES + f as u32, proj * glam::camera::rh::view::look_to_mat4(e.position, *forward, *up)));
         }
     }
     out.extend(scene.lamps.iter().map(|l| (l.shadow as u32, l.view_proj)));
@@ -106,7 +106,7 @@ mod tests {
 
     #[test]
     fn cube_faces_match_their_matrices() {
-        let proj = Mat4::perspective_infinite_reverse_rh(std::f32::consts::FRAC_PI_2, 1.0, NEAR);
+        let proj = glam::camera::rh::proj::directx::perspective_infinite_reverse(std::f32::consts::FRAC_PI_2, 1.0, NEAR);
         let faces = [(Vec3::X, Vec3::Y), (Vec3::NEG_X, Vec3::Y), (Vec3::Y, Vec3::NEG_Z), (Vec3::NEG_Y, Vec3::Z), (Vec3::Z, Vec3::Y), (Vec3::NEG_Z, Vec3::Y)];
         for d in [
             Vec3::new(3.0, 1.0, -2.0),
@@ -117,7 +117,7 @@ mod tests {
             Vec3::new(1.0, 2.0, -5.0),
         ] {
             let (s, face) = cube_face(d);
-            let q = proj * Mat4::look_to_rh(Vec3::ZERO, faces[face].0, faces[face].1) * d.extend(1.0);
+            let q = proj * glam::camera::rh::view::look_to_mat4(Vec3::ZERO, faces[face].0, faces[face].1) * d.extend(1.0);
             let uv = (q.x / q.w, -q.y / q.w);
             assert!((uv.0 - s.x / s.z).abs() < 1e-5 && (uv.1 - s.y / s.z).abs() < 1e-5, "{d}: {uv:?} {s} face {face}");
             assert!((q.z / q.w - NEAR / s.z).abs() < 1e-5);

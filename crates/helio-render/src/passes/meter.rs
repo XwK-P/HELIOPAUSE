@@ -77,7 +77,7 @@ impl MeterPass {
         for slot in &self.slots {
             if slot.state.load(Ordering::Acquire) == READY {
                 if let Ok(view) = slot.buffer.get_mapped_range(..) {
-                    self.histogram = Some(view.chunks_exact(4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect());
+                    self.histogram = Some(view.as_chunks::<4>().0.iter().map(|b| u32::from_le_bytes(*b)).collect());
                 }
                 slot.buffer.unmap();
                 slot.state.store(FREE, Ordering::Release);

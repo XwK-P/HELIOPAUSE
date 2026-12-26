@@ -1,6 +1,6 @@
 //! The solid world as the graphics card holds it, and where its lights are.
 
-use glam::{DVec3, Mat4, Vec3};
+use glam::{DVec3, Vec3};
 use helio_render_plume::glow::black_body_color;
 use helio_render_plume::table::PIECES;
 use helio_shape::{EngineShape, LampSpec, Mesh, StandLayout, Vertex, build_scene};
@@ -65,7 +65,7 @@ impl Scene {
 fn vertex_bytes(v: &Vertex) -> [u8; 40] {
     let mut out = [0; 40];
     let floats = v.position.iter().chain(&v.normal).chain(&v.uv);
-    for (chunk, f) in out.chunks_exact_mut(4).zip(floats) {
+    for (chunk, f) in out.as_chunks_mut::<4>().0.iter_mut().zip(floats) {
         chunk.copy_from_slice(&f.to_le_bytes());
     }
     out[32..36].copy_from_slice(&v.material.to_le_bytes());
@@ -92,7 +92,7 @@ fn lamp(l: &LampSpec, index: u32) -> LampUniform {
     let (position, target) = (v3(l.position), v3(l.target));
     let direction = (target - position).normalize();
     let half = l.half_angle as f32;
-    let proj = Mat4::perspective_infinite_reverse_rh(half * 2.2, 1.0, 0.3);
+    let proj = glam::camera::rh::proj::directx::perspective_infinite_reverse(half * 2.2, 1.0, 0.3);
     LampUniform {
         position,
         cos_outer: half.cos(),
@@ -100,7 +100,7 @@ fn lamp(l: &LampSpec, index: u32) -> LampUniform {
         cos_inner: (half * 0.55).cos(),
         intensity: v3(black_body_color(l.kelvin)) * l.candela as f32,
         shadow: (MAX_EMITTERS as u32 * CUBE_FACES + index) as f32,
-        view_proj: proj * Mat4::look_at_rh(position, target, Vec3::Y),
+        view_proj: proj * glam::camera::rh::view::look_at_mat4(position, target, Vec3::Y),
     }
 }
 

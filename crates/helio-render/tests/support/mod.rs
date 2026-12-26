@@ -53,7 +53,7 @@ pub fn read_buffer(gpu: &Gpu, copy: impl FnOnce(&mut CommandEncoder, &Buffer), s
 pub fn read_numbers(gpu: &Gpu, from: &Buffer, cells: [u32; 3]) -> Vec<f32> {
     let size = u64::from(cells.iter().product::<u32>()) * 4;
     let bytes = read_buffer(gpu, |encoder, buffer| encoder.copy_buffer_to_buffer(from, 0, buffer, 0, size), size);
-    bytes.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect()
+    bytes.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b)).collect()
 }
 
 /// Every cell of a half-float grid, x fastest.
@@ -70,7 +70,7 @@ pub fn read_grid(gpu: &Gpu, view: &TextureView) -> Vec<[f32; 4]> {
         );
     }, total);
     bytes.chunks_exact(row as usize)
-        .flat_map(|line| line[..(size.width * 8) as usize].chunks_exact(8).map(|t| [0, 2, 4, 6].map(|i| half(u16::from_le_bytes([t[i], t[i + 1]])))).collect::<Vec<_>>())
+        .flat_map(|line| line[..(size.width * 8) as usize].as_chunks::<8>().0.iter().map(|t| [0, 2, 4, 6].map(|i| half(u16::from_le_bytes([t[i], t[i + 1]])))).collect::<Vec<_>>())
         .collect()
 }
 

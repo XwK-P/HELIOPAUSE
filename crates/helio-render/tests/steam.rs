@@ -135,7 +135,7 @@ fn the_cloud_has_no_light_of_its_own() {
     let buffer = gpu.uniform("frame", &frame);
     let (layout, group) = dark_frame(&gpu, &buffer);
     let light = SteamLight::new(&gpu, &layout, &shadows, &steam);
-    let mut brightest = |steam: &mut Steam, frame: &FrameUniform| {
+    let brightest = |steam: &mut Steam, frame: &FrameUniform| {
         gpu.queue.write_buffer(&buffer, 0, bytemuck::bytes_of(frame));
         let mut encoder = gpu.device.create_command_encoder(&Default::default());
         light.run(&gpu, &mut encoder, &group, steam, frame);

@@ -83,7 +83,7 @@ pub const NEAR: f32 = 0.1;
 
 /// Reversed depth, 1 at the near plane and 0 at infinity (docs/tech/03, section 3).
 pub fn projection(fov: f32, aspect: f32, jitter: Vec2) -> Mat4 {
-    Mat4::from_translation(jitter.extend(0.0)) * Mat4::perspective_infinite_reverse_rh(fov, aspect, NEAR)
+    Mat4::from_translation(jitter.extend(0.0)) * glam::camera::rh::proj::directx::perspective_infinite_reverse(fov, aspect, NEAR)
 }
 
 /// The `i`th of a sequence that fills the unit square evenly, centered on zero.

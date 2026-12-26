@@ -117,7 +117,7 @@ impl Profiler {
         let r = self.returns.iter().find(|r| r.state.load(Ordering::Acquire) == READY)?;
         let ticks: Vec<u64> = {
             let view = r.buffer.slice(..).get_mapped_range().ok()?;
-            view.chunks_exact(8).map(|b| b.iter().rev().fold(0, |n, byte| n << 8 | u64::from(*byte))).collect()
+            view.as_chunks::<8>().0.iter().map(|b| b.iter().rev().fold(0, |n, byte| n << 8 | u64::from(*byte))).collect()
         };
         r.buffer.unmap();
         r.state.store(FREE, Ordering::Release);

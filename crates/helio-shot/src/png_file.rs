@@ -25,7 +25,7 @@ pub fn save(gpu: &Gpu, texture: &Texture, path: &str) {
     let mapped: &[u8] = &mapped;
     let mut rgb = Vec::with_capacity((w * h * 3) as usize);
     for line in mapped.chunks_exact(row as usize) {
-        rgb.extend(line[..(w * 4) as usize].chunks_exact(4).flat_map(|p| [p[0], p[1], p[2]]));
+        rgb.extend(line[..(w * 4) as usize].as_chunks::<4>().0.iter().flat_map(|p| [p[0], p[1], p[2]]));
     }
     if let Some(dir) = std::path::Path::new(path).parent() {
         std::fs::create_dir_all(dir).expect("the output folder could not be made");

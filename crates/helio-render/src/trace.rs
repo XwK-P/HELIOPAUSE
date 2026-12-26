@@ -39,7 +39,9 @@ impl Tracer {
         let at = |i: u32| Vec3::from_array(mesh.vertices[i as usize].position);
         let mut triangles: Vec<Triangle> = mesh
             .indices
-            .chunks_exact(3)
+            .as_chunks::<3>()
+            .0
+            .iter()
             .filter_map(|t| {
                 let (a, b, c) = (at(t[0]), at(t[1]), at(t[2]));
                 let (ab, ac) = (b - a, c - a);
@@ -101,8 +103,9 @@ impl Tracer {
                 top += 2;
                 continue;
             }
-            for i in node.first as usize..(node.first + node.count) as usize {
-                if let Some(t) = crossing(&self.triangles[i], from, dir)
+            let first = node.first as usize;
+            for (i, triangle) in (first..).zip(&self.triangles[first..first + node.count as usize]) {
+                if let Some(t) = crossing(triangle, from, dir)
                     && t < best.0
                 {
                     best = (t, i);
