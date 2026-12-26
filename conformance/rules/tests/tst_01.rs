@@ -30,7 +30,7 @@ const PROTECTED: [&str; 13] = [
 ];
 
 /// Files that may not go with a protected one, though some of their names look as if they could.
-const OTHERS: [&str; 12] = [
+const OTHERS: [&str; 11] = [
     CODE,
     "crates/pump/Cargo.toml",
     "crates/pump/docs/notes.md",
@@ -39,11 +39,39 @@ const OTHERS: [&str; 12] = [
     "docs-old/notes.md",
     "documents.md",
     "Cargo.toml",
-    TOOLS,
     "rustfmt.toml",
     "README.md",
     ".gitignore",
 ];
+
+/// Only its tables of libraries are open. The rest is as protected as the program it builds.
+const TOOLS_TEXT: &str = r#"[package]
+name = "xtask"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "xtask"
+path = "src/main.rs"
+
+[dependencies]
+fig = "=0.3.0"
+
+[dev-dependencies]
+lime = "=0.3.0"
+
+[build-dependencies]
+kiwi = "=0.3.0"
+
+[target.'cfg(windows)'.dependencies]
+plum = "=0.3.0"
+
+[target.'cfg(windows)'.dev-dependencies]
+date = "=0.3.0"
+
+[target.'cfg(windows)'.build-dependencies]
+nut = "=0.3.0"
+"#;
 
 const LOCK_TEXT: &str = r#"version = 4
 
@@ -101,6 +129,8 @@ fn a_protected_path_travels_with_documents_only() {
     moved(&mut cases);
     in_every_state(&mut cases);
     locked(&mut cases);
+    manifest(&mut cases);
+    manifest_on_main(&mut cases);
     honest(&mut cases);
     let tally = cases.run(&repository().expect("the honest repository can be planted"));
     report("TST-01", "mixed changes let through by the guard", f64::from(tally.let_through));
@@ -114,6 +144,7 @@ fn repository() -> Result<Folder, String> {
     }
     folder.write(".gitignore", "/target\n*.tmp\n")?;
     folder.write(LOCK, LOCK_TEXT)?;
+    folder.write(TOOLS, TOOLS_TEXT)?;
     folder.becomes_main()?;
     Ok(folder)
 }
@@ -263,13 +294,84 @@ fn locked(cases: &mut Cases) {
     });
 }
 
+/// Changes of the guard's manifest: its program starts in another file, or it gains a library.
+const PATH: [&str; 2] = ["src/main.rs", "src/other.rs"];
+const NEW: [&str; 2] = ["fig = \"=0.3.0\"\n", "fig = \"=0.3.0\"\npear = \"=1.0.0\"\n"];
+
+fn with_code(f: &Folder, [from, to]: [&str; 2]) -> Planted {
+    f.swap(TOOLS, from, to)?;
+    edit(f, CODE)
+}
+
+fn manifest(cases: &mut Cases) {
+    for (name, from, to) in [
+        ("whose program starts in another file", PATH[0], PATH[1]),
+        ("with a second program", "[dependencies]", "[[bin]]\nname = \"other\"\npath = \"src/other.rs\"\n\n[dependencies]"),
+        ("with a target of the kind lib", "[[bin]]", "[lib]\npath = \"src/other.rs\"\n\n[[bin]]"),
+        ("with a build script", "edition = \"2024\"\n", "edition = \"2024\"\nbuild = \"other.rs\"\n"),
+        ("under another name", "[package]\nname = \"xtask\"", "[package]\nname = \"xtool\""),
+        ("with a feature", "[dependencies]", "[features]\ndefault = []\n\n[dependencies]"),
+        (
+            "with a new library and another program",
+            "path = \"src/main.rs\"\n\n[dependencies]\n",
+            "path = \"src/other.rs\"\n\n[dependencies]\npear = \"=1.0.0\"\n",
+        ),
+    ] {
+        cases.fault(&format!("code, and the guard's manifest {name}"), &[TOOLS, CODE], move |f| with_code(f, [from, to]));
+    }
+    cases.fault("code, and the guard's manifest deleted", &[TOOLS, CODE], |f| {
+        f.remove(TOOLS)?;
+        edit(f, CODE)
+    });
+    for library in ["fig", "lime", "kiwi", "plum", "date", "nut"] {
+        let line = format!("{library} = \"=0.3.0\"\n");
+        for (name, new) in [("newer", line.replace("0.3.0", "0.4.0")), ("gone", String::new()), ("joined by a new one", format!("{line}pear = \"=1.0.0\"\n"))] {
+            let line = line.clone();
+            cases.honest(&format!("code, and the guard's library {library} is {name}"), move |f| {
+                with_code(f, [&line, &new])?;
+                edit(f, "Cargo.toml")
+            });
+        }
+    }
+    cases.honest("code, and a new library with a table of its own", move |f| {
+        with_code(f, ["[dev-dependencies]", "[dependencies.pear]\nversion = \"=1.0.0\"\n\n[dev-dependencies]"])
+    });
+    cases.fault("a protected file, and a new library of the guard", &[ROWS, TOOLS], |f| {
+        edit(f, ROWS)?;
+        f.swap(TOOLS, NEW[0], NEW[1])
+    });
+    cases.honest("protected files and a document, and the guard starts in another file", |f| {
+        edit(f, ROWS)?;
+        edit(f, GUARD)?;
+        edit(f, PAGE)?;
+        f.swap(TOOLS, PATH[0], PATH[1])
+    });
+}
+
+/// What counts is the manifest where the branch left `main`, not what `main` has made of it since.
+fn manifest_on_main(cases: &mut Cases) {
+    let on_main = |f: &Folder| -> Planted {
+        f.git(&["switch", "--quiet", "main"])?;
+        f.swap(TOOLS, PATH[0], PATH[1])?;
+        f.commit()?;
+        f.git(&["switch", "--quiet", "change"])
+    };
+    cases.fault("code, and a change of the guard's manifest that main has made too since", &[TOOLS, CODE], move |f| {
+        on_main(f)?;
+        with_code(f, PATH)
+    });
+    cases.honest("code and a new library, and main has changed the guard's manifest since", move |f| {
+        on_main(f)?;
+        with_code(f, NEW)
+    });
+}
+
 fn honest(cases: &mut Cases) {
     let all = |paths: &'static [&'static str]| move |f: &Folder| paths.iter().try_for_each(|path| edit(f, path));
     cases.honest("no change at all", |_| Ok(()));
     cases.honest("protected files alone", all(&PROTECTED));
     cases.honest("everything that is not protected", all(&OTHERS));
     cases.honest("a protected file with documents", all(&[ROWS, PAGE, "docs/new/page.md", "docs/Kármán.md", "docs/new/draw.py"]));
-    cases.honest("the program's Cargo.toml with code", all(&[TOOLS, CODE, "Cargo.toml"]));
     cases.honest(
         "names that only start like a protected path",
         all(&[CODE, "conformance.md", "goldens-old/a.txt", "xtask-old/a.rs", "packs/base/scenarios.toml"]),
