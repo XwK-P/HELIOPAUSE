@@ -177,9 +177,9 @@ Sound parts at rated loads don't break. A break means the load was wrong, the en
 
 $$g(\lambda)=\frac{A s}{\Gamma(1-s)}\,\lambda^{-1-s},\qquad 10^{-4}\le\lambda\le10,\qquad s=0.2,\qquad A=3.41\,f_{team}\,\nu_{new}$$
 
-$\lambda$ is a flaw's chance per flight, strictly the expected count in a nominal flight. The expected number of flaws is $4.88A$. $\nu_{new}$ is the share of component designs that are new, counting a modified design as half. $f_{team}$ falls with experience as $0.5+1.4\times2^{-N}$, where $N$ is the number of all-new designs the agency has brought to ten good flights. A first-time team therefore has 1.9 and an old hand 0.5. Both ends are fits (FLR-F2a, FLR-F2b).
+$\lambda$ is a flaw's chance per flight, strictly the expected count in a nominal flight. The expected number of flaws is $4.88A$. $\nu_{new}$ is the share of component designs that are new. In the calibration below a modified design counts as half. In the game it counts by the $1-\rho$ of its changed parts. $f_{team}$ falls with experience as $0.5+1.4\times2^{-N}$, where $N$ is the number of all-new designs the agency has brought to ten good flights. A first-time team therefore has 1.9 and an old hand 0.5. Both ends are fits (FLR-F2a, FLR-F2b).
 
-**When a design is frozen**, draw the number of flaws from a Poisson distribution. Give each one a component and a row of the failure-mode table, weighted 50% propulsion, 15% tanks and pressurization, 15% structure and separation, and 20% avionics, software and control (Tuned). Then draw:
+**When a design is frozen**, draw the number of flaws from a Poisson distribution. Give each one a component and a row of the failure-mode table, weighted 50% propulsion, 15% tanks and pressurization, 15% structure and separation, and 20% avionics, software and control (Tuned). Within a group, every row that the design can have is equally likely. Then draw:
 
 | Property | Values | Effect |
 |---|---|---|
@@ -205,7 +205,7 @@ The draws are keyed by the campaign seed and the design's own parameters, so a c
 | Gas system | F12, F13 | ln tank pressure |
 | Anything else | its row | None |
 
-A change that none of the variables describes, such as another valve, counts as one correlation length, $\rho$ = 0.61 (Tuned). The changed part gains $1-\rho$ of the new flaws that an all-new one would have. $\nu_{new}$ is only for the first block of a design.
+A family file says which parts each of its parameters touches ([Content](../tech/06-content-and-assets.md)). A number that isn't among the variables, such as a wall thickness, adds a distance of $|\ln(new/old)|/0.5$, at most 1. Another component or material adds 1, which alone gives $\rho$ = 0.61 (Tuned). The squares of all distances add up, as in PRE-M1. The changed part gains $1-\rho$ of the new flaws that an all-new one would have.
 
 **Expected result.** Let $x_i$ be the flight-equivalents of ground test that can expose flaws of kind $i$ (share $\phi_i$): component testing plus static fire for the first kind, static fire for the second and zero for the third. Flight $n$ is lost with probability $1-e^{-m_n}$, where $q=1-e^{-\lambda}$ and
 

@@ -64,12 +64,12 @@ With these lengths, 10% more chamber pressure keeps a correlation of 0.98 with t
 
 | Offset | Variables |
 |---|---|
-| Thrust; specific impulse | ln chamber pressure, ln thrust, mixture ratio over best |
+| Thrust; specific impulse; heat into the wall; tone index | ln chamber pressure, ln thrust, mixture ratio over best |
 | Specific impulse, part that appears only at altitude | ln expansion ratio, ln chamber pressure |
 | Wear rate | ln chamber pressure, ln thrust, ln $k_{tech}$ |
 | Mass of the engine | ln thrust, ln $k_{tech}$ |
 
-The type of injector element is one more variable of thrust, specific impulse and wear. Like-on-like, unlike, coaxial and pintle each have an axis of their own, on which the chosen type stands at $1/\sqrt2$ and the others at 0. Two different types are then one correlation length apart, which keeps 0.61 of the old offset (Tuned).
+The type of injector element is one more variable of all these offsets but the altitude part and the mass. Like-on-like, unlike, coaxial and pintle each have an axis of their own, on which the chosen type stands at $1/\sqrt2$ and the others at 0. Two different types are then one correlation length apart, which keeps 0.61 of the old offset (Tuned).
 
 Different propellant pairs, engine cycles, materials and shield types are separate families with separate functions. A parameter that varies within a flight is stored at up to five knots, with straight lines between them, in truth and belief alike. Drag uses Mach 0.4, 0.9, 1.2, 2 and 4.
 
@@ -94,6 +94,8 @@ At half a length, a well-tested relative cuts the starting spread to 55% of a fr
 | Drag coefficient, per knot | 12 | 15 | 20 | 25 | 0.5 |
 | Heat-shield conductivity | 10 | 15 | 25 | 35 | 3 |
 | Strength over allowable, mean 1.09 | 2.0 | same | same | same | 2.9 |
+| Heat into the chamber wall, on $h_g$ of PRP-M6 | 5 | 10 | 15 | 25 | 3 |
+| Tone index $S$ of PRP-M10 | 10 | 15 | 20 | 30 | 3 |
 | Injector pressure drop | none | none | none | none | 5 |
 | Pump efficiency | none | none | none | none | 1 |
 | Mixture trim | none | none | none | none | 1.5 |
@@ -108,6 +110,8 @@ At half a length, a well-tested relative cuts the starting spread to 55% of a fr
 Mass growth is drawn once per design, so weighing one unit teaches something about the next. The belief about it is centered 60% of the way into the allowance. The example vehicle uses a plain 3% spread.
 
 **Launch-day conditions** join the uncertain inputs under their own names, and their spread is measured instead of believed once sensors read them: oxygen temperature 0.7 K, fuel temperature 5 K and tank pressure 2% ([PRP-M8](02-propulsion.md)), air density and wind ([AER-M1 and AER-M5](04-aerodynamics-atmospheres-entry.md)).
+
+**Heat and tone.** Wall and coolant temperatures teach the agency about the heat. No instrument reads the tone index, so its band narrows only with the status of the family.
 
 **Every other channel** gets its band from the Tuned coefficients behind it, which its own document lists. They join this table when the first vehicle that shows the channel is built. A channel with no named parameter shows its value with the note "no prediction band yet", never a band of zero width.
 
@@ -208,6 +212,8 @@ As a test, the example vehicle was given a commanded cutoff at 1,680 m/s, with a
 
 **Failures inside rehearsals.** Because hidden limits are drawn too, some rehearsals fail. Remove those runs from the band. Report each mechanism as a named threat with its smallest margin, for example "pump inlet pressure comes within 4% of its limit near the end of the burn". Never report how many runs failed, because that is a reliability percentage.
 
+**On the Bench** the runs of a firing plan switch off the breaking, and nothing else. A tank still runs dry, a pump still races and a wall still heats past its limit. Otherwise a design past a limit would leave no run to draw, just when the player needs the picture. The trace goes on past the crossing, and the limit it crossed is the named threat. One more run has every input at its mean. The figures that the Bench prints come from that run, while each band stays centered on the average of the others.
+
 **Quick runs.** Point-mass flight with attitude held on its program, stepped with a fourth-order Runge–Kutta method at up to 1.5 s and landing exactly on each event, reproduced a converged run within 0.002% in apogee and 0.003% in peak dynamic pressure. Quick runs serve sensitivities, learning from flights and large design edits. Bands on temperatures, tanks, control and loads need full runs with the step sizes of the [foundations](00-foundations.md#5-step-sizes).
 
 ### PRE-M5 Lining up by event
@@ -307,6 +313,16 @@ Along one condition, the range reaches 0.49 lengths beyond a single flight, 0.53
 
 **Milder conditions count as covered.** For conditions where harsher is higher, also compute $\nu$ at the points obtained by raising $\mathbf z$ to each stored flight's harsher values, and use the smallest result. This decides only whether a flight counts as demonstrated. It doesn't narrow the band.
 
+**A procedure for a test stand** has other conditions, which decide only whether a firing counts as demonstrated and move no offset:
+
+| Condition | Length scale | Harsher is |
+|---|---|---|
+| Lowest thrust over rated | 0.15 | lower |
+| Highest thrust over rated | 0.10 | higher |
+| Mixture ratio over best | 0.05 | neither |
+| Longest run over design life | 0.25 | higher |
+| Lowest pressure at each pump inlet over the lowest it was designed for | 0.15 | lower |
+
 ## 5. Models: the record and its explanation
 
 ### PRE-M10 Event log
@@ -348,14 +364,14 @@ The number in the first column is the type field. New types go at the end, and n
 | O | A view from outside: tracking, ground cameras, another craft |
 | C | A report by the crew |
 | G | A ground record: design, build, inspection, loading, transport |
-| P | The part itself, recovered or opened |
+| P | The part itself, recovered or opened. On a test stand the wreck is at hand, so this counts as soon as it has been inspected or repaired. |
 | R | A replica test |
 
 | Type | Event | Owner | Evidence that reveals it | Sentence |
 |---|---|---|---|---|
 | 1 | Engine starts | 02 | S chamber pressure; O | {part} lit {value} s after the order. / {part} did not light. / {part} spiked to {value} on starting, past its limit of {limit}. |
 | 2 | Engine stops | 02 | S chamber pressure, acceleration; O | {part} stopped after {value} s of a planned {expected} s. |
-| 3 | Engine limit crossed | 02 | S wall or turbine temperature, shaft speed, inlet or manifold pressure; R | {quantity} in {part} reached {value}, past its limit of {limit}; {expected} was predicted. |
+| 3 | Engine limit crossed | 02 | S wall or turbine temperature, shaft speed, inlet or manifold pressure, vibration for a separated jet or used life; R | {quantity} in {part} reached {value}, past its limit of {limit}; {expected} was predicted. |
 | 4 | Engine part fails | 02, 10 | S vibration, chamber pressure; P | {part} failed: {fault} [after using {value} of its life]. |
 | 5 | Combustion instability | 02 | S vibration; P, R | The chamber of {part} rang at {value} Hz. |
 | 6 | Tank pressure leaves its range | 02 | S tank pressure | Pressure in {part} reached {value}, above / below its limit of {limit}; {expected} was planned. |

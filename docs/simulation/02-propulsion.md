@@ -163,6 +163,12 @@ with $t$ the time since ignition. $\theta_0$, $f_j$ (1 to 8 Hz) and $\varphi_j$ 
 5. Compute wall temperatures (PRP-M6), the lowest throttle (PRP-M9) and the instability index (PRP-M10).
 6. Compute mass and store the engine map. Each built engine adds its offsets (PRP-M18).
 
+**The contour** (Tuned). The chamber is a cylinder of radius $R_c=R_t\sqrt{A_c/A_t}$, and a cone of 30° half-angle leads from it straight to the throat. The cylinder takes the volume that the cone leaves of $L^{\ast}A_t$. Behind the throat the wall follows an arc of radius $0.382R_t$ until it opens at the angle $\theta_n$. A parabola goes on from there. It starts at $\theta_n$ and reaches the exit radius $R_e$ at the angle $\theta_e$, a distance $b(R_e-R_t)/\tan15°$ behind the throat. The bell length $b$ is 0.8 by default. The angles go with $\ln\varepsilon$, with straight lines between these points, for every $b$:
+
+| $\varepsilon$ | 4 | 10 | 20 | 40 | 80 | 200 |
+|---|---|---|---|---|---|---|
+| $\theta_n$; $\theta_e$, degrees | 25; 14 | 29; 11 | 31; 9 | 33; 8 | 34; 7 | 35; 6 |
+
 **The engine map** holds, on 7 mixture ratios by 13 throttle points: main-chamber vacuum thrust, both flows, $p_e$, $M_e$, heat to the walls, and the two inlet gains used by PRP-M8. The mixture ratio may follow a schedule within a burn, as on the Saturn V's upper stages. A second map gives $\varepsilon_s$ and the matching thrust change against $p_c/p_b$. Live flight reads only these, with the cubic of PRP-M1.
 
 **Engine mass** (Tuned, fitted to 18 engines, with $F_v$ in MN and $p_c$ in bar; 15% rms when each engine is predicted from the other 17):
@@ -173,16 +179,16 @@ $k_{cycle}$ is 1.33 for staged combustion and full flow, and 1 for other cycles.
 
 **What the drawing changes.** The fit holds for engines of default proportions. Two parts are computed from the drawing, and their difference from the defaults is added to the fit.
 
-- **Walls**, for a chamber of two walls with one gap between them. Sum both walls over the drawn contour, and subtract the same sum for the default contour at the same area ratio. The inner wall is as thick as drawn. In the default it has $t_{min}$ of PRP-M6, for the same metal, coolant speed and pump pressure, and with the hot side counted no hotter than the metal's limit, so that there is an answer at every pressure. The outer wall is of 304L steel, $1.4\,p_dr/F_{tu}$ thick with $F_{tu}$ = 515 MPa, $p_d$ the fuel pump's discharge pressure and $r$ the radius, and at least 1 mm. In the default it stands at the same $p_d$ as in the drawing. Nickel and copper alloy weigh 8,900 kg/m³, 304L 7,900. This difference isn't multiplied by $k_{tech}$. Tubes or milled channels count as an inner wall of 1 mm in both sums, and a nozzle extension without a jacket has only its own wall in both.
-- **Turbopump**, in cycles whose turbine exhaust leaves the engine, and in expanders. With $\tau$ the sum over all pumps of power over shaft speed, in N m, a turbopump weighs
+- **Walls**, for a chamber of two walls with one gap between them. Sum both walls over the drawn contour, and subtract the same sum for the default contour at the same area ratio. The inner wall is as thick as drawn. In the default it has $t_{min}$ of PRP-M6 for the same metal and coolant speed, with the hot side counted no hotter than the metal's limit, and it is never thicker than 3 mm (Tuned). A large engine with two plain walls then pays for its thick wall, as it should, because real ones use tubes. The outer wall is of 304L steel, $1.4\,p_dr/F_{tu}$ thick with $F_{tu}$ = 515 MPa, $p_d$ the fuel pump's discharge pressure and $r$ the radius, and at least 1 mm. Both walls of the default stand at the default discharge pressure of PRP-M5, as the reference pump below does. In a pressure-fed engine $p_d$ is $\Pi p_c$. More pump pressure is then paid for in the outer wall too. Nickel and copper alloy weigh 8,900 kg/m³, 304L 7,900. This difference isn't multiplied by $k_{tech}$. Tubes or milled channels count as an inner wall of 1 mm in both sums, and a nozzle extension without a jacket has only its own wall in both.
+- **Pumps.** With $\tau$ the sum over all pumps of power over shaft speed, in N m, the pumps and their drive weigh
 
 $$m_{tp}=1.7\,\tau^{0.6}\quad\text{kg}$$
 
-This is a fit to 13 turbopumps from the Agena's 27 kg to the F-1's 1,430 kg, with an error of 17% rms [42]. The same table lists the Atlas booster's at 397 kg without saying whether that is one pump or those of both engines, so it is left out. The rule gives 221 kg for one. Two high-pressure pumps of the RS-25 weigh 22% and 41% less than the rule says, so it isn't used for staged cycles.
+This is a fit to 13 turbopumps from the Agena's 27 kg to the F-1's 1,430 kg, with an error of 17% rms [42]. The Atlas booster's is left out. The table gives it 397 kg, 1.8 times the rule's 221, for an assembly that may serve both of its engines. With it the error is 23% rms. Two high-pressure pumps of the RS-25 weigh 22% and 41% less than the rule says, so staged cycles take 0.68 times the rule (Tuned).
 
-Add $k_{tech}\,[m_{tp}(\tau)-m_{tp}(\tau_0)]$ to the engine. $\tau_0$ belongs to a reference pump for the same thrust, chamber pressure and propellants, with the default discharge pressures of PRP-M5 and the speed that PRP-M8 allows at a lowest inlet pressure of 3 bar with inducers. For a sturdy engine it is 2 bar without inducers. Its rated inlets, too, stand 1 bar above the lowest. With their real pumps, this moves the fitted mass of the F-1, H-1, J-2, LR87-AJ-7 and A-7 by −3% to +6%. Slow pumps, fast coolant and a high injector drop are paid for here.
+Add $k_{tech}\,[m_{tp}(\tau)-m_{tp}(\tau_0)]$ to the engine. $\tau_0$ belongs to a reference pump for the same thrust, chamber pressure and propellants, with the default discharge pressures of PRP-M5 and the speed that PRP-M8 allows at a lowest inlet pressure of 3 bar with inducers. For a sturdy engine it is 2 bar without inducers. Its rated inlets, too, stand 1 bar above the lowest, and it has its pumps on the same shafts as the drawing. In a staged cycle its $\pi$ is that of the drawing. With their real pumps, this moves the fitted mass of the F-1, H-1, J-2, LR87-AJ-7 and A-7 by −3% to +6%. Slow pumps, fast coolant and a high injector drop are paid for here.
 
-An engine for many starts weighs 1.25 times as much (Tuned, PRP-M11), except a light one, because the engines behind the 0.53 include some that fly many times. Injector parts add the shares in PRP-M10.
+An engine for many starts weighs 1.25 times as much (Tuned, PRP-M11). A light one pays for it in work alone, because the engines behind the 0.53 include some that fly many times. Injector parts add the shares in PRP-M10.
 
 At 111 kN and 16 bar the fit gives 129 kg for a conventional engine and 207 kg for a sturdy one. The engine of the [first static firing](missions/first-static-firing.md) is sturdy. Its pumps at 10,000 rpm weigh 31 kg by the rule, where the reference has 25, so the engine weighs 217 kg before the walls.
 
@@ -226,7 +232,7 @@ $$\frac{p_d}{p_c}=1+\frac{\Delta p_{inj}}{p_c}+k_l+\frac{0.21}{(A_c/A_t)^2}+\fra
 - The fourth term is gas that loses pressure because it is heated while it already moves. A narrow chamber costs 5% at a contraction ratio of 2, a wide one 1.3% at 4. The form holds within 0.7% of $p_c$ from 1.5 to 5, and within 1.2% at 1.3.
 - The jacket counts only for the pump that feeds it, as a rule the fuel's (PRP-M6).
 
-**Other cycles** keep the defaults of the table and add what the drawing changes: the injector drop less 0.20, $0.21/(A_c/A_t)^2$ less 0.053, and the jacket less 0.20 for the pump that feeds it. In a staged cycle this is added to both $a_i$ and $b_i$ below. A pressure-fed engine adds it to its $\Pi$, with the whole jacket if it has one, since its default has none (Tuned).
+**Other cycles** keep the defaults of the table and add what the drawing changes: the injector drop less 0.20, $0.21/(A_c/A_t)^2$ less 0.053, and the jacket less 0.20 for the pump that feeds it. In a staged cycle, drop and gas loss are added to whichever of $a_i$ and $b_i$ below isn't 0, and the jacket to the $b_i$ of the pump that feeds it. A pressure-fed engine adds it to its $\Pi$, with the whole jacket if it has one, since its default has none (Tuned).
 
 The engine of the [first static firing](missions/first-static-firing.md) has a drop of 0.25, a contraction ratio of 3 and a jacket of 0.32. Its pumps deliver 1.30 and 1.63 times 16 bar, which is 20.9 and 26.0 bar. Rated power counts inlets 1 bar above the lowest pressure that the player chose (Tuned, PRP-M8), here 2.6 bar. The pumps then take 133 kW, and the turbine 0.66 kg/s of peroxide. The Redstone's 1.12 and 1.46 are measured values of an engine with a smaller drop, and the oxygen side would be too low for this one.
 
@@ -302,7 +308,7 @@ $T_w$ is the hot-side temperature, $t_w$ and $k_w$ wall thickness and conductivi
 | Radiative, niobium / rhenium | wall temperature | 1640 / 2400 K. They run at about 1,700 and 2,500 K [61]. Balance $q=\epsilon\sigma_{SB} T_w^4$. |
 | Ablative | throat grows as $\dot r=\dot r_{70}(p_c/7 \text{bar})^{0.8}$ | $\dot r_{70}$ = 0.01 mm/s, Tuned |
 
-Below burnout, a coolant that boils at the wall holds it within a few degrees of the boiling point at its pressure: 469 K for 75% alcohol at 26 bar (PRP-M17). That is the pressure at the pump. At the throat part of it is already lost and the alcohol boils about 6 K lower, which the model leaves out. Designs keep the flux at least 15% below burnout [45].
+Below burnout, a coolant that boils at the wall holds it within a few degrees of the boiling point at its pressure: 469 K for 75% alcohol at 26 bar (PRP-M17). Its file ends at 480 K and 32 bar. Beyond, continue $\ln p$ as a straight line in $1/T$ through the last two points, which gives 492 K at 40 bar. The pressure to use is that at the pump. At the throat part of it is already lost and the alcohol boils about 6 K lower, which the model leaves out. Designs keep the flux at least 15% below burnout [45].
 
 **Jacket pressure drop.** Fast coolant raises the burnout limit and costs pump power. For one gap of height $h$ all along the wall, with $v$ the speed at the throat, $t_w$ the wall and $D$ the diameter along the contour:
 
@@ -406,6 +412,8 @@ stateDiagram-v2
 
 **Ignition.** Storable propellants light on contact. Spark torches can relight without limit, cartridges of triethylaluminum–triethylborane or pyrotechnics once each. The Redstone lit in two steps: oxygen under gravity and alcohol under tank pressure burned at the igniter, and when that flame burned through a link, the main alcohol and peroxide valves opened [9]. Give such an ignition stage 5% of rated flow for 1 s (Tuned). Unburned propellant $m_u$ gathered before ignition burns at once, with a pressure spike $\Delta p=m_uR_gT_c/V_c$. It falls out of the nozzle with a time constant of 0.12 s (Tuned), so at 5% of rated flow the first engine gathers at most 0.27 kg. An igniter that comes 0.06 s after the propellant makes a spike of 1.5 times rated pressure, enough to burst a conventional chamber. A sturdy one holds until 0.07 s.
 
+**A limit stops the engine only if the running procedure watches it.** In the diagram "limit" means that. An engine without such a rule runs on until something breaks or a tank is dry.
+
 **Failed starts** follow from exposure, in document 10's form for a hazard: each start adds to a running sum, and the fault comes when the sum reaches a hidden limit fixed at build. All values are Tuned.
 
 | Fault | Added per start | Multiplied by |
@@ -440,7 +448,7 @@ Pumps on separate shafts, or with a gear between them, each take their own. An i
 
 $a$ is acceleration along the tank, $h$ the liquid depth above the pump, and $\Delta p_{line}=5\dot m^2/(2\rho A_{line}^2)$ for a line of cross-section $A_{line}$ (Tuned). Below the requirement, pump head is multiplied by $1-1.7(1-Y/Y_{req})$, reaching zero near 40% of the requirement, and wear rises tenfold (Tuned). Swallowed gas above 2% by volume also stops the pump.
 
-**Boost pumps** cut the main pump's requirement by 75%, so in the formula above $S$ counts 2.83 times. They weigh 45% of what the turbopump would weigh without them, and in staged cycles 3% of the engine (Tuned). At the same inlet pressure they save next to nothing, because the faster main pump loses 46%. What they buy is a lower tank pressure.
+**Boost pumps** cut the main pump's requirement by 75%, so in the formula above $S$ counts 2.83 times. They weigh 45% of the reference pump of PRP-M4 (Tuned), which joins the bracket that $k_{tech}$ multiplies there. The faster main pump weighs 46% less than without them. For a pump of the first engine's size that saves 8 kg at a lowest inlet pressure of 1.3 bar, breaks even between 2 and 3 bar, and costs 3 kg at 4 bar.
 
 **Inlet gain**, on by default for every booster engine. In PRP-M7, 5% of rated $p_c$ more at the inlet raises flow by 2.2%, which matters on a tall first stage. It is too strong for the F-1. On [Apollo 11](missions/apollo-11.md) it raises first-stage flow by 3.3% between release and center cutoff, where the flight showed 1.6%, so cutoff comes 1.2% early. Without the gain cutoff comes 0.4% late. For its pogo margin, document 03 receives this gain and the gas volume at each pump inlet, $V_b=0.1D_{line}^3 Y_{req}/Y$ (Tuned), plus any accumulator's.
 
@@ -452,7 +460,7 @@ $a$ is acceleration along the tank, $h$ the liquid depth above the pump, and $\D
 
 $$h_{pt}=0.69\left(\frac{Q^2}{a}\right)^{1/5}$$
 
-(Lubin and Springer [51], as quoted in [62], for a flat bottom, a wide tank and a small outlet), halved by a sump or anti-vortex vanes (Tuned). Below that depth the gas share is $1-h/h_{pt}$, so a pump stops almost at once. The liquid below $h_{pt}$ and in the feed line is the unusable residual. One F-1 oxygen inlet at 3.5 $g_0$ gives 0.41 m.
+(Lubin and Springer [51], as quoted in [62], for a flat bottom, a wide tank and a small outlet), halved by a sump or anti-vortex vanes (Tuned). Below that depth the gas share is $1-h/h_{pt}$, so a pump stops almost at once. The flame goes out with it, and PRP-M7 has one load for the whole shaft, so the turbine then turns free: with full power the first engine passes 1.2 times rated speed in about 0.1 s (F03). In truth the other pump, which still has liquid, would hold it back for longer. The liquid below $h_{pt}$ and in the feed line is the unusable residual. One F-1 oxygen inlet at 3.5 $g_0$ gives 0.41 m.
 
 ### PRP-M9 Throttling and chug
 
@@ -467,7 +475,7 @@ $$\left(\frac{\Delta p_{inj}}{p_c}\right)_{min}=\frac1{2\sqrt{1+(\omega\Theta)^2
 
 Default $\tau_b$ is 0.6 ms for two liquids, 0.25 ms for gas and liquid, and 0.05 ms for two gases (Tuned), divided by $(p_c/70)^{0.5}$ with $p_c$ in bar.
 
-With fixed orifices $\Delta p/p_c$ falls in proportion to throttle, while the need rises as combustion slows. The lowest throttle is where the two meet (40 bisections), or where the flow separates if that comes first. The worked example needs 0.105 at full thrust, and with a rated drop of 0.20 it can throttle to 64%. A pintle injector changes its orifice area and holds the drop nearly constant, which allows 10:1. Below the limit, thrust oscillates by ±10% at the frequency above and damage builds in document 10.
+With fixed orifices $\Delta p/p_c$ falls in proportion to throttle, while the need rises as combustion slows. The lowest throttle is where the two meet (40 bisections), or where the flow separates if that comes first. The worked example needs 0.105 at full thrust, and with a rated drop of 0.20 it can throttle to 64%. A pintle injector changes its orifice area and holds the drop nearly constant, which allows 10:1. Below the limit, thrust oscillates by ±10% at the frequency above and damage builds in document 10. The frequency is mostly faster than a record of 100 readings a second can follow, so the swing isn't stepped: every reading that swings shows its highest and lowest value in each 0.1 s.
 
 ### PRP-M10 High-frequency instability index
 
@@ -499,7 +507,7 @@ $$D=\sum_{starts}\frac1{N_r}+\int\frac{1}{L_r}\left(\frac{p_c}{p_{c,r}}\right)^{
 
 $N_r$ and $L_r$ are the design life in starts and seconds: 5 and 2,000 for expendable engines, 50 and 25,000 for reusable ones, 1,000 and 25,000 for small storable engines. A turbine designed to run hotter than 750 K in oxygen-rich gas, or than the gas-generator or 900 K burner values of PRP-M5 in fuel-rich gas, halves $L_r$ for each 50 K. For engines without a turbine, drop the temperature term. Refurbishment lowers $D$ but never below 20% of what had built up. Wear also costs performance: $\eta_{c^{\ast}}$ drops by $0.01D$ and pump efficiency by $0.05D$.
 
-**Vibration reading** (Tuned). A sensor on the turbopump shows $10\,m$ in $g_0$ rms, with $m$ the flow over rated. It rises evenly to five times that as $D$ goes from 0.9 to 1, which is how a worn bearing shows itself (F01 in document 10). Chug adds a tone at its own frequency, whose amplitude $a_{ch}$ is 10% of thrust over engine mass, in $g_0$. High-frequency instability raises the whole reading ten times. The gauge and the record show rms values over 0.1 s, so the tone adds as $\sqrt{r^2+a_{ch}^2/2}$ to the rest $r$. Bearing temperature is not modeled.
+**Vibration reading** (Tuned). A sensor on the turbopump shows $10\,m$ in $g_0$ rms, with $m$ the flow over rated. It rises evenly to five times that as $D$ goes from 0.9 to 1, which is how a worn bearing shows itself (F01 in document 10). Chug adds a tone at its own frequency, whose amplitude $a_{ch}$ is 10% of thrust over engine mass, in $g_0$. A jet that separates inside the nozzle doubles the reading. High-frequency instability raises it ten times. The gauge and the record show rms values over 0.1 s, so the tone adds as $\sqrt{r^2+a_{ch}^2/2}$ to the rest $r$. Bearing temperature is not modeled.
 
 ### PRP-M12 Thrust vector control actuators
 
@@ -684,8 +692,8 @@ Hot RP-1 breaks down: half of it in 167 min at 648 K, 30 min at 698 K and 11 min
 
 | Fixed | Offset, one standard deviation |
 |---|---|
-| With the design, shared by every engine of the type | 1% in specific impulse for a new design |
-| When the engine is built | shutdown impulse 5%, combustion efficiency 0.5%, throat area 0.5%, injector drop 5%, pump efficiency 1%, mixture trim 1.5%, spool time 5%, thrust direction 0.1° per axis, thrust offset 3 mm |
+| With the design, shared by every engine of the type | 1% in specific impulse for a new design, 15% in $h_g$ of PRP-M6 and 20% in $S$ of PRP-M10. [PRE-M2](15-prediction-and-explanation.md#pre-m2-starting-widths) has the widths for other states of the art. |
+| When the engine is built | shutdown impulse 5%, combustion efficiency 0.5%, throat area 0.5%, $h_g$ 3%, $S$ 3%, injector drop 5%, pump efficiency 1%, mixture trim 1.5%, spool time 5%, thrust direction 0.1° per axis, thrust offset 3 mm |
 | When a solid motor is built | burn rate 0.5%, specific impulse 0.3%, thrust direction 0.1° per axis |
 
 While the campaign rule "hardware surprises" is off, all offsets are zero.
@@ -1291,7 +1299,7 @@ The ten checked hydrogen engines average +0.25%, with 1.1% rms. For hydrocarbon 
 - **NRX-A6.** The published 869 s exceeds even the ideal 855 s at the published 2,406 K with $\varepsilon$ = 100 (assumed), so it probably refers to other conditions.
 - **SPT-100D.** The coefficients come from the older SPT-100B.
 - **Chug.** The model asks for more pressure drop than the reference at every point, so it is conservative.
-- **Turbopumps of the RS-25.** The rule comes from pumps for chamber pressures up to 77 bar. The RS-25's run at far higher power for their weight. PRP-M4 uses the rule only in cycles whose turbine exhaust leaves the engine, and in expanders.
+- **Turbopumps of the RS-25.** The rule comes from pumps for chamber pressures up to 77 bar. The RS-25's run at far higher power for their weight. PRP-M4 therefore takes 0.68 times the rule in staged cycles.
 - **Shock cells.** At $q$ = 1.25 the flow solution's second cell is 10% shorter than the formula, which is why PRP-M21 shortens later cells. The V-2's report counted eight or nine cells 10 feet apart, and the model's core holds 3.4. Counting on to where the axis turns subsonic gives 5. Real cells outlast the core, so draw at least five in flight.
 - **Core length.** The 80,000 lbf engine exits at a fifth of an atmosphere, below the range of $q$ in PRP-M21, where the formula shouldn't be used.
 - **Axis temperature at 95 ft.** The published curve is itself an estimate that seems to leave out afterburning. Without afterburning the model gives 998 K, with it 1,995 K, and the source 1,366 K.

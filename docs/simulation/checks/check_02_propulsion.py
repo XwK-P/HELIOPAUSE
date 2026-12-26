@@ -1106,13 +1106,15 @@ def price_checks():
         P = (vo*(do*16e5-pi_[0])/.72+vf*(df*16e5-pi_[1])/.70); print(f"  first engine: discharge {do:.3f} and {df:.3f} of pc, {16*do:.1f} and {16*df:.1f} bar; inlets {pi_[0]/1e5:.1f} and {pi_[1]/1e5:.1f} bar: {P/1e3:.0f} kW, {P/W:.3f} kg/s of peroxide, torque at 10,000 rpm {P/1047.2:.0f} N m, turbopump {mtp(P/1047.2):.0f} kg")
     nmax = lambda pin, S_, Q, rho, pv: 1e4*((pin-pv)/1.3/rho/y(1e4, Q, S_))**.75
     print(f"  10,000 rpm with 1.3 times the margin needs {(1.3*1141*y(1e4, vo, 28000)+101e3)/1e5:.2f} bar of oxygen and {(1.3*856*y(1e4, vf, 11000)+5.6e3)/1e5:.2f} of alcohol; speed allowed at 1.5, 2 and 3 bar: "+', '.join(f"{min(nmax(q, 28000, vo, 1141, 101e3), nmax(q, 11000, vf, 856, 5.6e3)):.0f}" for q in (1.5e5, 2e5, 3e5))+' rpm')
-    t0 = sum(q*(k*16e5-3e5)/e for q, k, e in ((vo, 1.12, .72), (vf, 1.46, .70)))/(min(nmax(2e5, 28000, vo, 1141, 101e3), nmax(2e5, 11000, vf, 856, 5.6e3))*np.pi/30); print(f"  reference pump of the first engine: {mtp(t0):.1f} kg; a boost pump raises the speed 2.83 times and leaves {2.83**-.6:.2f} of the pump's mass")
+    t0 = sum(q*(k*16e5-3e5)/e for q, k, e in ((vo, 1.12, .72), (vf, 1.46, .70)))/(min(nmax(2e5, 28000, vo, 1141, 101e3), nmax(2e5, 11000, vf, 856, 5.6e3))*np.pi/30); print(f"  reference pump of the first engine: {mtp(t0):.1f} kg; a boost pump raises the speed 2.83 times and leaves {2.83**-.6:.3f} of the pump's mass")
+    alone = lambda pin: mtp((vo*(do*16e5-pin-1e5)/.72+vf*(df*16e5-pin-1e5)/.70)/(min(nmax(pin, 28000, vo, 1141, 101e3), nmax(pin, 11000, vf, 856, 5.6e3))*np.pi/30))
+    print('  its pump at a lowest inlet of so many bar, without and with a boost pump of 45% of the reference, kg: '+'; '.join(f"{q/1e5:g}: {alone(q):.1f}, {alone(q)*2.83**-.6+.45*mtp(t0):.1f}" for q in (1.3e5, 1.5e5, 2e5, 2.5e5, 3e5, 4e5)))
     m0 = 1168*(Fv/1e6)**.998*(4/30)**.311*(16/100)**-.337; print(f"  mass by the fit of PRP-M4: {m0:.0f} kg conventional, {1.6*m0:.0f} sturdy, {.53*m0:.0f} light")
     # wall between coolant and gas at the throat: yield in MPa at temperatures in K, conductivity, limit of the hot side
     TY = [300, 500, 600, 700, 800, 900, 1000]; WALL = {'nickel': ([148, 148, 131, 112, 92, 62, 40], 60., 1100), 'steel': ([205, 162, 148, 138, 129, 116, 103], 25., 1100), 'copper alloy': ([250, 200, 170, 130, 80], 330., 800)}
     c = ch['r']['c']; g = c['cpf'][0]/(c['cpf'][0]-R/c['M'][0]); Ta = c['T'][0]*(1+(4*g/(9*g-5))**(1/3)*(g-1)/2)/(1+(g-1)/2)
     TG = np.linspace(400., 1600., 25); HG = [heat(ch, 3., 1., T_, 4.)[0]/(Ta-T_) for T_ in TG]
-    boil = lambda p: np.interp(np.log(p), np.log([10., 16., 20., 26., 30., 40.]), [426.3, 446.2, 456.4, 469.2, 476.5, 491.])+5
+    boil = lambda p: np.interp(np.log(p), np.log([10., 16., 20., 26., 30., 40.]), [426.3, 446.2, 456.4, 469.2, 476.5, 491.9])+5
     def throat(n, p, t_, v=15.):
         """Chamber pressure p bar, wall t_ m, coolant speed v m/s: hot side K, least thickness m, heat flux W/m2, discharge over chamber pressure. More pressure means more alcohol, so the gap grows."""
         y_, k, _ = WALL[n]; pd = p*(1+.25+.03+.21/9)+jacket(Dt, 4., 3., 1., mf*p/16, v, t_)[2]; Tb = boil(pd); Th = 800.
