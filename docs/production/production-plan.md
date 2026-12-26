@@ -87,7 +87,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 | When this happens | Start |
 |---|---|
-| Now. The probe's tests, the check of pictures and the night engine's own tests are being written, and the campaign is being merged as written, as Puyang left its open choices to us on 26 December | The Bench document |
+| Now. The probe's tests, the check of pictures and the night engine's own tests are being written, and the campaign is merged | The Bench document |
 | The probe's tests are merged | The probe and the console panel |
 | Another place is free | The Record document, then the Procedures document, then teaching. The numbers for the Seat only when nothing for the Stand can start, because nobody needs them before the Stand is judged |
 | The night engine's tests pass, and its clip is recorded on the Mac mini | Ask Puyang to judge it |
@@ -135,7 +135,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 ### Groundwork: 28 packages, about 26 allowances
 
-The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, and the night engine, whose thread stays open for repairs. Three packages are open: the probe's tests, the check of pictures, and the campaign design, which is about to be merged. Only the crew document needs the campaign, and nothing before orbit and return does.
+The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, and the night engine, whose thread stays open for repairs. Three packages are open: the probe's tests, the check of pictures, and the Bench document. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
 
 Then, in this order:
 
@@ -176,7 +176,7 @@ A prototype for release 2's steepest wall. Release 1 does not wait for it.
 
 Weather, storms, radiation, the agency, crew careers, the whole Record, twelve part families, three launch sites, the Long Shot, and the campaign that joins them. Then an agent plays the campaign from the first static fire to the crossing, people play it, and we fix what they find.
 
-One warning from the campaign thread: the estimate of 1,200 flights in the weekly automated campaign leaves out prediction bands, coasting craft and rehearsals. The campaign document must settle a flight budget before `release/campaign` starts.
+**The weekly automated campaign fits.** [The campaign's flight budget](../design/campaign/05-flight-budget.md) replaces the old estimate of 1,200 flights. For release 1 the shortest path to every capstone takes about 8% of one weekly run, and 17% at the highest price our documents give. Flying is the small part. Most of the cost is predicting the band of each new flight plan, so later releases depend on what one band really costs. We measure that at the Stand, with `stand/bands`. The agent that plays the weekly run follows [the nine rules of that document](../design/campaign/05-flight-budget.md#55-rules-for-the-weekly-run), from `orbit/headless` on.
 
 ## 5. What can run in parallel
 
@@ -393,7 +393,7 @@ We cut in this order, and only when the re-estimate at orbit and return, or a la
 3. The solid motor family (`release/solid-motors`)
 4. Spoken radio voices, with captions kept (`release/voices`)
 
-This is the starting order of the game design, confirmed. Together the four are only about 3.5 allowances of work, so **they won't rescue a release that is far too large.** If the re-estimate is more than a quarter over, we bring Puyang a larger choice: fewer part families, a shorter campaign, or a later date. The Line, the Call, the Why trace, the hand-over, crewed orbit and return, and the Long Shot are never cut.
+This is the starting order of the game design, confirmed. After it, [the campaign document](../design/campaign/02-era-1-fire.md#215-if-release-1-must-shrink) lists five smaller cuts, least costly first: two extra Scenarios, the planetary radar, the crewed suborbital hop inside the campaign, the second escape probe, and three of the Long Shot's decisions. They make packages smaller and remove none. Together the first four are only about 3.5 allowances of work, so **they won't rescue a release that is far too large.** If the re-estimate is more than a quarter over, we bring Puyang a larger choice: fewer part families, a shorter campaign, or a later date. The Line, the Call, the Why trace, the hand-over, crewed orbit and return, and the Long Shot are never cut.
 
 ## 11. Who watches the risks
 
@@ -408,7 +408,7 @@ The game design lists [fifteen risks](../design/game-design-document.md#131-the-
 | 5 | Trust in unattended flights | An agent, for the numbers. Players, for trust | The Handover |
 | 6 | Hidden flaws feel like dice | Players who say "bad luck". An agent counts how often traces leave their bands | The Stand, then every night |
 | 7 | The Procedure language fails non-coders | Design, for each new step. Players | X-12, the Handover |
-| 8 | Late eras feel like early ones | Design, in the campaign document. Later eras wait for later releases | When the campaign is reviewed |
+| 8 | Late eras feel like early ones | Design, in the campaign document, [section 6.6](../design/campaign/06-open-questions-and-asks.md#66-the-risk-of-the-same-evening-four-times). Later eras wait for later releases | When each release is planned |
 | 9 | The Long Shot hides scope | Simulation team and an agent | `orbit/long-shot-proof`, every nightly probe, and the untended run in `release/headless` |
 | 10 | Real durations bore people | Players who ask to skip, or who wait instead of using Run Ahead. Puyang, with one sitting of thirty minutes | The Seat, the Handover, release 1 |
 | 11 | Saves and coherence over five releases | Technical director, when a document adds a noun or a second way to do a thing. An agent, for the probe | Every stage's interfaces, every night |

@@ -13,6 +13,7 @@ done = [
   "ground/simulation-docs", "ground/plume-models", "ground/validation-plan",  # merged 2026-12-26
   "ground/workspace", "ground/references", "ground/open-source",
   "ground/look-and-sound",  # merged 2026-12-26
+  "ground/campaign",  # merged 2026-12-26. Puyang left its open choices to us the same day
   "ground/night-engine",  # merged 2026-12-26, with a second change the same day (pull request 31). Its thread stays open for the
   # clip from the Mac mini and for what the tests and Puyang find. The crates it still changes are lent to it below.
   "ground/test-rules",  # merged 2026-12-26. Two smaller changes to xtask follow from the same thread. Nobody waits for them
@@ -32,11 +33,6 @@ failed = []
 #   [[repair]]  id = the failed judgment or experiment, branch, since. It counts as a thread. paths = [...], if the repair
 #               needs only some of the paths it may change. Then only packages that use those paths stop.
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
-
-[[running]]
-id = "ground/campaign"
-branch = "claude/project-thread-dcq4hp"
-since = 2026-12-25
 
 [[running]]
 id = "ground/probe-tests"
