@@ -24,13 +24,16 @@ pub struct Studio {
 
 impl Studio {
     /// Fails where there is no software driver. A real graphics card is never taken instead: it draws other pixels.
+    ///
+    /// # Panics
+    /// If there is such a driver and it is broken, because that must not pass for a machine without one.
     pub fn open() -> Result<Studio, String> {
         let instance = Instance::new(InstanceDescriptor::new_without_display_handle());
         let adapters = pollster::block_on(instance.enumerate_adapters(Backends::VULKAN));
         let adapter = adapters.into_iter().find(|a| a.get_info().device_type == DeviceType::Cpu).ok_or("no software graphics driver")?;
         let info = adapter.get_info();
         let wanted = DeviceDescriptor { required_limits: adapter.limits(), ..Default::default() };
-        let (device, queue) = pollster::block_on(adapter.request_device(&wanted)).map_err(|e| format!("the software driver gives no device: {e}"))?;
+        let (device, queue) = pollster::block_on(adapter.request_device(&wanted)).expect("the software driver gives a device");
         Ok(Studio { gpu: Gpu { device, queue }, driver: format!("{}, {}", info.name, info.driver_info) })
     }
 

@@ -2,7 +2,7 @@
 //!
 //! draw FOLDER     draws every view into a folder
 //! compare FOLDER  the same, and compares each with its approved picture in goldens/. Where one changed, FOLDER also gets a
-//!                 sheet: the approved picture, the new one, and where they differ
+//!                 sheet: the approved picture, the new one, and where they differ. Sheets of an earlier run go
 //! approve FOLDER  takes the pictures in FOLDER as the approved ones. The reviewer or the technical director does this after
 //!                 looking at the sheets, never the author of the change
 
@@ -66,25 +66,32 @@ fn compare(folder: &Path) -> Result<(), String> {
     }
     for view in views() {
         let new = Picture::load(&file(folder, &view.name))?;
-        let Ok(old) = Picture::load(&file(goldens, &view.name)) else {
+        let (approved, sheet) = (file(goldens, &view.name), file(folder, &format!("{}-sheet", view.name)));
+        if sheet.exists() {
+            fs::remove_file(&sheet).map_err(|e| format!("{}: {e}", sheet.display()))?;
+        }
+        if !approved.exists() {
             println!("{:12} has no approved picture yet", view.name);
             continue;
-        };
+        }
+        let old = Picture::load(&approved)?;
+        if old.size() != new.size() {
+            println!("{:12} has another size than its approved picture", view.name);
+            continue;
+        }
         println!("{:12} worst window {:.4}, {} pixels differ", view.name, worst_window(&old, &new), old.differing(&new));
         if old != new {
-            sheet(&old, &new).save(&folder.join(format!("{}-sheet.png", view.name)))?;
+            before_and_after(&old, &new).save(&sheet)?;
         }
     }
     Ok(())
 }
 
 /// Before, after, and the difference in gray, from top to bottom.
-fn sheet(old: &Picture, new: &Picture) -> Picture {
+fn before_and_after(old: &Picture, new: &Picture) -> Picture {
     let mut pixels = old.pixels.clone();
     pixels.extend(&new.pixels);
-    if (old.width, old.pixels.len()) == (new.width, new.pixels.len()) {
-        pixels.extend(flip(old, new).iter().map(|e| [(e * 255.0) as u8; 3]));
-    }
+    pixels.extend(flip(old, new).iter().map(|e| [(e * 255.0) as u8; 3]));
     Picture { width: old.width, pixels }
 }
 

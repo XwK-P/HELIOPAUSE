@@ -45,13 +45,17 @@ const HOLE: usize = 4;
 /// A window whose middle holds the hole, with room around it for the measure's own reach.
 const AROUND: usize = 80;
 
-/// What the measure says when a hole is cut into the picture, for holes spread evenly over its lit parts.
+/// What the measure says when a hole is cut into the picture, for every lit square of a grid.
 fn holes(picture: &Picture) -> Vec<f64> {
-    let across = |size: usize| (AROUND / 2..size - AROUND / 2).step_by(HOLE);
-    let places = across(picture.height()).flat_map(|y| across(picture.width).map(move |x| [x, y]));
+    let [width, height] = picture.size().map(|size| size / HOLE);
+    let places = (0..width * height).map(|i| [i % width * HOLE, i / width * HOLE]);
     let lit: Vec<_> = places.filter(|at| is_lit(&picture.part(*at, [HOLE, HOLE]))).collect();
-    let step = lit.len().div_ceil(32);
-    lit.iter().step_by(step).map(|at| seen(picture, *at)).collect()
+    // not a limit: how many each worker gets
+    let share = lit.len() / std::thread::available_parallelism().map_or(1, usize::from) + 1;
+    std::thread::scope(|all| {
+        let workers: Vec<_> = lit.chunks(share).map(|some| all.spawn(|| some.iter().map(|at| seen(picture, *at)).collect::<Vec<_>>())).collect();
+        workers.into_iter().flat_map(|worker| worker.join().expect("a hole can be measured")).collect()
+    })
 }
 
 /// Every pixel is at middle gray or brighter, as the sunlit side of a craft is.
@@ -62,8 +66,8 @@ fn is_lit(part: &Picture) -> bool {
 
 fn seen(picture: &Picture, [x, y]: [usize; 2]) -> f64 {
     // Windows start at multiples of 16 pixels in the whole picture, so they must here.
-    let corner = [x, y].map(|v| (v - AROUND / 2) / 16 * 16);
-    let size = [picture.width, picture.height()];
+    let corner = [x, y].map(|v| v.saturating_sub(AROUND / 2) / 16 * 16);
+    let size = picture.size();
     // not a limit: how much of the picture is measured again
     let around = [0, 1].map(|i| (AROUND + 16).min(size[i] - corner[i]));
     let before = picture.part(corner, around);

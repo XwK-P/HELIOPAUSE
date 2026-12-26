@@ -6,7 +6,7 @@ Each file here is what a fixed view should look like, drawn without a graphics c
 cargo run --release -p conformance-views -- compare target/views
 ```
 
-This draws every view in about a minute and prints how far each is from its picture here. A worst window over 0.01 is a change that a person can see. For every view that changed at all, `target/views` also gets a sheet: this picture, the new one, and where they differ.
+This draws every view in about a minute and prints how far each is from its picture here. A worst window over 0.01 is over the image limit. The number says that something changed, not that it looks worse: a picture that is 1/255 brighter everywhere is over it too. For every view that changed at all, `target/views` also gets a sheet: this picture, the new one, and where they differ.
 
 **A change is meant or it is a fault.** If you meant it, put the sheets where the reviewer finds them and say what changed. The reviewer or the technical director looks, and then replaces the pictures in a change of its own, because this folder is protected:
 

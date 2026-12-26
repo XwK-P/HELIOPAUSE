@@ -9,9 +9,12 @@ fn is_pinned() -> bool {
     SETTINGS.iter().all(|(name, value)| std::env::var(name).is_ok_and(|v| v == *value))
 }
 
+fn this_program() -> Command {
+    Command::new(std::env::current_exe().expect("a program knows where it is"))
+}
+
 fn again(args: impl IntoIterator<Item = String>) -> ExitStatus {
-    let this = std::env::current_exe().expect("a program knows where it is");
-    Command::new(this).args(args).envs(SETTINGS).status().expect("a program can start itself again")
+    this_program().args(args).envs(SETTINGS).status().expect("a program can start itself again")
 }
 
 /// Runs this program again with the settings and says how that ended, or None if it has them already.
@@ -23,11 +26,17 @@ pub fn rerun_pinned() -> Option<ExitCode> {
 /// Runs the body of the test `name` with the settings, by starting that one test again in a program of its own.
 ///
 /// # Panics
-/// If the test fails there.
+/// If the test fails there, or if no test has this name.
 pub fn pinned(name: &str, body: impl FnOnce()) {
     if is_pinned() {
-        body();
-    } else if !again([name, "--exact", "--nocapture"].map(str::to_owned)).success() {
+        return body();
+    }
+    // A program of tests that finds none to run ends well.
+    let list = this_program().args(["--exact", name, "--list"]).output().expect("a program can start itself again");
+    if !String::from_utf8_lossy(&list.stdout).lines().any(|line| line == format!("{name}: test")) {
+        panic!("no test is named {name}");
+    }
+    if !again([name, "--exact", "--nocapture"].map(str::to_owned)).success() {
         panic!("{name} failed with the pinned driver. What it printed says why");
     }
 }
