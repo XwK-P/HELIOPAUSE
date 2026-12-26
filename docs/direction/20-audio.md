@@ -230,7 +230,7 @@ The game's tone is earnest, dry and warm, and so is its music. It is slow, with 
 
 ### 7.3 How it is made
 
-Generated music is barred, and the technical design lists music as a purchase still to be quoted (technical design 06, section 6). The direction above holds whoever makes it. There are two ways.
+Generated music is barred, the technical design lists music as a purchase still to be quoted (technical design 06, section 6), and the production plan asks the executive producer to choose music that is bought or commissioned. The direction above holds whoever makes it. This document proposes a second way to try before that choice is made.
 
 | | Written as notes and played by the game | Bought |
 |---|---|---|
@@ -238,7 +238,7 @@ Generated music is barred, and the technical design lists music as a purchase st
 | For | Makeable by Claude. Can follow distance and place exactly. No license | Likely to sound better at once |
 | Against | A synthesizer's timbre can sound cheap, and nobody on the team can hear it but the executive producer | Cost. A file that cannot go into a public repository |
 
-The first is tried first, on one short piece for the Pull-Back, and judged by the executive producer beside the reference set. If it does not pass, the music is bought.
+The proposal is to try the first way on one short piece for the Pull-Back and let the executive producer judge it beside the reference set. If it does not pass, the music is bought or commissioned as the plan says.
 
 ## 8. The clock
 
@@ -273,7 +273,8 @@ Each set says what it cannot show, as the night firing set does. Recordings are 
 |---|---|---|
 | The Stand | Engine synthesis, the paths through air and wall, the ear, the alert, the Commit, captions. Voices are optional | Engine synthesis, captions |
 | The Seat | The cabin, flight through air, sounders, the loop as captions, and voices if the speech tool is chosen | Cabin layers, radio as captions |
-| Orbit and return | The phrase bank and its voices, the signal's delay and loss, entry, the score | Phrase bank, music |
+| Orbit and return | The signal's delay and loss, entry, the score | Phrase bank, music |
+| Release 1 | The phrase bank and its voices. The production plan chooses the speech tool after orbit and return is judged | |
 
 ## 12. Checks
 
@@ -322,7 +323,8 @@ The audio direction adds five things that the game design document does not alre
 |---|---|
 | The speech tool and its license, and how many voices a phrase bank can afford | Technical design 06 |
 | The music: written as notes and played by the game, or bought (section 7.3) | Executive producer, after one trial piece |
-| The list of console positions and their call signs. This document supplies how they sound | Campaign and interface direction |
+| The list of console positions and their call signs. This document supplies how they sound | Campaign, and the Procedure language and the Console |
+| The warning as a level above the caution. The design and the simulation name the caution and the alert. The warning is the direction's proposal, shared with the interface direction | The Procedure language and the Console |
 | The sonic boom, which the simulation leaves out | Simulation |
 | How the simulation's level for a zone of the vehicle becomes sound in the cabin: the wall's loss by frequency, and the cabin's own air | Simulation and audio direction |
 | Absorption of sound in air that is not Earth's. The simulation's formula is for Earth's air | Simulation |

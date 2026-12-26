@@ -2,15 +2,28 @@
 
 These documents say how HELIOPAUSE looks, how it sounds, and how the player reads and controls it. The game design document sets the limits ([GDD](../design/game-design-document.md) sections 8 and 9). The technical design says what the machine can afford ([tech](../tech/README.md)). The simulation documents own every physical number. Direction owns what is left: what the player's eye and ear are given, in what order, and how we tell whether it is good.
 
-Status: in progress. The night engine firing is settled first, because that scene is being built first.
+Status: first issue of every document, 2026-12-26. The night engine firing was settled first, because that scene is being built first. Read the principles before any of the three directions.
 
 | Document | The question it answers | State |
 |---|---|---|
 | [The night engine firing](scenes/night-engine-firing.md) | How does the first static fire look and sound at night, and how is it judged? | Direction for the build |
-| [Reference sets](reference/README.md) | Which real photographs is each subject judged beside, and may we use them? | First set fixed |
-| Principles | What do art, audio and interface share? | To come |
-| Art direction | Sky, plumes, reentry, terrain, hardware, crews without faces | To come |
-| Audio direction | Sound, the radio loop, callouts, the score | To come |
-| Interface direction | The four places, the Pull-Back, the Line, alerts, input and the accessibility floor | To come |
+| [Reference sets](reference/README.md) | Which real photographs and recordings is each subject judged beside, and may we use them? | First set fixed, the rest listed |
+| [Principles](00-principles.md) | What do art, audio and interface share? | First issue |
+| [Art direction](10-art.md) | How does the world look: light, sky, plumes, reentry, terrain, hardware, and people without faces? | First issue |
+| [Audio direction](20-audio.md) | How does it sound: the world, the radio loop, alerts and the score? | First issue |
+| [Interface direction](30-interface.md) | How does the player read and control it: the Line, the four places, the Pull-Back, alerts, the clock, input and the accessibility floor? | First issue |
 
 `checks/` holds the small scripts behind the figures these documents quote. They are evidence for the direction, not game code.
+
+## Check numbers
+
+Each document issues checks that an agent can run without a person. The numbers continue from one document to the next and are never reused.
+
+| Numbers | Where |
+|---|---|
+| ART-01 to ART-19, AUD-01 to AUD-11 | [The night engine firing](scenes/night-engine-firing.md), section 8 |
+| ART-20 to ART-35 | [Art direction](10-art.md), section 11 |
+| AUD-12 to AUD-30 | [Audio direction](20-audio.md), section 12 |
+| IFC-01 to IFC-22 | [Interface direction](30-interface.md), section 11 |
+
+What no check can settle, whether a thing is beautiful, sounds right or feels good to use, is judged by the executive producer beside a reference set (GDD 9.5, 10.3).

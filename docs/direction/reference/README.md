@@ -95,4 +95,18 @@ Study material, not part of any test:
 
 ## Sets still to fix
 
-The art direction and the audio direction will add a set for each of these before its gate is judged: sky and atmosphere, engine plumes by day and at altitude, reentry, terrain under real light, hardware and instruments, and the sound of engines, the radio loop and the cabin.
+Each set below is fixed before its subject is built, by someone who is not building it, and under the rules at the top of this page. The art direction (section 10) and the audio direction (section 10) say what each must hold.
+
+| Set | Kind | Needed before |
+|---|---|---|
+| Plume by day, and light on hardware by day | Photographs | The Stand is judged |
+| A clean recording that crackles | Recording | The Stand is judged |
+| Plume at altitude, and a launch at several distances | Photographs and recordings | The first flight |
+| Sky from the ground to orbit, and Earth from orbit | Photographs | The Seat is judged |
+| Hardware and instruments | Photographs | The Seat is judged |
+| The cabin, and the loop | Recordings | The Seat is judged |
+| Reentry, and entry and landing | Photographs and recordings | Orbit and return is judged |
+| The score | Three named pieces of music, not kept | Orbit and return is judged |
+| Jupiter | Photographs | Release 1 |
+| The Moon | Photographs | Release 2 |
+| Mars, and its sound | Photographs and recordings | Release 4 |

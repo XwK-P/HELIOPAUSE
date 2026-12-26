@@ -189,7 +189,7 @@ Hardware does not look like a year. It looks like the technology its definition 
 | Milled and chemically thinned aluminum, sprayed foam, ablative shields | Clean barrels with machined patterns inside, orange or white foam, blunt capsules |
 | Reusable tiles and blankets, composites, deep-throttling engines | Tile patterns, soot on flown boosters, landing legs and fins, black composite |
 | Structures built in orbit, large radiators, nuclear power | Trusses, kilometers of panel seen edge-on, a reactor far from the crew behind a shadow shield |
-| Technology the game labels speculative | The same rules, applied to the published study. It looks engineered, not magical, and its label is on every instrument that shows it |
+| Technology the game labels speculative | The same rules, applied to the published study. It looks engineered, not magical, and its label is shown wherever it is named |
 
 The same holds for instruments. A cockpit's dials, tapes, lamps and screens follow the avionics the Article carries, and the interface direction fixes how each kind is drawn.
 
