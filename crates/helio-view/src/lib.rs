@@ -2,6 +2,7 @@
 #![no_std]
 extern crate alloc;
 
+use alloc::string::String;
 use alloc::vec::Vec;
 use helio_command::{Event, Refusal, StandId};
 use helio_time::SimTime;
@@ -146,6 +147,29 @@ pub struct Buttons {
     pub shutdown: Result<(), Refusal>,
 }
 
+/// Who is speaking on the control room's loop, named by position.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Speaker {
+    TestConductor,
+}
+
+impl Speaker {
+    pub fn title(self) -> &'static str {
+        match self {
+            Speaker::TestConductor => "TEST CONDUCTOR",
+        }
+    }
+}
+
+/// A line spoken on the loop. `at` is the moment it begins.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Callout {
+    pub number: u64,
+    pub at: SimTime,
+    pub speaker: Speaker,
+    pub line: String,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct View {
     pub time: SimTime,
@@ -165,6 +189,8 @@ pub struct View {
     pub valves: Vec<Valve>,
     /// The latest events, oldest first.
     pub events: Vec<Event>,
+    /// The latest lines spoken, oldest first.
+    pub callouts: Vec<Callout>,
 }
 
 impl View {

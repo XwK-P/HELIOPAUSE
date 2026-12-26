@@ -44,6 +44,7 @@ pub fn view(world: &World) -> View {
         ],
         valves: vec![Valve { id: ValveId::MainOxygen, open: c }],
         events: world.events.clone(),
+        callouts: vec![],
     }
 }
 
@@ -64,10 +65,12 @@ pub fn seen(world: &World) -> Seen {
         igniter: 0.0,
         chill_flow: 0.1,
         lazy_flow: 0.0,
+        turbine_exhaust: 0.6 * c,
         wall_temperature: [300.0 + 400.0 * c; 2],
         plume: Plume {
             exit_radius: 0.205,
             separation_radius: 0.205,
+            exit_angle: 0.244,
             exit_pressure: 1.1e5 * c,
             exit_temperature: 1900.0,
             exit_mach: 2.4,

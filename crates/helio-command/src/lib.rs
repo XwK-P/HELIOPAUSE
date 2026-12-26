@@ -16,6 +16,8 @@ impl SourceId {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct StandId(pub u64);
 
+/// The length of a test nobody has changed, s.
+pub const USUAL_TEST: f64 = 14.0;
 /// The longest test that may be planned, s.
 pub const LONGEST_TEST: f64 = 120.0;
 

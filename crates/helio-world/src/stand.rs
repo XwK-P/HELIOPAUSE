@@ -35,7 +35,7 @@ impl Stand {
         Stand {
             id,
             stage: Stage::Safe,
-            planned_seconds: 20.0,
+            planned_seconds: helio_command::USUAL_TEST,
             mainstage_seconds: 0.0,
             tests: 0,
             last_clock: None,
