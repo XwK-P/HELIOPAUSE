@@ -8,7 +8,7 @@ use crate::mesh::{MaterialId, Mesh};
 use crate::sweep::Section;
 use crate::tower::{DECK_FRONT, FRONT, REAR};
 use crate::vec::{UP, V3, step};
-use crate::{bucket, decks, desert, engine, feed, piping, site, tanks, tower, vehicles};
+use crate::{bucket, decks, desert, engine, feed, piping, rigging, site, tanks, tower, vehicles};
 
 /// Everything solid on the site, and its lamps.
 pub fn build_scene(l: &StandLayout, e: &EngineShape) -> (Mesh, Vec<LampSpec>) {
@@ -18,6 +18,7 @@ pub fn build_scene(l: &StandLayout, e: &EngineShape) -> (Mesh, Vec<LampSpec>) {
     engine::stiff_arms(&mut m, l.nozzle_exit, e, [[-tower::GIRDER, 7.4, -1.9], [tower::GIRDER, 7.4, -1.9]], l.deck - 0.67);
     tower::tower(&mut m, l);
     decks::decks(&mut m, l);
+    rigging::rigging(&mut m, l);
     tanks::tanks(&mut m, l);
     piping::piping(&mut m, l);
     bucket::bucket(&mut m, l);

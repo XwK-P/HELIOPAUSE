@@ -151,8 +151,19 @@ fn bands(m: &mut Mesh, e: &EngineShape) {
         m.ring([0.0, y, 0.0], UP, r, 0.003, 64, 6, sleeve);
         m.bolt_circle([0.0, y, 0.0], UP, r + 0.001, 24, 0.006, sleeve);
     }
-    m.stencil_around([0.0, 0.5 * (y0 + y1) + 0.03, 0.0], [0.1, 0.0, 1.0], r, "SN 001", 0.056, MaterialId::Rubber.of(31));
-    m.stencil_around([0.0, 0.5 * (y0 + y1) - 0.045, 0.0], [0.1, 0.0, 1.0], r, "LOX/ALC 93 KN", 0.022, MaterialId::Rubber.of(32));
+    // Black stencil on a white patch, once toward each side that the cameras stand on.
+    let middle = 0.5 * (y0 + y1);
+    for (i, turned) in [0.6f64, -0.9].into_iter().enumerate() {
+        let front = [sin(turned), 0.0, cos(turned)];
+        let place = Place::facing([0.0, middle, 0.0], front, UP);
+        let patch = r + 0.0012;
+        m.sheet(24, 1, MaterialId::WhitePaint.of(33 + i as u32), |u, v| {
+            let a = 0.74 * (2.0 * u - 1.0);
+            place.point([patch * sin(a), 0.13 * v - 0.066, patch * cos(a)])
+        });
+        m.stencil_around([0.0, middle + 0.026, 0.0], front, patch, "SN 001", 0.046, MaterialId::Rubber.of(31));
+        m.stencil_around([0.0, middle - 0.040, 0.0], front, patch, "LOX/ALC 93 KN", 0.019, MaterialId::Rubber.of(32));
+    }
 }
 
 /// The bolted head: two thick flanges, the frosted oxygen dome, bosses for pressure lines.

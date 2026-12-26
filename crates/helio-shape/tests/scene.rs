@@ -131,6 +131,8 @@ fn no_more_than_eight_warm_lamps() {
 
 #[test]
 fn the_same_scene_every_time() {
+    let start = std::time::Instant::now();
     let again = build_scene(&StandLayout::default(), &ENGINE).0;
+    println!("built in {:.2} s", start.elapsed().as_secs_f64());
     assert!(again == *scene());
 }

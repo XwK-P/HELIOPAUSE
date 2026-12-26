@@ -161,7 +161,7 @@ fn brace(m: &mut Mesh, low: V3, high: V3, make: usize, dice: &mut Dice) {
     }
 }
 
-/// The two girders that carry the deck out over the pit, and the beams that take the thrust.
+/// The two girders that carry the deck out over the pit, with everything that hangs between them.
 fn thrust_structure(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
     let top = l.deck - 0.05;
     let deep = 0.62;
@@ -188,7 +188,12 @@ fn thrust_structure(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
         m.rod(mix(a, b, 0.80), mix(a, b, 0.86), 0.04, 6, MaterialId::RustySteel.of(34));
         m.gusset([x, top + 0.14, DECK_FRONT - 0.33], [s, 0.0, 0.0], [0.2, 0.3], skin);
     }
-    // The engine pushes up against this pair of beams.
+    thrust_beams(m, l);
+    joists(m, l, dice);
+}
+
+/// The pair of beams between the girders that the engine pushes up against.
+fn thrust_beams(m: &mut Mesh, l: &StandLayout) {
     let low = l.nozzle_exit[1] + 1.52;
     for z in [-0.12, 0.12] {
         m.beam([-GIRDER, low + 0.24, z], [GIRDER, low + 0.24, z], Section::Wide(0.48, 0.2), UP, MaterialId::PaintedSteel.of(35));
@@ -204,7 +209,10 @@ fn thrust_structure(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
             m.bolt([x, low - 0.03, z], [0.0, -1.0, 0.0], 0.045, MaterialId::BareSteel.of(38));
         }
     }
-    // Joists under the floor.
+}
+
+/// The light channels under the floor, open around the engine.
+fn joists(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
     let mut z = REAR + 0.7;
     while z < DECK_FRONT {
         let hatch = z > -1.6 && z < 0.55;
