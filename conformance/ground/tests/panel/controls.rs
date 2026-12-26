@@ -1,5 +1,7 @@
 //! CON-21, IFC-08 and IFC-13: what a switch does, how large it is and what it takes to throw one with a guard.
 
+use std::cmp::Ordering;
+
 use conformance_ground::Dice;
 use conformance_ground::panel::{Command, Control, Panel, Rect, Shown, Switch, View};
 use conformance_register::{report, smallest};
@@ -105,9 +107,10 @@ fn a_lever_follows_the_view() {
         let view = view(&mut dice);
         let now = panel.view(&view);
         for ((switch, &on), seen) in panel.switches.iter().zip(&view.on).zip(&mut seen) {
+            let points = if on { Ordering::Less } else { Ordering::Greater };
             let right = match now.lines(&switch.address, "lever")[..] {
-                // not a limit: whether it points up, where the numbers of the screen get smaller
-                [line] => (line[3] < line[1]) == on && *seen[usize::from(on)].get_or_insert(line) == line,
+                // not a limit: whether it points up, where the numbers of the screen get smaller. One that lies flat does neither
+                [line] => line[3].partial_cmp(&line[1]) == Some(points) && *seen[usize::from(on)].get_or_insert(line) == line,
                 _ => false,
             };
             wrong += usize::from(!right);
