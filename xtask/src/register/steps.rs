@@ -14,7 +14,7 @@ pub fn back(before: &Snapshot, now: &Snapshot) -> Vec<(String, String)> {
             None => Some("it was removed".into()),
             Some(new) if new.parts.len() < old.parts.len() => Some(format!("its tables had {} rows about it and have {}", old.parts.len(), new.parts.len())),
             Some(new) => {
-                let limit = limit(old, new).map(|(old, new)| format!("its limit went from \"{old}\" to \"{new}\""));
+                let limit = limit(old, new).map(|(old, new)| format!("its limit went from {} to {}", quoted(&old), quoted(&new)));
                 limit.or_else(|| words(id, (old, before), (new, now)))
             }
         };
@@ -28,6 +28,10 @@ pub fn back(before: &Snapshot, now: &Snapshot) -> Vec<(String, String)> {
         found.extend(change.map(|what| (id.clone(), format!("\"{quantity}\": {what}"))));
     }
     found
+}
+
+fn quoted(limit: &str) -> String {
+    if limit.is_empty() { "none".into() } else { format!("\"{limit}\"") }
 }
 
 /// The tolerances of a check that read differently and didn't get stricter beyond doubt.
