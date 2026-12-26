@@ -17,7 +17,7 @@ use crate::passes::steam::Steam;
 use crate::passes::steam_light::SteamLight;
 use crate::passes::steam_march::{SteamImages, SteamMarch};
 use crate::passes::taa::{TaaImages, TaaPass};
-use crate::profile::Profiler;
+use crate::profile::{Profiler, Work};
 use crate::scene::Scene;
 use crate::{Quality, Site};
 
@@ -65,35 +65,19 @@ impl Passes {
         }
     }
 
-    /// The work since the last mark goes under this name in a benchmark. The mirror's goes under the same names.
-    fn mark(&mut self, encoder: &mut CommandEncoder, name: &'static str) {
-        if let Some(profiler) = &mut self.profiler {
-            profiler.mark(encoder, name);
-        }
-    }
-
-    /// Reads the graphics card's clock between two pieces of work that are handed over by themselves.
-    pub fn stamp(&mut self, gpu: &Gpu, stamp: impl FnOnce(&mut Profiler, &mut CommandEncoder)) {
-        if let Some(profiler) = &mut self.profiler {
-            let mut encoder = gpu.device.create_command_encoder(&CommandEncoderDescriptor { label: Some("clock") });
-            stamp(profiler, &mut encoder);
-            gpu.queue.submit([encoder.finish()]);
-        }
-    }
-
     /// Draws everything that gives light or stands in its way, as seen by `frame`: of the solid scene,
     /// the first `count` indices.
-    fn paint(&mut self, encoder: &mut CommandEncoder, frame: &BindGroup, scene: &Scene, count: u32, on: &Canvas) {
-        self.gbuffer.run(encoder, frame, scene, count, &on.images);
-        self.mark(encoder, "solids");
-        self.steam_march.run(encoder, frame, &on.steam, &self.steam_light);
-        self.mark(encoder, "steam");
-        self.lighting.run(encoder, frame, &on.lighting, &self.steam_light.read, &on.lit);
-        self.mark(encoder, "surfaces");
-        self.steam_march.composite_back(encoder, frame, &on.steam, &on.lit);
-        self.plume.run(encoder, frame, &on.plume, &on.lit);
-        self.steam_march.composite_front(encoder, frame, &on.steam, &on.lit);
-        self.mark(encoder, "jet");
+    fn paint(&self, work: &mut Work, frame: &BindGroup, scene: &Scene, count: u32, on: &Canvas) {
+        self.gbuffer.run(work, frame, scene, count, &on.images);
+        work.mark("solids");
+        self.steam_march.run(work, frame, &on.steam, &self.steam_light);
+        work.mark("steam");
+        self.lighting.run(work, frame, &on.lighting, &self.steam_light.read, &on.lit);
+        work.mark("surfaces");
+        self.steam_march.composite_back(work, frame, &on.steam, &on.lit);
+        self.plume.run(work, frame, &on.plume, &on.lit);
+        self.steam_march.composite_front(work, frame, &on.steam, &on.lit);
+        work.mark("jet");
     }
 }
 
@@ -179,7 +163,7 @@ impl View {
 
     /// Where the picture drawn with `now` was moved by hot air (see `OutputPass::bend`).
     pub fn draw_bend(&self, encoder: &mut CommandEncoder, gpu: &Gpu, p: &Passes, frame: &BindGroup, now: &FrameUniform, target: &TextureView) {
-        p.output.bend(gpu, encoder, frame, &self.output[now.index as usize % 2], target);
+        p.output.bend(gpu, &mut Work::new(encoder, None), frame, &self.output[now.index as usize % 2], target);
     }
 
     /// `frames` are the camera's own frame and the same frame seen from below the wet ground.
@@ -196,16 +180,19 @@ impl View {
     ) {
         let [frame, mirrored] = frames;
         let turn = now.index as usize % 2;
-        p.steam_light.run(gpu, encoder, frame, &mut p.steam, now);
-        p.mark(encoder, "steam light");
-        p.paint(encoder, mirrored, scene, scene.reflected_count, &self.mirror);
-        p.paint(encoder, frame, scene, scene.index_count, &self.canvas);
-        p.meter.run(encoder, frame, &self.meter, self.size);
-        p.taa.run(encoder, frame, &self.taa, turn);
-        p.mark(encoder, "averaging");
-        p.glare.run(encoder, frame, &self.glare, turn);
-        p.reduced_flash.run(encoder, frame, &self.flash, turn);
-        p.output.run(encoder, frame, &self.output[turn], target);
-        p.mark(encoder, "lens");
+        let mut clock = p.profiler.take();
+        let work = &mut Work::new(encoder, clock.as_mut());
+        p.steam_light.run(gpu, work, frame, &mut p.steam, now);
+        work.mark("steam light");
+        p.paint(work, mirrored, scene, scene.reflected_count, &self.mirror);
+        p.paint(work, frame, scene, scene.index_count, &self.canvas);
+        p.meter.run(work, frame, &self.meter, self.size);
+        p.taa.run(work, frame, &self.taa, turn);
+        work.mark("averaging");
+        p.glare.run(work, frame, &self.glare, turn);
+        p.reduced_flash.run(work, frame, &self.flash, turn);
+        p.output.run(work, frame, &self.output[turn], target);
+        work.mark("lens");
+        p.profiler = clock;
     }
 }

@@ -38,6 +38,8 @@ pub struct SteamUniform {
     pub layer_weight: [f32; 2],
     pub layer_shift: [Vec4; 2],
     pub turbine: Vec4,
+    /// How far from the bucket the exhaust has got since it began to flow, m. The rest is unused.
+    pub reach: Vec4,
     pub clusters: [Vec4; 4],
 }
 

@@ -3,6 +3,7 @@
 use wgpu::*;
 
 use crate::gpu::{Bind, Gpu, HDR, draw_fullscreen};
+use crate::profile::Work;
 
 const SCALES: usize = 7;
 /// From this scale on, light is counted before the picture's frames are averaged. That averaging steadies
@@ -76,20 +77,20 @@ impl GlarePass {
         }
     }
 
-    pub fn run(&self, encoder: &mut CommandEncoder, frame: &BindGroup, images: &GlareImages, turn: usize) {
+    pub fn run(&self, work: &mut Work, frame: &BindGroup, images: &GlareImages, turn: usize) {
         for (target, group) in images.newest.iter().zip(&images.newest_groups) {
-            draw_fullscreen(encoder, "glare newest", target, false, &self.down, &[frame, group]);
+            draw_fullscreen(work, "glare newest", target, false, &self.down, &[frame, group]);
         }
         for (i, target) in images.down.iter().enumerate() {
             if i == TRUE_FROM {
-                draw_fullscreen(encoder, "glare settle", target, true, &self.settle, &[frame, &images.newest_groups[TRUE_FROM]]);
+                draw_fullscreen(work, "glare settle", target, true, &self.settle, &[frame, &images.newest_groups[TRUE_FROM]]);
                 continue;
             }
             let group = if i == 0 { &images.first[turn] } else { &images.down_groups[i - 1] };
-            draw_fullscreen(encoder, "glare down", target, false, &self.down, &[frame, group]);
+            draw_fullscreen(work, "glare down", target, false, &self.down, &[frame, group]);
         }
         for i in (0..SCALES - 1).rev() {
-            draw_fullscreen(encoder, "glare up", &images.up[i], false, &self.up, &[frame, &images.up_groups[i]]);
+            draw_fullscreen(work, "glare up", &images.up[i], false, &self.up, &[frame, &images.up_groups[i]]);
         }
     }
 }

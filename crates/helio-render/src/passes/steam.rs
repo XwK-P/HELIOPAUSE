@@ -11,9 +11,13 @@ use wgpu::*;
 
 use super::steam_grid::{SteamGrid, SteamUniform, cell_count};
 use crate::gpu::{Bind, Gpu};
+use crate::profile::{Profiler, Work};
 
 const GRID: TextureFormat = TextureFormat::Rgba16Float;
 const MAX_STEP: f32 = 1.0 / 20.0;
+/// The tip of a jet that starts into still air is at 3 (push / density of air)^(1/4) time^(1/2) (Hill and Ouellette
+/// 1999). This is how fast the square of that grows at rated thrust, m²/s.
+const TIP: f32 = 2300.0;
 /// How long one layer of fine detail lives. Two layers, half a life apart, are blended.
 const LAYER_LIFE: f32 = 1.0;
 
@@ -175,7 +179,7 @@ impl Steam {
     }
 
     /// Moves the cloud on by `dt` seconds, at most a twentieth of a second.
-    pub fn advance(&mut self, gpu: &Gpu, seen: &Seen, dt: f32) {
+    pub fn advance(&mut self, gpu: &Gpu, seen: &Seen, dt: f32, clock: Option<&mut Profiler>) {
         let dt = dt.clamp(0.0, MAX_STEP);
         if dt <= 0.0 {
             return;
@@ -183,7 +187,7 @@ impl Steam {
         self.observe(seen, dt);
         gpu.queue.write_buffer(&self.fields.uniform, 0, bytemuck::bytes_of(&self.state));
         let mut encoder = gpu.device.create_command_encoder(&CommandEncoderDescriptor { label: Some("steam") });
-        self.record(&mut encoder);
+        self.record(&mut Work::new(&mut encoder, clock));
         gpu.queue.submit([encoder.finish()]);
         self.state.tick += 1.0;
         self.state.previous_dt = dt;
@@ -198,6 +202,7 @@ impl Steam {
             s.previous_dt = dt;
         }
         s.level = engine.chamber.clamp(0.0, 1.5) as f32;
+        s.reach.x = if s.level > 0.001 { (s.reach.x * s.reach.x + TIP * s.level.sqrt() * dt).sqrt() } else { 0.0 };
         s.deluge = (seen.stand.deluge_flow / 200.0) as f32;
         s.vent = (seen.stand.tank_vent / 0.05).clamp(0.0, 1.0) as f32;
         s.chill = (engine.chill_flow / 1.0).clamp(0.0, 1.0) as f32;
@@ -218,9 +223,9 @@ impl Steam {
         }
     }
 
-    fn record(&self, encoder: &mut CommandEncoder) {
+    fn record(&self, work: &mut Work) {
         {
-            let mut pass = encoder.begin_compute_pass(&ComputePassDescriptor { label: Some("steam"), timestamp_writes: None });
+            let mut pass = work.compute("steam");
             self.run(&mut pass, &self.advect);
             self.run(&mut pass, &self.push);
             self.run(&mut pass, &self.measure);
@@ -232,7 +237,7 @@ impl Steam {
         }
         for (from, to) in self.carried.iter().zip(&self.fields.drift) {
             let (from, to) = (from.texture(), to.texture());
-            encoder.copy_texture_to_texture(from.as_image_copy(), to.as_image_copy(), from.size());
+            work.encoder.copy_texture_to_texture(from.as_image_copy(), to.as_image_copy(), from.size());
         }
     }
 

@@ -3,6 +3,7 @@
 mod support;
 
 use glam::DVec3;
+use helio_packets::Plume;
 use helio_render::gpu::Gpu;
 use helio_render::{Camera, Exposure, Quality, Renderer, Site};
 use helio_seen::Seen;
@@ -105,4 +106,50 @@ fn reduced_flash_slows_the_ignition() {
     let whole = |cells: &Vec<f32>| cells.iter().sum::<f32>() / cells.len() as f32;
     let over = slow.iter().map(whole).fold(0.0_f32, f32::max) - whole(slow.last().unwrap());
     assert!(over < 0.01, "a picture {over:.3} brighter than when settled");
+}
+
+/// How often a value rises by more than `swing` above its last low, at most, in any second of pictures.
+fn swings(values: impl Iterator<Item = f32>, swing: f32) -> usize {
+    let (mut low, mut high, mut rising) = (f32::MAX, f32::MIN, false);
+    let mut rises: Vec<usize> = Vec::new();
+    for (i, v) in values.enumerate() {
+        if rising {
+            high = high.max(v);
+            (low, rising) = if v < high - swing { (v, false) } else { (low, true) };
+        } else {
+            low = low.min(v);
+            if v > low + swing {
+                rises.push(i);
+                (high, rising) = (v, true);
+            }
+        }
+    }
+    rises.iter().map(|from| rises.iter().filter(|i| (0..30).contains(&(**i as i64 - *from as i64))).count()).max().unwrap_or(0)
+}
+
+/// ART-10 with reduced flash on: what a flickering fire lights swings by more than 5% of white once a second at most.
+#[test]
+fn reduced_flash_calms_a_flickering_fire() {
+    let Some(gpu) = gpu() else { return };
+    let mut r = renderer(&gpu);
+    r.exposure = Exposure::Eye(0.0);
+    let mut seen = support::seen(1.0, 0.0, [0.0; 2]);
+    seen.stand.deluge_flow = 0.0;
+    let mut flicker = |r: &mut Renderer| {
+        let mut picture = |i: usize| {
+            // Five times a second, the fire falls to a third.
+            let left = if i % 6 < 3 { 1.0 } else { 0.33 };
+            let full = rated();
+            let plume = Plume { mass_flow: left * full.mass_flow, thrust: left * full.thrust, exit_pressure: left * full.exit_pressure, ..full };
+            (seen.engines[0].chamber, seen.engines[0].plume) = (left, plume);
+            cells(&draw(&gpu, r, &seen, 1))
+        };
+        (0..30).for_each(|i| drop(picture(i)));
+        let pictures: Vec<_> = (0..90).map(picture).collect();
+        (0..64).map(|cell| swings(pictures.iter().map(|p| p[cell]), 0.05)).max().unwrap()
+    };
+    let free = flicker(&mut r);
+    assert!(free >= 4, "the fire flickers only {free} times a second, so this shows nothing");
+    r.reduced_flash = true;
+    assert!(flicker(&mut r) <= 1);
 }

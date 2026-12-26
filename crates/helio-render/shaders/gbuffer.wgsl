@@ -33,5 +33,5 @@ fn gbuffer_fs(v: Vary) -> Gbuffer {
     if dot(n, frame.camera - v.world) < 0.0 && frame.mirror < 0.5 { n = -n; }
     let s = evaluate_material(v.ids.x, v.ids.y, v.world, v.uv, n);
     let packed = clamp(s.metallic, 0.0, 1.0) + 2.0 * round(clamp(s.wet, 0.0, 1.0) * 63.0);
-    return Gbuffer(vec4f(sqrt(s.albedo), log2(1.0 + s.emission * frame.floodlights) / 16.0), vec4f(oct_encode(s.normal), s.roughness, packed));
+    return Gbuffer(vec4f(sqrt(s.albedo), log2(1.0 + s.emission) / GLOW_STEPS), vec4f(oct_encode(s.normal), s.roughness, packed));
 }

@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicU8, Ordering};
 use wgpu::*;
 
 use crate::gpu::{Bind, Gpu, HDR};
+use crate::profile::Work;
 
 const BINS: usize = 128;
 /// These two mirror shaders/meter.wgsl.
@@ -51,10 +52,10 @@ impl MeterPass {
         gpu.bind("meter", &self.layout, &[Bind::Tex(lit, TextureViewDimension::D2), Bind::StorageRw(&self.bins)])
     }
 
-    pub fn run(&mut self, encoder: &mut CommandEncoder, frame: &BindGroup, group: &BindGroup, size: [u32; 2]) {
-        encoder.clear_buffer(&self.bins, 0, None);
+    pub fn run(&mut self, work: &mut Work, frame: &BindGroup, group: &BindGroup, size: [u32; 2]) {
+        work.encoder.clear_buffer(&self.bins, 0, None);
         {
-            let mut pass = encoder.begin_compute_pass(&ComputePassDescriptor { label: Some("meter"), ..Default::default() });
+            let mut pass = work.compute("meter");
             pass.set_pipeline(&self.pipeline);
             pass.set_bind_group(0, frame, &[]);
             pass.set_bind_group(1, group, &[]);
@@ -62,7 +63,7 @@ impl MeterPass {
         }
         self.pending = self.slots.iter().position(|s| s.state.load(Ordering::Acquire) == FREE);
         if let Some(i) = self.pending {
-            encoder.copy_buffer_to_buffer(&self.bins, 0, &self.slots[i].buffer, 0, BYTES);
+            work.encoder.copy_buffer_to_buffer(&self.bins, 0, &self.slots[i].buffer, 0, BYTES);
         }
     }
 

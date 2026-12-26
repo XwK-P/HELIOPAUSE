@@ -37,6 +37,7 @@ fn engine_alone(place: Listener, seconds: f64, change: impl Fn(&mut EngineFx)) -
 fn at_pressure(chamber: f64) -> impl Fn(&mut EngineFx) {
     move |engine| {
         engine.chamber = chamber;
+        engine.chamber_pressure = common::script::open_chamber(16.0e5 * chamber);
         engine.plume = common::script::plume(chamber);
     }
 }
@@ -162,9 +163,7 @@ fn fir_v15_shut_valves_make_no_sound() {
     assert_eq!(off(true), off(false));
 }
 
-/// Seconds since the command and level at A, dB, from reference/first-static-firing.csv. The last three
-/// are PRP-M23's formula for the page's thrust and speed at that moment, because below 7.5% of rated
-/// pressure the page's own table is a shortcut that says 109, 104 and 100.
+/// Seconds since the command and level at A, dB, from reference/first-static-firing.csv.
 const OVER_TIME: [(f64, f64); 13] = [
     (0.8, 129.0),
     (1.0, 132.0),
@@ -176,9 +175,9 @@ const OVER_TIME: [(f64, f64); 13] = [
     (31.6, 126.0),
     (32.0, 121.0),
     (32.4, 116.0),
-    (32.8, 111.7),
-    (33.0, 110.0),
-    (33.1, 108.6),
+    (32.8, 109.0),
+    (33.0, 104.0),
+    (33.1, 100.0),
 ];
 
 #[test]

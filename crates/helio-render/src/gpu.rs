@@ -10,6 +10,8 @@ use std::collections::HashSet;
 use wgpu::util::DeviceExt;
 use wgpu::*;
 
+use crate::profile::{Work, color};
+
 pub const HDR: TextureFormat = TextureFormat::Rgba16Float;
 pub const DEPTH: TextureFormat = TextureFormat::Depth32Float;
 
@@ -226,17 +228,9 @@ impl Gpu {
 }
 
 /// Draws a full-screen pass over `target`, keeping or clearing what is there.
-pub fn draw_fullscreen(encoder: &mut CommandEncoder, label: &str, target: &TextureView, keep: bool, pipeline: &RenderPipeline, groups: &[&BindGroup]) {
-    let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
-        label: Some(label),
-        color_attachments: &[Some(RenderPassColorAttachment {
-            view: target,
-            depth_slice: None,
-            resolve_target: None,
-            ops: Operations { load: if keep { LoadOp::Load } else { LoadOp::Clear(Color::TRANSPARENT) }, store: StoreOp::Store },
-        })],
-        ..Default::default()
-    });
+pub fn draw_fullscreen(work: &mut Work, label: &str, target: &TextureView, keep: bool, pipeline: &RenderPipeline, groups: &[&BindGroup]) {
+    let load = if keep { LoadOp::Load } else { LoadOp::Clear(Color::TRANSPARENT) };
+    let mut pass = work.render(label, &[Some(color(target, load))], None);
     pass.set_pipeline(pipeline);
     for (i, group) in groups.iter().enumerate() {
         pass.set_bind_group(i as u32, *group, &[]);

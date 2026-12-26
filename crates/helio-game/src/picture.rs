@@ -124,10 +124,12 @@ fn draw(
     studio.drawn = Drawn { scene: studio.arrived, building: false, pictures, record_seconds: started.elapsed().as_secs_f32(), times };
 }
 
-fn close_profile(mut studio: ResMut<Studio>, mut context: RenderContext) {
+fn close_profile(view: ViewQuery<&ViewTarget>, mut studio: ResMut<Studio>, mut context: RenderContext) {
     if let Some(p) = studio.renderer.as_mut().and_then(Renderer::profiler) {
         let encoder = context.command_encoder();
-        p.mark(encoder, "interface");
+        if let Some(window) = view.into_inner().out_texture() {
+            p.watch(encoder, window, "interface");
+        }
         p.end(encoder);
     }
 }
