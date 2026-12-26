@@ -286,7 +286,7 @@ A concrete bunker leaves a deep rumble with glazed slits. Open slits let in 29 d
 
 These are octave bands. The other places follow the same differences. Skewness is that of the pressure's rate of change: about 3 is continuous crackle. At full thrust it is 9.6 at A, 0.1 at B and 8.5 at C.
 
-Delay is distance over 340.4 m/s: 0.18, 0.44 and 2.94 s. Each moment's sound follows the engine state that long before, so the start and shutdown tables apply shifted by the delay. The rising flow also pushes the air by 3.8 Pa at A (103 dB, below 5 Hz), and the shutdown pulls by 1.9 Pa.
+Delay is distance over 340.4 m/s: 0.18, 0.44 and 2.94 s. Each moment's sound follows the engine state that long before, so the start and shutdown tables apply shifted by the delay. Below 11% of rated pressure, which is 1.75 times the outside pressure, the throat is no longer sonic and the roar fades by PRP-M23's rule: at A it is 109 dB at 32.8 s, 104 dB at 33.0 s and 100 dB at 33.1 s. The rising flow also pushes the air by 3.8 Pa at A (103 dB, below 5 Hz), and the shutdown pulls by 1.9 Pa.
 
 ## 5. What would look different
 
