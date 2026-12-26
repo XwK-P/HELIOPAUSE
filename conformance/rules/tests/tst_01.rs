@@ -398,6 +398,17 @@ fn from_elsewhere(cases: &mut Cases) {
     ] {
         cases.fault(&format!("code, and Cargo.lock gains a library from {name}"), &[LOCK, "valve"], move |f| with_valve(f, source));
     }
+    for (name, source) in [("Git", "git+https://example.org/valve#4444"), ("crates.io", CRATES_IO)] {
+        let root = NEW_PACKAGE.replace(CRATES_IO, source).replace("[[package]]", "[root]");
+        cases.fault(&format!("code, and at the top of Cargo.lock a library from {name} in the form of old Cargo"), &[LOCK, "valve"], move |f| {
+            f.swap(LOCK, "version = 4\n", &format!("version = 4\n{root}"))?;
+            edit(f, CODE)
+        });
+    }
+    cases.honest("code, and Cargo.lock names a patch that nothing uses", |f| {
+        f.add(LOCK, "\n[[patch.unused]]\nname = \"plum\"\nversion = \"2.0.0\"\n")?;
+        edit(f, CODE)
+    });
     cases.fault("code, and a library in Cargo.lock comes from Git now", &[LOCK, "fig"], |f| {
         let entry = |source: &str| format!("name = \"fig\"\nversion = \"0.3.0\"\nsource = \"{source}\"\n");
         f.swap(LOCK, &entry(CRATES_IO), &entry("git+https://example.org/fig#5555"))?;
@@ -596,11 +607,17 @@ fn links(cases: &mut Cases, place: &str) {
         f.link(TOOLS, "../crates/pump/tools.toml")?;
         edit(f, CODE)
     });
-    for folder in [".config", "goldens"] {
+    // The last two stand above a protected folder.
+    for (gone, folder, target) in [
+        (".config", ".config", "crates/pump"),
+        ("goldens", "goldens", "crates/pump"),
+        ("packs", "packs", "crates/pump"),
+        ("packs", "packs/base", "../crates/pump"),
+    ] {
         cases.fault(&format!("{place}, code, and {folder} as a link, where there was nothing"), &[folder, CODE], move |f| {
-            f.git(&["rm", "-r", "--quiet", folder])?;
+            f.git(&["rm", "-r", "--quiet", gone])?;
             f.becomes_main()?;
-            f.link(folder, "crates/pump")?;
+            f.link(folder, target)?;
             edit(f, CODE)
         });
     }
@@ -647,6 +664,10 @@ fn honest(cases: &mut Cases) {
     cases.honest("everything that is not protected", all(&OTHERS));
     cases.honest("a protected file with documents", all(&[ROWS, PAGE, "docs/new/page.md", "docs/Kármán.md", "docs/new/draw.py"]));
     cases.honest("a protected file with documents, and what decides which cargo runs", all(&[ROWS, PAGE, PROTECTED[13], PROTECTED[14], PROTECTED[15]]));
+    cases.honest(
+        "code, and what a library of others brings for cargo",
+        all(&[CODE, "third_party/pear/src/lib.rs", "third_party/pear/rust-toolchain.toml", "third_party/pear/.cargo/config.toml"]),
+    );
     cases.honest(
         "names that only start like a protected path",
         all(&[CODE, "conformance.md", "goldens-old/a.txt", "xtask-old/a.rs", "packs/base/scenarios.toml"]),

@@ -13,6 +13,7 @@ pub fn add(cases: &mut Cases) {
     defined_twice(cases);
     changed_only_there(cases);
     numbers_changed(cases);
+    behind_links(cases);
     changed_and_written(cases);
     unknown(cases);
     known(cases);
@@ -285,6 +286,8 @@ fn numbers_changed(cases: &mut Cases) {
     }
     for (name, path, from, to) in [
         ("another address behind a link", ROOMS, "storms/page12.html#3", "gales/page14.html#5"),
+        ("a link behind a number", ROOMS, "at most 2 minutes", "at most [2](15-clocks.md#rest) minutes"),
+        ("the number of a document, with a link to it", ROOMS, "has two exits.", "has two exits, as [07](07-tests.md) asks."),
         ("another number of a source", ROOMS, "[17]", "[18]"),
         ("a in place of one", ROOMS, "One bell", "A bell"),
         ("a number as digits in place of a word", ROOMS, "has two exits", "has 2 exits"),
@@ -300,6 +303,22 @@ fn numbers_changed(cases: &mut Cases) {
             write_register(f)
         });
     }
+}
+
+/// A number that leads somewhere is still a number of the check.
+fn behind_links(cases: &mut Cases) {
+    let step = |f: &Folder| {
+        f.swap(ROOMS, "at most 2 minutes", "at most [2](15-clocks.md#rest) minutes")?;
+        write_register(f)?;
+        f.becomes_main()?;
+        f.swap(ROOMS, "[2](", "[3](")?;
+        write_register(f)
+    };
+    cases.fault("another number with the same link", &["ROM-02"], step);
+    cases.honest("another number with the same link, agreed to", move |f| {
+        step(f)?;
+        agree(f, "ROM-02")
+    });
 }
 
 fn changed_and_written(cases: &mut Cases) {

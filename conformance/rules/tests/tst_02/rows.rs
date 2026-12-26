@@ -12,6 +12,7 @@ pub fn add(cases: &mut Cases) {
     numbers(cases);
     steps_back(cases);
     decimals(cases);
+    decimals_in_both(cases);
     agreed_wrongly(cases);
     old_agreements(cases);
     empty_columns(cases);
@@ -136,6 +137,28 @@ fn decimals(cases: &mut Cases) {
         fewer(f)?;
         edit_row(f, ROWS, STOVE, "error", "error = 11")
     });
+}
+
+/// The same with a document that follows, in a column that doesn't count.
+fn decimals_in_both(cases: &mut Cases) {
+    const OVENS: &str = "docs/tech/16-ovens.md";
+    let step = |f: &Folder, now: &str| {
+        let page =
+            |error: &str| format!("# Ovens\n\n| Check | What must hold | Error |\n|---|---|---|\n| OVE-01 | The oven gives 50 W to within 5%. | {error}% |\n");
+        f.write(OVENS, &page("7.04"))?;
+        f.add(ROWS, &row("OVE-01", "expected = 50\nwithin_percent = 5").replace("\"target\"", "\"miss\"\nerror = 7.04"))?;
+        write_register(f)?;
+        f.becomes_main()?;
+        f.write(OVENS, &page(now))?;
+        edit_row(f, ROWS, "something else", "error", &format!("error = {now}"))?;
+        write_register(f)
+    };
+    cases.fault("an error of 7.04 that becomes 7", &["OVE-01", ROWS], move |f| step(f, "7"));
+    cases.honest("an error of 7.04 that becomes 7, agreed to", move |f| {
+        step(f, "7")?;
+        agree(f, "OVE-01")
+    });
+    cases.honest("an error of 7.04 that becomes 6", move |f| step(f, "6"));
 }
 
 fn agreed_wrongly(cases: &mut Cases) {
