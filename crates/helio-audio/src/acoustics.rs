@@ -8,7 +8,7 @@ pub type V3 = [f32; 3];
 /// Where things are on the stand. The same numbers as `StandLayout` in helio-shape.
 pub mod site {
     use super::V3;
-    pub const NOZZLE: V3 = [0.0, 6.6, 0.0];
+    pub const NOZZLE: V3 = [0.0, 6.32, 0.0];
     pub const BUCKET_EXIT: V3 = [2.6, 0.9, 0.0];
     pub const PUMPS: V3 = [0.3, 8.6, 0.4];
     pub const VENT: V3 = [1.2, 17.0, 0.6];

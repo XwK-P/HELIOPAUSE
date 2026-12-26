@@ -20,7 +20,7 @@ fn film(color: vec3f) -> vec3f {
     let v4 = v2 * v2;
     var c = 15.5 * v4 * v2 - 40.14 * v4 * v + 31.96 * v4 - 6.868 * v2 * v + 0.4298 * v2 + 0.1191 * v - 0.00232;
     // A little deeper shadows and fuller color than the plain curve.
-    c = pow(max(c, vec3f(0.0)), vec3f(1.06));
+    c = pow(max(c, vec3f(0.0)), vec3f(1.25));
     c = mix(vec3f(luminance(c)), c, 1.28);
     return pow(max(outset * c, vec3f(0.0)), vec3f(2.2));
 }
@@ -42,11 +42,13 @@ fn locally_adapted(c: vec3f, around: vec3f) -> vec3f {
     if frame.local_eye <= 0.0 { return c; }
     let own = log2(luminance(c) / 0.18 + 1e-4);
     let near = log2(luminance(around) / 0.18 + 1e-4);
-    return c * exp2(clamp(-frame.local_eye * mix(near, own, 0.6), -4.0, 2.0));
+    let stops = mix(near, own, 0.5);
+    // It closes against glare far more than it opens for the dark.
+    return c * exp2(-frame.local_eye * select(0.25 * stops, stops, stops > 0.0));
 }
 
-// Largest bend, radians. Real hot air bends light by a thousandth of a radian or less.
-const LARGEST_BEND: f32 = 0.0012;
+// Largest bend, radians. Hot air seen from the side bends light by a few ten-thousandths (direction sheet, ART-13).
+const LARGEST_BEND: f32 = 0.0006;
 
 // How far the hot air between the camera and what lies behind it moves the picture.
 fn shimmer(uv: vec2f) -> vec2f {

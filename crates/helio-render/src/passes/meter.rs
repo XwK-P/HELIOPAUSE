@@ -102,13 +102,14 @@ fn settled(histogram: &[u32]) -> Option<f32> {
     }
     let level = |bin: usize| (DARKEST + (bin as f32 + 0.5) / BINS_PER_STOP).exp2();
     let mean = histogram.iter().enumerate().map(|(i, n)| level(i) * *n as f32).sum::<f32>() / total;
-    Some((MIDDLE_GRAY / (GRAY_OVER_MEAN * mean)).min(BRIGHTEST_EXPOSURE))
+    Some((EXPOSURE_AT_ONE * mean.powf(-SHARE_FOLLOWED)).min(BRIGHTEST_EXPOSURE))
 }
 
-const MIDDLE_GRAY: f32 = 0.18;
-/// Brightness drawn as middle gray over the mean brightness in view. With what each part of the eye
-/// does by itself, both the jet and the steel beside it can be read in the close view (direction sheet, 4.8).
-const GRAY_OVER_MEAN: f32 = 2.5;
+/// Share of a change in brightness, in stops, that the whole eye follows. The rest is seen: a dark night
+/// looks darker than a floodlit stand. Tuned by judgment against the direction sheet, 4.8.
+const SHARE_FOLLOWED: f32 = 0.67;
+/// Exposure for a view with a mean brightness of 1 cd/m². Tuned by judgment with it.
+const EXPOSURE_AT_ONE: f32 = 0.175;
 /// Exposure for the darkest night: starlit ground is just visible.
 const BRIGHTEST_EXPOSURE: f32 = 45.0;
 
