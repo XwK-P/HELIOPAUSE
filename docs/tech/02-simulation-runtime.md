@@ -63,7 +63,7 @@ A **local origin** is a point in free fall, moved by the same integrator as a co
 
 ```rust
 struct Effort { passes: u32, look_ahead: SimDuration }
-enum Need     { Tile(TileId), FlightJob(RecordHash), Band(BandHash) }
+enum Need     { Tile(TileId), FlightJob(RecordHash), Band(BandHash), Table(TableHash) }
 enum Progress { Reached(SimTime), Stopped(SimTime, EventId),
                 RanOutOfEffort(SimTime), NeedsData(SimTime, Vec<Need>), WrongData }
 ```
@@ -86,7 +86,7 @@ enum Progress { Reached(SimTime), Stopped(SimTime, EventId),
 
 An event's **lead time** is how long before it an object changes regime: 60 s unless the event's kind sets another (our choice). A failure has none, and it changes no regime until an instrument has shown it, because a clock slowing for it would give it away. Until then the craft coasts on with the effects as constant rates (simulation document 10, FLR-M2). A break-up whose signal has not arrived is computed off the clock, like a flight job (section 12). An event first found inside its lead time changes the regime at the next grid time. **The search horizon** is the clock plus the longest lead time of any kind. It is never shortened, because results depend on it; `look_ahead` is only a cache.
 
-**Missing data.** If a terrain tile, job result or committed band isn't in memory, `advance` returns `NeedsData` at the last commit. The caller loads it and calls again.
+**Missing data.** If a terrain tile, job result, committed band or certified table isn't in memory, `advance` returns `NeedsData` at the last commit. The caller loads it and calls again.
 
 **Finding events.** Each condition is a function that crosses zero, fitted over a segment as a polynomial in Bernstein form. If its coefficients can't rule out a crossing, the segment is halved until each root stands alone. A bound on closing speed rules out most pairs. Rejected: checking only step ends, which [misses double crossings](https://ar5iv.labs.arxiv.org/html/2204.09948).
 
@@ -149,11 +149,24 @@ Foundations section 6 sets the order inside a 10 ms step. Contact runs ten times
 
 ## 11. Campaign, bases and certified tables
 
-- **Interplanetary cruise** is integrated as in Coast, to a looser tolerance.
+- **Interplanetary cruise** is integrated as in Coast, to the same tolerance of 1 mm per step (ORB-M4).
 - **Low closed orbits** become averaged elements plus a nominal angle along the orbit, good enough to draw but not to find encounters. On return to Coast that angle becomes the true one. A maneuver that depends on it sets a lead time covering its first phasing burn.
 - **Background satellites**, up to thousands, follow closed formulas that cost almost nothing. A satellite is background because of what it is and what it has been told to do, never because nobody is looking at it. Selecting one shows its estimated position and changes nothing. It becomes a full craft when a logged command gives it a task, or when the simulation predicts that something will pass close.
 - **Bases, depots and parked craft** are ledgers. Each store has an amount and a rate, so the time it runs out, fills or crosses a reserve is solved directly.
-- **Certified tables** (foundations, section 4.4) will be designed here for release III. A table adds use and load to each unit's own totals and never decides a failure. Some flights always run as full jobs: one that would bring any unit within 10% of a hidden limit or lies outside the table's range, a new unit's first firing or flight, and one whose data would narrow a band by more than 1% of its width. Tables are used only while `allow_campaign` is set. Opening a flight under way to watch, inspect or take it over first asks for 100,000x or less. That logged command clears the flag, and a phase then under way runs as a job from its start, so looking still changes nothing by itself. A phase's totals enter the World only when it ends, and the interface never shows which way a flight was computed.
+- **Certified tables** (foundations, section 4.4) will be designed here for release III. A table adds use and load to each unit's own totals and never decides a failure. It also holds the value of each Call, and the worst value of whatever a Commit Gate, a caution or an alert in the flight's own Procedure checks. So the flight report is as full as a job's. Some flights always run as full jobs:
+  - one that would bring any unit within 10% of a hidden limit, or lies outside the table's range;
+  - one that would cross a gate limit or a caution, or fire an alert in its own Procedure, if the table's figures were 5% worse;
+  - one whose time and path meet an event that can hit a vehicle, such as lightning, debris, a meteoroid or a solar storm. The seed fixes these, so they can be looked up;
+  - a new unit's first firing or flight, and one whose data would narrow a band by more than 1% of its width;
+  - one the player has chosen to fly or supervise, one whose Procedure has a hold point, and one whose figures the Watch Bill reads.
+
+  This is settled at the Commit, from these rules alone, so neither warp nor looking plays a part. If the table a flight needs is still being built at its Commit, `advance` returns `NeedsData` and the clock waits, so the choice never depends on the computer's speed either. A phase's totals enter the World only when it ends, and the interface doesn't say which way a flight was computed.
+- **Opening a table-flown flight changes nothing** (game design 7.3). Its full job is run from the launch record (section 12), only to be shown.
+  - Each reading of propellant, reactant, battery charge, wear and load is scaled by one constant factor, at most 5% from 1, so that it ends at the table's total. Each gate and Call shows the table's value. The World keeps the table's figures.
+  - A table holds no traces, so the flight is tested on its totals and gate readings alone. If the opened job has a trace that leaves its band, the view marks it, live or in the Record, and works the mark out each time from the job and the band. Nothing is stored, nothing is alerted and the clock runs on.
+  - Taking over is a logged command: the core computes the same job and factors itself, and the flight goes Live from exactly what was on the screen. The core does the same without the player one lead time before the flight plan meets a held vehicle.
+  - After a logged change to anything in the launch record, a Rule included, or one that makes the Watch Bill read the flight, the full job goes on from those figures. From that moment its totals count and it stops the clock as section 12 says.
+- **A flight nobody has opened shows its plan** while a job or a table computes a phase of it, whichever of the two it is: each gate and Call at its planned time, with planned figures marked as planned. Between phases it shows the agency's estimate, as any craft does. Its Manifest entry says "on plan" throughout and, for a distant vehicle with no crew aboard, gives the age of the last report. Measured figures appear once its end is reported, or at once if an alert stops the clock. Coming close enough to see a flight in the outside view opens it. Which flights are open is a setting of the view and not part of the World.
 
 ## 12. Flight jobs and the Simulator
 
@@ -170,7 +183,7 @@ A **flight job** computes one powered or atmospheric phase of any flight running
 | End | The pieces join the campaign once each can coast, has settled or is destroyed. At three times the planned simulated duration the player is alerted instead |
 | Kept states | Every 10 simulated seconds, for flights in progress and the next eight, about 50 MB each (estimate). A save holds the record, the timeline and the last kept state |
 | Taking the seat | The last kept state is run forward to the clock, and the flight goes Live in the campaign. This also happens one lead time before meeting a held vehicle |
-| Trouble ahead | The job knows how the flight ends, and that must never show. The job stops the clock only for what the vehicle's own instruments show (foundations, section 4.4): a caution, a newly detected failure, a gate that ends in its `else`, or a reading outside the band that holds the whole trace on 99% of healthy flights. The clock stops at that moment and never earlier. `alert flight`, the Watch Bill and the three fixed stops on a crewed vehicle stop it as on any other flight ([05](05-procedures-and-mods.md), section 7). With no crew aboard, the moment is when the signal reaches the Console that commands the vehicle. A failure that gives no warning stops the clock when it happens, and a fault nobody has detected yet doesn't stop it. The test is the same for every flight, so about one healthy flight in a hundred stops the clock for nothing. Until the stop, views show what the instruments read up to the clock and nothing from beyond it |
+| Trouble ahead | The job knows how the flight ends, and that must never show. The job stops the clock only for what the vehicle's own instruments show (foundations, section 4.4): a caution, a newly detected failure, a gate that ends in its `else`, or a reading outside the band that holds the whole trace on 99% of healthy flights. The clock stops at that moment and never earlier. `alert flight`, the Watch Bill and the three fixed stops on a crewed vehicle stop it as on any other flight ([05](05-procedures-and-mods.md), section 7). With no crew aboard, the moment is when the signal reaches the Console that commands the vehicle. A failure that gives no warning stops the clock when it happens, and a fault nobody has detected yet doesn't stop it. The test is the same for every flight, so about one healthy flight in a hundred stops the clock for nothing. Until the stop, a flight nobody has opened shows its plan (section 11), and an opened one shows what the instruments read up to the clock and nothing from beyond it |
 
 **The Simulator** uses a World built from belief, by code that can't reach the truth tables. Design truth and hidden flaws are drawn from the agency's uncertainty with a new seed, so rehearsals vary (simulation document 15). A rehearsal can also start from a kept moment of a flight, for the player's replay from the Last Good Moment ([01](01-architecture.md), section 4). The campaign clock waits while the player is in the Simulator (game design 5.8).
 
@@ -229,7 +242,7 @@ The table is the worst case. An uncrewed craft that has kept its orbit for 60 da
 | 1 (four-core machine) | 26,000x | 2,900x |
 | 4 (seven cores; eight with the fleet above, which needs about 1.5 at this speed) | 105,000x | 12,000x |
 
-**Predicted bands on the Bench** use the same background cores. A quick set of simplified runs takes milliseconds and shows at once. The full set, 48 complete ascents, is about 259 core-seconds by the simulation team's count (document 15, section 6): half a minute on eight background cores, over four minutes on one. It is stopped and restarted when the player edits, and flight jobs that are due come first.
+**Predicted bands on the Bench** use the same background cores. A quick set of simplified runs takes milliseconds and shows at once. The full set, 48 complete ascents, is about 259 core-seconds by the simulation team's count (document 15, section 6): half a minute on eight background cores, over four minutes on one. The number that sets the band's width comes from one large matrix product, 77 billion operations by their count, which took 7.5 s on one container core in our test, without fused multiply-add. All of this is stopped and restarted when the player edits, and flight jobs that are due come first.
 
 A band that is only drawn may arrive at any time. The band a flight is judged against is a different thing: it is fixed at the Commit and saved ([04](04-saves-and-replay.md), section 3). The core updates it from readings at fixed times, spread over many steps by the rule in section 10.
 
@@ -260,7 +273,7 @@ Rejected: replacing a bad number with zero, which invents physics.
 | RUN-11 | Handover | A flight run as a job (early, late or paused at random) and watched Live gives the same events, ids, wear and end state |
 | RUN-12 | Handover | A changed input before launch causes one rerun. A target moved during playback, with the job finished early or late: one hash |
 | RUN-13 | Seat | Changing hidden truth leaves a rehearsal's hash unchanged |
-| RUN-14 | Handover | Taking over at 100 random times gives exactly the job's state |
+| RUN-14 | Handover | Taking over at 100 random times gives exactly the job's state. Until it is opened, its end is reported or an alert stops the clock, a phase computed by a job publishes only its plan |
 | RUN-15 | Stand | Each banned function and type, and `extern crate std`, fails the build |
 | RUN-16 | Stand | A forced crash or NaN leaves the last commit's hash, and the report reproduces the fault |
 | RUN-17 | Release III | Four 500-part, 33-engine vehicles in contact use under one core at 1x on the [reference machine](08-platforms-and-performance.md) |
@@ -272,12 +285,14 @@ Rejected: replacing a bad number with zero, which invents physics.
 | RUN-23 | Orbit | A lunar transfer path redraws within 50 ms and its band within 250 ms on the reference machine |
 | RUN-24 | Public build | With the Moon not landable, a soft touch and a hard hit each leave one event that names the limit of the release, no cause chain for the touch, and no Inquiry for the soft one. Later commands to the craft are refused. The planner and each gate had named the limit |
 | RUN-25 | Orbit | While paused, moving a control and taking a seat send nothing, and a `Commit` answered at an open gate takes hold on resuming |
-| RUN-26 | Release III | A flight run from its table and as a full job ends with totals within the 5% of foundations section 4.4. Opening it above 100,000x logs a warp command, and replaying the log gives one hash |
+| RUN-26 | Release III | One table-flown flight is run unattended, then unattended and opened, then supervised from its Commit. The first two leave one hash, and the third agrees within 5% on propellant, wear and loads. Taken over at 100 random moments, it goes on from the figures on the screen, and replaying the log gives one hash |
+| RUN-27 | Release III | 1,000 flights chosen for a table are also run in full. None breaks a gate limit, raises a caution, fires an alert of its own Procedure or fails, and every total and gate reading is within 5% of the table's and within 1% on average. Each Call is too, or, if it names a time or a place, within the band shown at the Commit. While unopened, a job flight and a table flight publish views with the same fields filled |
 
 ## Open questions
 
 | Question | Who decides |
 |---|---|
+| What opening a table-flown flight shows during the minute or so that its full job takes | Interface lead, with us, before release III |
 | How close is "close" for a background satellite to become a full craft, so that one launch to low orbit doesn't wake the whole fleet | `sim-orbit` owner, with us |
 
 ## Sources

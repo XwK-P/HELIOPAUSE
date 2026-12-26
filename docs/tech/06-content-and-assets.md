@@ -158,7 +158,7 @@ Generated assets may have no US copyright: the Copyright Office holds that "prom
 
 Steam asks about AI content that "ships with your game, and is consumed by players", narrative and localization included ([Steamworks](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)). Our disclosure is generated from `origin`: the program and its text were written with AI tools; vehicles, worlds and engine sound are computed from engineering parameters and public science data; then every `generated` asset by name.
 
-Purchases, all needing quotes: a lawyer before the first public build (machine-made work, the Copernicus clause, CC BY against store copy protection, trademarks); music for orbit and return; the license of a speech tool, if the one we pick isn't free; optionally a generator plan. Audio licenses must grant perpetual worldwide rights for game, trailers and players' streams with no revenue cap.
+Purchases, all needing quotes: a lawyer before the first public build (machine-made work, the Copernicus clause, CC BY against store copy protection, trademarks); music for orbit and return; the license of a speech tool, if the one we pick isn't free; optionally a generator plan. Audio licenses must grant perpetual worldwide rights for game, trailers and players' streams with no revenue cap. The repository is public, so a bought file goes into it only if its license lets anyone pass it on. Otherwise it stays outside, and the ledger names where.
 
 ## 7. Content as text
 
