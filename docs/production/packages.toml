@@ -514,7 +514,7 @@ lane = "picture"
 who = "builder"
 size = "L"
 follows = "ground/workspace"
-what = "One engine firing at night, as a live program that starts on the Mac mini in one step and records its 20-second clip there, with the frame rate shown (X-01). Brings small first versions of the crates between the simulation and the picture, just enough for one stand and one engine. It may add its own crates to xtask/src/table.rs and its libraries to docs/decisions, which otherwise belong to the test rules."
+what = "One engine firing at night, as a live program that starts on the Mac mini in one step and records its 24-second clip there, with the frame rate shown (X-01). Brings small first versions of the crates between the simulation and the picture, just enough for one stand and one engine. It may add its own crates to xtask/src/table.rs and its libraries to docs/decisions, which otherwise belong to the test rules."
 needs = ["ground/workspace"]
 owns = [
   "Cargo.toml", "Cargo.lock", "crates/helio-render", "crates/helio-render-plume", "crates/helio-shape",
@@ -579,7 +579,7 @@ title = "Let machines guard the main branch"
 lane = "integration"
 who = "technical director"
 size = "M"
-what = "The guard and the merge job on GitHub, and the nightly list of commits that touched protected files. Prebuilt libraries, so that a check does not compile Bevy again. Its test jobs get no secrets and a token that can only read, because they may run a stranger's code. First it finds out whether a Bevy build fits on GitHub's free 4-core machines, and whether GitHub's own merge queue, free for a public repository of an organization, would save us the job."
+what = "The guard and the merge job on GitHub, and the nightly list of commits that touched protected files. Prebuilt libraries, so that a check does not compile Bevy again. Its test jobs get no secrets and a token that can only read, because they may run a stranger's code. Before its first workflow is merged, Puyang or it confirms that a stranger's pull request waits for approval before anything runs. First it finds out whether a Bevy build fits on GitHub's free 4-core machines, and whether GitHub's own merge queue, free for a public repository of an organization, would save us the job."
 needs = ["ground/test-rules", "ground/open-source"]
 owns = [".github"]
 checks = ["TST-01", "TST-13", "TST-14"]
