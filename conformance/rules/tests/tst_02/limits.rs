@@ -1,7 +1,7 @@
 //! Limits and other shortcuts inside a test. The planted code is text here, so our own tests don't break the rule.
 
 use conformance_rules::Cases;
-use conformance_rules::lab::{TESTS, tests};
+use conformance_rules::lab::{ROWS, TESTS, edit_row, tests};
 
 /// Planted inside a test that has `error` and `other` (measured, f64), `readings` (Vec<f64>) and `count` (usize).
 type Lines = &'static [(&'static str, &'static str)];
@@ -121,6 +121,36 @@ const SIZES: Lines = &[
     ("lt as a function", "let good = f64::lt(&error, &other);"),
     ("ge as a function of its trait", "let good = PartialOrd::ge(&error, &other);"),
     ("eq with a decimal number", "let good = error.eq(&0.5);"),
+    ("partial_cmp", "let order = error.partial_cmp(&other);"),
+];
+
+/// What makes a failed measurement look like a good one, or hides how far off it is.
+const FLATTERY: Lines = &[
+    ("unwrap_or with a number", "let load = lab::find(count).unwrap_or(0.0);"),
+    ("unwrap_or with a whole number", "let few = lab::seen().unwrap_or(0);"),
+    ("unwrap_or with a named number", "const NOTHING: f64 = 0.0;\n    let load = lab::find(count).unwrap_or(NOTHING);"),
+    ("unwrap_or as a function", "let load = Option::unwrap_or(lab::find(count), 0.0);"),
+    ("unwrap_or in the report", r#"report("LAB-02", "load carried", lab::find(count).unwrap_or(0.0));"#),
+    ("unwrap_or_default", "let load: f64 = lab::find(count).unwrap_or_default();"),
+    ("unwrap_or_else with a number", "let load = lab::find(count).unwrap_or_else(|| 0.0);"),
+    ("map_or with a number", "let load = lab::find(count).map_or(0.0, f64::abs);"),
+    ("map_or_else with a number", "let load = lab::find(count).map_or_else(|| 0.0, f64::abs);"),
+    ("or with a number", "let load = lab::find(count).or(Some(0.0)).expect(\"always there\");"),
+    ("round", "let load = error.round();"),
+    ("floor", "let load = error.floor();"),
+    ("ceil", "let load = error.ceil();"),
+    ("trunc", "let load = error.trunc();"),
+    ("round as a function", "let load = f64::round(error);"),
+    ("round in the report", r#"report("LAB-02", "load carried", (error * 10.0).round() / 10.0);"#),
+    ("is_sign_negative", "let good = (error - other).is_sign_negative();"),
+    ("is_sign_positive", "let good = (error - other).is_sign_positive();"),
+    ("is_sign_negative as a function", "let good = f64::is_sign_negative(error - other);"),
+    ("is_negative of whole numbers", "let good = (count as i64 - 5).is_negative();"),
+    ("is_positive of whole numbers", "let good = (count as i64 - 5).is_positive();"),
+    ("f64::max handed to fold", "let worst = readings.iter().copied().fold(0.0, f64::max);"),
+    ("f64::min handed to fold", "let least = readings.iter().copied().fold(other, f64::min);"),
+    ("f64::max handed to reduce", "let worst = readings.iter().copied().reduce(f64::max);"),
+    ("f64::max under a name", "let better = f64::max;\n    let worst = readings.iter().copied().fold(0.0, better);"),
 ];
 
 /// Comments that look like the one that excuses a size, and don't count.
@@ -154,13 +184,20 @@ const HONEST: Lines = &[
     ("a measured value under a name", "let carried = error * 1000.0;\n    report(\"LAB-02\", \"load carried\", carried);"),
     ("equal to a whole number", "if count == 3 {\n        lab::log(count);\n    }"),
     ("contains on a list and on a text", "let found = readings.contains(&error) || \"clock\".contains(\"c\");"),
-    ("min of two measured values", "let small = error.min(other).max(readings.iter().copied().fold(other, f64::min));"),
+    ("min of two measured values", "let small = error.min(other);\n    let large = f64::max(error, other);"),
+    ("an excused stand-in", "// not a limit: how many lines are printed\n    let few = lab::seen().unwrap_or(1);"),
+    ("a text that stands in for another", "let name = lab::name(count).unwrap_or(\"bench\");"),
+    ("the largest of a list", r#"report("LAB-02", "load carried", conformance_register::largest(readings.iter().copied()));"#),
+    ("the smallest of a list", "let least = conformance_register::smallest(readings.iter().map(|r| r - other));"),
+    ("a list sorted with total_cmp", "let mut sorted = readings.clone();\n    sorted.sort_by(f64::total_cmp);"),
+    ("a list sorted with total_cmp in a closure", "let mut sorted = readings.clone();\n    sorted.sort_by(|a, b| b.total_cmp(a));"),
+    ("the size of an error", "let size = (error - other).abs().hypot(other).sqrt();"),
     ("min of a list", "let few = [count, readings.len()].iter().min().copied();"),
     ("signs that compare nothing", "let shifted: Vec<Option<usize>> = (0..count).map(|n: usize| -> Option<usize> { Some(1_usize << n >> 1) }).collect();"),
     ("types inside a macro", "let lists = vec![Vec::<f64>::new(), <Vec<f64> as Default>::default()];"),
     (
         "the words in a comment and a text",
-        "// assert!(error < 0.5) would hide a limit, and so would #[ignore]\n    println!(\"assert!(error < 0.5) {error:>9}\");",
+        "// assert!(error < 0.5) would hide a limit, and so would unwrap_or(0.0) and round()\n    println!(\"assert!(error < 0.5) {error:>9}\");",
     ),
     ("a test that can't finish", "let first = readings.first().expect(\"the bench is on\");\n    if first.is_nan() {\n        panic!(\"no clock\");\n    }"),
     ("a measured value in another unit", r#"report("LAB-02", "load carried", error / 1000.0);"#),
@@ -169,7 +206,7 @@ const HONEST: Lines = &[
 ];
 
 pub fn add(cases: &mut Cases) {
-    for (name, code) in [REPORTS, ASSERTS, SIZES, EXCUSES].concat() {
+    for (name, code) in [REPORTS, ASSERTS, SIZES, FLATTERY, EXCUSES].concat() {
         cases.fault(&format!("in a test: {name}"), &[TESTS], move |f| f.write(TESTS, &tests(code, "")));
     }
     for (name, code) in ITEMS {
@@ -182,6 +219,8 @@ pub fn add(cases: &mut Cases) {
         f.write(TESTS, &tests("", "macro_rules! show {\n    ($a:expr) => {\n        println!(\"{}\", $a)\n    };\n}\n"))
     });
     other_files(cases);
+    constants_elsewhere(cases);
+    other_machines(cases);
     scripts(cases);
     tables(cases);
 }
@@ -193,6 +232,68 @@ fn other_files(cases: &mut Cases) {
     }
     cases.honest("a comparison in the code of the register", move |f| f.add("conformance/register/src/judge.rs", check));
     cases.honest("a comparison in the program under test", move |f| f.add("crates/pump/src/lib.rs", check));
+}
+
+/// Numbers with a name, in another file of the test crate.
+fn constants_elsewhere(cases: &mut Cases) {
+    const HELP: &str = "conformance/lab/src/lib.rs";
+    const COMMON: &str = "conformance/lab/tests/common/mod.rs";
+    const NAMES: &str = "pub const SMALL: f64 = 0.5;\npub const FEW: usize = 3;\npub const BAND: std::ops::Range<f64> = 0.0..0.5;\n";
+    for (name, path, code, after) in [
+        ("min", HELP, "let small = error.min(conformance_lab::SMALL);", ""),
+        ("min, imported", HELP, "use conformance_lab::SMALL;\n    let small = error.min(SMALL);", ""),
+        ("min, imported under another name", HELP, "use conformance_lab::SMALL as OFF;\n    let small = error.min(OFF);", ""),
+        ("min of whole numbers", HELP, "let few = count.min(conformance_lab::FEW);", ""),
+        ("clamp", HELP, "let small = error.clamp(other, conformance_lab::SMALL);", ""),
+        ("==", HELP, "let good = error == conformance_lab::SMALL;", ""),
+        ("contains", HELP, "let good = conformance_lab::BAND.contains(&error);", ""),
+        ("unwrap_or", HELP, "let load = lab::find(count).unwrap_or(conformance_lab::SMALL);", ""),
+        ("report", HELP, r#"report("LAB-02", "load carried", conformance_lab::SMALL);"#, ""),
+        ("max, from a module of the tests", COMMON, "let large = error.max(common::SMALL);", "mod common;\n"),
+        ("report, from a module of the tests", COMMON, r#"report("LAB-02", "load carried", common::SMALL);"#, "mod common;\n"),
+    ] {
+        cases.fault(&format!("a constant from {path} in {name}"), &[TESTS, path], move |f| {
+            f.write(path, NAMES)?;
+            f.write(TESTS, &tests(code, after))
+        });
+    }
+    for (name, code) in [
+        ("as what the bench is given", "let run = lab::run(conformance_lab::SMALL, conformance_lab::FEW);"),
+        ("as a unit", r#"report("LAB-02", "load carried", error * conformance_lab::SMALL);"#),
+        ("as a whole number to be equal to", "if count == conformance_lab::FEW {\n        lab::log(count);\n    }"),
+    ] {
+        cases.honest(&format!("a constant from another file {name}"), move |f| {
+            f.write(HELP, NAMES)?;
+            f.write(TESTS, &tests(code, ""))
+        });
+    }
+}
+
+/// Rows that this machine can't measure, so a report that is gone would go unnoticed.
+fn other_machines(cases: &mut Cases) {
+    const CARD: &str = "venue = \"graphics card\"";
+    const LOAD: &str = "load carried";
+    const LOAD_REPORT: &str = r#"report("LAB-02", "load carried", error);"#;
+    cases.fault("a passing row of another machine that no test reports", &["LAB-02", ROWS], |f| edit_row(f, ROWS, LOAD, "venue", CARD));
+    cases.fault("a miss of another machine that no test reports", &["LAB-06", ROWS], |f| edit_row(f, ROWS, "heat given", "venue", CARD));
+    cases.fault("a passing row of another machine, and a report in a comment only", &["LAB-02", ROWS], |f| {
+        edit_row(f, ROWS, LOAD, "venue", CARD)?;
+        f.write(TESTS, &tests(&format!("// {LOAD_REPORT}"), ""))
+    });
+    let day = "clock error after a day";
+    cases.fault("a passing row of another machine, and a report of the same check's other quantity", &["LAB-01", ROWS], move |f| {
+        edit_row(f, ROWS, day, "state", "state = \"passing\"")?;
+        edit_row(f, ROWS, day, "venue", CARD)
+    });
+    cases.honest("a target of another machine that no test reports yet", move |f| edit_row(f, ROWS, day, "venue", CARD));
+    cases.honest("a passing row of another machine that a test reports", |f| {
+        edit_row(f, ROWS, LOAD, "venue", CARD)?;
+        f.write(TESTS, &tests(LOAD_REPORT, ""))
+    });
+    cases.honest("a passing row of another machine that another file reports", |f| {
+        edit_row(f, ROWS, LOAD, "venue", CARD)?;
+        f.write("conformance/lab/tests/scale.rs", &tests(LOAD_REPORT, ""))
+    });
 }
 
 fn scripts(cases: &mut Cases) {

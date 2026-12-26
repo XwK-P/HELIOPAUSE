@@ -25,12 +25,18 @@ const KEYS: [&str; 7] = ["within", "within_percent", "within_factor", "tolerance
 /// Test code we can't read. Every test is Rust.
 const SCRIPTS: [&str; 9] = ["py", "sh", "js", "ts", "lua", "rb", "pl", "ps1", "bat"];
 /// The same comparisons, written as calls.
-const COMPARING: [&str; 11] = ["lt", "le", "gt", "ge", "partial_cmp", "is_lt", "is_le", "is_gt", "is_ge", "is_sign_negative", "is_sign_positive"];
+const COMPARING: [&str; 14] =
+    ["lt", "le", "gt", "ge", "partial_cmp", "is_lt", "is_le", "is_gt", "is_ge", "is_negative", "is_positive", "is_sign_negative", "is_sign_positive", "signum"];
 /// Parts of the names that crates for comparing numbers use.
 const CLOSE: [&str; 3] = ["abs_diff_eq", "relative_eq", "ulps_eq"];
 const EQUAL: [&str; 2] = ["eq", "ne"];
 const CUTTING: [&str; 3] = ["min", "max", "clamp"];
+/// They put something in the place of a value that isn't there.
+const STANDING_IN: [&str; 6] = ["unwrap_or", "unwrap_or_else", "map_or", "map_or_else", "or", "or_else"];
 const ROUNDING: [&str; 4] = ["round", "floor", "ceil", "trunc"];
+
+/// Where not every machine can measure. A row of another venue that nobody measures shows when the tests run.
+pub const ELSEWHERE: [Venue; 2] = [Venue::SoftwareGraphics, Venue::GraphicsCard];
 
 pub fn check() -> Vec<String> {
     let rows = match rows::read() {
@@ -39,11 +45,12 @@ pub fn check() -> Vec<String> {
     };
     match reports() {
         Ok(read) => {
-            let calls = |row: &Row| read.calls.iter().any(|c| c.id == row.id);
-            let lost = rows.iter().filter(|p| p.row.state != State::Target && p.row.venue != Venue::DesignScript && !calls(&p.row));
-            let lost: Vec<String> = lost.map(|p| format!("{} has passed before, and no test reports it any more", p.name())).collect();
-            let unknown = read.calls.iter().filter(|c| !rows.iter().any(|p| p.row.id == c.id));
-            let unknown: Vec<String> = unknown.map(|c| format!("{}:{}: {} has no row in the register", c.file, c.line, c.id)).collect();
+            let lost =
+                rows.iter().filter(|p| p.row.state != State::Target && ELSEWHERE.contains(&p.row.venue) && !read.calls.iter().any(|c| c.reports(&p.row)));
+            let lost: Vec<String> = lost.map(|p| format!("{}: no test reports it any more, and it is no target", p.name())).collect();
+            let unknown = read.calls.iter().filter(|c| !rows.iter().any(|p| c.reports(&p.row)));
+            let named = |c: &Call| c.quantity.as_ref().map(|q| format!(", \"{q}\"")).unwrap_or_default();
+            let unknown: Vec<String> = unknown.map(|c| format!("{}:{}: {}{} has no row in the register", c.file, c.line, c.id, named(c))).collect();
             read.problems.into_iter().chain(unknown).chain(lost).collect()
         }
         Err(e) => vec![e],
@@ -55,6 +62,15 @@ pub struct Call {
     pub file: String,
     pub line: usize,
     pub id: String,
+    /// None if it is not written out in the call.
+    pub quantity: Option<String>,
+}
+
+impl Call {
+    /// Whether it reports a row, as far as the code shows.
+    fn reports(&self, row: &Row) -> bool {
+        self.id == row.id && self.quantity.as_ref().is_none_or(|q| *q == row.quantity)
+    }
 }
 
 #[derive(Default)]
@@ -153,10 +169,11 @@ impl Reader<'_> {
 
     fn report(&mut self, call: &ExprCall) {
         let args: Vec<&Expr> = call.args.iter().collect();
-        let [id, _, value] = args[..] else { return self.refuse(call.span(), "report takes an id, a quantity and a value") };
-        match names::literal(id) {
-            Some(Lit::Str(id)) => self.out.calls.push(Call { file: self.path.to_owned(), line: call.span().start().line, id: id.value() }),
-            _ => self.refuse(call.span(), "the id of a report has to be written out, so that it can be found"),
+        let [id, quantity, value] = args[..] else { return self.refuse(call.span(), "report takes an id, a quantity and a value") };
+        let text = |e: &Expr| if let Some(Lit::Str(s)) = names::literal(e) { Some(s.value()) } else { None };
+        match text(id) {
+            Some(id) => self.out.calls.push(Call { file: self.path.to_owned(), line: call.span().start().line, id, quantity: text(quantity) }),
+            None => self.refuse(call.span(), "the id of a report has to be written out, so that it can be found"),
         }
         if self.names.constant(value) {
             self.refuse(call.span(), "this reports a value that is written out and not measured");
@@ -168,15 +185,18 @@ impl Reader<'_> {
     /// Looks at a call by the name of what is called. `values` are its arguments and what it is called on.
     fn call(&mut self, span: Span, name: &str, values: &[&Expr]) {
         let number = |e: &Expr| self.names.constant(e) && !matches!(names::literal(e), Some(Lit::Bool(_)));
-        let stands_in = |e: &Expr| number(e) || matches!(names::bare(e), Expr::Closure(c) if number(&c.body));
+        let number = |e: &Expr| number(names::inside(e));
         let what = match name {
             _ if COMPARING.contains(&name) => "this compares sizes",
             _ if CLOSE.iter().any(|c| name.contains(c)) => "this compares with a tolerance",
             _ if EQUAL.contains(&name) && self.names.any_decimal(values.iter().copied()) => "this compares with a number",
-            _ if CUTTING.contains(&name) && values.iter().any(|v| self.names.constant(v)) => "this cuts a value off at a number",
+            // A list has these too, without a second value.
+            _ if CUTTING.contains(&name) && values.len() > 1 => {
+                "this can cut a value off, and passes over one that is not a number. For the best or worst of several there is conformance_register::largest or smallest"
+            }
             _ if ROUNDING.contains(&name) => "this rounds, and what it takes away is not seen",
             "unwrap_or_default" => "a measurement that failed counts as zero here",
-            "unwrap_or" | "unwrap_or_else" | "map_or" if values.first().is_some_and(|v| stands_in(v)) => "a measurement that failed counts as a number here",
+            _ if STANDING_IN.contains(&name) && values.iter().any(|v| number(v)) => "a measurement that failed counts as a number here",
             _ => return,
         };
         self.refuse_unless_told(span, what);
@@ -296,7 +316,10 @@ mod tests {
 
     fn read(body: &str) -> Reports {
         let mut reports = Reports::default();
-        reports.add(&[("t.rs".into(), format!("fn t() {{\n{body}\n}}")), ("lib.rs".into(), "pub const MOST: f64 = 9.0;".into())]);
+        reports.add(&[
+            ("t.rs".into(), format!("fn t() {{\n{body}\n}}")),
+            ("lib.rs".into(), "pub const MOST: f64 = 9.0;\nmod m { pub fn most() -> f64 { MOST } }".into()),
+        ]);
         reports
     }
 
@@ -334,6 +357,13 @@ mod tests {
             "let ok = relative_eq!(a, b, epsilon = step);",
             "let ok = (e * 1000.0).round() == (f * 1000.0).round();",
             "let v = measure().unwrap_or(0.0);",
+            "let v = Option::unwrap_or(measure(), 0.0);",
+            "let v = measure().or(Some(0.0));",
+            "let v = measure().map_or_else(|| 0.0, f64::abs);",
+            "let ok = (n - 5).is_positive();",
+            "worst = worst.max(e);",
+            "report(\"ABC-V1\", \"q\", most());",
+            "use lib::MOST as END; report(\"ABC-V1\", \"q\", END);",
             "let v = measure().unwrap_or_else(|| 0.0);",
             "let v = measure().unwrap_or_default();",
             "let worst = all.iter().copied().fold(0.0, f64::max);",
@@ -351,7 +381,7 @@ mod tests {
              report(\"ABC-V1\", \"in one call\", drift(&Orbit::circular(400e3), 86_400.0));\n\
              report(\"ABC-V1\", \"in a chain\", Tank::filled(0.9).drain_for(30.0).pressure());\n\
              let known = names.get(0).copied().unwrap_or(\"none\").is_empty() || flag.unwrap_or(false);\n\
-             let (mut most, start) = (0.0, 0.0); let e = 0.0; let e = f(e); report(\"ABC-V1\", \"most\", e.max(most));\n\
+             let (mut most, start) = (0.0, 0.0); let e = 0.0; let e = f(e); report(\"ABC-V1\", \"most\", f(most)); let far = all.iter().max(); let v = measure().unwrap_or(f64::NAN);\n\
              macro_rules! m { ($a:expr) => { f($a) } }\n\
              while t < end { t += 1.0; } // not a limit: steers the run\n\
              // not a limit: skips the ends\n\

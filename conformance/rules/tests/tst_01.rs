@@ -48,6 +48,12 @@ const OTHERS: [&str; 12] = [
 const LOCK_TEXT: &str = r#"version = 4
 
 [[package]]
+name = "fig"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5555555555555555555555555555555555555555555555555555555555555555"
+
+[[package]]
 name = "pear"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -60,6 +66,7 @@ dependencies = [
 name = "pump"
 version = "0.1.0"
 dependencies = [
+ "fig",
  "pear",
 ]
 
@@ -208,7 +215,6 @@ fn locked(cases: &mut Cases) {
     };
     let sum = "checksum = \"1111111111111111111111111111111111111111111111111111111111111111\"\n";
     let registry = "name = \"pear\"\nversion = \"1.0.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n";
-    let old_seed = LOCK_TEXT.split_inclusive("\n\n").find(|p| p.contains("version = \"1.0.0\"") && p.contains("\"seed\"\n")).unwrap_or_default();
     for (name, library, from, to) in [
         ("a newer version", "pear", "name = \"pear\"\nversion = \"1.0.0\"", "name = \"pear\"\nversion = \"1.0.1\""),
         ("an older version", "pear", "name = \"pear\"\nversion = \"1.0.0\"", "name = \"pear\"\nversion = \"0.9.0\""),
@@ -216,13 +222,20 @@ fn locked(cases: &mut Cases) {
         ("no checksum", "pear", sum, ""),
         ("another source", "pear", registry, "name = \"pear\"\nversion = \"1.0.0\"\nsource = \"git+https://example.org/pear#1111\"\n"),
         ("no source, as if it were ours", "pear", registry, "name = \"pear\"\nversion = \"1.0.0\"\n"),
-        ("one of its two versions gone", "seed", old_seed, ""),
     ] {
         cases.fault(&format!("a protected file, and in Cargo.lock a library with {name}"), &[LOCK, library], with_lock(from, to));
     }
-    cases.fault("a protected file, and Cargo.lock deleted", &[LOCK, "pear"], |f| {
+    let without_fig = |f: &Folder| -> Planted {
         edit(f, ROWS)?;
-        f.remove(LOCK)
+        f.swap(LOCK, " \"fig\",\n", "")?;
+        let text = f.read(LOCK)?;
+        let entry = text.split_inclusive("\n\n").find(|entry| entry.contains("\"fig\"")).ok_or("no library fig")?;
+        f.swap(LOCK, entry, "")
+    };
+    cases.honest("a protected file, and a library that nothing uses any more is gone from Cargo.lock", without_fig);
+    cases.fault("a protected file, and one library is gone from Cargo.lock and another changes", &[LOCK, "pear"], move |f| {
+        without_fig(f)?;
+        f.swap(LOCK, "\"1111", "\"6111")
     });
     cases.fault("a protected file, and Cargo.lock gains one library and changes another", &[LOCK, "pear"], |f| {
         edit(f, ROWS)?;

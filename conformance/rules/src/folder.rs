@@ -43,14 +43,18 @@ impl Folder {
     }
 
     pub fn write(&self, path: &str, text: &str) -> Planted {
+        self.write_bytes(path, text.as_bytes())
+    }
+
+    pub fn write_bytes(&self, path: &str, bytes: &[u8]) -> Planted {
         let full = self.0.join(path);
         let folder = full.parent().map_or(Ok(()), fs::create_dir_all);
-        folder.and_then(|()| fs::write(&full, text)).map_err(|e| format!("{path}: {e}"))
+        folder.and_then(|()| fs::write(&full, bytes)).map_err(|e| format!("{path}: {e}"))
     }
 
     /// Adds to the end of a file, or starts one.
     pub fn add(&self, path: &str, text: &str) -> Planted {
-        let before = self.read(path).unwrap_or_default();
+        let before = if self.0.join(path).exists() { self.read(path)? } else { String::new() };
         self.write(path, &(before + text))
     }
 

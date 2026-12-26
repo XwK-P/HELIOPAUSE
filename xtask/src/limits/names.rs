@@ -28,15 +28,29 @@ impl Names {
     pub fn of_crate<'f>(all: impl IntoIterator<Item = &'f syn::File>) -> Names {
         let mut shared = Names::default();
         for file in all {
-            for item in &file.items {
-                match item {
-                    syn::Item::Const(c) => shared.add(&c.ident, Some(&c.expr)),
-                    syn::Item::Static(s) => shared.add(&s.ident, Some(&s.expr)),
-                    _ => {}
-                }
-            }
+            shared.items(&file.items);
         }
         Names { shared: shared.own, own: HashMap::new() }
+    }
+
+    fn items(&mut self, items: &[syn::Item]) {
+        for item in items {
+            match item {
+                syn::Item::Mod(inner) => self.items(inner.content.as_ref().map(|(_, items)| &items[..]).unwrap_or_default()),
+                syn::Item::Const(_) | syn::Item::Static(_) | syn::Item::Impl(_) => self.visit_item(item),
+                syn::Item::Fn(f) => self.function(f),
+                _ => {}
+            }
+        }
+    }
+
+    /// A function that only gives a number is a name for it.
+    fn function(&mut self, f: &syn::ItemFn) {
+        let gives = |block: &syn::Block| matches!(&block.stmts[..], [syn::Stmt::Expr(e, None)] if self.constant(e));
+        if f.sig.inputs.is_empty() && gives(&f.block) {
+            let value = f.block.stmts.iter().find_map(|s| if let syn::Stmt::Expr(e, None) = s { Some(e) } else { None });
+            self.add(&f.sig.ident, value);
+        }
     }
 
     pub fn and_of(&self, file: &syn::File) -> Names {
@@ -54,6 +68,7 @@ impl Names {
     pub fn meaning(&self, e: &Expr) -> Meaning {
         match bare(e) {
             Expr::Range(_) => Meaning::Range,
+            Expr::Call(call) if call.args.is_empty() => self.meaning(&call.func),
             Expr::Path(p) => {
                 let name = p.path.segments.last().map(|s| s.ident.to_string()).unwrap_or_default();
                 let own = self.own.get(&name).filter(|_| p.path.segments.len() == 1);
@@ -97,6 +112,27 @@ impl<'ast> Visit<'ast> for Names {
 
     fn visit_item_static(&mut self, s: &'ast syn::ItemStatic) {
         self.add(&s.ident, Some(&s.expr));
+    }
+
+    fn visit_impl_item_const(&mut self, c: &'ast syn::ImplItemConst) {
+        self.add(&c.ident, Some(&c.expr));
+    }
+
+    fn visit_use_rename(&mut self, u: &'ast syn::UseRename) {
+        if let Some(meaning) = self.shared.get(&u.ident.to_string()) {
+            self.own.insert(u.rename.to_string(), *meaning);
+        }
+    }
+}
+
+/// What a closure without a value gives, or what stands in `Some(...)`.
+pub fn inside(e: &Expr) -> &Expr {
+    match bare(e) {
+        Expr::Closure(c) => inside(&c.body),
+        Expr::Call(call) if matches!(bare(&call.func), Expr::Path(p) if p.path.is_ident("Some") || p.path.is_ident("Ok")) => {
+            call.args.first().map_or(e, inside)
+        }
+        _ => e,
     }
 }
 

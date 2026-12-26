@@ -5,9 +5,14 @@ use conformance_rules::{Folder, Planted};
 pub const LEDGER: &str = "packs/base/licenses.toml";
 /// Beside the files that each case adds.
 pub const EXTRA: &str = "packs/base/extra/licenses.toml";
-pub const THING: &str = "packs/base/extra/thing.bin";
+pub const THING: &str = "packs/base/extra/thing.txt";
 pub const THING_TEXT: &str = "one small thing\n";
-const THING_SHA256: &str = "451829078a5c9c5fbf96c022d3af75cfbb47a79940e8f48b7a02cfc41906d554";
+pub const THING_SHA256: &str = "451829078a5c9c5fbf96c022d3af75cfbb47a79940e8f48b7a02cfc41906d554";
+
+/// No text by any measure, neither its name nor what it holds.
+pub const PICTURE: &str = "packs/base/extra/face.png";
+pub const PICTURE_BYTES: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\xff\xfe";
+pub const PICTURE_SHA256: &str = "044dbe64b84ec81c26e4b498bed689fadef7c13d77b7394fd658e17783cd184a";
 
 #[derive(Clone)]
 pub struct Entry(Vec<(&'static str, String)>);
@@ -27,9 +32,9 @@ impl Entry {
             .with("notice", "none")
     }
 
-    /// `thing.bin`, made by somebody else, on terms the documents name as cleared.
+    /// `thing.txt`, made by somebody else, on terms the documents name as cleared.
     pub fn thing() -> Entry {
-        Entry::ours("extra.thing", "thing.bin", "terrain")
+        Entry::ours("extra.thing", "thing.txt", "terrain")
             .with("source", "https://example.org/things")
             .with("license", "Copernicus-DEM")
             .with("class", "attribution")
@@ -39,7 +44,7 @@ impl Entry {
             .with("sha256", THING_SHA256)
     }
 
-    /// `thing.bin`, bought.
+    /// `thing.txt`, bought.
     pub fn bought() -> Entry {
         Entry::thing()
             .with("license", "LicenseRef-Purchased-Example")
@@ -47,14 +52,14 @@ impl Entry {
             .with("evidence", "The contract and the receipt are in the lab's safe")
     }
 
-    /// `thing.bin`, which belongs to nobody.
+    /// `thing.txt`, which belongs to nobody.
     pub fn free() -> Entry {
         Entry::thing().with("license", "CC0-1.0").with("class", "public-domain")
     }
 
-    /// `thing.bin`, made by the tool that the honest repository has an entry for.
+    /// `thing.txt`, made by the tool that the honest repository has an entry for.
     pub fn generated(usage: &str) -> Entry {
-        Entry::ours("extra.thing", "thing.bin", usage).with("origin", "generated").with("made_with", "tool.noise")
+        Entry::ours("extra.thing", "thing.txt", usage).with("origin", "generated").with("made_with", "tool.noise")
     }
 
     #[must_use]
@@ -108,23 +113,23 @@ pub fn repository() -> Result<Folder, String> {
         ("docs/README.md", "# Documents\n"),
         ("crates/pump/Cargo.toml", "[package]\nname = \"pump\"\n"),
         ("crates/pump/src/lib.rs", "//! The pump.\n"),
-        ("crates/pump/assets/gauge.svg", "<svg/>\n"),
+        ("crates/pump/assets/gauge.txt", "0 to 10 bar\n"),
     ] {
         folder.write(path, text)?;
     }
     let base = [
-        Entry::ours("valve.families", "families/**", "content").with("origin", "ai-written"),
+        Entry::ours("valve.families", "", "content").with("files", &["families/*.toml", "families/small/*.toml"]).with("origin", "ai-written"),
         Entry::ours("lab.scenarios", "scenarios/*.toml", "content").with("origin", "ai-written"),
     ];
     folder.write(LEDGER, &base.map(|e| e.text()).concat())?;
     let tool = Entry::ours("tool.noise", "", "tool").without("files");
     folder.write("packs/base/licenses/licenses.toml", &tool.text())?;
     folder.write("marketing/licenses.toml", &Entry::ours("poster", "poster.txt", "marketing").text())?;
-    folder.write("crates/pump/assets/licenses.toml", &Entry::ours("gauge", "gauge.svg", "icon").text())?;
+    folder.write("crates/pump/assets/licenses.toml", &Entry::ours("gauge", "gauge.txt", "icon").text())?;
     Ok(folder)
 }
 
-/// Adds a folder with `thing.bin` and this entry for it.
+/// Adds a folder with `thing.txt` and this entry for it.
 pub fn plant(folder: &Folder, entry: &Entry) -> Planted {
     folder.write(THING, THING_TEXT)?;
     folder.write(EXTRA, &entry.text())

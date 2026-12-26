@@ -27,6 +27,10 @@ pub enum Trouble {
     NotJson,
 }
 
+/// Our own crate in the planted `Cargo.lock`. A question about it is answered with an error, because it is nobody's
+/// business what we call our crates, and a library elsewhere may have the same name.
+const OURS: &str = "helio";
+
 /// Starts a server that runs until the test ends, and gives its address.
 ///
 /// # Panics
@@ -56,7 +60,7 @@ fn answer(mut stream: TcpStream, known: &[Advisory], trouble: Trouble) -> std::i
             break;
         }
         if let Some(n) = line.strip_prefix("content-length:") {
-            length = n.trim().parse().unwrap_or(0);
+            length = n.trim().parse().map_err(std::io::Error::other)?;
         }
         if line == "expect: 100-continue" {
             stream.write_all(b"HTTP/1.1 100 Continue\r\n\r\n")?;
@@ -94,7 +98,7 @@ fn batch(body: &[u8], known: &[Advisory], trouble: Trouble) -> Option<String> {
     let mut results = Vec::new();
     for query in asked["queries"].as_array()? {
         let (name, version) = (query["package"]["name"].as_str()?, query["version"].as_str()?);
-        if query["package"]["ecosystem"] != "crates.io" {
+        if query["package"]["ecosystem"] != "crates.io" || name == OURS {
             return None;
         }
         let hits = known.iter().filter(|a| a.library == name && a.version == version);

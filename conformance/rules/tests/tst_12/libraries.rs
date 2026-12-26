@@ -33,10 +33,15 @@ pub fn repository() -> Result<Folder, String> {
     Ok(folder)
 }
 
+fn library(folder: &Folder, at: &str, name: &str, version: &str, more: &str) -> Planted {
+    folder.write(&format!("{at}/Cargo.toml"), &format!("[package]\nname = \"{name}\"\nversion = \"{version}\"\nedition = \"2021\"\n{more}"))?;
+    folder.write(&format!("{at}/src/lib.rs"), "")
+}
+
+/// A library as Cargo would download it.
 fn vendor(folder: &Folder, name: &str, version: &str, more: &str) -> Planted {
     let at = format!("vendor/{name}");
-    folder.write(&format!("{at}/Cargo.toml"), &format!("[package]\nname = \"{name}\"\nversion = \"{version}\"\nedition = \"2021\"\n{more}"))?;
-    folder.write(&format!("{at}/src/lib.rs"), "")?;
+    library(folder, &at, name, version, more)?;
     folder.write(&format!("{at}/.cargo-checksum.json"), "{\"files\":{}}")
 }
 
@@ -49,6 +54,7 @@ pub fn add(cases: &mut Cases) {
     records(cases);
     versions(cases);
     everywhere(cases);
+    patched(cases);
     cases.honest("nothing planted", |_| Ok(()));
 }
 
@@ -99,6 +105,11 @@ fn records(cases: &mut Cases) {
     ] {
         cases.fault(&format!("a library with a record for {name}"), &["pear"], instead(record(library, version)));
     }
+    let row = record("pear", "1.0.1");
+    for cell in ["MIT", "`pump` only", "It is small", "We would write it"] {
+        let without = row.replace(&format!("| {cell} |"), "| |");
+        cases.fault(&format!("a library whose row leaves out {cell:?}"), &["pear", DECISIONS], instead(without));
+    }
     cases.fault("a library that is only named in another's row", &["pear"], |f| {
         f.swap(DECISIONS, &record("pear", "1.0.1"), "")?;
         f.swap(DECISIONS, "| It is small |", "| It is smaller than `pear` 1.0.1 |")
@@ -133,6 +144,40 @@ fn versions(cases: &mut Cases) {
             f.swap(PUMP, "pear.workspace = true", to)?;
             f.lock()
         });
+    }
+}
+
+/// Libraries of others that we changed and keep in third_party/. Cargo sees no difference between them and our crates.
+fn patched(cases: &mut Cases) {
+    type Use = fn(&Folder, &str) -> Planted;
+    let depend = |f: &Folder, license: &str| {
+        library(f, "third_party/plum", "plum", "2.0.0", &format!("license = \"{license}\"\n"))?;
+        f.swap(PUMP, "[dependencies]", "[dependencies]\nplum = { path = \"../../third_party/plum\", version = \"=2.0.0\" }")?;
+        f.add(DECISIONS, &record("plum", "2.0.0"))
+    };
+    let replace = |f: &Folder, license: &str| {
+        library(f, "third_party/pear", "pear", "1.0.1", &format!("license = \"{license}\"\n\n[dependencies]\nseed = \"1.0.0\"\n"))?;
+        f.add(ROOT, "\n[patch.crates-io]\npear = { path = \"third_party/pear\" }\n")
+    };
+    let ways: [(&str, &str, Use); 2] = [("a path of one crate", "plum", depend), ("a patch for the whole workspace", "pear", replace)];
+    for (way, name, plant) in ways {
+        for outside in [false, true] {
+            let whose = if outside { ", kept out of the workspace" } else { "" };
+            let planted = move |f: &Folder, license: &str| {
+                plant(f, license)?;
+                if outside {
+                    f.swap(ROOT, "members = [\"crates/*\"]", "members = [\"crates/*\"]\nexclude = [\"third_party\"]")?;
+                }
+                f.lock()
+            };
+            cases.fault(&format!("a library in third_party/ with a disallowed license, used by {way}{whose}"), &[name], move |f| planted(f, "GPL-3.0-only"));
+            cases.fault(&format!("a library in third_party/ without a record, used by {way}{whose}"), &[name], move |f| {
+                planted(f, "MIT")?;
+                let version = if name == "pear" { "1.0.1" } else { "2.0.0" };
+                f.swap(DECISIONS, &record(name, version), "")
+            });
+            cases.honest(&format!("a library in third_party/ in order, used by {way}{whose}"), move |f| planted(f, "MIT"));
+        }
     }
 }
 

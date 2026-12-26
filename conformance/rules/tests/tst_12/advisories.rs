@@ -7,7 +7,8 @@ use crate::server::{Advisory, Trouble, start};
 
 const LIBRARIES: [(&str, &str); 6] = [("apple", "1.0.0"), ("fig", "0.3.0"), ("pear", "1.0.1"), ("pear", "2.0.0"), ("pear-tree", "1.0.1"), ("seed", "1.0.0")];
 
-/// Only a `Cargo.lock`. A crate of ours stands between the libraries, so their places in the file and in the question differ.
+/// Only a `Cargo.lock` and a library of others that we patched, which the lock file lists without a source like our own
+/// crates. Both stand between the libraries, so places in the file and in the question differ.
 pub fn repository() -> Result<Folder, String> {
     let folder = Folder::new();
     let mut lock = String::from("version = 4\n");
@@ -20,8 +21,13 @@ pub fn repository() -> Result<Folder, String> {
         if name == "fig" {
             lock += "\n[[package]]\nname = \"helio\"\nversion = \"0.1.0\"\ndependencies = [\n \"apple\",\n]\n";
         }
+        if name == "pear-tree" {
+            lock += "\n[[package]]\nname = \"plum\"\nversion = \"2.0.0\"\n";
+        }
     }
     folder.write("Cargo.lock", &lock)?;
+    folder.write("third_party/plum/Cargo.toml", "[package]\nname = \"plum\"\nversion = \"2.0.0\"\nedition = \"2021\"\nlicense = \"MIT\"\n")?;
+    folder.write("third_party/plum/src/lib.rs", "")?;
     Ok(folder)
 }
 
@@ -43,6 +49,7 @@ pub fn add(cases: &mut Cases) {
         ("the last library", "seed", "1.0.0"),
         ("the older of two versions", "pear", "1.0.1"),
         ("the newer of two versions", "pear", "2.0.0"),
+        ("a library we patched", "plum", "2.0.0"),
     ] {
         ask(cases, vec![real("RUSTSEC-2026-0101", library, version)], Trouble::None);
         cases.fault(&format!("a known vulnerability in {name}"), &[library], |_| Ok(()));
@@ -57,6 +64,10 @@ pub fn add(cases: &mut Cases) {
     cases.honest("nothing known", |_| Ok(()));
     ask(cases, vec![real("RUSTSEC-2026-0106", "pear", "1.0.0"), real("RUSTSEC-2026-0107", "plum", "1.0.0")], Trouble::None);
     cases.honest("vulnerabilities in what we don't use", |_| Ok(()));
+    ask(cases, vec![real("RUSTSEC-2026-0111", "plum", "1.9.0")], Trouble::None);
+    cases.honest("a vulnerability in another version of a library we patched", |_| Ok(()));
+    ask(cases, vec![real("RUSTSEC-2026-0112", "helio", "0.1.0")], Trouble::None);
+    cases.honest("a vulnerability in a library that has the name of a crate of ours", |_| Ok(()));
     ask(cases, vec![withdrawn("RUSTSEC-2026-0108", "pear")], Trouble::None);
     cases.honest("one that was withdrawn", |_| Ok(()));
     ask(cases, vec![advisory("RUSTSEC-2026-0109", "fig", "0.3.0", unkept)], Trouble::None);

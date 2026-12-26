@@ -59,6 +59,9 @@ fn comments_that_clash(cases: &mut Cases) {
         ("the second number of a comment", PUMP, "// The width is Tuned by judgment, the drag is Tuned to PEN-V1 for PEN-M1.\n"),
         ("a new file", "crates/pump/src/seal/drag.rs", "// Tuned to PEN-V1 for PEN-M1.\npub const DRAG: f64 = 0.3;\n"),
         ("a shader", "crates/pump/src/glow.wgsl", "// Tuned to PEN-V1 for PEN-M1.\nconst GLOW = 0.3;\n"),
+        ("a comment in small letters", PUMP, "// Drag, tuned to PEN-V1 for PEN-M1.\npub const DRAG: f64 = 0.3;\n"),
+        ("a comment in capitals", PUMP, "// TUNED TO PEN-V1 FOR PEN-M1.\npub const DRAG: f64 = 0.3;\n"),
+        ("a comment in small letters in a pack", VALVE, "# tuned to PEN-V1 for PEN-M1\nlift = 0.3\n"),
         ("a comment in a pack", VALVE, "# Tuned to PEN-V1 for PEN-M1.\nlift = 0.3\n"),
         ("the end of a line in a pack", VALVE, "lift = 0.3 # Tuned to PEN-V1 for PEN-M1\n"),
     ] {
@@ -78,6 +81,8 @@ fn comments_that_say_too_little(cases: &mut Cases) {
         ("the case but no model", "Tuned to PEN-V2."),
         ("the model but no case", "Tuned for PEN-M2."),
         ("the word in the middle", "The drag is Tuned, see the lab book."),
+        ("the case but no model, in small letters", "The drag is tuned to PEN-V2."),
+        ("the case but no model, in capitals", "TUNED to PEN-V2."),
     ] {
         for (path, sign, line) in [(PUMP, "//", "pub const DRAG: f64 = 0.3;"), (VALVE, "#", "lift = 0.3")] {
             cases.fault(&format!("a comment with {name}, in {path}"), &[path], move |f| f.add(path, &format!("{sign} {words}\n{line}\n")));
@@ -103,6 +108,7 @@ fn honest(cases: &mut Cases) {
         ("a model whose id starts like the one it is evidence for", "Tuned to PEN-V1 for PEN-M12."),
         ("judgment", "Tuned by judgment."),
         ("judgment, and why", "The drag. Tuned by judgment, because nobody has measured it."),
+        ("the ordinary word", "A finely tuned string, and nobody has tuned it since."),
         ("a word that only holds the other", "An Untuned string, or one out of tune."),
     ] {
         for (path, sign, line) in [(PUMP, "//", "pub const DRAG: f64 = 0.3;"), (VALVE, "#", "lift = 0.3")] {

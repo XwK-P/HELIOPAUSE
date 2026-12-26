@@ -122,6 +122,7 @@ impl Cases {
     /// # Panics
     /// If a worker panics.
     pub fn run(self, base: &Folder) -> Tally {
+        // not a limit: how many cases run side by side
         let workers = thread::available_parallelism().map_or(1, usize::from);
         println!("{} cases of {}", self.list.len(), self.words.join(" "));
         let left = Mutex::new(self.list);

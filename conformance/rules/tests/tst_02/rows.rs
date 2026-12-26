@@ -23,6 +23,7 @@ fn numbers(cases: &mut Cases) {
         move |f: &Folder| -> Planted {
             f.swap(CHECKS, "The lamp answers the switch.", text)?;
             f.add(ROWS, &row("LAB-05", limit))?;
+            agree(f, "LAB-05")?;
             write_register(f)
         }
     };
@@ -53,8 +54,12 @@ fn numbers(cases: &mut Cases) {
     }
     cases.fault("a number that left the words of the check", &["LAB-02", ROWS], |f| {
         f.swap(CHECKS, "at least 40 kg", "at least 60 kg")?;
+        agree(f, "LAB-02")?;
         write_register(f)
     });
+    // It got smaller, so only the words can be against it.
+    cases.fault("a miss whose error stands in another check only", &["LAB-06", ROWS], |f| edit_row(f, ROWS, STOVE, "error", "error = 3"));
+    cases.honest("a miss whose error has a note", |f| edit_row(f, ROWS, STOVE, "error", "error = 3\nnote = \"Measured again in May.\""));
 }
 
 type Step = (&'static str, &'static str, fn(&Folder) -> Planted);
@@ -123,6 +128,35 @@ fn agreed_wrongly(cases: &mut Cases) {
         loosen(f)?;
         f.add(LOOSENED, "| 2027-01-15 | LAB-01 | Limit from 5 to 20 ms | The clock was moved | Technical director |\n")
     });
+    for (place, line) in [
+        ("as the reason", "| 2026-12-27 | LAB-02 | Its limit | It hangs on the clock of LAB-01 | Technical director |\n"),
+        ("as what changed", "| 2026-12-27 | LAB-02 | Its limit, as that of LAB-01 | The bench was replaced | Technical director |\n"),
+    ] {
+        cases.fault(&format!("a looser limit, and the agreement names the check only {place}"), &["LAB-01", ROWS], move |f| {
+            loosen(f)?;
+            f.add(LOOSENED, line)
+        });
+    }
+    let reword = |f: &Folder| {
+        agree(f, "LAB-01")?;
+        f.becomes_main()?;
+        f.swap(LOOSENED, "The bench was replaced", "The bench was replaced in May")
+    };
+    cases.fault("a looser limit, and an old agreement in new words", &["LAB-01", ROWS], move |f| {
+        reword(f)?;
+        loosen(f)
+    });
+    cases.honest("a looser limit, an old agreement in new words, and a new one", move |f| {
+        reword(f)?;
+        loosen(f)?;
+        agree(f, "LAB-01")
+    });
+    cases.honest("an old agreement in new words", reword);
+    cases.honest("two steps back and one agreement about both", move |f| {
+        loosen(f)?;
+        edit_row(f, ROWS, "load carried", "at_least", "at_least = 10")?;
+        agree(f, "LAB-01, LAB-02")
+    });
     cases.fault("two steps back and one agreement", &["LAB-02"], move |f| {
         loosen(f)?;
         edit_row(f, ROWS, "load carried", "at_least", "at_least = 10")?;
@@ -166,12 +200,16 @@ fn simulation(cases: &mut Cases) {
     });
 }
 
-/// Tolerances in a table without the full form, where a program can only tell that a number got smaller.
+/// Tolerances in a table without the full form, where a program can only tell that a single number got smaller.
 fn springs(cases: &mut Cases) {
     for (name, id, from, to) in [
         ("a larger number", "SPR-V1", "| 1 mm |", "| 2 mm |"),
         ("a smaller number in a larger unit", "SPR-V1", "| 1 mm |", "| 0.5 cm |"),
         ("one number smaller and one larger", "SPR-V2", "| 3 N, 5 N when wet |", "| 2 N, 6 N when wet |"),
+        ("two smaller numbers", "SPR-V2", "| 3 N, 5 N when wet |", "| 2 N, 4.5 N when wet |"),
+        ("the second number larger", "SPR-V3", "| 5% on speed, 10 m |", "| 5% on speed, 20 m |"),
+        ("a shorter time to hold", "SPR-V4", "| 1% after 100 days |", "| 1% after 1 day |"),
+        ("a lower minimum", "SPR-V5", "| minimum 5 |", "| minimum 1 |"),
         ("other words", "SPR-V2", "| 3 N, 5 N when wet |", "| 3 N, 5 N when cold |"),
         ("half of it gone", "SPR-V2", "| 3 N, 5 N when wet |", "| 3 N |"),
         ("nothing left", "SPR-V1", "| 1 mm |", "| |"),
@@ -186,10 +224,6 @@ fn springs(cases: &mut Cases) {
             agree(f, id)
         });
     }
-    cases.honest("a tolerance with two smaller numbers", |f| {
-        f.swap(SPRINGS, "| 3 N, 5 N when wet |", "| 2 N, 4.5 N when wet |")?;
-        write_register(f)
-    });
 }
 
 /// What counts is the commit the change grew from, not what `main` has become since.

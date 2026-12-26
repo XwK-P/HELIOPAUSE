@@ -1,6 +1,6 @@
 # Libraries we use
 
-One short page or row for each library written by someone else: what it is for, why this one, and what we would do without it. Versions are exact and in `Cargo.toml`. A version is adopted once it is 14 days old, unless it fixes a security hole ([docs/tech/07](../tech/07-testing-and-build.md), section 9). Cargo refuses a younger one by itself (`.cargo/config.toml`). `cargo xtask libraries` refuses one without a line here, and any library, also one that another brings along, whose license is not on the list in `xtask/src/spdx.rs`. `cargo xtask advisories` refuses one with a known security hole. What we accept in spite of a warning is listed there with the reason.
+One short page or row for each library written by someone else: what it is for, why this one, and what we would do without it. Versions are exact and in `Cargo.toml`. A version is adopted once it is 14 days old, unless it fixes a security hole ([docs/tech/07](../tech/07-testing-and-build.md), section 9). Cargo refuses a younger one by itself (`.cargo/config.toml`). `cargo xtask libraries` refuses one without a line here, and any library, also one that another brings along, whose license is not on the list in `xtask/src/spdx.rs`. `cargo xtask advisories` refuses one with a known security hole. What we accept in spite of a warning is listed there with the reason. A library we patched lies in `third_party/` and needs its line and a good license like any other.
 
 The [list of checks we loosened](checks.md) is beside this page.
 

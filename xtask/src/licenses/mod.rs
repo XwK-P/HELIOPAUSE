@@ -125,11 +125,14 @@ fn entries(shipped: &[String]) -> Result<Vec<Placed>, String> {
     Ok(all)
 }
 
-/// `*` stands for any text without a slash and `**` for any text.
+/// `*` stands for any text without a slash, `**` for any text, and `**/` for any folders or none.
 fn matches(pattern: &str, path: &str) -> bool {
     let Some(star) = pattern.find('*') else { return pattern == path };
     let Some(rest) = path.strip_prefix(&pattern[..star]) else { return false };
     let deep = pattern[star..].starts_with("**");
+    if (star == 0 || pattern[..star].ends_with('/')) && pattern[star..].strip_prefix("**/").is_some_and(|after| matches(after, rest)) {
+        return true;
+    }
     let after = &pattern[star + if deep { 2 } else { 1 }..];
     let ends = rest.char_indices().map(|(i, _)| i).chain([rest.len()]);
     ends.take_while(|&i| deep || !rest[..i].contains('/')).any(|i| matches(after, &rest[i..]))
@@ -276,6 +279,10 @@ mod tests {
             ("b/*/a.*", "b/c/a.bin", true),
             ("b/*/a.*", "b/c/d/a.bin", false),
             ("*", "é", true),
+            ("b/**/*.bin", "b/a.bin", true),
+            ("b/**/*.bin", "b/c/d/a.bin", true),
+            ("**/*.bin", "a.bin", true),
+            ("b**/a.bin", "ba.bin", false),
         ] {
             assert_eq!(matches(pattern, path), is, "{pattern} {path}");
         }

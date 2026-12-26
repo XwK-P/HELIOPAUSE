@@ -22,7 +22,8 @@ fn fields(cases: &mut Cases) {
         fault(cases, &format!("no {key}"), Entry::thing().without(key));
         fault(cases, &format!("an empty {key}"), Entry::thing().with(key, ""));
         fault(cases, &format!("a {key} of blanks"), Entry::thing().with(key, "  "));
-        fault(cases, &format!("something of ours with an empty {key}"), Entry::ours("extra.thing", "thing.bin", "content").with(key, ""));
+        fault(cases, &format!("TODO as the {key}"), Entry::thing().with(key, "TODO"));
+        fault(cases, &format!("something of ours with an empty {key}"), Entry::ours("extra.thing", "thing.txt", "content").with(key, ""));
     }
     for (key, word) in [
         ("class", "non-commercial"),
@@ -36,6 +37,11 @@ fn fields(cases: &mut Cases) {
     ] {
         fault(cases, &format!("the {key} {word:?}"), Entry::thing().with(key, word));
     }
+    fault(cases, "something that wants its maker named, with the notice none", Entry::thing().with("notice", "none"));
+    for (name, entry) in [("belongs to nobody", Entry::free()), ("we bought", Entry::bought())] {
+        cases.honest(&format!("something that {name}, with the notice none"), move |f| plant(f, &entry.clone().with("notice", "none")));
+    }
+    cases.honest("an address with the word todo in it", |f| plant(f, &Entry::thing().with("evidence", "https://example.org/todo/terms")));
     fault(cases, "no class", Entry::thing().without("class"));
     for (key, words) in [("origin", ["human-made", "procedural-code"]), ("use", ["sky", "citation"])] {
         for word in words {
@@ -47,7 +53,7 @@ fn fields(cases: &mut Cases) {
     fault(cases, "an empty territory", Entry::thing().with("territory", ""));
     fault(cases, "a revenue cap", Entry::thing().with("revenue_cap", 100_000));
     fault(cases, "a revenue cap of 0", Entry::thing().with("revenue_cap", 0));
-    fault(cases, "a revenue cap on something of ours", Entry::ours("extra.thing", "thing.bin", "content").with("revenue_cap", 100_000));
+    fault(cases, "a revenue cap on something of ours", Entry::ours("extra.thing", "thing.txt", "content").with("revenue_cap", 100_000));
     cases.honest("conditions", |f| plant(f, &Entry::thing().with("conditions", "The notice goes to every territory we sell in.")));
 }
 
@@ -60,10 +66,10 @@ fn licenses(cases: &mut Cases) {
         fault(cases, &format!("something that is {name}, with a non-commercial license"), entry.with("license", "CC-BY-NC-4.0"));
     }
     for license in ["LicenseRef-Proprietary", "MIT", "CC-BY-4.0", "CC0-1.0", "CC-BY-NC-SA-4.0", "CC-BY-SA-3.0", "GPL-3.0-only"] {
-        let entry = Entry::ours("extra.thing", "thing.bin", "content").with("license", license);
+        let entry = Entry::ours("extra.thing", "thing.txt", "content").with("license", license);
         fault(cases, &format!("something of ours under {license}"), entry);
     }
-    cases.honest("something of ours under CC-BY-SA-4.0", |f| plant(f, &Entry::ours("extra.thing", "thing.bin", "content").with("license", "CC-BY-SA-4.0")));
+    cases.honest("something of ours under CC-BY-SA-4.0", |f| plant(f, &Entry::ours("extra.thing", "thing.txt", "content").with("license", "CC-BY-SA-4.0")));
     cases.honest("code of ours under GPL-3.0-or-later", |f| {
         f.write("packs/base/extra/draw.py", "print(3)\n")?;
         f.write(EXTRA, &Entry::ours("extra.draw", "draw.py", "content").with("license", "GPL-3.0-or-later").text())
@@ -105,7 +111,7 @@ fn generated(cases: &mut Cases) {
         cases.honest(&format!("generated, for {usage}"), move |f| plant(f, &Entry::generated(usage)));
     }
     for (origin, usage) in [("ai-written", "text"), ("procedural-code", "texture"), ("human-made", "music")] {
-        cases.honest(&format!("{origin}, for {usage}"), move |f| plant(f, &Entry::ours("extra.thing", "thing.bin", usage).with("origin", origin)));
+        cases.honest(&format!("{origin}, for {usage}"), move |f| plant(f, &Entry::ours("extra.thing", "thing.txt", usage).with("origin", origin)));
     }
 }
 

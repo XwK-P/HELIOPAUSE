@@ -43,14 +43,17 @@ fn snapshot(defined: BTreeMap<String, Defined>, rows: Vec<Row>, decisions: Strin
     Snapshot { defined, rows: rows.into_iter().map(|r| ((r.id.clone(), r.quantity.clone()), r)).collect(), decisions }
 }
 
-/// The checks that new lines of the list are about. Only their second cell counts, not what the reasons mention.
+/// The checks that new lines of the list are about. Only their second cell counts, not what the reasons mention. A line is
+/// new if there are more of its day about the same check than before, so an old one in other words is not.
 fn decided(before: &str, now: &str) -> BTreeSet<String> {
-    let lines = |text: &str| -> BTreeSet<(String, String)> {
+    let lines = |text: &str| -> Vec<(String, String)> {
         let rows = text.lines().filter(|l| l.starts_with('|')).map(documents::cells);
         rows.filter_map(|row| Some((row.first()?.clone(), documents::plain(row.get(1)?)))).collect()
     };
-    let new = &lines(now) - &lines(before);
-    new.iter().flat_map(|(_, cell)| ids::listed(cell).and_then(Result::ok).unwrap_or_else(|| ids::all(cell).into_iter().map(str::to_owned).collect())).collect()
+    let (before, now) = (lines(before), lines(now));
+    let count = |all: &[(String, String)], line: &(String, String)| all.iter().filter(|l| *l == line).count();
+    let new = now.iter().filter(|line| count(&now, line) > count(&before, line));
+    new.flat_map(|(_, cell)| ids::listed(cell).and_then(Result::ok).unwrap_or_else(|| ids::all(cell).into_iter().map(str::to_owned).collect())).collect()
 }
 
 /// Id and what happened to it.
@@ -97,6 +100,12 @@ fn sizes(words: &str) -> Vec<f64> {
         kept = kept.replace(id, " ");
     }
     let mut found = numbers::all(&kept);
+    // The word "one" is mostly no number, and where it is, what it changes to shows.
+    for _ in kept.split(|c: char| !c.is_alphabetic()).filter(|w| w.eq_ignore_ascii_case("one")) {
+        if let Some(i) = found.iter().position(|n| *n == 1.0) {
+            found.swap_remove(i);
+        }
+    }
     found.sort_by(f64::total_cmp);
     found
 }
@@ -168,14 +177,14 @@ mod tests {
     #[test]
     fn numbers_in_words_are_compared_and_references_are_not() {
         assert_eq!(sizes("At most 2 minutes ([08](08-platforms.md), SAV-09) [17, 3], three times"), [2.0, 3.0]);
-        assert_eq!(sizes("At most 20 minutes [18]"), [20.0]);
+        assert_eq!(sizes("At most 20 minutes [18] for one of 1 or two"), [1.0, 2.0, 20.0]);
     }
 
     #[test]
     fn a_line_is_about_the_check_in_its_second_cell() {
-        let before = "| Date | Check | What |\n|---|---|---|\n| 1 May | ABC-01 | Old |";
-        let now = format!("{before} reworded, and ABC-02\n| 2 May | ABC-V3a, b | Like ABC-04 |");
-        assert_eq!(decided(before, &now).iter().collect::<Vec<_>>(), ["ABC-V3a", "ABC-V3b"]);
+        let before = "| Date | Check | What |\n|---|---|---|\n| 1 May | ABC-01 | Old |\n| 1 May | ABC-05 | Old |";
+        let now = format!("{before} reworded, and ABC-02\n| 2 May | ABC-V3a, b | Like ABC-04 |\n| 1 May | ABC-05 | Again |");
+        assert_eq!(decided(before, &now).iter().collect::<Vec<_>>(), ["ABC-05", "ABC-V3a", "ABC-V3b"]);
     }
 
     #[test]

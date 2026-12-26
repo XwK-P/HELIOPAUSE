@@ -3,6 +3,7 @@
 
 use crate::{Folder, Planted, xtask};
 
+pub const ROOMS: &str = "docs/tech/08-rooms.md";
 pub const CHECKS: &str = "docs/tech/07-tests.md";
 pub const PENDULUM: &str = "docs/simulation/01-pendulum.md";
 pub const SPRINGS: &str = "docs/simulation/02-springs.md";
@@ -20,14 +21,14 @@ Every swing is timed, as LAB-01 asks. The model is PEN-M1 in [the pendulum](../s
 
 ## Acceptance checks
 
-| Id | Check |
-|---|---|
-| LAB-01 | The clock is off by at most 5 ms after 2 hours, and by at most 20 ms after a day. |
-| LAB-02 | The scale carries at least 40 kg, and 10 kg at its tip. |
-| LAB-03 | A leak is never missed. |
-| LAB-04 | The needle stops within 2 mm of the mark at 100 mm, or within 3 mm of the one at 90 mm. |
-| LAB-05 | The lamp answers the switch. |
-| LAB-06 | The stove gives 50 W to within 5%, or to within 8% in winter. |
+| Id | Check | Known miss |
+|---|---|---|
+| LAB-01 | The clock is off by at most 5 ms after 2 hours, and by at most 20 ms after a day. | |
+| LAB-02 | The scale carries at least 40 kg, and 10 kg at its tip. | 3 kg short in the cold |
+| LAB-03 | A leak is never missed. | |
+| LAB-04 | The needle stops within 2 mm of the mark at 100 mm, or within 3 mm of the one at 90 mm. | |
+| LAB-05 | The lamp answers the switch. | |
+| LAB-06 | The stove gives 50 W to within 5%, or to within 8% in winter. | 7%, with the door open 9%, with it shut 6% |
 
 ## Open questions
 
@@ -40,6 +41,8 @@ const ROOMS_TEXT: &str = "\
 | Id | First due | Check |
 |---|---|---|
 | ROM-01 | The Stand | Every room has two exits. |
+| ROM-02 | The Stand | The door opens in at most 2 minutes. |
+| ROM-03 | The Seat | The wall stands in the wind of [the storm book](https://example.org/storms/page12.html#3) [17]. |
 ";
 
 const PENDULUM_TEXT: &str = "\
@@ -72,6 +75,9 @@ const SPRINGS_TEXT: &str = "\
 |---|---|---|---|
 | SPR-V1 | Stretch under 2 kg | 14 mm | 1 mm |
 | SPR-V2 | Force at rest | 20 N | 3 N, 5 N when wet |
+| SPR-V3 | Release of the spring | As measured | 5% on speed, 10 m |
+| SPR-V4 | Length kept | 14 mm | 1% after 100 days |
+| SPR-V5 | Swings before it breaks | As measured | minimum 5 |
 ";
 
 const LOOSENED_TEXT: &str = "\
@@ -183,7 +189,7 @@ pub fn repository() -> Folder {
     let folder = Folder::new();
     let files = [
         (CHECKS, CHECKS_TEXT.into()),
-        ("docs/tech/08-rooms.md", ROOMS_TEXT.into()),
+        (ROOMS, ROOMS_TEXT.into()),
         (PENDULUM, PENDULUM_TEXT.into()),
         (SPRINGS, SPRINGS_TEXT.into()),
         (LOOSENED, LOOSENED_TEXT.into()),

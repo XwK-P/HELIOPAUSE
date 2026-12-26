@@ -10,7 +10,7 @@ use crate::register::rows::{self, Placed};
 use crate::{files, limits};
 
 const OUT: &str = "out/conformance";
-/// Where this machine can always measure. The others need a graphics card or its software stand-in.
+/// Where this machine can always measure.
 const HERE: [Venue; 2] = [Venue::ComponentTest, Venue::HeadlessMission];
 
 /// Runs the tests of the ids named, or all. `settle` also sets targets that pass to passing.

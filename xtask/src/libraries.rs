@@ -40,6 +40,15 @@ fn recorded(text: &str) -> BTreeSet<(String, String)> {
     found
 }
 
+fn folder(package: &Value) -> &str {
+    let manifest = package["manifest_path"].as_str().unwrap_or_default();
+    manifest.strip_suffix("Cargo.toml").unwrap_or_default().trim_end_matches(['/', '\\'])
+}
+
+fn is_patched(package: &Value) -> bool {
+    format!("{}/", folder(package)).replace('\\', "/").contains(THIRD_PARTY)
+}
+
 fn problems(all: &Value, recorded: &BTreeSet<(String, String)>) -> Vec<String> {
     let mut found = BTreeSet::new();
     let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
@@ -50,7 +59,7 @@ fn problems(all: &Value, recorded: &BTreeSet<(String, String)>) -> Vec<String> {
     for p in packages {
         let (name, version) = (text(&p["name"]), text(&p["version"]));
         // A library we patched lies in our repository and is still somebody else's.
-        if !p["source"].is_null() || text(&p["manifest_path"]).replace('\\', "/").contains(THIRD_PARTY) {
+        if !p["source"].is_null() || is_patched(p) {
             let license = text(&p["license"]);
             if license.is_empty() {
                 found.insert(format!("{name} {version}: names no license"));
@@ -59,8 +68,16 @@ fn problems(all: &Value, recorded: &BTreeSet<(String, String)>) -> Vec<String> {
             }
             continue;
         }
-        let needs = p["dependencies"].as_array().into_iter().flatten();
-        for need in needs.filter(|d| !d["source"].is_null()) {
+        for need in p["dependencies"].as_array().into_iter().flatten() {
+            if need["source"].is_null() {
+                // A patched library by its path. It has the version that its own manifest names.
+                let there = packages.iter().find(|p| is_patched(p) && need["path"].as_str().is_some_and(|dir| folder(p) == dir));
+                let library = there.map(|p| (text(&p["name"]), text(&p["version"])));
+                found.extend(
+                    library.filter(|l| !recorded.contains(l)).map(|(n, v)| format!("{n} {v}: no line in {DECISIONS} says why {name} uses this version")),
+                );
+                continue;
+            }
             let (needed, wanted) = (text(&need["name"]), text(&need["req"]));
             match wanted.strip_prefix('=').map(str::trim).filter(|v| v.split('.').count() == 3 && !v.contains(['*', ','])) {
                 None => {
