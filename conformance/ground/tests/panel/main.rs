@@ -3,12 +3,15 @@
 mod controls;
 mod gauges;
 mod lettering;
+mod places;
 mod rebuilt;
 
 use conformance_ground::Dice;
 use conformance_ground::panel::{Gauge, Reading, Switch, View};
 
 const SCREEN: [u32; 2] = [1920, 1080];
+/// The text sizes of IFC-07.
+const TEXTS: [f64; 4] = [0.75, 1.0, 1.5, 2.0];
 
 /// Gauges with one scale for each unit, one of them through zero and one with uneven ends.
 fn gauges() -> Vec<Gauge> {

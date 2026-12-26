@@ -9,7 +9,9 @@ use crate::program::{numbers, text};
 
 /// The scale of one gauge, found from its ticks.
 pub struct Dial {
-    pivot: [f64; 2],
+    pub pivot: [f64; 2],
+    /// From the pivot to the outer end of the longest tick.
+    pub radius: f64,
     /// Direction and value of each tick with a label, from the lowest value to the highest. Directions only grow or only fall.
     ticks: Vec<(f64, f64)>,
     /// The ticks without a label.
@@ -18,17 +20,21 @@ pub struct Dial {
 
 impl Dial {
     pub fn of(shown: &Shown, address: &str) -> Dial {
-        let pivot = pivot(&shown.lines(address, "tick"));
+        let all = shown.lines(address, "tick");
+        let pivot = pivot(&all);
+        let mut long: Vec<f64> = all.iter().map(|line| (line[2] - pivot[0]).hypot(line[3] - pivot[1])).collect();
+        long.sort_by(f64::total_cmp);
+        let radius = *long.last().expect("a gauge has ticks");
         let (labeled, between): (Vec<&Value>, Vec<&Value>) =
             shown.marks.iter().filter(|m| m["of"] == address && m["kind"] == "tick").partition(|m| !m["label"].is_null());
-        let labeled: Vec<([f64; 4], f64)> = labeled.into_iter().map(|m| (numbers(&m["line"]), value(text(m, "label")))).collect();
+        let labeled: Vec<([f64; 4], f64)> = labeled.into_iter().map(|m| (numbers(&m["line"]), labeled_value(text(m, "label")))).collect();
         let mut ticks: Vec<(f64, f64)> = labeled.iter().map(|(line, value)| (direction(pivot, *line), *value)).collect();
         ticks.sort_by(|a, b| a.1.total_cmp(&b.1));
         // A dial's scale is less than a full turn and its ticks are close together, so from tick to tick take the short way.
         for i in 1..ticks.len() {
             ticks[i].0 = ticks[i - 1].0 + short_way(ticks[i].0 - ticks[i - 1].0);
         }
-        Dial { pivot, ticks, between: between.into_iter().map(|m| numbers(&m["line"])).collect() }
+        Dial { pivot, radius, ticks, between: between.into_iter().map(|m| numbers(&m["line"])).collect() }
     }
 
     /// The values at the two ends of the scale.
@@ -75,9 +81,13 @@ impl Dial {
     }
 }
 
-/// A label may have a proper minus sign.
-fn value(label: &str) -> f64 {
-    label.replace('−', "-").parse().unwrap_or_else(|_| panic!("the label {label:?} is not a number"))
+/// The value of a printed number, which may have a proper minus sign.
+pub fn value(printed: &str) -> Option<f64> {
+    printed.replace('−', "-").parse().ok()
+}
+
+fn labeled_value(label: &str) -> f64 {
+    value(label).unwrap_or_else(|| panic!("the label {label:?} is not a number"))
 }
 
 /// From the pivot to the outer end of a line.

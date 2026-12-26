@@ -1,11 +1,12 @@
 //! CON-20: a gauge says what the view says.
 
 use conformance_ground::Dice;
-use conformance_ground::gauge::Dial;
-use conformance_ground::panel::{Gauge, Panel, Reading, Shown, View, shown};
-use conformance_register::{largest, report};
+use conformance_ground::gauge::{Dial, value};
+use conformance_ground::panel::{Gauge, Lettering, Panel, Reading, Shown, View, shown};
+use conformance_ground::program::numbers;
+use conformance_register::{largest, report, smallest};
 
-use super::{SCREEN, gauges, switches, view};
+use super::{SCREEN, TEXTS, gauges, switches, view};
 
 /// How far the lines of one kind are from the values they should point at, in the unit of the scale. A line that is missing
 /// or one too many is no reading.
@@ -41,18 +42,52 @@ fn worst(now: &Shown, gauge: &Gauge, reading: &Reading) -> f64 {
     if now.says(&gauge.address, low.1) { largest(errors) / (high.0 - low.0) * 100.0 } else { f64::NAN }
 }
 
+/// Whether a figure says this value of a gauge, to half of its last digit. Without a value it holds no number.
+fn says(figure: &Lettering, gauge: &Gauge, reading: Option<f64>) -> bool {
+    let Some(reading) = reading else { return !figure.holds_a_number() };
+    let Some(printed) = value(&figure.words) else { return false };
+    // How many digits are behind the point.
+    let digits = figure.words.split('.').nth(1).into_iter().flat_map(str::chars).count();
+    // A little more than half, because a double rarely holds the half itself.
+    (printed - shown(gauge.unit, reading).0).abs() <= 0.500_001 * 0.1_f64.powf(digits as f64) // not a limit: whether a number is rounded right
+}
+
+/// How many printed numbers mislead whoever reads them. The number nearest to a tick with a label must be that label, every
+/// other number must be a figure, and a figure must be the reading of its gauge.
+fn misleading(now: &Shown, gauges: &[Gauge], readings: &[Option<f64>]) -> usize {
+    let all = now.lettering();
+    let (figures, printed): (Vec<&Lettering>, Vec<&Lettering>) = all.iter().filter(|l| l.is_figure || l.holds_a_number()).partition(|l| l.is_figure);
+    let mut free = vec![true; printed.len()];
+    let mut wrong = 0;
+    for tick in now.marks.iter().filter(|m| m["kind"] == "tick" && !m["label"].is_null()) {
+        let [x1, y1, x2, y2] = numbers(&tick["line"]);
+        let away = |l: &Lettering| smallest([l.rect.away([x1, y1]), l.rect.away([x2, y2])]);
+        let nearest = (0..printed.len()).min_by(|&a, &b| away(printed[a]).total_cmp(&away(printed[b]))); // not a limit: finds the nearest number
+        let its_own = |&n: &usize| free[n] && printed[n].of == tick["of"] && tick["label"] == *printed[n].words;
+        match nearest.filter(its_own) {
+            Some(n) => free[n] = false,
+            None => wrong += 1,
+        }
+    }
+    let is_right = |f: &&&Lettering| gauges.iter().zip(readings).any(|(g, r)| f.of == *g.address && says(f, g, *r));
+    wrong + free.iter().filter(|free| **free).count() + figures.len() - figures.iter().filter(is_right).count()
+}
+
 #[test]
 fn a_gauge_reads_what_the_view_says() {
-    let (mut dice, mut errors) = (Dice(20), Vec::new());
-    for text in [0.75, 1.0, 2.0] {
-        let (mut panel, _) = Panel::open(SCREEN, text, gauges(), switches());
-        for _ in 0..200 {
+    let (mut dice, mut errors, mut wrong) = (Dice(20), Vec::new(), 0);
+    for text in TEXTS {
+        let (mut panel, first) = Panel::open(SCREEN, text, gauges(), switches());
+        wrong += misleading(&first, &panel.gauges, &vec![None; panel.gauges.len()]);
+        for _ in 0..150 {
             let view = view(&mut dice);
             let now = panel.view(&view);
             errors.extend(panel.gauges.iter().zip(&view.readings).map(|(g, r)| worst(&now, g, r)));
+            wrong += misleading(&now, &panel.gauges, &view.readings.iter().map(|r| r.value).collect::<Vec<_>>());
         }
     }
     report("CON-20", "largest error of a gauge read off its lines", largest(errors));
+    report("CON-20", "numbers on the first panel that aren't beside the tick they belong to, and figures that don't say the reading", wrong as f64);
 }
 
 /// Whether two drawings of one gauge differ.
@@ -63,7 +98,7 @@ fn differs(one: &Shown, other: &Shown, address: &str) -> bool {
 
 #[test]
 fn past_the_end_is_not_the_end() {
-    let (mut panel, _) = Panel::open(SCREEN, 1.0, gauges(), switches());
+    let (mut panel, first) = Panel::open(SCREEN, 1.0, gauges(), switches());
     // Every gauge gets this value, with its plan in the middle of the scale.
     let at = |panel: &mut Panel, value: fn([f64; 2]) -> Option<f64>| {
         let share = |[low, high]: [f64; 2], share: f64| low + share * (high - low);
@@ -78,7 +113,10 @@ fn past_the_end_is_not_the_end() {
     let none = at(&mut panel, |_| None);
     let same = |a: &Shown, b: &Shown| panel.gauges.iter().filter(|g| !differs(a, b, &g.address)).count();
     report("CON-20", "gauges that look the same past an end of the scale and at it", (same(&low, &under) + same(&high, &over)) as f64);
-    let count = |g: &Gauge, kind: &str| none.lines(&g.address, kind).len();
-    let bare = |g: &&Gauge| [count(g, "needle"), count(g, "plan pointer"), count(g, "band edge")] != [0, 1, 2];
-    report("CON-20", "gauges without a reading that draw a needle or lose the plan or its band", panel.gauges.iter().filter(bare).count() as f64);
+    let unlike = |shown: &Shown, wanted: [usize; 3]| {
+        let count = |g: &Gauge| ["needle", "plan pointer", "band edge"].map(|kind| shown.lines(&g.address, kind).len());
+        panel.gauges.iter().filter(|g| count(g) != wanted).count()
+    };
+    let bare = unlike(&none, [0, 1, 2]) + unlike(&first, [0, 0, 0]);
+    report("CON-20", "gauges that draw a needle without a reading, lose the plan or its band then, or draw one of them before the first view", bare as f64);
 }

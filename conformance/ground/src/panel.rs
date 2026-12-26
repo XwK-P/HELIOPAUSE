@@ -73,6 +73,19 @@ impl Rect {
         // not a limit: the same from top to bottom
         !(apart || self.top + self.height <= other.top || other.top + other.height <= self.top)
     }
+
+    /// How far it is from a point, 0 if the point lies on it.
+    pub fn away(self, [x, y]: [f64; 2]) -> f64 {
+        let past = |low: f64, long: f64, at: f64| (low - at).max(at - low - long).max(0.0); // not a limit: a point on it is no distance away
+        past(self.left, self.width, x).hypot(past(self.top, self.height, y))
+    }
+
+    /// How far it is from another one, 0 if they touch.
+    pub fn apart(self, other: Rect) -> f64 {
+        // As far as a rectangle larger by the other one's size is from its corner.
+        let wider = Rect { left: self.left - other.width, top: self.top - other.height, width: self.width + other.width, height: self.height + other.height };
+        wider.away([other.left, other.top])
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -134,8 +147,8 @@ impl Shown {
 
     /// Where everything stands that may move only with a view.
     pub fn moving(&self) -> Vec<String> {
-        let moving = self.marks.iter().filter(|m| ["needle", "lever", "plan pointer", "band edge"].iter().any(|k| m["kind"] == *k));
-        let mut places: Vec<String> = moving.map(|m| format!("{} {} {}", m["of"], m["kind"], m["line"])).collect();
+        let moving = self.marks.iter().filter(|m| LIVE.iter().any(|k| m["kind"] == *k));
+        let mut places: Vec<String> = moving.map(|m| format!("{} {} {} {}", m["of"], m["kind"], m["line"], m["text"])).collect();
         places.sort();
         places
     }
@@ -143,14 +156,15 @@ impl Shown {
     pub fn lettering(&self) -> Vec<Lettering> {
         let read = |m: &Value| {
             let [left, top, width, height] = numbers(&m["rect"]);
-            Lettering { of: m["of"].clone(), words: text(m, "text").into(), rect: Rect { left, top, width, height }, capital: number(m, "capital") }
+            let rect = Rect { left, top, width, height };
+            Lettering { of: m["of"].clone(), is_figure: m["kind"] == "figure", words: text(m, "text").into(), rect, capital: number(m, "capital") }
         };
-        self.marks.iter().filter(|m| m["kind"] == "text").map(read).collect()
+        self.marks.iter().filter(|m| m["kind"] == "text" || m["kind"] == "figure").map(read).collect()
     }
 
     /// Whether these words are written on a channel's gauge or switch, perhaps broken into several pieces.
     pub fn says(&self, address: &str, words: &str) -> bool {
-        let pieces: Vec<String> = self.lettering().into_iter().filter(|l| l.of == address).map(|l| l.words).collect();
+        let pieces: Vec<String> = self.lettering().into_iter().filter(|l| l.of == address && !l.is_figure).map(|l| l.words).collect();
         pieces.join(" ").contains(words)
     }
 }
@@ -160,10 +174,27 @@ impl Shown {
 pub struct Lettering {
     /// The address of a channel, or null.
     pub of: Value,
+    /// Whether it is the value of a reading.
+    pub is_figure: bool,
     pub words: String,
     pub rect: Rect,
     pub capital: f64,
 }
+
+impl Lettering {
+    pub fn holds_a_number(&self) -> bool {
+        self.words.contains(|c: char| c.is_ascii_digit())
+    }
+
+    /// Whether the place it gives is too small for its letters. The narrowest letter is about a third as wide as a capital is high.
+    pub fn is_cramped(&self) -> bool {
+        let least = self.capital * self.words.chars().count() as f64 / 4.0;
+        self.rect.height < self.capital || self.rect.width < least // not a limit: whether letters of this size can lie there at all
+    }
+}
+
+/// The kinds of marks that show a view. Only a view may move them.
+pub const LIVE: [&str; 5] = ["needle", "lever", "plan pointer", "band edge", "figure"];
 
 /// The panel's program with its channels.
 pub struct Panel {
@@ -195,14 +226,33 @@ impl Panel {
     }
 
     pub fn view(&mut self, view: &View) -> Shown {
+        let request = self.request(view);
+        self.ask(&request)
+    }
+
+    /// The request that shows this view.
+    pub fn request(&self, view: &View) -> Value {
         let reading = |(g, r): (&Gauge, &Reading)| json!({"address": g.address, "value": r.value, "plan": r.plan, "band": r.band});
         let readings: Vec<Value> = self.gauges.iter().zip(&view.readings).map(reading).collect();
         let switches: Vec<Value> = self.switches.iter().zip(&view.on).map(|(s, on)| json!({"address": s.address, "on": on})).collect();
-        self.ask(&json!({"do": "view", "readings": readings, "switches": switches}))
+        json!({"do": "view", "readings": readings, "switches": switches})
     }
 
     pub fn click(&mut self, at: [f64; 2]) -> Shown {
         self.ask(&json!({"do": "click", "at": at}))
+    }
+
+    /// The answer to any line, right or wrong.
+    pub fn answer(&mut self, line: &str) -> Value {
+        self.program.answer(line)
+    }
+
+    /// Lifts every guard that is down.
+    pub fn lift(&mut self, mut now: Shown) -> Shown {
+        for guard in now.controls.clone().iter().filter(|c| c.up == Some(false)) {
+            now = self.click(guard.rect.middle());
+        }
+        now
     }
 
     /// Moves the focus to the next control.

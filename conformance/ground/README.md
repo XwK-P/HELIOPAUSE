@@ -158,20 +158,29 @@ A gauge is labeled in the unit a person reads, and that unit is written on it: `
 ```
 
 - **`commands`** are those the panel sent since its last answer. `to` is the position that the switch was thrown to, the other one than in the last view.
-- **`focus`** is `null` when no control has it, as after `open`. `next` moves it, a click may give it to the control that was hit, and nothing else changes it.
-- **`controls`** are the places that answer to a click, as left, top, width and height in pixels. Pixels may have fractions, here and in `marks`. They lie wholly on the panel. A guard is a control of its own. Clicking it lifts it or puts it down, and nothing else moves it but `accept` while it has the focus. A guard that is down keeps its switch from being thrown. One that is up may lie elsewhere than when it is down.
-- **`marks`** are everything drawn, in the order in which it is drawn. `of` is the address of the channel they belong to, or `null`. The value of a reading may be drawn as lettering, but no other key may hold it: the test reads the gauge by its lines.
+- **`focus`** is `null` when no control has it, as after `open`. `next` moves it on, from none to the first control, a click may give it to the control that was hit, and nothing else changes it.
+- **`controls`** are the places that answer to a click, as left, top, width and height in pixels. Pixels may have fractions, here and in `marks`. Every switch and every guard is there in every answer, also before the first view and while the guard is down. They lie wholly on the panel, no two share a place, and from the default text size on they grow with the setting. A guard is a control of its own. Clicking it lifts it or puts it down, and nothing else moves it but `accept` while it has the focus. A guard that is down keeps its switch from being thrown. One that is up may lie elsewhere than when it is down.
+- **`marks`** are everything drawn, in the order in which it is drawn. `of` is the address of the channel they belong to, or `null`. They show whether a guard is up and which control has the focus, so they change with both. The value of a reading may be drawn as a `figure`, but no other key may hold it: the test reads the gauge by its lines.
 
 | Kind | What it is |
 |---|---|
 | `tick` | A division of a gauge's scale, as a `line`. `label` is the number beside it, and is left out where none is drawn. It is a plain number such as `−12.5`, without a unit or separators, and exact enough for CON-20. Both ends of the scale have one with a label. From one with a label to the next the scale is even and turns by less than half a circle, and the ticks between them divide it into equal parts |
-| `needle` | The live value, as a `line`. There is none when there is no reading. Past an end of the scale it rests at that end, and something else that is drawn shows that the value is past it (CON-20) |
+| `needle` | The live value, as a `line`. There is none when there is no reading. Past an end of the scale it rests at that end, and something else that is drawn, such as a figure, shows that the value is past it (CON-20) |
 | `plan pointer`, `band edge` | The predicted value, and the two edges of its band, each as a `line`. They stay when there is no reading |
 | `lever` | The lever of a switch, in its ordered position, as a `line` from its pivot to its free end. It points up on the screen when the switch is on and down when it is off. Only a view moves it (CON-21) |
-| `text` | A piece of lettering in one line, with its place and the height of its capitals in pixels. All lettering is sent this way, also the numbers of a scale. The name of a channel may be broken into several pieces at its spaces, or stand in one piece with its unit. No piece lies over another, over a control of another channel, or off the panel, and one with `of` as `null` lies over no control. Every piece is something a flight depends on, so none may be too small to read (IFC-07), and the capitals of names grow with the text size |
+| `figure` | The live value as a printed number, in the unit of the gauge and right to half of its last digit, also past an end of the scale. It is written like the label of a tick, and is lettering in all else: it has the keys of a `text` and follows the same rules. Without a reading there is none, or it holds no digit. No gauge needs one |
+| `text` | A piece of lettering in one line, with its place and the height of its capitals in pixels. All lettering is sent this way, also the numbers of a scale. The name of a channel may be broken into several pieces at its spaces, or stand in one piece with its unit. No piece lies over another, over a control of another channel, or off the panel, and one with `of` as `null` lies over no control. Every piece is something a flight depends on, so none may be too small to read (IFC-07). The capitals of all lettering grow with the text size. Below the default size only names have to get smaller, because numbers and units may already be as small as they can be |
 | anything else | Whatever else a panel needs, such as a dial's arc or a guard, under a name of your own |
 
-The rules for the panel are in [docs/tech/06](../../docs/tech/06-content-and-assets.md), section 2 and CON-20 to CON-22, and in [docs/direction/30](../../docs/direction/30-interface.md), IFC-07, IFC-08 and IFC-13. Nothing else from those documents has to be on this first panel.
+**Everything stands where it belongs,** at each text size and with the guards up or down:
+
+- The number nearest to a tick with a label is that label, as a `text` of the same gauge. No other `text` holds a digit, and the names in the tests have none.
+- Lettering of a channel is nearer to that channel's dial or controls than to a tick or a control of any other, and so is a lever.
+- No dial lies over another one or over a control. A dial is the circle through the outer ends of the ticks.
+- Every `line` lies on the panel and is at least a pixel long.
+- The `rect` of a piece of lettering holds all of it. It is at least as high as its capitals, and for each character at least a quarter of that wide.
+
+The rules for the panel are in [docs/tech/06](../../docs/tech/06-content-and-assets.md), section 2 and CON-20 to CON-22, and in [docs/direction/30](../../docs/direction/30-interface.md), IFC-07 to IFC-09 and IFC-13. Nothing else from those documents has to be on this first panel.
 
 A gauge is round. Its ticks, needle, plan pointer and band edges are lines that lie on rays from one pivot, and each line starts at the end near the pivot. A needle may start with a tail on the other side of the pivot. The test finds the pivot from the ticks and reads the gauge as a person would. No gauge turns through a full circle.
 
@@ -182,6 +191,6 @@ A gauge is round. Its ticks, needle, plan pointer and band edges are lines that 
 | `tests/orbits` | ORB-V1a, V1b, V3, V11, V18, V24, V38, V45 to V48, ESC-T3 | `helio drive` |
 | `tests/runtime` | RUN-02, RUN-09 | `helio drive` |
 | `tests/program` | ARC-01, TST-06, TST-18 | `helio run`, `helio drive`, Cargo and `cargo xtask fetch` |
-| `tests/panel` | CON-20 to CON-22, IFC-07, IFC-08, IFC-13 | The panel |
+| `tests/panel` | CON-20 to CON-22, IFC-07 to IFC-09, IFC-13 | The panel |
 
 The planet positions, dates, axes and reference flights that the tests compare with are in [oracles/ground](../../oracles/ground), with the script that made them from NASA's data.
