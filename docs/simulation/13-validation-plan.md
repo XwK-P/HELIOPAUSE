@@ -23,7 +23,7 @@ This document says how we will show that the simulation is right, in what order,
 | mixed | The row holds several results that differ | Split into one test per result |
 | target | Needs the real implementation or data that isn't at hand yet | May fail until the model is built, then as above |
 
-The venue is where a case runs. A **design script** is one of the files in [checks/](checks/). A **component test** calls one model of the game's code. A **headless mission** flies the whole simulation without graphics. The test design keeps the running register and decides which rung blocks a merge ([testing and build](../tech/07-testing-and-build.md)). Its rows are generated from the list.
+The venue is where a case runs. A **design script** is one of the files in [checks/](checks/). A **component test** calls one model of the game's code. A **headless mission** flies the whole simulation without graphics. The test design keeps the running register and decides which rung blocks a merge ([testing and build](../tech/07-testing-and-build.md)). It reads identifiers, tolerances and wording straight from the tables in the documents, and whoever writes the test for a case adds the number that decides.
 
 ## 2. How many cases, and when
 
@@ -33,38 +33,38 @@ The milestones are those of the production plan. A row can hold several comparis
 | Milestone | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
 | Probe | 6 | 0 | 0 | 0 | 0 | 1 | 7 |
-| Stand | 42 | 0 | 4 | 4 | 11 | 22 | 83 |
-| Seat | 64 | 0 | 12 | 3 | 1 | 7 | 87 |
+| Stand | 42 | 0 | 4 | 4 | 12 | 22 | 84 |
+| Seat | 67 | 0 | 14 | 3 | 1 | 7 | 92 |
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Orbit | 71 | 0 | 10 | 22 | 2 | 27 | 132 |
-| Release 1 | 69 | 2 | 25 | 36 | 3 | 21 | 156 |
-| Later | 112 | 1 | 53 | 34 | 2 | 40 | 242 |
-| **All** | 366 | 3 | 104 | 99 | 19 | 119 | 710 |
+| Release 1 | 69 | 2 | 24 | 37 | 3 | 21 | 156 |
+| Later | 112 | 1 | 52 | 35 | 2 | 40 | 242 |
+| **All** | 369 | 3 | 104 | 101 | 20 | 119 | 716 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
 | Document | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
 | [01-orbital-mechanics](01-orbital-mechanics.md) | 32 | 0 | 1 | 4 | 3 | 5 | 45 |
-| [02-propulsion](02-propulsion.md) | 19 | 0 | 1 | 5 | 11 | 5 | 41 |
-| [03-structures-and-mass](03-structures-and-mass.md) | 28 | 0 | 10 | 12 | 0 | 8 | 58 |
-| [04-aerodynamics-atmospheres-entry](04-aerodynamics-atmospheres-entry.md) | 27 | 3 | 11 | 3 | 0 | 11 | 55 |
+| [02-propulsion](02-propulsion.md) | 19 | 0 | 1 | 5 | 12 | 5 | 42 |
+| [03-structures-and-mass](03-structures-and-mass.md) | 28 | 0 | 11 | 12 | 0 | 8 | 59 |
+| [04-aerodynamics-atmospheres-entry](04-aerodynamics-atmospheres-entry.md) | 28 | 3 | 11 | 3 | 0 | 11 | 56 |
 | [05-attitude-guidance-navigation-communication](05-attitude-guidance-navigation-communication.md) | 32 | 0 | 5 | 8 | 0 | 14 | 59 |
 | [06-thermal-and-power](06-thermal-and-power.md) | 14 | 0 | 12 | 4 | 0 | 6 | 36 |
 | [07-life-support-and-crew](07-life-support-and-crew.md) | 13 | 0 | 1 | 0 | 1 | 9 | 24 |
 | [08-space-weather-and-radiation](08-space-weather-and-radiation.md) | 23 | 0 | 14 | 8 | 1 | 1 | 47 |
-| [09-surface-contact-and-landing](09-surface-contact-and-landing.md) | 12 | 0 | 5 | 8 | 0 | 8 | 33 |
+| [09-surface-contact-and-landing](09-surface-contact-and-landing.md) | 14 | 0 | 6 | 8 | 0 | 8 | 36 |
 | [10-failures-and-reliability](10-failures-and-reliability.md) | 20 | 0 | 4 | 7 | 0 | 12 | 43 |
 | [11-off-world-industry](11-off-world-industry.md) | 15 | 0 | 7 | 6 | 0 | 4 | 32 |
 | [12-advanced-propulsion-and-deep-space](12-advanced-propulsion-and-deep-space.md) | 17 | 0 | 6 | 2 | 0 | 3 | 28 |
 | [14-world-knowledge](14-world-knowledge.md) | 12 | 0 | 2 | 4 | 0 | 5 | 23 |
 | [15-prediction-and-explanation](15-prediction-and-explanation.md) | 25 | 0 | 3 | 1 | 2 | 0 | 31 |
-| [missions/apollo-11](missions/apollo-11.md) | 24 | 0 | 7 | 8 | 0 | 0 | 39 |
+| [missions/apollo-11](missions/apollo-11.md) | 24 | 0 | 6 | 9 | 0 | 0 | 39 |
 | [missions/booster-recovery](missions/booster-recovery.md) | 22 | 0 | 6 | 7 | 0 | 2 | 37 |
-| [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 2 | 10 | 0 | 4 | 19 |
+| [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
 | [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 366 | 3 | 104 | 99 | 19 | 119 | 710 |
+| **All** | 369 | 3 | 104 | 101 | 20 | 119 | 716 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.
@@ -123,9 +123,10 @@ Some models read tables that a computer has to make once, or data that has to be
 | First needed by | Table or data | Made from | Used in |
 |---|---|---|---|
 | Probe | Positions of the Sun, planets and Moon, refitted to one compact format | JPL DE440 | [01](01-orbital-mechanics.md), ORB-M1 |
-| Stand | Combustion tables, liquid oxygen with 75% alcohol first, then one set for each pair of propellants | NASA's CEA program | [02](02-propulsion.md), PRP-M1 |
-| Seat | Drag and lift of capsules and other library shapes through the speed of sound | Published wind-tunnel data, with our own flow solutions for the gaps | [04](04-aerodynamics-atmospheres-entry.md), AER-M7 |
-| | Water-impact load over speed, mass and tilt; righting moment of a floating capsule | Our own offline solution; NASA drop tests to check it | [09](09-surface-contact-and-landing.md), SRF-M9 |
+| Stand | Property curves of peroxide and kerosene | Published handbooks | [02](02-propulsion.md), PRP-M17 |
+| | Combustion tables, liquid oxygen with 75% alcohol first, then one set for each pair of propellants | NASA's CEA program | [02](02-propulsion.md), PRP-M1 |
+| Seat | Drag and lift of library shapes other than capsules through the speed of sound | Published wind-tunnel data, with our own flow solutions for the gaps | [04](04-aerodynamics-atmospheres-entry.md), AER-M7 |
+| | Loads measured in water-impact tests of capsules, as a check | NASA drop tests and the Mercury-Redstone 3 record | [09](09-surface-contact-and-landing.md), SRF-V12, SRF-V19 |
 | | Elevation of the Earth at 30 m, and 1 m surveys at launch and landing sites | Published elevation data | [09](09-surface-contact-and-landing.md), SRF-M1 |
 | | Landing-impact limits for a seated person | The memoranda named by NASA's standard, not yet read | [07](07-life-support-and-crew.md), CRW-M12 |
 | | Signatures of 60 faults on 30 sensors for each kind of component, the engine first | Our own models, run with and without each fault | [10](10-failures-and-reliability.md), FLR-M13 |
@@ -151,7 +152,9 @@ Some models read tables that a computer has to make once, or data that has to be
 - **Colonies and starships.** Nothing like them has been built. The cases check bookkeeping and compare with studies.
 - **Combined failures.** Real accidents are used as fixtures for one chain of causes at a time (FLR-V17 to FLR-V24). A chain that never happened in reality can't be checked, only read by a person.
 
-## 8. Cases described in prose in their documents
+## 8. Cases without a table row of their own
+
+These cases are described in prose in their documents. Their rows stand here so that every identifier can be found in a table.
 
 | Case | Quantity | Expected | Tolerance | Source | Venue | Status | Document |
 |---|---|---|---|---|---|---|---|
@@ -171,3 +174,16 @@ Some models read tables that a computer has to make once, or data that has to be
 | MBR-V8 | Touchdown speed for four times the ignition error over once the error | 2; computed 1.98 | 10% | Square-root law | Design script | Fit | missions/booster-recovery.md |
 | MBR-V9 | Expendable payload to a 200 km orbit, t | 22.8; computed 24.3 | 5% | Published by the maker | Design script | Miss | missions/booster-recovery.md |
 | SUB-V1 | Redstone A-7 engine at sea level and in vacuum, specific impulse, s | Published table and four flights | 5% | [02](02-propulsion.md), PRP-V31 | Component test | Target | missions/suborbital-mercury-redstone-3.md |
+
+These identifiers mark a calculation that a script prints without a published value beside it, or a whole table whose rows share one identifier. They aren't counted again above.
+
+| Case | What it is | Where |
+|---|---|---|
+| AER-V14 | Electron density at the nose in a radio blackout, 2.3 × 10¹⁹ per m³ for the RAM C-II flight. The one measured value we know is unconfirmed. | [04](04-aerodynamics-atmospheres-entry.md) |
+| ESC-V4 | How far errors in the planets' positions move the escape orbits | [Escape probe](missions/escape-probe.md) |
+| ESC-V6 | Payload that each period launcher sends past Jupiter | [Escape probe](missions/escape-probe.md) |
+| MBR-V4 | All rows of the recovery table for SAOCOM 1A | [Booster recovery](missions/booster-recovery.md#recovery) |
+| MBR-V5 | All rows of the recovery table for CRS-12 | [Booster recovery](missions/booster-recovery.md#recovery) |
+| PRE-V6 | Width of prediction bands by clock and by event | [15](15-prediction-and-explanation.md) |
+| PRP-V23 | Exit pressure that follows from an engine's published thrust | [02](02-propulsion.md) |
+| SUB-V4 | Seven different boosters fitted to the same height and range | [Mercury-Redstone 3](missions/suborbital-mercury-redstone-3.md) |

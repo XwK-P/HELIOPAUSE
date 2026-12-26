@@ -506,7 +506,7 @@ FLT = {
                    tb=162.0, one=(5.0, 5.0), hap=120.0e3, he=48.4e3, ve=953., e1=3.4),
     'CRS-12': dict(pad=(28.6082, -80.6041), lz=(28.4857, -80.5449), az=43.0, pay=8.4e3, wide=1.0, meco=146.5, edges=(49.2, 88.6, 144.5),
                    tb=164.5, one=(4.2, 4.0), hap=118.3e3, he=50.3e3, ve=863., e1=3.4)}
-V0 = dict(VEH, kd=1.25, ct0=6.0, thr_e=0.75, f_l=0.85, hf=100.0)         # the first three are FIT on CRS-11; 0.85 and the 100 m gate are GNC-M11's
+V0 = dict(VEH, kd=1.25, ct0=6.0, thr_e=0.75, f_l=0.85, hf=60.0)          # the first three are FIT on CRS-11; 0.85 and the 60 m gate are GNC-M11's
 
 
 def fly_table(v, f, dt=.25):
@@ -620,7 +620,7 @@ for m, f in FLT.items():
 V50 = {'SAOCOM 1A': 463.4, 'CRS-11': 455.2, 'CRS-12': 458.4}                # webcast time at 50 m/s, from the 30 Hz data
 for m in FLT:
     o = OBS[m]
-    for w, L, e in (('100 m gate', RES[m][4], RES[m][3]), ('no gate', NOG[m]['log'], NOG[m])):
+    for w, L, e in (('60 m gate', RES[m][4], RES[m][3]), ('no gate', NOG[m]['log'], NOG[m])):
         z = L[L[:, 0] > e['tl'] + 2]
         t50 = float(np.interp(-50.0, -z[:, 1], z[:, 0]))
         info(f"{m}, {w}: from 50 m/s to touchdown computed {e['td'] - t50:.1f} s, webcast {o['td'] - V50[m]:.1f} s" + (f"; gate speed {e['vf']:.1f} m/s" if e['vf'] else ""))
@@ -730,7 +730,7 @@ info(f"three-engine landing burn at 85%: starts at {rel(s3)[0] / 1e3:.2f} km, us
 naive = next(q for q in L if q[0] > ev['te1'] and q[1] ** 2 / (2 * q[2]) + 9.8 >= .85 * (T1 - atm(q[2])[0] * V0['Ae']) / q[4])
 info(f"an ignition test without drag, V^2/2h against 85% of full thrust, fires at {naive[2] / 1e3:.1f} km and {naive[1]:.0f} m/s, {naive[0] - ev['te1']:.0f} s after the entry burn")
 
-info("throttle guidance, GNC-M11's backup law with its 100 m gate: ignition window in which touchdown stays under 2 m/s")
+info("throttle guidance, GNC-M11's backup law with its 60 m gate: ignition window in which touchdown stays under 2 m/s")
 GRID = np.round(np.concatenate([np.arange(-16, 0, .5), np.arange(0, 3.5, .1)]), 2)
 
 

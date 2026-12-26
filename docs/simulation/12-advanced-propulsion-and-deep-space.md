@@ -584,34 +584,34 @@ There is no flight data for most of this document. The cases show that the arith
 
 | Case | Kind | Test | Computed | Published | Tolerance | Result |
 |---|---|---|---|---|---|---|
-| V1a, b | Analytic | Largest $\Delta v/v_c$ and its $w/v_c$ | 0.8047, 0.5050 | 0.805, 0.505 (m) | 0.1%, 0.2% | Checked |
-| V2a, b | Analytic | Distance and mass left with the best thrust law, integrated | 120 au, 0.5 | same | 10⁻⁶ | Checked |
-| V3a–e | Analytic | Energies of five reactions from atomic masses | 17.59, 4.03, 3.27, 18.35, 8.68 MeV | 17.6, 4.03, 3.27, 18.3, 8.7 (m) | 0.5% | Checked |
-| V3f | Component | Fuel burned for JET's 69 MJ | 0.205 mg | 0.2 mg (m) | 5% | Checked |
-| V3g | Component | Discovery II X-ray power from its plasma | 975 MW | 1,016 MW [13] | 5% | Checked |
-| V3h | Component | Discovery II neutron share | 0.044 | 0.039 [13] | 10% | **Miss** (+13%) |
-| V3i | Component | Reactivity of D-T, D-He3 and D-D at 10, 20, 50 and 100 keV, worst of 12 | 1.136 × 10⁻¹⁶ cm³/s | 1.14 × 10⁻¹⁶ [9] | 0.5%, the rounding of the table | Checked |
-| V4a | Analytic | Discovery II thrust from jet power and exhaust speed | 27.8 kN | 27.8 [13] | 2% | Checked |
-| V4b, c | Component | Discovery II jet power and W/kg from its fusion power, Optimistic | 5.08 GW, 7.13 kW/kg | 4.83, 8.62 [13] | 15%, 30% | **Fit**: $k_p$ was taken from this design |
-| V4d | Mission | Discovery II, Earth to Jupiter | 120.1 days | 118 [13] | 2% | Checked |
-| V4eC, V4eN | Component | VISTA jet power at 30 pulses a second, Conservative and Nominal | 5.6, 19.4 GW | 20.3 [14] | 15% | **Fit**: nozzle efficiencies come from this study. Conservative is 72% low. |
-| V4eO | Component | The same, Optimistic | 47.9 GW | 20.3 [14] | 15% | **Miss** (+137%) |
-| V4fC, N, O | Component | VISTA jet power per kilogram, three presets | 0.12, 2.1, 11 kW/kg | 20 [14] | 30% | **Miss**, all three |
-| V4g | Component | Direct Fusion Drive, thrust per MW of fusion at 10,000 s, Optimistic | 8.1 N (Nominal 5.4) | 2.5 to 5 [15] | range | **Miss** |
-| V4h | Component | Discovery II radiator, 1,119 MW at 1,325 K | 4,185 m² | 4,070 [13] | 5% | Checked |
-| V4i | Mission | Discovery II, Earth to Saturn | 199.6 days | 212 [13] | 2% | **Miss** (−5.9%) |
-| V5a, b | Analytic | Daedalus final speed and first-stage thrust | 0.1224 c, 7.53 MN | 0.122 (m), 7.54 [16] | 2%, 1% | Checked |
-| V6a | Mission | Voyager 1's speed between the heliopause and one light-day | 3.568 au a year | 3.583 [23] | 1% | Checked |
-| V6b | Mission | Parker Solar Probe's speed at 9.86 solar radii | 687,000 km/h | 692,000 (m) | 1% | Checked |
-| V6c | Component | IKAROS thrust, plain film of 196 m² at 1.07 au (m) | 1.41 mN | 1.12 [17] | 10% | **Miss** (+26%) |
-| V7 | Analytic | Speed of a sun-diving sail, integrated to 200 au | 19.135 au a year | same, closed form | 10⁻⁶ | Checked |
-| V8 | Analytic | Where the Sun's focus begins | 547.8 au | 548 (m) | 0.5% | Checked |
-| V9a–d | Analytic | Burn to 0.1 c, constant acceleration (distance and ship clock), sideways push | exact | closed form | 10⁻⁶ to 10⁻¹² | Checked |
-| V10C, N, O | Analytic | Energy closure of the steady drive, three presets | 2.5088 GW | same | 10⁻⁹ | Checked |
-| V11 | Analytic | Speed to orbit at Uranus after spin | 12.47 km/s | 12.5, document 11 | 2% | Checked |
-| V12 | Analytic | One 120 au trip in Coast and in Live segments | | same final state | foundations, 4.3 | Target |
-| V13 | Analytic | Bow hits over 10,000 ships | | the counts of M11 | sampling error | Target |
-| V14 | Component | Hydrogen dilution against a plasma nozzle code | | that code | 20% | Target |
+| ADV-V1a, b | Analytic | Largest $\Delta v/v_c$ and its $w/v_c$ | 0.8047, 0.5050 | 0.805, 0.505 (m) | 0.1%, 0.2% | Checked |
+| ADV-V2a, b | Analytic | Distance and mass left with the best thrust law, integrated | 120 au, 0.5 | same | 10⁻⁶ | Checked |
+| ADV-V3a–e | Analytic | Energies of five reactions from atomic masses | 17.59, 4.03, 3.27, 18.35, 8.68 MeV | 17.6, 4.03, 3.27, 18.3, 8.7 (m) | 0.5% | Checked |
+| ADV-V3f | Component | Fuel burned for JET's 69 MJ | 0.205 mg | 0.2 mg (m) | 5% | Checked |
+| ADV-V3g | Component | Discovery II X-ray power from its plasma | 975 MW | 1,016 MW [13] | 5% | Checked |
+| ADV-V3h | Component | Discovery II neutron share | 0.044 | 0.039 [13] | 10% | **Miss** (+13%) |
+| ADV-V3i | Component | Reactivity of D-T, D-He3 and D-D at 10, 20, 50 and 100 keV, worst of 12 | 1.136 × 10⁻¹⁶ cm³/s | 1.14 × 10⁻¹⁶ [9] | 0.5%, the rounding of the table | Checked |
+| ADV-V4a | Analytic | Discovery II thrust from jet power and exhaust speed | 27.8 kN | 27.8 [13] | 2% | Checked |
+| ADV-V4b, c | Component | Discovery II jet power and W/kg from its fusion power, Optimistic | 5.08 GW, 7.13 kW/kg | 4.83, 8.62 [13] | 15%, 30% | **Fit**: $k_p$ was taken from this design |
+| ADV-V4d | Mission | Discovery II, Earth to Jupiter | 120.1 days | 118 [13] | 2% | Checked |
+| ADV-V4eC, ADV-V4eN | Component | VISTA jet power at 30 pulses a second, Conservative and Nominal | 5.6, 19.4 GW | 20.3 [14] | 15% | **Fit**: nozzle efficiencies come from this study. Conservative is 72% low. |
+| ADV-V4eO | Component | The same, Optimistic | 47.9 GW | 20.3 [14] | 15% | **Miss** (+137%) |
+| ADV-V4fC, N, O | Component | VISTA jet power per kilogram, three presets | 0.12, 2.1, 11 kW/kg | 20 [14] | 30% | **Miss**, all three |
+| ADV-V4g | Component | Direct Fusion Drive, thrust per MW of fusion at 10,000 s, Optimistic | 8.1 N (Nominal 5.4) | 2.5 to 5 [15] | range | **Miss** |
+| ADV-V4h | Component | Discovery II radiator, 1,119 MW at 1,325 K | 4,185 m² | 4,070 [13] | 5% | Checked |
+| ADV-V4i | Mission | Discovery II, Earth to Saturn | 199.6 days | 212 [13] | 2% | **Miss** (−5.9%) |
+| ADV-V5a, b | Analytic | Daedalus final speed and first-stage thrust | 0.1224 c, 7.53 MN | 0.122 (m), 7.54 [16] | 2%, 1% | Checked |
+| ADV-V6a | Mission | Voyager 1's speed between the heliopause and one light-day | 3.568 au a year | 3.583 [23] | 1% | Checked |
+| ADV-V6b | Mission | Parker Solar Probe's speed at 9.86 solar radii | 687,000 km/h | 692,000 (m) | 1% | Checked |
+| ADV-V6c | Component | IKAROS thrust, plain film of 196 m² at 1.07 au (m) | 1.41 mN | 1.12 [17] | 10% | **Miss** (+26%) |
+| ADV-V7 | Analytic | Speed of a sun-diving sail, integrated to 200 au | 19.135 au a year | same, closed form | 10⁻⁶ | Checked |
+| ADV-V8 | Analytic | Where the Sun's focus begins | 547.8 au | 548 (m) | 0.5% | Checked |
+| ADV-V9a–d | Analytic | Burn to 0.1 c, constant acceleration (distance and ship clock), sideways push | exact | closed form | 10⁻⁶ to 10⁻¹² | Checked |
+| ADV-V10C, N, O | Analytic | Energy closure of the steady drive, three presets | 2.5088 GW | same | 10⁻⁹ | Checked |
+| ADV-V11 | Analytic | Speed to orbit at Uranus after spin | 12.47 km/s | 12.5, document 11 | 2% | Checked |
+| ADV-V12 | Analytic | One 120 au trip in Coast and in Live segments | | same final state | foundations, 4.3 | Target |
+| ADV-V13 | Analytic | Bow hits over 10,000 ships | | the counts of M11 | sampling error | Target |
+| ADV-V14 | Component | Hydrogen dilution against a plasma nozzle code | | that code | 20% | Target |
 
 **What the comparisons say about the fusion presets.**
 

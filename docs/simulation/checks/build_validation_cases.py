@@ -25,13 +25,13 @@ MILESTONES = {
     "stand": "FIR-V1 to V20, PRP-V1 to V8, PRP-V12, PRP-V15, PRP-V22 to V40, STR-V8, FLR-V1, FLR-V2, FLR-V4, "
              "FLR-V8, PRE-V1, PRE-V2, PRE-V4 to V7, PRE-V9, PRE-V13 to V16, PRE-V19, PRE-V20, THP-V26",
     "seat": "SUB-V1 to V9, ORB-V1c, ORB-V2, ORB-V27, ORB-V33, ORB-V37, PRP-V10, PRP-V11, STR-V3, STR-V4, "
-            "STR-V14, STR-V20, STR-V27, AER-V1, AER-V6 to V8, AER-V11, AER-V12, AER-V15, AER-V42, AER-V43, "
-            "SRF-V12, SRF-V19, GNC-V1, GNC-V2, GNC-V13, THP-V1, THP-V2, THP-V17a, THP-V25, CRW-V5 to V8, CRW-V10, "
+            "STR-V14, STR-V20, STR-V27, STR-V29, AER-V1, AER-V6 to V8, AER-V11, AER-V12, AER-V15, AER-V42 to V44, "
+            "SRF-V12, SRF-V19, SRF-V20, GNC-V1, GNC-V2, GNC-V13, THP-V1, THP-V2, THP-V17a, THP-V25, CRW-V5 to V8, CRW-V10, "
             "CRW-V20, FLR-V5, FLR-V10, FLR-F1, PRE-V8, PRE-V10, PRE-V11, PRE-V17, PRE-V21, WLD-T2",
     "handover": "PRE-V12, MBR-V11",
     "orbit": "ORB-V4, ORB-V5, ORB-V16, ORB-V17, ORB-V19, ORB-V29, ORB-V34, ORB-V35, PRP-V16, PRP-V18, PRP-V19, "
              "PRP-V21, STR-V1, STR-V2, STR-V9, STR-V10, STR-V12, STR-V13, STR-V15, STR-V21 to V23, STR-V26, "
-             "STR-V28, AER-V2, AER-V3, AER-V9, AER-V14, AER-V17, AER-V20, AER-V31, AER-V32, AER-V35, AER-V39, "
+             "STR-V28, AER-V2, AER-V3, AER-V9, AER-V17, AER-V20, AER-V31, AER-V32, AER-V35, AER-V39, "
              "SRF-V17, GNC-V4 to V8, GNC-V11, GNC-V16a, GNC-V18, GNC-V26 to V28, GNC-V31, THP-V3, THP-V4, "
              "THP-V8, THP-V15, THP-V17b, THP-V18, THP-V19, THP-V23, CRW-V1 to V4, CRW-V9, CRW-V15, CRW-V16, "
              "CRW-V19, SWX-V1, FLR-V9, FLR-V20, FLR-V21, FLR-V23, FLR-V24, PRE-V18, PRE-V22, WLD-V1 to V3, "
@@ -169,6 +169,8 @@ def main():
                 problems.append(f"{name}:{line} has {len(cells)} cells under {len(header)} headings")
                 continue
             row = {h.lower(): c for h, c in zip(header, cells)}
+            if name == PLAN and "status" not in row:
+                continue
             quantity = plain(pick(row, "quantity", "test", "what", "what to compare", "stage", "event") or
                              (row.get("case", "") if header[0].lower() == "id" else "") or
                              next((c for h, c in row.items() if h.startswith("quantity")), ""))
