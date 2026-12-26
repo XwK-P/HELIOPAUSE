@@ -218,8 +218,9 @@ fn igniter(m: &mut Mesh, e: &EngineShape) {
     m.tube(&lead, 0.008, 8, MaterialId::RedPaint.of(62));
 }
 
-/// Stiff arms that hold the swinging engine still during a test. `anchors` are on the stand.
-pub fn stiff_arms(m: &mut Mesh, exit: V3, e: &EngineShape, anchors: [V3; 2]) {
+/// Stiff arms that hold the swinging engine still during a test. Each anchor hangs from a girder
+/// whose underside is at height `under`.
+pub fn stiff_arms(m: &mut Mesh, exit: V3, e: &EngineShape, anchors: [V3; 2], under: f64) {
     let y = exit[1] + e.nozzle_length + NECK + 0.07;
     let steel = MaterialId::BareSteel.of(70);
     for (i, anchor) in anchors.into_iter().enumerate() {
@@ -234,5 +235,9 @@ pub fn stiff_arms(m: &mut Mesh, exit: V3, e: &EngineShape, anchors: [V3; 2]) {
             m.rod(step(p, unit(sub(anchor, joint)), -0.04), step(p, unit(sub(anchor, joint)), 0.04), 0.027, 6, steel);
         }
         m.rod([anchor[0], anchor[1] - 0.05, anchor[2]], [anchor[0], anchor[1] + 0.05, anchor[2]], 0.016, 10, steel);
+        let hanger = MaterialId::Primer.of(75 + i as u32);
+        let back = |y: f64, z: f64| [anchor[0], y, anchor[2] - z];
+        m.beam(back(under, 0.09), back(anchor[1] - 0.2, 0.09), Section::Wide(0.16, 0.14), [0.0, 0.0, 1.0], hanger);
+        m.beam(back(anchor[1] + 0.05, 0.17), back(under, 0.62), Section::Angle(0.07, 0.07), UP, hanger);
     }
 }

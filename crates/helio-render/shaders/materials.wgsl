@@ -26,6 +26,11 @@ struct Spot {
 // 1 for detail of this size that covers several pixels, 0 for detail finer than a pixel.
 fn seen(size: f32, px: f32) -> f32 { return clamp(size / (2.0 * px) - 1.0, 0.0, 1.0); }
 
+// Share of the pixel that a line covers, `d` meters from its middle.
+fn rule(d: f32, half_width: f32, px: f32) -> f32 {
+    return clamp((half_width + 0.5 * px - d) / px, 0.0, 1.0) * min(1.0, 2.0 * half_width / px);
+}
+
 fn corner(i: vec3i) -> f32 {
     let h = bitcast<vec3u>(i) * vec3u(0x8da6b343u, 0xd8163841u, 0xcb1ab31fu);
     return f32(hash_u(h.x ^ h.y ^ h.z) >> 8u) / 16777216.0;
@@ -76,28 +81,32 @@ fn rust_color(a: f32, b: f32) -> vec3f {
 }
 
 // Paint over primer over steel: chipped, streaked with rust below the chips, dusty on top.
+// `wear` runs from 0, freshly painted, to 1, more rust than paint.
 fn painted(t: Spot, color: vec3f, wear: f32) -> Surface {
     var s: Surface;
     let large = layer(t.q, 1.1, t.px);
     let middle = layer(t.q, 0.21, t.px);
-    let small = layer(t.q + 3.7, 0.035, t.px);
-    let grit = layer(t.q, 0.006, t.px);
-    let field = 0.30 * large + 0.26 * middle + 0.32 * small + 0.12 * grit;
-    let corner_wear = (1.0 - smoothstep(0.0, 0.007, min(t.uv.x, t.uv.y))) * seen(0.014, t.px) * 0.10;
-    let bare = smoothstep(0.012, 0.0, 0.71 - 0.13 * wear - corner_wear - field);
-    let primed = smoothstep(0.012, 0.0, 0.69 - 0.13 * wear - corner_wear - field);
+    let small = layer(t.q + 0.02 * middle, 0.030, t.px);
+    let fine = layer(t.q, 0.0085, t.px);
+    let edge = (1.0 - smoothstep(0.0, 0.006, min(t.uv.x, t.uv.y))) * seen(0.012, t.px) * 0.12;
+    // Chips come in clusters; each is small and ragged.
+    let field = 0.20 * large + 0.24 * middle + 0.34 * small + 0.22 * fine + edge;
+    let limit = 0.735 - 0.14 * wear;
+    let bare = smoothstep(limit, limit + 0.010, field);
+    let primed = smoothstep(limit - 0.014, limit - 0.008, field);
     // Rust that has run down from chips a hand's breadth above.
     let side = upright(t.n);
     let above = layer(t.q + vec3f(0.0, 0.16, 0.0), 0.21, t.px);
     let run = layer(vec3f(t.q.x, t.q.y * 0.045, t.q.z), 0.017, t.px);
-    let streak = side * smoothstep(0.50, 0.85, above * 0.75 + run * 0.35) * smoothstep(0.35, 0.75, run) * (0.25 + 0.75 * wear);
+    let streak = side * smoothstep(0.52, 0.80, above * 0.7 + run * 0.35) * smoothstep(0.30, 0.75, run) * (0.2 + 0.8 * wear);
+    let grime = side * smoothstep(0.35, 0.9, 0.5 * run + 0.6 * large);
     let dust = clamp(t.n.y, 0.0, 1.0) * 0.45;
-    var c = color * (0.72 + 0.42 * large) * (0.90 + 0.20 * middle);
+    var c = color * (0.66 + 0.40 * large) * (0.86 + 0.24 * middle) * (1.0 - 0.38 * grime);
     c = mix(c, vec3f(0.21, 0.17, 0.13), dust);
-    c = mix(c, vec3f(0.205, 0.100, 0.045), streak * 0.75);
-    c = mix(c, vec3f(0.22, 0.075, 0.045), primed);
+    c = mix(c, vec3f(0.170, 0.080, 0.036), streak * 0.8);
+    c = mix(c, vec3f(0.17, 0.055, 0.032), primed);
     s.albedo = mix(c, rust_color(middle, small), bare);
-    s.roughness = mix(0.42 + 0.22 * middle + 0.25 * dust, 0.88, max(bare, streak * 0.6));
+    s.roughness = mix(0.40 + 0.24 * middle + 0.25 * dust, 0.88, max(bare, streak * 0.6));
     s.metallic = 0.0;
     s.normal = emboss(t.n, t.q, 0.012, 0.05 + 0.25 * bare, t.px);
     s.emission = 0.0;
@@ -185,7 +194,7 @@ fn scorched(t: Spot) -> Surface {
     let flake = smoothstep(0.56, 0.62, 0.5 * large + 0.3 * middle + 0.2 * small);
     var c = mix(vec3f(0.050, 0.047, 0.052), vec3f(0.115, 0.060, 0.036), flake);
     c = mix(c, vec3f(0.10, 0.115, 0.16), smoothstep(0.55, 0.75, large) * 0.6);
-    c = mix(c, vec3f(0.30, 0.27, 0.24), scour * 0.7);
+    c = mix(c, vec3f(0.155, 0.140, 0.128), scour * 0.7);
     s.albedo = c * (0.7 + 0.6 * small);
     s.roughness = 0.62 - 0.22 * scour + 0.2 * flake;
     s.metallic = 0.45 + 0.3 * scour;
@@ -233,13 +242,15 @@ fn concrete(t: Spot) -> Surface {
     // Boards 21 cm high, sheets 2.4 m long.
     let row = t.p.y / 0.21 + 0.3;
     let sheet = along / 2.4 + 0.37 * hash2(vec2i(i32(floor(row / 5.0)), 3), 9u);
-    let seam = max(1.0 - smoothstep(0.004, 0.012, 0.21 * (0.5 - abs(fract(row) - 0.5))), 1.0 - smoothstep(0.004, 0.014, 2.4 * (0.5 - abs(fract(sheet) - 0.5)))) * seen(0.02, t.px) * side;
-    c *= 1.0 - side * 0.16 * (hash2(vec2i(i32(floor(row)), i32(floor(sheet))), 4u) - 0.5);
-    c *= 1.0 - 0.38 * seam * (0.4 + small);
+    let to_row = 0.21 * (0.5 - abs(fract(row) - 0.5));
+    let to_sheet = 2.4 * (0.5 - abs(fract(sheet) - 0.5));
+    let seam = side * max(rule(to_row, 0.004, t.px) * (0.35 + 0.9 * middle), rule(to_sheet, 0.006, t.px));
+    c *= 1.0 - side * 0.22 * (hash2(vec2i(i32(floor(row)), i32(floor(sheet))), 4u) - 0.5);
+    c *= 1.0 - 0.62 * seam;
     let hole = vec2f(fract(along / 0.8) - 0.5, fract(t.p.y / 0.63 + 0.2) - 0.5) * vec2f(0.8, 0.63);
     c = mix(c, vec3f(0.05), side * (1.0 - smoothstep(0.012, 0.017, length(hole))) * seen(0.03, t.px) * 0.85);
     // Water and rust have run down from the top edge.
-    c *= 1.0 - 0.42 * side * smoothstep(0.45, 0.85, run * 0.7 + large * 0.45);
+    c *= 1.0 - 0.55 * side * smoothstep(0.42, 0.80, run * 0.7 + large * 0.45);
     c = mix(c, vec3f(0.20, 0.105, 0.055), side * 0.4 * smoothstep(0.66, 0.86, run * 0.6 + middle * 0.5));
     // Where the face has broken away the stones in the concrete show.
     let broken = side * smoothstep(0.012, 0.03, abs(t.p.z) - 2.2) * (1.0 - step(2.42, abs(t.p.z))) * step(-2.0, t.p.x) * step(t.p.x, 16.2);
@@ -254,55 +265,59 @@ fn concrete(t: Spot) -> Surface {
     return s;
 }
 
-// The slab: 4.2 m panels, cracks, tar, patches, painted line, puddles near the pit.
+// The slab: 4.2 m panels, cracks, tar, patches, a painted line, puddles near the pit.
 fn apron(t: Spot) -> Surface {
     var s: Surface;
     let p = t.p.xz;
-    let flat_p = vec3f(p.x, 0.0, p.y);
-    let large = layer(flat_p, 2.6, t.px);
-    let middle = layer(flat_p + 7.0, 0.55, t.px);
-    let small = layer(flat_p, 0.06, t.px);
-    let grit = layer(flat_p, 0.008, t.px);
+    let q = vec3f(p.x, 0.0, p.y);
+    let large = layer(q, 3.4, t.px);
+    let middle = layer(q + 7.0, 0.80, t.px);
+    let hand = layer(q, 0.23, t.px);
+    let small = layer(q, 0.055, t.px);
+    let grit = layer(q, 0.009, t.px);
     let grid = p / vec2f(4.2, 3.7) + vec2f(0.29, 0.22);
     let panel = vec2i(floor(grid));
     let edge = (0.5 - abs(fract(grid) - 0.5)) * vec2f(4.2, 3.7);
+    let to_joint = min(edge.x, edge.y);
     let own = hash2(panel, 5u);
-    var c = vec3f(0.262, 0.248, 0.226) * (0.70 + 0.30 * own) * (0.70 + 0.30 * large + 0.20 * middle + 0.18 * small);
+    var c = vec3f(0.250, 0.236, 0.214) * (0.62 + 0.42 * own) * (0.56 + 0.34 * large + 0.24 * middle + 0.26 * hand + 0.18 * small);
     // A sawn patch of newer concrete in some panels.
     let patch_at = fract(grid) - vec2f(0.30 + 0.4 * hash2(panel, 6u), 0.30 + 0.4 * hash2(panel, 7u));
-    let patched = step(0.72, own) * step(max(abs(patch_at.x), abs(patch_at.y) * 1.3), 0.17);
-    c = mix(c, c * vec3f(0.62, 0.63, 0.66), patched);
-    let bed = layer(flat_p + vec3f(31.0, 0.0, 11.0), 1.35, t.px);
-    let crack_field = abs(0.62 * bed + 0.30 * middle + 0.08 * small - 0.5);
-    let crack = (1.0 - smoothstep(0.002, 0.007, crack_field)) * step(0.35, own) * seen(0.03, t.px);
-    let joint = 1.0 - smoothstep(0.009, 0.016, min(edge.x, edge.y) + 0.006 * (small - 0.5));
-    c = mix(c, vec3f(0.030, 0.028, 0.026), max(joint * seen(0.03, t.px), crack * 0.8));
+    let in_patch = 0.17 - max(abs(patch_at.x), abs(patch_at.y) * 1.3);
+    let patched = step(0.72, own) * step(0.0, in_patch);
+    c = mix(c, c * vec3f(0.60, 0.61, 0.64), patched);
+    // Cracks follow the level lines of slow noise, and wander.
+    let bed = layer(q + vec3f(31.0, 0.0, 11.0), 1.7, t.px);
+    let wander = 0.70 * bed + 0.22 * middle + 0.08 * hand;
+    let crack = rule(abs(wander - 0.5) * 2.4, 0.0035 + 0.005 * small, t.px) * step(0.35, own) * smoothstep(0.35, 0.55, large);
+    let joint = rule(to_joint + 0.008 * (small - 0.5), 0.011, t.px);
+    c = mix(c, vec3f(0.022, 0.020, 0.019), max(joint, crack * 0.9));
+    c = mix(c, c * 0.62, 0.8 * smoothstep(0.16, 0.0, to_joint + 0.10 * (hand - 0.5)));
     // Oil, tire rubber, old spills.
-    c *= 1.0 - 0.45 * smoothstep(0.60, 0.80, 0.6 * large + 0.4 * middle);
+    c *= 1.0 - 0.55 * smoothstep(0.58, 0.78, 0.5 * large + 0.3 * middle + 0.2 * hand);
     let ring = max(abs(p.x - 7.5) - 11.5, abs(p.y) - 3.55);
-    let line = (1.0 - smoothstep(0.05, 0.06, abs(ring))) * smoothstep(0.36, 0.52, 0.5 * small + 0.5 * middle);
+    let line = rule(abs(ring), 0.05, t.px) * smoothstep(0.40, 0.56, 0.45 * small + 0.35 * hand + 0.20 * middle);
     c = mix(c, vec3f(0.42, 0.27, 0.05) * (0.7 + 0.3 * small), line * 0.8);
-    let burnt = scorch(vec3f(p.x, 0.0, p.y), middle);
-    c = mix(c, vec3f(0.040, 0.035, 0.032), burnt * 0.72);
+    c = mix(c, vec3f(0.040, 0.035, 0.032), scorch(q, middle) * 0.72);
 
-    // Water: deep where the slab has settled, near the elbow, and in the gutters of the trench.
-    let reach = length(vec2f((p.x - 4.0) * 0.62, p.y - 1.5));
-    let near = 1.0 - smoothstep(8.0, 19.0, reach + 5.0 * (large - 0.5));
-    let low = 0.50 * large + 0.34 * bed + 0.16 * middle + 0.05 * (0.6 - min(min(edge.x, edge.y), 0.6));
+    // Water runs off the elbow, spreads in thin sheets, and stands where the slab has settled.
+    let reach = length(vec2f((p.x - 4.5) * 0.55, p.y - 2.5));
+    let near = 1.0 - smoothstep(7.0, 17.5, reach + 6.0 * (large - 0.5));
+    let low = 0.30 * large + 0.26 * bed + 0.22 * middle + 0.14 * hand + 0.08 * small + 0.07 * (1.0 - smoothstep(0.0, 0.5, to_joint));
     let trench = 1.0 - smoothstep(-0.05, -0.02, t.p.y);
-    let level = mix(0.80, 0.50, near) - 0.10 * trench - 0.8 * smoothstep(-0.215, -0.235, t.p.y);
-    let puddle = smoothstep(level - 0.012, level + 0.022, low);
-    let damp = clamp(max(near * 0.95, trench) * smoothstep(level - 0.24, level - 0.04, low), 0.0, 1.0);
-    c *= 1.0 - 0.55 * max(damp, puddle);
+    let level = mix(0.86, 0.475, near) - 0.08 * trench - 0.8 * smoothstep(-0.215, -0.235, t.p.y);
+    let puddle = smoothstep(level - 0.006, level + 0.020, low);
+    let damp = clamp(max(near, trench) * smoothstep(level - 0.20, level - 0.03, low), 0.0, 1.0);
+    c *= 1.0 - 0.58 * max(damp, puddle);
     // Sand blown in from the desert lies along the edges.
     let border = min(min(p.x + 18.0, 24.0 - p.x), min(p.y + 15.0, 22.0 - p.y));
-    let sand = clamp(1.0 - smoothstep(0.0, 3.2, border + 3.5 * (middle - 0.55) + 1.5 * (large - 0.5)), 0.0, 1.0) * (1.0 - trench);
-    c = mix(c, vec3f(0.235, 0.185, 0.130) * (0.8 + 0.4 * small), sand * 0.9 * (1.0 - puddle));
+    let sand = clamp(1.0 - smoothstep(0.0, 3.0, border + 4.0 * (middle - 0.5) + 3.0 * (large - 0.55) + 1.5 * (hand - 0.5)), 0.0, 1.0) * (1.0 - trench);
+    c = mix(c, vec3f(0.225, 0.175, 0.122) * (0.7 + 0.4 * small + 0.2 * grit), sand * 0.92 * (1.0 - puddle));
     s.albedo = c;
-    s.roughness = mix(mix(0.84 - 0.10 * grit, 0.34 + 0.16 * small, damp), 0.05, puddle);
+    s.roughness = mix(mix(0.86 - 0.10 * grit, 0.30 + 0.22 * hand, damp), 0.05, puddle);
     s.metallic = 0.0;
-    let rough_n = emboss(emboss(t.n, flat_p, 0.06, 0.05, t.px), flat_p, 0.010, 0.10 * (1.0 - 0.6 * damp), t.px);
-    s.normal = normalize(mix(rough_n, vec3f(0.0, 1.0, 0.0), puddle * step(0.5, t.n.y)));
+    let worn = emboss(emboss(t.n, q, 0.055, 0.05, t.px), q, 0.009, 0.10 * (1.0 - 0.6 * damp), t.px);
+    s.normal = normalize(mix(worn, vec3f(0.0, 1.0, 0.0), puddle * step(0.5, t.n.y)));
     s.wet = max(puddle, damp * 0.30);
     return s;
 }
@@ -411,7 +426,7 @@ fn evaluate_material(id: u32, seed: u32, position: vec3f, uv: vec2f, normal: vec
     switch id {
         case 0u: { return concrete(t); }
         case 1u: { return ground(t); }
-        case 2u: { return painted(t, mix(vec3f(0.33, 0.35, 0.34), vec3f(0.47, 0.45, 0.41), chance), 0.35 + 0.4 * chance); }
+        case 2u: { return painted(t, mix(vec3f(0.27, 0.29, 0.285), vec3f(0.41, 0.39, 0.35), chance), 0.30 + 0.5 * chance); }
         case 3u: { return steel(t); }
         case 4u: { return rusty(t); }
         case 5u: { return heated_nickel(t); }
@@ -421,7 +436,7 @@ fn evaluate_material(id: u32, seed: u32, position: vec3f, uv: vec2f, normal: vec
         case 9u: { return glow(vec3f(1.0, 0.72, 0.42), 9.0 + 260.0 * smoothstep(0.055, 0.0, abs(0.145 - uv.y)) * step(0.09, uv.y), normal); }
         case 10u: { return galvanized(t, 0.9); }
         case 11u: { return painted(t, vec3f(0.50, 0.31, 0.045), 0.5); }
-        case 12u, 14u: { return painted(t, vec3f(0.56, 0.55, 0.50), 0.25 + 0.3 * chance); }
+        case 12u, 14u: { return painted(t, vec3f(0.54, 0.53, 0.48), 0.10 + 0.35 * chance); }
         case 13u: { return apron(t); }
         case 15u: { return painted(t, vec3f(0.36, 0.045, 0.030), 0.45); }
         case 16u: { return painted(t, vec3f(0.115, 0.125, 0.075), 0.40); }
@@ -429,14 +444,14 @@ fn evaluate_material(id: u32, seed: u32, position: vec3f, uv: vec2f, normal: vec
         case 18u: { return galvanized(t, 0.0); }
         case 19u: { return glow(vec3f(1.0, 0.045, 0.02), 1.6, normal); }
         case 20u: { return glow(vec3f(1.0, 0.42, 0.06), 0.5, normal); }
-        case 21u: { return glow(vec3f(0.80, 0.50, 0.24) * (0.5 + 0.7 * layer(t.q, 0.3, px)), 0.075, normal); }
+        case 21u: { return glow(vec3f(0.80, 0.50, 0.24) * (0.5 + 0.7 * layer(t.q, 0.3, px)), 0.045, normal); }
         case 22u: { return plain(vec3f(0.018, 0.022, 0.022), 0.07, 0.0, normal); }
         case 23u: { return stone(t); }
         case 24u: { return foliage(t); }
         case 25u: { return wood(t); }
         case 26u: { return hill(t); }
         case 27u: { return dial(t); }
-        case 28u: { return painted(t, vec3f(0.30, 0.095, 0.050), 0.55); }
+        case 28u: { return painted(t, vec3f(0.235, 0.070, 0.038), 0.60); }
         default: { return plain(vec3f(0.5), 0.6, 0.0, normal); }
     }
 }

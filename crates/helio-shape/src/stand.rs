@@ -15,7 +15,7 @@ pub fn build_scene(l: &StandLayout, e: &EngineShape) -> (Mesh, Vec<LampSpec>) {
     let mut m = Mesh::default();
     engine::engine(&mut m, l.nozzle_exit, e);
     feed::feed(&mut m, l.nozzle_exit, e);
-    engine::stiff_arms(&mut m, l.nozzle_exit, e, [[-tower::GIRDER, 7.4, -2.2], [tower::GIRDER, 7.4, -2.2]]);
+    engine::stiff_arms(&mut m, l.nozzle_exit, e, [[-tower::GIRDER, 7.4, -1.9], [tower::GIRDER, 7.4, -1.9]], l.deck - 0.67);
     tower::tower(&mut m, l);
     decks::decks(&mut m, l);
     tanks::tanks(&mut m, l);

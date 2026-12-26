@@ -93,9 +93,7 @@ fn outside_stair(m: &mut Mesh, l: &StandLayout) {
 fn clutter(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
     let y = l.deck;
     let front: V3 = [0.0, 0.0, 1.0];
-    m.sign([-2.55, y + 0.80, DECK_FRONT + 0.04], front, &["TEST STAND 1"], 0.20, MaterialId::WhitePaint.of(60), MaterialId::Rubber);
-    m.sign([2.45, y + 0.78, DECK_FRONT + 0.04], front, &["ENGINE", "SN 001"], 0.16, MaterialId::WhitePaint.of(61), MaterialId::Rubber);
-    m.sign([0.30, y + 0.80, DECK_FRONT + 0.04], front, &["DANGER", "HIGH PRESSURE"], 0.08, MaterialId::RedPaint.of(62), MaterialId::WhitePaint);
+    m.sign([0.30, y + 0.80, 0.54], front, &["DANGER", "HIGH PRESSURE"], 0.08, MaterialId::RedPaint.of(62), MaterialId::WhitePaint);
     m.sign([EDGE + 0.04, y + 0.80, 1.2], [1.0, 0.0, 0.0], &["NO SMOKING", "WITHIN 100 M"], 0.13, MaterialId::RedPaint.of(63), MaterialId::WhitePaint);
     // A tool chest, a drum, a coil of hose, two extinguishers.
     m.cuboid([-3.3, y, 1.7], [-2.4, y + 0.55, 2.2], MaterialId::RedPaint.of(64));
