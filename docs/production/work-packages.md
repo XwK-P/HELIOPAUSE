@@ -8,40 +8,40 @@ Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: S 
 
 | Stage | Packages | Allowances | Drawing and interface |
 |---|---|---|---|
-| [Groundwork](#groundwork) | 25 | 24 | 10% |
+| [Groundwork](#groundwork) | 26 | 24.5 | 10% |
 | [The Stand](#the-stand) | 26 | 30.5 | 21% |
 | [The Seat](#the-seat) | 36 | 44.5 | 21% |
 | [The Handover](#the-handover) | 10 | 11 | 41% |
 | [Orbit and return](#orbit-and-return) | 32 | 46 | 16% |
 | [Docking prototype](#docking-prototype) | 2 | 2.5 | 0% |
 | [Release 1](#release-1) | 35 | 57.5 | 17% |
-| All | 166 | 216 | 19% |
+| All | 167 | 216.5 | 19% |
 
 ## Asks for Puyang
 
 | Id | What | Starts after | Waits for it | Days, a guess |
 |---|---|---|---|---|
 | <a id="askbudget"></a>`ask/budget` | **Approve the first budget.** One amount up to the day the Stand is judged, and the limit for AI use. | Now | [ask/windows-day](#askwindows-day), [ground/same-bits](#groundsame-bits), [stand/interfaces](#standinterfaces) | 2 |
-| <a id="askbilling"></a>`ask/billing` | **Fix GitHub billing and buy Pro.** GitHub starts no test machine until the payment problem on the account is fixed. GitHub Pro, about $4 a month, then lets the main branch refuse a change whose checks fail. | Now | [ground/merge-job](#groundmerge-job) | 2 |
 | <a id="askmerging"></a>`ask/merging` | **Say who may merge.** Once the checks run, the merge job of docs/tech/07 merges what passes. Until then every pull request waits for you, unless you let someone else merge what a second reader has passed. | Now | [stand/interfaces](#standinterfaces) | 2 |
+| <a id="asklicenses"></a>`ask/licenses` | **Choose the open source licenses.** One license for the code and one for the content. Without one, people can read the game but have no right to use or change it. | Now | [stand/nightly](#standnightly) | 2 |
 | <a id="askmac"></a>`ask/mac` | **Connect the Mac mini.** Run a test build on the Mac mini, or connect it so that a thread can build and measure there. Our threads have no graphics card, so the night engine can only be recorded and judged on it. | Now | [judge/night-engine](#judgenight-engine), [ground/benchmark](#groundbenchmark) | 2 |
 | <a id="askwindows-day"></a>`ask/windows-day` | **Rent a Windows gaming PC for a day.** One day on a PC with a current gaming graphics card, to run the benchmark once (X-14). | [ask/budget](#askbudget) | [ground/windows-benchmark](#groundwindows-benchmark) | 3 |
 | <a id="askplayers"></a>`ask/players` | **Find players for the Stand.** Eight people who have never seen the game, plus four on call, booked before the Stand is ready. | Now | [judge/stand](#judgestand) | 14 |
 | <a id="askapple"></a>`ask/apple` | **Join Apple's developer program.** $99 a year, so that players with a Mac can open the game. | Now | [stand/nightly](#standnightly) | 2 |
-| <a id="askseat-budget"></a>`ask/seat-budget` | **Approve the budget for the Seat.** A new limit before the Seat: test machines rise to about $515 a month, plus the Windows PC and the graphics machine. | [judge/night-engine](#judgenight-engine) | [ask/windows](#askwindows), [seat/interfaces](#seatinterfaces) | 2 |
+| <a id="askseat-budget"></a>`ask/seat-budget` | **Approve the budget for the Seat.** A new limit before the Seat: the Windows PC, a rented graphics machine, and a testing service if we use one. The other test machines are free. | [judge/night-engine](#judgenight-engine) | [ask/windows](#askwindows), [seat/interfaces](#seatinterfaces) | 2 |
 | <a id="askwindows"></a>`ask/windows` | **Get a Windows gaming PC.** Bought, or rented by the day. | [ask/seat-budget](#askseat-budget) | [seat/graphics-lane](#seatgraphics-lane) | 7 |
 | <a id="askplayers-seat"></a>`ask/players-seat` | **Find players for the Seat.** Eight more people who have never played, plus four on call. | [stand/interfaces](#standinterfaces) | [judge/seat](#judgeseat) | 14 |
 | <a id="asknon-coders"></a>`ask/non-coders` | **Find five people who never coded.** For one short test of editing a Procedure as sentences (X-12). | Now | [handover/sentence-test](#handoversentence-test) | 14 |
 | <a id="askplayers-orbit"></a>`ask/players-orbit` | **Find players for orbit.** Eight new people for the first two hours of a campaign, plus four on call. | [judge/seat](#judgeseat) | [judge/orbit](#judgeorbit) | 14 |
-| <a id="askorbit-budget"></a>`ask/orbit-budget` | **Approve the budget for orbit.** Test machines rise to about $960 a month. The proposed limit is $1,500. | [judge/seat](#judgeseat) | [orbit/interfaces](#orbitinterfaces) | 2 |
-| <a id="askmusic"></a>`ask/music` | **Choose the music.** Bought or commissioned. | [judge/seat](#judgeseat) | [orbit/music](#orbitmusic) | 14 |
-| <a id="askearly-access"></a>`ask/early-access` | **Decide on Early Access.** Sell the game at orbit and return, or only when release 1 is finished. No answer means finished releases only. | [judge/handover](#judgehandover) | [ask/public-build](#askpublic-build) | 2 |
+| <a id="askorbit-budget"></a>`ask/orbit-budget` | **Approve the budget for orbit.** A limit for orbit and return: the graphics machine, regular days on a gaming PC, player sessions and music. | [judge/seat](#judgeseat) | [orbit/interfaces](#orbitinterfaces) | 2 |
+| <a id="askmusic"></a>`ask/music` | **Choose the music.** Bought or commissioned. Its license must allow CC BY-SA 4.0, or the files stay outside the repository. | [judge/seat](#judgeseat) | [orbit/music](#orbitmusic) | 14 |
+| <a id="askearly-access"></a>`ask/early-access` | **Decide on Early Access.** First, whether we sell the game at all, now that its source is open. If so, from orbit and return or only when release 1 is finished. No answer means finished releases only. | [judge/handover](#judgehandover) | [ask/public-build](#askpublic-build) | 2 |
 | <a id="askstore-account"></a>`ask/store-account` | **Open a store account.** A Steam account and its $100 fee. Needed to sell the game later, and it lets us find free players through Steam Playtest. | [judge/seat](#judgeseat) | [ask/public-build](#askpublic-build) | 2 |
 | <a id="askrelease-limit"></a>`ask/release-limit` | **Set a limit for release 1.** A date or an amount of work that release 1 may take after orbit and return. The measured cost of a finished change gives you the numbers to choose from. | [ground/way-of-working](#groundway-of-working) | [judge/orbit](#judgeorbit) | 2 |
 | <a id="askfeel-list"></a>`ask/feel-list` | **Approve the feel list.** The ten moments you will play before release 1 ships. Fixed before the release is built. | [judge/orbit](#judgeorbit) | [ask/public-build](#askpublic-build), [release/interfaces](#releaseinterfaces) | 2 |
-| <a id="askpublic-build"></a>`ask/public-build` | **Set up for selling the game.** A lawyer, a Windows signing certificate, four test machines, the answer on Windows 10, the price, and whether later releases are sold as expansions or as one growing edition. | [ask/early-access](#askearly-access), [ask/feel-list](#askfeel-list), [ask/store-account](#askstore-account) | [release/speed](#releasespeed), [release/store](#releasestore) | 30 |
+| <a id="askpublic-build"></a>`ask/public-build` | **Set up for selling the game.** A lawyer, who also checks the data sets named in section 11 of the plan, a Windows signing certificate, four test machines, the answer on Windows 10, the price, and whether later releases are sold as expansions or as one growing edition. | [ask/early-access](#askearly-access), [ask/feel-list](#askfeel-list), [ask/store-account](#askstore-account) | [release/speed](#releasespeed), [release/store](#releasestore) | 30 |
 | <a id="askera-players"></a>`ask/era-players` | **Find eight players for a whole era.** Eight people who will play 25 to 40 hours each over several weeks, three of whom agree never to open the code view. Also eight new people, plus four on call, for the first two hours. | [judge/orbit](#judgeorbit) | [judge/era-players](#judgeera-players) | 21 |
-| <a id="askvoices"></a>`ask/voices` | **Choose a voice tool.** A license for a speech tool, if none that is free is good enough. | [judge/orbit](#judgeorbit) | [release/voices](#releasevoices) | 7 |
+| <a id="askvoices"></a>`ask/voices` | **Choose a voice tool.** A license for a speech tool, if none that is free is good enough. It must allow CC BY-SA 4.0 for what it makes, or the files stay outside the repository. | [judge/orbit](#judgeorbit) | [release/voices](#releasevoices) | 7 |
 
 ## Milestones people judge
 
@@ -64,7 +64,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 
 | Step | Packages |
 |---|---|
-| 1 | [ground/simulation-docs](#groundsimulation-docs), [ground/workspace](#groundworkspace), [ground/references](#groundreferences), [ground/campaign](#groundcampaign) |
+| 1 | [ground/simulation-docs](#groundsimulation-docs), [ground/workspace](#groundworkspace), [ground/references](#groundreferences), [ground/campaign](#groundcampaign), [ground/open-source](#groundopen-source) |
 | 2 | [ground/plume-models](#groundplume-models), [ground/night-engine](#groundnight-engine), [ground/look-and-sound](#groundlook-and-sound), [ground/test-rules](#groundtest-rules), [ground/doc-bench](#grounddoc-bench), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/doc-crew](#grounddoc-crew) |
 | 3 | [ground/validation-plan](#groundvalidation-plan), [ground/merge-job](#groundmerge-job), [ground/probe-tests](#groundprobe-tests), [ground/picture-checks](#groundpicture-checks), [ground/engine-review](#groundengine-review), [ground/benchmark](#groundbenchmark), [ground/doc-teaching](#grounddoc-teaching), [ground/doc-sites](#grounddoc-sites) |
 | 4 | [ground/probe](#groundprobe), [ground/console-panel](#groundconsole-panel), [ground/windows-benchmark](#groundwindows-benchmark) |
@@ -72,7 +72,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 
 <a id="groundsimulation-docs"></a>**Specify the spaceflight simulation model** (`ground/simulation-docs`)
 
-Finish correcting the simulation documents and merge them (pull request 1).
+Finish correcting the simulation documents and merge them.
 
 - simulation team, design, size L
 - Starts after: nothing
@@ -102,6 +102,14 @@ Eras, capstones, Studies, Commitments by era, launch sites, reference vehicles, 
 - design, design, size L
 - Starts after: nothing
 - Owns: `docs/design/campaign`
+
+<a id="groundopen-source"></a>**Make HELIOPAUSE open source** (`ground/open-source`)
+
+Check the history and every file for anything private or not ours to publish, make the repository public, set it up for strangers as section 3 of the plan says, and name a private place for what must not be published. Start one trivial test run, and ask Puyang to fix GitHub's billing only if it is refused. Once Puyang has chosen the licenses, add them, and change the license line in Cargo.toml, which otherwise belongs to the night engine.
+
+- producer, integration, size S
+- Starts after: nothing
+- Owns: `LICENSE`, `LICENSES`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`
 
 <a id="groundplume-models"></a>**Specify plume, light and sound** (`ground/plume-models`)
 
@@ -179,10 +187,10 @@ Document 13: every validation case and every published figure in one place, each
 
 <a id="groundmerge-job"></a>**Let machines guard the main branch** (`ground/merge-job`)
 
-The guard and the merge job on GitHub, and the nightly list of commits that touched protected files. Prebuilt libraries, so that a check does not compile Bevy again. First it finds out whether a Bevy build fits on GitHub's 2-core machines.
+The guard and the merge job on GitHub, and the nightly list of commits that touched protected files. Prebuilt libraries, so that a check does not compile Bevy again. Its test jobs get no secrets and a token that can only read, because they may run a stranger's code. First it finds out whether a Bevy build fits on GitHub's free 4-core machines, and whether GitHub's own merge queue, free for a public repository of an organization, would save us the job.
 
 - technical director, integration, size M
-- Starts after: [ground/test-rules](#groundtest-rules), [ask/billing](#askbilling)
+- Starts after: [ground/test-rules](#groundtest-rules), [ground/open-source](#groundopen-source)
 - Owns: `.github`
 - Must turn to passing: TST-01, TST-13, TST-14
 
@@ -276,7 +284,7 @@ Count what a finished change cost, in core and in picture code, and how many of 
 
 <a id="groundsame-bits"></a>**Compare results on Mac and Windows** (`ground/same-bits`)
 
-The orbit test and a small throwaway touchdown test on rented Apple, Windows and ARM machines (X-08). One result everywhere passes. Records the first baselines.
+The orbit test and a small throwaway touchdown test on GitHub's Apple, Windows and ARM machines (X-08). One result everywhere passes. Records the first baselines.
 
 - test author, tests, size S
 - Starts after: [ground/probe](#groundprobe), [ground/merge-job](#groundmerge-job), [ask/budget](#askbudget)
@@ -521,7 +529,7 @@ The playable program: start, fire, read, change, fire again. Joins bands, the Wh
 A Mac build that opens without a warning, and a Windows build. No Windows 10 machine has been found yet, so that half of PLT-01 stays open.
 
 - technical director, integration, size S
-- Starts after: [stand/game](#standgame), [ground/merge-job](#groundmerge-job), [ask/apple](#askapple)
+- Starts after: [stand/game](#standgame), [ground/merge-job](#groundmerge-job), [ask/apple](#askapple), [ask/licenses](#asklicenses)
 - Owns: `.github`
 - Must turn to passing: PLT-01, TST-17
 
@@ -751,7 +759,7 @@ Cabin layers, sound inside and outside the air, and radio calls as captions.
 
 <a id="seatgraphics-lane"></a>**Test on real graphics cards** (`seat/graphics-lane`)
 
-A nightly run on a rented graphics machine and regular runs on the Windows PC. Prices an organization against a rented machine first.
+A nightly run on a rented graphics machine and regular runs on the Windows PC. Prices an organization against a rented machine first. A rented machine fetches merged code by itself and is never registered with GitHub, because strangers can send code there.
 
 - technical director, integration, size S
 - Starts after: [judge/stand](#judgestand), [ask/windows](#askwindows), [judge/earth](#judgeearth)
