@@ -1,5 +1,7 @@
 //! The solid world as the graphics card holds it, and where its lights are.
 
+use std::borrow::Cow;
+
 use glam::{DVec3, Vec3};
 use helio_render_plume::glow::black_body_color;
 use helio_render_plume::table::PIECES;
@@ -34,13 +36,18 @@ pub struct Scene {
 }
 
 impl Scene {
-    pub fn new(gpu: &Gpu, layout: StandLayout, engine: EngineShape) -> Scene {
+    /// `props` are solid parts that stand there besides, drawn like the stand, for checks. No light bounces off them.
+    pub fn new(gpu: &Gpu, layout: StandLayout, engine: EngineShape, props: Option<&Mesh>) -> Scene {
         let (mesh, lamps) = build_scene(&layout, &engine);
-        let vertex_bytes: Vec<u8> = mesh.vertices.iter().flat_map(vertex_bytes).collect();
+        let mut drawn = Cow::Borrowed(&mesh);
+        if let Some(props) = props {
+            drawn.to_mut().append(props);
+        }
+        let vertex_bytes: Vec<u8> = drawn.vertices.iter().flat_map(vertex_bytes).collect();
         Scene {
             vertices: gpu.buffer_with("scene vertices", &vertex_bytes, BufferUsages::VERTEX),
-            indices: gpu.buffer_with("scene indices", bytemuck::cast_slice(&mesh.indices), BufferUsages::INDEX),
-            index_count: mesh.indices.len() as u32,
+            indices: gpu.buffer_with("scene indices", bytemuck::cast_slice(&drawn.indices), BufferUsages::INDEX),
+            index_count: drawn.indices.len() as u32,
             reflected_count: mesh.reflected,
             emitters: place_emitters(&layout, &engine),
             lamps: lamps.iter().take(MAX_LAMPS).enumerate().map(|(i, l)| lamp(l, i as u32)).collect(),

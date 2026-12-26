@@ -40,7 +40,7 @@ struct Frame {
     dt: f32,
     emitter_count: u32,
     lamp_count: u32,
-    engine_level: f32,           // chamber pressure over rated
+    engine_level: f32,           // chamber pressure over rated, the mean over this picture's time
     igniter: f32,
     sky_light: vec3f,            // illuminance from the night sky, lux
     haze: f32,                   // scattering of the clear night air, 1/m
@@ -54,7 +54,7 @@ struct Frame {
     pixel_angle: f32,            // angle one pixel covers, radians
     floodlights: f32,            // the stand's own lamps, 0 to 1
     night: f32,                  // the sky's light, 1, or 0 for a check in the dark
-    fire_dial: f32,              // light of the exhaust over what the simulation expects
+    fire_dial: f32,              // light of the fire over what the simulation expects
     local_eye: f32,              // how far each part of the eye adapts by itself, 0 for a camera
     still_to_close: f32,         // exposure where the eye is heading over the one it has now, 1 at most
     emitters: array<Emitter, 10>,

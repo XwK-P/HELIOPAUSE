@@ -184,7 +184,7 @@ fn illuminance(tracer: &Tracer, scene: &Scene, light: usize, p: Vec3, n: Vec3) -
 
 /// Share of light a material sends back, on average over its texture (shaders/materials.wgsl) where the fire's
 /// light falls on it: the slab by the trench is wet and scorched.
-const REFLECTANCES: [(MaterialId, f32); 31] = [
+const REFLECTANCES: [(MaterialId, f32); 32] = [
     (MaterialId::Concrete, 0.15),
     (MaterialId::Ground, 0.16),
     (MaterialId::PaintedSteel, 0.22),
@@ -216,6 +216,7 @@ const REFLECTANCES: [(MaterialId, f32); 31] = [
     (MaterialId::Primer, 0.08),
     (MaterialId::FadedRed, 0.09),
     (MaterialId::LitEnamel, 0.50),
+    (MaterialId::WhiteCard, 0.99),
 ];
 
 fn reflectance(material: u32) -> f32 {

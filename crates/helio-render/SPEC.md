@@ -18,6 +18,7 @@ Our renderer. It takes `Seen`, a camera and a target image, and draws one frame 
 - Images store light times `frame.exposure`, eight times darker than the screen, and `within_range` dims what they can't hold without changing its color.
 - Only what WebGPU promises by default: 4 bind groups, 16 sampled textures and 4 storage textures per stage, no 64-bit floats, read-write storage only for `r32float`.
 - What moves on the screen is checked in `tests/picture.rs` (a still view stays still, black stays black, reduced flash holds back) and `tests/steam.rs` (the air's solver).
+- Checks can add solid parts (`with_props`), force a flicker on the fire (`flicker`), read the light in cd/m² (`inside`) and see where hot air bends the view (`draw_bend`). The game uses none of it.
 - `HELIO_SHADERS=crates/helio-render/shaders` reads shaders from disk, so a change needs no rebuild. `HELIO_KEEP=FOLDER` keeps the bounced light between runs.
 
 **Not here yet:** the red lamp that turns while the stand is armed (`Seen.stand.beacon`), rain, daylight and more than one engine's steam.
