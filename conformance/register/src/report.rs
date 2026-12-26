@@ -31,6 +31,22 @@ pub fn report(id: &str, quantity: &str, value: f64) {
     file.and_then(|mut f| f.write_all(text.as_bytes())).expect("the reports file can be written");
 }
 
+/// The largest of some measured values. Not a number if one of them isn't, or if there are none, because then the
+/// measurement failed. `f64::max` would pass over both.
+pub fn largest(values: impl IntoIterator<Item = f64>) -> f64 {
+    choose(values, f64::max)
+}
+
+/// The smallest, by the same rule.
+pub fn smallest(values: impl IntoIterator<Item = f64>) -> f64 {
+    choose(values, f64::min)
+}
+
+fn choose(values: impl IntoIterator<Item = f64>, better: fn(f64, f64) -> f64) -> f64 {
+    let pick = |a: f64, b: f64| if a.is_nan() || b.is_nan() { f64::NAN } else { better(a, b) };
+    values.into_iter().reduce(pick).unwrap_or(f64::NAN)
+}
+
 /// Everything reported in one run.
 pub fn read_reports(text: &str) -> Result<Vec<Report>, String> {
     text.lines().map(|line| serde_json::from_str(line).map_err(|e| format!("a report can't be read, {e}: {line}"))).collect()
@@ -39,6 +55,12 @@ pub fn read_reports(text: &str) -> Result<Vec<Report>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_failed_measurement_is_never_the_best_one() {
+        assert_eq!((largest([1.0, 3.0, 2.0]), smallest([1.0, 3.0, -2.0])), (3.0, -2.0));
+        assert!(largest([]).is_nan() && largest([f64::NAN, 1.0]).is_nan() && smallest([1.0, f64::NAN]).is_nan());
+    }
 
     #[test]
     fn a_report_comes_back_with_the_same_bits() {

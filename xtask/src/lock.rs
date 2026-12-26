@@ -20,9 +20,10 @@ pub fn read(text: &str) -> Result<Vec<Package>, String> {
     toml::from_str::<Lock>(text).map(|l| l.package).map_err(|e| format!("Cargo.lock: {e}"))
 }
 
-/// Libraries of `before` that are gone from `now`, or are there with another version or checksum.
+/// Libraries of `before` that are in `now` with another version, source or checksum. One that nobody uses any more is gone
+/// from `now` altogether, and that changes nothing for the crates that stay.
 pub fn changed(before: &str, now: &str) -> Result<Vec<String>, String> {
     let now = read(now)?;
-    let kept = |p: &Package| p.source.is_none() || now.contains(p);
+    let kept = |p: &Package| p.source.is_none() || now.contains(p) || !now.iter().any(|n| n.name == p.name);
     Ok(read(before)?.into_iter().filter(|p| !kept(p)).map(|p| format!("{} {}", p.name, p.version)).collect())
 }

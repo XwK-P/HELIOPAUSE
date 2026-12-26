@@ -1,0 +1,146 @@
+//! What expressions and names in a test stand for: a number written out, a range, or something measured.
+
+use std::collections::HashMap;
+
+use syn::visit::{self, Visit};
+use syn::{Expr, Lit, Local, Pat, PatIdent};
+
+/// What a name in a test file stands for.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Meaning {
+    /// A number written out, whole or with a decimal point.
+    Whole,
+    Decimal,
+    Range,
+    /// Anything else, or two different things.
+    Other,
+}
+
+#[derive(Clone, Default)]
+pub struct Names {
+    /// Of the constants in every file of the test crate.
+    shared: HashMap<String, Meaning>,
+    /// Of the file at hand.
+    own: HashMap<String, Meaning>,
+}
+
+impl Names {
+    pub fn of_crate<'f>(all: impl IntoIterator<Item = &'f syn::File>) -> Names {
+        let mut shared = Names::default();
+        for file in all {
+            for item in &file.items {
+                match item {
+                    syn::Item::Const(c) => shared.add(&c.ident, Some(&c.expr)),
+                    syn::Item::Static(s) => shared.add(&s.ident, Some(&s.expr)),
+                    _ => {}
+                }
+            }
+        }
+        Names { shared: shared.own, own: HashMap::new() }
+    }
+
+    pub fn and_of(&self, file: &syn::File) -> Names {
+        let mut names = self.clone();
+        names.visit_file(file);
+        names
+    }
+
+    fn add(&mut self, name: &syn::Ident, value: Option<&Expr>) {
+        let meaning = value.map_or(Meaning::Other, |v| self.meaning(v));
+        self.own.entry(name.to_string()).and_modify(|m| *m = if *m == meaning { meaning } else { Meaning::Other }).or_insert(meaning);
+    }
+
+    /// What an expression is, here or where its name comes from.
+    pub fn meaning(&self, e: &Expr) -> Meaning {
+        match bare(e) {
+            Expr::Range(_) => Meaning::Range,
+            Expr::Path(p) => {
+                let name = p.path.segments.last().map(|s| s.ident.to_string()).unwrap_or_default();
+                let own = self.own.get(&name).filter(|_| p.path.segments.len() == 1);
+                own.or_else(|| self.shared.get(&name)).copied().unwrap_or(Meaning::Other)
+            }
+            e if !constant(e) => Meaning::Other,
+            e if decimal(e) => Meaning::Decimal,
+            _ => Meaning::Whole,
+        }
+    }
+
+    pub fn constant(&self, e: &Expr) -> bool {
+        matches!(self.meaning(e), Meaning::Whole | Meaning::Decimal)
+    }
+
+    pub fn any_decimal<'e>(&self, all: impl IntoIterator<Item = &'e Expr>) -> bool {
+        all.into_iter().any(|e| self.meaning(e) == Meaning::Decimal)
+    }
+}
+
+impl<'ast> Visit<'ast> for Names {
+    fn visit_local(&mut self, l: &'ast Local) {
+        let pattern = if let Pat::Type(typed) = &l.pat { &*typed.pat } else { &l.pat };
+        let value = l.init.as_ref().map(|i| &*i.expr);
+        match pattern {
+            Pat::Ident(p) if p.mutability.is_none() => {
+                self.add(&p.ident, value);
+                value.iter().for_each(|v| self.visit_expr(v));
+            }
+            _ => visit::visit_local(self, l),
+        }
+    }
+
+    fn visit_pat_ident(&mut self, p: &'ast PatIdent) {
+        self.add(&p.ident, None);
+    }
+
+    fn visit_item_const(&mut self, c: &'ast syn::ItemConst) {
+        self.add(&c.ident, Some(&c.expr));
+    }
+
+    fn visit_item_static(&mut self, s: &'ast syn::ItemStatic) {
+        self.add(&s.ident, Some(&s.expr));
+    }
+}
+
+/// An expression without the brackets around it.
+pub fn bare(e: &Expr) -> &Expr {
+    match e {
+        Expr::Paren(inner) => bare(&inner.expr),
+        Expr::Group(inner) => bare(&inner.expr),
+        Expr::Reference(inner) => bare(&inner.expr),
+        _ => e,
+    }
+}
+
+pub fn literal(e: &Expr) -> Option<&Lit> {
+    match bare(e) {
+        Expr::Lit(e) => Some(&e.lit),
+        Expr::Unary(e) => literal(&e.expr),
+        Expr::Cast(e) => literal(&e.expr),
+        _ => None,
+    }
+}
+
+/// Whether an expression is made of written-out numbers alone.
+fn constant(e: &Expr) -> bool {
+    match bare(e) {
+        Expr::Binary(e) => constant(&e.left) && constant(&e.right),
+        Expr::Unary(e) => constant(&e.expr),
+        Expr::Cast(e) => constant(&e.expr),
+        Expr::Lit(e) => matches!(e.lit, Lit::Float(_) | Lit::Int(_) | Lit::Bool(_)),
+        Expr::Block(e) => matches!(&e.block.stmts[..], [syn::Stmt::Expr(inner, None)] if constant(inner)),
+        // `f64::from(3)` or `3_f64.sqrt()`. Any other call may measure.
+        Expr::Call(e) => matches!(bare(&e.func), Expr::Path(p) if p.path.segments.last().is_some_and(|s| s.ident == "from")) && e.args.iter().all(constant),
+        Expr::MethodCall(e) => constant(&e.receiver) && e.args.iter().all(constant),
+        _ => false,
+    }
+}
+
+/// Whether a constant expression has a number with a decimal point in it, or one of that type.
+fn decimal(e: &Expr) -> bool {
+    match bare(e) {
+        Expr::Binary(e) => decimal(&e.left) || decimal(&e.right),
+        Expr::Unary(e) => decimal(&e.expr),
+        Expr::Cast(e) => matches!(&*e.ty, syn::Type::Path(t) if t.path.is_ident("f64") || t.path.is_ident("f32")) || decimal(&e.expr),
+        Expr::Lit(e) => matches!(&e.lit, Lit::Float(_)) || matches!(&e.lit, Lit::Int(n) if n.suffix().starts_with('f')),
+        _ => false,
+    }
+}

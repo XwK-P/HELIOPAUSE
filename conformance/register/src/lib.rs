@@ -6,5 +6,5 @@ mod report;
 mod row;
 
 pub use judge::{Verdict, judge};
-pub use report::{REPORTS, Report, read_reports, report};
+pub use report::{REPORTS, Report, largest, read_reports, report, smallest};
 pub use row::{Limit, Row, State, Venue, rows};

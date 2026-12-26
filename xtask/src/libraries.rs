@@ -7,6 +7,7 @@ use serde_json::Value;
 
 use crate::{documents, files, spdx};
 
+const THIRD_PARTY: &str = "/third_party/";
 const DECISIONS: &str = "docs/decisions/README.md";
 
 pub fn check() -> Vec<String> {
@@ -32,7 +33,7 @@ fn recorded(text: &str) -> BTreeSet<(String, String)> {
     for row in rows {
         let [name, version] = row[0].split_whitespace().collect::<Vec<_>>()[..] else { continue };
         // A line without its reason is not a decision.
-        if row.iter().skip(1).any(|cell| !cell.is_empty()) {
+        if row.len() > 1 && row.iter().all(|cell| !cell.is_empty()) {
             found.insert((name.trim_matches('`').to_owned(), version.to_owned()));
         }
     }
@@ -48,7 +49,8 @@ fn problems(all: &Value, recorded: &BTreeSet<(String, String)>) -> Vec<String> {
     }
     for p in packages {
         let (name, version) = (text(&p["name"]), text(&p["version"]));
-        if !p["source"].is_null() {
+        // A library we patched lies in our repository and is still somebody else's.
+        if !p["source"].is_null() || text(&p["manifest_path"]).replace('\\', "/").contains(THIRD_PARTY) {
             let license = text(&p["license"]);
             if license.is_empty() {
                 found.insert(format!("{name} {version}: names no license"));
@@ -82,7 +84,8 @@ mod tests {
 
     #[test]
     fn a_library_needs_a_license_an_exact_version_and_a_reason() {
-        let recorded = recorded("| Library | License |\n|---|---|\n| `good` 1.2.3 | MIT |\n| `bare` 1.0.0 | |\n| `old` 1.0.0 | MIT |");
+        let recorded =
+            recorded("| Library | License | Why |\n|---|---|---|\n| `good` 1.2.3 | MIT | Fast |\n| `bare` 1.0.0 | MIT | |\n| `old` 1.0.0 | MIT | Small |");
         let ours = |name: &str, req: &str| json!({"packages": [{"name": "us", "version": "1.0.0", "source": null, "dependencies": [{"name": name, "req": req, "source": "registry"}]}]});
         for (name, req, wrong) in
             [("good", "=1.2.3", 0), ("good", "^1.2.3", 1), ("good", "=1.2", 1), ("bare", "=1.0.0", 1), ("old", "=2.0.0", 1), ("new", "=1.0.0", 1)]

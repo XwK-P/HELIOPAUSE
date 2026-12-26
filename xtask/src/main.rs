@@ -18,6 +18,7 @@ mod numbers;
 mod register;
 mod size;
 mod spdx;
+mod syntax;
 mod table;
 mod tuned;
 mod verify;

@@ -151,6 +151,13 @@ pub fn text(rows: &[Row]) -> String {
     out
 }
 
+/// Names the rows of full tables that can't be read. They are no error, because a document may be ahead of us.
+pub fn tell(generated: &Generated) {
+    for row in &generated.unread {
+        println!("note  not a row yet: {row}");
+    }
+}
+
 /// Where the tables and the generated rows say different things.
 pub fn compare(documents: &Documents, there: &[Placed]) -> Vec<String> {
     let wanted = generate(documents, there).rows;

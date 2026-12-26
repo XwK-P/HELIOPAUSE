@@ -36,10 +36,16 @@ fn problems() -> Result<Vec<String>, String> {
     Ok(found)
 }
 
-/// What is wrong with the numbers one comment calls Tuned.
+/// What is wrong with the numbers one comment calls Tuned. In small letters the word can also mean something else, so
+/// there it counts only if the comment names a case.
 fn claims(comment: &str, rows: &[Placed], known: &[String]) -> Vec<String> {
     let mut found = Vec::new();
-    for (i, word) in comment.match_indices("Tuned") {
+    let names_a_case = !ids::all(comment).is_empty();
+    // Lower case by hand, because other letters could change their length.
+    for (i, word) in comment.to_ascii_lowercase().match_indices("tuned") {
+        if !comment[i..].starts_with("Tuned") && !names_a_case {
+            continue;
+        }
         let (before, rest) = (comment[..i].chars().next_back(), &comment[i + word.len()..]);
         if before.is_some_and(char::is_alphanumeric) || rest.starts_with(char::is_alphanumeric) || rest.starts_with(" by judgment") {
             continue;
@@ -95,6 +101,9 @@ mod tests {
             ("Tuned to two flights.", 1),
             ("Tuned by judgment, and this one Tuned to feel right", 1),
             ("Untuned and Tunedness", 0),
+            ("tuned to match ABC-V1a", 1),
+            ("Hand-tuned until ABC-V1a passed", 1),
+            ("a finely tuned instrument", 0),
         ] {
             assert_eq!(claims(comment, &rows, &["ABC-V1a".to_owned()]).len(), wrong, "{comment}");
         }

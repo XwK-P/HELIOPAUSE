@@ -1,18 +1,23 @@
 //! Tests in `conformance/` measure and never judge (conformance/register/README.md). This reads their code.
 
-use std::collections::HashMap;
+mod names;
+
+use std::collections::BTreeMap;
 use std::fs;
 use std::io::Read;
 
-use proc_macro2::{Span, TokenStream, TokenTree};
+use conformance_register::{Row, State, Venue};
+use proc_macro2::{Span, TokenStream};
 use syn::punctuated::Punctuated;
 use syn::spanned::Spanned;
 use syn::visit::{self, Visit};
-use syn::{BinOp, Expr, ExprBinary, ExprCall, ExprMethodCall, Lit, Local, Macro, Pat, PatIdent, Token, UseRename};
+use syn::{BinOp, Expr, ExprBinary, ExprCall, ExprMethodCall, Lit, Macro, Pat, Token, UseRename};
 
 use crate::comments::{self, Comment};
 use crate::files;
 use crate::register::{FOLDER, rows};
+use crate::syntax::words;
+use names::{Meaning, Names};
 
 const ESCAPE: &str = "not a limit:";
 /// Keys that hold a limit in a TOML file.
@@ -20,20 +25,26 @@ const KEYS: [&str; 7] = ["within", "within_percent", "within_factor", "tolerance
 /// Test code we can't read. Every test is Rust.
 const SCRIPTS: [&str; 9] = ["py", "sh", "js", "ts", "lua", "rb", "pl", "ps1", "bat"];
 /// The same comparisons, written as calls.
-const COMPARING: [&str; 5] = ["lt", "le", "gt", "ge", "partial_cmp"];
+const COMPARING: [&str; 11] = ["lt", "le", "gt", "ge", "partial_cmp", "is_lt", "is_le", "is_gt", "is_ge", "is_sign_negative", "is_sign_positive"];
+/// Parts of the names that crates for comparing numbers use.
+const CLOSE: [&str; 3] = ["abs_diff_eq", "relative_eq", "ulps_eq"];
 const EQUAL: [&str; 2] = ["eq", "ne"];
 const CUTTING: [&str; 3] = ["min", "max", "clamp"];
+const ROUNDING: [&str; 4] = ["round", "floor", "ceil", "trunc"];
 
 pub fn check() -> Vec<String> {
-    let known: Vec<String> = match rows::read() {
-        Ok(rows) => rows.into_iter().map(|p| p.row.id).collect(),
+    let rows = match rows::read() {
+        Ok(rows) => rows,
         Err(e) => return vec![e],
     };
     match reports() {
         Ok(read) => {
-            let unknown = read.calls.iter().filter(|c| !known.contains(&c.id));
+            let calls = |row: &Row| read.calls.iter().any(|c| c.id == row.id);
+            let lost = rows.iter().filter(|p| p.row.state != State::Target && p.row.venue != Venue::DesignScript && !calls(&p.row));
+            let lost: Vec<String> = lost.map(|p| format!("{} has passed before, and no test reports it any more", p.name())).collect();
+            let unknown = read.calls.iter().filter(|c| !rows.iter().any(|p| p.row.id == c.id));
             let unknown: Vec<String> = unknown.map(|c| format!("{}:{}: {} has no row in the register", c.file, c.line, c.id)).collect();
-            read.problems.into_iter().chain(unknown).collect()
+            read.problems.into_iter().chain(unknown).chain(lost).collect()
         }
         Err(e) => vec![e],
     }
@@ -55,17 +66,23 @@ pub struct Reports {
 pub fn reports() -> Result<Reports, String> {
     let mut all = Reports::default();
     let ours = format!("{FOLDER}/");
+    let mut crates: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     for path in files::below("conformance").map_err(|e| format!("conformance: {e}"))? {
         if path.starts_with(&ours) {
             continue;
         }
         match files::extension(&path) {
-            "rs" => all.add(&path, &files::read(&path)?),
+            "rs" => {
+                let folder = path.split('/').nth(1).unwrap_or_default().to_owned();
+                let text = files::read(&path)?;
+                crates.entry(folder).or_default().push((path, text));
+            }
             "toml" => all.problems.extend(keys(&path, &files::read(&path)?)),
             e if SCRIPTS.contains(&e) || is_script(&path) => all.problems.push(format!("{path}: tests are written in Rust, so that their limits can be found")),
             _ => {}
         }
     }
+    crates.values().for_each(|files| all.add(files));
     Ok(all)
 }
 
@@ -95,82 +112,20 @@ fn keys(path: &str, text: &str) -> Vec<String> {
 }
 
 impl Reports {
-    fn add(&mut self, path: &str, text: &str) {
-        match syn::parse_file(text) {
-            Ok(file) => {
-                let mut names = Names::default();
-                names.visit_file(&file);
-                let mut reader = Reader { path, comments: comments::lines(path, text), names, out: self };
-                reader.visit_file(&file);
+    /// Reads the files of one test crate, each a path and its text.
+    fn add(&mut self, files: &[(String, String)]) {
+        let mut read = Vec::new();
+        for (path, text) in files {
+            match syn::parse_file(text) {
+                Ok(file) => read.push((path, text, file)),
+                Err(e) => self.problems.push(format!("{path}:{}: {e}", e.span().start().line)),
             }
-            Err(e) => self.problems.push(format!("{path}:{}: {e}", e.span().start().line)),
         }
-    }
-}
-
-/// What a name in a test file stands for.
-#[derive(Clone, Copy, PartialEq)]
-enum Meaning {
-    /// A number written out, whole or with a decimal point.
-    Whole,
-    Decimal,
-    Range,
-    /// Anything else, or two different things.
-    Other,
-}
-
-#[derive(Default)]
-struct Names(HashMap<String, Meaning>);
-
-impl Names {
-    fn add(&mut self, name: &syn::Ident, value: Option<&Expr>) {
-        let meaning = value.map_or(Meaning::Other, |v| self.meaning(v));
-        self.0.entry(name.to_string()).and_modify(|m| *m = if *m == meaning { meaning } else { Meaning::Other }).or_insert(meaning);
-    }
-
-    /// What an expression is, here or where its name comes from.
-    fn meaning(&self, e: &Expr) -> Meaning {
-        match bare(e) {
-            Expr::Range(_) => Meaning::Range,
-            Expr::Path(p) => p.path.get_ident().and_then(|i| self.0.get(&i.to_string())).copied().unwrap_or(Meaning::Other),
-            e if !constant(e) => Meaning::Other,
-            e if decimal(e) => Meaning::Decimal,
-            _ => Meaning::Whole,
+        let shared = Names::of_crate(read.iter().map(|(_, _, file)| file));
+        for (path, text, file) in &read {
+            let mut reader = Reader { path, comments: comments::lines(path, text), names: shared.and_of(file), out: self };
+            reader.visit_file(file);
         }
-    }
-
-    fn constant(&self, e: &Expr) -> bool {
-        matches!(self.meaning(e), Meaning::Whole | Meaning::Decimal)
-    }
-
-    fn any_decimal<'e>(&self, all: impl IntoIterator<Item = &'e Expr>) -> bool {
-        all.into_iter().any(|e| self.meaning(e) == Meaning::Decimal)
-    }
-}
-
-impl<'ast> Visit<'ast> for Names {
-    fn visit_local(&mut self, l: &'ast Local) {
-        let pattern = if let Pat::Type(typed) = &l.pat { &*typed.pat } else { &l.pat };
-        let value = l.init.as_ref().map(|i| &*i.expr);
-        match pattern {
-            Pat::Ident(p) if p.mutability.is_none() => {
-                self.add(&p.ident, value);
-                value.iter().for_each(|v| self.visit_expr(v));
-            }
-            _ => visit::visit_local(self, l),
-        }
-    }
-
-    fn visit_pat_ident(&mut self, p: &'ast PatIdent) {
-        self.add(&p.ident, None);
-    }
-
-    fn visit_item_const(&mut self, c: &'ast syn::ItemConst) {
-        self.add(&c.ident, Some(&c.expr));
-    }
-
-    fn visit_item_static(&mut self, s: &'ast syn::ItemStatic) {
-        self.add(&s.ident, Some(&s.expr));
     }
 }
 
@@ -199,13 +154,32 @@ impl Reader<'_> {
     fn report(&mut self, call: &ExprCall) {
         let args: Vec<&Expr> = call.args.iter().collect();
         let [id, _, value] = args[..] else { return self.refuse(call.span(), "report takes an id, a quantity and a value") };
-        match literal(id) {
+        match names::literal(id) {
             Some(Lit::Str(id)) => self.out.calls.push(Call { file: self.path.to_owned(), line: call.span().start().line, id: id.value() }),
             _ => self.refuse(call.span(), "the id of a report has to be written out, so that it can be found"),
         }
         if self.names.constant(value) {
             self.refuse(call.span(), "this reports a value that is written out and not measured");
         }
+    }
+}
+
+impl Reader<'_> {
+    /// Looks at a call by the name of what is called. `values` are its arguments and what it is called on.
+    fn call(&mut self, span: Span, name: &str, values: &[&Expr]) {
+        let number = |e: &Expr| self.names.constant(e) && !matches!(names::literal(e), Some(Lit::Bool(_)));
+        let stands_in = |e: &Expr| number(e) || matches!(names::bare(e), Expr::Closure(c) if number(&c.body));
+        let what = match name {
+            _ if COMPARING.contains(&name) => "this compares sizes",
+            _ if CLOSE.iter().any(|c| name.contains(c)) => "this compares with a tolerance",
+            _ if EQUAL.contains(&name) && self.names.any_decimal(values.iter().copied()) => "this compares with a number",
+            _ if CUTTING.contains(&name) && values.iter().any(|v| self.names.constant(v)) => "this cuts a value off at a number",
+            _ if ROUNDING.contains(&name) => "this rounds, and what it takes away is not seen",
+            "unwrap_or_default" => "a measurement that failed counts as zero here",
+            "unwrap_or" | "unwrap_or_else" | "map_or" if values.first().is_some_and(|v| stands_in(v)) => "a measurement that failed counts as a number here",
+            _ => return,
+        };
+        self.refuse_unless_told(span, what);
     }
 }
 
@@ -221,33 +195,38 @@ impl<'ast> Visit<'ast> for Reader<'_> {
 
     fn visit_expr_method_call(&mut self, e: &'ast ExprMethodCall) {
         let name = e.method.to_string();
-        let range = matches!(bare(&e.receiver), Expr::Range(_)) || self.names.meaning(&e.receiver) == Meaning::Range;
-        if COMPARING.contains(&name.as_str()) || name == "contains" && range {
+        if name == "contains" && self.names.meaning(&e.receiver) == Meaning::Range {
             self.refuse_unless_told(e.span(), "this compares sizes");
-        } else if EQUAL.contains(&name.as_str()) && self.names.any_decimal(e.args.iter().chain([&*e.receiver])) {
-            self.refuse_unless_told(e.span(), "this compares with a number");
-        } else if CUTTING.contains(&name.as_str()) && e.args.iter().chain([&*e.receiver]).any(|a| self.names.constant(a)) {
-            self.refuse_unless_told(e.span(), "this cuts a value off at a number");
+        } else {
+            let values: Vec<&Expr> = e.args.iter().chain([&*e.receiver]).collect();
+            self.call(e.span(), &name, &values);
         }
         visit::visit_expr_method_call(self, e);
     }
 
     fn visit_expr_call(&mut self, e: &'ast ExprCall) {
-        if let Expr::Path(path) = bare(&e.func)
-            && let Some(last) = path.path.segments.last()
-        {
-            let name = last.ident.to_string();
-            if name == "report" {
-                self.report(e);
-            } else if CUTTING.contains(&name.as_str()) && e.args.iter().any(|a| self.names.constant(a)) {
-                self.refuse_unless_told(e.span(), "this cuts a value off at a number");
-            } else if EQUAL.contains(&name.as_str()) && self.names.any_decimal(&e.args) {
-                self.refuse_unless_told(e.span(), "this compares with a number");
-            } else if COMPARING.contains(&name.as_str()) {
-                self.refuse_unless_told(e.span(), "this compares sizes");
-            }
+        let Expr::Path(path) = names::bare(&e.func) else { return visit::visit_expr_call(self, e) };
+        let name = path.path.segments.last().map(|s| s.ident.to_string()).unwrap_or_default();
+        if name == "report" {
+            self.report(e);
+        } else {
+            self.call(e.span(), &name, &e.args.iter().collect::<Vec<_>>());
         }
-        visit::visit_expr_call(self, e);
+        e.args.iter().for_each(|a| self.visit_expr(a));
+    }
+
+    fn visit_expr_path(&mut self, e: &'ast syn::ExprPath) {
+        let parts: Vec<String> = e.path.segments.iter().map(|s| s.ident.to_string()).collect();
+        if let [.., of, name] = &parts[..]
+            && matches!(of.as_str(), "f64" | "f32")
+            && matches!(name.as_str(), "max" | "min")
+        {
+            let better = if name == "max" { "largest" } else { "smallest" };
+            self.refuse_unless_told(
+                e.span(),
+                &format!("{of}::{name} passes over a value that is not a number, so a broken run looks good. Use conformance_register::{better}"),
+            );
+        }
     }
 
     fn visit_pat(&mut self, p: &'ast Pat) {
@@ -267,6 +246,9 @@ impl<'ast> Visit<'ast> for Reader<'_> {
         let name = m.path.segments.last().map(|s| s.ident.to_string()).unwrap_or_default();
         if name.starts_with("assert") || name.starts_with("debug_assert") {
             return self.refuse(m.span(), "a test here reports and does not assert");
+        }
+        if CLOSE.iter().any(|c| name.contains(c)) {
+            return self.refuse_unless_told(m.span(), "this compares with a tolerance");
         }
         if name == "matches"
             && let Ok((value, pattern, guard)) = m.parse_body_with(matched)
@@ -303,76 +285,9 @@ fn matched(input: syn::parse::ParseStream<'_>) -> syn::Result<(Expr, Pat, Option
     Ok((value, pattern, guard))
 }
 
-/// Every name and sign in code that is not read as Rust.
-fn words(tokens: &TokenStream) -> Vec<String> {
-    let mut found: Vec<String> = Vec::new();
-    let mut joined = false;
-    for token in tokens.clone() {
-        match token {
-            TokenTree::Group(group) => found.extend(words(&group.stream())),
-            TokenTree::Punct(sign) => {
-                match found.last_mut() {
-                    Some(last) if joined => last.push(sign.as_char()),
-                    _ => found.push(sign.as_char().to_string()),
-                }
-                joined = sign.spacing() == proc_macro2::Spacing::Joint;
-                continue;
-            }
-            other => found.push(other.to_string()),
-        }
-        joined = false;
-    }
-    found
-}
-
 fn judges(tokens: &TokenStream) -> bool {
     let doubtful = |w: &String| w.contains("assert") || ["report", "<", ">", "<=", ">=", "ignore"].contains(&w.as_str());
     words(tokens).iter().any(|w| doubtful(w) || COMPARING.contains(&w.as_str()))
-}
-
-/// An expression without the brackets around it.
-fn bare(e: &Expr) -> &Expr {
-    match e {
-        Expr::Paren(inner) => bare(&inner.expr),
-        Expr::Group(inner) => bare(&inner.expr),
-        Expr::Reference(inner) => bare(&inner.expr),
-        _ => e,
-    }
-}
-
-fn literal(e: &Expr) -> Option<&Lit> {
-    match bare(e) {
-        Expr::Lit(e) => Some(&e.lit),
-        Expr::Unary(e) => literal(&e.expr),
-        Expr::Cast(e) => literal(&e.expr),
-        _ => None,
-    }
-}
-
-/// Whether an expression is made of written-out numbers alone.
-fn constant(e: &Expr) -> bool {
-    match bare(e) {
-        Expr::Binary(e) => constant(&e.left) && constant(&e.right),
-        Expr::Unary(e) => constant(&e.expr),
-        Expr::Cast(e) => constant(&e.expr),
-        Expr::Lit(e) => matches!(e.lit, Lit::Float(_) | Lit::Int(_) | Lit::Bool(_)),
-        Expr::Block(e) => matches!(&e.block.stmts[..], [syn::Stmt::Expr(inner, None)] if constant(inner)),
-        // `f64::from(3)` or `3_f64.sqrt()`.
-        Expr::Call(e) => !e.args.is_empty() && e.args.iter().all(constant),
-        Expr::MethodCall(e) => constant(&e.receiver) && e.args.iter().all(constant),
-        _ => false,
-    }
-}
-
-/// Whether a constant expression has a number with a decimal point in it, or one of that type.
-fn decimal(e: &Expr) -> bool {
-    match bare(e) {
-        Expr::Binary(e) => decimal(&e.left) || decimal(&e.right),
-        Expr::Unary(e) => decimal(&e.expr),
-        Expr::Cast(e) => matches!(&*e.ty, syn::Type::Path(t) if t.path.is_ident("f64") || t.path.is_ident("f32")) || decimal(&e.expr),
-        Expr::Lit(e) => matches!(&e.lit, Lit::Float(_)) || matches!(&e.lit, Lit::Int(n) if n.suffix().starts_with('f')),
-        _ => false,
-    }
 }
 
 #[cfg(test)]
@@ -381,7 +296,7 @@ mod tests {
 
     fn read(body: &str) -> Reports {
         let mut reports = Reports::default();
-        reports.add("t.rs", &format!("fn t() {{\n{body}\n}}"));
+        reports.add(&[("t.rs".into(), format!("fn t() {{\n{body}\n}}")), ("lib.rs".into(), "pub const MOST: f64 = 9.0;".into())]);
         reports
     }
 
@@ -413,6 +328,15 @@ mod tests {
             "let a = 0.0; let b = a; report(\"ABC-V1\", \"q\", b);",
             "const HALF: f64 = 0.5; let ok = e == HALF;",
             "let ok = e.eq(&0.5);",
+            "report(\"ABC-V1\", \"q\", e.min(probe::MOST));",
+            "let ok = e.total_cmp(&3.0).is_gt();",
+            "let ok = a.abs_diff_eq(&b, step);",
+            "let ok = relative_eq!(a, b, epsilon = step);",
+            "let ok = (e * 1000.0).round() == (f * 1000.0).round();",
+            "let v = measure().unwrap_or(0.0);",
+            "let v = measure().unwrap_or_else(|| 0.0);",
+            "let v = measure().unwrap_or_default();",
+            "let worst = all.iter().copied().fold(0.0, f64::max);",
             "let r = 0.0..1.0; let ok = r.contains(&e);",
             "let e = (\"// not a limit: no\", a < b);",
         ] {
@@ -423,7 +347,10 @@ mod tests {
     #[test]
     fn leaves_measuring_alone() {
         let reports = read(
-            "let worst = all.iter().copied().fold(0.0, f64::max);\n\
+            "let worst = conformance_register::largest(all); all.sort_by(f64::total_cmp);\n\
+             report(\"ABC-V1\", \"in one call\", drift(&Orbit::circular(400e3), 86_400.0));\n\
+             report(\"ABC-V1\", \"in a chain\", Tank::filled(0.9).drain_for(30.0).pressure());\n\
+             let known = names.get(0).copied().unwrap_or(\"none\").is_empty() || flag.unwrap_or(false);\n\
              let (mut most, start) = (0.0, 0.0); let e = 0.0; let e = f(e); report(\"ABC-V1\", \"most\", e.max(most));\n\
              macro_rules! m { ($a:expr) => { f($a) } }\n\
              while t < end { t += 1.0; } // not a limit: steers the run\n\
@@ -434,7 +361,7 @@ mod tests {
              conformance_register::report(\"ABC-V2\", \"count\", list.len() as f64);",
         );
         assert!(reports.problems.is_empty(), "{:?}", reports.problems);
-        assert_eq!(reports.calls.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["ABC-V1", "ABC-V1", "ABC-V2"]);
+        assert_eq!(reports.calls.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["ABC-V1", "ABC-V1", "ABC-V1", "ABC-V1", "ABC-V2"]);
         assert_eq!(keys("a.toml", "[[step]]\nat = 3\ntolerance = 2"), ["a.toml: the key tolerance is a limit, which belongs in the register"]);
     }
 }

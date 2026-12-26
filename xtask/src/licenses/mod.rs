@@ -139,7 +139,7 @@ fn matches(pattern: &str, path: &str) -> bool {
 fn faults(e: &Entry, all: &[Placed]) -> Vec<String> {
     let mut found = Vec::new();
     for (key, value) in [("id", &e.id), ("source", &e.source), ("license", &e.license), ("evidence", &e.evidence), ("notice", &e.notice)] {
-        if value.trim().is_empty() {
+        if ["", "todo", "tbd", "..."].contains(&value.trim().to_lowercase().as_str()) {
             found.push(format!("has no {key}"));
         }
     }
@@ -149,6 +149,9 @@ fn faults(e: &Entry, all: &[Placed]) -> Vec<String> {
         }
     }
     found.extend(terms::refused(&e.license, &e.class));
+    if e.class == "attribution" && e.notice.trim().to_lowercase() == "none" {
+        found.push("is of the class attribution, so its notice is the text to show".into());
+    }
     for (key, given) in [("territory", &e.territory), ("revenue_cap", &e.revenue_cap)] {
         if given.is_some() {
             found.push(format!("has a {key}. We only ship what we may sell everywhere and without a limit"));
@@ -183,11 +186,16 @@ fn changed(placed: &Placed) -> Result<Vec<String>, String> {
     if e.files.is_empty() && e.used_as != "tool" {
         found.push(format!("{name}: names no files, which only the entry of a tool may"));
     }
-    if placed.covers.is_empty() || e.class == "ours" && e.sha256.is_none() {
+    let blanket = |pattern: &&String| pattern.rsplit('/').next().is_some_and(|file| file.contains('*') && matches!(files::extension(file), "" | "*" | "**"));
+    found.extend(e.files.iter().filter(blanket).map(|p| format!("{name}: {p} takes in every kind of file. End it with one, such as *.toml")));
+    if placed.covers.is_empty() || e.class == "ours" && e.sha256.is_none() && all_text(&placed.covers)? {
         return Ok(found);
     }
     let now = fingerprint_of(placed)?;
     match &e.sha256 {
+        None if e.class == "ours" => {
+            found.push(format!("{name}: covers files that are not text, so that a picture from elsewhere can't pass as ours. Add sha256 = \"{now}\""))
+        }
         None => found.push(format!("{name}: has no sha256. It is {now}")),
         Some(then) if *then != now => {
             found.push(format!("{name}: {} changed since the entry was written. If the terms still hold, sha256 is now {now}", placed.covers.join(", ")));
@@ -195,6 +203,15 @@ fn changed(placed: &Placed) -> Result<Vec<String>, String> {
         Some(_) => {}
     }
     Ok(found)
+}
+
+fn all_text(paths: &[String]) -> Result<bool, String> {
+    for path in paths {
+        if String::from_utf8(fs::read(path).map_err(|e| format!("{path}: {e}"))?).is_err() {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 /// Of one file its SHA-256. Of several, that of the list of theirs.

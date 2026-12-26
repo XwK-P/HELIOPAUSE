@@ -4,8 +4,9 @@ use std::collections::BTreeMap;
 
 use crate::{files, ids};
 
+const FOLDER: &str = "docs";
 /// Headers of a first column that holds check ids.
-const FIRST: [&str; 4] = ["id", "case", "check", "target"];
+const FIRST: [&str; 6] = ["id", "case", "check", "check id", "test", "target"];
 /// Columns that say how it went and not what is wanted. They change with every run of a design script.
 const OUTCOMES: [&str; 4] = ["computed", "result", "status", "error"];
 const LIMITS: [&str; 3] = ["tolerance", "allowed", "limit"];
@@ -19,6 +20,10 @@ pub struct Defined {
     pub words: String,
     /// Its tolerance as written, if the table has a column for it.
     pub limit: String,
+    /// What else is wanted, without that column.
+    pub rest: String,
+    /// Every cell, also those that say how it went.
+    pub all: String,
 }
 
 /// One row of a table, by column name.
@@ -37,12 +42,14 @@ impl TableRow {
 #[derive(Default)]
 pub struct Documents {
     pub rows: Vec<TableRow>,
-    pub problems: Vec<String>,
+    problems: Vec<String>,
+    /// Ids that start a row under a header that doesn't say so, with the place.
+    strays: Vec<(String, String)>,
 }
 
 pub fn read() -> Result<Documents, String> {
     let mut all = Documents::default();
-    for path in files::below("docs").map_err(|e| format!("docs: {e}"))? {
+    for path in files::below(FOLDER).map_err(|e| format!("{FOLDER}: {e}"))? {
         if files::extension(&path) == "md" {
             all.add(&path, &files::read(&path)?);
         }
@@ -50,9 +57,21 @@ pub fn read() -> Result<Documents, String> {
     Ok(all)
 }
 
+/// The documents as they were at a commit.
+pub fn at(commit: &str) -> Result<Documents, String> {
+    let listing = files::git(&["ls-tree", "-r", "-z", "--name-only", commit, "--", FOLDER])?;
+    let paths: Vec<&str> = listing.split('\0').filter(|p| files::extension(p) == "md").collect();
+    let mut all = Documents::default();
+    for (path, text) in paths.iter().zip(files::at(commit, &paths)?) {
+        all.add(path, &text.unwrap_or_default());
+    }
+    Ok(all)
+}
+
 impl Documents {
     pub fn add(&mut self, path: &str, text: &str) {
         let mut header: Option<Vec<String>> = None;
+        let mut defines = false;
         let mut last = Vec::new();
         let mut above = "";
         for (number, line) in text.lines().enumerate() {
@@ -60,19 +79,25 @@ impl Documents {
             if !line.starts_with('|') {
                 header = None;
             } else if is_rule(line) {
-                header = Some(cells(above).iter().map(|c| c.to_lowercase()).collect())
-                    .filter(|h: &Vec<String>| h.first().is_some_and(|f| FIRST.contains(&f.as_str())));
+                let names: Vec<String> = cells(above).iter().map(|c| plain(c).to_lowercase()).collect();
+                defines = FIRST.contains(&names[0].as_str());
+                header = Some(names);
                 last.clear();
             } else if let Some(names) = &header {
                 let row = cells(line);
-                match ids::listed(&row[0]) {
+                let first = plain(&row[0]);
+                if !defines {
+                    self.strays.extend(ids::leading(&first).map(|id| (format!("{path}: line {}", number + 1), id.to_owned())));
+                    continue;
+                }
+                match ids::listed(&first) {
                     Some(Ok(ids)) => last = ids,
                     Some(Err(cell)) => {
                         self.problems.push(format!("{path}: line {}: these ids can't be read, write each in full: {cell}", number + 1));
                         last.clear();
                     }
                     // An empty first cell goes on with the check above it.
-                    None if !row[0].is_empty() => last.clear(),
+                    None if !first.is_empty() => last.clear(),
                     None => {}
                 }
                 if !last.is_empty() {
@@ -84,18 +109,33 @@ impl Documents {
         }
     }
 
+    /// Ids that can't be read, or that would be lost because of a table's form.
+    pub fn problems(&self) -> Vec<String> {
+        let defined = self.defined();
+        let lost = self.strays.iter().filter(|(_, id)| !defined.keys().any(|known| ids::means(id, known)));
+        let lost = lost.map(|(place, id)| {
+            format!("{place}: no table defines {id}. One that does has a first column named {}", FIRST.map(|f| format!("\"{f}\"")).join(", "))
+        });
+        self.problems.iter().cloned().chain(lost).collect()
+    }
+
     pub fn defined(&self) -> BTreeMap<String, Defined> {
         let mut found: BTreeMap<String, Defined> = BTreeMap::new();
         for row in &self.rows {
-            let outcome = |name: &str| OUTCOMES.iter().any(|o| name.contains(o)) && !is_limit(name);
-            let wanted: Vec<&str> = row.cells.iter().skip(1).filter(|(name, _)| !outcome(name)).map(|(name, cell)| only_limit(name, cell)).collect();
-            let limit = row.cells.iter().skip(1).filter(|(name, _)| is_limit(name)).map(|(name, cell)| only_limit(name, cell)).collect::<Vec<_>>().join(" ");
+            let outcome = |name: &str| OUTCOMES.iter().any(|o| name.contains(o)) && !is_limit(name) && !name.contains("expected");
+            let pick = |keep: &dyn Fn(&str) -> bool, between: &str| {
+                let kept = row.cells.iter().skip(1).filter(|(name, _)| keep(name)).map(|(name, cell)| only_limit(name, cell));
+                kept.collect::<Vec<_>>().join(between)
+            };
+            let limit = pick(&|name| is_limit(name), " ");
             for id in &row.ids {
                 let entry = found.entry(id.clone()).or_default();
                 if entry.place.is_empty() {
                     entry.place.clone_from(&row.place);
                 }
-                join(&mut entry.words, &wanted.join(" | "));
+                join(&mut entry.words, &pick(&|name| !outcome(name), " | "));
+                join(&mut entry.rest, &pick(&|name| !outcome(name) && !is_limit(name), " | "));
+                join(&mut entry.all, &row.cells.iter().skip(1).map(|(_, cell)| cell.as_str()).collect::<Vec<_>>().join(" | "));
                 if !limit.is_empty() && !entry.limit.split("; ").any(|l| l == limit) {
                     join(&mut entry.limit, &limit);
                 }
@@ -137,6 +177,26 @@ pub fn cells(line: &str) -> Vec<String> {
     hidden.split('|').map(|c| c.split_whitespace().collect::<Vec<_>>().join(" ").replace('\u{0}', "|")).collect()
 }
 
+/// A cell without its Markdown: `**ID**`, `<a id="x"></a>TST-01` and `[TST-01](#x)` say what a reader sees.
+pub fn plain(cell: &str) -> String {
+    let mut out = String::new();
+    let mut rest = cell;
+    while let Some(c) = rest.chars().next() {
+        let skip = match c {
+            '*' | '`' | '[' => 1,
+            '<' if rest[1..].starts_with(|c: char| c.is_ascii_alphabetic() || c == '/') => rest.find('>').map_or(1, |end| end + 1),
+            ']' if rest[1..].starts_with('(') => rest.find(')').map_or(1, |end| end + 1),
+            ']' => 1,
+            _ => {
+                out.push(c);
+                c.len_utf8()
+            }
+        };
+        rest = &rest[skip..];
+    }
+    out.trim().to_owned()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -164,6 +224,15 @@ mod tests {
         let b = &found["ABC-V1b"];
         assert_eq!((b.place.as_str(), b.words.as_str(), b.limit.as_str()), ("docs/a.md", "Speed | 5%; Height | depth | 10%", "5%; 10%"));
         assert_eq!(found["ABC-V1a"].words, "Speed | 5%; Height | depth | 10%; Again");
-        assert_eq!(documents.problems.len(), 1);
+        assert_eq!(documents.problems().len(), 1);
+    }
+
+    #[test]
+    fn an_id_is_found_or_missed_aloud() {
+        let mut documents = Documents::default();
+        documents.add("docs/a.md", "| **ID** | Check |\n|---|---|\n| <a id=\"x\"></a>ABC-01 | One |\n| [ABC-02](#y) | Two |");
+        documents.add("docs/b.md", "| Rule | Check |\n|---|---|\n| ABC-01 | Known |\n| XYZ-01 | Lost |\n| Plain | |");
+        assert_eq!(documents.defined().keys().collect::<Vec<_>>(), ["ABC-01", "ABC-02"]);
+        assert!(matches!(&documents.problems()[..], [one] if one.starts_with("docs/b.md: line 4: no table defines XYZ-01")));
     }
 }

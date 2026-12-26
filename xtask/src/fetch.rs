@@ -56,8 +56,11 @@ pub fn run(only: Option<&str>) -> bool {
         Ok((_, problems)) => return crate::report(&problems),
         Err(e) => return crate::report(&[e]),
     };
-    let wanted = all.iter().filter(|p| only.is_none_or(|top| Path::new(&p.list).starts_with(top)));
-    let failed = wanted.filter(|p| !fetch(p)).count();
+    let wanted: Vec<&Placed> = all.iter().filter(|p| only.is_none_or(|top| Path::new(&p.list).starts_with(top.trim_start_matches("./")))).collect();
+    if let Some(top) = only.filter(|_| wanted.is_empty()) {
+        return crate::report(&[format!("{top}: no fetch.toml here or below")]);
+    }
+    let failed = wanted.into_iter().filter(|p| !fetch(p)).count();
     failed == 0
 }
 
@@ -75,11 +78,15 @@ fn read() -> Result<(Vec<Placed>, Vec<String>), String> {
     let (mut all, mut problems) = (Vec::new(), Vec::new());
     for top in PLACES {
         let lists = files::below(top).map_err(|e| format!("{top}: {e}"))?;
-        for list in lists.into_iter().filter(|p| p.ends_with("/fetch.toml")) {
+        let (lists, others): (Vec<_>, Vec<_>) = lists.into_iter().partition(|p| p.ends_with("/fetch.toml"));
+        for list in lists {
             let read: List = toml::from_str(&files::read(&list)?).map_err(|e| format!("{list}: {e}"))?;
             problems.extend(read.file.iter().flat_map(|w| faults(w).into_iter().map(|f| format!("{list}: {}: {f}", w.name))));
             all.extend(read.file.into_iter().map(|wanted| Placed { list: list.clone(), wanted }));
         }
+        // Git ignores these folders, so nobody else would have the file.
+        let strays = others.iter().filter(|p| p.contains("/data/") && !p.ends_with(".part") && !all.iter().any(|a: &Placed| a.path() == **p));
+        problems.extend(strays.map(|p| format!("{p}: is in no fetch.toml. Add it there, or delete it")));
     }
     Ok((all, problems))
 }

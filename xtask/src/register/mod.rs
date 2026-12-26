@@ -16,13 +16,12 @@ const HINT: &str = "Run: cargo xtask register --write";
 /// Brings the two generated files in line with the documents.
 pub fn write() -> Result<(), String> {
     let documents = documents::read()?;
-    if !documents.problems.is_empty() {
-        return Err(documents.problems.join("\n"));
+    let problems = documents.problems();
+    if !problems.is_empty() {
+        return Err(problems.join("\n"));
     }
     let generated = simulation::generate(&documents, &simulation::read()?);
-    for row in &generated.unread {
-        eprintln!("not a row yet: {row}");
-    }
+    simulation::tell(&generated);
     let save = |path: &str, text: String| fs::write(path, text).map_err(|e| format!("{path}: {e}"));
     save(index::FILE, index::text(&documents.defined()))?;
     save(simulation::FILE, simulation::text(&generated.rows))
@@ -36,12 +35,12 @@ fn problems() -> Result<Vec<String>, String> {
     let documents = documents::read()?;
     let defined = documents.defined();
     let index = index::read()?;
-    let mut found = documents.problems.clone();
+    let mut found = documents.problems();
     found.extend(index::compare(&defined, &index));
     found.extend(simulation::compare(&documents, &simulation::read()?));
     let all = rows::read()?;
     found.extend(rows::problems(&all, &index, &defined));
     found.extend(mentions::problems(&index)?);
-    found.extend(history::problems()?);
+    found.extend(history::problems(defined)?);
     Ok(found)
 }

@@ -1,65 +1,74 @@
 //! No step back from `main` without a line in docs/decisions/checks.md.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use conformance_register::{Row, State};
 
-use super::index::{self, Index};
 use super::{FOLDER, rows};
+use crate::documents::{self, Defined};
 use crate::{files, ids, numbers};
 
 const DECISIONS: &str = "docs/decisions/checks.md";
 
-#[derive(Default)]
 struct Snapshot {
-    index: Index,
+    defined: BTreeMap<String, Defined>,
     rows: BTreeMap<(String, String), Row>,
     decisions: String,
 }
 
-pub fn problems() -> Result<Vec<String>, String> {
-    let (before, now) = (at(&files::base()?)?, now()?);
-    let told = |id: &str| {
-        let new = now.decisions.lines().filter(|line| line.starts_with('|') && !before.decisions.lines().any(|b| b == *line));
-        new.flat_map(ids::all).any(|named| ids::means(named, id))
-    };
-    let steps = steps_back(&before, &now);
-    Ok(steps.into_iter().filter(|(id, _)| !told(id)).map(|(id, what)| format!("{FOLDER}: {id}: {what}, and no new line in {DECISIONS} names it")).collect())
-}
-
-fn now() -> Result<Snapshot, String> {
+pub fn problems(defined: BTreeMap<String, Defined>) -> Result<Vec<String>, String> {
+    let commit = files::base()?;
+    let before = at(&commit).map_err(|e| format!("{e} (in {}, the commit of main this change grew from)", &commit[..8]))?;
     let rows = rows::read()?.into_iter().map(|p| p.row).collect();
-    Ok(snapshot(index::read()?, rows, files::read(DECISIONS).unwrap_or_default()))
+    let now = snapshot(defined, rows, files::read(DECISIONS).unwrap_or_default());
+    let told = decided(&before.decisions, &now.decisions);
+    let steps = steps_back(&before, &now).into_iter().filter(|(id, _)| !told.iter().any(|named| ids::means(named, id)));
+    Ok(steps.map(|(id, what)| format!("{FOLDER}: {id}: {what}, and no new line in {DECISIONS} is about it")).collect())
 }
 
 fn at(commit: &str) -> Result<Snapshot, String> {
     let listing = files::git(&["ls-tree", "-r", "-z", "--name-only", commit, "--", FOLDER])?;
-    let mut paths = vec![index::FILE, DECISIONS];
+    let mut paths = vec![DECISIONS];
     paths.extend(listing.split('\0').filter(|p| rows::holds_rows(p)));
     let mut texts = files::at(commit, &paths)?.into_iter().map(Option::unwrap_or_default);
-    let (index, decisions) = (texts.next().unwrap_or_default(), texts.next().unwrap_or_default());
+    let decisions = texts.next().unwrap_or_default();
     let mut all = Vec::new();
-    for (path, text) in paths[2..].iter().zip(texts) {
+    for (path, text) in paths[1..].iter().zip(texts) {
         all.extend(rows::parse(path, &text)?);
     }
-    Ok(snapshot(index::parse(&index)?, all.into_iter().map(|p| p.row).collect(), decisions))
+    Ok(snapshot(documents::at(commit)?.defined(), all.into_iter().map(|p| p.row).collect(), decisions))
 }
 
-fn snapshot(index: Index, rows: Vec<Row>, decisions: String) -> Snapshot {
-    Snapshot { index, rows: rows.into_iter().map(|r| ((r.id.clone(), r.quantity.clone()), r)).collect(), decisions }
+fn snapshot(defined: BTreeMap<String, Defined>, rows: Vec<Row>, decisions: String) -> Snapshot {
+    Snapshot { defined, rows: rows.into_iter().map(|r| ((r.id.clone(), r.quantity.clone()), r)).collect(), decisions }
+}
+
+/// The checks that new lines of the list are about. Only their second cell counts, not what the reasons mention.
+fn decided(before: &str, now: &str) -> BTreeSet<String> {
+    let lines = |text: &str| -> BTreeSet<(String, String)> {
+        let rows = text.lines().filter(|l| l.starts_with('|')).map(documents::cells);
+        rows.filter_map(|row| Some((row.first()?.clone(), documents::plain(row.get(1)?)))).collect()
+    };
+    let new = &lines(now) - &lines(before);
+    new.iter().flat_map(|(_, cell)| ids::listed(cell).and_then(Result::ok).unwrap_or_else(|| ids::all(cell).into_iter().map(str::to_owned).collect())).collect()
 }
 
 /// Id and what happened to it.
 fn steps_back(before: &Snapshot, now: &Snapshot) -> Vec<(String, String)> {
     let mut found = Vec::new();
-    for (id, old) in &before.index {
-        match now.index.get(id) {
-            None => found.push((id.clone(), "it was removed".into())),
-            Some(new) if !old.limit.is_empty() && old.limit != new.limit && !tightened(&old.limit, &new.limit) => {
-                found.push((id.clone(), format!("its limit went from \"{}\" to \"{}\"", old.limit, new.limit)));
+    for (id, old) in &before.defined {
+        let what = match now.defined.get(id) {
+            None => "it was removed".into(),
+            Some(new) if old.limit != new.limit && !old.limit.is_empty() && !tightened(&old.limit, &new.limit) => {
+                format!("its limit went from \"{}\" to \"{}\"", old.limit, new.limit)
             }
-            Some(_) => {}
-        }
+            Some(new) if sizes(&old.rest) != sizes(&new.rest) => {
+                let list = |all: Vec<f64>| all.iter().map(f64::to_string).collect::<Vec<_>>().join(", ");
+                format!("the numbers in its words went from {} to {}", list(sizes(&old.rest)), list(sizes(&new.rest)))
+            }
+            Some(_) => continue,
+        };
+        found.push((id.clone(), what));
     }
     for ((id, quantity), old) in &before.rows {
         let change = match now.rows.get(&(id.clone(), quantity.clone())) {
@@ -71,12 +80,32 @@ fn steps_back(before: &Snapshot, now: &Snapshot) -> Vec<(String, String)> {
     found
 }
 
-/// Whether two limits read the same but for numbers that got smaller. Any other change of words needs a person.
+/// The numbers in the words of a check, in order of size. Ids, links and numbers of sources such as `[17]` are left out.
+fn sizes(words: &str) -> Vec<f64> {
+    let mut kept = String::new();
+    for part in words.split_inclusive(']') {
+        let source = |inside: &str| inside.chars().all(|c| c.is_ascii_digit() || ", ]–-†".contains(c));
+        kept.push_str(part.rfind('[').filter(|open| source(&part[open + 1..])).map_or(part, |open| &part[..open]));
+    }
+    let mut kept = documents::plain(&kept);
+    for id in ids::all(&kept.clone()) {
+        kept = kept.replace(id, " ");
+    }
+    let mut found = numbers::all(&kept);
+    found.sort_by(f64::total_cmp);
+    found
+}
+
+/// Whether a limit got stricter beyond doubt: one number with its unit, smaller than before. Of anything longer, such as
+/// "1% after 100 days", only a person can tell.
 fn tightened(old: &str, new: &str) -> bool {
-    let shape = |text: &str| text.replace(|c: char| c.is_ascii_digit() || c == '.' || c == ',', "");
-    let floor = ["least", "above", "more", "over", "≥", ">"].iter().any(|w| old.to_lowercase().contains(w));
-    let (before, after) = (numbers::all(old), numbers::all(new));
-    !floor && shape(old) == shape(new) && before.len() == after.len() && before.iter().zip(&after).all(|(b, a)| (0.0..=*b).contains(a))
+    let alone = |text: &str| -> Option<(f64, String)> {
+        let text = ["±", "≤", "factor ", "within "].iter().find_map(|word| text.strip_prefix(word)).unwrap_or(text);
+        let (number, unit) = numbers::leading(text.trim())?;
+        let unit = unit.trim();
+        (!unit.contains(|c: char| c.is_whitespace() || c.is_ascii_digit())).then(|| (number, unit.to_owned()))
+    };
+    matches!((alone(old), alone(new)), (Some((before, unit)), Some((after, same))) if unit == same && (0.0..=before).contains(&after))
 }
 
 fn loosened(old: &Row, new: &Row) -> Option<String> {
@@ -115,7 +144,12 @@ mod tests {
         for (old, new, stricter) in [
             ("1 mm", "0.5 mm", true),
             ("factor 2", "factor 1.5", true),
-            ("5% on speed, 10 m", "5% on speed, 9 m", true),
+            ("6.5 × 10⁻⁶", "10⁻⁷", true),
+            ("±5%", "2%", true),
+            ("5% on speed, 10 m", "5% on speed, 9 m", false),
+            ("1% after 100 days", "1% after 1 days", false),
+            ("minimum 5", "minimum 1", false),
+            ("12 of 12", "1 of 1", false),
             ("1 mm", "2 mm", false),
             ("1 mm", "0.5 m", false),
             ("at least 5", "at least 4", false),
@@ -124,6 +158,19 @@ mod tests {
         ] {
             assert_eq!(tightened(old, new), stricter, "{old} to {new}");
         }
+    }
+
+    #[test]
+    fn numbers_in_words_are_compared_and_references_are_not() {
+        assert_eq!(sizes("At most 2 minutes ([08](08-platforms.md), SAV-09) [17, 3], three times"), [2.0, 3.0]);
+        assert_eq!(sizes("At most 20 minutes [18]"), [20.0]);
+    }
+
+    #[test]
+    fn a_line_is_about_the_check_in_its_second_cell() {
+        let before = "| Date | Check | What |\n|---|---|---|\n| 1 May | ABC-01 | Old |";
+        let now = format!("{before} reworded, and ABC-02\n| 2 May | ABC-V3a, b | Like ABC-04 |");
+        assert_eq!(decided(before, &now).iter().collect::<Vec<_>>(), ["ABC-V3a", "ABC-V3b"]);
     }
 
     #[test]

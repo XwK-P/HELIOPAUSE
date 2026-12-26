@@ -1,5 +1,5 @@
 //! Asks osv.dev, which carries the Rust project's own list, whether a library we use has a known vulnerability.
-//! It is sent the names and versions in Cargo.lock and nothing else.
+//! It is sent the names and versions of other people's libraries in Cargo.lock and nothing else.
 
 use std::collections::BTreeMap;
 use std::io::Write;
@@ -7,7 +7,7 @@ use std::process::{Command, Stdio};
 
 use serde_json::{Value, json};
 
-use crate::lock;
+use crate::{files, lock};
 
 pub const SERVICE: &str = "https://api.osv.dev";
 /// Advisories we have read and that can't touch us, with the reason. The technical director adds one.
@@ -18,7 +18,9 @@ pub fn check(service: &str) -> Vec<String> {
 }
 
 fn problems(service: &str) -> Result<Vec<String>, String> {
-    let libraries: Vec<lock::Package> = lock::read(&crate::files::read("Cargo.lock")?)?.into_iter().filter(|p| p.source.is_some()).collect();
+    let patched = patched()?;
+    let mut libraries = lock::read(&files::read("Cargo.lock")?)?;
+    libraries.retain(|p| p.source.is_some() || patched.contains(&p.name));
     if libraries.is_empty() {
         return Ok(Vec::new());
     }
@@ -46,6 +48,17 @@ fn problems(service: &str) -> Result<Vec<String>, String> {
             Some(why) => println!("note  {text} ({why})"),
             None => found.push(text),
         }
+    }
+    Ok(found)
+}
+
+/// Libraries we patched. Cargo.lock doesn't tell them from our own crates.
+fn patched() -> Result<Vec<String>, String> {
+    let manifests = files::below("third_party").map_err(|e| format!("third_party: {e}"))?;
+    let mut found = Vec::new();
+    for path in manifests.iter().filter(|p| p.ends_with("/Cargo.toml")) {
+        let table: toml::Table = toml::from_str(&files::read(path)?).map_err(|e| format!("{path}: {e}"))?;
+        found.extend(table.get("package").and_then(|p| p.get("name")).and_then(toml::Value::as_str).map(str::to_owned));
     }
     Ok(found)
 }

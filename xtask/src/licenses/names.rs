@@ -2,7 +2,7 @@
 //! Names that are also ordinary words or places in the sky, such as Mercury, Apollo or Electron, stand here only in a
 //! form that can't be mistaken.
 
-const NAMES: [&str; 77] = [
+const NAMES: [&str; 78] = [
     "NASA",
     "ESA",
     "JAXA",
@@ -80,19 +80,27 @@ const NAMES: [&str; 77] = [
     "Voyager 2",
     "RS-25",
     "RL10",
+    "RL 10",
 ];
 
-/// Real names that stand in a text as words of their own, in capitals or not.
+/// Real names that stand in a text as words of their own, whatever parts their words. Capitals make no difference, but a
+/// name of three letters counts only in capitals, because it can be a word in another language.
 pub fn found(text: &str) -> Vec<&'static str> {
+    let text = spaced(text);
     let lower = text.to_lowercase();
-    NAMES.iter().copied().filter(|name| word(&lower, &name.to_lowercase())).collect()
+    let there = |name: &str| if name.len() == 3 { word(&text, name) } else { word(&lower, &spaced(name).to_lowercase()) };
+    NAMES.iter().copied().filter(|name| there(name)).collect()
 }
 
-/// The same in the name of a file, where `_` and `-` part words.
+/// The same in the name of a file or a key, which is never in another language.
 pub fn in_path(path: &str) -> Vec<&'static str> {
-    let plain = |s: &str| s.to_lowercase().replace(|c: char| !c.is_alphanumeric(), " ");
-    let path = plain(path);
-    NAMES.iter().copied().filter(|name| word(&path, &plain(name))).collect()
+    found(&path.to_uppercase())
+}
+
+/// The text with everything between words made one space.
+fn spaced(text: &str) -> String {
+    let parts = text.split(|c: char| c.is_whitespace() || "-_/.‐‑–".contains(c)).filter(|p| !p.is_empty());
+    parts.collect::<Vec<_>>().join(" ")
 }
 
 fn word(text: &str, name: &str) -> bool {
@@ -110,6 +118,9 @@ mod tests {
     fn tells_a_real_name_from_a_word_that_holds_it() {
         assert_eq!(found("Built by spacex, not for Nasa."), ["NASA", "SpaceX"]);
         assert!(found("Nasal, Mesa, the planet Mercury, a long marching order, RS-250").is_empty());
+        assert_eq!(found("The Space\nShuttle, a Saturn-V and an RL-10"), ["Saturn V", "Space Shuttle", "RL 10"]);
+        assert!(found("Toda esa energía se pierde").is_empty());
+        assert_eq!(found("Launched by ESA."), ["ESA"]);
         assert_eq!(in_path("families/saturn_v/nasa.toml"), ["NASA", "Saturn V"]);
         assert!(in_path("bodies/saturn/view.toml").is_empty());
     }

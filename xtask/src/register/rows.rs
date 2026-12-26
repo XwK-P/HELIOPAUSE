@@ -53,7 +53,9 @@ pub fn problems(all: &[Placed], index: &Index, defined: &BTreeMap<String, Define
         if row.note.as_ref().is_none_or(|n| n.trim().is_empty())
             && let Some(d) = defined.get(&row.id)
         {
-            let missing = missing(row, &d.words);
+            let mut missing = missing(&row.limit_numbers(), &d.words);
+            // The error of a miss stands in a column that says how it went.
+            missing.extend(self::missing(row.error.as_slice(), &d.all));
             found.extend(missing.iter().map(|n| {
                 format!("{name}: {n} doesn't stand in the words of {} in {}. Correct it, or add a note that says where it comes from", row.id, d.place)
             }));
@@ -62,9 +64,9 @@ pub fn problems(all: &[Placed], index: &Index, defined: &BTreeMap<String, Define
     found
 }
 
-/// The numbers of a row's limit that its document doesn't name.
-fn missing(row: &Row, words: &str) -> Vec<f64> {
+/// Those of a row's numbers that its document doesn't name.
+fn missing(numbers: &[f64], words: &str) -> Vec<f64> {
     let there = numbers::all(words);
     let same = |a: f64, b: f64| (a - b).abs() <= 1e-9 * a.abs();
-    row.limit_numbers().into_iter().filter(|n| !there.iter().any(|t| same(*n, *t))).collect()
+    numbers.iter().copied().filter(|n| !there.iter().any(|t| same(*n, *t))).collect()
 }

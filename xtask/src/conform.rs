@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::process::Command;
 
-use conformance_register::{REPORTS, Venue, Verdict, judge};
+use conformance_register::{REPORTS, State, Venue, Verdict, judge};
 
 use crate::register::rows::{self, Placed};
 use crate::{files, limits};
@@ -29,8 +29,10 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
     if let Some(id) = only.iter().find(|id| !rows.iter().any(|p| p.row.id == **id)) {
         return Err(format!("{id} has no row in the register"));
     }
-    let (values, said) = measure(only)?;
+    let Measured { values, tested, said } = measure(only)?;
     let mut broken = 0;
+    let mut silent = 0;
+    let mut elsewhere = 0;
     let mut first = Vec::new();
     let mut not_yet = 0;
     for placed in &rows {
@@ -43,10 +45,17 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
                 println!("{}", line("pass", &format!("{text}. For the first time")));
                 first.push(placed);
             }
+            Verdict::NotYet(_) if of_row.is_empty() && row.state != State::Target => {
+                elsewhere += 1;
+                println!("{}", line("not here", "measured on another machine"));
+            }
             Verdict::NotYet(text) => {
                 not_yet += 1;
-                if !only.is_empty() || !of_row.is_empty() {
-                    println!("{}", line("not yet", &text));
+                // A test that ran and said nothing has failed on its way.
+                let mute = of_row.is_empty() && tested.contains(&row.id) && HERE.contains(&row.venue);
+                silent += usize::from(mute);
+                if !only.is_empty() || !of_row.is_empty() || mute {
+                    println!("{}", line("not yet", if mute { "its test ended without a report" } else { &text }));
                 }
             }
             Verdict::Broken(text) => {
@@ -62,8 +71,9 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
         broken += 1;
         println!("FAIL  {id}, {quantity}: reported, and has no row in the register");
     }
-    println!("rows: {}, {broken} broken, {not_yet} targets not met yet, {} passed for the first time", rows.len(), first.len());
-    if broken > 0 {
+    let first_passes = first.len();
+    println!("rows: {}, {broken} broken, {not_yet} targets not met yet, {first_passes} passed for the first time, {elsewhere} not measured here", rows.len());
+    if broken + silent > 0 || !only.is_empty() && not_yet > 0 {
         eprintln!("{said}");
     }
     if settle {
@@ -74,15 +84,24 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
     Ok(broken == 0)
 }
 
-type Values = BTreeMap<(String, String), Vec<f64>>;
+#[derive(Default)]
+struct Measured {
+    /// By id and quantity.
+    values: BTreeMap<(String, String), Vec<f64>>,
+    /// The ids that a test reports, or would if it came that far.
+    tested: BTreeSet<String>,
+    /// What the tests printed.
+    said: String,
+}
 
-/// Runs the test crates that report the wanted ids. Gives the values and what the tests printed.
-fn measure(only: &[&str]) -> Result<(Values, String), String> {
+/// Runs the test crates that report the wanted ids.
+fn measure(only: &[&str]) -> Result<Measured, String> {
     let calls = limits::reports()?.calls;
+    let mut found = Measured { tested: calls.iter().map(|c| c.id.clone()).collect(), ..Measured::default() };
     let wanted = calls.iter().filter(|c| only.is_empty() || only.contains(&c.id.as_str()));
     let crates: BTreeSet<String> = wanted.filter_map(|c| c.file.split('/').nth(1)).map(|folder| format!("conformance-{folder}")).collect();
     if crates.is_empty() {
-        return Ok((Values::new(), String::new()));
+        return Ok(found);
     }
     fs::create_dir_all(OUT).map_err(|e| format!("{OUT}: {e}"))?;
     let here = std::env::current_dir().map_err(|e| e.to_string())?;
@@ -100,11 +119,11 @@ fn measure(only: &[&str]) -> Result<(Values, String), String> {
     let mut tests = Command::new("cargo");
     tests.args(["test", "--locked", "--quiet", "--no-fail-fast"]).args(&packages).env(REPORTS, &reports);
     let ran = tests.env("XTASK", std::env::current_exe().map_err(|e| e.to_string())?).output().map_err(|e| format!("cargo: {e}"))?;
-    let mut values = Values::new();
     for r in conformance_register::read_reports(&files::read(&reports.to_string_lossy())?)? {
-        values.entry((r.id, r.quantity)).or_default().push(r.value.unwrap_or(f64::NAN));
+        found.values.entry((r.id, r.quantity)).or_default().push(r.value.unwrap_or(f64::NAN));
     }
-    Ok((values, format!("{}{}", String::from_utf8_lossy(&ran.stdout), String::from_utf8_lossy(&ran.stderr))))
+    found.said = format!("{}{}", String::from_utf8_lossy(&ran.stdout), String::from_utf8_lossy(&ran.stderr));
+    Ok(found)
 }
 
 fn set_passing(placed: &Placed) -> Result<(), String> {
