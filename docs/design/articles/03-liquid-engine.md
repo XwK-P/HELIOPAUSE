@@ -186,7 +186,7 @@ Three of them need a word that document 02 doesn't have:
 
 ## 3.6 Results the player can type
 
-The player may type the result in the first column. The Bench solves for the value beside it, rounds that to its step, and shows the result that comes out. Any of them can be held through later edits (BEN 2.4).
+The player may type the result in the first column. The Bench solves for the value beside it, rounds that to its step, and shows the result that comes out. Any of them can be held through later edits ([2.4](02-the-bench.md#24-asking-for-a-result)).
 
 | Type this | Solves | Written in a draft as |
 |---|---|---|
@@ -215,10 +215,10 @@ A design closes when every part of it can be made and the calculation has an ans
 **The nearest value that closes.** Below the reason stands the nearest value, of the number the player just changed, that gives an engine: "The nearest throat that works is 131.9 mm." That is for a throat of 80 mm with holes of 8 mm, and there the twelfth hole fits. One action takes it.
 
 - It is found by halving the distance between the value typed and the last value of this number that closed: in this sitting, or in the parent block. The answer is a whole step, and one step closer to the typed value doesn't close.
-- It is offered for numbers only. A choice, such as a second tank with oxygen, has no nearest value.
+- It is offered for the numbers of 3.3 and 4.3 only. A choice has no nearest value. For a result that was typed, the reason itself says where the range ends.
 - If the last good value doesn't close either, because something else has changed since, the Bench offers nothing and keeps the reason.
 
-A design past a limit is not one of these. It closes, it can be built, and it will teach something (BEN 2.5).
+A design past a limit is not one of these. It closes, it can be built, and it will teach something ([2.5](02-the-bench.md#25-four-answers)).
 
 ## 3.8 Controls
 
@@ -277,13 +277,13 @@ A setting that costs nothing to misuse would be a trap without a lesson. The del
 - **How well a sensor measures** is PRP-M18 and document 10, and isn't in the file.
 - **Bearing temperature is not offered,** because the simulation doesn't compute one. A bearing near its end shows in the vibration.
 - **A sensor can be fitted later,** to a unit that exists, for the same 8 hours ([1.4](01-articles.md#14-from-a-draft-to-a-unit)).
-- **Taking a sensor off costs nothing on the sheet and something in the Record.** The band of a figure nobody measures doesn't narrow, and a failure that only that sensor could see ends in "not known" (BEN 5.5).
+- **Taking a sensor off costs nothing on the sheet and something in the Record.** The band of a figure nobody measures doesn't narrow, and a failure that only that sensor could see ends in "unknown beyond this point" ([5.6](05-a-firing.md#56-every-way-to-break-it-and-what-is-left-to-read)).
 
 All channels work in `live` only, except the temperatures and `peroxide_level`, which also work in `coast` and `campaign`.
 
 ## 3.10 Work
 
-Hours of one person's labor at quality level C, which is a factor of 1 (FLR-M6). First figures. [1.9](01-articles.md#19-work) says how hours become days, and 5.8 gives the total of a firing.
+Hours of one person's labor at quality level C, which is a factor of 1 (FLR-M6). First figures. [1.9](01-articles.md#19-work) says how hours become days, and [5.7](05-a-firing.md#57-what-a-firing-costs) gives the total of a firing.
 
 ```toml
 [constants]
@@ -314,7 +314,7 @@ refit     = "= 60 h"                      # igniter, starting charge, seals
 
 For the supplied engine: chamber 874 h, nozzle 400 h, cooling 868 h, pumps 1,647 h, valves 536 h, assembly 568 h, together 4,893 h.
 
-The entries of `[work.build]` have the names of the subsystems, plus `assembly`, because a new block pays for new drawings and tools only where it changed (BEN 1.9).
+The entries of `[work.build]` have the names of the subsystems, plus `assembly`, because a new block pays for new drawings and tools only where it changed ([1.9](01-articles.md#19-work)).
 
 ## 3.11 What is drawn
 
@@ -331,7 +331,7 @@ The drawing on the Bench, the engine on the stand and the physics use one contou
 | `peroxide_tank` | pumps | A bottle, 1.25 × throat × √(chamber pressure / 16 bar) wide and 0.55 m × (chamber pressure / 16 bar) × (`peroxide_time` / 75 s) long | `al-2219` |
 | `lines` | valves | Two pipes of 0.35 × throat × √(chamber pressure / 16 bar), from the pumps to the injector and the ring, with the main valves on them, and a box of 0.30 × 0.20 × 0.15 m for the controller | `steel-304l` |
 
-- **These sizes are first figures and change no mass.** The dry mass is the calculated figure, and the shape only spreads it ([technical design 06](../../tech/06-content-and-assets.md), section 2). An artist may refine every part without `chamber_wall`, `bell_wall` and `exit_ring`, whose surfaces are the physics.
+- **These sizes are first figures and change no mass.** The dry mass is the calculated figure, and the shape only spreads it ([technical design 06](../../tech/06-content-and-assets.md), section 2). An artist may refine every part but `chamber_wall`, `bell_wall` and `exit_ring`, whose surfaces are the physics.
 - **A part uses only parameters that touch its subsystem.** This table does.
 - **The length of the chamber** is a calculated figure, which a shape can't name. Written out, with throat $D_t$, contraction ratio $c$ and characteristic length $L^{\ast}$, it is the cone plus the cylinder:
 

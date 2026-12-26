@@ -206,11 +206,11 @@ No lines. The sheet says "none on this stand".
 | `tone` | engine | Tone index | 0.40 | 0.317 ± 0.070 | 79 → 97% | steady | tone index | PRP-M10. There, 5% of engines go unstable in 150 s |
 | `separation` | engine | Hold on the nozzle wall | at least 1 | 3.20 ± 0.07 | 31 → 32% | steady | thrust | PRP-M3, at the lowest throttle |
 | `wall-strength` | engine | Coolant's push on the throat wall | what this wall holds | 16.9 ± 0.4 of 25.1 bar | 67 → 69% | steady | heat into the wall | `wall_load`, `wall_holds` |
-| `wear` | engine | Life used after this firing | 0.8 | 0.22 ± 0.20 | 27 → 52% | end | wear rate | PRP-M11: 0.2 for each start, 1/2,000 for each second at full thrust, plus what the unit has used |
+| `wear` | engine | Life used after this firing | 0.8 | 0.215 ± 0.20 | 27 → 52% | end | wear rate | PRP-M11: 0.2 for each start, 1/2,000 for each second at full thrust, plus what the unit has used |
 | `relief` | tank | Tank pressure | the relief pressure | 2.40 ± 0.12 of 2.9 and 2.20 ± 0.11 of 2.7 bar | 83 → 87 and 81 → 86% | whole run | tank pressure | `relief_pressure` |
 | `skin` | tank | Pressure on the skin, with the relief valve open | what the weaker of barrel and dome holds | 3.11 and 2.86 of 13.6 bar, counted | 23 and 21% | set | | `relief_pressure` plus the weight of the liquid; `burst_pressure` |
 | `outside-pressure` | tank | Lowest pressure against outside | `crush_pressure` below outside | +139 ± 12 and +119 ± 11 kPa, against −11.2 and −10.7 | 0% | whole run | tank pressure | STR-M2 |
-| `cycles` | tank | Fillings used after this one | `rated_cycles` | 7 of 6,600,000 and of 18,000,000, counted | 0% | end | | STR-M13 |
+| `cycles` | tank | Fillings used after this one | `rated_cycles` | 7 of 6,590,000 and of 18,100,000, counted | 0% | end | | STR-M13 |
 | `thrust-on-stand` | assembly | Thrust on the stand | what the Site takes | 93.8 ± 1.9 of 250 kN | 38% | steady | thrust | 5.3 |
 
 **What a line says when the player asks about its limit.** Plain wording. None of these names a chance (GDD 5.6).
@@ -240,7 +240,7 @@ No lines. The sheet says "none on this stand".
 - **Used** is value over limit for a limit from above, limit over value for a limit from below, and for `left` the share of the usable load that the run burns. For temperatures both are counted from 293 K. For `outside-pressure` it is 0 as long as the tank never falls below the outside air.
 - **The closest limit** is the line with the largest "used" by its center, among all lines with a limit but three: `chamber-pressure`, `pump-speed` and `relief`. Every sound design sits near those, because every start overshoots and every tank is filled close to its valve. A line that is past its limit always comes first, whichever it is.
 
-For the supplied plan the closest limit is `chug`: "The closest limit is chugging. Under 82% of its rated pressure this engine shakes." That is also the best first experiment, because chugging shakes the engine and doesn't destroy it.
+For the supplied plan the closest limit is `chug`: "The closest limit is chugging. Under 82% of its rated pressure this engine shakes." It is also the gentlest first experiment, because chugging shakes the engine and doesn't destroy it.
 
 ## 5.6 Every way to break it, and what is left to read
 
@@ -253,9 +253,9 @@ The loads were chosen to break the strongest unit and not only the average one. 
 | Do this | Line that says so | What happens | What the instruments show | Chain, from the cause | Of 20 |
 |---|---|---|---|---|---|
 | **Throttle 0.70** | `chug` 0.82 against 0.70 | F04. Thrust swings by 10%, and valves and lines wear ten times as fast. The engine survives | The lowest and highest values of `chamber_pc`, `oxygen_manifold` and `fuel_manifold` part by 10%, `vibration` gains a tone at 214 Hz | command 32, limit crossed 3 (injector pressure drop) | 20 |
-| **Run 75 s with the supplied load** | `oxygen.left` −396 kg, `alcohol.left` −304 kg | Both tanks are dry after 59 s. The flame goes out, the turbine keeps its gas and loses its load, and passes 1.2 times rated speed in about 0.1 s. F03 | `level` at its lowest, `chamber_pc` and both flows fall, `pump_speed` jumps | planning decision 44 (the duration), runs out 8, limit crossed 3 (speed), part fails 4 | 20 |
+| **Run 70 s with the supplied load** | `oxygen.left` −269 kg, `alcohol.left` −206 kg | Both tanks are dry after 59 s. The flame goes out, the turbine keeps its gas and loses its load, and passes 1.2 times rated speed in about 0.1 s. F03 | `level` at its lowest, `chamber_pc` and both flows fall, `pump_speed` jumps | planning decision 44 (the duration), runs out 8, limit crossed 3 (speed), part fails 4 | 20 |
 | **Load 800 kg of alcohol, run 45 s** | `alcohol.left` −118 kg | The same after 39 s, with the alcohol first. The wall doesn't burn through, because the flame goes out with its coolant | The same, for one tank | planning decision 44 (the load), then the same | 20 |
-| **Igniter 0.12 s late** | `chamber-pressure` 38.4 of 19.2 bar | F07. The spike of 2.4 times rated pressure bursts the chamber, rated for 1.8. No warning | `chamber_pc` spikes at the start, `oxygen_valve` and `fuel_valve` show the order of events | command 32, engine starts with a spike 1, part fails 4, explosion 9 | 20 |
+| **Igniter 0.12 s late** | `chamber-pressure` 38.5 of 19.2 bar | F07. The spike of 2.4 times rated pressure bursts the chamber, rated for 1.8. No warning | `chamber_pc` spikes at the start, `oxygen_valve` and `fuel_valve` show the order of events | command 32, engine starts with a spike 1, part fails 4, explosion 9 | 20 |
 | **Oxygen tank at 1.05 bar** | `oxygen-suction` 0.56 | The pump draws bubbles from the start, loses pressure and wears. In some units the margin falls under 0.4, and the pump races (F03) | `oxygen.gas_pressure` low, `oxygen_inlet` under its limit, `oxygen_pump_outlet` and thrust sag | command 32, limit crossed 3 (inlet pressure), and 4 if it races | 19 for event 3 |
 
 **With a switch during the count or the run.** The sheet shows these only if the Procedure throws the switch. By hand, nothing warns.
@@ -369,8 +369,8 @@ The campaign document owns the first session. This document has to make these mo
 |---|---|
 | Minute 4, the first firing | The defaults of 5.4 fire without a field to fill in, and nothing is past a limit |
 | Straight after, the Bench opens | It shows the article that just fired, with the bands that just narrowed marked, and the closest limit named |
-| The second firing, "find where it breaks" | The head of the sheet points at chugging. One dragged value, the throttle, takes it past its limit. The engine shakes and lives, and the trace names the cause |
-| The third firing, the first explained failure | The player who asks for a longer run finds `oxygen.left` and `alcohol.left` past their limits at 60 s and more. The tanks run dry, the turbine races, and the Why trace runs from the planned duration to the broken pump, complete with the supplied sensors. The late igniter does the same with a bang |
+| The second firing, "find where it breaks": the first explained failure | One value of the plan is freed, and the player makes the Call on when the engine will fail (CAM 2.5). The surest is `duration`. At 70 s the sheet says that both tanks run dry, the Lines show when, and 20 of 20 engines break about 59 s after ignition. The Why trace runs from the planned duration to the broken pump, complete with the supplied sensors. The late igniter does the same in a second, with a bang |
+| Or a gentler one | The head of the sheet names chugging. The throttle at 0.70 takes it past its limit. The engine shakes and lives, and the trace names the cause |
 | The first change to a design | One dragged dimension changes the thrust, the sheet and the days at once |
 
-The days between these firings pass at warp, so three firings fit into the quarter of an hour (GDD 8.4). Every row of the first table in 5.6 is one or two values away. A repair of 2 days is the price of the third, and 19 days that of the bang.
+The days between these firings pass at warp, so both fit into the quarter of an hour (GDD 8.4). Every row of the first table in 5.6 is one or two values away. The dry tanks cost an engine and 2 days of repair, and the bang costs all three units and 19 days.

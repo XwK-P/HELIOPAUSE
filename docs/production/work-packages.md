@@ -321,8 +321,8 @@ Packages in one row can run at the same time. A row can start before the row abo
 | 1 | [stand/inputs](#standinputs), [stand/interfaces](#standinterfaces) |
 | 2 | [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests), [stand/session-kit](#standsession-kit) |
 | 3 | [stand/runtime](#standruntime), [stand/engine](#standengine), [stand/structure](#standstructure), [stand/air](#standair), [stand/failures](#standfailures), [stand/procedures](#standprocedures), [stand/content](#standcontent), [stand/sound](#standsound) |
-| 4 | [stand/calendar](#standcalendar), [stand/saves](#standsaves), [stand/shapes](#standshapes) |
-| 5 | [stand/wiring](#standwiring), [stand/design](#standdesign), [stand/picture](#standpicture), [stand/console](#standconsole) |
+| 4 | [stand/calendar](#standcalendar), [stand/saves](#standsaves), [stand/shapes](#standshapes), [stand/design](#standdesign) |
+| 5 | [stand/wiring](#standwiring), [stand/picture](#standpicture), [stand/console](#standconsole) |
 | 6 | [stand/bands](#standbands), [stand/why](#standwhy), [stand/bench](#standbench), [stand/why-view](#standwhy-view) |
 | 7 | [stand/game](#standgame) |
 | 8 | [stand/nightly](#standnightly), [stand/headless](#standheadless) |
@@ -431,6 +431,7 @@ Typed definitions, the text files, and the engine, tank and stand families, each
 - builder, content, size M
 - Starts after: [stand/interfaces](#standinterfaces), [ground/doc-bench](#grounddoc-bench), [stand/tests](#standtests)
 - Owns: `crates/helio-content`, `crates/helio-content-load`, `crates/helio-data`, `packs/base/families/engine`, `packs/base/families/tank`, `packs/base/sites/stand`, `packs/base/materials`
+- Must turn to passing: BEN-04
 - Delivers: Family: liquid engine, Family: tank and structure, Site: test stand
 
 <a id="standsound"></a>**Make the engine heard** (`stand/sound`)
@@ -449,6 +450,7 @@ The stand's workforce time and the calendar it moves, so that repeating a firing
 - builder, core, size S
 - Starts after: [stand/runtime](#standruntime), [ground/doc-bench](#grounddoc-bench), [stand/tests](#standtests)
 - Owns: `crates/helio-world-agency`
+- Must turn to passing: BEN-27
 - Delivers: Workforce
 
 <a id="standsaves"></a>**Save and rewind a campaign** (`stand/saves`)
@@ -467,7 +469,16 @@ Geometry of one engine, tank and stand from the same files as the physics, and t
 - builder, content, size L
 - Starts after: [stand/content](#standcontent), [stand/tests](#standtests)
 - Owns: `crates/helio-shape`
-- Must turn to passing: CON-01 to 04, CON-07, ART-31, ART-34
+- Must turn to passing: CON-01 to 04, CON-07, ART-31, ART-34, BEN-21
+
+<a id="standdesign"></a>**Work out what a design is worth** (`stand/design`)
+
+The calculation behind the Bench: sizes the walls, solves the throat for a thrust the player types, and gives the figures, the Margin Sheet and the hours of work of an engine and a tank, or the reasons when no engine closes (docs/tech/06, section 7.3).
+
+- builder, core, size M
+- Starts after: [stand/engine](#standengine), [stand/structure](#standstructure), [stand/content](#standcontent), [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests)
+- Owns: `crates/helio-design`
+- Must turn to passing: CON-24, BEN-01 to 03, BEN-05 to 07, BEN-09, BEN-17, BEN-24
 
 <a id="standwiring"></a>**Connect the Stand's physics** (`stand/wiring`)
 
@@ -476,16 +487,7 @@ Every physics crate of the Stand called in the right order by the scheduler, and
 - builder, core, size M
 - Starts after: [stand/runtime](#standruntime), [stand/engine](#standengine), [stand/structure](#standstructure), [stand/air](#standair), [stand/failures](#standfailures), [stand/calendar](#standcalendar), [stand/procedures](#standprocedures), [stand/content](#standcontent), [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests)
 - Owns: `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: CON-11, CON-23
-
-<a id="standdesign"></a>**Work out what a design is worth** (`stand/design`)
-
-The calculation behind the Bench: sizes the walls, solves the throat for a thrust the player types, and gives the figures, the Margin Sheet and the hours of work of an engine and a tank, or the reasons when no engine closes (docs/tech/06, section 7.3).
-
-- builder, core, size M
-- Starts after: [stand/engine](#standengine), [stand/structure](#standstructure), [stand/content](#standcontent), [stand/shapes](#standshapes), [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests)
-- Owns: `crates/helio-design`
-- Must turn to passing: CON-24
+- Must turn to passing: CON-11, CON-23, BEN-20
 
 <a id="standpicture"></a>**Draw the Stand near final quality** (`stand/picture`)
 
@@ -513,6 +515,7 @@ What the agency believes: starting widths, learning from a firing, rehearsal run
 - builder, core, size L
 - Starts after: [stand/wiring](#standwiring), [stand/design](#standdesign), [stand/inputs](#standinputs), [ground/doc-record](#grounddoc-record), [stand/tests](#standtests)
 - Owns: `crates/helio-belief`, `crates/helio-design`
+- Must turn to passing: BEN-12 to 15, BEN-25
 - Builds models: PRE-M1 to M8
 - Delivers: The Line on every instrument, The Call
 
@@ -523,6 +526,7 @@ The event log, the walk back to the true cause, and the Last Good Moment, found 
 - builder, core, size M
 - Starts after: [stand/wiring](#standwiring), [ground/doc-record](#grounddoc-record), [stand/tests](#standtests)
 - Owns: `crates/helio-belief-why`
+- Must turn to passing: BEN-18, BEN-19
 - Builds models: PRE-M10 to M12
 - Delivers: The Why trace and the Last Good Moment
 
@@ -533,6 +537,7 @@ Change the engine and tank, see what it does to the prediction at once, and see 
 - builder, interface, size M
 - Starts after: [stand/content](#standcontent), [stand/design](#standdesign), [ground/doc-bench](#grounddoc-bench), [ground/look-and-sound](#groundlook-and-sound), [stand/tests](#standtests), [stand/console](#standconsole)
 - Owns: `crates/helio-ui-bench`
+- Must turn to passing: BEN-23
 - Delivers: The Bench
 
 <a id="standwhy-view"></a>**Show the Why trace** (`stand/why-view`)
@@ -551,7 +556,7 @@ The playable program: start, fire, read, change, fire again. Joins bands, the Wh
 - builder, integration, size L
 - Starts after: [stand/wiring](#standwiring), [stand/bands](#standbands), [stand/why](#standwhy), [stand/saves](#standsaves), [stand/picture](#standpicture), [stand/sound](#standsound), [stand/console](#standconsole), [stand/design](#standdesign), [stand/bench](#standbench), [stand/why-view](#standwhy-view), [stand/tests](#standtests)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: ARC-04 to 07, REN-01, REN-10, REN-17, SAV-23, SAV-24, SAV-27, SAV-28, PRC-03, PRC-06, PLT-02, SAV-02, SAV-08, CON-25
+- Must turn to passing: ARC-04 to 07, REN-01, REN-10, REN-17, SAV-23, SAV-24, SAV-27, SAV-28, PRC-03, PRC-06, PLT-02, SAV-02, SAV-08, CON-25, BEN-08, BEN-10, BEN-11, BEN-16, BEN-22, BEN-26, BEN-28, BEN-29
 
 <a id="standnightly"></a>**Build for Mac and Windows every night** (`stand/nightly`)
 

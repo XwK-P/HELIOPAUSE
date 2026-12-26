@@ -68,16 +68,16 @@ The supplied oxygen tank with one value changed.
 
 | Change | Holds, kg | Barrel and dome skin, mm | Dry mass, kg | Bursts at, bar | Crushed at, kPa below outside | Rated cycles | Boil-off, g/s | Work, h |
 |---|---|---|---|---|---|---|---|---|
-| **Supplied** | 1,723 | 1.6, 1.6 | 66.9 | 13.6 | 11.2 | 6,600,000 | 69.6 | 949 |
-| Barrel 1.62 m | 2,249 | 1.6, 1.6 | 81.0 | 13.6 | 7.7 | 5,300,000 | 86.8 | 1,053 |
-| Diameter 1.50 m, barrel 0.18 m | 1,735 | 1.6, 1.6 | 63.9 | 10.3 | 43.8 | 730,000 | 65.9 | 927 |
-| Relief at 5 bar | 1,723 | 1.6, 1.6 | 66.9 | 13.6 | 11.2 | 26,000 | 69.6 | 949 |
-| Relief at 12 bar | 1,723 | 2.2, 1.6 | 78.8 | 18.4 | 24.8 | 820 | 69.6 | 949 |
+| **Supplied** | 1,723 | 1.6, 1.6 | 66.9 | 13.6 | 11.2 | 6,590,000 | 69.6 | 949 |
+| Barrel 1.62 m | 2,249 | 1.6, 1.6 | 81.0 | 13.6 | 7.7 | 5,340,000 | 86.8 | 1,053 |
+| Diameter 1.50 m, barrel 0.18 m | 1,735 | 1.6, 1.6 | 63.9 | 10.3 | 43.8 | 733,000 | 65.9 | 927 |
+| Relief at 5 bar | 1,723 | 1.6, 1.6 | 66.9 | 13.6 | 11.2 | 25,700 | 69.6 | 949 |
+| Relief at 12 bar | 1,723 | 2.2, 1.6 | 78.8 | 18.4 | 24.8 | 822 | 69.6 | 949 |
 | Barrel skin 3.0 mm | 1,723 | 3.0, 1.6 | 94.6 | 18.9 | 53.9 | over 10⁸ | 69.6 | 949 |
-| `steel-304l` | 1,723 | 0.9, 0.7 | 108.1 | 9.4 | 7.1 | 1,300,000 | 69.6 | 826 |
-| `foam` | 1,723 | 1.6, 1.6 | 74.7 | 13.6 | 11.2 | 6,600,000 | 5.2 | 1,054 |
-| Outlet 70 mm | 1,723 | 1.6, 1.6 | 63.9 | 13.6 | 11.2 | 6,600,000 | 69.6 | 937 |
-| Outlet 150 mm | 1,723 | 1.6, 1.6 | 71.9 | 13.6 | 11.2 | 6,600,000 | 69.6 | 969 |
+| `steel-304l` | 1,723 | 0.9, 0.7 | 108.1 | 9.4 | 7.1 | 1,280,000 | 69.6 | 826 |
+| `foam` | 1,723 | 1.6, 1.6 | 74.7 | 13.6 | 11.2 | 6,590,000 | 5.2 | 1,054 |
+| Outlet 70 mm | 1,723 | 1.6, 1.6 | 63.9 | 13.6 | 11.2 | 6,590,000 | 69.6 | 937 |
+| Outlet 150 mm | 1,723 | 1.6, 1.6 | 71.9 | 13.6 | 11.2 | 6,590,000 | 69.6 | 969 |
 
 "Bursts at" is the weaker of barrel and domes, as an absolute pressure outside which stands one atmosphere. It is the rated strength at room temperature, which 99 of 100 sound tanks exceed. The average one holds 1.09 times as much, 14.8 bar for the supplied tank. Liquid oxygen makes this metal about a quarter stronger still (STR-M1). The sheet doesn't count on that, because a tank is also filled with gas while it is warm.
 
@@ -93,7 +93,7 @@ The supplied oxygen tank with one value changed.
 | `skin_needed` | mm | Barrel skin that the pressure needs | STR-M2 | 0.55 | 0.51 |
 | `burst_pressure` | bar | Bursts at, the weaker of barrel and domes | STR-M2 | 13.6 | 13.6 |
 | `crush_pressure` | kPa | Crushed at, below the outside pressure | STR-M2 | 11.2 | 10.7 |
-| `rated_cycles` | | Fillings to relief pressure in its rated life | STR-M13 | 6,600,000 | 18,000,000 |
+| `rated_cycles` | | Fillings to relief pressure in its rated life | STR-M13 | 6,590,000 | 18,100,000 |
 | `boil_off` | g/s | Boil-off, full and vented | PRP-M22 bare, 10 g/s for each m². With foam, its conductivity (document 06): 0.74 g/s for each m² | 70 | 0 |
 | `sensor_count` | | Sensors fitted | 4.8 | 4 | 4 |
 

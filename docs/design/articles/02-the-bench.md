@@ -48,7 +48,7 @@ Every edit is one step of the same chain.
 
 **When a design is past a limit,** the Lines must still say something, because this is the screen of every attempt to find where it breaks. On the Bench the runs fly with parts that can't break (PRE-M4). The traces go on past the moment at which the first limit is crossed, in faint ink, and at that moment stands the name of the line. So the player reads two things: when it gets there, and what would follow if it held.
 
-**When a figure has no band.** A line for which nobody has described the uncertainty shows its value with "no prediction band yet" (PRE-M2). In this half no line of 5.5 is without one. A figure that is only counted, such as the hours, never has one.
+**When a figure has no band.** A line for which nobody has described the uncertainty shows its value with "no prediction band yet" (PRE-M2). In this half that is `boil-off` alone (5.5). A line or figure that is only counted, such as the hours, has no band and says nothing about it.
 
 **When hardware surprises are off** (GDD 8.1), units don't differ from their design. The bands then hold only the weather, the loading and the wear, and the Bench says "hardware surprises are off" once, at the head of the sheet.
 
@@ -151,5 +151,5 @@ The answers come from a few functions, and the core charges with the same ones. 
 | Which values move this line? | One of its own, called when the player picks a line | 2.5 |
 | Which subsystems differ between two blocks? | One of its own | 1.4, 1.5 |
 | What do drawings and tools cost, given the blocks that exist? | One of its own | 1.9 |
-| How many days are these hours on this Site? | One of its own | 1.9, 5.8 |
+| How many days are these hours on this Site? | One of its own | 1.9, 5.7 |
 | How wide is the band, and what would this test teach? | The prediction | 2.2, 2.6, and simulation document 15 |

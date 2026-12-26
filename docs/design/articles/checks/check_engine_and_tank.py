@@ -430,9 +430,9 @@ T_EDITS = (('Barrel 1.62 m', dict(barrel_length=1.62)), ('Diameter 1.50 m, barre
 
 def print_tanks():
     print('| Change | Holds, kg | Barrel and dome skin, mm | Dry mass, kg | Bursts at, bar | Crushed at, kPa below outside | Rated cycles | Boil-off, g/s | Work, h |'); print('|'+'---|'*9)
-    two = lambda x: f"{float(f'{x:.2g}'):,.0f}"
+    three = lambda x: f"{float(f'{x:.3g}'):,.0f}"
     for n, kw in (('**Supplied**', {}),)+T_EDITS:
-        t = tank(OXTANK, **kw); print(f"| {n} | {t.capacity:,.0f} | {1e3*t.tb:.1f}, {1e3*t.td:.1f} | {t.mass:.1f} | {t.burst/1e5:.1f} | {t.crush/1e3:.1f} | {two(t.cycles)} | {1e3*t.boil:.1f} | {sum(t.work.values()):,.0f} |")
+        t = tank(OXTANK, **kw); print(f"| {n} | {t.capacity:,.0f} | {1e3*t.tb:.1f}, {1e3*t.td:.1f} | {t.mass:.1f} | {t.burst/1e5:.1f} | {t.crush/1e3:.1f} | {three(t.cycles)} | {1e3*t.boil:.1f} | {sum(t.work.values()):,.0f} |")
 
 
 def main():
@@ -470,8 +470,10 @@ def main():
     y = [stand(e, a, b, reg=(1.05e5, 2.2e5))[0]['at'](t) for t in range(0, 31)]; print('  oxygen tank at 1.05 bar: suction margin '+', '.join(f"{t} s {y[t]:.3f}" for t in (0, 10, 20, 30)), '; one standard deviation', round(float(np.hypot(.02*1.05e5, 9e3*.7)/(e.need[0]-OX['pv'])), 3))
     lag70 = .6e-3*(16*.70/70)**-.5; nd, fr = P.chug_need(1.0*P.chamber(FUEL, OXID, 1.3, 16., 4., 1.1e5, 'HC', .975, film=.10, tab=TAB)['cs']/e.RT/lag70); print(f"  throttle 0.70: needs a drop of {nd:.3f}, has {.25*.70:.3f}, chugs at {fr/lag70:.0f} Hz")
     print('  gas supply of the alcohol tank shut at ignition:', {k: (round(v[0], 1), round(float(v[1]), 2)) for k, v in starved(e, b).items()})
-    print('  75 s with the supplied load: left', round(1560-stand(e, a, b)[0]['left']-75*e.ox), 'and', round(1200-stand(e, a, b)[1]['left']-75*e.fu), 'kg')
     print('  feed valve shut: the line holds', round(pi/4*.01*3*1141, 1), 'kg of oxygen,', round(pi/4*.01*3*1141/e.ox, 2), 's')
+    print('  plans of BEN 5.6, lines past their limits:')
+    for n_, kw in (('throttle 0.70', {}), ('70 s', dict(duration=70.)), ('800 kg of alcohol, 45 s', dict(duration=45., load=(1560., 800.))), ('igniter 0.12 s late', dict(igniter_delay=.12)), ('oxygen tank at 1.05 bar', dict(reg=(1.05e5, 2.2e5)))):
+        print(f"    {n_}: "+(f"chug {e.chug:.3f} of 0.70" if not kw else ', '.join(f"{q} {v:.4g} of {l:.4g} {u}" for q, v, l, u, f in sheet(e, a, b, **kw) if f and (f > 1.0001 or f < 0))))
     D = lambda n: .215*n; F1 = lambda n: 1-np.exp(np.log(.99)*D(n)**4); print('  worn bearing, share of units gone by firing: '+', '.join(f"{n} {100*F1(n):.0f}%" for n in (4, 8, 13, 14, 20)))
     print('  dry with the supplied load after', [round(x['dry'], 1) for x in stand(e, a, b)], 's; with 800 kg of alcohol', round(stand(e, a, b, load=(1560., 800.))[1]['dry'], 1), 's, short by', round(800-stand(e, a, b)[1]['left']-45*e.fu), 'kg at 45 s')
     print('belief'); belief()

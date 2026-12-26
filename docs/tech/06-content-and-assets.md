@@ -168,8 +168,8 @@ Content files are TOML 1.0, except Procedures, which use the language in 05 and 
 |---|---|---|---|
 | Family | Parameter ranges, shape, joints, channels, work, detail rules, acceptance ([7.1](#71-family-files)) | Us, modders | Stand |
 | Block | A family id and a value for every parameter ([7.2](#72-drafts-and-blocks)) | The Bench | Stand |
-| Vehicle | Parts, each a named block or another vehicle, and joints between their attachment points. Its hash covers the hashes of its parts and is its own block, the one a certification names (05, section 11), so changing any part starts a new block of everything that contains it | The Bench | Stand |
-| Site | Position, and parameters that set its fixed works, throughput, starting stores, queue and workforce. A fixed work, such as the structure of a stand or the tower of a pad, has a type written like a family, but it is part of the Site and not an Article (game design 2.3): no block, Heritage or Margin Sheet. Its number only keys its test bias (simulation document 15, PRE-M1) | Us; the Manifest, when the player founds or expands a Site | Stand; the Manifest at the first public build |
+| Vehicle | Parts, each a named block or another vehicle, and joints between their attachment points ([7.2](#72-drafts-and-blocks)). Its hash covers the hashes of its parts and is its own block, the one a certification names (05, section 11), so changing any part starts a new block of everything that contains it | The Bench | Stand |
+| Site | Position, and parameters that set its fixed works, throughput, starting stores, queue and workforce. A fixed work, such as the structure of a stand or the tower of a pad, has a type written like a family, but it is part of the Site and not an Article (game design 2.3): no block, Heritage or Margin Sheet. Its number only keys its test bias (simulation document 15, PRE-M1) ([7.2](#72-drafts-and-blocks)) | Us; the Manifest, when the player founds or expands a Site | Stand; the Manifest at the first public build |
 | Console overlay | Player edits by instrument id | The Bench | Stand |
 | Materials, text pack, scenario, manifest | | Us | Stand |
 | Body | Ephemeris id, rotation model, ordered terrain list, atmosphere, detail level (close or distant), whether it is landable, and a mask of the areas no mission has mapped. GM and radii are never retyped: the file names an entry in `reference/constants.md`. | Us | Seat |
@@ -244,11 +244,23 @@ The example is shortened. The file the tests use has every parameter the schema 
 | `sensors` | How many may be fitted. The number chosen is a value of the block. It touches no subsystem, so a block that differs only in its sensors keeps all its Heritage |
 | `needs_power` | `false` for an instrument that works without power, such as a mechanical gauge. `true` is the default. Such an instrument is read where it hangs. It is on no Console, and a Procedure that names it doesn't pass its check |
 | `states`, `default` | For a switch: the names of its states, such as `["shut", "open"]`, and the one it starts in |
-| `min`, `max`, `step`, `default` | For a setting. The ends may be expressions. `step` is one click of the control. The simulation takes any value between the ends and refuses others |
+| `min`, `max`, `step`, `default` | For a setting. The ends and the default may be expressions. The default is rounded to its step and has to lie between the ends. `step` is one click of the control. The simulation takes any value between the ends and refuses others |
+
+Every kind of measured channel has one dimension, frozen with its name:
+
+| Kind | Dimension |
+|---|---|
+| `measure.pressure` | pressure, absolute |
+| `measure.temperature` | temperature |
+| `measure.flow` | mass per time |
+| `measure.rotation` | angle per time |
+| `measure.vibration` | acceleration, root mean square |
+| `measure.force` | force |
+| `measure.level`, `measure.position`, `measure.strain` | a plain number |
 
 How well a sensor measures, and what several of them do together, belongs to the simulation documents and is not in the file.
 
-**Work.** `[work.build]`, `[work.mount]`, `[work.firing]` and `[work.turnaround]` say what a design costs in hours of labor, entry by entry. `[work.mount]` is charged when a part goes onto the stand, `[work.firing]` before every firing. An expression here may also name calculated figures, such as `dry_mass`, and in `[work.firing]` figures of the plan, such as `loaded_mass`. Until there is a plan, the Bench shows a firing with full tanks. Calculated figures are the calculation's own numbers, never the agency's estimate and never the truth. Otherwise a test would change the price of a design, and a price could give away a hidden flaw.
+**Work.** `[work.build]`, `[work.mount]`, `[work.firing]` and `[work.turnaround]` say what a design costs in hours of labor, entry by entry. `[work.mount]` is charged when a part goes onto the stand, `[work.firing]` before every firing. An expression here may also name calculated figures, such as `dry_mass`, and in `[work.firing]` and `[work.turnaround]` figures of the plan, such as `loaded_mass`, from a closed list of the schema. In `[work.build]` and `[work.mount]` it never names one. Until there is a plan, the Bench shows a firing with full tanks. Calculated figures are the calculation's own numbers, never the agency's estimate and never the truth. Otherwise a test would change the price of a design, and a price could give away a hidden flaw.
 
 **A family may list technologies,** such as radioisotope generators in the power family. Each has an id and its own `status`, and a Study can open it on its own. A block that uses one names it, shows its label and meets the acceptance rule for that status.
 
@@ -286,7 +298,60 @@ throat_diameter = "thrust = 230 kN"
 - **The Commit carries the whole block** and never points to a draft, which could be edited later.
 - **Hidden truth never depends on a design's name, number or `[solve]`.** It is drawn from the campaign seed and the design's own numbers and choices, by the rules of simulation documents [10](../simulation/10-failures-and-reliability.md) (FLR-M5) and [15](../simulation/15-prediction-and-explanation.md) (PRE-M1). What those rules don't name, such as the number of sensors, redraws nothing.
 - **Rehearsing a draft in the Simulator does not make it a block.**
-- **A vehicle has drafts too.** Its draft lists its parts by name, and each is a draft or a block. It has a `[solve]` of its own for the pairs that join two parts, such as `tank.length = "engine.burn_time = 30 s"`, which the vehicle's schema lists. The Commit turns the parts into blocks first and then the vehicle.
+- **A block in a pack has an `id`,** such as `base.stand-engine`, which doesn't count in its hash. A scenario lists by id the blocks that the agency starts with, and that order gives them their numbers.
+- **A vehicle has drafts too.** Its draft lists its parts by name, and each is a draft or a block. It has a `[solve]` of its own for the pairs that join two parts, such as `oxygen.barrel_length = "oxygen.burn_time = 90 s"`, which the vehicle's schema lists. The Commit turns the parts into blocks first and then the vehicle.
+
+```toml
+schema = "vehicle/1"
+id     = "base.stand-article"
+
+[parts]                        # in a pack the id of a block, in a draft also a table with a whole draft, in the campaign file a hash
+engine  = "base.stand-engine"
+oxygen  = "base.stand-oxygen-tank"
+alcohol = "base.stand-alcohol-tank"
+
+[[joints]]
+from = "oxygen.outlet"
+to   = "engine.oxygen_inlet"
+
+[[joints]]
+from = "alcohol.outlet"
+to   = "engine.fuel_inlet"
+```
+
+**A vehicle names no Site.** Every attachment point has a kind (section 2). When an article is mounted, a fixed work of the Site takes each of its free points with a free point of its own of the same kind, the parts in alphabetical order. If one is missing, the article doesn't fit there.
+
+**A Site file** gives a position, and for each fixed work its type, its places and its values. The type is written like a family, with a shape, channels and values with ranges. Beside them stand the stores, the crews and the jobs. A job names its crew, the job it follows (`after`), its hours and its shortest time. A crew is a number of people and the hours of each in a day.
+
+```toml
+schema = "site/1"
+id     = "base.stand"
+
+[position]
+body      = "base.earth"
+latitude  = "30 deg"
+longitude = "-90 deg"
+height    = "0 m"
+
+[works.stand]
+type   = "base.test-stand"
+places = 1
+
+[works.stand.values]
+thrust = "250 kN"              # and the others that the type lists
+
+[stores]
+nitrogen = { holds = "300 kg", refilled = "0.5 d" }
+
+[crews]
+stand = { people = 20, each = "8 h" }
+
+[jobs.check_out]
+crew     = "stand"
+after    = "mount"
+hours    = "60 h"
+shortest = "1 d"
+```
 
 ### 7.3 The design calculation
 
@@ -301,9 +366,11 @@ fn settle(content: &Content, draft: &Draft) -> Result<Values, Vec<Reason>>;
 fn design(content: &Content, values: &Values, firing: Option<&Firing>, known: &Known) -> Design;
 ```
 
-- **`settle` works in a fixed order.** First the pairs, such as thrust and throat diameter, each after those whose results it uses. The player types either one of a pair, and may hold a result, such as a thrust, through later edits. Then the walls, each after everything it carries. A pair may not depend on a sized wall. In a vehicle, walls are sized for the loads of the whole. A part that is already a block never changes. A sized number is rounded up to its `step`, a solved one to the nearest. A sized number below its range takes the low end. One above it, and a solved number outside its range, is a reason. The Bench shows the thrust that comes out, not the one typed, and every margin is judged with the rounded numbers.
-- **`known` is what the agency knows,** which the bands need. The truth is never an argument.
+- **`settle` works in a fixed order.** First the pairs, such as thrust and throat diameter. The player types either one of a pair, and may hold a result, such as a thrust, through later edits. Then the walls, each after everything it carries. A pair may not depend on a sized wall. In a vehicle, walls are sized for the loads of the whole. A part that is already a block never changes. A sized number is rounded up to its `step`, a solved one to the nearest. A sized number below its range takes the low end. One above it, and a solved number outside its range, is a reason. The Bench shows the thrust that comes out, not the one typed, and every margin is judged with the rounded numbers.
+- **Pairs that depend on each other** are solved in the schema's order, round after round, until no value moves by more than a hundredth of its step, in at most 20 rounds. Only then is each rounded, once. The rounds start from the defaults and not from what is on the screen, so the same draft gives the same values however the player got there. On the way a value stays inside its range. One that ends at an end of it and misses its result is `out-of-range`. If one still moves after 20 rounds, the reason is `results-do-not-agree`. The hardest case known, three held results of an engine, takes 11 rounds ([design of Articles, 3.6](../design/articles/03-liquid-engine.md#36-results-the-player-can-type)).
+- **`known` is what the agency knows,** which the bands need, and nothing else. The truth is never an argument.
 - **A firing is a plan and a Site.** `settle` never sees one, so the same draft gives the same values on every stand. A block is built without one, and what a unit costs to build depends on its values alone.
+- **Five more pure functions in `helio-design`** answer what the Bench asks besides: the nearest value that closes, the values that move a line of the sheet, the subsystems that differ between two blocks, the hours for drawings and tools given the built blocks, and hours into days for a Site. The first two need many calls of `design`, run when the player asks and not at every edit, and are outside the 5 ms below. The core charges with the same functions, so what is shown is what is charged.
 - **The core calls `design` again when the player Commits,** and works with its own answer, not with the one on the screen. It refuses a value outside its range or off its step, and a design that has no solution. A negative margin refuses nothing, because building a bad engine is the player's right.
 - **The interface never calls physics.** `helio-driver` runs the functions on a worker thread, and the result reaches the Bench as a part of `helio-view`.
 - **New runs of a firing are a separate background job** on a rehearsal copy, stopped and started again at every edit ([02](02-simulation-runtime.md), section 15).
