@@ -81,7 +81,8 @@ fn index() -> Result<String, String> {
     let html = put(&page("index.html")?, "<link rel=\"stylesheet\" href=\"style.css\">", &format!("<style>\n{style}</style>"))?;
     let html = put(&html, "<script type=\"module\" src=\"main.js\"></script>", &format!("<script type=\"module\">\n{script}</script>"))?;
     let licenses = [license("B612-OFL.txt")?, license("Barlow-OFL.txt")?].join("\n\n");
-    Ok(format!("{html}<!--\nThe fonts in this page, cut down to the letters it needs:\n\n{licenses}\n-->\n"))
+    let film = read(&root().join("LICENSES/MIT-minimal-agx.txt"))?;
+    Ok(format!("{html}<!--\nThe fonts in this page, cut down to the letters it needs:\n\n{licenses}\n\nWhat the film curve was shaped after:\n\n{film}-->\n"))
 }
 
 /// Exactly one `what` becomes `with`.
@@ -164,6 +165,7 @@ mod tests {
         let html = index().unwrap();
         assert!(html.starts_with("<!DOCTYPE html>"));
         assert!(html.contains("class Speaker") && html.contains("function listen") && html.contains("SIL OPEN FONT LICENSE"));
+        assert!(html.contains("Benjamin Wrensch"));
         assert!(!html.contains("src=\"") && !html.contains("./controls.js") && !html.contains("\nexport "));
     }
 }

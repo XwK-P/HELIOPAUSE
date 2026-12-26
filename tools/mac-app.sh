@@ -23,7 +23,7 @@ app=target/HELIOPAUSE.app
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/licenses"
 cp target/play/heliopause "$app/Contents/MacOS/heliopause"
-cp crates/helio-ui/fonts/*-OFL.txt "$app/Contents/Resources/licenses/"
+cp LICENSE LICENSES/MIT-minimal-agx.txt crates/helio-ui/fonts/*-OFL.txt "$app/Contents/Resources/licenses/"
 
 # The icon in every size that macOS asks for.
 sizes=$(mktemp -d)/heliopause.iconset

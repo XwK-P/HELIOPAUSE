@@ -381,7 +381,7 @@ The floor ships with release 1, and every Console the generator can make must me
 | High contrast | White on black or black on white, patterns kept, lines thickened | IFC-05 |
 | Full remapping | Every action, every device | IFC-09 |
 | One-handed options | No chords, guards in two steps, the Copilot on other axes | IFC-09 |
-| Reduced flash | A last pass over the picture of the scene (technical design 03). The interface lies over it and has no large flashes of its own | The renderer's own check |
+| Reduced flash | A last pass over the finished picture, interface included (technical design 03) | The renderer's own check |
 | Reduced motion | The Pull-Back as a fade. No instrument moves except to show a change | IFC-10 |
 | Captions on every callout | The caption line is part of the frame, on by default and never more than one action away | IFC-10, AUD-11 |
 

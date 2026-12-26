@@ -10,8 +10,10 @@ const VEIL: f32 = 0.10;
 // Weights of the gray that bright color fades toward.
 const PALE: vec3f = vec3f(0.25, 0.40, 0.35);
 
-// Our own film: an S-shaped curve on the logarithm of light, after a fifth of the color is taken out and before it
-// is put back. So a hot source goes white in the middle and keeps its color at the edge. Tuned by judgment.
+// Our film: an S-shaped curve on the logarithm of light, after a fifth of the color is taken out and before it
+// is put back. So a hot source goes white in the middle and keeps its color at the edge. Its shape and its 1.4 of
+// color come from AgX, a look by Troy Sobotka, in the short form that Benjamin Wrensch gave it
+// (LICENSES/MIT-minimal-agx.txt). The rest is tuned by judgment.
 fn film(color: vec3f) -> vec3f {
     let x = pow(max(mix(color, vec3f(dot(color, PALE)), 0.2), vec3f(0.0)), vec3f(0.757));
     var c = clamp(1.067 * pow(x / (x + 0.404), vec3f(1.155)) - 0.0128, vec3f(0.0), vec3f(1.0));
