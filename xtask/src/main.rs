@@ -13,6 +13,11 @@ cargo xtask verify --fast   the checks that take seconds
 cargo xtask deps            only the table of who may depend on whom";
 
 fn main() -> ExitCode {
+    // Every check reads the whole repository, wherever it was started from.
+    if let Err(e) = std::env::set_current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/..")) {
+        eprintln!("the repository has moved since xtask was built: {e}");
+        return ExitCode::from(2);
+    }
     let words: Vec<String> = std::env::args().skip(1).collect();
     let passed = match words.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["verify"] => verify::run(false),
