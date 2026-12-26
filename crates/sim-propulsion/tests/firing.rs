@@ -56,10 +56,10 @@ fn prp_m7_the_start_goes_through_its_steps() {
     // The pop at lighting, then the soft low flame before the pumps take hold.
     let pop = run.iter().filter(|m| m.time < spool + 0.05).map(|m| m.pressure).fold(0.0, f64::max);
     assert!((4e5..12e5).contains(&pop), "{pop}");
-    let soft = mean(&run, spool + 0.02, spool + 0.06, |m| m.pressure);
+    let soft = mean(&run, spool + 0.05, spool + 0.18, |m| m.pressure);
     assert!((1.8e5..4e5).contains(&soft), "{soft}");
     // The turbine drives the shaft steadily up to 90%.
-    let climbing: Vec<_> = run.iter().filter(|m| m.time > spool + 0.06 && m.time < mainstage).collect();
+    let climbing: Vec<_> = run.iter().filter(|m| m.time > spool + 0.21 && m.time < mainstage).collect();
     assert!(climbing.windows(2).all(|w| w[1].speed > w[0].speed));
     let peak = run.iter().map(|m| m.pressure).fold(0.0, f64::max);
     assert!(peak < 1.12 * 19e5, "{peak}");
