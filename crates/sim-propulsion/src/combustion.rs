@@ -56,12 +56,7 @@ pub(crate) fn cubic(x: f64, range: [f64; 2], nodes: usize) -> (usize, [f64; 4]) 
     let u = (clamp(x, range[0], range[1]) - range[0]) / (range[1] - range[0]) * (nodes - 1) as f64;
     let i = clamp(floor(u), 1.0, nodes as f64 - 3.0);
     let t = u - i;
-    let w = [
-        -t * (t - 1.0) * (t - 2.0) / 6.0,
-        (t + 1.0) * (t - 1.0) * (t - 2.0) / 2.0,
-        -(t + 1.0) * t * (t - 2.0) / 2.0,
-        (t + 1.0) * t * (t - 1.0) / 6.0,
-    ];
+    let w = [-t * (t - 1.0) * (t - 2.0) / 6.0, (t + 1.0) * (t - 1.0) * (t - 2.0) / 2.0, -(t + 1.0) * t * (t - 2.0) / 2.0, (t + 1.0) * t * (t - 1.0) / 6.0];
     (i as usize - 1, w)
 }
 

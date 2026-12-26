@@ -15,7 +15,7 @@ fn stamp(at: i64, seq: u64, cmd: Command) -> Stamped {
     Stamped { at: ms(at), source: PLAYER, seq, cmd }
 }
 
-/// Arm at 1 s, fire at 6 s, so the main valves open at 16 s.
+/// Arm at 1 s, fire at 6 s, so the ignition command comes at 16 s.
 fn firing(seconds: f64) -> Runner {
     let mut r = Runner::new(World::night_stand(1));
     r.apply(stamp(1000, 0, Command::Arm { seconds })).unwrap();
@@ -125,7 +125,6 @@ fn a_command_in_the_wrong_state_is_refused_with_a_reason() {
         (1100, Command::Shutdown, Some(Refusal::NothingToStop)),
         (2000, Command::Arm { seconds: 4.0 }, None),
         (2100, Command::Arm { seconds: 4.0 }, Some(Refusal::AlreadyArmed)),
-        (2200, Command::Fire, Some(Refusal::TanksNotPressurized)),
         (9000, Command::Fire, None),
         (9100, Command::Fire, Some(Refusal::CountRunning)),
         (9200, Command::SetDeluge(false), Some(Refusal::DelugeNeeded)),
@@ -157,21 +156,28 @@ fn the_buttons_tell_what_a_command_would_do() {
 }
 
 #[test]
-fn the_sequence_runs_in_order_and_ends_ready_for_another_test() {
+fn the_sequence_runs_in_order() {
     let mut r = firing(14.0);
     r.advance(ms(50_000));
     let at = |kind| time_of(&r, kind).unwrap_or_else(|| panic!("{kind:?} never happened"));
     assert_eq!(at(EventKind::CountStarted), 6.0);
-    assert_eq!(at(EventKind::DelugeOn), 8.0);
-    assert_eq!(at(EventKind::IgniterLit), 15.5);
-    assert_eq!(at(EventKind::MainValvesOpen), 16.0);
-    assert!((16.2..16.5).contains(&at(EventKind::ChamberLit)));
-    assert!((16.8..17.5).contains(&at(EventKind::Mainstage)));
+    assert_eq!(at(EventKind::DelugeOn), 11.0);
+    assert_eq!(at(EventKind::TanksPressurized), 13.0);
+    assert_eq!(at(EventKind::IgniterLit), 16.0);
+    assert_eq!(at(EventKind::MainValvesOpen), 16.3);
+    assert_eq!(at(EventKind::ChamberLit), 16.31);
+    assert!((17.02..17.12).contains(&at(EventKind::Mainstage)));
     assert_eq!(at(EventKind::Cutoff(command::CutoffCause::PlannedDuration)), 30.0);
-    assert!((30.5..31.0).contains(&at(EventKind::ValvesClosed)));
-    assert_eq!(at(EventKind::PurgeStarted), 33.0);
-    assert_eq!(at(EventKind::DelugeOff), 38.0);
+    assert!((33.19..33.22).contains(&at(EventKind::ValvesClosed)));
+    assert_eq!(at(EventKind::PurgeStarted), 36.5);
+    assert_eq!(at(EventKind::DelugeOff), 40.0);
     assert!((42.0..45.0).contains(&at(EventKind::StandSafe)));
+}
+
+#[test]
+fn the_loop_calls_the_test_and_the_stand_ends_safe() {
+    let mut r = firing(14.0);
+    r.advance(ms(50_000));
     let view = r.publish().view;
     assert_eq!((view.step, view.tests, view.clock), (Step::Safe, 1, Some(14.0)));
     assert_eq!(view.buttons.arm, Ok(()));
@@ -191,6 +197,31 @@ fn the_sequence_runs_in_order_and_ends_ready_for_another_test() {
 }
 
 #[test]
+fn the_vent_smokes_until_the_tanks_are_pressurized_3_s_before_zero() {
+    // The second count follows a long run, so the tanks hold much more gas that has to be brought up to pressure.
+    let mut r = firing(30.0);
+    r.apply(stamp(60_000, 2, Command::Arm { seconds: 2.0 })).unwrap();
+    r.apply(stamp(61_000, 3, Command::Fire)).unwrap();
+    for zero in [16_000, 71_000] {
+        let mut vapor = 0.0;
+        for t in (zero - 9_000..zero - 3_000).step_by(10) {
+            r.advance(ms(t));
+            vapor += 0.01 * r.publish().seen.stand.tank_vent;
+        }
+        assert!((0.25..0.35).contains(&vapor), "{vapor} kg");
+        for t in (zero - 2_990..=zero).step_by(10) {
+            r.advance(ms(t));
+            assert_eq!(r.publish().seen.stand.tank_vent, 0.0, "{} ms before zero", zero - t);
+        }
+        let view = r.publish().view;
+        for channel in [Channel::OxygenTankPressure, Channel::AlcoholTankPressure] {
+            let tank = view.reading(channel).unwrap();
+            assert!((tank.value / tank.rated.unwrap() - 1.0).abs() < 0.03, "{tank:?}");
+        }
+    }
+}
+
+#[test]
 fn what_is_seen_follows_the_test() {
     let mut r = firing(6.0);
     let mut soft = false;
@@ -205,12 +236,12 @@ fn what_is_seen_follows_the_test() {
         assert!(plume.separation_radius <= plume.exit_radius && plume.exit_mach < 3.0);
         assert_eq!(stand.beacon, p.view.step != Step::Safe);
         if e.phase == EnginePhase::Mainstage {
-            assert!(stand.deluge_flow > 190.0 && plume.separation_radius == plume.exit_radius);
+            assert!(stand.deluge_flow == 180.0 && plume.separation_radius == plume.exit_radius);
             assert_eq!(e.lazy_flow, 0.0);
         }
-        soft |= e.phase == EnginePhase::Spool && e.turbine_exhaust == 0.0 && plume.separation_radius < 0.8 * plume.exit_radius;
+        soft |= e.phase == EnginePhase::Spool && plume.soot_fraction > 5e-5 && plume.separation_radius < 0.8 * plume.exit_radius;
     }
-    assert!(soft, "a soft flame before the turbine starts");
+    assert!(soft, "a soft, sooty flame before the nozzle fills");
 }
 
 #[test]
@@ -272,9 +303,8 @@ fn the_rated_exhaust_is_what_steady_running_settles_to() {
         assert!((plume.exit_mach / rated.exit_mach - 1.0).abs() < 0.01);
         assert!((plume.exit_temperature / rated.exit_temperature - 1.0).abs() < 0.02);
     }
-    // One built engine runs within a few percent of its rated point (PRP-M18).
     for (got, wanted) in [(pressure, rated.exit_pressure), (flow, rated.mass_flow), (thrust, rated.thrust)] {
-        assert!((got / wanted - 1.0).abs() < 0.03, "{got}, rated {wanted}");
+        assert!((got / wanted - 1.0).abs() < 0.005, "{got}, rated {wanted}");
     }
     assert_eq!(rated, r.rated_exhaust());
 }

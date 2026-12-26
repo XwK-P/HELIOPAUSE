@@ -6,7 +6,7 @@ use helio_math::{chance, max};
 use helio_seen::{EngineFx, EnginePhase, Seen, SiteAir, StandFx};
 use helio_view::{Buttons, Step, Valve, ValveId, View};
 use helio_world::{Stage, Stand, World};
-use sim_propulsion::{ALCOHOL, Engine, OXYGEN, Phase};
+use sim_propulsion::{Engine, OXYGEN, Phase};
 
 use crate::sequence::{may_arm, may_fire, may_shut_down, orders, since};
 use crate::{callouts, instruments};
@@ -48,11 +48,12 @@ pub fn view(world: &World, engine: &Engine) -> View {
 fn valves(world: &World) -> Vec<Valve> {
     let stand = &world.stand;
     let engine = &stand.engine;
+    let [oxygen, alcohol] = engine.main_valves();
     let yes = |open: bool| if open { 1.0 } else { 0.0 };
     [
-        (ValveId::MainOxygen, engine.valves[OXYGEN]),
-        (ValveId::MainAlcohol, engine.valves[ALCOHOL]),
-        (ValveId::Peroxide, engine.turbine_valve),
+        (ValveId::MainOxygen, oxygen),
+        (ValveId::MainAlcohol, alcohol),
+        (ValveId::Peroxide, engine.turbine_valve()),
         (ValveId::OxygenBleed, yes(engine.bleed_flow > 0.0)),
         (ValveId::OxygenVent, yes(stand.tanks[OXYGEN].vent_open)),
         (ValveId::Purge, yes(orders(world).engine.purge)),
@@ -80,8 +81,8 @@ pub fn seen(world: &World, engine: &Engine) -> Seen {
     let outside = world.site.pressure;
     let fx = EngineFx {
         phase: shown_phase(s.phase),
-        chamber: engine.chamber_share(s, outside),
-        chamber_pressure: s.pressure(),
+        chamber: s.chamber_share(),
+        chamber_pressure: engine.pressure(s, outside),
         shaft_speed: s.speed(),
         igniter: s.igniter,
         chill_flow: s.bleed_flow,

@@ -13,27 +13,29 @@ const SUCTION: f64 = 25_000.0 / 2733.0;
 /// Vapor pressure of oxygen at 90.2 K and of 75% alcohol at 285 K, Pa.
 const VAPOR_PRESSURE: [f64; 2] = [101_325.0, 4_500.0];
 
-/// Flow through one pump and its line. `share` is the head left by cavitation.
-/// The document's quadratic, with chamber pressure kept as a state of its own.
-pub(crate) fn flow(energy: f64, inlet: f64, chamber: f64, rise: f64, resistance: f64, open: f64, share: f64) -> f64 {
+/// Rated pressure rise of the pumps.
+pub(crate) const RISE: f64 = 1.6;
+/// Rated pressure at the pump inlets.
+pub(crate) const INLET: f64 = 0.03;
+/// What lines, valve and injector take at rated flow.
+pub(crate) const RESISTANCE: f64 = RISE - 1.0 + INLET;
+
+/// Flow through the engine, which is also its chamber pressure, both over rated. `head` is the share of the
+/// pumps' head that cavitation leaves.
+pub(crate) fn flow(energy: f64, inlet: f64, resistance: f64, open: f64, head: f64) -> f64 {
     if open < 0.001 {
         return 0.0;
     }
-    let push = inlet + share * 1.25 * rise * energy - chamber;
-    sqrt(max(push, 0.0) / (resistance / (open * open) + 0.25 * rise))
+    let a = resistance / (open * open) + 0.25 * RISE;
+    let push = max(0.0, head * 1.25 * RISE * energy + inlet);
+    (sqrt(1.0 + 4.0 * a * push) - 1.0) / (2.0 * a)
 }
 
-/// Power one pump takes, over its rated power.
+/// Power the pumps take, over their rated power.
 pub(crate) fn load(energy: f64, flow: f64) -> f64 {
     let z = flow / sqrt(max(energy, 1e-6));
     let efficiency = min(1.0, max(0.3, 2.0 * z - z * z));
     flow * (1.25 * energy - 0.25 * flow * flow) / efficiency
-}
-
-/// Power that shut-in liquid takes from a pump with next to no flow. PRP-M7 leaves it out, and the shaft
-/// would then coast for a minute after cutoff. A quarter of rated at rated speed (unconfirmed).
-pub(crate) fn churning(energy: f64, flow: f64) -> f64 {
-    0.25 * energy * sqrt(energy) * max(0.0, 1.0 - flow / FLAME_OUT)
 }
 
 /// Turbine power over rated, without the starting charge.
@@ -59,19 +61,6 @@ pub(crate) fn suction_share(i: usize, inlet: f64, speed: f64, flow: f64) -> f64 
 mod tests {
     use super::*;
 
-    /// Rated pump rise and inlet pressure of the check script.
-    const RISE: f64 = 1.6;
-    const INLET: f64 = 0.03;
-
-    /// The document's engine: one flow, and a chamber that fills at once.
-    fn flow_with_full_chamber(energy: f64, valve: f64, inlet: f64) -> f64 {
-        if valve <= 0.001 {
-            return 0.0;
-        }
-        let a = (RISE - 1.0 + INLET) / (valve * valve) + 0.25 * RISE;
-        (-1.0 + sqrt(1.0 + 4.0 * a * (1.25 * RISE * energy + inlet))) / (2.0 * a)
-    }
-
     struct Run {
         to_ninety: f64,
         end: f64,
@@ -84,14 +73,14 @@ mod tests {
         let mut out = Run { to_ninety: f64::INFINITY, end: 0.0, impulse: 0.0 };
         let rate = |t: f64, e: f64| {
             let (main, turbine) = valves(t);
-            let m = flow_with_full_chamber(e, main, inlet);
+            let m = flow(e, inlet, RESISTANCE, main, 1.0);
             let start = if t < 1.0 { starter } else { 0.0 };
             energy_rate(e, turbine_power(turbine, m) + start, load(e, m), 0.35)
         };
         let steps = libm_round(12.0 / dt);
         for i in 0..=steps {
             let t = i as f64 * dt;
-            out.end = flow_with_full_chamber(energy, valves(t).0, inlet);
+            out.end = flow(energy, inlet, RESISTANCE, valves(t).0, 1.0);
             if out.end >= 0.9 && out.to_ninety.is_infinite() {
                 out.to_ninety = t;
             }

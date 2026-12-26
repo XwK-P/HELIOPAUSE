@@ -12,14 +12,14 @@ mod publish;
 mod sequence;
 
 use alloc::sync::Arc;
-pub use helio_command::{self as command, Command, Malformed, SourceId, StandId, Stamped};
-pub use helio_seen::{self as seen, Seen};
-pub use helio_time::SimTime;
+pub use helio_command::{self as command, Command, Malformed, SourceId, Stamped, StandId};
 use helio_packets::Plume;
+pub use helio_seen::{self as seen, Seen};
 use helio_time::GRID_TICKS;
+pub use helio_time::SimTime;
 pub use helio_view::{self as view, View};
 pub use helio_world::World;
-use sim_propulsion::{Built, Engine, EngineDesign};
+use sim_propulsion::{Engine, EngineDesign};
 
 /// A World, plus what can be worked out from it again.
 #[derive(Clone, Debug)]
@@ -46,8 +46,7 @@ pub struct StateHash(pub u64);
 
 impl Runner {
     pub fn new(world: World) -> Runner {
-        let built = Built::draw(world.seed, world.stand.serial);
-        let engine = Engine::new(EngineDesign::alcohol_93_kn(), built, world.seed);
+        let engine = Engine::new(EngineDesign::alcohol_93_kn(), world.stand.built, world.seed);
         Runner { world, engine: Arc::new(engine) }
     }
 
@@ -75,10 +74,7 @@ impl Runner {
     }
 
     pub fn publish(&self) -> Published {
-        Published {
-            view: Arc::new(publish::view(&self.world, &self.engine)),
-            seen: Arc::new(publish::seen(&self.world, &self.engine)),
-        }
+        Published { view: Arc::new(publish::view(&self.world, &self.engine)), seen: Arc::new(publish::seen(&self.world, &self.engine)) }
     }
 
     /// The exhaust of this stand's engine in steady running at rated chamber pressure, in the site's air.

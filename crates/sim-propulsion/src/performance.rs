@@ -6,6 +6,8 @@ use crate::combustion::{ChamberGas, IdealNozzle, chamber_gas, ideal_nozzle};
 
 /// Throat discharge coefficient (PRP-M2).
 pub const DISCHARGE: f64 = 0.975;
+/// PRP-M3 looks for separation from this area ratio on.
+pub const FIRST_STATION: f64 = 1.5;
 /// Kilograms of core gas that mix into each kilogram of film (PRP-M2).
 const ENTRAINED: f64 = 3.0;
 
@@ -90,9 +92,8 @@ pub fn deliver(losses: &Losses, mixture_ratio: f64, pressure: f64, area_ratio: f
         out.gamma += share * ideal.gamma;
         out.gas_constant += share * R_U / ideal.molar_mass;
     }
-    let kept = kinetic(bar, losses.throat_radius, area_ratio, frozen / impulse)
-        * boundary_layer(bar, losses.throat_radius, area_ratio)
-        * divergence(area_ratio);
+    let kept =
+        kinetic(bar, losses.throat_radius, area_ratio, frozen / impulse) * boundary_layer(bar, losses.throat_radius, area_ratio) * divergence(area_ratio);
     out.cstar = cstar * losses.combustion_efficiency;
     out.thrust_coefficient = impulse / cstar * kept;
     // Heat that combustion did not release makes the gas colder and slower alike.
@@ -121,10 +122,10 @@ pub fn separation_area(mixture_ratio: f64, pressure: f64, outside: f64, exit: f6
     if separation_margin(mixture_ratio, pressure, outside, exit, exit) >= 1.0 {
         return exit;
     }
-    let (mut lo, mut hi) = (log(1.5), log(exit));
+    let (mut lo, mut hi) = (log(FIRST_STATION), log(exit));
     for _ in 0..24 {
         let mid = 0.5 * (lo + hi);
         if separation_margin(mixture_ratio, pressure, outside, exp(mid), exit) >= 1.0 { lo = mid } else { hi = mid }
     }
-    clamp(exp(hi), 1.5, exit)
+    clamp(exp(hi), FIRST_STATION, exit)
 }

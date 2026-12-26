@@ -4,20 +4,19 @@
 mod chill;
 mod combustion;
 mod design;
-mod flows;
 mod jet;
 mod performance;
 mod readout;
 mod run;
 mod shaft;
 mod tank;
+mod valves;
 mod wall;
 
 pub use chill::cold;
 pub use combustion::{ChamberGas, IdealNozzle, chamber_gas, ideal_nozzle};
 pub use design::{ALCOHOL, Built, DENSITY, Engine, EngineDesign, OXYGEN, Rated, turbine};
-pub use flows::Flows;
 pub use performance::{Delivered, Losses, deliver, separation_area, separation_margin, separation_ratio, streams};
-pub use run::{Drawn, EngineState, Feed, Orders, Phase, Trip};
+pub use run::{Drawn, EngineState, Feed, Flows, Orders, Phase, TAIL_RESERVE, Trip};
 pub use tank::{TankDesign, TankState};
 pub use wall::WALL_LIMIT;
