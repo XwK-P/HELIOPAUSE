@@ -20,7 +20,7 @@ const PUMP_DISCHARGE: [f64; 2] = [1.12, 1.46];
 const INJECTOR_DROP: f64 = 0.25;
 
 /// 76% hydrogen peroxide through a catalyst: heat capacity, exponent, temperature (PRP-M5).
-const STEAM: (f64, f64, f64) = (1700.0, 1.297, 686.0);
+const STEAM: (f64, f64, f64) = (1690.0, 1.300, 666.0);
 /// As measured on the Redstone's engine.
 const TURBINE_EFFICIENCY: f64 = 0.37;
 const TURBINE_PRESSURE_RATIO: f64 = 18.0;
@@ -154,8 +154,9 @@ pub struct Engine {
     pub chamber_volume: f64,
     /// Specific impulse of the turbine exhaust, s.
     pub exhaust_impulse: f64,
-    /// Impulse that leaves the nozzle after a cutoff at full thrust, in seconds of rated thrust.
-    pub tail_off: f64,
+    /// Impulse that leaves the nozzle after a cutoff at full thrust, in seconds of rated thrust: by the slow
+    /// schedule of the valves, and by the quick one of the first two seconds.
+    pub tail_off: [f64; 2],
     /// Pressure spent in lines, valve and injector, over rated chamber pressure.
     pub(crate) resistance: f64,
     /// Oxygen over alcohol with both valves fully open.
@@ -183,7 +184,7 @@ impl Engine {
             throat_area: throat_area * (1.0 + built.throat_area),
             chamber_volume: design.characteristic_length * throat_area,
             exhaust_impulse: turbine().1,
-            tail_off: 0.0,
+            tail_off: [0.0; 2],
             resistance: shaft::RESISTANCE + INJECTOR_DROP * 0.5 * (drop[0] + drop[1]),
             // Flow goes with the square root of the drop it is given, and lines and injector share that drop.
             mixture: design.mixture_ratio * (1.0 + built.mixture + 0.5 * INJECTOR_DROP / shaft::RESISTANCE * (drop[1] - drop[0])),
@@ -191,7 +192,7 @@ impl Engine {
             walls: Walls::new(&design, throat_radius, exit.cstar),
             seed,
         };
-        engine.tail_off = engine.tail_at_full_thrust();
+        engine.tail_off = [false, true].map(|quick| engine.tail_at_full_thrust(quick));
         engine
     }
 }

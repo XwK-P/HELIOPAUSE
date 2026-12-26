@@ -20,13 +20,13 @@ pub(crate) const INLET: f64 = 0.03;
 /// What lines, valve and injector take at rated flow.
 pub(crate) const RESISTANCE: f64 = RISE - 1.0 + INLET;
 
-/// Flow through the engine, which is also its chamber pressure, both over rated. `head` is the share of the
-/// pumps' head that cavitation leaves.
+/// Flow through the engine, which is also its chamber pressure, both over rated. The pumps' head is
+/// RISE (1.25 energy - 0.25 flow²), and `head` is the share of it that cavitation leaves.
 pub(crate) fn flow(energy: f64, inlet: f64, resistance: f64, open: f64, head: f64) -> f64 {
     if open < 0.001 {
         return 0.0;
     }
-    let a = resistance / (open * open) + 0.25 * RISE;
+    let a = resistance / (open * open) + 0.25 * RISE * head;
     let push = max(0.0, head * 1.25 * RISE * energy + inlet);
     (sqrt(1.0 + 4.0 * a * push) - 1.0) / (2.0 * a)
 }
@@ -133,5 +133,20 @@ mod tests {
         assert_eq!(suction_share(0, 3.0e5, 1047.0, 24.0), 1.0);
         assert_eq!(suction_share(0, 1.02e5, 1047.0, 24.0), 0.0);
         assert_eq!(suction_share(0, 1.0e5, 0.0, 0.0), 1.0);
+    }
+
+    /// Section 6 of first-static-firing: chamber pressure at 90%, 80% and 70% of the inlet margin the pump needs.
+    #[test]
+    fn prp_m8_chamber_pressure_falls_with_the_head() {
+        for (margin, pressure) in [(0.9, 0.87), (0.8, 0.71), (0.7, 0.52)] {
+            let head = 1.0 - 1.7 * (1.0 - margin);
+            let mut energy = 1.0;
+            for _ in 0..3000 {
+                let m = flow(energy, INLET, RESISTANCE, 1.0, head);
+                energy += 0.01 * energy_rate(energy, turbine_power(1.0, m), load(energy, m), 0.35);
+            }
+            let m = flow(energy, INLET, RESISTANCE, 1.0, head);
+            assert!((m - pressure).abs() < 0.006, "{margin}: {m}");
+        }
     }
 }

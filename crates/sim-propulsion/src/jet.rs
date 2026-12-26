@@ -145,9 +145,15 @@ pub(crate) fn flow_share(over: f64) -> f64 {
     1.0 - 1.0 / eighth
 }
 
+/// Chamber over outside pressure at which the flow is choked to one part in a hundred million.
+const CHOKED_FULLY: f64 = 10.0;
+
 /// Absolute chamber pressure when `made` is what choked flow through the same throat would need, both in Pa.
 /// The two differ only close to outside pressure, below which an open chamber cannot fall.
 pub(crate) fn open_chamber(made: f64, outside: f64) -> f64 {
+    if made >= CHOKED_FULLY * outside {
+        return made;
+    }
     let wanted = made / outside;
     let mut over = max(1.0, wanted);
     for _ in 0..6 {

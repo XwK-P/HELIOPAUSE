@@ -52,7 +52,7 @@ fn fir_v7_steady_burn() {
     near("propellant flow, kg/s", mean(&rows, |e| e.plume.mass_flow), 44.9, 0.449);
     near("exit pressure, atm", mean(&rows, |e| e.plume.exit_pressure) / 101_325.0, 0.767, 0.05 * 0.767);
     near("expanded jet speed, m/s", mean(&rows, |e| e.plume.expanded().speed), 2275.0, 0.03 * 2275.0);
-    near("throat wall, K", mean(&rows, |e| e.wall_temperature[0]), 832.0, 10.0);
+    near("throat wall, K", mean(&rows, |e| e.wall_temperature[0]), 835.0, 10.0);
 }
 
 /// Section 4 and the PLUME packet of PRP section 5 give more digits than FIR-V7 asks for.
@@ -182,6 +182,16 @@ fn first_static_firing_follows_the_reference_run() {
         } else {
             assert!(e.plume.mass_flow < 0.01 * 44.9, "at {t} s");
         }
+    }
+}
+
+/// The alcohol in the jacket boils at a lower temperature as its pressure falls (PRP-M6). The tolerance is that of
+/// FIR-V7 for the steady wall.
+#[test]
+fn prp_m6_the_throat_cools_as_in_the_reference_run() {
+    let mut firing = Firing::new();
+    for (t, wall) in [(30.5f64, 812.0), (31.0, 730.0), (31.5, 619.0), (32.0, 529.0), (32.4, 478.0), (33.0, 417.0), (33.2, 407.0)] {
+        near(&format!("throat wall at {t} s, K"), firing.engine((1000.0 * t).round() as i64).wall_temperature[0], wall, 10.0);
     }
 }
 

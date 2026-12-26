@@ -192,7 +192,8 @@ fn cause_of(trip: Trip) -> CutoffCause {
 }
 
 /// Moves the sequence on after a step, and notes what happened in it. `before` is the engine as it was.
-pub fn follow(world: &mut World, before: &EngineState) {
+/// `watered` is whether the water had been ordered on.
+pub fn follow(world: &mut World, before: &EngineState, watered: bool) {
     match world.stand.stage {
         Stage::Safe | Stage::Armed => {}
         Stage::Count { t_zero } => count(world, since(world.clock, t_zero)),
@@ -200,23 +201,21 @@ pub fn follow(world: &mut World, before: &EngineState) {
         Stage::Stopping { since: cutoff, cause } => wind_down(world, before, since(world.clock, cutoff), cutoff, cause),
         Stage::Cooldown { since: cutoff } => {
             let t = since(world.clock, cutoff);
-            if t == WATER_OFF {
-                world.log(EventKind::DelugeOff);
-            }
             if t >= SAFE && world.stand.engine.phase == Phase::Ready {
                 world.stand.stage = Stage::Safe;
                 world.log(EventKind::StandSafe);
             }
         }
     }
+    let water = orders(world).deluge;
+    if water != watered {
+        world.log(if water { EventKind::DelugeOn } else { EventKind::DelugeOff });
+    }
 }
 
 fn count(world: &mut World, t: SimTime) {
     if t == RECORDERS_ON {
         world.say(Line::RecordersOn);
-    }
-    if t == WATER_ON {
-        world.log(EventKind::DelugeOn);
     }
     if t == PRESSURIZE {
         world.log(EventKind::TanksPressurized);

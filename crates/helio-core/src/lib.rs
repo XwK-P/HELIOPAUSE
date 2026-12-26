@@ -69,7 +69,7 @@ impl Runner {
             physics::step(&mut self.world, &self.engine, &orders);
             self.world.clock = self.world.clock.plus_ticks(GRID_TICKS);
             sequence::deliver(&mut self.world, &self.engine);
-            sequence::follow(&mut self.world, &before);
+            sequence::follow(&mut self.world, &before, orders.deluge);
         }
         Progress::Reached(self.world.clock)
     }

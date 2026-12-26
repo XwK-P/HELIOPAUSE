@@ -36,7 +36,7 @@ impl Engine {
     /// The exhaust now. With no flow, everything that gives light, sound or force is exactly 0.
     pub fn plume(&self, s: &EngineState, outside: f64) -> Plume {
         let plume = self.exhaust(s.chamber_share(), s.mixture, s.flows.nozzle, outside);
-        let tail_off = if s.running() { self.tail_off * clamp(s.chamber_share(), 0.0, 1.0) } else { s.tail_off };
+        let tail_off = if s.running() { self.tail_off[s.valves.quick as usize] * clamp(s.chamber_share(), 0.0, 1.0) } else { s.tail_off };
         if s.flows.nozzle > 0.0 {
             return Plume { tail_off, ..plume };
         }
@@ -47,7 +47,7 @@ impl Engine {
     pub fn rated_plume(&self, outside: f64) -> Plume {
         let (pressure, mixture) = (self.rated.chamber_pressure, self.design.mixture_ratio);
         let flow = pressure * DISCHARGE * self.throat_area / self.jets.cstar(mixture, pressure);
-        Plume { tail_off: self.tail_off, ..self.exhaust(1.0, mixture, flow, outside) }
+        Plume { tail_off: self.tail_off[0], ..self.exhaust(1.0, mixture, flow, outside) }
     }
 
     fn exhaust(&self, share: f64, mixture: f64, flow: f64, outside: f64) -> Plume {

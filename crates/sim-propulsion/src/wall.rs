@@ -1,6 +1,6 @@
 //! PRP-M6: heat into the chamber wall at the throat and at the nozzle lip.
 
-use helio_math::{R_U, cbrt, pow, sqrt};
+use helio_math::{R_U, cbrt, lerp, log, max, pow, sqrt};
 
 use crate::combustion::{chamber_gas, ideal_nozzle};
 use crate::design::EngineDesign;
@@ -17,8 +17,11 @@ const PASSAGE: [f64; 2] = [0.004, 0.008];
 const NICKEL: (f64, f64, f64) = (60.0, 8900.0, 520.0);
 /// 75% alcohol in the jacket: density, conductivity, viscosity, heat capacity.
 const COOLANT: (f64, f64, f64, f64) = (856.0, 0.25, 9e-4, 3200.0);
-/// Alcohol that boils at the wall holds it 5 K above its boiling point at 26 bar.
-const BOILING: f64 = 471.0;
+/// Pressure in the jacket at rated chamber pressure, and boiling point of 75% alcohol over pressure (PRP-M17),
+/// in bar and K. Alcohol that boils at the wall holds it 5 K above that.
+const JACKET: f64 = 26.0;
+const BOILS: [(f64, f64); 6] = [(1.013, 352.9), (10.0, 426.3), (16.0, 446.2), (20.0, 456.4), (26.0, 469.2), (30.0, 476.5)];
+const ABOVE_BOILING: f64 = 5.0;
 /// Heat flux at which vapor cuts the wall off from the liquid, W/m², at a coolant speed of 20 m/s.
 const BURNOUT: f64 = 15.0e6;
 /// How much the alcohol has warmed on reaching the throat and the lip, K. It enters at the lip.
@@ -59,15 +62,16 @@ impl Walls {
     /// One implicit step. `burning` is chamber pressure and `cooling` alcohol flow, both over rated.
     pub fn step(&self, wall: &mut [f64; 2], burning: f64, cooling: f64, alcohol: f64, dt: f64) {
         let (k, rho, c) = NICKEL;
+        let boiling = boiling_point(JACKET * burning) + ABOVE_BOILING;
         for (t, n) in wall.iter_mut().zip(&self.nodes) {
             let gas = n.gas_side * pow(burning, 0.8);
             let film = n.coolant_side * pow(cooling, 0.8) + STANDING_COOLANT;
             let through = k / WALL_THICKNESS;
             let (mut out, mut sink) = (1.0 / (1.0 / through + 1.0 / film), alcohol + n.coolant_rise * burning);
             let cold_side = *t - out * (*t - sink) / through;
-            if cold_side > BOILING {
-                let boiling = through * (*t - BOILING) < n.burnout * sqrt(cooling);
-                (out, sink) = if boiling { (through, BOILING) } else { (1.0 / (1.0 / through + 1.0 / STANDING_COOLANT), sink) };
+            if cold_side > boiling {
+                let holds = through * (*t - boiling) < n.burnout * sqrt(cooling);
+                (out, sink) = if holds { (through, boiling) } else { (1.0 / (1.0 / through + 1.0 / STANDING_COOLANT), sink) };
             }
             let store = rho * c * WALL_THICKNESS / dt;
             *t = (store * *t + gas * n.drive + out * sink) / (store + gas + out);
@@ -78,6 +82,15 @@ impl Walls {
     pub fn throat_flux(&self, wall: f64) -> f64 {
         self.nodes[0].gas_side * (self.nodes[0].drive - wall)
     }
+}
+
+/// Of 75% alcohol at a pressure in bar, K. The jacket never falls below the pressure of the air.
+fn boiling_point(bar: f64) -> f64 {
+    let bar = max(bar, BOILS[0].0);
+    let last = BOILS.len() - 2;
+    let i = BOILS.iter().skip(1).position(|(p, _)| bar < *p).unwrap_or(last);
+    let ((p0, t0), (p1, t1)) = (BOILS[i], BOILS[i + 1]);
+    lerp(t0, t1, log(bar / p0) / log(p1 / p0))
 }
 
 /// Bartz's equation with the wall near 900 K, and the driving temperature behind the film.

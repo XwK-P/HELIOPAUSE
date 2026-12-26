@@ -19,7 +19,7 @@ const SHAFT_HZ: f32 = 166.0;
 /// Tuned by judgment.
 const TONES: [(f32, f32, f32); 5] = [(1.0, 0.35, 0.3), (7.0, 1.0, 0.25), (14.0, 0.4, 0.3), (21.0, 0.16, 0.35), (57.0, 0.5, 0.4)];
 /// What this engine's turbine lets go at full power, kg/s.
-const RATED_STEAM: f32 = 0.6;
+const RATED_STEAM: f32 = 0.65;
 /// Pressure of the strongest tone at 1 m at rated speed, Pa. Tuned by judgment.
 const WHINE: f32 = 30.0;
 /// Pressures at 1 m, Pa rms, at full strength, or for a flow of 1 kg/s where they follow its root.

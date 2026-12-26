@@ -15,6 +15,18 @@ fn prp_m2_steady_running_holds_the_rated_point() {
     close("mixture", b.state.mixture, 1.30, 0.02);
 }
 
+/// PRP-M2 at any outside pressure, down to none.
+#[test]
+fn prp_m2_thrust_in_a_vacuum() {
+    let mut b = Bench::new(Built::default());
+    b.fire(4.0, 4.0);
+    let [none, hardly] = [0.0, 1.0].map(|outside| b.engine.plume(&b.state, outside));
+    close("thrust", none.thrust, b.engine.design.vacuum_thrust, 0.02);
+    close("against 1 Pa", none.thrust, hardly.thrust, 1e-3);
+    close("exit pressure", none.exit_pressure, hardly.exit_pressure, 1e-3);
+    assert_eq!(b.engine.pressure(&b.state, 0.0), b.engine.pressure(&b.state, 1.0));
+}
+
 #[test]
 fn prp_m2_mass_and_momentum_agree_at_the_exit() {
     let e = Bench::new(Built::default()).engine;
@@ -117,6 +129,19 @@ fn prp_m7_an_early_cutoff_is_quick() {
     }
 }
 
+/// The packet says beforehand what a cutoff at full thrust will leave.
+#[test]
+fn prp_m7_tail_off_is_foretold_for_both_schedules() {
+    for (cut, seconds) in [(1.5, 0.30), (10.0, 0.86)] {
+        let mut b = Bench::new(Built::default());
+        b.fire(cut, cut);
+        let foretold = b.engine.plume(&b.state, OUTSIDE).tail_off;
+        let left = (0..500).map(|_| b.step(false, false).thrust * 0.01).sum::<f64>() / b.engine.rated.thrust;
+        close("tail-off", left, seconds, 0.05);
+        close("foretold", foretold, left, 0.05);
+    }
+}
+
 #[test]
 fn prp_m7_a_dark_chamber_shuts_down_in_a_second() {
     let mut b = Bench::new(Built::default());
@@ -152,11 +177,11 @@ fn prp_m8_the_engine_stops_itself_before_a_tank_runs_dry() {
 }
 
 #[test]
-fn fir_v7_the_wall_warms_to_832_k() {
+fn fir_v7_the_wall_warms_to_835_k() {
     let mut b = Bench::new(Built::default());
     b.fire(20.0, 20.0);
     let [throat, lip] = b.state.walls;
-    close("throat", throat, 832.0, 10.0 / 832.0);
+    close("throat", throat, 835.0, 10.0 / 835.0);
     assert!((400.0..850.0).contains(&lip), "{lip}");
     close("heat flux", b.engine.throat_flux(&b.state), 8.7e6, 0.02);
 }

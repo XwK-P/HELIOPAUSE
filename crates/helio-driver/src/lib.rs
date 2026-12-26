@@ -52,7 +52,8 @@ impl Driver {
         }
     }
 
-    /// Runs a test up to this moment of its clock without showing it. Gives up after ten minutes.
+    /// Runs the next test, or the one that is on, up to this moment of its clock without showing it. Gives up
+    /// after ten minutes.
     pub fn skip_into_test(&mut self, seconds: f64, clock: f64) {
         start_test(&mut self.runner, &mut self.sent, seconds, |view| view.clock.is_some_and(|c| c >= clock));
         self.shown = self.runner.world().clock.0;
@@ -75,13 +76,14 @@ impl Driver {
     }
 }
 
-/// Arms, fires, and runs on until `done`, or for ten minutes.
+/// Arms, fires, and from the start of the count runs on until `done`, or for ten minutes.
 fn start_test(runner: &mut Runner, sent: &mut u64, seconds: f64, mut done: impl FnMut(&View) -> bool) {
     let mut view = runner.publish().view;
+    let mut counting = false;
     for _ in 0..60_000 {
         let at = runner.world().clock.plus_ticks(GRID_TICKS);
         let cmd = match view.step {
-            Step::Safe if view.buttons.arm.is_ok() && view.clock.is_none() => Some(Command::Arm { seconds }),
+            Step::Safe if view.buttons.arm.is_ok() && !counting => Some(Command::Arm { seconds }),
             Step::Armed if view.buttons.fire.is_ok() => Some(Command::Fire),
             _ => None,
         };
@@ -92,7 +94,8 @@ fn start_test(runner: &mut Runner, sent: &mut u64, seconds: f64, mut done: impl 
         }
         runner.advance(at);
         view = runner.publish().view;
-        if done(&view) {
+        counting |= !matches!(view.step, Step::Safe | Step::Armed);
+        if counting && done(&view) {
             return;
         }
     }
@@ -142,6 +145,17 @@ mod tests {
         driver.send(Command::Shutdown);
         driver.advance(0.1);
         assert_eq!(driver.view().step, Step::Safe);
+    }
+
+    #[test]
+    fn skipping_works_again_after_a_test() {
+        let mut driver = Driver::new(1);
+        for tests in 1..3 {
+            driver.skip_into_test(3.0, -5.0);
+            assert_eq!((driver.view().step, driver.view().tests), (Step::Count, tests - 1));
+            run(&mut driver, 60.0, 20.0);
+            assert_eq!((driver.view().step, driver.view().tests), (Step::Safe, tests));
+        }
     }
 
     #[test]

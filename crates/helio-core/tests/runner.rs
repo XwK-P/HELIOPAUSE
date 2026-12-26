@@ -175,6 +175,19 @@ fn the_sequence_runs_in_order() {
 }
 
 #[test]
+fn water_switched_by_hand_is_logged_as_it_flows() {
+    let mut r = Runner::new(World::night_stand(1));
+    let plan = [(500, Command::SetDeluge(true)), (1000, Command::Arm { seconds: 4.0 }), (2000, Command::Fire), (60_000, Command::SetDeluge(false))];
+    for (seq, (at, cmd)) in plan.into_iter().enumerate() {
+        r.apply(stamp(at, seq as u64, cmd)).unwrap();
+    }
+    r.advance(ms(50_000));
+    assert_eq!((time_of(&r, EventKind::DelugeOn), time_of(&r, EventKind::DelugeOff)), (Some(0.5), None));
+    r.advance(ms(61_000));
+    assert_eq!(time_of(&r, EventKind::DelugeOff), Some(60.0));
+}
+
+#[test]
 fn the_loop_calls_the_test_and_the_stand_ends_safe() {
     let mut r = firing(14.0);
     r.advance(ms(50_000));

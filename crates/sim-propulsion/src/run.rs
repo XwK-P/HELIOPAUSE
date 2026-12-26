@@ -207,8 +207,12 @@ impl EngineState {
     }
 
     pub fn digest(&self, d: &mut Digest) {
-        let EngineState { phase, trip, starts, run_time, stop_time, valves, bleed_flow, igniter, lit, energy, share, .. } = self;
-        let EngineState { mixture, gathered, jacket, lip_flame, tail_off, walls, pump_temperature, trouble, flows, discharged, .. } = self;
+        // Without `..`, so that a new field can't be forgotten.
+        #[rustfmt::skip]
+        let EngineState {
+            phase, trip, starts, run_time, stop_time, valves, bleed_flow, igniter, lit, energy, share, mixture, gathered,
+            jacket, lip_flame, tail_off, walls, pump_temperature, trouble, flows, discharged,
+        } = self;
         for w in [*phase as u64, trip.map_or(0, |t| t as u64 + 1), *starts as u64, *lit as u64] {
             d.word(w);
         }
@@ -423,10 +427,10 @@ impl Engine {
         impulse / self.rated.thrust
     }
 
-    pub(crate) fn tail_at_full_thrust(&self) -> f64 {
+    pub(crate) fn tail_at_full_thrust(&self, quick: bool) -> f64 {
         let feed = Feed { inlet: self.design.inlet_pressure, usable: [f64::MAX; 2], peroxide: f64::MAX, outside: helio_math::ATM, alcohol_temperature: 288.15 };
         let mut s = EngineState { phase: Phase::Shutdown, lit: true, energy: 1.0, share: 1.0, ..EngineState::chilled(288.15) };
-        s.valves = Valves { main: [1.0; 2], turbine: 1.0, primed: true, quick: false };
+        s.valves = Valves { main: [1.0; 2], turbine: 1.0, primed: true, quick };
         s.flows.drawn = self.rated.flow;
         self.tail_from(&s, &feed)
     }

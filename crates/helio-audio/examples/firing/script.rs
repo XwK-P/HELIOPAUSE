@@ -187,7 +187,7 @@ impl Script {
             shaft_speed: self.shaft(t),
             igniter: smooth(0.0, 0.05, t - self.command) * (1.0 - smooth(0.9, 1.1, t - self.command)),
             chill_flow: 0.15 * smooth(2.0, 3.0, t) * (1.0 - smooth(-0.9, -0.6, t - self.command)),
-            turbine_exhaust: 0.6 * self.shaft(t).powi(2) * (1.0 - smooth(0.0, 1.2, t - self.cutoff)),
+            turbine_exhaust: 0.65 * self.shaft(t).powi(2) * (1.0 - smooth(0.0, 1.2, t - self.cutoff)),
             lazy_flow,
             plume: plume(chamber),
             ..EngineFx::default()

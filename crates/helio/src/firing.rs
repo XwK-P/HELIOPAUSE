@@ -150,7 +150,7 @@ impl Trace {
             limit("Propellant flow", "kg/s", engine(|e| e.plume.mass_flow), 44.9, 0.449),
             limit("Exit pressure", "atm", engine(|e| e.plume.exit_pressure) / 101_325.0, 0.767, 0.038),
             limit("Expanded jet speed", "m/s", engine(|e| e.plume.expanded().speed), 2275.0, 68.0),
-            limit("Throat wall at the end", "K", self.last_wall(), 832.0, 10.0),
+            limit("Throat wall at the end", "K", self.last_wall(), 835.0, 10.0),
             limit("Command to 90%", "s", self.passes(Step::Start, 0.9), 1.07, 0.05),
             limit("Cutoff to half pressure", "s", self.passes(Step::Shutdown, 0.5), 0.91, 0.1),
             limit("Cutoff to 10%", "s", self.passes(Step::Shutdown, 0.1), 2.04, 0.1),

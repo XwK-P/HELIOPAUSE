@@ -38,6 +38,8 @@ Engines, their exhaust and their tanks. A core crate: `no_std`, `f64`, mathemati
 - **Inlet pressure** counts as its difference from the design value, added to the document's 0.03.
 - **Load cell.** `Engine::thrust` adds 0.6 kN from the turbine's steam. `Plume.thrust` does not.
 - **Ours:** gathering of unlit propellant, 0.45 kg of leftover alcohol, slow hunting and roughness of under 1%, pumps that churn to a stop in 5 s behind shut valves, and a stop when a tank holds 1.1 s of rated flow.
+- **Oxygen tank.** 1.56 m³ instead of the page's 1 m³, which would not hold the 50 s a test may last here. It boils off as much as the page's.
+- **Hidden offsets.** `Built` lacks three of PRP-M18: 5% in shutdown impulse, and direction and offset of thrust, which a stand that holds the engine doesn't feel.
 - **Not modeled:** chug (PRP-M9), high-frequency instability (M10), wear (M11), throttling.
 
 ## Tests

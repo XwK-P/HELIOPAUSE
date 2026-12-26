@@ -101,8 +101,11 @@ fn take_line(d: &mut Digest, line: &Line) {
 
 impl Stand {
     fn digest(&self, d: &mut Digest) {
-        let Stand { id, stage, planned_seconds, mainstage_seconds, tests, last_clock, .. } = self;
-        let Stand { floodlights, deluge_by_hand, deluge_valve, built, engine, tanks, peroxide, .. } = self;
+        #[rustfmt::skip]
+        let Stand {
+            id, stage, planned_seconds, mainstage_seconds, tests, last_clock, floodlights, deluge_by_hand, deluge_valve,
+            built, engine, tanks, peroxide,
+        } = self;
         let none = SimTime::ZERO;
         let (tag, at, cause) = match *stage {
             Stage::Safe => (0, none, 0),
