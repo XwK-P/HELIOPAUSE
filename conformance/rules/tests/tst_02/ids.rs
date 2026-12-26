@@ -129,6 +129,16 @@ fn forms(cases: &mut Cases) {
             write_register(f)
         });
     }
+    cases.fault("a row for an id that has only parts", &["GAR-V4f", ROWS], |f| {
+        f.write(GARDEN, &garden("Case", "GAR-V4fC, N, O"))?;
+        write_register(f)?;
+        f.add(ROWS, &row("GAR-V4f", "at_most = 5\nnote = \"By judgment.\""))
+    });
+    cases.honest("a row for one part of an id", |f| {
+        f.write(GARDEN, &garden("Case", "GAR-V4fC, N, O"))?;
+        write_register(f)?;
+        f.add(ROWS, &row("GAR-V4fN", "at_most = 5\nnote = \"By judgment.\""))
+    });
     cases.fault("a part of an id in code, where the check has no parts", &[PUMP], |f| f.add(PUMP, "// Held to LAB-05a.\n"));
     for header in ["ID", "Case"] {
         for cell in ["GAR-V3-1", "GAR V3", "GAR-V3CN", "GAR-V3abc", "GAR-V3, 4"] {
@@ -160,6 +170,19 @@ fn beside_ids(cases: &mut Cases) {
     };
     for cell in ["V4", "4", "GAR_V4", "The north gate"] {
         cases.fault(&format!("{cell} in a table whose other row has an id"), &[GARDEN, cell], move |f| beside(f, cell));
+    }
+    let empty = "| | The hedge is cut. |\n";
+    cases.fault("a row without an id above the first id of its table", &[GARDEN], move |f| {
+        f.write(GARDEN, &garden("ID", "GAR-V3"))?;
+        write_register(f)?;
+        f.swap(GARDEN, "| GAR-V3 |", &format!("{empty}| GAR-V3 |"))
+    });
+    for cell in ["", "GAR-F1", "GAR-M2"] {
+        let name = if cell.is_empty() { "an empty cell" } else { cell };
+        cases.honest(&format!("{name} below an id"), move |f| {
+            beside(f, cell)?;
+            write_register(f)
+        });
     }
     cases.honest("two ids in one table", move |f| {
         beside(f, "GAR-V4")?;

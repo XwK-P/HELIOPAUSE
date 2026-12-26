@@ -6,6 +6,9 @@ use std::time::Instant;
 use crate::{advisories, conform, deps, fetch, guard, libraries, licenses, limits, lints, register, report, size, tuned};
 
 const BARE: &str = "x86_64-unknown-none";
+const WEB: &str = "wasm32-unknown-unknown";
+/// The browser version. Clippy looks at our crates below it too, in the form they have there.
+const BROWSER: &str = "helio-web";
 
 pub fn run(fast: bool) -> bool {
     let mut results = vec![
@@ -25,6 +28,10 @@ pub fn run(fast: bool) -> bool {
     if !fast {
         results.push(step("no known vulnerability", || report(&advisories::check(advisories::SERVICE))));
         results.push(step("no warnings", || cargo(&["clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"])));
+        if deps::read().is_ok_and(|crates| crates.iter().any(|c| c.name == BROWSER)) {
+            let words = ["clippy", "--package", BROWSER, "--lib", "--target", WEB, "--locked", "--", "-D", "warnings"];
+            results.push(step("no warnings in the browser version", || cargo(&words)));
+        }
     }
     results.push(step("tests", unit_tests));
     if !fast {
