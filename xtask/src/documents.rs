@@ -67,7 +67,10 @@ impl Documents {
                 let row = cells(line);
                 match ids::listed(&row[0]) {
                     Some(Ok(ids)) => last = ids,
-                    Some(Err(cell)) => self.problems.push(format!("{path}: line {}: these ids can't be read, write each in full: {cell}", number + 1)),
+                    Some(Err(cell)) => {
+                        self.problems.push(format!("{path}: line {}: these ids can't be read, write each in full: {cell}", number + 1));
+                        last.clear();
+                    }
                     // An empty first cell goes on with the check above it.
                     None if !row[0].is_empty() => last.clear(),
                     None => {}

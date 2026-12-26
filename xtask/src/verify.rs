@@ -26,7 +26,7 @@ pub fn run(fast: bool) -> bool {
         results.push(step("no known vulnerability", || report(&advisories::check(advisories::SERVICE))));
         results.push(step("no warnings", || cargo(&["clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"])));
     }
-    results.push(step("tests", || cargo(&["test", "--workspace", "--exclude", "conformance-[!r]*", "--locked", "--quiet"])));
+    results.push(step("tests", unit_tests));
     if !fast {
         results.push(step("acceptance tests", || conform::run(&[], false)));
     }
@@ -52,6 +52,19 @@ fn cargo(words: &[&str]) -> bool {
         eprint!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     }
     out.status.success()
+}
+
+/// Our own tests. The acceptance tests only report, and `conform` runs them.
+fn unit_tests() -> bool {
+    let crates = match deps::read() {
+        Ok(crates) => crates,
+        Err(e) => return report(&[e]),
+    };
+    let mut words = vec!["test", "--workspace", "--locked", "--quiet"];
+    for name in crates.iter().map(|c| c.name.as_str()).filter(|n| n.starts_with("conformance-") && *n != "conformance-register") {
+        words.extend(["--exclude", name]);
+    }
+    cargo(&words)
 }
 
 fn bare_core() -> bool {

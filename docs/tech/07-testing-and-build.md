@@ -2,7 +2,7 @@
 
 HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone (our guess, not yet budgeted), a decision on how we may use their Mac, a spending limit (one budget until The Stand, then a monthly one), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented: for a single day during the first experiments (X-14), then regularly from the second gate.
 
-Status: approved by Puyang, 2026-12-25. Changed on 2026-12-26, with the technical director's agreement, because separate GitHub identities turned out to be impossible (X-11): sections 1, 7 and 10, TST-01 and TST-11.
+Status: approved by Puyang, 2026-12-25. Changed on 2026-12-26, with the technical director's agreement, because separate GitHub identities turned out to be impossible (X-11): sections 1, 7 and 10, TST-01 and TST-11. Changed again on the same day when the test rules were built: what may travel with a protected path, what is protected, and the form of the register (sections 1 and 8, TST-01).
 
 ## 1. Checks come from outside the code
 
@@ -17,15 +17,16 @@ An **oracle** is whatever decides that a result is right.
 | Reviewer | The document, the change and a running build, not the author's reasons | Nothing |
 | Merge job (a program) | Everything | `baselines/`, `goldens/`, check states, `main` |
 
-We wanted a GitHub identity for each role, with GitHub refusing pushes to other paths. That failed (X-11): all our threads push as one user, and path rules need an organization on a paid plan. So three things replace it.
+We wanted a GitHub identity for each role, with GitHub refusing pushes to other paths. That failed (X-11): all our threads push as one user, and path rules need an organization on a paid plan. So these things replace it.
 
-- **A guard.** A required check reads only the list of changed files and refuses a change that touches a protected path and anything else. It runs from `main` (`pull_request_target`) and never checks out the branch, so a change can't edit its own guard. Protected: `conformance/`, `oracles/`, `packs/base/scenarios/`, `baselines/`, `goldens/`, `.github/` and the code of `verify`.
+- **A guard.** A required check, `cargo xtask guard`, reads only the list of changed files and refuses a change that touches a protected path and anything else but `docs/` and `Cargo.lock`. Documents may travel because a limit and the words it comes from change together, and `verify` compares the two. The lock file may because a test can need a library, but beside a protected path no library already in it may change or go: the guard compares both versions as data. It runs from `main` (`pull_request_target`) and never checks out the branch, so a change can't edit its own guard. Protected: `conformance/`, `oracles/`, `packs/base/scenarios/`, `baselines/`, `goldens/`, `.github/`, `.cargo/`, `.config/`, `clippy.toml`, and `xtask/` except its `Cargo.toml`.
+- **What stays open.** The root `Cargo.toml` changes with ordinary code, so `verify` compares its lint rules with a copy in `xtask/`. A new crate's line in the table of who may depend on whom (`xtask/src/table.rs`) is a change of its own and lands first.
 - **One pair of hands.** Only the technical director merges a change to a protected path.
 - **A list.** A nightly job names every commit on `main` that touched one, for the report to Puyang.
 
 This stops mistakes and shortcuts, not deceit: one thread could still imitate another.
 
-Changing a tolerance in `docs/simulation/` needs the technical director and a decision record. A number labeled Tuned names the case it was fitted to, which can't also be evidence for that model.
+Changing a tolerance in `docs/simulation/` needs the technical director, and loosening one a line in the [list of loosened checks](../decisions/checks.md). A number labeled Tuned names the case it was fitted to, which can't also be evidence for that model.
 
 | System | Oracle | Accepted when |
 |---|---|---|
@@ -37,15 +38,15 @@ Changing a tolerance in `docs/simulation/` needs the technical director and a de
 | Failures | Published failure rates | 75 to 125 failures in a fleet sized to expect 100 |
 | Predicted bands | 1,000 flights with new seeds | At each instant checked, a 90% band holds the truth in 87% to 93% |
 
-**One register.** `conformance/register.toml` lists every simulation case (`ORB-V3`) and design check (`REN-10`) with quantity, expected value, tolerance, unit, source, venue and state. The venue says where it runs: design script (evidence made before there was code), component test, headless mission, software graphics or graphics card. Simulation rows are generated from validation tables with those columns. Tests hold no limits of their own.
+**One register.** The folder `conformance/register/` lists every simulation case (`ORB-V3`) and design check (`REN-10`). `ids.toml`, which `cargo xtask register --write` makes from the documents, holds each id with its tolerance as written and a fingerprint of its words. A check with a test also has a row for each quantity, in a file of the package that wrote the test: expected value, tolerance, unit, source, venue and state. Every number in a tolerance must stand in the words of its check, or a note says how it follows from them. The venue says where it runs: design script (evidence made before there was code), component test, headless mission, software graphics or graphics card. Simulation rows are generated from validation tables with those columns. Tests hold no limits of their own: they report what they measured, and `cargo xtask conform` judges it. The [register's page](../../conformance/register/README.md) gives the form.
 
 | State | Meaning | Blocks a merge |
 |---|---|---|
 | Target | The test may fail | No |
-| Passing | Set by the merge job at the first pass | If it ever fails |
+| Passing | Set by the merge job at the first pass. Until it runs, `verify` names first passes, and a change of its own, merged by the technical director, sets them | If it ever fails, or nothing measures it any more |
 | Documented miss | The simulation document states the true error | If the error grows |
 
-So a failing test can land first. Any backward move needs a decision record.
+So a failing test can land first. Any backward move needs a line in the list of loosened checks.
 
 ## 2. The test ladder
 
@@ -213,17 +214,18 @@ The real figure could be half or double, and excludes the AI models' own cost. T
 
 ```
 crates/        helio-*, sim-*, shell crates, and the programs helio and helio-game
-packs/base/    the game's content as text, with the license manifest
-conformance/   the register, acceptance tests and view list
-oracles/       scripts, addresses and checksums of reference data
+packs/base/    the game's content as text, with the license ledger: a licenses.toml beside the files it covers
+conformance/   register/, a crate of acceptance tests in every other folder, and the view list
+oracles/       scripts, addresses and checksums (fetch.toml) of reference data
 baselines/     recorded hashes            goldens/   approved images
 corpus/        old saves and bug reports kept as tests, by checksum
 docs/          simulation/, design/, tech/, decisions/
 third_party/   pinned patches to other people's code
-xtask/         "verify", "verify --fast" and "fetch"
+xtask/         "verify", "verify --fast", "conform", "register --write" and "fetch"; "cargo xtask" lists every check
+.cargo/        settings of Cargo, such as the 14 days before a library is adopted (section 9)
 ```
 
-- **Large files.** GitHub refuses files over 100 MiB in ordinary Git, and [DE440](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/) is 114 MB. `xtask fetch` downloads oracles and corpus files by checksum from release attachments, whose total size is unlimited. Images use Git's large-file storage (250 GiB included). Corpus saves are at most 5 MB (our limit), except one century-long campaign.
+- **Large files.** GitHub refuses files over 100 MiB in ordinary Git, and [DE440](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/) is 114 MB. `xtask fetch` downloads oracles and corpus files by checksum, from where they were published or from attachments to our releases, whose total size is unlimited. Images use Git's large-file storage (250 GiB included). Corpus saves are at most 5 MB (our limit), except one century-long campaign.
 - **Compiled libraries.** A first build of Bevy 0.20.1 took 46 processor-minutes and 1.9 GB here; a one-file change took 6 s. So a nightly job builds one archive per compiler, lock file, options and platform, unpacked at the same path everywhere, for lanes and authors to fetch. A change of library or compiler builds from nothing and is exempt from the 12-minute check.
 - **Targets.** `verify --fast` (rung 1, samples of 2 and 3) in 2 minutes, a physics edit to a result in 20 s, a shell edit to a running program in 30 s. Development builds link Bevy dynamically; untried on Windows.
 
@@ -239,7 +241,7 @@ xtask/         "verify", "verify --fast" and "fetch"
 
 - **Size** (our starting values). At most 60 lines and a complexity score of 15 per function, 800 lines per file, 10,000 per crate. A crate over that, or over 30 s for a clean debug build on the 4-core machine, is split into `<crate>-<part>`.
 - **Cleanup.** A weekly task simplifies code; the total over the limits may not rise from week to week.
-- **Libraries.** Exact versions, adopted once 14 days old unless they fix a security hole. A new one needs a page in `docs/decisions/`.
+- **Libraries.** Exact versions, adopted once 14 days old unless they fix a security hole. A new one, or a new version, needs a line in `docs/decisions/`.
 - **Depends on the engine choice.** Bevy's last three releases came three to five months apart with 70 to 120 migration items each (our count). We upgrade at most once between our releases. Bevy accepts [no AI-authored commits](https://bevy.org/learn/contribute/policies/ai/), so our fixes live in `third_party/`, each with a test. Under Unreal we would stay on 5.9.
 
 ## 10. Releases
@@ -254,7 +256,7 @@ xtask/         "verify", "verify --fast" and "fetch"
 
 | Id | Check |
 |---|---|
-| TST-01 | A change that touches a protected path and any other path can't be merged, and neither can a change that edits the guard on its own branch. The nightly list names every commit on `main` that touched a protected path. |
+| TST-01 | A change that touches a protected path and any other path but `docs/` and `Cargo.lock` can't be merged, nor one that touches a protected path and changes a library already in the lock file, nor one that relies on its own edit of the guard. The nightly list names every commit on `main` that touched a protected path. |
 | TST-02 | Every check id in the documents is in the register. An unknown id, or a limit written inside a conformance test, fails the build. |
 | TST-03 | Every row of section 3 gives the same hashes and `helio-math` bits. |
 | TST-04 | An unlabeled change that alters a baseline is refused. Changing core source, the lock file or the compiler changes the core version; changing only `packs/base` doesn't. |

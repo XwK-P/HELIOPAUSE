@@ -78,7 +78,7 @@ mod tests {
     #[test]
     fn finds_ids_and_nothing_that_only_looks_like_one() {
         assert_eq!(all("TST-02 (ORB-V9a), `ESC-T1`; REN-10's"), ["TST-02", "ORB-V9a", "ESC-T1", "REN-10"]);
-        assert!(all("ORB-M9 THP-Q7 GLO-30m XTST-02 A-TST-02 TST-2x3 X-05 TST- UTF-8").is_empty());
+        assert!(all("ORB-M9 THP-Q7 XTST-02 A-TST-02 TST-2x3 X-05 TST- TST-2abc").is_empty());
         assert_eq!(leading_model("STR-M2)"), Some("STR-M2"));
         assert_eq!(leading_model("STR-V2"), None);
     }

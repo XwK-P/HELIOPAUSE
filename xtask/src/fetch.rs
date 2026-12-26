@@ -1,6 +1,16 @@
 //! Reference data too large for Git: downloaded by name, and trusted only if the checksum is right.
 //!
-//! A `fetch.toml` in `oracles/` or `corpus/` lists files, each kept in a folder `data/` beside it, which Git ignores.
+//! A `fetch.toml` in `oracles/` or `corpus/` lists files. Each is kept in a folder `data/` beside it, which Git ignores.
+//!
+//! ```toml
+//! [[file]]
+//! name   = "de440.bsp"
+//! from   = ["https://naif.jpl.nasa.gov/pub/naif/.../de440.bsp", "release:oracles-1/de440.bsp"]  # tried in order
+//! sha256 = "..."
+//! bytes  = 119799808
+//! ```
+//!
+//! `release:<tag>/<file>` is a file attached to a release of our own repository.
 
 use std::fs::{self, File};
 use std::io::{self, Read};

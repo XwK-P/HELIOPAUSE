@@ -185,6 +185,13 @@ impl<'ast> Visit<'ast> for Reader<'_> {
         if name.starts_with("assert") || name.starts_with("debug_assert") {
             return self.refuse(m.span(), "a test here reports and does not assert");
         }
+        if name == "matches"
+            && let Ok((value, pattern, guard)) = m.parse_body_with(matched)
+        {
+            self.visit_expr(&value);
+            self.visit_pat(&pattern);
+            return guard.iter().for_each(|g| self.visit_expr(g));
+        }
         // What stands in a macro is only words to the parser. Most macros hold a list of expressions.
         if let Ok(inner) = m.parse_body_with(Punctuated::<Expr, Token![,]>::parse_terminated) {
             inner.iter().for_each(|e| self.visit_expr(e));
@@ -200,6 +207,16 @@ impl<'ast> Visit<'ast> for Reader<'_> {
             self.refuse(a.span(), "an ignored test measures nothing");
         }
     }
+}
+
+/// What stands in a `matches!`: a value, a pattern and perhaps a condition.
+fn matched(input: syn::parse::ParseStream<'_>) -> syn::Result<(Expr, Pat, Option<Expr>)> {
+    let value = input.parse()?;
+    input.parse::<Token![,]>()?;
+    let pattern = Pat::parse_multi_with_leading_vert(input)?;
+    let guard = if input.parse::<Option<Token![if]>>()?.is_some() { Some(input.parse()?) } else { None };
+    input.parse::<Option<Token![,]>>()?;
+    Ok((value, pattern, guard))
 }
 
 /// An expression without the brackets around it.
@@ -256,6 +273,7 @@ mod tests {
             "report(id, \"q\", e);",
             "let ok = e == 1.0;",
             "let ok = matches!(e, 0.0..=1.0);",
+            "let ok = matches!(e, Some(0.0..=1.0) if true);",
             "match e { 0.0..=1.0 => a(), _ => b() }",
             "println!(\"{}\", e > 3.0);",
             "let ok = e.partial_cmp(&3.0);",

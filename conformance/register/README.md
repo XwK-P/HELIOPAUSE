@@ -68,8 +68,9 @@ fn coast_returns_to_its_start() {
 - an id that is not in the register, or is not written out in the call
 - a value written out in the call, such as `report("ORB-V1a", "...", 0.0)`
 - `assert!` and its relatives, and `#[ignore]`
-- comparing sizes (`<`, `>`, `<=`, `>=`), comparing with a decimal number, `contains` on a range, and `min` or `clamp` with a number. If one of these only steers the test, write `// not a limit:` and the reason on the same line or the line above
-- the keys `within`, `tolerance`, `limit`, `at_most` and `at_least` in a TOML file
+- comparing sizes (`<`, `>`, `<=`, `>=`), comparing with a decimal number, `contains` on a range, a range as a pattern, and `min`, `max` or `clamp` with a number. If one of these only steers the test, write `// not a limit:` and the reason on the same line or the line above
+- the keys `within`, `within_percent`, `within_factor`, `at_least`, `at_most`, `tolerance` and `limit` in a TOML file of a test
+- a script in another language. Tests are written in Rust, so that a limit in one can be found
 
 A test that can't finish may panic. Its rows then count as not measured.
 
@@ -89,7 +90,7 @@ Until the merge job runs, a change that only settles states goes in by itself, a
 
 - a document defines an id that is not here, or its words or limit changed there and not here. `cargo xtask register --write` brings the two together, in the same change
 - code, a document or a row names an id nobody defines
-- a row disappears, its expected value or unit changes, its limit gets looser, or its state goes backward, and [the list of loosened checks](../../docs/decisions/checks.md) has no new line that names it
+- a row or an id disappears; a row's expected value, unit or venue changes, its limit gets looser, its state goes backward, or `tuned_for` loses a model; or the tolerance in a table reads differently, even if it is stricter, because words can't be compared. In all these cases it passes when [the list of loosened checks](../../docs/decisions/checks.md) has a new line that names the check
 
 ## The full form of a validation table
 

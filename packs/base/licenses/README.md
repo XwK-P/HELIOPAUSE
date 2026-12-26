@@ -29,7 +29,7 @@ conditions = "..."                       # optional: on passing it on and on wor
 made_with  = "voice.tool-name"           # needed for generated files: the id of the tool's own entry
 ```
 
-Our own files: `license = "LicenseRef-Proprietary"`, `class = "ours"`, `notice = "none"`, and `evidence` names the script or says who wrote it.
+For something we bought, `license` is `LicenseRef-Purchased-` and the seller's name, and `evidence` says where the contract and the receipt are kept. Our own files: `license = "LicenseRef-Proprietary"`, `class = "ours"`, `notice = "none"`, and `evidence` names the script or says who wrote it.
 
 `use` is one of `terrain`, `sky`, `ephemeris`, `table` (numbers a model reads), `content` (families, sites, Procedures), `texture`, `geometry`, `clutter`, `typeface`, `icon`, `text`, `citation` (the Almanac, the validation page and the credits), `sound-effect`, `music`, `voice`, `marketing` and `tool` (a generation model or a synthetic voice).
 
