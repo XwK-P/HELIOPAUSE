@@ -75,8 +75,15 @@ fn points_elsewhere(before: &str, now: &str) -> Result<bool, String> {
     let rest = |text: &str| -> Result<toml::Table, String> {
         let mut table: toml::Table = toml::from_str(text).map_err(|e| format!("{MANIFEST}: {e}"))?;
         LIBRARIES.iter().for_each(|key| drop(table.remove(*key)));
-        for (_, target) in table.get_mut("target").and_then(toml::Value::as_table_mut).into_iter().flatten() {
-            LIBRARIES.iter().for_each(|key| drop(target.as_table_mut().and_then(|t| t.remove(*key))));
+        if let Some(targets) = table.get_mut("target").and_then(toml::Value::as_table_mut) {
+            for target in targets.iter_mut().filter_map(|(_, target)| target.as_table_mut()) {
+                LIBRARIES.iter().for_each(|key| drop(target.remove(*key)));
+            }
+            // One that only held libraries is as good as none.
+            targets.retain(|_, target| target.as_table().is_none_or(|t| !t.is_empty()));
+            if targets.is_empty() {
+                table.remove("target");
+            }
         }
         Ok(table)
     };
@@ -121,6 +128,8 @@ mod tests {
             (format!("{TOOLS}[[bin]]\nname='xtask'\npath='../crates/x/src/main.rs'"), 1),
             (format!("{TOOLS}[lib]\npath='../crates/x/src/lib.rs'"), 1),
             (String::new(), 1),
+            (format!("{TOOLS}[target.'cfg(windows)'.dependencies]\nc='1'"), 0),
+            (TOOLS.replace("[target.'cfg(unix)'.dependencies]\nb='1'\n", ""), 0),
         ] {
             let paths = ["xtask/Cargo.toml", "crates/x/src/main.rs"];
             assert_eq!(judge(&paths.into(), |_| Ok((TOOLS.into(), now.clone()))).unwrap().len(), count, "{now}");
