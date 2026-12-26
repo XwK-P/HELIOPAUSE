@@ -195,12 +195,11 @@ fn headers(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
 /// Cables that someone meant to tidy up.
 fn loose_wires(m: &mut Mesh, dice: &mut Dice) {
     let z = FRONT + 0.36;
-    let points = [[-3.2, 7.0], [-2.55, 5.8], [-0.1, 4.8], [0.62, 6.4], [1.35, 7.35], [2.0, 5.9], [2.6, 4.2], [0.15, 7.2], [-1.3, 7.8], [-0.62, 4.3], [-1.6, 2.6], [3.1, 6.4]];
-    for i in 0..16usize {
-        let (a, b) = (points[i % points.len()], points[(i * 5 + 3) % points.len()]);
+    let points = [[-3.2, 7.0], [-2.55, 5.8], [-1.6, 6.6], [-0.62, 4.4], [-0.1, 4.8], [0.62, 6.0], [1.35, 7.3], [2.0, 5.9], [2.6, 4.2], [3.1, 6.4]];
+    for w in points.windows(2) {
         let p = |q: [f64; 2], dice: &mut Dice| [q[0] + dice.between(-0.1, 0.1), q[1], z + dice.between(-0.05, 0.05)];
-        let (a, b) = (p(a, dice), p(b, dice));
-        let sag = dice.between(0.15, 0.55);
+        let (a, b) = (p(w[0], dice), p(w[1], dice));
+        let sag = dice.between(0.10, 0.45);
         let count = 1 + dice.pick(3);
         m.harness(a, b, sag, count, dice);
     }
