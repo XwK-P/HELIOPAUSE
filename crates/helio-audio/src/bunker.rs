@@ -40,14 +40,7 @@ impl Bunker {
             kept: (-6.9 * seconds / ROOM_FADE).exp(),
             plaster: OnePole::new(2_600.0, rate),
         });
-        Bunker {
-            wall: [OnePole::new(WALL_HZ, rate); 2],
-            room,
-            apart: Svf::new(APART_HZ, 0.7, rate),
-            write: 0,
-            inside: Glide::default(),
-            idle: true,
-        }
+        Bunker { wall: [OnePole::new(WALL_HZ, rate); 2], room, apart: Svf::new(APART_HZ, 0.7, rate), write: 0, inside: Glide::default(), idle: true }
     }
 
     pub fn silence(&mut self, indoors: f32) {

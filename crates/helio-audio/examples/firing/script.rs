@@ -3,6 +3,7 @@
 //! The engine's numbers are those of docs/simulation/missions/first-static-firing.md and its table
 //! over time, reference/first-static-firing.csv.
 
+use helio_audio::Listener;
 use helio_packets::Plume;
 use helio_seen::{EngineFx, EnginePhase, Seen, SiteAir, StandFx};
 use helio_time::SimTime;
@@ -11,8 +12,8 @@ use helio_time::SimTime;
 #[derive(Clone, Copy, Debug)]
 pub struct Script {
     pub deluge_on: f64,
-    pub igniter: f64,
-    pub first_flame: f64,
+    /// When the valves are told to open. The vent closes 3 s before.
+    pub command: f64,
     pub cutoff: f64,
     pub deluge_off: f64,
     /// Fraction of rated chamber pressure at mainstage.
@@ -21,8 +22,26 @@ pub struct Script {
 
 impl Default for Script {
     fn default() -> Self {
-        Script { deluge_on: 5.0, igniter: 8.0, first_flame: 9.0, cutoff: 24.8, deluge_off: 30.0, throttle: 1.0 }
+        Script { deluge_on: 3.7, command: 8.7, cutoff: 24.8, deluge_off: 30.0, throttle: 1.0 }
     }
+}
+
+/// The 24-second take of the direction sheet, section 6.2.
+pub const TAKE: Script = Script { deluge_on: -2.0, command: 3.0, cutoff: 17.0, deluge_off: 40.0, throttle: 1.0 };
+pub const TAKE_SECONDS: f64 = 24.0;
+
+/// A listener who faces the stand, `degrees` off the exhaust's direction.
+pub fn listener(distance: f64, degrees: f64, height: f64) -> Listener {
+    let (sin, cos) = degrees.to_radians().sin_cos();
+    Listener { position: [distance * cos, height, distance * sin], right: [sin, 0.0, -cos], indoors: 0.0 }
+}
+
+/// The take's camera: from position C to position A in one smooth push between 8 and 11 s.
+pub fn flown(t: f64) -> Listener {
+    let x = ((t - 8.0) / 3.0).clamp(0.0, 1.0);
+    let x = x * x * x * (x * (6.0 * x - 15.0) + 10.0);
+    let distance = 1_000.0 * (60.0f64 / 1_000.0).powf(0.35 * x) * (1.0 - x) + 60.0 * x;
+    listener(distance, 75.0 - 15.0 * x, 12.0 - 10.3 * x)
 }
 
 fn smooth(from: f64, to: f64, t: f64) -> f64 {
@@ -129,26 +148,25 @@ impl Script {
 
     /// Chamber pressure as a fraction of rated.
     pub fn chamber(&self, t: f64) -> f64 {
-        self.throttle * read(&START, t - self.command())[0] * read(&STOP, t - self.cutoff)[0]
+        self.throttle * read(&START, t - self.command)[0] * read(&STOP, t - self.cutoff)[0]
     }
 
     fn shaft(&self, t: f64) -> f64 {
-        let spin = if t < self.command() { 0.0 } else { read(&START, t - self.command())[1] };
+        let spin = if t < self.command { 0.0 } else { read(&START, t - self.command)[1] };
         self.throttle.sqrt() * spin * read(&STOP, t - self.cutoff)[1]
     }
 
-    /// When the valves were told to open.
-    fn command(&self) -> f64 {
-        self.first_flame - 0.31
+    pub fn first_flame(&self) -> f64 {
+        self.command + START[0][0]
     }
 
     fn phase(&self, t: f64) -> EnginePhase {
         match t {
             t if t < 2.0 => EnginePhase::Off,
-            t if t < self.igniter - 0.8 => EnginePhase::Chilldown,
-            t if t < self.igniter => EnginePhase::Ready,
-            t if t < self.first_flame => EnginePhase::Ignition,
-            t if t < self.first_flame + 0.76 => EnginePhase::Spool,
+            t if t < self.command - 0.8 => EnginePhase::Chilldown,
+            t if t < self.command => EnginePhase::Ready,
+            t if t < self.first_flame() => EnginePhase::Ignition,
+            t if t < self.command + 1.07 => EnginePhase::Spool,
             t if t < self.cutoff => EnginePhase::Mainstage,
             t if t < self.cutoff + 3.2 => EnginePhase::Shutdown,
             _ => EnginePhase::Off,
@@ -157,7 +175,7 @@ impl Script {
 
     pub fn engine(&self, t: f64) -> EngineFx {
         let chamber = self.chamber(t);
-        let start = smooth(-0.15, -0.05, t - self.first_flame) * (1.0 - smooth(0.25, 0.6, t - self.first_flame));
+        let start = smooth(0.16, 0.26, t - self.command) * (1.0 - smooth(0.56, 0.91, t - self.command));
         let after = t - self.cutoff - 1.8;
         let dribble = if after > 0.0 { smooth(0.0, 1.2, after) * (-after / 1.6).exp() } else { 0.0 };
         EngineFx {
@@ -165,8 +183,9 @@ impl Script {
             chamber,
             chamber_pressure: 16.0e5 * chamber,
             shaft_speed: self.shaft(t),
-            igniter: smooth(self.igniter, self.igniter + 0.05, t) * (1.0 - smooth(0.6, 0.8, t - self.first_flame)),
-            chill_flow: 1.2 * smooth(2.0, 3.0, t) * (1.0 - smooth(self.igniter - 0.9, self.igniter - 0.6, t)),
+            igniter: smooth(0.0, 0.05, t - self.command) * (1.0 - smooth(0.9, 1.1, t - self.command)),
+            chill_flow: 1.2 * smooth(2.0, 3.0, t) * (1.0 - smooth(-0.9, -0.6, t - self.command)),
+            turbine_exhaust: 0.6 * self.shaft(t).powi(2),
             lazy_flow: 1.6 * start + 2.2 * dribble,
             plume: plume(chamber),
             ..EngineFx::default()
@@ -175,7 +194,8 @@ impl Script {
 
     pub fn seen(&self, t: f64) -> Seen {
         let water = smooth(self.deluge_on, self.deluge_on + 1.5, t) * (1.0 - smooth(self.deluge_off, self.deluge_off + 2.0, t));
-        let stand = StandFx { deluge_flow: 180.0 * water, tank_vent: 0.05, floodlights: 1.0, beacon: t < self.cutoff };
+        let vent = 0.05 * (1.0 - smooth(-3.1, -3.0, t - self.command));
+        let stand = StandFx { deluge_flow: 180.0 * water, tank_vent: vent, floodlights: 1.0, beacon: t < self.cutoff };
         Seen { time: SimTime::from_millis((t * 1_000.0) as i64), engines: vec![self.engine(t)], stand, air: Script::air() }
     }
 }

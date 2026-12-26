@@ -26,6 +26,14 @@ const BOUNCE_HZ: [f32; DETOURS] = [5_000.0, 3_400.0, 2_400.0, 4_000.0, 5_000.0];
 /// one point. PRP-M23 puts it at 100 diameters.
 const CLOSE: f32 = 48.0;
 
+/// The noise keeps the pitch of an exhaust this fast, m/s, when the real one is slower.
+const SLOWEST: f32 = 550.0;
+/// How far and how fast a steady engine's roar wanders, in nepers and Hz. With the noise's own
+/// chance it makes about 2 dB either way from one half second to the next, which lies between the
+/// two recorded engines that the direction sheet listens to.
+const RESTLESS: f32 = 0.13;
+const RESTLESS_HZ: f32 = 1.2;
+
 /// A later, duller way to the listener.
 #[derive(Clone, Copy, Debug, Default)]
 struct Detour {
@@ -81,6 +89,7 @@ pub struct Jet {
     turbulence: Turbulence,
     equalizer: Equalizer,
     sputter: Wander,
+    restless: Wander,
     air_swell: [Wander; 3],
     shimmer: [Wander; GROUND_HEIGHTS.len()],
     ears: [Ear; 2],
@@ -98,6 +107,7 @@ impl Jet {
             turbulence: Turbulence::new(rate),
             equalizer: Equalizer::new(rate),
             sputter: Wander::new(13.0, rate, 152),
+            restless: Wander::new(RESTLESS_HZ, rate, 159),
             air_swell: [153, 154, 155].map(|seed| Wander::new(0.45, rate, seed)),
             shimmer: [156, 157, 158].map(|seed| Wander::new(3.0, rate, seed)),
             ears: [Ear::new(rate), Ear::new(rate)],
@@ -152,7 +162,8 @@ impl Jet {
         let burning = sent.power > 1.0e-3 && sent.speed > 50.0 && sent.diameter > 0.02;
         let jet = Sent { power: sent.power, speed: sent.speed, diameter: sent.diameter, separated: sent.separated };
         if burning {
-            (self.pace, self.width) = (jet.speed / jet.diameter, jet.diameter);
+            // The last breath of an engine is slow, but its pitch must not dive while it fades.
+            (self.pace, self.width) = (jet.speed.max(SLOWEST) / jet.diameter, jet.diameter);
         }
         let crackle = roar::crackle(jet.speed, place.sound_speed, angle);
         let detours = self.detours(place, distance);
@@ -169,8 +180,8 @@ impl Jet {
             place.ear_offsets([along, stretch.height, 0.0]).map(|offset| (offset + 0.5) / place.sound_speed)
         });
         self.turbulence.aim(self.pace, crackle, offsets);
-        let sputter = self.sputter.swell(0.35 * sent.rough).min(1.6);
-        self.aim_ears(place, distance, pressure * sputter, &detours);
+        let unsteady = self.sputter.swell(0.35 * sent.rough).min(1.6) * self.restless.swell(RESTLESS * (1.0 - sent.rough));
+        self.aim_ears(place, distance, pressure * unsteady, &detours);
         pressure
     }
 

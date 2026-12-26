@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::script::Script;
+use common::script::{Script, TAKE, TAKE_SECONDS, flown};
 use common::*;
 use helio_audio::Listener;
 
@@ -69,9 +69,13 @@ fn aud_05_a_flying_camera_bends_no_pitch() {
 
 #[test]
 fn aud_06_true_peak_stays_under_minus_1_db() {
+    let mut sounds = vec![render(TAKE_SECONDS, false, |t| (TAKE.seen(t), flown(t)))];
     for place in [listener(10.0, 60.0, 1.7), position_a(), position_c()] {
-        let sound = render(36.0, false, |t| (Script::default().seen(t), place));
+        sounds.push(render(36.0, false, |t| (Script::default().seen(t), place)));
+    }
+    for sound in sounds {
         let peak = true_peak(&sound);
+        println!("{peak:.2} dBTP");
         assert!(peak <= -1.0, "{peak:.2} dBTP");
     }
 }
@@ -96,12 +100,12 @@ fn aud_08_nothing_of_the_engine_is_heard_before_it_arrives() {
     let fired = render(12.3, true, |t| (script.seen(t), position_c()));
     let idle = render(12.3, true, |t| {
         let mut seen = script.seen(t);
-        if t >= script.first_flame {
-            seen.engines[0] = script.engine(script.first_flame - 0.4);
+        if t >= script.first_flame() {
+            seen.engines[0] = script.engine(script.command - 0.1);
         }
         (seen, position_c())
     });
-    let (from, to) = (script.first_flame, script.first_flame + 2.9);
+    let (from, to) = (script.first_flame(), script.first_flame() + 2.9);
     for (a, b) in between(&fired, from, to).iter().zip(between(&idle, from, to)) {
         assert!((a - b).abs() < 1.0e-6);
     }
@@ -171,12 +175,16 @@ fn the_roar_survives_small_speakers_and_mono() {
     // One pole at 200 Hz twice, as gentle as a laptop's speakers.
     let (mut slow, mut slower) = ([0.0f32; 2], [0.0f32; 2]);
     let keep = 1.0 - (-std::f32::consts::TAU * 200.0 / RATE as f32).exp();
-    let small: Vec<f32> = mono.iter().enumerate().map(|(i, x)| {
-        slow[i % 2] += keep * (x - slow[i % 2]);
-        let high = x - slow[i % 2];
-        slower[i % 2] += keep * (high - slower[i % 2]);
-        high - slower[i % 2]
-    }).collect();
+    let small: Vec<f32> = mono
+        .iter()
+        .enumerate()
+        .map(|(i, x)| {
+            slow[i % 2] += keep * (x - slow[i % 2]);
+            let high = x - slow[i % 2];
+            slower[i % 2] += keep * (high - slower[i % 2]);
+            high - slower[i % 2]
+        })
+        .collect();
     assert!(whole - loudness(&mono) < 1.5, "mono loses {:.1} LU", whole - loudness(&mono));
     assert!(whole - loudness(&small) < 7.0, "small speakers lose {:.1} LU", whole - loudness(&small));
 }

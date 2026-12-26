@@ -9,14 +9,9 @@ use helio_audio::{Listener, Synth};
 use helio_seen::{EngineFx, EnginePhase, Seen};
 pub use measure::*;
 use script::Script;
+pub use script::listener;
 
 pub const FRAME: f64 = 1.0 / 60.0;
-
-/// A listener who faces the stand, `degrees` off the exhaust's direction.
-pub fn listener(distance: f64, degrees: f64, height: f64) -> Listener {
-    let (sin, cos) = degrees.to_radians().sin_cos();
-    Listener { position: [distance * cos, height, distance * sin], right: [sin, 0.0, -cos], indoors: 0.0 }
-}
 
 pub fn position_a() -> Listener {
     listener(60.0, 60.0, 1.7)
@@ -46,7 +41,7 @@ pub fn render(seconds: f64, pressure: bool, scene: impl Fn(f64) -> (Seen, Listen
 
 /// The scene with an engine that runs steadily between two moments and does nothing else.
 pub fn steady(t: f64, on: f64, off: f64, change: impl Fn(&mut EngineFx)) -> Seen {
-    let script = Script { deluge_on: 1.0e6, igniter: -20.0, first_flame: -10.0, cutoff: 1.0e6, deluge_off: 2.0e6, throttle: 1.0 };
+    let script = Script { deluge_on: 1.0e6, command: -10.0, cutoff: 1.0e6, deluge_off: 2.0e6, throttle: 1.0 };
     let mut seen = script.seen(0.0);
     seen.stand.tank_vent = 0.0;
     if t >= on && t < off {

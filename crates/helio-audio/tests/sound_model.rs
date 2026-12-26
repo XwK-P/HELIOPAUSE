@@ -10,21 +10,17 @@ use helio_seen::{EngineFx, Seen};
 
 /// Third octaves from 31.5 Hz to 8 kHz at steady burn, dB (section 4).
 const AT_A: [f64; 25] = [
-    115.0, 118.0, 120.0, 121.0, 123.0, 124.0, 124.0, 124.0, 124.0, 124.0, 124.0, 123.0, 122.0, 121.0, 120.0, 119.0, 118.0, 117.0, 115.0, 114.0,
-    113.0, 111.0, 110.0, 107.0, 104.0,
+    115.0, 118.0, 120.0, 121.0, 123.0, 124.0, 124.0, 124.0, 124.0, 124.0, 124.0, 123.0, 122.0, 121.0, 120.0, 119.0, 118.0, 117.0, 115.0, 114.0, 113.0, 111.0,
+    110.0, 107.0, 104.0,
 ];
 const AT_B: [f64; 25] = [
-    92.0, 95.0, 97.0, 98.0, 100.0, 102.0, 103.0, 104.0, 105.0, 106.0, 106.0, 106.0, 106.0, 106.0, 105.0, 104.0, 103.0, 102.0, 100.0, 99.0, 97.0,
-    95.0, 92.0, 89.0, 88.0,
+    92.0, 95.0, 97.0, 98.0, 100.0, 102.0, 103.0, 104.0, 105.0, 106.0, 106.0, 106.0, 106.0, 106.0, 105.0, 104.0, 103.0, 102.0, 100.0, 99.0, 97.0, 95.0, 92.0,
+    89.0, 88.0,
 ];
-const AT_C: [f64; 25] = [
-    86.0, 89.0, 91.0, 92.0, 94.0, 95.0, 96.0, 96.0, 97.0, 97.0, 96.0, 96.0, 95.0, 94.0, 93.0, 91.0, 88.0, 85.0, 82.0, 81.0, 80.0, 79.0, 78.0, 77.0,
-    76.0,
-];
-const IN_BUNKER: [f64; 25] = [
-    57.0, 57.0, 57.0, 56.0, 56.0, 56.0, 55.0, 54.0, 53.0, 52.0, 50.0, 48.0, 46.0, 44.0, 41.0, 38.0, 35.0, 32.0, 28.0, 25.0, 21.0, 17.0, 12.0, 7.0,
-    4.0,
-];
+const AT_C: [f64; 25] =
+    [86.0, 89.0, 91.0, 92.0, 94.0, 95.0, 96.0, 96.0, 97.0, 97.0, 96.0, 96.0, 95.0, 94.0, 93.0, 91.0, 88.0, 85.0, 82.0, 81.0, 80.0, 79.0, 78.0, 77.0, 76.0];
+const IN_BUNKER: [f64; 25] =
+    [57.0, 57.0, 57.0, 56.0, 56.0, 56.0, 55.0, 54.0, 53.0, 52.0, 50.0, 48.0, 46.0, 44.0, 41.0, 38.0, 35.0, 32.0, 28.0, 25.0, 21.0, 17.0, 12.0, 7.0, 4.0];
 
 fn bunker() -> Listener {
     Listener { indoors: 1.0, ..position_b() }
@@ -64,12 +60,9 @@ fn compare(name: &str, sound: &[f64], table: &[f64; 25], overall: f64) -> Vec<St
 #[test]
 fn fir_v13_levels_at_a_b_c_and_in_the_bunker() {
     let mut misses = Vec::new();
-    for (name, place, table, overall) in [
-        ("A", position_a(), &AT_A, 134.8),
-        ("B", position_b(), &AT_B, 116.5),
-        ("C", position_c(), &AT_C, 106.7),
-        ("bunker", bunker(), &IN_BUNKER, 68.0),
-    ] {
+    for (name, place, table, overall) in
+        [("A", position_a(), &AT_A, 134.8), ("B", position_b(), &AT_B, 116.5), ("C", position_c(), &AT_C, 106.7), ("bunker", bunker(), &IN_BUNKER, 68.0)]
+    {
         misses.extend(compare(name, &engine_alone(place, 30.0, |_| {}), table, overall));
     }
     assert!(misses.is_empty(), "{misses:#?}");
@@ -114,9 +107,11 @@ fn fir_v14_crackle_has_the_pages_skewness() {
         println!("{name}: {found:.2}, page {expected}");
         assert!((found / expected - 1.0f64).abs() < 0.3, "{name}: {found:.1}, page {expected}");
     }
-    let behind = measure(position_b(), 1.0);
-    println!("B: {behind:.2}, page 0.1");
-    assert!(behind.abs() < 0.4, "B: {behind:.2}, page 0.1");
+    for (name, place) in [("B", position_b()), ("bunker", bunker())] {
+        let behind = measure(place, 1.0);
+        println!("{name}: {behind:.2}, page 0.1");
+        assert!(behind.abs() < 0.4, "{name}: {behind:.2}, page 0.1");
+    }
 }
 
 #[test]
@@ -145,7 +140,7 @@ fn fir_v15_shut_valves_make_no_sound() {
 }
 
 /// Seconds since the command and level at A, dB, from reference/first-static-firing.csv.
-const OVER_TIME: [(f64, f64); 11] = [
+const OVER_TIME: [(f64, f64); 13] = [
     (0.8, 129.0),
     (1.0, 132.0),
     (1.3, 135.0),
@@ -157,16 +152,33 @@ const OVER_TIME: [(f64, f64); 11] = [
     (32.0, 121.0),
     (32.4, 116.0),
     (32.8, 109.0),
+    (33.0, 104.0),
+    (33.1, 100.0),
 ];
 
 #[test]
 fn levels_follow_the_start_and_the_shutdown() {
-    let script = Script { deluge_on: 1.0e6, igniter: 0.6, first_flame: 1.31, cutoff: 31.0, deluge_off: 2.0e6, throttle: 1.0 };
-    let sound = left(&render(35.0, true, |t| (script.seen(t), position_a())));
-    for (t, expected) in OVER_TIME {
-        let (from, to) = (((t + 0.95) * 48_000.0) as usize, ((t + 1.05) * 48_000.0) as usize);
-        let level = decibels(rms(&sound[from..to]));
-        println!("{t} s: {level:.1} dB, page {expected}");
-        assert!((level - expected).abs() < 4.0, "{t} s: {level:.1} dB, page {expected}");
+    // A starting engine is uneven, so one tenth of a second of one firing says little. Eight
+    // firings, each at another moment of the noise, give the level.
+    const FIRINGS: u32 = 8;
+    let mut powers = [0.0; OVER_TIME.len()];
+    for firing in 0..FIRINGS {
+        let command = 1.0 + 0.37 * f64::from(firing);
+        let script = Script { deluge_on: 1.0e6, command, cutoff: command + 14.0, deluge_off: 2.0e6, throttle: 1.0 };
+        let sound = left(&render(command + 18.0, true, |t| (script.seen(t), position_a())));
+        for (power, (t, _)) in powers.iter_mut().zip(OVER_TIME) {
+            // The page burns for 30 s, which is 16 s more of the same roar.
+            let middle = command + if t < 30.0 { t } else { t - 16.0 };
+            let at = |t: f64| (t * f64::from(RATE)) as usize;
+            *power += rms(&sound[at(middle - 0.05)..at(middle + 0.05)]).powi(2) / f64::from(FIRINGS);
+        }
+    }
+    let levels = powers.map(|p| decibels(p.sqrt()));
+    println!("{levels:.1?}, page {OVER_TIME:?}");
+    for (level, (t, expected)) in levels.into_iter().zip(OVER_TIME) {
+        // In the last 0.3 s the page falls below what its own formula makes of its own thrust and
+        // speed (109 dB at 33.0 s). The synthesizer follows the formula.
+        let room = if t < 32.9 { 3.0 } else { 8.0 };
+        assert!((level - expected).abs() < room, "{t} s: {level:.1} dB, page {expected}");
     }
 }

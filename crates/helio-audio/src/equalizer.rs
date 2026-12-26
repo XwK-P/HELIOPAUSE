@@ -63,11 +63,12 @@ pub struct Equalizer {
 
 impl Equalizer {
     pub fn new(rate: f32) -> Self {
-        let overlap = std::array::from_fn(|node| {
-            std::array::from_fn(|column| {
-                if column == 0 { 1.0 } else { Shelf::new(middle(column - 1), PROBE_DB, rate).response(audible(node, rate), rate) / PROBE_DB }
-            })
-        });
+        let overlap =
+            std::array::from_fn(|node| {
+                std::array::from_fn(|column| {
+                    if column == 0 { 1.0 } else { Shelf::new(middle(column - 1), PROBE_DB, rate).response(audible(node, rate), rate) / PROBE_DB }
+                })
+            });
         Equalizer { shelves: [Shelf::new(1_000.0, 0.0, rate); SHELVES], solve: inverse(overlap), rate }
     }
 

@@ -29,8 +29,7 @@ pub const SURFACES: [Surface; 4] = [
 ];
 
 /// Parts of each surface: how deep each lies, in units of `depth`, and its share of the pressure.
-const PARTS: [(f32, f32); 8] =
-    [(0.0, 0.50), (0.19, 0.62), (0.41, 0.45), (0.66, 0.33), (1.0, 0.22), (1.45, 0.13), (2.0, 0.07), (2.7, 0.035)];
+const PARTS: [(f32, f32); 8] = [(0.0, 0.50), (0.19, 0.62), (0.41, 0.45), (0.66, 0.33), (1.0, 0.22), (1.45, 0.13), (2.0, 0.07), (2.7, 0.035)];
 
 impl Surface {
     fn way(&self, place: &Place) -> f32 {

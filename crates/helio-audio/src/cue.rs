@@ -86,6 +86,8 @@ numbers! {
         igniter,
         chill,
         lazy,
+        /// Steam and oxygen from the turbine's pipe, kg/s.
+        steam,
         deluge,
         vent,
         /// `EnginePhase` as a number that only grows from start to shutdown.
@@ -166,6 +168,7 @@ impl Cue {
         self.igniter = self.igniter.max(number(engine.igniter, 0.0, 1.0));
         self.chill += number(engine.chill_flow, 0.0, 50.0);
         self.lazy += number(engine.lazy_flow, 0.0, 200.0);
+        self.steam += number(engine.turbine_exhaust, 0.0, 200.0);
         let phase = match engine.phase {
             EnginePhase::Off => phase::OFF,
             EnginePhase::Chilldown => phase::CHILLDOWN,
@@ -189,8 +192,7 @@ impl Cue {
         [self.x, self.y, self.z] = listener.position.map(|v| number(v, -FAR, FAR));
         let right = listener.right.map(|v| number(v, -1.0, 1.0));
         let length = right.iter().map(|v| v * v).sum::<f32>().sqrt();
-        [self.right_x, self.right_y, self.right_z] =
-            if length > 0.1 { right.map(|v| v / length) } else { [1.0, 0.0, 0.0] };
+        [self.right_x, self.right_y, self.right_z] = if length > 0.1 { right.map(|v| v / length) } else { [1.0, 0.0, 0.0] };
         self.indoors = number(f64::from(listener.indoors), 0.0, 1.0);
     }
 }
@@ -214,7 +216,8 @@ mod tests {
     #[test]
     fn the_rated_jet_makes_177_db_of_sound() {
         let (gamma, gas_constant, exit_temperature, exit_mach) = (1.172, 344.5, 2_196.0, 2.51);
-        let exhaust = Plume { exit_pressure: 0.767 * 101_325.0, ambient_pressure: 101_325.0, exit_temperature, exit_mach, gamma, gas_constant, ..Plume::default() };
+        let exhaust =
+            Plume { exit_pressure: 0.767 * 101_325.0, ambient_pressure: 101_325.0, exit_temperature, exit_mach, gamma, gas_constant, ..Plume::default() };
         let plume = Plume { thrust: 93.0e3, exit_radius: 0.24, separation_radius: 0.24, ..exhaust };
         let seen = Seen { engines: vec![EngineFx { plume, ..EngineFx::default() }], ..Seen::default() };
         let cue = Cue::new(&seen, &Listener::default(), Range::Medium, 0.016);

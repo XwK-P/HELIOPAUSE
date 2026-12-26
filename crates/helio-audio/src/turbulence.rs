@@ -206,7 +206,7 @@ impl Turbulence {
         self.write = self.write.wrapping_add(1);
         let ahead = self.ahead.next().max(1.0e-4);
         for (sum, steepener) in sums.iter_mut().zip(&mut self.steepeners) {
-            *sum = steepener.step(*sum * ahead) / ahead;
+            *sum = steepener.step(*sum, ahead);
         }
         sums
     }

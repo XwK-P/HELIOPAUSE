@@ -14,6 +14,7 @@ pub mod site {
     pub const BUCKET_EXIT: V3 = [2.6, 0.9, 0.0];
     pub const PUMPS: V3 = [0.3, 8.6, 0.4];
     pub const VENT: V3 = [1.2, 17.0, 0.6];
+    pub const TURBINE_PIPE: V3 = [1.45, 5.91, -1.25];
 }
 
 /// The listener and the air around them.

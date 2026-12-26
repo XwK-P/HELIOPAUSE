@@ -12,6 +12,8 @@ const RING: usize = 8_192;
 const REACH: f32 = 0.94;
 
 pub struct Steepener {
+    /// Samples that a pressure of 1 ran ahead when each sample came in, and that the sample itself runs.
+    ahead: Box<[f32; RING]>,
     advance: Box<[f32; RING]>,
     integral: Box<[f64; RING]>,
     /// Indices of the samples that can still win, oldest first.
@@ -28,6 +30,7 @@ impl Steepener {
     pub fn new(rate: f32) -> Self {
         let held = ((rate / 120.0) as u32).clamp(32, RING as u32 / 4);
         let mut steepener = Steepener {
+            ahead: Box::new([1.0; RING]),
             advance: Box::new([0.0; RING]),
             integral: Box::new([0.0; RING]),
             front: Box::new([0; RING]),
@@ -44,12 +47,13 @@ impl Steepener {
 
     /// Forgets everything.
     pub fn silence(&mut self) {
+        self.ahead.fill(1.0);
         self.advance.fill(0.0);
         self.integral.fill(0.0);
         self.front.fill(0);
         (self.head, self.tail, self.written, self.total, self.last) = (0, 1, 0, 0.0, 0.0);
         for _ in 0..self.held {
-            self.step(0.0);
+            self.step(0.0, 1.0);
         }
     }
 
@@ -58,15 +62,17 @@ impl Steepener {
         self.held as f32
     }
 
-    /// Takes and returns a pressure expressed as the number of samples it runs ahead.
+    /// Takes and returns a pressure. A pressure of 1 runs `ahead` samples ahead, which may change
+    /// from one sample to the next but is never 0.
     #[inline]
-    pub fn step(&mut self, advance: f32) -> f32 {
+    pub fn step(&mut self, pressure: f32, ahead: f32) -> f32 {
         let limit = REACH * self.held as f32;
-        let advance = limit * soft_limit(advance / limit);
+        let advance = limit * soft_limit(pressure * ahead / limit);
         self.written = self.written.wrapping_add(1);
         self.total += 0.5 * f64::from(advance + self.last);
         self.last = advance;
         let slot = self.written as usize % RING;
+        self.ahead[slot] = ahead;
         self.advance[slot] = advance;
         self.integral[slot] = self.total;
         self.add_candidate();
@@ -108,9 +114,7 @@ impl Steepener {
 
     #[inline]
     fn sample(&mut self, moment: f32) -> f32 {
-        while self.tail.wrapping_sub(self.head) >= 2
-            && self.handover(self.candidate(self.head), self.candidate(self.head.wrapping_add(1))) <= moment
-        {
+        while self.tail.wrapping_sub(self.head) >= 2 && self.handover(self.candidate(self.head), self.candidate(self.head.wrapping_add(1))) <= moment {
             self.head = self.head.wrapping_add(1);
         }
         let winner = self.candidate(self.head);
@@ -120,7 +124,7 @@ impl Steepener {
         let miss = moment - self.offset(winner) + here;
         let slope = if miss > 0.0 { at(winner.wrapping_add(1)) - here } else { here - at(winner.wrapping_sub(1)) };
         let slope = slope.min(0.75);
-        here + slope * (miss / (1.0 - slope)).clamp(-1.0, 1.0)
+        (here + slope * (miss / (1.0 - slope)).clamp(-1.0, 1.0)) / self.ahead[winner as usize % RING]
     }
 }
 
@@ -141,7 +145,7 @@ mod tests {
 
     fn steepened(amplitude: f32, period: f32, count: usize) -> Vec<f32> {
         let mut steepener = Steepener::new(48_000.0);
-        (0..count).map(|i| steepener.step(amplitude * (std::f32::consts::TAU * i as f32 / period).sin())).collect()
+        (0..count).map(|i| steepener.step(amplitude * (std::f32::consts::TAU * i as f32 / period).sin(), 1.0)).collect()
     }
 
     #[test]
@@ -173,8 +177,18 @@ mod tests {
         let mut steepener = Steepener::new(48_000.0);
         let mut noise = crate::dsp::Noise::new(1);
         for _ in 0..200_000 {
-            let y = steepener.step(noise.white() * 500.0);
+            let y = steepener.step(noise.white() * 500.0, 1.0);
             assert!(y.is_finite() && y.abs() <= 800.0);
+        }
+    }
+
+    #[test]
+    fn a_crackle_that_dies_makes_nothing_louder() {
+        let mut steepener = Steepener::new(48_000.0);
+        for i in 0..4_000 {
+            let ahead = 20.0 * (-(i as f32 - 2_000.0).max(0.0) / 100.0).exp() + 1.0e-4;
+            let y = steepener.step((std::f32::consts::TAU * i as f32 / 200.0).sin(), ahead);
+            assert!(y.abs() <= 1.01, "{i}: {y}");
         }
     }
 }

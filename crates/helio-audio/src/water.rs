@@ -20,11 +20,7 @@ pub struct Water {
 
 impl Water {
     pub fn new(rate: f32) -> Self {
-        Water {
-            spray: Hiss::new(SPRAY, rate, 400),
-            pour: Hiss::new(POUR, rate, 410),
-            steam: Hiss::new(STEAM, rate, 420),
-        }
+        Water { spray: Hiss::new(SPRAY, rate, 400), pour: Hiss::new(POUR, rate, 410), steam: Hiss::new(STEAM, rate, 420) }
     }
 
     pub fn render(&mut self, sent: &Emission, place: &Place, out: &mut Stereo) {

@@ -31,7 +31,6 @@ fn shape(kind: EventKind, s: f32, chance: &mut Noise) -> Shape {
             let push = (700.0 * s, chance.between(0.0015, 0.004));
             blast(push, (330.0 * s, chance.between(0.012, 0.04), chance.between(500.0, 1_300.0)))
         }
-        EventKind::Chuff => blast((70.0 * s, 0.016), (300.0 * s, 0.16, 330.0)),
     }
 }
 
@@ -41,12 +40,7 @@ fn blast((push, push_seconds): (f32, f32), (burst, burst_seconds, burst_hz): (f3
 
 fn metal(kind: EventKind, s: f32, chance: &mut Noise) -> Shape {
     if kind == EventKind::Valve {
-        Shape {
-            ring: 2.5 * s,
-            ring_seconds: 0.016,
-            ring_hz: chance.between(560.0, 900.0),
-            ..blast((1.5 * s, 0.0008), (5.0 * s, 0.006, 1_900.0))
-        }
+        Shape { ring: 2.5 * s, ring_seconds: 0.016, ring_hz: chance.between(560.0, 900.0), ..blast((1.5 * s, 0.0008), (5.0 * s, 0.006, 1_900.0)) }
     } else {
         Shape {
             ring: 0.25 * s,
