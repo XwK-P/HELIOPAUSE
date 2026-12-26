@@ -23,7 +23,7 @@ Cite as "BEN 3.4", which is section 3.4 of document 03. Section numbers are stab
 
 ## Where the numbers come from
 
-- **What a design does** is computed by [the simulation](../../simulation/README.md): engines by document 02, shells by 03, failures by 10, bands by 15. Where this document and those disagree on a formula, they win. The tables here use them as [pull request 32](https://github.com/XwK-P/HELIOPAUSE/pull/32) changes them.
+- **What a design does** is computed by [the simulation](../../simulation/README.md): engines by document 02, shells by 03, failures by 10, bands by 15. Where this document and those disagree on a formula, they win. The tables here use them as [pull request 32](https://github.com/XwK-P/HELIOPAUSE/pull/32) had them on 26 December 2026. Its rules for the mass of walls and pumps are being rebuilt for large engines. When it is merged, the script runs again and the masses in 3.4, 3.5, 3.12 and 5.8 are refreshed. The supplied engine hardly changes.
 - **How a design is stored** is [technical design 06, section 7](../../tech/06-content-and-assets.md#7-content-as-text).
 - **Ranges, defaults, names, limits shown and hours of work** are set here.
 - **Every number that is ours** comes out of [check_engine_and_tank.py](checks/check_engine_and_tank.py), which runs the simulation team's own functions. It is evidence, not game code. Run it again after any change to the tables below.

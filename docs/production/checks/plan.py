@@ -92,12 +92,12 @@ def overlap(a, b):
 
 
 def document_checks():
-    """Every acceptance check in docs/tech, docs/direction and docs/design/articles, with the stage it is first due, where a document says so."""
+    """Every acceptance check in docs/tech, docs/direction and docs/design, with the stage it is first due, where a document says so."""
     found = {}
     for f in sorted((REPO / "docs/direction").rglob("*.md")):
         found.update(dict.fromkeys(re.findall(r"^\| ((?:ART|AUD|IFC)-\d+) \| ", f.read_text(), re.M)))
-    for f in sorted((REPO / "docs/design/articles").glob("*.md")):
-        found.update(dict.fromkeys(re.findall(r"^\| (BEN-\d+) \| ", f.read_text(), re.M)))
+    for f in sorted((REPO / "docs/design").rglob("*.md")):
+        found.update(dict.fromkeys(re.findall(r"^\| ((?:BEN)-\d+) \| ", f.read_text(), re.M)))
     for f in sorted((REPO / "docs/tech").glob("0*.md")):
         for line in f.read_text().splitlines():
             m = re.match(r"\| ((?:ARC|RUN|REN|SAV|PRC|CON|TST|PLT)-\d+) \| ([^|]*)", line)
@@ -206,7 +206,7 @@ def verify(data, pk):
             bad.append(f"{c} has {len(owner[c])} owners: {owner[c]}")
         elif st and owner[c][0] != "later" and owner[c][0].split("/")[0] != st:
             bad.append(f"{c} is due at {st} but {owner[c][0]} owns it")
-    bad += [f"{c} is not in docs/tech, docs/direction or docs/design/articles" for c in owner if c not in due]
+    bad += [f"{c} is not in docs/tech, docs/direction or docs/design" for c in owner if c not in due]
 
     # Every simulation model is built once, or left for a later release.
     where = collections.defaultdict(list)

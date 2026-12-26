@@ -17,7 +17,7 @@
 # cut         its place in the order in which release 1 shrinks. 1 goes first.
 # follows     the package whose thread goes on with this one, so it needs no free place.
 # if_fails    it has a pass mark set in advance. This is what to do when it is missed.
-# checks      acceptance checks of docs/tech, docs/direction and docs/design/articles that must pass when it is merged.
+# checks      acceptance checks of docs/tech, docs/direction and docs/design that must pass when it is merged.
 # models      simulation models of docs/simulation it builds. extends: models it makes bigger.
 #             Which validation cases they must pass is in docs/simulation/13, the validation plan.
 # covers      parts of release 1 it delivers, by id from the [[scope]] list.

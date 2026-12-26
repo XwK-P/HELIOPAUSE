@@ -93,7 +93,7 @@ What a machine can't measure is on the feel list: whether dragging a dimension f
 
 **The simulation**
 
-- Every price in documents 03 and 04 comes from documents 02, 03, 10 and 15 as [pull request 32](https://github.com/XwK-P/HELIOPAUSE/pull/32) changes them.
+- Every price in documents 03 and 04 comes from documents 02, 03, 10 and 15 as [pull request 32](https://github.com/XwK-P/HELIOPAUSE/pull/32) changes them. The mass of walls and pumps in large engines is still being reworked there, and our tables follow it (see the README).
 
 **The work packages**
 
