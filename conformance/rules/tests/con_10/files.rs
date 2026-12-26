@@ -85,9 +85,16 @@ fn patterns(cases: &mut Cases) {
         f.write(THING, THING_TEXT)?;
         f.add(LEDGER, &Entry::thing().with("files", &["extra/thing.txt"]).text())
     });
-    for (pattern, file) in
-        [("**", "images/a.txt"), ("**/*", "images/a.txt"), ("images/*", "images/a.txt"), ("images/**", "images/deep/a.txt"), ("*", "a.txt"), ("*.*", "a.txt")]
-    {
+    for (pattern, file) in [
+        ("**", "images/a.txt"),
+        ("**/*", "images/a.txt"),
+        ("images/*", "images/a.txt"),
+        ("images/**", "images/deep/a.txt"),
+        ("*", "a.txt"),
+        ("*.*", "a.txt"),
+        ("rock.*", "rock.txt"),
+        ("images/rock.*", "images/rock.txt"),
+    ] {
         cases.fault(&format!("the pattern {pattern}, which takes in every kind of file"), &[EXTRA, "extra.more"], move |f| {
             f.write(&format!("packs/base/extra/{file}"), THING_TEXT)?;
             f.write(EXTRA, &ours(pattern).text())
@@ -106,6 +113,21 @@ fn patterns(cases: &mut Cases) {
         f.write("packs/base/extra/deep/deeper/thing.txt", THING_TEXT)?;
         f.write("packs/base/extra/deep/deeper/deepest/thing.txt", THING_TEXT)?;
         f.write(EXTRA, &ours("deep/**/*.txt").text())
+    });
+    for pattern in ["**/*.txt", "**/thing.txt"] {
+        cases.honest(&format!("{pattern} for a file beside the ledger"), move |f| {
+            f.write(THING, THING_TEXT)?;
+            f.write(EXTRA, &ours(pattern).text())
+        });
+    }
+    cases.honest("two stars in the middle that stand for no folder", move |f| {
+        f.write("packs/base/extra/deep/thing.txt", THING_TEXT)?;
+        f.write(EXTRA, &ours("deep/**/*.txt").text())
+    });
+    cases.fault("a file beside the ledger that two entries claim, one with two stars", &[THING], move |f| {
+        plant(f, &Entry::thing())?;
+        f.write("packs/base/extra/deep/other.txt", THING_TEXT)?;
+        f.add(EXTRA, &ours("**/*.txt").text())
     });
     cases.honest("a file that one entry matches twice", |f| {
         plant(f, &Entry::ours("extra.thing", "thing.txt", "content").with("files", &["thing.txt", "*.txt"]))
@@ -185,6 +207,23 @@ fn pictures(cases: &mut Cases) {
     let known = move || mine("face.png").with("sha256", PICTURE_SHA256);
     cases.fault("a picture of ours that changed", &[PICTURE, EXTRA], move |f| picture(f, b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\xff\xfd", known()));
     cases.honest("a picture of ours with its fingerprint", move |f| picture(f, PICTURE_BYTES, known()));
+    cases.fault("a file of ours that is called a text and doesn't read as one", &[THING, EXTRA], |f| {
+        f.write_bytes(THING, b"caf\xe9 and cr\xe8me\n")?;
+        f.write(EXTRA, &Entry::ours("extra.thing", "thing.txt", "text").text())
+    });
+    for (name, usage, text) in [("mark.svg", "icon", "<svg><path d=\"M0 0h9v9z\"/></svg>\n"), ("rock.obj", "geometry", "v 0 0 0\nv 0 0 1\nv 0 1 0\nf 1 2 3\n")]
+    {
+        let path = format!("packs/base/extra/{name}");
+        let same = path.clone();
+        cases.honest(&format!("{name} of ours, which is text, without a fingerprint"), move |f| {
+            f.write(&same, text)?;
+            f.write(EXTRA, &Entry::ours("extra.mark", name, usage).text())
+        });
+        cases.fault(&format!("{name}, which isn't ours, without a fingerprint"), &[&path.clone(), EXTRA], move |f| {
+            f.write(&path, text)?;
+            f.write(EXTRA, &Entry::thing().with("files", &[name]).with("use", usage).without("sha256").text())
+        });
+    }
     cases.honest("a text of ours in other letters, without a fingerprint", |f| {
         plant(f, &Entry::ours("extra.thing", "thing.txt", "text"))?;
         f.write(THING, "Kármán line — 100 km, −40 °C, Ελλάδα, 宇宙\n")

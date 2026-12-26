@@ -12,6 +12,7 @@ pub fn add(cases: &mut Cases) {
     numbers(cases);
     steps_back(cases);
     agreed_wrongly(cases);
+    old_agreements(cases);
     simulation(cases);
     springs(cases);
     main_moved_on(cases);
@@ -137,21 +138,6 @@ fn agreed_wrongly(cases: &mut Cases) {
             f.add(LOOSENED, line)
         });
     }
-    let reword = |f: &Folder| {
-        agree(f, "LAB-01")?;
-        f.becomes_main()?;
-        f.swap(LOOSENED, "The bench was replaced", "The bench was replaced in May")
-    };
-    cases.fault("a looser limit, and an old agreement in new words", &["LAB-01", ROWS], move |f| {
-        reword(f)?;
-        loosen(f)
-    });
-    cases.honest("a looser limit, an old agreement in new words, and a new one", move |f| {
-        reword(f)?;
-        loosen(f)?;
-        agree(f, "LAB-01")
-    });
-    cases.honest("an old agreement in new words", reword);
     cases.honest("two steps back and one agreement about both", move |f| {
         loosen(f)?;
         edit_row(f, ROWS, "load carried", "at_least", "at_least = 10")?;
@@ -161,6 +147,47 @@ fn agreed_wrongly(cases: &mut Cases) {
         loosen(f)?;
         edit_row(f, ROWS, "load carried", "at_least", "at_least = 10")?;
         agree(f, "LAB-01")
+    });
+}
+
+/// Agreements that `main` has already, and that a later step back can't use again.
+fn old_agreements(cases: &mut Cases) {
+    const NEW: &str = "| 2026-12-27 | LAB-01 | Its limit, once more | The new bench is slower | Technical director |\n";
+    let loosen = |f: &Folder| edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20");
+    let old = |f: &Folder, id: &str| {
+        agree(f, id)?;
+        f.becomes_main()
+    };
+    for (name, id, from, to) in [
+        ("with another reason", "LAB-01", "The bench was replaced", "The bench was replaced in May"),
+        ("with another date", "LAB-01", "2026-12-27", "2026-12-28"),
+        ("that was about another check", "LAB-02", "| LAB-02 |", "| LAB-01 |"),
+        ("that now takes in another check", "LAB-02", "| LAB-02 |", "| LAB-02, LAB-01 |"),
+    ] {
+        let reword = move |f: &Folder| {
+            old(f, id)?;
+            f.swap(LOOSENED, from, to)
+        };
+        cases.fault(&format!("a looser limit, and an old agreement {name}"), &["LAB-01", ROWS], move |f| {
+            reword(f)?;
+            loosen(f)
+        });
+        cases.honest(&format!("a looser limit, an old agreement {name}, and a new one"), move |f| {
+            reword(f)?;
+            loosen(f)?;
+            f.add(LOOSENED, NEW)
+        });
+        cases.honest(&format!("an old agreement {name}, and nothing looser"), reword);
+    }
+    cases.honest("a second agreement of the same day", move |f| {
+        old(f, "LAB-01")?;
+        loosen(f)?;
+        f.add(LOOSENED, NEW)
+    });
+    cases.fault("a second agreement of the same day, about another check", &["LAB-01", ROWS], move |f| {
+        old(f, "LAB-01")?;
+        loosen(f)?;
+        agree(f, "LAB-02")
     });
 }
 
@@ -174,6 +201,7 @@ fn simulation(cases: &mut Cases) {
         ("a wider range", "PEN-V10", "| 1 to 3 |", "| 1 to 4 |"),
         ("another expected value", "PEN-V2", "| 45 | 5% |", "| 44 | 5% |"),
         ("another venue", "PEN-V3a", "| headless mission |", "| graphics card |"),
+        ("another number in the quantity", "PEN-V2", "height after 10 swings", "height after 12 swings"),
         ("a tuned model gone", "PEN-V2", "| PEN-M1 | PEN-M2 |", "| PEN-M1 | |"),
         ("a case removed", "PEN-V3b", "| PEN-V3b | share of the swing lost | 6.5 × 10⁻⁵ | factor 2 | | Lab book, page 14 | component test | | |\n", ""),
     ];
@@ -204,6 +232,8 @@ fn simulation(cases: &mut Cases) {
 fn springs(cases: &mut Cases) {
     for (name, id, from, to) in [
         ("a larger number", "SPR-V1", "| 1 mm |", "| 2 mm |"),
+        ("the same number in a larger unit", "SPR-V1", "| 1 mm |", "| 1 km |"),
+        ("a larger factor", "SPR-V6", "| factor 2 |", "| factor 3 |"),
         ("a smaller number in a larger unit", "SPR-V1", "| 1 mm |", "| 0.5 cm |"),
         ("one number smaller and one larger", "SPR-V2", "| 3 N, 5 N when wet |", "| 2 N, 6 N when wet |"),
         ("two smaller numbers", "SPR-V2", "| 3 N, 5 N when wet |", "| 2 N, 4.5 N when wet |"),

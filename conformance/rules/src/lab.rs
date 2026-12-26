@@ -43,6 +43,7 @@ const ROOMS_TEXT: &str = "\
 | ROM-01 | The Stand | Every room has two exits. |
 | ROM-02 | The Stand | The door opens in at most 2 minutes. |
 | ROM-03 | The Seat | The wall stands in the wind of [the storm book](https://example.org/storms/page12.html#3) [17]. |
+| ROM-04 | The Seat | One bell rings within twelve steps of the swing of PEN-V1. |
 ";
 
 const PENDULUM_TEXT: &str = "\
@@ -71,13 +72,14 @@ The period depends on the length alone.
 const SPRINGS_TEXT: &str = "\
 # Springs
 
-| ID | Case | Expected | Tolerance |
-|---|---|---|---|
-| SPR-V1 | Stretch under 2 kg | 14 mm | 1 mm |
-| SPR-V2 | Force at rest | 20 N | 3 N, 5 N when wet |
-| SPR-V3 | Release of the spring | As measured | 5% on speed, 10 m |
-| SPR-V4 | Length kept | 14 mm | 1% after 100 days |
-| SPR-V5 | Swings before it breaks | As measured | minimum 5 |
+| ID | Case | Expected | Tolerance | Source | Venue |
+|---|---|---|---|---|---|
+| SPR-V1 | Stretch under 2 kg | 14 mm | 1 mm | Lab book, page 31 | Bench 2 |
+| SPR-V2 | Force at rest | 20 N | 3 N, 5 N when wet | Lab book | Any |
+| SPR-V3 | Release of the spring | As measured | 5% on speed, 10 m | Lab book | Any |
+| SPR-V4 | Length kept | 14 mm | 1% after 100 days | Lab book | Any |
+| SPR-V5 | Swings before it breaks | As measured | minimum 5 | Lab book | Any |
+| SPR-V6 | Stiffness in the cold | 7 N | factor 2 | Lab book | Any |
 ";
 
 const LOOSENED_TEXT: &str = "\

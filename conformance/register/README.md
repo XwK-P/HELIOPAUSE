@@ -78,7 +78,7 @@ fn coast_returns_to_its_start() {
   - comparing sizes: `<`, `>`, `<=`, `>=`, `contains` on a range, a range as a pattern, a test of a sign, or a call such as `a.lt(&b)`, `a.partial_cmp(&b)` or `a.is_positive()`
   - comparing with a decimal number
   - `clamp`, and `min` or `max` of two values, also handed on as a function, because they pass over a value that is not a number: the largest of NaN and 1 is 1. `conformance_register::largest` and `smallest` of a list don't. They give NaN, which never passes, if the list is empty or holds one
-  - a number in the place of one nobody measured, as in `unwrap_or(0.0)`, `or(Some(0.0))` or `unwrap_or_default()`. `unwrap_or(f64::NAN)` is fine
+  - a number in the place of one nobody measured, as in `unwrap_or(0.0)`, `or(Some(0.0))` or `unwrap_or_default()`. `unwrap_or(f64::NAN)` is fine, `f64::INFINITY` isn't
   - rounding
 
 A number with a name counts as a number. If something in the last group only steers the test, or handles whole numbers or text that nobody judges, write `// not a limit:` and the reason on the same line or the line above. Sorting with `total_cmp` is fine. The command can't find every way to hide a bad value, such as `if let Some(x) = measured { x } else { 0.0 }`, so a reviewer looks for them too.
@@ -99,13 +99,13 @@ Until the merge job runs, a change that only settles states goes in by itself, a
 
 `cargo xtask register` compares this folder with the documents, and with the commit of `main` that the change grew from. It fails when:
 
-- two documents define the same id, or a table that seems to define one can't be read. A table defines checks when its first column is named `ID`, `Case`, `Check`, `Check ID`, `Test` or `Target`. Under another name, an id with two digits or with V or T, such as `ORB-V3`, has to be defined elsewhere
+- two documents define the same id, or a table that seems to define one can't be read. A table defines checks when its first column is named `ID`, `Case`, `Check`, `Check ID`, `Test` or `Target`. Under another name, an id such as `ART-01` or `ORB-V3` has to be defined elsewhere
 - a document defines an id that is not here, or its words or limit changed there and not here. `cargo xtask register --write` brings the two together, in the same change
 - a row names an id that nobody defines, or code or a document names one of a known subject, such as `ORB-V`. Only the list of loosened checks may name one that is gone, and the design scripts under `docs/`, which number their own steps, are not searched
 - a row or an id disappears; a row's expected value, unit or venue changes, its limit gets looser, its state goes backward, the error of a miss grows, or `tuned_for` loses a model
-- the tolerance in a table reads differently, unless it is a single number that became smaller, or the other words of a check hold different numbers than before. Numbers written as words count, up to twelve and except "one". Ids, links, source numbers such as [17] and the columns `Source`, `Venue`, `Evidence for` and `Tuned` don't, and neither does the expected value in a table of the full form (below), because its row says whether it moved
+- the tolerance in a table reads differently, unless it is a single number that became smaller in the same unit, or the other words of a check hold different numbers than before. Numbers written as words count, up to twelve and except "one". Ids, links, source numbers such as [17] and the columns `Source`, `Venue`, `Evidence for` and `Tuned` don't, and neither does the expected value in a table of the full form (below), because its row says whether it moved
 
-The last two pass when [the list of loosened checks](../../docs/decisions/checks.md) has a new line about the check. An old line in new words is not a new one. A document that loosens a check without another number, such as "always" that becomes "usually" or 2 minutes that become 2 hours, shows only as changed words, so its reviewer has to see it.
+The last two pass when [the list of loosened checks](../../docs/decisions/checks.md) has a new line about the check. An old line in new words is not a new one, and old lines stay with their date and check. A document that loosens a check without another number, such as "always" that becomes "usually" or 2 minutes that become 2 hours, shows only as changed words, so its reviewer has to see it.
 
 So a change to a table of checks also carries `ids.toml`. That makes it a change to a protected path: it may hold documents, `Cargo.lock` and protected files, and the technical director merges it.
 

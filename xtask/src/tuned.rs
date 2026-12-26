@@ -47,7 +47,7 @@ fn claims(comment: &str, rows: &[Placed], known: &[String]) -> Vec<String> {
             continue;
         }
         let (before, rest) = (comment[..i].chars().next_back(), &comment[i + word.len()..]);
-        if before.is_some_and(char::is_alphanumeric) || rest.starts_with(char::is_alphanumeric) || rest.starts_with(" by judgment") {
+        if before.is_some_and(char::is_alphanumeric) || rest.starts_with(char::is_alphanumeric) || after(rest, " by judgment").is_some() {
             continue;
         }
         let Some((cases, models)) = fitted(rest) else {
@@ -68,15 +68,21 @@ fn claims(comment: &str, rows: &[Placed], known: &[String]) -> Vec<String> {
 
 /// Reads ` to STR-V9, STR-V10 for STR-M2 and STR-M3`.
 fn fitted(text: &str) -> Option<(Vec<&str>, Vec<&str>)> {
-    let (cases, rest) = list(text.strip_prefix(" to ")?, ids::leading)?;
-    let (models, _) = list(rest.strip_prefix(" for ")?, ids::leading_model)?;
+    let (cases, rest) = list(after(text, " to ")?, ids::leading)?;
+    let (models, _) = list(after(rest, " for ")?, ids::leading_model)?;
     Some((cases, models))
+}
+
+/// What follows a word at the start of a text, in capitals or not.
+fn after<'t>(text: &'t str, word: &str) -> Option<&'t str> {
+    let start = text.get(..word.len())?;
+    start.eq_ignore_ascii_case(word).then(|| &text[word.len()..])
 }
 
 fn list(text: &str, one: fn(&str) -> Option<&str>) -> Option<(Vec<&str>, &str)> {
     let mut found = vec![one(text)?];
     let mut rest = &text[found[0].len()..];
-    while let Some((next, after)) = [", ", " and "].iter().find_map(|s| rest.strip_prefix(s)).and_then(|t| one(t).map(|n| (n, &t[n.len()..]))) {
+    while let Some((next, after)) = [", ", " and "].iter().find_map(|s| after(rest, s)).and_then(|t| one(t).map(|n| (n, &t[n.len()..]))) {
         found.push(next);
         rest = after;
     }
@@ -102,6 +108,7 @@ mod tests {
             ("Tuned by judgment, and this one Tuned to feel right", 1),
             ("Untuned and Tunedness", 0),
             ("tuned to match ABC-V1a", 1),
+            ("TUNED TO ABC-V1a FOR ABC-M2. TUNED BY JUDGMENT", 0),
             ("Hand-tuned until ABC-V1a passed", 1),
             ("a finely tuned instrument", 0),
         ] {

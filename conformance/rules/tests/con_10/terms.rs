@@ -119,6 +119,9 @@ fn generated(cases: &mut Cases) {
 fn every_ledger(cases: &mut Cases) {
     let tool = || Entry::ours("tool.voice", "", "tool").without("files");
     cases.honest("a second tool", move |f| f.add(TOOLS, &tool().text()));
+    cases.honest("a tool we bought, which has no file and so no fingerprint", |f| {
+        f.add(TOOLS, &Entry::bought().with("id", "tool.voice").with("use", "tool").with("origin", "human-made").without("files").without("sha256").text())
+    });
     for (name, entry) in [
         ("no evidence", tool().without("evidence")),
         ("a non-commercial license", tool().with("license", "CC-BY-NC-4.0")),

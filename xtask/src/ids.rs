@@ -32,10 +32,10 @@ pub fn all(text: &str) -> Vec<&str> {
     starts.filter_map(|(i, _)| leading(&text[i..])).collect()
 }
 
-/// Whether an id is surely one of our checks. `STS-1` and `STS-107` are flights, so without a letter it takes two digits.
+/// Whether an id is surely one of our checks: `ORB-V3` or `ART-01`, with which every subject starts. `STS-107` is a flight,
+/// and `GLO-30` a set of data.
 pub fn ours(id: &str) -> bool {
-    let number = id.trim_start_matches(|c: char| !c.is_ascii_digit()).trim_end_matches(|c: char| c.is_ascii_lowercase());
-    !area(id).ends_with('-') || number.len() == 2
+    !area(id).ends_with('-') || id.contains("-0")
 }
 
 /// The part ids of one subject share: `ORB-V` of `ORB-V9a`.

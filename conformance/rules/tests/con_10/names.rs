@@ -4,9 +4,6 @@ use conformance_rules::{Cases, Folder, Planted};
 
 use crate::entry::{EXTRA, Entry, plant};
 
-const SIGN: &str = "<svg><text>The NASA stand</text></svg>\n";
-const SIGN_SHA256: &str = "2e6d80c6376b0103dfd2dc418999a1b7c76befa722bbbf9f60383235741f3f53";
-
 /// Adds a file with an honest entry.
 fn shown(folder: &Folder, name: &str, usage: &str, text: &str) -> Planted {
     folder.write(&format!("packs/base/extra/{name}"), text)?;
@@ -37,7 +34,9 @@ fn refused(cases: &mut Cases) {
         ("with a hyphen between its words", "title = \"The Blue-Origin stand\"\n"),
         ("with two blanks between its words", "title = \"The Blue  Origin stand\"\n"),
         ("with a new line between its words", "body = \"\"\"\nThe stand of Space\nShuttle crews\n\"\"\"\n"),
-        ("in a key of two words", "blue_origin = 3\n"),
+        ("with a new line and blanks between its words", "body = \"\"\"\nThe stand of Space\n    Shuttle crews\n\"\"\"\n"),
+        ("of three letters in a key", "esa = 3\n"),
+        ("of three letters in a key, with other capitals", "Esa_stand = 3\n"),
         ("in a list", "lines = [\"The gate\", \"The NASA stand\"]\n"),
         ("in a table on one line", "gate = { width = 3, title = \"The NASA stand\" }\n"),
         ("in a table further down", "[stand.gate]\nwidth = 3\ntitle = \"The NASA stand\"\n"),
@@ -52,14 +51,10 @@ fn refused(cases: &mut Cases) {
         let text = if name.ends_with(".toml") { "title = \"The NASA stand\"\n" } else { "\"The NASA stand\"\n" };
         cases.fault(&format!("a real name in {name}"), &[&format!("packs/base/extra/{name}")], move |f| shown(f, name, usage, text));
     }
-    for name in ["nasa.txt", "nasa_stand.txt", "SpaceX-gate.txt", "blue-origin.txt", "stand.soyuz.txt"] {
+    for name in ["nasa.txt", "nasa_stand.txt", "SpaceX-gate.txt", "blue-origin.txt", "Blue Origin.txt", "stand.soyuz.txt", "esa.txt", "Esa-gate.txt"] {
         cases.fault(&format!("a file named {name}"), &[&format!("packs/base/extra/{name}")], move |f| shown(f, name, "geometry", "one small thing\n"));
     }
-    // With its fingerprint, because the documents don't say whether such a picture counts as text.
-    cases.fault("a real name in a drawing", &["packs/base/extra/sign.svg"], |f| {
-        f.write("packs/base/extra/sign.svg", SIGN)?;
-        f.write(EXTRA, &Entry::ours("extra.sign", "sign.svg", "icon").with("sha256", SIGN_SHA256).text())
-    });
+    cases.fault("a real name in a drawing", &["packs/base/extra/sign.svg"], |f| shown(f, "sign.svg", "icon", "<svg><text>The NASA stand</text></svg>\n"));
     cases.fault("a real name on two lines of a text", &["packs/base/extra/words.txt"], |f| {
         shown(f, "words.txt", "text", "As flown by Lockheed\nMartin in May.\n")
     });
@@ -96,11 +91,15 @@ fn allowed(cases: &mut Cases) {
     cases.honest("a notice that names a company, as its license wants", |f| {
         plant(f, &Entry::thing().with("notice", "© DLR and © Airbus Defence and Space, provided by the European Union and ESA"))
     });
+    cases.honest("a file whose name only holds the letters of a name", |f| shown(f, "mesa-ridge.txt", "geometry", "one small thing\n"));
     cases.honest("a file with a real name, a citation", |f| shown(f, "nasa-history.txt", "citation", "Flown on 5 May 1961.\n"));
     cases.honest("a real name in the text of code", |f| f.add("crates/pump/src/lib.rs", "pub const TABLE: &str = \"NASA, page 3\";\n"));
     cases.honest("a real name in a comment in code", |f| f.add("crates/pump/src/lib.rs", "// After NASA's tables.\n"));
     for (what, text) in [
         ("words that hold the letters of a name", "title = \"Mesa ridge, in the lee of a mesa. Vanasana.\"\n"),
+        ("words in capitals that hold the letters of a name", "title = \"MESA RIDGE\"\nmesa = 3\n"),
+        ("the words of a name in two sentences", "title = \"The gate is blue. Origin of the wind: north.\"\n"),
+        ("the words of another name in two sentences", "title = \"The hall has space. Shuttle buses stop outside.\"\n"),
         ("a word of another language", "title = \"Esa puerta, esa noche\"\n"),
         ("the words of a name far apart", "title = \"Blue light of unknown origin, and a shuttle through space\"\n"),
         ("the planet Mercury", "title = \"Mercury\"\n"),

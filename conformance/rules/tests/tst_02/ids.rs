@@ -60,11 +60,22 @@ fn tables(cases: &mut Cases) {
             write_register(f)
         });
     }
-    for (name, header, id) in [("of a new subject", "Probe", "GAR-01"), ("of a known subject", "Probe", "LAB-41"), ("under no header", "", "GAR-01")] {
-        let text = garden(header, id) + "| GAR-02 | The hedge is cut. |\n";
+    for (name, header, id, next) in [
+        ("of a new subject", "Probe", "GAR-01", "GAR-02"),
+        ("of a known subject", "Probe", "LAB-41", "LAB-42"),
+        ("under no header", "", "GAR-01", "GAR-02"),
+        ("with a V", "Probe", "GAR-V3", "GAR-V4"),
+        ("with a T", "Probe", "GAR-T3", "GAR-T4"),
+        ("with a V and a letter at the end", "Probe", "GAR-V3a", "GAR-V3b"),
+    ] {
+        let text = garden(header, id) + &format!("| {next} | The hedge is cut. |\n");
         cases.fault(&format!("a table that seems to define ids {name}, and can't be read"), &[GARDEN, id], move |f| f.write(GARDEN, &text));
     }
-    cases.honest("a table of ids that other tables define", |f| f.write(GARDEN, &garden("Probe", "LAB-05")));
+    for (name, id) in
+        [("ids that other tables define", "LAB-05"), ("ids with a V that other tables define", "PEN-V3a"), ("lamps whose names only look like ids", "RS-232")]
+    {
+        cases.honest(&format!("a table of {name}"), move |f| f.write(GARDEN, &garden("Probe", id)));
+    }
     cases.honest("a table without ids", |f| f.write(GARDEN, &garden("Probe", "The north gate")));
     cases.honest("a row that can't be read in a table that can", |f| {
         f.add(PENDULUM, "| PEN-V12 | drift by night | about 7 | 2% | m | Lab book | component test | | |\n")?;
@@ -90,6 +101,7 @@ fn changed_only_there(cases: &mut Cases) {
         ("a bound in a simulation table", "PEN-V3a", PENDULUM, "| Above 12 |", "| Above 13 |"),
         ("a power of ten in a simulation table", "PEN-V3b", PENDULUM, "10⁻⁵ | factor 2 |", "10⁻⁵ | factor 1.5 |"),
         ("a tolerance in a table without the full form", "SPR-V1", SPRINGS, "| 1 mm |", "| 0.5 mm |"),
+        ("a factor in a table without the full form", "SPR-V6", SPRINGS, "| factor 2 |", "| factor 1.5 |"),
     ];
     for (name, id, path, from, to) in edits {
         cases.fault(&format!("{name} changed in the document only"), &[id, path], move |f| f.swap(path, from, to));
@@ -123,8 +135,13 @@ fn numbers_changed(cases: &mut Cases) {
     for (name, id, path, from, to) in [
         ("a new number", "LAB-05", CHECKS, "answers the switch.", "answers the switch in 3 s."),
         ("another number", "LAB-01", CHECKS, "after 2 hours", "after 3 hours"),
+        // Stricter, but a program can't know that.
+        ("a smaller number", "ROM-02", ROOMS, "at most 2 minutes", "at most 1 minute"),
         ("a number ten times as large", "ROM-02", ROOMS, "at most 2 minutes", "at most 20 minutes"),
         ("another number written as a word", "ROM-01", ROOMS, "has two exits", "has three exits"),
+        ("a number written as a word in place of one", "ROM-04", ROOMS, "One bell", "Two bells"),
+        ("eleven in place of twelve", "ROM-04", ROOMS, "twelve steps", "eleven steps"),
+        ("another number in the case of a table without the full form", "SPR-V1", SPRINGS, "under 2 kg", "under 3 kg"),
         ("another expected value in a table without the full form", "SPR-V1", SPRINGS, "| 14 mm | 1 mm |", "| 15 mm | 1 mm |"),
     ] {
         let step = move |f: &Folder| -> Planted {
@@ -138,9 +155,20 @@ fn numbers_changed(cases: &mut Cases) {
             agree(f, id)
         });
     }
-    for (name, from, to) in [("another address behind a link", "storms/page12.html#3", "gales/page14.html#5"), ("another number of a source", "[17]", "[18]")] {
+    for (name, path, from, to) in [
+        ("another address behind a link", ROOMS, "storms/page12.html#3", "gales/page14.html#5"),
+        ("another number of a source", ROOMS, "[17]", "[18]"),
+        ("a in place of one", ROOMS, "One bell", "A bell"),
+        ("a number as digits in place of a word", ROOMS, "has two exits", "has 2 exits"),
+        ("words that only hold the word for a number", ROOMS, "Every room has", "Every room often used for weights has"),
+        ("another id", ROOMS, "swing of PEN-V1", "swing of PEN-V2"),
+        ("another page in the column of sources", SPRINGS, "page 31", "page 32"),
+        ("another number in the column of venues", SPRINGS, "Bench 2", "Bench 3"),
+        ("another page in the column of sources of a simulation table", PENDULUM, "Lab book, page 12", "Lab book, page 13"),
+        ("another model in the evidence of a simulation table", PENDULUM, "| headless mission | PEN-M2 |", "| headless mission | PEN-M1 |"),
+    ] {
         cases.honest(&format!("{name}, in both"), move |f| {
-            f.swap(ROOMS, from, to)?;
+            f.swap(path, from, to)?;
             write_register(f)
         });
     }

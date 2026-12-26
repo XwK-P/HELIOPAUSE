@@ -106,10 +106,13 @@ fn honest(cases: &mut Cases) {
         ("a case that is evidence for another model", "Tuned to PEN-V2 for PEN-M2."),
         ("a case whose id starts like one that is evidence", "Tuned to PEN-V10 for PEN-M1."),
         ("a model whose id starts like the one it is evidence for", "Tuned to PEN-V1 for PEN-M12."),
+        ("everything in small letters", "The drag, tuned to PEN-V2 for PEN-M2."),
+        ("everything in capitals", "TUNED TO PEN-V2 FOR PEN-M2."),
         ("judgment", "Tuned by judgment."),
         ("judgment, and why", "The drag. Tuned by judgment, because nobody has measured it."),
         ("the ordinary word", "A finely tuned string, and nobody has tuned it since."),
         ("a word that only holds the other", "An Untuned string, or one out of tune."),
+        ("a word that only holds the other, beside a case", "An untuned string, held to PEN-V1."),
     ] {
         for (path, sign, line) in [(PUMP, "//", "pub const DRAG: f64 = 0.3;"), (VALVE, "#", "lift = 0.3")] {
             cases.honest(&format!("a comment with {name}, in {path}"), move |f| f.add(path, &format!("{sign} {words}\n{line}\n")));

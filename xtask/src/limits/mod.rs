@@ -236,15 +236,13 @@ impl<'ast> Visit<'ast> for Reader<'_> {
     }
 
     fn visit_expr_path(&mut self, e: &'ast syn::ExprPath) {
-        let parts: Vec<String> = e.path.segments.iter().map(|s| s.ident.to_string()).collect();
-        if let [.., of, name] = &parts[..]
-            && matches!(of.as_str(), "f64" | "f32")
-            && matches!(name.as_str(), "max" | "min")
-        {
+        let name = e.path.segments.last().map(|s| s.ident.to_string()).unwrap_or_default();
+        // Called, it is seen elsewhere. Here it is handed on, unless the test has a value of that name.
+        if ["max", "min"].contains(&name.as_str()) && (e.path.segments.len() > 1 || !self.names.is_given(&name)) {
             let better = if name == "max" { "largest" } else { "smallest" };
             self.refuse_unless_told(
                 e.span(),
-                &format!("{of}::{name} passes over a value that is not a number, so a broken run looks good. Use conformance_register::{better}"),
+                &format!("{name} passes over a value that is not a number, so a broken run looks good. Use conformance_register::{better}"),
             );
         }
     }
@@ -359,6 +357,7 @@ mod tests {
             "let v = measure().unwrap_or(0.0);",
             "let v = Option::unwrap_or(measure(), 0.0);",
             "let v = measure().or(Some(0.0));",
+            "let v = measure().unwrap_or(f64::INFINITY);",
             "let v = measure().map_or_else(|| 0.0, f64::abs);",
             "let ok = (n - 5).is_positive();",
             "worst = worst.max(e);",
@@ -367,6 +366,7 @@ mod tests {
             "let v = measure().unwrap_or_else(|| 0.0);",
             "let v = measure().unwrap_or_default();",
             "let worst = all.iter().copied().fold(0.0, f64::max);",
+            "let worst = all.iter().copied().fold(0, max);",
             "let r = 0.0..1.0; let ok = r.contains(&e);",
             "let e = (\"// not a limit: no\", a < b);",
         ] {
@@ -381,7 +381,7 @@ mod tests {
              report(\"ABC-V1\", \"in one call\", drift(&Orbit::circular(400e3), 86_400.0));\n\
              report(\"ABC-V1\", \"in a chain\", Tank::filled(0.9).drain_for(30.0).pressure());\n\
              let known = names.get(0).copied().unwrap_or(\"none\").is_empty() || flag.unwrap_or(false);\n\
-             let (mut most, start) = (0.0, 0.0); let e = 0.0; let e = f(e); report(\"ABC-V1\", \"most\", f(most)); let far = all.iter().max(); let v = measure().unwrap_or(f64::NAN);\n\
+             let (mut most, start) = (0.0, 0.0); let e = 0.0; let e = f(e); report(\"ABC-V1\", \"most\", f(most)); let far = all.iter().max(); let max = far; f(max); let v = measure().unwrap_or(f64::NAN);\n\
              macro_rules! m { ($a:expr) => { f($a) } }\n\
              while t < end { t += 1.0; } // not a limit: steers the run\n\
              // not a limit: skips the ends\n\

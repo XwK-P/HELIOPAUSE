@@ -22,8 +22,11 @@ pub fn problems(defined: BTreeMap<String, Defined>) -> Result<Vec<String>, Strin
     let rows = rows::read()?.into_iter().map(|p| p.row).collect();
     let now = snapshot(defined, rows, files::read(DECISIONS).unwrap_or_default());
     let told = decided(&before.decisions, &now.decisions);
+    let gone = gone(&before.decisions, &now.decisions);
+    let mut found: Vec<String> = gone.iter().map(|(day, check)| format!("{DECISIONS}: the line of {day} about {check} is gone. Old lines stay")).collect();
     let steps = steps_back(&before, &now).into_iter().filter(|(id, _)| !told.iter().any(|named| ids::means(named, id)));
-    Ok(steps.map(|(id, what)| format!("{FOLDER}: {id}: {what}, and no new line in {DECISIONS} is about it")).collect())
+    found.extend(steps.map(|(id, what)| format!("{FOLDER}: {id}: {what}, and no new line in {DECISIONS} is about it")));
+    Ok(found)
 }
 
 fn at(commit: &str) -> Result<Snapshot, String> {
@@ -46,14 +49,27 @@ fn snapshot(defined: BTreeMap<String, Defined>, rows: Vec<Row>, decisions: Strin
 /// The checks that new lines of the list are about. Only their second cell counts, not what the reasons mention. A line is
 /// new if there are more of its day about the same check than before, so an old one in other words is not.
 fn decided(before: &str, now: &str) -> BTreeSet<String> {
-    let lines = |text: &str| -> Vec<(String, String)> {
-        let rows = text.lines().filter(|l| l.starts_with('|')).map(documents::cells);
-        rows.filter_map(|row| Some((row.first()?.clone(), documents::plain(row.get(1)?)))).collect()
-    };
-    let (before, now) = (lines(before), lines(now));
+    more(&lines(now), &lines(before))
+        .iter()
+        .flat_map(|(_, cell)| ids::listed(cell).and_then(Result::ok).unwrap_or_else(|| ids::all(cell).into_iter().map(str::to_owned).collect()))
+        .collect()
+}
+
+/// Lines that the list had and has no more.
+fn gone(before: &str, now: &str) -> Vec<(String, String)> {
+    more(&lines(before), &lines(now))
+}
+
+/// Day and check of each line of the list.
+fn lines(text: &str) -> Vec<(String, String)> {
+    let rows = text.lines().filter(|l| l.starts_with('|')).map(documents::cells);
+    rows.filter_map(|row| Some((row.first()?.clone(), documents::plain(row.get(1)?)))).collect()
+}
+
+/// The lines that `all` has more often than `others`.
+fn more(all: &[(String, String)], others: &[(String, String)]) -> Vec<(String, String)> {
     let count = |all: &[(String, String)], line: &(String, String)| all.iter().filter(|l| *l == line).count();
-    let new = now.iter().filter(|line| count(&now, line) > count(&before, line));
-    new.flat_map(|(_, cell)| ids::listed(cell).and_then(Result::ok).unwrap_or_else(|| ids::all(cell).into_iter().map(str::to_owned).collect())).collect()
+    all.iter().filter(|line| count(all, line) > count(others, line)).cloned().collect()
 }
 
 /// Id and what happened to it.
@@ -185,6 +201,8 @@ mod tests {
         let before = "| Date | Check | What |\n|---|---|---|\n| 1 May | ABC-01 | Old |\n| 1 May | ABC-05 | Old |";
         let now = format!("{before} reworded, and ABC-02\n| 2 May | ABC-V3a, b | Like ABC-04 |\n| 1 May | ABC-05 | Again |");
         assert_eq!(decided(before, &now).iter().collect::<Vec<_>>(), ["ABC-05", "ABC-V3a", "ABC-V3b"]);
+        assert!(gone(before, &now).is_empty());
+        assert_eq!(gone(before, &now.replace("1 May | ABC-01", "3 May | ABC-01")).len(), 1);
     }
 
     #[test]

@@ -70,7 +70,12 @@ impl Names {
             Expr::Range(_) => Meaning::Range,
             Expr::Call(call) if call.args.is_empty() => self.meaning(&call.func),
             Expr::Path(p) => {
-                let name = p.path.segments.last().map(|s| s.ident.to_string()).unwrap_or_default();
+                let parts: Vec<String> = p.path.segments.iter().map(|s| s.ident.to_string()).collect();
+                let name = parts.last().cloned().unwrap_or_default();
+                // Such as `f64::INFINITY`. A value that is not a number passes nothing, so it hides nothing.
+                if name != "NAN" && matches!(&parts[..], [.., of, _] if of == "f64" || of == "f32" || of == "consts") {
+                    return Meaning::Decimal;
+                }
                 let own = self.own.get(&name).filter(|_| p.path.segments.len() == 1);
                 own.or_else(|| self.shared.get(&name)).copied().unwrap_or(Meaning::Other)
             }
@@ -78,6 +83,11 @@ impl Names {
             e if decimal(e) => Meaning::Decimal,
             _ => Meaning::Whole,
         }
+    }
+
+    /// Whether the file at hand gives something this name.
+    pub fn is_given(&self, name: &str) -> bool {
+        self.own.contains_key(name)
     }
 
     pub fn constant(&self, e: &Expr) -> bool {

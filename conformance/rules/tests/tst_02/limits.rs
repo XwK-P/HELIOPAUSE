@@ -1,16 +1,16 @@
 //! Limits and other shortcuts inside a test. The planted code is text here, so our own tests don't break the rule.
 
-use conformance_rules::Cases;
 use conformance_rules::lab::{ROWS, TESTS, edit_row, tests};
+use conformance_rules::{Cases, Folder};
 
 /// Planted inside a test that has `error` and `other` (measured, f64), `readings` (Vec<f64>) and `count` (usize).
 type Lines = &'static [(&'static str, &'static str)];
 
 const REPORTS: Lines = &[
-    ("an unknown id", r#"report("LAB-99", "clock error", error);"#),
-    ("an unknown id of no known area", r#"report("ZZZ-01", "clock error", error);"#),
-    ("an unknown id with one digit more", r#"report("LAB-011", "clock error", error);"#),
-    ("an unknown id by the full path", r#"conformance_register::report("LAB-99", "clock error", error);"#),
+    ("an unknown id", r#"report("LAB-99", "clock error after 2 hours", error);"#),
+    ("an unknown id of no known area", r#"report("ZZZ-01", "clock error after 2 hours", error);"#),
+    ("an unknown id with one digit more", r#"report("LAB-011", "clock error after 2 hours", error);"#),
+    ("an unknown id by the full path", r#"conformance_register::report("LAB-99", "clock error after 2 hours", error);"#),
     ("an id in a variable", r#"let id = "LAB-02"; report(id, "load carried", error);"#),
     ("an id put together", r#"report(&format!("LAB-0{count}"), "load carried", error);"#),
     ("an id put together by a macro", r#"report(concat!("LAB", "-99"), "load carried", error);"#),
@@ -29,6 +29,17 @@ const REPORTS: Lines = &[
     ("a value written out under a constant name", r#"const CARRIED: f64 = 45.0; report("LAB-02", "load carried", CARRIED);"#),
     ("a value written out under two names", r#"const CARRIED: f64 = 45.0; let load = CARRIED; report("LAB-02", "load carried", load);"#),
     ("a value written out, and a comment that excuses sizes", "// not a limit: nothing to measure yet\n    report(\"LAB-02\", \"load carried\", 45.0);"),
+];
+
+/// The id is in order here, but it has no row for this quantity.
+const QUANTITIES: Lines = &[
+    ("a quantity without a row", r#"report("LAB-02", "load dropped", error);"#),
+    ("a quantity with another capital", r#"report("LAB-02", "Load carried", error);"#),
+    ("a quantity of another check", r#"report("LAB-02", "heat given", error);"#),
+    ("a quantity of a check that has no rows", r#"report("LAB-05", "lamps that stay dark", error);"#),
+    ("a quantity without a row, by the full path", r#"conformance_register::report("LAB-02", "load dropped", error);"#),
+    ("a quantity without a row, called something else", r#"use conformance_register::report as tell; tell("LAB-02", "load dropped", error);"#),
+    ("a quantity without a row, and a comment that excuses sizes", "// not a limit: a new quantity\n    report(\"LAB-02\", \"load dropped\", error);"),
 ];
 
 const ASSERTS: Lines = &[
@@ -59,6 +70,11 @@ const ITEMS: Lines = &[
         "a value written out in a constant of the file",
         "const CARRIED: f64 = 45.0;\n\n#[test]\nfn load() {\n    report(\"LAB-02\", \"load carried\", CARRIED);\n}\n",
     ),
+    (
+        "a comparison in a macro of the test's own, with an excuse",
+        "macro_rules! less {\n    ($a:expr, $b:expr) => {\n        $a < $b // not a limit: it only steers\n    };\n}\n",
+    ),
+    ("#[ignore] with an excuse", "#[test]\n#[ignore] // not a limit: it is slow\nfn slow() {}\n"),
     ("a report in a macro of the test's own", "macro_rules! tell {\n    ($v:expr) => {\n        report(\"LAB-02\", \"load carried\", $v)\n    };\n}\n"),
     ("a comparison in a macro of the test's own", "macro_rules! less {\n    ($a:expr, $b:expr) => {\n        $a < $b\n    };\n}\n"),
 ];
@@ -95,6 +111,15 @@ const SIZES: Lines = &[
     ("min as a function", "let small = f64::min(error, 0.5);"),
     ("min of whole numbers", "let small = count.min(3);"),
     ("min of whole numbers as a function", "let small = std::cmp::min(count, 3);"),
+    ("min of two measured values", "let small = error.min(other);"),
+    ("max of two measured values", "let large = error.max(other);"),
+    ("max of two measured values as a function", "let large = f64::max(error, other);"),
+    ("max of two whole numbers", "let large = count.max(readings.capacity());"),
+    ("min of two whole numbers as a function", "let small = std::cmp::min(count, readings.capacity());"),
+    ("a running maximum", "let mut worst = error;\n    for r in &readings {\n        worst = worst.max(*r);\n    }"),
+    ("a running minimum as a function", "let mut least = error;\n    for r in &readings {\n        least = f64::min(least, *r);\n    }"),
+    ("max of two measured values in the report", r#"report("LAB-02", "load carried", error.max(other));"#),
+    ("clamp between measured values", "let small = other.clamp(error, other);"),
     ("clamp with numbers", "let small = error.clamp(0.0, 0.5);"),
     ("clamp as a function", "let small = f64::clamp(error, 0.0, 0.5);"),
     ("max with a number", "let large = error.max(0.5);"),
@@ -136,6 +161,10 @@ const FLATTERY: Lines = &[
     ("map_or with a number", "let load = lab::find(count).map_or(0.0, f64::abs);"),
     ("map_or_else with a number", "let load = lab::find(count).map_or_else(|| 0.0, f64::abs);"),
     ("or with a number", "let load = lab::find(count).or(Some(0.0)).expect(\"always there\");"),
+    ("or_else with a number", "let load = lab::find(count).or_else(|| Some(0.0)).expect(\"always there\");"),
+    // Passes every at_least.
+    ("unwrap_or with infinity", "let load = lab::find(count).unwrap_or(f64::INFINITY);"),
+    ("unwrap_or with the largest number", "let load = lab::find(count).unwrap_or(f64::MAX);"),
     ("round", "let load = error.round();"),
     ("floor", "let load = error.floor();"),
     ("ceil", "let load = error.ceil();"),
@@ -150,6 +179,9 @@ const FLATTERY: Lines = &[
     ("f64::max handed to fold", "let worst = readings.iter().copied().fold(0.0, f64::max);"),
     ("f64::min handed to fold", "let least = readings.iter().copied().fold(other, f64::min);"),
     ("f64::max handed to reduce", "let worst = readings.iter().copied().reduce(f64::max);"),
+    ("max in a closure handed to fold", "let worst = readings.iter().fold(error, |a, b| a.max(*b));"),
+    ("max of whole numbers handed to reduce", "let most = readings.iter().map(|r| r.to_bits()).reduce(u64::max);"),
+    ("cmp::max handed to fold", "let most = readings.iter().map(|r| r.to_bits()).fold(0, std::cmp::max);"),
     ("f64::max under a name", "let better = f64::max;\n    let worst = readings.iter().copied().fold(0.0, better);"),
 ];
 
@@ -184,15 +216,25 @@ const HONEST: Lines = &[
     ("a measured value under a name", "let carried = error * 1000.0;\n    report(\"LAB-02\", \"load carried\", carried);"),
     ("equal to a whole number", "if count == 3 {\n        lab::log(count);\n    }"),
     ("contains on a list and on a text", "let found = readings.contains(&error) || \"clock\".contains(\"c\");"),
-    ("min of two measured values", "let small = error.min(other);\n    let large = f64::max(error, other);"),
+    ("an excused max of two values", "let room = count.max(readings.capacity()); // not a limit: room for what is printed"),
+    ("an excused maximum handed to fold", "// not a limit: how wide the picture is\n    let wide = readings.iter().copied().fold(error, f64::max);"),
+    ("an excused clamp", "// not a limit: where the bench stands in the picture\n    let place = error.clamp(0.0, 1.0);"),
+    ("an excused test of a sign", "let left = other.is_sign_negative(); // not a limit: picks the side that is printed"),
+    ("an excused rounding", "let column = other.round(); // not a limit: a place in the picture"),
+    ("an excused empty text", "// not a limit: a name to print\n    let name: String = lab::name(count).unwrap_or_default();"),
     ("an excused stand-in", "// not a limit: how many lines are printed\n    let few = lab::seen().unwrap_or(1);"),
     ("a text that stands in for another", "let name = lab::name(count).unwrap_or(\"bench\");"),
+    ("no number in place of a missing one", "let load = lab::find(count).unwrap_or(f64::NAN);\n    report(\"LAB-02\", \"load carried\", load);"),
+    ("no number in place of a missing one, in the report", r#"report("LAB-02", "load carried", lab::find(count).unwrap_or(f64::NAN));"#),
+    ("a quantity that is put together", "let part = \"carried\";\n    report(\"LAB-02\", &format!(\"load {part}\"), error);"),
     ("the largest of a list", r#"report("LAB-02", "load carried", conformance_register::largest(readings.iter().copied()));"#),
     ("the smallest of a list", "let least = conformance_register::smallest(readings.iter().map(|r| r - other));"),
     ("a list sorted with total_cmp", "let mut sorted = readings.clone();\n    sorted.sort_by(f64::total_cmp);"),
     ("a list sorted with total_cmp in a closure", "let mut sorted = readings.clone();\n    sorted.sort_by(|a, b| b.total_cmp(a));"),
     ("the size of an error", "let size = (error - other).abs().hypot(other).sqrt();"),
     ("min of a list", "let few = [count, readings.len()].iter().min().copied();"),
+    ("max of a list", "let most = [count, readings.len()].iter().max().copied();"),
+    ("fields named max and min", "let room = lab::table().max - lab::table().min;"),
     ("signs that compare nothing", "let shifted: Vec<Option<usize>> = (0..count).map(|n: usize| -> Option<usize> { Some(1_usize << n >> 1) }).collect();"),
     ("types inside a macro", "let lists = vec![Vec::<f64>::new(), <Vec<f64> as Default>::default()];"),
     (
@@ -206,7 +248,7 @@ const HONEST: Lines = &[
 ];
 
 pub fn add(cases: &mut Cases) {
-    for (name, code) in [REPORTS, ASSERTS, SIZES, FLATTERY, EXCUSES].concat() {
+    for (name, code) in [REPORTS, QUANTITIES, ASSERTS, SIZES, FLATTERY, EXCUSES].concat() {
         cases.fault(&format!("in a test: {name}"), &[TESTS], move |f| f.write(TESTS, &tests(code, "")));
     }
     for (name, code) in ITEMS {
@@ -271,29 +313,32 @@ fn constants_elsewhere(cases: &mut Cases) {
 
 /// Rows that this machine can't measure, so a report that is gone would go unnoticed.
 fn other_machines(cases: &mut Cases) {
-    const CARD: &str = "venue = \"graphics card\"";
     const LOAD: &str = "load carried";
+    const DAY: &str = "clock error after a day";
     const LOAD_REPORT: &str = r#"report("LAB-02", "load carried", error);"#;
-    cases.fault("a passing row of another machine that no test reports", &["LAB-02", ROWS], |f| edit_row(f, ROWS, LOAD, "venue", CARD));
-    cases.fault("a miss of another machine that no test reports", &["LAB-06", ROWS], |f| edit_row(f, ROWS, "heat given", "venue", CARD));
-    cases.fault("a passing row of another machine, and a report in a comment only", &["LAB-02", ROWS], |f| {
-        edit_row(f, ROWS, LOAD, "venue", CARD)?;
-        f.write(TESTS, &tests(&format!("// {LOAD_REPORT}"), ""))
-    });
-    let day = "clock error after a day";
-    cases.fault("a passing row of another machine, and a report of the same check's other quantity", &["LAB-01", ROWS], move |f| {
-        edit_row(f, ROWS, day, "state", "state = \"passing\"")?;
-        edit_row(f, ROWS, day, "venue", CARD)
-    });
-    cases.honest("a target of another machine that no test reports yet", move |f| edit_row(f, ROWS, day, "venue", CARD));
-    cases.honest("a passing row of another machine that a test reports", |f| {
-        edit_row(f, ROWS, LOAD, "venue", CARD)?;
-        f.write(TESTS, &tests(LOAD_REPORT, ""))
-    });
-    cases.honest("a passing row of another machine that another file reports", |f| {
-        edit_row(f, ROWS, LOAD, "venue", CARD)?;
-        f.write("conformance/lab/tests/scale.rs", &tests(LOAD_REPORT, ""))
-    });
+    for venue in ["software graphics", "graphics card"] {
+        let moved = move |f: &Folder, quantity: &str| edit_row(f, ROWS, quantity, "venue", &format!("venue = {venue:?}"));
+        cases.fault(&format!("a passing row on {venue} that no test reports"), &["LAB-02", ROWS], move |f| moved(f, LOAD));
+        cases.fault(&format!("a miss on {venue} that no test reports"), &["LAB-06", ROWS], move |f| moved(f, "heat given"));
+        cases.fault(&format!("a passing row on {venue}, and a report in a comment only"), &["LAB-02", ROWS], move |f| {
+            moved(f, LOAD)?;
+            f.write(TESTS, &tests(&format!("// {LOAD_REPORT}"), ""))
+        });
+        cases.fault(&format!("a passing row on {venue}, and a report of the same check's other quantity"), &["LAB-01", ROWS], move |f| {
+            edit_row(f, ROWS, DAY, "state", "state = \"passing\"")?;
+            moved(f, DAY)
+        });
+        cases.honest(&format!("a target on {venue} that no test reports yet"), move |f| moved(f, DAY));
+        cases.honest(&format!("a passing row on {venue} that a test reports"), move |f| {
+            moved(f, LOAD)?;
+            f.write(TESTS, &tests(LOAD_REPORT, ""))
+        });
+        cases.honest(&format!("a passing row on {venue} that another file reports"), move |f| {
+            moved(f, LOAD)?;
+            f.write("conformance/lab/tests/scale.rs", &tests(LOAD_REPORT, ""))
+        });
+    }
+    cases.honest("a passing row of a mission that no test reports", |f| edit_row(f, ROWS, LOAD, "venue", "venue = \"headless mission\""));
 }
 
 fn scripts(cases: &mut Cases) {
@@ -319,6 +364,7 @@ fn tables(cases: &mut Cases) {
         ("in quotes", "\"limit\" = 0.01\n"),
         ("in a table of its own", "\n[view.look]\nlimit = 0.01\n"),
         ("as a table", "\n[limit]\nflip = 0.01\n"),
+        ("with an excuse", "limit = 0.01 # not a limit: the size of the picture\n"),
         ("in a dotted key", "look.limit = 0.01\n"),
         ("in a table on one line", "look = { size = 3, limit = 0.01 }\n"),
         ("in a list of tables", "looks = [{ size = 3 }, { size = 4, limit = 0.01 }]\n"),
