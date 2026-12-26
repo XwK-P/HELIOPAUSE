@@ -1,0 +1,10 @@
+[[asset]]
+id       = "page.browser-version"
+files    = ["page/*.html", "page/*.css", "page/*.js"]
+source   = "Written for this repository"
+license  = "GPL-3.0-or-later"
+class    = "ours"
+origin   = "ai-written"
+use      = "text"
+evidence = "Written by AI agents in this repository"
+notice   = "none"

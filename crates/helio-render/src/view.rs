@@ -1,0 +1,183 @@
+//! The order in which one picture is drawn, and the images it is drawn into.
+
+use wgpu::*;
+
+use crate::frame::FrameUniform;
+use crate::gpu::{Gpu, HDR};
+use crate::passes::bounce::Bounce;
+use crate::passes::gbuffer::{GbufferImages, GbufferPass};
+use crate::passes::glare::{GlareImages, GlarePass};
+use crate::passes::lighting::LightingPass;
+use crate::passes::meter::MeterPass;
+use crate::passes::output::OutputPass;
+use crate::passes::plume::PlumePass;
+use crate::passes::reduced_flash::{FlashImages, ReducedFlash};
+use crate::passes::shadows::Shadows;
+use crate::passes::steam::Steam;
+use crate::passes::steam_light::SteamLight;
+use crate::passes::steam_march::{SteamImages, SteamMarch};
+use crate::passes::taa::{TaaImages, TaaPass};
+use crate::profile::Profiler;
+use crate::scene::Scene;
+use crate::{Quality, Site};
+
+pub struct Passes {
+    pub bounce: Bounce,
+    shadows: Shadows,
+    gbuffer: GbufferPass,
+    lighting: LightingPass,
+    pub plume: PlumePass,
+    pub steam: Steam,
+    steam_light: SteamLight,
+    steam_march: SteamMarch,
+    taa: TaaPass,
+    glare: GlarePass,
+    pub meter: MeterPass,
+    pub reduced_flash: ReducedFlash,
+    output: OutputPass,
+    pub profiler: Option<Profiler>,
+}
+
+impl Passes {
+    pub fn new(gpu: &Gpu, frame: &BindGroupLayout, scene: &Scene, site: &Site, quality: Quality, format: TextureFormat) -> Passes {
+        let mut encoder = gpu.device.create_command_encoder(&CommandEncoderDescriptor { label: Some("load") });
+        let shadows = Shadows::new(gpu, &mut encoder, scene, quality.shadow_resolution);
+        gpu.queue.submit([encoder.finish()]);
+        let any = GbufferImages::new(gpu, [1, 1]);
+        let bounce = Bounce::new(gpu, scene);
+        let steam = Steam::new(gpu, &site.layout, &site.engine, quality.steam);
+        let steam_light = SteamLight::new(gpu, frame, &shadows, &steam);
+        Passes {
+            gbuffer: GbufferPass::new(gpu, frame),
+            lighting: LightingPass::new(gpu, frame, &any, &shadows, &bounce, &steam_light.read_layout),
+            plume: PlumePass::new(gpu, frame, &site.rated, site.layout.nozzle_exit[1] - site.layout.impact[1]),
+            steam_march: SteamMarch::new(gpu, frame, &any, &shadows, &steam, &steam_light),
+            taa: TaaPass::new(gpu, frame),
+            glare: GlarePass::new(gpu, frame),
+            meter: MeterPass::new(gpu, frame),
+            reduced_flash: ReducedFlash::new(gpu, frame),
+            output: OutputPass::new(gpu, frame, format),
+            shadows,
+            bounce,
+            steam,
+            steam_light,
+            profiler: None,
+        }
+    }
+
+    /// The work since the last mark goes under this name in a benchmark. The mirror's goes under the same names.
+    fn mark(&mut self, encoder: &mut CommandEncoder, name: &'static str) {
+        if let Some(profiler) = &mut self.profiler {
+            profiler.mark(encoder, name);
+        }
+    }
+
+    /// Reads the graphics card's clock between two pieces of work that are handed over by themselves.
+    pub fn stamp(&mut self, gpu: &Gpu, stamp: impl FnOnce(&mut Profiler, &mut CommandEncoder)) {
+        if let Some(profiler) = &mut self.profiler {
+            let mut encoder = gpu.device.create_command_encoder(&CommandEncoderDescriptor { label: Some("clock") });
+            stamp(profiler, &mut encoder);
+            gpu.queue.submit([encoder.finish()]);
+        }
+    }
+
+    /// Draws everything that gives light or stands in its way, as seen by `frame`: of the solid scene,
+    /// the first `count` indices.
+    fn paint(&mut self, encoder: &mut CommandEncoder, frame: &BindGroup, scene: &Scene, count: u32, on: &Canvas) {
+        self.gbuffer.run(encoder, frame, scene, count, &on.images);
+        self.mark(encoder, "solids");
+        self.steam_march.run(encoder, frame, &on.steam, &self.steam_light);
+        self.mark(encoder, "steam");
+        self.lighting.run(encoder, frame, &on.lighting, &self.steam_light.read, &on.lit);
+        self.mark(encoder, "surfaces");
+        self.steam_march.composite_back(encoder, frame, &on.steam, &on.lit);
+        self.plume.run(encoder, frame, &on.plume, &on.lit);
+        self.steam_march.composite_front(encoder, frame, &on.steam, &on.lit);
+        self.mark(encoder, "jet");
+    }
+}
+
+/// The images one view of the scene is painted into, and the bind groups that name them.
+struct Canvas {
+    images: GbufferImages,
+    lit: TextureView,
+    lighting: BindGroup,
+    plume: BindGroup,
+    steam: SteamImages,
+}
+
+impl Canvas {
+    /// `mirror` is what wet ground reflects.
+    fn new(gpu: &Gpu, p: &Passes, size: [u32; 2], mirror: &TextureView) -> Canvas {
+        let images = GbufferImages::new(gpu, size);
+        Canvas {
+            lit: gpu.target("lit", size, HDR),
+            lighting: p.lighting.group(gpu, &images, &p.shadows, &p.bounce, mirror),
+            plume: p.plume.group(gpu, &images),
+            steam: p.steam_march.images(gpu, size, &images, &p.shadows, &p.steam, &p.steam_light),
+            images,
+        }
+    }
+}
+
+/// Everything whose size follows the window.
+pub struct View {
+    pub size: [u32; 2],
+    canvas: Canvas,
+    /// The scene as wet ground reflects it: drawn once more from below the ground, at half size.
+    mirror: Canvas,
+    taa: TaaImages,
+    glare: GlareImages,
+    flash: FlashImages,
+    meter: BindGroup,
+    output: [BindGroup; 2],
+}
+
+impl View {
+    pub fn new(gpu: &Gpu, passes: &Passes, size: [u32; 2]) -> View {
+        // A mirror shows no mirror.
+        let nothing = gpu.target("no reflection", [1, 1], HDR);
+        let mirror = Canvas::new(gpu, passes, size.map(|s| s.div_ceil(2)), &nothing);
+        let canvas = Canvas::new(gpu, passes, size, &mirror.lit);
+        let taa = passes.taa.images(gpu, size, &canvas.lit, &canvas.images.depth, &canvas.steam.moved);
+        let glare = passes.glare.images(gpu, size, &taa.results, &canvas.lit);
+        let flash = passes.reduced_flash.images(gpu, glare.quarter(), glare.veil());
+        View {
+            size,
+            meter: passes.meter.group(gpu, &canvas.lit),
+            output: passes.output.groups(gpu, &taa.results, glare.veil(), &canvas.images.depth, &flash.allowed),
+            flash,
+            canvas,
+            mirror,
+            taa,
+            glare,
+        }
+    }
+
+    /// `frames` are the camera's own frame and the same frame seen from below the wet ground.
+    #[expect(clippy::too_many_arguments, reason = "every part of the renderer meets here once")]
+    pub fn draw(
+        &self,
+        encoder: &mut CommandEncoder,
+        gpu: &Gpu,
+        p: &mut Passes,
+        frames: [&BindGroup; 2],
+        scene: &Scene,
+        now: &FrameUniform,
+        target: &TextureView,
+    ) {
+        let [frame, mirrored] = frames;
+        let turn = now.index as usize % 2;
+        p.steam_light.run(gpu, encoder, frame, &mut p.steam, now);
+        p.mark(encoder, "steam light");
+        p.paint(encoder, mirrored, scene, scene.reflected_count, &self.mirror);
+        p.paint(encoder, frame, scene, scene.index_count, &self.canvas);
+        p.meter.run(encoder, frame, &self.meter, self.size);
+        p.taa.run(encoder, frame, &self.taa, turn);
+        p.mark(encoder, "averaging");
+        p.glare.run(encoder, frame, &self.glare, turn);
+        p.reduced_flash.run(encoder, frame, &self.flash, turn);
+        p.output.run(encoder, frame, &self.output[turn], target);
+        p.mark(encoder, "lens");
+    }
+}

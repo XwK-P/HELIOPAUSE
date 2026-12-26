@@ -188,7 +188,7 @@ During the move, selection uses k = 4, about one sixteenth of the tiles, and the
 
 **The join is unsolved.** With one field, coverage can be made to match, but lighting and parallax differ between shell and volume across the 60 to 30 km cross-fade, and reprojection is weakest at rocket speed.
 
-**Exposure.** Light is computed in physical units and scaled by the exposure before it is written to 16-bit float targets. Sunlight spans 23.4 photographic stops between 0.3 and 1,000 AU. "Eye" exposure adapts over about a second, so stars vanish beside sunlit surfaces; "Camera" exposure is manual. Reduced flash (game design 8.7) is a last pass on the finished picture, interface included, that limits how fast its brightness may change. It changes no light, exposure or instrument value.
+**Exposure.** Light is computed in physical units and scaled by the exposure before it is written to 16-bit float targets. Sunlight spans 23.4 photographic stops between 0.3 and 1,000 AU. "Eye" exposure adapts over about a second, so stars vanish beside sunlit surfaces; "Camera" exposure is manual. Reduced flash (game design 8.7) is a last pass over the finished scene that limits how fast it may brighten. It changes no light, exposure or instrument value. The interface is drawn over the scene and isn't held back, because a warning or the answer to an input may not come late. With reduced flash on, nothing on it blinks more than once a second, and a surface that covers more than a tenth of the screen fades in and out over at least half a second. REN-26 is measured on the finished picture, interface included.
 
 ## 9. Physics-driven effects
 
