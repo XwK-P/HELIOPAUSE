@@ -10,7 +10,10 @@ const T_ZERO: f64 = 16.0;
 pub enum Subject {
     /// Seconds are counted from the ignition command.
     Firing(Box<Runner>),
-    Held { chamber: f64, rated: Plume },
+    Held {
+        chamber: f64,
+        rated: Plume,
+    },
 }
 
 impl Subject {

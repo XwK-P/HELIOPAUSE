@@ -53,20 +53,17 @@ impl Bind<'_> {
             Bind::Depth(_, d) => texture(TextureSampleType::Depth, d),
             Bind::Sampler(_) => BindingType::Sampler(SamplerBindingType::Filtering),
             Bind::SamplerCompare(_) => BindingType::Sampler(SamplerBindingType::Comparison),
-            Bind::StorageTex(_, format, view_dimension) => {
-                BindingType::StorageTexture { access: StorageTextureAccess::WriteOnly, format, view_dimension }
-            }
-            Bind::StorageTexRw(_, format, view_dimension) => {
-                BindingType::StorageTexture { access: StorageTextureAccess::ReadWrite, format, view_dimension }
-            }
+            Bind::StorageTex(_, format, view_dimension) => BindingType::StorageTexture { access: StorageTextureAccess::WriteOnly, format, view_dimension },
+            Bind::StorageTexRw(_, format, view_dimension) => BindingType::StorageTexture { access: StorageTextureAccess::ReadWrite, format, view_dimension },
         }
     }
 
     fn resource(&self) -> BindingResource<'_> {
         match self {
             Bind::Uniform(b) | Bind::Storage(b) | Bind::StorageRw(b) => b.as_entire_binding(),
-            Bind::Tex(v, _) | Bind::TexUnfiltered(v, _) | Bind::TexUint(v, _) | Bind::Depth(v, _)
-            | Bind::StorageTex(v, ..) | Bind::StorageTexRw(v, ..) => BindingResource::TextureView(v),
+            Bind::Tex(v, _) | Bind::TexUnfiltered(v, _) | Bind::TexUint(v, _) | Bind::Depth(v, _) | Bind::StorageTex(v, ..) | Bind::StorageTexRw(v, ..) => {
+                BindingResource::TextureView(v)
+            }
             Bind::Sampler(s) | Bind::SamplerCompare(s) => BindingResource::Sampler(s),
         }
     }
@@ -75,16 +72,12 @@ impl Bind<'_> {
 impl Gpu {
     /// A layout matching `binds`. Resources only supply their types here.
     pub fn layout(&self, label: &str, visibility: ShaderStages, binds: &[Bind]) -> BindGroupLayout {
-        let entries: Vec<_> = binds.iter().enumerate().map(|(i, b)| BindGroupLayoutEntry {
-            binding: i as u32, visibility, ty: b.ty(), count: None,
-        }).collect();
+        let entries: Vec<_> = binds.iter().enumerate().map(|(i, b)| BindGroupLayoutEntry { binding: i as u32, visibility, ty: b.ty(), count: None }).collect();
         self.device.create_bind_group_layout(&BindGroupLayoutDescriptor { label: Some(label), entries: &entries })
     }
 
     pub fn bind(&self, label: &str, layout: &BindGroupLayout, binds: &[Bind]) -> BindGroup {
-        let entries: Vec<_> = binds.iter().enumerate().map(|(i, b)| BindGroupEntry {
-            binding: i as u32, resource: b.resource(),
-        }).collect();
+        let entries: Vec<_> = binds.iter().enumerate().map(|(i, b)| BindGroupEntry { binding: i as u32, resource: b.resource() }).collect();
         self.device.create_bind_group(&BindGroupDescriptor { label: Some(label), layout, entries: &entries })
     }
 
@@ -100,18 +93,14 @@ impl Gpu {
 
     fn pipeline_layout(&self, label: &str, groups: &[&BindGroupLayout]) -> PipelineLayout {
         let groups: Vec<_> = groups.iter().map(|g| Some(*g)).collect();
-        self.device.create_pipeline_layout(&PipelineLayoutDescriptor {
-            label: Some(label), bind_group_layouts: &groups, immediate_size: 0,
-        })
+        self.device.create_pipeline_layout(&PipelineLayoutDescriptor { label: Some(label), bind_group_layouts: &groups, immediate_size: 0 })
     }
 
     /// Loads `shaders/<name>.wgsl`, replacing each `//!include <file>` line once with that file.
     pub fn shader(&self, name: &str) -> ShaderModule {
         let mut done = HashSet::new();
         let source = expand(name, &mut done);
-        self.device.create_shader_module(ShaderModuleDescriptor {
-            label: Some(name), source: ShaderSource::Wgsl(Cow::Owned(source)),
-        })
+        self.device.create_shader_module(ShaderModuleDescriptor { label: Some(name), source: ShaderSource::Wgsl(Cow::Owned(source)) })
     }
 
     pub fn compute(&self, module: &ShaderModule, entry: &str, groups: &[&BindGroupLayout]) -> ComputePipeline {
@@ -127,7 +116,14 @@ impl Gpu {
 
     /// A pass that covers the whole target with the fragment entry `entry` of `module`.
     /// The module must include `fullscreen`.
-    pub fn fullscreen(&self, module: &ShaderModule, entry: &str, groups: &[&BindGroupLayout], format: TextureFormat, blend: Option<BlendState>) -> RenderPipeline {
+    pub fn fullscreen(
+        &self,
+        module: &ShaderModule,
+        entry: &str,
+        groups: &[&BindGroupLayout],
+        format: TextureFormat,
+        blend: Option<BlendState>,
+    ) -> RenderPipeline {
         self.device.create_render_pipeline(&RenderPipelineDescriptor {
             label: Some(entry),
             layout: Some(&self.pipeline_layout(entry, groups)),
@@ -148,20 +144,31 @@ impl Gpu {
 
     /// A pass that draws the scene's vertices with reversed depth.
     #[allow(clippy::too_many_arguments)]
-    pub fn geometry(&self, module: &ShaderModule, vs: &str, fs: Option<&str>, groups: &[&BindGroupLayout], buffers: &[Option<VertexBufferLayout>], targets: &[Option<ColorTargetState>], cull: Option<Face>, bias: DepthBiasState) -> RenderPipeline {
+    pub fn geometry(
+        &self,
+        module: &ShaderModule,
+        vs: &str,
+        fs: Option<&str>,
+        groups: &[&BindGroupLayout],
+        buffers: &[Option<VertexBufferLayout>],
+        targets: &[Option<ColorTargetState>],
+        cull: Option<Face>,
+        bias: DepthBiasState,
+    ) -> RenderPipeline {
         self.device.create_render_pipeline(&RenderPipelineDescriptor {
             label: Some(vs),
             layout: Some(&self.pipeline_layout(vs, groups)),
             vertex: VertexState { module, entry_point: Some(vs), compilation_options: PipelineCompilationOptions::default(), buffers },
             primitive: PrimitiveState { cull_mode: cull, ..Default::default() },
             depth_stencil: Some(DepthStencilState {
-                format: DEPTH, depth_write_enabled: Some(true), depth_compare: Some(CompareFunction::Greater),
-                stencil: StencilState::default(), bias,
+                format: DEPTH,
+                depth_write_enabled: Some(true),
+                depth_compare: Some(CompareFunction::Greater),
+                stencil: StencilState::default(),
+                bias,
             }),
             multisample: MultisampleState::default(),
-            fragment: fs.map(|entry| FragmentState {
-                module, entry_point: Some(entry), compilation_options: PipelineCompilationOptions::default(), targets,
-            }),
+            fragment: fs.map(|entry| FragmentState { module, entry_point: Some(entry), compilation_options: PipelineCompilationOptions::default(), targets }),
             multiview_mask: None,
             cache: None,
         })
@@ -169,7 +176,9 @@ impl Gpu {
 
     pub fn uniform<T: bytemuck::Pod>(&self, label: &str, value: &T) -> Buffer {
         self.device.create_buffer_init(&util::BufferInitDescriptor {
-            label: Some(label), contents: bytemuck::bytes_of(value), usage: BufferUsages::UNIFORM | BufferUsages::COPY_DST,
+            label: Some(label),
+            contents: bytemuck::bytes_of(value),
+            usage: BufferUsages::UNIFORM | BufferUsages::COPY_DST,
         })
     }
 
@@ -181,7 +190,12 @@ impl Gpu {
         self.device.create_texture(&TextureDescriptor {
             label: Some(label),
             size: Extent3d { width: size[0], height: size[1], depth_or_array_layers: size[2] },
-            mip_level_count: mips, sample_count: 1, dimension, format, usage, view_formats: &[],
+            mip_level_count: mips,
+            sample_count: 1,
+            dimension,
+            format,
+            usage,
+            view_formats: &[],
         })
     }
 
@@ -216,7 +230,9 @@ pub fn draw_fullscreen(encoder: &mut CommandEncoder, label: &str, target: &Textu
     let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
         label: Some(label),
         color_attachments: &[Some(RenderPassColorAttachment {
-            view: target, depth_slice: None, resolve_target: None,
+            view: target,
+            depth_slice: None,
+            resolve_target: None,
             ops: Operations { load: if keep { LoadOp::Load } else { LoadOp::Clear(Color::TRANSPARENT) }, store: StoreOp::Store },
         })],
         ..Default::default()

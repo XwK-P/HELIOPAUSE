@@ -1,5 +1,6 @@
 //! Work lamps: their beams for the renderer, and the fixtures that hold them.
 
+use alloc::vec;
 use helio_math::{PI, cos, sin};
 
 use crate::mesh::{MaterialId, Mesh, Skin};
@@ -27,7 +28,8 @@ impl Mesh {
         let r = radius;
         let bulb = 0.040;
         let back = step(at, axis, -0.62 * depth);
-        let outside = [(-0.30 * r, 0.0), (-0.30 * r, 0.16 * r), (0.0, 0.2 * r), (0.12 * depth, 0.55 * r), (0.5 * depth, 0.93 * r), (depth, r), (depth + 0.012, r * 1.03)];
+        let outside =
+            [(-0.30 * r, 0.0), (-0.30 * r, 0.16 * r), (0.0, 0.2 * r), (0.12 * depth, 0.55 * r), (0.5 * depth, 0.93 * r), (depth, r), (depth + 0.012, r * 1.03)];
         self.revolve(back, axis, &outside, 28, MaterialId::OlivePaint.of(seed));
         let inside = [(depth + 0.012, r * 1.03), (depth, 0.985 * r), (0.5 * depth, 0.905 * r), (0.14 * depth, 0.52 * r), (0.05 * depth, 0.0)];
         self.revolve(back, axis, &inside, 28, MaterialId::LitEnamel.of(seed));

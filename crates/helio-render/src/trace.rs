@@ -37,11 +37,15 @@ pub struct Tracer {
 impl Tracer {
     pub fn new(mesh: &Mesh) -> Tracer {
         let at = |i: u32| Vec3::from_array(mesh.vertices[i as usize].position);
-        let mut triangles: Vec<Triangle> = mesh.indices.chunks_exact(3).filter_map(|t| {
-            let (a, b, c) = (at(t[0]), at(t[1]), at(t[2]));
-            let (ab, ac) = (b - a, c - a);
-            (ab.cross(ac).length() * 0.5 > SMALLEST).then(|| Triangle { a, ab, ac, material: mesh.vertices[t[0] as usize].material })
-        }).collect();
+        let mut triangles: Vec<Triangle> = mesh
+            .indices
+            .chunks_exact(3)
+            .filter_map(|t| {
+                let (a, b, c) = (at(t[0]), at(t[1]), at(t[2]));
+                let (ab, ac) = (b - a, c - a);
+                (ab.cross(ac).length() * 0.5 > SMALLEST).then(|| Triangle { a, ab, ac, material: mesh.vertices[t[0] as usize].material })
+            })
+            .collect();
         let mut nodes = vec![Node { low: Vec3::ZERO, high: Vec3::ZERO, first: 0, count: triangles.len() as u32 }];
         let mut open = vec![0usize];
         while let Some(n) = open.pop() {
@@ -98,7 +102,9 @@ impl Tracer {
                 continue;
             }
             for i in node.first as usize..(node.first + node.count) as usize {
-                if let Some(t) = crossing(&self.triangles[i], from, dir) && t < best.0 {
+                if let Some(t) = crossing(&self.triangles[i], from, dir)
+                    && t < best.0
+                {
                     best = (t, i);
                     if any {
                         return Some(best);
@@ -119,7 +125,13 @@ fn bounds(part: &[Triangle]) -> (Vec3, Vec3) {
 
 /// Puts the half of the triangles that lie lower along the longest side first.
 fn split(part: &mut [Triangle], size: Vec3) -> usize {
-    let axis = if size.x >= size.y && size.x >= size.z { 0 } else if size.y >= size.z { 1 } else { 2 };
+    let axis = if size.x >= size.y && size.x >= size.z {
+        0
+    } else if size.y >= size.z {
+        1
+    } else {
+        2
+    };
     let middle = |t: &Triangle| t.a[axis] + (t.ab[axis] + t.ac[axis]) / 3.0;
     let half = part.len() / 2;
     part.select_nth_unstable_by(half, |a, b| middle(a).total_cmp(&middle(b)));

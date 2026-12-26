@@ -38,11 +38,14 @@ fn lux(lamp: &LampSpec, p: V3, n: V3) -> f64 {
 
 /// The mean over a small cross around each point, so that the shadow of one rail does not count.
 fn lit_crosses(points: &[(V3, V3)]) -> Vec<f64> {
-    let spread: Vec<(V3, V3)> = points.iter().flat_map(|(p, n)| {
-        // Along the engine, or over a floor: farther across a stair than along it, where the next step begins.
-        let [a, b] = if n[1].abs() > 0.5 { [[0.07, 0.0, 0.0], [0.0, 0.0, 0.02]] } else { [[0.0, 0.025, 0.0]; 2] };
-        (-4..=4).flat_map(move |i| [a, b].map(|d| ([0, 1, 2].map(|k| p[k] + d[k] * f64::from(i)), *n)))
-    }).collect();
+    let spread: Vec<(V3, V3)> = points
+        .iter()
+        .flat_map(|(p, n)| {
+            // Along the engine, or over a floor: farther across a stair than along it, where the next step begins.
+            let [a, b] = if n[1].abs() > 0.5 { [[0.07, 0.0, 0.0], [0.0, 0.0, 0.02]] } else { [[0.0, 0.025, 0.0]; 2] };
+            (-4..=4).flat_map(move |i| [a, b].map(|d| ([0, 1, 2].map(|k| p[k] + d[k] * f64::from(i)), *n)))
+        })
+        .collect();
     lit(&spread).chunks(18).map(|c| c.iter().sum::<f64>() / 18.0).collect()
 }
 

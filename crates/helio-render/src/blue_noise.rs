@@ -36,9 +36,7 @@ fn blur(v: &[f32], stride: usize) -> Vec<f32> {
         let wrap = |a: isize| a.rem_euclid(SIZE as isize) as usize;
         if stride == 1 { v[y as usize * SIZE + wrap(x + offset)] } else { v[wrap(y + offset) * SIZE + x as usize] }
     };
-    (0..v.len())
-        .map(|i| (-4isize..=4).map(|o| WEIGHTS[o.unsigned_abs()] * at(i, o)).sum())
-        .collect()
+    (0..v.len()).map(|i| (-4isize..=4).map(|o| WEIGHTS[o.unsigned_abs()] * at(i, o)).sum()).collect()
 }
 
 fn equalize(v: &mut [f32]) {

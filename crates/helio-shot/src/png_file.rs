@@ -7,7 +7,10 @@ pub fn save(gpu: &Gpu, texture: &Texture, path: &str) {
     let (w, h) = (texture.width(), texture.height());
     let row = (w * 4).next_multiple_of(COPY_BYTES_PER_ROW_ALIGNMENT);
     let buffer = gpu.device.create_buffer(&BufferDescriptor {
-        label: Some("readback"), size: u64::from(row * h), usage: BufferUsages::COPY_DST | BufferUsages::MAP_READ, mapped_at_creation: false,
+        label: Some("readback"),
+        size: u64::from(row * h),
+        usage: BufferUsages::COPY_DST | BufferUsages::MAP_READ,
+        mapped_at_creation: false,
     });
     let mut encoder = gpu.device.create_command_encoder(&Default::default());
     encoder.copy_texture_to_buffer(

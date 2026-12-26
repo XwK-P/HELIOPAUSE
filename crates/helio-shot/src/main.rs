@@ -13,10 +13,10 @@ mod firing;
 mod png_file;
 
 use args::Args;
+use firing::Subject;
 use helio_render::gpu::Gpu;
 use helio_render::{Exposure, Renderer, Site};
 use helio_shape::{EngineShape, StandLayout};
-use firing::Subject;
 
 fn main() {
     let args = Args::from_env();
@@ -24,7 +24,8 @@ fn main() {
     let layout = StandLayout::default();
     let engine = EngineShape::default();
     let started = std::time::Instant::now();
-    let mut renderer = Renderer::new(gpu.clone(), args.size, wgpu::TextureFormat::Rgba8UnormSrgb, Site { layout, engine, rated: firing::rated_exhaust() }, args.quality);
+    let mut renderer =
+        Renderer::new(gpu.clone(), args.size, wgpu::TextureFormat::Rgba8UnormSrgb, Site { layout, engine, rated: firing::rated_exhaust() }, args.quality);
     eprintln!("load {:.1} s", started.elapsed().as_secs_f32());
 
     renderer.exposure = match args.every {
@@ -32,7 +33,14 @@ fn main() {
         0 => Exposure::Settled(args.bias),
         _ => Exposure::Eye(args.bias),
     };
-    let target = gpu.texture("shot", [args.size[0], args.size[1], 1], wgpu::TextureDimension::D2, wgpu::TextureFormat::Rgba8UnormSrgb, wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC, 1);
+    let target = gpu.texture(
+        "shot",
+        [args.size[0], args.size[1], 1],
+        wgpu::TextureDimension::D2,
+        wgpu::TextureFormat::Rgba8UnormSrgb,
+        wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+        1,
+    );
     let view = target.create_view(&Default::default());
     let camera = cameras::named(&args.camera);
     let mut subject = if args.firing > 0.0 { Subject::firing(args.firing) } else { Subject::held(args.chamber) };
@@ -67,7 +75,10 @@ fn open_gpu() -> Gpu {
     let info = adapter.get_info();
     eprintln!("{} ({:?})", info.name, info.backend);
     let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
-        label: Some("helio-shot"), required_limits: adapter.limits(), ..Default::default()
-    })).expect("the graphics driver refused a device");
+        label: Some("helio-shot"),
+        required_limits: adapter.limits(),
+        ..Default::default()
+    }))
+    .expect("the graphics driver refused a device");
     Gpu { device, queue }
 }

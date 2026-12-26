@@ -67,16 +67,8 @@ pub struct Session {
 impl Session {
     pub fn new(seed: u64) -> Session {
         let driver = Driver::new(seed);
-        let mut session = Session {
-            seed,
-            driver,
-            switch: Switch::default(),
-            rig: Rig::default(),
-            strip: Strip::default(),
-            commanded: None,
-            mode: Mode::Playing,
-            scene: 0,
-        };
+        let mut session =
+            Session { seed, driver, switch: Switch::default(), rig: Rig::default(), strip: Strip::default(), commanded: None, mode: Mode::Playing, scene: 0 };
         session.expect(USUAL_TEST);
         session
     }

@@ -1,5 +1,7 @@
 //! Fittings that appear all over the site: flanges, valves, gauges, boxes, tanks.
 
+use alloc::vec;
+use alloc::vec::Vec;
 use helio_math::{PI, cos, sin};
 
 use crate::mesh::{MaterialId, Mesh, Skin};
@@ -8,10 +10,12 @@ use crate::vec::{Dice, Place, UP, V3, length, scale, step, sub, unit};
 
 /// Points of a domed end as a lathe profile, from `x` outward along the axis.
 pub fn dome(x: f64, radius: f64, height: f64, steps: u32) -> Vec<(f64, f64)> {
-    (0..=steps).map(|i| {
-        let a = f64::from(i) / f64::from(steps) * 0.5 * PI;
-        (x + height * sin(a), if i == steps { 0.0 } else { radius * cos(a) })
-    }).collect()
+    (0..=steps)
+        .map(|i| {
+            let a = f64::from(i) / f64::from(steps) * 0.5 * PI;
+            (x + height * sin(a), if i == steps { 0.0 } else { radius * cos(a) })
+        })
+        .collect()
 }
 
 /// A closed vessel: a barrel from 0 to `length` with domes `bulge` high at both ends.
@@ -67,11 +71,23 @@ impl Mesh {
         let axis = unit(axis);
         let stem = unit(stem);
         let r = pipe * 1.5;
-        self.revolve(step(at, axis, -r * 1.2), axis, &[(0.0, pipe), (r * 0.4, pipe * 1.1), (r * 0.8, r), (r * 1.6, r), (r * 2.0, pipe * 1.1), (r * 2.4, pipe)], 18, body);
+        self.revolve(
+            step(at, axis, -r * 1.2),
+            axis,
+            &[(0.0, pipe), (r * 0.4, pipe * 1.1), (r * 0.8, r), (r * 1.6, r), (r * 2.0, pipe * 1.1), (r * 2.4, pipe)],
+            18,
+            body,
+        );
         for s in [-1.0, 1.0] {
             self.flange(step(at, axis, s * r * 1.45), axis, pipe, body);
         }
-        self.revolve(at, stem, &[(0.0, r * 0.85), (r * 1.5, r * 0.8), (r * 1.5, r * 1.15), (r * 1.72, r * 1.15), (r * 1.72, r * 0.6), (r * 2.3, r * 0.35), (r * 2.3, 0.0)], 16, body);
+        self.revolve(
+            at,
+            stem,
+            &[(0.0, r * 0.85), (r * 1.5, r * 0.8), (r * 1.5, r * 1.15), (r * 1.72, r * 1.15), (r * 1.72, r * 0.6), (r * 2.3, r * 0.35), (r * 2.3, 0.0)],
+            16,
+            body,
+        );
         self.bolt_circle(step(at, stem, r * 1.72), stem, r * 0.95, 6, (pipe * 0.3).clamp(0.012, 0.035), MaterialId::BareSteel.of(body.seed));
         let top = r * 4.2;
         for s in [-1.0, 1.0] {
@@ -86,17 +102,36 @@ impl Mesh {
     pub fn main_valve(&mut self, at: V3, axis: V3, stem: V3, pipe: f64, body: Skin) {
         let (axis, stem) = (unit(axis), unit(stem));
         let r = pipe * 1.7;
-        let belly: Vec<_> = (0..=10).map(|i| {
-            let a = (f64::from(i) / 10.0 - 0.5) * 2.4;
-            (r + r * sin(a) / sin(1.2), pipe + (r - pipe) * (cos(a) - cos(1.2)) / (1.0 - cos(1.2)))
-        }).collect();
+        let belly: Vec<_> = (0..=10)
+            .map(|i| {
+                let a = (f64::from(i) / 10.0 - 0.5) * 2.4;
+                (r + r * sin(a) / sin(1.2), pipe + (r - pipe) * (cos(a) - cos(1.2)) / (1.0 - cos(1.2)))
+            })
+            .collect();
         self.revolve(step(at, axis, -r), axis, &belly, 28, body);
         for s in [-1.0, 1.0] {
             self.flange(step(at, axis, s * (r + 0.02)), axis, pipe, body);
         }
         let steel = MaterialId::BareSteel.of(body.seed + 1);
         self.revolve(step(at, stem, r * 0.8), stem, &[(0.0, r * 0.62), (r * 0.45, r * 0.62), (r * 0.45, r * 0.4), (r * 0.9, r * 0.4)], 20, body);
-        self.revolve(step(at, stem, r * 1.7), stem, &[(0.0, 0.0), (0.0, r * 0.72), (r * 0.16, r * 0.72), (r * 0.16, r * 0.56), (r * 1.7, r * 0.56), (r * 1.7, r * 0.72), (r * 1.86, r * 0.72), (r * 1.86, r * 0.2), (r * 2.0, r * 0.2), (r * 2.0, 0.0)], 24, steel);
+        self.revolve(
+            step(at, stem, r * 1.7),
+            stem,
+            &[
+                (0.0, 0.0),
+                (0.0, r * 0.72),
+                (r * 0.16, r * 0.72),
+                (r * 0.16, r * 0.56),
+                (r * 1.7, r * 0.56),
+                (r * 1.7, r * 0.72),
+                (r * 1.86, r * 0.72),
+                (r * 1.86, r * 0.2),
+                (r * 2.0, r * 0.2),
+                (r * 2.0, 0.0),
+            ],
+            24,
+            steel,
+        );
         self.bolt_circle(step(at, stem, r * 3.56), stem, r * 0.62, 6, pipe * 0.22, steel);
     }
 
@@ -104,7 +139,13 @@ impl Mesh {
     pub fn gauge(&mut self, at: V3, front: V3, radius: f64, seed: u32) {
         let place = Place::facing(at, front, UP);
         let r = radius;
-        self.revolve(step(at, place.z, -r * 0.55), place.z, &[(0.0, 0.0), (0.0, r * 0.95), (r * 0.55, r * 0.95), (r * 0.55, r * 1.08), (r * 0.7, r * 1.08), (r * 0.7, r * 0.93), (r * 0.6, r * 0.93)], 24, MaterialId::BareSteel.of(seed));
+        self.revolve(
+            step(at, place.z, -r * 0.55),
+            place.z,
+            &[(0.0, 0.0), (0.0, r * 0.95), (r * 0.55, r * 0.95), (r * 0.55, r * 1.08), (r * 0.7, r * 1.08), (r * 0.7, r * 0.93), (r * 0.6, r * 0.93)],
+            24,
+            MaterialId::BareSteel.of(seed),
+        );
         // The face's uv runs from -1 to 1 so that the material can print a scale on it.
         let skin = MaterialId::GaugeFace.of(seed);
         let n = 24;
@@ -167,11 +208,13 @@ impl Mesh {
     /// A coil of hose hanging on a wall at `at`, facing `front`.
     pub fn hose_coil(&mut self, at: V3, front: V3, radius: f64, turns: u32, skin: Skin) {
         let place = Place::facing(at, front, UP);
-        let path: Vec<V3> = (0..=turns * 24).map(|i| {
-            let t = f64::from(i) / 24.0;
-            let r = radius * (1.0 + 0.05 * sin(t * 2.7));
-            place.point([r * cos(t * 2.0 * PI), r * sin(t * 2.0 * PI) * 1.12, 0.03 + 0.044 * (t % 4.0)])
-        }).collect();
+        let path: Vec<V3> = (0..=turns * 24)
+            .map(|i| {
+                let t = f64::from(i) / 24.0;
+                let r = radius * (1.0 + 0.05 * sin(t * 2.7));
+                place.point([r * cos(t * 2.0 * PI), r * sin(t * 2.0 * PI) * 1.12, 0.03 + 0.044 * (t % 4.0)])
+            })
+            .collect();
         self.tube(&path, 0.028, 8, skin);
         self.rod(place.point([0.0, radius * 0.95, 0.0]), place.point([0.0, radius * 0.95, 0.25]), 0.03, 8, MaterialId::RustySteel.of(skin.seed));
     }

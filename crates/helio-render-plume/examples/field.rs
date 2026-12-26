@@ -5,8 +5,15 @@ use helio_render_plume::inviscid::{Wear, march};
 fn main() {
     let ratio: f64 = std::env::args().nth(1).and_then(|a| a.parse().ok()).unwrap_or(0.8);
     let jet = Plume {
-        exit_radius: 0.2, separation_radius: 0.2, exit_pressure: ratio * 101_325.0, exit_temperature: 1900.0,
-        exit_mach: 2.4, gamma: 1.22, gas_constant: 360.0, ambient_pressure: 101_325.0, ..Default::default()
+        exit_radius: 0.2,
+        separation_radius: 0.2,
+        exit_pressure: ratio * 101_325.0,
+        exit_temperature: 1900.0,
+        exit_mach: 2.4,
+        gamma: 1.22,
+        gas_constant: 360.0,
+        ambient_pressure: 101_325.0,
+        ..Default::default()
     };
     let started = std::time::Instant::now();
     let slices = march(&jet, 4.6, 460, Wear::JET);

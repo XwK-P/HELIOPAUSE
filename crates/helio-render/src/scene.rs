@@ -9,7 +9,6 @@ use wgpu::*;
 use crate::frame::{EmitterUniform, LampUniform, MAX_EMITTERS, MAX_LAMPS};
 use crate::gpu::Gpu;
 
-
 pub const VERTEX_LAYOUT: VertexBufferLayout = VertexBufferLayout {
     array_stride: size_of::<Vertex>() as u64,
     step_mode: VertexStepMode::Vertex,

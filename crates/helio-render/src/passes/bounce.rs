@@ -92,7 +92,9 @@ fn kept(scene: &Scene) -> Vec<[Sent; LIGHTS]> {
     bytemuck::cast_slice::<_, u8>(&scene.lamps).hash(&mut hash);
     (POINTS, RAYS, LIGHTS).hash(&mut hash);
     let path = std::path::Path::new(&folder).join(format!("bounce-{:016x}", hash.finish()));
-    if let Ok(bytes) = std::fs::read(&path) && bytes.len() == POINTS * size_of::<[Sent; LIGHTS]>() {
+    if let Ok(bytes) = std::fs::read(&path)
+        && bytes.len() == POINTS * size_of::<[Sent; LIGHTS]>()
+    {
         let numbers: Vec<Sent> = bytemuck::pod_collect_to_vec(&bytes);
         return numbers.as_chunks().0.to_vec();
     }
@@ -117,10 +119,12 @@ fn gather(scene: &Scene) -> Vec<[Sent; LIGHTS]> {
     std::thread::scope(|s| {
         let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).min(16);
         let share = POINTS.div_ceil(threads);
-        let parts: Vec<_> = (0..threads).map(|t| {
-            let one = &one;
-            s.spawn(move || (t * share..((t + 1) * share).min(POINTS)).map(one).collect::<Vec<_>>())
-        }).collect();
+        let parts: Vec<_> = (0..threads)
+            .map(|t| {
+                let one = &one;
+                s.spawn(move || (t * share..((t + 1) * share).min(POINTS)).map(one).collect::<Vec<_>>())
+            })
+            .collect();
         parts.into_iter().flat_map(|p| p.join().expect("a light tracing thread stopped")).collect()
     })
 }
@@ -164,10 +168,14 @@ fn illuminance(tracer: &Tracer, scene: &Scene, light: usize, p: Vec3, n: Vec3) -
         let e = &scene.emitters[light];
         return from_point(e.position, e.radius);
     }
-    scene.lamps.iter().map(|l| {
-        let inside = (p - l.position).normalize_or(Vec3::Y).dot(l.direction);
-        if inside < l.cos_outer { 0.0 } else { l.intensity.max_element() * from_point(l.position + l.direction * 0.4, 0.1) }
-    }).sum()
+    scene
+        .lamps
+        .iter()
+        .map(|l| {
+            let inside = (p - l.position).normalize_or(Vec3::Y).dot(l.direction);
+            if inside < l.cos_outer { 0.0 } else { l.intensity.max_element() * from_point(l.position + l.direction * 0.4, 0.1) }
+        })
+        .sum()
 }
 
 /// Share of light a material sends back, on average over its texture.

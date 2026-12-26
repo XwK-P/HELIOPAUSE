@@ -1,5 +1,7 @@
 //! Pipes, cables and rolled steel sections: shapes swept along a line.
 
+use alloc::vec;
+use alloc::vec::Vec;
 use helio_math::{PI, atan2, cos, max, min, sin, sqrt, tan};
 
 use crate::mesh::{Mesh, Skin};
@@ -219,9 +221,11 @@ pub fn bend(corners: &[V3], radius: f64, steps: u32) -> Vec<V3> {
 
 /// A cable hanging between two points, `sag` below the straight line in the middle.
 pub fn hang(a: V3, b: V3, sag: f64, steps: u32) -> Vec<V3> {
-    (0..=steps).map(|i| {
-        let t = f64::from(i) / f64::from(steps);
-        let p = mix(a, b, t);
-        [p[0], p[1] - sag * 4.0 * t * (1.0 - t), p[2]]
-    }).collect()
+    (0..=steps)
+        .map(|i| {
+            let t = f64::from(i) / f64::from(steps);
+            let p = mix(a, b, t);
+            [p[0], p[1] - sag * 4.0 * t * (1.0 - t), p[2]]
+        })
+        .collect()
 }

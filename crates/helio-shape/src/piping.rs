@@ -6,6 +6,7 @@ use crate::mesh::{MaterialId, Mesh, Skin};
 use crate::sweep::{Section, bend};
 use crate::tower::{FRONT, PLATFORM, PLINTH, REAR};
 use crate::vec::{Dice, UP, V3, mix, step};
+use alloc::vec;
 
 /// Shelves of steel that the pipes are clamped to: height, and how far they stand forward.
 const RACKS: [(f64, f64); 3] = [(3.3, FRONT + 0.05), (5.2, FRONT + 0.18), (7.1, FRONT + 0.05)];
@@ -115,12 +116,14 @@ fn fittings(m: &mut Mesh, path: &[V3], r: f64, skin: Skin, dice: &mut Dice) {
 
 /// Bundles of thin steel conduit with sweeping bends, side by side.
 fn conduits(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
-    for (x0, x1, y1, count, depth) in [(-3.2, -0.25, 4.1, 6, 0.10), (3.2, 1.05, 6.55, 5, 0.12), (-0.9, -0.45, l.deck - 0.1, 5, 0.12), (1.0, 3.3, 2.5, 4, 0.30)] {
+    for (x0, x1, y1, count, depth) in [(-3.2, -0.25, 4.1, 6, 0.10), (3.2, 1.05, 6.55, 5, 0.12), (-0.9, -0.45, l.deck - 0.1, 5, 0.12), (1.0, 3.3, 2.5, 4, 0.30)]
+    {
         for i in 0..count {
             let k = f64::from(i) * 0.045;
             let s = if x1 > x0 { 1.0 } else { -1.0 };
             let z = FRONT + depth;
-            let path = [[x0 + s * k, PLINTH, z], [x0 + s * k, y1 - k, z], [x1 - s * k * 0.3, y1 - k, z], [x1, (y1 + 1.5 - 0.3 * f64::from(i % 3)).min(l.deck), z]];
+            let path =
+                [[x0 + s * k, PLINTH, z], [x0 + s * k, y1 - k, z], [x1 - s * k * 0.3, y1 - k, z], [x1, (y1 + 1.5 - 0.3 * f64::from(i % 3)).min(l.deck), z]];
             let path = if y1 > l.deck - 0.5 { vec![path[0], [x0 + s * k, 3.0, z], [x1 + s * k, 3.6, z], [x1 + s * k, y1, z]] } else { path.to_vec() };
             m.tube(&bend(&path, 0.16, 5), 0.0135, 8, MaterialId::Galvanized.of(dice.seed()));
         }
@@ -142,8 +145,24 @@ fn panel(m: &mut Mesh, at: V3, dice: &mut Dice) {
     for i in 0..6u32 {
         let gx = x - 0.45 + 0.18 * f64::from(i);
         m.rod([gx, y - 0.25, z], [gx, y - 0.25, z + 0.07], 0.010, 8, MaterialId::Copper.of(602));
-        m.handwheel([gx, y - 0.25, z + 0.08], TOWARD, 0.042, [MaterialId::FadedRed, MaterialId::BareSteel, MaterialId::SafetyPaint][(i % 3) as usize].of(603 + i));
-        m.pipe(&[[gx, y - 0.42, z - 0.05], [gx, y - 0.7 - 0.05 * f64::from(i), z - 0.05], [x + 1.6, y - 0.7 - 0.05 * f64::from(i), z - 0.05], [x + 2.0, y - 0.2, z + 0.6]], 0.006, 0.05, 6, MaterialId::Copper.of(610 + i));
+        m.handwheel(
+            [gx, y - 0.25, z + 0.08],
+            TOWARD,
+            0.042,
+            [MaterialId::FadedRed, MaterialId::BareSteel, MaterialId::SafetyPaint][(i % 3) as usize].of(603 + i),
+        );
+        m.pipe(
+            &[
+                [gx, y - 0.42, z - 0.05],
+                [gx, y - 0.7 - 0.05 * f64::from(i), z - 0.05],
+                [x + 1.6, y - 0.7 - 0.05 * f64::from(i), z - 0.05],
+                [x + 2.0, y - 0.2, z + 0.6],
+            ],
+            0.006,
+            0.05,
+            6,
+            MaterialId::Copper.of(610 + i),
+        );
     }
     for s in [-0.58, 0.58] {
         m.beam([x + s, 5.2, z - 0.05], [x + s, y + 0.5, z - 0.05], Section::Angle(0.05, 0.05), TOWARD, MaterialId::RustySteel.of(604));
@@ -153,12 +172,29 @@ fn panel(m: &mut Mesh, at: V3, dice: &mut Dice) {
 fn boxes(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
     let z = FRONT + 0.27;
     let grey = |dice: &mut Dice| [MaterialId::PaintedSteel, MaterialId::OlivePaint, MaterialId::Galvanized][dice.pick(3) as usize].of(dice.seed());
-    for (x, y, w, h) in [(-0.1, 4.55, 0.42, 0.55), (-0.62, 4.45, 0.22, 0.30), (1.35, 7.55, 0.30, 0.38), (0.15, 7.35, 0.34, 0.30), (2.6, 3.9, 0.46, 0.62), (-1.6, 2.35, 0.36, 0.46), (-3.1, 4.3, 0.26, 0.34), (2.0, 6.0, 0.24, 0.24), (3.1, 6.6, 0.22, 0.34), (-1.3, 7.9, 0.25, 0.22)] {
+    for (x, y, w, h) in [
+        (-0.1, 4.55, 0.42, 0.55),
+        (-0.62, 4.45, 0.22, 0.30),
+        (1.35, 7.55, 0.30, 0.38),
+        (0.15, 7.35, 0.34, 0.30),
+        (2.6, 3.9, 0.46, 0.62),
+        (-1.6, 2.35, 0.36, 0.46),
+        (-3.1, 4.3, 0.26, 0.34),
+        (2.0, 6.0, 0.24, 0.24),
+        (3.1, 6.6, 0.22, 0.34),
+        (-1.3, 7.9, 0.25, 0.22),
+    ] {
         let skin = grey(dice);
         m.junction_box([x, y, z], TOWARD, [w, h, 0.18], skin);
         for i in 0..3 {
             let cx = x - 0.3 * w + 0.3 * w * f64::from(i);
-            m.pipe(&[[cx, y - 0.5 * h, z], [cx, y - 0.5 * h - 0.25, z - 0.04], [cx + dice.between(-0.4, 0.4), y - 0.5 * h - 0.6, FRONT + 0.1]], 0.011, 0.08, 7, MaterialId::Galvanized.of(dice.seed()));
+            m.pipe(
+                &[[cx, y - 0.5 * h, z], [cx, y - 0.5 * h - 0.25, z - 0.04], [cx + dice.between(-0.4, 0.4), y - 0.5 * h - 0.6, FRONT + 0.1]],
+                0.011,
+                0.08,
+                7,
+                MaterialId::Galvanized.of(dice.seed()),
+            );
         }
     }
     // Seen past the jet from both sides, so the fire itself lights it.
@@ -169,13 +205,23 @@ fn boxes(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
     m.hose_coil([3.15, 2.9, FRONT + 0.32], TOWARD, 0.24, 8, MaterialId::Rubber.of(623));
     // Clocks and a horn above the deck, where the operators would look before leaving.
     m.gauge([-2.6, l.deck + 1.9, FRONT + 0.25], TOWARD, 0.16, 624);
-    m.revolve([3.15, l.deck + 2.2, FRONT + 0.25], [0.3, -0.1, 1.0], &[(0.0, 0.0), (0.0, 0.07), (0.12, 0.07), (0.16, 0.03), (0.30, 0.05), (0.42, 0.10), (0.48, 0.17), (0.48, 0.16), (0.40, 0.08)], 24, MaterialId::PaintedSteel.of(625));
+    m.revolve(
+        [3.15, l.deck + 2.2, FRONT + 0.25],
+        [0.3, -0.1, 1.0],
+        &[(0.0, 0.0), (0.0, 0.07), (0.12, 0.07), (0.16, 0.03), (0.30, 0.05), (0.42, 0.10), (0.48, 0.17), (0.48, 0.16), (0.40, 0.08)],
+        24,
+        MaterialId::PaintedSteel.of(625),
+    );
 }
 
 /// Wide pipes that cross the tower level, and nitrogen bottles standing on the block.
 fn headers(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
     let h = l.tower_half;
-    for (y, z, r, skin) in [(2.35, FRONT + 0.42, 0.085, MaterialId::FadedRed.of(630)), (4.85, FRONT - 0.35, 0.11, MaterialId::PaintedSteel.of(631)), (7.65, FRONT - 0.30, 0.07, MaterialId::RustySteel.of(632))] {
+    for (y, z, r, skin) in [
+        (2.35, FRONT + 0.42, 0.085, MaterialId::FadedRed.of(630)),
+        (4.85, FRONT - 0.35, 0.11, MaterialId::PaintedSteel.of(631)),
+        (7.65, FRONT - 0.30, 0.07, MaterialId::RustySteel.of(632)),
+    ] {
         m.pipe(&[[-h - 0.5, y, z], [h + 0.35, y, z], [h + 0.35, y, REAR + 0.6], [h + 0.35, 0.5, REAR + 0.4]], r, 0.25, 20, skin);
         for x in [-2.3, 0.1, 2.0] {
             m.flange([x + dice.between(-0.3, 0.3), y, z], [1.0, 0.0, 0.0], r, skin);
@@ -186,7 +232,13 @@ fn headers(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
         let x = -2.75 + 0.26 * f64::from(i);
         let paint = [MaterialId::OlivePaint, MaterialId::PaintedSteel, MaterialId::RustySteel][(i % 3) as usize].of(640 + i);
         m.gas_bottle([x, PLINTH, FRONT - 0.55], UP, 0.115, 1.45, paint);
-        m.pipe(&[[x, PLINTH + 1.55, FRONT - 0.55], [x, PLINTH + 1.72, FRONT - 0.48], [x + 0.13, PLINTH + 1.80, FRONT - 0.42]], 0.006, 0.04, 6, MaterialId::Copper.of(650 + i));
+        m.pipe(
+            &[[x, PLINTH + 1.55, FRONT - 0.55], [x, PLINTH + 1.72, FRONT - 0.48], [x + 0.13, PLINTH + 1.80, FRONT - 0.42]],
+            0.006,
+            0.04,
+            6,
+            MaterialId::Copper.of(650 + i),
+        );
     }
     m.rod([-2.9, PLINTH + 1.80, FRONT - 0.42], [-0.9, PLINTH + 1.80, FRONT - 0.42], 0.018, 10, MaterialId::BareSteel.of(651));
     m.beam([-2.95, PLINTH + 1.0, FRONT - 0.42], [-1.0, PLINTH + 1.0, FRONT - 0.42], Section::Tube(0.05, 0.02), UP, MaterialId::RustySteel.of(652));
@@ -204,7 +256,12 @@ fn loose_wires(m: &mut Mesh, dice: &mut Dice) {
         m.harness(a, b, sag, count, dice);
     }
     // A few run forward under the deck to the engine's frame.
-    for (from, to) in [([-3.0, 7.9, z], [-1.10, 7.95, -1.25]), ([0.62, 8.2, z], [0.46, 8.0, -1.22]), ([2.0, 7.8, z], [1.16, 7.9, -1.22]), ([-1.3, 8.1, z], [-0.80, 8.15, -0.45])] {
+    for (from, to) in [
+        ([-3.0, 7.9, z], [-1.10, 7.95, -1.25]),
+        ([0.62, 8.2, z], [0.46, 8.0, -1.22]),
+        ([2.0, 7.8, z], [1.16, 7.9, -1.22]),
+        ([-1.3, 8.1, z], [-0.80, 8.15, -0.45]),
+    ] {
         m.harness(from, to, 0.22, 5, dice);
     }
 }

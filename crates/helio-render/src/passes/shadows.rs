@@ -26,7 +26,14 @@ pub struct Shadows {
 impl Shadows {
     pub fn new(gpu: &Gpu, encoder: &mut CommandEncoder, scene: &Scene, resolution: u32) -> Shadows {
         let layers = (MAX_EMITTERS as u32) * CUBE_FACES + MAX_LAMPS as u32;
-        let texture = gpu.texture("shadow maps", [resolution, resolution, layers], TextureDimension::D2, DEPTH, TextureUsages::RENDER_ATTACHMENT | TextureUsages::TEXTURE_BINDING, 1);
+        let texture = gpu.texture(
+            "shadow maps",
+            [resolution, resolution, layers],
+            TextureDimension::D2,
+            DEPTH,
+            TextureUsages::RENDER_ATTACHMENT | TextureUsages::TEXTURE_BINDING,
+            1,
+        );
         let probe = gpu.uniform("shadow view", &ShadowView { view_proj: Mat4::IDENTITY });
         let layout = gpu.layout("shadow view", ShaderStages::VERTEX, &[Bind::Uniform(&probe)]);
         let bias = DepthBiasState { constant: 0, slope_scale: -1.5, clamp: 0.0 };
@@ -36,12 +43,17 @@ impl Shadows {
             let uniform = gpu.uniform("shadow view", &ShadowView { view_proj });
             let group = gpu.bind("shadow view", &layout, &[Bind::Uniform(&uniform)]);
             let view = texture.create_view(&TextureViewDescriptor {
-                dimension: Some(TextureViewDimension::D2), base_array_layer: layer, array_layer_count: Some(1), ..Default::default()
+                dimension: Some(TextureViewDimension::D2),
+                base_array_layer: layer,
+                array_layer_count: Some(1),
+                ..Default::default()
             });
             let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
                 label: Some("shadow"),
                 depth_stencil_attachment: Some(RenderPassDepthStencilAttachment {
-                    view: &view, depth_ops: Some(Operations { load: LoadOp::Clear(0.0), store: StoreOp::Store }), stencil_ops: None,
+                    view: &view,
+                    depth_ops: Some(Operations { load: LoadOp::Clear(0.0), store: StoreOp::Store }),
+                    stencil_ops: None,
                 }),
                 ..Default::default()
             });
@@ -52,8 +64,11 @@ impl Shadows {
         Shadows {
             maps: texture.create_view(&TextureViewDescriptor { dimension: Some(TextureViewDimension::D2Array), ..Default::default() }),
             sampler: gpu.device.create_sampler(&SamplerDescriptor {
-                label: Some("shadow"), mag_filter: FilterMode::Linear, min_filter: FilterMode::Linear,
-                compare: Some(CompareFunction::GreaterEqual), ..Default::default()
+                label: Some("shadow"),
+                mag_filter: FilterMode::Linear,
+                min_filter: FilterMode::Linear,
+                compare: Some(CompareFunction::GreaterEqual),
+                ..Default::default()
             }),
         }
     }
@@ -62,10 +77,7 @@ impl Shadows {
 /// Layer and matrix of every map. The cube's faces match `cube_face` in shaders/light.wgsl.
 fn views(scene: &Scene) -> Vec<(u32, Mat4)> {
     let proj = Mat4::perspective_infinite_reverse_rh(std::f32::consts::FRAC_PI_2, 1.0, NEAR);
-    let faces = [
-        (Vec3::X, Vec3::Y), (Vec3::NEG_X, Vec3::Y), (Vec3::Y, Vec3::NEG_Z),
-        (Vec3::NEG_Y, Vec3::Z), (Vec3::Z, Vec3::Y), (Vec3::NEG_Z, Vec3::Y),
-    ];
+    let faces = [(Vec3::X, Vec3::Y), (Vec3::NEG_X, Vec3::Y), (Vec3::Y, Vec3::NEG_Z), (Vec3::NEG_Y, Vec3::Z), (Vec3::Z, Vec3::Y), (Vec3::NEG_Z, Vec3::Y)];
     let mut out = vec![];
     for (i, e) in scene.emitters.iter().enumerate() {
         for (f, (forward, up)) in faces.iter().enumerate() {
@@ -95,11 +107,15 @@ mod tests {
     #[test]
     fn cube_faces_match_their_matrices() {
         let proj = Mat4::perspective_infinite_reverse_rh(std::f32::consts::FRAC_PI_2, 1.0, NEAR);
-        let faces = [
-            (Vec3::X, Vec3::Y), (Vec3::NEG_X, Vec3::Y), (Vec3::Y, Vec3::NEG_Z),
-            (Vec3::NEG_Y, Vec3::Z), (Vec3::Z, Vec3::Y), (Vec3::NEG_Z, Vec3::Y),
-        ];
-        for d in [Vec3::new(3.0, 1.0, -2.0), Vec3::new(-3.0, 1.0, 2.0), Vec3::new(1.0, 4.0, 2.0), Vec3::new(1.0, -4.0, 2.0), Vec3::new(1.0, -2.0, 5.0), Vec3::new(1.0, 2.0, -5.0)] {
+        let faces = [(Vec3::X, Vec3::Y), (Vec3::NEG_X, Vec3::Y), (Vec3::Y, Vec3::NEG_Z), (Vec3::NEG_Y, Vec3::Z), (Vec3::Z, Vec3::Y), (Vec3::NEG_Z, Vec3::Y)];
+        for d in [
+            Vec3::new(3.0, 1.0, -2.0),
+            Vec3::new(-3.0, 1.0, 2.0),
+            Vec3::new(1.0, 4.0, 2.0),
+            Vec3::new(1.0, -4.0, 2.0),
+            Vec3::new(1.0, -2.0, 5.0),
+            Vec3::new(1.0, 2.0, -5.0),
+        ] {
             let (s, face) = cube_face(d);
             let q = proj * Mat4::look_to_rh(Vec3::ZERO, faces[face].0, faces[face].1) * d.extend(1.0);
             let uv = (q.x / q.w, -q.y / q.w);

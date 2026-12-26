@@ -1,5 +1,6 @@
 //! Trucks and trailers of about 1950, parked well away from the stand.
 
+use alloc::vec::Vec;
 use helio_math::PI;
 
 use crate::desert::ground_height;
@@ -34,8 +35,20 @@ fn wheel(m: &mut Mesh, at: V3, radius: f64, width: f64) {
     let axis = [1.0, 0.0, 0.0];
     let from = [at[0] - 0.5 * width, at[1], at[2]];
     let (r, w) = (radius, width);
-    m.revolve(from, axis, &[(0.0, r * 0.55), (0.0, r * 0.88), (0.12 * w, r * 0.97), (0.3 * w, r), (0.7 * w, r), (0.88 * w, r * 0.97), (w, r * 0.88), (w, r * 0.55)], 28, MaterialId::Rubber.of(20));
-    m.revolve(from, axis, &[(0.02, r * 0.2), (0.02, r * 0.56), (w - 0.02, r * 0.56), (w - 0.02, r * 0.2), (w + 0.03, r * 0.18), (w + 0.03, 0.0)], 20, MaterialId::OlivePaint.of(21));
+    m.revolve(
+        from,
+        axis,
+        &[(0.0, r * 0.55), (0.0, r * 0.88), (0.12 * w, r * 0.97), (0.3 * w, r), (0.7 * w, r), (0.88 * w, r * 0.97), (w, r * 0.88), (w, r * 0.55)],
+        28,
+        MaterialId::Rubber.of(20),
+    );
+    m.revolve(
+        from,
+        axis,
+        &[(0.02, r * 0.2), (0.02, r * 0.56), (w - 0.02, r * 0.56), (w - 0.02, r * 0.2), (w + 0.03, r * 0.18), (w + 0.03, 0.0)],
+        20,
+        MaterialId::OlivePaint.of(21),
+    );
     m.revolve(from, axis, &[(-0.03, 0.0), (-0.03, r * 0.18), (0.02, r * 0.2)], 16, MaterialId::OlivePaint.of(22));
 }
 
@@ -153,10 +166,12 @@ fn instrument_van(m: &mut Mesh) {
         [x, y, -3.4 + 6.8 * v]
     });
     for (z, s) in [(-3.4, -1.0), (3.4, 1.0)] {
-        let mut ring: Vec<V3> = (0..24).map(|i| {
-            let [x, y] = section(f64::from(i) / 24.0 * 2.0 * PI);
-            [x, y, z]
-        }).collect();
+        let mut ring: Vec<V3> = (0..24)
+            .map(|i| {
+                let [x, y] = section(f64::from(i) / 24.0 * 2.0 * PI);
+                [x, y, z]
+            })
+            .collect();
         if s < 0.0 {
             ring.reverse();
         }
@@ -165,7 +180,11 @@ fn instrument_van(m: &mut Mesh) {
     for i in 0..4 {
         let z = -2.6 + 1.45 * f64::from(i);
         for s in [-1.0, 1.0] {
-            m.cuboid([s * 1.155 - 0.02, 1.95, z], [s * 1.155 + 0.02, 2.45, z + 0.8], if i == 2 { MaterialId::DarkGlass.of(71) } else { MaterialId::Window.of(72) });
+            m.cuboid(
+                [s * 1.155 - 0.02, 1.95, z],
+                [s * 1.155 + 0.02, 2.45, z + 0.8],
+                if i == 2 { MaterialId::DarkGlass.of(71) } else { MaterialId::Window.of(72) },
+            );
             m.cuboid([s * 1.165 - 0.02, 1.90, z - 0.05], [s * 1.165 + 0.02, 1.95, z + 0.85], paint);
         }
     }

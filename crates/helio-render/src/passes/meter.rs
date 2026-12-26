@@ -1,7 +1,7 @@
 //! Measures the picture's brightness and moves the exposure as an eye would.
 
-use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU8, Ordering};
 
 use wgpu::*;
 
@@ -41,10 +41,9 @@ impl MeterPass {
         let any = gpu.target("any", [1, 1], HDR);
         let layout = gpu.layout("meter", ShaderStages::COMPUTE, &[Bind::Tex(&any, TextureViewDimension::D2), Bind::StorageRw(&bins)]);
         let pipeline = gpu.compute(&gpu.shader("meter"), "meter_cs", &[frame_layout, &layout]);
-        let slots = (0..SLOTS).map(|_| Slot {
-            buffer: buffer("brightness readback", BufferUsages::MAP_READ | BufferUsages::COPY_DST),
-            state: Arc::new(AtomicU8::new(FREE)),
-        }).collect();
+        let slots = (0..SLOTS)
+            .map(|_| Slot { buffer: buffer("brightness readback", BufferUsages::MAP_READ | BufferUsages::COPY_DST), state: Arc::new(AtomicU8::new(FREE)) })
+            .collect();
         MeterPass { layout, pipeline, bins, slots, pending: None, histogram: None }
     }
 

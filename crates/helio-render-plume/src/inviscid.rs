@@ -102,11 +102,13 @@ fn advance(cells: &[Gas], edge: f64, dx: f64, rule: &Rule) -> (Vec<Gas>, f64) {
     let g = rule.g;
     let (d1, s1) = derivative(cells, edge, rule);
     let stage = |base: &[Gas], d: &[Flux], new_edge: f64| -> Vec<Gas> {
-        (0..CELLS).map(|j| {
-            let f = axial(&base[j], g);
-            let (old, new) = (area(j, edge), area(j, new_edge));
-            decode(std::array::from_fn(|k| (f[k] * old + dx * d[j][k]) / new), g)
-        }).collect()
+        (0..CELLS)
+            .map(|j| {
+                let f = axial(&base[j], g);
+                let (old, new) = (area(j, edge), area(j, new_edge));
+                decode(std::array::from_fn(|k| (f[k] * old + dx * d[j][k]) / new), g)
+            })
+            .collect()
     };
     let middle_edge = edge + dx * s1;
     let middle = stage(cells, &d1, middle_edge);
@@ -136,11 +138,13 @@ fn derivative(cells: &[Gas], edge: f64, rule: &Rule) -> (Vec<Flux>, f64) {
         through[j] = std::array::from_fn(|k| (f[k] - rule.mixing * (b[k] - a[k]) / width) * width * j as f64);
     }
     through[CELLS] = radial(&boundary, edge_slope, g).map(|v| v * edge);
-    let rate = (0..CELLS).map(|j| {
-        let mut r: Flux = std::array::from_fn(|k| through[j][k] - through[j + 1][k]);
-        r[2] += cells[j].p * width;
-        r
-    }).collect();
+    let rate = (0..CELLS)
+        .map(|j| {
+            let mut r: Flux = std::array::from_fn(|k| through[j][k] - through[j + 1][k]);
+            r[2] += cells[j].p * width;
+            r
+        })
+        .collect();
     (rate, edge_slope)
 }
 
@@ -239,8 +243,15 @@ mod tests {
 
     fn jet(pressure_ratio: f64) -> Plume {
         Plume {
-            exit_radius: 0.2, separation_radius: 0.2, exit_pressure: pressure_ratio * 101_325.0, exit_temperature: 1900.0,
-            exit_mach: 2.4, gamma: 1.22, gas_constant: 360.0, ambient_pressure: 101_325.0, ..Default::default()
+            exit_radius: 0.2,
+            separation_radius: 0.2,
+            exit_pressure: pressure_ratio * 101_325.0,
+            exit_temperature: 1900.0,
+            exit_mach: 2.4,
+            gamma: 1.22,
+            gas_constant: 360.0,
+            ambient_pressure: 101_325.0,
+            ..Default::default()
         }
     }
 
@@ -259,7 +270,8 @@ mod tests {
         let slices = march(&jet(1.15), 4.0, 800, Wear::NONE);
         let waists: Vec<f64> = (40..slices.len() - 40)
             .filter(|&i| (1..40).all(|d| slices[i].edge <= slices[i - d].edge && slices[i].edge < slices[i + d].edge))
-            .map(|i| slices[i].x).collect();
+            .map(|i| slices[i].x)
+            .collect();
         assert!(waists.len() >= 3, "{waists:?}");
         let spacing = (waists[2] - waists[0]) / 2.0;
         let mj = 2.46f64;

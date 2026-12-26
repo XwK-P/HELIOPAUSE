@@ -118,7 +118,13 @@ fn slow_flame(jet: &Plume, chamber: f64, x: f64, r: f64) -> Parcel {
     let center = 1.6 * strength.sqrt() / (1.0 + (x / (1.0 + 5.0 * strength)).powi(2));
     let exhaust = (center * (-(r / width).powi(2)).exp()).min(1.0);
     let temperature = mixed(exhaust, 2290.0 - SMOKY_COLDER);
-    Parcel { temperature, density: density(exhaust, temperature, jet.ambient_pressure, jet.gas_constant), exhaust, soot: SMOKY_THICKER * soot_share(chamber), open: 1.0 }
+    Parcel {
+        temperature,
+        density: density(exhaust, temperature, jet.ambient_pressure, jet.gas_constant),
+        exhaust,
+        soot: SMOKY_THICKER * soot_share(chamber),
+        open: 1.0,
+    }
 }
 
 /// The jet at one chamber pressure.
@@ -168,8 +174,16 @@ mod tests {
     /// The engine worked in docs/simulation/missions/first-static-firing.md.
     fn rated() -> Plume {
         Plume {
-            exit_radius: 0.240, separation_radius: 0.240, exit_pressure: 0.767 * 101_325.0, exit_temperature: 2196.0, exit_angle: 0.0, exit_mach: 2.51,
-            gamma: 1.171, gas_constant: 345.0, ambient_pressure: 101_325.0, ..Default::default()
+            exit_radius: 0.240,
+            separation_radius: 0.240,
+            exit_pressure: 0.767 * 101_325.0,
+            exit_temperature: 2196.0,
+            exit_angle: 0.0,
+            exit_mach: 2.51,
+            gamma: 1.171,
+            gas_constant: 345.0,
+            ambient_pressure: 101_325.0,
+            ..Default::default()
         }
     }
 
@@ -216,8 +230,7 @@ mod tests {
     fn the_axis_follows_the_simulations_flow() {
         let field = Field::new(&rated(), 1.0, 4.32);
         // The bright spots themselves are left out: a flow without mixing is sharper there than the table.
-        for (x, atm, kelvin) in [(0.5, 0.77, 2197.0), (1.5, 1.16, 2337.0), (2.0, 0.94, 2267.0), (2.5, 0.69, 2168.0),
-            (3.5, 1.26, 2369.0), (4.0, 1.17, 2342.0)] {
+        for (x, atm, kelvin) in [(0.5, 0.77, 2197.0), (1.5, 1.16, 2337.0), (2.0, 0.94, 2267.0), (2.5, 0.69, 2168.0), (3.5, 1.26, 2369.0), (4.0, 1.17, 2342.0)] {
             let i = (x * 0.48 / 4.32 * ALONG as f64) as usize;
             let g = field.slices[i].cells[0];
             let (p, t) = (g.p / ATMOSPHERE, g.p / (g.rho * 345.0));

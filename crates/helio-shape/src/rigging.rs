@@ -1,5 +1,6 @@
 //! What is strung from the top of the tower: guy wires, overhead leads, wind instruments.
 
+use alloc::vec::Vec;
 use helio_math::{PI, cos, sin};
 
 use crate::buildings::{LAMP_POSTS, POST_TOP};
@@ -19,7 +20,10 @@ pub fn rigging(m: &mut Mesh, l: &StandLayout) {
         ([h + 0.13, y, FRONT], [21.0, 5.5]),
         ([-h - 0.13, y, REAR], [-16.0, -21.0]),
         ([h + 0.13, y, REAR], [17.5, -22.5]),
-    ].into_iter().enumerate() {
+    ]
+    .into_iter()
+    .enumerate()
+    {
         guy(m, top, [x, ground_height(x, z).max(0.0), z], 1200 + i as u32);
     }
     overhead_leads(m, l);
@@ -68,7 +72,13 @@ fn overhead_leads(m: &mut Mesh, l: &StandLayout) {
             m.tube(&hang(a, b, dice.between(0.55, 0.75), 28), 0.016, 7, MaterialId::Rubber.of(131 + i as u32));
             for (p, d) in [(a, -1.0), (b, 1.0)] {
                 let out = step(p, away, d * 0.02);
-                m.revolve(out, UP, &[(-0.04, 0.0), (-0.04, 0.022), (-0.015, 0.034), (0.0, 0.020), (0.015, 0.034), (0.04, 0.022), (0.04, 0.0)], 12, MaterialId::WhitePaint.of(133));
+                m.revolve(
+                    out,
+                    UP,
+                    &[(-0.04, 0.0), (-0.04, 0.022), (-0.015, 0.034), (0.0, 0.020), (0.015, 0.034), (0.04, 0.022), (0.04, 0.0)],
+                    12,
+                    MaterialId::WhitePaint.of(133),
+                );
             }
         }
         let foot = step(corner, UP, -0.45);
@@ -94,8 +104,11 @@ fn wind_mast(m: &mut Mesh, foot: V3) {
         let side = [-sin(a), 0.0, cos(a)];
         let cup = step(hub, d, 0.19);
         m.rod(hub, step(hub, d, 0.16), 0.006, 6, steel);
-        let shell: Vec<(f64, f64)> = (0..=6).map(|i| 0.5 * PI * f64::from(i) / 6.0).map(|t| (-0.055 * cos(t), 0.055 * sin(t)))
-            .chain((0..=6).rev().map(|i| 0.5 * PI * f64::from(i) / 6.0).map(|t| (-0.049 * cos(t), 0.049 * sin(t)))).collect();
+        let shell: Vec<(f64, f64)> = (0..=6)
+            .map(|i| 0.5 * PI * f64::from(i) / 6.0)
+            .map(|t| (-0.055 * cos(t), 0.055 * sin(t)))
+            .chain((0..=6).rev().map(|i| 0.5 * PI * f64::from(i) / 6.0).map(|t| (-0.049 * cos(t), 0.049 * sin(t))))
+            .collect();
         m.revolve(cup, side, &shell, 14, MaterialId::WhitePaint.of(141));
     }
     // The vane on the right points into a light wind from the left.

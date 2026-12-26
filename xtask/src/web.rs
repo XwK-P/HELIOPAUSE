@@ -17,7 +17,19 @@ pub fn build(folder: &Path) -> Result<(), String> {
         fs::remove_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
     }
     let out = folder.to_str().ok_or("the folder's name isn't text")?;
-    show(bindgen, &["target/wasm32-unknown-unknown/web/helio_web.wasm", "--target", "web", "--no-typescript", "--remove-name-section", "--remove-producers-section", "--out-dir", out])?;
+    show(
+        bindgen,
+        &[
+            "target/wasm32-unknown-unknown/web/helio_web.wasm",
+            "--target",
+            "web",
+            "--no-typescript",
+            "--remove-name-section",
+            "--remove-producers-section",
+            "--out-dir",
+            out,
+        ],
+    )?;
     let glue = read(&folder.join("helio_web.js"))?;
     write(&folder.join("helio_web.js"), &(page("words.js")? + &glue))?;
     write(&folder.join("sound.js"), &page("sound.js")?)?;
@@ -85,9 +97,7 @@ fn bindgen() -> Result<PathBuf, String> {
             return Ok(program);
         }
     }
-    Err(format!(
-        "First, once:\n  rustup target add wasm32-unknown-unknown\n  cargo install wasm-bindgen-cli --version {wanted} --locked --root target/tools"
-    ))
+    Err(format!("First, once:\n  rustup target add wasm32-unknown-unknown\n  cargo install wasm-bindgen-cli --version {wanted} --locked --root target/tools"))
 }
 
 fn fonts() -> PathBuf {

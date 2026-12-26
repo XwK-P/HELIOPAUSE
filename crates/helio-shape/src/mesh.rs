@@ -1,6 +1,8 @@
 //! Triangle meshes and the few primitives everything is built from.
 
-use helio_math::{PI, cos, sin, sqrt};
+use alloc::vec;
+use alloc::vec::Vec;
+use helio_math::{PI, cos, floor, sin, sqrt};
 
 use crate::vec::{Place, V3, add, cross, dot, length, scale, sides_of, step, sub, unit};
 
@@ -115,7 +117,7 @@ impl Mesh {
     pub(crate) fn sides(&self, radius: f64, asked: u32) -> u32 {
         let c = (1.0 - self.tolerance / radius).max(0.0);
         let half_side = helio_math::atan2(sqrt(1.0 - c * c), c);
-        ((PI / half_side).ceil() as u32).clamp(3, asked.max(3))
+        (-floor(-PI / half_side) as u32).clamp(3, asked.max(3))
     }
 
     pub fn append(&mut self, other: &Mesh) {
@@ -208,10 +210,12 @@ impl Mesh {
         let axis = unit(axis);
         let sides = self.sides(profile.iter().map(|p| p.1).fold(1e-6, f64::max), sides);
         let (side, up) = sides_of(axis);
-        let around: Vec<(V3, f64)> = (0..=sides).map(|i| {
-            let t = f64::from(i % sides) / f64::from(sides) * 2.0 * PI;
-            (add(scale(side, cos(t)), scale(up, sin(t))), f64::from(i) / f64::from(sides) * 2.0 * PI)
-        }).collect();
+        let around: Vec<(V3, f64)> = (0..=sides)
+            .map(|i| {
+                let t = f64::from(i % sides) / f64::from(sides) * 2.0 * PI;
+                (add(scale(side, cos(t)), scale(up, sin(t))), f64::from(i) / f64::from(sides) * 2.0 * PI)
+            })
+            .collect();
         let normals = profile_normals(profile);
         let mut along = 0.0;
         for (pair, n) in profile.windows(2).zip(&normals) {
@@ -242,10 +246,12 @@ impl Mesh {
 
     pub fn ball(&mut self, center: V3, radius: f64, sides: u32, skin: Skin) {
         let n = (self.sides(radius, sides) / 2).max(2);
-        let profile: Vec<_> = (0..=n).map(|i| {
-            let a = f64::from(i) / f64::from(n) * PI;
-            (-radius * cos(a), if i == 0 || i == n { 0.0 } else { radius * sin(a) })
-        }).collect();
+        let profile: Vec<_> = (0..=n)
+            .map(|i| {
+                let a = f64::from(i) / f64::from(n) * PI;
+                (-radius * cos(a), if i == 0 || i == n { 0.0 } else { radius * sin(a) })
+            })
+            .collect();
         self.revolve(center, [0.0, 1.0, 0.0], &profile, sides, skin);
     }
 
@@ -292,18 +298,33 @@ impl Mesh {
 
 fn neighbors(i: u32, n: u32, at: impl Fn(u32) -> V3, first: V3, last: V3) -> (V3, V3) {
     let closed = length(sub(first, last)) < 1e-9;
-    let before = if i > 0 { at(i - 1) } else if closed { at(n - 1) } else { first };
-    let after = if i < n { at(i + 1) } else if closed { at(1) } else { last };
+    let before = if i > 0 {
+        at(i - 1)
+    } else if closed {
+        at(n - 1)
+    } else {
+        first
+    };
+    let after = if i < n {
+        at(i + 1)
+    } else if closed {
+        at(1)
+    } else {
+        last
+    };
     (before, after)
 }
 
 /// The (radial, axial) normals at both ends of every segment, shared where the profile bends gently.
 fn profile_normals(profile: &[(f64, f64)]) -> Vec<[(f64, f64); 2]> {
-    let flat: Vec<(f64, f64)> = profile.windows(2).map(|w| {
-        let (dx, dr) = (w[1].0 - w[0].0, w[1].1 - w[0].1);
-        let slant = sqrt(dx * dx + dr * dr).max(1e-12);
-        (dx / slant, -dr / slant)
-    }).collect();
+    let flat: Vec<(f64, f64)> = profile
+        .windows(2)
+        .map(|w| {
+            let (dx, dr) = (w[1].0 - w[0].0, w[1].1 - w[0].1);
+            let slant = sqrt(dx * dx + dr * dr).max(1e-12);
+            (dx / slant, -dr / slant)
+        })
+        .collect();
     let blend = |a: (f64, f64), b: Option<&(f64, f64)>| match b {
         Some(b) if a.0 * b.0 + a.1 * b.1 > CREASE => {
             let (x, y) = (a.0 + b.0, a.1 + b.1);

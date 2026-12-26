@@ -30,10 +30,11 @@ impl PlumePass {
     pub fn new(gpu: &Gpu, frame_layout: &BindGroupLayout, rated: &Plume, length: f64) -> PlumePass {
         let jet = JetTable::new(rated, length, f64::from(FIRE_DIAL));
         let table = upload(gpu, &jet);
-        let layout = gpu.layout("plume", ShaderStages::FRAGMENT, &[
-            Bind::Depth(&gpu.target("any depth", [1, 1], crate::gpu::DEPTH), TextureViewDimension::D2),
-            Bind::Tex(&table, TextureViewDimension::D3),
-        ]);
+        let layout = gpu.layout(
+            "plume",
+            ShaderStages::FRAGMENT,
+            &[Bind::Depth(&gpu.target("any depth", [1, 1], crate::gpu::DEPTH), TextureViewDimension::D2), Bind::Tex(&table, TextureViewDimension::D3)],
+        );
         let over = BlendState {
             color: BlendComponent { src_factor: BlendFactor::One, dst_factor: BlendFactor::OneMinusSrcAlpha, operation: BlendOperation::Add },
             alpha: BlendComponent::OVER,
@@ -88,9 +89,7 @@ fn strike_light(chamber: f32) -> Vec3 {
 fn upload(gpu: &Gpu, jet: &JetTable) -> TextureView {
     let size = [ALONG as u32, ACROSS as u32, LEVELS as u32];
     let texture = gpu.texture("jet table", size, TextureDimension::D3, TextureFormat::Rgba16Float, TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST, 1);
-    let half: Vec<u16> = jet.texels.iter()
-        .flat_map(|t| [t[0] / TABLE_SCALE, t[1] / TABLE_SCALE, t[2] / TABLE_SCALE, t[3]])
-        .map(half_float).collect();
+    let half: Vec<u16> = jet.texels.iter().flat_map(|t| [t[0] / TABLE_SCALE, t[1] / TABLE_SCALE, t[2] / TABLE_SCALE, t[3]]).map(half_float).collect();
     gpu.upload(&texture, 0, bytemuck::cast_slice(&half), size[0] * 8);
     texture.create_view(&Default::default())
 }

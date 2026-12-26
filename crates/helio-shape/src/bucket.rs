@@ -1,5 +1,6 @@
 //! The water-cooled steel elbow that turns the jet, and the concrete trench it blows along.
 
+use alloc::vec::Vec;
 use helio_math::{PI, cos, max, sin, sqrt};
 
 use crate::layout::StandLayout;
@@ -100,7 +101,13 @@ fn plate(m: &mut Mesh, c: &Curve, w: f64) {
     }
     for t in [0.0, 1.0] {
         let end = if t < 0.5 { 0.002 } else { 0.998 };
-        m.beam(c.off(end, -0.06, -w), c.off(end, -0.06, w), Section::Tube(0.13, 0.03), sub(c.off(end, 1.0, 0.0), c.off(end, 0.0, 0.0)), MaterialId::ScorchedSteel.of(403));
+        m.beam(
+            c.off(end, -0.06, -w),
+            c.off(end, -0.06, w),
+            Section::Tube(0.13, 0.03),
+            sub(c.off(end, 1.0, 0.0), c.off(end, 0.0, 0.0)),
+            MaterialId::ScorchedSteel.of(403),
+        );
     }
     for t in [0.24, 0.47, 0.72] {
         for k in 0..8 {
@@ -198,7 +205,21 @@ fn deluge(m: &mut Mesh, c: &Curve, w: f64) {
     let x = lip[0] - 0.05;
     let low = -0.02;
     m.pipe(&[[x, lip[1], reach], [x, low, reach], [x, low, -reach], [x, lip[1], -reach]], 0.105, 0.24, 22, pipe);
-    m.pipe(&[[x, low, -0.7], [x - 0.75, low, -0.7], [x - 0.75, 0.28, -1.5], [x - 0.75, 0.28, -2.05], [-5.1, 0.28, -2.05], [-5.1, 0.28, -10.0], [-9.0, 0.28, -14.0]], 0.125, 0.3, 22, pipe);
+    m.pipe(
+        &[
+            [x, low, -0.7],
+            [x - 0.75, low, -0.7],
+            [x - 0.75, 0.28, -1.5],
+            [x - 0.75, 0.28, -2.05],
+            [-5.1, 0.28, -2.05],
+            [-5.1, 0.28, -10.0],
+            [-9.0, 0.28, -14.0],
+        ],
+        0.125,
+        0.3,
+        22,
+        pipe,
+    );
     m.gate_valve([-3.6, 0.28, -2.05], [1.0, 0.0, 0.0], [0.0, 0.8, 0.6], 0.125, pipe, MaterialId::SafetyPaint.of(472));
     m.gauge([-3.0, 0.75, -2.0], [0.0, 0.2, 1.0], 0.07, 473);
     m.rod([-3.0, 0.40, -2.05], [-3.0, 0.70, -2.03], 0.012, 8, brass);
@@ -257,7 +278,13 @@ fn wall(m: &mut Mesh, w: &Wall) {
         let u = dice.roll();
         let y = top(u) - dice.between(0.03, 0.10);
         let half = dice.between(0.15, 0.4) / long;
-        m.rod([x((u - half).max(0.0)), y, w.z + w.out * 0.012], [x((u + half).min(1.0)), y - 0.01, w.z + w.out * 0.012], 0.008, 6, MaterialId::RustySteel.of(dice.seed()));
+        m.rod(
+            [x((u - half).max(0.0)), y, w.z + w.out * 0.012],
+            [x((u + half).min(1.0)), y - 0.01, w.z + w.out * 0.012],
+            0.008,
+            6,
+            MaterialId::RustySteel.of(dice.seed()),
+        );
     }
 }
 
@@ -331,7 +358,13 @@ fn block(m: &mut Mesh, l: &StandLayout) {
         m.rod([x, 0.72, front - 0.05], [x, 0.70, front + 0.10], 0.045, 14, iron);
         m.rod([x, 0.70, front + 0.1005], [x, 0.70, front + 0.102], 0.036, 12, MaterialId::Rubber.of(516));
     }
-    m.pipe(&[[1.35, PLINTH + 0.1, front + 0.03], [1.35, 0.30, front + 0.03], [4.55, 0.22, front + 0.03], [4.55, PLINTH + 0.1, front + 0.03]], 0.017, 0.12, 8, MaterialId::Galvanized.of(515));
+    m.pipe(
+        &[[1.35, PLINTH + 0.1, front + 0.03], [1.35, 0.30, front + 0.03], [4.55, 0.22, front + 0.03], [4.55, PLINTH + 0.1, front + 0.03]],
+        0.017,
+        0.12,
+        8,
+        MaterialId::Galvanized.of(515),
+    );
     for x in [2.0, 2.9, 3.8] {
         m.clamp([x, 0.284 - 0.025 * (x - 1.35), front + 0.03], [1.0, 0.0, 0.0], [0.0, 0.0, -1.0], 0.017, MaterialId::Galvanized.of(517));
     }

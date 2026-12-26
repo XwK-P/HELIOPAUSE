@@ -5,6 +5,7 @@ use crate::layout::StandLayout;
 use crate::mesh::{MaterialId, Mesh, Skin};
 use crate::sweep::Section;
 use crate::vec::{Dice, Place, UP, V3, cross, dot, mix, step, sub, unit};
+use alloc::vec;
 
 /// Front and rear column lines. The front line stands behind the jet.
 pub const FRONT: f64 = -3.0;
@@ -55,7 +56,8 @@ pub fn tower(m: &mut Mesh, l: &StandLayout, thrust: f64) {
 
 /// Structural steel from four different jobs.
 pub fn salvaged(dice: &mut Dice) -> Skin {
-    let material = [MaterialId::PaintedSteel, MaterialId::PaintedSteel, MaterialId::Primer, MaterialId::RustySteel, MaterialId::OlivePaint][dice.pick(5) as usize];
+    let material =
+        [MaterialId::PaintedSteel, MaterialId::PaintedSteel, MaterialId::Primer, MaterialId::RustySteel, MaterialId::OlivePaint][dice.pick(5) as usize];
     material.of(dice.seed())
 }
 

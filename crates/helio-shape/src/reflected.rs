@@ -1,6 +1,9 @@
 //! Picks the triangles that are worth drawing a second time, for what wet ground reflects.
 
 use crate::mesh::{MaterialId, Mesh, Vertex};
+use alloc::vec;
+use alloc::vec::Vec;
+use helio_math::sqrt;
 
 /// How far from the stand things still show in its puddles, m.
 const REACH: f32 = 40.0;
@@ -80,5 +83,5 @@ impl Piece {
 }
 
 fn length(a: [f32; 3]) -> f32 {
-    (a[0] * a[0] + a[1] * a[1] + a[2] * a[2]).sqrt()
+    sqrt(f64::from(a[0] * a[0] + a[1] * a[1] + a[2] * a[2])) as f32
 }

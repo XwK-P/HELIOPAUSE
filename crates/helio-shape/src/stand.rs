@@ -9,6 +9,9 @@ use crate::sweep::{Section, hang};
 use crate::tower::{DECK_FRONT, FRONT, REAR};
 use crate::vec::{UP, V3, step, sub, unit};
 use crate::{bucket, decks, desert, engine, feed, piping, rigging, site, tanks, tower, vehicles};
+use alloc::boxed::Box;
+use alloc::vec;
+use alloc::vec::Vec;
 
 /// Everything solid on the site, and its lamps.
 pub fn build_scene(l: &StandLayout, e: &EngineShape) -> (Mesh, Vec<LampSpec>) {
@@ -32,7 +35,13 @@ fn parts<'a>(l: &'a StandLayout, e: &'a EngineShape) -> Vec<(&'static str, f64, 
     vec![
         ("engine", NEAR, Box::new(|m, _| engine::engine(m, l.nozzle_exit, e))),
         ("feed", NEAR, Box::new(|m, _| feed::feed(m, l.nozzle_exit, e))),
-        ("stiff arms", NEAR, Box::new(|m, _| engine::stiff_arms(m, l.nozzle_exit, e, [[-tower::GIRDER, 7.2, -1.9], [tower::GIRDER, 7.2, -1.9]], l.deck - 0.05 - tower::GIRDER_DEPTH))),
+        (
+            "stiff arms",
+            NEAR,
+            Box::new(|m, _| {
+                engine::stiff_arms(m, l.nozzle_exit, e, [[-tower::GIRDER, 7.2, -1.9], [tower::GIRDER, 7.2, -1.9]], l.deck - 0.05 - tower::GIRDER_DEPTH)
+            }),
+        ),
         ("tower", NEAR, Box::new(|m, _| tower::tower(m, l, l.nozzle_exit[1] + e.mount_top()))),
         ("decks", NEAR, Box::new(|m, _| decks::decks(m, l))),
         ("rigging", NEAR, Box::new(|m, _| rigging::rigging(m, l))),
@@ -57,7 +66,13 @@ fn on_post(i: usize) -> V3 {
 /// A few small incandescent lamps, 20 to 50 lux where people work, and one red lamp on top.
 fn lamps(m: &mut Mesh, l: &StandLayout) -> Vec<LampSpec> {
     let deck = l.deck;
-    let dish = |position: V3, candela: f64| LampSpec { position, target: [position[0] + 0.03, position[1] - 1.0, position[2] + 0.02], half_angle: 1.05, candela, kelvin: 2800.0 };
+    let dish = |position: V3, candela: f64| LampSpec {
+        position,
+        target: [position[0] + 0.03, position[1] - 1.0, position[2] + 0.02],
+        half_angle: 1.05,
+        candela,
+        kelvin: 2800.0,
+    };
     let flood = |position: V3, target: V3, half_angle: f64, candela: f64| LampSpec { position, target, half_angle, candela, kelvin: 2950.0 };
     let lamps = vec![
         // Under the front edge of the engine deck: the engine, the valves behind the jet, the pit's rim.
@@ -117,7 +132,9 @@ fn hangers(m: &mut Mesh, l: &StandLayout, lamps: &[LampSpec]) {
 
 #[cfg(test)]
 mod tests {
+    extern crate std;
     use super::*;
+    use std::println;
 
     /// Where the triangles go: `cargo test -p helio-shape where_the -- --ignored --nocapture`.
     #[test]

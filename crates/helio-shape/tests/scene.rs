@@ -40,10 +40,12 @@ fn the_free_jet_is_in_plain_view() {
 #[test]
 fn every_triangle_has_an_area() {
     let m = scene();
-    let flat: Vec<_> = triangles(m).filter(|t| {
-        let n = cross(sub(t[1], t[0]), sub(t[2], t[0]));
-        dot(n, n) < 1e-18
-    }).collect();
+    let flat: Vec<_> = triangles(m)
+        .filter(|t| {
+            let n = cross(sub(t[1], t[0]), sub(t[2], t[0]));
+            dot(n, n) < 1e-18
+        })
+        .collect();
     assert!(flat.is_empty(), "{} triangles without area, first {:?}", flat.len(), &flat[..flat.len().min(5)]);
 }
 
@@ -62,17 +64,23 @@ fn vertices_are_sound() {
 #[test]
 fn normals_agree_with_winding() {
     let m = scene();
-    let wrong: Vec<_> = m.indices.chunks(3).filter(|t| {
-        let p = [0, 1, 2].map(|k| m.vertices[t[k] as usize]);
-        // Leaves are shaded as part of a round crown, so theirs differ on purpose.
-        if p[0].material == helio_shape::MaterialId::Foliage as u32 {
-            return false;
-        }
-        let q = p.map(|v| v.position.map(f64::from));
-        let n = cross(sub(q[1], q[0]), sub(q[2], q[0]));
-        let sum = [0, 1, 2].map(|i| p.iter().map(|v| f64::from(v.normal[i])).sum::<f64>());
-        dot(n, sum) <= 0.0
-    }).map(|t| m.vertices[t[0] as usize]).map(|v| (v.material, v.seed, v.position)).collect();
+    let wrong: Vec<_> = m
+        .indices
+        .chunks(3)
+        .filter(|t| {
+            let p = [0, 1, 2].map(|k| m.vertices[t[k] as usize]);
+            // Leaves are shaded as part of a round crown, so theirs differ on purpose.
+            if p[0].material == helio_shape::MaterialId::Foliage as u32 {
+                return false;
+            }
+            let q = p.map(|v| v.position.map(f64::from));
+            let n = cross(sub(q[1], q[0]), sub(q[2], q[0]));
+            let sum = [0, 1, 2].map(|i| p.iter().map(|v| f64::from(v.normal[i])).sum::<f64>());
+            dot(n, sum) <= 0.0
+        })
+        .map(|t| m.vertices[t[0] as usize])
+        .map(|v| (v.material, v.seed, v.position))
+        .collect();
     assert!(wrong.is_empty(), "{} triangles face away from their normals: {wrong:?}", wrong.len());
 }
 

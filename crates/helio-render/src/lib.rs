@@ -106,7 +106,19 @@ impl Renderer {
         let (_, mirror_group) = shared.bind(&gpu, &mirror_buffer);
         let passes = Passes::new(&gpu, &frame_layout, &scene, &site, quality, output_format);
         let view = View::new(&gpu, &passes, size);
-        Renderer { exposure: Exposure::Eye(0.0), gpu, scene, frame, frame_buffer, frame_group, mirror_buffer, mirror_group, passes, view, eye: Adaptation::default() }
+        Renderer {
+            exposure: Exposure::Eye(0.0),
+            gpu,
+            scene,
+            frame,
+            frame_buffer,
+            frame_group,
+            mirror_buffer,
+            mirror_group,
+            passes,
+            view,
+            eye: Adaptation::default(),
+        }
     }
 
     /// Times each group of passes on the graphics card, or stops doing so.
@@ -244,12 +256,19 @@ struct Shared {
 
 impl Shared {
     fn new(gpu: &Gpu) -> Shared {
-        let sampler = |filter, address| gpu.device.create_sampler(&SamplerDescriptor {
-            mag_filter: filter, min_filter: filter,
-            address_mode_u: address, address_mode_v: address, address_mode_w: address, ..Default::default()
-        });
+        let sampler = |filter, address| {
+            gpu.device.create_sampler(&SamplerDescriptor {
+                mag_filter: filter,
+                min_filter: filter,
+                address_mode_u: address,
+                address_mode_v: address,
+                address_mode_w: address,
+                ..Default::default()
+            })
+        };
         let n = blue_noise::SIZE as u32;
-        let noise = gpu.texture("blue noise", [n, n, 1], TextureDimension::D2, TextureFormat::Rgba8Unorm, TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST, 1);
+        let noise =
+            gpu.texture("blue noise", [n, n, 1], TextureDimension::D2, TextureFormat::Rgba8Unorm, TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST, 1);
         gpu.upload(&noise, 0, &blue_noise::rgba8(), n * 4);
         Shared {
             clamp: sampler(FilterMode::Linear, AddressMode::ClampToEdge),
@@ -261,7 +280,10 @@ impl Shared {
 
     fn bind(&self, gpu: &Gpu, frame: &Buffer) -> (BindGroupLayout, BindGroup) {
         let binds = [
-            Bind::Uniform(frame), Bind::Sampler(&self.clamp), Bind::Sampler(&self.repeat), Bind::Sampler(&self.nearest),
+            Bind::Uniform(frame),
+            Bind::Sampler(&self.clamp),
+            Bind::Sampler(&self.repeat),
+            Bind::Sampler(&self.nearest),
             Bind::Tex(&self.noise, TextureViewDimension::D2),
         ];
         let layout = gpu.layout("frame", ShaderStages::VERTEX_FRAGMENT | ShaderStages::COMPUTE, &binds);

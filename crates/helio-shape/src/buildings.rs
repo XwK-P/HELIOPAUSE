@@ -1,5 +1,6 @@
 //! Things farther away: the bunker, a water tower, the power line, a fence, parked trucks.
 
+use alloc::vec::Vec;
 use helio_math::PI;
 
 use crate::desert::ground_height;
@@ -120,7 +121,13 @@ fn power_line(m: &mut Mesh, dice: &mut Dice) {
             m.rod([p[0], p[1], p[2] + s * 0.7], [p[0], p[1] - 0.6, p[2]], 0.02, 6, MaterialId::Galvanized.of(820));
         }
         for z in [-1.05, 0.35, 1.05] {
-            m.revolve([p[0], p[1] + 0.06, p[2] + z], UP, &[(0.0, 0.02), (0.08, 0.02), (0.08, 0.05), (0.14, 0.05), (0.2, 0.025), (0.2, 0.0)], 10, MaterialId::DarkGlass.of(821));
+            m.revolve(
+                [p[0], p[1] + 0.06, p[2] + z],
+                UP,
+                &[(0.0, 0.02), (0.08, 0.02), (0.08, 0.05), (0.14, 0.05), (0.2, 0.025), (0.2, 0.0)],
+                10,
+                MaterialId::DarkGlass.of(821),
+            );
             if i < 10 {
                 let q = top(i + 1);
                 let (a, b) = ([p[0], p[1] + 0.24, p[2] + z], [q[0], q[1] + 0.24, q[2] + z]);
@@ -174,7 +181,13 @@ fn lamp_posts(m: &mut Mesh) {
         // Loudspeakers for the warning before a test.
         for aim in [[-0.6, -0.12, 1.0], [0.8, -0.12, 0.6]] {
             let d = unit(aim);
-            m.revolve(step([x, 6.7, z], d, 0.10), d, &[(0.0, 0.0), (0.0, 0.07), (0.12, 0.07), (0.16, 0.03), (0.30, 0.06), (0.44, 0.14), (0.52, 0.24), (0.52, 0.23), (0.42, 0.11)], 22, MaterialId::PaintedSteel.of(seed + 2));
+            m.revolve(
+                step([x, 6.7, z], d, 0.10),
+                d,
+                &[(0.0, 0.0), (0.0, 0.07), (0.12, 0.07), (0.16, 0.03), (0.30, 0.06), (0.44, 0.14), (0.52, 0.24), (0.52, 0.23), (0.42, 0.11)],
+                22,
+                MaterialId::PaintedSteel.of(seed + 2),
+            );
         }
         let arm = mix([x, POST_TOP - 0.45, z], [0.0, POST_TOP - 0.45, 0.0], 0.42 / 12.5);
         m.rod([x, POST_TOP - 0.45, z], arm, 0.03, 10, MaterialId::Galvanized.of(seed));

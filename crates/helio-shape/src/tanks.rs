@@ -80,7 +80,19 @@ fn outlets(m: &mut Mesh, l: &StandLayout, oxygen: &Tank, alcohol: &Tank) {
     // Fill lines run back over the deck to the edge.
     let cold = MaterialId::FrostedAluminum.of(332);
     let a = oxygen.foot;
-    m.pipe(&[[a[0] - 0.4, a[1] - 0.25, a[2] - 0.3], [a[0] - 0.4, l.deck + 0.35, a[2] - 0.6], [a[0] - 0.4, l.deck + 0.35, -7.2], [a[0] - 0.4, 2.2, -7.62], [a[0] - 0.4, 0.8, -8.6]], 0.05, 0.16, 18, cold);
+    m.pipe(
+        &[
+            [a[0] - 0.4, a[1] - 0.25, a[2] - 0.3],
+            [a[0] - 0.4, l.deck + 0.35, a[2] - 0.6],
+            [a[0] - 0.4, l.deck + 0.35, -7.2],
+            [a[0] - 0.4, 2.2, -7.62],
+            [a[0] - 0.4, 0.8, -8.6],
+        ],
+        0.05,
+        0.16,
+        18,
+        cold,
+    );
     m.gate_valve([a[0] - 0.4, l.deck + 0.35, -3.9], [0.0, 0.0, 1.0], UP, 0.05, cold, red);
 }
 
@@ -103,11 +115,23 @@ fn tops(m: &mut Mesh, l: &StandLayout, oxygen: &Tank, alcohol: &Tank) {
     for (t, x) in [(oxygen, 0.45), (oxygen, -0.5), (alcohol, 0.3), (alcohol, -0.35)] {
         let p = step(add(top(t), [x, 0.0, 0.1]), UP, -t.bulge * 0.12 * (x / 0.4) * (x / 0.4));
         m.rod(p, step(p, UP, 0.22), 0.022, 10, steel);
-        m.revolve(step(p, UP, 0.22), UP, &[(0.0, 0.0), (0.0, 0.05), (0.05, 0.05), (0.07, 0.032), (0.24, 0.032), (0.26, 0.018), (0.34, 0.018), (0.34, 0.0)], 16, MaterialId::Copper.of(344));
+        m.revolve(
+            step(p, UP, 0.22),
+            UP,
+            &[(0.0, 0.0), (0.0, 0.05), (0.05, 0.05), (0.07, 0.032), (0.24, 0.032), (0.26, 0.018), (0.34, 0.018), (0.34, 0.0)],
+            16,
+            MaterialId::Copper.of(344),
+        );
     }
     let a = top(alcohol);
     m.revolve(step(a, UP, -0.03), UP, &[(0.0, 0.2), (0.07, 0.2), (0.07, 0.25), (0.10, 0.25), (0.10, 0.0)], 28, alcohol.skin);
-    m.pipe(&[step(a, UP, 0.05), step(a, UP, 0.45), [a[0] + 0.5, a[1] + 0.45, a[2] - 0.6], [a[0] + 0.5, a[1] + 0.45, -4.6], [a[0] + 0.5, l.deck + 1.2, -4.9]], 0.03, 0.14, 14, MaterialId::PaintedSteel.of(345));
+    m.pipe(
+        &[step(a, UP, 0.05), step(a, UP, 0.45), [a[0] + 0.5, a[1] + 0.45, a[2] - 0.6], [a[0] + 0.5, a[1] + 0.45, -4.6], [a[0] + 0.5, l.deck + 1.2, -4.9]],
+        0.03,
+        0.14,
+        14,
+        MaterialId::PaintedSteel.of(345),
+    );
 }
 
 /// A glass level tube with its two valves, on the front of the alcohol tank.

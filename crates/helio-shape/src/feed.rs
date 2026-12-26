@@ -2,6 +2,7 @@
 //! Everything here is measured from the center of the nozzle exit, y up.
 //! It hangs behind the engine (-z), so that the engine stays in view from the front.
 
+use alloc::vec;
 use helio_math::PI;
 
 use crate::engine::EngineShape;
@@ -40,7 +41,28 @@ fn pump(m: &mut Mesh) {
     let steel = MaterialId::BareSteel.of(1);
     let cold = MaterialId::FrostedAluminum.of(2);
     let cast = MaterialId::PaintedSteel.of(3);
-    m.revolve(at(-0.13), x, &[(0.0, 0.05), (0.0, 0.10), (0.02, 0.17), (0.05, 0.185), (0.05, 0.205), (0.075, 0.205), (0.075, 0.185), (0.17, 0.185), (0.17, 0.205), (0.195, 0.205), (0.195, 0.185), (0.215, 0.17), (0.235, 0.10), (0.235, 0.05)], 40, MaterialId::ScorchedSteel.of(4));
+    m.revolve(
+        at(-0.13),
+        x,
+        &[
+            (0.0, 0.05),
+            (0.0, 0.10),
+            (0.02, 0.17),
+            (0.05, 0.185),
+            (0.05, 0.205),
+            (0.075, 0.205),
+            (0.075, 0.185),
+            (0.17, 0.185),
+            (0.17, 0.205),
+            (0.195, 0.205),
+            (0.195, 0.185),
+            (0.215, 0.17),
+            (0.235, 0.10),
+            (0.235, 0.05),
+        ],
+        40,
+        MaterialId::ScorchedSteel.of(4),
+    );
     for (dx, way) in [(-0.055, -1.0), (0.065, 1.0)] {
         m.bolt_circle(at(dx), [way, 0.0, 0.0], 0.195, 20, 0.014, steel);
     }
@@ -48,7 +70,13 @@ fn pump(m: &mut Mesh) {
     // Pump casings: a drum inside each scroll, and a bolted cover on the outer end.
     for (dx, way, skin) in [(-0.30, -1.0, cold), (0.40, 1.0, cast)] {
         let out = [way, 0.0, 0.0];
-        m.revolve(step(at(dx), out, -0.07), out, &[(0.0, 0.0), (0.0, 0.10), (0.02, 0.125), (0.11, 0.125), (0.11, 0.15), (0.13, 0.15), (0.13, 0.11), (0.17, 0.075), (0.20, 0.075)], 32, skin);
+        m.revolve(
+            step(at(dx), out, -0.07),
+            out,
+            &[(0.0, 0.0), (0.0, 0.10), (0.02, 0.125), (0.11, 0.125), (0.11, 0.15), (0.13, 0.15), (0.13, 0.11), (0.17, 0.075), (0.20, 0.075)],
+            32,
+            skin,
+        );
         m.bolt_circle(step(at(dx), out, 0.06), out, 0.138, 14, 0.014, steel);
         m.flange(step(at(dx), out, 0.14), out, 0.068, skin);
     }
@@ -57,7 +85,12 @@ fn pump(m: &mut Mesh) {
     // Gauge lines and a drain wander over the casing.
     for i in 0..5 {
         let a = at(-0.1 + 0.05 * f64::from(i));
-        let p = [[a[0], a[1] + 0.19, a[2] + 0.03], [a[0], a[1] + 0.27, a[2] + 0.08], [a[0] - 0.3 + 0.12 * f64::from(i), a[1] + 0.33, a[2] + 0.18], [-0.52, 0.98 + 0.02 * f64::from(i), -0.44]];
+        let p = [
+            [a[0], a[1] + 0.19, a[2] + 0.03],
+            [a[0], a[1] + 0.27, a[2] + 0.08],
+            [a[0] - 0.3 + 0.12 * f64::from(i), a[1] + 0.33, a[2] + 0.18],
+            [-0.52, 0.98 + 0.02 * f64::from(i), -0.44],
+        ];
         m.pipe(&p, 0.004, 0.04, 6, MaterialId::Copper.of(10 + i));
     }
 }
@@ -184,7 +217,13 @@ fn steam_generator(m: &mut Mesh) {
     m.flange(step(pot, UP, 0.10), UP, 0.055, hot);
     m.pipe(&[step(pot, UP, -0.03), [0.30, 0.84, -0.80], [0.16, 0.80, -0.76], [0.13, 0.72, -0.74]], 0.024, 0.06, 12, hot);
     let brass = MaterialId::Copper.of(64);
-    m.pipe(&[step(foot, UP, -0.09), [0.96, 0.84, -1.02], [0.62, 0.84, -0.94], [0.62, 1.30, -0.88], [0.30, 1.32, -0.80], step(pot, UP, 0.24)], 0.012, 0.05, 10, brass);
+    m.pipe(
+        &[step(foot, UP, -0.09), [0.96, 0.84, -1.02], [0.62, 0.84, -0.94], [0.62, 1.30, -0.88], [0.30, 1.32, -0.80], step(pot, UP, 0.24)],
+        0.012,
+        0.05,
+        10,
+        brass,
+    );
     m.gate_valve([0.80, 0.84, -0.98], [-0.34, 0.0, 0.08], [0.0, 0.0, 1.0], 0.014, brass, MaterialId::RedPaint.of(65));
     m.main_valve([0.62, 1.06, -0.91], UP, [0.2, 0.0, 1.0], 0.016, MaterialId::BareSteel.of(66));
     // Two spheres of nitrogen that push everything along.
@@ -247,8 +286,15 @@ fn instruments(m: &mut Mesh, e: &EngineShape) {
     }
     let boxes = [[-0.66, 0.87, -0.32], [1.02, 0.52, -0.32]];
     let ends: [(usize, V3); 9] = [
-        (0, [-0.20, 0.96, 0.06]), (0, [-0.16, 0.62, 0.12]), (0, [-0.60, 1.07, -0.28]), (0, [-0.24, 0.66, -0.55]), (0, [-0.17, 0.42, -0.05]),
-        (1, [0.24, 0.92, 0.02]), (1, [0.72, 0.36, -0.20]), (1, [0.22, 0.70, 0.06]), (1, [0.48, 0.72, -0.56]),
+        (0, [-0.20, 0.96, 0.06]),
+        (0, [-0.16, 0.62, 0.12]),
+        (0, [-0.60, 1.07, -0.28]),
+        (0, [-0.24, 0.66, -0.55]),
+        (0, [-0.17, 0.42, -0.05]),
+        (1, [0.24, 0.92, 0.02]),
+        (1, [0.72, 0.36, -0.20]),
+        (1, [0.22, 0.70, 0.06]),
+        (1, [0.48, 0.72, -0.56]),
     ];
     for (from, to) in ends {
         let sag = dice.between(0.05, 0.16);

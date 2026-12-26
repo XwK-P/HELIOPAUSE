@@ -53,9 +53,7 @@ impl GlarePass {
 
     /// `sources` are the two images the picture alternates between and `lit` the newest frame by itself.
     pub fn images(&self, gpu: &Gpu, size: [u32; 2], sources: &[TextureView; 2], lit: &TextureView) -> GlareImages {
-        let make = |count: usize| -> Vec<TextureView> {
-            (0..count).map(|i| gpu.target("glare", size.map(|s| s >> (i + 1)), HDR)).collect()
-        };
+        let make = |count: usize| -> Vec<TextureView> { (0..count).map(|i| gpu.target("glare", size.map(|s| s >> (i + 1)), HDR)).collect() };
         let (down, mut up) = (make(SCALES), make(SCALES - 1));
         up.push(down[SCALES - 1].clone());
         let single = |v: &TextureView| gpu.bind("glare", &self.one, &[Bind::Tex(v, TextureViewDimension::D2)]);
@@ -65,9 +63,9 @@ impl GlarePass {
             newest,
             first: [single(&sources[0]), single(&sources[1])],
             down_groups: down[..SCALES - 1].iter().map(single).collect(),
-            up_groups: (0..SCALES - 1).map(|i| {
-                gpu.bind("glare", &self.two, &[Bind::Tex(&down[i], TextureViewDimension::D2), Bind::Tex(&up[i + 1], TextureViewDimension::D2)])
-            }).collect(),
+            up_groups: (0..SCALES - 1)
+                .map(|i| gpu.bind("glare", &self.two, &[Bind::Tex(&down[i], TextureViewDimension::D2), Bind::Tex(&up[i + 1], TextureViewDimension::D2)]))
+                .collect(),
             down,
             up,
         }

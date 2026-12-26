@@ -9,10 +9,35 @@ macro_rules! embed {
     };
 }
 
-embed!("frame", "fullscreen", "noise", "materials", "gbuffer", "shadow", "light", "lighting", "sky", "output",
-    "plume", "plume_march", "taa", "glare", "meter", "bounce",
-    "steam_grid", "steam_gates", "steam_sim", "steam_solve", "steam_noise", "steam_carry", "steam_density",
-    "steam_read", "steam_light", "steam_march", "steam_composite");
+embed!(
+    "frame",
+    "fullscreen",
+    "noise",
+    "materials",
+    "gbuffer",
+    "shadow",
+    "light",
+    "lighting",
+    "sky",
+    "output",
+    "plume",
+    "plume_march",
+    "taa",
+    "glare",
+    "meter",
+    "bounce",
+    "steam_grid",
+    "steam_gates",
+    "steam_sim",
+    "steam_solve",
+    "steam_noise",
+    "steam_carry",
+    "steam_density",
+    "steam_read",
+    "steam_light",
+    "steam_march",
+    "steam_composite"
+);
 
 pub fn source(name: &str) -> Cow<'static, str> {
     #[cfg(not(target_arch = "wasm32"))]

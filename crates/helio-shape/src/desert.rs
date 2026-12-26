@@ -1,5 +1,7 @@
 //! Open ground, hills on the horizon, stones and scrub.
 
+use alloc::vec;
+use alloc::vec::Vec;
 use helio_math::{PI, cos, max, min, pow, sin};
 
 use crate::mesh::{MaterialId, Mesh, Skin};
@@ -61,7 +63,13 @@ fn ground(m: &mut Mesh) {
         let (x, z) = (spread(u) + 3.0, 3.5 - spread(v));
         // Sand laps over the slab's edge here and there; farther in, the ground drops out of sight.
         let d = outside(x, z);
-        let y = if d < -1.6 { -0.9 } else if d < 0.0 { 0.09 * (rough(x / 1.7, z / 1.7, 2, 44) - 0.5) + 0.03 * d - 0.01 } else { ground_height(x, z) };
+        let y = if d < -1.6 {
+            -0.9
+        } else if d < 0.0 {
+            0.09 * (rough(x / 1.7, z / 1.7, 2, 44) - 0.5) + 0.03 * d - 0.01
+        } else {
+            ground_height(x, z)
+        };
         [x, y, z]
     });
 }
@@ -217,7 +225,13 @@ fn scrub(m: &mut Mesh, bunker: V3) {
             continue;
         }
         placed += 1;
-        let shapes = if watched < 24.0 { &close } else if watched < 60.0 { &middle } else { &distant };
+        let shapes = if watched < 24.0 {
+            &close
+        } else if watched < 60.0 {
+            &middle
+        } else {
+            &distant
+        };
         let size = dice.between(0.45, 1.0) * min(1.0, 0.55 + r / 150.0);
         let at = [x, ground_height(x, z) - 0.02, z];
         m.stamp(&shapes[dice.pick(shapes.len() as u32) as usize], &Place::turned(at, dice.between(0.0, 2.0 * PI)).scaled(size), dice.seed());

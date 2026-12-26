@@ -73,10 +73,13 @@ pub fn lines_open(column: f64, atmospheres: f64) -> f64 {
 
 /// Width the sodium lines cover along `column` atoms per square meter, nm.
 fn line_width(column: f64, atmospheres: f64) -> f64 {
-    LINES.iter().map(|(wave, f)| {
-        let s = 2.654e-6 * f * column;
-        1e9 * wave * wave / 2.998e8 * s / (1.0 + s / (4.0 * LINE_WIDTH * atmospheres)).sqrt()
-    }).sum()
+    LINES
+        .iter()
+        .map(|(wave, f)| {
+            let s = 2.654e-6 * f * column;
+            1e9 * wave * wave / 2.998e8 * s / (1.0 + s / (4.0 * LINE_WIDTH * atmospheres)).sqrt()
+        })
+        .sum()
 }
 
 /// The same if the lines never filled up.
@@ -144,11 +147,7 @@ fn integrate(kelvin: f64, emissivity: &impl Fn(f64) -> f64) -> Rgb {
     }
     let [x, y, z] = xyz;
     let floor = 1e-3 * y;
-    [
-        (3.2406 * x - 1.5372 * y - 0.4986 * z).max(floor),
-        (-0.9689 * x + 1.8758 * y + 0.0415 * z).max(floor),
-        (0.0557 * x - 0.2040 * y + 1.0570 * z).max(floor),
-    ]
+    [(3.2406 * x - 1.5372 * y - 0.4986 * z).max(floor), (-0.9689 * x + 1.8758 * y + 0.0415 * z).max(floor), (0.0557 * x - 0.2040 * y + 1.0570 * z).max(floor)]
 }
 
 #[cfg(test)]

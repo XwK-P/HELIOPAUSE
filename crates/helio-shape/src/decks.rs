@@ -5,6 +5,7 @@ use crate::mesh::{MaterialId, Mesh};
 use crate::sweep::Section;
 use crate::tower::{DECK_FRONT, FRONT, PLATFORM, REAR};
 use crate::vec::{Dice, Place, UP, V3, step};
+use alloc::vec::Vec;
 
 const EDGE: f64 = 3.7;
 /// Where the outside stair meets the engine deck.
@@ -25,7 +26,10 @@ pub fn decks(m: &mut Mesh, l: &StandLayout) {
     for z in [REAR + 1.4, REAR + 2.8, REAR + 4.2] {
         m.beam([-EDGE, PLATFORM - 0.12, z], [EDGE, PLATFORM - 0.12, z], Section::Channel(0.15, 0.06), UP, MaterialId::RustySteel.of(dice.seed()));
     }
-    m.handrail(&[[-EDGE, PLATFORM, REAR], [-EDGE, PLATFORM, front], [EDGE, PLATFORM, front], [EDGE, PLATFORM, REAR], [-EDGE, PLATFORM, REAR]], MaterialId::Galvanized.of(41));
+    m.handrail(
+        &[[-EDGE, PLATFORM, REAR], [-EDGE, PLATFORM, front], [EDGE, PLATFORM, front], [EDGE, PLATFORM, REAR], [-EDGE, PLATFORM, REAR]],
+        MaterialId::Galvanized.of(41),
+    );
 
     outside_stair(m, l);
     let iron = MaterialId::Galvanized.of(43);
@@ -36,14 +40,18 @@ pub fn decks(m: &mut Mesh, l: &StandLayout) {
 
 /// Grating panels with gaps between them, left out where `hole` says so.
 fn floor(m: &mut Mesh, lo: [f64; 2], hi: [f64; 2], y: f64, hole: impl Fn(f64, f64) -> bool, dice: &mut Dice) {
-    let (nx, nz) = (((hi[0] - lo[0]) / 1.85).round() as u32, ((hi[1] - lo[1]) / 0.92).round() as u32);
+    let (nx, nz) = (helio_math::floor((hi[0] - lo[0]) / 1.85 + 0.5) as u32, helio_math::floor((hi[1] - lo[1]) / 0.92 + 0.5) as u32);
     let (w, d) = ((hi[0] - lo[0]) / f64::from(nx), (hi[1] - lo[1]) / f64::from(nz));
     for i in 0..nx {
         for k in 0..nz {
             let (x, z) = (lo[0] + w * f64::from(i), lo[1] + d * f64::from(k));
             let drop = dice.between(0.0, 0.006);
             // A panel that touches the hole is cut into four, and only the pieces in the way go.
-            let parts = if hole(x + 0.5 * w, z + 0.5 * d) || [(0.1, 0.1), (0.9, 0.1), (0.1, 0.9), (0.9, 0.9)].iter().any(|(a, b)| hole(x + a * w, z + b * d)) { 4 } else { 1 };
+            let parts = if hole(x + 0.5 * w, z + 0.5 * d) || [(0.1, 0.1), (0.9, 0.1), (0.1, 0.9), (0.9, 0.9)].iter().any(|(a, b)| hole(x + a * w, z + b * d)) {
+                4
+            } else {
+                1
+            };
             for p in 0..parts {
                 let pw = w / f64::from(parts);
                 let x = x + pw * f64::from(p);
@@ -98,7 +106,27 @@ fn clutter(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
     // A tool chest, a drum, a coil of hose, two extinguishers.
     m.cuboid([-3.3, y, 1.7], [-2.4, y + 0.55, 2.2], MaterialId::OlivePaint.of(64));
     m.cuboid([-3.32, y + 0.38, 1.68], [-2.38, y + 0.40, 2.22], MaterialId::BareSteel.of(65));
-    m.revolve([3.1, y, 2.1], UP, &[(0.0, 0.0), (0.0, 0.28), (0.02, 0.29), (0.29, 0.285), (0.30, 0.297), (0.31, 0.285), (0.57, 0.285), (0.58, 0.297), (0.59, 0.285), (0.86, 0.29), (0.88, 0.28), (0.85, 0.27), (0.85, 0.0)], 28, MaterialId::OlivePaint.of(66));
+    m.revolve(
+        [3.1, y, 2.1],
+        UP,
+        &[
+            (0.0, 0.0),
+            (0.0, 0.28),
+            (0.02, 0.29),
+            (0.29, 0.285),
+            (0.30, 0.297),
+            (0.31, 0.285),
+            (0.57, 0.285),
+            (0.58, 0.297),
+            (0.59, 0.285),
+            (0.86, 0.29),
+            (0.88, 0.28),
+            (0.85, 0.27),
+            (0.85, 0.0),
+        ],
+        28,
+        MaterialId::OlivePaint.of(66),
+    );
     m.hose_coil([-EDGE + 0.05, y + 0.72, 0.8], [1.0, 0.0, 0.0], 0.26, 9, MaterialId::Rubber.of(67));
     for (x, z) in [(EDGE - 0.16, 0.2), (-EDGE + 0.16, -0.4)] {
         m.gas_bottle([x, y + 0.02, z], UP, 0.085, 0.55, MaterialId::FadedRed.of(68));
@@ -132,21 +160,34 @@ fn hoist(m: &mut Mesh, l: &StandLayout) {
     m.sign([x - 0.085, y, 1.6], [-1.0, 0.0, 0.0], &["MAX 2 TONS"], 0.12, skin, MaterialId::Rubber);
     let trolley: V3 = [x, y - 0.14, 1.55];
     for s in [-1.0, 1.0] {
-        m.plate(&Place::facing([x + s * 0.09, trolley[1] - 0.06, trolley[2]], [s, 0.0, 0.0], UP), &[[-0.15, -0.12], [0.15, -0.12], [0.15, 0.10], [-0.15, 0.10]], 0.012, steel);
+        m.plate(
+            &Place::facing([x + s * 0.09, trolley[1] - 0.06, trolley[2]], [s, 0.0, 0.0], UP),
+            &[[-0.15, -0.12], [0.15, -0.12], [0.15, 0.10], [-0.15, 0.10]],
+            0.012,
+            steel,
+        );
         for z in [-0.09, 0.09] {
             m.rod([x + s * 0.02, trolley[1] + 0.02, trolley[2] + z], [x + s * 0.08, trolley[1] + 0.02, trolley[2] + z], 0.045, 14, steel);
         }
     }
     let block = [x, trolley[1] - 0.42, trolley[2]];
-    m.revolve([x - 0.13, block[1], block[2]], [1.0, 0.0, 0.0], &[(0.0, 0.0), (0.0, 0.13), (0.03, 0.16), (0.23, 0.16), (0.26, 0.13), (0.26, 0.0)], 24, MaterialId::RedPaint.of(82));
+    m.revolve(
+        [x - 0.13, block[1], block[2]],
+        [1.0, 0.0, 0.0],
+        &[(0.0, 0.0), (0.0, 0.13), (0.03, 0.16), (0.23, 0.16), (0.26, 0.13), (0.26, 0.0)],
+        24,
+        MaterialId::RedPaint.of(82),
+    );
     m.rod([x, block[1] + 0.1, block[2]], [x, trolley[1] - 0.1, block[2]], 0.02, 8, steel);
     chain(m, [x - 0.03, block[1] - 0.15, block[2]], 1.5, 0.034);
     chain(m, [x + 0.10, block[1] - 0.15, block[2] + 0.02], 2.6, 0.016);
     let hook = [x - 0.03, block[1] - 1.72, block[2]];
-    let curve: Vec<V3> = (0..=12).map(|i| {
-        let a = f64::from(i) / 12.0 * 4.3;
-        step(step(hook, [0.0, 0.0, 1.0], 0.055 * helio_math::sin(a)), UP, 0.055 * helio_math::cos(a) - 0.02)
-    }).collect();
+    let curve: Vec<V3> = (0..=12)
+        .map(|i| {
+            let a = f64::from(i) / 12.0 * 4.3;
+            step(step(hook, [0.0, 0.0, 1.0], 0.055 * helio_math::sin(a)), UP, 0.055 * helio_math::cos(a) - 0.02)
+        })
+        .collect();
     m.tube(&curve, 0.016, 8, steel);
 }
 
@@ -157,10 +198,12 @@ fn chain(m: &mut Mesh, top: V3, drop: f64, link: f64) {
     for i in 0..n {
         let c = step(top, UP, -(f64::from(i) + 0.5) * link * 1.5);
         let side: V3 = if i % 2 == 0 { [1.0, 0.0, 0.0] } else { [0.0, 0.0, 1.0] };
-        let path: Vec<V3> = (0..=8).map(|k| {
-            let a = f64::from(k) / 8.0 * 2.0 * helio_math::PI;
-            step(step(c, side, 0.5 * link * helio_math::sin(a)), UP, link * helio_math::cos(a))
-        }).collect();
+        let path: Vec<V3> = (0..=8)
+            .map(|k| {
+                let a = f64::from(k) / 8.0 * 2.0 * helio_math::PI;
+                step(step(c, side, 0.5 * link * helio_math::sin(a)), UP, link * helio_math::cos(a))
+            })
+            .collect();
         m.tube(&path, link * 0.17, 5, skin);
     }
 }

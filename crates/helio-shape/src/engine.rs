@@ -1,6 +1,7 @@
 //! The engine: a cooled nozzle and chamber made of tubes, its injector and its mount.
 //! Everything here is measured from the center of the nozzle exit, y up.
 
+use alloc::vec;
 use helio_math::{PI, cos, sin, tan};
 
 use crate::mesh::{MaterialId, Mesh};
@@ -240,7 +241,8 @@ fn igniter(m: &mut Mesh, e: &EngineShape) {
     m.rod(plug, step(plug, front, 0.05), 0.014, 6, MaterialId::BareSteel.of(60));
     m.rod(step(plug, front, 0.05), step(plug, front, 0.10), 0.011, 10, MaterialId::WhitePaint.of(61));
     let end = step(plug, front, 0.10);
-    let lead = crate::sweep::bend(&[end, step(end, front, 0.09), add(end, [-0.28, -0.10, -0.02]), [-0.62, top + 0.05, -0.12], [-0.60, top + 0.86, -0.32]], 0.12, 6);
+    let lead =
+        crate::sweep::bend(&[end, step(end, front, 0.09), add(end, [-0.28, -0.10, -0.02]), [-0.62, top + 0.05, -0.12], [-0.60, top + 0.86, -0.32]], 0.12, 6);
     m.tube(&lead, 0.008, 8, MaterialId::Copper.of(62));
 }
 

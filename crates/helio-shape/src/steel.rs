@@ -1,6 +1,7 @@
 //! Steelwork: bolts, gussets, gratings, railings, ladders and stairs.
 
-use helio_math::{PI, cos, sin};
+use alloc::vec::Vec;
+use helio_math::{PI, cos, floor, sin};
 
 use crate::mesh::{MaterialId, Mesh, Skin};
 use crate::sweep::Section;
@@ -18,10 +19,12 @@ impl Mesh {
         let turned = (at[0] + at[1] * 3.0 + at[2] * 7.0) * 40.0;
         let r = across * 0.5 / cos(PI / f64::from(sides));
         let ring = |y: f64| -> Vec<V3> {
-            (0..sides).map(|i| {
-                let a = turned + f64::from(i) / f64::from(sides) * 2.0 * PI;
-                place.point([r * cos(a), y, -r * sin(a)])
-            }).collect()
+            (0..sides)
+                .map(|i| {
+                    let a = turned + f64::from(i) / f64::from(sides) * 2.0 * PI;
+                    place.point([r * cos(a), y, -r * sin(a)])
+                })
+                .collect()
         };
         let (low, high) = (ring(0.0), ring(across * 0.65));
         for i in 0..sides as usize {
@@ -101,7 +104,7 @@ impl Mesh {
             for h in [0.55, 1.07] {
                 self.rod(lift(a, h), lift(b, h), 0.021, 8, skin);
             }
-            let n = (length(sub(b, a)) / 1.4).ceil() as u32;
+            let n = -floor(-length(sub(b, a)) / 1.4) as u32;
             for i in 0..=n {
                 let p = mix(a, b, f64::from(i) / f64::from(n));
                 self.rod(p, lift(p, 1.07), 0.021, 8, skin);
@@ -157,7 +160,10 @@ impl Mesh {
                 let z = -0.11 + f64::from(k) * 0.044;
                 let corner = |x: f64, y: f64, z: f64| place.point([x * width, y, z]);
                 self.face(&[corner(-0.5, -0.013, z), corner(0.5, -0.013, z), corner(0.5, 0.013, z), corner(-0.5, 0.013, z)], tread);
-                self.face(&[corner(-0.5, 0.013, z + 0.003), corner(0.5, 0.013, z + 0.003), corner(0.5, 0.013, z - 0.003), corner(-0.5, 0.013, z - 0.003)], tread);
+                self.face(
+                    &[corner(-0.5, 0.013, z + 0.003), corner(0.5, 0.013, z + 0.003), corner(0.5, 0.013, z - 0.003), corner(-0.5, 0.013, z - 0.003)],
+                    tread,
+                );
             }
             self.block(&Place { at: place.point([0.0, 0.0, -0.13]), ..place }, [width * 0.5, 0.016, 0.012], tread);
         }
@@ -181,11 +187,13 @@ impl Mesh {
             let r = dice.between(0.006, 0.016);
             let x = dice.between(-0.42, 0.42) * width;
             let steps = (len / 0.4).max(2.0) as u32;
-            let path: Vec<V3> = (0..=steps).map(|i| {
-                let p = mix(a, b, f64::from(i) / f64::from(steps));
-                let across = (x + dice.between(-0.02, 0.02)).clamp(-0.46 * width, 0.46 * width);
-                step(step(p, side, across), open, -0.02 + r + dice.between(0.0, 0.03))
-            }).collect();
+            let path: Vec<V3> = (0..=steps)
+                .map(|i| {
+                    let p = mix(a, b, f64::from(i) / f64::from(steps));
+                    let across = (x + dice.between(-0.02, 0.02)).clamp(-0.46 * width, 0.46 * width);
+                    step(step(p, side, across), open, -0.02 + r + dice.between(0.0, 0.03))
+                })
+                .collect();
             self.tube(&path, r, 6, MaterialId::Rubber.of(dice.seed()));
         }
     }

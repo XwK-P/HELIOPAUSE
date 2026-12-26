@@ -3,6 +3,10 @@
 //! Scene axes: meters, y up, the origin on the ground directly below the nozzle.
 //! The deflector turns the exhaust toward +x. The cameras stand on the +z side.
 
+#![no_std]
+
+extern crate alloc;
+
 mod bucket;
 mod buildings;
 mod decks;

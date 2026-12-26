@@ -2,6 +2,7 @@
 
 use wgpu::*;
 
+use crate::frame::FrameUniform;
 use crate::gpu::{Gpu, HDR};
 use crate::passes::bounce::Bounce;
 use crate::passes::gbuffer::{GbufferImages, GbufferPass};
@@ -15,7 +16,6 @@ use crate::passes::steam::Steam;
 use crate::passes::steam_light::SteamLight;
 use crate::passes::steam_march::{SteamImages, SteamMarch};
 use crate::passes::taa::{TaaImages, TaaPass};
-use crate::frame::FrameUniform;
 use crate::profile::Profiler;
 use crate::scene::Scene;
 use crate::{Quality, Site};
@@ -150,7 +150,16 @@ impl View {
 
     /// `frames` are the camera's own frame and the same frame seen from below the wet ground.
     #[expect(clippy::too_many_arguments, reason = "every part of the renderer meets here once")]
-    pub fn draw(&self, encoder: &mut CommandEncoder, gpu: &Gpu, p: &mut Passes, frames: [&BindGroup; 2], scene: &Scene, now: &FrameUniform, target: &TextureView) {
+    pub fn draw(
+        &self,
+        encoder: &mut CommandEncoder,
+        gpu: &Gpu,
+        p: &mut Passes,
+        frames: [&BindGroup; 2],
+        scene: &Scene,
+        now: &FrameUniform,
+        target: &TextureView,
+    ) {
         let [frame, mirrored] = frames;
         let turn = now.index as usize % 2;
         p.steam_light.run(gpu, encoder, frame, &mut p.steam, now);
