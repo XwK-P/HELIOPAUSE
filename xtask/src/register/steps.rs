@@ -211,10 +211,7 @@ fn loosened(old: &Row, new: &Row) -> Option<String> {
     if new.state < old.state && old.venue == new.venue {
         return Some(format!("its state went back from {:?} to {:?}", old.state, new.state));
     }
-    let error = |row: &Row| Some(row.limit().ok()?.stated(row.error?));
-    // The same error with fewer decimals lets more pass.
-    let coarser = new.error == old.error && new.decimals < old.decimals;
-    let grew = old.state == State::Miss && new.state == State::Miss && (error(new) > error(old) || coarser);
+    let grew = old.state == State::Miss && new.state == State::Miss && new.worst() > old.worst();
     grew.then(|| "its documented miss grew".into())
 }
 
@@ -302,6 +299,12 @@ pub mod tests {
         assert!(loosened(&script, &row("expected=1\nwithin=2\nunit='m'\nvenue='design script'\nstate='target'")).is_some());
         let tuned = row("expected=1\nwithin=2\nunit='m'\nvenue='component test'\nstate='target'\ntuned_for=['ABC-M2']");
         assert!(loosened(&tuned, &row("expected=1\nwithin=2\nunit='m'\nvenue='component test'\nstate='target'")).is_some());
+        let miss = |error: &str| row(&format!("expected=9\nwithin_factor=2\nunit='m'\nvenue='component test'\nstate='miss'\nerror={error}"));
+        for (old, new, back) in
+            [("7.04", "7", true), ("7.04", "6", false), ("0.20", "5.0", false), ("0.20", "0.2", true), ("5", "0.2", true), ("0.2", "0.25", false)]
+        {
+            assert_eq!(loosened(&miss(old), &miss(new)).is_some(), back, "{old} to {new}");
+        }
     }
 
     #[test]

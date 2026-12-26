@@ -8,6 +8,7 @@ use crate::table::CHECKER;
 const CRATES_IO: &str = "registry+https://github.com/rust-lang/crates.io-index";
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(deny_unknown_fields)]
 pub struct Package {
     pub name: String,
     pub version: String,
@@ -19,13 +20,21 @@ pub struct Package {
     pub dependencies: Vec<String>,
 }
 
+/// Fails on whatever Cargo doesn't write today. It still reads older forms, such as a package under `[root]`, and one that we
+/// passed over would be built unseen.
 pub fn read(text: &str) -> Result<Vec<Package>, String> {
     #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
     struct Lock {
         #[serde(default)]
         package: Vec<Package>,
+        #[serde(rename = "version")]
+        _version: Option<u8>,
+        /// Patches that nothing uses.
+        #[serde(rename = "patch")]
+        _patch: Option<toml::Table>,
     }
-    toml::from_str::<Lock>(text).map(|l| l.package).map_err(|e| format!("Cargo.lock: {e}"))
+    toml::from_str::<Lock>(text).map(|l| l.package).map_err(|e| format!("Cargo.lock: {e}Delete the file and run cargo check, if Cargo didn't write it so"))
 }
 
 /// Libraries that come from elsewhere than crates.io, and code of this repository that the program that judges is built with
@@ -102,6 +111,9 @@ mod tests {
         ] {
             assert_eq!(strangers(&(honest.clone() + &more)).unwrap().len(), count, "{more}");
         }
+        let old = format!("version = 4\n[root]\nname='fig'\nversion='1.0.0'\nsource='git+https://example.org/fig#1'\n{honest}");
+        assert!(strangers(&old).unwrap_err().contains("unknown field `root`"));
+        assert!(strangers(&format!("version = 4\n{honest}[[patch.unused]]\nname='fig'\nversion='1.0.0'\n")).unwrap().is_empty());
     }
 
     #[test]

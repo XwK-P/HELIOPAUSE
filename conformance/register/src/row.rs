@@ -163,6 +163,21 @@ impl Row {
         Ok(limit)
     }
 
+    /// The largest error that a miss may be measured with, because it is rounded like the one stated.
+    pub fn worst(&self) -> Option<f64> {
+        let (limit, error) = (self.limit().ok()?, self.error?);
+        let half = 0.5 * 0.1_f64.powi(i32::try_from(self.decimals).unwrap_or(i32::MAX));
+        // A share is worse the smaller it is.
+        let least = error - half;
+        Some(if !limit.is_share(error) {
+            error + half
+        } else if least > 0.0 {
+            limit.stated(least)
+        } else {
+            f64::INFINITY
+        })
+    }
+
     /// The numbers the limit is written with.
     pub fn limit_numbers(&self) -> Vec<f64> {
         [self.expected, self.within, self.within_percent, self.within_factor, self.at_least, self.at_most].into_iter().flatten().collect()

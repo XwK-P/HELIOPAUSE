@@ -315,7 +315,11 @@ pub fn said(text: &str) -> String {
     let mut plainer = text.to_owned();
     while let Some(start) = plainer.find("](") {
         let end = plainer[start..].find(')').map_or(plainer.len(), |end| start + end + 1);
-        plainer.replace_range(start + 1..end, "");
+        let open = plainer[..start].rfind('[').unwrap_or(start);
+        // `[08](08-platforms.md)` names a document, and `[0](08-platforms.md#a)` a number of our own.
+        let (words, address) = (plainer[open..start].trim_start_matches('[').to_owned(), &plainer[start + 1..end]);
+        let names = words.split(", ").all(|word| address.split(|c: char| !c.is_alphanumeric()).any(|part| part == word));
+        plainer.replace_range(open..end, &if names { format!("[{words}]") } else { words });
     }
     let mut kept = String::new();
     for part in plainer.split_inclusive(']') {
@@ -400,6 +404,7 @@ mod tests {
             assert_eq!(only_limit("error (limit)", cell), limit, "{cell}");
         }
         assert_eq!(said("[Loaded](a.md) `x` [17, 3] and **5** [6]"), "Loaded x and 5");
+        assert_eq!(said("[0](08-platforms.md#a) after [2 minutes](a.md) ([08](08-platforms.md)) [3](#source-3)"), "0 after 2 minutes ()");
     }
 
     #[test]

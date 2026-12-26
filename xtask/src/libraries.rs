@@ -21,7 +21,7 @@ pub fn check() -> Vec<String> {
 
 /// Every package of the build, ours and others', as Cargo resolves them.
 fn metadata() -> Result<Value, String> {
-    let out = Command::new("cargo").args(["metadata", "--format-version", "1"]).output().map_err(|e| format!("cargo metadata: {e}"))?;
+    let out = Command::new("cargo").args(["metadata", "--locked", "--format-version", "1"]).output().map_err(|e| format!("cargo metadata: {e}"))?;
     if !out.status.success() {
         return Err(String::from_utf8_lossy(&out.stderr).into_owned());
     }

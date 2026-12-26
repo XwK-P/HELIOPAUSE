@@ -5,6 +5,9 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::{fs, io, thread};
 
+/// Copies of other people's libraries that we had to change.
+pub const THIRD_PARTY: &str = "third_party/";
+
 /// Every file below a folder, as sorted paths with `/`. A folder that isn't there has none.
 pub fn below(top: &str) -> io::Result<Vec<String>> {
     let mut found = Vec::new();

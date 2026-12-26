@@ -7,7 +7,7 @@ use crate::{files, lock, table};
 
 /// Folders end with a slash.
 const PROTECTED: [&str; 9] = ["conformance/", "oracles/", "packs/base/scenarios/", "baselines/", "goldens/", ".github/", "xtask/", ".cargo/", ".config/"];
-/// In any folder: which program answers to `cargo`, and to `cargo xtask`, hangs on these.
+/// In any folder of ours: which program answers to `cargo`, and to `cargo xtask`, hangs on these.
 const PROTECTED_ANYWHERE: [&str; 3] = [".cargo", "rust-toolchain", "rust-toolchain.toml"];
 const PROTECTED_FILES: [&str; 1] = ["clippy.toml"];
 /// A library for xtask changes this together with the root manifest, so its tables of libraries are open. The rest of it can
@@ -24,9 +24,12 @@ fn is_protected(path: &str) -> bool {
     // Some file systems don't tell Conformance/ from conformance/, or cargo.toml from Cargo.toml.
     let small = path.to_lowercase();
     let twin = READ.iter().any(|own| own.to_lowercase() == small);
-    // The folder itself is a path when a link stands in its place.
-    let named = PROTECTED_FILES.contains(&small.as_str()) || PROTECTED.iter().any(|folder| format!("{small}/").starts_with(folder));
-    !READ.contains(&path) && (twin || named || small.split('/').any(|part| PROTECTED_ANYWHERE.contains(&part)))
+    // The folder itself, or one that holds it, is a path when a link stands in its place.
+    let below = format!("{small}/");
+    let named = PROTECTED_FILES.contains(&small.as_str()) || PROTECTED.iter().any(|folder| below.starts_with(folder) || folder.starts_with(&below));
+    // Other people's code brings files of its own, and nobody starts cargo there.
+    let steers = !small.starts_with(files::THIRD_PARTY) && small.split('/').any(|part| PROTECTED_ANYWHERE.contains(&part));
+    !READ.contains(&path) && (twin || named || steers)
 }
 
 /// Compares the working tree with the commit of main it grew from.
@@ -48,7 +51,8 @@ fn problems(commit: Option<&str>) -> Result<Vec<String>, String> {
     let before = files::at(&base, &READ)?;
     let now = commit.map_or_else(|| Ok(READ.map(files::own).to_vec()), |commit| files::at(commit, &READ))?;
     // Without --no-renames a file moved out of a protected folder would show only under its new name.
-    let mut listed = files::git(&["diff", "--name-only", "--no-renames", "-z", &base].into_iter().chain(commit).collect::<Vec<_>>())?;
+    let mut listed =
+        files::git(&["diff", "--name-only", "--no-renames", "--ignore-submodules=none", "-z", &base].into_iter().chain(commit).collect::<Vec<_>>())?;
     if commit.is_none() {
         listed += &files::git(&["ls-files", "--others", "--exclude-standard", "-z"])?;
     }
@@ -208,6 +212,9 @@ mod tests {
             (&["crates/x/.cargo/config.toml", "crates/x/src/lib.rs"], 1),
             (&["rust-toolchain.toml", "crates/x/src/lib.rs"], 1),
             (&[".config", "crates/x/src/lib.rs"], 1),
+            (&["packs/base", "crates/x/src/lib.rs"], 1),
+            (&["packs/base/families/a.toml", "crates/x/src/lib.rs"], 0),
+            (&["third_party/x/rust-toolchain.toml", "crates/x/src/lib.rs"], 0),
         ] {
             assert_eq!(wrong(paths, BEFORE), count, "{paths:?}");
         }

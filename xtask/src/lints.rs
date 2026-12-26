@@ -39,6 +39,10 @@ fn problems() -> Result<Vec<String>, String> {
         if path != SETTINGS[0] && path.rsplit('/').next().is_some_and(|name| SETTINGS.contains(&name)) {
             found.push(format!("{path}: Clippy's settings are the clippy.toml at the root"));
         }
+        // From such a folder `cargo xtask` would start a program of that name in it.
+        if path != FILE && path.ends_with("/Cargo.toml") && !path.starts_with(files::THIRD_PARTY) && read(&path)?.contains_key("workspace") {
+            found.push(format!("{path}: has a [workspace] of its own. The one at the root holds all our code"));
+        }
     }
     for top in ["crates", "conformance", "xtask"] {
         for path in files::below(top).map_err(|e| format!("{top}: {e}"))? {

@@ -50,7 +50,7 @@ note     = "The limit for a window in section 5."  # needed here, because the ch
 | `passing` | Has passed once | If it fails, or if nothing measures it any more |
 | `miss` | Misses its limit, and `error` holds the true distance from it that the document states | If the distance grows |
 
-**The `error` of a miss** is the whole distance from what is wanted, not from the limit, and without a sign. It must stand in the document, in any column, and for a generated row somewhere in its table. What the test measures is rounded to as many decimals as the error has, so a document that says 6.9% holds the miss at 6.9 and one that says 7% lets it grow to 7.4, and `error = 7.0` holds it at 7.0. Write as many as should hold. The same error with fewer is a step back.
+**The `error` of a miss** is the whole distance from what is wanted, not from the limit, and without a sign. It must stand in the document, in any column, and for a generated row somewhere in its table. What the test measures is rounded to as many decimals as the error has, so a document that says 6.9% holds the miss at 6.9 and one that says 7% lets it grow to 7.4, and `error = 7.0` holds it at 7.0. Write as many as should hold. Fewer decimals are a step back if they let more pass, as when 7.04 becomes 7.
 
 | Limit | `error` is |
 |---|---|
