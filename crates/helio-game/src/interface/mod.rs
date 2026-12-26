@@ -24,10 +24,10 @@ impl Plugin for InterfacePlugin {
     }
 }
 
-/// The interface is laid out for a window of 1080 lines and grows and shrinks with it, as long as
-/// its text can be read.
+/// The interface is laid out for a window of 1080 lines, at least 1500 points wide so that switch and strip stay
+/// apart, and grows and shrinks with it as long as its text can be read.
 fn scale(window: Single<&Window, With<PrimaryWindow>>, mut scale: ResMut<UiScale>) {
-    let wanted = (window.height() / 1080.0).max(0.72);
+    let wanted = (window.height() / 1080.0).min(window.width() / 1500.0).max(0.72);
     if scale.0 != wanted {
         scale.0 = wanted;
     }

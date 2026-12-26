@@ -45,6 +45,12 @@ pub const CLOSE: usize = 0;
 pub const BUNKER: usize = 1;
 pub const OBSERVATION: usize = 2;
 
+/// Inside the bunker the stand is seen through a slit and heard behind glass. The room is as wide as the camera's
+/// own drift takes it, m.
+pub fn in_bunker(position: DVec3) -> bool {
+    position.distance(DVec3::from_array(SHOTS[BUNKER].position)) < 8.0
+}
+
 impl Shot {
     pub fn pose(&self) -> Pose {
         Pose { position: DVec3::from_array(self.position), target: DVec3::from_array(self.target), fov: self.fov_degrees.to_radians() }
@@ -251,6 +257,7 @@ mod tests {
         for _ in 0..4000 {
             let pose = rig.update(&Input::default(), 1.0, 0.05);
             assert!((pose.position - home).length() < 0.08 * home.length());
+            assert!(in_bunker(pose.position));
         }
     }
 }

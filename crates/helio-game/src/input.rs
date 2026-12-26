@@ -7,6 +7,8 @@ use bevy::window::{MonitorSelection, PrimaryWindow, WindowMode};
 use helio_session::Controls;
 use helio_ui::camera::{Input, SHOTS};
 
+use crate::benchmark::Bench;
+
 /// What a part of the interface does when it is pressed.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 #[require(RelativeCursorPosition)]
@@ -20,6 +22,9 @@ pub enum Press {
     Height,
     FrameRate,
     Sound,
+    Range,
+    ReducedMotion,
+    ReducedFlash,
     FullScreen,
     Hide,
 }
@@ -34,6 +39,9 @@ pub struct Asked {
     pub frame_rate: bool,
     pub hide: bool,
     pub sound: bool,
+    pub next_range: bool,
+    pub reduced_motion: bool,
+    pub reduced_flash: bool,
     /// Play the take, or the one that stays at the observation point.
     pub take: Option<bool>,
     pub benchmark: bool,
@@ -48,12 +56,23 @@ const NUMBERS: [KeyCode; 7] = [KeyCode::Digit1, KeyCode::Digit2, KeyCode::Digit3
 
 pub fn gather(
     keys: Res<ButtonInput<KeyCode>>,
-    buttons: Res<ButtonInput<MouseButton>>,
+    mut buttons: ResMut<ButtonInput<MouseButton>>,
     scroll: Res<AccumulatedMouseScroll>,
     presses: Query<(&Press, &RelativeCursorPosition, &InheritedVisibility)>,
     window: Single<&Window, With<PrimaryWindow>>,
+    bench: Res<Bench>,
     mut asked: ResMut<Asked>,
 ) {
+    let pointer = window.cursor_position();
+    // The benchmark's card has keys and pointer to itself.
+    if bench.outcome.is_some() {
+        *asked = Asked { pointer, ..default() };
+        return;
+    }
+    // A button let go over another window is never reported.
+    if !window.focused {
+        buttons.reset_all();
+    }
     let under = presses.iter().find(|(_, at, seen)| at.cursor_over() && seen.get()).map(|(press, ..)| *press);
     let clicked = buttons.just_pressed(MouseButton::Left).then_some(under).flatten();
     let looking = buttons.pressed(MouseButton::Left) && (asked.looking || buttons.just_pressed(MouseButton::Left) && under.is_none());
@@ -61,9 +80,8 @@ pub fn gather(
     let axis = |plus: KeyCode, minus: KeyCode| f32::from(u8::from(keys.pressed(plus))) - f32::from(u8::from(keys.pressed(minus)));
     let numbered = NUMBERS.iter().position(|k| keys.just_pressed(*k));
     let pointed = SHOTS.iter().enumerate().map(|(i, _)| i).find(|i| clicked == Some(Press::Shot(*i)));
-    let pointer = window.cursor_position();
     let motion = pointer.zip(asked.pointer).map_or(Vec2::ZERO, |(now, before)| now - before);
-    let drag = if looking { motion / window.height() } else { Vec2::ZERO };
+    let drag = if looking { motion / window.height().max(1.0) } else { Vec2::ZERO };
     let notches = match scroll.unit {
         MouseScrollUnit::Line => scroll.delta.y,
         MouseScrollUnit::Pixel => scroll.delta.y / 40.0,
@@ -90,6 +108,9 @@ pub fn gather(
         frame_rate: on(KeyCode::F3, Press::FrameRate),
         hide: on(KeyCode::KeyH, Press::Hide),
         sound: on(KeyCode::KeyM, Press::Sound),
+        next_range: clicked == Some(Press::Range),
+        reduced_motion: clicked == Some(Press::ReducedMotion),
+        reduced_flash: clicked == Some(Press::ReducedFlash),
         take: (on(KeyCode::KeyT, Press::Take).then_some(false)).or((clicked == Some(Press::TakeAtC)).then_some(true)),
         benchmark: clicked == Some(Press::Benchmark),
         stop: escape,

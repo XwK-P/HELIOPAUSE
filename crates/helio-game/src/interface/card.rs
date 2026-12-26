@@ -75,7 +75,7 @@ pub fn show(
     buttons: Res<ButtonInput<MouseButton>>,
     keys: Res<ButtonInput<KeyCode>>,
     mut card: Single<&mut Visibility, With<Card>>,
-    mut rows: Query<(&Row, &mut Text), Without<Act>>,
+    mut rows: Query<(&Row, &mut Text, &mut Node), Without<Act>>,
     mut acts: Query<(&Act, &RelativeCursorPosition, &mut Text)>,
 ) {
     let Some(outcome) = &bench.outcome else {
@@ -84,9 +84,12 @@ pub fn show(
     };
     // The controls behind the card stay quiet.
     desk.idle = f32::MAX;
-    if card.set_if_neq(Visibility::Inherited) {
-        for (row, mut text) in &mut rows {
-            text.0 = words(*row, outcome);
+    card.set_if_neq(Visibility::Inherited);
+    for (row, mut text, mut node) in &mut rows {
+        let words = words(*row, outcome);
+        if text.0 != words {
+            node.display = if words.is_empty() { Display::None } else { Display::Flex };
+            text.0 = words;
         }
     }
     let mut close = keys.just_pressed(KeyCode::Escape);
@@ -94,9 +97,12 @@ pub fn show(
         if !(buttons.just_pressed(MouseButton::Left) && at.cursor_over()) {
             continue;
         }
-        match act {
-            Act::Copy => text.0 = if copy(&outcome.report.text()) { "Copied" } else { "Copying failed; use the saved file" }.into(),
-            Act::Close => close = true,
+        match (act, outcome) {
+            (Act::Copy, Outcome::Measured(report, _)) => {
+                text.0 = if copy(&report.text()) { "Copied" } else { "Copying failed; use the saved file" }.into();
+            }
+            (Act::Copy, Outcome::Stopped(why)) => text.0 = if copy(why) { "Copied" } else { "Copying failed" }.into(),
+            (Act::Close, _) => close = true,
         }
     }
     if close {
@@ -104,7 +110,12 @@ pub fn show(
     }
 }
 
-fn words(row: Row, Outcome { report, saved }: &Outcome) -> String {
+fn words(row: Row, outcome: &Outcome) -> String {
+    let (report, saved) = match (row, outcome) {
+        (_, Outcome::Measured(report, saved)) => (report, saved),
+        (Row::Verdict, Outcome::Stopped(why)) => return (*why).into(),
+        (_, Outcome::Stopped(_)) => return String::new(),
+    };
     let card = report.card();
     match row {
         Row::Verdict => card.verdict,
@@ -112,9 +123,10 @@ fn words(row: Row, Outcome { report, saved }: &Outcome) -> String {
         Row::Low => card.low,
         Row::Goals => card.goals,
         Row::Slowest => card.slowest,
-        Row::Saved => match saved {
-            Ok(path) => format!("Saved in {}", path.display()),
-            Err(problem) => problem.clone(),
+        Row::Saved => match saved.get() {
+            None => "Saving".into(),
+            Some(Ok(path)) => format!("Saved in {}", path.display()),
+            Some(Err(problem)) => problem,
         },
     }
 }

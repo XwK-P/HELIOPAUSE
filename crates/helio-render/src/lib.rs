@@ -83,6 +83,8 @@ pub struct Renderer {
     pub exposure: Exposure,
     /// The night sky's light: 1, or 0 for a check in the dark.
     pub night: f32,
+    /// Lets brightness on the screen rise only slowly (game design, 8.7).
+    pub reduced_flash: bool,
     gpu: Gpu,
     scene: Scene,
     frame: FrameUniform,
@@ -114,6 +116,7 @@ impl Renderer {
         Renderer {
             exposure: Exposure::Eye(0.0),
             night: 1.0,
+            reduced_flash: false,
             fresh: true,
             camera: None,
             gpu,
@@ -193,16 +196,15 @@ impl Renderer {
 
     fn expose(&mut self, dt: f32) {
         self.frame.prev_exposure = self.frame.exposure;
-        let shown = match self.exposure {
-            Exposure::Fixed(e) => e,
-            Exposure::Eye(bias) | Exposure::Settled(bias) => match self.passes.meter.target() {
-                Some(goal) if matches!(self.exposure, Exposure::Settled(_)) => goal * bias.exp2(),
-                Some(goal) => self.eye.follow(goal, dt) * bias.exp2(),
-                // Nothing measured yet: a guess from the lamps' own light.
-                None => self.exposure_now().max(0.05),
-            },
+        let (shown, goal) = match (self.exposure, self.passes.meter.target()) {
+            (Exposure::Fixed(e), _) => (e, e),
+            (Exposure::Settled(bias), Some(goal)) => (goal * bias.exp2(), goal * bias.exp2()),
+            (Exposure::Eye(bias), Some(goal)) => (self.eye.follow(goal, dt) * bias.exp2(), goal * bias.exp2()),
+            // Nothing measured yet: a guess from the lamps' own light.
+            (_, None) => (self.exposure_now().max(0.05), f32::MAX),
         };
         self.frame.exposure = shown / HEADROOM;
+        self.frame.still_to_close = (goal / shown).min(1.0);
     }
 
     /// What light is multiplied by before the film curve, 1/(cd/m²).
@@ -213,6 +215,7 @@ impl Renderer {
     /// Records one picture into `target`.
     pub fn draw(&mut self, encoder: &mut CommandEncoder, camera: &Camera, target: &TextureView) {
         self.aim(camera);
+        self.passes.reduced_flash.on = self.reduced_flash;
         self.view.draw(encoder, &self.gpu, &mut self.passes, [&self.frame_group, &self.mirror_group], &self.scene, &self.frame, target);
     }
 

@@ -19,22 +19,38 @@ pub struct BenchmarkPlugin;
 
 impl Plugin for BenchmarkPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<Bench>().add_systems(Update, (vsync, measure, finish).chain().before(DeskSystems));
+        app.init_resource::<Bench>().add_systems(Update, (vsync, measure, finish, leave).chain().before(DeskSystems));
     }
 }
 
+/// A picture that takes this long isn't slow, it is not drawn at all, s.
+const LONGEST_WAIT: f32 = 5.0;
+
 #[derive(Resource, Default)]
 pub struct Bench {
+    /// Pictures drawn so far, and the time since the last one, s.
+    pictures: u64,
+    waited: f32,
     passes: PassTimes,
     memory: Arc<Mutex<Option<u64>>>,
     memory_asked: f32,
-    /// The last result, and where it was saved.
     pub outcome: Option<Outcome>,
 }
 
-pub struct Outcome {
-    pub report: Report,
-    pub saved: Result<PathBuf, String>,
+pub enum Outcome {
+    /// The last result, and where it was saved, once it is.
+    Measured(Box<Report>, Saved),
+    /// Why there is no result.
+    Stopped(&'static str),
+}
+
+#[derive(Clone, Default)]
+pub struct Saved(Arc<Mutex<Option<Result<PathBuf, String>>>>);
+
+impl Saved {
+    pub fn get(&self) -> Option<Result<PathBuf, String>> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).clone()
+    }
 }
 
 /// The screen would hold a fast computer back, so it isn't waited for.
@@ -47,8 +63,18 @@ fn vsync(desk: Res<Desk>, mut window: Single<&mut Window, With<PrimaryWindow>>) 
 
 fn measure(mut desk: ResMut<Desk>, mut bench: ResMut<Bench>, timing: Res<Timing>, drawn: Res<Drawn>, time: Res<Time<Real>>) {
     let Some(run) = desk.session.benchmark() else {
+        bench.waited = 0.0;
         return;
     };
+    // Behind another window nothing is drawn, and the empty frames that follow each other then would look fast.
+    let since = if drawn.building { 0.0 } else { bench.waited + time.delta_secs() };
+    let fresh = std::mem::replace(&mut bench.pictures, drawn.pictures) != drawn.pictures;
+    bench.waited = if fresh { 0.0 } else { since };
+    if bench.waited > LONGEST_WAIT {
+        desk.session.stop();
+        bench.outcome = Some(Outcome::Stopped("The window was hidden, so nothing was drawn. Run it again and leave the window in front."));
+        return;
+    }
     if run.stage() == Stage::Settling {
         bench.passes = PassTimes::default();
         *bench.memory.lock().unwrap_or_else(PoisonError::into_inner) = None;
@@ -61,11 +87,14 @@ fn measure(mut desk: ResMut<Desk>, mut bench: ResMut<Bench>, timing: Res<Timing>
         bench.memory_asked += 0.45;
         look_at_memory(bench.memory.clone());
     }
+    if !fresh {
+        return;
+    }
     if let Some(times) = &drawn.times {
         bench.passes.add(times);
     }
     let renderer = drawn.record_seconds;
-    desk.session.record(Sample { frame: time.delta_secs(), host: (timing.busy_seconds() - renderer).max(0.0), renderer });
+    desk.session.record(Sample { frame: since, host: (timing.busy_seconds() - renderer).max(0.0), renderer });
 }
 
 fn finish(
@@ -73,7 +102,6 @@ fn finish(
     mut bench: ResMut<Bench>,
     adapter: Res<RenderAdapterInfo>,
     window: Single<&Window, With<PrimaryWindow>>,
-    mut exit: MessageWriter<AppExit>,
 ) {
     let Some(report) = desk.session.take_result().and_then(|samples| Report::from_samples(&samples)) else {
         return;
@@ -84,20 +112,43 @@ fn finish(
         quality: desk.quality_name().into(),
         size: desk.options.inside.unwrap_or(report.size),
         window: [window.physical_width(), window.physical_height()],
+        vsync: "asked off",
         passes: bench.passes.list(),
         peak_memory: *bench.memory.lock().unwrap_or_else(PoisonError::into_inner),
         ..report
     };
-    let saved = save(&report, desk.options.out.as_deref());
     println!("{}", report.text());
-    match &saved {
-        Ok(path) => info!("saved {}", path.display()),
-        Err(problem) => error!("{problem}"),
+    let saved = Saved::default();
+    bench.outcome = Some(Outcome::Measured(Box::new(report.clone()), saved.clone()));
+    // The first time, a Mac asks the player whether the game may write in their Documents.
+    let folder = desk.options.out.clone();
+    std::thread::spawn(move || {
+        let result = save(&report, folder.as_deref());
+        match &result {
+            Ok(path) => info!("saved {}", path.display()),
+            Err(problem) => error!("{problem}"),
+        }
+        *saved.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(result);
+    });
+}
+
+/// A benchmark asked for on the command line ends the program.
+fn leave(desk: Res<Desk>, bench: Res<Bench>, mut exit: MessageWriter<AppExit>) {
+    if !desk.options.benchmark {
+        return;
     }
-    if desk.options.benchmark {
-        exit.write(AppExit::Success);
+    match &bench.outcome {
+        Some(Outcome::Measured(_, saved)) => {
+            if let Some(result) = saved.get() {
+                exit.write(if result.is_ok() { AppExit::Success } else { AppExit::error() });
+            }
+        }
+        Some(Outcome::Stopped(why)) => {
+            error!("{why}");
+            exit.write(AppExit::error());
+        }
+        None => {}
     }
-    bench.outcome = Some(Outcome { report, saved });
 }
 
 fn machine(adapter: &RenderAdapterInfo) -> Machine {

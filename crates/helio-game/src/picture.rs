@@ -32,6 +32,7 @@ pub struct Shown {
     pub dt: f32,
     pub size: [u32; 2],
     pub quality: Quality,
+    pub reduced_flash: bool,
     /// The engine's exhaust at rated pressure.
     pub rated: Plume,
     /// A new number asks for a fresh renderer, with no steam left from the last test.
@@ -45,6 +46,10 @@ pub struct Shown {
 pub struct Drawn {
     /// The `scene` that is on screen, once its shaders are compiled.
     pub scene: Option<u32>,
+    /// A renderer is being built.
+    pub building: bool,
+    /// Pictures drawn so far. It stands still while the window is hidden.
+    pub pictures: u64,
     /// Processor time spent recording the last picture, s.
     pub record_seconds: f32,
     /// Graphics card times of an earlier frame, if they were asked for and came back.
@@ -88,7 +93,7 @@ impl ExtractResource<RenderApp> for Shown {
 
 /// Hands the last frame's report to the main world.
 fn report(studio: Res<Studio>, mut main: ResMut<MainWorld>) {
-    main.insert_resource(studio.drawn.clone());
+    main.insert_resource(Drawn { building: studio.building.is_some(), ..studio.drawn.clone() });
 }
 
 fn draw(
@@ -108,13 +113,15 @@ fn draw(
     };
     let started = Instant::now();
     renderer.profile(shown.profile);
+    renderer.reduced_flash = shown.reduced_flash;
     let times = renderer.profiler().and_then(|p| p.collect());
     renderer.resize(shown.size);
     renderer.advance(&shown.seen, shown.dt);
     // Asking for the attachment tells Bevy that the texture has been drawn to, so the interface keeps it.
     let onto = target.get_unsampled_color_attachment();
     renderer.draw(context.command_encoder(), &shown.eye, onto.view);
-    studio.drawn = Drawn { scene: studio.arrived, record_seconds: started.elapsed().as_secs_f32(), times };
+    let pictures = studio.drawn.pictures + 1;
+    studio.drawn = Drawn { scene: studio.arrived, building: false, pictures, record_seconds: started.elapsed().as_secs_f32(), times };
 }
 
 fn close_profile(mut studio: ResMut<Studio>, mut context: RenderContext) {

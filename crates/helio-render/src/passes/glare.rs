@@ -33,6 +33,11 @@ impl GlareImages {
     pub fn veil(&self) -> &TextureView {
         &self.up[0]
     }
+
+    /// The picture without its glare, at a quarter of its size.
+    pub fn quarter(&self) -> &TextureView {
+        &self.down[1]
+    }
 }
 
 impl GlarePass {

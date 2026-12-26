@@ -34,22 +34,27 @@ impl FromWorld for Fonts {
 
 impl Fonts {
     pub fn text(&self, text: &str, size: f32, alpha: f32) -> impl Bundle + use<> {
-        styled(&self.text, text, size, alpha, 0.0)
+        styled(&self.text, text, size, alpha, 0.0, TextLayout::no_wrap())
+    }
+
+    /// Text that goes on in a new line where the window ends.
+    pub fn lines(&self, text: &str, size: f32, alpha: f32) -> impl Bundle + use<> {
+        styled(&self.text, text, size, alpha, 0.0, TextLayout::justify(Justify::Center))
     }
 
     pub fn title(&self, text: &str, size: f32, alpha: f32) -> impl Bundle + use<> {
-        styled(&self.title, text, size, alpha, 0.42 * size)
+        styled(&self.title, text, size, alpha, 0.42 * size, TextLayout::no_wrap())
     }
 }
 
-fn styled(font: &Handle<Font>, text: &str, size: f32, alpha: f32, spacing: f32) -> impl Bundle + use<> {
+fn styled(font: &Handle<Font>, text: &str, size: f32, alpha: f32, spacing: f32, layout: TextLayout) -> impl Bundle + use<> {
     (
         Text::new(text),
         TextFont { font: font.into(), font_size: FontSize::Px(size), ..default() },
         TextColor(ink(alpha)),
         LineHeight::RelativeToFont(1.25),
         LetterSpacing::Px(spacing),
-        TextLayout::no_wrap(),
+        layout,
         TextShadow { offset: Vec2::new(0.0, 1.0), color: Color::srgba(0.0, 0.0, 0.0, 0.7 * alpha) },
     )
 }

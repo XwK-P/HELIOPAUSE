@@ -26,7 +26,6 @@ pub struct PassTime {
     pub worst: f64,
 }
 
-/// One of X-03's pass marks (docs/tech/09).
 /// Adds up what the graphics card says frame by frame.
 #[derive(Clone, Debug, Default)]
 pub struct PassTimes {
@@ -56,6 +55,7 @@ impl PassTimes {
     }
 }
 
+/// One of X-03's pass marks (docs/tech/09).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Goal {
     pub fps: f64,
@@ -63,7 +63,7 @@ pub struct Goal {
 }
 
 /// The Minimum budget, 33.3 ms, and one and a half times that.
-pub const GOALS: [Goal; 2] = [Goal { fps: 30.0, name: "Goal" }, Goal { fps: 20.0, name: "Go-ahead (X-03)" }];
+pub const GOALS: [Goal; 2] = [Goal { fps: 30.0, name: "Goal" }, Goal { fps: 20.0, name: "Least" }];
 
 #[derive(Clone, Debug)]
 pub struct Report {
@@ -72,7 +72,8 @@ pub struct Report {
     pub quality: String,
     pub size: [u32; 2],
     pub window: [u32; 2],
-    pub vsync: bool,
+    /// Whether frames waited for the screen, in a word or two.
+    pub vsync: &'static str,
     pub frames: Summary,
     /// Processor time outside and inside our renderer, average ms.
     pub host_ms: f64,
@@ -84,16 +85,38 @@ pub struct Report {
     pub shots: Vec<(&'static str, Summary)>,
 }
 
-/// The rows of docs/tech/03, section 11, at Minimum, ms. X-03 allows each pass twice its row.
-fn budget(pass: &str) -> Option<f64> {
-    Some(match pass {
-        "shadows" => 2.5,
-        "solids" | "surfaces" => 4.0,
-        "jet" | "steam" | "steam light" | "steam air" => 3.5,
-        "averaging" | "lens" => 2.5,
-        "interface" => 1.0,
-        _ => return None,
-    })
+/// A row of docs/tech/03, section 11, and the parts of the picture that share it.
+struct Row {
+    name: &'static str,
+    /// At Minimum, ms. X-03 allows twice as much.
+    budget: f64,
+    parts: &'static [&'static str],
+}
+
+const ROWS: [Row; 4] = [
+    Row { name: "stand", budget: 4.0, parts: &["solids", "surfaces"] },
+    Row { name: "fire and steam", budget: 3.5, parts: &["steam air", "steam light", "steam", "jet"] },
+    Row { name: "lens", budget: 2.5, parts: &["averaging", "lens"] },
+    Row { name: "interface", budget: 1.0, parts: &["interface"] },
+];
+
+/// What X-03 says.
+#[derive(Clone, Debug, PartialEq)]
+pub enum GoAhead {
+    Yes,
+    No(String),
+    /// This run was not the test that X-03 describes.
+    NotJudged(&'static str),
+}
+
+impl std::fmt::Display for GoAhead {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            GoAhead::Yes => f.write_str("yes"),
+            GoAhead::No(why) => write!(f, "no, {why}"),
+            GoAhead::NotJudged(why) => write!(f, "not judged, {why}"),
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -120,7 +143,7 @@ impl Report {
             quality: String::new(),
             size: super::SIZE,
             window: [0, 0],
-            vsync: false,
+            vsync: "",
             frames,
             host_ms: mean_ms(|s| s.host),
             renderer_ms: mean_ms(|s| s.renderer),
@@ -133,13 +156,12 @@ impl Report {
     /// The few lines worth showing on a card.
     pub fn card(&self) -> Card {
         let f = &self.frames;
-        let goal = |g: Goal| format!("{}: {:.0} - {}", g.name, g.fps, if self.meets(g) { "yes" } else { "no" });
         let slowest = self.passes.iter().max_by(|a, b| a.average.total_cmp(&b.average));
         Card {
             verdict: self.verdict(),
             average: format!("{:.1} frames a second", f.average_fps()),
             low: format!("{:.1} in the slowest hundredth     longest frame {:.0} ms", f.low_fps(), f.longest_ms),
-            goals: GOALS.map(goal).join("      "),
+            goals: format!("30 frames a second: {}      Go-ahead (X-03): {}", if self.meets(GOALS[0]) { "yes" } else { "no" }, self.go_ahead()),
             slowest: slowest.map_or("The graphics card didn't time its own passes".into(), |p| {
                 format!("Most of the graphics card's time: {}, {:.1} ms a frame", p.name, p.average)
             }),
@@ -150,9 +172,33 @@ impl Report {
         self.frames.average_fps() >= goal.fps
     }
 
-    /// The passes over twice their budget row.
-    pub fn slow_passes(&self) -> impl Iterator<Item = &PassTime> {
-        self.passes.iter().filter(|p| budget(&p.name).is_some_and(|b| p.average > 2.0 * b))
+    /// What the parts that share a row take together, ms.
+    fn together(&self, row: &Row) -> f64 {
+        self.passes.iter().filter(|p| row.parts.contains(&p.name.as_str())).map(|p| p.average).sum()
+    }
+
+    /// The rows that take over twice their budget.
+    fn slow_rows(&self) -> Vec<&'static str> {
+        ROWS.iter().filter(|row| self.together(row) > 2.0 * row.budget).map(|row| row.name).collect()
+    }
+
+    /// X-03: at Minimum and 1920 x 1080 the whole frame stays within one and a half times its budget and no row
+    /// takes over twice its own.
+    pub fn go_ahead(&self) -> GoAhead {
+        let slow = self.slow_rows();
+        if self.machine.software {
+            GoAhead::NotJudged("drawn without a graphics card")
+        } else if self.quality != "Minimum" || self.size != super::SIZE {
+            GoAhead::NotJudged("it needs Minimum settings at 1920 x 1080")
+        } else if !self.meets(GOALS[1]) {
+            GoAhead::No("under 20 frames a second".into())
+        } else if !slow.is_empty() {
+            GoAhead::No(format!("over twice the budget: {}", slow.join(", ")))
+        } else if self.passes.is_empty() {
+            GoAhead::NotJudged("this graphics card doesn't time its own work")
+        } else {
+            GoAhead::Yes
+        }
     }
 
     /// One plain sentence.
@@ -160,7 +206,7 @@ impl Report {
         if self.machine.software {
             return "Drawn without a graphics card: these numbers say nothing about a real one.".into();
         }
-        let slow: Vec<_> = self.slow_passes().map(|p| p.name.as_str()).collect();
+        let slow = self.slow_rows();
         let passes = if slow.is_empty() { String::new() } else { format!(" Over twice their budget: {}.", slow.join(", ")) };
         let speed = if self.meets(GOALS[0]) {
             "Reaches the goal of 30 frames a second."
@@ -184,6 +230,7 @@ impl Report {
         for goal in GOALS {
             let _ = writeln!(t, "{:<16} {:4.0} fps  {}", goal.name, goal.fps, if self.meets(goal) { "yes" } else { "no" });
         }
+        let _ = writeln!(t, "Go-ahead (X-03)  {}", self.go_ahead());
         let _ = writeln!(
             t,
             "\nPicture        {} x {} inside, window {} x {}, {} settings, vsync {}",
@@ -192,7 +239,7 @@ impl Report {
             self.window[0],
             self.window[1],
             self.quality,
-            if self.vsync { "on" } else { "off" }
+            self.vsync
         );
         let m = &self.machine;
         let _ = writeln!(t, "Computer       {}\nGraphics       {} ({}) {}", m.system, m.graphics, m.interface, m.driver);
@@ -205,9 +252,11 @@ impl Report {
             let _ = writeln!(t, "Graphics per pass: this graphics card or browser doesn't time its own work");
         } else {
             let _ = writeln!(t, "Graphics per frame, ms         average   worst   limit");
-            for p in &self.passes {
-                let limit = budget(&p.name).map_or(String::new(), |b| format!("{:7.1}", 2.0 * b));
-                let _ = writeln!(t, "  {:<26} {:9.2} {:7.2} {limit}", p.name, p.average, p.worst);
+            for row in &ROWS {
+                let _ = writeln!(t, "  {:<26} {:9.2} {:15.1}", row.name, self.together(row), 2.0 * row.budget);
+                for p in row.parts.iter().filter_map(|part| self.passes.iter().find(|p| p.name == *part)) {
+                    let _ = writeln!(t, "    {:<24} {:9.2} {:7.2}", p.name, p.average, p.worst);
+                }
             }
         }
         let _ = writeln!(t, "By camera                  average  1% low");
@@ -230,7 +279,7 @@ impl Report {
         format!(
             "{{\"schema\":\"heliopause.benchmark.1\",\"build\":{},\"system\":{},\"graphics\":{},\"interface\":{},\"driver\":{},\"software\":{},\"quality\":{},\
              \"size\":[{},{}],\"window\":[{},{}],\"vsync\":{},\"frames\":{},\"average_fps\":{:.2},\"low_fps\":{:.2},\"average_ms\":{:.3},\"median_ms\":{:.3},\
-             \"worst_percent_ms\":{:.3},\"longest_ms\":{:.3},\"renderer_cpu_ms\":{:.3},\"host_cpu_ms\":{:.3},\"peak_memory_bytes\":{},\"meets_30\":{},\"meets_20\":{},\
+             \"worst_percent_ms\":{:.3},\"longest_ms\":{:.3},\"renderer_cpu_ms\":{:.3},\"host_cpu_ms\":{:.3},\"peak_memory_bytes\":{},\"meets_30\":{},\"go_ahead\":{},\
              \"passes\":[{}],\"cameras\":[{}]}}\n",
             quoted(&self.build),
             quoted(&m.system),
@@ -243,7 +292,7 @@ impl Report {
             self.size[1],
             self.window[0],
             self.window[1],
-            self.vsync,
+            quoted(self.vsync),
             f.frames,
             f.average_fps(),
             f.low_fps(),
@@ -255,7 +304,7 @@ impl Report {
             self.host_ms,
             self.peak_memory.map_or("null".into(), |b| b.to_string()),
             self.meets(GOALS[0]),
-            self.meets(GOALS[1]),
+            quoted(&self.go_ahead().to_string()),
             passes.join(","),
             shots.join(","),
         )
@@ -298,11 +347,32 @@ mod tests {
         assert!(r.verdict().contains("without a graphics card"));
     }
 
+    fn pass(name: &str, average: f64) -> PassTime {
+        PassTime { name: name.into(), average, worst: 9.0 }
+    }
+
     #[test]
-    fn slow_passes_are_named() {
+    fn parts_that_share_a_row_are_judged_together() {
         let mut r = report(0.030);
-        r.passes = vec![PassTime { name: "jet".into(), average: 7.5, worst: 9.0 }, PassTime { name: "steam".into(), average: 6.5, worst: 9.0 }];
-        assert!(r.verdict().ends_with("Over twice their budget: jet."));
+        r.quality = "Minimum".into();
+        r.passes = vec![pass("jet", 2.0), pass("steam", 4.9), pass("lens", 4.9)];
+        assert_eq!(r.go_ahead(), GoAhead::Yes);
+        r.passes[0].average = 2.2;
+        assert!(r.verdict().ends_with("Over twice their budget: fire and steam."), "{}", r.verdict());
+        assert!(matches!(r.go_ahead(), GoAhead::No(_)));
+        assert!(r.text().contains("fire and steam") && r.text().contains("7.0"));
+    }
+
+    #[test]
+    fn only_the_described_test_gives_a_go_ahead() {
+        let mut r = report(0.030);
+        r.quality = "Minimum".into();
+        assert!(matches!(r.go_ahead(), GoAhead::NotJudged(_)), "without times per pass");
+        r.passes = vec![pass("jet", 2.0)];
+        assert_eq!(r.go_ahead(), GoAhead::Yes);
+        r.size = [320, 180];
+        assert!(matches!(r.go_ahead(), GoAhead::NotJudged(_)));
+        assert!(matches!(Report { size: super::super::SIZE, ..report(0.060) }.go_ahead(), GoAhead::NotJudged(_)));
     }
 
     #[test]

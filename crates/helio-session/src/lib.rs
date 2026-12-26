@@ -8,12 +8,15 @@ use helio_driver::{Driver, Rehearsal, rehearse};
 use helio_packets::Plume;
 use helio_seen::Seen;
 use helio_ui::benchmark::{self, Run, Sample, Stage};
-use helio_ui::camera::{self, BUNKER, Pose, Rig};
+use helio_ui::camera::{self, Pose, Rig};
 use helio_ui::captions::caption;
 use helio_ui::strip::{Prediction, Strip};
 use helio_ui::switch::{Face, Switch};
 use helio_ui::take::{self, Take};
 use helio_view::{Callout, Channel, Step, View};
+
+/// The night that is played when no other is asked for: its gusts, flicker and instrument noise.
+pub const USUAL_NIGHT: u64 = 1951;
 
 /// Engines that a rehearsal is run on.
 const REHEARSED: u64 = 8;
@@ -202,7 +205,7 @@ impl Session {
     }
 
     fn frame(&self, pose: Pose, dt: f32, fade: f32) -> Frame {
-        Frame { seen: self.driver.seen(), pose, dt, fade, slit: self.rig.shot() == Some(BUNKER) }
+        Frame { seen: self.driver.seen(), pose, dt, fade, slit: camera::in_bunker(pose.position) }
     }
 
     /// Keeps the strip up to date.
@@ -221,6 +224,11 @@ impl Session {
     fn noise(&self) -> f32 {
         let r = self.driver.view().reading(Channel::ChamberPressure);
         r.and_then(|r| Some((r.value / r.rated?) as f32)).unwrap_or(0.0)
+    }
+
+    /// No test is on, so a renderer can be exchanged without a cloud disappearing in the middle of one.
+    pub fn is_at_rest(&self) -> bool {
+        self.is_playing() && self.driver.view().step == Step::Safe
     }
 
     /// The player has the controls.

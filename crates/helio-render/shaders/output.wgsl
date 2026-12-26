@@ -2,51 +2,12 @@
 //!include frame
 //!include fullscreen
 //!include noise
+//!include tone
 
 @group(1) @binding(0) var hdr: texture_2d<f32>;
 @group(1) @binding(1) var veil: texture_2d<f32>;
 @group(1) @binding(2) var scene_depth: texture_depth_2d;
-
-// Mirrors the constant of the same name in src/lib.rs.
-const HEADROOM: f32 = 8.0;
-
-// Share of light the eye scatters into the veil (docs/direction, night engine firing, 4.8).
-const VEIL: f32 = 0.10;
-
-// Weights of the gray that bright color fades toward.
-const PALE: vec3f = vec3f(0.25, 0.40, 0.35);
-
-// Our own film: an S-shaped curve on the logarithm of light, after a fifth of the color is taken out and before it
-// is put back. So a hot source goes white in the middle and keeps its color at the edge. Tuned by judgment.
-fn film(color: vec3f) -> vec3f {
-    let x = pow(max(mix(color, vec3f(dot(color, PALE)), 0.2), vec3f(0.0)), vec3f(0.757));
-    var c = clamp(1.067 * pow(x / (x + 0.404), vec3f(1.155)) - 0.0128, vec3f(0.0), vec3f(1.0));
-    c = mix(vec3f(luminance(c)), c, 1.4);
-    c = mix(vec3f(dot(c, PALE)), c, 1.25);
-    return pow(max(c, vec3f(0.0)), vec3f(2.2));
-}
-
-// Eyes and film used to lamplight take it for nearly white: 3,400 K drawn as the screen's white (Bradford).
-const LAMPLIGHT = mat3x3f(0.8228, 0.0150, 0.0299, -0.3184, 1.1099, 0.1095, -0.0635, -0.0245, 2.2609);
-
-// In very dim light the eye sees no color and is more sensitive to blue. `real` is the brightness before the eye
-// adapted, cd/m². Film keeps its color.
-fn night_vision(c: vec3f, real: f32) -> vec3f {
-    let day = select(1.0, smoothstep(-3.5, -1.0, log2(max(real, 1e-7)) / 3.3219), frame.local_eye > 0.0);
-    let rod = dot(c, vec3f(0.08, 0.60, 0.42));
-    return mix(rod * vec3f(0.82, 1.0, 1.06), max(LAMPLIGHT * c, vec3f(0.0)), day);
-}
-
-// Each part of the retina adapts to the light that falls near it, so the eye reads a flame and the steel beside
-// it at once, where a camera must choose. `around` is the light of the wider neighborhood.
-fn locally_adapted(c: vec3f, around: vec3f) -> vec3f {
-    if frame.local_eye <= 0.0 { return c; }
-    let own = log2(luminance(c) / 0.18 + 1e-4);
-    let near = log2(luminance(around) / 0.18 + 1e-4);
-    let stops = mix(near, own, 0.5);
-    // It closes against glare far more than it opens for the dark.
-    return c * exp2(-frame.local_eye * select(0.25 * stops, stops, stops > 0.0));
-}
+@group(1) @binding(3) var allowed: texture_2d<f32>;
 
 // Largest bend, radians. Hot air seen from the side bends light by a few ten-thousandths (direction sheet, ART-12).
 const LARGEST_BEND: f32 = 0.0006;
@@ -81,6 +42,18 @@ fn shimmer(uv: vec2f) -> vec2f {
     return bend * (reach * amount * LARGEST_BEND / frame.pixel_angle) / frame.size;
 }
 
+// Share of its light that this place keeps. The strictest limit close by holds, or a bright place would leak past
+// the edge of its cell.
+fn kept(uv: vec2f) -> f32 {
+    let t = 1.0 / vec2f(textureDimensions(allowed));
+    var share = textureSampleLevel(allowed, linear_clamp, uv, 0.0).z;
+    for (var i = 0; i < 4; i++) {
+        let s = select(-1.0, 1.0, (i & 1) == 1);
+        share = min(share, textureSampleLevel(allowed, linear_clamp, uv + t * select(vec2f(s, 0.0), vec2f(0.0, s), i >= 2), 0.0).z);
+    }
+    return share;
+}
+
 fn sharpened(uv: vec2f) -> vec3f {
     let t = 1.0 / vec2f(textureDimensions(hdr));
     let c = textureSampleLevel(hdr, linear_clamp, uv, 0.0).rgb;
@@ -104,8 +77,6 @@ fn dithered(light: vec3f, noise: f32) -> vec3f {
 @fragment
 fn output_fs(in: Fullscreen) -> @location(0) vec4f {
     let around = HEADROOM * textureSampleLevel(veil, linear_clamp, in.uv, 0.0).rgb;
-    let seen = mix(HEADROOM * sharpened(in.uv + shimmer(in.uv)), around, VEIL);
-    let real = luminance(seen) / (HEADROOM * frame.exposure);
-    let light = film(night_vision(locally_adapted(seen, around), real));
+    let light = on_screen(HEADROOM * sharpened(in.uv + shimmer(in.uv)), around, 1.0) * kept(in.uv);
     return vec4f(dithered(light, pixel_noise(vec2u(in.position.xy)).x), 1.0);
 }

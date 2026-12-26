@@ -2440,7 +2440,6 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "cpal",
- "glam",
  "helio-audio",
  "helio-packets",
  "helio-render",
@@ -2568,7 +2567,6 @@ dependencies = [
 name = "helio-web"
 version = "0.1.0"
 dependencies = [
- "glam",
  "helio-audio",
  "helio-render",
  "helio-session",

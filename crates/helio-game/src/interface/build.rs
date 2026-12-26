@@ -30,6 +30,9 @@ pub enum Line {
     Quality,
     Height,
     Sound,
+    Range,
+    ReducedMotion,
+    ReducedFlash,
     /// The strip's marks of whole tens of seconds.
     Mark(usize),
 }
@@ -125,7 +128,7 @@ fn slit(commands: &mut Commands) {
 }
 
 fn caption(commands: &mut Commands, fonts: &Fonts) {
-    let words = Node { padding: UiRect::axes(px(22), px(12)), align_items: AlignItems::Center, row_gap: px(2), ..column(2.0) };
+    let words = Node { padding: UiRect::axes(px(22), px(12)), align_items: AlignItems::Center, max_width: percent(94), ..column(2.0) };
     commands.spawn((
         CaptionRow,
         Node { width: percent(100), justify_content: JustifyContent::Center, ..at(px(0), auto(), auto(), px(CAPTION_HEIGHTS[0])) },
@@ -133,7 +136,7 @@ fn caption(commands: &mut Commands, fonts: &Fonts) {
             Group::Caption,
             words,
             BackgroundColor(BACKING),
-            children![(Line::Speaker, fonts.text("", 18.0, QUIET)), (Line::Caption, fonts.text("", 34.0, CLEAR))]
+            children![(Line::Speaker, fonts.text("", 18.0, QUIET)), (Line::Caption, fonts.lines("", 34.0, CLEAR))]
         )],
     ));
 }
@@ -251,6 +254,9 @@ fn choices(commands: &mut Commands, fonts: &Fonts) {
             (Press::Quality, Line::Quality, fonts.text("", 19.0, QUIET)),
             (Press::Height, Line::Height, fonts.text("", 19.0, QUIET)),
             (Press::Sound, Line::Sound, fonts.text("", 19.0, QUIET)),
+            (Press::Range, Line::Range, fonts.text("", 19.0, QUIET)),
+            (Press::ReducedMotion, Line::ReducedMotion, fonts.text("", 19.0, QUIET)),
+            (Press::ReducedFlash, Line::ReducedFlash, fonts.text("", 19.0, QUIET)),
             choice(Press::FullScreen, "Full screen   F"),
             choice(Press::Hide, "Clean picture   H"),
         ],

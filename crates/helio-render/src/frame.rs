@@ -82,6 +82,9 @@ pub struct FrameUniform {
     pub fire_dial: f32,
     /// How far each part of the eye adapts by itself. A camera's film does not.
     pub local_eye: f32,
+    /// Exposure where the eye is heading over the one it has now, 1 at most.
+    pub still_to_close: f32,
+    pub unused: [f32; 3],
     pub emitters: [EmitterUniform; MAX_EMITTERS],
     pub lamps: [LampUniform; MAX_LAMPS],
 }

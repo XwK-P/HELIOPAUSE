@@ -3,6 +3,7 @@
 
 use bevy::prelude::*;
 use bevy::ui::RelativeCursorPosition;
+use helio_audio::Range;
 use helio_ui::camera::SHOTS;
 use helio_ui::gauges::gauges;
 use helio_ui::picture_size::HEIGHTS;
@@ -66,9 +67,20 @@ pub fn texts(desk: Res<Desk>, time: Res<Time>, mut since: Local<f32>, mut lines:
             Line::Pressure => dials[0].to_string(),
             Line::Gauge(i) => dials[i].to_string(),
             Line::Clock => test_clock(s.view()).unwrap_or_default(),
-            Line::Quality => format!("Quality: {}", desk.quality_name()),
+            Line::Quality => match desk.quality_to_come() {
+                Some(name) => format!("Quality: {name}, after this test"),
+                None => format!("Quality: {}", desk.quality_name()),
+            },
             Line::Height => format!("Picture: {} lines", HEIGHTS[desk.settings.height]),
-            Line::Sound => format!("Sound: {}   M", if desk.settings.sound { "on" } else { "off" }),
+            Line::Sound => format!("Sound: {}   M", on(desk.settings.sound)),
+            Line::Range => match desk.settings.range {
+                Range::Wide => "Heard on: headphones",
+                Range::Medium => "Heard on: speakers",
+                Range::Narrow => "Heard on: small speakers",
+            }
+            .to_owned(),
+            Line::ReducedMotion => format!("Reduced motion: {}", on(s.rig.still)),
+            Line::ReducedFlash => format!("Reduced flash: {}", on(desk.settings.reduced_flash)),
             Line::FrameRate if slow => match (&desk.options.save_frames, desk.recent.summary()) {
                 (Some(_), _) => format!("recorded one by one, {} frames a second", recording::RATE),
                 (None, Some(r)) => {
@@ -91,6 +103,10 @@ pub fn texts(desk: Res<Desk>, time: Res<Time>, mut since: Local<f32>, mut lines:
         };
         set(&mut text, words);
     }
+}
+
+fn on(yes: bool) -> &'static str {
+    if yes { "on" } else { "off" }
 }
 
 fn set(text: &mut Mut<Text>, words: String) {

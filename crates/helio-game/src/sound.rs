@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
 use bevy::prelude::*;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
@@ -28,6 +29,8 @@ impl Plugin for SoundPlugin {
 #[derive(Default)]
 struct Speakers {
     playing: Option<Playing>,
+    /// Being opened on another thread, because a system can take its time over that.
+    opening: Option<Receiver<Result<Playing, String>>>,
     /// Already said that there are none.
     complained: bool,
     retry_in: f32,
@@ -56,24 +59,45 @@ fn play(mut speakers: NonSendMut<Speakers>, desk: Res<Desk>, shown: Res<Shown>, 
         speakers.playing = None;
     }
     if speakers.playing.is_none() {
-        speakers.retry_in -= time.delta_secs();
-        if speakers.retry_in > 0.0 {
+        let measuring = desk.session.benchmark().is_some();
+        speakers.look_for_some(shown.scene, time.delta_secs(), measuring);
+    }
+    if let Some(playing) = &mut speakers.playing {
+        playing.link.range = desk.settings.range;
+        playing.muted.store(!desk.settings.sound, Ordering::Relaxed);
+        // A full link means that the speakers are behind; the next frame will do.
+        playing.link.send(&shown.seen, &listener(&shown, &desk), f64::from(shown.dt));
+    }
+}
+
+impl Speakers {
+    fn look_for_some(&mut self, scene: u32, dt: f32, measuring: bool) {
+        let Some(opening) = &self.opening else {
+            self.retry_in -= dt;
+            // Where there were none, a benchmark isn't disturbed by looking again.
+            if self.retry_in <= 0.0 && !(self.complained && measuring) {
+                let (send, receive) = channel();
+                std::thread::spawn(move || send.send(open(scene)));
+                self.opening = Some(receive);
+            }
             return;
-        }
-        match open(shown.scene) {
-            Ok(playing) => speakers.playing = Some(playing),
+        };
+        let opened = match opening.try_recv() {
+            Err(TryRecvError::Empty) => return,
+            Err(TryRecvError::Disconnected) => Err("the speakers could not be opened".into()),
+            Ok(opened) => opened,
+        };
+        self.opening = None;
+        match opened {
+            // A new scene may have begun meanwhile; its speakers are opened next.
+            Ok(playing) => self.playing = (playing.scene == scene).then_some(playing),
             Err(problem) => {
-                speakers.retry_in = RETRY;
-                if !std::mem::replace(&mut speakers.complained, true) {
+                self.retry_in = RETRY;
+                if !std::mem::replace(&mut self.complained, true) {
                     info!("no sound: {problem}");
                 }
             }
         }
-    }
-    if let Some(playing) = &mut speakers.playing {
-        playing.muted.store(!desk.settings.sound, Ordering::Relaxed);
-        // A full link means that the speakers are behind; the next frame will do.
-        playing.link.send(&shown.seen, &listener(&shown, &desk), f64::from(shown.dt));
     }
 }
 
@@ -149,9 +173,10 @@ mod tests {
         for channels in [1, 2, 6] {
             let (_, receiver) = scene_link();
             let mut voice = Voice { synth: Synth::new(48_000), receiver, muted: Arc::default(), volume: 0.0, both: vec![0.0; 64] };
-            let mut out = vec![7i16; 500 * channels];
+            // No quiet sound comes near this.
+            let mut out = vec![i16::MIN; 500 * channels];
             voice.fill(&mut out, channels, 48_000.0);
-            assert!(out.iter().all(|s| *s != 7) || channels == 2, "{channels}");
+            assert!(out.iter().all(|s| *s != i16::MIN), "{channels}");
         }
     }
 }

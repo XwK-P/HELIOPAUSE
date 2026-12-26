@@ -56,6 +56,7 @@ struct Frame {
     night: f32,                  // the sky's light, 1, or 0 for a check in the dark
     fire_dial: f32,              // light of the exhaust over what the simulation expects
     local_eye: f32,              // how far each part of the eye adapts by itself, 0 for a camera
+    still_to_close: f32,         // exposure where the eye is heading over the one it has now, 1 at most
     emitters: array<Emitter, 10>,
     lamps: array<Lamp, 8>,
 }

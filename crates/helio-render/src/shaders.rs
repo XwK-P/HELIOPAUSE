@@ -20,6 +20,8 @@ embed!(
     "lighting",
     "sky",
     "output",
+    "tone",
+    "reduced_flash",
     "plume",
     "plume_march",
     "taa",

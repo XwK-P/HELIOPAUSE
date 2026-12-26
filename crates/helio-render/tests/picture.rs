@@ -23,13 +23,15 @@ fn renderer(gpu: &Gpu) -> Renderer {
     r
 }
 
+const FRAME: f32 = 1.0 / 30.0;
+
 /// The last of `count` pictures drawn 1/30 s apart.
 fn draw(gpu: &Gpu, r: &mut Renderer, seen: &Seen, count: usize) -> Vec<[u8; 4]> {
     let usage = TextureUsages::RENDER_ATTACHMENT | TextureUsages::COPY_SRC;
     let target = gpu.texture("picture", [SIZE[0], SIZE[1], 1], TextureDimension::D2, TextureFormat::Rgba8UnormSrgb, usage, 1);
     let view = target.create_view(&Default::default());
     for _ in 0..count {
-        r.advance(seen, 1.0 / 30.0);
+        r.advance(seen, FRAME);
         let mut encoder = gpu.device.create_command_encoder(&Default::default());
         r.draw(&mut encoder, &camera(), &view);
         gpu.queue.submit([encoder.finish()]);
@@ -61,4 +63,46 @@ fn a_still_view_stands_still() {
     let rms = (before.iter().zip(&after).map(change).sum::<f64>() / before.len() as f64).sqrt();
     // Tuned by judgment: 2.1 now, and at full size a quarter of a percent of the pixels still change by over 8 of 255.
     assert!(rms < 2.5, "{rms:.2} of 255 from one picture to the next");
+}
+
+/// Average value on the screen, 0 to 1, in a grid of 8 by 8 cells.
+fn cells(picture: &[[u8; 4]]) -> Vec<f32> {
+    let [w, h] = SIZE.map(|v| v as usize);
+    let mut sums = vec![0.0; 64];
+    for (i, p) in picture.iter().enumerate() {
+        let (x, y) = (i % w * 8 / w, i / w * 8 / h);
+        sums[y * 8 + x] += (0..3).map(|k| f32::from(p[k])).sum::<f32>() / 765.0;
+    }
+    sums.iter().map(|s| s * 64.0 / (w * h) as f32).collect()
+}
+
+/// ART-10 with reduced flash on: an engine that starts at full light in one frame comes up slowly, and is never
+/// brighter on the way than when the eye has settled.
+#[test]
+fn reduced_flash_slows_the_ignition() {
+    let Some(gpu) = gpu() else { return };
+    let mut r = renderer(&gpu);
+    r.exposure = Exposure::Eye(0.0);
+    let mut seen = Seen::default();
+    seen.stand.floodlights = 1.0;
+    let dark = cells(&draw(&gpu, &mut r, &seen, 30));
+    let mut running = support::seen(1.0, 0.0, [0.0; 2]);
+    (running.engines[0].plume, running.stand.floodlights, running.stand.deluge_flow) = (rated(), 1.0, 0.0);
+    let ignite = |r: &mut Renderer| (0..75).map(|_| cells(&draw(&gpu, r, &running, 1))).collect::<Vec<_>>();
+    let steps = |pictures: &[Vec<f32>]| {
+        let mut before = &dark;
+        let mut most = 0.0_f32;
+        for now in pictures {
+            most = before.iter().zip(now).map(|(b, n)| n - b).fold(most, f32::max);
+            before = now;
+        }
+        most
+    };
+    r.reduced_flash = true;
+    let slow = ignite(&mut r);
+    // The pass works on its own, smaller cells, so one of these may go a little faster than its pace of 0.35 a second.
+    assert!(steps(&slow) < FRAME, "a cell rose by {:.3} in one frame", steps(&slow));
+    let settled = slow.last().unwrap();
+    let over = slow.iter().flat_map(|now| now.iter().zip(settled).map(|(n, s)| n - s)).fold(0.0_f32, f32::max);
+    assert!(over < 0.05, "{over:.3} brighter than when settled");
 }

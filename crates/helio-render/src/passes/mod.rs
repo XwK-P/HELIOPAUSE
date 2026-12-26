@@ -8,6 +8,7 @@ pub mod lighting;
 pub mod meter;
 pub mod output;
 pub mod plume;
+pub mod reduced_flash;
 pub mod shadows;
 pub mod steam;
 pub mod steam_grid;

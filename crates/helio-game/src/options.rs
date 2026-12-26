@@ -15,9 +15,11 @@ heliopause [options]
   --save-frames FOLDER   with a take: save every picture at a fixed 30 a second, slowly, then quit
   --record FOLDER        with a take: play it live, save what is on the screen 30 times a second, then quit
   --benchmark            run the benchmark (X-03), save the result, and quit
+  --reduced-motion       a camera that stays put, and a short fade in place of the take's push
+  --reduced-flash        brightness on the screen rises slowly, never at once
   --quick                coarse steam and shadows, for checks without a graphics card
   --out FOLDER           where results go, instead of Documents/HELIOPAUSE
-  --seed N               which engine is on the stand
+  --seed N               another night: its gusts, flicker and instrument noise
 ";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -38,6 +40,8 @@ pub struct Options {
     pub save_frames: Option<String>,
     pub record: Option<String>,
     pub benchmark: bool,
+    pub reduced_motion: bool,
+    pub reduced_flash: bool,
     pub quick: bool,
     pub out: Option<String>,
     pub seed: u64,
@@ -56,9 +60,11 @@ impl Default for Options {
             save_frames: None,
             record: None,
             benchmark: false,
+            reduced_motion: false,
+            reduced_flash: false,
             quick: false,
             out: None,
-            seed: 1951,
+            seed: helio_session::USUAL_NIGHT,
         }
     }
 }
@@ -84,6 +90,8 @@ impl Options {
                 "--save-frames" => o.save_frames = Some(value()?),
                 "--record" => o.record = Some(value()?),
                 "--benchmark" => o.benchmark = true,
+                "--reduced-motion" => o.reduced_motion = true,
+                "--reduced-flash" => o.reduced_flash = true,
                 "--quick" => o.quick = true,
                 "--out" => o.out = Some(value()?),
                 "--seed" => o.seed = number(&value()?)?,

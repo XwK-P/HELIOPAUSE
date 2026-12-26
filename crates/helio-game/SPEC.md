@@ -22,5 +22,7 @@ The desktop program, `heliopause`. Bevy gives the window, input and interface; o
 **Rules**
 - There is one `wgpu`, the one Bevy uses.
 - The game never waits for sound, files or shaders.
+- A new quality waits for the end of a test, because a new renderer starts without the cloud.
+- A benchmark counts only pictures that were really drawn, and stops when the window is hidden.
 
 **Not here yet:** a Record key (TOOL-04), settings that last, gamepads.

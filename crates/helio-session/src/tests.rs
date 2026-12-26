@@ -64,6 +64,23 @@ fn the_take_keeps_to_the_direction() {
 }
 
 #[test]
+fn the_bunker_is_a_place() {
+    let mut s = Session::new(1);
+    s.rig.choose(camera::BUNKER);
+    let look = Controls { camera: camera::Input { zoom: 1.0, ..camera::Input::default() }, ..Controls::default() };
+    assert!(s.update(&look, FRAME).slit, "a look around doesn't take the wall away");
+    let walk = Controls { camera: camera::Input { walk: [0.0, 0.0, 1.0], ..camera::Input::default() }, ..Controls::default() };
+    run(&mut s, &walk, 3.0);
+    assert!(!s.update(&walk, FRAME).slit, "walking out does");
+
+    s.rig.choose(camera::BUNKER);
+    s.play_take(false);
+    while s.take().is_some() {
+        assert!(!s.update(&Controls::default(), FRAME).slit);
+    }
+}
+
+#[test]
 fn a_benchmark_films_the_whole_test() {
     let mut s = Session::new(1);
     s.start_benchmark();

@@ -5,7 +5,7 @@ mod report;
 use helio_command::Command;
 use helio_view::{Step, View};
 
-pub use report::{Card, GOALS, Goal, Machine, PassTime, PassTimes, Report};
+pub use report::{Card, GOALS, GoAhead, Goal, Machine, PassTime, PassTimes, Report};
 
 /// The picture is always this size inside, whatever the window.
 pub const SIZE: [u32; 2] = [1920, 1080];

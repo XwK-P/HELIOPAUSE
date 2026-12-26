@@ -5,8 +5,8 @@ use std::time::Instant;
 
 use bevy::prelude::*;
 use bevy::render::renderer::render_system;
-use bevy::render::view::window::prepare_windows;
-use bevy::render::{Render, RenderApp};
+use bevy::render::view::window::{create_surfaces, prepare_windows};
+use bevy::render::{Render, RenderApp, RenderSystems};
 
 #[derive(Clone, Copy, Debug, Default)]
 struct Clock {
@@ -40,7 +40,9 @@ impl Plugin for TimingPlugin {
         app.insert_resource(timing.clone()).add_systems(First, begin);
         let render = app.sub_app_mut(RenderApp);
         render.insert_resource(timing);
-        render.add_systems(Render, (begin_wait.before(prepare_windows), end_wait.after(prepare_windows), end.after(render_system)));
+        // Only the wait for the screen's next picture lies between these two, and none of Bevy's own preparation.
+        let begin_wait = begin_wait.in_set(RenderSystems::PrepareViews).after(create_surfaces).before(prepare_windows);
+        render.add_systems(Render, (begin_wait, end_wait.after(prepare_windows), end.after(render_system)));
     }
 }
 

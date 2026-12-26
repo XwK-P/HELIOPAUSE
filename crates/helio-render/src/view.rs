@@ -11,6 +11,7 @@ use crate::passes::lighting::LightingPass;
 use crate::passes::meter::MeterPass;
 use crate::passes::output::OutputPass;
 use crate::passes::plume::PlumePass;
+use crate::passes::reduced_flash::{FlashImages, ReducedFlash};
 use crate::passes::shadows::Shadows;
 use crate::passes::steam::Steam;
 use crate::passes::steam_light::SteamLight;
@@ -32,6 +33,7 @@ pub struct Passes {
     taa: TaaPass,
     glare: GlarePass,
     pub meter: MeterPass,
+    pub reduced_flash: ReducedFlash,
     output: OutputPass,
     pub profiler: Option<Profiler>,
 }
@@ -53,6 +55,7 @@ impl Passes {
             taa: TaaPass::new(gpu, frame),
             glare: GlarePass::new(gpu, frame),
             meter: MeterPass::new(gpu, frame),
+            reduced_flash: ReducedFlash::new(gpu, frame),
             output: OutputPass::new(gpu, frame, format),
             shadows,
             bounce,
@@ -125,6 +128,7 @@ pub struct View {
     mirror: Canvas,
     taa: TaaImages,
     glare: GlareImages,
+    flash: FlashImages,
     meter: BindGroup,
     output: [BindGroup; 2],
 }
@@ -137,10 +141,12 @@ impl View {
         let canvas = Canvas::new(gpu, passes, size, &mirror.lit);
         let taa = passes.taa.images(gpu, size, &canvas.lit, &canvas.images.depth, &canvas.steam.moved);
         let glare = passes.glare.images(gpu, size, &taa.results, &canvas.lit);
+        let flash = passes.reduced_flash.images(gpu, glare.quarter(), glare.veil());
         View {
             size,
             meter: passes.meter.group(gpu, &canvas.lit),
-            output: passes.output.groups(gpu, &taa.results, glare.veil(), &canvas.images.depth),
+            output: passes.output.groups(gpu, &taa.results, glare.veil(), &canvas.images.depth, &flash.allowed),
+            flash,
             canvas,
             mirror,
             taa,
@@ -170,6 +176,7 @@ impl View {
         p.taa.run(encoder, frame, &self.taa, turn);
         p.mark(encoder, "averaging");
         p.glare.run(encoder, frame, &self.glare, turn);
+        p.reduced_flash.run(encoder, frame, &self.flash, turn);
         p.output.run(encoder, frame, &self.output[turn], target);
         p.mark(encoder, "lens");
     }

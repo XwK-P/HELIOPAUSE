@@ -20,6 +20,7 @@ use crate::sound::listener;
 
 pub const RATE: u32 = 30;
 const SOUND_RATE: u32 = 48_000;
+const SOUND: &str = "sound.wav";
 /// Pictures that may be on their way back from the graphics card at once.
 const MOST_WAITING: usize = 8;
 
@@ -27,7 +28,7 @@ pub struct RecordingPlugin;
 
 impl Plugin for RecordingPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<Recording>().add_systems(Update, (record.after(DeskSystems), quit));
+        app.init_resource::<Recording>().add_systems(Startup, clear).add_systems(Update, (record.after(DeskSystems), quit));
     }
 }
 
@@ -42,6 +43,22 @@ pub struct Recording {
     clock: f64,
     rendered: u64,
     sound: Vec<f32>,
+}
+
+/// Takes away the last take in the folder, or its pictures would fill the gaps of this one.
+fn clear(desk: Res<Desk>) {
+    let entries = desk.options.recorded().and_then(|folder| std::fs::read_dir(folder).ok());
+    for entry in entries.into_iter().flatten().flatten() {
+        if entry.file_name().to_str().is_some_and(is_ours)
+            && let Err(problem) = std::fs::remove_file(entry.path())
+        {
+            warn!("{}: {problem}", entry.path().display());
+        }
+    }
+}
+
+fn is_ours(name: &str) -> bool {
+    name == SOUND || name.strip_suffix(".png").is_some_and(|n| n.len() == 4 && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
 fn record(desk: Res<Desk>, shown: Res<Shown>, mut recording: ResMut<Recording>, mut commands: Commands) {
@@ -102,7 +119,7 @@ fn quit(desk: Res<Desk>, recording: Res<Recording>, mut exit: MessageWriter<AppE
         return;
     };
     if recording.saved.load(Ordering::Acquire) == recording.asked {
-        let sound = Path::new(folder).join("sound.wav");
+        let sound = Path::new(folder).join(SOUND);
         exit.write(match wav(&sound, &recording.sound) {
             Ok(()) => AppExit::Success,
             Err(problem) => {
@@ -159,4 +176,15 @@ fn wav(path: &Path, samples: &[f32]) -> std::io::Result<()> {
         out.write_all(&((s.clamp(-1.0, 1.0) * 32767.0) as i16).to_le_bytes())?;
     }
     out.flush()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_ours;
+
+    #[test]
+    fn only_an_older_take_is_cleared() {
+        assert!(is_ours("0123.png") && is_ours("sound.wav"));
+        assert!(!is_ours("photo.png") && !is_ours("12345.png") && !is_ours("0123.jpg") && !is_ours("other.wav"));
+    }
 }
