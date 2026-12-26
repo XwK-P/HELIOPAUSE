@@ -504,7 +504,7 @@ A band is the uncertainty of a prediction. An Envelope is the set of conditions 
 - A band must hold the truth as often as it claims (`docs/simulation/`, foundations section 7).
 - A band is not a guarantee. In this document the worst case inside a band means its bad edge. The coverage is the same for certification, delegation, waivers and the alert: 99 percent of healthy flights, by the simulation team's choice in document 15. The player can see it.
 - Only new information narrows a band: a test in new conditions, a flight, a teardown, a probe's measurement. Repeating a test in the same conditions teaches almost nothing.
-- There is one band, with one edge. On every displayed quantity the Line draws the band that holds the whole trace on 99 percent of healthy flights. Certification, delegation, waivers and the alert on an unattended flight all read it, so the edge the player watches is the edge the rules use (simulation foundations, sections 4.4 and 7). A display may shade a narrower band inside it, where the value is most likely to be at each moment. That shading has no edge, and no rule reads it.
+- There is one band, with one edge. On every displayed quantity the Line draws the band that holds the whole trace on 99 percent of healthy flights. Certification, delegation, waivers and the alert on an unattended flight all read it, so the edge the player watches is the edge the rules use (simulation foundations, sections 4.4 and 7). A display may shade a narrower band inside it, where the value is most likely to be at each moment. That shading has no edge, and no rule reads it. The price of one wide band is that a small fault may stay inside it. The gap between the Line and the live trace still shows it (5.3).
 - A changed design starts from the bands of its nearest tested relative, widened by how far the change moved it. A small change keeps most of what was known, and a different propellant, engine cycle, material or shield type starts wide (5.6).
 - An Envelope belongs to an Article block, or to a Procedure on an Article block. It is stored in the Record, under Heritage.
 - An Envelope widens only by demonstration in a real test or flight. A veteran at a Console or in command of a Site does not widen any Envelope.
@@ -780,7 +780,7 @@ The outer system comes first, on the fission power opened in Era IV, because tha
 
 Fusion propulsion opens in this era through a Study like any other family. Tests narrow its bands but never change its label, speculative, which states real-world status.
 
-The last Call is "when will we cross". Its band is wide because the boundary moves with the Sun's activity and lies at a different distance in each direction (section 6.1). A crossing that one of your probes has already read, the Long Shot's or another's, is the evidence that narrows it.
+The last Call is "when will we cross". Its band is wide because the boundary moves with the Sun's activity and lies at a different distance in each direction (section 6.1). A crossing that one of your probes has already read, the Long Shot's or another's, is the evidence that narrows it. From a good launch window the crossing date carries a band of two to three years. Down the tail it is about twenty years either way, labeled speculative (section 14.2).
 
 *An evening in this era.* The ship has been quiet for months and the clock has been running fast. An alert stops it: the solar wind trace has stepped down at the termination shock, earlier than predicted and still inside the band. You Take the Seat. The standing orders you wrote years ago already cover the next watch, so you change nothing. You make the last Call, and Run Ahead.
 
@@ -1746,13 +1746,11 @@ Agreed with the simulation team while this document was written. The simulation 
 | A failure is named, alerted and stopped for once an instrument or a person has detected it. The stop that cannot be silenced for a crew is the onset of a storm that brings dose (sections 5.10 and 5.14). | Agreed. Simulation foundations, section 4.2. |
 | Tremor and reaction time, which the simulation fixes for each person, apply only when a crew acts on its own. They never filter the player's input (section 2.3). | Agreed. Simulation foundations, section 8. |
 | A rehearsal draws its design gap, unit differences and hidden limits from the agency's beliefs (section 5.8) | Agreed. Simulation foundations, section 7. |
+| One-sided certification and its coverage (section 5.5) | Agreed. Simulation document 15. One band for each instrument is set so that 99 percent of healthy flights stay inside it on every trace for the whole flight. It is about 30 percent wider than a band that holds 90 percent of flights, so small faults show later: in the simulation team's example a thrust loss of 3 percent leaves the band within half a second, and a loss of 2 percent does not leave it before burnout. One clean flight certifies a Procedure for a narrow range of conditions. |
+| The forecast band for the last Call (section 6.6) | Agreed. Simulation document 08, which is still under review there. In the model the heliopause near the front of the bubble, where Voyager 1 crossed, moves by about 9 AU over a solar cycle, and the forecast carries a further 3 percent of the distance, so a crossing date from a good launch window carries a band of two to three years. Down the tail nothing has been measured. The model gives 310 AU there, with one standard deviation from 266 to 376 AU, which is about twenty years either way, and it is labeled speculative. |
 | Gates 2 and 3 of the first playable slice are validated against Mercury-Redstone 3 (section 12.5) | Agreed. |
 
-Still open between the two:
-
-1. **The exact statistics behind one-sided certification.** They are drafted in simulation document 15 and not yet finished (section 5.5).
-2. **The cost of fleets.** The simulation team's estimate is about 11 seconds of one processor core for each booster-recovery job, and both tables and full runs are needed. It stays an estimate until the architecture team measures it.
-3. **The forecast band for the last Call.** How it is built from the moving boundary and from a probe's earlier reading, and where the boundary lies in directions no probe has crossed (section 6.6).
+One item is still open between the two: **the cost of fleets.** The simulation team's estimate is about 11 seconds of one processor core for each booster-recovery job, and both tables and full runs are needed. It stays an estimate until the architecture team measures it.
 
 ### 14.3 Between design and architecture
 
