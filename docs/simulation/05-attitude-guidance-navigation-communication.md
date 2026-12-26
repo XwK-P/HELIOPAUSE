@@ -9,7 +9,7 @@ This document covers how a vehicle turns, how it decides where to push, how well
 | Holding attitude under time warp | Follow every thruster pulse | A warped flight uses the same propellant as a watched one, to 0.01% in most cases and 0.2% in the worst found |
 | Warning that a rocket will shake itself apart | A panel that shows how far control strength may rise, and how far it may fall | The limits match a full simulation of an invented rocket in both directions |
 | Ascent | A fixed pitch program, then the Shuttle's guidance method | Reproduces the burn time of Apollo 11's third stage to 0.3% and of the lunar module's ascent to 0.1% |
-| Landing | Apollo's guidance equations for the Moon, a least-propellant plan for boosters and Mars | The start of Apollo 11's final approach comes within 1.6% of the flight plan. The last 500 feet begin 4% late. |
+| Landing | Apollo's guidance equations for the Moon, a least-propellant plan for boosters and Mars | The start of Apollo 11's final approach comes within 1.6% of the flight plan. The descent from there is fitted to the plan. |
 | What the crew knows | Every vehicle carries an estimate, a claimed uncertainty and the real error | Instruments can be wrong in a statistically honest way at almost no cost |
 | Radio | Signal strength from power, antennas and distance, plus light time and the Sun in the way | Pioneer 10's last telemetry, sent from 80 times Earth's distance from the Sun, just gets through, as it did |
 | Remote control | Nobody flies by hand across more than about 0.3 seconds of delay | The player writes a script or puts a crew nearby |
@@ -47,7 +47,7 @@ Vectors with subscript $B$ are in the vehicle frame, others in the body-centered
 | Task | Rate |
 |---|---|
 | Rotation, actuators, autopilot inner loop | 100 Hz |
-| Player script | 10 Hz |
+| Player script | 100 Hz for waits, limits and gates, 10 Hz for a control held from an expression |
 | Guidance, navigation filter, link budget, stability panel | 1 Hz (ascent and Apollo landing guidance 0.5 Hz) |
 | Slow navigation errors, near a body / in heliocentric cruise | once per 60 s / once per hour, on a fixed grid in simulation time |
 
@@ -64,6 +64,8 @@ $$\boldsymbol\tau_B = \sum_i\left[\mathbf M_i + (\mathbf r_i-\mathbf r_{cm})\tim
 $I$ is the inertia tensor from MASS (kg m²). $\mathbf h_{int}$ is the momentum stored in wheels and gyros relative to the vehicle. $\mathbf F_i,\mathbf M_i,\mathbf r_i$ are each FORCE packet's force, moment and point of application. The last sum is jet damping: $\dot m_j$ is the mass flow of engine $j$ (kg/s, positive out) and $\mathbf l_j$ runs from the center of mass to its exit. There is no $\dot I$ term, because $I$ is applied to a conserved momentum.
 
 Integrate $q$ and $\mathbf H$ together with fourth-order Runge–Kutta, then divide $q$ by its length. Use $n=\lceil|\boldsymbol\omega_B|h/0.1\rceil$ equal substeps, at most 20. That covers 200 rad/s, where any vehicle has already come apart.
+
+**Slosh.** While propellant sloshes, the pitch and yaw motion and the slosh masses are solved together by the coupled equations of [STR-M9](03-structures-and-mass.md#str-m9-slosh), with outside forces held constant over the step. $I$ and $\mathbf H$ then leave the slosh masses out, and the pitch and yaw parts of $\boldsymbol\tau_B$ are $I$ times the mean angular acceleration that STR-M9 returns. A slosh force from the previous step is never applied as a torque, because that would feed energy into the wave.
 
 Two events need rules:
 
@@ -99,7 +101,7 @@ Explorer 1 spun at 11 revolutions per second with an inertia ratio of about 75 [
 
 F2, Established unless marked.
 
-**Thrusters.** Document 02 supplies force, mass flow, valve delays and the lower specific impulse of short pulses ([PRP-M16](02-propulsion.md#prp-m16-small-thrusters)). The minimum on-time $t_{min}$ is a property of each jet (14 ms by default, unconfirmed). This document chooses which jets fire. At design time, and again when a jet fails or the center of mass moves more than 2% of the smallest jet arm, solve twelve small linear programs, one for each positive and negative unit force and torque:
+**Thrusters.** Document 02 supplies force, mass flow, valve delays, the minimum on-time $t_{min}$ of each jet (10 to 40 ms) and the lower specific impulse of short pulses ([PRP-M16](02-propulsion.md#prp-m16-small-thrusters)). This document chooses which jets fire. At design time, and again when a jet fails or the center of mass moves more than 2% of the smallest jet arm, solve twelve small linear programs, one for each positive and negative unit force and torque:
 
 $$\min_{u\ge0}\sum_j\dot m_ju_j\quad\text{subject to}\quad Bu=\mathbf e_k$$
 
@@ -167,7 +169,7 @@ $$\dot m=\frac{F t_{min}\,\Delta\omega\,x(1-x)}{\theta_{db}I_{pulse}g_0}$$
 
 $I_{pulse}$ is the short-pulse specific impulse of PRP-M16. With a steady disturbance above $I\Delta\omega^2/4\theta_{db}$ the pulses all come from one side, and the rate is $\tau_d/(LI_{pulse}g_0)$ whatever the deadband.
 
-Take 40,000 kg m², a pair of 445 N jets at 1.7 m, 14 ms pulses, a 0.5° deadband and 280 s, of which a 14 ms pulse delivers 195 s. The hold costs at most 8.5 kg per day with no disturbance (at $x$ = ½) and 13.3 kg per day against 0.5 N m. The first number falls with a wider deadband and the second doesn't. Just below the changeover at 0.32 N m the two sides fight each other: 0.3 N m costs 21 kg per day and 0.35 N m only 9.3.
+Take 40,000 kg m², a pair of 445 N jets at 1.7 m, 14 ms pulses (quicker than document 02's default of 20 ms), a 0.5° deadband and 280 s, of which a 14 ms pulse delivers 195 s. The hold costs at most 8.5 kg per day with no disturbance (at $x$ = ½) and 13.3 kg per day against 0.5 N m. The first number falls with a wider deadband and the second doesn't. Just below the changeover at 0.32 N m the two sides fight each other: 0.3 N m costs 21 kg per day and 0.35 N m only 9.3.
 
 ### 3.7 GNC-M6 Stability margins
 
@@ -177,7 +179,7 @@ $$I\ddot\theta=M_\alpha\theta+\sum_s\left[(l_sk_s+m_sg_a)z_s+l_sc_s\dot z_s\righ
 
 $$\ddot z_s+2\zeta_s\omega_s\dot z_s+\omega_s^2z_s=-(a_y+l_s\ddot\theta),\qquad \ddot\eta_b+2\zeta_b\omega_b\dot\eta_b+\omega_b^2\eta_b=-\frac{T\,\varphi_b(x_g)}{M_b}\delta$$
 
-$M_\alpha$ is the aerodynamic moment slope (N m/rad, positive is unstable), summed from the normal-force slopes of the 24 body segments in 04's FORCE packet times their distances from the center of mass. $T$ is the gimbaled thrust, $l_g$ the distance from gimbal to center of mass, $g_a$ the axial acceleration, $M$ the mass without slosh masses. A slosh mode has mass $m_s$, position $l_s$ forward of the center of mass, frequency $\omega_s$, $k_s=m_s\omega_s^2$ and $c_s=2\zeta_s\omega_sm_s$. The term $m_sg_az_s$ is the moment of the shifted slosh weight. A bending mode has frequency $\omega_b$, damping $\zeta_b$, generalized mass $M_b$ (1 in 03's scaling) and mode shape $\varphi_b$, positive toward $+a_y$. The rate gyro at $x_{gy}$ sees $\dot\theta+\varphi_b'(x_{gy})\dot\eta_b$, and likewise for angle.
+$M_\alpha$ is the aerodynamic moment slope (N m/rad, positive is unstable), summed from the normal-force slopes of the 24 body segments in 04's FORCE packet times their distances from the center of mass. $T$ is the gimbaled thrust, $l_g$ the distance from gimbal to center of mass, $g_a$ the axial acceleration, $M$ the mass. As in STR-M9, $I$ and $M$ leave out the slosh masses and the slosh is solved together with the vehicle. A slosh mode has mass $m_s$, position $l_s$ forward of the center of mass, frequency $\omega_s$, $k_s=m_s\omega_s^2$ and $c_s=2\zeta_s\omega_sm_s$. The term $m_sg_az_s$ is the moment of the shifted slosh weight. A bending mode has frequency $\omega_b$, damping $\zeta_b$ (0.004, 0.005 and 0.006 for the first three modes, from [STR-M8](03-structures-and-mass.md#str-m8-bending-and-axial-modes)), generalized mass $M_b$ (1 in 03's scaling) and mode shape $\varphi_b$, positive toward $+a_y$. The rate gyro at $x_{gy}$ sees $\dot\theta+\varphi_b'(x_{gy})\dot\eta_b$, and likewise for angle.
 
 The loop is $L(j\omega)=e^{-j\omega T_d}F(j\omega)\,[K_pC_\theta+K_dC_{\dot\theta}]\,(j\omega E-A)^{-1}\mathbf b$, with these parts:
 
@@ -187,7 +189,7 @@ The loop is $L(j\omega)=e^{-j\omega T_d}F(j\omega)\,[K_pC_\theta+K_dC_{\dot\thet
 | $T_d$ | 30 ms: two ticks of delay plus half a tick for each of two sample-and-holds |
 | Filter $F$ | Second-order low-pass, damping 0.7, at 0.6 times the lowest bending frequency (Tuned; the player can change it) |
 
-Evaluate $L$ at zero frequency, at 400 logarithmically spaced frequencies from 0.02 to 12 Hz, and at $\omega_k(1+p\,\zeta_k)$ for $p$ from −4 to 4 around each bending and slosh mode $k$. Without the extra points the grid reads the example's bending peak as 4.5 dB when it is 8.0. Refine each crossing with 40 bisections, then report four things:
+Evaluate $L$ at zero frequency, at 400 logarithmically spaced frequencies from 0.02 to 12 Hz, and at $\omega_k(1+p\,\zeta_k)$ for $p$ from −4 to 4 around each bending and slosh mode $k$. Without the extra points the grid reads the example's bending peak as 5.9 dB when it is 11.5. Refine each crossing with 40 bisections, then report four things:
 
 - **Whether the loop is stable.** By Nyquist's criterion it is when the phase of $1+L$, followed from zero frequency upward, turns by $+180°$ for each unstable root of $A$. A rocket with positive $M_\alpha$ has one.
 - **Room to raise the gain**: the smallest $-20\log_{10}|L|$ among points of 180° phase with $|L|<1$.
@@ -213,7 +215,7 @@ F2 for the response, Tuned for the rating.
 
 Stick deflection $s$ from −1 to 1 has a 10% dead zone and the shaping $\omega=\omega_{max}(s+s|s|)/2$. The game rates each hand-flown task. The rating starts from task error: 2 if the desired limits were met, 5 if only the adequate limits, 8 if neither, 10 if control was lost. It adds 1 if the stick was moving more than 40% of the time and takes off 1 if less than 10%. The thresholds are Tuned. The scale is Cooper and Harper's [5]: 1 to 3 satisfactory, 4 to 6 needs improvement, 7 to 9 major deficiencies.
 
-**Crew.** The performance factor in the CREW packet acts on what a person does by hand and on supervising an autopilot: choosing a mode, typing a target or accepting a landing site takes longer. Wrong entries follow from the error count of [FLR-M12](10-failures-and-reliability.md#flr-m12-sensors-software-and-people), not from a draw in flight. An autopilot doesn't fly worse because the crew is tired, and nothing is ever added to the player's own stick.
+**Crew.** Tremor, reaction time and the performance factor in the CREW packet apply only when a crew member acts alone, flying a task that the player has handed over or supervising an autopilot. Choosing a mode, typing a target or accepting a landing site then takes longer. Wrong entries follow from the error count of [FLR-M12](10-failures-and-reliability.md#flr-m12-sensors-software-and-people), not from a draw in flight. An autopilot doesn't fly worse because the crew is tired. None of this filters the player's own input, even when the player flies from a crew member's seat.
 
 Docking uses the international standard's contact limits [6]: 0.05 to 0.10 m/s closing, 0.04 m/s sideways, 0.10 m offset, 4° of misalignment and 0.20°/s. Document 09 owns what happens outside them.
 
@@ -301,10 +303,12 @@ The descent engine can't run between 65% and 93% [4], so P63's full-thrust phase
 | Handover velocity [4], m/s | −44 | 129 |
 | Handover acceleration, from 57% thrust at 60° from vertical [4], m/s² | −0.094 | −2.65 |
 | Approach target position and velocity [4] | 30 m, −1 m/s | −11 m, 0 |
-| Approach target acceleration (Tuned), m/s² | 0.08 | −0.156 |
-| Downrange jerk, braking and approach (Tuned), m/s³ | | −0.005 and 0.0036 |
+| Approach target acceleration (fitted), m/s² | −0.02 | −0.25 |
+| Downrange jerk, braking (Tuned) and approach (fitted), m/s³ | | −0.005 and 0 |
 
-With the Tuned approach values the lander reaches 512 ft 26 s later than the flight plan and then descends 23 s faster. The braking jerk moves altitude at 4:18 by about 1,900 ft per 0.005 m/s³ but changes speed there and the time of high gate by less than 0.2%.
+Full thrust is 92.7% of rated [4] and specific impulse is 303 s. In flight, Apollo 10's engine gave 93.7% and 304.0 s [41] and Apollo 16's 93.7% and 306.9 s [42], and Apollo 14's gave 301.1 s [43].
+
+The approach values are fitted to Apollo 11's plan, which takes 100 s from high gate to 512 ft, arrives there at 55 ft/s forward and 16 ft/s down, and touches down 108 s later [20]. The model takes 99 s, arrives at 54 and 16 ft/s, and touches down 101 s later. At 512 ft it is 750 ft short of the site, where the plan has about 2,000 ft [19]. The braking jerk moves altitude at 4:18 by about 1,900 ft per 0.005 m/s³ but changes speed there and the time of high gate by less than 0.2%.
 
 ### 3.12 GNC-M11 Fuel-optimal powered descent
 
@@ -328,7 +332,7 @@ $m_{land}$ is the planned landing mass, and 1.3 and 1 m/s² are Tuned. An engine
 
 The gate height is a setting of the vehicle's landing program: 50 m to save propellant, or 100 m for a gentler end, which is the default for boosters. In the example below the gentle setting takes 7.3 s from 50 m/s to touchdown against 5.8 s, and costs 135 kg more propellant. Webcasts of real boosters show 6.6 to 7.4 s ([booster recovery](missions/booster-recovery.md)).
 
-**Backup law (F1).** A simpler landing program can use this as its only law. Which law a vehicle carries is part of its design and never depends on whether anyone is watching. Once a second, integrate a burn against the velocity at 85% of full thrust, with drag, in 0.25 s midpoint steps (at most 120), until the speed is $v_f$. The height there, less $h_f$, is the spare height. Dropping toward zero, it gives the ignition time by a straight line through the last two values. Ignition is a time-tagged command, early by the engine's start delay from 02, because 10 ms of error matters. After ignition, two secant steps on the throttle twice a second keep the predicted height on $h_f$, and the final phase takes over at the gate. The P64 equations close the horizontal position.
+**Backup law (F1).** A simpler landing program can use this as its only law. Which law a vehicle carries is part of its design and never depends on whether anyone is watching. Once a second, integrate a burn against the velocity at 85% of full thrust, with drag, in 0.25 s midpoint steps (at most 120), until the speed is $v_f$. The height there, less $h_f$, is the spare height. Dropping toward zero, it gives the ignition time by a straight line through the last two values. Ignition is a time-tagged command, early by the engine's own start time from [PRP-M7](02-propulsion.md#prp-m7-start-throttle-and-shutdown), because 10 ms of error matters. After ignition, two secant steps on the throttle twice a second keep the predicted height on $h_f$, and the final phase takes over at the gate. The P64 equations close the horizontal position.
 
 Drag has to be in the prediction. An invented 28 t booster falling at 650 m/s from 15 km lights at 1.27 km with it and at 2.13 km without it, which costs 430 kg more propellant (50 m gate). With the engine 3% weak, the air 10% thin or ignition up to 1 s late, it still touches down at 1.2 to 1.6 m/s. Most drag vanishes when an engine fires into the wind, so the prediction uses the table in [AER-M11](04-aerodynamics-atmospheres-entry.md#aer-m11-engine-plumes-and-the-vehicles-own-flow).
 
@@ -348,7 +352,7 @@ F2, Established in form [11]. A capsule or lifting body at fixed trim controls r
 
 Below 900 m/s, freeze $\sigma_0$. The bank rate limit is 20°/s. With perfect navigation, errors of 20% in density, 0.2° in entry angle and 10% in lift leave a Mars Science Laboratory class capsule within 1.2 km of its parachute point. A fixed bank profile misses by up to 19 km.
 
-**Limit: direct entries only.** The law covers any entry in which the vehicle stays in air dense enough to steer, meaning that after the first dip drag stays above 0.5 m/s². Apollo 11's return from the Moon, 1,497 nautical miles from entry to splashdown, was of that kind. In a skip the vehicle leaves the atmosphere and enters again, and document 04 finds that one degree of bank then moves the landing by 1,680 km. The law hasn't been tested there. Until it passes [GNC-V32](#8-validation), the entry planner refuses a target that needs a skip. It shows the landing zone that a direct entry can reach, and the return dates that bring the wanted site inside it.
+**Limit: direct entries only.** The law covers any entry in which the vehicle stays in air dense enough to steer, meaning that after the first dip drag stays above 0.5 m/s². Apollo 11's return from the Moon, 1,497 nautical miles from entry to splashdown, was of that kind. In a skip the vehicle leaves the atmosphere and enters again, and [document 04](04-aerodynamics-atmospheres-entry.md) finds on the Artemis I skip that one degree of constant bank then moves the landing by 1,370 km, and one second of delay in the first bank command by 1,690 km. The law hasn't been tested there. Until it passes [GNC-V32](#8-validation), the entry planner refuses a target that needs a skip. It shows the landing zone that a direct entry can reach, and the return dates that bring the wanted site inside it.
 
 ### 3.14 GNC-M13 Rendezvous and proximity operations
 
@@ -422,17 +426,27 @@ A target has its own map error, shared by every vehicle. The estimate in the BEL
 
 F1, Established. Received power in dBm:
 
-$$P_r=P_t+G_t+G_r-20\log_{10}\frac{4\pi\rho f}{c}-L_{point}-L_{atm}-L_{plasma}-L_{misc}$$
+$$P_r=P_t+G_t+G_r-20\log_{10}\frac{4\pi\rho f}{c}-L_{point}-L_{atm}-L_{plasma}-L_{Sun}-L_{misc}$$
 
 $P_t$ is transmitter power after circuit losses, $\rho$ distance (m), $f$ frequency (Hz). An antenna of diameter $D$ and efficiency $\eta$ (default 0.6) has gain $10\log_{10}[\eta(\pi Df/c)^2]$ and beamwidth $\theta_3=70c/(fD)$ degrees. Pointing error $\epsilon$, from the attitude and ephemeris errors, costs the spacecraft's antenna $L_{point}=12(\epsilon/\theta_3)^2$ dB, capped at 40 dB. $L_{misc}$ = 0.3 dB covers polarization and the ground station's pointing [15]. $L_{atm}$ is 0.05 dB at S and X band [27] and 0.4 dB at Ka band (unconfirmed), divided by the sine of elevation. $L_{plasma}$ comes from [AER-M18](04-aerodynamics-atmospheres-entry.md#aer-m18-plasma-and-radio-blackout).
 
 **Solar flares** block low frequencies on the sunlit side of Earth. A signal that crosses the lower ionosphere there is lost when its frequency is below $10\log_{10}F+65$ MHz, with $F$ the flare's X-ray flux in W/m² from [08](08-space-weather-and-radiation.md). That is 15 to 35 MHz for strong flares, so it cuts short-wave radio and leaves S band alone.
 
-Noise density is $N_0=10\log_{10}(kT_{sys})+30$ dBm/Hz. The data rate is the largest step $R$ on the radio's ladder for which
+**Passing near the Sun**, a signal flickers. ENV gives the scintillation index $m$ for the path and frequency ([SWX-M4](08-space-weather-and-radiation.md#swx-m4-solar-wind-and-its-magnetic-field)), and the loss is $L_{Sun}=7.1m+5.8m^2$ dB. That is how far below its mean the signal falls for 5% of the time (Tuned) if its power follows a gamma distribution. With the Sun at average activity, X band loses 3 dB at 2° from the Sun and 12.5 dB at 1°. S band loses 12.9 dB, the most this rule gives, out to about 3°. Ka band loses 1.2 dB at 1°.
+
+Noise density is $N_0=10\log_{10}(kT_{sys})+30$ dBm/Hz. The data rate is the largest step $R$ on the radio's ladder of rates for which
 
 $$P_r-N_0-10\log_{10}R-L_{sys}\ \ge\ (E_b/N_0)_{req}+M$$
 
-$L_{sys}$ is 2 dB for receiver loss and carrier power together. $R$ also stays below the allocated bandwidth times the code rate. $M$ is the margin held in reserve: 2 dB by default, and 0 for telemetry at 40 bit/s or less (Tuned). It only sets the rate that the radio picks. The link itself drops at $M$ = 0.
+$L_{sys}=1.54-10\log_{10}(1-\kappa)$ dB covers receiver loss and the share $\kappa$ of the power that stays in the carrier, 2 dB in all for the default $\kappa$ = 0.1. $R$ also stays below the allocated bandwidth times the code rate. $M$ is the margin held in reserve: 2 dB by default, and 0 for telemetry at 40 bit/s or less (Tuned). It only sets the rate that the radio picks. The link itself drops at $M$ = 0 on the lowest step.
+
+The ladder is a design input and can't change after launch. Pioneer 10's doubles from 16 to 2,048 bit/s [39]. Voyager's runs from 10 to 2,560 bit/s for cruise and from 7,200 to 115,200 for pictures [15]. A new radio starts with Pioneer's.
+
+**Carrier lock.** A receiver must also hold the carrier, or there is no data, Doppler or range at any rate:
+
+$$P_r+10\log_{10}\kappa-N_0-10\log_{10}B_L\ \ge\ 10\ \mathrm{dB}$$
+
+$B_L$ is the narrowest tracking loop of the receiver, one-sided: 0.2 Hz at stations with digital receivers [40], from about 1995, then going back 0.5 Hz to about 1975 and 6 Hz before that (dates and older values unconfirmed). It is 10 Hz on vehicles (unconfirmed). The 10 dB is customary (unconfirmed). The default $\kappa$ is fitted to Pioneer 10, whose published −178 dBm [38] is 10 dB below the total power in this model. With a 3 dB coding threshold, lock is what limits a link below 6 bit/s with the 0.2 Hz loop, 16 bit/s with 0.5 Hz and 190 bit/s with 6 Hz. $\kappa$ is also a design input: a radio meant for 2 bit/s does best with a quarter of its power in the carrier.
 
 | Coding | $(E_b/N_0)_{req}$, dB |
 |---|---|
@@ -454,7 +468,7 @@ Service dates other than the 70 m's are from memory (unconfirmed). Noise is for 
 
 **Laser links** (F1, Tuned). The peak rate is $R=8.3\ \mathrm{Mbit/s}\,(390\ \mathrm{Gm}/\rho)^2$, up to 267 Mbit/s, for the terminal flown on Psyche into a 5 m telescope [16]. It scales with transmitter power and with both aperture areas. The same law gives 24.7 Mbit/s at 226 Gm, where 25 was flown [17]. The sustained rate was 6.25 Mbit/s at 390 Gm, so plan on 75% of peak. Cloud over the station, from 04's cloud field, blocks the link. Pointing error above 5 µrad breaks it (Tuned).
 
-**What the model gives.** Pioneer 10 radiated 70 dBm toward Earth, and its last telemetry came from 80 au on 27 April 2002 [28]. At 16 bit/s into a 70 m antenna the model leaves 0.2 dB there and runs out at 82 au. With 2 dB held back it would lose the probe at 65 au, so slow links hold back nothing. Voyager 2's radio at the heliopause crossing, 121.6 au out, has 5.9 dB in hand at 160 bit/s into a 70 m antenna and exactly 0.0 into a 34 m one.
+**What the model gives.** Pioneer 10 radiated 70 dBm toward Earth, and its last telemetry came from 80 au on 27 April 2002 [28]. At 16 bit/s into a 70 m antenna the model leaves 0.2 dB there and runs out at 82 au. With 2 dB held back it would lose the probe at 65 au, so slow links hold back nothing. However low its data rate, the same radio loses a 0.2 Hz loop's lock beyond 130 au into a 70 m antenna, 104 au into a 64 m one at 20 K and 48 au into a 26 m one. Voyager 2's radio at the heliopause crossing, 121.6 au out, has 5.9 dB in hand at 160 bit/s into a 70 m antenna and exactly 0.0 into a 34 m one.
 
 ### 3.18 GNC-M17 Visibility and light time
 
@@ -462,15 +476,15 @@ F1, Established. A link needs all of these: the station's elevation is at least 
 
 | Band | Commands stop within | Telemetry |
 |---|---|---|
-| S and X | 2° | A quarter of the rate within 2°, a tenth within 1° |
-| Ka | 1° | A quarter of the rate within 1°, a tenth within 0.5° |
+| S and X | 2° | Goes on, less $L_{Sun}$ |
+| Ka | 1° | Goes on, less $L_{Sun}$ |
 | Laser, any direction | 3° | None within 3°, since the receiver can't look near the Sun |
 
-The 2° for commands is JPL's figure from 2013 [33], and it gives the right number of days without commands in 2013, 2017 and 2019. The other values are Tuned. X-band telemetry never stops altogether, because Odyssey kept transmitting in 2013 with Mars 0.4° from the Sun [33].
+The 2° for commands is JPL's figure from 2013 [33], and it gives the right number of days without commands in 2013, 2017 and 2019. The other values are Tuned. Radio telemetry has no such limit, because Odyssey kept transmitting in 2013 with Mars 0.4° from the Sun [33].
 
 The three Deep Space Network sites are Goldstone, Canberra and Madrid, about 120° of longitude apart. A 400 km orbit passes over a station for at most 6.2 minutes. In a 100 km lunar orbit a vehicle is out of Earth's sight for up to 46 minutes of every 118. Relays are ordinary vehicles with two links. The path rate is the lowest on the chain, and a relay with storage can hold data between links.
 
-**Stored data.** Each vehicle keeps four queues, sent in this order: events and alarms, housekeeping and navigation, the channels the player marked, and science. Samples join a queue at the end of a 1 s frame. A channel's delay is the wait in its queue plus light time. When a vehicle is lost, the current frame and everything still queued are lost with it unless the recorder is recovered. Everything already sent still arrives. The LINK packet reports each channel's delay to document 15.
+**Stored data.** Each vehicle keeps four queues, sent in this order: events and alarms, housekeeping and navigation, the channels the player marked, and science. Samples join a queue at the end of a 1 s frame. A channel's delay is the wait in its queue plus light time. When a vehicle is lost, the current frame and everything still queued are lost with it unless the recorder is recovered. Everything already sent still arrives. The LINK packet reports each channel's delay to document 15. An alert about an uncrewed vehicle comes when the signal reaches the console that commands it.
 
 Light time solves $t_r-t_e=|\mathbf r_{rx}(t_r)-\mathbf r_{tx}(t_e)|/c$ by five fixed-point passes, or 12 above 0.01 $c$. Above that speed [12](12-advanced-propulsion-and-deep-space.md) supplies the clock rate, and the frequency shift follows from it.
 
@@ -482,14 +496,14 @@ Light time solves $t_r-t_e=|\mathbf r_{rx}(t_r)-\mathbf r_{tx}(t_e)|/c$ by five 
 | Neptune, 30 au | 4.2 h |
 | Heliopause crossing, 121.6 au | 16.9 h |
 
-| Round trip | What works (Tuned) |
+| Round trip between vehicle and console | What works (Tuned) |
 |---|---|
 | Under 0.3 s | Direct hand-flying |
-| 0.3 to 3 s | Move and wait. Drive a rover slowly, or supervise an autopilot landing on the Moon. |
-| 3 s to 2 min | Approve or abort at planned hold points |
+| 0.3 to about 3 s | Move and wait. Drive a rover slowly, or supervise an autopilot landing on the Moon. |
+| About 3 s to 2 min | Approve or abort at planned hold points |
 | Longer | Scripts and time-tagged commands only |
 
-The game doesn't forbid hand-flying across a delay. It delays the picture and the stick.
+The delay is always the one between the vehicle and the console in use, which may be a crew's console in a ship or base nearby. Remote control of any kind needs a working link. The game doesn't forbid hand-flying across a delay. It delays the picture and the stick.
 
 ### 3.19 GNC-M18 Commands and player scripts
 
@@ -501,17 +515,17 @@ A script runs on an onboard computer, loaded over the link at the uplink rate, o
 | Commands | Attitude or rate, throttle, translation, gimbal mode, valves, switches, staging, autopilot targets, antenna pointing | The same, arriving one light time later |
 | When no link | Keeps running | Keeps sending, unheard |
 
-Scripts run at 10 Hz. Inputs are latched at a tick, and commands act 10 ms after the end of that 100 ms cycle. Each cycle has a fixed budget of operations. A script that overruns resumes next cycle, and the vehicle carries on with the last command. That is enough for guidance but not for an unstable rocket's inner loop, which stays with GNC-M5. A time-tagged command runs at its exact time to 1 µs. Scripts can wait for a time or a condition. A waiting script doesn't hold the vehicle in Live, because the condition becomes an event.
+Waits, limits and gates are checked on the 10 ms grid, so an engine limit written in a script acts within 10 ms. A control held from an expression is updated at 10 Hz. That is enough for guidance but not for an unstable rocket's inner loop, which stays with GNC-M5. Each script may use 2,000 units per 10 ms step, where a unit is one simple instruction. A script that needs more resumes in the next step, and the vehicle carries on with the last command. A time-tagged command runs at its exact time to 1 µs. A waiting script doesn't hold the vehicle in Live, because the condition becomes an event. How a script executes beyond these rules belongs to the technical document on Procedures, the game's name for player scripts.
 
 Every value a script reads carries a unit, a valid range and the time it was measured. The simulation adds nothing to what then goes wrong:
 
 | Case | What happens |
 |---|---|
 | Old value | The script gets it with its age, flagged if older than the limit set for that input (2 s by default, Tuned). Checking the flag is up to the script. |
-| Division by zero, not a number, or a number outside the declared range | The script stops, on every computer running the same version. The vehicle keeps the last commands, so a burning engine keeps burning, until the crew, the ground or different backup software takes over. |
-| The two ends of an interface declare different units | The number crosses unchanged and is wrong by the real factor, such as 4.448. The interface list shows both units to a player who looks. |
+| Division by zero, not a number, a number outside the declared range, or a missing channel | The run ends, on every computer running the same version, and the player is alerted. The script's abort block runs if it has one. Otherwise the vehicle keeps the last commands, so a burning engine keeps burning, until the crew, the ground or different backup software takes over. |
+| Two machines that meet at an interface declare different units. Inside a script this can't happen, because units are checked as it is typed. | The number crosses unchanged and is wrong by the real factor, such as 4.448. The interface list shows both units to a player who looks. |
 
-Scripts can't read truth, another vehicle's state without a link or tracking, or a hidden fault. In a campaign started with navigation errors off, which is a campaign rule and not an assist, the estimate equals truth and the uncertainty is zero. The scripting language is the architecture team's choice.
+Scripts can't read truth, another vehicle's state without a link or tracking, or a hidden fault. While the campaign rule "navigation errors" is off, the estimate equals truth and the uncertainty is zero. While the rule "hardware surprises" is off, jets, wheels and gyros of one type are all alike and have no hidden flaws. Either rule can change at any time and applies from that moment.
 
 ## 4. Behavior under time warp
 
@@ -521,7 +535,7 @@ Scripts can't read truth, another vehicle's state without a link or tracking, or
 | Coast | Declared modes, GNC-M8 | 60 s grid near a body, hourly in cruise | Contact windows and rate changes found as events. Data moved is rate times time. |
 | Campaign | Momentum ledger per orbit | Hourly grid in cruise and on orbits longer than 6 hours. On averaged orbits, the steady-state $P$ of the tracking plan. | Average data per day per link |
 
-Delegated flight jobs run every model here as Live does.
+Delegated flight jobs run every model here as Live does. A flight advanced from a certified table runs none of them, and its jet and wheel use comes from the table. If the player opens it, its full job is run ([foundations, section 4.4](00-foundations.md#44-delegated-flights)). Taking over an uncrewed flight needs a working link and is limited by the round trip, as in [section 3.18](#318-gnc-m17-visibility-and-light-time).
 
 **Entering Coast** is allowed when the rate is within 0.01°/s of the declared mode's, all thruster commands are finished, and slosh and bending have settled or been captured by 03's rule. The residual $\mathbf H-\mathbf H_{mode}$ goes into the wheels if they have room. Without wheels it becomes the starting state of the deadband cycle.
 
@@ -535,7 +549,7 @@ Delegated flight jobs run every model here as Live does.
 
 | Packet | Read | Written |
 |---|---|---|
-| ENV | Gravity gradient, Sun direction, magnetic field, activity indices, air data, dust optical depth, blackout loss | |
+| ENV | Gravity gradient, Sun direction, magnetic field, activity indices, flare X-ray flux, scintillation index, air data, dust optical depth, blackout loss | |
 | MASS | Everything | |
 | FORCE | All sources, for torque; normal-force slope by segment, for the stability panel | Thruster on-times (02 returns the force) |
 | LOAD | Limits on body rate and on dynamic pressure times angle of attack | |
@@ -546,10 +560,8 @@ Delegated flight jobs run every model here as Live does.
 | HEALTH | True copy: jet, wheel, sensor, antenna and computer faults. Diagnosed copy: what autopilots and scripts are told. | Use counters for [section 7](#7-limits-handed-to-the-failure-model) |
 | BELIEF | Engine thrust and specific impulse assumed by guidance, map error of a site | |
 | COMMAND | Pilot, script, ground | Autopilot and guidance commands |
-| **NAV** (proposed) | | Estimated state, its covariance diagonal, time of last fix, sensor status |
-| **LINK** (proposed) | | Per link: up or down, rate, margin, light time, next window, data in each queue |
-
-The last two are not in the foundations' packet list ([GNC-Q1](#10-questions-for-other-teams)).
+| **NAV** | | Estimated position, velocity and attitude, their covariance, time of the last fix, status of each sensor |
+| **LINK** | | Per link: data rate (zero when down), margin, light time, next contact window, data waiting in each queue |
 
 ## 6. Computing cost
 
@@ -568,6 +580,7 @@ The last two are not in the foundations' packet list ([GNC-Q1](#10-questions-for
 | M12 entry | 5 | 100,000 per cycle | 1 s |
 | M14, M15 navigation | 135 | 20,000 plus 700 per measurement | 1 s |
 | M16, M17 link | 10 per link | 300 per link | 1 s |
+| M18 scripts | The script's own variables | Up to 2,000 units per script | 10 ms |
 
 A vehicle in Live costs about 0.15 million operations per second for rotation and control, 0.03 for navigation, 1.4 for the stability panel if it is open and an estimated 8 while it runs convex landing guidance. Spread over 50 ticks, one convex solve adds 80,000 operations to a 10 ms step. A vehicle in Coast carries about 160 values and costs under 1,000 operations per simulated minute plus its thruster pulses. Its navigation drops to six states (position and velocity) with fixed attitude error.
 
@@ -591,7 +604,7 @@ Everything here uses fixed iteration counts. The functions needed from the share
 
 ## 8. Validation
 
-The script is [checks/check_05_gnc.py](checks/check_05_gnc.py). It also reproduces the worked examples in section 3 and holds the inputs of the vehicles we invented for them. It makes 47 comparisons in about 30 seconds: 35 pass, 6 miss and 6 are fits, meaning that an input or a limit was chosen after seeing the answer.
+The script is [checks/check_05_gnc.py](checks/check_05_gnc.py). It also reproduces the worked examples in section 3 and holds the inputs of the vehicles we invented for them. It makes 48 comparisons in about 30 seconds: 35 pass, 5 miss and 8 are fits, meaning that an input or a limit was chosen after seeing the answer.
 
 ### Checked and fitted
 
@@ -607,7 +620,7 @@ The script is [checks/check_05_gnc.py](checks/check_05_gnc.py). It also reproduc
 | GNC-V5c | 100 Hz jet law over 10 days, no disturbance | 8.5169 kg/day | 8.5167 kg/day, Coast pulse map, 0.1% | Pass |
 | GNC-V5d | The same against 0.5 N m | 13.265 kg/day | 13.265 kg/day, Coast pulse map, 0.1% | Pass |
 | GNC-V5e | Worst difference over eight disturbances from 0.02 to 3 N m | 0.18% | 0.1% | **Miss** |
-| GNC-V6a | Gain rise that makes the sampled loop diverge | 7.375 dB | 7.373 dB, the panel's margin, 0.3 dB | Pass |
+| GNC-V6a | Gain rise that makes the sampled loop diverge | 7.376 dB | 7.373 dB, the panel's margin, 0.3 dB | Pass |
 | GNC-V6b | Gain cut that makes it diverge | 17.89 dB | 17.89 dB, the panel's margin, 0.3 dB | Pass |
 | GNC-V6c | Panel's stable or unstable verdict at 40 gains | 0 wrong | 0 wrong | Pass |
 | GNC-V7a | PEG thrust integrals, three phases | Worst error 1.7 × 10⁻¹⁰ | Numerical quadrature, 10⁻⁶ | Pass |
@@ -620,10 +633,10 @@ The script is [checks/check_05_gnc.py](checks/check_05_gnc.py). It also reproduc
 | GNC-V9b | Speed then | 422.5 m/s | 443.8 m/s [20], 1% | **Miss**, 4.8% |
 | GNC-V9c | Speed at 4:18 | 945.2 m/s | 934.2 m/s [20], 1% | **Miss**, 1.2% |
 | GNC-V9d | Time of high gate | 514 s | 506 s [20], 2% | Pass, 1.6% |
-| GNC-V9e | Time of low gate, 512 ft | 632.5 s | 606 s [20], 2% | **Miss**, 4.4% |
+| GNC-V9e | Time of low gate, 512 ft | 613.1 s | 606 s [20], 2% | Fit, 1.2% |
 | GNC-V9f | Worst altitude at five plan marks | 16% high | Plan [20], 5% | Fit, outside |
-| GNC-V9g | Time of touchdown | 717.7 s | 714 s [20], 2% | Fit, 0.5% |
-| GNC-V9h | Velocity change to touchdown | 2,064.9 m/s | 2,080.9 m/s [20], 1% | Fit, 0.8% |
+| GNC-V9g | Time of touchdown | 714.2 s | 714 s [20], 2% | Fit, 0.03% |
+| GNC-V9h | Velocity change to touchdown | 2,059.5 m/s | 2,080.9 m/s [20], 1% | Fit, outside, 1.03% |
 | GNC-V10a | Mars landing, best flight time | 77.2 s | 78.4 s [23], 5% | Pass, 1.6% |
 | GNC-V10b | Closed loop, engines 3% weak | 4 mm, 1.1 m/s | Own limits, 1 m and 1.5 m/s | Pass, pass |
 | GNC-V11 | Entry guidance, worst of seven cases | 1.13 km | Own limit, 2 km | Pass |
@@ -637,6 +650,7 @@ The script is [checks/check_05_gnc.py](checks/check_05_gnc.py). It also reproduc
 | GNC-V16b | Pioneer 10's last telemetry, margin | 0.2 dB | At least 0 [28] | Pass |
 | GNC-V16c | Voyager at Jupiter, 115.2 kbit/s to a 64 m antenna, margin | 3.9 dB | At least 0 [34] | Pass |
 | GNC-V16d | New Horizons rate at 50 au, 2 dB reserve | 930 bit/s | Above 700 bit/s [35] | Pass |
+| GNC-V16e | Pioneer 10's carrier then, above the lock floor | 4.2 dB | At least 0. "Only a few dB" [38]. | Fit |
 | GNC-V17 | Laser link at 226 million km | 24.7 Mbit/s | 25 Mbit/s [17], 5% | Pass, 1.1% |
 | GNC-V18 | Station pitch angle with no net torque | 7.71° | 7.5° [21], 5% | Pass, 2.8% |
 | GNC-V19a | Backup landing law, worst of five cases | 1.6 m/s | Own limit, 2 m/s | Pass |
@@ -647,7 +661,7 @@ The script is [checks/check_05_gnc.py](checks/check_05_gnc.py). It also reproduc
 | Case | What | Reference and tolerance | Venue |
 |---|---|---|---|
 | GNC-V20 | Explorer 1 with flexible antennas | 60° cone within one orbit [1], from a first cone of 0.1 to 5° | Component test |
-| GNC-V21 | Apollo 11 landing as flown, with the crew's long hover | Mass at landing 16,153 lb [22], within 2% of the propellant load | Headless mission |
+| GNC-V21 | Apollo 11 landing as flown, with the crew's long hover | Mass at landing 16,153 lb [22], within 2% of the 18,184 lb of propellant [loaded](missions/apollo-11.md) | Headless mission |
 | GNC-V22 | Station attitude held for one day on gyros alone | Momentum stays under 19,040 N m s [2] | Headless mission |
 | GNC-V23 | Mars Science Laboratory entry from its real state and winds | Miss at parachute opening 2.4 km [36], within a factor of 2 | Headless mission |
 | GNC-V24 | [Booster recovery](missions/booster-recovery.md) flown with GNC-M11, 100 m gate | Last part of the landing burn, from 50 m/s, 6.6 to 7.4 s, within 10% | Headless mission |
@@ -667,14 +681,14 @@ The script is [checks/check_05_gnc.py](checks/check_05_gnc.py). It also reproduc
 
 **Live and Coast differ by 0.18% at the changeover disturbance (V5e).** At 0.32 N m the vehicle turns back just at the far edge of its band, and whether the far jet fires depends on fractions of a tick. The other seven disturbances agree to 0.01%. A real disturbance doesn't stay at that value.
 
-**The lunar module is too high, too fast and too late in braking (V9a to V9c), and slow near the ground (V9e).** By 4:18 the simulated velocity change is 1.8% below the plan, so the plan assumed a little more thrust than the 92.7% of rated that [4] gives and we used. Reference [19] quotes 92.5 to 95.5%. We didn't raise ours to fit. Altitude is 6.1% high at 2:56, 4.4% at 4:18, 1.5% at 6:24 and 16% at 8:26, when the plan has reached high gate and the model has not. From there it needs 118 s to reach 512 ft, against 100 s. Touchdown time (V9g) agrees only because the model then comes down faster than the plan. The real approach targets would settle this. The [Apollo 11 reconstruction](missions/apollo-11.md) counts touchdown at the footpads, not at the 12 ft where the landing probes touch, and gets 720 s.
+**The lunar module is too high, too fast and too late in braking (V9a to V9c).** By 4:18 the simulated velocity change is 1.8% below the plan, so the plan assumed a little more thrust than our 92.7% of rated. Reference [19] quotes 92.5 to 95.5%. With the thrust and specific impulse measured on Apollo 10, the speed at 4:18 comes within 0.2% of the plan but the throttle still recovers 2.1% late, at 392 s, and 4.8% too slow. We keep 92.7%, because a change made after seeing the misses would only turn them into fits. Altitude is 6.1% high at 2:56, 4.4% at 4:18, 1.5% at 6:24 and 16% at 8:26, when the plan has reached high gate and the model has not. From high gate on, the times (V9e and V9g) are fitted and prove nothing. The velocity change (V9h) lies just outside its tolerance, because the model comes down from 512 ft faster than the plan. The [Apollo 11 reconstruction](missions/apollo-11.md) counts touchdown at the footpads, not at the 12 ft where the landing probes touch.
 
 ### How strong the evidence is
 
 - **Mathematics:** V1 to V6 (without V3b and V5e), V7a and V12 show that the equations are solved correctly. V13 uses one model for both the filter and the truth, so it shows only that the two agree.
 - **Limits we set ourselves:** V7c, V10b, V11 and V19a show that the methods work, not that they match history.
 - **Flight and published data:** V7b, V8, V9d, V15 and V17 are the strongest. In V8 a change of 1 s in specific impulse moves the burn by 0.4 s and the final mass by 5 kg. We use 310 s. Apollo 9's ascent engine averaged 309.7 s [37].
-- **One-sided:** V16b to V16d show that links known to have worked also close here. They can't show that the model is too generous, and V16b rests on an unconfirmed 3 dB coding threshold. A received level of about −178 dBm has also been published [38], 10 dB below this model. No code could carry 16 bit/s at that level, so we read it as the carrier alone. V16c assumes the 18 W transmitter setting and a 64 m antenna, and V16d a 12 W transmitter (unconfirmed).
+- **One-sided:** V16b to V16d show that links known to have worked also close here. They can't show that the model is too generous, and V16b rests on an unconfirmed 3 dB coding threshold. The published −178 dBm [38] is 10 dB below this model. No code could carry 16 bit/s at that level, so we read it as the carrier alone. V16c assumes the 18 W transmitter setting and a 64 m antenna, and V16d a 12 W transmitter (unconfirmed).
 
 ## 9. Uncertain or speculative
 
@@ -683,18 +697,15 @@ Nothing here is speculative physics. These parts are uncertain:
 - **Quality factors** for energy dissipation (GNC-M2) span a factor of 2,700 between vehicles, and only the two Explorers rest on flight data.
 - **Handling ratings** (GNC-M7) turn task error into a score by thresholds of our own. A real rating is a pilot's opinion.
 - **The convex solver's** iteration count and cost (GNC-M11) are estimates.
+- **Carrier lock** (GNC-M16) rests on one published signal level and on tracking loops of older stations that we couldn't check.
 - **Laser links** (GNC-M16) are scaled from one flown terminal, read out to 390 million km.
 - **Pulsar navigation** has been shown only in low Earth orbit. Its deep-space accuracy is an extrapolation.
 - **Halo station-keeping** (GNC-M13) is a standard method that the check script doesn't run.
-- **Values marked (unconfirmed)** couldn't be read in a source. The main ones are the coding thresholds, the navigation-grade inertial unit, the minimum pulse, the lunar module's descent specific impulse and rate limits, and Ka-band atmospheric loss.
+- **Values marked (unconfirmed)** couldn't be read in a source. The main ones are the coding thresholds, the navigation-grade inertial unit, the lunar module's rate limits, and Ka-band atmospheric loss.
 
 ## 10. Questions for other teams
 
-- **GNC-Q1 (foundations).** Please add NAV and LINK to the packet list, as in [section 5](#5-inputs-and-outputs). Every guidance law, script and map display needs both, and document 15 needs the queue delays.
-- **GNC-Q2 (01).** Please publish the sunlight force of each plate as its own FORCE set, with the point where it acts.
-- **GNC-Q3 (02).** Can each jet carry a minimum on-time, and each engine a start delay with its spread? Ignition of a landing burn needs the second.
-- **GNC-Q4 (08).** Can ENV carry the flare's X-ray flux, and a scatter term for radio passing near the Sun that grows with solar activity? We use fixed angles.
-- **GNC-Q5 (architecture).** How many operations may a script use per 100 ms cycle? Is an interior-point solver written in-house acceptable, so that it repeats to the last bit?
+- **GNC-Q5 (architecture).** Is an interior-point solver written in-house acceptable for GNC-M11, so that it repeats to the last bit?
 
 ## 11. Sources
 
@@ -738,3 +749,8 @@ Nothing here is speculative physics. These parts are uncertain:
 36. NASA, [Mars Science Laboratory entry guidance results](https://ntrs.nasa.gov/api/citations/20130009144/downloads/20130009144.pdf), 2013.
 37. NASA, [Apollo 9 ascent propulsion system final flight evaluation](https://ntrs.nasa.gov/api/citations/19700025214/downloads/19700025214.pdf), 1969.
 38. J. D. Anderson and others, [Study of the Anomalous Acceleration of Pioneer 10 and 11](https://arxiv.org/pdf/gr-qc/0104064), 2001.
+39. [Pioneer 10/11 Telemetry Explanatory Almanac](https://arxiv.org/pdf/2606.23755), 2026. Telemetry rates.
+40. JPL, [DSN Telecommunications Link Design Handbook, Module 206 Rev. B](https://csclub.uwaterloo.ca/~pbarfuss/206B.pdf). Range of carrier tracking loops, 0.2 to 200 Hz.
+41. TRW, [Apollo 10 LM-4 descent propulsion system final flight evaluation](https://www.nasa.gov/wp-content/uploads/static/history/afj/ap10fj/pdf/19690026326_a10-lm4-dps-final-flight-eval-trw-19690808.pdf), 1969. Thrust 9,841 lbf.
+42. NASA, [Apollo 16 descent propulsion system final flight evaluation](https://ntrs.nasa.gov/api/citations/19740024177/downloads/19740024177.pdf). Thrust 9,839 lbf.
+43. NASA, [Apollo 14 descent propulsion system performance](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a14/a14DPSPerformance.pdf).

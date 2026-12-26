@@ -196,6 +196,22 @@ def analytic_cases():
     resid = abs((C * T).sum() - e0 - ein + eout) / ein
     case("THP-V2", "energy ledger residual / heat input", resid, 0.0, 1e-9, "", True)
 
+    # V25 stored heat through a change of network: 40 nodes to 12 and back
+    C = rng.uniform(2e3, 2e5, 40)
+    T = rng.uniform(150, 400, 40)
+    g = np.sort(np.concatenate([np.arange(12), rng.integers(0, 12, 28)]))
+    summed = lambda v: np.bincount(g, v, 12)
+    Tc = summed(C * T) / summed(C)
+    off = T - Tc[g]
+    r1 = abs((summed(C) * Tc).sum() / (C * T).sum() - 1)
+    z = np.zeros((12, 12))
+    for _ in range(600):
+        Tc, q = net_step(Tc, summed(C), z, z, np.full(12, .5), np.zeros(12), 10.0)
+    C2 = C * rng.uniform(.8, 1.0, 40)          # capacities have changed meanwhile
+    T2 = Tc[g] + off - (summed(C2 * off) / summed(C2))[g]
+    r2 = abs((C2 * T2).sum() / (summed(C2) * Tc).sum() - 1)
+    case("THP-V25", "stored heat, 40 nodes to 12 and back", max(r1, r2), 0.0, 1e-9, "", True)
+
     # V3 view factor closed form against quadrature
     worst = max(abs(f_plate_sphere(radians(l), H) - f_exact(radians(l), H))
                 for H in (1.0627, 1.5, 6.6) for l in (0, 45, 80, 90, 100, 120))
@@ -569,9 +585,32 @@ def rtg():
     val("fitted exponent n", n)
     P = lambda t: P0 * exp(-lam * t - b * t**n)
     case("THP-V12a", "Voyager 2 power on 7 October 2011", P(34.13), 269.2, .05, "W", fit=True)
-    for t in (10, 20, 45, 48):
+    for t in (10, 20, 45, 47.1, 48):
         val(f"   Voyager 1 predicted after {t} years", P(t), "W")
     val("   predicted loss rate in year 45", P(45) - P(46), "W/year")
+    # SNAP-19: four units on Pioneer 10, launched 3 March 1972. Fitted to 94 W on
+    # 1 January 1987 (read from the plotted telemetry) and 65 W after 29 years.
+    t1, p1, t2, p2 = 14.83, 94., 29., 65.
+    a1, a2 = (-log(p / 160.) - lam * t for t, p in ((t1, p1), (t2, p2)))
+    n = log(a2 / a1) / log(t2 / t1)
+    b = a1 / t1**n
+    val("SNAP-19: fitted b (years^-n)", b)
+    val("SNAP-19: fitted n", n)
+    b, n = .0597, .719
+    P = lambda t: 160 * exp(-lam * t - b * t**n)
+    worst = max(((P(t), w) for t, w in ((12.3, 105.), (20.4, 82.), (24.3, 73.))),
+                key=lambda v: abs(v[0] / v[1] - 1))
+    case("THP-V12c", "Pioneer 10 in 1984, 1992, 1996, worst of three", *worst, .05, "W", fit=True)
+    val("   loss rate in 1987 (published 2.6)", P(14.5) - P(15.5), "W/year")
+    val("   at the last telemetry, 30.15 years", P(30.15), "W")
+    val("   at the last signal, 30.9 years (published: under 60)", P(30.9), "W")
+    # telemetry plot, read every few years
+    tel = ((1973, 147.9), (1974, 138.6), (1976, 128.8), (1978, 121.2), (1980, 114.3), (1982, 106.3),
+           (1984.45, 99.8), (1987, 93.9), (1990, 86.9), (1992.6, 80.9), (1996.5, 71.2), (1998.5, 67.9), (2000, 64.8))
+    d = [(P(y - 1972.17) - w, y) for y, w in tel]
+    val("   largest excess over the plotted telemetry", max(d)[0], "W")
+    val("      in", max(d)[1])
+    val("   largest excess after 1984", max(v for v in d if v[1] > 1984)[0], "W")
     # Curiosity: 114 W at landing (6 Aug 2012), 4.8% a year; 1 W per 80 sols in May 2018
     t = 5.77
     rate = 114 * (exp(-.048 * t) - exp(-.048 * (t + 80 * 88775.244 / YEAR)))
@@ -845,6 +884,31 @@ def convection():
         .9 * SIG * (270**4 - 210**4) / 60, "W/(m2 K)")
 
 
+def frost():
+    """Frost on a bare tank at 90 K, air at 15 C and 50% humidity (THP-M7)."""
+    head("Frost on a bare oxygen tank (THP-M7)")
+    rf, Ta, Tw = 150., 288.15, 90.
+    kf = .024248 + .731e-3 * rf + .1183e-5 * rf**2
+    val("frost conductivity at 150 kg/m3", kf, "W/(m K)")
+    rv = .5 * 611.2 * exp(17.62 * 15 / (243.12 + 15)) / (461.5 * Ta)
+    ice = lambda T: 611.2 * exp(22.46 * (T - 273.15) / (T - .53)) / (461.5 * T)
+    for nm, V in (("still air", 0.), ("5 m/s wind", 5.)):
+        d = 1e-6
+        for i in range(721):
+            def flows(Ts):
+                h = h_conv("N2", (Ta + Ts) / 2, 101325., V, 9.81, max(Ta - Ts, .1), 3.)
+                m = h / 1230. * (rv - ice(Ts))
+                return h * (Ta - Ts) + 2.83e6 * m, m
+            Ts = brentq(lambda T: flows(T)[0] - kf * (T - Tw) / d, Tw, 273.15)
+            q, m = flows(Ts)
+            if i in (0, 720):
+                val(f"{nm}, after {i * 10 / 3600:.0f} h: thickness", d * 1e3, "mm")
+                val("   growth", m / rf * 3.6e6, "mm/h")
+                val("   heat into the tank, without radiation", q / 1e3, "kW/m2")
+                val("   temperature of the frost's face", Ts, "K")
+            d += m / rf * 10.
+
+
 def mli(Th, Tc, N, Nb, ef=.030):
     # Lockheed flat-plate equation for double-aluminized film with silk net
     Cs, Cr = 8.95e-8, 5.39e-10
@@ -1034,6 +1098,7 @@ if __name__ == "__main__":
     t4_table()
     fin()
     convection()
+    frost()
     solar()
     mars()
     dust_table()

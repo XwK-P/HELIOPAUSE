@@ -39,7 +39,8 @@ Every watt a ship uses ends as heat, and in vacuum the only way to lose heat for
 | Cell-by-cell electrical behavior | left out | | Partial shadow uses one factor |
 | Battery voltage and wear | F2 | Tuned shape, measured anchor | 2% in charge, factor of 1.5 in cycle life |
 | Fuel cells | F2 | Established | 1% on water and reactants |
-| Radioisotope generators | F0 | Measured fit | 1% on Voyager, 7% on Curiosity's rate of decline |
+| Frost on bare cold surfaces | F1 | Tuned | Factor of 2 in thickness |
+| Radioisotope generators | F0 | Measured fit | 1% on Voyager, 4% on Pioneer 10, 7% on Curiosity's rate of decline |
 | Reactor transients | F2 | Established, KRUSTY constants | 16% on start-up peak, 10% on lowest power, 20% on oscillation period, up to 47% on small overshoots |
 | Reactor decay heat | F2 | Established | 6% to 7% high against a day-long measurement |
 | Neutron transport in shields | F3 tables | | Owned by document 08 |
@@ -86,10 +87,12 @@ $$C_i\frac{dT_i}{dt}=Q_i+\sum_j G_{ij}(T_j-T_i)+\sigma\sum_j R_{ij}(T_j^4-T_i^4)
 
 2. $C_i$ is the sum of $m\,c_p$. Values at 300 K in J/(kg K): aluminum 896, titanium 530, stainless steel 500, nickel alloys 435, copper 385, carbon composite 900, electronics 900, water 4180 (all unconfirmed handbook values). For metals below 300 K multiply by 0.88 at 200 K, 0.55 at 100 K, 0.16 at 50 K and 0.01 at 20 K, interpolated linearly (unconfirmed, shaped on aluminum).
 3. $G_{ij}=kA/L$ along structure, with $A$ the cross-section and $L$ the distance between node centers. Conductivity $k$ in W/(m K): aluminum alloy 160, aluminum-lithium 90, titanium 7, stainless steel 15, nickel alloy 11, copper 390, carbon composite 30 along the fibers and 0.8 through them (unconfirmed handbook values). A joint of area $A_j$ adds a conductance $h_jA_j$ in series. Joint conductance per area: bonded or greased 2,000 W/(m² K), bolted metal in vacuum 300, bolted with little pressure 50, and 0.02 W/K for each thermal standoff. These are Tuned within the wide published ranges.
-4. $R_{ij}$ between surfaces that see each other comes from 1,024 rays per surface with a fixed seed, traced with reflections. $R_{ij}$ is $\varepsilon_iA_i$ times the fraction of rays from $i$ absorbed at $j$, averaged with the same quantity for $j$ to $i$ so that the two are exactly equal. If the $R_{ij}$ of a node add up to more than $\varepsilon_iA_i$, let $s_i\le1$ be the factor that would correct it and multiply each $R_{ij}$ by the smaller of $s_i$ and $s_j$. What is left is $R_{i,s}$, never negative. The fraction of a facet's rays that escape is its open fraction $o$ in M2. $R_{ij}/\varepsilon_iA_i$ is also the share of radiated heat that document 10 uses for a fire in one compartment warming its neighbors.
+4. $R_{ij}$ between surfaces that see each other comes from 1,024 rays per surface with a fixed seed, traced with reflections. $R_{ij}$ is $\varepsilon_iA_i$ times the fraction of rays from $i$ absorbed at $j$, averaged with the same quantity for $j$ to $i$ so that the two are exactly equal. If the $R_{ij}$ of a node add up to more than $\varepsilon_iA_i$, let $s_i\le1$ be the factor that would correct it and multiply each $R_{ij}$ by the smaller of $s_i$ and $s_j$. What is left is $R_{i,s}$, never negative. The fraction of a facet's rays that escape is its open fraction $o$ in M2. Heat that a failure in document 10 radiates reaches its neighbors in the same shares, $R_{ij}/\varepsilon_iA_i$. Flames and jets that touch a part come through HEAT instead.
 5. While there are more nodes than the budget, merge the adjacent pair whose temperatures differ least in two reference cases (full sun at 1 au, and no sun), lowest index first on ties. Never merge nodes with different limits from section 7, or a loop node with a solid node. Merged nodes add their capacities and links and start at the capacity-weighted mean temperature.
 
-Budgets: 192 nodes for a station or large ship; 96 for any vehicle that is crewed, thrusting, in an atmosphere or under direct command; 12 for an uncrewed vehicle on standing orders, a spent stage or debris. A typical upper stage or lander needs about 40. The budget follows from what the vehicle is and what it has been told to do, never from what the player is looking at. When merged nodes are split again, each starts at the merged temperature, so stored heat is unchanged.
+Budgets: 192 nodes for a station or large ship; 96 for any vehicle that is crewed, thrusting, in an atmosphere or under direct command; 12 for an uncrewed vehicle on standing orders, a spent stage or debris. A typical upper stage or lander needs about 40. The budget follows from what the vehicle is and what it has been told to do, never from what the player is looking at.
+
+**Changing between a fine and a coarse network.** Going down, each coarse node takes the mean temperature of its fine nodes, weighted by heat capacity, and the offset of each fine node from that mean is stored. Going up, each fine node gets the coarse temperature plus its stored offset. If heat capacities have changed meanwhile, the offsets of one group are first shifted by one common amount so that their capacity-weighted sum is zero again. Stored heat is therefore the same in both directions (THP-V25). An offset that no longer fits the surroundings fades within the fine node's own response time. Melted fractions use the mean weighted by latent heat, and every fine node gets that mean back.
 
 **When the network changes in flight.** Networks and shadow maps for planned configurations (each stage, arrays stowed and open) are computed when the design is frozen. Docking and damage can't be planned. Ray tracing and shadow maps for 96 nodes then take roughly 2 billion operations (estimate) in the background. Until exactly 2 s of simulation time after the event, the old links stay in use, lost parts are removed and their radiative links go to space. If the new network isn't ready by then the clock waits, so the result doesn't depend on the machine.
 
@@ -107,7 +110,7 @@ In every column the diagonal is larger than the sum of the other entries, so pla
 
 **Phase change.** A node that can freeze or melt carries a melted fraction $x$ and a latent heat $E$ in J. If a solve carries it past the melting point $T_m$, set $T=T_m$ and put the excess $C(T-T_m)$ into $x$ as $C(T-T_m)/E$. While $0<x<1$ its row is replaced by $T=T_m$, and the net heat into the node, taken from its original row, changes $x$. If $x$ passes 0 or 1 inside the step, the leftover heat divided by $C$ goes back into temperature and the node is released. The same rule covers wax heat stores, propellant lines and coolant.
 
-State: 1 value per node, plus 1 per node with phase change.
+State: 1 value per node, plus 1 per node with phase change, and 1 stored offset per fine node while a coarse network runs.
 
 ### THP-M2 Sunlight, reflected light and planet infrared
 
@@ -301,6 +304,19 @@ $$P=\frac{Q_c}{f_C}\left(\frac{T_{rej}}{T_c}-1\right)$$
 
 with $f_C$ the fraction of the ideal (Carnot) limit: 0.10 at 20 K and 0.15 at 90 K for coolers above 10 W, and half of that below 1 W (Tuned; the small coolers in NASA's survey reach 7% to 18% at 77 to 150 K [25]). $Q_c+P$ goes to a loop. A 5 m hydrogen sphere with 60 layers takes in 23 W, boils off 4.5 kg a day, and needs 3.2 kW of electricity at 20 K to boil off nothing. Coolers of a few watts at 80 to 100 K are Flown, and 20 K coolers of 20 W are Ground-tested (unconfirmed).
 
+**Frost on bare surfaces.** *F1, Tuned.* A surface below 273 K in moist air collects frost. The network treats it as foam in the record of M4, so the extra outer node is the frost's face, with $\alpha$ = 0.2 and $\varepsilon$ = 0.95 (Tuned). The mass per area $m_f$ grows as
+
+$$\dot m_f=\frac{h}{\rho c_p}\big(\rho_v-\rho_{ice}(T_s)\big),\qquad \rho_{ice}=\frac{611.2\,e^{22.46\,t/(272.62+t)}}{461.5\,T_s}$$
+
+with $h$ from M9, $\rho c_p$ of the air in J/(m³ K), $\rho_v$ the water vapor in the air in kg/m³, $T_s$ the temperature of the frost's face and $t$ the same in °C (vapor formula unconfirmed). Each kilogram releases 2.83 MJ at that face, and a negative value removes frost. Thickness is $m_f/\rho_f$ with $\rho_f$ = 150 kg/m³ (Tuned; light natural frost has 10 to 50 and dense frost in wind 300 to 500 [36]). Conductivity is $0.0242+7.31\times10^{-4}\rho_f+1.18\times10^{-6}\rho_f^2$ [36], here 0.16 W/(m K). At 273 K the frost melts and the water runs off.
+
+| Bare tank at 90 K, air at 15 °C and 50% humidity | Growth at first | After 2 hours | Heat into the tank, at first and after 2 hours |
+|---|---|---|---|
+| Still air | 1.3 mm/h | 2.5 mm | 2.2 and 1.8 kW/m² |
+| 5 m/s wind | 2.4 mm/h | 4.4 mm | 4.1 and 2.4 kW/m² |
+
+All frost falls in the first 2 s of engine thrust, and a patch falls where a line is struck (Tuned). Below about 80 K air itself turns liquid on the surface (unconfirmed). This rule doesn't cover that, so it gives too little heat for bare hydrogen tanks and lines.
+
 ### THP-M8 Ground temperature
 
 *F2, Measured parameters (Hayne et al. [7]).* One column per site, 10 layers, the first 4 mm thick and each 1.45 times the last, to 0.36 m. For the Moon:
@@ -401,7 +417,7 @@ Efficiencies in rows 2 to 4 are from NASA's small-spacecraft survey [23]. The ra
 
 **Weak light.** $k_L$ = 0.11 is a fit to Juno: 14 kW near Earth and 500 W on arrival at Jupiter [15], which was 5.44 au from the Sun on 4 July 2016. It becomes 0.12 if the arrival power was 486 W, as Wikipedia states [30]. Without the term the formula gives 640 W, because the linear temperature coefficient, extended to the panel's 132 K, raises output by 37%. A measured table of cell efficiency below 200 K would replace both (THP-Q7). With $k_L$ = 0.11 the model gives 580 W for Lucy at 5.7 au, where 504 W is planned, so trust outer-planet arrays to about 15%. $k_L$ = 0.05 is a fit to a JPL design for a low-light array (138 kW at 1 au, 6.7 kW at 5 au [17]).
 
-Cover glass is 100 µm by default and 500 µm as an option for Jupiter. The back of the wing is shielded by 0.15 g/cm² on a rigid panel and 0.02 g/cm² on a membrane (Tuned). Temperature and voltage coefficients are typical data-sheet values (unconfirmed).
+Cover glass is 100 µm by default and 500 µm as an option for Jupiter. The back of the wing is shielded by 0.15 g/cm² on a rigid panel and 0.02 g/cm² on a membrane (Tuned). These two glasses and two backs are the only cases the fluence tables of 08 need. Temperature and voltage coefficients are typical data-sheet values (unconfirmed).
 
 **Mars dust.** Transmission $\tau_d$ to a horizontal panel, direct plus scattered light, uses the delta-Eddington two-stream solution with the Sun's elevation from 01 and optical depth $\tau$ from 04. Dust scatters 92% of the light it intercepts, with asymmetry 0.70, over ground that reflects 20% (all unconfirmed). The result is this table. Interpolate linearly in the cosine of the zenith angle and in $\tau$; $\tau$ = 0 gives 1. Below a cosine of 0.1 use the first column. Above $\tau$ = 12 extend the logarithm of the last two rows in a straight line.
 
@@ -472,14 +488,21 @@ The first exponent is plutonium-238 with its 87.7-year half-life; the second is 
 | Generator | $P_0$, W | $Q_0$, W | Mass, kg | $b$ | $n$ | Status |
 |---|---|---|---|---|---|---|
 | Voyager type (silicon-germanium) | 157 | 2,400 | 37.7 | 0.0317 | 0.63 | Flown |
-| SNAP-19 class (Pioneer, telluride, 1972) | 40 | 650 | 14 | 0.0805 | 0.63 | Flown |
+| SNAP-19 class (Pioneer, telluride, 1972) | 40 | 650 | 14 | 0.0597 | 0.719 | Flown |
 | Curiosity type (telluride), on Mars | 114 at landing | 1,880 when new | 45 | 0.0401 | 1 | Flown |
 | Curiosity type, in deep space | 110 | 1,880 | 45 | 0.0301 (Tuned) | 1 | Flown |
 | Improved telluride | 135 | 2,000 | 45 | 0.022 | 1 | Studied |
 | Stirling converter | 140 | 500 | 32 | 0 | 1 | Ground-tested |
 | Americium-241 (433-year half-life) | 50 | 1,000 | 60 | 0.02 | 1 | Ground-tested |
 
-The Voyager constants are fitted to two points for Voyager 1, 470 W at launch [9] with 439.87 W in 1979 [8], and 267.9 W on 7 October 2011 [9]. The Curiosity-type value on Mars is the 4.8% average yearly loss used in NASA planning, minus fuel decay [13]. The split assumes the 4.8% includes decay, which the source doesn't say. It has no data for deep space; the 3.8% behind that row is only a label in one of its charts. NASA's fact sheet is more hopeful, with 72 W after 17 years [14] where these give 50 to 58 W. The SNAP-19 row comes from the [escape probe mission](missions/escape-probe.md), which kept Voyager's exponent, fitted $b$ to one late point, and still found the loss in 1987 7% too slow. The aging law is a fit per generator type and doesn't carry over to a new type. Curiosity's heat and mass are from [13] and [14], Voyager's from [10] and [11]. SNAP-19's heat and mass and the last three rows are unconfirmed. For americium replace 126.5 years by 625. The heat never stops, including on the pad and inside a fairing.
+The Voyager constants are fitted to two points for Voyager 1, 470 W at launch [9] with 439.87 W in 1979 [8], and 267.9 W on 7 October 2011 [9]. After 47 years they give 226 W, against "about 230" quoted in October 2024 [34]. The Curiosity-type value on Mars is the 4.8% average yearly loss used in NASA planning, minus fuel decay [13]. The split assumes the 4.8% includes decay, which the source doesn't say. It has no data for deep space; the 3.8% behind that row is only a label in one of its charts. NASA's fact sheet is more hopeful, with 72 W after 17 years [14] where these give 50 to 58 W. The SNAP-19 row is fitted to two points for Pioneer 10's four units: 94 W at the start of 1987, read from the plotted telemetry [33], and about 65 W after 29 years [32]. It then loses 2.6 W a year in 1987, as published [32]. Against the same plot it reads up to 5 W high in 1974 and at most 2 W high after 1984. At the last signal it gives 62 W, where the source says less than 60 [33]. The aging law is a fit per generator type and doesn't carry over to a new type. Curiosity's heat and mass are from [13] and [14], Voyager's from [10] and [11]. SNAP-19's heat is from [33]. Its mass and the last three rows are unconfirmed. For americium replace 126.5 years by 625. The heat never stops, including on the pad and inside a fairing.
+
+**Least power for a working transmitter.** The transmitter stops when M11 can no longer feed it, so the limit comes from the design's own loads. A design of either class below should have loads of priority 0 to 2 that add up to about the bus figure, which is 95% of the generators' output.
+
+| Class | Generators | Bus | Evidence |
+|---|---|---|---|
+| Pioneer | 60 W | 57 W | At about 65 W Pioneer 10 still ran its transmitter, receiver, command and data handling and one instrument [32]. It had less than 60 W at the end, and most likely fell silent because the bus voltage dropped [33]. |
+| Voyager | 200 W | 190 W | The project manager's round figure for running the transmitter [34], taken here as generator output. The X-band amplifier itself draws 48 W in its low mode [35], so most of the 200 W must be equipment that has to run with it. |
 
 ### THP-M16 Fission reactors
 
@@ -566,7 +589,7 @@ A reactor plant's mass is built from parts, not from this table: core and drums 
 
 **Hand-offs.** Entering Coast, stored heat $\sum C_iT_i$ is recorded. Fast nodes jump to the repeating solution; the difference in stored heat is added to the slowest connected node, so total energy is conserved. Leaving Coast, fast nodes start from the repeating solution at the actual orbit phase. State of charge, reactants, dust, wear and melted fractions carry over unchanged. Reactor delayed-neutron groups restart at equilibrium for the current power; decay-heat groups are integrated exactly in every regime.
 
-**Delegated flights** run the Live models unchanged as a separate job. A certified table carries battery cycles, heater energy and peak node temperatures from this document.
+**Delegated flights** ([foundations, section 4.4](00-foundations.md#44-delegated-flights)) run the Live models unchanged as a separate job. A certified table carries reactants used, battery wear, heater energy and peak node temperatures from this document, read at the flight's own conditions. When the player opens a flight that came from a table, temperatures are those of the full job, and reactants and wear are scaled to end at the table's totals.
 
 **Events solved for, not sampled:** eclipse edges, sunrise and sunset, battery empty or below reserve, load shed, a node reaching a limit or a freezing point, reactants at reserve, generator power dropping below demand, start of a dust storm.
 
@@ -574,8 +597,8 @@ A reactor plant's mass is built from parts, not from this table: core and drums 
 
 | Packet | Read | Written |
 |---|---|---|
-| ENV | Position (which gives $H$ and the nadir direction), Sun direction, solar flux and zenith angle, eclipse fraction averaged over the step, air state, wind, cloud, dust optical depth | Ground temperature |
-| HEAT | From 02: engine and nozzle heating of nodes, soak-back after shutdown. From 04: aerodynamic heating of outer nodes, and heat reaching the heat-shield bondline. From 05: actuator and transmitter heat. From 07: cabin heat and moisture. From 09: plume and dust. From 10: fire. | Node temperatures, including four walls per structure ring (03, 04, 10); heat to each tank wall (02), cabin wall (07) and suit (07); loop heat rejected |
+| ENV | Position (which gives $H$ and the nadir direction), Sun direction, solar flux and zenith angle, eclipse fraction averaged over the step, air state with water vapor, wind, cloud, dust optical depth | Ground temperature |
+| HEAT | From 02: engine and nozzle heating of nodes, soak-back after shutdown. From 04: aerodynamic heating of outer nodes, and heat reaching the heat-shield bondline. From 05: actuator and transmitter heat. From 07: cabin heat and moisture. From 09: plume and dust. From 10: fire. | Node temperatures, including four walls per structure ring (03, 04, 10); heat to each tank wall (02), cabin wall (07) and suit (07); loop heat rejected; frost mass and thickness per outer node (02, 03) |
 | FLUID | Tank and cabin temperatures; reactant pressures | Reactant and evaporant use (02), fuel-cell water (07) |
 | POWER | Demand per load from every owner | Supply, state of charge, shed list, bus voltage, reactor fission power (08) |
 | DOSE | $\Phi$ for solar cells, dose to electronics | |
@@ -596,7 +619,7 @@ These packets carry the truth. Crew, scripts and controllers read temperatures, 
 | Vehicle with 96 nodes | 96 + 8 melted fractions + 20 loop and bus | 1.3 million (M1, two iterations), 30,000 (M2), 5,000 (power) | 1 s |
 | Typical vehicle, 40 nodes | about 60 | 0.11 million + 15,000 | 1 s |
 | Station or large ship, 192 nodes | about 260 | 9.9 million | 1 s |
-| Vehicle with 12 nodes | about 20 | 5,500 + 2,000 in Live; one orbit solution of at most 11 million operations every few days in Coast | 1 s, 120 s |
+| Vehicle with 12 nodes | about 20, plus up to 96 stored offsets | 5,500 + 2,000 in Live; one orbit solution of at most 11 million operations every few days in Coast | 1 s, 120 s |
 | Reactor | 6 + 10 + 2 + 1 | 500 | 1 s |
 | Ground site | 11 | 1,500 | 6 h (Moon), 15 min (Mars) |
 | New network after docking or damage | none | about 2 billion, once (estimate) | background, 2 s of simulation time |
@@ -626,7 +649,7 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 
 ## 8. Validation
 
-[check_06_thermal_power.py](checks/check_06_thermal_power.py) runs every case in this table. Counting sub-cases, 18 pass, 12 miss and 3 are fits, which don't count as passes. Tolerances are the foundations' defaults: 10⁻⁶ for analytic cases, 5% for performance, 10% for temperature differences, 10 K for absolute temperatures, and 5 K and 2 points of charge for time warp. Three differ: V1 allows 0.1 K because the method is first order in time, V2 is held to 10⁻⁹, and V4 to 5 K, half the default.
+[check_06_thermal_power.py](checks/check_06_thermal_power.py) runs every case in this table. Counting sub-cases, 19 pass, 12 miss and 4 are fits, which don't count as passes. Tolerances are the foundations' defaults: 10⁻⁶ for analytic cases, 5% for performance, 10% for temperature differences, 10 K for absolute temperatures, and 5 K and 2 points of charge for time warp. Four differ: V1 allows 0.1 K because the method is first order in time, V2 and V25 are held to 10⁻⁹, and V4 to 5 K, half the default.
 
 | Case | Test | Computed | Expected | Error (limit) | Result |
 |---|---|---|---|---|---|
@@ -643,6 +666,7 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 | THP-V11a, b | Apollo 14 fuel cells, 435 kWh: water; hydrogen [19] | 344.5; 38.6 lb | 342.3; 38.26 lb | +0.7; +0.8% (5%) | PASS |
 | THP-V12a | Voyager 2 power in October 2011 [9] | 267.8 W | 269.2 W | −0.5% (5%) | FIT |
 | THP-V12b | Curiosity power lost in 80 sols, 2018 [12] | 0.93 W | about 1 W | −7% (5%) | **MISS** |
+| THP-V12c | Pioneer 10 power in 1984, 1992 and 1996, worst of three [32] | 101 W | 105 W | −3.8% (5%) | FIT |
 | THP-V13a | KRUSTY period after 0.15 dollars [6] | 55 s | about 50 s | +10% (5%) | **MISS** |
 | THP-V13b | KRUSTY first power peak [6] | 3.1 kW | 3.7 kW | −16% (5%) | **MISS** |
 | THP-V13c | KRUSTY fuel overshoot, cooling lost at 27 h [6] | 10.0 K | 16 K | −38% (10%) | **MISS** |
@@ -658,10 +682,11 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 | THP-V18a | Temperature after freezing under a constant heat loss | 230.00 K | 230 K | (10⁻⁶) | PASS |
 | THP-V18b | Energy ledger over a freeze and thaw of a stopped loop | 2 × 10⁻¹² | 0 | (10⁻⁶) | PASS |
 | THP-V19 | State of charge over 15 orbits, 120 s steps against 5 s | 0.06 points | 0 | (2 points) | PASS |
+| THP-V25 | Stored heat through a change from 40 nodes to 12 and back, with capacities changed meanwhile | 2 × 10⁻¹⁶ | 0 | (10⁻⁹) | PASS |
 
-**What the passes prove.** Thirteen of the 18 test the solver, not nature. V6 uses soil properties measured by the same satellite whose temperatures it is compared with, so it mainly tests our coarse grid. V11 tests Faraday's law with a published cell voltage.
+**What the passes prove.** Fourteen of the 19 test the solver, not nature. V6 uses soil properties measured by the same satellite whose temperatures it is compared with, so it mainly tests our coarse grid. V11 tests Faraday's law with a published cell voltage.
 
-**Why three cases are fits.** V7 takes the published front temperature as input and compares a stack without edge openings with the one spot where that is reasonable. The cell efficiency, cell temperature and wiring factor in V8 were chosen with the 31 kW figure in view. V12a uses constants fitted to Voyager 1, a sister ship with the same generators, partly on the same day.
+**Why four cases are fits.** V7 takes the published front temperature as input and compares a stack without edge openings with the one spot where that is reasonable. The cell efficiency, cell temperature and wiring factor in V8 were chosen with the 31 kW figure in view. V12a uses constants fitted to Voyager 1, a sister ship with the same generators, partly on the same day. V12c uses constants fitted to the same spacecraft in other years.
 
 **Why the others miss.**
 
@@ -681,11 +706,12 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 | THP-V22 | Curiosity rover temperatures over a sol | flight data, not opened yet | 10 K | headless mission |
 | THP-V23 | Whole Coast procedure against Live for 7 days | same extremes and charge | 5 K, 2 points | headless mission |
 | THP-V24 | Lander through a lunar night, with and without heaters | flight data, not opened yet | 10 K | headless mission |
+| THP-V26 | Frost thickness on a bare oxygen tank after a hold of known length and weather | measurement, not found yet | factor of 2 | component test |
 
 ## 9. What is uncertain, speculative or left out
 
 - **Speculative:** fission above 1 kW/kg. **Studied, never flown:** liquid droplet radiators, megawatt reactors, hot Brayton and Rankine cycles, kilometer-scale beamed power.
-- Insulation and joint conductance are the weakest numbers in ordinary spacecraft. The heat leak of each carries a hidden spread of ±40%: 35% shared by the design and 20% per unit (Tuned). A thermal vacuum test on the ground measures it. Battery capacity (±3%), cell output (±2%) and cooler efficiency (±10%) vary per unit. All are fixed at design or build, and all are zero when the campaign rule for hidden hardware flaws is off.
+- Insulation and joint conductance are the weakest numbers in ordinary spacecraft. The heat leak of each carries a hidden spread of ±40%: 35% shared by the design and 20% per unit (Tuned). A thermal vacuum test on the ground measures it. Battery capacity (±3%), cell output (±2%) and cooler efficiency (±10%) vary per unit. All are fixed at design or build, and all are zero while the campaign rule "hardware surprises" is off.
 - The unconfirmed values that matter most are surface properties, dust optical properties, solar-cell temperature coefficients and reactor plant masses.
 - Solar array output beyond 3 au rests on two fits and one comparison that misses by 15%.
 - Reactor constants come from one small reactor. Larger cores will differ, and moderated cores also have xenon poisoning, which we leave out. Restarts of moderated reactors are therefore too easy. Decay heat covers fission products of uranium-235 only.
@@ -696,9 +722,7 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 | ID | To | Request |
 |---|---|---|
 | THP-Q7 | Reference data | Before tuning starts we need sourced values for surface properties, radiator masses and solar-cell efficiency below 200 K. |
-| THP-Q9 | 02 | PRP-Q9: the ten groups in M16 cover runs from 1 minute to 30 years within 6%. Please take cooldown figures from the table there. |
-| THP-Q10 | 11 | The part rule in M16 gives 13.4 t for a 1,020 kW plant (76 W/kg). Use it, or say what surface conditions add. |
-| THP-Q11 | 12 | The 1 MW plant is 76 W/kg. |
+| THP-Q12 | 04 | Can the air composition in ENV include water vapor near Earth's surface? Frost in M7 needs it. Until then it uses 50% relative humidity. |
 
 ## 11. Sources
 
@@ -733,3 +757,8 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 29. NASA, [Lucy Spacecraft Chapter](https://ntrs.nasa.gov/api/citations/20250001468/downloads/Lucy_Spacecraft_Chapter.pdf), NTRS 20250001468.
 30. Wikipedia, [Juno (spacecraft)](https://en.wikipedia.org/wiki/Juno_(spacecraft)). Read December 2026.
 31. P. Jenkins, G. Landis et al., NASA Glenn, [A Dust Characterization Experiment for Solar Cells Operating on Mars](https://ntrs.nasa.gov/citations/20020031145), 2000.
+32. J. Anderson, P. Laing, E. Lau, A. Liu, M. Nieto, S. Turyshev, [Study of the anomalous acceleration of Pioneer 10 and 11](https://arxiv.org/pdf/gr-qc/0104064), 2002.
+33. S. Turyshev, V. Toth, [The Pioneer Anomaly](https://arxiv.org/pdf/1001.3686), 2010. Sections 2.2.3, 2.2.4 and 2.3.3, figure 2.14.
+34. Space.com, [How long can the Voyager probes keep exploring interstellar space?](https://www.space.com/space-exploration/how-long-can-the-voyager-probes-keep-exploring-interstellar-space-nasa-gearing-up-for-big-bang-maneuver-to-boost-dwindling-power-levels), 2026. Quotes S. Dodd (2022) and A. Cummings (2024).
+35. JPL, [Voyager Telecommunications](https://csclub.uwaterloo.ca/~pbarfuss/Descanso4--Voyager.pdf), DESCANSO Design and Performance Summary Series, Article 4, March 2002. Table 3-3.
+36. M. Kandula, NASA Kennedy Space Center, [On the Effective Thermal Conductivity of Frost Considering Mass Diffusion and Eddy Convection](https://ntrs.nasa.gov/api/citations/20110001592/downloads/20110001592.pdf), NTRS 20110001592. Equation 1b, from Yonko and Sepsy 1967.

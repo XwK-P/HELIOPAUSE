@@ -1011,6 +1011,37 @@ def main():
     cd_sd = body(sphere_cone(0.2286, 0.4135, 59.5), 0, newton(CPM))[2]
     cd_huy = body(sphere_cone(1.25, 1.35, 60), 0, newton(CPM))[2]
     info("zero-angle CD: Pathfinder, Stardust, Huygens", "%.3f %.3f %.3f" % (cd_mpf, cd_sd, cd_huy))
+    # Mercury capsule, blunt end first. Drawing in NASA TM X-629: 74.50 in across, cap 9.20 in deep.
+    rb, hc = 37.25, 9.20
+    rc = (rb * rb + hc * hc) / (2 * hc)
+    cd_merc = body([(rc * (1 - math.cos(t)), rc * math.sin(t)) for t in [math.asin(rb / rc) * i / 40 for i in range(41)]], 0.0, newton(CPM))[2]
+    info("Mercury: cap radius in, zero-angle CD", "%.1f  %.3f" % (rc, cd_merc))
+    for M in (2.0, 3.0, 4.5):  # the flight's supersonic points run from Mach 2.4 to 4.7, the average is 1.55
+        case("AER-V42", "Mercury capsule drag coefficient, Mach %g" % M, blunt_cd(cd_merc)(M), 1.55, 0.10)
+    # Atlas-Centaur drawn as a plain cone and cylinder: 10 ft across, 113 ft long, 16 ft nose cone. Friction, nose and
+    # base of AER-M8, the whole base counted. Reference: total and base coefficient read from figures 2-5 and 2-6 of
+    # GD/C-BTD65-089, on 78.5 sq ft. The heights only set the Reynolds number and are typical ones for an ascent.
+    d, Lb, Ln = 3.048, 34.44, 4.87
+    S, th, fin = area(d), math.degrees(math.atan(d / 2 / Ln)), Lb / d
+    wet = (math.pi * d * (Lb - Ln) + math.pi * d / 2 * math.hypot(Ln, d / 2)) / S
+
+    def build_up(M, z, half_re=1.0):
+        rho, a, T = earth(z)[:3]
+        Re = half_re * rho * M * a * Lb * (T + 110.4) / (1.458e-6 * T ** 1.5)
+        fr = 0.455 / (math.log10(Re) ** 2.58 * (1 + 0.144 * M * M) ** 0.65) * wet * (1 + 60 / fin ** 3 + 0.0025 * fin if M < 1 else 1)
+        if M <= 0.8:
+            nose = 0.0
+        elif M < 1.5:
+            x, c15 = (M - 0.8) / 0.3, cone_cp(1.5, th)
+            nose = c15 * (1.1 * (3 * x * x - 2 * x ** 3) if M <= 1.1 else 1.1 - 0.1 * (M - 1.1) / 0.4)
+        else:
+            nose = cone_cp(M, th)
+        return fr, nose, 0.12 + 0.13 * M * M if M < 1 else min(0.25 / M, 2 / (1.4 * M * M))
+    for M, z, tot, bas in ((0.6, 4e3, 0.32, 0.095), (1.1, 9e3, 0.81, 0.145), (2.0, 17e3, 0.47, -0.06), (3.0, 25e3, 0.325, -0.08), (5.0, 40e3, 0.25, -0.08)):
+        fr, nose, base = build_up(M, z)
+        case("AER-V43", "Atlas-Centaur axial coefficient, plain body, Mach %g" % M, fr + nose + base, tot, 0.10)
+        info("  friction, nose, base; without base, flight without base; flight base", "%.3f %.3f %.3f; %.3f %.3f; %+.3f; total at half the Reynolds number %.3f"
+             % (fr, nose, base, fr + nose, tot - bas, bas, sum(build_up(M, z, 0.5))))
     for kn in (1e-3, 1e-2, 1e-1, 1, 10):
         info("bridging weight at Kn %g" % kn, "%.4f" % bridge(kn))
 
@@ -1085,10 +1116,30 @@ def main():
     a11 = ap(phi, 0.1)
     for nm, x in (("effective radius 3.62 m", a11), ("cap radius 4.69 m", ap(phi, 0.1, 4.694))):
         info("Apollo 11 peak total, its conv and rad parts, " + nm, "%.0f  %.0f  %.0f W/cm2 at %.0f m/s, t %.0f s" % (x["qt"] / 1e4, x["qtc"] / 1e4, x["qtr"] / 1e4, x["Vqt"], x["tqt"]))
-    info("Apollo 11 constant bank after first peak, range km, time s, h km", "%.2f deg" % phi, "%.0f" % (a11["range"] / 1e3), "%.0f" % a11["t"], "%.1f" % (a11["h"] / 1e3))
+    info("Apollo 11 constant bank, range km, time s, h km", "%.2f deg" % phi, "%.0f" % (a11["range"] / 1e3), "%.0f" % a11["t"], "%.1f" % (a11["h"] / 1e3))
     case("AER-V21", "Apollo 11 peak deceleration", a11["gmax"], 6.56, 0.10, "g")
     case("AER-V21", "Apollo 11 peak heating", a11["qt"] / 1e4, 286 * 1.13565, 0.20, "W/cm2")
     case("AER-V21", "Apollo 11 heat load", (a11["Qc"] + a11["Qr"]) / 1e4, 26482 * 1.13565, 0.10, "J/cm2")
+    # When the bank starts: once the sink rate has eased to 213.4 m/s. Compared with a start just after the peak.
+    seen = []
+
+    def ap2(phi, late):
+        top = [0.0]
+
+        def past_peak(I):
+            top[0] = max(top[0], I["g"])
+            return 1.0 if top[0] > 1 and I["g"] < 0.999 * top[0] else -1.0
+        b = lift_up_then(phi, past_peak if late else lambda I: I["hd"] + 213.4 if I["g"] > 1 else -1.0, 25.0)
+        adv = b.advance
+        b.advance = lambda t: (seen.append(t), adv(t))
+        return fly(EARTH, -3.19, 171.96, 11032.05, -6.48, 50.18, 5486.0, area(3.912), blunt_cd(apo_cd), 0.30, rn=ra, h0=121920.0,
+                   bank=b, stop=lambda I: 7315 - I["h"], dt=0.1, tmax=1500)
+    phi2 = bisect_fixed(lambda p: ap2(p, True)["range"] - 2772e3, 50.0, 85.0, 12)
+    for nm, ph, late in (("as flown here", phi, False), ("just after the peak", phi2, True)):
+        seen.clear()
+        x = ap2(ph, late)
+        info("Apollo 11 bank started " + nm + ": bank, start, peak at, g, heat load", "%.1f deg  %.1f s  %.1f s  %.2f  %.0f J/cm2"
+             % (ph, seen[0], x["tg"], x["gmax"], (x["Qc"] + x["Qr"]) / 1e4))
     info("Apollo 11 conv, rad peak; loads", "%.0f %.0f W/cm2; %.0f %.0f J/cm2" % (a11["qc"] / 1e4, a11["qr"] / 1e4, a11["Qc"] / 1e4, a11["Qr"] / 1e4))
 
     head("Artemis I")
@@ -1343,6 +1394,17 @@ def main():
 
     ts = lambda K: sum(bates(210e3, t_exo(127, 127, K, RAD(la), RAD(-16), RAD(15 * h)))[1] for h in range(24) for la in (-40, -20, 0, 20, 40))
     info("210 km, F10.7 127: density at Kp 5 over Kp 2", "%.2f" % (ts(5.0) / ts(2.0)))
+    # Index forecasts of SWX-M15, three days ahead at F10.7 = 150 and Kp 3
+    sF = (150 - 62.5) * math.sqrt(0.26 ** 2 * (1 - math.exp(-2 * 3 / 25)) + 0.13 ** 2 * (1 - math.exp(-2 * 3 / 40)))
+    td = lambda F, K: sum(bates(400e3, t_exo(F, 150, K, RAD(la), 0.0, RAD(15 * h)))[1] for h in range(24) for la in (-40, -20, 0, 20, 40))
+    dF, dK = td(150 + sF, 3.0) / td(150, 3.0) - 1, td(150, 4.3) / td(150, 3.0) - 1
+    info("400 km, three-day index forecast: F10.7 spread; density from F10.7, from Kp 1.3, together", "%.1f  %.1f%%  %.1f%%  %.1f%%"
+         % (sF, 100 * dF, 100 * dK, 100 * math.hypot(dF, dK)))
+    # Strongest wind near maximum dynamic pressure on two Saturn V launch days (MPR-SAT-FE-69-9, table A-4) against AER-M5
+    for nm, U, frm, z, Uj in (("Apollo 11", 9.6, 297, 11.40, 20.0), ("Apollo 9", 76.2, 264, 11.73, 45.0)):
+        m = 10 + Uj * math.exp(-((z - 12) / 5) ** 2) * math.exp(-((28.6 - 40) / 15) ** 2)
+        sg, e, n = max(5.0, 0.4 * m), -U * math.sin(RAD(frm)), -U * math.cos(RAD(frm))
+        info(nm + " launch-day wind: model mean, spread; east, north; in spreads", "%.1f %.1f; %.1f %.1f; %+.2f %+.2f" % (m, sg, e, n, (e - m) / sg, n / sg))
     psi = lambda x: math.sqrt(7.0 * (x ** (2 / 1.4) - x ** (2.4 / 1.4)))
     for L_ in (50.0, 1000.0):  # cavity volume over vent area, m; outside pressure 40 kPa falling at 1.5 kPa/s
         need = L_ * 1500.0 / (0.6 * math.sqrt(287.05 * 290.0))

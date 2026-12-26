@@ -5,10 +5,11 @@ marked "checked". Standard library, numpy and scipy only. Nothing in the game
 may import it. Run: python check_11_industry.py
 
 Labels in the printout
-  read      the published value was read on a page or in a search result
+  read      the published value was read in the source that the document cites
   memory    the published value is widely quoted but was not confirmed in a source
   analytic  closed form, or a second and independent way of computing the same thing
   FIT       the published value set a parameter, so it is not a validation
+A comparison outside its tolerance prints MISS. The tolerances are those of the document.
 """
 import math
 import time
@@ -182,33 +183,33 @@ val("MOXIE at 300 W and 6 g/h, compressor and heaters included", 0.300 / 0.006, 
 # ================================================================== IND-M4 extraction
 head("IND-M4 Extraction chains on the Moon, Mars and small bodies")
 L_SUB, L_FUS_ICE, C_ICE = 2.84e6, 3.34e5, 2.05e3
-C_R, L_MELT = 1.05e3, 4.5e5     # regolith mean heat capacity above 300 K, heat of melting
+C_R, L_MELT = 1.05e3, 4.8e5     # regolith mean heat capacity above 300 K, heat of melting
 
 
 def c_reg_cold(T):               # document 06, THP-M8, J/(kg K)
     return max(20.0, -3.6125 + 2.7431 * T + 2.3616e-3 * T**2 - 1.234e-5 * T**3 + 8.9093e-9 * T**4)
 
 
-def polar_ice(w, T0=50.0, Ts=230.0, eta=0.6):
-    """Heat, kWh per kg of water, to sublimate ice from soil with ice mass fraction w."""
+def polar_ice(w, T0=50.0, Ts=230.0, eta=0.6, r_w=0.9):
+    """Heat, kWh per kg of water caught, to sublimate ice from soil with ice mass fraction w."""
     q_r = quad(c_reg_cold, T0, Ts)[0]
     q_i = quad(lambda T: 90.0 + 7.5 * T, T0, Ts)[0]     # cold ice, J/(kg K), linear fit
-    return ((1 - w) / w * q_r + q_i + L_SUB) / eta / KWH
+    return ((1 - w) / w * q_r + q_i + L_SUB) / eta / r_w / KWH
 
 
 for w in (0.01, 0.027, 0.056, 0.085, 0.30):
     val(f"Polar ice, {100*w:.1f}% by mass: heat per kg water", polar_ice(w), "kWh/kg")
-W_EL = e_o2(1.85) * 2 * M['O2'] / 2 / M['H2O'] / 1.0 * 1.0
 W_EL = e_o2(1.85) * M['O2'] / (2 * M['H2O'])
 val("Electrolysis per kg water at 1.85 V", W_EL, "kWh/kg")
 FO2 = M['O2'] / (2 * M['H2O'])
 ETA_LIQ = {'O2': 0.25, 'CH4': 0.25, 'H2': 0.20}
-A_SYS = 1.40    # electricity for pumps, controls, heaters and margin on top of every chain (fitted below, IND-V14)
+A_SYS = 1.40    # allowance on electricity, not on heat, for pumps, controls and growth (fitted below, IND-V14)
 
 
-def e_liq(g, T0):
+def e_liq(g, T0, G=20.0):
+    """kWh per kg. G is the rated output in kg/h; liquefiers below 20 kg/h are less efficient."""
     key = {'O2': 'O2', 'CH4': 'CH4', 'H2': 'H2 (para)'}[g]
-    return wmin(key, T0) / ETA_LIQ[g]
+    return wmin(key, T0) / (ETA_LIQ[g] * min(1.0, (G / 20.0) ** 0.33))
 
 
 for g in ('O2', 'CH4', 'H2'):
@@ -220,7 +221,7 @@ def polar_propellant(w, T0rej=250):
     # 1 kg water -> 0.888 O2 + 0.112 H2; at 6:1 hydrogen limits
     h = 1 - FO2
     prop = 7 * h
-    e = A_SYS * (polar_ice(w) + W_EL + h * e_liq('H2', T0rej) + FO2 * e_liq('O2', T0rej))
+    e = polar_ice(w) + A_SYS * (W_EL + h * e_liq('H2', T0rej) + FO2 * e_liq('O2', T0rej))
     return e / prop, prop, e
 
 
@@ -231,49 +232,64 @@ val("Propellant per kg of water at 6:1", polar_propellant(0.056)[1], "kg/kg")
 val("Dirt dug per kg of propellant at 5.6% ice and 90% recovery", 1 / 0.056 / 0.9 / polar_propellant(0.056)[1], "kg/kg")
 
 
-def dry_oxygen(route, y=None):
-    """Energy chain, kWh per kg O2. y = kg O2 per kg of regolith fed. Returns parts."""
-    if route == 'H2':        # ilmenite, 1300 K, half the heat recovered
-        y = y or 0.02
-        heat = C_R * (1300 - 250) * (1 - 0.5) / y / 0.8 / KWH
-        return {'heat': heat, 'electrolysis': e_o2(1.85)}
-    if route == 'CH4':       # carbothermal, 1900 K, no recovery from the melt
-        y = y or 0.12
+def melt_split(y, x_feo=0.18, x_si=0.45):
+    """Least energy, kWh per kg O2, to take y kg of oxygen per kg of soil: iron oxide first, then silica, then alumina."""
+    a = min(y, x_feo * AT['O'] / M['FeO'])
+    b = min(y - a, x_si * M['O2'] / M['SiO2'])
+    return (a * rxn(H_split['FeO']) + b * rxn(H_split['SiO2']) + (y - a - b) * rxn(H_split['Al2O3'])) / y
+
+
+def dry_oxygen(route, y, T=1300.0):
+    """(heat, electricity) in kWh per kg O2 before liquefaction. y = kg O2 per kg of soil fed."""
+    if route == 'H2':        # hydrogen reduction, no heat recovered from the tailings
+        return C_R * (T - 250) / y / 0.8 / KWH, e_o2(1.85)
+    if route == 'CH4':       # carbothermal, 1900 K
         heat = (C_R * (1900 - 250) + L_MELT) / y / 0.7 / KWH
-        chem = max(0.0, rxn(H_split['SiO2']) - rxn(H_split['H2O(l)'])) / 0.7
-        return {'heat': heat + chem, 'electrolysis': e_o2(1.85)}
-    y = y or 0.25            # molten regolith electrolysis, 1900 K
-    melt = (C_R * (1900 - 250) + L_MELT) / y / KWH
-    chem = 0.35 * rxn(H_split['FeO']) + 0.65 * rxn(H_split['SiO2'])
-    return {'cell': (melt + chem) / 0.75}
+        return heat + max(0.0, rxn(H_split['SiO2']) - rxn(H_split['H2O(l)'])) / 0.7, e_o2(1.85)
+    melt = (C_R * (1900 - 250) + L_MELT) / y / KWH      # molten electrolysis, heated by its own current
+    return 0.0, (melt + melt_split(y)) / 0.75
 
 
+def dry_total(route, y, G, T=1300.0):
+    q, e = dry_oxygen(route, y, T)
+    return q + A_SYS * (e + e_liq('O2', 250, G))
+
+
+G10 = 10e3 / (YEAR / 3600 * 0.7)         # kg/h for 10 t a year at 70% running
 for r, ys in (('H2', (0.01, 0.02, 0.035)), ('CH4', (0.08, 0.12, 0.20)), ('MRE', (0.15, 0.25, 0.35))):
     for y in ys:
-        p = dry_oxygen(r, y)
-        tot = A_SYS * (sum(p.values()) + e_liq('O2', 250))
-        val(f"Oxygen by {r}, yield {100*y:.1f}% of soil: total with liquefaction", tot, "kWh/kg O2")
-val("Mean cell voltage that total implies for molten electrolysis at 25%", dry_oxygen('MRE', .25)['cell'] / KV, "V")
+        val(f"Oxygen by {r}, yield {100*y:.1f}% of soil, 10 t/yr plant: total with liquefaction", dry_total(r, y, G10), "kWh/kg O2")
+val("Least splitting energy of the melt at 15, 25, 35% yield", melt_split(.15), f"{melt_split(.25):.2f}, {melt_split(.35):.2f} kWh/kg")
+val("Mean cell voltage that total implies for molten electrolysis at 25%", dry_oxygen('MRE', .25)[1] / KV, "V")
 val("Most oxygen hydrogen can take, 5% FeO soil", 0.05 * M['O2'] / 2 / M['FeO'] * 100, "% of soil")
 val("Most oxygen hydrogen can take, 18% FeO soil", 0.18 * M['O2'] / 2 / M['FeO'] * 100, "% of soil")
 
 # --- Mars
 
 
-def co2_intake(T_rej=250.0, T_c=150.0, f_c=0.15):
-    """Freeze CO2 out of the air: cool 60 K, then deposit. Cooler as in document 06, THP-M7."""
-    q = 0.75e3 * 60 + 5.9e5
+def frost_co2(p):            # frost point, K, from 194.65 K at 1 atm and a heat of deposition of 590 kJ/kg
+    return 1 / (1 / 194.65 - R * math.log(p / 101325) / (5.9e5 * M['CO2'] * 1e-3))
+
+
+for p_ in (0.95 * 400, 0.95 * 610, 0.95 * 870):
+    val(f"Frost point of CO2 at a partial pressure of {p_:.0f} Pa", frost_co2(p_), "K")
+val("Pressure of CO2 left over a 140 K plate", 101325 * math.exp(-5.9e5 * M['CO2'] * 1e-3 / R * (1 / 140 - 1 / 194.65)), "Pa")
+
+
+def co2_intake(T_rej=250.0, T_c=140.0, f_c=0.15):
+    """Freeze CO2 out of the air: cool from 210 K, then deposit. Cooler as in document 06, THP-M7."""
+    q = 0.75e3 * (210 - T_c) + 5.9e5
     return q / f_c * (T_rej / T_c - 1) / KWH
 
 
-val("Collecting Martian CO2 by freezing at 150 K", co2_intake(), "kWh/kg CO2")
+val("Collecting Martian CO2 by freezing at 140 K", co2_intake(), "kWh/kg CO2")
 val("Collecting it with a compressor instead, 7 mbar to 1 bar, 50% of isothermal",
     R * 250 / (M['CO2'] * 1e-3) * math.log(1e5 / 700) / 0.5 / KWH, "kWh/kg CO2")
 
 
-def mars_o2(V=1.35, util=0.5, heat=1.0):
+def mars_o2(V=1.35, util=0.5, heat=1.0, G=20.0):
     co2 = 2 * M['CO2'] / M['O2'] / util
-    return A_SYS * (co2 * co2_intake() + e_o2(V) + heat + e_liq('O2', 250)), co2
+    return A_SYS * (co2 * co2_intake() + e_o2(V) + heat + e_liq('O2', 250, G)), co2
 
 
 e1, co2need = mars_o2()
@@ -281,15 +297,18 @@ val("Liquid oxygen from Martian air, plant scale (1.35 V, half the CO2 used)", e
 val("CO2 handled per kg O2", co2need, "kg/kg")
 
 
+SULFATE, TYPICAL = (0.086, 423.0), (0.013, 573.0)     # water yield and baking temperature, read in [14]
+
+
 def mars_water(src):
     if src == 'ice':          # melt in place from 210 K
         return (C_ICE * 63 + L_FUS_ICE + 4186 * 10) / 0.5 / KWH
-    w = src
-    return ((C_R * 0.85 * (600 - 210)) / w + 2.9e6) / 0.6 / KWH
+    w, T = src
+    return ((C_R * 0.85 * (T - 210)) / w + 2.9e6) / 0.6 / KWH
 
 
-for s_ in ('ice', 0.08, 0.02, 0.0126):
-    val("Mars water from " + (s_ if s_ == 'ice' else f"soil holding {100*s_:.2g}% water"), mars_water(s_), "kWh/kg water")
+for n_, s_ in (('ice', 'ice'), ('sulfate soil, 8.6% at 423 K', SULFATE), ('clay soil, 2.7% at 573 K', (0.027, 573.0)), ('typical soil, 1.3% at 573 K', TYPICAL)):
+    val("Mars water from " + n_, mars_water(s_), "kWh/kg water")
 
 
 def mars_plant(m_prop, of, days, src='ice', duty=0.9):
@@ -300,9 +319,10 @@ def mars_plant(m_prop, of, days, src='ice', duty=0.9):
     h2o = ch4 * 2 * M['H2O'] / M['CH4']
     split = 2 * h2o                       # half of it comes back from the Sabatier reactor
     o2_made = ch4 * 2 * M['O2'] / M['CH4']
+    hrs = days * 24 * duty
     e = {'water': h2o * mars_water(src), 'electrolysis': split * W_EL, 'CO2': co2 * co2_intake(),
-         'liquefy O2': o2 * e_liq('O2', 250), 'liquefy CH4': ch4 * e_liq('CH4', 250)}
-    e['allowance 40%'] = (A_SYS - 1) * sum(e.values())
+         'liquefy O2': o2 * e_liq('O2', 250, o2 / hrs), 'liquefy CH4': ch4 * e_liq('CH4', 250, ch4 / hrs)}
+    e['allowance 40%'] = (A_SYS - 1) * (sum(e.values()) - e['water'])       # on electricity, not on heat
     tot = sum(e.values())
     return dict(ch4=ch4, o2=o2, co2=co2, h2o=h2o, o2_made=o2_made, e=e, tot=tot,
                 kW=tot / (days * 24 * duty), per=tot / m_prop)
@@ -323,35 +343,57 @@ val("Share of ideal: enthalpy to make 1 kg of 4:1 methane-oxygen", 0.2004 * 890.
 val("Heating value stored in 1 kg of propellant at 3.6 (802.3 kJ/mol CH4 burnt with all O2)",
     (3.6 / 4.6) / (4 * AT['O'] * 1e-3) * 802.3 / 3600, "kWh/kg")
 val("Electricity put in over energy released, 3.6:1", mars_plant(1.2e6, 3.6, 500)['per'] / 2.72537)
-pd = mars_plant(1.2e6, 3.6, 500, 0.08)
-val("Large ship with 8% soil in place of ice: mean power", pd['kW'], "kW")
+val("Large ship with 8.6% sulfate soil in place of ice: mean power", mars_plant(1.2e6, 3.6, 500, SULFATE)['kW'], "kW")
 
 # --- the published ascent-vehicle plant: 6,978 kg CH4 and 22,728 kg O2 in 480 days of 24 h
+# The study sizes three modules at 40% each, so its power covers 1.2 times the need, and it adds 20% for growth [14].
 MAV = (6978.0 + 22728.0, 22728.0 / 6978.0, 480)
-pm = mars_plant(*MAV, src=0.02, duty=1.0)
-H480 = 480 * 24
+H480, CAP = 480 * 24, 1.2
+pm = mars_plant(*MAV, src=TYPICAL, duty=1.0)
 case('IND-V14', 'Ascent plant: water needed', pm['h2o'], 15701, 0.01, 'kg', 'read')
 case('IND-V14', '      oxygen made with that methane', pm['o2_made'], 27912, 0.01, 'kg', 'read')
 case('IND-V14', '      CO2 taken in', pm['co2'] / H480, 1.67, 0.01, 'kg/h', 'read')
 case('IND-V14', '      soil dug at 2% water', pm['h2o'] / 0.02 / 1e3, 785.05, 0.01, 't', 'read')
-case('IND-V14', '      power, ordinary soil with 1.26% water', mars_plant(*MAV, src=0.0126, duty=1.0)['kW'], 52, 0.05, 'kW', 'FIT')
-case('IND-V14', '      power, water-rich soil with 8%', mars_plant(*MAV, src=0.08, duty=1.0)['kW'], 35, 0.10, 'kW', 'read')
-case('IND-V14', '      power, oxygen only, from the air', mars_o2()[0] * 22728 / H480, 35, 0.10, 'kW', 'read')
 
-# the first version of the chain: compressor at 50% of isothermal, 10% allowance
-w_c = R * 250 / (M['CO2'] * 1e-3) * math.log(1e5 / 700) / 0.5 / KWH
-for nm, src, pub in (('1.26% soil', 0.0126, 52), ('8% soil', 0.08, 35)):
-    e_ = mars_plant(*MAV, src=src, duty=1.0)
-    first = (e_['tot'] / A_SYS + e_['co2'] * (w_c - co2_intake())) * 1.1 / H480
-    val(f"First version, {nm}", first, f"kW ({100*(first/pub-1):+.0f}%)")
-first = 1.1 * (co2need * w_c + e_o2(1.35) + 1.0 + e_liq('O2', 250)) * 22728 / H480
-val("First version, oxygen only", first, f"kW ({100*(first/35-1):+.0f}%)")
+
+def study(src):
+    """Power by part, kW, for the study's plant at 1.2 times the need, with our allowance on electricity."""
+    G = {'O2': 22728 * CAP / H480, 'CH4': 6978 * CAP / H480}
+    p = {'soil heat': pm['h2o'] * mars_water(src), 'electrolysis': A_SYS * 2 * pm['h2o'] * W_EL, 'CO2': A_SYS * pm['co2'] * co2_intake(),
+         'O2 liq': A_SYS * 22728 * e_liq('O2', 250, G['O2']), 'CH4 liq': A_SYS * 6978 * e_liq('CH4', 250, G['CH4'])}
+    return {k: v * CAP / H480 for k, v in p.items()}
+
+
+typ, ric = study(TYPICAL), study(SULFATE)
+oxy = mars_o2(G=22728 * CAP / H480)[0] * 22728 * CAP / H480
+case('IND-V14', '      soil heat, typical soil', typ['soil heat'], 18, 0.10, 'kW', 'read')
+case('IND-V14', '      soil heat, water-rich soil', ric['soil heat'], 4, 0.10, 'kW', 'read')
+case('IND-V14', '      electrolysis of water (bar in chart)', typ['electrolysis'], 23.5, 0.10, 'kW', 'FIT')
+case('IND-V14', '      CO2 freezer and Sabatier (bar in chart)', typ['CO2'], 3.3, 0.10, 'kW', 'read')
+case('IND-V14', '      liquefying oxygen (bar in chart)', typ['O2 liq'], 3.1, 0.10, 'kW', 'FIT')
+case('IND-V14', '      liquefying methane (bar in chart)', typ['CH4 liq'], 3.2, 0.10, 'kW', 'FIT')
+case('IND-V14', '      total, water-rich soil', sum(ric.values()), 38, 0.10, 'kW', 'FIT')
+case('IND-V14', '      total, typical soil', sum(typ.values()), 52, 0.10, 'kW', 'FIT')
+case('IND-V14', '      total, oxygen only from the air', oxy, 34, 0.10, 'kW', 'FIT')
+
+# --- published lunar plants
+case('IND-V17', 'Hydrogen reduction, 10% ilmenite enriched 6x, 47% converted, 1,173 K', dry_total('H2', 0.10 * 6 * 0.47 * INTREC['ilmenite reduction, net']['O2'] / Q, 100e3 / (YEAR / 3600 * 0.7), 1173.0), 24.3, 0.24, 'kWh/kg', 'FIT')
+case('IND-V18', 'Molten electrolysis, 10 t/yr at 70% running: 2015 paper', dry_total('MRE', 0.25, G10) * G10, 32.7, 0.10, 'kW', 'FIT')
+case('IND-V18', '      same plant in the thesis of the same year', dry_total('MRE', 0.25, G10) * G10, 56.5, 0.10, 'kW', 'read')
+G_CR = 10e3 / (YEAR / 3600)              # the study runs all year; its power, 55.7 kW, includes a 30% margin [17]
+case('IND-V22', 'Carbothermal plant of 10 t/yr running all year, 12% yield', dry_total('CH4', 0.12, G_CR) * G_CR, 55.7, 0.10, 'kW', 'read')
+case('IND-V19', 'Polar plant, 2,178 t of oxygen a year with its hydrogen, per kg of oxygen', polar_propellant(0.056)[2] / FO2, 11.3, 0.10, 'kWh/kg', 'read')
 
 # --- equipment mass: kg of installed plant per kg/h of output at 1 kg/h, scaling as capacity**0.85
-EQ = {'digging and hauling, soil': 8, 'baking soil, water': 385, 'melting ice, water': 60, 'water electrolysis, water': 180,
-      'CO2 intake, CO2': 25, 'Sabatier, CH4': 100, 'air electrolysis, O2': 265, 'liquefy O2': 150, 'liquefy CH4': 180,
-      'liquefy H2': 900, 'hydrogen reduction, O2': 600, 'carbothermal, O2': 500, 'molten electrolysis, O2': 450,
+EQ = {'digging and hauling, soil': 4.3, 'baking soil, water': 415, 'melting ice, water': 60, 'water electrolysis, water': 85,
+      'CO2 intake, CO2': 60, 'Sabatier, CH4': 450, 'air electrolysis, O2': 170, 'liquefy O2': 22, 'liquefy CH4': 59,
+      'liquefy H2': 550, 'hydrogen reduction, O2': 600, 'carbothermal, O2': 500, 'molten electrolysis, O2': 230,
       'metal refining and casting, metal': 700}
+
+
+def power_mass(kw):
+    """t. Straight line through document 06's worked plants: 1.3 t at 28 kW, 13.4 t at 1,020 kW."""
+    return 1.3 + (13.4 - 1.3) / (1020 - 28) * (kw - 28)
 
 
 def plant_mass(parts):
@@ -367,20 +409,21 @@ def mars_equipment(p, days, duty=0.9, grade=None):
                        'Sabatier, CH4': p['ch4'] / h_, 'liquefy O2': p['o2'] / h_, 'liquefy CH4': p['ch4'] / h_})
 
 
-case('IND-V14', 'Ascent plant mass, soil with 2% water', mars_equipment(pm, 480, 1.0, 0.02) / 1e3, 1.7, 0.05, 't', 'FIT')
-o_ = 22728 / H480
+case('IND-V14', 'Ascent plant mass, soil with 1.3% water', mars_equipment(pm, 480, 1.0 / CAP, 0.013) / 1e3, 1.7, 0.05, 't', 'FIT')
+o_ = 22728 * CAP / H480
 case('IND-V14', '      oxygen only', plant_mass({'air electrolysis, O2': o_, 'CO2 intake, CO2': o_ * co2need, 'liquefy O2': o_}) / 1e3, 0.93, 0.05, 't', 'FIT')
 for nm, a in (('Ascent vehicle plant, 30 t in 480 days', (30e3, 3.3, 480)), ('Large ship plant, 1,200 t in 500 days', (1.2e6, 3.6, 500))):
     val(nm + ": equipment without power", mars_equipment(mars_plant(*a), a[2]) / 1e3, "t")
-    val("      power plant at 20 W/kg (100 kW class) or 50 W/kg (1 MW class)", mars_plant(*a)['kW'] / (20 if a[0] < 1e5 else 50), "t")
+    val("      power plant, line through the two plants of THP-M16", power_mass(mars_plant(*a)['kW']), "t")
 for r, k, y in (('H2', 'hydrogen reduction, O2', 0.02), ('CH4', 'carbothermal, O2', 0.12), ('MRE', 'molten electrolysis, O2', 0.25)):
-    o = 10e3 / (YEAR / 3600 * 0.7)            # 10 t a year, running 70% of the time
+    o = G10                                   # 10 t a year, running 70% of the time
     m_ = plant_mass({k: o, 'digging and hauling, soil': o / y, 'liquefy O2': o})
-    e = A_SYS * (sum(dry_oxygen(r, y).values()) + e_liq('O2', 250))
+    e = dry_total(r, y, G10)
     val(f"Lunar oxygen, 10 t/yr by {r}: equipment without power", m_ / 1e3, "t")
     val("      soil fed", 10 / y, "t/yr")
     val("      power while running", e * o, "kW")
-o = 0.056 * 0.9
+case('IND-V18', 'Molten electrolysis plant of 10 t/yr: mass less power and storage, with 38% margin',
+     plant_mass({'molten electrolysis, O2': G10, 'digging and hauling, soil': G10 / 0.25}) / 1e3, 0.27 * 1.38, 0.10, 't', 'FIT')
 val("Sintering a landing pad 30 m in radius and 0.1 m thick at 2,300 kg/m3", math.pi * 900 * 0.1 * 2300 / 1e3, "t")
 val("      electricity", math.pi * 900 * 0.1 * 2300 * C_R * 1100 / 0.5 / KWH / 1e3, "MWh")
 
@@ -456,12 +499,12 @@ val("      mass after 20 years", gx, "t")
 val("      ceiling L*I/(1-C)", 10 * 10 / (1 - closure(4)), "t")
 for t in (2, 3, 4, 5):
     val(f"      ceiling with 10 t/yr at tier {t}", 10 * 10 / (1 - closure(t)), "t")
-case('IND-V4', 'Industrial growth, closed form against small steps', gx, grow(100, 0.5, 10, closure(4), 10, 20), 1e-4, 't')
+case('IND-V4', 'Industrial growth, closed form against small steps', gx, grow(100, 0.5, 10, closure(4), 10, 20), 1e-6, 't')
 
 # ================================================================== IND-M2 ledger engine
 head("IND-M2 Rates, events and the stock ledger")
-EPS_MG = 1000        # a stock within 1 g of a limit is flagged as at the limit
-RELEASE = 0.005      # and stays flagged until it is 0.5% of capacity away from it
+EPS_MG = 1000        # a stock is flagged at 1 g from a limit, or at what the shortest step can move if that is more
+RELEASE = 0.005      # and stays flagged until it is 0.5% of capacity away, or twice the flag distance if that is more
 DT_MIN = 60.0        # events closer together than this are merged, s
 MAX_PIVOTS = 200
 
@@ -538,23 +581,31 @@ def dispatch(procs, floor, ceil, supply):
 
 
 class Ledger:
-    def __init__(self, stock, cap, procs):
+    def __init__(self, stock, cap, procs, shortest=DT_MIN):
         self.S = {k: int(round(v * 1e6)) for k, v in stock.items()}      # mg
         self.C = {k: int(round(v * 1e6)) for k, v in cap.items()}
         self.P, self.carry, self.t, self.events = procs, [0.0] * len(procs), 0.0, 0
         self.cache, self.lost, self.trims, self.maxpiv = {}, 0, 0, 0
         self.fl, self.ce = set(), set()
+        self.lo, self.hi = {}, {}            # flag distances, mg: all users, or all makers, at capacity for the shortest step
+        for k in self.S:
+            use = sum(max(0, -p.coef.get(k, 0)) * p.cap for p in procs)
+            make = sum(max(0, p.coef.get(k, 0)) * p.cap for p in procs)
+            self.lo[k] = max(EPS_MG, int(use * shortest))
+            self.hi[k] = max(EPS_MG, int(make * shortest))
+
+    def release(self, k, near):
+        return max(2 * near, int(RELEASE * self.C[k]))
 
     def flags(self):
         for k in self.S:
-            rel = max(EPS_MG, int(RELEASE * self.C[k]))
-            if self.S[k] <= EPS_MG:
+            if self.S[k] <= self.lo[k]:
                 self.fl.add(k)
-            elif self.S[k] > rel:
+            elif self.S[k] > self.release(k, self.lo[k]):
                 self.fl.discard(k)
-            if self.S[k] >= self.C[k] - EPS_MG:
+            if self.S[k] >= self.C[k] - self.hi[k]:
                 self.ce.add(k)
-            elif self.S[k] < self.C[k] - rel:
+            elif self.S[k] < self.C[k] - self.release(k, self.hi[k]):
                 self.ce.discard(k)
 
     def rates(self, supply):
@@ -624,32 +675,31 @@ class Ledger:
             for k in sorted(self.S):
                 s_ = sum(r[i] * p.coef.get(k, 0) for i, p in enumerate(self.P))     # mg/s
                 if s_ < -1e-3 and k not in self.fl:
-                    dt = min(dt, self.S[k] / -s_)
+                    dt = min(dt, (self.S[k] - self.lo[k] + 2) / -s_)
                 elif s_ > 1e-3 and k not in self.ce:
-                    dt = min(dt, (self.C[k] - self.S[k]) / s_)
-                rel = max(EPS_MG, int(RELEASE * self.C[k]))        # a flag being lifted is an event too
-                if s_ > 1e-3 and k in self.fl:
-                    dt = min(dt, (rel + 2 - self.S[k]) / s_)
+                    dt = min(dt, (self.C[k] - self.hi[k] + 2 - self.S[k]) / s_)
+                if s_ > 1e-3 and k in self.fl:                     # a flag being lifted is an event too
+                    dt = min(dt, (self.release(k, self.lo[k]) + 2 - self.S[k]) / s_)
                 elif s_ < -1e-3 and k in self.ce:
-                    dt = min(dt, (self.S[k] - self.C[k] + rel + 2) / -s_)
+                    dt = min(dt, (self.S[k] - self.C[k] + self.release(k, self.hi[k]) + 2) / -s_)
             self.advance(min(max(dt, DT_MIN), t_next - self.t), r)
             self.events += 1
 
 
-def polar_plant():
+def polar_plant(shortest=DT_MIN):
     w = 0.056
     w9 = int(w * 0.9 * Q)
     ice = {'ore': -Q, 'water': w9, 'tailings': Q - w9}
-    c_o = int(0.889 / 1.069 * Q)
-    P = [Proc('crew', {'O2': -c_o, 'water': -(Q - c_o), 'waste': Q}, 12 * 1.069 / DAY, 0, 1e3),
-         Proc('dig and bake', ice, 0.25, A_SYS * polar_ice(w) * KWH * w * 0.9),
+    c_o = int(0.895 / 1.075 * Q)
+    P = [Proc('crew', {'O2': -c_o, 'water': -(Q - c_o), 'waste': Q}, 12 * 1.075 / DAY, 0, 1e3),
+         Proc('dig and bake', ice, 0.25, polar_ice(w) * KWH * w * 0.9),
          Proc('electrolysis', INTREC_W, 0.010, A_SYS * W_EL * KWH),
          Proc('liquefy O2', {'O2': -Q, 'LOX': Q}, 0.010, A_SYS * e_liq('O2', 250) * KWH, 1e-2),
-         Proc('liquefy H2', {'H2': -Q, 'LH2': Q}, 0.0012, A_SYS * e_liq('H2', 250) * KWH, 1e-2),
+         Proc('liquefy H2', {'H2': -Q, 'LH2': Q}, 0.0012, A_SYS * e_liq('H2', 250, 0.0012 * 3600) * KWH, 1e-2),
          Proc('ship out', {'LOX': -857143, 'LH2': -142857, 'sold': Q}, 0.004, 0, 1.0)]
     stock = {'ore': 1e8, 'water': 5e3, 'tailings': 0, 'H2': 20, 'O2': 500, 'LOX': 0, 'LH2': 0, 'waste': 0, 'sold': 0}
     cap = {'ore': 1e9, 'water': 2e4, 'tailings': 1e9, 'H2': 50, 'O2': 2e3, 'LOX': 6e4, 'LH2': 1e4, 'waste': 1e6, 'sold': 1e9}
-    return Ledger(stock, cap, P)
+    return Ledger(stock, cap, P, shortest)
 
 
 INTREC_W = {'water': -Q, 'H2': INTREC['water electrolysis']['H2'], 'O2': INTREC['water electrolysis']['O2']}
@@ -670,12 +720,14 @@ val("Most pivots in one dispatch", L1.maxpiv)
 val("Trim rounds used / last resorts", L1.trims, f"/ {L1.lost}")
 val("Propellant shipped", L1.S['sold'] / 1e9, "t")
 val("Soil dug", (1e14 - L1.S['ore']) / 1e9, "t")
-L2 = polar_plant()
 h = 900.0
+L2 = polar_plant(h)
 for n in range(int(round(yrs * YEAR / h))):
     L2.advance(h, L2.rates(power_ridge(L2.t + 1.0)))
 case('IND-V5', 'Two-year plant, events against 15-minute steps: shipped', L1.S['sold'] / 1e9, L2.S['sold'] / 1e9, 0.01, 't')
 case('IND-V5', '      soil dug', (1e14 - L1.S['ore']) / 1e9, (1e14 - L2.S['ore']) / 1e9, 0.01, 't')
+case('IND-V5', '      oxygen and water the crew got, share of need, events', L1.S['waste'] / 1e6 / (12 * 1.075 * L1.t / DAY), 1, 1e-6, '')
+val("      same share in the 15-minute steps", L2.S['waste'] / 1e6 / (12 * 1.075 * L2.t / DAY))
 case('IND-V5', '      total mass change, events', sum(L1.S.values()) - m0, 0, 0, 'mg', mode='abs')
 case('IND-V5', '      total mass change, steps', sum(L2.S.values()) - m0, 0, 0, 'mg', mode='abs')
 
@@ -707,7 +759,7 @@ def dispatch_list(procs, floor, ceil, supply, passes=32):
 
 
 for label, order in (('ore first', (0, 1, 2, 3, 4, 5)), ('product first', (0, 5, 4, 3, 2, 1))):
-    L3, cache3 = polar_plant(), {}
+    L3, cache3 = polar_plant(h), {}
     L3.P = [L3.P[i] for i in order]
     for n in range(int(round(yrs * YEAR / h))):
         L3.flags()
@@ -758,11 +810,28 @@ case('IND-V6', '      worst stock below empty or above full', max(out, 0), 0, 0,
 val("      most events in one run", ev)
 val("      last-resort steps used", lastr)
 
+# lunar plants with random sizes, stocks and power: the crew must always be served in full
+short, trims = 1.0, 0
+for trial in range(20):
+    L4 = polar_plant()
+    for p in L4.P[1:]:
+        p.cap *= float(rng.uniform(0.5, 2))
+    L4 = Ledger({k: v / 1e6 * float(rng.uniform(0.1, 1)) for k, v in L4.S.items()}, {k: v / 1e6 for k, v in L4.C.items()}, L4.P)
+    day_, night_ = float(rng.uniform(80e3, 500e3)), float(rng.uniform(12e3, 40e3))
+    L4.run(YEAR / 2, lambda t: day_ if (t % T_LUN) < 0.8 * T_LUN else night_, brk)
+    short = min(short, L4.S['waste'] / 1e6 / (12 * 1.075 * L4.t / DAY))
+    trims += L4.trims
+case('IND-V6', '20 random lunar plants, half a year: least share of crew need met', short, 1, 1e-6, '')
+val("      trim rounds used in all of them", trims)
+
 # ================================================================== IND-M12 reduce and expand
 head("IND-M12 A detailed base becomes a ledger and comes back")
 
 
-def met(P, q=0.87):
+FOOD = 0.680 / 0.895                  # kg of dry food oxidized per kg of oxygen, CRW-M1
+
+
+def met(P, q=1.085 / 0.895 * 31.998 / 44.009):         # CO2 over O2 of the reference day in CRW-M1
     n = P / ((16490 + 4630 * q) * 22.414)
     return n * M['O2'] * 1e-3, q * n * M['CO2'] * 1e-3       # kg/s
 
@@ -802,7 +871,7 @@ class Base:
         o, c = met(P)
         for j in range(4):
             o_, c_ = o * self.n[j] * dt, c * self.n[j] * dt
-            f_, w_ = 0.632 * o_, 0
+            f_ = FOOD * o_
             self.gas['O2'][j] -= o_
             self.gas['CO2'][j] += c_
             self.tank['food'][0] -= f_
@@ -887,9 +956,9 @@ h_made = w_d * (1 - FO2)
 h_used = min(h_made, 3.6e-6 * DAY)
 co2_used = h_used * M['CO2'] / (4 * M['H2'])
 ch4 = co2_used * M['CH4'] / M['CO2']
-rate = {'O2': -o_d + w_d - h_made, 'CO2': c_d - co2_used, 'food': -0.632 * o_d,
-        'H2O': o_d * 1.632 - c_d - w_d + h_used + co2_used - ch4, 'H2': h_made - h_used, 'CH4': ch4, 'N2': 0.0, 'solids': 0.0}
-gross = {'O2': o_d, 'CO2': c_d, 'food': 0.632 * o_d, 'H2O': w_d, 'H2': h_made, 'CH4': ch4}
+rate = {'O2': -o_d + w_d - h_made, 'CO2': c_d - co2_used, 'food': -FOOD * o_d,
+        'H2O': o_d * (1 + FOOD) - c_d - w_d + h_used + co2_used - ch4, 'H2': h_made - h_used, 'CH4': ch4, 'N2': 0.0, 'solids': 0.0}
+gross = {'O2': o_d, 'CO2': c_d, 'food': FOOD * o_d, 'H2O': w_d, 'H2': h_made, 'CH4': ch4}
 worst = 0.0
 for k in gross:
     led = before[k] + rate[k] * ND
@@ -999,7 +1068,7 @@ def wright(t1, n, lr=0.85):
 
 val("Time for 100 repeats at an 85% learning curve, as a multiple of the first", wright(1, 100))
 val("Closed form n^(1+b)/(1+b) with half-step correction", ((100.5)**(1 + math.log2(.85)) - 0.5**(1 + math.log2(.85))) / (1 + math.log2(.85)))
-ISS_M, ISS_N, ISS_H = 419.7, 161, 1015.0
+ISS_M, ISS_N, ISS_H = 419.7, 159, 1002.6      # t, spacewalks, hours, read
 val("Station assembly: spacewalk hours per tonne", ISS_H / ISS_M, "h/t (fit)")
 val("      suited crew-hours per tonne", 2 * ISS_H / ISS_M, "h/t (fit)")
 val("      hours per spacewalk", ISS_H / ISS_N, "h")
@@ -1011,9 +1080,14 @@ def eva_cost(hours=6.5, overhead=5.0, inside=1.0):
 
 
 val("Crew-hours spent per suited crew-hour of work", eva_cost())
-val("A 5,000 t ship of 20 t modules at the station rate: spacewalk hours", 5000 * ISS_H / ISS_M, "h")
-val("      same with 85% learning over 250 modules", ISS_H / ISS_M * 20 * wright(1, 250), "h")
-val("      years at three spacewalks a week", ISS_H / ISS_M * 20 * wright(1, 250) / 6.3 / 3 / 52)
+T_MOD = ISS_H / wright(1, round(ISS_M / 20))      # first 20 t module, so that 21 of them take the station's hours
+val("First 20 t module, with 85% learning over the station's 21", T_MOD, "h of spacewalk (fit)")
+val("A 5,000 t ship of 20 t modules at the station's average: spacewalk hours", 5000 * ISS_H / ISS_M, "h")
+val("      same with 85% learning over 250 modules", T_MOD * wright(1, 250), "h")
+val("      years at three spacewalks a week", T_MOD * wright(1, 250) / 6.3 / 3 / 52)
+for n_ in (1, 100):
+    b_ = 1 + math.log2(.85)
+    val(f"      closed form of the learning sum over the sum, {n_} joints", ((n_ + .5)**b_ - .5**b_) / b_ / wright(1, n_))
 # structural consequence
 val("Axial load ratio, 4 g ascent against 0.01 g orbital thrust", 4 / 0.01)
 
@@ -1097,23 +1171,9 @@ rho_air = (22.7e3 * M['O2'] + 26.6e3 * M['N2'] + 1.1e3 * M['H2O'] + 0.4e3 * M['C
 case('IND-V11', 'Torus air mass at half pressure', rho_air * V_t / 1e6, 44.0, 0.10, 'kt', 'read')
 
 
-def torus_shell(p, V, m_in, V_rim, rho, sig):
-    """Hoop skin for pressure, plus ring tension for the spinning contents, plus the structure's own weight."""
-    return (2 * p * V + m_in * V_rim**2) * rho / sig / (1 - V_rim**2 * rho / sig)
-
-
-V_rim = 830 * (1 * math.pi / 30)
-M_IN, RHO_AL = 530e6, 2700.0             # internal mass and density stated by the study
-case('IND-V11', 'Torus structure, skin for pressure plus skin for spin', torus_shell(PT, V_t, M_IN, V_rim, RHO_AL, 200e6) / 1e6, 150.0, 0.10, 'kt', 'read')
-val("      if the 530,000 t included the structure", torus_shell(PT, V_t, M_IN - 150e6, V_rim, RHO_AL, 200e6) / 1e6, "kt")
-A_ring = (M_IN / (2 * math.pi * RT) * V_rim**2 + PT * math.pi * rT**2) / (200e6 - RHO_AL * V_rim**2)
-A_tube = 2 * math.pi * rT**2 * PT / 200e6
-val("      if one skin carries both directions (document 03 without its 1.8)", 2 * math.pi * RT * RHO_AL * max(A_ring, A_tube) / 1e6, "kt")
-val("      floor load of the internal mass on 678,000 m2", M_IN * 9.81 / 678e3 / 1e3, "kPa (study: 7.66)")
 val("Ring tension of the shield if it spun, over the pressure force", 9.9e9 / (2 * math.pi * RT) * (math.pi / 30)**2 * RT * RT / (PT * math.pi * rT**2))
 val("Shield mass per person, 10,000 people", A_t * 4.5 / 1e4, "t")
-for nm, a in (('Buried habitat, 40 m2 roof per person at 3 t/m2', 120),):
-    val(nm, a, "t of soil per person")
+val("Buried habitat, 40 m2 of roof per person at 3 t/m2", 40 * 3, "t of soil per person")
 
 # ================================================================== IND-M10 food
 head("IND-M10 Food, people and labor")
@@ -1137,8 +1197,8 @@ def palace(y):
 
 case('IND-V12', 'Lunar Palace 1: share of food grown inside, wheat yield', palace(Y_WHEAT), 0.73, 0.15, '', 'read')
 case('IND-V12', 'Lunar Palace 1: share of food grown inside, mixed yield', palace(Y_MIX), 0.73, 0.15, '', 'FIT')
-case('IND-V12', 'Wheat at 150 mol/m2/day: total growth', Y_WHEAT * 150, 138, 0.15, 'g/m2/d', 'memory')
-case('IND-V12', '      edible growth', Y_WHEAT * HI * 150, 60, 0.15, 'g/m2/d', 'memory')
+case('IND-V12', 'Wheat at 150 mol/m2/day: total growth', Y_WHEAT * 150, 138, 0.15, 'g/m2/d', 'read')
+case('IND-V12', '      edible growth', Y_WHEAT * HI * 150, 60, 0.15, 'g/m2/d', 'read')
 for ppfd, hr in ((300, 16), (600, 16), (1000, 20)):
     e_, bio, w_ = crop(ppfd, hr)
     val(f"Crops at {ppfd} umol/m2/s for {hr} h: area per person", E_DAY / e_, "m2")
@@ -1151,7 +1211,19 @@ for nm, sol, tr in (('Earth orbit', 1361, 0.7), ('Mars, clear day mean', 586.2 *
     val("      area per person (light capped at 100 mol)", E_DAY / (min(dli, 100) * Y_MIX * HI * E_BIO / 1e3), "m2")
 val("Solar array area on Mars to light one person's crops, 25% cells, daily mean 150 W/m2",
     E_DAY * 1e6 / 86400 / (Y_MIX * HI * E_BIO / 1e3 * LED) / 0.25 / 150, "m2")
-val("Dry food per person-day at 17.5 MJ/kg", E_DAY / E_BIO, "kg")
+_o, _c = 0.895, 1.085                    # kg of oxygen and CO2 per person-day, CRW-M1; food and water by balance
+_f = 0.680
+_w = _o + _f - _c
+_t = _c + _w
+val("Crop recipe, reverse of CRW-M1: CO2 and water in", _c / _t, f"and {_w/_t:.4f}")
+val("      oxygen and dry biomass out", _o / _t, f"and {_f/_t:.4f}")
+_C = _c / _t * AT['C'] / M['CO2']
+_H = _w / _t * 2 * AT['H'] / M['H2O']
+val("      biomass by mass: carbon, hydrogen, oxygen", _C / (_f / _t), f"{_H/(_f/_t):.4f} {1-(_C+_H)/(_f/_t):.4f}")
+
+
+SPARES = {'habitat': 0.004, 'life support': 0.084, 'crops, 80 kg/m2': 0.02, 'power and heat rejection': 0.02,
+          'shops and vehicles': 0.05}      # share of mass a year, from FLR-M6
 
 
 def settlement(N, food_local=1.0, pop_work=0.6):
@@ -1161,13 +1233,14 @@ def settlement(N, food_local=1.0, pop_work=0.6):
     kw['pumps, coolers 15%'] = 0.15 * sum(kw.values())
     ptot = sum(kw.values())
     eq = {'habitat': 4.0 * N, 'life support': 0.8 * N, 'crops, 80 kg/m2': 0.08 * area,
-          'power and heat rejection, 50 W/kg': ptot / 50, 'shops and vehicles': 3.0 * N}
+          'power and heat rejection': power_mass(ptot), 'shops and vehicles': 3.0 * N}
     m = sum(eq.values())
     hours = {'crops 0.02 h per m2 per day': 0.02 * area * 365.25, 'maintenance 15 h per t per year': 15 * m,
              'health, teaching, kitchen, administration': 500 * N}
-    return area, kw, ptot, eq, m, 0.05 * m, hours, N * pop_work * 1900
+    return area, kw, ptot, eq, m, sum(SPARES[k] * v for k, v in eq.items()), hours, N * pop_work * 1900
 
 
+imports = {}
 for fl in (1.0, 0.25):
     a_, kw_, pt, eq_, m_, sp_, hrs, have = settlement(100, fl)
     print(f"    Settlement of 100 people on Mars, {100*fl:.0f}% of food grown locally")
@@ -1178,15 +1251,21 @@ for fl in (1.0, 0.25):
     for k, v in eq_.items():
         val("  equipment: " + k, v, "t")
     val("equipment total", m_, "t")
-    val("spares at 5% a year", sp_, "t/yr")
+    val("spares by FLR-M6", sp_, f"t/yr ({100*sp_/m_:.1f}% of equipment)")
+    val("whole machines retired after 20 years", m_ / 20, "t/yr")
     for t in (0, 3, 4):
-        val(f"  of which imported at tier {t}", sp_ * (1 - closure(t)), "t/yr")
+        val(f"  spares and replacements imported at tier {t}", (sp_ + m_ / 20) * (1 - closure(t)), "t/yr")
     for k, v in hrs.items():
         val("  labor: " + k, v, "h/yr")
     val("labor needed / available", sum(hrs.values()), f"/ {have:.0f} h/yr ({100*sum(hrs.values())/have:.0f}%)")
-    val("dry food imported", (1 - fl) * 0.62 * 100 * 365.25 / 1e3, "t/yr")
-    val("radiator, two-sided, 300 K, for all of that power", pt / 0.70, "m2")
-val("oxygen breathed by 100 people", 0.889 * 100 * 365.25 / 1e3, "t/yr")
+    food = (1 - fl) * 0.80 * 100 * 365.25 / 1e3          # dry food solids of CRW-M1
+    val("dry food imported", food, "t/yr")
+    imports[fl] = food + (sp_ + m_ / 20) * (1 - closure(3))
+    val("food, spares and replacements imported at tier 3", imports[fl], "t/yr")
+    val("life in the growth equation, 1/(spares share + 5%)", 1 / (sp_ / m_ + 0.05), "years")
+    val("radiator, two-sided, 300 K, sink ignored / 210 K sink", pt / 0.70, f"m2 / {pt/0.70/(1-(210/300)**4):.0f}")
+val("Cargo saved by the full farm", imports[0.25] - imports[1.0], "t/yr")
+val("Oxygen breathed by 100 people", 0.895 * 100 * 365.25 / 1e3, "t/yr")
 val("Water moving through 60 m2 of crops at 6.1 kg/m2/day: latent heat", 60 * 6.1 * 2.45e6 / 86400 / 1e3, "kW per person")
 
 # population
@@ -1196,25 +1275,24 @@ for N in (100, 500, 5000):
     val(f"Founders {N}, one third breeding: diversity kept after 10 generations", (1 - 1 / (2 * ne))**10)
 
 
-def leslie(N, tfr, e0, years, step=5):
-    """20 five-year bins, both sexes together. tfr births per woman spread over ages 20 to 40, plain exponential survival."""
-    n = np.zeros(20)
-    n[4:9] = N / 5
-    surv = 0.9985**step
-    for _ in range(int(years / step)):
-        births = n[4:8].sum() * 0.5 * tfr / 20 * step
-        n[1:] = n[:-1] * surv
-        n[16:] *= 0.55
+def people(N, tfr, years):
+    """100 one-year ages, both sexes together. Births spread evenly over ages 20 to 39, half of them girls."""
+    n = np.zeros(100)
+    n[20:45] = N / 25
+    surv = np.where(np.arange(100) < 80, 0.9985, 0.89)      # yearly survival by age
+    for _ in range(years):
+        births = n[20:40].sum() * 0.5 * tfr / 20
+        n[1:] = n[:-1] * surv[:-1]
         n[0] = births * 0.995
     return n
 
 
 for tfr in (0.0, 1.5, 2.1, 3.0):
-    n = leslie(1000, tfr, 80, 50)
+    n = people(1000, tfr, 50)
     val(f"1,000 settlers aged 20 to 45, {tfr} children per woman, no arrivals: people after 50 years", n.sum())
-    val("      share aged 20 to 65", n[4:13].sum() / n.sum())
+    val("      share aged 20 to 65", n[20:65].sum() / n.sum())
 
-# ================================================================== IND-M12 fusion fuel
+# ================================================================== IND-M13 fusion fuel
 head("IND-M13 Fusion fuel")
 U3 = 3.01603
 E_HE3 = 18.353e6 * 1.602176634e-19 / (U3 * AMU)
@@ -1233,15 +1311,15 @@ for ppb in (4, 10, 20):
     val("      fusion energy over that heat", E_HE3 / q)
     val("      ground stripped 3 m deep for 1 t of helium-3", so * 1e3 / 1700 / 3 / 1e6, "km2")
 val("Without heat recovery at 10 ppb", E_HE3 / moon_he3(10, 0.0)[1])
-q_kg = 154.4 * 0.95e3 * 670 * 0.15 / 1e6
-case('IND-V13', 'Heat for a 556 t/h lunar miner at 700 C, 85% recovery', 556e3 / 3600 * 0.95e3 * 670 * 0.15 / 1e6, 12.3, 0.30, 'MW', 'memory')
-for nm, he_h2, r34 in (('Jupiter', 0.157, 1.66e-4), ('Saturn (helium poorly known)', 0.0337, 1.66e-4), ('Uranus (ratio assumed)', 0.18, 1.66e-4)):
+case('IND-V13', 'Heat for a 556 t/h lunar miner, 30 to 700 C, 85% recovery', 556e3 / 3600 * 0.95e3 * 670 * 0.15 / 1e6, 12.3, 0.10, 'MW', 'read')
+val("Heat capacity that the published 82 MW without recovery implies", 82e6 / 157 / 670, "J/(kg K)")
+for nm, he_h2, r34 in (('Jupiter', 0.157, 1.66e-4), ('Saturn (helium poorly known)', 0.0337, 1.66e-4), ('Uranus (isotope ratio assumed)', 0.152 / 0.848, 1.66e-4)):
     x = he_h2 * r34 * U3 / (2.016 + he_h2 * 4.0026)
     val(f"{nm}: helium-3 by mass", x * 1e6, "ppm")
     val("      gas processed per kg", 1 / x / 1e3, "t")
-x_u = 0.18 * 1.66e-4 * U3 / (2.016 + 0.18 * 4.0026)
+x_u = 0.152 / 0.848 * 1.66e-4 * U3 / (2.016 + 0.152 / 0.848 * 4.0026)
 q_u = 1 / x_u * 3.36 / 0.2 * KWH
-val("Uranus: cooling all the gas to 20 K at 20% of ideal, no recovery", q_u / 1e12, "TJ per kg")
+val("Uranus: liquefying all the gas at 20% of ideal, heat rejected at 300 K", q_u / 1e12, "TJ per kg")
 val("      fusion energy over that work", E_HE3 / q_u)
 v_u = math.sqrt(5793951.3e9 / 25559e3)
 val("Uranus: orbital speed at cloud tops / after the planet's spin", v_u / 1e3, f"km/s / {(v_u - 2*math.pi*25559e3/(0.71833*86400))/1e3:.1f}")

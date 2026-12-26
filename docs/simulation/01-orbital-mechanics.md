@@ -26,7 +26,7 @@ Worked numbers come from [`checks/check_01_orbits.py`](checks/check_01_orbits.py
 
 ## 1. What this document covers and what the player notices
 
-This document owns position, velocity, gravity including the Sun's relativistic term, Sun direction, eclipse and encounter prediction. It reads thrust from [02](02-propulsion.md), mass from [03](03-structures-and-mass.md), atmospheric density and aerodynamic force from [04](04-aerodynamics-atmospheres-entry.md), and attitude from [05](05-attitude-guidance-navigation-communication.md).
+This document owns position, velocity, gravity including the Sun's relativistic term, Sun direction, eclipse and encounter prediction. It reads thrust from [02](02-propulsion.md), mass and slosh from [03](03-structures-and-mass.md), atmospheric density and aerodynamic force from [04](04-aerodynamics-atmospheres-entry.md), and attitude from [05](05-attitude-guidance-navigation-communication.md).
 
 The player notices it in these ways:
 
@@ -149,7 +149,7 @@ These are differences from the real planet. The player never sees them, because 
 | Uranus, Neptune | 4, zonal | | | | | see note |
 | Large moons | 2 | | | | | J₂ and C₂₂ from JPL, where measured |
 
-The game ships the coefficient files. The unnormalized low-degree values below are for checking a loader. They replace the J₂ column of the constants file wherever the two differ, because that column comes from older fact sheets that don't state a reference radius (ORB-Q1).
+The game ships the coefficient files. The unnormalized low-degree values below are for checking a loader. The [constants file](reference/constants.md#oblateness) gives the same J₂ values for Venus, Earth, the Moon, Mars, Jupiter and Saturn, rounded, with the same reference radii.
 
 | Body | R, km | J₂ × 10⁶ | J₃ × 10⁶ | J₄ × 10⁶ | Other × 10⁶ | Status |
 |---|---|---|---|---|---|---|
@@ -163,7 +163,7 @@ The game ships the coefficient files. The unnormalized low-degree values below a
 | Mercury | 2,440 | 50.3 | | | C₂₂ 8.0 | HgM008 [9], from memory (unconfirmed) |
 | Venus | 6,051.8 | 4.458 | | | | constants.md |
 
-Always use the reference radius that belongs to the coefficients. Saturn's and the Moon's are not the radii in the constants file. The series is used down to the ground, including below the reference sphere: at the lowest point of the Moon the degree-50 terms are 1.33 times their size on the sphere, which is harmless.
+Always use the reference radius that belongs to the coefficients. For the Moon, Mars, Saturn and Neptune it is not the body's own radius. The series is used down to the ground, including below the reference sphere: at the lowest point of the Moon the degree-50 terms are 1.33 times their size on the sphere, which is harmless.
 
 **Small bodies.** Harmonics diverge close to an irregular body. Phobos, Deimos, Bennu and other bodies under 100 km across use the exact field of a uniform triaxial ellipsoid with semi-axes a > b > c, which holds from far away down to the surface:
 
@@ -179,7 +179,7 @@ $$\mathbf a=\sum_j \mu_j\frac{\mathbf X_j-\mathbf x}{|\mathbf X_j-\mathbf x|^3}+
 
 - **x** is the craft and **X**_j body j, both relative to the barycenter. The sum always covers the Sun, eight planet systems, Pluto and the Moon. A planet system counts as one mass at its barycenter until the craft is closer than the split distance, where that approximation would err by 10⁻¹¹ m/s²: Earth 0.144 au, Jupiter 0.39, Saturn 0.30, Uranus 0.09, Neptune 0.10, Pluto 0.013. Mars uses its sphere of influence. Inside it, the planet and its moons act separately.
 - **g**_harm is the sum of ORB-M2 over every body whose degree-2 acceleration at the craft can exceed 10⁻¹¹ m/s², which is the case out to $r=(3J_2\mu R^2/10^{-11})^{1/4}$: 1.5 million km from Earth, 0.17 from the Moon, 0.73 from Mars, 41 from Jupiter, 29 from Saturn and 8 from Uranus and Neptune. A craft beside Phobos therefore still feels the J₂ of Mars, which is 1.9 × 10⁻⁴ m/s² there.
-- **F** is the sum of all FORCE sets, in N, and m the mass in kg, from MASS.
+- **F** is the sum of all FORCE sets except slosh, which ORB-M3 treats separately, in N, and m the mass in kg, from MASS.
 
 **Sunlight.** Radiation pressure is $P=\frac{S_0}{c}\left(\frac{au}{d}\right)^2$, which is 4.54 × 10⁻⁶ N/m² at 1 au, with d the distance from the Sun. For a craft described by up to 12 flat plates with area A_i (m²), outward normal **n**_i, specular reflectivity ρ_s and diffuse reflectivity ρ_d, and **ŝ** the direction to the Sun:
 
@@ -225,6 +225,10 @@ $$\mathbf u'=\mathbf u_n+\tfrac h2\mathbf a_n,\qquad \boldsymbol\rho_{n+1}=\bold
 $$\text{free fall: }\ \mathbf a=\mathbf g(\mathbf R+\boldsymbol\rho)-\mathbf g(\mathbf R)+\frac{\mathbf F}{m}\qquad \text{surface: }\ \mathbf a=\mathbf g(\mathbf R_s+\boldsymbol\rho)-\boldsymbol\omega\times(\boldsymbol\omega\times(\mathbf R_s+\boldsymbol\rho))-2\boldsymbol\omega\times\mathbf u+\frac{\mathbf F}{m}$$
 
 Here **g** stands for all gravity terms of ORB-M5. In the surface frame it also contains $-\ddot{\mathbf X}_{origin}$. Forces and the Coriolis term at step n+1 use the predicted rate $\mathbf u'+\frac h2\mathbf a_n$, once, with no iteration. For thrust, replace h**F**/m by the exact velocity gain $v_e\ln(m_n/m_{n+1})$ along the thrust direction, where v_e is the effective exhaust velocity in m/s and m the mass before and after the step; half goes to each half-kick. A thruster pulse of impulse J (N s) at time δ after the start of the step adds **J**/m to **u** and **J**(h − δ)/m to **ρ** at the end of the step.
+
+**Sloshing propellant.** **ρ** normally follows the craft's center of mass. While propellant sloshes, it follows the center of the rigid part, which is the craft without its slosh masses. The rigid part and the slosh masses are solved together by the coupled equations of [STR-M9](03-structures-and-mass.md#str-m9-slosh), which use a sideways mass and a pitch inertia without the slosh masses, and outside forces held over the step at their values from its start. The mean sideways acceleration that STR-M9 returns replaces the sideways part of **F**/m in both half-kicks. The first half-kick turns it to inertial axes with the attitude at the start of the step, the second with the attitude at the end. Force along the vehicle's long axis acts on the whole mass, and gravity acts as before. The slosh force that 03 publishes in FORCE is for loads and bending and is left out of **F**, because the solution already contains it. A slosh force from the previous step is never used, because it would feed energy into the wave. Holding the outside forces costs half a step of their net change, which is 5 mm/s for a sideways acceleration that rises by 1 m/s².
+
+With $\mathbf d_i$ the position of slosh mass $m_i$ from the center of the rigid part, in inertial axes, and $M$ the whole mass, the craft's center of mass is at $\boldsymbol\rho+\sum m_i\mathbf d_i/M$ and moves at $\mathbf u+\sum m_i\dot{\mathbf d}_i/M$. The state is converted this way when slosh starts or ends, which conserves momentum. In a 60 s burn with 150 t sloshing on a rigid part of 700 t, the result is 0.08 mm from a high-order solution (ORB-V37).
 
 Rules:
 
@@ -357,7 +361,7 @@ The planner shows this loss and offers to split the burn over several periapsis 
 
 ### ORB-M11 Planning tools
 
-The planner offers solutions to pick from: transfer windows, free returns, flyby targets. Each is found with a simple method (F1) and then refined in the full model (F2) by differential correction. Every transfer plan carries its planned correction points and a propellant allowance for them. All tools start from the agency's estimate: the craft's state from NAV and the worlds as [document 14](14-world-knowledge.md) describes them, not the truth. With the campaign rule "navigation errors" off, the state estimate equals the truth.
+The planner offers solutions to pick from: transfer windows, free returns, flyby targets. Each is found with a simple method (F1) and then refined in the full model (F2) by differential correction. Every transfer plan carries its planned correction points and a propellant allowance for them. All tools start from the agency's estimate: the craft's state from NAV and the worlds as [document 14](14-world-knowledge.md) describes them, not the truth. While the campaign rule "navigation errors" is off, the state estimate equals the truth.
 
 | Tool | Method | What it gives |
 |---|---|---|
@@ -435,17 +439,19 @@ Where a path is too slow to meet the target while dragging, the planner lowers t
 
 **Motion.** Brouwer's closed-form rates for node, periapsis and mean anomaly (first order in J₂ and J₄, second in J₂), and altitude loss at $\dot a=-\bar\rho\,\frac{C_dA}{m}\sqrt{\mu a}$. Here $\bar\rho$ is density averaged over the orbit in kg/m³ and C_dA/m the drag coefficient times area over mass, in m²/kg. In geostationary orbit the ledger charges 41 to 51 m/s a year for north–south station-keeping.
 
-**Close approaches.** Once per simulated day, and whenever a craft in Live, Fast or Coast changes its orbit, each ledger craft is screened against every craft in those regimes. Craft in ORB-M9 are not screened, because their position along the orbit is not tracked. Pairs whose altitude ranges, padded by 30 km, don't overlap are skipped. For the rest, the separation over the next 24 hours is computed from the closed-form positions, and the ledger craft is promoted if it falls below 30 km: 20 km of margin, twice the distance at which craft join a local scene, plus 10 km for the error of the closed-form position. That allowance covers the short-period J₂ motion that mean elements leave out, about 2 km radially and 3 km along the track in low Earth orbit, and less than 1 km of along-track drift in a day from a 10% error in mean density (Tuned). Ledger craft are not screened against each other; collisions among background objects and with craft in ORB-M9 belong to the debris model in [document 10](10-failures-and-reliability.md).
+**Close approaches.** Once per simulated day, and whenever a craft in Live, Fast or Coast changes its orbit, each ledger craft is screened against every craft in those regimes. Craft in ORB-M9 are not screened, because their position along the orbit is not tracked. Pairs whose altitude ranges, padded by 30 km, don't overlap are skipped. For the rest, the separation over the next 24 hours is computed from the closed-form positions, and the ledger craft is promoted if it falls below 30 km: 20 km of margin, twice the distance at which craft join a local scene, plus 10 km for the error of the closed-form position. That allowance covers the short-period J₂ motion that mean elements leave out, about 2 km radially and 3 km along the track in low Earth orbit, and less than 1 km of along-track drift in a day from a 10% error in mean density (Tuned). Ledger craft are not screened against each other; collisions among background objects and with craft in ORB-M9 belong to the debris model of document 10, [FLR-M11](10-failures-and-reliability.md#flr-m11-breakup-collisions-and-debris-growth).
 
 ## 4. Behavior under time warp
 
 | Regime | What runs | Hand-off |
 |---|---|---|
-| Live, Fast | ORB-M3 with full forces. The anchor runs ORB-M4. Delegated flight jobs run the same. | To Coast: **r** = **R** + **ρ**, rounded once (below 1 nm in Earth orbit). Same gravity model, so energy and angular momentum carry over to rounding. |
+| Live, Fast | ORB-M3 with full forces. The anchor runs ORB-M4. | To Coast: slosh has settled or been ended by the capture rule in [03](03-structures-and-mass.md#4-behavior-under-time-warp). Then **r** = **R** + **ρ**, rounded once (below 1 nm in Earth orbit). Same gravity model, so energy and angular momentum carry over to rounding. |
 | Coast | ORB-M4 with all forces. Drag and sunlight follow the declared attitude mode. | To Live: the craft becomes its own anchor with **ρ** = 0. Nothing changes. |
 | Campaign | ORB-M9 for close orbits, ORB-M4 for everything else, ORB-M13 for the background fleet | Through the averaging in ORB-M9. The averaged semi-major axis, plane and eccentricity vector are conserved to better than 1 m and 10⁻⁶. Position along the orbit is conserved on a direct round trip and only estimated after an elapsed interval. |
 
 A craft returned from Campaign before one full revolution has passed is restored from its saved entry state and propagated in Coast. This stops repeated switching from adding small errors.
+
+**Delegated flights** ([foundations 4.4](00-foundations.md#44-delegated-flights)). A flight job runs ORB-M3 and ORB-M4 as Live does, so its path is the one the player would have seen by watching. A certified table holds propellant, wear and loads but no path, so a craft advanced from one enters the campaign in the orbit of its flight plan, at the planned time. If the player opens that flight, the position and speed shown are those of its full job, without a scale factor, and the recorded orbit doesn't change. Taking over makes the job's path the craft's own from that moment.
 
 In the tested cases the tolerances of foundations 4.3 are met: 0.01 m a day against 10 m on a closed orbit, 2 m a year against 1 km in cruise, and 0.3% and 0.003° against 1% and 0.1° in Campaign.
 
@@ -456,8 +462,8 @@ A regime follows from what happens to the craft and what it has been told to do,
 | Direction | Packet | Contents used or supplied |
 |---|---|---|
 | In | COMMAND | Declared attitude mode, low-thrust direction mode, burns when they fall due |
-| In | MASS | Mass, for **F**/m |
-| In | FORCE | Every source, in the vehicle frame, turned with the attitude quaternion from 05. In Coast and Campaign, 04 supplies $\frac{C_dA}{m}$ for each attitude mode, including tumbling, and density as a function of position and time that returns a value and changes nothing. |
+| In | MASS | Mass, for **F**/m. While propellant sloshes, the rigid part's mean sideways acceleration comes from the solution in STR-M9. |
+| In | FORCE | Every source except slosh, in the vehicle frame, turned with the attitude quaternion from 05. In Coast and Campaign, 04 supplies $\frac{C_dA}{m}$ for each attitude mode, including tumbling, and density as a function of position and time that returns a value and changes nothing. |
 | In | GROUND | Terrain height, and the highest elevation per 1° tile, for the impact event |
 | In | NAV, BELIEF | Estimated state and covariance, and the agency's model of each world, for ORB-M11 and ORB-M12 |
 | Out | ENV | Position and velocity; latitude, longitude and altitude over the ellipsoid; gravity vector and 3 × 3 gradient; Sun direction, solar flux, eclipse fraction |
@@ -506,7 +512,7 @@ A stored Coast step takes 400 bytes, so a day in low Earth orbit is 156 kB.
 
 ## 8. Validation cases
 
-Checked cases are reproduced by the script today. A fit is a case whose input or tolerance was settled after its answer was known, and it doesn't count as a pass. Of 40 scripted cases, 35 pass, 1 misses and 4 are fits; 8 more are targets for the real implementation. The venue for every checked case and fit is the design script.
+Checked cases are reproduced by the script today. A fit is a case whose input or tolerance was settled after its answer was known, and it doesn't count as a pass. Of 41 scripted cases, 36 pass, 1 misses and 4 are fits; 8 more are targets for the real implementation. The venue for every checked case and fit is the design script.
 
 | ID | Quantity | Kind | Computed | Expected | Tolerance | Source | Status |
 |---|---|---|---|---|---|---|---|
@@ -547,13 +553,14 @@ Checked cases are reproduced by the script today. A fit is a case whose input or
 | ORB-V27 | Live burn on a moving anchor, position | Analytic | 0.01 mm | 0 | 0.1 m | high-order run | Checked, pass |
 | ORB-V28 | Pass 30 km from Phobos, position | Analytic | 3 mm | 0 | 1 m | 5 s fixed steps | Checked, pass |
 | ORB-V29 | Space Station altitude loss with density from 04 | Mission | | about 100 m a day | 30%, the default for upper-atmosphere density | [19] | Target, headless mission. The rate needs a mean density of 3.5 × 10⁻¹² kg/m³ at a C_dA/m of 0.0063 m²/kg. |
-| ORB-V30 | New Horizons and Voyager 2 at Jupiter: flyby time and distance | Mission | | JPL Horizons | 1 hour, 0.1% | [15] | Target, headless mission |
+| ORB-V30 | New Horizons, Voyager 1 and Voyager 2 at Jupiter: flyby time and distance | Mission | | JPL Horizons | 1 hour, 0.1% | [15] | Target, headless mission (Voyager 1 is also ESC-T1 of the [escape probe](missions/escape-probe.md)) |
 | ORB-V31 | Apollo 11 from injection to lunar orbit insertion, with the evasive burn and midcourse correction | Mission | | [18] | 5 m/s of correction | [18] | Target, headless mission ([Apollo 11](missions/apollo-11.md)) |
 | ORB-V32 | LRO position after 24 h at degree 50 | Component | | 0 | 1 km | JPL Horizons [15] | Target, component test |
 | ORB-V33 | Craft under gravity alone: Live path equals Coast path on every platform | Analytic | | identical bits | exact | | Target, component test |
 | ORB-V34 | Two crossings inside one Coast step, 1,000 grazing eclipses and shallow entries | Analytic | | all found | none missed | fine fixed-step run | Target, component test |
 | ORB-V35 | Same burn queued at different times before it falls due | Analytic | | identical bits | exact | | Target, component test |
 | ORB-V36 | Planner redraw of a lunar transfer on one core | Component | | path 50 ms, band 250 ms | not exceeded | section 3, ORB-M12 | Target, component test |
+| ORB-V37 | Live burn of 60 s with two sloshing tanks, 150 t on 700 t, and a 1° gimbal swing each way: position | Analytic | 0.08 mm | 0 | 0.1 m | high-order run | Checked, pass |
 
 Notes on the evidence:
 
@@ -562,7 +569,7 @@ Notes on the evidence:
 - **ORB-V9.** The table in [18] doesn't say what its altitude is measured from. Read from the mean radius or the equatorial radius, the injection energy comes out −1.507 or −1.380 km²/s²; read from an ellipsoid (the Fischer 1960 figure is assumed) at the published latitude, it matches the published energy, and the published geocentric latitude and inclination are recovered as well. The coast uses Earth with J₂, the Moon and the Sun. It leaves out the separation, the docking and the crew's 6.0 m/s evasive burn 1 h 50 min after injection, whose direction the table doesn't give. Two-body motion alone would end 0.59% high.
 - **ORB-V14a.** The reference is a rounded figure for the flight orbit in the real ephemeris; the computed value is the member of the circular three-body family with the same period. The miss stands until multiple shooting in the ephemeris has been run.
 - **Reference runs.** To save time, some long Coast reference runs used a looser tolerance than 1 mm: 0.1 m for ORB-V7, V8c and V21, and 1 cm for V9, V12 and V16.
-- **Not covered.** Thruster pulses, surface anchors, shared scenes, frame switches with hysteresis, plate-model sunlight pressure, the eclipse-fraction average, differential correction, ledger screening and cross-platform repeatability have no test yet. The lunar field was tested at degree 26, not the shipped 50. ORB-M9 was compared with Coast using J₂ to J₄, drag in an exponential atmosphere, Sun and Moon near Earth, and degree 14 at the Moon, but not with sunlight, low thrust or its full degree. The ledger's altitude loss was not compared with ORB-M9. The Lambert solver was tested for zero revolutions only. Multiple shooting, Sims–Flanagan and free return are specified but have not been run.
+- **Not covered.** Thruster pulses, surface anchors, shared scenes, frame switches with hysteresis, plate-model sunlight pressure, the eclipse-fraction average, differential correction, ledger screening and cross-platform repeatability have no test yet. The lunar field was tested at degree 26, not the shipped 50. ORB-M9 was compared with Coast using J₂ to J₄, drag in an exponential atmosphere, Sun and Moon near Earth, and degree 14 at the Moon, but not with sunlight, low thrust or its full degree. The slosh case has constant mass and turns in one plane only. The ledger's altitude loss was not compared with ORB-M9. The Lambert solver was tested for zero revolutions only. Multiple shooting, Sims–Flanagan and free return are specified but have not been run.
 
 ## 9. Uncertain or speculative
 
@@ -576,7 +583,7 @@ Nothing here is speculative physics. The uncertain parts are these:
 
 ## 10. Questions for other teams
 
-- **ORB-Q1, to the owner of the constants file.** Its J₂ column disagrees with the measured fields and gives no reference radius. It should carry, with the radius each value belongs to: Moon 203.22 × 10⁻⁶ at 1,738.0 km [5]; Mars 1,956.61 × 10⁻⁶ at 3,396.0 km [6]; Jupiter 14,696.57 × 10⁻⁶ at 71,492 km [7]; Saturn 16,290.57 × 10⁻⁶ at 60,330 km [8].
+- **ORB-Q4 (foundations).** Section 4.4 lists what a certified table holds, but not where the craft ends up. Is the orbit of the flight plan right, as section 4 here assumes?
 
 ## 11. Sources
 

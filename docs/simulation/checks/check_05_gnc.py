@@ -12,6 +12,7 @@ import time
 import numpy as np
 import scipy.sparse as sp
 from scipy.linalg import expm
+from scipy.stats import gamma as gamma_dist
 from scipy.optimize import linprog
 from scipy.special import ellipj, ellipk
 
@@ -324,7 +325,7 @@ def check_limit_cycle():
 
 # ---------------------------------------------------------------- GNC-M6 stability margins
 VEH = dict(M=4.0e5, I=4.6e7, T=6.6e6, lg=17., Tax=7.0e6, Mal=1.6e7, ms=1.5e4, ls=6., ws=2*math.pi*.55, zs=.015,
-           wb=2*math.pi*2.6, zb=.006, Mb=1.6e5, slope=.045, wa=2*math.pi*4., za=.7, wf=2*math.pi*1.5, zf=.7, Kp=1.1, Kd=.9)  # chosen
+           wb=2*math.pi*2.6, zb=.004, Mb=1.6e5, slope=.045, wa=2*math.pi*4., za=.7, wf=2*math.pi*1.5, zf=.7, Kp=1.1, Kd=.9)  # chosen
 
 
 def plant(v):
@@ -744,11 +745,11 @@ def check_descent():
     s = LMD
     a1 = .57*46706/s['m_high']                          # Klumpp: 57% thrust, 60 deg from vertical at the hand-over
     acc = np.array([a1*math.cos(60*DEG) - MU_M/RM**2, -a1*math.sin(60*DEG)])
-    app = dict(r=np.array([30., -11.]), v=np.array([-1., 0.]), a=np.array([.08, -.156]), jz=.0036)
+    app = dict(r=np.array([30., -11.]), v=np.array([-1., 0.]), a=np.array([-.02, -.25]), jz=0.0)   # last two fitted to the plan's approach
 
-    def fly(jz):
+    def fly(jz, F=s['F'], isp=s['isp']):
         brk = synth(np.array([2200., -7500.]), np.array([-44., 129.]), acc, jz, 60.0)
-        go = lambda R: descent(R, s['m0'], s['F'], s['isp'], brk, app, 48814*FT, 5560*FT, -4*FT)
+        go = lambda R: descent(R, s['m0'], F, isp, brk, app, 48814*FT, 5560*FT, -4*FT)
         lead = lambda R: (lambda e: e['high'][0] - e['recovery'][0] if 'recovery' in e else 0.0)(go(R)[0]) - s['lead']
         R0 = bisect(lead, 478e3, 500e3, 9)              # ignition point: throttle recovery a set time before high gate
         return (R0, brk) + go(R0)
@@ -757,10 +758,17 @@ def check_descent():
         _, _, ev, tab = fly(jz)
         info(f"with a braking jerk of {jz}: altitude at 4:18 {at(tab, 258)[1]/FT:.0f} ft, speed {at(tab, 258)[3]/FT:.0f} ft/s, recovery {ev['recovery'][0]:.0f} s, "
              f"high gate {ev['high'][0]:.0f} s, low gate {ev['low'][0]:.0f} s, touchdown {ev['touch'][0]:.0f} s")
+    _, _, ev, tab = fly(s['jz'], 9841*LBF, 304.0)
+    info(f"with Apollo 10's measured descent engine, 9841 lbf ({9841/105:.1f}% of rated) and 304.0 s: speed at 4:18 {at(tab, 258)[3]/FT:.0f} ft/s, altitude {at(tab, 258)[1]/FT:.0f} ft, "
+         f"recovery {ev['recovery'][0]:.0f} s at {ev['recovery'][3]/FT:.0f} ft/s, high gate {ev['high'][0]:.0f} s")
     R0, brk, ev, tab = fly(s['jz'])
     info(f"ignition {R0/1e3:.0f} km up-range; braking target r {brk['r'].round(0)}, v {brk['v'].round(1)}, a {brk['a'].round(3)}")
     for k, (t, a, hd, vi, dv, m) in ev.items():
         info(f"{k:9s} t {t:6.1f} s, altitude {a/FT:7.0f} ft, rate {hd/FT:6.1f} ft/s, inertial speed {vi/FT:6.0f} ft/s, delta-v {dv/FT:6.0f} ft/s, mass {m/LB:7.0f} lb")
+    low = ev['low']
+    ground = lambda q: math.sqrt(max(0.0, q[3]**2 - q[2]**2))/FT - OM_M*RM/FT
+    info(f"high gate to 512 ft {low[0]-ev['high'][0]:.1f} s (plan 100), there {ground(low):.0f} ft/s forward (plan 55) and {-low[2]/FT:.1f} ft/s down (plan 16), "
+         f"{sum(ground(q) for q in tab if q[0] >= low[0]):.0f} ft short of the site (plan about 2,000), then {ev['touch'][0]-low[0]:.1f} s to touchdown (plan 108)")
     worst = 0.0
     for T, alt, vi, dvp in s['profile']:
         q = at(tab, T)
@@ -771,13 +779,13 @@ def check_descent():
     report("GNC-V9b", "speed at throttle recovery", ev['recovery'][3], 1456*FT, 0.01, unit=" m/s")
     report("GNC-V9c", "speed at 4:18", at(tab, 258)[3], 3065*FT, 0.01, unit=" m/s")
     report("GNC-V9d", "time of high gate", ev['high'][0], 506.0, 0.02, unit=" s")
-    report("GNC-V9e", "time of low gate, 512 ft", ev['low'][0], 606.0, 0.02, unit=" s")
-    # the braking jerk and the approach targets are Tuned, and these three depend on them
+    # the braking jerk is Tuned and the approach targets are fitted to the plan, and these cases depend on them
+    report("GNC-V9e", "time of low gate, 512 ft", ev['low'][0], 606.0, 0.02, unit=" s", fit=True)
     report("GNC-V9f", "worst altitude over the five plan marks, ratio to plan", 1 + worst, 1.0, 0.05, fit=True)
     report("GNC-V9g", "time of touchdown", ev['touch'][0], 714.0, 0.02, unit=" s", fit=True)
     report("GNC-V9h", "velocity change to touchdown", ev['touch'][4], 6827*FT, 0.01, unit=" m/s", fit=True)
-    used = (s['m0'] - ev['touch'][5])/(18260.5*LB)
-    info(f"propellant used {100*used:.1f}% of the 18 260.5 lb capacity, against {100*(33401.6-16153.2)/18260.5:.1f}% flown with a longer hover")
+    used = ((s['m0'] - ev['touch'][5])/LB + 268)/18184    # 268 lb went on the orbit-lowering burn
+    info(f"propellant used {100*used:.1f}% of the 18 184 lb loaded, against {100*(33401.6-16153.2+268)/18184:.1f}% flown with a longer hover")
     return ev
 
 
@@ -1216,6 +1224,26 @@ def margin(eirp, f, dist, gain, temp, rate, ebn0, atm=0.05):
     return pr - (db(KB*temp) + 30) - db(rate) - L_SYS - ebn0
 
 
+SHARE, LOCK = 0.1, 10.0                                 # share of the radiated power left in the carrier; loop SNR needed for lock, dB
+
+
+def total_over_noise(eirp, f, dist, gain, temp, atm=0.05):
+    return eirp - space_loss(dist, f) + gain - L_POINT - atm - L_POL - (db(KB*temp) + 30)
+
+
+def floor_total(loop, share=SHARE):
+    """GNC-M16: received power over noise density (dB-Hz) below which the carrier is lost."""
+    return LOCK + db(loop) - db(share)
+
+
+def sun_index(f, q, S=90.0):
+    """SWX-M4's scintillation index."""
+    return 1.0 if q < 2 else min(1.0, (f/8.4e9)**-1.4*(q/3.7)**-1.55*(.6 + .4*S/90))
+
+
+sun_loss = lambda m: 7.1*m + 5.8*m*m
+
+
 def check_link():
     print("\nCommunications: the lines of the Voyager 2 table for 1 January 1996, 160 bit/s to the 70 m antenna in Canberra")
     f, d = 8415.0e6, 7.273e12
@@ -1236,6 +1264,19 @@ def check_link():
     for name, G, T in (("70 m", 74.2, 20.0), ("34 m", 68.3, 20.0)):
         m = margin(40.9 + 48.2, f, 121.6*AU, G, T, 160, 2.34)
         info(f"Voyager 2's radio at 121.6 au into a {name} antenna: margin at 160 bit/s {m:.1f} dB")
+    c = total_over_noise(70.0, 2.292e9, 80.2*AU, 63.3, 20.0)
+    info(f"Pioneer 10 at 80.2 au: received {c + db(KB*20) + 30:.1f} dBm in all, {c + db(KB*20) + 30 + db(SHARE):.1f} dBm in the carrier (published: about -178 dBm)")
+    bound("GNC-V16e", "Pioneer 10's carrier above the lock floor of a 0.2 Hz loop, April 2002", c - floor_total(.2), 0.0, " dB", least=True, fit=True)
+    reach = lambda G, T, loop, share=SHARE: 80.2*10**((total_over_noise(70.0, 2.292e9, 80.2*AU, G, T) - floor_total(loop, share))/20)
+    for name, G, T in (("70 m", 63.3, 20.0), ("64 m", 61.4, 20.0), ("26 m", 53.7, 16.0)):
+        info(f"a Pioneer-class carrier is lost beyond {reach(G, T, .2):.0f} au into {name} with a 0.2 Hz loop, {reach(G, T, .5):.0f} au with 0.5 Hz, {reach(G, T, 6):.0f} au with 6 Hz")
+    info(f"the floor is {floor_total(.2):.1f} dB-Hz; with a 3 dB code it rules below {10**((floor_total(.2) - L_SYS - 3)/10):.1f} bit/s at 0.2 Hz, {10**((floor_total(.5) - L_SYS - 3)/10):.0f} at 0.5 Hz and {10**((floor_total(6) - L_SYS - 3)/10):.0f} at 6 Hz")
+    need = lambda k, R: max(floor_total(.2, k), db(R) + 3 + 1.54 - db(1 - k))
+    k = min(np.arange(.05, .9, .01), key=lambda k: need(k, 2))
+    info(f"for 2 bit/s the best carrier share is {k:.2f} and needs {need(k, 2):.1f} dB-Hz in all, against {need(.1, 2):.1f} at a share of 0.1; receiver loss plus carrier share at 0.1: {1.54 - db(.9):.2f} dB")
+    info("level that gamma-distributed power falls below 5% of the time, dB under the mean, against 7.1 m + 5.8 m^2: " + ", ".join(f"m {m} {-db(gamma_dist.ppf(.05, 1/m/m, scale=m*m)):.1f}/{sun_loss(m):.1f}" for m in (.1, .3, .5, .7, 1.0)))
+    for name, fr in (("S", 2.3e9), ("X", 8.4e9), ("Ka", 32e9)):
+        info(f"{name} band near the Sun: " + ", ".join(f"{a} deg m {m:.2f}, {sun_loss(m):.1f} dB, rate x{10**(-sun_loss(m)/10):.2f}" for a in (1, 2, 3) for m in [sun_index(fr, math.sin(a*DEG)*AU/6.957e8)]))
     shannon = db(math.log(2))
     info(f"lowest possible bit energy over noise density {shannon:.2f} dB")
     print("\nLight time, one way")
@@ -1305,7 +1346,7 @@ SIVB = dict(F=202603*LBF, isp=202603/470.5, m0=(236105 + 100756.4 + 24852 + 4275
 # Specific impulse: Apollo 9's ascent engine averaged 309.7 s in flight.
 LMA = dict(F=3500*LBF, isp=310.0, m0=10776.6*LB, h=60000*FT, vh=5535.6*FT, vr=32*FT, tb=435.0, dv=6056*FT, mf=5928.6*LB)
 # Lunar module descent. Mass after the orbit-lowering burn from SP-4029, thrust from Klumpp, plan from TN D-6846.
-# Specific impulse unconfirmed. m_high is a first guess of the mass at the hand-over, used only to size a target.
+# Specific impulse: flights measured 304.0 s (Apollo 10), 301.1 s (Apollo 14) and 306.9 s (Apollo 16). m_high is a first guess of the mass at the hand-over, used only to size a target.
 LMD = dict(m0=33401.6*LB, F=.927*46706, isp=303.0, m_high=8700.0, jz=-0.005, lead=120.0,
            profile=((26, 48725, 5529, None), (176, 44934, 4000, 1572), (258, 39201, 3065, 2536), (384, 24639, 1456, None), (506, 7515, 506, None)))
 # LN-200 class unit and a navigation-grade unit

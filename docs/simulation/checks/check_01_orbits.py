@@ -1661,6 +1661,60 @@ fin = A_new + np.concatenate([rho, u])
 print(f"  {nreb} anchor moves; velocity gained {-ve * math.log(1 - ai * Tb / ve):.1f} m/s; velocity error {nrm(fin[3:] - ref[3:]):.2g} m/s")
 case("ORB-V27", "position after the burn", nrm(fin[:3] - ref[:3]), 0., 0.1, "m", rel=False, src="DOP853, 2 s steps")
 
+head("ORB-V37  Live step with sloshing propellant: the coupled solution of STR-M9 carried through ORB-M3")
+
+
+def slosh_solve(ys, vs, m1, si, ws, zs, M0, J0, F, T, ax, h):
+    """STR-M9 in one plane: mean sideways and turning acceleration of the rigid part, new slosh states"""
+    d = 1 + zs * ws * h + (ws * h / 2) ** 2
+    v0 = ((2 - d) * vs - ws ** 2 * h * ys) / d
+    y0 = ys + h / 2 * (vs + v0)
+    k, e = h / d, m1 * (1 - 1 / d)
+    q = e * si + m1 * ax * h * k / 4
+    f = -m1 * (v0 - vs) / h
+    a, wd = np.linalg.solve([[M0 + e.sum(), (e * si).sum()], [q.sum(), J0 + (q * si).sum()]],
+                            [F + f.sum(), T + (f * si + m1 * ax * (ys + y0) / 2).sum()])
+    ai_ = a + wd * si
+    return a, wd, y0 - h * k / 2 * ai_, v0 - k * ai_
+
+
+M0s, J0s, axs, LGs = 700e3, 3e8, 20.0, 20.0           # rigid part, pitch inertia, axial acceleration, gimbal arm
+m1s, sis = np.array([100e3, 50e3]), np.array([15., -5.])
+wss, zss = 2 * math.pi * np.array([0.65, 0.5]), np.array([1e-3, 1e-3])
+MTs = M0s + m1s.sum()
+side = lambda t: MTs * axs * math.sin(math.radians(1.)) * (1. if t < 2 or 6 <= t < 8 else -1. if t < 6 else 0.)
+e1, e2 = leo[3:] / nrm(leo[3:]), -leo[:3] / nrm(leo[:3])   # pitch plane: forward along the velocity, sideways down
+
+
+def f_sl(t, y):
+    r, v, th, om, ys, vs = y[:3], y[3:6], y[6], y[7], y[8:10], y[10:12]
+    g = m1s * (2 * zss * wss * vs + wss ** 2 * ys)
+    Fs = side(seg)
+    a, wd = (Fs + g.sum()) / M0s, (-Fs * LGs + (g * sis + m1s * axs * ys).sum()) / J0s
+    ac = -GM_E * r / nrm(r) ** 3 + zonal(r) + axs * (math.cos(th) * e1 + math.sin(th) * e2) + a * (math.cos(th) * e2 - math.sin(th) * e1)
+    return np.concatenate([v, ac, [om, wd], vs, -2 * zss * wss * vs - wss ** 2 * ys - a - wd * sis])
+
+
+yr = np.concatenate([leo, np.zeros(6)])
+for seg, tend in ((0., 2.), (2., 6.), (6., 8.), (8., 60.)):
+    yr = dop_fixed(f_sl, seg, yr, 0.1, round((tend - seg) * 10))
+at, A0 = anchor(leo.copy(), 0.), leo[:3]
+rho, u, th, om, ys, vs = np.zeros(3), np.zeros(3), 0., 0., np.zeros(2), np.zeros(2)
+gd, ymax = np.zeros(3), 0.
+for i in range(6000):
+    Fs = side(i * hL + 1e-9)
+    a, wd, ys, vs = slosh_solve(ys, vs, m1s, sis, wss, zss, M0s, J0s, Fs, -Fs * LGs, axs, hL)
+    bod_a = lambda q: axs * (math.cos(q) * e1 + math.sin(q) * e2) + a * (math.cos(q) * e2 - math.sin(q) * e1)
+    u = u + hL / 2 * (gd + bod_a(th))
+    rho = rho + hL * u
+    th, om = th + hL * om + hL ** 2 / 2 * wd, om + hL * wd
+    A0 = at((i + 1) * hL)
+    gd = gr(A0[:3] + rho) - gr(A0[:3])
+    u = u + hL / 2 * (gd + bod_a(th))
+    ymax = max(ymax, abs(ys).max())
+print(f"  150 t sloshing on 700 t, 1 deg gimbal doublet, 60 s at 10 ms: largest slosh displacement {ymax:.2f} m, pitch at the end {math.degrees(th):.2f} deg")
+case("ORB-V37", "position after 60 s with two sloshing tanks", nrm(A0[:3] + rho - yr[:3]), 0., 0.1, "m", rel=False, src="DOP853, 0.1 s steps")
+
 head("ORB-V28  step limit near a small moon: passing Phobos at 30 km")
 GMa, aP = GM["Mars"], 9.376e6
 wP = math.sqrt(GMa / aP ** 3)

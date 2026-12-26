@@ -4,13 +4,13 @@
 
 Before a flight, every instrument shows the trace the agency expects, with an uncertainty band around it. After a flight, every failure can be traced back to its physical causes, as far as the evidence allows. This document gives the mathematics for both. It owns the agency's estimate of its own hardware, the bands, the range of conditions in which a vehicle has been demonstrated, the event log, the cause chain, the scoring of possible faults, and the last moment at which a flight could have been saved. Identifiers start with PRE.
 
-**What the player notices.** Weighing the vehicle narrows the band more than a tenth static fire does. A design that copies an old one starts with a narrow band, and a radical one starts with a wide band. The band shrinks as a flight goes well. A failed flight always names the part and the moment, and better instruments reveal more of what came before.
+**What the player notices.** Weighing the vehicle narrows the band more than a tenth static fire does. A design that copies an old one starts with a narrow band, and a radical one starts with a wide band. The band shrinks as a flight goes well. Once a failure has been detected, its report always names the part and the moment, and better instruments reveal more of what came before.
 
 **Main results**, from [checks/check_15_prediction.py](checks/check_15_prediction.py), which flies an invented suborbital rocket in thousands of simulated campaigns, each with its own hidden truth:
 
 - The 90% band on apogee held the truth in 89.6 to 90.8% of 2,048 campaigns, for each of seven test programs.
 - Once a vehicle has been static-fired and weighed, the engine is no longer the main unknown. Nine more fires on the same stand narrow the apogee band by 1.7%, ten fires on ten stands by 7.2%, and firing, weighing and flying a sister unit by 52%.
-- A band that is right 90% of the time at each moment is left at some point by 57% of healthy flights. Certification therefore uses a wider band ([PRE-M6](#pre-m6-two-bands-and-certification)).
+- A band that is right 90% of the time at each moment is left at some point by 61% of healthy flights. Instruments therefore draw one wider band, which holds the whole trace of every quantity on 99% of healthy flights. Certification, unattended flight and alerts all read that same band ([PRE-M6](#pre-m6-the-drawn-band-and-certification)).
 - 26 rehearsal runs, chosen by rule, predict the band's width within 0.3%. Random sampling still misses by 4.7% with 256 runs.
 - The mathematics works, but the assumed widths are not yet realistic. Eight Saturn V first stages varied twice as much in propellant flow as our widths allow, and four times less in specific impulse ([section 7](#are-the-widths-right)).
 
@@ -23,6 +23,7 @@ Before a flight, every instrument shows the trace the agency expects, with an un
 | Band from 2n chosen runs | F2 runs, F1 statistics | Established [3, 4] | 0.3% in width and 2.5% of a half width in center, for smooth responses |
 | Band from sensitivities, during design edits | F1 | Established | 2% of a half width after a 5% edit, 35% after a 20% edit |
 | Updating the band in flight | F1 | Established | Coverage 88.7 to 91.0% |
+| One drawn band for display, certification and alerts | F1 | Established | It held the whole trace on 98.7% and 98.5% of healthy flights, where 99% was intended |
 | Cause links | Exact record | Rules chosen by us | Causes with a share below 10% are not shown |
 | Last good moment | F2 runs | Definition chosen by us | 0.05 s, if the outcome switches at most once between two marks |
 
@@ -43,7 +44,7 @@ $$x_{ij}=g_j(\mathbf w,\mathbf z)+u_{ij},\qquad y=x_{ij}+b_s+\epsilon$$
 | $b_s$ | Setup bias, spread $\beta$ | Every test on facility $s$ until it is recalibrated | At calibration, keyed by the facility's serial number |
 | $\epsilon$ | Repeat noise, spread $r$ | Nothing | Keyed by facility and start time of the test |
 
-**The type offset never changes, and copying a design can't redraw it.** Testing only shrinks the agency's uncertainty about it. It is a fixed random function of the design variables $\mathbf w$ and of the flight's conditions $\mathbf z$, which are the 13 conditions of [PRE-M9](#pre-m9-range-of-demonstrated-conditions). Each is divided by a correlation length, the distance over which behavior stays alike:
+**The type offset never changes, and copying a design can't redraw it.** Testing only shrinks the agency's uncertainty about it. It is a fixed random function of the design variables $\mathbf w$ and of the flight's conditions $\mathbf z$, which are the 13 measured conditions of [PRE-M9](#pre-m9-range-of-demonstrated-conditions). Each is divided by a correlation length, the distance over which behavior stays alike:
 
 $$g_j=\tau_j\left[\sqrt{1-\gamma^2} f_{1}(\mathbf w)+\gamma f_{2}(\mathbf w,\mathbf z)\right],\qquad f(\mathbf v)=\sqrt{\tfrac2K}\sum_{k=1}^{K}\cos(\boldsymbol\omega_k\cdot\mathbf v+\phi_k)$$
 
@@ -56,6 +57,8 @@ There are $K=64$ waves [5]. Each component of $\boldsymbol\omega_k$ is a unit no
 | Shape: nose bluntness, length over diameter, flare angle | 0.3, 4, 10° |
 | Within a flight, drag: $\ln(1+\text{Mach})$ | 0.35 |
 | Within a flight, heat shield: ln heat flux, ln pressure | 0.7, 1.0 |
+
+With these lengths, 10% more chamber pressure keeps a correlation of 0.98 with the old offset, and 65% more keeps 0.61.
 
 Different propellant pairs, engine cycles, materials and shield types are separate families with separate functions. A parameter that varies within a flight is stored at up to five knots, with straight lines between them, in truth and belief alike. Drag uses Mach 0.4, 0.9, 1.2, 2 and 4.
 
@@ -83,7 +86,7 @@ At half a length, a well-tested relative cuts the starting spread to 55% of a fr
 
 Mass growth is drawn once per design, so weighing one unit teaches something about the next. The belief about it is centered 60% of the way into the allowance. The example vehicle uses a plain 3% spread.
 
-**The builder and the predictor read the same table.** The generator draws truth from these widths and the agency starts its belief with them. A later change must alter both together, or the bands stop being honest. With the campaign rule for hidden hardware flaws switched off, type and unit spreads are zero and every limit sits at its typical value. Bands then hold only weather, loading, wear and navigation.
+**The builder and the predictor read the same table.** The generator draws truth from these widths and the agency starts its belief with them. A later change must alter both together, or the bands stop being honest. While the campaign rule "hardware surprises" is off ([FLR-M14](10-failures-and-reliability.md#flr-m14-the-hardware-surprises-rule)), type and unit spreads are zero and every limit sits at its typical value. Bands then hold only weather, loading, wear and navigation.
 
 Design flaws and build defects from [document 10](10-failures-and-reliability.md) are not in this table. The band describes a healthy vehicle.
 
@@ -156,7 +159,7 @@ In the example, the belief about another unit moves only from 1.500 ± 0.100 to 
 
 ### PRE-M4 Rehearsal runs
 
-**F2 runs.** A rehearsal is a headless flight in a copy of the campaign, with a seed that differs from the real one. Its hardware offsets come from belief, its navigation errors from GNC-M14, and its winds and density from the forecast patterns of [document 04](04-aerodynamics-atmospheres-entry.md#forecast-errors-for-document-15) and the world estimates of [document 14](14-world-knowledge.md), at most six patterns each. If document 14 holds several explanations of a world with a weight of 5% or more, fly one set of runs for each and draw them as named branches.
+**F2 runs.** A rehearsal is a headless flight in a copy of the campaign, with a seed that differs from the real one. Its design offsets, unit differences and hidden limits are drawn from belief, its navigation errors from GNC-M14, and its winds and density from the forecast patterns of [document 04](04-aerodynamics-atmospheres-entry.md#forecast-errors-for-document-15) and the world estimates of [document 14](14-world-knowledge.md), at most six patterns each. If document 14 holds several explanations of a world with a weight of 5% or more, fly one set of runs for each and draw them as named branches.
 
 **Default: $2n$ chosen runs.** Order the $n$ uncertain inputs into a vector with mean $\boldsymbol\mu$ and covariance $C=LL^T$. With $\mathbf e_k$ the unit vector along input $k$, fly the runs
 
@@ -172,11 +175,11 @@ The plain average of the runs is the center and their mean squared deviation is 
 
 Errors are root mean square over four outputs, against 65,536 runs.
 
-**Branches.** The chosen points assume that outputs respond smoothly. If any run has a different sequence of events from the others (an engine cut early, a limit crossed, another guidance branch), switch to 128 Sobol runs and group them by sequence. In each group of 20 or more, take the 5th and 95th percentiles, at rank $p(N+1)$ of $N$ runs. Show the largest group as the band and the others as named branches. A group under 20 is named without a band.
+**Branches.** The chosen points assume that outputs respond smoothly. If any run has a different sequence of events from the others (an engine cut early, a limit crossed, another guidance branch), switch to 128 Sobol runs and group them by sequence. In each group of 20 or more, take the 5th and 95th percentiles, at rank $p(N+1)$ of $N$ runs, as the moment band, and put the drawn edges $f_{99}/1.645$ times as far from its middle ([PRE-M6](#pre-m6-the-drawn-band-and-certification)). Show the largest group as the band and the others as named branches. A group under 20 is named without a band.
 
-As a test, the example vehicle was given a commanded cutoff at 1,680 m/s, with a 0.1% error in navigated speed. In 30% of the campaigns the propellant ran out first. The apogee band was ±0.78 km after a commanded cutoff and ±7.2 km after running dry, with 91.4% and 90.2% coverage.
+As a test, the example vehicle was given a commanded cutoff at 1,680 m/s, with a 0.1% error in navigated speed. In 30% of the campaigns the propellant ran out first. The apogee band was ±0.78 km after a commanded cutoff and ±7.2 km after running dry, with 91.4% and 90.2% coverage. The drawn edges held 99.9% and 99.8%.
 
-**Failures inside rehearsals.** Hidden limits are drawn from belief too, so some rehearsals fail. Remove those runs from the band. Report each mechanism as a named threat with its smallest margin, for example "pump inlet pressure comes within 4% of its limit near the end of the burn". Never report how many runs failed, because that is a reliability percentage.
+**Failures inside rehearsals.** Because hidden limits are drawn too, some rehearsals fail. Remove those runs from the band. Report each mechanism as a named threat with its smallest margin, for example "pump inlet pressure comes within 4% of its limit near the end of the burn". Never report how many runs failed, because that is a reliability percentage.
 
 **Quick runs.** Point-mass flight with attitude held on its program, stepped with a fourth-order Runge–Kutta method at up to 1.5 s and landing exactly on each event, reproduced a converged run within 0.002% in apogee and 0.003% in peak dynamic pressure. Quick runs serve sensitivities, learning from flights and large design edits. Bands on temperatures, tanks, control and loads need full runs with the step sizes of the [foundations](00-foundations.md#5-step-sizes).
 
@@ -188,27 +191,31 @@ Burnout in the example falls between 85.3 and 92.5 s in 90% of flights. Lined up
 
 **Live display.** Until a phase ends, its fraction isn't known. Draw the band ahead using the center run's phase length, and the next event as a time window. A reading at time $t$ since the last event is compared with every stored run at that same $t$, never with the stored fraction ([PRE-M8](#pre-m8-updating-in-flight)). When the event is observed, restart the comparison from it. If the window passes without it, log "event overdue". An event counts when a sensor reports it, never when only the truth knows it.
 
-### PRE-M6 Two bands and certification
+### PRE-M6 The drawn band and certification
 
 **F1.** With center $c$ and standard deviation $s$ for one channel at one point of the flight:
 
 | Band | Limits | Means | Used for |
 |---|---|---|---|
-| Moment band | $c\pm1.645s$ | At any given moment, 90% of healthy flights are inside | The band drawn beside every instrument |
-| Whole-trace band | $c\pm f_{90}s$ | 90% of healthy flights stay inside on every channel for the whole phase | Marking a gap that deserves attention |
-| Bad edge of the 99% whole-trace band | $c+f_{99}^{+}s$, or $c-f_{99}^{+}s$ where low is bad | 99% of healthy flights are never worse than this on any quantity with a limit | Certification |
+| Drawn band | $c\pm f_{99}s$ | 99% of healthy flights stay inside on both sides, on every displayed quantity, for the whole flight | The band on every instrument, certification, unattended flight, gap events and alerts |
+| Moment band | $c\pm1.645s$ | At any given moment, 90% of healthy flights are inside | Testing the predictions. A display may shade it inside the drawn band, without an edge |
 
-A flight has many chances to step outside. In the example, with 35 predicted values, only 42.7% of healthy flights stayed inside all their moment bands. The factors came out at 2.57 and 3.12, and 89.2% and 98.9% of flights kept to them. Vehicles with more channels need larger factors, so compute them for each flight plan.
+The **bad edge** of a quantity with a limit is the drawn edge on the side of that limit. Coverages and half widths in this document are those of the moment band unless the text says otherwise.
 
-To find the factors, keep the $2n$ runs as deviations from the center divided by $\sqrt{2n}$, one row per run and one column per channel and sample. Divide each column by its $s$, and multiply 20,000 fixed vectors of $2n$ unit normal draws by the result. The 90th percentile of the largest absolute value in each product is $f_{90}$. The 99th percentile of the largest value in the bad direction, over the quantities with a limit only, is $f_{99}^{+}$. A drawn band adds the instrument's own error, $\sqrt{s^2+\sigma_{sensor}^2}$, because it is compared with a reading.
+A flight has many chances to step outside. The example has 131 predicted values: 32 samples of the burn on each of four traces, the apogee, the peak dynamic pressure and the burn time. Only 39.4% of healthy flights stayed inside all their moment bands. The factor $f_{99}$ came out at 3.42, and 98.7% of flights kept to it. Vehicles with more channels need a larger factor, so compute it for each flight plan. It grows slowly: with 8 samples per trace it was 3.35.
 
-**Certification.** A flight certifies a procedure when all three of these hold:
+**What one edge costs.** The drawn edge lies 2.1 times as far out as the moment band. It is about 30% wider than an edge that 90% of flights keep to, and 7% wider than one that guards only the bad side of quantities with a limit. A small fault therefore shows later, or not at all ([PRE-M8](#pre-m8-updating-in-flight)).
 
-1. The flight met its goals.
-2. Every quantity with a limit was no worse than the bad edge fixed at commit. The live band can't be used, because it follows the readings. Better than predicted is fine.
-3. The bad edge itself cleared every limit before launch. A vague prediction therefore certifies nothing.
+To find the factor, keep the $2n$ runs as deviations from the center divided by $\sqrt{2n}$, one row per run and one column per channel and sample. Divide each column by its $s$, and multiply 20,000 fixed vectors of $2n$ unit normal draws by the result. The 99th percentile of the largest absolute value in each product is $f_{99}$. A drawn band adds the instrument's own error, $\sqrt{s^2+\sigma_{sensor}^2}$, because it is compared with a reading.
 
-A vehicle that came out worse than the bad edge and survived was lucky. It isn't certified, and its band widens: before learning from the flight, multiply the covariance of the type offsets that the quantity feels by $(z/f_{99}^{+})^2$, at most 4, where $z$ is its distance from the center in standard deviations (Tuned, not yet tested). Unattended operation needs condition 3 for the planned conditions of each flight.
+**Certification.** A commit gate is a point that the flight passes only on a "go", and the first one, which starts the flight, is the Commit. The limits that count are those of every commit gate and those on the vehicle's margin sheet, the list of its limits and the margin to each. A flight certifies its procedure when both of these hold:
+
+1. The procedure reached its own stated end, and no commit gate was passed on an override.
+2. No quantity that a limit depends on was worse than the bad edge of the band shown at the last commit gate passed before that part of the flight. Store the band at each gate for this, because the live band follows the readings. Better than predicted is fine.
+
+One clean flight is enough, for a narrow range of conditions ([PRE-M9](#pre-m9-range-of-demonstrated-conditions)), and more clean flights widen that range. For a flight to run unattended, the bad edge itself must also clear every limit in that flight's conditions. Wide bands certify easily but then block unattended flight, so a vague prediction gains nothing.
+
+A vehicle that came out worse than the bad edge and survived was lucky. It isn't certified, and its band widens: before learning from the flight, multiply the covariance of the type offsets that the quantity feels by $(z/f_{99})^2$, at most 4, where $z$ is its distance from the center in standard deviations (Tuned, not yet tested).
 
 ### PRE-M7 Instant feedback while designing
 
@@ -242,14 +249,14 @@ What remains late in the burn is mostly how long the engine will still run. A ta
 
 **When something goes wrong,** the display must not give away what the sensors have not seen.
 
-1. An undetected fault changes nothing in the band. The live trace walks out of it. When a trace stays outside its whole-trace band for 0.5 s, log a gap event and stop updating from that channel, or the band would follow the fault and hide it.
-2. The narrowed band is also the better alarm. In an otherwise average vehicle that loses thrust at half burn, acceleration raised the gap event after 0.5 s for losses of 5% or more and after 1.1 s for 2%. With the band left as it was at launch, a 5% loss took 12.1 s and a 2% loss never showed.
+1. An undetected fault changes nothing in the band. The live trace walks out of it. When a trace stays outside the drawn band for 0.5 s, log a gap event and stop updating from that channel, or the band would follow the fault and hide it. With that delay, the factor $f_{99}$ from launch still serves the narrowing band. When three traces were checked every second of the burn, 11% of healthy flights had at least one reading outside, and 0.6% raised a gap event.
+2. The narrowed band is also the better alarm. In an otherwise average vehicle that loses thrust at half burn, acceleration raised the gap event after 0.5 s for losses of 3% or more. A 2% loss didn't show before burnout, though an edge that 90% of flights keep to would have caught it after 1.1 s. With the band left as it was at launch, a 5% loss took 18.7 s and a 3% loss didn't show.
 3. When a sensor, the crew or an automatic system identifies the fault, freeze the old band and draw it faded as "the plan". Start new quick runs from the estimated current state with the fault included, then full runs if the next decision point is far enough away. If [PRE-M13](#pre-m13-naming-the-fault) lists several candidates, give each its own runs and draw the envelope of their bands.
 4. Until new runs finish, show the estimated trace without a band and the words "prediction being recomputed".
 
 ### PRE-M9 Range of demonstrated conditions
 
-**F1, Tuned limits.** The range says where a vehicle block and a procedure have been shown to work together. Delegated flights must stay inside it ([foundations, section 4.4](00-foundations.md#44-delegated-flights)). Each pair stores up to 32 certifying flights (PRE-M6), each as a point in the 13 conditions below, divided by the length scale. When the list is full, a new flight replaces whichever stored one lies closest to another.
+**F1, Tuned limits.** The range says where a vehicle block and a procedure have been shown to work together. A flight can run unattended only inside it. Each pair stores up to 32 certifying flights (PRE-M6), each as a point in the 13 measured conditions below, divided by the length scale, with a flag for a crew aboard. The flag doesn't enter the distance. A flight is compared only with stored flights whose flag is the same, so flights without a crew never cover the first flight of a procedure with one. When the list is full, a new flight replaces whichever stored one lies closest to another.
 
 | Condition | Length scale | Harsher is |
 |---|---|---|
@@ -261,6 +268,7 @@ What remains late in the burn is mostly how long the engine will still run. A ta
 | Peak heat flux, total heat, each over design value | 0.2 | higher |
 | Touchdown speed over design limit | 0.2 | higher |
 | Time since launch or refurbishment, natural logarithm | 0.7 | higher |
+| Crew aboard, yes or no | must match exactly | |
 
 **Novelty** $\nu$, from 0 to 1, is the share of the condition-dependent offset that the demonstrated flights leave unknown at a new point $\mathbf z$. With $\mathbf k$ and $\mathcal K$ as in PRE-M3, taken over the stored flights, and $E$ the identity matrix:
 
@@ -276,7 +284,7 @@ Along one condition, the range reaches 0.49 lengths beyond a single flight, 0.53
 
 ### PRE-M10 Event log
 
-**Exact record.** Each event takes 64 bytes and is never edited. The log covers the whole life of a serial number, from design decision to scrapping, because causes often lie on the ground.
+**Exact record.** Each event takes 56 bytes and is never edited. The log covers the whole life of a serial number, from design decision to scrapping, because causes often lie on the ground.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -288,12 +296,11 @@ Along one condition, the range reaches 0.49 lengths beyond a single flight, 0.53
 | value, limit | 64-bit real each | Value at the event and the limit that it met |
 | expected | 32-bit real | Center of the prediction at that moment |
 | first link, number of links | 32-bit, 8-bit | Where its causes are stored |
-| severity, regime, flags | 8-bit each | Flags: observed, seen live, automatic, crewed, on the ground |
-| first seen, seen by | 64-bit, 32-bit | Time and sensor of the first observation, valid only with the flag "observed" |
+| severity, regime, flags | 8-bit each | Flags: known when made, automatic, crewed, on the ground |
 
 A link takes 12 bytes: child and parent ids, kind, flags, and a signed 16-bit share in units of 0.01%. Ids are given out as the campaign clock passes each event, in order of time, then object, then the object's own count, so background jobs can't change them. Inside a flight job or rehearsal they are provisional. If cause and effect fall in the same tick, the effect moves one tick later. A parent then always has a smaller id than its child, and loops can't form.
 
-An event without the flag "observed" is hidden: no display, script or alarm may mention it until a sensor, a person or the cause walk reveals it.
+An undetected fault must not show in any log that the player or a script can query. The first observation is therefore a later event of its own. Its component is the sensor, person or investigation that made it, and an "observed" link points to the event it reveals. Until that row exists, displays, scripts, alarms and queries leave the event out, id included. Commands, procedure steps and ground decisions carry the flag "known when made" and need no such row.
 
 | Kind of link | Meaning | Example |
 |---|---|---|
@@ -311,11 +318,11 @@ An event without the flag "observed" is hidden: no display, script or alarm may 
 
 Two examples use the damage law of PRP-M11. In one long burn, the plan reached 75% of the limit. In reality chamber pressure ran 3% high, the turbine 15 K hot, and the unit's limit was 20% low, so damage reached 216% of it. The turbine takes 57% of the change, pressure 22%, and the weaker unit 21%. In the other, four flights were each planned to use 15% of the limit. The second ran hot and used 35%, the unit's limit was 25% low, and it failed during the fourth. The second flight and the weak unit take 50% each, and the flights that went as planned take none.
 
-**Storage.** Keep the fewest samples of each trace whose connecting lines stay within 0.1% of full scale: of 889 samples per trace in the example, 17 to 39 remained. Sensor noise isn't stored, because the keyed generator can remake it. We estimate 600 events for a 15-minute suborbital flight, 2,000 for an ascent and 20,000 for an 8-day Moon mission, or 0.05, 0.16 and 1.6 MB with their links, and 0.2, 0.4 and 20 MB of thinned traces. Keep the full record for failures, first flights and anything the player pins, and otherwise events, peaks and the demonstrated point.
+**Storage.** Keep the fewest samples of each trace whose connecting lines stay within 0.1% of full scale: of 889 samples per trace in the example, 17 to 39 remained. Sensor noise isn't stored, because the keyed generator can remake it. We estimate 600 events for a 15-minute suborbital flight, 2,000 for an ascent and 20,000 for an 8-day Moon mission, or 0.04, 0.15 and 1.5 MB with their links, and 0.2, 0.4 and 20 MB of thinned traces. Keep the full record for failures, first flights and anything the player pins, and otherwise events, peaks and the demonstrated point. For a routine delegated flight, keep only its flight row, peaks, demonstrated conditions and every event that the campaign still links to.
 
 ### PRE-M11 Walking back to the causes
 
-**Exact algorithm.** The walk starts at the failure and goes from each event to its parents, latest first. What it may show depends on **evidence**. Each event type lists the kinds of evidence that would reveal it: a sensor channel that was fitted, working and received on the ground, a ground record, a recovered part, or a test done afterwards. The component that failed and the time are always known, at no cost.
+**Exact algorithm.** The walk starts at the failure and goes from each event to its parents, latest first. What it may show depends on **evidence**. Each event type lists the kinds of evidence that would reveal it: a sensor channel that was fitted, working and received on the ground, a ground record, a recovered part, or a test done afterwards. The component that failed and the time are free, but only once an instrument or a person has detected the failure and, for an uncrewed craft, once that report can have reached the agency. If no report can arrive, the agency's account says "contact lost" and gives the time of the last report, until a later report, an inspection or a recovery brings the evidence. A fault that nobody has detected stays hidden.
 
 ```text
 shown = {failure};  todo = [failure]
@@ -350,22 +357,26 @@ For an origin in flight, the copy starts from the snapshot before it. For an ori
 
 ### PRE-M12 The last good moment
 
-**Definition.** Take the failure at time $t_F$ and a list of actions that the crew, controllers or automatic systems could really have taken: shut down, throttle, abort, hold, skip the next step, switch to a backup. Let $S(t)=1$ if, in an exact copy of the true flight, starting at least one of them at time $t$ avoids the loss. The last good moment is
+**Definition.** Take the failure at time $t_F$ and the actions that the flight itself offered: a hold, a shutdown, an abort option still open, or a no-go at a commit gate. Let $S(t)=1$ if, in an exact copy of the true flight, starting at least one of them at time $t$ avoids the loss. The last good moment is
 
 $$t^\ast=\sup\{t<t_F: S(t)=1\}$$
+
+If nothing helps after the Commit that started the flight, the last good moment is that Commit. It is never earlier, because the player replays from it.
 
 "Avoids the loss" means that the crew survives, or for uncrewed flights that the vehicle is recovered or can continue. The action starts at $t$, so the report also gives the moment at which the order had to be decided, which is earlier by reaction time and by signal travel time.
 
 **Computation.** $S(t)$ can switch more than once, so bisection over the whole flight is wrong. In the example, an escape system is blocked above 30 kPa and the engine fails at 70 s. Plain bisection returned 29.9 s, the start of the blocked interval, where the true answer was 69.0 s.
 
-1. Collect marks: go/no-go points, staging, changes in available abort modes, and every event on the cause chain.
+1. Collect marks: commit gates, staging, changes in available abort modes, and every event on the cause chain.
 2. Go backwards through the intervals between marks. In each, try just before its end, its middle and its start.
 3. In the first interval where something works, bisect to 0.05 s. Bisection is valid if $S$ switches at most once between two marks.
-4. If no interval works, search the ground record: for each decision on the shown chain, latest first, try "part rejected" or "step not done", as a parameter change at the start of the failed flight.
+4. If no interval works, return the Commit.
 
-Copies start from snapshots taken every 10 s and at every mark, and run until safe or lost. The tests needed 3 to 14 runs.
+Copies start from snapshots taken every 10 s and at every mark, and run until safe or lost. The tests needed 6 to 13 runs.
 
-**The report gives three times together:** the last good moment, the last go/no-go point before it at which "no go" would have saved the flight, and the first moment at which any instrument showed a problem. If that first sign came after the last good moment, no action in flight could have been expected, and the lesson is about instruments or design. The report must say so plainly, especially after a loss of crew.
+**Lessons from the ground** are reported apart from the last good moment. For each ground decision on the shown chain, latest first, try "part rejected" or "step not done", as a parameter change at the start of the failed flight, and name those that would have prevented the loss.
+
+**The report gives three times together:** the last good moment, the last commit gate before it at which "no go" would have saved the flight, and the first moment at which any instrument showed a problem. If that first sign came after the last good moment, no action in flight could have been expected, and the lesson is about instruments or design. The report must say so plainly, especially after a loss of crew.
 
 **These copies use the truth and the same seed**, unlike rehearsals. They run only after the flight has ended, and they may show only a time, an action and the parts of the chain already revealed. When the player replays from the last good moment, set the revealed causes to their true values and leave everything else at belief. If the replay then doesn't fail, the chain is incomplete, and the game says so.
 
@@ -375,21 +386,21 @@ Copies start from snapshots taken every 10 s and at every mark, and run until sa
 
 $$\ell_m=\max_{v\in\{0.25,\,0.5,\,1,\,1.5,\,2\}}\left[-\tfrac12(\mathbf r-v\mathbf G_m)^TS^{-1}(\mathbf r-v\mathbf G_m)\right]-0.5,\qquad \ell_0=-\tfrac12\mathbf r^TS^{-1}\mathbf r$$
 
-List a cause as **consistent** within 2 of the best score, **unlikely** within 6, and **ruled out** beyond that. With six readings and six possible faults, five seconds after onset, the right one was listed as consistent in 99.6% of 4,000 full-size faults and 98.4% at half size, in lists of 1.5 and 1.9 causes on average. Treating each sensor on its own lengthens the lists to 2.0 and 2.7. A thrust loss and extra drag pull the same way, so they stay listed together until another instrument separates them. In 2.5% of healthy cases some fault beat "nothing wrong" by more than 2, which is why the list appears only after a gap event.
+List a cause as **consistent** within 2 of the best score, **unlikely** within 6, and **ruled out** beyond that. With six readings and six possible faults, five seconds after onset, the right one was listed as consistent in 99.6% of 4,000 full-size faults and 98.4% at half size, in lists of 1.5 and 1.9 causes on average. Treating each sensor on its own lengthens the lists to 2.0 and 2.7. A thrust loss and extra drag pull the same way, so they stay listed together until another instrument separates them. The top score alone was right in only 85% of full-size faults, so show the list and never a single name. The list always ends with "the world is not as believed" ([document 14](14-world-knowledge.md)), which has no signature. In 2.5% of healthy cases some fault beat "nothing wrong" by more than 2, which is why the list appears only after a gap event. The scores are then renewed once a second, at the cost given in [section 6](#6-time-warp-packets-and-cost).
 
 ### PRE-M14 Bands while coasting
 
 **F1.** Most instruments of a long mission show stocks and orbits, which need no runs. A stock $A$ used at rate $\rho_A$ has a two-value belief with covariance $P$. Its band at a time $t$ ahead is
 
-$$A-\rho_At\pm1.645\sqrt{P_{AA}-2tP_{A\rho}+t^2P_{\rho\rho}}$$
+$$A-\rho_At\pm f\sqrt{P_{AA}-2tP_{A\rho}+t^2P_{\rho\rho}}$$
 
-The window for running out goes from the time when the lower edge reaches zero to the time when the upper edge does. A gauge reading updates the belief through PRE-M3. In the example, a stock with 1% uncertainty in amount and 10% in rate had a window from day 43 to day 60, which ten days and one gauge reading narrowed to days 46 to 55. The window held the truth in 90.5% and 89.9% of 20,000 cases.
+with $f$ = 1.645 for the moment band. The drawn band uses $f_{99}$ over all the stocks shown. For a single stock 3.03 is enough at any length of time, because only two values are unknown. The window for running out goes from the time when the lower drawn edge reaches zero to the time when the upper one does. A gauge reading updates the belief through PRE-M3. In the example, a stock with 1% uncertainty in amount and 10% in rate had a window from day 38 to day 72, which ten days and one gauge reading narrowed to days 43 to 60. These windows held the truth in 99.7% and 99.8% of 20,000 cases, and those of the moment band in 90.5% and 89.9%.
 
-The band on a predicted path is the navigation covariance of document 05 carried along the path by [ORB-M12](01-orbital-mechanics.md#orb-m12-predicted-path), plus the density patterns where there is drag.
+The band on a predicted path is the navigation covariance of document 05 carried along the path by [ORB-M12](01-orbital-mechanics.md#orb-m12-predicted-path), plus the density patterns where there is drag. For a lunar transfer this linear band takes about 12 million operations, so it can follow a burn that the player is dragging. The 26 chosen runs take 104 million.
 
 ## 6. Time warp, packets and cost
 
-**Warp.** Events carry solved times, so the log, links and shares are the same at any warp. Coast uses PRE-M14 and updates at each navigation fix or gauge reading. In Campaign, only event times, stocks and margins have bands, from sensitivities. Belief changes only at logged events. A delegated flight writes the same log and is judged against the same bands, and its certified table never decides a failure.
+**Warp.** Events carry solved times, so the log, links and shares are the same at any warp. Coast uses PRE-M14 and updates at each navigation fix or gauge reading. In Campaign, only event times, stocks and margins have bands, from sensitivities. Belief changes only at logged events. A delegated flight writes the same log and is judged against the same drawn band. The [foundations](00-foundations.md#44-delegated-flights) say when it may be advanced from a certified table, which never decides a failure. One of those rules asks whether the flight's data would narrow any prediction band by more than 1% of its width, and the formula of [PRE-M3](#pre-m3-learning-from-a-test) answers it at commit, from the readings planned for the flight. Its gap events are among the alerts that can stop the clock.
 
 | Packet | Read | Written |
 |---|---|---|
@@ -397,7 +408,7 @@ The band on a predicted path is the navigation covariance of document 05 carried
 | HEALTH | Diagnosed copy. The true copy only for after-flight analysis | |
 | COMMAND | Every command, with its source | |
 | BELIEF | World estimates from document 14 | Mean and covariance of offsets, per block and serial number |
-| PREDICT | | Per channel: phase, center, spread, both factors, event windows |
+| PREDICT | | Per channel: phase, center, spread, event windows. Per flight plan: $f_{99}$ |
 
 | Object | State | Work | When |
 |---|---|---|---|
@@ -405,19 +416,20 @@ The band on a predicted path is the navigation covariance of document 05 carried
 | Hidden type offsets | None stored; remade from the seed | 64 cosines per value | At design and build |
 | Sensitivities, 200 channels × 200 samples × 36 inputs | 5.8 MB | 2.9 million operations to redraw every band | On each edit |
 | Stored runs, 48 × 200 channels × 200 samples | 7.7 MB | 15,000 operations per reading, 5,000 per sample redrawn | One to four readings per 5 s |
-| Band factors, 60 channels × 64 samples | 2 values | 7.4 billion operations | Once per flight plan, in the background |
+| Factor of the drawn band, 200 channels × 200 samples | 1 value | 77 billion operations | Once per flight plan, in the background |
 | Gap test | 1 counter per channel | 10 operations per channel | 10 Hz |
-| Demonstrated range | 32 points × 13 values, 3 kB | 35,000 operations per query | On plan change |
+| Fault scores (PRE-M13), 60 faults × 30 readings | None; signatures are document 10's | 0.12 million operations | 1 Hz while a gap event is open |
+| Demonstrated range | 32 points × 13 values and a flag, 3 kB | 35,000 operations per query | On plan change |
 | Quick run, 90 steps | 10 values | about 0.1 million operations | Batches of 2n |
 | Full run, 9-minute ascent | One vehicle copy | 54,000 steps of 10 ms | 48 per prediction, up to 31 per cause test, about 15 per last good moment |
 
 We budget 10 million operations per simulated second for a full run. At a billion useful operations per second, one ascent takes 5.4 core-seconds, a 48-run prediction 259 and a 31-run cause test 167. The Bench therefore shows bands from quick runs at once and replaces them when the full ones arrive.
 
-**Handed to document 10:** predicted margins that fall inside the whole-trace band (inspection advised), wear added by each proof test or static fire, and readings that disagree with belief by more than 5 standard deviations.
+**Handed to document 10:** predicted margins that fall inside the drawn band (inspection advised), wear added by each proof test or static fire, and readings that disagree with belief by more than 5 standard deviations.
 
 ## 7. Validation
 
-The script makes 94 comparisons in under a minute: 90 pass, 2 miss and 2 are fits. Of the passes, 32 compare with a closed form, a converged run or an exhaustive search, 46 count how often a band holds the truth, and 12 are bookkeeping, where the right answer is known by construction and a pass shows only that the rule was coded as written.
+The script makes 94 comparisons in under a minute: 89 pass, 3 miss and 2 are fits. Of the passes, 33 compare with a closed form, a converged run or an exhaustive search, 43 count how often a band holds the truth, and 13 are bookkeeping, where the right answer is known by construction and a pass shows only that the rule was coded as written.
 
 ### Calibration
 
@@ -436,11 +448,11 @@ For each of 2,048 seeds the script draws hidden type offsets, unit offsets, stan
 
 The lowest coverage among the headline values was 88.5%, for peak dynamic pressure after the sister unit's flight. In the control, the worst value falls to 59.4%.
 
-**The release test** repeats this on the real implementation, for one vehicle of each family and at least 2,000 seeds. Coverage must be within 2 points of 90% for each headline quantity and averaged over all channels, and the truth's rank within the predicted distribution must be uniform (ten bins, chi-square probability above 0.01). Flights with a failure are left out and counted separately. Among predictions that pass, narrower is better [8].
+**The release test** repeats this on the real implementation, for one vehicle of each family and at least 2,000 seeds. Coverage must be within 2 points of 90% for each headline quantity and averaged over all channels, the drawn band must hold the whole trace on 99% of flights within 1 point, and the truth's rank within the predicted distribution must be uniform (ten bins, chi-square probability above 0.01). Flights with a failure are left out and counted separately. Among predictions that pass, narrower is better [8].
 
 ### Cases
 
-Every checked case runs in the design script. PRE-V6, V11, V17 and V21 are printed results without a reference: the bands by clock and by event, the time for a fault to show, the cost and the fault lists.
+Every checked case runs in the design script. PRE-V6 and V17 are printed results without a reference: the bands by clock and by event, and the cost.
 
 | Case | Quantity | Computed | Expected (tolerance) | Status |
 |---|---|---|---|---|
@@ -456,24 +468,27 @@ Every checked case runs in the design script. PRE-V6, V11, V17 and V21 are print
 | PRE-V8 | Coverage with a branch: commanded cutoff, propellant run dry | 91.4%, 90.2% | 90% (2 points; 3.8 for 574 flights) | Checked, pass |
 | PRE-V8 | Control: burnout speed coverage when repeats are taken as independent | 88.2% | below 87% | Checked, **miss** |
 | PRE-V8 | Control: specific impulse coverage, same mistake | 45.8% | 45.1%, closed form (3 points) | Checked, pass |
-| PRE-V9 | Flights inside the whole-trace band; none worse than the bad edge | 89.2%, 98.9% | 90% (2 points), 99% (1 point) | Checked, pass |
+| PRE-V9 | Flights wholly inside the drawn band, 131 values: unit B weighed; sister unit flown too | 98.7%, 98.5% | 99% (1 point) | Checked, pass |
 | PRE-V10 | Apogee coverage at 1/4, 1/2, 3/4 burn, with and without tank gauge, and after burnout | 88.7 to 91.0% | 90% (2 points) | Checked, pass |
 | PRE-V10 | Control: readings compared at the same burn fraction | 72.1% | below 87% | Checked, pass |
 | PRE-V10 | One reading at a time against all at once | equal to 10⁻⁹ | Direct solution (10⁻⁶) | Checked, pass |
+| PRE-V11 | Healthy flights without a gap event, live band | 99.4% | 99% (1 point) | Checked, pass |
 | PRE-V12 | Edge of the range after one flight | 0.4888 | 0.4888, closed form (0.1%) | Checked, pass |
 | PRE-V12 | Coverage 0 to 3 lengths beyond one and three flights, 20,000 cases each | 89.7 to 90.3% | 90% (1 point) | Checked, pass |
-| PRE-V13 | Size of an event and of a link | 64, 12 bytes | 64, 12 | Bookkeeping, pass |
+| PRE-V13 | Size of an event and of a link | 56, 12 bytes | 56, 12 | Bookkeeping, pass |
 | PRE-V14 | Walk against exhaustive search, 2,000 random logs | 0 differences | 0 | Checked, pass |
 | PRE-V14 | Cause statements against the rule itself, 1,000 random failure rules with 2 to 5 causes | 0 false | 0 | Checked, pass |
 | PRE-V15 | Three accidents: origins that the evidence can reach | 3 of 3 | 3 | Bookkeeping, pass |
-| PRE-V16 | Last good moment in four flights of the test vehicle | within 0.03 s | Every 0.01 s tried (0.1 s) | Checked, pass |
+| PRE-V15 | Events shown before anyone has detected the failure, and after | 0, 1 | 0, 1 | Bookkeeping, pass |
+| PRE-V16 | Last good moment in five flights of the test vehicle, one with no way out after the Commit | within 0.03 s | Every 0.01 s tried (0.1 s) | Checked, pass |
 | PRE-V18 | Saturn V first stage: flights inside the 90% band on thrust and on specific impulse | 6 and 8 of 8 | at least 6 | Two fits |
 | PRE-V18 | The same on propellant flow | 5 of 8 | at least 6 | Checked, **miss** |
-| PRE-V19 | Calibration on the real implementation, every family | | 90% (2 points) | Target, headless mission |
+| PRE-V19 | Calibration on the real implementation, every family: moment band; drawn band | | 90% (2 points); 99% (1 point) | Target, headless mission |
 | PRE-V20 | Same log, shares and chain at any warp and on any platform | | Identical | Target, headless mission |
-| PRE-V22 | Stock runs out inside its window | 90.5%, 89.9% | 90% (1 point) | Checked, pass |
+| PRE-V21 | Right fault ranked first of six, full size | 84.9% | 100% (5 points) | Checked, **miss** |
+| PRE-V22 | Stock runs out inside its window, moment band | 90.5%, 89.9% | 90% (1 point) | Checked, pass |
 
-**The control that missed.** Burnout speed was expected to show the mistake clearly. But 77% of its remaining variance comes from drag and the altitude part, which a static fire can't see, so an error in the engine estimate hardly matters there. The threshold was a poor choice, not an error in the model.
+**The misses.** In the PRE-V8 control, burnout speed was expected to show the mistake clearly. But 77% of its remaining variance comes from drag and the altitude part, which a static fire can't see, so an error in the engine estimate hardly matters there. The threshold was a poor choice, not an error in the model. The fault ranking (PRE-V21) falls short because a thrust loss and extra drag give the same readings, so the higher score is right only 55% of the time for those two, against 99.8% for the other four faults. PRE-V18 is discussed below.
 
 ### Are the widths right
 
@@ -507,11 +522,11 @@ An oxygen tank in the service module failed on the way to the Moon. The three cr
 | Fans switched on, a routine step | origin: command | Voice, current trace |
 | Short circuit 2.7 s later | damaged insulation; fans | Current trace |
 | Fire in the tank, pressure rising from 16 s | the short | Tank pressure |
-| Tank or its tubing failed, telemetry lost 93.6 s after the fans started | the fire | Always known |
+| Tank or its tubing failed, telemetry lost 93.6 s after the fans started | the fire | The failure itself, once detected |
 
-With no telemetry the walk shows 1 of 11 events. Flight data shows 4 and reaches the fan command. Adding ground records still shows 4, with the ground events listed as candidates. Adding replica tests shows all 11 and reaches three origins: the voltage mismatch, the drop and the fan command. The paperwork was there, but the damaged wiring that connects it to the short left no trace in flight, so only the board's tests could close the gap.
+With nothing but the crew's report of the failure, the walk shows 1 of 11 events. Flight data shows 4 and reaches the fan command. Adding ground records still shows 4, with the ground events listed as candidates. Adding replica tests shows all 11 and reaches three origins: the voltage mismatch, the drop and the fan command. The paperwork was there, but the damaged wiring that connects it to the short left no trace in flight, so only the board's tests could close the gap.
 
-The fan command was a correct, routine action. The template for a commanded origin must therefore say "the order was correct and the hardware was already damaged" when the command was inside its procedure. The last good moment lies on the ground, at the decision to fly the tank after the long heating. The first sign was there too: the tank's temperature gauge went off scale, and the heater current showed that the switches never opened.
+The fan command was a correct, routine action. The template for a commanded origin must therefore say "the order was correct and the hardware was already damaged" when the command was inside its procedure. The decision to fly the tank after the long heating is named as a lesson from the ground. The last good moment can't be earlier than the Commit that started the flight, when the insulation was already damaged and any later use of the fans could set it off. The first sign came before launch: the tank's temperature gauge went off scale, and the heater current showed that the switches never opened.
 
 ### Falcon 9, CRS-7, June 2015
 
@@ -525,9 +540,9 @@ About 139 s after liftoff, a strut that held a helium bottle inside the second s
 | Strut breaks at about a fifth of its rated load [13] | all three | Vibration sensors, by the arrival times of the shock (our reading) |
 | Bottle breaks free, helium line ruptures | the strut | Helium pressure |
 | Bottle strikes the dome as pressure rises | the bottle | Tank pressure |
-| Tank ruptures | the blow | Always known |
+| Tank ruptures | the blow | The failure itself, once detected |
 
-With tank pressure alone the walk shows 2 of 7 events, and with the flown instruments 5. With records and tests on similar parts it shows 6, and one parent stays hidden without the broken part. The company named a material defect as the most probable reason. NASA's team found it equally credible that the rod end was damaged in manufacture, wrongly installed or damaged by other work, or that another part of the strut broke, and called the choice of part a design error. The game must be able to say the same: "several causes, and the evidence doesn't separate them", with all candidates listed and no cause wording for the hidden one. No last good moment exists in flight.
+With tank pressure alone the walk shows 2 of 7 events, and with the flown instruments 5. With records and tests on similar parts it shows 6, and one parent stays hidden without the broken part. The company named a material defect as the most probable reason. NASA's team found it equally credible that the rod end was damaged in manufacture, wrongly installed or damaged by other work, or that another part of the strut broke, and called the choice of part a design error. The game must be able to say the same: "several causes, and the evidence doesn't separate them", with all candidates listed and no cause wording for the hidden one. After liftoff the flight offered no action that would have kept the vehicle, so the last good moment is the Commit.
 
 ### Ariane 501, June 1996
 
@@ -544,9 +559,9 @@ The first Ariane 5 lost its guidance 36.7 s after its main engine started, turne
 | Flight computer reads an error message as flight data | both units | Guidance data |
 | Nozzles swing fully over | the false data | Nozzle position |
 | Angle of attack passes 20° | the nozzles | Attitude |
-| Boosters separate and the vehicle destroys itself, from about 39 s | the angle | Always known |
+| Boosters separate and the vehicle destroys itself, from about 39 s | the angle | The failure itself, once detected |
 
-Attitude alone shows 2 of 10 events, nozzle position adds one, inertial unit data brings it to 7, and software records complete it. This fixture tests **common causes**. The walk passes through both failed units and finds the same four origins behind them, so the text must read "both units failed for the same reason, and the backup could not help". The last good moment is again on the ground.
+Attitude alone shows 2 of 10 events, nozzle position adds one, inertial unit data brings it to 7, and software records complete it. This fixture tests **common causes**. The walk passes through both failed units and finds the same four origins behind them, so the text must read "both units failed for the same reason, and the backup could not help". The last good moment is again the Commit, and the lessons are on the ground.
 
 ## 9. What is uncertain or speculative
 
@@ -562,8 +577,6 @@ Nothing here is Speculative in the sense of the foundations.
 
 - **PRE-Q9 (all owners).** Please name the uncertain parameters behind your channels, so that they can join the PRE-M2 table.
 - **PRE-Q10 (02).** On eight Saturn V flights, thrust and flow moved together by about 0.5% while specific impulse barely changed. PRP-M8 gives the change in flow with inlet pressure. Please add the change with propellant temperature and the usual spread of both on launch day, so that they can join the PRE-M2 table.
-- **PRE-Q11 (10).** PRE-M13 scores faults with the joint covariance of the readings. Can FLR-M13 keep the signatures and drop its own score? The wear counters also need the planned amount beside the actual one for up to eight contributors.
-- **PRE-Q12 (game design).** Certification asks for a goal met, no limit-bearing quantity worse than predicted, and a prediction that cleared every limit. Is one such flight enough for unattended operation, or should there be more?
 
 ## 11. Sources
 

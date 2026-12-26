@@ -420,6 +420,41 @@ def acoustic_power_level(F, ue, eta=0.005):
     return 10 * math.log10(0.5 * eta * F * ue / 1e-12)
 
 
+# Spectrum, direction and source position of PRP-M23, read from the tables in document 02
+ST_ = np.array([0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5])
+SHARE = np.array([0.95, 3.8, 9.5, 13.4, 7.5, 3.0, 0.85, 0.11, 0.034, 0.0095, 0.0019])
+ANG = [0, 30, 45, 60, 75, 90, 120, 150, 180]
+DIRECTION = {0.015: [-6, 0, 4, 6, 1, -5, -9, -13, -13], 0.15: [-12, -6, -1, 4, 4, 0, -3, -10, -11],
+             1.5: [-12, -6, -1, 4, 2, 1, -2, -5, -6]}
+
+
+def pad_zone(F, ue, De, n, height):
+    """Level at a vehicle zone at a height above a deflector that turns the exhaust level with the ground,
+    without deflector loss or water. Returns the level, the level if the power spread evenly from
+    10 De down the exhaust, and the loudest third-octave band."""
+    f = 10.0 ** (np.arange(41) / 10)
+    St = f * De * math.sqrt(n) / ue
+    share = np.exp(np.interp(np.log(St), np.log(ST_), np.log(SHARE)))
+    share = np.where(St < 0.002, 0.95 * (St / 0.002) ** 2, np.where(St > 5, 0.0019 * (St / 5) ** -2, share))
+    LW = acoustic_power_level(F, ue)
+    Lb = LW + 10 * np.log10(0.231 * St * share)
+    x = De * np.interp(np.log(St), np.log([0.002, 5]), [50, 7])
+    dist, th = np.hypot(x, height), 90 + np.degrees(np.arctan2(x, height))
+    keys = sorted(DIRECTION)
+    G = [np.interp(math.log(a), np.log(keys), [np.interp(b, ANG, DIRECTION[k]) for k in keys]) for a, b in zip(St, th)]
+    L = Lb + G - 10 * np.log10(4 * math.pi * dist**2) + 3
+    even = LW - 10 * math.log10(4 * math.pi * ((10 * De) ** 2 + height**2)) + 3
+    return 10 * math.log10((10 ** (L / 10)).sum()), even, f[int(np.argmax(Lb))]
+
+
+def crush_loads(R, t, tbar, E, Fty, dc=0.01, stiffened=False):
+    """STR-M6 hull points: load across the wall without pressure, its rise per pascal of pressure
+    difference, and the load along the wall at a rim."""
+    gam = 1.0 if stiffened else gamma_axial(R / t)
+    N = min(0.605 * gam * E * tbar**2 / R, Fty * tbar)
+    return math.pi * Fty * t * t, 2 * math.pi * R * dc, 2 * math.sqrt(2 * R * dc) * N
+
+
 def torus(R, r, p, w_load, sigma, rho, g, allowance=1.3):
     """Rotating torus shell, STR-M15. w_load is supported mass per meter of rim.
     Returns the skin area for tube pressure, the area for ring tension, and the shell mass."""
@@ -834,8 +869,10 @@ def worked():
     # acoustics, STR-M11
     lw = acoustic_power_level(33.85e6, 33.85e6 / 13.2e3)
     print(f"  Saturn V sound power level at 0.5%: {lw:.1f} dB, {10**(lw/10-12)/1e6:.0f} MW")
-    for r in (30, 60, 100):
-        print(f"    free-field level {r} m from the source: {lw - 10*math.log10(4*math.pi*r*r):.1f} dB")
+    for nm, a in (("Saturn V", (33.85e6, 33.85e6 / 13.2e3, 3.66, 5)), ("Falcon 9 first stage", (7.6e6, 2800.0, 0.92, 9))):
+        for hz in (20, 50, 100):
+            z, ev, fp = pad_zone(*a, hz)
+            print(f"    {nm}, zone {hz} m above the deflector: {z:.1f} dB, spread evenly {ev:.1f} dB, loudest third-octave band {fp:.0f} Hz")
     for qd in (10e3, 35e3):
         print(f"    boundary-layer level at q = {qd/1e3:.0f} kPa: attached {20*math.log10(0.005*qd/2e-5):.1f} dB, "
               f"separated {20*math.log10(0.03*qd/2e-5):.1f} dB")
@@ -868,6 +905,23 @@ def worked():
         gw = min(pogo_gcrit(1.0, 0.01, rat / q, 0.05) for q in np.linspace(0.7, 1.3, 61))
         print(f"  pogo example: loop gain {g:.3f}, line/structure frequency {rat}: critical {gc:.4f}, margin "
               f"{20*math.log10(gc/g):+.0f} dB; worst within 30% of the structure frequency {gw:.4f}, {20*math.log10(gw/g):+.0f} dB")
+
+    print(f"  inlet gain twice too strong for the F-1 (3.3% against 1.6%): {20*math.log10(3.3/1.6):.1f} dB on the margin")
+    D, pb = 17 * 0.0254, 400e3
+    Vb, Af = 0.1 * D**3, math.pi * D * D / 4
+    print(f"  17 inch line, 13 m, suction margin just met, inlet at {pb/1e3:.0f} kPa: gas {Vb*1e3:.1f} l, "
+          f"line frequency {math.sqrt(Af / (13.0 * 1141 * Vb / pb)) / 2 / math.pi:.2f} Hz")
+
+    # crush loads of hull points, STR-M6, and a docked joint, STR-M16
+    t = t_hoop(300e3, 1.85, 434e6, 352e6)
+    a, b, c = crush_loads(1.85, t, t, 72.4e9, 352e6)
+    print(f"  hull point on the 100 m3 tank in 2219: {a/1e3:.1f} kN unpressurized, {b:.3f} N more per Pa, "
+          f"{(a + b*(300e3 - 101325))/1e3:.1f} kN at 300 kPa on the ground; rim of the same wall {c/1e3:.1f} kN")
+    print(f"  nozzle rim, radius 0.46 m, 1 mm of Inconel 718: {crush_loads(0.46, 1e-3, 1e-3, 200e9, 1034e6)[2]/1e3:.1f} kN")
+    I = 15e3 * (2.0**2 / 4 + 8.0**2 / 12 + 4.0**2)
+    print(f"  docked 15 t ship, 8 m long, 1e7 N m/rad and 1e8 N/m: bending {math.sqrt(1e7/I)/2/math.pi:.2f} Hz, "
+          f"axial {math.sqrt(1e8/(15e3*350/365))/2/math.pi:.1f} Hz, turn at 68.7 kN m {math.degrees(68.7e3/1e7):.2f} deg")
+    print("  stress error that changes D by 5%: " + ", ".join(f"{100*(1.05**k - 1):.2f}% at b = -{k}" for k in (0.06, 0.125, 0.247)))
 
     # fatigue, STR-M13: cycles from zero to the limit stress F_tu/1.4 or F_ty/1.05, and to 70% and 50% of it
     f19, f14, f75, f32 = (basquin(TESTS[k])[:2] for k in ("2219-T87", "2014-T6", "7075-T6", "321 annealed"))

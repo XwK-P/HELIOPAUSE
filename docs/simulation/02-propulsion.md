@@ -4,9 +4,11 @@
 
 This document covers everything that produces thrust, except fusion and other speculative drives ([document 12](12-advanced-propulsion-and-deep-space.md)), and everything that stores and moves propellant. It owns engines and their exhaust plumes, tanks and what is in them, and the reactor core of a nuclear thermal rocket.
 
-**The main result.** A player picks propellants, mixture ratio, chamber pressure, nozzle size, cycle and cooling. The model returns thrust and specific impulse (thrust per unit of propellant flow, in seconds) at any outside pressure, with settings chosen per class of engine, never per engine. For ten hydrogen engines that played no part in choosing them, vacuum specific impulse is within 2.0% of the published value, and typically within 1.1%. The alcohol-burning Redstone engine of the 1950s comes out 5.6% low, and its published figures contradict each other ([section 8](#8-validation)).
+**The main result.** A player picks propellants, mixture ratio, chamber pressure, nozzle size, cycle and cooling. The model returns thrust and specific impulse (thrust per unit of propellant flow, in seconds) at any outside pressure, with settings chosen per class of engine, never per engine. For ten hydrogen engines that played no part in choosing them, vacuum specific impulse is within 2.0% of the published value, and typically within 1.1%. The alcohol-burning Redstone engine of the 1950s comes out 5.2% below its published sea-level table, which contradicts itself, but 3.0% above the mean of four flights ([section 8](#8-validation)).
 
-**What the player notices.** Engines take seconds to start and leave a shutdown impulse. A nozzle built for vacuum separates and shakes at sea level. Below a certain throttle an engine chugs. A pump cavitates when tank pressure is too low. An upper stage has to settle its propellant before a restart. Helium runs out, hydrogen boils away, and a reactor needs cooling long after shutdown. Every engine differs a little from its design, and only a test shows by how much.
+**The exhaust is something to see and hear.** The same engine state gives the jet's shape, light, steam and sound. An alcohol engine of 93 kN (9.5 tonnes of thrust), such as the Viking rocket's of 1949, shows four bright diamonds above its deflector and burns out about 16 nozzle diameters down. At 60 m it gives about 3 lux, more than ten times moonlight, and 135 dB. At 1,000 m its sound arrives 2.9 s after its light, at 109 dB. Sound agrees with measured launches within 4 dB out to 12 km. The light could be wrong by a factor of 3, because no published measurement was found.
+
+**What the player notices.** Engines take seconds to start and leave a shutdown impulse. A nozzle built for vacuum separates and shakes at sea level. Below a certain throttle an engine chugs. A pump cavitates when tank pressure is too low. An upper stage has to settle its propellant before a restart. Helium runs out, hydrogen boils away, and a reactor needs cooling long after shutdown. Every engine differs a little from its design, and only a test shows by how much. An alcohol flame is pale and clear, a kerosene flame blinding, and either flares orange as the engine stops.
 
 | Decision | Choice | Why |
 |---|---|---|
@@ -17,6 +19,7 @@ This document covers everything that produces thrust, except fusion and other sp
 | Tanks | Gas zone, warm surface layer and bulk liquid, with the same state in every regime | Covers helium use, boil-off and pump inlets, and warping can't change tank pressure |
 | Combustion instability | A risk index tuned on the F-1's test history | No simple model predicts it, and real programs test for it |
 | Differences between engines | Hidden offsets fixed at design and build | Gives static fires something to find |
+| Exhaust jet, light and sound | One mean jet per engine from tables, with light and sound computed from its local state | Picture, sound, deflector and other documents all use the same flame |
 
 Numbers come from [checks/check_02_propulsion.py](checks/check_02_propulsion.py). "(unconfirmed)" marks a value from general engineering knowledge, not found in a source.
 
@@ -25,7 +28,7 @@ Numbers come from [checks/check_02_propulsion.py](checks/check_02_propulsion.py)
 | Effect | Level | Evidence | Error it leaves |
 |---|---|---|---|
 | Combustion products and ideal nozzle | F1 table from F3 | Established | 0.06% solver, 0.08% interpolation |
-| Delivered specific impulse | F1 | Established losses, Tuned class settings | 1.1% rms, 2.0% worst for hydrogen; 5.6% on the Redstone engine |
+| Delivered specific impulse | F1 | Established losses, Tuned class settings | 1.1% rms, 2.0% worst for hydrogen; 3.0% on the Redstone engine's flights |
 | Flow separation | F1 | Established criterion, Tuned wall factor and side load | Onset within about 12% in chamber pressure, side load a factor of 2 |
 | Turbopump power balance | F1, at design time | Established | 10% in power, 15% in turbine flow |
 | Start, throttle, shutdown | F2 | Tuned | Right shape and duration, not the details of one engine |
@@ -37,8 +40,11 @@ Numbers come from [checks/check_02_propulsion.py](checks/check_02_propulsion.py)
 | Tanks | F2, three zones | Established equations, Tuned coefficients | 10% in pressurant, a factor of 2 in stratification |
 | Nuclear thermal | F2 | Established, ground-tested hardware | 5.5% in specific impulse, 4% in power |
 | Electric thrusters | F1 | Established equations, Tuned Hall coefficients | 1% ion, 5% Hall |
+| Exhaust jet | F1 tables from F2 profiles | Established laws, Tuned constants | 10% in cell length, 20% in core length, 150 K in the flame. The V-2 showed twice as many cells |
+| Light of the exhaust | F1 | Established spectra, Tuned soot and sodium | A factor of 3 |
+| Sound at a listener | F1 | Established, Tuned transients | 4 dB out to 12 km |
 
-**Left out.** Water hammer in feed lines. Pressure and mixture gradients inside the chamber, apart from the film layer. Erosive burning in solids. Altitude-compensating nozzles, rotating detonation engines and tripropellants.
+**Left out.** Water hammer in feed lines. Pressure and mixture gradients inside the chamber, apart from the film layer. Erosive burning in solids. Altitude-compensating nozzles, rotating detonation engines and tripropellants. Single eddies in the jet, sodium chemistry, and the bending of sound by wind and temperature layers.
 
 ## 3. Models
 
@@ -123,7 +129,7 @@ Here $p_a$ is free-stream pressure, because document 04 measures its forces from
 
 ### PRP-M3 Flow separation
 
-**F1, Established criterion with a Tuned wall factor.** When the pressure at the wall falls far enough below the pressure around the nozzle, $p_b$, the jet leaves the wall. $p_b$ is document 04's base pressure when it is available and $p_a$ otherwise. Schmucker's criterion (unconfirmed) gives the wall pressure at which that happens, at local Mach number $M$:
+**F1, Established criterion with a Tuned wall factor.** When the pressure at the wall falls far enough below the pressure around the nozzle, $p_b$, the jet leaves the wall. $p_b$ is the pressure on the base panel at the nozzle exits, which document 04 writes to FORCE (AER-M11). Use the previous step's value, and $p_a$ on the first step or on a test stand. Schmucker's criterion (unconfirmed) gives the wall pressure at which that happens, at local Mach number $M$:
 
 $$\frac{p_{sep}}{p_b}=(1.88 M-1)^{-0.64}$$
 
@@ -148,7 +154,7 @@ with $t$ the time since ignition. $\theta_0$, $f_j$ (1 to 8 Hz) and $\varphi_j$ 
 5. Compute wall temperatures (PRP-M6), the lowest throttle (PRP-M9) and the instability index (PRP-M10).
 6. Compute mass and store the engine map. Each built engine adds its offsets (PRP-M18).
 
-**The engine map** holds, on 7 mixture ratios by 13 throttle points: main-chamber vacuum thrust, both flows, $p_e$, $M_e$, heat to the walls, and the two inlet gains used by PRP-M8. A second map gives $\varepsilon_s$ and the matching thrust change against $p_c/p_b$. Live flight reads only these, with the cubic of PRP-M1.
+**The engine map** holds, on 7 mixture ratios by 13 throttle points: main-chamber vacuum thrust, both flows, $p_e$, $M_e$, heat to the walls, and the two inlet gains used by PRP-M8. The mixture ratio may follow a schedule within a burn, as on the Saturn V's upper stages. A second map gives $\varepsilon_s$ and the matching thrust change against $p_c/p_b$. Live flight reads only these, with the cubic of PRP-M1.
 
 **Engine mass** (Tuned, fitted to 18 engines, with $F_v$ in MN and $p_c$ in bar; 15% rms when each engine is predicted from the other 17):
 
@@ -275,7 +281,7 @@ Step with the explicit midpoint method at 10 ms. $E$ may not fall below 0. Rated
 
 | Cycle | Main valve opens in | Turbine valve starts, then ramps | $P_{start}$, duration | Spool time $\tau_s$ | Time to 90% | Shutdown impulse, seconds of full thrust |
 |---|---|---|---|---|---|---|
-| Gas generator, peroxide turbine | 0.4 s | 0.3 s, 0.5 s | 0.25, 1.0 s | 0.35 s | 0.77 s | 0.38 |
+| Gas generator, peroxide turbine | 0.4 s | 0.3 s, 0.5 s | 0.25, 1.0 s | 0.35 s | 0.77 s | 0.38, with a peroxide turbine 1.05 |
 | Expander | 0.5 s | 0.2 s, 2.0 s | 0.06, 3.0 s | 0.40 s | 2.05 s | 0.39 |
 | Oxygen-rich staged | 0.5 s | 0.5 s, 1.5 s | 0.25, 1.0 s | 0.90 s | 2.52 s | 0.46 |
 | Fuel-rich staged | 0.7 s | 0.7 s, 3.0 s | 0.20, 1.5 s | 0.90 s | 3.93 s | 0.46 |
@@ -283,7 +289,13 @@ Step with the explicit midpoint method at 10 ms. $E$ may not fall below 0. Rated
 
 For the expander and the fuel-rich hydrogen cycle, $P_{start}$ is heat stored in the cooling jacket. For the others it is a cartridge, spin bottle or peroxide charge, one per start.
 
-Shutdown closes the turbine valve over 0.25 s, then the main valve between 0.3 and 0.7 s. The times are plausible, not fitted to test records. Pressure-fed engines have no shaft and follow $\dot p_c=(p_{c,cmd}-p_c)/\tau$ with $\tau$ = 0.05 s below 1 kN and 0.15 s above. Electric pumps use $\tau$ = 0.25 s.
+Shutdown closes the turbine valve over 0.25 s, then the main valve between 0.3 and 0.7 s. The times are plausible, not fitted to test records.
+
+**Peroxide-turbine engines of the 1950s stop slowly.** Close their turbine valve over 1.2 s and the main valve between 0.3 and 3.2 s. Thrust falls to half after 0.9 s, to 10% after 2.1 s and to nothing after 3.2 s, which decides how a night firing ends. This is a fit to one flight. A Redstone gained 43 m/s after cutoff, which takes about 1.0 s of full thrust, and its report expected zero thrust 3.2 s after cutoff ([reconstruction](missions/suborbital-mercury-redstone-3.md)). The shorter schedule gives 13 m/s.
+
+**Delays and spreads** (Tuned). First thrust comes 0.3 s after the command for a pump-fed engine and 0.05 s for a pressure-fed one. The time to 90% varies by 5% from engine to engine (PRP-M18) and by another 0.03 s, one standard deviation, from start to start. The shutdown impulse varies by 5% between engines and 2% between shutdowns, and each engine carries its own value.
+
+Pressure-fed engines have no shaft and follow $\dot p_c=(p_{c,cmd}-p_c)/\tau$ with $\tau$ = 0.05 s below 1 kN and 0.15 s above. Electric pumps use $\tau$ = 0.25 s.
 
 **Throttle and mixture.** The controller drives $u_t$ toward $\epsilon_c+J$ at up to 100% per second, where $\epsilon_c$ is commanded minus actual $p_c/p_{c,r}$ and $\dot J=2\epsilon_c$ per second, starting from the current $u_t$. $u_t$ stays between 0.05 and 1.1, and $J$ stops integrating while $\epsilon_c$ pushes past either limit. Steps between 40% and 100% settle within 5% in 1.1 to 3.3 s, with at most 9% overshoot. A second valve trims mixture ratio within ±10%. Without trim, $MR$ follows $\sqrt{\rho_o\Delta p_o/(\rho_f\Delta p_f)}$.
 
@@ -323,7 +335,9 @@ $$Y_{req}=\left(\frac{\omega\sqrt{Q}}{S/2733}\right)^{4/3}\ \text{J/kg},\qquad Y
 
 $a$ is acceleration along the tank, $h$ the liquid depth above the pump, and $\Delta p_{line}=5\dot m^2/(2\rho A_{line}^2)$ for a line of cross-section $A_{line}$ (Tuned). Below the requirement, pump head is multiplied by $1-1.7(1-Y/Y_{req})$, reaching zero near 40% of the requirement, and wear rises tenfold (Tuned). Swallowed gas above 2% by volume also stops the pump. Boost pumps cut the main pump's requirement by 75% for 3% more engine mass (Tuned).
 
-**Inlet gain**, on by default for every booster engine. In PRP-M7, 5% of rated $p_c$ more at the inlet raises flow by 2.2%, which matters on a tall first stage ([Apollo 11](missions/apollo-11.md)). For its pogo margin, document 03 receives this gain and the gas volume at each pump inlet, $V_b=0.1D_{line}^3 Y_{req}/Y$ (Tuned), plus any accumulator's.
+**Inlet gain**, on by default for every booster engine. In PRP-M7, 5% of rated $p_c$ more at the inlet raises flow by 2.2%, which matters on a tall first stage. It is too strong for the F-1. On [Apollo 11](missions/apollo-11.md) it raises first-stage flow by 3.3% between release and center cutoff, where the flight showed 1.6%, so cutoff comes 1.2% early. Without the gain cutoff comes 0.4% late. For its pogo margin, document 03 receives this gain and the gas volume at each pump inlet, $V_b=0.1D_{line}^3 Y_{req}/Y$ (Tuned), plus any accumulator's.
+
+**Launch-day conditions** are named uncertain inputs of every flight. At fixed turbine power a pump's flow follows density to the power 2/3, so 1 K more in the oxygen cuts its flow by 0.28%, and 5 K more in RP-1 cuts fuel flow by 0.31% (thrust −0.19% and −0.09%). Specific impulse barely moves. Use a spread, one standard deviation, of 0.7 K in oxygen, 5 K in fuel and 2% in tank pressure (Tuned). Together they move thrust by about 0.2%, so they explain less than half of the 0.5% by which thrust and flow moved together on eight Saturn V flights ([15](15-prediction-and-explanation.md)).
 
 **Settling.** Moving floating liquid to the outlet takes $t_{settle}=5\sqrt{2L/a}$ for tank length $L$ (Tuned). Over 10 m, 0.001 m/s² takes 707 s and costs 0.7 m/s. A start at an earlier time $t$ draws in gas at a volume fraction of $1-t/t_{settle}$. Tanks with screens or diaphragms skip settling.
 
@@ -390,7 +404,7 @@ Typical values (unconfirmed). Thrust acts along the deflected axis at the gimbal
 
 $$q_e=0.6p_eM_e^2,\qquad F_{lift}=q_eA_v\frac{4\delta}{\sqrt{M_e^2-1}},\qquad F_{drag}=q_eA_v\left[0.05+\frac{4\delta^2}{\sqrt{M_e^2-1}}\right]$$
 
-On the Redstone, whose jet leaves at 1.25 bar and Mach 2.45, four vanes of 0.03 m² (assumed) cost 0.7% of thrust, and a pair turned 10° gives a side force of 2.3%. Opposed vanes roll the vehicle. A carbon vane loses 10% of its area per minute (Tuned).
+On the Redstone, whose jet leaves at 1.25 bar and Mach 2.45, four vanes of 0.03 m² (assumed) cost 0.7% of thrust, and a pair turned 10° gives a side force of 2.3%. The real Redstone climbed as if about 5% of its thrust were lost ([reconstruction](missions/suborbital-mercury-redstone-3.md)). The vanes explain little of that, and the rest is unexplained. Opposed vanes roll the vehicle. A carbon vane loses 10% of its area per minute (Tuned).
 
 ### PRP-M13 Clusters
 
@@ -434,7 +448,7 @@ Values without a source are unconfirmed. Thrust is $F=0.96 C_{F,v}(\varepsilon) 
 | Hydrazine, 40 to 60% of ammonia broken down | 247 to 237 | 0.93 | $T_c$ 1341 to 1184 K |
 | N2O4/MMH, 10 to 500 N | from table | 0.87 | Delivers 280 to 310 s |
 
-Pulses shorter than a step act as an impulse at their true time: $J=F(t_{on}+t_{close}-t_{open})$, with valve delays of 5 to 15 ms. Short pulses are less efficient: $I_{pulse}=I(1-0.4e^{-t_{on}/0.05 \text{s}})$ (Tuned). Catalyst beds below 390 K lose life on each cold start, counted in HEALTH.
+Pulses shorter than a step act as an impulse at their true time: $J=F(t_{on}+t_{close}-t_{open})$, with valve delays of 5 to 15 ms. Each jet carries a minimum on-time: 10 ms up to 25 N, 20 ms up to 500 N and 40 ms for peroxide jets, with a 5% spread in impulse at the minimum (Tuned). Short pulses are less efficient: $I_{pulse}=I(1-0.4e^{-t_{on}/0.05 \text{s}})$ (Tuned). Catalyst beds below 390 K lose life on each cold start, counted in HEALTH.
 
 ### PRP-M17 Tanks, pressurization, boil-off and transfer
 
@@ -471,7 +485,7 @@ $$p=\frac{mR_gT}{V_B-mb},\quad b=0.00295\ \text{m³/kg (unconfirmed)},\qquad \fr
 
 The wall cools by the same heat. At 300 bar and 293 K the bottle holds 43 kg/m³. Emptied quickly to 20 bar, it delivers 78% of its helium and ends at 99 K. Once bottle pressure falls to 1.1 times the regulator setting (Tuned), the tank is in blowdown: its gas expands, tank pressure falls, and thrust follows PRP-M5.
 
-**Boil-off.** At constant pressure $\dot m_{vent}=\dot Q/h_{fg}$. A 100 m³ hydrogen tank, 90% full and taking 200 W, loses 38.7 kg or 0.61% per day. Sealed in free fall, it climbs from 1.0 to 1.72 bar in 1.2 days, with a layer 1.6 K warmer than the bulk, or in 6.8 days with a mixer.
+**Boil-off.** At constant pressure $\dot m_{vent}=\dot Q/h_{fg}$. A vent pushes with $\dot m_{vent}u^{\ast}(1+1/\gamma)$, where $u^{\ast}=\sqrt{2\gamma R_gT/(\gamma+1)}$ is the speed of sound in its throat: 59 s of specific impulse for hydrogen at 25 K. Opposed vents cancel, and others change the orbit during a coast. Pressurant and vapor left aboard count as mass. A 100 m³ hydrogen tank, 90% full and taking 200 W, loses 38.7 kg or 0.61% per day. Sealed in free fall, it climbs from 1.0 to 1.72 bar in 1.2 days, with a layer 1.6 K warmer than the bulk, or in 6.8 days with a mixer.
 
 **Transfer in orbit** (Studied for large cryogenic tanks): settle or use screens, chill the receiver, fill, top off. Flow is $\dot m=0.8A\sqrt{2\rho \Delta p}$ or pump-limited. Chilling 1,000 kg of aluminum from 293 K takes 54 kg of hydrogen, 195 kg of methane or 473 kg of oxygen when 70% of the vapor's warming is used. The receiver can stay sealed below its relief pressure.
 
@@ -502,8 +516,10 @@ The wall cools by the same heat. At 300 bar and 293 K the bottle holds 43 kg/m³
 | Fixed | Offset, one standard deviation |
 |---|---|
 | With the design, shared by every engine of the type | 1% in specific impulse for a new design |
-| When the engine is built | combustion efficiency 0.5%, throat area 0.5%, injector drop 5%, pump efficiency 1%, mixture trim 1.5%, spool time 5%, thrust direction 0.1° per axis, thrust offset 3 mm |
+| When the engine is built | shutdown impulse 5%, combustion efficiency 0.5%, throat area 0.5%, injector drop 5%, pump efficiency 1%, mixture trim 1.5%, spool time 5%, thrust direction 0.1° per axis, thrust offset 3 mm |
 | When a solid motor is built | burn rate 0.5%, specific impulse 0.3%, thrust direction 0.1° per axis |
+
+While the campaign rule "hardware surprises" is off, all offsets are zero.
 
 The burn-rate spread gives a pair of boosters about the thrust difference seen on the Shuttle, 1.06% [11].
 
@@ -532,7 +548,7 @@ with heat capacity $\kappa$ = 3.6 kJ/K per MW of rated power (Tuned). At power $
 
 **Control.** The commanded gas temperature $T_{cmd}$ rises from 300 K at up to 80 K/s (unconfirmed), and flow follows it in a straight line from 10% to 100%. The demanded power, held between $10^{-4}$ and 1.1, is what heats that flow to $T_{cmd}$, plus $\kappa\dot T_{cmd}$, plus $\kappa(T_{cmd}+200P_f-T_{fuel})$ divided by 1 s, all as fractions of $P_0$ and with $P_f$ capped at 1. Inverting the first equation gives the reactivity wanted, $\beta(1-C/P_{dem})$, held between $-5\beta$ and $0.8\beta$. The drums supply that minus the two feedback terms, within ±0.05 and at 0.02 per second. Shutdown asks for $-5\beta$. If a stuck drum lets $\rho_r$ pass $0.9\beta$, hold it there and report it to document 10. A start from 0.1% power reaches 90% thrust in 28 s. Pump response follows PRP-M7 with the expander values.
 
-**Decay heat** uses the ten groups of [document 06](06-thermal-and-power.md) (THP-M16), one state each, so any sequence of burns is covered. Thirty minutes at rated power leave 2.5% of it 10 s after shutdown, 0.08% after one hour and 0.003% after a day. Cooldown also removes the core's stored heat, so cooldown hydrogen is 1.5% of what the burn used if radiators take over at 0.1% of rated power, which happens after 49 minutes, and 3.1% if hydrogen carries a full day. For a 10-minute burn the shares are 2.9% and 6.0%. It leaves at about 1,500 K with $I$ near 640 s, a small, long thrust that the maneuver planner must include.
+**Decay heat** uses the ten groups of [document 06](06-thermal-and-power.md) (THP-M16), one state each, so any sequence of burns is covered. The groups follow the standard curve within 6% for runs from 1 minute to 30 years. Thirty minutes at rated power leave 3.2% of it 10 s after shutdown, 0.16% after one hour and 0.003% after a day. Cooldown also removes the core's stored heat, so cooldown hydrogen is 2.4% of what the burn used if radiators take over at 0.1% of rated power, which happens after 92 minutes, and 4.1% if hydrogen carries a full day. For a 10-minute burn the shares are 3.8% and 7.3%. It leaves at about 1,500 K with $I$ near 640 s, a small, long thrust that the maneuver planner must include.
 
 **Life.** Fuel erodes and cracks. Damage $D$ grows by $dt/L$ with $L=1 \text{h}\cdot e^{-(T_{ch}-2550 \text{K})/60 \text{K}}$, at most 10 h, and by 1/60 per start (Tuned). Document 08 owns the dose from the spent engine. It receives $P_f$, $P_d$, position and direction of the core, shield layers and cone, and the share of fission products lost with eroded fuel, $0.01D$ (Tuned).
 
@@ -563,6 +579,324 @@ The power processor efficiency $\eta_{PPU}$ is 0.93, between NSTAR's 0.92 [13] a
 
 All values in this table are unconfirmed and use $T=2\eta P/(g_0I)$.
 
+### PRP-M21 The exhaust jet
+
+**F1 tables from F2 profiles. Established shock and mixing laws, with constants marked Tuned.** This model gives the mean jet: its outline, bright diamonds, core, mixing, afterburning and end. Inputs are the exit state and composition from PRP-M2, the outside pressure and temperature, and for a test stand the nozzle height, deflector angle and water flow. Outputs are the PLUME fields of section 5 and the profiles that PRP-M22 and PRP-M23 read. $x$ is distance from the nozzle exit, $r$ distance from the axis, $D_e$ exit diameter and $q=p_e/p_a$.
+
+**Fully expanded jet.** Past the nozzle, the jet settles to outside pressure at Mach number $M_j$, diameter $D_j$, temperature $T_j$, speed $u_j$ and density $\rho_j$ ($\gamma$ and gas constant $R_g$ are the exit's):
+
+$$M_j^2=\frac{2}{\gamma-1}\left[\left(1+\tfrac{\gamma-1}2M_e^2\right)q^{\frac{\gamma-1}\gamma}-1\right],\qquad \frac{D_j}{D_e}=\left[\frac{M_e}{M_j}\left(\frac{1+\frac{\gamma-1}2M_j^2}{1+\frac{\gamma-1}2M_e^2}\right)^{\frac{\gamma+1}{2(\gamma-1)}}\right]^{1/2}$$
+
+$$T_j=T_eq^{-(\gamma-1)/\gamma},\qquad u_j=M_j\sqrt{\gamma R_gT_j},\qquad \rho_j=\frac{p_a}{R_gT_j}$$
+
+**Shape and shock cells.** The edge leaves the lip at the wall angle plus $\nu(M_j)-\nu(M_e)$, with $\nu$ the Prandtl–Meyer function, outward if positive. The jet then swells and necks in cells of length $L$ (Prandtl and Pack's formula):
+
+$$L=1.306\sqrt{M_j^2-1}\,D_j,\qquad r_b(x)=\begin{cases}\tfrac12D_j-\tfrac12(D_j-D_e)\cos(2\pi x/L)&q>1\\ \tfrac12D_j+\tfrac14(D_e-D_j)\left[1+\cos(2\pi x/L)\right]&q<1\end{cases}$$
+
+| $q$ | What it looks like |
+|---|---|
+| Below about 0.25 | The flow has separated inside the nozzle, at start or low throttle. PRP-M3 gives $\varepsilon_s$. Use its Mach number and $D_e\sqrt{\varepsilon_s/\varepsilon}$ in place of $M_e$ and $D_e$. |
+| 0.25 to 0.95 | Over-expanded. The jet necks first, and the first bright spot is at $0.4L$. |
+| 0.95 to 1.05 | Matched. Diamonds are faint. |
+| 1.05 to 2 | Under-expanded. The jet swells first, and the first bright spot is at $0.9L$. |
+| Above 2 | A flat shock, the Mach disk, replaces the first crossing at $x_M=0.69M_eD_e\sqrt{\gamma q}$, with diameter $aD_e(q/4)^{0.9}$ and $a$ = 1.0, 0.92, 0.66, 0.42 at $M_e$ = 1.5, 2, 2.5, 3. Both follow wind-tunnel data [22]; the first is Lewis and Carlson's formula (unconfirmed). Gas behind it is slow, and as hot as a normal shock makes it. |
+| Outside pressure below about 1 Pa | No cells. Density falls as $r^{-2}\cos^{2/(\gamma-1)}(\pi\theta/2\theta_\infty)$ at angle $\theta$ from the axis, out to $\theta_\infty=90°\left(\sqrt{(\gamma+1)/(\gamma-1)}-1\right)-\nu(M_e)$ plus the wall angle, scaled so that all the flow passes. SRF-M7 ([09](09-surface-contact-and-landing.md)) owns what it does to the ground. |
+
+Later spots follow at intervals of $L$, each about 6% shorter than the last (Tuned), until the axis turns subsonic. In an outside stream of speed $U$, multiply $L$ by $1+0.42U/u_j$, or by $1+0.20U/u_j$ with a Mach disk [23]. An inviscid flow solution at $M_e$ = 2.45 and $\gamma$ = 1.18 gives these values on the axis, as pressure over $p_a$ and temperature over $T_e$. A solver of the full jet should reproduce them before mixing weakens the later cells.
+
+| $q$ | $M_j$, $D_j/D_e$, $L/D_e$ | Bright spots: $x/D_e$ (pressure, temperature) | First dark stretch | Outline radius over $D_e$ |
+|---|---|---|---|---|
+| 0.60 | 2.17, 0.84, 2.11 | 0.83 (2.42, 1.25); 2.83 (1.63, 1.18); 4.62 (1.24, 1.16) | 2.23 (0.50, 0.98) | neck 0.41 |
+| 0.74 | 2.29, 0.90, 2.42 | 0.98 (1.78, 1.15); 3.43 (1.29, 1.09); 5.4 (1.33, 1.12) | 2.53 (0.68, 0.99) | neck 0.45 |
+| 1.25 | 2.57, 1.08, 3.35 | 3.03 (1.47, 1.05); 6.03 (1.69, 1.08) | 1.48 (0.68, 0.91) | belly 0.59 |
+| 2.5 | 2.93, 1.40, 5.02 | 5.22 (1.59, 1.14) | 2.59 (0.17, 0.67) | belly 0.93 |
+
+**Core and mixing.** Air eats into the jet from the edge. The core keeps its speed to $x_c$ [21], and its radius shrinks evenly:
+
+$$x_c=3.45D_e(1+0.38M_e)^2,\qquad r_c=\tfrac12D_j(1-x/x_c)$$
+
+Beyond $x_c$, the axis speed $u_c$ and the exhaust's share of the mass, $Y_c$, fall as
+
+$$\frac{u_j}{u_c}=1+\frac{z}{6.2d_f}+\frac{w}{6.2d_a},\qquad \frac1{Y_c}=1+\frac{z}{5d_f}+\frac{w}{5d_a},\qquad d_f=D_j\sqrt{\rho_j/\rho_f},\quad d_a=D_j\sqrt{\rho_j/\rho_a}$$
+
+where $z$ is the distance past $x_c$ up to the flame tip $x_f=x_c+5d_f(1/Y_{st}-1)$, $w$ the distance past $x_f$, $\rho_f$ the density of the mixture that burns completely and $\rho_a$ that of air (constants of ordinary jets, unconfirmed). Across the jet,
+
+$$u=u_c2^{-(r-r_c)^2/b^2},\qquad Y=Y_c2^{-(r-r_c)^2/(sb)^2}\qquad(r>r_c)$$
+
+At each station, 30 fixed passes find $b$ and $s$ so that $\int\rho u^2dA=\dot m u_j$ and $\int\rho uY\,dA=\dot m$. For a jet in flight, stretch all lengths by $1/(1-U/u_j)$ (Tuned). Past the first two cells, treat $n$ close nozzles as one of diameter $D_e\sqrt n$ (Tuned).
+
+**Afterburning.** The exhaust still holds CO and hydrogen. One kilogram needs $s_{O_2}$ kg of oxygen and releases $Q_{ab}$. It burns out where the exhaust's share is $Y_{st}=1/(1+s_{O_2}/0.232)$. The mixture's temperature follows from its enthalpy,
+
+$$h(T,Y)=Yh_0+(1-Y)h_a-\tfrac12(Yu_j)^2-Q_{ab}\left[\phi(Y)-\overline{\phi}(Y)\right],\qquad\phi=\max\left(0,\frac{Y-Y_{st}}{1-Y_{st}}\right)$$
+
+with $h_0$ the propellants' enthalpy, $h_a$ that of air, complete combustion below 1,500 K and chemical equilibrium above. $\phi$ is the unburned share of the fuel, and $\overline\phi$ is its average over the mixture's fluctuations, a normal distribution with a spread of $0.40\sqrt{Y(1-Y)}$ (Tuned). Heat released per kilogram of mixture is $Q_{ab}(Y-\overline\phi)$, and the share released up to $x$ is $1-\int\rho u\overline\phi\,dA/\dot m$. A solver with its own turbulence should use this state table and release heat at the rate its own mixing allows.
+
+Burning stops when chemistry is slower than mixing. The slow step is hydrogen atoms reacting with oxygen, with $k_1=3.52\times10^{16}T^{-0.7}e^{-8590/T}$ cm³/(mol s) (unconfirmed). With $Da=2k_1[O_2]D_j/u_j$ at its highest over the unburned mixtures, the share that burns is $Da/(Da+10)$ (Tuned):
+
+| Height, km | 0 | 9 | 17 | 26 | 34 | 42 | 50 |
+|---|---|---|---|---|---|---|---|
+| 93 kN alcohol engine | 98% | 94% | 87% | 71% | 51% | 30% | 16% |
+| F-1 class, kerosene | 100% | 99% | 98% | 94% | 88% | 77% | 61% |
+| RS-68 class, hydrogen | 99% | 98% | 97% | 93% | 86% | 73% | 58% |
+
+**Values per class** at sea level, for a typical booster engine of each. Heated hydrogen assumes gas at 2,500 K. The solid's gas composition and all peroxide values are unconfirmed.
+
+| Class ($p_c$ bar, $\varepsilon$, $MR$) | $M_e$, $p_e$ atm, $T_e$ K | $\gamma$, g/mol | $M_j$, $D_j/D_e$, $T_j$ K, $u_j$ m/s | $L/D_e$, $x_c/D_e$ | $s_{O_2}$, $Y_{st}$, $Q_{ab}$ MJ/kg | Hottest, K | Flame tip, $x/D_e$ |
+|---|---|---|---|---|---|---|---|
+| LOX/75% alcohol (16, 4, 1.3) | 2.51, 0.77, 2196 | 1.171, 24.1 | 2.37, 0.91, 2283, 2275 | 2.55, 13.2 | 0.11, 0.67, 1.95 | 2445 | 15 |
+| LOX/kerosene (40, 8, 2.27) | 3.03, 0.70, 2039 | 1.212, 23.1 | 2.84, 0.88, 2169, 2765 | 3.06, 16.0 | 0.35, 0.40, 5.87 | 2664 | 22 |
+| LOX/hydrogen (100, 21.5, 6) | 3.69, 0.48, 1670 | 1.225, 14.1 | 3.29, 0.76, 1910, 3860 | 3.11, 19.9 | 0.28, 0.46, 4.18 | 2561 | 24 |
+| LOX/methane (300, 34.3, 3.6) | 3.79, 0.94, 2027 | 1.182, 24.6 | 3.75, 0.98, 2047, 3395 | 4.61, 20.5 | 0.08, 0.73, 1.43 | 2439 | 22 |
+| N2O4/hydrazines (54, 8, 1.93) | 3.03, 0.94, 1931 | 1.222, 23.2 | 3.00, 0.98, 1951, 2770 | 3.62, 16.0 | 0.08, 0.75, 1.23 | 2301 | 18 |
+| Solid with aluminum (45, 7.7) | 2.95, 0.91, 2111 | 1.14, – | 2.91, 0.97, 2135, 2418 | 3.45, 15.5 | 0.30, 0.43, 4.9 | 2600 (unconfirmed) | about 22 |
+| Hydrogen peroxide, 90% (30, 5) | 2.96, 0.75, 442 | 1.331, 22.1 | 2.79, 0.91, 475, 1358 | 3.09, 15.6 | none | 475 | none |
+| Heated hydrogen (40, 5) | 3.04, 0.92, 972 | 1.381, 2.0 | 2.98, 0.97, 995, 7102 | 3.57, 16.0 | 7.94, 0.028, 120 | 2520 | 90 or more |
+
+**The wall layer.** Film cooling leaves a sheath with the share $w_{wall}$ of the flow (PRP-M2), at the exit temperature of its own mixture: 1,150 K for alcohol, 950 K for kerosene. Air consumes it by $x\approx x_cw_{wall}/2$, about one exit diameter. A sooty kerosene jet therefore starts dark and lights up below the nozzle.
+
+**Worked engine: 93 kN at sea level, LOX with 75% alcohol, turbopump-fed.** The closest real engine is the Viking's. Its published thrust, 92.5 kN at sea level and 110.3 kN in vacuum [24], fixes the exit area at 0.176 m², which is a diameter of 0.473 m. Its chamber pressure was not found. For any value from 12 to 22 bar the same figures give an exit pressure between 0.9 and 0.6 atm, so **the jet leaves somewhat below outside pressure**. At 16 bar, near the V-2's 15 to 16.5 bar [9], $\varepsilon$ is 4.1 and the exit is at 0.74 atm. The rounded design here has 16 bar, $\varepsilon$ = 4 and $MR$ = 1.3. PRP-M2 gives 44.9 kg/s, $D_e$ = 0.480 m and an exit at 0.77 atm and 2,196 K. The real engine burned about 50 kg/s, because its combustion was poorer.
+
+| $x/D_e$ | Axis speed, m/s | Exhaust share | Axis, K | Hottest, K | Half-speed radius over $D_e$ | Flow over $\dot m$ | Heat released |
+|---|---|---|---|---|---|---|---|
+| 3 | 2275 | 1.00 | 2280 | 2445 | 0.48 | 1.34 | 18% |
+| 5 | 2275 | 1.00 | 2280 | 2445 | 0.49 | 1.60 | 29% |
+| 9 | 2275 | 1.00 | 2280 | 2445 | 0.50 | 2.17 | 48% |
+| 13 | 2275 | 1.00 | 2280 | 2445 | 0.50 | 2.78 | 63% |
+| 16 | 1287 | 0.51 | 2327 | 2327 | 0.81 | 4.91 | 96% |
+| 20 | 578 | 0.22 | 1606 | 1606 | 1.43 | 10.3 | 100% |
+| 30 | 243 | 0.088 | 925 | 925 | 2.63 | 22.4 | 100% |
+| 60 | 89 | 0.032 | 537 | 537 | 5.69 | 56 | 100% |
+
+The free jet releases 88 MW on top of the engine's own heat, half of it by 9 diameters and nearly all by 17. Temperature and composition depend on the exhaust share alone. The unburned column is what the same mixture would have without afterburning:
+
+| Exhaust share $Y$ | Equilibrium, K | Unburned, K | Density, kg/m³ | CO | CO₂ | H₂ | H₂O | O₂ | O, ppm |
+|---|---|---|---|---|---|---|---|---|---|
+| 1.0 | 2278 | 2291 | 0.129 | 11.7% | 22.4% | 5.6% | 59.7% | 0.04% | 84 |
+| 0.8 | 2460 | 2263 | 0.126 | 6.9% | 21.8% | 2.7% | 51.9% | 0.9% | 1098 |
+| 0.6 | 2449 | 2115 | 0.132 | 3.0% | 19.6% | 1.1% | 41.6% | 3.3% | 2032 |
+| 0.4 | 2216 | 1801 | 0.152 | 0.4% | 15.3% | 0.1% | 29.7% | 7.8% | 829 |
+| 0.2 | 1536 | 1246 | 0.225 | 0 | 8.0% | 0 | 15.4% | 14.4% | 2 |
+| 0.1 | 999 | 836 | 0.349 | 0 | 4.1% | 0 | 7.8% | 17.6% | 0 |
+
+**Deflector and water.** A stand of the period did leave a free jet. The pit at White Sands Launch Complex 33, built for 89 kN static tests and first used by the Viking in 1949, is 9.1 m deep [25], 19 exit diameters of this engine. The Atlas stand of 1962 left about 4.6 m, 4 diameters [26]. The worked layout uses 9. Bright spots then sit at 1.0, 3.5, 6.1 and 8.6 diameters, so **four diamonds show**. A gap of 4 diameters shows two and moves three quarters of the afterburning onto the deflector.
+
+Within $x_c$ the plate meets the undiminished core. Pressure at the stagnation point is $p_a$ times
+
+$$\left(\tfrac{\gamma+1}2M_j^2\right)^{\frac{\gamma}{\gamma-1}}\left(\frac{2\gamma M_j^2-\gamma+1}{\gamma+1}\right)^{-\frac1{\gamma-1}}$$
+
+6.8 atm for the worked engine, and the gas there reaches 2,940 K. Beyond $x_c$, scale the excess pressure by $(u_c/u_j)^2$. On a surface at angle $\delta$ to the jet, the pressure excess is $\sin^2\delta$ of this, and the force normal to it is the thrust times $\sin\delta$. A flat plate splits the flow into shares $(1\pm\cos\delta)/2$ along and against the slope. A curved bucket turns nearly all of it.
+
+The flow leaves a bucket at $u=(1-\Lambda)u_j/(1+a+w)$. Here $a$ is the air drawn in, per kilogram of exhaust, which is the flow ratio in the table above minus one at the nozzle's height. $w$ is the water that actually touches the jet, and $\Lambda$ the share of momentum lost, 0.2 by default and 0.1 to 0.3 (Tuned). Its temperature follows from the enthalpy of exhaust, air and water, with steam limited to saturation. All contacted water boils up to
+
+$$w_{max}=\frac{Q_c-1200(1+a)(366-T_a)-\tfrac12(1+a+w)u^2}{2.59\times10^6}$$
+
+where $Q_c$ in J/kg is all the heat in the exhaust, 8.2 MJ/kg here, or roughly the fuel's heating value over $1+MR$. For the worked engine with $\Lambda$ = 0.2 and a gap of 9 diameters ($a$ = 1.17):
+
+| Water touching the jet, kg/s (kg per kg of exhaust) | Leaves at, K | Speed, m/s | Turned to steam, kg/s | Still liquid, kg/s | Volume, m³/s |
+|---|---|---|---|---|---|
+| 0 | 2548 | 837 | 0 | 0 | 742 |
+| 45 (1) | 1312 | 573 | 45 | 0 | 650 |
+| 90 (2) | 724 | 436 | 90 | 0 | 507 |
+| 135 (3) | 366 | 352 | 132 | 3 | 327 |
+| 180 (4) | 366 | 295 | 127 | 53 | 318 |
+| 269 (6) | 366 | 223 | 115 | 154 | 299 |
+| 449 (10) | 365 | 149 | 92 | 357 | 259 |
+
+The steam rate peaks at about 130 kg/s, near 2.9 kg of water per kilogram of exhaust. Below 2 kg the outflow is so hot that it mixes with air at 15 °C and 50% humidity without turning white. From 3 kg on it leaves as dense white cloud, and stays white until each kilogram of exhaust has met about 400 to 500 kg of air. Fully mixed, that is a cloud growing by 15,000 to 19,000 m³/s. At 0 °C and 80% humidity the outflow turns white from 2 kg on.
+
+**Rise and drift.** While the engine runs, the cloud's center stands at $z=1.6F_b^{1/3}x^{2/3}/u_w$ downwind of the stand in wind $u_w$ (Briggs, unconfirmed), with $F_b=g\dot Q/(\pi\rho_ac_pT_a)$. That is 107 m high 50 m downwind in 3 m/s for the worked engine's 368 MW. The last seconds of firing leave a puff of heat $Q$ with buoyancy $B=gQ/(\rho_ac_pT_a)$ that rises and drifts with the wind:
+
+$$z=\left[\frac{3Bt^2}{2\pi\gamma_e^3}\right]^{1/4},\qquad z_{max}=\left[\frac{6B}{\pi\gamma_e^3s}\right]^{1/4}$$
+
+with entrainment $\gamma_e$ = 0.64 [27] and air stability $s$ in s⁻². Three seconds of the worked engine's heat rise 34 m in 5 s, 84 m in 30 s, and stop at about 210 m on a stable evening.
+
+**Limits and cost.** The profiles hold for $q$ from 0.25 to 10 and $M_e$ from 1.5 to 4. Beyond them clamp the constants and mark the jet approximate. The tables take 41 outside pressures by 24 stations by 12 values per engine, 92 KiB, made at design time. Live use is an interpolation of about 150 operations per engine per 10 ms step.
+
+### PRP-M22 Light from the exhaust
+
+**F1. Established spectra. The amounts of soot and sodium are Tuned.** The model turns the local gas state of PRP-M21 into emission and absorption per meter, which a volume renderer integrates, and gives totals to check the picture against. It needs $Y$, $T$, pressure and class. $\lambda$ is wavelength, and $B_\lambda(T)$ is Planck's black-body radiance.
+
+**What makes the light.** The gas itself is almost dark. In spectra of the V-2's flame nearly all light came from impurities, above all sodium, and the bands of CH, C₂ and OH were not detected [28]. An alcohol jet is "transparent, and is in fact nearly invisible", while kerosene jets are "optically dense and brilliantly bright" [29].
+
+| Emitter | Absorption, 1/m | Emission per meter | Color (CIE $x$, $y$) |
+|---|---|---|---|
+| Soot, $\rho_s$ kg per m³ of gas | $2.58\times10^{-3}\rho_s/\lambda$ ($\lambda$ in m): 4,230, 4,690 and 5,550 times $\rho_s$ at 610, 550 and 465 nm. Grains are about 40 nm across [30], so scattering is negligible. | absorption times $B_\lambda(T)$ | 0.52, 0.42 at 2,000 K; 0.48, 0.42 at 2,400 K |
+| Sodium atoms, $n$ per m³, at 589.0 and 589.6 nm | only within the lines | radiance along a path $l$: $B_{589}(T)\sum W$, with $W=\frac{\lambda^2}{c}\frac{S}{\sqrt{1+S/(4\gamma_L)}}$, $S=2.654\times10^{-6}f\,n\,l$, $f$ = 0.641 and 0.320, half width $\gamma_L$ = 4 GHz (Tuned) | 0.57, 0.43 |
+| CO meeting O atoms, blue-white glow | none | $\frac{hc}{4\pi\lambda}k_\lambda e^{-E/T}[\mathrm{CO}][\mathrm O]$, with $k_\lambda$ in 10⁻²⁷ photons m³/(s nm) and $E$ in K: 1.57 and 1,102 at 458 nm, 0.73 and 1,085 at 554 nm, 0.49 and 1,119 at 606 nm [31] | 0.22, 0.21 |
+| Alumina particles, $\rho_p$ kg/m³ | about 200 $\rho_p$ in all, mostly scattering (unconfirmed). The jet as a whole emits like a gray body of emissivity 0.25 at 2,450 K. | that emissivity times $B_\lambda$ | 0.48, 0.42 |
+| Hot steam and CO₂ | invisible, but the jet's infrared emissivity is about $0.22(D_j/0.45\,\mathrm m)^{0.4}$ (Tuned) | heat only | none |
+| Fog and white cloud, $\rho_w$ kg/m³ of droplets of radius $a_d$ | scattering $3\rho_w/(2\rho_{water}a_d)$: 0.75 per meter for 5 g/m³ of 10 µm droplets | none: it is lit by the jet | that of the light on it |
+
+CH and C₂ bands are left out, because no source shows them in a mainstage jet. OH shines in the ultraviolet only.
+
+**State table at 1 atm.** Densities scale with pressure at fixed $Y$, and the CO glow with its square. Between rows interpolate the logarithm of emission.
+
+| $Y$ | Mean $T$, K | Soot absorption at 550 nm, 1/m | $B$ at 610, 550, 465 nm, W/(m² sr nm) | Soot light, cd/m² per m | CO glow, cd/m² per m | Sodium, atoms/m³ | Sodium luminance of 0.1 m, 0.5 m, cd/m² |
+|---|---|---|---|---|---|---|---|
+| **Alcohol** | | | | | | | |
+| 1.0 | 2278 | 0.00121 | 45, 24, 6.9 | 2,450 | 99 | 3.2×10¹⁷ | 970, 2,460 |
+| 0.9 | 2428 | 0.00105 | 85, 50, 16 | 4,210 | 365 | 2.8×10¹⁷ | 1,710, 4,420 |
+| 0.8 | 2439 | 0.00095 | 89, 52, 17 | 4,010 | 694 | 2.5×10¹⁷ | 1,680, 4,390 |
+| 0.7 | 2322 | 0.00090 | 55, 30, 8.9 | 2,240 | 837 | 2.4×10¹⁷ | 970, 2,560 |
+| 0.5 | 2319 | 0.00067 | 54, 30, 8.8 | 1,650 | 234 | 1.8×10¹⁷ | 790, 2,150 |
+| 0.4 | 2193 | 0.00058 | 30, 16, 4.1 | 760 | 32 | 1.5×10¹⁷ | 390, 1,080 |
+| 0.3 | 1934 | 0.00050 | 7.1, 3.2, 0.6 | 140 | 0.5 | 1.3×10¹⁷ | 78, 220 |
+| 0.2 | 1535 | 0.00042 | 0.30, 0.09, 0.01 | 4 | 0 | 1.1×10¹⁷ | 3, 8 |
+| **Kerosene** | | | | | | | |
+| 1.0 | 2166 | 2.44 | 4.6, 1.9, 0.35 | 441,000 | 17 | 1.7×10¹⁸ | 1,450, 3,350 |
+| 0.8 | 2604 | 1.74 | 50, 28, 8.0 | 3,980,000 | 1,260 | 1.2×10¹⁸ | 8,000, 18,700 |
+| 0.6 | 2640 | 1.36 | 59, 33, 9.9 | 3,710,000 | 5,200 | 9.5×10¹⁷ | 8,000, 18,800 |
+| 0.5 | 2507 | 1.23 | 32, 17, 4.5 | 1,750,000 | 5,810 | 8.6×10¹⁷ | 4,620, 10,900 |
+| 0.4 | 2295 | 1.11 | 10, 4.8, 1.0 | 476,000 | 4,300 | 7.7×10¹⁷ | 1,780, 4,220 |
+| 0.3 | 2352 | 0.84 | 14, 6.9, 1.5 | 506,000 | 1,070 | 5.8×10¹⁷ | 1,940, 4,700 |
+| 0.2 | 2101 | 0.64 | 2.9, 1.2, 0.19 | 71,000 | 11 | 4.4×10¹⁷ | 480, 1,180 |
+
+Soot in a kerosene jet is taken 300 K colder than the gas, which sets the jet's brightness temperature at 1,980 K, near the 2,000 K measured on Atlas jets [29] (a fit). $B$ and the soot light above include that. Soot burns away on the lean side: multiply it by $\max[0.05,\min(1,2Y/Y_{st}-1)]$, and past $x_c$ also by $e^{-t/8\,\mathrm{ms}}$ for time $t$ in the flow (Tuned).
+
+A black body of 800, 1,000, 1,200, 1,400, 1,640, 2,000 and 2,400 K has a luminance of 0.008, 2.7, 140, 2,450, 31,000, 465,000 and 3.7 million cd/m². Multiply by an emissivity of 0.8 for a radiation-cooled nozzle, whose temperature PRP-M6 gives. It is dull red at 1,000 K, and at the 1,640 K limit of niobium it glows orange-white, brighter than any jet without soot. The chamber wall seen through the nozzle stays below its cooling limit (800 to 1,100 K) and is dark against the gas.
+
+**Values per class** at mainstage, all Tuned. Totals are for a jet of $D_e$ = 0.475 m alone. For other sizes multiply candelas by $(D_e/0.475)^2$ for sooty and solid jets and by $(D_e/0.475)^{2.5}$ for sodium light.
+
+| Class | Soot, share of exhaust mass | Free sodium atoms per molecule | Light, cd | Luminance at $5D_e$; highest, cd/m² | Lux at 60, 150, 1,000 m | Color |
+|---|---|---|---|---|---|---|
+| LOX/75% alcohol | 2×10⁻⁶ (0 to 3×10⁻⁵) | 10⁻⁷ (10⁻⁸ to 10⁻⁶) | 12,400 | 4,000; 4,900 | 3.4, 0.55, 0.012 | 0.51, 0.41, pale yellow |
+| LOX/kerosene | 0.004 | 5×10⁻⁷ | 3.5 million | 410,000; 1.4 million | 980, 160, 3.5 | 0.49, 0.42, yellow-white |
+| LOX/hydrogen | 0 | 3×10⁻⁸ | 9,700 | 610; 2,900 | 2.7, 0.43, 0.010 | 0.57, 0.43 |
+| LOX/methane | 3×10⁻⁶ | 10⁻⁷ | 23,000 | 2,300; 5,900 | 6.5, 1.0, 0.023 | 0.51, 0.40 |
+| N2O4/hydrazines | 0 | 10⁻⁷ | 5,900 | 840; 1,900 | 1.6, 0.26, 0.006 | 0.56, 0.42 |
+| Solid with aluminum | alumina, 0.30 | – | about 4 million | 1.2 million | about 1,000, 170, 4 | 0.48, 0.42, white |
+| Hydrogen peroxide | 0 | 0 | 0 | 0 | 0 | white only as fog |
+| Heated hydrogen, burning in air | 0 | 10⁻⁹ | 53,000 | 33; 700 | 15, 2.4, 0.05 | 0.57, 0.43 |
+
+The alcohol values were chosen so that the jet stays fainter than a 5,000 cd/m² daytime sky, as the quotation above requires. That leaves a factor of 3 either way: with ten times the sodium the jet gives 32,000 cd, and with a tenth 6,000 cd. The solid's emissivity of 0.25 and 2,450 K give 51 W/cm², against 40 to 52 measured on Polaris motors with a mean emissivity of 0.25 [32]. The burning V-2 jet comes out at 2,370 K at its hottest, against 2,200 to 2,500 K measured [28]. **No published illuminance or luminance of a night launch or static firing was found**, so the lux values have no direct check.
+
+**At a distance.** Illuminance is $E=\sum_i I_i\cos\psi_i/d_i^2\cdot e^{-3.9d_i/V}$, summed over sources of intensity $I_i$ (cd) at distance $d_i$, with $\psi_i$ the angle to the lit surface's normal and $V$ the visibility. Transparent jets shine evenly in all directions. Opaque ones follow the area seen. Full moonlight is about 0.25 lux (unconfirmed).
+
+Light carries little of the energy. The worked engine turns 368 MW of chemical power into about 3.5 MW of infrared, 1.0%, and 0.6 kW of visible light. A kerosene jet radiates a few percent (unconfirmed).
+
+**The worked stand by zone**, with a gap of 9 diameters:
+
+| Zone | Gas | Luminance, cd/m² | Light, cd | Look |
+|---|---|---|---|---|
+| Free jet, core | 2,280 K, clear | 3,300 | with the next row, 6,800 | Pale yellow, see-through |
+| Its first bright spot; the later ones | 2,530 K; 2,390 K | 4.7 times and 2.1 times the core's | included | Yellow-white, 0.4 $D_e$ long |
+| Mixing and burning layer | 2,320 to 2,440 K, thickening from 0.05 to 0.3 $D_e$ | adds up to 1,600 | included | Yellow edge, flickering |
+| Flame where the jet strikes | 2,940 K, 6 cm thick, 0.22 m² | 25,000 | 5,300 | Brightest place on the stand, yellow-white |
+| Flame leaving the bucket dry | 2,300 to 2,500 K | as the mixing layer | 5,600 | Hidden by pit walls in most views. Water above 2 kg/kg puts it out. |
+| White cloud lit from inside and by the jet | steam at 366 K | $0.8E/\pi$: about 35 where the jet gives 140 lux | reflects | Warm white, brightest near the jet |
+
+A viewer who sees the free jet and the strike, but not the pit, gets 3.4 lux at 60 m, 0.54 lux at 150 m and 0.012 lux at 1,000 m. Up close that is more than ten times moonlight. At 1,000 m it is far less than moonlight, though the flame itself is still brighter than anything around it.
+
+**Start and shutdown.** Soot depends on chamber pressure as
+
+$$Y_s=Y_{s,0}\left(\frac{Y_{s,1}}{Y_{s,0}}\right)^k,\qquad k=\min\left[1,\max\left(0,\frac{0.5-p_c/p_{c,r}}{0.4}\right)\right]$$
+
+with $Y_{s,1}$ = 10⁻⁴ for alcohol and 0.03 for kerosene and methane (Tuned), because fuel leads or lags and the film no longer mixes. Follow PRP-M7's pressure, and shrink the jet to the separated diameter.
+
+| Phase of the worked engine | Light |
+|---|---|
+| Oxygen flows before ignition | None. White fog rolls out and sinks. |
+| Igniter, first flame, below 10% pressure | Small, sooty, yellow-orange flame (0.47 to 0.52, 0.42), up to 16 times brighter per square meter than mainstage |
+| Rise to 90% in about 0.4 s | The orange clears to pale yellow from the nozzle down. Diamonds form at the lip and move out to their places as pressure rises. |
+| Mainstage | The table above |
+| Shutdown, 1 to 3 s | At equal size the sooty jet would give 170,000 cd, 14 times mainstage, so a bright orange flash comes as the jet shrinks. Leftover fuel burns with a lazy flame in the pit for some seconds. |
+
+**Flicker.** Light follows temperature steeply: $dI/I=\frac{c_2}{\lambda T}\,dT/T$ with $c_2$ = 0.01439 m K, so 1% in temperature is 11% in sodium light and 13% in the light of soot at 2,000 K. Temperature swings of 8% (Tuned) change a single eddy by 85% rms and the whole jet, some 50 eddies, by 12%. The spectrum is flat up to $f_0=0.2u/D_{local}$ and falls as $f^{-5/3}$ above it. $f_0$ is about 800 Hz in the core and 300 Hz at the flame tip, so only 2% rms remains below 25 Hz, where an eye or camera sees it, until the slower flame in the pit adds more. Chamber pressure roughness $p'$ adds $2.5p'/p$ to the whole jet at once. A chugging engine at ±10% flickers by 25% at the chug frequency. Light from Polaris motors was modulated at 190 to 500 Hz [32].
+
+**Small things.**
+
+| What | When | Values |
+|---|---|---|
+| Oxygen vent plume | From loading until the vent closes for pressurization | Flow is the boil-off, $\dot Q/h_{fg}$: 6.5 g/s per m² of bare tank in still air, 16 g/s in 5 m/s of wind. Gas at 92 K sinks. It is white until mixed with about 15 kg of air per kilogram, 13 m³ of cloud per kilogram (15 °C, 50% humidity). |
+| Frost on bare oxygen tanks, lines and valves | From first cooldown | Grows 1.0 mm per hour in still air, 2.5 mm in a 5 m/s wind, at 150 kg/m³. It falls in plates in the first second or two of engine vibration, and in patches when a line is bumped (Tuned). None forms where insulation keeps the surface above 0 °C. |
+| Turbine exhaust, peroxide drive | From spin-up until about 1 s after cutoff | 0.6 kg/s for the worked engine (155 kW of pumps): 64% steam and 36% oxygen at about 540 K. Clear at the pipe, white within a few pipe diameters, no light of its own. A V-2 passed about 1.8 kg/s [28]. |
+| Heat shimmer | While hot gas or a hot plate remains | Air's refractive index exceeds 1 by $2.9\times10^{-4}(273/T)(p/1\,\mathrm{atm})$. A ray crossing a hot edge bends by 1 to 5 × 10⁻⁴ rad (Tuned), so a background 100 m behind the jet shakes by 1 to 5 cm, at the flicker rates above. |
+
+**Cost.** Two lookup tables per class, 101 mixture shares by 8 values. The totals above take about 300 operations per engine per frame. The renderer's own cost is its owner's.
+
+### PRP-M23 Sound at a listener
+
+**F1. Established levels and spectra, Tuned transients.** Sound travels only through gas. In vacuum a crew hears its engine only through the structure (STR-M11, [03](03-structures-and-mass.md)). Inputs are thrust, jet speed, diameter and chamber pressure over time, the listener's distance $r$ and angle $\theta$ from the direction the exhaust finally flows, and the air. The output is the level in 41 one-third-octave bands from 1 Hz to 10 kHz, the delay, and single pressure pulses.
+
+$$W=\tfrac12\eta Fu_e,\qquad L_b=10\log_{10}\frac{W}{10^{-12}\,\mathrm W}+10\log_{10}\left[0.231\,St\,S(St)\right],\qquad St=\frac{fD}{u_e}$$
+
+$$L_p=L_b+G(St,\theta)-10\log_{10}(4\pi r^2)+3-\Delta_d-\Delta_w-\alpha r$$
+
+$W$ and $\eta$ = 0.005 are STR-M11's, as are the water benefit $\Delta_w$ (0 to 8 dB) and the 3 dB for reflection from the ground, which ends once the nozzle is 40 exit diameters up. $D=D_e\sqrt n$ for $n$ nozzles.
+
+| $St$ | 0.002 | 0.005 | 0.01 | 0.02 | 0.05 | 0.1 | 0.2 | 0.5 | 1 | 2 | 5 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Share of power $S$, per unit $St$ [21] | 0.95 | 3.8 | 9.5 | 13.4 | 7.5 | 3.0 | 0.85 | 0.11 | 0.034 | 0.0095 | 0.0019 |
+
+| Direction $G$, dB [33] | 0° | 30° | 45° | 60° | 75° | 90° | 120° | 150° | 180° |
+|---|---|---|---|---|---|---|---|---|---|
+| $St$ up to 0.015 | −6 | 0 | +4 | +6 | +1 | −5 | −9 | −13 | −13 |
+| 0.15 | −12 | −6 | −1 | +4 | +4 | 0 | −3 | −10 | −11 |
+| 1.5 and above | −12 | −6 | −1 | +4 | +2 | +1 | −2 | −5 | −6 |
+
+Interpolate both in $\log St$. The older curves of [21] peak at 50°, where launch measurements find 65° to 70°. Values at 0° and 180° are extrapolated.
+
+| Deflector [21] | 150° bucket, 4 $D_e$ below | 90° bucket, 4 $D_e$ | 90° flat plate, 22 $D_e$ | 45° flat, 6 $D_e$ | 45° curved, 4 $D_e$; cone, 7 $D_e$ | 90° flat, 6 $D_e$ |
+|---|---|---|---|---|---|---|
+| Loss $\Delta_d$, dB | 1.1 | 1.7 | 2.0 | 3.4 | 5.6 | 8.7 |
+
+**Source position.** High bands come from about 7 $D_e$ along the exhaust's path and the lowest from about 50 $D_e$, spaced evenly in $\log St$ (Tuned). It matters within 100 diameters.
+
+**Air absorption** $\alpha$ follows ISO 9613-1, with $p_r$ pressure in atmospheres, $T_r=T/293.15$ and $h$ the water vapor in percent of molecules:
+
+$$\alpha=8.686f^2\left[\frac{1.84\times10^{-11}\sqrt{T_r}}{p_r}+T_r^{-5/2}\left(\frac{0.01275e^{-2239.1/T}}{f_O+f^2/f_O}+\frac{0.1068e^{-3352/T}}{f_N+f^2/f_N}\right)\right]\ \text{dB/m}$$
+
+$$f_O=p_r\left(24+40400h\frac{0.02+h}{0.391+h}\right),\qquad f_N=\frac{p_r}{\sqrt{T_r}}\left(9+280he^{-4.17(T_r^{-1/3}-1)}\right)$$
+
+Loud waves steepen and refill the high bands that absorption removes. Above the loudest band, keep each level at no less than the loudest minus $10\log_{10}(f/f_{peak})+6$ dB, but never above its level without absorption (Tuned; the 10 dB per decade is measured [34]).
+
+**Delay.** Sound arrives $r/c$ after the light, with $c=20.05\sqrt T$: 0.18 s at 60 m, 0.44 s at 150 m, 2.9 s at 1,000 m, 29 s at 10 km. Play each instant's spectrum with the engine state of $r/c$ earlier.
+
+**Crackle** is a train of sudden pressure jumps with slow falls. Its measure is the skewness $S_d$ of the pressure's time derivative: about 3 gives continuous crackle, 9 intense crackle [35]. Falcon 9 launches reached 6 to 33 at 8.45 km [36]. Use
+
+$$S_d=10\,e^{-[(\theta-65°)/25°]^2}\min\left[1,\max\left(0,\frac{0.7u_j/c-1}{2}\right)\right]$$
+
+(Tuned). It is 10 for all chemical boosters at the loudest angle and about 4 at 90°. It vanishes for jets slower than 1.4 times the speed of sound in air. To make it, advance each sample of the synthesized noise by a time proportional to its own pressure, and raise the factor until $S_d$ is reached.
+
+**Start, shutdown and rough running** come from PRP-M7's pressure trace. The new gas pushes the air away, and thrust pushes along its axis:
+
+$$p(t+r/c)=2\left[\frac{\rho_a}{4\pi r}\frac{d\dot V}{dt}+\frac{\cos\theta_F}{4\pi rc}\frac{dF}{dt}\right]$$
+
+where $\dot V$ is the volume flow of burned exhaust and $\theta_F$ the angle from the thrust axis. A 0.4 s start of the worked engine is a push of 6.6 Pa at 60 m (110 dB, below 5 Hz), felt more than heard, under a roar whose level follows $F u_e$. Shutdown gives a slower suction. At low throttle and during the start, use the separated diameter for $D$, which raises the pitch, and add 5 dB below $St$ = 0.02 for the unsteady separation (Tuned). A hard start is a bang. With $m_u$ kg of unburned propellant and $Z=r/(0.26m_u)^{1/3}$ in m/kg^(1/3), the peak is $84/Z+270/Z^2+700/Z^3$ kPa (Sadovsky's formula, unconfirmed; one fifth of the energy goes into the blast, Tuned). One kilogram gives 930 Pa at 60 m, 153 dB. Chug is a tone at PRP-M9's frequency, 250 Hz for the worked engine. At ±10% it reaches 136 dB at 60 m, as loud as the roar.
+
+**The worked stand**, dB, with $\Delta_d$ = 3.4 and no water benefit, 15 °C, 60% humidity:
+
+| Place and angle | Overall | 16 | 31.5 | 63 | 125 | 250 | 500 | 1k | 2k | 4k | 8k Hz |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 60 m, 60° | 135 | 113 | 121 | 126 | 129 | 129 | 127 | 124 | 120 | 116 | 110 |
+| 60 m, 90° | 128 | 103 | 110 | 116 | 120 | 122 | 123 | 121 | 117 | 113 | 107 |
+| 60 m, 120° | 125 | 98 | 106 | 111 | 116 | 118 | 119 | 117 | 114 | 111 | 105 |
+| 150 m, 60° | 127 | 105 | 113 | 118 | 121 | 121 | 119 | 116 | 111 | 106 | 99 |
+| 150 m, 90° | 120 | 95 | 102 | 108 | 112 | 114 | 114 | 112 | 108 | 103 | 96 |
+| 1,000 m, 60° | 109 | 89 | 96 | 102 | 104 | 103 | 101 | 96 | 88 | 83 | 80 |
+| 1,000 m, 90° | 102 | 78 | 86 | 91 | 95 | 97 | 96 | 93 | 85 | 79 | 76 |
+| Inside the bunker at 150 m, glazed slits | 82 | 75 | 77 | 76 | 73 | 67 | 59 | 50 | 39 | 28 | 15 |
+| Same, open slits | 108 | 86 | 94 | 99 | 102 | 102 | 100 | 97 | 92 | 87 | 80 |
+
+In one-third octaves from 16 Hz to 10 kHz, the 60 m, 60° spectrum is 108, 111, 113, 115, 118, 120, 121, 123, 124, 124, 124, 124, 124, 124, 123, 122, 121, 120, 119, 118, 117, 115, 114, 113, 111, 110, 107, 104, 101 dB. A person without hearing protection at 60 m would be hurt.
+
+**The bunker** has concrete walls 0.46 m thick with two viewing slits of 0.10 by 0.61 m, as at White Sands [25]. A wall of mass $m''$ per square meter lowers sound by $20\log_{10}(m''f)-47$ dB (mass law, unconfirmed). Sound through an opening of area $S_o$ arrives inside at the outside level plus $10\log_{10}(S_o/A)$, with $A$ = 10 m² of absorption in the room (Tuned). With 25 mm glass in the slits the wall and the slits matter equally, and what remains is a deep rumble. Open slits let in 26 dB more, and with it the crackle.
+
+**Levels of real engines** at the loudest angle / at 90°, dB, without deflector or water:
+
+| Engine (sound power, dB) | 100 m | 1 km | 10 km |
+|---|---|---|---|
+| Worked engine (177) | 134 / 127 | 112 / 105 | 88 / 79 |
+| Redstone A-7 (183) | 139 / 133 | 118 / 112 | 95 / 87 |
+| Atlas (190) | 147 / 141 | 126 / 120 | 105 / 97 |
+| Falcon 9 (197) | 154 / 148 | 134 / 127 | 112 / 105 |
+| Saturn V (203) | 160 / 154 | 140 / 134 | 119 / 113 |
+| Space Launch System (204) | 161 / 154 | 140 / 134 | 120 / 113 |
+
+Measured levels agree within 4 dB out to 12 km (section 8). Farther out, wind and temperature layers bend sound up or down. At 30 km the model is 9 dB too loud and at 50 km 25 dB, so **stop at 15 km** and report only "faint rumble possible" beyond. The octave of peak power agrees for the Saturn V but is about twice too high for the Falcon 9 and the Space Launch System.
+
+**Cost.** 41 bands by 60 operations per source and listener, updated every 100 ms, 0.03 million operations per second. Waveform synthesis takes about 60 operations per audio sample.
+
 ## 4. Behavior under time warp
 
 | Regime | What runs |
@@ -572,6 +906,8 @@ All values in this table are unconfirmed and use $T=2\eta P/(g_0I)$.
 | Campaign | Electric propellant is a ledger. So is boil-off, once vents or refrigeration hold the pressure. Any other tank keeps the Coast equations. |
 
 **Tanks in Coast** use the explicit midpoint method, with a step of at most 60 s and at most a quarter of the fastest time constant among gas, layer and vapor. After each step, gas above the vent setting is removed: $(p-p_{vent})V_u/(\gamma RT_u)$, taking $c_{p,u}T_u$ of energy per kilogram. Nothing is mixed or reset between regimes, so pressure doesn't jump. A tank that ends a burn at 3.00 bar with warm helium falls to 2.16 bar in an hour in either regime, and to 1.74 bar in a day, which takes about 1,900 steps.
+
+**The exhaust** has no state of its own. PRP-M21 to M23 are functions of the PLUME packet, so warp changes nothing but how fast it changes. They never affect the engine, and nothing in them depends on where the player looks. A cloud left behind keeps its heat, start time and position. Fast plays sound without raising its pitch, and Coast has none.
 
 **Leaving Live** requires every engine Off with its shutdown impulse delivered, valves shut, no transfer in progress and slosh settled. Cooldown hydrogen of a nuclear engine runs in Live for the first 10 minutes and is then released in pulses, each at its true time.
 
@@ -587,12 +923,26 @@ All values in this table are unconfirmed and use $T=2\eta P/(g_0I)$.
 | ENV | outside pressure and composition, gravity | |
 | MASS | slosh amplitude | mass, position and flow of each propellant |
 | FORCE | base pressure (04) | thrust vector and application point per engine, side load, vane forces, vent and pulse impulses |
-| PLUME | | all fields, per engine |
+| PLUME | | per engine, below |
 | HEAT | heat into each tank zone | heat from engine walls, nuclear core and power processors |
 | POWER | bus voltage and available power | demand of pumps, thrusters, valves, heaters |
 | FLUID | | mass, temperature and pressure of every tank zone, and all flows |
 | LOAD | acceleration along each tank | chamber, manifold and tank pressures, oscillation amplitude and frequency |
 | HEALTH | the true copy: efficiency and valve faults | damage $D$, starts used, exposures, and the quantities in section 7 |
+
+**The PLUME packet** carries, per engine, with values for the worked engine of PRP-M21 at mainstage:
+
+| Field | Source | Example |
+|---|---|---|
+| Nozzle position and direction, thrust $F$, mass flow $\dot m$ | PRP-M2, M7, M12 | 93 kN, 44.9 kg/s |
+| Exit pressure, Mach number, temperature, radius | PRP-M2 | 0.77 atm, 2.51, 2,196 K, 0.240 m |
+| Ratio of specific heats, gas constant | PRP-M1 | 1.171, 345 J/(kg K) |
+| Propellant class | design | LOX/alcohol |
+| Exhaust composition in moles, and soot share of mass | PRP-M1, M22 | H₂O 0.60, CO₂ 0.22, CO 0.12, H₂ 0.06; 2 × 10⁻⁶ |
+| Radius at which the flow has separated, equal to the exit radius when full | PRP-M3 | 0.240 m |
+| Tail-off after shutdown: seconds of full thrust still to come | PRP-M7 | 1.05 s |
+
+A reader gets everything else ($M_j$, $D_j$, $L$, $x_c$, $Y_{st}$, light, sound power) from these fields through the functions of PRP-M21 to M23, and the free-stream state from ENV. The wall layer, sodium and alumina come from the class. A test stand supplies nozzle height, deflector angle and water flow as part of its own design.
 
 ## 6. Computing cost
 
@@ -607,6 +957,10 @@ All values in this table are unconfirmed and use $T=2\eta P/(g_0I)$.
 | Bottle or transfer line | 3 | 40 to 60 | 20 ms |
 | Nuclear engine, added to the liquid engine | 16: delayed group, power, fuel temperature, drums, damage, starts, decay groups 10 | 180 | 10 ms |
 | Electric thruster | 5 | 40 | 1 s Live, by event in Coast |
+| Exhaust jet, per engine | none, table 92 KiB | 150 | 10 ms |
+| Light totals, per engine | none | 300 | each frame |
+| Sound, per source and listener | none | 2,500 | 100 ms |
+| Cloud after shutdown | 4: heat, start time, position 2 | 20 | 100 ms |
 
 A 33-engine booster with two tanks takes about 15,000 operations per 10 ms step, a few microseconds. An engine map takes about 7 KiB. All loops have fixed counts.
 
@@ -634,13 +988,14 @@ A 33-engine booster with two tanks takes about 15,000 operations per 10 ms step,
 | Solid motor pressure | case rating | rupture |
 | Reactor fuel temperature | 1.05 times rated | fuel loss |
 | Cooldown flow | less than decay heat needs | core damage |
+| Water touching the jet on a wet deflector | below 1 kg per kg of exhaust | outflow above 1,300 K, plate and concrete torn away (09) |
 | Electric thruster propellant used | allowance in PRP-M20 | loss of thrust or efficiency |
 
 **Time from first sign to burst** (median, Tuned): blade failure 0.02 s; overspeed 0.1 s; instability 0.5 s; side load 0.5 s; bearing or seal distress 5 s; wall burn-through 10 s; hot-gas leak 30 s. Hard starts, bursts and ruptures give no warning.
 
 ## 8. Validation
 
-Of the script's 133 comparisons, 103 are checked and pass, 5 are checked and miss, and 25 are fits, where the case helped to choose a setting. Another 5 are targets for the real implementation: component tests (V16 to V18) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
+Of the script's 168 comparisons, 121 are checked and pass, 13 are checked and miss, and 34 are fits, where the case helped to choose a setting. The script runs in about a minute. Another 5 are targets for the real implementation: component tests (V16 to V18) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
 
 | Case | What | Tolerance | Result | Source | Status |
 |---|---|---|---|---|---|
@@ -665,11 +1020,28 @@ Of the script's 133 comparisons, 103 are checked and pass, 5 are checked and mis
 | PRP-V15 | Chug limit against a separate curve fit, 4 points | 15% | +8%, +10%, +13%, **+18%** | [3] | 3 pass, **1 miss** |
 | PRP-V21 | Tank in Coast: 1 h against Live, 24 h against a converged solution; gas vented in 5 days | 0.1%, 5 K | 0.002%, 0.002 K; 0.04% | Analytic | Pass |
 | PRP-V22 | Helium bottle, adiabatic, final temperature | 0.1% | −0.03% | Analytic | Pass |
+| PRP-V24 | Shock-cell length at $q$ 0.74 and 1.25, flow solution against the formula | 10% | +1.2%, **−10.3%** | Analytic | Pass; **miss** |
+| PRP-V24 | Outline formula against the flow solution, 4 values of $q$ | 10% | worst −3.7% | Analytic | Fit |
+| PRP-V24 | Mach disk position: flow solution; formula, worst of 11 points | 10% | −8.5%; −6.1% | [22] | Pass |
+| PRP-V25 | Core length: Mach 2.22 cold jet; engines of 150,000 and 80,000 lbf | 20% | −2.6%; +12%, **+67%** | [37]; [38] | 2 pass, **1 miss** |
+| PRP-V25 | Axis temperature 95, 137 and 180 ft below an engine | 20% | **+43%**, +0.7%, +0.8% | [38] | 2 pass, **1 miss** |
+| PRP-V26 | Momentum and exhaust conserved along the jet | 2% | −0.7%, −1.3% | Analytic | Pass |
+| PRP-V27 | V-2 flame: hottest gas against 2,200 to 2,500 K | 150 K | +21 K from the middle | [28] | Pass |
+| PRP-V27 | V-2 shock cells: spacing at 700 and 1,400 ft/s; number | 20% | −13%, **+21%**; **3.4 against 8 or 9** | [28] | 1 pass, **2 miss** |
+| PRP-V28 | Kerosene brightness temperature; alcohol jet against the sky; solid motor emittance | 100 K; –; 13% | −22 K; 0.8 of the sky; +11% | [29], [32] | Fit |
+| PRP-V30 | Sound power: Space Launch System; Saturn V | 3 dB | +1.6; −0.2 | [40]; [39] | Pass; fit |
+| PRP-V30 | Loudest level: Space Launch System at 1.48, 12.1, 30.4, 49.5 km | 5 dB | +0.9, +1.7, **+9.4, +24.8** | [34] | 2 pass, **2 miss** |
+| PRP-V30 | Loudest level: Falcon 9 at 8.45 km, Saturn V at 5.6 km. Atlas on its stand at 1,067 m | 5 dB | −1.0, +0.1; +3.7 | [36], [39]; [26] | Pass |
+| PRP-V30 | Air absorption at 1 kHz | 5% | −1.1% | Memory | Pass |
+| PRP-V31 | Redstone A-7 sea-level $I$ against the mean of four flights, 216.4 s | 2.5% | **+3.0%** | [41] | **Miss** |
+| PRP-V31 | A-7 shutdown impulse against 1.0 s | 10% | +5.3% | [41] | Fit |
 | PRP-V16 | RL10 start and shutdown trace | 10% in time and impulse | | [19] | Target |
 | PRP-V17 | Shuttle motor thrust trace from grain drawings | 5% | | [11] | Target |
 | PRP-V18 | Hydrogen tank self-pressurization test | 20% in pressure rate | | [20] | Target |
 | PRP-V19 | S-IVB coast and restart, propellant and pressure | 2% of load | | | Target |
 | PRP-V20 | Dawn propellant used over the mission | 2% | | | Target |
+
+PRP-V23 (exit pressure from published thrust) and V29 (deflector water) are calculations without a published value to compare with.
 
 Jet vanes, alcohol engine and peroxide thrusters fly in the [Mercury-Redstone reconstruction](missions/suborbital-mercury-redstone-3.md).
 
@@ -702,26 +1074,36 @@ Jet vanes, alcohol engine and peroxide thrusters fly in the [Mercury-Redstone re
 | Apollo descent engine | 7.6, 47.5, 1.6 | 310.6 / 311 (−0.1%) | |
 | Apollo service engine | 6.7m, 62.5m, 1.6m | 313.5 / 314.5m (−0.3%) | |
 
+The Apollo service engine's rating of 20,500 lbf and 314.5 s is unconfirmed. On Apollo 11 it ran at about 21,130 lbf.
+
 The ten checked hydrogen engines average +0.25%, with 1.1% rms. For hydrocarbon and storable engines the only evidence is that one setting fits nine of them, because no modern one was held back as a check. Without film cooling they would read 0.8 to 3.5% high.
 
 **Misses.**
 
-- **Redstone A-7.** Its published thrust, area ratio, chamber pressure and flow together imply a $c^{\ast}$ of 1,753 m/s, above the 1,654 m/s that complete combustion could reach, so at least one of them is wrong.
+- **Redstone A-7.** Its published thrust, area ratio, chamber pressure and flow together imply a $c^{\ast}$ of 1,753 m/s, above the 1,654 m/s that complete combustion could reach, so at least one of them is wrong. Four flights measured 214.8 to 217.4 s at sea level, mean 216.4 [41], where the table says 235 and the model 222.8. Against flight the model is 3.0% high, not 5.2% low.
 - **NRX-A6.** The published 869 s exceeds even the ideal 855 s at the published 2,406 K with $\varepsilon$ = 100 (assumed), so it probably refers to other conditions.
 - **SPT-100D.** The coefficients come from the older SPT-100B.
 - **Chug.** The model asks for more pressure drop than the reference at every point, so it is conservative.
+- **Shock cells.** At $q$ = 1.25 the flow solution's second cell is 10% shorter than the formula, which is why PRP-M21 shortens later cells. The V-2's report counted eight or nine cells 10 feet apart, and the model's core holds 3.4. Counting on to where the axis turns subsonic gives 5. Real cells outlast the core, so draw at least five in flight.
+- **Core length.** The 80,000 lbf engine exits at a fifth of an atmosphere, below the range of $q$ in PRP-M21, where the formula shouldn't be used.
+- **Axis temperature at 95 ft.** The published curve is itself an estimate that seems to leave out afterburning. Without afterburning the model gives 998 K, with it 1,952 K, and the source 1,366 K.
+- **Sound beyond 15 km.** The model has no wind or temperature layers. At similar distances the same launch varied by 35 dB.
 
 ## 9. What is uncertain or speculative
 
 - **Values from memory.** H-1, NK-33 and Apollo service engine data, F-1 and RD-180 turbopump data, RS-25 heat flux, the separation criterion, wall limits and the pull-through depth should be checked against sources first.
 - **Tuned with no data behind it:** side-load size, wear exponents, start timings, start exposures, reactor feedback, tank surface coefficients and vane wear. The instability hazard rests on one engine family.
 - **Fuel-rich hydrocarbon turbine gas** is not in chemical equilibrium. The methane values are the weakest.
+- **Light.** The soot and sodium in each class of exhaust are chosen to look right against descriptions, not measured. A photograph with a known exposure, or one lux reading, would settle more than any calculation.
+- **The jet's end.** Mixing constants come from cold jets. Afterburning, buoyancy in the slow part of the flame, and a deflector close to the nozzle all change them.
+- **Water that touches the jet** is an input. How much of a deluge does so depends on the stand, and no figure from about 1950 was found.
 
 ## 10. Questions for other teams
 
-- **PRP-Q8 (04).** AER-M11 says this document uses free-stream pressure at the nozzle. PRP-M3 takes base pressure for separation, and only the thrust equation keeps free-stream pressure. Can its text follow?
-- **PRP-Q9 (06).** One hour after a 30-minute burn, the ten decay-heat groups give 15% less than the closed form they were fitted to. Can the fit cover short burns?
-- **PRP-Q10 (10).** Can the start exposures of PRP-M7 replace the flat $2\times10^{-4}$ per start in FLR-M2? The fault table also needs entries for burner flame-out and pressurant below regulation.
+- **PRP-Q11 (06).** Can document 06 take over frost on uninsulated tanks? PRP-M22 has a stopgap: growth of 1.0 to 2.5 mm per hour and 1.4 to 3.5 kW/m² into the tank. No frost model exists yet.
+- **PRP-Q12 (04).** AER-M11 gives plume heating for kerosene, solid, methane and hydrogen, but not for alcohol or hydrazines. PRP-M22 suggests 1% of chemical power radiated by an alcohol jet, an emissivity of 0.22 at 2,300 K. Can the table add the class?
+- **PRP-Q13 (03).** STR-M11 and PRP-M23 share one sound power. Can STR-M11 also use the deflector table and directions here for loads on a vehicle at its pad?
+- **PRP-Q14 (09).** PRP-M21 gives pressure, temperature and speed where a jet strikes a stand. Can SRF-M7's erosion model take them for concrete and steel?
 
 ## 11. Sources
 
@@ -744,6 +1126,30 @@ Read or run for this document:
 15. Wikipedia, [SPT-100](https://en.wikipedia.org/wiki/SPT-100).
 16. Schmucker, *Flow processes in overexpanded chemical rocket nozzles, part 2*, NASA TM-77395, 1984, [NTRS 19840011403](https://ntrs.nasa.gov/api/citations/19840011403/downloads/19840011403.pdf). Used for the J-2 case of PRP-V5. The criterion's coefficients are illegible in this copy.
 17. Space1, [Mercury thrusters](https://space1.com/Artifacts/Mercury_Artifacts/Mercury_Thrusters/mercury_thrusters.html).
+
+Read for the exhaust, its light and its sound:
+
+21. NASA SP-8072, *Acoustic loads generated by the propulsion system*, 1971, [NTRS 19710023719](https://ntrs.nasa.gov/api/citations/19710023719/downloads/19710023719.pdf). Figures 4, 5 and 11.
+22. Chang, *Mach reflection, Mach disc, and the associated nozzle free jet flows*, thesis, NASA CR-136841, [NTRS 19740003928](https://ntrs.nasa.gov/api/citations/19740003928/downloads/19740003928.pdf). Figure 50 holds Love and Grigsby's measurements.
+23. Dhungana, Satyal and Sharan, *Mach-disk formation and shock-structure transitions in underexpanded coflowing jets*, [arXiv 2608.18923](https://arxiv.org/abs/2608.18923), 2026.
+24. Wikipedia, [Viking](https://en.wikipedia.org/wiki/Viking_(rocket)), and This Day in Aviation, [3 May 1949](https://www.thisdayinaviation.com/3-may-1949/).
+25. Historic American Engineering Record NM-1B, [White Sands V-2 launching site](https://www.loc.gov/pictures/item/nm0140/), data pages.
+26. Mayes and Edge, *Noise measurements during captive and launch firings of a large rocket-powered vehicle*, NASA TN D-1502, 1962, [NTRS 19630000776](https://ntrs.nasa.gov/api/citations/19630000776/downloads/19630000776.pdf).
+27. Hwang and Gould, *Rocket exhaust ground cloud/atmospheric interactions*, NASA CR-2978, [NTRS 19780022772](https://ntrs.nasa.gov/api/citations/19780022772/downloads/19780022772.pdf). It reports that 0.64 is in use but not validated, and that one study found about 1.
+28. Edson, Ballistic Research Laboratories Report 708 on the V-2 flame, 1949, [DTIC AD0801723](https://apps.dtic.mil/sti/pdfs/AD0801723.pdf).
+29. *Molecular radiation and its application to diagnostic techniques*, conference at Marshall Space Flight Center, 1967, [NTRS 19680008613](https://ntrs.nasa.gov/api/citations/19680008613/downloads/19680008613.pdf).
+30. Huffaker, *Inhomogeneous radiant heat transfer from Saturn rocket exhaust plumes*, NASA TM X-53630, 1967, [NTRS 19670026897](https://ntrs.nasa.gov/api/citations/19670026897/downloads/19670026897.pdf).
+31. Raposo and others, *Flame bands: CO + O chemiluminescence as a measure of gas temperature*, 2021, [copy](https://www.differ.nl/sites/default/files/attachments/biblio/2021_4843.pdf).
+32. Naval Research Laboratory Report 6117 on light from Polaris motors, [DTIC AD0352827](https://apps.dtic.mil/sti/pdfs/AD0352827.pdf).
+33. Hart, Gee and Cook, *Corrected frequency-dependent directivity indices for large solid rocket motors*, 2023, [copy](https://physics.byu.edu/docs/publication/11920). Read from figure 8 and shifted so that each curve averages 0 dB in power.
+34. Kellison and others, *Community-based noise measurements of the Artemis-I mission*, 2023, [copy](https://physics.byu.edu/docs/publication/11899).
+35. Russavage, Neilsen, Gee and Swift, *Rating the perception of jet noise crackle*, 2018, [copy](https://physics.byu.edu/docs/publication/3149).
+36. Pulsipher, Gee and Hart, *Far-field acoustic variability across twelve Falcon 9 launches near Vandenberg Space Force Base*, 2024, [copy](https://physics.byu.edu/docs/publication/12188).
+37. Eggers, NASA TN D-3601 on a Mach 2.22 jet, [copy](https://www.grc.nasa.gov/www/wind/valid/axinoz/NASA-TN-D-3601.pdf).
+38. Evans and Sparks, *Launch deflector design criteria and their application to the Saturn C-1 deflector*, NASA TN D-1275, 1963, [NTRS 19630004149](https://ntrs.nasa.gov/api/citations/19630004149/downloads/19630004149.pdf).
+39. Gee and others, *Saturn-V sound levels: A letter to the Redditor*, 2022, [copy](https://physics.byu.edu/docs/publication/8748).
+40. Kellison and Gee, *Sound power of NASA's lunar rockets: Space Launch System versus Saturn V*, 2023, [copy](https://par.nsf.gov/servlets/purl/10500729).
+41. Cassidy, Johnson, Leveye and Miller, *The Mercury-Redstone Project*, NASA TM X-53107, 1964, [NTRS 19670028606](https://ntrs.nasa.gov/citations/19670028606), table 8-1, as read for the Mercury-Redstone reconstruction.
 
 Found by search but not opened:
 

@@ -38,6 +38,7 @@ This document decides how heavy a vehicle is, how strong it is, how it bends, an
 | Center of mass and inertia | F2 | Established | Settled liquid turns with the tank in pitch, apart from the slosh mass: at most 5% too much pitch inertia on a full Saturn V |
 | Loads along the vehicle | F2 | Established | Beam theory, within 6% of Apollo 11's axial loads. Local stress at fittings, tank ends and joints is covered only by the allowance |
 | Strength and margins | F2 | Established limits, Tuned scatter | No stress peaks at openings and welds |
+| Crush load where the hull touches something | F1 | Tuned | About a factor of 3 (estimate) |
 | Breakup | F2 | Tuned | Causes and momentum are right, piece shapes and tumbling only plausible |
 | Bending modes | F2 | Established | Change of the first mode with fill within 5%, second mode 13% high |
 | Axial modes, for pogo only | F1 | Established | 16% low when full, 27% high at a third full |
@@ -245,6 +246,15 @@ where $p$ is the pressure at that depth in the tank. In dry sections the pressur
 
 Strengths follow the wall temperature. [Document 06](06-thermal-and-power.md) gives four wall temperatures around every ring that holds a station, and the hottest sets the strength. Internal pressure also raises $\gamma$, by up to about 0.2 (unconfirmed). That bonus is ignored, which is conservative.
 
+**Hull points.** [Document 09](09-surface-contact-and-landing.md) lets up to 16 places on the hull touch the ground or another vehicle (SRF-M3), and needs the load that crushes the skin at each. It is taken at a dent of $\delta_c$ = 1 cm (Tuned):
+
+| Place | Crush load |
+|---|---|
+| Tank corner, dome, nose or side, pressed across the wall | $\pi F_{ty}t^2+2\pi R\delta_c(p-p_a)$ |
+| Skirt or nozzle rim, pressed along the wall | $2\sqrt{2R\delta_c}\;\min\left(0.605\,\gamma E\bar t^2/R,\;F_{ty}\bar t\right)$ |
+
+The first term is the limit load of a clamped plate under a point load (unconfirmed). The second is the tank's pressure on the circle that is pressed flat, and tests and computations agree that pressure makes a tube much harder to dent [26]. The rim's load is the strength of the wall along the chord that touches. A nozzle rim counts as 1 mm of Inconel 718 (Tuned). The vehicle description carries each hull point's constant load and its rise with pressure, and document 09 adds the tank's present pressure. The 100 m³ tank of STR-M2 in 2219 dents at 3.5 kN without pressure and at 27 kN when filled to 300 kPa on the ground. The rim of the same wall takes 6.4 kN, and that of a nozzle of 0.46 m radius 17 kN.
+
 **True strength.** Displays and scripts use the allowables above. The simulation multiplies each allowable by a true factor and breaks the part when the resulting true margin reaches zero. The factors are normal draws, fixed before flight and cut off at three standard deviations:
 
 | Factor on | Mean | Standard deviation | Split |
@@ -262,10 +272,10 @@ The means follow from the spreads, because an allowable is by definition a 1% lo
 A true yield margin below zero bends a part: it keeps a permanent strain and flies on, weaker, until repaired. A rupture, collapse or fitting margin below zero runs these steps, after which each piece is a vehicle with its own loads:
 
 1. **Cut.** The vehicle splits at the failed station. A failed fitting frees what it held. The step continues with both parts, and their loads are computed again in the next step, so a second break has its own cause.
-2. **Conserve.** Each piece keeps the spin $\boldsymbol\omega$ and the local velocity $\mathbf v_i=\mathbf v+\boldsymbol\omega\times(\mathbf r_i-\mathbf c)$. Because the partition is rigid, mass, linear and angular momentum are conserved exactly. Stored bending energy is dropped and logged.
+2. **Conserve.** Each piece keeps the spin $\boldsymbol\omega$ and the local velocity $\mathbf v_i=\mathbf v+\boldsymbol\omega\times(\mathbf r_i-\mathbf c)$. Because the partition is rigid, mass, linear and angular momentum are conserved exactly. The stored bending energy goes into the pieces as heat through HEAT, shared by mass, so energy balances as well.
 3. **Rupture thrust.** A tank that loses an end is pushed by its own pressure. The force is $F=(p-p_a)A_{open}$ on the closed end, falling as $e^{-\tau/\tau_b}$ with $\tau_b=V_g/(0.58\,a_gA_{open})$, where $V_g$ is gas volume and $a_g$ the speed of sound in the gas. The released fluid carries the opposite momentum.
 4. **Release.** Liquid leaves an opened tank as a cloud object with the tank's velocity. It vaporizes and slows by the rules in document 04. If fuel and oxidizer clouds overlap within 2 s of release, a fire or explosion event goes to [document 10](10-failures-and-reliability.md) with both masses.
-5. **Limit.** One breakup keeps at most 12 pieces, chosen by mass. The rest are summed into up to 3 debris classes, each with one mass, a mean mass-to-drag ratio and a spread in velocity. The classes carry whatever momentum the kept pieces do not.
+5. **Limit.** One breakup keeps at most 12 pieces. Those that hold crew or a command unit are kept first, and then the heaviest. The rest are summed into up to 3 debris classes, each with one mass, a mean mass-to-drag ratio and a spread in velocity. The classes carry whatever momentum the kept pieces do not.
 
 Step 3 is checked against published data on the loss of Challenger. The Presidential Commission's report describes the hydrogen tank's lower dome dropping away and a sudden forward thrust of about 2.8 million pounds [6]. With the tank's normal 32 to 34 psi [17] the rule gives 2.58 to 2.75 million. The game contains no recreation of the accident.
 
@@ -327,34 +337,36 @@ A 0.5 m ring half a meter below the surface of the S-IC oxygen tank gives 4.7% a
 
 $$\ddot q+2\zeta_s\omega_s\dot q+\omega_s^2q=\frac{\phi_eK_T}{M_g}p,\qquad \ddot p+2\zeta_h\omega_h\dot p+\omega_h^2p=\omega_h^2B\ddot q,\qquad B=\rho(h\phi_t+\ell_f\phi_e)$$
 
-$p$ is inlet pressure oscillation (Pa), $K_T$ thrust change per pascal of inlet pressure (m²), $\phi_e$ = 1 and $\phi_t$ the mode shape at the engine and tank bottom, $h$ liquid depth and $\ell_f$ feed line length. The feed line frequency is $\omega_h=\sqrt{A_f/(\ell_fC)}$ with line area $A_f$ and compliance $C=\rho V_b/p_b$ (kg/Pa) from the gas volume $V_b$ at the pump inlet, plus any accumulator's, at pressure $p_b$. Document 02 supplies $V_b$ from a Tuned rule on line size and suction margin. With $c_s=2\zeta_s\omega_s$ and $c_h=2\zeta_h\omega_h$, the Routh test gives the largest stable loop gain in closed form:
+$p$ is inlet pressure oscillation (Pa), $K_T$ thrust change per pascal of inlet pressure (m²), $\phi_e$ = 1 and $\phi_t$ the mode shape at the engine and tank bottom, $h$ liquid depth and $\ell_f$ feed line length. The feed line frequency is $\omega_h=\sqrt{A_f/(\ell_fC)}$ with line area $A_f$ and compliance $C=\rho V_b/p_b$ (kg/Pa) from the gas volume $V_b$ at the pump inlet, plus any accumulator's, at pressure $p_b$. PRP-M8 in [document 02](02-propulsion.md) supplies $V_b$ from the line size and the suction margin (Tuned). With $c_s=2\zeta_s\omega_s$ and $c_h=2\zeta_h\omega_h$, the Routh test gives the largest stable loop gain in closed form:
 
 $$g=\frac{\phi_eK_TB}{M_g},\qquad g_{crit}=\frac1{\omega_h^2}\left[\omega_s^2+\omega_h^2+c_sc_h-\frac{c_s\omega_h^2+c_h\omega_s^2}{c_s+c_h}-\frac{(c_s+c_h)\,\omega_s^2\omega_h^2}{c_s\omega_h^2+c_h\omega_s^2}\right]$$
 
 When the two frequencies meet, $g_{crit}=4\zeta_s\zeta_h$, which is tiny. The indicator shown to the player is $20\log_{10}(g_{crit}/g)$, checked for the first four axial modes and every feed line at nine propellant levels. Because the axial frequencies can be wrong by up to 27% (STR-V11), $g_{crit}$ is the lowest value for any structure frequency within 30% of the computed one. Green is above 6 dB (customary, unconfirmed).
 
-Document 02 gives $K_T$: raising inlet pressure by 5% of chamber pressure raises flow by 2.2%, so $K_T=0.44\,T/p_c$ per engine. An example for the S-IC oxygen side uses $\phi_t$ = 0.9, $h$ = 4 m, $\ell_f$ = 13 m, $M_g$ = 400 t, $\zeta_s$ = 0.01 and $\zeta_h$ = 0.05, all unconfirmed. The loop gain is 0.10.
+$K_T$ is the inlet gain of PRP-M8: raising inlet pressure by 5% of chamber pressure raises flow by 2.2%, so $K_T=0.44\,T/p_c$ per engine. On Apollo 11 the F-1 showed only about half of this gain, so for an engine like it the margin reads about 6 dB too low. An example for the S-IC oxygen side uses $\phi_t$ = 0.9, $h$ = 4 m, $\ell_f$ = 13 m, $M_g$ = 400 t, $\zeta_s$ = 0.01 and $\zeta_h$ = 0.05, all unconfirmed. The loop gain is 0.10.
 
 | Line frequency over structure frequency | $g_{crit}$ at that ratio | Lowest within 30% | Margin shown |
 |---|---|---|---|
 | 1.0, no accumulator | 0.0020 | 0.0020 | −34 dB, unstable |
 | 0.4, gas added at the pump inlet | 1.37 | 0.33 | +10 dB, stable |
 
-This is how gas-filled accumulators cure pogo. The S-IC filled the prevalves of its outboard oxygen lines with helium [12].
+The first row is the natural case. An S-IC oxygen line is 17 inches wide [5]. With its suction margin just met and 400 kPa at the inlet (both assumed), PRP-M8 gives 8 liters of gas and a line frequency of 3.5 Hz, inside the 3.2 to 6.1 Hz through which the first axial mode climbs as the stage drains. A gas-filled accumulator cures pogo by moving the line well below the structure. The S-IC filled the prevalves of its outboard oxygen lines with helium [12].
 
 If the margin is negative in flight, amplitude $A$ (m/s² at the engines) grows as $\dot A=\sigma_rA$ from a floor of 0.01 $g_0$, with $\sigma_r=\tfrac12\omega_s\left[\sqrt{g\,}-\sqrt{g_{crit}}\right]$ capped at 1/s and $A$ limited to 3 $g_0$ (Tuned). $A$ adds to axial load, crew vibration and fatigue. Because only the envelope is carried, no small step is needed even at 30 Hz.
 
 ### STR-M11 Launch acoustics and vibration
 
-**F1. Established. No state. About 20 operations per zone, once per second.** The total sound power of the exhaust follows the approach of NASA SP-8072 [9]:
+**F1. Established. No state. About 2,500 operations per zone, once per second.** The total sound power of the exhaust follows the approach of NASA SP-8072 [9]:
 
-$$W=\tfrac12\,\eta\,F\,u_e,\qquad L_W=10\log_{10}\frac{W}{10^{-12}\ \mathrm W},\qquad L_p=L_W-10\log_{10}(4\pi r^2)+3-\Delta_w$$
+$$W=\tfrac12\,\eta\,F\,u_e,\qquad L_W=10\log_{10}\frac{W}{10^{-12}\ \mathrm W}$$
 
-$L_W$ is sound power level and $L_p$ sound pressure level. $F$ is thrust (N), $u_e$ exhaust speed (m/s) and $r$ the distance (m) from the source to the vehicle zone or bystander. The acoustic efficiency $\eta$ is 0.005, the value SP-8072 finds most probable for undeflected exhausts of any size, with 0.01 as an upper bound [9]. The 3 dB is ground reflection while the plume meets the pad, and is zero once the nozzle is 40 exit diameters up. $\Delta_w$ is the benefit of a water deluge, 0 to 8 dB (Tuned). The source is placed 10 nozzle diameters down the deflected plume (Tuned). The Saturn V makes 217 MW of sound, 203.4 dB, which is 157 dB at 60 m in the open.
+$L_W$ is sound power level, $F$ thrust (N) and $u_e$ exhaust speed (m/s). The acoustic efficiency $\eta$ is 0.005, the value SP-8072 finds most probable for undeflected exhausts of any size, with 0.01 as an upper bound [9]. [Document 02](02-propulsion.md) divides this power by frequency and direction and gives the level, the loss in a deflector and the delay for any listener (PRP-M23). Each zone of the vehicle uses the same equations without air absorption, with its distance and angle measured from the source of each frequency band along the deflected exhaust. Two terms are set here: 3 dB for ground reflection while the plume meets the pad, which ends once the nozzle is 40 exit diameters up, and the benefit $\Delta_w$ of a water deluge, 0 to 8 dB (Tuned).
+
+The Saturn V makes 217 MW of sound, 203.4 dB, loudest near 16 Hz. A vehicle on its pad stands behind the deflected exhaust, on the quiet side. Without deflector loss or water, a zone 100 m up the Saturn V sees 145 dB and one 50 m up a Falcon 9 sees 150 dB. That is 9 and 5 dB less than the same power spread evenly in all directions.
 
 In flight the noise comes from the air rushing past. [Document 04](04-aerodynamics-atmospheres-entry.md) gives its root-mean-square pressure per segment with FORCE: $0.03\,q$ behind steep shoulders between Mach 0.8 and 1.2, and $0.005\,q$ elsewhere. At $q$ = 35 kPa that is 154 and 139 dB, relative to 20 µPa. The larger of launch and flight noise applies in each zone.
 
-Each zone has a qualified level. The default is 145 dB outside and 140 dB inside a fairing, whose wall and blankets take off 12 dB (Tuned). Random vibration of a mounted part follows Miles' equation, $g_{rms}=\sqrt{\tfrac{\pi}{2}f_nQ\,W_g(f_n)}$, with $f_n$ its natural frequency, $Q$ = 10 and $W_g$ the base acceleration spectrum in g²/Hz. The default spectrum is 0.04 g²/Hz at 145 dB, scaled by 10 for every 10 dB (Tuned). Document 10 takes three times $g_{rms}$ as the peak load on the part and the time spent as fatigue exposure.
+Each zone has a qualified level. The default is 145 dB outside and 140 dB inside a fairing, whose wall and blankets take off 12 dB (Tuned). Random vibration of a mounted part follows Miles' equation, $g_{rms}=\sqrt{\tfrac{\pi}{2}f_nQ\,W_g(f_n)}$, with $f_n$ its natural frequency, $Q$ = 10 and $W_g$ the base acceleration spectrum in g²/Hz. The default spectrum is 0.04 g²/Hz at 145 dB, scaled by 10 for every 10 dB (Tuned). The peak load on the part is three times $g_{rms}$. [Document 10](10-failures-and-reliability.md) adds up the time spent above the qualified level (fault F26).
 
 ### STR-M12 Staging and separation
 
@@ -440,7 +452,7 @@ NASA's 1975 torus study is the test case [20][25]: 830 m radius, 65 m tube, alum
 | Torsion | 1.5 kN m | 15 kN m | 15 kN m |
 | Bending | 2.8 kN m | 68.7 kN m | 40 kN m |
 
-Allowed contact is 0.05 to 0.10 m/s closing, 0.04 m/s sideways, 0.20°/s of turn, 0.10 m and 4° of misalignment [10]. A docked stack is one row of lumps in STR-M5 with the port as a fitting, so an engine burn while docked is limited by the port's compression and bending rating. The 300 kN rating is what allows a mated crew ship and lander to thrust together.
+Allowed contact is 0.05 to 0.10 m/s closing, 0.04 m/s sideways, 0.20°/s of turn, 0.10 m and 4° of misalignment [10]. The closed port takes the place of one 1 m element in STR-M8, with a stiffness of 10⁸ N/m along the axis and 10⁷ N m/rad in bending (SRF-M11, Tuned), and rigid in shear. A 15 t ship 8 m long then nods on a much heavier station at 0.87 Hz, slow enough to be carried as a mode, and the station rating of 68.7 kN m turns the joint by 0.4°. A docked stack is one row of lumps in STR-M5 with the port as a fitting, so an engine burn while docked is limited by the port's compression and bending rating. The 300 kN rating is what allows a mated crew ship and lander to thrust together.
 
 ## 4. Behavior under time warp
 
@@ -460,7 +472,7 @@ Allowed contact is 0.05 to 0.10 m/s closing, 0.04 m/s sideways, 0.20°/s of turn
 
 **Staging and docking** load the new configuration's lumps and mode table. Modes start at their static deflection under the loads of that instant, and slosh masses keep their position and velocity.
 
-**Delegated flights.** A flight job runs every model here as in Live. For a certified table this document supplies, per station and fitting, the lowest margin, the damage $D$ added and the permanent strain. They are added to that serial number's totals, and the unit's own hidden strength and life decide what follows.
+**Delegated flights.** A flight job runs every model here as in Live. For a certified table ([foundations, section 4.4](00-foundations.md#44-delegated-flights)) this document supplies, per station and fitting, the damage $D$ added and the peak load, given as the lowest margin. $D$ is added to that serial number's total. The table must match the $D$ of a single job within 5%, and because $D$ rises with the 4th to 17th power of stress, that takes stress within 0.3 to 1.2%. A flight that would bring $D$ within 10% of a limit, or a peak load within 10% of the part's true strength, runs as a full job, so a table flight never bends or breaks a part.
 
 **Chance.** Nothing is drawn in flight.
 
@@ -469,7 +481,7 @@ Allowed contact is 0.05 to 0.10 m/s closing, 0.04 m/s sideways, 0.20°/s of turn
 | Design | Campaign seed, process, and the design's own parameters, so copying a design can't redraw it | Mass growth; the shared 2% (or same proportion) of strength and buckling |
 | Unit | Campaign seed, process, serial number | Dry mass 0.5%; the unit's share of strength and buckling; fatigue life; unevenness of a separation joint |
 
-When a campaign starts with hidden hardware flaws switched off, growth is its mean of 60% of the allowance, unit spreads are zero, strength and life sit at their typical (mean) values, and wear still counts.
+While the campaign rule "hardware surprises" is off ([foundations, section 1](00-foundations.md#1-principles), [FLR-M14](10-failures-and-reliability.md#flr-m14-the-hardware-surprises-rule)), growth is its mean of 60% of the allowance, unit spreads are zero, strength sits at its mean and fatigue life at its median, the calculated life. Wear still counts. The rule can change at any time and applies from that moment to every unit and flight. A vehicle whose mass changes with it keeps its velocity and turn rate.
 
 ## 5. Inputs and outputs
 
@@ -482,9 +494,11 @@ When a campaign starts with hidden hardware flaws switched off, growth is its me
 | HEALTH | Workmanship and repair factors | Damage $D$, permanent strain, leak area |
 | COMMAND | Release commands | |
 | MASS | | Mass, center, inertia and rates; propellant positions; slosh parameters and states; bending frequencies, damping, and shapes at gimbals, sensors and segments; shield map in kg/m² for 48 directions around each dose point, metal and hydrogen-rich separately |
-| LOAD | | Per station: acceleration, axial force (positive in compression), shear, bending moment, pressure, temperature and the margins of STR-M6. Per named fitting: identifier, load and margin. Per vehicle: largest safe $q\alpha$ and turn rate, pogo margin, noise level per zone, seat acceleration |
+| LOAD | | Per station: acceleration, axial force (positive in compression), shear, bending moment, pressure, temperature and the margins of STR-M6. Per named fitting: identifier, load and margin. Per seat: acceleration along its three axes. Per vehicle: largest safe $q\alpha$ and turn rate, pogo margin, noise level per zone |
 
-Landing and docking run at 1 ms and loads at 10 ms. Contact forces are averaged over 10 ms for the stations, and the peak of the 1 ms force is kept for fittings. Seat acceleration is that of the rigid body at the 1 ms contact step, without bending. The vehicle description lists the volume and vent area of every closed space behind an external panel or fairing, which document 04 needs for venting loads.
+Landing and docking run at 1 ms and loads at 10 ms. Contact forces are averaged over 10 ms for the stations, and the peak of the 1 ms force is kept for fittings. For every seat, LOAD gives the acceleration along all three seat axes, every 1 ms while the vehicle is in contact and every 10 ms otherwise. It is that of the rigid body at the seat's own place, turning included and bending left out, and it drives the landing-injury model of [document 07](07-life-support-and-crew.md).
+
+The vehicle description lists the volume, vent area and vent position of every closed space behind an external panel or fairing, which document 04 needs for venting loads (AER-M8). The volume follows from the geometry. The vent area is a design choice, by default 1 m² for every 50 m³ (Tuned).
 
 Order inside a step: MASS first, then forces with the coupled slosh solution, then loads and margins, then modes advance, then breakup.
 
@@ -532,7 +546,7 @@ The limits on strength and life are the true ones of each unit, hidden until a t
 
 ## 8. Validation
 
-[checks/check_03_structures.py](checks/check_03_structures.py) makes 57 comparisons in about 10 seconds: 35 pass, 10 miss and 12 are fits. A fit had a coefficient, a rule or an input chosen with the answer in view, and is never counted as a pass. Analytic tolerances are looser than the foundations' 10⁻⁶ where the check itself is a coarse numerical sum. The venue of every case in the first two tables is the design script, and some rows hold several comparisons.
+[checks/check_03_structures.py](checks/check_03_structures.py) makes 57 comparisons in under 30 seconds: 35 pass, 10 miss and 12 are fits. A fit had a coefficient, a rule or an input chosen with the answer in view, and is never counted as a pass. Analytic tolerances are looser than the foundations' 10⁻⁶ where the check itself is a coarse numerical sum. The venue of every case in the first two tables is the design script, and some rows hold several comparisons.
 
 | Case | Kind | Quantity | Computed | Expected | Error | Tolerance | Source | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -642,7 +656,6 @@ The scatter has a pattern:
 
 ## 10. Questions for other teams
 
-- **STR-Q4 (07).** Seat acceleration is that of the rigid body, without bending. Is that enough for landing injury?
 - **STR-Q5 (13).** The published thrust-structure relationship is low by a factor of 2.8 for the S-IC. Is there a second published one to compare?
 
 ## 11. Sources
@@ -674,3 +687,4 @@ Opened for this document unless noted.
 23. Martin Company for NASA, [Determination of Low-Temperature Fatigue Properties of Structural Metal Alloys, Martin-CR-65-70](https://ntrs.nasa.gov/api/citations/19660001322/downloads/19660001322.pdf), contract NAS8-11300, 1965.
 24. R. F. Muraca and J. S. Whittick for NASA, [Materials Data Handbook: Aluminum Alloy 2219, second edition](https://ntrs.nasa.gov/api/citations/19720022811/downloads/19720022811.pdf), NTRS 19720022811.
 25. NASA SP-413, Space Settlements: A Design Study, [chapter 5](https://settlement.nss.org/75SummerStudy/Chapt5.html), with table 5-2 of component masses.
+26. S. A. Karamanos and K. P. Andreadakis, [Denting of internally pressurized tubes under lateral loads](https://ir.lib.uth.gr/xmlui/handle/11615/29002), 2006. Only the abstract was read.

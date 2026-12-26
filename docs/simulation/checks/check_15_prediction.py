@@ -6,7 +6,7 @@ Standard library, numpy and scipy only. Run time is under a minute.
 
 A case whose tolerance was chosen after its reference was known is a "fit" and never counts as a pass.
 Every other case has a class. "analytic" compares with a closed form, a converged run or brute force.
-"calibration" counts how often a band holds a hidden truth. "bookkeeping" checks a rule against
+"calibration" counts how often a band or a list of faults holds a hidden truth. "bookkeeping" checks a rule against
 examples whose right answer is known by construction, so a pass shows only that the rule was coded as written.
 
 The test vehicle and every prior width in it are chosen by us. They are not data from a
@@ -126,6 +126,8 @@ for j, d in ((1, 0.5), (2, 1.0)):
 W, ph = make_features(np.random.default_rng(7), 64, ell)
 a, b, c = offset(np.array([[0.2, 0.1], [0.2, 0.1], [0.25, 0.1]]), W, ph, 1.0)
 show("same design asked twice, then a design 0.05 lengths away", a, b, c)
+show("correlation kept after 10% and after 65% more chamber pressure, correlation length 0.5 in its logarithm",
+     *(math.exp(-0.5 * (math.log(f_) / 0.5) ** 2) for f_ in (1.10, 1.65)))
 
 head("PRE-V3  A proof test gives a one-sided fact")
 
@@ -523,6 +525,11 @@ def predict(m, P):
     return c_, (Y - c_[:, None]) / math.sqrt(Y.shape[1]), o_
 
 
+def all_samples(o):
+    """131 values: all 32 samples after ignition of v, h, acceleration and q, then apogee, max q and burn time."""
+    return np.concatenate([o[k_][..., 1:] for k_ in "vhaq"] + [o[k_][..., None] for k_ in ("apo", "maxq", "tb")], -1)
+
+
 def joint_draws(dY, sign=None):
     """20,000 joint draws of all channels in units of sigma, from the runs of one vehicle. Largest deviation of each draw,
     either way, or only in the bad direction where sign is given."""
@@ -545,18 +552,18 @@ prog[SIS] = weigh(*static_fire(*fa, "B", 1), "B")
 prog[TEN] = weigh(*static_fire(m0_, P0_, "B", 10, True), "B")
 prog["10 fires on ten stands, B weighed"] = weigh(*static_fire(m0_, P0_, "B", 10, stands=10), "B")
 IAP, IMQ, ITB = 32, 33, 34
-print("          program                                                   90% band half width: apogee km, max q kPa, burnout m/s | coverage: apogee, max q, all 35 values | whole-trace")
+print("          program                                                   90% band half width: apogee km, max q kPa, burnout m/s | coverage: apogee, max q, all 35 values")
 keep = {}
 for name, (m, P) in prog.items():
     c_, dY, o_ = predict(m, P)
     s_ = np.sqrt((dY**2).sum(1)); z = (truthB - c_) / s_
     cov = (np.abs(z) <= Z90).mean(0); w = Z90 * s_.mean(0)
-    jd = joint_draws(dY); jf, j99 = np.quantile(jd, [0.90, 0.99])
-    whole = lambda f_: (np.abs(z).max(1) <= f_).mean()
-    keep[name] = dict(c=c_, dY=dY, z=z, w=w, cov=cov, jf=jf, j99=j99, wp=whole(Z90), wj=whole(jf), w99=whole(j99))
-    if name == "1 static fire, B weighed":
-        RUNS = o_
-    print(f"          {name:56s} {w[IAP]/1e3:6.2f} {w[IMQ]/1e3:6.2f} {w[7]:6.1f} | {100*cov[IAP]:5.1f}% {100*cov[IMQ]:5.1f}% {100*cov.mean():5.1f}% | {100*whole(jf):5.1f}% at {jf:.2f} sigma")
+    keep[name] = dict(dY=dY, z=z, w=w, cov=cov)
+    if name in ("1 static fire, B weighed", SIS):
+        Yf = all_samples(o_); cf = Yf.mean(1); Df = (Yf - cf[:, None]) / math.sqrt(Yf.shape[1])
+        keep[name].update(dF=Df[:1], zF=(all_samples(trueB) - cf) / np.sqrt((Df**2).sum(1)))
+        RUNS = o_ if name != SIS else RUNS
+    print(f"          {name:56s} {w[IAP]/1e3:6.2f} {w[IMQ]/1e3:6.2f} {w[7]:6.1f} | {100*cov[IAP]:5.1f}% {100*cov[IMQ]:5.1f}% {100*cov.mean():5.1f}%")
 show("sampling error of a coverage figure, 1 sigma, in points", 100 * math.sqrt(0.09 / SEEDS))
 for name in prog:
     if name != TEN:
@@ -612,26 +619,29 @@ U14 = norm.ppf(np.clip(qmc.Sobol(NPAR + 1, scramble=True, seed=5).random(128), 1
 Lf = np.linalg.cholesky(MB @ Pe[0] @ MB.T + 1e-14 * np.eye(NPAR))        # the covariance is the same in every campaign
 apR, dryR = guided((me @ MB.T)[:, None, :] + U14[:, :NPAR] @ Lf.T, NAV * U14[:, NPAR])
 show("share of true flights that run dry first; mean number of the 128 runs that do", f"{100*dryT.mean():.1f}%", float(dryR.sum(1).mean()))
-inside = np.zeros(SEEDS, bool); seen = np.zeros(SEEDS, bool); wid = np.zeros(SEEDS)
+F99 = float(np.quantile(joint_draws(keep["1 static fire, B weighed"]["dF"]), 0.99))      # the drawn band, see PRE-V9
+inside = np.zeros(SEEDS, bool); seen = np.zeros(SEEDS, bool); wid = np.zeros(SEEDS); drawn = np.zeros(SEEDS, bool)
 for s_ in range(SEEDS):
     grp = apR[s_, dryR[s_] == dryT[s_]]; seen[s_] = len(grp) > 0
     if len(grp) >= 20:
         q_ = np.quantile(grp, [0.05, 0.95], method="weibull"); inside[s_] = q_[0] <= apT[s_] <= q_[1]; wid[s_] = (q_[1] - q_[0]) / 2
+        drawn[s_] = abs(apT[s_] - q_.mean()) <= F99 / Z90 * wid[s_]
 main = ~dryT & (wid > 0); dry2 = dryT & (wid > 0)
 show("true flights whose branch no run showed", f"{100*(~seen).mean():.2f}%")
 show("mean half width, km, of the cutoff branch and of the run-dry branch", wid[main].mean() / 1e3, wid[dry2].mean() / 1e3)
+show("apogee inside the same band with its edges f99/1.645 times as far out: cutoff branch, run-dry branch", f"{100*drawn[main].mean():.1f}%", f"{100*drawn[dry2].mean():.1f}%")
 case("PRE-V8", "apogee coverage on the cutoff branch, 128 runs grouped by sequence", inside[main].mean(), 0.90, 0.02, "", "abs", "calibration")
 case("PRE-V8", f"the same on the run-dry branch, {dry2.sum()} flights with 20 or more such runs", inside[dry2].mean(), 0.90, 0.02 if dry2.sum() > 1500 else 3 * math.sqrt(0.09 / dry2.sum()), "", "abs", "calibration")
 
-head("PRE-V9  Staying inside a moment-by-moment band is not the same as staying inside all of it")
-BAD = np.concatenate([np.zeros(16), np.ones(16), [-1, 1, 0]])   # limits: acceleration and q too high, apogee too low
+head("PRE-V9  The drawn band: one edge that holds the whole trace, every quantity and both sides, on 99% of healthy flights")
+BAD = np.concatenate([np.zeros(64), np.ones(64), [-1, 1, 0]])   # limits: acceleration and q too high, apogee too low
 for name in ("1 static fire, B weighed", SIS):
-    k = keep[name]
-    show(f"{name}: flights wholly inside the 1.645-sigma band", f"{100*k['wp']:.1f}%")
-    case("PRE-V9", f"flights wholly inside the whole-trace band ({k['jf']:.2f} sigma)", k["wj"], 0.90, 0.02, "", "abs", "calibration")
-    case("PRE-V9", f"flights wholly inside the 99% version ({k['j99']:.2f} sigma)", k["w99"], 0.99, 0.01, "", "abs", "calibration")
-    f1 = float(np.quantile(joint_draws(k["dY"], BAD), 0.99))
-    case("PRE-V9", f"flights no worse than the bad edge on 18 values with a limit ({f1:.2f} sigma)", ((k["z"] * BAD)[:, BAD != 0].max(1) <= f1).mean(), 0.99, 0.01, "", "abs", "calibration")
+    k = keep[name]; big = np.abs(k["zF"]).max(1); jd = joint_draws(k["dF"]); f99 = float(np.quantile(jd, 0.99))
+    show(f"{name}: flights wholly inside the 1.645-sigma band, 131 values", f"{100*(big <= Z90).mean():.1f}%")
+    case("PRE-V9", f"flights wholly inside the drawn band ({f99:.2f} sigma)", (big <= f99).mean(), 0.99, 0.01, "", "abs", "calibration")
+    fs = float(np.quantile(joint_draws(k["dY"]), 0.99)); f90 = float(np.quantile(jd, 0.90)); f1 = float(np.quantile(joint_draws(k["dF"], BAD), 0.99))
+    show("   factor with 8 samples of each trace instead of 32; for 90% of flights; for 99% on the bad side of 67 values with a limit", fs, f90, f1)
+    show("   the drawn edge over the moment band and over the last two", f99 / Z90, f99 / f90, f99 / f1)
 
 head("PRE-V10  Narrowing the band in flight, with no new runs")
 TBC = RUNS["tb"].mean(1); GV = GM_E / (R_E + 5e4) ** 2
@@ -712,13 +722,14 @@ case("PRE-V10", "one reading at a time against all at once, apogee center", c1, 
 case("PRE-V10", "one reading at a time against all at once, apogee sigma", s1, ss[0], 1e-6, "m")
 
 head("PRE-V11  How soon does a hidden thrust loss show, with the band narrowed in flight?")
-Pf = MB @ Pe[0] @ MB.T; F90 = keep["1 static fire, B weighed"]["jf"]
+Pf = MB @ Pe[0] @ MB.T
 o = fly(points(Pf, np.zeros(NPAR), "cubature"), ns=240)
 tn = float(fly(np.zeros(NPAR), ns=240)["tb"]); tt = np.arange(0, tn - 1.0, 0.1); on = tn / 2
 Yv, Yh, Ya = at_time({"tb": o["tb"][:, None].repeat(len(tt), 1), **{k_: o[k_][:, None, :].repeat(len(tt), 1) for k_ in "hva"}}, np.broadcast_to(tt, (26, len(tt))))
 dv = lambda X_: (X_ - X_.mean(0)) / math.sqrt(26)
 KR = np.arange(50, len(tt), 50)                         # one reading of speed and altitude every 5 s
-for loss in (0.20, 0.10, 0.05, 0.02):
+F90 = float(np.quantile(joint_draws(keep["1 static fire, B weighed"]["dF"]), 0.90))      # for comparison: an edge that 90% of flights keep to
+for loss, edge_ in ((0.20, F99), (0.10, F99), (0.05, F99), (0.03, F99), (0.02, F99), (0.02, F90)):
     g = fly(np.zeros(NPAR), ns=240, fault=(0.5, 1 - loss)); fr = np.linspace(0, tn, 241); out_ = []
     gv, gh, ga = (np.interp(tt, fr, g[k_]) for k_ in "vha")
     for lag in (None, 0.0, 10.0):                       # band fixed at launch, narrowed by every reading, by readings 10 s old
@@ -730,10 +741,27 @@ for loss in (0.20, 0.10, 0.05, 0.02):
                 A_ = np.concatenate([dv(Yv[:, kk]) / SV, dv(Yh[:, kk]) / SH], 1)
                 y_ = np.concatenate([(gv[kk] - Yv[:, kk].mean(0)) / SV, (gh[kk] - Yh[:, kk].mean(0)) / SH])
                 Cx = A_.T @ d_; K_ = np.linalg.solve(A_.T @ A_ + np.eye(A_.shape[1]), Cx); c_ += K_ @ y_; s2 -= K_ @ Cx
-            bad[j] = abs(ga[j] - c_) > F90 * math.sqrt(s2 + 0.02**2)
+            bad[j] = abs(ga[j] - c_) > edge_ * math.sqrt(s2 + 0.02**2)
         run5 = np.convolve(bad, np.ones(6), "valid") >= 6           # outside for 0.5 s without a break
         out_.append(f"{tt[np.argmax(run5)] - on + 0.5:.1f} s" if run5.any() else "never")
-    show(f"thrust -{100*loss:.0f}% at half burn, gap event after: fixed band; every reading used; readings 10 s old", *out_)
+    show(f"thrust -{100*loss:.0f}% at half burn, edge {edge_:.2f} sigma, gap event after: fixed band; every reading used; readings 10 s old", *out_)
+# the same test on 2,048 healthy flights: every second, six looks 0.1 s apart at speed, altitude and acceleration
+eta, Tm = np.zeros((SEEDS, 26)), np.tile(np.eye(26), (SEEDS, 1, 1)); g_ = np.random.default_rng(11)
+gap, once = np.zeros(SEEDS, bool), np.zeros(SEEDS, bool); wide = []
+for t in range(1, 81):
+    vals = list(zip(at_time(trueB, np.full(SEEDS, float(t))), at_time(RUNS, np.full((SEEDS, 26), float(t))), (SV, SH, 0.02)))
+    for yT, Rr, sg in vals:
+        c_ = Rr.mean(1); d_ = (Rr - c_[:, None]) / math.sqrt(26); a_ = np.einsum("nij,nj->ni", Tm, d_)
+        look = (yT - c_ - (d_ * eta).sum(1))[:, None] + sg * g_.standard_normal((SEEDS, 6)); lim = F99 * np.sqrt((a_**2).sum(1) + sg**2)
+        gap |= (look > lim[:, None]).all(1) | (look < -lim[:, None]).all(1); once |= np.abs(look[:, 0]) > lim
+    if t % 5 == 0:
+        for yT, Rr, sg in vals[:2]:
+            c_ = Rr.mean(1); d_ = (Rr - c_[:, None]) / math.sqrt(26); a_ = np.einsum("nij,nj->ni", Tm, d_) / sg
+            q_ = 1 + (a_**2).sum(1); Ta = np.einsum("nij,ni->nj", Tm, a_)
+            eta += Ta * ((yT + sg * g_.standard_normal(SEEDS) - c_ - (d_ * eta).sum(1)) / (sg * q_))[:, None]
+            Tm -= ((1 - 1 / np.sqrt(q_)) / (q_ - 1))[:, None, None] * a_[..., None] * Ta[:, None]
+show("healthy flights outside the narrowing band at one look or more of 80 per trace", f"{100*once.mean():.1f}%")
+case("PRE-V11", "healthy flights that raise no gap event against the narrowing band", 1 - gap.mean(), 0.99, 0.01, "", "abs", "calibration")
 
 # ==================================================================== PRE-M9 demonstrated range
 head("PRE-V12  Range of demonstrated conditions, and what a flight teaches about other conditions")
@@ -789,8 +817,8 @@ case("PRE-V12", "a flight milder than a demonstrated one on a harsher-is-higher 
 
 # ==================================================================== PRE-M10 event log
 head("PRE-V13  Event record and storage")
-REC, LNK = "<qIIIHHddfIBBBBqI", "<IIBBh"
-case("PRE-V13", "event record size", struct.calcsize(REC), 64, 0, "B", "abs", "bookkeeping")
+REC, LNK = "<qIIIHHddfIBBBB4x", "<IIBBh"
+case("PRE-V13", "event record size, 4 of them padding", struct.calcsize(REC), 56, 0, "B", "abs", "bookkeeping")
 case("PRE-V13", "link size, with a signed share", struct.calcsize(LNK), 12, 0, "B", "abs", "bookkeeping")
 
 
@@ -816,7 +844,7 @@ show("samples kept of 889 for 0.1% of full scale: altitude, speed, acceleration,
      *(thin(t, g[key], 1e-3 * np.abs(g[key]).max()) for key in "hvaq"))
 for lab, dur, nch, nev in (("suborbital, 15 min, 150 channels", 900, 150, 600), ("ascent to orbit, 10 min, 400 channels", 600, 400, 2000),
                            ("lunar mission, 8 days, 600 channels", 8 * 86400, 600, 20000)):
-    show(f"{lab}: raw 10 Hz MB, events plus 1.5 links each MB", dur * 10 * nch * 4 / 1e6, nev * (64 + 1.5 * 12) / 1e6)
+    show(f"{lab}: raw 10 Hz MB, events plus 1.5 links each MB", dur * 10 * nch * 4 / 1e6, nev * (struct.calcsize(REC) + 1.5 * struct.calcsize(LNK)) / 1e6)
 
 # ==================================================================== PRE-M11 cause walk
 head("PRE-V14  Walking back from a failure")
@@ -953,7 +981,7 @@ A13 = {
     "fans":   (0.0, "fans switched on", [], {"voice", "current"}),
     "short":  (2.7, "short circuit in the fan wiring", [("insul", "enabled", .5), ("fans", "caused", .5)], {"current"}),
     "fire":   (16.0, "insulation burns in oxygen, pressure rises", [("short", "caused", 1.)], {"tank pressure"}),
-    "end":    (93.6, "oxygen tank 2 fails", [("fire", "caused", 1.)], {"tank pressure", "always"}),
+    "end":    (93.6, "oxygen tank 2 fails", [("fire", "caused", 1.)], {"detected"}),
 }
 CRS7 = {
     "choice": (-3.0, "industrial-grade rod end used without screening or the margin its maker advised", [], {"paper"}),
@@ -962,7 +990,7 @@ CRS7 = {
     "strut":  (139.1, "strut breaks far below its rating", [("choice", "enabled", .4), ("defect", "enabled", .4), ("accel", "caused", .2)], {"acoustic", "replica"}),
     "bottle": (139.2, "helium bottle breaks free, helium line ruptures", [("strut", "caused", 1.)], {"helium pressure"}),
     "press":  (139.6, "bottle strikes the tank dome while pressure rises", [("bottle", "caused", 1.)], {"tank pressure"}),
-    "end":    (139.9, "second-stage oxygen tank ruptures", [("press", "caused", 1.)], {"always"}),
+    "end":    (139.9, "second-stage oxygen tank ruptures", [("press", "caused", 1.)], {"detected"}),
 }
 A501 = {
     "reuse":  (-9.0, "alignment software kept from Ariane 4 with no need for it after liftoff", [], {"paper"}),
@@ -974,16 +1002,23 @@ A501 = {
     "diag":   (36.8, "computer reads a diagnostic pattern as flight data", [("sri2", "caused", .5), ("sri1", "enabled", .5)], {"guidance data"}),
     "nozzle": (37.0, "nozzles swing to full deflection", [("diag", "caused", 1.)], {"actuator position"}),
     "aoa":    (38.5, "angle of attack passes 20 degrees", [("nozzle", "caused", 1.)], {"guidance data", "attitude"}),
-    "end":    (39.0, "boosters separate and the vehicle destroys itself", [("aoa", "caused", 1.)], {"always"}),
+    "end":    (39.0, "boosters separate and the vehicle destroys itself", [("aoa", "caused", 1.)], {"detected"}),
 }
-FLT = {"always", "tank pressure", "current", "voice"}; HEL = {"always", "tank pressure", "helium pressure", "accelerometer", "acoustic"}
-GUI = {"always", "attitude", "actuator position", "guidance data"}
-SETS = [("Apollo 13", A13, [({"always"}, "no telemetry, no records"), (FLT, "flight data only"), (FLT | {"paper"}, "plus ground records"),
+FLT = {"detected", "tank pressure", "current", "voice"}; HEL = {"detected", "tank pressure", "helium pressure", "accelerometer", "acoustic"}
+GUI = {"detected", "attitude", "actuator position", "guidance data"}
+SETS = [("Apollo 13", A13, [({"detected"}, "no telemetry, no records"), (FLT, "flight data only"), (FLT | {"paper"}, "plus ground records"),
                             (FLT | {"paper", "replica"}, "plus replica tests")]),
-        ("CRS-7", CRS7, [({"always", "tank pressure"}, "tank pressure only"), (HEL, "as flown"), (HEL | {"paper", "batch test"}, "plus records and batch tests")]),
-        ("Ariane 501", A501, [({"always", "attitude"}, "attitude only"), ({"always", "attitude", "actuator position"}, "plus nozzle position"),
+        ("CRS-7", CRS7, [({"detected", "tank pressure"}, "tank pressure only"), (HEL, "as flown"), (HEL | {"paper", "batch test"}, "plus records and batch tests")]),
+        ("Ariane 501", A501, [({"detected", "attitude"}, "attitude only"), ({"detected", "attitude", "actuator position"}, "plus nozzle position"),
                               (GUI, "plus inertial unit data"), (GUI | {"paper"}, "plus software records")])]
 FIX = {}
+
+
+def report(log, carried):
+    """Events shown. The walk starts only when the failure itself has been detected and the report has arrived."""
+    return len(walk(log, "end", carried)[0]) if log["end"][3] & carried else 0
+
+
 for nm_, lg, sets in SETS:
     for car, lab in sets:
         o_, l_, g_, r_, _ = walk(lg, "end", car)
@@ -992,50 +1027,47 @@ for nm_, lg, sets in SETS:
 for nm_, lab, want in (("Apollo 13", "plus replica tests", "spec drop fans"), ("CRS-7", "plus records and batch tests", "choice accel"),
                        ("Ariane 501", "plus software records", "reuse unprot notest traj")):
     case("PRE-V15", f"{nm_} with every source: origins found ({want.replace(' ', ', ')})", int(set(FIX[nm_, lab][2]) == set(want.split())), 1, 0, "", "abs", "bookkeeping")
-case("PRE-V15", "component and time known with no instruments at all", FIX["Apollo 13", "no telemetry, no records"][0], 1, 0, "", "abs", "bookkeeping")
+case("PRE-V15", "events shown when the crew reports the failure and nothing else is known", FIX["Apollo 13", "no telemetry, no records"][0], 1, 0, "", "abs", "bookkeeping")
+case("PRE-V15", "events shown while no instrument or person has detected the failure", report(A13, FLT - {"detected"}), 0, 0, "", "abs", "bookkeeping")
 
 # ==================================================================== PRE-M12 last good moment
 head("PRE-V16  The last good moment, searched with copies of the test flight")
-TH, QESC, REACT = 0.70, 30e3, 1.0                      # throttle setting, highest q for the escape system, its lead time: chosen
+QESC, REACT, STOP, HCH = 30e3, 1.0, 0.3, 3000.0         # highest q for the escape system, its lead time, engine stop time, lowest apogee for the parachute: chosen
 ZERO = np.zeros((NPAR, 1)); MD = VEH["F"] / (G0 * VEH["I"])
 
 
-def step(h, v, m, dt, thr):
-    """One Runge-Kutta step under power at a throttle setting. dt may differ between copies."""
-    ac = forces(ZERO, VEH["F"] * thr, VEH); dm = MD * thr * dt
+def step(h, v, m, dt):
+    """One Runge-Kutta step under power at full thrust. dt may differ between copies."""
+    ac = forces(ZERO, VEH["F"], VEH); dm = MD * dt
     a1, q1 = ac(h, v, m, True, 0); a2, _ = ac(h + dt / 2 * v, v + dt / 2 * a1, m - dm / 2, True, 0)
     a3, _ = ac(h + dt / 2 * (v + dt / 2 * a1), v + dt / 2 * a2, m - dm / 2, True, 0); a4, _ = ac(h + dt * (v + dt / 2 * a2), v + dt * a3, m - dm, True, 0)
     return h + dt * v + dt * dt / 6 * (a1 + a2 + a3), v + dt / 6 * (a1 + 2 * a2 + 2 * a3 + a4), m - dm, q1
 
 
-MEND = VEH["dry"] + 0.004 * VEH["prop"]
 SNAP, QREC = [(np.zeros(1), np.zeros(1), np.full(1, VEH["dry"] + VEH["prop"]))], []
 for n in range(int(88 / 0.1)):                          # the true flight, recorded every 0.1 s, snapshot every 10 s
     h, v, m = SNAP[-1] if n % 100 == 0 else (h, v, m)
-    h, v, m, q_ = step(h, v, m, np.full(1, 0.1), 1.0); QREC.append(float(q_[0]))
+    h, v, m, q_ = step(h, v, m, np.full(1, 0.1)); QREC.append(float(q_[0]))
     if (n + 1) % 100 == 0:
         SNAP.append((h, v, m))
 SNAP = np.array(SNAP)[..., 0]; QREC = np.array(QREC)
 
 
 def saved(ts, act, t_lim):
-    """Fly copies from the last snapshot before ts, act at ts, and see whether the loss is avoided. The engine uses up its
-    hidden limit at t_lim at rated power. Use grows with the eighth power of chamber pressure (PRP-M11)."""
+    """Fly copies from the last snapshot before ts, act at ts, and see whether the loss is avoided. The engine reaches its
+    hidden limit at t_lim. A shutdown saves the vehicle if it still coasts high enough for its parachute."""
     ts = np.atleast_1d(np.asarray(ts, float)); i = np.minimum((ts // 10).astype(int), len(SNAP) - 1)
     h, v, m = SNAP[i, 0], SNAP[i, 1], SNAP[i, 2]; t_ = i * 10.0
     while (t_ < ts).any():
-        dt = np.minimum(0.5, ts - t_); h, v, m, _ = step(h, v, m, dt, 1.0); t_ = t_ + dt
+        dt = np.minimum(0.5, ts - t_); h, v, m, _ = step(h, v, m, dt); t_ = t_ + dt
     if act == "escape":
-        return (step(h, v, m, np.zeros_like(h), 1.0)[3] < QESC) & (ts < t_lim - REACT)
-    use_ = ts.copy(); ok = ts < t_lim
-    while (m > MEND + 1e-9).any() and ok.any():
-        dt = np.minimum(0.5, np.maximum(m - MEND, 0) / (MD * TH)); h, v, m, _ = step(h, v, m, dt, TH)
-        use_ = use_ + dt * TH ** 8; ok &= use_ < t_lim
-    return ok
+        return (step(h, v, m, np.zeros_like(h))[3] < QESC) & (ts < t_lim - REACT)
+    return (coast(forces(ZERO, VEH["F"], VEH), h, v, m, NCO) >= HCH) & (ts < t_lim - STOP)
 
 
 def last_good(t_fail, marks, acts, eps=0.05):
-    """Scan the marks from late to early, then bisect inside the first interval that still holds a saving action."""
+    """Scan the marks from late to early, then bisect inside the first interval that still holds a saving action.
+    If none does, the answer is the Commit that started the flight, at time 0."""
     runs = 0
 
     def s_(t_):
@@ -1056,23 +1088,22 @@ def last_good(t_fail, marks, acts, eps=0.05):
                     mid = 0.5 * (a_ + b_)
                     a_, b_ = (mid, b_) if s_(mid) else (a_, mid)
                 return a_, runs
-    return None, runs
+    return 0.0, runs
 
 
 zone = np.flatnonzero(QREC > QESC) * 0.1
 show("escape system blocked by dynamic pressure from, to, s", zone[0], zone[-1] + 0.1)
 marks = (10.0, float(zone[0]), float(zone[-1] + 0.1), 60.0, 80.0); worst = 0
-for t_lim, acts in ((70.0, ["throttle"]), (70.0, ["escape"]), (45.0, ["escape"]), (45.0, ["throttle", "escape"])):
+for t_lim, acts in ((70.0, ["shutdown"]), (70.0, ["escape"]), (45.0, ["escape"]), (45.0, ["shutdown", "escape"]), (15.0, ["shutdown"])):
     grid = np.arange(0, t_lim, 0.01); good = np.any([saved(grid, a_, t_lim) for a_ in acts], 0)
     ts, nr = last_good(t_lim, marks, acts); worst = max(worst, nr)
-    case("PRE-V16", f"engine fails at {t_lim:g} s, {' or '.join(acts)}, {nr} runs, against every 0.01 s", ts, float(grid[np.flatnonzero(good)[-1]]), 0.1, "s", "abs")
+    case("PRE-V16", f"engine fails at {t_lim:g} s, {' or '.join(acts)}, {nr} runs, against every 0.01 s", ts, float(grid[good].max(initial=0.0)), 0.1, "s", "abs")
 a_, b_ = 0.0, 70.0
 while b_ - a_ > 0.05:
     mid = 0.5 * (a_ + b_)
     a_, b_ = (mid, b_) if saved(mid, "escape", 70.0)[0] else (a_, mid)
 show("plain bisection for the failure at 70 s with escape only gives, s", a_)
-ts, nr = last_good(5.0, marks, ["throttle"])
-show("engine fails at 5 s, throttle only: no moment in flight, runs; most runs in any case", ts, nr, worst)
+show("most runs in any case", worst)
 
 head("PRE-V17  Cost")
 OPS = 10e6                                    # operations per simulated second of powered flight, budget
@@ -1081,7 +1112,11 @@ for lab, sec in (("suborbital flight, 15 min", 900), ("ascent to orbit, 9 min", 
     show(f"{lab}: core-seconds per run at 1e9 op/s; 48 runs; 128 runs; 31 runs", one, 48 * one, 128 * one, 31 * one)
 show("sensitivities, 200 channels x 200 samples x 36 inputs: MB as 32-bit, million operations per redraw", 200 * 200 * 36 * 4 / 1e6, 200 * 200 * (2 * 24 + 24) / 1e6)
 show("stored runs, 48 rows: MB as 32-bit; operations per in-flight reading; per channel sample redrawn", 48 * 200 * 200 * 4 / 1e6, 6 * 49**2 + 48 * 20, 2 * 49**2 + 4 * 49)
-show("whole-trace factors, 20,000 draws x 48 rows x 60 channels x 64 samples, billion operations", 2 * 20000 * 48 * 60 * 64 / 1e9)
+show("factor of the drawn band, 20,000 draws x 48 rows x 200 channels x 200 samples, billion operations", 2 * 20000 * 48 * 200 * 200 / 1e9)
+NR, NM = 30, 60                               # readings and fault modes of FLR-M13
+show("one round of fault scores, 60 faults x 30 readings, million operations: joint spread, its factor, solves, products, five sizes",
+     (48 * NR * (NR + 1) + NR**3 / 3 + (NM + 1) * NR**2 + NM * 4 * NR + NM * 5 * 4) / 1e6)
+show("lunar transfer, 26 chosen runs of ORB-M12's 4 million operations, million", 26 * 4)
 show("belief: 96 values and covariance in double precision, kB; operations per reading", (96 * 96 + 96) * 8 / 1e3, 3 * 96 * 96)
 
 # ==================================================================== PRE-V18 widths against flight
@@ -1128,6 +1163,10 @@ for size in (1.0, 0.5, 0.25):
     for lab, Si in (("joint spread", FULL), ("each sensor on its own", DIAG)):
         sc = score_faults(r_, Si); lst = sc >= sc.max(1)[:, None] - 2          # listed: within 2 of the best
         hit[size, lab] = (float(lst[np.arange(NT), who + 1].mean()), float(lst.sum(1).mean()))
+        if size == 1 and lab == "joint spread":
+            first = sc[:, 1:].argmax(1) == who; twin = np.isin(who, (0, 3))
+            show("right fault ranked first: thrust loss or extra drag, which pull alike; the other four", f"{100*first[twin].mean():.1f}%", f"{100*first[~twin].mean():.1f}%")
+            case("PRE-V21", "right fault ranked first, six readings, full-size faults", first.mean(), 1, 0.05, "", "abs", "calibration")
     show(f"six faults at size {size:g}: right one listed as consistent, faults listed, joint spread; the same, each sensor on its own",
          *(x_ for l_ in ("joint spread", "each sensor on its own") for x_ in (f"{100*hit[size, l_][0]:.1f}%", hit[size, l_][1])))
 sc = score_faults(rg.standard_normal((NT, 6)) @ L6.T, FULL)
@@ -1139,19 +1178,23 @@ NS_ = 20000; rg = np.random.default_rng(22)
 S0_, sS, r0, sR = 100.0, 1.0, 2.0, 0.2                 # stock and its spread, use per day and its spread, chosen
 tS, tR = S0_ + sS * rg.standard_normal(NS_), r0 + sR * rg.standard_normal(NS_)
 m2, P2_ = np.tile([S0_, r0], (NS_, 1)), np.diag([sS**2, sR**2])
+F2 = math.sqrt(stats.chi2.ppf(0.99, 2))                # two unknowns: the whole line stays inside on 99% of cases or more
 for day in (0, 10):
     if day:
         Fm = np.array([[1, -day], [0, 1.0]]); m2, P2_ = m2 @ Fm.T, Fm @ P2_ @ Fm.T; tS = tS - tR * day
         m2, P2_ = update(m2, P2_, np.array([[1.0, 0.0]]), (tS + rg.standard_normal(NS_))[:, None], np.array([[1.0]]))
     var_ = lambda t_: P2_[0, 0] - 2 * t_ * P2_[0, 1] + t_ * t_ * P2_[1, 1]
     lims = []
-    for sgn in (-1, 1):                                # the band's edge reaches zero: bisect for the time
-        lo, hi = np.zeros(NS_), np.full(NS_, 400.0)
-        for _ in range(50):
-            mid = 0.5 * (lo + hi); up = m2[:, 0] - m2[:, 1] * mid + sgn * Z90 * np.sqrt(var_(mid)) > 0
-            lo, hi = np.where(up, mid, lo), np.where(up, hi, mid)
-        lims.append(lo)
+    for fac in (Z90, F2):
+        for sgn in (-1, 1):                            # the band's edge reaches zero: bisect for the time
+            lo, hi = np.zeros(NS_), np.full(NS_, 400.0)
+            for _ in range(50):
+                mid = 0.5 * (lo + hi); up = m2[:, 0] - m2[:, 1] * mid + sgn * fac * np.sqrt(var_(mid)) > 0
+                lo, hi = np.where(up, mid, lo), np.where(up, hi, mid)
+            lims.append(lo)
     tE = tS / tR
+    show(f"the same with the drawn band ({F2:.2f} sigma), from day {day}; share that runs out inside", float(lims[2].mean()), float(lims[3].mean()),
+         f"{100*((tE >= lims[2]) & (tE <= lims[3])).mean():.1f}%")
     show(f"window for running out, days from day {day}, mean of early and late end", float(lims[0].mean()), float(lims[1].mean()))
     case("PRE-V22", f"stock runs out inside its window, seen from day {day}", ((tE >= lims[0]) & (tE <= lims[1])).mean(), 0.90, 0.01, "", "abs", "calibration")
 

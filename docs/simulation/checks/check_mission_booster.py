@@ -2,23 +2,24 @@
 
 Flies three Falcon 9 launches with return to launch site (SAOCOM 1A, CRS-11, CRS-12) from liftoff
 to touchdown as a point mass over a rotating, oblate Earth, and compares them with speed and altitude
-read from the launch webcasts. For every case the script prints: identifier, computed value,
-published value, error, tolerance, PASS or MISS.
+read from the launch webcasts. For every case the script prints: identifier, outcome, computed value,
+published value, error, tolerance. The outcome is PASS or MISS for a checked case. FIT marks a comparison
+in which an input or a tolerance was chosen after seeing the answer. It is never counted as a pass.
 
 What is an input and what is a result:
   published   thrust, specific impulse and masses (see the document for how reliable each one is)
   COMMAND     what the flight computer chose, read from the webcast: throttle steps, pitch-over angle,
               burn start times, apogee aimed for, entry-burn start altitude and end speed
-  FIT         five vehicle numbers set on CRS-11 alone: drag scale, plume shielding, entry-burn throttle,
-              and the thrust of the older CRS-11 and CRS-12 boosters (from T+5 to 46 s of each)
-  result      everything else. SAOCOM 1A and CRS-12 were not used to set the descent numbers.
-Lines marked COMMAND or FIT are never counted as cases. "Published" flight values are readings of the webcast.
-The drag and ignition tables for six flights were reduced from the same 30 Hz files by the same fits.
+  FIT         set on CRS-11 alone: drag scale, plume shielding, entry-burn throttle.
+              Read from the first 46 s of each flight: the thrust of its booster
+  result      everything else. The shape of the drag table averages six flights, SAOCOM 1A and CRS-12 among them,
+              so each descent is flown again with drag above Mach 1 from CRS-11 alone (held out), and has to pass both times.
+"Published" flight values are readings of the webcast.
 
 Webcast data: github.com/shahar603/Telemetry-Data (30 readings a second), reduced here to one point
 every 2 s by a quadratic fit over 1.6 s in speed and 3 s in altitude.
 
-Python standard library, numpy and scipy only. Runs in under a minute.
+Python standard library, numpy and scipy only. Runs in about a minute.
 """
 import math
 import time
@@ -28,6 +29,7 @@ from scipy.optimize import brentq, least_squares
 
 START = time.time()
 G0, GM, RE, J2, FL = 9.80665, 398600.435507e9, 6378136.6, 1082.63e-6, 1 / 298.257     # reference/constants.md
+RJ = 6378136.3                                                                          # reference radius of J2
 W = 2 * math.pi / (0.99726968 * 86400)
 A1 = math.pi * 3.66 ** 2 / 4                                                            # booster cross-section, m2
 R = []
@@ -37,12 +39,14 @@ def head(s):
     print(f"\n=== {s}  [{time.time() - START:.1f} s]")
 
 
-def case(cid, what, got, ref, tol, unit="", rel=True, note=""):
+def case(cid, what, got, ref, tol, unit="", rel=True, kind="checked", held=None):
+    """held: the same quantity from the held-out run, which has to pass as well"""
     err = (got - ref) / abs(ref) if rel else got - ref
-    ok = abs(err) <= tol
-    R.append((cid, ok))
+    ok = abs(err) <= tol and (held is None or abs(held / ref - 1) <= tol)
+    R.append((cid, kind, ok))
     e, t = (f"{100 * err:+.2f}%", f"{100 * tol:g}%") if rel else (f"{err:+.4g} {unit}", f"{tol:g} {unit}")
-    print(f"{cid:8s}{'PASS' if ok else 'MISS'}  {what}: computed {got:.5g} {unit}, published {ref:.5g} {unit}, error {e}, tolerance {t} {note}")
+    out = 'FIT ' if kind == 'fit' else ('PASS' if ok else 'MISS')
+    print(f"{cid:8s}{out}  {what}: computed {got:.5g} {unit}, published {ref:.5g} {unit}, error {e}, tolerance {t}" + (' (outside)' if kind == 'fit' and not ok else '') + (f"; held out {held:.5g}, {100 * (held / ref - 1):+.2f}%" if held is not None else ''))
 
 
 def info(s):
@@ -122,7 +126,7 @@ def th(m, t):
 # start, peak dynamic pressure and its time, peak drag deceleration, landing burn on with altitude and speed, touchdown.
 # Dynamic pressure uses the US Standard Atmosphere 1976, so weather on the day is not in it.
 OBS = {
-    'SAOCOM 1A': dict(vmeco=1638., cut=196.5, tap=232.0, Vap=301.1, te0=360.7, Ve0=1252., te1=385.8, q=45.0, tq=420.2, a=27.4, tl=436.5, hl=4.88, Vl=310.6, td=470.0),
+    'SAOCOM 1A': dict(vmeco=1638., cut=199.3, tap=232.0, Vap=301.1, te0=360.7, Ve0=1252., te1=385.8, q=45.0, tq=420.2, a=27.4, tl=436.5, hl=4.88, Vl=310.6, td=470.0),
     'CRS-11': dict(vmeco=1684., cut=211.0, tap=248.4, Vap=475.3, te0=371.2, Ve0=1258., te1=383.1, q=67.8, tq=409.4, a=44.2, tl=429.6, hl=4.57, Vl=316.5, td=462.5),
     'CRS-12': dict(vmeco=1655.5, cut=212.5, tap=249.6, Vap=460.6, te0=369.6, Ve0=1227., te1=383.5, q=60.0, tq=413.8, a=38.6, tl=433.2, hl=4.59, Vl=316.9, td=465.8)}
 # Drag deceleration over dynamic pressure, 1e-4 m2/kg, on six flights
@@ -134,8 +138,16 @@ IGN6 = {'CRS-11': (4.57, 316.5), 'CRS-12': (4.59, 316.9), 'SAOCOM 1A': (4.88, 31
 
 # ------------------------------------------------------------------ published vehicle data
 VEH = dict(Tv=914e3, Ae=(914e3 - 845e3) / 101325.0, Isp=311.0,      # per engine, vacuum; 845 kN at sea level
-           mp1=410.9e3, md1=22.2e3, ms2=111.5e3, thr_min=108.3 / 190.0)
-T2, I2, MD2, MP2, FAIR = 981e3, 348.0, 4000.0, 107.5e3, 1900.0
+           mp1=410.9e3, md1=22.2e3, ms2=111.5e3)
+
+
+def flow(p):
+    """share of full propellant flow at which sea-level thrust is the share p of 845 kN; vacuum thrust follows the flow"""
+    return (p * 845e3 + 101325.0 * VEH['Ae']) / VEH['Tv']
+
+
+VEH['thr_min'] = flow(108.3 / 190.0)                                  # lowest throttle, 108,300 of 190,000 lbf at sea level
+T2, I2, MD2, MP2, FAIR = 981e3, 348.0, 4000.0, 107.5e3, 1700.0
 
 
 # ------------------------------------------------------------------ atmosphere: AER-M1 (US 1976) as a 50 m table
@@ -181,7 +193,7 @@ def deriv(s, Fv, md, Ae, mode, d, cda):
     h, r = alt(x, y, z)
     k = -GM / (r * r * r)
     zz = z * z / (r * r)
-    j = 1.5 * J2 * (RE / r) ** 2
+    j = 1.5 * J2 * (RJ / r) ** 2
     p, rho, c = atm(h)
     ru, rv = u + W * y, v - W * x
     V = math.sqrt(ru * ru + rv * rv + w * w) + 1e-9
@@ -249,12 +261,24 @@ CDA = (8.0, 9.0, 12.8, 13.6, 16.2, 18.7, 20.5, 21.2, 21.7, 20.0, 19.5)      # sh
 
 def cd_desc(v):
     """engines first with fins out; the plume removes drag in proportion to thrust coefficient CT = F/(q A1)"""
-    kd, ct0 = v['kd'], v['ct0']
+    kd, ct0, (X, Y), full = v['kd'], v['ct0'], v.get('tab', (MD, CDA)), v.get('full')
 
     def f(M, F, q):
-        a = kd * lin(MD, CDA, M)
-        return a * max(0.0, 1 - F / (q * A1) / ct0) if F > 0 else a
+        a = kd * lin(X, Y, M)
+        if F <= 0:
+            return a
+        c = F / (q * A1)
+        k = max(0.0, 1 - c / ct0)
+        if full and M > 1:                                              # AER-M11 in full: its table above Mach 1.5, blended from Mach 1
+            lam = (0.48 - 0.3) / 0.5 if F > 1.2e6 else 0.0              # three engines or the center one
+            hi = (1 - lam) * lin(CTX, KCEN, c) + lam * lin(CTX, KEDGE, c)
+            u = min(1.0, (M - 1) / 0.5)
+            k = (1 - u) * k + u * hi
+        return a * k
     return f
+
+
+CTX, KCEN, KEDGE = (0, .25, .5, 1, 1.5, 2, 3), (1, .5, .3, .15, .1, .1, .1), (1, 1, .9, .7, .35, .1, 0)
 
 
 NODRAG = lambda M, F, q: 0.0
@@ -357,8 +381,16 @@ def recover(v, f, t, s, dt, x, log=None, land=True, entry=True):
     hi = len(P) - 1
     if land:                                                            # ignition: the last moment at which the predicted burn still stops in time
         js = max(1, int(3.0 / dt))
+        hf, vf = v['hf'], 0.0
+        if hf:                                                          # gate speed from the planned landing mass, by two passes
+            i0, m5 = hi, P[hi][1][6] - 6e3
+            for _ in range(2):
+                vf, i0 = gate(v, f, m5), hi - js
+                while i0 > 0 and burn(v, f, P[i0][1], v['f_l'], vf=vf, hf=hf)[0] <= 0:
+                    i0 -= js
+                m5 = burn(v, f, P[max(i0, 0)][1], v['f_l'], vf=vf, hf=hf)[2] - 1.0e3      # about 1 t from the gate to the ground
         lo = hi - js
-        stop = lambda i: burn(v, f, P[i][1], v['f_l'])[0]
+        stop = lambda i: burn(v, f, P[i][1], v['f_l'], vf=vf, hf=hf)[0]
         while lo > 0 and stop(lo) <= 0:
             hi, lo = lo, max(0, lo - js)
         while hi - lo > 1:
@@ -382,8 +414,8 @@ def recover(v, f, t, s, dt, x, log=None, land=True, entry=True):
     if not land:
         return ev, s
     h, V, hd = rel(s)
-    ev['tl'], ev['hl'], ev['Vl'], ev['m4'], ev['ign'] = t, h / 1e3, V, s[6], (t, s)
-    t, s, ws = land_closed(v, f, t, s, dt, log)
+    ev['tl'], ev['hl'], ev['Vl'], ev['m4'], ev['ign'], ev['vf'] = t, h / 1e3, V, s[6], (t, s), vf
+    t, s, ws = land_closed(v, f, t, s, dt, log, vf=vf)
     ev['td'], ev['Vtd'], ev['m5'], ev['w'] = t, rel(s)[1], s[6], (min(ws[len(ws) // 8:]), max(ws))
     g = site(*f['lz'], t)
     e, n, _ = enu(*g)
@@ -394,26 +426,34 @@ def recover(v, f, t, s, dt, x, log=None, land=True, entry=True):
 RAMP = lambda tau: min(1.0, max(0.0, (tau - 0.3) / 0.9))                 # start transient, close to PRP-M7's gas generator
 
 
-def burn(v, f, s, w0, ne=1, dt=0.25, tstart=0.0):
-    """fixed throttle against the velocity; returns altitude where the fall stops, or the speed at the ground"""
-    T1, A, cda, tau = v['Tv'] * f['k'] * ne, v['Ae'] * ne, cd_desc(v), -tstart
+def gate(v, f, m):
+    """GNC-M11: speed at the gate height hf, for a planned landing mass m"""
+    a = max(1.0, 1.3 * ((v['thr_min'] * v['Tv'] * f['k'] - 101325.0 * v['Ae']) / m - 9.8))
+    return math.sqrt(1 + 2 * v['hf'] * a)
+
+
+def burn(v, f, s, w0, ne=1, dt=0.25, vf=0.0, hf=0.0):
+    """fixed throttle against the velocity; returns height above hf where the speed has fallen to vf (0: where the fall stops), or the speed at the ground"""
+    T1, A, cda, tau, old = v['Tv'] * f['k'] * ne, v['Ae'] * ne, cd_desc(v), 0.0, None
     while True:
         h, V, hd = rel(s)
+        if vf and V <= vf:
+            return (old[0] + (h - old[0]) * (old[1] - vf) / (old[1] - V) if old else h) - hf, 0.0, s[6]
         if hd > -1.0:
-            return h, 0.0
+            return h - hf, 0.0, s[6]
         if h < 0 and dt < 0.05:
-            return 0.0, V
+            return 0.0, V, s[6]
         if h < -3000:
-            return h, V
-        w = w0 * RAMP(tau)
+            return h, V, s[6]
+        old, w = (h, V), w0 * RAMP(tau)
         s = step(s, dt, w * T1, w * T1 / (v['Isp'] * G0), A, -1, None, cda)
         tau += dt
 
 
-def land_closed(v, f, t, s, dt, log=None, late=0.0, wmax=1.0, wmin=None):
-    """constant-deceleration law of GNC-M11's backup, with drag subtracted; throttle limited to what the engine allows"""
-    T1, A, cda, t0, ws = v['Tv'] * f['k'], v['Ae'], cd_desc(v), t + late, []
-    wmin = v['thr_min'] if wmin is None else wmin
+def land_closed(v, f, t, s, dt, log=None, vf=0.0):
+    """GNC-M11's backup law: constant deceleration with drag subtracted, down to speed vf at the gate height, then its final phase to 1 m/s
+    at the ground. With no gate (hf = 0) the constant deceleration goes on to the ground. The throttle stays within what the engine allows."""
+    T1, A, cda, t0, ws, hf, last = v['Tv'] * f['k'], v['Ae'], cd_desc(v), t, [], v['hf'], False
     while True:
         h, V, hd = rel(s)
         if h <= 0.0 or hd > -0.3:
@@ -421,9 +461,15 @@ def land_closed(v, f, t, s, dt, log=None, late=0.0, wmax=1.0, wmin=None):
         sg = max(-hd / V, .2)
         p, rho, c = atm(h)
         q = .5 * rho * V * V
-        need = V * V * sg / (2 * h) + 9.8 * sg
-        w = v['f_l'] if t - t0 < 1.5 else (need * s[6] + p * A - q * cda(V / c, max(v['f_l'] * T1 - p * A, 1.0), q)) / T1
-        w = min(wmax, max(wmin, w)) * RAMP(t - t0)
+        last = last or (hf > 0 and (h <= hf or V <= vf))
+        if last:
+            w = ((9.8 + (V * V - 1) / (2 * max(h, .3))) * s[6] + p * A) / T1
+        elif t - t0 < 1.5:
+            w = v['f_l']
+        else:
+            need = (V * V - vf * vf) * sg / (2 * (max(h - hf, 1.0) if hf else h)) + 9.8 * sg
+            w = (need * s[6] + p * A - q * cda(V / c, max(v['f_l'] * T1 - p * A, 1.0), q)) / T1
+        w = min(1.0, max(v['thr_min'], w)) * RAMP(t - t0)
         ws.append(w)
         if log is not None:
             log.append((t, V, h, hd, s[6], w * T1, *s[:6]))
@@ -455,12 +501,12 @@ def aim(v, f, t, s, dt=.25, x=None):
 # ------------------------------------------------------------------ the three flights. Times, altitudes and speeds here are COMMANDS.
 FLT = {
     'SAOCOM 1A': dict(pad=(34.632, -120.611), lz=(34.633, -120.6155), az=192.4, pay=3050. + FAIR, wide=1.5, meco=141.2, edges=(50.5, 79., 110., 139.8),
-                      tb=157.7, one=(4.5, 2.5), hap=134.1e3, he=56.0e3, ve=587., e1=3.6),
-    'CRS-11': dict(pad=(28.6082, -80.6041), lz=(28.4857, -80.5449), az=43.0, pay=9.4e3, wide=1.0, meco=144.2, edges=(49.5, 73.5, 109., 142.5),
+                      tb=157.7, one=(4.5, 4.5), hap=134.1e3, he=56.0e3, ve=587., e1=3.6),
+    'CRS-11': dict(pad=(28.6082, -80.6041), lz=(28.4857, -80.5449), az=43.0, pay=8.2e3, wide=1.0, meco=144.2, edges=(49.5, 73.5, 109., 142.5),
                    tb=162.0, one=(5.0, 5.0), hap=120.0e3, he=48.4e3, ve=953., e1=3.4),
-    'CRS-12': dict(pad=(28.6082, -80.6041), lz=(28.4857, -80.5449), az=43.0, pay=10.0e3, wide=1.0, meco=146.5, edges=(49.2, 88.6, 144.5),
+    'CRS-12': dict(pad=(28.6082, -80.6041), lz=(28.4857, -80.5449), az=43.0, pay=8.4e3, wide=1.0, meco=146.5, edges=(49.2, 88.6, 144.5),
                    tb=164.5, one=(4.2, 4.0), hap=118.3e3, he=50.3e3, ve=863., e1=3.4)}
-V0 = dict(VEH, kd=1.25, ct0=6.0, thr_e=0.75, f_l=0.85)                   # the first three are FIT on CRS-11; 0.85 is GNC-M11's value
+V0 = dict(VEH, kd=1.25, ct0=6.0, thr_e=0.75, f_l=0.85, hf=100.0)         # the first three are FIT on CRS-11; 0.85 and the 100 m gate are GNC-M11's
 
 
 def fly_table(v, f, dt=.25):
@@ -515,10 +561,10 @@ for m in ('CRS-11', 'CRS-12'):
     t, s = ascent(V0, g, .05, log)
     a = np.array(log)
     case('MBR-V2', f'{m} speed at engine cutoff, full thrust after the throttle-down', rel(s)[1], OBS[m]['vmeco'], .01, 'm/s')
-    case('MBR-V2', f'{m} altitude at T+100 s', np.interp(100, a[:, 0], a[:, 2]) / 1e3, th(m, 100) / 1e3, .02, 'km')
+    case('MBR-V2', f'{m} altitude at T+100 s', np.interp(100, a[:, 0], a[:, 2]) / 1e3, th(m, 100) / 1e3, .02, 'km', kind='fit')
     q = [.5 * atm(h)[1] * V * V for V, h in a[:, 1:3]]
     qw = max(.5 * atm(th(m, t))[1] * tv(m, t) ** 2 for t in np.arange(44, 100, 2.0))
-    case('MBR-V3', f'{m} maximum dynamic pressure in ascent', max(q) / 1e3, qw / 1e3, .10, 'kPa')
+    case('MBR-V3', f'{m} maximum dynamic pressure in ascent', max(q) / 1e3, qw / 1e3, .10, 'kPa', kind='fit')
 for m, f in FLT.items():
     for _ in range(4):
         f['prog'] = read_levels(m, f, f['edges'])
@@ -528,14 +574,19 @@ for m, f in FLT.items():
 # ------------------------------------------------------------------ 2. recovery
 head("2. Recovery of the booster")
 info("FIT on CRS-11: drag scale 1.25 (peak dynamic pressure), shielding limit CT 6 (landing-burn altitude), entry-burn throttle 75% (burn time)")
-RES = {}
-for m, f in FLT.items():
+RES, HELD = {}, {}
+for m in ('CRS-11', 'SAOCOM 1A', 'CRS-12'):
+    f = FLT[m]
     t, s = ascent(V0, f, .05)
     b = (*s[:6], s[6] - V0['ms2'] - f['pay'])
     x = aim(V0, f, t, b)
     log = []
     ev, sf = recover(V0, f, t, b, .01, x, log)
     RES[m] = (t, b, x, ev, np.array(log))
+    if m == 'CRS-11':                                                   # drag table above Mach 1 from CRS-11 alone: its measured area over mass times its mass
+        own = ev['m3'] * 1e-4 / V0['kd']
+        TAB = ((0.0, .6, .95) + MACH6[::-1] + (3.0, 4.0), CDA[:3] + tuple(own * q for q in DRAG6[m][::-1]) + CDA[-2:])
+    HELD[m] = hv = recover(dict(V0, tab=TAB), f, t, b, .01, x)[0]
     o = OBS[m]
     c = 'MBR-V4' if m == 'SAOCOM 1A' else ('MBR-V5' if m == 'CRS-12' else None)
     info(f"cutoff speed with the throttle read all the way: computed {rel(b)[1]:.0f} m/s, webcast {o['vmeco']:.0f} m/s, {100 * (rel(b)[1] / o['vmeco'] - 1):+.1f}%; altitude {rel(b)[0] / 1e3:.1f} km, webcast {th(m, f['meco']) / 1e3:.1f} km (set 3 s earlier by the pitch-over angle)")
@@ -548,8 +599,10 @@ for m, f in FLT.items():
             ('altitude at landing burn start', ev['hl'], o['hl'], .10, 'km'), ('speed at landing burn start', ev['Vl'], o['Vl'], .01, 'm/s'),
             ('landing burn duration', ev['td'] - ev['tl'], o['td'] - o['tl'], .10, 's'), ('touchdown', ev['td'], o['td'], .02, 's')]
     for w, got, ref, tol, un in rows:
-        if c:
-            case(c, f'{m} {w}', got, ref, tol, un)
+        if c:                                                           # 10% on altitude is our own limit; the gate was chosen after the webcasts were read
+            hold = {'peak dynamic pressure in descent': hv['q'], 'peak drag deceleration': hv['a'], 'landing burn start': hv['tl'], 'altitude at landing burn start': hv['hl'],
+                    'speed at landing burn start': hv['Vl'], 'landing burn duration': hv['td'] - hv['tl'], 'touchdown': hv['td']}.get(w)
+            case(c, f'{m} {w}', got, ref, tol, un, kind='fit' if w in ('altitude at landing burn start', 'landing burn duration') else 'checked', held=hold)
         else:
             info(f"    {w}: computed {got:.5g} {un}, webcast {ref:.5g} {un}, {100 * (got / ref - 1):+.1f}%")
     ts = np.arange(152, 418, 2.0)
@@ -558,107 +611,109 @@ for m, f in FLT.items():
     dh = np.interp(ts, L[:, 0], L[:, 2]) - [th(m, t) for t in ts]
     info(f"    T+152 to T+416 s: speed error {np.sqrt((dv ** 2).mean()):.0f} m/s rms, altitude error {np.sqrt((dh ** 2).mean()) / 1e3:.2f} km rms")
 
+NOG = {}                                                                   # the same recoveries with no gate: constant deceleration to the ground
+for m, f in FLT.items():
+    NOG[m] = e = recover(dict(V0, hf=0.0), f, RES[m][0], RES[m][1], .01, RES[m][2], log := [])[0]
+    e['log'], o = np.array(log), OBS[m]
+    info(f"{m} with no gate: landing burn starts at {e['tl']:.1f} s ({100 * (e['tl'] / o['tl'] - 1):+.1f}%), {e['hl']:.2f} km ({100 * (e['hl'] / o['hl'] - 1):+.1f}%), {e['Vl']:.1f} m/s ({100 * (e['Vl'] / o['Vl'] - 1):+.1f}%), "
+         f"lasts {e['td'] - e['tl']:.1f} s ({100 * ((e['td'] - e['tl']) / (o['td'] - o['tl']) - 1):+.1f}%), touchdown {e['td']:.1f} s ({100 * (e['td'] / o['td'] - 1):+.1f}%), uses {(e['m4'] - e['m5']) / 1e3:.2f} t against {(RES[m][3]['m4'] - RES[m][3]['m5']) / 1e3:.2f} t")
 V50 = {'SAOCOM 1A': 463.4, 'CRS-11': 455.2, 'CRS-12': 458.4}                # webcast time at 50 m/s, from the 30 Hz data
 for m in FLT:
-    L, e, o = RES[m][4], RES[m][3], OBS[m]
-    z = L[L[:, 0] > e['tl'] + 2]
-    t50 = float(np.interp(-50.0, -z[:, 1], z[:, 0]))
-    info(f"{m} landing burn down to 50 m/s: computed {t50 - e['tl']:.1f} s, webcast {V50[m] - o['tl']:.1f} s; from 50 m/s to touchdown: computed {e['td'] - t50:.1f} s, webcast {o['td'] - V50[m]:.1f} s")
-head("3. Checks that do not depend on the fit")
+    o = OBS[m]
+    for w, L, e in (('100 m gate', RES[m][4], RES[m][3]), ('no gate', NOG[m]['log'], NOG[m])):
+        z = L[L[:, 0] > e['tl'] + 2]
+        t50 = float(np.interp(-50.0, -z[:, 1], z[:, 0]))
+        info(f"{m}, {w}: from 50 m/s to touchdown computed {e['td'] - t50:.1f} s, webcast {o['td'] - V50[m]:.1f} s" + (f"; gate speed {e['vf']:.1f} m/s" if e['vf'] else ""))
+PLAN = {'SAOCOM 1A': (140, 156, 357, 466), 'CRS-11': (142, 158, 370, 447)}   # press kits: engine cutoff, boostback, entry burn, landing
+for m, p in PLAN.items():
+    seen = (FLT[m]['meco'], FLT[m]['tb'], OBS[m]['te0'], OBS[m]['td'])
+    info(f"{m} press-kit times against webcast readings: " + ", ".join(f"{a} / {b:.1f}" for a, b in zip(p, seen)) + " s")
+
+# ------------------------------------------------------------------ 3. independence, mass, steps
+head("3. Checks on the method")
 ref = np.array(DRAG6['CRS-11'])
-for m, a in DRAG6.items():
+for m, a in DRAG6.items():                                                  # webcast against webcast: scatter of the input, not a case
     if m != 'CRS-11':
         r = np.array([q / p for q, p in zip(a, ref) if q])
-        case('MBR-V6', f'{m} drag area over mass, mean ratio to CRS-11 from Mach 2.7 to 1', r.mean(), 1.0, .10, note=f'(worst point {100 * max(abs(r - 1)):.0f}%)')
-h = np.array(list(IGN6.values()))
-info(f"six flights light the landing burn at {h[:, 0].mean():.2f} km (range {h[:, 0].min():.2f} to {h[:, 0].max():.2f}) and {h[:, 1].mean():.0f} m/s ({h[:, 1].min():.0f} to {h[:, 1].max():.0f})")
+        info(f"input scatter: {m} drag area over mass, mean ratio to CRS-11 from Mach 2.7 to 1: {r.mean():.3f}, worst point {100 * max(abs(r - 1)):.0f}%")
+for name, dv in (('AER-M11 in full in place of the subsonic plume rule', dict(full=True)), ('no loss of drag behind the plume', dict(ct0=1e9))):
+    for m in ('SAOCOM 1A', 'CRS-12'):
+        e, e2 = RES[m][3], recover(dict(V0, **dv), FLT[m], RES[m][0], RES[m][1], .02, RES[m][2])[0]
+        o = OBS[m]
+        info(f"{name}, {m}: peak dynamic pressure {e2['q']:.1f} kPa ({100 * (e2['q'] / o['q'] - 1):+.1f}% against the webcast, {100 * (e2['q'] / e['q'] - 1):+.1f}% against the base run), drag deceleration {e2['a']:.1f} ({100 * (e2['a'] / o['a'] - 1):+.1f}%, {100 * (e2['a'] / e['a'] - 1):+.1f}%), "
+             f"ignition {e2['hl']:.2f} km ({100 * (e2['hl'] / o['hl'] - 1):+.1f}%, {100 * (e2['hl'] / e['hl'] - 1):+.1f}%) at {e2['Vl']:.1f} m/s ({100 * (e2['Vl'] / o['Vl'] - 1):+.1f}%), burn {e2['td'] - e2['tl']:.1f} s, touchdown {e2['td']:.1f} s")
 m = 'SAOCOM 1A'
 f, (t, b, x, ev, L) = FLT[m], RES[m]
-left = ev['m5'] - V0['md1']
+
+
+def energy(s):
+    x, y, z, u, v, w, _ = s
+    r = math.sqrt(x * x + y * y + z * z)
+    return .5 * (u * u + v * v + w * w) - GM / r * (1 - J2 * (RJ / r) ** 2 * (1.5 * z * z / (r * r) - .5))
+
+
+s = b
+for _ in range(20000):
+    s = step(s, .01, 0, 0, 0, 0, (0, 0, 0), NODRAG)
+case('MBR-V6', 'orbital energy after 200 s without thrust or air, oblate Earth, relative to its start', energy(s) / energy(b), 1.0, 1e-6)
+info(f"that is a relative change of {abs(energy(s) / energy(b) - 1):.0e}")
 case('MBR-V7', 'SAOCOM 1A mass at touchdown against published empty mass, 2% of load allowed', ev['m5'] / 1e3, V0['md1'] / 1e3, .02 * V0['mp1'] / 1e3, 't', rel=False)
-for name, dv, df in (('upper stage 4 t heavier', dict(ms2=115.5e3), {}), ('specific impulse 1% lower', dict(Isp=307.9), {}), ('booster 1% more propellant', dict(mp1=415.0e3), {})):
+for name, dv in (('upper stage 4 t heavier', dict(ms2=115.5e3)), ('specific impulse 1% lower', dict(Isp=307.9)), ('specific impulse 1.9% lower, which gives the published 282 s at sea level', dict(Isp=282.0 * 914 / 845)), ('booster 1% more propellant', dict(mp1=415.0e3))):
     v2 = dict(V0, **dv)
     t2, s2 = ascent(v2, f, .1)
     b2 = (*s2[:6], s2[6] - v2['ms2'] - f['pay'])
     e2, _ = recover(v2, f, t2, b2, .1, aim(v2, f, t2, b2, x=x))
     info(f"sensitivity, {name}: touchdown mass changes by {(e2['m5'] - ev['m5']) / 1e3:+.1f} t")
+info(f"specific impulse at sea level that follows from the published thrusts and 311 s in vacuum: {311 * 845 / 914:.1f} s")
 b2 = (*b[:3], *[b[3 + i] + .01 * (b[3 + i] - q) for i, q in enumerate((-W * b[1], W * b[0], 0.0))], b[6])
 e2, _ = recover(V0, f, t, b2, .1, aim(V0, f, t, b2, x=x))
 info(f"sensitivity, cutoff speed 1% higher: speed at apogee {100 * (e2['Vap'] / ev['Vap'] - 1):+.1f}%, boostback propellant {(e2['m0'] - e2['m1'] - ev['m0'] + ev['m1']) / 1e3:+.1f} t")
+g = dict(FLT['CRS-12'], pay=FLT['CRS-12']['pay'] + 1000.0)                    # the readings from the webcast are repeated with the heavier spacecraft
+g['k'], g['t0'] = read_thrust('CRS-12', g)
+for _ in range(2):
+    g['prog'] = read_levels('CRS-12', g, g['edges'])
+    g['kick'] = read_kick('CRS-12', g)
+t2, s2 = ascent(V0, g, .1)
+b2 = (*s2[:6], s2[6] - V0['ms2'] - g['pay'])
+e2, e = recover(V0, g, t2, b2, .02, aim(V0, g, t2, b2, x=RES['CRS-12'][2]))[0], RES['CRS-12'][3]
+info(f"sensitivity, CRS-12 with 1 t more spacecraft mass: speed at apogee {100 * (e2['Vap'] / e['Vap'] - 1):+.1f}%, speed at landing-burn start {100 * (e2['Vl'] / e['Vl'] - 1):+.1f}%, touchdown mass {(e2['m5'] - e['m5']) / 1e3:+.1f} t")
 for dt in (.05, .005):
     e2, _ = recover(V0, f, t, b, dt, x)
     info(f"step {1e3 * dt:g} ms against 10 ms: touchdown time {e2['td'] - ev['td']:+.4f} s, peak dynamic pressure {100 * (e2['q'] / ev['q'] - 1):+.3f}%, ignition altitude {1e3 * (e2['hl'] - ev['hl']):+.2f} m")
-v2 = dict(V0)
-e2, _ = recover(v2, f, t, b, .05, x, land=False, entry=False)
-for m in ('SAOCOM 1A', 'CRS-12'):
-    ns = recover(dict(V0, ct0=1e9), FLT[m], RES[m][0], RES[m][1], .02, RES[m][2])[0]
-    info(f"{m} with full drag during burns (no plume shielding): landing burn starts at {ns['hl']:.2f} km and {ns['Vl']:.0f} m/s, lasts {ns['td'] - ns['tl']:.1f} s; peak dynamic pressure {ns['q']:.1f} kPa")
+e2, _ = recover(V0, f, t, b, .05, x, land=False, entry=False)
 info(f"SAOCOM 1A without its entry burn: peak dynamic pressure {e2['q']:.0f} kPa against {ev['q']:.0f}, drag deceleration {e2['a'] / G0:.1f} g against {ev['a'] / G0:.1f} g, "
      f"Sutton-Graves heating on a 0.5 m sphere {e2['hot']:.1f} W/cm2 against {ev['hot']:.1f}")
 
 # ------------------------------------------------------------------ 4. ignition timing
 head("4. Ignition timing and touchdown speed (SAOCOM 1A landing burn)")
-tl, sl = ev['ign']
+e0 = NOG[m]                                                               # fixed throttle: ignition where a burn at 85% just stops at the ground
+tl, sl = e0['ign']
 cda = cd_desc(V0)
 
 
-def shift(d):
-    """state d seconds after the planned ignition, still falling unpowered (d may be negative)"""
-    s, n = sl, max(1, int(abs(d) / .1 + .999))
+def shift(d, s0=None, v=V0):
+    """state d seconds after a planned ignition, still falling unpowered (d may be negative)"""
+    s, n, c = s0 or sl, max(1, int(abs(d) / .1 + .999)), cd_desc(v)
     for _ in range(n):
-        s = step(s, d / n, 0, 0, 0, -1, None, cda)
+        s = step(s, d / n, 0, 0, 0, -1, None, c)
     return s
 
 
-w = brentq(lambda w: (lambda r: r[0] if r[1] == 0 else -r[1])(burn(V0, f, sl, w, dt=.01)), .7, 1.0, xtol=1e-4)
-info(f"burn length {ev['td'] - tl:.1f} s from {rel(sl)[1]:.0f} m/s at {rel(sl)[0] / 1e3:.2f} km; fixed throttle that just stops: {100 * w:.1f}%")
-g_net = (V0['Tv'] * f['k'] * w - 101325 * V0['Ae']) / ev['m5'] - 9.8
-wt = [(V0['Tv'] * f['k'] * q - 101325 * V0['Ae']) / (ev['m5'] * 9.8) for q in (V0['thr_min'], 1.0)]
-info(f"thrust over weight at touchdown mass: {wt[0]:.2f} at lowest throttle ({100 * V0['thr_min']:.0f}%), {wt[1]:.2f} at full")
+w = brentq(lambda w: (lambda r: r[0] if r[1] == 0 else -r[1])(burn(V0, f, sl, w, dt=.005)), .7, 1.0, xtol=1e-9)
+info(f"ignition at {rel(sl)[1]:.0f} m/s and {rel(sl)[0] / 1e3:.2f} km; fixed throttle that just stops: {100 * w:.1f}% of full flow")
+T1 = V0['Tv'] * f['k']
+g_net = (T1 * w - 101325 * V0['Ae']) / e0['m5'] - 9.8
+wt = [(T1 * q - 101325 * V0['Ae']) / (e0['m5'] * 9.8) for q in (V0['thr_min'], 1.0)]
+info(f"thrust over weight at touchdown mass: {wt[0]:.2f} at lowest throttle ({100 * V0['thr_min']:.0f}% of full flow), {wt[1]:.2f} at full")
 print("        fixed throttle, ignition late by  touchdown speed  |  ignition early by  stops at, then falls  impact speed")
-for d in (.05, .1, .2, .5, 1.0):
+for d in (.01, .05, .1, .2, .5, 1.0):
     late, early = burn(V0, f, shift(d), w, dt=.005), burn(V0, f, shift(-d), w, dt=.005)
     print(f"        {d:6.2f} s                     {late[1]:7.1f} m/s     |  {d:6.2f} s            {early[0]:7.1f} m            {math.sqrt(2 * 9.8 * max(early[0], 0)):6.1f} m/s")
 va, vb = burn(V0, f, shift(.1), w, dt=.005)[1], burn(V0, f, shift(.4), w, dt=.005)[1]
-case('MBR-V8', 'speed for 0.4 s late over speed for 0.1 s late, square-root law', vb / va, 2.0, .10)
 hs = burn(V0, f, shift(-.1), w, dt=.005)[0]
-case('MBR-V8', 'touchdown speed 0.1 s late against sqrt(2 a h), h = stop height 0.1 s early', va, math.sqrt(2 * g_net * hs), .05, 'm/s')
-
-
-def closed(d, wmin, ne=1):
-    vv = dict(V0, Tv=V0['Tv'] * ne, Ae=V0['Ae'] * ne)
-    t, s, ws = land_closed(vv, f, tl + d, shift(d), .02, wmin=wmin)
-    h, V, _ = rel(s)
-    return h, V
-
-
-info("closed loop: ignition window in which touchdown stays under 2 m/s and the throttle never has to go below its limit")
-grid = np.round(np.concatenate([np.arange(-16, 0, .5), np.arange(0, 3.5, .1)]), 2)
-for wmin in (.40, V0['thr_min'], .70):
-    ok = [d for d in grid if (lambda r: r[0] < .5 and r[1] < 2.0)(closed(d, wmin))]
-    info(f"lowest throttle {100 * wmin:.0f}%: from {-min(ok):.1f} s early to {max(ok):.1f} s late")
-    if wmin == V0['thr_min']:
-        WIN = ok
-for d in (.1, .3, .6, 1.1):
-    info(f"closed loop {max(WIN) + d:.1f} s late: touchdown at {closed(max(WIN) + d, V0['thr_min'])[1]:.0f} m/s")
-light = (V0['md1'] + 1500.) / ev['m5']                                  # the same flight with a booster near its published empty mass,
-b2, v2 = (*b[:6], b[6] * light), dict(V0, kd=V0['kd'] * light)           # and drag area cut in the same ratio, because area over mass is what was measured
-e2 = recover(v2, f, t, b2, .02, aim(v2, f, t, b2, x=[x[0], x[1], f['tb'] + (x[2] - f['tb']) * light]))[0]
-t2, s2 = e2['ign']
-
-
-def closed_light(d):
-    n = max(1, int(abs(d) / .25))
-    c = s2
-    for _ in range(n if d else 0):
-        c = step(c, d / n, 0, 0, 0, -1, None, cd_desc(v2))
-    return rel(land_closed(v2, f, t2 + d, c, .02)[1])[:2]
-
-
-ok = [d for d in grid if (lambda r: r[0] < .5 and r[1] < 2.0)(closed_light(d))]
-info(f"same flight with {e2['m5'] / 1e3:.1f} t at touchdown: burn from {e2['hl']:.2f} km and {e2['Vl']:.0f} m/s, {e2['td'] - e2['tl']:.1f} s, thrust over weight {(V0['thr_min'] * V0['Tv'] * f['k'] - 101325 * V0['Ae']) / e2['m5'] / 9.8:.2f} at lowest throttle; window from {-min(ok):.1f} s early to {max(ok):.1f} s late")
-use = lambda d: (lambda a: a[6] - land_closed(V0, f, tl + d, a, .02)[1][6])(shift(d))
-info("propellant for the landing burn: " + ", ".join(f"{-d:.0f} s early {use(d) / 1e3:.1f} t" for d in (0., -2., -4., -8.)))
+case('MBR-V8', 'speed for 0.4 s late over speed for 0.1 s late, square-root law', vb / va, 2.0, .10, kind='fit')
+case('MBR-V8', 'touchdown speed 0.1 s late against sqrt(2 a h), h = stop height 0.1 s early', va, math.sqrt(2 * g_net * hs), .05, 'm/s', kind='fit')
+info(f"ignition error that gives 6 m/s: {1e3 * brentq(lambda d: burn(V0, f, shift(d), w, dt=.005)[1] - 6.0, .002, .05, xtol=1e-4):.1f} ms")
 for name, vv, dm in (('thrust 1% low', dict(V0, Tv=V0['Tv'] * .99), 0), ('booster 500 kg heavy', V0, 500.), ('drag 5% low', dict(V0, kd=V0['kd'] * .95), 0)):
     r = burn(vv, f, (*sl[:6], sl[6] + dm), w, dt=.005)
     eq = brentq(lambda d: burn(V0, f, shift(d), w, dt=.005)[1] - r[1], .001, 2.0, xtol=1e-3)
@@ -669,16 +724,41 @@ for _ in range(18):
     mid = .5 * (lo + hi)
     lo, hi = (mid, hi) if burn(vv, f, shift(mid), .85, dt=.05)[0] > 0 else (lo, mid)
 s3 = shift(lo)
-t3 = tl + lo
-a3 = burn(vv, f, step(s3, .1, 0, 0, 0, -1, None, cda), .85, dt=.002)[1]
-n, s = 0, s3
-while rel(s)[2] < -1 and rel(s)[0] > 0:
-    ww = .85 * RAMP(n * .01)
-    s = step(s, .01, ww * vv['Tv'] * f['k'], ww * vv['Tv'] * f['k'] / (vv['Isp'] * G0), vv['Ae'], -1, None, cda)
-    n += 1
-info(f"three-engine landing burn at 85%: starts at {rel(s3)[0] / 1e3:.2f} km, lasts {n * .01:.1f} s, uses {(s3[6] - s[6]) / 1e3:.1f} t against {(ev['m4'] - ev['m5']) / 1e3:.1f} t; 0.1 s late means {a3:.0f} m/s against {va:.0f} m/s")
-naive = next(q for q in L if q[0] > ev['te1'] and q[1] ** 2 / (2 * q[2]) + 9.8 >= .85 * (V0['Tv'] * f['k'] - atm(q[2])[0] * V0['Ae']) / q[4])
-info(f"GNC-M11's ignition test as written, V^2/2h against 85% of full thrust with no drag, fires at {naive[2] / 1e3:.1f} km and {naive[1]:.0f} m/s, {naive[0] - ev['te1']:.0f} s after the entry burn")
+r3, a3 = burn(vv, f, s3, .85, dt=.01), burn(vv, f, step(s3, .1, 0, 0, 0, -1, None, cda), .85, dt=.002)[1]
+r1 = burn(V0, f, sl, w, dt=.01)
+info(f"three-engine landing burn at 85%: starts at {rel(s3)[0] / 1e3:.2f} km, uses {(s3[6] - r3[2]) / 1e3:.1f} t against {(sl[6] - r1[2]) / 1e3:.1f} t; 0.1 s late means {a3:.0f} m/s against {va:.0f} m/s")
+naive = next(q for q in L if q[0] > ev['te1'] and q[1] ** 2 / (2 * q[2]) + 9.8 >= .85 * (T1 - atm(q[2])[0] * V0['Ae']) / q[4])
+info(f"an ignition test without drag, V^2/2h against 85% of full thrust, fires at {naive[2] / 1e3:.1f} km and {naive[1]:.0f} m/s, {naive[0] - ev['te1']:.0f} s after the entry burn")
+
+info("throttle guidance, GNC-M11's backup law with its 100 m gate: ignition window in which touchdown stays under 2 m/s")
+GRID = np.round(np.concatenate([np.arange(-16, 0, .5), np.arange(0, 3.5, .1)]), 2)
+
+
+def guided(v, e, d):
+    """height and speed at the end, propellant used, for ignition d seconds from the plan in e"""
+    a = shift(d, e['ign'][1], v)
+    s = land_closed(v, f, e['ign'][0] + d, a, .02, vf=e['vf'])[1]
+    return (*rel(s)[:2], a[6] - s[6])
+
+
+def window(v, e):
+    ok = [d for d in GRID if (lambda r: r[0] < .5 and r[1] < 2.0)(guided(v, e, d))]
+    return f"from {-min(ok):.1f} s early to {max(ok):.1f} s late", max(ok)
+
+
+txt, late = window(V0, ev)
+info(f"lowest throttle 57% of sea-level thrust: {txt}; nominal touchdown {ev['Vtd']:.2f} m/s")
+for d in (.1, .3, .6, 1.1):
+    info(f"    {late + d:.1f} s late: touchdown at {guided(V0, ev, late + d)[1]:.0f} m/s")
+info("    propellant: " + ", ".join(f"{-d:.0f} s early {guided(V0, ev, d)[2] / 1e3:.1f} t" for d in (0., -4., -8.)))
+v2 = dict(V0, hf=0.0)
+info(f"with no gate: {window(v2, e0)[0]}")
+v2 = dict(V0, thr_min=flow(.70))
+info(f"lowest throttle 70% of sea-level thrust: {window(v2, recover(v2, f, t, b, .02, x)[0])[0]}")
+light = (V0['md1'] + 1500.) / ev['m5']                                      # the same flight with a booster near its published empty mass,
+b2, v2 = (*b[:6], b[6] * light), dict(V0, kd=V0['kd'] * light)               # and drag area cut in the same ratio, because area over mass is what was measured
+e2 = recover(v2, f, t, b2, .02, aim(v2, f, t, b2, x=[x[0], x[1], f['tb'] + (x[2] - f['tb']) * light]))[0]
+info(f"same flight with {e2['m5'] / 1e3:.1f} t at touchdown: burn from {e2['hl']:.2f} km and {e2['Vl']:.0f} m/s, thrust over weight {(V0['thr_min'] * T1 - 101325 * V0['Ae']) / e2['m5'] / 9.8:.2f} at lowest throttle; window {window(v2, e2)[0]}")
 
 # ------------------------------------------------------------------ 5. payload
 head("5. Heating and the payload penalty of recovery")
@@ -788,79 +868,31 @@ for n, p, st, t in (('expendable', pe, ste, te), ('ship', pa, sta, ta), ('launch
     info(f"{n}: payload {p / 1e3:.1f} t, cutoff T+{t:.0f} s at {V:.0f} m/s and {h / 1e3:.0f} km, penalty {100 * (1 - p / pe):.0f}%")
 pb = best(res - carry, pa)[0]
 info(f"sensitivity, ship landing without the {carry / 1e3:.1f} t left over: payload {pb / 1e3:.1f} t, penalty {100 * (1 - pb / pe):.0f}%")
-case('MBR-V9', 'expendable payload to low orbit', pe / 1e3, 22.8, .10, 't')
-case('MBR-V9', 'payload with the booster landed on a ship', pa / 1e3, 18.5, .10, 't')
-case('MBR-V9', 'share of payload lost to ship landing', 100 * (1 - pa / pe), 100 * (1 - 18.5 / 22.8), 5.0, 'points', rel=False)
+case('MBR-V9', 'expendable payload to low orbit', pe / 1e3, 22.8, .05, 't')
+case('MBR-V9', 'payload with the booster landed on a ship', pa / 1e3, 18.5, .05, 't', kind='fit')
+case('MBR-V9', 'share of payload lost to ship landing', 100 * (1 - pa / pe), 100 * (1 - 18.5 / 22.8), 5.0, 'points', rel=False, kind='fit')
+
 # ------------------------------------------------------------------ 6. live vehicles and cost
 head("6. Vehicles under power together, and the cost of a delegated flight")
-SES, SECO = 11.0, 611.0                                                  # upper stage lights about 11 s after cutoff; SECO from the webcast's upper-stage speed
-for m in ('SAOCOM 1A',):
-    o, f = OBS[m], FLT[m]
-    e = RES[m][3]
-    on = [(f['tb'], e['cut']), (e['te0'], e['te1']), (e['tl'], e['td'])]
-    both = sum(min(b, SECO) - max(a, f['meco'] + SES) for a, b in on)
-    info(f"{m}: upper stage burns T+{f['meco'] + SES:.0f} to {SECO:.0f} s; booster burns " + ", ".join(f"{a:.0f}-{b:.0f}" for a, b in on) + f" s; both under power for {both:.0f} s, both in flight for {e['td'] - f['meco']:.0f} s")
-
-
-    quiet = [q[0] for q in RES[m][4] if e['cut'] < q[0] < e['te0'] and .5 * atm(q[2])[1] * q[1] ** 2 < .01]
-    info(f"booster dynamic pressure is below 0.01 Pa, the Coast limit, from T+{min(quiet):.0f} to {max(quiet):.0f} s")
-
-
-class C(float):
-    """a number that counts what is done to it"""
-    n = 0
-
-
-def _op(name):
-    g = getattr(float, name)
-
-    def h(a, b):
-        C.n += 1
-        return C(g(float(a), float(b)))
-    return h
-
-
-for q in ('add', 'sub', 'mul', 'truediv', 'radd', 'rsub', 'rmul', 'rtruediv'):
-    setattr(C, f'__{q}__', _op(f'__{q}__'))
-C.__pow__ = lambda a, b: C(float(a) ** b) if not setattr(C, 'n', C.n + 1) else None
-C.__neg__ = lambda a: C(-float(a))
-_m = math
-
-
-class Shim:
-    pi = _m.pi
-
-    @staticmethod
-    def sqrt(x):
-        C.n += 1
-        return C(_m.sqrt(x))
-
-    @staticmethod
-    def exp(x):
-        C.n += 40
-        return C(_m.exp(x))
-
-
-math = Shim
-s = tuple(C(q) for q in RES['SAOCOM 1A'][4][-3000][6:12]) + (C(40e3),)
-step(s, C(.01), C(8e5), C(260.), C(.68), -1, None, cd_desc(V0))
-math = _m
-info(f"counted: this script's point-mass step costs {C.n} operations (exponential counted as 40, square root as 1)")
-Tb, Tu = RES['SAOCOM 1A'][3]['td'], SECO
-steps = Tb / .01 + Tu / .01
-info(f"steps at 10 ms: booster {Tb / .01:,.0f}, upper stage {Tu / .01:,.0f}, plus {5 / .001:,.0f} at 1 ms for 5 s of leg contact")
-f, e = FLT['SAOCOM 1A'], RES['SAOCOM 1A'][3]
-eng = {'booster': 9 * f['meco'] + 3 * (e['cut'] - f['tb'] + e['te1'] - e['te0']) + e['td'] - e['tl'], 'upper': SECO - f['meco'] - SES}
-burn_s = e['td'] - e['tl']
-per = dict(translation=5000 * 100, rotation_control=.15e6, navigation=.03e6, tanks=2 * 200 * 50, heat_and_power=125000, aerodynamics=1000 * 100, structure=5000 * 100)
+SES, SECO = 11.0, 611.0                                                  # upper stage lights 11 s after cutoff (press kit); its cutoff from the webcast (607 s planned)
+o, f, e = OBS[m], FLT[m], RES[m][3]
+on = [(f['tb'], e['cut']), (e['te0'], e['te1']), (e['tl'], e['td'])]
+both = sum(min(b, SECO) - max(a, f['meco'] + SES) for a, b in on)
+info(f"{m}: upper stage burns T+{f['meco'] + SES:.0f} to {SECO:.0f} s; booster burns " + ", ".join(f"{a:.0f}-{b:.0f}" for a, b in on) + f" s; both under power for {both:.0f} s, both in flight for {e['td'] - f['meco']:.0f} s")
+quiet = [q[0] for q in RES[m][4] if e['cut'] < q[0] < e['te0'] and .5 * atm(q[2])[1] * q[1] ** 2 < .01]
+info(f"booster dynamic pressure is below 0.01 Pa, the Coast limit, from T+{min(quiet):.0f} to {max(quiet):.0f} s")
+Tb, Tu, burn_s = e['td'], SECO - f['meco'], e['td'] - e['tl']
+info(f"steps at 10 ms: booster with the whole stack before separation {Tb / .01:,.0f}, upper stage after it {Tu / .01:,.0f}, plus {5 / .001:,.0f} at 1 ms for 5 s of leg contact")
+eng = {'booster': 9 * f['meco'] + 3 * (e['cut'] - f['tb'] + e['te1'] - e['te0']) + burn_s, 'upper': Tu - SES}
+per = dict(translation=.5e6, rotation_control=.15e6, navigation=.03e6, tanks=2 * 200 * 50, heat_and_power=.125e6, aerodynamics=.34e6, structure=5300 * 100)
 rate = sum(per.values())
-W1 = rate * Tb + 40000 * eng['booster'] + 2 * 4e6 * burn_s + 50e6     # convex guidance: two solves a second, 50 million at ignition
+leg = 5 * 10 * (per['translation'] + per['rotation_control'] + per['structure'])
+W1 = rate * Tb + 40000 * eng['booster'] + 2 * 4e6 * burn_s + 50e6 + leg      # convex guidance: two solves a second, 50 million at ignition
 W2 = rate * Tu + 40000 * eng['upper']
-info("operations a second per vehicle, from documents 01, 02, 03, 05, 06; aerodynamics assumed: " + ", ".join(f"{k} {v / 1e6:.2f}M" for k, v in per.items()) + f"; total {rate / 1e6:.2f}M")
+info("operations a second per vehicle, from documents 01 to 06: " + ", ".join(f"{k} {v / 1e6:.2f}M" for k, v in per.items()) + f"; total {rate / 1e6:.2f}M, plus 40,000 per running engine")
 info(f"booster {W1 / 1e9:.2f} billion, upper stage {W2 / 1e9:.2f} billion, whole flight {(W1 + W2) / 1e9:.2f} billion operations")
 info(f"at 1 billion useful operations a second on one core: {(W1 + W2) / 1e9:.1f} s per flight job; 300 jobs for a certified table {300 * (W1 + W2) / 1e9 / 60:.0f} core-minutes")
-info(f"at document 15's allowance of 10 million a second per vehicle: {1e7 * (Tb + Tu) / 1e9:.1f} billion, {1e7 * (Tb + Tu) / 1e9:.0f} s per job, {300 * 1e7 * (Tb + Tu) / 1e9 / 60:.0f} core-minutes for 300")
-info(f"four vehicles live: {4 * (rate + 9 * 40000) / 1e6:.1f}M operations a second, plus 8M for each convex landing solution in progress")
+info(f"at document 15's allowance of 10 million a second per vehicle: {1e7 * (Tb + Tu) / 1e9:.1f} billion, {1e7 * (Tb + Tu) / 1e9:.1f} s per job, {300 * 1e7 * (Tb + Tu) / 1e9 / 60:.0f} core-minutes for 300")
 
-n = sum(ok for _, ok in R)
-print(f"\n{n} of {len(R)} cases pass. Run time {time.time() - START:.0f} s.")
+good, bad = (sum(k == 'checked' and ok == q for _, k, ok in R) for q in (True, False))
+print(f"\n{good} of {good + bad} checked cases pass, {bad} miss. {len(R) - good - bad} further comparisons are fits and are not counted. Run time {time.time() - START:.0f} s.")

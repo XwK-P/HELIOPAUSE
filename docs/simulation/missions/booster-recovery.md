@@ -1,182 +1,214 @@
 # Falcon 9 booster recovery reconstruction
 
-A point-mass (F2) model flies three Falcon 9 launches from liftoff to touchdown at the launch site, and 39 of 44 cases fall inside tolerance. On the two flights that were not used to set the descent model, peak dynamic pressure on the way down agrees within 5%, and landing-burn ignition comes within 4 s and 500 m of the webcast. Five cases miss. The largest is a mass: the model lands with about 12 t more than the published empty booster, and we can't yet say why.
+This page flies three real Falcon 9 launches with the game's equations, from liftoff to the landing of the booster back at the launch site, and compares them with the speed and altitude shown in the launch webcasts. One flight sets the model's drag and the other two test it. On those two, the strongest air load on the way down agrees within 7%, the landing burn starts within 6 s and touchdown comes within about 4 s. Of 28 counted cases, 22 fall inside tolerance and 6 miss. The largest miss is a mass: the model lands with about 12 t more than the published weight of an empty booster, and public data can't say why.
 
-For the player, the landing comes down to ignition time. At a fixed throttle, lighting the engine 0.1 s late means touching down at about 21 m/s. Guidance that adjusts the throttle turns that into a window of seconds.
+For the player, the landing comes down to when the engine lights. At a fixed throttle, 0.1 s late means hitting the ground at about 21 m/s. Guidance that adjusts the throttle allows seconds.
+
+| Decision | Reason |
+|---|---|
+| Fly boosters with engineering-level equations (F2) and a table of drag against speed. Nothing finer runs in the game. | Loads agree within 7% and event times within 2% on the two test flights |
+| Light the engine at the exact moment, not at the nearest 10 ms step | At a fixed throttle, 10 ms is already worth 6 to 7 m/s at touchdown |
+| Give boosters throttle guidance and a gentle last 100 m | The booster then lands below 2 m/s even if ignition is 2.6 s late, and the last seconds take about as long as on the webcasts |
+| Remove most of the drag when an engine fires into the wind | Without this, the landing burn starts 18 to 28% too low |
+| Show the predicted stopping height during descent | It is the one number that ignition time controls |
+| Don't judge the model by the published empty mass | It can't be reconciled with the flights |
+| Allow 10 s of one processor core for a recovery flown off the clock | 9.4 s at the budget for a full run |
 
 The numbers come from [check_mission_booster.py](../checks/check_mission_booster.py), which is evidence for the design and not game code.
 
 ## 1. What this flight tests
 
-This is the booster recovery entry in the [reference missions](../00-foundations.md#reference-missions). After separation the booster turns around and makes up to three more burns. The boostback burn sends it back toward the launch site. The entry burn slows it before the dense air. The landing burn ends at the ground, on one engine whose lowest thrust is more than the vehicle weighs, so it can't hover.
+After separation the booster turns around and makes three more burns. The boostback burn sends it toward the launch site, and the entry burn slows it before the dense air. The landing burn uses one engine, whose lowest thrust is more than the vehicle weighs, so it can't hover.
 
-The flight tests engine relight, drag with engines forward, guidance with a throttle floor, and two vehicles under power at once. It also gives a realistic budget for a [delegated flight job](../00-foundations.md#44-delegated-flights). It doesn't test rotation, grid fins, wind, slosh, leg loads or navigation error.
+As one of the [reference missions](../00-foundations.md#reference-missions), this flight tests engine relight, drag with engines forward, guidance with a lowest throttle, and two vehicles under power at once. It doesn't test rotation, grid fins, wind, slosh, leg loads or navigation error. The model is a point mass.
 
 ## 2. Inputs, and how far to trust them
 
-No public source gives masses, throttle settings and measured trajectory together. The flight data are speed and altitude read from the launch webcasts, 30 times a second, by a volunteer project that states no accuracy [3]. Every "published" flight value below is our reading of those files.
+The flight data are speed and altitude read from the webcasts 30 times a second by a volunteer project that states no accuracy [3]. Every webcast value below is our reading of those files. The planned times in two press kits [6], [7] are 1 to 4 s earlier than our readings, except that CRS-11 landed 15 s later than planned.
 
 Grades: **A** is the manufacturer's own figure. **B** is flight data, or a published analysis of it. **C** is a secondary source. **D** is Tuned or unconfirmed.
 
 | Input | Value | Source | Grade |
 |---|---|---|---|
-| Thrust per engine at sea level; lowest throttle | 845 kN; 57% | [1] | A |
+| Thrust per engine at sea level | 845 kN, down to 57% of that | [1] | A |
 | Upper-stage thrust | 981 kN | [1] | A |
-| Vacuum thrust per engine; specific impulse, sea level and vacuum | 914 kN; 282 s, 311 s | [2] | C |
+| Vacuum thrust per engine; specific impulse in vacuum | 914 kN; 311 s | [2] | C |
 | Booster empty mass; propellant | 22.2 t; 410.9 t | [2] | C |
 | Upper stage empty mass; propellant; specific impulse | 4.0 t; 107.5 t; 348 s | [2] | C |
+| Fairing | 1.7 t | [2] | C |
+| Spacecraft: SAOCOM 1A; CRS-11; CRS-12 | 3.05 t; 8.2 t; 8.4 t. The last two are the Dragon capsule and its cargo plus 1.3 t of propellant (unconfirmed). | [9], [10] | C, D |
+| Time from cutoff to upper-stage ignition | 11 s | [6] | A |
 | Speed and altitude against time | In the script, every 2 s | [3] | B |
 | Dynamic pressure and drag deceleration in flight | Derived from [3] with the US Standard Atmosphere 1976 | [3] | B, without that day's weather |
 | Heating limit for ship landings | 200 kW/m² on a 0.5 m nose radius, from a reconstruction of SES-10 | [4] | B |
-| Payloads: SAOCOM 1A; CRS-11; CRS-12 (Dragon with cargo) | 3.05 t; 9.4 t; 10.0 t (unconfirmed) | Estimates | D |
-| Fairing mass, separation-to-ignition delay, pad coordinates | In the script (unconfirmed) | Estimates | D |
-| Drag against Mach number, both directions | In the script | Tuned | D |
+| Drag, engines first | The table in [AER-M11](../04-aerodynamics-atmospheres-entry.md#aer-m11-engine-plumes-and-the-vehicles-own-flow) | Tuned | D |
+| Drag, nose first; pad coordinates | In the script (unconfirmed) | Tuned | D |
 
-The flight computer's choices are also inputs, read from the webcast. They are commands, not results.
+The throttle range is quoted at sea level. Air pressure takes the same 69 kN from the thrust at every setting, so the lowest throttle is 60% of full propellant flow, not 57%. The published thrusts and 311 s in vacuum imply 287.5 s at sea level, while [2] gives 282 s. The model keeps the thrusts and 311 s.
+
+The flight computer's choices are commands, read from the webcast. They are inputs, not results.
 
 | Command | SAOCOM 1A | CRS-11 | CRS-12 |
 |---|---|---|---|
+| Launch azimuth; tilt from vertical at 50 m/s, held for 8 s | 192.4°; 0.61° | 43°; 1.71° | 43°; 1.49° |
 | Throttle-down | 87%, T+50 to 79 s | 83%, T+50 to 74 s | 80%, T+49 to 89 s |
 | Throttle afterward | 89 to 90% | 98 to 100% | 100% |
 | Main engine cutoff; boostback start, s | 141.2; 157.7 | 144.2; 162.0 | 146.5; 164.5 |
+| Boostback on one engine at the start and at the end, three between, s | 4.5; 4.5 | 5.0; 5.0 | 4.2; 4.0 |
 | Apogee aimed for, km | 134.1 | 120.0 | 118.3 |
 | Entry burn, start altitude; end speed | 56.0 km; 587 m/s | 48.4 km; 953 m/s | 50.3 km; 863 m/s |
+| Entry burn on one engine before three, s | 3.6 | 3.4 | 3.4 |
 
 ## 3. Method
 
 | Phase | Models | Document | Level |
 |---|---|---|---|
 | All | Oblate-Earth gravity from ORB-M2; ORB-M10 thrust; fourth-order Runge–Kutta steps of 10 ms | [01](../01-orbital-mechanics.md) | F2 |
-| Burns | PRP-M2 thrust with ambient pressure; a 1.2 s start close to PRP-M7; PRP-M13 clusters | [02](../02-propulsion.md) | F2 |
-| Air | AER-M1 standard atmosphere; drag coefficient against Mach number | [04](../04-aerodynamics-atmospheres-entry.md) | F2, drag Tuned |
-| Boostback | Pitch, heading and cutoff solved to reach the pad with the commanded apogee | This page | F2 |
-| Landing | Backup law of GNC-M11, constant deceleration, with drag added | [05](../05-attitude-guidance-navigation-communication.md#312-gnc-m11-fuel-optimal-powered-descent) | F1 |
+| Burns | PRP-M2 thrust with ambient pressure; PRP-M13 clusters; thrust rising in a straight line from 0.3 to 1.2 s after the command, slightly slower than PRP-M7's gas generator | [02](../02-propulsion.md) | F2 |
+| Air | AER-M1 standard atmosphere; drag coefficient against Mach number; AER-M14 heating on a reference sphere | [04](../04-aerodynamics-atmospheres-entry.md) | F2, drag Tuned |
+| Boostback | Pitch, heading and cutoff solved to reach the pad with the commanded apogee. Pitch grows linearly through the burn. | This page | F2 |
+| Landing | Backup law of GNC-M11 with its 100 m gate | [05](../05-attitude-guidance-navigation-communication.md#312-gnc-m11-fuel-optimal-powered-descent) | F1 |
 
-A plume firing into the oncoming air pushes the bow shock away and removes most of the drag (unconfirmed here). The model reduces drag in proportion to the thrust coefficient $C_T=F/(qA)$, where $F$ is thrust, $q$ dynamic pressure and $A$ the booster's cross-section. Drag reaches zero at $C_T=6$ (Tuned).
+**Drag while firing.** The plume pushes the bow shock away and removes most of the drag. The model multiplies drag by $\max(0,\,1-C_T/6)$, where $C_T=F/(qA)$, $F$ is thrust, $q$ dynamic pressure and $A$ the 10.5 m² cross-section. This is AER-M11's rule below Mach 1, used here at every speed. The full law changes ignition altitude and peak loads by 0.2% or less.
 
-**What was fitted.** CRS-11 is the calibration flight and its recovery is not counted. Three numbers were set on it: a drag scale of 1.25, the limit $C_T=6$, and 75% throttle in the entry burn. The liftoff thrust of CRS-11 and CRS-12 was read from their first 46 s, because those older boosters come out about 6% below today's published figure. The pitch-over angle of each flight was set to match altitude just before cutoff, so altitude at separation is not a result.
+**Landing.** The engine lights at the last moment from which a burn at 85% of full flow, drag included, slows the booster to the gate speed at 100 m. The gate speed is 31 to 33 m/s here. The throttle then holds a constant deceleration to the gate, and GNC-M11's final phase takes over. Drag has to be in the ignition test: without it the SAOCOM 1A engine would light at 26 km, 11 s after the entry burn.
 
-**Tolerances.** Foundations set 2% on event times, 1% on speeds, 10% on loads and 2% of the load on propellant. We chose 10% for burn durations and ignition altitude, because the webcast shows starts and stops only to about 1 s. We set our own limits, also shown in the tables, while building the model, so those passes are not a blind test.
+**What was fitted.** CRS-11 is the calibration flight and its recovery is not counted. Three numbers were set on it: the scale of the drag table, the limit of 6 in the plume rule, and 75% flow in the entry burn. Each booster's thrust was read from the first 46 s of its flight, because the older CRS-11 and CRS-12 boosters come out 6 to 7% below today's published figure. The tilt was set to match altitude 3 s before cutoff.
+
+**What counts.** Tolerances are the defaults of [foundations section 9](../00-foundations.md#9-how-we-know-it-is-right). A case whose input or tolerance was chosen after seeing the answer is a *fit*. It is not counted, whatever its error. That covers every case with a limit of our own, and the landing-burn durations, because GNC-M11's gate was chosen after these webcasts were read. No counted row changes its result without the gate.
+
+The shape of the drag table averages six flights, including the two tested here. Each descent was therefore run again with drag above Mach 1 taken from CRS-11 alone (*held out*). A row that depends on drag passes only if both runs pass.
 
 ## 4. Results
 
+Every case runs in the design script.
+
 ### Ascent and separation
 
-| Case | Quantity | Computed | Webcast or published | Error | Result |
-|---|---|---|---|---|---|
-| MBR-V1 | SAOCOM 1A liftoff thrust, MN | 7.49 | 7.605 [1] | −1.5% | Pass (5%) |
-| MBR-V2 | CRS-11 speed at cutoff, m/s | 1,740 | 1,684 | +3.3% | **Miss** |
-| MBR-V2 | CRS-12 speed at cutoff, m/s | 1,660 | 1,655.5 | +0.3% | Pass |
-| MBR-V2 | CRS-11, CRS-12 altitude at T+100 s, km | 23.75, 22.67 | 23.79, 22.52 | −0.2%, +0.7% | Pass, both (2%) |
-| MBR-V3 | CRS-11, CRS-12 maximum dynamic pressure, kPa | 23.3, 21.8 | 22.9, 21.9 | +1.8%, −0.4% | Pass, both |
+| Case | Quantity | Computed | Published | Error | Allowed | Source | Status |
+|---|---|---|---|---|---|---|---|
+| MBR-V1 | SAOCOM 1A liftoff thrust from webcast speed, MN | 7.49 | 7.605 | −1.5% | 5% | [1] | Pass |
+| MBR-V2 | CRS-11 speed at cutoff, m/s | 1,741 | 1,684 | +3.4% | 1% | [3] | **Miss** |
+| MBR-V2 | CRS-12 speed at cutoff, m/s | 1,661 | 1,655.5 | +0.3% | 1% | [3] | Pass |
+| MBR-V2 | CRS-11, CRS-12 altitude at T+100 s, km | 23.75, 22.67 | 23.79, 22.52 | −0.2%, +0.7% | 2% | [3] | Fit, both |
+| MBR-V3 | CRS-11, CRS-12 maximum dynamic pressure, kPa | 23.3, 21.8 | 22.9, 21.9 | +1.8%, −0.4% | 10% | [3] | Fit, both |
 
-These speeds assume full thrust after the throttle-down. The recoveries below start from ascents with the throttle read all the way to cutoff, which end 0.6% (SAOCOM 1A), 1.6% (CRS-11) and 0.8% (CRS-12) fast. Cutoff comes at 72.6, 60.8 and 60.3 km, against 72.7, 61.5 and 60.3 km.
+The cutoff speeds assume full thrust after the throttle-down. The recoveries below start from ascents with the throttle read all the way to cutoff, which end 0.6% (SAOCOM 1A), 1.7% (CRS-11) and 0.8% (CRS-12) fast.
 
 ### Recovery
 
-Each cell gives computed / webcast.
+Each cell gives computed / webcast [3], then the error, then the error of the held-out run where drag matters. All rows of SAOCOM 1A are case MBR-V4 and all rows of CRS-12 are MBR-V5.
 
-| Quantity | SAOCOM 1A, MBR-V4 | Error | CRS-12, MBR-V5 | Error |
-|---|---|---|---|---|
-| Boostback end, s | 197.0 / 196.5 | +0.3% | 212.3 / 212.5 | −0.1% |
-| Apogee, s | 232.5 / 232.0 | +0.2% | 249.2 / 249.6 | −0.2% |
-| Speed at apogee, m/s | 302.6 / 301.1 | +0.5% | 473.5 / 460.6 | +2.8% **Miss** |
-| Entry burn start, s | 361.5 / 360.7 | +0.2% | 368.9 / 369.6 | −0.2% |
-| Speed there, m/s | 1,255 / 1,252 | +0.2% | 1,231 / 1,227 | +0.3% |
-| Entry burn duration, s | 23.8 / 25.1 | −5.2% | 13.5 / 13.9 | −2.6% |
-| Peak dynamic pressure, kPa | 44.3 / 45.0 | −1.6% | 62.5 / 60.0 | +4.2% |
-| Peak drag deceleration, m/s² | 27.2 / 27.4 | −0.7% | 41.0 / 38.6 | +6.3% |
-| Landing burn start, s | 438.2 / 436.5 | +0.4% | 429.4 / 433.2 | −0.9% |
-| Altitude there, km | 4.40 / 4.88 | −9.9% | 4.68 / 4.59 | +1.9% |
-| Speed there, m/s | 311.6 / 310.6 | +0.3% | 323.4 / 316.9 | +2.0% **Miss** |
-| Landing burn duration, s | 28.6 / 33.5 | −14.8% **Miss** | 29.7 / 32.6 | −9.0% |
-| Touchdown, s | 466.8 / 470 | −0.7% | 459.1 / 465.8 | −1.4% |
+| Quantity | Allowed | SAOCOM 1A, MBR-V4 | Error; held out | CRS-12, MBR-V5 | Error; held out |
+|---|---|---|---|---|---|
+| Boostback end, s | 2% | 198.4 / 199.3 | −0.4% | 212.9 / 212.5 | +0.2% |
+| Apogee, s | 2% | 232.3 / 232.0 | +0.1% | 249.1 / 249.6 | −0.2% |
+| Speed at apogee, m/s | 1% | 303.5 / 301.1 | +0.8% | 477.4 / 460.6 | +3.6% **Miss** |
+| Entry burn start, s | 2% | 361.2 / 360.7 | +0.2% | 368.8 / 369.6 | −0.2% |
+| Speed there, m/s | 1% | 1,255 / 1,252 | +0.2% | 1,232 / 1,227 | +0.4% |
+| Entry burn duration, s | 10% | 23.8 / 25.1 | −5.1% | 13.7 / 13.9 | −1.1% |
+| Peak dynamic pressure, kPa | 10% | 44.3 / 45.0 | −1.6%; +2.8% | 62.9 / 60.0 | +4.8%; +5.5% |
+| Peak drag deceleration, m/s² | 10% | 27.2 / 27.4 | −0.8%; −0.6% | 40.9 / 38.6 | +6.0%; +2.0% |
+| Landing burn start, s | 2% | 437.8 / 436.5 | +0.3%; +0.1% | 428.5 / 433.2 | −1.1%; −1.2% |
+| Altitude there, km | 10% | 4.48 / 4.88 | −8.3%; −6.8% Fit | 4.92 / 4.59 | +7.2%; +9.5% Fit |
+| Speed there, m/s | 1% | 313.0 / 310.6 | +0.8%; +2.5% **Miss** | 329.9 / 316.9 | +4.1%; +6.7% **Miss** |
+| Landing burn duration, s | 10% | 31.5 / 33.5 | −5.9%; −5.7% Fit | 33.8 / 32.6 | +3.7%; +4.1% Fit |
+| Touchdown, s | 2% | 469.3 / 470 | −0.2%; −0.3% | 462.3 / 465.8 | −0.8%; −0.9% |
 
-All other entries pass, the ignition altitude of SAOCOM 1A only just. Apogee time and entry-burn start are weak tests, because the altitudes behind them are commands. The SAOCOM 1A webcast stops at 11.9 m/s, so its touchdown time is extrapolated. The simulated touchdowns are at 0.25 m/s.
+Entries without a label pass. Apogee time and entry-burn start are weak tests, because the altitudes behind them are commands. The SAOCOM 1A webcast stops at 11.9 m/s, so its touchdown time is extrapolated.
 
-| Case | Quantity | Computed | Reference | Result |
-|---|---|---|---|---|
-| MBR-V6 | Drag area over mass on five other flights, as a ratio to CRS-11, Mach 2.7 to 1 | 0.99 to 1.04 | 1 | Pass, all five (10%) |
-| MBR-V7 | SAOCOM 1A mass at touchdown, t | 34.8 | 22.2 empty [2] | **Miss**: +12.6 t, 8.2 t allowed |
+| Case | Quantity | Computed | Reference | Allowed | Status |
+|---|---|---|---|---|---|
+| MBR-V6 | Orbital energy after 200 s without thrust or air, relative change | Below 10⁻¹² | 0 | 10⁻⁶ | Pass |
+| MBR-V7 | SAOCOM 1A mass at touchdown, t | 34.5 | 22.2 empty [2] | 8.2 t, 2% of the load | **Miss**, +12.3 t |
 
-SAOCOM 1A burns 30.7 t in boostback, 14.2 t in the entry burn and 7.0 t in landing. For CRS-12 the figures are 35.8, 7.2 and 7.0 t. We found no published figures to compare.
+SAOCOM 1A burns 30.8 t in boostback, 14.2 t in the entry burn and 7.4 t in landing. For CRS-12 the figures are 36.3, 7.3 and 7.6 t. None is published.
 
-**Heating.** The proxy is Sutton–Graves heating on a 0.5 m sphere. It peaks at 2.5 to 6.4 W/cm² on these three flights. Without its entry burn, SAOCOM 1A would reach 18.7 W/cm², 169 kPa and 7.7 g, against 2.5 W/cm², 44 kPa and 2.8 g. The same proxy, applied to SES-10 from its webcast state at cutoff, reaches the limit of [4] if an 18 s entry burn ends at 1,633 m/s. We found no published end speed to compare. Heating of the base by the engines' own exhaust, which flight data show rising during the entry burn [5], is not modeled.
+**Heating.** Sutton–Graves heating on a 0.5 m sphere peaks at 25 to 64 kW/m² on these three flights. Without its entry burn, SAOCOM 1A would reach 187 kW/m², 170 kPa and 7.7 g, against 25 kW/m², 44 kPa and 2.8 g. For SES-10, with an assumed 60 t at cutoff, an 18 s entry burn at full thrust has to end at 1,633 m/s to stay at the limit of [4] (about 20 m/s less or more for 5 t more or less). No end speed is published. The exhaust also heats the base during the entry burn [5]. Document 04 models that.
 
 ### Ignition time and touchdown speed
 
-If the throttle is fixed at the value that just stops the booster (84.7% here), an ignition error $\delta t$ becomes a height error $\delta h$ of about 220 m per second, and touchdown speed is about $\sqrt{2a\,\delta h}$, with $a$ the net deceleration. Near touchdown, thrust over weight is 1.30 at the lowest throttle and 2.44 at full.
+If the throttle is fixed at the value that just stops the booster (84.7% flow here), an ignition error $\delta t$ becomes a height error $\delta h$ of about 214 m per second. The touchdown speed is about $\sqrt{2a\,\delta h}$, with $a$ the net deceleration near the ground, 10.1 m/s². Thrust over weight there is 1.39 at the lowest throttle and 2.43 at full.
 
 | Ignition error | Late: touchdown speed | Early: stops at, then falls and hits at |
 |---|---|---|
-| 0.05 s | 14 m/s | 11 m, 15 m/s |
-| 0.1 s | 21 m/s | 22 m, 21 m/s |
+| 0.01 s | 7 m/s | 2 m, 6 m/s |
+| 0.05 s | 15 m/s | 11 m, 14 m/s |
+| 0.1 s | 21 m/s | 21 m, 20 m/s |
 | 0.2 s | 29 m/s | 43 m, 29 m/s |
-| 0.5 s | 46 m/s | 108 m, 46 m/s |
+| 0.5 s | 46 m/s | 107 m, 46 m/s |
 | 1.0 s | 64 m/s | 214 m, 65 m/s |
 
-Because of the square root, a quarter of the error still leaves half the speed. By the same law, the 6 m/s that [document 09](../09-surface-contact-and-landing.md#srf-m4-landing-gear) uses to size a booster leg allows 9 ms. MBR-V8 checks the law in two ways, a speed ratio of 1.998 against 2 and 20.5 m/s against 21.1 m/s, and both pass.
+A quarter of the error still leaves half the speed. The 6 m/s that [document 09](../09-surface-contact-and-landing.md#srf-m4-landing-gear) uses to size a booster leg allows 8 ms. MBR-V8 compares the model with this law: the speed ratio for four times the error is 1.98 against 2 (10% allowed), and the speed at 0.1 s is 20.8 m/s in both (5%). Both are fits, because the limits are ours.
 
-Other errors act like late ignition. At fixed throttle, thrust 1% low equals 0.29 s, 500 kg of extra mass 0.42 s, and drag 5% low 0.22 s.
+Other errors act like late ignition. At fixed throttle, thrust 1% low equals 0.29 s, 500 kg of extra mass 0.42 s, and drag 5% low 0.23 s. In the game such errors are fixed when the booster is built, and the weather by the campaign seed, so a hard landing always has a cause that can be found. Guidance that recomputes the throttle absorbs them until it reaches full thrust.
 
-Guidance that recomputes the throttle absorbs these errors until it reaches full thrust.
-
-| Case with throttle guidance | Result |
+| Case with throttle guidance and the 100 m gate | Result |
 |---|---|
-| Ignition window for touchdown under 2 m/s | From at least 16 s early (the end of the scan) to 2.0 s late |
-| 2.1, 2.3, 2.6 and 3.1 s late | 10, 23, 35 and 50 m/s |
-| 4 s early; 8 s early | Lands safely, uses 7.9 t; 8.8 t instead of 7.0 t |
-| Lowest throttle 70% instead of 57% | 5.5 s early to 2.0 s late |
-| Booster of 25.8 t at touchdown instead of 34.8 t | 7.0 s early to 1.2 s late |
-| Three engines instead of one, fixed throttle | Saves 2.4 t, but 0.1 s late means 42 m/s |
+| Ignition window for touchdown under 2 m/s | From at least 16 s early (the end of the scan) to 2.6 s late |
+| 2.7, 2.9, 3.2 and 3.7 s late | 8, 24, 37 and 54 m/s |
+| 4 s early; 8 s early | Lands safely, uses 8.2 t; 9.1 t instead of 7.4 t |
+| Lowest throttle 70% instead of 57% | 5.5 s early to 2.3 s late |
+| Booster of 25.9 t at touchdown instead of 34.5 t | 6.0 s early to 1.4 s late |
+| Constant deceleration to the ground, no gate | 15 s early to 2.0 s late, uses 7.0 t |
+| Three engines instead of one, fixed throttle | Saves 2.7 t, but 0.1 s late means 41 m/s |
 
 ### Payload penalty
 
-Payload is to a 200 km circular orbit, due east from Florida (MBR-V9).
+Payload is to a 200 km circular orbit, due east from Florida (MBR-V9). We assume that an expended booster keeps 2 t of propellant and the upper stage 0.6 t, and that the fairing leaves 60 s after upper-stage ignition.
 
-| Booster | Computed | Published [2] | Error | Share lost |
-|---|---|---|---|---|
-| Expended | 24.2 t | 22.8 t | +6.3%, pass (10%) | None |
-| Lands on a ship | 19.4 t | 18.5 t | +5.0%, pass (10%) | 19.8% against 18.9%, pass (5 points) |
-| Returns to launch site | 14.9 t | None found | | 39% |
+| Booster | Computed | Published [2] | Error | Allowed | Share of payload lost | Status |
+|---|---|---|---|---|---|---|
+| Expended | 24.3 t | 22.8 t | +6.5% | 5% | None | **Miss** |
+| Lands on a ship | 19.4 t | 18.5 t | +4.7% | 5% | 20.2% against 18.9%, 5 points allowed | Fit, both |
+| Returns to launch site | 14.9 t | None found | | | 39% | |
 
-The ship case ends its entry burn where heating stays at the 200 kW/m² limit. That replaced a dynamic pressure limit we had guessed, which gave a 24% loss. Both recovery cases also carry the unexplained 12 t from MBR-V7. Without it the ship payload would be 21.6 t and the loss 11%, and both would miss.
+The ship case starts its entry burn at 60 km and ends it where heating stays at the 200 kW/m² limit. It is a fit because that limit was adopted after seeing the published payload. Both recovery cases carry the unexplained 12 t. Without it the ship payload would be 21.5 t and the loss 11%. SpaceX's chief executive once put the penalty for a reusable booster at 30 to 40% [8], without saying which kind of landing.
 
 ### Live vehicles and computing cost
 
-The SAOCOM 1A booster and upper stage are in flight together for 326 s and under power together for 92 s. Both must stay in Live, because the booster's quiet stretch (below 0.01 Pa from T+197 to 296 s) falls inside the upper stage's burn. If both fairing halves are also recovered, one Falcon 9 uses up the [four guaranteed Live places](../00-foundations.md#5-step-sizes). A triple-core rocket with fairing recovery needs six.
+The SAOCOM 1A booster and upper stage are in flight together for 328 s and under power together for 96 s. The booster could run in Coast from T+198 to 296 s, while its dynamic pressure is below 0.01 Pa, but the clock can't pass 10× because the upper stage is still burning. One Falcon 9 takes two of the [four guaranteed Live places](../00-foundations.md#5-step-sizes), and a triple-core rocket with two returning side boosters takes all four.
 
 | Delegated flight job, launch to touchdown and orbit | Value |
 |---|---|
-| Steps at 10 ms, booster and upper stage | 46,679 and 61,100 |
+| Steps at 10 ms, booster with the stack before separation; upper stage after it | 46,900; 47,000 |
 | Steps at 1 ms, for 5 s of leg contact | 5,000 |
-| Operations per vehicle, from the cost tables in documents 01, 02, 03, 05 and 06, with aerodynamics assumed | 1.4 million per simulated second, plus engines |
-| Whole flight, with landing guidance | 1.9 billion operations |
-| Time on one core at a billion useful operations per second | 1.9 s per job, 9 minutes for 300 |
-| The same if each vehicle used the 10 million per second in [document 15](../15-prediction-and-explanation.md#6-time-warp-packets-and-cost) | 11 s per job, 54 minutes for 300 |
+| Operations per vehicle, from the cost sections of documents 01 to 06 | 1.7 million per simulated second, plus 40,000 per running engine |
+| Whole flight, with convex landing guidance | 2.0 billion operations |
+| Time on one core at the 10 million operations per simulated second that [document 15](../15-prediction-and-explanation.md#6-time-warp-packets-and-cost) budgets until real code is measured | 9.4 s per job, 47 minutes for 300 |
 
-Budget 11 s per job until real code has been measured. Steps of 50 ms change touchdown time by 0.04 s and peak dynamic pressure by less than 0.001%, so 10 ms is ample for the trajectory.
+A recovery advanced from a certified table follows [foundations section 4.4](../00-foundations.md#44-delegated-flights): the table gives propellant margin, wear and loads, and never decides whether the landing succeeds. Steps of 50 ms change touchdown time by 0.01 s, so 10 ms is ample for the trajectory as long as ignition is solved as an event.
+
+### Targets for the real implementation
+
+GNC-V24 in [document 05](../05-attitude-guidance-navigation-communication.md#8-validation) and AER-V34 in [document 04](../04-aerodynamics-atmospheres-entry.md#targets-for-the-real-implementation) test their own parts of this flight.
+
+| Case | Quantity | Expected | Allowed | Source | Venue | Status |
+|---|---|---|---|---|---|---|
+| MBR-V10 | SAOCOM 1A and CRS-12 with the full models (rotation, tank state, GNC-M11's convex plan, AER-M11), from the commands in section 2 | The webcast values of the recovery table; touchdown at or below 2 m/s | As in that table | [3] | Headless mission | Target |
+| MBR-V11 | The same flight as a delegated job and in Live | Identical event times, propellant and peak loads | None | Foundations 4.4 | Headless mission | Target |
 
 ## 5. What the misses mean
 
-**The landing burn is too short because real boosters ease off near the ground.** From 50 m/s to touchdown the model takes 4.6 to 4.7 s and the webcasts show 6.6 to 7.4 s. That is most of the gap on the two cargo flights and 2 of 5 s on SAOCOM 1A, whose burn also starts 0.5 km higher than computed. A constant-deceleration law is good enough for background boosters. A booster the player watches should fly the full GNC-M11 guidance with a gentler final phase.
+**Speed at cutoff and apogee.** Reading the throttle all the way cuts the CRS-11 cutoff miss from 3.4% to 1.7%. The rest probably lies in the unpublished masses of older versions. A cutoff 1% fast raises apogee speed by 1.9%, and 1 t more spacecraft mass lowers it by 1.0% on CRS-12. Together these explain at most two thirds of that miss.
 
-**The backup law needs drag in its ignition test.** As written in document 05, it compares $v^2/2h$ with thrust alone. On SAOCOM 1A that lights the engine at 26 km and 666 m/s, 11 s after the entry burn. Here the script predicts the burn with drag and lights at the last moment that still stops in time.
+**Speed at landing-burn start.** It is close to terminal velocity, so 1% there is worth 2% in mass or drag. Drag area over mass varies between six flights by up to 4% on average and 11% at a single Mach number, and the model doesn't have the air density of the day. On CRS-12 the model also lights 330 m higher. The webcast speed at that altitude is 322 m/s, which leaves a difference of 2.4%.
 
-**Loss of drag behind the plume has to be modeled.** Leaving it out moves landing ignition down to 3.5 km on SAOCOM 1A and 3.6 km on CRS-12, 22 to 29% below the webcast. The simple rule used here is enough, but document 04 must own it, and it needs the exhaust packet requested as [PRP-Q1](../02-propulsion.md#10-questions-for-other-teams).
+**The 12 t is unexplained.** All three boosters land at 34 to 35 t. Taking the published 282 s at sea level as correct, with the thrusts, removes 2.9 t. An upper stage 4 t heavier or 1% more propellant moves the result by 1.4 t or less. Either the published empty mass leaves something out, or real boosters land with several tonnes of propellant. [Document 03](../03-structures-and-mass.md#targets-which-need-the-real-implementation) doesn't use that empty mass (STR-V24).
 
-**Speeds that miss by 2 to 3% trace partly to ascent.** Reading the throttle all the way cuts the CRS-11 cutoff miss from 3.3% to 1.6%. The rest probably lies in the unpublished masses of older versions. A cutoff 1% fast raises apogee speed by 1.9%, which explains about half of the CRS-12 miss. The landing-burn speed is close to terminal velocity, so 2% there is worth 4% in mass or drag, about the scatter between flights in MBR-V6.
+**Expendable payload.** The model is 1.5 t optimistic. Reserves and steering losses that aren't published would lower it.
 
-**The 12 t is unexplained.** All three boosters land at 34 to 35 t. A heavier upper stage, 1% in specific impulse or 1% in propellant each move this by 1.5 t or less. Either the secondary-source empty mass leaves something out, or real boosters land with several tonnes of propellant. The published ship payload favors a real 12 t of some kind, because the model overshoots without it. [Document 03](../03-structures-and-mass.md#targets-which-need-the-real-implementation) is right not to calibrate on that empty mass (STR-V24).
-
-**Conclusion for fidelity.** F2 with a drag table by Mach number is enough for the flight path and loads of a recovery, and nothing here calls for F3 at run time. Propellant can't be judged from public data. Ignition must be solved as an event inside the step, because 10 ms is already worth about 6 m/s at fixed throttle. During descent the display should show the predicted stopping height, because ignition time controls it directly.
+**The end of the landing burn.** With a constant deceleration to the ground, the last 50 m/s take 4.6 to 4.7 s and the SAOCOM 1A burn is 14.6% too short. With the 100 m gate they take 7.5 to 8.1 s. The webcasts show 6.6 to 7.4 s.
 
 ## 6. Sources
 
-1. SpaceX, [*Falcon User's Guide*](https://www.spacex.com/media/falcon-users-guide-2025-05-09.pdf), May 2025. It gives total liftoff thrust as 7,605 kN in one place and 7,686 kN in a table. We use the first, which is nine times 845 kN.
-2. Wikipedia, [*Falcon 9 Full Thrust*](https://en.wikipedia.org/wiki/Falcon_9_Full_Thrust), read 2026.
+1. SpaceX, [*Falcon User's Guide*](https://www.spacex.com/media/falcon-users-guide-2025-05-09.pdf), May 2025. It gives total liftoff thrust as 7,605 kN in one place and 7,686 kN in a table. We use the first, which is nine times 845 kN. The lowest throttle is 108,300 of 190,000 lbf at sea level.
+2. Wikipedia, [*Falcon 9 Full Thrust*](https://en.wikipedia.org/wiki/Falcon_9_Full_Thrust), read 2026. Propellant is the sum of its tank capacities. It gives 934 kN for the upper stage, where we follow [1].
 3. shahar603, [*Telemetry-Data*](https://github.com/shahar603/Telemetry-Data), GitHub, last changed January 2020. Speed and altitude read from SpaceX webcasts.
-4. S. Stappert, J. Wilken, L. Bussler, M. Sippel (DLR), [*A Systematic Assessment and Comparison of Reusable First Stage Return Options*](https://elib.dlr.de/133400/1/IAC-2019_D2_3_10_draft_final.pdf), IAC-19-D2.3.10, 2019. It puts the payload loss for return to launch site at 50% or more for its own launchers, to a higher orbit than ours.
+4. S. Stappert, J. Wilken, L. Bussler, M. Sippel (DLR), [*A Systematic Assessment and Comparison of Reusable First Stage Return Options*](https://elib.dlr.de/133400/1/IAC-2019_D2_3_10_draft_final.pdf), IAC-19-D2.3.10, 2019. For its own launchers it puts the payload loss of a return to the launch site at 50% or more, to a higher orbit than ours.
 5. R. Braun, B. Sforzo, C. Campbell, [*Advancing Supersonic Retropropulsion Using Mars-Relevant Flight Data: An Overview*](https://ntrs.nasa.gov/api/citations/20170008535/downloads/20170008535.pdf), 2017.
-
-Two press kits turned up in a search but could not be opened: [SAOCOM 1A](https://sky-brokers.com/wp-content/uploads/2025/06/SpaceX-SAOCOM-1A-Press-Kit.pdf) and [CRS-11](https://sky-brokers.com/wp-content/uploads/2025/03/SpaceXNASA-CRS-11-Mission-Press-kit.pdf). Compare their planned event times with the webcast readings first. We found no peer-reviewed reconstruction that tabulates a Falcon 9 trajectory.
+6. SpaceX, [*SAOCOM 1A press kit*](https://sky-brokers.com/wp-content/uploads/2025/06/SpaceX-SAOCOM-1A-Press-Kit.pdf), 2018. Planned event times.
+7. SpaceX and NASA, [*CRS-11 press kit*](https://sky-brokers.com/wp-content/uploads/2025/03/SpaceXNASA-CRS-11-Mission-Press-kit.pdf), 2017. Planned event times.
+8. SpaceNews, [article on Falcon 9 prices and performance](https://spacenews.com/?p=59703), quoting Elon Musk.
+9. Wikipedia, [*SpaceX CRS-11*](https://en.wikipedia.org/wiki/SpaceX_CRS-11) and [*SpaceX CRS-12*](https://en.wikipedia.org/wiki/SpaceX_CRS-12), read 2026. Capsule 4.2 t, cargo 2.71 and 2.91 t.
+10. eoPortal, [*SAOCOM*](https://www.eoportal.org/satellite-missions/saocom). It gives 3,050 kg for the identical SAOCOM 1B, and other figures elsewhere on the page.
