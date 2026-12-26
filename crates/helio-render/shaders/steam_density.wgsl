@@ -8,7 +8,8 @@ const DRY: f32 = 0.0040;        // the air dissolves steam this thin, and sooner
 const LOWEST_CUT: f32 = 0.16;   // how far crests stand out from the cloud, and
 const DEEPEST_CUT: f32 = 0.86;  // how far clear air reaches into the creases
 const TILE: f32 = 13.0;         // size of the noise tile, m
-const FINE: f32 = 5.3;          // the second look at the tile is this much finer
+const FINE: f32 = 5.3;          // the second look at the tile is this much finer,
+const LARGE: f32 = 2.9;         // and a third, where the billows outgrow the tile's, this much coarser
 const QUICK_LIFE: f32 = 0.22;   // seconds a billow lasts beside the bucket
 
 // What the grids know of the steam at one place.
@@ -69,6 +70,14 @@ fn billow_layer(q: vec3f, eddy: f32, blur: f32) -> f32 {
     a.w = 0.0;
     var sum = dot(coarse - MIDDLE, a);
     var total = dot(a, a);
+    if eddy > 2.0 {
+        let turned = vec3f(q.x * 0.8 - q.z * 0.6, q.y, q.z * 0.8 + q.x * 0.6) + 5.7;
+        let large = textureSampleLevel(billows, linear_repeat, turned / (LARGE * TILE), log2(max(blur * texels / LARGE, 1.0)));
+        let big = sizes * LARGE;
+        let c = pow(big / eddy, vec4f(SLOPE)) * smoothstep(vec4f(2.2 * eddy), vec4f(0.8 * eddy), big);
+        sum += dot(large - MIDDLE, c);
+        total += dot(c, c);
+    }
     if blur < 0.4 {
         let turned = vec3f(q.x * 0.8 + q.z * 0.6, q.y, q.z * 0.8 - q.x * 0.6) + 3.1;
         let fine = textureSampleLevel(billows, linear_repeat, turned * FINE / TILE, log2(max(blur * FINE * texels, 1.0)));

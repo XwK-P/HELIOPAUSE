@@ -23,6 +23,8 @@ impl Plugin for BenchmarkPlugin {
     }
 }
 
+const HIDDEN: &str = "Nothing was drawn, because the window was hidden or nobody is connected to this computer's screen. \
+                      Run it again with the window in front, or with --no-window.";
 /// A picture that takes this long isn't slow, it is not drawn at all, s.
 const LONGEST_WAIT: f32 = 5.0;
 
@@ -72,7 +74,7 @@ fn measure(mut desk: ResMut<Desk>, mut bench: ResMut<Bench>, timing: Res<Timing>
     bench.waited = if fresh { 0.0 } else { since };
     if bench.waited > LONGEST_WAIT {
         desk.session.stop();
-        bench.outcome = Some(Outcome::Stopped("The window was hidden, so nothing was drawn. Run it again and leave the window in front."));
+        bench.outcome = Some(Outcome::Stopped(HIDDEN));
         return;
     }
     if run.stage() == Stage::Settling {
@@ -106,7 +108,7 @@ fn finish(mut desk: ResMut<Desk>, mut bench: ResMut<Bench>, adapter: Res<RenderA
         machine: machine(&adapter),
         quality: desk.quality_name().into(),
         size: desk.options.inside.unwrap_or(report.size),
-        window: [window.physical_width(), window.physical_height()],
+        window: if desk.options.no_window { [0, 0] } else { [window.physical_width(), window.physical_height()] },
         vsync: "asked off",
         passes: bench.passes.list(),
         peak_memory: *bench.memory.lock().unwrap_or_else(PoisonError::into_inner),
