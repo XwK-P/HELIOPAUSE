@@ -208,7 +208,7 @@ impl Reader<'_> {
 
     fn report(&mut self, call: &ExprCall, excuse: bool) {
         let args: Vec<&Expr> = call.args.iter().collect();
-        let [id, quantity, value] = args[..] else { return self.refuse(call.span(), "this takes an id, a quantity and a value, or a reason") };
+        let [id, quantity, value] = args[..] else { return self.refuse(call.span(), "report takes an id, a quantity and a value") };
         let text = |e: &Expr| if let Some(Lit::Str(s)) = names::literal(e) { Some(s.value()) } else { None };
         match text(id) {
             Some(id) => self.out.calls.push(Call { file: self.path.to_owned(), line: call.span().start().line, id, quantity: text(quantity), excuse }),
@@ -269,8 +269,10 @@ impl<'ast> Visit<'ast> for Reader<'_> {
     fn visit_expr_call(&mut self, e: &'ast ExprCall) {
         let Expr::Path(path) = names::bare(&e.func) else { return visit::visit_expr_call(self, e) };
         let name = path.path.segments.last().map(|s| s.ident.to_string()).unwrap_or_default();
-        if ["report", "not_here"].contains(&name.as_str()) {
-            self.report(e, name == "not_here");
+        // With other than three words it is a function of the test's own that has the same name.
+        let excuse = name == "not_here" && e.args.len() == 3;
+        if excuse || name == "report" {
+            self.report(e, excuse);
         } else {
             self.call(e.span(), &name, None, &e.args.iter().collect::<Vec<_>>());
         }
