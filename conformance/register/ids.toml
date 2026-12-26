@@ -314,6 +314,7 @@ FLR-V3b = { in = "docs/simulation/10-failures-and-reliability.md", limit = "0", 
 FLR-V4 = { in = "docs/simulation/10-failures-and-reliability.md", limit = "3%", words = "47661660" }
 FLR-V5a = { in = "docs/simulation/10-failures-and-reliability.md", limit = "1%", words = "0c446c8f" }
 FLR-V5b = { in = "docs/simulation/10-failures-and-reliability.md", limit = "5%", words = "c98fc575" }
+FLR-V5c = { in = "docs/simulation/10-failures-and-reliability.md", limit = "0.01", words = "2713d779" }
 FLR-V6a = { in = "docs/simulation/10-failures-and-reliability.md", limit = "factor 1.5", words = "40d03775" }
 FLR-V7 = { in = "docs/simulation/10-failures-and-reliability.md", limit = "factor 1.5", words = "fe3be930" }
 FLR-V8b = { in = "docs/simulation/10-failures-and-reliability.md", limit = "10⁻⁶", words = "65260897" }
@@ -567,7 +568,7 @@ PRP-V31 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%; 10%", words 
 PRP-V32 = { in = "docs/simulation/02-propulsion.md", limit = "0.2%; 0.01; 0.5%; 5%; 0.3%; 3%; 0.01; 25%", words = "c013bec9" }
 PRP-V33 = { in = "docs/simulation/02-propulsion.md", limit = "1%; 5%; 10%; 0.5%; 2%; 0.5%; 5%; 0.5%; 2%; 5%; 7%; 9%", words = "3f590069" }
 PRP-V34 = { in = "docs/simulation/02-propulsion.md", limit = "2%; 0.5%; 0.5%; 0.5%; 25%", words = "8053c5cd" }
-PRP-V35 = { in = "docs/simulation/02-propulsion.md", limit = "0.01; 0.1%; 20%; 25% rms; 30%", words = "7c0241a5" }
+PRP-V35 = { in = "docs/simulation/02-propulsion.md", limit = "0.01; 0.1%; 20%; 25% rms; 30%; 0.06; 80%; exact; 0.1%; 2%", words = "e2d9e5c5" }
 PRP-V4 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%", words = "84ccb7e5" }
 PRP-V5 = { in = "docs/simulation/02-propulsion.md", limit = "all", words = "e98029af" }
 PRP-V6 = { in = "docs/simulation/02-propulsion.md", limit = "10%; flow 15%", words = "ca57b44e" }
