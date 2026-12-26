@@ -58,6 +58,8 @@ struct Frame {
     fire_dial: f32,              // light of the exhaust over what the simulation expects
     bucket_exit: vec3f,          // center of the opening the turned exhaust leaves through
     pixel_angle: f32,            // angle one pixel covers, radians
+    spare: vec3f,
+    local_eye: f32,              // how far each part of the eye adapts by itself, 0 for a camera
     emitters: array<Emitter, 10>,
     lamps: array<Lamp, 8>,
 }

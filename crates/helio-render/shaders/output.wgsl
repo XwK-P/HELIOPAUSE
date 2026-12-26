@@ -19,8 +19,8 @@ fn film(color: vec3f) -> vec3f {
     let v2 = v * v;
     let v4 = v2 * v2;
     var c = 15.5 * v4 * v2 - 40.14 * v4 * v + 31.96 * v4 - 6.868 * v2 * v + 0.4298 * v2 + 0.1191 * v - 0.00232;
-    // Deeper shadows and fuller color than the plain curve.
-    c = pow(max(c, vec3f(0.0)), vec3f(1.18));
+    // A little deeper shadows and fuller color than the plain curve.
+    c = pow(max(c, vec3f(0.0)), vec3f(1.06));
     c = mix(vec3f(luminance(c)), c, 1.28);
     return pow(max(outset * c, vec3f(0.0)), vec3f(2.2));
 }
@@ -34,6 +34,15 @@ fn night_vision(c: vec3f) -> vec3f {
     let day = smoothstep(-2.0, 0.5, log2(max(real, 1e-7)) / 3.3219);
     let rod = dot(c, vec3f(0.08, 0.60, 0.42));
     return mix(rod * vec3f(0.82, 1.0, 1.06), max(LAMPLIGHT * c, vec3f(0.0)), day);
+}
+
+// Each part of the retina adapts to the light that falls near it, so the eye reads a flame and the steel beside
+// it at once, where a camera must choose. `around` is the light of the wider neighborhood.
+fn locally_adapted(c: vec3f, around: vec3f) -> vec3f {
+    if frame.local_eye <= 0.0 { return c; }
+    let own = log2(luminance(c) / 0.18 + 1e-4);
+    let near = log2(luminance(around) / 0.18 + 1e-4);
+    return c * exp2(clamp(-frame.local_eye * mix(near, own, 0.6), -4.0, 2.0));
 }
 
 // Largest bend, radians. Real hot air bends light by a thousandth of a radian or less.
@@ -79,7 +88,8 @@ fn sharpened(uv: vec2f) -> vec3f {
 
 @fragment
 fn output_fs(in: Fullscreen) -> @location(0) vec4f {
-    let c = mix(sharpened(in.uv + shimmer(in.uv)), textureSampleLevel(veil, linear_clamp, in.uv, 0.0).rgb, VEIL);
+    let around = textureSampleLevel(veil, linear_clamp, in.uv, 0.0).rgb;
+    let c = locally_adapted(mix(sharpened(in.uv + shimmer(in.uv)), around, VEIL), around);
     let dither = (pixel_noise(vec2u(in.position.xy)).x - 0.5) / 255.0;
     return vec4f(film(night_vision(c)) + dither, 1.0);
 }

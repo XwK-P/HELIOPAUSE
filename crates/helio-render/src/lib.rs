@@ -31,6 +31,9 @@ use view::{Passes, View};
 /// Light the clear desert air scatters out of a beam, 1/m. One can see 30 km.
 const HAZE: f32 = 1.3e-4;
 
+/// Share of a difference in brightness, in stops, that the eye evens out between parts of the view.
+const LOCAL_EYE: f32 = 0.4;
+
 /// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
 const LAZY_FLOW: f64 = 0.3;
 
@@ -178,6 +181,7 @@ impl Renderer {
         f.pixel_angle = camera.fov / size.y;
         f.haze = HAZE;
         f.fire_dial = FIRE_DIAL;
+        f.local_eye = if matches!(self.exposure, Exposure::Fixed(_)) { 0.0 } else { LOCAL_EYE };
         self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(f));
         self.gpu.queue.write_buffer(&self.mirror_buffer, 0, bytemuck::bytes_of(&mirrored(f)));
     }

@@ -106,9 +106,9 @@ fn settled(histogram: &[u32]) -> Option<f32> {
 }
 
 const MIDDLE_GRAY: f32 = 0.18;
-/// Brightness drawn as middle gray over the mean brightness in view. In the close view at steady burn this puts
-/// middle gray four stops under the jet (direction sheet, 4.8).
-const GRAY_OVER_MEAN: f32 = 10.0;
+/// Brightness drawn as middle gray over the mean brightness in view. With what each part of the eye
+/// does by itself, both the jet and the steel beside it can be read in the close view (direction sheet, 4.8).
+const GRAY_OVER_MEAN: f32 = 2.5;
 /// Exposure for the darkest night: starlit ground is just visible.
 const BRIGHTEST_EXPOSURE: f32 = 45.0;
 
