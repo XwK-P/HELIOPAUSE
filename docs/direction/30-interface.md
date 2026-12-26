@@ -73,7 +73,8 @@ The Call is the player's one explicit prediction, made on the world itself (GDD 
 | Old | An age beside it, such as "4 min old". Any reading older than its own refresh period shows its age, and every reading that crossed a light-time delay always does (GDD 8.2) |
 | Lost | Dashes in place of the figure, with the time of the last report |
 | Suspect | The figure struck through once with the tag SUSPECT, when the agency has detected a fault in the sensor. An undetected fault shows nothing, because nobody knows |
-| Unmapped | Cross-hatching and the word "unmapped", on maps and on any figure taken from one (GDD 9.5) |
+| Unmapped | Cross-hatching and the word "unmapped", on maps and on any figure taken from one, where no real mission has mapped the ground (GDD 9.5) |
+| Not yet surveyed | Wide hatching and the words "not yet surveyed", where the agency in this campaign has not yet measured what is shown |
 | Rehearsal | Everything in the Simulator carries the word REHEARSAL in the frame, and the frame's border is drawn dashed (section 4.6) |
 
 - **Must.** A figure is never more exact than what is known. In the Working wording, a figure is rounded so that its last digit is no finer than a tenth of the band's half-width. The Raw wording shows everything.
@@ -131,7 +132,7 @@ Every instrument can be read three ways, chosen per instrument at any time (GDD 
 
 | Wording | What it is | Example |
 |---|---|---|
-| **Plain** | One sentence, with the one number that matters and the state in words | "Chamber pressure is steady at 21 bar, as planned." |
+| **Plain** | One sentence, with the one number that matters and the state in words | "Chamber pressure is steady at 21.2 bar, as planned." |
 | **Working** | The instrument: a gauge, tape or strip with the Line, the figure and the unit | A strip with dashed plan, hatched band and solid live trace, reading 21.2 bar |
 | **Raw** | Everything: the figure at full precision, unit, status, age, the predicted value, both edges of the band, each limit, and the channel's address | `engine[1].chamber_pc 21.17 bar, measured, 0.02 s old, plan 21.05, band 20.4 to 21.9, gate 18.0` |
 
@@ -232,7 +233,7 @@ The Record is where the player understands what happened (GDD 2.5). It reads lik
 - **Must.** The Last Good Moment is marked on the flight's strip of time, with the actions the flight offered there. Beside it is one control, "Rehearse from here", which opens the Simulator (GDD 5.10).
 - **Must.** An Envelope is drawn as the region that has been demonstrated, with each test and flight as a point in it. Outside it only the axes are drawn.
 - **Must.** When an update to the game has recomputed a band on a certified Procedure (GDD 14.4), the Record shows the old band as a dotted outline beside the new one on that Procedure's page until its next flight, with one line saying what changed. If a margin has gone negative, that is an alert.
-- **Must.** Maps in the Atlas show what the agency has measured. An area no mission has mapped is cross-hatched and labeled.
+- **Must.** Maps in the Atlas show what the agency has measured. An area the agency has not yet surveyed is hatched and labeled "not yet surveyed". An area that no real mission has mapped is cross-hatched and labeled "unmapped".
 
 ### 4.6 The Simulator
 
@@ -242,7 +243,7 @@ The Simulator is a Console in rehearsal (GDD 5.8). It looks exactly like the rea
 
 Commit is the one verb (GDD 2.4), and it has one control.
 
-- **Must.** The Commit control looks the same and sits in the same place in every place: at the lower right of whatever is being committed. It is a guarded control.
+- **Must.** A Commit that starts a test or a flight, signs a waiver or publishes a Commitment is made with one control, which looks the same and sits in the same place in every place: at the lower right of whatever is being committed. It is a guarded control. Passing a Commit Gate is also a Commit (GDD 2.4), and it is made on the gate's panel below, by the gate's own rules.
 - **Must.** Beside it, before it is thrown, is what is being predicted: the Call, and the lines of the Margin Sheet that this Commit spends.
 - **Must.** There is no "are you sure" question. The guard is the question.
 - **Must not** give Commit the starting focus, or bind it to the same input as accepting or moving on.
@@ -253,10 +254,10 @@ Commit is the one verb (GDD 2.4), and it has one control.
 |---|---|
 | The limits | One row for each gate limit: its name, the limit, the live value with its Line, and the word "go" or "no go" with a shape for each |
 | The gate's state | "Go" when every row is go, "no go" otherwise |
-| What happens next | What the gate will do by itself and when: "Goes in 12 s", "Runs the no-go branch in 12 s", or at a hold point "Waiting for your answer" |
-| The ways out | Each abort option still open, with the time left to it as a figure and a shrinking bar |
+| What happens next | What the gate will do by itself and when: "Goes in 12 s", "Runs the no-go branch in 12 s", at a hold point "Waiting for your answer", or at the gate that starts a test or a flight "Waiting for your Commit" |
+| The ways out | Each abort option still open, with the time left to it as a figure and a shrinking bar. Under ten seconds the figure is in tenths |
 | The Call | The default, in place, to move or leave |
-| The answer | Go and no go. When the gate reads no go, go is under a guard, and the Record keeps the override |
+| The answer | Go and no go. When the gate reads no go, go is under a guard, and the Record keeps the override. At the gate that starts a test or a flight, go is the guarded Commit control |
 
 - **Must.** The panel can be answered while paused, and the answer acts when the clock resumes (GDD 5.14).
 - **Must.** Limits are set at the Bench, on the Procedure, on a panel of the same form.
@@ -302,7 +303,7 @@ The Pull-Back is one continuous move from a switch to the vehicle, its orbit and
 - **Must.** A scale bar with a figure is always shown, and so is the name of what the view is centered on.
 - **Must.** Marks appear and fade by scale, and labels never pile up. When there is no room, the order of keeping is: the vehicle of the player's seat, its target, anything with an open alert, and then the rest.
 - **Must.** A body too small to see gets a ring and its name, so it can be found. The ring is an instrument mark of constant size. The body itself stays in the world.
-- **Must.** Beyond about 45,000 km from the seat, a vehicle is a marker at the agency's estimate, with its band and its age (GDD 9.5).
+- **Must.** Beyond about 45,000 km from the player's seat or Console, or from Earth when no seat is taken, a vehicle is a marker at the agency's estimate, with its band and its age (GDD 9.5).
 
 ### 7.2 A path
 
@@ -394,30 +395,30 @@ When the budget is short, the sharpness of instruments on a cockpit panel gives 
 
 The technical design already checks that a fresh Console shows every guarded command and critical channel (CON-08), that Consoles keep their marks apart in gray at every text size (CON-19), that a flight can be flown on each device alone (PLT-08) and that input is answered in time (PLT-11). These checks add the direction's own rules.
 
-| Check | What is measured | Pass | Where it runs |
-|---|---|---|---|
-| IFC-01 | Marks differ without color: every style in the instrument renderer's style table | Each pair of styles differs in dash pattern, hatching, line weight by at least one unit, or shape | Build |
-| IFC-02 | The Line is everywhere: every channel shown on the Console of every reference Article | Each has a predicted trace, a band and a live trace | Headless run |
-| IFC-03 | Leaving the band is marked: 20 recorded flights in which a trace leaves its band | A flag at the crossing within one frame, kept to the end. The live trace doubled while outside | Recorded frames |
-| IFC-04 | Age is shown: a Console commanding a vehicle 4 light-minutes away | Every reading shows an age within 1 s of the true one. The vehicle's marker says "as of" the same age | Recorded frames |
-| IFC-05 | Contrast: every color role on each ground, and every pair in high contrast | At least 7 to 1 on both grounds, and at least 15 to 1 in high contrast | Build |
-| IFC-06 | Marks over the world do not follow the eye: one mark over a scene at noon and at night, with fog and with glare | Width equal. Brightness on screen within 2% | Recorded frames |
-| IFC-07 | Text scales: every reference Article's Console at three quarters, one, one and a half and two times the default | No text a flight depends on under 9 px. No text clipped or overlapping. CON-08 still holds | Software drawing |
-| IFC-08 | Targets: every control on those Consoles | At least 28 px each way at the default size. A guard and its switch are separate targets | Software drawing |
-| IFC-09 | One input at a time: every action in the input table, on each device | Reachable by single inputs in sequence. None needs a hold over 0.5 s, a repeat or a double press. Each can be rebound | Build |
-| IFC-10 | The frame stays: every frame of a session that visits all four places and the Pull-Back, with reduced motion on and off | Clock, seat and alerts present in every frame, and the caption line in every frame unless the player turned it off. With reduced motion, no instrument moves without a change of value | Recorded frames |
-| IFC-11 | Nothing takes the controls: the same session, with ten alerts raised | No element opened by the game covers an instrument or moves the focus | Headless run |
-| IFC-12 | Going ahead: starting a test, flying a certified Procedure, scheduling a flight and answering a gate | Each completes with no field filled in | Headless run |
-| IFC-13 | Commit stands apart: every Commit control | Never the starting focus. Not bound to the input that accepts. Takes two actions. The Call and the Margin Sheet lines are in view | Build and headless run |
-| IFC-14 | The gate panel is whole: every open Commit Gate in 20 recorded flights | Each gate limit beside its live value. Each open abort option with its time left, within 0.1 s of the simulation's. What the gate will do by itself is stated | Recorded frames |
-| IFC-15 | A rehearsal is labeled: every frame in the Simulator, and every frame outside it | REHEARSAL and the dashed border present in all of the first and none of the second | Recorded frames |
-| IFC-16 | Held up: every instrument in the cockpit of every reference Article | One action brings it flat at the chosen text size | Headless run |
-| IFC-17 | Three wordings: every instrument | Offers all three. The figure in the Plain sentence equals the Working figure. Changing the wording moves no other instrument | Headless run |
-| IFC-18 | No false precision: every Working figure | Its last digit is no finer than a tenth of the band's half-width | Headless run |
-| IFC-19 | The frame is named: every path shown in the planner | A frame name is on screen. Every simple ellipse carries its label | Recorded frames |
-| IFC-20 | Everything can be asked: every mark type, control kind, tag and glossary term | Each has a name and one sentence | Build |
-| IFC-21 | The words keep the tone: every text template | No exclamation mark. No word on the list of superlatives. No chance of success, reliability figure or score | Build |
-| IFC-22 | Alerts are whole: every alert in 20 recorded flights | Each says what, where and since when, shows its age if it came from afar, sounds once and has "Go there" | Recorded frames |
+| Check | What is measured | Pass | Source of the pass value | Where it runs |
+|---|---|---|---|---|
+| IFC-01 | Marks differ without color: every style in the instrument renderer's style table | Each pair of styles differs in dash pattern, hatching, line weight by at least one unit, or shape | GDD 8.7. Section 2 | Build |
+| IFC-02 | The Line is everywhere: every channel shown on the Console of every reference Article | Each has a predicted trace, a band and a live trace | GDD 5.3 | Headless run |
+| IFC-03 | Leaving the band is marked: 20 recorded flights in which a trace leaves its band | A flag at the crossing within one frame, kept to the end. The live trace doubled while outside | GDD 5.3. Section 2.1 | Recorded frames |
+| IFC-04 | Age is shown: a Console commanding a vehicle 4 light-minutes away | Every reading shows an age within 1 s of the true one. The vehicle's marker says "as of" the same age | GDD 8.2. Section 2.3 | Recorded frames |
+| IFC-05 | Contrast: every color role on each ground, and every pair in high contrast | At least 7 to 1 on both grounds, and at least 15 to 1 in high contrast | Section 2.4. The contrast measure of the Web Content Accessibility Guidelines | Build |
+| IFC-06 | Marks over the world do not follow the eye: one mark over a scene at noon and at night, with fog and with glare | Width equal. Brightness on screen within 2% | Principles, section 2 | Recorded frames |
+| IFC-07 | Text scales: every reference Article's Console at three quarters, one, one and a half and two times the default | No text a flight depends on under 9 px. No text clipped or overlapping. CON-08 still holds | GDD 8.7. Technical design 03, section 10 | Software drawing |
+| IFC-08 | Targets: every control on those Consoles | At least 28 px each way at the default size. A guard and its switch are separate targets | Section 8 | Software drawing |
+| IFC-09 | One input at a time: every action in the input table, on each device | Reachable by single inputs in sequence. None needs an input held for a set time, a repeat or a double press. Each can be rebound | GDD 8.7. Section 8 | Build |
+| IFC-10 | The frame stays: every frame of a session that visits all four places and the Pull-Back, with reduced motion on and off | Clock, seat and alerts present in every frame, and the caption line in every frame unless the player turned it off. With reduced motion, no instrument moves without a change of value | Section 4.1. GDD 8.7 | Recorded frames |
+| IFC-11 | Nothing takes the controls: the same session, with ten alerts raised | No element opened by the game covers an instrument or moves the focus | Section 1.2 | Headless run |
+| IFC-12 | Going ahead: starting a test, flying a certified Procedure, scheduling a flight and answering a gate | Each completes with no field filled in | GDD 5.3 | Headless run |
+| IFC-13 | Commit stands apart: every control that starts a test or a flight, signs a waiver or publishes a Commitment | Never the starting focus. Not bound to the input that accepts. Takes two actions, guard and switch. What is being predicted is in view | Section 5 | Build and headless run |
+| IFC-14 | The gate panel is whole: every open Commit Gate in 20 recorded flights | Each gate limit beside its live value. Each open abort option with its time left, equal to the simulation's to the last digit shown. What the gate will do by itself is stated. With the gate reading no go, go takes two actions | GDD 5.7. Section 5 | Recorded frames |
+| IFC-15 | A rehearsal is labeled: every frame in the Simulator, and every frame outside it | REHEARSAL and the dashed border present in all of the first and none of the second | Section 4.6. GDD 5.8 and 5.10 | Recorded frames |
+| IFC-16 | Held up: every instrument in the cockpit of every reference Article | One action brings it flat at the chosen text size | GDD 8.7. Section 4.3 | Headless run |
+| IFC-17 | Three wordings: every instrument | Offers all three. The figure in the Plain sentence equals the Working figure. Changing the wording moves no other instrument | GDD 8.1. Section 3.1 | Headless run |
+| IFC-18 | No false precision: every Working figure | Its last digit is no finer than a tenth of the band's half-width | Section 2.3 | Headless run |
+| IFC-19 | The frame is named: every path shown in the planner | A frame name is on screen. Every simple ellipse carries its label | Section 7.3. GDD 5.3 | Recorded frames |
+| IFC-20 | Everything can be asked: every mark type, control kind, tag and glossary term | Each has a name and one sentence | Section 3.4. GDD 8.4 | Build |
+| IFC-21 | The words keep the tone: every text template | No exclamation mark. No word on the list of superlatives. No chance of success, reliability figure or score | GDD 9.2 and 5.6 | Build |
+| IFC-22 | Alerts are whole: every alert in 20 recorded flights | Each says what, where and since when, shows its age if it came from afar, sounds once and has "Go there" | GDD 5.14. Section 6.1 | Recorded frames |
 
 Whether a Console is pleasant to use is not a check. It is judged at the feel review (GDD 10.4).
 
@@ -428,7 +429,7 @@ The interface direction adds six things that the game design document does not a
 | | Asking what something is | Holding up an instrument | The strip that shows delay | Run Ahead naming its next known stop | Figures rounded to their band | One lettering for drawings, gauges and hardware |
 |---|---|---|---|---|---|---|
 | 1. Which noun | All five. It reads what a thing already is | Article, through its Console | Procedure: a command on its way | Procedure and Site, through the Manifest | Record: a band is what the agency knows | Article |
-| 2. Prediction, Commit, finding out, hand-over | Finding out | Finding out | Commit and finding out: the player sees that an answer cannot be back yet | Hand-over: the player sees what the program will next ask of them | Prediction: a figure claims no more than is known | None. It is presentation |
+| 2. Prediction, Commit, finding out, hand-over | Finding out | Finding out | Commit and finding out: the player sees that an answer cannot be back yet | Hand-over: the player sees what the program will next ask of them | Prediction: a figure claims no more than is known | Supporting. It serves reading every prediction and every result |
 | 3. Which place | All four | The Console | The Console and the Pull-Back | The Manifest and the frame | All four | All four, and the world |
 | 4. Headless, and against what | Yes. The answers are data, and IFC-20 counts them | Yes. It is a view of the same channel | Yes. The times are the simulation's light times | Yes. The next scheduled Attention Point is known to the clock | Yes. IFC-18 computes it | Yes. The lettering is made and checked by script |
 | 5. Help | Not Help. It changes no work | Not Help. It is the accessibility floor | Not Help. It shows a Law | Not Help. It shows the schedule the player made | Not Help | Not Help |

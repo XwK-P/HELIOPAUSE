@@ -66,7 +66,7 @@ The engine's sound is synthesized from the engine (technical design 06). The nig
 | **Power.** A faster, heavier exhaust is louder | Level follows thrust times exhaust speed |
 | **Direction.** Loudest in front of and beside the exhaust, where it also crackles. Smooth and much quieter behind it | The angle between the listener and the exhaust's final direction |
 | **Distance.** Late, duller and still crackling. At ten kilometers a launch arrives half a minute after the light | The path through the air |
-| **Health.** A steady roar is a healthy engine. A rough buzz is chug, and it climbs and falls in pitch with chamber pressure. A scream is the chamber's own tone and means damage is seconds away. A bang at start means unburned propellant | The simulation's combustion models, and never a random variation |
+| **Health.** A steady roar is a healthy engine. A rough buzz is chug, and it climbs and falls in pitch with chamber pressure. A scream is the chamber's own tone, and the simulation gives the chamber about half a second from its first sign. A bang at start means unburned propellant | The simulation's combustion models, and never a random variation |
 | **The machinery.** Pumps whine at their shaft speed, mostly hidden under full thrust and heard again as they run down. Valves clack. Vents hiss until they close | Shaft speed, valve events, tank states |
 | **The cycle and the propellant.** A solid motor is rougher and cannot be throttled or stopped. A hydrogen engine starts in steps. An ion engine makes no sound that reaches anyone | The engine's definition |
 
@@ -153,7 +153,7 @@ The real difference between a quiet night and a rocket is more than a hundred de
 
 ### 5.2 What is said
 
-Every callout is templated text before it is voice (GDD 9.6). The loop says four kinds of thing.
+Every callout is templated text before it is voice (GDD 9.6). The loop says five kinds of thing.
 
 | Kind | Example | Comes from |
 |---|---|---|
@@ -161,11 +161,13 @@ Every callout is templated text before it is voice (GDD 9.6). The loop says four
 | A gate | "Propulsion is go." | Each gate limit beside its live value (GDD 5.7) |
 | An event | "Mainstage." | The simulation's event log, as far as an instrument shows it |
 | An alert | "Chamber pressure low." | An instrument outside its limit |
+| A hint | "Your high point is climbing. What is your low point doing?" | A simulation fact that an instrument shows, such as a trace leaving its band. Hints are Help. They go from a question to a cue to a demonstration, and the teaching document owns them (GDD 8.3) |
 
+- **Must.** A hint is a callout like any other: captioned, late by the light time and lost in the blackout (GDD 8.3). A flight controller's voice speaks it, never a narrator's.
 - **Must.** The loop says only what an instrument shows. It never knows more than the agency knows, and it never warns before the instrument does.
 - **Must.** Phrases are short, in a fixed order and from fixed lists: who is called, who is calling, the message. Numbers are spoken as an operator would speak them, and a unit is said once.
 - **Must.** The tone is the game's: earnest, dry and warm (GDD 9.2). Nobody shouts, cheers or despairs. A good test ends with "Good test." A loss is reported in the same voice as anything else, and that restraint is where the weight comes from.
-- **Must.** The loop does not chatter. A call that would arrive more than two seconds late is dropped from the voice and kept in the caption log. During a dynamic phase the highest priority call wins.
+- **Must.** The loop does not chatter. When calls queue behind one another at the speaker's end, a call that would have to wait more than two seconds to be spoken is dropped from the voice and kept in the caption log. This has nothing to do with light time, which delays a call and never drops it. During a dynamic phase the highest priority call wins.
 - **Must.** A name the player typed is shown in the caption and never spoken (GDD 9.6).
 - **Should.** At a Commit Gate the positions answer in turn, one short "go" or "no go" for each group of gate limits. It is the gate's own state read aloud, and it gives the player the rhythm of a real count.
 
@@ -173,7 +175,7 @@ Every callout is templated text before it is voice (GDD 9.6). The loop says four
 
 The loop is a simulated signal (GDD 9.6).
 
-- **Must.** It is late by the light time. A crew at the Moon is 1.3 seconds late, at Mars between 3 and 22 minutes, and at the heliopause more than 16 hours. The caption of a late call carries its age.
+- **Must.** It is late by the light time. A crew at the Moon is 1.3 seconds late, at Mars between 3 and 22 minutes, and at the heliopause between about 15 and 17 hours. The caption of a late call carries its age.
 - **Must.** Beyond about three seconds of round trip, calls are written as whole messages that expect no reply. The loop stops being a conversation and becomes a correspondence, which is what it would be.
 - **Must.** It weakens as the link weakens: noise rises, and words are lost when the simulation's link margin is gone. An old analog link fades into hiss. A later digital one stays clean and then breaks into gaps.
 - **Must.** It drops out in the entry blackout, for exactly as long as the simulation says. The caption line shows the loss. Nothing covers the silence.
@@ -211,7 +213,7 @@ The Commit is the one verb of the game, so it gets one sound. It is not a reward
 
 | Music may play | Music never plays |
 |---|---|
-| At the Bench, the Manifest and the Record | While any engine in the scene is running, heard or not |
+| At the Bench, the Manifest and the Record | From the Commit that starts a test or a burn until ten seconds after its instruments show the last engine stopped, whether the engine is heard or not |
 | On the Pull-Back, once the listener has left the vehicle | From shortly before a Commit Gate opens until it is answered |
 | In coasting flight, with nothing pending | While a warning is unacknowledged |
 | During Run Ahead | During a failure, and after a loss until the player has accepted it in the Record |
@@ -280,27 +282,27 @@ Each set says what it cannot show, as the night firing set does. Recordings are 
 
 These checks hold for every scene. Checks AUD-01 to AUD-11 are in the night firing sheet. The technical design's CON-15 (silence in vacuum, arrival time) and CON-16 (every template value has a phrase or is caption-only) are not repeated.
 
-| Check | What is measured | Pass | Where it runs |
-|---|---|---|---|
-| AUD-12 | Every kind of source is late by its distance: an explosion, a thunderclap, a loudspeaker and a landing thud, each at 100 m, 1 km and 10 km in air at 15 °C | First arrival at 0.29, 2.94 and 29.4 s, each within one audio block | Offline render |
-| AUD-13 | Another world's air: a test source at 1 km on Mars and on Earth | Arrival at the distance over that air's sound speed, within one audio block | Offline render |
-| AUD-14 | Inside and outside in vacuum: an engine at full thrust, cabin pressurized, outside pressure zero | A listener 10 m outside hears nothing. In the cabin the engine is at least 20 dB above the fans, and doubling the thrust raises it by 3 dB within 1.5 dB | Offline render |
-| AUD-15 | Thin cabin air: a fan running while cabin pressure falls from 101 kPa to zero | The fan's airborne level falls at every step, and at zero only its structure-borne part is left | Offline render |
-| AUD-16 | The loop is late by light time: a call sent from 384,400 km and from 1 AU | Voice and caption begin 1.28 s and 499 s after sending, within 0.05 s, and in the same frame as each other | Offline render and recorded frames |
-| AUD-17 | The loop drops out: a recorded entry with blackout | No speech from the vehicle between the simulation's start and end of blackout (AER-M18). The caption line shows the loss within 0.5 s | Offline render and recorded frames |
-| AUD-18 | Voices are on a radio: every phrase in the bank, through the loop | Level outside 300 to 3,400 Hz at least 30 dB under the level inside | Build |
-| AUD-19 | Voices can be told apart: every pair in the set | Mean pitch differs by at least 3 semitones, or speaking rate by at least 15% | Build |
-| AUD-20 | No voice is sped up: any call at any clock rate | Played at its made rate within 1%, or shown as a caption only | Offline render |
-| AUD-21 | The score keeps out: 20 recorded tests and flights | Score silent while any engine in the scene has chamber pressure, from 10 s before a Commit Gate opens until it is answered, while a warning is unacknowledged, and after a loss until it is accepted | Offline render |
-| AUD-22 | The score cannot warn: one flight rendered twice, once with a fault that no instrument shows until a time T | The score's samples are identical in both up to T | Offline render |
-| AUD-23 | Sounders follow instruments: every alert, caution and warning in 20 recorded flights | Each begins no earlier than the frame in which its instrument shows the cause, and no more than 0.1 s after | Offline render and recorded frames |
-| AUD-24 | Nothing by sound alone: every alert, caution, warning and callout template | Each has a visible state or a caption | Build |
-| AUD-25 | Safe output everywhere: one scene of each kind, at each of the three ranges | True peak at or under −1 dBTP. No clipped sample | Offline render |
-| AUD-26 | Mono holds: the same scenes folded to one channel | Each third-octave band within 3 dB of the summed power of the two channels | Offline render |
-| AUD-27 | The clock: steady sources at 2 to 10 times normal speed, and above 10 | Pitch within 1% of normal up to 10 times. Above it, no engine, mechanism or voice | Offline render |
-| AUD-28 | Engines have no recording: the inputs of the engine synthesizer | No sample is played. The manifest holds no engine sound | Build |
-| AUD-29 | Layers are driven: every sound-effect layer | Each has a named driver for its level or its rate | Build |
-| AUD-30 | Repeatable: `render_audio` run twice on the same views | Identical samples | Offline render |
+| Check | What is measured | Pass | Source of the pass value | Where it runs |
+|---|---|---|---|---|
+| AUD-12 | Every kind of source is late by its distance: an explosion, a thunderclap, a loudspeaker and a landing thud, each at 100 m, 1 km and 10 km in air at 15 °C | First arrival at 0.29, 2.94 and 29.4 s, each within one audio block | Simulation PRP-M23: distance over the speed of sound | Offline render |
+| AUD-13 | Another world's air: a test source at 1 km on Mars and on Earth | Arrival at the distance over that air's sound speed, within one audio block | Simulation PRP-M23, with that world's air | Offline render |
+| AUD-14 | Inside and outside in vacuum: an engine at full thrust, cabin pressurized, outside pressure zero | A listener 10 m outside hears nothing. In the cabin the engine is at least 20 dB above the fans, and doubling the thrust raises it by 3 dB within 1.5 dB | GDD 9.6. Simulation STR-M11 | Offline render |
+| AUD-15 | Thin cabin air: a fan running while cabin pressure falls from 101 kPa to zero | The fan's airborne level falls at every step, and at zero only its structure-borne part is left | Section 2.3 | Offline render |
+| AUD-16 | The loop is late by light time: a call sent from 384,400 km and from 1 AU | Voice and caption begin 1.28 s and 499 s after sending, within 0.05 s, and in the same frame as each other | Light time: distance over 299,792 km/s | Offline render and recorded frames |
+| AUD-17 | The loop drops out: a recorded entry with blackout | No speech from the vehicle between the simulation's start and end of blackout (AER-M18). The caption line shows the loss within 0.5 s | Simulation AER-M18 | Offline render and recorded frames |
+| AUD-18 | Voices are on a radio: every phrase in the bank, through the loop | Level outside 300 to 3,400 Hz at least 30 dB under the level inside | Section 5.1 | Build |
+| AUD-19 | Voices can be told apart: every pair in the set | Mean pitch differs by at least 3 semitones, or speaking rate by at least 15% | Section 5.1 | Build |
+| AUD-20 | No voice is sped up: any call at any clock rate | Played at its made rate within 1%, or shown as a caption only | Section 8 | Offline render |
+| AUD-21 | The score keeps out: 20 recorded tests and flights | Score silent from 10 s before a Commit Gate opens until it is answered, from the Commit that starts a test or a burn until 10 s after its instruments show the last engine stopped, while a warning is unacknowledged, and after a loss until it is accepted | GDD 9.6. The night firing sheet, AUD-10 | Offline render |
+| AUD-22 | The score cannot warn: one flight rendered twice, once with a fault that no instrument shows until a time T | The score's samples are identical in both up to T | GDD 9.6. Section 7.1 | Offline render |
+| AUD-23 | Sounders follow instruments: every alert, caution and warning in 20 recorded flights | Each begins no earlier than the frame in which its instrument shows the cause, and no more than 0.1 s after | GDD 9.6 | Offline render and recorded frames |
+| AUD-24 | Nothing by sound alone: every alert, caution, warning and callout template | Each has a visible state or a caption | GDD 8.7 and 9.6 | Build |
+| AUD-25 | Safe output everywhere: one scene of each kind, at each of the three ranges | True peak at or under −1 dBTP. No clipped sample | Section 4. The night firing sheet, AUD-06 | Offline render |
+| AUD-26 | Mono holds: the same scenes folded to one channel as half the sum of left and right | Each third-octave band no more than 4 dB under the mean power of the two channels | Section 4 | Offline render |
+| AUD-27 | The clock: steady sources at 2 to 10 times normal speed, and above 10 | Pitch within 1% of normal up to 10 times. Above it, no engine, mechanism or voice | Technical design 06, section 8 | Offline render |
+| AUD-28 | Engines have no recording: the inputs of the engine synthesizer | No sample is played. The manifest holds no engine sound | Technical design 06, section 8 | Build |
+| AUD-29 | Layers are driven: every sound-effect layer | Each has a named driver for its level or its rate | Section 2.4 | Build |
+| AUD-30 | Repeatable: `render_audio` run twice on the same views | Identical samples | Technical design 06, section 8 | Offline render |
 
 Whether any of it sounds right is not a check. It is judged, beside a reference set, by one person (GDD 10.3).
 
@@ -310,8 +312,8 @@ The audio direction adds five things that the game design document does not alre
 
 | | The adapting ear and its three ranges | The Commit's one sound | The go and no go round at a gate | Sound captions | The score thinning with distance |
 |---|---|---|---|---|---|
-| 1. Which noun | None. It is a property of the listener | The verb itself | Procedure | None. It is presentation | None |
-| 2. Prediction, Commit, finding out, hand-over | Finding out: it makes a hundred decibels fit a room | Commit | Commit: the gate's state is heard before the answer | Finding out | None. It marks the journey outward |
+| 1. Which noun | Site and Article. It is part of how both are heard, and it adds no state to either | Procedure: a Commit starts one, passes its gate or signs its waiver | Procedure | Site and Article, as heard | Article: the vehicle the player is with, whose distance from Earth drives it |
+| 2. Prediction, Commit, finding out, hand-over | Finding out: it makes a hundred decibels fit a room | Commit | Commit: the gate's state is heard before the answer | Finding out | Supporting. It serves the hand-over: it is heard while Procedures run unattended, on the Pull-Back and during Run Ahead |
 | 3. Which place | Wherever the world is heard | All four | The Console | Wherever the world is heard | The Pull-Back, the Manifest and the Record |
 | 4. Headless, and against what | Yes. It is a stage after the pascals, tested by AUD-06, AUD-07 and AUD-25 | Yes. It is an event | Yes. It is the gate limits read out, and CON-16 covers its phrases | Yes. Each caption is an event with a time | Yes. The driver is distance |
 | 5. Help | Not Help. It is a setting that fits the device | Not Help | Not Help. It changes no limit and no answer | Not Help. It is accessibility | Not Help |
