@@ -1,5 +1,5 @@
 """Collect every validation case of docs/simulation into reference/validation-cases.csv,
-and write the counts into 13-validation-plan.md.
+and write the counts into 13-validation-plan.md and README.md.
 
 The tables in the documents are the source. Run this after changing one:
     python docs/simulation/checks/build_validation_cases.py
@@ -247,6 +247,19 @@ def main():
         plan = head + mark + "\n" + "\n".join(table) + "\n" + rest[rest.index("<!-- end -->"):]
     with open(plan_path, "w", encoding="utf-8") as f:
         f.write(plan)
+    c = collections.Counter(r["status"] for r in rows)
+    text = (f"Of {len(rows)} rows, {c['pass']} pass, {c['miss']} miss and {c['fit']} are fits, which prove nothing by "
+            f"themselves. {c['target']} are targets that wait for the game's own code, and the other "
+            f"{c['provisional'] + c['mixed']} are provisional or hold mixed results.")
+    readme_path = os.path.join(ROOT, "README.md")
+    readme = open(readme_path, encoding="utf-8").read()
+    mark = "<!-- counts: written by checks/build_validation_cases.py -->"
+    head, found, rest = readme.partition(mark)
+    if found and "<!-- end -->" in rest:
+        with open(readme_path, "w", encoding="utf-8") as f:
+            f.write(head + mark + "\n" + text + "\n" + rest[rest.index("<!-- end -->"):])
+    else:
+        problems.append("README.md has no place for the counts")
     print(len(rows), "rows,", len({r['id'] for r in rows}), "identifiers;", sum(not r["unit"] for r in rows), "rows without a unit")
     known = {re.match(r"[A-Z]{3}-[VTF]\d+", r["id"])[0] for r in rows}
     cited = {}
