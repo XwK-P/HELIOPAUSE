@@ -269,7 +269,7 @@ def mdot(p, cda, T=297.0, pext=0.0, g=1.4, mm=MAIR):
 
 
 # ------------------------------------------------------------------ CRW-M5
-head("CRW-M5 hypoxia, with the time-of-useful-consciousness table [U]")
+head("CRW-M5 hypoxia, with the FAA time-of-useful-consciousness table")
 TUC = [(379.8, 1500.0), (321.0, 600.0), (282.0, 240.0), (247.0, 165.0),
        (225.6, 90.0), (178.8, 45.0), (140.7, 18.0), (122.0, 10.5)]
 PIO2 = [(0.2095 * (b - 47.0), t) for b, t in TUC]
@@ -315,6 +315,10 @@ def loc_time(vol, cda, dt=0.5, x=0.2095, tmax=864000):
     return t550, None, p / MMHG
 
 
+info("after a rapid decompression to 25,000, 30,000, 35,000, 40,000 ft: t_u, s",
+     *[max(10.5, tuc(0.2095 * (b - 47.0)) / 2) for b in (282.0, 225.6, 178.8, 140.7)])
+info("time to 47 mmHg at 1 kPa/s and then 90 s more, s", (ATM - 6266) / 1000 + 90)
+
 for v in (10.0, 100.0, 400.0):
     for d in (5.0, 10.0, 20.0, 50.0):
         cd = 0.8 * math.pi / 4 * (d / 1e3) ** 2
@@ -324,7 +328,7 @@ for v in (10.0, 100.0, 400.0):
 
 # ------------------------------------------------------------------ CRW-M6
 head("CRW-M6 airlocks")
-V_AL = 4.5
+V_AL = 3.7                             # m3, free gas in a two-person airlock (BVAD section 4.6)
 
 
 def vent_mass(p, vol=V_AL, T=297.0):
@@ -430,15 +434,15 @@ info("NASA-STD-3001 [V2 11032]: serious cases under 15% at 5.8 psia, read")
 
 # ------------------------------------------------------------------ CRW-M12
 head("CRW-M12 acceleration")
-dph = 1060 * G0 * 0.30 / MMHG
-info("eye-to-heart column, mmHg per g", dph)
+PH, dph = 130.0, 22.0                    # mmHg and mmHg per g, FAA training text
+info("height of blood that weighs 22 mmHg at 1 g, m", dph * MMHG / 1060 / G0)
 for b, nm in ((0.0, "no compensation"), (20.0, "settled compensation")):
     info(f"{nm}: greyout (50 mmHg), blackout (20), zero flow, g",
-         (120 + b - 50) / dph, (120 + b - 20) / dph, (120 + b) / dph)
+         (PH + b - 50) / dph, (PH + b - 20) / dph, (PH + b) / dph)
 case("CRW-V7a", "+Gz greyout onset against the published 3 to 4 g",
-     (120 - 50) / dph, 3.5, 0.20, "g")
+     (PH - 50) / dph, 3.5, 0.20, "g")
 case("CRW-V7b", "+Gz blackout onset against the published 4 to 6 g",
-     (120 + 20 - 20) / dph, 5.0, 0.20, "g")
+     (PH + 20 - 20) / dph, 5.0, 0.20, "g")
 
 # NASA-STD-3001 Rev F Tables 6.5-1 and 6.5-3, seated, m/s2
 LIMITS = {
@@ -525,6 +529,58 @@ print(f"          MR-3 worst ratio {r_mr3:.3f} against nominal, "
 SOY = [(0, 8 * G0), (30, 8 * G0), (30.01, 0.0)]
 info("ballistic entry 8 g for 30 s [U]: ratio nominal, deconditioned",
      worst_ratio(SOY, "x", "nominal")[0], worst_ratio(SOY, "x", "deconditioned")[0])
+
+# --- landing impact: one damped spring per axis (NTRS 20205003915, Tables 2 and 3)
+BRK = {"+x": (62.8, 0.20), "-x": (56.0, 0.04), "y": (58.0, 0.07),
+       "+z": (52.9, 0.224), "-z": (47.1, 0.24)}
+STAND = {"+x": 6.3, "-x": 5.0, "y": 2.7, "+z": 2.7}      # dynamic response limits, standing
+SEAT = {"+x": 35.0, "-x": 28.0, "y": 15.0, "+z": 15.2, "-z": 13.4}
+
+
+def dr_peak(axis, pulse, tend, dt=1e-4):
+    """Largest dynamic response, in g, to a seat acceleration pulse(t) in m/s2."""
+    w, z = BRK[axis]
+    x = v = t = best = 0.0
+    a = pulse(0.0)
+    while t < tend:
+        # Newmark average acceleration, unconditionally stable
+        a1 = pulse(t + dt)
+        acc = a - 2 * z * w * v - w * w * x
+        d = (a1 - 2 * z * w * (v + dt / 2 * acc) - w * w * (x + dt * v + dt * dt / 4 * acc)) / (
+            1 + z * w * dt + w * w * dt * dt / 4)
+        x += dt * v + dt * dt / 4 * (acc + d)
+        v += dt / 2 * (acc + d)
+        a, t = a1, t + dt
+        best = max(best, w * w * x / G0)
+    return best
+
+
+def half_sine(peak, rise):
+    return lambda t: peak * math.sin(math.pi * t / (2 * rise)) if 0 < t < 2 * rise else 0.0
+
+
+# Figure 14A of the source, read from the page at 400 dpi: the height of each curve in
+# pixels above 10 m/s2, where one decade is 353.25 pixels; rise time is time to the peak
+FIG = {"+x": (462.5, 361.0, 272.5, 230.0, 263.0, 278.0),
+       "-x": (428.5, 326.5, 238.5, 195.5, 228.5, 244.0),
+       "y": (318.5, 215.5, 124.5, 76.0, 114.5, 144.0),
+       "+z": (365.5, 262.0, 168.5, 107.5, 125.5, 150.0)}
+for sub, (ax, px) in zip("abcd", FIG.items()):
+    row = []
+    for rt, h in zip((0.005, 0.01, 0.02, 0.045, 0.1, 0.5), px):
+        allowed = STAND[ax] / dr_peak(ax, half_sine(1.0, rt), 2 * rt + 0.12)
+        row.append(allowed / 10 ** (1 + h / 353.25))
+    info(f"allowed peak over published curve, {ax}, six rise times", *row)
+    case("CRW-V20" + sub, f"impact, standing {ax}, worst of six rise times",
+         max(row, key=lambda q: abs(q - 1)), 1.0, 0.05)
+info("-x limit computed with the +x constants, over the published curve",
+     *[STAND["-x"] / dr_peak("+x", half_sine(1.0, rt), 2 * rt + 0.12) / 10 ** (1 + h / 353.25)
+       for rt, h in zip((0.005, 0.045, 0.5), (428.5, 195.5, 244.0))])
+for ax in ("+x", "+z"):
+    info(f"seated limit {ax}, half-sine with 45 ms and 0.5 s rise: allowed peak, g",
+         *[SEAT[ax] / dr_peak(ax, half_sine(G0, rt), 2 * rt + 0.12) for rt in (0.045, 0.5)])
+info("speed change allowed in a very short hit, seated +x, +z, m/s",
+     *[SEAT[ax] / dr_peak(ax, half_sine(math.pi / 0.004, 0.001), 0.12) for ax in ("+x", "+z")])
 
 # ------------------------------------------------------------------ CRW-M13
 head("CRW-M13 fatigue (SAFTE form, constants [U])")
@@ -791,7 +847,7 @@ crew, days = 4, 900
 cd = crew * days
 FOOD_PACK = 2.39                  # kg/person-day as supplied, with packaging
 N_MOD, LEAK_MOD = 4, 0.09         # modules, kg/day each (BVAD Table 4-1)
-AIRLOCK = 0.73 * 60               # kg of air, 60 cycles pumped to 13.8 kPa
+AIRLOCK = vent_mass(13.8e3) * 60             # kg of air, 60 cycles pumped to 13.8 kPa
 leak_air = LEAK_MOD * N_MOD * days + AIRLOCK
 open_ = {"oxygen with tanks (1.3)": O2_D * cd * 1.3,
          "water with tanks (1.05)": W_USE * cd * 1.05,

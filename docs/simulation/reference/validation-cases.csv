@@ -4,7 +4,7 @@ ORB-V1b,1,"Coast position error, transfer orbit, 3 days",0,10 m,,closed form,des
 ORB-V1c,1,"Live position error, LEO, 1 day at 10 ms, scaled by h² from a 1 s run",0,1 m,,closed form,design script,pass,0.028 m,"Checked, pass",analytic,seat,01-orbital-mechanics.md
 "ORB-V2a, b",1,"Relative change of energy and polar angular momentum with J₂ to J₄, 1 day",0,10⁻⁹,,conservation,design script,pass,"1.3 × 10⁻¹⁰, 0.7 × 10⁻¹⁰","Checked, pass",analytic,seat,01-orbital-mechanics.md
 ORB-V3,1,Apsis time error on a transfer orbit,0,1 ms,,closed form,design script,pass,0.28 ms,"Checked, pass",analytic,probe,01-orbital-mechanics.md
-ORB-V4,1,Sun-synchronous inclination at 705 km,98.2°,0.1°,°,Landsat 8 (unconfirmed),design script,pass,98.23°,"Checked, pass",component,orbit,01-orbital-mechanics.md
+ORB-V4,1,Sun-synchronous inclination at 705 km,98.2°,0.1°,°,Landsat 8 [28],design script,pass,98.23°,"Checked, pass",component,orbit,01-orbital-mechanics.md
 ORB-V5,1,"Critical inclination with second-order terms, 12 h orbit",63.435°,0.1°,°,arccos(1/√5),design script,pass,63.42°,"Checked, pass",analytic,orbit,01-orbital-mechanics.md
 "ORB-V6a, b",1,"Geostationary inclination drift from the equator, 1997 and 2006","0.75, 0.95",0.05,,textbook range (unconfirmed),design script,pass,"0.765, 0.952° a year","Checked, pass",component,release 1,01-orbital-mechanics.md
 ORB-V7,1,"LRO position error after one revolution, degree 26",0,0.5 km,,JPL Horizons [15],design script,fit,0.34 km,Fit: the tolerance was set after the first run,component,release 1,01-orbital-mechanics.md
@@ -17,7 +17,7 @@ ORB-V9c,1,Apollo 11 velocity at the same time,"5,025 ft/s",1%,ft/s,[18],design s
 ORB-V10,1,Artemis I position error after 4 days in its distant retrograde orbit,0,20 km,,JPL Horizons [15],design script,fit,7.8 km,Fit: the tolerance was set after the first run,mission,release 1,01-orbital-mechanics.md
 ORB-V11,1,"Same motion computed in Earth and Moon frames, 4 days",0,0.1 m,,see document,design script,pass,1.4 × 10⁻⁶ m,"Checked, pass",analytic,probe,01-orbital-mechanics.md
 ORB-V12,1,Patched conics against N-body on a lunar transfer,,none,,see document,design script,pass,see opening,"Checked, no pass criterion, not counted",comparison,release 1,01-orbital-mechanics.md
-ORB-V13a,1,Sun–Earth L2 distance,1.5,1%,,rounded figure (unconfirmed),design script,pass,1.508 million km,"Checked, pass",component,later,01-orbital-mechanics.md
+ORB-V13a,1,Sun–Earth L2 distance,1.5,1%,,"NASA, rounded [29]",design script,pass,1.508 million km,"Checked, pass",component,later,01-orbital-mechanics.md
 ORB-V14a,1,"9:2 near-rectilinear halo orbit, lowest radius","about 3,500 km",5%,km,[23],design script,miss,"3,257 km","Checked, miss: −6.9%",component,later,01-orbital-mechanics.md
 ORB-V14b,1,"Same orbit, highest radius","about 71,000 km",5%,km,[23],design script,pass,"71,222 km","Checked, pass",component,later,01-orbital-mechanics.md
 "ORB-V16a, b",1,"Campaign decay over 30 days, two orbits",Coast,1%,,Coast,design script,pass,"+0.29%, −0.05%","Checked, pass",analytic,orbit,01-orbital-mechanics.md
@@ -44,6 +44,13 @@ ORB-V34,1,"Two crossings inside one Coast step, 1,000 grazing eclipses and shall
 ORB-V35,1,Same burn queued at different times before it falls due,identical bits,exact,,see document,component test,target,,"Target, component test",analytic,orbit,01-orbital-mechanics.md
 ORB-V36,1,Planner redraw of a lunar transfer on one core,"path 50 ms, band 250 ms",not exceeded,,"section 3, ORB-M12",component test,target,,"Target, component test",component,release 1,01-orbital-mechanics.md
 ORB-V37,1,"Live burn of 60 s with two sloshing tanks, 150 t on 700 t, and a 1° gimbal swing each way: position",0,0.1 m,,high-order run,design script,pass,0.08 mm,"Checked, pass",analytic,seat,01-orbital-mechanics.md
+ORB-V38,1,Coast over 4 days with 8 changes of origin body between Earth and Moon: position,0,0.1 m,,one frame throughout,design script,pass,5 × 10⁻⁷ m,"Checked, pass",analytic,probe,01-orbital-mechanics.md
+ORB-V39,1,60 thruster pulses in 60 s at random times inside the 10 ms steps: position,0,1 mm,,exact restarts,design script,pass,0.0005 mm,"Checked, pass",analytic,seat,01-orbital-mechanics.md
+ORB-V40,1,"60 s of thrust on a surface anchor, from 900 m: position over the ground",0,10 mm,,high-order run in inertial axes,design script,pass,0.0002 mm,"Checked, pass",analytic,seat,01-orbital-mechanics.md
+ORB-V41,1,Two craft 5 km apart in a shared scene for 600 s: separation,0,1 mm,,two separate high-order runs,design script,pass,0.0001 mm,"Checked, pass",analytic,seat,01-orbital-mechanics.md
+ORB-V42,1,"Lunar transfer corrected from the patched-conic guess to a 100 km periapsis and a set arrival time: periapsis miss, after 2 iterations and 22 m/s",0,"100 m, within 10 iterations",,goal tolerance of ORB-M11,design script,pass,20 m,"Checked, pass",component,release 1,01-orbital-mechanics.md
+ORB-V43,1,Sunlit share of one low orbit from its shadow edges,0.60988,0.1%,,"40,000 samples",design script,pass,0.60989,"Checked, pass",analytic,orbit,01-orbital-mechanics.md
+ORB-V44,1,"Sunlight force on a sphere of 200,000 flat plates, as a share of pressure × area",1.0444,0.1%,,closed form,design script,pass,1.0444,"Checked, pass",analytic,orbit,01-orbital-mechanics.md
 PRP-V1,1,Check solver against CEA 3.3.4: $c^{\ast}$ and vacuum $I$ at 14 conditions,,0.2%,,"[1], [5]",design script,pass,worst 0.06%,Pass,,stand,02-propulsion.md
 PRP-V2,1,Table interpolation: 60 points for each of 6 pairs; 22 engines,,0.1%,,Analytic,design script,pass,worst 0.083%; 0.007%,Pass,,stand,02-propulsion.md
 "PRP-V3, V4",1,"Specific impulse, vacuum and sea level, 22 engines",,2.5%,,Next table,design script,mixed,next table,"13 pass, 2 miss, 19 fit",,stand,02-propulsion.md
@@ -290,12 +297,14 @@ THP-V18a,1,Temperature after freezing under a constant heat loss,230 K,10⁻⁶,
 THP-V18b,1,Energy ledger over a freeze and thaw of a stopped loop,0,10⁻⁶,,see document,design script,pass,2 × 10⁻¹²,PASS,,orbit,06-thermal-and-power.md
 THP-V19,1,"State of charge over 15 orbits, 120 s steps against 5 s",0,2 points,,see document,design script,pass,0.06 points,PASS,,orbit,06-thermal-and-power.md
 THP-V25,1,"Stored heat through a change from 40 nodes to 12 and back, with capacities changed meanwhile",0,10⁻⁹,,see document,design script,pass,2 × 10⁻¹⁶,PASS,,seat,06-thermal-and-power.md
+"THP-V27a, b",1,"Sea temperature of M8 at ten places on the US coast, coldest and warmest month, worst error [45]",0,10 K,,see document,design script,pass,+6.6; +8.3 K,PASS,,seat,06-thermal-and-power.md
 THP-V20,1,Station outside loop over one orbit [3],"35 kW rejected, supply at 2.8 °C","5%, 10 K",kW,see document,component test,target,,,,later,06-thermal-and-power.md
 THP-V21,1,Station load carried over an orbit [2],84 to 120 kW,5%,kW,see document,headless mission,target,,,,later,06-thermal-and-power.md
 THP-V22,1,Curiosity rover temperatures over a sol,"flight data, not opened yet",10 K,,see document,headless mission,target,,,,later,06-thermal-and-power.md
 THP-V23,1,Whole Coast procedure against Live for 7 days,same extremes and charge,"5 K, 2 points",,see document,headless mission,target,,,,orbit,06-thermal-and-power.md
 THP-V24,1,"Lander through a lunar night, with and without heaters","flight data, not opened yet",10 K,,see document,headless mission,target,,,,later,06-thermal-and-power.md
 THP-V26,1,Frost thickness on a bare oxygen tank after a hold of known length and weather,"measurement, not found yet",factor of 2,,see document,component test,target,,,,stand,06-thermal-and-power.md
+THP-V28,1,Ground temperature on Earth over a clear day in January and in July,"station record, not opened yet",10 K,,see document,component test,target,,,,seat,06-thermal-and-power.md
 CRW-V1,1,"Daily energy from the activity table, long and short day (MJ)","12.778, 12.027 [1]",1%,MJ,[1],design script,pass,"12.78, 12.03","PASS, consistency with the source's own schedule",,orbit,07-life-support-and-crew.md
 CRW-V1c,1,"Metabolic water, and water out against water in, from the day's mass balance (kg)","0.490, 4.467 [2]",1%,kg,[2],design script,pass,"0.490, 4.467","PASS, closes exactly",,orbit,07-life-support-and-crew.md
 CRW-V2,1,"Daily O₂ and CO₂ from the Weir equation, long day (kg)","0.895, 1.085 [2]",5%,kg,[2],component test,pass,"0.891, 1.054",PASS,,orbit,07-life-support-and-crew.md
@@ -304,13 +313,15 @@ CRW-V3,1,"Sensible heat long and short day, evaporated water short day (MJ, MJ, 
 CRW-V4a,1,"Apollo 13 crew oxygen, three crew at rest (lb/h)",0.21 [5],5%,,[5],headless mission,pass,0.202,"PASS, assumes 8 h sleep each",,orbit,07-life-support-and-crew.md
 CRW-V4b,1,"Apollo 13 oxygen in 82 h, with cabin leaks of 0.014 and 0.027 lb/h [5] (lb)",20.3 [5],5%,lb,[5],headless mission,pass,19.96,PASS,,orbit,07-life-support-and-crew.md
 CRW-V5,1,Mir 1997: minutes from impact to 550 mmHg,about 28 [7],10%,,[7],headless mission,miss,36.8,MISS (+31%),,seat,07-life-support-and-crew.md
-CRW-V6,1,Blowdown closed form at 600 s steps against 0.1 s (Pa); airlock pump work against quadrature (kJ),"56,970; 270.1",10⁻⁶,kJ,see document,design script,pass,"56,970; 270.1",PASS,,seat,07-life-support-and-crew.md
-CRW-V7,1,"+Gz dimming and loss of vision, uncompensated and compensated (g)","3 to 4, 4 to 6 [6]",published range,g,[6],component test,pass,"3.0, 5.1","PASS, a wide range bounds the model only loosely",,seat,07-life-support-and-crew.md
+CRW-V6,1,Blowdown closed form at 600 s steps against 0.1 s (Pa); airlock pump work against quadrature (kJ),"56,970; 222.0",10⁻⁶,kJ,see document,design script,pass,"56,970; 222.0",PASS,,seat,07-life-support-and-crew.md
+CRW-V7,1,"+Gz dimming and loss of vision, uncompensated and compensated (g)","3 to 4, 4 to 6 [6]",published range,g,[6],component test,pass,"3.6, 5.9","PASS, a wide range bounds the model only loosely",,seat,07-life-support-and-crew.md
 CRW-V7c,1,"Mercury-Redstone 3 entry pulse against the seated $+A_x$ non-deconditioned limit, as the largest ratio of time above a level to the time allowed",at or below 1 [3],—,,[3],headless mission,pass,0.76,PASS,,seat,07-life-support-and-crew.md
 CRW-V8,1,"Mass balance over 10 days, relative",0,10⁻⁹,,see document,design script,pass,4×10⁻¹²,PASS,,seat,07-life-support-and-crew.md
 CRW-V9,1,"Ten days flown as 2 d Live, 6 d Coast, 2 d Live against all Live, two compartments with a schedule, scrubber and leak: CO₂ removed, air leaked, oxygen drawn, cabin CO₂ at the end (kg)","41.57, 36.17, 45.01, 0.440",1%,kg,see document,design script,pass,"41.57, 36.17, 44.97, 0.440","PASS, worst 0.08%",,orbit,07-life-support-and-crew.md
 CRW-V10,1,O₂ and CO₂ at the 352 W design spacewalk rate (kg/h),"0.086, 0.109 [2]",5%,kg/h,[2],component test,pass,"0.0884, 0.105",PASS,,seat,07-life-support-and-crew.md
 CRW-V11,1,"Hidden-limit mechanism against the published rate: mean serious medical events for a crew of four over 900 days, and the chance of at least one","0.591, 0.446",5%,,see document,design script,pass,"0.593, 0.450",PASS,,later,07-life-support-and-crew.md
+"CRW-V20a, c, d",1,"Largest half-sine acceleration allowed for a standing person on the $+x$, $y$ and $+z$ axes, six rise times from 5 ms to 0.5 s, worst ratio to the published curves",1 [22],5%,,[22],component test,pass,"1.01, 1.03, 0.99",PASS,,seat,07-life-support-and-crew.md
+CRW-V20b,1,The same for the $-x$ axis,1 [22],5%,,[22],component test,miss,0.82,MISS (−18%),,seat,07-life-support-and-crew.md
 SWX-V1,1,"Yearly F10.7 from sunspot number, 1991–2024, rms error",5 or less,see document,%,[10],design script,fit,4.7,Fit,,orbit,08-space-weather-and-radiation.md
 SWX-V1b,1,The same on 1951–1957,5 or less,see document,%,[33],design script,miss,5.04,Miss,,orbit,08-space-weather-and-radiation.md
 SWX-V2a,1,"Flares per cycle, M5 or larger",350,20%,count,[6],design script,pass,372,Pass,,release 1,08-space-weather-and-radiation.md
@@ -462,6 +473,8 @@ IND-V18,1,"Molten electrolysis, 10 t a year: power, kW; mass, t",32.7; 0.373 [21
 IND-V18,2,"Same plant in a thesis of the same year, kW",56.5 [15],10%,kW,[15],design script,miss,32.7,"Checked, miss",,later,11-off-world-industry.md
 IND-V19,1,"Polar plant, 2,178 t of oxygen a year, kWh per kg of oxygen","11.3 [16], through [22]",10%,kWh per kg of oxygen,[16] [22],design script,miss,14.3,"Checked, miss",,later,11-off-world-industry.md
 IND-V22,1,"Carbothermal plant, 10 t a year, 12% yield, kW",55.7 [17],10%,kW,[17],design script,miss,25.2,"Checked, miss",,later,11-off-world-industry.md
+IND-V26,1,"60,000 s of work at 1 mg of feed a minute, in one interval against 1,000 and 60,000, for two recipes: largest difference in any stock, mg","0, analytic",1,,see document,design script,pass,"0, 0","Checked, pass",,later,11-off-world-industry.md
+IND-V26,2,"1 mg of feed in each of 4,000 intervals, with the largest product shipped after each: the two smaller products made, mg","2,000, analytic",2,,see document,design script,pass,"1,999","Checked, pass",,later,11-off-world-industry.md
 IND-V15,1,"Station assembly replayed flight by flight, with $t_1$ fitted on the first half",Hours of the second half within 25%,in expected,%,see document,component test,target,,,,later,11-off-world-industry.md
 IND-V16,1,"BIOS-3 and Biosphere 2 gas balance, with oxygen lost to soil and concrete",Final oxygen within 10%,in expected,%,see document,component test,target,,,,later,11-off-world-industry.md
 IND-V20,1,"Base with nonlinear machines, faults and a dust storm, 90 days detailed against ledger",Stocks within 1%,in expected,%,see document,component test,target,,,,later,11-off-world-industry.md
@@ -504,7 +517,7 @@ WLD-V7a,1,"Two-explanation rule on the 18 values that set it, each left out in t
 WLD-V7b,1,The same rule on 20 other values from before 1951,18,"16 or more, the 5% point of a binomial",count,"[2], [3]",design script,pass,17,Checked,,release 1,14-world-knowledge.md
 WLD-V7c,1,True Mars pressure inside the range before any flyby,,5 to 95,%,[1],design script,fit,Tail 5.0,"Fit, and outside by a hair (4.97)",,release 1,14-world-knowledge.md
 WLD-V8,1,"Highest gravity degree: Lunar Prospector, GRAIL, Mars Global Surveyor, Mars Reconnaissance Orbiter, Magellan","100 [19], 420, 75, 120 [18], 120 (others unconfirmed)",10%,degree,Published fields,design script,miss,"72, 242, 57, 78, 87","Missed (5), 24 to 42% low",,later,14-world-knowledge.md
-WLD-V9,1,"Chance cautions per 1,000 readings; chance warnings per million",1; 2.00,10%; 15%,count,Analytic,design script,pass,0.97; 2.03,Checked (2),,release 1,14-world-knowledge.md
+WLD-V9,1,"Chance marks per 1,000 readings; chance warnings per million",1; 2.00,10%; 15%,count,Analytic,design script,pass,0.97; 2.03,Checked (2),,release 1,14-world-knowledge.md
 WLD-V10,1,"Height error between map points, $H$ = 0.6, 0.8, 0.95","0.343, 0.217, 0.101",2%,share of slope × spacing,Simulated surface,design script,pass,"0.341, 0.216, 0.100",Checked (3),,release 1,14-world-knowledge.md
 WLD-V11,1,Lunar Orbiter speed residuals if only degree 2 is believed,"0.1, three orders above 0.1 mm/s",0.03 to 0.32,m/s,[8],design script,pass,0.13,Checked,,later,14-world-knowledge.md
 WLD-V12,1,Restarted estimates that hold the truth,91.5,1.5,%,Analytic,design script,pass,92.1,Checked,,release 1,14-world-knowledge.md
@@ -512,6 +525,11 @@ WLD-V13,1,"True mean ore grade inside the 90% range with 0, 1, 3, 10, 30 cores",
 WLD-V14a,1,True astronomical unit inside the 1951 range,,5 to 95,%,"[2], [4]",design script,fit,Tail 73,Fit: both published values helped set the rule,,release 1,14-world-knowledge.md
 WLD-V14b,1,True Venus temperature inside the 1951 range,,5 to 95,%,[6],design script,fit,Tail 97,"Fit, and outside",,release 1,14-world-knowledge.md
 WLD-V15,1,Correlation of the ore field at 100 and 200 m,"0.368, 0.135",0.05,none,Analytic,design script,pass,"0.389, 0.114",Checked (2),,later,14-world-knowledge.md
+WLD-V16,1,Steps of the real sequence from 1955 to 2012 whose 90% range holds the true $R_n$,7,6 or more,count,"[15], [26], [27], [28]",design script,fit,7,Fit: the biases were chosen with these results in view,,release 1,14-world-knowledge.md
+WLD-V17,1,"Noise of the density from one day of drag tracking, 10 and 30 fixes, 4,000 simulated days","21.4, 14.0",10%,%,Closed form,design script,pass,"21.6, 13.9",Checked (2),,orbit,14-world-knowledge.md
+WLD-V18a,1,Probes warned within 7 days of the termination shock and of the heliopause by the daily test,100,5,%,Synthetic wind,design script,fit,"98.2, 100",Fit (2): the rule was chosen with these results in view,,release 1,14-world-knowledge.md
+WLD-V18b,1,"False warnings of the daily test in 35 years of cruise, four channels",0,1,count,Synthetic wind,design script,fit,0.14,"Fit, for the same reason",,release 1,14-world-knowledge.md
+WLD-V19,1,"Crossing inside the 99% range, 300 campaigns: pressure known, shock crossed, heliopause crossed by an earlier probe, one year before",99,"97.3 or more, which allows 8 misses",%,Consistency,design script,pass,"99.7, 100, 97.7, 99.7",Checked (4),,release 1,14-world-knowledge.md
 WLD-T1,1,"Fairness: exposure at the first warning, for a scripted vehicle with minimum instruments on the reference approach to every danger in the register",Below the harmful exposure,10% of it or less,,see document,headless mission,target,,,,release 1,14-world-knowledge.md
 WLD-T2,1,A rehearsal never reads a true value: replace the truth by nonsense and repeat,Same result,Identical to the bit,,see document,component test,target,,,,seat,14-world-knowledge.md
 WLD-T3,1,Same missions at different warp factors,Same estimates and warning times,10⁻⁹ on estimates,,see document,headless mission,target,,,,release 1,14-world-knowledge.md
@@ -710,7 +728,6 @@ CRW-V16,1,Headaches reported on the Space Station against cabin carbon dioxide,P
 CRW-V17,1,"Twins Study, changes over 340 days",Published study,20%,,07,headless mission,target,,Target,,later,07-life-support-and-crew.md
 CRW-V18,1,Apollo 13 cabin cooling,"Cabin temperature history, to be found",3 K,,07,headless mission,target,,Target,,later,07-life-support-and-crew.md
 CRW-V19,1,"Soyuz 11, 1971: cabin pressure after the valve opened","Investigation record, to be found",10% in time,,07,headless mission,target,,Target,,orbit,07-life-support-and-crew.md
-CRW-V20,1,Landing-impact response against the published limit tables,"Tables, to be found",5%,,07,component test,target,,Target,,seat,07-life-support-and-crew.md
 FLR-V25,1,Shutdowns of the Space Shuttle's main engine over its flight and ground-test record,One in 405 engine flights; the class table gives 0.29,Factor 2,,10,component test,target,,Target,,release 1,10-failures-and-reliability.md
 FLR-V26,1,Debris flux at five altitudes,NASA's ORDEM model,Factor 2,,10,component test,target,,Target,,release 1,10-failures-and-reliability.md
 FLR-V27,1,Craters on Station covers brought back to Earth,Published counts,Factor 2,,10,component test,target,,Target,,release 1,10-failures-and-reliability.md

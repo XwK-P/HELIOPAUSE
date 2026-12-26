@@ -313,7 +313,7 @@ For the designer's display, with the center of mass at height $s_g$ and $e_g$ of
 
 **Taking on water.** An opening of area $A_o$ whose center is a depth $h_o$ below the water lets in $0.6A_o\sqrt{2gh_o}$ m³/s. The water adds to the vehicle's mass at the lowest compartment that is open, and the vehicle sinks when its mass exceeds $\rho_w$ times the hull's volume.
 
-**Seat loads.** During water impact, airbag stroke and gear contact, the rigid-body acceleration at every seat is computed at the 1 ms step along all three seat axes and published in LOAD. Document 07's landing-injury model is driven by it.
+**Seat loads.** During water impact, airbag stroke and gear contact, the acceleration that an accelerometer would read at every seat, for a rigid hull, is computed at the 1 ms step along all three seat axes and published in LOAD. Document 07's landing-injury model is driven by it.
 
 **Airbags.** A sphere of radius $R_a$ pressed in by $s$ has contact area $A=\pi(2R_as-s^2)$ and volume $V_b=\tfrac43\pi R_a^3-\pi s^2(R_a-s/3)$. Gas pressure is $p=p_i(V_{b0}/V_b)^{1.4}$ and force is $(p-p_a)A$. Venting bags lose mass through an orifice above a set pressure; sealed ones bounce with 0.75 of the speed returned (Tuned). A 360 kg lander at 14 m/s in a single 2.6 m sphere at 6.9 kPa gauge peaks at 25 g over 0.83 m. The bag tears when it touches rock taller than the remaining gap.
 

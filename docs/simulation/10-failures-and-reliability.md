@@ -131,7 +131,7 @@ A die rolled each step would not do this. With a hazard of 0.1 per day, the true
 | `battery_cycles` | equivalent full cycles over the rated number | 06 |
 | `run_time` | seconds at the rated condition, with the rate factor $a$ applied, over the rated or mean life | This document, for every row with rated hours, rated years or a constant rate |
 | `dose`, `upset`, `latchup` | Gy, and exposures with no unit | 08 |
-| `lightning` | exposure, no unit | 04 |
+| `lightning` | exposure, no unit | 04, which also holds the threshold, one per site and hour and none per unit (AER-M6), and sends the strike as F31 |
 | `dig_use`, `electrode_hours`, `furnace_cycles`, `crop_dark_days` | hours, hours, count, days | 11 |
 | `wall_damage`, `coil_fluence`, `driver_pulses` | displacements per atom, neutrons per m², count | 12 |
 | `error_count` | exposure per person, no unit | FLR-M12, from the rate of CRW-M19 (07) |
@@ -304,7 +304,7 @@ Two strings with a 1% chance each fail together once in 10,000 missions. A flaw 
 | Wall burn-through | 10 s | 100% |
 | Hot-gas leak | 30 s | 100% |
 
-**Fragments.** A piece with energy $E$ (J) and width $d$ (m) just pierces steel of thickness $h=\left(E/1.44\times10^9\right)^{2/3}/d$ m, by the Ballistic Research Laboratory formula [30]. Aluminum needs 2.5 times as much (Tuned). A 0.1 kg blade at 400 m/s and 3 cm wide pierces 10 mm, and a third of a turbine disk, 5 kg at 300 m/s and 12 cm wide, 24 mm. The standard advises a shield 1.25 times that thick. An uncontained engine throws three pieces in the plane of its turbine at hidden angles, and each strikes the first component on its line. A burst tank or bottle throws the pieces of STR-M7, which share 20% of the stored gas energy $pV/(\gamma-1)$ as kinetic energy in proportion to their mass (Tuned).
+**Fragments.** A piece with energy $E$ (J) and width $d$ (m) just pierces steel of thickness $h=\left(E/1.44\times10^9\right)^{2/3}/d$ m, by the Ballistic Research Laboratory formula [30]. Aluminum needs 2.5 times as much (Tuned). A 0.1 kg blade at 400 m/s and 3 cm wide pierces 10 mm, and a third of a turbine disk, 5 kg at 300 m/s and 12 cm wide, 24 mm. The standard advises a shield 1.25 times that thick. An uncontained engine throws three pieces in the plane of its turbine at hidden angles, and each strikes the first component on its line. A bottle, or a tank whose wall splits, throws the pieces of STR-M7 outward. They share 20% of the stored gas energy $pV/(\gamma-1)$ as kinetic energy in proportion to their mass (Tuned), with directions chosen so that their momenta add up to zero. A tank that only loses an end gets the rupture thrust of STR-M7 instead, never both.
 
 **Leaks and fire.** A compartment burns when fuel is between its flammability limits by volume (hydrogen 4 to 75%, methane 5 to 15% and alcohol vapor 3.3 to 19% [28], kerosene vapor 0.7 to 4.8% [29]), oxygen is present, and something is above 850 K or sparking. Purging with 1 kg/s of nitrogen keeps a hydrogen leak of up to 3 g/s safe, or 30 g/s of methane or 56 g/s of alcohol vapor. Heat released is burned fuel times 120, 50, 27 or 43 MJ/kg for the four fuels in that order. Outside a cabin, fire needs its own oxidizer leak above about 20 km (Tuned). Cabin fires follow document 07.
 
@@ -498,7 +498,8 @@ With the rule off, every unit of a type behaves alike and wears out at a known u
 | Packet | Read | Written |
 |---|---|---|
 | ENV | Position, altitude, air pressure, distance from the Sun | |
-| LOAD | Load, pressure and temperature with margins | Blast overpressure and gas push on each object |
+| LOAD | Load, pressure and temperature with margins | Blast overpressure on each object |
+| FORCE | | Push of escaping gas and fluid from leaks and bursts |
 | HEAT | Component temperatures from 06 | Fire and fireball heat |
 | POWER, FLUID | Supply per bus, tank and cabin contents | Shorts, leaks, hole areas |
 | DOSE | Doses and particle rates | |

@@ -68,13 +68,17 @@ Commodities in a settlement ledger, 26 in all: O₂, N₂, H₂, CO₂, CO, CH�
 
 ### IND-M2 Rates, events and stocks
 
-**F0, Established. State: 2 values per commodity and 2 per process. About 100,000 operations per event for 30 processes. No longest step.**
+**F0, Established. State: 2 values per commodity, 2 per process, and a remainder for each commodity of each process except its largest product. About 100,000 operations per event for 30 processes. No longest step.**
 
 **Stocks.** Stock $S_k$ is a 64-bit integer in milligrams, which covers 9 billion tonnes. Between events every rate is constant, so stocks change linearly and the result does not depend on how the interval is cut. Over an interval $\Delta t$ (s), process $p$ running at $r_p$ (kg of feed per s) handles
 
 $$x=10^6\,r_p\Delta t+c_p,\qquad n_p=\lfloor x\rfloor,\qquad c_p\leftarrow x-n_p$$
 
-milligrams of feed, where $c_p$ is the fraction carried to the next interval. Each commodity changes by $n_pa_{kp}/10^6$ rounded toward zero, except the largest product, which takes whatever makes the sum zero.
+milligrams of feed, where $c_p$ is the fraction carried to the next interval. For every commodity $k$ except the process's largest product, a whole-number remainder $\rho_{kp}$, in millionths of a milligram, is carried as well:
+
+$$y=\rho_{kp}+n_p|a_{kp}|,\qquad q_{kp}=\lfloor y/10^6\rfloor,\qquad \rho_{kp}\leftarrow y-10^6q_{kp}$$
+
+The stock changes by $q_{kp}$ with the sign of $a_{kp}$, and the largest product takes whatever makes the sum zero. It never goes down that way, because it may have been shipped already: when the smaller products of an interval would weigh more than its feed, some of their milligrams stay in their remainders for the next interval, in order of commodity number. In 300 random recipes no remainder passed 2.2 mg, and 3,000 intervals came within 2 mg of a single one. To stay inside 64 bits, multiply the part of $n_p$ above $10^6$ and the part below it apart. Without the remainders a slow process cut into short intervals would lose its smaller products altogether, while the total mass still balanced (IND-V26).
 
 **Finding the rates.** Let $x_p=r_p/R_p$ be the running fraction, where $R_p$ is capacity in kg/s: rated capacity times condition from HEALTH times the scheduled share of the day. The rates solve
 
@@ -94,7 +98,7 @@ A running fraction below 1 for the people's process is a shortage event, and doc
 
 **Small buffers.** A vessel that holds less than two days of throughput is not a ledger stock. Its two neighbors are joined into one recipe, and its contents are held as a constant "in process" mass.
 
-**Worked example.** A plant on a lunar polar ridge has 300 kW for 80% of each lunar day and 15 kW for the rest, soil with 5.6% ice, and 12 people. In two years it digs 6,000 t of soil and ships 239 t of hydrogen and oxygen. That takes 148 events, against 70,128 steps of 15 minutes.
+**Worked example.** A plant on a lunar polar ridge has 300 kW for 80% of each lunar day and 15 kW for the rest, soil with 5.6% ice, and 12 people. In two years it digs 6,000 t of soil and ships 239 t of hydrogen and oxygen. That takes 149 events, against 70,128 steps of 15 minutes.
 
 ### IND-M3 Least energies and real ones
 
@@ -202,13 +206,26 @@ Electrolysis takes 81% of the large plant's energy before the allowance. With su
 
 ### IND-M5 Launch sites and depots
 
-**F0. Established arithmetic, Tuned losses. State: 6 per site or depot. 30 operations per event.** With production plus delivery $\dot M$ (kg/day), boil-off $\dot M_{boil}$ (kg/day), tank capacity $S_m$, propellant per launch $m$, loss fraction $\ell$ = 0.10 for chilling, venting and boil-off during loading, a scrub that wastes $\ell_s$ = 0.05 of the load, $p_s$ the share of past countdowns that were scrubbed, and pad turnaround $t_{pad}$ (days):
+**F0. Established arithmetic, Tuned losses. State: 6 per site or depot. 30 operations per event.** With production plus delivery $\dot M$ (kg/day), boil-off $\dot M_{boil}$ (kg/day), tank capacity $S_m$, propellant per launch $m$, loss fraction $\ell$ = 0.10 for chilling, venting and boil-off during loading (0.33 for oxygen in the bare tanks of early rockets, below), a scrub that wastes $\ell_s$ = 0.05 of the load (0.33 for that oxygen), $p_s$ the share of past countdowns that were scrubbed, pad turnaround $t_{pad}$ (days), and $t_s$ the days a scrub closes the pad (2 for early rockets, 0 for a site built for fast reuse, Tuned):
 
-$$N_{day}=\min\left[\frac{\dot M-\dot M_{boil}}{m(1+\ell)+m\ell_sp_s/(1-p_s)},\ \frac1{t_{pad}}\right],\qquad n_{burst}=\left\lfloor\frac{S_m-\dot M\Delta t}{m(1+\ell)-\dot M\Delta t}\right\rfloor$$
+$$N_{day}=\min\left[\frac{\dot M-\dot M_{boil}}{m(1+\ell)+m\ell_sp_s/(1-p_s)},\ \frac1{t_{pad}+t_sp_s/(1-p_s)}\right],\qquad n_{burst}=\left\lfloor\frac{S_m-\dot M\Delta t}{m(1+\ell)-\dot M\Delta t}\right\rfloor$$
 
 $n_{burst}$ is how many launches full tanks support at a spacing of $\Delta t$ days. If $\dot M\Delta t\ge m(1+\ell)$, supply never limits the burst. Each propellant is checked and the worst one rules. These are planning figures. Actual launches, scrubs and delegated flights ([foundations 4.4](00-foundations.md#44-delegated-flights)) draw on the stocks. A site that makes 1,200 t of oxygen a day and stores 10,000 t, for a rocket that takes 3,600 t and scrubs one countdown in five, sustains a launch every 3.3 days, or three on consecutive days.
 
 **Loading.** Time to load is $t_{chill}+m/\dot m_{fill}+t_{top}$, with flow owned by PRP-M17. The third Starship version loaded for 37 minutes in its May 2026 countdown [6], and 5,000 t is reported for one of its fueling tests [7] (unconfirmed), a mean of 2.3 t/s. We use $\dot m_{fill}$ = 2.6 t/s for that class, 5 minutes to chill and 2 to top off (Tuned).
+
+Rockets of the 1950s and 1960s load far more slowly. The rates below are Tuned to the published times beside them. Small trucks and pumps fill the first two classes with fuel and then oxygen, so their two filling times add. Fixed ground equipment fills the other two with both at once, so the longer one counts.
+
+| Class | Propellant | Fill rate, each propellant | Chill, top-off | Time to load | Published |
+|---|---|---|---|---|---|
+| V-2 | 8.7 t | 6 kg/s | 10, 5 min | 39 min | Alcohol in about 10 minutes, oxygen no more than an hour before firing [26] |
+| Redstone | 25 t | 6 kg/s | 10, 5 min | 84 min | None found |
+| Thor | 45 t | 100 kg/s | 5, 2 min | 12 min | About 15 minutes for the whole sequence, with raising the missile [27] |
+| Atlas | 120 t | 100 kg/s | 5, 2 min | 21 min | None found |
+
+Their oxygen tanks are bare metal. A 1965 study of Atlas-Centaur launches [28] gives flows from which the full Atlas tank boils off 13% of its oxygen an hour, and a whole countdown loses a third of the load to chilling, boil-off and bleeds. That is the 0.33 above. Topping off therefore runs until launch, and a loaded rocket of this kind may be held for 2 hours at most, the limit reported for Thor [29].
+
+**Pad turnaround**, from one launch to the next on the same pad, is 28 days for these rockets (Tuned). The middle interval was 27 to 40 days on three Thor pads in 1957 to 1959, with a shortest of 13 [30], and 55 to 77 days on three Atlas pads in the 1960s [31]. A site built for fast reuse gets 1 day (Tuned, not yet shown by any). A scrub after loading closes the pad for 2 days, as the 1965 study assumed. The pad, not the propellant, then limits an early site: a 25 t rocket needs 14 t of oxygen, and a plant that makes 5 t a day with 20 t of storage could supply one every four days, but one pad allows 1.04 launches in a 30-day month when three countdowns in ten are scrubbed.
 
 **Energy on Earth.** Separating oxygen from air needs at least 0.053 kWh/kg. Making and liquefying it takes 0.45, liquefying methane 0.35, and hydrogen by electrolysis and liquefaction 65 (all Tuned). One 5,000 t launch a day needs 4,300 t of oxygen, 1,200 t of methane and a steady 98 MW.
 
@@ -471,8 +488,8 @@ Events added to the warp-down list: a crew stock below its reserve, crew demand 
 | FLUID | Tank and cabin contents | Production and consumption per tank |
 | POWER | Supply until the next event | Demand and priority of every machine |
 | HEAT | | All electric input less energy stored in products |
-| MASS | | Mass and place of cargo, stockpiles, soil cover and modules added to a structure, with their origin flag |
-| DOSE | Dose behind cover, for sizing | Cover in g/cm² for the shield map, soil and hydrogen-rich material apart |
+| MASS | | Mass and place of cargo, stockpiles, soil cover and modules added to a structure, with their origin flag. Soil cover in kg/m² for the shield map, soil and hydrogen-rich material apart |
+| DOSE | Dose behind cover, for sizing | |
 | CREW | Head count, $PF$ by task type, incapacitation | |
 | HEALTH | Condition of every machine | Use per machine in its own units, joint strength factors |
 | BELIEF | The estimated grade at a digging site, for planning. The dig itself takes the true grade from WLD-M7. | Grades met while digging |
@@ -484,7 +501,7 @@ Events added to the warp-down list: a crew stock below its reserve, crew demand 
 | Object | State, 64-bit values | Operations | Longest step |
 |---|---|---|---|
 | Machine in Live | 4 | 40 per step | 10 s |
-| Settlement ledger, 26 commodities and 30 processes | 112, plus 200 for population and 60 for crops, labor and jobs | 100,000 per event, at most 1.1 million | None |
+| Settlement ledger, 26 commodities and 30 processes | 112, plus about 90 remainders, 200 for population and 60 for crops, labor and jobs | 100,000 per event, at most 1.1 million | None |
 | Template for expanding a base | 8 per compartment, 4 per tank, 3 per machine | 5,000 per conversion | |
 | Launch site or depot | 6 | 30 per event | None |
 | Construction job and its joint groups | 6, and 4 per group | 50 per event | None |
@@ -511,7 +528,7 @@ One settlement in Campaign at full speed, with one event a day, costs about 13 m
 
 ## 8. Validation
 
-[`checks/check_11_industry.py`](checks/check_11_industry.py) prints every worked number above in about 3 seconds. Its 54 comparisons give 35 passes, 7 misses and 12 fits. A fit had an input or a tolerance chosen with the answer in view and is never counted as a pass. The venue of every scripted case is the design script. Plant energies and masses are allowed 10%, because the published charts can be read no better than about 0.5 kW. "Memory" marks a widely quoted value that is unconfirmed, so a pass there is weak evidence.
+[`checks/check_11_industry.py`](checks/check_11_industry.py) prints every worked number above in about 10 seconds. Its 57 comparisons give 38 passes, 7 misses and 12 fits. A fit had an input or a tolerance chosen with the answer in view and is never counted as a pass. The venue of every scripted case is the design script. Plant energies and masses are allowed 10%, because the published charts can be read no better than about 0.5 kW. "Memory" marks a widely quoted value that is unconfirmed, so a pass there is weak evidence.
 
 | ID | Quantity | Computed | Expected, and source | Tolerance | Status |
 |---|---|---|---|---|---|
@@ -543,6 +560,8 @@ One settlement in Campaign at full speed, with one event a day, costs about 13 m
 | IND-V18 | Same plant in a thesis of the same year, kW | 32.7 | 56.5 [15] | 10% | Checked, **miss** |
 | IND-V19 | Polar plant, 2,178 t of oxygen a year, kWh per kg of oxygen | 14.3 | 11.3 [16], through [22] | 10% | Checked, **miss** |
 | IND-V22 | Carbothermal plant, 10 t a year, 12% yield, kW | 25.2 | 55.7 [17] | 10% | Checked, **miss** |
+| IND-V26 | 60,000 s of work at 1 mg of feed a minute, in one interval against 1,000 and 60,000, for two recipes: largest difference in any stock, mg | 0, 0 | 0, analytic | 1 | Checked, pass |
+| IND-V26 | 1 mg of feed in each of 4,000 intervals, with the largest product shipped after each: the two smaller products made, mg | 1,999 | 2,000, analytic | 2 | Checked, pass |
 
 **The NASA plant.** The study's power covers 1.2 times the production needed, and the comparison does the same. Our allowance of 1.40 came from its totals, so every part that uses the allowance is at best a fit. Soil heat does not use it. Heat for typical soil is 17% too high and the freezer and Sabatier reactor 21% too low, which partly cancel in the total.
 
@@ -596,6 +615,13 @@ Opened and read, December 2026:
 - [23] A. Olson, *Lunar Helium-3: Mining Concepts, Extraction Research, and Potential ISRU Synergies*, 2021. https://ntrs.nasa.gov/citations/20210012628
 - [24] Voyager 2 measurement of helium at Uranus. https://ntrs.nasa.gov/citations/19880039587
 - [25] P. Mahaffy and others, on deuterium in Martian water, Science, 2015. https://ntrs.nasa.gov/citations/20150007120
+
+- [26] v2rocket.com, *German Mobile Firing Procedure for A-4/V-2*. https://www.v2rocket.com/start/deployment/procedure.html
+- [27] BCAR.org.uk, *Thor Missile*. https://www.bcar.org.uk/thor-missile
+- [28] General Dynamics, *Atlas/Centaur Launch-on-Time Study*, 1965. https://ntrs.nasa.gov/api/citations/19660001951/downloads/19660001951.pdf
+- [29] Wikipedia, *Project Emily*. https://en.wikipedia.org/wiki/Project_Emily
+- [30] Wikipedia, *List of Thor and Delta launches (1957–1959)*, launch dates by pad. https://en.wikipedia.org/wiki/List_of_Thor_and_Delta_launches_(1957–1959)
+- [31] Wikipedia, *List of Atlas launches (1960–1969)*, launch dates by pad. https://en.wikipedia.org/wiki/List_of_Atlas_launches_(1960–1969)
 
 Seen in search results only, so nothing here has been checked against them ([16] is quoted through [22]):
 

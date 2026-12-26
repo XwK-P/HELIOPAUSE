@@ -62,7 +62,7 @@ EPS = math.radians(84381.412 / 3600)
 W_E = 2 * math.pi / (0.99726968 * 86400)
 DAY = 86400.0
 CY = 36525 * DAY
-JZ = (1.08262668e-3, -2.53265649e-6, -1.61962159e-6)   # Earth J2, J3, J4
+JZ = (1.0826262e-3, -2.5324e-6, -1.6199e-6)   # Earth J2, J3, J4, converted from the EGM2008 file
 CE, SE = math.cos(EPS), math.sin(EPS)
 ECL2EQ = np.array([[1, 0, 0], [0, CE, -SE], [0, SE, CE]])
 
@@ -456,7 +456,7 @@ def node_of(h):
 
 need = 2 * math.pi / (365.2422 * DAY)
 i705 = brentq(lambda i: brouwer(R_E + 705e3, 0.0011, i)[2] - need, 1.6, 1.9)
-case("ORB-V4", "Sun-synchronous inclination at 705 km", math.degrees(i705), 98.2, 0.1, "deg", rel=False, src="Landsat 8")
+case("ORB-V4", "Sun-synchronous inclination at 705 km", math.degrees(i705), 98.2, 0.1, "deg", rel=False, src="NASA, Landsat 8")
 y0 = state(R_E + 705e3, R_E + 705e3 + 10, i705, GM_E)
 m0 = mean_of(fz, 0, y0)
 y1, st = coast(fz, 0, y0, 10 * DAY, gfun=grate(GM_E))
@@ -617,7 +617,7 @@ class Field:
 
 
 def moon_rot(d):
-    """ICRF to lunar mean-Earth body-fixed axes, main terms of the IAU 2015 model; d in days TDB from J2000"""
+    """ICRF to lunar mean-Earth body-fixed axes, main terms of the IAU 2009 model, which the 2015 report leaves in place; d in days TDB from J2000"""
     r, T, s, c = math.radians, d / 36525, math.sin, math.cos
     E1, E2, E3 = r(125.045 - 0.0529921 * d), r(250.089 - 0.1059842 * d), r(260.008 + 13.0120009 * d)
     E4, E5 = r(176.625 + 13.3407154 * d), r(357.529 + 0.9856003 * d)
@@ -952,6 +952,14 @@ for nm, poly in (("ephemeris second derivative", True), ("point-mass sum", False
     print(f"  Moon-centred against Earth-centred run after 4 days, frame acceleration from {nm}: {d:.4g} m")
     if poly:
         case("ORB-V11", "frame independence over 4 days", d, 0., 0.1, "m", rel=False)
+# ORB-M6: the same coast with a change of origin every half day
+yc, moon_c, tc = y0.copy(), False, np.linspace(tt[0], tt[k4 + 1], 9)
+for ta, tb in zip(tc, tc[1:]):
+    st_ = lambda t: np.concatenate([Ch.chebval(t / TT - 1, cm), Ch.chebval(t / TT - 1, dcm)])
+    yc, moon_c = (yc + st_(ta), False) if moon_c else (yc - st_(ta), True)
+    yc, _ = coast(f_sel(True) if moon_c else f_geo, ta, yc, tb, 1e-5, gfun=gM if moon_c else gA)
+yc = yc + m1 if moon_c else yc
+case("ORB-V38", "position after 4 days with 8 changes of origin body", nrm((yc - ye)[:3]), 0., 0.1, "m", rel=False, src="one frame throughout")
 x = np.linspace(-0.95, 0.95, 101)
 da = [nrm(Ch.chebval(a, ddcm) - (-GM_EM * Ch.chebval(a, cm) / nrm(Ch.chebval(a, cm)) ** 3
       + third(Ch.chebval(a, cm), Ch.chebval(a, cs), GM_S))) for a in x]
@@ -1033,6 +1041,20 @@ for k, d0, d1 in ((1.1, 189., 191.5), (1.2, 185.5, 188.), (1.35, 183.2, 185.2)):
     print(f"    same state in N-body: periapsis altitude {(full[0] - R_M) / 1e3:.0f} km, {(tp - full[1]) / 60:.0f} min earlier; "
           f"without the Sun {(em[0] - R_M) / 1e3:.0f} km")
 
+# ORB-M11: correct the patched-conic guess in the full model, goal `orbit` (periapsis radius) with its arrival time
+phi = brentq(lambda x: patched(x, 1.2)[0] - R_M - 100e3, math.radians(185.5), math.radians(188.))
+y0, goal = tli(phi, 1.2), np.array([R_M + 100e3, nb_peri(tli(phi, 1.2), True)[1] + 1800.])
+dvc, its = np.zeros(3), 0
+miss_ = lambda d: np.array(nb_peri(y0 + np.concatenate([np.zeros(3), d]), True)[:2]) - goal
+m_ = miss_(dvc)
+while its < 10 and (abs(m_[0]) > 100. or abs(m_[1]) > 1.):
+    J_ = np.array([(miss_(dvc + 0.01 * e) - m_) / 0.01 for e in np.eye(3)]).T
+    s_ = -np.linalg.pinv(J_ * np.array([[1.], [1e3]])) @ (m_ * np.array([1., 1e3]))
+    dvc = dvc + s_ * min(1., 100. / nrm(s_))
+    m_, its = miss_(dvc), its + 1
+print(f"  differential correction: {its} iterations, {nrm(dvc):.2f} m/s, periapsis miss {m_[0]:.1f} m, time miss {m_[1]:.2f} s")
+case("ORB-V42", "lunar transfer corrected to a 100 km periapsis within 10 iterations", abs(m_[0]) if abs(m_[1]) <= 1. else 1e9, 0., 100., "m", rel=False, src="goal tolerance of ORB-M11")
+
 # ================================================================ libration points and orbits
 head("ORB-V13 to V15  libration points, near-rectilinear halo orbit, distant retrograde orbit")
 
@@ -1044,7 +1066,7 @@ def lib(mu):
 
 l1, l2 = lib(GM_EM / (GM_EM + GM_S))
 print(f"  Sun-Earth L1 {l1 * AU / 1e9:.4f} million km, L2 {l2 * AU / 1e9:.4f} million km from the Earth-Moon barycentre")
-case("ORB-V13a", "Sun-Earth L2 distance", l2 * AU / 1e9, 1.5, 0.01, "million km", src="NASA, rounded")
+case("ORB-V13a", "Sun-Earth L2 distance", l2 * AU / 1e9, 1.5, 0.01, "million km", src="NASA, Webb orbit page, rounded")
 MU3 = GM_M / (GM_E + GM_M)
 m1_, m2_ = lib(MU3)
 LU, TU = 384400e3, math.sqrt(384400e3 ** 3 / (GM_E + GM_M))
@@ -1269,6 +1291,14 @@ for nm, r in (("LEO 400 km", R_E + 400e3), ("GEO", 42164.17e3)):
     print(f"  {nm}, Sun in the orbit plane: full shadow {um / 60:.2f} min, with penumbra {tot / 60:.2f} min, penumbra crossing {(tot - um) / 2:.0f} s")
     if nm == "GEO":
         case("ORB-V19", "longest geostationary eclipse", tot / 60, 72., 0.05, "min", src="(unconfirmed)")
+# ORB-M7: eclipse fraction of one orbit, Simpson's rule on each piece between shadow edges, against fine sampling
+rL = R_E + 400e3
+f_lit = lambda p: 1 - shade(rL * np.array([-math.cos(p), math.sin(p), 0]), np.array([AU, 0, 0]), R_E)
+e_out = brentq(lambda p: f_lit(p) - 1 + 1e-12, 1.0, 1.4, xtol=1e-13)
+e_in = brentq(lambda p: f_lit(p) - 1e-12, 1.0, 1.4, xtol=1e-13)
+lit = (2 * math.pi - 2 * e_out + 2 * (e_out - e_in) * (f_lit(e_in) + 4 * f_lit((e_in + e_out) / 2) + f_lit(e_out)) / 6) / (2 * math.pi)
+fine = np.linspace(0, math.pi, 40001)
+case("ORB-V43", "sunlit share of one low orbit from its shadow edges", lit, float(np.mean([f_lit(p) for p in fine])), 1e-3, "", src="40,000 samples")
 print("  sunlight switched by the shadow function, LEO 1 day, Coast tolerance 1 mm, against fixed 10 s steps:")
 for am_ in (0.02, 1.0):
     def f_srp(t, y):
@@ -1660,6 +1690,72 @@ for i in range(int(Tb / hL)):
 fin = A_new + np.concatenate([rho, u])
 print(f"  {nreb} anchor moves; velocity gained {-ve * math.log(1 - ai * Tb / ve):.1f} m/s; velocity error {nrm(fin[3:] - ref[3:]):.2g} m/s")
 case("ORB-V27", "position after the burn", nrm(fin[:3] - ref[:3]), 0., 0.1, "m", rel=False, src="DOP853, 2 s steps")
+
+head("ORB-V39 to V41  thruster pulses, surface anchor, shared scene")
+rng = np.random.default_rng(3)
+# 60 thruster pulses in 60 s, each at a random time inside a step: ORB-M3 formula against exact restarts
+tq = np.sort(rng.random(60) * 60.)
+jq = rng.normal(0, 2e-3, (60, 3))                                   # m/s each
+at, rho, u = anchor(leo, 0.), np.zeros(3), np.zeros(3)
+Aq, aG_ = leo, np.zeros(3)
+for i in range(6000):
+    t = i * hL
+    u = u + hL / 2 * aG_
+    rho = rho + hL * u
+    Aq = at(t + hL)
+    aG_ = gr(Aq[:3] + rho) - gr(Aq[:3])
+    u = u + hL / 2 * aG_
+    for k in np.flatnonzero((tq >= t) & (tq < t + hL)):
+        u, rho = u + jq[k], rho + jq[k] * (t + hL - tq[k])
+yr, tl = leo.copy(), 0.
+for k in range(60):
+    yr = dop_step(fz, tl, yr, fz(tl, yr), tq[k] - tl)[0]
+    yr = yr + np.concatenate([np.zeros(3), jq[k]]); tl = tq[k]
+yr = dop_step(fz, tl, yr, fz(tl, yr), 60. - tl)[0]
+case("ORB-V39", "position after 60 thruster pulses in 60 s", nrm(Aq[:3] + rho - yr[:3]) * 1e3, 0., 1., "mm", rel=False, src="exact restarts")
+# surface anchor: 60 s of thrust fixed to the ground axes, from 900 m, against an inertial high-order run
+la = math.radians(28.5)
+Rs, om = R_E * np.array([math.cos(la), 0, math.sin(la)]), np.array([0, 0, W_E])
+up, thr = Rs / nrm(Rs), 8.0 * Rs / nrm(Rs) + np.array([0, 1.5, 0])
+rho, u = 900. * up, np.array([5., 20., -10.])
+sf = lambda p, w: gr(Rs + p) - np.cross(om, np.cross(om, Rs + p)) - 2 * np.cross(om, w) + thr
+a_ = sf(rho, u)
+r0_, v0_ = Rs + rho, u + np.cross(om, Rs + rho)
+for i in range(6000):
+    uh = u + hL / 2 * a_
+    rho = rho + hL * uh
+    a_ = sf(rho, uh + hL / 2 * a_)
+    u = uh + hL / 2 * a_
+def spin(t):
+    c, s = math.cos(W_E * t), math.sin(W_E * t)
+    return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]])
+yr = dop_fixed(lambda t, y: np.concatenate([y[3:], gr(y[:3]) + spin(t) @ thr]), 0, np.concatenate([r0_, v0_]), 1.0, 60)
+case("ORB-V40", "position over the ground after 60 s on a surface anchor", nrm(spin(60.).T @ yr[:3] - Rs - rho) * 1e3, 0., 10., "mm", rel=False, src="DOP853, 1 s steps")
+# shared scene: a second craft carried on the anchor of the first, 5 km away, for 600 s
+at, rho, u = None, np.array([3000., -4000., 200.]), np.array([0.5, 1.0, -0.3])
+y2, Y, Aq = leo + np.concatenate([rho, u]), leo.copy(), leo
+aG_ = gr(Aq[:3] + rho) - gr(Aq[:3])
+for i in range(60000):
+    if i % 10000 == 0:
+        Y, tA = Aq, i * hL
+        at = anchor(Y, tA)
+    u = u + hL / 2 * aG_
+    rho = rho + hL * u
+    Aq = at((i + 1) * hL)
+    aG_ = gr(Aq[:3] + rho) - gr(Aq[:3])
+    u = u + hL / 2 * aG_
+y1 = dop_fixed(fz, 0, leo, 10., 60)
+y2 = dop_fixed(fz, 0, y2, 10., 60)
+case("ORB-V41", "distance between two craft in a shared scene after 600 s", nrm(rho - (y2 - y1)[:3]) * 1e3, 0., 1., "mm", rel=False, src="two separate high-order runs")
+# sunlight on flat plates: a sphere of many plates against its closed form, C_r = 1 + 4/9 of the diffuse share
+g_ = (np.arange(200000) + .5) / 200000
+nz, az = 1 - 2 * g_, 2 * math.pi * ((np.arange(200000) * 0.6180339887498949) % 1)
+c_ = np.maximum(nz, 0.)
+crz = (4 * math.pi / 200000 * c_ * ((1 - 0.2) + 2 * (0.2 * c_ + 0.1 / 3) * nz)).sum() / math.pi
+case("ORB-V44", "force on a sphere of flat plates, share of P A", crz, 1 + 4 / 9 * 0.1, 1e-3, "", src="closed form")
+J22 = math.hypot(1.5746e-6, 0.9039e-6)
+print(f"  geostationary east-west push, largest: {6 * GM_E * R_E ** 2 * J22 / 42164.17e3 ** 4:.3g} m/s2, {6 * GM_E * R_E ** 2 * J22 / 42164.17e3 ** 4 * 365.25 * DAY:.2f} m/s a year; "
+      f"stable at {math.degrees(0.5 * math.atan2(-0.9039, 1.5746)) + 90:.1f} and {math.degrees(0.5 * math.atan2(-0.9039, 1.5746)) - 90:.1f} deg; box of 0.1 deg is {42164.17 * math.radians(0.1):.0f} km")
 
 head("ORB-V37  Live step with sloshing propellant: the coupled solution of STR-M9 carried through ORB-M3")
 

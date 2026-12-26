@@ -263,7 +263,7 @@ What remains late in the burn is mostly how long the engine will still run. A ta
 
 **When something goes wrong,** the display must not give away what the sensors have not seen.
 
-1. An undetected fault changes nothing in the band. The live trace walks out of it. When a trace stays outside the drawn band for 0.5 s, log a gap event and stop updating from that channel, or the band would follow the fault and hide it. With that delay, the factor $f_{99}$ from launch still serves the narrowing band. When three traces were checked every second of the burn, 11% of healthy flights had at least one reading outside, and 0.6% raised a gap event.
+1. An undetected fault changes nothing in the band. The live trace walks out of it. When a trace stays outside the drawn band for 0.5 s, log a gap event and stop updating from that channel, or the band would follow the fault and hide it. For channels that sense the world, the warning of [WLD-M9](14-world-knowledge.md) is logged as a gap event too. With that delay, the factor $f_{99}$ from launch still serves the narrowing band. When three traces were checked every second of the burn, 11% of healthy flights had at least one reading outside, and 0.6% raised a gap event.
 2. The narrowed band is also the better alarm. In an otherwise average vehicle that loses thrust at half burn, acceleration raised the gap event after 0.5 s for losses of 3% or more. A 2% loss didn't show before burnout, though an edge that 90% of flights keep to would have caught it after 1.1 s. With the band left as it was at launch, a 5% loss took 18.7 s and a 3% loss didn't show.
 3. When a sensor, the crew or an automatic system identifies the fault, freeze the old band and draw it faded as "the plan". Start new quick runs from the estimated current state with the fault included, then full runs if the next decision point is far enough away. If [PRE-M13](#pre-m13-naming-the-fault) lists several candidates, give each its own runs and draw the envelope of their bands.
 4. Until new runs finish, show the estimated trace without a band and the words "prediction being recomputed".
@@ -482,7 +482,7 @@ The band on a predicted path is the navigation covariance of document 05 carried
 
 | Packet | Read | Written |
 |---|---|---|
-| ENV, MASS, FORCE, PLUME, HEAT, POWER, FLUID, DOSE, LOAD, GROUND, CREW, STOCK | Every channel an instrument shows | |
+| ENV, MASS, FORCE, PLUME, HEAT, POWER, FLUID, DOSE, LOAD, GROUND, CREW, STOCK, NAV, LINK | Every channel an instrument shows, always as the sensors of documents 05 and 10 report it and never the true value | |
 | HEALTH | Diagnosed copy. The true copy only for after-flight analysis | |
 | COMMAND | Every command, with its source | |
 | BELIEF | World estimates from document 14 | Mean and covariance of offsets, per block and serial number |

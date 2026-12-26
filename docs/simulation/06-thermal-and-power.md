@@ -33,6 +33,7 @@ Every watt a ship uses ends as heat, and in vacuum the only way to lose heat for
 | Coolant loops | F2 | Established | Transport delay ignored, seconds |
 | Two-phase flow, pump cavitation, loop pressure waves | left out | | Shown only as faults from document 10 |
 | Lunar and Martian ground temperature | F2 | Measured parameters | Under 2 K at the lunar equator |
+| Ground and sea temperature on Earth | F2, F1 for the sea | Tuned | Sea: 3 K on average and 8 K at worst at ten places on the US coast. Ground: not yet compared with measurements. |
 | Convection in atmospheres | F2 | Established | 25% |
 | Sky heat inside an atmosphere | F1 | Tuned | About 40 W/m² on Earth |
 | Solar array output | F2 | Established | 5% near Earth, 15% at 5.7 au |
@@ -85,8 +86,8 @@ $$C_i\frac{dT_i}{dt}=Q_i+\sum_j G_{ij}(T_j-T_i)+\sigma\sum_j R_{ij}(T_j^4-T_i^4)
 | Solid-motor grain | 1, joined to the case by $kA/(w/3)$ with web thickness $w$, $k$ = 0.4 W/(m K) and $c_p$ = 1,250 J/(kg K) (unconfirmed). Its temperature is the grain temperature 02 reads. |
 | Spacesuit | 1 outer-layer node of 3 m² with six facets, joined to a 300 K interior by 1 W/K (Tuned). The flow through that link is the environment heat 07 reads. |
 
-2. $C_i$ is the sum of $m\,c_p$. Values at 300 K in J/(kg K): aluminum 896, titanium 530, stainless steel 500, nickel alloys 435, copper 385, carbon composite 900, electronics 900, water 4180 (all unconfirmed handbook values). For metals below 300 K multiply by 0.88 at 200 K, 0.55 at 100 K, 0.16 at 50 K and 0.01 at 20 K, interpolated linearly (unconfirmed, shaped on aluminum).
-3. $G_{ij}=kA/L$ along structure, with $A$ the cross-section and $L$ the distance between node centers. Conductivity $k$ in W/(m K): aluminum alloy 160, aluminum-lithium 90, titanium 7, stainless steel 15, nickel alloy 11, copper 390, carbon composite 30 along the fibers and 0.8 through them (unconfirmed handbook values). A joint of area $A_j$ adds a conductance $h_jA_j$ in series. Joint conductance per area: bonded or greased 2,000 W/(m² K), bolted metal in vacuum 300, bolted with little pressure 50, and 0.02 W/K for each thermal standoff. These are Tuned within the wide published ranges.
+2. $C_i$ is the sum of $m\,c_p$. Values at 300 K in J/(kg K): aluminum alloy 954, stainless steel 470 and copper 384, computed from NIST's fits [37]; titanium 530, nickel alloys 435, carbon composite 900, electronics 900 and water 4,180 (unconfirmed handbook values). For metals below 300 K multiply by 0.88 at 200 K, 0.52 at 100 K, 0.16 at 50 K and 0.01 at 20 K, interpolated linearly. This is the curve of 6061 aluminum [37]. Steel and copper lie up to 0.14 above it.
+3. $G_{ij}=kA/L$ along structure, with $A$ the cross-section and $L$ the distance between node centers. Conductivity $k$ in W/(m K), from NIST's fits [37] at 300, 100 and 20 K, interpolated linearly at the link's old mean temperature: aluminum alloy 155, 98 and 28; titanium alloy 7.6, 3.8 and 0.8; stainless steel 15.3, 9.2 and 2.2; nickel alloy 9.8, 7.1 and 3.0. Constant and unconfirmed: aluminum-lithium 90, copper 390, carbon composite 30 along the fibers and 0.8 through them. A joint of area $A_j$ adds a conductance $h_jA_j$ in series. Joint conductance per area: bonded or greased 2,000 W/(m² K), bolted metal in vacuum 300, bolted with little pressure 50, and 0.02 W/K for each thermal standoff. These are Tuned within the wide published ranges.
 4. $R_{ij}$ between surfaces that see each other comes from 1,024 rays per surface with a fixed seed, traced with reflections. $R_{ij}$ is $\varepsilon_iA_i$ times the fraction of rays from $i$ absorbed at $j$, averaged with the same quantity for $j$ to $i$ so that the two are exactly equal. If the $R_{ij}$ of a node add up to more than $\varepsilon_iA_i$, let $s_i\le1$ be the factor that would correct it and multiply each $R_{ij}$ by the smaller of $s_i$ and $s_j$. What is left is $R_{i,s}$, never negative. The fraction of a facet's rays that escape is its open fraction $o$ in M2. Heat that a failure in document 10 radiates reaches its neighbors in the same shares, $R_{ij}/\varepsilon_iA_i$. Flames and jets that touch a part come through HEAT instead.
 5. While there are more nodes than the budget, merge the adjacent pair whose temperatures differ least in two reference cases (full sun at 1 au, and no sun), lowest index first on ties. Never merge nodes with different limits from section 7, or a loop node with a solid node. Merged nodes add their capacities and links and start at the capacity-weighted mean temperature.
 
@@ -167,11 +168,11 @@ Albedos are common reference values (unconfirmed here); $w$ is Tuned, except tha
 
 | Body | Sky emissivity $\varepsilon_{sky}$ (Tuned) |
 |---|---|
-| Earth | $(0.74+0.23c)\,p/p_{surface}$ |
+| Earth | $(0.74+0.23c)\,p/101{,}325\ \mathrm{Pa}$ |
 | Mars | $0.2+0.12\tau$, at most 0.9 |
 | Venus, Titan, giant planets | $\min(1,\ p/20\ \mathrm{kPa})$ |
 
-On an Earth pad at 288 K under a clear sky, a 300 K plate with $\varepsilon$ = 0.9 then loses 154 W/m² by radiation, not the 413 W/m² it would lose to space. On the ground the surface fills the lower half of the view: $F=(1+\cos\lambda)/2$ with $\lambda$ from straight down, $g=\cos\xi$, and $a$ is the site albedo of M8.
+On an Earth pad at 288 K under a clear sky, a 300 K plate with $\varepsilon$ = 0.9 then loses 154 W/m² by radiation, not the 413 W/m² it would lose to space. On the ground the surface fills the lower half of the view: $F=(1+\cos\lambda)/2$ with $\lambda$ from straight down, $g=\cos\xi$, and $a$ is the site albedo of M8. On Earth, sunlight near the ground is the weakened beam of M8.
 
 ### THP-M3 Surfaces and aging
 
@@ -308,7 +309,7 @@ with $f_C$ the fraction of the ideal (Carnot) limit: 0.10 at 20 K and 0.15 at 90
 
 $$\dot m_f=\frac{h}{\rho c_p}\big(\rho_v-\rho_{ice}(T_s)\big),\qquad \rho_{ice}=\frac{611.2\,e^{22.46\,t/(272.62+t)}}{461.5\,T_s}$$
 
-with $h$ from M9, $\rho c_p$ of the air in J/(m³ K), $\rho_v$ the water vapor in the air in kg/m³, $T_s$ the temperature of the frost's face and $t$ the same in °C (vapor formula unconfirmed). Each kilogram releases 2.83 MJ at that face, and a negative value removes frost. Thickness is $m_f/\rho_f$ with $\rho_f$ = 150 kg/m³ (Tuned; light natural frost has 10 to 50 and dense frost in wind 300 to 500 [36]). Conductivity is $0.0242+7.31\times10^{-4}\rho_f+1.18\times10^{-6}\rho_f^2$ [36], here 0.16 W/(m K). At 273 K the frost melts and the water runs off.
+with $h$ from M9, $\rho c_p$ of the air in J/(m³ K), $\rho_v$ the water vapor in the air in kg/m³ from ENV, $T_s$ the temperature of the frost's face and $t$ the same in °C (vapor formula unconfirmed). Each kilogram releases 2.83 MJ at that face, and a negative value removes frost. Thickness is $m_f/\rho_f$ with $\rho_f$ = 150 kg/m³ (Tuned; light natural frost has 10 to 50 and dense frost in wind 300 to 500 [36]). Conductivity is $0.0242+7.31\times10^{-4}\rho_f+1.18\times10^{-6}\rho_f^2$ [36], here 0.16 W/(m K). At 273 K the frost melts and the water runs off. HEAT publishes the frost mass of each outer node, $m_f$ times its area, in kg, and the thickness in m. Document 03 adds the mass to the vehicle.
 
 | Bare tank at 90 K, air at 15 °C and 50% humidity | Growth at first | After 2 hours | Heat into the tank, at first and after 2 hours |
 |---|---|---|---|
@@ -335,6 +336,39 @@ The surface has no thickness: $(1-A)S\cos\theta+k\,\partial T/\partial z=\vareps
 **Permanent shadow.** The Sun term is replaced by light and heat from crater walls, a site constant from 0 to 5 W/m². With no such input, the ground at 0.018 W/m² from below settles at 24 K.
 
 **Mars** uses constant properties (density times specific heat 1.2 MJ/(m³ K), conductivity 0.05 W/(m K), albedo 0.25, emissivity 0.95; Tuned to a thermal inertia near 245), plus the sky infrared of M2 and M9 convection with the air. Other worlds use the lunar form with their own albedo.
+
+**Earth: sea.** *F1, Tuned.* The sea surface has no column of its own. With latitude $\varphi$, day of the year $d$, and $d_0$ = 50 in the north and 232.6 in the south,
+
+$$T_{sea}=\max\Big(271.35,\ 301-33|\sin\varphi|^{2.5}-\big(0.5\min(1,|\varphi|/5°)+4.5\sin^2 2\varphi\big)\cos\tfrac{2\pi(d-d_0)}{365.25}\Big)\ \text{K}$$
+
+It is the same by day and night, because the real sea changes by less than 1 K over most days (unconfirmed). It ignores ocean currents, so it reads 8 K warm off San Francisco in summer and 7 K warm off Boston in winter (THP-V27). A floating vehicle exchanges heat with the sea through $G=500\,A$ W/K for every outer node below the waterline (Tuned), about 50 times what it loses to still air. A capsule wall therefore reaches the water's temperature within minutes.
+
+**Earth: ground.** *F2, Tuned.* One column of the same ten layers with constant properties, steps of 15 minutes and no heat from below. It starts at the day's mean air temperature ten days before it is needed and runs through the weather of those days, so it never depends on when somebody looked. Its surface balance, solved with the layers, is
+
+$$(1-a)S_g+\varepsilon_g\varepsilon_{sky}\sigma T_{air}^4+h(T_{air}-T_g)+w\,L_v\frac{h}{\rho c_p}\big(\rho_v-\rho_{sat}(T_g)\big)+k\frac{\partial T}{\partial z}=\varepsilon_g\sigma T_g^4$$
+
+with $h$ from M9 for $L_c$ = 1 m, $L_v$ = 2.5 MJ/kg, $\rho_v$ from ENV and $\rho_{sat}=611.2\,e^{17.62t/(243.12+t)}/(461.5\,T)$ the saturation density of water vapor over water in kg/m³, with $t$ in °C and $T$ in K. The wetness $w$ is the share of evaporation that open water would have; when $\rho_v$ is the larger, dew forms and $w$ = 1. $S_g=0.807\,S\cos\xi\,e^{-0.057/\cos\xi}(1-0.75c^{3.4})$ is the sunlight on level ground under cloud cover $c$ (standard clear-sky and cloud forms, unconfirmed). Facets of a vehicle near the ground get a beam of $0.85(1-c)S_g/\cos\xi$ at their own angle to the Sun, and the rest of $S_g$ evenly from the sky (Tuned; $\cos\xi$ not below 0.05).
+
+| Surface | Albedo $a$ | $\varepsilon_g$ | $k$, W/(m K) | Density × specific heat, MJ/(m³ K) | $w$ |
+|---|---|---|---|---|---|
+| Concrete pad or runway | 0.30 | 0.92 | 1.4 | 2.1 | 0 |
+| Desert | 0.35 | 0.92 | 0.30 | 1.3 | 0 |
+| Coast | 0.25 | 0.95 | 1.0 | 2.0 | 0.3 |
+| Other land | 0.20 | 0.96 | 1.0 | 2.2 | 0.4 |
+| Ice and snow, never above 273.15 K | 0.75 | 0.97 | 0.30 | 0.7 | 1 |
+
+The surface class comes from the terrain tiles of [SRF-M1](09-surface-contact-and-landing.md), and a site file marks its concrete. All values are Tuned within ordinary handbook ranges.
+
+**Air at the site.** Document 04 publishes it in ENV from the values here (AER-M1). Where a site file gives no climate, the day's mean at height $z$ in m is $300-45|\sin\varphi|^3-0.0065z-A_y|\varphi|\cos\big(2\pi(d-d_0)/365.25\big)$ K, with $\varphi$ in degrees in the last term, and the air swings around it by $\pm A_d(1-0.6c)$, warmest at 15:00 local solar time (Tuned). $A_y$ is 0.21 on a coast, 0.35 inland and 0.18 on ice, $A_d$ is 4 K on a coast, 6 on other land, 9 in a desert and 4 on ice, and $d_0$ is 25 on a coast and 20 inland, 182.6 days later in the south. Over the sea the mean is $T_{sea}$ and $A_d$ = 1 K.
+
+| Clear day, 3 m/s of wind | Air, K | Ground before dawn and highest, mid-January | Air, K | The same, mid-July |
+|---|---|---|---|---|
+| Concrete pad on a coast at 28.5° N | 285 to 293 | 284 and 305 K | 297 to 305 | 298 and 330 K |
+| Scrub around it | 285 to 293 | 283 and 304 K | 297 to 305 | 295 and 322 K |
+| Concrete pad inland at 46° N | 261 to 273 | 261 and 275 K | 293 to 305 | 296 and 327 K |
+| Desert at 33° N and 1,200 m | 264 to 282 | 260 and 294 K | 287 to 305 | 282 and 331 K |
+
+Under full cloud the concrete pad on the coast swings by only 6 K in January and 9 K in July. A night launch from it in January finds the concrete at 288 K at 21:00 and 284 K before dawn, and a splashdown at the same latitude finds the sea at 292 K in February and 300 K in August.
 
 ### THP-M9 Convection in atmospheres
 
@@ -368,7 +402,7 @@ The Sun is not a point there. Its disk has half-angle $\beta=\arcsin(R_\odot/r)$
 5. If demand still exceeds supply, switch off loads from the lowest priority upward until it fits, the lower load number first on equal priority. A shed load returns when the margin has exceeded 110% of its demand for 30 s, highest priority first.
 6. Set the bus voltage. If priority 0 loads cannot be met, the voltage falls below the threshold, the undervoltage is reported to 10 at once and the unpowered equipment stops.
 
-**Bus voltage.** Choices are 28, 120, 270 and 1,000 V. The three higher ones are regulated: they stay at nominal while demand is met. A 28 V bus is tied to its battery and has the battery's terminal voltage $n_s(V_{oc}-IR_b)$, with $n_s$ cells in series (8 for lithium-ion, so 24 to 33 V). A 28 V bus without a battery is held at nominal by its shunt. On any bus, when demand that cannot be shed exceeds supply, the voltage is multiplied by supply over demand. The undervoltage threshold is 80% of nominal: 22, 96, 216 and 800 V (Tuned).
+**Bus voltage.** Choices are 28, 120, 270 and 1,000 V. The three higher ones are regulated: they stay at nominal while demand is met. A 28 V bus is tied to its battery and has the battery's terminal voltage $n_s(V_{oc}-IR_b)$, with $n_s$ cells in series from the voltage table in M13. A 28 V bus without a battery is held at nominal by its shunt. On any bus, when demand that cannot be shed exceeds supply, the voltage is multiplied by supply over demand. The undervoltage threshold is 80% of nominal: 22, 96, 216 and 800 V (Tuned).
 
 | Priority | Loads |
 |---|---|
@@ -400,20 +434,29 @@ $$P=A_c\,\eta_{298}\,G\,f_T\,f_I\,f_L\,f_{rad}\,f_{sys},\qquad G=S(1-e)\,\tau_d\
 | $f_T$ | $1+\beta_T(T-298)$, $T$ not below 120 K | $T$ from the wing node |
 | $f_I$ | $1+\dfrac{m\,k_BT/e}{V_{oc}+V'(T-298)}\ln(G/S_0)$ | voltage falls with light; output is zero below $G$ = 0.1 W/m² |
 | $f_L$ | $1-k_L\ln(0.25S_0/G)$ for $G<0.25S_0$, else 1; not below 0 | loss in weak light and cold |
-| $f_{rad}$ | $1-0.205\log_{10}(1+\Phi/2.6\times10^{14})$ | $\Phi$ from 08: 1 MeV electrons per cm² under the cover glass |
+| $f_{rad}$ | $1-k_r\log_{10}(1+\Phi/\Phi_r)$, not below 0 | $\Phi$ from 08: 1 MeV electrons per cm² under the cover glass; $k_r$ and $\Phi_r$ below |
 | $f_{sys}$ | 0.92 | wiring and mismatch (Tuned) |
 
 $A_c$ is cell area in m², $\eta_{298}$ efficiency at 298 K and full sunlight, and $G$ the light reaching the cells in W/m². $\beta_T$ is the temperature coefficient of power, $m$ the summed diode factor of the junctions, $V_{oc}$ the cell's open-circuit voltage at 298 K and $V'$ its change per kelvin. $\cos^+\theta$ is the cosine of incidence, zero beyond 85°. The wing temperature follows from M1 with electric output subtracted from absorbed light; open space at 1 au gives about 310 K.
 
 | Cell | $\eta_{298}$ | $\beta_T$, 1/K | $m$ | $V_{oc}$, V | $V'$, V/K | $k_L$ (fit) | Status |
 |---|---|---|---|---|---|---|---|
+| Silicon p-on-n, 1958 | 0.10 | −0.0045 | 1 | 0.61 | −0.0021 | 0.11 | Flown |
 | Silicon, 1990s | 0.142 | −0.0045 | 1 | 0.61 | −0.0021 | 0.11 | Flown |
 | Silicon, modern | 0.168 | −0.0045 | 1 | 0.61 | −0.0021 | 0.11 | Flown |
 | Triple junction | 0.295 | −0.0022 | 3 | 2.70 | −0.0062 | 0.11 | Flown |
 | Four junction or low-light design | 0.32 | −0.0022 | 3 | 3.4 | −0.0075 | 0.05 | Flown in small use |
 | Advanced thin multijunction | 0.36 | −0.0022 | 3 | 4.0 | −0.009 | 0.05 | Studied |
 
-Efficiencies in rows 2 to 4 are from NASA's small-spacecraft survey [23]. The radiation formula is a fit to three points for triple-junction cells (84% left at 1.3 × 10¹⁵, 76% at 3.6 × 10¹⁵, 67% at 9 × 10¹⁵) [16], and matches them within 1.2 percentage points.
+Efficiencies in rows 3 to 5 are from NASA's small-spacecraft survey [23]. The first satellite with solar cells, Vanguard 1 of March 1958, carried 48 p-on-n silicon cells [39] of about 10% efficiency [38]. The other values in that row are copied from the row below it (Tuned). A square meter of these cells facing the Sun at 1 au gives 119 W.
+
+| Radiation wear | $k_r$ | $\Phi_r$, per cm² | Left at 10¹⁴ and 10¹⁵ | Fitted to |
+|---|---|---|---|---|
+| Silicon p-on-n, 1958 | 0.188 | 2.0 × 10¹¹ | 49% and 30% | 48% and 28% measured [40] |
+| Other silicon (n-on-p) | 0.245 | 3.9 × 10¹³ | 87% and 65% | 87% and 66%, mean of three groups [40] |
+| All others | 0.205 | 2.6 × 10¹⁴ | 97% and 86% | triple junction: 84% left at 1.3 × 10¹⁵, 76% at 3.6 × 10¹⁵, 67% at 9 × 10¹⁵ [16] |
+
+The fits match their points within 3, 1 and 1.2 percentage points. The silicon tests measured power under a tungsten lamp, which overstates the damage: at 10¹⁶ the current of the p-on-n cells fell by 78% under the lamp and 66% in sunlight [40]. Losing a quarter of the power takes 4 × 10¹² electrons per cm² for the p-on-n cells and 4 × 10¹⁴ for the n-on-p cells, which decides how long an early satellite lives in the Van Allen belts.
 
 **Weak light.** $k_L$ = 0.11 is a fit to Juno: 14 kW near Earth and 500 W on arrival at Jupiter [15], which was 5.44 au from the Sun on 4 July 2016. It becomes 0.12 if the arrival power was 486 W, as Wikipedia states [30]. Without the term the formula gives 640 W, because the linear temperature coefficient, extended to the panel's 132 K, raises output by 37%. A measured table of cell efficiency below 200 K would replace both (THP-Q7). With $k_L$ = 0.11 the model gives 580 W for Lucy at 5.7 au, where 504 W is planned, so trust outer-planet arrays to about 15%. $k_L$ = 0.05 is a fit to a JPL design for a low-light array (138 kW at 1 au, 6.7 kW at 5 au [17]).
 
@@ -443,10 +486,22 @@ Dust also settles: $\dot d=0.0028\,(1-d/0.7)$ per sol at $\tau$ = 0.5, in propor
 
 $$I=\frac{V_{oc}-\sqrt{V_{oc}^2-4R_bP}}{2R_b},\qquad \frac{dq}{dt}=-\frac{I}{Q_{cap}}\;(\times0.99\text{ when charging}),\qquad P_{max}=\frac{V_{oc}^2}{4R_b}$$
 
-$q$ is state of charge from 0 to 1, $Q_{cap}$ capacity in A s, and $I^2R_b$ goes to the battery's node. Lithium-ion cell voltage at $q$ = 0, 0.1, 0.25, 0.5, 0.75, 0.9, 1 is 3.00, 3.45, 3.58, 3.72, 3.92, 4.06, 4.18 V (Tuned). Resistance is $R_{298}\exp[3000(1/T-1/298)]$ with $R_{298}Q_{cap}$ such that a one-hour discharge loses 4% (Tuned).
+$q$ is state of charge from 0 to 1, $Q_{cap}$ capacity in A s, and $I^2R_b$ goes to the battery's node. Open-circuit voltage per cell is linear in $q$ between these points, and $n_s$ is the number of cells in series on a 28 V bus:
+
+| $V_{oc}$, V, at $q$ = | 0 | 0.1 | 0.25 | 0.5 | 0.75 | 0.9 | 1 | Loss at 1 C | $n_s$ | 28 V bus: full without load, half and 10% charged at 1 C |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Lithium-ion, all kinds | 3.00 | 3.45 | 3.58 | 3.72 | 3.92 | 4.06 | 4.18 | 4% | 8 | 33.4, 28.6, 26.4 V |
+| Silver-zinc | 1.50 | 1.60 | 1.60 | 1.60 | 1.60 | 1.86 | 1.86 | 6% | 20 | 37.2, 30.0, 30.0 V |
+| Nickel-cadmium | 1.15 | 1.25 | 1.27 | 1.277 | 1.284 | 1.287 | 1.290 | 6% | 20 | 25.8, 24.0, 23.5 V |
+| Nickel-hydrogen | 1.15 | 1.25 | 1.28 | 1.30 | 1.33 | 1.37 | 1.42 | 4% | 22 | 31.2, 27.5, 26.4 V |
+
+Resistance is $R_{298}\exp[3000(1/T-1/298)]$, with $R_{298}Q_{cap}$ such that a one-hour discharge loses the stated share of the mean voltage (Tuned). Solid-state lithium uses the lithium-ion row (Tuned).
+
+Silver-zinc has two plateaus, at 1.86 and 1.60 V [41]. Discharging the first 15% to 20% of a cell removes the upper one [42], so a fresh battery gives several volts more than one in use, and its voltage hardly tells the crew how much is left. Its loss is set to the usual 1.5 V under load [42], and 20 cells in series is a size NASA's handbook describes [42]. The nickel-cadmium points at half and full charge are published, as are 1.2 V average under load, 1.1 V at the end of discharge and 20 cells for a 28 V bus that may fall to 22 V [41]. For nickel-hydrogen, 22 cells for a 28 V battery and 1.25 V in use are published [43], and the shape is Tuned to that average.
 
 | Battery | Energy per kg of pack, Wh | Discharge limit | Charge limit | Allowed temperature, K | Status |
 |---|---|---|---|---|---|
+| Nickel-cadmium | 25 | 1 C | 0.5 C | 263 to 303 | Flown |
 | Nickel-hydrogen | 45 | 1 C | 0.5 C | 263 to 303 | Flown |
 | Lithium-ion, long life (station) | 77 | 1 C | 0.4 C | 273 to 308, charging above 273 | Flown |
 | Lithium-ion, high energy | 160 | 1 C | 0.5 C | 263 to 318 | Flown |
@@ -454,9 +509,9 @@ $q$ is state of charge from 0 to 1, $Q_{cap}$ capacity in A s, and $I^2R_b$ goes
 | Silver-zinc, one use | 130 | 2 C | none | 283 to 318 | Flown |
 | Solid-state lithium | 350 | 2 C | 1 C | 253 to 353 | Studied |
 
-(1 C empties the pack in an hour. The station value is its 15 kWh unit at no more than 430 lb (195 kg) [4]; the others are Tuned from cell figures of 140 to 260 Wh/kg [4][23].)
+(1 C empties the pack in an hour. The station value is its 15 kWh unit at no more than 430 lb (195 kg) [4]; the other lithium rows are Tuned from cell figures of 140 to 260 Wh/kg [4][23]. Flight batteries of nickel-hydrogen reached 24 to 53 Wh/kg [44], and silver-zinc ranges from 65 to 215, with 165 for vehicle batteries of 18 kWh [42]. Nickel-cadmium is Tuned.)
 
-**Wear.** Each cycle of depth $D$ removes $0.2/N(D)$ of capacity, where $N=1000\,D^{-2.54}$ cycles take the pack to 80%. The curve passes through 60,000 cycles at 20% depth, the station's ten-year design target [2][4] at the top of the depth range computed below, and 1,000 at full depth (unconfirmed). For nickel-hydrogen use 2,640 in place of 1,000, which gives the 38,000 cycles at 35% depth quoted for the station's first batteries [2]. Calendar loss is 2% a year at 293 K and full charge, doubling every 12 K, halved at half charge (Tuned). Each swing of $q$ between two turning points counts as half a cycle with $D$ equal to that swing, and swings under 1% are ignored.
+**Wear.** Each cycle of depth $D$ removes $0.2/N(D)$ of capacity, where $N=1000\,D^{-2.54}$ cycles take the pack to 80%. The curve passes through 60,000 cycles at 20% depth, the station's ten-year design target [2][4] at the top of the depth range computed below, and 1,000 at full depth (unconfirmed). For nickel-hydrogen use 2,640 in place of 1,000, which gives the 38,000 cycles at 35% depth quoted for the station's first batteries [2]. For nickel-cadmium use 500 (Tuned), which gives 10,600 cycles at 30% depth, where one pack on test had passed 6,500 [41]. Calendar loss is 2% a year at 293 K and full charge, doubling every 12 K, halved at half charge (Tuned). Each swing of $q$ between two turning points counts as half a cycle with $D$ equal to that swing, and swings under 1% are ignored.
 
 Worked example: 24 station units of 30 cells hold 357 kWh. Carrying 84 to 120 kW through a 35-minute eclipse uses 14 to 21%.
 
@@ -488,14 +543,14 @@ The first exponent is plutonium-238 with its 87.7-year half-life; the second is 
 | Generator | $P_0$, W | $Q_0$, W | Mass, kg | $b$ | $n$ | Status |
 |---|---|---|---|---|---|---|
 | Voyager type (silicon-germanium) | 157 | 2,400 | 37.7 | 0.0317 | 0.63 | Flown |
-| SNAP-19 class (Pioneer, telluride, 1972) | 40 | 650 | 14 | 0.0597 | 0.719 | Flown |
+| SNAP-19 class (Pioneer, telluride, 1972) | 40 | 650 | 13.6 | 0.0597 | 0.719 | Flown |
 | Curiosity type (telluride), on Mars | 114 at landing | 1,880 when new | 45 | 0.0401 | 1 | Flown |
 | Curiosity type, in deep space | 110 | 1,880 | 45 | 0.0301 (Tuned) | 1 | Flown |
 | Improved telluride | 135 | 2,000 | 45 | 0.022 | 1 | Studied |
 | Stirling converter | 140 | 500 | 32 | 0 | 1 | Ground-tested |
 | Americium-241 (433-year half-life) | 50 | 1,000 | 60 | 0.02 | 1 | Ground-tested |
 
-The Voyager constants are fitted to two points for Voyager 1, 470 W at launch [9] with 439.87 W in 1979 [8], and 267.9 W on 7 October 2011 [9]. After 47 years they give 226 W, against "about 230" quoted in October 2024 [34]. The Curiosity-type value on Mars is the 4.8% average yearly loss used in NASA planning, minus fuel decay [13]. The split assumes the 4.8% includes decay, which the source doesn't say. It has no data for deep space; the 3.8% behind that row is only a label in one of its charts. NASA's fact sheet is more hopeful, with 72 W after 17 years [14] where these give 50 to 58 W. The SNAP-19 row is fitted to two points for Pioneer 10's four units: 94 W at the start of 1987, read from the plotted telemetry [33], and about 65 W after 29 years [32]. It then loses 2.6 W a year in 1987, as published [32]. Against the same plot it reads up to 5 W high in 1974 and at most 2 W high after 1984. At the last signal it gives 62 W, where the source says less than 60 [33]. The aging law is a fit per generator type and doesn't carry over to a new type. Curiosity's heat and mass are from [13] and [14], Voyager's from [10] and [11]. SNAP-19's heat is from [33]. Its mass and the last three rows are unconfirmed. For americium replace 126.5 years by 625. The heat never stops, including on the pad and inside a fairing.
+The Voyager constants are fitted to two points for Voyager 1, 470 W at launch [9] with 439.87 W in 1979 [8], and 267.9 W on 7 October 2011 [9]. After 47 years they give 226 W, against "about 230" quoted in October 2024 [34]. The Curiosity-type value on Mars is the 4.8% average yearly loss used in NASA planning, minus fuel decay [13]. The split assumes the 4.8% includes decay, which the source doesn't say. It has no data for deep space; the 3.8% behind that row is only a label in one of its charts. NASA's fact sheet is more hopeful, with 72 W after 17 years [14] where these give 50 to 58 W. The SNAP-19 row is fitted to two points for Pioneer 10's four units: 94 W at the start of 1987, read from the plotted telemetry [33], and about 65 W after 29 years [32]. It then loses 2.6 W a year in 1987, as published [32]. Against the same plot it reads up to 5 W high in 1974 and at most 2 W high after 1984. At the last signal it gives 62 W, where the source says less than 60 [33]. The aging law is a fit per generator type and doesn't carry over to a new type. Curiosity's heat and mass are from [13] and [14], Voyager's from [10] and [11]. SNAP-19's heat is from [33] and its mass from [32]. The last three rows are unconfirmed. For americium replace 126.5 years by 625. The heat never stops, including on the pad and inside a fairing.
 
 **Least power for a working transmitter.** The transmitter stops when M11 can no longer feed it, so the limit comes from the design's own loads. A design of either class below should have loads of priority 0 to 2 that add up to about the bus figure, which is 95% of the generators' output.
 
@@ -550,7 +605,7 @@ KRUSTY's Stirling engines ran at 30 to 34% thermal efficiency, about half of the
 
 **Start and stop.** KRUSTY took 1.5 hours from cold to 800 °C [5]. A game reactor starts by inserting at most 0.15 dollars and holding, which gives an e-folding time near 55 s. Liquid-metal loops must be thawed first. Before first criticality a reactor is only mildly radioactive; after that it is a permanent hazard to anyone outside the shield cone.
 
-**Shadow shield.** Only a cone behind the shield is protected. With reactor radius $r_c$ and payload radius $R_p$ at distance $L_p$, the limiting ray runs from the core's edge to the payload's edge, so the shield's radius at distance $x$ is $r(x)=r_c+x\,(R_p-r_c)/L_p$. A shield starting $x_0$ from the core with thickness $t_s$ has $r_1=r(x_0)$, $r_2=r(x_0+t_s)$ and volume $\tfrac{\pi t_s}{3}(r_1^2+r_1r_2+r_2^2)$. For $r_c$ = 0.35 m, $x_0$ = 0.8 m, $t_s$ = 0.6 m, $R_p$ = 8 m and $L_p$ = 60 m, the half-angle is 7.3° and the volume 0.45 m³. Doubling the angle makes it 0.76 m³. Long booms save shield mass, and radiators must stay inside the cone, so they taper toward the reactor. For dose we give 08 the fission rate (3.12 × 10¹⁰ per second per watt), layer thicknesses, and the cone.
+**Shadow shield.** Only a cone behind the shield is protected. With reactor radius $r_c$ and payload radius $R_p$ at distance $L_p$, the limiting ray runs from the core's edge to the payload's edge, so the shield's radius at distance $x$ is $r(x)=r_c+x\,(R_p-r_c)/L_p$. A shield starting $x_0$ from the core with thickness $t_s$ has $r_1=r(x_0)$, $r_2=r(x_0+t_s)$ and volume $\tfrac{\pi t_s}{3}(r_1^2+r_1r_2+r_2^2)$. For $r_c$ = 0.35 m, $x_0$ = 0.8 m, $t_s$ = 0.6 m, $R_p$ = 8 m and $L_p$ = 60 m, the half-angle is 7.3° and the volume 0.45 m³. Doubling the angle makes it 0.76 m³. Long booms save shield mass, and radiators must stay inside the cone, so they taper toward the reactor. For dose we give 08 the fission and decay power in watts, position and axis of the core, layer thicknesses, and the cone. One watt is 3.12 × 10¹⁰ fissions per second.
 
 ### THP-M17 Beamed power
 
@@ -585,6 +640,8 @@ A reactor plant's mass is built from parts, not from this table: core and drums 
 
 **Closed orbits.** For the current attitude mode, power mode and Sun angle, run M1 around one orbit until start and end agree within 0.1 K (at most 30 orbits, always counted the same way). Store each node's hottest, coldest and mean temperature, heater energy, and radiator and tank heat. Recompute when the Sun's angle to the orbit plane moves 2°, on any change of mode or load, and at least every 10 days. In a 10-node test vehicle in low orbit, 120 s steps reproduced the 5 s extremes within 3.1 K and the means within 0.8 K, although the array itself swings 126 K, and the state of charge within 0.1 point after 15 orbits. Steps of 300 s are too long (up to 11 K). This tests the step length only; THP-V23 is the test of the whole procedure.
 
+**For the industry ledger** of [document 11](11-off-world-industry.md), Campaign supplies two numbers per site. The electric power is constant between events; for solar arrays it is the mean over the local day, provided the batteries can carry the night. The radiator panel temperature is the daily mean from M6 and the repeating day of the site's network. Both are recomputed at every event and at least every 10 days.
+
 **Slow nodes.** Any node whose heat capacity divided by its total conductance exceeds one orbit (tanks, soil, shielding) keeps its own history. It is stepped with the orbit-mean heat flow, so a slow warm-up over weeks is not lost.
 
 **Hand-offs.** Entering Coast, stored heat $\sum C_iT_i$ is recorded. Fast nodes jump to the repeating solution; the difference in stored heat is added to the slowest connected node, so total energy is conserved. Leaving Coast, fast nodes start from the repeating solution at the actual orbit phase. State of charge, reactants, dust, wear and melted fractions carry over unchanged. Reactor delayed-neutron groups restart at equilibrium for the current power; decay-heat groups are integrated exactly in every regime.
@@ -598,10 +655,10 @@ A reactor plant's mass is built from parts, not from this table: core and drums 
 | Packet | Read | Written |
 |---|---|---|
 | ENV | Position (which gives $H$ and the nadir direction), Sun direction, solar flux and zenith angle, eclipse fraction averaged over the step, air state with water vapor, wind, cloud, dust optical depth | Ground temperature |
-| HEAT | From 02: engine and nozzle heating of nodes, soak-back after shutdown. From 04: aerodynamic heating of outer nodes, and heat reaching the heat-shield bondline. From 05: actuator and transmitter heat. From 07: cabin heat and moisture. From 09: plume and dust. From 10: fire. | Node temperatures, including four walls per structure ring (03, 04, 10); heat to each tank wall (02), cabin wall (07) and suit (07); loop heat rejected; frost mass and thickness per outer node (02, 03) |
+| HEAT | From 02: engine and nozzle heating of nodes, soak-back after shutdown. From 04: aerodynamic heating of outer nodes, and heat reaching the heat-shield bondline. From 05: actuator and transmitter heat. From 07: cabin heat and moisture. From 09: friction and pad heat, and dust coverage. From 10: fire. | Node temperatures, including four walls per structure ring (03, 04, 10); heat to each tank wall (02), cabin wall (07) and suit (07); loop heat rejected; frost mass in kg and thickness in m per outer node (02, 03) |
 | FLUID | Tank and cabin temperatures; reactant pressures | Reactant and evaporant use (02), fuel-cell water (07) |
-| POWER | Demand per load from every owner | Supply, state of charge, shed list, bus voltage, reactor fission power (08) |
-| DOSE | $\Phi$ for solar cells, dose to electronics | |
+| POWER | Demand per load from every owner | Supply, state of charge, shed list, bus voltage |
+| DOSE | $\Phi$ for solar cells, dose to electronics | Fission and decay power of each power reactor in watts, position and axis of its core, shield layers and cone (08) |
 | LOAD | Acceleration at droplet radiators | |
 | HEALTH | Faults: pump, valve, heater stuck, cell string, loop leak, stuck joint | |
 | COMMAND | Switch states, setpoints, radiator and array angles, drum position | |
@@ -621,7 +678,7 @@ These packets carry the truth. Crew, scripts and controllers read temperatures, 
 | Station or large ship, 192 nodes | about 260 | 9.9 million | 1 s |
 | Vehicle with 12 nodes | about 20, plus up to 96 stored offsets | 5,500 + 2,000 in Live; one orbit solution of at most 11 million operations every few days in Coast | 1 s, 120 s |
 | Reactor | 6 + 10 + 2 + 1 | 500 | 1 s |
-| Ground site | 11 | 1,500 | 6 h (Moon), 15 min (Mars) |
+| Ground site | 11 | 1,500 | 6 h (Moon), 15 min (Mars, Earth) |
 | New network after docking or damage | none | about 2 billion, once (estimate) | background, 2 s of simulation time |
 
 Four 96-node vehicles cost about 6 million operations per second of simulation. The 1 s solve would take a large share of the 2.25 ms allowed for a 10 ms vehicle step, so it runs beside those steps: it starts from the state at one whole second and its result is applied at the next. A shadow map is 256 bytes per facet, at most 150 KB for a 96-node vehicle, and identical vehicles share it. The Coast figure is 47 steps of 120 s around an orbit, repeated 30 times. Transcendental functions used: exp, ln, arcsine, arccosine, cosine and powers with fixed fractional exponents; all come from the shared portable library.
@@ -649,7 +706,7 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 
 ## 8. Validation
 
-[check_06_thermal_power.py](checks/check_06_thermal_power.py) runs every case in this table. Counting sub-cases, 19 pass, 12 miss and 4 are fits, which don't count as passes. Tolerances are the foundations' defaults: 10⁻⁶ for analytic cases, 5% for performance, 10% for temperature differences, 10 K for absolute temperatures, and 5 K and 2 points of charge for time warp. Four differ: V1 allows 0.1 K because the method is first order in time, V2 and V25 are held to 10⁻⁹, and V4 to 5 K, half the default.
+[check_06_thermal_power.py](checks/check_06_thermal_power.py) runs every case in this table. Counting sub-cases, 21 pass, 12 miss and 4 are fits, which don't count as passes. Tolerances are the foundations' defaults: 10⁻⁶ for analytic cases, 5% for performance, 10% for temperature differences, 10 K for absolute temperatures, and 5 K and 2 points of charge for time warp. Four differ: V1 allows 0.1 K because the method is first order in time, V2 and V25 are held to 10⁻⁹, and V4 to 5 K, half the default.
 
 | Case | Test | Computed | Expected | Error (limit) | Result |
 |---|---|---|---|---|---|
@@ -683,8 +740,9 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 | THP-V18b | Energy ledger over a freeze and thaw of a stopped loop | 2 × 10⁻¹² | 0 | (10⁻⁶) | PASS |
 | THP-V19 | State of charge over 15 orbits, 120 s steps against 5 s | 0.06 points | 0 | (2 points) | PASS |
 | THP-V25 | Stored heat through a change from 40 nodes to 12 and back, with capacities changed meanwhile | 2 × 10⁻¹⁶ | 0 | (10⁻⁹) | PASS |
+| THP-V27a, b | Sea temperature of M8 at ten places on the US coast, coldest and warmest month, worst error [45] | +6.6; +8.3 K | 0 | (10 K) | PASS |
 
-**What the passes prove.** Fourteen of the 19 test the solver, not nature. V6 uses soil properties measured by the same satellite whose temperatures it is compared with, so it mainly tests our coarse grid. V11 tests Faraday's law with a published cell voltage.
+**What the passes prove.** Fourteen of the 21 test the solver, not nature. V27 compares a formula of latitude and season, set before the comparison, with monthly means between 21° and 58° N; the mean error is 2.9 K. V6 uses soil properties measured by the same satellite whose temperatures it is compared with, so it mainly tests our coarse grid. V11 tests Faraday's law with a published cell voltage.
 
 **Why four cases are fits.** V7 takes the published front temperature as input and compares a stack without edge openings with the one spot where that is reasonable. The cell efficiency, cell temperature and wiring factor in V8 were chosen with the 31 kW figure in view. V12a uses constants fitted to Voyager 1, a sister ship with the same generators, partly on the same day. V12c uses constants fitted to the same spacecraft in other years.
 
@@ -707,12 +765,14 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 | THP-V23 | Whole Coast procedure against Live for 7 days | same extremes and charge | 5 K, 2 points | headless mission |
 | THP-V24 | Lander through a lunar night, with and without heaters | flight data, not opened yet | 10 K | headless mission |
 | THP-V26 | Frost thickness on a bare oxygen tank after a hold of known length and weather | measurement, not found yet | factor of 2 | component test |
+| THP-V28 | Ground temperature on Earth over a clear day in January and in July | station record, not opened yet | 10 K | component test |
 
 ## 9. What is uncertain, speculative or left out
 
 - **Speculative:** fission above 1 kW/kg. **Studied, never flown:** liquid droplet radiators, megawatt reactors, hot Brayton and Rankine cycles, kilometer-scale beamed power.
 - Insulation and joint conductance are the weakest numbers in ordinary spacecraft. The heat leak of each carries a hidden spread of ±40%: 35% shared by the design and 20% per unit (Tuned). A thermal vacuum test on the ground measures it. Battery capacity (±3%), cell output (±2%) and cooler efficiency (±10%) vary per unit. All are fixed at design or build, and all are zero while the campaign rule "hardware surprises" is off.
 - The unconfirmed values that matter most are surface properties, dust optical properties, solar-cell temperature coefficients and reactor plant masses.
+- Ground and air temperatures at sites on Earth are Tuned averages. They have no cold waves or heat waves, which move real launch sites by 10 K or more. In winter they read 10 K or more too cold in northern Europe and on the Alaskan coast, which the sea keeps mild (from memory, unconfirmed), so every launch site in the game gets its own monthly means in its site file.
 - Solar array output beyond 3 au rests on two fits and one comparison that misses by 15%.
 - Reactor constants come from one small reactor. Larger cores will differ, and moderated cores also have xenon poisoning, which we leave out. Restarts of moderated reactors are therefore too easy. Decay heat covers fission products of uranium-235 only.
 - Left out because no decision depends on it: thermal bending of structure, two-phase loop instabilities, electrical switching transients, partial-shadow hot spots, Saturn ring shine, and temperature-dependent emissivity.
@@ -761,3 +821,12 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 34. Space.com, [How long can the Voyager probes keep exploring interstellar space?](https://www.space.com/space-exploration/how-long-can-the-voyager-probes-keep-exploring-interstellar-space-nasa-gearing-up-for-big-bang-maneuver-to-boost-dwindling-power-levels), 2026. Quotes S. Dodd (2022) and A. Cummings (2024).
 35. JPL, [Voyager Telecommunications](https://csclub.uwaterloo.ca/~pbarfuss/Descanso4--Voyager.pdf), DESCANSO Design and Performance Summary Series, Article 4, March 2002. Table 3-3.
 36. M. Kandula, NASA Kennedy Space Center, [On the Effective Thermal Conductivity of Frost Considering Mass Diffusion and Eddy Convection](https://ntrs.nasa.gov/api/citations/20110001592/downloads/20110001592.pdf), NTRS 20110001592. Equation 1b, from Yonko and Sepsy 1967.
+37. E. Marquardt, J. Le, R. Radebaugh, NIST, [Cryogenic Material Properties Database](https://trc.nist.gov/cryogenics/Papers/Material_Properties/2000-Cryogenic_Material_Properties_Database.pdf), 2000. Tables 1A and 2.
+38. Wikipedia, [Solar panels on spacecraft](https://en.wikipedia.org/wiki/Solar_panels_on_spacecraft). Read December 2026.
+39. S. Bailey, R. Raffaelle, K. Emery, [Space and Terrestrial Photovoltaics: Synergy and Diversity](https://ntrs.nasa.gov/api/citations/20030000611/downloads/20030000611.pdf), NASA Glenn, NTRS 20030000611.
+40. W. Cherry, L. Slifer, NASA Goddard, [Solar Cell Radiation Damage Studies with 1 MeV Electrons and 4.6 MeV Protons](https://ntrs.nasa.gov/api/citations/19640005931/downloads/19640005931.pdf), NASA Technical Note, February 1964. Tables 2 and B8.
+41. P. Bauer, [Batteries for Space Power Systems](https://ntrs.nasa.gov/api/citations/19690008710/downloads/19690008710.pdf), NASA SP-172. Chapters 4, 6 and 13.
+42. B. Bragg, J. Casey, J. Trout, [Primary Battery Design and Safety Guidelines Handbook](https://ntrs.nasa.gov/api/citations/19950010146/downloads/19950010146.pdf), NASA RP-1353, 1994. Section 5.1.
+43. L. Thaller, A. Zimmerman, [Overview of the Design, Development, and Application of Nickel-Hydrogen Batteries](https://ntrs.nasa.gov/api/citations/20030062140/downloads/20030062140.pdf), NASA/TP-2003-211905, 2003.
+44. J. Dunlop, G. Rao, T. Yi, [NASA Handbook for Nickel-Hydrogen Batteries](https://ntrs.nasa.gov/api/citations/19940008792/downloads/19940008792.pdf), NASA RP-1314, 1993.
+45. NOAA, [Coastal Water Temperature Guide, all regions](https://www.ncei.noaa.gov/access/coastal-water-temperature-guide/all_table.html). Monthly means, read December 2026.

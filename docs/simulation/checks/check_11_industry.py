@@ -585,6 +585,7 @@ class Ledger:
         self.S = {k: int(round(v * 1e6)) for k, v in stock.items()}      # mg
         self.C = {k: int(round(v * 1e6)) for k, v in cap.items()}
         self.P, self.carry, self.t, self.events = procs, [0.0] * len(procs), 0.0, 0
+        self.rem = [{k: 0 for k in p.coef} for p in procs]               # millionths of a mg owed, per process and commodity
         self.cache, self.lost, self.trims, self.maxpiv = {}, 0, 0, 0
         self.fl, self.ce = set(), set()
         self.lo, self.hi = {}, {}            # flag distances, mg: all users, or all makers, at capacity for the shortest step
@@ -618,17 +619,26 @@ class Ledger:
         return self.cache[key]
 
     def deltas(self, n):
-        d = {k: 0 for k in self.S}
+        """Whole milligrams per commodity, and what is left over. The remainder waits for the next interval, so the
+        sum over any number of intervals is the same as one interval that spans them all."""
+        d, rem = {k: 0 for k in self.S}, [dict(r) for r in self.rem]
         for i, p in enumerate(self.P):
-            tot = 0
+            q = {}
             for k, c in p.coef.items():
                 if k != p.close:
-                    q = n[i] * c // Q if c > 0 else -(n[i] * -c // Q)
-                    d[k] += q
-                    tot += q
+                    q[k], rem[i][k] = divmod(self.rem[i][k] + n[i] * abs(c), Q)
+            short = sum(v if p.coef[k] > 0 else -v for k, v in q.items())
+            for k in sorted(q):                          # never take back a product that may have been shipped:
+                if short > 0 and p.coef[k] > 0:          # a smaller one waits instead
+                    back = min(short, q[k])
+                    q[k] -= back
+                    rem[i][k] += back * Q
+                    short -= back
+            for k, v in q.items():
+                d[k] += v if p.coef[k] > 0 else -v
             if p.close:
-                d[p.close] -= tot                        # the largest product takes the rounding
-        return d
+                d[p.close] -= short                      # the largest product takes the rounding
+        return d, rem
 
     def advance(self, dt, r):
         """Apply rates for dt to all processes at once. Total mass is conserved to the milligram."""
@@ -639,7 +649,7 @@ class Ledger:
             self.carry[i] = x - n[i]
         order = sorted(range(len(self.P)), key=lambda i: (self.P[i].weight, i))
         for rnd in range(33):
-            d = self.deltas(n)
+            d, rem = self.deltas(n)
             bad = [k for k in sorted(self.S) if self.S[k] + d[k] < 0 or self.S[k] + d[k] > self.C[k]]
             if not bad:
                 break
@@ -661,6 +671,7 @@ class Ledger:
                         break
         for k in self.S:
             self.S[k] += d[k]
+        self.rem = rem
         self.t += dt
 
     def run(self, t_end, power, breaks):
@@ -760,7 +771,7 @@ def dispatch_list(procs, floor, ceil, supply, passes=32):
 
 for label, order in (('ore first', (0, 1, 2, 3, 4, 5)), ('product first', (0, 5, 4, 3, 2, 1))):
     L3, cache3 = polar_plant(h), {}
-    L3.P = [L3.P[i] for i in order]
+    L3.P, L3.rem = [L3.P[i] for i in order], [L3.rem[i] for i in order]
     for n in range(int(round(yrs * YEAR / h))):
         L3.flags()
         key3 = (frozenset(L3.fl), frozenset(L3.ce), power_ridge(L3.t + 1.0))
@@ -768,6 +779,49 @@ for label, order in (('ore first', (0, 1, 2, 3, 4, 5)), ('product first', (0, 5,
             cache3[key3] = dispatch_list(L3.P, L3.fl, L3.ce, key3[2])
         L3.advance(h, cache3[key3])
     val(f"Same plant run by a fixed priority list, {label}: shipped", L3.S['sold'] / 1e9, f"t ({100*L3.S['sold']/L2.S['sold']:.0f}% of the optimizer)")
+
+# the same work cut into one interval, 1,000 or 60,000: 1 mg of feed a minute, half to each product, and a recipe with three products
+for nm, co in (('half and half', {'feed': -Q, 'a': Q // 2, 'b': Q // 2}), ('three products', {'feed': -Q, 'a': 333333, 'b': 71, 'c': Q - 333404})):
+    got = []
+    for cuts in (1, 1000, 60000):
+        L4 = Ledger({**{k: 0 for k in co}, 'feed': 1.0}, {k: 10.0 for k in co}, [Proc(nm, co, 1.0)])
+        for _ in range(cuts):
+            L4.advance(60000.0 / cuts, [1e-6 / 60])
+        got.append(dict(L4.S))
+    case('IND-V26', f'One interval against 1,000 and 60,000, {nm}: largest difference', max(abs(got[0][k] - g[k]) for g in got for k in co), 0, 1, 'mg', mode='abs')
+    print("     ", got)
+
+# 1 mg of feed per interval, and a customer who takes all of the largest product at once
+co = {'feed': -Q, 'large': Q // 2, 'a': Q // 4, 'b': Q // 4}
+L5, took, owed = Ledger({**{k: 0 for k in co}, 'feed': 1.0}, {k: 10.0 for k in co}, [Proc('shipped at once', co, 1.0)]), 0, 0
+for _ in range(4000):
+    L5.advance(60.0, [1e-6 / 60 * (1 + 1e-12)])
+    took += L5.S['large']
+    L5.S['large'] = 0
+    owed = max(owed, *L5.rem[0].values())
+case('IND-V26', 'Largest product shipped after each of 4,000 intervals: smaller products made', L5.S['a'] + L5.S['b'], 2000, 2, 'mg', mode='abs')
+val("      largest product shipped, mg; feed used, mg; most ever owed, mg; intervals that didn't run", took, f"; {1_000_000 - L5.S['feed']}; {owed / Q:.2f}; {L5.lost}")
+
+# the same for 300 random recipes with two feeds and two to six products, 1 to 5 mg of feed per interval
+rr, owed, split, idle = np.random.default_rng(26), 0, 0, 0
+for _ in range(300):
+    w = rr.random(int(rr.integers(2, 7)))**2 + 1e-6
+    c = [int(Q * v / w.sum()) for v in w]
+    c[0] += Q - sum(c)
+    f1 = int(rr.integers(1, Q))
+    co, per, ends = {'f1': -f1, 'f2': f1 - Q, **{f'p{i}': v for i, v in enumerate(c)}}, int(rr.integers(1, 6)), []
+    for cuts in (3000, 1):
+        L5, took = Ledger({k: float(k[0] == 'f') for k in co}, {k: 10.0 for k in co}, [Proc('random', co, 1.0)]), 0
+        big = L5.P[0].close
+        for _ in range(cuts):
+            L5.advance(1.0, [1e-6 * per * 3000 / cuts * (1 + 1e-12)])
+            took += L5.S[big]
+            L5.S[big] = 0
+            owed = max(owed, *L5.rem[0].values())
+        ends.append({**L5.S, big: took})
+        idle += L5.lost
+    split = max(split, max(abs(ends[0][k] - ends[1][k]) for k in co))
+val("      300 random recipes: most ever owed, mg; 3,000 intervals against one, mg; intervals that didn't run", owed / Q, f"; {split}; {idle}")
 
 # random networks: compare the dispatch with an independent solver, then run them through time
 rng = np.random.default_rng(11)
@@ -991,10 +1045,10 @@ val("      20 t road tankers of oxygen per launch", lo / 20e3)
 val("      least work to separate oxygen from air", R * 300 * (math.log(1 / 0.2095) + 0.7905 / 0.2095 * math.log(1 / 0.7905)) / (M['O2'] * 1e-3) / KWH, "kWh/kg")
 
 
-def cadence(make, store, m, loss, scrub_loss, p_scrub, t_pad, boil=0.0):
+def cadence(make, store, m, loss, scrub_loss, p_scrub, t_pad, boil=0.0, t_scrub=0.0):
     """Launches per day that production and pad allow. kg/day, kg, kg per launch, days."""
     use = m * (1 + loss) + m * scrub_loss * p_scrub / (1 - p_scrub)
-    return min((make - boil * store) / use, 1 / t_pad)
+    return min((make - boil * store) / use, 1 / (t_pad + t_scrub * p_scrub / (1 - p_scrub)))
 
 
 def burst(make, store, m, loss, dt):
@@ -1017,6 +1071,17 @@ def burst_loop(make, store, m, loss, dt):
 val("Example: 1,200 t/day of oxygen, 10,000 t stored, 3,600 t per launch: sustained rate", cadence(1.2e6, 1e7, 3.6e6, .1, .05, .2, 1.0), "launches/day")
 val("      launches in a burst one day apart", burst(1.2e6, 1e7, 3.6e6, .1, 1.0))
 case('IND-V9', 'Burst formula against a day-by-day loop', burst(1.2e6, 1e7, 3.6e6, .1, 1.0), burst_loop(1.2e6, 1e7, 3.6e6, .1, 1.0), 0, 'launches', mode='abs')
+
+
+# a small launcher of the 1950s and 1960s. Oxygen budget of one Atlas-Centaur countdown at Complex 36 (General Dynamics, 1965), US gallons
+sl_at, sl_ce, sl_bo, sl_bl, sl_cb, sl_ch = 18960, 2775, 40 * 60, 10 * 60, 3 * 70, 4000
+val("Atlas-Centaur countdown: oxygen lost to chilling, boil-off and bleeds, share of the load", (sl_bo + sl_bl + sl_cb + sl_ch) / (sl_at + sl_ce))
+val("      boil-off of a full uninsulated tank, share per hour", sl_bo / sl_at)
+val("      oxygen in the Atlas tank", sl_at * 3.785412e-3 * 1141 / 1e3, "t")
+for sl_nm, sl_fuel, sl_lox, sl_rate, sl_both, sl_chill, sl_top in (("V-2", 3.8, 4.9, 6., 0, 10, 5), ("Redstone class, 25 t", 11., 14., 6., 0, 10, 5), ("Thor class, 45 t", 14., 31., 100., 1, 5, 2), ("Atlas class, 120 t", 36., 82., 100., 1, 5, 2)):
+    sl_tf, sl_to = sl_fuel * 1e3 / sl_rate / 60, sl_lox * 1e3 / sl_rate / 60
+    val(f"Time to load, {sl_nm}", (max(sl_tf, sl_chill + sl_to) if sl_both else sl_tf + sl_chill + sl_to) + sl_top, "min")
+val("Launches a month, 25 t launcher (14 t of oxygen), 5 t of oxygen a day, 20 t stored, 28-day pad", 30 * cadence(5e3, 2e4, 14e3, .33, .33, .3, 28., t_scrub=2.))
 
 
 def tankers(need, d, b, dt):

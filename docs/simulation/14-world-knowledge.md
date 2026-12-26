@@ -11,6 +11,7 @@ This document defines what the player's agency believes about each world, and ho
 | The agency learns how much a world changes from day to day, as well as its average. | One visit gives the average air, not the air on landing day. When we set the daily change by hand and too low, only 53% of flights stayed inside a band meant to hold 90%. |
 | A quantity nobody has measured is shown as "no data", never as zero. | Nobody in 1951 had grounds to say that space near Earth was free of radiation. |
 | Every danger that comes from a world has a named early sign, and a test checks that the sign comes well before the harm. | The game may let the player be wrong. It may not ambush the player. |
+| An escape probe's crossing year is shown as the range that holds the truth 99 times in 100. | Its width is 63 years once the solar wind has been measured near Earth, 22 once a probe has crossed the termination shock, and 5.5 one year before the crossing. |
 
 **Most important result.** A 1951 agency plans a Mars lander for air at 85 millibars. Its plan opens the parachute 41 km up, touches down at 8 m/s, and accepts entries as steep as 39° below the horizon. In the real air, at 6 millibars, the same lander reaches parachute speed 7 km up and hits the ground at 23 m/s. Any entry steeper than 15.4° arrives too low for the parachute to work. One flyby that sends its radio beam through the Martian air moves the plan onto the truth.
 
@@ -49,7 +50,7 @@ This document owns the agency's estimates of worlds, the effect of instruments o
 
 $$\mathbf x=(q,\;b_1,\;\dots,\;b_K)$$
 
-where $q$ is the stored number and $b_k$ is the hidden bias of instrument class $k$ at this world, in the same units as $q$. $K$ is the number of classes that can read the quantity, at most five. The true $b_k$ is a normal draw with spread $\beta_k$ (from WLD-M6), keyed by campaign seed, world, quantity and class, so it is an environment draw in the sense of the [foundations](00-foundations.md#8-chance). Each component starts with $\mathbf m_i=(m,0,\dots,0)$ and a diagonal $P_i$ holding $s^2,\beta_1^2,\dots,\beta_K^2$.
+where $q$ is the stored number and $b_k$ is the hidden bias of instrument class $k$ at this world, in the same units as $q$. $K$ is the number of classes that can read the quantity, at most five, or six for the heliosphere, which has only two components. The true $b_k$ is a normal draw with spread $\beta_k$ (from WLD-M6), keyed by campaign seed, world, quantity and class, so it is an environment draw in the sense of the [foundations](00-foundations.md#8-chance). Each component starts with $\mathbf m_i=(m,0,\dots,0)$ and a diagonal $P_i$ holding $s^2,\beta_1^2,\dots,\beta_K^2$.
 
 Quantities that are positive and uncertain by more than a few percent are stored as natural logarithms, fractions between 0 and 1 as $\ln[q/(1-q)]$, and signed or well-known quantities as they are. A spread of 0.10 in the logarithm is about 10%.
 
@@ -72,9 +73,9 @@ Quantities that are positive and uncertain by more than a few percent are stored
 | Radiation belts | Dose rate behind 1 g/cm² at the shells or distances listed in document 08 | Logarithm |
 | Magnetic field | Dipole strength, tilt | Logarithm, degrees |
 | Interplanetary medium | Speed and density of the solar wind; meteoroid flux as a factor on document 10's model | Logarithms |
-| Heliosphere | Distance to the termination shock and to the heliopause at the nose; tail factor $T$ of document 08 (SWX-M14) | Logarithms |
+| Heliosphere | Mean distance $R_n$ of the heliopause toward the nose, the side facing the incoming interstellar gas; direction of the nose; tail factor $T$ of document 08 (SWX-M14) | Logarithm, degrees, logarithm |
 
-Belts, magnetic fields, the solar wind and the heliosphere start as no data. After first contact the agency holds the dose rate at each shell or distance, the dipole strength, and the two nose distances.
+Belts, magnetic fields, the solar wind and the heliosphere start as no data. After first contact the agency holds the dose rate at each shell or distance and the dipole strength. The heliosphere has an estimate from 1955 on ([below](#the-edge-of-the-heliosphere)).
 
 **Published values and the two explanations.** A published value $v$ with standard deviation $e$ becomes two components with the same mean. Older papers often give a *probable error*, the range that holds half the cases; multiply it by 1.4826 to get $e$.
 
@@ -93,7 +94,7 @@ The 90% range of the pair is $\pm10.3\,e$. The weight and the factor 7 were fitt
 | Venus surface temperature | Unknown. Cloud tops near freezing [6]. A 1940 calculation gave about 400 K [7]. | 240 to 634 K | 735 K | Microwaves showed 560 to 620 K in 1956 [6]. Mariner 2 showed in 1962 that the heat came from the surface [7]. |
 | Venus rotation | Anything from one day to 225 days (unconfirmed) | Three explanations, below | 243 days, backward | Radar: 247 ± 5 days, retrograde, in 1964 [4] |
 | Mercury rotation | Locked to the Sun at 88 days (unconfirmed) | Two explanations, below | 58.65 days | Radar, 1965 (unconfirmed) |
-| Astronomical unit | Two values that disagreed by 142,000 km: 8.790 ± 0.001″ of solar parallax (unconfirmed) and 8.79835 ± 0.00039″ [2] | 149,462,000 to 149,674,000 km | 149,597,871 km | Radar in 1961: 149,598,000 ± 300 and 149,598,600 ± 250 km [4] |
+| Astronomical unit | Two values that disagreed by 142,000 km: 8.790 ± 0.001″ of solar parallax and 8.79835 ± 0.00039″ (probable errors) [2] | 149,462,000 to 149,674,000 km | 149,597,871 km | Radar in 1961: 149,598,000 ± 300 and 149,598,600 ± 250 km [4] |
 | Mass of the Moon | Earth is 81.375 ± 0.026 times heavier (probable error) [2] | 80.98 to 81.77 | 81.3006 | Tracking of spacecraft |
 | Pluto's mass | About 0.9 Earth masses, or 1/360,000 of the Sun [5] | Outside every range from our rule | 0.0024 Earth masses with its moons | See the note below |
 | Lunar soil | Unmeasured. Deep dust was argued from 1955 (unconfirmed) until the landers of 1966 [22]. | 2,000 to 2.4 million N/m³ of stiffness | 820,000 N/m³ typical in document 09 | Surveyor: 5.5 N/cm² at 5 cm depth [10], which is 1.1 million N/m³ |
@@ -104,7 +105,7 @@ The 90% range of the pair is $\pm10.3\,e$. The weight and the factor 7 were fitt
 | Solar wind | Argued from comet tails in 1951 [23]; theory followed in 1958 but was not generally accepted [14] | No data | [SWX-M4](08-space-weather-and-radiation.md#swx-m4-solar-wind-and-its-magnetic-field) | Mariner 2 in 1962: a continuous wind of 400 to 700 km/s [14] |
 | Meteoroid flux | Meteors counted, their masses assumed (unconfirmed) | Factor of 44 either way (Tuned) | Document 10 | Punctures counted in panels on Explorer and Pegasus satellites [16] |
 | Jupiter's radiation | Not suspected before radio bursts were found in 1955 (unconfirmed) | No data | [SWX-M10](08-space-weather-and-radiation.md#swx-m10-jupiter-and-the-other-giants) | In November 1973 it was still open whether Pioneer 10 would survive [24] |
-| Size of the heliosphere | No estimate until 1955, then 200 to 2,000 au [15] | No data | 80 au to the shock and 110 au to the heliopause, toward the nose | Voyager 1 and 2 |
+| Size of the heliosphere | No estimate until 1955, then 200 to 2,000 au [15] | No data, and 70 to 5,700 au from 1955 | 80 au to the shock and 110 au to the heliopause, toward the nose | Voyager 1 and 2 |
 
 *Pluto* shows where the rule fails. Its mass had been read from errors in Neptune's orbit that were not caused by Pluto. Pluto therefore gets a third explanation, "the signal was not Pluto": weight 0.5, spread 3.0 in the logarithm, with the other two weights halved. This is a fit.
 
@@ -140,12 +141,31 @@ Turn a ratio into $GM$ with $GM_\odot=0.01720209895^2\,A^3/86400^2$, where $A$ i
 | Mars soil stiffness | 0.85 "firm": 800,000 N/m³, 1.0. 0.15 "drift": 20,000 N/m³, 1.2. |
 | Friction angle; cohesion; every rocky world | 33° ± 6°; 300 Pa, 1.2 |
 | Slope at 20 m; ground covered by rocks | 7°, 0.6; 5%, 1.0 |
-| Earth's air density above 80 km | AER-M2 for a quiet Sun, times a factor that rises linearly in the logarithm from 1 at 160 km to 3 at 300 km and stays there, because the 1956 model was too dense at height [11]. Spread 0.1 at 80 km, 0.5 at 120, 1.2 at 160, 2.0 from 200 km up. |
+| Earth's air density above 80 km | AER-M2 for a quiet Sun, times a factor that rises linearly in the logarithm from 1 at 160 km to 3 at 300 km and stays there, because the 1956 model was too dense at height [11]. Spread 0.1 at 80 km, 0.5 at 120, 1.2 at 160, 2.0 from 200 km up. Errors at two heights are correlated by $e^{-\lvert\Delta z\rvert/200\,\mathrm{km}}$. |
 | Mars wind, three layers | 0 ± 10, ± 30, ± 60 m/s |
 | Mars dust optical depth | 0.3, 1.0 clear. Storms known from telescopes; depth 2, 1.0. |
 | Meteoroid flux factor | 1, 2.3 |
-| Heliotail factor $T$ | 1, 0.4, from the day the heliosphere has any status but no data. This is the distribution that document 08 draws the true value from, and only a crossing down the tail reads it. A predicted tail crossing therefore carries a 90% range of 0.52 to 1.93 in $T$ ([escape probe](missions/escape-probe.md)). |
+| Heliotail factor $T$ | 1, 0.4, from 1955. This is the distribution that document 08 draws the true value from, and only a crossing down the tail reads it. A predicted tail crossing therefore carries a 90% range of 0.52 to 1.93 in $T$, and a 99% range of 0.36 to 2.80 ([escape probe](missions/escape-probe.md)). |
 | Soil and roughness of worlds with no entry | Status no data. Planning uses the lunar rows with every spread doubled and says so. |
+
+#### The edge of the heliosphere
+
+On 1 January 1955 the distance $R_n$ goes from no data to published in every campaign, because a theory needs no instrument. The published 200 to 2,000 au [15] is read as a 90% range. It gives a mean of 632 au and a spread of 0.70 in the logarithm with a weight of 0.30, and, as an inferred quantity, a second explanation with a spread of 1.5 and a weight of 0.70. The readings of WLD-M6 narrow it. The rest follows from $R_n$:
+
+- **Termination shock.** $R_n/1.4$, with a further spread of 0.10, until a probe has crossed it. Models put the ratio between 1.33 and 1.52 [28].
+- **Other directions.** $R_n$ times the shape factor of SWX-M14 for the angle from the nose, with a further spread of 0.05 (Tuned). More than 120° from the nose, $T$ enters as well. Until an ultraviolet photometer has found the nose, the factor is 1.35 with a spread of 0.30 in every direction, which is what the shape gives over the whole sky.
+
+**The crossing year.** The planner flies the path to 3,000 boundaries drawn from this estimate. Each swings by 4.5 au either way in 11 years with an unknown phase and carries a ripple of 0.8 au. In the last year before a crossing the phase is known, because the boundary follows the wind measured near Earth 1.6 years earlier (SWX-M14). By then the probe has also read the falling wind speed (WLD-M6). It did so on its own path, so for this probe the further spread of 0.05 for the shape is left out. A crossing that hasn't happened yet is a reading as well: the planner drops every boundary that the probe has already passed. It draws the one band that the player sees anywhere, which holds the truth 99 times in 100 ([PRE-M6](15-prediction-and-explanation.md#pre-m6-the-drawn-band-and-certification)). The table is for a Voyager-class probe 60° from the nose, which crosses at 121 au, on average 36.5 years after launch. Ends and widths are medians of 300 campaigns.
+
+| What the agency knows | Crossing, 99% range, years after launch | Width, years | Width of the 68% range |
+|---|---|---|---|
+| Theory of 1955 only | From 5 to not within 1,000 au, which is 311 years | Over 300 | Over 300 |
+| Solar wind pressure near Earth, for one year | 20 to 83 | 63 | 23 |
+| The same, and a probe has crossed the termination shock | 26 to 48 | 22 | 8.5 |
+| For a later probe: an earlier one has crossed the heliopause | 29 to 46 | 16 | 6.4 |
+| One year before this probe crosses | 35.5 to 41.6 | 5.5 | 2.0 |
+
+**No moment before the crossing gives a drawn band of two to three years.** That figure is the width of the 68% range, 3.1 years, for an agency that knew the mean distance to 3%, and its 99% range would be 7.5 years. If the mean distance were known exactly, the solar cycle and the ripples would still leave 3.6 years. Once the instruments have read the crossing and the data is home, its date is known to about a day. Straight down the tail with $R_n$ known, the 99% range of $T$ alone puts the heliopause between 225 and 554 au, which a Voyager-class probe reaches 62 to 156 years after launch ([escape probe](missions/escape-probe.md#dates-down-the-tail)).
 
 ### WLD-M2 The update rule
 
@@ -235,7 +255,7 @@ The 90% half-width for a future day is $s$ times the 95% point of Student's dist
 | Believed daily spread | 0.200 | 0.164 | 0.130 | 0.104 |
 | 90% half-width | 0.471 | 0.330 | 0.232 | 0.173 |
 
-For a profile, replace $s^2$ by the matrix $D$ and the sum by $\sum_j(\mathbf y_j-\bar{\mathbf y})(\mathbf y_j-\bar{\mathbf y})^T$, with $\nu$ = 10. The scatter includes the instrument's noise. It is left in, which makes $D$ slightly too large, because subtracting it can leave a matrix that is no longer a valid covariance. The starting $D$ has entries $\sigma_a\sigma_b e^{-|z_a-z_b|/15\,\mathrm{km}}+0.20^2$, where $\sigma$ is 0.05 at the ground, 0.10 at 30 km and 0.25 at 100 km, linear between (Tuned). A single visit teaches nothing about change. Seasons are kept apart: Mars has four, each 90° of solar longitude, and a season without data uses the mean of the others with $D$ doubled.
+For a profile, replace $s^2$ by the matrix $D$ and the sum by $\sum_j(\mathbf y_j-\bar{\mathbf y})(\mathbf y_j-\bar{\mathbf y})^T$, with $\nu$ = 10. The scatter includes the instrument's noise. It is left in, which makes $D$ slightly too large, because subtracting it can leave a matrix that is no longer a valid covariance. The starting $D$ has entries $\sigma_a\sigma_b e^{-|z_a-z_b|/15\,\mathrm{km}}+0.20^2$, where $\sigma$ is 0.05 at the ground, 0.10 at 30 km and 0.25 from 100 km up, linear between (Tuned). That is for Mars. Elsewhere the 15 km become three height steps of WLD-M4, and the heights of $\sigma$ scale with the top of the table. For Earth above 80 km, $\sigma$ is 0.25 at every height and the constant term is left out. A single visit teaches nothing about change. Seasons are kept apart: Mars has four, each 90° of solar longitude, and a season without data uses the mean of the others with $D$ doubled.
 
 ### WLD-M6 Instruments and what they teach
 
@@ -268,9 +288,26 @@ Noise and bias are standard deviations, in the logarithm where a percentage is g
 | Neutron spectrometer | Orbiter | Ore grade, mean over 40 km | 0.5 | 0.5 | |
 | Drill core | Lander, rover, crew | Ore grade of one 100 m cell | 0.30; 0.05 for iron oxide | 0.05 | |
 | Particle counter | Any | Dose rate per region | 30% | 30% | Explorer 1 [12] |
-| Magnetometer | Any | Field strength | 1 nT | 0.5 nT | |
+| Magnetometer | Any | Field strength | 1 nT; 0.03 nT on a boom, between planets | 0.5 nT; 0.02 nT | |
 | Plasma probe | Any beyond the magnetosphere | Solar wind speed, density | 3%, 20% | 2%, 10% | Mariner 2: 400 to 700 km/s [14] |
+| | One year of wind near Earth | $R_n$, from its pressure against the interstellar gas | 10% | 25% | Shock put at 50 to 100 au in 1971 [26] |
+| | More than half way from the shock to the heliopause | $R_n$, from the fall of the outward speed | 2% | 5% | |
+| Plasma probe with magnetometer | Crossing of the termination shock | $R_n$, as 1.4 times the shock | 4% | 10% | Voyager 1: 94 au in 2004 ([escape probe](missions/escape-probe.md)) |
+| | Crossing of the heliopause | $R_n$ | 4% | 5% | Voyager 1: 121.7 au in 2012 |
+| Cosmic-ray telescope | Any | Rate above 70 MeV | 1% per day | 1% | |
+| | Two years beyond 5 au | $R_n$, from the rise of the rate with distance | 20% | 40% | 42 to 88 au in 1986 [27] |
+| Plasma-wave receiver | Beyond 10 au, after a great solar storm | $R_n$, from the delay until radio noise at 2 to 3 kHz begins | 13% | 25% | 116 to 177 au in 1993 [15]; 153 to 158 au in 2003 [28] |
+| Ultraviolet photometer | Beyond Earth's hydrogen glow | Direction of the nose | 5° | 10° | OGO 5: close to the ecliptic plane [26] |
+| Drag tracking | Satellite of known mass and shape, below about 600 km | Earth's air density at the height of its orbit | Formula below | 10% for a sphere, 25% otherwise | Drag computed beforehand was 20 to 30% wrong [29] |
 | Puncture panels | Any | Meteoroid flux | $1/\sqrt{n+0.5}$ | 0.3 | Five holes fix the rate between 0.48 and 1.8 times the true one [16]. Our form gives 0.50 to 2.02. |
+
+A reading of $R_n$ is made from the true mean surface of SWX-M14 along the probe's path and turned into a nose distance with the shape factor of the surface that was read (for a crossing of the shock, the shock's own), so it carries the shape's error as part of its bias.
+
+**Air density from drag.** A satellite that loses $\Delta a=\bar\rho\,(C_dA/m)\sqrt{\mu a}\,t$ of semi-major axis in $t$ seconds runs ahead of its predicted place. From $N$ evenly spaced fixes with an error $\sigma_s$ along the track (m), the noise in the logarithm of density is
+
+$$r=\frac{17.9\,\sigma_s}{n\,t\,\Delta a}\cdot\frac{(N-1)^2}{\sqrt{N(N^2-1)(N^2-4)}}$$
+
+with $n$ the mean motion (rad/s). For 0.005 m²/kg at 400 km and ten fixes a day good to 300 m (Tuned, the radio tracking of the late 1950s), $r$ is 21% after one day, 4% after two and 0.8% after four. At 300 km it is 3% after one day. The reading enters WLD-M4 at one height. A month of tracking one sphere at 300 km cuts the spread there from 2.0 to 0.11, but only to 1.6 at 200 and 400 km, so an agency needs satellites at several heights.
 
 For panels, the reading is $\ln[(n+0.5)/E]$, with $n$ the holes counted and $E$ the number the believed flux predicts. It works for $n$ = 0.
 
@@ -278,7 +315,7 @@ For panels, the reading is $\ln[(n+0.5)/E]$, with $n$ the holes counted and $E$ 
 
 $$\Delta v_n=\frac{\mu}{R^2}\,(n+1)\,\frac{K_g}{n^2}\sqrt{2n+1}\left(\frac{R}{r_o}\right)^{n+2}\frac1{n\,\omega},\qquad \omega=\sqrt{\mu/r_o^3}$$
 
-$\mu$ is $GM$ in m³/s², $R$ the reference radius (m), and $K_g$ the typical size of a coefficient times $n^2$: 2.4 × 10⁻⁴ for the Moon, 1.3 × 10⁻⁴ for Mars, 1.0 × 10⁻⁵ for Earth, 1.2 × 10⁻⁵ for Venus and 4 × 10⁻⁵ for Mercury (all but the Moon unconfirmed). With Doppler noise $\sigma_v$ (m/s), one sample every $\Delta t$ and total tracking time $T$, the relative error of degree $n$ is
+$\mu$ is $GM$ in m³/s², $R$ the reference radius (m), and $K_g$ the typical size of a coefficient times $n^2$: 2.4 × 10⁻⁴ for the Moon, 1.3 × 10⁻⁴ for Mars, 1.0 × 10⁻⁵ for Earth, 1.2 × 10⁻⁵ for Venus and 4 × 10⁻⁵ for Mercury. The coefficient files behind [ORB-M2](01-orbital-mechanics.md#orb-m2-gravity-fields) give the same to 6% for the last three planets over degrees 10 to 26. Earth's file gives 0.6 × 10⁻⁵, so the value used, Kaula's round figure, is on the high side. With Doppler noise $\sigma_v$ (m/s), one sample every $\Delta t$ and total tracking time $T$, the relative error of degree $n$ is
 
 $$\delta_n=\frac{\sigma_v}{\Delta v_n}\sqrt{\frac{(n+1)^2\,\Delta t}{T}}$$
 
@@ -377,11 +414,15 @@ The truth lies just outside the 1951 band, as it did in history, where it was tw
 
 | Result | What happens |
 |---|---|
-| $P_t<0.001$ once | Caution: a quiet mark on the trace. Expected about once per 1,000 readings by chance. |
-| $P_t<0.001$ in two of three readings in a row | Warning: an event in the log and document 15's gap event. By chance this happens twice per million readings, which is once per channel in 9.5 years. |
+| $P_t<0.001$ once | Mark: a quiet mark on the trace. It is not a caution in the sense of the [foundations](00-foundations.md#44-delegated-flights) and never stops the clock. Expected about once per 1,000 readings by chance. |
+| $P_t<0.001$ in two of three readings in a row | Warning: an event in the log, which document 15 treats as a gap event. By chance this happens twice per million readings, which is once per channel in 9.5 years. |
 | $P_t<10^{-6}$ | The reading is held (WLD-M2) and a warning is given at once |
 
 The warning is on the default warp-down list of the foundations.
+
+**Between planets** the test runs on daily means in every regime, because a cruise of decades is flown in Campaign. On each day it takes, for each channel, the mean of the last 7 days and compares it with the 27 days before those, which is one turn of the Sun. A difference of more than 4 times their daily scatter is a warning (Tuned). The scatter starts from the daily spread of WLD-M5 (0.20 with a trust of three days, and 0.02 for cosmic rays). With four channels (wind speed, density, field and cosmic rays) there was one false warning in about 250 years of cruise. The termination shock raised a warning within 7 days of the crossing for 98% of probes, after 5 days in the middle case, and the heliopause for all of them, after 2. A great solar storm that passes in two days raises one for 1% of probes, because the storm is over before the week is.
+
+A warning between planets stops the clock and brings the craft to Live. The record of 34 days then starts again. A second crossing before it is full, as when the shock overtakes the ship, shows on the traces but gives no new warning. The date of a crossing is read back from the traces, to about a day.
 
 **The warning doesn't name the cause.** It lists the hardware faults that document 10 finds consistent with the reading and, always, "the world is not as believed". The team that flew Explorer 1 was first told that its counter had stopped working [13]. A second instrument of another kind, or a second vehicle, tells the two apart.
 
@@ -391,7 +432,7 @@ The warning is on the default warp-down list of the foundations.
 
 1. Every entry in the register names a sign, an instrument that shows it, and the exposure at which harm begins. On a reference approach with only the instruments every vehicle carries (tracking, crew dosimeter, cabin and tank gauges, accelerometer), the first warning must come at 10% of the harmful exposure or less.
 2. Entries and landings happen once and leave no time to react. For these the sign is the plan itself: the status "published, never measured" or "no data" is shown next to each edge, and a crewed plan lists it as an open threat that the player must acknowledge. The game never blocks the launch.
-3. The 10-minute readings of a vehicle in a region with no data are scheduled events. By the foundations' rule for Campaign, such a vehicle stays in Coast or finer, so the test always runs.
+3. **Which craft must stay in Coast.** A *region* is the space inside the sphere of influence of one planet or moon ([ORB-M6](01-orbital-mechanics.md#orb-m6-frames-and-dominant-body)). The space between the planets, out to 1,000 au, is not a region, so a probe crosses the outer Solar System in Campaign. A region has no data for a craft while the agency holds no estimate that passes the test there, for some quantity that the craft's instruments read along its orbit. An estimate passes once it has absorbed one day of readings and the next day has given no warning (Tuned). For Campaign the record of 34 daily means must be full as well. Until then the craft's 10-minute readings are scheduled events, which by the foundations' rule for Campaign keep it in Coast or finer. Afterwards it may use Campaign, where the test runs on daily means as it does between planets. A warning puts the region back to no data.
 
 | Danger | What the 1951 plan says | First sign | Sign against harm |
 |---|---|---|---|
@@ -410,7 +451,7 @@ The warning is on the default warp-down list of the foundations.
 
 The truth is the same for every start date. The agency's belief is built by running the 1951 start through WLD-M2 with a dated list of readings up to the chosen day.
 
-The same list can serve a 1951 campaign through the option **outside science**, which is off by default. With it on, the rows marked "Earth" arrive on their dates whether or not the player acts, because they came from observatories and theorists outside any space agency. With it off, the agency is the only source of knowledge and gets such a reading only by building the telescope, radar or receiver itself. A player who does so with the option on gets the reading earlier, and the dated row of that class then adds little, because it shares the class bias.
+The same list can serve a 1951 campaign through the option **outside science**, which is off by default. With it on, the rows marked "Earth" arrive on their dates whether or not the player acts, because they came from observatories and theorists outside any space agency. With it off, the agency is the only source of knowledge and gets such a reading only by building the telescope, radar or receiver itself. A player who does so with the option on gets the reading earlier, and the dated row of that class then adds little, because it shares the class bias. The theory of the heliosphere, the first entry of 1955, arrives in every campaign ([WLD-M1](#the-edge-of-the-heliosphere)).
 
 | Date | Reading | Class | Origin |
 |---|---|---|---|
@@ -443,7 +484,7 @@ For every other real mission the list holds only the date, the world and the ins
 | January 1966 | Same | 4.3 to 7.6 mbar | Same |
 | 1977 | Not computed here | 5.7 to 6.3 mbar | 716 to 770 K |
 
-The radar range of 1961 misses the truth by 27 km, because one of the two real groups was 730 km high. In the middle of 1965, with all four readings from Earth and before the flyby, the Mars range is 6.4 to 25 mbar.
+The radar range of 1961 misses the truth by 27 km, because one of the two real groups was 730 km high. In the middle of 1965, with all four readings from Earth and before the flyby, the Mars range is 6.4 to 25 mbar. For later starts the real estimates of the heliosphere in WLD-M6 are absorbed on their dates. The 90% range of $R_n$, whose true value is 110 au, runs from 68 to 166 au in 1971, 63 to 134 in 1986, 82 to 147 in 1993, 85 to 150 in 2003, 102 to 137 in 2004 and 101 to 120 in 2012.
 
 ## 4. Behavior under time warp
 
@@ -451,8 +492,8 @@ An update is an event, not a step. It happens when data arrives, and costs the s
 
 | Regime | What runs |
 |---|---|
-| Live, Fast, Coast | Readings are taken when an instrument passes over its target. The warning test takes one reading per channel per 10 minutes of simulation time in all three, so warp can't change when a warning comes. |
-| Campaign | Survey instruments deliver one batch per day: the mean of the day's readings and their number. |
+| Live, Fast, Coast | Readings are taken when an instrument passes over its target. The warning test takes one reading per channel per 10 minutes of simulation time in all three, and daily means between planets. |
+| Campaign | Survey instruments deliver one batch per day: the mean of the day's readings and their number. The warning test reads the same daily means (WLD-M9). Between planets a warning therefore comes on the same day in every regime. In a region with data, a slow change that the 10-minute test would catch in Coast can take up to 7 days longer in Campaign. |
 
 A batch of $n$ readings of one class on one day equals $n$ single updates exactly, because only their mean matters. Order doesn't matter either, so data that arrives late from a distant probe is absorbed as it comes. A delegated flight writes its readings into the same queue with their arrival times. A flight whose data would narrow a band by more than 1% of its width runs as a full job, never from a table ([foundations, section 4.4](00-foundations.md#44-delegated-flights)).
 
@@ -485,7 +526,8 @@ Nothing here runs inside the 10 ms vehicle step.
 | Map of a large world | 64,800 tiles × 5 numbers, 1.3 MB in single precision | 20 operations per tile imaged |
 | Ore site with 30 cores | 30 readings | 15,000 to solve, 1 million for the mean grade |
 | Corridor and landing region | None | 128 entries per explanation, about 1 million operations each, on a background core |
-| Warning test | None | 100 operations per channel per 10 minutes |
+| Warning test | 34 daily means per channel | 100 operations per channel per 10 minutes, or per day between planets |
+| Crossing year of one probe | None | 3,000 draws, about 3 million operations, on a background core |
 
 ## 7. Limits that feed the failure model
 
@@ -493,7 +535,7 @@ None. World dangers act through the limits of documents 04, 08, 09 and 10.
 
 ## 8. Validation
 
-The script runs 35 cases: 24 pass, 7 miss and 4 are fits. Five more are targets for the real implementation. The venue of every scripted case is the design script. [Document 13](13-validation-plan.md) collects them. "Tail" is the cumulative probability at which the truth falls. "Consistency" as a source means that the truth was drawn from the same kind of model that the agency uses.
+The script runs 45 cases: 30 pass, 7 miss and 8 are fits. Five more are targets for the real implementation. The venue of every scripted case is the design script. [Document 13](13-validation-plan.md) collects them. "Tail" is the cumulative probability at which the truth falls. "Consistency" as a source means that the truth was drawn from the same kind of model that the agency uses.
 
 | ID | Quantity | Computed | Expected | Tolerance | Unit | Source | Status |
 |---|---|---|---|---|---|---|---|
@@ -507,7 +549,7 @@ The script runs 35 cases: 24 pass, 7 miss and 4 are fits. Five more are targets 
 | WLD-V7b | The same rule on 20 other values from before 1951 | 17 | 18 | 16 or more, the 5% point of a binomial | count | [2], [3] | Checked |
 | WLD-V7c | True Mars pressure inside the range before any flyby | Tail 5.0 | | 5 to 95 | % | [1] | **Fit**, and outside by a hair (4.97) |
 | WLD-V8 | Highest gravity degree: Lunar Prospector, GRAIL, Mars Global Surveyor, Mars Reconnaissance Orbiter, Magellan | 72, 242, 57, 78, 87 | 100 [19], 420, 75, 120 [18], 120 (others unconfirmed) | 10% | degree | Published fields | **Missed** (5), 24 to 42% low |
-| WLD-V9 | Chance cautions per 1,000 readings; chance warnings per million | 0.97; 2.03 | 1; 2.00 | 10%; 15% | count | Analytic | Checked (2) |
+| WLD-V9 | Chance marks per 1,000 readings; chance warnings per million | 0.97; 2.03 | 1; 2.00 | 10%; 15% | count | Analytic | Checked (2) |
 | WLD-V10 | Height error between map points, $H$ = 0.6, 0.8, 0.95 | 0.341, 0.216, 0.100 | 0.343, 0.217, 0.101 | 2% | share of slope × spacing | Simulated surface | Checked (3) |
 | WLD-V11 | Lunar Orbiter speed residuals if only degree 2 is believed | 0.13 | 0.1, three orders above 0.1 mm/s | 0.03 to 0.32 | m/s | [8] | Checked |
 | WLD-V12 | Restarted estimates that hold the truth | 92.1 | 91.5 | 1.5 | % | Analytic | Checked |
@@ -515,6 +557,11 @@ The script runs 35 cases: 24 pass, 7 miss and 4 are fits. Five more are targets 
 | WLD-V14a | True astronomical unit inside the 1951 range | Tail 73 | | 5 to 95 | % | [2], [4] | **Fit**: both published values helped set the rule |
 | WLD-V14b | True Venus temperature inside the 1951 range | Tail 97 | | 5 to 95 | % | [6] | **Fit**, and outside |
 | WLD-V15 | Correlation of the ore field at 100 and 200 m | 0.389, 0.114 | 0.368, 0.135 | 0.05 | none | Analytic | Checked (2) |
+| WLD-V16 | Steps of the real sequence from 1955 to 2012 whose 90% range holds the true $R_n$ | 7 | 7 | 6 or more | count | [15], [26], [27], [28] | **Fit**: the biases were chosen with these results in view |
+| WLD-V17 | Noise of the density from one day of drag tracking, 10 and 30 fixes, 4,000 simulated days | 21.6, 13.9 | 21.4, 14.0 | 10% | % | Closed form | Checked (2) |
+| WLD-V18a | Probes warned within 7 days of the termination shock and of the heliopause by the daily test | 98.2, 100 | 100 | 5 | % | Synthetic wind | **Fit** (2): the rule was chosen with these results in view |
+| WLD-V18b | False warnings of the daily test in 35 years of cruise, four channels | 0.14 | 0 | 1 | count | Synthetic wind | **Fit**, for the same reason |
+| WLD-V19 | Crossing inside the 99% range, 300 campaigns: pressure known, shock crossed, heliopause crossed by an earlier probe, one year before | 99.7, 100, 97.7, 99.7 | 99 | 97.3 or more, which allows 8 misses | % | Consistency | Checked (4) |
 
 The consistency cases show that the mathematics agrees with itself, not that the starting spreads are right. WLD-V7b and WLD-V11 are the tests against history. The bands of WLD-V6 are too wide after one or two visits because the starting daily spread (0.20) is twice that of the test atmosphere (0.10 at the ground, Tuned), and a single visit cannot correct it. The table of [3] was read from a machine scan with scrambled columns. One error in it, 470 for the 1943 mass of Venus, was assigned by elimination, and the count of 17 in WLD-V7b is the same with the other candidate.
 
@@ -536,9 +583,11 @@ The consistency cases show that the mathematics agrees with itself, not that the
 - **Entry probe, orbital sounder, mass spectrometer and neutron spectrometer accuracies** are Tuned. The Viking entry results exist in print and should replace the first of them.
 - **Ore statistics below 1 km are invented.** No ice deposit off Earth has been drilled on a grid.
 - **The tail of the heliosphere is Speculative** in document 08.
+- **The readings of the heliosphere's size** rest on five published estimates. No probe has tested the reading from the falling wind speed, and it sets the width of the band in the last year.
 
 ## 10. Questions for other teams
 
+None are open.
 
 ## 11. Sources
 
@@ -567,3 +616,7 @@ The consistency cases show that the mathematics agrees with itself, not that the
 23. [*The multi-scale nature of the solar wind*](https://arxiv.org/pdf/1902.03448), arXiv:1902.03448. Historical introduction.
 24. W. N. Hess, T. J. Birmingham and G. D. Mead, [*Jupiter's Radiation Belts: Can Pioneer 10 Survive?*](https://ntrs.nasa.gov/api/citations/19740002671/downloads/19740002671.pdf), NASA X-641-73-347, 1973.
 25. LCROSS result as cited in [document 11](11-off-world-industry.md), source 3 there.
+26. W. I. Axford, [*The Interaction of the Solar Wind with the Interstellar Medium*](https://ntrs.nasa.gov/api/citations/19730002084/downloads/19730002084.pdf), an invited review of 1971, NASA. Puts the shock "somewhere in the region 50 to 100 AU".
+27. B. A. Randall and J. A. Van Allen, [*Heliocentric radius of the cosmic ray modulation boundary*](https://www.osti.gov/biblio/7259398), 1986. Abstract read.
+28. D. A. Gurnett, W. S. Kurth and E. C. Stone, [*The return of the heliospheric 2–3 kHz radio emission during solar cycle 23*](https://space.physics.uiowa.edu/~dag/publications/2003_TheReturnOfTheHeliospheric23kHzRadioEmissionDuringSolarCycle23_GRL.pdf), Geophysical Research Letters 30, 2003. Heliopause at 153 to 158 au, and the shock at 0.66 to 0.75 of that.
+29. A. L. Binebrink, M. S. Radomski and M. V. Samii, [*Atmospheric Drag Model Calibrations for Spacecraft Lifetime Prediction*](https://ntrs.nasa.gov/api/citations/19900004123/downloads/19900004123.pdf), NTRS 19900004123.

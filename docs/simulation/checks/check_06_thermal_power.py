@@ -10,7 +10,7 @@ import time
 
 import numpy as np
 from scipy.integrate import quad
-from scipy.optimize import brentq, minimize_scalar
+from scipy.optimize import brentq, curve_fit, minimize_scalar
 
 SIG = 5.670374419e-8   # W/(m2 K4), reference/constants.md
 S0 = 1361.0            # W/m2 at 1 au
@@ -393,6 +393,121 @@ def moon():
     val("same run, mean surface temperature", o.mean(), "K")
     val("floor of a crater heated only by 0.018 W/m2 from below",
         (0.018 / (.95 * SIG))**.25, "K")
+
+
+# Earth: air climate where a site file gives none, and the ground under it (Tuned)
+CLIMATE = {  # class: yearly half-range per degree of latitude, coldest day, daily half-range
+    "sea": (None, 50, 1.), "coast": (.21, 25, 4.), "land": (.35, 20, 6.),
+    "desert": (.35, 20, 9.), "ice": (.18, 20, 4.)}
+GROUND = {   # albedo, emissivity, conductivity, density x specific heat, wetness
+    "concrete": (.30, .92, 1.4, 2.1e6, 0.), "desert": (.35, .92, .30, 1.3e6, 0.),
+    "coast": (.25, .95, 1.0, 2.0e6, .3), "land": (.20, .96, 1.0, 2.2e6, .4),
+    "ice": (.75, .97, .30, 7e5, 1.)}
+HUMID = {"sea": .75, "coast": .75, "desert": .30, "land": .65, "ice": .65}  # document 04
+
+
+def sea_T(lat, day):
+    """Sea surface temperature, K. The constants were set before the comparison below."""
+    la = abs(radians(lat))
+    d0 = 50 if lat >= 0 else 50 + 182.6
+    return max(271.35, 301 - 33 * sin(la)**2.5
+               - (.5 * min(1, abs(lat) / 5) + 4.5 * sin(2 * la)**2) * cos(2 * pi * (day - d0) / 365.25))
+
+
+def air_T(lat, day, hour, cls, z=0., c=0.):
+    if cls == "sea":
+        return sea_T(lat, day) + cos(2 * pi * (hour - 15) / 24)
+    a, d0, sw = CLIMATE[cls]
+    d0 += 0 if lat >= 0 else 182.6
+    mean = (300 - 45 * abs(sin(radians(lat)))**3 - .0065 * z
+            - a * abs(lat) * cos(2 * pi * (day - d0) / 365.25))
+    return mean + sw * (1 - .6 * c) * cos(2 * pi * (hour - 15) / 24)
+
+
+def rho_sat(T):
+    t = T - 273.15
+    return 611.2 * exp(17.62 * t / (243.12 + t)) / (461.5 * T)
+
+
+def sun_ground(mu, c=0.):
+    """Sunlight on level ground, W/m2: direct and scattered together."""
+    return 0. if mu <= 0 else .807 * S0 * mu * exp(-.057 / mu) * (1 - .75 * c**3.4)
+
+
+def earth_ground(lat, day, surf, cls, z=0., c=0., V=3., dt=900., days=10, nz=10, z1=.004, gr=1.45):
+    """Ten-day run of the column; returns ground and air temperature over the last day."""
+    al, ep, k, C, wet = GROUND[surf]
+    dz = z1 * gr ** np.arange(nz)
+    G = np.zeros(nz + 1)
+    G[1:nz] = 2 * k / (dz[:-1] + dz[1:])
+    Gs = 2 * k / dz[0]
+    mean = air_T(lat, day, 9, cls, z, c)      # the daily term is zero at 9 h
+    rv = min(HUMID[cls], 1.) * rho_sat(mean)
+    p = 101325 * exp(-z / 8400)
+    T, Ts, out = np.full(nz, mean), mean, []
+    n = int(86400 / dt)
+    M = np.diag(C * dz / dt + G[:-1] + G[1:]) - np.diag(G[1:nz], 1) - np.diag(G[1:nz], -1)
+    M[0, 0] += Gs
+    for i in range(days * n):
+        dd = day - days + 1 + (i + 1) * dt / 86400
+        hr = (i + 1) * dt / 3600 % 24
+        dec = -radians(23.44) * cos(2 * pi * (dd + 10) / 365.25)
+        mu = sin(radians(lat)) * sin(dec) + cos(radians(lat)) * cos(dec) * cos(radians(15 * (hr - 12)))
+        Ta = air_T(lat, dd, hr, cls, z, c)
+        sky = (.74 + .23 * c) * p / 101325 * SIG * Ta**4
+        h = h_conv("N2", (Ta + Ts) / 2, p, V, 9.81, max(abs(Ts - Ta), .1), 1.)
+        rc = p * .028964 / (8.314462618 * Ta) * 1005
+        # column answers linearly to the surface temperature: T = A + B Ts
+        A = np.linalg.solve(M, C * dz / dt * T)
+        e1 = np.zeros(nz)
+        e1[0] = Gs
+        B = np.linalg.solve(M, e1)
+        def bal(x):
+            w = wet if rho_sat(x) > rv else 1.
+            return ((1 - al) * sun_ground(mu, c) + ep * sky + h * (Ta - x) + w * 2.5e6 * h / rc * (rv - rho_sat(x))
+                    + Gs * (A[0] + B[0] * x - x) - ep * SIG * x**4)
+        Ts = brentq(bal, 150, 400)
+        if surf == "ice":
+            Ts = min(Ts, 273.15)
+        T = A + B * Ts
+        if i >= (days - 1) * n:
+            out.append((hr, Ts, Ta))
+    return np.array(out)
+
+
+def earth():
+    head("Earth's ground and sea (THP-M8)")
+    val("clear sunlight on level ground, Sun overhead and at 60 deg", sun_ground(1.), "W/m2")
+    val("", sun_ground(.5), "W/m2")
+    for nm, la, surf, cls, z in (("coastal pad, 28.5 N, concrete", 28.5, "concrete", "coast", 0.),
+                                 ("the scrub around it", 28.5, "coast", "coast", 0.),
+                                 ("steppe pad, 46 N, concrete", 46., "concrete", "land", 0.),
+                                 ("desert, 33 N at 1,200 m", 33., "desert", "desert", 1200.)):
+        for dn, d in (("mid January", 15), ("mid July", 196)):
+            for c in (0., 1.):
+                o = earth_ground(la, d, surf, cls, z, c)
+                i, j = o[:, 1].argmin(), o[:, 1].argmax()
+                print(f"    {nm}, {dn}, cloud {c:.0f}: ground {o[i,1]:.1f} K at {o[i,0]:.1f} h, "
+                      f"{o[j,1]:.1f} K at {o[j,0]:.1f} h; air {o[:,2].min():.1f} to {o[:,2].max():.1f} K")
+    o, f = earth_ground(28.5, 196, "concrete", "coast"), earth_ground(28.5, 196, "concrete", "coast", dt=180., nz=30, z1=.001, gr=1.16)
+    val("coarse column against 30 layers and 3 min steps, highest", o[:, 1].max() - f[:, 1].max(), "K")
+    val("   lowest", o[:, 1].min() - f[:, 1].min(), "K")
+    # NOAA coastal water temperature guide: mean of the coldest and warmest month, deg F
+    st = (("Boston buoy", 42.3, 39.2, 66.7), ("Canaveral buoy", 28.5, 71.8, 84.0),
+          ("Key West", 24.6, 72.5, 88.7), ("Galveston jetty", 29.3, 55.8, 86.8),
+          ("San Diego", 32.7, 59.2, 72.1), ("San Francisco buoy", 37.8, 52.4, 58.3),
+          ("357 nmi west of San Francisco", 38.0, 55.3, 67.3), ("Neah Bay", 48.4, 46.4, 52.9),
+          ("Juneau", 58.3, 38.1, 49.5), ("Honolulu", 21.3, 76.7, 81.7))
+    lo, hi = [], []
+    for nm, la, a, b in st:
+        yr = [sea_T(la, d) for d in range(0, 366, 5)]
+        lo.append(min(yr) - ((a - 32) / 1.8 + 273.15))
+        hi.append(max(yr) - ((b - 32) / 1.8 + 273.15))
+        print(f"    {nm}: computed {min(yr):.1f} to {max(yr):.1f} K, error {lo[-1]:+.1f}, {hi[-1]:+.1f} K")
+    val("mean absolute error, coldest and warmest month", np.mean(np.abs(lo + hi)), "K")
+    case("THP-V27a", "Sea, coldest month, worst of ten US stations", max(lo, key=abs), 0, 10, "K", True)
+    case("THP-V27b", "Sea, warmest month, worst of ten US stations", max(hi, key=abs), 0, 10, "K", True)
+    val("floating hull at 330 K in 295 K water, 500 W/(m2 K)", 500 * 35 / 1e3, "kW/m2")
 
 
 # ------------------------------------------------------------ THP-M4, M10
@@ -1014,9 +1129,35 @@ def life():
         val(f"   cycles at {100*d:.0f}% depth", N100 * d**-k)
     val("nickel-hydrogen cycles at full depth from 38,000 at 35%", 38000 * .35**2.54)
     val("LEO orbits in ten years at 92.9 min", 10 * YEAR / 92.9 / 60)
+    # NASA TN D-2098, table B8: peak power left, tungsten light; group A and mean of B, C, D
+    fl = np.array([1e13, 1e14, 1e15, 1e16])
+    for nm, left in (("p-on-n", 1 - np.array([29.7, 52.3, 72.4, 85.6]) / 100),
+                     ("n-on-p", 1 - np.array([3.2, 13.5, 34.43, 59.2]) / 100)):
+        kr, l0 = curve_fit(lambda x, a, b: 1 - a * np.log10(1 + x / 10**b), fl, left, p0=(.2, 13.5))[0]
+        val(f"silicon {nm}: fitted slope and fluence", kr)
+        val("", 10**l0, "e/cm2")
+        k2, f2 = (.188, 2.0e11) if nm == "p-on-n" else (.245, 3.9e13)
+        print("       left, measured", left.round(3), "with the document's pair", (1 - k2 * np.log10(1 + fl / f2)).round(3))
+    val("1 m2 of 1958 cells facing the Sun at 1 au, 310 K, wiring 0.92",
+        .10 * S0 * f_cell(S0, 310., kL=0, **SI) * .92, "W")
     for f, p in ((1.3e15, .84), (3.6e15, .76), (9e15, .67)):
         val(f"triple-junction power left at {f:.1e} e/cm2 (paper {p})",
             1 - .205 * log10(1 + f / 2.6e14))
+
+
+def batteries():
+    head("Battery voltage (THP-M13): one-hour discharge, and the 28 V bus")
+    q = np.array([0, .1, .25, .5, .75, .9, 1.])
+    for nm, v, x, n in (("lithium-ion", (3.00, 3.45, 3.58, 3.72, 3.92, 4.06, 4.18), .04, 8),
+                        ("silver-zinc", (1.50, 1.60, 1.60, 1.60, 1.60, 1.86, 1.86), .06, 20),
+                        ("nickel-cadmium", (1.15, 1.25, 1.27, 1.277, 1.284, 1.287, 1.290), .06, 20),
+                        ("nickel-hydrogen", (1.15, 1.25, 1.28, 1.30, 1.33, 1.37, 1.42), .04, 22)):
+        v = np.array(v)
+        m = np.trapezoid(v, q) if hasattr(np, "trapezoid") else np.trapz(v, q)
+        d = x * m
+        print(f"    {nm}: mean open {m:.3f} V, mean at one-hour rate {m - d:.3f} V a cell; {n} cells: "
+              f"{n * v[-1]:.1f} V full and unloaded, {n * (np.interp(.5, q, v) - d):.1f} V at half charge, "
+              f"{n * (v[1] - d):.1f} V at 10%, {n * (v[0] - d):.1f} V empty")
 
 
 def mars():
@@ -1091,6 +1232,7 @@ if __name__ == "__main__":
     heating_tables()
     fluxes()
     moon()
+    earth()
     shields()
     insulation()
     cooler()
@@ -1103,6 +1245,7 @@ if __name__ == "__main__":
     mars()
     dust_table()
     life()
+    batteries()
     sky()
     energy_orbit()
     fuel_cell()

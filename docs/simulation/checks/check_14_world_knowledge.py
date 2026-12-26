@@ -653,7 +653,7 @@ for H in (.6, .8, .95):
 
 # ------------------------------------------------------------------------------ WLD-M6 what tracking resolves
 head("WLD-M6  gravity degree resolved by an orbiter, from altitude, tracking noise and time")
-#        GM m3/s2, reference radius m, Kaula constant (Moon, Mars, Earth from document 01)
+#        GM m3/s2, reference radius m, Kaula constant (Moon, Mars, Earth from document 01; Venus and Mercury from their field files)
 GB = dict(Moon=(4902.8e9, 1738e3, 2.4e-4), Mars=(42828.4e9, 3396e3, 1.3e-4), Venus=(324858.6e9, 6051.8e3, 1.2e-5), Earth=(398600.4e9, 6378e3, 1.0e-5), Mercury=(22031.9e9, 2440e3, 4e-5))
 
 
@@ -689,8 +689,8 @@ u = np.abs(r4.standard_normal((4000, 1000)))
 Z3 = 3.2905                                        # two-sided 0.001
 caut = (u > Z3)
 two = caut[:, :-2].astype(int) + caut[:, 1:-1] + caut[:, 2:] >= 2
-case("WLD-V9", "false cautions per 1,000 readings", caut.sum(1).mean(), 1.0, .10)
-# a warning starts at a reading that is a caution and has a caution among the two before it: p (1 - (1 - p)^2)
+case("WLD-V9", "chance marks per 1,000 readings", caut.sum(1).mean(), 1.0, .10)
+# a warning starts at a reading that is a mark and has a mark among the two before it: p (1 - (1 - p)^2)
 P_W = 1e-3 * (1 - (1 - 1e-3)**2)
 nw = nr = 0
 for c_ in range(10):
@@ -781,6 +781,175 @@ for d in (59., 1000., 10000.):
     info(f"mare, map points {d:,.0f} m apart: rms slope {sl:.4f}, height error between points {.21681 * sl * d:.1f} m")
 info(f"Surveyor bearing strength as stiffness: 5.5 N/cm2 at 5 cm is {5.5e4/.05:.3g} N/m3, 1.8 N/cm2 at 2 cm is {1.8e4/.02:.3g} N/m3; document 09 uses 8.2e+05")
 info("angle error of a planet as distance along its orbit: " + ", ".join(f"{n} {as_}\" = {a_*AU*as_/206264.8:,.0f} km" for n, a_, as_ in (("Mercury", .387, 1), ("Venus", .723, .5), ("Mars", 1.524, .5), ("Jupiter", 5.203, 1), ("Saturn", 9.54, 1), ("Uranus", 19.19, 1.5), ("Neptune", 30.07, 2), ("Pluto", 39.5, 5))))
+
+# ------------------------------------------------------------------------------ the heliosphere, drag tracking, the test in cruise
+head("WLD-M1, WLD-M6  distance to the heliopause toward the nose, from 1955 on")
+# mean shape of the heliopause, SWX-M14 in document 08: factor on the nose distance with the angle from the nose
+gsh = lambda c: (2 / (1 + np.maximum(c, -.9)))**.35
+rh = np.random.default_rng(21)
+cu = 2 * rh.random(200000) - 1
+lg = np.log(gsh(cu))
+info(f"shape factor over all directions: mean of the logarithm {lg.mean():.2f}, spread {lg.std():.2f} (median distance {math.exp(np.median(lg)):.2f} times the nose distance)")
+TRUE_HP = 109.3 * (1 + .075 * math.sin(RAD(5.1)) + .23 * math.sin(RAD(5.1))**2)
+V1F = (1 + .075 * math.sin(RAD(34.5)) + .23 * math.sin(RAD(34.5))**2) * gsh(math.cos(RAD(30.)))       # toward Voyager 1
+V1T = (1 + .035 * math.sin(RAD(34.5)) + .20 * math.sin(RAD(34.5))**2) * (2 / (1 + math.cos(RAD(30.))))**.15
+D55, S55 = math.log(math.sqrt(200 * 2000)), math.log(10) / 2 / 1.645
+hp = Est([(.30, D55, S55), (.70, D55, 1.5)], bias=(.25, .40, .25, .10, .05))      # classes: pressure balance, cosmic rays, radio noise, shock crossing, heliopause crossing
+yrs = lambda R: 25 + (R - 84) / 3.2          # Voyager-class probe of the escape-probe page: 84 au after 25 years, then 3.2 au a year
+inside = []
+def sh_hp(t):
+    a, b = math.exp(hp.q(.05)), math.exp(hp.q(.95))
+    inside.append(.05 <= hp.cdf(math.log(TRUE_HP)) <= .95)
+    info(f"  {t:52s} {a:5.0f} to {b:6.0f} au, best {math.exp(hp.q(.5)):4.0f}; crossing {yrs(a):4.0f} to {yrs(b):5.0f} years after launch; truth at {100*hp.cdf(math.log(TRUE_HP)):.0f}%")
+info(f"true mean distance toward the nose {TRUE_HP:.0f} au; heliopause over shock 1/0.75 to 1/0.66 = {1/.75:.2f} to {1/.66:.2f}, taken as 1.4 with a spread of 0.10")
+sh_hp("1955, theory: 200 to 2,000 au")
+nd = Est([(w, m + .30, math.hypot(sd, .30)) for w, m, sd in hp.comps()])
+info(f"      any other direction, nose not yet located: {math.exp(nd.q(.05)):.0f} to {math.exp(nd.q(.95)):.0f} au")
+hp.update(math.log(1.4 * math.sqrt(50 * 100)), .10, 0)
+sh_hp("1971, pressure balance: shock at 50 to 100 au")
+hp.update(math.log(math.sqrt(42 * 88)), .20, 1)
+sh_hp("1986, cosmic rays: 42 to 88 au")
+hp.update(math.log(math.sqrt(116 * 177)), .13, 2)
+sh_hp("1993, radio noise: 116 to 177 au")
+hp.update(math.log(math.sqrt(153 * 158)), .13, 2)
+sh_hp("2003, radio noise: 153 to 158 au")
+hp.update(math.log(1.4 * 94. / V1T), .04, 3)
+sh_hp("2004, Voyager 1 crosses the shock at 94 au")
+hp.update(math.log(121.7 / V1F), .04, 4)
+sh_hp("2012, Voyager 1 crosses the heliopause at 121.7 au")
+within("WLD-V16", "steps of the real sequence whose 90% range holds the true nose distance", sum(inside), 6, 7, "of 7", fit=True)
+
+head("WLD-M1  the crossing year that the planner shows, 99% range")
+# Voyager-class probe 60 degrees from the nose: Jupiter at 1.5 years, 84 au at 25 years, then 3.2 au a year.
+# The truth is SWX-M14 without its polar terms: mean, an 11-year swing of 9 au from end to end, ripples of 0.8 au.
+R60, A_SW, W_SW, RIP, VPR = 109.3 * float(gsh(.5)), 4.5 / 121, 2 * math.pi / 11, .8, 3.2
+LNS, SHP = math.log(float(gsh(.5))), .05                       # believed shape factor and its spread
+r_of = lambda t: np.where(t < 25, 5.2 + (84 - 5.2) * (t - 1.5) / 23.5, 84 + VPR * (t - 25))
+t_of = lambda R: np.where(R < 84, 1.5 + (R - 5.2) * 23.5 / (84 - 5.2), 25 + (R - 84) / VPR)
+def cross(R, ph, rip):
+    """time at which the probe meets a boundary of mean R that swings with phase ph"""
+    lo, hi = t_of(R * (1 - A_SW) + rip), t_of(R * (1 + A_SW) + rip)
+    for _ in range(14):
+        m = (lo + hi) / 2
+        b = r_of(m) < R * (1 + A_SW * np.sin(W_SW * m + ph)) + rip
+        lo, hi = np.where(b, m, lo), np.where(b, hi, m)
+    return (lo + hi) / 2
+rc = np.random.default_rng(24)
+NS_ = 3000
+STAGE = ("theory of 1955 only", "solar wind pressure near Earth known", "a probe has crossed the shock", "one year before the crossing", "for a later probe, once one has crossed the heliopause")
+LIM = t_of(np.array(1000.))
+def shown(e, sprd, tnow=None, sw=None):
+    """99%, 90% and 68% ranges of the crossing time from an estimate of the nose distance"""
+    c = e.comps(); w = np.array([x[0] for x in c])
+    k = rc.choice(len(c), NS_, p=w / w.sum())
+    l = np.array([x[1] for x in c])[k] + np.array([x[2] for x in c])[k] * rc.normal(size=NS_)
+    R = np.exp(l + LNS + sprd * rc.normal(size=NS_))
+    rip = RIP * rc.normal(size=NS_)
+    if tnow is None:
+        T = cross(R, 2 * math.pi * rc.random(NS_), rip)
+    else:                                                      # the swing is known a year ahead from the wind near Earth, to 1%
+        T = cross(R * (1 + .01 * rc.normal(size=NS_)), sw, rip)
+        T = T[T > tnow]                                        # it has not crossed yet
+    return np.quantile(T, (.005, .995, .05, .95, .16, .84))
+NC_ = 300
+rec = [[] for _ in STAGE]; hits = np.zeros(5)
+for c_ in range(NC_):
+    b = rc.normal(size=5) * np.array([.25, .10, .05, .05, .05])     # class biases: pressure, shock crossing, speed in the sheath, heliopause crossing; shape on this path
+    ph = 2 * math.pi * rc.random()
+    tx = float(cross(np.array(R60), ph, RIP * rc.normal()))
+    qp = math.log(R60) - LNS                                    # nose distance that readings on this probe's own path point to
+    q0 = qp - b[4]                                              # and the one that every other reading points to: they differ by the shape error
+    e = Est([(.30, D55, S55), (.70, D55, 1.5)], bias=(.25, .10, .05, .05))
+    out = [shown(e, SHP)]
+    e.update(q0 + b[0] + .10 * rc.normal(), .10, 0); out.append(shown(e, SHP))
+    e2 = Est([(.30, D55, S55), (.70, D55, 1.5)], bias=(.25, .10, .05, .05))
+    e2.w, e2.m, e2.P = list(e.w), [m.copy() for m in e.m], [P.copy() for P in e.P]
+    e.update(math.log(1.4 * 79.8 * (2 / 1.5)**.15 * (1 + .5 * A_SW * rc.normal())) - LNS + b[1], .04, 1); out.append(shown(e, SHP))
+    e.update(qp + b[2] + .02 * rc.normal(), .02, 2); out.append(shown(e, 0., tx - 1, ph))
+    e2.update(q0 + b[3] + .04 * rc.normal(), .04, 3); out.append(shown(e2, SHP))
+    for k_, o_ in enumerate(out):
+        rec[k_].append(o_); hits[k_] += o_[0] <= tx <= o_[1]
+for k_, nm in enumerate(STAGE):
+    m = np.median(np.array(rec[k_]), 0); w_ = np.array(rec[k_])
+    f_ = lambda x: f"{x:.1f}" if x < LIM else "beyond 1,000 au"
+    info(f"  {nm:54s} 99%: {f_(m[0])} to {f_(m[1])} years after launch, width {np.median(w_[:, 1] - w_[:, 0]):.1f}; 90% width {np.median(w_[:, 3] - w_[:, 2]):.1f}; 68% width {np.median(w_[:, 5] - w_[:, 4]):.1f}")
+    if k_:
+        within("WLD-V19", f"crossing inside the 99% range, {nm}", 100 * hits[k_] / NC_, 97.3, 100, "%")
+Tk = cross(np.full(40000, R60), 2 * math.pi * rc.random(40000), RIP * rc.normal(size=40000))
+q_ = np.quantile(Tk, (.005, .995, .05, .95, .16, .84))
+info(f"  if the mean boundary were known exactly: 99% width {q_[1]-q_[0]:.1f}, 90% {q_[3]-q_[2]:.1f}, 68% {q_[5]-q_[4]:.1f} years; mean crossing {Tk.mean():.1f} years after launch at {R60:.0f} au")
+R3 = R60 * np.exp(.03 * rc.normal(size=40000))
+q_ = np.quantile(cross(R3, 2 * math.pi * rc.random(40000), RIP * rc.normal(size=40000)), (.005, .995, .05, .95, .16, .84))
+info(f"  if it were known to 3%: 99% width {q_[1]-q_[0]:.1f}, 90% {q_[3]-q_[2]:.1f}, 68% {q_[5]-q_[4]:.1f} years")
+
+for T_ in (.357, 1., 2.80):
+    R_ = 109.3 * (4**.35 + T_ * (20**.35 - 4**.35))
+    info(f"  straight down the tail, factor T = {T_:.2f}: heliopause at {R_:.0f} au, crossing {float(t_of(np.array(R_))):.0f} years after launch")
+
+head("WLD-M6  air density from drag tracking")
+def drag_r(ss, N, D, h, rho, B):
+    a = 6378e3 + h
+    n = math.sqrt(3.986e14 / a**3)
+    da = rho * B * math.sqrt(3.986e14 * a) * D
+    return 17.9 * ss * (N - 1)**2 / (math.sqrt(N * (N * N - 1) * (N * N - 4)) * n * D * da), da, n, a
+for D_ in (1, 2, 4):
+    r_, da, n, a = drag_r(300., 10 * D_, D_ * DAY, 400e3, 3e-12, .005)
+    info(f"400 km, 3e-12 kg/m3, 0.005 m2/kg, 300 m along the track, 10 fixes a day for {D_} days: loses {da:.0f} m, density noise {100*r_:.1f}%")
+rg = np.random.default_rng(22)
+for N in (10, 30):
+    r_, da, n, a = drag_r(300., N, DAY, 400e3, 3e-12, .005)
+    t_ = np.linspace(0, DAY, N)
+    s0 = .75 * n * da / DAY * t_**2                    # along-track gain of a decaying orbit
+    X_ = np.stack([np.ones(N), t_ / DAY, (t_ / DAY)**2])
+    q_ = np.linalg.lstsq(X_.T, (s0 + rg.normal(0, 300., (4000, N))).T, rcond=None)[0][2] / (.75 * n * da * DAY)
+    case("WLD-V17", f"noise of density from one day of tracking, {N} fixes, simulated", float(q_.std()), r_, .10)
+r3_ = drag_r(300., 10, DAY, 300e3, 2e-11, .005)[0]
+info(f"300 km, 2e-11 kg/m3, same craft, one day: density noise {100*r3_:.1f}%")
+Ze = 80. + 20 * np.arange(28)
+se = np.interp(Ze, [80, 120, 160, 200], [.1, .5, 1.2, 2.0])
+Pe = np.outer(se, se) * np.exp(-np.abs(Ze[:, None] - Ze) / 200)
+De = .25**2 * np.exp(-np.abs(Ze[:, None] - Ze) / 60)
+hh = np.array([np.interp(300., Ze, np.eye(28)[j]) for j in range(28)])
+for nd_ in (1, 30):
+    S_ = hh @ (Pe + De / nd_) @ hh + .10**2 + r3_**2 / nd_
+    Pn = Pe - np.outer(Pe @ hh, Pe @ hh) / S_
+    info(f"Earth's upper air after {nd_} days of tracking one sphere at 300 km: spread in the logarithm " + ", ".join(f"{math.sqrt(Pn[j, j]):.2f} at {z:.0f} km (was {se[j]:.1f})" for z in (200, 300, 400, 600) for j in [int((z - 80) / 20)]))
+
+head("WLD-M9  the test between planets, one daily mean per channel")
+# channels: speed, density, field, cosmic rays (logarithms); daily means wander with a memory of one day
+SD_ = np.array([.15, .45, .35, .01])
+SHOCK, HPAUSE = np.log([149 / 357, 2.4, 2.4, 1.0]), np.array([-3.0, math.log(25.), math.log(.5 / .34), math.log(1.10)])
+rg = np.random.default_rng(23)
+def daily(nd, nr):
+    x = np.zeros((nr, nd, 4)); e = rg.normal(size=(nr, nd, 4)); x[:, 0] = e[:, 0]
+    for i in range(1, nd):
+        x[:, i] = .5 * x[:, i - 1] + math.sqrt(.75) * e[:, i]
+    return x * SD_
+S0_ = np.array([.20, .20, .20, .02])
+def watch(x, k=7, lim=4.):
+    """For each day, the largest ratio over channels of |mean of the last k days - mean of the 27 before| to the scatter of those 27."""
+    nr, nd, nc = x.shape
+    z = np.zeros((nr, 1, nc))
+    c1, c2 = np.concatenate([z, x.cumsum(1)], 1), np.concatenate([z, (x * x).cumsum(1)], 1)
+    a = np.arange(27, nd - k + 1)                    # first day of the k-day mean
+    m = (c1[:, a] - c1[:, a - 27]) / 27
+    s = np.sqrt((3 * S0_**2 + c2[:, a] - c2[:, a - 27] - 27 * m * m) / 29)
+    return (np.abs((c1[:, a + k] - c1[:, a]) / k - m) / s).max(2) > lim
+for nm, st in (("termination shock", SHOCK), ("heliopause", HPAUSE)):
+    x = daily(60, 4000); x[:, 40:] += st             # the first day beyond the boundary is day 40
+    w = watch(x)[:, 7:]                              # element 0: the mean ends on day 40
+    day = np.where(w.any(1), w.argmax(1) + 1, 99)
+    within("WLD-V18a", f"share of probes warned within 7 days of the {nm}, %", 100 * (day <= 7).mean(), 95, 100, "%", fit=(day <= 7).mean() >= .95)
+    info(f"  median day {np.median(day):.0f}")
+x = daily(27 + 3653, 300)                           # 3,000 years of cruise in all
+nw = 0
+for r in watch(x):
+    i = 0
+    while i < len(r):
+        nw, i = (nw + 1, i + 34) if r[i] else (nw, i + 1)      # the record starts again after a warning
+within("WLD-V18b", "false warnings in 35 years of cruise, four channels", nw / 3000 * 35, 0, 1, "", fit=True)
+x = daily(60, 4000); x[:, 40:42] += np.array([.6, 1.6, 1.4, 0.])
+info(f"a great storm of two days (speed 1.8 times, density 5 times, field 4 times) raises a warning for {100 * watch(x)[:, 7:].any(1).mean():.0f}% of probes")
 
 # ------------------------------------------------------------------------------ WLD-M10 start dates
 head("WLD-M10  the same estimate at later start dates, from dated readings")

@@ -84,7 +84,7 @@ The densities at 90, 100, 110 and 120 km agree with one copy of the standard's t
 | Mars | 3% | 10% | 20% | 27.5% | 31% | 35% |
 | Other bodies | 5% | 5% | 5% | 5% | 5% | 5% |
 
-For scale, the air Artemis I flew through was roughly 10% thinner than the standard [2]. A ground day hotter by $\Delta T_0$ adds $\Delta T_0(1-h/11\,\mathrm{km})$ below 11 km with pressure held, so a day 10 K hotter thins the air at the pad by 3.4%.
+For scale, the air Artemis I flew through was roughly 10% thinner than the standard [2]. A ground day hotter by $\Delta T_0$ adds $\Delta T_0(1-h/11\,\mathrm{km})$ below 11 km with pressure held, so a day 10 K hotter thins the air at the pad by 3.4%. $\Delta T_0$ is the day's mean air temperature at the site, from *Air at the site* in [THP-M8](06-thermal-and-power.md) or the site's own file, less the standard's value at that height. The daily swing given there is added at the ground and fades to nothing 1 km up (Tuned), so air, ground and frost agree.
 
 ### AER-M2. Earth thermosphere, 120 to 2,500 km
 
