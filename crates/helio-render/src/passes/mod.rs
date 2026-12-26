@@ -14,4 +14,5 @@ mod steam_grid;
 pub mod steam_light;
 pub mod steam_march;
 mod steam_noise;
+mod steam_solid;
 pub mod taa;

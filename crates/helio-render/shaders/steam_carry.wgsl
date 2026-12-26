@@ -39,32 +39,37 @@ fn carry(@builtin(global_invocation_id) id: vec3u) {
     textureStore(out_b, id, vec4f(b, 0.0));
 }
 
-// Thickest steam in a block of 4 cells.
+// Thickest steam in a block of 4 cells, and the average.
 @compute @workgroup_size(4, 4, 4)
 fn thickest(@builtin(global_invocation_id) id: vec3u) {
     let n = textureDimensions(out_a);
     if any(id >= n) { return; }
     var most = 0.0;
+    var sum = 0.0;
     for (var k = 0u; k < 8u; k++) {
         let at = vec3f(id * 4u) + vec3f(vec3u(k & 1u, (k >> 1u) & 1u, k >> 2u)) * 2.0 + 1.0;
-        most = max(most, abs(textureSampleLevel(flow, linear_clamp, at / steam.cells, 0.0).w));
+        let w = abs(textureSampleLevel(flow, linear_clamp, at / steam.cells, 0.0).w);
+        most = max(most, w);
+        sum += w;
     }
-    textureStore(out_a, id, vec4f(most, 0.0, 0.0, 0.0));
+    textureStore(out_a, id, vec4f(most, sum / 8.0, 0.0, 0.0));
 }
 
 // x: smooth level of the steam nearby. y: the most there can be within a block, for skipping.
+// z: how full the surroundings are, from 0 outside over 0.5 at the cloud's surface to 1 inside. It changes
+// over several cells where the flow itself changes over one, and so gives the billows room to stand out.
 @compute @workgroup_size(4, 4, 4)
 fn widen(@builtin(global_invocation_id) id: vec3u) {
     let n = vec3i(textureDimensions(out_a));
     if any(vec3i(id) >= n) { return; }
-    var sum = 0.0;
+    var sum = vec2f(0.0);
     var most = 0.0;
     for (var k = 0; k < 27; k++) {
         let o = vec3i(k % 3, (k / 3) % 3, k / 9) - 1;
-        let c = textureLoad(rough, clamp(vec3i(id) + o, vec3i(0), n - 1), 0).x;
+        let c = textureLoad(rough, clamp(vec3i(id) + o, vec3i(0), n - 1), 0).xy;
         let w = vec3f(2.0) - vec3f(abs(o));
         sum += c * w.x * w.y * w.z / 64.0;
-        most = max(most, c);
+        most = max(most, c.x);
     }
-    textureStore(out_a, id, vec4f(sum, most, 0.0, 0.0));
+    textureStore(out_a, id, vec4f(sum.x, most, min(sum.y / (sum.x + 1e-5) * 1.25, 1.0), 0.0));
 }
