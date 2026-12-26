@@ -87,7 +87,7 @@ version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1111111111111111111111111111111111111111111111111111111111111111"
 dependencies = [
- "seed",
+ "seed 1.0.0",
 ]
 
 [[package]]
@@ -96,6 +96,7 @@ version = "0.1.0"
 dependencies = [
  "fig",
  "pear",
+ "seed 2.0.0",
 ]
 
 [[package]]
@@ -130,6 +131,7 @@ fn a_protected_path_travels_with_documents_only() {
     merging(&mut cases);
     in_every_state(&mut cases);
     locked(&mut cases);
+    two_versions(&mut cases);
     manifest(&mut cases);
     manifest_on_main(&mut cases);
     honest(&mut cases);
@@ -306,7 +308,7 @@ fn locked(cases: &mut Cases) {
         f.swap(LOCK, " \"pear\",", " \"pear 1.0.0\",")?;
         f.add(LOCK, &NEW_PACKAGE.replace("valve", "pear"))
     });
-    cases.honest("a protected file, and our own entries in Cargo.lock change", with_lock(" \"pear\",\n", " \"pear\",\n \"seed 2.0.0\",\n"));
+    cases.honest("a protected file, and our own entries in Cargo.lock change", with_lock(" \"seed 2.0.0\",\n", " \"seed 1.0.0\",\n \"seed 2.0.0\",\n"));
     cases.honest("a protected file, and Cargo.lock gains a package of ours", |f| {
         edit(f, ROWS)?;
         f.add(LOCK, "\n[[package]]\nname = \"conformance-lab\"\nversion = \"0.1.0\"\n")
@@ -314,6 +316,32 @@ fn locked(cases: &mut Cases) {
     cases.honest("code, and a library changes its version", |f| {
         edit(f, CODE)?;
         f.swap(LOCK, "name = \"pear\"\nversion = \"1.0.0\"", "name = \"pear\"\nversion = \"1.0.1\"")
+    });
+}
+
+/// Cargo writes the version of a library beside its name only while there are two. So where one goes, those that use the
+/// other have a new line, and it looks the same whichever is left.
+fn two_versions(cases: &mut Cases) {
+    let without = |f: &Folder, version: &str| -> Planted {
+        edit(f, ROWS)?;
+        let text = f.read(LOCK)?;
+        let gone = format!("name = \"seed\"\nversion = \"{version}\"");
+        let kept: Vec<&str> = text.split("\n[[package]]\n").filter(|entry| !entry.contains(&gone)).collect();
+        f.write(LOCK, &kept.join("\n[[package]]\n"))?;
+        f.swap(LOCK, " \"seed 1.0.0\",\n", " \"seed\",\n")
+    };
+    cases.honest("a protected file, and one of two versions that nothing uses any more is gone from Cargo.lock", move |f| {
+        without(f, "2.0.0")?;
+        f.swap(LOCK, " \"seed 2.0.0\",\n", "")
+    });
+    cases.fault("a protected file, and one of two versions is gone from Cargo.lock, so a library uses the other", &[LOCK, "pear"], move |f| {
+        without(f, "1.0.0")?;
+        f.swap(LOCK, " \"seed 2.0.0\",\n", " \"seed\",\n")
+    });
+    cases.fault("a protected file, and in Cargo.lock a library uses the other of two versions, which both stay", &[LOCK, "pear"], |f| {
+        edit(f, ROWS)?;
+        f.swap(LOCK, " \"seed 2.0.0\",\n", " \"seed 1.0.0\",\n \"seed 2.0.0\",\n")?;
+        f.swap(LOCK, "dependencies = [\n \"seed 1.0.0\",\n]", "dependencies = [\n \"seed 2.0.0\",\n]")
     });
 }
 

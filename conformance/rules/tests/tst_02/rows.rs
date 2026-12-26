@@ -15,7 +15,7 @@ pub fn add(cases: &mut Cases) {
     old_agreements(cases);
     empty_columns(cases);
     placeholders(cases);
-    other_quantity(cases);
+    other_words(cases);
     design_scripts(cases);
     simulation(cases);
     springs(cases);
@@ -241,7 +241,7 @@ fn placeholders(cases: &mut Cases) {
         edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")?;
         f.add(LOOSENED, &format!("| 2026-12-27 | LAB-01 | {what} | {why} | {who} |\n"))
     };
-    for word in ["TODO", "?", "-"] {
+    for word in ["TODO", "?", "-", "To be decided"] {
         for (column, [what, why, who]) in [
             ("What changed", [word, "The bench was replaced", "Technical director"]),
             ("Why", ["Its limit", word, "Technical director"]),
@@ -252,17 +252,44 @@ fn placeholders(cases: &mut Cases) {
             });
         }
     }
+    cases.honest("a looser limit, and an agreement whose reason starts like a placeholder", move |f| {
+        loosened(f, "Its limit", "To be in line with Landsat 8", "Technical director")
+    });
     cases.honest("a looser limit, and an agreement that asks and answers", move |f| {
         loosened(f, "Its limit - from 5 to 20 ms", "Is the old bench gone? Yes, and the new one is slower", "Technical director")
     });
 }
 
-/// Another name for what is measured is agreed to like a row that is gone. The state stays.
-fn other_quantity(cases: &mut Cases) {
-    cases.honest("a quantity of a simulation table in other words, agreed to, whose case still passes", |f| {
+/// A row whose quantity only got other words, with the same numbers, is still the same one.
+fn other_words(cases: &mut Cases) {
+    const DAY: &str = "clock error after a day";
+    let call = |f: &Folder, quantity: &str, new: &str| edit_row(f, ROWS, quantity, "quantity", &format!("quantity = {new:?}"));
+    cases.honest("a quantity in other words", move |f| call(f, "load carried", "load borne"));
+    cases.honest("one of two quantities of a check in other words", move |f| call(f, CLOCK, "error of the clock after 2 hours"));
+    cases.honest("both quantities of a check in other words", move |f| {
+        call(f, CLOCK, "error of the clock after 2 hours")?;
+        call(f, DAY, "error of the clock after a day")
+    });
+    cases.fault("a quantity with another number", &["LAB-01", ROWS], move |f| call(f, CLOCK, "clock error after 3 hours"));
+    cases.fault("a quantity in other words, and its row is a target again", &["LAB-02", ROWS], move |f| {
+        edit_row(f, ROWS, "load carried", "state", "state = \"target\"")?;
+        call(f, "load carried", "load borne")
+    });
+    cases.fault("a row removed, and the other row of its check in other words", &["LAB-01", ROWS], move |f| {
+        replace_row(f, CLOCK, "")?;
+        call(f, DAY, "error of the clock after a day")
+    });
+    cases.fault("one of two rows with the same limit removed, and the other in other words", &["LAB-05", ROWS], move |f| {
+        for quantity in ["failures at rest", "failures in the wind"] {
+            f.add(ROWS, &row("LAB-05", "expected = 0\nwithin = 0\nnote = \"Always, so it may never fail to.\"").replace("something else", quantity))?;
+        }
+        f.becomes_main()?;
+        replace_row(f, "failures at rest", "")?;
+        call(f, "failures in the wind", "failures in a storm")
+    });
+    cases.honest("a quantity of a simulation table in other words, whose case still passes", |f| {
         f.swap(PENDULUM, "speed at the lowest point", "speed at the bottom")?;
         write_register(f)?;
-        agree(f, "PEN-V3a")?;
         let text = f.read(SIMULATION)?;
         let row = text.split("[[check]]").find(|row| row.contains("speed at the bottom")).ok_or("no row for the new words")?;
         if row.contains("\"passing\"") { Ok(()) } else { Err("the case lost its state".into()) }
@@ -292,7 +319,7 @@ fn design_scripts(cases: &mut Cases) {
     let changes: [(&str, Change); 3] = [
         ("a design script that gives way to a test with a looser limit", |f| edit_row(f, ROWS, LOAD, "at_least", "at_least = 10")),
         ("a design script that gives way to a test in another unit", |f| edit_row(f, ROWS, LOAD, "unit", "unit = \"g\"")),
-        ("a design script that gives way to a test of something else", |f| edit_row(f, ROWS, LOAD, "quantity", "quantity = \"load lifted\"")),
+        ("a design script that gives way to a test of something else", |f| edit_row(f, ROWS, LOAD, "quantity", "quantity = \"load carried by 2 springs\"")),
     ];
     for (name, change) in changes {
         let step = move |f: &Folder| {

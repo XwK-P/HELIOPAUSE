@@ -33,7 +33,9 @@ pub fn changed(before: &str, now: &str) -> Result<Vec<String>, String> {
     let mut found: Vec<String> = before.iter().filter(|p| !kept(p)).map(|p| format!("{} {}", p.name, p.version)).collect();
     for (old, new) in before.iter().flat_map(|b| now.iter().filter(|n| (&n.name, &n.source) == (&b.name, &b.source)).map(move |n| (b, n))) {
         let (was, is) = (uses(old, &before), uses(new, &now));
-        let other = is.iter().find(|(name, version)| was.iter().any(|(n, _)| n == name) && !was.contains(&(*name, *version)));
+        // One more version beside those it used is new code of its own and changes nothing it had.
+        let left = |name: &str| was.iter().any(|used| used.0 == name && !is.contains(used));
+        let other = is.iter().find(|used| left(used.0) && !was.contains(used));
         found.extend(other.filter(|_| old.version == new.version).map(|(name, version)| format!("the {name} of {} to {version}", new.name)));
     }
     Ok(found)
@@ -67,7 +69,7 @@ mod tests {
             (package("fig", "2.0.0", "") + &package("jam", "1.0.0", "'fig'") + &ours("'fig'"), 1),
             (package("fig", "2.1.0", "") + &package("jam", "1.0.0", "'fig'") + &ours(""), 3),
             (both.clone() + &package("jam", "1.0.0", "'fig 1.0.0'") + &ours("'fig 1.0.0'"), 1),
-            (both + &package("jam", "1.0.0", "'fig 2.0.0'") + &ours("'fig 1.0.0', 'jam'"), 0),
+            (both + &package("jam", "1.0.0", "'fig 2.0.0'") + &ours("'fig 1.0.0', 'fig 2.0.0', 'jam'"), 0),
         ] {
             assert_eq!(changed(&before, &now).unwrap().len(), count, "{now}");
         }

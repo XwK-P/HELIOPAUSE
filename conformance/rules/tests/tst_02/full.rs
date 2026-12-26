@@ -1,6 +1,6 @@
 //! Tables that become rows by themselves, and checks that fill several rows of a table.
 
-use conformance_rules::lab::{SIMULATION, TESTS, agree, tests, write_register};
+use conformance_rules::lab::{SIMULATION, TESTS, agree, edit_row, tests, write_register};
 use conformance_rules::{Cases, Folder, Planted};
 
 const ROPES: &str = "docs/simulation/03-ropes.md";
@@ -25,13 +25,14 @@ const FULL: &str = "\
 |---|---|---|---|---|---|---|---|---|
 | ROP-V1 | stretch under 2 kg | 14 | 5% | mm | Lab book, page 41 | component test | PEN-M1 | |
 | ROP-V2 | force at rest | 20 | factor 2 | N | Lab book, page 42 | component test | | |
-| ROP-V3 | pose after a swing | Same pose, 40 kg | 5% | | Lab book, page 43 | component test | | |
+| ROP-V3 | pose after a swing | Same pose, 40 | 5% | kg | Lab book, page 43 | component test | | |
 | ROP-V4 | length kept | 15 | 1 | mm | Lab book, page 44 | component test | | |
 ";
 
 pub fn add(cases: &mut Cases) {
     becomes_full(cases);
     stays_full(cases);
+    other_words(cases);
     split(cases);
     several_rows(cases);
     rows_of_their_own(cases);
@@ -69,7 +70,7 @@ fn becomes_full(cases: &mut Cases) {
         ("a tolerance in a larger unit", "ROP-V4", "| 15 | 1 | mm |", "| 15 | 1 | m |"),
         ("a larger factor", "ROP-V2", "| factor 2 |", "| factor 3 |"),
         ("another number in its words", "ROP-V1", "under 2 kg", "under 1 kg"),
-        ("another number in a row that can't be read", "ROP-V3", "Same pose, 40 kg", "Same pose, 60 kg"),
+        ("another number in a row that can't be read", "ROP-V3", "Same pose, 40", "Same pose, 60"),
         ("a check less", "ROP-V2", "| ROP-V2 | force at rest | 20 | factor 2 | N | Lab book, page 42 | component test | | |\n", ""),
     ] {
         cases.fault(&format!("a table that takes the full form with {name}"), &[id], move |f| full(f, from, to));
@@ -87,7 +88,7 @@ fn stays_full(cases: &mut Cases) {
         write_register(f)
     };
     for (name, id, from, to) in [
-        ("another number where no value can be read", "ROP-V3", "Same pose, 40 kg", "Same pose, 60 kg"),
+        ("another number where no value can be read", "ROP-V3", "Same pose, 40", "Same pose, 60"),
         ("another expected value under the header Case", "ROP-V1", "| 14 | 5% |", "| 15 | 5% |"),
         ("an expected value that can't be read any more", "ROP-V1", "| 14 | 5% |", "| about 14 | 5% |"),
     ] {
@@ -97,7 +98,7 @@ fn stays_full(cases: &mut Cases) {
             agree(f, id)
         });
     }
-    cases.honest("a full table whose value can be read now", move |f| change(f, "| Same pose, 40 kg | 5% | |", "| 40 | 5% | kg |"));
+    cases.honest("a full table whose value can be read now", move |f| change(f, "| Same pose, 40 |", "| 40 |"));
     cases.fault("a full table under the header Case, and one of its rows taken out by hand", &["ROP-V2", SIMULATION, ROPES], |f| {
         on_main(f, ROPES, FULL)?;
         let text = f.read(SIMULATION)?;
@@ -105,6 +106,46 @@ fn stays_full(cases: &mut Cases) {
         f.write(SIMULATION, &text.replace(&format!("[[check]]{row}"), ""))?;
         agree(f, "ROP-V2")
     });
+}
+
+/// A row whose quantity only got other words is still the same, also where its check has a second one.
+fn other_words(cases: &mut Cases) {
+    const TWO: &str = "\
+| ROP-V6 | sag by day | 14 | 5% | mm | Lab book, page 45 | component test | | |
+| ROP-V6 | sag by night | 16 | 5% | mm | Lab book, page 45 | component test | | |
+";
+    const DAY: [&str; 2] = ["sag by day", "sag in daylight"];
+    const NIGHT: [&str; 2] = ["sag by night", "sag in the dark"];
+    let step = |f: &Folder, changes: &[[&str; 2]]| {
+        f.write(ROPES, &format!("{FULL}{TWO}"))?;
+        write_register(f)?;
+        edit_row(f, SIMULATION, DAY[0], "state", "state = \"passing\"")?;
+        f.becomes_main()?;
+        changes.iter().try_for_each(|[from, to]| f.swap(ROPES, from, to))?;
+        write_register(f)
+    };
+    for (name, changes) in [("that passes", &[DAY][..]), ("that is a target", &[NIGHT][..]), ("and the other", &[DAY, NIGHT][..])] {
+        cases.honest(&format!("one of two rows of a check in a full table {name}, in other words, and both keep their state"), move |f| {
+            step(f, changes)?;
+            has_state(f, "| 14 | 5% |", "passing")?;
+            has_state(f, "| 16 | 5% |", "target")
+        });
+    }
+    cases.fault("one of two rows of a check in a full table gone, and the other in other words", &["ROP-V6"], move |f| {
+        step(f, &[DAY])?;
+        let night = TWO.lines().last().ok_or("no second row")?;
+        f.swap(ROPES, &format!("{night}\n"), "")?;
+        write_register(f)
+    });
+}
+
+/// Whether the row that this line of the table makes is in this state.
+fn has_state(f: &Folder, cells: &str, state: &str) -> Planted {
+    let page = f.read(ROPES)?;
+    let quantity = page.lines().rfind(|line| line.contains(cells)).and_then(|line| line.split(" | ").nth(1)).ok_or("no such line")?;
+    let register = f.read(SIMULATION)?;
+    let row = register.split("[[check]]").find(|row| row.contains(quantity)).ok_or_else(|| format!("no row for {quantity}"))?;
+    if row.contains(&format!("{state:?}")) { Ok(()) } else { Err(format!("{quantity} is no {state} any more")) }
 }
 
 /// Two checks that share a row get one each, as the full form asks. No number changes, but a tolerance reads differently.
@@ -273,9 +314,9 @@ fn other_columns(cases: &mut Cases) {
     const TEXT: &str = "\
 # Places
 
-| Check | What must hold | Source of the pass value | Where it runs | Runs on | Lamps | Computed | Result | Status | Error |
-|---|---|---|---|---|---|---|---|---|---|
-| PLA-01 | The gate shuts. | Lab book, page 3 | Bench 4 | System 5 | 6 | 7.1 mm | 7.2 mm | Passed 8 times | 9% |
+| Check | What must hold | Source of the pass value | Document | Where | Where it runs | Runs on | Lamps | Computed | Result | Status | Error |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| PLA-01 | The gate shuts. | Lab book, page 3 | Part 11 | Yard 2 | Bench 4 | System 5 | 6 | 7.1 mm | 7.2 mm | Passed 8 times | 9% |
 ";
     let change = |f: &Folder, from: &str, to: &str| {
         on_main(f, PLACES, TEXT)?;
@@ -284,6 +325,8 @@ fn other_columns(cases: &mut Cases) {
     };
     for (column, from, to) in [
         ("Source of the pass value", "page 3", "page 13"),
+        ("Document", "Part 11", "Part 21"),
+        ("Where", "Yard 2", "Yard 12"),
         ("Where it runs", "Bench 4", "Bench 14"),
         ("Runs on", "System 5", "System 15"),
         ("Computed", "7.1 mm", "17.1 mm"),

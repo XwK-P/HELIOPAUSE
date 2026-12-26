@@ -9,6 +9,7 @@ pub fn add(cases: &mut Cases) {
     tables(cases);
     forms(cases);
     beside_ids(cases);
+    in_code(cases);
     defined_twice(cases);
     changed_only_there(cases);
     numbers_changed(cases);
@@ -189,6 +190,23 @@ fn beside_ids(cases: &mut Cases) {
         write_register(f)
     });
     cases.honest("a table of checks with names only", |f| f.write(GARDEN, &(garden("Check", "The north gate") + "| The hedge | It is cut. |\n")));
+}
+
+/// An example in a block of code defines nothing.
+fn in_code(cases: &mut Cases) {
+    let block = |open: &str, text: &str, close: &str| format!("{open}\n{text}{close}\n");
+    for (open, close) in [("```", "```"), ("```markdown", "```"), ("~~~", "~~~")] {
+        cases.honest(&format!("a table of checks in a block of code after {open}"), move |f| f.write(GARDEN, &block(open, &garden("ID", "GAR-01"), close)));
+    }
+    cases.honest("a check of another document, repeated in a block of code", move |f| f.write(GARDEN, &block("```", &garden("ID", "LAB-05"), "```")));
+    for (name, code) in [("", block("```", "swing\n", "```")), (" that holds the other fence", block("~~~", "```\n", "~~~"))] {
+        let text = code + "\n" + &garden("ID", "GAR-01");
+        cases.fault(&format!("a table of checks below a block of code{name}, not registered"), &["GAR-01"], move |f| f.write(GARDEN, &text));
+    }
+    cases.fault("a table of checks put into a block of code, and the register written", &["SPR-V"], move |f| {
+        f.write(SPRINGS, &block("```", &f.read(SPRINGS)?, "```"))?;
+        write_register(f)
+    });
 }
 
 /// The same edit, first without and then with the register brought in line.

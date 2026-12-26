@@ -2,6 +2,8 @@
 
 use conformance_rules::lab::{CHECKS, LOOSENED, PENDULUM, ROWS, SIMULATION, SPRINGS, agree, edit_row, row, write_register};
 use conformance_rules::{Cases, Folder, Planted};
+use std::path::Path;
+use std::{env, fs};
 
 pub fn add(cases: &mut Cases) {
     tolerance_column(cases);
@@ -11,6 +13,34 @@ pub fn add(cases: &mut Cases) {
     several_behind(cases);
     half_followed(cases);
     generated_miss(cases);
+    example(cases);
+}
+
+/// The example that the page about the register gives, read from that page. Its check is read from ours too.
+fn example(cases: &mut Cases) {
+    const COPY: &str = "conformance/register/images/checks.toml";
+    let ours = |path: &str| {
+        let here = env::var("CARGO_MANIFEST_DIR").map_err(|e| format!("CARGO_MANIFEST_DIR: {e}"))?;
+        fs::read_to_string(Path::new(&here).join("../..").join(path)).map_err(|e| format!("{path}: {e}"))
+    };
+    let copied = move |f: &Folder| -> Planted {
+        let page = ours("conformance/register/README.md")?;
+        let (_, section) = page.split_once("\n## A row\n").ok_or("no section about a row")?;
+        let row = section.split("```").nth(1).and_then(|code| code.strip_prefix("toml\n")).ok_or("no example")?;
+        let id = row.split('"').nth(1).ok_or("no id in the example")?;
+        let page = ours("docs/tech/07-testing-and-build.md")?;
+        let check = page.lines().find(|line| line.starts_with(&format!("| {id} |"))).ok_or_else(|| format!("no check {id}"))?;
+        f.add(CHECKS, &format!("\n## Images\n\n| Id | Check |\n|---|---|\n{check}\n"))?;
+        f.write(COPY, row)?;
+        write_register(f)
+    };
+    cases.honest("the example of a row as the page has it", copied);
+    cases.fault("the example of a row without its note", &["TST-09", COPY], move |f| {
+        copied(f)?;
+        let row = f.read(COPY)?;
+        let note = row.lines().find(|line| line.starts_with("note ")).ok_or("no note in the example")?;
+        f.swap(COPY, note, "")
+    });
 }
 
 /// The words of these checks have a column for the tolerance, which none of their other numbers can stand in for.

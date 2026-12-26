@@ -1,6 +1,6 @@
 //! Which of two lists belong together: rows of a table before and after a change, and rows of the register.
 
-use conformance_register::Row;
+use conformance_register::{Row, Venue};
 
 use super::steps::sizes;
 
@@ -36,8 +36,9 @@ pub fn shared(a: &str, b: &str) -> usize {
 }
 
 /// How much two rows of a check look like one whose quantity was put into other words: 0 if anything else about what they
-/// measure differs.
+/// measure differs. A test may take the place of a design script at the same time.
 pub fn reworded(old: &Row, new: &Row) -> usize {
-    let put = Row { quantity: old.quantity.clone(), state: old.state, error: old.error, note: old.note.clone(), ..new.clone() };
+    let venue = if old.venue == Venue::DesignScript { old.venue } else { new.venue };
+    let put = Row { quantity: old.quantity.clone(), venue, state: old.state, error: old.error, note: old.note.clone(), ..new.clone() };
     if put == *old && sizes(&old.quantity) == sizes(&new.quantity) { 1 + shared(&old.quantity, &new.quantity) } else { 0 }
 }

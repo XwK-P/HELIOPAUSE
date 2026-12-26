@@ -307,6 +307,12 @@ pub mod tests {
         ] {
             assert_eq!(back(&old, &two(first, second)).len(), steps, "{first}, {second}");
         }
+        let script = |mut snapshot: Snapshot| {
+            snapshot.rows.values_mut().for_each(|p| p.row.venue = Venue::DesignScript);
+            snapshot
+        };
+        assert!(back(&script(two("speed on one core, band", "height")), &two("speed on one processor core, band", "height")).is_empty());
+        assert_eq!(back(&old, &script(two("speed on one processor core, band", "height"))).len(), 2);
         let mut fewer = two("height", "speed on one processor core");
         fewer.rows.retain(|(_, quantity), _| quantity != "height");
         assert_eq!(back(&old, &fewer)[0].1, "\"height\": the row was removed");
