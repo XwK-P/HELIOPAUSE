@@ -2,16 +2,19 @@
 
 The Sun decides when it is safe to leave a shelter, how long a parked satellite stays up, and where the Solar System ends. This document defines the Sun's activity, the solar wind, planetary magnetic fields, radiation from every source, shielding, the dose delivered to crew and electronics, and the outer boundary that gives the game its name.
 
-The design rests on four decisions.
+The design rests on five decisions.
 
-1. **One solar event drives everything.** An eruption has a place on the Sun, a speed, a direction and a spectrum. The particle storm, the shock, the geomagnetic storm, the satellite drag and the radio blackout all follow from that one event, at every planet, in the right order.
-2. **Dose is computed from sources and shielding, never assigned per zone.** Shield tables come from particle-transport codes run offline. In play the work is table lookup.
-3. **Measured doses set the scale.** Spacecraft disagree by about ±40% on cosmic-ray dose in similar places. We state that spread and aim for its middle.
-4. **The heliopause is a moving surface, and the game never announces it.** The player finds it in their own instruments, at a different distance in every campaign.
+| Decision | Reason |
+|---|---|
+| One solar eruption drives everything that follows from it | An eruption has a place on the Sun, a speed, a direction and a spectrum. The particle storm, the shock, the magnetic storm at Earth, the extra satellite drag and the radio blackout all come from that one event, at every planet, in the right order. |
+| The 11-year solar cycle follows the historical record, and individual storms never do | Players can plan around solar maximum as the real agencies did, but nobody can look up the date of a storm. |
+| Radiation dose is computed from sources and shielding, never assigned per zone | Moving water around a shelter or turning a full tank toward the Sun then works as it does in reality. The heavy particle-transport calculations are done offline, and in play the work is table lookup. |
+| Measured doses set the scale | Spacecraft disagree by about ±40% on cosmic-ray dose in similar places. We state that spread and aim for its middle. |
+| The heliopause is a moving surface, and the game never announces it | The player finds it in their own instruments, at a different distance in every campaign. |
 
 ## 1. What it covers and what the player notices
 
-Owned here: solar activity indices, flares, coronal mass ejections, solar wind, magnetic fields, trapped belts, cosmic rays, shielding, and dose and dose rate at each crew member and electronics group. Neighbors: [document 04](04-aerodynamics-atmospheres-entry.md) turns the indices into atmospheric density, [05](05-attitude-guidance-navigation-communication.md) owns radio links and sensor errors, [06](06-thermal-and-power.md) owns solar arrays, [07](07-life-support-and-crew.md) owns crew limits and the body's response, and [10](10-failures-and-reliability.md) decides whether a part fails.
+Owned here: solar activity indices, flares, coronal mass ejections, solar wind, magnetic fields, trapped belts, cosmic rays, shielding, and dose and dose rate at each crew member and electronics group. Neighbors: [document 02](02-propulsion.md) supplies the power of nuclear engines, [03](03-structures-and-mass.md) the shield map around each dose point, [document 04](04-aerodynamics-atmospheres-entry.md) turns the indices into atmospheric density, [05](05-attitude-guidance-navigation-communication.md) owns radio links and sensor errors, [06](06-thermal-and-power.md) owns solar arrays, [07](07-life-support-and-crew.md) owns crew limits and the body's response, [10](10-failures-and-reliability.md) decides whether a part fails, [14](14-world-knowledge.md) holds what the agency believes about belts and the heliosphere, and [15](15-prediction-and-explanation.md) keeps the event log.
 
 | The player notices | Because of |
 |---|---|
@@ -27,17 +30,19 @@ Owned here: solar activity indices, flares, coronal mass ejections, solar wind, 
 
 | Effect | Level | Evidence | Error it leaves |
 |---|---|---|---|
-| Solar cycle and daily indices | F1 | Tuned to 1957–2025 records | Yearly F10.7 from sunspots: 4.7% rms |
-| Flares, ejections, particle events | F1, random events | Tuned to NOAA event counts | Counts per cycle within 40%; one event can't be compared with a real one |
+| Solar cycle and daily indices | F1 | Recorded sunspot number, then a Tuned generator | Yearly F10.7 from sunspots: 4.7% rms with the shipped coefficients, 6.9% when fitted on 1958–1990 and tested on later years |
+| Flares, ejections, particle events | F1, generated from the campaign seed | Tuned to NOAA event counts | Counts per cycle within 40%; one event can't be compared with a real one |
 | Ejection travel | F1, closed form | Established | About half a day in arrival time; extreme events come out too slow |
 | Solar wind and field | F1, analytic with streams | Established plus Tuned | Hourly values are plausible, not predictive |
 | Geomagnetic indices | F2, driven by the wind | Established formulas, Tuned drivers | Severe-storm days 37% too many |
 | Earth's belts | F1 table from AP8/AE8 | Established | Factor 2 in the source models. The compact form adds up to 50% in low orbit, and a factor of 2 for thin shields under a quiet Sun. |
-| Cosmic rays | F1 table | Measured scale | ±30% |
+| Cosmic rays | F1 table | Measured scale | ±30% in dose equivalent, up to 42% in absorbed dose (SWX-V15) |
+| Cutoff rigidity from one dipole | F1 | Established | Up to 25% at five stations (SWX-V8) |
 | Solar-proton shielding | F1 table from F3 transport | Established | 6% against SHIELDOSE-2 |
 | Jupiter's belts | F1 table | Tuned to Europa Clipper design points | Factor 2 |
 | Saturn, Uranus and Neptune belts | F1 | Tuned placeholder | Factor 5 or worse |
-| Heliosphere shape and breathing | F1 | Tuned to Voyager and one 2026 model | 3% at the Voyager crossings, unknown elsewhere |
+| Heliosphere shape and breathing | F1 | Tuned to Voyager and one 2026 model | 3% at the Voyager crossings. The tail is **Speculative**: 310 au, between 170 and 516 |
+| Radio flicker near the Sun | F1 | Tuned | Factor 2 (unconfirmed) |
 | Magnetic radiation shield | F0 | **Speculative** | Unknown |
 
 We leave out ring-current and substorm detail, neutron dose to aircraft, the ionosphere other than flare absorption, the east–west asymmetry of trapped protons, the short burst of slow protons at a shock's arrival, and single ejections beyond 10 au, where they have merged. None of these changes a player's decision.
@@ -52,19 +57,21 @@ We leave out ring-current and substorm detail, neutron dose to aircraft, the ion
 
 **Solar coordinates.** The Sun's axis is tilted 7.25° to the ecliptic, with its ascending node at ecliptic longitude 75.77°, and it turns once in 25.38 days (unconfirmed). Heliographic latitude and longitude use that axis. Longitude is measured in inertial space, positive eastward.
 
-**Random numbers.** Events are drawn in blocks of one solar rotation as seen from Earth (27.2753 days). Block $k$ uses keys (campaign seed, "SWX", process, $k$, index), so any object can generate any block in any order. Correlated noise $y_\tau$ with time constant $\tau$ is a moving average over keyed standard normal draws $e$, one per interval $\delta$:
+**Chance.** Everything random in this document is environment in the sense of the foundations: it is fixed by the campaign seed as a function of place and time, and nothing is drawn during a flight. Events are generated in blocks of one solar rotation as seen from Earth (27.2753 days). Block $k$ uses keys (campaign seed, "SWX", process, $k$, index), so any object can generate any block in any order. A rehearsal copy has another seed and therefore other storms. Correlated noise $y_\tau$ with time constant $\tau$ is a moving average over keyed standard normal draws $e$, one per interval $\delta$:
 
 $$y_\tau(i)=\sqrt{1-a^2}\sum_{j=0}^{5\tau/\delta}a^{j}\,e(i-j),\qquad a=e^{-\delta/\tau}$$
 
-$i$ counts intervals from J2000. $\delta$ is one hour when $\tau$ is under two days and one day otherwise. This needs no stored state. $N(0,1)$ below means a standard normal draw. A Poisson process never draws "did it happen this step". Each hazard has a unit-exponential threshold drawn once, and the event occurs when the accumulated expected count reaches it, which gives the same answer at any warp.
+$i$ counts intervals from J2000, and a value holds for its whole interval. $\delta$ is one hour when $\tau$ is under two days and one day otherwise. This needs no stored state. $N(0,1)$ below means a standard normal draw from such a key.
+
+Rare effects on hardware (upsets, latch-up, discharges) are never drawn per step. This document supplies a rate, and document 10 adds it up as an exposure against a hidden limit (FLR-M1 there), which gives the same answer at any warp.
 
 ### SWX-M1 Solar cycle and indices
 
-F1. Tuned. Sunspot number $S$ (version 2 scale) follows Hathaway's cycle curve [13], $m$ months after the cycle starts:
+F1. The smoothed sunspot number $S$ (version 2 scale) is the recorded 13-month mean from the campaign's start on 1 January 1951 until the record ends ([10] from 1957; the international series before that was not opened, unconfirmed). After that it is generated with Hathaway's cycle curve [13], $m$ months after a cycle starts:
 
 $$S(m)=\frac{a\,m^3}{e^{(m/b)^2}-0.71},\qquad b=27.12+\frac{27.50}{(1000a)^{1/4}},\qquad a=\frac{A}{0.5038\,b^3}$$
 
-$A$ is the peak. Solve for $a$ and $b$ with 12 fixed-point passes from $b=50$. $A$ is normal with mean 179 and spread 57, cut to 80–300. Starts are $11.0\pm1.2$ years apart (all four unconfirmed). Overlapping cycles add. A peak of 180 comes 4.3 years after the start and a peak of 110 after 4.7 years.
+$A$ is the peak. Solve for $a$ and $b$ with 12 fixed-point passes from $b=50$. $A$ is normal with mean 179 and spread 57, cut to 80–300 (constants of the curve and of $A$ unconfirmed). Starts are $10.9\pm1.2$ years apart [13]. Overlapping cycles add. A peak of 180 comes 4.3 years after the start and a peak of 110 after 4.7 years. The cycle in progress when the record ends keeps its recorded start, and its $A$ is fitted to its recorded months, or drawn if there are fewer than 24.
 
 Two noise terms are added. Monthly activity is $S_m=S(1+0.13\,y_{40\,d})$. The 27-day rotation of active regions is $z(t)$. It is the real part of the same sum with complex draws (two independent normals), $a=e^{-1/25+2\pi i/27.2753}$ and $|a|$ in the square root, evaluated daily. Then
 
@@ -72,7 +79,7 @@ $$F_{81}=62.5+0.66\,S_m,\qquad F_{10.7}=F_{81}+0.26\,(F_{81}-62.5)\,z$$
 
 in solar flux units (10⁻²² W m⁻² Hz⁻¹), adjusted to 1 au, with a floor of 64. The coefficients were fitted to the daily record [10]. A planet at longitude $\Delta\varphi$ ahead of Earth sees the same active regions later, so multiply the complex sum by $e^{-i\Delta\varphi}$ before taking the real part.
 
-**Replay mode** reads the recorded F10.7, Ap and sunspot numbers from 1957 [10] and a table of historic events instead of the generator. After the record ends the generator continues with the current cycle's $A$.
+Daily indices and individual flares, ejections and particle events are always generated from the campaign seed, at rates that follow $S$. The recorded daily values and the dates of historic storms are used only for validation and in standalone scenarios, where a table of events replaces the generator.
 
 ### SWX-M2 Flares
 
@@ -82,7 +89,7 @@ $$N(\ge F)=2000\left(\frac{F}{10^{-5}}\right)^{-1.02}e^{-(F-10^{-5})/10^{-3}}$$
 
 M1 is 10⁻⁵ and X1 is 10⁻⁴. The rate of M1 and larger is $0.0063\,S$ per day, or 1.1 per day at $S=180$. Flares come from active regions. Regions appear as a Poisson process at one quarter of the flare rate, each yields a geometric number of flares (mean 4) over 14 days, and each has a fixed solar latitude $\pm(28-20\,m/132\pm6)$ degrees and a rotating longitude. X-rays rise in 10 minutes and decay with time constant $10(F/10^{-5})^{0.3}$ minutes (Tuned).
 
-On the sunlit side of Earth, signals below $f=10\log_{10}F+65$ MHz are absorbed [23] (unconfirmed), which is 15, 25 and 35 MHz for M1, X1 and X10. Document 05 applies this.
+ENV carries the X-ray flux of the flare in progress at the vehicle: the 1 au value times $r^{-2}$, and zero where the region is behind the Sun's edge as seen from there. On the sunlit side of Earth, signals below $f=10\log_{10}F+65$ MHz are absorbed [23] (unconfirmed), which is 15, 25 and 35 MHz for M1, X1 and X10. Document 05 applies this.
 
 ### SWX-M3 Coronal mass ejections
 
@@ -92,7 +99,7 @@ Travel follows the drag-based model [14]. With $w$ the wind speed (km/s), $\gamm
 
 $$r(t)=r_0+wt+\frac{s}{\gamma}\ln\!\left[1+s\gamma(v_0-w)t\right],\qquad v(t)=w+\frac{v_0-w}{1+s\gamma(v_0-w)t}$$
 
-The time from launch to $r_0$ is that distance over $v_0$. Default $\gamma$ is $0.2\times10^{-7}e^{0.4N(0,1)}$. If another ejection crossed the same direction in the previous 72 hours, use $w=600$ km/s and half that $\gamma$. Arrival time takes 25 Newton steps, always all 25.
+The time from launch to $r_0$ is 19 solar radii over $v_0$. Default $\gamma$ is $0.2\times10^{-7}e^{0.4N(0,1)}$. If another ejection crossed the same direction in the previous 72 hours, use $w=600$ km/s and half that $\gamma$. Arrival time takes 25 Newton steps, always all 25.
 
 | Launch speed, km/s | Hours to Earth (wind 420 km/s) | Arrival speed, km/s | Days to 1.52 au | Days to 5.2 au |
 |---|---|---|---|---|
@@ -116,15 +123,21 @@ Mean dynamic pressure at 1 au is almost independent of latitude and stream speed
 
 $$P_1(t)=1.3+0.009\,S(t-1.5\,\mathrm{yr})\ \mathrm{nPa},\qquad n=\frac{P_1}{1.16\,m_pV^2}\,r^{-2}\,(1+1.45C)\,e^{0.35y_{30h}-0.06}$$
 
-$n$ is proton density, $m_p$ proton mass, $V$ wind speed and $r$ distance in au. The factor 1.16 is helium. $P_1$ was Tuned against remembered yearly averages (unconfirmed) and gives 3.1 nPa for 1991 and 1.4 nPa for 2009. At 2.0 nPa and 430 km/s, $n$ is 5.6 cm⁻³ at 1 au.
+$n$ is proton density, $m_p$ proton mass, $V$ wind speed and $r$ distance in au. The factor 1.16 is helium. $P_1$ was Tuned against yearly averages that were not rechecked (unconfirmed) and gives 3.1 nPa for 1991 and 1.4 nPa for 2009. At 2.0 nPa and 430 km/s, $n$ is 5.6 cm⁻³ at 1 au.
 
-Close to the Sun, multiply $V$ by $\sqrt{1-e^{-(r-4.5)/15.2}}$ with $r$ in solar radii (unconfirmed), and divide $n$ by the same factor. Valid above 10 solar radii, and held at the 10-radius value below. Far out, picked-up interstellar gas slows the wind by $1-0.16\,(r/80\,\mathrm{au})$. Temperature is $10^5(V/400)^2r^{-0.7}$ K with a floor of 12,000 K (Tuned).
+Close to the Sun, multiply $V$ by $\sqrt{1-e^{-(r-4.5)/15.2}}$ with $r$ in solar radii (unconfirmed), and divide $n$ by the same factor. Valid above 10 solar radii, and held at the 10-radius value below. Far out, picked-up interstellar gas slows the wind by the factor $1-0.16\min(r/80\,\mathrm{au},\,1.2)$, and $n$ is divided by it. Temperature is $10^5(V/400)^2r^{-0.7}$ K with a floor of 12,000 K (Tuned).
 
 The field is Parker's spiral. With $\Omega=2.865\times10^{-6}$ rad/s, heliographic latitude $\lambda$ and $R_\odot$ the solar radius:
 
 $$B_r=\frac{B_1}{r^2},\qquad B_\phi=B_r\,\frac{\Omega\,(r-10R_\odot)\cos\lambda}{V},\qquad B_1=\frac{3.8+0.012S}{1.38}(1+1.1C)\,e^{0.28y_{20h}}\ \mathrm{nT}$$
 
 The spiral angle is 45.6° at 1 au, 57.7° at Mars and 79.7° at Jupiter for 400 km/s. The north–south component is $0.78\,y_{7h}$ times the total, clipped to ±1. The sign of $B_1$ flips across the current sheet, a plane tilted by $5°+65°S/A$ that rotates with the Sun.
+
+**Radio passing near the Sun.** A signal whose straight path passes the Sun's center at $q$ solar radii flickers in strength. The scintillation index $m$, the rms change of received power over its mean, is
+
+$$m=\min\left[1,\ \left(\frac{f}{8.4\ \mathrm{GHz}}\right)^{-1.4}\left(\frac{q}{3.7}\right)^{-1.55}\left(0.6+0.4\,\frac{S}{90}\right)\right]$$
+
+for carrier frequency $f$ (Tuned to deep-space tracking experience that was not rechecked, unconfirmed). At $S=90$ and 8.4 GHz it is 0.89, 0.30, 0.16 and 0.07 at 4, 8, 12 and 20 radii. At 2.3 GHz it stays near 1 out to 12 radii, and at 32 GHz it is 0.14 at 4 radii. Use $m=1$ below 2 radii. ENV answers for the path and frequency that document 05 asks about, and 05 turns $m$ into link loss.
 
 ### SWX-M5 Solar particle events
 
@@ -152,7 +165,7 @@ Its value for the whole event divided by $h_p$ is the effective duration $t_{eff
 
 ### SWX-M6 Geomagnetic activity
 
-F2 at one-hour steps. Drives document 04's density, belt changes and charging. With $V$ in km/s, transverse field $B_T=\sqrt{B_y^2+B_z^2}$ in nT and $n$ in cm⁻³, the solar-wind coupling $f$ and its Kp fit are those of Newell and others (from memory, unconfirmed):
+F2 at one-hour steps. Drives document 04's density, belt changes and charging. With $V$ in km/s, transverse field $B_T=\sqrt{B_y^2+B_z^2}$ in nT and $n$ in cm⁻³, the solar-wind coupling $f$ and its Kp fit are those of Newell and others (no source opened, unconfirmed):
 
 $$f=V^{4/3}B_T^{2/3}\left(\frac{1-B_z/B_T}{2}\right)^{4/3},\qquad f'=\frac{f}{1+f/88{,}000}$$
 
@@ -166,7 +179,7 @@ $$\frac{dD^*}{dt}=-4.4\max(E-0.49,0)-\frac{D^*}{\tau},\qquad \tau=2.40\,e^{9.74/
 
 Solve it exactly over each hour. Twelve hours at 700 km/s and −30 nT give −290 nT.
 
-Document 04 reads daily F10.7, its 81-day mean and the 3-hour ap history. For the February 2022 satellite loss the record gives ap of 7, 32, 48, 56, 27, 15, 15, 12 on 3 February and 27, 27, 22, 22, 27, 56, 48, 27 on 4 February, with observed F10.7 near 127 [10]. It was a minor storm. The density response is 04's test.
+Document 04 reads, at Earth only, the daily F10.7, its 81-day mean and the Kp of the 3-hour interval that ended 6 hours earlier. The record of the February 2022 satellite loss (3-hour ap up to 56, F10.7 near 127 [10]) is the input of SWX-V23, whose density response is 04's test.
 
 ### SWX-M7 Planetary magnetic fields
 
@@ -190,11 +203,20 @@ Earth's boundary toward the Sun lies at $[10.22+1.29\tanh(0.184(B_z+8.14))]\,P^{
 
 ### SWX-M8 Earth's trapped belts
 
-F1 from an F3 table. NASA's AP8 and AE8 fluxes were run offline through the SHIELDOSE-2 electron and proton kernels [11]. They are the only complete set we found that is free to use. AE9/AP9 should replace them if licensing allows (SWX-Q4). The table gives tissue dose at the center of an aluminum sphere in Gy/day. For silicon, multiply protons by 0.76 and electrons by 0.78, except the electron columns at 5 and 10 g/cm², which are X-rays and need 2 (within 40%).
+F1 from an F3 table. NASA's AP8 and AE8 fluxes were run offline through the SHIELDOSE-2 electron and proton kernels [11]. The table gives tissue dose at the center of an aluminum sphere in Gy/day. For silicon, multiply protons by 0.76 and electrons by 0.78, except the electron columns at 5 and 10 g/cm², which are X-rays and need 2 (within 40%).
+
+| Data | Terms as we read them | Plan |
+|---|---|---|
+| AP8 and AE8 flux models, NASA | Works of the United States government, distributed with an open library [11] (terms unconfirmed) | Ship dose tables derived from them |
+| SHIELDOSE-2, NIST | The same (unconfirmed) | Offline only. Ship its results |
+| IGRF-14 coefficients | Published for open use (unconfirmed) | Ship |
+| AE9/AP9 (IRENE), U.S. Air Force | The Windows release is approved for public release with unlimited distribution. The source must be requested and may not be redistributed [31] | Do not ship. It may check our tables offline if legal review allows derived numbers |
+
+If legal review rejects the first row, the fallback is the compact form below with its coefficients refitted to dose-against-depth curves printed in open literature, which would be good to a factor of 2 to 3.
 
 $$\dot D(L,b,x)=\dot D_0(L,x)\;b^{-m}\left(\frac{b_c-b}{b_c-1}\right)^{\!n},\qquad b=\frac{B\,L^3}{31{,}170\ \mathrm{nT}}$$
 
-$b$ is local field strength over its value at the shell's equator, at least 1. Dose is zero for $b\ge b_c$ or outside the table. Interpolate $\ln\dot D_0$ and $\ln b_c$ linearly in $L$, and $\ln\dot D_0$ linearly in $\ln x$. Use the 1970 field here because the source models were built on it, and shift longitude by the drift since then (0.3° west per year, unconfirmed).
+$b$ is local field strength over its value at the shell's equator, at least 1. Dose is zero for $b\ge b_c$ and for $L$ outside the rows. Interpolate $\ln\dot D_0$ and $\ln b_c$ linearly in $L$, and $\ln\dot D_0$ linearly in $\ln x$. Below 0.2 g/cm² hold the 0.2 value. Above 10 g/cm² continue the slope between 5 and 10. Use the 1970 field here because the source models were built on it, and shift longitude by the drift since then (0.3° west per year, unconfirmed).
 
 **Protons, active Sun.**
 
@@ -243,9 +265,9 @@ $b$ is local field strength over its value at the shell's equator, at least 1. D
 
 **Electrons, quiet Sun.** Multiply by 1.0 up to $L=1.7$, then 0.76, 0.27, 0.25, 0.31, 0.47, 0.84 and 1.0 at $L$ = 2, 2.5, 3, 3.5, 4, 4.5 and 5 up. Between quiet and active, mix the two doses with active weight $\mathrm{clip}((S-20)/80,\,0,\,1)$. In a 400 km station orbit the full models give 1.6 times more proton dose behind 10 g/cm² under a quiet Sun, because the thinner upper atmosphere removes fewer protons.
 
-**Storms.** For $L>2.5$, multiply electrons by $e^{X}$. $X$ relaxes with a 2-day time constant toward $(V-450)/100$, clipped to ±2.3, and drops by 1 when Dst first passes −80 nT (Tuned).
+**Storms.** For $L>2.5$, multiply electrons by $e^{X}$. $X$ is the mean of $(V-450)/100$, clipped to ±2.3, over the previous 10 days with weights $e^{-\Delta t/2\,\mathrm{d}}$, minus $e^{-\Delta t/2\,\mathrm{d}}$ for each time in that window that Dst first passed −80 nT (Tuned). It is a function of the wind history and needs no stored state.
 
-**Use.** The compact tables serve above 1 g/cm². Behind less than that in low orbit they read up to ten times too high, because the fall-off differs with energy. The shipped data is therefore the full grid of 24 values of $L$, 12 of $b$, 10 depths, 2 species, 2 solar phases and 2 materials (23,040 numbers), made by the same offline tool. The compact form is for this document and for tests of the full one.
+**Use.** The compact tables serve above 1 g/cm². Behind less than that in low orbit they read up to ten times too high, because the fall-off differs with energy. The shipped data is therefore the full grid of 24 values of $L$, 12 of $b$, 10 depths, 2 species, 2 solar phases and 2 materials (23,040 numbers), made by the same offline tool. The compact form is for this document, for tests of the full one, and for the fallback above.
 
 ### SWX-M9 Galactic cosmic rays
 
@@ -257,12 +279,14 @@ in particles/(m² s sr GeV/nucleon), with $\Phi=\phi Z/A$ and $m=0.938$ GeV. The
 
 Integrating this offline with ionization losses gives the unshielded rates in water.
 
-| $\phi$, MV | 0 (interstellar) | 250 | 400 | 550 | 650 | 800 | 1,000 | 1,300 |
-|---|---|---|---|---|---|---|---|---|
-| $D_0$, mGy/day | 2.43 | 0.689 | 0.468 | 0.344 | 0.288 | 0.227 | 0.173 | 0.123 |
-| $H_0$, mSv/day | 13.5 | 4.40 | 3.08 | 2.30 | 1.95 | 1.55 | 1.20 | 0.86 |
+| $\phi$, MV | 0 (interstellar) | 18 | 50 | 100 | 250 | 400 | 550 | 650 | 800 | 1,000 | 1,300 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| $D_0$, mGy/day | 2.72 | 2.04 | 1.57 | 1.19 | 0.689 | 0.468 | 0.344 | 0.288 | 0.227 | 0.173 | 0.123 |
+| $H_0$, mSv/day | 14.7 | 11.7 | 9.3 | 7.2 | 4.40 | 3.08 | 2.30 | 1.95 | 1.55 | 1.20 | 0.86 |
 
-Protons give 37% of the dose at 400 MV but 6% of the dose equivalent. The iron group gives 11% and 33%. That is why heavy nuclei dominate the risk and why shielding is judged by how well it breaks them up.
+Interpolate the logarithm linearly in $\phi$ and hold the last column above 1,300 MV. The integral starts at 3 MeV per nucleon, which matters only below 100 MV.
+
+Protons give 37% of the dose at 400 MV but 6% of the dose equivalent. The iron group gives 11% and 33%.
 
 **Behind shielding**, rates at a point in a cabin are
 
@@ -277,9 +301,9 @@ $k$ collects the visible part of the sky (0.5 on a surface, $\tfrac12[1+\sqrt{1-
 | $r_H$, aluminum, soil, air | 1 | 0.81 | 0.70 | 0.62 | 0.55 | 0.54 | 0.54 | 0.49 | 0.29 | 0.030 | 0.0009 |
 | $r_H$, polyethylene, water | 1 | 0.75 | 0.61 | 0.51 | 0.45 | 0.44 | 0.42 | 0.32 | 0.14 | 0.010 | 0.0003 |
 
-Values to 20 g/cm² are from a published transport study [3]. Beyond that they are Tuned to two facts: transport codes find that aluminum stops helping somewhere between 20 and 40 g/cm² and polyethylene flattens after about 20 [9], and Earth's atmosphere of 1,034 g/cm² leaves about 0.38 mSv/year of cosmic rays at sea level (0.3 to 0.4, unconfirmed). Interpolate $\ln r$ linearly in $x$ and continue the last slope beyond 1,000.
+Values to 20 g/cm² are those of a published transport study, which gives them for absorbed dose and for effective dose equivalent [3]. We use them for point values as well. Beyond that they are Tuned to two facts: transport codes find that aluminum stops helping somewhere between 20 and 40 g/cm² and polyethylene flattens after about 20 [9], and Earth's atmosphere of 1,034 g/cm² leaves about 0.38 mSv/year of cosmic rays at sea level (0.3 to 0.4, unconfirmed). Interpolate $\ln r$ linearly in $x$ and continue the last slope beyond 1,000.
 
-**Why thick aluminum disappoints.** Incoming nuclei have hundreds of MeV per nucleon and range past any practical hull. A shield can only shatter them, and each collision in aluminum also releases protons and neutrons. Going from 20 to 50 g/cm² of aluminum, 300 kg more per square meter, lowers dose equivalent at solar minimum only from 727 to 714 mSv/year. Hydrogen-rich material does better (595 and 555) because hydrogen breaks nuclei without adding fragments of its own. The first 20 g/cm² of water, food and plastic is worth its mass. After that only meters of soil help.
+**Thick aluminum disappoints.** A hull can only break fast nuclei up, and aluminum adds fragments of its own. Going from 20 to 50 g/cm² of aluminum, 300 kg more per square meter, lowers point dose equivalent at solar minimum only from 727 to 714 mSv/year. Hydrogen-rich material gives 595 and 555. After the first 20 g/cm², only meters of soil help.
 
 **Geomagnetic cutoff.** Particles below $R_c=14.5/L^2$ GV can't arrive vertically [19] (constant unconfirmed). During storms use $R_c=14.5\cos^4(\Lambda+0.9°\,Kp)$ with $\cos^2\Lambda=1/L$ (Tuned). The fraction of cosmic-ray dose left is
 
@@ -287,7 +311,15 @@ Values to 20 g/cm² are from a published transport study [3]. Beyond that they a
 |---|---|---|---|---|---|---|---|---|---|---|
 | Fraction of $D$ | 1 | 0.93 | 0.77 | 0.48 | 0.32 | 0.22 | 0.13 | 0.083 | 0.051 | 0.031 |
 
-For $H$ it is 1 to 2 points higher. For solar protons, a cutoff acts like extra depth. With $T_c=\sqrt{R_c^2+938.3^2}-938.3$ MeV ($R_c$ in MV), use at least $0.0029\,T_c^{1.77}$ g/cm² of aluminum for the total depth in M11, tissue included. This reads up to 70% high against direct integration. Below 11 radii Jupiter, Saturn, Uranus and Neptune use $R_c=14.5\,(B/31\,\mu T)(R/6371\,km)/L^2$ GV.
+For $H$ it is 1 to 2 points higher. For solar protons, a cutoff acts like extra depth. With $T_c=\sqrt{R_c^2+938.3^2}-938.3$ MeV ($R_c$ in MV), use at least $0.0029\,T_c^{1.77}$ g/cm² of aluminum for the total depth in M11, tissue included. This reads up to 55% high against direct integration at cutoffs of 0.5 to 0.7 GV. Below 11 radii Jupiter, Saturn, Uranus and Neptune use $R_c=14.5\,(B/31\,\mu T)(R/6371\,km)/L^2$ GV.
+
+**Below 400 MV**, which means beyond about 10 au, most of the extra particles are slow and stop in the first few g/cm², so the depth factors above overstate what gets through. Multiply $\dot H$ by $1+(c-1)\min(x/10,\,1)$:
+
+| $\phi$, MV | 0 | 18 | 50 | 100 | 200 | 300 | 400 and above |
+|---|---|---|---|---|---|---|---|
+| $c$ | 0.48 | 0.58 | 0.67 | 0.76 | 0.87 | 0.94 | 1 |
+
+$c$ is the share of dose equivalent carried by nuclei above 150 MeV per nucleon, relative to that share at 400 MV. It is Tuned and stands in for transport tables at low modulation.
 
 ### SWX-M10 Jupiter and the other giants
 
@@ -305,7 +337,7 @@ For the other giants, use a peak at a given distance, falling by $e$ per radius 
 
 ### SWX-M11 Shielding and delivered dose
 
-F1 from F3 tables. Each dose point (a seat, a bunk, the shelter, each electronics box) has a *shield map*: areal density in 48 directions of equal solid angle, split into metal and hydrogen-rich mass. Document 03 traces it from the vehicle geometry when the design, stage or tank contents change. That makes moving water around the shelter or turning a full tank toward the Sun a real tactic. For each source,
+F1 from F3 tables. Each dose point (a seat, a bunk, the shelter, each electronics box) has a *shield map*: areal density in 48 directions of equal solid angle, split into metal and hydrogen-rich mass. Document 03 traces it from the vehicle geometry when the design, stage or tank contents change. For each source,
 
 $$\dot D=\tfrac1{48}\sum_{i=1}^{48}w_i\,\dot D_{sphere}(x_i)$$
 
@@ -328,7 +360,7 @@ Interpolate the logarithm of dose linearly in $\ln x$ and in $R_0$, extending th
 
 **The body shields itself.** Add tissue to $x$: 0.01 g/cm² for skin, 0.3 for eyes, 5 for blood-forming organs, 7 for effective dose from protons and electrons. Count 1 g/cm² of tissue as 1.3 of aluminum. Skin and eyes see half the sky. For cosmic rays, effective dose is 0.51 of the point value ($r_H$ of 15 g/cm² of water). Crew thus receive about 235 mSv/year behind 20 g/cm² of aluminum at average solar activity.
 
-**August 1972** shows why shelters matter. It is the standard worst case, with $7.9\times10^9e^{(30-E)/26.5}$ protons/cm² above $E$ MeV (King's fit, unconfirmed).
+**August 1972** is the standard worst case, with $7.9\times10^9e^{(30-E)/26.5}$ protons/cm² above $E$ MeV (King's fit, unconfirmed).
 
 | Location | Skin, Gy | Blood-forming organs, Gy |
 |---|---|---|
@@ -338,11 +370,11 @@ Interpolate the logarithm of dose linearly in $\ln x$ and in $R_0$, extending th
 | Shelter, 20 g/cm² | 0.08 | 0.055 |
 | Shelter, 30 g/cm² | 0.016 | 0.012 |
 
-These are for open space. A surface halves them. In the generator, 3.3 events per cycle exceed 07's 30-day crew limit (250 mGy-Eq, or 0.17 Gy of protons) for a walker on the Moon, 2.9 behind 5 g/cm² and 0.2 in a 30 g/cm² shelter.
+These are for open space. A surface halves them. In the generator, 3.3 events per cycle exceed the 30-day planning limit that document 07 sets (250 mGy-Eq, or 0.17 Gy of protons) for a walker on the Moon, 2.9 behind 5 g/cm² and 0.2 in a 30 g/cm² shelter.
 
-**Reactors and spent nuclear stages.** Documents 02 and 06 supply decay heat $P_d$ and fission power $P_f$ in watts. Half of $P_d$ is gamma rays and a quarter of those escape the core (Tuned). Tissue absorbs 0.0031 m²/kg (unconfirmed), so the dose rate at $r$ meters is $0.0031\times0.125P_d/4\pi r^2$ Gy/s. An 1,100 MW engine after a one-hour burn gives 19 Gy/h at 100 m one hour later, 0.64 after a day and 0.011 after 30 days. While running, use $0.065P_f$ in place of $0.5P_d$ and double the result for neutrons (Tuned). A shadow shield divides dose by ten for each 40 g/cm² of tungsten (gammas) and each 10 g/cm² of lithium hydride (neutrons), inside the cone that 06 defines (unconfirmed).
+**Reactors and spent nuclear stages.** PRP-M19 in document 02 supplies fission power $P_f$ and decay power $P_d$ in watts (the ten groups of THP-M16 in document 06), the position and axis of the core, the shield layers and cone, and the share of fission products lost with eroded fuel, which reduces the source by the same share. Half of $P_d$ is gamma rays and a quarter of those escape the core (Tuned). Tissue absorbs 0.0031 m²/kg (unconfirmed), so the dose rate at $r$ meters is $0.0031\times0.125P_d/4\pi r^2$ Gy/s. An 1,100 MW engine after a one-hour burn gives 32 Gy/h at 100 m one hour later, 0.64 after a day and 0.012 after 30 days. While running, use $0.065P_f$ in place of $0.5P_d$ and double the result for neutrons (Tuned). Inside the shadow cone, dose falls tenfold for each 40 g/cm² of tungsten (gammas) and each 10 g/cm² of lithium hydride (fission neutrons, unconfirmed). For the fusion neutrons of document 12, which passes their power, energy and the layers, use 10 g/cm² per factor of ten at 2.5 MeV rising to 15 at 14 MeV (unconfirmed).
 
-**Active magnetic shielding (Speculative).** No such shield has flown, though engineering studies exist [30]. It is modeled as a cutoff rigidity $R_a$ over a covered fraction of the sky, using M9's cutoff table. The physics sets a hard bargain: 1 GV stops almost every solar proton but only 23% of cosmic-ray dose, and 78% needs 4 GV. Coil mass, field and power belong to document 12. A quench removes the protection at once.
+**Active magnetic shielding (Speculative).** No such shield has flown, though engineering studies exist [30]. It is modeled as a cutoff rigidity $R_a$ over a covered fraction of the sky, using M9's cutoff table. A cutoff of 1 GV stops almost every solar proton but only 23% of cosmic-ray dose, and 78% needs 4 GV. Coil mass, field and power are ADV-M14 in document 12. A quench removes the protection at once.
 
 **Technology status.** Flown: aluminum hulls, polyethylene and water walls, shelters built from cargo, lithium hydride shadow shields (unconfirmed). Studied: soil-covered habitats. Speculative: magnetic shields.
 
@@ -362,7 +394,7 @@ These are point values at average activity. Beyond 100 g/cm² they rest on the T
 
 ### SWX-M13 Effects on hardware
 
-F1. Rates feed the hazard thresholds described under Conventions.
+F1. This model supplies rates and doses. Document 10 owns the counters (`dose`, `upset`, `latchup`) and the hidden limits.
 
 **Single events.** One ion can flip a bit or trigger a destructive short circuit called latch-up. *Linear energy transfer* (LET) is energy lost per areal density, in MeV cm²/mg. A part has a saturation cross-section $\sigma$ (cm² per bit or per device) and $L_{25}$, the LET at a quarter of $\sigma$. Petersen's figure of merit [20] (constant unconfirmed) gives events per day:
 
@@ -376,7 +408,7 @@ $g=1$ at 400 MV and 0.44 at 1,000 MV (log-linear between). $\sigma_p$ is the pro
 | Tolerant | 10⁻⁸ | 8 | 10⁻¹⁵ | 10⁻⁵ cm², 40 | 50 krad |
 | Hardened | 10⁻⁹ | 20 | 10⁻¹⁷ | immune | 300 krad |
 
-All Tuned to typical practice. A commercial gigabyte in deep space at solar minimum sees about 4,800 upsets a day, so error correction is a design choice with a visible payoff.
+All Tuned to typical practice. A commercial gigabyte in deep space at solar minimum sees about 4,800 upsets a day, so upsets are counted and only those with consequences become events. Memory that corrects one error per word of $w$ bits and is rewritten every $T$ has an uncorrectable rate of $N_w(w\lambda)^2T/2$ for $N_w$ words and a rate $\lambda$ per bit: 0.11 per day for that gigabyte in 72-bit words rewritten daily, and 0.0045 rewritten hourly. In memory without correction, one upset in 1,000 changes behavior (Tuned). The consequential rate is what document 10 sums, so the number of events stays small at any warp, and error correction is a design choice with a visible payoff.
 
 **Charging inside.** Fast electrons bury charge in insulators. The handbook threshold is 2×10¹⁰ electrons/cm² in 10 hours [24] (unconfirmed), which equals 6.1 Gy of electron dose. The rule is therefore: more than 6 Gy of electron dose in 10 hours behind a cable's or board's own shielding allows discharges, at 0.1 per hour times the excess ratio (Tuned). Average geostationary flux gives 4.4 Gy behind 0.5 g/cm² and 0.38 behind 1 g/cm², so half a gram fails in storms and one gram usually holds.
 
@@ -396,7 +428,7 @@ F1. Tuned to Voyager and one 2026 model. The supersonic solar wind stops at the 
 
 $$R(\hat u,t)=R_0\left(\frac{2}{1+\max(\hat u\cdot\hat n,-0.9)}\right)^{\alpha}\left[1+a\,u_z+b\,\min(u_z^2,0.45)\right]\left(\frac{\bar P(t)}{2.0\ \mathrm{nPa}}\right)^{0.20}+\varepsilon(\hat u,t)$$
 
-$\hat u$ is the unit vector from the Sun in ecliptic axes and $u_z$ its northward part. $\hat n$ points to the nose, where interstellar gas arrives, at ecliptic longitude 255.7° and latitude 5.1° (unconfirmed). $\bar P$ is M4's $P_1$, delayed by $d$ and averaged with an exponential memory $\tau_h$. The surfaces therefore breathe with the solar cycle, a few years late.
+$\hat u$ is the unit vector from the Sun in ecliptic axes and $u_z$ its northward part. $\hat n$ points to the nose, where interstellar gas arrives, at ecliptic longitude 255.7° and latitude 5.1° (unconfirmed). $\bar P$ is M4's $P_1$, delayed by $d$ and averaged with an exponential memory $\tau_h$. The surfaces therefore breathe with the solar cycle, a few years late. For the heliopause more than 120° from the nose, the first factor $G$ becomes $4^{\alpha}+T\,(G-4^{\alpha})$ with a tail factor $T=e^{0.4N(0,1)}$ drawn once per campaign.
 
 | Surface | $R_0$, au | $\alpha$ | $a$ | $b$ | $d$, years | $\tau_h$, years | Ripple $\sigma$, au |
 |---|---|---|---|---|---|---|---|
@@ -410,9 +442,11 @@ $\varepsilon=\sigma\sqrt{2/12}\sum_{j=1}^{12}\cos(q_j\,\hat e_j\cdot\hat u+\omeg
 | Shock, au | 80 | 81 | 84 | 89 | 98 | 125 | 98 |
 | Heliopause, au | 110 | 113 | 121 | 139 | 177 | 310 | 159 |
 
-The shape was fitted to ratios in a 2026 model that reproduces both Voyagers [5]. The scale is the mean fit to the two spacecraft and misses their four crossings by −0.4%, +0.4%, −2.9% and +3.0%. Toward Voyager 1, the surfaces moved by 8.8 and 8.7 au between 2011 and 2023, against 7.7 and 9.3 in that model. The tail is **Speculative**: nobody has measured it, and models disagree about whether it is long, short or split.
+The shape was fitted to ratios in a 2026 model that reproduces both Voyagers [5]. The scale is the mean fit to the two spacecraft and misses their four crossings by −0.4%, +0.4%, −2.9% and +3.0%. Toward Voyager 1, the surfaces moved by 8.8 and 8.7 au between 2011 and 2023, against 7.7 and 9.3 in that model.
 
-On New Horizons' path, six test campaigns put the heliopause at 107.8, 116.2, 115.0, 106.5, 108.5 and 113.6 au. The shock came between 75 and 89 au, and one campaign crossed it three times because the shock overtook the ship.
+**The tail is Speculative.** Nobody has measured it, and published models range from a short split tail to one thousands of au long. Our value rests on one argument. Down the tail no ram pressure holds the boundary. Solar plasma stops being solar when its protons have traded their charge with interstellar hydrogen atoms. With 0.10 atoms/cm³, a cross-section of 2.8 × 10⁻¹⁵ cm² (unconfirmed), a relative speed of 150 km/s and a flow of 100 km/s, that takes 7.5 years and 159 au. Added to the tailward shock at 125 au this gives 284 au, and plausible inputs move it between 170 and 516 au. The mean shape gives 310 au. The tail factor moves that to between 266 and 376 au for one standard deviation and between 237 and 474 for two, so a probe at 3 au a year cannot know its crossing date down the tail to better than about 20 years either way.
+
+On New Horizons' path, six test campaigns put the heliopause between 106.5 and 116.2 au and the shock between 75 and 89 au. One crossed the shock three times, because the shock overtook the ship.
 
 **Fields and plasma.** $x_h$ is the fraction of the way from shock to heliopause, and $V_s$, $n_s$ and $B_s$ are M4's values just inside the shock. The heliosheath profiles are Tuned. Beyond the heliopause, $x$ is distance past it in au.
 
@@ -427,7 +461,7 @@ On New Horizons' path, six test campaigns put the heliopause at 107.8, 116.2, 11
 
 $$\phi(r)=0.65\,\phi_E\,\frac{\ln(R_t/r)^+}{\ln R_t}+(0.35\,\phi_E-18)\,\min\!\left(1,\frac{R_h-r}{R_h-R_t}\right)+18\ \mathrm{MV}$$
 
-for $r<R_h$, never below 18 MV, and zero beyond. $\ln(\cdot)^+$ is zero past the shock. Distances are in au, and $r$ is held at 0.3 closer to the Sun. Protons above 70 MeV reach 0.19 of the interstellar level at Earth, 0.24 at Jupiter, 0.40 at 60 au and 0.91 just inside the heliopause. The last step of 9.9% was fitted to Voyager 1's jump of 9.3% (unconfirmed). Unshielded dose equivalent outside is 6.9 times Earth's at 650 MV. Behind a wall M9 keeps that ratio, which is too high, because most of the extra particles are slow. Counting only nuclei that pass 10 g/cm² gives 3.3 times. Until transport tables for zero modulation exist, multiply $\dot H$ behind more than 5 g/cm² outside the heliopause by 0.5.
+for $r<R_h$, never below 18 MV, and zero beyond. $\ln(\cdot)^+$ is zero past the shock. Distances are in au, and $r$ is held at 0.3 closer to the Sun. Protons above 70 MeV reach 0.19 of the interstellar level at Earth, 0.24 at Jupiter, 0.40 at 60 au and 0.91 just inside the heliopause. The last step of 9.9% was fitted to Voyager 1's jump of 9.3% (unconfirmed). Unshielded dose equivalent outside is 7.5 times Earth's at 650 MV. Behind a wall the factor $c$ of M9 applies: behind 20 g/cm² of aluminum, interstellar space gives 3.6 times Earth's rate, or 833 against 229 mSv/year of effective dose. At the heliopause itself, dose equivalent rises by 26% with no shield and by 5% behind 10 g/cm² or more.
 
 **How the player knows.** The game never displays the crossing. It shows up in the instruments the ship carries:
 
@@ -439,7 +473,7 @@ for $r<R_h$, never below 18 MV, and zero beyond. $\ln(\cdot)^+$ is zero past the
 | Cosmic-ray telescope | No step | Rate rises about 10% |
 | Plasma-wave receiver | Brief noise | Silent until a solar shock passes, then a tone at $8{,}980\sqrt{n}$ Hz ($n$ in cm⁻³) |
 
-The tone gives density directly: 2.1 kHz at the edge, 2.9 kHz 8 au on, 3.2 kHz at 60 au. Tones come at a mean rate of $S/100$ per year and last 2 to 60 days (Tuned). In the last 0.5 au inside the heliopause there are two or three *flux tubes*, 0.02 to 0.1 au thick, where interstellar conditions leak in: ions drop and cosmic rays rise as if the ship were outside, but the density does not change [27]. A crew that trusts one instrument will announce the crossing too early. Scientists argued for a year over exactly these signals from Voyager 1 (unconfirmed).
+The tone gives density directly: 2.1 kHz at the edge, 2.9 kHz 8 au on, 3.2 kHz at 60 au. Tones come at a mean rate of $S/100$ per year and last 2 to 60 days (Tuned). In the last 0.5 au inside the heliopause there are two or three *flux tubes*, 0.02 to 0.1 au thick, where interstellar conditions leak in: ions drop and cosmic rays rise as if the ship were outside, but the density does not change [27]. A crew that trusts one instrument will announce the crossing too early. The event log holds the true crossing and shows it only once an instrument has detected it (foundations, section 10).
 
 ### SWX-M15 Forecasts and warnings
 
@@ -456,32 +490,46 @@ F1. The agency never reads the truth. It gets estimates, whose errors come from 
 
 A direct hit's north–south field, which decides how bad the storm is, stays unknown until the last row. Real forecasts miss arrival by about 10 to 13 hours [17] (unconfirmed), so our 7 to 10 is somewhat kind. All of these sources sit near Earth. A crew at Mars or Jupiter gets them after light time and for the wrong longitude, unless the player places monitors of their own.
 
+**Index forecasts** go to documents 04 and 15. The forecast of F10.7 is the generator's expected value given today's state, so its error is the noise still to come. At $t$ days ahead its spread is
+
+$$\sigma_F=(F_{81}-62.5)\sqrt{0.26^2\left(1-e^{-2t/25}\right)+0.13^2\left(1-e^{-2t/40}\right)}$$
+
+which for $F_{81}=150$ is 6.8, 11.3, 16.1 and 23.5 flux units at 1, 3, 7 and 27 days (4.5% to 16%). Beyond 81 days add the cycle-size error of the first row. For Kp the spread is 0.5 inside the lead time of the upstream monitor, 1.0 for the next 3-hour interval, and 1.3 from half a day ahead, which is the generator's own spread about its mean. A forecast shock arrival replaces these with the rows above.
+
 ## 4. Behavior under time warp
 
-Radiation has no fast state, so every regime reads the same event list and differs only in how it sums dose.
+Radiation has no fast state, so every regime reads the same event list and differs only in how it sums dose. Nothing here depends on frame rate, because every input is a function of simulation time.
 
-| Regime | Belts | Cosmic rays, solar events | Indices and wind |
+| Regime | Inside a magnetosphere: belts, cutoff, solar events | Elsewhere: cosmic rays and solar events | Indices and wind |
 |---|---|---|---|
-| Live, Fast | 60 s steps | 60 s steps, onset solved exactly | 1 h values, ap each 3 h |
-| Coast | Steps of 60 s or less while $1<L<9$ | 10-minute steps, onset solved exactly | Same |
-| Campaign | Mean over a grid of 96 points along the orbit and 72 node longitudes, rebuilt when altitude or inclination changes by 1% | Daily $\phi$. Closed integral of $h(t)$ between step edges | Daily means |
+| Live, Fast | 60 s steps | 60 s steps, onset solved exactly | 1 h values, Kp each 3 h |
+| Coast | 60 s steps or less inside Earth's boundary of M7, or within 50 radii of a giant planet | 10-minute steps, onset solved exactly | Same |
+| Campaign, closed orbits with periods under 6 hours | Mean rate per source over a grid of 96 points along the orbit and 72 node longitudes, stored for quiet and active Sun and rebuilt when altitude or inclination changes by 1%. A solar event uses the grid's mean transmission times the closed integral of $h(t)$ | Daily $\phi$. Closed integral of $h(t)$ between step edges | Daily means |
+| Campaign, other orbits and cruise | The Coast rule along the Coast integrator's path | As above | Daily means |
 
-**Tolerance.** The closed event integral matches 60-second steps to better than one part in a million. The orbit grid matches 180 days of 60-second steps within 0.2% (SWX-V21). It ignores which orbits crossed the anomaly, so against shorter stays it is off by 1.1% over 30 days and 12% over one day. The 1% rule therefore holds in Campaign only from about 60 days. A crewed vehicle in low orbit for less should stay in Coast.
+**Tolerance.** The foundations allow 1% in dose.
 
-**Hand-off.** Accumulated doses, fluences and hazard exposures pass unchanged. The dose of a step is split by source before rounding, so no source is lost. Nothing restarts, because noise and events are functions of time.
+- The closed event integral matches 60-second steps to better than one part in a million (SWX-V21a).
+- Ten-minute steps are safe only outside magnetospheres. In a 400 km station orbit they misjudge the dose of a solar event by −51% to +41%, depending on where in the orbit the event starts, because the protons get in only during the minutes spent at high magnetic latitude.
+- The orbit grid matches 180 days of 60-second steps within 0.2% (SWX-V21b, c). It ignores which orbits crossed the anomaly, so against shorter stays it is off by 1.1% over 30 days and 12% over one day. A crewed vehicle in low orbit for less than 60 days therefore takes its dose from Coast. An uncrewed craft that has kept its orbit for 60 days or more may use the grid.
+- For a solar event the grid is cruder, because Campaign does not keep the position along a low orbit. Against 60-second steps the event dose differs by −45% to +157% (63% rms) in a 400 km orbit at 51.6°, where only 1.3% of the free-space dose gets in, and by −5% to +6.5% in an 800 km polar orbit, where 28% gets in (SWX-V21d, e). Uncrewed craft accept this error. A crewed vehicle is brought to Coast at onset, which is a warp stop in any case.
 
-**Warp stops.** Onset for a crewed vehicle is the arrival of the first protons at 100 MeV, if the event will exceed 10 pfu at that vehicle. It cannot be turned off. At good connection that leaves 20 minutes before the first 30 MeV protons and more than four hours before the peak. The scheduler knows the onset time from the moment the block is drawn, but the player must not: warp stops at the arrival itself, and any earlier warning comes only from M15.
+**Hand-off.** Accumulated doses and fluences pass unchanged, and so do the exposure counters, which document 10 holds. The dose of a step is split by source before rounding, so no source is lost. Nothing restarts, because noise and events are functions of time.
+
+**Warp stops.** Onset for a crewed vehicle is the arrival of the first protons at 100 MeV, if the event will exceed 10 pfu at that vehicle. It cannot be turned off. At good connection that leaves 20 minutes before the first 30 MeV protons and more than four hours before the peak. The scheduler knows the onset time from the moment the block is generated, but the player must not: warp stops at the arrival itself, and any earlier warning comes only from M15.
 
 ## 5. Inputs and outputs
 
+Packets are in SI units. The tables in this document use g/cm² (10 kg/m²) and krad (10 Gy) because the sources do.
+
 | Packet | Read | Written |
 |---|---|---|
-| ENV | Position, Sun direction, eclipse fraction, air pressure | Magnetic field vector; wind velocity, density and temperature; $\phi$, $R_c$, $L$, $b$; intensity above 10 and 30 MeV; F10.7, its 81-day mean, 3-hour ap, Kp and Dst |
-| MASS | Tank contents, for the shield map | None |
-| DOSE | None | Per crew member: absorbed dose and dose equivalent at four depths, from cosmic rays, belt protons, belt electrons, solar events and reactors. Per electronics group: silicon dose, protons above 30 MeV, $\Phi$ |
-| HEALTH | Shield damage, quench of an active shield | Upset, latch-up and discharge events, passed to 10 |
+| ENV | Position, Sun direction, eclipse fraction, air pressure | Magnetic field vector; solar wind velocity, density and temperature; $\phi$, $R_c$, $L$, $b$; proton intensity above 10 and 30 MeV; flare X-ray flux; scintillation index for a given path and frequency; and at Earth F10.7, its 81-day mean, 3-hour Kp and ap, and Dst |
+| MASS | Shield map: kg/m² in 48 directions around each dose point, metal and hydrogen-rich material separately | None |
+| DOSE | None | Per crew member: absorbed dose and dose equivalent at four depths (skin, eye, blood-forming organs, effective), from cosmic rays, belt protons, belt electrons, solar events and reactors, as rates and totals. Per electronics group: silicon dose, proton fluence above 30 MeV, $\Phi$, and the rates of consequential upsets, latch-up and discharges |
+| HEALTH, true copy | Shield damage, quench of an active shield | None |
 
-For acute effects DOSE also carries gray-equivalent for blood-forming organs, which is absorbed dose times 1.5 for protons (unconfirmed) and 1 for electrons and gamma rays. Document 07 sums it over 24 hours. Document 03 supplies the shield map, which no packet carries yet.
+For acute effects DOSE also carries gray-equivalent for blood-forming organs, which is absorbed dose times 1.5 for protons (unconfirmed) and 1 for electrons and gamma rays. Document 07 sums it and owns every crew limit. Reactor inputs come from PRP-M19 (document 02), fusion neutron inputs from document 12. The forecasts of M15 are estimates with a spread and go to documents 14 and 15. Events written to the log are true, and document 15 shows each one only after an instrument has detected it.
 
 ## 6. Computing cost
 
@@ -492,112 +540,121 @@ For acute effects DOSE also carries gray-equivalent for blood-forming organs, wh
 | ENV at one vehicle: IGRF, $L$, belts, $\phi$ | 0 | 3,000 per 60 s step | 60 s |
 | One dose point, 48 directions | 96 for the map | 3,000 per 60 s step | 60 s |
 | One crew member | 40 doses | 100 per step | 60 s |
-| One electronics group | 8: dose, fluences, exposures, thresholds | 50 per step | 60 s |
+| One electronics group | 8: dose, fluences, rates | 50 per step | 60 s |
 | Heliosphere surfaces, beyond 60 au | 48 mode constants per surface | 1,000 per step | 1 h, crossing solved exactly |
-| Campaign orbit grid | 1 rate per source | 2 × 10⁷ per rebuild | 1 day |
+| Campaign orbit grid | 2 rates per source | 2 × 10⁷ per rebuild | 1 day |
+| One solar event at a vehicle in a magnetosphere, Coast | 0 | 2,900 steps of 60 s | 60 s |
 
-Ten vehicles with four dose points each need under 5,000 operations per simulated second. Shared tables take about 25,000 numbers.
+Ten vehicles with four dose points each need under 5,000 operations per simulated second, about 50 per 10 ms vehicle step, so the work runs beside the vehicle step and does not load it. Shared tables take about 25,000 numbers.
 
 ## 7. Limits for the failure model
 
+Document 10 owns the exposure counters and the hidden limits. This document supplies the quantity and, where it knows it, how the limit is spread.
+
 | Quantity | Limit |
 |---|---|
-| Silicon dose of an electronics group | Rating in M13's table. Leakage and drift grow from half the rating. The unit's own limit is log-normal around twice the rating, spread 0.3 (Tuned) |
-| Upset count | One hidden exposure threshold per upset. Uncorrected memory passes a wrong value to 05 or resets the computer |
-| Latch-up | Exposure threshold. Destroys the part unless current-limited within 0.1 s, and then costs a power cycle |
-| Electron dose behind local shielding | 6 Gy in 10 hours |
-| Surface voltage difference | 500 V |
-| Protons above 30 MeV at a star tracker or camera | Star tracking fails above 1,000 per cm² per second (Tuned) |
+| Silicon dose of an electronics group | Rating in M13's table. Leakage and drift grow from half the rating. The unit's own limit, fixed when it is built, is log-normal around twice the rating with spread 0.3 (Tuned) |
+| Consequential upsets (M13) | Summed as an exposure. Each one passes a wrong value to 05 or resets the computer (F54 in document 10) |
+| Latch-up | Summed as an exposure. Destroys the part unless current is limited within 0.1 s, and then costs a power cycle (F55) |
+| Electron dose behind local shielding | 6 Gy in 10 hours, then discharges at the rate in M13 |
+| Surface voltage difference | 500 V (F57) |
+| Protons above 30 MeV at a star tracker or camera | Star tracking fails above 1,000 per cm² per second (Tuned, F34) |
 | Fluoropolymer seals and wire insulation | 1 kGy (unconfirmed) |
 | Other polymers and optical coatings | 1 MGy for polyimide, 10 kGy for common adhesives (unconfirmed) |
 | Active shield | A quench ends protection at once and dumps its stored energy as heat (Speculative) |
 
-Crew limits belong to 07.
-
 ## 8. Validation
 
-Run [`checks/check_08_space_weather.py`](checks/check_08_space_weather.py). It takes about 7 seconds and gives 42 passes and 10 misses over all sub-cases. Tolerances are wider than the default for three reasons. Dose measurements disagree with each other by up to 40%, so cosmic-ray dose gets 30%. The belt source models are good to a factor of 2, so belts get 50%. Counts of rare storms and events vary from cycle to cycle, so they get 30%. Published values marked † could not be confirmed.
+Run [`checks/check_08_space_weather.py`](checks/check_08_space_weather.py). It takes about 7 seconds and gives 33 passes, 14 misses and 8 fits. A fit is not counted as a pass. Three tolerances are wider than the defaults, each for a reason. Dose measurements disagree with each other by up to 40%, so cosmic-ray dose gets 30%. The belt source models are good to a factor of 2, so the compact belt tables get 50% against the full ones, and Jupiter gets 50%. Counts of storms and events vary from cycle to cycle, so they get 20%, or 30% for those rarer than three a year. Cutoffs use the default 10%, and the ejection travel time gets 20%, the size of real forecast errors. Expected values marked † could not be confirmed. Every checked case runs in the design script.
 
-| Case | Test | Computed | Published | Result |
-|---|---|---|---|---|
-| SWX-V1 | F10.7 from sunspots, 1991–2024, rms error (fit used 1958–1990) | 4.7% | 5% allowed | PASS |
-| SWX-V2 | Flares per cycle, at least M5 / X10 | 372 / 6.8 | 350 / 8 [6] | PASS (20%) |
-| SWX-V2c | Flares per cycle, at least X20 | 1.23 | under 1 [6] | **MISS** |
-| SWX-V3 | Spiral angle at 1 au | 45.6° | 45°† | PASS (5%) |
-| SWX-V4 | Density at 80 au, 10⁻³ cm⁻³ | 0.78 | 0.6 to 1.5† | PASS |
-| SWX-V5 | Ejection of 28 October 2003, hours to Earth | 23.0 | 19† | **MISS** (+21%) |
-| SWX-V6 | Particle events per cycle above 100 / 1,000 pfu | 26.8 / 9.3 | 25 / 10 [6] | PASS (30%) |
-| SWX-V6c | Above 10,000 pfu | 1.9 | 3 [6] | **MISS** (−36%) |
-| SWX-V6d | Above 100,000 pfu | 0.003 | under 1 [6] | PASS |
-| SWX-V6e | Above 10⁹ protons/cm² over 30 MeV | 3.4 | 1.5 to 3† | **MISS** |
-| SWX-V7 | Median Ap | 8.9 | 8 [10] | PASS (20%) |
-| SWX-V7 | Days per year with Ap at least 30 / 100 | 29.5 / 1.96 | 29.1 / 1.61 [10] | PASS (20%, 30%) |
-| SWX-V7d | Days per 11 years reaching Kp 5 | 609 | 602 [10] | PASS (20%) |
-| SWX-V7e | Days per 11 years reaching Kp 8− | 51 | 37 [10] | **MISS** (+37%) |
-| SWX-V8 | Cutoff, GV: Tsumeb, Climax, Kiel, Oulu | 10.7, 3.14, 1.96, 0.86 | 9.15, 2.99, 2.36, 0.81† | PASS (20%) |
-| SWX-V8 | Cutoff at Rome, GV | 4.72 | 6.27† | **MISS** (−25%) |
-| SWX-V9 | Compact against full AP8 in station orbit, active Sun, 1 / 2 / 5 / 10 g/cm², mGy/day | 1.41, 0.75, 0.41, 0.25 | 0.99, 0.79, 0.58, 0.39 [11] | PASS (50%) |
-| SWX-V9 | Same, quiet Sun, 2 / 5 / 10 g/cm² | 2.06, 1.12, 0.70 | 1.51, 1.00, 0.61 [11] | PASS (50%) |
-| SWX-V9 | Same, quiet Sun, 1 g/cm² | 4.01 | 2.01 [11] | **MISS** (+100%) |
-| SWX-V9 | Electrons, 1 g/cm² | 2.29 | 4.72 [11] | **MISS** (−51%) |
-| SWX-V10 | Stopping power, 100 MeV proton in water, MeV cm²/g | 7.290 | 7.289† | PASS (1%) |
-| SWX-V11 | Unshielded cosmic-ray dose at 400 MV, mGy/year | 171 | 162 [3] | PASS (10%) |
-| SWX-V12 | Mars surface, mGy/day / mSv/day | 0.185 / 0.68 | 0.21 / 0.64† [28] | PASS (30%) |
-| SWX-V12 | Artemis I, light and heavy shielding, mSv/day | 1.16 / 1.15 | 1.24 / 0.96 [4] | PASS (30%) |
-| SWX-V13 | Station crew, quiet Sun, mSv/day | 0.91 | 0.4 to 0.8† | **MISS** |
-| SWX-V14 | Proton kernel, August 1972 spectrum, 0.5 to 20 g/cm² | within 5.7% | SHIELDOSE-2 [11] | PASS (10%) |
-| SWX-V15 | Apollo 11 mission skin dose, mGy | 2.66 | 1.8† [25] | PASS (50%) |
-| SWX-V16 | Galileo, 32 orbits, krad | 923 | 650† [8] | PASS (50%) |
-| SWX-V17 | Voyager 2 at the shock, from Voyager 1 alone, au | 84.4 | 83.7† [26] | PASS (5%) |
-| SWX-V18 | Voyager 2 at the heliopause, from Voyager 1 alone, au | 126.2 | 119.0† [26] | **MISS** (+6.1%) |
-| SWX-V19 | Tone at 0.08 electrons/cm³, kHz | 2.54 | 2.6† | PASS (5%) |
-| SWX-V20 | Cosmic-ray step at the heliopause | 9.9% | 9.3%† | Fit, not a test |
-| SWX-V21 | Warped against 60 s dose: event, 400 km orbit, 800 km orbit | 10⁻⁶, +0.2%, +0.2% | 1% | PASS |
-| SWX-V22 | A reconstructed Voyager 1 record, 1977–2020: speed, field, cosmic rays | | [27] | Target |
-| SWX-V23 | Starlink loss, February 2022: ap history to 04's density | | [29] | Target, with 04 |
+| Case | Quantity | Computed | Expected | Tolerance | Unit | Source | Status |
+|---|---|---|---|---|---|---|---|
+| SWX-V1 | Yearly F10.7 from sunspot number, 1991–2024, rms error | 4.7 | 5 or less | | % | [10] | Fit |
+| SWX-V2a | Flares per cycle, M5 or larger | 372 | 350 | 20% | count | [6] | Pass |
+| SWX-V2b | Flares per cycle, X10 or larger | 6.8 | 8 | 20% | count | [6] | Fit |
+| SWX-V2c | Flares per cycle, X20 or larger | 1.23 | under 1 | | count | [6] | **Miss** |
+| SWX-V3 | Spiral angle of the field at 1 au, 400 km/s | 45.6 | 45† | 5% | degree | Textbook value | Pass |
+| SWX-V4 | Proton density at 80 au | 0.78 | 0.6 to 1.5† | range | 10⁻³ cm⁻³ | Voyager 2, not opened | Pass |
+| SWX-V5 | Ejection of 28 October 2003, launch to Earth | 23.0 | 19† | 20% | h | Not opened | **Miss** (+21%) |
+| SWX-V6a | Particle events per cycle above 100 pfu | 26.8 | 25 | 30% | count | [6] | Pass |
+| SWX-V6b | Above 1,000 pfu | 9.3 | 10 | 30% | count | [6] | Pass |
+| SWX-V6c | Above 10,000 pfu | 1.9 | 3 | 30% | count | [6] | **Miss** (−36%) |
+| SWX-V6d | Above 100,000 pfu | 0.003 | under 1 | | count | [6] | Fit |
+| SWX-V6e | Events per cycle above 10⁹ protons/cm² over 30 MeV | 3.4 | 1.5 to 3† | range | count | Event lists, not opened | **Miss** |
+| SWX-V7a | Median daily Ap | 8.9 | 8 | 20% | index | [10] | Fit |
+| SWX-V7b | Days per year with Ap of 30 or more | 29.5 | 29.1 | 20% | day | [10] | Fit |
+| SWX-V7c | Days per year with Ap of 100 or more | 1.96 | 1.61 | 30% | day | [10] | Pass |
+| SWX-V7d | Days per 11 years reaching Kp 5 | 609 | 602 | 20% | day | [10] | Fit |
+| SWX-V7e | Days per 11 years reaching Kp 8− | 51 | 37 | 30% | day | [10] | **Miss** (+37%) |
+| SWX-V8a | Vertical cutoff at Tsumeb | 10.65 | 9.15† | 10% | GV | [19] | **Miss** (+16%) |
+| SWX-V8b | Vertical cutoff at Rome | 4.72 | 6.27† | 10% | GV | [19] | **Miss** (−25%) |
+| SWX-V8c | Vertical cutoff at Climax | 3.14 | 2.99† | 10% | GV | [19] | Pass |
+| SWX-V8d | Vertical cutoff at Kiel | 1.96 | 2.36† | 10% | GV | [19] | **Miss** (−17%) |
+| SWX-V8e | Vertical cutoff at Oulu | 0.86 | 0.81† | 10% | GV | [19] | Pass |
+| SWX-V9a–d | Compact against full proton table, 400 km at 51.6°, active Sun, behind 1, 2, 5, 10 g/cm² | 1.41, 0.75, 0.41, 0.25 | 0.99, 0.79, 0.58, 0.39 | 50% | mGy/day | [11] | Pass (4) |
+| SWX-V9e | The same, quiet Sun, 1 g/cm² | 4.01 | 2.01 | 50% | mGy/day | [11] | **Miss** (+100%) |
+| SWX-V9f–h | The same, quiet Sun, 2, 5, 10 g/cm² | 2.06, 1.12, 0.70 | 1.51, 1.00, 0.61 | 50% | mGy/day | [11] | Pass (3) |
+| SWX-V9i | Compact against full electron table, active Sun, 1 g/cm² | 2.29 | 4.72 | 50% | mGy/day | [11] | **Miss** (−51%) |
+| SWX-V10 | Stopping power of water for 100 MeV protons | 7.290 | 7.289† | 1% | MeV cm²/g | NIST tables, not opened | Pass |
+| SWX-V11 | Unshielded cosmic-ray dose at 400 MV, before the factor 1.55 | 171 | 162 | 10% | mGy/year | [3] | Pass |
+| SWX-V12a | Mars surface at Curiosity's site, absorbed dose | 0.174 | 0.21† | 30% | mGy/day | [28] | Pass |
+| SWX-V12b | The same, dose equivalent | 0.68 | 0.64† | 30% | mSv/day | [28] | Pass |
+| SWX-V12c | Artemis I, cosmic rays behind 25 g/cm² | 1.16 | 1.24 | 30% | mSv/day | [4] | Pass |
+| SWX-V12d | Artemis I, cosmic rays behind 45 g/cm² | 1.15 | 0.96 | 30% | mSv/day | [4] | Pass |
+| SWX-V13 | Station crew, effective dose, quiet Sun | 0.67 | 0.4 to 0.8† | range | mSv/day | Not opened | Fit |
+| SWX-V14a–f | Proton dose behind 0.5 to 20 g/cm², August 1972 spectrum, six depths | −2.5% to −5.7% | SHIELDOSE-2 | 10% | Gy | [11] | Pass (6) |
+| SWX-V15 | Apollo 11 mission skin dose | 2.56 | 1.8† | 30% | mGy | [25] | **Miss** (+42%) |
+| SWX-V16 | Galileo, 32 orbits, behind 2.2 g/cm² | 923 | 650† | 50% | krad | [8] | Pass |
+| SWX-V17 | Voyager 2 at the shock, scale from Voyager 1 alone | 84.4 | 83.7† | 5% | au | [26] | Pass |
+| SWX-V18 | Voyager 2 at the heliopause, scale from Voyager 1 alone | 126.2 | 119.0† | 5% | au | [26] | **Miss** (+6.1%) |
+| SWX-V19 | Plasma tone at 0.08 electrons/cm³ | 2.54 | 2.6† | 5% | kHz | Voyager 1, not opened | Pass |
+| SWX-V20 | Cosmic-ray step at the heliopause | 9.9 | 9.3† | | % | [27] | Fit |
+| SWX-V21a | Closed event integral against 60 s steps | under 10⁻⁶ | 0 | 10⁻⁶ | relative | Analytic | Pass |
+| SWX-V21b | Orbit grid against 180 days of 60 s steps, 400 km at 51.6° | +0.2 | 0 | 1% | % | Analytic | Pass |
+| SWX-V21c | The same, 800 km at 98.6° | +0.2 | 0 | 1% | % | Analytic | Pass |
+| SWX-V21d | Solar event, orbit-mean rate against 60 s steps, 400 km at 51.6°, worst start time | +157 | 0 | 1% | % | Analytic | **Miss** |
+| SWX-V21e | The same, 800 km at 98.6° | +6.5 | 0 | 1% | % | Analytic | **Miss** |
+| SWX-V22 | A reconstructed Voyager 1 record, 1977–2020: wind speed, field, cosmic rays, both crossings | | | 5% on distances | | [27] | Target, headless mission |
+| SWX-V23 | Starlink loss, February 2022: recorded indices to 04's density, shared with AER-V41 | | | 30% | | [29] | Target, component test |
+
+**Why the fits are fits.** V1: the coefficients were set on the whole daily record, and a fit on 1958–1990 alone leaves 6.9% on later years. V2b and V6d: the flare cutoff and the particle saturation were chosen against these counts. V7a, b and d: the wind drivers were tuned to mean Ap and to the days above 15 and 50, and these three lie on the same curve. V13: the depth of the dose point and the body factor were settled with the answer in view. V20: the 18 MV step was set to it.
 
 **Why the misses stand.**
 
-- **V2c.** One power law with a cutoff cannot fit both ends. It gives 15% too few X10 flares and slightly too many X20, which no player can notice.
+- **V2c.** One power law with a cutoff cannot fit both ends, which no player can notice.
 - **V5.** The drag model slows the fastest ejections too much. A 17.6-hour Carrington-type transit needs a launch at 3,480 km/s along a swept path. Extreme storms therefore give a few hours too much warning.
-- **V6c and V6e.** The generator makes too few very intense events and slightly too many with high total fluence, probably because its durations vary too little. The decay time and the saturation were chosen while watching the fluence, so V6e is not an independent test.
-- **V7e.** The generator makes too many severe storms. Its drivers were tuned to the mean Ap and to the days above 15 and 50, so the other V7 cases are points on the same curve and only a weak test.
-- **V8.** One dipole cannot fit cutoffs over Europe. Full trajectory tracing offline would, and the shipped game should use a 5° table of the result.
-- **V9 and V13.** The full quiet-Sun AP8 table alone would give 0.83 mSv/day, so most of the excess comes from the source model, and the compact form adds 14% to its protons. Thin shields in low orbit need the full table, for electrons as well. The absorbed dose from cosmic rays, 0.08 mGy/day, is on the other hand about half of what is usually quoted (unconfirmed), so the total is closer than its parts.
-- **V18.** The heliopause lay closer toward Voyager 2 than this smooth shape allows. The shipped scale splits the difference.
+- **V6c and V6e.** The generator makes too few very intense events and slightly too many with high total fluence, probably because its durations vary too little.
+- **V7e.** The generator makes too many severe storms by the record. NOAA's scale quotes about 60 days per cycle at Kp 8 or more [6], against which it would be 15% low, so the two references disagree by more than our error.
+- **V8.** One dipole cannot fit cutoffs over Europe and southern Africa. The shipped game should use a 5° table from trajectory tracing done offline.
+- **V9.** The compact form fails for thin shields in low orbit, for electrons as well. The game ships the full grid.
+- **V15.** Cosmic rays give 2.4 of the 2.56 mGy. Without the factor 1.55 the model gives 1.70 mGy, so this flight sits at the low end of the measurements that the factor averages. Decision 4 accepts that spread.
+- **V18.** The heliopause lay closer toward Voyager 2 than this smooth shape allows. The shipped scale is the mean fit to both spacecraft (M14).
+- **V21d and e.** These are the stated error of the Campaign rule for uncrewed craft in section 4.
 
-The cosmic-ray constants were set with the Mars cruise and the lunar lander, so those two are not listed as tests.
+The cosmic-ray constants were set with the Mars cruise and the lunar lander, so those two are not listed as tests. V17 is weaker than it looks, because the shape was fitted to a model that itself reproduces both Voyagers.
 
 ## 9. What is uncertain or speculative
 
-- Not yet simulated in the script: active regions and flare pairing, high-latitude wind, the electron storm multiplier, solar-event upsets, discharges and forecasts other than arrival time. Their numbers are first guesses.
-- Cosmic-ray shielding beyond 20 g/cm² is Tuned. It decides how deep habitats are buried, so it is the first job for offline transport runs.
+- Not exercised by the script: active regions and the pairing of flares with ejections, high-latitude wind, the electron storm multiplier, solar-event upsets, discharges, the radio flicker, Campaign dose on orbits longer than 6 hours, and forecasts other than arrival time. Their numbers are first guesses.
+- Cosmic-ray shielding beyond 20 g/cm² is Tuned, and so is the factor $c$ below 400 MV. The first decides how deep habitats are buried and the second the dose on the way to the heliopause, so both are the first jobs for offline transport runs.
+- Absorbed dose from cosmic rays carries one factor, 1.55, for measurements that ask for 1.0 to 1.9.
 - Long-term cancer risk per sievert is uncertain by a factor of 2 to 3 (unconfirmed). Displays show dose, and 07 shows risk with a band.
-- The belts of Saturn, Uranus and Neptune are placeholders. Jupiter's shape between Io and Callisto rests on figures of unknown origin.
+- Jupiter's shape between Io and Callisto rests on figures of unknown origin, and the other giants' belts are placeholders.
+- The terms under which the belt data may be shipped are unconfirmed (M8).
 - **Speculative:** active magnetic shields, the heliosphere's tail, and everything beyond about 30 au past the heliopause, where no instrument has worked. We assume uniform interstellar plasma there.
 
 ## 10. Questions for other teams
 
-Answers to questions already asked:
+Answered in this document: the spread of index forecasts for AER-Q11 (M15), the flare flux and radio flicker for GNC-Q4 (M2, M4), and the fusion neutron shield for ADV-Q5 (M11).
 
-- **PRP-Q7 (02).** Besides power, burn time and age, we need the distance and direction from the core, the shield layers and cone, and the fraction of fission products left after fuel erosion.
-- **CRW-Q2 (07).** By the ownership table, 07 owns every crew limit, including the career limit. We deliver the dose.
-- **THP-Q6 (06).** We supply $\Phi$ for the cover glass you name (M13) and own attenuation. Please send glass thickness and whether the back of the array is shielded.
-
-New questions:
-
-- **SWX-Q1 (03).** Can you supply a 48-direction shield map per dose point, metal and hydrogen-rich mass separately, whenever tanks or stages change?
-- **SWX-Q2 (04).** Do you want ap as a 3-hour history of the last 57 hours, or the daily value? Which month's F10.7 do you use beyond Earth?
-- **SWX-Q3 (05).** Will you apply the flare absorption formula, and make satellite navigation noisier with Kp?
-- **SWX-Q4 (producer).** Can we license AE9/AP9 or another newer belt model?
-- **SWX-Q5 (10).** Do the part ratings and the spread around them in section 7 fit your threshold method?
-- **SWX-Q6 (12).** What mass, field and power should an active shield of 1 GV cost?
-- **SWX-Q7 (14).** Which of the uncertain belts and heliosphere numbers start as wide estimates that a probe can narrow?
-- **SWX-Q8 (15).** The event log must not state a heliopause crossing before the player's instruments show it. Can entries be marked hidden?
+- **SWX-Q4 (producer).** Legal review of the terms in M8's table, before any belt table is shipped.
+- **SWX-Q9 (10).** F54 should sum the consequential upset rate of M13, not every upset. Does your counter take a rate that already includes the memory's error correction?
+- **SWX-Q10 (14, missions/escape-probe).** The tail factor $T$ of M14 is a hidden value of the world. Document 14 should hold the agency's estimate of it, and the escape probe's tail windows should show their crossing dates with the band it implies.
+- **SWX-Q11 (06).** The fluence table of M13 is for 100 µm of glass with one side exposed. We will make it offline for your 500 µm option and for the back-side shielding of 0.15 and 0.02 g/cm². Are those the only cases?
 
 ## 11. Sources
 
-Opened this session:
+Opened and checked:
 
 1. Usoskin and others, *Heliospheric modulation of cosmic rays during the neutron monitor era: Calibration using PAMELA data for 2006–2010*, 2017. <https://ar5iv.labs.arxiv.org/html/1705.07197>
 2. Guo and others, *Variations of dose rate observed by MSL/RAD in transit to Mars*, 2015. <https://arxiv.org/pdf/1503.06631>
@@ -615,9 +672,9 @@ Data and code used offline:
 11. NASA AP8 and AE8 models and SHIELDOSE-2 (S. M. Seltzer, NIST, 1994), in the IRBEM library shipped with SpacePy 0.8.0. <https://pypi.org/project/spacepy/>
 12. International Geomagnetic Reference Field, 14th generation, coefficients shipped with SpacePy 0.8.0 (same address).
 
-Seen in search results only, so values taken from them are marked unconfirmed:
+Not opened, so values taken from them are marked unconfirmed:
 
-13. Hathaway, *The Solar Cycle*, 2015. <https://arxiv.org/pdf/1502.07020>
+13. Hathaway, *The Solar Cycle*, 2015. Opened for the form of the cycle curve and the cycle length of 131 ± 14 months. The constants of $b$ were not found in it. <https://arxiv.org/pdf/1502.07020>
 14. Vršnak and others, drag-based model of ejection travel, Solar Physics. <https://link.springer.com/doi/10.1007/s11207-012-0035-4>
 15. Richardson and others, 25 MeV proton events, 2014. <https://authors.library.caltech.edu/46437>
 16. O'Brien and McPherron, ring-current dynamics, 2000. <https://zendy.io/title/10.1029/1998ja000437>
@@ -635,3 +692,4 @@ Seen in search results only, so values taken from them are marked unconfirmed:
 28. Mars surface dose from Curiosity, NTRS 20180007641. <https://ntrs.nasa.gov/citations/20180007641>
 29. *Space Weather Environment During the SpaceX Starlink Satellite Loss in February 2022*. <https://repository.library.noaa.gov/view/noaa/53091>
 30. *Active Radiation Shield for Space Exploration Missions (ARSSEM)*, 2012. <https://arxiv.org/pdf/1209.1907>
+31. Air Force Research Laboratory, *IRENE-AE9/AP9/SPM downloads*, page dated 31 March 2025 (opened). <https://www.vdl.afrl.af.mil/programs/ae9ap9/downloads.php>

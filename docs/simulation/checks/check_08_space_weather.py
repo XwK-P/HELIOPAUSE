@@ -3,7 +3,9 @@
 This is design evidence, not game code, and nothing in the game may import it.
 It implements the simplified equations of document 08 (identifiers SWX-M1 to
 SWX-M15), reproduces every worked number in the document and runs every
-validation case marked "checked" (SWX-V..). Python standard library and numpy only.
+validation case marked "checked" (SWX-V..). A case whose input or tolerance was
+chosen with the answer in view is printed as FIT and is not counted as a pass.
+Python standard library and numpy only.
 
 Embedded data and where they come from:
   ANN   yearly means of sunspot number, adjusted F10.7 and Ap, 1958-2024, from the
@@ -30,6 +32,10 @@ def limit(cid, what, got, lo, hi, unit="", note=""):
     ok = lo <= got <= hi
     RESULTS.append((cid, ok))
     print(f"{cid:9s} {what:58s} computed {got:10.4g} published {lo:g} to {hi:g} {unit:8s} {'PASS' if ok else 'MISS'} {note}")
+FITS = []
+def fit(cid, what, got, ref, unit="", note=""):
+    FITS.append(cid)
+    print(f"{cid:9s} {what:58s} computed {got:10.4g} reference {ref} {unit:8s} FIT, not counted {note}")
 def info(txt): print("          " + txt)
 def head(t): print("\n== " + t)
 trap = np.trapezoid
@@ -66,13 +72,15 @@ c = np.polyfit(ANN[tr, 1], ANN[tr, 2], 1)
 info(f"F10.7 yearly fit on 1958-1990: {c[1]:.1f} + {c[0]:.3f} S (document uses 62.5 + 0.66 S)")
 pred = 62.5 + 0.66 * ANN[te, 1]
 rms = float(np.sqrt(np.mean(((pred - ANN[te, 2]) / ANN[te, 2])**2)))
-limit("SWX-V1", "F10.7 = 62.5+0.66 S, rms error on 1991-2024 yearly means", 100*rms, 0, 5, "%", "(fit used 1958-1990 only)")
+fit("SWX-V1", "F10.7 = 62.5+0.66 S, rms error on 1991-2024 yearly means", 100*rms, "5", "%", "(coefficients were set on the daily record of the whole period)")
+pred2 = c[1] + c[0] * ANN[te, 1]
+info(f"the 1958-1990 yearly fit alone, applied to 1991-2024: rms error {100*float(np.sqrt(np.mean(((pred2 - ANN[te, 2]) / ANN[te, 2])**2))):.1f}%")
 
 # ----------------------------------------------------------------------------- M2
 head("SWX-M2 flares")
 def flares_per_cycle(F): return 2000 * (F / 1e-5)**-1.02 * math.exp(-(F - 1e-5) / 1e-3)
 case("SWX-V2a", "M5 or larger flares per cycle", flares_per_cycle(5e-5), 350, 0.2)
-case("SWX-V2b", "X10 or larger flares per cycle", flares_per_cycle(1e-3), 8, 0.2)
+fit("SWX-V2b", "X10 or larger flares per cycle", flares_per_cycle(1e-3), "8", "", "(the cutoff flux was chosen against this count)")
 limit("SWX-V2c", "X20 or larger flares per cycle", flares_per_cycle(2e-3), 0, 1, "", "(scale says fewer than 1)")
 info(f"X1 per cycle {flares_per_cycle(1e-4):.0f} (fitted to 175)")
 meanS = float(np.mean(ANN[:, 1])); info(f"mean yearly sunspot number 1958-2024 {meanS:.1f}; M1 rate = 0.0063*S per day -> {0.0063*180:.2f}/day at S=180, {0.0063*82*4018:.0f} per cycle at mean S 82")
@@ -163,7 +171,7 @@ info(f"S1 events per cycle {cnt[10]:.0f} (threshold speed 1500 km/s was tuned to
 case("SWX-V6a", "S2 events (100 pfu) per cycle at Earth", cnt[100], 25, 0.3)
 case("SWX-V6b", "S3 events (1000 pfu) per cycle at Earth", cnt[1e3], 10, 0.3)
 case("SWX-V6c", "S4 events (10,000 pfu) per cycle at Earth", cnt[1e4], 3, 0.3)
-limit("SWX-V6d", "S5 events (100,000 pfu) per cycle at Earth", cnt[1e5], 0, 1)
+fit("SWX-V6d", "S5 events (100,000 pfu) per cycle at Earth", cnt[1e5], "under 1", "", "(the saturation caps intensity near 47,000 pfu)")
 def t_onset(T, r_au=1.0, V=400.0, dlon=0.0):
     "minutes after launch until the first protons of energy T (MeV) arrive"
     g = 1 + T / MEV_P; beta = math.sqrt(1 - 1 / g**2)
@@ -236,11 +244,14 @@ ap = np.concatenate([q[0] for q in sims]); Ap = ap.mean(1); yrs = 55.0; mx = ap.
 f = lambda L: (Ap >= L).sum() / yrs
 info(f"generator, 5 cycles: mean V {np.mean([q[1].mean() for q in sims]):.0f} km/s, n {np.mean([q[2].mean() for q in sims]):.1f} /cm3, B {np.mean([q[3].mean() for q in sims]):.1f} nT; ejections reaching Earth per cycle {np.mean([q[4] for q in sims]):.0f}")
 info(f"tuned quantities: mean Ap {Ap.mean():.1f} (12.8), days per year with Ap>=15 {f(15):.0f} (99), Ap>=50 {f(50):.1f} (8.9)")
-case("SWX-V7a", "median daily Ap", float(np.median(Ap)), 8, 0.2)
-case("SWX-V7b", "days per year with Ap at or above 30", f(30), 29.1, 0.2)
+fit("SWX-V7a", "median daily Ap", float(np.median(Ap)), "8", "", "(drivers tuned on this distribution)")
+fit("SWX-V7b", "days per year with Ap at or above 30", f(30), "29.1", "", "(between the tuned 15 and 50)")
 case("SWX-V7c", "days per year with Ap at or above 100", f(100), 1.61, 0.3)
-case("SWX-V7d", "days per 11 years reaching Kp 5", (mx >= 47).sum() / 5, 602, 0.2)
+fit("SWX-V7d", "days per 11 years reaching Kp 5", (mx >= 47).sum() / 5, "602", "", "(next to the tuned Ap of 50)")
 case("SWX-V7e", "days per 11 years reaching Kp 8-", (mx >= 178).sum() / 5, 37, 0.3)
+kk = np.concatenate([np.searchsorted(APT, q[0].ravel()) / 3 for q in sims[2:3]])
+info("Kp from the generator: spread about the mean %.2f; rms change after 3 h %.2f, 1 day %.2f, 3 days %.2f, 7 days %.2f, 27 days %.2f (persistence error; a forecast is no worse than the smaller of this and the spread)" % ((kk.std(),) + tuple(float(np.sqrt(np.mean((kk[n:] - kk[:-n])**2))) for n in (1, 8, 24, 56, 216))))
+for lead in (1, 3, 7, 27, 81): info(f"F10.7 forecast spread at F81 = 150, {lead} days ahead: rotation term {0.26*(150-62.5)*math.sqrt(1-math.exp(-2*lead/25)):.1f}, monthly term {0.13*(150-62.5)*math.sqrt(1-math.exp(-2*lead/40)):.1f} flux units")
 xx = 0.0
 for h in range(12): xx = dst_step(xx, 700.0, -30.0)
 P20 = 1.6726e-6 * 1.16 * 15 * 700**2
@@ -288,9 +299,9 @@ def geod(lat, lon, alt):
     return np.array([(N+alt)*np.cos(lat)*np.cos(lon), (N+alt)*np.cos(lat)*np.sin(lon), (N*(1-e2)+alt)*np.sin(lat)]).T / 6371.2
 for nm, gh in (("1970", G70), ("2025", G25)):
     B0, c, ax = ecc_dipole(gh); info(f"{nm}: dipole {B0/1000:.2f} uT, center offset {np.linalg.norm(c)*6371.2:.0f} km toward lat {math.degrees(math.asin(c[2]/np.linalg.norm(c))):.0f}, lon {math.degrees(math.atan2(c[1],c[0])):.0f}; axis at lat {math.degrees(math.asin(ax[2])):.1f}, lon {math.degrees(math.atan2(ax[1],ax[0])):.1f}")
-for nm, la, lo, R in (("Tsumeb", -19.2, 17.58, 9.15), ("Rome", 41.86, 12.47, 6.27), ("Climax", 39.37, -106.18, 2.99), ("Kiel", 54.34, 10.12, 2.36), ("Oulu", 65.05, 25.47, 0.81)):
+for cid, nm, la, lo, R in (("a", "Tsumeb", -19.2, 17.58, 9.15), ("b", "Rome", 41.86, 12.47, 6.27), ("c", "Climax", 39.37, -106.18, 2.99), ("d", "Kiel", 54.34, 10.12, 2.36), ("e", "Oulu", 65.05, 25.47, 0.81)):
     L = L_of(G70, geod(np.array([la]), np.array([lo]), np.array([20.0])))[0]
-    case("SWX-V8", f"vertical cutoff at {nm} (L {L:.2f})", 14.5 / L**2, R, 0.2, "GV", "(published value unconfirmed)")
+    case("SWX-V8" + cid, f"vertical cutoff at {nm} (L {L:.2f})", 14.5 / L**2, R, 0.1, "GV", "(published value unconfirmed)")
 
 # ----------------------------------------------------------------------------- M8
 head("SWX-M8 Earth's trapped belts, compact table")
@@ -300,11 +311,15 @@ PMIN = np.array([(1.15,1.07,47.18,0,.118,.0737,.0472,.0266,.0113,.00496),(1.2,1.
 EMAX = np.array([(1.3,1.6,1.3,2.92,28.3,2.23,.387,.00762,.00322,.00184),(1.4,2.09,0,2.42,99.6,14.1,2.67,.0238,.00982,.00594),(1.5,2.65,1.56,1.53,157,21.1,4.77,.0372,.0159,.00959),(1.7,4.12,1.61,1.59,216,11,1.65,.0411,.0208,.0118),(2,7.17,1.83,1.29,160,1.61,.125,.0282,.0152,.00824),(2.5,16.29,1.4,3.14,84.3,2.77,.277,.0121,.00638,.00353),(3,42.07,1.06,1.6,95.3,28.5,5.78,.239,.00889,.00615),(3.5,67.13,.62,1.2,192,57.5,14,.601,.0186,.013),(4,100.54,.59,1.13,291,86.9,18.4,.437,.026,.0181),(4.5,143.89,.59,1.11,364,92.7,13.4,.297,.0266,.0182),(5,197.69,.59,1.1,322,65.3,8.09,.15,.0207,.0139),(5.5,264.32,.59,1.09,236,40.4,4.58,.0908,.0142,.00938),(6,343.9,.58,1.1,157,22.5,2.36,.0486,.00911,.00591),(6.6,461.88,.59,1.09,90.7,10.5,.921,.0226,.00501,.00318),(7.5,676.21,.59,1.2,23.5,2.01,.115,.00568,.00148,.000884),(9,900,.75,.62,.403,.0133,.00106,.000239,7.91e-5,3.8e-5)])
 EQ = np.array([(1.7,1.62,1.65),(2,.0947,.125),(2.5,.0737,.277),(3,1.42,5.78),(3.5,4.38,14),(4,8.69,18.4),(4.5,11.3,13.4),(5,8.08,8.09)])   # L, quiet and active Sun electron dose behind 1 g/cm2
 info("electron dose, quiet over active Sun, 1 g/cm2: " + ", ".join(f"L {l:g} {a/b:.2f}" for l, a, b in EQ))
+def lnD(row, d):
+    "log of dose at depth d: log-log between columns, the 0.2 value held below, the 5-to-10 slope continued above"
+    l = np.log(row)
+    return l[-1] + (l[-1] - l[-2]) / math.log(2) * math.log(d / 10) if d > 10 else float(np.interp(math.log(d), np.log(DD), l))
 def belt(Tb, L, b, d):
     "tissue dose rate, Gy/day, at the center of an aluminum sphere of d g/cm2"
     L = np.asarray(L, float); ok = (L >= Tb[0, 0]) & (L <= Tb[-1, 0]); l = np.clip(L, Tb[0, 0], Tb[-1, 0])
     bc = np.exp(np.interp(l, Tb[:, 0], np.log(Tb[:, 1]))); m = np.interp(l, Tb[:, 0], Tb[:, 2]); n = np.interp(l, Tb[:, 0], Tb[:, 3])
-    D0 = np.exp(np.interp(l, Tb[:, 0], [np.interp(math.log(d), np.log(DD), np.log(r[4:])) for r in Tb]))
+    D0 = np.exp(np.interp(l, Tb[:, 0], [lnD(r[4:], d) for r in Tb]))
     return np.where(ok & (b < bc), D0 * b**-m * np.clip((bc - b) / (bc - 1), 0, 1)**n, 0.0)
 def LB(gh, X):
     L = L_of(gh, X); return L, np.maximum(field(gh, X) * 1e-5 * L**3 / 0.3117, 1.0)
@@ -313,11 +328,11 @@ def leo(h, inc, days=3, dt=60.0):
     u = n * t; Om = (-9.96 * (6378 / a)**3.5 * math.cos(i) * math.pi / 180 / DAY - 7.2921159e-5) * t
     return np.degrees(np.arcsin(np.sin(u) * math.sin(i))), np.degrees(np.arctan2(np.cos(u)*np.sin(Om) + np.sin(u)*math.cos(i)*np.cos(Om), np.cos(u)*np.cos(Om) - np.sin(u)*math.cos(i)*np.sin(Om)))
 la, lo = leo(400, 51.6, 30); LL, bb = LB(G70, geod(la, lo, 400.0))
-for d, ref in ((1, 0.986), (2, 0.791), (5, 0.575), (10, 0.393)):
-    case("SWX-V9", f"protons, 400 km x 51.6 deg, {d} g/cm2, against full AP8", 1e3*belt(PMAX, LL, bb, d).mean(), ref, 0.5, "mGy/day")
-for d, ref in ((1, 2.01), (2, 1.51), (5, 1.00), (10, 0.614)):
-    case("SWX-V9", f"protons, same orbit, quiet Sun, {d} g/cm2, against full AP8", 1e3*belt(PMIN, LL, bb, d).mean(), ref, 0.5, "mGy/day")
-case("SWX-V9", "electrons, same orbit, 1 g/cm2, against full AE8", 1e3*belt(EMAX, LL, bb, 1).mean(), 4.72, 0.5, "mGy/day")
+for cid, d, ref in (("a", 1, 0.986), ("b", 2, 0.791), ("c", 5, 0.575), ("d", 10, 0.393)):
+    case("SWX-V9" + cid, f"protons, 400 km x 51.6 deg, {d} g/cm2, against full AP8", 1e3*belt(PMAX, LL, bb, d).mean(), ref, 0.5, "mGy/day")
+for cid, d, ref in (("e", 1, 2.01), ("f", 2, 1.51), ("g", 5, 1.00), ("h", 10, 0.614)):
+    case("SWX-V9" + cid, f"protons, same orbit, quiet Sun, {d} g/cm2, against full AP8", 1e3*belt(PMIN, LL, bb, d).mean(), ref, 0.5, "mGy/day")
+case("SWX-V9i", "electrons, same orbit, 1 g/cm2, against full AE8", 1e3*belt(EMAX, LL, bb, 1).mean(), 4.72, 0.5, "mGy/day")
 saa = belt(PMAX, LL, bb, 5) > 0.05 * belt(PMAX, LL, bb, 5).max(); info(f"fraction of time in the anomaly {100*saa.mean():.1f}%; peak rate behind 5 g/cm2 {1e3*belt(PMAX,LL,bb,5).max()/24:.2f} mGy/h")
 info("station orbit protons, quiet over active Sun: compact table " + ", ".join(f"{d} g/cm2 {belt(PMIN,LL,bb,d).mean()/belt(PMAX,LL,bb,d).mean():.2f}" for d in (2, 5, 10)) + "; full models 1.91, 1.74, 1.56")
 def grid_mean(h, inc, N=96, M=72):
@@ -325,9 +340,9 @@ def grid_mean(h, inc, N=96, M=72):
     u, O = np.meshgrid((np.arange(N) + .5)*2*np.pi/N, (np.arange(M) + .5)*2*np.pi/M); i = math.radians(inc)
     a = np.degrees(np.arcsin(np.sin(u)*math.sin(i))).ravel(); o = np.degrees(np.arctan2(np.cos(u)*np.sin(O) + np.sin(u)*math.cos(i)*np.cos(O), np.cos(u)*np.cos(O) - np.sin(u)*math.cos(i)*np.sin(O))).ravel()
     L, b = LB(G70, geod(a, o, float(h))); return belt(PMAX, L, b, 5).mean()
-for h, inc in ((400, 51.6), (800, 98.6)):
+for cid, h, inc in (("b", 400, 51.6), ("c", 800, 98.6)):
     la2, lo2 = leo(h, inc, 180); L2, b2 = LB(G70, geod(la2, lo2, float(h))); p2 = belt(PMAX, L2, b2, 5); g2 = grid_mean(h, inc)
-    case("SWX-V21b", f"belt dose, {h} km x {inc} deg, 180 days, orbit grid / 60 s steps", 1e3*g2, 1e3*p2.mean(), 0.01, "mGy/day")
+    case("SWX-V21" + cid, f"belt dose, {h} km x {inc} deg, 180 days, orbit grid / 60 s steps", 1e3*g2, 1e3*p2.mean(), 0.01, "mGy/day")
     info(f"   the same grid against shorter stays: " + ", ".join(f"{d} d {100*(g2/p2[:d*1440].mean()-1):+.1f}%" for d in (1, 3, 10, 30, 60, 90)))
 info(f"geostationary, 0.5 g/cm2 (1.85 mm): {belt(EMAX,6.6,1.0,.5)*365.25:.0f} Gy/yr tissue; 1 g/cm2 {belt(EMAX,6.6,1.0,1)*365.25:.0f} Gy/yr")
 
@@ -358,7 +373,7 @@ def gcr_free(phi, Rc=0.0):
     return D, H, parts
 case("SWX-V10", "proton stopping power in water at 100 MeV", float(bethe(100.0)), 7.289, 0.01, "MeV cm2/g", "(PSTAR, unconfirmed)")
 D4, H4, parts = gcr_free(400.0)
-case("SWX-V11", "unshielded dose rate at solar minimum (400 MV)", D4*365.25, 162, 0.10, "mGy/yr")
+case("SWX-V11", "unshielded dose at 400 MV before the 1.55 scale factor", D4*365.25, 162, 0.10, "mGy/yr")
 info(f"unshielded dose equivalent at a point, 400 MV: {H4*365.25:.0f} mSv/yr, mean quality factor {H4/D4:.2f}; protons {100*parts[0][1]/D4:.0f}% of dose but {100*parts[0][2]/H4:.0f}% of dose equivalent; iron group {100*parts[-1][1]/D4:.0f}% and {100*parts[-1][2]/H4:.0f}%")
 for ph in (250, 400, 550, 650, 800, 1000, 1300):
     a, b, _ = gcr_free(ph); info(f"phi {ph:5d} MV: {a:.3f} mGy/day, {b:.2f} mSv/day, protons {trap(J(TG,ph),TG)*4*np.pi/1e4:.2f} /cm2/s")
@@ -369,6 +384,7 @@ RD = {"al": np.array([1,.91,.87,.83,.79,.74,.66,.52,.30,.035,.0012]), "pe": np.a
 RH = {"al": np.array([1,.81,.70,.62,.55,.54,.54,.49,.29,.030,.0009]), "pe": np.array([1,.75,.61,.51,.45,.44,.42,.32,.14,.010,.0003])}   # flat from 20 to 50 g/cm2, as transport codes find
 def rx(tb, mat, x): return np.exp(np.interp(x, XR, np.log(tb[mat])))
 KD, KH = 1.55, 1.15
+column_gale = 840 / 3.71 / 10       # g/cm2 above the Curiosity site
 def gcr_in(phi, x, mat="al", Rc=0.0, sky=1.0, albedo=1.0):
     a, b, _ = gcr_free(phi, Rc); return KD*a*rx(RD, mat, x)*sky*albedo, KH*b*rx(RH, mat, x)*sky*albedo
 phr = 650.0; d0, h0, _ = gcr_free(phr); d3, h3, _ = gcr_free(395.0)
@@ -376,7 +392,7 @@ kd = [0.458/(d0*rx(RD,"al",16)), 0.319/(d3*.5*1.08)]; kh = [1.84/(h0*rx(RH,"al",
 info(f"calibration ratios measured/first-principles: cruise D {kd[0]:.2f} H {kh[0]:.2f}; lunar lander D {kd[1]:.2f} H {kh[1]:.2f}; geometric means {math.sqrt(kd[0]*kd[1]):.2f} and {math.sqrt(kh[0]*kh[1]):.2f}")
 d, h = gcr_in(650, 16); info(f"cruise to Mars 2011-12 (16 g/cm2, 650 MV) after calibration: {d:.3f} mGy/day, {h:.2f} mSv/day (measured 0.458-0.481, 1.84 +-0.33)")
 d, h = gcr_in(395, 0, sky=.5, albedo=1.08); info(f"lunar surface 2019 after calibration: {d:.3f} mGy/day, {h:.2f} mSv/day (measured 0.319, 1.369)")
-d, h = gcr_in(640, 30, sky=.5, albedo=1.10)
+d, h = gcr_in(640, 1.8 * column_gale, sky=.5, albedo=1.10)
 case("SWX-V12a", "Mars surface absorbed dose, 2012-13", d, 0.210, 0.30, "mGy/day")
 case("SWX-V12b", "Mars surface dose equivalent, 2012-13", h, 0.64, 0.30, "mSv/day")
 p26 = phi1(97.0)
@@ -393,10 +409,11 @@ Rcv = 14.5 / LL**2; fD, fH = np.interp(Rcv, Rcs, TD).mean(), np.interp(Rcv, Rcs,
 info(f"station orbit: mean dose transmission {fD:.3f}, dose equivalent {fH:.3f}, visible sky {sky_leo(400):.3f}")
 for nm, S, Tb in (("active Sun", 150, PMAX), ("quiet Sun", 10, PMIN)):
     d, h = gcr_in(phi1(S), 20, sky=sky_leo(400))
-    pb = 1e3*belt(Tb, LL, bb, 10).mean() * .6
-    info(f"station cabin 20 g/cm2, {nm}: cosmic rays {d*fD:.3f} mGy/day {h*fH:.3f} mSv/day, belt protons {pb:.3f} mGy/day, total {d*fD+pb:.3f} mGy/day {h*fH+1.5*pb:.3f} mSv/day")
-    if S < 50: iss = h*fH + 1.5*pb
-limit("SWX-V13", "station crew dose equivalent, quiet Sun", iss, 0.4, 0.8, "mSv/day", "(range unconfirmed)")
+    pb = 1e3*belt(Tb, LL, bb, 20 + 7*1.3).mean()           # effective-dose depth: hull plus 7 g/cm2 of tissue counted as 9.1 of aluminum
+    he = .51*h*fH + 1.5*pb
+    info(f"station crew behind 20 g/cm2, {nm}: cosmic rays {d*fD:.3f} mGy/day, {h*fH:.3f} mSv/day at a point, {.51*h*fH:.3f} effective; belt protons at 29.1 g/cm2 {pb:.3f} mGy/day; effective total {he:.3f} mSv/day (with the point value and 0.6 of the 10 g/cm2 belt dose: {h*fH + 1.5*.6*1e3*belt(Tb, LL, bb, 10).mean():.3f})")
+    if S < 50: iss = he
+fit("SWX-V13", "station crew effective dose equivalent, quiet Sun", iss, "0.4 to 0.8", "mSv/day", "(dose-point depth and body factor were settled with the answer in view; range unconfirmed)")
 
 # ----------------------------------------------------------------------------- M11
 head("SWX-M11 proton dose kernel")
@@ -411,7 +428,7 @@ def depth_dose(x, dfdE, tissue=0.0, qual=False):
     return trap(fl * Sw[ok] * w, TT[ok]) * 1.602e-10
 king = lambda E: 7.9e9 / 26.5 * np.exp((30 - E) / 26.5)
 SD2_KING = {.5: 52.10, 1: 33.28, 2: 17.78, 5: 5.282, 10: 1.325, 20: .1761}
-for x, ref in SD2_KING.items(): case("SWX-V14", f"Aug 1972 spectrum, tissue dose at center of {x} g/cm2 Al", depth_dose(x, king), ref, 0.10, "Gy")
+for cid, (x, ref) in zip("abcdef", SD2_KING.items()): case("SWX-V14" + cid, f"Aug 1972 spectrum, tissue dose at center of {x} g/cm2 Al", depth_dose(x, king), ref, 0.10, "Gy")
 def sep_spec(F30, R0): return lambda E: F30 / R0 * np.exp((R30 - Rig(E)) / R0) * dRdT(E)
 info("dose (Gy) per 1e9 protons/cm2 above 30 MeV, by spectrum hardness R0 and aluminum depth:")
 info("   R0 MV   " + " ".join(f"{x:>8g}" for x in (.3, 1, 2, 5, 10, 20, 40)))
@@ -428,6 +445,19 @@ info("aluminum depth that stops protons, g/cm2, fit against integration: " + ", 
 for Rc in (.3, .5, .7):
     Tc = math.sqrt((1000*Rc)**2 + MEV_P**2) - MEV_P; xe = 5 + 6.5; f80 = sep_spec(1e9, 80.); g80 = lambda E: f80(E) * (E > Tc)
     info(f"cutoff {Rc} GV ({Tc:.0f} MeV) treated as depth {xcut(Tc):.1f} g/cm2: blood-forming dose behind 5 g/cm2 {depth_dose(max(xe, xcut(Tc)), f80):.3g} Gy, direct integration {depth_dose(xe, g80):.3g} Gy")
+XS80 = np.array([.3, 1, 2, 5, 10, 20, 40.]); D80 = np.array([15.1, 4.71, 2.06, .542, .153, .0317, .0041])
+def sep_tab(x):
+    "M11 table row for 80 MV, log-log, end slopes continued"
+    lx, lX, lD = np.log(x), np.log(XS80), np.log(D80); y = np.interp(lx, lX, lD)
+    return np.exp(np.where(lx > lX[-1], lD[-1] + (lD[-1]-lD[-2])/(lX[-1]-lX[-2])*(lx-lX[-1]), y))
+hh = prof(np.arange(2880)/60 + 1/120, 3.0, 10.0)
+for cid, h_, inc in (("d", 400, 51.6), ("e", 800, 98.6)):
+    la3, lo3 = leo(h_, inc, 30); L3 = L_of(G70, geod(la3, lo3, float(h_))); Tc3 = np.sqrt((14.5e3/L3**2)**2 + MEV_P**2) - MEV_P
+    rate = sep_tab(np.maximum(5 + 7*1.3, xcut(Tc3))); e10 = []; ec = []
+    for o in range(0, 40000, 97):
+        seg = rate[o:o+2880]; ex = (seg*hh).sum(); e10.append((seg[::10]*hh[::10]).sum()*10/ex - 1); ec.append(rate.mean()*hh.sum()/ex - 1)
+    info(f"solar event, effective dose behind 5 g/cm2, {h_} km x {inc} deg, {len(ec)} start times: 10-minute steps against 60 s {100*min(e10):+.0f}% to {100*max(e10):+.0f}%; orbit-mean rate against 60 s {100*min(ec):+.1f}% to {100*max(ec):+.1f}%, rms {100*float(np.std(ec)):.1f}%; share of the free-space dose that gets in {rate.mean()/sep_tab(np.array([14.1]))[0]:.3f}")
+    case("SWX-V21" + cid, f"solar event in {h_} km orbit, orbit-mean rate / 60 s steps, worst start", 1 + max(ec, key=abs), 1.0, 0.01)
 pol = lambda x: 1.27 * x
 info(f"same proton range: 10 g/cm2 of polyethylene stops what {pol(10):.1f} g/cm2 of aluminum stops")
 
@@ -448,8 +478,9 @@ for nm, args in (("outbound", (9.98, -164.84, 334.4, 10.834, 7.367, 60.07, 1)), 
     for d in (2, 5, 7.5):
         p, el = belt(PMAX, L, b, d).sum()*dt/DAY*1e3, belt(EMAX, L, b, d).sum()*dt/DAY*1e3; tot[nm, d] = p + el
         info(f"{nm:9s} behind {d:4g} g/cm2: protons {p:.3f} mGy, electrons {el:.3f} mGy; lowest L crossed at b<2: {L[(b<2)].min() if (b<2).any() else float('nan'):.2f}")
-sel = .6 * (tot["outbound", 5] + tot["return", 5]); g11 = gcr_in(phi1(149), 7.5)[0] * 8.1
-case("SWX-V15", "Apollo 11 mission skin dose", sel + g11, 1.8, 0.5, "mGy", f"(belts {sel:.2f}, cosmic rays {g11:.2f}; 0.18 rad)")
+sel = .5 * (tot["outbound", 7.5] + tot["return", 7.5]); g11 = gcr_in(phi1(149), 7.5)[0] * 8.1      # skin sees half the sky for belt particles
+case("SWX-V15", "Apollo 11 mission skin dose", sel + g11, 1.8, 0.3, "mGy", f"(belts {sel:.2f}, cosmic rays {g11:.2f}; published 0.18 rad unconfirmed)")
+info(f"the same without the 1.55 scale factor: {sel + g11/KD:.2f} mGy")
 
 # ----------------------------------------------------------------------------- M10
 head("SWX-M10 Jupiter")
@@ -546,9 +577,9 @@ def phi_r(r, phiE, Rt, Rh, s=.35, r0=1.0, step=18.0):
     return max(phiE * inn + (s * phiE - step) * min(1, (Rh - r) / (Rh - Rt)) + step, step)
 E70 = TG > .07; cnt70 = lambda ph: trap(J(TG, ph) * E70, TG)
 info("modulation and proton flux above 70 MeV relative to interstellar, phi(1 au)=600 MV: " + ", ".join(f"{r:g} au {phi_r(r,600,90,120):.0f} MV {cnt70(phi_r(r,600,90,120))/cnt70(0.):.2f}" for r in (1, 5.2, 10, 30, 60, 90, 105, 115, 119.99, 121)))
-info(f"SWX-V20 (a fit, not counted): cosmic-ray step at the heliopause above 70 MeV {100*(cnt70(0.)/cnt70(phi_r(119.999,600,90,120)) - 1):.1f}%, Voyager 1 about 9.3% (unconfirmed)")
+fit("SWX-V20", "cosmic-ray step at the heliopause above 70 MeV", 100*(cnt70(0.)/cnt70(phi_r(119.999,600,90,120)) - 1), "9.3", "%", "(the 18 MV step was set to it; Voyager 1 value unconfirmed)")
 g = (cnt70(phi_r(10., 600, 90, 120)) / cnt70(phi_r(1., 600, 90, 120)))**(1/9) - 1; info(f"radial gradient 1 to 10 au {100*g:.1f}% per au; 10 to 60 au {100*((cnt70(phi_r(60.,600,90,120))/cnt70(phi_r(10.,600,90,120)))**(1/50)-1):.2f}% per au")
-a, b, _ = gcr_free(5.0); info(f"interstellar unshielded dose: {a:.2f} mGy/day, {b:.1f} mSv/day at a point; {b/gcr_free(650)[1]:.1f} times the value at Earth at 650 MV")
+a, b, _ = gcr_free(0.0); info(f"interstellar unshielded dose: {a:.2f} mGy/day, {b:.1f} mSv/day at a point; {b/gcr_free(650)[1]:.1f} times the value at Earth at 650 MV")
 def Bpark(r, V=430., Br0=3.5, lat=0.0):
     br = Br0 / r**2; bp = br * OMEGA_SUN * (r*AU - 10*RSUN) * math.cos(lat) / V; return br, bp, math.hypot(br, bp)
 def hard_dose(phi, Tmin=.15):
@@ -557,7 +588,17 @@ def hard_dose(phi, Tmin=.15):
     for Z, A, F in GROUPS:
         q = TG > Tmin; L = bethe(TG[q]*1000, Z)*.1; h += trap(J(TG[q], phi, 1.0 if Z == 1 else A/Z)*F*L*Q60(L), TG[q])
     return h
-info(f"dose equivalent outside the heliosphere over Earth at 650 MV, counting only nuclei above 150 MeV per nucleon: {hard_dose(5.)/hard_dose(650.):.1f} times")
+info(f"dose equivalent outside the heliosphere over Earth at 650 MV, counting only nuclei above 150 MeV per nucleon: {hard_dose(0.)/hard_dose(650.):.1f} times")
+def hardness(phi): return min(1.0, (hard_dose(phi)/hard_dose(400.)) / (gcr_free(phi)[1]/gcr_free(400.)[1]))
+PHS = (0, 18, 50, 100, 200, 300, 400)
+info("unshielded rates below 400 MV, mGy/day and mSv/day: " + ", ".join(f"{q} MV {gcr_free(float(q))[0]:.2f}/{gcr_free(float(q))[1]:.1f}" for q in PHS[:5]))
+info("soft-spectrum factor c(phi) for dose equivalent behind 10 g/cm2 or more: " + ", ".join(f"{q} MV {hardness(float(q)):.2f}" for q in PHS))
+for x in (0, 5, 10, 20):
+    ci, co = (1 + (hardness(q) - 1) * min(x/10, 1) for q in (18., 0.))
+    i_, o_ = KH*gcr_free(18.)[1]*rx(RH, "al", x)*ci, KH*gcr_free(0.)[1]*rx(RH, "al", x)*co
+    info(f"heliopause step in dose equivalent behind {x} g/cm2 of aluminum: {i_:.2f} to {o_:.2f} mSv/day at a point ({100*(o_/i_-1):+.0f}%)")
+x20 = KH*gcr_free(0.)[1]*rx(RH, "al", 20)*hardness(0.); e20 = KH*gcr_free(650.)[1]*rx(RH, "al", 20)
+info(f"behind 20 g/cm2 of aluminum, interstellar space over Earth's distance at 650 MV: {x20/e20:.1f} times ({.51*x20*365.25:.0f} against {.51*e20*365.25:.0f} mSv/year effective)")
 xs = np.array([0, .5, .9, 1.0]); info("heliosheath field, nT, at depth fraction 0/0.5/0.9/1: " + "/".join(f"{2.4*Bpark(85.)[1]*(1+2.5*x*x):.2f}" for x in xs))
 K = 12
 def ripple(u, t, seed, sig, lam=(.15, 1.2), T=(1., 8.)):
@@ -579,12 +620,24 @@ info("electron density beyond the heliopause: " + ", ".join(f"+{x} au {ne_ism(x)
 info("spiral field, nT (radial, azimuthal, total): " + "; ".join(f"{r:g} au " + ", ".join(f"{x:.3g}" for x in Bpark(r)) for r in (.05, .39, 1, 1.52, 5.2, 30, 85)))
 info(f"wind just inside the shock at 85 au: {430*slow(85.):.0f} km/s; after a 2.4-fold compression {430*slow(85.)/2.4:.0f} km/s, {n_out(85.)*2.4*1e3:.2f}e-3 /cm3, {2.4*Bpark(85.)[1]:.3f} nT")
 
+sig_cx = lambda EkeV: (4.15 - .531*math.log(EkeV))**2 * (1 - math.exp(-67.3/EkeV))**4.5 * 1e-16      # cm2, hydrogen charge exchange (unconfirmed)
+def tail_len(nH, vflow, vrel): return vflow / (nH * sig_cx(5.22e-6 * vrel**2) * vrel * 1e5) / AU      # au; speeds in km/s
+info(f"heliotail: charge-exchange length at 0.10 /cm3, flow 100 km/s, relative speed 150 km/s: {tail_len(.10,100,150):.0f} au; range {tail_len(.15,50,200):.0f} to {tail_len(.07,150,120):.0f} au; added to the 125 au tailward shock: {125+tail_len(.10,100,150):.0f} au ({125+tail_len(.15,50,200):.0f} to {125+tail_len(.07,150,120):.0f})")
+G180, G120 = (2/.1)**.35, 4**.35
+info("heliopause straight down the tail for tail factors exp(-0.8, -0.4, 0, 0.4, 0.8): " + ", ".join(f"{RH1*(G120 + math.exp(z)*(G180-G120))*(1+.075*(-NOSE[2])+.23*NOSE[2]**2):.0f}" for z in (-.8, -.4, 0, .4, .8)) + " au")
+def scint(f_GHz, q_rs, S=90.): return min(1.0, (f_GHz/8.4)**-1.4 * (q_rs/3.7)**-1.55 * (.6 + .4*S/90))
+info("radio scintillation index for a ray passing the Sun at 4/8/12/20/40 solar radii, S = 90: " + "; ".join(f"{nm} " + "/".join(f"{scint(f, q):.2f}" for q in (4, 8, 12, 20, 40)) for nm, f in (("2.3 GHz", 2.3), ("8.4 GHz", 8.4), ("32 GHz", 32.))))
+lam = fom(1e-8, 3, 500); words = 8 * 2**30 / 64
+info(f"one gigabyte of commercial memory in 72-bit corrected words: uncorrectable double errors per day, scrubbed daily {words*(72*lam)**2/2:.3f}, hourly {words*(72*lam)**2/2/24:.4f}")
+
 # ----------------------------------------------------------------------------- nuclear
 head("SWX-M11 spent reactor")
-def decay(P0, burn, t): return .0622 * P0 * (t**-.2 - (t + burn)**-.2)
+MU = np.array([.13, .0146, 1.76e-3, 3.17e-4, 5.35e-5, 1.05e-5, 1.14e-6, 1.99e-7, 4.82e-8, 2.62e-9]); GA = np.array([1.96, 1.54, .945, .850, .461, .247, .171, .116, .0649, .0429]) / 100
+def decay(P0, burn, t): return float(P0 * (GA * (1 - np.exp(-MU * burn)) * np.exp(-MU * t)).sum())      # ten groups of THP-M16 (document 06)
 def spent_dose(P0, burn, t, r, esc=.25): return .5 * esc * decay(P0, burn, t) / (4*math.pi*r*r) * .0031 * 3600
 for lab, t in (("1 hour", 3600.), ("1 day", 86400.), ("30 days", 30*86400.), ("1 year", 3.156e7)): info(f"1100 MW engine after a 1 h burn, {lab:7s} later: decay heat {decay(1.1e9,3600,t)/1e3:9.3g} kW, dose rate at 100 m {spent_dose(1.1e9,3600,t,100.):.3g} Gy/h")
 
 # ----------------------------------------------------------------------------- summary
 np_, nm_ = sum(o for _, o in RESULTS), sum(not o for _, o in RESULTS)
-print(f"\n{np_} PASS, {nm_} MISS, {time.time()-T_START:.1f} s")
+print("\nmisses: " + ", ".join(c for c, o in RESULTS if not o))
+print(f"{np_} PASS, {nm_} MISS, {len(FITS)} FIT (not counted), {time.time()-T_START:.1f} s")

@@ -2,9 +2,11 @@
 
 This is evidence for the design, not game code, and nothing in the game should import it. It predicts
 the static-fire numbers of the A-7 and V-2 engines, flies Mercury-Redstone 3 (5 May 1961) from liftoff
-to splashdown, flies a V-2 with the same code, and measures what moves the splashdown point.
+to splashdown, flies Mercury-Redstone 4 and 2 and a V-2 with the same code, and measures what moves the
+splashdown point.
 
-Tags: S1 to S9 = source number in the document, U = remembered, not confirmed, A = analytic.
+Tags: S1 to S8 = source number in the document, U = not confirmed or our estimate, A = analytic. S3 gives only
+a second value of the flight duration, 15 min 28 s.
 Cases tagged FIT use an input that was chosen to match them, so they prove nothing.
 Rows marked "not scored" have no tolerance that was set before the result was seen.
 
@@ -146,8 +148,8 @@ def fly(v, **kw):
     S, Sc = math.pi * v.D ** 2 / 4, math.pi * v.get("Dc", 0.0) ** 2 / 4
     F0, I0 = v.F0 * v.kF, v.I0 * v.kI
     mdot = F0 / (I0 * G0)
-    st = dict(ph="burn", tc=None, cap=False, fired=False, td=None, tm=None, guide="kick", held=0.0)
-    ev, out, rec, prog = {}, {}, [], []
+    st = dict(ph="burn", tc=None, cap=False, fired=False, td=None, tm=None, guide="open", held=0.0, n=0)
+    ev, out, rec, prog, trace = {}, {}, [], [], []
 
     def tilt(t, w):
         """Angle of the thrust axis from the launch vertical (rad), GNC-M9 open loop, or a stored program for dispersions."""
@@ -155,10 +157,9 @@ def fly(v, **kw):
             return st["held"]
         if v.prog:
             return tab(v.prog[0], v.prog[1], t) * v.kP
-        if st["guide"] == "kick":
-            return RAD(min(v.kick, max(0.0, t - v.t1) * v.rate))
-        if st["guide"] == "follow":                  # along the velocity through the air, inside the launch plane
-            return math.atan2(dot(w, dn), dot(w, upg))
+        if st["guide"] == "open":                    # kick, then along the velocity through the air, inside the launch plane
+            k = RAD(min(v.kick, max(0.0, t - v.t1) * v.rate))
+            return max(k, math.atan2(dot(w, dn), dot(w, upg))) if t >= v.t1 + v.kick / v.rate else k
         return st["held"]
 
     def axis(a):
@@ -201,11 +202,11 @@ def fly(v, **kw):
             ang = tilt(t, w)
             ax = axis(ang)
             out["tilt"] = ang
-            T = (F0 + (101325.0 - p) * v.Ae) * z
+            T = (F0 + (101325.0 - p) * v.Ae) * z * v.kV
             md = -mdot * z
             f = [T * b for b in ax]
         elif st["ph"] == "retro":
-            T = v.retro_F * sum(1 for tr in v.retro_t if tr <= t < tr + v.retro_tb)
+            T = v.retro_F * st["n"]
             if T:
                 ur = [b / r for b in X]
                 hv = [w[i] - dot(w, ur) * ur[i] for i in range(3)]
@@ -236,14 +237,13 @@ def fly(v, **kw):
     t, h_ = 0.0, 0.0
     dt = v.dt
     while t < 2000.0:
+        if st["ph"] == "retro":                        # burning retrorockets, fixed over each step
+            st["n"] = sum(1 for tr in v.retro_t if tr - 1e-6 <= t < tr + v.retro_tb - 1e-6)
         k1 = rhs(t, y)
         o = dict(out)
         ph = st["ph"]
         if ph == "burn":
             if not v.prog:
-                va = math.atan2(dot(o["w"], dn), dot(o["w"], upg)) if t > v.t1 else 0.0
-                if st["guide"] == "kick" and t >= v.t1 + v.kick / v.rate and va >= RAD(v.kick):
-                    st["guide"] = "follow"
                 if st["guide"] != "hold" and t >= v.tarr - 1e-9:
                     st.update(guide="hold", held=o["tilt"])
                 prog.append((t, o["tilt"]))
@@ -253,13 +253,10 @@ def fly(v, **kw):
             peak("gup", o["g"])
         elif ph != "tail" and st["td"] is None and o["h"] < 100e3:
             peak("gent", o["g"], o["h"])
-        if o["g"] > 1.5:                               # CRW-M12, chest to back, reference load 3.0 g
-            ev["expo"] = ev.get("expo", 0.0) + h_ / 1800.0 * (o["g"] / 3.0) ** 4
-            ev["expo_max"] = max(ev.get("expo_max", 0.0), ev["expo"])
-        else:
-            ev["expo"] = ev.get("expo", 0.0) * math.exp(-h_ / 120.0)
+        if st["td"] is None:
+            trace.append((t, o["g"] * G0))
         if ph == "coast" and st["cap"]:
-            fx = 1.7415e-4 * math.sqrt(2 * o["q"] / max(o["V"], 1.0) ** 2 / 2.03) * o["V"] ** 3   # Sutton-Graves, 2.03 m nose radius (U)
+            fx = 1.7415e-4 * math.sqrt(2 * o["q"] / max(o["V"], 1.0) ** 2 / v.Rn) * o["V"] ** 3   # AER-M14
             peak("heat", fx)
             ev["load"] = ev.get("load", 0.0) + fx * h_
             if o["q"] < 0.01:
@@ -267,12 +264,16 @@ def fly(v, **kw):
         peak("apo", o["h"])
         peak("vrel", o["V"])
         peak("vin", norm(o["U"]))
+        if v.stop == "sep" and st["cap"]:
+            return ev
         falling = dot(o["X"], o["U"]) < 0
         if ph == "coast" and falling and "g05" not in ev and o["g"] >= 0.05 and o["h"] < 150e3:
             ev["g05"] = (t, o["h"])
         if v.rec and (not rec or t - rec[-1][0] >= v.rec - 1e-9):
             rec.append((t, o["h"], o["V"], norm(o["U"]), o["g"], o["q"], o["M"], place(o["X"], t)[0], y[6]))
         h_ = dt if ph != "coast" or o["h"] < 120e3 else 10 * dt
+        if st["tm"] is not None and t > st["tm"] + 10:
+            h_ = 5 * dt                                # steady descent under the open main parachute
         stops = []
         if ph == "burn":
             stops += [v.t1, v.t1 + v.kick / v.rate, v.tarr]
@@ -338,9 +339,12 @@ def fly(v, **kw):
                 ev["main"] = (t, o["h"], o["V"], o["q"])
         if o["h"] <= 0 and t > 5:
             break
-    rng, l, lo = place(y[0:3], t)
+    vz = -dot(o["w"], o["X"]) / o["r"]
+    back = min(0.0, o["h"] / vz) if vz > 0 else 0.0       # back to the instant of zero height
+    t += back
+    rng, l, lo = place([a + b * back for a, b in zip(y[0:3], y[3:6])], t)
     ev["land"] = dict(t=t, rng=rng, lat=DEG(l), lon=v.lon + DEG(lo), V=o["V"])
-    ev["rec"] = rec
+    ev["rec"], ev["trace"] = rec, trace
     ev["prog"] = ([a for a, _ in prog], [b for _, b in prog])
     return ev
 
@@ -476,6 +480,9 @@ def rocket(mr, pc, eps):
     return pc * 1e5 / G, (u + q["p"] * 1e5 / g) / G0, q["p"], c["T"]
 
 
+CD = 0.975                                                        # PRP-M2 throat discharge coefficient
+
+
 def engine(mr, pc, eps, F, film=0.10, eta_c=0.975, half_angle=None):
     """PRP-M2, class 'two liquids injected': two streams, combustion, kinetic, boundary-layer and divergence losses.
     F is sea-level thrust of the main chamber. The kinetic loss is taken as 0.3% (check_02 gives 0.997 for this case)."""
@@ -491,10 +498,10 @@ def engine(mr, pc, eps, F, film=0.10, eta_c=0.975, half_angle=None):
         X = 571 * pc * Dt
         bl = 1 - 0.01 * (0.0887 * eps / X + (-1.529 + 1.887 * math.log(1.228 + 1.1165 * eps)) / (0.1396 + 0.4840 * math.log(X)))
         Iv = eta_c * 0.997 * bl * div * Iid
-        At = F / (pc * 1e5 * Iv * G0 / cs - 101325 * eps)
+        At = F / (CD * pc * 1e5 * Iv * G0 / cs - 101325 * eps)
         Dt = math.sqrt(4 * At / math.pi)
-    md = pc * 1e5 * At / cs
-    return dict(Iv=Iv, Isl=F / (md * G0), mdot=md, Dt=Dt, De=Dt * math.sqrt(eps), Ae=At * eps, Iid=Iid, cs=cs, Tc=a[3], pe=a[2])
+    md = CD * pc * 1e5 * At / cs
+    return dict(Iv=Iv, Isl=F / (md * G0), mdot=md, Dt=Dt, De=Dt * math.sqrt(eps), Ae=At * eps, Iid=Iid, cs=cs, cid=rocket(mr, pc, eps)[0], Tc=a[3], pe=a[2])
 
 
 # ------------------------------------------------------------------ vehicles
@@ -504,50 +511,94 @@ def engine(mr, pc, eps, F, film=0.10, eta_c=0.975, half_angle=None):
 A_ = lambda d: math.pi * d * d / 4
 RED = dict(L=21.5, d=1.892, Swet=122.0 + 10.0, cone=20.0, Afront=A_(1.892), Atail=0.0, tail=0.0, Ab=A_(1.778), Ae=0.483, pe=9e4)
 A4 = dict(L=14.0, d=1.651, Swet=57.0 + 16.0, cone=9.4, Afront=A_(1.651), Atail=A_(1.651) - A_(1.0), tail=4.7, Ab=A_(1.0), Ae=0.387, pe=9e4)
-COMMON = dict(kF=1., kI=1., kA=1., kD=1., kDc=1., kP=1., kJ=1., ztop=1e9, CNa=3.0, prog=None, rate=0.67, tarr=1e9,
+COMMON = dict(kF=1., kI=1., kV=1., kA=1., kD=1., kDc=1., kP=1., kJ=1., ztop=1e9, CNa=3.0, prog=None, rate=0.67, tarr=1e9,
               ramp=([0, .01], [1, 1]), tau=0.38, wind=None, dt=0.05, rec=0, retro_t=None, cap=False)
-M_LAND = 2316 * LB                                                # S5
-SL2VAC = 11000 * LBF / 101325                                     # A-7: 78,000 lb at sea level, 89,000 lb in vacuum, S4
-MR3 = dict(COMMON, lat=28.27, lon=-80.5733, az=102.0,             # geocentric latitude of 28.439 N; azimuth S2
-           m0=66000 * LB, D=1.778, F0=78000 * LBF, I0=235.0, Ae=SL2VAC, mdry=(8195 + 4040) * LB,   # S1, S4, S2
-           body=RED, t1=15.0, kick=3.0, tarr=131.7,               # S2: tilt starts and stops, 0.67 deg/s
-           cut="speed", vcut=3180.0, tcut=142.0,
-           cap=True, tsep=9.5, dvsep=15 * FT, mcap=2855 * LB, mentry=2422 * LB, mmain=M_LAND,    # S2, S5; masses U
-           Dc=1.8928, CDc=([0, .9, 1.3, 30], [1.05, 1.05, 1.55, 1.55]),   # 1.55 on 30.27 sq ft S6; 1.05 below Mach 0.9 AER-M8
-           retro_t=[314.0, 319.0, 324.0], retro_tb=10.0, retro_F=1000 * LBF, retro_I=230.0, retro_pitch=34.0, t_jett=374.0,  # S5, S1
-           drogue_CDS=0.55 * A_(6 * FT), main_CDS=0.80 * A_(63 * FT),      # AER-M12 coefficients on S3 sizes
-           reef=0.1, t_reef=3.0, h_drogue=21000 * FT, h_main=10000 * FT)   # S1; reefing 615 to 618 s S2, reefed share U
-V2 = dict(COMMON, lat=54.0, lon=13.8, az=80.0, m0=12700.0, mdry=3900.0, D=1.651, F0=25000 * G0, I0=203.0,
-          Ae=4000 * G0 / 101325, body=A4, t1=4.0, kick=5.0, rate=0.5, cut="timer", tcut=65.0)    # S7, S4, S8; site U
+THR, ISP, M0 = 78860 * LBF, 214.8, 66098 * LB                     # measured on MR-3: thrust and specific impulse at sea level, liftoff, S2
+AE_A7 = (93565 - 82977) * LBF / 101325                            # A-7 exit area from its vacuum and sea-level thrust, S4
+MR3 = dict(COMMON, lat=28.27, lon=-80.5733, az=102.0,             # geocentric latitude of 28.439 N (U); azimuth S2, section 8
+           m0=M0, D=1.778, F0=THR, I0=ISP, Ae=AE_A7, mdry=(8195 + 4040) * LB,        # S2, S4, S1
+           ramp=([0, 0.5], [0.85, 1.0]),                          # liftoff at 85% of rated thrust S2, rise time U
+           body=RED, t1=15.0, kick=0.55, tarr=131.7,              # S2: tilt starts and stops, 0.67 deg/s
+           cut="speed", vcut=3270.0, tcut=141.3,
+           cap=True, tsep=9.5, dvsep=15 * FT, mcap=2855 * LB, mentry=2422 * LB, mmain=2316 * LB,    # S2; U; masses U, landing mass S8
+           Dc=1.8928, Rn=0.9464 / (0.30 + 0.577 * 0.9464 / 2.03),          # effective nose radius by AER-M14 for a 2.03 m cap (U)
+           CDc=([0, .9, 1.3, 30], [1.05, 1.05, 1.55, 1.55]),   # 1.55 on 30.27 sq ft S6; 1.05 below Mach 0.9 AER-M8
+           retro_t=[314.0, 319.0, 324.0], retro_tb=10.0, retro_F=1000 * LBF, retro_I=230.0, retro_pitch=34.0, t_jett=374.0,  # S1; thrust U
+           drogue_CDS=0.55 * A_(6 * FT), main_CDS=0.80 * A_(63 * FT),      # AER-M12 coefficients on S1 sizes
+           reef=0.1, t_reef=3.0, h_drogue=21000 * FT, h_main=10000 * FT)   # S1; reefing 615 to 618 s S1 and S2, reefed share U
+MR4 = dict(MR3, az=100.0, m0=65976 * LB, F0=79220 * LBF, I0=217.4)         # S2
+# MR-2 has no published liftoff mass, so it uses MR-3's. Its escape rocket, which gave the last of its speed, is replaced by a longer burn.
+MR2 = dict(MR3, F0=82680 * LBF, I0=217.2, retro_t=None, mentry=2855 * LB, mdry=1500.0, tarr=1e9)
+V2 = dict(COMMON, lat=54.0, lon=13.8, az=80.0, m0=12700.0, mdry=3893.0, D=1.651, F0=25000 * G0, I0=203.0,
+          Ae=4000 * G0 / 101325, body=A4, t1=4.0, kick=5.0, rate=0.5, cut="timer", tcut=65.0)    # S7, S4; exit area and site U
 
 
 def solve2(f, p, steps, tol):
-    """Two-variable Newton with finite differences."""
-    p = np.array(p, float)
-    for _ in range(16):
-        r = f(p)
-        if (abs(r) < tol).all():
-            break
+    """Two-variable Newton: finite differences, Broyden updates, and a shorter step whenever the error grows."""
+    p, r = np.array(p, float), f(p)
+    for _ in range(6):
         J = np.column_stack([(f(p + np.eye(2)[k] * h) - r) / h for k, h in enumerate(steps)])
-        d = np.linalg.solve(J, r)
-        p = p - d * min(1.0, 0.08 / max(abs(d[0]), 1e-12), 100.0 / max(abs(d[1]), 1e-12))
+        for _ in range(8):
+            if (abs(r) < tol).all():
+                return dict(kick=float(p[0]), vcut=float(p[1]))
+            d = -np.linalg.solve(J, r)
+            d *= min(1.0, 0.08 / max(abs(d[0]), 1e-12), 100.0 / max(abs(d[1]), 1e-12))
+            q = f(p + d)
+            while np.linalg.norm(q / tol) > np.linalg.norm(r / tol) and abs(d[0]) > 1e-5:
+                d = d / 3
+                q = f(p + d)
+            J += np.outer(q - r - J @ d, d) / (d @ d)
+            p, r = p + d, q
+    print("  WARNING: not converged, residual", r)
     return dict(kick=float(p[0]), vcut=float(p[1]))
 
 
 def fit(v, apo, rng):
-    """The two guidance settings, kick angle and cutoff speed, from apogee and range."""
+    """The two guidance settings, kick angle and cutoff speed, from apogee and range. A bisection on the path
+    angle at cutoff finds the start, because a small change of kick moves the end of a gravity turn a long way."""
+    lo, hi = 0.2, 1.6
+    for _ in range(7):
+        k = (lo + hi) / 2
+        if fly(v, kick=k, dt=.1, stop="cut").get("cut", {"gam": -90.0})["gam"] > 48.0:      # no cutoff means it fell back
+            lo = k
+        else:
+            hi = k
+
     def f(p):
         e = fly(v, kick=p[0], vcut=p[1], dt=.1)
         return np.array([e["apo"][1] - apo, e["land"]["rng"] - rng])
-    return dict(v, **solve2(f, (v["kick"], v["vcut"]), (.05, 10.), np.array([20., 20.])))
+    return dict(v, **solve2(f, (k, v["vcut"]), (.02, 10.), np.array([20., 20.])))
 
 
-def inject(v, ang, vin):
-    """The same two settings from a commanded path angle from the vertical (deg) and inertial speed at cutoff (m/s)."""
+def inject(v, ang, vin, top=False):
+    """The same two settings from the published path angle from the vertical (deg) at cutoff and the inertial
+    speed at cutoff, or the largest inertial speed of the ascent if top is set (m/s)."""
     def f(p):
-        e = fly(v, kick=p[0], vcut=p[1], dt=.1, stop="cut")
-        return np.array([90 - e["cut"]["gam"] - ang, e["cut"]["Vi"] - vin])
-    return dict(v, **solve2(f, (v["kick"], v["vcut"]), (.05, 10.), np.array([.005, .05])))
+        e = fly(v, kick=p[0], vcut=p[1], dt=.1, stop="sep" if top else "cut")
+        return np.array([90 - e["cut"]["gam"] - ang, (e["vin"][1] if top else e["cut"]["Vi"]) - vin])
+    return dict(v, **solve2(f, (v["kick"], v["vcut"]), (.02, 10.), np.array([.005, .05])))
+
+
+# CRW-M12: NASA-STD-3001 limit for a seated, restrained, non-deconditioned person, chest to back: duration s, m/s2
+AX = [(0.5, 186.0), (5.0, 157.0), (300.0, 73.5)]
+
+
+def crew_ratio(trace):
+    """Largest ratio of a load to the limit for the total time spent at or above it."""
+    def lim(t):
+        if t <= AX[0][0]:
+            return AX[0][1]
+        for (t0, a0), (t1, a1) in zip(AX, AX[1:]):
+            if t <= t1:
+                return a0 * (a1 / a0) ** (math.log(t / t0) / math.log(t1 / t0))
+        return AX[-1][1]
+    top, best = max(a for _, a in trace), (0.0, 0.0, 0.0)
+    for i in range(1, 100):
+        a = top * i / 100
+        d = sum(q[0] - p[0] for p, q in zip(trace, trace[1:]) if p[1] >= a and q[1] >= a)
+        if d > 0:
+            best = max(best, (a / lim(d), a / G0, d))
+    return best
 
 
 def line(name, e):
@@ -573,26 +624,33 @@ def main():
     case("SUB-V1", "A-7 sea-level specific impulse", a7["Isl"], 235.0, 0.05, "s", "S4")
     case("SUB-V1", "A-7 vacuum specific impulse", a7["Iv"], 265.0, 0.05, "s", "S4")
     case("SUB-V1", "A-7 propellant flow", a7["mdot"], 355 * LB, 0.05, "kg/s", "S4")
+    fl_isp = (217.2 + 216.3 + 214.8 + 217.4) / 4
+    case("SUB-V1", "A-7 sea level, against four flights", a7["Isl"], fl_isp, 0.05, "s", "S2")
     case("SUB-V1", "V-2 sea-level specific impulse", v2["Isl"], 203.0, 0.05, "s", "S4")
     case("SUB-V1", "V-2 vacuum specific impulse", v2["Iv"], 239.0, 0.05, "s", "S4")
     case("SUB-V1", "V-2 propellant flow", v2["mdot"], 286 * LB, 0.05, "kg/s", "S4")
-    flow = MR3["F0"] / 235.0 / G0
-    lox, alc = 3072 * 3.785412e-3 * 1141, 3348 * 3.785412e-3 * 856
-    print("  MR-3 engine at 78,000 lb: flow %.1f kg/s, vacuum specific impulse %.1f s" % (flow, 89000 / 78000 * 235))
-    print("  tanks: %.0f kg oxygen + %.0f kg fuel = %.0f kg; with booster %.0f and spacecraft %.0f kg, %.0f kg against 66,000 lb = %.0f kg"
-          % (lox, alc, lox + alc, 8195 * LB, 4040 * LB, lox + alc + 12235 * LB, 66000 * LB))
-    print("  oxygen lasts %.0f s at the published flow and mixture 1.324; published burn time 155 s" % (lox / (flow * 1.324 / 2.324)))
+    print("  c* implied by the published A-7 thrusts, area ratio, chamber pressure and flow %.0f m/s; ideal %.0f m/s"
+          % (318 * 6894.757 * AE_A7 / 3.61 / (355 * LB), a7["cid"]))
+    flow = MR3["F0"] / 214.8 / G0
+    m142 = M0 - 142.0 * flow
+    print("  MR-3 as measured: flow %.1f kg/s, vacuum specific impulse %.1f s; after 142 s %.0f kg left, %.0f kg above the empty mass, load %.2f g without drag"
+          % (flow, 214.8 + 101325 * AE_A7 / flow / G0, m142, m142 - MR3["mdry"], (THR + 101325 * AE_A7) / m142 / G0))
 
-    head("SUB-V2 Mercury-Redstone 3, prediction from published cutoff conditions: 7,388 ft/s inertial, path 41.8 deg from the vertical")
-    p = inject(dict(MR3, kick=0.6), 41.8, 7388 * FT)
+    head("SUB-V2 Mercury-Redstone 3, prediction from the measured engine and the state at cutoff: 7,388 ft/s inertial, 41 deg from the vertical")
+    p = inject(MR3, 41.0, 7388 * FT)
     pe = fly(p)
     print("  solved: kick %.4f deg, sensed cutoff speed %.1f m/s" % (p["kick"], p["vcut"]))
     line("prediction", pe)
     case("SUB-V2", "apogee", pe["apo"][1] / 1e3, 187.5, 0.05, "km", "S5")
     case("SUB-V2", "range", pe["land"]["rng"] / 1e3, 487.3, 0.05, "km", "S5")
     case("SUB-V2", "splashdown time", pe["land"]["t"], 922.0, 0.02, "s", "S1")
-    for nm, ang, vi in (("angle 1 deg flatter", 42.8, 7388 * FT), ("speed 1% higher", 41.8, 7388 * FT * 1.01), ("7,530 ft/s", 41.8, 7530 * FT)):
+    for nm, ang, vi in (("planned angle, 41.8 deg", 41.8, 7388 * FT), ("speed 1% higher", 41.0, 7388 * FT * 1.01)):
         line(nm, fly(inject(p, ang, vi), dt=.1))
+    tail = MR3["tau"] + (7530 * FT - pe["vin"][1]) / ((pe["gup"][1] - math.cos(RAD(41.0))) * G0)
+    f = fly(p, tau=tail, dt=.1)
+    print("  speed gained after cutoff: computed %.1f m/s, published %.1f m/s. An equivalent shutdown of %.2f s instead of %.2f s closes the gap:"
+          % (pe["vin"][1] - pe["cut"]["Vi"], (7530 - 7388) * FT, tail, MR3["tau"]))
+    line("longer shutdown", f)
 
     head("SUB-V3 Mercury-Redstone 3, kick and cutoff speed fitted to apogee and range")
     mr3 = fit(p, 187.5e3, 487.3e3)
@@ -601,66 +659,85 @@ def main():
     line("fitted", e)
     l, c = e["land"], e["cut"]
     latg = geodetic(l["lat"])
-    miss = math.hypot(RAD(latg - 27.2283) * RM, RAD(l["lon"] + 75.8833) * RM * math.cos(RAD(27.23))) / 1e3
+    TGT = (27 + 13.7 / 60, 75 + 53 / 60)                          # splashdown point, S1
+    miss = math.hypot(RAD(latg - TGT[0]) * RM, RAD(l["lon"] + TGT[1]) * RM * math.cos(RAD(27.23))) / 1e3
     burn = MR3["retro_t"][-1] + MR3["retro_tb"] - MR3["retro_t"][0]
-    print("  cutoff Mach %.2f, path %.1f deg from the vertical, %.0f kg left, of which %.0f kg propellant" % (c["M"], 90 - c["gam"], c["m"], c["m"] - mr3["mdry"]))
+    print("  cutoff Mach %.2f, path %.1f deg from the vertical, %.0f kg left, of which %.0f kg propellant; Mach 1 at %.1f s"
+          % (c["M"], 90 - c["gam"], c["m"], c["m"] - mr3["mdry"], e["sonic"]))
     print("  separation %.1f s; retrofire at %.1f km; 0.05 g at %.1f s, %.1f km; entry peak at %.1f s, %.1f km; drogue %.1f s at %.0f m/s; main %.1f s; landing %.2f N %.2f W, %.1f m/s"
           % (e["sep"][0], e["retro"][1] / 1e3, e["g05"][0], e["g05"][1] / 1e3, e["gent"][0], e["gent"][2] / 1e3, e["drogue"][0], e["drogue"][2], e["main"][0], latg, -l["lon"], l["V"]))
     case("SUB-V3", "apogee", e["apo"][1] / 1e3, 187.5, 0.01, "km", "S5", fit=True)
     case("SUB-V3", "range", l["rng"] / 1e3, 487.3, 0.01, "km", "S5", fit=True)
-    case("SUB-V3", "speed at cutoff, inertial, against 7,388 ft/s", c["Vi"], 7388 * FT, 0.01, "m/s", "S1")
-    case("SUB-V3", "maximum speed, inertial, against 7,530 ft/s", e["vin"][1], 7530 * FT, 0.01, "m/s", "S5")
+    case("SUB-V3", "speed at cutoff, inertial, 7,388 ft/s", c["Vi"], 7388 * FT, 0.01, "m/s", "S1")
+    case("SUB-V3", "maximum speed, inertial, 7,530 ft/s", e["vin"][1], 7530 * FT, 0.01, "m/s", "S5")
     case("SUB-V3", "maximum speed over the ground, 6,550 ft/s", e["vrel"][1], 6550 * FT, 0.01, "m/s", "S5")
     case("SUB-V3", "engine cutoff time", c["t"], 142.0, 0.02, "s", "S1")
     case("SUB-V3", "peak load going up", e["gup"][1], 6.2, 0.10, "g", "S1")
-    case("SUB-V3", "maximum dynamic pressure", e["maxq"][1] / 1e3, 580 * PSF / 1e3, 0.10, "kPa", "S5")
+    case("SUB-V3", "maximum dynamic pressure", e["maxq"][1] / 1e3, 586 * PSF / 1e3, 0.10, "kPa", "S2")
     case("SUB-V3", "time of maximum dynamic pressure", e["maxq"][0], 84.0, 0.02, "s", "S1")
     case("SUB-V3", "time of apogee", e["apo"][0], 311.0, 0.02, "s", "S1")
     case("SUB-V3", "time of 0.05 g", e["g05"][0], 468.0, 0.02, "s", "S1")
-    case("SUB-V3", "weightless time, cutoff to 0.05 g less retrofire", e["g05"][0] - c["t"] - burn, 304.0, 0.05, "s", "S1")
+    case("SUB-V3", "weightless time, cutoff to 0.05 g less retrofire", e["g05"][0] - c["t"] - burn, 304.0, 0.05, "s", "S2")
     case("SUB-V3", "peak entry load", e["gent"][1], 11.0, 0.10, "g", "S1")
     case("SUB-V3", "time of peak entry load", e["gent"][0], 500.0, 0.02, "s", "S1")
     case("SUB-V3", "drogue opening", e["drogue"][0], 578.0, 0.02, "s", "S1")
     case("SUB-V3", "main parachute opening", e["main"][0], 615.0, 0.02, "s", "S1")
     case("SUB-V3", "splashdown time", l["t"], 922.0, 0.02, "s", "S1")
     case("SUB-V3", "splashdown point, distance from 27.23 N 75.88 W", miss, 0.0, 10.0, "km", "S1", absolute=True)
-    note("path at cutoff, degrees from the vertical", 90 - c["gam"], 41.8, "deg", "S2")
-    note("height at cutoff", c["h"] / 1e3, 60.96, "km", "S2")
-    note("Mach number at cutoff", c["M"], 6.3, "", "S2")
+    note("path at cutoff, degrees from the vertical", 90 - c["gam"], 41.0, "deg", "S2")
+    note("speed at cutoff over the ground, 6,414 ft/s", c["V"], 6414 * FT, "m/s", "S2")
+    note("height at cutoff, planned", c["h"] / 1e3, 60.96, "km", "S2")
     note("height of peak entry load", e["gent"][2] / 1e3, 83000 * FT / 1e3, "km", "S1")
-    note("splashdown speed", l["V"], 30 * FT, "m/s", "S5")
-    a_, x_ = shift(dict(land=dict(t=0, lat=e["land"]["lat"] - latg + 27.2283, lon=-75.8833)), e, mr3)
+    note("splashdown speed", l["V"], 30 * FT, "m/s", "S1")
+    glat = lambda lat, lon: dict(land=dict(t=0, lat=DEG(math.atan(math.tan(RAD(lat)) * (1 - FL) ** 2)), lon=-lon))
+    pub = glat(*TGT)
+    a_, x_ = shift(pub, e, mr3)
     print("  the computed splashdown is %.1f km long and %.1f km to the %s of the published point" % (a_, abs(x_), "right" if x_ > 0 else "left"))
+    c0 = math.radians(28.27)
+    q_ = pub["land"]
+    c1, dl = RAD(q_["lat"]), RAD(q_["lon"] + 80.5733)
+    print("  the published point is %.1f km from the pad on a sphere, against the published range of 487.3 km"
+          % (RM / 1e3 * math.acos(math.sin(c0) * math.sin(c1) + math.cos(c0) * math.cos(c1) * math.cos(dl))))
+    a_, x_ = shift(pub, fly(mr3, az=105.0, dt=.1), mr3)
+    print("  with a launch azimuth of 105 deg: %.1f km long and %.1f km to the %s" % (a_, abs(x_), "right" if x_ > 0 else "left"))
+    vm = e["main"][1] / (l["t"] - e["main"][0])
     print("  mean speed under the main parachute: computed %.2f m/s, flight 3,048 m in 307 s = %.2f m/s, so the flight drag area was %.0f m2, coefficient %.2f on 63 ft"
-          % (e["main"][1] / (l["t"] - e["main"][0]), 3048 / 307., MR3["main_CDS"] * (e["main"][1] / (l["t"] - e["main"][0]) * 307 / 3048.) ** 2, 0.8 * (e["main"][1] / (l["t"] - e["main"][0]) * 307 / 3048.) ** 2))
-    print("  crew exposure of CRW-M12 (1 = incapacitated): largest %.2f; stagnation heating peak %.1f W/cm2 at %.0f s, total %.0f J/cm2; dynamic pressure below 0.01 Pa from %.0f to %.0f s"
-          % (e["expo_max"], e["heat"][1] / 1e4, e["heat"][0], e["load"] / 1e4, e["quiet"][0], e["quiet"][1]))
+          % (vm, 3048 / 307., MR3["main_CDS"] * (vm * 307 / 3048.) ** 2, 0.8 * (vm * 307 / 3048.) ** 2))
+    ent = [z for z in e["trace"] if z[0] > e["apo"][0] + 60]
+    print("  CRW-M12, seated chest-to-back limit, largest ratio of load to limit: entry %.2f (%.1f g for %.1f s), whole flight %.2f (%.1f g for %.1f s)" % (crew_ratio(ent) + crew_ratio(e["trace"])))
+    print("  stagnation heating (AER-M14) peak %.1f W/cm2 at %.0f s, total %.0f J/cm2; dynamic pressure below 0.01 Pa from %.0f to %.0f s"
+          % (e["heat"][1] / 1e4, e["heat"][0], e["load"] / 1e4, e["quiet"][0], e["quiet"][1]))
     table(e["rec"])
 
-    head("SUB-V4 what the arc alone fixes, and what would explain the load at cutoff")
-    spread = [(e["vin"][1], e["gent"][1], l["t"], c["t"], e["maxq"][1] / 1e3, e["gup"][1])]
-    # flow implied by the published load at cutoff: vacuum thrust over (6.2 g) is the mass left after 142 s
-    print("  drag loss does not explain it. Ideal vacuum specific impulse of the A-7 at its published mixture and area ratio is %.1f s, below the published 265 s" % a7["Iid"])
-    mcut = 89000 * LBF / (6.2 * G0)
-    fl = (MR3["m0"] - mcut) / 142.0
-    print("  a load of 6.2 g at 89,000 lb of thrust means %.0f kg left at cutoff, %.0f kg above empty, so a flow of %.1f kg/s and %.0f s at sea level"
-          % (mcut, mcut - MR3["mdry"], fl, MR3["F0"] / fl / G0))
-    for n, kw in (("engine from PRP-M2", dict(I0=a7["Isl"], Ae=a7["Ae"] * 78000 / 82977)), ("specific impulse 214 s", dict(I0=214.)),
-                  ("214 s and thrust 97%", dict(I0=214., kF=.97)), ("thrust 97%", dict(kF=.97)),
-                  ("liftoff mass 102%", dict(m0=mr3["m0"] * 1.02)), ("ascent drag x1.5", dict(kD=1.5))):
+    head("SUB-V4 what the arc fixes whatever the booster was like: apogee and range fitted again with other boosters")
+    spread = [(e["vin"][1], e["gent"][1], l["t"], c["t"], e["maxq"][1] / 1e3, e["gup"][1], e["maxq"][0])]
+    for n, kw in (("published A-7, 235 s", dict(I0=235.0)), ("engine from PRP-M2", dict(I0=a7["Isl"], Ae=a7["Ae"] * 78860 / 82977)), ("thrust 97%", dict(kF=.97)),
+                  ("liftoff mass 102%", dict(m0=mr3["m0"] * 1.02)), ("ascent drag x1.5", dict(kD=1.5)), ("5% of thrust lost, same flow", dict(kV=.95))):
         f = fly(fit(dict(mr3, **kw), 187.5e3, 487.3e3), dt=.1)
-        spread.append((f["vin"][1], f["gent"][1], f["land"]["t"], f["cut"]["t"], f["maxq"][1] / 1e3, f["gup"][1]))
+        spread.append((f["vin"][1], f["gent"][1], f["land"]["t"], f["cut"]["t"], f["maxq"][1] / 1e3, f["gup"][1], f["maxq"][0]))
         line(n, f)
     s = np.array(spread)
-    for i, n in enumerate(("maximum speed m/s", "entry peak g", "flight time s", "cutoff time s", "max q kPa", "load going up g")):
+    for i, n in enumerate(("maximum speed m/s", "entry peak g", "flight time s", "cutoff time s", "max q kPa", "load going up g", "time of max q s")):
         print("  range over these variants, %-18s %.4g to %.4g" % (n, s[:, i].min(), s[:, i].max()))
 
-    head("SUB-V5 Mercury-Redstone 2: same path angle, faster by the published 1,060 ft/s, no retrofire")
-    g = fly(inject(mr3, 90 - c["gam"], c["Vi"] + (8590 - 7530) * FT), retro_t=None, mentry=mr3["mcap"])
+    head("SUB-V5 Mercury-Redstone 4 and 2, predicted from each flight's own engine, speed and path angle")
+    f = fly(inject(dict(MR4, kick=p["kick"], vcut=p["vcut"]), 41.0, 7580 * FT))
+    line("MR-4", f)
+    case("SUB-V5", "MR-4 apogee", f["apo"][1] / 1e3, 102.76 * 1.852, 0.05, "km", "S2")
+    case("SUB-V5", "MR-4 range", f["land"]["rng"] / 1e3, 262.5 * 1.852, 0.05, "km", "S2")
+    case("SUB-V5", "MR-4 maximum dynamic pressure", f["maxq"][1] / 1e3, 605.5 * PSF / 1e3, 0.10, "kPa", "S2")
+    case("SUB-V5", "MR-4 peak load going up", f["gup"][1], 6.3, 0.10, "g", "S2")
+    case("SUB-V5", "MR-4 peak entry load", f["gent"][1], 11.1, 0.10, "g", "S2")
+    case("SUB-V5", "MR-4 weightless time", f["g05"][0] - f["cut"]["t"] - burn, 300.0, 0.05, "s", "S2")
+    case("SUB-V5", "MR-4 flight time", f["land"]["t"], 937.0, 0.02, "s", "S5")
+    a_, x_ = shift(glat(27 + 32.15 / 60, 75 + 45.95 / 60), f, MR4)
+    print("  MR-4 splashdown %.1f km long and %.1f km to the %s of 27.536 N 75.766 W (S8)" % (a_, abs(x_), "right" if x_ > 0 else "left"))
+    # MR-2's 8,590 ft/s is its largest speed, after the escape rocket had fired, so it is matched to the largest speed here
+    g = fly(inject(dict(MR2, kick=p["kick"], vcut=p["vcut"] + 300), 40.4, 8590 * FT, top=True))
     line("MR-2", g)
-    case("SUB-V5", "MR-2 apogee", g["apo"][1] / 1e3, 157 * SMI / 1e3, 0.05, "km", "S5")
-    case("SUB-V5", "MR-2 range", g["land"]["rng"] / 1e3, 418 * SMI / 1e3, 0.05, "km", "S5")
-    case("SUB-V5", "MR-2 peak entry load", g["gent"][1], 14.7, 0.10, "g", "S5")
+    case("SUB-V5", "MR-2 apogee", g["apo"][1] / 1e3, 136.43 * 1.852, 0.05, "km", "S5")
+    case("SUB-V5", "MR-2 range", g["land"]["rng"] / 1e3, 363.0 * 1.852, 0.05, "km", "S5")
+    case("SUB-V5", "MR-2 peak entry load", g["gent"][1], 14.7, 0.10, "g", "S2")
     case("SUB-V5", "MR-2 flight time", g["land"]["t"], 999.0, 0.02, "s", "S5")
 
     head("SUB-V6 V-2, same code, no fitting, tilted for the longest range")
@@ -683,14 +760,17 @@ def main():
         line("V-2, cutoff at %g s" % tb, fly(v2v, tcut=tb))
     line("V-2, flow 286 lb/s", fly(v2v, I0=V2["F0"] / G0 / (286 * LB)))
     line("V-2, all drag halved", fly(v2v, kD=0.5))
-    case("SUB-V6", "V-2 maximum speed, 65 s burn, 3,600 mph", f["vrel"][1], 3600 * 0.44704, 0.05, "m/s", "S7")
+    case("SUB-V6", "V-2 maximum speed, 65 s burn", f["vrel"][1], 1600.0, 0.05, "m/s", "S7")
     case("SUB-V6", "V-2 range, 65 s burn", f["land"]["rng"] / 1e3, 320.0, 0.10, "km", "S7")
     case("SUB-V6", "V-2 peak altitude, 65 s burn", f["apo"][1] / 1e3, 88.0, 0.10, "km", "S8")
     note("V-2 speed of sound reached", f["sonic"], 25.0, "s", "S7")
-    note("V-2 height at cutoff", f["cut"]["h"] / 1e3, 20 * SMI / 1e3, "km", "S7")
+    note("V-2 maximum speed, against the 5,400 km/h also given", f["vrel"][1], 1500.0, "m/s", "S7")
+    note("V-2 height at cutoff", f["cut"]["h"] / 1e3, 35.0, "km", "S7")
+    note("V-2 mass at cutoff", f["cut"]["m"], 4040.0, "kg", "S7")
 
     head("SUB-V7 numerical checks")
     a, b = fly(mr3, dt=.05), fly(mr3, dt=.025)
+    print("  Live steps of 10 ms from liftoff to splashdown: %.0f; at 1.4 and 10 million operations a second %.1f and %.1f billion" % (e["land"]["t"] / .01, 1.4e-3 * e["land"]["t"], .01 * e["land"]["t"]))
     case("SUB-V7", "range, 50 ms against 25 ms steps", a["land"]["rng"], b["land"]["rng"], 1e-4, "m", "A")
     case("SUB-V7", "entry peak, 50 ms against 25 ms steps", a["gent"][1], b["gent"][1], 1e-3, "g", "A")
 
