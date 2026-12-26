@@ -113,9 +113,14 @@ impl Program {
 
     /// The answer to a request, which may be an error.
     pub fn try_ask(&mut self, request: &Value) -> Value {
+        self.answer(&request.to_string())
+    }
+
+    /// The answer to a line, which may be no request at all.
+    pub fn answer(&mut self, line: &str) -> Value {
         let input = self.input.as_mut().expect("the input is open until the end");
-        writeln!(input, "{request}").and_then(|()| input.flush()).unwrap_or_else(|e| panic!("{request}: the program stopped reading: {e}"));
-        self.read(&request.to_string())
+        writeln!(input, "{line}").and_then(|()| input.flush()).unwrap_or_else(|e| panic!("{line}: the program stopped reading: {e}"));
+        self.read(line)
     }
 
     fn read(&mut self, what: &str) -> Value {

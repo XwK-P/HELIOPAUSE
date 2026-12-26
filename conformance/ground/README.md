@@ -12,7 +12,7 @@ This page is the only description of what the two programs must understand and a
 - It is started through Cargo. Its standard output carries nothing but lines of JSON, each sent at once.
 - Its first line names the protocol: `{"protocol":"helio.drive.1"}` or `{"protocol":"helio.panel.1"}`.
 - Then it reads one JSON object per line. The key `do` names the request. Each request gets exactly one line in answer, in order.
-- A request that can't be carried out gets `{"error":"<one sentence>"}`, changes nothing, and the program goes on. That includes an unknown request, an unknown name and a key it doesn't know.
+- A request that can't be carried out gets `{"error":"<one sentence>"}`, changes nothing, and the program goes on. That includes an unknown request, an unknown name, a key it doesn't know, a key that is missing, a date that never was, and a line that isn't a JSON object.
 - When the input ends, the program ends with exit code 0. A scenario file that can't be used ends `helio drive` with exit code 2 before its first line.
 - A test waits at most two minutes for an answer.
 
@@ -48,7 +48,7 @@ sphere = 3.0e7                  # m, its sphere of influence. One body has none:
 at     = [0.0, 0.0, 0.0]        # m, from the barycenter
 ```
 
-**Without `[[body]]` the sky is the real one.** Its bodies are `sun`, `mercury`, `venus`, `earth`, `moon`, and `mars system`, `jupiter system`, `saturn system`, `uranus system`, `neptune system` and `pluto system`, each at the barycenter of the planet and its moons. All of them pull, as ORB-M5 says, and so does the Sun's relativity term. Gravity fields (ORB-M2) are not part of the probe. The planets are known from 0h TDB on 1 January 1951 to 0h TDB on 1 January 2150, both included. A time outside that, in the scenario or in a request, is an error.
+**Without `[[body]]` the sky is the real one.** Its bodies are `sun`, `mercury`, `venus`, `earth`, `moon`, and `mars system`, `jupiter system`, `saturn system`, `uranus system`, `neptune system` and `pluto system`, each at the barycenter of the planet and its moons. All of them pull, as ORB-M5 says, and so does the Sun's relativity term. Gravity fields (ORB-M2) and shadows (ORB-M7) are not part of the probe. The spheres of influence are those of ORB-M6, exactly 66,200 km for the Moon and 925,000 km for the Earth. The ground of a real body is a sphere with the mean radius of [constants.md](../../docs/simulation/reference/constants.md). The planets are known from 0h TDB on 1 January 1951 to 0h TDB on 1 January 2150, both included. A time outside that, in the scenario or in a request, is an error.
 
 **With `[[body]]` only the bodies of the file exist.** Each stays at rest at its place forever. This is a sky in which the right answer is known in closed form, and it has no first or last date. The relativity term and sunlight come from a body named `sun`, if there is one. The pole of such a body is the third axis.
 
@@ -58,11 +58,11 @@ The gravity of planets and stars, where the origin is, how steps are chosen and 
 
 | Request | Answer | Meaning |
 |---|---|---|
-| `{"do":"advance","until":T}` | `{"clock":T}` | Moves the campaign clock to T, a grid time (a multiple of 100,000 ticks). A stop for danger doesn't end the request: `helio` calls `advance` again until the clock is there |
+| `{"do":"advance","until":T}` | `{"clock":T}` | Moves the campaign clock to T, a grid time (a multiple of 100,000 ticks). A time before the clock is an error. A stop for danger doesn't end the request: `helio` calls `advance` again until the clock is there |
 | the same with `"look_ahead":n` | | `Effort::look_ahead` of each call, in ticks. 0 if left out |
 | the same with `"warp":w` | | Moves the clock as the driver does at this warp factor: 60 calls for each real second, so each goes w/60 seconds further, rounded up to a grid time. Above 100,000 Campaign is allowed (docs/tech/02, section 7). If left out, one call goes all the way |
 | `{"do":"hash"}` | `{"hash":"9be2…"}` | The hash of the World, as text |
-| `{"do":"events"}` | `{"events":[{"at":t,"kind":"enter","body":"rock"}]}` | Every event from the start up to the clock, in order, and none after it |
+| `{"do":"events"}` | `{"events":[{"at":t,"kind":"enter","body":"rock"}]}` | Every event from the start up to the clock, in order, and none after it. An event is there as soon as the clock has passed it |
 | `{"do":"hold","origin":"moon"}` | `{"clock":T}` | From the clock on, the craft's numbers are kept about this body, whatever the spheres of influence say. `null` gives the choice back to them. It changes no force and cuts the path as a command does |
 | `{"do":"truth","from":"earth"}` | `{"clock":T,"origin":"moon","r":[…],"v":[…]}` | **For tests only.** Where the craft really is, measured from this body or from the `"barycenter"`, and the body its numbers are kept about. Only `helio` answers it, from `Runner::world()`. No part of the game may offer it, and `View` and `Seen` hold only what docs/tech/01, section 4, allows |
 | `{"do":"body","name":"moon","from":"earth","at":t}` | `{"r":[…],"v":[…]}` | A body of the sky at any time it is known, measured from another or from the `"barycenter"` |
@@ -74,7 +74,7 @@ The gravity of planets and stars, where the origin is, how steps are chosen and 
 | Kind | When | Body |
 |---|---|---|
 | `periapsis`, `apoapsis` | **r** · **v** rises or falls through zero | The origin |
-| `ascending node`, `descending node` | **r** · pole rises or falls through zero | The origin |
+| `ascending node`, `descending node` | **r** · pole rises or falls through zero. The pole is the third of the body's axes at that time, for a system those of its planet | The origin |
 | `enter`, `leave` | The distance falls through the sphere of influence, or rises through 1.1 times that | The body whose sphere it is. A craft is inside from an `enter` to the next `leave`, so neither comes twice in a row. They are found while the origin is held, too |
 | `closest` | The closest approach to a target | The target |
 | `impact` | The distance falls through the body's radius | The body. The craft is gone after it: a request for its `truth` gets an error |
@@ -87,7 +87,7 @@ The gravity of planets and stars, where the origin is, how steps are chosen and 
 cargo run --quiet --locked --package helio -- run <scenario file> --until <ticks> [options]
 ```
 
-It flies the scenario to the time given and ends with the exit code of [docs/tech/07, section 4](../../docs/tech/07-testing-and-build.md#4-the-helio-command-line). The scenario may hold checks. Each gives one JSON object on standard output, in the form shown there.
+It flies the scenario to the time given and ends with the exit code of [docs/tech/07, section 4](../../docs/tech/07-testing-and-build.md#4-the-helio-command-line). The scenario may hold checks. Each gives one JSON object on standard output, in their order and in the form shown there. `check` is its `id`, `value` what was measured, and `status` is `pass` or `fail`, also for a target.
 
 ```toml
 [[check]]
@@ -102,7 +102,7 @@ state    = "passing"            # or "target"
 |---|---|---|
 | none | Every check with the state `passing` holds, or there is none | 0 |
 | | A check with the state `passing` doesn't hold | 1 |
-| | The file or the command line can't be used: no such file, not TOML, an unknown key, name or option, a value that is not a number, a time before the start | 2 |
+| | The file or the command line can't be used: no such file, not TOML, an unknown key, name or option, a value that is not a number, a time before the start, or a time at which the planets aren't known | 2 |
 | `--crash-at <ticks>` | The core panics when its clock gets there. This is how the exit code of a crash is shown | 3 |
 | `--work <n>` | The flight may take at most this many evaluations of the forces | 4 if it needs more |
 | `--seconds <s>` | It may take at most this many seconds of real time | 5 if it needs more |
@@ -179,9 +179,9 @@ A gauge is round. Its ticks, needle, plan pointer and band edges are lines that 
 
 | Test | Checks | On |
 |---|---|---|
-| `tests/orbits` | ORB-V1a, V1b, V3, V11, V18, V24, V38, V45 to V47, ESC-T3 | `helio drive` |
+| `tests/orbits` | ORB-V1a, V1b, V3, V11, V18, V24, V38, V45 to V48, ESC-T3 | `helio drive` |
 | `tests/runtime` | RUN-02, RUN-09 | `helio drive` |
-| `tests/program` | ARC-01, TST-06, TST-18 | `helio run`, Cargo and `cargo xtask fetch` |
+| `tests/program` | ARC-01, TST-06, TST-18 | `helio run`, `helio drive`, Cargo and `cargo xtask fetch` |
 | `tests/panel` | CON-20 to CON-22, IFC-07, IFC-08, IFC-13 | The panel |
 
 The planet positions, dates, axes and reference flights that the tests compare with are in [oracles/ground](../../oracles/ground), with the script that made them from NASA's data.

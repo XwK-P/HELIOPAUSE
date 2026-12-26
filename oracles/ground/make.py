@@ -47,6 +47,11 @@ def where(number, t, center=0):
     return spice.spkgps(number, t, "J2000", center)[0] * 1e3
 
 
+def state(number, t, center=0):
+    """Position and velocity in meters and m/s along the ICRF axes."""
+    return spice.spkgeo(number, t, "J2000", center)[0] * 1e3
+
+
 def write(name, about, columns, rows):
     lines = [f"# {line}" for line in about] + [",".join(columns)] + [",".join(str(cell) for cell in row) for row in rows]
     (HERE / name).write_text("\n".join(lines) + "\n")
@@ -72,9 +77,10 @@ def planets(rng):
         start = rng.randrange(first, last - long)
         times |= {start + n * long // 399 for n in range(400)}
         for t in sorted(times):
-            rows.append((name, t * TICKS, *(repr(round(float(x), 3)) for x in where(number, t))))
-    write("planets.csv", ["Positions in DE440 from the Solar System's barycenter, read with SPICE. Meters along the ICRF axes."],
-          ["body", "ticks", "x", "y", "z"], rows)
+            there = state(number, t)
+            rows.append((name, t * TICKS, *(repr(round(float(x), 3)) for x in there[:3]), *(repr(round(float(v), 6)) for v in there[3:])))
+    write("planets.csv", ["Places and velocities in DE440 from the Solar System's barycenter, read with SPICE. Meters and m/s along the ICRF axes."],
+          ["body", "ticks", "x", "y", "z", "vx", "vy", "vz"], rows)
 
 
 def axes(rng):
@@ -97,7 +103,7 @@ def in_utc(year, month, day, hour, minute, second, thousandths):
     SPICE gives seconds since J2000 as a double, which holds them only to about 1 µs in 2149. So count whole ticks
     ourselves and take from SPICE only the difference between TDB and UTC, about a minute.
     """
-    text = f"{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}.{thousandths:03}Z"
+    text = f"{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}" + (f".{thousandths:03}Z" if thousandths else "Z")
     et = spice.str2et(text.removesuffix("Z"))
     days = (np.datetime64(f"{year:04}-{month:02}-{day:02}") - np.datetime64("2000-01-01")).astype(int)
     count = (int(days) * DAY - DAY // 2 + hour * 3600 + minute * 60 + second) * TICKS + thousandths * TICKS // 1000
@@ -119,9 +125,13 @@ def dates(rng):
         rows.append(in_utc(y, m, d, 0, 0, 0, 0))
         if step != steps[0]:  # there was no leap second before 1972
             rows += [in_utc(ly, lm, ld, 23, 59, 59, 999), in_utc(ly, lm, ld, 23, 59, 60, rng.randrange(1000))]
-    for _ in range(100):
-        rows.append(in_utc(rng.randrange(1972, 2150), rng.randrange(1, 13), rng.randrange(1, 29), rng.randrange(24), rng.randrange(60),
-                           rng.randrange(60), rng.randrange(1000)))
+    # Before 1972 there were no leap seconds, and SPICE keeps TAI minus UTC at 9 s.
+    rows += [in_utc(1951, 1, 1, 0, 0, 0, 0), in_utc(1971, 12, 31, 23, 59, 59, 999)]
+    for n in range(150):
+        years = (1951, 1972) if n < 50 else (1972, 2150)
+        thousandths = rng.randrange(1, 1000) if n % 5 else 0  # every fifth is written without a fraction
+        rows.append(in_utc(rng.randrange(*years), rng.randrange(1, 13), rng.randrange(1, 29), rng.randrange(24), rng.randrange(60),
+                           rng.randrange(60), thousandths))
     write("dates.csv", ["Dates in UTC and the same instants in 100 ns ticks of TDB since J2000, by SPICE with naif0012.tls."],
           ["utc", "ticks"], sorted(rows, key=lambda row: row[1]))
 
@@ -139,8 +149,8 @@ def pull(t, y, push):
     for _, number, gm, _ in BODIES:
         d = where(number, t) - r
         a += gm * d / (d @ d) ** 1.5
-    state = spice.spkgeo(10, t, "J2000", 0)[0] * 1e3
-    r, v, gm = r - state[:3], v - state[3:], BODIES[0][2]
+    sun = state(10, t)
+    r, v, gm = r - sun[:3], v - sun[3:], BODIES[0][2]
     d = np.sqrt(r @ r)
     a += gm / (C**2 * d**3) * ((4 * gm / d - v @ v) * r + 4 * (r @ v) * v)
     a += FLUX / C * (AU / d) ** 2 * push * r / d
@@ -181,7 +191,7 @@ def flights():
     # 3 million km farther out than the Earth and faster than it, as in the design script, but a million km beside the line
     # from the Sun through the Earth. On that line the Earth would cover part of the Sun for two hours.
     first = midnight("2020-08-10")
-    earth = spice.spkgeo(3, first, "J2000", 10)[0] * 1e3
+    earth = state(3, first, 10)
     inner = np.round(np.concatenate([earth[:3] * 1.02 + [0, 0, 1e9], earth[3:] * 1.09]), 3)
     # Voyager 1 seven weeks after Saturn, about the Sun, from JPL Horizons on 2026-12-26. A day earlier its table still
     # holds a rough path from before the flight.
@@ -191,15 +201,114 @@ def flights():
     rows = []
     for name, y, start, mass, area in (("inner", inner, first, 1000.0, 20.0), ("outer", outer, second, 822.0, 10.0)):
         push = 1.3 * area / mass
-        sun = spice.spkgeo(10, start, "J2000", 0)[0] * 1e3
+        sun = state(10, start)
         end = start + 365 * DAY
         there = [runge_kutta(y + sun, start, end, n, push) for n in (365, 730)] + [extrapolated(y + sun, start, end, 365, push)]
         apart = [float(np.linalg.norm((other - there[1])[:3])) for other in there]
         print(f"{name}: {apart[0]:.2g} m from half as many steps, {apart[2]:.2g} m from the second method")
-        r = there[1][:3] - spice.spkgeo(10, end, "J2000", 0)[0][:3] * 1e3
+        r = there[1][:3] - state(10, end)[:3]
         rows.append((name, mass, area, start * TICKS, end * TICKS, *(repr(float(v)) for v in y), *(repr(round(float(v), 3)) for v in r)))
     write("flights.csv", ["A year of cruise under ORB-M5 on DE440 in full sunlight, about the Sun. Meters and m/s along the ICRF axes, kg and m²."],
           ["flight", "mass", "area", "start", "end", "x0", "y0", "z0", "vx0", "vy0", "vz0", "x", "y", "z"], rows)
+
+
+# ---------------------------------------------------------------- passes
+
+SPHERES = {"moon": 66_200e3, "earth": 925_000e3}  # m, the spheres of influence of ORB-M6
+MOON_RADIUS = 1737.4e3
+STEP = 240  # s
+# Start, days, and where the craft is from the Earth. Closest approaches count to the Earth and to the Moon.
+PASSES = {
+    # Past the Moon 4,500 km from its center, and out of its sphere again.
+    "past the moon": ("1968-12-22", 4, [-37_682e3, -45_514e3, -10_419e3, 2137.0, -2724.3, -1073.5]),
+    # The same way, but into the Moon.
+    "into the moon": ("1968-12-22", 3, [-37_682e3, -45_514e3, -10_419e3, 2111.0, -2747.5, -1048.1]),
+    # From an orbit around the Sun past the Earth, 40,000 km from its center, and away again. The Moon is far off.
+    "past the earth": ("2100-06-06", 16, [-1_163_434e3, -716_292e3, 729_101e3, 1242.13, 929.4, -822.34]),
+}
+
+
+def crossings():
+    """What can happen: kind, body, whether it counts when the function rises, and the function of the time and of place and velocity from the body."""
+    for name in ("sun", "earth", "moon"):
+        def along(t, y):
+            return y[:3] @ y[3:]
+
+        def above(t, y, axes=f"IAU_{name.upper()}"):
+            return y[:3] @ spice.pxform("J2000", axes, t)[2]
+
+        yield from (("periapsis", name, True, along), ("apoapsis", name, False, along))
+        yield from (("ascending node", name, True, above), ("descending node", name, False, above))
+        if name in SPHERES:
+            yield "enter", name, False, lambda t, y, size=SPHERES[name]: np.sqrt(y[:3] @ y[:3]) - size
+            yield "leave", name, True, lambda t, y, size=1.1 * SPHERES[name]: np.sqrt(y[:3] @ y[:3]) - size
+            yield "closest", name, True, along
+    yield "impact", "moon", False, lambda t, y: np.sqrt(y[:3] @ y[:3]) - MOON_RADIUS
+
+
+def everything(y, start, end, step, fly):
+    """Every crossing on a flight from the barycenter: ticks, kind and body, in order. Steps are far shorter than any of them needs."""
+    numbers, found = {name: number for name, number, _, _ in BODIES}, []
+    kinds = list(crossings())
+
+    def seen(t, y):
+        around = {name: y - state(numbers[name], t) for name in ("sun", "earth", "moon")}
+        return [g(t, around[name]) for _, name, _, g in kinds]
+
+    before = seen(start, y)
+    for t in range(start, end, step):
+        after = fly(y, t, t + step, 1, 0.0)
+        now = seen(t + step, after)
+        for n, (kind, name, rises, _) in enumerate(kinds):
+            if (before[n] < 0) == rises and (now[n] < 0) != rises:
+                low, high = 0.0, float(step)
+                while high - low > 1e-8:
+                    middle = (low + high) / 2
+                    value = seen(t + middle, fly(y, t, t + middle, 1, 0.0))[n]
+                    low, high = (middle, high) if (value < 0) == rises else (low, middle)
+                found.append((t * TICKS + round(high * TICKS), kind, name))
+        y, before = after, now
+    return sorted(found)
+
+
+def happens(found, inside):
+    """The crossings that are events, each with the body that the numbers are kept about after it (ORB-M6)."""
+    origin, since, rows = min(inside, key=SPHERES.get) if inside else "sun", 0, []
+    for at, kind, name in found:
+        if kind in ("enter", "leave"):
+            if (kind == "enter") == (name in inside):
+                continue
+            inside = inside ^ {name}
+            new = min(inside, key=SPHERES.get) if inside else "sun"
+            if new != origin:
+                origin, since = new, -(-at // 100_000) * 100_000  # the change waits for the next 10 ms
+        elif kind not in ("closest", "impact"):
+            if name != origin or at < since:
+                continue
+        rows.append((at, kind, name, origin))
+        if kind == "impact":
+            break
+    return rows
+
+
+def passes():
+    """Three flights in the real sky, and what happens on them (ORB-V48)."""
+    starts, rows = [], []
+    for flight, (date, days, y) in PASSES.items():
+        start, y = midnight(date), np.array(y)
+        end = start + days * DAY
+        inside = frozenset({"earth"} if np.sqrt(y[:3] @ y[:3]) < SPHERES["earth"] else ())
+        runs = [happens(everything(y + state(399, start), start, end, step, fly), inside)
+                for step, fly in ((STEP, runge_kutta), (2 * STEP, runge_kutta), (4 * STEP, extrapolated))]
+        assert all([row[1:] for row in run] == [row[1:] for row in runs[0]] for run in runs), runs
+        apart = [max(abs(a[0] - b[0]) for a, b in zip(run, runs[0])) / 10 for run in runs]
+        print(f"{flight}: {apart[1]} µs from half as many steps, {apart[2]} µs from the second method")
+        starts.append((flight, start * TICKS, end * TICKS, *map(float, y)))
+        rows += [(flight, *row) for row in runs[0]]
+    write("passes.csv", ["Flights without sunlight past the Earth and the Moon, from the Earth. Meters and m/s along the ICRF axes."],
+          ["flight", "start", "end", "x", "y", "z", "vx", "vy", "vz"], starts)
+    write("events.csv", ["What happens on them under ORB-M5 on DE440, and the body that the craft's numbers are kept about after it."],
+          ["flight", "ticks", "kind", "body", "origin"], rows)
 
 
 def main():
@@ -209,6 +318,7 @@ def main():
     axes(random.Random(2))
     dates(random.Random(3))
     flights()
+    passes()
 
 
 if __name__ == "__main__":

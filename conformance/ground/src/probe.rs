@@ -22,6 +22,10 @@ pub const ORION: State =
 /// 0h TDB on 26 November 2022.
 pub const IN_LUNAR_ORBIT: Ticks = 722_692_800 * SECOND;
 
+/// The first and the last time at which the real sky is known: 0h TDB on 1 January 1951 and on 1 January 2150.
+pub const FIRST: Ticks = -1_546_344_000 * SECOND;
+pub const LAST: Ticks = 4_733_553_600 * SECOND;
+
 /// A body that stays at rest, in a sky made for a test.
 #[derive(Clone, Debug)]
 pub struct Body {
@@ -106,6 +110,14 @@ pub struct Event {
     pub body: String,
 }
 
+/// What the probe says of itself at one time.
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Seen {
+    pub hash: String,
+    /// Where it is, what its numbers are kept about, and every event so far, as text with all digits.
+    pub flown: String,
+}
+
 /// `helio drive` with one scenario.
 pub struct Probe {
     program: Program,
@@ -116,6 +128,14 @@ impl Probe {
     pub fn fly(scenario: &Scenario) -> Probe {
         let file = ScenarioFile::new(&scenario.text());
         Probe { program: Program::start(helio(), &["drive", file.path()], "helio.drive.1"), _file: file }
+    }
+
+    /// The time at which a flight starts whose scenario says it as a date.
+    pub fn starts_on(utc: &str) -> Ticks {
+        let first = State { r: [1.5e11, 0.0, 0.0], v: [0.0, 3.0e4, 0.0] };
+        let file = ScenarioFile::new(&Scenario::new(0, "sun", first).text().replacen("start = 0", &format!("start = {utc:?}"), 1));
+        let mut probe = Probe { program: Program::start(helio(), &["drive", file.path()], "helio.drive.1"), _file: file };
+        whole(&probe.program.ask(&json!({"do": "truth", "from": "sun"})), "clock")
     }
 
     /// Moves the clock in one call, without looking ahead.
@@ -157,6 +177,16 @@ impl Probe {
     /// Whether the craft still exists.
     pub fn is_gone(&mut self) -> bool {
         self.program.try_ask(&json!({"do": "truth", "from": "barycenter"})).get("error").is_some()
+    }
+
+    /// The answer to any line, right or wrong.
+    pub fn answer(&mut self, line: &str) -> Value {
+        self.program.answer(line)
+    }
+
+    /// What it says of itself now.
+    pub fn seen(&mut self) -> Seen {
+        Seen { hash: self.hash(), flown: format!("{:?} {} {:?}", self.truth("barycenter"), self.origin(), self.events()) }
     }
 
     pub fn body(&mut self, name: &str, from: &str, at: Ticks) -> State {

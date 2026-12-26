@@ -3,6 +3,7 @@
 
 pub mod gauge;
 pub mod kepler;
+pub mod known;
 pub mod panel;
 pub mod probe;
 pub mod program;

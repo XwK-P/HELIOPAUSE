@@ -1,0 +1,17 @@
+# What happens on them under ORB-M5 on DE440, and the body that the craft's numbers are kept about after it.
+flight,ticks,kind,body,origin
+past the moon,-9789741548822847,enter,moon,moon
+past the moon,-9789352885258499,descending node,moon,moon
+past the moon,-9789274481236356,closest,moon,moon
+past the moon,-9789274481236356,periapsis,moon,moon
+past the moon,-9789151257473486,ascending node,moon,moon
+past the moon,-9788755175257562,leave,moon,earth
+into the moon,-9789742296377224,enter,moon,moon
+into the moon,-9789294830135452,impact,moon,moon
+past the earth,31695437432577107,enter,earth,earth
+past the earth,31699000064335368,closest,moon,earth
+past the earth,31699603831862524,descending node,earth,earth
+past the earth,31699727989450600,closest,earth,earth
+past the earth,31699727989450600,periapsis,earth,earth
+past the earth,31700409122871196,ascending node,earth,earth
+past the earth,31704501849214027,leave,earth,sun

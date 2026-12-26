@@ -1,9 +1,9 @@
 //! TST-06: `helio` ends with the exit code that docs/tech/07 gives each outcome.
 
 use conformance_ground::kepler::at_periapsis;
-use conformance_ground::probe::{EARTH, Scenario, ScenarioFile};
+use conformance_ground::probe::{EARTH, FIRST, LAST, ORION, Scenario, ScenarioFile};
 use conformance_ground::program::run;
-use conformance_ground::{DAY, SECOND};
+use conformance_ground::{DAY, GRID, SECOND, Ticks};
 use conformance_register::report;
 use serde_json::Value;
 
@@ -13,20 +13,37 @@ fn orbit() -> String {
     Scenario::new(0, "earth", first).among(vec![EARTH]).text()
 }
 
+/// Somewhere in the real sky.
+fn among_the_planets(start: Ticks) -> String {
+    Scenario::new(start, "earth", ORION).text()
+}
+
 fn check(below: f64, state: &str) -> String {
     format!("\n[[check]]\nid = \"near-earth\"\nquantity = \"distance\"\nfrom = \"earth\"\nbelow = {below:?}\nstate = \"{state}\"\n")
 }
 
 /// The exit code of `helio run`. Its output must be lines of JSON whatever happens.
+///
+/// A flight that gets to its end must also have written the result of each of its checks, in their order.
 fn code(scenario: &str, options: &[&str]) -> Option<i32> {
     let file = ScenarioFile::new(scenario);
     let (code, text) = run(&[&["run", file.path()], options].concat());
-    let json = text.lines().all(|line| serde_json::from_str::<Value>(line).is_ok());
-    if json {
+    let results: Option<Vec<Value>> = text.lines().map(|line| serde_json::from_str(line).ok()).collect();
+    let limits: Vec<f64> = scenario.lines().filter_map(|line| line.strip_prefix("below = ")).map(|limit| limit.parse().expect("a number")).collect();
+    let told = |results: Vec<Value>| results.len() == limits.len() && results.iter().zip(&limits).all(|(result, limit)| tells(result, *limit));
+    if results.is_some_and(|results| ![Some(0), Some(1)].contains(&code) || told(results)) {
         return code;
     }
-    println!("this isn't JSON: {text}");
+    println!("these aren't the results of {} checks in JSON: {text}", limits.len());
     None
+}
+
+/// Whether this is the result of `check` on `orbit`, which stays between 400 and 500 km above the ground.
+fn tells(result: &Value, limit: f64) -> bool {
+    let Some(value) = result["value"].as_f64() else { return false };
+    let is_there = EARTH.radius + 390e3 < value && value < EARTH.radius + 510e3; // not a limit: whether it is the distance at all
+    let status = if value < limit { "pass" } else { "fail" }; // not a limit: what the program must say
+    is_there && result["check"] == "near-earth" && result["status"] == status
 }
 
 /// The exit code of `helio drive` when nobody asks it anything.
@@ -60,6 +77,9 @@ fn ends_with_the_documented_code() {
         ("a crash that never comes", 0, code(&format!("{orbit}{near}"), &["--until", &hours, "--crash-at", &long])),
         ("less work than allowed", 0, code(&format!("{orbit}{near}"), &["--until", &hours, "--work", "10000000"])),
         ("less time than allowed", 0, code(&format!("{orbit}{near}"), &["--until", &hours, "--seconds", "100"])),
+        ("a start before the planets are known", 2, code(&among_the_planets(FIRST - GRID), &["--until", &FIRST.to_string()])),
+        ("an end after they are known", 2, code(&among_the_planets(LAST - DAY), &["--until", &(LAST + GRID).to_string()])),
+        ("the last day they are known", 0, code(&among_the_planets(LAST - DAY), &["--until", &LAST.to_string()])),
         ("driving until the input ends", 0, drive(&orbit)),
         ("driving with an unknown key", 2, drive(&format!("colour = \"red\"\n{orbit}"))),
         ("too much time", 5, code(&format!("{orbit}{near}"), &["--until", &long, "--seconds", "1"])),

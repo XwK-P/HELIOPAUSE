@@ -253,7 +253,7 @@ xtask/         "verify", "verify --fast", "conform", "register --write" and "fet
 | TST-03 | Every row of section 3 gives the same hashes and `helio-math` bits. |
 | TST-04 | An unlabeled change that alters a baseline is refused. Changing core source, the lock file or the compiler changes the core version; changing only `packs/base` doesn't. |
 | TST-05 | Every corpus save meets SAV-09 and runs a simulated day without a fault; reloading halfway gives the same final hash. |
-| TST-06 | `helio` returns the documented exit code for each outcome in section 4. |
+| TST-06 | `helio` returns the documented exit code for each outcome in section 4. A wrong request to `helio drive` gets an error and changes nothing. |
 | TST-07 | For rungs 2 to 6, the `repeat` command gives the same value and hash on a second machine. |
 | TST-08 | Drawing the view list twice with the same machine image and instruction level gives identical pixels. |
 | TST-09 | Blacking out 4 × 4 lit pixels of a craft exceeds the image limit; redrawing the unchanged scene doesn't. |

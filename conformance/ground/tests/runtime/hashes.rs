@@ -1,9 +1,9 @@
-//! RUN-02: looking ahead is only a cache, so it changes no hash.
+//! RUN-02: looking ahead is only a cache, so it changes nothing.
 
 use std::collections::BTreeSet;
 
 use conformance_ground::kepler::State;
-use conformance_ground::probe::{IN_LUNAR_ORBIT, ORION, Probe, Scenario};
+use conformance_ground::probe::{IN_LUNAR_ORBIT, ORION, Probe, Scenario, Seen};
 use conformance_ground::vector::plus;
 use conformance_ground::{DAY, Ticks};
 use conformance_register::{largest, report};
@@ -21,16 +21,19 @@ fn flights() -> [Scenario; 4] {
     [from_earth(ORION), from_earth(closer), from_earth(faster), sunlit]
 }
 
-/// The hash after 1, 3, 9 and 27 days, reached in calls of a day.
-fn hashes(scenario: &Scenario, look_ahead: Ticks) -> Vec<String> {
+/// After 1, 3, 9 and 27 days, reached in calls of a day. The origin may be held from the start.
+fn seen(scenario: &Scenario, origin: Option<&str>, look_ahead: Ticks) -> Vec<Seen> {
     let mut probe = Probe::fly(scenario);
+    if origin.is_some() {
+        probe.hold(origin);
+    }
     let mut day = 0;
     let mut reach = |last: i64| {
         while day != last {
             day += 1;
             probe.advance_looking_ahead(scenario.start + day * DAY, look_ahead);
         }
-        probe.hash()
+        probe.seen()
     };
     [1, 3, 9, 27].map(&mut reach).into()
 }
@@ -39,16 +42,16 @@ fn hashes(scenario: &Scenario, look_ahead: Ticks) -> Vec<String> {
 fn looking_ahead_changes_no_hash() {
     let flights = flights();
     let of_flight = |scenario: &Scenario| {
-        let runs = LOOKS.map(|look| hashes(scenario, look));
+        let runs = LOOKS.map(|look| seen(scenario, None, look));
         let at_one_time = |n: usize| runs.iter().map(|run| &run[n]).collect::<BTreeSet<_>>().len() as f64;
         largest([0, 1, 2, 3].map(at_one_time))
     };
     let most = largest(std::thread::scope(|s| flights.each_ref().map(|f| s.spawn(move || of_flight(f))).map(|run| run.join().expect("every flight ends"))));
-    // A hash that never changes would agree with itself, and so would one that doesn't see a millimeter.
+    // A hash that never changes would agree with itself. So would one that doesn't see a millimeter, or that holds only the start
+    // and the clock: this flight goes around the Moon outside its sphere, so holding the Moon changes the craft's numbers.
     let mut nudged = flights[0].clone();
     nudged.first.r[0] += 1e-3;
-    let mut others = hashes(&flights[0], 0);
-    others.extend(hashes(&nudged, 0));
-    let sees = others.iter().collect::<BTreeSet<_>>().len() == others.len();
-    report("RUN-02", "different hashes of one flight at one time", if sees { most } else { f64::NAN });
+    let others = [seen(&flights[0], None, 0), seen(&nudged, None, 0), seen(&flights[0], Some("moon"), 0)].concat();
+    let sees = others.iter().map(|s| &s.hash).collect::<BTreeSet<_>>().len() == others.len();
+    report("RUN-02", "different hashes, places or lists of events of one flight at one time", if sees { most } else { f64::NAN });
 }
