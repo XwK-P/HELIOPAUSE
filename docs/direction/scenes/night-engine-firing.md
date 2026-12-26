@@ -162,7 +162,7 @@ The stand should look improvised, not designed. The best-documented small stand 
 - **Should.** Tanks with their lines: a frosted oxygen tank, an alcohol tank and a small peroxide tank. Cable runs toward the bunker. A plain lamp post or two.
 - **Should.** The engine's serial number stenciled where the close view can read it. A serial number carries a machine's whole history in this game (GDD 9.3), and this is the first one the player meets.
 - **Must not** show any person, face or figure (GDD 9.4). The stand is cleared before a firing, so the empty site is also the true one. No real names or emblems appear anywhere (GDD 9.7).
-- The ground beyond the concrete is open and nearly flat. The build thread's placeholder ground is fine for X-01. The Site's real terrain arrives with the campaign's launch site.
+- The ground beyond the concrete is open and nearly flat. The build thread's placeholder ground is fine for X-01. The Site's real terrain arrives with its launch site, which is Cape Canaveral by default (campaign design 2.7). The map of Earth's night lights is not drawn near the eye, so it adds no lamp and no glow to this scene (art direction, section 2).
 
 ### 4.7 Sky and night
 
@@ -478,7 +478,7 @@ Never give way on: the plume lighting the stand, ground and cloud. The bright sp
 | Where star data comes from, and whether the far view shows the Milky Way | Technical design |
 | A clean recording of crackle: every launch recording we measured overloads, and the two engine tests do not crackle in their web copies. Also any recording of an alcohol engine. Puyang's first listen to H1, H2 and H3 is the check that they hold no speech or music | Direction keeps looking. Puyang listens at the first review |
 | The speech tool for loop voices. Until then, captions only | Technical design 06 |
-| The Site's real terrain and its echo surfaces | Campaign |
+| The Site's real terrain and its echo surfaces. The campaign design names the three launch sites and says what a site file must hold (campaign design 2.7) | The package that builds the launch sites |
 | Tuning of the ear's window, the dark-adaptation times and the loudness targets | Direction, at the first review with Puyang |
 
 Settled since the first issue: the worked page passed its independent check. The engine burns 75% alcohol. The free jet stays at 9 exit diameters and shows four spots. The deflector gets 180 kg of water a second. The worked firing lasts 30 seconds and the take's lasts 14.

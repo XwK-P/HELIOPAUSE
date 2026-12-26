@@ -133,10 +133,32 @@ Each set below is fixed before its subject is built, by someone who is not build
 | A hard, low Sun on bare steel, to add to the Stand by day | Photograph | The Stand is judged |
 | Plume at altitude, and a launch at several distances | Photographs and recordings | The first flight |
 | Sky from the ground to orbit, and Earth from orbit | Photographs | The Seat is judged |
+| The default launch site, Cape Canaveral: its coast, ground cover and weather by day and at night (campaign design 2.7) | Photographs and recordings | The first flight |
 | Hardware and instruments | Photographs | The Seat is judged |
 | The cabin, and the loop | Recordings | The Seat is judged |
 | Reentry, and entry and landing | Photographs and recordings | Orbit and return is judged |
+| Earth's night side from orbit, as an eye sees it: the lights of settlement under clear air, under cloud and near the limb (campaign design 4.6) | Photographs | Orbit and return is judged |
 | The score | Three named pieces of music, not kept | Orbit and return is judged |
 | Jupiter, and the Moon from a low pass | Photographs | Release 1 |
+| Every body that has distant detail in release 1, from the distance of a flyby: the Sun, Mercury, Venus, Mars with Phobos and Deimos, Bennu, Ceres, Io, Europa, Ganymede, Callisto, Saturn with its rings, Titan, Enceladus, Uranus, Neptune, Triton, and Pluto with Charon (campaign design 4.2) | Photographs | Release 1 |
+| The other two launch sites of release 1, Kourou and Kodiak, as for Cape Canaveral | Photographs and recordings | Release 1 |
 | The Moon's surface | Photographs | Release 2 |
-| Mars, and its sound | Photographs and recordings | Release 4 |
+| Mars from a low pass and from its surface, and its sound. Phobos, Deimos and Bennu from close by and from their surfaces (campaign design 4.2 and 4.3) | Photographs and recordings | Release 4 |
+| Ceres, Europa, Ganymede, Callisto, Titan and Enceladus from a low pass and from their surfaces, Saturn and its rings from close by, and Titan's sound (campaign design 4.2 and 4.4) | Photographs and recordings | Release 5 |
+
+If a release must shrink, the campaign design sets which bodies give up close detail first: Bennu and then Deimos in release 4, and Ganymede, then Enceladus, then Europa in release 5 (campaign design 4.3 and 4.4). Their sets are then not needed for that release.
+
+## The map of Earth's night lights
+
+This is not a reference set. A reference is looked at beside the game and never used in it, and this map would be used in the game: the art direction draws the lights on Earth's night side from one measured map, as it is (art direction, section 2, and campaign design 4.6). Clearing a map for use belongs to the license manifest (technical design 06, section 5). What follows is what the art direction needs from the map, and what two candidates say about themselves.
+
+The map to seek is an average over a year, with fires, fishing fleets and aurora removed, in physical units, on a grid fine enough for a view from orbit. If only a map of a single night can be cleared, the campaign design is told before anything is built on it.
+
+Both candidates were read on their own pages on 26 December 2026. Neither is cleared, and neither page settles its terms.
+
+| Candidate | What its page says | What its page does not say |
+|---|---|---|
+| NASA Black Marble, the yearly product VNP46A4: https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VNP46A4 | A yearly composite of night lights, corrected for moonlight and for the air, on a global grid of 15 arc seconds, from 2012 on. Radiance in nW·cm⁻²·sr⁻¹. It comes as one composite with snow on the ground and one without. It gives a citation and the identifier 10.5067/VIIRS/VNP46A4.002 | Any license or terms of use. Whether fires, boats or aurora are removed from the yearly product |
+| Earth Observation Group, the annual product VNL V2, of which V2.2 is the latest, in its layer "average-masked": https://eogdata.mines.edu/products/vnl/ | An average over a year, made from monthly averages without cloud, on a grid of 15 arc seconds from 75° N to 65° S, in nW/cm²/sr. Sunlit, moonlit and cloudy readings are left out, outliers are removed to discard burning, and the background is set to zero. "Many" of its data are under the Creative Commons Attribution 4.0 license, and it asks for credit to the Earth Observation Group, Payne Institute for Public Policy | Whether aurora is removed. Whether this product is among the "many": the license document it points to has not been read |
+
+A cell of 15 arc seconds is about 460 m at the equator, which is the "half a kilometer" of the art direction.
