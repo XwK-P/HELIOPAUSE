@@ -33,7 +33,8 @@ pub struct Outcome {
 pub fn xtask(folder: &Folder, words: &[String]) -> Result<Outcome, String> {
     let program = env::var_os(PROGRAM).ok_or("no program to run")?;
     let mut command = Command::new(program);
-    command.args(words).arg("--in").arg(folder.path()).current_dir(folder.path());
+    // Not started inside the folder, so that a check which forgets --in reads the wrong repository and is found out.
+    command.args(words).arg("--in").arg(folder.path());
     // The planted repository is not the one whose reports are being collected.
     command.env_remove(REPORTS).env_remove("GIT_DIR").env_remove("GIT_INDEX_FILE").env_remove("GIT_WORK_TREE");
     let out = command.output().map_err(|e| format!("{command:?}: {e}"))?;
