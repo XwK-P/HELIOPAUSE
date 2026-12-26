@@ -248,7 +248,7 @@ Workforce, Commitments and what they earn, stores, launch complexes and the sche
 
 <a id="groundprobe"></a>**Fly a bare probe to 120 AU** (`ground/probe`)
 
-Maths, units, time, frames, planet positions, the coasting integrator, the World, the scheduler and the headless program (X-05, core half). Starts from the small versions the night engine left. From then on it flies every night. The Long Shot will depend on it for a whole campaign.
+Maths, units, time, frames, planet positions refitted from JPL's DE440, the coasting integrator, the World, the scheduler and the headless program (X-05, core half). Starts from the small versions the night engine left. From then on it flies every night. The Long Shot will depend on it for a whole campaign.
 
 - builder, core, size L
 - Starts after: [ground/test-rules](#groundtest-rules), [ground/simulation-docs](#groundsimulation-docs), [ground/probe-tests](#groundprobe-tests), [ground/night-engine](#groundnight-engine)
@@ -309,7 +309,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 
 <a id="standinputs"></a>**Settle numbers for the Stand** (`stand/inputs`)
 
-Find or compute what the documents still mark unconfirmed for a fixed engine: combustion tables, propellant properties, cooling limits, the tank alloy, and sensor fault rates. Start from the notes in /mnt/project-files/production/simulation-inputs.md.
+Fetch or compute the tables that document 13, section 6, lists for the Stand: property curves of peroxide and kerosene, and the combustion tables, liquid oxygen with 75% alcohol first. Settle what the documents still mark unconfirmed for a fixed engine. The notes in /mnt/project-files/production/simulation-inputs.md say what that was.
 
 - simulation team, data, size M
 - Starts after: [ground/validation-plan](#groundvalidation-plan)
@@ -560,7 +560,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 
 <a id="seatinputs"></a>**Settle numbers for the Seat** (`seat/inputs`)
 
-Mercury-Redstone figures, wind profiles, capsule drag ratios, parachute and heat-shield values, landing injury limits, blast data, a period gyro platform and an abort motor. Start from the notes in /mnt/project-files/production/simulation-inputs.md.
+The tables that document 13, section 6, lists for the Seat, except the elevation of Earth (seat/earth-data) and the fault signatures (seat/failures). Surface properties of materials (THP-Q7) and monthly temperatures of the launch site. Also Mercury-Redstone figures, wind profiles, capsule drag ratios, parachute and heat-shield values, blast data, a period gyro platform and an abort motor, where the documents still mark them unconfirmed. Start from the notes in /mnt/project-files/production/simulation-inputs.md.
 
 - simulation team, data, size M, may start before [judge/stand](#judgestand), documents only
 - Starts after: [stand/inputs](#standinputs)
@@ -1008,7 +1008,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 
 <a id="orbitinputs"></a>**Settle numbers for orbit** (`orbit/inputs`)
 
-Upper-air density, cooling and radiator values, period batteries and solar cells, 1950s tracking accuracy and turbine gas data. For the Long Shot proof also generator data, radio thresholds and data rates, antenna dates and the lowest transmitter power. Start from the notes in /mnt/project-files/production/simulation-inputs.md.
+The tables that document 13, section 6, lists for orbit and return. The record of solar and magnetic activity stays out of the repository until a lawyer has read its terms. Also upper-air density, cooling and radiator values, 1950s tracking accuracy and turbine gas data. For the Long Shot proof also generator data, radio thresholds and data rates, antenna dates and the lowest transmitter power. Start from the notes in /mnt/project-files/production/simulation-inputs.md.
 
 - simulation team, data, size M, may start before [judge/handover](#judgehandover), documents only
 - Starts after: [seat/inputs](#seatinputs)
@@ -1346,7 +1346,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 
 <a id="releaseinputs"></a>**Settle numbers for release 1** (`release/inputs`)
 
-Belt and cutoff tables, Jupiter's moons, planetary air and gravity data, and solid grain tables. Start from the notes in /mnt/project-files/production/simulation-inputs.md.
+The tables that document 13, section 6, lists for release 1: moons of Jupiter and Saturn, gravity fields, radiation belts and cosmic rays, debris, and 20,000 sampled atmospheres. The belt data stay out of the repository until a lawyer has read their terms. Also check values from JPL Horizons, solid grain tables, and monthly temperatures for each of the three launch sites, because our general formula is 10 K or more too cold in winter in northern Europe and on the Alaskan coast. Start from the notes in /mnt/project-files/production/simulation-inputs.md.
 
 - simulation team, data, size L, may start before [judge/orbit](#judgeorbit), documents only
 - Starts after: [orbit/inputs](#orbitinputs)
