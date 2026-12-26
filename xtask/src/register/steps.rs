@@ -54,8 +54,10 @@ fn limit(old: &Defined, new: &Defined) -> Option<(String, String)> {
     let alike: Vec<bool> = was.iter().map(|part| !sizes(&part.rest).is_empty() && known(part, &was) && known(part, &is)).collect();
     let mut alike = alike.into_iter();
     was.retain(|part| {
-        let i = is.iter().position(|p| sizes(&p.rest) == sizes(&part.rest));
-        let Some(i) = i.filter(|_| alike.next() == Some(true)) else { return true };
+        if alike.next() != Some(true) {
+            return true;
+        }
+        let Some(i) = is.iter().position(|p| sizes(&p.rest) == sizes(&part.rest)) else { return true };
         pairs.push((*part, is.remove(i)));
         false
     });
@@ -326,5 +328,8 @@ pub mod tests {
         let old = table(&[("Speed, m/s; 1,661", "1%"), ("Height, km; 40", "2%")]);
         assert!(limit(&old, &table(&[("Speed; 1,661 m/s", "2%"), ("Height; 40 km", "1%")])).is_some());
         assert!(limit(&old, &table(&[("Height; 40 km", "2%"), ("Speed; 1,661 m/s", "1%")])).is_none());
+        // Rows before them that nothing can be compared with don't hide them.
+        let old = table(&[("Mass; 5", "3%"), ("Force; 6", "4%"), ("Speed, m/s; 1,661", "1%"), ("Height, km; 40", "2%")]);
+        assert!(limit(&old, &table(&[("Mass; 7", "3%"), ("Force; 8", "4%"), ("Speed; 1,661 m/s", "2%"), ("Height; 40 km", "1%")])).is_some());
     }
 }
