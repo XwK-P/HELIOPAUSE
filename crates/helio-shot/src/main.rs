@@ -6,6 +6,7 @@
 //!            [--firing 14]        simulate a test of this many seconds; times count from the ignition command
 //!            [--chamber 1.0]      or hold the engine at a level
 //!            [--bias -1]          stops brighter or darker
+//!            [--local-eye 0]      no part of the eye adapts by itself
 //!            [--quality minimum]  what the Mac mini draws; slow without a graphics card
 
 mod args;
@@ -26,9 +27,10 @@ fn main() {
     let engine = EngineShape::default();
     let started = std::time::Instant::now();
     let site = Site { layout, engine, rated: firing::rated_exhaust() };
-    let renderer = Renderer::new(gpu.clone(), args.size, wgpu::TextureFormat::Rgba8UnormSrgb, site, args.quality);
+    let mut renderer = Renderer::new(gpu.clone(), args.size, wgpu::TextureFormat::Rgba8UnormSrgb, site, args.quality);
     eprintln!("load {:.1} s", started.elapsed().as_secs_f32());
 
+    renderer.local_eye = args.local_eye.unwrap_or(renderer.local_eye);
     let mut studio = Studio::new(gpu, renderer, args.size);
     let cameras: Vec<_> = args.cameras.iter().map(|name| cameras::named(name)).collect();
     let mut exposures: Vec<_> = args.exposures.iter().map(|e| Exposure::Fixed(*e as f32)).collect();

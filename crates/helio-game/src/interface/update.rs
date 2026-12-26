@@ -2,14 +2,17 @@
 //! every change costs a layout.
 
 use bevy::prelude::*;
-use bevy::ui::RelativeCursorPosition;
+use bevy::ui::{RelativeCursorPosition, UiScale};
+use bevy::window::PrimaryWindow;
 use helio_audio::Range;
 use helio_ui::camera::SHOTS;
 use helio_ui::gauges::gauges;
 use helio_ui::picture_size::HEIGHTS;
 use helio_ui::switch::{refusal, test_clock};
 
-use super::build::{CAPTION_HEIGHTS, CaptionRow, GUARD_HEIGHT, Group, Guard, Lever, Line, STRIP, STRIP_PIXELS, Slit, StripImage, Veil};
+use super::build::{
+    CAPTION_HEIGHTS, CaptionRow, CaptionWords, GUARD_HEIGHT, Group, Guard, Lever, Line, STRIP, STRIP_PIXELS, STRIP_TAKES, Slit, StripImage, Veil,
+};
 use super::style::{CLEAR, QUIET, ink};
 use crate::desk::Desk;
 use crate::input::Press;
@@ -41,10 +44,27 @@ pub fn visibility(desk: Res<Desk>, mut groups: Query<(&Group, &mut Visibility), 
     }
 }
 
-pub fn caption_height(desk: Res<Desk>, mut row: Single<&mut Node, With<CaptionRow>>) {
-    let bottom = px(CAPTION_HEIGHTS[desk.session.take().is_some() as usize]);
+/// A narrower place at the foot of a take would break lines too often, points.
+const FOOT_ROOM: f32 = 560.0;
+
+/// In a take, captions go to the foot of the picture, in lines short enough to stay clear of the strip. In a
+/// window too narrow for that they stay above it.
+pub fn caption_place(
+    desk: Res<Desk>,
+    scale: Res<UiScale>,
+    window: Single<&Window, With<PrimaryWindow>>,
+    mut row: Single<&mut Node, (With<CaptionRow>, Without<CaptionWords>)>,
+    mut words: Single<&mut Node, With<CaptionWords>>,
+) {
+    let room = (window.width() / scale.0 - 2.0 * (STRIP_TAKES + 14.0)).floor();
+    let low = desk.session.take().is_some() && room >= FOOT_ROOM;
+    let bottom = px(CAPTION_HEIGHTS[low as usize]);
     if row.bottom != bottom {
         row.bottom = bottom;
+    }
+    let widest = if low { px(room) } else { percent(94) };
+    if words.max_width != widest {
+        words.max_width = widest;
     }
 }
 

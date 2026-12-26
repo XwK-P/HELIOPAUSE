@@ -1,10 +1,6 @@
 // How the fire and the lamps light a point. Used by surfaces, steam and air alike.
 // The including shader declares group 1 bindings `shadow_maps` and `shadow_sampler`.
 
-fn fire_part(emitter: u32) -> u32 {
-    return select(emitter - 6u, emitter / 4u, emitter < 8u);
-}
-
 // Which face of the cube around a light a direction passes through, and where on it.
 fn cube_face(d: vec3f) -> vec3f {
     let a = abs(d);

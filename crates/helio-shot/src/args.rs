@@ -18,6 +18,8 @@ pub struct Args {
     /// Stops brighter or darker than the eye's own exposure.
     pub bias: f32,
     pub quality: helio_render::Quality,
+    /// How far each part of the eye adapts by itself; the game's own if not given.
+    pub local_eye: Option<f32>,
 }
 
 impl Args {
@@ -36,6 +38,7 @@ impl Args {
             exposures: vec![],
             bias: 0.0,
             quality: helio_render::Quality::CHECK,
+            local_eye: None,
         };
         let mut words = std::env::args().skip(1);
         while let Some(flag) = words.next() {
@@ -66,6 +69,8 @@ impl Args {
                     }
                 }
                 "--bias" => a.bias = number() as f32,
+                "--local-eye" => a.local_eye = Some(number() as f32),
+                "--sweeps" => a.quality.steam.light_sweeps = number() as u32,
                 _ => panic!("unknown option {flag}"),
             }
         }

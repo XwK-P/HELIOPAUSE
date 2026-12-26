@@ -1,5 +1,6 @@
 // Follows one view ray per 2 by 2 pixels through steam and air, in two parts: up to the fire, and from it to
-// the solid surface. Each part ends as the light it sends to the camera and the share it lets through.
+// the solid surface. Each part ends as the light it sends to the camera and the share it lets through. Air lit by
+// the fire is left to steam_air_smooth.wgsl, which gets the share of it that is not in shadow.
 //!include frame
 //!include steam_read
 //!include steam_density
@@ -22,6 +23,7 @@
 @group(1) @binding(15) var<uniform> effort: Effort;
 @group(1) @binding(16) var inward: texture_3d<f32>;
 //!include light
+//!include air
 //!include steam_air
 
 struct Effort { steps: u32, scale: u32, spare: vec2u }
@@ -139,14 +141,19 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
     (*m).t = max(t, (*m).t);
 }
 
-// Steam and air from `a` to `b`.
-fn part(m: ptr<function, March>, r: Ray, a: f32, b: f32, noise: vec4f) {
+// Steam and air from `a` to `b`. Returns the share of the fire's light on the air that is not in shadow.
+fn part(m: ptr<function, March>, r: Ray, a: f32, b: f32, noise: vec4f) -> f32 {
     walk(m, r, b);
-    if frame.haze <= 0.0 { return; }
+    if frame.haze <= 0.0 { return 0.0; }
     let first = select(b, clamp((*m).first, a, b), (*m).first > 0.0);
-    var air = lit_air(r.origin, r.dir, a, first, noise);
-    if first < b && (*m).open > 0.05 { air += (*m).open * lit_air(r.origin, r.dir, first, b, noise.yzwx); }
-    (*m).light += air * frame.haze * frame.exposure;
+    var fire = fire_air_seen(r.origin, r.dir, a, first, noise);
+    var lamps = lamp_air(r.origin, r.dir, a, first, noise);
+    if first < b && (*m).open > 0.05 {
+        fire += (*m).open * fire_air_seen(r.origin, r.dir, first, b, noise.yzwx);
+        lamps += (*m).open * lamp_air(r.origin, r.dir, first, b, noise.yzwx);
+    }
+    (*m).light += lamps * frame.haze * frame.exposure;
+    return fire.y / max(fire.x, 1e-9);
 }
 
 // Where on the picture the steam at distance `t` was in the last frame, as seen from where it is now. The ray
@@ -181,15 +188,16 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     let first = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
 
     var front = March(first, vec3f(0.0), 1.0, 0.0, 0u);
-    part(&front, ray, 0.0, split, noise);
+    let seen_front = part(&front, ray, 0.0, split, noise);
     var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, front.steps);
-    if front.open > 0.012 { part(&back, ray, split, end, noise.yzwx); }
+    var seen_back = seen_front;
+    if front.open > 0.012 { seen_back = part(&back, ray, split, end, noise.yzwx); }
     textureStore(out_front, id.xy, vec4f(min(front.light, vec3f(6.0e4)), select(front.open, 0.0, front.open <= 0.012)));
     textureStore(out_back, id.xy, vec4f(min(back.light, vec3f(6.0e4)), select(back.open, 0.0, back.open <= 0.012)));
-    textureStore(out_span, id.xy, vec4f(end, front.first, back.first, 0.0));
+    textureStore(out_span, id.xy, vec4f(end, front.first, back.first, seen_front));
     let t = select(back.first, front.first, front.first > 0.0 && front.open < 0.5);
     var moved = vec3f(0.0);
     let solid = 1.0 - front.open * back.open;
     if t > 0.0 { moved = vec3f(movement(ray, uv, t) * solid, solid); }
-    textureStore(out_moved, id.xy, vec4f(moved, 0.0));
+    textureStore(out_moved, id.xy, vec4f(moved, seen_back));
 }

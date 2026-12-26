@@ -36,7 +36,9 @@ embed!(
     "steam_carry",
     "steam_density",
     "steam_read",
+    "air",
     "steam_air",
+    "steam_air_smooth",
     "steam_light",
     "steam_march",
     "steam_composite"

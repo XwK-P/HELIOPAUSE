@@ -49,9 +49,11 @@ pub enum Group {
     Preparing,
 }
 
-/// The row that holds the caption, and how high it sits: over the switch, or at the foot of a take.
+/// The row that holds the caption, and how high it sits: over the switch, or at the foot of a take, beside the strip.
 #[derive(Component)]
 pub struct CaptionRow;
+#[derive(Component)]
+pub struct CaptionWords;
 pub const CAPTION_HEIGHTS: [f32; 2] = [286.0, 76.0];
 #[derive(Component)]
 pub struct Guard;
@@ -67,6 +69,8 @@ pub struct StripImage(pub Handle<Image>);
 /// Size of the strip in points, and how many pixels each has.
 pub const STRIP: [f32; 2] = [550.0, 92.0];
 pub const STRIP_PIXELS: f32 = 2.0;
+/// Width of the strip's panel together with its distance from the window's edge.
+pub const STRIP_TAKES: f32 = STRIP[0] + 36.0 + 38.0;
 /// The switch plate and the guard over it.
 pub const PLATE: [f32; 2] = [84.0, 112.0];
 pub const GUARD_HEIGHT: f32 = 92.0;
@@ -134,6 +138,7 @@ fn caption(commands: &mut Commands, fonts: &Fonts) {
         Node { width: percent(100), justify_content: JustifyContent::Center, ..at(px(0), auto(), auto(), px(CAPTION_HEIGHTS[0])) },
         children![(
             Group::Caption,
+            CaptionWords,
             words,
             BackgroundColor(BACKING),
             children![(Line::Speaker, fonts.text("", 18.0, QUIET)), (Line::Caption, fonts.lines("", 34.0, CLEAR))]

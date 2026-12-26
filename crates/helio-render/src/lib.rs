@@ -85,6 +85,8 @@ pub struct Renderer {
     pub night: f32,
     /// Lets brightness on the screen rise only slowly (game design, 8.7).
     pub reduced_flash: bool,
+    /// How far each part of the eye adapts to the light near it: 0 not at all, 1 all the way to middle gray.
+    pub local_eye: f32,
     gpu: Gpu,
     scene: Scene,
     frame: FrameUniform,
@@ -117,6 +119,7 @@ impl Renderer {
             exposure: Exposure::Eye(0.0),
             night: 1.0,
             reduced_flash: false,
+            local_eye: LOCAL_EYE,
             fresh: true,
             camera: None,
             gpu,
@@ -241,7 +244,7 @@ impl Renderer {
         f.pixel_angle = camera.fov / size.y;
         f.haze = HAZE;
         f.fire_dial = FIRE_DIAL;
-        f.local_eye = if matches!(self.exposure, Exposure::Fixed(_)) { 0.0 } else { LOCAL_EYE };
+        f.local_eye = if matches!(self.exposure, Exposure::Fixed(_)) { 0.0 } else { self.local_eye };
         self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(f));
         self.gpu.queue.write_buffer(&self.mirror_buffer, 0, bytemuck::bytes_of(&mirrored(f)));
     }

@@ -34,6 +34,11 @@ struct Steam {
     clusters: array<vec4f, 4>,  // brightness-weighted places of the fire's parts
 }
 
+// Which of the fire's four parts an emitter belongs to.
+fn fire_part(emitter: u32) -> u32 {
+    return select(emitter - 6u, emitter / 4u, emitter < 8u);
+}
+
 fn asinh3(v: vec3f) -> vec3f { return sign(v) * log(abs(v) + sqrt(v * v + 1.0)); }
 
 fn grid_uv(p: vec3f) -> vec3f {

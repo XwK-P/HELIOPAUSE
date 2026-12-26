@@ -6,11 +6,13 @@
 @group(1) @binding(1) var part_back: texture_2d<f32>;
 @group(1) @binding(2) var part_span: texture_2d<f32>;
 @group(1) @binding(3) var solid_depth: texture_depth_2d;
+@group(1) @binding(4) var air_front: texture_2d<f32>;
+@group(1) @binding(5) var air_back: texture_2d<f32>;
 
 const SKY: f32 = 20000.0;
 
 // Nearby rays that end on the same surface count most. `behind` picks the part beyond the fire.
-fn composite(in: Fullscreen, layer: texture_2d<f32>, behind: bool) -> vec4f {
+fn composite(in: Fullscreen, layer: texture_2d<f32>, air: texture_2d<f32>, behind: bool) -> vec4f {
     let n = vec2i(textureDimensions(layer));
     let depth = textureLoad(solid_depth, vec2i(in.position.xy), 0);
     var far = SKY;
@@ -26,7 +28,7 @@ fn composite(in: Fullscreen, layer: texture_2d<f32>, behind: bool) -> vec4f {
         let s = textureLoad(part_span, q, 0);
         let side = mix(1.0 - f, f, vec2f(o));
         let w = (side.x * side.y + 0.002) / (0.02 + abs(s.x - far) / far);
-        var c = textureLoad(layer, q, 0);
+        var c = textureLoad(layer, q, 0) + textureLoad(air, q, 0);
         // A thin beam in front of the steam must not be covered by what lies behind it.
         let start = select(s.y, s.z, behind);
         if far < s.x * 0.97 && start > 0.0 {
@@ -40,7 +42,7 @@ fn composite(in: Fullscreen, layer: texture_2d<f32>, behind: bool) -> vec4f {
 }
 
 @fragment
-fn composite_back_fs(in: Fullscreen) -> @location(0) vec4f { return composite(in, part_back, true); }
+fn composite_back_fs(in: Fullscreen) -> @location(0) vec4f { return composite(in, part_back, air_back, true); }
 
 @fragment
-fn composite_front_fs(in: Fullscreen) -> @location(0) vec4f { return composite(in, part_front, false); }
+fn composite_front_fs(in: Fullscreen) -> @location(0) vec4f { return composite(in, part_front, air_front, false); }

@@ -12,8 +12,10 @@ use crate::gpu::{Bind, Gpu, HDR, draw_fullscreen};
 pub struct SteamImages {
     size: [u32; 2],
     march: BindGroup,
+    air: BindGroup,
     composite: BindGroup,
-    /// From each pixel to where its steam was in the last frame, and how much of the pixel is steam.
+    /// From each pixel to where its steam was in the last frame, and how much of the pixel is steam. The fourth number belongs to
+    /// the air.
     pub moved: TextureView,
 }
 
@@ -21,18 +23,20 @@ pub struct SteamMarch {
     scale: u32,
     effort: Buffer,
     march_layout: BindGroupLayout,
+    air_layout: BindGroupLayout,
     composite_layout: BindGroupLayout,
     march: ComputePipeline,
+    air: ComputePipeline,
     back: RenderPipeline,
     front: RenderPipeline,
 }
 
-/// The two parts, the distances they cover, and how the steam moves across the picture.
-struct Parts([TextureView; 4]);
+/// The two parts, the distances they cover, how the steam moves across the picture, and the lit air of the two parts.
+struct Parts([TextureView; 6]);
 
 impl Parts {
     fn new(gpu: &Gpu, size: [u32; 2]) -> Parts {
-        Parts(["steam front", "steam back", "steam span", "steam moved"].map(|label| gpu.target(label, size, HDR)))
+        Parts(["steam front", "steam back", "steam span", "steam moved", "air front", "air back"].map(|label| gpu.target(label, size, HDR)))
     }
 }
 
@@ -42,6 +46,7 @@ impl SteamMarch {
         let effort = gpu.uniform("steam effort", &[march_steps, march_scale, 0, 0]);
         let parts = Parts::new(gpu, [8, 8]);
         let march_layout = gpu.layout("steam march", ShaderStages::COMPUTE, &march_binds(&effort, &parts, images, shadows, steam, light));
+        let air_layout = gpu.layout("steam air", ShaderStages::COMPUTE, &air_binds(&parts));
         let composite_layout = gpu.layout("steam composite", ShaderStages::FRAGMENT, &composite_binds(&parts, images));
         let over = BlendState {
             color: BlendComponent { src_factor: BlendFactor::One, dst_factor: BlendFactor::SrcAlpha, operation: BlendOperation::Add },
@@ -52,10 +57,12 @@ impl SteamMarch {
         SteamMarch {
             scale: march_scale,
             march: gpu.compute(&gpu.shader("steam_march"), "march", &[frame_layout, &march_layout, &light.read_layout]),
+            air: gpu.compute(&gpu.shader("steam_air_smooth"), "smooth_air", &[frame_layout, &air_layout, &light.read_layout]),
             back: draw("composite_back_fs"),
             front: draw("composite_front_fs"),
             effort,
             march_layout,
+            air_layout,
             composite_layout,
         }
     }
@@ -66,6 +73,7 @@ impl SteamMarch {
         SteamImages {
             size,
             march: gpu.bind("steam march", &self.march_layout, &march_binds(&self.effort, &parts, images, shadows, steam, light)),
+            air: gpu.bind("steam air", &self.air_layout, &air_binds(&parts)),
             composite: gpu.bind("steam composite", &self.composite_layout, &composite_binds(&parts, images)),
             moved: parts.0[3].clone(),
         }
@@ -73,11 +81,13 @@ impl SteamMarch {
 
     pub fn run(&self, encoder: &mut CommandEncoder, frame: &BindGroup, images: &SteamImages, light: &SteamLight) {
         let mut pass = encoder.begin_compute_pass(&ComputePassDescriptor { label: Some("steam march"), timestamp_writes: None });
-        pass.set_pipeline(&self.march);
-        for (slot, group) in [frame, &images.march, &light.read].into_iter().enumerate() {
-            pass.set_bind_group(slot as u32, group, &[]);
+        for (pipeline, own) in [(&self.march, &images.march), (&self.air, &images.air)] {
+            pass.set_pipeline(pipeline);
+            for (slot, group) in [frame, own, &light.read].into_iter().enumerate() {
+                pass.set_bind_group(slot as u32, group, &[]);
+            }
+            pass.dispatch_workgroups(images.size[0].div_ceil(8), images.size[1].div_ceil(8), 1);
         }
-        pass.dispatch_workgroups(images.size[0].div_ceil(8), images.size[1].div_ceil(8), 1);
     }
 
     /// Lays what is behind the fire over the solid scene. Draw the fire after this.
@@ -122,7 +132,15 @@ fn march_binds<'a>(
     ]
 }
 
-fn composite_binds<'a>(parts: &'a Parts, images: &'a GbufferImages) -> [Bind<'a>; 4] {
+fn air_binds(parts: &Parts) -> [Bind<'_>; 6] {
     let d2 = TextureViewDimension::D2;
-    [Bind::Tex(&parts.0[0], d2), Bind::Tex(&parts.0[1], d2), Bind::Tex(&parts.0[2], d2), Bind::Depth(&images.depth, d2)]
+    let read = |i: usize| Bind::Tex(&parts.0[i], d2);
+    let write = |i: usize| Bind::StorageTex(&parts.0[i], HDR, d2);
+    [read(0), read(1), read(2), read(3), write(4), write(5)]
+}
+
+fn composite_binds<'a>(parts: &'a Parts, images: &'a GbufferImages) -> [Bind<'a>; 6] {
+    let d2 = TextureViewDimension::D2;
+    let read = |i: usize| Bind::Tex(&parts.0[i], d2);
+    [read(0), read(1), read(2), Bind::Depth(&images.depth, d2), read(4), read(5)]
 }
