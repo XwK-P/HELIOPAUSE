@@ -33,7 +33,7 @@ impl Sound {
     pub fn render(&mut self, left: &mut [f32], right: &mut [f32]) {
         self.both.resize(2 * left.len(), 0.0);
         self.synth.render(&mut self.both);
-        for ((l, r), both) in left.iter_mut().zip(right).zip(self.both.chunks_exact(2)) {
+        for ((l, r), both) in left.iter_mut().zip(right).zip(self.both.as_chunks::<2>().0) {
             (*l, *r) = (both[0], both[1]);
         }
     }

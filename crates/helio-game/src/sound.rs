@@ -124,7 +124,7 @@ impl Voice {
         for out in out.chunks_mut(channels * self.both.len() / 2) {
             let both = &mut self.both[..out.len() / channels * 2];
             self.synth.render(both);
-            for (frame, ears) in out.chunks_mut(channels).zip(both.chunks_exact(2)) {
+            for (frame, ears) in out.chunks_mut(channels).zip(both.as_chunks::<2>().0) {
                 self.volume += (goal - self.volume).clamp(-step, step);
                 for (i, sample) in frame.iter_mut().enumerate() {
                     // One speaker hears both ears; more than two leave the rest silent.

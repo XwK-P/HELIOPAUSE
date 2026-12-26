@@ -94,7 +94,7 @@ fn save(image: &Image, path: &Path) -> Result<(), Box<dyn std::error::Error>> {
         TextureFormat::Bgra8Unorm => true,
         other => return Err(format!("pictures of kind {other:?} can't be saved").into()),
     };
-    for pixel in pixels.chunks_exact_mut(4) {
+    for pixel in pixels.as_chunks_mut::<4>().0 {
         if swapped {
             pixel.swap(0, 2);
         }

@@ -201,9 +201,9 @@ mod tests {
         let size = [300, 80];
         let mut pixels = vec![0; size[0] * size[1] * 4];
         s.draw(&mut pixels, size, 1.0);
-        let strong = pixels.chunks_exact(4).filter(|p| p[3] == 255).count();
+        let strong = pixels.as_chunks::<4>().0.iter().filter(|p| p[3] == 255).count();
         assert!(strong > 80, "the live trace is solid: {strong}");
-        assert!(pixels.chunks_exact(4).all(|p| p[..3] == INK));
+        assert!(pixels.as_chunks::<4>().0.iter().all(|p| p[..3] == INK));
     }
 
     #[test]

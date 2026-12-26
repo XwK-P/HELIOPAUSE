@@ -216,7 +216,7 @@ impl Game {
         let report = Report {
             build: concat!(env!("CARGO_PKG_VERSION"), " in a browser").into(),
             machine: Machine { system, graphics, interface: "WebGPU".into(), driver: String::new(), software },
-            quality: self.quality().into(),
+            quality: self.quality(),
             window: self.window,
             passes: self.passes.list(),
             ..report
