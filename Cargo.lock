@@ -269,6 +269,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "helio"
+version = "0.1.0"
+dependencies = [
+ "helio-core",
+ "helio-time",
+]
+
+[[package]]
+name = "helio-command"
+version = "0.1.0"
+dependencies = [
+ "helio-time",
+]
+
+[[package]]
+name = "helio-core"
+version = "0.1.0"
+dependencies = [
+ "helio-command",
+ "helio-math",
+ "helio-seen",
+ "helio-time",
+ "helio-view",
+ "helio-world",
+ "sim-propulsion",
+]
+
+[[package]]
 name = "helio-math"
 version = "0.1.0"
 dependencies = [
@@ -337,6 +365,24 @@ dependencies = [
 [[package]]
 name = "helio-time"
 version = "0.1.0"
+
+[[package]]
+name = "helio-view"
+version = "0.1.0"
+dependencies = [
+ "helio-command",
+ "helio-time",
+]
+
+[[package]]
+name = "helio-world"
+version = "0.1.0"
+dependencies = [
+ "helio-command",
+ "helio-math",
+ "helio-time",
+ "sim-propulsion",
+]
 
 [[package]]
 name = "indexmap"

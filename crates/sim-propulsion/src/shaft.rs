@@ -1,0 +1,148 @@
+//! PRP-M7 and M8: one turbopump shaft in rated units. Pressures are over rated chamber pressure,
+//! and `energy` is shaft speed squared.
+
+use helio_math::{clamp, max, min, pow, sqrt};
+
+use crate::design::DENSITY;
+
+/// Below this share of rated flow a gas generator goes out.
+const FLAME_OUT: f64 = 0.05;
+const FRICTION: f64 = 0.02;
+/// Suction specific speed 25,000 in rpm, gallons per minute and feet, over 2733 for SI (PRP-M8).
+const SUCTION: f64 = 25_000.0 / 2733.0;
+/// Vapor pressure of oxygen at 90.2 K and of 75% alcohol at 285 K, Pa.
+const VAPOR_PRESSURE: [f64; 2] = [101_325.0, 4_500.0];
+
+/// Flow through one pump and its line. `share` is the head left by cavitation.
+/// The document's quadratic, with chamber pressure kept as a state of its own.
+pub(crate) fn flow(energy: f64, inlet: f64, chamber: f64, rise: f64, resistance: f64, open: f64, share: f64) -> f64 {
+    if open < 0.001 {
+        return 0.0;
+    }
+    let push = inlet + share * 1.25 * rise * energy - chamber;
+    sqrt(max(push, 0.0) / (resistance / (open * open) + 0.25 * rise))
+}
+
+/// Power one pump takes, over its rated power.
+pub(crate) fn load(energy: f64, flow: f64) -> f64 {
+    let z = flow / sqrt(max(energy, 1e-6));
+    let efficiency = min(1.0, max(0.3, 2.0 * z - z * z));
+    flow * (1.25 * energy - 0.25 * flow * flow) / efficiency
+}
+
+/// Power that shut-in liquid takes from a pump with next to no flow. PRP-M7 leaves it out, and the shaft
+/// would then coast for a minute after cutoff. A quarter of rated at rated speed (unconfirmed).
+pub(crate) fn churning(energy: f64, flow: f64) -> f64 {
+    0.25 * energy * sqrt(energy) * max(0.0, 1.0 - flow / FLAME_OUT)
+}
+
+/// Turbine power over rated, without the starting charge.
+pub(crate) fn turbine_power(valve: f64, flow: f64) -> f64 {
+    if flow < FLAME_OUT { 0.0 } else { (1.0 + FRICTION) * valve * flow }
+}
+
+pub(crate) fn energy_rate(energy: f64, power: f64, load: f64, spool_time: f64) -> f64 {
+    2.0 / spool_time * (power - load - FRICTION * energy)
+}
+
+/// Share of the pump's head that is left when its inlet pressure is short (PRP-M8). SI units.
+pub(crate) fn suction_share(i: usize, inlet: f64, speed: f64, flow: f64) -> f64 {
+    let needed = pow(speed * sqrt(flow / DENSITY[i]) / SUCTION, 4.0 / 3.0);
+    if needed <= 0.0 {
+        return 1.0;
+    }
+    let margin = max(0.0, inlet - VAPOR_PRESSURE[i]) / DENSITY[i] / needed;
+    clamp(1.0 - 1.7 * (1.0 - margin), 0.0, 1.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Rated pump rise and inlet pressure of the check script.
+    const RISE: f64 = 1.6;
+    const INLET: f64 = 0.03;
+
+    /// The document's engine: one flow, and a chamber that fills at once.
+    fn flow_with_full_chamber(energy: f64, valve: f64, inlet: f64) -> f64 {
+        if valve <= 0.001 {
+            return 0.0;
+        }
+        let a = (RISE - 1.0 + INLET) / (valve * valve) + 0.25 * RISE;
+        (-1.0 + sqrt(1.0 + 4.0 * a * (1.25 * RISE * energy + inlet))) / (2.0 * a)
+    }
+
+    struct Run {
+        to_ninety: f64,
+        end: f64,
+        impulse: f64,
+    }
+
+    /// engine_run() of check_02_propulsion.py for a peroxide turbine.
+    fn run(from: f64, starter: f64, inlet: f64, dt: f64, valves: impl Fn(f64) -> (f64, f64)) -> Run {
+        let mut energy = from;
+        let mut out = Run { to_ninety: f64::INFINITY, end: 0.0, impulse: 0.0 };
+        let rate = |t: f64, e: f64| {
+            let (main, turbine) = valves(t);
+            let m = flow_with_full_chamber(e, main, inlet);
+            let start = if t < 1.0 { starter } else { 0.0 };
+            energy_rate(e, turbine_power(turbine, m) + start, load(e, m), 0.35)
+        };
+        let steps = libm_round(12.0 / dt);
+        for i in 0..=steps {
+            let t = i as f64 * dt;
+            out.end = flow_with_full_chamber(energy, valves(t).0, inlet);
+            if out.end >= 0.9 && out.to_ninety.is_infinite() {
+                out.to_ninety = t;
+            }
+            // A plain sum, as in the script.
+            out.impulse += out.end * dt;
+            let half = max(energy + 0.5 * dt * rate(t, energy), 0.0);
+            energy = max(energy + dt * rate(t + 0.5 * dt, half), 0.0);
+        }
+        out
+    }
+
+    fn libm_round(x: f64) -> usize {
+        helio_math::floor(x + 0.5) as usize
+    }
+
+    fn start(t: f64) -> (f64, f64) {
+        (min(1.0, t / 0.4), clamp((t - 0.3) / 0.5, 0.0, 1.0))
+    }
+
+    #[test]
+    fn prp_m7_start_reaches_90_percent_in_0_77_s_and_holds_1() {
+        let r = run(0.0, 0.25, INLET, 0.01, start);
+        assert!((r.to_ninety - 0.77).abs() < 0.011, "{}", r.to_ninety);
+        assert!((r.end - 1.0).abs() < 1e-4, "{}", r.end);
+    }
+
+    #[test]
+    fn prp_v8_impulse_at_10_ms_matches_1_ms() {
+        let coarse = run(0.0, 0.25, INLET, 0.01, start).impulse;
+        let fine = run(0.0, 0.25, INLET, 0.001, start).impulse;
+        assert!((coarse - 11.616).abs() < 0.001, "{coarse}");
+        assert!((fine - 11.611).abs() < 0.001, "{fine}");
+    }
+
+    #[test]
+    fn prp_m7_without_a_starter_the_engine_stays_at_3_percent() {
+        assert!((run(0.0, 0.0, INLET, 0.01, start).end - 0.03).abs() < 0.005);
+        assert!((run(0.0, 0.0, 0.06, 0.01, start).end - 1.01).abs() < 0.005);
+    }
+
+    #[test]
+    fn prp_m7_shutdown_leaves_0_38_s_of_full_thrust() {
+        let stop = |t: f64| (clamp(1.0 - (t - 0.3) / 0.4, 0.0, 1.0), clamp(1.0 - t / 0.25, 0.0, 1.0));
+        let r = run(1.0, 0.0, INLET, 0.01, stop);
+        assert!((r.impulse - 0.38).abs() < 0.006, "{}", r.impulse);
+    }
+
+    #[test]
+    fn prp_m8_a_starved_pump_loses_its_head() {
+        assert_eq!(suction_share(0, 3.0e5, 1047.0, 24.0), 1.0);
+        assert_eq!(suction_share(0, 1.02e5, 1047.0, 24.0), 0.0);
+        assert_eq!(suction_share(0, 1.0e5, 0.0, 0.0), 1.0);
+    }
+}

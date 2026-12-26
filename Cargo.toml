@@ -26,6 +26,10 @@ helio-seen = { path = "crates/helio-seen" }
 helio-render = { path = "crates/helio-render" }
 helio-render-plume = { path = "crates/helio-render-plume" }
 sim-propulsion = { path = "crates/sim-propulsion" }
+helio-command = { path = "crates/helio-command" }
+helio-world = { path = "crates/helio-world" }
+helio-view = { path = "crates/helio-view" }
+helio-core = { path = "crates/helio-core" }
 
 [profile.dev]
 opt-level = 1
