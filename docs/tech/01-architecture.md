@@ -63,7 +63,7 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 | Campaign | `helio-command`, `helio-procedure`, `helio-belief`, `helio-world`, `helio-view`, `helio-seen`, `helio-sched`, `helio-core` | Foundations, physics, earlier campaign crates |
 | Outside the core | `helio-content-load` (reads text files), `helio-save` (the campaign file), `helio-tiles` (which terrain to load, in what order), `helio-driver` (runs the core) | The core, but `helio-tiles` never sees `helio-core` |
 | Shell | `helio-render`, `helio-audio`, `helio-ui`, `helio-session` | Named crates only, see below |
-| Programs and tools | `helio`, `helio-game`, `helio-web` (a preview in the browser, not a platform we release on), `helio-shot` (takes pictures of a scene without a window), `xtask` (our own checks) | Everything. They connect the parts and hold no rules |
+| Programs and tools | `helio`, `helio-game`, `helio-web` (a preview in the browser, not a platform we release on), `helio-shot` (takes pictures of a scene without a window), `xtask` (our own checks) | Everything. They connect the parts and hold no rules. Only `xtask` may use none of our crates but `conformance-register`, so that no other code can judge |
 
 **A crate is created by the first change that needs it.** We built this whole graph as empty crates with the interface below: it compiles, has no cycles, and the core compiles without Rust's standard library.
 

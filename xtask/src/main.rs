@@ -47,8 +47,8 @@ One check alone:
   libraries   every library has a good license, an exact version and a reason
   advisories  no library has a known vulnerability (asks osv.dev)
 
-guard --files <list> [--locks <before> <now>] [--manifests <before> <now>] judges a list of changed files. The two
-versions are those of Cargo.lock and of xtask/Cargo.toml, needed if the list names them.
+guard --files <list> [--before <folder> --now <folder>] judges a list of changed files, one name on each line. The folders
+hold Cargo.toml, Cargo.lock and xtask/Cargo.toml as they are on main and in the change, those of them that the list names.
 --in <folder>, before the other words, checks that folder instead of this repository.";
 
 fn main() -> ExitCode {
@@ -98,7 +98,8 @@ fn command(words: &[&str]) -> Option<bool> {
         ["register", "--write"] => done(register::write()),
         ["licenses", "--fingerprints"] => done(licenses::fingerprints()),
         ["advisories", "--from", service] => report(&advisories::check(service)),
-        ["guard", "--files", list, versions @ ..] => report(&guard::check_files(list, versions)?),
+        ["guard", "--files", list] => report(&guard::check_files(list, None)),
+        ["guard", "--files", list, "--before", before, "--now", now] => report(&guard::check_files(list, Some((before, now)))),
         [name] => report(&single(name)?()),
         _ => return None,
     })

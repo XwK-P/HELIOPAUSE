@@ -1,23 +1,29 @@
 //! A change to what judges the code may not carry code (docs/tech/07, section 1). It reads the names of the changed files
-//! and two versions of Cargo.lock and xtask/Cargo.toml, so it can judge a branch without running anything from it.
+//! and two versions of three of them, so it can judge a branch without running anything from it.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
+use std::path::Path;
 
 use crate::{files, lock};
 
 /// Folders end with a slash.
 const PROTECTED: [&str; 9] = ["conformance/", "oracles/", "packs/base/scenarios/", "baselines/", "goldens/", ".github/", "xtask/", ".cargo/", ".config/"];
 const PROTECTED_FILES: [&str; 1] = ["clippy.toml"];
-/// A library for xtask changes this together with the root Cargo.toml, so its tables of libraries are open. The rest of it
-/// can point the program at other code, and is protected.
+/// A library for xtask changes this together with the root manifest, so its tables of libraries are open. The rest of it can
+/// point the program at other code, and is protected.
 const MANIFEST: &str = "xtask/Cargo.toml";
 const LIBRARIES: [&str; 3] = ["dependencies", "dev-dependencies", "build-dependencies"];
+/// Open but for what decides which code `cargo xtask` runs.
+const ROOT: &str = "Cargo.toml";
 const LOCK: &str = "Cargo.lock";
+/// Those that count by what changed in them.
+const READ: [&str; 3] = [MANIFEST, ROOT, LOCK];
 
-pub fn is_protected(path: &str) -> bool {
-    // Some file systems don't tell Conformance/ from conformance/.
-    let path = path.to_lowercase();
-    path != MANIFEST.to_lowercase() && (PROTECTED_FILES.contains(&path.as_str()) || PROTECTED.iter().any(|folder| path.starts_with(folder)))
+fn is_protected(path: &str) -> bool {
+    // Some file systems don't tell Conformance/ from conformance/, or cargo.toml from Cargo.toml.
+    let small = path.to_lowercase();
+    let twin = READ.iter().any(|own| own.to_lowercase() == small);
+    !READ.contains(&path) && (twin || PROTECTED_FILES.contains(&small.as_str()) || PROTECTED.iter().any(|folder| small.starts_with(folder)))
 }
 
 /// Compares the working tree with the commit of main it grew from.
@@ -27,7 +33,8 @@ pub fn check() -> Vec<String> {
 
 fn problems() -> Result<Vec<String>, String> {
     let base = files::base()?;
-    let [guard, lock, manifest] = &files::at(&base, &["xtask/src/guard.rs", LOCK, MANIFEST])?[..] else { return Err("git: no answer".into()) };
+    let mut before = files::at(&base, &["xtask/src/guard.rs", MANIFEST, ROOT, LOCK])?;
+    let guard = before.remove(0);
     if guard.is_none() {
         println!("note  main has no guard yet, so nothing is refused");
         return Ok(Vec::new());
@@ -37,71 +44,100 @@ fn problems() -> Result<Vec<String>, String> {
     let new = files::git(&["ls-files", "--others", "--exclude-standard", "-z"])?;
     let changed: BTreeSet<&str> = listed.split('\0').chain(new.split('\0')).filter(|p| !p.is_empty()).collect();
     judge(&changed, |path| {
-        let before = if path == LOCK { lock } else { manifest };
-        // A manifest that is gone is one that changed.
-        Ok((before.clone().unwrap_or_default(), if path == LOCK { files::read(path)? } else { files::read(path).unwrap_or_default() }))
+        let old = READ.iter().position(|own| *own == path).and_then(|i| before[i].clone());
+        // One that is gone is one that changed.
+        Ok((old.unwrap_or_default(), files::read(path).unwrap_or_default()))
     })
 }
 
-/// Judges a list of names, for the merge job. `versions` are files with two copies of Cargo.lock after `--locks`, and of
-/// xtask/Cargo.toml after `--manifests`. None if the words can't be read.
-pub fn check_files(list: &str, versions: &[&str]) -> Option<Vec<String>> {
-    let mut given = BTreeMap::new();
-    for words in versions.chunks(3) {
-        let [option, before, now] = *words else { return None };
-        given.insert(
-            if option == "--locks" {
-                LOCK
-            } else if option == "--manifests" {
-                MANIFEST
-            } else {
-                return None;
-            },
-            (before, now),
-        );
-    }
+/// Judges a list of names, for the merge job. The two folders hold the three files of `READ` as they are on main and in the
+/// change, at their usual paths. One that isn't in its folder is new or gone.
+pub fn check_files(list: &str, folders: Option<(&str, &str)>) -> Vec<String> {
     let run = || {
-        let names = files::read(list)?;
-        judge(&names.lines().filter(|l| !l.is_empty()).collect(), |path| match given.get(path) {
-            Some((before, now)) => Ok((files::read(before)?, files::read(now)?)),
-            None => Err(format!("{path}: to judge it, give both versions with {}", if path == LOCK { "--locks" } else { "--manifests" })),
+        let text = files::read(list)?;
+        let names: BTreeSet<&str> = text.lines().collect();
+        let strange = |name: &str| name.is_empty() || name.contains('\t') || ["\"", "/", "./", "../"].iter().any(|start| name.starts_with(start));
+        if let Some(name) = names.iter().find(|name| strange(name)) {
+            return Err(format!(
+                "{list}: \"{name}\" is not a path as Git names it. Make the list with: git -c core.quotePath=false diff --name-only --no-renames"
+            ));
+        }
+        if names.is_empty() {
+            return Err(format!("{list}: names no file"));
+        }
+        judge(&names, |path| {
+            let (before, now) = folders
+                .ok_or(format!("{path}: to judge it, give a folder with the version on main after --before, and one with the new version after --now"))?;
+            let (before, now) = (Path::new(before).join(path), Path::new(now).join(path));
+            if !before.exists() && !now.exists() {
+                return Err(format!("{path}: is in the list, and neither folder holds it"));
+            }
+            let read = |file: &Path| if file.exists() { files::read(&file.to_string_lossy()) } else { Ok(String::new()) };
+            Ok((read(&before)?, read(&now)?))
         })
     };
-    Some(run().unwrap_or_else(|e| vec![e]))
+    run().unwrap_or_else(|e| vec![e])
 }
 
-/// Whether two versions of a manifest differ in more than the libraries they name.
-fn points_elsewhere(before: &str, now: &str) -> Result<bool, String> {
-    let rest = |text: &str| -> Result<toml::Table, String> {
-        let mut table: toml::Table = toml::from_str(text).map_err(|e| format!("{MANIFEST}: {e}"))?;
-        LIBRARIES.iter().for_each(|key| drop(table.remove(*key)));
-        if let Some(targets) = table.get_mut("target").and_then(toml::Value::as_table_mut) {
-            for target in targets.iter_mut().filter_map(|(_, target)| target.as_table_mut()) {
-                LIBRARIES.iter().for_each(|key| drop(target.remove(*key)));
-            }
-            // One that only held libraries is as good as none.
-            targets.retain(|_, target| target.as_table().is_none_or(|t| !t.is_empty()));
-            if targets.is_empty() {
-                table.remove("target");
-            }
-        }
-        Ok(table)
+/// Whether two versions of a manifest differ in what decides which code judges.
+fn points_elsewhere(path: &str, before: &str, now: &str) -> Result<bool, String> {
+    let read = |text: &str| -> Result<toml::Table, String> {
+        let table = toml::from_str(text).map_err(|e| format!("{path}: {e}"))?;
+        Ok(if path == ROOT { members(&table) } else { without_libraries(table) })
     };
-    Ok(rest(before)? != rest(now)?)
+    Ok(read(before)? != read(now)?)
+}
+
+fn without_libraries(mut table: toml::Table) -> toml::Table {
+    LIBRARIES.iter().for_each(|key| drop(table.remove(*key)));
+    if let Some(targets) = table.get_mut("target").and_then(toml::Value::as_table_mut) {
+        for target in targets.iter_mut().filter_map(|(_, target)| target.as_table_mut()) {
+            LIBRARIES.iter().for_each(|key| drop(target.remove(*key)));
+        }
+        // One that only held libraries is as good as none.
+        targets.retain(|_, target| target.as_table().is_none_or(|t| !t.is_empty()));
+        if targets.is_empty() {
+            table.remove("target");
+        }
+    }
+    table
+}
+
+/// Of the root manifest: which folders are packages, where the code that judges a value is, and what takes another's place.
+fn members(table: &toml::Table) -> toml::Table {
+    let workspace = table.get("workspace");
+    let of_workspace = |key: &str| workspace.and_then(|w| w.get(key));
+    let kept = [
+        ("members", of_workspace("members")),
+        ("exclude", of_workspace("exclude")),
+        ("register", of_workspace("dependencies").and_then(|d| d.get("conformance-register"))),
+        ("patch", table.get("patch")),
+        ("replace", table.get("replace")),
+        ("package", table.get("package")),
+    ];
+    kept.into_iter().filter_map(|(key, value)| Some((key.to_owned(), value?.clone()))).collect()
 }
 
 fn judge(changed: &BTreeSet<&str>, versions: impl Fn(&str) -> Result<(String, String), String>) -> Result<Vec<String>, String> {
-    let manifest = changed.contains(MANIFEST) && {
-        let (before, now) = versions(MANIFEST)?;
-        points_elsewhere(&before, &now)?
-    };
-    let is_protected = |path: &str| is_protected(path) || manifest && path == MANIFEST;
-    let Some(protected) = changed.iter().find(|p| is_protected(p)) else { return Ok(Vec::new()) };
-    let carried = changed.iter().filter(|p| !is_protected(p) && !p.starts_with("docs/") && **p != LOCK);
+    let mut protected = BTreeSet::new();
+    for path in changed {
+        let pointing = [MANIFEST, ROOT].contains(path) && {
+            let (before, now) = versions(path)?;
+            points_elsewhere(path, &before, &now)?
+        };
+        if pointing || is_protected(path) {
+            protected.insert(*path);
+        }
+    }
+    let Some(first) = protected.first() else { return Ok(Vec::new()) };
+    let carried = changed.iter().filter(|p| !protected.contains(*p) && !p.starts_with("docs/") && **p != LOCK);
     let mut found: Vec<String> =
-        carried.map(|p| format!("{p}: goes in a pull request of its own, because this branch also touches {protected}, which is protected")).collect();
+        carried.map(|p| format!("{p}: goes in a pull request of its own, because this branch also touches {first}, which is protected")).collect();
     if changed.contains(LOCK) {
         let (before, now) = versions(LOCK)?;
+        if now.is_empty() {
+            found.push(format!("{LOCK}: is gone, and a protected path can't travel with that"));
+        }
         let lost = lock::changed(&before, &now)?;
         found.extend(lost.iter().map(|l| format!("{LOCK}: {l} changed. Beside a protected path no library may")));
     }
@@ -117,7 +153,8 @@ mod tests {
     const TOOLS: &str = "[package]\nname='xtask'\n[dependencies]\na='1'\n[target.'cfg(unix)'.dependencies]\nb='1'\n";
 
     fn wrong(paths: &[&str], now: &str) -> usize {
-        judge(&paths.iter().copied().collect(), |path| Ok(if path == LOCK { (BEFORE.into(), now.into()) } else { (TOOLS.into(), TOOLS.into()) })).unwrap().len()
+        let versions = |path: &str| if path == LOCK { (BEFORE.into(), now.into()) } else { (TOOLS.into(), TOOLS.into()) };
+        judge(&paths.iter().copied().collect(), |path| Ok(versions(path))).unwrap().len()
     }
 
     #[test]
@@ -138,6 +175,40 @@ mod tests {
     }
 
     #[test]
+    fn the_root_manifest_is_open_but_for_what_decides_which_code_judges() {
+        const ROOT_TEXT: &str = "[workspace]\nmembers=['crates/*','xtask']\n[workspace.dependencies]\nconformance-register={path='conformance/register'}\na='1'\n[profile.dev]\nopt-level=1\n";
+        for (now, count) in [
+            (ROOT_TEXT.replace("a='1'", "a='2'\nb='1'").replace("opt-level=1", "opt-level=2"), 0),
+            (ROOT_TEXT.replace("'conformance/register'", "'crates/x'"), 1),
+            (ROOT_TEXT.replace(",'xtask'", ""), 1),
+            (ROOT_TEXT.replace("[workspace.dep", "exclude=['xtask']\n[workspace.dep"), 1),
+            (format!("{ROOT_TEXT}[patch.crates-io]\na={{path='crates/x'}}"), 1),
+        ] {
+            assert_eq!(judge(&["Cargo.toml", "crates/x/src/lib.rs"].into(), |_| Ok((ROOT_TEXT.into(), now.clone()))).unwrap().len(), count, "{now}");
+        }
+    }
+
+    #[test]
+    fn a_list_that_git_wrote_otherwise_is_refused() {
+        let folder = std::env::temp_dir().join(format!("guard-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let list = folder.join("list");
+        for (text, count) in [
+            ("crates/a.rs\n.gitignore\n", 0),
+            ("crates/a.rs\ngoldens/a.txt\n", 1),
+            ("", 1),
+            ("crates/a.rs\n\"goldens/K\\303\\241rm.txt\"\n", 1),
+            ("M\tcrates/a.rs\n", 1),
+            ("./crates/a.rs\n", 1),
+            ("Cargo.toml\ncrates/a.rs\n", 1),
+        ] {
+            std::fs::write(&list, text).unwrap();
+            assert_eq!(check_files(&list.to_string_lossy(), None).len(), count, "{text}");
+        }
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
     fn protected_paths_travel_with_documents_and_the_lock_file_only() {
         for (paths, count) in [
             (&["conformance/a.rs", "crates/x/src/lib.rs"][..], 1),
@@ -149,6 +220,8 @@ mod tests {
             (&["conformance/a.rs", "docs/a.md", "Cargo.lock", "xtask/src/x.rs"], 0),
             (&["xtask/Cargo.toml", "Cargo.toml", "Cargo.lock", "crates/x/src/lib.rs"], 0),
             (&["conformancer/a.rs", "crates/clippy.toml"], 0),
+            (&["xtask/cargo.toml", "crates/x/src/lib.rs"], 1),
+            (&["XTASK/Cargo.toml", "crates/x/src/lib.rs"], 1),
         ] {
             assert_eq!(wrong(paths, BEFORE), count, "{paths:?}");
         }
