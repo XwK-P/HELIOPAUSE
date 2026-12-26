@@ -18,7 +18,7 @@ pub struct Snapshot {
 }
 
 pub fn problems(defined: BTreeMap<String, Defined>) -> Result<Vec<String>, String> {
-    let commit = files::base()?;
+    let commit = files::base("HEAD")?;
     let before = at(&commit).map_err(|e| format!("{e} (in {}, the commit of main this change grew from)", &commit[..8]))?;
     let now = snapshot(defined, rows::read()?, files::read(DECISIONS).unwrap_or_default());
     let told = decided(&before.decisions, &now.decisions);
@@ -27,7 +27,7 @@ pub fn problems(defined: BTreeMap<String, Defined>) -> Result<Vec<String>, Strin
     found.extend(unfinished(&now.decisions));
     found.extend(follow::left_behind(&before, &now));
     let steps = steps::back(&before, &now).into_iter().filter(|(id, _)| !told.iter().any(|named| ids::means(named, id)));
-    found.extend(steps.map(|(id, what)| format!("{FOLDER}: {id}: {what}, and no new line in {DECISIONS} is about it")));
+    found.extend(steps.map(|(id, what)| format!("{FOLDER}: {id}: {what}, and no new line in the table of {DECISIONS} is about it")));
     Ok(found)
 }
 
@@ -69,17 +69,20 @@ fn unfinished(text: &str) -> Vec<String> {
         for (line, row) in &table.rows {
             let mut columns = table.header.iter().enumerate();
             if let Some((_, empty)) = columns.find(|(i, _)| row.get(*i).is_none_or(|c| documents::says_nothing(&documents::plain(c)))) {
-                found.push(format!("{DECISIONS}: line {line} says nothing under \"{empty}\""));
+                let cell = row.iter().zip(&table.header).find(|(_, name)| *name == empty).map(|(cell, _)| cell).filter(|cell| !cell.is_empty());
+                let read = cell.map(|cell| documents::start_again(cell)).unwrap_or_default();
+                found.push(format!("{DECISIONS}: line {line} says nothing under \"{empty}\"{read}"));
             }
         }
     }
     found
 }
 
-/// Day and check of each line of the list.
+/// Day and check of each line of the list. A line that no reader sees in the table is none.
 fn lines(text: &str) -> Vec<(String, String)> {
-    let rows = text.lines().filter(|l| l.starts_with('|')).map(documents::cells);
-    rows.filter_map(|row| Some((row.first()?.clone(), documents::plain(row.get(1)?)))).collect()
+    let far_left = |number: usize| text.lines().nth(number - 1).is_some_and(|line| line.starts_with('|'));
+    let rows = documents::tables(text).into_iter().flat_map(|table| table.rows).filter(|(number, _)| far_left(*number));
+    rows.filter_map(|(_, row)| Some((row.first()?.clone(), documents::plain(row.get(1)?)))).collect()
 }
 
 /// The lines that `all` has more often than `others`.
@@ -100,5 +103,8 @@ mod tests {
         assert!(gone(before, &now).is_empty() && unfinished(&now).is_empty());
         assert_eq!(unfinished("| Date | Check | Why |\n|---|---|---|\n| 1 May | ABC-01 | |\n| 1 May | ABC-02 |\n| 1 May | ABC-03 | So |").len(), 2);
         assert_eq!(gone(before, &now.replace("1 May | ABC-01", "3 May | ABC-01")).len(), 1);
+        for hidden in ["\n\n| 2 May | ABC-07 | |", "\n```\n| 2 May | ABC-07 | |\n```", "\n<!--\n| 2 May | ABC-07 | |\n-->", "\n    | 2 May | ABC-07 | |"] {
+            assert!(decided(before, &format!("{before}{hidden}")).is_empty(), "{hidden}");
+        }
     }
 }

@@ -354,6 +354,7 @@ pub fn add(cases: &mut Cases) {
     other_files(cases);
     constants_elsewhere(cases);
     other_machines(cases);
+    not_here(cases);
     design_scripts(cases);
     names_of_crates(cases);
     scripts(cases);
@@ -446,6 +447,29 @@ fn other_machines(cases: &mut Cases) {
         });
     }
     cases.honest("a passing row of a mission that no test reports", |f| edit_row(f, ROWS, LOAD, "venue", "venue = \"headless mission\""));
+}
+
+/// Only on the graphics venues may a test say that this machine can't measure.
+fn not_here(cases: &mut Cases) {
+    const RIGHT: &str = r#"conformance_register::not_here("LAB-02", "load carried", "no graphics driver")"#;
+    let step = |f: &Folder, venue: &str, call: &str| {
+        edit_row(f, ROWS, "load carried", "venue", &format!("venue = {venue:?}"))?;
+        let report = r#"report("LAB-02", "load carried", error)"#;
+        f.write(TESTS, &tests(&format!("if lab::driver().is_none() {{\n        {call};\n    }} else {{\n        {report};\n    }}"), ""))
+    };
+    for venue in ["software graphics", "graphics card"] {
+        cases.honest(&format!("not_here for a row on {venue}"), move |f| step(f, venue, RIGHT));
+    }
+    for venue in ["component test", "headless mission"] {
+        cases.fault(&format!("not_here for a row of a {venue}"), &[TESTS, "LAB-02"], move |f| step(f, venue, RIGHT));
+    }
+    for (name, call) in [
+        ("a misspelled quantity", r#"conformance_register::not_here("LAB-02", "load caried", "no graphics driver")"#),
+        ("an unknown id", r#"conformance_register::not_here("LAB-99", "load carried", "no graphics driver")"#),
+        ("an id in a variable", r#"let id = "LAB-02"; conformance_register::not_here(id, "load carried", "no graphics driver")"#),
+    ] {
+        cases.fault(&format!("not_here with {name}"), &[TESTS], move |f| step(f, "graphics card", call));
+    }
 }
 
 /// Evidence from before there was code, which no test may claim for itself.

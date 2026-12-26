@@ -3,7 +3,7 @@
 use std::fs::OpenOptions;
 use std::io::Write;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 /// Names the file that `cargo xtask conform` collects reports in.
 pub const REPORTS: &str = "CONFORMANCE_REPORTS";
@@ -12,7 +12,9 @@ pub const REPORTS: &str = "CONFORMANCE_REPORTS";
 pub struct Report {
     pub id: String,
     pub quantity: String,
-    /// None stands for a value that is not a finite number, which JSON can't hold.
+    /// None stands for a value that is not a finite number. Written as text, because the reader of JSON may be one step off in the
+    /// last bit of a number.
+    #[serde(serialize_with = "to_text", deserialize_with = "from_text")]
     pub value: Option<f64>,
     /// Why this machine can't measure it.
     #[serde(default)]
@@ -36,6 +38,15 @@ pub fn report(id: &str, quantity: &str, value: f64) {
 pub fn not_here(id: &str, quantity: &str, why: &str) {
     println!("{id}, {quantity}: not measured, {why}");
     write(&Report { id: id.into(), quantity: quantity.into(), value: None, not_here: Some(why.into()) });
+}
+
+fn to_text<S: Serializer>(value: &Option<f64>, to: S) -> Result<S::Ok, S::Error> {
+    value.map(|v| v.to_string()).serialize(to)
+}
+
+fn from_text<'a, D: Deserializer<'a>>(from: D) -> Result<Option<f64>, D::Error> {
+    let text = Option::<String>::deserialize(from)?;
+    text.map(|t| t.parse().map_err(serde::de::Error::custom)).transpose()
 }
 
 fn write(line: &Report) {
@@ -82,7 +93,13 @@ mod tests {
 
     #[test]
     fn a_report_comes_back_with_the_same_bits() {
-        for value in [0.1 + 0.2, -0.0, 5e-324, f64::MAX] {
+        // A plain generator, for numbers that nobody picked.
+        let mut state = 1_u64;
+        let random = std::iter::repeat_with(|| {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            f64::from_bits(state)
+        });
+        for value in random.filter(|v| v.is_finite()).take(10_000).chain([0.1 + 0.2, -0.0, 5e-324, f64::MAX, 0.151_002_163_278_080_03]) {
             let line = serde_json::to_string(&Report { id: "A".into(), quantity: "q".into(), value: Some(value), not_here: None }).unwrap();
             assert_eq!(read_reports(&line).unwrap()[0].value.unwrap().to_bits(), value.to_bits());
         }
