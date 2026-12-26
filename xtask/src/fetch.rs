@@ -118,7 +118,7 @@ fn fetch(placed: &Placed, store: &Store) -> bool {
     let (w, path) = (&placed.wanted, placed.path());
     if right(Path::new(&path), w).is_ok() {
         println!("have  {path}");
-        store.keep(&path, &w.sha256, w.bytes);
+        store.keep(&path, &w.sha256, |kept| right(kept, w).is_ok());
         return true;
     }
     if let Some(folder) = Path::new(&path).parent()
@@ -154,7 +154,7 @@ fn fetch(placed: &Placed, store: &Store) -> bool {
                 // One dead address out of two shows nowhere else.
                 problems.iter().for_each(|p| println!("note  {p}"));
                 println!("got   {path}, {:.1} MB", w.bytes as f64 / 1e6);
-                store.keep(&path, &w.sha256, w.bytes);
+                store.keep(&path, &w.sha256, |kept| right(kept, w).is_ok());
                 return true;
             }
             Err(e) => problems.push(format!("{path}: {address}: {e}")),
@@ -296,8 +296,8 @@ mod tests {
         desk.publish(false);
         assert!(fetch(&desk.clone("second"), &desk.store));
         assert_eq!(fs::read(desk.clone("second").path()).unwrap(), b"right");
-        // What a clone has already is kept too, also in place of a file that a power cut left empty.
-        for left in [None, Some("")] {
+        // What a clone has already is kept too, also in place of one that was spoiled.
+        for left in [None, Some(""), Some("wrong")] {
             fs::remove_file(&desk.kept).unwrap();
             left.iter().for_each(|text| fs::write(&desk.kept, text).unwrap());
             assert!(fetch(&desk.clone("second"), &desk.store) && desk.holds_the_right_one());

@@ -9,7 +9,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-/// Another place for the store. The merge job gives it an empty one once a day, to see that every file can still be fetched.
+/// Another place for the store. The merge job gives it an empty one once a day, for a clean clone, to see that every file can still be fetched.
 const ELSEWHERE: &str = "HELIO_STORE";
 /// Below the home folder of whoever runs us. It may be deleted at any time.
 const USUAL: &str = ".cache/heliopause/fetched";
@@ -43,12 +43,10 @@ impl Store {
         self.0.iter().for_each(|folder| sweep(folder));
     }
 
-    /// Keeps a copy, if there is none. Without one we only fetch again next time, so a full disk is no failure.
-    pub fn keep(&self, file: &str, sha256: &str, bytes: u64) {
+    /// Keeps a copy, if there is no right one. Without it we only fetch again next time, so a full disk is no failure.
+    pub fn keep(&self, file: &str, sha256: &str, right: impl Fn(&Path) -> bool) {
         let Some(folder) = &self.0 else { return };
-        // The length tells one that a power cut left empty. Whoever takes it judges the rest.
-        let whole = |kept: PathBuf| fs::metadata(kept).is_ok_and(|m| m.is_file() && m.len() == bytes);
-        if self.holds(sha256).is_some_and(whole) {
+        if self.holds(sha256).is_some_and(|kept| right(&kept)) {
             return;
         }
         if let Err(e) = put(Path::new(file), folder, sha256) {
@@ -88,9 +86,10 @@ pub fn aside(path: &Path) -> PathBuf {
 }
 
 fn is_aside(name: &str) -> bool {
-    let number = |n: &str| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit());
+    let number = |n: &str, least: usize| n.len() >= least && n.bytes().all(|b| b.is_ascii_digit());
     let run = name.strip_suffix(PART).and_then(|rest| rest.rsplit_once('.')).and_then(|(_, run)| run.split_once('-'));
-    run.is_some_and(|(process, time)| number(process) && number(time))
+    // In nanoseconds since 1970.
+    run.is_some_and(|(process, time)| number(process, 1) && number(time, 19))
 }
 
 /// The bytes alone, not who may write them, and all of them on the disk before the file gets its name.
@@ -128,7 +127,7 @@ mod tests {
         fs::create_dir_all(&folder).unwrap();
         let long_ago = SystemTime::now() - 2 * LEFT_BEHIND;
         let (old, young) = (aside(&folder.join("a")), aside(&folder.join("b")));
-        let others = ["c", "film.mkv.part", "7-7.part", "a.7-x.part", "a.part"].map(|name| folder.join(name));
+        let others = ["c", "film.mkv.part", "7-7.part", "a.7-x.part", "photos.2024-12.part", "a.part"].map(|name| folder.join(name));
         for file in others.iter().chain([&old, &young]) {
             fs::write(file, "x").unwrap();
         }
