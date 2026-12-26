@@ -9,6 +9,7 @@ use helio_render::passes::shadows::Shadows;
 use helio_render::passes::steam::Steam;
 use helio_render::passes::steam_grid::SteamGrid;
 use helio_render::passes::steam_light::SteamLight;
+use helio_render::profile::Work;
 use helio_render::scene::Scene;
 use helio_shape::StandLayout;
 use support::{SMALL, engine, gpu, read_grid, read_numbers, seen, steam};
@@ -19,7 +20,7 @@ const WIND: [f64; 2] = [1.6, -0.7];
 
 fn fire(gpu: &Gpu, steam: &mut Steam, steps: usize) {
     for _ in 0..steps {
-        steam.advance(gpu, &seen(1.0, 0.05, WIND), STEP);
+        steam.advance(gpu, &seen(1.0, 0.05, WIND), STEP, None);
     }
 }
 
@@ -53,12 +54,12 @@ fn steam_does_not_grow_without_a_source() {
     fire(&gpu, &mut steam, 60);
     let mut quiet = seen(0.0, 0.0, WIND);
     quiet.stand.deluge_flow = 0.0;
-    steam.advance(&gpu, &quiet, STEP);
+    steam.advance(&gpu, &quiet, STEP, None);
     let mut last = amount(&gpu, &steam);
     assert!(last > 10.0, "a firing must make steam, not {last} m3");
     for _ in 0..4 {
         for _ in 0..20 {
-            steam.advance(&gpu, &quiet, STEP);
+            steam.advance(&gpu, &quiet, STEP, None);
         }
         let now = amount(&gpu, &steam);
         assert!(now <= last * 1.01, "{last} m3 became {now} m3");
@@ -151,7 +152,7 @@ fn the_cloud_has_no_light_of_its_own() {
     let brightest = |steam: &mut Steam, frame: &FrameUniform| {
         gpu.queue.write_buffer(&buffer, 0, bytemuck::bytes_of(frame));
         let mut encoder = gpu.device.create_command_encoder(&Default::default());
-        light.run(&gpu, &mut encoder, &group, steam, frame);
+        light.run(&gpu, &mut Work::new(&mut encoder, None), &group, steam, frame);
         gpu.queue.submit([encoder.finish()]);
         [&light.glow, &light.direct].map(|image| read_grid(&gpu, image).iter().flat_map(|c| [c[0], c[1], c[2]]).fold(0.0, f32::max))
     };

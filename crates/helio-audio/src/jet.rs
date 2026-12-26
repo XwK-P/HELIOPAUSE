@@ -15,7 +15,7 @@ const LONG: usize = 8_192;
 
 /// Heights that stand for the whole spread of the source over the ground, m, and the highest
 /// frequency that the ground returns from each. Tuned by judgment.
-const HEIGHTS: [f32; 3] = [0.5, 1.3, 2.9];
+const HEIGHTS: [f32; 3] = [0.5, 1.5, 2.4];
 const BOUNCE_HZ: [f32; HEIGHTS.len()] = [5_000.0, 3_400.0, 2_400.0];
 /// How much of the pressure hard-packed desert returns for each height. Tuned by judgment.
 const GROUND: f32 = 0.28;
@@ -23,14 +23,15 @@ const GROUND: f32 = 0.28;
 /// one point. PRP-M23 puts it at 100 diameters.
 const CLOSE: f32 = 48.0;
 
-/// The noise keeps the pitch of an exhaust this fast, m/s, when the real one is slower.
-/// Tuned by judgment.
-const SLOWEST: f32 = 550.0;
 /// How far and how fast a steady engine's roar wanders, in nepers and Hz. With the noise's own
 /// chance it makes about 2 dB either way from one half second to the next, which lies between the
 /// two recorded engines that the direction sheet listens to. Tuned by judgment.
 const RESTLESS: f32 = 0.13;
 const RESTLESS_HZ: f32 = 1.2;
+
+/// What arrives at 1 km has lost so many of its high notes that its jumps stand out more, so the noise is made
+/// with this much less crackle there. Tuned to FIR-V14 for PRP-M23, to its skewness at 1,000 m.
+const SHARPENED: f32 = 0.15;
 
 /// How much moving air between the stand and the ears focuses and blurs the sound over 1 km, in
 /// nepers. Tuned by judgment.
@@ -92,6 +93,8 @@ pub struct Jet {
     write: usize,
     quiet_ticks: u32,
     rate: f32,
+    /// How each node's tone comes back from each height, beside the straight sound.
+    thrown_back: [[[f32; 2]; HEIGHTS.len()]; NODES],
 }
 
 impl Jet {
@@ -109,6 +112,7 @@ impl Jet {
             write: 0,
             quiet_ticks: u32::MAX / 2,
             rate,
+            thrown_back: std::array::from_fn(|node| BOUNCE_HZ.map(|hz| OnePole::new(hz, rate).response(node_hz(node), rate).map(|part| GROUND * part))),
         }
     }
 
@@ -157,18 +161,18 @@ impl Jet {
         let distance = Self::distance(place);
         let sent = timeline.read(distance / place.sound_speed - self.turbulence.latency());
         let angle = place.angle_from_jet(Self::middle(place));
-        let burning = sent.power > 1.0e-3 && sent.speed > 50.0 && sent.diameter > 0.02;
-        let jet = Sent { power: sent.power, speed: sent.speed, diameter: sent.diameter, separated: sent.separated };
+        let burning = sent.power > 1.0e-6 && sent.pitch > 50.0 && sent.diameter > 0.02;
+        let jet = Sent { power: sent.power, speed: sent.pitch, diameter: sent.diameter, separated: sent.separated };
         if burning {
-            // The last breath of an engine is slow, but its pitch must not dive while it fades.
-            (self.pace, self.width) = (jet.speed.max(SLOWEST) / jet.diameter, jet.diameter);
+            (self.pace, self.width) = (jet.speed / jet.diameter, jet.diameter);
         }
-        let crackle = roar::crackle(jet.speed, place.sound_speed, angle);
+        let far = smoothstep(150.0, 1_000.0, distance);
+        let crackle = roar::crackle(sent.speed, place.sound_speed, angle) * (1.0 - SHARPENED * far);
         let late = self.ground_delays(place);
         let mut pressure = 0.0;
         if burning {
             let wanted = roar::levels(&jet, place, distance, angle);
-            let returned = returned(&late);
+            let returned = self.returned(&late);
             let missing = std::array::from_fn(|i| wanted[i] - returned[i] - shape(node_hz(i) / self.pace, crackle));
             pressure = 2.0e-5 * from_db(self.equalizer.tune(&missing));
         }
@@ -190,7 +194,7 @@ impl Jet {
             let own = self.air_swell[side].tick();
             ear.gain.aim(pressure * (blur * (0.8 * shared + 0.6 * own) - blur * blur).exp());
             for (delay, late) in ear.delays.iter_mut().zip(late) {
-                delay.aim((1.0 + late * self.rate).clamp(1.0, LONG as f32 - 4.0));
+                delay.aim((late * self.rate).clamp(0.0, LONG as f32 - 4.0));
             }
         }
     }
@@ -204,25 +208,26 @@ impl Jet {
             place.ground_detour([middle[0], height, 0.0]) / place.sound_speed
         })
     }
-}
 
-/// What the ground adds to the straight way in each node's band, dB.
-fn returned(late: &[f32; HEIGHTS.len()]) -> [f32; NODES] {
-    std::array::from_fn(|node| {
-        let hz = node_hz(node);
-        let strength = |i: usize| GROUND / (1.0 + (hz / BOUNCE_HZ[i]).powi(2)).sqrt();
-        // A band's width and the unsteady ways blur what would be sharp peaks and notches.
-        let together = |late: f32| {
-            let turn = std::f32::consts::TAU * hz * late;
-            turn.cos() * (-0.009 * turn * turn).exp()
-        };
-        let mut power = 1.0;
-        for i in 0..late.len() {
-            power += strength(i).powi(2) + 2.0 * strength(i) * together(late[i]);
-            for j in 0..i {
-                power += 2.0 * strength(i) * strength(j) * together(late[i] - late[j]);
+    /// What the ground adds to the straight way in each node's band, dB.
+    fn returned(&self, late: &[f32; HEIGHTS.len()]) -> [f32; NODES] {
+        std::array::from_fn(|node| {
+            let ways = &self.thrown_back[node];
+            // How much `way` strengthens `other`, which came `late` seconds earlier. A band's width and the unsteady
+            // ways blur what would be sharp peaks and notches.
+            let together = |way: [f32; 2], other: [f32; 2], late: f32| {
+                let turn = std::f32::consts::TAU * node_hz(node) * late;
+                let (in_step, ahead) = (way[0] * other[0] + way[1] * other[1], way[1] * other[0] - way[0] * other[1]);
+                (in_step * turn.cos() + ahead * turn.sin()) * (-0.009 * turn * turn).exp()
+            };
+            let mut power = 1.0;
+            for i in 0..late.len() {
+                power += together(ways[i], ways[i], 0.0) + 2.0 * together(ways[i], [1.0, 0.0], late[i]);
+                for j in 0..i {
+                    power += 2.0 * together(ways[i], ways[j], late[i] - late[j]);
+                }
             }
-        }
-        10.0 * power.max(0.05).log10()
-    })
+            10.0 * power.max(0.05).log10()
+        })
+    }
 }

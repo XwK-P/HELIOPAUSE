@@ -43,6 +43,7 @@ fn cross_box(origin: vec3f, dir: vec3f) -> vec2f {
 }
 
 const SHADE: f32 = 0.6;         // how dark the side of a billow turned away from the light is
+const SEEP: f32 = 0.11;         // how slowly light that keeps being thrown forward dies out in there
 
 fn shade_depth(q: vec3f, reach: f32, footprint: f32) -> f32 {
     let uv = grid_uv(q);
@@ -60,19 +61,30 @@ fn steam_glow(p: vec3f, uv: vec3f, dir: vec3f, here: vec2f, footprint: f32) -> v
     let l = aim / max(one_sided, 1e-3);
     // Two looks toward the light find the shadow of this billow and of the next one.
     let eddy = eddy_size(p);
+    let large = smoothstep(1.0, 4.0, eddy);
     let near = 0.12 * eddy;
     let far = 0.5 * eddy;
-    let depth = shade_depth(p + l * near, near, footprint) * near + shade_depth(p + l * far, far, footprint) * (far - near);
-    let shadow = exp(-depth * SHADE);
+    let first = shade_depth(p + l * near, near, footprint) * near;
+    let lit = exp(-first * SHADE);
+    // Where this billow already hides the light, the second look goes along the cloud's surface instead. What
+    // reaches the shade comes past the billows beside it, and that gives them their shape there.
+    let inside = textureSampleLevel(inward, linear_clamp, uv, 0.0).xyz;
+    let along = l - inside * dot(l, inside) / max(dot(inside, inside), 0.01);
+    let aside = normalize(mix(along - 0.5 * inside + vec3f(0.0, 0.3, 0.0), l, lit) + vec3f(0.0, 1e-4, 0.0));
+    let second = shade_depth(p + aside * far, far, footprint) * (far - near);
+    let hidden = first + second;
+    let shadow = mix(exp(-hidden * SHADE), exp(-hidden * SEEP), mix(0.3, 0.5, large));
+    let relief = mix(mix(0.3, 1.0, exp(-second * 0.3)), 1.0, lit);
     let c = dot(l, dir);
     let phase = 0.3 * forward(c, 0.8 * one_sided) + 0.7 * forward(c, 0.25 * one_sided);
     let fold = mix(0.35, 1.0, smoothstep(0.0, 0.7, here.y));
     // On the cloud's far side no light comes straight, and what has wandered through reaches every side of a billow.
     let straight = luminance(sharp) / max(luminance(sharp) + 0.3 * luminance(soft), 1e-9);
-    let sided = min(one_sided * 1.6, 0.9) * mix(0.3, 1.0, straight);
-    // Its creases are what shapes it there.
-    let shape = mix(mix(0.3, 1.1, smoothstep(0.2, 0.95, here.y)), fold, straight);
-    return shape * soft * mix(1.0, shadow, sided) * 1.5 + fold * sharp * phase * shadow;
+    // The light grid itself knows the shade behind the largest billows, so little is added there.
+    let sided = min(one_sided * 1.6, mix(0.85, 0.4, large)) * mix(0.3, 1.0, straight);
+    // Its creases are what shapes it there, and in the shade of another billow.
+    let shape = mix(mix(0.3, 1.1, smoothstep(0.2, 0.95, here.y)), fold, straight * shadow);
+    return shape * soft * relief * mix(1.0, shadow, sided) * 1.5 + fold * sharp * phase * shadow;
 }
 
 // Narrows down where between `a` (clear) and `b` (steam) the steam begins: the distance, and `detailed` there.
