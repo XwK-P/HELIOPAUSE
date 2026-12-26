@@ -9,7 +9,8 @@ heliopause [options]
   --shot 1..7            start with this camera
   --fire                 arm and fire without being asked
   --hide                 start without the interface
-  --take                 play the 20-second take \"Three seconds\", then hand over the controls
+  --silent               start with the sound off; M turns it on
+  --take                 play the 24-second take \"Three seconds\", then hand over the controls
   --take-c               the same, but never leave the observation point
   --save-frames FOLDER   with a take: save every picture at a fixed 30 a second, then quit
   --benchmark            run the benchmark (X-03), save the result, and quit
@@ -31,6 +32,7 @@ pub struct Options {
     pub shot: usize,
     pub fire: bool,
     pub hide: bool,
+    pub silent: bool,
     pub take: Option<TakeChoice>,
     pub save_frames: Option<String>,
     pub benchmark: bool,
@@ -47,6 +49,7 @@ impl Default for Options {
             shot: 0,
             fire: false,
             hide: false,
+            silent: false,
             take: None,
             save_frames: None,
             benchmark: false,
@@ -72,6 +75,7 @@ impl Options {
                 "--shot" => o.shot = number::<usize>(&value()?)?.saturating_sub(1),
                 "--fire" => o.fire = true,
                 "--hide" => o.hide = true,
+                "--silent" => o.silent = true,
                 "--take" => o.take = Some(TakeChoice::Push),
                 "--take-c" => o.take = Some(TakeChoice::StayAtC),
                 "--save-frames" => o.save_frames = Some(value()?),
@@ -108,8 +112,8 @@ mod tests {
 
     #[test]
     fn reads_options() {
-        let o = parse("--window 1280x720 --shot 3 --fire").unwrap();
-        assert_eq!((o.window, o.shot, o.fire), (Some([1280, 720]), 2, true));
+        let o = parse("--window 1280x720 --shot 3 --fire --silent").unwrap();
+        assert_eq!((o.window, o.shot, o.fire, o.silent), (Some([1280, 720]), 2, true, true));
         assert_eq!(parse("--windowed").unwrap().window, Some(WINDOW));
         assert!(parse("--window 12").is_err());
         assert!(parse("--sideways").is_err());

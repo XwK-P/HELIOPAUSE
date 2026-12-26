@@ -67,7 +67,7 @@ impl Desk {
             None if options.fire => session.fire_by_itself(),
             None => {}
         }
-        let settings = Settings { quality: 0, height: USUAL_HEIGHT, frame_rate: true, hidden: options.hide, sound: true };
+        let settings = Settings { quality: 0, height: USUAL_HEIGHT, frame_rate: true, hidden: options.hide, sound: !options.silent };
         Desk { session, settings, recent: Recent::default(), idle: 0.0, fade: 1.0, slit: false, ready: false, options }
     }
 
