@@ -471,8 +471,8 @@ Events added to the warp-down list: a crew stock below its reserve, crew demand 
 | FLUID | Tank and cabin contents | Production and consumption per tank |
 | POWER | Supply until the next event | Demand and priority of every machine |
 | HEAT | | All electric input less energy stored in products |
-| MASS | | Mass and place of cargo, stockpiles, soil cover and modules added to a structure, with their origin flag |
-| DOSE | Dose behind cover, for sizing | Cover in g/cm² for the shield map, soil and hydrogen-rich material apart |
+| MASS | | Mass and place of cargo, stockpiles, soil cover and modules added to a structure, with their origin flag. Soil cover in kg/m² for the shield map, soil and hydrogen-rich material apart |
+| DOSE | Dose behind cover, for sizing | |
 | CREW | Head count, $PF$ by task type, incapacitation | |
 | HEALTH | Condition of every machine | Use per machine in its own units, joint strength factors |
 | BELIEF | The estimated grade at a digging site, for planning. The dig itself takes the true grade from WLD-M7. | Grades met while digging |

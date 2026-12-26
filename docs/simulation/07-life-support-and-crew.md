@@ -263,6 +263,8 @@ On 27 January 1967, a fire during a ground test took the lives of Virgil Grissom
 | Orlan | 5.8 psia (40 kPa) (unconfirmed) | Flown | Orbit |
 | Variable-pressure exploration suit | up to 8.2 psia (56.5 kPa) (unconfirmed) | Studied | Surface |
 
+CREW carries a mobility factor for each suit, which document 09 multiplies into walking speed (Tuned): 1.0 without a suit, 0.8 for the A7L, 0.9 for the variable-pressure suit, and 0.3 for the Sokol and for the two suits made for orbit, whose legs were not made for walking.
+
 Suit stores fall at rates set by metabolic power, using CRW-M1. Water for cooling evaporates by sublimation: $\dot m_w = (P + P_{eq} + Q_{env})/2.50\times10^6$, with equipment heat $P_{eq} = 100$ W and environment heat $Q_{env}$ from document 06. Published loss rates at the 352 W design rate are 0.092 kg/h of oxygen including suit leakage, and 0.3375 kg/h of cooling water at the lunar poles against 0.625 kg/h at the equator [2]. Stores of 0.55 kg oxygen, 3.6 kg water and 0.65 kg CO₂ capacity (all unconfirmed) therefore last 6.0 h on oxygen, 10.7 h on water at the poles but 5.8 h at the equator, and 6.0 h on carbon dioxide capacity, so where the suit works decides which store runs out first.
 
 Suit carbon dioxide has its own limit curve [3]: inspired CO₂ above 4 mmHg is allowed for 8 h, above 7 for 2.5 h, above 10 for 1 h, above 12.5 for half an hour, and 15 mmHg must not be exceeded, so loss of washout flow in the helmet ends a spacewalk within minutes.
@@ -430,7 +432,7 @@ Besides the stock and dose tolerances in the foundations, this document sets one
 | LOAD | Seat acceleration, and the touchdown history at the 1 ms step | |
 | HEALTH | Condition and hole area, from the true copy | Machine wear; condensed water, carbon monoxide and trace index as failure inputs |
 | COMMAND | Schedule, valves, hatch and fan states | |
-| **CREW** | | Performance factor per task type, incapacitation, suit state, alarms |
+| **CREW** | | Performance factor per task type, incapacitation, suit state and mobility factor, alarms |
 
 This document owns and publishes CREW. Settlement ledgers in document 11 call CRW-M1's daily totals and the CRW-M8 water ledger multiplied by head count, rather than keeping averages of their own.
 

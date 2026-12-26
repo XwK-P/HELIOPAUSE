@@ -504,7 +504,7 @@ WLD-V7a,1,"Two-explanation rule on the 18 values that set it, each left out in t
 WLD-V7b,1,The same rule on 20 other values from before 1951,18,"16 or more, the 5% point of a binomial",count,"[2], [3]",design script,pass,17,Checked,,release 1,14-world-knowledge.md
 WLD-V7c,1,True Mars pressure inside the range before any flyby,,5 to 95,%,[1],design script,fit,Tail 5.0,"Fit, and outside by a hair (4.97)",,release 1,14-world-knowledge.md
 WLD-V8,1,"Highest gravity degree: Lunar Prospector, GRAIL, Mars Global Surveyor, Mars Reconnaissance Orbiter, Magellan","100 [19], 420, 75, 120 [18], 120 (others unconfirmed)",10%,degree,Published fields,design script,miss,"72, 242, 57, 78, 87","Missed (5), 24 to 42% low",,later,14-world-knowledge.md
-WLD-V9,1,"Chance cautions per 1,000 readings; chance warnings per million",1; 2.00,10%; 15%,count,Analytic,design script,pass,0.97; 2.03,Checked (2),,release 1,14-world-knowledge.md
+WLD-V9,1,"Chance marks per 1,000 readings; chance warnings per million",1; 2.00,10%; 15%,count,Analytic,design script,pass,0.97; 2.03,Checked (2),,release 1,14-world-knowledge.md
 WLD-V10,1,"Height error between map points, $H$ = 0.6, 0.8, 0.95","0.343, 0.217, 0.101",2%,share of slope × spacing,Simulated surface,design script,pass,"0.341, 0.216, 0.100",Checked (3),,release 1,14-world-knowledge.md
 WLD-V11,1,Lunar Orbiter speed residuals if only degree 2 is believed,"0.1, three orders above 0.1 mm/s",0.03 to 0.32,m/s,[8],design script,pass,0.13,Checked,,later,14-world-knowledge.md
 WLD-V12,1,Restarted estimates that hold the truth,91.5,1.5,%,Analytic,design script,pass,92.1,Checked,,release 1,14-world-knowledge.md

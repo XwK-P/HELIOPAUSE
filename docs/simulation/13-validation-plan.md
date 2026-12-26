@@ -6,7 +6,7 @@ This document says how we will show that the simulation is right, in what order,
 |---|---|
 | Every case belongs to a milestone, and a milestone can't be judged until its cases have run in the game's own code | Players never judge a build whose physics hasn't been checked |
 | A result from a design script is evidence for the equations, not for the game | Each case runs again in the real code as a component test or a headless mission |
-| Whole flights count for more than parts | Five real flights and one ground firing are flown from start to end with only published data as input |
+| Whole flights count for more than parts | Five missions are worked through from start to end with only published data as input: one ground firing and eight real flights |
 | A fit is never counted as evidence | If a number was chosen to match a flight, that flight can't prove the model |
 | A miss stays visible | Its true error is written down, a build may not make it worse, and the tolerance isn't widened to hide it |
 

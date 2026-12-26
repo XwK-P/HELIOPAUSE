@@ -466,7 +466,7 @@ A regime follows from what happens to the craft and what it has been told to do,
 | In | FORCE | Every source except slosh, in the vehicle frame, turned with the attitude quaternion from 05. In Coast and Campaign, 04 supplies $\frac{C_dA}{m}$ for each attitude mode, including tumbling, and density as a function of position and time that returns a value and changes nothing. |
 | In | GROUND | Terrain height, and the highest elevation per 1° tile, for the impact event |
 | In | NAV, BELIEF | Estimated state and covariance, and the agency's model of each world, for ORB-M11 and ORB-M12 |
-| Out | ENV | Position and velocity; latitude, longitude and altitude over the ellipsoid; gravity vector and 3 × 3 gradient; Sun direction, solar flux, eclipse fraction |
+| Out | ENV | Position and velocity; latitude, longitude and altitude over the ellipsoid; gravity vector and 3 × 3 gradient; Sun direction, solar flux, eclipse fraction; solar zenith angle and local solar hour angle at the point below the craft |
 | Out | FORCE | Sunlight pressure, one set per plate with its point of application |
 | Out | events | Time, type and state for each event in ORB-M8, written to the event log |
 

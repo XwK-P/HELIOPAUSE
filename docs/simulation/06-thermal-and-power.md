@@ -550,7 +550,7 @@ KRUSTY's Stirling engines ran at 30 to 34% thermal efficiency, about half of the
 
 **Start and stop.** KRUSTY took 1.5 hours from cold to 800 °C [5]. A game reactor starts by inserting at most 0.15 dollars and holding, which gives an e-folding time near 55 s. Liquid-metal loops must be thawed first. Before first criticality a reactor is only mildly radioactive; after that it is a permanent hazard to anyone outside the shield cone.
 
-**Shadow shield.** Only a cone behind the shield is protected. With reactor radius $r_c$ and payload radius $R_p$ at distance $L_p$, the limiting ray runs from the core's edge to the payload's edge, so the shield's radius at distance $x$ is $r(x)=r_c+x\,(R_p-r_c)/L_p$. A shield starting $x_0$ from the core with thickness $t_s$ has $r_1=r(x_0)$, $r_2=r(x_0+t_s)$ and volume $\tfrac{\pi t_s}{3}(r_1^2+r_1r_2+r_2^2)$. For $r_c$ = 0.35 m, $x_0$ = 0.8 m, $t_s$ = 0.6 m, $R_p$ = 8 m and $L_p$ = 60 m, the half-angle is 7.3° and the volume 0.45 m³. Doubling the angle makes it 0.76 m³. Long booms save shield mass, and radiators must stay inside the cone, so they taper toward the reactor. For dose we give 08 the fission rate (3.12 × 10¹⁰ per second per watt), layer thicknesses, and the cone.
+**Shadow shield.** Only a cone behind the shield is protected. With reactor radius $r_c$ and payload radius $R_p$ at distance $L_p$, the limiting ray runs from the core's edge to the payload's edge, so the shield's radius at distance $x$ is $r(x)=r_c+x\,(R_p-r_c)/L_p$. A shield starting $x_0$ from the core with thickness $t_s$ has $r_1=r(x_0)$, $r_2=r(x_0+t_s)$ and volume $\tfrac{\pi t_s}{3}(r_1^2+r_1r_2+r_2^2)$. For $r_c$ = 0.35 m, $x_0$ = 0.8 m, $t_s$ = 0.6 m, $R_p$ = 8 m and $L_p$ = 60 m, the half-angle is 7.3° and the volume 0.45 m³. Doubling the angle makes it 0.76 m³. Long booms save shield mass, and radiators must stay inside the cone, so they taper toward the reactor. For dose we give 08 the fission and decay power in watts, position and axis of the core, layer thicknesses, and the cone. One watt is 3.12 × 10¹⁰ fissions per second.
 
 ### THP-M17 Beamed power
 
@@ -598,10 +598,10 @@ A reactor plant's mass is built from parts, not from this table: core and drums 
 | Packet | Read | Written |
 |---|---|---|
 | ENV | Position (which gives $H$ and the nadir direction), Sun direction, solar flux and zenith angle, eclipse fraction averaged over the step, air state with water vapor, wind, cloud, dust optical depth | Ground temperature |
-| HEAT | From 02: engine and nozzle heating of nodes, soak-back after shutdown. From 04: aerodynamic heating of outer nodes, and heat reaching the heat-shield bondline. From 05: actuator and transmitter heat. From 07: cabin heat and moisture. From 09: plume and dust. From 10: fire. | Node temperatures, including four walls per structure ring (03, 04, 10); heat to each tank wall (02), cabin wall (07) and suit (07); loop heat rejected; frost mass and thickness per outer node (02, 03) |
+| HEAT | From 02: engine and nozzle heating of nodes, soak-back after shutdown. From 04: aerodynamic heating of outer nodes, and heat reaching the heat-shield bondline. From 05: actuator and transmitter heat. From 07: cabin heat and moisture. From 09: friction and pad heat, and dust coverage. From 10: fire. | Node temperatures, including four walls per structure ring (03, 04, 10); heat to each tank wall (02), cabin wall (07) and suit (07); loop heat rejected; frost mass and thickness per outer node (02, 03) |
 | FLUID | Tank and cabin temperatures; reactant pressures | Reactant and evaporant use (02), fuel-cell water (07) |
-| POWER | Demand per load from every owner | Supply, state of charge, shed list, bus voltage, reactor fission power (08) |
-| DOSE | $\Phi$ for solar cells, dose to electronics | |
+| POWER | Demand per load from every owner | Supply, state of charge, shed list, bus voltage |
+| DOSE | $\Phi$ for solar cells, dose to electronics | Fission and decay power of each power reactor in watts, position and axis of its core, shield layers and cone (08) |
 | LOAD | Acceleration at droplet radiators | |
 | HEALTH | Faults: pump, valve, heater stuck, cell string, loop leak, stuck joint | |
 | COMMAND | Switch states, setpoints, radiator and array angles, drum position | |

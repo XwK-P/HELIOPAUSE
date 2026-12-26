@@ -377,8 +377,8 @@ The truth lies just outside the 1951 band, as it did in history, where it was tw
 
 | Result | What happens |
 |---|---|
-| $P_t<0.001$ once | Caution: a quiet mark on the trace. Expected about once per 1,000 readings by chance. |
-| $P_t<0.001$ in two of three readings in a row | Warning: an event in the log and document 15's gap event. By chance this happens twice per million readings, which is once per channel in 9.5 years. |
+| $P_t<0.001$ once | Mark: a quiet mark on the trace. It is not a caution in the sense of the [foundations](00-foundations.md#44-delegated-flights) and never stops the clock. Expected about once per 1,000 readings by chance. |
+| $P_t<0.001$ in two of three readings in a row | Warning: an event in the log, which document 15 treats as a gap event. By chance this happens twice per million readings, which is once per channel in 9.5 years. |
 | $P_t<10^{-6}$ | The reading is held (WLD-M2) and a warning is given at once |
 
 The warning is on the default warp-down list of the foundations.
@@ -507,7 +507,7 @@ The script runs 35 cases: 24 pass, 7 miss and 4 are fits. Five more are targets 
 | WLD-V7b | The same rule on 20 other values from before 1951 | 17 | 18 | 16 or more, the 5% point of a binomial | count | [2], [3] | Checked |
 | WLD-V7c | True Mars pressure inside the range before any flyby | Tail 5.0 | | 5 to 95 | % | [1] | **Fit**, and outside by a hair (4.97) |
 | WLD-V8 | Highest gravity degree: Lunar Prospector, GRAIL, Mars Global Surveyor, Mars Reconnaissance Orbiter, Magellan | 72, 242, 57, 78, 87 | 100 [19], 420, 75, 120 [18], 120 (others unconfirmed) | 10% | degree | Published fields | **Missed** (5), 24 to 42% low |
-| WLD-V9 | Chance cautions per 1,000 readings; chance warnings per million | 0.97; 2.03 | 1; 2.00 | 10%; 15% | count | Analytic | Checked (2) |
+| WLD-V9 | Chance marks per 1,000 readings; chance warnings per million | 0.97; 2.03 | 1; 2.00 | 10%; 15% | count | Analytic | Checked (2) |
 | WLD-V10 | Height error between map points, $H$ = 0.6, 0.8, 0.95 | 0.341, 0.216, 0.100 | 0.343, 0.217, 0.101 | 2% | share of slope × spacing | Simulated surface | Checked (3) |
 | WLD-V11 | Lunar Orbiter speed residuals if only degree 2 is believed | 0.13 | 0.1, three orders above 0.1 mm/s | 0.03 to 0.32 | m/s | [8] | Checked |
 | WLD-V12 | Restarted estimates that hold the truth | 92.1 | 91.5 | 1.5 | % | Analytic | Checked |
