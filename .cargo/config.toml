@@ -1,2 +1,7 @@
 [alias]
 xtask = "run --quiet --package xtask --"
+
+# No version younger than this enters Cargo.lock (docs/tech/07, section 9). One that fixes a security hole is taken by
+# hand: cargo update <library> --precise <version> --config 'registry.global-min-publish-age="0"'
+[registry]
+global-min-publish-age = "14 days"

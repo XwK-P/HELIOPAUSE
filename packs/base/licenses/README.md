@@ -1,0 +1,47 @@
+# The license ledger
+
+Everything that ships with the game and is not code has an entry that says where it comes from and on what terms we may sell it. A file without one stops the build. The credits and the store's disclosure of AI work are written from these entries. The rules are those of [content, section 5](../../../docs/tech/06-content-and-assets.md#5-planet-data-and-the-license-manifest).
+
+## Where entries go
+
+In a file named `licenses.toml` beside the files it covers, or in a folder above them. Each package writes the entries for its own files. This folder holds the entries that belong to no single file, such as the generation tools and voices we use.
+
+These files need an entry:
+
+- everything under `packs/` and `marketing/`, except `licenses.toml` and `README.md`
+- under `crates/`, every file outside `tests/`, `benches/` and `examples/` that is not `.rs`, `.wgsl`, `.toml`, `.md` or `.py`
+
+## An entry
+
+```toml
+[[asset]]
+id       = "earth.height.glo30"          # unique in the whole game
+files    = ["height/*.tile"]             # beside this file or below it. * stops at a slash, ** doesn't
+source   = "https://registry.opendata.aws/copernicus-dem/"
+license  = "Copernicus-DEM"
+class    = "attribution"                 # public-domain, attribution, purchased or ours
+origin   = "measured-data"               # measured-data, procedural-code, human-made, ai-written or generated
+use      = "terrain"
+evidence = "https://dataspace.copernicus.eu/..."  # where the terms can be read, or how we made it
+notice   = "..."                         # the text the license wants shown, or "none"
+sha256   = "..."                         # needed unless the class is ours
+conditions = "..."                       # optional: on passing it on and on work made from it
+made_with  = "voice.tool-name"           # needed for generated files: the id of the tool's own entry
+```
+
+Our own files: `license = "LicenseRef-Proprietary"`, `class = "ours"`, `notice = "none"`, and `evidence` names the script or says who wrote it.
+
+`use` is one of `terrain`, `sky`, `ephemeris`, `table` (numbers a model reads), `content` (families, sites, Procedures), `texture`, `geometry`, `clutter`, `typeface`, `icon`, `text`, `citation` (the Almanac, the validation page and the credits), `sound-effect`, `music`, `voice`, `marketing` and `tool` (a generation model or a synthetic voice).
+
+`cargo xtask licenses --fingerprints` prints the `sha256` of every entry. For several files it is the fingerprint of the list of their fingerprints.
+
+## What stops the build
+
+- a file without an entry, a pattern that matches nothing, or a file two entries claim
+- an empty or missing `source`, `license`, `evidence`, `notice` or `origin`, or a word in `class`, `origin` or `use` that is not above
+- a license that is non-commercial, share-alike, or not on the list in `xtask/src/licenses/terms.rs`. A new one is added there after the technical director has read its terms
+- a `territory` or a `revenue_cap`
+- `origin = "generated"` with a `use` other than `clutter`, `sound-effect`, `voice` or `marketing`, or without a `made_with` that names a `tool` entry
+- a file that no longer matches its `sha256`
+- a Blender file anywhere in the repository
+- a real agency, company or program named in anything the player can see, except in files whose `use` is `citation` ([game design, section 9.7](../../../docs/design/game-design-document.md#97-real-names)). The list is `xtask/src/licenses/names.rs`. In TOML, comments and the keys `source`, `evidence` and `reference` are not looked at

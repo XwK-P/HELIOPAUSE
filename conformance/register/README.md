@@ -1,0 +1,110 @@
+# The register of checks
+
+Every check the project promises to pass is listed here, with the number that decides it. Tests only measure. `cargo xtask` compares what they measured with this register, so a limit can't be moved inside a test, and moving it here shows. [Test design, section 1](../../docs/tech/07-testing-and-build.md#1-checks-come-from-outside-the-code) says why.
+
+This folder is protected. A change to it may carry documents (`docs/`) and `Cargo.lock`, and nothing else. `cargo xtask guard` refuses the rest.
+
+## What is in the folder
+
+| File | What | Who writes it |
+|---|---|---|
+| `ids.toml` | Every check id the documents define, with a fingerprint of its words and its limit as written | `cargo xtask register --write` |
+| `simulation.toml` | A row for every validation case whose table has the full form (below) | The same command. Only the state is kept from before |
+| `<package>/*.toml` | Rows for checks that have a test | The test author of that package |
+| `src/` | The code that reads rows, judges a value, and that tests call to report one | The technical director |
+
+An id that is only in `ids.toml` is a target nobody has written a test for yet.
+
+## A row
+
+```toml
+[[check]]
+id       = "TST-09"                             # as in the document
+quantity = "worst window, 4 × 4 pixels blacked out"  # what the test measured; one row for each quantity
+at_least = 0.01                                 # the limit
+unit     = "FLIP"                               # "" for a pure number
+source   = "docs/tech/07, section 5"            # where the limit comes from
+venue    = "software graphics"
+state    = "target"
+```
+
+**The limit** is one of these. A value that is not a number never passes.
+
+| Keys | Passes when the value is |
+|---|---|
+| `expected` and `within` | at most `within` away, in the row's unit. `within = 0` means equal |
+| `expected` and `within_percent` | at most that share of `expected` away |
+| `expected` and `within_factor` | between `expected` divided by the factor and `expected` times it |
+| `at_least`, `at_most`, or both | not below, not above |
+
+**Every number in a limit must stand in the words of the check** in its document. If it can't, because the document says "never" and the test counts to zero, a `note` says how the number follows from the words.
+
+**The venue** is where it runs: `design script`, `component test`, `headless mission`, `software graphics` or `graphics card`. The first is evidence made before there was code.
+
+**The state**
+
+| State | Meaning | Blocks a merge |
+|---|---|---|
+| `target` | May still fail | No |
+| `passing` | Has passed once | If it fails, or if nothing measures it any more |
+| `miss` | Misses its limit, and `error` holds the true distance from it that the document states | If the distance grows |
+
+**`evidence_for`** lists the models a case is evidence for, such as `["STR-M2"]`. **`tuned_for`** lists the models with a number that was chosen after seeing this case. No model may be in both, because a case can't test the number it was used to pick. `cargo xtask tuned` checks it, and also reads the numbers themselves: a comment in `crates/` or `packs/` that calls one Tuned says `Tuned to STR-V9 for STR-M2` or `Tuned by judgment`.
+
+## Reporting from a test
+
+Each folder beside this one is a test crate, named `conformance-<folder>`.
+
+```rust
+#[test]
+fn coast_returns_to_its_start() {
+    let error = /* fly it and measure */;
+    conformance_register::report("ORB-V1a", "position error in a low orbit after 1 day", error);
+}
+```
+
+`cargo xtask limits` reads the code of these tests and refuses:
+
+- an id that is not in the register, or is not written out in the call
+- a value written out in the call, such as `report("ORB-V1a", "...", 0.0)`
+- `assert!` and its relatives, and `#[ignore]`
+- comparing sizes (`<`, `>`, `<=`, `>=`), comparing with a decimal number, `contains` on a range, and `min` or `clamp` with a number. If one of these only steers the test, write `// not a limit:` and the reason on the same line or the line above
+- the keys `within`, `tolerance`, `limit`, `at_most` and `at_least` in a TOML file
+
+A test that can't finish may panic. Its rows then count as not measured.
+
+## Running
+
+```
+cargo xtask conform                 run every test here and judge what it reported
+cargo xtask conform ORB-V1a TST-12  only these
+cargo xtask conform --settle        also set targets that pass now to passing
+```
+
+Until the merge job runs, a change that only settles states goes in by itself, and the technical director merges it.
+
+## Changing a check
+
+`cargo xtask register` compares this folder with the documents and with `main`. It fails when:
+
+- a document defines an id that is not here, or its words or limit changed there and not here. `cargo xtask register --write` brings the two together, in the same change
+- code, a document or a row names an id nobody defines
+- a row disappears, its expected value or unit changes, its limit gets looser, or its state goes backward, and [the list of loosened checks](../../docs/decisions/checks.md) has no new line that names it
+
+## The full form of a validation table
+
+A table in `docs/simulation/` becomes rows by itself when it has the columns below, in any order, with other columns between them. Until then only its ids are here.
+
+| Column | Holds |
+|---|---|
+| `ID` | One id in full, such as `ORB-V3` or `ORB-V9a` |
+| `Quantity` | What is measured, without a second quantity |
+| `Expected` | A number, `Above x`, `Below x` or `x to y` |
+| `Tolerance` | A number in the row's unit, `x%`, `factor x`, or empty with `Above`, `Below` and `x to y` |
+| `Unit` | One unit, or empty |
+| `Source` | Where the expected value comes from |
+| `Venue` | One of the venues above |
+| `Evidence for` | The models it tests, such as `STR-M2, STR-M9`, or empty |
+| `Tuned` | The models with a number that was chosen after seeing this case, or empty |
+
+Numbers may be written as `4,679`, `−1.3916` or `6.5 × 10⁻⁵`. The command lists every row it can't read.
