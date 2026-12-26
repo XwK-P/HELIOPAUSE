@@ -48,9 +48,9 @@ sphere = 3.0e7                  # m, its sphere of influence. One body has none:
 at     = [0.0, 0.0, 0.0]        # m, from the barycenter
 ```
 
-**Without `[[body]]` the sky is the real one.** Its bodies are `sun`, `mercury`, `venus`, `earth`, `moon`, and `mars system`, `jupiter system`, `saturn system`, `uranus system`, `neptune system` and `pluto system`, each at the barycenter of the planet and its moons. All of them pull, as ORB-M5 says, and so does the Sun's relativity term. Gravity fields (ORB-M2) are not part of the probe.
+**Without `[[body]]` the sky is the real one.** Its bodies are `sun`, `mercury`, `venus`, `earth`, `moon`, and `mars system`, `jupiter system`, `saturn system`, `uranus system`, `neptune system` and `pluto system`, each at the barycenter of the planet and its moons. All of them pull, as ORB-M5 says, and so does the Sun's relativity term. Gravity fields (ORB-M2) are not part of the probe. The planets are known from 0h TDB on 1 January 1951 to 0h TDB on 1 January 2150, both included. A time outside that, in the scenario or in a request, is an error.
 
-**With `[[body]]` only the bodies of the file exist.** Each stays at rest at its place forever. This is a sky in which the right answer is known in closed form. The relativity term and sunlight come from a body named `sun`, if there is one. The pole of such a body is the third axis.
+**With `[[body]]` only the bodies of the file exist.** Each stays at rest at its place forever. This is a sky in which the right answer is known in closed form, and it has no first or last date. The relativity term and sunlight come from a body named `sun`, if there is one. The pole of such a body is the third axis.
 
 The gravity of planets and stars, where the origin is, how steps are chosen and how events are found follow [docs/simulation/01](../../docs/simulation/01-orbital-mechanics.md) (ORB-M1, M4, M5, M6, M8) and [docs/tech/02](../../docs/tech/02-simulation-runtime.md), sections 3 to 7.
 
@@ -64,8 +64,8 @@ The gravity of planets and stars, where the origin is, how steps are chosen and 
 | `{"do":"hash"}` | `{"hash":"9be2…"}` | The hash of the World, as text |
 | `{"do":"events"}` | `{"events":[{"at":t,"kind":"enter","body":"rock"}]}` | Every event from the start up to the clock, in order, and none after it |
 | `{"do":"hold","origin":"moon"}` | `{"clock":T}` | From the clock on, the craft's numbers are kept about this body, whatever the spheres of influence say. `null` gives the choice back to them. It changes no force and cuts the path as a command does |
-| `{"do":"truth","from":"earth"}` | `{"clock":T,"origin":"moon","r":[…],"v":[…]}` | **For tests only.** Where the craft really is, measured from this body or from the `"barycenter"`, and the body its numbers are kept about. Only `helio` answers it, from `Runner::world()`. No `View`, no `Seen` and no part of the game may offer it |
-| `{"do":"body","name":"moon","from":"earth","at":t}` | `{"r":[…],"v":[…]}` | A body of the sky at any time, measured from another or from the `"barycenter"` |
+| `{"do":"truth","from":"earth"}` | `{"clock":T,"origin":"moon","r":[…],"v":[…]}` | **For tests only.** Where the craft really is, measured from this body or from the `"barycenter"`, and the body its numbers are kept about. Only `helio` answers it, from `Runner::world()`. No part of the game may offer it, and `View` and `Seen` hold only what docs/tech/01, section 4, allows |
+| `{"do":"body","name":"moon","from":"earth","at":t}` | `{"r":[…],"v":[…]}` | A body of the sky at any time it is known, measured from another or from the `"barycenter"` |
 | `{"do":"axes","body":"mars","at":t}` | `{"axes":[[…],[…],[…]]}` | The axes that turn with a body, each along the ICRF axes: the first through the prime meridian, the third the pole. The bodies are `sun`, `mercury`, `venus`, `earth`, `moon`, `mars`, `jupiter`, `saturn`, `uranus`, `neptune` and `pluto` |
 | `{"do":"ticks","utc":"1999-01-01T00:00:00.250Z"}` | `{"ticks":t}` | A date in UTC as a time |
 
@@ -168,7 +168,7 @@ A gauge is labeled in the unit a person reads, and that unit is written on it: `
 | `needle` | The live value, as a `line`. There is none when there is no reading. Past an end of the scale it rests at that end, and something else that is drawn shows that the value is past it (CON-20) |
 | `plan pointer`, `band edge` | The predicted value, and the two edges of its band, each as a `line`. They stay when there is no reading |
 | `lever` | The lever of a switch, in its ordered position, as a `line` from its pivot to its free end. It points up on the screen when the switch is on and down when it is off. Only a view moves it (CON-21) |
-| `text` | A piece of lettering in one line, with its place and the height of its capitals in pixels. All lettering is sent this way, also the numbers of a scale. The name of a channel may be broken into several pieces at its spaces. Every piece is something a flight depends on, so none may be too small to read (IFC-07), and the capitals of names grow with the text size |
+| `text` | A piece of lettering in one line, with its place and the height of its capitals in pixels. All lettering is sent this way, also the numbers of a scale. The name of a channel may be broken into several pieces at its spaces, or stand in one piece with its unit. No piece lies over another, over a control of another channel, or off the panel, and one with `of` as `null` lies over no control. Every piece is something a flight depends on, so none may be too small to read (IFC-07), and the capitals of names grow with the text size |
 | anything else | Whatever else a panel needs, such as a dial's arc or a guard, under a name of your own |
 
 The rules for the panel are in [docs/tech/06](../../docs/tech/06-content-and-assets.md), section 2 and CON-20 to CON-22, and in [docs/direction/30](../../docs/direction/30-interface.md), IFC-07, IFC-08 and IFC-13. Nothing else from those documents has to be on this first panel.

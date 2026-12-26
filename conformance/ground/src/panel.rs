@@ -132,9 +132,12 @@ impl Shown {
         self.marks.iter().filter(|m| m["of"] == address && m["kind"] == kind).map(|m| numbers(&m["line"])).collect()
     }
 
-    /// Everything that may move only with a view.
-    pub fn moving(&self) -> Vec<&Value> {
-        self.marks.iter().filter(|m| ["needle", "lever", "plan pointer", "band edge"].iter().any(|k| m["kind"] == *k)).collect()
+    /// Where everything stands that may move only with a view.
+    pub fn moving(&self) -> Vec<String> {
+        let moving = self.marks.iter().filter(|m| ["needle", "lever", "plan pointer", "band edge"].iter().any(|k| m["kind"] == *k));
+        let mut places: Vec<String> = moving.map(|m| format!("{} {} {}", m["of"], m["kind"], m["line"])).collect();
+        places.sort();
+        places
     }
 
     pub fn lettering(&self) -> Vec<Lettering> {

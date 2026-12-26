@@ -6,8 +6,8 @@ use conformance_ground::vector::{cross, distance, dot, length, unit};
 use conformance_ground::{DAY, GRID, SECOND, Ticks};
 use conformance_register::{largest, report};
 
-/// J2000, and 150 years later. The answer may not depend on the date.
-const STARTS: [Ticks; 2] = [0, 47_336_400_000_000_000];
+/// J2000, and 54,000 days later, in 2147. The answer may not depend on the date.
+const STARTS: [Ticks; 2] = [0, 54_000 * DAY];
 /// The Sun's gravity at one speed of light squared, m, and a Julian century, s.
 const SUN_LENGTH: f64 = SUN.gm / (299_792_458.0 * 299_792_458.0);
 const CENTURY: f64 = 36_525.0 * 86_400.0;

@@ -47,7 +47,7 @@ fn lettering_can_be_read_at_every_size() {
         }
         let last = panel.step();
         let name = |(address, name): (&str, &str)| {
-            let pieces = last.lettering().into_iter().filter(|l| l.of == address && name.contains(&l.words));
+            let pieces = last.lettering().into_iter().filter(|l| l.of == address && (name.contains(&l.words) || l.words.contains(name)));
             smallest(pieces.map(|l| l.capital))
         };
         names.push(panel.channels().map(name).collect());
