@@ -41,7 +41,7 @@ A generated file has the `license` and `class` that the tool's terms give us: th
 
 - a file without an entry, a pattern that matches nothing, a file two entries claim, an entry without files whose `use` is not `tool`, or an `id` used twice
 - a pattern that takes in every kind of file, such as `**`, `images/*` or `rock.*`
-- an empty or missing `source`, `license`, `evidence`, `notice` or `origin`, words such as "TODO: ask", "unknown", "n/a", "pending" or "to be found" in place of one, in any capitals, `notice = "none"` for the class `attribution`, or a word in `class`, `origin` or `use` that is not above
+- an empty or missing `source`, `license`, `evidence`, `notice` or `origin`, words such as "TODO: ask", "unknown" or "n/a" in place of one, or anything that begins with "to do", "to be", "later", "fill in", "TBA", "WIP", "pending" or "not known" and so reads as still to be written, in any capitals, `notice = "none"` for the class `attribution`, or a word in `class`, `origin` or `use` that is not above
 - somebody else's license that is non-commercial, share-alike, or not on the list in `xtask/src/licenses/terms.rs`. A new one is added there after the technical director has read its terms
 - one of our files under any license but our two
 - a `class` other than the one that list gives for the license, because the class decides what the credits must say
