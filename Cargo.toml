@@ -1,0 +1,58 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+license = "LicenseRef-Proprietary"
+
+[workspace.dependencies]
+# Exact versions, adopted once 14 days old (docs/tech/07, section 9). Each has a page in docs/decisions/.
+libm = "=0.2.16"
+serde_json = "=1.0.154"
+
+helio = { path = "crates/helio" }
+helio-command = { path = "crates/helio-command" }
+helio-ephemeris = { path = "crates/helio-ephemeris" }
+helio-frames = { path = "crates/helio-frames" }
+helio-math = { path = "crates/helio-math" }
+helio-packets = { path = "crates/helio-packets" }
+helio-sched = { path = "crates/helio-sched" }
+helio-seen = { path = "crates/helio-seen" }
+helio-time = { path = "crates/helio-time" }
+helio-ui-console = { path = "crates/helio-ui-console" }
+helio-units = { path = "crates/helio-units" }
+helio-view = { path = "crates/helio-view" }
+helio-world = { path = "crates/helio-world" }
+sim-orbit = { path = "crates/sim-orbit" }
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+[profile.dev.package."*"]
+opt-level = 3
+debug = false
+
+# Used for everything a person or a picture check runs.
+[profile.release]
+opt-level = 3
+debug = "line-tables-only"
+lto = "thin"
+codegen-units = 16
+incremental = true
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+# The size limits of docs/tech/07, section 9. The numbers are in clippy.toml.
+too_many_lines = "warn"
+cognitive_complexity = "warn"
+
+[workspace.lints.cargo]
+# Every crate has its line above before anything needs it, so that threads don't edit this file at the same time.
+unused_workspace_dependencies = "allow"
