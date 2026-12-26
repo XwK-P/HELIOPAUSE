@@ -31,9 +31,9 @@ pub const PHYSICS: &[&str] = &[
 pub const CAMPAIGN: &[&str] = &["helio-command", "helio-procedure", "helio-belief", "helio-world", "helio-view", "helio-seen", "helio-sched", "helio-core"];
 /// Around the core, in order. They see the whole core, except as `ONLY` says.
 pub const OUTSIDE: &[&str] = &["helio-content-load", "helio-save", "helio-tiles", "helio-driver"];
-pub const SHELL: &[&str] = &["helio-render", "helio-audio", "helio-ui"];
+pub const SHELL: &[&str] = &["helio-render", "helio-audio", "helio-ui", "helio-session"];
 /// Programs and tools connect the parts and hold no rules. Nothing may depend on them.
-pub const PROGRAMS: &[&str] = &["helio", "helio-game", "helio-shot", "xtask"];
+pub const PROGRAMS: &[&str] = &["helio", "helio-game", "helio-web", "helio-shot", "xtask"];
 
 /// Acceptance tests may call everything. Nothing may depend on them but the tools that run them.
 pub const TESTS: &[&str] = &["conformance"];
