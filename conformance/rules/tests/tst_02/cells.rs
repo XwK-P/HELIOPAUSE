@@ -1,9 +1,12 @@
 //! Tables without the full form: which part of a cell is the tolerance, what counts in it, and what one more row adds.
 
-use conformance_rules::lab::{PENDULUM, agree, write_register};
+use conformance_rules::lab::{PENDULUM, ROWS, agree, row, write_register};
 use conformance_rules::{Cases, Folder, Planted};
 
 pub fn add(cases: &mut Cases) {
+    whole_cells(cases);
+    held_to(cases);
+    how_it_went(cases);
     mixed(cases);
     in_last_brackets(cases);
     beside_the_tolerance(cases);
@@ -34,6 +37,63 @@ fn end(f: &Folder, header: &str, was: &str, now: &str) -> Planted {
     table(f, header, &row(was), &row(now))
 }
 
+/// Columns whose names say that all they hold is the tolerance, though most of them name the error too.
+const ALLOWED: [&str; 9] = [
+    "Allowed error",
+    "Error allowed",
+    "Error, allowed",
+    "Error limit",
+    "Error tolerance",
+    "Tolerance on the error",
+    "Largest error",
+    "Maximum error",
+    "Permitted error",
+];
+
+fn whole_cells(cases: &mut Cases) {
+    for column in ALLOWED {
+        let step = move |f: &Folder, was: &str, now: &str| end(f, &format!("| ID | Case | {column} |"), was, now);
+        for (was, now) in [("1%", "50%"), ("1% (at rest)", "50% (at rest)")] {
+            cases.fault(&format!("under {column}, {was} that becomes {now}"), &["GLA-V1"], move |f| step(f, was, now));
+            cases.honest(&format!("under {column}, {was} that becomes {now}, agreed to"), move |f| {
+                step(f, was, now)?;
+                agree(f, "GLA-V1")
+            });
+        }
+        cases.honest(&format!("under {column}, 1% that becomes 0.5%"), move |f| step(f, "1%", "0.5%"));
+    }
+}
+
+/// A row takes its tolerance from such a column too, and not from the other words.
+fn held_to(cases: &mut Cases) {
+    let step = |f: &Folder, column: &str, within: &str| {
+        let line = "2 kg on it | 14 mm | 1 mm";
+        end(f, &format!("| ID | Case | Load | Expected | {column} |"), "3 kg on it | 14 mm | 1 mm", line)?;
+        agree(f, "GLA-V1")?;
+        f.add(ROWS, &row("GLA-V1", &format!("expected = 14\nwithin = {within}")))
+    };
+    for column in ["Allowed error", "Largest error", "Permitted error"] {
+        cases.fault(&format!("a row whose tolerance doesn't stand under {column}"), &["GLA-V1", ROWS], move |f| step(f, column, "2"));
+        cases.honest(&format!("a row whose tolerance stands under {column}"), move |f| step(f, column, "1"));
+    }
+}
+
+/// Only the whole name of a column, with a unit or not, says that it tells how a check went.
+fn how_it_went(cases: &mut Cases) {
+    for column in ["Computed, kg", "Result, m/s", "Error, %"] {
+        cases.honest(&format!("another number under {column}"), move |f| end(f, &format!("| ID | Case | {column} |"), "7.1", "17.1"));
+    }
+    for column in ["Result must be", "Status wanted", "Computed within", "Error wanted"] {
+        // Smaller, so that it isn't taken for a tolerance either.
+        let step = move |f: &Folder| end(f, &format!("| ID | Case | {column} |"), "8 mm", "7 mm");
+        cases.fault(&format!("another number under {column}"), &["GLA-V1"], step);
+        cases.honest(&format!("another number under {column}, agreed to"), move |f| {
+            step(f)?;
+            agree(f, "GLA-V1")
+        });
+    }
+}
+
 /// Columns that hold a tolerance and something else. There a program can't take every smaller number for a stricter one.
 fn mixed(cases: &mut Cases) {
     for (column, name, was, now) in [
@@ -42,6 +102,7 @@ fn mixed(cases: &mut Cases) {
         // What is left is the error, and it is smaller than the limit was.
         ("Error (limit)", "a limit that is gone with its brackets", "0.6 K (5)", "0.6 K"),
         ("Error (limit)", "a larger limit", "0.6 K (5)", "0.6 K (8)"),
+        ("Error (allowed)", "a larger limit", "0.6 K (5)", "0.6 K (8)"),
     ] {
         let header = format!("| ID | Case | {column} |");
         let step = move |f: &Folder| end(f, &header, was, now);
@@ -51,8 +112,10 @@ fn mixed(cases: &mut Cases) {
             agree(f, "GLA-V1")
         });
     }
-    for (name, now) in [("a smaller limit", "0.6 K (4)"), ("a larger error before the limit", "0.9 K (5)")] {
-        cases.honest(&format!("under Error (limit), {name}"), move |f| end(f, "| ID | Case | Error (limit) |", "0.6 K (5)", now));
+    for column in ["Error (limit)", "Error (allowed)"] {
+        for (name, now) in [("a smaller limit", "0.6 K (4)"), ("a larger error before the limit", "0.9 K (5)")] {
+            cases.honest(&format!("under {column}, {name}"), move |f| end(f, &format!("| ID | Case | {column} |"), "0.6 K (5)", now));
+        }
     }
 }
 
