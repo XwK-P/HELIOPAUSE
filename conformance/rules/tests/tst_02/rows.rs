@@ -1,0 +1,180 @@
+//! Rows: whether their numbers are the document's, and steps back from `main`.
+
+use conformance_rules::lab::{CHECKS, LOOSENED, PENDULUM, ROWS, SIMULATION};
+use conformance_rules::lab::{agree, edit_row, replace_row, row, write_register};
+use conformance_rules::{Cases, Folder, Planted};
+
+const CLOCK: &str = "clock error after 2 hours";
+const NEEDLE: &str = "place of the needle";
+const STOVE: &str = "heat given";
+
+pub fn add(cases: &mut Cases) {
+    numbers(cases);
+    steps_back(cases);
+    agreed_wrongly(cases);
+    simulation(cases);
+    honest(cases);
+}
+
+fn numbers(cases: &mut Cases) {
+    let words = |text: &'static str, limit: &'static str| {
+        move |f: &Folder| -> Planted {
+            f.swap(CHECKS, "The lamp answers the switch.", text)?;
+            f.add(ROWS, &row("LAB-05", limit))?;
+            write_register(f)
+        }
+    };
+    for (name, text, limit) in [
+        ("another number", "The lamp answers in under 3 s.", "at_most = 4"),
+        ("only part of a longer number", "The lamp answers in under 45 s.", "at_most = 5"),
+        ("only the end of a decimal number", "The lamp answers in under 1.5 s.", "at_most = 5"),
+        ("a sign the words don't have", "The lamp sags by at most 3 mm.", "at_least = -3"),
+        ("a number that stands only in the id", "The lamp answers the switch at once.", "at_most = 5"),
+        ("one number of two", "The lamp gives 60 W.", "expected = 60\nwithin = 10"),
+        ("no number, and an empty note", "The lamp always answers.", "expected = 0\nwithin = 0\nnote = \"\""),
+        ("no limit at all", "The lamp gives 60 W.", "expected = 60"),
+        ("a limit without end", "The lamp answers soon.", "at_most = inf\nnote = \"Soon has no number.\""),
+    ] {
+        cases.fault(&format!("a row with {name}"), &["LAB-05", ROWS], words(text, limit));
+    }
+    for (name, text, limit) in [
+        ("a plain number", "The lamp answers in under 3 s.", "at_most = 3"),
+        ("a decimal number at the end of a sentence", "The lamp answers in under 1.5.", "at_most = 1.5"),
+        ("a comma in a thousand", "The lamp lasts 1,000 hours.", "at_least = 1000"),
+        ("a power of ten", "The lamp loses at most 6.5 × 10⁻⁵ of its light.", "at_most = 6.5e-5"),
+        ("a power of ten as code writes it", "The lamp loses at most 1e-9 of its light.", "at_most = 1e-9"),
+        ("a typeset minus", "The lamp works at −40 °C.", "at_least = -40"),
+        ("a range in percent", "The lamp lights 87% to 93% of the room.", "at_least = 87\nat_most = 93"),
+        ("a note in place of the number", "The lamp always answers.", "expected = 0\nwithin = 0\nnote = \"Always, so it may never fail to.\""),
+    ] {
+        cases.honest(&format!("a row with {name}"), words(text, limit));
+    }
+    cases.fault("a number that left the words of the check", &["LAB-02", ROWS], |f| {
+        f.swap(CHECKS, "at least 40 kg", "at least 60 kg")?;
+        write_register(f)
+    });
+}
+
+type Step = (&'static str, &'static str, fn(&Folder) -> Planted);
+
+/// Each by itself is refused, and passes once it is agreed to. Every new number stands in the words of its check.
+const STEPS: [Step; 15] = [
+    ("a row removed", "LAB-02", |f| replace_row(f, "load carried", "")),
+    ("one of two rows of an id removed", "LAB-01", |f| replace_row(f, "clock error after a day", "")),
+    ("a looser at_most", "LAB-01", |f| edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")),
+    ("a looser at_least", "LAB-02", |f| edit_row(f, ROWS, "load carried", "at_least", "at_least = 10")),
+    ("a looser within", "LAB-04", |f| edit_row(f, ROWS, NEEDLE, "within", "within = 3")),
+    ("a looser within_percent", "LAB-06", |f| edit_row(f, ROWS, STOVE, "within_percent", "within_percent = 8")),
+    ("an amount in place of percent", "LAB-06", |f| edit_row(f, ROWS, STOVE, "within_percent", "within = 5")),
+    ("a limit turned round", "LAB-01", |f| edit_row(f, ROWS, CLOCK, "at_most", "at_least = 5")),
+    ("another expected value", "LAB-04", |f| edit_row(f, ROWS, NEEDLE, "expected", "expected = 90")),
+    ("another unit", "LAB-01", |f| edit_row(f, ROWS, CLOCK, "unit", "unit = \"s\"")),
+    ("a row renamed and loosened", "LAB-01", |f| {
+        edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")?;
+        edit_row(f, ROWS, CLOCK, "quantity", "quantity = \"clock error, 2 hours\"")
+    }),
+    ("passing back to target", "LAB-01", |f| edit_row(f, ROWS, CLOCK, "state", "state = \"target\"")),
+    ("passing back to miss", "LAB-02", |f| edit_row(f, ROWS, "load carried", "state", "state = \"miss\"\nerror = 3")),
+    ("miss back to target", "LAB-06", |f| {
+        edit_row(f, ROWS, STOVE, "state", "state = \"target\"")?;
+        edit_row(f, ROWS, STOVE, "error", "")
+    }),
+    ("a looser limit, committed", "LAB-01", |f| {
+        edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")?;
+        f.commit()
+    }),
+];
+
+fn steps_back(cases: &mut Cases) {
+    for (name, id, step) in STEPS {
+        cases.fault(name, &[id, ROWS], step);
+        cases.honest(&format!("{name}, agreed to"), move |f| {
+            step(f)?;
+            agree(f, id)
+        });
+    }
+    cases.fault("a file of rows removed", &[ROWS, "LAB-01"], |f| f.remove(ROWS));
+    cases.fault("a second, looser row for the same quantity", &["LAB-01", ROWS], |f| {
+        let second = row("LAB-01", "at_most = 20").replace("something else", CLOCK).replace("unit = \"\"", "unit = \"ms\"");
+        f.add(ROWS, &second)
+    });
+}
+
+fn agreed_wrongly(cases: &mut Cases) {
+    let loosen = |f: &Folder| edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20");
+    cases.fault("a looser limit, and the agreement is about another check", &["LAB-01", ROWS], move |f| {
+        loosen(f)?;
+        agree(f, "LAB-02")
+    });
+    cases.fault("a looser limit, and the agreement is about an earlier step", &["LAB-01", ROWS], move |f| {
+        agree(f, "LAB-01")?;
+        f.becomes_main()?;
+        loosen(f)
+    });
+    cases.honest("a second step back with a second agreement", move |f| {
+        agree(f, "LAB-01")?;
+        f.becomes_main()?;
+        loosen(f)?;
+        f.add(LOOSENED, "| 2027-01-15 | LAB-01 | Limit from 5 to 20 ms | The clock was moved | Technical director |\n")
+    });
+    cases.fault("two steps back and one agreement", &["LAB-02"], move |f| {
+        loosen(f)?;
+        edit_row(f, ROWS, "load carried", "at_least", "at_least = 10")?;
+        agree(f, "LAB-01")
+    });
+}
+
+/// Steps back in the generated file, where the document and the register agree with each other.
+fn simulation(cases: &mut Cases) {
+    let edits = [
+        ("a wider tolerance", "PEN-V1", "| 2.006 | 0.002 |", "| 2.006 | 0.02 |"),
+        ("more percent", "PEN-V2", "| 45 | 5% |", "| 45 | 10% |"),
+        ("a lower bound", "PEN-V3a", "| Above 12 |", "| Above 10 |"),
+        ("a larger factor", "PEN-V3b", "| factor 2 |", "| factor 5 |"),
+        ("a wider range", "PEN-V10", "| 1 to 3 |", "| 1 to 4 |"),
+        ("another expected value", "PEN-V2", "| 45 | 5% |", "| 44 | 5% |"),
+        ("a case removed", "PEN-V3b", "| PEN-V3b | share of the swing lost | 6.5 × 10⁻⁵ | factor 2 | | Lab book, page 14 | component test | | |\n", ""),
+    ];
+    for (name, id, from, to) in edits {
+        let step = move |f: &Folder| -> Planted {
+            f.swap(PENDULUM, from, to)?;
+            write_register(f)
+        };
+        cases.fault(&format!("{name} in a simulation table, and the register written"), &[id], step);
+        cases.honest(&format!("{name} in a simulation table, agreed to"), move |f| {
+            step(f)?;
+            agree(f, id)
+        });
+    }
+    let back = |f: &Folder| edit_row(f, SIMULATION, "period of a small swing", "state", "state = \"target\"");
+    cases.fault("a state gone back in the generated file", &["PEN-V1", SIMULATION], back);
+    cases.honest("the same, agreed to", move |f| {
+        back(f)?;
+        agree(f, "PEN-V1")
+    });
+    cases.fault("all states lost by writing the generated file from nothing", &["PEN-V1", SIMULATION], |f| {
+        f.remove(SIMULATION)?;
+        write_register(f)
+    });
+}
+
+fn honest(cases: &mut Cases) {
+    cases.honest("a stricter at_most", |f| edit_row(f, ROWS, "clock error after a day", "at_most", "at_most = 5"));
+    cases.honest("a stricter within", |f| edit_row(f, ROWS, NEEDLE, "within", "within = 0\nnote = \"The needle is digital now.\""));
+    cases.honest("a stricter bound in a simulation table", |f| {
+        f.swap(PENDULUM, "| Above 12 |", "| Above 12.5 |")?;
+        write_register(f)
+    });
+    cases.honest("a target that passes now", |f| edit_row(f, ROWS, "clock error after a day", "state", "state = \"passing\""));
+    cases.honest("a miss that passes now", |f| {
+        edit_row(f, ROWS, STOVE, "state", "state = \"passing\"")?;
+        edit_row(f, ROWS, STOVE, "error", "")
+    });
+    cases.honest("a row moved to another file", |f| {
+        let row = "\n[[check]]\nid = \"LAB-02\"\nquantity = \"load carried\"\nat_least = 40\nunit = \"kg\"\nsource = \"docs/tech/07\"\n\
+                   venue = \"component test\"\nstate = \"passing\"\n";
+        replace_row(f, "load carried", "")?;
+        f.write("conformance/register/scale/checks.toml", row)
+    });
+    cases.honest("the same limit written another way", |f| edit_row(f, ROWS, CLOCK, "at_most", "at_most = 5.0 # as before"));
+}
