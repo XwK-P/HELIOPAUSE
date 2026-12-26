@@ -47,6 +47,8 @@ fn start(words: &[String], place: impl Fn(&mut Command) -> &mut Command) -> Resu
     place(command.args(words));
     // The planted repository is not the one whose reports are being collected.
     command.env_remove(REPORTS).env_remove("GIT_DIR").env_remove("GIT_INDEX_FILE").env_remove("GIT_WORK_TREE");
+    // The servers of these tests are on this machine, and a proxy can't reach them.
+    command.env("NO_PROXY", "127.0.0.1").env("no_proxy", "127.0.0.1");
     let out = command.output().map_err(|e| format!("{command:?}: {e}"))?;
     let complaint = String::from_utf8_lossy(&out.stderr).into_owned();
     let said = format!("{}{complaint}", String::from_utf8_lossy(&out.stdout));
@@ -156,8 +158,12 @@ impl Cases {
     /// Runs them side by side, each on its own copy of `base`.
     ///
     /// # Panics
-    /// If a worker panics.
+    /// If a worker panics, or if there are no faults or no honest copies, because a count of 0 would then prove nothing.
     pub fn run(self, base: &Folder) -> Tally {
+        let honest = |case: &Case| matches!(case.wants, Wants::Nothing);
+        if !self.list.iter().any(honest) || self.list.iter().all(honest) {
+            panic!("the cases of {} lack faults or honest copies", self.words.join(" "));
+        }
         // not a limit: how many cases run side by side
         let workers = thread::available_parallelism().map_or(1, usize::from);
         println!("{} cases of {}", self.list.len(), self.words.join(" "));

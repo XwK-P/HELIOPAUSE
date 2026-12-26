@@ -317,7 +317,8 @@ fn new_tolerance(cases: &mut Cases) {
     }
 }
 
-/// A tolerance without a unit may get the one that its row names, and no other.
+/// A tolerance without a unit may get the one that its row names after a comma or beside a number, and no other. Some of
+/// these rows hold a word or a sign that only looks like one.
 fn new_unit(cases: &mut Cases) {
     const WINDS: &str = "docs/simulation/05-winds.md";
     const TEXT: &str = "\
@@ -328,6 +329,10 @@ fn new_unit(cases: &mut Cases) {
 | WIN-V1 | Speed, m/s | 40 | 5 |
 | WIN-V2a, b | Speed by day and by night, m/s | 40; 30 | (5) |
 | WIN-V3 | Delay, ms | 90 | 5 |
+| WIN-V4 | The pump's delay, ms | 80 | 5 |
+| WIN-V5 | Stretch in the wind, mm | 14 | 5 |
+| WIN-V6 | Speed at 40% thrust, m/s | 30 | 5 |
+| WIN-V7 | Height of the mast | 7 m | 0.05 |
 ";
     let change = |f: &Folder, from: &str, to: &str| {
         on_main(f, WINDS, TEXT)?;
@@ -338,6 +343,10 @@ fn new_unit(cases: &mut Cases) {
         ("WIN-V1", "| 40 | 5 |", "| 40 | 5 m/s |", ["| 40 | 5% |", "| 40 | 5 km/s |", "| 40 | 5 m |"].as_slice()),
         ("WIN-V2", "| (5) |", "| (5 m/s) |", &["| (5%) |", "| (5 km/s) |", "| (5 m) |"]),
         ("WIN-V3", "| 90 | 5 |", "| 90 | 5 ms |", &["| 90 | 5 m |", "| 90 | 5 s |"]),
+        ("WIN-V4", "| 80 | 5 |", "| 80 | 5 ms |", &["| 80 | 5 s |"]),
+        ("WIN-V5", "| 14 | 5 |", "| 14 | 5 mm |", &["| 14 | 5 in |"]),
+        ("WIN-V6", "| 30 | 5 |", "| 30 | 5 m/s |", &["| 30 | 5% |"]),
+        ("WIN-V7", "| 7 m | 0.05 |", "| 7 m | 0.05 m |", &["| 7 m | 0.05 mm |"]),
     ] {
         cases.honest(&format!("{from} becomes {right}, as the row of {id} says"), move |f| change(f, from, right));
         for to in wrong {

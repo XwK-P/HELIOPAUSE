@@ -1,5 +1,5 @@
 //! TST-01, the guard: a change to a protected path carries nothing else but documents and what `Cargo.lock` gains.
-//! The nightly list has no test yet.
+//! Two promises have no test yet: that no change relies on its own edit of the guard, and the nightly list.
 
 use conformance_register::report;
 use conformance_rules::{Cases, Folder, Planted, ready};

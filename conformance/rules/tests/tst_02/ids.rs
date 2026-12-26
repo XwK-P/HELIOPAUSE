@@ -185,6 +185,17 @@ fn beside_ids(cases: &mut Cases) {
             write_register(f)
         });
     }
+    cases.honest("a row without an id below a model that begins the table", move |f| {
+        f.write(GARDEN, &(garden("ID", "GAR-F1") + empty + "| GAR-V3 | The gate is shut. |\n"))?;
+        write_register(f)
+    });
+    cases.honest("a new row with a number and without an id, below a model that follows a check", move |f| {
+        beside(f, "GAR-F1")?;
+        write_register(f)?;
+        f.becomes_main()?;
+        f.add(GARDEN, "| | The hedge is cut 3 times. |\n")?;
+        write_register(f)
+    });
     cases.honest("two ids in one table", move |f| {
         beside(f, "GAR-V4")?;
         write_register(f)
