@@ -17,3 +17,6 @@ helio-packets.workspace = true
 helio-seen.workspace = true
 helio-shape.workspace = true
 helio-render-plume.workspace = true
+
+[dev-dependencies]
+pollster.workspace = true

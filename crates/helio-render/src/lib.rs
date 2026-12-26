@@ -23,19 +23,24 @@ pub use frame::Camera;
 use frame::{FrameUniform, halton, projection};
 use gpu::{Bind, Gpu};
 use passes::meter::Adaptation;
+use passes::steam::SteamQuality;
 use scene::{Scene, v3};
 use view::{Passes, View};
+
+/// Light the clear desert air scatters out of a beam, 1/m. One can see 30 km.
+const HAZE: f32 = 1.3e-4;
 
 /// Settings that trade picture quality for speed. They never change what happens.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Quality {
     pub shadow_resolution: u32,
+    pub steam: SteamQuality,
 }
 
 impl Quality {
-    pub const MINIMUM: Quality = Quality { shadow_resolution: 512 };
+    pub const MINIMUM: Quality = Quality { shadow_resolution: 512, steam: SteamQuality::MINIMUM };
     /// For checks on a machine without a graphics card.
-    pub const CHECK: Quality = Quality { shadow_resolution: 256 };
+    pub const CHECK: Quality = Quality { shadow_resolution: 256, steam: SteamQuality::CHECK };
 }
 
 /// What stands on the site and never changes.
@@ -96,6 +101,7 @@ impl Renderer {
     /// The commands recorded by the last `draw` must have been submitted.
     pub fn advance(&mut self, seen: &Seen, dt: f32) {
         self.passes.meter.collect();
+        self.passes.steam.advance(&self.gpu, seen, dt);
         let f = &mut self.frame;
         f.time = seen.time.seconds() as f32;
         f.dt = dt;
@@ -145,7 +151,7 @@ impl Renderer {
     /// Records one picture into `target`.
     pub fn draw(&mut self, encoder: &mut CommandEncoder, camera: &Camera, target: &TextureView) {
         self.aim(camera);
-        self.view.draw(encoder, &mut self.passes, &self.frame_group, &self.mirror_group, &self.scene, self.frame.index as usize % 2, target);
+        self.view.draw(encoder, &self.gpu, &mut self.passes, [&self.frame_group, &self.mirror_group], &self.scene, &self.frame, target);
     }
 
     fn aim(&mut self, camera: &Camera) {
@@ -163,6 +169,7 @@ impl Renderer {
         f.camera = eye;
         f.size = size;
         f.pixel_angle = camera.fov / size.y;
+        f.haze = HAZE;
         self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(f));
         self.gpu.queue.write_buffer(&self.mirror_buffer, 0, bytemuck::bytes_of(&mirrored(f)));
     }

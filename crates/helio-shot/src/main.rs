@@ -2,8 +2,10 @@
 //!
 //! helio-shot --out out/a.png [--camera hero] [--at 3.0] [--size 1280x720]
 //!            [--from -1.0 --fps 30 --every 1]   run and save a sequence instead of one moment
-//!            [--firing 14]     simulate a test of this many seconds; times count from the main valves
-//!            [--chamber 1.0]   or hold the engine at a level
+//!            [--firing 14]        simulate a test of this many seconds; times count from the main valves
+//!            [--chamber 1.0]      or hold the engine at a level
+//!            [--bias -1]          stops brighter or darker
+//!            [--quality minimum]  what the Mac mini draws; slow without a graphics card
 
 mod args;
 mod cameras;
@@ -12,7 +14,7 @@ mod png_file;
 
 use args::Args;
 use helio_render::gpu::Gpu;
-use helio_render::{Exposure, Quality, Renderer, Site};
+use helio_render::{Exposure, Renderer, Site};
 use helio_shape::{EngineShape, StandLayout};
 use firing::Subject;
 
@@ -22,12 +24,10 @@ fn main() {
     let layout = StandLayout::default();
     let engine = EngineShape { throat_radius: 0.108, exit_radius: 0.205, chamber_radius: 0.17, chamber_length: 0.42, nozzle_length: 0.42 };
     let started = std::time::Instant::now();
-    let mut renderer = Renderer::new(gpu.clone(), args.size, wgpu::TextureFormat::Rgba8UnormSrgb, Site { layout, engine, rated: firing::rated_exhaust() }, Quality::CHECK);
+    let mut renderer = Renderer::new(gpu.clone(), args.size, wgpu::TextureFormat::Rgba8UnormSrgb, Site { layout, engine, rated: firing::rated_exhaust() }, args.quality);
     eprintln!("load {:.1} s", started.elapsed().as_secs_f32());
 
-    if args.exposure.is_finite() {
-        renderer.exposure = Exposure::Fixed(args.exposure as f32);
-    }
+    renderer.exposure = if args.exposure.is_finite() { Exposure::Fixed(args.exposure as f32) } else { Exposure::Eye(args.bias) };
     let target = gpu.texture("shot", [args.size[0], args.size[1], 1], wgpu::TextureDimension::D2, wgpu::TextureFormat::Rgba8UnormSrgb, wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC, 1);
     let view = target.create_view(&Default::default());
     let camera = cameras::named(&args.camera);

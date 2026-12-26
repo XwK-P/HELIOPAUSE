@@ -88,6 +88,16 @@ impl Gpu {
         self.device.create_bind_group(&BindGroupDescriptor { label: Some(label), layout, entries: &entries })
     }
 
+    /// A layout and group in one, for images that never change. A `None` leaves its binding number out.
+    pub fn bind_some(&self, label: &str, visibility: ShaderStages, binds: &[Option<Bind>]) -> (BindGroupLayout, BindGroup) {
+        let used = || binds.iter().enumerate().filter_map(|(i, b)| b.as_ref().map(|b| (i as u32, b)));
+        let layout: Vec<_> = used().map(|(binding, b)| BindGroupLayoutEntry { binding, visibility, ty: b.ty(), count: None }).collect();
+        let layout = self.device.create_bind_group_layout(&BindGroupLayoutDescriptor { label: Some(label), entries: &layout });
+        let entries: Vec<_> = used().map(|(binding, b)| BindGroupEntry { binding, resource: b.resource() }).collect();
+        let group = self.device.create_bind_group(&BindGroupDescriptor { label: Some(label), layout: &layout, entries: &entries });
+        (layout, group)
+    }
+
     fn pipeline_layout(&self, label: &str, groups: &[&BindGroupLayout]) -> PipelineLayout {
         let groups: Vec<_> = groups.iter().map(|g| Some(*g)).collect();
         self.device.create_pipeline_layout(&PipelineLayoutDescriptor {

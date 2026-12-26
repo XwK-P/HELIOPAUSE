@@ -36,6 +36,11 @@ pub fn named(name: &str) -> Camera {
         "high" => view([-38.0, 26.0, 48.0], [2.0, 3.0, -4.0], 45.0),
         "look_bunker" => view([-50.0, 3.5, 92.0], [-75.0, 2.4, 130.0], 40.0),
         "far" => view([-500.0, 6.0, 866.0], [4.0, 14.0, 0.0], 8.0),
+        // Position A of the direction sheet: 60 m from the nozzle, 60 degrees off the exhaust's direction.
+        "a" => view([30.0, 2.2, 52.0], [7.0, 9.5, 0.0], 26.0),
+        "a-tight" => view([30.0, 2.2, 52.0], [2.5, 4.6, 0.0], 10.0),
+        // Position C: 1,000 m away, 75 degrees off.
+        "c" => view([258.8, 12.0, 965.9], [34.0, 38.0, 0.0], 10.0),
         _ => panic!("no camera named {name}"),
     }
 }
