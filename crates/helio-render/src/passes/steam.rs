@@ -175,6 +175,7 @@ impl Steam {
         s.deluge = (seen.stand.deluge_flow / 200.0) as f32;
         s.vent = (seen.stand.tank_vent / 0.05).clamp(0.0, 1.0) as f32;
         s.chill = (engine.chill_flow / 1.0).clamp(0.0, 1.0) as f32;
+        s.turbine.w = engine.turbine_exhaust as f32;
         s.wind = Vec3::new(seen.air.wind[0] as f32, 0.0, seen.air.wind[1] as f32);
         for layer in 0..2 {
             let at = s.time / LAYER_LIFE + 0.5 * layer as f32;

@@ -37,6 +37,7 @@ pub struct SteamUniform {
     pub layer_age: [f32; 2],
     pub layer_weight: [f32; 2],
     pub layer_shift: [Vec4; 2],
+    pub turbine: Vec4,
     pub clusters: [Vec4; 4],
 }
 
@@ -56,9 +57,9 @@ impl SteamGrid {
         let ground = 0.0;
         let exit = v3(layout.bucket_exit);
         let center = Vec3::new(exit.x + 1.0, ground, exit.z);
-        let stretch = Vec3::new(16.0, 8.0, 9.0);
-        let low = Vec3::new(-10.0, ground, -28.0);
-        let high = Vec3::new(90.0, 45.0, 28.0);
+        let stretch = Vec3::new(13.0, 8.0, 8.0);
+        let low = Vec3::new(-24.0, ground, -60.0);
+        let high = Vec3::new(150.0, 100.0, 44.0);
         let place = |p: Vec3| ((p - center) / stretch).map(f32::asinh);
         SteamGrid { cells, center, stretch, first: place(low), span: place(high) - place(low) }
     }
@@ -117,6 +118,7 @@ impl SteamGrid {
             trench_floor: layout.trench_floor as f32,
             vent_place: v3(layout.vent),
             trench_x: layout.trench_x.map(|x| x as f32),
+            turbine: v3(layout.turbine_exhaust).extend(0.0),
             exit_half: layout.bucket_half_size.map(|x| x as f32),
             ..Default::default()
         }
@@ -137,9 +139,9 @@ mod tests {
         let axes = grid.axes();
         let x = &axes[..192];
         let width: f32 = x.iter().map(|c| c[1]).sum();
-        assert!((width - 100.0).abs() < 0.01, "{width}");
+        assert!((width - 174.0).abs() < 0.02, "{width}");
         let near = x.iter().find(|c| c[0] > 3.6).unwrap()[1];
-        assert!(near < 0.3 && x[191][1] > 1.2 && x[191][1] < 1.6, "{near} {}", x[191][1]);
+        assert!(near < 0.32 && x[191][1] > 2.5 && x[191][1] < 4.0, "{near} {}", x[191][1]);
         assert_eq!(grid.levels(), [[192, 96, 112], [96, 48, 56], [48, 24, 28], [24, 12, 14], [12, 6, 7]]);
     }
 }

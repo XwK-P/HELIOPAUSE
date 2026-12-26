@@ -30,6 +30,7 @@ struct Steam {
     layer_age: vec2f,       // seconds since each layer of detail was laid down
     layer_weight: vec2f,
     layer_shift: array<vec4f, 2>,
+    turbine: vec4f,         // where the turbine's exhaust pipe ends, and its flow, kg/s
     clusters: array<vec4f, 4>,  // brightness-weighted places of the fire's parts
 }
 
