@@ -153,7 +153,8 @@ Foundations section 6 sets the order inside a 10 ms step. Contact runs ten times
 - **Low closed orbits** become averaged elements plus a nominal angle along the orbit, good enough to draw but not to find encounters. On return to Coast that angle becomes the true one. A maneuver that depends on it sets a lead time covering its first phasing burn.
 - **Background satellites**, up to thousands, follow closed formulas that cost almost nothing. A satellite is background because of what it is and what it has been told to do, never because nobody is looking at it. Selecting one shows its estimated position and changes nothing. It becomes a full craft when a logged command gives it a task, or when the simulation predicts that something will pass close.
 - **Bases, depots and parked craft** are ledgers. Each store has an amount and a rate, so the time it runs out, fills or crosses a reserve is solved directly.
-- **Certified tables** (foundations, section 4.4) will be designed here for release III. A table adds use and load to each unit's own totals and never decides a failure. Some flights always run as full jobs: one that would bring any unit within 10% of a hidden limit or lies outside the table's range, a new unit's first firing or flight, and one whose data would narrow a band by more than 1% of its width. Tables are used only while `allow_campaign` is set. Opening a flight under way to watch, inspect or take it over first asks for 100,000x or less. That logged command clears the flag, and a phase then under way runs as a job from its start, so looking still changes nothing by itself. A phase's totals enter the World only when it ends, and the interface never shows which way a flight was computed.
+- **Certified tables** (foundations, section 4.4) will be designed here for release III. A table adds use and load to each unit's own totals and never decides a failure. Some flights always run as full jobs: one that would bring any unit within 10% of a hidden limit or lies outside the table's range, a new unit's first firing or flight, one whose data would narrow a band by more than 1% of its width, and one the player has chosen to fly or supervise. This is settled at the Commit, from these rules alone, so neither warp nor looking plays a part. A phase's totals enter the World only when it ends, and the interface never shows which way a flight was computed.
+- **Opening a table-flown flight changes nothing.** Its full job is run from the launch record (section 12), only to be shown. Each reading of propellant, charge, wear and load is scaled by one constant factor, at most 5% from 1, so that it ends at the table's total. The World keeps the table's figures. Taking over is a logged command: the core computes the same job and factors itself, and the flight goes Live from exactly what was on the screen.
 
 ## 12. Flight jobs and the Simulator
 
@@ -229,7 +230,7 @@ The table is the worst case. An uncrewed craft that has kept its orbit for 60 da
 | 1 (four-core machine) | 26,000x | 2,900x |
 | 4 (seven cores; eight with the fleet above, which needs about 1.5 at this speed) | 105,000x | 12,000x |
 
-**Predicted bands on the Bench** use the same background cores. A quick set of simplified runs takes milliseconds and shows at once. The full set, 48 complete ascents, is about 259 core-seconds by the simulation team's count (document 15, section 6): half a minute on eight background cores, over four minutes on one. It is stopped and restarted when the player edits, and flight jobs that are due come first.
+**Predicted bands on the Bench** use the same background cores. A quick set of simplified runs takes milliseconds and shows at once. The full set, 48 complete ascents, is about 259 core-seconds by the simulation team's count (document 15, section 6): half a minute on eight background cores, over four minutes on one. The number that sets the band's width comes from one large matrix product, 77 billion operations by their count, which took 7.5 s on one container core in our test, without fused multiply-add. All of this is stopped and restarted when the player edits, and flight jobs that are due come first.
 
 A band that is only drawn may arrive at any time. The band a flight is judged against is a different thing: it is fixed at the Commit and saved ([04](04-saves-and-replay.md), section 3). The core updates it from readings at fixed times, spread over many steps by the rule in section 10.
 
@@ -272,12 +273,13 @@ Rejected: replacing a bad number with zero, which invents physics.
 | RUN-23 | Orbit | A lunar transfer path redraws within 50 ms and its band within 250 ms on the reference machine |
 | RUN-24 | Public build | With the Moon not landable, a soft touch and a hard hit each leave one event that names the limit of the release, no cause chain for the touch, and no Inquiry for the soft one. Later commands to the craft are refused. The planner and each gate had named the limit |
 | RUN-25 | Orbit | While paused, moving a control and taking a seat send nothing, and a `Commit` answered at an open gate takes hold on resuming |
-| RUN-26 | Release III | A flight run from its table and as a full job ends with totals within the 5% of foundations section 4.4. Opening it above 100,000x logs a warp command, and replaying the log gives one hash |
+| RUN-26 | Release III | One table-flown flight is run unattended, then unattended and opened, then supervised from its Commit. The first two leave one hash, and the third agrees within 5% on propellant, wear and loads. Taken over at 100 random moments, it goes on from the figures on the screen, and replaying the log gives one hash |
 
 ## Open questions
 
 | Question | Who decides |
 |---|---|
+| What a player sees when they open a table-flown flight and the full job shows trouble that the table left out, such as a reading outside its band or a hit by debris | Simulation lead, before release III |
 | How close is "close" for a background satellite to become a full craft, so that one launch to low orbit doesn't wake the whole fleet | `sim-orbit` owner, with us |
 
 ## Sources
