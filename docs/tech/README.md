@@ -56,7 +56,6 @@ Choices about the game itself are listed in the [game design document](../design
 | When | Decision | If you don't answer |
 |---|---|---|
 | Now | Will you judge two test scenes on your Mac mini? ([09](09-risks-and-first-experiments.md)). With its M6 and 16 GB we aim for a 1080p picture at 30 frames a second or better ([08](08-platforms-and-performance.md), section 3) | Feature work waits, because X-01 needs your judgment and X-03 needs your Mac |
-| Now | Choose the licenses for the code and for the content | People can read the game but may not use or change it |
 | Only if GitHub still refuses our test runs | Fix the payment problem on GitHub ([07](07-testing-and-build.md)) | GitHub starts no test machine. X-08 waits, and all feature work waits for it |
 | Before The Seat, then before orbit and return | A new limit. It covers a rented machine with a graphics card, about $31 a month, and days on a gaming PC, for which we have no quote. Other test machines are free ([07](07-testing-and-build.md)) | The next milestone's code doesn't start. We warn you at 75% and work stops at the limit |
 | Before The Stand | An Apple developer membership, $99 a year, so that a Mac opens our nightly builds ([07](07-testing-and-build.md)) | You must override a warning to open each build, players with a Mac can't open the game, so The Stand can't be judged, and we can't release on the Mac |

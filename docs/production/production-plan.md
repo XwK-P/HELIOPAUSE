@@ -6,7 +6,7 @@ Status: in force since 2026-12-26, merged with Puyang's permission to merge what
 
 **It changes three things in the technical plan that Puyang approved on 25 December:**
 
-- **No paid GitHub plan**, instead of Team. On 26 December Puyang decided that the game is open source and its repository public. There, the free plan can make our checks required.
+- **No paid GitHub plan**, instead of Team. On 26 December Puyang decided that the game is open source and its repository public. There, the free plan can make our checks required. The code is under the GPL, version 3 or later, with an exception for Steam's library. Art, sound and documents are under CC BY-SA 4.0. Puyang chose both that day.
 - **Weaker protection of the tests and of the release.** All our threads work through Puyang's GitHub account, so GitHub can't stop one of them from changing a test or tagging a release. Section 3 says what we do instead.
 - **One budget of $1,000 until the Stand is judged**, instead of $500 a month. Puyang approved it on 26 December, before the repository became public. We now expect to need much less ([section 9](#9-money)).
 
@@ -46,7 +46,6 @@ Four rules carry the plan.
 
 | By when | What | If nothing happens |
 |---|---|---|
-| Now | Choose the licenses for the code and for the content | People can read the game but may not use or change it, and no outside player gets a build |
 | Only if we ask | Fix the [GitHub billing problem](https://github.com/settings/billing). GitHub refused to start test machines while the repository was private. On a public one they are free, and we try that first | No check runs by itself, and the Stand can't start |
 | Now | Only if you want to: name documents you want to approve before they are merged. We suggest art and audio, the campaign, and teaching | We review and merge all of them, and tell you |
 | Now | Start looking for players: 12 for the Stand (8 and 4 in reserve) and 5 who have never coded ([section 8](#8-players)) | The Stand is ready and nobody is booked |

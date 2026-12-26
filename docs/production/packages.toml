@@ -434,7 +434,7 @@ title = "Choose the open source licenses"
 lane = "puyang"
 who = "Puyang"
 days = 2
-what = "One license for the code and one for the content. Until then people can read the game but have no right to use or change it."
+what = "One license for the code and one for the content. Without one, people can read the game but have no right to use or change it."
 
 [[package]]
 id = "ask/mac"
@@ -1741,7 +1741,7 @@ title = "Choose the music"
 lane = "puyang"
 who = "Puyang"
 days = 14
-what = "Bought or commissioned. Its license must allow a public repository, or the files stay outside it."
+what = "Bought or commissioned. Its license must allow CC BY-SA 4.0, or the files stay outside the repository."
 needs = ["judge/seat"]
 
 [[package]]
@@ -2265,7 +2265,7 @@ title = "Choose a voice tool"
 lane = "puyang"
 who = "Puyang"
 days = 7
-what = "A license for a speech tool, if none that is free is good enough. It must allow a public repository, or the files stay outside it."
+what = "A license for a speech tool, if none that is free is good enough. It must allow CC BY-SA 4.0 for what it makes, or the files stay outside the repository."
 needs = ["judge/orbit"]
 
 [[package]]
