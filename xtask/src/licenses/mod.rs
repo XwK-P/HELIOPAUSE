@@ -8,7 +8,7 @@ use std::fs;
 
 use serde::Deserialize;
 
-use crate::{files, fingerprint};
+use crate::{documents, files, fingerprint};
 
 const LEDGER: &str = "licenses.toml";
 /// Folders whose every file ships.
@@ -138,18 +138,11 @@ fn matches(pattern: &str, path: &str) -> bool {
     ends.take_while(|&i| deep || !rest[..i].contains('/')).any(|i| matches(after, &rest[i..]))
 }
 
-/// Whether a value only holds the place of one, as "", "...", "TODO: ask", "n/a" and "unknown" do.
-fn says_nothing(value: &str) -> bool {
-    let value = value.trim().to_lowercase();
-    let first = value.split(|c: char| !c.is_alphanumeric()).find(|word| !word.is_empty());
-    first.is_none_or(|word| ["todo", "tbd", "tbc", "fixme", "xxx", "unknown", "unclear"].contains(&word)) || ["n/a", "na"].contains(&value.as_str())
-}
-
 /// What is wrong with an entry's words.
 fn faults(e: &Entry, all: &[Placed]) -> Vec<String> {
     let mut found = Vec::new();
     for (key, value) in [("id", &e.id), ("source", &e.source), ("license", &e.license), ("evidence", &e.evidence), ("notice", &e.notice)] {
-        if says_nothing(value) || key != "notice" && value.trim().eq_ignore_ascii_case("none") {
+        if documents::says_nothing(value) || key != "notice" && value.trim().eq_ignore_ascii_case("none") {
             found.push(format!("has no {key}: \"{value}\""));
         }
     }
@@ -167,7 +160,7 @@ fn faults(e: &Entry, all: &[Placed]) -> Vec<String> {
             found.push(format!("has a {key}. We only ship what we may sell everywhere and without a limit"));
         }
     }
-    if e.conditions.as_deref().is_some_and(says_nothing) {
+    if e.conditions.as_deref().is_some_and(documents::says_nothing) {
         found.push("has empty conditions".into());
     }
     if all.iter().filter(|p| p.entry.id == e.id).count() > 1 {
@@ -273,16 +266,6 @@ fn shown(value: &toml::Value, found: &mut Vec<&'static str>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_place_held_open_is_not_a_value() {
-        for nothing in ["", " ", "...", "?", "TODO", "TODO: ask the seller", "todo - look up", "tbd.", "Unknown", "unknown, from the web", "N/A"] {
-            assert!(says_nothing(nothing), "{nothing}");
-        }
-        for value in ["none", "MIT", "Todorov 1999", "https://example.org/unknown", "NASA", "我们"] {
-            assert!(!says_nothing(value), "{value}");
-        }
-    }
 
     #[test]
     fn a_star_stops_at_a_slash_and_two_do_not() {

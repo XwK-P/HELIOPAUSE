@@ -10,9 +10,8 @@ use crate::register::rows::{self, Placed};
 use crate::{files, limits};
 
 const OUT: &str = "out/conformance";
+const LOST: &str = "nothing measures it any more. If its test needs graphics that this machine doesn't have, it says so with conformance_register::not_here";
 const MUTE: &str = "its test ended without a report, or never ran. A folder of tests needs a main.rs that names its files";
-/// Where this machine can always measure.
-const HERE: [Venue; 2] = [Venue::ComponentTest, Venue::HeadlessMission];
 
 /// Runs the tests of the ids named, or all. `settle` also sets targets that pass to passing.
 pub fn run(only: &[&str], settle: bool) -> bool {
@@ -30,7 +29,7 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
     if let Some(id) = only.iter().find(|id| !rows.iter().any(|p| p.row.id == **id)) {
         return Err(format!("{id} has no row in the register"));
     }
-    let Measured { values, tested, said } = measure(only)?;
+    let Measured { values, excused, tested, said } = measure(only)?;
     let mut broken = 0;
     let mut silent = 0;
     let mut elsewhere = 0;
@@ -38,9 +37,11 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
     let mut not_yet = 0;
     for placed in &rows {
         let row = &placed.row;
-        let of_row = values.get(&(row.id.clone(), row.quantity.clone())).map(Vec::as_slice).unwrap_or_default();
+        let key = (row.id.clone(), row.quantity.clone());
+        let of_row = values.get(&key).map(Vec::as_slice).unwrap_or_default();
+        let excuse = excused.get(&key).map(String::as_str);
         let line = |word: &str, text: &str| format!("{word}  {}, {}: {text}", row.id, row.quantity);
-        match verdict(row, of_row) {
+        match verdict(placed, of_row, excuse) {
             Verdict::Holds(text) => println!("{}", line("pass", &text)),
             Verdict::FirstPass(text) => {
                 println!("{}", line("pass", &format!("{text}. For the first time")));
@@ -48,12 +49,12 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
             }
             Verdict::NotYet(_) if of_row.is_empty() && row.state != State::Target => {
                 elsewhere += 1;
-                println!("{}", line("not here", "measured on another machine or by a design script"));
+                println!("{}", line("not here", excuse.unwrap_or("measured by a design script")));
             }
             Verdict::NotYet(text) => {
                 not_yet += 1;
                 // A test that ran and said nothing has failed on its way.
-                let mute = of_row.is_empty() && tested.contains(&row.id) && HERE.contains(&row.venue);
+                let mute = of_row.is_empty() && tested.contains(&row.id) && runs_here(row, excuse);
                 silent += usize::from(mute);
                 if !only.is_empty() || !of_row.is_empty() || mute {
                     println!("{}", line("not yet", if mute { MUTE } else { &text }));
@@ -85,17 +86,34 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
     Ok(broken == 0)
 }
 
-fn verdict(row: &Row, values: &[f64]) -> Verdict {
+fn verdict(placed: &Placed, values: &[f64], excuse: Option<&str>) -> Verdict {
+    let row = &placed.row;
     if row.venue == Venue::DesignScript && !values.is_empty() {
-        return Verdict::Broken(limits::BY_SCRIPT.into());
+        return Verdict::Broken(limits::by_script(placed));
     }
-    judge(row, values, HERE.contains(&row.venue))
+    match judge(row, values, runs_here(row, excuse)) {
+        Verdict::Broken(_) if values.is_empty() && row.limit().is_ok() && matches!(row.venue, Venue::SoftwareGraphics | Venue::GraphicsCard) => {
+            Verdict::Broken(LOST.into())
+        }
+        other => other,
+    }
+}
+
+/// Whether a test on this machine can measure a row. Only one that needs graphics may say no.
+fn runs_here(row: &Row, excuse: Option<&str>) -> bool {
+    match row.venue {
+        Venue::DesignScript => false,
+        Venue::ComponentTest | Venue::HeadlessMission => true,
+        Venue::SoftwareGraphics | Venue::GraphicsCard => excuse.is_none(),
+    }
 }
 
 #[derive(Default)]
 struct Measured {
     /// By id and quantity.
     values: BTreeMap<(String, String), Vec<f64>>,
+    /// Why this machine can't measure a quantity, as its test says.
+    excused: BTreeMap<(String, String), String>,
     /// The ids that a test reports, or would if it came that far.
     tested: BTreeSet<String>,
     /// What the tests printed.
@@ -128,7 +146,10 @@ fn measure(only: &[&str]) -> Result<Measured, String> {
     tests.args(["test", "--locked", "--quiet", "--no-fail-fast"]).args(&packages).env(REPORTS, &reports);
     let ran = tests.env("XTASK", std::env::current_exe().map_err(|e| e.to_string())?).output().map_err(|e| format!("cargo: {e}"))?;
     for r in conformance_register::read_reports(&files::read(&reports.to_string_lossy())?)? {
-        found.values.entry((r.id, r.quantity)).or_default().push(r.value.unwrap_or(f64::NAN));
+        match r.not_here {
+            Some(why) => drop(found.excused.insert((r.id, r.quantity), why)),
+            None => found.values.entry((r.id, r.quantity)).or_default().push(r.value.unwrap_or(f64::NAN)),
+        }
     }
     found.said = format!("{}{}", String::from_utf8_lossy(&ran.stdout), String::from_utf8_lossy(&ran.stderr));
     Ok(found)
@@ -183,5 +204,21 @@ mod tests {
         let both = settled(&wanted, "ABC-V1", "b").unwrap();
         assert!(both.ends_with("state = \"passing\"\n") && conformance_register::rows(&both).is_ok());
         assert_eq!(settled(&text, "ABC-V1", "c"), None);
+    }
+
+    #[test]
+    fn a_test_that_ends_early_is_no_other_machine() {
+        let kind = |venue: &str, values: &[f64], excuse: Option<&str>| {
+            let text = format!("[[check]]\nid='ABC-V1'\nquantity='q'\nat_most=1\nunit=''\nsource='s'\nvenue='{venue}'\nstate='passing'");
+            match verdict(&Placed { file: "a.toml".into(), row: conformance_register::rows(&text).unwrap().remove(0) }, values, excuse) {
+                Verdict::Holds(_) => "holds",
+                Verdict::Broken(_) => "broken",
+                Verdict::NotYet(_) => "not here",
+                Verdict::FirstPass(_) => "first",
+            }
+        };
+        let why = Some("no graphics driver");
+        assert_eq!([kind("graphics card", &[], None), kind("graphics card", &[], why), kind("graphics card", &[1.0], None)], ["broken", "not here", "holds"]);
+        assert_eq!([kind("component test", &[], why), kind("design script", &[], None), kind("design script", &[1.0], None)], ["broken", "not here", "broken"]);
     }
 }

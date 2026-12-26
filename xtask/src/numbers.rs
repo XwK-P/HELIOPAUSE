@@ -72,10 +72,12 @@ pub fn all(text: &str) -> Vec<f64> {
     marked(text).into_iter().map(|(n, _)| n).collect()
 }
 
-/// Every number in a text, and whether it is a percentage. A hyphen is a minus unless it follows a letter or a digit, as
-/// in `3-5`.
+/// Every number in a text, and whether it is a percentage, as both are in `15, 30%`. A hyphen is a minus unless it follows
+/// a letter or a digit, as in `3-5`.
 pub fn marked(text: &str) -> Vec<(f64, bool)> {
     let mut found = Vec::new();
+    // Where a list of numbers that may share a percent sign starts, and where its last number ends.
+    let (mut list, mut end) = (0, 0);
     let (mut rest, mut before, mut earlier) = (text, ' ', ' ');
     while let Some(c) = rest.chars().next() {
         if c.is_ascii_digit()
@@ -84,7 +86,15 @@ pub fn marked(text: &str) -> Vec<(f64, bool)> {
         {
             let minus = matches!(before, '-' | '−') && !earlier.is_alphanumeric();
             let percent = after.trim_start().starts_with('%') || after.trim_start().starts_with("percent");
+            let joined = [",", "/", "–", "-", "to", "and", "or", ", ±", ", −"].contains(&text[end..text.len() - rest.len()].trim());
+            if !joined {
+                list = found.len();
+            }
             found.push((if minus { -value } else { value }, percent));
+            if percent {
+                found[list..].iter_mut().for_each(|(_, is)| *is = true);
+            }
+            end = text.len() - after.len();
             before = '0';
             rest = after;
             continue;
@@ -119,6 +129,8 @@ mod tests {
         assert_eq!(all("At 3 to 4 stops, within 5%, three flashes. ORB-V9 and F1"), [3.0, 4.0, 5.0, 3.0]);
         assert_eq!(all("1, 4 and 16 threads"), [1.0, 4.0, 16.0]);
         assert_eq!(marked("5%, 6 %, 7 m, two percent"), [(5.0, true), (6.0, true), (7.0, false), (2.0, true)]);
+        assert_eq!(marked("9, 15 or 30%"), [(9.0, true), (15.0, true), (30.0, true)]);
+        assert_eq!(marked("9 m, 5 to 7 kg, 3%"), [(9.0, false), (5.0, false), (7.0, false), (3.0, true)]);
         assert_eq!(all("−1.5 to -2, 3-5, 3−5, ±6 | -7"), [-1.5, -2.0, 3.0, 5.0, 3.0, 5.0, 6.0, -7.0]);
     }
 }

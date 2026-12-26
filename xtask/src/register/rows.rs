@@ -65,8 +65,7 @@ pub fn problems(all: &[Placed], index: &Index, defined: &BTreeMap<String, Define
 /// Those of a row's numbers that its document doesn't name, and where they should stand.
 fn missing(row: &Row, d: &Defined) -> Vec<(String, String)> {
     let (tolerance, called) = if d.limit.is_empty() { (&d.promised, "words".into()) } else { (&d.limit, format!("tolerance \"{}\"", d.limit)) };
-    // The error of a miss stands in a column that says how it went.
-    let anywhere = [(row.expected, &d.promised), (row.at_least, &d.promised), (row.at_most, &d.promised), (row.error, &d.all)];
+    let anywhere = [(row.expected, &d.promised), (row.at_least, &d.promised), (row.at_most, &d.promised)];
     let near = |n: f64, there: f64| (n - there).abs() <= 1e-9 * n.abs();
     let mut found = Vec::new();
     for (n, words) in anywhere.into_iter().filter_map(|(n, words)| Some((n?, words))) {
@@ -74,12 +73,19 @@ fn missing(row: &Row, d: &Defined) -> Vec<(String, String)> {
             found.push((n.to_string(), "words".into()));
         }
     }
-    let in_percent = row.unit.starts_with('%');
+    let in_percent = row.unit.starts_with('%') || row.unit.starts_with("percent");
     for (n, percent) in [(row.within, false), (row.within_factor, false), (row.within_percent, true)] {
         let Some(n) = n else { continue };
-        let fits = |is: bool| is == percent || is && in_percent;
+        let fits = |is: bool| is == percent || is && in_percent && row.within.is_some();
         if !numbers::marked(tolerance).iter().any(|(there, is)| near(n, *there) && fits(*is)) {
             found.push((format!("{n}{}", if percent { "%" } else { "" }), called.clone()));
+        }
+    }
+    // The error of a miss stands in a column that says how it went, with a sign or without, and is measured as the tolerance.
+    if let Some(n) = row.error {
+        let percent = row.within_percent.is_some();
+        if !numbers::marked(&d.all).iter().any(|(there, is)| near(n, there.abs()) && (*is || !percent)) {
+            found.push((format!("the error {n}{}", if percent { "%" } else { "" }), "words".into()));
         }
     }
     found
@@ -106,8 +112,17 @@ mod tests {
             ("within_percent=2\nunit='m'", "two percent", true),
             ("within_percent=2\nunit='m'", "2 m", false),
             ("within_factor=2\nunit='m'", "factor 2", true),
+            ("within_factor=2\nunit='%'", "2%", false),
+            ("within_percent=15\nunit='m'", "15, 30%", true),
+            ("within=2\nunit='percent'", "2 percent", true),
         ] {
             assert_eq!(missing(&row(keys), &d(limit)).is_empty(), stands, "{keys} {limit}");
         }
+        let missed = |keys: &str, all: &str| {
+            let miss = Row { state: conformance_register::State::Miss, error: Some(6.9), ..row(keys) };
+            missing(&miss, &Defined { all: all.into(), ..d("5%, 5 m") }).is_empty()
+        };
+        assert!(missed("within_percent=5\nunit='m'", "miss: −6.9%") && missed("within=5\nunit='m'", "6.9 m short"));
+        assert!(!missed("within_percent=5\nunit='m'", "6.9 m short"));
     }
 }

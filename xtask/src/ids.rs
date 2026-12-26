@@ -11,6 +11,11 @@ pub fn leading_model(text: &str) -> Option<&str> {
     numbered(text, |kind| kind == "M")
 }
 
+/// Whether `text` is an id with a letter that no check has, such as `THP-Q7` for a question.
+pub fn is_of_another_kind(text: &str) -> bool {
+    numbered(text, |kind| kind.len() == 1 && kind != "V" && kind != "T").is_some()
+}
+
 fn numbered(text: &str, kind: impl Fn(&str) -> bool) -> Option<&str> {
     let b = text.as_bytes();
     let run = |from: usize, is: fn(&u8) -> bool| b[from.min(b.len())..].iter().take_while(|c| is(c)).count();
@@ -101,7 +106,9 @@ fn in_full(part: &str, before: Option<&String>) -> String {
     if part.len() == 1 && capital(part) && capital(before) {
         return format!("{}{part}", &before[..before.len() - 1]);
     }
-    format!("{}-{part}", &before[..3])
+    // `4` after `PRP-V3` could be `PRP-4` or `PRP-V4`.
+    let lettered = |text: &str| text.starts_with(|c: char| c.is_ascii_uppercase());
+    if lettered(&before[4..]) && !lettered(part) { part.to_owned() } else { format!("{}-{part}", &before[..3]) }
 }
 
 /// The parts after `first` up to the letter `last`.
@@ -135,10 +142,11 @@ mod tests {
         assert_eq!(ids("ABC-V9a–c, e"), ["ABC-V9a", "ABC-V9b", "ABC-V9c", "ABC-V9e"]);
         assert_eq!(ids("ABC-V4eC, ABC-V4eN, O"), ["ABC-V4eC", "ABC-V4eN", "ABC-V4eO"]);
         assert_eq!(ids("ABC-V10C, N"), ["ABC-V10C", "ABC-V10N"]);
+        assert_eq!(ids("ABC-01, 02"), ["ABC-01", "ABC-02"]);
         for other in ["Finch 1", "ABC-M2", "ABC-F2a", "RS-25", "Ti-6Al", "STAR 3", "3 V2"] {
             assert!(listed(other).is_none(), "{other}");
         }
-        for lost in ["ABC-V3 to V5", "ABC-V3–V5", "ABC-V3a–", "ABC-V3c–a", "ABC-V3 (see text)", "ABC-V3a, N", "ABC-V3N, a"] {
+        for lost in ["ABC-V3 to V5", "ABC-V3–V5", "ABC-V3a–", "ABC-V3c–a", "ABC-V3 (see text)", "ABC-V3a, N", "ABC-V3N, a", "ABC-V3, 4", "ABC-V3 and 4"] {
             assert!(listed(lost).unwrap().is_err(), "{lost}");
         }
         for lost in ["ABC-V3CN", "ABC-V3abc", "ABC-V3a1", "Abc-V3", "ABC-v3", "ABC V3", "ABC–V3", "ABCD-V3", "ABC-3x1"] {

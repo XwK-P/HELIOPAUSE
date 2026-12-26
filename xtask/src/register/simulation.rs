@@ -1,5 +1,6 @@
 //! `simulation.toml`: a row for every validation case whose table has the full form (conformance/register/README.md).
 
+use std::collections::BTreeSet;
 use std::fmt::Write;
 use std::path::Path;
 
@@ -28,18 +29,30 @@ pub fn read() -> Result<Vec<Placed>, String> {
 
 pub fn generate(documents: &Documents, before: &[Placed]) -> Generated {
     let mut made = Generated::default();
-    for table_row in documents.rows.iter().filter(|r| r.is_full()) {
-        match row(table_row) {
-            Ok(mut row) => {
-                let same = |old: &Row| (&old.id, &old.quantity) == (&row.id, &row.quantity);
-                // What a design script showed, a test in its place has yet to show.
-                let replaced = |old: &Row| old.venue == Venue::DesignScript && row.venue != Venue::DesignScript;
-                if let Some(old) = before.iter().find(|p| same(&p.row) && !replaced(&p.row)) {
-                    (row.state, row.error) = (old.row.state, old.row.error);
-                }
-                made.rows.push(row);
+    let mut near = BTreeSet::new();
+    for table_row in &documents.rows {
+        let name = || format!("{}: {}", table_row.place, table_row.ids.join(", "));
+        match &table_row.lacks()[..] {
+            [] => match row(table_row) {
+                Ok(row) => made.rows.push(row),
+                Err(e) => made.unread.push(format!("{}: {e}", name())),
+            },
+            few @ ([_] | [_, _]) if near.insert((&table_row.place, few.join(" and "))) => {
+                made.unread.push(format!("{} and the rest of its table, which lacks only the columns {}", name(), few.join(" and ")));
             }
-            Err(e) => made.unread.push(format!("{}: {}: {e}", table_row.place, table_row.ids.join(", "))),
+            _ => {}
+        }
+    }
+    let of = |all: &[&Row], id: &str| all.iter().filter(|r| r.id == id).count();
+    let old: Vec<&Row> = before.iter().map(|p| &p.row).collect();
+    let single: Vec<bool> = made.rows.iter().map(|r| of(&made.rows.iter().collect::<Vec<_>>(), &r.id) == 1 && of(&old, &r.id) == 1).collect();
+    for (row, single) in made.rows.iter_mut().zip(single) {
+        // The only row of a check stays the same row when its quantity is put into other words.
+        let same = |old: &Row| old.id == row.id && (single || old.quantity == row.quantity);
+        // What a design script showed, a test in its place has yet to show.
+        let replaced = |old: &Row| old.venue == Venue::DesignScript && row.venue != Venue::DesignScript;
+        if let Some(old) = old.iter().find(|old| same(old) && !replaced(old)) {
+            (row.state, row.error) = (old.state, old.error);
         }
     }
     made
@@ -95,7 +108,7 @@ fn limit(row: &mut Row, expected: &str, tolerance: &str) -> Result<(), String> {
     };
     if range != (None, None) {
         (row.at_least, row.at_most) = range;
-        return if tolerance.is_empty() { Ok(()) } else { Err("a range needs no tolerance".into()) };
+        return if matches!(tolerance, "" | "0") { Ok(()) } else { Err("a range needs no tolerance".into()) };
     }
     row.expected = Some(number(expected)?);
     if let Some(percent) = tolerance.strip_suffix('%') {
@@ -204,6 +217,8 @@ mod tests {
         assert!(compare(&documents, &placed).is_empty());
         placed[1].row.within = Some(1.0);
         assert_eq!(compare(&documents, &placed).len(), 1);
+        assert_eq!(generate(&documents, &placed).rows[0].state, State::Passing);
+        placed[0].row.quantity = "Sped".into();
         assert_eq!(generate(&documents, &placed).rows[0].state, State::Passing);
         placed[0].row.venue = Venue::DesignScript;
         assert_eq!(generate(&documents, &placed).rows[0].state, State::Target);

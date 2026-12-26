@@ -1,10 +1,12 @@
 //! Keeps `conformance/register` in line with the documents and with what it said before.
 
+mod follow;
 mod history;
 pub mod index;
 mod mentions;
 pub mod rows;
-mod simulation;
+pub mod simulation;
+mod steps;
 
 use std::fs;
 

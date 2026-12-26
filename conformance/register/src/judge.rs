@@ -14,7 +14,7 @@ pub enum Verdict {
     Broken(String),
 }
 
-/// `values` are all reports for this row from one run. `runs_here` is false if this machine can't measure it.
+/// `values` are all reports for this row from one run. `runs_here` is false if nothing on this machine can measure it.
 pub fn judge(row: &Row, values: &[f64], runs_here: bool) -> Verdict {
     let limit = match row.limit() {
         Ok(limit) => limit,
@@ -38,7 +38,7 @@ pub fn judge(row: &Row, values: &[f64], runs_here: bool) -> Verdict {
         (State::Target, false) => Verdict::NotYet(said),
         (State::Passing, false) => Verdict::Broken(said),
         (State::Miss, false) => {
-            let (now, stated) = (limit.distance(value), row.error.unwrap_or(0.0));
+            let (now, stated) = (limit.distance(value), limit.stated(row.error.unwrap_or(0.0)));
             if now <= stated {
                 Verdict::Holds(format!("{said}, a documented miss"))
             } else {
@@ -72,6 +72,9 @@ mod tests {
         assert_eq!([kind(miss, &[10.5]), kind(miss, &[13.0]), kind(miss, &[13.1])], ["first", "holds", "broken"]);
         assert_eq!([kind(target, &[10.5, 10.6]), kind(passing, &[f64::NAN]), kind(miss, &[f64::NAN])], ["broken"; 3]);
         assert_eq!(kind(passing, &[10.0, 10.0]), "holds");
+        let factor = "[[check]]\nid='A'\nquantity='q'\nexpected=10\nwithin_factor=2\nunit='m'\nsource='s'\nvenue='component test'\nstate='miss'\nerror=0.2";
+        let factor = rows(factor).unwrap().remove(0);
+        assert!(matches!(judge(&factor, &[2.0], true), Verdict::Holds(_)) && matches!(judge(&factor, &[1.9], true), Verdict::Broken(_)));
         assert!(matches!(judge(&row(passing), &[], false), Verdict::NotYet(_)));
     }
 }

@@ -1,4 +1,5 @@
-# --locked, because a change that forgets its Cargo.lock must fail on a clean copy and not be mended in silence.
+# --locked, because a change that forgets its Cargo.lock must fail on a clean copy and not be mended in silence. If Cargo
+# asks to remove it, run `cargo check` instead and commit Cargo.lock.
 [alias]
 xtask = "run --quiet --locked --package xtask --"
 

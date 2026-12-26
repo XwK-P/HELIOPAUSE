@@ -14,6 +14,9 @@ pub struct Report {
     pub quantity: String,
     /// None stands for a value that is not a finite number, which JSON can't hold.
     pub value: Option<f64>,
+    /// Why this machine can't measure it.
+    #[serde(default)]
+    pub not_here: Option<String>,
 }
 
 /// Reports one measured quantity of one check. Whether it is good enough is decided by the register, not here.
@@ -22,9 +25,22 @@ pub struct Report {
 /// If the report can't be written, because a lost report must not look like a finished test.
 pub fn report(id: &str, quantity: &str, value: f64) {
     println!("{id}, {quantity}: {value}");
+    write(&Report { id: id.into(), quantity: quantity.into(), value: Some(value).filter(|v| v.is_finite()), not_here: None });
+}
+
+/// Says that this machine can't measure a quantity whose row has the venue `software graphics` or `graphics card`, and why,
+/// such as "no graphics driver". Without it a test that ends early looks like a check that failed.
+///
+/// # Panics
+/// As `report` does.
+pub fn not_here(id: &str, quantity: &str, why: &str) {
+    println!("{id}, {quantity}: not measured, {why}");
+    write(&Report { id: id.into(), quantity: quantity.into(), value: None, not_here: Some(why.into()) });
+}
+
+fn write(line: &Report) {
     let Some(path) = std::env::var_os(REPORTS) else { return };
-    let line = Report { id: id.into(), quantity: quantity.into(), value: Some(value).filter(|v| v.is_finite()) };
-    let mut text = serde_json::to_string(&line).expect("a report is plain text and a number");
+    let mut text = serde_json::to_string(line).expect("a report is plain text and a number");
     text.push('\n');
     // One write for each line, so that tests running side by side can't mix theirs.
     let file = OpenOptions::new().create(true).append(true).open(&path);
@@ -67,7 +83,7 @@ mod tests {
     #[test]
     fn a_report_comes_back_with_the_same_bits() {
         for value in [0.1 + 0.2, -0.0, 5e-324, f64::MAX] {
-            let line = serde_json::to_string(&Report { id: "A".into(), quantity: "q".into(), value: Some(value) }).unwrap();
+            let line = serde_json::to_string(&Report { id: "A".into(), quantity: "q".into(), value: Some(value), not_here: None }).unwrap();
             assert_eq!(read_reports(&line).unwrap()[0].value.unwrap().to_bits(), value.to_bits());
         }
     }

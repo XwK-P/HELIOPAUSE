@@ -15,7 +15,8 @@ use syn::{BinOp, Expr, ExprBinary, ExprCall, ExprMethodCall, Lit, Macro, Pat, To
 
 use crate::comments::{self, Comment};
 use crate::files;
-use crate::register::{FOLDER, rows};
+use crate::register::rows::{self, Placed};
+use crate::register::{FOLDER, simulation};
 use crate::syntax::words;
 use names::{Meaning, Names};
 
@@ -40,10 +41,17 @@ const ROUNDING: [&str; 4] = ["round", "floor", "ceil", "trunc"];
 const LEFT_OUT: &str = "this can leave out a run that failed. Let it give f64::NAN, which conformance_register::largest and smallest hand on";
 
 /// Where not every machine can measure. A row of another venue that nobody measures shows when the tests run.
-pub const ELSEWHERE: [Venue; 2] = [Venue::SoftwareGraphics, Venue::GraphicsCard];
+const ELSEWHERE: [Venue; 2] = [Venue::SoftwareGraphics, Venue::GraphicsCard];
 
-/// Nobody misses the report of such a row when it stops coming.
-pub const BY_SCRIPT: &str = "its row says that a design script measured it. Give the row the venue where this test runs";
+/// Nobody misses the report of a row whose venue is a design script when it stops coming, so no test may report one.
+pub fn by_script(row: &Placed) -> String {
+    let advice = if row.file == simulation::FILE {
+        "Change Venue in its table, then run: cargo xtask register --write"
+    } else {
+        "Give the row the venue where this test runs"
+    };
+    format!("its row says that a design script measured it. {advice}")
+}
 
 pub fn check() -> Vec<String> {
     let rows = match rows::read() {
@@ -57,11 +65,12 @@ pub fn check() -> Vec<String> {
             let lost: Vec<String> = lost.map(|p| format!("{}: no test reports it any more, and it is no target", p.name())).collect();
             let wrong = read.calls.iter().filter_map(|c| {
                 let name = format!("{}:{}: {}{}", c.file, c.line, c.id, c.quantity.as_ref().map(|q| format!(", \"{q}\"")).unwrap_or_default());
-                let mut venues = rows.iter().filter(|p| c.reports(&p.row)).map(|p| p.row.venue).peekable();
-                if venues.peek().is_none() {
-                    return Some(format!("{name} has no row in the register"));
+                let its: Vec<&Placed> = rows.iter().filter(|p| c.reports(&p.row)).collect();
+                match &its[..] {
+                    [] => Some(format!("{name} has no row in the register")),
+                    [first, ..] if its.iter().all(|p| p.row.venue == Venue::DesignScript) => Some(format!("{name}: {}", by_script(first))),
+                    _ => None,
                 }
-                venues.all(|v| v == Venue::DesignScript).then(|| format!("{name}: {BY_SCRIPT}"))
             });
             let wrong: Vec<String> = wrong.collect();
             read.problems.into_iter().chain(wrong).chain(lost).collect()
@@ -207,8 +216,9 @@ impl Reader<'_> {
 }
 
 impl Reader<'_> {
-    /// Looks at a call by the name of what is called. `values` are its arguments and what it is called on.
-    fn call(&mut self, span: Span, name: &str, values: &[&Expr]) {
+    /// Looks at a call by the name of what is called.
+    fn call(&mut self, span: Span, name: &str, on: Option<&Expr>, args: &[&Expr]) {
+        let values: Vec<&Expr> = args.iter().copied().chain(on).collect();
         let number = |e: &Expr| self.names.constant(e) && !matches!(names::literal(e), Some(Lit::Bool(_)));
         let number = |e: &Expr| number(names::inside(e));
         let what = match name {
@@ -220,7 +230,7 @@ impl Reader<'_> {
                 "this can cut a value off, and passes over one that is not a number. For the best or worst of several there is conformance_register::largest or smallest"
             }
             "flatten" => LEFT_OUT,
-            _ if KEEPING.contains(&name) && values.iter().any(|v| asks(v, &SOUND)) => LEFT_OUT,
+            _ if KEEPING.contains(&name) && args.iter().any(|a| asks(a, &SOUND)) => LEFT_OUT,
             _ if ROUNDING.contains(&name) => "this rounds, and what it takes away is not seen",
             "unwrap_or_default" => "a measurement that failed counts as zero here",
             _ if STANDING_IN.contains(&name) && values.iter().any(|v| number(v)) => "a measurement that failed counts as a number here",
@@ -243,10 +253,10 @@ impl<'ast> Visit<'ast> for Reader<'_> {
     fn visit_expr_method_call(&mut self, e: &'ast ExprMethodCall) {
         let name = e.method.to_string();
         if name == "contains" && self.names.meaning(&e.receiver) == Meaning::Range {
-            self.refuse_unless_told(e.span(), "this compares sizes");
+            self.refuse_unless_told(e.method.span(), "this compares sizes");
         } else {
-            let values: Vec<&Expr> = e.args.iter().chain([&*e.receiver]).collect();
-            self.call(e.span(), &name, &values);
+            // In a chain over several lines, the line with the name counts.
+            self.call(e.method.span(), &name, Some(&e.receiver), &e.args.iter().collect::<Vec<_>>());
         }
         visit::visit_expr_method_call(self, e);
     }
@@ -257,7 +267,7 @@ impl<'ast> Visit<'ast> for Reader<'_> {
         if name == "report" {
             self.report(e);
         } else {
-            self.call(e.span(), &name, &e.args.iter().collect::<Vec<_>>());
+            self.call(e.span(), &name, None, &e.args.iter().collect::<Vec<_>>());
         }
         e.args.iter().for_each(|a| self.visit_expr(a));
     }
@@ -413,6 +423,7 @@ mod tests {
             "let all: Vec<f64> = seeds.map(run).filter_map(Result::ok).collect();",
             "let all: Vec<f64> = seeds.map(run).flatten().collect();",
             "all.retain(|v| v.is_finite());",
+            "// not a limit: axes\nlet v = all\n.map(run)\n.flatten();",
             "let all: Vec<f64> = seeds.map(run).filter(|v| !v.is_nan()).collect();",
             "let e = (\"// not a limit: no\", a < b);",
         ] {
@@ -433,6 +444,7 @@ mod tests {
              // not a limit: skips the ends\n\
              if i > 0 { a(); }\n\
              if name == \"x\" && n == 3 { b(); }\n\
+             let axes = all\n.map(run)\n.flatten() // not a limit: three axes\n.count(); let rows = load(file).ok().map(rows).filter(|r| r.name == \"x\");\n\
              let odd = seeds.filter(|n| n % 2 == 1).filter_map(name); if first.is_nan() { panic!(); }\n\
              report(\"ABC-V1\", \"worst\", worst);\n\
              conformance_register::report(\"ABC-V2\", \"count\", list.len() as f64);",

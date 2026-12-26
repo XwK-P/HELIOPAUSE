@@ -37,9 +37,9 @@ state    = "target"
 | `expected` and `within_factor` | between `expected` divided by the factor and `expected` times it |
 | `at_least`, `at_most`, or both | not below, not above |
 
-**Every number in a limit must stand in the words of the check** in its document. If its table has a column for the tolerance, `within`, `within_percent` and `within_factor` must stand in there. A number with a percent sign counts for `within_percent`, and for `within` only if the row's unit is %. One without counts for `within` and `within_factor`. The `error` of a miss may stand in any column, and that of a generated row has to be written into the table. If a number can't stand there, because the document says "never" and the test counts to zero, a `note` says how it follows from the words.
+**Every number in a limit must stand in the words of the check** in its document. If its table has a column for the tolerance, `within`, `within_percent` and `within_factor` must stand in there. A number with a percent sign counts for `within_percent`, and for `within` only if the row's unit is %. One without counts for `within` and `within_factor`. If a number can't stand there, because the document says "never" and the test counts to zero, a `note` says how it follows from the words.
 
-**The venue** is where it runs: `design script`, `component test`, `headless mission`, `software graphics` or `graphics card`. The first is evidence made before there was code, and no test may report such a row. When a test takes the script's place, the row gets the venue where the test runs, and may start again as a target, whatever its state was.
+**The venue** is where it runs: `design script`, `component test`, `headless mission`, `software graphics` or `graphics card`. The first is evidence made before there was code, and no test may report such a row. When a test takes the script's place, the row gets the venue where the test runs, and may start again as a target, whatever its state was. The state of a design script's row repeats what the document says, and nothing here checks it.
 
 **The state**
 
@@ -49,6 +49,15 @@ state    = "target"
 | `passing` | Has passed once | If it fails, or if nothing measures it any more |
 | `miss` | Misses its limit, and `error` holds the true distance from it that the document states | If the distance grows |
 
+**The `error` of a miss** is the whole distance from what is wanted, not from the limit, and without a sign. It must stand in the document, in any column, and for a generated row somewhere in its table.
+
+| Limit | `error` is |
+|---|---|
+| `within` | The distance from `expected`, in the row's unit |
+| `within_percent` | The same in percent of `expected`, and the document has it with its percent sign |
+| `within_factor` | How many times too large or too small, or the share itself: 5 and 0.2 are the same |
+| `at_least`, `at_most` | How far past the limit, in the row's unit |
+
 **`evidence_for`** lists the models a case is evidence for, such as `["STR-M2"]`. **`tuned_for`** lists the models with a number that was chosen after seeing this case. No model may be in both, because a case can't test the number it was used to pick. `cargo xtask tuned` checks it, and also reads the numbers themselves: a comment in `crates/` or `packs/` that calls one Tuned says `Tuned to STR-V9 for STR-M2` or `Tuned by judgment`. In a comment that names a case, "tuned" counts in any capitals.
 
 ## Reporting from a test
@@ -56,6 +65,10 @@ state    = "target"
 Each folder beside this one is a test crate, named `conformance-<folder>`.
 
 If its tests need a library that the project doesn't use yet, a change of its own comes first: the exact version in the root `Cargo.toml`, which can't travel with a test, and a line in `docs/decisions/README.md`. The test crate then says `workspace = true`, so the library can be upgraded later without touching a protected path.
+
+After adding the crate, run `cargo check` and commit `Cargo.lock`. Until it fits, `cargo xtask` stops.
+
+A test is often written before the code it calls. A function that doesn't exist yet would stop every acceptance test from building, so it comes first, in a change of code, with its signature and `todo!()` as its body. Or the test holds such a stand-in until then. A test that panics is no failure while its row is a target.
 
 If a function that a test uses gets a new name, that takes three changes, because a test never travels with code: the new name beside the old one, then the tests, then the old name goes. The guard judges everything a branch changed since it left `main`, so a commit of its own is not enough.
 
@@ -92,7 +105,9 @@ A number with a name counts as a number. If something in the last group only ste
 - `if let Ok(x) = run(seed) { all.push(x) }` and `flat_map(run)`, which leave out the runs that failed
 - `measured as i32`, which makes 0 of what is not a number
 
-Report each quantity once in a run, such as the largest of a list and not every value of it. A folder in `tests/` needs a `main.rs` that names its files, or Cargo never builds them. A test that can't finish may panic. Its rows then count as not measured, and `cargo xtask conform` prints what the test said.
+Report each quantity once in a run, such as the largest of a list and not every value of it. A folder in `tests/` needs a `main.rs` that names its files, or Cargo never builds them. A test that can't finish may panic. Its rows then count as not measured, which fails for those that are `passing` or a `miss`, and `cargo xtask conform` prints what the test said.
+
+Only for the venues `software graphics` and `graphics card` may a test say that this machine can't measure: `conformance_register::not_here("REN-10", "worst pixel", "no graphics driver")`, once it has looked for a driver and found none. A test that ends with neither has failed, on every machine.
 
 ## Running
 
@@ -108,14 +123,15 @@ Until the merge job runs, a change that only settles states goes in by itself, a
 
 `cargo xtask register` compares this folder with the documents, and with the commit of `main` that the change grew from. It fails when:
 
-- two documents define the same id, or a table that seems to define one can't be read. A table defines checks when its first column is named `ID`, `Case`, `Check`, `Check ID`, `Test` or `Target`. There, a cell that was meant to be an id and isn't, such as `ORB-V3-1` or `ORB V3`, fails too. Under another name, an id with V, T or a number that starts with 0, such as `ORB-V3` or `ART-01`, has to be defined elsewhere
+- two documents define the same id, or a table that seems to define one can't be read. A table defines checks when its first column is named `ID`, `Case`, `Check`, `Check ID`, `Test` or `Target`. There, a cell that was meant to be an id and isn't, such as `ORB-V3-1` or `ORB V3`, fails too, and so does any name in a table where other rows have ids. Under another name, an id with V, T or a number that starts with 0, such as `ORB-V3` or `ART-01`, has to be defined elsewhere
 - a document defines an id that is not here, or its words or limit changed there and not here. `cargo xtask register --write` brings the two together, in the same change
 - a row names an id that nobody defines, or code or a document names one of a known subject, such as `ORB-V`. Only the list of loosened checks may name one that is gone, and the design scripts under `docs/`, which number their own steps, are not searched
-- a number changed in the words of a check, and a row that holds it in its limit stayed as it was. For a row with a `note`, any number counts. Correct the row, or say in its note how it follows from the new words
+- a number changed in the words of a check, and a row that holds it in its limit stayed as it was. For a row with a `note`, any number counts. If several rows hold it, as many of them have to follow. Correct the row, or say in its note how it follows from the new words. Of the other rows of such a check the command prints a note
+- the tolerance in a table changed to a number that no row of the check has
 - a row or an id disappears, or a check has fewer rows in its tables; a row's expected value, unit or venue changes, its limit gets looser, its state goes backward, the error of a miss grows, or `tuned_for` loses a model. A design script may give way to a test
-- the tolerance in a table reads differently, unless it is a single number that became smaller in the same unit or its unit moved into the column `Unit`, or the other words of a check hold different numbers than before. Numbers written as words count, up to twelve and except "one". Ids, links, source numbers such as [17] and the columns `Source`, `Source of the pass value`, `Venue`, `Where it runs`, `Runs on`, `Evidence for` and `Tuned` don't, nor do columns that say how it went: `Computed`, `Result`, `Status` and `Error`. Neither does an expected value that a row of the register holds before and after, because the row says whether it moved
+- the tolerance in a table reads differently, unless it is a single number that became smaller in the same unit or its unit moved into the column `Unit`, or the other words of a check hold different numbers than before. Numbers written as words count, up to twelve and except "one". Ids, links, source numbers such as [17] (so write a range as 5 to 10 and not as [5, 10]) and the columns `Source`, `Source of the pass value`, `Venue`, `Where it runs`, `Runs on`, `Evidence for` and `Tuned` don't, nor do columns that say how it went: `Computed`, `Result`, `Status` and `Error`. Neither does an expected value that a row of the register holds before and after, because the row says whether it moved
 
-The last two pass when [the list of loosened checks](../../docs/decisions/checks.md) has a new line about the check, with every column filled. An old line in new words is not a new one, and old lines stay with their date and check. A document that loosens a check without another number, such as "always" that becomes "usually" or 2 minutes that become 2 hours, shows only as changed words, so its reviewer has to see it.
+The last two pass when [the list of loosened checks](../../docs/decisions/checks.md) has a new line about the check, with every column filled, and not with "TODO" or "?". An old line in new words is not a new one, and old lines stay with their date and check. A document that loosens a check without another number, such as "always" that becomes "usually" or 2 minutes that become 2 hours, shows only as changed words, so its reviewer has to see it.
 
 So a change to a table of checks also carries `ids.toml`. That makes it a change to a protected path: it may hold documents, `Cargo.lock` and protected files, and the technical director merges it.
 
@@ -135,4 +151,6 @@ A table in `docs/simulation/` becomes rows by itself when it has the columns bel
 | `Evidence for` | The models it tests, such as `STR-M2, STR-M9`, or empty |
 | `Tuned` | The models with a number that was chosen after seeing this case, or empty |
 
-Numbers may be written as `4,679`, `−1.3916` or `6.5 × 10⁻⁵`. `cargo xtask register` names every row it can't read, without failing.
+Numbers may be written as `4,679`, `−1.3916` or `6.5 × 10⁻⁵`. `cargo xtask register` names every row it can't read, and every table that lacks only one or two of the columns, without failing.
+
+Giving an old table the full form changes no number, so it needs no line in the list of loosened checks. Splitting a row that several ids share does, and one line can name them all. When the only row of a check gets another quantity, it keeps its state.

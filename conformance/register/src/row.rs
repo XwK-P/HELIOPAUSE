@@ -19,7 +19,7 @@ pub struct Row {
     pub source: String,
     pub venue: Venue,
     pub state: State,
-    /// Of a documented miss: how far off it is, measured as `Limit::distance` does.
+    /// Of a documented miss: how far off it is, as the document states it. See `Limit::stated`.
     pub error: Option<f64>,
     /// How the limit follows from the document's words, if its numbers don't stand there.
     pub note: Option<String>,
@@ -82,6 +82,14 @@ impl Limit {
         }
     }
 
+    /// An error as `distance` measures it. Documents state a factor from either side: 0.2 of what is expected is 5 times off.
+    pub fn stated(self, error: f64) -> f64 {
+        match self {
+            Limit::Factor { .. } if error > 0.0 && error < 1.0 => 1.0 / error,
+            _ => error,
+        }
+    }
+
     pub fn allowed(self) -> f64 {
         match self {
             Limit::Within { off, .. } | Limit::Percent { off, .. } | Limit::Factor { off, .. } => off,
@@ -128,6 +136,7 @@ impl Row {
             (None, None, None, None, least, most) if least.or(most).is_some() => {
                 Limit::Between { least: least.unwrap_or(f64::NEG_INFINITY), most: most.unwrap_or(f64::INFINITY) }
             }
+            (Some(0.0), None, Some(_), None, None, None) => return Err("allows a share of 0, which is 0. Give a number in the row's unit instead".into()),
             _ => return Err("needs one limit: expected with within, within_percent or within_factor, or at_least, at_most or both".into()),
         };
         let numbers = self.limit_numbers();
@@ -157,8 +166,8 @@ impl Row {
         if (self.state == State::Miss) != self.error.is_some() {
             found.push("error belongs to state = \"miss\", and only there".into());
         }
-        if self.error.is_some_and(|e| !e.is_finite()) {
-            found.push("has an error that is not a finite number".into());
+        if self.error.is_some_and(|e| !e.is_finite() || e < 0.0) {
+            found.push("has an error that is not a finite number, or has a minus sign".into());
         }
         found
     }
