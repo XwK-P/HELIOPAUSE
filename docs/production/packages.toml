@@ -467,7 +467,7 @@ title = "Specify the spaceflight simulation model"
 lane = "design"
 who = "simulation team"
 size = "L"
-what = "Finish correcting the simulation documents and merge them (pull request 1)."
+what = "Finish correcting the simulation documents and merge them."
 owns = ["docs/simulation"]
 
 [[package]]

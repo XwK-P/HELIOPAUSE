@@ -72,7 +72,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 
 <a id="groundsimulation-docs"></a>**Specify the spaceflight simulation model** (`ground/simulation-docs`)
 
-Finish correcting the simulation documents and merge them (pull request 1).
+Finish correcting the simulation documents and merge them.
 
 - simulation team, design, size L
 - Starts after: nothing
