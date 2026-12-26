@@ -508,11 +508,11 @@ The frame around every screen, with the clock, the seat, the alerts and the capt
 
 <a id="standbands"></a>**Predict every reading with bands** (`stand/bands`)
 
-What the agency believes: starting widths, learning from a firing, rehearsal runs, and the bands under the Line and the Call.
+What the agency believes: starting widths, learning from a firing, rehearsal runs, and the bands under the Line and the Call and on the figures of the Bench.
 
 - builder, core, size L
-- Starts after: [stand/wiring](#standwiring), [stand/inputs](#standinputs), [ground/doc-record](#grounddoc-record), [stand/tests](#standtests)
-- Owns: `crates/helio-belief`
+- Starts after: [stand/wiring](#standwiring), [stand/design](#standdesign), [stand/inputs](#standinputs), [ground/doc-record](#grounddoc-record), [stand/tests](#standtests)
+- Owns: `crates/helio-belief`, `crates/helio-design`
 - Builds models: PRE-M1 to M8
 - Delivers: The Line on every instrument, The Call
 
@@ -763,8 +763,8 @@ Ground and local frames, scenes, staging, breakup and Earth's terrain under the 
 Capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. The separation half of CON-06 already holds here. The docking prototype completes it.
 
 - builder, content, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
-- Starts after: [seat/interfaces](#seatinterfaces), [stand/content](#standcontent), [stand/shapes](#standshapes), [ground/doc-bench](#grounddoc-bench), [seat/tests](#seattests)
-- Owns: `crates/helio-shape`, `crates/helio-content`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/thrusters`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/sites/pad`
+- Starts after: [seat/interfaces](#seatinterfaces), [stand/content](#standcontent), [stand/shapes](#standshapes), [stand/bands](#standbands), [ground/doc-bench](#grounddoc-bench), [seat/tests](#seattests)
+- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/thrusters`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/sites/pad`
 - Must turn to passing: CON-05
 - Delivers: Site: pad
 
@@ -1211,7 +1211,7 @@ Stages, fairing, power and communications families, and a one-person orbital cap
 
 - builder, content, size L
 - Starts after: [orbit/families](#orbitfamilies), [orbit/tests](#orbittests)
-- Owns: `crates/helio-shape`, `crates/helio-content`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/fairing`, `packs/base/families/power`, `packs/base/families/communications`, `packs/base/reference/orbital`
+- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/fairing`, `packs/base/families/power`, `packs/base/families/communications`, `packs/base/reference/orbital`
 
 <a id="orbitwiring"></a>**Connect the orbital physics** (`orbit/wiring`)
 
