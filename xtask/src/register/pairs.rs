@@ -26,13 +26,13 @@ pub fn pair<'a, T>(was: &mut Vec<&'a T>, is: &mut Vec<&'a T>, alike: impl Fn(&T,
     found
 }
 
-/// How many words two texts share, if that is at least half of the longer one.
+/// How many words two texts share, if that is at least half of the longer one or all of the shorter.
 pub fn shared(a: &str, b: &str) -> usize {
     let split = |text: &str| text.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(str::to_lowercase).collect::<Vec<_>>();
     let (mut a, mut b) = (split(a), split(b));
-    let (first, longer) = (a.len(), a.len().max(b.len()));
+    let (first, longer, shorter) = (a.len(), a.len().max(b.len()), a.len().min(b.len()));
     cancel(&mut a, &mut b, |a, b| a == b);
-    Some(first - a.len()).filter(|same| same * 2 >= longer).unwrap_or(0)
+    Some(first - a.len()).filter(|same| same * 2 >= longer || *same == shorter).unwrap_or(0)
 }
 
 /// How much two rows of a check look like one whose quantity was put into other words: 0 if anything else about what they

@@ -1,0 +1,141 @@
+// The burning exhaust: what it gives off and hides at any point.
+// The including shader declares `jet_table` (3D, from helio-render-plume) and includes frame and noise.
+
+// Mirrors JetTable::new in helio-render-plume.
+const JET_RADIUS_GROWTH: f32 = 0.145;
+const JET_TABLE_SCALE: f32 = 64.0;      // stored emission is this much smaller, to fit 16-bit floats
+
+struct Fire {
+    glow: vec3f,        // cd/m² per meter
+    extinction: f32,    // 1/m
+}
+
+fn jet_length() -> f32 { return frame.nozzle.y - frame.impact.y; }
+fn jet_table_radius(x: f32) -> f32 { return 1.5 * frame.nozzle_radius + JET_RADIUS_GROWTH * x; }
+
+// The free jet between nozzle and deflector. The gas crosses it in two milliseconds, so its core
+// stands still to the eye; only the slow outer mantle is seen to move.
+fn free_jet(p: vec3f) -> Fire {
+    let x = frame.nozzle.y - p.y;
+    if x < -0.4 || x > jet_length() { return Fire(vec3f(0.0), 0.0); }
+    let d = p.xz - frame.nozzle.xz;
+    var r = length(d);
+    if x < 0.0 { return nozzle_throat_glow(x, r); }
+    let reach = jet_table_radius(x);
+    if r >= reach { return Fire(vec3f(0.0), 0.0); }
+    let outer = smoothstep(0.35, 1.0, r / (frame.nozzle_radius + 0.03 * x));
+    let q = vec3f(d.x * 5.0, x * 1.6 - frame.time * 26.0, d.y * 5.0);
+    let n = noise3(q) + 0.5 * noise3(q * 2.3 + 11.0) - 0.75;
+    let grown = smoothstep(0.1, 2.5, x);
+    r = max(r * (1.0 - 0.38 * outer * grown * n) , 0.0);
+    let level = sqrt(max(frame.engine_level, 0.0) / 1.1);
+    let uvw = vec3f(x / jet_length(), r / reach, level);
+    let t = textureSampleLevel(jet_table, linear_clamp, uvw, 0.0);
+    let streak = 1.0 + outer * (0.35 + 0.45 * grown) * n * 1.3;
+    let fade = smoothstep(0.0, 0.16, level);
+    return Fire(t.rgb * (JET_TABLE_SCALE * streak * fade), t.a * fade);
+}
+
+// Looking up into the bell: hotter gas toward the throat.
+fn nozzle_throat_glow(x: f32, r: f32) -> Fire {
+    let up = -x / 0.4;
+    if r > frame.nozzle_radius * mix(0.97, 0.5, up) { return Fire(vec3f(0.0), 0.0); }
+    let level = sqrt(max(frame.engine_level, 0.0) / 1.1);
+    let exit = textureSampleLevel(jet_table, linear_clamp, vec3f(0.002, 0.1, level), 0.0);
+    let fade = smoothstep(0.0, 0.16, level);
+    return Fire(exit.rgb * (JET_TABLE_SCALE * exp2(6.0 * up) * fade), exit.a * fade);
+}
+
+// Where the jet stops against the deflector's sloping face, its gas reheats to 2,770 K: a small flat patch,
+// the brightest place on the stand. The water puts out whatever goes on along the bucket.
+// Its light is `strike_light` in src/passes/plume.rs.
+fn strike(p: vec3f) -> Fire {
+    let level = frame.engine_level;
+    if level <= 0.14 { return Fire(vec3f(0.0), 0.0); }
+    let q = p - frame.impact;
+    let off = (q.x + q.y) * 0.7071;             // out of the plate
+    let down = (q.x - q.y) * 0.7071;            // along it, the way the gas goes
+    let n = noise3(vec3f(down * 7.0 - frame.time * 23.0, off * 9.0, q.z * 7.0)) - 0.5;
+    let m = noise3(vec3f(down * 17.0 - frame.time * 31.0, off * 20.0, q.z * 17.0)) - 0.5;
+    let spread = select(STRIKE_SIZE.x, STRIKE_SIZE.x * 2.0, down > 0.0);
+    let u = vec3f(down / spread, (off - 0.04 - 0.05 * max(down, 0.0)) / STRIKE_SIZE.y, q.z / STRIKE_SIZE.z);
+    let far = dot(u, u) * (1.0 + 0.9 * (n + 0.6 * m) * smoothstep(0.3, 2.0, dot(u, u)));
+    let heat = exp(-far);
+    let strength = clamp((level - 0.14) / 0.06, 0.0, 1.0) * level;
+    let tint = mix(vec3f(2.15, 0.70, 0.02), vec3f(1.90, 0.79, 0.12), heat);
+    return Fire(tint * (STRIKE_GLOW * frame.fire_dial * strength * heat), 0.0);
+}
+const STRIKE_SIZE = vec3f(0.32, 0.06, 0.32);    // along the plate, out of it, across it, m
+// cd/m² per meter. Adds up to the 4,400 cd of PRP-M22's worked stand.
+const STRIKE_GLOW: f32 = 8.5e4;
+
+// What is left in the engine burns in the open air after shutdown: slow, sooty tongues that hang from the
+// lip, curl around it and rise. It fills a volume in proportion to the alcohol still running out, 1.5 m wide
+// and 2.9 m tall at first. Its light is `LAZY_LIGHT` in src/passes/plume.rs.
+fn lazy_flame(p: vec3f) -> Fire {
+    if frame.lazy <= 0.0 { return Fire(vec3f(0.0), 0.0); }
+    let size = pow(frame.lazy, 1.0 / 3.0);
+    let q = (p - frame.nozzle) / size;
+    let r = length(q.xz);
+    // It is widest under the lip and tapers off downward. Above the lip it climbs the outside of the bell.
+    let down = -q.y / 2.1;
+    let up = q.y / 0.8;
+    let reach = max(down, up);
+    if reach >= 1.0 || r > 1.0 { return Fire(vec3f(0.0), 0.0); }
+    let wall = 1.1 * frame.nozzle_radius / size;
+    let lip = wall + 0.24;
+    let below = r / (mix(lip, max(lip, 0.80), smoothstep(0.0, 0.4, down)) * (1.0 - 0.75 * smoothstep(0.35, 1.0, down)));
+    let above = max(r - wall, 0.0) / 0.24;
+    let climbs = smoothstep(-0.15, 0.10, q.y);
+    let from_edge = mix(below, above, climbs);
+    let t = frame.time;
+    let turn = atan2(q.z, q.x);
+    // Tongues of flame rise a meter or two a second, whatever the size of the fire.
+    let sway = noise3(vec3f(q.x * 2.4, p.y * 1.5 - t * 1.6, q.z * 2.4 + 3.0));
+    let lick = noise3(vec3f(q.x * 6.0 + sway * 2.0, p.y * 3.2 - t * 4.0, q.z * 6.0));
+    let tongue = noise3(vec3f(cos(turn) * 2.6, t * 1.3 - p.y, sin(turn) * 2.6));
+    // It is whole where it curls around the lip and breaks into tongues higher up.
+    let whole = 0.5 * climbs * (1.0 - smoothstep(0.0, 0.35, up));
+    let body = 1.05 + whole - from_edge * from_edge - reach * reach * 0.9 + (sway - 0.5) * 1.7 + (lick - 0.5) * 1.1 + (tongue - 0.6) * mix(0.8, 1.6, climbs) * smoothstep(0.0, 0.4, reach);
+    let heat = smoothstep(0.05, 0.9, body);
+    if heat <= 0.0 { return Fire(vec3f(0.0), 0.0); }
+    let tint = mix(vec3f(2.6, 0.63, 0.02), vec3f(1.95, 0.80, 0.08), heat);
+    return Fire(tint * (LAZY_GLOW * frame.fire_dial * heat * heat), 0.4 * heat);
+}
+const LAZY_GLOW: f32 = 1.34e4;   // cd/m² per meter: soot at 1,700 K (PRP-M22, leftover flame)
+
+// Sparks the igniter throws down through the nozzle, as streaks of light seen along a ray.
+fn sparks(o: vec3f, d: vec3f, end: f32) -> vec3f {
+    if frame.igniter <= 0.0 { return vec3f(0.0); }
+    let mouth = frame.nozzle + vec3f(0.0, 0.25, 0.0);
+    let near = dot(mouth - o, d);
+    if near < 0.0 || length(o + d * near - mouth) > 5.0 { return vec3f(0.0); }
+    var light = vec3f(0.0);
+    for (var i = 0; i < 40; i++) {
+        let clock = frame.time * 1.6 + hash3(vec3i(i, 1, 0));
+        let life = i32(floor(clock));
+        let age = fract(clock) * SPARK_LIFE;
+        let h = vec3f(hash3(vec3i(i, life, 1)), hash3(vec3i(i, life, 2)), hash3(vec3i(i, life, 3)));
+        let turn = h.x * 2.0 * PI;
+        let out = 1.7 * h.y;
+        let v = vec3f(cos(turn) * out, -3.0 - 6.0 * h.z, sin(turn) * out);
+        let now = mouth + v * age - vec3f(0.0, 4.9 * age * age, 0.0);
+        let tail = now - (v - vec3f(0.0, 9.8 * age, 0.0)) * 0.012;
+        // Nearest the ray passes to the streak.
+        let side = normalize(cross(now - tail, d) + 1e-6);
+        let gap = abs(dot(now - o, side));
+        let ahead = normalize(cross(side, d));
+        let a = dot(now - o, ahead);
+        let b = dot(tail - o, ahead);
+        let along = max(max(-max(a, b), min(a, b)), 0.0);
+        let far = dot(now - o, d);
+        if far > end { continue; }
+        let width = max(0.004, frame.pixel_angle * far * 0.7);
+        let shape = exp(-(gap * gap + along * along) / (width * width));
+        light += vec3f(2.0, 0.78, 0.13) * (shape * (0.004 / width) * exp(-age * 4.0));
+    }
+    return light * (SPARK_GLOW * frame.igniter);
+}
+const SPARK_LIFE: f32 = 0.3;    // s
+// cd/m². Together the 40 streaks give the igniter's 50 cd, `small_light` in src/passes/plume.rs.
+const SPARK_GLOW: f32 = 3.4e3;

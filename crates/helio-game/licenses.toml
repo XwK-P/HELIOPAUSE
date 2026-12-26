@@ -1,0 +1,11 @@
+[[asset]]
+id       = "icon.program"
+files    = ["icon.png"]
+source   = "A picture of the game's own first scene"
+license  = "CC-BY-SA-4.0"
+class    = "ours"
+origin   = "procedural-code"
+use      = "icon"
+evidence = "Drawn by crates/helio-shot, then cut to a rounded square"
+notice   = "none"
+sha256   = "24a4b452a29ab82daf4ce26cbe63ab08384d8f244b59361b88624d95e47f9297"

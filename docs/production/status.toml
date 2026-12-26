@@ -13,6 +13,8 @@ done = [
   "ground/simulation-docs", "ground/plume-models", "ground/validation-plan",  # merged 2026-12-26
   "ground/workspace", "ground/references", "ground/open-source",
   "ground/look-and-sound",  # merged 2026-12-26
+  "ground/night-engine",  # merged 2026-12-26. Its thread stays open for one more change, for the clip from the Mac mini and for
+  # what the tests and Puyang find. Until then the crates it still changes are lent to it below.
   "ground/test-rules",  # merged 2026-12-26. Two smaller changes to xtask follow from the same thread. Nobody waits for them
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
   "ask/licenses",  # 2026-12-26: GPL 3.0 or later for code, with an exception for Steam's library. CC BY-SA 4.0 for the rest
@@ -28,11 +30,6 @@ failed = []
 #   [[repair]]  id = the failed judgment or experiment, branch, since. It counts as a thread. paths = [...], if the repair
 #               needs only some of the paths it may change. Then only packages that use those paths stop.
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
-
-[[running]]
-id = "ground/night-engine"
-branch = "claude/project-thread-52yhlj"
-since = 2026-12-26
 
 [[running]]
 id = "stand/inputs"
@@ -54,3 +51,47 @@ since = 2026-12-26
 path = "xtask"
 to = "ground/test-rules"
 since = 2026-12-26
+
+[[loan]]
+path = "crates/helio-render"
+to = "ground/night-engine"
+since = 2026-12-26
+
+[[loan]]
+path = "crates/helio-render-plume"
+to = "ground/night-engine"
+since = 2026-12-26
+
+[[loan]]
+path = "crates/helio-audio"
+to = "ground/night-engine"
+since = 2026-12-26
+
+[[loan]]
+path = "crates/helio-session"
+to = "ground/night-engine"
+since = 2026-12-26
+
+[[loan]]
+path = "crates/helio-ui"
+to = "ground/night-engine"
+since = 2026-12-26
+
+[[loan]]
+path = "crates/helio-game"
+to = "ground/night-engine"
+since = 2026-12-26
+
+[[loan]]
+path = "crates/sim-propulsion"
+to = "ground/night-engine"
+since = 2026-12-26
+
+# What each finished package took, in its thread's own words. ground/way-of-working reads it.
+[[cost]]
+id = "ground/test-rules"
+tries = "One author of tests who saw only the documents, 10 rounds: 940 planted faults, 522 honest copies. One reviewer, 2 rounds. Three agents who tried to get past the checks. Four reviewers of the technical director. Two smaller changes follow."
+
+[[cost]]
+id = "ground/night-engine"
+tries = "One builder, from 25 December 20:03 to 26 December 17:47 UTC, with long waits for the usage limit. Its thread counts 78 findings in the code review and 26 from the last fresh readers, all repaired."

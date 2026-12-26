@@ -11,6 +11,7 @@ const STOVE: &str = "heat given";
 pub fn add(cases: &mut Cases) {
     numbers(cases);
     steps_back(cases);
+    decimals(cases);
     agreed_wrongly(cases);
     old_agreements(cases);
     empty_columns(cases);
@@ -115,6 +116,22 @@ fn steps_back(cases: &mut Cases) {
         let second = row("LAB-01", "at_most = 20").replace("something else", CLOCK).replace("unit = \"\"", "unit = \"ms\"");
         f.add(ROWS, &second)
     });
+}
+
+/// The error of a miss may grow by what its decimals leave open.
+fn decimals(cases: &mut Cases) {
+    let more = |f: &Folder| edit_row(f, ROWS, STOVE, "error", "error = 12.0");
+    let fewer = move |f: &Folder| {
+        more(f)?;
+        f.becomes_main()?;
+        edit_row(f, ROWS, STOVE, "error", "error = 12")
+    };
+    cases.fault("a miss whose error has fewer decimals than before", &["LAB-06", ROWS], fewer);
+    cases.honest("a miss whose error has fewer decimals than before, agreed to", move |f| {
+        fewer(f)?;
+        agree(f, "LAB-06")
+    });
+    cases.honest("a miss whose error has more decimals than before", more);
 }
 
 fn agreed_wrongly(cases: &mut Cases) {

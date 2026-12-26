@@ -1,0 +1,11 @@
+[[asset]]
+id       = "table.combustion.lox-alcohol"
+files    = ["tables/lox_alcohol.bin"]
+source   = "Computed by tables/make_lox_alcohol.py"
+license  = "GPL-3.0-or-later"
+class    = "ours"
+origin   = "procedural-code"
+use      = "table"
+evidence = "tables/make_lox_alcohol.py runs the equilibrium solver of docs/simulation/checks/check_02_propulsion.py"
+notice   = "none"
+sha256   = "28f19d7e281772f4c56c18b840fe0b1e4205a8a363e6029dba53a8073b7d4852"

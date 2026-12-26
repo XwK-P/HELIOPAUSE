@@ -24,7 +24,8 @@ fn is_protected(path: &str) -> bool {
     // Some file systems don't tell Conformance/ from conformance/, or cargo.toml from Cargo.toml.
     let small = path.to_lowercase();
     let twin = READ.iter().any(|own| own.to_lowercase() == small);
-    let named = PROTECTED_FILES.contains(&small.as_str()) || PROTECTED.iter().any(|folder| small.starts_with(folder));
+    // The folder itself is a path when a link stands in its place.
+    let named = PROTECTED_FILES.contains(&small.as_str()) || PROTECTED.iter().any(|folder| format!("{small}/").starts_with(folder));
     !READ.contains(&path) && (twin || named || small.split('/').any(|part| PROTECTED_ANYWHERE.contains(&part)))
 }
 
@@ -45,7 +46,7 @@ fn problems(commit: Option<&str>) -> Result<Vec<String>, String> {
     }
     let base = files::base(commit.unwrap_or("HEAD"))?;
     let before = files::at(&base, &READ)?;
-    let now = commit.map_or_else(|| Ok(READ.map(|path| files::read(path).ok()).to_vec()), |commit| files::at(commit, &READ))?;
+    let now = commit.map_or_else(|| Ok(READ.map(files::own).to_vec()), |commit| files::at(commit, &READ))?;
     // Without --no-renames a file moved out of a protected folder would show only under its new name.
     let mut listed = files::git(&["diff", "--name-only", "--no-renames", "-z", &base].into_iter().chain(commit).collect::<Vec<_>>())?;
     if commit.is_none() {
@@ -206,6 +207,7 @@ mod tests {
             (&["XTASK/Cargo.toml", "crates/x/src/lib.rs"], 1),
             (&["crates/x/.cargo/config.toml", "crates/x/src/lib.rs"], 1),
             (&["rust-toolchain.toml", "crates/x/src/lib.rs"], 1),
+            (&[".config", "crates/x/src/lib.rs"], 1),
         ] {
             assert_eq!(wrong(paths, BEFORE), count, "{paths:?}");
         }

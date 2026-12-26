@@ -105,6 +105,14 @@ impl Folder {
         self.git(&["commit", "--quiet", "--no-verify", "--message", "A step"])
     }
 
+    /// Commits the change and goes back to `main`, which has nothing of it. Gives the id of the commit.
+    pub fn leave_for_main(&self) -> Result<String, String> {
+        self.commit()?;
+        let id = output(Command::new("git").args(["rev-parse", "HEAD"]).current_dir(&self.0))?;
+        self.git(&["switch", "--quiet", "main"])?;
+        Ok(id.trim().into())
+    }
+
     /// Takes a step on `main`, after the branch left it. What the branch has must be committed.
     pub fn on_main(&self, step: impl Fn(&Folder) -> Planted) -> Planted {
         self.git(&["switch", "--quiet", "main"])?;
@@ -151,12 +159,20 @@ impl Drop for Folder {
 }
 
 fn run(command: &mut Command) -> Planted {
+    output(command).map(|_| ())
+}
+
+fn output(command: &mut Command) -> Result<String, String> {
     // Inside a Git hook these would point at the real repository.
     for name in ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE"] {
         command.env_remove(name);
     }
     let out = command.output().map_err(|e| format!("{command:?}: {e}"))?;
-    if out.status.success() { Ok(()) } else { Err(format!("{command:?}: {}", String::from_utf8_lossy(&out.stderr))) }
+    if out.status.success() {
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    } else {
+        Err(format!("{command:?}: {}", String::from_utf8_lossy(&out.stderr)))
+    }
 }
 
 fn copy_into(from: &Path, to: &Path) -> io::Result<()> {

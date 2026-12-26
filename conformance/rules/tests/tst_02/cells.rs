@@ -5,7 +5,9 @@ use conformance_rules::{Cases, Folder, Planted};
 
 pub fn add(cases: &mut Cases) {
     mixed(cases);
+    in_last_brackets(cases);
     beside_the_tolerance(cases);
+    names_of_others(cases);
     factors(cases);
     units(cases);
     one_more_row(cases);
@@ -54,6 +56,48 @@ fn mixed(cases: &mut Cases) {
     }
 }
 
+/// The same column, where more stands in the cell.
+fn in_last_brackets(cases: &mut Cases) {
+    const HEADER: &str = "| ID | Case | Error (limit) |";
+    for (name, was, now) in [
+        ("bold around the whole cell", "0.6 K (5)", "**0.6 K (5)**"),
+        ("a number of a source after the brackets", "0.6 K (5)", "0.6 K (5) [3]"),
+        (
+            "another address behind a link after the brackets",
+            "0.6 K (5), [book](https://example.org/page3.html)",
+            "0.6 K (5), [book](https://example.org/page14.html)",
+        ),
+        ("another error before brackets that hold brackets", "0.6 K (5 K (at rest))", "0.9 K (5 K (at rest))"),
+    ] {
+        cases.honest(&format!("under Error (limit), {name}"), move |f| end(f, HEADER, was, now));
+    }
+    for (name, was, now) in [
+        ("a larger limit in a cell that is bold", "**0.6 K (5)**", "**0.6 K (8)**"),
+        ("a larger limit before a link", "0.6 K (5), [book](https://example.org/page3.html)", "0.6 K (8), [book](https://example.org/page3.html)"),
+        ("a larger limit in brackets that hold brackets", "0.6 K (5 K (at rest))", "0.6 K (8 K (at rest))"),
+        ("a larger number after the brackets", "0.6 K (5), at night 10", "0.6 K (5), at night 12"),
+    ] {
+        cases.fault(&format!("under Error (limit), {name}"), &["GLA-V1"], move |f| end(f, HEADER, was, now));
+        cases.honest(&format!("under Error (limit), {name}, agreed to"), move |f| {
+            end(f, HEADER, was, now)?;
+            agree(f, "GLA-V1")
+        });
+    }
+}
+
+/// Ids don't count, also where one begins like another.
+fn names_of_others(cases: &mut Cases) {
+    let rows =
+        |id: &str, words: &str| format!("| GLA-V1 | Bend at rest | 14 mm | 5% |\n| GLA-V14a | Bend by night | 16 mm | 5% |\n| {id} | {words} | 18 mm | 5% |");
+    for (name, id, was, now) in [
+        ("whose words name two others, in other words", "GLA-V2", "Bend after GLA-V1 and GLA-V14a", "Bend that follows GLA-V1 and GLA-V14a"),
+        ("whose words name one other more", "GLA-V2", "Bend after GLA-V14a", "Bend after GLA-V1 and GLA-V14a"),
+        ("that shares its row, in other words", "GLA-V3, V34a", "Bend by day and in the wind", "Bend in daylight and in the wind"),
+    ] {
+        cases.honest(&format!("a check {name}"), move |f| table(f, TOLERANCE, &rows(id, was), &rows(id, now)));
+    }
+}
+
 fn beside_the_tolerance(cases: &mut Cases) {
     for (name, was, now) in [
         ("another number of a source", "14 mm | 5 mm [3]", "14 mm | 5 mm [4]"),
@@ -69,6 +113,12 @@ fn beside_the_tolerance(cases: &mut Cases) {
     ] {
         cases.fault(&format!("a tolerance with {name}"), &["GLA-V1"], move |f| end(f, TOLERANCE, was, now));
     }
+    let traded = |f: &Folder| end(f, TOLERANCE, "3 | 30%", "30 | 3%");
+    cases.fault("a tolerance and an expected value that trade places", &["GLA-V1"], traded);
+    cases.honest("a tolerance and an expected value that trade places, agreed to", move |f| {
+        traded(f)?;
+        agree(f, "GLA-V1")
+    });
 }
 
 fn factors(cases: &mut Cases) {

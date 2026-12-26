@@ -66,21 +66,33 @@ fn limit(old: &Defined, new: &Defined) -> Option<String> {
     });
     // In other words it is known by its numbers, and then by the words that it kept.
     pairs.extend(pair(&mut was, &mut is, |a, b| usize::from(!sizes(&a.rest).is_empty() && sizes(&a.rest) == sizes(&b.rest))));
+    // Words can deceive, so what they pair must also hold without them.
+    let all = as_a_heap(&was, &is, &old.rest());
     pairs.extend(pair(&mut was, &mut is, |a, b| shared(&a.rest, &b.rest)));
-    if let Some((a, b)) = pairs.iter().find(|(a, b)| !no_looser(a, b, &a.rest)) {
-        return Some(format!("its limit went from {} to {}", quoted(&a.limit), quoted(&b.limit)));
-    }
-    if let Some((a, b)) = pairs.iter().find(|(a, b)| a.unit != b.unit && !a.unit.is_empty() && !b.unit.is_empty()) {
-        return Some(format!("its unit went from {} to {}", a.unit, b.unit));
-    }
-    // Of the others only the tolerances can be compared.
     was.retain(|part| !part.limit.is_empty());
     is.retain(|part| !part.limit.is_empty());
-    let (none, rest) = (Part::default(), old.rest());
-    cancel(&mut was, &mut is, |a, b| a.limit == b.limit || !a.mixed && got_its_unit(&a.limit, &b.limit, &rest));
-    let added = was.is_empty() && is.iter().all(|new| no_looser(&none, new, &rest));
-    let paired = was.len() == is.len() && was.iter().zip(&is).all(|(a, b)| no_looser(a, b, &rest));
-    let list = |all: &[&Part]| quoted(&all.iter().map(|p| p.limit.as_str()).collect::<Vec<_>>().join("; "));
+    // The rest is known by its order.
+    if was.len() == is.len() {
+        pairs.extend(was.drain(..).zip(is.drain(..)));
+    }
+    let row = |part: &Part, other: &Part| if part.rest == other.rest { String::new() } else { format!(" (\"{}\")", part.rest) };
+    if let Some((a, b)) = pairs.iter().find(|(a, b)| !no_looser(a, b, &a.rest)) {
+        return Some(format!("its limit went from {}{} to {}{}", quoted(&a.limit), row(a, b), quoted(&b.limit), row(b, a)));
+    }
+    if let Some((a, b)) = pairs.iter().find(|(a, b)| a.unit != b.unit && !a.unit.is_empty() && !b.unit.is_empty()) {
+        return Some(format!("its unit went from {}{} to {}{}", a.unit, row(a, b), b.unit, row(b, a)));
+    }
+    all.or_else(|| as_a_heap(&was, &is, &old.rest()))
+}
+
+/// Compares only the tolerances of some rows.
+fn as_a_heap(was: &[&Part], is: &[&Part], rest: &str) -> Option<String> {
+    let given = |parts: &[&'_ Part]| parts.iter().copied().filter(|p| !p.limit.is_empty()).cloned().collect::<Vec<Part>>();
+    let (mut was, mut is) = (given(was), given(is));
+    cancel(&mut was, &mut is, |a, b| a.limit == b.limit || !a.mixed && got_its_unit(&a.limit, &b.limit, rest));
+    let added = was.is_empty() && is.iter().all(|new| no_looser(&Part::default(), new, rest));
+    let paired = was.len() == is.len() && was.iter().zip(&is).all(|(a, b)| no_looser(a, b, rest));
+    let list = |all: &[Part]| quoted(&all.iter().map(|p| p.limit.as_str()).collect::<Vec<_>>().join("; "));
     (!added && !paired).then(|| format!("its limit went from {} to {}", list(&was), list(&is)))
 }
 
@@ -152,7 +164,8 @@ pub fn alone(text: &str) -> Option<(f64, String)> {
     let text = factor.or_else(|| ["±", "≤", "within "].iter().find_map(|word| text.strip_prefix(word))).unwrap_or(text);
     let (number, unit) = numbers::leading(text.trim())?;
     let unit = if factor.is_some() && unit.is_empty() { "factor" } else { unit.trim() };
-    (!unit.contains(|c: char| c.is_ascii_digit())).then(|| (number, unit.to_owned()))
+    // `5+` means at least 5.
+    (!unit.contains(|c: char| c.is_ascii_digit()) && !unit.starts_with('+')).then(|| (number, unit.to_owned()))
 }
 
 /// Whether a limit got stricter beyond doubt: one number with its unit, smaller than before. Of anything longer, such as
@@ -165,7 +178,7 @@ fn tightened(old: &str, new: &str, units: &[&str]) -> bool {
 
 /// Two tolerances without the brackets that both stand in.
 fn without_brackets<'a>(old: &'a str, new: &'a str) -> (&'a str, &'a str) {
-    let inside = |text: &'a str| text.strip_prefix('(')?.strip_suffix(')');
+    let inside = |text: &'a str| text.strip_prefix('(')?.strip_suffix(')').filter(|t| !t.contains(['(', ')']));
     inside(old).zip(inside(new)).unwrap_or((old, new))
 }
 
@@ -198,7 +211,7 @@ fn loosened(old: &Row, new: &Row) -> Option<String> {
     }
     let error = |row: &Row| Some(row.limit().ok()?.stated(row.error?));
     // The same error with fewer decimals lets more pass.
-    let coarser = error(new) == error(old) && new.decimals < old.decimals;
+    let coarser = new.error == old.error && new.decimals < old.decimals;
     let grew = old.state == State::Miss && new.state == State::Miss && (error(new) > error(old) || coarser);
     grew.then(|| "its documented miss grew".into())
 }
@@ -248,6 +261,9 @@ pub mod tests {
             ("5 N m", "4 N m", true),
             ("5 N m", "6 N m", false),
             ("5 or more", "4 or more", false),
+            ("5+", "4+", false),
+            ("(5+)", "(4+)", false),
+            ("(5 K)", "(4 K)", true),
         ] {
             assert_eq!(tightened(old, new, &["N m"]), stricter, "{old} to {new}");
         }
@@ -336,14 +352,16 @@ pub mod tests {
         assert_eq!(back(&old, &fewer)[0].1, "\"height\": the row was removed");
     }
 
+    /// A check with these words and tolerances.
+    fn table(rows: &[(&str, &str)]) -> Defined {
+        let mut documents = documents::Documents::default();
+        let rows: String = rows.iter().map(|(words, limit)| format!("| ABC-V1 | {words} | {limit} |\n")).collect();
+        documents.add("docs/a.md", &format!("| ID | Expected | Tolerance |\n|---|---|---|\n{rows}"));
+        documents.defined().remove("ABC-V1").unwrap()
+    }
+
     #[test]
     fn each_tolerance_of_a_check_is_compared_with_itself() {
-        let table = |rows: &[(&str, &str)]| {
-            let mut documents = documents::Documents::default();
-            let rows: String = rows.iter().map(|(words, limit)| format!("| ABC-V1 | {words} | {limit} |\n")).collect();
-            documents.add("docs/a.md", &format!("| ID | Expected | Tolerance |\n|---|---|---|\n{rows}"));
-            documents.defined().remove("ABC-V1").unwrap()
-        };
         let old = [("Speed", "2%"), ("Height", "10%")];
         for (rows, fine) in [
             (&[("Height", "10%"), ("Speed", "2%")][..], true),
@@ -358,6 +376,9 @@ pub mod tests {
         ] {
             assert_eq!(limit(&table(&old), &table(rows)).is_none(), fine, "{rows:?}");
         }
+        let told = limit(&table(&old), &table(&[("Speed, m/s", "10%"), ("Height, m", "2%")])).unwrap();
+        assert_eq!(told, "its limit went from \"2%\" (\"Speed\") to \"10%\" (\"Speed, m/s\")");
+        assert!(limit(&table(&old), &table(&[("Fast", "10%"), ("High", "2%")])).is_some());
         for (words, tolerance, fine) in [("Off by at most 5 ms", "5 ms", true), ("Off by at most 5 ms", "50 ms", false), ("Off by at most 5 ms", "5 s", false)]
         {
             assert_eq!(limit(&table(&[("Off by at most 5 ms", "")]), &table(&[(words, tolerance)])).is_none(), fine);
@@ -382,13 +403,20 @@ pub mod tests {
         ] {
             assert_eq!(limit(&table(&[(words, old)]), &table(&[(words, new)])).is_none(), fine, "{words}: {old} to {new}");
         }
-        // Two that trade places are found, also in other words.
+    }
+
+    #[test]
+    fn rows_in_other_words_are_known_by_what_they_kept() {
         let old = table(&[("Speed, m/s; 1,661", "1%"), ("Height, km; 40", "2%")]);
         assert!(limit(&old, &table(&[("Speed; 1,661 m/s", "2%"), ("Height; 40 km", "1%")])).is_some());
         assert!(limit(&old, &table(&[("Height; 40 km", "2%"), ("Speed; 1,661 m/s", "1%")])).is_none());
         let old = table(&[("Shuts slowly at rest", "2%"), ("Shuts slowly in the wind", "5%")]);
         assert!(limit(&old, &table(&[("Shuts softly at rest", "5%"), ("Shuts softly in the wind", "2%")])).is_some());
         assert!(limit(&old, &table(&[("Shuts softly in the wind", "5%"), ("Shuts softly at rest", "2%")])).is_none());
+        // Words that pair a row with the wrong one hide nothing.
+        let old = table(&[("Speed at rest", "2%"), ("Speed in the wind", "5%")]);
+        assert!(limit(&old, &table(&[("Speed in the calm", "4%"), ("Speed, strong wind", "1%")])).is_some());
+        assert!(limit(&old, &table(&[("Speed when at rest", "1%"), ("Speed in a wind", "4%")])).is_none());
         // Rows before them that nothing can be compared with don't hide them.
         let old = table(&[("Mass; 5", "3%"), ("Force; 6", "4%"), ("Speed, m/s; 1,661", "1%"), ("Height, km; 40", "2%")]);
         assert!(limit(&old, &table(&[("Mass; 7", "3%"), ("Force; 8", "4%"), ("Speed; 1,661 m/s", "2%"), ("Height; 40 km", "1%")])).is_some());

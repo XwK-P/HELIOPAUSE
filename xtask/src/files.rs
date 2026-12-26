@@ -43,6 +43,11 @@ pub fn read(path: &str) -> Result<String, String> {
     fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))
 }
 
+/// A file as Git keeps it, if it is there: of a link the path that it leads to, so that what stands there can't pass for it.
+pub fn own(path: &str) -> Option<String> {
+    fs::read_link(path).map(|to| to.to_string_lossy().into_owned()).or_else(|_| fs::read_to_string(path)).ok()
+}
+
 pub fn git(words: &[&str]) -> Result<String, String> {
     let out = Command::new("git").args(words).output().map_err(|e| format!("git: {e}"))?;
     if !out.status.success() {

@@ -77,11 +77,13 @@ struct Case {
     change: Change,
     /// Makes a second copy, in which the program is started without being told of the first.
     elsewhere: Option<Change>,
+    by_commit: bool,
 }
 
 /// Cases that start from copies of one honest repository.
 pub struct Cases {
     words: Vec<String>,
+    by_commit: bool,
     list: Vec<Case>,
 }
 
@@ -100,7 +102,7 @@ impl AddAssign for Tally {
 
 impl Cases {
     pub fn new(words: &[&str]) -> Cases {
-        let mut cases = Cases { words: Vec::new(), list: Vec::new() };
+        let mut cases = Cases { words: Vec::new(), by_commit: false, list: Vec::new() };
         cases.use_command(words);
         cases
     }
@@ -108,6 +110,12 @@ impl Cases {
     /// The command for the cases that follow.
     pub fn use_command(&mut self, words: &[&str]) {
         self.words = words.iter().map(ToString::to_string).collect();
+    }
+
+    /// In the cases that follow, the change is a commit that `main` doesn't have. The folder is back on `main`, and the
+    /// command gets the id of the commit.
+    pub fn by_commit(&mut self) {
+        self.by_commit = true;
     }
 
     /// A copy that must be refused, with a complaint that holds one of `names`.
@@ -142,7 +150,7 @@ impl Cases {
     }
 
     fn push(&mut self, name: &str, wants: Wants, change: Change) {
-        self.list.push(Case { name: name.into(), words: self.words.clone(), wants, change, elsewhere: None });
+        self.list.push(Case { name: name.into(), words: self.words.clone(), wants, change, elsewhere: None, by_commit: self.by_commit });
     }
 
     /// Runs them side by side, each on its own copy of `base`.
@@ -178,6 +186,7 @@ impl Case {
         let copy = base.copy();
         // A copy that could not be made as described proves nothing, so it counts against the program.
         let outcome = (self.change)(&copy).and_then(|()| match &self.elsewhere {
+            None if self.by_commit => xtask(&copy, &[&self.words[..], &[copy.leave_for_main()?]].concat()),
             None => xtask(&copy, &self.words),
             Some(change) => {
                 let elsewhere = base.copy();

@@ -36,6 +36,7 @@ pub fn add(cases: &mut Cases) {
     split(cases);
     several_rows(cases);
     rows_of_their_own(cases);
+    all_reworded(cases);
     new_tolerance(cases);
     new_unit(cases);
     other_columns(cases);
@@ -248,6 +249,38 @@ fn rows_of_their_own(cases: &mut Cases) {
     cases.honest("a check one of whose tolerances got smaller", move |f| change(f, "silent in the wind. | 5% |", "silent in the wind. | 4% |"));
     cases.honest("a check whose rows change places", move |f| change(f, &format!("{REST}{WIND}"), &format!("{WIND}{REST}")));
     cases.honest("a check whose rows get other words and keep their tolerances", move |f| change(f, GATE, KEPT));
+}
+
+/// Every row of a check gets other words at once. Then a smaller tolerance in one must not hide a larger one in another.
+fn all_reworded(cases: &mut Cases) {
+    type Row = (&'static str, &'static str);
+    let step = |f: &Folder, was: [Row; 2], now: [Row; 2]| {
+        let page = |rows: [Row; 2]| {
+            let lines: String = rows.iter().map(|(words, tolerance)| format!("| CLK-01 | {words} | {tolerance} |\n")).collect();
+            format!("# Clocks\n\n| Check | What must hold | Tolerance |\n|---|---|---|\n{lines}")
+        };
+        on_main(f, "docs/tech/15-clocks.md", &page(was))?;
+        f.write("docs/tech/15-clocks.md", &page(now))?;
+        write_register(f)
+    };
+    let short = [("Speed at rest", "2%"), ("Speed in the wind", "5%")];
+    for (name, was, now) in [
+        (
+            "long",
+            [("Drift of the clock in the pod by day", "2%"), ("Same, by night", "5%")],
+            [("Drift of the pod clock, by day", "4%"), ("Drift of the clock in the pod by night", "1%")],
+        ),
+        ("short", short, [("Speed in the calm", "4%"), ("Speed, strong wind", "1%")]),
+    ] {
+        cases.fault(&format!("two {name} rows in other words, the first with a larger tolerance"), &["CLK-01"], move |f| step(f, was, now));
+        cases.honest(&format!("two {name} rows in other words, the first with a larger tolerance, agreed to"), move |f| {
+            step(f, was, now)?;
+            agree(f, "CLK-01")
+        });
+    }
+    for (name, [rest, wind]) in [("the same tolerances", ["2%", "5%"]), ("smaller tolerances", ["1%", "4%"])] {
+        cases.honest(&format!("two rows in other words, with {name}"), move |f| step(f, short, [("Speed when at rest", rest), ("Speed in a wind", wind)]));
+    }
 }
 
 /// A table gains a column for tolerances. What stands there must have been in the words before, number and unit.
