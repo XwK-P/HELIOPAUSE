@@ -38,7 +38,8 @@ PAIRS = {
 }
 CHAMBER = ("T_K", "molar_mass_g_mol", "gamma_s", "cstar_m_s", "cp_frozen_J_kgK", "cp_equilibrium_J_kgK", "sound_speed_m_s", "viscosity_uPa_s")
 NOZZLE = ("cf_vacuum", "frozen_over_shifting_I", "ln_pe_over_pc", "mach_exit", "T_exit_over_T_chamber")
-
+# Gas at the exit: isentropic exponent, molar mass, then the mole fraction of every species that reaches 0.5% somewhere.
+EXHAUST, SPECIES = ("gamma_s_exit", "molar_mass_exit_g_mol"), ("H2O", "CO2", "CO", "H2", "N2", "O2", "OH", "H", "O", "NO", "CH4")
 
 PEROXIDE = ("T_K", "molar_mass_g_mol", "gamma_s", "cstar_m_s", "cp_J_kgK", "sound_speed_m_s", "viscosity_uPa_s", "steam_mass_share")
 # Heat given off when peroxide and water are mixed, cal per g of solution, against percent peroxide by mass: Rocketdyne's
@@ -104,18 +105,23 @@ class Pair:
 def table(key):
     p = Pair(key)
     ax = np.linspace(*p.mr, N[0]), np.exp(np.linspace(*np.log(PC), N[1])), np.exp(np.linspace(*np.log(EPS), N[2]))
-    ch, nz = np.zeros((N[0], N[1], 8)), np.zeros((*N, 5))
+    ch, nz, ex = np.zeros((N[0], N[1], 8)), np.zeros((*N, 5)), np.zeros((*N, 2 + len(SPECIES)))
     for i, mr in enumerate(ax[0]):
         for j, pc in enumerate(ax[1]):
             s = p.solve(mr, pc, ax[2])
             cs, iv = s.c_star[1], s.Isp_vacuum[2:]
             ch[i, j] = s.T[0], s.M[0], s.gamma_s[0], cs, s.cp_fr[0] * 1e3, s.cp_eq[0] * 1e3, s.sonic_velocity[0], s.viscosity[0] * 100
             nz[i, j] = np.stack([iv / cs, p.frozen(s, pc, ax[2]) / iv, np.log(s.P[2:] / s.P[0]), s.Mach[2:], s.T[2:] / s.T[0]]).T
-    return p, ax, ch, nz
+            x = [np.asarray(s.mole_fractions[k])[2:] if k in s.mole_fractions else np.zeros(N[2]) for k in SPECIES]
+            ex[i, j] = np.stack([s.gamma_s[2:], s.M[2:], *x]).T
+    if ex[..., 2:].sum(-1).min() < 0.997:
+        raise RuntimeError(f"{key}: a species is missing from the exhaust")
+    return p, ax, ch, nz, ex
 
 
 def write(key, path):
-    p, ax, ch, nz = table(key)
+    p, ax, ch, nz, ex = table(key)
+    keep = [k for k, s in enumerate(SPECIES) if ex[..., 2 + k].max() >= 0.005]
     f = lambda v: format(float(v), ".6g")
     with open(path, "w", encoding="utf-8", newline="\n") as o:
         o.write(f"# {p.title}. Combustion table of PRP-M1, made by make_combustion.py with NASA CEA {cea.__version__}.\n")
@@ -128,6 +134,9 @@ def write(key, path):
         o.write(f"[nozzle]\n{','.join(NOZZLE)}\n")
         for row in nz.reshape(-1, 5):
             o.write(",".join(map(f, row)) + "\n")
+        o.write(f"[exhaust]\n{','.join([*EXHAUST, *('x_' + SPECIES[k] for k in keep)])}\n")
+        for row in ex.reshape(-1, ex.shape[-1]):
+            o.write(",".join([f"{row[0]:.4f}", f"{row[1]:.4f}", *(f"{row[2 + k]:.4f}".replace("0.0000", "0") for k in keep)]) + "\n")
 
 
 def write_peroxide(path):

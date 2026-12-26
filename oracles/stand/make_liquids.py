@@ -41,15 +41,16 @@ def rp1():
     m = np.array([[z(293.15), z(293.15) ** 2], [z(664.0), z(664.0) ** 2]])
     c1, c2 = np.linalg.solve(m, np.log(np.array([63.9478, 1.861e6]) / ATM))
     pv = ATM * np.exp(c1 * z(t) + c2 * z(t) ** 2)
-    latent = 290.75e3 * ((664.0 - t) / (664.0 - 293.15)) ** 0.38                        # value at 293.15 K [4], Watson's rule
+    latent = 350e3 * ((664.0 - t) / (664.0 - 298.15)) ** 0.38                           # value at 298.15 K [11], Watson's rule
     cp = poly([(293.76, 2016), (334.15, 2151), (373.42, 2298), (434.65, 2531), (475.45, 2699), (535.32, 2965), (576.63, 3229), (633.84, 3565)], 3, t)      # [5]
     k = poly([(302.5, .1107), (353.8, .1017), (403.2, .0925), (450.6, .0844), (504.0, .0765), (547.5, .0716), (608.8, .0671)], 2, t)                       # [3]
     r = t / 273.15
     nu = 1e-6 * np.exp(2.55848 - 3.505197 / r - 3.41204 * np.log(r) + 2.15509 * r ** -3.145151)                                                            # [2]
     return "RP-1", t, (rho, pv, latent, cp, k, nu * rho), (
         "Density and viscosity measured from 270 to 470 K and from 293 to 373 K [2], conductivity from 303 to 648 K [3], heat capacity from 294 to 634 K [5].",
-        "Heat capacity is at 1 atm up to 373 K and at 100 bar above. Kerosene breaks down within minutes above 600 K.",
-        "Under pressure p in Pa, divide density by 1 - 0.07963578 ln((p + B)/(83000 + B)), with B = 1e6 (320.02684 - 285.51955 r + 66.06879 r^2) and r = T/273.15 [2].")
+        "Heat capacity is at 1 atm up to 373 K and at 100 bar above. Half the kerosene breaks down in 167 min at 648 K, 30 min at 698 K and 11 min at 773 K [3].",
+        "Under pressure p in Pa, divide density by 1 - 0.07963578 ln((p + B)/(p0 + B)), where p0 is the larger of vapor pressure and 101325. Up to 470 K, B = 1e6 (320.02684 - 285.51955 r + 66.06879 r^2) with r = T/273.15 [2].",
+        "Above 470 K, with d = T - 470, B = 1e6 (24.3523 - 0.2509 d + 0.000635 d^2), fitted to 27 densities of [3] from 504 to 609 K and 4 to 69 MPa within 0.8%.")
 
 
 def peroxide(w):
@@ -72,12 +73,12 @@ def peroxide(w):
     log_mu = {s: poly([(1e5 / (a + 273.15), np.log(b)) for a, b in v], 2, 1e5 / t) for s, v in chart.items()}
     mu = 1e-3 * np.exp(log_mu[70] + (log_mu[98] - log_mu[70]) * (w - 70) / 28)
     return f"Hydrogen peroxide, {w}% with {100 - w}% water by mass", t, (rho, pv, latent, cp, k, mu), (
-        "Density measured from 273 to 466 K, vapor pressure from 273 to 363 K, viscosity from 273 to 393 K, heat capacity nearly constant to 400 K [6].",
+        "Density measured from 273 to 466 K, vapor pressure from 273 to 363 K, viscosity from 273 to 358 K, heat capacity nearly constant to 400 K [6].",
         "It decomposes faster as it warms, and the handbook warns of runaway: these are the properties of the liquid while it lasts.")
 
 
 def ethanol75():
-    """75% ethanol with 25% water. Measured near room temperature [7, 8]; beyond, mixing rules on the pure liquids [1]."""
+    """75% ethanol with 25% water. Known near room temperature [7, 8]; beyond, mixing rules on the pure liquids [1]."""
     t = grid(260, 480, 10)
     fe, xe = 0.75, (0.75 / 46.068) / (0.75 / 46.068 + 0.25 / 18.0153)
     # the pure liquids at 50 bar, water held at 273.2 K below its freezing point
@@ -97,6 +98,8 @@ def ethanol75():
         else:                   # the measured ratio, held beyond the last measurement
             f = np.interp(t, q, ratio)
         out[o] = rules[o](pure(o, t)) * f
+    q, v = np.array(meas["V"][:3]).T                                                    # colder than 293 K, straight through the measurements in 1/T
+    out["V"] = np.where(t < 293.15, np.exp(np.polyval(np.polyfit(1e3 / q, np.log(v), 2), 1e3 / t)), out["V"])
     a12, a21 = 1.6798, 0.9227                                                                                                              # van Laar constants [9]
     xw = 1 - xe
     fade = 352.7 / t                                                                                                                       # their logarithms go as 1/T, as heats of mixing suggest [10]
@@ -114,7 +117,7 @@ def ethanol75():
     pv = np.array([xe * e * p_sat("Ethanol", a) + xw * w * cold(p_sat, a, True) for a, e, w in zip(map(float, t), ge, gw)])
     latent = np.array([fe * boil("Ethanol", a) + (1 - fe) * cold(boil, a, False) for a in map(float, t)])
     return "Ethanol, 75% with 25% water by mass", t, (out["D"], pv, latent, out["C"], out["L"], out["V"]), (
-        "Density, heat capacity and conductivity measured from 293 to 333 K [7] and viscosity from 273 to 333 K [8]. Beyond, mixing rules on the pure liquids at 50 bar.",
+        "Density measured from 293 to 333 K, heat capacity and conductivity from the correlation of [7] there, viscosity measured from 273 to 333 K [8]. Beyond, mixing rules on the pure liquids at 50 bar.",
         "Vapor pressure from the pure liquids [1] with van Laar's activity coefficients [9], within 3.2% of measurements from 309 to 424 K [10]. Latent heat is that of boiling the whole mixture away.")
 
 
