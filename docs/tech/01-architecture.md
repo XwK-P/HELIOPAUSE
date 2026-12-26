@@ -63,7 +63,7 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 | Campaign | `helio-command`, `helio-procedure`, `helio-belief`, `helio-world`, `helio-view`, `helio-seen`, `helio-sched`, `helio-core` | Foundations, physics, earlier campaign crates |
 | Outside the core | `helio-content-load` (reads text files), `helio-save` (the campaign file), `helio-tiles` (which terrain to load, in what order), `helio-driver` (runs the core) | The core, but `helio-tiles` never sees `helio-core` |
 | Shell | `helio-render`, `helio-audio`, `helio-ui` | Named crates only, see below |
-| Programs | `helio`, `helio-game` | Everything. They connect the parts and hold no rules |
+| Programs and tools | `helio`, `helio-game`, `helio-shot` (takes pictures of a scene without a window), `xtask` (our own checks) | Everything. They connect the parts and hold no rules |
 
 **A crate is created by the first change that needs it.** We built this whole graph as empty crates with the interface below: it compiles, has no cycles, and the core compiles without Rust's standard library.
 
@@ -85,7 +85,7 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 | `helio-render`, `helio-audio` | Foundations, both view crates, `helio-tiles`, and the pure functions of `sim-orbit` and `sim-atmosphere` for sunlight and air |
 | `helio-ui` (interface, consoles, maps) | Foundations, `helio-view`, `helio-command`, `helio-procedure`. **Never `helio-seen`**, so an instrument can't show the truth by mistake |
 
-**How the rules are enforced.** `cargo xtask deps` compares every manifest with a table in the repository, on every change. Foundation and physics crates also build for a target that has no standard library ([02](02-simulation-runtime.md), RUN-15), except `sim-surface`, whose geometry library may need it. A crate over the size limit in [07](07-testing-and-build.md) is split into `<crate>-<part>`; the parts of one crate may depend on each other.
+**How the rules are enforced.** `cargo xtask deps` compares every manifest with a table in the repository, `xtask/src/table.rs`, on every change. Foundation and physics crates also build for a target that has no standard library ([02](02-simulation-runtime.md), RUN-15), except `sim-surface`, whose geometry library may need it. A crate over the size limit in [07](07-testing-and-build.md) is split into `<crate>-<part>`; the parts of one crate may depend on each other.
 
 ## 4. The interface between core and shell
 
@@ -102,7 +102,7 @@ impl Runner {
     fn apply(&mut self, c: Stamped) -> Result<(), Malformed>;
     fn advance(&mut self, until: SimTime, data: &Arc<StaticData>, effort: Effort,
                exec: &dyn Executor) -> Progress;
-    fn publish(&self, data: &StaticData, before: Option<&Published>) -> Published;
+    fn publish(&self, data: &StaticData, open: &[VehicleId], before: Option<&Published>) -> Published;
     fn take_history(&mut self) -> HistoryBatch;     // to the campaign file
     fn supply(&mut self, job: RecordHash, result: Arc<JobTimeline>);
     fn supply_band(&mut self, band: BandHash, result: Arc<Band>); // the band a Commit names (04, section 3)
@@ -115,7 +115,7 @@ impl Runner {
 
 pub enum Progress {
     Reached(SimTime), Stopped(SimTime, EventId), RanOutOfEffort(SimTime),
-    NeedsData(SimTime, Vec<Need>),                  // a terrain tile, a flight job or a committed band
+    NeedsData(SimTime, Vec<Need>),                  // a terrain tile, flight job, committed band or table
     WrongData,                                      // the World expects other static data
 }
 pub struct Published { view: Arc<View>, seen: Arc<Seen> }
@@ -130,7 +130,7 @@ pub trait Executor { fn run(&self, count: usize, task: &(dyn Fn(usize) + Sync));
 - **`StaticData`** holds the ephemeris, terrain heights and content. It never changes: a new content pack makes a new `StaticData`, adopted by a logged command that puts its hash in the World ([06](06-content-and-assets.md)). `advance` returns `WrongData` if the two don't match. Its hash covers what the data is, not which tiles happen to be loaded. The tile cache inside can only be filled, from any thread.
 - **Missing data.** If the core needs a height that isn't in memory, `advance` returns `NeedsData` and the clock waits. It never uses a coarser height instead, because then the result would depend on disk speed. Where the installed release ships no heights for a body, its reference surface is the ground, so the clock never waits for a tile that doesn't exist.
 - **`rehearsal` and `what_if`** build a new World and never change an existing one. A rehearsal knows only what the agency believes. From a `KeptState`, which is the craft as the agency estimated it at a kept moment, it is the player's replay from the Last Good Moment, with the causes already revealed set to their true values. `what_if` serves the Why trace after a flight has ended. Its result may show only a time, an action and causes already revealed (foundations, section 7). If the cause lies long before the flight, the copy starts from the flight's starting gate with that one value reset.
-- **`View` and `Seen`.** The view holds predicted paths, instrument values and estimates with their uncertainty. `Seen` holds where things really are, their true trajectories up to the clock included, for drawing and sound. It covers only what is near the seat or Console named by the last logged `Attend`, or near Earth when none is taken. Near means a round trip of light under 0.3 s, about 45,000 km. There the outside view shows where things really are. Consoles, the orbit and Solar System views and any view of something farther away are instruments (game design 9.5): they draw from `View`, which holds the agency's estimate of every craft and Site it tracks, with its band and the time of the last signal. They are separate crates so the compiler keeps instruments honest. `publish` shares unchanged parts with the one before.
+- **`View` and `Seen`.** The view holds predicted paths, instrument values and estimates with their uncertainty. `Seen` holds where things really are, their true trajectories up to the clock included, for drawing and sound. It covers only what is near the seat or Console named by the last logged `Attend`, or near Earth when none is taken. Near means a round trip of light under 0.3 s, about 45,000 km. There the outside view shows where things really are. Consoles, the orbit and Solar System views and any view of something farther away are instruments (game design 9.5): they draw from `View`, which holds the agency's estimate of every craft and Site it tracks, with its band and the time of the last signal. While a job or a table computes a phase of an unattended flight, `View` holds only its plan, and `Seen` nothing of it, until the player opens it ([02](02-simulation-runtime.md), section 11). `open` names the flights that are open, and no hash includes it. They are separate crates so the compiler keeps instruments honest. `publish` shares unchanged parts with the one before.
 - **Truth** beyond what a camera could see, such as a hidden flaw, is in neither. Only debugging tools and the Record's failure analysis read it.
 
 An Unreal shell would use the same functions through a C interface, with the view passed as flat arrays.

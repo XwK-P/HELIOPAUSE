@@ -1,8 +1,8 @@
 # Testing, build and release
 
-HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone (our guess, not yet budgeted), a decision on how we may use their Mac, a spending limit ($500 a month now, $1,500 later), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented: for a single day during the first experiments (X-14), then regularly from the second gate.
+HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone (our guess, not yet budgeted), a decision on how we may use their Mac, a spending limit (one budget until The Stand, then a monthly one), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented: for a single day during the first experiments (X-14), then regularly from the second gate.
 
-Status: approved by Puyang, 2026-12-25
+Status: approved by Puyang, 2026-12-25. Changed on 2026-12-26, with the technical director's agreement, because separate GitHub identities turned out to be impossible (X-11): sections 1, 7 and 10, TST-01 and TST-11.
 
 ## 1. Checks come from outside the code
 
@@ -17,7 +17,15 @@ An **oracle** is whatever decides that a result is right.
 | Reviewer | The document, the change and a running build, not the author's reasons | Nothing |
 | Merge job (a program) | Everything | `baselines/`, `goldens/`, check states, `main` |
 
-Each role has its own GitHub identity, and GitHub refuses its pushes to [other paths](https://raw.githubusercontent.com/github/docs/main/data/reusables/repositories/push-rulesets-overview.md), so splitting work into two changes gains nothing. Changing a tolerance in `docs/simulation/` needs the technical director and a decision record. A number labeled Tuned names the case it was fitted to, which can't also be evidence for that model.
+We wanted a GitHub identity for each role, with GitHub refusing pushes to other paths. That failed (X-11): all our threads push as one user, and path rules need an organization on a paid plan. So three things replace it.
+
+- **A guard.** A required check reads only the list of changed files and refuses a change that touches a protected path and anything else. It runs from `main` (`pull_request_target`) and never checks out the branch, so a change can't edit its own guard. Protected: `conformance/`, `oracles/`, `packs/base/scenarios/`, `baselines/`, `goldens/`, `.github/` and the code of `verify`.
+- **One pair of hands.** Only the technical director merges a change to a protected path.
+- **A list.** A nightly job names every commit on `main` that touched one, for the report to Puyang.
+
+This stops mistakes and shortcuts, not deceit: one thread could still imitate another.
+
+Changing a tolerance in `docs/simulation/` needs the technical director and a decision record. A number labeled Tuned names the case it was fitted to, which can't also be evidence for that model.
 
 | System | Oracle | Accepted when |
 |---|---|---|
@@ -157,13 +165,15 @@ Frame time, stutter, Metal, driver faults and beauty need section 6. **Depends o
 
 **Puyang's Mac.** By default Puyang opens the nightly build, runs the benchmark with one button and sends back the result. Registering the Mac as a build machine is optional and off. Untrusted code can take over such machines ([GitHub](https://raw.githubusercontent.com/github/docs/main/content/actions/reference/security/secure-use.md)), so it would need a separate account without administrator rights or personal files, merged code only, no signing keys, and an off switch.
 
-**Signing.** macOS blocks downloaded apps that Apple has not scanned, or notarized, [until the user overrides it](https://support.apple.com/en-us/102445). So nightly builds are notarized and signed with their own certificate ([Apple allows five](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/)), usable only by the job on `main`. The release certificate works only from a release tag.
+**Signing.** macOS blocks downloaded apps that Apple has not scanned, or notarized, [until the user overrides it](https://support.apple.com/en-us/102445). So nightly builds are notarized and signed with their own certificate ([Apple allows five](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/)), usable only by the job on `main`. The release certificate stays with Puyang and never goes on GitHub, because all our threads work through Puyang's account and could create a release tag themselves.
 
 **People.** At each milestone Puyang plays a fixed list of moments and newcomers test the teaching. A session is never waived. Nobody has yet been asked to find those newcomers, which the game design calls its largest gap (13.2).
 
 ## 7. Build servers and cost
 
-**Decision.** GitHub Actions, private repository, Team plan, the cheapest with 4-core and graphics machines and path rules. **Rejected.** GitHub's merge queue, which on private repositories needs the Enterprise plan.
+**Decision.** GitHub Actions, private repository, on Puyang's personal account with the Pro plan (about $4 a month), which can make checks required before a merge. **Rejected.** The Team plan now: it needs an organization, its path rules give nothing while we are one user, and its 4-core and graphics machines aren't needed until The Seat. We price it then, against a rented graphics machine that we connect ourselves. Also GitHub's merge queue, which on private repositories needs the Enterprise plan.
+
+**Smaller machines.** Pro has only 2-core machines, with 8 GB of memory and 14 GB of disk. They cost half as much a minute as the 4-core ones below, so the totals barely change. To keep merges quick, the rungs are split over machines that run side by side and share the prebuilt libraries. Whether a Bevy build fits on one is the first thing `ground/merge-job` tries ([production plan](../production/work-packages.md)).
 
 **Our merge job** handles one batch at a time:
 
@@ -197,7 +207,7 @@ Prices are GitHub's on 2026-12-25. Minutes are our estimates, builds included. A
 
 The weekly campaign is the reference playthrough of section 10 once that exists. In 300 minutes on four cores we expect about 1,200 powered flights at our goal cost per vehicle ([02](02-simulation-runtime.md), section 15), or a century of 100 coasting craft in about 200 minutes, so the playthrough must keep a modest fleet.
 
-The real figure could be half or double, and excludes the AI models' own cost. We propose a limit of $500 a month now and $1,500 from Orbit and return. The Seat and The Handover fall between the two columns. With 300 changes, Windows in merges and the full nightly run they could cost up to about $515, so we ask Puyang again before The Seat. Rented gaming PCs, and graphics machines for X-01, are not in this table. Reaching it stops merges, so a warning comes at 75%.
+The real figure could be half or double, and excludes the AI models' own cost. The limit until The Stand is judged is in the [production plan](../production/production-plan.md#9-money). From Orbit and return we propose $1,500 a month. The Seat and The Handover fall between the two columns. With 300 changes, Windows in merges and the full nightly run they could cost up to about $515, so we ask Puyang again before The Seat. Rented gaming PCs, and graphics machines for X-01, are not in this table. Reaching it stops merges, so a warning comes at 75%.
 
 ## 8. Repository, storage and build times
 
@@ -235,7 +245,7 @@ xtask/         "verify", "verify --fast" and "fetch"
 ## 10. Releases
 
 - **One main line.** Changes live at most two days. One that fails nightly is removed first and studied after.
-- **Who ships.** Only Puyang's account can create a release tag, after rungs 8 to 10 pass and the release's scenario list completes headlessly. The test author writes its Procedures, judged by published flight figures. For the first slice the list is the three gates and the 120 AU probe; from the first public build it is the whole game, static fire to the heliopause crossing, through the commands a player uses ([game design](../design/game-design-document.md) 10.1).
+- **Who ships.** Puyang signs a release, after rungs 8 to 10 pass and the release's scenario list completes headlessly. The test author writes its Procedures, judged by published flight figures. For the first slice the list is the three gates and the 120 AU probe; from the first public build it is the whole game, static fire to the heliopause crossing, through the commands a player uses ([game design](../design/game-design-document.md) 10.1).
 - **Reference bookmarks.** That playthrough also writes the starting points for later eras that each release ships (game design 6.9), about 55 MB each. It is made again for every release, so a shipped bookmark never needs converting. A physics change that breaks its Procedures must repair them.
 - **From the first public build.** Release branches take fixes only. Steam's `nightly` and `candidate` branches need passwords; `previous` keeps the last release.
 - **After release.** Crash reports (04) join the corpus with their fix. If campaigns are lost, our target is the previous build back in 24 hours and a fix in 3 days. Usage data is opt-in and holds no names, account ids, paths or typed text.
@@ -244,7 +254,7 @@ xtask/         "verify", "verify --fast" and "fetch"
 
 | Id | Check |
 |---|---|
-| TST-01 | A push to a path its identity may not write is refused, even if it touches nothing else. So is a change approved by the identity that wrote it. |
+| TST-01 | A change that touches a protected path and any other path can't be merged, and neither can a change that edits the guard on its own branch. The nightly list names every commit on `main` that touched a protected path. |
 | TST-02 | Every check id in the documents is in the register. An unknown id, or a limit written inside a conformance test, fails the build. |
 | TST-03 | Every row of section 3 gives the same hashes and `helio-math` bits. |
 | TST-04 | An unlabeled change that alters a baseline is refused. Changing core source, the lock file or the compiler changes the core version; changing only `packs/base` doesn't. |
@@ -254,7 +264,7 @@ xtask/         "verify", "verify --fast" and "fetch"
 | TST-08 | Drawing the view list twice with the same machine image and instruction level gives identical pixels. |
 | TST-09 | Blacking out 4 × 4 lit pixels of a craft exceeds the image limit; redrawing the unchanged scene doesn't. |
 | TST-10 | A case that a number was tuned to, listed as evidence for that model, fails the build. |
-| TST-11 | With libraries ready, on the 4-core Linux machine, `verify --fast` takes at most 2 minutes, and 95 of the last 100 batches that passed first time took under 30 minutes. |
+| TST-11 | With libraries ready, `verify --fast` takes at most 2 minutes on a thread's own 4-core cloud machine, and 95 of the last 100 batches that passed first time took under 30 minutes on GitHub's 2-core machines. |
 | TST-12 | A library with a disallowed license, a known vulnerability or no decision record fails the build. |
 | TST-13 | No job from an unmerged change can run on a machine we registered ourselves. |
 | TST-14 | A failing "passing" id blocks a merge, a failing "target" doesn't, and a target that passes becomes "passing". |
@@ -268,11 +278,10 @@ xtask/         "verify", "verify --fast" and "fetch"
 
 | Question | Who decides |
 |---|---|
-| Are the Team plan, the spending limits, the Apple membership and a bought or rented Windows PC acceptable? | Puyang |
+| Are the Pro plan, the spending limits, the Apple membership and a bought or rented Windows PC acceptable? | Puyang |
 | May Puyang's Mac be used, and in which of the two ways? | Puyang |
 | Do hashes match on real Apple silicon and Windows? | [First experiments](09-risks-and-first-experiments.md) |
 | Are pinned pictures identical on two processor models, and how long does a real view take? | First experiments |
-| Can our cloud machines push under one identity per role? If not, the technical director approves protected paths. | Technical director, first week |
 | Does the data collection meet privacy law where we sell? | Puyang, with a lawyer |
 
 ## Sources

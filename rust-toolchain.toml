@@ -1,0 +1,5 @@
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+# The browser version, and a machine without a standard library to hold the core to (docs/tech/02, RUN-15).
+targets = ["wasm32-unknown-unknown", "x86_64-unknown-none"]
