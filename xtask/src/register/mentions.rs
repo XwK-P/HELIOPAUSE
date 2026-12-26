@@ -15,7 +15,10 @@ pub fn problems(index: &Index) -> Result<Vec<String>, String> {
     let unknown = |id: &str| areas.contains(ids::area(id)) && !index.keys().any(|known| ids::means(id, known));
     let mut found = Vec::new();
     for path in PLACES.iter().map(|top| files::below(top)).collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?.concat() {
-        if path == HISTORY || !matches!(files::extension(&path), "md" | "rs" | "wgsl" | "toml" | "py") {
+        let kind = files::extension(&path);
+        // The design scripts beside the documents number their own steps.
+        let script = path.starts_with("docs/") && kind == "py";
+        if path == HISTORY || script || !matches!(kind, "md" | "rs" | "wgsl" | "toml" | "py") {
             continue;
         }
         let text = files::read(&path)?;

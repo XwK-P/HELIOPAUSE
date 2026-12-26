@@ -90,7 +90,7 @@ Until the merge job runs, a change that only settles states goes in by itself, a
 `cargo xtask register` compares this folder with the documents, and with the commit of `main` that the change grew from. It fails when:
 
 - a document defines an id that is not here, or its words or limit changed there and not here. `cargo xtask register --write` brings the two together, in the same change
-- a row names an id that nobody defines, or code or a document names one of a known subject, such as `ORB-V`. Only the list of loosened checks may name one that is gone
+- a row names an id that nobody defines, or code or a document names one of a known subject, such as `ORB-V`. Only the list of loosened checks may name one that is gone, and the design scripts under `docs/`, which number their own steps, are not searched
 - a row or an id disappears; a row's expected value, unit or venue changes, its limit gets looser, its state goes backward, the error of a miss grows, or `tuned_for` loses a model; or the tolerance in a table reads differently in more than smaller numbers. In all these cases it passes when [the list of loosened checks](../../docs/decisions/checks.md) has a new line that names the check
 
 ## The full form of a validation table
