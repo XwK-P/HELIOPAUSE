@@ -14,32 +14,43 @@ const SOOT: [f64; 2] = [5e-5, 1e-3];
 impl Engine {
     /// Thrust of the main nozzle and the turbine exhaust, N.
     pub fn thrust(&self, s: &EngineState, outside: f64) -> f64 {
-        self.main_thrust(s, outside) + G0 * s.flows.exhaust * self.exhaust_impulse
+        self.main_thrust(s.pressure(), s.mixture, outside) + G0 * s.flows.exhaust * self.exhaust_impulse
     }
 
-    fn main_thrust(&self, s: &EngineState, outside: f64) -> f64 {
-        let jet = self.jets.jet(s.mixture, s.pressure(), outside);
-        let vacuum = s.pressure() * DISCHARGE * self.throat_area * jet.gas.thrust_coefficient;
+    fn main_thrust(&self, pressure: f64, mixture: f64, outside: f64) -> f64 {
+        let jet = self.jets.jet(mixture, pressure, outside);
+        let vacuum = pressure * DISCHARGE * self.throat_area * jet.gas.thrust_coefficient;
         max(0.0, vacuum - outside * self.throat_area * jet.area_ratio)
     }
 
     pub fn plume(&self, s: &EngineState, outside: f64) -> Plume {
-        let jet = self.jets.jet(s.mixture, s.pressure(), outside);
-        let share = self.chamber_share(s, outside);
+        self.exhaust(s.pressure(), s.mixture, s.flows.nozzle, outside)
+    }
+
+    /// The exhaust in steady running at the rated chamber pressure and mixture ratio.
+    pub fn rated_plume(&self, outside: f64) -> Plume {
+        let (pressure, mixture) = (self.rated.chamber_pressure, self.design.mixture_ratio);
+        let flow = pressure * DISCHARGE * self.throat_area / self.jets.cstar(mixture, pressure);
+        self.exhaust(pressure, mixture, flow, outside)
+    }
+
+    fn exhaust(&self, pressure: f64, mixture: f64, flow: f64, outside: f64) -> Plume {
+        let jet = self.jets.jet(mixture, pressure, outside);
+        let share = self.share_of_rated(pressure, outside);
         Plume {
             propellant: PropellantClass::LoxAlcohol,
             exit_radius: self.exit_radius,
             separation_radius: self.exit_radius * sqrt(jet.area_ratio / self.design.area_ratio),
             exit_angle: self.design.exit_angle,
-            exit_pressure: s.pressure() * jet.gas.pressure_ratio,
+            exit_pressure: pressure * jet.gas.pressure_ratio,
             exit_temperature: jet.gas.temperature,
             exit_mach: jet.gas.mach,
             exit_velocity: jet.gas.velocity(),
             gamma: jet.gas.gamma,
             gas_constant: jet.gas.gas_constant,
-            mass_flow: s.flows.nozzle,
-            thrust: self.main_thrust(s, outside),
-            mixture_ratio: s.mixture,
+            mass_flow: flow,
+            thrust: self.main_thrust(pressure, mixture, outside),
+            mixture_ratio: mixture,
             soot_fraction: helio_math::lerp(SOOT[1], SOOT[0], helio_math::min(1.0, 3.0 * share)),
             ambient_pressure: outside,
         }

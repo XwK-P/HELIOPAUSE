@@ -15,6 +15,7 @@ use alloc::sync::Arc;
 pub use helio_command::{self as command, Command, Malformed, SourceId, StandId, Stamped};
 pub use helio_seen::{self as seen, Seen};
 pub use helio_time::SimTime;
+use helio_packets::Plume;
 use helio_time::GRID_TICKS;
 pub use helio_view::{self as view, View};
 pub use helio_world::World;
@@ -78,6 +79,12 @@ impl Runner {
             view: Arc::new(publish::view(&self.world, &self.engine)),
             seen: Arc::new(publish::seen(&self.world, &self.engine)),
         }
+    }
+
+    /// The exhaust of this stand's engine in steady running at rated chamber pressure, in the site's air.
+    /// It never changes while the Runner lives, so a program can prepare from it once.
+    pub fn rated_exhaust(&self) -> Plume {
+        self.engine.rated_plume(self.world.site.pressure)
     }
 
     /// An exact copy.

@@ -18,8 +18,8 @@ const VALVE_TRAVEL: f64 = 0.4;
 /// The oxygen valve follows the alcohol valve by this much, s (unconfirmed).
 const OXYGEN_LAG: f64 = 0.10;
 /// The turbine starts once the first flame has been seen for this long, s. An interlock, so that the
-/// pumps never push propellant into a dark chamber.
-const FLAME_PROVEN: f64 = 0.05;
+/// pumps never push propellant into a dark chamber (ours: period engines had such a check).
+const FLAME_PROVEN: f64 = 0.20;
 /// After the starting charge fires: when the turbine valve begins to open, and how long it takes, s (PRP-M7).
 const TURBINE_VALVE: [f64; 2] = [0.3, 0.5];
 /// Length of the starting charge, s (PRP-M7).
@@ -204,7 +204,11 @@ impl EngineState {
 impl Engine {
     /// Chamber pressure over rated, measured from outside pressure, so an engine at rest shows 0.
     pub fn chamber_share(&self, s: &EngineState, outside: f64) -> f64 {
-        max(0.0, (s.fluid.pressure - outside) / (self.rated.chamber_pressure - outside))
+        self.share_of_rated(s.fluid.pressure, outside)
+    }
+
+    pub(crate) fn share_of_rated(&self, pressure: f64, outside: f64) -> f64 {
+        max(0.0, (pressure - outside) / (self.rated.chamber_pressure - outside))
     }
 
     /// One 10 ms step.
