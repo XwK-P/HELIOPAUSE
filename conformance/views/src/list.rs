@@ -5,11 +5,11 @@ use serde::Deserialize;
 
 use crate::firing::Firing;
 use crate::picture::Picture;
-use crate::studio::{Studio, camera};
+use crate::studio::{LONGEST_STEP, Studio, camera};
 
 pub const SIZE: [u32; 2] = [640, 360];
-/// Steps of the scene's time for steam, s.
-const STEP: f64 = 0.1;
+/// Seconds that the scene gets before the first view.
+const LEAD: f64 = 2.0;
 /// Pictures drawn of one moment. Each averages the ones before it, and the last is kept.
 const PICTURES: u32 = 8;
 
@@ -54,7 +54,7 @@ pub fn views() -> Vec<View> {
 }
 
 fn steps(time: f64) -> i64 {
-    (time / STEP).round() as i64 // not a limit: the times in the list are whole steps
+    (time / LONGEST_STEP).round() as i64 // not a limit: the times in the list are whole steps
 }
 
 /// Draws all of them in one simulated test of the engine, and hands each over with the seconds that its pictures took. In the
@@ -65,11 +65,10 @@ pub fn draw(studio: &Studio, mut each: impl FnMut(&View, Picture, &[f64])) {
     let mut stage = studio.night_stand(SIZE, None);
     let mut last = None;
     for view in &list.view {
-        // The scene gets two seconds before the first view.
-        let done = last.unwrap_or_else(|| steps(view.time) - 20);
+        let done = last.unwrap_or_else(|| steps(view.time - LEAD));
         for step in done..steps(view.time) {
-            firing.go_to((step + 1) as f64 * STEP);
-            stage.advance(&firing.seen(), STEP);
+            firing.go_to((step + 1) as f64 * LONGEST_STEP);
+            stage.advance(&firing.seen(), LONGEST_STEP);
         }
         last = Some(steps(view.time));
         stage.renderer.exposure = view.exposure.map_or(Exposure::Settled(0.0), Exposure::Fixed);

@@ -13,6 +13,9 @@ use crate::picture::Picture;
 /// encode it with `rsqrtps`, a quick guess at 1/√x that may differ from one processor to the next.
 const PLAIN: TextureFormat = TextureFormat::Rgba16Float;
 
+/// The renderer moves steam by no more than this at a time, s, and drops the rest without a word.
+pub const LONGEST_STEP: f64 = 0.05;
+
 pub struct Studio {
     pub gpu: Gpu,
     /// The driver and its version.
@@ -54,6 +57,10 @@ pub struct Stage {
 impl Stage {
     /// Moves steam and exposure on by `dt` seconds, to the moment that `seen` shows.
     pub fn advance(&mut self, seen: &Seen, dt: f64) {
+        // not a limit: a check that asks for more would see steam that falls behind the engine
+        if dt > LONGEST_STEP {
+            panic!("the renderer can't move steam by {dt} s in one step");
+        }
         self.renderer.advance(seen, dt as f32);
     }
 
