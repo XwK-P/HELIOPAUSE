@@ -10,23 +10,25 @@ pub mod gpu;
 pub mod passes;
 pub mod scene;
 mod shaders;
+mod trace;
+mod view;
 
-use glam::{Vec2, Vec3};
+use glam::{Mat4, Vec2, Vec3};
+use helio_packets::Plume;
 use helio_seen::Seen;
 use helio_shape::{EngineShape, StandLayout};
 use wgpu::*;
 
 pub use frame::Camera;
 use frame::{FrameUniform, halton, projection};
-use gpu::{Bind, Gpu, HDR};
-use passes::gbuffer::{GbufferImages, GbufferPass};
-use passes::lighting::LightingPass;
-use passes::output::OutputPass;
-use passes::shadows::Shadows;
-use passes::steam::{Steam, SteamQuality};
-use passes::steam_light::SteamLight;
-use passes::steam_march::{SteamImages, SteamMarch};
+use gpu::{Bind, Gpu};
+use passes::meter::Adaptation;
+use passes::steam::SteamQuality;
 use scene::{Scene, v3};
+use view::{Passes, View};
+
+/// Light the clear desert air scatters out of a beam, 1/m. One can see 30 km.
+const HAZE: f32 = 1.3e-4;
 
 /// Settings that trade picture quality for speed. They never change what happens.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -41,129 +43,124 @@ impl Quality {
     pub const CHECK: Quality = Quality { shadow_resolution: 256, steam: SteamQuality::CHECK };
 }
 
-/// Images whose size follows the window.
-struct Sized {
-    size: [u32; 2],
-    images: GbufferImages,
-    lit: TextureView,
-    lighting: BindGroup,
-    steam: SteamImages,
-    output: BindGroup,
+/// What stands on the site and never changes.
+#[derive(Clone, Copy, Debug)]
+pub struct Site {
+    pub layout: StandLayout,
+    pub engine: EngineShape,
+    /// The engine's exhaust at rated chamber pressure.
+    pub rated: Plume,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Exposure {
+    /// Adapts as an eye does, then shifts by this many stops.
+    Eye(f32),
+    /// Set by hand like a photograph: display white over candela per square meter.
+    Fixed(f32),
 }
 
 pub struct Renderer {
+    pub exposure: Exposure,
     gpu: Gpu,
     scene: Scene,
     frame: FrameUniform,
     frame_buffer: Buffer,
     frame_group: BindGroup,
-    shadows: Shadows,
-    gbuffer: GbufferPass,
-    lighting: LightingPass,
-    output: OutputPass,
-    steam: Steam,
-    steam_light: SteamLight,
-    steam_march: SteamMarch,
-    sized: Sized,
+    mirror_buffer: Buffer,
+    mirror_group: BindGroup,
+    passes: Passes,
+    view: View,
+    eye: Adaptation,
 }
 
 impl Renderer {
     /// Creates every pipeline and everything that depends only on the scene.
-    pub fn new(gpu: Gpu, size: [u32; 2], output_format: TextureFormat, layout: StandLayout, engine: EngineShape, quality: Quality) -> Renderer {
-        let scene = Scene::new(&gpu, layout, engine);
+    /// `size` is the size drawn at; the target may be larger or smaller.
+    pub fn new(gpu: Gpu, size: [u32; 2], output_format: TextureFormat, site: Site, quality: Quality) -> Renderer {
+        let scene = Scene::new(&gpu, site.layout, site.engine);
         let frame = FrameUniform::default();
         let frame_buffer = gpu.uniform("frame", &frame);
-        let (frame_layout, frame_group) = frame_binding(&gpu, &frame_buffer);
-
-        let mut encoder = gpu.device.create_command_encoder(&CommandEncoderDescriptor { label: Some("load") });
-        let shadows = Shadows::new(&gpu, &mut encoder, &scene, quality.shadow_resolution);
-        gpu.queue.submit([encoder.finish()]);
-
-        let images = GbufferImages::new(&gpu, size);
-        let lit = gpu.target("lit", size, HDR);
-        let gbuffer = GbufferPass::new(&gpu, &frame_layout);
-        let steam = Steam::new(&gpu, &scene.layout, &scene.engine, quality.steam);
-        let steam_light = SteamLight::new(&gpu, &frame_layout, &shadows, &steam);
-        let steam_march = SteamMarch::new(&gpu, &frame_layout, &images, &shadows, &steam, &steam_light);
-        let lighting = LightingPass::new(&gpu, &frame_layout, &images, &shadows, &steam_light.read_layout);
-        let output = OutputPass::new(&gpu, &frame_layout, &lit, output_format);
-        let sized = Sized {
-            size,
-            lighting: lighting.group(&gpu, &images, &shadows),
-            steam: steam_march.images(&gpu, size, &images, &shadows, &steam, &steam_light),
-            output: output.group(&gpu, &lit),
-            images,
-            lit,
-        };
-        Renderer { gpu, scene, frame, frame_buffer, frame_group, shadows, gbuffer, lighting, output, steam, steam_light, steam_march, sized }
+        let mirror_buffer = gpu.uniform("mirrored frame", &frame);
+        let shared = Shared::new(&gpu);
+        let (frame_layout, frame_group) = shared.bind(&gpu, &frame_buffer);
+        let (_, mirror_group) = shared.bind(&gpu, &mirror_buffer);
+        let passes = Passes::new(&gpu, &frame_layout, &scene, &site, quality, output_format);
+        let view = View::new(&gpu, &passes, size);
+        Renderer { exposure: Exposure::Eye(0.0), gpu, scene, frame, frame_buffer, frame_group, mirror_buffer, mirror_group, passes, view, eye: Adaptation::default() }
     }
 
     pub fn resize(&mut self, size: [u32; 2]) {
-        if size == self.sized.size {
-            return;
+        if size != self.view.size {
+            self.view = View::new(&self.gpu, &self.passes, size);
+            self.frame.prev_exposure = 0.0;
         }
-        let images = GbufferImages::new(&self.gpu, size);
-        let lit = self.gpu.target("lit", size, HDR);
-        self.sized = Sized {
-            size,
-            lighting: self.lighting.group(&self.gpu, &images, &self.shadows),
-            steam: self.steam_march.images(&self.gpu, size, &images, &self.shadows, &self.steam, &self.steam_light),
-            output: self.output.group(&self.gpu, &lit),
-            images,
-            lit,
-        };
     }
 
     /// Moves everything that drifts (steam, exposure) forward by `dt` seconds to the moment `seen` shows.
+    /// The commands recorded by the last `draw` must have been submitted.
     pub fn advance(&mut self, seen: &Seen, dt: f32) {
-        self.steam.advance(&self.gpu, seen, dt);
+        self.passes.meter.collect();
+        self.passes.steam.advance(&self.gpu, seen, dt);
         let f = &mut self.frame;
         f.time = seen.time.seconds() as f32;
         f.dt = dt;
         let engine = seen.engines.first().copied().unwrap_or_default();
         f.engine_level = engine.chamber as f32;
         f.igniter = engine.igniter as f32;
-        // Until the plume model lands: 30,000 candela in the free jet, five times that in the bucket and beyond.
-        let total = 1.8e5 * engine.chamber.max(0.0).powf(1.2) as f32;
-        let tint = Vec3::new(1.0, 0.55, 0.22) / 0.62;
+        f.lazy = engine.lazy_flow as f32;
+        f.wind = Vec3::new(seen.air.wind[0] as f32, 0.0, seen.air.wind[1] as f32);
+        self.light_up(seen);
+        self.expose(dt);
+        let f = &self.frame;
+        self.passes.bounce.update(&self.gpu, &f.emitters, &f.lamps, &self.scene, f.exposure);
+    }
+
+    fn light_up(&mut self, seen: &Seen) {
+        let layout = &self.scene.layout;
+        let f = &mut self.frame;
+        f.nozzle = v3(layout.nozzle_exit);
+        f.nozzle_radius = self.scene.engine.exit_radius as f32;
+        f.impact = v3(layout.impact);
+        f.bucket_exit = v3(layout.bucket_exit);
         f.emitters = self.scene.emitters;
-        for (i, e) in f.emitters.iter_mut().enumerate() {
-            let share = if i < 8 { 1.0 / 48.0 } else if i < 10 { 0.10 } else { 0.18 - 0.0253 * (i - 10) as f32 };
-            e.intensity = tint * total * share;
-        }
+        f.emitter_count = if f.engine_level > 0.0 { f.emitters.len() as u32 } else { 0 };
+        let mut emitters = f.emitters;
+        self.passes.plume.light(f, f.engine_level, &mut emitters);
+        f.emitters = emitters;
         for (slot, lamp) in f.lamps.iter_mut().zip(&self.scene.lamps) {
             *slot = *lamp;
             slot.intensity *= seen.stand.floodlights as f32;
         }
         f.lamp_count = self.scene.lamps.len() as u32;
-        f.emitter_count = if total > 0.0 { 16 } else { 0 };
-        let lux = total / 45.0 + 60.0 * seen.stand.floodlights as f32 + 0.3;
-        let target = 1.0 / (lux * 0.12);
-        let settle = if f.exposure <= 0.0 { 1.0 } else if target < f.exposure { 1.0 - (-dt / 0.25).exp() } else { 1.0 - (-dt / 1.2).exp() };
-        f.prev_exposure = f.exposure;
-        f.exposure += (target - f.exposure) * settle;
+        f.sky_light = Vec3::new(0.8, 0.9, 1.0) * 0.002;
+    }
+
+    fn expose(&mut self, dt: f32) {
+        self.frame.prev_exposure = self.frame.exposure;
+        self.frame.exposure = match self.exposure {
+            Exposure::Fixed(e) => e,
+            Exposure::Eye(bias) => match self.passes.meter.target() {
+                Some(goal) => self.eye.follow(goal, dt) * bias.exp2(),
+                // Nothing measured yet: a guess from the lamps' own light.
+                None => self.frame.exposure.max(0.05),
+            },
+        };
     }
 
     /// Records one picture into `target`.
     pub fn draw(&mut self, encoder: &mut CommandEncoder, camera: &Camera, target: &TextureView) {
-        self.update_frame(camera);
-        let f = &self.frame_group;
-        self.gbuffer.run(encoder, f, &self.scene, &self.sized.images);
-        self.steam_light.run(&self.gpu, encoder, f, &mut self.steam, &self.frame);
-        self.steam_march.run(encoder, f, &self.sized.steam, &self.steam_light);
-        self.lighting.run(encoder, f, &self.sized.lighting, &self.steam_light.read, &self.sized.lit);
-        self.steam_march.composite_back(encoder, f, &self.sized.steam, &self.sized.lit);
-        // The burning jet goes here.
-        self.steam_march.composite_front(encoder, f, &self.sized.steam, &self.sized.lit);
-        self.output.run(encoder, f, &self.sized.output, target);
+        self.aim(camera);
+        self.view.draw(encoder, &self.gpu, &mut self.passes, [&self.frame_group, &self.mirror_group], &self.scene, &self.frame, target);
     }
 
-    fn update_frame(&mut self, camera: &Camera) {
+    fn aim(&mut self, camera: &Camera) {
         let f = &mut self.frame;
-        let size = Vec2::new(self.sized.size[0] as f32, self.sized.size[1] as f32);
+        let size = Vec2::new(self.view.size[0] as f32, self.view.size[1] as f32);
         let eye = camera.position.as_vec3();
-        let view = glam::Mat4::look_at_rh(eye, camera.target.as_vec3(), Vec3::Y);
+        let view = Mat4::look_at_rh(eye, camera.target.as_vec3(), Vec3::Y);
         let aspect = size.x / size.y;
+        f.index += 1;
         f.jitter = halton(f.index % 16) * 2.0 / size;
         f.prev_view_proj = f.view_proj_steady;
         f.view_proj_steady = projection(camera.fov, aspect, Vec2::ZERO) * view;
@@ -171,34 +168,62 @@ impl Renderer {
         f.inv_view_proj = f.view_proj.inverse();
         f.camera = eye;
         f.size = size;
-        f.index += 1;
-        f.moon_direction = Vec3::new(-0.45, 0.55, -0.7).normalize();
-        f.moon_light = Vec3::new(0.75, 0.85, 1.0) * 0.12;
-        f.sky_light = Vec3::new(0.7, 0.85, 1.2) * 0.02;
-        f.nozzle = v3(self.scene.layout.nozzle_exit);
-        f.nozzle_radius = self.scene.engine.exit_radius as f32;
-        f.impact = v3(self.scene.layout.impact);
-        f.haze = 4.0e-4;
-        let exposed = FrameUniform { exposure: f.exposure * camera.exposure_bias.exp2(), ..*f };
-        self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(&exposed));
+        f.pixel_angle = camera.fov / size.y;
+        f.haze = HAZE;
+        self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(f));
+        self.gpu.queue.write_buffer(&self.mirror_buffer, 0, bytemuck::bytes_of(&mirrored(f)));
     }
 }
 
-/// Group 0 of every pass: the frame, three samplers and the noise tile.
-fn frame_binding(gpu: &Gpu, buffer: &Buffer) -> (BindGroupLayout, BindGroup) {
-    let sampler = |filter, address| gpu.device.create_sampler(&SamplerDescriptor {
-        mag_filter: filter, min_filter: filter,
-        address_mode_u: address, address_mode_v: address, address_mode_w: address, ..Default::default()
-    });
-    let clamp = sampler(FilterMode::Linear, AddressMode::ClampToEdge);
-    let repeat = sampler(FilterMode::Linear, AddressMode::Repeat);
-    let nearest = sampler(FilterMode::Nearest, AddressMode::ClampToEdge);
-    let n = blue_noise::SIZE as u32;
-    let noise = gpu.texture("blue noise", [n, n, 1], TextureDimension::D2, TextureFormat::Rgba8Unorm, TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST, 1);
-    gpu.upload(&noise, 0, &blue_noise::rgba8(), n * 4);
-    let noise = noise.create_view(&Default::default());
-    let binds = [Bind::Uniform(buffer), Bind::Sampler(&clamp), Bind::Sampler(&repeat), Bind::Sampler(&nearest), Bind::Tex(&noise, TextureViewDimension::D2)];
-    let layout = gpu.layout("frame", ShaderStages::VERTEX_FRAGMENT | ShaderStages::COMPUTE, &binds);
-    let group = gpu.bind("frame", &layout, &binds);
-    (layout, group)
+/// The same frame as seen from below the ground, at half size.
+fn mirrored(f: &FrameUniform) -> FrameUniform {
+    let flip = Mat4::from_scale(Vec3::new(1.0, -1.0, 1.0));
+    let view_proj = f.view_proj * flip;
+    FrameUniform {
+        view_proj,
+        inv_view_proj: view_proj.inverse(),
+        view_proj_steady: f.view_proj_steady * flip,
+        prev_view_proj: f.prev_view_proj * flip,
+        camera: f.camera * Vec3::new(1.0, -1.0, 1.0),
+        size: (f.size * 0.5).ceil(),
+        pixel_angle: f.pixel_angle * 2.0,
+        mirror: 1.0,
+        ..*f
+    }
+}
+
+/// What group 0 of every pass holds besides the frame: three samplers and the noise tile.
+struct Shared {
+    clamp: Sampler,
+    repeat: Sampler,
+    nearest: Sampler,
+    noise: TextureView,
+}
+
+impl Shared {
+    fn new(gpu: &Gpu) -> Shared {
+        let sampler = |filter, address| gpu.device.create_sampler(&SamplerDescriptor {
+            mag_filter: filter, min_filter: filter,
+            address_mode_u: address, address_mode_v: address, address_mode_w: address, ..Default::default()
+        });
+        let n = blue_noise::SIZE as u32;
+        let noise = gpu.texture("blue noise", [n, n, 1], TextureDimension::D2, TextureFormat::Rgba8Unorm, TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST, 1);
+        gpu.upload(&noise, 0, &blue_noise::rgba8(), n * 4);
+        Shared {
+            clamp: sampler(FilterMode::Linear, AddressMode::ClampToEdge),
+            repeat: sampler(FilterMode::Linear, AddressMode::Repeat),
+            nearest: sampler(FilterMode::Nearest, AddressMode::ClampToEdge),
+            noise: noise.create_view(&Default::default()),
+        }
+    }
+
+    fn bind(&self, gpu: &Gpu, frame: &Buffer) -> (BindGroupLayout, BindGroup) {
+        let binds = [
+            Bind::Uniform(frame), Bind::Sampler(&self.clamp), Bind::Sampler(&self.repeat), Bind::Sampler(&self.nearest),
+            Bind::Tex(&self.noise, TextureViewDimension::D2),
+        ];
+        let layout = gpu.layout("frame", ShaderStages::VERTEX_FRAGMENT | ShaderStages::COMPUTE, &binds);
+        let group = gpu.bind("frame", &layout, &binds);
+        (layout, group)
+    }
 }

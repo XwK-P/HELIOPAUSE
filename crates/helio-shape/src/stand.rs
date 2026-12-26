@@ -1,143 +1,81 @@
-//! The night test stand: where everything is, and a first crude build of it.
+//! Puts the whole site together and places its lamps.
 
+use crate::buildings::{LAMP_POSTS, buildings};
+use crate::engine::EngineShape;
+use crate::lamps::LampSpec;
+use crate::layout::StandLayout;
 use crate::mesh::{MaterialId, Mesh};
-
-/// Outer dimensions of one engine, m.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct EngineShape {
-    pub throat_radius: f64,
-    pub exit_radius: f64,
-    pub chamber_radius: f64,
-    pub chamber_length: f64,
-    pub nozzle_length: f64,
-}
-
-/// The numbers that the steam, the light and the cameras need to agree on.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct StandLayout {
-    /// Center of the nozzle exit.
-    pub nozzle_exit: [f64; 3],
-    /// Where the jet's axis meets the deflector.
-    pub impact: [f64; 3],
-    /// Center of the opening the deflected exhaust leaves through, and its half width and height.
-    pub bucket_exit: [f64; 3],
-    pub bucket_half_size: [f64; 2],
-    /// The concrete trench the exhaust runs along: x range, half width, depth of its floor.
-    pub trench_x: [f64; 2],
-    pub trench_half_width: f64,
-    pub trench_floor: f64,
-    /// Top of the engine deck.
-    pub deck: f64,
-    /// Half the tower's width.
-    pub tower_half: f64,
-    pub tower_top: f64,
-    /// Center of the liquid oxygen tank's vent.
-    pub vent: [f64; 3],
-}
-
-impl Default for StandLayout {
-    fn default() -> Self {
-        StandLayout {
-            nozzle_exit: [0.0, 6.6, 0.0],
-            impact: [0.0, 2.0, 0.0],
-            bucket_exit: [2.6, 0.9, 0.0],
-            bucket_half_size: [0.9, 1.3],
-            trench_x: [2.6, 16.0],
-            trench_half_width: 2.2,
-            trench_floor: -0.2,
-            deck: 9.0,
-            tower_half: 3.0,
-            tower_top: 18.0,
-            vent: [1.2, 17.0, 0.6],
-        }
-    }
-}
-
-/// A floodlight.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct LampSpec {
-    pub position: [f64; 3],
-    pub target: [f64; 3],
-    /// Half angle of the beam, radians.
-    pub half_angle: f64,
-    /// Luminous intensity at the center of the beam, candela.
-    pub candela: f64,
-    /// Color temperature, K.
-    pub kelvin: f64,
-}
+use crate::sweep::Section;
+use crate::tower::{DECK_FRONT, FRONT, REAR};
+use crate::vec::{UP, V3, step};
+use crate::{bucket, decks, desert, engine, feed, piping, site, tanks, tower, vehicles};
 
 /// Everything solid on the site, and its lamps.
-pub fn build_scene(layout: &StandLayout, engine: &EngineShape) -> (Mesh, Vec<LampSpec>) {
+pub fn build_scene(l: &StandLayout, e: &EngineShape) -> (Mesh, Vec<LampSpec>) {
     let mut m = Mesh::default();
-    // Ground, with a hole nowhere: the trench is drawn as raised walls until the real one is built.
-    let g = 400.0;
-    m.quad([[-g, 0.0, g], [g, 0.0, g], [g, 0.0, -g], [-g, 0.0, -g]], MaterialId::Ground, 1);
-    m.cuboid([-14.0, 0.0, -11.0], [20.0, 0.05, 11.0], MaterialId::Concrete, 2);
-    let h = layout.tower_half;
-    let mut seed = 10;
-    for (x, z) in [(-h, -h), (h, -h), (h, h), (-h, h)] {
-        m.cuboid([x - 0.18, 0.05, z - 0.18], [x + 0.18, layout.tower_top, z + 0.18], MaterialId::PaintedSteel, seed);
-        seed += 1;
-    }
-    let mut y = 3.0;
-    while y <= layout.tower_top {
-        for s in [-h, h] {
-            m.cuboid([-h, y - 0.12, s - 0.1], [h, y + 0.12, s + 0.1], MaterialId::PaintedSteel, seed);
-            m.cuboid([s - 0.1, y - 0.12, -h], [s + 0.1, y + 0.12, h], MaterialId::PaintedSteel, seed + 1);
-            m.rod([-h, y - 3.0, s], [h, y, s], 0.07, 10, MaterialId::PaintedSteel, seed + 2);
-            m.rod([s, y - 3.0, h], [s, y, -h], 0.07, 10, MaterialId::PaintedSteel, seed + 3);
-            seed += 4;
-        }
-        y += 3.0;
-    }
-    engine_mesh(&mut m, layout, engine);
-    m.revolve([0.0, layout.deck + 1.0, 0.0], [0.0, 1.0, 0.0], &[(0.0, 0.0), (0.2, 0.7), (0.5, 1.0), (4.0, 1.0), (4.3, 0.7), (4.5, 0.0)], 48, MaterialId::FrostedAluminum, 90);
-    deflector(&mut m, layout);
-    (m, lamps())
+    engine::engine(&mut m, l.nozzle_exit, e);
+    feed::feed(&mut m, l.nozzle_exit, e);
+    engine::stiff_arms(&mut m, l.nozzle_exit, e, [[-tower::GIRDER, 7.4, -1.9], [tower::GIRDER, 7.4, -1.9]], l.deck - 0.67);
+    tower::tower(&mut m, l);
+    decks::decks(&mut m, l);
+    tanks::tanks(&mut m, l);
+    piping::piping(&mut m, l);
+    bucket::bucket(&mut m, l);
+    bucket::trench(&mut m, l);
+    site::site(&mut m, l);
+    let lamps = lamps(&mut m, l);
+    buildings(&mut m, l);
+    vehicles::vehicles(&mut m);
+    desert::desert(&mut m, l.bunker_eye);
+    (m, lamps)
 }
 
-fn engine_mesh(m: &mut Mesh, layout: &StandLayout, e: &EngineShape) {
-    let [x, y, z] = layout.nozzle_exit;
-    let mut profile = vec![];
-    let n = 24;
-    for i in 0..=n {
-        let t = f64::from(i) / f64::from(n);
-        // From the exit up to the throat: a bell whose wall is steepest at the throat.
-        let r = e.exit_radius - (e.exit_radius - e.throat_radius) * helio_math::pow(t, 1.8);
-        profile.push((t * e.nozzle_length, r));
-    }
-    let top = e.nozzle_length + 0.12;
-    profile.push((top, e.chamber_radius));
-    profile.push((top + e.chamber_length, e.chamber_radius));
-    profile.push((top + e.chamber_length + 0.1, 0.0));
-    m.revolve([x, y, z], [0.0, 1.0, 0.0], &profile, 64, MaterialId::NickelAlloy, 80);
-}
-
-fn deflector(m: &mut Mesh, layout: &StandLayout) {
-    let [ix, iy, _] = layout.impact;
-    let w = layout.trench_half_width;
-    let n = 16;
-    let point = |i: u32| {
-        let a = f64::from(i) / f64::from(n) * helio_math::PI / 2.0;
-        let r = iy + 0.6;
-        [ix - 1.4 + r * (1.0 - helio_math::cos(a)), 0.1 + r * (1.0 - helio_math::sin(a)), 0.0]
+/// A few small incandescent lamps, 20 to 50 lux where people work, and one red lamp on top.
+fn lamps(m: &mut Mesh, l: &StandLayout) -> Vec<LampSpec> {
+    let deck = l.deck;
+    let dish = |position: V3, target: V3, candela: f64| LampSpec { position, target, half_angle: 1.05, candela, kelvin: 2800.0 };
+    let flood = |position: V3, target: V3, half_angle: f64, candela: f64| LampSpec { position, target, half_angle, candela, kelvin: 2950.0 };
+    let post = |i: usize| {
+        let [x, z] = LAMP_POSTS[i];
+        [x * 0.955, 7.5, z * 0.955]
     };
-    for i in 0..n {
-        let (a, b) = (point(i), point(i + 1));
-        m.quad([[a[0], a[1], -w], [a[0], a[1], w], [b[0], b[1], w], [b[0], b[1], -w]], MaterialId::RustySteel, 95);
+    let lamps = vec![
+        // Under the engine deck: one beside the engine, one behind it on the pipes.
+        dish([-1.75, deck - 0.95, 1.35], [-0.5, 6.9, 0.2], 260.0),
+        dish([1.7, deck - 0.95, -1.9], [1.3, 5.0, -2.9], 260.0),
+        // Inside the tower, low, so that the frame reads as a lantern.
+        dish([0.2, 5.0, -5.2], [0.2, 1.5, -5.2], 420.0),
+        // On the engine deck, facing the tanks, and above the upper platform.
+        flood([3.45, deck + 2.5, DECK_FRONT - 0.15], [-0.6, deck + 2.6, -1.4], 0.62, 950.0),
+        dish([-0.6, 16.6, FRONT - 1.6], [-0.4, 13.4, FRONT - 1.4], 380.0),
+        // The outside stair, then the pit and the yard behind.
+        flood([-4.05, deck - 0.6, 1.15], [-5.6, 2.2, -1.2], 0.60, 900.0),
+        flood(post(0), [-1.6, 0.6, 1.4], 0.40, 4200.0),
+        flood(post(1), [3.4, 1.6, -3.4], 0.42, 3000.0),
+    ];
+    let steel = MaterialId::Galvanized.of(1);
+    for (i, lamp) in lamps.iter().enumerate() {
+        let seed = 700 + i as u32;
+        let p = lamp.position;
+        let down = [0.0, -1.0, 0.0];
+        if lamp.half_angle > 1.0 {
+            m.dish_lamp(p, down, 0.21, seed);
+            m.rod(step(p, UP, 0.18), step(p, UP, 0.85), 0.012, 8, steel);
+        } else {
+            m.floodlight(p, lamp.target, 0.15, seed);
+        }
     }
-    for s in [-1.0, 1.0] {
-        let (a, b) = (s * w, s * (w + 0.35));
-        m.cuboid([-1.6, 0.0, a.min(b)], [layout.trench_x[1], 1.5, a.max(b)], MaterialId::Concrete, 96);
-    }
-}
-
-fn lamps() -> Vec<LampSpec> {
-    let lamp = |position, target| LampSpec { position, target, half_angle: 0.55, candela: 60_000.0, kelvin: 4200.0 };
-    vec![
-        lamp([-16.0, 11.0, 14.0], [0.0, 8.0, 0.0]),
-        lamp([14.0, 11.0, 16.0], [0.0, 6.0, 0.0]),
-        lamp([-12.0, 11.0, -16.0], [0.0, 9.0, 0.0]),
-        lamp([20.0, 11.0, -14.0], [4.0, 3.0, 0.0]),
-    ]
+    // Pole and brackets for the floods that are not on posts, and hangers for the dishes.
+    let p = lamps[3].position;
+    m.rod([p[0] + 0.12, deck, p[2]], [p[0] + 0.12, p[1] + 0.35, p[2]], 0.03, 10, steel);
+    m.rod([p[0] + 0.12, p[1] - 0.1, p[2]], [p[0] + 0.02, p[1] - 0.1, p[2] + 0.02], 0.02, 8, steel);
+    let p = lamps[5].position;
+    m.pipe(&[[p[0], p[1] - 0.12, p[2] + 0.05], [p[0], p[1] + 0.28, p[2] + 0.05], [-3.7, p[1] + 0.28, p[2] + 0.05]], 0.02, 0.08, 8, steel);
+    let p = lamps[4].position;
+    m.beam([p[0], l.tower_top - 0.35, REAR], [p[0], l.tower_top - 0.35, FRONT], Section::Channel(0.12, 0.05), UP, MaterialId::RustySteel.of(2));
+    // The red lamp on its mast.
+    let mast = [l.tower_half, l.tower_top, FRONT];
+    m.rod(mast, step(mast, UP, 1.25), 0.025, 8, steel);
+    m.marker_light(step(mast, UP, 1.25), UP, 0.055, MaterialId::RedMarker.of(3));
+    lamps
 }

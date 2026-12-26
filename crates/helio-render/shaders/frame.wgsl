@@ -56,6 +56,8 @@ struct Frame {
     lazy: f32,                   // slow yellow flame at start and shutdown, 0 to 1
     fog_color: vec3f,
     spare: f32,
+    bucket_exit: vec3f,          // center of the opening the turned exhaust leaves through
+    pixel_angle: f32,            // angle one pixel covers, radians
     emitters: array<Emitter, 16>,
     lamps: array<Lamp, 8>,
 }

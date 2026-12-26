@@ -1,26 +1,48 @@
-// The night sky and distant ground glow, candela per square meter.
+// The night sky, candela per square meter.
 //!include noise
+
+// Stars by brightness as the real sky has them: about 9,000 down to magnitude 6.5, and four times
+// as many for every magnitude and a half fainter. Places are random.
+const STAR_FAINTEST: f32 = 6.4e-9;      // lux from a star of magnitude 6.5
+const STAR_CELLS: f32 = 80.0;           // cells across half a face of the cube around the camera
+const STAR_SHARE: f32 = 0.059;          // cells that hold a star
+
+fn stars(dir: vec3f) -> vec3f {
+    let a = abs(dir);
+    let m = max(a.x, max(a.y, a.z));
+    let q = dir / m * STAR_CELLS;
+    let cell = vec3i(floor(q + 0.5));
+    if hash3(cell) > STAR_SHARE { return vec3f(0.0); }
+    let offset = (vec3f(hash3(cell + 77), hash3(cell + 131), hash3(cell + 211)) - 0.5) * 0.6;
+    let miss = dir - normalize(vec3f(cell) + offset);
+    // A point of light spreads over at least a pixel.
+    let blur = max(frame.pixel_angle * 0.62, 1.5e-4);
+    let spread = dot(miss, miss) / (2.0 * blur * blur);
+    if spread > 12.0 { return vec3f(0.0); }
+    let light = min(STAR_FAINTEST * pow(hash3(cell + 31) + 1e-4, -0.83), 4e-6);
+    let warm = hash3(cell + 57);
+    let tint = mix(vec3f(1.25, 0.96, 0.70), vec3f(0.80, 1.0, 1.35), warm);
+    return tint * light * exp(-spread) / (2.0 * PI * blur * blur);
+}
+
+fn milky_way(dir: vec3f) -> vec3f {
+    let off = dot(dir, normalize(vec3f(0.62, 0.38, -0.68)));
+    let band = exp(-off * off * 34.0);
+    if band < 0.02 { return vec3f(0.0); }
+    let cloud = fbm3(dir * 6.0 + 3.0, 4);
+    let rift = smoothstep(0.42, 0.62, fbm3(dir * vec3f(9.0, 9.0, 9.0) + 20.0, 4)) * exp(-off * off * 260.0);
+    return vec3f(0.95, 0.96, 1.0) * 9e-4 * band * (0.3 + 1.2 * cloud) * (1.0 - 0.75 * rift);
+}
 
 fn sky_luminance(dir: vec3f) -> vec3f {
     let up = max(dir.y, 0.0);
-    // Airglow and starlight, with the last of a small town's light low on one side.
-    var c = vec3f(0.00035, 0.00055, 0.0010) * (1.0 + 2.0 * exp(-up * 6.0));
-    let town = max(dot(normalize(dir.xz + vec2f(1e-5)), normalize(vec2f(0.8, -0.6))), 0.0);
-    c += vec3f(0.010, 0.006, 0.003) * pow(town, 6.0) * exp(-up * 14.0);
-    if dir.y > 0.0 {
-        // One star per cell of a cube around the camera, at most.
-        let a = abs(dir);
-        let m = max(a.x, max(a.y, a.z));
-        let q = dir / m * 90.0;
-        let cell = vec3i(round(q));
-        let h = hash3(cell);
-        if h > 0.93 {
-            let offset = vec3f(hash3(cell + 77), hash3(cell + 131), hash3(cell + 211)) - 0.5;
-            let r = length(q - vec3f(cell) - offset * 0.6);
-            let bright = pow(hash3(cell + 31), 9.0);
-            let tint = mix(vec3f(1.0, 0.82, 0.62), vec3f(0.7, 0.82, 1.0), hash3(cell + 57));
-            c += tint * bright * 0.5 * exp(-r * r * 110.0) * smoothstep(0.0, 0.12, dir.y);
-        }
+    // Air glows faintly everywhere, more along the long path near the horizon.
+    var c = vec3f(0.00017, 0.00021, 0.00024) * (1.0 + 2.6 * exp(-up * 7.0));
+    if dir.y <= 0.0 { return c; }
+    if frame.exposure > 0.02 {
+        let clear = 1.0 - exp(-up * 9.0);
+        c += stars(dir) * clear;
+        if frame.exposure > 1.0 { c += milky_way(dir) * clear; }
     }
     return c;
 }

@@ -9,7 +9,12 @@
 @group(1) @binding(2) var g_depth: texture_depth_2d;
 @group(1) @binding(3) var shadow_maps: texture_depth_2d_array;
 @group(1) @binding(4) var shadow_sampler: sampler_comparison;
+@group(1) @binding(5) var reflected: texture_2d<f32>;
+@group(1) @binding(6) var bounce_r: texture_3d<f32>;
+@group(1) @binding(7) var bounce_g: texture_3d<f32>;
+@group(1) @binding(8) var bounce_b: texture_3d<f32>;
 //!include light
+//!include bounce
 
 fn oct_decode(e: vec2f) -> vec3f {
     var n = vec3f(e, 1.0 - abs(e.x) - abs(e.y));
@@ -28,7 +33,7 @@ fn brdf(s: Shaded, n: vec3f, v: vec3f, l: vec3f, widen: f32) -> vec3f {
     let nl = max(dot(n, l), 0.0);
     let nv = max(dot(n, v), 1e-3);
     let nh = max(dot(n, h), 0.0);
-    let vh = max(dot(v, h), 0.0);
+    let vh = clamp(dot(v, h), 0.0, 1.0);
     let a = clamp(s.alpha + widen, 0.002, 1.0);
     let a2 = a * a;
     let d = nh * nh * (a2 - 1.0) + 1.0;
@@ -38,6 +43,26 @@ fn brdf(s: Shaded, n: vec3f, v: vec3f, l: vec3f, widen: f32) -> vec3f {
     let vis = 0.25 / ((nl * (1.0 - k) + k) * (nv * (1.0 - k) + k));
     let fresnel = s.f0 + (1.0 - s.f0) * pow(1.0 - vh, 5.0);
     return (s.diffuse / PI * (1.0 - fresnel) + fresnel * ndf * vis) * nl;
+}
+
+// What standing water shows. The film of water is never quite flat, so each frame looks along a
+// slightly different normal, and the average is a broad, broken streak.
+fn wet_reflection(p: vec3f, v: vec3f, n: vec3f, rough: f32, noise: vec4f) -> vec3f {
+    let a = rough * rough;
+    let tilt = a * sqrt(noise.z / (1.0 - 0.95 * noise.z));
+    let spin = noise.w * 2.0 * PI;
+    let h = normalize(n + vec3f(cos(spin), 0.0, sin(spin)) * tilt);
+    var r = reflect(-v, h);
+    r.y = max(r.y, 0.01);
+    // Most of what is worth reflecting stands around the stand's foot.
+    let far = clamp(distance(p, frame.impact), 3.0, 400.0);
+    let hit = p + r * far;
+    let q = frame.view_proj_steady * vec4f(hit.x, -hit.y, hit.z, 1.0);
+    if q.w <= 0.0 { return vec3f(0.0); }
+    let uv = vec2f(q.x, -q.y) / q.w * 0.5 + 0.5;
+    let inside = smoothstep(vec2f(-0.05), vec2f(0.0), uv) * smoothstep(vec2f(1.05), vec2f(1.0), uv);
+    let c = textureSampleLevel(reflected, linear_clamp, uv, 0.0).rgb * inside.x * inside.y;
+    return c / (1.0 + max(c.r, max(c.g, c.b)) * 0.02);
 }
 
 @fragment
@@ -61,6 +86,7 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
     let start = p + n * 0.02;
 
     var light = vec3f(0.0);
+    var mirror_light = vec3f(0.0);
     for (var i = 0u; i < frame.emitter_count; i++) {
         let e = frame.emitters[i];
         let to = e.position - p;
@@ -79,8 +105,14 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
         light += brdf(s, n, v, normalize(to), 0.01) * beam * (vis / dot(to, to));
     }
     light += brdf(s, n, v, frame.moon_direction, 0.01) * frame.moon_light;
+    if wet > 0.0 && frame.mirror < 0.5 && n.y > 0.8 {
+        let facing = max(dot(n, v), 0.0);
+        let shine = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
+        mirror_light = wet_reflection(p, v, n, rough, noise) * (shine * wet);
+    }
+    let indirect = bounced(p, n) * (s.diffuse + s.f0 * 0.6) / PI;
     light += s.diffuse / PI * steam_ambient(p, n);
     light += s.diffuse / PI * frame.sky_light * (0.5 + 0.5 * n.y);
     let glow = (exp2(a.w * 16.0) - 1.0) * 1000.0 * albedo;
-    return vec4f((light + glow) * frame.exposure, 1.0);
+    return vec4f((light + glow) * frame.exposure + mirror_light + indirect, 1.0);
 }

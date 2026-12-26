@@ -34,6 +34,8 @@ pub struct EngineFx {
     pub chill_flow: f64,
     /// Unburned or slow-burning propellant leaving the nozzle at start and shutdown, kg/s.
     pub lazy_flow: f64,
+    /// Steam and oxygen from the peroxide turbine, leaving by its own duct, kg/s.
+    pub turbine_exhaust: f64,
     /// Hot-side wall temperature at the throat and nozzle lip, K.
     pub wall_temperature: [f64; 2],
     pub plume: Plume,
