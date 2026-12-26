@@ -1,4 +1,5 @@
-// Averages each pixel with what it showed in the last frames, following the camera's motion.
+// Averages each pixel with what it showed in the last frames, following the camera's motion and the steam's.
+// Alpha remembers for a few frames how much of the pixel was steam.
 //!include frame
 //!include fullscreen
 
@@ -86,17 +87,21 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let steam = textureSampleLevel(steam_moved, linear_clamp, in.uv, 0.0);
     if steam.z > 0.5 { before = in.uv + steam.xy / steam.z; }
     let known = frame.prev_exposure > 0.0 && all(before > vec2f(0.0)) && all(before < vec2f(1.0));
-    if !known { return vec4f(release(from_ycocg(now)), 1.0); }
+    if !known { return vec4f(release(from_ycocg(now)), steam.z); }
     let old = to_ycocg(squeeze(history_at(before) * (frame.exposure / frame.prev_exposure)));
     let moved = length((before - in.uv) * frame.size);
     let moving = clamp(moved * 4.0, 0.0, 1.0);
+    // Where a cloud's edge has come or gone since, the last frames show something else.
+    let was = textureSampleLevel(history, linear_clamp, before, 0.0).a;
+    let changed = smoothstep(0.1, 0.5, abs(was - steam.z));
+    let cloud = max(steam.z, was * 0.75);
     // Pull the old color toward the range its neighborhood shows now. Where nothing moves the range is wider and
     // the pull is slower: a wire or a bulb smaller than a pixel is missed by some frames, and would blink. Steam has
-    // nothing so small, and its edge would leave the dark behind it standing as a line.
+    // nothing so small.
     let offset = (old - mean) / max(spread * mix(STILL_RANGE, 1.6, moving), vec3f(2e-4 / SQUEEZE_FROM));
     let far = max(1.0, max(abs(offset.x), max(abs(offset.y), abs(offset.z))));
-    let trust = STILL_TRUST * (1.0 - moving) * (1.0 - smoothstep(0.0, 0.1, steam.z));
+    let trust = STILL_TRUST * (1.0 - moving) * (1.0 - smoothstep(0.0, 0.1, cloud));
     let kept = mix(mean + (old - mean) / far, old, trust);
-    let blend = mix(0.07, 0.16, clamp(moved * 0.25, 0.0, 1.0));
-    return vec4f(max(release(from_ycocg(mix(kept, now, blend))), vec3f(0.0)), 1.0);
+    let blend = mix(mix(0.07, 0.16, clamp(moved * 0.25, 0.0, 1.0)), 1.0, changed);
+    return vec4f(max(release(from_ycocg(mix(kept, now, blend))), vec3f(0.0)), cloud);
 }

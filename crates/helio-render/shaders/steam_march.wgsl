@@ -20,6 +20,7 @@
 @group(1) @binding(13) var out_span: texture_storage_2d<rgba16float, write>;
 @group(1) @binding(14) var out_moved: texture_storage_2d<rgba16float, write>;
 @group(1) @binding(15) var<uniform> effort: Effort;
+@group(1) @binding(16) var inward: texture_3d<f32>;
 //!include light
 //!include steam_air
 
@@ -64,7 +65,12 @@ fn steam_glow(p: vec3f, uv: vec3f, dir: vec3f, here: vec2f, footprint: f32) -> v
     let c = dot(l, dir);
     let phase = 0.3 * forward(c, 0.8 * one_sided) + 0.7 * forward(c, 0.25 * one_sided);
     let fold = mix(0.35, 1.0, smoothstep(0.0, 0.7, here.y));
-    return fold * (soft * mix(1.0, shadow, min(one_sided * 1.6, 0.9)) * 1.5 + sharp * phase * shadow);
+    // On the cloud's far side no light comes straight, and what has wandered through reaches every side of a billow.
+    let straight = luminance(sharp) / max(luminance(sharp) + 0.3 * luminance(soft), 1e-9);
+    let sided = min(one_sided * 1.6, 0.9) * mix(0.3, 1.0, straight);
+    // Its creases are what shapes it there.
+    let shape = mix(mix(0.3, 1.1, smoothstep(0.2, 0.95, here.y)), fold, straight);
+    return shape * soft * mix(1.0, shadow, sided) * 1.5 + fold * sharp * phase * shadow;
 }
 
 // Narrows down where between `a` (clear) and `b` (steam) the steam begins: the distance, and `detailed` there.

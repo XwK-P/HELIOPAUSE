@@ -98,7 +98,7 @@ fn march_binds<'a>(
     shadows: &'a Shadows,
     steam: &'a Steam,
     light: &'a SteamLight,
-) -> [Bind<'a>; 16] {
+) -> [Bind<'a>; 17] {
     use TextureViewDimension::{D2, D2Array, D3};
     let f = &steam.fields;
     [
@@ -118,6 +118,7 @@ fn march_binds<'a>(
         Bind::StorageTex(&parts.0[2], HDR, D2),
         Bind::StorageTex(&parts.0[3], HDR, D2),
         Bind::Uniform(effort),
+        Bind::Tex(&f.inward, D3),
     ]
 }
 

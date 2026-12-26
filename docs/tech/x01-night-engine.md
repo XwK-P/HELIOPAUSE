@@ -29,17 +29,22 @@ Meters, y up, the origin on the ground under the nozzle. The jet points down, st
 
 1. The exposure follows what the meter read from the last frame. The light sources take the engine's state.
 2. The steam's air moves: carry, push, make it free of divergence, thicken and thin.
-3. Light is worked out through the steam from each source, on a coarse grid with many scatterings.
-4. Everything is drawn twice: as the wet ground mirrors it, at half size, and then from the camera.
+3. Two layers of fine billows, each a second old at most, are carried along by the air. Where it has drawn them out of shape, brief ones take their place.
+4. Light is worked out through the steam from each source, on a coarse grid with many scatterings.
+5. Everything is drawn twice: as the wet ground mirrors it, at half size, and then from the camera.
    Each time: solids (position, material), steam (marched at half size), surfaces (10 fire lights with shadows, 8 lamps, bounced light, starlight), steam behind the jet, the jet, steam in front of it.
-5. The meter reads the picture. Averaging over frames smooths edges and noise.
-6. The veil of glare is made. The last pass adds shimmer, glare, the eye's local adaptation, night vision and the film curve.
+6. The meter reads the picture. Averaging over frames smooths edges and noise.
+7. The veil of glare is made. The last pass adds shimmer, glare, the eye's local adaptation, night vision and the film curve.
+
+**The steam's box** reaches from 24 m behind the bucket to 150 m past it and 135 m up. Cells are smallest at the bucket. Above 75 m the cloud thins out, so the cloud never ends in a flat lid.
+
+**The air** is clear enough to see 20 km through (`HAZE`), which still leaves a faint glow around the fire. It lights up only where the fire or a lamp reaches it.
 
 **Bounced light** is traced on the processor's own copy of the scene once, for each light source by itself, and kept. A frame only weighs the results by how bright each source is.
 
 **Light units.** Candela, lux and cd/m², in linear Rec. 709. Images hold light times `frame.exposure`, eight times darker than the screen shows it, because a lamp's bulb is a million times brighter than the wall it lights. `within_range` dims what still doesn't fit without changing its color.
 
-**The eye.** The meter takes the mean of the square roots of brightness and follows 65% of a change in stops. Then each part of the view evens out half of its own distance above middle gray and an eighth of its distance below. White is lamplight at 3,400 K. `Exposure::Fixed` gives a camera instead, for the stills beside the photographs.
+**The eye.** The meter takes the mean of the square roots of brightness and follows 65% of a change in stops. Then each part of the view evens out half of its own distance above middle gray and an eighth of its distance below. White is lamplight at 3,400 K. With reduced flash on, `passes/reduced_flash.rs` lets no part of the screen grow brighter by more than 0.35 of its white per second, and never past where it settles. `Exposure::Fixed` gives a camera instead, for the stills beside the photographs.
 
 ## What it costs
 

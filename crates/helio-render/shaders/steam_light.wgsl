@@ -22,11 +22,13 @@
 @group(2) @binding(6) var drift_b: texture_3d<f32>;
 @group(2) @binding(7) var billows: texture_3d<f32>;
 @group(2) @binding(8) var toward: texture_3d<f32>;
+@group(2) @binding(9) var inward: texture_3d<f32>;
 //!include light
 
 const SIMILAR: f32 = 0.11;
 const SWALLOWED: f32 = 0.004;   // share of the turned light lost to soot and dark water
-const LEAK: f32 = 0.11;         // how fast light leaves through clear air, 1/m
+const LEAK: f32 = 0.045;        // how fast light is lost on its way through clear air to other steam, 1/m
+const GROUND: f32 = 0.3;        // share of light that sand and concrete throw back
 const CLEAR: f32 = 0.15;        // least extinction the diffusion works with, 1/m
 
 fn place(id: vec3u) -> vec3f { return grid_point((vec3f(id) + 0.5) / steam.light_cells); }
@@ -142,7 +144,10 @@ fn scatter(half_id: vec3u, color: u32) {
     // The wet ground takes most of what falls on it.
     let leak = LEAK * thin + select(0.0, 0.35 / y.y, id.y == 0u);
     let sky = 2.0 * frame.sky_light;
-    let source = textureLoad(direct, id, 0).rgb / max(frame.exposure, 1e-9) * here.w + sky * LEAK * thin;
+    let straight = textureLoad(direct, id, 0).rgb / max(frame.exposure, 1e-9);
+    var source = straight * here.w + sky * LEAK * thin;
+    // What the lit ground throws back up is most of the light on the side that faces away from the fire.
+    if id.y == 0u { source += GROUND * straight * max(textureLoad(toward, id, 0).y, 0.0) / y.y; }
     let value = (sum + source) / (total + leak + here.w * SWALLOWED);
     spread[i] = vec4f(max(mix(here.rgb, value, 1.6), vec3f(0.0)), here.w);
 }

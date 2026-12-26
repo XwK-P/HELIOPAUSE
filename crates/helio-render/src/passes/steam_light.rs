@@ -76,6 +76,7 @@ impl SteamLight {
             Task { pipeline: gpu.compute(&module, entry, &[frame_layout, &shared_layout, &layout]), group, size }
         };
         let half = [size[0].div_ceil(2), size[1], size[2]];
+        let scatter = [None, read(&direct), None, None, None, None, None, None, read(&straight)];
         let views: Vec<_> = (0..mips).map(veil_mip).collect();
         let whole = veil.create_view(&Default::default());
         let read_binds = [Bind::Uniform(&f.uniform), Bind::Tex(&shade, d3), Bind::Tex(&whole, d3)];
@@ -84,8 +85,8 @@ impl SteamLight {
             thicken: task("thicken", size, &[None, None, write(&body)]),
             shade: task("shade", size, &[read(&body), None, write(&shade), write(&direct), write(&straight)]),
             settle: task("settle", size, &[read(&body)]),
-            scatter_red: task("scatter_red", half, &[None, read(&direct)]),
-            scatter_black: task("scatter_black", half, &[None, read(&direct)]),
+            scatter_red: task("scatter_red", half, &scatter),
+            scatter_black: task("scatter_black", half, &scatter),
             resolve: task("resolve", size, &[None, read(&direct), write(&glow), write(&views[0]), write(&toward), None, None, None, read(&straight)]),
             shrink: (1..mips as usize).map(|m| task("gather", size.map(|c| (c >> m).max(1)), &[read(&views[m - 1]), None, write(&views[m])])).collect(),
             read: gpu.bind("steam read", &read_layout, &read_binds),

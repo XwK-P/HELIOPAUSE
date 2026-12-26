@@ -70,6 +70,8 @@ pub struct SteamFields {
     pub axes: Buffer,
     pub flow: TextureView,
     pub cover: TextureView,
+    /// Which way the cloud lies from each place near its surface.
+    pub inward: TextureView,
     pub drift: [TextureView; 2],
     pub billows: TextureView,
     /// Pressure times the time step, and the divergence it takes away. Every level of the grid, finest first.
@@ -96,6 +98,7 @@ impl SteamFields {
             axes: gpu.buffer_with("steam axes", bytemuck::cast_slice(&grid.axes()), BufferUsages::STORAGE),
             flow: image("steam flow", quality.cells),
             cover: image("steam cover", quarter),
+            inward: image("steam inward", quarter),
             drift: [image("steam drift a", half), image("steam drift b", half)],
             billows: super::steam_noise::billows(gpu, quality.noise),
             pressure: numbers("steam pressure"),
@@ -160,7 +163,7 @@ impl Steam {
                 &[Some(read(&fields.flow)), Some(read(&fields.drift[0])), Some(read(&fields.drift[1])), Some(write(&carried[0])), Some(write(&carried[1]))],
             ),
             thickest: task(&moving, "thickest", quarter, &[Some(read(&fields.flow)), None, None, Some(write(&rough))]),
-            widen: task(&moving, "widen", quarter, &[None, None, None, Some(write(&fields.cover)), None, Some(read(&rough))]),
+            widen: task(&moving, "widen", quarter, &[None, None, None, Some(write(&fields.cover)), Some(write(&fields.inward)), Some(read(&rough))]),
             solver: Solver::new(gpu, &grid, &fields, &gates),
             quality,
             state,

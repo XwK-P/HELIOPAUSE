@@ -31,6 +31,27 @@ fn around(p: vec3f) -> vec3f {
     return 0.25 * sum;
 }
 
+// How badly the flow has drawn a layer out of shape at `uv`: 0 as laid down, 1 no longer any use.
+fn torn(old: texture_3d<f32>, uv: vec3f, age: f32) -> f32 {
+    if age <= steam.dt { return 0.0; }
+    let n = vec3f(textureDimensions(old));
+    var j = mat3x3f(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0);
+    for (var a = 0; a < 3; a++) {
+        var o = vec3f(0.0);
+        o[a] = 1.0 / n[a];
+        let low = clamp(uv - o, 0.5 / n, 1.0 - 0.5 / n);
+        let high = clamp(uv + o, 0.5 / n, 1.0 - 0.5 / n);
+        let gap = max(grid_point(high)[a] - grid_point(low)[a], 1e-3);
+        j[a] -= (textureSampleLevel(old, linear_clamp, high, 0.0).xyz - textureSampleLevel(old, linear_clamp, low, 0.0).xyz) / gap;
+    }
+    // The longest stretch in any direction, from the length of the inverse.
+    let across = mat3x3f(cross(j[1], j[2]), cross(j[2], j[0]), cross(j[0], j[1]));
+    let square = dot(across[0], across[0]) + dot(across[1], across[1]) + dot(across[2], across[2]);
+    return smoothstep(TORN_FROM, TORN_AT, sqrt(square / 3.0) / max(abs(dot(j[0], across[0])), 0.02));
+}
+const TORN_FROM: f32 = 1.8;
+const TORN_AT: f32 = 4.0;
+
 @compute @workgroup_size(4, 4, 4)
 fn carry(@builtin(global_invocation_id) id: vec3u) {
     let n = textureDimensions(out_a);
@@ -45,8 +66,9 @@ fn carry(@builtin(global_invocation_id) id: vec3u) {
     let behind = smoothstep(steam.exit.x + 2.5, steam.exit.x + 0.5, p.x) * smoothstep(4.0, 2.0, length(p - steam.exit));
     a = mix(a, v * steam.layer_age.x, behind);
     b = mix(b, v * steam.layer_age.y, behind);
-    textureStore(out_a, id, vec4f(a, 0.0));
-    textureStore(out_b, id, vec4f(b, 0.0));
+    let before = clamp(grid_uv(p - moved), vec3f(0.0), vec3f(1.0));
+    textureStore(out_a, id, vec4f(a, torn(old_a, before, steam.layer_age.x)));
+    textureStore(out_b, id, vec4f(b, torn(old_b, before, steam.layer_age.y)));
 }
 
 const FULL: f32 = 1.9;     // blocks inside the cloud are uneven, and still count as full
@@ -71,18 +93,24 @@ fn thickest(@builtin(global_invocation_id) id: vec3u) {
 // x: smooth level of the steam nearby. y: the most there can be within a block, for skipping.
 // z: how full the surroundings are, from 0 outside over 0.5 at the cloud's surface to 1 inside. It changes
 // over several cells where the flow itself changes over one, and so gives the billows room to stand out.
+// The other image points into the cloud, with length 1 at its surface and 0 where there is none nearby.
 @compute @workgroup_size(4, 4, 4)
 fn widen(@builtin(global_invocation_id) id: vec3u) {
     let n = vec3i(textureDimensions(out_a));
     if any(vec3i(id) >= n) { return; }
     var sum = vec2f(0.0);
     var most = 0.0;
+    var slope = vec3f(0.0);
     for (var k = 0; k < 27; k++) {
         let o = vec3i(k % 3, (k / 3) % 3, k / 9) - 1;
         let c = textureLoad(rough, clamp(vec3i(id) + o, vec3i(0), n - 1), 0).xy;
         let w = vec3f(2.0) - vec3f(abs(o));
         sum += c * w.x * w.y * w.z / 64.0;
         most = max(most, c.x);
+        slope += c.y * vec3f(o) * (w.yzx * w.zxy) / 32.0;    // change of fullness from one block to the next
     }
+    let block = cell_size(grid_point((vec3f(id) + 0.5) / vec3f(n)));
+    let steep = slope / block * min(block.x, min(block.y, block.z));
+    textureStore(out_b, id, vec4f(steep / max(length(steep), 1e-6) * smoothstep(0.04, 0.16, length(slope)), 0.0));
     textureStore(out_a, id, vec4f(sum.x, most, min(sum.y * FULL, 1.0), 0.0));
 }
