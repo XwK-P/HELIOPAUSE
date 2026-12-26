@@ -104,6 +104,9 @@ PRP-V35,2,Chamber pressure with the turbine valve at 1.1: engine transient again
 PRP-V35,3,"Friction in the cooling jacket: rule against a sum along the wall, 60 cases with five liquids",,20%,,Analytic,design script,fit,worst −16%,Fit,,stand,02-propulsion.md
 PRP-V35,4,Turbopump mass from torque: 13 turbopumps,,25% rms,,[42],design script,fit,17% rms,Fit,,stand,02-propulsion.md
 PRP-V35,5,"The same rule for the oxygen and the hydrogen pump of the RS-25, as designed in 1973",,30%,,[42],design script,mixed,"+28%, +68%",Pass; miss,,stand,02-propulsion.md
+PRP-V35,6,"Share of the turbopumps in the mass of six engines, against 0.20",,0.06,,[42]; [3],design script,fit,worst +0.045,Fit,,stand,02-propulsion.md
+PRP-V35,7,"Mass of engines drawn at random over the range of the sliders, 5 kN to 8 MN, over the fit: 600 engines; 300 default ones; most that one of 3,600 steps toward a price takes off",,80%; exact; 0.1%,,Analytic,design script,pass,0.74 to 1.76; exact; 0.03%,Pass,,stand,02-propulsion.md
+PRP-V35,8,Time for a peroxide turbine without load to pass 1.2 times rated speed: shaft equation against its closed form,,2%,,Analytic,design script,pass,"0.071 s, +1.2%",Pass,,stand,02-propulsion.md
 PRP-V31,1,"Redstone A-7 sea-level $I$ against the mean of four flights, 216.4 s",,2.5%,,[41],design script,miss,+3.0%,Miss,,stand,02-propulsion.md
 PRP-V31,2,"A-7 shutdown impulse against 1.0 s, longer schedule",,10%,,[41],design script,fit,+5.3%,Fit,,stand,02-propulsion.md
 PRP-V31,3,"A-7 cut off on its pad, time until chamber pressure is gone, 0.73 s: shorter schedule; longer",,10%,,[41],design script,mixed,−4.5%; +326%,Pass; miss,,stand,02-propulsion.md
@@ -434,6 +437,7 @@ FLR-V3b,1,Arrivals on other days changed by hiding for ten,0,0,,see document,des
 FLR-V4,1,"Load above strength, share of 400,000 units","2.81%, closed form",3%,%,see document,design script,pass,2.78%,"Checked, pass",,stand,10-failures-and-reliability.md
 FLR-V5a,1,Power-law flaws: failures by 100 flights; growth exponent,"2.512; 0.2, analytic",1%,,see document,design script,pass,2.512; 0.200,"Checked, pass",,seat,10-failures-and-reliability.md
 FLR-V5b,1,"Losses in 20 flights, 6,000 simulated programs","1.32, formula",5%,,see document,design script,pass,1.31,"Checked, pass",,seat,10-failures-and-reliability.md
+FLR-V5c,1,"Possible flaws that a design has; share it has in common with a design 0.5 and 1 length away, 60,000 entries with 64 waves","20.0%; 73%, 50%, two correlated normal numbers",0.01,%,see document,design script,pass,"20.0%; 73%, 50%","Checked, pass",,seat,10-failures-and-reliability.md
 FLR-V6a,1,"Losses in five long records, model unchanged after its fit",14 (unconfirmed),factor 1.5,,see document,design script,miss,29.6,"Checked, miss (2.1)",,release 1,10-failures-and-reliability.md
 FLR-V7,1,"Soyuz-U failures in 786 flights, growth alone",21 [19],factor 1.5,,[19],design script,miss,4.9,"Checked, miss (0.23)",,release 1,10-failures-and-reliability.md
 FLR-V8b,1,Engines failed at rated life,"1%, analytic",10⁻⁶,%,see document,design script,pass,1.00%,"Checked, pass",,stand,10-failures-and-reliability.md

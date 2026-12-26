@@ -271,7 +271,7 @@ def main():
     wg = np.array([water(row[2], md0*mm, W_DEL*W_TOUCH) for row, mm in zip(G, MG)]); wt = lambda k: np.interp(m, np.concatenate([[0], MG]), np.concatenate([[(TA, 0, 0, W_DEL*W_TOUCH, 0)[k]], wg[:, k]])); Tout, uout, steam = wt(0), wt(1), wt(2)
     # throat wall: nickel 2.5 mm
     CR, LS = 3., 1.; tw_, kw, rw, cw = 2.5e-3, 60., 8900., 520.; g_f = .002; Tc_ = ex.Tc; qr, Qw = P.heat(ch, CR, LS, 850., EPS); c = ch['r']['c']; gf = c['cpf'][0]/(c['cpf'][0]-R/c['M'][0]); TB = np.log([1.013, 10., 16., 20., 26., 30.]), [352.9, 426.3, 446.2, 456.4, 469.2, 476.5]; Taw = Tc_*(1+(4*gf/(9*gf-5))**(1/3)*(gf-1)/2)/(1+(gf-1)/2)*(1-.7*.1); hgr = qr/(Tc_*(1+(4*gf/(9*gf-5))**(1/3)*(gf-1)/2)/(1+(gf-1)/2)-850.)
-    mfr = md0/(1+MR0); v = mfr/(856*np.pi*(ch['Dt']+2*tw_)*g_f); Re = 856*v*2*g_f/9e-4; hcr = .023*.25/(2*g_f)*Re**.8*12**.4; Tco = 293+.5*Qw/(mfr*3200)
+    mfr = md0/(1+MR0); v = mfr/(856*np.pi*(ch['Dt']+2*tw_)*g_f); Re = 856*v*2*g_f/9e-4; hcr = .023*.25/(2*g_f)*Re**.8*12**.4; Qw *= 1-1.1*.1; Tco = 293+.5*Qw/(mfr*3200)
     def wall(m, mf, T=293., kw=kw):
         """PRP-M6. The coolant side can't pass 5 K above the boiling point at the jacket's pressure (26 bar when rated) until the flux passes burnout; then a film of vapor cuts the wall off."""
         out = np.zeros(len(m)); film = False; C = rw*cw*tw_/.01

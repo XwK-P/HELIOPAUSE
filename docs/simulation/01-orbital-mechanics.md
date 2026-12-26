@@ -95,16 +95,20 @@ Here $t_0$ is the segment start, Δ its length in seconds, and $T_k$ the Chebysh
 | Measured against DE440 | Segment, days | Largest error, m | MB per century | Sized on a Kepler orbit | Segment, days | MB per century |
 |---|---|---|---|---|---|---|
 | Sun | 25 | below 0.001 | 0.49 | Phobos | 0.128 | 96 |
-| Mercury | 6.3 | 0.04 | 2.0 | Deimos | 0.80 | 15.4 |
-| Venus | 37.5 | 0.09 | 0.33 | Io | 0.72 | 17.1 |
-| Earth–Moon barycenter | 15.2 | 0.03 | 0.81 | Europa | 1.31 | 9.4 |
-| Mars system | 68.7 | 0.10 | 0.18 | Ganymede | 3.37 | 3.6 |
-| Jupiter, Saturn systems | 225 | 0.35, 0.03 | 0.05 each | Callisto | 6.7 | 1.8 |
-| Uranus system | 375 | 0.03 | 0.03 | Enceladus | 0.56 | 21.9 |
-| Neptune, Pluto systems | 500 | 0.04 | 0.02 each | Titan | 5.2 | 2.4 |
-| Moon | 4.55 | 0.001 | 2.7 | Triton | 2.9 | 4.2 |
+| Mercury | 6.3 | 0.002 | 2.0 | Deimos | 0.80 | 15.4 |
+| Venus | 18.7 | 0.007 | 0.66 | Io | 0.72 | 17.1 |
+| Earth–Moon barycenter | 15.2 | 0.001 | 0.81 | Europa | 1.31 | 9.4 |
+| Mars system | 34.4 | 0.004 | 0.36 | Ganymede | 3.37 | 3.6 |
+| Jupiter, Saturn systems | 112.5 | 0.010, 0.002 | 0.11 each | Callisto | 6.7 | 1.8 |
+| Uranus system | 187.5 | 0.003 | 0.07 | Enceladus | 0.56 | 21.9 |
+| Neptune, Pluto systems | 250 | 0.005, 0.006 | 0.05 each | Titan | 5.2 | 2.4 |
+| Moon | 4.55 | below 0.001 | 2.7 | Triton | 3.6 | 3.4 |
 
-The left half was measured on every segment from 1951 to 2149 with [measure_ephemeris_segments.py](checks/measure_ephemeris_segments.py), which halves a segment until its worst error is below 0.5 m and no two neighbors differ by more than 10⁻⁵ m/s where they join. At a joint, a craft whose numbers are kept about the body gets a small false kick against it. After a time *t*, a kick Δv has moved a nearly round orbit by up to 3 Δv *t* along its path. The limit keeps that below 3 m in a day for each joint. With segments of 9.1 days the Moon would jump by up to 0.37 m and 1.8 × 10⁻⁴ m/s, which moves a low lunar orbit by up to 47 m in a day. With 4.55 days it is 1.8 mm and 2.4 × 10⁻⁷ m/s. Sizes worked out from a Kepler orbit are too long, because a Kepler orbit is smoother than the real motion. For the Earth–Moon barycenter they would allow 122 days, which misses DE440 by 150 m, because the Moon adds monthly ripples. The moons on the right have only been sized that way, so the fitting job measures them against their own source and shortens the segment if it breaks either limit. Phobos, which takes more than half the storage, and Deimos are streamed in ten-year blocks.
+The left half was measured on every segment from 1951 to 2149 with [measure_ephemeris_segments.py](checks/measure_ephemeris_segments.py). It halves a segment until three limits hold: the worst error is below 0.5 m, and no two neighbors differ by more than 1 cm or by more than 10⁻⁵ m/s where they join.
+
+The two limits at the joints are for a craft in a low orbit. Its numbers are kept about the body, and at a joint they are converted from one segment to the next (ORB-M6), so they take on both jumps. After a time *t*, a jump of Δx in place and Δv in speed has moved a nearly round orbit by up to 3 Δv *t* + 3 *n* Δx *t* along its path, with *n* the mean motion. In a low orbit the limits keep that below 6 m in a day for each joint. The most that the table leaves is 1.4 m, for Jupiter at a height of 1,000 km. With segments of 9.1 days the Moon would jump by up to 0.37 m and 1.8 × 10⁻⁴ m/s, which moves a low lunar orbit by about 90 m in a day. With 4.55 days it is 0.1 mm and 1.5 × 10⁻⁷ m/s.
+
+Sizes worked out from a Kepler orbit are too long, because a Kepler orbit is smoother than the real motion. For the Earth–Moon barycenter they would allow 50 days, while even 30 days leave a jump of 5 cm, because the Moon adds monthly ripples. The moons on the right have only been sized that way, as the longest segment that keeps the three limits. So the fitting job measures them against their own source and shortens the segment if it breaks one. That job takes its samples at whole ticks. Seconds from J2000 in a 64-bit number are rounded by up to 0.5 µs, in which a planet moves 1 to 3 cm. Phobos, which takes more than half the storage, and Deimos are streamed in ten-year blocks.
 
 Pole direction and prime meridian come from the IAU working group's 2015 report [3], read from JPL's constants file pck00011 [25]. That report no longer covers Earth and the Moon, so the file keeps the 2009 values for them, and so do we. For Earth, with $T$ in Julian centuries and $d$ in days from J2000, the pole is at right ascension −0.641° $T$ and declination 90° − 0.557° $T$, and the prime meridian at 190.147° + 360.9856235° $d$. The 13 lunar libration terms are pre-tabulated as Chebyshev series of the three angles. With them the sub-Earth point averages 0.01° from zero longitude with swings of 7.9° and 6.8°, as it should.
 

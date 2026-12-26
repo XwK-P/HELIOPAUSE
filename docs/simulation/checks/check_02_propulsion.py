@@ -1087,13 +1087,20 @@ def price_checks():
     print(f"  turbopump mass against torque, free fit to {len(old)}: {np.exp(p[1]):.2f} x torque^{p[0]:.2f}; with exponent 0.6: {k_:.2f}. Rule over real: "+', '.join(f"{n} {mtp(tq[n])/kg[n]:.2f}" for n in TP))
     check('PRP-V35', f'turbopump mass from torque, rms of {len(old)}', np.sqrt(np.mean([np.log(mtp(tq[n])/kg[n])**2 for n in old])), 0, .25, 'C', '', True)
     print(f"  left out, Atlas MA-5 booster: rule {mtp((1800+1151)*745.7/(6314*np.pi/30)):.0f} kg; the table gives {875*.45359237:.0f} kg without saying whether for one pump or for both engines")
-    # an engine with its real pumps against the pump that PRP-M4 refers to: flow kg/s, density, vapor pressure bar, suction speed for each side; default discharge over pc; lowest inlet; efficiencies
-    for n, F_, e_, p_, kt, sides, geared, pin in (('F-1', 7.77, 16, 70., 1., ((1789, 1141, 1.01, 35e3, 1.45, .75), (788, 810, .01, 25e3, 1.65, .73)), True, 3.), ('H-1', 1., 8, 48., 1., ((246, 1141, 1.01, 35e3, 1.45, .75), (110, 810, .01, 25e3, 1.65, .73)), True, 3.),
-                                                  ('J-2', 1.023, 27.5, 54., 1., ((209, 1141, 1.01, 35e3, 1.45, .75), (38, 71, 1.01, 98e3, 1.65, .73)), False, 3.), ('LR87-AJ-7', 1.05, 8, 54., 1., ((265, 1450, .96, 35e3, 1.45, .75), (137, 900, .15, 25e3, 1.65, .73)), False, 3.),
-                                                  ('A-7', .40, 4, 22., 1.6, ((94, 1141, 1.01, 28e3, 1.12, .72), (69, 856, .06, 11e3, 1.46, .70)), True, 2.)):
-        om = [((pin-pv)*1e5/1.3/ro)**.75*S_/2733/np.sqrt(q/ro) for q, ro, pv, S_, k, e in sides]; om = [min(om)]*2 if geared else om
-        t0 = sum(q/ro*(k*p_-pin-1)*1e5/e/o for (q, ro, pv, S_, k, e), o in zip(sides, om)); real = sum(tq[m_] for m_ in ((n,) if n != 'J-2' else ('J-2 oxygen', 'J-2 hydrogen')))
-        d = kt*(mtp(real)-mtp(t0)); print(f"  {n}: reference pump {mtp(t0):.0f} kg at {'/'.join(f'{o*30/np.pi:.0f}' for o in om)} rpm, real torque {mtp(real):.0f} kg; the engine's fitted mass moves by {100*d/(1168*F_**.998*(e_/30)**.311*(p_/100)**-.337*kt):+.0f}%")
+    KG = {'F-1': 8444, 'H-1': 990, 'J-2': 1788, 'RL10A-3-3': 141, 'SSME': 3177, 'A-7': 1479*.45359237}     # engines, from the regression in main()
+    sh = {n: sum(v for k_, v in kg.items() if k_ == n or k_[:len(n)+1] == n+' ')/m_ for n, m_ in KG.items()}; print('  share of the turbopumps in the mass of the engine: '+', '.join(f'{n} {v:.2f}' for n, v in sh.items())+f"; mean {np.mean(list(sh.values())):.2f}")
+    check('PRP-V35', f'share of the turbopumps in {len(sh)} engines, worst difference', max((v-.20 for v in sh.values()), key=abs), 0, .06, 'C', '', True)
+    # specific speed omega sqrt(Q)/(dp/rho)^0.75 of the pumps in the same tables, with 70% efficiency: flow kg/s and density
+    FL = {'F-1': ((1789, 1141), (788, 810)), 'H-1': ((246, 1141), (110, 810)), 'LR87-AJ-7': ((265, 1450), (137, 900)), 'A-7': ((94, 1141), (69, 856)), 'J-2 oxygen': ((209, 1141),), 'J-2 hydrogen': ((38, 71),), 'RL10A-3-3': ((14, 1141), (2.8, 71)), 'SSME oxygen': ((486, 1141),), 'SSME hydrogen': ((67, 75),)}
+    ns = {(n, ro): s_*np.pi/30*np.sqrt(q/ro)/(p_*745.7*.7/q)**.75 for n, f_ in FL.items() for (p_, s_), (q, ro) in zip(TP[n][1:], f_)}; print('  specific speed: '+', '.join(f'{n} {ro:.0f} kg/m3 {v:.2f}' for (n, ro), v in ns.items()))
+    speed = lambda q, ro, pv, S_, pd, pin, top, bo=1.: min((max(0., pin-pv)*1e5/1.3/ro)**.75*S_*bo/2733, top*((pd-pin-1)*1e5/ro)**.75, 1e5*np.pi/30*np.sqrt(q/ro))/np.sqrt(q/ro)     # rad/s, pressures in bar; none above 100,000 rpm
+    # an engine with its real pumps against the pump that PRP-M4 refers to: flow kg/s, density, vapor pressure bar, suction speed, default discharge over pc, efficiency, highest specific speed for each side; one shaft or two; lowest inlet
+    for n, p_, sides, geared, pin in (('F-1', 70., ((1789, 1141, 1.01, 35e3, 1.40+.21/1.69, .75, 1.), (788, 810, .01, 25e3, 1.60+.21/1.69, .73, 1.)), True, 3.), ('H-1', 48., ((246, 1141, 1.01, 35e3, 1.45, .75, 1.), (110, 810, .01, 25e3, 1.65, .73, 1.)), True, 3.),
+                                      ('J-2', 54., ((209, 1141, 1.01, 35e3, 1.45, .75, 1.), (38, 71, 1.01, 98e3, 1.65, .73, .35)), False, 3.), ('LR87-AJ-7', 54., ((265, 1450, .96, 35e3, 1.45, .75, 1.), (137, 900, .15, 25e3, 1.65, .73, 1.)), False, 3.),
+                                      ('A-7', 22., ((94, 1141, 1.01, 28e3, 1.12, .72, 1.), (69, 856, .06, 11e3, 1.46, .70, 1.)), True, 2.)):
+        om = [speed(q, ro, pv, S_, k*p_, pin, top) for q, ro, pv, S_, k, e, top in sides]; om = [min(om)]*2 if geared else om
+        t0 = sum(q/ro*(k*p_-pin-1)*1e5/e/o for (q, ro, pv, S_, k, e, top), o in zip(sides, om)); real = sum(tq[m_] for m_ in ((n,) if n != 'J-2' else ('J-2 oxygen', 'J-2 hydrogen')))
+        print(f"  {n}: reference pump at {'/'.join(f'{o*30/np.pi:.0f}' for o in om)} rpm, real torque over its torque {real/t0:.2f}; the engine's fitted mass moves by {100*.20*((real/t0)**.6-1):+.0f}%")
     for n in ('SSME oxygen', 'SSME hydrogen'): check('PRP-V35', f'turbopump mass, {n}', mtp(tq[n]), kg[n], .30, 'C', 'kg')
 
     ut = 1.1; t, m = engine_run(lambda t: (1., ut), 12., .01, .35, y0=1.); K_ = .63; lo_, hi_ = .5, 3.
@@ -1105,11 +1112,11 @@ def price_checks():
     j = jacket(Dt, 4., 3., 1., mf, 15.)[2]/16; do, df = 1+.25+.03+.21/9, 1+.25+.03+.21/9+j
     for pi_ in ((2.57e5, 2.57e5), (2.7e5, 2.4e5)):
         P = (vo*(do*16e5-pi_[0])/.72+vf*(df*16e5-pi_[1])/.70); print(f"  first engine: discharge {do:.3f} and {df:.3f} of pc, {16*do:.1f} and {16*df:.1f} bar; inlets {pi_[0]/1e5:.1f} and {pi_[1]/1e5:.1f} bar: {P/1e3:.0f} kW, {P/W:.3f} kg/s of peroxide, torque at 10,000 rpm {P/1047.2:.0f} N m, turbopump {mtp(P/1047.2):.0f} kg")
-    nmax = lambda pin, S_, Q, rho, pv: 1e4*((pin-pv)/1.3/rho/y(1e4, Q, S_))**.75
-    print(f"  10,000 rpm with 1.3 times the margin needs {(1.3*1141*y(1e4, vo, 28000)+101e3)/1e5:.2f} bar of oxygen and {(1.3*856*y(1e4, vf, 11000)+5.6e3)/1e5:.2f} of alcohol; speed allowed at 1.5, 2 and 3 bar: "+', '.join(f"{min(nmax(q, 28000, vo, 1141, 101e3), nmax(q, 11000, vf, 856, 5.6e3)):.0f}" for q in (1.5e5, 2e5, 3e5))+' rpm')
-    t0 = sum(q*(k*16e5-3e5)/e for q, k, e in ((vo, 1.12, .72), (vf, 1.46, .70)))/(min(nmax(2e5, 28000, vo, 1141, 101e3), nmax(2e5, 11000, vf, 856, 5.6e3))*np.pi/30); print(f"  reference pump of the first engine: {mtp(t0):.1f} kg; a boost pump raises the speed 2.83 times and leaves {2.83**-.6:.3f} of the pump's mass")
-    alone = lambda pin: mtp((vo*(do*16e5-pin-1e5)/.72+vf*(df*16e5-pin-1e5)/.70)/(min(nmax(pin, 28000, vo, 1141, 101e3), nmax(pin, 11000, vf, 856, 5.6e3))*np.pi/30))
-    print('  its pump at a lowest inlet of so many bar, without and with a boost pump of 45% of the reference, kg: '+'; '.join(f"{q/1e5:g}: {alone(q):.1f}, {alone(q)*2.83**-.6+.45*mtp(t0):.1f}" for q in (1.3e5, 1.5e5, 2e5, 2.5e5, 3e5, 4e5)))
+    side = ((mo, 1141, 1.01, 28e3, do*16, .72), (mf, 856, .056, 11e3, df*16, .70)); shaft = lambda pin, bo=1., sd=side: min(speed(q, ro, pv, S_, pd, pin, 1., bo) for q, ro, pv, S_, pd, e in sd)
+    print(f"  10,000 rpm with 1.3 times the margin needs {(1.3*1141*y(1e4, vo, 28000)+101e3)/1e5:.2f} bar of oxygen and {(1.3*856*y(1e4, vf, 11000)+5.6e3)/1e5:.2f} of alcohol; speed allowed at 1.5, 2, 2.5 and 3 bar: "+', '.join(f"{shaft(q)*30/np.pi:.0f}" for q in (1.5, 2., 2.5, 3.))+f" rpm; the second limit alone allows {speed(mo, 1141, 1.01, 1e9, do*16, 2., 1.)*30/np.pi:.0f} for the oxygen at 2 bar")
+    ref = (side[0][:4]+(1.12*16, .72), side[1][:4]+(1.46*16, .70)); t0 = sum(q/ro*(pd-3)*1e5/e for q, ro, _, _, pd, e in ref)/shaft(2., 1., ref); print(f"  reference pump of the first engine: {mtp(t0):.1f} kg by the rule, at {shaft(2., 1., ref)*30/np.pi:.0f} rpm")
+    alone = lambda pin, bo=1.: (sum(q/ro*(pd-pin-1)*1e5/e for q, ro, _, _, pd, e in side)/shaft(pin, bo)/t0)**.6
+    print('  its pumps at a lowest inlet of so many bar over the reference, without and with a boost pump, and kg saved by it on an engine of 207 kg: '+'; '.join(f"{q:g}: {alone(q):.2f}, {alone(q, 2.83)+.45:.2f}, {.2*207*(alone(q)-alone(q, 2.83)-.45):+.1f}" for q in (1.3, 1.5, 2., 2.5, 3., 4.)))
     m0 = 1168*(Fv/1e6)**.998*(4/30)**.311*(16/100)**-.337; print(f"  mass by the fit of PRP-M4: {m0:.0f} kg conventional, {1.6*m0:.0f} sturdy, {.53*m0:.0f} light")
     # wall between coolant and gas at the throat: yield in MPa at temperatures in K, conductivity, limit of the hot side
     TY = [300, 500, 600, 700, 800, 900, 1000, 1200, 1300, 1400]; WALL = {'nickel': ([148, 148, 131, 112, 92, 62, 40, 40/3, 0, 0], 60., 1100), 'steel': ([205, 162, 148, 138, 129, 116, 103, 62, 31, 0], 25., 1100), 'copper alloy': ([250, 200, 170, 130, 80, 40, 0, 0, 0, 0], 330., 800)}
@@ -1133,8 +1140,51 @@ def price_checks():
             t_, Th, _, q_, k_d = sound(n, p, v); o.append(f"{p:.0f} bar {1e3*t_:.2f} mm, {Th:.0f} K, {q_/1e6:.1f} MW/m2, {k_d:.2f}"+(' too hot' if Th > WALL[n][2] else '')+(' burnout' if q_/1e6 > end else ''))
             if Th > WALL[n][2] or q_/1e6 > end: break
         print(f"  {n}, thinnest sound wall, same throat, coolant at {v:.0f} m/s with burnout at {end:.1f} MW/m2: "+'; '.join(o))
+    for n, v in (('nickel', 15.), ('nickel', 20.), ('copper alloy', 15.), ('copper alloy', 20.)):     # tubes or milled channels: 1 mm whatever the pressure
+        o = [(p, *throat(n, p, 1e-3, v)) for p in range(14, 60)]; end = 15*np.sqrt(v/20); p, Th, _, q_, _ = next(x for x in o if x[1] > WALL[n][2] or x[3]/1e6 > end); print(f"  {n}, 1 mm in tubes, coolant at {v:.0f} m/s: {'burnout' if q_/1e6 > end else 'too hot'} at {p} bar, {Th:.0f} K")
+    # walls and mass of a drawn engine: PRP-M4
+    def walls(Dt, eps, cr, Ls, b, ti, ri, pd):
+        """Both walls along the contour, kg. Outer wall of 304L against pd bar up to an area ratio of 4 behind the throat, 1 mm beyond."""
+        x, q = contour(Dt, eps, cr, max(Ls, .577*Dt/2*(cr**1.5-1)), b); L_ = np.concatenate([[0.], np.cumsum(np.hypot(np.diff(x), np.diff(q)))]); ss = np.linspace(0, L_[-1], 3000); x, q = np.interp(ss, L_, x), np.interp(ss, L_, q)
+        to = np.where((x > 0) & (q > Dt), 1e-3, np.maximum(1e-3, 1.4*pd*1e5*q/515e6)); return np.trapezoid(2*np.pi*q*(ti*ri+to*7900), ss)
+    cr0 = lambda F: float(np.interp(np.log(F), np.log([5e4, 1e5, 5e6, 7e6]), [4., 2., 2., 1.3]))
+    tdef = 1e-3
+    for i in range(60): Th, tn, _, _ = throat('nickel', 16., tdef); tdef = .4*tdef+.6*max(1e-3, 1.4*(1.46-.57)*16e5*Dt/2/(np.interp((min(Th, 1100.)+boil(1.46*16))/2, TY, WALL['nickel'][0])*1e6))
+    w_, w0 = walls(Dt, 4., 3., 1., .8, 2.5e-3, 8900., 16*df), walls(Dt, 4., cr0(Fv), 1., .8, min(tdef, 3e-3), 8900., 1.46*16); rp = mtp((vo*(do*16e5-2.57e5)/.72+vf*(df*16e5-2.57e5)/.70)/1047.2)/mtp(t0)
+    print(f"  first engine: walls {w_:.1f} kg against {w0:.1f} by default (inner wall {1e3*tdef:.2f} mm), pumps {rp:.3f} of the reference; fit {1.6*m0:.1f} kg, engine {1.6*m0*(1+.35*(w_/w0-1)+.20*(rp-1)):.1f} kg")
+
+    def drawn(liq, F, pc, eps, isp, mr, stu=False, cr=None, b=.8, xl=1., drop=.2, jk=.2, pin=None, ti=None, boost=False, one=False):
+        """Mass of a drawn open-cycle engine over the fit. liq: density, vapor pressure, suction speeds without and with an inducer and highest specific speed of the fuel, default L*."""
+        ro, pv, S0, S1, top, Ls = liq; md_ = F/isp/g0; q = (md_*mr/(1+mr)/1141, md_/(1+mr)/ro); c0 = cr0(F); cr = cr or c0; h0 = .21/c0**2; kl = .03 if stu else .20; Dt_ = np.sqrt(4*F/(np.pi*1.75*pc*1e5)); pr = 2. if stu else 3.; pin = pin or pr
+        def torque(po, pf, pin, bo=1.):
+            w = [speed(q_*r_, r_, v_, s_, p_, pin, t_, bo) for q_, r_, v_, s_, p_, t_ in zip(q, (1141, ro), (1.013, pv), ((28e3, S0) if stu else (35e3, S1)), (po, pf), (1., top))]
+            if one: w = [min(w)]*2
+            return sum(q_*(p_-pin-1)*1e5/.73/w_ for q_, p_, w_ in zip(q, (po, pf), w)), w
+        po = pc*(1+drop+kl+.21/cr**2); d0 = (1.12, 1.46) if stu else (1.40+h0, 1.60+h0); t_, w = torque(po, po+jk*pc, pin, 2.83 if boost else 1.); tr, _ = torque(d0[0]*pc, d0[1]*pc, pr); ti0 = 2e-3 if stu else 1e-3
+        W1, W0 = walls(Dt_, eps, cr, Ls*xl, b, ti or ti0, 8900., po+jk*pc), walls(Dt_, eps, c0, Ls, .8, ti0, 8900., d0[1]*pc)
+        return 1+.35*(W1/W0-1)+.20*((t_/tr)**.6+.45*boost-1), w[1]*30/np.pi
+    LQ = {'RP-1': (810, .01, 11e3, 25e3, 1., 1.15), 'methane': (422, 1.013, 11e3, 35e3, 1., 1.), 'hydrogen': (71, 1.013, 40e3, 98e3, .35, .65)}; rng = np.random.default_rng(1); ends = dict(b=(.6, 1.), cr=(1.3, 4.), xl=(.5, 1.5), drop=(.1, .35), jk=(.05, .5), pin=(1.3, 10.), boost=(True,), ti=(3e-3,))
+    for nm, o in (('RP-1, 1 MN, 50 bar, area ratio 10, sturdy', dict(liq=LQ['RP-1'], F=1e6, pc=50., eps=10., isp=299., mr=2.4, stu=True)), ('RP-1, 1 MN, 100 bar, 40', dict(liq=LQ['RP-1'], F=1e6, pc=100., eps=40., isp=324., mr=2.4)), ('RP-1, 7.8 MN, 70 bar, 16', dict(liq=LQ['RP-1'], F=7.77e6, pc=70., eps=16., isp=310., mr=2.4)),
+                  ('methane, 20 kN, 100 bar, 40', dict(liq=LQ['methane'], F=2e4, pc=100., eps=40., isp=333., mr=3.3)), ('methane, 2 MN, 100 bar, 40', dict(liq=LQ['methane'], F=2e6, pc=100., eps=40., isp=336., mr=3.3)), ('hydrogen, 1 MN, 54 bar, 27.5', dict(liq=LQ['hydrogen'], F=1.02e6, pc=54., eps=27.5, isp=419., mr=5.5))):
+        z, n_ = drawn(**o); print(f"  {nm}: default {z:.3f} of the fit, fuel pump at {n_:.0f} rpm; change in %: "+'; '.join(f"{k} "+', '.join(f"{v:g} {100*(drawn(**o, **{k: v})[0]-z):+.0f}" for v in vs) for k, vs in ends.items()))
+    o = dict(liq=LQ['RP-1'], F=1e6, pc=100., eps=40., isp=324., mr=2.4); print('  what a boost pump takes off a 1 MN engine at 100 bar, share of its mass at a lowest inlet of so many bar: '+', '.join(f"{q:g} {100*(drawn(**o, pin=q)[0]-drawn(**o, pin=q, boost=True)[0]):+.0f}%" for q in (1.3, 1.5, 2., 2.5, 3., 4.)))
+    low, high, off, wrong = 9., 0., 0., 0.
+    for i in range(600):
+        k = ('RP-1', 'methane', 'hydrogen')[i % 3]; F = 10**rng.uniform(3.7, 6.9); pc = rng.uniform(10., 300.); o = dict(liq=LQ[k], F=F, pc=pc, eps=rng.uniform(3., 80.), isp=320., mr=2.4 if k == 'RP-1' else 3.3 if k == 'methane' else 5.5, stu=i % 2 == 0, one=i % 4 < 2)
+        if i % 2: off = max(off, abs(drawn(**o)[0]-1))
+        d = dict(b=rng.uniform(.6, 1.), cr=rng.uniform(1.3, 6.), xl=rng.uniform(.5, 1.5), drop=rng.uniform(.1, .4), jk=rng.uniform(.03, .6), pin=min(.5*pc, rng.uniform(1.3, 20.)), ti=rng.uniform(1e-3, 4e-3), boost=rng.random() < .3); v = drawn(**o, **d)[0]; low, high = min(low, v), max(high, v)
+        wrong = max([wrong]+[1-drawn(**o, **{**d, k_: d[k_]*f_})[0]/v for k_, f_ in (('b', 1.05), ('xl', 1.05), ('drop', 1.05), ('jk', 1.05), ('ti', 1.05), ('pin', .95))])
+    for t_, v in (('lightest', low), ('heaviest', high)): check('PRP-V35', f'{t_} of 600 engines drawn at random, 5 kN to 8 MN, over the fit', v, 1, .80, 'A')
+    check('PRP-V35', 'default engine against the fit, worst of 300', off, 0, 1e-9, 'A'); check('PRP-V35', 'most mass that one of 3,600 steps toward a price takes off an engine', wrong, 0, 1e-3, 'A')
+    # shaft after flame-out: PRP-M7 with m = 0
+    def race(perox, E=1., dt=1e-3, tau=.35, top=0.):
+        for i in range(3000):
+            f_ = lambda E: 2/tau*((1.02*np.sqrt(E) if perox else 0.)-.02*E); E = max(0., E+dt*f_(E+.5*dt*f_(E))); top = max(top, E)
+            if E >= 1.44: return (i+1)*dt, np.sqrt(top)
+        return np.inf, np.sqrt(top)
+    check('PRP-V35', 'peroxide turbine after flame-out, time to 1.2 times rated speed, against the closed form', race(True)[0], .35/.02*np.log(1./(1.02-.024)), .02, 'A', 's'); print(f"  any other turbine: highest speed {race(False)[1]:.2f} of rated in 3 s")
     print('  combustion efficiency against drawn over default characteristic length: '+', '.join(f"{x:g}: {.01*(1-np.exp(3*(1-x))):+.4f}" for x in (.5, .65, .8, 1.25, 1.5, 2.)))
-    RT = R/c['M'][0]*.95*c['T'][0]; V = np.pi/4*Dt**2; gather = .05*md*.12
+    c1 = rocket(*al, 1.3, 16., 4.)['c']; RT = R/c1['M'][0]*.95*c1['T'][0]; V = np.pi/4*Dt**2; gather = .05*md*.12
     print(f"  hard start: unlit propellant gathers to at most {gather:.2f} kg at 5% flow; passes 1.35, 1.5 and 1.8 times rated pressure after "+', '.join(f"{-.12*np.log(1-f*16e5*V/RT/gather):.3f}" for f in (1.35, 1.5, 1.8))+' s')
 
 
@@ -1328,9 +1378,9 @@ def main():
     Ie = (1-x)*ch['Iv']+x*Iex; md = 1e6/(Ie*g0); k = (1-x)*ch['Iv']/Ie; At = np.pi/4*ch['Dt']**2*k; Dt = np.sqrt(4*At/np.pi); q, Q = heat(ch, 2., 1.0, 850, 20, 1.0)   # k: share of thrust from the main chamber
     print(f"  ideal {ch['I0']:.1f} s; kinetics {ch['kin']:.4f}, boundary layer {ch['bl']:.4f}, divergence {ch['div']:.4f}, c* {ch['cs']:.0f} m/s; chamber {ch['Iv']:.1f} s; GG {100*x:.2f}% at {Iex:.0f} s; engine {Ie:.1f} s vacuum, {Ie-PA*20*At/(md*g0):.1f} s sea level")
     print(f"  throat {Dt:.4f} m, exit {Dt*np.sqrt(20):.3f} m, flow {md:.1f} kg/s, sea-level thrust {1e3-PA*20*At/1e3:.0f} kN, throat heat flux {q/1e6:.0f} MW/m2, wall heat {Q/1e6:.0f} MW, stream MR {ch['mrs'].round(3)}")
-    a_ = ch['r']['c']['a'][0]; Dc = Dt*np.sqrt(2.); V = .8*np.sqrt(2*20e5/422); f1 = .5861*a_/Dc
+    c1 = rocket(CH4, 'LOX', 3.3, 100, 20)['c']; a_ = c1['a'][0]; Dc = Dt*np.sqrt(2.); V = .8*np.sqrt(2*20e5/422); f1 = .5861*a_/Dc
     print(f"  chamber {Dc:.3f} m, sound speed {a_:.0f} m/s, 1T {f1:.0f} Hz, fuel jet {V:.0f} m/s; index with like-on-like elements: 3 mm {.1*V/.003/f1:.2f} plain, {.1*V/.003/f1/3:.2f} with baffles and cavities; 5 mm {.1*V/.005/f1:.2f} plain, {.1*V/.005/f1/3:.2f} with both")
-    th_ = 1.0*ch['cs']/(R/ch['r']['c']['M'][0]*.95*ch['r']['c']['T'][0]); lo_, hi_ = .1, 1.
+    th_ = 1.0*ch['cs']/(R/c1['M'][0]*.95*c1['T'][0]); lo_, hi_ = .1, 1.
     for k in range(40):
         md = .5*(lo_+hi_); tb_ = .6e-3*(100*md/70)**-.5; lo_, hi_ = (lo_, md) if .20*md >= chug_need(th_/tb_)[0] else (md, hi_)
     print(f"  chamber filling time, L* 1.0 m: {1e3*th_:.2f} ms; delay at full thrust {.6*(100/70)**-.5:.2f} ms, needed dP/pc {chug_need(th_/(.6e-3*(100/70)**-.5))[0]:.3f}; lowest throttle with fixed orifices and a rated drop of 0.20: {hi_:.2f}")

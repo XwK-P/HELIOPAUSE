@@ -73,11 +73,11 @@ The type of injector element is one more variable of all these offsets but the a
 
 Different propellant pairs, engine cycles, materials and shield types are separate families with separate functions. A parameter that varies within a flight is stored at up to five knots, with straight lines between them, in truth and belief alike. Drag uses Mach 0.4, 0.9, 1.2, 2 and 4.
 
-**A new block** (a revised design) starts from its nearest relative. Each offset $j$ has its own distance $\delta_j$ in the variables it reads, and $\rho_j=e^{-\delta_j^2/2}$. With $R$ the diagonal matrix of the $\rho_j$, $\mathbf m$ and $P$ the relative's mean and covariance of type offsets, and $P_0$ the starting covariance, which is diagonal:
+**A new block** (a revised design) starts from what tests taught about its relatives. These are the tested blocks of the same family, up to eight of them, for which the belief keeps the type offsets side by side in $\mathbf m$ and $P$. For each offset $j$, let $\mathbf k_j$ hold $e^{-\delta^2/2}$ between the new block and each relative, in the variables that this offset reads, $\mathcal K_j$ the same among the relatives, and $\mathbf c_j=\mathcal K_j^{-1}\mathbf k_j$. With $C$ the matrix that has the $\mathbf c_j$ in its rows, and $D$ diagonal:
 
-$$\mathbf m_{new}=R\,\mathbf m,\qquad P_{new}=RPR+P_0-RP_0R$$
+$$\mathbf m_{new}=C\,\mathbf m,\qquad P_{new}=CPC^T+D,\qquad D_{jj}=\tau_j^2\,(1-\mathbf k_j\cdot\mathbf c_j)$$
 
-The nearest relative is the one with the largest sum of $\rho_j$.
+This is the rule by which PRE-M3 carries a lesson to other conditions. With one relative, $\mathbf c_j$ is the single number $\rho_j=e^{-\delta_j^2/2}$. Relatives closer than 0.05 lengths in the variables of an offset count as one for it. A block that was never tested is no relative. So ten steps of 5% without a test leave the same band as one step of 65%, as they should, because the truth moved just as far. A ninth tested block replaces the one that is farthest from it.
 
 At half a length, a well-tested relative cuts the starting spread to 55% of a fresh design's, and at one length to 82%.
 
@@ -212,7 +212,7 @@ As a test, the example vehicle was given a commanded cutoff at 1,680 m/s, with a
 
 **Failures inside rehearsals.** Because hidden limits are drawn too, some rehearsals fail. Remove those runs from the band. Report each mechanism as a named threat with its smallest margin, for example "pump inlet pressure comes within 4% of its limit near the end of the burn". Never report how many runs failed, because that is a reliability percentage.
 
-**On the Bench** the runs of a firing plan switch off the breaking, and nothing else. A tank still runs dry, a pump still races and a wall still heats past its limit. Otherwise a design past a limit would leave no run to draw, just when the player needs the picture. The trace goes on past the crossing, and the limit it crossed is the named threat. One more run has every input at its mean. The figures that the Bench prints come from that run, while each band stays centered on the average of the others.
+**On the Bench** the runs of a firing plan switch off the breaking, and nothing else. A tank still runs dry, a pump still races and a wall still heats past its limit. Otherwise a design past a limit would leave no run to draw, just when the player needs the picture. The trace goes on past the crossing, and the limit it crossed is the named threat. Crossing a limit therefore doesn't make another sequence of events here. An early cutoff, a pump that races or a dry tank does. One more run has every input at its mean. The figures that the Bench prints come from that run, while each band stays centered on the average of the others.
 
 **Quick runs.** Point-mass flight with attitude held on its program, stepped with a fourth-order Runge–Kutta method at up to 1.5 s and landing exactly on each event, reproduced a converged run within 0.002% in apogee and 0.003% in peak dynamic pressure. Quick runs serve sensitivities, learning from flights and large design edits. Bands on temperatures, tanks, control and loads need full runs with the step sizes of the [foundations](00-foundations.md#5-step-sizes).
 
