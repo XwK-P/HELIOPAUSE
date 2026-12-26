@@ -60,7 +60,7 @@ impl PlumePass {
             e.intensity = if i < PIECES {
                 let mix = |k: usize| self.pieces[low][i][k] * (1.0 - blend) + self.pieces[low + 1][i][k] * blend;
                 let jet = Vec3::new(mix(0) as f32, mix(1) as f32, mix(2) as f32) * fade as f32;
-                if i == 0 { jet + small_light(frame) } else { jet }
+                jet + small_light(frame, i)
             } else {
                 strike_light(chamber) / STRIKE_PIECES as f32
             };
@@ -69,13 +69,15 @@ impl PlumePass {
 }
 
 /// Candela from the igniter's sparks and from fuel that burns at the lip after shutdown.
-fn small_light(frame: &FrameUniform) -> Vec3 {
-    let lazy = Vec3::new(2.2, 0.72, 0.05) * (LAZY_LIGHT * FIRE_DIAL * frame.lazy * frame.lazy);
-    let sparks = Vec3::new(2.0, 0.78, 0.13) * (120.0 * frame.igniter);
-    lazy + sparks
+/// The first `LAZY_PIECES` lights below the nozzle share the leftover flame, which hangs about 2 m down.
+fn small_light(frame: &FrameUniform, piece: usize) -> Vec3 {
+    let sparks = if piece == 0 { 120.0 * frame.igniter } else { 0.0 };
+    let lazy = if piece < LAZY_PIECES { LAZY_LIGHT * FIRE_DIAL * frame.lazy / LAZY_PIECES as f32 } else { 0.0 };
+    Vec3::new(2.0, 0.78, 0.13) * sparks + Vec3::new(2.2, 0.72, 0.05) * lazy
 }
+const LAZY_PIECES: usize = 3;
 /// Leftover flame at its largest, cd (docs/simulation/missions/first-static-firing.md, start and shutdown).
-const LAZY_LIGHT: f32 = 1300.0;
+const LAZY_LIGHT: f32 = 9700.0;
 
 /// Candela from the patch where the jet strikes the deflector: `strike` in shaders/plume.wgsl summed up.
 /// The jet no longer reaches the plate at speed below a fifth of rated pressure.

@@ -69,30 +69,35 @@ const STRIKE_SIZE = vec3f(0.32, 0.06, 0.32);    // along the plate, out of it, a
 const STRIKE_GLOW: f32 = 8.5e4;
 
 // What is left in the engine burns in the open air after shutdown: slow, sooty tongues that hang from the
-// lip, curl around it and rise. Their light is `lazy_light` in src/passes/plume.rs.
+// lip, curl around it and rise. It fills a volume in proportion to the alcohol still running out, 1.5 m wide
+// and 2.9 m tall at first. Its light is `LAZY_LIGHT` in src/passes/plume.rs.
 fn lazy_flame(p: vec3f) -> Fire {
     if frame.lazy <= 0.0 { return Fire(vec3f(0.0), 0.0); }
-    let q = p - frame.nozzle;
+    let size = pow(frame.lazy, 1.0 / 3.0);
+    let q = (p - frame.nozzle) / size;
     let r = length(q.xz);
-    let size = mix(0.35, 1.0, frame.lazy);
-    // Below the lip the flame fills the opening, above it a ring climbs the outside of the bell.
-    let below = r / (frame.nozzle_radius * mix(1.05, 0.55, clamp(-q.y / (0.9 * size), 0.0, 1.0)));
-    let above = abs(r - frame.nozzle_radius * 1.25 - 0.12 * q.y) / (0.09 + 0.05 * q.y);
-    let reach = select(-q.y / (0.9 * size), q.y / (0.8 * size), q.y > 0.0);
-    if reach >= 1.0 { return Fire(vec3f(0.0), 0.0); }
+    // Below the lip it widens and tapers off, above it a ring climbs the outside of the bell.
+    let down = -q.y / 2.1;
+    let up = q.y / 0.8;
+    let reach = max(down, up);
+    if reach >= 1.0 || r > 1.0 { return Fire(vec3f(0.0), 0.0); }
+    let below = r / mix(0.30, 0.80, smoothstep(0.0, 0.4, down) * (1.0 - 0.75 * smoothstep(0.45, 1.0, down)));
+    let bell = frame.nozzle_radius / size;
+    let above = abs(r - bell * 1.2 - 0.10 * q.y) / (0.12 + 0.08 * q.y);
     let from_edge = select(below, above, q.y > 0.0);
     let t = frame.time;
     let turn = atan2(q.z, q.x);
-    let sway = noise3(vec3f(q.x * 4.0, q.y * 2.5 - t * 1.9, q.z * 4.0 + 3.0));
-    let lick = noise3(vec3f(q.x * 9.0 + sway * 2.0, q.y * 5.0 - t * 3.4, q.z * 9.0));
-    let tongue = noise3(vec3f(cos(turn) * 1.7, t * 0.8 - q.y, sin(turn) * 1.7));
-    let body = 1.15 - from_edge * from_edge - reach * reach * 1.1 + (sway - 0.5) * 1.5 + (lick - 0.5) * 0.9 + (tongue - 0.6) * 1.2 * smoothstep(0.0, 0.3, reach);
-    let heat = smoothstep(0.1, 0.9, body);
+    // Tongues of flame rise a meter or two a second, whatever the size of the fire.
+    let sway = noise3(vec3f(q.x * 2.4, p.y * 1.5 - t * 1.6, q.z * 2.4 + 3.0));
+    let lick = noise3(vec3f(q.x * 6.0 + sway * 2.0, p.y * 3.2 - t * 4.0, q.z * 6.0));
+    let tongue = noise3(vec3f(cos(turn) * 1.7, t * 0.8 - p.y, sin(turn) * 1.7));
+    let body = 1.05 - from_edge * from_edge - reach * reach * 0.9 + (sway - 0.5) * 1.7 + (lick - 0.5) * 1.1 + (tongue - 0.6) * 1.2 * smoothstep(0.0, 0.3, reach);
+    let heat = smoothstep(0.05, 0.9, body);
     if heat <= 0.0 { return Fire(vec3f(0.0), 0.0); }
     let tint = mix(vec3f(2.6, 0.63, 0.02), vec3f(1.95, 0.80, 0.08), heat);
-    return Fire(tint * (LAZY_GLOW * frame.fire_dial * heat * heat * smoothstep(0.0, 0.25, frame.lazy)), 0.5 * heat);
+    return Fire(tint * (LAZY_GLOW * frame.fire_dial * heat * heat), 0.4 * heat);
 }
-const LAZY_GLOW: f32 = 8.0e3;   // cd/m² per meter: soot at 1,700 K (PRP-M22, leftover flame)
+const LAZY_GLOW: f32 = 1.34e4;   // cd/m² per meter: soot at 1,700 K (PRP-M22, leftover flame)
 
 fn fire(p: vec3f) -> Fire {
     let j = free_jet(p);
