@@ -61,24 +61,25 @@ Four rules carry the plan.
 
 Two things we take as settled by your approval of the design on 25 December: the game aims for the look of a big-budget production, and no crew member's face is shown. Tell us if you read it differently.
 
-## 3. How the coordinator runs this plan
+## 3. How we run this plan
 
-**Who merges.** On 26 December Puyang gave us the repository and said to merge any pull request that looks good to us. Until the merge job of the [test design](../tech/07-testing-and-build.md#7-build-servers-and-cost) runs, a thread may merge its own pull request on two conditions. A fresh agent has reviewed it and, if it changes code, has seen `cargo xtask verify` pass on a clean copy that includes the current `main`. And the coordinator has agreed. Changes to protected paths go through the technical director. Judging a milestone stays with Puyang.
+**Two threads run it.** The coordinator talks with Puyang, starts threads, and passes on answers and judgments. The production thread, which wrote this plan, follows the merges, keeps [status.toml](status.toml), and tells the coordinator what can start next.
+
+**Who merges.** On 26 December Puyang gave us the repository and said to merge any pull request that looks good to us. Until the merge job of the [test design](../tech/07-testing-and-build.md#7-build-servers-and-cost) runs, a thread may merge its own pull request on two conditions. A fresh agent has reviewed it and, if it changes code, has seen `cargo xtask verify` pass on a clean copy that includes the current `main`. And the coordinator has agreed. A small change that the coordinator asked for and that touches only `docs/production/` needs no reviewer, because the script checks it. Changes to protected paths go through the technical director. Judging a milestone stays with Puyang.
 
 **Each time a thread ends, Puyang answers, or a judgment comes in:**
 
-1. Record it in [status.toml](status.toml). Only the coordinator edits that file, in a small commit of its own. An experiment is done only when it is merged *and* met its pass mark.
-2. Run `python3 docs/production/checks/plan.py next`. It lists what can start, the most urgent first, and what is held back and why.
-3. Fill the free places from the top of the list. A thread whose next package follows from its last one goes on without a new place, and the list puts those first.
-4. Pass on every ask in the list at once. People take longer than threads.
-5. After each judgment, bring Puyang one short report: what passed, what it cost, what comes next, and which commits touched protected paths.
+1. The production thread records it in `status.toml`. No other thread edits that file, and the change is a small pull request of its own. An experiment is done only when it is merged *and* met its pass mark.
+2. The production thread runs `python3 docs/production/checks/plan.py`, which checks the file, and `plan.py next`. That lists what can start, the most urgent first, and what is held back and why.
+3. The coordinator fills the free places from the top of the list. A thread whose next package follows from its last one goes on without a new place, and the list puts those first.
+4. The coordinator passes on every ask in the list at once. People take longer than threads.
+5. After each judgment, the coordinator brings Puyang one short report: what passed, what it cost, what comes next, and which commits touched protected paths.
 
 **What to start next, as things stand on 26 December:**
 
 | When this happens | Start |
 |---|---|
-| Now. The code workspace is merged, and the art, audio and interface thread waits for its usage limit until 29 December | The test rules, in the free place |
-| The next place is free | The campaign, from its saved notes |
+| Now. Five threads run instead of three, because Puyang asked on 26 December to continue all work | Nothing new until fewer than three run, except the next package of a thread that ends one. If the usage limit stops them again, the campaign pauses first |
 | The simulation documents are merged | Their thread goes on with plumes, then the validation plan. The Bench, Record and Procedures documents may start |
 | The night engine is built, its reference photographs are merged, and the Mac mini is connected | Ask Puyang to judge it |
 | The test rules and the simulation documents are merged | The probe's tests. The probe and the console panel follow once the night engine is merged too, because they take over crates it began |
@@ -87,7 +88,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 - **A gate or milestone fails.** Work on later milestones stops, except documents. One repair thread starts, and may change what builders made for that milestone, never its tests. Puyang is asked for new players at the same moment. If only the view of Earth or the docking prototype fails, the work that doesn't build on it goes on.
 - **An experiment misses its mark.** It goes on the list of failures, not of finished work. The script then shows what the technical plan does in that case. One repair thread does it, and the experiment runs again.
-- **A finished package turns out to be faulty.** Whoever owns the path now fixes it. If nobody does, the thread that found it borrows the path, and the coordinator notes the loan in `status.toml`. Packages that need the path wait.
+- **A finished package turns out to be faulty.** Whoever owns the path now fixes it. If nobody does, the thread that found it borrows the path, and the production thread notes the loan in `status.toml`. Packages that need the path wait.
 - **The usage limit stops a thread.** A thread that waits for a limit doesn't count as one of the three, so the next package can start in its place. Threads push unfinished work to their branch at every step, so nothing is lost. When the allowance returns, the most urgent thread goes first. A thread still silent a day later is replaced by a new one with the same brief and branch.
 - **Puyang doesn't answer.** We ask again after three days, then once a week, with all open questions in one message. No answer never counts as a pass.
 
@@ -100,14 +101,15 @@ Two things we take as settled by your approval of the design on 25 December: the
 - You never write or edit the test that accepts your code. Tests come from a test-author package, which is merged before your package starts.
 - A change to a protected path (tests, reference data, baselines, build rules) goes in a pull request of its own, which the technical director merges.
 - Before you ask for a merge, a fresh agent reviews the change against the document without seeing your reasoning.
-- Report the package's cost and how many tries it took. That is how we replace our guesses.
+- When your last pull request is merged, tell the production thread at once, with what the package cost and how many tries it took. Nothing that waits for your package can start before that, and the cost replaces our guesses.
 - Large fan-outs of agents are for reviews before a milestone, not for everyday work.
 
 **Roles.** A role is a kind of thread, not a person.
 
 | Role | Does | Started |
 |---|---|---|
-| Coordinator (senior producer) | Starts threads, keeps status, reports to Puyang | Running |
+| Coordinator (senior producer) | Starts threads, passes on answers, reports to Puyang | Running |
+| Production | Keeps this plan and `status.toml`, says what can start next | One thread, kept open |
 | Technical director | Freezes each stage's interfaces, rules on shared files, merges protected paths | At each stage's `interfaces` package, and when asked |
 | Builder | Writes code for one package | One thread per package |
 | Test author | Writes acceptance tests from the documents before the code exists | One thread per stage |
@@ -122,7 +124,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 ### Groundwork: 25 packages, about 24 allowances
 
-Three threads are open: the night engine with the code workspace, the simulation documents, and the art, audio and interface direction. The campaign design is paused. Only the crew document waits for it, and nothing before orbit and return does.
+The code workspace is merged. Five threads are open: the night engine, the simulation documents, the test rules, the art, audio and interface direction, and the campaign design. The campaign can wait if the usage runs short. Only the crew document needs it, and nothing before orbit and return does.
 
 Then, in this order:
 
@@ -206,7 +208,7 @@ The [game design](../design/game-design-document.md#12-the-first-playable-slice)
 | Can we make one beautiful thing? (X-01) | Puyang says "I would put this in the trailer", beside three photographs of real tests that someone else chose first |
 | Is it fast enough? (X-03, X-14) | At least 20 frames a second on the Mac mini, and 40 on a current Windows gaming PC. The goal on the Mac mini is 30, and orbit and return must reach it |
 
-**Stop.** One more round. After a second failure drawing stops, and Puyang chooses between the options in [the technical plan](../tech/09-risks-and-first-experiments.md#3-the-first-experiments). The Stand can't start until then. The test rules and the documents go on. So does the probe, as long as the coordinator lists in `status.toml` the paths the repair really needs and leaves the probe's crates out. If only the speed fails, we cut or replace the slowest drawing step first.
+**Stop.** One more round. After a second failure drawing stops, and Puyang chooses between the options in [the technical plan](../tech/09-risks-and-first-experiments.md#3-the-first-experiments). The Stand can't start until then. The test rules and the documents go on. So does the probe, as long as the production thread lists in `status.toml` the paths the repair really needs and leaves the probe's crates out. If only the speed fails, we cut or replace the slowest drawing step first.
 
 ### Gate 1: The Stand
 
