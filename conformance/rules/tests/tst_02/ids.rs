@@ -7,6 +7,7 @@ use conformance_rules::{Cases, Folder, Planted};
 pub fn add(cases: &mut Cases) {
     not_registered(cases);
     tables(cases);
+    forms(cases);
     defined_twice(cases);
     changed_only_there(cases);
     numbers_changed(cases);
@@ -77,6 +78,7 @@ fn tables(cases: &mut Cases) {
         ("lamps whose names only look like ids", "RS-232"),
         ("heights, which are no checks", "GLO-30"),
         ("places, which are no checks", "WGS-84"),
+        ("numbers of a new subject that don't start with 0", "GAR-10"),
     ] {
         cases.honest(&format!("a table of {name}"), move |f| f.write(GARDEN, &garden("Probe", id)));
     }
@@ -85,6 +87,47 @@ fn tables(cases: &mut Cases) {
         f.add(PENDULUM, "| PEN-V12 | drift by night | about 7 | 2% | m | Lab book | component test | | |\n")?;
         write_register(f)
     });
+}
+
+/// What an id looks like, and what was meant to be one.
+fn forms(cases: &mut Cases) {
+    for (cell, last) in [
+        ("GAR-V4", "GAR-V4"),
+        ("GAR-T4", "GAR-T4"),
+        ("GAR-V4e", "GAR-V4e"),
+        ("GAR-V4ef", "GAR-V4ef"),
+        ("GAR-V4C", "GAR-V4C"),
+        ("GAR-V4eC", "GAR-V4eC"),
+        ("GAR-04eC", "GAR-04eC"),
+        ("GAR-V4a, b", "GAR-V4b"),
+        ("GAR-V4fC, N, O", "GAR-V4fO"),
+    ] {
+        let text = garden("Case", cell);
+        cases.fault(&format!("the id {cell}, not registered"), &[last, GARDEN], move |f| f.write(GARDEN, &text));
+        let text = garden("Case", cell);
+        cases.honest(&format!("the id {cell}, registered and used"), move |f| {
+            f.write(GARDEN, &text)?;
+            f.add(PUMP, &format!("// Held to {last}.\n"))?;
+            write_register(f)
+        });
+    }
+    for id in ["GAR-V4fH", "GAR-V4N"] {
+        cases.fault(&format!("the id {id} in code, where only GAR-V4fC, N and O are defined"), &[PUMP], move |f| {
+            f.write(GARDEN, &garden("Case", "GAR-V4fC, N, O"))?;
+            f.add(PUMP, &format!("// Held to {id}.\n"))?;
+            write_register(f)
+        });
+    }
+    for header in ["ID", "Case"] {
+        for cell in ["GAR-V3-1", "GAR V3", "GAR-V3CN", "GAR-V3abc"] {
+            let text = garden(header, cell);
+            cases.fault(&format!("{cell} under {header}, meant to be an id"), &[GARDEN, cell], move |f| f.write(GARDEN, &text));
+        }
+        for cell in ["GAR-F2a", "GAR-M2", "The north gate", "GAR hedge"] {
+            let text = garden(header, cell);
+            cases.honest(&format!("{cell} under {header}, which is no id"), move |f| f.write(GARDEN, &text));
+        }
+    }
 }
 
 fn defined_twice(cases: &mut Cases) {
@@ -138,7 +181,7 @@ fn changed_only_there(cases: &mut Cases) {
 fn numbers_changed(cases: &mut Cases) {
     for (name, id, path, from, to) in [
         ("a new number", "LAB-05", CHECKS, "answers the switch.", "answers the switch in 3 s."),
-        ("another number", "LAB-01", CHECKS, "after 2 hours", "after 3 hours"),
+        ("another number", "LAB-02", CHECKS, "and 10 kg", "and 12 kg"),
         // Stricter, but a program can't know that.
         ("a smaller number", "ROM-02", ROOMS, "at most 2 minutes", "at most 1 minute"),
         ("a number ten times as large", "ROM-02", ROOMS, "at most 2 minutes", "at most 20 minutes"),

@@ -34,8 +34,8 @@ const CUTTING: [&str; 7] = ["min", "max", "clamp", "min_by", "max_by", "min_by_k
 /// They put something in the place of a value that isn't there.
 const STANDING_IN: [&str; 6] = ["unwrap_or", "unwrap_or_else", "map_or", "map_or_else", "or", "or_else"];
 /// They keep some of a list, and what they ask a value when they leave out the ones that failed.
-const KEEPING: [&str; 7] = ["filter", "filter_map", "flat_map", "retain", "take_while", "skip_while", "partition"];
-const SOUND: [&str; 6] = ["ok", "is_ok", "is_finite", "is_nan", "is_infinite", "is_normal"];
+const KEEPING: [&str; 8] = ["filter", "filter_map", "flat_map", "retain", "partition", "take_while", "skip_while", "map_while"];
+const SOUND: [&str; 9] = ["ok", "is_ok", "is_err", "is_some", "is_none", "is_finite", "is_nan", "is_infinite", "is_normal"];
 const ROUNDING: [&str; 4] = ["round", "floor", "ceil", "trunc"];
 const LEFT_OUT: &str = "this can leave out a run that failed. Let it give f64::NAN, which conformance_register::largest and smallest hand on";
 

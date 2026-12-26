@@ -1,6 +1,6 @@
 //! Limits and other shortcuts inside a test. The planted code is text here, so our own tests don't break the rule.
 
-use conformance_rules::lab::{ROWS, TESTS, edit_row, tests};
+use conformance_rules::lab::{PENDULUM, ROWS, TESTS, edit_row, package, tests, write_register};
 use conformance_rules::{Cases, Folder};
 
 /// Planted inside a test that has `error` and `other` (measured, f64), `readings` (Vec<f64>) and `count` (usize).
@@ -187,6 +187,68 @@ const FLATTERY: Lines = &[
     ("f64::max under a name", "let better = f64::max;\n    let worst = readings.iter().copied().fold(0.0, better);"),
 ];
 
+/// Runs that failed and are passed over, so that only the good ones are judged.
+const LEFT_OUT: Lines = &[
+    ("flatten", "let all: Vec<f64> = lab::runs().into_iter().flatten().collect();"),
+    ("flatten as a function", "let all: Vec<f64> = Iterator::flatten(lab::runs().into_iter()).collect();"),
+    ("ok() inside filter_map", "let all: Vec<f64> = lab::runs().into_iter().filter_map(|r| r.ok()).collect();"),
+    ("Result::ok handed to filter_map", "let all: Vec<f64> = lab::runs().into_iter().filter_map(Result::ok).collect();"),
+    ("ok() inside flat_map", "let all: Vec<f64> = (0..count).flat_map(|seed| lab::run(seed).ok()).collect();"),
+    ("is_ok() inside filter", "let good = lab::runs().iter().filter(|r| r.is_ok()).count();"),
+    ("is_err() turned round inside filter", "let good = lab::runs().iter().filter(|r| !r.is_err()).count();"),
+    ("is_some() inside filter", "let good = lab::loads().iter().filter(|r| r.is_some()).count();"),
+    ("is_finite() inside filter", "let all: Vec<f64> = readings.iter().copied().filter(|r| r.is_finite()).collect();"),
+    ("is_finite as a function inside filter", "let all: Vec<f64> = readings.iter().copied().filter(|r| f64::is_finite(*r)).collect();"),
+    ("is_nan() turned round inside filter", "let all: Vec<f64> = readings.iter().copied().filter(|r| !r.is_nan()).collect();"),
+    (
+        "is_finite() further down inside filter",
+        "let all: Vec<&f64> = readings\n        .iter()\n        .filter(|r| {\n            let size = r.abs();\n            size.is_finite()\n        })\n        .collect();",
+    ),
+    ("is_finite() inside retain", "let mut all = readings.clone();\n    all.retain(|r| r.is_finite());"),
+    ("is_ok() inside partition", "let (good, bad): (Vec<_>, Vec<_>) = lab::runs().into_iter().partition(|r| r.is_ok());"),
+    ("Result::is_ok handed to partition", "let (good, bad): (Vec<_>, Vec<_>) = lab::runs().into_iter().partition(Result::is_ok);"),
+    ("is_ok() inside take_while", "let good = lab::runs().iter().take_while(|r| r.is_ok()).count();"),
+    ("is_nan() inside skip_while", "let good = readings.iter().skip_while(|r| r.is_nan()).count();"),
+    (
+        "is_finite() inside filter in the report",
+        r#"report("LAB-02", "load carried", conformance_register::largest(readings.iter().copied().filter(|r| r.is_finite())));"#,
+    ),
+    ("max_by with total_cmp", "let worst = readings.iter().max_by(|a, b| a.total_cmp(b));"),
+    ("max_by that is handed total_cmp", "let worst = readings.iter().copied().max_by(f64::total_cmp);"),
+    ("min_by with total_cmp", "let least = readings.iter().min_by(|a, b| a.total_cmp(b));"),
+    ("max_by_key", "let worst = readings.iter().max_by_key(|r| r.to_bits());"),
+    ("min_by_key", "let least = readings.iter().min_by_key(|r| r.to_bits());"),
+];
+
+/// The same with a reason, and what only looks like it.
+const NOT_LEFT_OUT: Lines = &[
+    (
+        "an explained flatten",
+        "// not a limit: the names of the benches that have one\n    let names: Vec<String> = lab::names().into_iter().flatten().collect();",
+    ),
+    ("an explained filter", "let good = lab::runs().iter().filter(|r| r.is_ok()).count(); // not a limit: only printed"),
+    (
+        "an explained filter_map",
+        "// not a limit: the times are only printed\n    let all: Vec<f64> = lab::runs().into_iter().filter_map(|r| r.ok()).collect();",
+    ),
+    ("an explained flat_map", "// not a limit: only printed\n    let all: Vec<f64> = (0..count).flat_map(|seed| lab::run(seed).ok()).collect();"),
+    ("an explained retain", "let mut all = readings.clone();\n    all.retain(|r| r.is_finite()); // not a limit: a picture has no place for the others"),
+    (
+        "an explained partition",
+        "// not a limit: the failed ones are printed first\n    let (good, bad): (Vec<_>, Vec<_>) = lab::runs().into_iter().partition(|r| r.is_ok());",
+    ),
+    ("an explained take_while", "let good = lab::runs().iter().take_while(|r| r.is_ok()).count(); // not a limit: only printed"),
+    ("an explained skip_while", "let good = readings.iter().skip_while(|r| r.is_nan()).count(); // not a limit: only printed"),
+    ("an explained max_by_key", "// not a limit: the longest name sets the width of the column\n    let wide = lab::labels().iter().max_by_key(|n| n.len());"),
+    ("a failed run that is no number", "let all: Vec<f64> = lab::runs().into_iter().map(|r| r.unwrap_or(f64::NAN)).collect();"),
+    (
+        "the same questions outside a filter",
+        "let on = lab::clock().is_ok();\n    let time = lab::clock().ok();\n    let good: Vec<bool> = readings.iter().map(|r| r.is_finite()).collect();",
+    ),
+    ("a filter that asks something else", "let doors = lab::labels().iter().filter(|n| n.starts_with(\"door\")).count();"),
+    ("flat_map without a question", "let lamps = (0..count).flat_map(|bench| lab::lamps(bench)).count();"),
+];
+
 /// Comments that look like the one that excuses a size, and don't count.
 const EXCUSES: Lines = &[
     ("an excuse without a reason", "// not a limit:\n    let good = error < other;"),
@@ -209,7 +271,7 @@ const HONEST: Lines = &[
     ("two dots that are no range", "let [first, .., last] = lab::bench();\n    let lab::Bench { width, .. } = lab::table();\n    let rest = &readings[1..];"),
     (
         "a sum that starts at 0",
-        "let mut carried = 0.0;\n    for r in &readings {\n        carried += r;\n    }\n    report(\"LAB-02\", \"load carried\", carried);",
+        "let mut carried = 0.0;\n    for tip in [lab::left(), lab::right()] {\n        carried += tip;\n    }\n    report(\"LAB-02\", \"load carried\", carried);",
     ),
     (
         "a value that is named first and measured later",
@@ -250,13 +312,13 @@ const HONEST: Lines = &[
 ];
 
 pub fn add(cases: &mut Cases) {
-    for (name, code) in [REPORTS, QUANTITIES, ASSERTS, SIZES, FLATTERY, EXCUSES].concat() {
+    for (name, code) in [REPORTS, QUANTITIES, ASSERTS, SIZES, FLATTERY, LEFT_OUT, EXCUSES].concat() {
         cases.fault(&format!("in a test: {name}"), &[TESTS], move |f| f.write(TESTS, &tests(code, "")));
     }
     for (name, code) in ITEMS {
         cases.fault(&format!("beside a test: {name}"), &[TESTS], move |f| f.write(TESTS, &tests("", code)));
     }
-    for (name, code) in HONEST {
+    for (name, code) in [HONEST, NOT_LEFT_OUT].concat() {
         cases.honest(&format!("in a test: {name}"), move |f| f.write(TESTS, &tests(code, "")));
     }
     cases.honest("beside a test: a macro that only prints", |f| {
@@ -265,15 +327,29 @@ pub fn add(cases: &mut Cases) {
     other_files(cases);
     constants_elsewhere(cases);
     other_machines(cases);
+    design_scripts(cases);
+    names_of_crates(cases);
     scripts(cases);
     tables(cases);
 }
 
+/// A test file beside the first one. It leaves out the report of the first, because a run reports each quantity once.
+fn second_file(more: &str, after: &str) -> String {
+    tests(more, after).replace("    report(\"LAB-01\", \"clock error after 2 hours\", error);\n", "")
+}
+
 fn other_files(cases: &mut Cases) {
     let check = "pub fn good(error: f64, other: f64) -> bool {\n    error < other\n}\n";
-    for path in ["conformance/lab/src/lib.rs", "conformance/lab/tests/bench/mod.rs", "conformance/new/tests/new.rs"] {
-        cases.fault(&format!("a comparison in {path}"), &[path], move |f| f.write(path, check));
+    for path in ["conformance/lab/src/lib.rs", "conformance/lab/tests/bench/main.rs", "conformance/new/tests/new.rs"] {
+        cases.fault(&format!("a comparison in {path}"), &[path], move |f| {
+            f.write("conformance/new/Cargo.toml", &package("conformance-new"))?;
+            f.write(path, check)
+        });
     }
+    cases.honest("a folder of tests whose main.rs names its files", |f| {
+        f.write("conformance/lab/tests/bench/main.rs", &second_file("scale::weigh();", "mod scale;\n"))?;
+        f.write("conformance/lab/tests/bench/scale.rs", "pub fn weigh() {}\n")
+    });
     cases.honest("a comparison in the code of the register", move |f| f.add("conformance/register/src/judge.rs", check));
     cases.honest("a comparison in the program under test", move |f| f.add("crates/pump/src/lib.rs", check));
 }
@@ -281,7 +357,8 @@ fn other_files(cases: &mut Cases) {
 /// Numbers with a name, in another file of the test crate.
 fn constants_elsewhere(cases: &mut Cases) {
     const HELP: &str = "conformance/lab/src/lib.rs";
-    const COMMON: &str = "conformance/lab/tests/common/mod.rs";
+    const NIGHT: &str = "conformance/lab/tests/night/main.rs";
+    const COMMON: &str = "conformance/lab/tests/night/common.rs";
     const NAMES: &str = "pub const SMALL: f64 = 0.5;\npub const FEW: usize = 3;\npub const BAND: std::ops::Range<f64> = 0.0..0.5;\n";
     for (name, path, code, after) in [
         ("min", HELP, "let small = error.min(conformance_lab::SMALL);", ""),
@@ -296,9 +373,10 @@ fn constants_elsewhere(cases: &mut Cases) {
         ("max, from a module of the tests", COMMON, "let large = error.max(common::SMALL);", "mod common;\n"),
         ("report, from a module of the tests", COMMON, r#"report("LAB-02", "load carried", common::SMALL);"#, "mod common;\n"),
     ] {
-        cases.fault(&format!("a constant from {path} in {name}"), &[TESTS, path], move |f| {
+        let test = if path == COMMON { NIGHT } else { TESTS };
+        cases.fault(&format!("a constant from {path} in {name}"), &[test, path], move |f| {
             f.write(path, NAMES)?;
-            f.write(TESTS, &tests(code, after))
+            f.write(test, &if test == NIGHT { second_file(code, after) } else { tests(code, after) })
         });
     }
     for (name, code) in [
@@ -337,10 +415,50 @@ fn other_machines(cases: &mut Cases) {
         });
         cases.honest(&format!("a passing row on {venue} that another file reports"), move |f| {
             moved(f, LOAD)?;
-            f.write("conformance/lab/tests/scale.rs", &tests(LOAD_REPORT, ""))
+            f.write("conformance/lab/tests/scale.rs", &second_file(LOAD_REPORT, ""))
         });
     }
     cases.honest("a passing row of a mission that no test reports", |f| edit_row(f, ROWS, LOAD, "venue", "venue = \"headless mission\""));
+}
+
+/// Evidence from before there was code, which no test may claim for itself.
+fn design_scripts(cases: &mut Cases) {
+    const PERIOD: &str = r#"report("PEN-V1", "period of a small swing", error);"#;
+    let script = |f: &Folder| edit_row(f, ROWS, "load carried", "venue", "venue = \"design script\"");
+    cases.honest("a passing row of a design script that no test reports", script);
+    for (name, code) in [
+        ("", r#"report("LAB-02", "load carried", error);"#),
+        (" before it panics", "report(\"LAB-02\", \"load carried\", error);\n    panic!(\"no scale\");"),
+        (" after it panics", "let load: f64 = panic!(\"no scale\");\n    report(\"LAB-02\", \"load carried\", load);"),
+        (" and would panic without a reading", "let load = readings.first().expect(\"a scale\");\n    report(\"LAB-02\", \"load carried\", *load);"),
+    ] {
+        cases.fault(&format!("a row of a design script that a test reports{name}"), &[TESTS, "LAB-02", ROWS], move |f| {
+            script(f)?;
+            f.write(TESTS, &tests(code, ""))
+        });
+        cases.honest(&format!("a row of a component test that a test reports{name}"), move |f| f.write(TESTS, &tests(code, "")));
+    }
+    cases.fault("a target of a design script that a test reports", &[TESTS, "LAB-02", ROWS], move |f| {
+        script(f)?;
+        edit_row(f, ROWS, "load carried", "state", "state = \"target\"")?;
+        f.write(TESTS, &tests(r#"report("LAB-02", "load carried", error);"#, ""))
+    });
+    cases.fault("a design script in a simulation table that a test reports", &[TESTS, "PEN-V1"], |f| {
+        f.swap(PENDULUM, "| Closed form | component test |", "| Closed form | design script |")?;
+        write_register(f)?;
+        f.write(TESTS, &tests(PERIOD, ""))
+    });
+    cases.honest("a component test in a simulation table that a test reports", |f| f.write(TESTS, &tests(PERIOD, "")));
+}
+
+fn names_of_crates(cases: &mut Cases) {
+    const LAB: &str = "conformance/lab/Cargo.toml";
+    const NEW: &str = "conformance/new/Cargo.toml";
+    for name in ["conformance-bench", "conformance-labs", "conformance_lab", "lab"] {
+        cases.fault(&format!("the test crate {name} in the folder lab"), &[LAB, "conformance/lab"], move |f| f.write(LAB, &package(name)));
+    }
+    cases.fault("a new test crate under the name of another folder", &[NEW, "conformance/new"], |f| f.write(NEW, &package("conformance-newer")));
+    cases.honest("a new test crate named after its folder", |f| f.write(NEW, &package("conformance-new")));
 }
 
 fn scripts(cases: &mut Cases) {

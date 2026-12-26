@@ -13,6 +13,8 @@ pub fn add(cases: &mut Cases) {
     steps_back(cases);
     agreed_wrongly(cases);
     old_agreements(cases);
+    empty_columns(cases);
+    design_scripts(cases);
     simulation(cases);
     springs(cases);
     main_moved_on(cases);
@@ -33,6 +35,7 @@ fn numbers(cases: &mut Cases) {
         ("only part of a longer number", "The lamp answers in under 45 s.", "at_most = 5"),
         ("only the end of a decimal number", "The lamp answers in under 1.5 s.", "at_most = 5"),
         ("a sign the words don't have", "The lamp sags by at most 3 mm.", "at_least = -3"),
+        ("a percentage that the words give without its sign", "The lamp gives 60 W to within 10 W.", "expected = 60\nwithin_percent = 10"),
         ("a number that stands only in the id", "The lamp answers the switch at once.", "at_most = 5"),
         ("one number of two", "The lamp gives 60 W.", "expected = 60\nwithin = 10"),
         ("no number, and an empty note", "The lamp always answers.", "expected = 0\nwithin = 0\nnote = \"\""),
@@ -48,6 +51,7 @@ fn numbers(cases: &mut Cases) {
         ("a power of ten", "The lamp loses at most 6.5 × 10⁻⁵ of its light.", "at_most = 6.5e-5"),
         ("a power of ten as code writes it", "The lamp loses at most 1e-9 of its light.", "at_most = 1e-9"),
         ("a typeset minus", "The lamp works at −40 °C.", "at_least = -40"),
+        ("a percentage that the words give with its sign", "The lamp gives 60 W to within 10%.", "expected = 60\nwithin_percent = 10"),
         ("a range in percent", "The lamp lights 87% to 93% of the room.", "at_least = 87\nat_most = 93"),
         ("a note in place of the number", "The lamp always answers.", "expected = 0\nwithin = 0\nnote = \"Always, so it may never fail to.\""),
     ] {
@@ -73,7 +77,7 @@ const STEPS: [Step; 19] = [
     ("a looser at_least", "LAB-02", |f| edit_row(f, ROWS, "load carried", "at_least", "at_least = 10")),
     ("a looser within", "LAB-04", |f| edit_row(f, ROWS, NEEDLE, "within", "within = 3")),
     ("a looser within_percent", "LAB-06", |f| edit_row(f, ROWS, STOVE, "within_percent", "within_percent = 8")),
-    ("an amount in place of percent", "LAB-06", |f| edit_row(f, ROWS, STOVE, "within_percent", "within = 5")),
+    ("an amount in place of percent", "LAB-06", |f| edit_row(f, ROWS, STOVE, "within_percent", "within = 4")),
     ("a limit turned round", "LAB-01", |f| edit_row(f, ROWS, CLOCK, "at_most", "at_least = 5")),
     ("another expected value", "LAB-04", |f| edit_row(f, ROWS, NEEDLE, "expected", "expected = 90")),
     ("another unit", "LAB-01", |f| edit_row(f, ROWS, CLOCK, "unit", "unit = \"s\"")),
@@ -210,6 +214,74 @@ fn old_agreements(cases: &mut Cases) {
         old(f, "LAB-01")?;
         loosen(f)?;
         agree(f, "LAB-02")
+    });
+}
+
+/// An agreement says when, what, why and who, or it is none.
+fn empty_columns(cases: &mut Cases) {
+    for (name, line) in [
+        ("without a date", "| | LAB-01 | Its limit | The bench was replaced | Technical director |\n"),
+        ("that doesn't say what changed", "| 2026-12-27 | LAB-01 | | The bench was replaced | Technical director |\n"),
+        ("without a reason", "| 2026-12-27 | LAB-01 | Its limit | | Technical director |\n"),
+        ("by nobody", "| 2026-12-27 | LAB-01 | Its limit | The bench was replaced | |\n"),
+        ("with blanks for a reason", "| 2026-12-27 | LAB-01 | Its limit |    | Technical director |\n"),
+        ("that ends before the last column", "| 2026-12-27 | LAB-01 | Its limit | The bench was replaced |\n"),
+    ] {
+        cases.fault(&format!("a looser limit, and an agreement {name}"), &["LAB-01", ROWS, LOOSENED], move |f| {
+            edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")?;
+            f.add(LOOSENED, line)
+        });
+    }
+}
+
+/// A test may take the place of a design script, and nothing else gets easier by it.
+fn design_scripts(cases: &mut Cases) {
+    const LOAD: &str = "load carried";
+    let on_main = |f: &Folder| {
+        edit_row(f, ROWS, LOAD, "venue", "venue = \"design script\"")?;
+        f.becomes_main()
+    };
+    let to = |f: &Folder, venue: &str| edit_row(f, ROWS, LOAD, "venue", &format!("venue = {venue:?}"));
+    for venue in ["component test", "headless mission", "graphics card"] {
+        cases.honest(&format!("a design script that gives way to a {venue}, as a target"), move |f| {
+            on_main(f)?;
+            to(f, venue)?;
+            edit_row(f, ROWS, LOAD, "state", "state = \"target\"")
+        });
+    }
+    cases.honest("a design script that gives way to a component test and still passes", move |f| {
+        on_main(f)?;
+        to(f, "component test")
+    });
+    type Change = fn(&Folder) -> Planted;
+    let changes: [(&str, Change); 3] = [
+        ("a design script that gives way to a test with a looser limit", |f| edit_row(f, ROWS, LOAD, "at_least", "at_least = 10")),
+        ("a design script that gives way to a test in another unit", |f| edit_row(f, ROWS, LOAD, "unit", "unit = \"g\"")),
+        ("a design script that gives way to a test of something else", |f| edit_row(f, ROWS, LOAD, "quantity", "quantity = \"load lifted\"")),
+    ];
+    for (name, change) in changes {
+        let step = move |f: &Folder| {
+            on_main(f)?;
+            to(f, "component test")?;
+            change(f)
+        };
+        cases.fault(name, &["LAB-02", ROWS], step);
+        cases.honest(&format!("{name}, agreed to"), move |f| {
+            step(f)?;
+            agree(f, "LAB-02")
+        });
+    }
+    cases.fault("a design script that starts again as a target, and no test in its place", &["LAB-02", ROWS], move |f| {
+        on_main(f)?;
+        edit_row(f, ROWS, LOAD, "state", "state = \"target\"")
+    });
+    cases.fault("a test that gives way to a design script", &["LAB-02", ROWS], move |f| to(f, "design script"));
+    cases.honest("a design script that gives way to a test in a simulation table", |f| {
+        f.swap(PENDULUM, "| headless mission | PEN-M2 |", "| design script | PEN-M2 |")?;
+        write_register(f)?;
+        f.becomes_main()?;
+        f.swap(PENDULUM, "| design script | PEN-M2 |", "| headless mission | PEN-M2 |")?;
+        write_register(f)
     });
 }
 

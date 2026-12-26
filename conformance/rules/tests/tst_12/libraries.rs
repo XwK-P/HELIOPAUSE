@@ -182,15 +182,16 @@ fn patched(cases: &mut Cases) {
     }
 }
 
-/// A library that only a test crate uses. The root manifest can't travel with a test, so its version stands in the crate.
+/// A library that only a test crate uses. Its version stands in the root manifest, like that of any other.
 fn for_tests_only(cases: &mut Cases) {
     const LAB: &str = "conformance/lab/Cargo.toml";
     let uses_plum = |f: &Folder, version: &str, license: &str| {
         vendor(f, "plum", "2.0.0", &format!("license = \"{license}\"\n"))?;
         let package = f.read("crates/valve/Cargo.toml")?.replace("valve", "conformance-lab");
-        f.write(LAB, &format!("{package}\n[dev-dependencies]\nplum = \"{version}\"\n"))?;
+        f.write(LAB, &format!("{package}\n[dev-dependencies]\nplum.workspace = true\n"))?;
         f.write("conformance/lab/src/lib.rs", "")?;
         f.swap(ROOT, "members = [\"crates/*\"]", "members = [\"crates/*\", \"conformance/*\"]")?;
+        f.add(ROOT, &format!("plum = \"{version}\"\n"))?;
         f.lock()
     };
     let recorded = move |f: &Folder, version: &str, license: &str| {
@@ -199,7 +200,7 @@ fn for_tests_only(cases: &mut Cases) {
     };
     cases.honest("a library of a test crate, in order", move |f| recorded(f, "=2.0.0", "MIT"));
     cases.fault("a library of a test crate without a record", &["plum"], move |f| uses_plum(f, "=2.0.0", "MIT"));
-    cases.fault("a library of a test crate with a version that is not exact", &["plum", LAB], move |f| recorded(f, "2.0.0", "MIT"));
+    cases.fault("a library of a test crate with a version that is not exact", &["plum", ROOT], move |f| recorded(f, "2.0.0", "MIT"));
     cases.fault("a library of a test crate with a disallowed license", &["plum"], move |f| recorded(f, "=2.0.0", "GPL-3.0-only"));
 }
 

@@ -13,7 +13,7 @@ This folder is protected. A change to it may carry documents (`docs/`) and `Carg
 | `<package>/*.toml` | Rows for checks that have a test | The test author of that package |
 | `src/` | The code that reads rows, judges a value, and that tests call to report one | The technical director |
 
-An id is three capitals, a hyphen, perhaps V or T, and a number. A part of a check adds one or two small letters, a capital or both, as in `ORB-V9a` and `ADV-V4eC`. Ids with another letter, such as `STR-M2` for a model, are no checks. An id that is only in `ids.toml` is a target nobody has written a test for yet.
+An id is three capitals, a hyphen, perhaps V or T, and a number. A part of a check adds one or two small letters, a capital or both, as in `ORB-V9a` and `ADV-V4eC`. A table may shorten what follows the first: `ORB-V2a, b`, `PRP-V3, V4`, `SWX-V9a–d` or `ADV-V4fC, N, O`. Elsewhere a whole id stands for its parts, so a text may name `ORB-V9` or `ADV-V4f`. Ids with another letter, such as `STR-M2` for a model, are no checks. An id that is only in `ids.toml` is a target nobody has written a test for yet.
 
 ## A row
 
@@ -37,9 +37,9 @@ state    = "target"
 | `expected` and `within_factor` | between `expected` divided by the factor and `expected` times it |
 | `at_least`, `at_most`, or both | not below, not above |
 
-**Every number in a limit must stand in the words of the check** in its document. If its table has a column for the tolerance, `within`, `within_percent` and `within_factor` must stand in there, and a percentage always with its percent sign. The `error` of a miss may stand in any column, and that of a generated row has to be written into the table. If a number can't stand there, because the document says "never" and the test counts to zero, a `note` says how it follows from the words.
+**Every number in a limit must stand in the words of the check** in its document. If its table has a column for the tolerance, `within`, `within_percent` and `within_factor` must stand in there. A number with a percent sign counts for `within_percent`, and for `within` only if the row's unit is %. One without counts for `within` and `within_factor`. The `error` of a miss may stand in any column, and that of a generated row has to be written into the table. If a number can't stand there, because the document says "never" and the test counts to zero, a `note` says how it follows from the words.
 
-**The venue** is where it runs: `design script`, `component test`, `headless mission`, `software graphics` or `graphics card`. The first is evidence made before there was code, and no test may report such a row. When a test takes the script's place, the row gets the venue where the test runs, and may start again as a target.
+**The venue** is where it runs: `design script`, `component test`, `headless mission`, `software graphics` or `graphics card`. The first is evidence made before there was code, and no test may report such a row. When a test takes the script's place, the row gets the venue where the test runs, and may start again as a target, whatever its state was.
 
 **The state**
 
@@ -83,7 +83,7 @@ fn coast_returns_to_its_start() {
   - comparing with a decimal number
   - `clamp`, `max_by` and its relatives, and `min` or `max` of two values, also handed on as a function, because they pass over a value that is not a number: the largest of NaN and 1 is 1. `conformance_register::largest` and `smallest` of a list don't. They give NaN, which never passes, if the list is empty or holds a NaN or an infinite value
   - a number in the place of one nobody measured, as in `unwrap_or(0.0)`, `or(Some(0.0))` or `unwrap_or_default()`. `unwrap_or(f64::NAN)` is fine, `f64::INFINITY` isn't
-  - leaving out runs that failed: `flatten`, or a question such as `ok()`, `is_ok()`, `is_finite()` or `is_nan()` inside `filter`, `filter_map`, `flat_map`, `retain`, `partition`, `take_while` or `skip_while`. A run that failed gives `f64::NAN`
+  - leaving out runs that failed: `flatten`, or a question such as `ok()`, `is_ok()`, `is_some()`, `is_finite()` or `is_nan()` inside `filter`, `filter_map`, `flat_map`, `retain`, `partition`, `take_while`, `skip_while` or `map_while`. A run that failed gives `f64::NAN`
   - rounding
 
 A number with a name counts as a number. If something in the last group only steers the test, or handles whole numbers or text that nobody judges, write `// not a limit:` and the reason on the same line or the line above. Sorting with `total_cmp` is fine, but one that is not a number can end up at either end of the list and be cut off there. The command can't find every way to hide a bad value, so a reviewer looks for these too:
@@ -111,9 +111,9 @@ Until the merge job runs, a change that only settles states goes in by itself, a
 - two documents define the same id, or a table that seems to define one can't be read. A table defines checks when its first column is named `ID`, `Case`, `Check`, `Check ID`, `Test` or `Target`. There, a cell that was meant to be an id and isn't, such as `ORB-V3-1` or `ORB V3`, fails too. Under another name, an id with V, T or a number that starts with 0, such as `ORB-V3` or `ART-01`, has to be defined elsewhere
 - a document defines an id that is not here, or its words or limit changed there and not here. `cargo xtask register --write` brings the two together, in the same change
 - a row names an id that nobody defines, or code or a document names one of a known subject, such as `ORB-V`. Only the list of loosened checks may name one that is gone, and the design scripts under `docs/`, which number their own steps, are not searched
-- a number changed in the words of a check, and a row that holds it stayed as it was. For a row with a `note`, any number counts. Correct the row, or say in its note how it follows from the new words
+- a number changed in the words of a check, and a row that holds it in its limit stayed as it was. For a row with a `note`, any number counts. Correct the row, or say in its note how it follows from the new words
 - a row or an id disappears, or a check has fewer rows in its tables; a row's expected value, unit or venue changes, its limit gets looser, its state goes backward, the error of a miss grows, or `tuned_for` loses a model. A design script may give way to a test
-- the tolerance in a table reads differently, unless it is a single number that became smaller in the same unit, or the other words of a check hold different numbers than before. Numbers written as words count, up to twelve and except "one". Ids, links, source numbers such as [17] and the columns `Source`, `Source of the pass value`, `Venue`, `Where it runs`, `Runs on`, `Evidence for` and `Tuned` don't. Neither does an expected value that a row of the register holds before and after, because the row says whether it moved
+- the tolerance in a table reads differently, unless it is a single number that became smaller in the same unit or its unit moved into the column `Unit`, or the other words of a check hold different numbers than before. Numbers written as words count, up to twelve and except "one". Ids, links, source numbers such as [17] and the columns `Source`, `Source of the pass value`, `Venue`, `Where it runs`, `Runs on`, `Evidence for` and `Tuned` don't, nor do columns that say how it went: `Computed`, `Result`, `Status` and `Error`. Neither does an expected value that a row of the register holds before and after, because the row says whether it moved
 
 The last two pass when [the list of loosened checks](../../docs/decisions/checks.md) has a new line about the check, with every column filled. An old line in new words is not a new one, and old lines stay with their date and check. A document that loosens a check without another number, such as "always" that becomes "usually" or 2 minutes that become 2 hours, shows only as changed words, so its reviewer has to see it.
 

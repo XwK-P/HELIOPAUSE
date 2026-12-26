@@ -39,6 +39,7 @@ pub fn start(known: Vec<Advisory>, trouble: Trouble) -> String {
     let listener = TcpListener::bind("127.0.0.1:0").expect("a free port");
     let address = listener.local_addr().expect("a listener has an address");
     thread::spawn(move || {
+        // not a limit: a caller that is gone before it asks anything gets no answer
         for stream in listener.incoming().flatten() {
             // A caller that hangs up early has its own reasons, and the test sees only what it concludes.
             let _ = answer(stream, &known, trouble);

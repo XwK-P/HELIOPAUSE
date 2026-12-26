@@ -28,7 +28,7 @@ Every swing is timed, as LAB-01 asks. The model is PEN-M1 in [the pendulum](../s
 | LAB-03 | A leak is never missed. | |
 | LAB-04 | The needle stops within 2 mm of the mark at 100 mm, or within 3 mm of the one at 90 mm. | |
 | LAB-05 | The lamp answers the switch. | |
-| LAB-06 | The stove gives 50 W to within 5%, or to within 8% in winter. | 7%, with the door open 9%, with it shut 6% |
+| LAB-06 | The stove gives 50 W to within 5%, or to within 8% in winter, which is 4 W. | 7%, with the door open 9%, with it shut 6% |
 
 ## Open questions
 
@@ -179,7 +179,9 @@ fn clock() {{
     )
 }
 
-fn package(name: &str) -> String {
+/// The manifest of a crate without libraries.
+#[must_use]
+pub fn package(name: &str) -> String {
     format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"GPL-3.0-or-later\"\n")
 }
 
