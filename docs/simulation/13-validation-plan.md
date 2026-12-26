@@ -33,20 +33,20 @@ The milestones are those of the production plan. A row can hold several comparis
 | Milestone | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
 | Probe | 7 | 0 | 0 | 0 | 0 | 1 | 8 |
-| Stand | 47 | 0 | 4 | 4 | 13 | 22 | 90 |
+| Stand | 55 | 0 | 4 | 4 | 13 | 22 | 98 |
 | Seat | 72 | 0 | 16 | 4 | 1 | 7 | 100 |
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Orbit | 74 | 0 | 11 | 22 | 2 | 27 | 136 |
 | Release 1 | 71 | 2 | 24 | 40 | 3 | 21 | 161 |
 | Later | 114 | 1 | 52 | 35 | 2 | 40 | 244 |
-| **All** | 387 | 3 | 107 | 105 | 21 | 119 | 742 |
+| **All** | 395 | 3 | 107 | 105 | 21 | 119 | 750 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
 | Document | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
 | [01-orbital-mechanics](01-orbital-mechanics.md) | 39 | 0 | 1 | 4 | 3 | 5 | 52 |
-| [02-propulsion](02-propulsion.md) | 24 | 0 | 1 | 5 | 13 | 5 | 48 |
+| [02-propulsion](02-propulsion.md) | 32 | 0 | 1 | 5 | 13 | 5 | 56 |
 | [03-structures-and-mass](03-structures-and-mass.md) | 28 | 0 | 11 | 12 | 0 | 8 | 59 |
 | [04-aerodynamics-atmospheres-entry](04-aerodynamics-atmospheres-entry.md) | 28 | 3 | 11 | 3 | 0 | 11 | 56 |
 | [05-attitude-guidance-navigation-communication](05-attitude-guidance-navigation-communication.md) | 32 | 0 | 5 | 8 | 0 | 14 | 59 |
@@ -64,7 +64,7 @@ The milestones are those of the production plan. A row can hold several comparis
 | [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
 | [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 387 | 3 | 107 | 105 | 21 | 119 | 742 |
+| **All** | 395 | 3 | 107 | 105 | 21 | 119 | 750 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.
@@ -120,7 +120,7 @@ Most misses are small or concern a comparison that the game never shows. These a
 
 Some models read tables that a computer has to make once, or data that has to be fetched and packaged. A model without its table can't pass its cases, so each of these jobs belongs to a milestone too. None of them needs a decision, except the two marked with a license question.
 
-The tables that the Stand needs are made. Combustion tables for seven pairs of propellants and for peroxide, and property curves of nine liquids, are in [oracles/stand](../../oracles/stand/README.md) with the scripts that make them. PRP-V32 to V34 check them.
+The tables that the Stand needs are made. Combustion tables for seven pairs of propellants and for peroxide, and property curves of nine liquids, are in [oracles/stand](../../oracles/stand/README.md) with the scripts that make them. PRP-V32 to V34 check them, except four columns without a second source, which the folder names.
 
 | First needed by | Table or data | Made from | Used in |
 |---|---|---|---|
