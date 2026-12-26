@@ -97,7 +97,9 @@ A plume is the exhaust's own light, computed by the simulation from the temperat
 - **Must not** use a recorded flame, a looping texture, a cone with a gradient, or one plume for all engines.
 - **Should.** Heat shimmer, where hot gas lies between the eye and what is behind it, and nowhere else.
 
-A plume in vacuum is one of the hard cases: it is physically almost invisible, and the temptation is to draw it anyway. The direction is to keep it true. A burn in orbit is known by its glow at the nozzle, by its light on the vehicle, by the instruments and, inside, by the sound the structure carries.
+A clean flame by day is one of the hard cases. The jet of the first engine is fainter than a clear daytime sky, so in daylight it is close to invisible, as the reference photographs show. The same plume is drawn by day and by night, and nothing brightens it for the day. What tells the eye that the engine runs is the shimmer behind it, the cloud of steam, the dust, the frost falling from the tank, and the sound.
+
+A plume in vacuum is the other: it is physically almost invisible, and the temptation is to draw it anyway. The direction is to keep it true. A burn in orbit is known by its glow at the nozzle, by its light on the vehicle, by the instruments and, inside, by the sound the structure carries.
 
 ## 4. Reentry
 
@@ -264,8 +266,8 @@ A subject is done when the executive producer signs it off beside its set (GDD 9
 | Set | Needed for | What it must hold |
 |---|---|---|
 | Night engine firing | Gate 1, The Stand | Fixed: three photographs and three recordings |
-| Plume by day and plume at altitude | Gate 1 and the first flight | A daylight static test, a launch in the first seconds, a plume widening with altitude seen from the ground |
-| Light on hardware | Gate 1 | Hardware under a low Sun and under lamps, frost on a tank |
+| The Stand by day | Gate 1, The Stand | Fixed: three photographs, D1 to D3. A hard, low Sun on bare steel is still wanted |
+| Plume at altitude | The first flight | A launch in the first seconds, and a plume widening with altitude seen from the ground |
 | Sky from the ground to orbit | The Seat | Twilight from the ground, the limb from orbit, a sunrise from orbit, stars from a dark site |
 | Earth from orbit | The Seat | Glitter on ocean, cloud shadows, a coastline at a known time of day |
 | Reentry | Orbit and return | A return seen from the ground, the view from a window, a flown heat shield |
