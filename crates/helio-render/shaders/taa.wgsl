@@ -53,8 +53,21 @@ fn history_at(uv: vec2f) -> vec3f {
     return max(s / total, vec3f(0.0));
 }
 
+// How much of the picture around `uv` is steam. Its rays pass another corner of their block every time, so at the
+// cloud's edge a single one says yes and no by turns, and the edge would never be averaged.
+fn steam_share(uv: vec2f) -> f32 {
+    let step = 1.0 / vec2f(textureDimensions(steam_moved));
+    var sum = 0.0;
+    for (var k = 0; k < 4; k++) {
+        let o = vec2f(f32(k & 1), f32(k >> 1)) * 2.0 - 1.0;
+        sum += textureSampleLevel(steam_moved, linear_clamp, uv + o * step, 0.0).z;
+    }
+    return 0.25 * sum;
+}
+
 const STILL_RANGE: f32 = 3.0;     // standard deviations
 const STILL_TRUST: f32 = 0.75;
+const STIRRED_BLEND: f32 = 0.6;   // share of the newest frame while the light jumps
 
 @fragment
 fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
@@ -94,20 +107,23 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let most = clamp(frame.kindled, 0.5, 2.0);
     let grown = clamp(luminance(release(from_ycocg(mean))) / max(luminance(last_seen), 1e-9), min(most, 1.0), max(most, 1.0));
     let old = to_ycocg(squeeze(last_seen * grown));
+    // Beside an edge the new light is hard to tell from the other surface's, and the old would stay as an outline.
+    let stirred = smoothstep(0.1, 0.5, frame.stirred);
     let jump = smoothstep(0.1, 1.0, abs(log2(grown)));
     let moved = length((before - in.uv) * frame.size);
     let moving = clamp(moved * 4.0, 0.0, 1.0);
     // Where a cloud's edge has come or gone since, the last frames show something else.
     let was = textureSampleLevel(history, linear_clamp, before, 0.0).a;
-    let changed = smoothstep(0.1, 0.5, abs(was - steam.z));
-    let cloud = max(steam.z, was * 0.75);
+    let share = steam_share(in.uv);
+    let changed = smoothstep(0.15, 0.6, abs(was - share));
+    let cloud = max(share, was * 0.75);
     // Pull the old color toward the range its neighborhood shows now. Where nothing moves the range is wider and
     // the pull is slower: a wire or a bulb smaller than a pixel is missed by some frames, and would blink. Steam has
     // nothing so small.
     let offset = (old - mean) / max(spread * mix(STILL_RANGE, 1.6, moving), vec3f(2e-4 / SQUEEZE_FROM));
     let far = max(1.0, max(abs(offset.x), max(abs(offset.y), abs(offset.z))));
-    let trust = STILL_TRUST * (1.0 - moving) * (1.0 - smoothstep(0.0, 0.1, cloud)) * (1.0 - jump);
+    let trust = STILL_TRUST * (1.0 - moving) * (1.0 - smoothstep(0.0, 0.1, cloud)) * (1.0 - max(jump, stirred));
     let kept = mix(mean + (old - mean) / far, old, trust);
-    let blend = mix(max(mix(0.07, 0.16, clamp(moved * 0.25, 0.0, 1.0)), 0.8 * jump), 1.0, changed);
+    let blend = mix(max(mix(0.07, 0.16, clamp(moved * 0.25, 0.0, 1.0)), max(0.8 * jump, STIRRED_BLEND * stirred)), 1.0, changed);
     return vec4f(max(release(from_ycocg(mix(kept, now, blend))), vec3f(0.0)), cloud);
 }

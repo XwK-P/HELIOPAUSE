@@ -60,6 +60,7 @@ struct Frame {
     still_to_close: f32,         // exposure where the eye is heading over the one it has now, 1 at most
     kindled: f32,                // light of the fire and the lamps over what it was in the last picture
     parts_ahead: f32,            // share of the light that the eye's parts already adapt to, 1 with reduced flash on
+    stirred: f32,                // how far the light has changed of late, in stops
     lip_glow: vec4f,             // color of the glow of the nozzle's hot lip, and its strength in cd/m²
     emitters: array<Emitter, 10>,
     lamps: array<Lamp, 8>,

@@ -1,6 +1,6 @@
 // Follows one view ray per 2 by 2 pixels through steam and air, in two parts: up to the fire, and from it to
 // the solid surface. Each part ends as the light it sends to the camera and the share it lets through. Air lit by
-// the fire is left to steam_air_smooth.wgsl, which gets the share of it that is not in shadow.
+// the fire is left to steam_air_share.wgsl and steam_air_smooth.wgsl.
 //!include frame
 //!include steam_read
 //!include steam_density
@@ -42,18 +42,20 @@ fn cross_box(origin: vec3f, dir: vec3f) -> vec2f {
     return vec2f(max(max(near.x, near.y), max(near.z, 0.0)), min(far.x, min(far.y, far.z)));
 }
 
-const SHADE: f32 = 0.6;         // how dark the side of a billow turned away from the light is
-const SEEP: f32 = 0.11;         // how slowly light that keeps being thrown forward dies out in there
-
-fn shade_depth(q: vec3f, reach: f32, footprint: f32) -> f32 {
+// Whether steam at `q` hides the light, 0 to 1. The cloud is nearly solid, so its extinction would only tell yes or
+// no and paint it in flat patches. How far `q` lies under the surface or above it says which way the surface faces.
+fn hides(q: vec3f, reach: f32, footprint: f32) -> f32 {
     let uv = grid_uv(q);
     let s = steam_at(uv);
-    if is_empty(q, s) { return 0.0; }
-    return detailed(q, uv, s, max(footprint, reach * 0.4)).x;
+    if s.level <= DRY { return 0.0; }
+    var depth = fullness(q, s) - 0.5;
+    if depth > LOWEST_CUT - 0.5 { depth = detailed(q, uv, s, max(footprint, reach * 0.4)).depth; }
+    return smoothstep(-FACING, FACING, depth) * (1.0 - exp(-min(THICKNESS * s.level, THICKEST) * reach));
 }
+const FACING: f32 = 0.25;
 
 // Light sent toward the camera by steam at `p`, per unit of extinction.
-fn steam_glow(p: vec3f, uv: vec3f, dir: vec3f, here: vec2f, footprint: f32) -> vec3f {
+fn steam_glow(p: vec3f, uv: vec3f, dir: vec3f, here: Look, footprint: f32) -> vec3f {
     let soft = textureSampleLevel(glow, linear_clamp, uv, 0.0).rgb;
     let sharp = textureSampleLevel(direct, linear_clamp, uv, 0.0).rgb;
     let aim = textureSampleLevel(toward, linear_clamp, uv, 0.0).xyz;
@@ -64,47 +66,43 @@ fn steam_glow(p: vec3f, uv: vec3f, dir: vec3f, here: vec2f, footprint: f32) -> v
     let large = smoothstep(1.0, 4.0, eddy);
     let near = 0.12 * eddy;
     let far = 0.5 * eddy;
-    let first = shade_depth(p + l * near, near, footprint) * near;
-    let lit = exp(-first * SHADE);
+    let first = hides(p + l * near, near, footprint);
+    let lit = 1.0 - first;
     // Where this billow already hides the light, the second look goes along the cloud's surface instead. What
     // reaches the shade comes past the billows beside it, and that gives them their shape there.
     let inside = textureSampleLevel(inward, linear_clamp, uv, 0.0).xyz;
     let along = l - inside * dot(l, inside) / max(dot(inside, inside), 0.01);
     let aside = normalize(mix(along - 0.5 * inside + vec3f(0.0, 0.3, 0.0), l, lit) + vec3f(0.0, 1e-4, 0.0));
-    let second = shade_depth(p + aside * far, far, footprint) * (far - near);
-    let hidden = first + second;
-    let shadow = mix(exp(-hidden * SHADE), exp(-hidden * SEEP), mix(0.3, 0.5, large));
-    let relief = mix(mix(0.3, 1.0, exp(-second * 0.3)), 1.0, lit);
+    let second = hides(p + aside * far, far, footprint);
+    let shadow = lit * (1.0 - 0.7 * second);
+    let relief = mix(mix(1.0, 0.3, second), 1.0, lit);
     let c = dot(l, dir);
     let phase = 0.3 * forward(c, 0.8 * one_sided) + 0.7 * forward(c, 0.25 * one_sided);
-    let fold = mix(0.35, 1.0, smoothstep(0.0, 0.7, here.y));
+    let fold = mix(0.35, 1.0, smoothstep(0.0, 0.7, here.crest));
     // On the cloud's far side no light comes straight, and what has wandered through reaches every side of a billow.
     let straight = luminance(sharp) / max(luminance(sharp) + 0.3 * luminance(soft), 1e-9);
     // The light grid itself knows the shade behind the largest billows, so little is added there.
     let sided = min(one_sided * 1.6, mix(0.85, 0.4, large)) * mix(0.3, 1.0, straight);
     // Its creases are what shapes it there, and in the shade of another billow.
-    let shape = mix(mix(0.3, 1.1, smoothstep(0.2, 0.95, here.y)), fold, straight * shadow);
+    let shape = mix(mix(0.3, 1.1, smoothstep(0.2, 0.95, here.crest)), fold, straight * shadow);
     return shape * soft * relief * mix(1.0, shadow, sided) * 1.5 + fold * sharp * phase * shadow;
 }
 
+struct Found { t: f32, look: Look }
+
 // Narrows down where between `a` (clear) and `b` (steam) the steam begins: the distance, and `detailed` there.
-fn surface(r: Ray, a: f32, b: f32, blur: f32) -> vec3f {
+fn surface(r: Ray, a: f32, b: f32, there: Look, blur: f32) -> Found {
     var low = a;
     var high = b;
-    var found = vec2f(0.0);
-    for (var k = 0; k < 3; k++) {
+    var found = there;
+    for (var k = 0; k < 2; k++) {
         let middle = 0.5 * (low + high);
         let p = r.origin + r.dir * middle;
         let uv = grid_uv(p);
         let here = detailed(p, uv, steam_at(uv), blur);
-        if here.x * (b - a) > 0.7 { high = middle; found = here; } else { low = middle; }
+        if here.thick * (b - a) > 0.7 { high = middle; found = here; } else { low = middle; }
     }
-    if found.x == 0.0 {
-        let p = r.origin + r.dir * b;
-        let uv = grid_uv(p);
-        found = detailed(p, uv, steam_at(uv), blur);
-    }
-    return vec3f(high, found);
+    return Found(high, found);
 }
 
 // Where the map of blocks reads nothing at `p`, the next five cells along each axis hold nothing either.
@@ -133,15 +131,15 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
         let s = steam_in(uv, around);
         if is_empty(p, s) { t += ds * 1.5; clear = true; continue; }
         var here = detailed(p, uv, s, r.footprint * t);
-        if clear && here.x * ds > 0.7 {
+        if clear && here.thick * ds > 0.7 {
             // The surface lies between here and the last step: look for it, or its edge would be as rough as the steps.
-            let found = surface(r, t - ds, t, r.footprint * t);
-            t = found.x;
-            here = found.yz;
+            let found = surface(r, t - ds, t, here, r.footprint * t);
+            t = found.t;
+            here = found.look;
         }
-        clear = here.x * ds < 0.1;
-        if here.x > 0.002 {
-            let lost = exp(-here.x * ds);
+        clear = here.thick * ds < 0.1;
+        if here.thick > 0.002 {
+            let lost = exp(-here.thick * ds);
             let q = r.origin + r.dir * t;
             let seen = steam_glow(q, grid_uv(q), r.dir, here, r.footprint * t);
             (*m).light += seen * through_air(t) * (*m).open * (1.0 - lost);
@@ -153,19 +151,14 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
     (*m).t = max(t, (*m).t);
 }
 
-// Steam and air from `a` to `b`. Returns the share of the fire's light on the air that is not in shadow.
-fn part(m: ptr<function, March>, r: Ray, a: f32, b: f32, noise: vec4f) -> f32 {
+// Steam from `a` to `b`, and the air there that the lamps light.
+fn part(m: ptr<function, March>, r: Ray, a: f32, b: f32, noise: vec4f) {
     walk(m, r, b);
-    if frame.haze <= 0.0 { return 0.0; }
+    if frame.haze <= 0.0 { return; }
     let first = select(b, clamp((*m).first, a, b), (*m).first > 0.0);
-    var fire = fire_air_seen(r.origin, r.dir, a, first, noise);
     var lamps = lamp_air(r.origin, r.dir, a, first, noise);
-    if first < b && (*m).open > 0.05 {
-        fire += (*m).open * fire_air_seen(r.origin, r.dir, first, b, noise.yzwx);
-        lamps += (*m).open * lamp_air(r.origin, r.dir, first, b, noise.yzwx);
-    }
+    if first < b && (*m).open > 0.05 { lamps += (*m).open * lamp_air(r.origin, r.dir, first, b, noise.yzwx); }
     (*m).light += lamps * frame.haze * frame.exposure;
-    return fire.y / max(fire.x, 1e-9);
 }
 
 // Where on the picture the steam at distance `t` was in the last frame, as seen from where it is now. The ray
@@ -201,16 +194,15 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     let first = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
 
     var front = March(first, vec3f(0.0), 1.0, 0.0, 0u);
-    let seen_front = part(&front, ray, min(air_begins(dir), split), split, noise);
+    part(&front, ray, min(air_begins(dir), split), split, noise);
     var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, front.steps);
-    var seen_back = seen_front;
-    if front.open > 0.012 { seen_back = part(&back, ray, split, end, noise.yzwx); }
+    if front.open > 0.012 { part(&back, ray, split, end, noise.yzwx); }
     textureStore(out_front, id.xy, vec4f(min(front.light, vec3f(6.0e4)), select(front.open, 0.0, front.open <= 0.012)));
     textureStore(out_back, id.xy, vec4f(min(back.light, vec3f(6.0e4)), select(back.open, 0.0, back.open <= 0.012)));
-    textureStore(out_span, id.xy, vec4f(end, front.first, back.first, seen_front));
+    textureStore(out_span, id.xy, vec4f(end, front.first, back.first, 0.0));
     let t = select(back.first, front.first, front.first > 0.0 && front.open < 0.5);
     var moved = vec3f(0.0);
     let solid = 1.0 - front.open * back.open;
     if t > 0.0 { moved = vec3f(movement(ray, uv, t) * solid, solid); }
-    textureStore(out_moved, id.xy, vec4f(moved, seen_back));
+    textureStore(out_moved, id.xy, vec4f(moved, 0.0));
 }

@@ -14,7 +14,7 @@ use helio_ui::picture_size::{HEIGHTS, USUAL_HEIGHT, fitted};
 use crate::input::{self, Asked};
 use crate::options::{Options, TakeChoice};
 use crate::picture::{Drawn, Shown};
-use crate::recording::{self, Recording};
+use crate::recording::{self, Beat, Recording};
 
 /// The scene doesn't try to keep up below this rate, s.
 const LONGEST_STEP: f32 = 0.1;
@@ -46,6 +46,7 @@ pub struct Desk {
     /// Pictures are coming.
     pub ready: bool,
     pub options: Options,
+    beat: Beat,
     /// The quality that the picture is drawn with. A new choice waits for the end of a test, because a new
     /// renderer starts without the cloud.
     drawn_with: usize,
@@ -87,7 +88,7 @@ impl Desk {
             range: Range::default(),
             reduced_flash: options.reduced_flash,
         };
-        Desk { session, settings, recent: Recent::default(), idle: 0.0, fade: 1.0, slit: false, ready: false, options, drawn_with: 0 }
+        Desk { session, settings, recent: Recent::default(), idle: 0.0, fade: 1.0, slit: false, ready: false, options, beat: Beat::default(), drawn_with: 0 }
     }
 
     /// Something to extract before the first step.
@@ -200,7 +201,12 @@ fn step(
         return;
     }
     let controls = if desk.session.is_playing() { asked.controls } else { Controls::default() };
-    let next = desk.session.update(&controls, frame.min(LONGEST_STEP));
+    let passed = frame.min(LONGEST_STEP);
+    let step = match (desk.session.take(), &desk.options.record) {
+        (Some(take), Some(_)) => desk.beat.step(take.time, passed),
+        _ => passed,
+    };
+    let next = desk.session.update(&controls, step);
     shown.seen = next.seen;
     shown.eye = eye(next.pose);
     shown.dt = next.dt;

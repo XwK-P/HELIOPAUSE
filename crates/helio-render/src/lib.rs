@@ -25,7 +25,7 @@ pub use frame::Camera;
 use frame::{FrameUniform, halton, inverse, projection};
 use gpu::{Bind, Gpu};
 use passes::meter::Adaptation;
-use passes::plume::FIRE_DIAL;
+use passes::plume::{FIRE_DIAL, jet_share};
 use passes::steam::SteamQuality;
 use profile::Profiler;
 use scene::{Scene, v3};
@@ -41,6 +41,11 @@ const HEADROOM: f32 = 8.0;
 
 /// Share of a difference in brightness, in stops, that the eye evens out between parts of the view.
 const LOCAL_EYE: f32 = 0.6;
+
+/// How long pictures from before a sudden change of light stay out of the average, s, and how much of that each picture
+/// takes at least, so that a paused game settles too.
+const STIRRED_FOR: f32 = 0.12;
+const LEAST_REST: f32 = 1.0 / 60.0;
 
 /// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
 const LAZY_FLOW: f64 = 0.3;
@@ -123,6 +128,8 @@ pub struct Renderer {
     camera: Option<Camera>,
     /// Chamber pressure over rated at the end of the last picture's time.
     level_before: Option<f32>,
+    /// The engine has been at power since its chamber was last empty.
+    burned: bool,
 }
 
 impl Renderer {
@@ -155,6 +162,7 @@ impl Renderer {
             local_eye: LOCAL_EYE,
             flicker: None,
             level_before: None,
+            burned: false,
             fresh: true,
             camera: None,
             gpu,
@@ -211,16 +219,19 @@ impl Renderer {
         f.engine_level = 0.5 * (level + self.level_before.replace(level).unwrap_or(level));
         f.fire_dial = FIRE_DIAL * self.flicker.map_or(1.0, |flicker| flicker.mean(seen.time.seconds(), f64::from(dt))) as f32;
         f.igniter = engine.igniter as f32;
-        f.lazy = (engine.lazy_flow / LAZY_FLOW).min(1.0) as f32;
+        // The flame of a dying jet falls back to the lip, where what is left in the engine then burns on.
+        self.burned = level > 0.2 || self.burned && level > 0.0;
+        let dying = if self.burned { 1.0 - jet_share(f.engine_level) } else { 0.0 };
+        f.lazy = dying.max((engine.lazy_flow / LAZY_FLOW).min(1.0) as f32);
         f.lip_glow = glow_of_metal(engine.wall_temperature[1]);
         f.wind = Vec3::new(seen.air.wind[0] as f32, 0.0, seen.air.wind[1] as f32);
-        self.light_up(seen);
+        self.light_up(seen, dt);
         self.expose(dt);
         let f = &self.frame;
         self.passes.bounce.update(&self.gpu, &f.emitters, &f.lamps, &self.scene, f.exposure);
     }
 
-    fn light_up(&mut self, seen: &Seen) {
+    fn light_up(&mut self, seen: &Seen, dt: f32) {
         let layout = &self.scene.layout;
         let f = &mut self.frame;
         f.nozzle = v3(layout.nozzle_exit);
@@ -240,6 +251,7 @@ impl Renderer {
         f.night = self.night;
         f.lamp_count = self.scene.lamps.len() as u32;
         f.kindled = if before > 0.0 { (all_light(f) / before).clamp(0.1, 10.0) } else { 1.0 };
+        f.stirred = (f.stirred * (-dt.max(LEAST_REST) / STIRRED_FOR).exp()).max(f.kindled.log2().abs());
         f.sky_light = Vec3::new(0.8, 0.9, 1.0) * 0.002 * self.night;
     }
 

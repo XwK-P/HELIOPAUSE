@@ -38,6 +38,7 @@ embed!(
     "steam_read",
     "air",
     "steam_air",
+    "steam_air_share",
     "steam_air_smooth",
     "steam_light",
     "steam_march",

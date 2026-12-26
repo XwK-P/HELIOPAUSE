@@ -1,6 +1,5 @@
 // Air that the fire lights, for both parts of the picture that steam_march.wgsl drew. How much light a stretch of
-// air sends is known exactly. How much of it lies in shadow each ray guessed with a few looks, so in the first
-// frames of a fire the guesses would stand in the air as specks. Here neighbors settle on one share.
+// air sends is known exactly. How much of it lies in shadow comes from the nearest rays of steam_air_share.wgsl.
 //!include frame
 //!include steam_read
 //!include air
@@ -8,15 +7,9 @@
 @group(1) @binding(0) var part_front: texture_2d<f32>;
 @group(1) @binding(1) var part_back: texture_2d<f32>;
 @group(1) @binding(2) var part_span: texture_2d<f32>;
-@group(1) @binding(3) var part_moved: texture_2d<f32>;
+@group(1) @binding(3) var part_share: texture_2d<f32>;
 @group(1) @binding(4) var air_front: texture_storage_2d<rgba16float, write>;
 @group(1) @binding(5) var air_back: texture_storage_2d<rgba16float, write>;
-
-// Where the open air along a ray ends: at the steam or at a surface.
-fn open_air(span: vec4f) -> f32 {
-    let first = select(select(span.x, span.z, span.z > 0.0), span.y, span.y > 0.0);
-    return min(first, AIR_REACH);
-}
 
 fn stretch(origin: vec3f, dir: vec3f, a: f32, b: f32, steam_at: f32, open: f32) -> f32 {
     let first = select(b, clamp(steam_at, a, b), steam_at > 0.0);
@@ -37,16 +30,17 @@ fn smooth_air(@builtin(global_invocation_id) id: vec3u) {
     }
     let span = textureLoad(part_span, pixel, 0);
     let reach = open_air(span);
+    let last = vec2i(textureDimensions(part_share)) - 1;
+    let at = (vec2f(pixel) + 0.5) * 0.25 - 0.5;
     var share = vec2f(0.0);
     var total = 0.0;
-    for (var y = -3; y <= 3; y++) {
-        for (var x = -3; x <= 3; x++) {
-            let q = clamp(pixel + vec2i(x, y), vec2i(0), n - 1);
-            let s = textureLoad(part_span, q, 0);
-            let w = 1.0 / (0.05 + abs(open_air(s) - reach) / max(reach, 1.0));
-            share += w * vec2f(s.w, textureLoad(part_moved, q, 0).w);
-            total += w;
-        }
+    for (var k = 0; k < 9; k++) {
+        let q = vec2i(round(at)) + vec2i(k % 3, k / 3) - 1;
+        let s = textureLoad(part_share, clamp(q, vec2i(0), last), 0);
+        let side = max(1.5 - abs(vec2f(q) - at), vec2f(0.0));
+        let w = side.x * side.y / (0.05 + abs(s.z - reach) / max(reach, 1.0));
+        share += w * s.xy;
+        total += w;
     }
     share /= total;
 

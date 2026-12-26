@@ -31,11 +31,13 @@ fn scorched(p: vec3f) -> f32 {
 // ends within one cell, whose layers would show.
 fn evenness(p: vec3f) -> f32 { return mix(0.72, 0.55, smoothstep(3.0, 16.0, length(p - steam.exit))); }
 
-// Extinction, 1/m. The cloud's surface lies where the mix of its own share and its surroundings' passes
-// `cut`; `soft` is how gradually.
-fn extinction(p: vec3f, s: Steamy, cut: f32, soft: f32) -> f32 {
-    let ratio = min(abs(s.share) / (s.level + 1e-4), 1.0);
-    let kept = smoothstep(cut, cut + soft, mix(ratio, s.fill, evenness(p)));
+// How much of the place is steam: 1 deep in the cloud, 0 far outside. Its surface lies where this passes a cut
+// that differs between crests and creases.
+fn fullness(p: vec3f, s: Steamy) -> f32 { return mix(min(abs(s.share) / (s.level + 1e-4), 1.0), s.fill, evenness(p)); }
+
+// Extinction, 1/m, where the cloud is cut `depth` under its surface; `soft` is how gradually it begins.
+fn extinction(p: vec3f, s: Steamy, depth: f32, cut: f32, soft: f32) -> f32 {
+    let kept = smoothstep(0.0, soft, depth);
     let most = max(abs(s.share), 0.7 * s.level);
     let dry = DRY * (1.0 + 3.0 * (cut - LOWEST_CUT));
     let wet = THICKNESS * most * smoothstep(dry, 1.6 * dry, most) * kept;
@@ -46,11 +48,11 @@ fn extinction(p: vec3f, s: Steamy, cut: f32, soft: f32) -> f32 {
 }
 
 // Average over the billows, for light on the coarse grid.
-fn mean_extinction(p: vec3f, s: Steamy) -> f32 { return extinction(p, s, 0.28, 0.45); }
+fn mean_extinction(p: vec3f, s: Steamy) -> f32 { return extinction(p, s, fullness(p, s) - 0.28, 0.28, 0.45); }
 
 // Nothing can be seen where even the highest crest does not reach.
 fn is_empty(p: vec3f, s: Steamy) -> bool {
-    return s.level <= DRY || mix(min(abs(s.share) / (s.level + 1e-4), 1.0), s.fill, evenness(p)) < LOWEST_CUT;
+    return s.level <= DRY || fullness(p, s) < LOWEST_CUT;
 }
 
 // Size of the largest billows at `p`: small near the source, tens of meters far away.
@@ -162,16 +164,32 @@ fn bulged(p: vec3f, uv: vec3f, s: Steamy, eddy: f32, n: f32) -> Steamy {
     return steam_at(grid_uv(p + push));
 }
 
-// Extinction with every billow, and in y how far under the crests the point lies (1 is a crest).
-fn detailed(p: vec3f, uv: vec3f, s: Steamy, blur: f32) -> vec2f {
+// The top of the cloud dissolves at a height that differs from place to place, or it would end in a flat lid.
+fn sagging(p: vec3f, uv: vec3f) -> f32 {
+    if uv.y < 0.7 { return 0.0; }
+    let lump = textureSampleLevel(billows, linear_repeat, (p - vec3f(0.0, 4.0 * steam.time, 0.0)) / 90.0, 2.0).x;
+    return 0.35 * (lump - MIDDLE);
+}
+
+// The steam at one place with every billow.
+struct Look {
+    thick: f32,     // extinction, 1/m
+    crest: f32,     // 1 on a crest, 0 in a crease
+    depth: f32,     // how far under the cloud's surface, in shares of fullness; negative outside
+}
+
+fn detailed(p: vec3f, uv: vec3f, s: Steamy, blur: f32) -> Look {
     let eddy = eddy_size(p);
     let n = billow(p, uv, s.flow, eddy, blur * 1.6);
     let soft = mix(0.12, 0.25, smoothstep(3.0, 12.0, eddy));
     // The stream is whole where it leaves the bucket, and folds air in on its way.
     let deepest = mix(0.40, DEEPEST_CUT, smoothstep(1.0, 12.0, length(p - steam.exit)));
-    let edge = 1.0 - near_edge(uv);
-    let b = bulged(p, uv, s, eddy, n);
-    return vec2f(extinction(p, Steamy(b.share * edge, b.level, b.fill * edge, b.flow), mix(deepest, LOWEST_CUT, n), soft), n);
+    let edge = 1.0 - near_edge(uv + vec3f(0.0, sagging(p, uv), 0.0));
+    let near = bulged(p, uv, s, eddy, n);
+    let b = Steamy(near.share * edge, near.level, near.fill * edge, near.flow);
+    let cut = mix(deepest, LOWEST_CUT, n);
+    let depth = fullness(p, b) - cut;
+    return Look(extinction(p, b, depth, cut, soft), n, depth);
 }
 
 fn steam_at(uv: vec3f) -> Steamy { return steam_in(uv, textureSampleLevel(cover, linear_clamp, uv, 0.0).xyz); }

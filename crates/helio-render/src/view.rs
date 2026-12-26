@@ -91,14 +91,14 @@ struct Canvas {
 }
 
 impl Canvas {
-    /// `mirror` is what wet ground reflects.
-    fn new(gpu: &Gpu, p: &Passes, size: [u32; 2], mirror: &TextureView) -> Canvas {
+    /// `mirror` is what wet ground reflects, and `scale` the pixels per view ray through the steam, along one side.
+    fn new(gpu: &Gpu, p: &Passes, size: [u32; 2], mirror: &TextureView, scale: u32) -> Canvas {
         let images = GbufferImages::new(gpu, size);
         Canvas {
             lit: gpu.target("lit", size, HDR),
             lighting: p.lighting.group(gpu, &images, &p.shadows, &p.bounce, mirror),
             plume: p.plume.group(gpu, &images),
-            steam: p.steam_march.images(gpu, size, &images, &p.shadows, &p.steam, &p.steam_light),
+            steam: p.steam_march.images(gpu, scale, &images, &p.shadows, &p.steam, &p.steam_light),
             images,
         }
     }
@@ -133,8 +133,10 @@ impl View {
     pub fn new(gpu: &Gpu, passes: &Passes, size: [u32; 2]) -> View {
         // A mirror shows no mirror.
         let nothing = gpu.target("no reflection", [1, 1], HDR);
-        let mirror = Canvas::new(gpu, passes, size.map(|s| s.div_ceil(2)), &nothing);
-        let canvas = Canvas::new(gpu, passes, size, &mirror.lit);
+        let scale = passes.steam.quality.march_scale;
+        // The film of water is never flat, so nobody can tell how finely the cloud in it was drawn.
+        let mirror = Canvas::new(gpu, passes, size.map(|s| s.div_ceil(2)), &nothing, 2 * scale);
+        let canvas = Canvas::new(gpu, passes, size, &mirror.lit, scale);
         let taa = passes.taa.images(gpu, size, &canvas.lit, &canvas.images.depth, &canvas.steam.moved);
         let glare = passes.glare.images(gpu, size, &taa.results, &canvas.lit);
         let flash = passes.reduced_flash.images(gpu, glare.quarter(), glare.veil());

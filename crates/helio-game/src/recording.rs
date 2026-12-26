@@ -46,6 +46,26 @@ pub struct Recording {
     sound: Vec<f32>,
 }
 
+/// Cuts a live take into steps that meet every thirtieth of a second, whatever the game's own rate is. The pictures
+/// saved there would otherwise be 20 or 40 ms apart, and a moving camera would stutter.
+#[derive(Default)]
+pub struct Beat {
+    /// Time that has passed on the clock and not in the take yet, s.
+    owed: f32,
+}
+
+impl Beat {
+    /// The next step of a take that is `at` seconds old, `passed` seconds after the last one.
+    pub fn step(&mut self, at: f32, passed: f32) -> f32 {
+        let rate = RATE as f32;
+        self.owed += passed;
+        let gap = ((at * rate + 0.01).floor() + 1.0) / rate - at;
+        let step = if self.owed < gap { self.owed } else { gap + ((self.owed - gap) * rate).floor() / rate };
+        self.owed -= step;
+        step
+    }
+}
+
 /// A folder with pictures of another take would mix the two, and nothing there is ever written over.
 pub fn check(folder: &str) -> Result<(), String> {
     let entries = std::fs::read_dir(folder).into_iter().flatten().flatten();
@@ -179,6 +199,23 @@ fn wav(path: &Path, samples: &[f32]) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_live_take_meets_every_thirtieth() {
+        for rate in [24.0, 41.0, 50.0, 60.0, 93.0] {
+            let (mut beat, mut at, mut met) = (Beat::default(), -1.0f32, vec![]);
+            for _ in 0..(10.0 * rate) as u32 {
+                at += beat.step(at, 1.0 / rate);
+                let number = at * RATE as f32;
+                if (number - number.round()).abs() < 0.01 {
+                    met.push(number.round() as i32);
+                }
+            }
+            assert!((at - 9.0).abs() < 0.05, "{rate} a second: {at}");
+            let missed = met.windows(2).filter(|w| w[1] > w[0] + 1).count();
+            assert!(rate < 30.0 || missed == 0, "{rate} a second: {missed} missed");
+        }
+    }
 
     #[test]
     fn an_older_take_is_never_written_over() {
