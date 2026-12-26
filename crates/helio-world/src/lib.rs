@@ -9,6 +9,7 @@ use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 use helio_command::{Command, CutoffCause, Event, EventKind, SourceId, StandId};
 use helio_time::SimTime;
+use sim_propulsion::Built;
 pub use stand::{RESIDUAL, Stage, Stand};
 
 /// How many of the latest events, and of the latest spoken lines, the World keeps for the interface.
@@ -65,9 +66,9 @@ pub struct World {
 
 impl World {
     /// The night test stand of the first static firing: tanks full and the pump already cold. Its air is that of
-    /// missions/first-static-firing.md, section 2.
+    /// missions/first-static-firing.md, section 2, and its wind the 3 m/s of the scene's direction sheet.
     pub fn night_stand(seed: u64) -> World {
-        let site = Site { pressure: helio_math::ATM, temperature: 288.15, relative_humidity: 0.60, wind: [0.9, -1.3] };
+        let site = Site { pressure: helio_math::ATM, temperature: 288.15, relative_humidity: 0.60, wind: [1.7, -2.5] };
         World {
             clock: SimTime::ZERO,
             seed,
@@ -81,6 +82,12 @@ impl World {
             said: Vec::new(),
             said_count: 0,
         }
+    }
+
+    /// The same stand with another engine on it, built from the same drawings (PRP-M18).
+    pub fn with_engine(mut self, serial: u64) -> World {
+        self.stand.built = Built::draw(self.seed, serial);
+        self
     }
 
     pub fn log(&mut self, kind: EventKind) {

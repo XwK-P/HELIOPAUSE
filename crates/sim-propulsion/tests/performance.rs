@@ -67,9 +67,10 @@ fn prp_m2_streams_split_as_in_the_script() {
 #[test]
 fn prp_m5_peroxide_turbine_drives_the_a7_pumps() {
     let (work, impulse) = turbine();
-    close("work", work, 254e3, 5e-3);
-    close("A-7 peroxide flow", 758.0 * 745.7 / work, 2.23, 5e-3);
-    close("exhaust impulse", impulse, 100.0, 0.02);
+    close("work", work, 208.8e3, 5e-3);
+    // The real engine used 3.0 kg/s.
+    close("A-7 peroxide flow", 758.0 * 745.7 / work, 2.7, 5e-3);
+    close("exhaust impulse", impulse, 102.7, 5e-3);
 }
 
 #[test]
@@ -100,8 +101,8 @@ fn fir_v7_the_design_gives_93_kn_from_an_exit_0_480_m_across() {
     close("flow", e.rated.flow[0] + e.rated.flow[1], 44.9, 2e-3);
     close("impulse", e.rated.thrust / G0 / 44.9, 211.0, 2e-3);
     close("mixture", e.rated.flow[0] / e.rated.flow[1], 1.30, 1e-9);
-    // 0.6 kg/s for 155 kW of pumps (PRP-M22).
-    close("peroxide", e.rated.peroxide_flow, 0.61, 0.01);
+    // 0.6 kg/s for 131 kW of pumps (PRP-M22).
+    close("peroxide", e.rated.peroxide_flow, 131e3 / 208.8e3, 0.01);
 }
 
 /// The model gives a nearly ideal engine. The real XLR10-RM-2 is published at 179.6 s at sea level and 214.5 s in

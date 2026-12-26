@@ -42,8 +42,8 @@ impl TankDesign {
         flight_pressure: 2.4e5,
         relief: 2.9e5,
         vent_area: 9e-4,
-        // 6.5 g/s from each of its 7.6 m² of bare metal in still air (PRP-M22).
-        boil_off: 0.05,
+        // 10 g/s from each of the 6 m² of bare metal in still air (first-static-firing, section 2).
+        boil_off: 0.06,
         vapor_constant: 251.5,
         gas_temperature: 120.0,
         height: 3.0,

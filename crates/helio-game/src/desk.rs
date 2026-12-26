@@ -153,7 +153,7 @@ fn step(
     shown.profile = desk.session.benchmark().is_some();
     shown.size = desk.inside([window.physical_width(), window.physical_height()]);
     desk.ready = drawn.scene == Some(shown.scene);
-    if !desk.ready || recording.is_behind() {
+    if !desk.ready || desk.options.save_frames.is_some() && recording.is_behind() {
         desk.fade = if desk.ready { desk.fade } else { 1.0 };
         shown.dt = 0.0;
         return;

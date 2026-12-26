@@ -13,19 +13,17 @@ const HEADROOM: f32 = 8.0;
 // Share of light the eye scatters into the veil (docs/direction, night engine firing, 4.8).
 const VEIL: f32 = 0.10;
 
-// Our own fit of the AgX look (log encoding, sigmoid contrast): a hot source goes white in the middle
-// and keeps its color at the edge.
+// Weights of the gray that bright color fades toward.
+const PALE: vec3f = vec3f(0.25, 0.40, 0.35);
+
+// Our own film: an S-shaped curve on the logarithm of light, after a fifth of the color is taken out and before it
+// is put back. So a hot source goes white in the middle and keeps its color at the edge. Tuned by judgment.
 fn film(color: vec3f) -> vec3f {
-    let inset = mat3x3f(0.842479, 0.0423282, 0.0423756, 0.0784336, 0.878469, 0.0784336, 0.0792237, 0.0791661, 0.879143);
-    let outset = mat3x3f(1.19688, -0.0528969, -0.0529716, -0.0980209, 1.15190, -0.0980434, -0.0990297, -0.0989612, 1.15107);
-    let v = clamp((log2(max(inset * color, vec3f(1e-10))) + 12.47393) / 16.5, vec3f(0.0), vec3f(1.0));
-    let v2 = v * v;
-    let v4 = v2 * v2;
-    var c = 15.5 * v4 * v2 - 40.14 * v4 * v + 31.96 * v4 - 6.868 * v2 * v + 0.4298 * v2 + 0.1191 * v - 0.00232;
-    // A little deeper shadows and fuller color than the plain curve.
-    c = pow(max(c, vec3f(0.0)), vec3f(1.45));
+    let x = pow(max(mix(color, vec3f(dot(color, PALE)), 0.2), vec3f(0.0)), vec3f(0.757));
+    var c = clamp(1.067 * pow(x / (x + 0.404), vec3f(1.155)) - 0.0128, vec3f(0.0), vec3f(1.0));
     c = mix(vec3f(luminance(c)), c, 1.4);
-    return pow(max(outset * c, vec3f(0.0)), vec3f(2.2));
+    c = mix(vec3f(dot(c, PALE)), c, 1.25);
+    return pow(max(c, vec3f(0.0)), vec3f(2.2));
 }
 
 // Eyes and film used to lamplight take it for nearly white: 3,400 K drawn as the screen's white (Bradford).

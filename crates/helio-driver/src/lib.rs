@@ -77,8 +77,8 @@ impl Driver {
 
 /// Arms, fires, and runs on until `done`, or for ten minutes.
 fn start_test(runner: &mut Runner, sent: &mut u64, seconds: f64, mut done: impl FnMut(&View) -> bool) {
+    let mut view = runner.publish().view;
     for _ in 0..60_000 {
-        let view = runner.publish().view;
         let at = runner.world().clock.plus_ticks(GRID_TICKS);
         let cmd = match view.step {
             Step::Safe if view.buttons.arm.is_ok() && view.clock.is_none() => Some(Command::Arm { seconds }),
@@ -91,7 +91,8 @@ fn start_test(runner: &mut Runner, sent: &mut u64, seconds: f64, mut done: impl 
             *sent += 1;
         }
         runner.advance(at);
-        if done(&runner.publish().view) {
+        view = runner.publish().view;
+        if done(&view) {
             return;
         }
     }

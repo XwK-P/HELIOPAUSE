@@ -1,19 +1,16 @@
-//! The project's own commands: `cargo xtask verify`, `verify --fast`, `deps` and `web`.
+//! The project's own commands: `cargo xtask verify`, `verify --fast` and `deps`.
 
 mod deps;
-mod run;
 mod size;
 mod table;
 mod verify;
-mod web;
 
 use std::process::ExitCode;
 
 const HELP: &str = "\
 cargo xtask verify          every check a change must pass
 cargo xtask verify --fast   the checks that take seconds
-cargo xtask deps            only the table of who may depend on whom
-cargo xtask web [FOLDER]    the browser version, as a folder of files (target/web)";
+cargo xtask deps            only the table of who may depend on whom";
 
 fn main() -> ExitCode {
     // Every check reads the whole repository, wherever it was started from.
@@ -26,18 +23,12 @@ fn main() -> ExitCode {
         ["verify"] => verify::run(false),
         ["verify", "--fast"] => verify::run(true),
         ["deps"] => report(&deps::check()),
-        ["web"] => finished(web::build(&run::root().join("target/web"))),
-        ["web", folder] => finished(web::build(&std::env::current_dir().unwrap_or_default().join(folder))),
         _ => {
             eprintln!("{HELP}");
             return ExitCode::from(2);
         }
     };
     if passed { ExitCode::SUCCESS } else { ExitCode::from(1) }
-}
-
-fn finished(done: Result<(), String>) -> bool {
-    report(&done.err().into_iter().collect::<Vec<_>>())
 }
 
 /// Prints what is wrong and says whether nothing was.

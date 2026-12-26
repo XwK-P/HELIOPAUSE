@@ -130,7 +130,7 @@ pub fn refusal(view: &View) -> Option<&'static str> {
     (view.time.seconds() - at.seconds() < 3.0).then(|| why.reason())
 }
 
-/// `T−10.0` before the main valves open, `T+3.2` after.
+/// `T−10.0` before the ignition command, `T+3.2` after.
 pub fn test_clock(view: &View) -> Option<String> {
     let clock = view.clock?;
     let sign = if clock < 0.0 { '\u{2212}' } else { '+' };

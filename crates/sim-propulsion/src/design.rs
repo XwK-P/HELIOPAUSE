@@ -13,13 +13,16 @@ pub const ALCOHOL: usize = 1;
 
 /// Liquid density, kg/m³ (PRP-M17).
 pub const DENSITY: [f64; 2] = [1141.0, 856.0];
-const PUMP_EFFICIENCY: [f64; 2] = [0.75, 0.73];
+/// Pumps of the 1950s: efficiency, and discharge pressure over chamber pressure (PRP-M5).
+const PUMP_EFFICIENCY: [f64; 2] = [0.72, 0.70];
+const PUMP_DISCHARGE: [f64; 2] = [1.12, 1.46];
 /// Rated pressure drop across the injector over chamber pressure (first-static-firing, section 6).
 const INJECTOR_DROP: f64 = 0.25;
 
 /// 76% hydrogen peroxide through a catalyst: heat capacity, exponent, temperature (PRP-M5).
 const STEAM: (f64, f64, f64) = (1700.0, 1.297, 686.0);
-const TURBINE_EFFICIENCY: f64 = 0.45;
+/// As measured on the Redstone's engine.
+const TURBINE_EFFICIENCY: f64 = 0.37;
 const TURBINE_PRESSURE_RATIO: f64 = 18.0;
 
 /// What a designer picks.
@@ -68,8 +71,8 @@ impl EngineDesign {
             spool_time: 0.35,
             // 14° for an 80% bell of area ratio 4 or less, from contour() in check_02_propulsion.py.
             exit_angle: 14.0 * PI / 180.0,
-            // About a liter (unconfirmed).
-            jacket: 0.86,
+            // 0.3 kg/s leaves it when the valves shut, falling with a time constant of 1.5 s.
+            jacket: 0.45,
         }
     }
 
@@ -197,7 +200,7 @@ fn rate(design: &EngineDesign, throat_area: f64, exit: Delivered) -> Rated {
     let main = design.chamber_pressure * DISCHARGE * throat_area / exit.cstar;
     let fuel = main / (1.0 + design.mixture_ratio);
     let flow = [main - fuel, fuel];
-    let power = |i: usize| flow[i] * shaft::RISE * design.chamber_pressure / (DENSITY[i] * PUMP_EFFICIENCY[i]);
+    let power = |i: usize| flow[i] * PUMP_DISCHARGE[i] * design.chamber_pressure / (DENSITY[i] * PUMP_EFFICIENCY[i]);
     let (work, exhaust_impulse) = turbine();
     let peroxide_flow = (power(OXYGEN) + power(ALCOHOL)) / work;
     let main_vacuum = G0 * main * exit.vacuum_impulse();

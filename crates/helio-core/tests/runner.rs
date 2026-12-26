@@ -208,7 +208,7 @@ fn the_vent_smokes_until_the_tanks_are_pressurized_3_s_before_zero() {
             r.advance(ms(t));
             vapor += 0.01 * r.publish().seen.stand.tank_vent;
         }
-        assert!((0.25..0.35).contains(&vapor), "{vapor} kg");
+        assert!((0.30..0.40).contains(&vapor), "{vapor} kg");
         for t in (zero - 2_990..=zero).step_by(10) {
             r.advance(ms(t));
             assert_eq!(r.publish().seen.stand.tank_vent, 0.0, "{} ms before zero", zero - t);
@@ -263,13 +263,49 @@ fn cutoff_at_any_moment_leads_back_to_a_safe_stand() {
 fn a_long_plan_after_a_long_run_waits_for_loading() {
     let mut r = firing(50.0);
     r.apply(stamp(90_000, 2, Command::Arm { seconds: 50.0 })).unwrap();
-    r.apply(stamp(95_000, 3, Command::Fire)).unwrap();
-    r.apply(stamp(96_000, 4, Command::Shutdown)).unwrap();
-    r.apply(stamp(350_000, 5, Command::Arm { seconds: 50.0 })).unwrap();
-    r.apply(stamp(355_000, 6, Command::Fire)).unwrap();
+    r.apply(stamp(350_000, 3, Command::Arm { seconds: 50.0 })).unwrap();
+    r.apply(stamp(355_000, 4, Command::Fire)).unwrap();
     r.advance(ms(400_000));
     assert_eq!(refusals(&r), [Refusal::NotEnoughPropellant]);
     assert_eq!(r.publish().view.tests, 2);
+}
+
+/// A quick cutoff leaves the pumps spinning. They have stopped by the time the stand can be armed again.
+#[test]
+fn a_test_after_an_early_cutoff_fires() {
+    let mut r = firing(20.0);
+    r.apply(stamp(17_500, 2, Command::Shutdown)).unwrap();
+    while r.publish().view.step != Step::Safe {
+        r.advance(SimTime(r.publish().view.time.0 + ms(10).0));
+    }
+    let after = |t: i64| SimTime(r.publish().view.time.0 + ms(t).0);
+    let (arm, fire, look) = (after(10), after(20), after(14_000));
+    r.apply(Stamped { at: arm, ..stamp(0, 3, Command::Arm { seconds: 4.0 }) }).unwrap();
+    r.apply(Stamped { at: fire, ..stamp(0, 4, Command::Fire) }).unwrap();
+    r.advance(look);
+    assert_eq!(r.publish().seen.engines[0].phase, EnginePhase::Mainstage);
+}
+
+/// The World's digest tells apart two refusals at the same moment.
+#[test]
+fn what_an_event_said_is_in_the_digest() {
+    let after = |command: Command| {
+        let mut r = Runner::new(World::night_stand(1));
+        r.apply(stamp(1000, 0, command)).unwrap();
+        r.advance(ms(2000));
+        assert_eq!(refusals(&r).len(), 1);
+        r.hash()
+    };
+    assert_ne!(after(Command::Fire), after(Command::Shutdown));
+}
+
+/// Full tanks hold the longest test there is.
+#[test]
+fn full_tanks_allow_the_longest_test() {
+    let mut r = firing(LONGEST_TEST);
+    r.advance(ms(20_000));
+    assert!(refusals(&r).is_empty());
+    assert_eq!(r.publish().view.step, Step::Mainstage);
 }
 
 #[test]

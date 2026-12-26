@@ -1,57 +1,61 @@
 # X-01: one engine firing at night
 
-How the first playable piece is put together, for the people and agents building it.
-It answers experiments X-01 and X-03 in [09](09-risks-and-first-experiments.md): a rocket engine test
-at night, run live on a Mac mini (M6, 16 GB), that Puyang would put in the trailer.
+How the first playable scene is put together, for whoever builds on it. It answers experiments X-01 and X-03 in [09](09-risks-and-first-experiments.md): one rocket engine tested at night, run live on a Mac mini (M6, 16 GB) and good enough to show in the trailer.
 
-## What it must look like
+- **What it must look and sound like:** the [direction sheet](../direction/scenes/night-engine-firing.md).
+- **What happens and when:** [the first static firing](../simulation/missions/first-static-firing.md) and PRP-M1 to M23 in [the propulsion model](../simulation/02-propulsion.md).
+- **How to run it:** `cargo run --release -p helio-game -- --windowed`, or `tools/mac-app.sh --run` for a Mac app. `--help` lists the rest.
 
-Three photographs of real tests, and a list of what they show, are in the project folder
-`/mnt/project-files/reference/night-engine-firing/` (README.md). The list is the bar.
-The engine burns liquid oxygen and 75% ethyl alcohol, 93 kN, like the 1951 Viking engine:
-a see-through jet with bright shock diamonds, thin orange edges, no black smoke, and a very large
-cloud of steam from the deluge water, lit from inside.
+## The scene
 
-## Scene
+Meters, y up, the origin on the ground under the nozzle. The jet points down, strikes a water-cooled steel deflector and leaves along +x. Cameras stand on the +z side: A at 60 m, B in a bunker at 150 m behind glass, C at 1,000 m. `StandLayout` in `helio-shape` holds every position that two parts share.
 
-Meters, y up, origin on the ground under the nozzle. The jet points down, hits a water-cooled steel
-bucket and leaves along +x through a concrete trench. Cameras stand on the +z side.
-`StandLayout` in `helio-shape` holds every number that two parts share. Add to it, but tell the
-integrator before changing a number.
+## Parts
 
-## Parts and owners
-
-| Part | Where | Reads | Gives |
+| Part | Crates | Reads | Gives |
 |---|---|---|---|
-| Stand, engine, site geometry | `helio-shape`, `shaders/materials.wgsl` | - | `build_scene` |
-| Engine and stand simulation | `sim-propulsion`, `helio-command`, `helio-view`, `helio-core` | - | `Seen`, `View` through `Runner` |
-| Fire | `helio-render-plume`, `passes/plume.rs`, `shaders/plume*.wgsl` | `Seen` | the jet, 16 emitters |
-| Steam | `passes/steam*.rs`, `shaders/steam*.wgsl` | emitters, solids | the cloud, its light |
-| Surfaces, light, lens, screen | the rest of `helio-render` | all of it | the picture |
-| Sound | `helio-audio` | `Seen` | samples |
-| Window, buttons, benchmark, browser | `helio-game`, `helio-web`, `xtask` | all of it | the program |
+| Engine and stand | `sim-propulsion`, `helio-command`, `helio-core`, `helio-driver` | commands | `Seen` (the truth, for drawing and sound) and `View` (instrument readings) |
+| Geometry | `helio-shape` | a seed | 400,000 triangles in a tenth of a second |
+| Fire | `helio-render-plume`, then `passes/plume.rs` | the engine's `Plume` | the jet's light in a table, 10 light sources, the picture of the jet |
+| Steam | `passes/steam*.rs` | water flow, engine, wind | a wind tunnel of 1.2 million cells on the graphics card, 2 million at Recommended |
+| Picture | `helio-render` | `Seen`, a camera | one frame in a texture |
+| Sound | `helio-audio` | `Seen`, a listener | samples |
+| One sitting | `helio-session`, `helio-ui` | controls | the test sequence, the 24-second take, captions, instruments |
+| Program and web page | `helio-game`, `helio-web` | all of it | the window |
+
+`helio-render` never sees Bevy. It gets Bevy's own `wgpu` device and draws into its texture, so the same code also runs in a browser and on a machine without a screen (`helio-shot`).
 
 ## One frame
 
-1. `Renderer::advance(&Seen, dt)`: exposure, emitter brightness, wetness.
-2. Steam: move the grid, then light it.
-3. Solid scene into the G-buffer, twice: from the camera, and mirrored in the wet ground at half size.
-4. Surfaces lit by 16 emitters (static cube shadow maps), 8 lamps, moon, sky, bounced light, the cloud.
-5. The jet, marched at full size, over the surfaces.
-6. Steam and air, marched at half size in two layers: in front of the jet and behind it.
-7. Heat shimmer, averaging over frames, bloom, exposure, film curve, grain.
+1. The exposure follows what the meter read from the last frame. The light sources take the engine's state.
+2. The steam's air moves: carry, push, make it free of divergence, thicken and thin.
+3. Light is worked out through the steam from each source, on a coarse grid with many scatterings.
+4. Everything is drawn twice: as the wet ground mirrors it, at half size, and then from the camera.
+   Each time: solids (position, material), steam (marched at half size), surfaces (10 fire lights with shadows, 8 lamps, bounced light, starlight), steam behind the jet, the jet, steam in front of it.
+5. The meter reads the picture. Averaging over frames smooths edges and noise.
+6. The veil of glare is made. The last pass adds shimmer, glare, the eye's local adaptation, night vision and the film curve.
 
-Light is photometric (candela, lux, cd/m²) and linear Rec. 709. Anything written to a 16-bit float
-target is multiplied by `frame.exposure` first.
+**Bounced light** is traced on the processor's own copy of the scene once, for each light source by itself, and kept. A frame only weighs the results by how bright each source is.
 
-## Rules for everyone
+**Light units.** Candela, lux and cd/m², in linear Rec. 709. Images hold light times `frame.exposure`, eight times darker than the screen shows it, because a lamp's bulb is a million times brighter than the wall it lights. `within_range` dims what still doesn't fit without changing its color.
 
-- Only what WebGPU promises by default: at most 4 bind groups, 16 sampled textures and 4 storage
-  textures per stage, no 64-bit floats in shaders, read-write storage only for r32float.
-- `helio-render` depends on `helio-seen` and foundations, never on `helio-command` or `helio-core`.
-- Core crates (`helio-*` below the shell, `sim-*`) are `no_std`, take math from `helio-math`, use f64,
-  ordered containers, no clocks and no random source except seeded ones.
-- Files stay under 800 lines, functions under 60. Clear names, few comments, no unused options.
-- Costs: at Minimum the whole frame has 33 ms on the Mac mini at 1080p; aim for half of that.
-- Look at every picture you make. `cargo run --release -p helio-shot -- --out out/x.png --camera hero`.
-  `HELIO_SHADERS=crates/helio-render/shaders` reads shaders from disk, so a change needs no rebuild.
+**The eye.** The meter takes the mean of the square roots of brightness and follows 65% of a change in stops. Then each part of the view evens out half of its own distance above middle gray and an eighth of its distance below. White is lamplight at 3,400 K. `Exposure::Fixed` gives a camera instead, for the stills beside the photographs.
+
+## What it costs
+
+The Mac mini (M6, 12 graphics cores), 1920 × 1080, Minimum settings, steady burn with all its steam, before Bevy, the interface and the sound are added:
+
+| Camera | Typical frame | Worst of 721 frames |
+|---|---|---|
+| A, the close position | 14.4 ms | 15.8 ms |
+| A, zoomed in on the engine | 18.7 ms | 20.3 ms |
+| C, the observation point | 7.9 ms | 8.6 ms |
+
+It uses under 800 MB of memory. The whole frame, with the time of each pass, comes from the game's own benchmark (`--benchmark`).
+
+## What to know before changing it
+
+- Look at every picture you make: `cargo run --release -p helio-shot -- --out out/a.png --camera A --firing 14 --from -1 --at 8`. `HELIO_SHADERS=crates/helio-render/shaders` reads shaders from disk, so a change needs no rebuild.
+- Thin bright things, such as a bulb or the far jet, are smaller than a pixel. Averaging over frames would lose their light, so the glare is made from the newest frame before averaging.
+- The scene has no ambient light, no lens effects, no grain and no vignette (ART-20, ART-21). Anything that glows must be a source in the simulation.
+- The jet, its light on the stand and its sound all come from one `Plume`. Nothing is timed by hand.

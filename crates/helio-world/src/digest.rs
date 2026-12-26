@@ -1,10 +1,10 @@
 //! The World's fingerprint. Every field is named, so a new one cannot be forgotten.
 
-use helio_command::Command;
+use helio_command::{Command, CutoffCause, EventKind};
 use helio_math::digest::Digest;
 use helio_time::SimTime;
 
-use crate::{Site, Stage, Stand, World};
+use crate::{Line, Site, Stage, Stand, World};
 
 impl World {
     pub fn digest(&self) -> u64 {
@@ -28,8 +28,15 @@ impl World {
         }
         d.word(*event_count);
         d.word(*said_count);
-        for at in events.iter().map(|e| e.at).chain(said.iter().map(|s| s.at)) {
-            d.word(at.0 as u64);
+        for e in events {
+            d.word(e.number);
+            d.word(e.at.0 as u64);
+            take_event(&mut d, &e.kind);
+        }
+        for s in said {
+            d.word(s.number);
+            d.word(s.at.0 as u64);
+            take_line(&mut d, &s.line);
         }
         d.finish()
     }
@@ -43,6 +50,49 @@ fn take_command(d: &mut Digest, command: &Command) {
         Command::Shutdown => [4, 0],
         Command::SetFloodlights(b) => [5, b.to_bits()],
         Command::SetDeluge(on) => [6, on as u64],
+    };
+    for w in words {
+        d.word(w);
+    }
+}
+
+fn take_event(d: &mut Digest, kind: &EventKind) {
+    let words = match *kind {
+        EventKind::Refused { ref cmd, why } => {
+            take_command(d, cmd);
+            [1, why as u64]
+        }
+        EventKind::Armed => [2, 0],
+        EventKind::CountStarted => [3, 0],
+        EventKind::StoodDown => [4, 0],
+        EventKind::DelugeOn => [5, 0],
+        EventKind::TanksPressurized => [6, 0],
+        EventKind::IgniterLit => [7, 0],
+        EventKind::MainValvesOpen => [8, 0],
+        EventKind::ChamberLit => [9, 0],
+        EventKind::Mainstage => [10, 0],
+        EventKind::Cutoff(cause) => [11, cause as u64],
+        EventKind::ValvesClosed => [12, 0],
+        EventKind::PurgeStarted => [13, 0],
+        EventKind::DelugeOff => [14, 0],
+        EventKind::StandSafe => [15, 0],
+    };
+    for w in words {
+        d.word(w);
+    }
+}
+
+fn take_line(d: &mut Digest, line: &Line) {
+    let result = |seconds: u32, cause: CutoffCause, good: bool| u64::from(seconds) << 8 | (cause as u64) << 1 | u64::from(good);
+    let words = match *line {
+        Line::StandClear => [1, 0],
+        Line::RecordersOn => [2, 0],
+        Line::Number(n) => [3, u64::from(n)],
+        Line::Ignition => [4, 0],
+        Line::Mainstage => [5, 0],
+        Line::Shutdown => [6, 0],
+        Line::Result { seconds, cause, good } => [7, result(seconds, cause, good)],
+        Line::Stopped => [8, 0],
     };
     for w in words {
         d.word(w);

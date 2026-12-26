@@ -1,7 +1,7 @@
 //! The browser version: the same renderer, simulation and sound as the desktop game, in a page.
 //!
 //! `page/` holds the page itself: its look, the pointer and keys, and the audio device. This crate
-//! does the rest. `cargo xtask web` puts both into one folder of files.
+//! does the rest. `cargo run -p helio-web` puts both into one folder of files.
 #![cfg(target_arch = "wasm32")]
 
 mod game;

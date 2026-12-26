@@ -13,7 +13,9 @@ One short page or row for each library written by someone else: what it is for, 
 | `cpal` 0.18.2 | Apache-2.0 | `helio-game` | Opens the speakers on macOS, Windows and Linux and asks for samples. Bevy's own sound plays files, and ours is computed | Bevy's sound with a source of our own, which uses `cpal` too |
 | `png` 0.18.1 | MIT or Apache-2.0 | `helio-shot`, `helio-game` | Writes pictures of checks and saved takes | A picture format without compression |
 | `pollster` 1.0.3 | MIT or Apache-2.0 | `helio-shot` | Waits for the graphics card in a program without a window | Ten lines of our own |
-| `wasm-bindgen` 0.2.130, `wasm-bindgen-futures` 0.4.80, `web-sys` 0.3.107 | MIT or Apache-2.0 | `helio-web` | Connects Rust to the page and its canvas. `wgpu` needs them in a browser anyway. They and the tool `wasm-bindgen-cli` must have matching versions | None for WebGPU |
+| `wasm-bindgen` 0.2.130 | MIT or Apache-2.0 | `helio-web` | Connects Rust to the page. `wgpu` needs it in a browser anyway. The tool `wasm-bindgen-cli` must have the same version | None for WebGPU |
+| `wasm-bindgen-futures` 0.4.80 | MIT or Apache-2.0 | `helio-web` | Lets Rust wait for the browser's graphics card without blocking the page. Part of `wasm-bindgen` | Callbacks by hand |
+| `web-sys` 0.3.107 | MIT or Apache-2.0 | `helio-web` | The browser's own functions by their names, here only the canvas. Part of `wasm-bindgen` | Declare each function ourselves |
 
 ## Fonts
 

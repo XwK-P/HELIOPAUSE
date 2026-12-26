@@ -81,6 +81,7 @@ fn prp_m22_leftover_alcohol_burns_at_the_lip_once_the_valves_are_shut() {
         .collect();
     let first = lazy.iter().position(|&f| f > 0.0).unwrap();
     assert!((319..=322).contains(&first), "{first}");
+    close("at the last flow", lazy[first], 0.3, 0.02);
     // The page's flame falls from 9,700 cd to 1,300 cd in 3 s.
     close("after 3 s", lazy[first + 300] / lazy[first], 1300.0 / 9700.0, 0.02);
     // Nitrogen blows it out.
@@ -100,6 +101,19 @@ fn prp_m7_cutoff_is_safe_at_any_moment() {
         assert_eq!(b.state.phase, Phase::Ready, "cut at {cut}");
         assert_eq!(b.state.main_valves(), [0.0; 2]);
         assert!(b.state.walls[0] < WALL_LIMIT);
+    }
+}
+
+/// A cutoff in the first two seconds of thrust closes the valves in 0.7 s, and what is left still burns. At 0.5 s
+/// they have only half opened.
+#[test]
+fn prp_m7_an_early_cutoff_is_quick() {
+    for (cut, longest) in [(0.5, 0.45), (1.5, 0.75)] {
+        let mut b = Bench::new(Built::default());
+        let run = b.fire(cut, cut + 1.0);
+        let out = run.iter().rfind(|m| m.flow > 0.0).unwrap().time - cut;
+        assert!((longest - 0.2..longest).contains(&out), "cut at {cut}: {out}");
+        assert!(b.engine.lazy_flow(&b.state) > 0.0, "cut at {cut}");
     }
 }
 
@@ -138,15 +152,13 @@ fn prp_m8_the_engine_stops_itself_before_a_tank_runs_dry() {
 }
 
 #[test]
-fn prp_m6_the_wall_warms_to_a_steady_value_below_its_limit() {
+fn fir_v7_the_wall_warms_to_832_k() {
     let mut b = Bench::new(Built::default());
     b.fire(20.0, 20.0);
     let [throat, lip] = b.state.walls;
-    assert!((950.0..WALL_LIMIT).contains(&throat), "{throat}");
-    assert!((550.0..850.0).contains(&lip), "{lip}");
-    // The page's 9.5 MW/m² leaves out the film factor that PRP-M6 asks for.
-    let flux = b.engine.throat_flux(&b.state);
-    assert!((7.5e6..9.5e6).contains(&flux), "{flux}");
+    close("throat", throat, 832.0, 10.0 / 832.0);
+    assert!((400.0..850.0).contains(&lip), "{lip}");
+    close("heat flux", b.engine.throat_flux(&b.state), 8.7e6, 0.02);
 }
 
 #[test]

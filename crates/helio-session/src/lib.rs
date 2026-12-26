@@ -15,15 +15,15 @@ use helio_ui::switch::{Face, Switch};
 use helio_ui::take::{self, Take};
 use helio_view::{Callout, Channel, Step, View};
 
-/// Engines that a rehearsal is run on, besides the best guess.
-const REHEARSED: std::ops::Range<u64> = 1..9;
+/// Engines that a rehearsal is run on.
+const REHEARSED: u64 = 8;
 
 /// What the player did this frame.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Controls {
     /// The switch, by key or pointer, is held.
     pub switch: bool,
-    /// Lower the guard again.
+    /// Lower the guard of an armed stand again.
     pub stand_down: bool,
     pub shot: Option<usize>,
     pub camera: camera::Input,
@@ -58,6 +58,8 @@ pub struct Session {
     switch: Switch,
     pub rig: Rig,
     strip: Strip,
+    /// What rehearsals of a planned length said, so that none is run twice.
+    predictions: Vec<(f64, Prediction)>,
     /// Simulation time of the ignition command, past or to come, s.
     commanded: Option<f64>,
     mode: Mode,
@@ -67,16 +69,30 @@ pub struct Session {
 impl Session {
     pub fn new(seed: u64) -> Session {
         let driver = Driver::new(seed);
-        let mut session =
-            Session { seed, driver, switch: Switch::default(), rig: Rig::default(), strip: Strip::default(), commanded: None, mode: Mode::Playing, scene: 0 };
+        let mut session = Session {
+            seed,
+            driver,
+            switch: Switch::default(),
+            rig: Rig::default(),
+            strip: Strip::default(),
+            predictions: Vec::new(),
+            commanded: None,
+            mode: Mode::Playing,
+            scene: 0,
+        };
         session.expect(USUAL_TEST);
         session
     }
 
     /// Draws the prediction of the next test on the strip.
     fn expect(&mut self, planned_seconds: f64) {
-        let Rehearsal { start, step, runs } = rehearse(planned_seconds, REHEARSED);
-        self.strip.expect(Prediction::from_runs(start as f32, step as f32, &runs));
+        let known = self.predictions.iter().position(|(seconds, _)| *seconds == planned_seconds);
+        let i = known.unwrap_or_else(|| {
+            let Rehearsal { start, step, runs } = rehearse(planned_seconds, REHEARSED);
+            self.predictions.push((planned_seconds, Prediction::from_runs(start as f32, step as f32, &runs)));
+            self.predictions.len() - 1
+        });
+        self.strip.expect(self.predictions[i].1.clone());
         self.commanded = None;
     }
 
@@ -174,7 +190,7 @@ impl Session {
             }
             self.driver.send(cmd);
         }
-        if controls.stand_down && self.face().guard() == 1.0 {
+        if controls.stand_down && view.step == Step::Armed {
             self.driver.send(Command::Shutdown);
         }
         if let Some(shot) = controls.shot {
@@ -258,7 +274,6 @@ impl Session {
             return None;
         }
         let samples = run.take_samples();
-        self.driver.send(Command::Shutdown);
         self.mode = Mode::Playing;
         Some(samples)
     }

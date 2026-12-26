@@ -52,7 +52,7 @@ fn fir_v7_steady_burn() {
     near("propellant flow, kg/s", mean(&rows, |e| e.plume.mass_flow), 44.9, 0.449);
     near("exit pressure, atm", mean(&rows, |e| e.plume.exit_pressure) / 101_325.0, 0.767, 0.05 * 0.767);
     near("expanded jet speed, m/s", mean(&rows, |e| e.plume.expanded().speed), 2275.0, 0.03 * 2275.0);
-    near("throat wall, K", mean(&rows, |e| e.wall_temperature[0]), 984.0, 10.0);
+    near("throat wall, K", mean(&rows, |e| e.wall_temperature[0]), 832.0, 10.0);
 }
 
 /// Section 4 and the PLUME packet of PRP section 5 give more digits than FIR-V7 asks for.

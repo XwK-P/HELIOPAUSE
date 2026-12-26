@@ -1,18 +1,29 @@
-//! Puts the browser version into one folder of four files. Nothing in it comes from another server,
-//! so it can be served from anywhere, or published as one private page.
+//! `cargo run -p helio-web [FOLDER]` puts the browser version into one folder of four files, `target/web`
+//! if none is named. Nothing in it comes from another server, so it can be served from anywhere, or
+//! published as one private page.
 
 use std::fs;
 use std::path::{Path, PathBuf};
-
-use crate::run::{keep, root, show};
+use std::process::{Command, ExitCode, Stdio};
 
 /// Scripts of the page, in the order they need each other.
 const SCRIPTS: [&str; 3] = ["controls.js", "speaker.js", "main.js"];
 const FONTS: [&str; 2] = ["B612-Regular-web.woff", "Barlow-Light-web.woff"];
 
-pub fn build(folder: &Path) -> Result<(), String> {
+fn main() -> ExitCode {
+    let folder = std::env::args_os().nth(1).map_or(root().join("target/web"), |f| std::env::current_dir().unwrap_or_default().join(f));
+    match build(&folder) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(problem) => {
+            eprintln!("{problem}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn build(folder: &Path) -> Result<(), String> {
     let bindgen = bindgen()?;
-    show("cargo", &["build", "--locked", "--profile", "web", "--target", "wasm32-unknown-unknown", "--package", "helio-web"])?;
+    show("cargo", &["build", "--locked", "--profile", "web", "--target", "wasm32-unknown-unknown", "--package", "helio-web", "--lib"])?;
     if folder.exists() {
         fs::remove_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
     }
@@ -93,11 +104,23 @@ fn bindgen() -> Result<PathBuf, String> {
     let wanted = entry.split('"').nth(3).ok_or("Cargo.lock has an unknown form")?;
     let ours = root().join("target/tools/bin/wasm-bindgen");
     for program in [ours, "wasm-bindgen".into()] {
-        if keep(&program, &["--version"]).is_ok_and(|said| said.split_whitespace().nth(1) == Some(wanted)) {
+        let said = Command::new(&program).arg("--version").stdin(Stdio::null()).output();
+        if said.is_ok_and(|said| String::from_utf8_lossy(&said.stdout).split_whitespace().nth(1) == Some(wanted)) {
             return Ok(program);
         }
     }
     Err(format!("First, once:\n  rustup target add wasm32-unknown-unknown\n  cargo install wasm-bindgen-cli --version {wanted} --locked --root target/tools"))
+}
+
+/// Runs a program in the repository's root and shows its output as it comes.
+fn show(program: impl AsRef<Path>, args: &[&str]) -> Result<(), String> {
+    let name = program.as_ref().display();
+    let status = Command::new(program.as_ref()).args(args).current_dir(root()).status().map_err(|e| format!("{name} did not start: {e}"))?;
+    if status.success() { Ok(()) } else { Err(format!("{name} {} failed", args.join(" "))) }
+}
+
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
 fn fonts() -> PathBuf {

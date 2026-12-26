@@ -37,7 +37,7 @@ pub fn view(world: &World, engine: &Engine) -> View {
         planned_seconds: stand.planned_seconds,
         mainstage_seconds: stand.mainstage_seconds,
         tests: stand.tests,
-        buttons: Buttons { arm: may_arm(world), fire: may_fire(world, engine), shutdown: may_shut_down(world) },
+        buttons: Buttons { arm: may_arm(world, engine, stand.planned_seconds), fire: may_fire(world, engine), shutdown: may_shut_down(world) },
         readings: instruments::readings(world, engine),
         valves: valves(world),
         events: world.events.clone(),

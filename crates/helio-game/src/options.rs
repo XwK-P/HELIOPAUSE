@@ -12,7 +12,8 @@ heliopause [options]
   --silent               start with the sound off; M turns it on
   --take                 play the 24-second take \"Three seconds\", then hand over the controls
   --take-c               the same, but never leave the observation point
-  --save-frames FOLDER   with a take: save every picture at a fixed 30 a second, then quit
+  --save-frames FOLDER   with a take: save every picture at a fixed 30 a second, slowly, then quit
+  --record FOLDER        with a take: play it live, save what is on the screen 30 times a second, then quit
   --benchmark            run the benchmark (X-03), save the result, and quit
   --quick                coarse steam and shadows, for checks without a graphics card
   --out FOLDER           where results go, instead of Documents/HELIOPAUSE
@@ -35,6 +36,7 @@ pub struct Options {
     pub silent: bool,
     pub take: Option<TakeChoice>,
     pub save_frames: Option<String>,
+    pub record: Option<String>,
     pub benchmark: bool,
     pub quick: bool,
     pub out: Option<String>,
@@ -52,6 +54,7 @@ impl Default for Options {
             silent: false,
             take: None,
             save_frames: None,
+            record: None,
             benchmark: false,
             quick: false,
             out: None,
@@ -79,6 +82,7 @@ impl Options {
                 "--take" => o.take = Some(TakeChoice::Push),
                 "--take-c" => o.take = Some(TakeChoice::StayAtC),
                 "--save-frames" => o.save_frames = Some(value()?),
+                "--record" => o.record = Some(value()?),
                 "--benchmark" => o.benchmark = true,
                 "--quick" => o.quick = true,
                 "--out" => o.out = Some(value()?),
@@ -86,10 +90,15 @@ impl Options {
                 _ => return Err(format!("unknown option {arg}")),
             }
         }
-        if o.save_frames.is_some() && o.take.is_none() {
-            return Err("--save-frames needs --take or --take-c".into());
+        if o.recorded().is_some() && o.take.is_none() {
+            return Err("--save-frames and --record need --take or --take-c".into());
         }
         Ok(o)
+    }
+
+    /// Where the pictures of the take go, if they are saved at all.
+    pub fn recorded(&self) -> Option<&str> {
+        self.save_frames.as_deref().or(self.record.as_deref())
     }
 }
 

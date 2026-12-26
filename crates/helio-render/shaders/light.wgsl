@@ -1,4 +1,4 @@
-// How the fire, the lamps and the moon light a point. Used by surfaces, steam and air alike.
+// How the fire and the lamps light a point. Used by surfaces, steam and air alike.
 // The including shader declares group 1 bindings `shadow_maps` and `shadow_sampler`.
 
 fn fire_part(emitter: u32) -> u32 {

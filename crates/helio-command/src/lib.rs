@@ -18,15 +18,14 @@ pub struct StandId(pub u64);
 
 /// The length of a test nobody has changed, s.
 pub const USUAL_TEST: f64 = 14.0;
-/// The longest test that may be planned, s.
-pub const LONGEST_TEST: f64 = 120.0;
+/// The longest test that may be planned, s. Full tanks last a little longer.
+pub const LONGEST_TEST: f64 = 50.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Command {
     /// The player takes this stand's control room.
     Attend(StandId),
-    /// Clear the stand: beacon on, tanks to flight pressure, and a planned run in seconds from the
-    /// opening of the main valves.
+    /// Clear the stand: beacon on, and a planned run in seconds from the ignition command.
     Arm { seconds: f64 },
     /// Start the automatic count at T-10 s.
     Fire,

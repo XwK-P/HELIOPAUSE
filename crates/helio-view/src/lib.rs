@@ -175,14 +175,14 @@ pub struct View {
     pub time: SimTime,
     pub stand: StandId,
     pub step: Step,
-    /// Seconds since the main valves were told to open, negative during the count.
+    /// Seconds since the ignition command, negative during the count.
     /// Stops at cutoff and stays until the next count.
     pub clock: Option<f64>,
     /// Planned run, s.
     pub planned_seconds: f64,
     /// Seconds of thrust above 90% in this test or the last one.
     pub mainstage_seconds: f64,
-    /// Tests in which the main valves opened.
+    /// Tests that got as far as the ignition command.
     pub tests: u32,
     pub buttons: Buttons,
     pub readings: Vec<Reading>,

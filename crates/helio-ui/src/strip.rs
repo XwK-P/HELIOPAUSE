@@ -59,13 +59,10 @@ impl Strip {
         self.live.clear();
     }
 
-    pub fn clear_live(&mut self) {
-        self.live.clear();
-    }
-
     pub fn record(&mut self, clock: f32, fraction: f32) {
         let step = self.prediction.step.max(0.02) * 0.5;
-        if self.live.last().is_none_or(|(t, _)| clock - t >= step) && clock >= self.prediction.start {
+        let drawn = (self.prediction.start..=self.prediction.end()).contains(&clock);
+        if drawn && self.live.last().is_none_or(|(t, _)| clock - t >= step) {
             self.live.push((clock, fraction.clamp(0.0, 1.0)));
         }
     }

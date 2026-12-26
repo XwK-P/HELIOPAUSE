@@ -65,10 +65,11 @@ impl Runner {
     pub fn advance(&mut self, until: SimTime) -> Progress {
         while self.world.clock.plus_ticks(GRID_TICKS) <= until {
             let orders = sequence::orders(&self.world);
+            let before = self.world.stand.engine.clone();
             physics::step(&mut self.world, &self.engine, &orders);
             self.world.clock = self.world.clock.plus_ticks(GRID_TICKS);
             sequence::deliver(&mut self.world, &self.engine);
-            sequence::follow(&mut self.world);
+            sequence::follow(&mut self.world, &before);
         }
         Progress::Reached(self.world.clock)
     }

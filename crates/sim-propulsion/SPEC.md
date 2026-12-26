@@ -23,7 +23,7 @@ Engines, their exhaust and their tanks. A core crate: `no_std`, `f64`, mathemati
 
 ## The engine of the first static firing
 
-93.0 kN at sea level, 44.9 kg/s, 16 bar, mixture ratio 1.30, area ratio 4, exit radius 0.240 m. The exit is at 0.767 atm, Mach 2.51 and 2,196 K, with a ratio of specific heats of 1.171 and a gas constant of 345 J/(kg K). Time 0 is the start command. First flame comes at 0.31 s and 90% at 1.07 s. The valves shut 3.2 s after cutoff.
+93.0 kN at sea level, 44.9 kg/s, 16 bar, mixture ratio 1.30, area ratio 4, exit radius 0.240 m. The exit is at 0.767 atm, Mach 2.51 and 2,196 K, with a ratio of specific heats of 1.171 and a gas constant of 345 J/(kg K). Time 0 is the start command. First flame comes at 0.31 s and 90% at 1.07 s. The valves shut 3.2 s after cutoff, or 0.7 s after one in the first two seconds of thrust.
 
 ## Promises
 
@@ -36,9 +36,8 @@ Engines, their exhaust and their tanks. A core crate: `no_std`, `f64`, mathemati
 - **Exit state.** PLUME carries the gas of the whole flow at one mixture ratio, burned completely, as the mission page does. Thrust and flow include the losses and the cooler wall layer of PRP-M2.
 - **Chamber gauge.** The document's pressure starts from 0. `chamber_share` is that value. `pressure` is absolute and never below the outside pressure.
 - **Inlet pressure** counts as its difference from the design value, added to the document's 0.03.
-- **Throat heat flux** is 8.0 MW/m² against 9.5 on the page, which leaves out the film factor of PRP-M6. Coolant properties were chosen to give the page's 984 K, so that number is a fit.
 - **Load cell.** `Engine::thrust` adds 0.6 kN from the turbine's steam. `Plume.thrust` does not.
-- **Ours:** gathering of unlit propellant, 0.86 kg of leftover alcohol, slow hunting and roughness of under 1%, and a stop when a tank holds 1.1 s of rated flow.
+- **Ours:** gathering of unlit propellant, 0.45 kg of leftover alcohol, slow hunting and roughness of under 1%, pumps that churn to a stop in 5 s behind shut valves, and a stop when a tank holds 1.1 s of rated flow.
 - **Not modeled:** chug (PRP-M9), high-frequency instability (M10), wear (M11), throttling.
 
 ## Tests

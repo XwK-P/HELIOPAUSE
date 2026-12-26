@@ -11,26 +11,30 @@ pub struct Rehearsal {
     /// Test clock of the first value and time between values, s.
     pub start: f64,
     pub step: f64,
-    /// One run per seed.
+    /// One run per engine.
     pub runs: Vec<Vec<f32>>,
 }
 
+/// Keeps the engines of a rehearsal apart from any engine in the game.
+const REHEARSAL: u64 = 0x7265_6865_6172;
 const START: f64 = -3.0;
 const STEP: f64 = 0.05;
 /// How long after the planned cutoff is worth showing, s.
 const AFTER: f64 = 4.0;
 
-pub fn rehearse(planned_seconds: f64, seeds: impl IntoIterator<Item = u64>) -> Rehearsal {
-    let runs = seeds.into_iter().map(|seed| one(planned_seconds, seed)).collect();
+/// The first engine is exactly as its drawings say. The others differ from them as built engines do.
+pub fn rehearse(planned_seconds: f64, engines: u64) -> Rehearsal {
+    let runs = (0..engines).map(|serial| one(planned_seconds, serial)).collect();
     Rehearsal { start: START, step: STEP, runs }
 }
 
-fn one(planned_seconds: f64, seed: u64) -> Vec<f32> {
+fn one(planned_seconds: f64, serial: u64) -> Vec<f32> {
     let count = ((planned_seconds + AFTER - START) / STEP) as usize;
     let mut run = Vec::with_capacity(count);
     // The clock stops at cutoff, so time is counted from the ignition command.
     let mut commanded = None;
-    let mut runner = Runner::new(World::night_stand(seed));
+    let world = World::night_stand(REHEARSAL + serial);
+    let mut runner = Runner::new(if serial == 0 { world } else { world.with_engine(serial) });
     start_test(&mut runner, &mut 0, planned_seconds, |view| {
         let now = view.time.seconds();
         if let Some(clock) = view.clock
@@ -56,7 +60,7 @@ mod tests {
 
     #[test]
     fn pressure_rises_and_falls() {
-        let r = rehearse(10.0, [1, 2]);
+        let r = rehearse(10.0, 2);
         let at = |t: f64| r.runs[0][((t - r.start) / r.step) as usize];
         assert_eq!(r.runs.len(), 2);
         assert!(at(-1.0) < 0.05);

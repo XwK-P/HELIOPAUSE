@@ -17,8 +17,8 @@
 
 use helio_command::{Command, CutoffCause, EventKind, Refusal};
 use helio_time::SimTime;
-use helio_world::{Line, Stage, World};
-use sim_propulsion::{Engine, OXYGEN, Orders, Phase, TAIL_RESERVE, Trip, cold};
+use helio_world::{Line, Stage, Stand, World};
+use sim_propulsion::{Engine, EngineState, OXYGEN, Orders, Phase, TAIL_RESERVE, Trip, cold};
 
 const COUNT: SimTime = SimTime::from_millis(10_000);
 const RECORDERS_ON: SimTime = SimTime::from_millis(-8_000);
@@ -88,9 +88,10 @@ pub fn deliver(world: &mut World, engine: &Engine) {
     }
 }
 
-pub fn may_arm(world: &World) -> Result<(), Refusal> {
+/// Whether a run of this many seconds may be armed. The tanks only fill while the stand is safe.
+pub fn may_arm(world: &World, engine: &Engine, seconds: f64) -> Result<(), Refusal> {
     match world.stand.stage {
-        Stage::Safe => Ok(()),
+        Stage::Safe => enough(&world.stand, engine, seconds),
         Stage::Armed => Err(Refusal::AlreadyArmed),
         busy => Err(why_busy(busy)),
     }
@@ -113,8 +114,12 @@ pub fn may_fire(world: &World, engine: &Engine) -> Result<(), Refusal> {
     if !cold(stand.engine.pump_temperature) {
         return Err(Refusal::PumpNotChilled);
     }
+    enough(stand, engine, stand.planned_seconds)
+}
+
+fn enough(stand: &Stand, engine: &Engine, seconds: f64) -> Result<(), Refusal> {
     let flow = engine.rated.flow;
-    let needed = |rate: f64| rate * (1.05 * stand.planned_seconds + TAIL_RESERVE);
+    let needed = |rate: f64| rate * (1.05 * seconds + TAIL_RESERVE);
     let usable = stand.usable();
     if needed(flow[0]) > usable[0] || needed(flow[1]) > usable[1] || needed(engine.rated.peroxide_flow) > stand.peroxide {
         return Err(Refusal::NotEnoughPropellant);
@@ -133,7 +138,7 @@ fn carry_out(world: &mut World, engine: &Engine, cmd: Command) -> Result<(), Ref
     match cmd {
         Command::Attend(id) => world.attended = Some(id),
         Command::Arm { seconds } => {
-            may_arm(world)?;
+            may_arm(world, engine, seconds)?;
             world.stand.stage = Stage::Armed;
             world.stand.planned_seconds = seconds;
             world.stand.last_clock = None;
@@ -186,13 +191,13 @@ fn cause_of(trip: Trip) -> CutoffCause {
     }
 }
 
-/// Moves the sequence on after a step, and notes what happened in it.
-pub fn follow(world: &mut World) {
+/// Moves the sequence on after a step, and notes what happened in it. `before` is the engine as it was.
+pub fn follow(world: &mut World, before: &EngineState) {
     match world.stand.stage {
         Stage::Safe | Stage::Armed => {}
         Stage::Count { t_zero } => count(world, since(world.clock, t_zero)),
-        Stage::Firing { t_zero } => fire(world, since(world.clock, t_zero)),
-        Stage::Stopping { since: cutoff, cause } => wind_down(world, since(world.clock, cutoff), cutoff, cause),
+        Stage::Firing { t_zero } => fire(world, before, since(world.clock, t_zero)),
+        Stage::Stopping { since: cutoff, cause } => wind_down(world, before, since(world.clock, cutoff), cutoff, cause),
         Stage::Cooldown { since: cutoff } => {
             let t = since(world.clock, cutoff);
             if t == WATER_OFF {
@@ -229,16 +234,15 @@ fn count(world: &mut World, t: SimTime) {
     }
 }
 
-fn fire(world: &mut World, t: SimTime) {
-    let already = |world: &World, kind: EventKind| world.events.iter().rev().take_while(|e| e.kind != EventKind::IgniterLit).any(|e| e.kind == kind);
-    if world.stand.engine.main_valves()[OXYGEN] > 0.0 && !already(world, EventKind::MainValvesOpen) {
+fn fire(world: &mut World, before: &EngineState, t: SimTime) {
+    if world.stand.engine.main_valves()[OXYGEN] > 0.0 && before.main_valves()[OXYGEN] == 0.0 {
         world.log(EventKind::MainValvesOpen);
     }
-    if world.stand.engine.lit() && !already(world, EventKind::ChamberLit) {
+    if world.stand.engine.lit() && !before.lit() {
         world.log(EventKind::ChamberLit);
         world.say(Line::Ignition);
     }
-    if world.stand.engine.phase == Phase::Mainstage && !already(world, EventKind::Mainstage) {
+    if world.stand.engine.phase == Phase::Mainstage && before.phase != Phase::Mainstage {
         world.log(EventKind::Mainstage);
         world.say(Line::Mainstage);
     }
@@ -249,9 +253,8 @@ fn fire(world: &mut World, t: SimTime) {
     }
 }
 
-fn wind_down(world: &mut World, t: SimTime, cutoff: SimTime, cause: CutoffCause) {
-    let shut = world.stand.engine.main_valves() == [0.0; 2];
-    if shut && !world.events.iter().rev().take_while(|e| e.at >= cutoff).any(|e| e.kind == EventKind::ValvesClosed) {
+fn wind_down(world: &mut World, before: &EngineState, t: SimTime, cutoff: SimTime, cause: CutoffCause) {
+    if world.stand.engine.main_valves() == [0.0; 2] && before.main_valves() != [0.0; 2] {
         world.log(EventKind::ValvesClosed);
     }
     if t == PURGE_ON {

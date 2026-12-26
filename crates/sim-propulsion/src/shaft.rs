@@ -8,8 +8,8 @@ use crate::design::DENSITY;
 /// Below this share of rated flow a gas generator goes out.
 const FLAME_OUT: f64 = 0.05;
 const FRICTION: f64 = 0.02;
-/// Suction specific speed 25,000 in rpm, gallons per minute and feet, over 2733 for SI (PRP-M8).
-const SUCTION: f64 = 25_000.0 / 2733.0;
+/// Suction specific speed of the 1950s' pumps in rpm, gallons per minute and feet, over 2733 for SI (PRP-M8).
+const SUCTION: [f64; 2] = [28_000.0 / 2733.0, 11_000.0 / 2733.0];
 /// Vapor pressure of oxygen at 90.2 K and of 75% alcohol at 285 K, Pa.
 const VAPOR_PRESSURE: [f64; 2] = [101_325.0, 4_500.0];
 
@@ -49,7 +49,7 @@ pub(crate) fn energy_rate(energy: f64, power: f64, load: f64, spool_time: f64) -
 
 /// Share of the pump's head that is left when its inlet pressure is short (PRP-M8). SI units.
 pub(crate) fn suction_share(i: usize, inlet: f64, speed: f64, flow: f64) -> f64 {
-    let needed = pow(speed * sqrt(flow / DENSITY[i]) / SUCTION, 4.0 / 3.0);
+    let needed = pow(speed * sqrt(flow / DENSITY[i]) / SUCTION[i], 4.0 / 3.0);
     if needed <= 0.0 {
         return 1.0;
     }

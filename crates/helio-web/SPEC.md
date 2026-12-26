@@ -4,7 +4,7 @@ The browser version: the same renderer, simulation and sound as the desktop game
 
 **Governed by** [docs/tech/08](../../docs/tech/08-platforms-and-performance.md).
 
-`cargo xtask web` writes the whole page into `target/web`. Any web server can serve that folder. It asks no other server for anything and needs WebGPU.
+`cargo run -p helio-web` writes the whole page into `target/web`. Any web server can serve that folder. It asks no other server for anything and needs WebGPU.
 
 - `src/` is what the page can ask of the game (`Game`), the canvas (`screen`), and the sound for the browser's audio thread (`Sound`).
 - `page/` is the page: `index.html`, `style.css`, the frame loop and text (`main.js`), pointer and keys (`controls.js`), and the audio device (`speaker.js`, `sound.js`).

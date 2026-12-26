@@ -34,6 +34,9 @@ pub const TAIL_RESERVE: f64 = 1.1;
 /// Shaft energy at which the engine may be started again: a fifth of rated speed. The pumps then coast on for
 /// half a minute, as nothing but friction slows them.
 const COASTING: f64 = 0.04;
+/// Power that full pumps take behind shut valves, over their rated power. It stops them in about 5 s (Tuned by
+/// judgment).
+const CHURNING: f64 = 0.2;
 const LONGEST_DARK: f64 = 1.0;
 const LONGEST_SPOOL: f64 = 8.0;
 
@@ -324,7 +327,8 @@ impl Engine {
         let rate = |v: &Valves, energy: f64, t: f64| {
             let flow = shaft::flow(energy, supply.inlet, self.resistance, v.open(), supply.head);
             let turbine = if supply.peroxide { v.turbine } else { 0.0 };
-            let load = shaft::load(energy, flow) / (1.0 + self.built.pump_efficiency);
+            let churned = if v.open() == 0.0 { CHURNING * energy } else { 0.0 };
+            let load = shaft::load(energy, flow) / (1.0 + self.built.pump_efficiency) + churned;
             shaft::energy_rate(energy, shaft::turbine_power(turbine, flow) + charge(t), load, spool)
         };
         let half = max(0.0, s.energy + 0.5 * dt * rate(&s.valves, s.energy, clock));
@@ -374,7 +378,8 @@ impl Engine {
             s.jacket += filled;
             s.flows.drawn[ALCOHOL] += filled / dt;
             s.flows.leftover = 0.0;
-            s.lip_flame = if s.lit { 1.0 } else { 0.0 };
+            // The chamber may go out while the last alcohol still runs in. The flame at the lip stays.
+            s.lip_flame = if s.lit || s.phase == Phase::Shutdown && s.lip_flame > 0.0 { 1.0 } else { 0.0 };
             return;
         }
         let faster = if orders.purge { PURGE.0 } else { 1.0 };
@@ -421,7 +426,7 @@ impl Engine {
     pub(crate) fn tail_at_full_thrust(&self) -> f64 {
         let feed = Feed { inlet: self.design.inlet_pressure, usable: [f64::MAX; 2], peroxide: f64::MAX, outside: helio_math::ATM, alcohol_temperature: 288.15 };
         let mut s = EngineState { phase: Phase::Shutdown, lit: true, energy: 1.0, share: 1.0, ..EngineState::chilled(288.15) };
-        s.valves = Valves { main: [1.0; 2], turbine: 1.0, primed: true };
+        s.valves = Valves { main: [1.0; 2], turbine: 1.0, primed: true, quick: false };
         s.flows.drawn = self.rated.flow;
         self.tail_from(&s, &feed)
     }

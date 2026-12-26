@@ -15,8 +15,12 @@ const COOLANT_SPEED: [f64; 2] = [15.0, 5.0];
 const PASSAGE: [f64; 2] = [0.004, 0.008];
 /// Nickel at about 800 K: conductivity, density, heat capacity.
 const NICKEL: (f64, f64, f64) = (60.0, 8900.0, 520.0);
-/// 75% alcohol at about 320 K: density, conductivity, viscosity, heat capacity (unconfirmed).
-const COOLANT: (f64, f64, f64, f64) = (840.0, 0.26, 1.05e-3, 3300.0);
+/// 75% alcohol in the jacket: density, conductivity, viscosity, heat capacity.
+const COOLANT: (f64, f64, f64, f64) = (856.0, 0.25, 9e-4, 3200.0);
+/// Alcohol that boils at the wall holds it 5 K above its boiling point at 26 bar.
+const BOILING: f64 = 471.0;
+/// Heat flux at which vapor cuts the wall off from the liquid, W/m², at a coolant speed of 20 m/s.
+const BURNOUT: f64 = 15.0e6;
 /// How much the alcohol has warmed on reaching the throat and the lip, K. It enters at the lip.
 const COOLANT_RISE: [f64; 2] = [25.0, 3.0];
 /// Vapor and draining alcohol in the jacket after cutoff still take this much, W/(m² K) (unconfirmed).
@@ -32,6 +36,7 @@ struct Node {
     drive: f64,
     coolant_side: f64,
     coolant_rise: f64,
+    burnout: f64,
 }
 
 /// Throat, then lip.
@@ -45,7 +50,8 @@ impl Walls {
         let exit = ideal_nozzle(design.mixture_ratio, design.chamber_pressure, design.area_ratio).mach;
         let node = |i: usize, area: f64, mach: f64| {
             let (gas_side, drive) = bartz(design, throat_radius, cstar, area, mach);
-            Node { gas_side, drive, coolant_side: coolant(COOLANT_SPEED[i], PASSAGE[i]), coolant_rise: COOLANT_RISE[i] }
+            let speed = COOLANT_SPEED[i];
+            Node { gas_side, drive, coolant_side: coolant(speed, PASSAGE[i]), coolant_rise: COOLANT_RISE[i], burnout: BURNOUT * sqrt(speed / 20.0) }
         };
         Walls { nodes: [node(0, 1.0, 1.0), node(1, design.area_ratio, exit)] }
     }
@@ -56,8 +62,13 @@ impl Walls {
         for (t, n) in wall.iter_mut().zip(&self.nodes) {
             let gas = n.gas_side * pow(burning, 0.8);
             let film = n.coolant_side * pow(cooling, 0.8) + STANDING_COOLANT;
-            let out = 1.0 / (WALL_THICKNESS / k + 1.0 / film);
-            let sink = alcohol + n.coolant_rise * burning;
+            let through = k / WALL_THICKNESS;
+            let (mut out, mut sink) = (1.0 / (1.0 / through + 1.0 / film), alcohol + n.coolant_rise * burning);
+            let cold_side = *t - out * (*t - sink) / through;
+            if cold_side > BOILING {
+                let boiling = through * (*t - BOILING) < n.burnout * sqrt(cooling);
+                (out, sink) = if boiling { (through, BOILING) } else { (1.0 / (1.0 / through + 1.0 / STANDING_COOLANT), sink) };
+            }
             let store = rho * c * WALL_THICKNESS / dt;
             *t = (store * *t + gas * n.drive + out * sink) / (store + gas + out);
         }

@@ -117,7 +117,7 @@ const BRIGHTEST_EXPOSURE: f32 = 45.0;
 pub struct Adaptation {
     /// Log2 of the exposure.
     stops: Option<f32>,
-    /// Stops regained since the last bright moment.
+    /// Stops regained since the last bright moment, less what small flashes took back.
     regained: f32,
 }
 
@@ -130,14 +130,13 @@ impl Adaptation {
         };
         let gap = goal - now;
         let step = if gap < 0.0 {
-            self.regained = 0.0;
             gap * (1.0 - (-dt / 0.28).exp())
         } else {
             let speed = if self.regained < 3.0 { 2.0 } else { 0.27 };
-            let step = (gap * (1.0 - (-dt / 0.4).exp())).min(speed * dt);
-            self.regained += step;
-            step
+            (gap * (1.0 - (-dt / 0.4).exp())).min(speed * dt)
         };
+        // A flame that flutters gives back only what it takes.
+        self.regained = (self.regained + step).max(0.0);
         self.stops = Some(now + step);
         (now + step).exp2()
     }
@@ -171,5 +170,18 @@ mod tests {
         assert!((2.4..3.4).contains(&early), "{early}");
         let later = after(1.0 / 1024.0, 1.0, 7.5) + 10.0;
         assert!(later - early < 2.0 && later - early > 1.2, "{later}");
+    }
+
+    /// A flutter of a quarter stop must not win the eye its fast first stops again and again.
+    #[test]
+    fn flutter_does_not_hurry_the_dark() {
+        let mut eye = Adaptation::default();
+        eye.follow(1.0 / 1024.0, 0.0);
+        let mut e = -10.0_f32;
+        for i in 0..600 {
+            let goal = if i % 10 == 0 { e - 0.25 } else { 0.0 };
+            e = eye.follow(goal.exp2(), 1.0 / 60.0).log2();
+        }
+        assert!(e < -4.0, "{e}");
     }
 }

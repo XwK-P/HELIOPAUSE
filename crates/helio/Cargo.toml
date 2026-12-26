@@ -10,5 +10,4 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-helio-time.workspace = true
 helio-core.workspace = true
