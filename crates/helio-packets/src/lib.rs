@@ -22,6 +22,8 @@ pub struct Plume {
     pub exit_temperature: f64,
     pub exit_mach: f64,
     pub exit_velocity: f64,
+    /// Angle of the flow at the nozzle's lip from the axis, radians. It feeds the shock pattern.
+    pub exit_angle: f64,
     /// Ratio of specific heats at the exit.
     pub gamma: f64,
     /// Specific gas constant, J/(kg K).

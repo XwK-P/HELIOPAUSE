@@ -71,6 +71,8 @@ pub struct FrameUniform {
     pub lazy: f32,
     pub fog_color: Vec3,
     pub spare: f32,
+    pub bucket_exit: Vec3,
+    pub spare2: f32,
     pub emitters: [EmitterUniform; MAX_EMITTERS],
     pub lamps: [LampUniform; MAX_LAMPS],
 }

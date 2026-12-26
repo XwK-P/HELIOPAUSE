@@ -4,4 +4,5 @@
 pub mod gbuffer;
 pub mod lighting;
 pub mod output;
+pub mod plume;
 pub mod shadows;

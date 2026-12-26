@@ -11,7 +11,7 @@ mod png_file;
 use args::Args;
 use helio_packets::Plume;
 use helio_render::gpu::Gpu;
-use helio_render::{Quality, Renderer};
+use helio_render::{Quality, Renderer, Site};
 use helio_seen::{EngineFx, EnginePhase, Seen, SiteAir, StandFx};
 use helio_shape::{EngineShape, StandLayout};
 use helio_time::SimTime;
@@ -22,7 +22,7 @@ fn main() {
     let layout = StandLayout::default();
     let engine = EngineShape { throat_radius: 0.108, exit_radius: 0.205, chamber_radius: 0.17, chamber_length: 0.42, nozzle_length: 0.42 };
     let started = std::time::Instant::now();
-    let mut renderer = Renderer::new(gpu.clone(), args.size, wgpu::TextureFormat::Rgba8UnormSrgb, layout, engine, Quality::CHECK);
+    let mut renderer = Renderer::new(gpu.clone(), args.size, wgpu::TextureFormat::Rgba8UnormSrgb, Site { layout, engine, rated: rated() }, Quality::CHECK);
     eprintln!("load {:.1} s", started.elapsed().as_secs_f32());
 
     let target = gpu.texture("shot", [args.size[0], args.size[1], 1], wgpu::TextureDimension::D2, wgpu::TextureFormat::Rgba8UnormSrgb, wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC, 1);
@@ -58,7 +58,7 @@ fn held(time: f64, chamber: f64) -> Seen {
         chamber,
         chamber_pressure: chamber * 15.0e5,
         shaft_speed: chamber,
-        plume: Plume { exit_radius: 0.205, separation_radius: 0.205, exit_pressure: 0.8e5 * chamber, exit_temperature: 1900.0, exit_mach: 2.35, exit_velocity: 2150.0, gamma: 1.2, gas_constant: 360.0, mass_flow: 43.0 * chamber, thrust: 93.0e3 * chamber, mixture_ratio: 1.25, soot_fraction: 1.0e-4, ambient_pressure: 101_325.0, ..Default::default() },
+        plume: Plume { exit_pressure: 0.87e5 * chamber, mass_flow: 43.0 * chamber, thrust: 93.0e3 * chamber, ..rated() },
         ..Default::default()
     };
     Seen {
@@ -66,6 +66,15 @@ fn held(time: f64, chamber: f64) -> Seen {
         engines: vec![engine],
         stand: StandFx { deluge_flow: 200.0, tank_vent: 0.05, floodlights: 1.0, beacon: true },
         air: SiteAir { pressure: 101_325.0, temperature: 285.0, relative_humidity: 0.6, wind: [0.8, 0.6] },
+    }
+}
+
+/// The engine's exhaust at rated pressure.
+fn rated() -> Plume {
+    Plume {
+        exit_radius: 0.205, separation_radius: 0.205, exit_pressure: 0.87e5, exit_temperature: 1800.0, exit_mach: 2.5,
+        exit_velocity: 2210.0, exit_angle: 0.19, gamma: 1.2, gas_constant: 360.0, mass_flow: 43.0, thrust: 93.0e3,
+        mixture_ratio: 1.25, soot_fraction: 0.0, ambient_pressure: 101_325.0, ..Default::default()
     }
 }
 

@@ -12,6 +12,7 @@ pub mod scene;
 mod shaders;
 
 use glam::{Vec2, Vec3};
+use helio_packets::Plume;
 use helio_seen::Seen;
 use helio_shape::{EngineShape, StandLayout};
 use wgpu::*;
@@ -22,6 +23,7 @@ use gpu::{Bind, Gpu, HDR};
 use passes::gbuffer::{GbufferImages, GbufferPass};
 use passes::lighting::LightingPass;
 use passes::output::OutputPass;
+use passes::plume::PlumePass;
 use passes::shadows::Shadows;
 use scene::{Scene, v3};
 
@@ -37,12 +39,22 @@ impl Quality {
     pub const CHECK: Quality = Quality { shadow_resolution: 256 };
 }
 
+/// What stands on the site and never changes.
+#[derive(Clone, Copy, Debug)]
+pub struct Site {
+    pub layout: StandLayout,
+    pub engine: EngineShape,
+    /// The engine's exhaust at rated chamber pressure.
+    pub rated: Plume,
+}
+
 /// Images whose size follows the window.
 struct Sized {
     size: [u32; 2],
     images: GbufferImages,
     lit: TextureView,
     lighting: BindGroup,
+    plume: BindGroup,
     output: BindGroup,
 }
 
@@ -55,14 +67,16 @@ pub struct Renderer {
     shadows: Shadows,
     gbuffer: GbufferPass,
     lighting: LightingPass,
+    plume: PlumePass,
     output: OutputPass,
     sized: Sized,
 }
 
 impl Renderer {
     /// Creates every pipeline and everything that depends only on the scene.
-    pub fn new(gpu: Gpu, size: [u32; 2], output_format: TextureFormat, layout: StandLayout, engine: EngineShape, quality: Quality) -> Renderer {
-        let scene = Scene::new(&gpu, layout, engine);
+    pub fn new(gpu: Gpu, size: [u32; 2], output_format: TextureFormat, site: Site, quality: Quality) -> Renderer {
+        let scene = Scene::new(&gpu, site.layout, site.engine);
+        let fall = site.layout.nozzle_exit[1] - site.layout.impact[1];
         let frame = FrameUniform::default();
         let frame_buffer = gpu.uniform("frame", &frame);
         let (frame_layout, frame_group) = frame_binding(&gpu, &frame_buffer);
@@ -76,14 +90,16 @@ impl Renderer {
         let gbuffer = GbufferPass::new(&gpu, &frame_layout);
         let lighting = LightingPass::new(&gpu, &frame_layout, &images, &shadows);
         let output = OutputPass::new(&gpu, &frame_layout, &lit, output_format);
+        let plume = PlumePass::new(&gpu, &frame_layout, &site.rated, fall);
         let sized = Sized {
             size,
+            plume: plume.group(&gpu, &images),
             lighting: lighting.group(&gpu, &images, &shadows),
             output: output.group(&gpu, &lit),
             images,
             lit,
         };
-        Renderer { gpu, scene, frame, frame_buffer, frame_group, shadows, gbuffer, lighting, output, sized }
+        Renderer { gpu, scene, frame, frame_buffer, frame_group, shadows, gbuffer, lighting, plume, output, sized }
     }
 
     pub fn resize(&mut self, size: [u32; 2]) {
@@ -94,6 +110,7 @@ impl Renderer {
         let lit = self.gpu.target("lit", size, HDR);
         self.sized = Sized {
             size,
+            plume: self.plume.group(&self.gpu, &images),
             lighting: self.lighting.group(&self.gpu, &images, &self.shadows),
             output: self.output.group(&self.gpu, &lit),
             images,
@@ -109,13 +126,13 @@ impl Renderer {
         let engine = seen.engines.first().copied().unwrap_or_default();
         f.engine_level = engine.chamber as f32;
         f.igniter = engine.igniter as f32;
-        // Until the plume model lands: 4 million candela, spread along the exhaust.
-        let total = 4.0e6 * engine.chamber.max(0.0).powf(1.2) as f32;
-        let tint = Vec3::new(1.0, 0.55, 0.22) / 0.62;
+        f.bucket_exit = v3(self.scene.layout.bucket_exit);
         f.emitters = self.scene.emitters;
-        for e in &mut f.emitters {
-            e.intensity = tint * total / 16.0;
-        }
+        let chamber = f.engine_level;
+        let mut emitters = f.emitters;
+        self.plume.light(f, chamber, &mut emitters);
+        f.emitters = emitters;
+        let total: f32 = f.emitters.iter().map(|e| e.intensity.dot(Vec3::new(0.2126, 0.7152, 0.0722))).sum();
         for (slot, lamp) in f.lamps.iter_mut().zip(&self.scene.lamps) {
             *slot = *lamp;
             slot.intensity *= seen.stand.floodlights as f32;
@@ -135,6 +152,7 @@ impl Renderer {
         let f = &self.frame_group;
         self.gbuffer.run(encoder, f, &self.scene, &self.sized.images);
         self.lighting.run(encoder, f, &self.sized.lighting, &self.sized.lit);
+        self.plume.run(encoder, f, &self.sized.plume, &self.sized.lit);
         self.output.run(encoder, f, &self.sized.output, target);
     }
 
