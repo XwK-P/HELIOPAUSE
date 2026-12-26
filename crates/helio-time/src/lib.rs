@@ -17,7 +17,7 @@ impl SimTime {
         self.0 as f64 / TICKS_PER_SECOND as f64
     }
 
-    pub fn from_millis(ms: i64) -> SimTime {
+    pub const fn from_millis(ms: i64) -> SimTime {
         SimTime(ms * (TICKS_PER_SECOND / 1000))
     }
 
@@ -26,7 +26,7 @@ impl SimTime {
         SimTime(-(-self.0).div_euclid(GRID_TICKS) * GRID_TICKS)
     }
 
-    pub fn plus_ticks(self, ticks: i64) -> SimTime {
+    pub const fn plus_ticks(self, ticks: i64) -> SimTime {
         SimTime(self.0 + ticks)
     }
 }
