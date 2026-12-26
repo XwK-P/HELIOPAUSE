@@ -18,18 +18,18 @@ The hot wall belongs to `cooling` alone, all the way down, because its metal and
 
 ## 3.2 Choices
 
-A choice with one name is a fixed line on the Bench, not a menu. The file names only what works today ([technical design 06, 7.1](../../tech/06-content-and-assets.md#71-family-files)).
+A choice with one name is a fixed line on the Bench, not a menu. The file names only what works today ([technical design 06, 7.1](../../tech/06-content-and-assets.md#71-family-files)). Asked what a value is, the Bench answers with the sentence under "What it is", here and in 3.3, 4.2 and 4.3.
 
-| Id | Shown as | Names at the Stand (default first) | Touches | What it trades |
-|---|---|---|---|---|
-| `propellants` | Propellants | `lox-ethanol75` | all | One name for now |
-| `cycle` | Drive | `peroxide-turbine` | all | One name for now |
-| `cooling` | Cooling | `regenerative` | all | One name for now. The alcohol flows once along the wall before it burns |
-| `injector` | Injector | `like-on-like` | chamber | One name for now |
-| `wall_material` | Wall metal | `nickel`, `copper-chromium`, `steel-304l` | cooling | Copper runs 280 K cooler, but reaches burnout sooner and takes 1.4 times the work on the cooling. Steel takes 0.7 times that work and runs 330 K hotter, so it suits pressures below about 13 bar with the supplied wall, and 15 with `auto` |
-| `damping` | Damping | `none`, `baffles`, `cavities`, `baffles-and-cavities` | chamber | They divide the tone index by 2, 1.5 and 3 and cost specific impulse, mass and work |
-| `inducers` | Inducers | `none`, `fitted` | pumps | Pumps that turn a quarter faster and weigh less, for 160 hours of work. At the same speed they get by with 1.43 bar at the inlet in place of 1.57, because boiling oxygen sets the floor |
-| `build` | Build | `sturdy`, `conventional`, `light` | all | Mass against strength and work: see below |
+| Id | Shown as | What it is | Names at the Stand (default first) | Touches | What it trades |
+|---|---|---|---|---|---|
+| `propellants` | Propellants | What the engine burns | `lox-ethanol75` | all | One name for now |
+| `cycle` | Drive | What turns the pumps | `peroxide-turbine` | all | One name for now |
+| `cooling` | Cooling | What keeps the wall from melting | `regenerative` | all | One name for now. The alcohol flows once along the wall before it burns |
+| `injector` | Injector | How the propellants are sprayed in. Here two jets of the same liquid strike each other | `like-on-like` | chamber | One name for now |
+| `wall_material` | Wall metal | The metal between the flame and the alcohol | `nickel`, `copper-chromium`, `steel-304l` | cooling | Copper runs 280 K cooler, but reaches burnout sooner and takes 1.4 times the work on the cooling. Steel takes 0.7 times that work and runs 330 K hotter, so it suits pressures below about 13 bar with the supplied wall, and 15 with `auto` |
+| `damping` | Damping | Fins on the injector, or small chambers in the wall, that keep the gas from ringing | `none`, `baffles`, `cavities`, `baffles-and-cavities` | chamber | They divide the tone index by 2, 1.5 and 3 and cost specific impulse, mass and work |
+| `inducers` | Inducers | A screw ahead of each pump that lifts the pressure a little first | `none`, `fitted` | pumps | Pumps that turn a quarter faster and weigh less, for 160 hours of work. At the same speed they get by with 1.43 bar at the inlet in place of 1.57, because boiling oxygen sets the floor |
+| `build` | Build | How much metal stands between the load and the breaking point | `sturdy`, `conventional`, `light` | all | Mass against strength and work: see below |
 
 | `build` | Mass factor | Bursts at, times rated pressure | Pump speed limit, times rated | Work factor | Dry mass of the supplied design |
 |---|---|---|---|---|---|
@@ -66,22 +66,22 @@ Every value is a whole number of steps, counted from zero. The defaults are the 
 
 **What each number is in the metal, and its price both ways.** A number whose price one way is only felt in flight says so on the Bench.
 
-| Number | Turn it up | Turn it down |
-|---|---|---|
-| Chamber pressure | More thrust, better specific impulse at sea level. A hotter wall, more peroxide, more mass, closer to a tone | Cooler and lighter. Less thrust, poor specific impulse at sea level, chugs at a higher throttle |
-| Throat | Thrust grows with its area. So do mass, work and the tone index | Small, cheap and quiet. The passage gets too narrow and the coolant hotter |
-| Area ratio | Better in vacuum. Worse at sea level, heavier, and above about 11 the jet leaves the wall at 16 bar | Lighter. Worse in vacuum, which a stand at sea level doesn't show |
-| Mixture ratio | More oxygen for each kilogram of alcohol. Best near 1.3, so both ways cost specific impulse | The same. It also decides which tank runs dry first |
-| Contraction ratio | A short, wide chamber. A higher tone index | A long, slim chamber with more wall to cool, and slightly harder work for the pumps |
-| Characteristic length | Burns more completely and throttles deeper. Longer, heavier, warmer coolant | Shorter and lighter. Burns less completely, and chugs sooner |
-| Bell length | More thrust from the same flow. Longer and heavier, more work | The reverse |
-| Film cooling | A cooler wall. Each hundredth costs 0.47 s of specific impulse | A hotter wall, a better engine. The supplied 10% is the cautious choice of a first engine, and a player who has seen the throat's reading can go lower |
-| Wall | Holds more pressure, but **runs hotter**, about 110 K for each millimeter of nickel | Cooler, until the coolant's pressure pushes it in |
-| Coolant speed | Farther from burnout, and **no cooler**: the alcohol boils at the wall and holds it at its boiling point. A higher jacket pressure, so a thicker wall, heavier pumps and more peroxide | Less load on pumps and wall, closer to burnout |
-| Injector holes | Coarse spray: steadier, fewer holes to drill, burns less well | Fine spray: burns better, sings, hundreds of holes |
-| Injector drop | Throttles deeper without chugging. The pumps work harder, and the tone index rises | Easier on the pumps, and chugs even at full thrust below 0.20 |
-| Lowest inlet pressure | Faster, lighter pumps. The tanks have to supply that pressure | Slow, heavy pumps that drink from a nearly empty tank |
-| Peroxide aboard | Longer runs. Mass that a rocket has to lift | The engine stops when it is gone |
+| Number | What it is | Turn it up | Turn it down |
+|---|---|---|---|
+| Chamber pressure | The pressure at which the propellants burn | More thrust, better specific impulse at sea level. A hotter wall, more peroxide, more mass, closer to a tone | Cooler and lighter. Less thrust, poor specific impulse at sea level, chugs at a higher throttle |
+| Throat | The narrowest place, through which all the gas leaves | Thrust grows with its area. So do mass, work and the tone index | Small, cheap and quiet. The passage gets too narrow and the coolant hotter |
+| Area ratio | The area of the nozzle's exit over that of the throat | Better in vacuum. Worse at sea level, heavier, and above about 11 the jet leaves the wall at 16 bar | Lighter. Worse in vacuum, which a stand at sea level doesn't show |
+| Mixture ratio | Kilograms of oxygen for each kilogram of alcohol | More oxygen for each kilogram of alcohol. Best near 1.3, so both ways cost specific impulse | The same. It also decides which tank runs dry first |
+| Contraction ratio | The chamber's cross-section over that of the throat | A short, wide chamber. A higher tone index | A long, slim chamber with more wall to cool, and slightly harder work for the pumps |
+| Characteristic length | The chamber's volume over the area of the throat. It sets how long the gas has to burn | Burns more completely and throttles deeper. Longer, heavier, warmer coolant | Shorter and lighter. Burns less completely, and chugs sooner |
+| Bell length | The nozzle's length over that of a plain cone of 15° | More thrust from the same flow. Longer and heavier, more work | The reverse |
+| Film cooling | The share of the alcohol that is sprayed along the wall to keep the flame off it | A cooler wall. Each hundredth costs 0.47 s of specific impulse | A hotter wall, a better engine. The supplied 10% is the cautious choice of a first engine, and a player who has seen the throat's reading can go lower |
+| Wall | The thickness of the metal between the flame and the alcohol at the throat | Holds more pressure, but **runs hotter**, about 110 K for each millimeter of nickel | Cooler, until the coolant's pressure pushes it in |
+| Coolant speed | How fast the alcohol runs past the throat | Farther from burnout, and **no cooler**: the alcohol boils at the wall and holds it at its boiling point. A higher jacket pressure, so a thicker wall, heavier pumps and more peroxide | Less load on pumps and wall, closer to burnout |
+| Injector holes | The width of the holes that spray the propellants | Coarse spray: steadier, fewer holes to drill, burns less well | Fine spray: burns better, sings, hundreds of holes |
+| Injector drop | The pressure lost through those holes | Throttles deeper without chugging. The pumps work harder, and the tone index rises | Easier on the pumps, and chugs even at full thrust below 0.20 |
+| Lowest inlet pressure | The least pressure the pumps are built to draw from | Faster, lighter pumps. The tanks have to supply that pressure | Slow, heavy pumps that drink from a nearly empty tank |
+| Peroxide aboard | How many seconds of full thrust the turbine has gas for | Longer runs. Mass that a rocket has to lift | The engine stops when it is gone |
 
 The Bench shows a figure's reason when asked. For the wall that is: "The hot side is hotter because the heat has farther to go". Players expect the opposite, and it is the first thing about cooling that this engine teaches.
 
@@ -178,10 +178,12 @@ These are the figures `settle` and `design` work out ([technical design 06, 7.3]
 | `injector_holes` | | Holes in the injector | below | 101 |
 | `sensor_count` | | Sensors fitted | this document, 3.9 | 21 |
 
-Three of them need a word that document 02 doesn't have:
+These need a word that document 02 doesn't have:
 
 - **`pump_speed`** is the highest speed that leaves 1.3 times the needed suction margin on the tighter of the two inlets at `pump_inlet_pressure` (PRP-M8).
 - **`injector_holes`** counts both propellants, in holes of one size: for each, its flow over $0.8\sqrt{2\rho\,\Delta p}$ times the area of one hole, with $\Delta p$ the `injector_drop` times the chamber pressure. The sum is rounded for display only. The reason `too-few-holes` compares the unrounded number.
+- **The mixture** at which heat, chug and tone are worked out (PRP-M6, M9 and M10) is the one in the core of the chamber, `mixture_ratio` over 1 less the film's share. The 0.02 that cavities take counts as film. The characteristic velocity there is the delivered one of PRP-M2. Only the separation margin uses the overall mixture.
+- **The alcohol in the passage** counts at every temperature with 856 kg/m³, 9 × 10⁻⁴ Pa s, 0.25 W/(m K) and 3,200 J/(kg K). The cold side of the wall is 5 K above the boiling point at the pump's pressure, or at what PRP-M6 gives for alcohol halfway between inlet and outlet, whichever is lower.
 - **`dry_mass`** is the mass of PRP-M4, with its corrections for walls, pumps and injector parts. The peroxide tank for 75 s is part of the fit. A larger or smaller one adds or takes off 27 kg for each cubic meter of peroxide, at 1,318 kg/m³ (first figure). Sensors are on the sheet as `instruments`.
 
 ## 3.6 Results the player can type
@@ -194,7 +196,7 @@ The player may type the result in the first column. The Bench solves for the val
 | Exit diameter | `area_ratio` | `area_ratio = "exit_diameter = 0.6 m"` gives 6.25 |
 | Chamber length, injector to throat | `characteristic_length` | `characteristic_length = "chamber_length = 0.5 m"` gives 1.33 m |
 
-When several are held, they depend on each other: the exit and the chamber length on the throat, and the thrust on both. So the calculation goes through them in this order, round after round, until no value moves by more than a hundredth of its step, in at most 20 rounds. Only then is each rounded, once. It starts from the defaults and not from what is on the screen, so the same draft gives the same values however the player got there ([technical design 06, 7.3](../../tech/06-content-and-assets.md#73-the-design-calculation)). A single one of these takes 2 rounds. All three together take 6, and the hardest case we found, 230 kN with an exit of 1.1 m and a chamber of 0.7 m, takes 11.
+When several are held, they depend on each other: the exit and the chamber length on the throat, and the thrust on both. So the calculation goes through them in this order, round after round, until no value moves by more than a hundredth of its step, in at most 20 rounds. Only then is each rounded, once. It starts from the defaults and not from what is on the screen, so the same draft gives the same values however the player got there ([technical design 06, 7.3](../../tech/06-content-and-assets.md#73-the-design-calculation)). A single one of these takes 2 rounds. All three together take 6, and the hardest case we found, 230 kN with an exit of 1.1 m and a chamber of 0.7 m, takes 11. While they are solved, a wall on `auto` counts as its default of 2.5 mm, because the thrust feels the wall by a few newtons. It is sized afterward, and the thrust shown is the one with the sized wall.
 
 ## 3.7 When no engine closes
 
@@ -205,14 +207,14 @@ A design closes when every part of it can be made and the calculation has an ans
 | `passage-too-narrow` | `coolant_gap` under 0.5 mm | The coolant passage at the throat would be {gap} mm wide. Nothing under 0.5 mm can be made. | throat 50 mm; or coolant 60 m/s |
 | `coolant-boils-away` | `coolant_temperature` above `coolant_boiling` | The alcohol would boil before it leaves the wall: it reaches {temperature} K and boils at {boiling} K. | throat 30 mm |
 | `chamber-too-short` | The cone from chamber to throat holds more than the characteristic length allows | A chamber this wide needs a characteristic length of at least {length} m for the cone to its throat alone. | throat 600 mm, contraction ratio 5, characteristic length 0.6 m |
-| `too-few-holes` | `injector_holes` under 12 | The injector would have {holes} holes. It takes 12 to spread the flame. | throat 80 mm, holes of 8 mm |
-| `no-wall-holds` | `wall_thickness` is `auto` and no wall up to 10 mm holds | No wall of this metal holds the coolant: a thicker one gets too hot. | chamber pressure 25 bar |
+| `too-few-holes` | `injector_holes` under 12 | The injector would have {holes} holes. It takes 12 to spread the flame. | holes of 8 mm, then a throat of 80 mm |
+| `no-wall-holds` | `wall_thickness` is `auto` and no wall up to 10 mm holds | No wall of this metal holds the coolant: a thicker one gets too hot. | wall `auto`, then a chamber pressure of 25 bar |
 | `out-of-range` | A held result needs a value outside its range | {result} can't be reached: {value} ends at {limit}. | thrust 4,000 kN at 16 bar; or a chamber of 0.8 m with a thrust of 230 kN |
 | `results-do-not-agree` | Held results that still move after 20 rounds | These results can't all hold: {list}. | none known. The reason exists so that the calculation always ends |
 
 12 holes, 0.5 mm and 10 mm are first figures. With the supplied throat and nickel, `auto` still finds a wall at 23 bar and none at 24: the wall that would hold gets too hot to hold.
 
-**The nearest value that closes.** Below the reason stands the nearest value, of the number the player just changed, that gives an engine: "The nearest throat that works is 131.9 mm." That is for a throat of 80 mm with holes of 8 mm, and there the twelfth hole fits. One action takes it.
+**The nearest value that closes.** Below the reasons stands the nearest value, of the number the player just changed, that gives an engine: "The nearest throat that works is 131.9 mm." That is for a throat of 80 mm with holes of 8 mm, and there the twelfth hole fits. One action takes it.
 
 - It is found by halving the distance between the value typed and the last value of this number that closed: in this sitting, or in the parent block. The answer is a whole step, and one step closer to the typed value doesn't close.
 - It is offered for the numbers of 3.3 and 4.3 only. A choice has no nearest value. For a result that was typed, the reason itself says where the range ends.
@@ -222,15 +224,15 @@ A design past a limit is not one of these. It closes, it can be built, and it wi
 
 ## 3.8 Controls
 
-| Channel | Type | Range | Step | Default | Always on the Console | What it does |
-|---|---|---|---|---|---|---|
-| `start` | `command.guarded` | | | | yes | Runs the start sequence of PRP-M7 |
-| `stop` | `command.guarded` | | | | yes | Closes the turbine valve, then the main valves |
-| `throttle` | `command.setting` | 0.40 to 1.07 of the rated chamber pressure | 0.01 | 1.00 | | The controller follows it at the rate of PRP-M7. Above 1.00 the engine wears faster, 1.7 times at 1.07 |
-| `mixture_trim` | `command.setting` | −0.10 to 0.10 of the mixture ratio | 0.01 | 0 | | More oxygen or more alcohol |
-| `igniter_delay` | `command.setting` | −0.50 to 0.50 s | 0.01 s | −0.20 s | | When the igniter lights, counted from the first propellant in the chamber. Negative is before it |
+| Channel | Shown as | Type | Range | Step | Default | Always on the Console | What it does |
+|---|---|---|---|---|---|---|---|
+| `start` | Start | `command.guarded` | | | | yes | Runs the start sequence of PRP-M7 |
+| `shutdown` | Stop | `command.guarded` | | | | yes | Closes the turbine valve, then the main valves |
+| `throttle` | Throttle | `command.setting` | 0.40 to 1.07 of the rated chamber pressure | 0.01 | 1.00 | | The controller follows it at the rate of PRP-M7. Above 1.00 the engine wears faster, 1.7 times at 1.07 |
+| `mixture_trim` | Mixture | `command.setting` | −0.10 to 0.10 of the mixture ratio | 0.01 | 0 | | More oxygen or more alcohol |
+| `igniter_delay` | Igniter | `command.setting` | −0.50 to 0.50 s | 0.01 s | −0.20 s | | When the igniter lights, counted from the first propellant in the chamber. Negative is before it |
 
-`critical` in the file is the fifth column. The rate of the throttle is that of PRP-M7.
+`critical` in the file is the column "Always on the Console". The rate of the throttle is that of PRP-M7.
 
 **The delay** can be set until the start command, and then holds. The engine starts on 5% of its rated flow. The main valves open when the igniter's flame has burned through its link, which is part of the sequence of PRP-M7 and no setting. An igniter that lights late meets a chamber with unburned propellant in it. Some of it has already fallen out of the nozzle, with a time constant of 0.12 s, and the rest burns at once:
 
@@ -332,6 +334,8 @@ The drawing on the Bench, the engine on the stand and the physics use one contou
 | `lines` | valves | Two pipes of 0.35 × throat × √(chamber pressure / 16 bar), from the pumps to the injector and the ring, with the main valves on them, and a box of 0.30 × 0.20 × 0.15 m for the controller | `steel-304l` |
 
 - **These sizes are first figures and change no mass.** The dry mass is the calculated figure, and the shape only spreads it ([technical design 06](../../tech/06-content-and-assets.md), section 2). An artist may refine every part but `chamber_wall`, `bell_wall` and `exit_ring`, whose surfaces are the physics.
+- **Sizes that no row names:** the walls of dome, rings, bottle, box and pipes are 2 mm. The mount is a plate half a throat wide and 20 mm thick. The ring where the coolant enters is a tube of 0.10 × throat, just above `exit_ring`. Drum and bottle stand upright on opposite sides of the chamber, 0.15 m from it, with their lower ends at the height of the throat. The box hangs between them, 1.3 × throat + 0.15 m from the axis. The way of the pipes is free.
+- **`[detail]`** for welds and bolts: `fastener = "12 mm"`, and `pitch = 5`, the distance between two bolts in fastener diameters.
 - **A part uses only parameters that touch its subsystem.** This table does.
 - **The length of the chamber** is a calculated figure, which a shape can't name. Written out, with throat $D_t$, contraction ratio $c$ and characteristic length $L^{\ast}$, it is the cone plus the cylinder:
 
@@ -340,7 +344,7 @@ $$L_{cone}=\frac{\sqrt3}{2}D_t(\sqrt c-1),\qquad L_{chamber}=L_{cone}+\frac{L^{\
 For the supplied engine that is 0.389 m.
 
 - **The passage is drawn at 2 mm** in the shape, whatever its true width, because `coolant_gap` is a calculated figure too. The round detail of [2.3](02-the-bench.md#23-the-drawing-answers) draws `wall_thickness`, `coolant_gap` and `outer_wall` as they are.
-- **Three points to attach to:** `oxygen_inlet` and `fuel_inlet`, both of the kind for propellant lines, and `mount`, of the kind for thrust. An engine is held by its mount alone.
+- **Three points to attach to:** `oxygen_inlet` and `fuel_inlet`, both of the kind `propellant-line`, side by side on the upper end of the drum, and `mount`, of the kind `thrust`, in the middle of the plate. An engine is held by its mount alone.
 
 **Dimensions on the drawing.** Six can be dragged: throat, chamber and exit diameter, chamber length, bell length and wall thickness. Dragging the chamber's diameter changes `contraction_ratio`, and the others change what 3.6 and 3.3 say. Length overall and coolant passage are shown and can't be dragged, because they follow.
 
@@ -382,7 +386,7 @@ A second program has to reproduce these within the 2% of [BEN-01](06-checks-and-
 | Throat wall, K | 836 | 975 | 880 | 888 | 680 | 1211 | 835 | 836 | 834 | 859 |
 | Heat flux, MW/m² | 8.68 | 9.54 | 9.68 | 8.01 | 16.41 | 7.32 | 8.65 | 8.68 | 8.62 | 9.14 |
 | Flux over burnout | 0.67 | 0.73 | 0.74 | 0.62 | 1.00 | 0.56 | 0.67 | 0.67 | 0.66 | 0.70 |
-| Coolant out, K | 350 | 344 | 382 | 348 | 351 | 337 | 350 | 350 | 349 | 355 |
+| Coolant out, K | 350 | 344 | 382 | 348 | 351 | 337 | 350 | 350 | 349 | 362 |
 | Oxygen pump outlet, bar | 20.9 | 26.1 | 20.9 | 20.9 | 39.1 | 23.5 | 20.9 | 20.9 | 21.3 | 22.5 |
 | Alcohol pump outlet, bar | 26.0 | 30.7 | 27.4 | 25.9 | 51.1 | 28.3 | 26.0 | 26.0 | 26.5 | 28.0 |
 | Pump power, kW | 133.1 | 205.2 | 34.4 | 207.4 | 506.0 | 167.0 | 132.4 | 133.1 | 141.5 | 141.5 |

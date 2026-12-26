@@ -43,7 +43,7 @@ struct Element {
 }
 ```
 
-- **Physics never depends on pictures.** The core calls `build_physical` synchronously when a block is committed; it has no level argument. `sim-structure` multiplies by density, adds fluids and owns mass ([foundations](../simulation/00-foundations.md), section 6).
+- **Physics never depends on pictures.** The core calls `build_physical` synchronously when a block is committed; it has no level argument. `sim-structure` multiplies by density, adds fluids and owns mass ([foundations](../simulation/00-foundations.md), section 6). Where a family's schema has the figure `dry_mass`, that figure is the mass: every element's share is scaled by one factor, so that they add up to it.
 - **Meshes belong to the shell.** `build_mesh` runs on worker threads, cached by a hash of definition, parameters, level and library version. The old mesh shows until the new one is ready. Targets shared with [03-rendering-and-planets.md](03-rendering-and-planets.md), unmeasured: 100 ms per Article, 1 s per vehicle.
 - **Integrals are exact**: closed-form or polygon integrals, never sampled from triangles. A shell has constant thickness along the surface normal.
 - **No volume is counted twice.** There are no general boolean operations, only parametric openings (hatch, vent, window). Features meet at a declared joint that trims one to the other's surface: a bracket ends on the skin, truss members at the node fitting.
@@ -63,7 +63,7 @@ struct Element {
 **How parameters reach geometry.**
 
 1. Any field may be an expression: a string starting with `=`. The closed grammar has parameter names, material properties, numbers with units, `+ - * /`, whole powers, `sqrt`, `min` and `max`. `helio-content` checks units and evaluates expressions before `build_physical` runs. A field that takes an id may name a choice: `material = "= wall_material"`.
-2. Profiles are built-in generators with named arguments: `bell` (throat and exit diameter, length percent), `chamber` (throat diameter, contraction ratio, length), `dome` (diameter, aspect), `ogive`, `cone`, `polyline`.
+2. Profiles are built-in generators with named arguments: `bell` (throat and exit diameter, length percent), `chamber` (throat diameter, contraction ratio, length), `dome` (diameter, aspect: depth over radius), `ogive`, `cone`, `polyline`.
 3. Wall thickness is always a field: a number, or an expression, which may name a parameter that was sized at the Bench ([section 7.3](#73-the-design-calculation)). Sizing ends there. `build_physical` takes the number as it stands, and in a running World `sim-structure` judges it against true loads and never changes it.
 
 **Consoles.** `layout_console` takes the channels of a whole vehicle. A channel is one commandable or measured quantity with an address such as `engine[3].chamber_pc`, shared with Commands and Procedures ([05-procedures-and-mods.md](05-procedures-and-mods.md)). The generator groups channels by system, picks an instrument by channel type (guarded switch, gauge, tape, annunciator), places by criticality, and folds identical units into one bank. Player edits are an overlay keyed by instrument id, re-applied after regeneration; an edit whose channel has gone is reported.
@@ -172,7 +172,7 @@ Content files are TOML 1.0, except Procedures, which use the language in 05 and 
 | Site | Position, and parameters that set its fixed works, throughput, starting stores, queue and workforce. A fixed work, such as the structure of a stand or the tower of a pad, has a type written like a family, but it is part of the Site and not an Article (game design 2.3): no block, Heritage or Margin Sheet. Its number only keys its test bias (simulation document 15, PRE-M1) ([7.2](#72-drafts-and-blocks)) | Us; the Manifest, when the player founds or expands a Site | Stand; the Manifest at the first public build |
 | Console overlay | Player edits by instrument id | The Bench | Stand |
 | Materials, text pack, scenario, manifest | | Us | Stand |
-| Body | Ephemeris id, rotation model, ordered terrain list, atmosphere, detail level (close or distant), whether it is landable, and a mask of the areas no mission has mapped. GM and radii are never retyped: the file names an entry in `reference/constants.md`. | Us | Seat |
+| Body | Ephemeris id, rotation model, ordered terrain list, atmosphere, detail level (close or distant), whether it is landable, and a mask of the areas no mission has mapped. GM and radii are never retyped: the file names an entry in `reference/constants.md`. | Us | Stand, for `base.earth` without terrain, because a Site names its body; the others at the Seat |
 
 ### 7.1 Family files
 
@@ -228,11 +228,20 @@ The example is shortened. The file the tests use has every parameter the schema 
 **Parameters.**
 
 - **A choice** has `one_of` in place of a range. Materials name an entry of the material library, so a mod can add one. Propellants, cycles and injectors are lists of the schema, because their tables and models are part of the program. A name that also stands in the family's list of technologies stays closed until its Study is done.
-- **`by`** makes a range, or a choice, depend on one choice. Every name of that choice has a line, and a chain of `by` may not loop. When the player picks another name, a value inside the new range stays, rounded to the new step, and any other goes to the new default. The Bench says which. `by`, `step` and `touches` can't be names in a choice. Ranges are plain numbers and never expressions, so tests can try every name and every extreme.
+- **`by`** makes a range, or a choice, depend on one choice. Every name of that choice has a line, and a chain of `by` may not loop. When the player picks another name, a value inside the new range stays, rounded to the new step, and any other goes to the new default. The Bench says which. `touches` stands beside `by` and holds for every name, and `step` stands in each line. `by`, `step` and `touches` can't be names in a choice. Ranges are plain numbers and never expressions, so tests can try every name and every extreme.
 - **`step`** is the finest change the Bench makes. Every range has one. A value is a whole number of steps, counted from zero, and is kept as that count. One function of `helio-units` turns the count into SI, for the Bench, the file and the core alike, so nobody ever compares two roundings of one number.
 - **`default = "auto"`** is for a number the simulation can size, such as a wall by STR-M2 ([simulation document 03](../simulation/03-structures-and-mass.md)).
 - **`[constants]`** are numbers that depend on a choice, for expressions, which can't read a choice themselves. Whatever uses the constant uses the choice.
 - **`touches`** lists the subsystems a parameter belongs to. A new block keeps its Heritage on each subsystem that no changed value touches, a wall that `auto` made thicker included. A parameter without `touches` touches them all. Each part of the shape names its `subsystem`, and the check refuses a part that uses a parameter which doesn't touch it.
+
+**Shape, points to attach to and detail.**
+
+| Table | Fields |
+|---|---|
+| `[shape.<part>]` | `subsystem`, `material`, `primitive` (section 1), `profile` with its arguments, `thickness`. `offset` puts a wall parallel to its profile. `at` and `axis` place the part, and `joint = "part.face"` ends it on another one (section 2) |
+| `[[shape.<part>.pieces]]` | The same fields once for each piece, where one part is several pieces, such as two domes or two pipes |
+| `[attach.<id>]` | `kind`, `on` (a part of the shape) and `at`. The kinds at the Stand are `thrust`, `propellant-line` and `tank` |
+| `[detail]` | The values of section 3: `fastener`, a diameter; `pitch`, between two bolts and in fastener diameters; `plate_width` |
 
 **Channels.**
 
@@ -246,17 +255,18 @@ The example is shortened. The file the tests use has every parameter the schema 
 | `states`, `default` | For a switch: the names of its states, such as `["shut", "open"]`, and the one it starts in |
 | `min`, `max`, `step`, `default` | For a setting. The ends and the default may be expressions. The default is rounded to its step and has to lie between the ends. `step` is one click of the control. The simulation takes any value between the ends and refuses others |
 
-Every kind of measured channel has one dimension, frozen with its name:
+Every kind of measured channel has one dimension, frozen with its name, and one unit on the screen, in which the full scale is rounded up:
 
-| Kind | Dimension |
-|---|---|
-| `measure.pressure` | pressure, absolute |
-| `measure.temperature` | temperature |
-| `measure.flow` | mass per time |
-| `measure.rotation` | angle per time |
-| `measure.vibration` | acceleration, root mean square |
-| `measure.force` | force |
-| `measure.level`, `measure.position`, `measure.strain` | a plain number |
+| Kind | Dimension | Shown in |
+|---|---|---|
+| `measure.pressure` | pressure, absolute | bar |
+| `measure.temperature` | temperature | K |
+| `measure.flow` | mass per time | kg/s |
+| `measure.rotation` | angle per time | rpm |
+| `measure.vibration` | acceleration, root mean square | g |
+| `measure.force` | force | kN |
+| `measure.level`, `measure.position` | a plain number | a share |
+| `measure.strain` | a plain number | millionths |
 
 How well a sensor measures, and what several of them do together, belongs to the simulation documents and is not in the file.
 
@@ -290,7 +300,7 @@ throat_diameter = "thrust = 230 kN"
 |---|---|---|
 | Kept in | The campaign file, beside the World and outside its hash ([04](04-saves-and-replay.md), section 2), so it survives a rewind. Also a text file to share | The World, by its hash |
 | Changes | Freely. An edit is not a Command | Never |
-| Turns into the other | At a Commit to build a unit of it, or when a certification or a published Commitment names it | After a rewind to a time before that Commit |
+| Turns into the other | At a Commit to build a unit of it, at a Commit that changes the sensors of a finished unit, or when a certification or a published Commitment names it | After a rewind to a time before that Commit |
 
 - **A block stores every value,** so a later change of a family's default changes no block.
 - **A block's hash covers the hash of its family's text, its values and its sensors,** and is kept with the family's. So two drafts that agree in these are the same block. Its name, its number, comments and `[solve]` don't count. Numbers count up for each family in each campaign.
@@ -319,9 +329,13 @@ from = "alcohol.outlet"
 to   = "engine.fuel_inlet"
 ```
 
-**A vehicle names no Site.** Every attachment point has a kind (section 2). When an article is mounted, a fixed work of the Site takes each of its free points with a free point of its own of the same kind, the parts in alphabetical order. If one is missing, the article doesn't fit there.
+**A vehicle names no Site.** Every attachment point has a kind (section 2). When an article is mounted, a fixed work of the Site takes each of its free points with a free point of its own of the same kind, the parts in alphabetical order, and the work's own points too. If one is missing, the article doesn't fit there.
 
-**A Site file** gives a position, and for each fixed work its type, its places and its values. The type is written like a family, with a shape, channels and values with ranges. Beside them stand the stores, the crews and the jobs. A job names its crew, the job it follows (`after`), its hours and its shortest time. A crew is a number of people and the hours of each in a day.
+**A Site file** gives a position, and for each fixed work its type, its places and its values. The type is a file of its own with a schema such as `work.test-stand/1`. It is written like a family, with `[parameters]`, a shape, points to attach to and channels, but without subsystems and work. Beside the works stand the stores, the crews and the jobs.
+
+- **A job** names its crew, the job it follows (`after`), its hours and its shortest time. `hours` is what the Site itself adds. Hours and shortest time are 0 if left out. `after = "firing"` follows the firing, and a job without `after` follows nothing.
+- **A store** has `holds`, what it has when full, and `refilled`, the time in which an empty one fills up, at a steady rate that begins as soon as something is taken.
+- **A crew** is a number of people and the hours of each in a day.
 
 ```toml
 schema = "site/1"
@@ -362,15 +376,16 @@ One pair of functions, in the core crate `helio-design` ([01](01-architecture.md
 fn settle(content: &Content, draft: &Draft) -> Result<Values, Vec<Reason>>;
 /// Figures with their bands, Margin Sheet, work, and the reasons when no engine closes.
 /// `values` holds each part with its family, and `Design` a result for each part and for the whole.
-/// `firing` is the plan and what the Site offers. Without it, the lines, figures and hours that need them are absent.
+/// `firing` is the plan, what the Site offers, and for each part the unit that fires, with the life and the fillings it has used.
+/// Without a unit both count as 0. Without a firing, the lines, figures and hours that need it are absent.
 fn design(content: &Content, values: &Values, firing: Option<&Firing>, known: &Known) -> Design;
 ```
 
-- **`settle` works in a fixed order.** First the pairs, such as thrust and throat diameter. The player types either one of a pair, and may hold a result, such as a thrust, through later edits. Then the walls, each after everything it carries. A pair may not depend on a sized wall. In a vehicle, walls are sized for the loads of the whole. A part that is already a block never changes. A sized number is rounded up to its `step`, a solved one to the nearest. A sized number below its range takes the low end. One above it, and a solved number outside its range, is a reason. The Bench shows the thrust that comes out, not the one typed, and every margin is judged with the rounded numbers.
+- **`settle` works in a fixed order.** First the pairs, such as thrust and throat diameter. The player types either one of a pair, and may hold a result, such as a thrust, through later edits. Then the walls, each after everything it carries. While pairs are solved, a wall on `auto` counts as the default its schema names, 2.5 mm for an engine. In a vehicle, walls are sized for the loads of the whole. A part that is already a block never changes. A sized number is rounded up to its `step`, a solved one to the nearest. A sized number below its range takes the low end. One above it, and a solved number outside its range, is a reason. The Bench shows the thrust that comes out, not the one typed, and every margin is judged with the rounded numbers.
 - **Pairs that depend on each other** are solved in the schema's order, round after round, until no value moves by more than a hundredth of its step, in at most 20 rounds. Only then is each rounded, once. The rounds start from the defaults and not from what is on the screen, so the same draft gives the same values however the player got there. On the way a value stays inside its range. One that ends at an end of it and misses its result is `out-of-range`. If one still moves after 20 rounds, the reason is `results-do-not-agree`. The hardest case known, three held results of an engine, takes 11 rounds ([design of Articles, 3.6](../design/articles/03-liquid-engine.md#36-results-the-player-can-type)).
 - **`known` is what the agency knows,** which the bands need, and nothing else. The truth is never an argument.
-- **A firing is a plan and a Site.** `settle` never sees one, so the same draft gives the same values on every stand. A block is built without one, and what a unit costs to build depends on its values alone.
-- **Five more pure functions in `helio-design`** answer what the Bench asks besides: the nearest value that closes, the values that move a line of the sheet, the subsystems that differ between two blocks, the hours for drawings and tools given the built blocks, and hours into days for a Site. The first two need many calls of `design`, run when the player asks and not at every edit, and are outside the 5 ms below. The core charges with the same functions, so what is shown is what is charged.
+- **A firing is a plan, a Site and the units.** `settle` never sees one, so the same draft gives the same values on every stand. A block is built without one, and what a unit costs to build depends on its values alone.
+- **Five more pure functions in `helio-design`** answer what the Bench asks besides: the nearest value that closes, the values that move a line of the sheet, the subsystems that differ between two blocks, the hours for drawings and tools given the built blocks, and hours into days for a Site. The first two need many calls of `design` and are outside the 5 ms below. The nearest value is worked out when a design doesn't close and the hand has rested for 100 ms, the values that move a line when the player picks it. The core charges with the same functions, so what is shown is what is charged.
 - **The core calls `design` again when the player Commits,** and works with its own answer, not with the one on the screen. It refuses a value outside its range or off its step, and a design that has no solution. A negative margin refuses nothing, because building a bad engine is the player's right.
 - **The interface never calls physics.** `helio-driver` runs the functions on a worker thread, and the result reaches the Bench as a part of `helio-view`.
 - **New runs of a firing are a separate background job** on a rehearsal copy, stopped and started again at every edit ([02](02-simulation-runtime.md), section 15).
@@ -427,7 +442,7 @@ Calibration: render each reference Article with seeded defects (missing bolt cir
 |---|---|
 | CON-01 | `build_physical` output and every mesh level of each reference Article hash identically on Windows, macOS and Linux, x86-64 and ARM64, whichever levels were built and however long workers took. |
 | CON-02 | Integrals of a cylinder, cone, sphere and 2:1 elliptical dome shell match closed forms to 1e-9 relative. The dome reference is the Steiner formula for a constant-thickness offset. |
-| CON-03 | At all pairwise combinations of parameter extremes and 1,000 seeded random points per family, every mesh level is closed and attachment ids are unchanged. |
+| CON-03 | At all pairwise combinations of parameter extremes and 1,000 seeded random points per family, every design that closes gives meshes that are closed at every level, with unchanged attachment ids. Where the geometry itself doesn't close (`chamber-too-short`, `outlet-too-wide`), `build_physical` returns a `ShapeError` and there is no mesh. |
 | CON-04 | At each level no triangle edge midpoint or centroid is farther from the analytic surface than the tolerance, round features have the minimum sides, and an Article's triangle count never rises at a coarser level. |
 | CON-05 | For a bracket on a barrel and for a truss node, the error in total wall volume is under 1% of the joined feature's volume. |
 | CON-06 | At every separation joint of every reference Article the halves have zero contact penetration at separation; a probe reaches its docked position in a drogue. |
@@ -445,7 +460,7 @@ Calibration: render each reference Article with seeded defects (missing bolt cir
 | CON-18 | Terrain at each surveyed reference point is within 5 m of its surveyed ellipsoid height, and no ocean point lacks data. |
 | CON-19 | At each text size and in high contrast, consoles for every reference Article and for the parameter extremes of CON-03 keep CON-08, show predicted trace, live trace and band apart in grayscale, and need no two inputs held together. |
 | CON-23 | `helio content check` refuses a family file, naming file, line and field, for each of these: a parameter's range without a step, or with an end or a default that isn't a whole number of steps; a default outside its range; a propellant, cycle or injector that the schema doesn't list, or a material that the library doesn't have; a `by`, also of a constant, that names no choice, misses one of its names or loops; a part of the shape that uses a parameter which doesn't touch its subsystem; a critical measured channel that allows no sensor; a `[work]` entry that names an unknown figure or doesn't come out in hours; a missing parameter that the schema names. |
-| CON-24 | For every base family, and for a vehicle of one engine and one tank, at its defaults and at 1,000 seeded random drafts, `settle` gives values that a second `settle` leaves unchanged, each on its step and in its range. It gives a reason only where a scan of the held values finds no solution either, or where a wall's rule asks for more than the top of its range. A sized wall is no thinner than its rule asks for, and less than one step thicker unless it stands at the low end of its range. No step to either side of a solved value comes closer to what the player typed. In a vehicle, a part that is already a block comes back unchanged. A block written as text and read again has the same bits and the same hash. |
+| CON-24 | For every base family, and for a vehicle of one engine, an oxygen tank and a fuel tank, at its defaults and at 1,000 seeded random drafts, `settle` gives values that a second `settle` leaves unchanged, each on its step and in its range. It gives a reason only where a scan of the held values finds no solution either, or where a wall's rule asks for more than the top of its range. A sized wall is no thinner than its rule asks for, and less than one step thicker unless it stands at the low end of its range. No step to either side of a solved value comes closer to what the player typed. In a vehicle, a part that is already a block comes back unchanged. A block written as text and read again has the same bits and the same hash. |
 | CON-25 | At the drafts of CON-24, the figures, margins and work that the core works out at the Commit equal the Bench's bit for bit, and work is the same whatever the agency knows. The core refuses, by name, a value outside its range or off its step and a design without a solution, and takes one with a negative margin. |
 
 ## Open questions

@@ -4,6 +4,8 @@ Family `base.tank`, schema `family.tank/1`, file `packs/base/families/tank/tank.
 
 The physics is in [simulation document 03](../../simulation/03-structures-and-mass.md) for the shell (`STR-M` numbers) and in [document 02](../../simulation/02-propulsion.md) for gas, boil-off and the feed line (PRP-M8 and PRP-M17). All results come from [check_engine_and_tank.py](checks/check_engine_and_tank.py).
 
+This is one of two kinds of part in the GDD's family "tank and structure". The other, the thrust structure with its fins, follows in the second half, because no stand needs it.
+
 A tank here is a stand tank and a flight tank alike: a round barrel between two domes, with an outlet and a line to the pump. The stand doesn't care that a tank is heavier than it has to be. The first rocket will.
 
 ## 4.1 Four subsystems
@@ -17,14 +19,14 @@ A tank here is a stand tank and a flight tank alike: a round barrel between two 
 
 ## 4.2 Choices
 
-| Id | Shown as | Names at the Stand (default first) | Touches | What it trades |
-|---|---|---|---|---|
-| `contents` | Holds | `lox`, `ethanol75` | all | Set by what the engine drinks |
-| `material` | Metal | `al-2219`, `steel-304l` | shell, outlet | Steel can be rolled thinner, down to 0.4 mm, and takes 0.8 times the work on the shell. It is still 41 kg heavier here, and the thin skin bursts at 9.4 bar instead of 13.6 |
-| `construction` | Construction | `plain` | shell | One name for now |
-| `pressurization` | Pressurized by | `site-gas` | gas | One name for now. Nitrogen from the stand's own bottles |
+| Id | Shown as | What it is | Names at the Stand (default first) | Touches | What it trades |
+|---|---|---|---|---|---|
+| `contents` | Holds | The liquid inside | `lox`, `ethanol75` | all | Set by what the engine drinks |
+| `material` | Metal | What barrel, domes and line are made of | `al-2219`, `steel-304l` | shell, outlet | Steel can be rolled thinner, down to 0.4 mm, and takes 0.8 times the work on the shell. It is still 41 kg heavier here, and the thin skin bursts at 9.4 bar instead of 13.6 |
+| `construction` | Construction | How the skin is stiffened. Here it isn't | `plain` | shell | One name for now |
+| `pressurization` | Pressurized by | Where the gas comes from that takes the liquid's place | `site-gas` | gas | One name for now. Nitrogen from the stand's own bottles |
 
-`insulation` depends on what the tank holds:
+`insulation`, shown as "Insulation", is the layer that keeps the heat out. It depends on what the tank holds:
 
 | `contents` | Names | Trade |
 |---|---|---|
@@ -45,20 +47,20 @@ It touches `insulation`.
 | `outlet_diameter` | Outlet diameter, inside | 20 to 600 mm | 1 mm | 100 mm | outlet |
 | `line_length` | Line from tank to pump | 0.5 to 30.0 m | 0.1 m | 3.0 m | outlet |
 
-Pressures here and everywhere on the Bench are absolute.
+Pressures here and everywhere on the Bench are absolute, unless the name says "above" or "below the outside air".
 
-`barrel_skin` and `dome_skin` are the only numbers here that can be `auto`: the thinnest skin that STR-M2 allows for the relief pressure and the weight of the liquid, with the factors and the smallest gauge of STR-M2, rounded up to the step. The domes are ellipsoids 0.707 radii deep. Their shape can't be changed at the Stand.
+`barrel_skin` and `dome_skin` are the only numbers here that can be `auto`: the thinnest skin that STR-M2 allows for the relief pressure and the weight of the liquid, with the factors and the smallest gauge of STR-M2, rounded up to the step. The domes are ellipsoids 1/√2 radii deep, about 0.707. Their shape can't be changed at the Stand.
 
 A tank is filled to 97% at most. The rest is gas space.
 
-| Number | Turn it up | Turn it down |
-|---|---|---|
-| Diameter | More room in less height. The skin has to grow with it, and a wide tank gives the pump less height of liquid | A tall, slim tank, more surface for its room, longer line |
-| Barrel length | More propellant, longer firings. More mass, more surface to boil off, crushed more easily | The engine runs dry sooner |
-| Barrel and dome skin | Heavier, bursts later, crushed later | Lighter. Under what `auto` gives, the factor on strength is used up |
-| Relief pressure | More pressure for the pumps. Above about 9 bar the skin grows, and long before that each filling uses up more of the tank's life | Lighter in a large tank, longer life. Little room above the working pressure, so the valve opens in use |
-| Outlet diameter | Less pressure lost on the way to the pump. Heavier line, more liquid left over in it | Lighter. The pump inlet starves: at 70 mm, oxygen arrives at 1.8 bar instead of 2.5 |
-| Line length | More height, so a little more pressure at the pump. More mass and liquid left over | The tank stands closer to the flame |
+| Number | What it is | Turn it up | Turn it down |
+|---|---|---|---|
+| Diameter | The tank's width inside | More room in less height. The skin has to grow with it, and a wide tank gives the pump less height of liquid | A tall, slim tank, more surface for its room, longer line |
+| Barrel length | The straight part between the two domes | More propellant, longer firings. More mass, more surface to boil off, crushed more easily | The engine runs dry sooner |
+| Barrel and dome skin | The thickness of the metal | Heavier, bursts later, crushed later | Lighter. Under what `auto` gives, the factor on strength is used up |
+| Relief pressure | The pressure at which a valve opens and lets gas out | More pressure for the pumps. Above about 9 bar the skin grows, and long before that each filling uses up more of the tank's life | Lighter in a large tank, longer life. Little room above the working pressure, so the valve opens in use |
+| Outlet diameter | The width of the opening and the line at the bottom | Less pressure lost on the way to the pump. Heavier line, more liquid left over in it | Lighter. The pump inlet starves: at 70 mm, oxygen arrives at 1.8 bar instead of 2.5 |
+| Line length | How far the liquid falls from the tank to the pump | More height, so a little more pressure at the pump. More mass and liquid left over | The tank stands closer to the flame |
 
 **On a small tank most of these prices are hidden.** A skin of 1.6 mm is the thinnest that can be welded in this metal (STR-M2), and the supplied tanks need only 0.55 mm for their pressure. So the relief pressure costs no mass up to about 8.8 bar. The Bench says which of the two rules sets the skin: "set by the thinnest sheet, not by pressure". Without those words the player would learn something false about tanks.
 
@@ -66,18 +68,18 @@ A tank is filled to 97% at most. The rest is gas space.
 
 The supplied oxygen tank with one value changed.
 
-| Change | Holds, kg | Barrel and dome skin, mm | Dry mass, kg | Bursts at, bar | Crushed at, kPa below outside | Rated cycles | Boil-off, g/s | Work, h |
+| Change | Holds, kg | Barrel and dome skin, mm | Dry mass, kg | Bursts at, bar | Crushed at, bar below outside | Rated cycles | Boil-off, g/s | Work, h |
 |---|---|---|---|---|---|---|---|---|
-| **Supplied** | 1,723 | 1.6, 1.6 | 66.9 | 13.6 | 11.2 | 6,590,000 | 69.6 | 949 |
-| Barrel 1.62 m | 2,249 | 1.6, 1.6 | 81.0 | 13.6 | 7.7 | 5,340,000 | 86.8 | 1,053 |
-| Diameter 1.50 m, barrel 0.18 m | 1,735 | 1.6, 1.6 | 63.9 | 10.3 | 43.8 | 733,000 | 65.9 | 927 |
-| Relief at 5 bar | 1,723 | 1.6, 1.6 | 66.9 | 13.6 | 11.2 | 25,700 | 69.6 | 949 |
-| Relief at 12 bar | 1,723 | 2.2, 1.6 | 78.8 | 18.4 | 24.8 | 822 | 69.6 | 949 |
-| Barrel skin 3.0 mm | 1,723 | 3.0, 1.6 | 94.6 | 18.9 | 53.9 | over 10⁸ | 69.6 | 949 |
-| `steel-304l` | 1,723 | 0.9, 0.7 | 108.1 | 9.4 | 7.1 | 1,280,000 | 69.6 | 826 |
-| `foam` | 1,723 | 1.6, 1.6 | 74.7 | 13.6 | 11.2 | 6,590,000 | 5.2 | 1,054 |
-| Outlet 70 mm | 1,723 | 1.6, 1.6 | 63.9 | 13.6 | 11.2 | 6,590,000 | 69.6 | 937 |
-| Outlet 150 mm | 1,723 | 1.6, 1.6 | 71.9 | 13.6 | 11.2 | 6,590,000 | 69.6 | 969 |
+| **Supplied** | 1,723 | 1.6, 1.6 | 66.9 | 13.6 | 0.112 | 6,590,000 | 69.6 | 949 |
+| Barrel 1.62 m | 2,249 | 1.6, 1.6 | 81.0 | 13.6 | 0.077 | 5,340,000 | 86.8 | 1,053 |
+| Diameter 1.50 m, barrel 0.18 m | 1,735 | 1.6, 1.6 | 63.9 | 10.3 | 0.438 | 733,000 | 65.9 | 927 |
+| Relief at 5 bar | 1,723 | 1.6, 1.6 | 66.9 | 13.6 | 0.112 | 25,700 | 69.6 | 949 |
+| Relief at 12 bar | 1,723 | 2.2, 1.6 | 78.8 | 18.4 | 0.248 | 822 | 69.6 | 949 |
+| Barrel skin 3.0 mm | 1,723 | 3.0, 1.6 | 94.6 | 18.9 | 0.539 | over 10⁸ | 69.6 | 949 |
+| `steel-304l` | 1,723 | 0.9, 0.7 | 108.1 | 9.4 | 0.071 | 1,280,000 | 69.6 | 826 |
+| `foam` | 1,723 | 1.6, 1.6 | 74.7 | 13.6 | 0.112 | 6,590,000 | 5.2 | 1,054 |
+| Outlet 70 mm | 1,723 | 1.6, 1.6 | 63.9 | 13.6 | 0.112 | 6,590,000 | 69.6 | 937 |
+| Outlet 150 mm | 1,723 | 1.6, 1.6 | 71.9 | 13.6 | 0.112 | 6,590,000 | 69.6 | 969 |
 
 "Bursts at" is the weaker of barrel and domes, as an absolute pressure outside which stands one atmosphere. It is the rated strength at room temperature, which 99 of 100 sound tanks exceed. The average one holds 1.09 times as much, 14.8 bar for the supplied tank. Liquid oxygen makes this metal about a quarter stronger still (STR-M1). The sheet doesn't count on that, because a tank is also filled with gas while it is warm.
 
@@ -92,8 +94,8 @@ The supplied oxygen tank with one value changed.
 | `dry_mass` | kg | Dry mass, without sensors | STR-M2, M3 | 67 | 68 |
 | `skin_needed` | mm | Barrel skin that the pressure needs | STR-M2 | 0.55 | 0.51 |
 | `burst_pressure` | bar | Bursts at, the weaker of barrel and domes | STR-M2 | 13.6 | 13.6 |
-| `crush_pressure` | kPa | Crushed at, below the outside pressure | STR-M2 | 11.2 | 10.7 |
-| `rated_cycles` | | Fillings to relief pressure in its rated life | STR-M13 | 6,590,000 | 18,100,000 |
+| `crush_pressure` | bar | Crushed at, below the outside pressure. At most 1.013, because the outside air can't push harder. A tank without a barrel has this value | STR-M2 | 0.112 | 0.107 |
+| `rated_cycles` | | Fillings to relief pressure in its rated life | STR-M13: a quarter of its $N_f$ with $K_f$ = 2, for the barrel, loaded from zero to the relief pressure plus the weight of a full tank, less one atmosphere | 6,590,000 | 18,100,000 |
 | `boil_off` | g/s | Boil-off, full and vented | PRP-M22 bare, 10 g/s for each m². With foam, its conductivity (document 06): 0.74 g/s for each m² | 70 | 0 |
 | `sensor_count` | | Sensors fitted | 4.8 | 4 | 4 |
 
@@ -101,7 +103,7 @@ All but `rated_cycles` may stand in `[work]` and `full_scale`. `barrel_skin` and
 
 In a vehicle a tank has two more figures, because an engine drinks from it: `burn_time`, the seconds a full tank lasts at full thrust (65.8 s for oxygen, 66.2 s for alcohol), and `inlet_pressure`, the lowest pressure at the pump during the plan. Without an engine they are absent, never zero, so a family file can't name them. `burn_time` may stand in the `[solve]` table of the vehicle, `inlet_pressure` may not, because it depends on the plan. One figure comes from the plan: `loaded_mass`, in kg.
 
-**Mass before the first unit is weighed** shows two values, basic and predicted. The predicted one has the allowance for growth of STR-M3: 15% while the draft changes, 10% from the Commit to build, 5% after the first firing, and none after the first unit is weighed. The supplied tanks have been weighed. Engines have no such allowance.
+**Every unit is weighed** at the end of its build, engine and tank alike, inside the hours of `assembly`. From then on its `dry-mass` has no band. Before that, a tank's mass shows two values, basic and predicted. The predicted one has the allowance for growth of STR-M3: 15% while the draft changes and 10% from the Commit to build. The step of 5% in STR-M3 is for parts that are tested before they are weighed, and none here is. An engine has no such allowance. Its band before weighing is the unit spread of mass, ±2.9 kg for the supplied design.
 
 ## 4.6 Results the player can type, and when no tank closes
 
@@ -117,16 +119,16 @@ How long the engine can run is a result of tank and engine together, so it stand
 | `out-of-range` | A held result needs a value outside its range | As for the engine (3.7) |
 | `outlet-too-wide` | The outlet is wider than half the tank | An outlet of {outlet} mm doesn't fit into a dome of {diameter} m. |
 
-The examples that tests use are a diameter of 10 m with a relief pressure of 30 bar, a capacity of 200,000 kg, and an outlet of 600 mm in a tank of 1.10 m. Below the reason stands the nearest value that closes, by the rule of 3.7.
+The examples that tests use are a diameter of 10 m with a relief pressure of 30 bar, a capacity of 200,000 kg, and an outlet of 600 mm in a tank of 1.10 m. Below the reasons stands the nearest value that closes, by the rule of 3.7.
 
 ## 4.7 Controls
 
-| Channel | Type | Range | Step | Default | Always on the Console | What it does |
-|---|---|---|---|---|---|---|
-| `gas_setting` | `command.setting` | 1.05 bar to the relief pressure | 0.05 bar | relief pressure less 0.5 bar, and at least 1.05 bar | yes | The regulator holds this pressure in the gas space |
-| `gas_supply` | `command.switch` | `off`, `on` | | `off` | yes | Lets gas in |
-| `vent` | `command.switch` | `shut`, `open` | | `open` | yes | Lets gas and vapor out |
-| `feed_valve` | `command.switch` | `shut`, `open` | | `shut` | yes | Lets liquid down to the pump |
+| Channel | Shown as | Type | Range | Step | Default | Always on the Console | What it does |
+|---|---|---|---|---|---|---|---|
+| `gas_setting` | Tank pressure | `command.setting` | 1.05 bar to the relief pressure | 0.05 bar | relief pressure less 0.5 bar, and at least 1.05 bar | yes | The regulator holds this pressure in the gas space |
+| `gas_supply` | Gas supply | `command.switch` | `off`, `on` | | `off` | yes | Lets gas in |
+| `vent` | Vent | `command.switch` | `shut`, `open` | | `open` | yes | Lets gas and vapor out |
+| `feed_valve` | Feed valve | `command.switch` | `shut`, `open` | | `shut` | yes | Lets liquid down to the pump |
 
 In the file the default is `"= max(1.05 bar, relief_pressure - 0.5 bar)"`: 2.4 bar for the oxygen tank and 2.2 bar for the alcohol tank. A switch names its states in the order above. A regulator can be set up to the point where the relief valve opens. The tank then breathes gas out through the valve, which costs nitrogen and shows.
 
@@ -184,14 +186,16 @@ The supplied oxygen tank takes 949 h, the alcohol tank 960 h.
 | Part of `[shape]` | Subsystem | What it is, with its size | Metal |
 |---|---|---|---|
 | `barrel` | shell | A cylinder, `diameter` wide inside, `barrel_length` long, `barrel_skin` thick | `material` |
-| `domes` | shell | Profile `dome`, twice: `diameter` wide inside, 0.707 radii deep, `dome_skin` thick | `material` |
+| `domes` | shell | Profile `dome`, twice: `diameter` wide inside, with `aspect = "= 1 / sqrt(2)"`, which is depth over radius, `dome_skin` thick | `material` |
 | `foam` | insulation | A layer `foam_thickness` thick on the outside of `barrel` and `domes`. It finds that surface by a joint, so it needs no skin parameter. A layer of 0 mm isn't drawn | `foam` |
 | `gas_fittings` | gas | On the top dome: a gas inlet of 25 mm, a vent of 80 mm, a relief valve of 60 mm and a gauge of 100 mm | `steel-304l` |
 | `line` | outlet | A pipe `outlet_diameter` wide inside, `line_length` long, 2 mm thick, with the feed valve at its top | `material` |
 
-As for the engine, the sizes of small parts are first figures and change no mass. The origin is the center of the lower dome's rim, and the axis points up.
+As for the engine, the sizes of small parts are first figures and change no mass. Gas inlet, vent and relief valve are pipes 150 mm long with walls of 2 mm, and the gauge is 40 mm deep. `[detail]` has `fastener = "12 mm"`, `pitch = 5` and `plate_width = "1.2 m"`, the height of one ring of the barrel. The origin is the center of the lower dome's rim, and the axis points up.
 
-**Points to attach to:** `outlet`, the lower end of the line, of the kind for propellant lines, and `saddle`, of the kind for tanks, which carries the tank and its gas, filling, vent and wires.
+**Points to attach to:** `outlet`, the lower end of the line, of the kind `propellant-line`, and `saddle`, at the origin, of the kind `tank`, which carries the tank and its gas, filling, vent and wires.
+
+**The line** is drawn straight down for `line_length`. Where it is joined to an engine, a level pipe of the same width runs from its lower end to the inlet. That pipe has no mass and loses no pressure (5.1).
 
 Diameter, barrel length, outlet diameter and line length can be dragged.
 

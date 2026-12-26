@@ -515,7 +515,7 @@ What the agency believes: starting widths, learning from a firing, rehearsal run
 - builder, core, size L
 - Starts after: [stand/wiring](#standwiring), [stand/design](#standdesign), [stand/inputs](#standinputs), [ground/doc-record](#grounddoc-record), [stand/tests](#standtests)
 - Owns: `crates/helio-belief`, `crates/helio-design`
-- Must turn to passing: BEN-12 to 15, BEN-25
+- Must turn to passing: BEN-12, BEN-13, BEN-15, BEN-25
 - Builds models: PRE-M1 to M8
 - Delivers: The Line on every instrument, The Call
 
@@ -526,7 +526,6 @@ The event log, the walk back to the true cause, and the Last Good Moment, found 
 - builder, core, size M
 - Starts after: [stand/wiring](#standwiring), [ground/doc-record](#grounddoc-record), [stand/tests](#standtests)
 - Owns: `crates/helio-belief-why`
-- Must turn to passing: BEN-18, BEN-19
 - Builds models: PRE-M10 to M12
 - Delivers: The Why trace and the Last Good Moment
 
@@ -556,7 +555,7 @@ The playable program: start, fire, read, change, fire again. Joins bands, the Wh
 - builder, integration, size L
 - Starts after: [stand/wiring](#standwiring), [stand/bands](#standbands), [stand/why](#standwhy), [stand/saves](#standsaves), [stand/picture](#standpicture), [stand/sound](#standsound), [stand/console](#standconsole), [stand/design](#standdesign), [stand/bench](#standbench), [stand/why-view](#standwhy-view), [stand/tests](#standtests)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: ARC-04 to 07, REN-01, REN-10, REN-17, SAV-23, SAV-24, SAV-27, SAV-28, PRC-03, PRC-06, PLT-02, SAV-02, SAV-08, CON-25, BEN-08, BEN-10, BEN-11, BEN-16, BEN-22, BEN-26, BEN-28, BEN-29
+- Must turn to passing: ARC-04 to 07, REN-01, REN-10, REN-17, SAV-23, SAV-24, SAV-27, SAV-28, PRC-03, PRC-06, PLT-02, SAV-02, SAV-08, CON-25, BEN-08, BEN-10, BEN-11, BEN-14, BEN-16, BEN-18, BEN-19, BEN-22, BEN-26, BEN-28, BEN-29
 
 <a id="standnightly"></a>**Build for Mac and Windows every night** (`stand/nightly`)
 

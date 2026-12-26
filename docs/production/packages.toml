@@ -947,7 +947,7 @@ size = "L"
 what = "What the agency believes: starting widths, learning from a firing, rehearsal runs, and the bands under the Line and the Call and on the figures of the Bench."
 needs = ["stand/wiring", "stand/design", "stand/inputs", "ground/doc-record", "stand/tests"]
 owns = ["crates/helio-belief", "crates/helio-design"]
-checks = ["BEN-12", "BEN-13", "BEN-14", "BEN-15", "BEN-25"]
+checks = ["BEN-12", "BEN-13", "BEN-15", "BEN-25"]
 models = ["PRE-M1", "PRE-M2", "PRE-M3", "PRE-M4", "PRE-M5", "PRE-M6", "PRE-M7", "PRE-M8"]
 covers = ["the-line", "the-call"]
 
@@ -960,7 +960,6 @@ size = "M"
 what = "The event log, the walk back to the true cause, and the Last Good Moment, found by flying copies of the real firing."
 needs = ["stand/wiring", "ground/doc-record", "stand/tests"]
 owns = ["crates/helio-belief-why"]
-checks = ["BEN-18", "BEN-19"]
 models = ["PRE-M10", "PRE-M11", "PRE-M12"]
 covers = ["why-trace"]
 
@@ -1103,8 +1102,8 @@ owns = [
 ]
 checks = [
   "ARC-04", "ARC-05", "ARC-06", "ARC-07", "REN-01", "REN-10", "REN-17", "SAV-23", "SAV-24", "SAV-27", "SAV-28",
-  "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08", "CON-25", "BEN-08", "BEN-10", "BEN-11", "BEN-16", "BEN-22",
-  "BEN-26", "BEN-28", "BEN-29",
+  "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08", "CON-25", "BEN-08", "BEN-10", "BEN-11", "BEN-14", "BEN-16",
+  "BEN-18", "BEN-19", "BEN-22", "BEN-26", "BEN-28", "BEN-29",
 ]
 
 [[package]]

@@ -40,7 +40,8 @@ A choice with a single name today is still a value of the block, so a later name
 How values, steps, `auto` and held results are stored is in [technical design 06, 7.1 to 7.3](../../tech/06-content-and-assets.md#71-family-files). For the player it comes to this:
 
 - **Drag it or type it** (interface direction 4.2). A drag moves by whole steps. A typed number is rounded to the nearest step, and the rounded one is shown.
-- **A number typed outside the range** isn't taken. The Bench says where the range ends and why it ends there.
+- **Or step it.** With the focus on a value, two inputs move it down and up by one step, and two more set the stride to 1, 10, 100 or 1,000 steps. A dimension can be picked up with one input and put down with another. So a gamepad reaches every value, and no button has to be held (interface direction, section 8).
+- **A number typed outside the range** isn't taken. The Bench says where the range ends and why: "Our tables end at 400 bar." For a skin it is "This is the thinnest sheet that can be welded" or "The mill rolls 20 mm at most".
 - **`auto`** stands where the calculation can size a part, such as the skin of a tank. The schema lists these numbers: `wall_thickness` for an engine, `barrel_skin` and `dome_skin` for a tank. The Bench shows the number that `auto` gives and the rule behind it. Typing a number replaces it, and one action brings it back.
 - **A result can be typed too,** where the family lists it (3.6, 4.6, 5.2), and can be held while other values change.
 - **Changing a choice** may move a number to a new default, because its range depends on the choice. The Bench names every number that moved, and one undo brings all of them back.
@@ -53,7 +54,7 @@ How values, steps, `auto` and held results are stored is in [technical design 06
 | A new draft | Changing any value of a block on the Bench, or copying a block, or opening a design shared as text | Nothing | Everything |
 | Editing | Any edit | Nothing. An edit is not a Command | Everything |
 | Rehearsing | Taking the draft to the Simulator (GDD 5.8) | Nothing. It doesn't make a block | Everything |
-| **A new block** | The Commit to build a unit, or a certification or published Commitment that names the draft | Workforce time for the unit | Only by a rewind to before the Commit |
+| **A new block** | The Commit to build a unit, a certification or published Commitment that names the draft, or the Commit to change the sensors of a finished unit | Workforce time for the unit, or for its sensors | Only by a rewind to before the Commit |
 | A new unit | The same Commit, or a later one for the same block | Workforce time | The same |
 
 **When does a change start a new block?** Always, if any value or the number of any sensor differs from the block it came from. There is no change too small to count. Two drafts with the same values and sensors are the same block, whoever drew them and in whatever order. The name, notes, held results and the plan of a firing don't count.
@@ -62,7 +63,7 @@ How values, steps, `auto` and held results are stored is in [technical design 06
 
 **A unit adds its serial number,** which counts up in the family too and never changes: "Kestrel, block 3, number 11". Numbers 7 to 10 are on hand on the first day (5.9), so the first engine a player builds is number 11, whatever its block.
 
-**Sensors are the one thing that changes on a finished unit.** At the Stand, a sensor can be fitted to a unit or taken off it for the 8 hours it costs when built (1.8). The unit then belongs to the block with that number of sensors, a new one if it doesn't exist yet. It keeps its serial number, its wear, its biography and its hidden truth. So a player whose Why trace ended at a missing reading can add that reading to the next engine on hand, and doesn't wait two weeks for a new one. Every other change needs a new unit.
+**Sensors are the one thing that changes on a finished unit.** At the Stand, a sensor can be fitted to a unit or taken off it for the 8 hours it costs when built (1.8). That is the job `fit_sensor` (5.7). The unit then belongs to the block with that number of sensors, a new one if it doesn't exist yet. It keeps its serial number, its wear, its biography and its hidden truth. So a player whose Why trace ended at a missing reading can add that reading to the next engine on hand, and doesn't wait two weeks for a new one. Every other change needs a new unit.
 
 **An assembly** has a block of its own that names the blocks of its parts. Its unit is put together from units, and its serial number is a list of theirs until a later document gives vehicles names. On the stand no work belongs to it but mounting.
 
@@ -71,13 +72,13 @@ How values, steps, `auto` and held results are stored is in [technical design 06
 Each family lists its subsystems, and for each value the subsystems it touches. The lists for engine and tank are in 3.1 to 3.3 and 4.1 to 4.3.
 
 - **A subsystem keeps its Heritage** if no value that touches it has changed. A value that `auto` has changed counts like one that the player changed.
-- **A subsystem that was touched** starts from what the nearest tested design gives it. The likeness is computed from the values, by the variables that document 10 lists for each part (FLR-M5). The player reads a word: "near" from 0.9 up, "some way" from 0.6 to 0.9, "far" below 0.6. For an engine of 16 bar, one of 17 bar is near and one of 20 bar some way off.
-- **Another name in a choice,** such as another metal or another kind of damping, counts as one whole step away and leaves a likeness of 0.61 at most. A number that document 10 doesn't list, such as a wall thickness, counts by how much it changed: a tenth more keeps 0.98.
-- **Bands go by the figure, not by the subsystem.** Each uncertain quantity reads its own values (PRE-M1). An engine with a new bell keeps what its firings taught about combustion. Another metal in a tank starts with the widest band for its strength, because metals teach nothing about each other.
-- **Sensors touch nothing.** A block that differs only in sensors is a new block and keeps all its Heritage.
+- **A subsystem that was touched** starts from what the nearest tested design gives it. The likeness is computed from the values, by the variables that document 10 lists for each part (FLR-M5). The player reads a word: "near" from 0.9 up, "some way" from 0.6 to 0.9, "far" below 0.6. For an engine of 16 bar, one of 17 bar is near. One of 20 bar is some way off, except its nozzle, which is still near because its thrust doesn't count.
+- **Another name in a choice,** such as another metal or another kind of damping, counts as one whole step away and leaves a likeness of 0.61 at most. A number that document 10 doesn't list, such as a wall thickness, counts by how much it changed: a tenth more keeps 0.98. One choice is listed there: `build` counts for the pumps by its mass factor, which leaves 0.64 from `sturdy` to `conventional` and 0.09 from `sturdy` to `light`.
+- **Bands go by the figure, not by the subsystem.** Each uncertain quantity reads its own values (PRE-M1). An engine with a new bell keeps what its firings taught about combustion. Metals teach nothing about each other. So another metal in a tank starts with the widest band for its strength, and another wall metal in an engine with the widest band for the heat into the wall: that is `throat-wall`, `burnout`, `coolant-outlet` and `wall-strength`. Thrust, specific impulse and tone keep theirs.
+- **Sensors touch nothing.** A block that differs only in sensors is a new block. All its subsystems keep their Heritage, and its bands stay as they are. Its Envelopes and certifications don't come along, so its next run needs a waiver or is a first (GDD 5.11). The Bench says so before the sensor is fitted.
 - **Hidden flaws of a design** sit in one subsystem each. An untouched subsystem keeps its flaws with its Heritage, found or not. A touched one keeps each flaw with its likeness and can bring new ones. That is a reason to leave a proven part alone, and a reason to test it again when it fails.
 
-What Heritage holds, how it is shown and how an Envelope carries over is for the Record document. The Bench needs two things from it: for each subsystem, whether it is kept, and for each figure the band.
+What Heritage holds and how it is shown is for the Record document. The Bench needs two things from it: for each subsystem, whether it is kept, and for each figure the band.
 
 **While the player edits,** the drawing marks each touched subsystem with a small triangle, the revision mark of engineering drawings, and the word "changed". The sheet's head counts them: "Chamber and cooling changed, 3 of 5 kept from block 1".
 
@@ -94,24 +95,26 @@ Every Article has one, from the first draft on. It is always in view beside the 
 | Id | One short word that never changes, such as `throat-wall`. Traces, waivers and certifications refer to it |
 | Name | From the text pack, in three wordings (interface direction 3.1) |
 | Value | The center of the prediction for the worst moment of the plan, looked for where the line is judged (5.5) |
-| Band | The 99% band, the hatched part of the bar (interface direction 2.1), written as ±. See below for lines without one |
+| Band | The 99% band: the hatched part of the bar, and in figures a range, "810 to 870 K" (interface direction 2.1). These documents write ± and half the width instead, because it is shorter. See below for lines without one |
 | Limit | One number, or the word "none" and why. Asked, the line says in words where the limit comes from |
-| Bar | How much of the limit is used, full scale 125%. The limit is the bar with short strokes of the interface direction, at the same place on every line |
+| Bar | How much of the limit is used, full scale 125%. The limit is the bar with short strokes of the interface direction, at the same place on every line. The bar is hollow, because a filled one means a measurement |
 | Answer | Asked what it is, a line says one sentence and names the values that move it, the strongest first |
 
-**Three states of a line,** told apart by the stroke and by a word, never by color alone:
+**Three states of a line,** told apart by the drawing and by a word, never by color alone:
 
-| State | When | Word |
-|---|---|---|
-| Within | The whole band is on the good side of the limit | none |
-| Close | The center is within, the band reaches past the limit | "may pass its limit" |
-| Past | The center is past the limit | "past its limit" |
+| State | When | Word | Drawing |
+|---|---|---|---|
+| Within | The whole band is on the good side of the limit | none | The hatching ends before the limit |
+| Close | The center is within, the band reaches past the limit | "may pass its limit" | The hatching runs across the limit |
+| Past | The center is past the limit | "past its limit" | What lies beyond the limit is outlined twice. Past 125% it ends in an open arrow, with the share as a figure |
 
 - **Not every line has a band.** A line that is counted and not predicted, such as the electric power of the sensors, shows its value alone. A predicted line whose uncertainty nobody has described yet shows "no prediction band yet" (PRE-M2). Both can only be within or past. A band of zero width is never drawn.
 - **A margin is the distance left to the limit,** in the unit of the line (GDD 2.3). The share of the limit that is used serves only to compare lines of different kinds.
 - **The head of the sheet names one line,** the closest limit, in one sentence with a number. Each schema says which lines may be named (5.5).
-- **The status of the family,** such as "flown", stands at the head of the sheet and wherever the family is named (GDD 6.7).
-- **Beside each value stands the change** from the block the draft came from: "975 K, +139". No change, no figure.
+- **The head also says whose bands these are:** "Number 7, fired once", "The next engine of block 1, never fired" or "The first engine of a new block" ([2.1](02-the-bench.md#21-what-is-on-it)).
+- **The status of the family** stands at the head too, and wherever the family is named (GDD 6.7), in words that don't sound like a fact about this design: "Engines of this family: flown".
+- **Beside each value stands the change** from the block the draft came from: "980 K, +140". No change, no figure.
+- **Figures are rounded to their band** (interface direction 2.3). The tables of these documents print more digits, for the tests.
 - **No line is a chance.** No percentage of success, reliability figure, grade or score may appear on the sheet, or in the words a line says when asked (GDD 5.6). Where a limit was set by a chance, as for `tone`, the words name what happens past it and not how often. A hidden flaw or a unit's own strength is never on it either, because the agency doesn't know them. The sheet says "times the strength of this unit" where that decides.
 - **An assembly has one sheet.** It holds the lines of its parts and its own: what is summed over all parts, and what the Site limits. A line's full id is the names of the parts, joined with dots, then the line: `engine.throat-wall`, and in a rocket one day `stage1.engine.throat-wall`.
 - **Some lines need another part, a plan or a Site,** such as what is left in a tank after a firing. They belong to the part they are about, and are absent when what they need is absent. Absent is never zero.
@@ -121,7 +124,14 @@ Limits on the sheet also decide what can be certified, delegated and waived (GDD
 
 ## 1.7 Building with care
 
-How carefully a unit is built is the quality level of its order, A to D of FLR-M6, and not a value of its block. A costs 1.6 times the hours, B 1.2, C 1.0 and D 0.8, and each leaves its own share of defects. The Bench asks for it at the Commit to build, with C as the default, and shows hours and days for all four. It says in words what a level does, never as a chance: "Every weld is X-rayed and every part is tested alone."
+How carefully a unit is built is the quality level of its order, A to D of FLR-M6, and not a value of its block. A costs 1.6 times the hours, B 1.2, C 1.0 and D 0.8, and each leaves its own share of defects. The factor holds for the hours of the unit, `assembly` included. It doesn't touch the hours for drawings and tools (1.9). The Bench asks for the level at the Commit to build, with C as the default, and shows hours and days for all four. It says in words what a level does, never as a chance:
+
+| Level | Words |
+|---|---|
+| A | Every weld is X-rayed, and every part is tested alone. |
+| B | Every weld is X-rayed. |
+| C | Every weld is looked over, and samples are X-rayed. |
+| D | Every weld is looked over, and no more. |
 
 Two units of one block may have different levels. Their Heritage is the same block's, because the design is.
 
@@ -167,12 +177,12 @@ All work is paid in hours of labor (GDD 7.4), and the Bench shows it before the 
 | `[work.firing]` | Before every firing | 3.10 | 4.9 |
 | `[work.turnaround]` | After every firing | 3.10 | 4.9 |
 
-**From hours to days.** An entry adds its hours to the job of the same name, together with the hours of the other parts and of the Site (5.7). A job then takes its hours divided by what its crew works in a day, and not less than the shortest time the Site gives for it. Jobs on the stand follow one another. A build is one job in the assembly building.
+**From hours to days.** An entry adds its hours to the job of the same name, together with the hours of the other parts and of the Site (5.7). A job then takes its hours divided by what its crew works in a day, and not less than the shortest time the Site gives for it. Jobs on the stand follow one another. A build is one job, `build`, in the assembly building: all entries of `[work.build]` with the drawings and tools.
 
 **The first unit of a block costs more.** It pays for new drawings and tools: 0.8 times the hours that every changed subsystem takes in the new block, compared with the nearest block that has been built. "Nearest" is the block that leaves the fewest hours to pay. On the supplied engine, holes of 2.5 mm change the chamber alone and add 1,082 hours to an engine of 5,365. A chamber pressure of 20 bar changes everything and adds 3,721 to 5,220. Assembly changes in no block, so it is never in this sum.
 
 **Hours are few on purpose.** [A cost relation for engines](https://spacecraft.ssl.umd.edu/academics/483F24/483F24L07.costing/483F24L07.costing.pdf) gives some 10 million dollars of 2023 for the first engine of this mass, which is 5.8 million dollars of the year 2000. At [200,000 dollars for a year of one person's work](https://core.ac.uk/download/357604024.pdf) and 1,800 hours a year, that is about 50,000 hours. We count a tenth: the hours that hold up the calendar. The rest is done by an agency that the game never shows.
 
-**What is not here:** how many people a Site has, how the workforce grows, how a queue is ordered, whether the tenth unit is cheaper than the first, and what a canceled order gives back. The Sites document decides these (GDD 14.4). It may change the first figures of 5.3 and must keep the names of the jobs.
+**What is not here:** how many people a Site has, whether the workforce on Earth is one pool or held per Site (we give each Site its own crew), how it grows, how a queue is ordered, whether the tenth unit is cheaper than the first, and what a canceled order gives back. The Sites document decides these (GDD 14.4). It may change the first figures of 5.3 and must keep the names of the jobs.
 
 A price may depend on values, on calculated figures and on the plan. It may never depend on what the agency believes or on the hidden truth, because a price would then give away a flaw.

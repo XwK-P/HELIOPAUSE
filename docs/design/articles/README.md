@@ -2,7 +2,7 @@
 
 What the player can design, what each choice costs, and what the Bench shows while a design changes. This is the design document that GDD 2.3, 2.5, 7.4 and 14.4 ask for.
 
-The first half is here: the liquid engine and its tanks on a test stand, which is all the first playable stage needs. The other ten families of Era I, wear, teardown and life support follow in a second half.
+The first half is here: the liquid engine and its tanks on a test stand, which is all the first playable stage needs. The other ten families of Era I, wear, teardown and life support follow in a second half. So do the thrust structure and the fins, which share a family with the tank (CAM 2.2) and which no stand needs.
 
 ## In one paragraph
 
