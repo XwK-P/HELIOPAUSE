@@ -10,7 +10,9 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-conformance-register.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+conformance-register.workspace = true
 sha2.workspace = true
 toml.workspace = true
