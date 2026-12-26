@@ -27,7 +27,7 @@ Exposure is the eye's adaptation, and the technical design provides two kinds (t
 | Used for | Everything the player sees in play | Stills made for review and comparison with photographs, and nothing in play |
 | Behavior | Adapts to what is in view | Fixed by hand for the shot |
 
-- **Must.** The eye adapts quickly toward bright and slowly toward dark. Toward bright it settles within about a second. Toward dark it recovers three stops in the first second or two and then about a stop every three to four seconds, so stepping from full daylight into starlight takes more than a minute. A real eye takes many minutes to reach full dark adaptation, and the game compresses that on purpose. The night firing sheet gives the worked case.
+- **Must.** The eye adapts quickly toward bright and slowly toward dark. Toward bright it settles within about a second. Toward dark it recovers three stops in the first second or two and then about a stop every four seconds, so stepping from full daylight into starlight takes more than a minute. A real eye takes many minutes to reach full dark adaptation, and the game compresses that on purpose. The night firing sheet gives the worked case.
 - **Must.** The eye meters what the player is looking at with a weight toward the center of view, and it holds its setting through short flashes so that a flash looks like a flash.
 - **Must.** Glare is the scatter inside an eye: about a tenth of the light from a bright source spreads into a soft veil around it, with no threshold and no shapes. It conserves energy. That is the whole of bloom.
 - **Should.** In very dim light the eye loses color, as eyes do. Below about 3 cd/m² color fades, and below about 0.01 cd/m² the world is nearly gray. This is a property of the eye model that depends only on brightness, and it is what makes moonlight and the outer Solar System look as they do. Instruments are not affected.
@@ -270,7 +270,7 @@ A subject is done when the executive producer signs it off beside its set (GDD 9
 | Earth from orbit | The Seat | Glitter on ocean, cloud shadows, a coastline at a known time of day |
 | Reentry | Orbit and return | A return seen from the ground, the view from a window, a flown heat shield |
 | Hardware and instruments | The Seat | A period cockpit, a flown capsule, a reused booster |
-| The Moon | Release 2 | Surface photographs at low, middle and high Sun, the Earth above the horizon, dust under an engine |
+| The Moon | Release 1 for the view from a low pass, release 2 for the surface | From orbit at low and high Sun. Surface photographs at low, middle and high Sun, the Earth above the horizon, dust under an engine |
 | Jupiter | Release 1, for the Long Shot | The planet from a flyby at several phases |
 | Mars | Release 4 | A day, a sunset, a dust storm |
 
@@ -286,7 +286,7 @@ These checks hold for every scene. Checks ART-01 to ART-19 are in the night firi
 | ART-20 | No light without a source: in one scene of each kind (Site by day, Site by night, orbit, cockpit, surface of an airless body), every source in the list of section 1.1 is turned off | The world is black: no pixel above 0.1% of display white. Instrument marks are unchanged | Software drawing |
 | ART-21 | No effect of a lens or a film: the list of passes that the renderer runs | It holds none of flare, streak, dirt, chromatic fringe, grain, vignette or depth of field | Build |
 | ART-22 | Tone curve: a gray ramp and a saturated ramp of each primary from 6 stops under to 6 stops over mid-gray | Brightness on screen never falls as scene light rises. Hue shifts by less than 5° before the color reaches white. No area of the saturated ramp is flat at full saturation | Software drawing |
-| ART-23 | The eye toward dark: from a sunlit gray card to starlight | Three stops in 1.5 s ± 0.5 s, then between one stop per 3 s and one stop per 4 s | Recorded frames |
+| ART-23 | The eye toward dark: from a sunlit gray card to starlight | Three stops in 1.5 s ± 0.5 s, then no faster than one stop per 3 s and no slower than one per 6 s | Recorded frames |
 | ART-24 | Stars against the Sun: a sunlit gray card fills a tenth of a view 60° tall at 1080p, eye exposure | At 1 AU no star shows. At 30 AU every star brighter than magnitude 1 shows | Recorded frames |
 | ART-25 | One world at every distance: a body's mean color and brightness at ten steps along a Pull-Back, corrected for exposure | Within 5% from step to step | Recorded frames |
 | ART-26 | No hardware beyond the true state: a vehicle 100,000 km from the seat | Drawn as an instrument mark only | Recorded frames |

@@ -107,6 +107,6 @@ Each set below is fixed before its subject is built, by someone who is not build
 | The cabin, and the loop | Recordings | The Seat is judged |
 | Reentry, and entry and landing | Photographs and recordings | Orbit and return is judged |
 | The score | Three named pieces of music, not kept | Orbit and return is judged |
-| Jupiter | Photographs | Release 1 |
-| The Moon | Photographs | Release 2 |
+| Jupiter, and the Moon from a low pass | Photographs | Release 1 |
+| The Moon's surface | Photographs | Release 2 |
 | Mars, and its sound | Photographs and recordings | Release 4 |

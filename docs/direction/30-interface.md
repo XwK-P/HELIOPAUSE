@@ -168,14 +168,14 @@ This is how the game keeps its promise that nothing shown is decoration: if a th
 
 ### 4.1 The frame
 
-A thin frame is present in every place and all along the Pull-Back. It never moves and never hides.
+A thin frame is present in every place and all along the Pull-Back. It never moves, and the game never hides it.
 
 | Part | Where | What it shows |
 |---|---|---|
 | The clock | Top left | The campaign date and time, and the rate as a word and a figure: paused, slow, real time, a multiple, or Run Ahead |
 | The seat | Top center | Where the player is: the place, the Console or seat, and for a vehicle commanded from afar the round trip and what it allows, such as "round trip 2.6 s: move and wait" (GDD 5.13) |
 | Alerts | Top right | Open alerts, the soonest first (section 6) |
-| The caption line | Bottom | The loop's callouts with their speakers, and beside it the current guided step |
+| The caption line | Bottom | The loop's callouts with their speakers, and beside it the current guided step. Captions are on by default. A player may turn them off, and one action turns them on again at any moment (GDD 8.7) |
 
 ### 4.2 The Bench
 
@@ -199,7 +199,7 @@ A Console is generated from an Article's channels: the generator groups them by 
 | Annunciators have one row | Along the top, each in a fixed position, each with its name always legible. Unlit, an annunciator is a dim outline, so the player knows what could light before it does |
 | The gate has one panel | Every Console has the same Commit Gate panel in the same place (section 5) |
 | Three depths | Whole: every system as one bank with its annunciators. Working: the instruments of the systems in use. Close: one instrument with its strip of time and its Raw data. The player moves between depths, and nothing is lost by folding |
-| Kinds are few | Guarded switch, switch, gauge, tape, strip, figure, annunciator. A player who has learned one Console can read any other |
+| Kinds are few | Guarded switch, switch, gauge, tape, strip, figure, annunciator. The technical design names four of these, and the direction adds the plain switch, the strip of time and the figure. A player who has learned one Console can read any other |
 
 - **Must.** A guarded control takes two separate actions, lifting the guard and throwing the switch, and never two inputs held together (GDD 8.7).
 - **Must.** A control held by the Copilot is tagged with the word "Copilot" and is seen to move (GDD 8.3). Taking it back is one action.
@@ -382,7 +382,7 @@ The floor ships with release 1, and every Console the generator can make must me
 | One-handed options | No chords, guards in two steps, the Copilot on other axes | IFC-09 |
 | Reduced flash | A last pass over the finished picture, interface included (technical design 03) | The renderer's own check |
 | Reduced motion | The Pull-Back as a fade. No instrument moves except to show a change | IFC-10 |
-| Captions on every callout | The caption line is part of the frame and cannot be hidden | IFC-10, AUD-11 |
+| Captions on every callout | The caption line is part of the frame, on by default and never more than one action away | IFC-10, AUD-11 |
 
 Beyond the floor, narration for the Bench, the Manifest and the Record reads what the Plain wording already says, and the Ask action reads its answer aloud (GDD 8.7).
 
@@ -405,7 +405,7 @@ The technical design already checks that a fresh Console shows every guarded com
 | IFC-07 | Text scales: every reference Article's Console at three quarters, one, one and a half and two times the default | No text a flight depends on under 9 px. No text clipped or overlapping. CON-08 still holds | Software drawing |
 | IFC-08 | Targets: every control on those Consoles | At least 28 px each way at the default size. A guard and its switch are separate targets | Software drawing |
 | IFC-09 | One input at a time: every action in the input table, on each device | Reachable by single inputs in sequence. None needs a hold over 0.5 s, a repeat or a double press. Each can be rebound | Build |
-| IFC-10 | The frame stays: every frame of a session that visits all four places and the Pull-Back, with reduced motion on and off | Clock, seat, alerts and caption line present. With reduced motion, no instrument moves without a change of value | Recorded frames |
+| IFC-10 | The frame stays: every frame of a session that visits all four places and the Pull-Back, with reduced motion on and off | Clock, seat and alerts present in every frame, and the caption line in every frame unless the player turned it off. With reduced motion, no instrument moves without a change of value | Recorded frames |
 | IFC-11 | Nothing takes the controls: the same session, with ten alerts raised | No element opened by the game covers an instrument or moves the focus | Headless run |
 | IFC-12 | Going ahead: starting a test, flying a certified Procedure, scheduling a flight and answering a gate | Each completes with no field filled in | Headless run |
 | IFC-13 | Commit stands apart: every Commit control | Never the starting focus. Not bound to the input that accepts. Takes two actions. The Call and the Margin Sheet lines are in view | Build and headless run |
