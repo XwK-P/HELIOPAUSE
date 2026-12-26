@@ -926,6 +926,8 @@ Loud waves steepen and refill the high bands that absorption removes. Above the 
 
 **Delay.** Sound arrives $r/c$ after the light, with $c=20.05\sqrt T$: 0.18 s at 60 m, 0.44 s at 150 m, 2.9 s at 1,000 m, 29 s at 10 km. Play each instant's spectrum with the engine state of $r/c$ earlier.
 
+**The last of the roar.** Once chamber pressure falls below 1.62 times the outside pressure, the throat is no longer sonic. The jet slows down, and the roar fades faster than $Fu_e$ says. Keep the spectrum of that moment and lower every band by $30\log_{10}(1.62\,p_a/p_c)$ dB. The sound ends at 1% of rated pressure. The start runs the same way in reverse. The 30 is Tuned by judgment: a cold jet alone would fade faster, and the fuel still burning in the open more slowly.
+
 **Crackle** is a train of sudden pressure jumps with slow falls. Its measure is the skewness $S_d$ of the pressure's time derivative: about 3 gives continuous crackle, 9 intense crackle [35]. Falcon 9 launches reached 6 to 33 at 8.45 km [36]. Use
 
 $$S_d=10\,e^{-[(\theta-65°)/25°]^2}\min\left[1,\max\left(0,\frac{0.7u_j/c-1}{2}\right)\right]$$
@@ -1018,7 +1020,7 @@ Measured levels agree within 4 dB out to 12 km (section 8). Farther out, wind an
 |---|---|---|
 | Nozzle position and direction, thrust $F$, mass flow $\dot m$ | PRP-M2, M7, M12 | 93 kN, 44.9 kg/s |
 | Exit pressure, Mach number, temperature, radius | PRP-M2 | 0.77 atm, 2.51, 2,196 K, 0.240 m |
-| Ratio of specific heats, gas constant | PRP-M1 | 1.171, 345 J/(kg K) |
+| Isentropic exponent `gamma_s_exit`, gas constant | PRP-M1 | 1.171, 345 J/(kg K) |
 | Propellant class | design | LOX/alcohol |
 | Exhaust composition in moles, and soot share of mass | PRP-M1, M22 | H₂O 0.60, CO₂ 0.22, CO 0.12, H₂ 0.06; 2 × 10⁻⁶ |
 | Radius at which the flow has separated, equal to the exit radius when full | PRP-M3 | 0.240 m |
@@ -1077,7 +1079,7 @@ A 33-engine booster with two tanks takes about 15,000 operations per 10 ms step,
 
 ## 8. Validation
 
-Of the script's 209 comparisons, 158 are checked and pass, 14 are checked and miss, and 37 are fits, where the case helped to choose a setting. The script runs in about a minute. Another 5 are targets for the real implementation: component tests (V16 to V18) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
+Of the script's 415 comparisons, 364 are checked and pass, 14 are checked and miss, and 37 are fits, where the case helped to choose a setting. The script runs in one to two minutes. Another 5 are targets for the real implementation: component tests (V16 to V18) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
 
 | Case | What | Tolerance | Result | Source | Status |
 |---|---|---|---|---|---|
@@ -1116,11 +1118,19 @@ Of the script's 209 comparisons, 158 are checked and pass, 14 are checked and mi
 | PRP-V30 | Loudest level: Falcon 9 at 8.45 km, Saturn V at 5.6 km. Atlas on its stand at 1,067 m | 5 dB | −1.0, +0.1; +3.7 | [36], [39]; [26] | Pass |
 | PRP-V30 | Air absorption at 1 kHz | 5% | −1.1% | Memory | Pass |
 | PRP-V32 | Combustion files against the check solver, 7 pairs at 60 points each: $c^{\ast}$ and vacuum $I$; mole fractions in the exhaust | 0.2%; 0.01 | worst 0.15%; 0.005 | [1] | Pass |
-| PRP-V33 | RP-1 file against other samples: density at 296 K; viscosity at 313 K | 1%; 5% | +0.4%; −1.8% | [54] | Pass |
+| PRP-V32 | The same at 300 more points each, 200 of them where the gas changes fastest. Temperature, molar mass, $\gamma_s$, sound speed and frozen heat capacity in the chamber; equilibrium heat capacity | 0.5%; 5% | worst 0.44%; 3.0% | [1] | Pass |
+| PRP-V32 | The same points. $c^{\ast}$, vacuum $I$, frozen over shifting $I$, molar mass at the exit; pressure, temperature, Mach number and $\gamma_s$ at the exit; mole fractions there | 0.3%; 3%; 0.01 | worst 0.21%; 1.5%; 0.005 | [1] | Pass |
+| PRP-V32 | Viscosity in the chamber against simple kinetic theory, the same points | 25% | worst +20% | [67] | Pass |
+| PRP-V33 | RP-1 file against NIST's measurements: density at 296 K; viscosity at 313 K of the same sample and of three others | 1%; 5% | +0.4%; +4.9%, −1.8%, −3.1%, −3.4% | [54] | Pass |
 | PRP-V33 | RP-1 file against reference models: conductivity at 289 K; heat capacity at 293 K | 5% | +1.5%; +3.7% | [65]; [56] | Pass |
 | PRP-V33 | 90% peroxide file: vapor pressure at 448 K, against the handbook's calculated table | 10% | +4.1% | [52] | Pass |
 | PRP-V33 | 75% alcohol file: viscosity at 343 K; vapor pressure at 316, 381 and 424 K | 5% | −0.3%; +1.9%, −1.4%, −0.4% | [47]; [57] | Pass; fit |
+| PRP-V33 | Peroxide files of 98%, 90% and 76% against a maker's table: density; viscosity and heat capacity | 0.5%; 2% | worst −0.05%; +0.8% | [75] | Pass |
+| PRP-V33 | 75% alcohol file: density at 283, 293, 303 and 313 K; conductivity at 299 and 338 K | 0.5%; 5% | worst −0.08%; −2.6% | [74]; [77] | Pass |
+| PRP-V33 | Latent heat at 298 K: three peroxide files, from heats of formation; 75% alcohol file, from the pure liquids | 2% | worst +0.4%; +0.1% | [5], memory; [76] | Pass |
+| PRP-V33 | Files of oxygen at 70, 90 and 110 K, hydrogen at 16, 20 and 26 K, methane at 100, 120 and 150 K and nitrogen at 80 and 100 K, against surveys by NASA and the National Bureau of Standards: density and latent heat; vapor pressure; heat capacity; viscosity; conductivity | 0.5%; 2%; 5%; 7%; 9% | worst −0.3%; +1.3%; +4.1%; +4.5%; +6.3% | [68] to [73] | Pass |
 | PRP-V34 | Turbine inlet of the Redstone A-7 from 76% peroxide; files of 76%, 90% and 98% against the check solver; $c^{\ast}$ of 13 strengths against a gas that keeps its composition | 2%; 0.5%; 0.5% | −0.1%; 0.01%; 0.18% | [9]; [1]; Analytic | Pass |
+| PRP-V34 | The same file at 13 strengths against the check solver: molar mass, $\gamma$, heat capacity, sound speed, share of steam; viscosity against simple kinetic theory | 0.5%; 25% | worst 0.07%; +9% | [1]; [67] | Pass |
 | PRP-V31 | Redstone A-7 sea-level $I$ against the mean of four flights, 216.4 s | 2.5% | **+3.0%** | [41] | **Miss** |
 | PRP-V31 | A-7 shutdown impulse against 1.0 s, longer schedule | 10% | +5.3% | [41] | Fit |
 | PRP-V31 | A-7 cut off on its pad, time until chamber pressure is gone, 0.73 s: shorter schedule; longer | 10% | −4.5%; **+326%** | [41] | Pass; **miss** |
@@ -1267,6 +1277,17 @@ Read for the liquids and for limits of walls and tanks:
 64. RocketProps 0.1.10, Python package, its data for MMH, UDMH, Aerozine-50 and hydrazine; [documentation](https://rocketprops.readthedocs.io/en/latest/).
 65. Huber, Lemmon, Ott and Bruno, *Preliminary surrogate mixture models for the thermophysical properties of rocket propellants RP-1 and RP-2*, Energy & Fuels 23, 2009, [doi 10.1021/ef900216z](https://doi.org/10.1021/ef900216z). Table 3.
 66. Xu, Wang and Billingsley, *Thermochemical properties of rocket fuels*, 2015, [copy](https://web.stanford.edu/group/haiwanglab/HyChem/approach/Report_RP2_Fuel_Thermochemical_Properties_v2.pdf). Its equation 1, fitted to measurements that include RP-1, gives a latent heat of 0.35 MJ/kg at 298 K.
+67. Svehla, *Estimated viscosities and thermal conductivities of gases at high temperatures*, NASA TR R-132, 1962, [NTRS 19630012982](https://ntrs.nasa.gov/citations/19630012982). Table I.
+68. Roder and Weber (editors), *ASRDI oxygen technology survey, volume I: thermophysical properties*, NASA SP-3071, 1972, [NTRS 19730005225](https://ntrs.nasa.gov/citations/19730005225). Table C-5.
+69. McCarty, *Hydrogen technological survey: thermophysical properties*, NASA SP-3089, 1975, [NTRS 19760004209](https://ntrs.nasa.gov/citations/19760004209). Table C-5, parahydrogen.
+70. Goodwin, *The thermophysical properties of methane, from 90 to 500 K at pressures to 700 bar*, National Bureau of Standards Technical Note 653, 1974, [copy](https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote653.pdf). Table 13.
+71. Jacobsen, Stewart, McCarty and Hanley, *Thermophysical properties of nitrogen from the fusion line to 3500 R (1944 K) for pressures to 150,000 psia*, National Bureau of Standards Technical Note 648, 1973, [copy](https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote648.pdf). Appendix D.
+72. Hanley, McCarty and Haynes, *The viscosity and thermal conductivity coefficients for dense gaseous and liquid argon, krypton, xenon, nitrogen, and oxygen*, Journal of Physical and Chemical Reference Data 3, 979, 1974, [copy](https://srd.nist.gov/jpcrdreprint/1.3253152.pdf). Table 14, for nitrogen: 2% in viscosity and 4% in conductivity by its own estimate.
+73. Hanley, Haynes and McCarty, *The viscosity and thermal conductivity coefficients for dense gaseous and liquid methane*, Journal of Physical and Chemical Reference Data 6, 597, 1977, [copy](https://srd.nist.gov/jpcrdreprint/1.555553.pdf). Table 7: 3% in viscosity and 5% in conductivity by its own estimate.
+74. National Bureau of Standards Circular 19, *Standard density and volumetric tables*, 6th edition, 1924, [copy](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular19e6.pdf). Table 1, 75% alcohol by weight.
+75. Evonik, [physico-chemical properties of hydrogen peroxide](https://www.evonik.com/en/company/businesslines/ao/products-and-services/hydrogen-peroxide/general-information/physico-chemical-properties.html). It lists 70% and 100%. The values between are interpolated by mass.
+76. NIST Chemistry WebBook, [ethanol](https://webbook.nist.gov/cgi/cbook.cgi?ID=C64175&Mask=4): latent heat of 42.3 kJ/mol at 298 K, the average of 12 values.
+77. Zhou, Che, Wu, Shen and He, *Thermal conductivity of DMSO + C2H5OH, DMSO + H2O, and DMSO + C2H5OH + H2O mixtures*, Journal of Chemical and Engineering Data 58, 663, 2013, in [NIST's ThermoML archive](https://trc.nist.gov/ThermoML/10.1021/je301171y.html). Values for 75% are interpolated between 70% and 80%.
 
 Found by search but not opened:
 

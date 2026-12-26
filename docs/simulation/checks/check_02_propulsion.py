@@ -1037,7 +1037,7 @@ def plume_checks(A7, tab):
     head('PRP-M22 small things: oxygen vent, turbine exhaust, shimmer')
     print('  oxygen boiled off by the heat of THP-M7, g/s per m2 of bare tank: '+'; '.join(f"{n} {q1/213:.1f} at first, {q2/213:.1f} after two hours" for n, q1, q2 in (('still air', 2200., 1800.), ('5 m/s wind', 4100., 2400.))))
     a = np.linspace(.5, 60, 600); T = (a*1005*288.15+918*92)/(a*1005+918); xv = .5*psat_w(288.15)/101325*a/.02896/(a/.02896+1/.032); fog = xv*101325 > psat_w(np.maximum(T, 200.)); print(f"  vented oxygen gas stays white until mixed with {a[fog][-1]:.0f} kg of air per kg, {T[fog][-1]-273.15:.0f} C; cloud {(1+a[fog][-1])/1.28:.0f} m3 per kg")
-    P = md*(1.12*16e5*1.3/2.3/1141/.72+1.46*16e5/2.3/856/.70); w_ = tw(.37, 1700, 666, 1.297, 18.); print(f"  peroxide turbine of the worked engine: {P/1e3:.0f} kW, {P/w_:.2f} kg/s, exhaust {666-w_/1700:.0f} K, {100*(.24+.76*18.015/34.015):.0f}% steam and {100*.76*16/34.015:.0f}% oxygen by mass")
+    P = md*(1.12*16e5*1.3/2.3/1141/.72+1.46*16e5/2.3/856/.70); w_ = tw(.37, 1690, 666, 1.300, 18.); print(f"  peroxide turbine of the worked engine: {P/1e3:.0f} kW, {P/w_:.2f} kg/s, exhaust {666-w_/1690:.0f} K, {100*(.24+.76*18.015/34.015):.0f}% steam and {100*.76*16/34.015:.0f}% oxygen by mass")
     print(f"  shimmer: air at 15 C has n-1 = 2.8e-4; next to gas at 2,000 K the difference is {2.8e-4*(1-288/2000):.1e}, at 600 K {2.8e-4*(1-288/600):.1e}")
 
     for nm, T_, M_, g_ in (('hydrogen', 25., 2.016e-3, 1.67), ('oxygen', 95., 31.998e-3, 1.40)): us = np.sqrt(2*g_*R/M_*T_/(g_+1)); print(f"  vented {nm} at {T_:.0f} K through a plain hole: {us*(1+1/g_):.0f} m/s = {us*(1+1/g_)/g0:.0f} s")
@@ -1045,31 +1045,78 @@ def plume_checks(A7, tab):
 
 
 FILES = {'LOX/LH2': 'lox-lh2', 'LOX/RP-1': 'lox-rp1', 'LOX/CH4': 'lox-lch4', 'NTO/UDMH': 'nto-udmh', 'NTO/A-50': 'nto-a50', 'LOX/ethanol 75%': 'lox-ethanol75', 'NTO/MMH': 'nto-mmh'}
+WORD = {'T': 'chamber temperature', 'M': 'chamber molar mass', 'gs': 'chamber gamma_s', 'a': 'chamber sound speed', 'cpf': 'frozen heat capacity', 'cp': 'equilibrium heat capacity', 'cs': 'c*', 'I': 'vacuum I', 'mu': 'viscosity, simple theory', 'fr': 'frozen over shifting I',
+        'pe': 'exit pressure', 'Te': 'exit temperature', 'Me': 'exit Mach number', 'ge': 'exit gamma_s', 'Mx': 'exit molar mass'}
+
+
+def viscosity(names, x, T):
+    """Viscosity of a hot gas in uPa s from simple kinetic theory: force constants of [67], Neufeld's collision integral, Wilke's mixing rule. x: (B, species)."""
+    M = 1e3*np.array([mm(SP[n][0]) for n in names]); s, e = np.array([FORCE[n] for n in names]).T; t = T[:, None]/e
+    mu = 2.6693*np.sqrt(M*T[:, None])/s**2/(1.16145*t**-.14874+.52487*np.exp(-.77320*t)+2.16178*np.exp(-2.43787*t))
+    ph = (1+np.sqrt(mu[:, :, None]/mu[:, None, :])*(M[None, None, :]/M[None, :, None])**.25)**2/np.sqrt(8*(1+M[None, :, None]/M[None, None, :]))
+    return (x*mu/np.einsum('bij,bj->bi', ph, x)).sum(1)
+
+
+# force constants of table I of [67]: diameter in angstrom, depth of the well in K. HO2, which the table lacks, takes the values of O2
+FORCE = {'H': (2.708, 37.), 'H2': (2.827, 59.7), 'O': (3.050, 106.7), 'O2': (3.467, 106.7), 'OH': (3.147, 79.8), 'H2O': (2.641, 809.1), 'HO2': (3.467, 106.7), 'H2O2': (4.196, 289.3), 'CO': (3.690, 91.7),
+         'CO2': (3.941, 195.2), 'N': (3.298, 71.4), 'N2': (3.798, 71.4), 'NO': (3.492, 116.7), 'NH3': (2.900, 558.3), 'CH4': (3.758, 148.6)}
+# saturated liquids of NASA's and NBS's surveys: K, kg/m3, Pa, latent heat J/kg, J/kg/K, W/m/K, Pa s. Oxygen [68], parahydrogen [69], methane [70], [73], nitrogen [71], [72]
+OX, CH = 31.9988, 16.043; BTU = 2326.; PSI = 6894.757
+SURVEY = {'oxygen': [(70, 38.649*OX, .061*PA, 7376.6e3/OX, 53.34e3/OX, .17671, 363.68e-6), (90, 35.686*OX, .981*PA, 6818.0e3/OX, 54.26e3/OX, .151715, 196.83e-6), (110, 32.358*OX, 5.363*PA, 6057.4e3/OX, 57.47e3/OX, .124402, 119.02e-6)],
+          'hydrogen': [(16, 75.1030, 21.6e3, 453.0e3, 7360, .08886, 19.415e-6), (20.268, 70.7864, 101.3e3, 445.5e3, 9660, .09892, 13.198e-6), (26, 62.8337, 403.5e3, 389.0e3, 14800, .09843, 8.803e-6)],
+          'methane': [(100, 27.364*CH, 34.5e3, 8511.7e3/CH, 54.05e3/CH, .206, 156.3e-6), (120, 25.567*CH, 191.9e3, 7942.7e3/CH, 57.28e3/CH, .173, 98.4e-6), (150, 22.324*CH, 1041.4e3, 6610.8e3/CH, 65.80e3/CH, .129, 55.8e-6)],
+          'nitrogen': [(80, 16.01846/.02012, 19.87*PSI, 83.92*BTU, .495*4186.8, .1299, 137.7e-6), (100, 16.01846/.02326, 113.0*PSI, 69.07*BTU, .552*4186.8, .0981, 72.6e-6)]}
+COL = ('density_kg_m3', 'vapor_pressure_Pa', 'latent_heat_J_kg', 'heat_capacity_J_kgK', 'conductivity_W_mK', 'viscosity_Pa_s')
 
 
 def file_checks(gp):
     """The tables in oracles/stand against numbers they were not made from. gp: gas of H and O."""
-    head('PRP-V32 combustion files of the game, made with NASA CEA, against the check solver at 60 points per pair')
-    rng = np.random.default_rng(32); w_ = np.zeros(2)
+    head('PRP-V32 combustion files of the game, made with NASA CEA, against the check solver')
+    rng = np.random.default_rng(32); rn2 = np.random.default_rng(33)
     for nm, fn in FILES.items():
-        fu, ox, lo, hi = {**Table.PAIRS, 'NTO/MMH': ({'MMH': 1}, 'NTO', .8, 3.6)}[nm]; u = rng.random((60, 3)); mr = lo+(hi-lo)*u[:, 0]; pc = 400**u[:, 1]; ep = 1.5*(400/1.5)**u[:, 2]
-        T_ = File(f'combustion/{fn}.csv'); a, b, x = T_('chamber', mr, pc), T_('nozzle', mr, pc, ep), T_('exhaust', mr, pc, ep); r = rocket(fu, ox, mr, pc, ep, True)
-        c_ = np.abs(a['cstar_m_s']/r['cstar']-1).max(); i_ = np.abs(a['cstar_m_s']*b['cf_vacuum']/g0/r['ivac']-1).max(); w_ = np.maximum(w_, [c_, i_])
-        check('PRP-V32', f'{nm} file, worst c*', c_, 0, .002, 'C'); check('PRP-V32', f'{nm} file, worst vacuum I', i_, 0, .002, 'C')
-        e = r['e']; gs = Gas([el for i, el in enumerate(EL) if any(REAC[f][0][i] for f in [*fu, ox])]).names; xm = max(np.abs(np.maximum(v, 0)-e['n'][:, gs.index(k[2:])]/e['nt']).max() for k, v in x.items() if k[:2] == 'x_'); check('PRP-V32', f'{nm} file, exhaust, worst mole fraction', xm, 0, .01, 'C', absolute=True)
-        print(f"  {nm}: worst exhaust gamma {np.abs(x['gamma_s_exit']/e['gs']-1).max():.1e}, molar mass {np.abs(x['molar_mass_exit_g_mol']/(1e3*e['M'])-1).max():.1e}, Tc {np.abs(a['T_K']/r['c']['T']-1).max():.1e}, frozen to shifting {np.abs(b['frozen_over_shifting_I']/(r['ivac_fr']/r['ivac'])-1).max():.1e}, exit pressure {np.abs(np.exp(b['ln_pe_over_pc'])/r['pepc']-1).max():.1e}, exit temperature {np.abs(b['T_exit_over_T_chamber']/(r['e']['T']/r['c']['T'])-1).max():.1e}, frozen heat capacity {np.abs(a['cp_frozen_J_kgK']/r['c']['cpf']-1).max():.1e}")
+        fu, ox, lo, hi = {**Table.PAIRS, 'NTO/MMH': ({'MMH': 1}, 'NTO', .8, 3.6)}[nm]; T_ = File(f'combustion/{fn}.csv'); names = Gas([el for i, el in enumerate(EL) if any(REAC[f][0][i] for f in [*fu, ox])]).names
+
+        def compare(mr, pc, ep):
+            """Every column of the file at these points, as (file, check solver), and the worst mole fraction at the exit."""
+            a, b, x = T_('chamber', mr, pc), T_('nozzle', mr, pc, ep), T_('exhaust', mr, pc, ep); r = rocket(fu, ox, mr, pc, ep, True); c, e = r['c'], r['e']; X = c['n']/c['nt'][:, None]
+            q = {'T': (a['T_K'], c['T']), 'M': (a['molar_mass_g_mol'], 1e3*c['M']), 'gs': (a['gamma_s'], c['gs']), 'a': (a['sound_speed_m_s'], c['a']), 'cpf': (a['cp_frozen_J_kgK'], c['cpf']), 'cp': (a['cp_equilibrium_J_kgK'], c['cp']),
+                 'cs': (a['cstar_m_s'], r['cstar']), 'I': (a['cstar_m_s']*b['cf_vacuum']/g0, r['ivac']), 'mu': (a['viscosity_uPa_s'], viscosity(names, X, c['T'])), 'fr': (b['frozen_over_shifting_I'], r['ivac_fr']/r['ivac']), 'pe': (np.exp(b['ln_pe_over_pc']), r['pepc']),
+                 'Te': (b['T_exit_over_T_chamber'], e['T']/c['T']), 'Me': (b['mach_exit'], r['Me']), 'ge': (x['gamma_s_exit'], e['gs']), 'Mx': (x['molar_mass_exit_g_mol'], 1e3*e['M'])}
+            seen = {k[2:]: np.maximum(v, 0) for k, v in x.items() if k[:2] == 'x_'}; s = {k: seen.get(k, 0)-e['n'][:, j]/e['nt'] for j, k in enumerate(names)}
+            return {k: float(np.abs(u/v-1).max()) for k, (u, v) in q.items()}, max(float(np.abs(v).max()) for v in s.values())
+        u = rng.random((60, 3)); w, xm = compare(lo+(hi-lo)*u[:, 0], 400**u[:, 1], 1.5*(400/1.5)**u[:, 2])
+        check('PRP-V32', f'{nm} file, 60 points, worst c*', w['cs'], 0, .002, 'C'); check('PRP-V32', f'{nm} file, 60 points, worst vacuum I', w['I'], 0, .002, 'C'); check('PRP-V32', f'{nm} file, 60 points, worst mole fraction at the exit', xm, 0, .01, 'C', absolute=True)
+        # 300 more: anywhere, in the first two steps of mixture ratio, and within a step of exactly enough oxygen, where the gas changes fastest
+        bf, bo = mix(fu, None, 0.)[0][0], mix({'H2O': 1}, ox, 1e9)[0][0]; st = (bf[0]/2+2*bf[2]-bf[1])/bo[1]; d = (hi-lo)/36; u = rn2.random((300, 3)); mr = np.concatenate([lo+(hi-lo)*u[:100, 0], lo+2*d*u[100:200, 0], np.clip(st+d*(2*u[200:, 0]-1), lo, hi)])
+        w, xm = compare(mr, 400**u[:, 1], 1.5*(400/1.5)**u[:, 2])
+        for ks, lim in ((('T', 'M', 'gs', 'a', 'cpf'), .005), (('cp',), .05), (('cs', 'I', 'fr', 'Mx'), .003), (('pe', 'Te', 'Me', 'ge'), .03), (('mu',), .25)):
+            for k in ks: check('PRP-V32', f'{nm} file, 300 points, worst {WORD[k]}', w[k], 0, lim, 'C')
+        check('PRP-V32', f'{nm} file, 300 points, worst mole fraction at the exit', xm, 0, .01, 'C', absolute=True); print(f"  {nm}: exactly enough oxygen at {st:.3f}")
 
     head('PRP-V33 liquid files of the game against measurements and other models they were not made from')
     L = {k: File(f'liquids/{k}.csv') for k in ('rp1', 'peroxide98', 'peroxide90', 'peroxide76', 'ethanol75', 'oxygen', 'hydrogen', 'methane', 'nitrogen')}
     q = lambda k, c, t: L[k]('liquid', t)[c][0]
     check('PRP-V33', 'RP-1 density at 296.5 K, another sample', q('rp1', 'density_kg_m3', 296.47), 799.04, .01, 'C', 'kg/m3')
-    check('PRP-V33', 'RP-1 kinematic viscosity at 313 K, another sample', q('rp1', 'viscosity_Pa_s', 313.15)/q('rp1', 'density_kg_m3', 313.15)*1e6, 1.5768, .05, 'C', 'mm2/s')
+    for n, v in (('the same sample as the density', 1.475), ('a second sample', 1.5768), ('ultra-low sulfur', 1.5968), ('TS-5', 1.6021)): check('PRP-V33', f'RP-1 kinematic viscosity at 313 K, {n}', q('rp1', 'viscosity_Pa_s', 313.15)/q('rp1', 'density_kg_m3', 313.15)*1e6, v, .05, 'C', 'mm2/s')
+    print('  RP-1 viscosity of the first sample at other temperatures, file against measurement: '+', '.join(f"{t:.0f} K {1e8*q('rp1', 'viscosity_Pa_s', t)/q('rp1', 'density_kg_m3', t)/v-100:+.1f}%" for t, v in ((243.29, 7.667), (253.15, 5.369), (273.15, 3.093), (298.15, 1.872), (323.15, 1.282), (333.15, 1.126))))
     T_, p_ = 575., 40e6; B_ = 1e6*(24.3523-.2509*(T_-470)+.000635*(T_-470)**2); print(f"  RP-1 at {T_:.0f} K and 400 bar by the formula in its file: {q('rp1', 'density_kg_m3', T_)/(1-.07963578*np.log((p_+B_)/(max(101325., q('rp1', 'vapor_pressure_Pa', T_))+B_))):.0f} kg/m3")
     check('PRP-V33', 'RP-1 conductivity at 288.7 K, reference model', q('rp1', 'conductivity_W_mK', 288.7), .11276, .05, 'C', 'W/m/K')
     check('PRP-V33', 'RP-1 heat capacity at 293 K, reference model', q('rp1', 'heat_capacity_J_kgK', 293.15), 1941, .05, 'C', 'J/kg/K')
     check('PRP-V33', '90% peroxide, vapor pressure at 448 K, table of the handbook', q('peroxide90', 'vapor_pressure_Pa', 448.15)/1e3, 37.4*6.894757, .10, 'C', 'kPa')
+    hv = {k: R*298.15*gp.th(np.array([298.15]))[1][0][gp.names.index(k)]/mm(SP[k][0])-REAC[k][1] for k in ('H2O', 'H2O2')}; hv['C2H5OH'] = 42.3e3/.0460684          # alcohol: [77]
+    for c_ in (.98, .90, .76):                                # the maker's table gives 70% and 100%; volume and heat capacity between them go by mass
+        k = f'peroxide{100*c_:.0f}'; w = (c_-.7)/.3; at = lambda a, b: a+(b-a)*w
+        check('PRP-V33', f'{100*c_:.0f}% peroxide, density at 293 K, a maker\'s table', q(k, 'density_kg_m3', 293.15), 1/at(1/1289, 1/1450), .005, 'C', 'kg/m3'); check('PRP-V33', f'{100*c_:.0f}% peroxide, viscosity at 293 K, a maker\'s table', 1e3*q(k, 'viscosity_Pa_s', 293.15), at(1.23, 1.25), .02, 'C', 'mPa s')
+        check('PRP-V33', f'{100*c_:.0f}% peroxide, heat capacity at 298 K, a maker\'s table', q(k, 'heat_capacity_J_kgK', 298.15), at(3100, 2600), .02, 'C', 'J/kg/K')
+        check('PRP-V33', f'{100*c_:.0f}% peroxide, latent heat at 298 K, heats of formation', q(k, 'latent_heat_J_kg', 298.15), c_*hv['H2O2']+(1-c_)*hv['H2O']+MIXED(c_), .02, 'A', 'J/kg')
+    check('PRP-V33', '75% alcohol, latent heat at 298 K, the pure liquids', q('ethanol75', 'latent_heat_J_kg', 298.15), .75*hv['C2H5OH']+.25*hv['H2O'], .02, 'A', 'J/kg')
+    for t, d in ((283.15, .86408), (293.15, .85564), (303.15, .84698), (313.15, .83809)): check('PRP-V33', f'75% alcohol, density at {t:.0f} K', q('ethanol75', 'density_kg_m3', t), 1e3*d, .005, 'C', 'kg/m3')
+    for t, k7, k8 in ((299.4, .241, .212), (338.4, .240, .207)): check('PRP-V33', f'75% alcohol, conductivity at {t:.0f} K', q('ethanol75', 'conductivity_W_mK', t), k7+(k8-k7)*(.75-.7016)/(.7996-.7016), .05, 'C', 'W/m/K')
     check('PRP-V33', '75% alcohol, viscosity at 343 K', q('ethanol75', 'viscosity_Pa_s', 343.15)*1e3, .6725, .05, 'C', 'mPa s')     # between .695 for 70% and .650 for 80% [47]
     for t, p in ((316.2, 19.71), (381.4, 283.), (423.7, 941.)): check('PRP-V33', f'75% alcohol, vapor pressure at {t:.0f} K', q('ethanol75', 'vapor_pressure_Pa', t)/1e3, p, .05, 'C', 'kPa', fit=True)
+    for n, rows in SURVEY.items():
+        for t, *v in rows:
+            for c, x, lim in zip(COL, v, (.005, .02, .005, .05, .09, .07)): check('PRP-V33', f"{n} at {t:g} K, {c.split('_')[0]} {c.split('_')[1] if c[0] in 'vlh' and c[:3] != 'vis' else ''}".strip()+', survey', q(n, c, t), x, lim, 'C')
     F5 = (('oxygen', 90.188, (9.445, -.637, .226), 154.60, 213.1, .316), ('hydrogen', 20.271, (6.006, 1.054, .929), 32.938, 446.1, .230), ('methane', 111.667, (9.178, -.502, 1.036), 190.564, 510.8, .332), ('nitrogen', 77.355, (9.1, -.681, 1.206), 126.192, 199.2, .354))
     for n, t1, c, tc, h1, m in F5:
         ax = L[n].ax[0]; t = np.linspace(ax[2], ax[3], 4*ax[0]); v = L[n]('liquid', t); p = 101325*np.exp(np.dot(c, [(1-t1/t)**k for k in (1, 2, 3)]))
@@ -1081,6 +1128,11 @@ def file_checks(gp):
         h0 = c_*REAC['H2O2'][1]+(1-c_)*REAC['H2O'][1]-MIXED(c_); n_, Tc, cpm, gm = decomposed(gp, c_, h0)
         check('PRP-V34', f'{100*c_:.0f}% file against the check solver, gas temperature', P('gas', 100*c_)['T_K'][0], Tc, .005, 'C', 'K')
     v = P('gas', np.linspace(70, 100, 13)); g_ = v['gamma_s']; c_ = np.sqrt(1e3*R*v['T_K']/v['molar_mass_g_mol']/g_)*((g_+1)/2)**((g_+1)/2/(g_-1))
+    w = {k: 0. for k in ('molar_mass_g_mol', 'gamma_s', 'cp_J_kgK', 'sound_speed_m_s', 'steam_mass_share', 'viscosity_uPa_s')}
+    for y in np.linspace(.70, 1., 13):
+        n_, Tc, cpm, gm = decomposed(gp, y, y*REAC['H2O2'][1]+(1-y)*REAC['H2O'][1]-MIXED(y)); nt = n_.sum(); f_ = P('gas', 100*y)
+        for k, v_ in zip(w, (1e3/nt, gm, cpm, np.sqrt(gm*nt*R*Tc), n_[0, gp.names.index('H2O')]*mm(SP['H2O'][0]), viscosity(gp.names, n_/nt, np.array([Tc]))[0])): w[k] = max(w[k], abs(float(f_[k][0])/v_-1))
+    for k, n_ in zip(w, ('molar mass', 'gamma', 'heat capacity', 'sound speed', 'share of steam', 'viscosity')): check('PRP-V34', f'file, worst {n_} of 13 strengths', w[k], 0, .25 if k[0] == 'v' else .005, 'C')
     check('PRP-V34', 'file, worst c* of 13 strengths against a gas that keeps its composition', np.abs(v['cstar_m_s']/c_-1).max(), 0, .005, 'A')
 
 

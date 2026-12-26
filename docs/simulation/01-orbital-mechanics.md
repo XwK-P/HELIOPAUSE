@@ -11,7 +11,7 @@ The model has been compared with flight. From the published Apollo 11 injection 
 | Topic | Decision | Main number |
 |---|---|---|
 | Truth model | Summed gravity of all major bodies, in every regime. Close orbits in Campaign use an averaged form of the same forces. | Patched conics miss the lunar periapsis by 91 to 362 km |
-| Where the bodies are | JPL's DE440 ephemeris for the Sun, planets and Moon, JPL satellite ephemerides for other moons, all refitted to one compact format | 0.5 m fit error, 139 MB per century |
+| Where the bodies are | JPL's DE440 ephemeris for the Sun, planets and Moon, JPL satellite ephemerides for other moons, all refitted to one compact format | 0.5 m fit error, 140 MB per century, more if the real paths of the moons need shorter segments |
 | Reference frame | The body that dominates sets the origin. Results must not depend on that choice. | Earth-centered and Moon-centered runs agree to 1.4 × 10⁻⁶ m after 4 days |
 | Gravity detail | Uneven gravity (harmonics) to degree 8 for Earth, 50 for the Moon, 20 for Mars; flattening terms for the giant planets; ellipsoids for small bodies | A low lunar orbiter after one revolution: 6.9 km off with a point-mass Moon, 0.34 km with degree 26 |
 | Live integrator | Velocity Verlet at 10 ms, on an offset from a free-falling anchor point | 0.03 m per day in low Earth orbit |
@@ -92,17 +92,19 @@ $$\mathbf X(t)=\sum_{k=0}^{13}\mathbf c_k T_k(\tau),\qquad \tau = 2\,\frac{t-t_0
 
 Here $t_0$ is the segment start, Δ its length in seconds, and $T_k$ the Chebyshev polynomial of degree k. Velocity and acceleration are the first and second analytic derivatives, with factors 2/Δ and 4/Δ². Planet systems and the Sun are stored relative to the Solar System barycenter, moons relative to their planet system's barycenter, and the planet itself as another member of that system. Evaluate with the Clenshaw recurrence, computing τ from the integer tick count so that no precision is lost.
 
-| Body | Segment, days | MB per century | Body | Segment, days | MB per century |
-|---|---|---|---|---|---|
-| Mercury | 12.6 | 1.0 | Io | 0.88 | 13.9 |
-| Venus | 74.9 | 0.2 | Europa | 1.78 | 6.9 |
-| Earth–Moon barycenter | 122 | 0.1 | Ganymede | 3.58 | 3.4 |
-| Mars | 137 | 0.1 | Callisto | 8.34 | 1.5 |
-| Moon | 9.1 | 1.4 | Enceladus | 0.69 | 17.9 |
-| Phobos | 0.16 | 77 | Titan | 5.3 | 2.3 |
-| Deimos | 1.26 | 9.7 | Triton | 2.9 | 4.2 |
+| Measured against DE440 | Segment, days | Largest error, m | MB per century | Sized on a Kepler orbit | Segment, days | MB per century |
+|---|---|---|---|---|---|---|
+| Sun | 50 | 0.28 | 0.25 | Phobos | 0.16 | 77 |
+| Mercury | 12.6 | 0.15 | 1.0 | Deimos | 1.26 | 9.7 |
+| Venus | 37.5 | 0.09 | 0.33 | Io | 0.88 | 13.9 |
+| Earth–Moon barycenter | 30.4 | 0.08 | 0.40 | Europa | 1.78 | 6.9 |
+| Mars system | 68.7 | 0.10 | 0.18 | Ganymede | 3.58 | 3.4 |
+| Jupiter, Saturn systems | 225 | 0.35, 0.03 | 0.05 each | Callisto | 8.34 | 1.5 |
+| Uranus system | 375 | 0.03 | 0.03 | Enceladus | 0.69 | 17.9 |
+| Neptune, Pluto systems | 500 | 0.04 | 0.02 each | Titan | 5.3 | 2.3 |
+| Moon | 9.1 | 0.40 | 1.4 | Triton | 2.9 | 4.2 |
 
-Segment lengths keep the fit within 0.5 m of a Kepler orbit of the same size. Real orbits carry short-period terms, so the fitting job measures the error against the source and halves the segment if it exceeds 0.5 m. Phobos, which takes more than half the storage, and Deimos are streamed in ten-year blocks.
+The left half was measured on every segment from 1951 to 2149 with [measure_ephemeris_segments.py](checks/measure_ephemeris_segments.py), which halves a segment until its worst error is below 0.5 m. A Kepler orbit is too smooth a guide. It would allow the Earth–Moon barycenter 122 days, which misses DE440 by 150 m, because the Moon adds monthly ripples. The moons on the right have only been sized that way, so the fitting job measures them against their own source and halves the segment if the error exceeds 0.5 m. Phobos, which takes more than half the storage, and Deimos are streamed in ten-year blocks.
 
 Pole direction and prime meridian come from the IAU working group's 2015 report [3], read from JPL's constants file pck00011 [25]. That report no longer covers Earth and the Moon, so the file keeps the 2009 values for them, and so do we. For Earth, with $T$ in Julian centuries and $d$ in days from J2000, the pole is at right ascension −0.641° $T$ and declination 90° − 0.557° $T$, and the prime meridian at 190.147° + 360.9856235° $d$. The 13 lunar libration terms are pre-tabulated as Chebyshev series of the three angles. With them the sub-Earth point averages 0.01° from zero longitude with swings of 7.9° and 6.8°, as it should.
 
