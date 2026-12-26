@@ -55,7 +55,7 @@ fn plume_fs(in: Fullscreen) -> @location(0) vec4f {
     let jet_low = vec3f(frame.nozzle.x - reach, frame.impact.y, frame.nozzle.z - reach);
     let jet_high = vec3f(frame.nozzle.x + reach, frame.nozzle.y + 0.4, frame.nozzle.z + reach);
     var jet = box_span(o, d, jet_low, jet_high);
-    var patch_ = box_span(o, d, frame.impact - vec3f(0.55, 1.1, 0.6), frame.impact + vec3f(1.1, 0.65, 0.6));
+    var patch_ = box_span(o, d, frame.impact - vec3f(0.4, 0.75, 0.5), frame.impact + vec3f(0.8, 0.5, 0.5));
     jet.y = min(jet.y, end);
     patch_.y = min(patch_.y, end);
     let a = march(o, d, jet, JET_STEPS, noise.x, 0u);

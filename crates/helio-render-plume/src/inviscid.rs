@@ -9,18 +9,20 @@ use helio_packets::Plume;
 /// Cells from the axis to the edge.
 const CELLS: usize = 56;
 
-/// How the turbulent layer around the core wears it away.
+/// How the turbulent layer around the core weakens the pattern in it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Wear {
-    /// Slope at which the layer eats inward.
+    /// Slope at which the edge that throws the pressure waves back moves inward. It is a fifth of the slope at which
+    /// air reaches into the core, because the inner part of the layer is still faster than sound and passes them on.
     pub entrainment: f64,
     /// Mixing length inside the core, as a share of the distance from the nozzle. It blurs the shocks.
     pub blur: f64,
 }
 
 impl Wear {
-    /// Diamonds get about 6% shorter from each to the next (Harper-Bourne and Fisher 1973).
-    pub const JET: Wear = Wear { entrainment: 0.013, blur: 1.2e-4 };
+    /// Diamonds get about 6% shorter from each to the next (Harper-Bourne and Fisher 1973), and each is dimmer than the
+    /// one before. Tuned to FIR-V9 (four bright spots at 0.48, 1.70, 2.85 and 3.94 m) for PRP-M21.
+    pub const JET: Wear = Wear { entrainment: 0.007, blur: 1.2e-3 };
     pub const NONE: Wear = Wear { entrainment: 0.0, blur: 0.0 };
 }
 
@@ -44,14 +46,13 @@ pub struct Slice {
 
 type Flux = [f64; 4];
 
-/// March from the nozzle to `length`, keeping one slice every `length / slices`.
+/// March from the nozzle to `length`, keeping one slice every `length / slices`. The gas leaves straight and even, as
+/// in the simulation's own flow solution, whatever the angle of the bell's wall. Gas that spread with the wall would
+/// swell the jet at the lip and put every spot 0.2 to 0.3 m too low.
 pub fn march(plume: &Plume, length: f64, slices: usize, wear: Wear) -> Vec<Slice> {
     let gas = plume.gamma;
-    let start = start(plume);
     let mut edge = plume.separation_radius;
-    // The gas still spreads as the bell's wall did, more the farther from the axis.
-    let spread = plume.exit_angle.tan() * start.u;
-    let mut cells: Vec<Gas> = (0..CELLS).map(|j| Gas { v: spread * (j as f64 + 0.5) / CELLS as f64, ..start }).collect();
+    let mut cells = vec![start(plume); CELLS];
     let mut out = vec![Slice { x: 0.0, edge, cells: cells.clone() }];
     let mut x = 0.0;
     while out.len() <= slices {
@@ -59,7 +60,7 @@ pub fn march(plume: &Plume, length: f64, slices: usize, wear: Wear) -> Vec<Slice
         let steepest = cells.iter().map(|c| slopes(c, gas)).fold(0.05, |m: f64, (a, b)| m.max(a.abs()).max(b.abs()));
         let width = edge / CELLS as f64;
         let mixing = wear.blur * x;
-        let step = (0.4 / (steepest / width + 2.0 * mixing / (width * width))).min(next - x);
+        let step = (0.4 / (steepest / width + mixing / (width * width))).min(next - x);
         let rule = Rule { g: gas, ambient: plume.ambient_pressure, entrainment: wear.entrainment, mixing };
         (cells, edge) = advance(&cells, edge, step, &rule);
         x += step;

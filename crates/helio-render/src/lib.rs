@@ -17,7 +17,7 @@ mod view;
 use glam::{Mat4, Vec2, Vec3, Vec4};
 use helio_packets::Plume;
 use helio_render_plume::glow::black_body;
-use helio_seen::Seen;
+use helio_seen::{EngineFx, Seen};
 use helio_shape::{EngineShape, Mesh, StandLayout};
 use wgpu::*;
 
@@ -126,7 +126,7 @@ pub struct Renderer {
     /// The next picture has none before it to go by.
     fresh: bool,
     camera: Option<Camera>,
-    /// Chamber pressure over rated at the end of the last picture's time.
+    /// `jet_strength` at the end of the last picture's time.
     level_before: Option<f32>,
     /// The engine has been at power since its chamber was last empty.
     burned: bool,
@@ -215,7 +215,7 @@ impl Renderer {
         let engine = seen.engines.first().copied().unwrap_or_default();
         // A picture shows the mean of the time it stands for. Light that swings faster would beat against the
         // pictures if it were read at one moment (direction sheet, 4.4).
-        let level = engine.chamber as f32;
+        let level = jet_strength(&engine) as f32;
         f.engine_level = 0.5 * (level + self.level_before.replace(level).unwrap_or(level));
         f.fire_dial = FIRE_DIAL * self.flicker.map_or(1.0, |flicker| flicker.mean(seen.time.seconds(), f64::from(dt))) as f32;
         f.igniter = engine.igniter as f32;
@@ -317,6 +317,12 @@ impl Renderer {
         self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(f));
         self.gpu.queue.write_buffer(&self.mirror_buffer, 0, bytemuck::bytes_of(&mirrored(f)));
     }
+}
+
+/// How hard the jet blows: chamber pressure over rated, or 0 while no gas leaves the nozzle. In a firing the two begin
+/// and end in the same step, because the throat passes gas in proportion to the pressure.
+fn jet_strength(engine: &EngineFx) -> f64 {
+    if engine.plume.mass_flow > 0.0 { engine.chamber } else { 0.0 }
 }
 
 /// Light of the fire and of the lamps together, cd over the three colors.

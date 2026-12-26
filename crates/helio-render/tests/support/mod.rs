@@ -31,7 +31,7 @@ pub fn steam(gpu: &Gpu, quality: SteamQuality) -> Steam {
 }
 
 pub fn seen(chamber: f64, vent: f64, wind: [f64; 2]) -> Seen {
-    let engine = EngineFx { phase: EnginePhase::Mainstage, chamber, plume: Plume::default(), ..Default::default() };
+    let engine = EngineFx { phase: EnginePhase::Mainstage, chamber, plume: rated(), ..Default::default() };
     Seen {
         engines: vec![engine],
         stand: StandFx { deluge_flow: 200.0, tank_vent: vent, ..Default::default() },
@@ -66,6 +66,7 @@ pub fn rated() -> Plume {
         gamma: 1.171,
         gas_constant: 345.0,
         ambient_pressure: 101_325.0,
+        mass_flow: 44.9,
         ..Default::default()
     }
 }
