@@ -75,13 +75,14 @@ Nine Studies belong to Era I: seven open a family and two open a technology that
 | Separation and fairing | A sounding flight that ran to its end, with its speed and mass at burnout in Heritage | Done and measured | The Margin Sheet shows that no single stage of this kind reaches orbit, however thin its tank. | 1 to 2 |
 | Reaction control | A trace from above the air on which the vehicle's attitude no longer answers its fins or vanes | Measured | In the coast the vehicle tumbles, and nothing on the Console stops it. | 2 to 3 |
 | Communications | A flight whose telemetry ended while the vehicle was still flying | Done | The trace on the Line stops at the horizon and the band opens out. The Why trace of anything that happened after it says "not observed". | 3 |
-| Solid motor | A flight with a second stage | Done | Every upper stage so far has cost a liquid engine and its acceptance firing. A small push that can wait is wanted for spin, separation and last stages. | 3 on |
+| Solid motor | A flight with a second stage | Done | Every upper stage so far has cost a liquid engine and its acceptance firing. A push that can wait and needs no plumbing is wanted for last stages, for braking far from Earth and for more lift at the pad. | 3 on |
 | Power | An Article that worked above the air until its battery ran out | Done | The first satellite falls silent in days with everything on it healthy. | 5 to 6 |
 | Probe bus | An Article of the agency completed an orbit | Done | The first satellite is an instrumented last stage. It cannot point, store a reading or be told anything. | 5 to 6 |
 | Capsule and heat shield | A payload tracked into entry from above 100 km, recovered or lost, with its entry trace in Heritage | Measured | Coming down is harder than going up: the trace names the part that burned. | 4 to 7 |
 
 - **The capsule Study accepts a loss.** A nose cone that broke up on the way down, with a trace to show where, satisfies it as well as one fished out of the sea (CAM 1.3, rule 4).
 - **The solid motor is on no required path.** It is third in the game design document's order of things to drop (GDD 11.2). No reference vehicle on the ladder may depend on it, so that dropping it breaks nothing.
+- **The rule is about the family, not about every small motor.** The solid motor family is a motor the player shapes: a stage, a last push, added lift. The small motors with fixed properties that the simulation team lists for escape, retrofire and separation (SIM 02, PRP-M14) are not of that family. Each belongs to the part that fires it and opens with that part: the escape motor with the crew cabin, whose Study covers the abort system, the retro motors with the capsule, and the motors that push two stages apart with the joint. None has a Study of its own. The slice's own vehicle already flies this way: its capsule comes with an abort system as a real part of the Article (GDD 12), and the real flight it is checked against carried an escape tower and fired three small retrorockets (SIM `missions/`).
 - **The order is not fixed.** The prerequisites can be met in several orders. A player who flies a guided rocket over the horizon before staging one opens communications before separation.
 
 ### Technology Studies
@@ -481,7 +482,7 @@ The names below are working titles. Shipped names are the game's own and must pa
 
 - **The six reference Procedures of GDD 11.2 are all here:** the sounding flight, the suborbital flight, ascent to orbit, deorbit with entry and splashdown, the lunar flyby, and the Long Shot's escape with its standing orders.
 - **Three more should ship,** because the ladder hands them over: the acceptance firing, the planetary radar session, and the disposal of a satellite at the end of its life.
-- **No reference vehicle on the ladder uses a solid motor** (CAM 2.3).
+- **No reference vehicle on the ladder uses a motor of the solid motor family** (CAM 2.3). The fixed small motors of a capsule or a joint are not of that family, and the reference capsules carry them.
 - **The escape probe is a design. The Long Shot is a first in the Chronicle.** A player's own probe can be the Long Shot, and the reference probe flown second is an escape probe.
 - **The supplied engine and the slice's booster are different engines.** The simulation team's first firing is a 93 kN engine, and its suborbital reconstruction flies on about 350 kN (SIM `missions/`). In the campaign the suborbital booster's engine is one the player has developed by rung 6, or the reference one.
 
