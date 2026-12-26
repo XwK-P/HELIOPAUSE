@@ -50,7 +50,7 @@ branch = "claude/project-thread-5k1peb"
 since = 2026-12-26
 
 [[running]]
-id = "ground/merge-job"  # in the thread that set up the test rules
+id = "ground/merge-job"  # in the thread that set up the test rules. It follows from that work, so it takes no new place (plan, section 3)
 branch = "claude/project-thread-o32hnr"
 since = 2026-12-26
 
