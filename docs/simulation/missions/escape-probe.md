@@ -8,7 +8,7 @@ A probe built with the hardware of the 1970s can cross the heliopause, the edge 
 | The launch planner shows four numbers for each launch date: crossing year, and the watts, bit rate and Jupiter dose that go with it. | The launch year decides the direction, and the direction changes the trip from 35 years to as much as 87. |
 | A copy of Pioneer 10 fails. A probe of that size needs five to seven of its generators or one Voyager-type unit, slower telemetry steps, and a 64 m or 70 m ground antenna. | Its power falls below what it last ran on after 33 years, and its slowest telemetry rate stops closing at 82 au. The heliopause is at 109 au or more. |
 | Probes fly on the full planetary ephemeris. The approximate planet positions used here serve only the planner. | They put Voyager 1 at Jupiter 26 hours early and 1.0% too close. |
-| Every crossing date is shown with a band of two to three years, and dates in the tail are labeled speculative. | The heliopause moves by about 9 au with the solar cycle, and nobody has measured the tail. |
+| Every crossing date is shown with a band: two to three years in the good windows, about twenty years either way straight down the tail, where dates are labeled speculative. | The heliopause moves by about 9 au with the solar cycle, and nobody has measured the tail. |
 | Payload against launch energy comes from flying the player's own launcher. | The launcher table here is fitted to one flight each and is only a check. |
 
 The numbers come from [check_mission_escape_probe.py](../checks/check_mission_escape_probe.py), which is evidence for the design and not game code. Of 15 comparisons with published values, 3 pass and 2 miss. The other 10 agree, but an input or the tolerance was chosen after a run had shown the result, so they are fits and don't count as passes ([foundations, section 9](../00-foundations.md#9-how-we-know-it-is-right)).
@@ -94,7 +94,7 @@ Cases that need the real implementation, for [document 13](../13-validation-plan
 - **The planner must hand over to the integrator.** Adding Jupiter's pull during the approach lowers Pioneer 10's launch energy from 84.7 to 84.1 and its approach speed from 8.76 to 8.52 km/s. The window tables carry an error of that size.
 - **Pioneer's generators faded faster than the model at the end.** THP-M15's SNAP-19 row keeps the Voyager aging exponent and fits one number, $b$ = 0.0805, to the 65 W point. It then loses power 7% too slowly in 1987 and is at least 2 W high at the last signal. The Pioneer lifetimes below are therefore generous by a year or two.
 - **The radio model has no margin to spare at S band.** With the 70 m antenna's 63.3 dBi and 20 K, 0.3 dB of small losses and 0.1 dB of air at 30° elevation, Pioneer 10's last telemetry closes by 0.2 dB, and the 16 bit/s link ends at 82 au. With 2 dB held back it would end at 65 au.
-- **Direction matters more than any of these.** The heliopause is measured only near the nose, the side facing the incoming interstellar gas. SWX-M14 labels the tail speculative and holds it at about 310 au.
+- **Direction matters more than any of these.** The heliopause is measured only near the nose, the side facing the incoming interstellar gas. SWX-M14 labels the tail speculative and puts it at 310 au straight down the tail, with one standard deviation from 266 to 376 au and two from 237 to 474.
 
 ## 6. The player's probe
 
@@ -219,7 +219,7 @@ Fuel decay alone (plutonium-238, 87.7-year half-life) leaves 76% after 35 years.
 
 ## 8. Open points
 
-- Document 08: SWX-M14 gives no uncertainty for the tail. Crossing dates from 2027 to 2068 rest on its 310 au. Pioneer 10's measured dose at Jupiter has not been compared with SWX-M10's 48 and 285 krad.
+- Document 08: crossing dates from 2027 to 2068 rest on a tail of 310 au, which nobody has measured. Pioneer 10's measured dose at Jupiter has not been compared with SWX-M10's 48 and 285 krad.
 - Document 05: GNC-M16 has no floor below which a receiver loses the carrier, so it lets a 26 m antenna take 1 bit/s from 120 au. Each radio also needs its ladder of rates stated.
 - Document 06: the lowest bus power at which each class still runs its transmitter (60 W and 200 W here are assumptions), and a second late data point for the SNAP-19 row.
 - Document 01: ORB-V30 should confirm ESC-V5 and ESC-T1 with JPL Horizons vectors.

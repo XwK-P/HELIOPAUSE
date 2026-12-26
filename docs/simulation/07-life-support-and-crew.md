@@ -229,11 +229,11 @@ At 98% the water in ordinary food covers the losses and even the oxygen supply, 
 | Lithium hydroxide with packaging | 6.58 | none |
 | Air make-up, leak and airlocks | 0.37 | 0.37 |
 | Equipment | | 2.50 |
-| Spares, 10% of equipment mass a year | | 0.62 |
+| Spares, 8.4% of equipment mass a year | | 0.52 |
 | Reserves, 300 kg each of water and oxygen | | 0.60 |
-| **Total** | **34.1** | **12.7** |
+| **Total** | **34.1** | **12.6** |
 
-Equipment and spares masses are Tuned. The 300 kg water reserve lasts 20 days at normal use, 16 if it is also feeding electrolysis and 30 at a 2.5 kg ration, so spares and repair time decide the mission; document 10 sets the failure rates and component lives.
+Equipment mass is Tuned. Spares follow the yearly figures per class in [FLR-M6](10-failures-and-reliability.md) for an assumed mix (Tuned): 40% electrolysis and water-processing units at 12%, 20% fans and small pumps at 10%, and 40% valve sets and the rest at 4%. The 300 kg water reserve lasts 20 days at normal use, 16 if it is also feeding electrolysis and 30 at a 2.5 kg ration, so spares and repair time decide the mission; document 10 sets the failure rates and component lives.
 
 ### CRW-M9 Fire
 
@@ -493,7 +493,7 @@ Run [`checks/check_07_crew.py`](checks/check_07_crew.py). It takes about 5 secon
 
 **The Mir miss.** On 25 June 1997 a Progress cargo ship struck the Spektr module. The crew closed its hatch about 11 minutes later, and pressure settled near 690 mmHg from 760 in a station of about 380 m³ [7]. Fitting the hole to that drop gives an effective area of 2.8 cm², and the model then predicts 36.8 minutes from impact to 550 mmHg against a published estimate of about 28. The source does not say whether that was counted from impact or from hatch closure; from hatch closure the model gives 25.8 minutes. We do not take the convenient reading, so it stays a miss until the original pressure record is found.
 
-**Two cases rest on an assumption.** CRW-V4a assumes 8 h of sleep per crew member per day in the powered-down lunar module; with the crew awake throughout the figure is 0.231 lb/h, 10% high, and the case would be a miss. CRW-V7c uses the entry pulse as the flight report describes it: sinusoidal, 0.05 g at 7 min 48 s, 11.0 g at 8 min 20 s, back to about 1 g at 8 min 40 s [8]. Its worst point is 10.1 g held for 13.5 s, a ratio of 0.76 against the non-deconditioned limit but 1.07 against the deconditioned one, so the entry a fresh pilot tolerates is over the limit for a crew returning from months in weightlessness.
+**Two cases rest on an assumption.** CRW-V4a assumes 8 h of sleep per crew member per day in the powered-down lunar module; with the crew awake throughout the figure is 0.231 lb/h, 10% high, and the case would be a miss. CRW-V7c uses the entry pulse as the flight report describes it: sinusoidal, 0.05 g at 7 min 48 s, 11.0 g at 8 min 20 s, back to about 1 g at 8 min 40 s [8]. Its worst point is 10.1 g held for 13.5 s, a ratio of 0.76 (0.64 for the [reconstructed flight](missions/suborbital-mercury-redstone-3.md), 10.4 g held for 3.7 s) against the non-deconditioned limit but 1.07 against the deconditioned one, so the entry a fresh pilot tolerates is over the limit for a crew returning from months in weightlessness.
 
 **Targets** (need the real implementation or a source not yet read): CRW-V12 Apollo 11 cabin pressure, suit stores used and time outside, with the Apollo spacewalk metabolic rates [18]; CRW-V13 ISS consumables per person-day over a year; CRW-V14 Skylab oxygen, water and body-mass changes; CRW-V15 fatigue against 17 to 19 h awake, reported as comparable to 0.05% blood alcohol [16] (the model gives 77%, not counted as a pass); CRW-V16 ISS headache reports against cabin CO₂ [14]; CRW-V17 the Twins Study over 340 days [17]; CRW-V18 Apollo 13 cabin cooling, which needs the cabin temperature history; CRW-V19 Soyuz 11; CRW-V20 Brinkley response against the published limit tables [11].
 
@@ -510,8 +510,7 @@ Run [`checks/check_07_crew.py`](checks/check_07_crew.py). It takes about 5 secon
 ## 10. Questions for other teams
 
 - **CRW-Q1 (09):** we need the mass of dust carried in per airlock cycle on the Moon and Mars, which the ownership table puts with you. Until it arrives, filter and seal loading is not modeled.
-- **CRW-Q2 (10):** the spares mass in CRW-M8 is 10% of equipment mass a year, which is ours and Tuned. If your component class lives imply a different figure for life-support machines, we will use yours.
-- **CRW-Q3 (03, 09):** the Brinkley model needs seat acceleration at the 1 ms contact step along all three seat axes. Confirm that LOAD carries it for every seat, not only for the vehicle reference point.
+- **CRW-Q2 (03, 09):** the Brinkley model needs seat acceleration at the 1 ms contact step along all three seat axes. Confirm that LOAD carries it for every seat, not only for the vehicle reference point.
 
 ## 11. Sources
 

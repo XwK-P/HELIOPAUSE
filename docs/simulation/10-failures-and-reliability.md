@@ -245,7 +245,7 @@ Reading a crack or a wear state returns the true value with a 20% log-normal err
 | 1 electrolysis unit, 2.5 y | 1.0 | 2 | 4 | 6 |
 | 10 power converters, 150 y | 0.2 | 1 | 2 | 2 |
 
-The planning screen shows spares against the number of failures they cover. For mass budgets, a repair replaces 0.3 of the unit's mass (Tuned), so spares cost 0.3 of the unit mass divided by its mean life each year: 12% for electrolysis and water-processing units, 10% for fans and small pumps, 4% for valve sets and 2% for coolant pumps. These per-class figures replace a flat allowance in documents 07 and 11.
+The planning screen shows spares against the number of failures they cover. For mass budgets, a repair replaces 0.3 of the unit's mass (Tuned), so spares cost 0.3 of the unit mass divided by its mean life each year: 12% for electrolysis and water-processing units, 10% for fans and small pumps, 4% for valve sets and 2% for coolant pumps. Documents 07 and 11 use these figures.
 
 ### FLR-M7 Redundancy that is really independent
 
@@ -547,7 +547,7 @@ This is the starting set. The cause column names the quantity and its limit, wit
 | F51 | Cabin fire | Spark or heat with fuel and oxygen [07] | Smoke, CO | Burns, pressure, toxic air | Cut airflow and power, extinguish, vent |
 | F52 | Suit leak or water in helmet | Use, puncture [07] | Oxygen use, wet neck | Minutes to return | Buddy hose, end the walk |
 | F53 | Crew slip | Error count over limit (FLR-M12) [07] | An unexpected switch state | Wrong action | Checklist, second person, undo |
-| F54 | Computer upset | Particle events [08] | Reset or wrong value | Safe mode | Restart, error-correcting memory |
+| F54 | Computer upset | Upsets that error correction didn't catch: the consequential rate of SWX-M13 [08] | Reset or wrong value | Safe mode | Restart, error-correcting memory |
 | F55 | Latch-up | Particle events [08] | Current jump | Part destroyed after 0.1 s | Automatic power cycle |
 | F56 | Electronics reach dose limit | Dose over unit limit [08] | Leakage, slow parts | Box fails | Spare, more shielding |
 | F57 | Static discharge | Surface voltage over 500 V [08] | Glitches near midnight in high orbit | Upset, damaged cells | Grounding, plasma source |
@@ -653,8 +653,7 @@ Seven people died aboard Challenger: Francis Scobee, Michael Smith, Judith Resni
 ## 10. Questions for other teams
 
 - **FLR-Q1 (06).** Can heat from a failure to its neighbors use the same view shares as your thermal network?
-- **FLR-Q2 (07, 11).** Please take spares mass from the per-class figures in FLR-M6 in place of a flat 10% or 5% of equipment mass a year.
-- **FLR-Q3 (game design).** The fitted model loses 45% of first flights of an all-new rocket. The rate is never displayed. Is it right for the campaign, given an uncrewed prototype and a restart that costs only labor time?
+- **FLR-Q2 (game design).** The fitted model loses 45% of first flights of an all-new rocket. The rate is never displayed. Is it right for the campaign, given an uncrewed prototype and a restart that costs only labor time?
 
 ## 11. Sources
 

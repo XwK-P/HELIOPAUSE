@@ -802,7 +802,9 @@ for k_, v in open_.items():
     info(f"open loop, {k_}: t", v / 1e3)
 info("open loop total, t", sum(open_.values()) / 1e3)
 HW, RESERVE = 2500.0, 600.0
-spares = 0.10 * HW * days / 365.25
+# FLR-M6 per-class spares per year on an assumed mix (Tuned): 40% electrolysis and water
+# processing at 12%, 20% fans and small pumps at 10%, 40% valve sets and the rest at 4%
+spares = (0.40 * 0.12 + 0.20 * 0.10 + 0.40 * 0.04) * HW * days / 365.25
 closed = {"water make-up": max(0.0, net_water(.98, 1)) * cd,
           "food as supplied": FOOD_PACK * cd, "equipment": HW, "spares": spares,
           "air make-up": leak_air, "reserves of water and oxygen": RESERVE}
