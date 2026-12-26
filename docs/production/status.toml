@@ -47,6 +47,7 @@ waits_until = "Puyang answers its open choices"
 
 [[running]]
 id = "ground/probe-tests"
+branch = "claude/project-thread-0tirme"
 since = 2026-12-26
 
 [[loan]]
