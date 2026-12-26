@@ -115,10 +115,28 @@ Only for the venues `software graphics` and `graphics card` may a test say that 
 ```
 cargo xtask conform                 run every test here and judge what it reported
 cargo xtask conform ORB-V1a TST-12  only these
+cargo xtask conform --slow          only the packages of tests that say they are slow
 cargo xtask conform --settle        also set targets that pass now to passing
 ```
 
-Until the merge job runs, a change that only settles states goes in by itself, and the technical director merges it.
+`cargo xtask verify` runs them too, all but the slow ones. A package of tests that takes minutes says so in its `Cargo.toml`, the whole package or nothing:
+
+```toml
+[package.metadata.conformance]
+slow = true
+```
+
+`verify` names it, and its rows count as `not here`. The merge job runs the slow ones on a machine of their own, for every change that isn't only documents. Making a package slow that wasn't loosens a check for whoever reads only `verify`.
+
+Without `--settle` it also writes `out/conformance/results.json`: a list with one entry for each row it judged, and with `--slow` only for the rows of the slow packages, such as
+
+```json
+{ "id": "ORB-V1a", "quantity": "position error in a low orbit after 1 day", "verdict": "first pass", "values": [0.0002] }
+```
+
+The verdict is `holds`, `first pass` for a target or a miss that is now within its limit, `not yet` for one that isn't, `not here` for a row that this machine can't measure or `verify` left out, or `broken`. `values` holds what the test reported, with `null` for what isn't a number. An entry may hold more than that.
+
+`cargo xtask settle <file> ...` takes such files of several machines and sets a row to `passing` if one says `first pass` and none says `not yet` or `broken`. It leaves the row of a design script alone, because no test confirms it. It sets nothing and fails if a file can't be read, or if a row that is `passing` or a `miss` is `not here` in every file that has it, for then nothing measures it any more. Only a row for a graphics card may be, until there is a machine with one. That is how the merge job does it. A change that only settles states goes in by itself, and the technical director merges it.
 
 ## Changing a check
 

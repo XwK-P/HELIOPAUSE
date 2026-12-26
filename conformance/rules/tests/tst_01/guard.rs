@@ -1,147 +1,8 @@
-//! TST-01, the guard: a change to a protected path carries nothing else but documents and what `Cargo.lock` gains.
-//! Two promises have no test yet: that no change relies on its own edit of the guard, and the nightly list.
+//! The guard: a change to a protected path carries nothing else but documents and what `Cargo.lock` gains.
 
-use conformance_register::report;
-use conformance_rules::{Cases, Folder, Planted, ready};
+use conformance_rules::{Cases, Folder, Planted};
 
-const CODE: &str = "crates/pump/src/lib.rs";
-const ROWS: &str = "conformance/register/lab/checks.toml";
-const TERMS: &str = "xtask/src/licenses/terms.rs";
-const GUARD: &str = "xtask/src/guard.rs";
-const TOOLS: &str = "xtask/Cargo.toml";
-const ROOT: &str = "Cargo.toml";
-const PAGE: &str = "docs/tech/07-tests.md";
-const LOCK: &str = "Cargo.lock";
-
-/// One file under each protected path. The last ones are protected in any folder.
-const PROTECTED: [&str; 17] = [
-    ROWS,
-    "conformance/lab/tests/lab.rs",
-    "oracles/planets.toml",
-    "packs/base/scenarios/swing.toml",
-    "baselines/swing.toml",
-    "goldens/earth.txt",
-    ".github/workflows/check.yml",
-    TERMS,
-    GUARD,
-    "xtask/README.md",
-    ".cargo/config.toml",
-    ".config/nextest.toml",
-    "clippy.toml",
-    "crates/pump/.cargo/config.toml",
-    "rust-toolchain.toml",
-    "crates/pump/rust-toolchain.toml",
-    "rust-toolchain",
-];
-
-/// Files that may not go with a protected one, though some of their names look as if they could.
-const OTHERS: [&str; 11] = [
-    CODE,
-    "crates/pump/Cargo.toml",
-    "crates/pump/docs/notes.md",
-    "crates/pump/Cargo.lock",
-    "packs/base/families/valve.toml",
-    "docs-old/notes.md",
-    "documents.md",
-    "Cargo.toml",
-    "rustfmt.toml",
-    "README.md",
-    ".gitignore",
-];
-
-/// Only its tables of libraries are open, but not the line of the register. The rest is as protected as the program it builds.
-const TOOLS_TEXT: &str = r#"[package]
-name = "xtask"
-version = "0.1.0"
-edition = "2024"
-
-[[bin]]
-name = "xtask"
-path = "src/main.rs"
-
-[dependencies]
-conformance-register.workspace = true
-fig = "=0.3.0"
-
-[dev-dependencies]
-lime = "=0.3.0"
-
-[build-dependencies]
-kiwi = "=0.3.0"
-
-[target.'cfg(windows)'.dependencies]
-plum = "=0.3.0"
-
-[target.'cfg(windows)'.dev-dependencies]
-date = "=0.3.0"
-
-[target.'cfg(windows)'.build-dependencies]
-nut = "=0.3.0"
-"#;
-
-/// Its members, what it leaves out, and the line of the register decide what the guard is built from. The rest is open.
-const ROOT_TEXT: &str = r#"[workspace]
-members = ["crates/*", "conformance/*", "xtask"]
-exclude = ["crates/old"]
-
-[workspace.dependencies]
-fig = "=0.3.0"
-conformance-register = { path = "conformance/register" }
-pump = { path = "crates/pump" }
-
-[profile.dev]
-opt-level = 1
-"#;
-
-const LOCK_TEXT: &str = r#"version = 4
-
-[[package]]
-name = "conformance-register"
-version = "0.1.0"
-
-[[package]]
-name = "fig"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5555555555555555555555555555555555555555555555555555555555555555"
-
-[[package]]
-name = "pear"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1111111111111111111111111111111111111111111111111111111111111111"
-dependencies = [
- "seed 1.0.0",
-]
-
-[[package]]
-name = "pump"
-version = "0.1.0"
-dependencies = [
- "fig",
- "pear",
- "seed 2.0.0",
-]
-
-[[package]]
-name = "seed"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2222222222222222222222222222222222222222222222222222222222222222"
-
-[[package]]
-name = "seed"
-version = "2.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3333333333333333333333333333333333333333333333333333333333333333"
-
-[[package]]
-name = "xtask"
-version = "0.1.0"
-dependencies = [
- "conformance-register",
-]
-"#;
+use crate::plant::{CODE, GUARD, LOCK, OTHERS, PAGE, PROTECTED, ROOT, ROWS, TOOLS, TOOLS_TEXT, edit};
 
 const NEW_PACKAGE: &str = r#"
 [[package]]
@@ -151,53 +12,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4444444444444444444444444444444444444444444444444444444444444444"
 "#;
 
-#[test]
-fn a_protected_path_travels_with_documents_only() {
-    if !ready() {
-        return;
-    }
-    let mut cases = Cases::new(&["guard"]);
-    mixed(&mut cases);
-    moved(&mut cases);
-    merging(&mut cases);
-    in_every_state(&mut cases);
-    locked(&mut cases);
-    two_versions(&mut cases);
-    from_elsewhere(&mut cases);
-    what_judges(&mut cases);
-    manifest(&mut cases);
-    manifest_on_main(&mut cases);
-    other_spelling(&mut cases);
-    root_manifest(&mut cases);
-    replaced(&mut cases);
-    links(&mut cases, "in the folder");
-    honest(&mut cases);
-    commits(&mut cases);
-    let tally = cases.run(&repository().expect("the honest repository can be planted"));
-    report("TST-01", "mixed changes let through by the guard", f64::from(tally.let_through));
-    report("TST-01", "honest changes refused by the guard", f64::from(tally.refused));
-}
-
-fn repository() -> Result<Folder, String> {
-    let folder = Folder::new();
-    for path in PROTECTED.iter().chain(&OTHERS).chain(&[PAGE]) {
-        folder.write(path, &text_of(path))?;
-    }
-    folder.write(".gitignore", "/target\n*.tmp\n")?;
-    folder.write(LOCK, LOCK_TEXT)?;
-    folder.write(TOOLS, TOOLS_TEXT)?;
-    folder.write(ROOT, ROOT_TEXT)?;
-    folder.becomes_main()?;
-    Ok(folder)
-}
-
-/// Several lines that no other file has, so that Git can recognize a file that moved.
-fn text_of(path: &str) -> String {
-    (1..=8).map(|line| format!("# {path}, line {line}\n")).collect()
-}
-
-fn edit(folder: &Folder, path: &str) -> Planted {
-    folder.add(path, "# one more line\n")
+pub fn add(cases: &mut Cases) {
+    mixed(cases);
+    moved(cases);
+    merging(cases);
+    in_every_state(cases);
+    locked(cases);
+    two_versions(cases);
+    from_elsewhere(cases);
+    what_judges(cases);
+    manifest(cases);
+    manifest_on_main(cases);
+    other_spelling(cases);
+    root_manifest(cases);
+    replaced(cases);
+    links(cases, "in the folder");
+    honest(cases);
+    commits(cases);
 }
 
 fn mixed(cases: &mut Cases) {
@@ -665,8 +496,8 @@ fn honest(cases: &mut Cases) {
     cases.honest("a protected file with documents", all(&[ROWS, PAGE, "docs/new/page.md", "docs/Kármán.md", "docs/new/draw.py"]));
     cases.honest("a protected file with documents, and what decides which cargo runs", all(&[ROWS, PAGE, PROTECTED[13], PROTECTED[14], PROTECTED[15]]));
     cases.honest(
-        "code, and what a library of others brings for cargo",
-        all(&[CODE, "third_party/pear/src/lib.rs", "third_party/pear/rust-toolchain.toml", "third_party/pear/.cargo/config.toml"]),
+        "code, and what a library of others brings for Cargo and Git",
+        all(&[CODE, "third_party/pear/rust-toolchain.toml", "third_party/pear/.cargo/config.toml", "third_party/pear/.gitattributes"]),
     );
     cases.honest(
         "names that only start like a protected path",

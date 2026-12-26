@@ -1,0 +1,253 @@
+# Moves main to a change that GitHub's machines have tested: docs/tech/07, section 7. A thread starts it on main with
+#   gh api -X POST repos/XwK-P/HELIOPAUSE/actions/workflows/merge.yml/dispatches -f ref=main \
+#     -f 'inputs[change]=41' -f 'inputs[commit]=<the full id of the commit that was reviewed>'
+# and, for a protected path, -f 'inputs[technical-director]=<where the technical director agreed, as a link>'.
+# Started on another branch it moves that one, which is how it is tried out.
+name: Merge
+run-name: "Merge #${{ inputs.change }}"
+on:
+  workflow_dispatch:
+    inputs:
+      change:
+        description: The number of the pull request
+        required: true
+      commit:
+        description: The full id of the commit that was reviewed
+        required: true
+      technical-director:
+        description: For a protected path, where the technical director agreed, as a link. It goes into the history
+        default: ""
+
+# One change at a time. The others wait in line.
+concurrency:
+  group: merge-${{ github.ref_name }}
+  queue: max
+permissions: {}
+cache-mode: none
+defaults:
+  run:
+    shell: bash
+env:
+  CARGO_TERM_COLOR: never
+  ONTO: ${{ github.ref_name }}
+  CHANGE: ${{ inputs.change }}
+  HEAD: ${{ inputs.commit }}
+  RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  # Runs only code of main. The change is data here.
+  make:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      main: ${{ steps.make.outputs.main }}
+      commit: ${{ steps.make.outputs.commit }}
+      checks: ${{ steps.make.outputs.checks }}
+      by-hand: ${{ steps.make.outputs.by-hand }}
+      why: ${{ steps.make.outputs.why }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }} # as it is now, not as it was when the run was asked for
+          fetch-depth: 0
+          persist-credentials: false
+      - id: make
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AGREED: ${{ inputs.technical-director }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          refuse() { echo "why=$(head -n 1 <<< "$1" | cut -c 1-130)" >> "$GITHUB_OUTPUT"; echo "$1"; exit 1; }
+          [[ $CHANGE =~ ^[0-9]+$ && $HEAD =~ ^[0-9a-f]{40}$ ]] || refuse "Name the number of a pull request and the full id of its commit"
+          git diff --quiet "$GITHUB_SHA" HEAD -- .github || refuse "The merge job itself changed while this waited. Ask again"
+          rules=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/$ONTO" --jq '[.[] | select(.type == "required_status_checks")] | length')
+          [[ $rules != 0 ]] || refuse "No rule guards $ONTO. The technical director has to switch it on again"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" > pull.json
+          now=$(jq -r '[.state, .base.ref, .head.sha] | join(" ")' pull.json)
+          [[ $now == "open $ONTO $HEAD" ]] || refuse "Asked for an open pull request to $ONTO at $HEAD, and it is: $now"
+          {
+            jq -r '"\(.title) (#\(.number))\n"' pull.json
+            echo "Reviewed: $HEAD"
+            echo "Tested with main at: $(git rev-parse HEAD)"
+            [[ -z $AGREED ]] || echo "The technical director agreed: $(head -n 1 <<< "$AGREED")"
+            echo "Run: $RUN"
+          } | tee message.txt
+          git update-ref refs/remotes/origin/main HEAD
+          git fetch --no-tags origin "$HEAD"
+          cargo xtask candidate "$HEAD" message.txt ${AGREED:+--technical-director} 2> problems.txt | tee -a "$GITHUB_OUTPUT" || refuse "$(cat problems.txt)"
+          commit=$(sed -n 's/^commit=//p' "$GITHUB_OUTPUT")
+          sed 's/$/  /' message.txt "$GITHUB_OUTPUT" >> "$GITHUB_STEP_SUMMARY"
+          git update-ref refs/heads/candidate "$commit"
+          git bundle create candidate.bundle candidate ^HEAD
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate
+          path: candidate.bundle
+          retention-days: 3
+
+  # May run a stranger's code, so it can only read. A machine more is a job more, which `move` waits for.
+  linux:
+    needs: make
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      MACHINE: linux
+      MAIN: ${{ needs.make.outputs.main }}
+      COMMIT: ${{ needs.make.outputs.commit }}
+      CHECKS: ${{ needs.make.outputs.checks }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.make.outputs.main }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: candidate
+      - run: .github/test.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-linux
+          path: ${{ runner.temp }}/results
+          retention-days: 14
+
+  arm:
+    needs: make
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      MACHINE: arm
+      MAIN: ${{ needs.make.outputs.main }}
+      COMMIT: ${{ needs.make.outputs.commit }}
+      CHECKS: ${{ needs.make.outputs.checks }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.make.outputs.main }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: candidate
+      - run: .github/test.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-arm
+          path: ${{ runner.temp }}/results
+          retention-days: 14
+
+  # The tests that `verify` leaves out, because they take minutes.
+  slow:
+    needs: make
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      MACHINE: linux
+      PART: slow
+      MAIN: ${{ needs.make.outputs.main }}
+      COMMIT: ${{ needs.make.outputs.commit }}
+      CHECKS: ${{ needs.make.outputs.checks }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.make.outputs.main }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: candidate
+      - run: .github/test.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-slow
+          path: ${{ runner.temp }}/results
+          retention-days: 14
+
+  # The only job that may write. It runs only code of main, and takes what the machines hand back as data.
+  move:
+    needs: [make, linux, arm, slow]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.make.outputs.main || github.ref_name }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.make.result == 'success'
+        with:
+          path: handed
+      - name: Say what is wrong, if something is
+        env:
+          MADE: ${{ needs.make.result }}
+          WHY: ${{ needs.make.outputs.why }}
+          TESTED: ${{ needs.linux.result }} ${{ needs.arm.result }} ${{ needs.slow.result }}
+        run: |
+          say() { .github/say.sh "$HEAD" "$1" "$2"; exit 1; }
+          [[ $MADE == success || -z $WHY ]] || say failure "$WHY"
+          [[ $MADE == success ]] || say error "Could not be judged. Ask again"
+          [[ $TESTED != "success success success" ]] || exit 0
+          failed=$(grep -h "^FAIL  " handed/results-*/verify.txt | head -n 1 | sed "s/^FAIL  /Failed: /; s/, [0-9.]* s\$//" || true)
+          [[ -z $failed ]] || say failure "$failed"
+          say error "A machine gave no answer. If the run doesn't blame the change, ask again"
+      - name: Set the targets that passed
+        env:
+          MAIN: ${{ needs.make.outputs.main }}
+          COMMIT: ${{ needs.make.outputs.commit }}
+        run: |
+          git update-ref refs/remotes/origin/main "$MAIN"
+          git fetch handed/candidate/candidate.bundle candidate
+          git worktree add --detach "$RUNNER_TEMP/next" "$COMMIT"
+          shopt -s nullglob
+          results=("$PWD"/handed/results-*/results.json)
+          if [[ ${#results[@]} != 0 ]] && ! cargo xtask --in "$RUNNER_TEMP/next" settle "${results[@]}" 2> problems.txt; then
+            .github/say.sh "$HEAD" failure "$(cat problems.txt)"
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/next"
+          git diff --quiet || git commit --all --quiet --message "Set to passing what passed for the first time with #$CHANGE"
+          git diff --stat "$COMMIT" HEAD
+      - name: Move
+        env:
+          MAIN: ${{ needs.make.outputs.main }}
+          BY_HAND: ${{ needs.make.outputs.by-hand }}
+        run: |
+          if [[ $BY_HAND == true ]]; then
+            .github/say.sh "$HEAD" success "Tested with ${MAIN:0:7}. The technical director merges it by hand"
+            exit
+          fi
+          next=$(git -C "$RUNNER_TEMP/next" rev-parse HEAD)
+          git push origin "$next:refs/heads/merge-job/$GITHUB_RUN_ID"
+          .github/say.sh "$next" success "Tested on GitHub's machines"
+          moved=true
+          git push origin "$next:refs/heads/$ONTO" || moved=false
+          git push origin --delete "merge-job/$GITHUB_RUN_ID"
+          if [[ $moved == false ]]; then
+            .github/say.sh "$HEAD" error "$ONTO moved meanwhile, or refused it. Ask again"
+            exit 1
+          fi
