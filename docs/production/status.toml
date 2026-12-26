@@ -12,6 +12,7 @@ slots = 3
 done = [
   "ground/workspace",  # pull request 6, 2026-12-26
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
+  "ask/mac",  # 2026-12-26: "Mac mini should be connected." It answers under Remote Control
   "ask/merging",  # 2026-12-26: "The GitHub repo is all yours. Merge any PR if look good to you."
 ]
 
@@ -47,3 +48,8 @@ since = 2026-12-26
 id = "ground/campaign"
 branch = "(not pushed yet)"
 since = 2026-12-25
+
+[[running]]
+id = "ground/open-source"
+branch = "(not pushed yet)"
+since = 2026-12-26
