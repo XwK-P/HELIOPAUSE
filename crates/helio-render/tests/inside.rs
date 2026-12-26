@@ -82,11 +82,11 @@ fn the_jet_goes_out_when_its_gas_stops() {
     let Some(gpu) = gpu() else { return };
     let (mut r, camera) = card(&gpu);
     let mut seen = burning();
-    // Twice each, because light is the mean of two moments.
-    (0..2).for_each(|_| picture(&gpu, &mut r, &camera, &seen, FRAME));
+    // Twice each, because light is the mean of two moments. No time passes, so there is no steam that remembers light.
+    (0..2).for_each(|_| picture(&gpu, &mut r, &camera, &seen, 0.0));
     assert!(shown(&gpu, &r) > 0.0, "no light from a fire");
     seen.engines[0].plume.mass_flow = 0.0;
-    (0..2).for_each(|_| picture(&gpu, &mut r, &camera, &seen, FRAME));
+    (0..2).for_each(|_| picture(&gpu, &mut r, &camera, &seen, 0.0));
     assert_eq!(shown(&gpu, &r), 0.0, "light without gas");
 }
 
