@@ -93,8 +93,8 @@ impl Script {
             igniter: smooth(self.igniter, self.igniter + 0.05, t) * (1.0 - smooth(0.6, 0.8, t - self.first_flame)),
             chill_flow: 1.2 * smooth(2.0, 3.0, t) * (1.0 - smooth(self.igniter - 0.9, self.igniter - 0.6, t)),
             lazy_flow: 1.6 * start + 2.2 * dribble,
-            wall_temperature: [300.0 + 400.0 * chamber, 300.0 + 500.0 * chamber],
             plume,
+            ..EngineFx::default()
         }
     }
 

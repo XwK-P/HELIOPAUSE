@@ -18,64 +18,42 @@ struct Shape {
     ring_hz: f32,
 }
 
-fn shape(kind: EventKind, strength: f32, chance: &mut Noise) -> Shape {
-    let s = strength;
+fn shape(kind: EventKind, s: f32, chance: &mut Noise) -> Shape {
     match kind {
-        EventKind::Valve => Shape {
-            push: 1.5 * s,
-            push_seconds: 0.0008,
-            burst: 5.0 * s,
-            burst_seconds: 0.006,
-            burst_hz: 1_900.0,
+        EventKind::Valve | EventKind::Tick => metal(kind, s, chance),
+        EventKind::IgniterPop => blast((22.0 * s, 0.0006), (14.0 * s, 0.022, 2_400.0)),
+        EventKind::LightUp => {
+            let bang = s * s;
+            let push = (500.0 + 6_000.0 * bang, 0.016 - 0.009 * s);
+            blast(push, (260.0 + 1_800.0 * bang, 0.09, 160.0 + 260.0 * s))
+        }
+        EventKind::Pop => {
+            let push = (700.0 * s, chance.between(0.0015, 0.004));
+            blast(push, (330.0 * s, chance.between(0.012, 0.04), chance.between(500.0, 1_300.0)))
+        }
+        EventKind::Chuff => blast((70.0 * s, 0.016), (300.0 * s, 0.16, 330.0)),
+    }
+}
+
+fn blast((push, push_seconds): (f32, f32), (burst, burst_seconds, burst_hz): (f32, f32, f32)) -> Shape {
+    Shape { push, push_seconds, burst, burst_seconds, burst_hz, ..Shape::default() }
+}
+
+fn metal(kind: EventKind, s: f32, chance: &mut Noise) -> Shape {
+    if kind == EventKind::Valve {
+        Shape {
             ring: 2.5 * s,
             ring_seconds: 0.016,
             ring_hz: chance.between(560.0, 900.0),
-        },
-        EventKind::IgniterPop => Shape {
-            push: 22.0 * s,
-            push_seconds: 0.0006,
-            burst: 14.0 * s,
-            burst_seconds: 0.022,
-            burst_hz: 2_400.0,
-            ..Shape::default()
-        },
-        EventKind::LightUp => {
-            let bang = s * s;
-            Shape {
-                push: 500.0 + 6_000.0 * bang,
-                push_seconds: 0.016 - 0.009 * s,
-                burst: 260.0 + 1_800.0 * bang,
-                burst_seconds: 0.09,
-                burst_hz: 160.0 + 260.0 * s,
-                ..Shape::default()
-            }
+            ..blast((1.5 * s, 0.0008), (5.0 * s, 0.006, 1_900.0))
         }
-        EventKind::Pop => Shape {
-            push: 700.0 * s,
-            push_seconds: chance.between(0.0015, 0.004),
-            burst: 330.0 * s,
-            burst_seconds: chance.between(0.012, 0.04),
-            burst_hz: chance.between(500.0, 1_300.0),
-            ..Shape::default()
-        },
-        EventKind::Chuff => Shape {
-            push: 70.0 * s,
-            push_seconds: 0.016,
-            burst: 300.0 * s,
-            burst_seconds: 0.16,
-            burst_hz: 330.0,
-            ..Shape::default()
-        },
-        EventKind::Tick => Shape {
-            push: 0.05 * s,
-            push_seconds: 0.0002,
-            burst: 0.05 * s,
-            burst_seconds: 0.002,
-            burst_hz: 6_000.0,
+    } else {
+        Shape {
             ring: 0.25 * s,
             ring_seconds: chance.between(0.004, 0.014),
             ring_hz: chance.between(1_900.0, 5_200.0),
-        },
+            ..blast((0.05 * s, 0.0002), (0.05 * s, 0.002, 6_000.0))
+        }
     }
 }
 

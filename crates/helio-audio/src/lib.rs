@@ -5,9 +5,9 @@
 //! [`Synth::render`], which never allocates, locks or panics.
 //!
 //! Levels are real pressures in pascals until the last step, where an ear that adapts turns them
-//! into samples. Sound arrives late: every source is
-//! described when it is emitted, and heard from that description `distance / speed of sound` later.
-//! An air pressure of zero is a vacuum, and silent.
+//! into samples. Sound arrives late: every source is described when it is emitted, and heard from
+//! that description `distance / speed of sound` later. An air pressure of zero is a vacuum, and
+//! silent.
 
 mod acoustics;
 mod bunker;
