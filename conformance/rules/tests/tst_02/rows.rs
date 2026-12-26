@@ -132,6 +132,10 @@ fn decimals(cases: &mut Cases) {
         agree(f, "LAB-06")
     });
     cases.honest("a miss whose error has more decimals than before", more);
+    cases.honest("a miss that shrank, and whose error has fewer decimals", move |f| {
+        fewer(f)?;
+        edit_row(f, ROWS, STOVE, "error", "error = 11")
+    });
 }
 
 fn agreed_wrongly(cases: &mut Cases) {

@@ -75,6 +75,7 @@ fn in_last_brackets(cases: &mut Cases) {
         ("a larger limit in a cell that is bold", "**0.6 K (5)**", "**0.6 K (8)**"),
         ("a larger limit before a link", "0.6 K (5), [book](https://example.org/page3.html)", "0.6 K (8), [book](https://example.org/page3.html)"),
         ("a larger limit in brackets that hold brackets", "0.6 K (5 K (at rest))", "0.6 K (8 K (at rest))"),
+        ("a smaller number that is the least allowed", "0.6 K (5+)", "0.6 K (4+)"),
         ("a larger number after the brackets", "0.6 K (5), at night 10", "0.6 K (5), at night 12"),
     ] {
         cases.fault(&format!("under Error (limit), {name}"), &["GLA-V1"], move |f| end(f, HEADER, was, now));
@@ -104,12 +105,15 @@ fn beside_the_tolerance(cases: &mut Cases) {
         ("another address behind a link", "14 mm | [5 mm](https://example.org/page3.html#2)", "14 mm | [5 mm](https://example.org/page14.html#7)"),
         ("bold letters", "14 mm | 5 mm", "14 mm | **5 mm**"),
         ("letters that are bold no more", "14 mm | **5%**", "14 mm | 5%"),
+        ("a smaller number in brackets", "14 K | (5 K)", "14 K | (4 K)"),
     ] {
         cases.honest(&format!("a tolerance with {name}"), move |f| end(f, TOLERANCE, was, now));
     }
     for (name, was, now) in [
         ("another number of a source and a larger one of its own", "14 mm | 5 mm [3]", "14 mm | 8 mm [4]"),
         ("bold letters and a larger number", "14 mm | 5 mm", "14 mm | **8 mm**"),
+        ("a smaller number that is the least allowed", "As measured | 5+", "As measured | 4+"),
+        ("a smaller number in brackets that is the least allowed", "As measured | (5+)", "As measured | (4+)"),
     ] {
         cases.fault(&format!("a tolerance with {name}"), &["GLA-V1"], move |f| end(f, TOLERANCE, was, now));
     }

@@ -81,6 +81,15 @@ impl Folder {
         self.remove(from)
     }
 
+    /// Puts a symbolic link at `path`, not staged. Git makes it, because on Windows a test may not.
+    pub fn link(&self, path: &str, target: &str) -> Planted {
+        self.write(".git/target", target)?;
+        let id = output(Command::new("git").args(["hash-object", "-w", "--no-filters", ".git/target"]).current_dir(&self.0))?;
+        self.git(&["update-index", "--add", "--cacheinfo", &format!("120000,{},{path}", id.trim())])?;
+        self.git(&["checkout-index", "--force", "--", path])?;
+        self.git(&["reset", "--quiet"])
+    }
+
     pub fn git(&self, words: &[&str]) -> Planted {
         let mut git = Command::new("git");
         for (key, value) in [("user.name", "Test"), ("user.email", "test@example.org"), ("commit.gpgsign", "false"), ("core.autocrlf", "false")] {

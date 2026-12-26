@@ -271,6 +271,8 @@ fn all_reworded(cases: &mut Cases) {
             [("Drift of the pod clock, by day", "4%"), ("Drift of the clock in the pod by night", "1%")],
         ),
         ("short", short, [("Speed in the calm", "4%"), ("Speed, strong wind", "1%")]),
+        ("lengthened", [("Speed", "2%"), ("Climb", "5%")], [("Speed, m/s", "5%"), ("Climb, m/s", "2%")]),
+        ("wholly new", [("Mass", "2%"), ("Load", "5%")], [("Weight", "5%"), ("Force", "2%")]),
     ] {
         cases.fault(&format!("two {name} rows in other words, the first with a larger tolerance"), &["CLK-01"], move |f| step(f, was, now));
         cases.honest(&format!("two {name} rows in other words, the first with a larger tolerance, agreed to"), move |f| {
@@ -280,6 +282,13 @@ fn all_reworded(cases: &mut Cases) {
     }
     for (name, [rest, wind]) in [("the same tolerances", ["2%", "5%"]), ("smaller tolerances", ["1%", "4%"])] {
         cases.honest(&format!("two rows in other words, with {name}"), move |f| step(f, short, [("Speed when at rest", rest), ("Speed in a wind", wind)]));
+    }
+    for (name, was, now) in [
+        ("two rows with a word more each", [("Speed", "2%"), ("Climb", "5%")], [("Speed, m/s", "2%"), ("Climb, m/s", "5%")]),
+        ("two rows with a word more each, in the other order", [("Speed", "2%"), ("Climb", "5%")], [("Climb, m/s", "5%"), ("Speed, m/s", "2%")]),
+        ("two rows without a word they had", [("Mass", "2%"), ("Load", "5%")], [("Weight", "2%"), ("Force", "5%")]),
+    ] {
+        cases.honest(&format!("{name}, which keep their tolerances"), move |f| step(f, was, now));
     }
 }
 

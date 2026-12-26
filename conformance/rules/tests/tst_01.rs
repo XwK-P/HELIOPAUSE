@@ -14,7 +14,7 @@ const PAGE: &str = "docs/tech/07-tests.md";
 const LOCK: &str = "Cargo.lock";
 
 /// One file under each protected path. The last ones are protected in any folder.
-const PROTECTED: [&str; 16] = [
+const PROTECTED: [&str; 17] = [
     ROWS,
     "conformance/lab/tests/lab.rs",
     "oracles/planets.toml",
@@ -31,6 +31,7 @@ const PROTECTED: [&str; 16] = [
     "crates/pump/.cargo/config.toml",
     "rust-toolchain.toml",
     "crates/pump/rust-toolchain.toml",
+    "rust-toolchain",
 ];
 
 /// Files that may not go with a protected one, though some of their names look as if they could.
@@ -169,6 +170,7 @@ fn a_protected_path_travels_with_documents_only() {
     other_spelling(&mut cases);
     root_manifest(&mut cases);
     replaced(&mut cases);
+    links(&mut cases, "in the folder");
     honest(&mut cases);
     commits(&mut cases);
     let tally = cases.run(&repository().expect("the honest repository can be planted"));
@@ -587,12 +589,34 @@ fn replaced(cases: &mut Cases) {
     });
 }
 
+/// A link changes what stands at a protected path, though no file there has another text.
+fn links(cases: &mut Cases, place: &str) {
+    cases.fault(&format!("{place}, code, and a link in the place of the guard's manifest"), &[TOOLS, CODE], |f| {
+        f.write("crates/pump/tools.toml", TOOLS_TEXT)?;
+        f.link(TOOLS, "../crates/pump/tools.toml")?;
+        edit(f, CODE)
+    });
+    for folder in [".config", "goldens"] {
+        cases.fault(&format!("{place}, code, and {folder} as a link, where there was nothing"), &[folder, CODE], move |f| {
+            f.git(&["rm", "-r", "--quiet", folder])?;
+            f.becomes_main()?;
+            f.link(folder, "crates/pump")?;
+            edit(f, CODE)
+        });
+    }
+    cases.honest(&format!("{place}, code, and a link where nothing is protected"), |f| {
+        f.link("crates/pump/latest", "src")?;
+        edit(f, CODE)
+    });
+}
+
 /// The guard reads a commit without checking it out. In the folder nothing has changed.
 fn commits(cases: &mut Cases) {
     cases.use_command(&["guard", "1234567890123456789012345678901234567890"]);
     cases.unjudged("a commit that the repository doesn't have", |_| Ok(()));
     cases.use_command(&["guard"]);
     cases.by_commit();
+    links(cases, "in a commit");
     cases.honest("a commit of code", |f| edit(f, CODE));
     cases.honest("a commit of protected files and a document", |f| [ROWS, GUARD, PAGE].iter().try_for_each(|path| edit(f, path)));
     cases.honest("a commit of code, and main has changed a protected file since", |f| {
