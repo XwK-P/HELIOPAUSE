@@ -1,10 +1,8 @@
 //! TST-06: `helio` ends with the exit code that docs/tech/07 gives each outcome.
 
-use std::process::{Command, Stdio};
-
 use conformance_ground::kepler::at_periapsis;
 use conformance_ground::probe::{EARTH, Scenario, ScenarioFile};
-use conformance_ground::program::{helio, repository};
+use conformance_ground::program::run;
 use conformance_ground::{DAY, SECOND};
 use conformance_register::report;
 use serde_json::Value;
@@ -22,23 +20,18 @@ fn check(below: f64, state: &str) -> String {
 /// The exit code of `helio run`. Its output must be lines of JSON whatever happens.
 fn code(scenario: &str, options: &[&str]) -> Option<i32> {
     let file = ScenarioFile::new(scenario);
-    let ran = Command::new(helio()).args(["run", file.path()]).args(options).current_dir(repository()).stdin(Stdio::null()).output();
-    let ran = ran.expect("the program starts");
-    let text = String::from_utf8_lossy(&ran.stdout);
+    let (code, text) = run(&[&["run", file.path()], options].concat());
     let json = text.lines().all(|line| serde_json::from_str::<Value>(line).is_ok());
     if json {
-        ran.status.code()
-    } else {
-        println!("this isn't JSON: {text}");
-        None
+        return code;
     }
+    println!("this isn't JSON: {text}");
+    None
 }
 
 /// The exit code of `helio drive` when nobody asks it anything.
 fn drive(scenario: &str) -> Option<i32> {
-    let file = ScenarioFile::new(scenario);
-    let ran = Command::new(helio()).args(["drive", file.path()]).current_dir(repository()).stdin(Stdio::null()).output();
-    ran.expect("the program starts").status.code()
+    run(&["drive", ScenarioFile::new(scenario).path()]).0
 }
 
 #[test]
@@ -61,7 +54,7 @@ fn ends_with_the_documented_code() {
         ("no velocity", 2, code(&orbit.replace("\nv = ", "\n# v = "), &until)),
         ("an unknown option", 2, code(&orbit, &["--until", &hours, "--warp-drive"])),
         ("an end before the start", 2, code(&orbit, &["--until", "-100000"])),
-        ("no such file", 2, Command::new(helio()).args(["run", "no-such-file.toml", "--until", &hours]).output().expect("the program starts").status.code()),
+        ("no such file", 2, run(&["run", "no-such-file.toml", "--until", &hours]).0),
         ("a crash", 3, code(&format!("{orbit}{near}"), &["--until", &hours, "--crash-at", "36000000000"])),
         ("too much work", 4, code(&format!("{orbit}{near}"), &["--until", &hours, "--work", "100"])),
         ("a crash that never comes", 0, code(&format!("{orbit}{near}"), &["--until", &hours, "--crash-at", &long])),

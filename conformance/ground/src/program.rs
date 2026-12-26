@@ -1,7 +1,7 @@
 //! Builds a program of the game with Cargo, runs it and talks to it in lines of JSON.
 
 use std::ffi::OsString;
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::OnceLock;
@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-/// The longest wait for one answer, so that a program that hangs ends a test and doesn't stop `verify` for good.
+/// The longest wait for one answer or for the end of a run, so that a program that hangs ends a test and doesn't stop `verify` for good.
 const PATIENCE: Duration = Duration::from_secs(120);
 
 /// The top folder of the repository.
@@ -29,6 +29,27 @@ pub fn cargo() -> Command {
 pub fn helio() -> &'static Path {
     static BUILT: OnceLock<PathBuf> = OnceLock::new();
     BUILT.get_or_init(|| build(&["--package", "helio"]))
+}
+
+/// Runs the headless program until it ends. Its exit code, or nothing if it doesn't end in time, and what it wrote to standard output.
+pub fn run(args: &[&str]) -> (Option<i32>, String) {
+    let started = Command::new(helio()).args(args).current_dir(repository()).stdin(Stdio::null()).stdout(Stdio::piped()).spawn();
+    let mut child = started.expect("the program starts");
+    let mut output = child.stdout.take().expect("the output is a pipe");
+    let (send, written) = channel();
+    std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        // Whatever stops the reading, what came before it was written.
+        let _ = output.read_to_end(&mut bytes);
+        let _ = send.send(bytes);
+    });
+    let Ok(bytes) = written.recv_timeout(PATIENCE) else {
+        println!("helio {} takes too long", args.join(" "));
+        let _ = child.kill();
+        let _ = child.wait();
+        return (None, String::new());
+    };
+    (child.wait().ok().and_then(|status| status.code()), String::from_utf8_lossy(&bytes).into_owned())
 }
 
 /// The console panel without a window.
