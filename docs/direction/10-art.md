@@ -1,0 +1,329 @@
+# Art direction
+
+This document sets how the world of HELIOPAUSE looks: its light, its sky, its fire, its ground and its hardware. It covers the first of the two registers in [the principles](00-principles.md), the world. How instruments, Consoles and the Bench are drawn is in the interface direction, and how the world sounds is in the audio direction.
+
+Status: first issue, 2026-12-26. It applies the principles to the five subjects the game design document says must look superb (GDD 9.5), answers the questions that document hands to the art direction (GDD 14.4), and has been worked through once in full for one scene, [the night engine firing](scenes/night-engine-firing.md).
+
+How to read the labels: **must** is what work is judged on. **Should** makes it better and may slip. **Must not** is a known way to make the picture false. Where a statement about physics here differs from a simulation document, the simulation is right.
+
+## 1. The picture as a whole
+
+### 1.1 What kind of picture it is
+
+The world is drawn as an eye would see it from where the player is. It is not a film: it has no director, no lens kit and no grade. It is closest to a careful photograph taken by a witness, which is why the reference sets are photographs.
+
+- **Must.** Light is carried in physical units from source to screen and mapped to the display once, by one fixed curve (technical design 03, section 8). The curve keeps hue as brightness rises and rolls off smoothly to white, so a bright flame goes pale and then white. It never clips to a flat, saturated patch.
+- **Must.** The only light is light with a source (principles, section 3). The sources are the Sun, bodies that reflect it, the stars, flames and exhausts, surfaces hot enough to glow, entry plasma, lightning, and lamps that are parts of an Article or a Site.
+- **Must.** Light that has bounced counts, because it is real: sunlit ground lights the underside of a lander, the Earth lights the night side of the Moon, and a cloud lit by a plume lights the stand. Where the budget cannot carry a bounce, the surface goes dark. It does not get a fill.
+- **Must not** add anything a lens or a film would add and an eye does not: lens flares, streaks, dirt, chromatic fringes, film grain, vignettes, or blur with distance. The game has no depth of field in play, because an eye focuses where it looks.
+- **Must.** Black is allowed. Space is black. A lunar shadow with nothing to bounce light into it is black. Most of a night frame is night.
+
+### 1.2 The eye
+
+Exposure is the eye's adaptation, and the technical design provides two kinds (technical design 03, section 8).
+
+| | Eye exposure | Camera exposure |
+|---|---|---|
+| Used for | Everything the player sees in play | Stills made for review and comparison with photographs, and nothing in play |
+| Behavior | Adapts to what is in view | Fixed by hand for the shot |
+
+- **Must.** The eye adapts quickly toward bright and slowly toward dark. Toward bright it settles within about a second. Toward dark it recovers three stops in the first second or two and then about a stop every three to four seconds, so stepping from full daylight into starlight takes more than a minute. A real eye takes many minutes to reach full dark adaptation, and the game compresses that on purpose. The night firing sheet gives the worked case.
+- **Must.** The eye meters what the player is looking at with a weight toward the center of view, and it holds its setting through short flashes so that a flash looks like a flash.
+- **Must.** Glare is the scatter inside an eye: about a tenth of the light from a bright source spreads into a soft veil around it, with no threshold and no shapes. It conserves energy. That is the whole of bloom.
+- **Should.** In very dim light the eye loses color, as eyes do. Below about 3 cd/m² color fades, and below about 0.01 cd/m² the world is nearly gray. This is a property of the eye model that depends only on brightness, and it is what makes moonlight and the outer Solar System look as they do. Instruments are not affected.
+- **Must.** A frame shows the average light over the time it stands for. Fast flicker is averaged, never sampled, and fast motion smears by exactly that much.
+- **Must.** White balance is fixed per kind of place and stated here. It never adjusts itself.
+
+| Place | White is | Why |
+|---|---|---|
+| Daylight on any world, and space in sunlight | Sunlight above the atmosphere | The Sun is white. Skies, dust and sunsets then take their true colors against it |
+| A Site at night | A lamp near 3,200 K | An eye settles on the lamps it works under, so starlight is cool and fire is warm |
+| A cabin | The cabin's own lighting | The same reason |
+| Far from the Sun | Sunlight | It is the same light, only less of it |
+
+### 1.3 The camera
+
+- **Must.** The camera stays with the player, and the game never takes it away to show an event (GDD 9.5). Every signature moment is seen from where the player already is.
+- **Must.** The camera is always somewhere a witness could be: in a seat, at a Console's window, on the ground of a Site, on the outside of a vehicle, or along the Pull-Back from a switch to the Solar System (GDD 2.5). It does not pass through hardware, and in a cockpit it keeps the technical design's distance from the panels.
+- **Must.** The camera moves only when the thing it stands on moves or the player moves it. It shakes when the simulation says its support accelerates: a seat under thrust, ground under a pressure wave. The reduced motion setting damps the shake on screen and changes nothing else.
+- **Must not** stage a shot. No slow motion, no cut to a better angle, no automatic framing of the interesting thing.
+
+### 1.4 The same world at every distance
+
+The Pull-Back is one continuous move, so the world has no separate "map look" (GDD 2.5, technical design 03, section 7).
+
+- **Must.** A body looks like itself from the surface, from orbit and from across the Solar System: the same data, the same light, less detail.
+- **Must.** Beyond the range where the game holds the true state, about 45,000 km from the seat (GDD 9.5), a vehicle is not drawn as hardware at all. It is an instrument mark at the agency's estimate, with its band and its age. Bodies stay in the world at every distance, because where a planet is and how it is lit are known.
+- **Must.** Reduced motion replaces the move with a short fade and changes nothing else (GDD 8.7).
+
+## 2. Sky and atmosphere
+
+**What must be true:** "The real sky for the date and place, continuous from the pad through the limb to black" (GDD 9.5).
+
+| Element | Direction | Driven by |
+|---|---|---|
+| The Sun | A disk of the true size and brightness, darker toward its edge. At 1 AU it is half a degree across. From Jupiter it is a fifth of that, and from the heliopause it is a point: the brightest star in the sky, and still bright enough to cast a shadow. **Must not** be a sprite with rays | Ephemeris, distance |
+| Stars | Points with physical brightness and color, never sprites, never twinkling in vacuum. In air they twinkle near the horizon and redden as they set. They are invisible beside a sunlit surface near the Sun, because the eye is adapted to the surface, and they appear when the eye is in shadow or far from the Sun | Catalog, eye exposure |
+| The Milky Way | **Should.** Faint, and seen only by a dark-adapted eye. It is the reward for looking away from every bright thing | A source the technical design has yet to clear |
+| Air | One scattering model for every world with air, set by the simulation's atmosphere for that world. Blue days, red sunsets and the twilight arch on Earth. A butterscotch day and a blue glow around the setting Sun on Mars, which is what its dust does | Atmosphere composition and dust (technical design 03, section 8) |
+| The limb | From orbit the air is a thin bright line, blue at its top, that carries sunrise and sunset colors around the edge of the night side. It is the same air the player launched through | The same model |
+| Clouds | One cloud field, shared with the weather the simulation flies in (technical design 03). The player sees the deck the rocket will punch through, and afterward sees its shadow from above. Clouds are lit by the Sun, the sky and the ground, and they shadow the ground | Cloud field, wind |
+| Night on a world with air | Starlight, moonlight when the Moon is up, and the Site's own lamps. Moonlight is sunlight four hundred thousand times weaker, and with the eye model of section 1.2 it comes out pale and nearly colorless without any tint being added | Ephemeris, phase |
+| Eclipses and shadow | A vehicle entering a planet's shadow passes through the red ring of every sunset on that world. The light does not switch off, it sets | The simulation's Sun and eclipse query (ORB-M7) |
+
+- **Must.** The sky is continuous from the pad to orbit. There is no cut, no skybox swap and no altitude at which "space" begins. The blue thins, the horizon curves, the stars come out as the eye allows.
+- **Must.** What the weather shows is what the weather is. A launch held for clouds is held under clouds the player can see.
+- **Must not** paint a nebula, a galaxy backdrop or a lens-flared Sun. The real sky is mostly black with points in it, and it is the more moving for it.
+- **Open.** The lights of human settlement on a night side. The design bars nations and borders (GDD 9.7), the campaign starts in 1951, and no data source is cleared. Until the campaign document decides, the night side of Earth is dark except for moonlight, lightning and the player's own Sites.
+
+## 3. Engine plumes
+
+**What must be true:** "Generated from the engine's definition and the air around it. Two engine designs have different plumes, and one engine's plume changes with altitude" (GDD 9.5).
+
+A plume is the exhaust's own light, computed by the simulation from the temperature and contents of each piece of gas (PRP-M21 and PRP-M22 in simulation document 02). The art direction does not choose a plume's color or brightness. It says what a plume must show, so that a wrong one can be recognized.
+
+| What the player should be able to read | What makes it |
+|---|---|
+| **The propellants.** Alcohol burns pale, clear yellow. Kerosene is opaque and creamy and some three hundred times brighter. Hydrogen is nearly invisible, a faint blue with bright spots in it. Solid motors are blinding white with a column of smoke. Storable propellants are thin and orange-red. An ion engine is a faint blue glow, seen only in the dark | Flame temperature, soot, and what the exhaust carries. These are expectations for a reviewer. The simulation's light model decides |
+| **The air outside.** At the pad the air squeezes the jet into a narrow column with a chain of bright spots. As the rocket climbs the spots stretch and fade, and the jet swells. In vacuum it opens into a wide, thin, nearly invisible fan that only glows close to the nozzle | Pressure at the nozzle exit against pressure outside |
+| **Health.** A steady core means a healthy engine. A sooty, narrow, orange flame means low pressure. A streak down one side means a burning wall. Every start and every shutdown passes through an unsteady flame for a moment | Chamber pressure, mixture, and the simulation's failure models |
+| **The cycle.** An engine that dumps its turbine exhaust shows a second, cooler, sootier jet or a plume of steam beside the main one | The engine's definition |
+| **Power.** A bigger engine has a bigger jet, not a brighter texture. Brightness per area comes from the gas, and total light from how much gas there is | Flow and size |
+
+- **Must.** The plume lights what is around it: the vehicle, the pad, the ground, its own smoke and steam. This is most of what makes a launch beautiful, and it is never faked with a separate light.
+- **Must.** The core of a healthy jet is steady. Visible motion belongs to the slow parts: the ragged edge where exhaust burns in air, smoke, steam, dust.
+- **Must.** Clustered engines interact. Jets merge downstream, and at altitude hot gas is drawn back up between the nozzles (simulation AER-M11). Both show.
+- **Must.** Smoke, steam and dust are pushed by the exhaust and the wind and are lit, shadowed and seen through like any cloud. On an airless world dust does not billow. It leaves in flat, fast sheets close to the ground and falls back along straight paths, and under a descending lander it can hide the surface (simulation SRF-M7).
+- **Must not** use a recorded flame, a looping texture, a cone with a gradient, or one plume for all engines.
+- **Should.** Heat shimmer, where hot gas lies between the eye and what is behind it, and nowhere else.
+
+A plume in vacuum is one of the hard cases: it is physically almost invisible, and the temptation is to draw it anyway. The direction is to keep it true. A burn in orbit is known by its glow at the nozzle, by its light on the vehicle, by the instruments and, inside, by the sound the structure carries.
+
+## 4. Reentry
+
+**What must be true:** "The glow follows the simulated heating. It is never a canned effect" (GDD 9.5).
+
+- **Must.** The glow comes from two things the simulation computes: the hot gas in front of the vehicle, and the vehicle's own surface. Each zone of the skin has its own temperature and glows at that temperature, dull red, then orange, then yellow-white, and stays dark where it is cool (the simulation divides the skin into up to 16 zones).
+- **Must.** The hot spot is where the simulation puts it. A vehicle flying at an angle glows on the side that faces the flow. One that loses a tile glows there first.
+- **Must.** The trail behind the vehicle is long, bright and seen from the ground as a moving star with a tail. From inside, the window shows the color of the glowing gas rising and fading as the heating does, flickering as the flow does. It lights the cabin, because it is a light source.
+- **Must.** Fast returns look different. Above about 9 km/s the gas itself radiates strongly, and the simulation heats the vehicle with it. The glow is then brighter and whiter than any return from low orbit.
+- **Must.** Scorching stays. A heat shield chars as it works, and the simulation's char never un-chars. A capsule on the recovery ship is visibly the one that came through, and a reusable vehicle carries its history on its skin.
+- **Must.** A breakup is hardware coming apart as the simulation says: a few large pieces on their own paths, each glowing by its own heating, and a spray of small ones. Nothing is shown of anyone aboard (GDD 9.4).
+- **Must not** play a fireball overlay, tint the screen, or start the glow at a fixed altitude.
+
+The radio blackout belongs to this subject but not to this register. The world shows fire at the window. The loop going quiet is an instrument, and the audio and interface direction own it.
+
+## 5. Terrain under real light
+
+**What must be true:** "Built from public science data, with the Sun at its true angle and strength: hard shadows on the Moon, dim light in the outer system. Areas no mission has mapped are labeled as unmapped" (GDD 9.5).
+
+- **Must.** The ground the player sees is the ground the vehicle touches. Picture and physics read the same heights, down to the scale of a landing leg (technical design 03, section 5.2).
+- **Must.** The Sun is at its true place and strength for the date. On an airless world shadows are hard-edged and black except for light bounced from sunlit ground nearby. Long shadows at a low Sun are how a pilot reads slope and rocks, so they must be exact.
+- **Must.** The surface behaves like the material it is. Lunar soil is dark, about as reflective as worn asphalt, and it throws light back toward the Sun, so the ground is brightest around the shadow of the observer's own vehicle. Ice is bright. Water shows the Sun's glitter and the color of the sky.
+- **Must.** Far from the Sun the world is truly dimmer. The eye adapts, so a sunlit plain at Saturn is still readable. What tells the player how far they have come is everything else: the Sun is small, shadows are razor-edged, stars stand in the sky at noon, and the color has begun to drain out of the dimmest scenes.
+- **Must.** Where data ends, the picture says so. Detail finer than the measurements is generated by stated rules for craters and rocks, the same rules the simulation uses for the ground's hazards. An area no mission has mapped is shown as smooth, generated ground and carries the word "unmapped" on every instrument that shows it. It is never dressed up as known.
+- **Must.** Earth from orbit is the showpiece of this subject: oceans with glitter, land in its true colors by season, cloud shadows, snow, the thin line of air.
+- **Must not** exaggerate relief, deepen colors, or add atmosphere to an airless world for depth. The Moon's horizon is close and sharp, and distance on it is hard to judge. That difficulty is real and the game keeps it.
+
+The world shows what is there and the map shows what is known, and on new ground they differ. Before any mission has imaged the far side of the Moon, a player flying over it sees real terrain out of the window while the map of it is blank. That is the two registers doing their work.
+
+### 5.1 Levels of detail for bodies
+
+The design gives every body one of two levels of detail in each release, and the campaign document fixes the list (GDD 11.1). The art direction says what each level has to hold up to.
+
+| Level | Holds up from | What it needs |
+|---|---|---|
+| Distant | A flyby: the body fills the view for minutes and is never closer than a few radii | True size, shape, rotation, phase, color and brightness. Bands and storms on a giant planet. Rings that are lit from behind when seen from the far side and that cast and take shadows. No surface detail the data does not hold |
+| Close | A low pass: the horizon is curved and features cross the view | Measured heights and color where they exist, generated detail below them by the stated rules, correct shadows, air and clouds where the body has them |
+| Landable | Standing on it | Everything in "close", plus ground that is right under a landing leg, rocks and slopes that match what the instruments report, and dust that answers to an engine |
+
+- **Must.** Every body on the list is present from the first release at its true place, size and brightness, so the sky is right everywhere (GDD 11.1).
+- **Must.** Release 1 gives close detail to Earth, the Moon and Jupiter, which the Long Shot passes. Jupiter is the first thing in the game that is not home, and it gets a reference set of its own.
+- **Must.** A body with distant detail is honest about it up close. If a vehicle comes nearer than the level was built for, the surface stays soft and the instruments say "no close survey". It does not sharpen into invented features.
+- **Open.** The colors of the Moon, Jupiter and the distant bodies have no cleared data source yet (technical design 06, section 5). The reference sets for those bodies wait for it.
+
+### 5.2 The crossing
+
+The heliopause is the game's destination, and it has no picture. "The game never displays the crossing. It shows up in the instruments the ship carries" (simulation document 08). The art direction's whole task there is restraint: a small Sun among the stars, a machine lit faintly from one side, and a trace on an instrument that changes. **Must not** draw a boundary, a glow, a wall or a shock.
+
+## 6. Hardware
+
+**What must be true:** "Generated from the Article's definition. Its styling follows the technology in use, not the calendar. Every visible switch works" (GDD 9.5).
+
+### 6.1 It looks the way it was made
+
+All hardware is generated from the definition of an Article, by rules about how such a part is built (technical design 06, section 3). The art direction adds no ornament. Its rules are these.
+
+- **Must.** Shape comes from function and nothing else. A tank is the shape that holds its pressure. A radiator is as large as the heat it must lose, which is why a nuclear ship is mostly radiator. A vehicle built in orbit and never meant to land is an open truss with tanks and panels hung on it. Nothing is streamlined that never meets air.
+- **Must.** Surface comes from manufacture: plates of a stock width with seams between them, domes made of gores, a ring of bolts around every flange and hatch, welds where welds would be. A thin-walled tank that only holds its shape under pressure shows it.
+- **Must.** Finish comes from thermal design, because a finish is simulation data: how much sunlight a surface absorbs and how well it radiates (simulation THP-M3). White paint where a part must stay cool in sunlight, black where it must radiate, bare metal, foam, foil blankets with their creases. A vehicle's colors are therefore a diagram of its heat.
+- **Must.** Markings carry real information at the real place: serial number, propellant, hazard, fill and drain ports. High-contrast patterns on a rocket are there so that tracking cameras can read its roll. The agency's name and a mission patch are the only decoration, and both are generated (GDD 9.1).
+- **Must not** show a real flag, emblem, agency, company or program name, or anything that could be mistaken for one (GDD 9.7). Generated names and marks pass the blocklist in technical design 06.
+
+### 6.2 It looks as used as its record says
+
+"Hardware should look as used as its record says" (GDD 9.3). Wear is never a texture choice. It is read from the unit.
+
+| What shows | Read from |
+|---|---|
+| Frost on bare cold tanks and lines, and its falling at ignition | Wall temperature |
+| Soot around nozzles and up the flanks of a reused booster | Burn history and wear counters |
+| Scorch and char on a heat shield | Peak heating of each zone |
+| Discolored metal near engines | Peak temperature |
+| Dust on a surface vehicle, which also changes how hot it runs | Dust cover in the thermal model |
+| Yellowed paint and darkened blankets after years in sunlight | Age in the thermal model |
+| Small pits and holes | Recorded impacts |
+| Parts glowing: radiators on a hot ship, a nozzle after a burn | Temperature |
+
+- **Must.** Two units of the same design with different histories look different, and the same unit looks the same every time it is drawn.
+- **Must.** A unit's serial number can be read on the hardware wherever the unit appears, since its biography is reached from there (GDD 9.3).
+- **Must.** New hardware looks new and clean, with the small flaws of manufacture and none of use.
+
+### 6.3 Styling follows technology
+
+Hardware does not look like a year. It looks like the technology its definition uses, so an agency that keeps flying old designs keeps their look, and one that develops a new material early gets its look early.
+
+| What the Article uses | What it looks like |
+|---|---|
+| Riveted and welded sheet metal, steel structures, pressure-fed and early pump-fed engines | Visible rivets and frames, thick paint, external plumbing, simple cylinders and cones |
+| Milled and chemically thinned aluminum, sprayed foam, ablative shields | Clean barrels with machined patterns inside, orange or white foam, blunt capsules |
+| Reusable tiles and blankets, composites, deep-throttling engines | Tile patterns, soot on flown boosters, landing legs and fins, black composite |
+| Structures built in orbit, large radiators, nuclear power | Trusses, kilometers of panel seen edge-on, a reactor far from the crew behind a shadow shield |
+| Technology the game labels speculative | The same rules, applied to the published study. It looks engineered, not magical, and its label is on every instrument that shows it |
+
+The same holds for instruments. A cockpit's dials, tapes, lamps and screens follow the avionics the Article carries, and the interface direction fixes how each kind is drawn.
+
+### 6.4 Cockpits
+
+The cockpit is a Console inside the vehicle (GDD 2.5). It is where the two registers meet.
+
+- **Must.** The panel, its switches and its structure are hardware and follow every rule above. They are lit by the cabin lights, by the window and by their own lamps, all of which are real loads.
+- **Must.** Every visible switch works (GDD 9.5). A panel has no dummy controls and no painted detail that looks like a control.
+- **Must.** What an instrument shows on its face is the instrument register, legible whatever the cabin's light (principles, section 3).
+- **Must.** The window shows the world, through glass that reflects the cabin faintly when the cabin is brighter than the outside.
+- **Must not** show the player. There is no avatar, no hands, no body, no reflection of a face (GDD 9.1, 9.4).
+
+### 6.5 Sites and launch structures
+
+- **Must.** A Site is hardware on real terrain and follows the same rules: built from function, marked with real information, lit by its own lamps.
+- **Must.** A Site looks improvised when it is new and grows by what the player builds there. Its first stand is welded steel and a concrete block.
+- **Must.** Nothing is shown inside. A bunker, a control room and a habitat are seen from outside, with lit windows when their power is on (GDD 9.4).
+
+## 7. People without faces
+
+"The art direction document must say how one suited figure is told from another without a face" (GDD 9.4).
+
+Crew are seen as suited figures with the visor down, aboard a vehicle or at work outside it. Flight controllers are never shown. No face appears anywhere: not behind a visor, not in a service record, not on a patch.
+
+A figure is told from another in four ways, and the first three do not depend on color.
+
+1. **Bands.** Every Crew member has a personal mark, given when they join and kept for life: a pattern of one to three bands, worn on the upper arms, the lower legs and the top of the helmet, where they can be seen from any side. The pattern is what identifies. The generator offers twelve patterns that can be told apart in gray, and color multiplies them. Real spacesuits have used colored stripes for exactly this.
+2. **Lettering.** The call sign is on the chest, the back and the helmet, in letters large enough to read when the figure is a sixth of the screen's height.
+3. **The label.** Looking at a figure brings up its call sign and name as an instrument mark. This is the path that always works, at any distance, for any player.
+4. **The suit.** A suit is a unit with a serial number and a record, and it wears as its record says: dust to the knees after a walk, scuffed gloves, a patch from each mission. Over a campaign a veteran's suit looks like a veteran's suit.
+
+- **Must.** The visor is opaque, and it mirrors the world. It shows the ground, the vehicle and the sky. It never shows a face, and never the player.
+- **Must.** Figures move as people in suits move: slowly, stiffly, with the bounce of the local gravity. Their motion comes from the task the simulation says they are doing. They do not gesture, act or perform (GDD 9.4, 11.3).
+- **Must.** Figures differ in height and build as their records say, within what a suit shows.
+- **Must not** show injury or death. A figure is never shown limp, damaged or drifting. A loss is reported on the loop and in the Record (GDD 7.6, 9.4).
+- **Open.** What the picture does at the moment a Crew member is lost outside a vehicle, since the camera may be looking. The art direction's rule is only that nothing of it is shown. The game design should say what is.
+
+Affection in this game comes from knowing someone's record and hearing their voice (GDD 9.3). The picture's part is small and exact: the player should be able to say "that one is Okafor" from across a crater.
+
+## 8. Fire, water and failure
+
+Events that are not one of the five subjects follow the same rules. Each is driven by a simulation quantity and none is an animation (technical design 03, section 9).
+
+| Event | Direction | Driven by |
+|---|---|---|
+| A burst tank or an explosion | A fireball of the size and duration the propellant mass gives, then smoke. Debris on its own paths. Seen from where the player is, lit by itself. It is over quickly, and what remains is a quiet, damaged stand | Simulation FLR-M9 |
+| Parachutes | Cloth that opens in stages and can tear | Inflation state |
+| Splashdown | Spray and foam sized by the impact and the sea | Impact speed, sea state |
+| Staging and separation | Small jets, bolts, a brief puff. Mostly silent picture, structure-borne sound | Separation events |
+| Lightning | A real light source that can show the cloud a rocket is about to enter | Weather |
+
+- **Must.** A failure is shown as plainly as a success. No slow motion, no linger, no dramatic angle. The player learns what happened from the Record's Why trace, and the picture's job is not to contradict it.
+- **Must not** recreate a real accident, in look or in framing.
+
+## 9. What gives way
+
+When the frame budget is short (technical design 03, section 11, and 08), each subject gives way in its own order. No step changes what happens.
+
+| Subject | Gives way first | Then | Never |
+|---|---|---|---|
+| Sky | Cloud detail at distance | Steps through the air | The Sun's place and strength, star positions, the continuity from ground to orbit |
+| Plumes | Shimmer | Particle counts, steps through smoke | The plume lighting its surroundings, its shape against the outside pressure, the steadiness of its core |
+| Reentry | Detail in the trail | Steps through the glowing gas | Where the vehicle glows, and that the glow follows the heating |
+| Terrain | Small rocks far away | Shadow softness, texture sharpness | Heights under a vehicle, shadow directions, the "unmapped" label |
+| Hardware | Bolts and seams at distance | Reflections in visors and windows | Serial numbers at reading distance, wear that follows the record, working switches |
+
+## 10. Reference sets
+
+A subject is done when the executive producer signs it off beside its set (GDD 9.5). The rules for a set are in [`reference/`](reference/README.md). Each is fixed before its subject is built, by someone who is not building it.
+
+| Set | Needed for | What it must hold |
+|---|---|---|
+| Night engine firing | Gate 1, The Stand | Fixed: three photographs and three recordings |
+| Plume by day and plume at altitude | Gate 1 and the first flight | A daylight static test, a launch in the first seconds, a plume widening with altitude seen from the ground |
+| Light on hardware | Gate 1 | Hardware under a low Sun and under lamps, frost on a tank |
+| Sky from the ground to orbit | The Seat | Twilight from the ground, the limb from orbit, a sunrise from orbit, stars from a dark site |
+| Earth from orbit | The Seat | Glitter on ocean, cloud shadows, a coastline at a known time of day |
+| Reentry | Orbit and return | A return seen from the ground, the view from a window, a flown heat shield |
+| Hardware and instruments | The Seat | A period cockpit, a flown capsule, a reused booster |
+| The Moon | Release 2 | Surface photographs at low, middle and high Sun, the Earth above the horizon, dust under an engine |
+| Jupiter | Release 1, for the Long Shot | The planet from a flyby at several phases |
+| Mars | Release 4 | A day, a sunset, a dust storm |
+
+- **Must.** A generated subject is judged on designs picked at random, beside the showpieces: three reference Articles at the extremes of their parameters, five random designs with their plumes, a console and a launch structure, once per milestone (technical design 06, section 9).
+- **Must.** Each set says what it cannot show, as the night firing set does.
+
+## 11. Checks
+
+These checks hold for every scene. Checks ART-01 to ART-19 are in the night firing sheet. The renderer's own checks (REN) and the content checks (CON) in the technical design already cover exact heights, star and Sun brightness, the white card, the gray card, the unmapped label and the reduced flash limit, and are not repeated here.
+
+| Check | What is measured | Pass | Where it runs |
+|---|---|---|---|
+| ART-20 | No light without a source: in one scene of each kind (Site by day, Site by night, orbit, cockpit, surface of an airless body), every source in the list of section 1.1 is turned off | The world is black: no pixel above 0.1% of display white. Instrument marks are unchanged | Software drawing |
+| ART-21 | No effect of a lens or a film: the list of passes that the renderer runs | It holds none of flare, streak, dirt, chromatic fringe, grain, vignette or depth of field | Build |
+| ART-22 | Tone curve: a gray ramp and a saturated ramp of each primary from 6 stops under to 6 stops over mid-gray | Brightness on screen never falls as scene light rises. Hue shifts by less than 5° before the color reaches white. No area of the saturated ramp is flat at full saturation | Software drawing |
+| ART-23 | The eye toward dark: from a sunlit gray card to starlight | Three stops in 1.5 s ± 0.5 s, then between one stop per 3 s and one stop per 4 s | Recorded frames |
+| ART-24 | Stars against the Sun: a sunlit gray card fills a tenth of a view 60° tall at 1080p, eye exposure | At 1 AU no star shows. At 30 AU every star brighter than magnitude 1 shows | Recorded frames |
+| ART-25 | One world at every distance: a body's mean color and brightness at ten steps along a Pull-Back, corrected for exposure | Within 5% from step to step | Recorded frames |
+| ART-26 | No hardware beyond the true state: a vehicle 100,000 km from the seat | Drawn as an instrument mark only | Recorded frames |
+| ART-27 | Plumes differ by design and by altitude: two engine definitions at sea level, and one at 1, 0.3, 0.05 and 0 atmospheres | The two differ in color or shape by more than the frame-to-frame noise. The width of the jet one exit diameter down rises at each step, and the first bright spot's distance follows PRP-M21 within 10% | Software drawing |
+| ART-28 | A plume lights its surroundings: a white card 10 m from a running engine, with the plume's emission on and forced to zero | Light on the card equals the simulation's figure within 20%, and is zero with emission off | Software drawing |
+| ART-29 | Reentry glow follows heating: each zone's brightness against its simulated surface temperature over a recorded entry | Black-body brightness within 20% above 1,000 K. No glow below 800 K. The brightest zone is the simulation's hottest | Software drawing |
+| ART-30 | Wear follows the record: two units of one design, one new and one with ten flights, and the same flown unit drawn twice | Soot and scorch cover more area on the flown unit. The two drawings of the same unit are identical | Software drawing |
+| ART-31 | Serial numbers can be read: the serial number of a unit that fills a quarter of the frame's height at 1080p | Letters at least 9 pixels high | Recorded frames |
+| ART-32 | No face and no player: every figure the generator can make, and every cockpit | No head or face geometry exists. The visor lets nothing through. No mesh is attached to the camera | Build |
+| ART-33 | Figures can be told apart without color: every crew of up to twelve, drawn in gray with each figure 180 pixels tall | No two figures share a band pattern, and each band is at least 4 pixels wide | Recorded frames |
+| ART-34 | No real marks: every generated name, patch and marking in 1,000 random Articles | None matches the blocklist of technical design 06 | Build |
+| ART-35 | Detail levels are honest: a body with distant detail seen from a tenth of its radius | No feature is sharper than its data. Instruments that show it read "no close survey" | Recorded frames |
+
+Whether any of it is beautiful is not a check. It is judged, beside a reference set, by one person (GDD 10.3).
+
+## 12. The design's six questions
+
+The art direction adds four things that the game design document does not already describe. Each answers the six decision tests (GDD 2.6).
+
+| | Personal bands on suits | The eye's loss of color in the dark | Styling by technology | Detail levels made visible ("no close survey") |
+|---|---|---|---|---|
+| 1. Which noun | Crew | None. It is a property of the picture | Article | The world's data, shown on instruments of an Article |
+| 2. Prediction, Commit, finding out, hand-over | Supports finding out and hand-over: the player knows who is doing the work they delegated | Supports finding out, by making distance and darkness felt | Supports prediction: what an Article looks like tells what it is made of | Supports prediction: the player knows what is not known before committing to a pass |
+| 3. Which place | The world as seen from a Console, and the Manifest's Crew list, which shows the same pattern | Wherever the world is seen | The Bench, as a drawing, and the world | The Console and the Pull-Back |
+| 4. Headless, and against what | Yes: the pattern is data on the Crew record. No outside reference is needed | Not applicable. The curve follows published thresholds of human vision | Yes: the look is a function of the definition. Reference photographs per technology | Yes: the label is a channel. The reference is the survey coverage of the data itself |
+| 5. Help | Not Help | Not Help. Instruments are unaffected | Not Help | Not Help |
+| 6. Feel-review time | Covered by the first moment on the feel list with a crew outside a vehicle | Covered by the night firing and by the first view far from the Sun | Covered by each milestone's contact sheet | None. Agent evidence is enough |
+
+## 13. Open points
+
+| Point | Owner |
+|---|---|
+| The list of bodies and the level of each in each release. This document supplies what each level must hold up to | Campaign, with art direction |
+| Data sources for star positions and colors, the Milky Way, cloud climatology, and the color of the Moon, Jupiter and the distant bodies | Technical design 06 |
+| The eye returning to the dark more slowly than the "about a second" of technical design 03, section 8 | Technical design agrees or objects |
+| How the simulated heating of a zone and of the gas in front of it becomes light at a window. The surface is a black body at its temperature. The gas needs a stated model | Simulation and art direction |
+| Lights on the night side of Earth | Campaign |
+| What is shown at the moment a Crew member is lost outside a vehicle | Game design |
+| The thresholds at which the eye loses color, quoted here from memory of the standard ranges of vision, and the history of colored bands on real suits | Art direction confirms both before the first review |
+| The join between shell clouds and volume clouds at rocket speed, which the technical design lists as unsolved. A launch through a cloud deck is a signature view | Technical design |
