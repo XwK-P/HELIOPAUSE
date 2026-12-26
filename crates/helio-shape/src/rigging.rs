@@ -49,7 +49,7 @@ fn guy(m: &mut Mesh, top: V3, ground: V3, seed: u32) {
     }
     m.rod(ring, step(a, up, 0.12), 0.013, 8, steel);
     m.rod(step(b, up, -0.12), step(b, up, 0.2), 0.013, 8, steel);
-    m.tube(&hang(step(b, up, 0.18), top, 0.16, 24), 0.018, 7, steel);
+    m.wire(&hang(step(b, up, 0.18), top, 0.16, 24), 0.018, 7, steel);
     // Three rope clips, and rags tied on so that people see the wire.
     for k in 0..3 {
         let p = step(b, up, 0.32 + 0.11 * f64::from(k));
@@ -69,7 +69,7 @@ fn overhead_leads(m: &mut Mesh, l: &StandLayout) {
         for k in 0..3 {
             let drop = 0.16 * f64::from(k);
             let (a, b) = (step(step(post, UP, -drop), away, 0.12), step(corner, UP, -drop));
-            m.tube(&hang(a, b, dice.between(0.55, 0.75), 28), 0.016, 7, MaterialId::Rubber.of(131 + i as u32));
+            m.wire(&hang(a, b, dice.between(0.55, 0.75), 28), 0.016, 7, MaterialId::Rubber.of(131 + i as u32));
             for (p, d) in [(a, -1.0), (b, 1.0)] {
                 let out = step(p, away, d * 0.02);
                 m.revolve(

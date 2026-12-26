@@ -65,6 +65,19 @@ fn steam_share(uv: vec2f) -> f32 {
     return 0.25 * sum;
 }
 
+// How the steam at `uv` or beside it has moved. What stands behind a cloud's edge goes along with it, or the edge would
+// be averaged with places it has never been.
+fn steam_nearby(uv: vec2f) -> vec4f {
+    let step = 1.0 / vec2f(textureDimensions(steam_moved));
+    var most = textureSampleLevel(steam_moved, linear_clamp, uv, 0.0);
+    for (var k = 0; k < 4; k++) {
+        let o = vec2f(f32(k & 1), f32(k >> 1)) * 2.0 - 1.0;
+        let beside = textureSampleLevel(steam_moved, linear_clamp, uv + o * step, 0.0);
+        if beside.z > most.z { most = beside; }
+    }
+    return most;
+}
+
 const STILL_RANGE: f32 = 3.0;     // standard deviations
 const STILL_TRUST: f32 = 0.75;
 const STIRRED_BLEND: f32 = 0.6;   // share of the newest frame while the light jumps
@@ -97,7 +110,7 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     now /= weight;
     let spread = sqrt(max(square / 9.0 - mean * mean, vec3f(0.0)));
     var before = previous_uv(in.uv, closest);
-    let steam = textureSampleLevel(steam_moved, linear_clamp, in.uv, 0.0);
+    let steam = steam_nearby(in.uv);
     if steam.z > 0.5 { before = in.uv + steam.xy / steam.z; }
     let known = frame.prev_exposure > 0.0 && all(before > vec2f(0.0)) && all(before < vec2f(1.0));
     if !known { return vec4f(release(from_ycocg(now)), steam.z); }
