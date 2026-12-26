@@ -587,6 +587,11 @@ show("   engine B specific impulse, repeats taken as independent: claimed and re
 case("PRE-V8", "CONTROL coverage of its 90% range, against the closed form", gotc, exp_, 0.03, "", "abs", "calibration")
 ch = stats.chisquare(np.histogram(norm.cdf(keep[SIS]["z"][:, IAP]), 10, (0, 1))[0])
 case("PRE-V8", "apogee rank histogram, 10 bins, chi-square p-value above 0.01, best-tested row", float(ch.pvalue), (0.01, 1), 0, "", "range", "calibration")
+# mass growth cut off at zero, as document 03 draws it: center 60% and spread 40% of the allowance, so the cut lies 1.5 spreads down
+TC = TS.copy(); TC[:, 3] = np.maximum(TC[:, 3], -1.5 * SIGT["m"]); k0 = keep["no test"]; s0 = k0["w"] / Z90
+covc = (np.abs(channels(fast(np.concatenate([TC, NBf], 1) @ MB.T)) - (truthB - k0["z"] * s0)) <= Z90 * s0).mean(0)
+show("mass growth cut at zero: share of designs at the cut, mean coverage of 35 values", f"{100*(TC[:, 3] > TS[:, 3]).mean():.1f}%", f"{100*covc.mean():.1f}%")
+case("PRE-V8", "apogee coverage before any test, mass growth cut at zero in the truth only", covc[IAP], 0.90, 0.02, "", "abs", "calibration")
 a1 = keep["1 static fire, B weighed"]["w"][IAP]
 show("apogee band narrows by: nine more fires on one stand; ten on ten stands; sister unit fired, weighed and flown",
      *(f"{100*(1-keep[n_]['w'][IAP]/a1):.1f}%" for n_ in ("10 static fires, B weighed", "10 fires on ten stands, B weighed", SIS)))
@@ -1197,6 +1202,21 @@ for day in (0, 10):
          f"{100*((tE >= lims[2]) & (tE <= lims[3])).mean():.1f}%")
     show(f"window for running out, days from day {day}, mean of early and late end", float(lims[0].mean()), float(lims[1].mean()))
     case("PRE-V22", f"stock runs out inside its window, seen from day {day}", ((tE >= lims[0]) & (tE <= lims[1])).mean(), 0.90, 0.01, "", "abs", "calibration")
+
+# ==================================================================== PRE-M6 lucky escapes
+head("PRE-V23  How much to widen after a flight that was worse than the bad edge and survived")
+# one quantity in %: type spread 2 in the table, unit spread 0.7, reading error 0.3; the true type spread is a multiple of the table's
+rg = np.random.default_rng(23); NL = 4_000_000; tt, su, er = 2.0, 0.7, 0.3; Vl = su**2 + er**2
+for mult in (1, 1.5, 2, 3):
+    g_ = mult * tt * rg.standard_normal(NL); y_ = g_ + su * rg.standard_normal(NL) + er * rg.standard_normal(NL)
+    z_ = y_ / math.sqrt(tt**2 + Vl); esc = z_ > 3.42; g_, y_, z_ = g_[esc], y_[esc], z_[esc]
+    nxt_ = g_ + su * rg.standard_normal(g_.size); cv = {}
+    for lab, k_ in (("not widened", 1.0), ("(z/f)^2 up to 4", np.clip((z_ / 3.42) ** 2, 1, 4)), ("4", 4.0)):
+        Pk = k_ * tt**2; Kk = Pk / (Pk + Vl)
+        cv[lab] = float((np.abs(nxt_ - Kk * y_) <= Z90 * np.sqrt(Pk * (1 - Kk) + su**2)).mean())
+    show(f"true spread {mult:g} times the table's: escapes {100*esc.mean():.2f}%; next unit inside its 90% band", *(f"{l_}: {100*c_:.1f}%" for l_, c_ in cv.items()))
+    if mult == 2:
+        case("PRE-V23", "next unit after a lucky escape, covariance times 4, true spread twice the table's", cv["4"], 0.90, 0.02, "", "abs", "fit")
 
 head("Summary")
 bad = [r_ for r_ in results if not r_[4]]

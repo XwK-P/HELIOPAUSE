@@ -30,7 +30,7 @@ Owned here: solar activity indices, flares, coronal mass ejections, solar wind, 
 
 | Effect | Level | Evidence | Error it leaves |
 |---|---|---|---|
-| Solar cycle and daily indices | F1 | Recorded sunspot number, then a Tuned generator | Yearly F10.7 from sunspots: 4.7% rms with the shipped coefficients, 6.9% when fitted on 1958–1990 and tested on later years |
+| Solar cycle and daily indices | F1 | Recorded sunspot number, then a Tuned generator | Yearly F10.7 from sunspots: 4.7% rms with the shipped coefficients, 5.0% on 1951–1957, which no fit used, and 6.9% when fitted on 1958–1990 and tested on later years |
 | Flares, ejections, particle events | F1, generated from the campaign seed | Tuned to NOAA event counts | Counts per cycle within 40%; one event can't be compared with a real one |
 | Ejection travel | F1, closed form | Established | About half a day in arrival time; extreme events come out too slow |
 | Solar wind and field | F1, analytic with streams | Established plus Tuned | Hourly values are plausible, not predictive |
@@ -67,11 +67,13 @@ Rare effects on hardware (upsets, latch-up, discharges) are never drawn per step
 
 ### SWX-M1 Solar cycle and indices
 
-F1. The smoothed sunspot number $S$ (version 2 scale) is the recorded 13-month mean from the campaign's start on 1 January 1951 until the record ends ([10] from 1957; the international series before that was not opened, unconfirmed). After that it is generated with Hathaway's cycle curve [13], $m$ months after a cycle starts:
+F1. The smoothed sunspot number $S$ (version 2 scale) follows the real Sun from the campaign's start on 1 January 1951 until the record ends. The sunspot series itself goes back to 1749 but may be used only for non-commercial purposes [32]. The game therefore ships the daily F10.7 record, which began in February 1947 and is free to use with credit [33], and takes $S=\max(0,\,(F_{13}-62.5)/0.66)$ from its 13-month running mean $F_{13}$. By yearly means, this differs from the recorded sunspot number by 9.8 rms, and by 40 in the worst year, 2024. Tests may use the sunspot series.
+
+After the record ends, $S$ is generated with Hathaway's cycle curve [13], $m$ months after a cycle starts:
 
 $$S(m)=\frac{a\,m^3}{e^{(m/b)^2}-0.71},\qquad b=27.12+\frac{27.50}{(1000a)^{1/4}},\qquad a=\frac{A}{0.5038\,b^3}$$
 
-$A$ is the peak. Solve for $a$ and $b$ with 12 fixed-point passes from $b=50$. $A$ is normal with mean 179 and spread 57, cut to 80–300 (constants of the curve and of $A$ unconfirmed). Starts are $10.9\pm1.2$ years apart [13]. Overlapping cycles add. A peak of 180 comes 4.3 years after the start and a peak of 110 after 4.7 years. The cycle in progress when the record ends keeps its recorded start, and its $A$ is fitted to its recorded months, or drawn if there are fewer than 24.
+$A$ is the peak. Solve for $a$ and $b$ with 12 fixed-point passes from $b=50$. $A$ is normal with mean 179 and spread 57, cut to 80–300 (constants of the curve and of $A$ unconfirmed). Starts are $10.9\pm1.2$ years apart [13]. Overlapping cycles add. A peak of 180 comes 4.3 years after the start and a peak of 110 after 4.7 years. The cycle in progress when the record ends keeps its recorded start, and its $A$ is fitted to its recorded months, or drawn if there are fewer than 24. An option chosen when a campaign is created generates the whole Sun from the seed. The first cycle then starts at a keyed time in the 10.9 years before the campaign (Tuned).
 
 Two noise terms are added. Monthly activity is $S_m=S(1+0.13\,y_{40\,d})$. The 27-day rotation of active regions is $z(t)$. It is the real part of the same sum with complex draws (two independent normals), $a=e^{-1/25+2\pi i/27.2753}$ and $|a|$ in the square root, evaluated daily. Then
 
@@ -79,7 +81,9 @@ $$F_{81}=62.5+0.66\,S_m,\qquad F_{10.7}=F_{81}+0.26\,(F_{81}-62.5)\,z$$
 
 in solar flux units (10⁻²² W m⁻² Hz⁻¹), adjusted to 1 au, with a floor of 64. The coefficients were fitted to the daily record [10]. A planet at longitude $\Delta\varphi$ ahead of Earth sees the same active regions later, so multiply the complex sum by $e^{-i\Delta\varphi}$ before taking the real part.
 
-Daily indices and individual flares, ejections and particle events are always generated from the campaign seed, at rates that follow $S$. The recorded daily values and the dates of historic storms are used only for validation and in standalone scenarios, where a table of events replaces the generator.
+**Storms always come from the seed.** Daily indices and individual flares, ejections and particle events are generated from the campaign seed, at rates that follow $S$, so nobody can look up a storm. A table of recorded daily values and dated historic events may replace the generator in tests only: the cases of [section 8](#8-validation) and the reconstructed flights of [document 13](13-validation-plan.md). No campaign, and no other flight offered to a player, ever reads it.
+
+**Tests set in 1951 to 1957** take daily F10.7, Kp and Ap from the file of [33], and later ones from [10]. F10.7 was not measured on 351 days of those seven years, never more than four in a row. Fill them with a straight line between the neighboring days. Kp and Ap have no gaps. A test includes a dated flare, ejection or particle event only if its case lists the event with a source.
 
 ### SWX-M2 Flares
 
@@ -183,7 +187,7 @@ Document 04 reads, at Earth only, the daily F10.7, its 81-day mean and the Kp of
 
 ### SWX-M7 Planetary magnetic fields
 
-F1. Earth uses the IGRF-14 field [12] to degree and order 8 in the standard Schmidt form, at the campaign date. Magnetic coordinates use the eccentric dipole. From the degree 1 and 2 coefficients:
+F1. Earth uses the IGRF-14 field [12] to degree and order 8 in the standard Schmidt form, at the campaign date. Interpolate each coefficient linearly between the published sets, which come every five years, and hold the last value after 2030. The dipole weakened by only 3.6% between 1970 and 2025. Magnetic coordinates use the eccentric dipole. From the degree 1 and 2 coefficients:
 
 $$\begin{aligned}L_0&=2g_1^0g_2^0+\sqrt3(g_1^1g_2^1+h_1^1h_2^1)\\L_1&=-g_1^1g_2^0+\sqrt3(g_1^0g_2^1+g_1^1g_2^2+h_1^1h_2^2)\\L_2&=-h_1^1g_2^0+\sqrt3(g_1^0h_2^1-h_1^1g_2^2+g_1^1h_2^2)\\E&=(L_0g_1^0+L_1g_1^1+L_2h_1^1)/4B_0^2,\qquad B_0^2=(g_1^0)^2+(g_1^1)^2+(h_1^1)^2\end{aligned}$$
 
@@ -565,11 +569,12 @@ Document 10 owns the exposure counters and the hidden limits. This document supp
 
 ## 8. Validation
 
-Run [`checks/check_08_space_weather.py`](checks/check_08_space_weather.py). It takes about 7 seconds and gives 33 passes, 14 misses and 8 fits. A fit is not counted as a pass. Three tolerances are wider than the defaults, each for a reason. Dose measurements disagree with each other by up to 40%, so cosmic-ray dose gets 30%. The belt source models are good to a factor of 2, so the compact belt tables get 50% against the full ones, and Jupiter gets 50%. Counts of storms and events vary from cycle to cycle, so they get 20%, or 30% for those rarer than three a year. Cutoffs use the default 10%, and the ejection travel time gets 20%, the size of real forecast errors. Expected values marked † could not be confirmed. Every checked case runs in the design script.
+Run [`checks/check_08_space_weather.py`](checks/check_08_space_weather.py). It takes about 7 seconds and gives 33 passes, 15 misses and 8 fits. A fit is not counted as a pass. Three tolerances are wider than the defaults, each for a reason. Dose measurements disagree with each other by up to 40%, so cosmic-ray dose gets 30%. The belt source models are good to a factor of 2, so the compact belt tables get 50% against the full ones, and Jupiter gets 50%. Counts of storms and events vary from cycle to cycle, so they get 20%, or 30% for those rarer than three a year. Cutoffs use the default 10%, and the ejection travel time gets 20%, the size of real forecast errors. Expected values marked † could not be confirmed. Every checked case runs in the design script.
 
 | Case | Quantity | Computed | Expected | Tolerance | Unit | Source | Status |
 |---|---|---|---|---|---|---|---|
 | SWX-V1 | Yearly F10.7 from sunspot number, 1991–2024, rms error | 4.7 | 5 or less | | % | [10] | Fit |
+| SWX-V1b | The same on 1951–1957 | 5.04 | 5 or less | | % | [33] | **Miss** |
 | SWX-V2a | Flares per cycle, M5 or larger | 372 | 350 | 20% | count | [6] | Pass |
 | SWX-V2b | Flares per cycle, X10 or larger | 6.8 | 8 | 20% | count | [6] | Fit |
 | SWX-V2c | Flares per cycle, X20 or larger | 1.23 | under 1 | | count | [6] | **Miss** |
@@ -621,6 +626,7 @@ Run [`checks/check_08_space_weather.py`](checks/check_08_space_weather.py). It t
 
 **Why the misses stand.**
 
+- **V1b.** V1's limit was applied unchanged to years outside the fit. The formula reads 3.3% high there on average.
 - **V2c.** One power law with a cutoff cannot fit both ends, which no player can notice.
 - **V5.** The drag model slows the fastest ejections too much. A 17.6-hour Carrington-type transit needs a launch at 3,480 km/s along a swept path. Extreme storms therefore give a few hours too much warning.
 - **V6c and V6e.** The generator makes too few very intense events and slightly too many with high total fluence, probably because its durations vary too little.
@@ -645,9 +651,7 @@ The cosmic-ray constants were set with the Mars cruise and the lunar lander, so 
 
 ## 10. Questions for other teams
 
-Answered in this document: the spread of index forecasts for AER-Q11 (M15), the flare flux and radio flicker for GNC-Q4 (M2, M4), and the fusion neutron shield for ADV-Q5 (M11).
-
-- **SWX-Q4 (producer).** Legal review of the terms in M8's table, before any belt table is shipped.
+- **SWX-Q4 (producer).** Legal review of the terms in M8's table, before any belt table is shipped, and of the credit that the F10.7, Kp and Ap record of M1 asks for.
 
 ## 11. Sources
 
@@ -690,3 +694,5 @@ Not opened, so values taken from them are marked unconfirmed:
 29. *Space Weather Environment During the SpaceX Starlink Satellite Loss in February 2022*. <https://repository.library.noaa.gov/view/noaa/53091>
 30. *Active Radiation Shield for Space Exploration Missions (ARSSEM)*, 2012. <https://arxiv.org/pdf/1209.1907>
 31. Air Force Research Laboratory, *IRENE-AE9/AP9/SPM downloads*, page dated 31 March 2025 (opened). <https://www.vdl.afrl.af.mil/programs/ae9ap9/downloads.php>
+32. WDC-SILSO, Royal Observatory of Belgium, *Monthly smoothed total sunspot number*, version 2.0 (opened). From January 1749, 13-month running mean, license CC BY-NC 4.0. <https://www.sidc.be/SILSO/infosnmstot>
+33. GFZ Helmholtz Centre for Geosciences, *Kp, ap, Ap, SN and F10.7 since 1932* (opened and used by the script). License CC BY 4.0, except for the sunspot numbers. <https://kp.gfz.de/en/data>

@@ -35,7 +35,7 @@ Every number comes from [checks/check_10_failures.py](checks/check_10_failures.p
 | Design flaws and growth | F1 | Established form, fitted | 7 percentage points or less on flights 1 to 5 |
 | Build defects | F0 | Tuned | One rate per quality level |
 | Propagation | F2 | Established carriers, Tuned timings | Which neighbor is hit depends on simplified geometry |
-| Blast on the ground | F1 | Established curve (unconfirmed) | 2% on the curve, a factor of 2 or more in yield |
+| Blast on the ground | F1 | Established curve | 2% on the curve, a factor of 2 or more in yield |
 | Meteoroid flux | F1 | Established (unconfirmed) | A factor of 2 to 3 |
 | Debris flux | F1 table | Tuned to object counts | A factor of 3 or more |
 | Shield limits | F1 | Established (unconfirmed) | 10% in particle size at 7 km/s |
@@ -83,6 +83,8 @@ stateDiagram-v2
 | Wheel, control moment gyro | rated revolutions, 2 | 40 y | | 0.15 |
 | Electronics box | none | 300 y | | 0 |
 | Computer, power converter, motor drive | none | 150 y (fit, below) | | 0 |
+| Sensor on an engine | none | 3×10⁵ s of firing | | 0.10 |
+| Any other sensor | none | 100 y | | 0.10 |
 | Battery | cycles from 06, 4 | 100 y | | 0.20 |
 | Coolant pump | rated hours, 3 | 15 y | $10^{-4}$ per start | 0.20 |
 | Cabin fan, small pump | none | 3 y | | 0.10 |
@@ -167,7 +169,7 @@ Sound parts at rated loads don't break. A break means the load was wrong, the en
 
 **Docking capture.** Each capture mechanism has a hidden margin on its rated contact limits, uniform from 1.0 to 1.5 and fixed at build ([SRF-M11](09-surface-contact-and-landing.md)). Dust and wear don't change it.
 
-**Leak or burst.** A crack in a pressure wall becomes critical at depth $a_c=\frac1\pi\left(\frac{K_c}{0.713\,\sigma}\right)^2$, with fracture toughness $K_c$ in MPa√m, hoop stress $\sigma$ in MPa and $a_c$ in m. If $a_c$ is more than the wall thickness, the crack goes through and leaks. Otherwise the wall bursts. For 2219 aluminum with $K_c$ = 33 (unconfirmed), $a_c$ is 17 mm at 200 MPa and 7.1 mm at 310 MPa. Lightly stressed cabins leak, and thick, hard-worked tanks burst.
+**Leak or burst.** A crack in a pressure wall becomes critical at depth $a_c=\frac1\pi\left(\frac{K_c}{0.713\,\sigma}\right)^2$, with fracture toughness $K_c$ in MPa√m, hoop stress $\sigma$ in MPa and $a_c$ in m. If $a_c$ is more than the wall thickness, the crack goes through and leaks. Otherwise the wall bursts. For 2219-T87 aluminum document 03 gives 28 MPa√m, so $a_c$ is 12 mm at 200 MPa and 5.1 mm at 310 MPa. Welds in this alloy average 43 to 56 MPa√m as welded and 34 to 45 after heat treatment [27], so the plate value is on the safe side. An alloy without a value in document 03 uses 28 if it is aluminum and 80 if it is steel (Tuned). Lightly stressed cabins leak, and thick, hard-worked tanks burst.
 
 ### FLR-M5 Design flaws and reliability growth
 
@@ -203,6 +205,27 @@ This formula is for calibration only, and 6,000 simulated programs confirm it. N
 | Typical | 45 | 28 | 20 | 14 | 9.2 | 5.9 | 3.1 | 1.8 | 4.9 |
 | Experienced team | 26 | 15 | 10 | 7.4 | 4.7 | 3.0 | 1.6 | 0.9 | 2.5 |
 | Experienced, 20% new parts | 5.9 | 3.2 | 2.2 | 1.5 | 1.0 | 0.6 | 0.3 | 0.2 | 0.5 |
+
+**What a player can do about the first flight.** These are the model's figures for a typical team, except in the last three rows.
+
+| Choice | Chance of losing flight 1, % | 2 | 3 | 10 |
+|---|---|---|---|---|
+| No ground tests | 79 | 51 | 33 | 12 |
+| Typical tests | 45 | 28 | 20 | 9.2 |
+| The same with 10 static fires instead of 2 | 41 | 24 | 16 | 7.6 |
+| Long campaign: 50 flight-equivalents of component testing, 20 static fires | 39 | 22 | 14 | 6.0 |
+| Ground tests without end | 37 | 19 | 11 | 3.9 |
+| Typical tests, half of the parts new | 26 | 15 | 10 | 4.7 |
+| Typical tests, a fifth of the parts new | 11 | 6.4 | 4.3 | 1.9 |
+| First-time team, typical tests, all parts new | 68 | 47 | 34 | 17 |
+| First-time team, half of the parts new | 44 | 27 | 19 | 8.8 |
+| First-time team, a fifth of the parts new | 21 | 12 | 8.0 | 3.6 |
+
+- **Ground firings.** The first few are worth most, taking the loss from 79% to 45%. After that they gain little, because 30% of flaws show only in flight.
+- **A simpler design** made mostly of proven parts is the strongest choice.
+- **An uncrewed prototype** doesn't save the rocket, but it decides who is aboard. If a crew first flies on flight 3, their rocket is lost in 20% of cases instead of 45%, and on flight 10 in 9%. A launch escape system (FLR-M9) can still save the crew.
+
+**The dial.** The constant 3.41 in $A$ sets all of these together. A value of 2.0 would lose 30% of typical first flights and 6% of tenth flights, and 1.3 would lose 20% and 4%. Whether to move it is [FLR-Q2](#10-questions-for-other-teams).
 
 **Fit.** $A$ was fitted to brand-new rockets since 1990: 11 of 22 first flights failed, then 6 of 20, 2 of 15, 2 of 13 and 1 of 12 [1]. The data barely fix $s$: anything from 0.05 to 0.3 fits almost as well. The FAA's guide to failure probability [13] has not been compared with it.
 
@@ -281,36 +304,39 @@ Two strings with a 1% chance each fail together once in 10,000 missions. A flaw 
 | Wall burn-through | 10 s | 100% |
 | Hot-gas leak | 30 s | 100% |
 
-**Fragments.** Steel of thickness $h=\left(E/1.4\times10^9\right)^{2/3}/d$ stops a piece with energy $E$ (J) and width $d$ (m), $h$ in m (Ballistic Research Laboratory formula, unconfirmed). Aluminum needs 2.5 times as much (Tuned). A 0.1 kg blade at 400 m/s and 3 cm wide needs 11 mm, and a third of a turbine disk, 5 kg at 300 m/s and 12 cm wide, needs 25 mm. An uncontained engine throws three pieces in the plane of its turbine at hidden angles, and each strikes the first component on its line. A burst tank or bottle throws the pieces of STR-M7, which share 20% of the stored gas energy $pV/(\gamma-1)$ as kinetic energy in proportion to their mass (Tuned).
+**Fragments.** A piece with energy $E$ (J) and width $d$ (m) just pierces steel of thickness $h=\left(E/1.44\times10^9\right)^{2/3}/d$ m, by the Ballistic Research Laboratory formula [30]. Aluminum needs 2.5 times as much (Tuned). A 0.1 kg blade at 400 m/s and 3 cm wide pierces 10 mm, and a third of a turbine disk, 5 kg at 300 m/s and 12 cm wide, 24 mm. The standard advises a shield 1.25 times that thick. An uncontained engine throws three pieces in the plane of its turbine at hidden angles, and each strikes the first component on its line. A burst tank or bottle throws the pieces of STR-M7, which share 20% of the stored gas energy $pV/(\gamma-1)$ as kinetic energy in proportion to their mass (Tuned).
 
-**Leaks and fire.** A compartment burns when fuel is between its flammability limits by volume (hydrogen 4 to 75%, methane 5 to 15%, kerosene vapor 0.7 to 5%, all unconfirmed), oxygen is present, and something is above 850 K or sparking. Purging with 1 kg/s of nitrogen keeps a hydrogen leak of up to 3 g/s safe, or 30 g/s of methane. Heat released is burned fuel times 120, 50 or 43 MJ/kg for the three fuels. Outside a cabin, fire needs its own oxidizer leak above about 20 km (Tuned). Cabin fires follow document 07.
+**Leaks and fire.** A compartment burns when fuel is between its flammability limits by volume (hydrogen 4 to 75%, methane 5 to 15% and alcohol vapor 3.3 to 19% [28], kerosene vapor 0.7 to 4.8% [29]), oxygen is present, and something is above 850 K or sparking. Purging with 1 kg/s of nitrogen keeps a hydrogen leak of up to 3 g/s safe, or 30 g/s of methane or 56 g/s of alcohol vapor. Heat released is burned fuel times 120, 50, 27 or 43 MJ/kg for the four fuels in that order. Outside a cabin, fire needs its own oxidizer leak above about 20 km (Tuned). Cabin fires follow document 07.
+
+**Heat to the neighbors.** A fire sends out 30% of its heat as radiation, shared among the parts around it by the view shares $R_{ij}$ of [THP-M1](06-thermal-and-power.md), seen from the leaking part. The rest warms the gas in the compartment. A jet of hot gas gives all its heat to the first component on its hidden line (Tuned).
 
 ### FLR-M9 Explosions
 
-**F1. One evaluation per receiver, about 60 operations.** Propellants that mix before they burn explode with an equivalent TNT mass $W=Y m_p$, where $m_p$ is the mass of fuel and oxidizer in the tanks that opened, which STR-M7 supplies. Side-on overpressure at sea level depends on the scaled distance $Z=R/W^{1/3}$ (m/kg$^{1/3}$): $p_0=\exp\left(\sum_i k_i(\ln Z)^i\right)$ kPa. This is Swisdak's simplified fit to the Kingery curves for bursts on the ground [15] (coefficients unconfirmed).
+**F1. One evaluation per receiver, about 60 operations.** Propellants that mix before they burn explode with an equivalent TNT mass $W=Y m_p$, where $m_p$ is the mass of fuel and oxidizer in the tanks that opened, which STR-M7 supplies. Side-on overpressure at sea level depends on the scaled distance $Z=R/W^{1/3}$ (m/kg$^{1/3}$): $p_0=\exp\left(\sum_i k_i(\ln Z)^i\right)$ kPa. This is the simplified fit to the Kingery curves for bursts on the ground, with the metric coefficients of the United States explosives safety board [26].
 
 | $Z$ | $k_0$ | $k_1$ | $k_2$ | $k_3$ | $k_4$ |
 |---|---|---|---|---|---|
 | 0.2 to 2.9 | 7.2106 | −2.1069 | −0.3229 | 0.1117 | 0.0685 |
-| 2.9 to 23.8 | 7.5938 | −3.0523 | 0.40977 | 0.0261 | −0.01267 |
+| 2.9 to 23.8 | 7.59345 | −3.05133 | 0.40908 | 0.02633 | −0.01270 |
 | 23.8 to 198.5 | 6.0536 | −1.4066 | | | |
 
 $Z$ is clamped to this range. At air pressure $p_a$, use $Z'=Z\,(p_a/101325)^{1/3}$ and multiply the result by $p_a/101325$. The same 50 t blast gives 143 kPa at 100 m on the ground and 41 kPa at 30 km altitude. The shock moves at $U=c_a\sqrt{1+6p_0/(7p_a)}$, with $c_a$ the local speed of sound and $p_0$ and $p_a$ in the same unit: 340 m/s and 101.3 kPa at sea level. A table of arrival time against $Z$ is built once. Where $p_a$ is below 100 Pa there is no blast wave and the vacuum rule below applies (Tuned).
 
-| How the propellants meet (yield $Y$, unconfirmed or Tuned) | Hydrogen | Methane | RP-1 | Storable |
+| How the propellants meet, yield $Y$ | Hydrogen | Methane | RP-1 or alcohol | Storable |
 |---|---|---|---|---|
-| Tank opens in flight, ignites at once | 1% | 1% | 1% | 0.5% |
-| Vehicle falls back or collapses on the pad | 10% | 10% | 10% | 5% |
-| Upper value used for siting | 14% | not settled, use 20% | 20% to 227 t, 10% above | 10% |
+| Tank opens in flight, ignites at once (Tuned) | 1% | 1% | 1% | 0.5% |
+| Vehicle falls back or collapses on the pad (Tuned) | 10% | 10% | 10% | 5% |
+| Upper value for siting a launch pad [15] | 14%, or $6.15\,m_p^{2/3}$ kg of TNT if that is larger | not settled, use 20% | 20% to 227 t, 10% above | 10% |
+| Upper value for siting a test stand [15] | The same | not settled, use 20% | 10% | 5% |
 
 | Propellant, falling back on the pad | TNT | 69 kPa: pad structure wrecked | 35 kPa: capsule limit | 7 kPa: thin tanks and light buildings | 1 kPa: windows | Fireball, width and time | Warning needed |
 |---|---|---|---|---|---|---|---|
-| 30 t RP-1 | 3 t | 56 m | 82 m | 0.26 km | 1.1 km | 104 m, 8 s | 1.0 s |
-| 500 t RP-1 | 50 t | 143 m | 209 m | 0.66 km | 2.7 km | 257 m, 20 s | 2.0 s |
-| 2,700 t, mostly RP-1 | 270 t | 250 m | 366 m | 1.2 km | 4.8 km | 441 m, 34 s | 2.7 s |
-| 4,900 t methane | 490 t | 305 m | 446 m | 1.4 km | 5.8 km | 533 m, 41 s | 3.0 s |
+| 30 t RP-1 | 3 t | 56 m | 82 m | 0.26 km | 1.1 km | 107 m, 9 s | 1.0 s |
+| 500 t RP-1 | 50 t | 143 m | 209 m | 0.66 km | 2.7 km | 268 m, 25 s | 2.0 s |
+| 2,700 t, mostly RP-1 | 270 t | 250 m | 366 m | 1.2 km | 4.8 km | 464 m, 45 s | 2.7 s |
+| 4,900 t methane | 490 t | 305 m | 446 m | 1.4 km | 5.8 km | 563 m, 56 s | 3.0 s |
 
-The pressure levels are conventional damage thresholds (unconfirmed). A person is at risk of lung injury above about 100 kPa. The fireball follows $D=2.993\,(m_p/0.4536)^{0.32}$ m and $t=0.232\,(m_p/0.4536)^{0.32}$ s, with $m_p$ in kg, after Gayle and Bransford [2] (coefficients unconfirmed).
+At 69 kPa reinforced concrete is severely damaged, at 34 kPa most other buildings collapse, at 7 kPa window glass shatters, and lung injury begins near 100 kPa [31]. The 35 kPa for a capsule and the reading of 7 kPa for thin tanks are Tuned, and window damage down to 1 kPa is unconfirmed. The fireball follows $D=2.914\,(m_p/0.4536)^{0.325}$ m and $t=0.196\,(m_p/0.4536)^{0.349}$ s, with $m_p$ in kg [2]. The tests behind it scatter by 30% in width and 84% in duration.
 
 **Crew escape.** "Warning needed" is the least time between engine cutoff and explosion for a capsule that starts 40 m above the blast center and leaves at 6 g for 3 s, so that the shock reaches it at 35 kPa or less. The escape is flown by documents 01 to 05. This document supplies the shock, the fireball's heat and the capsule's limit.
 
@@ -398,6 +424,17 @@ The multiplier is capped at 100, beyond which the model means nothing and the sh
 
 **Sensors, F2, 5 values each.** A reading is $r=s\,x(t-\tau)+b+d\,t+\text{noise}$, with $x$ the truth. A healthy sensor has $s$ = 1 and small $b$, owned by documents 02, 05 and 06. Faults set $s$ = −1 (installed backwards), $s$ = 4.448 (wrong unit), a jump in bias $b$, a drift $d$, a stuck value, a delay $\tau$ or silence. Three sensors with a middle-value vote give a wrong output for 0.03% of missions if each is bad in 1%. Requiring two of two to agree before an engine is cut trips falsely in 0.01% and misses a real fault in 2%.
 
+A sensor fault that is there before the first use is a build defect. One that begins in use is wear. Both are fixed at build with the key of FLR-M2 (all Tuned):
+
+| | Build defect | Wear |
+|---|---|---|
+| Begins | At the first power-on | When `run_time` passes the hidden life of the class table |
+| How often | Ten times the chance of an average component in FLR-M6: 0.005, 0.025, 0.1 and 0.25% per sensor at levels A to D, on top of the mission-ending defects there | One of ten engine sensors fails in 0.1% of 30 s firings and 0.5% of 160 s burns |
+| Kinds | 40% reversed or swapped with a neighbor, 20% wrong unit or scale, 40% a fixed bias of 5 to 20 times the healthy one | 40% silent, 30% stuck at the last value, 30% drifting, with the bias growing to 10 times the healthy one over the last 10% of life |
+| Found by | The powered acceptance test, 9 times in 10 | Comparison with other sensors ([PRE-M13](15-prediction-and-explanation.md#pre-m13-naming-the-fault)) or a new calibration |
+
+A sensor lost to heat, a fragment or a cut wire has failed through FLR-M8. Dose has a limit of its own (F56), and a blinded sensor (F34) isn't faulty.
+
 **Software.** The game never invents a bug in a player's script. Every data interface declares a unit and a number range. Units inside a Procedure are checked while it is typed, so a mismatch can arise only where two machines meet, and there the simulation applies the real conversion. A value outside the range stops the program with an error, on every computer running the same version at once. A script that overruns, reads a stale value or divides by zero does what GNC-M18 says and no more. For the agency's own software, trigger flaws from FLR-M5 are limits on a range, never random crashes.
 
 **People, F1.** Each critical action adds $k\,P_{err}$ to a person's `error_count`. $P_{err}$ comes from the performance factor of CRW-M19 in the CREW packet: 0.001 for a rested person and 0.012 at a performance factor of 0.61. $k$ is 1 for a task from memory, 0.3 with a checklist and 0.06 with a checklist and a second person (Tuned, in the spirit of the task factors in [20], unconfirmed). When the count passes a hidden limit drawn as in FLR-M2 with $\eta=\beta=1$, that action goes wrong and the next limit applies. The limits are keyed by campaign seed, person and error number, so they are fixed when the person joins. A thousand critical actions from memory give 1 error when rested and 12 at a performance factor of 0.61. The error is a skipped step, the neighboring switch, or a number with two digits swapped. An "are you sure" check catches it if the player looks. Actions that the player performs are never altered.
@@ -406,7 +443,7 @@ The multiplier is capped at 100, beyond which the model means nothing and the sh
 
 **F1. State: one signature table per component type, 1,800 values for 60 fault modes and 30 sensors.** Document 15 names the fault ([PRE-M13](15-prediction-and-explanation.md#pre-m13-naming-the-fault)) and walks the cause chain. This document supplies what that needs.
 
-- **Signatures.** Each fault mode $m$ has a signature $G_{mk}$: the change in reading $k$ that the fault causes at full size, in the unit of that reading. Signatures are made offline by running the owner models with and without the fault. A fault with no instrumented symptom has an empty signature and can't be named from telemetry.
+- **Signatures.** The readings are the channels that the owner document records, for an engine those of PRP-M18. Each fault mode $m$ has a signature $G_{mk}$: the change in reading $k$ that the fault causes at full size, in the unit of that reading. Signatures are made offline by running the owner models with and without the fault. A fault with no instrumented symptom has an empty signature and can't be named from telemetry.
 - **Parents and evidence.** The cause column of the [failure-mode table](#7-failure-mode-table) lists what can lead to each fault, and the symptom column lists the readings and inspections that show it.
 - **The diagnosed copy of HEALTH** is refreshed at 1 Hz for every vehicle in Live or Fast, and on events in Coast and Campaign. It never depends on which vehicle the player is looking at.
 - The candidate list always carries "the world is not as believed" from [document 14](14-world-knowledge.md). It has no signature here.
@@ -450,7 +487,7 @@ With the rule off, every unit of a type behaves alike and wears out at a known u
 |---|---|
 | Live, Fast | Use and limits at each owner's step. Propagation every 10 ms. |
 | Coast | Rates averaged over each orbit or day-night cycle, crossing times solved in advance. One daily draw per object for FLR-M3. |
-| Campaign | The same as Coast for each unit in service. Delegated flights add the use from their certified table. A flight that would bring any counter within 10% of its hidden limit, and the first firing or flight of a new unit, run as full jobs ([foundations, section 4.4](00-foundations.md#44-delegated-flights)). The table never decides a failure. Debris shells step at 0.1 year. |
+| Campaign | The same as Coast for each unit in service. Delegated flights add the use from their certified table. A flight that would bring any counter within 10% of its hidden limit, the first firing or flight of a new unit, and one that an event of FLR-M3 would hit all run as full jobs ([foundations, section 4.4](00-foundations.md#44-delegated-flights)). The table never decides a failure. Debris shells step at 0.1 year. |
 
 **Hand-off.** Use $X$ is the only quantity carried, and it is copied unchanged. The rate is recomputed from the new regime's drivers. Daily cells start at fixed times and don't notice a change of regime. Leaving Live requires the propagation queue to be empty, no fire and no growing fault. A blast, a fragment in flight or a leak faster than 1% per hour keeps the object in Live. Faults conserve mass and energy through their owners' packets: a hole moves gas, a break splits momentum by STR-M7.
 
@@ -530,7 +567,7 @@ This is the starting set. The cause column names the quantity and its limit, wit
 | F32 | Gimbal actuator jams | `gimbal_travel`, use; stall load [05, 02] | Command and position disagree | Off-center thrust | Shut that engine down, trim with others |
 | F33 | Wheel or gyro bearing seizes | `wheel_revolutions`, use; `cmg_bearing_load` over limit [05] | Motor current rises | Less control torque | Unload it, use thrusters |
 | F34 | Star tracker blinded | Protons over 1,000 per cm² s, or Sun in view [05, 08] | Lost stars | Attitude drifts | Hold on gyros, turn away |
-| F35 | Sensor stuck, drifting or reversed | Build defect, use, dose | Disagrees with its neighbors | False cutoff or wrong steering | Vote it out, inhibit the limit |
+| F35 | Sensor stuck, drifting or reversed | Build defect or `run_time` over its life (FLR-M12), dose | Disagrees with its neighbors | False cutoff or wrong steering | Vote it out, inhibit the limit |
 | F36 | Number out of range | Value over the declared range [05] | Computer stops, and so does its twin | Guidance lost | Different backup software |
 | F37 | Unit mismatch | Two machines declare different units on one interface [05] | Residuals that always lean one way | Missed corridor | Independent orbit fix, correction burn |
 | F38 | Script overruns or acts on old data | Operations over budget, data age [05] | Late or repeated commands | Wrong burn | Take over by hand |
@@ -579,6 +616,8 @@ This is the starting set. The cause column names the quantity and its limit, wit
 | F81 | Drive heating system fails (**Speculative**) | `run_time` over a hidden life, 5 years at full power, shape 2 [12] | Heating power falls | Drive goes out, or runs at 0.67 on two modules of three | Spare module |
 | F82 | Driver energy store fails (**Speculative**) | `driver_pulses` over a hidden life, 10⁹ pulses or 10⁴ starts, shape 2 [12] | No charge | No restart | Spare store |
 | F83 | Fuel scoop overheats (**Speculative**) | Face above 1,900 K for carbon, 1,200 K for metal [12] | Face temperature | Scoop lost | Higher pass, slower pass |
+| F84 | Floating capsule settles on its side or upside down | `float_tilt` over 90° once settled [09] | Tilt reading, water at the hatch | Hatch and antennas under water | Uprighting bags, wait for divers |
+| F85 | Floating vehicle sinks | `flood_mass` over the water its hull displaces, less its own mass [09] | Water in the cabin, floats lower | Vehicle lost | Close vents and hatch, leave by raft |
 
 ## 8. Validation
 
@@ -624,7 +663,7 @@ The script makes 37 comparisons in about 12 seconds. 33 meet their tolerance and
 - **V12c.** The breakup model is known to undercount this event. The target was a complete satellite with many light panels. Its real count should be entered as data in campaigns that include it. V12a passes by a narrow margin for the same reason.
 - **V13b.** Ten square meters per object was a first guess. Fitting 5.7 m² brings the total to 10.8. The population then stays level for about 50 years, as in [6], and grows by 36% in 200.
 
-V1 to V3 carry the most weight: they show that step size and warp can't change a failure. V10, V11b and V14 compare a formula with a value that was not read in its source, so they show consistency and no more. V14b checks that the flight table was entered correctly.
+V1 to V3 carry the most weight: they show that step size and warp can't change a failure. V10, V11b and V14 compare a formula with a value that was not read in its source, so they show consistency and no more. The formula of V10 itself has been read. V14b checks that the flight table was entered correctly.
 
 **Traceable-cause fixtures.** These replay real events through the whole system as headless missions. All are targets. Apollo 13, CRS-7 and Ariane 501 are written out as cause chains in [document 15](15-prediction-and-explanation.md). Facts without a source number are unconfirmed and should be checked against [16] to [19].
 
@@ -645,23 +684,24 @@ Seven people died aboard Challenger: Francis Scobee, Michael Smith, Judith Resni
 
 ## 9. What is uncertain or speculative
 
-- **Values not read in a source.** The shield coefficients, the Grün constants, the blast curve, the explosive yields, the damage pressures and four of the five long launch records.
+- **Values not read in a source.** The shield coefficients, the Grün constants, the siting pressures of FLR-V10, the task factors for crew errors and four of the five long launch records.
 - **The class table is Tuned.** Only its electronics and early-failure rows are tied to data, and both are fits. Life-support lives decide long missions and should be replaced with Station experience.
 - **Debris flux** is a scaling from object counts. The 1 mm to 1 cm range causes most penetrations and is the least known in reality too.
+- **Sensor lives and defect rates** are Tuned with no data behind them. Test-stand records should replace them.
 - **Methane yield** is not settled. Published test programs should set it.
 - **Growth.** The exponent $s$ is poorly fixed, and the experience rule rests on two fitted points.
 - **Speculative:** lives and faults of fusion drives, starship dust shields and large superconducting magnets (F66 to F68, F78, F80 to F83), and any failure statistics for settlements.
 
 ## 10. Questions for other teams
 
-- **FLR-Q2 (game design).** The fitted model loses 45% of first flights of an all-new rocket. The rate is never displayed. Is it right for the campaign, given an uncrewed prototype and a restart that costs only labor time?
+- **FLR-Q2 (game design).** The fitted model loses 45% of first flights of an all-new rocket. The rate is never displayed. Is it right for the campaign, given what a player can do about it (FLR-M5) and a restart that costs only labor time? The dial is the constant 3.41 in $A$: 2.0 gives 30% and 1.3 gives 20%. Moving it leaves the record of 11 losses in 22 first flights behind, and the team factors and quality level C, which were fitted with 3.41, then need a new fit.
 
 ## 11. Sources
 
 Sources marked "read" were opened and the cited values found in them. Values attributed to the others are marked unconfirmed in the text. "Record not confirmed" means that the linked catalog entry showed no title.
 
 - [1] Seradata, [*Maiden flights are becoming more reliable*](https://www.seradata.com/maiden-flights-are-becoming-more-reliable-2/), no date shown. Failures by flight number for brand-new launch vehicles since 1990. Read.
-- [2] Gayle and Bransford, 1965, NASA report on the size and duration of fireballs: [NTRS 19650022652](https://ntrs.nasa.gov/citations/19650022652). Not read, record not confirmed.
+- [2] Gayle and Bransford, *Size and Duration of Fireballs from Propellant Explosions*, NASA TM X-53314, 1965. [NTRS 19650022652](https://ntrs.nasa.gov/citations/19650022652). Equations 6 and 7. Read.
 - [3] NASA Johnson Space Center, *Handbook for Designing MMOD Protection*, JSC-64399, 2009. [NTRS 20090010053](https://ntrs.nasa.gov/citations/20090010053). Not read.
 - [4] The NASA standard breakup model, through [*Investigating the risks of debris-generating ASAT tests in the presence of megaconstellations*](https://arxiv.org/pdf/2111.12196), arXiv. Not read.
 - [5] Castet and Saleh, satellite reliability fit: [Reliability Engineering and System Safety 94 (11), 2009, 1718–1728](https://econpapers.repec.org/RePEc:eee:reensy:v:94:y:2009:i:11:p:1718-1728). Not read, record not confirmed.
@@ -674,7 +714,7 @@ Sources marked "read" were opened and the cited values found in them. Values att
 - [12] Station failure rates and spares: [NTRS 20200002558](https://ntrs.nasa.gov/citations/20200002558) and [NTRS 20210017424](https://ntrs.nasa.gov/citations/20210017424). Not read, records not confirmed.
 - [13] FAA, [*Guide ELV Probability Failure Analysis*](https://www.faa.gov/sites/faa.gov/files/space/legislation_regulation_guidance/Guide-ELV-Probability-Failure-Analysis.pdf). Not read.
 - [14] Department of Defense, [*MIL-HDBK-189C*](https://www.dote.osd.mil/Portals/97/docs/TEMPGuide/MIL-HDBK-189C.pdf), on Duane and Crow-AMSAA growth. Not read.
-- [15] Swisdak's simplified airblast equations: [ADA526744](https://apps.dtic.mil/sti/pdfs/ADA526744.pdf), record not confirmed. FAA, [*Explosive Siting Requirements*](https://www.federalregister.gov/documents/2012/09/07/2012-21922/explosive-siting-requirements), 2012, for yields and siting distances. Not read.
+- [15] FAA, [*Explosive Siting Requirements*](https://www.federalregister.gov/documents/2012/09/07/2012-21922/explosive-siting-requirements), 2012. Table E-5, explosive equivalents of liquid propellants on test stands and launch pads. It lets alcohol stand in for RP-1. Read. The siting pressures of FLR-V10 were not found in it.
 - [16] *Columbia Accident Investigation Board Report*, volume 1, 2003. [Copy](https://ehss.energy.gov/deprep/archive/documents/0308_caib_report_volume1.pdf). Not read.
 - [17] *Mars Climate Orbiter* mishap report, 1999. [Copy at the University of Glasgow](https://www.dcs.gla.ac.uk/~johnson/Mars/MCO_report.pdf). Not read.
 - [18] AMOS-6 findings as reported by [Space.com](https://www.space.com/35198-spacex-rocket-explosion-january-8-launch-date.html), January 2017. Not read.
@@ -685,3 +725,9 @@ Sources marked "read" were opened and the cited values found in them. Values att
 - [23] Space Daily, [*The complete story of Voyager's interstellar mission*](https://www.spacedaily.com/sd-d-the-complete-story-of-voyagers-interstellar-mission-how-two-1977-spacecraft-became-humanitys-longest-running-engineering-achievement-and-what-keeps-them-alive-in-2026/), 2026, no date shown. Both probes operating 49 years after launch. Read.
 - [24] Wikipedia, [*List of space debris producing events*](https://en.wikipedia.org/wiki/List_of_space_debris_producing_events), table for August 2024: Fengyun-1C 3,549 pieces, Cosmos 2251 1,716, Iridium 33 659, Cosmos 1408 1,562. Read.
 - [25] United States Space Force, [*Russian direct-ascent anti-satellite missile test creates significant, long-lasting space debris*](https://www.spaceforce.mil/News/Article/2842957/russian-direct-ascent-anti-satellite-missile-test-creates-significant-long-last/), November 2021. Read.
+- [26] Department of Defense Explosives Safety Board, [*Blast Effects Computer, Open*, Technical Paper 20](https://www.denix.osd.mil/ddes/denix-files/sites/32/2018/07/2018-06-11-DDESB-TP-202c-DDESB-Blast-Effects-Computer-Open-BEC-O2c-V...-1.pdf), 2018, table 2-4. Read.
+- [27] Forman, Glorioso and Medlock, *Flaw Growth Behavior in Thick Welded Plates of 2219-T87 Aluminum at Room and Cryogenic Temperatures*, NASA TN D-7377, 1973, table VII. [NTRS 19730021214](https://ntrs.nasa.gov/api/citations/19730021214/downloads/19730021214.pdf). Read.
+- [28] Zabetakis, *Flammability Characteristics of Combustible Gases and Vapors*, Bureau of Mines Bulletin 627, 1965. [Copy at the Centers for Disease Control and Prevention](https://stacks.cdc.gov/view/cdc/235822/cdc_235822_DS1.pdf). Read.
+- [29] California Institute of Technology, Explosion Dynamics Laboratory, [*Flammability*](https://shepherd.caltech.edu/EDL/PublicResources/flammability.html). Aviation kerosene, after Bureau of Mines Bulletin 680. Read.
+- [30] Department of Energy standard 3014, [evaluation of steel targets](https://nuclearpowerradiation.tpub.com/std3014/Evaluation-Of-Steel-Targets-73.htm). The equation is badly printed in this copy, but its constant, units and the factor of 1.25 are clear. Read.
+- [31] Wikipedia, [*Overpressure*](https://en.wikipedia.org/wiki/Overpressure). Damage levels. Read.

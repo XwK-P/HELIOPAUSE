@@ -34,12 +34,12 @@ The milestones are those of the production plan. A row can hold several comparis
 |---|---|---|---|---|---|---|---|
 | Probe | 6 | 0 | 0 | 0 | 0 | 1 | 7 |
 | Stand | 42 | 0 | 4 | 4 | 12 | 22 | 84 |
-| Seat | 67 | 0 | 14 | 3 | 1 | 7 | 92 |
+| Seat | 67 | 0 | 15 | 4 | 1 | 7 | 94 |
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
-| Orbit | 71 | 0 | 10 | 22 | 2 | 27 | 132 |
+| Orbit | 71 | 0 | 11 | 22 | 2 | 27 | 133 |
 | Release 1 | 69 | 2 | 24 | 37 | 3 | 21 | 156 |
 | Later | 112 | 1 | 52 | 35 | 2 | 40 | 242 |
-| **All** | 369 | 3 | 104 | 101 | 20 | 119 | 716 |
+| **All** | 369 | 3 | 106 | 102 | 20 | 119 | 719 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
@@ -52,19 +52,19 @@ The milestones are those of the production plan. A row can hold several comparis
 | [05-attitude-guidance-navigation-communication](05-attitude-guidance-navigation-communication.md) | 32 | 0 | 5 | 8 | 0 | 14 | 59 |
 | [06-thermal-and-power](06-thermal-and-power.md) | 14 | 0 | 12 | 4 | 0 | 6 | 36 |
 | [07-life-support-and-crew](07-life-support-and-crew.md) | 13 | 0 | 1 | 0 | 1 | 9 | 24 |
-| [08-space-weather-and-radiation](08-space-weather-and-radiation.md) | 23 | 0 | 14 | 8 | 1 | 1 | 47 |
+| [08-space-weather-and-radiation](08-space-weather-and-radiation.md) | 23 | 0 | 15 | 8 | 1 | 1 | 48 |
 | [09-surface-contact-and-landing](09-surface-contact-and-landing.md) | 14 | 0 | 6 | 8 | 0 | 8 | 36 |
 | [10-failures-and-reliability](10-failures-and-reliability.md) | 20 | 0 | 4 | 7 | 0 | 12 | 43 |
 | [11-off-world-industry](11-off-world-industry.md) | 15 | 0 | 7 | 6 | 0 | 4 | 32 |
 | [12-advanced-propulsion-and-deep-space](12-advanced-propulsion-and-deep-space.md) | 17 | 0 | 6 | 2 | 0 | 3 | 28 |
 | [14-world-knowledge](14-world-knowledge.md) | 12 | 0 | 2 | 4 | 0 | 5 | 23 |
-| [15-prediction-and-explanation](15-prediction-and-explanation.md) | 25 | 0 | 3 | 1 | 2 | 0 | 31 |
+| [15-prediction-and-explanation](15-prediction-and-explanation.md) | 25 | 0 | 4 | 2 | 2 | 0 | 33 |
 | [missions/apollo-11](missions/apollo-11.md) | 24 | 0 | 6 | 9 | 0 | 0 | 39 |
 | [missions/booster-recovery](missions/booster-recovery.md) | 22 | 0 | 6 | 7 | 0 | 2 | 37 |
 | [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
 | [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 369 | 3 | 104 | 101 | 20 | 119 | 716 |
+| **All** | 369 | 3 | 106 | 102 | 20 | 119 | 719 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.

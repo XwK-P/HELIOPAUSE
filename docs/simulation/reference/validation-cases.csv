@@ -312,6 +312,7 @@ CRW-V9,1,"Ten days flown as 2 d Live, 6 d Coast, 2 d Live against all Live, two 
 CRW-V10,1,O₂ and CO₂ at the 352 W design spacewalk rate (kg/h),"0.086, 0.109 [2]",5%,kg/h,[2],component test,pass,"0.0884, 0.105",PASS,,seat,07-life-support-and-crew.md
 CRW-V11,1,"Hidden-limit mechanism against the published rate: mean serious medical events for a crew of four over 900 days, and the chance of at least one","0.591, 0.446",5%,,see document,design script,pass,"0.593, 0.450",PASS,,later,07-life-support-and-crew.md
 SWX-V1,1,"Yearly F10.7 from sunspot number, 1991–2024, rms error",5 or less,see document,%,[10],design script,fit,4.7,Fit,,orbit,08-space-weather-and-radiation.md
+SWX-V1b,1,The same on 1951–1957,5 or less,see document,%,[33],design script,miss,5.04,Miss,,orbit,08-space-weather-and-radiation.md
 SWX-V2a,1,"Flares per cycle, M5 or larger",350,20%,count,[6],design script,pass,372,Pass,,release 1,08-space-weather-and-radiation.md
 SWX-V2b,1,"Flares per cycle, X10 or larger",8,20%,count,[6],design script,fit,6.8,Fit,,release 1,08-space-weather-and-radiation.md
 SWX-V2c,1,"Flares per cycle, X20 or larger",under 1,see document,count,[6],design script,miss,1.23,Miss,,release 1,08-space-weather-and-radiation.md
@@ -526,8 +527,9 @@ PRE-V7,1,"Linear center after a 5% edit, in half widths",Exact run,0.2,,see docu
 PRE-V8,1,"Coverage of apogee and mean of 35 values, seven programs",90%,2 points,%,see document,design script,pass,89.4 to 90.8%,"Checked, pass",,seat,15-prediction-and-explanation.md
 PRE-V8,2,"Rank histogram, chi-square probability",above 0.01,see document,,see document,design script,pass,0.17,"Checked, pass",,seat,15-prediction-and-explanation.md
 PRE-V8,3,"Coverage with a branch: commanded cutoff, propellant run dry",90%,2 points; 3.8 for 574 flights,%,see document,design script,pass,"91.4%, 90.2%","Checked, pass",,seat,15-prediction-and-explanation.md
-PRE-V8,4,Control: burnout speed coverage when repeats are taken as independent,below 87%,see document,%,see document,design script,miss,88.2%,"Checked, miss",,seat,15-prediction-and-explanation.md
-PRE-V8,5,"Control: specific impulse coverage, same mistake","45.1%, closed form",3 points,%,see document,design script,pass,45.8%,"Checked, pass",,seat,15-prediction-and-explanation.md
+PRE-V8,4,"Apogee coverage before any test, when true mass growth is cut off at zero",90%,2 points,%,see document,design script,miss,92.1%,"Checked, miss",,seat,15-prediction-and-explanation.md
+PRE-V8,5,Control: burnout speed coverage when repeats are taken as independent,below 87%,see document,%,see document,design script,miss,88.2%,"Checked, miss",,seat,15-prediction-and-explanation.md
+PRE-V8,6,"Control: specific impulse coverage, same mistake","45.1%, closed form",3 points,%,see document,design script,pass,45.8%,"Checked, pass",,seat,15-prediction-and-explanation.md
 PRE-V9,1,"Flights wholly inside the drawn band, 131 values: unit B weighed; sister unit flown too",99%,1 point,%,see document,design script,pass,"98.7%, 98.5%","Checked, pass",,stand,15-prediction-and-explanation.md
 PRE-V10,1,"Apogee coverage at 1/4, 1/2, 3/4 burn, with and without tank gauge, and after burnout",90%,2 points,%,see document,design script,pass,88.7 to 91.0%,"Checked, pass",,seat,15-prediction-and-explanation.md
 PRE-V10,2,Control: readings compared at the same burn fraction,below 87%,see document,%,see document,design script,pass,72.1%,"Checked, pass",,seat,15-prediction-and-explanation.md
@@ -547,6 +549,7 @@ PRE-V19,1,"Calibration on the real implementation, every family: moment band; dr
 PRE-V20,1,"Same log, shares and chain at any warp and on any platform",Identical,see document,,see document,headless mission,mixed,,"Target, headless mission",,stand,15-prediction-and-explanation.md
 PRE-V21,1,"Right fault ranked first of six, full size",100%,5 points,%,see document,design script,miss,84.9%,"Checked, miss",,seat,15-prediction-and-explanation.md
 PRE-V22,1,"Stock runs out inside its window, moment band",90%,1 point,%,see document,design script,pass,"90.5%, 89.9%","Checked, pass",,orbit,15-prediction-and-explanation.md
+PRE-V23,1,"Next unit inside its 90% band after a lucky escape, true spread twice the table's",90%,2 points,%,see document,design script,fit,90.0%,Fit: the factor of 4 was chosen here,,seat,15-prediction-and-explanation.md
 APO-V1a,1,"S-IC cutoff, s",161.63,2%,s,[1],design script,pass,159.68,Pass,,orbit,missions/apollo-11.md
 APO-V1b,1,"Speed there, ft/s","9,068.6",1%,ft/s,[1],design script,fit,"9,086",Fit,,orbit,missions/apollo-11.md
 APO-V1c,1,"Mach 1, s",66.3,2%,s,[1],design script,miss,64.8,Miss,,orbit,missions/apollo-11.md
@@ -652,19 +655,19 @@ FIR-V5,1,"Sound power summed over bands and directions, dB",177.2,0.5,dB,Analyti
 FIR-V6,1,Heat taken up by water over heat given up,1,1%,,Analytic,design script,pass,0.9999,Pass,,stand,missions/first-static-firing.md
 FIR-V7,1,Thrust; propellant flow,93.0 kN; 44.9 kg/s,1%,kN,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V7,2,Exit pressure; expanded jet speed,"0.767 atm; 2,275 m/s",5%; 3%,atm,see document,component test,target,,,,stand,missions/first-static-firing.md
-FIR-V7,3,"Throat wall, hot side",984 K,10 K,K,see document,component test,target,,,,stand,missions/first-static-firing.md
+FIR-V7,3,"Throat wall, hot side",832 K,10 K,K,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V8,1,Command to 90% pressure,1.07 s,0.05 s,s,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V8,2,Cutoff to half pressure; to 10%,0.91; 2.04 s,0.1 s,s,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V8,3,"Impulse after cutoff, seconds of full thrust",0.86 s,10%,s,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V9,1,Cell length; first bright spot,1.22 m; 0.48 m,10%,m,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V9,2,"Bright spots in the gap, each dimmer than the last",4,exact,,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V9,3,"Pressure, temperature and outline along the axis, to 5 $D_e$",Table in section 4,10%,,see document,component test,target,,,,stand,missions/first-static-firing.md
-FIR-V10,1,Afterburning heat released at the plate,48%,5 points,%,see document,component test,target,,,,stand,missions/first-static-firing.md
+FIR-V10,1,Afterburning heat released at the plate,46%,5 points,%,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V10,2,End of afterburning without a deflector,15.3 $D_e$,15%,,see document,component test,target,,,,stand,missions/first-static-firing.md
-FIR-V11,1,Light of jet and impact: alcohol; kerosene,"12,300 cd; 4.45 million cd",20%,cd,see document,component test,target,,,,stand,missions/first-static-firing.md
-FIR-V11,2,"Lux at A; B; C, alcohol",3.37; 0.530; 0.0101,20%,,see document,component test,target,,,,stand,missions/first-static-firing.md
-FIR-V11,3,"Highest light after cutoff, over steady",7.3,20%,,see document,component test,target,,,,stand,missions/first-static-firing.md
-FIR-V12,1,Outflow temperature; speed; steam made,366 K; 351 m/s; 132 kg/s,10 K; 10%; 5%,K,see document,component test,target,,,,stand,missions/first-static-firing.md
+FIR-V11,1,Light of jet and impact: alcohol; kerosene,"11,300 cd; 3.50 million cd",20%,cd,see document,component test,target,,,,stand,missions/first-static-firing.md
+FIR-V11,2,"Lux at A; B; C, alcohol",3.11; 0.489; 0.0093,20%,,see document,component test,target,,,,stand,missions/first-static-firing.md
+FIR-V11,3,"Highest light after cutoff, over steady",8.1,20%,,see document,component test,target,,,,stand,missions/first-static-firing.md
+FIR-V12,1,Outflow temperature; speed; steam made,366 K; 352 m/s; 132 kg/s,10 K; 10%; 5%,K,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V13,1,"Overall level at A; B; C; inside the bunker, glazed",134.8; 116.5; 106.7; 68.0 dB,2 dB,dB,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V13,2,"Each one-third-octave band, 31.5 Hz to 8 kHz, at A, B and C",Table in section 4,3 dB,,see document,component test,target,,,,stand,missions/first-static-firing.md
 FIR-V14,1,Delay at A; at C,0.176; 2.938 s,0.02 s,s,see document,component test,target,,,,stand,missions/first-static-firing.md

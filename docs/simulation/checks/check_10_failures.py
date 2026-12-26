@@ -211,7 +211,7 @@ def m4_strength():
     closed = norm.cdf((1.3 - 1.6) / math.hypot(1.6 * 0.08, 1.3 * 0.07))
     case("FLR-V4", "load above strength, 400,000 units against closed form", (L > S).mean(), closed, 0.03, "")
     # fracture: leak or burst
-    Kc, Y = 33.0, 0.713
+    Kc, Y = 28.0, 0.713                                # toughness of 2219-T87 plate, document 03
     for sig in (150, 200, 310, 400):
         ac = (Kc / (Y * sig)) ** 2 / math.pi * 1e3
         info(f"2219 wall at {sig} MPa: a surface crack {ac:.1f} mm deep is critical, so walls thinner than that leak before they burst")
@@ -297,6 +297,17 @@ def m5_growth():
                      ("experienced, heavy ground tests", fe, HEAVY), ("experienced, 20% new parts", .2 * fe, TYPICAL)):
         q = P(300, f, g)
         print(f"          {nm:40s} " + " ".join(f"{100*q[i-1]:5.1f}" for i in (1, 2, 3, 5, 10, 20, 50, 100, 300)) + f"   {q[:100].sum():.1f}")
+    print("          what a player can do about the first flight of a design (component tests, static fires, in flight-equivalents)   flight 1  2  3  5  10")
+    for nm, f, g in (("no ground tests", 1, (0, 0)), ("light tests 3, 1", 1, LIGHT), ("typical tests 10, 2", 1, TYPICAL), ("ten static fires 10, 10", 1, (10, 10)), ("long campaign 50, 20", 1, (50, 20)),
+                     ("ground tests without end", 1, (1e9, 1e9)), ("half the parts new", .5, TYPICAL), ("a fifth of the parts new", .2, TYPICAL),
+                     ("first-time team, typical", fn, TYPICAL), ("first-time team, half new", .5 * fn, TYPICAL), ("first-time team, a fifth new", .2 * fn, TYPICAL)):
+        q = P(10, f, g)
+        print(f"          {nm:40s} " + " ".join(f"{100*q[i-1]:5.1f}" for i in (1, 2, 3, 5, 10)))
+    m1 = growth(10, 1.0, TYPICAL, S0)
+    for want in (.45, .30, .20):
+        a = -math.log(1 - want) / m1[0]
+        q = -np.expm1(-a * m1)
+        info(f"constant in A for {100*want:.0f}% of first flights lost: {a:.1f}; then flights 2, 3 and 10: " + ", ".join(f"{100*q[i-1]:.0f}%" for i in (2, 3, 10)) + f"; flaws per design {a*nu:.0f}")
     mu = pe[:786].sum()
     case("FLR-V7", "Soyuz-U, 786 flights, growth alone", mu, 21, 1.5, "failures", "read", "ratio")
     info(f"build-quality floor needed for Soyuz-U: {100*(21-mu)/786:.1f}% per flight")
@@ -397,7 +408,7 @@ def m7_redundancy():
 
 
 # ------------------------------------------------------------ blast
-SW = ((0.2, 2.9, (7.2106, -2.1069, -0.3229, 0.1117, 0.0685)), (2.9, 23.8, (7.5938, -3.0523, 0.40977, 0.0261, -0.01267)),
+SW = ((0.2, 2.9, (7.2106, -2.1069, -0.3229, 0.1117, 0.0685)), (2.9, 23.8, (7.59345, -3.05133, 0.40908, 0.02633, -0.01270)),
       (23.8, 198.5, (6.0536, -1.4066)))
 
 
@@ -452,7 +463,7 @@ def m9_blast():
         W = Y * m
         c = W ** (1 / 3)
         lb = m / 0.45359237
-        D, dur = 9.82 * lb**0.320 * 0.3048, 0.232 * lb**0.320
+        D, dur = 9.56 * lb**0.325 * 0.3048, 0.196 * lb**0.349      # Gayle and Bransford, equations 6 and 7, read
         print(f"          {nm:36s} TNT {W/1e3:6.0f} t; 69 kPa {z_for(69)*c:5.0f} m; 35 kPa {z_for(35)*c:5.0f} m; 7 kPa {z_for(7)*c:5.0f} m; 1 kPa {z_for(1)*c/1e3:5.1f} km; "
               f"fireball {D:4.0f} m for {dur:4.1f} s; warning for 35 kPa {warning_time(W,35):.1f} s, for 100 kPa {warning_time(W,100):.1f} s")
     # altitude scaling
@@ -466,10 +477,15 @@ def m9_blast():
         info(f"in vacuum, 10 t of propellant at 10% yield: gas push {math.sqrt(2*m*E)/(4*math.pi*d*d):.0f} Pa s at {d} m, "
              f"{math.sqrt(2*m*E)/(4*math.pi*d*d)*20/1e4:.2f} m/s on a 10 t craft of 20 m2")
     # fragments
-    print("          steel thickness that stops a fragment (ballistic research laboratory formula, memory):")
+    print("          steel thickness that a fragment just pierces (ballistic research laboratory formula, 17,400 in foot, pound and inch units):")
+    brl = 17400 * 1.355818 / 0.0254**3
+    info(f"the same constant in SI units: {brl:.3g}")
     for nm, m, v, d in (("turbine blade", .1, 400, .03), ("third of a turbine disk", 5, 300, .12), ("pump housing piece", 20, 150, .2)):
         E = 0.5 * m * v * v
-        info(f"{nm}: {E/1e3:.0f} kJ, {1e3*(E/1.4e9)**(2/3)/d:.0f} mm steel")
+        info(f"{nm}: {E/1e3:.0f} kJ, {1e3*(E/brl)**(2/3)/d:.1f} mm steel, {1.25e3*(E/brl)**(2/3)/d:.0f} mm to be sure of stopping it")
+    for m in (1e3, 1e4, 1e5):
+        lb = m / 0.45359237
+        info(f"siting yield of {m/1e3:.0f} t of hydrogen and oxygen, larger of 8 W^(2/3) and 14%: {100*max(8*lb**(-1/3), .14):.0f}%")
 
 
 # ------------------------------------------------------------ MMOD
@@ -705,8 +721,12 @@ def m8_propagation():
     for nm, tg in (("turbine blade loss", .02), ("pump overspeed", .1), ("instability burn-through", .5), ("nozzle side load", .5),
                    ("bearing or seal distress", 5), ("wall burn-through", 10), ("hot-gas leak", 30)):
         info(f"{nm}: median growth {tg} s, contained by a redline and shutdown taking {need} s in {100*norm.cdf(math.log(tg/need)/0.5):.1f}% of units")
+    # instruments: constant rate per second of firing, and build defects at ten times the chance of an average component
+    for t in (30, 160):
+        info(f"ten engine sensors with a mean life of 3e5 s: one fails in {100*-math.expm1(-10*t/3e5):.2f}% of {t} s firings")
+    info("chance that a sensor is built wrong, levels A to D, %: " + ", ".join(f"{100*10*d/200:.3f}" for d in (.001, .005, .021, .05)))
     # engine bay leak against purge, by volume
-    for nm, M, lfl in (("hydrogen", 2.016, .04), ("methane", 16.04, .05)):
+    for nm, M, lfl in (("hydrogen", 2.016, .04), ("methane", 16.04, .05), ("alcohol vapor", 46.07, .033)):
         purge = 1.0 / 28.01
         q = lfl * purge / (1 - lfl)
         info(f"{nm} leak that reaches its lower flammability limit against 1 kg/s of nitrogen: {1e3*q*M:.0f} g/s")

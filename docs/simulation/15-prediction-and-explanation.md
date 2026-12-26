@@ -81,8 +81,16 @@ At half a length, a well-tested relative cuts the starting spread to 55% of a fr
 | Drag coefficient, per knot | 12 | 15 | 20 | 25 | 0.5 |
 | Heat-shield conductivity | 10 | 15 | 25 | 35 | 3 |
 | Strength over allowable, mean 1.09 | 2.0 | same | same | same | 2.9 |
+| Injector pressure drop | none | none | none | none | 5 |
+| Pump efficiency | none | none | none | none | 1 |
+| Mixture trim | none | none | none | none | 1.5 |
+| Spool time; shutdown impulse | none | none | none | none | 5; 5 |
+| Burn rate of a solid motor | none | none | none | none | 0.5 |
+| Thrust direction; thrust offset | none | none | none | none | 0.1° per axis; 3 mm |
 | Buckling load, plain or stiffened skin, mean 1.54 or 1.23 | 8.5 or 4.5 | same | same | same | 12.3 or 6.6 |
 | Wear rate | 30 | 40 | 60 | 80 | 20 |
+
+**Engine rows.** The unit spreads of thrust and specific impulse stand for the throat area and combustion efficiency of PRP-M18, 0.5% each. The rows from injector drop to thrust offset take their spreads from the same model. It gives them no offset shared by the type, so a test of one unit says nothing about the next. They reach the instruments through the engine model. When the injector drop is a quarter of chamber pressure, 5% of it moves manifold pressure by 1%. A mixture trim of 1.5% empties one tank 0.45 s before the other in a 30 s firing ([first static firing](missions/first-static-firing.md)).
 
 Mass growth is drawn once per design, so weighing one unit teaches something about the next. The belief about it is centered 60% of the way into the allowance. The example vehicle uses a plain 3% spread.
 
@@ -130,6 +138,8 @@ Four tests on four separate stands give 0.203%. An agency that wrongly treats fo
 | Test to destruction | Strength of the unit destroyed | 1% | none | Unit offset of the others |
 | Flight | Every offset that moves a recorded trace | Tracking and sensor biases from [document 05](05-attitude-guidance-navigation-communication.md) | Weather and load of the day | Offsets that move no trace |
 | Teardown | Wear depth, cracks | 2% | 5% | Parts not opened |
+
+A stand also reads chamber and manifold pressure with a bias of 0.5%, temperatures with 1%, and shaft speed (PRP-M18). These narrow the injector, pump and mixture rows of PRE-M2 for the unit tested.
 
 A ground test counts at its own temperature, burn time and age. Conditions it can't produce, such as wind or dynamic pressure, are taken as those of the planned flight.
 
@@ -219,7 +229,7 @@ To find the factor, keep the $2n$ runs as deviations from the center divided by 
 
 One clean flight is enough, for a narrow range of conditions ([PRE-M9](#pre-m9-range-of-demonstrated-conditions)), and more clean flights widen that range. For a flight to run unattended, the bad edge itself must also clear every limit in that flight's conditions. Wide bands certify easily but then block unattended flight, so a vague prediction gains nothing.
 
-A vehicle that came out worse than the bad edge and survived was lucky. It isn't certified, and its band widens: before learning from the flight, multiply the covariance of the type offsets that the quantity feels by $(z/f_{99})^2$, at most 4, where $z$ is its distance from the center in standard deviations (Tuned, not yet tested).
+A vehicle that came out worse than the bad edge and survived was lucky. It isn't certified, and its band widens: before learning from the flight, multiply the covariance of the type offsets that the quantity feels by 4 (Tuned). If the widths of PRE-M2 are right, only 0.03% of flights escape in this way. If the true spread is 1.5 to 3 times the table's, the next unit then lies inside its 90% band in 89 to 90% of cases, against 68 to 84% without the rule (PRE-V23).
 
 ### PRE-M7 Instant feedback while designing
 
@@ -295,7 +305,7 @@ Along one condition, the range reaches 0.49 lengths beyond a single flight, 0.53
 | time | 64-bit integer | 100 ns ticks from J2000 TDB |
 | id | 32-bit | Order within the campaign's log |
 | object, component | 32-bit each | Serial numbers |
-| type | 16-bit | From the event table |
+| type | 16-bit | From the [event table](#event-types) |
 | quantity | 16-bit | Which quantity, and through it the unit |
 | value, limit | 64-bit real each | Value at the event and the limit that it met |
 | expected | 32-bit real | Center of the prediction at that moment |
@@ -314,6 +324,70 @@ An undetected fault must not show in any log that the player or a script can que
 | Commanded | A person, script or autopilot ordered it | Fans on |
 | Observed | A sensor reported the parent | Pressure reading |
 
+#### Event types
+
+The number in the first column is the type field. New types go at the end, and no number is used twice. For a fault, the quantity field holds 10,000 plus its F number in [document 10](10-failures-and-reliability.md#7-failure-mode-table), and {fault} is the name given there. A limit crossed back uses the same type with the sentence "{quantity} of {part} returned within its limit".
+
+| Letter | Kind of evidence |
+|---|---|
+| K | Known when made: commands, decisions, procedure steps |
+| S | The sensor channels named, if they were fitted, working and received |
+| O | A view from outside: tracking, ground cameras, another craft |
+| C | A report by the crew |
+| G | A ground record: design, build, inspection, loading, transport |
+| P | The part itself, recovered or opened |
+| R | A replica test |
+
+| Type | Event | Owner | Evidence that reveals it | Sentence |
+|---|---|---|---|---|
+| 1 | Engine starts | 02 | S chamber pressure; O | {part} lit {value} s after the order. / {part} did not light. / {part} spiked to {value} on starting, past its limit of {limit}. |
+| 2 | Engine stops | 02 | S chamber pressure, acceleration; O | {part} stopped after {value} s of a planned {expected} s. |
+| 3 | Engine limit crossed | 02 | S wall or turbine temperature, shaft speed, inlet or manifold pressure; R | {quantity} in {part} reached {value}, past its limit of {limit}; {expected} was predicted. |
+| 4 | Engine part fails | 02, 10 | S vibration, chamber pressure; P | {part} failed: {fault} [after using {value} of its life]. |
+| 5 | Combustion instability | 02 | S vibration; P, R | The chamber of {part} rang at {value} Hz. |
+| 6 | Tank pressure leaves its range | 02 | S tank pressure | Pressure in {part} reached {value}, above / below its limit of {limit}; {expected} was planned. |
+| 7 | Valve or regulator fails | 02 | S valve position, flow, pressure; P, R | {part} stuck open / stuck shut / leaked when it was ordered to {action}. |
+| 8 | Propellant or pressurant runs out | 02 | S level, tank pressure | {part} ran out {value} s before / after the planned time. |
+| 9 | Leak, fire or explosion | 02, 07, 10 | S pressure, temperature, smoke; O, C, P | {part} leaked / burned / exploded [and lost {value} kg]. |
+| 10 | Load passes strength | 03 | S strain, acceleration; P, R | {part} broke / buckled at {value} of its design load [; this unit could take {limit}]. |
+| 11 | Crack passes its critical size | 03 | G, P | A crack of {value} mm in {part} passed the critical {limit} mm. |
+| 12 | Separation or deployment | 03 | S separation switch, camera; O, C | {part} separated / opened / did not move {value} s after the order. |
+| 13 | Vehicle breaks up | 03 | O, end of all channels, P | The vehicle broke up at {part} [, where the load was {value} of its limit]. |
+| 14 | Air load passes its limit | 04 | S air data, attitude; O | Dynamic pressure times angle of attack reached {value}, past the limit of {limit}. |
+| 15 | Heat shield passes its limit | 04 | S bond temperature; P | The bond under {part} reached {value} K, past its limit of {limit} K. |
+| 16 | Parachute acts | 04 | S line load, descent rate; O, C, P | {part} opened / tore / did not open at {value} m/s; {expected} m/s was planned. |
+| 17 | Control lost or regained | 05 | S attitude, turn rate; O, C | The vehicle was {value}° off its commanded attitude, past the limit of {limit}°. |
+| 18 | Actuator, wheel or thruster fails | 05, 02 | S position, motor current, turn rate; P, R | {part} failed: {fault}. |
+| 19 | Sensor fails | 10 | S compared with its neighbors; G, P | {part} read {value} while the sensors around it gave {expected}. |
+| 20 | Computer or script stops | 05 | S computer status; G | {part} stopped because {quantity} was {value}, outside its range of {limit}. |
+| 21 | Position fix disagrees | 05 | S navigation; O | The estimated position was {value} from the fix; {expected} was expected. |
+| 22 | Power bus lost or restored | 06 | S bus voltage, current; C, R | {part} lost / regained power [after a current of {value} A]. |
+| 23 | Power source or battery runs low | 06 | S voltage, charge, current | {part} fell to {value}; {expected} was predicted, and the reserve is {limit}. |
+| 24 | Temperature limit crossed | 06 | S temperature; P, R | {part} reached {value} K, past its limit of {limit} K. |
+| 25 | Cooling lost | 06 | S flow, loop level; P | Coolant flow in {part} fell to {value}; {expected} was planned. |
+| 26 | Cabin or suit pressure falls | 07 | S cabin or suit pressure; C | Pressure in {part} fell to {value}, below the limit of {limit}. |
+| 27 | Cabin air leaves its limits | 07 | S gas sensors; C | {quantity} in {part} reached {value}, past the limit of {limit}. |
+| 28 | Any other part fails, such as a life-support machine, landing leg, antenna or drill | 05, 06, 07, 09, 11, 12 | S the channels in the symptom column of its fault; C, P, R | {part} failed: {fault}. |
+| 29 | Crew limit reached | 07 | S suit or medical sensor; C | {quantity} for {person} reached {value}, past the limit of {limit}. |
+| 30 | Illness, injury or death | 07 | C; S medical sensor; O | {person} fell ill / was injured / died. The cause was {cause}. / The cause is not known. |
+| 31 | Crew slip | 10 | S switch position; C | {person} skipped {step} / moved {part} in place of the switch beside it / entered {value} in place of {expected}. |
+| 32 | Command | 05 | K | {source} ordered {action} [, step {step} of {procedure}]. |
+| 33 | Gate decision | 05 | K | {source} called go / no go / go against the limit at {gate}, with {quantity} at {value} and a limit of {limit}. |
+| 34 | Abort starts | 05 | K; O | {source} started the abort by {action}. |
+| 35 | Phase or regime changes | 05 | K if a procedure ordered it, otherwise S the channel that marks it; a regime is never shown | {phase} began {value} s before / after the planned time. |
+| 36 | Weather differs from the forecast | 04 | S air data; G pad and balloon readings | {quantity} was {value}; {expected} was forecast. |
+| 37 | Lightning strikes | 04 | S bus voltage; O, C | Lightning struck the vehicle at a height of {value} km. |
+| 38 | Particle or debris hits | 10 | S pressure, impact sensor; C, P | A particle about {value} mm wide struck {part}. |
+| 39 | Solar storm or boundary met | 08 | S dose, particle or field sensor; G solar monitors | The vehicle met {phenomenon}: {quantity} went from {expected} to {value}. |
+| 40 | Touchdown, contact or docking | 09 | S contact switch, acceleration; O, C | {part} touched down / struck the ground / docked at {value} m/s; its limit is {limit} m/s. |
+| 41 | Contact lost or restored | 05 | S received signal | Contact was lost / came back [with a margin of {value} dB]; {expected} was the planned time. |
+| 42 | Reading leaves its band | 15 | S the channel itself | {quantity} read {value}; the band ended at {limit}. / {phase} is overdue by {value} s. |
+| 43 | Ground work | 10, 11 | G | {part} was built / inspected / tested / repaired / moved [, and the record says {finding}]. |
+| 44 | Design or planning decision | 15 | G | {source} chose {action} for {part}. |
+| 45 | First observation, or its report | 15 | The observation itself | {source} showed {event}. / The report reached {console}. |
+
+A sentence begins with its time, or with its date for work on the ground. Slashes separate the words or sentences to choose from. A clause in square brackets is printed only if evidence supports its number, so a unit's hidden limit appears only after the part or a replica was tested. The same holds for {expected} when no prediction existed.
+
 **What is logged.** Commands and their source, procedure steps, phase changes, regime changes, limits crossed in either direction, fault onset and every change in HEALTH, first contact, environment onsets, first observation by each sensor, gap events, and on the ground every design decision, build, inspection, test, repair, transport and calibration.
 
 **How links are made.** Each quantity that one event can set remembers the id of the last event that changed it. When a limit is crossed, the inputs of that comparison are known, and their remembered ids become the parents. The hidden limit is one of the inputs, and its parent is the build record of that unit. Wear, dose and fatigue are sums, so each counter of [document 10](10-failures-and-reliability.md) keeps a list of up to eight contributors: the event that closes a flight or logged episode, with the planned and the actual amount it added. When the list is full, the two smallest merge into "earlier use". Every contributor becomes a parent.
@@ -326,7 +400,7 @@ Two examples use the damage law of PRP-M11. In one long burn, the plan reached 7
 
 ### PRE-M11 Walking back to the causes
 
-**Exact algorithm.** The walk starts at the failure and goes from each event to its parents, latest first. What it may show depends on **evidence**. Each event type lists the kinds of evidence that would reveal it: a sensor channel that was fitted, working and received on the ground, a ground record, a recovered part, or a test done afterwards. The component that failed and the time are free, but only once an instrument or a person has detected the failure and, for an uncrewed craft, once that report can have reached the agency. If no report can arrive, the agency's account says "contact lost" and gives the time of the last report, until a later report, an inspection or a recovery brings the evidence. A fault that nobody has detected stays hidden.
+**Exact algorithm.** The walk starts at the failure and goes from each event to its parents, latest first. What it may show depends on **evidence**. The [event table](#event-types) lists for each event type the kinds of evidence that would reveal it. The component that failed and the time are free, but only once an instrument or a person has detected the failure and, for an uncrewed craft, once that report can have reached the agency. If no report can arrive, the agency's account says "contact lost" and gives the time of the last report, until a later report, an inspection or a recovery brings the evidence. A fault that nobody has detected stays hidden.
 
 ```text
 shown = {failure};  todo = [failure]
@@ -357,7 +431,7 @@ If the failure comes even with every origin at reference, the report says "this 
 
 For an origin in flight, the copy starts from the snapshot before it. For an origin on the ground, the copy starts at the beginning of the failed flight with one parameter changed: a weak unit gets the believed limit, an earlier flight its planned contribution, a design choice its reference value, and the unit's wear counters are added up again. This is exact when the origin acts only through parameters and counters. Otherwise the wording gains the word "probably".
 
-**Text** comes from templates filled with the record's fields: "At [time], [component] [verb for type]. [Quantity] reached [value], above its limit of [limit]; [expected] was predicted." An origin gets a category: design, build, procedure, command, environment, or earlier damage.
+**Text** comes from the sentences of the [event table](#event-types), filled with the record's fields. An origin gets a category: design, build, procedure, command, environment, or earlier damage.
 
 ### PRE-M12 The last good moment
 
@@ -404,7 +478,7 @@ The band on a predicted path is the navigation covariance of document 05 carried
 
 ## 6. Time warp, packets and cost
 
-**Warp.** Events carry solved times, so the log, links and shares are the same at any warp. Coast uses PRE-M14 and updates at each navigation fix or gauge reading. In Campaign, only event times, stocks and margins have bands, from sensitivities. Belief changes only at logged events. A delegated flight writes the same log and is judged against the same drawn band. The [foundations](00-foundations.md#44-delegated-flights) say when it may be advanced from a certified table, which never decides a failure. One of those rules asks whether the flight's data would narrow any prediction band by more than 1% of its width, and the formula of [PRE-M3](#pre-m3-learning-from-a-test) answers it at commit, from the readings planned for the flight. Its gap events are among the alerts that can stop the clock.
+**Warp.** Events carry solved times, so the log, links and shares are the same at any warp. Coast uses PRE-M14 and updates at each navigation fix or gauge reading. In Campaign, only event times, stocks and margins have bands, from sensitivities. Belief changes only at logged events. A delegated flight writes the same log and is judged against the same drawn band. The [foundations](00-foundations.md#44-delegated-flights) say when it may be advanced from a certified table, which never decides a failure. One of those rules asks whether the flight's data would narrow any prediction band by more than 1% of its width, and the formula of [PRE-M3](#pre-m3-learning-from-a-test) answers it at commit, from the readings planned for the flight. When the flight runs as a job, its gap events are among the alerts that can stop the clock. A flight advanced from a table is checked only on its totals and gate readings. If the player opens it and a trace leaves its band, the trace is marked wherever it is drawn, but no gap event is logged, no alert is raised and no belief changes.
 
 | Packet | Read | Written |
 |---|---|---|
@@ -433,7 +507,7 @@ We budget 10 million operations per simulated second for a full run. At a billio
 
 ## 7. Validation
 
-The script makes 94 comparisons in under a minute: 89 pass, 3 miss and 2 are fits. Of the passes, 33 compare with a closed form, a converged run or an exhaustive search, 43 count how often a band holds the truth, and 13 are bookkeeping, where the right answer is known by construction and a pass shows only that the rule was coded as written.
+The script makes 96 comparisons in under a minute: 89 pass, 4 miss and 3 are fits. Of the passes, 33 compare with a closed form, a converged run or an exhaustive search, 43 count how often a band holds the truth, and 13 are bookkeeping, where the right answer is known by construction and a pass shows only that the rule was coded as written.
 
 ### Calibration
 
@@ -470,6 +544,7 @@ Every checked case runs in the design script. PRE-V6 and V17 are printed results
 | PRE-V8 | Coverage of apogee and mean of 35 values, seven programs | 89.4 to 90.8% | 90% (2 points) | Checked, pass |
 | PRE-V8 | Rank histogram, chi-square probability | 0.17 | above 0.01 | Checked, pass |
 | PRE-V8 | Coverage with a branch: commanded cutoff, propellant run dry | 91.4%, 90.2% | 90% (2 points; 3.8 for 574 flights) | Checked, pass |
+| PRE-V8 | Apogee coverage before any test, when true mass growth is cut off at zero | 92.1% | 90% (2 points) | Checked, **miss** |
 | PRE-V8 | Control: burnout speed coverage when repeats are taken as independent | 88.2% | below 87% | Checked, **miss** |
 | PRE-V8 | Control: specific impulse coverage, same mistake | 45.8% | 45.1%, closed form (3 points) | Checked, pass |
 | PRE-V9 | Flights wholly inside the drawn band, 131 values: unit B weighed; sister unit flown too | 98.7%, 98.5% | 99% (1 point) | Checked, pass |
@@ -491,8 +566,9 @@ Every checked case runs in the design script. PRE-V6 and V17 are printed results
 | PRE-V20 | Same log, shares and chain at any warp and on any platform | | Identical | Target, headless mission |
 | PRE-V21 | Right fault ranked first of six, full size | 84.9% | 100% (5 points) | Checked, **miss** |
 | PRE-V22 | Stock runs out inside its window, moment band | 90.5%, 89.9% | 90% (1 point) | Checked, pass |
+| PRE-V23 | Next unit inside its 90% band after a lucky escape, true spread twice the table's | 90.0% | 90% (2 points) | Fit: the factor of 4 was chosen here |
 
-**The misses.** In the PRE-V8 control, burnout speed was expected to show the mistake clearly. But 77% of its remaining variance comes from drag and the altitude part, which a static fire can't see, so an error in the engine estimate hardly matters there. The threshold was a poor choice, not an error in the model. The fault ranking (PRE-V21) falls short because a thrust loss and extra drag give the same readings, so the higher score is right only 55% of the time for those two, against 99.8% for the other four faults. PRE-V18 is discussed below.
+**The misses.** With mass growth cut off at zero, the band before any test is a little too wide, which errs on the safe side. Weighing the vehicle ends the effect. In the PRE-V8 control, burnout speed was expected to show the mistake clearly. But 77% of its remaining variance comes from drag and the altitude part, which a static fire can't see, so an error in the engine estimate hardly matters there. The threshold was a poor choice, not an error in the model. The fault ranking (PRE-V21) falls short because a thrust loss and extra drag give the same readings, so the higher score is right only 55% of the time for those two, against 99.8% for the other four faults. PRE-V18 is discussed below.
 
 ### Are the widths right
 
@@ -504,7 +580,7 @@ Coverage above proves the mathematics, not the realism, because truth and predic
 | Specific impulse | 0.49% | 0.11% | 8 of 8 |
 | Propellant flow | 0.25% | 0.48% | 5 of 8 |
 
-Fewer than six inside would happen by chance less than 5% of the time. The widths were fixed before the flight data was read and that counting rule after, so the two cases that meet it are fits. Thrust and flow moved together while specific impulse hardly moved. That points to the propellant's temperature and inlet pressure on the day, which the prediction has to include as uncertain inputs ([PRE-Q10](#10-questions-for-other-teams)). It also suggests that the specific-impulse widths are too wide for a mature engine. We haven't changed them, because eight flights of one stage are too few.
+Fewer than six inside would happen by chance less than 5% of the time. The widths were fixed before the flight data was read and that counting rule after, so the two cases that meet it are fits. Thrust and flow moved together while specific impulse hardly moved. That points to the propellant's temperature and inlet pressure on the day, which the prediction now includes as uncertain inputs ([PRE-M2](#pre-m2-starting-widths)). By document 02's figures they explain less than half of the scatter. It also suggests that the specific-impulse widths are too wide for a mature engine. We haven't changed them, because eight flights of one stage are too few.
 
 ## 8. Three accidents as worked examples
 
@@ -570,7 +646,7 @@ Attitude alone shows 2 of 10 events, nozzle position adds one, inertial unit dat
 ## 9. What is uncertain or speculative
 
 - **The starting widths are Tuned**, and the Saturn V comparison shows that at least the engine rows need work. For drag, the X-33 program allowed errors of 0.0125 to 0.0225 in drag coefficient, and the Shuttle Orbiter's was mispredicted by up to 0.02 near Mach 1 [14]. That looks tighter than 12%, but neither can be turned into a percentage without the nominal coefficients. Nobody has yet anchored conductivity [15] or mass growth [17].
-- **Mass growth isn't normal.** Document 03 cuts growth off at zero, which puts about 7% of designs exactly there. Coverage with that cut hasn't been tested.
+- **Mass growth isn't normal.** Document 03 cuts growth off at zero, which puts 7.6% of designs exactly there. The belief stays normal, and its 90% band before any test then holds 92.1% of flights (PRE-V8).
 - **Coverage was tested for one rocket type** in vertical flight, with 13 uncertain inputs, one branch and one navigation error. Staging, entry, landing and docking are left to PRE-V19.
 - **Conditions.** The share $\gamma$, the length scales and the 0.25 limit are design choices. Playtests should set them.
 - **The 10% cut on shares** could hide a failure made of many small causes. If the shown shares add up to less than 70%, the report must say "many small causes".
