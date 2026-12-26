@@ -177,7 +177,7 @@ Content files are TOML 1.0, except Procedures, which use the language in 05 and 
 ### 7.1 Family files
 
 ```toml
-# finch.family.toml, values illustrative
+# finch.family.toml, a file for tests, values illustrative
 schema = "family.engine/1"
 id     = "base.finch"
 status = "flown"
@@ -193,6 +193,9 @@ nozzle_wall      = { min = "1 mm", max = "10 mm", step = "0.1 mm", default = "au
 by            = "propellants"
 lox-ethanol75 = { min = 0.7, max = 2.0, step = 0.01, default = 1.3 }
 lox-lh2       = { min = 2.0, max = 8.0, step = 0.01, default = 5.5 }
+
+[constants]
+handling = { by = "propellants", lox-ethanol75 = 1.0, lox-lh2 = 1.6 }
 
 [shape.nozzle]
 subsystem = "nozzle"
@@ -211,9 +214,14 @@ chamber_pc = { type = "measure.pressure", full_scale = "= 1.25 * chamber_pressur
 
 [work.build]                                               # hours of one person's labor
 nozzle = "= 40 h + 90 h * sqrt(dry_mass / 500 kg)"
+
+[work.turnaround]
+engine = "= 30 h * handling"
 ```
 
 **The schema and the family file share the work.** `family.engine/1` fixes, in code, everything that needs a computation: the parameters the physics reads, the kinds of cycle and injector we can model, the subsystems, the calculated figures that `[work]` may name, the lines of the Margin Sheet with their limits, and the pairs that 7.3 can solve. A family file must have every parameter its schema names. It may add others, which only its own shape and work can use. The documents on Articles and the Bench list the contents for each kind.
+
+**A file names only what works today.** A choice grows by adding names, which needs no new schema, because a block stores the name it chose. What a later milestone brings stands in the documents until then.
 
 **Parameters.**
 
@@ -221,6 +229,7 @@ nozzle = "= 40 h + 90 h * sqrt(dry_mass / 500 kg)"
 - **`by`** makes a range, or a choice, depend on one choice. Every name of that choice has a line, and a chain of `by` may not loop. When the player picks another name, a value inside the new range stays, and any other goes to the new default, which the Bench says. `by`, `step` and `touches` can't be names in a choice. Ranges are plain numbers and never expressions, so tests can try every name and every extreme.
 - **`step`** is the finest change the Bench makes, and what sized and solved numbers are rounded to.
 - **`default = "auto"`** is for a number the simulation can size, such as a wall by STR-M2 ([simulation document 03](../simulation/03-structures-and-mass.md)).
+- **`[constants]`** are numbers that depend on a choice, for expressions, which can't read a choice themselves. Whatever uses the constant uses the choice.
 - **`touches`** lists the subsystems a parameter belongs to. A new block keeps its Heritage on each subsystem that no changed value touches, a wall that `auto` made thicker included. A parameter without `touches` touches them all. Each part of the shape names its `subsystem`, and the check refuses a part that uses a parameter which doesn't touch it.
 
 **Channels.**
@@ -346,7 +355,7 @@ Calibration: render each reference Article with seeded defects (missing bolt cir
 | CON-04 | At each level no triangle edge midpoint or centroid is farther from the analytic surface than the tolerance, round features have the minimum sides, and an Article's triangle count never rises at a coarser level. |
 | CON-05 | For a bracket on a barrel and for a truss node, the error in total wall volume is under 1% of the joined feature's volume. |
 | CON-06 | At every separation joint of every reference Article the halves have zero contact penetration at separation; a probe reaches its docked position in a drogue. |
-| CON-07 | The nozzle exit diameter built from `finch.family.toml` at defaults is 0.80 m. |
+| CON-07 | The nozzle exit diameter built from `finch.family.toml` at defaults is 0.80 m, and from the first engine's own file, `liquid-engine.family.toml`, 0.480 m. |
 | CON-08 | A fresh console shows every guarded command and critical channel at least once, no instrument names a missing channel, and overlays survive regeneration. |
 | CON-09 | Six views of a part are unchanged when vehicle, camera and lights are moved and rotated together. |
 | CON-10 | The build fails, naming the file, on: a shipped file or text pack with no manifest entry; an empty `notice`, `evidence` or `origin`; a non-commercial, share-alike or unknown class; a `territory` or `revenue_cap`; `origin = "generated"` with a `use` other than clutter, sound-effect, voice or marketing, or with no `made_with`; any Blender file; a name on the trademark blocklist. |
@@ -359,7 +368,7 @@ Calibration: render each reference Article with seeded defects (missing bolt cir
 | CON-17 | Every seeded defect exceeds its asset's image threshold and no harmless change does. |
 | CON-18 | Terrain at each surveyed reference point is within 5 m of its surveyed ellipsoid height, and no ocean point lacks data. |
 | CON-19 | At each text size and in high contrast, consoles for every reference Article and for the parameter extremes of CON-03 keep CON-08, show predicted trace, live trace and band apart in grayscale, and need no two inputs held together. |
-| CON-23 | `helio content check` refuses a family file, naming file, line and field, for each of these: a default outside its range; a `by` that names no choice, misses one of its names or loops; a part of the shape that uses a parameter which doesn't touch its subsystem; a critical measured channel that allows no sensor; a `[work]` entry that names an unknown figure or doesn't come out in hours; a missing parameter that the schema names. |
+| CON-23 | `helio content check` refuses a family file, naming file, line and field, for each of these: a default outside its range; a `by`, also of a constant, that names no choice, misses one of its names or loops; a part of the shape that uses a parameter which doesn't touch its subsystem; a critical measured channel that allows no sensor; a `[work]` entry that names an unknown figure or doesn't come out in hours; a missing parameter that the schema names. |
 | CON-24 | For every base family, at 1,000 seeded random drafts, `settle` gives values that a second `settle` leaves unchanged, each on its step and in its range, or a reason. No sized wall is thinner than its rule asks for. A block written as text and read again has the same bits and the same hash. |
 | CON-25 | At the drafts of CON-24, the figures, margins and work that the core works out at the Commit equal the Bench's bit for bit, and work is the same whatever the agency knows. |
 

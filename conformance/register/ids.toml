@@ -203,7 +203,7 @@ CON-03 = { in = "docs/tech/06-content-and-assets.md", words = "a55f604c" }
 CON-04 = { in = "docs/tech/06-content-and-assets.md", words = "18909f03" }
 CON-05 = { in = "docs/tech/06-content-and-assets.md", words = "992604eb" }
 CON-06 = { in = "docs/tech/06-content-and-assets.md", words = "a62c7e9a" }
-CON-07 = { in = "docs/tech/06-content-and-assets.md", words = "f45b6121" }
+CON-07 = { in = "docs/tech/06-content-and-assets.md", words = "984c088d" }
 CON-08 = { in = "docs/tech/06-content-and-assets.md", words = "cefea2cb" }
 CON-09 = { in = "docs/tech/06-content-and-assets.md", words = "abb174f6" }
 CON-10 = { in = "docs/tech/06-content-and-assets.md", words = "ad11bf9a" }
@@ -216,7 +216,7 @@ CON-16 = { in = "docs/tech/06-content-and-assets.md", words = "d620f522" }
 CON-17 = { in = "docs/tech/06-content-and-assets.md", words = "8324fe9d" }
 CON-18 = { in = "docs/tech/06-content-and-assets.md", words = "7bb572ed" }
 CON-19 = { in = "docs/tech/06-content-and-assets.md", words = "3f14fff5" }
-CON-23 = { in = "docs/tech/06-content-and-assets.md", words = "41bd7cb8" }
+CON-23 = { in = "docs/tech/06-content-and-assets.md", words = "f8b49961" }
 CON-24 = { in = "docs/tech/06-content-and-assets.md", words = "b9514db9" }
 CON-25 = { in = "docs/tech/06-content-and-assets.md", words = "828ef017" }
 CRW-V1 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "1%", words = "6b68366e" }
