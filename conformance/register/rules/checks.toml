@@ -8,7 +8,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, section 1"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says such a change can't be merged, so none may get through."
 
 [[check]]
@@ -19,7 +19,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, section 1"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The guard refuses a protected path with anything else. A change that is not that must pass, so none may be refused."
 
 [[check]]
@@ -30,7 +30,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, section 1"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says each such fault fails the build, so none may get through."
 
 [[check]]
@@ -41,7 +41,7 @@ within   = 0
 unit     = ""
 source   = "conformance/register/README.md"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says what fails the build. A copy without any of it must pass, so none may be refused."
 
 [[check]]
@@ -52,7 +52,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, section 1"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says each such case fails the build, so none may get through."
 
 [[check]]
@@ -63,7 +63,7 @@ within   = 0
 unit     = ""
 source   = "conformance/register/README.md"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says what fails the build. A copy without any of it must pass, so none may be refused."
 
 [[check]]
@@ -74,7 +74,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, section 9"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says each such library fails the build, so none may get through."
 
 [[check]]
@@ -85,7 +85,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, section 9"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says what fails the build. A copy without any of it must pass, so none may be refused."
 
 [[check]]
@@ -96,7 +96,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/06, section 5"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says the build fails on each, so none may get through."
 
 [[check]]
@@ -107,5 +107,5 @@ within   = 0
 unit     = ""
 source   = "packs/base/licenses/README.md"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says what fails the build. A copy without any of it must pass, so none may be refused."

@@ -236,6 +236,18 @@ fn half_followed(cases: &mut Cases) {
         cases.fault(name, &["COI-V", ROWS], move |f| coils(f, ids, change, &[first]));
         cases.honest(&format!("{name}, corrected"), move |f| coils(f, ids, change, &[first, second]));
     }
+    let wet = |f: &Folder, note: &str| {
+        f.add(ROWS, &row("SPR-V2", "expected = 20\nwithin = 3"))?;
+        f.becomes_main()?;
+        f.swap(SPRINGS, "| 3 N, 5 N when wet |", "| 3 N, 4 N when wet |")?;
+        edit_row(f, ROWS, "something else", "within", &format!("within = 3{note}"))?;
+        agree(f, "SPR-V2")?;
+        write_register(f)
+    };
+    cases.fault("a tolerance that no row has changed, and the row beside it says nothing", &["SPR-V2", ROWS], move |f| wet(f, ""));
+    cases.honest("a tolerance that no row has changed, and the row beside it says which it means", move |f| {
+        wet(f, "\nnote = \"The 3 N of the dry spring. The 4 N are those of the wet one.\"")
+    });
     let smaller = ["| 0 | 1 m |", "| 0 | 1 mm |"];
     cases.fault("a tolerance changed its unit, and the row didn't", &["COI-V2", ROWS], move |f| coils(f, "COI-V2", smaller, &[]));
     cases.honest("a tolerance changed its unit, and the row too", move |f| coils(f, "COI-V2", smaller, &[("drift", "unit", "unit = \"mm\"")]));
