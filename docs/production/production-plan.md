@@ -86,17 +86,17 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 | When this happens | Start |
 |---|---|
-| Now. Five threads run instead of three, and a sixth makes the repository public, because Puyang asked on 26 December to continue all work | Nothing new until fewer than three run, except the next package of a thread that ends one. If the usage limit stops them again, the campaign pauses first |
-| A place is free. The simulation documents are merged, with plumes and the validation plan | The Bench document, then the Record and Procedures documents. The simulation thread goes on with the numbers for the Stand |
+| Now. The test rules are merged, and the campaign is finished but for Puyang's answers | The probe's tests. The probe and the console panel follow once these and the night engine are merged, because they take over crates it began |
+| Another place is free | The Bench document, then the Record and Procedures documents. The simulation thread goes on with the numbers for the Stand |
 | The night engine is built. Its reference photographs are merged and the Mac mini is connected | Ask Puyang to judge it |
-| The test rules are merged | The probe's tests, before the documents above. The probe and the console panel follow once the night engine is merged too, because they take over crates it began |
+| The two changes that still follow from the test rules are merged | The merge job, in the same thread |
 
 **When things go wrong:**
 
 - **A gate or milestone fails.** Work on later milestones stops, except documents. One repair thread starts, and may change what builders made for that milestone, never its tests. Puyang is asked for new players at the same moment. If only the view of Earth or the docking prototype fails, the work that doesn't build on it goes on.
 - **An experiment misses its mark.** It goes on the list of failures, not of finished work. The script then shows what the technical plan does in that case. One repair thread does it, and the experiment runs again.
 - **A finished package turns out to be faulty.** Whoever owns the path now fixes it. If nobody does, the thread that found it borrows the path, and the production thread notes the loan in `status.toml`. Packages that need the path wait.
-- **The usage limit stops a thread.** A thread that waits for a limit doesn't count as one of the three, so the next package can start in its place. Threads push unfinished work to their branch at every step, so nothing is lost. When the allowance returns, the most urgent thread goes first. A thread still silent a day later is replaced by a new one with the same brief and branch.
+- **The usage limit stops a thread.** A thread that waits for a limit, or for an answer from Puyang, doesn't count as one of the three, so the next package can start in its place. Threads push unfinished work to their branch at every step, so nothing is lost. When the allowance returns, the most urgent thread goes first. A thread still silent a day later is replaced by a new one with the same brief and branch.
 - **Puyang doesn't answer.** We ask again after three days, then once a week, with all open questions in one message. No answer never counts as a pass.
 
 **Working ahead.** While people judge, threads could build parts of the next milestone that no player sees. We counted what that would save: about one week of forty, because documents and experiments already fill most of the waiting. It isn't worth bending the design's rule. If players turn out to be hard to find and the waits grow, ask Puyang then. The packages it would free are marked "allowed" in [packages.toml](packages.toml).
@@ -133,7 +133,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 ### Groundwork: 26 packages, about 25 allowances
 
-The code workspace is merged. The repository is public. The art, audio and interface direction is merged. Four threads are open: the night engine, the simulation documents, the test rules and the campaign design, of which the last two are in review. Only the crew document needs the campaign, and nothing before orbit and return does.
+The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules. Three packages are open: the night engine, the numbers for the Stand, and the campaign design, which waits for Puyang's answers. Only the crew document needs the campaign, and nothing before orbit and return does.
 
 Then, in this order:
 
