@@ -121,7 +121,7 @@ Until the merge job runs, a change that only settles states goes in by itself, a
 
 ## Changing a check
 
-`cargo xtask register` compares this folder with the documents, and with the commit of `main` that the change grew from. It fails when:
+`cargo xtask register` compares this folder with the documents, and with the commit of `main` that the change grew from. While you merge `main`, it and the guard judge your files as they will after the commit of the merge. Like every check, they read the copy of the repository in which you started `cargo`, also if two copies share a build. It fails when:
 
 - two documents define the same id, or a table that seems to define one can't be read. A table defines checks when its first column is named `ID`, `Case`, `Check`, `Check ID`, `Test` or `Target`. There, a cell that was meant to be an id and isn't, such as `ORB-V3-1` or `ORB V3`, fails too, and so does any name in a table where other rows have ids. An empty cell goes on with the check above it, and an id with another letter, such as `FLR-F1`, may stand there. Under another name, an id with V, T or a number that starts with 0, such as `ORB-V3` or `ART-01`, has to be defined elsewhere
 - a document defines an id that is not here, or its words or limit changed there and not here. `cargo xtask register --write` brings the two together, in the same change

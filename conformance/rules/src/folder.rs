@@ -8,6 +8,10 @@ use std::{env, fs, io};
 /// Whether a copy could be made as its case describes it.
 pub type Planted = Result<(), String>;
 
+const MERGE: [&str; 5] = ["merge", "--quiet", "--no-ff", "--no-commit", "main"];
+/// Fails if no merge is in progress.
+const MERGING: [&str; 4] = ["rev-parse", "--quiet", "--verify", "MERGE_HEAD"];
+
 /// Deleted when it goes out of scope.
 pub struct Folder(PathBuf);
 
@@ -99,6 +103,31 @@ impl Folder {
     pub fn commit(&self) -> Planted {
         self.git(&["add", "--all"])?;
         self.git(&["commit", "--quiet", "--no-verify", "--message", "A step"])
+    }
+
+    /// Takes a step on `main`, after the branch left it. What the branch has must be committed.
+    pub fn on_main(&self, step: impl Fn(&Folder) -> Planted) -> Planted {
+        self.git(&["switch", "--quiet", "main"])?;
+        step(self)?;
+        self.commit()?;
+        self.git(&["switch", "--quiet", "change"])
+    }
+
+    /// Merges `main` and stops before the commit, with everything staged.
+    pub fn merge_main(&self) -> Planted {
+        self.git(&MERGE)?;
+        self.git(&MERGING)
+    }
+
+    /// The same where both have changed the same lines. These files then stay as the branch has them.
+    pub fn merge_main_but_keep(&self, files: &[&str]) -> Planted {
+        if self.git(&MERGE).is_ok() {
+            return Err("main merged without a conflict".into());
+        }
+        self.git(&[&["checkout", "--quiet", "HEAD", "--"], files].concat())?;
+        // Fails if there is a conflict in another file.
+        self.git(&["write-tree"])?;
+        self.git(&MERGING)
     }
 
     /// Writes `Cargo.lock` as Cargo does.

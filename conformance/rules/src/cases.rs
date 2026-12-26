@@ -31,10 +31,20 @@ pub struct Outcome {
 
 /// Runs one command of the program on a folder.
 pub fn xtask(folder: &Folder, words: &[String]) -> Result<Outcome, String> {
+    // Not started inside the folder, so that a check which forgets --in reads the wrong repository and is found out.
+    start(words, |command| command.arg("--in").arg(folder.path()))
+}
+
+/// Runs it as `cargo xtask` does in `folder`: only Cargo's variable says which repository it is. `elsewhere` is where
+/// the program must not look.
+fn xtask_by_cargo(folder: &Folder, elsewhere: &Folder, words: &[String]) -> Result<Outcome, String> {
+    start(words, |command| command.env("CARGO_MANIFEST_DIR", folder.path().join("xtask")).current_dir(elsewhere.path()))
+}
+
+fn start(words: &[String], place: impl Fn(&mut Command) -> &mut Command) -> Result<Outcome, String> {
     let program = env::var_os(PROGRAM).ok_or("no program to run")?;
     let mut command = Command::new(program);
-    // Not started inside the folder, so that a check which forgets --in reads the wrong repository and is found out.
-    command.args(words).arg("--in").arg(folder.path());
+    place(command.args(words));
     // The planted repository is not the one whose reports are being collected.
     command.env_remove(REPORTS).env_remove("GIT_DIR").env_remove("GIT_INDEX_FILE").env_remove("GIT_WORK_TREE");
     let out = command.output().map_err(|e| format!("{command:?}: {e}"))?;
@@ -65,6 +75,8 @@ struct Case {
     words: Vec<String>,
     wants: Wants,
     change: Change,
+    /// Makes a second copy, in which the program is started without being told of the first.
+    elsewhere: Option<Change>,
 }
 
 /// Cases that start from copies of one honest repository.
@@ -113,8 +125,24 @@ impl Cases {
         self.push(name, Wants::Nothing, Box::new(change));
     }
 
+    /// Two copies, one honest and one with a fault. The program is started in one and has to judge the other, both ways
+    /// round. The complaint about the faulty one holds one of `names`.
+    pub fn side_by_side(&mut self, name: &str, names: &[&str], honest: fn(&Folder) -> Planted, faulty: fn(&Folder) -> Planted) {
+        self.fault(&format!("{name}: the faulty copy, started in the honest one"), names, faulty);
+        self.start_in(Box::new(honest));
+        self.honest(&format!("{name}: the honest copy, started in the faulty one"), honest);
+        self.start_in(Box::new(faulty));
+    }
+
+    /// For the case that was added last.
+    fn start_in(&mut self, elsewhere: Change) {
+        if let Some(case) = self.list.last_mut() {
+            case.elsewhere = Some(elsewhere);
+        }
+    }
+
     fn push(&mut self, name: &str, wants: Wants, change: Change) {
-        self.list.push(Case { name: name.into(), words: self.words.clone(), wants, change });
+        self.list.push(Case { name: name.into(), words: self.words.clone(), wants, change, elsewhere: None });
     }
 
     /// Runs them side by side, each on its own copy of `base`.
@@ -149,7 +177,14 @@ impl Case {
     fn run(&self, base: &Folder) -> Tally {
         let copy = base.copy();
         // A copy that could not be made as described proves nothing, so it counts against the program.
-        let outcome = (self.change)(&copy).and_then(|()| xtask(&copy, &self.words));
+        let outcome = (self.change)(&copy).and_then(|()| match &self.elsewhere {
+            None => xtask(&copy, &self.words),
+            Some(change) => {
+                let elsewhere = base.copy();
+                change(&elsewhere)?;
+                xtask_by_cargo(&copy, &elsewhere, &self.words)
+            }
+        });
         let (right, said) = match outcome {
             Ok(o) => (self.wants.met_by(&o), format!("exit code {:?}\n{}", o.code, o.said)),
             Err(e) => (false, format!("could not be planted: {e}")),
