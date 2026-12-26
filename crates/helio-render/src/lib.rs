@@ -10,6 +10,7 @@ pub mod gpu;
 pub mod passes;
 pub mod scene;
 mod shaders;
+mod trace;
 mod view;
 
 use glam::{Mat4, Vec2, Vec3};
@@ -105,6 +106,8 @@ impl Renderer {
         f.wind = Vec3::new(seen.air.wind[0] as f32, 0.0, seen.air.wind[1] as f32);
         self.light_up(seen);
         self.expose(dt);
+        let f = &self.frame;
+        self.passes.bounce.update(&self.gpu, &f.emitters, &f.lamps, &self.scene, f.exposure);
     }
 
     fn light_up(&mut self, seen: &Seen) {

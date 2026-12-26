@@ -3,6 +3,7 @@
 use wgpu::*;
 
 use crate::gpu::{Gpu, HDR};
+use crate::passes::bounce::Bounce;
 use crate::passes::gbuffer::{GbufferImages, GbufferPass};
 use crate::passes::glare::{GlareImages, GlarePass};
 use crate::passes::lighting::LightingPass;
@@ -16,6 +17,7 @@ use crate::scene::Scene;
 use crate::{Quality, Site};
 
 pub struct Passes {
+    pub bounce: Bounce,
     shadows: Shadows,
     gbuffer: GbufferPass,
     lighting: LightingPass,
@@ -32,15 +34,17 @@ impl Passes {
         let shadows = Shadows::new(gpu, &mut encoder, scene, quality.shadow_resolution);
         gpu.queue.submit([encoder.finish()]);
         let any = GbufferImages::new(gpu, [1, 1]);
+        let bounce = Bounce::new(gpu, scene);
         Passes {
             gbuffer: GbufferPass::new(gpu, frame),
-            lighting: LightingPass::new(gpu, frame, &any, &shadows),
+            lighting: LightingPass::new(gpu, frame, &any, &shadows, &bounce),
             plume: PlumePass::new(gpu, frame, &site.rated, site.layout.nozzle_exit[1] - site.layout.impact[1]),
             taa: TaaPass::new(gpu, frame),
             glare: GlarePass::new(gpu, frame),
             meter: MeterPass::new(gpu, frame),
             output: OutputPass::new(gpu, frame, format),
             shadows,
+            bounce,
         }
     }
 }
@@ -63,15 +67,15 @@ impl View {
     pub fn new(gpu: &Gpu, passes: &Passes, size: [u32; 2]) -> View {
         let images = GbufferImages::new(gpu, size);
         let lit = gpu.target("lit", size, HDR);
-        let mirror = Mirror::new(gpu, &passes.lighting, &passes.plume, &passes.shadows, size.map(|s| s.div_ceil(2)));
+        let mirror = Mirror::new(gpu, &passes.lighting, &passes.plume, &passes.shadows, &passes.bounce, size.map(|s| s.div_ceil(2)));
         let taa = passes.taa.images(gpu, size, &lit, &images.depth);
         let glare = passes.glare.images(gpu, size, &taa.results);
         View {
             size,
-            lighting: passes.lighting.group(gpu, &images, &passes.shadows, &mirror.lit),
+            lighting: passes.lighting.group(gpu, &images, &passes.shadows, &passes.bounce, &mirror.lit),
             plume: passes.plume.group(gpu, &images),
             meter: passes.meter.group(gpu, &lit),
-            output: passes.output.groups(gpu, &taa.results, glare.veil()),
+            output: passes.output.groups(gpu, &taa.results, glare.veil(), &images.depth),
             mirror,
             taa,
             glare,

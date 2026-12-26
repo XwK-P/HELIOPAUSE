@@ -2,6 +2,7 @@
 
 use wgpu::*;
 
+use super::bounce::Bounce;
 use super::gbuffer::{GbufferImages, GbufferPass};
 use super::lighting::LightingPass;
 use super::plume::PlumePass;
@@ -17,13 +18,13 @@ pub struct Mirror {
 }
 
 impl Mirror {
-    pub fn new(gpu: &Gpu, lighting: &LightingPass, plume: &PlumePass, shadows: &Shadows, size: [u32; 2]) -> Mirror {
+    pub fn new(gpu: &Gpu, lighting: &LightingPass, plume: &PlumePass, shadows: &Shadows, bounce: &Bounce, size: [u32; 2]) -> Mirror {
         let images = GbufferImages::new(gpu, size);
         // A mirror shows no mirror.
         let nothing = gpu.target("no reflection", [1, 1], HDR);
         Mirror {
             lit: gpu.target("mirrored", size, HDR),
-            lighting: lighting.group(gpu, &images, shadows, &nothing),
+            lighting: lighting.group(gpu, &images, shadows, bounce, &nothing),
             plume: plume.group(gpu, &images),
             images,
         }

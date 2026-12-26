@@ -9,7 +9,11 @@
 @group(1) @binding(3) var shadow_maps: texture_depth_2d_array;
 @group(1) @binding(4) var shadow_sampler: sampler_comparison;
 @group(1) @binding(5) var reflected: texture_2d<f32>;
+@group(1) @binding(6) var bounce_r: texture_3d<f32>;
+@group(1) @binding(7) var bounce_g: texture_3d<f32>;
+@group(1) @binding(8) var bounce_b: texture_3d<f32>;
 //!include light
+//!include bounce
 
 fn oct_decode(e: vec2f) -> vec3f {
     var n = vec3f(e, 1.0 - abs(e.x) - abs(e.y));
@@ -105,7 +109,8 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
         let shine = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
         mirror_light = wet_reflection(p, v, n, rough, noise) * (shine * wet);
     }
+    let indirect = bounced(p, n) * (s.diffuse + s.f0 * 0.6) / PI;
     light += s.diffuse / PI * frame.sky_light * (0.5 + 0.5 * n.y);
     let glow = (exp2(a.w * 16.0) - 1.0) * 1000.0 * albedo;
-    return vec4f((light + glow) * frame.exposure + mirror_light, 1.0);
+    return vec4f((light + glow) * frame.exposure + mirror_light + indirect, 1.0);
 }

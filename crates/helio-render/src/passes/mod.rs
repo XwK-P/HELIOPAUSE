@@ -1,6 +1,7 @@
 //! One file per pass. A pass owns its pipelines and its own images, is created once at load
 //! (no pipeline is made afterwards, REN-10), and records commands when asked.
 
+pub mod bounce;
 pub mod gbuffer;
 pub mod glare;
 pub mod lighting;

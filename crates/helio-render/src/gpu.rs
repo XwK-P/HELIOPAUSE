@@ -231,3 +231,24 @@ fn expand(name: &str, done: &mut HashSet<String>) -> String {
     }
     out
 }
+
+/// The value as a 16-bit float, rounded toward zero.
+pub fn half_float(v: f32) -> u16 {
+    let bits = v.clamp(-65_504.0, 65_504.0).to_bits();
+    let sign = (bits >> 16 & 0x8000) as u16;
+    let exponent = (bits >> 23 & 0xff) as i32 - 112;
+    let size = if exponent >= 1 { (exponent as u32) << 10 | (bits >> 13) & 0x3ff } else { (v.abs() * 16_777_216.0) as u32 };
+    sign | size as u16
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn half_floats_hold_their_value() {
+        for (v, bits) in [(0.0, 0), (1.0, 0x3c00), (0.5, 0x3800), (-2.0, 0xc000), (65_504.0, 0x7bff), (1e9, 0x7bff), (2.0f32.powi(-24), 1)] {
+            assert_eq!(half_float(v), bits, "{v}");
+        }
+    }
+}

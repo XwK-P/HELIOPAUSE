@@ -9,7 +9,7 @@ macro_rules! embed {
     };
 }
 
-embed!("frame", "fullscreen", "noise", "materials", "gbuffer", "shadow", "light", "lighting", "sky", "output", "plume", "plume_march", "taa", "glare", "meter");
+embed!("frame", "fullscreen", "noise", "materials", "gbuffer", "shadow", "light", "lighting", "sky", "output", "plume", "plume_march", "taa", "glare", "meter", "bounce");
 
 pub fn source(name: &str) -> Cow<'static, str> {
     #[cfg(not(target_arch = "wasm32"))]

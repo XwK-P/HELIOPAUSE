@@ -8,7 +8,7 @@ use wgpu::*;
 
 use super::gbuffer::GbufferImages;
 use crate::frame::{EmitterUniform, FrameUniform};
-use crate::gpu::{Bind, Gpu, HDR};
+use crate::gpu::{Bind, Gpu, HDR, half_float};
 
 /// Mirrors `JET_TABLE_SCALE` in shaders/plume.wgsl.
 const TABLE_SCALE: f32 = 1024.0;
@@ -87,27 +87,4 @@ fn upload(gpu: &Gpu, jet: &JetTable) -> TextureView {
         .map(half_float).collect();
     gpu.upload(&texture, 0, bytemuck::cast_slice(&half), size[0] * 8);
     texture.create_view(&Default::default())
-}
-
-/// Nearest 16-bit float at or below `v`, for values that are not negative.
-fn half_float(v: f32) -> u16 {
-    let bits = v.clamp(0.0, 65_504.0).to_bits();
-    let exponent = (bits >> 23) as i32 - 112;
-    if exponent >= 1 {
-        ((exponent as u32) << 10 | (bits >> 13) & 0x3ff) as u16
-    } else {
-        (v * 16_777_216.0) as u16
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn half_floats_hold_their_value() {
-        for (v, bits) in [(0.0, 0), (1.0, 0x3c00), (0.5, 0x3800), (65_504.0, 0x7bff), (1e9, 0x7bff), (2.0f32.powi(-24), 1)] {
-            assert_eq!(half_float(v), bits, "{v}");
-        }
-    }
 }
