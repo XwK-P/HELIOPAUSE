@@ -49,26 +49,47 @@ fn limit(old: &Defined, new: &Defined) -> Option<(String, String)> {
         pairs.push((*part, is.remove(i)));
         false
     });
-    // In other words it is known by its numbers, if no other one has the same.
-    let known = |part: &Part, all: &[&Part]| all.iter().filter(|p| sizes(&p.rest) == sizes(&part.rest)).count() == 1;
-    let alike: Vec<bool> = was.iter().map(|part| !sizes(&part.rest).is_empty() && known(part, &was) && known(part, &is)).collect();
-    let mut alike = alike.into_iter();
-    was.retain(|part| {
-        let i = is.iter().position(|p| sizes(&p.rest) == sizes(&part.rest));
-        let Some(i) = i.filter(|_| alike.next() == Some(true)) else { return true };
-        pairs.push((*part, is.remove(i)));
-        false
-    });
+    // In other words it is known by its numbers, and then by the words that it kept.
+    pairs.extend(pair(&mut was, &mut is, |a, b| usize::from(!sizes(a).is_empty() && sizes(a) == sizes(b))));
+    // Words can deceive, so what they pair must also hold without them.
+    let all = (was.clone(), is.clone());
+    pairs.extend(pair(&mut was, &mut is, shared));
     if let Some((a, b)) = pairs.into_iter().find(|(a, b)| !no_looser(&a.limit, &b.limit, &a.rest)) {
         return Some((a.limit.clone(), b.limit.clone()));
     }
-    // Of the others only the tolerances can be compared.
+    others(all.0, all.1, &old.rest()).or_else(|| others(was, is, &old.rest()))
+}
+
+/// Of rows that nothing pairs only the tolerances can be compared.
+fn others(was: Vec<&Part>, is: Vec<&Part>, rest: &str) -> Option<(String, String)> {
     let given = |parts: Vec<&'_ Part>| parts.into_iter().map(|p| p.limit.clone()).filter(|l| !l.is_empty()).collect::<Vec<_>>();
-    let (mut was, mut is, rest) = (given(was), given(is), old.rest());
-    cancel(&mut was, &mut is, |a, b| a == b || got_its_unit(a, b, &rest));
-    let added = was.is_empty() && is.iter().all(|l| no_looser("", l, &rest));
-    let paired = was.len() == is.len() && was.iter().zip(&is).all(|(a, b)| no_looser(a, b, &rest));
+    let (mut was, mut is) = (given(was), given(is));
+    cancel(&mut was, &mut is, |a, b| a == b || got_its_unit(a, b, rest));
+    let added = was.is_empty() && is.iter().all(|l| no_looser("", l, rest));
+    let paired = was.len() == is.len() && was.iter().zip(&is).all(|(a, b)| no_looser(a, b, rest));
     (!added && !paired).then(|| (was.join("; "), is.join("; ")))
+}
+
+/// Takes out the rows that are most alike, unless one of the two is as much like a third.
+fn pair<'a>(was: &mut Vec<&'a Part>, is: &mut Vec<&'a Part>, alike: impl Fn(&str, &str) -> usize) -> Vec<(&'a Part, &'a Part)> {
+    let likeness: Vec<Vec<usize>> = was.iter().map(|a| is.iter().map(|b| alike(&a.rest, &b.rest)).collect()).collect();
+    let mut found = Vec::new();
+    for (i, row) in likeness.iter().enumerate() {
+        let best = |k: &usize| row[*k] > 0 && row.iter().chain(likeness.iter().map(|other| &other[*k])).filter(|n| **n >= row[*k]).count() == 2;
+        found.extend((0..row.len()).find(best).map(|k| (was[i], is[k])));
+    }
+    was.retain(|part| !found.iter().any(|(a, _)| std::ptr::eq(*a, *part)));
+    is.retain(|part| !found.iter().any(|(_, b)| std::ptr::eq(*b, *part)));
+    found
+}
+
+/// How many words two texts share, if that is at least half of the longer one.
+fn shared(a: &str, b: &str) -> usize {
+    let split = |text: &str| text.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(str::to_lowercase).collect::<Vec<_>>();
+    let (mut a, mut b) = (split(a), split(b));
+    let (first, longer) = (a.len(), a.len().max(b.len()));
+    cancel(&mut a, &mut b, |a, b| a == b);
+    Some(first - a.len()).filter(|same| same * 2 >= longer).unwrap_or(0)
 }
 
 /// Whether a tolerance is the same or stricter, or stood in the other words before it moved into a column of its own.
@@ -156,12 +177,20 @@ pub fn alone(text: &str) -> Option<(f64, String)> {
 /// Whether a limit got stricter beyond doubt: one number with its unit, smaller than before. Of anything longer, such as
 /// "1% after 100 days", only a person can tell.
 fn tightened(old: &str, new: &str) -> bool {
+    let (old, new) = without_brackets(old, new);
     let plain = |text: &str| alone(text).filter(|(_, unit)| !unit.contains(char::is_whitespace));
     matches!((plain(old), plain(new)), (Some((before, unit)), Some((after, same))) if unit == same && (0.0..=before).contains(&after))
 }
 
+/// Two tolerances without the brackets that both stand in.
+fn without_brackets<'a>(old: &'a str, new: &'a str) -> (&'a str, &'a str) {
+    let inside = |text: &'a str| text.strip_prefix('(')?.strip_suffix(')');
+    inside(old).zip(inside(new)).unwrap_or((old, new))
+}
+
 /// Whether only a unit was added that the words had already, as when a table gets a column for it.
 fn got_its_unit(old: &str, new: &str, words: &str) -> bool {
+    let (old, new) = without_brackets(old, new);
     let (Some((before, none)), Some((after, unit))) = (alone(old), alone(new)) else { return false };
     let starts = words.match_indices(&unit).filter(|(i, _)| !words[..*i].ends_with(|c: char| c.is_alphabetic() || "/·".contains(c)));
     none.is_empty() && before == after && starts.into_iter().any(|(i, _)| begins_with(&words[i..], &unit))
@@ -229,6 +258,8 @@ pub mod tests {
             ("at least 5", "at least 4", false),
             ("6.5 × 10⁻⁵", "6.5 × 10⁻⁴", false),
             ("5%", "5% or 1%", false),
+            ("(5%)", "(4%)", true),
+            ("5%", "(4%)", false),
         ] {
             assert_eq!(tightened(old, new), stricter, "{old} to {new}");
         }
@@ -319,6 +350,8 @@ pub mod tests {
             ("At most 5 ms", "", "5 m", false),
             ("At most 5 ms", "", "5 ms", true),
             ("Below 10⁻¹²", "", "10⁻¹²", true),
+            ("Speed by day and by night, m/s", "(5)", "(5 m/s)", true),
+            ("Speed by day and by night, m/s", "(5)", "(5%)", false),
         ] {
             assert_eq!(limit(&table(&[(words, old)]), &table(&[(words, new)])).is_none(), fine, "{words}: {old} to {new}");
         }
@@ -326,5 +359,15 @@ pub mod tests {
         let old = table(&[("Speed, m/s; 1,661", "1%"), ("Height, km; 40", "2%")]);
         assert!(limit(&old, &table(&[("Speed; 1,661 m/s", "2%"), ("Height; 40 km", "1%")])).is_some());
         assert!(limit(&old, &table(&[("Height; 40 km", "2%"), ("Speed; 1,661 m/s", "1%")])).is_none());
+        let old = table(&[("Shuts slowly at rest", "2%"), ("Shuts slowly in the wind", "5%")]);
+        assert!(limit(&old, &table(&[("Shuts softly at rest", "5%"), ("Shuts softly in the wind", "2%")])).is_some());
+        assert!(limit(&old, &table(&[("Shuts softly in the wind", "5%"), ("Shuts softly at rest", "2%")])).is_none());
+        // Words that pair a row with the wrong one hide nothing.
+        let old = table(&[("Speed at rest", "2%"), ("Speed in the wind", "5%")]);
+        assert!(limit(&old, &table(&[("Speed in the calm", "4%"), ("Speed, strong wind", "1%")])).is_some());
+        assert!(limit(&old, &table(&[("Speed when at rest", "1%"), ("Speed in a wind", "4%")])).is_none());
+        // Rows before them that nothing can be compared with don't hide them.
+        let old = table(&[("Mass; 5", "3%"), ("Force; 6", "4%"), ("Speed, m/s; 1,661", "1%"), ("Height, km; 40", "2%")]);
+        assert!(limit(&old, &table(&[("Mass; 7", "3%"), ("Force; 8", "4%"), ("Speed; 1,661 m/s", "2%"), ("Height; 40 km", "1%")])).is_some());
     }
 }

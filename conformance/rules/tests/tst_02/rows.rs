@@ -306,6 +306,10 @@ fn design_scripts(cases: &mut Cases) {
             agree(f, "LAB-02")
         });
     }
+    cases.fault("a design script that starts again as a target, and no test in its place", &["LAB-02", ROWS], move |f| {
+        on_main(f)?;
+        edit_row(f, ROWS, LOAD, "state", "state = \"target\"")
+    });
     cases.honest("a design script that missed and gives way to a test, as a target", |f| {
         edit_row(f, ROWS, STOVE, "venue", "venue = \"design script\"")?;
         f.becomes_main()?;

@@ -35,7 +35,9 @@ pub fn add(cases: &mut Cases) {
     split(cases);
     several_rows(cases);
     rows_of_their_own(cases);
+    all_reworded(cases);
     new_tolerance(cases);
+    new_unit(cases);
     other_columns(cases);
 }
 
@@ -120,6 +122,10 @@ fn split(cases: &mut Cases) {
         step(f)?;
         agree(f, "ROP-V5a, ROP-V5b")
     });
+    cases.honest("a row of two checks that is split, with a line for the whole id", move |f| {
+        step(f)?;
+        agree(f, "ROP-V5")
+    });
 }
 
 /// A check may fill several rows, and each of them asks for something.
@@ -166,52 +172,132 @@ fn rows_of_their_own(cases: &mut Cases) {
 | YAR-01 | The yard is silent at rest. | 2% |
 | YAR-01 | The yard is silent in the wind. | 5% |
 | YAR-01 | The yard is silent in the rain. | 5% |
+| YAR-02 | The gate shuts slowly at rest. | 2% |
+| YAR-02 | The gate shuts slowly in the wind. | 5% |
+| YAR-03 | The well is full. | 2% |
+| | The well is full in May. | 5% |
 ";
+    const GATE: &str = "| YAR-02 | The gate shuts slowly at rest. | 2% |\n| YAR-02 | The gate shuts slowly in the wind. | 5% |\n";
+    const TRADED: &str = "| YAR-02 | The gate shuts softly at rest. | 5% |\n| YAR-02 | The gate shuts softly in the wind. | 2% |\n";
+    const KEPT: &str = "| YAR-02 | The gate shuts softly at rest. | 2% |\n| YAR-02 | The gate shuts softly in the wind. | 5% |\n";
+    const REST: &str = "| YAR-01 | The yard is silent at rest. | 2% |\n";
     const WIND: &str = "| YAR-01 | The yard is silent in the wind. | 5% |\n";
     let change = |f: &Folder, from: &str, to: &str| {
         on_main(f, YARDS, TEXT)?;
         f.swap(YARDS, from, to)?;
         write_register(f)
     };
-    for (name, from, to) in [
-        ("whose one tolerance is raised to that of another row", "at rest. | 2% |", "at rest. | 5% |"),
-        ("that lost a row, while one with the same tolerance stays", WIND, ""),
+    for (name, id, from, to) in [
+        ("whose rows get other words and swap their tolerances", "YAR-02", GATE, TRADED),
+        ("whose row without an id gets a larger tolerance", "YAR-03", "in May. | 5% |", "in May. | 8% |"),
+        ("whose one tolerance is raised to that of another row", "YAR-01", "silent at rest. | 2% |", "silent at rest. | 5% |"),
+        ("that lost a row, while one with the same tolerance stays", "YAR-01", WIND, ""),
         (
             "two of whose rows swap their tolerances",
-            "at rest. | 2% |\n| YAR-01 | The yard is silent in the wind. | 5% |",
-            "at rest. | 5% |\n| YAR-01 | The yard is silent in the wind. | 2% |",
+            "YAR-01",
+            "silent at rest. | 2% |\n| YAR-01 | The yard is silent in the wind. | 5% |",
+            "silent at rest. | 5% |\n| YAR-01 | The yard is silent in the wind. | 2% |",
         ),
     ] {
-        cases.fault(&format!("a check {name}"), &["YAR-01"], move |f| change(f, from, to));
+        cases.fault(&format!("a check {name}"), &[id], move |f| change(f, from, to));
         cases.honest(&format!("a check {name}, agreed to"), move |f| {
             change(f, from, to)?;
-            agree(f, "YAR-01")
+            agree(f, id)
         });
     }
-    cases.honest("a check one of whose tolerances got smaller", move |f| change(f, "in the wind. | 5% |", "in the wind. | 4% |"));
-    cases.honest("a check whose rows change places", move |f| {
-        on_main(f, YARDS, TEXT)?;
-        f.swap(YARDS, WIND, "")?;
-        f.add(YARDS, WIND)?;
-        write_register(f)
-    });
+    cases.honest("a check one of whose tolerances got smaller", move |f| change(f, "silent in the wind. | 5% |", "silent in the wind. | 4% |"));
+    cases.honest("a check whose rows change places", move |f| change(f, &format!("{REST}{WIND}"), &format!("{WIND}{REST}")));
+    cases.honest("a check whose rows get other words and keep their tolerances", move |f| change(f, GATE, KEPT));
 }
 
-/// A table gains a column for tolerances. What stands there must have been in the words before.
+/// Every row of a check gets other words at once. Then a smaller tolerance in one must not hide a larger one in another.
+fn all_reworded(cases: &mut Cases) {
+    type Row = (&'static str, &'static str);
+    let step = |f: &Folder, was: [Row; 2], now: [Row; 2]| {
+        let page = |rows: [Row; 2]| {
+            let lines: String = rows.iter().map(|(words, tolerance)| format!("| CLK-01 | {words} | {tolerance} |\n")).collect();
+            format!("# Clocks\n\n| Check | What must hold | Tolerance |\n|---|---|---|\n{lines}")
+        };
+        on_main(f, "docs/tech/15-clocks.md", &page(was))?;
+        f.write("docs/tech/15-clocks.md", &page(now))?;
+        write_register(f)
+    };
+    let short = [("Speed at rest", "2%"), ("Speed in the wind", "5%")];
+    for (name, was, now) in [
+        (
+            "long",
+            [("Drift of the clock in the pod by day", "2%"), ("Same, by night", "5%")],
+            [("Drift of the pod clock, by day", "4%"), ("Drift of the clock in the pod by night", "1%")],
+        ),
+        ("short", short, [("Speed in the calm", "4%"), ("Speed, strong wind", "1%")]),
+    ] {
+        cases.fault(&format!("two {name} rows in other words, the first with a larger tolerance"), &["CLK-01"], move |f| step(f, was, now));
+        cases.honest(&format!("two {name} rows in other words, the first with a larger tolerance, agreed to"), move |f| {
+            step(f, was, now)?;
+            agree(f, "CLK-01")
+        });
+    }
+    for (name, [rest, wind]) in [("the same tolerances", ["2%", "5%"]), ("smaller tolerances", ["1%", "4%"])] {
+        cases.honest(&format!("two rows in other words, with {name}"), move |f| step(f, short, [("Speed when at rest", rest), ("Speed in a wind", wind)]));
+    }
+}
+
+/// A table gains a column for tolerances. What stands there must have been in the words before, number and unit.
 fn new_tolerance(cases: &mut Cases) {
     const BELLS: &str = "docs/tech/14-bells.md";
-    let step = |f: &Folder, tolerance: &str| {
-        on_main(f, BELLS, "# Bells\n\n| Check | What must hold |\n|---|---|\n| BEL-01 | The bell is late by at most 5 ms. |\n")?;
-        let row = format!("| BEL-01 | The bell is late by at most 5 ms. | {tolerance} |\n");
+    let step = |f: &Folder, words: &str, tolerance: &str| {
+        on_main(f, BELLS, &format!("# Bells\n\n| Check | What must hold |\n|---|---|\n| BEL-01 | {words} |\n"))?;
+        let row = format!("| BEL-01 | {words} | {tolerance} |\n");
         f.write(BELLS, &format!("# Bells\n\n| Check | What must hold | Tolerance |\n|---|---|---|\n{row}"))?;
         write_register(f)
     };
-    cases.fault("a new column with a larger tolerance than the words have", &["BEL-01"], move |f| step(f, "50 ms"));
-    cases.honest("a new column with a larger tolerance than the words have, agreed to", move |f| {
-        step(f, "50 ms")?;
-        agree(f, "BEL-01")
-    });
-    cases.honest("a new column with the tolerance that the words have", move |f| step(f, "5 ms"));
+    for (words, right, wrong) in [
+        ("The bell is late by at most 5 ms.", "5 ms", ["50 ms", "5 s", "5 m"].as_slice()),
+        ("The bell is off by at most 0.5%.", "0.5%", &["5%"]),
+        ("The bell hangs at most 1.5 m from the door.", "1.5 m", &["5 m"]),
+    ] {
+        cases.honest(&format!("a new column with {right} for {words:?}"), move |f| step(f, words, right));
+        for tolerance in wrong {
+            cases.fault(&format!("a new column with {tolerance} for {words:?}"), &["BEL-01"], move |f| step(f, words, tolerance));
+            cases.honest(&format!("a new column with {tolerance} for {words:?}, agreed to"), move |f| {
+                step(f, words, tolerance)?;
+                agree(f, "BEL-01")
+            });
+        }
+    }
+}
+
+/// A tolerance without a unit may get the one that its row names, and no other.
+fn new_unit(cases: &mut Cases) {
+    const WINDS: &str = "docs/simulation/05-winds.md";
+    const TEXT: &str = "\
+# Winds
+
+| ID | Case | Expected | Tolerance |
+|---|---|---|---|
+| WIN-V1 | Speed, m/s | 40 | 5 |
+| WIN-V2a, b | Speed by day and by night, m/s | 40; 30 | (5) |
+| WIN-V3 | Delay, ms | 90 | 5 |
+";
+    let change = |f: &Folder, from: &str, to: &str| {
+        on_main(f, WINDS, TEXT)?;
+        f.swap(WINDS, from, to)?;
+        write_register(f)
+    };
+    for (id, from, right, wrong) in [
+        ("WIN-V1", "| 40 | 5 |", "| 40 | 5 m/s |", ["| 40 | 5% |", "| 40 | 5 km/s |", "| 40 | 5 m |"].as_slice()),
+        ("WIN-V2", "| (5) |", "| (5 m/s) |", &["| (5%) |", "| (5 km/s) |", "| (5 m) |"]),
+        ("WIN-V3", "| 90 | 5 |", "| 90 | 5 ms |", &["| 90 | 5 m |", "| 90 | 5 s |"]),
+    ] {
+        cases.honest(&format!("{from} becomes {right}, as the row of {id} says"), move |f| change(f, from, right));
+        for to in wrong {
+            cases.fault(&format!("{from} becomes {to}, and nothing in the row of {id} says so"), &[id], move |f| change(f, from, to));
+            cases.honest(&format!("{from} becomes {to} in the row of {id}, agreed to"), move |f| {
+                change(f, from, to)?;
+                agree(f, id)
+            });
+        }
+    }
 }
 
 /// Columns whose numbers don't belong to the check, and one whose numbers do.
