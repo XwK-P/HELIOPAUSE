@@ -22,6 +22,6 @@ The game doesn't use Steam's library today. The permission is here so that it ca
 
 | Files | Whose | Terms |
 |---|---|---|
-| The photographs in `docs/direction/reference/night-engine-firing/` | NASA | Not under our license. NASA's pictures are generally not subject to copyright in the United States. Credit NASA, and don't suggest that it endorses you ([NASA's guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)) |
+| The photographs under `docs/direction/reference/`, listed one by one in [its README](../docs/direction/reference/README.md) | NASA | Not under our license. NASA's pictures are generally not subject to copyright in the United States. Credit NASA, and don't suggest that it endorses you ([NASA's guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)) |
 
 The libraries we use, with their licenses, are listed in [docs/decisions](../docs/decisions/README.md). Short quotations in the documents belong to their authors, who are named and linked beside them.
