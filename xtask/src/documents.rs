@@ -292,8 +292,22 @@ pub fn cells(line: &str) -> Vec<String> {
 /// Whether a cell or a value only holds the place of one, as "", "...", "TODO: ask", "n/a" and "unknown" do. "Unknown
 /// photographer, 1969" and "To be in line with Landsat 8" say something.
 pub fn says_nothing(text: &str) -> bool {
-    const LATER: [&str; 12] =
-        ["found", "done", "decided", "confirmed", "determined", "defined", "added", "written", "filled", "checked", "agreed", "announced"];
+    const LATER: [&str; 14] = [
+        "found",
+        "done",
+        "decided",
+        "confirmed",
+        "determined",
+        "defined",
+        "added",
+        "written",
+        "filled",
+        "checked",
+        "agreed",
+        "announced",
+        "supplied",
+        "completed",
+    ];
     let text = text.to_lowercase().replace('.', "");
     let words: Vec<&str> = text.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
     // Whether these words stand alone, before a comma and the like or before "yet".
@@ -306,6 +320,9 @@ pub fn says_nothing(text: &str) -> bool {
         [] | ["n", "a"] | ["na" | "pending" | "placeholder" | "missing"] => true,
         ["todo" | "tbd" | "tbc" | "fixme" | "xxx", ..] | ["no", "idea", ..] => true,
         ["to", "be", next, ..] if LATER.contains(&next) => true,
+        // "To be measured" says as little, and "To be measured against Landsat 8" may be an answer.
+        ["to", "be", next] if next.ends_with("ed") || matches!(next, "set" | "chosen" | "given") => true,
+        ["to", "do", "later" | "soon" | "next", ..] => true,
         _ => ["unknown", "unclear", "not known", "to do", "to be"].into_iter().any(alone),
     }
 }
@@ -443,6 +460,10 @@ mod tests {
             "Placeholder",
             "To do: ask the seller",
             "not known yet",
+            "To do later",
+            "To be supplied by the seller",
+            "To be completed",
+            "To be measured",
             "Unclear",
         ] {
             assert!(says_nothing(nothing), "{nothing}");
@@ -459,6 +480,7 @@ mod tests {
             "To be in line with Landsat 8",
             "Not known before: the noise",
             "To do justice to it",
+            "To be based on Landsat 8",
         ] {
             assert!(!says_nothing(value), "{value}");
         }
