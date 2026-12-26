@@ -22,7 +22,7 @@ fn fields(cases: &mut Cases) {
         fault(cases, &format!("no {key}"), Entry::thing().without(key));
         fault(cases, &format!("an empty {key}"), Entry::thing().with(key, ""));
         fault(cases, &format!("a {key} of blanks"), Entry::thing().with(key, "  "));
-        for word in ["TODO", "TODO: ask", "unknown", "n/a"] {
+        for word in ["TODO", "TODO: ask", "todo: ask", "unknown", "Unknown", "n/a", "N/A", "n.a.", "to be found", "pending"] {
             fault(cases, &format!("{word} as the {key}"), Entry::thing().with(key, word));
         }
         fault(cases, &format!("something of ours with an empty {key}"), Entry::ours("extra.thing", "thing.txt", "content").with(key, ""));
@@ -46,6 +46,7 @@ fn fields(cases: &mut Cases) {
     for word in ["TODO: ask", "unknown", "n/a"] {
         fault(cases, &format!("something of ours with {word} as the evidence"), Entry::ours("extra.thing", "thing.txt", "content").with("evidence", word));
     }
+    cases.honest("a source by somebody unknown", |f| plant(f, &Entry::thing().with("source", "Unknown photographer, 1969, National Archives")));
     cases.honest("a source with the word unknown in it", |f| plant(f, &Entry::thing().with("source", "Maps of an unknown coast, by the lab")));
     cases.honest("an address with the word todo in it", |f| plant(f, &Entry::thing().with("evidence", "https://example.org/todo/terms")));
     fault(cases, "no class", Entry::thing().without("class"));

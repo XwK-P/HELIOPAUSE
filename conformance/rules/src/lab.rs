@@ -26,9 +26,9 @@ Every swing is timed, as LAB-01 asks. The model is PEN-M1 in [the pendulum](../s
 | LAB-01 | The clock is off by at most 5 ms after 2 hours, and by at most 20 ms after a day. | |
 | LAB-02 | The scale carries at least 40 kg, and 10 kg at its tip. | 3 kg short in the cold |
 | LAB-03 | A leak is never missed. | |
-| LAB-04 | The needle stops within 2 mm of the mark at 100 mm, or within 3 mm of the one at 90 mm. | |
+| LAB-04 | The needle stops within 2 mm of the mark at 100 mm, or within 3 mm of the one at 90 mm, and within 4% when worn. | |
 | LAB-05 | The lamp answers the switch. | |
-| LAB-06 | The stove gives 50 W to within 5%, or to within 8% in winter, which is 4 W. | 7%, with the door open 9%, with it shut 6% |
+| LAB-06 | The stove gives 50 W to within 5%, or to within 8% in winter. | 12%, with the door open 14%, with it shut 11% |
 
 ## Open questions
 
@@ -148,7 +148,7 @@ unit = "W"
 source = "docs/tech/07"
 venue = "component test"
 state = "miss"
-error = 7
+error = 12
 "#;
 
 const PUMP_TEXT: &str = "\

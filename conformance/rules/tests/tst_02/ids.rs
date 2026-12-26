@@ -8,6 +8,7 @@ pub fn add(cases: &mut Cases) {
     not_registered(cases);
     tables(cases);
     forms(cases);
+    beside_ids(cases);
     defined_twice(cases);
     changed_only_there(cases);
     numbers_changed(cases);
@@ -101,6 +102,9 @@ fn forms(cases: &mut Cases) {
         ("GAR-04eC", "GAR-04eC"),
         ("GAR-V4a, b", "GAR-V4b"),
         ("GAR-V4fC, N, O", "GAR-V4fO"),
+        ("GAR-01, 02", "GAR-02"),
+        ("GAR-V3, V4", "GAR-V4"),
+        ("GAR-V9a–d", "GAR-V9c"),
     ] {
         let text = garden("Case", cell);
         cases.fault(&format!("the id {cell}, not registered"), &[last, GARDEN], move |f| f.write(GARDEN, &text));
@@ -118,8 +122,16 @@ fn forms(cases: &mut Cases) {
             write_register(f)
         });
     }
+    for id in ["GAR-V4", "GAR-V4f"] {
+        cases.honest(&format!("the id {id} in code, which stands for its parts"), move |f| {
+            f.write(GARDEN, &garden("Case", "GAR-V4fC, N, O"))?;
+            f.add(PUMP, &format!("// Held to {id}.\n"))?;
+            write_register(f)
+        });
+    }
+    cases.fault("a part of an id in code, where the check has no parts", &[PUMP], |f| f.add(PUMP, "// Held to LAB-05a.\n"));
     for header in ["ID", "Case"] {
-        for cell in ["GAR-V3-1", "GAR V3", "GAR-V3CN", "GAR-V3abc"] {
+        for cell in ["GAR-V3-1", "GAR V3", "GAR-V3CN", "GAR-V3abc", "GAR-V3, 4"] {
             let text = garden(header, cell);
             cases.fault(&format!("{cell} under {header}, meant to be an id"), &[GARDEN, cell], move |f| f.write(GARDEN, &text));
         }
@@ -137,6 +149,23 @@ fn defined_twice(cases: &mut Cases) {
     cases.honest("an id that one document defines and another repeats", |f| {
         f.write("docs/tech/10-lamps.md", "# Lamps\n\nLAB-05 asks that the lamp answers.\n\n| Room | Check |\n|---|---|\n| Hall | LAB-05 |\n")
     });
+}
+
+/// In a table whose other rows have ids, a first cell without one is a check that nobody would miss.
+fn beside_ids(cases: &mut Cases) {
+    let beside = |f: &Folder, cell: &str| {
+        f.write(GARDEN, &garden("ID", "GAR-V3"))?;
+        write_register(f)?;
+        f.add(GARDEN, &format!("| {cell} | The hedge is cut. |\n"))
+    };
+    for cell in ["V4", "4", "GAR_V4", "The north gate"] {
+        cases.fault(&format!("{cell} in a table whose other row has an id"), &[GARDEN, cell], move |f| beside(f, cell));
+    }
+    cases.honest("two ids in one table", move |f| {
+        beside(f, "GAR-V4")?;
+        write_register(f)
+    });
+    cases.honest("a table of checks with names only", |f| f.write(GARDEN, &(garden("Check", "The north gate") + "| The hedge | It is cut. |\n")));
 }
 
 /// The same edit, first without and then with the register brought in line.

@@ -213,6 +213,21 @@ const LEFT_OUT: Lines = &[
         "is_finite() inside filter in the report",
         r#"report("LAB-02", "load carried", conformance_register::largest(readings.iter().copied().filter(|r| r.is_finite())));"#,
     ),
+    ("ok() inside map_while", "let all: Vec<f64> = lab::runs().into_iter().map_while(|r| r.ok()).collect();"),
+    ("Result::ok handed to map_while", "let all: Vec<f64> = lab::runs().into_iter().map_while(Result::ok).collect();"),
+    (
+        "an excuse at the top of a chain",
+        "// not a limit: only printed\n    let good = lab::runs()\n        .iter()\n        .filter(|r| r.is_ok())\n        .count();",
+    ),
+    (
+        "an excuse on the first line of a chain",
+        "let good = lab::runs() // not a limit: only printed\n        .iter()\n        .filter(|r| r.is_ok())\n        .count();",
+    ),
+    ("an excuse at the top of a chain that rounds", "// not a limit: only printed\n    let place = other\n        .abs()\n        .round();"),
+    (
+        "an excuse for another method of a chain",
+        "let good = lab::runs()\n        .into_iter()\n        .filter(|r| r.is_ok()) // not a limit: only printed\n        .take(count)\n        .flatten()\n        .count();",
+    ),
     ("max_by with total_cmp", "let worst = readings.iter().max_by(|a, b| a.total_cmp(b));"),
     ("max_by that is handed total_cmp", "let worst = readings.iter().copied().max_by(f64::total_cmp);"),
     ("min_by with total_cmp", "let least = readings.iter().min_by(|a, b| a.total_cmp(b));"),
@@ -240,6 +255,18 @@ const NOT_LEFT_OUT: Lines = &[
     ("an explained take_while", "let good = lab::runs().iter().take_while(|r| r.is_ok()).count(); // not a limit: only printed"),
     ("an explained skip_while", "let good = readings.iter().skip_while(|r| r.is_nan()).count(); // not a limit: only printed"),
     ("an explained max_by_key", "// not a limit: the longest name sets the width of the column\n    let wide = lab::labels().iter().max_by_key(|n| n.len());"),
+    ("an explained map_while", "// not a limit: only printed\n    let all: Vec<f64> = lab::runs().into_iter().map_while(|r| r.ok()).collect();"),
+    (
+        "a reason beside a method in a chain",
+        "let good = lab::runs()\n        .iter()\n        .filter(|r| r.is_ok()) // not a limit: only printed\n        .count();",
+    ),
+    (
+        "a reason above a method in a chain",
+        "let good = lab::runs()\n        .iter()\n        // not a limit: only printed\n        .filter(|r| r.is_ok())\n        .count();",
+    ),
+    ("a reason above a method that rounds in a chain", "let place = other\n        .abs()\n        // not a limit: a place in the picture\n        .round();"),
+    ("ok() before a filter", "let time = lab::run(count).ok().filter(|t| lab::fits(t));"),
+    ("ok() before a filter in a chain", "let time = lab::run(count)\n        .ok()\n        .filter(|t| lab::fits(t));"),
     ("a failed run that is no number", "let all: Vec<f64> = lab::runs().into_iter().map(|r| r.unwrap_or(f64::NAN)).collect();"),
     (
         "the same questions outside a filter",

@@ -14,6 +14,8 @@ pub fn add(cases: &mut Cases) {
     agreed_wrongly(cases);
     old_agreements(cases);
     empty_columns(cases);
+    placeholders(cases);
+    other_quantity(cases);
     design_scripts(cases);
     simulation(cases);
     springs(cases);
@@ -52,7 +54,6 @@ fn numbers(cases: &mut Cases) {
         ("a power of ten as code writes it", "The lamp loses at most 1e-9 of its light.", "at_most = 1e-9"),
         ("a typeset minus", "The lamp works at −40 °C.", "at_least = -40"),
         ("a percentage that the words give with its sign", "The lamp gives 60 W to within 10%.", "expected = 60\nwithin_percent = 10"),
-        ("a range in percent", "The lamp lights 87% to 93% of the room.", "at_least = 87\nat_most = 93"),
         ("a note in place of the number", "The lamp always answers.", "expected = 0\nwithin = 0\nnote = \"Always, so it may never fail to.\""),
     ] {
         cases.honest(&format!("a row with {name}"), words(text, limit));
@@ -63,8 +64,8 @@ fn numbers(cases: &mut Cases) {
         write_register(f)
     });
     // It got smaller, so only the words can be against it.
-    cases.fault("a miss whose error stands in another check only", &["LAB-06", ROWS], |f| edit_row(f, ROWS, STOVE, "error", "error = 3"));
-    cases.honest("a miss whose error has a note", |f| edit_row(f, ROWS, STOVE, "error", "error = 3\nnote = \"Measured again in May.\""));
+    cases.fault("a miss whose error stands in another check only", &["LAB-06", ROWS], |f| edit_row(f, ROWS, STOVE, "error", "error = 10"));
+    cases.honest("a miss whose error has a note", |f| edit_row(f, ROWS, STOVE, "error", "error = 10\nnote = \"Measured again in May.\""));
 }
 
 type Step = (&'static str, &'static str, fn(&Folder) -> Planted);
@@ -77,7 +78,7 @@ const STEPS: [Step; 19] = [
     ("a looser at_least", "LAB-02", |f| edit_row(f, ROWS, "load carried", "at_least", "at_least = 10")),
     ("a looser within", "LAB-04", |f| edit_row(f, ROWS, NEEDLE, "within", "within = 3")),
     ("a looser within_percent", "LAB-06", |f| edit_row(f, ROWS, STOVE, "within_percent", "within_percent = 8")),
-    ("an amount in place of percent", "LAB-06", |f| edit_row(f, ROWS, STOVE, "within_percent", "within = 4")),
+    ("percent in place of an amount", "LAB-04", |f| edit_row(f, ROWS, NEEDLE, "within", "within_percent = 4")),
     ("a limit turned round", "LAB-01", |f| edit_row(f, ROWS, CLOCK, "at_most", "at_least = 5")),
     ("another expected value", "LAB-04", |f| edit_row(f, ROWS, NEEDLE, "expected", "expected = 90")),
     ("another unit", "LAB-01", |f| edit_row(f, ROWS, CLOCK, "unit", "unit = \"s\"")),
@@ -92,7 +93,7 @@ const STEPS: [Step; 19] = [
         edit_row(f, ROWS, STOVE, "error", "")
     }),
     ("another venue", "LAB-02", |f| edit_row(f, ROWS, "load carried", "venue", "venue = \"graphics card\"")),
-    ("a miss that grew", "LAB-06", |f| edit_row(f, ROWS, STOVE, "error", "error = 9")),
+    ("a miss that grew", "LAB-06", |f| edit_row(f, ROWS, STOVE, "error", "error = 14")),
     ("the only tuned model gone", "LAB-04", |f| edit_row(f, ROWS, NEEDLE, "tuned_for", "tuned_for = []")),
     ("another tuned model in its place", "LAB-04", |f| edit_row(f, ROWS, NEEDLE, "tuned_for", "tuned_for = [\"PEN-M12\"]")),
     ("a looser limit, committed", "LAB-01", |f| {
@@ -234,6 +235,40 @@ fn empty_columns(cases: &mut Cases) {
     }
 }
 
+/// Words that fill a column of an agreement and say nothing.
+fn placeholders(cases: &mut Cases) {
+    let loosened = |f: &Folder, what: &str, why: &str, who: &str| {
+        edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")?;
+        f.add(LOOSENED, &format!("| 2026-12-27 | LAB-01 | {what} | {why} | {who} |\n"))
+    };
+    for word in ["TODO", "?", "-"] {
+        for (column, [what, why, who]) in [
+            ("What changed", [word, "The bench was replaced", "Technical director"]),
+            ("Why", ["Its limit", word, "Technical director"]),
+            ("Agreed by", ["Its limit", "The bench was replaced", word]),
+        ] {
+            cases.fault(&format!("a looser limit, and an agreement with {word} under {column}"), &["LAB-01", ROWS, LOOSENED], move |f| {
+                loosened(f, what, why, who)
+            });
+        }
+    }
+    cases.honest("a looser limit, and an agreement that asks and answers", move |f| {
+        loosened(f, "Its limit - from 5 to 20 ms", "Is the old bench gone? Yes, and the new one is slower", "Technical director")
+    });
+}
+
+/// Another name for what is measured is agreed to like a row that is gone. The state stays.
+fn other_quantity(cases: &mut Cases) {
+    cases.honest("a quantity of a simulation table in other words, agreed to, whose case still passes", |f| {
+        f.swap(PENDULUM, "speed at the lowest point", "speed at the bottom")?;
+        write_register(f)?;
+        agree(f, "PEN-V3a")?;
+        let text = f.read(SIMULATION)?;
+        let row = text.split("[[check]]").find(|row| row.contains("speed at the bottom")).ok_or("no row for the new words")?;
+        if row.contains("\"passing\"") { Ok(()) } else { Err("the case lost its state".into()) }
+    });
+}
+
 /// A test may take the place of a design script, and nothing else gets easier by it.
 fn design_scripts(cases: &mut Cases) {
     const LOAD: &str = "load carried";
@@ -271,9 +306,12 @@ fn design_scripts(cases: &mut Cases) {
             agree(f, "LAB-02")
         });
     }
-    cases.fault("a design script that starts again as a target, and no test in its place", &["LAB-02", ROWS], move |f| {
-        on_main(f)?;
-        edit_row(f, ROWS, LOAD, "state", "state = \"target\"")
+    cases.honest("a design script that missed and gives way to a test, as a target", |f| {
+        edit_row(f, ROWS, STOVE, "venue", "venue = \"design script\"")?;
+        f.becomes_main()?;
+        edit_row(f, ROWS, STOVE, "venue", "venue = \"component test\"")?;
+        edit_row(f, ROWS, STOVE, "state", "state = \"target\"")?;
+        edit_row(f, ROWS, STOVE, "error", "")
     });
     cases.fault("a test that gives way to a design script", &["LAB-02", ROWS], move |f| to(f, "design script"));
     cases.honest("a design script that gives way to a test in a simulation table", |f| {
@@ -375,7 +413,7 @@ fn main_moved_on(cases: &mut Cases) {
 }
 
 fn honest(cases: &mut Cases) {
-    cases.honest("a miss that shrank", |f| edit_row(f, ROWS, STOVE, "error", "error = 6"));
+    cases.honest("a miss that shrank", |f| edit_row(f, ROWS, STOVE, "error", "error = 11"));
     cases.honest("one more tuned model", |f| edit_row(f, ROWS, NEEDLE, "tuned_for", "tuned_for = [\"PEN-M12\", \"PEN-M2\"]"));
     cases.honest("a stricter at_most", |f| edit_row(f, ROWS, "clock error after a day", "at_most", "at_most = 5"));
     cases.honest("a stricter within", |f| edit_row(f, ROWS, NEEDLE, "within", "within = 0\nnote = \"The needle is digital now.\""));

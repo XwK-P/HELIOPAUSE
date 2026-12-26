@@ -48,8 +48,10 @@ fn limit(old: &Defined, new: &Defined) -> Option<(String, String)> {
     let given = |parts: Vec<&'_ Part>| parts.into_iter().map(|p| p.limit.clone()).filter(|l| !l.is_empty()).collect::<Vec<_>>();
     let (mut was, mut is) = (given(was), given(is));
     cancel(&mut was, &mut is, |a, b| a == b || got_its_unit(a, b));
-    let rest = sizes(&old.rest());
-    let stood = |limit: &str| sizes(limit).iter().all(|n| rest.contains(n));
+    // A tolerance may move from the words into a column of its own.
+    let packed = |text: &str| text.split_whitespace().collect::<String>();
+    let rest = packed(&old.rest());
+    let stood = |limit: &str| rest.contains(&packed(limit));
     let fine = |a: &str, b: &str| a == b || tightened(a, b) || got_its_unit(a, b) || a.is_empty() && stood(b);
     if let Some((a, b)) = moved.into_iter().find(|(a, b)| !fine(a, b)) {
         return Some((a.into(), b.into()));
@@ -271,7 +273,8 @@ pub mod tests {
         ] {
             assert_eq!(limit(&table(&old), &table(rows)).is_none(), fine, "{rows:?}");
         }
-        for (words, tolerance, fine) in [("Off by at most 5 ms", "5 ms", true), ("Off by at most 5 ms", "50 ms", false)] {
+        for (words, tolerance, fine) in [("Off by at most 5 ms", "5 ms", true), ("Off by at most 5 ms", "50 ms", false), ("Off by at most 5 ms", "5 s", false)]
+        {
             assert_eq!(limit(&table(&[("Off by at most 5 ms", "")]), &table(&[(words, tolerance)])).is_none(), fine);
         }
         assert!(limit(&table(&[("7 m", "0.05")]), &table(&[("7", "0.05 m")])).is_none());

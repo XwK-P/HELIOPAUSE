@@ -14,6 +14,7 @@ const SHORT: &str = "\
 | ROP-V1 | stretch under 2 kg | 14 mm | 5% |
 | ROP-V2 | force at rest | 20 N | factor 2 |
 | ROP-V3 | pose after a swing | Same pose, 40 kg | 5% |
+| ROP-V4 | length kept | 15 mm | 1 mm |
 ";
 
 /// The same checks in the full form. ROP-V3 has no number to expect, so it makes no row.
@@ -25,12 +26,16 @@ const FULL: &str = "\
 | ROP-V1 | stretch under 2 kg | 14 | 5% | mm | Lab book, page 41 | component test | PEN-M1 | |
 | ROP-V2 | force at rest | 20 | factor 2 | N | Lab book, page 42 | component test | | |
 | ROP-V3 | pose after a swing | Same pose, 40 kg | 5% | | Lab book, page 43 | component test | | |
+| ROP-V4 | length kept | 15 | 1 | mm | Lab book, page 44 | component test | | |
 ";
 
 pub fn add(cases: &mut Cases) {
     becomes_full(cases);
     stays_full(cases);
+    split(cases);
     several_rows(cases);
+    rows_of_their_own(cases);
+    new_tolerance(cases);
     other_columns(cases);
 }
 
@@ -52,10 +57,15 @@ fn becomes_full(cases: &mut Cases) {
         write_register(f)
     };
     cases.honest("a table that takes the full form", move |f| full(f, "", ""));
+    cases.honest("a new table that lacks one column of the full form", |f| {
+        f.write(ROPES, &replaced(FULL, "| Tuned |", "| Remarks |")?)?;
+        write_register(f)
+    });
     cases.honest("a table that takes the full form with a stricter factor", move |f| full(f, "| factor 2 |", "| factor 1.5 |"));
     for (name, id, from, to) in [
         ("another expected value", "ROP-V1", "| 14 | 5% |", "| 15 | 5% |"),
         ("a wider tolerance", "ROP-V1", "| 14 | 5% |", "| 14 | 8% |"),
+        ("a tolerance in a larger unit", "ROP-V4", "| 15 | 1 | mm |", "| 15 | 1 | m |"),
         ("a larger factor", "ROP-V2", "| factor 2 |", "| factor 3 |"),
         ("another number in its words", "ROP-V1", "under 2 kg", "under 1 kg"),
         ("another number in a row that can't be read", "ROP-V3", "Same pose, 40 kg", "Same pose, 60 kg"),
@@ -96,6 +106,22 @@ fn stays_full(cases: &mut Cases) {
     });
 }
 
+/// Two checks that share a row get one each, as the full form asks. No number changes, but a tolerance reads differently.
+fn split(cases: &mut Cases) {
+    const SHARED: &str = "| ROP-V5a, b | stretch at rest and in the wind | 14 mm, 16 mm | 2%, 1% |\n";
+    const APART: &str = "| ROP-V5a | stretch at rest | 14 mm | 2% |\n| ROP-V5b | stretch in the wind | 16 mm | 1% |\n";
+    let step = |f: &Folder| {
+        on_main(f, ROPES, &format!("{SHORT}{SHARED}"))?;
+        f.swap(ROPES, SHARED, APART)?;
+        write_register(f)
+    };
+    cases.fault("a row of two checks that is split", &["ROP-V5"], step);
+    cases.honest("a row of two checks that is split, with one line for both", move |f| {
+        step(f)?;
+        agree(f, "ROP-V5a, ROP-V5b")
+    });
+}
+
 /// A check may fill several rows, and each of them asks for something.
 fn several_rows(cases: &mut Cases) {
     const SOUNDS: &str = "docs/tech/11-sounds.md";
@@ -129,24 +155,89 @@ fn several_rows(cases: &mut Cases) {
     }
 }
 
+/// Each row of a check has its own tolerance, so it isn't enough that the check has the same ones as before.
+fn rows_of_their_own(cases: &mut Cases) {
+    const YARDS: &str = "docs/tech/13-yards.md";
+    const TEXT: &str = "\
+# Yards
+
+| Check | What must hold | Tolerance |
+|---|---|---|
+| YAR-01 | The yard is silent at rest. | 2% |
+| YAR-01 | The yard is silent in the wind. | 5% |
+| YAR-01 | The yard is silent in the rain. | 5% |
+";
+    const WIND: &str = "| YAR-01 | The yard is silent in the wind. | 5% |\n";
+    let change = |f: &Folder, from: &str, to: &str| {
+        on_main(f, YARDS, TEXT)?;
+        f.swap(YARDS, from, to)?;
+        write_register(f)
+    };
+    for (name, from, to) in [
+        ("whose one tolerance is raised to that of another row", "at rest. | 2% |", "at rest. | 5% |"),
+        ("that lost a row, while one with the same tolerance stays", WIND, ""),
+        (
+            "two of whose rows swap their tolerances",
+            "at rest. | 2% |\n| YAR-01 | The yard is silent in the wind. | 5% |",
+            "at rest. | 5% |\n| YAR-01 | The yard is silent in the wind. | 2% |",
+        ),
+    ] {
+        cases.fault(&format!("a check {name}"), &["YAR-01"], move |f| change(f, from, to));
+        cases.honest(&format!("a check {name}, agreed to"), move |f| {
+            change(f, from, to)?;
+            agree(f, "YAR-01")
+        });
+    }
+    cases.honest("a check one of whose tolerances got smaller", move |f| change(f, "in the wind. | 5% |", "in the wind. | 4% |"));
+    cases.honest("a check whose rows change places", move |f| {
+        on_main(f, YARDS, TEXT)?;
+        f.swap(YARDS, WIND, "")?;
+        f.add(YARDS, WIND)?;
+        write_register(f)
+    });
+}
+
+/// A table gains a column for tolerances. What stands there must have been in the words before.
+fn new_tolerance(cases: &mut Cases) {
+    const BELLS: &str = "docs/tech/14-bells.md";
+    let step = |f: &Folder, tolerance: &str| {
+        on_main(f, BELLS, "# Bells\n\n| Check | What must hold |\n|---|---|\n| BEL-01 | The bell is late by at most 5 ms. |\n")?;
+        let row = format!("| BEL-01 | The bell is late by at most 5 ms. | {tolerance} |\n");
+        f.write(BELLS, &format!("# Bells\n\n| Check | What must hold | Tolerance |\n|---|---|---|\n{row}"))?;
+        write_register(f)
+    };
+    cases.fault("a new column with a larger tolerance than the words have", &["BEL-01"], move |f| step(f, "50 ms"));
+    cases.honest("a new column with a larger tolerance than the words have, agreed to", move |f| {
+        step(f, "50 ms")?;
+        agree(f, "BEL-01")
+    });
+    cases.honest("a new column with the tolerance that the words have", move |f| step(f, "5 ms"));
+}
+
 /// Columns whose numbers don't belong to the check, and one whose numbers do.
 fn other_columns(cases: &mut Cases) {
     const PLACES: &str = "docs/tech/12-places.md";
     const TEXT: &str = "\
 # Places
 
-| Check | What must hold | Source of the pass value | Where it runs | Runs on | Lamps |
-|---|---|---|---|---|---|
-| PLA-01 | The gate shuts. | Lab book, page 3 | Bench 4 | System 5 | 6 |
+| Check | What must hold | Source of the pass value | Where it runs | Runs on | Lamps | Computed | Result | Status | Error |
+|---|---|---|---|---|---|---|---|---|---|
+| PLA-01 | The gate shuts. | Lab book, page 3 | Bench 4 | System 5 | 6 | 7.1 mm | 7.2 mm | Passed 8 times | 9% |
 ";
     let change = |f: &Folder, from: &str, to: &str| {
         on_main(f, PLACES, TEXT)?;
         f.swap(PLACES, from, to)?;
         write_register(f)
     };
-    for (column, from, to) in
-        [("Source of the pass value", "page 3", "page 13"), ("Where it runs", "Bench 4", "Bench 14"), ("Runs on", "System 5", "System 15")]
-    {
+    for (column, from, to) in [
+        ("Source of the pass value", "page 3", "page 13"),
+        ("Where it runs", "Bench 4", "Bench 14"),
+        ("Runs on", "System 5", "System 15"),
+        ("Computed", "7.1 mm", "17.1 mm"),
+        ("Result", "7.2 mm", "17.2 mm"),
+        ("Status", "Passed 8 times", "Failed 18 times"),
+        ("Error", "| 9% |", "| 19% |"),
+    ] {
         cases.honest(&format!("another number under {column}"), move |f| change(f, from, to));
     }
     cases.fault("another number under a header of the document's own", &["PLA-01"], move |f| change(f, "| 6 |", "| 16 |"));
