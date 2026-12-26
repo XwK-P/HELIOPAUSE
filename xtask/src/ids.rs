@@ -43,32 +43,43 @@ pub fn means(name: &str, id: &str) -> bool {
     id.strip_prefix(name).is_some_and(|rest| rest.is_empty() || whole && rest.bytes().all(|b| b.is_ascii_lowercase()))
 }
 
-/// The ids in the first cell of a table row: `ORB-V2a, b`, `PRP-V3, V4`. None if it holds none. An error if it starts
-/// with one and goes on with something else, because an id must not be lost in silence.
+/// The ids in the first cell of a table row: `ORB-V2a, b`, `PRP-V3, V4`, `SWX-V9a–d`. None if it holds none. An error if
+/// it starts with one and goes on with something else, because an id must not be lost in silence.
 pub fn listed(cell: &str) -> Option<Result<Vec<String>, String>> {
     let cell = cell.replace(['*', '`'], "");
-    let mut parts = cell.split([',', '/']).flat_map(|p| p.split(" and ")).map(str::trim).filter(|p| !p.is_empty());
-    let first = parts.next()?;
-    let mut found = vec![leading(first)?.to_owned()];
-    if found[0] != first {
-        return Some(Err(cell.clone()));
-    }
-    for part in parts {
-        let last = found.last().expect("the first is there").clone();
-        let small = part.len() <= 2 && part.bytes().all(|b| b.is_ascii_lowercase());
-        let next = if small {
-            format!("{}{part}", last.trim_end_matches(|c: char| c.is_ascii_lowercase()))
-        } else if leading(part) == Some(part) {
-            part.to_owned()
-        } else {
-            format!("{}-{part}", &last[..3])
-        };
-        if leading(&next) != Some(&next) {
-            return Some(Err(cell.clone()));
+    leading(&cell)?;
+    let mut found: Vec<String> = Vec::new();
+    for part in cell.split([',', '/']).flat_map(|p| p.split(" and ")).map(str::trim).filter(|p| !p.is_empty()) {
+        let (first, last) = part.split_once('–').map_or((part, None), |(first, last)| (first.trim(), Some(last.trim())));
+        let first = in_full(first, found.last());
+        if leading(&first) != Some(&first) {
+            return Some(Err(cell));
         }
-        found.push(next);
+        let more = last.map_or(Some(Vec::new()), |last| up_to(&first, last));
+        found.push(first);
+        match more {
+            Some(more) => found.extend(more),
+            None => return Some(Err(cell)),
+        }
     }
     Some(Ok(found))
+}
+
+/// `b` after `ORB-V2a` is `ORB-V2b`, and `V4` after `PRP-V3` is `PRP-V4`.
+fn in_full(part: &str, before: Option<&String>) -> String {
+    let Some(before) = before.filter(|_| leading(part) != Some(part)) else { return part.to_owned() };
+    if part.len() <= 2 && part.bytes().all(|b| b.is_ascii_lowercase()) {
+        return format!("{}{part}", before.trim_end_matches(|c: char| c.is_ascii_lowercase()));
+    }
+    format!("{}-{part}", &before[..3])
+}
+
+/// The parts after `first` up to the letter `last`.
+fn up_to(first: &str, last: &str) -> Option<Vec<String>> {
+    let whole = first.trim_end_matches(|c: char| c.is_ascii_lowercase());
+    let letter = |s: &str| s.parse::<char>().ok().filter(char::is_ascii_lowercase);
+    let (from, to) = (letter(&first[whole.len()..])?, letter(last)?);
+    (from < to).then(|| (from..=to).skip(1).map(|c| format!("{whole}{c}")).collect())
 }
 
 #[cfg(test)]
@@ -90,8 +101,11 @@ mod tests {
         assert_eq!(ids("**PRP-V3, V4**"), ["PRP-V3", "PRP-V4"]);
         assert_eq!(ids("ORB-V16an, bn"), ["ORB-V16an", "ORB-V16bn"]);
         assert_eq!(ids("GNC-V1 and GNC-V2"), ["GNC-V1", "GNC-V2"]);
+        assert_eq!(ids("SWX-V9a–c, e"), ["SWX-V9a", "SWX-V9b", "SWX-V9c", "SWX-V9e"]);
         assert!(listed("Finch 1").is_none());
-        assert!(listed("ORB-V3 to V5").unwrap().is_err());
+        for lost in ["ORB-V3 to V5", "ORB-V3–V5", "ORB-V3a–", "ORB-V3c–a", "ORB-V3 (see text)"] {
+            assert!(listed(lost).unwrap().is_err(), "{lost}");
+        }
     }
 
     #[test]

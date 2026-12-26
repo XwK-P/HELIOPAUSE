@@ -55,10 +55,11 @@ pub fn text(defined: &BTreeMap<String, Defined>) -> String {
 /// Where the documents and the list say different things.
 pub fn compare(defined: &BTreeMap<String, Defined>, index: &Index) -> Vec<String> {
     let mut found = Vec::new();
+    let mut missing: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     for (id, d) in defined {
         let new = entry(d);
         match index.get(id) {
-            None => found.push(format!("{}: {id} is not in the register. {HINT}", d.place)),
+            None => missing.entry(&d.place).or_default().push(id),
             Some(old) if *old == new => {}
             Some(old) if old.limit != new.limit => {
                 found.push(format!("{}: the limit of {id} is \"{}\" here and \"{}\" in the register. {HINT}", d.place, new.limit, old.limit));
@@ -66,6 +67,7 @@ pub fn compare(defined: &BTreeMap<String, Defined>, index: &Index) -> Vec<String
             Some(_) => found.push(format!("{}: the words of {id} changed. Check that its rows in {FOLDER} still say the same. {HINT}", d.place)),
         }
     }
+    found.extend(missing.iter().map(|(place, ids)| format!("{place}: not in the register: {}. {HINT}", ids.join(", "))));
     let gone = index.keys().filter(|id| !defined.contains_key(*id));
     found.extend(gone.map(|id| format!("{FILE}: no document defines {id} any more. {HINT}")));
     found
