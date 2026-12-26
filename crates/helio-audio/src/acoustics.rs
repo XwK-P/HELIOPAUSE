@@ -37,7 +37,9 @@ pub struct Path {
 }
 
 /// Half the distance between the two microphones, m. Wide, as film sound recordists place them.
-const HALF_SPACING: f32 = 0.42;
+const HALF_SPACING: f32 = 0.55;
+/// The most that one microphone may lag the middle, m, so that the two still add up in mono.
+const MOST_LAG: f32 = 0.15;
 
 impl Place {
     pub fn new(cue: &Cue) -> Self {
@@ -80,7 +82,7 @@ impl Place {
     pub fn ear_offsets(&self, source: V3) -> [f32; 2] {
         let from = |half: f32| {
             let ear = std::array::from_fn(|i| self.position[i] + half * self.right[i]);
-            length(subtract(source, ear)) - self.distance(source)
+            MOST_LAG * ((length(subtract(source, ear)) - self.distance(source)) / MOST_LAG).tanh()
         };
         [from(-HALF_SPACING), from(HALF_SPACING)]
     }
@@ -213,6 +215,6 @@ mod tests {
         let path = standard_air().path([30.0, 0.0, 0.0]);
         assert!(path.right > 1.5 * path.left);
         let [left, right] = standard_air().ear_offsets([30.0, 0.0, 0.0]);
-        assert!(left > 0.4 && right < -0.4);
+        assert!(left > 0.14 && right < -0.14);
     }
 }

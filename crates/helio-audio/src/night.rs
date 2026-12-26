@@ -61,7 +61,9 @@ impl Night {
 
     /// `loudness` is the pressure of everything else at the ears, Pa rms.
     pub fn render(&mut self, place: &Place, loudness: f32, out: &mut Stereo) {
-        let pressure = place.pressure * WIND_PRESSURE * (place.wind / 3.0).powf(1.5);
+        // Behind a door only the draft at the slit is left.
+        let open = 1.0 - 0.6 * place.indoors;
+        let pressure = open * place.pressure * WIND_PRESSURE * (place.wind / 3.0).powf(1.5);
         let around = Path { left: 1.0, right: 1.0 };
         self.wind.render(pressure, &around, out);
         self.scrub.render(0.4 * pressure, &around, out);
@@ -75,7 +77,7 @@ impl Night {
         let waver = 1.0 + 0.002 * self.waver.tick();
         // Insects sing slower and lower in the cold, and not at all near freezing.
         let warmth = ((place.temperature - 277.0) / 11.0).clamp(0.0, 1.8);
-        let bold = place.pressure * smoothstep(0.55, 0.95, self.calm) * smoothstep(0.1, 0.5, warmth);
+        let bold = (1.0 - 0.8 * place.indoors) * place.pressure * smoothstep(0.55, 0.95, self.calm) * smoothstep(0.1, 0.5, warmth);
         for cricket in &mut self.crickets {
             cricket.clock += tick;
             if cricket.clock > cricket.song + cricket.rest {

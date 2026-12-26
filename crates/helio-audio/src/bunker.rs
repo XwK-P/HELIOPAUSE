@@ -5,11 +5,11 @@ use crate::dsp::{Glide, OnePole, Stereo, Svf, TICK};
 
 const WALL_HZ: f32 = 85.0;
 /// Pressure that gets through the wall at its lowest notes, and through the slit.
-const WALL: f32 = 0.022;
-const SLIT: f32 = 0.008;
+const WALL: f32 = 0.06;
+const SLIT: f32 = 0.016;
 /// Ways across the room and back, s, and how long a sound takes to fall by 60 dB.
-const ROOM_SECONDS: [f32; 4] = [0.0083, 0.0119, 0.0147, 0.0191];
-const ROOM_FADE: f32 = 0.35;
+const ROOM_SECONDS: [f32; 8] = [0.0071, 0.0089, 0.0107, 0.0133, 0.0151, 0.0179, 0.0211, 0.0247];
+const ROOM_FADE: f32 = 0.22;
 const ROOM_SLOTS: usize = 4_096;
 
 struct RoomPath {
@@ -22,7 +22,7 @@ struct RoomPath {
 pub struct Bunker {
     wall: [[Svf; 2]; 2],
     slit: [[Svf; 2]; 2],
-    room: [RoomPath; 4],
+    room: [RoomPath; 8],
     write: usize,
     inside: Glide,
     idle: bool,
@@ -34,7 +34,7 @@ impl Bunker {
             line: Box::new([0.0; ROOM_SLOTS]),
             delay: ((seconds * rate) as usize).clamp(1, ROOM_SLOTS - 1),
             kept: (-6.9 * seconds / ROOM_FADE).exp(),
-            plaster: OnePole::new(3_800.0, rate),
+            plaster: OnePole::new(2_600.0, rate),
         });
         Bunker {
             wall: [[Svf::new(WALL_HZ, 0.6, rate), Svf::new(1.6 * WALL_HZ, 0.6, rate)]; 2],
@@ -80,19 +80,19 @@ impl Bunker {
         }
     }
 
-    /// Four ways around the room that feed each other.
+    /// Eight ways around the room that feed each other.
     #[inline]
     fn reflect(&mut self, heard: [f32; 2]) -> [f32; 2] {
         let slot = self.write % ROOM_SLOTS;
-        let back: [f32; 4] = std::array::from_fn(|i| {
+        let back: [f32; 8] = std::array::from_fn(|i| {
             let path = &mut self.room[i];
             path.plaster.low(path.line[self.write.wrapping_sub(path.delay) % ROOM_SLOTS]) * path.kept
         });
-        let shared = 0.5 * back.iter().sum::<f32>();
+        let shared = 0.25 * back.iter().sum::<f32>();
         for (i, path) in self.room.iter_mut().enumerate() {
             path.line[slot] = heard[i % 2] + shared - back[i];
         }
         self.write = self.write.wrapping_add(1);
-        [0.45 * (back[0] + back[2]), 0.45 * (back[1] + back[3])]
+        [0.25 * (back[0] + back[2] + back[4] + back[6]), 0.25 * (back[1] + back[3] + back[5] + back[7])]
     }
 }

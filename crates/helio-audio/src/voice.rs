@@ -65,8 +65,8 @@ impl Voice {
         self.air.apply(&mut out.left, &mut out.right);
         self.echo.render(timeline, &place, out);
         let loudness = (out.left.iter().map(|x| x * x).sum::<f32>() / TICK as f32).sqrt();
-        self.night.render(&place, loudness, out);
         self.bunker.apply(place.indoors, out);
+        self.night.render(&place, loudness, out);
     }
 
     fn start_events(&mut self, timeline: &Timeline) {

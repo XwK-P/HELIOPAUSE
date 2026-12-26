@@ -1,6 +1,6 @@
 //! The roar and its crackle.
 //!
-//! The exhaust is four stretches of turbulence, one behind the other. Each makes a broad hump of
+//! The exhaust is five stretches of turbulence, one behind the other. Each makes a broad hump of
 //! noise whose pitch follows exhaust speed over nozzle diameter (Strouhal number, NASA SP-8072),
 //! small and high near the deflector, large and low downstream. Their sum then travels to the
 //! listener and steepens on the way, in proportion to its own pressure.
@@ -27,21 +27,22 @@ struct Stretch {
     bursts: f32,
 }
 
-const STRETCHES: [Stretch; 4] = [
-    Stretch { strouhal: 0.011, share: 0.10, along: 26.0, height: 2.2, favorite: 45.0, swell_hz: 1.6, swell: 0.18, bursts: 6.0 },
-    Stretch { strouhal: 0.022, share: 0.45, along: 12.0, height: 1.5, favorite: 55.0, swell_hz: 3.0, swell: 0.20, bursts: 22.0 },
-    Stretch { strouhal: 0.065, share: 0.27, along: 5.0, height: 1.1, favorite: 62.0, swell_hz: 7.0, swell: 0.24, bursts: 45.0 },
-    Stretch { strouhal: 0.220, share: 0.18, along: 0.5, height: 1.0, favorite: 72.0, swell_hz: 14.0, swell: 0.26, bursts: 90.0 },
+const STRETCHES: [Stretch; 5] = [
+    Stretch { strouhal: 0.011, share: 0.07, along: 26.0, height: 2.2, favorite: 45.0, swell_hz: 1.6, swell: 0.18, bursts: 6.0 },
+    Stretch { strouhal: 0.0195, share: 0.39, along: 12.0, height: 1.5, favorite: 55.0, swell_hz: 3.5, swell: 0.21, bursts: 22.0 },
+    Stretch { strouhal: 0.060, share: 0.22, along: 5.0, height: 1.1, favorite: 60.0, swell_hz: 7.0, swell: 0.24, bursts: 45.0 },
+    Stretch { strouhal: 0.200, share: 0.20, along: 1.5, height: 1.0, favorite: 66.0, swell_hz: 14.0, swell: 0.26, bursts: 80.0 },
+    Stretch { strouhal: 0.600, share: 0.12, along: 0.2, height: 1.2, favorite: 74.0, swell_hz: 20.0, swell: 0.28, bursts: 120.0 },
 ];
 
 const LOW_EDGE: f32 = 0.62;
 const HIGH_EDGE: f32 = 1.35;
 const EDGE_Q: f32 = 0.75;
 /// Turbulence pushes harder than it pulls.
-const LOPSIDED: f32 = 0.09;
-/// Mean and mean square of a burst's height: 1.2 plus an exponential.
-const BURST_FLOOR: f32 = 1.2;
-const BURST_SQUARE: f32 = 5.84;
+const LOPSIDED: f32 = 0.15;
+/// Mean and mean square of a burst's height: 2.2 plus an exponential.
+const BURST_FLOOR: f32 = 2.2;
+const BURST_SQUARE: f32 = 11.24;
 
 /// Slots of a delay line long enough for the space between two microphones.
 const SHORT: usize = 1_024;
@@ -135,25 +136,33 @@ struct ShockNoise {
 }
 
 /// A later, duller way to the same ear.
-#[derive(Clone, Copy, Default)]
 struct Detour {
     bounce: OnePole,
     delay: Glide,
     gain: Glide,
+    shimmer: Wander,
 }
 
 struct Ear {
     steepener: Steepener,
+    /// Weak shocks are thick: air smears them more than strong ones.
+    thickness: OnePole,
+    /// Takes out what little steady pressure the lopsided noise leaves.
+    rest: OnePole,
     line: Box<[f32; LONG]>,
-    detours: [Detour; 4],
+    detours: [Detour; 5],
     gain: Glide,
 }
 
 impl Ear {
-    fn new(rate: f32) -> Self {
-        let detours = [2_600.0, 3_400.0, 4_000.0, 5_000.0]
-            .map(|hz| Detour { bounce: OnePole::new(hz, rate), ..Detour::default() });
-        Ear { steepener: Steepener::new(rate), line: Box::new([0.0; LONG]), detours, gain: Glide::default() }
+    fn new(rate: f32, seed: u32) -> Self {
+        let detours = [5_000.0, 3_400.0, 2_400.0, 4_000.0, 5_000.0].map(|hz| Detour {
+            bounce: OnePole::new(hz, rate),
+            delay: Glide::default(),
+            gain: Glide::default(),
+            shimmer: Wander::new(3.0, rate, seed + hz as u32),
+        });
+        Ear { steepener: Steepener::new(rate), thickness: OnePole::new(8_000.0, rate), rest: OnePole::new(4.0, rate), line: Box::new([0.0; LONG]), detours, gain: Glide::default() }
     }
 
     fn silence(&mut self, rate: f32) {
@@ -186,18 +195,22 @@ fn read<const N: usize>(line: &[f32; N], write: usize, delay: f32) -> f32 {
 /// Large round things near the stand that throw sound back: two tanks, their middle and radius.
 const TANKS: [(V3, f32); 2] = [([-15.0, 2.6, -7.0], 2.4), ([10.0, 2.2, -19.0], 2.0)];
 /// Heights that stand for the whole spread of the source over the ground.
-const GROUND_HEIGHTS: [f32; 2] = [1.0, 2.3];
-/// How much of the pressure hard-packed desert returns, shared between the two heights.
-const GROUND: f32 = 0.42;
+const GROUND_HEIGHTS: [f32; 3] = [0.5, 1.3, 2.9];
+/// How much of the pressure hard-packed desert returns for each height.
+const GROUND: f32 = 0.28;
 /// Where shocks begin to form, in nozzle diameters from the exhaust.
-const SHOCKS_BEGIN: f32 = 10.0;
+const SHOCKS_BEGIN: f32 = 6.0;
 /// Ratio by which pressure speeds a wave up: 1 + (1.4 - 1) / 2.
 const STEEPENING: f32 = 1.2;
 /// Deviation of the advance, in seconds, past which air's own losses hold it back.
 const MOST_ADVANCE: f32 = 6.5e-4;
 
+/// Shocks of a jet this loud, Pa at 1 m, hold on to frequencies up to this one.
+const SHARP_PRESSURE: f32 = 5_000.0;
+const SHARP_HZ: f32 = 19_000.0;
+
 pub struct Jet {
-    sources: [Source; 4],
+    sources: [Source; STRETCHES.len()],
     shock: ShockNoise,
     sputter: Wander,
     air_swell: [Wander; 3],
@@ -229,7 +242,7 @@ impl Jet {
             },
             sputter: Wander::new(13.0, rate, 152),
             air_swell: [153, 154, 155].map(|seed| Wander::new(0.45, rate, seed)),
-            ears: [Ear::new(rate), Ear::new(rate)],
+            ears: [Ear::new(rate, 1), Ear::new(rate, 2)],
             ahead: Glide::default(),
             hump_width: hump_width(),
             pace: 5_000.0,
@@ -274,7 +287,8 @@ impl Jet {
             }
             let ahead = self.ahead.next();
             for (sum, ear) in sums.iter_mut().zip(&mut self.ears) {
-                let pressure = ear.steepener.step(*sum * ahead) / ahead;
+                let pressure = ear.thickness.low(ear.steepener.step(*sum * ahead) / ahead);
+                let pressure = ear.rest.high(pressure);
                 *sum = ear.gather(pressure, self.write);
             }
             *left += sums[0];
@@ -291,7 +305,7 @@ impl Jet {
         if main.velocity > 50.0 && main.diameter > 0.02 {
             self.pace = main.velocity / main.diameter;
         }
-        let sputter = (main.rough * (0.9 * self.sputter.tick() - 0.5)).exp();
+        let sputter = (main.rough * (0.8 * self.sputter.tick() - 0.5)).exp().min(1.25);
         let crackle = smoothstep(700.0, 1_900.0, main.velocity) * smoothstep(0.1, 0.6, main.chamber);
         let mut square = 0.0;
         for (stretch, source) in STRETCHES.iter().zip(&mut self.sources) {
@@ -314,6 +328,10 @@ impl Jet {
         let ahead = STEEPENING * formed * distance / stiffness(place) * self.rate;
         self.ahead.aim(ahead.min(MOST_ADVANCE * self.rate / square.sqrt().max(1.0e-9)).clamp(1.0e-5, 1.0e3));
         self.aim_ears(place, distance);
+        let sharpness = SHARP_HZ * (square.sqrt() * distance / SHARP_PRESSURE).powf(1.6);
+        for ear in &mut self.ears {
+            ear.thickness.tune(sharpness.clamp(800.0, 0.45 * self.rate), self.rate);
+        }
         square.sqrt()
     }
 
@@ -336,10 +354,12 @@ impl Jet {
             let own = self.air_swell[side].tick();
             ear.gain.aim(from_nepers(blur * (0.8 * shared + 0.6 * own) - blur * blur));
             for (detour, height) in ear.detours.iter_mut().zip(GROUND_HEIGHTS) {
+                // Turbulence in the air near the ground keeps these ways from ever being quite steady.
+                let height = height * from_nepers(0.12 * detour.shimmer.tick());
                 detour.delay.aim(1.0 + place.ground_detour([middle[0], height, 0.0]) * samples);
                 detour.gain.aim(GROUND);
             }
-            for (detour, (tank, radius)) in ear.detours[2..].iter_mut().zip(TANKS) {
+            for (detour, (tank, radius)) in ear.detours[3..].iter_mut().zip(TANKS) {
                 let there = ((tank[0] - middle[0]).powi(2) + (tank[2] - middle[2]).powi(2)).sqrt();
                 let back = place.distance(tank).max(3.0);
                 let offset = place.ear_offsets(tank)[side];

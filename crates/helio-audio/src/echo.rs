@@ -20,11 +20,11 @@ pub struct Surface {
 
 pub const SURFACES: [Surface; 4] = [
     // The bunker's wall.
-    Surface { middle: [-75.0, 1.8, 130.0], size: 6.0, depth: 4.0, dull: 1.3 },
-    // A low outcrop, a ridge and a range of hills.
-    Surface { middle: [-215.0, 9.0, -150.0], size: 24.0, depth: 60.0, dull: 2.5 },
-    Surface { middle: [-430.0, 40.0, -610.0], size: 80.0, depth: 190.0, dull: 5.0 },
-    Surface { middle: [560.0, 70.0, -1_480.0], size: 190.0, depth: 420.0, dull: 8.0 },
+    Surface { middle: [-75.0, 1.8, 130.0], size: 18.0, depth: 4.0, dull: 1.3 },
+    // A rock bluff, a ridge and a range of hills.
+    Surface { middle: [-215.0, 9.0, -150.0], size: 78.0, depth: 40.0, dull: 2.5 },
+    Surface { middle: [-260.0, 30.0, -400.0], size: 80.0, depth: 130.0, dull: 4.0 },
+    Surface { middle: [420.0, 60.0, -880.0], size: 32.0, depth: 170.0, dull: 7.0 },
 ];
 
 /// Parts of each surface: how deep each lies, 0 to 1, and its share of the pressure.
@@ -58,6 +58,9 @@ fn distance(a: V3, b: V3) -> f32 {
 }
 
 struct Return {
+    /// How much the two ears share.
+    alike: f32,
+    unit: f32,
     noises: [Noise; 2],
     floors: [Svf; 2],
     bodies: [OnePole; 2],
@@ -66,25 +69,22 @@ struct Return {
     swells: [Wander; PARTS.len()],
 }
 
+/// Brush, rocks and uneven ground between the stand and the listener send back a little of the
+/// roar from all around: part of the direct pressure per square root of a kilometer.
+const SCATTER: f32 = 0.26;
+/// Extra way of the scattered sound, m, and its share.
+const SCATTER_PARTS: [(f32, f32); PARTS.len()] = [(10.0, 0.6), (28.0, 0.52), (65.0, 0.42), (130.0, 0.32), (240.0, 0.22)];
+
 pub struct Echo {
+    scatter: Return,
     returns: [Return; SURFACES.len()],
     rate: f32,
 }
 
 impl Echo {
     pub fn new(rate: f32) -> Self {
-        let returns = std::array::from_fn(|i| {
-            let seed = 700 + 20 * i as u32;
-            Return {
-                noises: [Noise::new(seed), Noise::new(seed + 1)],
-                floors: [Svf::new(75.0, 0.7, rate); 2],
-                bodies: [OnePole::new(210.0, rate); 2],
-                tops: [OnePole::new(1_500.0, rate); 2],
-                gains: [Glide::default(); 2],
-                swells: std::array::from_fn(|part| Wander::new(2.5, rate, seed + 2 + part as u32)),
-            }
-        });
-        Echo { returns, rate }
+        let returns = std::array::from_fn(|i| Return::new(75.0, 210.0, 0.8, 700 + 20 * i as u32, rate));
+        Echo { scatter: Return::new(110.0, 480.0, 0.35, 690, rate), returns, rate }
     }
 
     pub fn render(&mut self, timeline: &Timeline, place: &Place, out: &mut Stereo) {
@@ -101,24 +101,52 @@ impl Echo {
             let level = square.sqrt() * surface.gain(place) * directivity(angle, 60.0);
             returned.render(level, place.balance(surface.middle), way, self.rate, out);
         }
+        self.scatter_along_the_way(timeline, place, out);
+    }
+
+    fn scatter_along_the_way(&mut self, timeline: &Timeline, place: &Place, out: &mut Stereo) {
+        let straight = place.distance(site::BUCKET_EXIT).max(1.5);
+        let mut square = 0.0;
+        for ((extra, share), swell) in SCATTER_PARTS.iter().zip(&mut self.scatter.swells) {
+            let sent = timeline.read((straight + extra) / place.sound_speed);
+            let pressure = share * place.pressure_at_1m(sent.power) * swell.swell(0.25);
+            square += pressure * pressure;
+        }
+        let part = SCATTER * (straight / 1_000.0).sqrt().min(1.2);
+        let level = part * square.sqrt() / straight;
+        self.scatter.render(level, (1.0, 1.0), straight, self.rate, out);
     }
 }
 
 impl Return {
+    fn new(floor_hz: f32, body_hz: f32, alike: f32, seed: u32, rate: f32) -> Self {
+        // What is left of white noise between the two edges, 12 and 6 dB per octave steep.
+        let width = std::f32::consts::FRAC_PI_2 * body_hz - 1.11 * floor_hz * (1.0 - 0.4 * floor_hz / body_hz);
+        Return {
+            alike,
+            unit: (rate / (2.0 * width)).sqrt(),
+            noises: [Noise::new(seed), Noise::new(seed + 1)],
+            floors: [Svf::new(floor_hz, 0.7, rate); 2],
+            bodies: [OnePole::new(body_hz, rate); 2],
+            tops: [OnePole::new(1_500.0, rate); 2],
+            gains: [Glide::default(); 2],
+            swells: std::array::from_fn(|part| Wander::new(2.5, rate, seed + 2 + part as u32)),
+        }
+    }
+
     fn render(&mut self, level: f32, (left, right): (f32, f32), way: f32, rate: f32, out: &mut Stereo) {
-        // Brings the filtered noise to a deviation of 1.
-        let unit = (rate / (2.0 * 170.0)).sqrt();
-        self.gains[0].aim(level * unit * left);
-        self.gains[1].aim(level * unit * right);
+        self.gains[0].aim(level * self.unit * left);
+        self.gains[1].aim(level * self.unit * right);
         if level < 1.0e-6 && self.gains[0].now < 1.0e-5 {
             return;
         }
         let top = (1.0e6 / way).clamp(300.0, 6_000.0);
         self.tops.iter_mut().for_each(|pole| pole.tune(top, rate));
+        let apart = (1.0 - self.alike * self.alike).sqrt();
         for i in 0..TICK {
             let (a, b) = (self.noises[0].white(), self.noises[1].white());
             for (side, out) in [&mut out.left, &mut out.right].into_iter().enumerate() {
-                let noise = 0.8 * a + if side == 0 { 0.6 * b } else { -0.6 * b };
+                let noise = self.alike * a + if side == 0 { apart * b } else { -apart * b };
                 let body = self.bodies[side].low(self.floors[side].step(noise).high);
                 out[i] += self.tops[side].low(body) * self.gains[side].next();
             }

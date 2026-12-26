@@ -18,7 +18,7 @@ const SHAFT_HZ: f32 = 166.0;
 /// Blades that pass a fixed point in each turn, the tone's strength, and its roughness.
 const TONES: [(f32, f32, f32); 5] = [(1.0, 0.35, 0.3), (7.0, 1.0, 0.25), (14.0, 0.4, 0.3), (21.0, 0.16, 0.35), (57.0, 0.5, 0.4)];
 /// Pressure of the strongest tone at 1 m at rated speed, Pa.
-const WHINE: f32 = 3.0;
+const WHINE: f32 = 30.0;
 
 struct Tone {
     phase: f32,
@@ -47,7 +47,7 @@ impl Whine {
     pub fn render(&mut self, shaft: f32, place: &Place, out: &mut Stereo) {
         let path = place.path(site::PUMPS);
         self.speed.aim(shaft);
-        let strength = WHINE * place.pressure * shaft.powf(2.4);
+        let strength = WHINE * place.pressure * shaft.powi(2);
         let mut loudest = 0.0f32;
         for (tone, (_, level, rough)) in self.tones.iter_mut().zip(TONES) {
             tone.gain.aim(strength * level * std::f32::consts::SQRT_2 * tone.waver.swell(rough));
@@ -101,9 +101,9 @@ impl Machinery {
         self.whine.render(sent.shaft, place, out);
         self.igniter.render(air * 3.5 * sent.igniter, &nozzle, out);
         self.chill.render(air * 1.0 * sent.chill.sqrt(), &nozzle, out);
-        self.vent.render(air * 1.6 * sent.vent.sqrt(), &place.path(site::VENT), out);
+        self.vent.render(air * 0.4 * sent.vent.sqrt(), &place.path(site::VENT), out);
         self.purge.render(air * 3.0 * sent.purge, &nozzle, out);
-        self.turbine_exhaust.render(air * 4.0 * sent.shaft * sent.shaft, &pumps, out);
-        self.flame.render(air * 16.0 * sent.lazy.sqrt(), &nozzle, out);
+        self.turbine_exhaust.render(air * 7.0 * sent.shaft * sent.shaft, &pumps, out);
+        self.flame.render(air * 18.0 * sent.lazy.sqrt(), &nozzle, out);
     }
 }

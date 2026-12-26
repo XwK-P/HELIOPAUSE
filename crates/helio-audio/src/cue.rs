@@ -114,7 +114,9 @@ pub mod phase {
 }
 
 /// Sound power over the jet's mechanical power (NASA SP-8072, and STR-M11).
-const ACOUSTIC_EFFICIENCY: f64 = 0.005;
+const ACOUSTIC_EFFICIENCY: f32 = 0.005;
+/// Below this exhaust speed, m/s, turbulence no longer outruns sound by enough to radiate as well.
+const EFFICIENT_SPEED: f32 = 1_700.0;
 /// The most that deluge water quiets the jet, dB. STR-M11 allows 0 to 8.
 const DELUGE_RELIEF_DB: f64 = 3.0;
 
@@ -149,7 +151,8 @@ impl Cue {
         let thrust = number(plume.thrust, 0.0, 2.0e7);
         let velocity = number(plume.exit_velocity, 0.0, 6_000.0);
         let diameter = 2.0 * number(plume.separation_radius.min(plume.exit_radius), 0.0, 3.0);
-        let power = 0.5 * ACOUSTIC_EFFICIENCY as f32 * thrust * velocity;
+        let efficiency = ACOUSTIC_EFFICIENCY * (velocity / EFFICIENT_SPEED).powi(2).min(1.0);
+        let power = 0.5 * efficiency * thrust * velocity;
         if power > self.power {
             self.velocity = velocity;
             self.mismatch = mismatch(plume.exit_pressure, plume.ambient_pressure);

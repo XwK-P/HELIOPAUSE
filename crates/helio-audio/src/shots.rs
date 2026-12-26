@@ -59,8 +59,8 @@ fn shape(kind: EventKind, strength: f32, chance: &mut Noise) -> Shape {
             ..Shape::default()
         },
         EventKind::Chuff => Shape {
-            push: 160.0 * s,
-            push_seconds: 0.03,
+            push: 70.0 * s,
+            push_seconds: 0.016,
             burst: 300.0 * s,
             burst_seconds: 0.16,
             burst_hz: 330.0,
@@ -118,7 +118,7 @@ impl Shots {
         shape.burst_seconds *= dull;
         shape.burst_hz /= dull.sqrt();
         shape.push /= dull;
-        let life = 6.0 * shape.push_seconds.max(shape.burst_seconds).max(shape.ring_seconds);
+        let life = 7.0 * shape.push_seconds.max(shape.burst_seconds).max(shape.ring_seconds);
         let unit = (self.rate / (std::f32::consts::PI * shape.burst_hz)).sqrt();
         let shot = Shot {
             shape,
@@ -147,7 +147,8 @@ impl Shots {
             for i in 0..TICK {
                 let t = shot.age / shot.shape.push_seconds;
                 let open = (shot.age * climb).min(1.0);
-                let pulse = if t < 5.0 { shot.shape.push * open * (1.0 - t) * (-1.3 * t).exp() } else { 0.0 };
+                // As much below zero as above it.
+                let pulse = if t < 7.0 { shot.shape.push * open * (1.0 - t) * (-t).exp() } else { 0.0 };
                 let split = shot.filter.step(self.noise.white() * shot.burst_level * open);
                 let ring = shot.ring_level * sine(shot.phase);
                 let sound = pulse + split.band + ring;

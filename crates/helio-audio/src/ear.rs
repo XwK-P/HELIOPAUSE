@@ -16,7 +16,10 @@ const NIGHT_BELOW_WINDOW: f32 = 7.0;
 /// Where the loudest seconds of the roar sit, LUFS.
 const ROAR_LUFS: f32 = -12.2;
 const TIGHTEN: f32 = 0.025;
-const RELAX: f32 = 3.6;
+/// The last few decibels take longer, so that a sudden roar arrives louder than it stays.
+const STARTLE_DB: f32 = 5.0;
+const SETTLE: f32 = 0.45;
+const RELAX: f32 = 2.1;
 /// While the picture has just cut elsewhere.
 const REFOCUS: f32 = 0.12;
 
@@ -77,7 +80,10 @@ impl Ear {
         let level = level.max(NIGHT - 6.0);
         self.refocus -= TICK as f32 / self.rate;
         let relax = if self.refocus > 0.0 { REFOCUS } else { RELAX };
-        self.top += (level - self.top) * reach(if level > self.top { TIGHTEN } else { relax }, self.rate);
+        if level > self.top + STARTLE_DB {
+            self.top += (level - STARTLE_DB - self.top) * reach(TIGHTEN, self.rate);
+        }
+        self.top += (level - self.top) * reach(if level > self.top { SETTLE } else { relax }, self.rate);
         self.gain.aim(from_db(speaker_level(self.top, window) - self.top + 94.0 + 0.691));
         for (left, right) in sound.left.iter_mut().zip(&mut sound.right) {
             let gain = self.gain.next();
@@ -203,7 +209,7 @@ mod tests {
                 square += if i >= 48_000 { f64::from(y * y) } else { 0.0 };
             }
             let db = 10.0 * (square / 24_000.0).log10();
-            assert!((db - f64::from(expected)).abs() < 0.6, "{hz} Hz: {db}");
+            assert!((db - expected).abs() < 0.6, "{hz} Hz: {db}");
         }
     }
 }
