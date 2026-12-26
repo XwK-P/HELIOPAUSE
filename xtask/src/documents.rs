@@ -7,13 +7,14 @@ use crate::{files, ids, numbers};
 const FOLDER: &str = "docs";
 /// Headers of a first column that holds check ids.
 const FIRST: [&str; 6] = ["id", "case", "check", "check id", "test", "target"];
-/// Columns that say how it went and not what is wanted. They change with every run of a design script.
+/// Columns that say how it went and not what is wanted. They change with every run of a design script. A unit may follow, and
+/// `Largest error` is another column.
 const OUTCOMES: [&str; 4] = ["computed", "result", "status", "error"];
 /// Columns that say where a number comes from or where it is measured. Page numbers in them limit nothing.
 const NOTES: [&str; 10] = ["source", "sources", "source of the pass value", "document", "where", "venue", "where it runs", "runs on", "evidence for", "tuned"];
 /// A table of checks in docs/simulation with all of these columns has the full form: each row becomes one of the register.
 const FULL: [&str; 8] = ["quantity", "expected", "tolerance", "unit", "source", "venue", "evidence for", "tuned"];
-const LIMITS: [&str; 3] = ["tolerance", "allowed", "limit"];
+const LIMITS: [&str; 8] = ["tolerance", "allowed", "limit", "permitted", "largest error", "maximum error", "max error", "max. error"];
 /// In a column such as `Expected (tolerance)` a smaller number may be another expected value.
 const EXPECTED: [&str; 3] = ["expected", "reference", "published"];
 
@@ -174,7 +175,6 @@ impl Documents {
     pub fn defined(&self) -> BTreeMap<String, Defined> {
         let mut found: BTreeMap<String, Defined> = BTreeMap::new();
         for row in &self.rows {
-            let outcome = |name: &str| OUTCOMES.iter().any(|o| name.contains(o)) && !is_limit(name) && !name.contains("expected");
             let kept = |keep: &dyn Fn(&str) -> bool| {
                 row.cells.iter().skip(1).filter(|(name, _)| keep(name)).map(|(name, cell)| (name, only_limit(name, cell))).collect::<Vec<_>>()
             };
@@ -214,10 +214,16 @@ fn is_limit(column: &str) -> bool {
     LIMITS.iter().any(|l| column.contains(l))
 }
 
+fn outcome(column: &str) -> bool {
+    let name = column.split([',', '(', '%']).next().unwrap_or_default().trim();
+    OUTCOMES.contains(&name) && !is_limit(column) && !column.contains("expected")
+}
+
 /// In a column such as `Error (limit)` only what stands in the last brackets, and after them, is a promise. Without them there
-/// is none.
+/// is none. All of `Allowed error` is one.
 fn only_limit(column: &str, cell: &str) -> String {
-    if !(is_limit(column) && column.contains("error")) {
+    let outside = column.split_once('(').map(|(before, rest)| format!("{before}{}", rest.rsplit_once(')').map_or("", |(_, after)| after)));
+    if !outside.is_some_and(|outside| is_limit(column) && !is_limit(&outside) && outside.contains("error")) {
         return cell.to_owned();
     }
     let cell = said(cell);
@@ -432,6 +438,28 @@ mod tests {
     }
 
     #[test]
+    fn a_column_says_how_it_went_only_by_its_whole_name() {
+        for (column, went, limits) in [
+            ("Error", true, false),
+            ("Computed, kg", true, false),
+            ("Error, %", true, false),
+            ("Error %", true, false),
+            ("Result (May)", true, false),
+            ("Largest error", false, true),
+            ("Permitted error, m", false, true),
+            ("Max. error", false, true),
+            ("Error (limit)", false, true),
+            ("Error allowed", false, true),
+            ("Computed or expected", false, false),
+            ("Result must be", false, false),
+            ("Status wanted", false, false),
+        ] {
+            let column = column.to_lowercase();
+            assert_eq!((outcome(&column), is_limit(&column)), (went, limits), "{column}");
+        }
+    }
+
+    #[test]
     fn a_limit_is_kept_apart_from_what_shares_its_cell() {
         let mut documents = Documents::default();
         documents.add("docs/a.md", "| ID | Mass, kg | Reference and tolerance |\n|---|---|---|\n| ABC-V1 | 7 | 4 m/s [22], **2%** |");
@@ -451,6 +479,9 @@ mod tests {
             ("+4.2%", ""),
         ] {
             assert_eq!(only_limit("error (limit)", cell), limit, "{cell}");
+        }
+        for column in ["allowed error", "error allowed", "error limit", "tolerance on the error", "limit (error)", "largest error (kg)", "tolerance"] {
+            assert_eq!(only_limit(column, "1% (5%)"), "1% (5%)", "{column}");
         }
         assert_eq!(said("[Loaded](a.md) `x` [17, 3] and **5** [6]"), "Loaded x and 5");
         assert_eq!(said("[0](08-platforms.md#a) after [2 minutes](a.md) ([08](08-platforms.md)) [3](#source-3)"), "0 after 2 minutes ()");
