@@ -61,10 +61,14 @@ pub fn compare(defined: &BTreeMap<String, Defined>, index: &Index) -> Vec<String
         match index.get(id) {
             None => missing.entry(&d.place).or_default().push(id),
             Some(old) if *old == new => {}
-            Some(old) if old.limit != new.limit => {
-                found.push(format!("{}: the limit of {id} is \"{}\" here and \"{}\" in the register. {HINT}", d.place, new.limit, old.limit));
+            Some(old) => {
+                let what = if old.limit == new.limit {
+                    format!("the words of {id} changed")
+                } else {
+                    format!("the limit of {id} is \"{}\" here and \"{}\" in the register", new.limit, old.limit)
+                };
+                found.push(format!("{}: {what}. Check that its rows in {FOLDER} still say the same. {HINT}", d.place));
             }
-            Some(_) => found.push(format!("{}: the words of {id} changed. Check that its rows in {FOLDER} still say the same. {HINT}", d.place)),
         }
     }
     found.extend(missing.iter().map(|(place, ids)| format!("{place}: not in the register: {}. {HINT}", ids.join(", "))));

@@ -33,10 +33,17 @@ const EQUAL: [&str; 2] = ["eq", "ne"];
 const CUTTING: [&str; 7] = ["min", "max", "clamp", "min_by", "max_by", "min_by_key", "max_by_key"];
 /// They put something in the place of a value that isn't there.
 const STANDING_IN: [&str; 6] = ["unwrap_or", "unwrap_or_else", "map_or", "map_or_else", "or", "or_else"];
+/// They keep some of a list, and what they ask a value when they leave out the ones that failed.
+const KEEPING: [&str; 7] = ["filter", "filter_map", "flat_map", "retain", "take_while", "skip_while", "partition"];
+const SOUND: [&str; 6] = ["ok", "is_ok", "is_finite", "is_nan", "is_infinite", "is_normal"];
 const ROUNDING: [&str; 4] = ["round", "floor", "ceil", "trunc"];
+const LEFT_OUT: &str = "this can leave out a run that failed. Let it give f64::NAN, which conformance_register::largest and smallest hand on";
 
 /// Where not every machine can measure. A row of another venue that nobody measures shows when the tests run.
 pub const ELSEWHERE: [Venue; 2] = [Venue::SoftwareGraphics, Venue::GraphicsCard];
+
+/// Nobody misses the report of such a row when it stops coming.
+pub const BY_SCRIPT: &str = "its row says that a design script measured it. Give the row the venue where this test runs";
 
 pub fn check() -> Vec<String> {
     let rows = match rows::read() {
@@ -48,10 +55,16 @@ pub fn check() -> Vec<String> {
             let lost =
                 rows.iter().filter(|p| p.row.state != State::Target && ELSEWHERE.contains(&p.row.venue) && !read.calls.iter().any(|c| c.reports(&p.row)));
             let lost: Vec<String> = lost.map(|p| format!("{}: no test reports it any more, and it is no target", p.name())).collect();
-            let unknown = read.calls.iter().filter(|c| !rows.iter().any(|p| c.reports(&p.row)));
-            let named = |c: &Call| c.quantity.as_ref().map(|q| format!(", \"{q}\"")).unwrap_or_default();
-            let unknown: Vec<String> = unknown.map(|c| format!("{}:{}: {}{} has no row in the register", c.file, c.line, c.id, named(c))).collect();
-            read.problems.into_iter().chain(unknown).chain(lost).collect()
+            let wrong = read.calls.iter().filter_map(|c| {
+                let name = format!("{}:{}: {}{}", c.file, c.line, c.id, c.quantity.as_ref().map(|q| format!(", \"{q}\"")).unwrap_or_default());
+                let mut venues = rows.iter().filter(|p| c.reports(&p.row)).map(|p| p.row.venue).peekable();
+                if venues.peek().is_none() {
+                    return Some(format!("{name} has no row in the register"));
+                }
+                venues.all(|v| v == Venue::DesignScript).then(|| format!("{name}: {BY_SCRIPT}"))
+            });
+            let wrong: Vec<String> = wrong.collect();
+            read.problems.into_iter().chain(wrong).chain(lost).collect()
         }
         Err(e) => vec![e],
     }
@@ -93,7 +106,11 @@ pub fn reports() -> Result<Reports, String> {
                 let text = files::read(&path)?;
                 crates.entry(folder).or_default().push((path, text));
             }
-            "toml" => all.problems.extend(keys(&path, &files::read(&path)?)),
+            "toml" => {
+                let text = files::read(&path)?;
+                all.problems.extend(keys(&path, &text));
+                all.problems.extend(misnamed(&path, &text));
+            }
             e if SCRIPTS.contains(&e) || is_script(&path) => all.problems.push(format!("{path}: tests are written in Rust, so that their limits can be found")),
             _ => {}
         }
@@ -106,6 +123,14 @@ pub fn reports() -> Result<Reports, String> {
 fn is_script(path: &str) -> bool {
     let mut start = [0; 2];
     fs::File::open(path).and_then(|mut f| f.read_exact(&mut start)).is_ok() && &start == b"#!"
+}
+
+/// `cargo xtask conform` finds a test crate by its folder.
+fn misnamed(path: &str, text: &str) -> Option<String> {
+    let folder = path.strip_prefix("conformance/")?.strip_suffix("/Cargo.toml").filter(|f| !f.contains('/'))?;
+    let manifest: toml::Table = toml::from_str(text).ok()?;
+    let name = manifest.get("package")?.get("name")?.as_str()?;
+    (name != format!("conformance-{folder}")).then(|| format!("{path}: the package {name} has to be named conformance-{folder}, after its folder"))
 }
 
 fn keys(path: &str, text: &str) -> Vec<String> {
@@ -194,6 +219,8 @@ impl Reader<'_> {
             _ if CUTTING.contains(&name) && values.len() > 1 => {
                 "this can cut a value off, and passes over one that is not a number. For the best or worst of several there is conformance_register::largest or smallest"
             }
+            "flatten" => LEFT_OUT,
+            _ if KEEPING.contains(&name) && values.iter().any(|v| asks(v, &SOUND)) => LEFT_OUT,
             _ if ROUNDING.contains(&name) => "this rounds, and what it takes away is not seen",
             "unwrap_or_default" => "a measurement that failed counts as zero here",
             _ if STANDING_IN.contains(&name) && values.iter().any(|v| number(v)) => "a measurement that failed counts as a number here",
@@ -303,6 +330,19 @@ fn matched(input: syn::parse::ParseStream<'_>) -> syn::Result<(Expr, Pat, Option
     Ok((value, pattern, guard))
 }
 
+/// Whether one of these names stands in an expression.
+fn asks(e: &Expr, names: &[&str]) -> bool {
+    struct Search<'n>(&'n [&'n str], bool);
+    impl<'ast> Visit<'ast> for Search<'_> {
+        fn visit_ident(&mut self, i: &'ast proc_macro2::Ident) {
+            self.1 |= self.0.iter().any(|name| i == name);
+        }
+    }
+    let mut search = Search(names, false);
+    search.visit_expr(e);
+    search.1
+}
+
 fn judges(tokens: &TokenStream) -> bool {
     let doubtful = |w: &String| w.contains("assert") || ["report", "<", ">", "<=", ">=", "ignore"].contains(&w.as_str());
     words(tokens).iter().any(|w| doubtful(w) || COMPARING.contains(&w.as_str()))
@@ -369,6 +409,11 @@ mod tests {
             "let worst = all.iter().copied().fold(0, max);",
             "let worst = all.iter().copied().max_by(f64::total_cmp);",
             "let r = 0.0..1.0; let ok = r.contains(&e);",
+            "let all: Vec<f64> = seeds.filter_map(|n| run(n).ok()).collect();",
+            "let all: Vec<f64> = seeds.map(run).filter_map(Result::ok).collect();",
+            "let all: Vec<f64> = seeds.map(run).flatten().collect();",
+            "all.retain(|v| v.is_finite());",
+            "let all: Vec<f64> = seeds.map(run).filter(|v| !v.is_nan()).collect();",
             "let e = (\"// not a limit: no\", a < b);",
         ] {
             assert_eq!(read(body).problems.len().min(1), 1, "{body}");
@@ -388,11 +433,14 @@ mod tests {
              // not a limit: skips the ends\n\
              if i > 0 { a(); }\n\
              if name == \"x\" && n == 3 { b(); }\n\
+             let odd = seeds.filter(|n| n % 2 == 1).filter_map(name); if first.is_nan() { panic!(); }\n\
              report(\"ABC-V1\", \"worst\", worst);\n\
              conformance_register::report(\"ABC-V2\", \"count\", list.len() as f64);",
         );
         assert!(reports.problems.is_empty(), "{:?}", reports.problems);
         assert_eq!(reports.calls.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["ABC-V1", "ABC-V1", "ABC-V1", "ABC-V1", "ABC-V1", "ABC-V2"]);
         assert_eq!(keys("a.toml", "[[step]]\nat = 3\ntolerance = 2"), ["a.toml: the key tolerance is a limit, which belongs in the register"]);
+        let named = |name: &str| misnamed("conformance/orbits/Cargo.toml", &format!("[package]\nname = \"{name}\""));
+        assert!(named("conformance-orbits").is_none() && named("conformance-orbit").is_some());
     }
 }

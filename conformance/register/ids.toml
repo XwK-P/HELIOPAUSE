@@ -1,6 +1,9 @@
 # Every check id the documents define. Written by `cargo xtask register --write`. Do not edit.
 # in = the document that defines it. limit = its tolerance as written there. words = a fingerprint of all its words.
 
+ADV-V10C = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "10⁻⁹", words = "22d10bf1" }
+ADV-V10N = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "10⁻⁹", words = "22d10bf1" }
+ADV-V10O = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "10⁻⁹", words = "22d10bf1" }
 ADV-V11 = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "2%", words = "55a05169" }
 ADV-V12 = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "foundations, 4.3", words = "d28dd8cf" }
 ADV-V13 = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "sampling error", words = "ac78f634" }
@@ -22,6 +25,12 @@ ADV-V4a = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", lim
 ADV-V4b = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "15%, 30%", words = "358369fc" }
 ADV-V4c = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "15%, 30%", words = "358369fc" }
 ADV-V4d = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "2%", words = "439fc9d4" }
+ADV-V4eC = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "15%", words = "38afb36f" }
+ADV-V4eN = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "15%", words = "38afb36f" }
+ADV-V4eO = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "15%", words = "4c282307" }
+ADV-V4fC = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "30%", words = "2171fcd7" }
+ADV-V4fN = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "30%", words = "2171fcd7" }
+ADV-V4fO = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "30%", words = "2171fcd7" }
 ADV-V4g = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "range", words = "5a87e024" }
 ADV-V4h = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "5%", words = "19cd3c5e" }
 ADV-V4i = { in = "docs/simulation/12-advanced-propulsion-and-deep-space.md", limit = "2%", words = "84f5fbc2" }

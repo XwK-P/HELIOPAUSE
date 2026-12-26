@@ -33,7 +33,7 @@ For something we bought, `license` is `LicenseRef-Purchased-` and the seller's n
 
 `use` is one of `terrain`, `sky`, `ephemeris`, `table` (numbers a model reads), `content` (families, sites, Procedures), `texture`, `geometry`, `clutter`, `typeface`, `icon`, `text`, `citation` (the Almanac, the validation page and the credits), `sound-effect`, `music`, `voice`, `marketing` and `tool` (a generation model or a synthetic voice).
 
-The entry of a tool names no files, and its `origin` is `human-made`: it is somebody's product, and only what it makes is generated.
+A generated file has the `license` and `class` that the tool's terms give us: those of our own files if they make its output ours, or else those in the tool's entry. The entry of a tool names no files, and its `origin` is `human-made`: it is somebody's product, and only what it makes is generated.
 
 `cargo xtask licenses --fingerprints` prints the `sha256` of every entry. For several files it is that of a list with one line for each, sorted by path: its own SHA-256, two spaces, its path from the ledger's folder, and a line feed.
 
@@ -41,7 +41,7 @@ The entry of a tool names no files, and its `origin` is `human-made`: it is some
 
 - a file without an entry, a pattern that matches nothing, a file two entries claim, an entry without files whose `use` is not `tool`, or an `id` used twice
 - a pattern that takes in every kind of file, such as `**`, `images/*` or `rock.*`
-- an empty or missing `source`, `license`, `evidence`, `notice` or `origin`, "TODO" in place of one, `notice = "none"` for the class `attribution`, or a word in `class`, `origin` or `use` that is not above
+- an empty or missing `source`, `license`, `evidence`, `notice` or `origin`, "TODO: ask", "unknown" or "n/a" in place of one, `notice = "none"` for the class `attribution`, or a word in `class`, `origin` or `use` that is not above
 - somebody else's license that is non-commercial, share-alike, or not on the list in `xtask/src/licenses/terms.rs`. A new one is added there after the technical director has read its terms
 - one of our files under any license but our two
 - a `class` other than the one that list gives for the license, because the class decides what the credits must say

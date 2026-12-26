@@ -31,7 +31,10 @@ pub fn generate(documents: &Documents, before: &[Placed]) -> Generated {
     for table_row in documents.rows.iter().filter(|r| r.is_full()) {
         match row(table_row) {
             Ok(mut row) => {
-                if let Some(old) = before.iter().find(|p| (&p.row.id, &p.row.quantity) == (&row.id, &row.quantity)) {
+                let same = |old: &Row| (&old.id, &old.quantity) == (&row.id, &row.quantity);
+                // What a design script showed, a test in its place has yet to show.
+                let replaced = |old: &Row| old.venue == Venue::DesignScript && row.venue != Venue::DesignScript;
+                if let Some(old) = before.iter().find(|p| same(&p.row) && !replaced(&p.row)) {
                     (row.state, row.error) = (old.row.state, old.row.error);
                 }
                 made.rows.push(row);
@@ -175,7 +178,7 @@ mod tests {
     use super::*;
 
     const TABLE: &str = "\
-| ID | Quantity | Computed | Expected | Tolerance | Unit | Source | Venue | Evidence for | Tuned |
+| Case | Quantity | Computed | Expected | Tolerance | Unit | Source | Venue | Evidence for | Tuned |
 |---|---|---|---|---|---|---|---|---|---|
 | ABC-V1 | Speed | 3 | 4,679 | 2% | m/s | [1] | Component test | ABC-M1, ABC-M2 | |
 | ABC-V2 | Slope | | −1.5 | 6.5 × 10⁻⁵ | | [1] | Headless mission | | ABC-M1 |
@@ -202,5 +205,7 @@ mod tests {
         placed[1].row.within = Some(1.0);
         assert_eq!(compare(&documents, &placed).len(), 1);
         assert_eq!(generate(&documents, &placed).rows[0].state, State::Passing);
+        placed[0].row.venue = Venue::DesignScript;
+        assert_eq!(generate(&documents, &placed).rows[0].state, State::Target);
     }
 }

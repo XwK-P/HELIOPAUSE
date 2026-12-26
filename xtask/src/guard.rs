@@ -53,7 +53,7 @@ fn judge(changed: &BTreeSet<&str>, locks: impl FnOnce() -> Result<(String, Strin
     let Some(protected) = changed.iter().find(|p| is_protected(p)) else { return Ok(Vec::new()) };
     let carried = changed.iter().filter(|p| !is_protected(p) && !p.starts_with("docs/") && **p != LOCK);
     let mut found: Vec<String> =
-        carried.map(|p| format!("{p}: goes in a change of its own, because this one also touches {protected}, which is protected")).collect();
+        carried.map(|p| format!("{p}: goes in a pull request of its own, because this branch also touches {protected}, which is protected")).collect();
     if changed.contains(LOCK) {
         let (before, now) = locks()?;
         let lost = lock::changed(&before, &now)?;

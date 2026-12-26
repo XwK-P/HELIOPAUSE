@@ -10,9 +10,9 @@ const FIRST: [&str; 6] = ["id", "case", "check", "check id", "test", "target"];
 /// Columns that say how it went and not what is wanted. They change with every run of a design script.
 const OUTCOMES: [&str; 4] = ["computed", "result", "status", "error"];
 /// Columns that say where a number comes from or where it is measured. Page numbers in them limit nothing.
-const NOTES: [&str; 5] = ["source", "sources", "venue", "evidence for", "tuned"];
-/// A table in docs/simulation with all of these has the full form: each row becomes one of the register.
-const FULL: [&str; 9] = ["id", "quantity", "expected", "tolerance", "unit", "source", "venue", "evidence for", "tuned"];
+const NOTES: [&str; 8] = ["source", "sources", "source of the pass value", "venue", "where it runs", "runs on", "evidence for", "tuned"];
+/// A table of checks in docs/simulation with all of these has the full form: each row becomes one of the register.
+const FULL: [&str; 8] = ["quantity", "expected", "tolerance", "unit", "source", "venue", "evidence for", "tuned"];
 const LIMITS: [&str; 3] = ["tolerance", "allowed", "limit"];
 
 /// What the documents say about one id.
@@ -22,12 +22,16 @@ pub struct Defined {
     pub place: String,
     /// The cells that say what is wanted, row by row.
     pub words: String,
+    /// The same without notes: only numbers in here can limit something.
+    pub promised: String,
     /// Its tolerance as written, if the table has a column for it.
     pub limit: String,
-    /// What else is wanted, without that column, without notes, and without expected values that a row of the register holds.
+    /// What else is promised, without that column.
     pub rest: String,
     /// Every cell, also those that say how it went.
     pub all: String,
+    /// How many rows of tables are about it.
+    pub rows: usize,
 }
 
 /// One row of a table, by column name.
@@ -152,11 +156,10 @@ impl Documents {
                     entry.place.clone_from(&row.place);
                 }
                 join(&mut entry.words, &pick(&|name| !outcome(name), " | "));
-                join(
-                    &mut entry.rest,
-                    &pick(&|name| !outcome(name) && !is_limit(name) && !NOTES.contains(&name) && !(name == "expected" && row.is_full()), " | "),
-                );
+                join(&mut entry.promised, &pick(&|name| !outcome(name) && !NOTES.contains(&name), " | "));
+                join(&mut entry.rest, &pick(&|name| !outcome(name) && !is_limit(name) && !NOTES.contains(&name), " | "));
                 join(&mut entry.all, &row.cells.iter().skip(1).map(|(_, cell)| cell.as_str()).collect::<Vec<_>>().join(" | "));
+                entry.rows += 1;
                 if !limit.is_empty() && !entry.limit.split("; ").any(|l| l == limit) {
                     join(&mut entry.limit, &limit);
                 }

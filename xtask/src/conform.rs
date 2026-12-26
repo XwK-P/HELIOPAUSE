@@ -4,12 +4,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::process::Command;
 
-use conformance_register::{REPORTS, State, Venue, Verdict, judge};
+use conformance_register::{REPORTS, Row, State, Venue, Verdict, judge};
 
 use crate::register::rows::{self, Placed};
 use crate::{files, limits};
 
 const OUT: &str = "out/conformance";
+const MUTE: &str = "its test ended without a report, or never ran. A folder of tests needs a main.rs that names its files";
 /// Where this machine can always measure.
 const HERE: [Venue; 2] = [Venue::ComponentTest, Venue::HeadlessMission];
 
@@ -39,7 +40,7 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
         let row = &placed.row;
         let of_row = values.get(&(row.id.clone(), row.quantity.clone())).map(Vec::as_slice).unwrap_or_default();
         let line = |word: &str, text: &str| format!("{word}  {}, {}: {text}", row.id, row.quantity);
-        match judge(row, of_row, HERE.contains(&row.venue)) {
+        match verdict(row, of_row) {
             Verdict::Holds(text) => println!("{}", line("pass", &text)),
             Verdict::FirstPass(text) => {
                 println!("{}", line("pass", &format!("{text}. For the first time")));
@@ -55,7 +56,7 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
                 let mute = of_row.is_empty() && tested.contains(&row.id) && HERE.contains(&row.venue);
                 silent += usize::from(mute);
                 if !only.is_empty() || !of_row.is_empty() || mute {
-                    println!("{}", line("not yet", if mute { "its test ended without a report" } else { &text }));
+                    println!("{}", line("not yet", if mute { MUTE } else { &text }));
                 }
             }
             Verdict::Broken(text) => {
@@ -82,6 +83,13 @@ fn conform(only: &[&str], settle: bool) -> Result<bool, String> {
         println!("To set them to passing, in a change of its own: cargo xtask conform --settle");
     }
     Ok(broken == 0)
+}
+
+fn verdict(row: &Row, values: &[f64]) -> Verdict {
+    if row.venue == Venue::DesignScript && !values.is_empty() {
+        return Verdict::Broken(limits::BY_SCRIPT.into());
+    }
+    judge(row, values, HERE.contains(&row.venue))
 }
 
 #[derive(Default)]

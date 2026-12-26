@@ -67,8 +67,14 @@ fn index(raised: char) -> u8 {
     RAISED.iter().position(|r| *r == raised).unwrap_or(0) as u8
 }
 
-/// Every number in a text. A hyphen is a minus unless it follows a letter or a digit, as in `3-5`.
+/// Every number in a text.
 pub fn all(text: &str) -> Vec<f64> {
+    marked(text).into_iter().map(|(n, _)| n).collect()
+}
+
+/// Every number in a text, and whether it is a percentage. A hyphen is a minus unless it follows a letter or a digit, as
+/// in `3-5`.
+pub fn marked(text: &str) -> Vec<(f64, bool)> {
     let mut found = Vec::new();
     let (mut rest, mut before, mut earlier) = (text, ' ', ' ');
     while let Some(c) = rest.chars().next() {
@@ -77,7 +83,8 @@ pub fn all(text: &str) -> Vec<f64> {
             && let Some((value, after)) = leading(rest)
         {
             let minus = matches!(before, '-' | '−') && !earlier.is_alphanumeric();
-            found.push(if minus { -value } else { value });
+            let percent = after.trim_start().starts_with('%') || after.trim_start().starts_with("percent");
+            found.push((if minus { -value } else { value }, percent));
             before = '0';
             rest = after;
             continue;
@@ -85,8 +92,9 @@ pub fn all(text: &str) -> Vec<f64> {
         (earlier, before) = (before, c);
         rest = &rest[c.len_utf8()..];
     }
-    let words = text.split(|c: char| !c.is_alphabetic()).map(str::to_lowercase);
-    found.extend(words.filter_map(|w| WORDS.iter().position(|n| *n == w)).map(|n| n as f64));
+    let words: Vec<String> = text.split(|c: char| !c.is_alphabetic()).map(str::to_lowercase).collect();
+    let percent = |i: usize| words.get(i + 1).is_some_and(|w| w == "percent");
+    found.extend(words.iter().enumerate().filter_map(|(i, w)| Some((WORDS.iter().position(|n| n == w)? as f64, percent(i)))));
     found
 }
 
@@ -110,6 +118,7 @@ mod tests {
         }
         assert_eq!(all("At 3 to 4 stops, within 5%, three flashes. ORB-V9 and F1"), [3.0, 4.0, 5.0, 3.0]);
         assert_eq!(all("1, 4 and 16 threads"), [1.0, 4.0, 16.0]);
+        assert_eq!(marked("5%, 6 %, 7 m, two percent"), [(5.0, true), (6.0, true), (7.0, false), (2.0, true)]);
         assert_eq!(all("−1.5 to -2, 3-5, 3−5, ±6 | -7"), [-1.5, -2.0, 3.0, 5.0, 3.0, 5.0, 6.0, -7.0]);
     }
 }

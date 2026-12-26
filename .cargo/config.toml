@@ -1,5 +1,6 @@
+# --locked, because a change that forgets its Cargo.lock must fail on a clean copy and not be mended in silence.
 [alias]
-xtask = "run --quiet --package xtask --"
+xtask = "run --quiet --locked --package xtask --"
 
 # No version younger than this enters Cargo.lock (docs/tech/07, section 9). One that fixes a security hole is taken by
 # hand: cargo update <library> --precise <version> --config 'registry.global-min-publish-age="0"'

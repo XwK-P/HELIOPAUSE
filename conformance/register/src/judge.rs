@@ -29,7 +29,7 @@ pub fn judge(row: &Row, values: &[f64], runs_here: bool) -> Verdict {
     };
     // docs/tech/07, section 2: two answers from one version are a bug.
     if let Some(other) = values.iter().find(|v| v.to_bits() != value.to_bits()) {
-        return Verdict::Broken(format!("two answers from one version, {value} and {other}"));
+        return Verdict::Broken(format!("two answers from one version, {value} and {other}. Report each quantity once, such as the largest of a list"));
     }
     let said = format!("{value} {}, limit {limit}", row.unit).replace(" ,", ",");
     match (row.state, limit.holds(value)) {

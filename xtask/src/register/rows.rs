@@ -4,8 +4,8 @@ use std::collections::{BTreeMap, HashMap};
 
 use conformance_register::Row;
 
-use super::FOLDER;
 use super::index::{self, Index};
+use super::{FOLDER, simulation};
 use crate::documents::Defined;
 use crate::{files, numbers};
 
@@ -53,20 +53,61 @@ pub fn problems(all: &[Placed], index: &Index, defined: &BTreeMap<String, Define
         if row.note.as_ref().is_none_or(|n| n.trim().is_empty())
             && let Some(d) = defined.get(&row.id)
         {
-            let mut missing = missing(&row.limit_numbers(), &d.words);
-            // The error of a miss stands in a column that says how it went.
-            missing.extend(self::missing(row.error.as_slice(), &d.all));
-            found.extend(missing.iter().map(|n| {
-                format!("{name}: {n} doesn't stand in the words of {} in {}. Correct it, or add a note that says where it comes from", row.id, d.place)
+            found.extend(missing(row, d).iter().map(|(n, place)| {
+                let advice = if placed.file == simulation::FILE { "Write it there" } else { "Correct it, or add a note that says where it comes from" };
+                format!("{name}: {n} doesn't stand in the {place} of {} in {}. {advice}", row.id, d.place)
             }));
         }
     }
     found
 }
 
-/// Those of a row's numbers that its document doesn't name.
-fn missing(numbers: &[f64], words: &str) -> Vec<f64> {
-    let there = numbers::all(words);
-    let same = |a: f64, b: f64| (a - b).abs() <= 1e-9 * a.abs();
-    numbers.iter().copied().filter(|n| !there.iter().any(|t| same(*n, *t))).collect()
+/// Those of a row's numbers that its document doesn't name, and where they should stand.
+fn missing(row: &Row, d: &Defined) -> Vec<(String, String)> {
+    let (tolerance, called) = if d.limit.is_empty() { (&d.promised, "words".into()) } else { (&d.limit, format!("tolerance \"{}\"", d.limit)) };
+    // The error of a miss stands in a column that says how it went.
+    let anywhere = [(row.expected, &d.promised), (row.at_least, &d.promised), (row.at_most, &d.promised), (row.error, &d.all)];
+    let near = |n: f64, there: f64| (n - there).abs() <= 1e-9 * n.abs();
+    let mut found = Vec::new();
+    for (n, words) in anywhere.into_iter().filter_map(|(n, words)| Some((n?, words))) {
+        if !numbers::all(words).iter().any(|there| near(n, *there)) {
+            found.push((n.to_string(), "words".into()));
+        }
+    }
+    let in_percent = row.unit.starts_with('%');
+    for (n, percent) in [(row.within, false), (row.within_factor, false), (row.within_percent, true)] {
+        let Some(n) = n else { continue };
+        let fits = |is: bool| is == percent || is && in_percent;
+        if !numbers::marked(tolerance).iter().any(|(there, is)| near(n, *there) && fits(*is)) {
+            found.push((format!("{n}{}", if percent { "%" } else { "" }), called.clone()));
+        }
+    }
+    found
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_tolerance_stands_in_its_own_column_and_with_its_percent_sign() {
+        let row = |keys: &str| {
+            let text = format!("[[check]]\nid='ABC-V1'\nquantity='q'\nsource='s'\nvenue='component test'\nstate='target'\nexpected=7\n{keys}");
+            conformance_register::rows(&text).unwrap().remove(0)
+        };
+        let d = |limit: &str| Defined { promised: format!("7 km after 1 day | {limit}"), limit: limit.into(), ..Defined::default() };
+        for (keys, limit, stands) in [
+            ("within=1\nunit='m'", "1 m", true),
+            ("within=1\nunit='m'", "2 m", false),
+            ("within=1\nunit='m'", "", true),
+            ("within=2\nunit='m'", "2%", false),
+            ("within=2\nunit='%'", "2%", true),
+            ("within_percent=2\nunit='m'", "2%", true),
+            ("within_percent=2\nunit='m'", "two percent", true),
+            ("within_percent=2\nunit='m'", "2 m", false),
+            ("within_factor=2\nunit='m'", "factor 2", true),
+        ] {
+            assert_eq!(missing(&row(keys), &d(limit)).is_empty(), stands, "{keys} {limit}");
+        }
+    }
 }
