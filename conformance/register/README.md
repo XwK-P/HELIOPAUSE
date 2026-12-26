@@ -95,7 +95,7 @@ Until the merge job runs, a change that only settles states goes in by itself, a
 - a document defines an id that is not here, or its words or limit changed there and not here. `cargo xtask register --write` brings the two together, in the same change
 - a row names an id that nobody defines, or code or a document names one of a known subject, such as `ORB-V`. Only the list of loosened checks may name one that is gone, and the design scripts under `docs/`, which number their own steps, are not searched
 - a row or an id disappears; a row's expected value, unit or venue changes, its limit gets looser, its state goes backward, the error of a miss grows, or `tuned_for` loses a model
-- the tolerance in a table reads differently, unless it is a single number that became smaller, or the other words of a check hold different numbers than before
+- the tolerance in a table reads differently, unless it is a single number that became smaller, or the other words of a check hold different numbers than before. The expected value in a table of the full form (below) isn't one of these words, because its row says whether it moved
 
 The last two pass when [the list of loosened checks](../../docs/decisions/checks.md) has a new line about the check. A document that loosens a check in words alone, such as "always" that becomes "usually", shows only as changed words, so its reviewer has to see it.
 
