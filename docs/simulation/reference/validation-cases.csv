@@ -85,7 +85,7 @@ PRP-V30,1,Sound power: Space Launch System; Saturn V,,3 dB,,[40]; [39],design sc
 PRP-V30,2,"Loudest level: Space Launch System at 1.48, 12.1, 30.4, 49.5 km",,5 dB,,[34],design script,mixed,"+0.9, +1.7, +9.4, +24.8","2 pass, 2 miss",,stand,02-propulsion.md
 PRP-V30,3,"Loudest level: Falcon 9 at 8.45 km, Saturn V at 5.6 km. Atlas on its stand at 1,067 m",,5 dB,,"[36], [39]; [26]",design script,pass,"−1.0, +0.1; +3.7",Pass,,stand,02-propulsion.md
 PRP-V30,4,Air absorption at 1 kHz,,5%,,Memory,design script,pass,−1.1%,Pass,,stand,02-propulsion.md
-PRP-V32,1,"Combustion files against the check solver, 6 pairs at 60 points each: $c^{\ast}$ and vacuum $I$",,0.2%,,[1],design script,pass,worst 0.15%,Pass,,stand,02-propulsion.md
+PRP-V32,1,"Combustion files against the check solver, 7 pairs at 60 points each: $c^{\ast}$ and vacuum $I$",,0.2%,,[1],design script,pass,worst 0.15%,Pass,,stand,02-propulsion.md
 PRP-V33,1,"RP-1 file: density of another sample; viscosity, conductivity, heat capacity of a reference model",,1%; 5%,,[53]; [54],design script,pass,"+0.4%; +0.9%, +1.5%, +3.7%",Pass,,stand,02-propulsion.md
 PRP-V33,2,90% peroxide file: vapor pressure at 448 K,,10%,,[52],design script,pass,+4.1%,Pass,,stand,02-propulsion.md
 PRP-V33,3,"75% alcohol file: viscosity at 343 K; vapor pressure at 316, 381 and 424 K",,5%,,[47]; [57],design script,mixed,"−0.3%; +1.9%, −1.4%, −0.4%",Pass; fit,,stand,02-propulsion.md

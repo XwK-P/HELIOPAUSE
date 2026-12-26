@@ -1043,7 +1043,7 @@ def plume_checks(A7, tab):
     so, sf = 4.72/1141, .75/810; print(f"  propellant temperature, LOX/RP-1 at MR 2.27: 1 K warmer oxygen changes its flow by {-100*2/3*so:.2f}%, 5 K warmer fuel its flow by {-100*2/3*5*sf:.2f}%; thrust {-100*2/3*so*2.27/3.27:.2f}% and {-100*2/3*5*sf/3.27:.2f}%")
 
 
-FILES = {'LOX/LH2': 'lox-lh2', 'LOX/RP-1': 'lox-rp1', 'LOX/CH4': 'lox-lch4', 'NTO/UDMH': 'nto-udmh', 'NTO/A-50': 'nto-a50', 'LOX/ethanol 75%': 'lox-ethanol75'}
+FILES = {'LOX/LH2': 'lox-lh2', 'LOX/RP-1': 'lox-rp1', 'LOX/CH4': 'lox-lch4', 'NTO/UDMH': 'nto-udmh', 'NTO/A-50': 'nto-a50', 'LOX/ethanol 75%': 'lox-ethanol75', 'NTO/MMH': 'nto-mmh'}
 
 
 def file_checks(gp):
@@ -1051,7 +1051,7 @@ def file_checks(gp):
     head('PRP-V32 combustion files of the game, made with NASA CEA, against the check solver at 60 points per pair')
     rng = np.random.default_rng(32); w_ = np.zeros(2)
     for nm, fn in FILES.items():
-        fu, ox, lo, hi = Table.PAIRS[nm]; u = rng.random((60, 3)); mr = lo+(hi-lo)*u[:, 0]; pc = 400**u[:, 1]; ep = 1.5*(400/1.5)**u[:, 2]
+        fu, ox, lo, hi = {**Table.PAIRS, 'NTO/MMH': ({'MMH': 1}, 'NTO', .8, 3.6)}[nm]; u = rng.random((60, 3)); mr = lo+(hi-lo)*u[:, 0]; pc = 400**u[:, 1]; ep = 1.5*(400/1.5)**u[:, 2]
         T_ = File(f'combustion/{fn}.csv'); a, b = T_('chamber', mr, pc), T_('nozzle', mr, pc, ep); r = rocket(fu, ox, mr, pc, ep, True)
         c_ = np.abs(a['cstar_m_s']/r['cstar']-1).max(); i_ = np.abs(a['cstar_m_s']*b['cf_vacuum']/g0/r['ivac']-1).max(); w_ = np.maximum(w_, [c_, i_])
         check('PRP-V32', f'{nm} file, worst c*', c_, 0, .002, 'C'); check('PRP-V32', f'{nm} file, worst vacuum I', i_, 0, .002, 'C')

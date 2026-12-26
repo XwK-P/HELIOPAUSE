@@ -1076,7 +1076,7 @@ A 33-engine booster with two tanks takes about 15,000 operations per 10 ms step,
 
 ## 8. Validation
 
-Of the script's 197 comparisons, 146 are checked and pass, 14 are checked and miss, and 37 are fits, where the case helped to choose a setting. The script runs in about a minute. Another 5 are targets for the real implementation: component tests (V16 to V18) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
+Of the script's 199 comparisons, 148 are checked and pass, 14 are checked and miss, and 37 are fits, where the case helped to choose a setting. The script runs in about a minute. Another 5 are targets for the real implementation: component tests (V16 to V18) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
 
 | Case | What | Tolerance | Result | Source | Status |
 |---|---|---|---|---|---|
@@ -1114,7 +1114,7 @@ Of the script's 197 comparisons, 146 are checked and pass, 14 are checked and mi
 | PRP-V30 | Loudest level: Space Launch System at 1.48, 12.1, 30.4, 49.5 km | 5 dB | +0.9, +1.7, **+9.4, +24.8** | [34] | 2 pass, **2 miss** |
 | PRP-V30 | Loudest level: Falcon 9 at 8.45 km, Saturn V at 5.6 km. Atlas on its stand at 1,067 m | 5 dB | −1.0, +0.1; +3.7 | [36], [39]; [26] | Pass |
 | PRP-V30 | Air absorption at 1 kHz | 5% | −1.1% | Memory | Pass |
-| PRP-V32 | Combustion files against the check solver, 6 pairs at 60 points each: $c^{\ast}$ and vacuum $I$ | 0.2% | worst 0.15% | [1] | Pass |
+| PRP-V32 | Combustion files against the check solver, 7 pairs at 60 points each: $c^{\ast}$ and vacuum $I$ | 0.2% | worst 0.15% | [1] | Pass |
 | PRP-V33 | RP-1 file: density of another sample; viscosity, conductivity, heat capacity of a reference model | 1%; 5% | +0.4%; +0.9%, +1.5%, +3.7% | [53]; [54] | Pass |
 | PRP-V33 | 90% peroxide file: vapor pressure at 448 K | 10% | +4.1% | [52] | Pass |
 | PRP-V33 | 75% alcohol file: viscosity at 343 K; vapor pressure at 316, 381 and 424 K | 5% | −0.3%; +1.9%, −1.4%, −0.4% | [47]; [57] | Pass; fit |
