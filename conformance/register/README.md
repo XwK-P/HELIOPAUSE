@@ -55,6 +55,8 @@ state    = "target"
 
 Each folder beside this one is a test crate, named `conformance-<folder>`.
 
+If its tests need a library that the project doesn't use yet, the exact version goes in the crate's own `Cargo.toml` and a line in `docs/decisions/README.md`. The root `Cargo.toml` can't travel with a test.
+
 ```rust
 #[test]
 fn coast_returns_to_its_start() {
