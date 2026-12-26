@@ -11,7 +11,7 @@ const LINE_WIDTH: f64 = 4.0e9;
 const SODIUM_COLOR: Rgb = [2.73, 0.60, -0.13];
 /// How the eye sees 589.3 nm, lumens per watt.
 const SODIUM_SEEN: f64 = 683.0 * 0.769;
-/// Free sodium atoms per kilogram of exhaust. An impurity of the alcohol. Tuned in PRP-M22.
+/// Free sodium atoms per kilogram of exhaust. An impurity of the alcohol. Tuned by judgment in PRP-M22.
 const SODIUM_ATOMS: f64 = 2.5e18;
 /// Exhaust share at which the last fuel burns out.
 const BURNED_OUT: f64 = 0.670;

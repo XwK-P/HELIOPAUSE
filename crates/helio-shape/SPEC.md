@@ -1,0 +1,13 @@
+# helio-shape
+
+Geometry made by code: plain arrays of points and triangles, no graphics. Today it builds the test stand at night: engine, tower, deflector, tanks, piping, lamps, vehicles and desert, about 400,000 triangles in a tenth of a second.
+
+**Governed by** [docs/tech/06](../../docs/tech/06-content-and-assets.md), section 2, and the scene's [direction sheet](../../docs/direction/scenes/night-engine-firing.md).
+
+**Axes:** meters, y up, the origin on the ground below the nozzle. The deflector turns the exhaust toward +x. The cameras stand on the +z side.
+
+**Rules**
+- `StandLayout` holds every position that two parts share. Drawing, steam and sound read it, so tell them before changing one.
+- The same seed gives the same stand on every machine: mathematics only through `helio-math`, `no_std`.
+- `Mesh::reflected` counts the triangles at the front of the list that the wet ground mirrors. Small parts stay out of it.
+- No part hides the free jet from camera A (`tests/scene.rs`), and lamps give 20 to 50 lux where people work (`tests/light.rs`).

@@ -16,7 +16,7 @@ fn bias(unit: Unit) -> f64 {
     }
 }
 
-/// Noise as a share of full scale, one standard deviation (Tuned).
+/// Noise as a share of full scale, one standard deviation (Tuned by judgment).
 const NOISE: f64 = 0.0008;
 
 struct Dial {

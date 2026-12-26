@@ -334,7 +334,7 @@ impl Engine {
     }
 
     /// Slow hunting of regulators and valves, 0.3% in flow over a second or two and 0.6% in mixture ratio over
-    /// several, and combustion roughness of 0.8% of chamber pressure (all Tuned).
+    /// several, and combustion roughness of 0.8% of chamber pressure (all Tuned by judgment).
     fn unrest(&self, s: &EngineState) -> (f64, f64, f64) {
         let seed = self.seed ^ s.starts as u64;
         let t = s.run_time + s.stop_time;
