@@ -182,12 +182,14 @@ fn without_brackets<'a>(old: &'a str, new: &'a str) -> (&'a str, &'a str) {
     inside(old).zip(inside(new)).unwrap_or((old, new))
 }
 
-/// Whether only a unit was added that the words had already, as when a table gets a column for it.
+/// Whether only a unit was added that the words name for their quantity: after a comma, as in `Speed, m/s`, or in a cell that
+/// is a number with its unit, such as `7 m`.
 fn got_its_unit(old: &str, new: &str, words: &str) -> bool {
     let (old, new) = without_brackets(old, new);
     let (Some((before, none)), Some((after, unit))) = (alone(old), alone(new)) else { return false };
-    let starts = words.match_indices(&unit).filter(|(i, _)| !words[..*i].ends_with(|c: char| c.is_alphabetic() || "/·".contains(c)));
-    none.is_empty() && before == after && starts.into_iter().any(|(i, _)| begins_with(&words[i..], &unit))
+    let names =
+        |cell: &str| cell.rsplit_once(", ").is_some_and(|(_, last)| last.trim() == unit) || alone(cell).is_some_and(|(_, of)| of == unit && unit != "factor");
+    none.is_empty() && before == after && words.split(" | ").flat_map(|cell| cell.split("; ")).any(|cell| names(cell.trim()))
 }
 
 fn loosened(old: &Row, new: &Row) -> Option<String> {
@@ -400,6 +402,10 @@ pub mod tests {
             ("Below 10⁻¹²", "", "10⁻¹²", true),
             ("Speed by day and by night, m/s", "(5)", "(5 m/s)", true),
             ("Speed by day and by night, m/s", "(5)", "(5%)", false),
+            ("The pump's delay, ms; 90", "5", "5 s", false),
+            ("Stretch in the wind, mm; 90", "5", "5 in", false),
+            ("Speed at 40% thrust, m/s; 1,661", "5", "5%", false),
+            ("Share of the runs, %; 90", "5", "5%", true),
         ] {
             assert_eq!(limit(&table(&[(words, old)]), &table(&[(words, new)])).is_none(), fine, "{words}: {old} to {new}");
         }
