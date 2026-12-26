@@ -3,6 +3,7 @@
 use wgpu::*;
 
 use crate::gpu::{Bind, Gpu, HDR, draw_fullscreen};
+use crate::profile::Work;
 
 /// Cells of the grid that is laid over the picture.
 const CELLS: [u32; 2] = [64, 36];
@@ -41,8 +42,8 @@ impl ReducedFlash {
     }
 
     /// Writes `images.allowed[turn]` from the other one.
-    pub fn run(&self, encoder: &mut CommandEncoder, frame: &BindGroup, images: &FlashImages, turn: usize) {
+    pub fn run(&self, work: &mut Work, frame: &BindGroup, images: &FlashImages, turn: usize) {
         let pipeline = if self.on { &self.limit } else { &self.free };
-        draw_fullscreen(encoder, "reduced flash", &images.allowed[turn], false, pipeline, &[frame, &images.groups[turn]]);
+        draw_fullscreen(work, "reduced flash", &images.allowed[turn], false, pipeline, &[frame, &images.groups[turn]]);
     }
 }

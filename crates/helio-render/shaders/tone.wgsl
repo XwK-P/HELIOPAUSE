@@ -48,5 +48,7 @@ fn locally_adapted(c: vec3f, around: vec3f) -> vec3f {
 fn on_screen(light: vec3f, around: vec3f, closing: f32) -> vec3f {
     let seen = mix(light, around, VEIL) * closing;
     let real = luminance(seen) / (HEADROOM * frame.exposure * closing);
-    return film(night_vision(locally_adapted(seen, around * closing), real));
+    // While the whole eye is still closing, its parts adapt to what will be left to them. Else a lamp that the fire
+    // is about to outshine would stand in a dark ring for a moment.
+    return film(night_vision(locally_adapted(seen, around * min(closing, frame.parts_ahead)), real));
 }

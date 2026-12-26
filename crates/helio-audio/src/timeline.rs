@@ -18,6 +18,8 @@ numbers! {
         /// Sound power of the jet, W.
         power,
         speed,
+        /// The speed that sets the roar's pitch, m/s.
+        pitch,
         diameter,
         separated,
         outflow,
@@ -240,6 +242,7 @@ impl Timeline {
         Emission {
             power: now.power,
             speed: now.speed,
+            pitch: now.pitch,
             diameter: now.diameter,
             separated: now.separated,
             outflow: now.outflow,
@@ -374,7 +377,7 @@ fn is_cut(from: &Cue, to: &Cue) -> bool {
 
 /// A jet that starts or stops within a frame does so by its power. Its pitch stays as it was.
 fn keep_jet(from: &mut Cue, to: &mut Cue) {
-    let copy = |to: &mut Cue, from: &Cue| (to.speed, to.diameter, to.separated) = (from.speed, from.diameter, from.separated);
+    let copy = |to: &mut Cue, from: &Cue| (to.speed, to.pitch, to.diameter, to.separated) = (from.speed, from.pitch, from.diameter, from.separated);
     if to.power <= 0.0 {
         copy(to, from);
     } else if from.power <= 0.0 {

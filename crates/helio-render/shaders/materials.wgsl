@@ -8,7 +8,7 @@ struct Surface {
     roughness: f32,
     metallic: f32,
     normal: vec3f,
-    emission: f32,      // how brightly the material glows, candela per square meter in thousands
+    emission: f32,      // how brightly the material glows, cd/m², times its albedo
     wet: f32,           // share covered by standing water
 }
 
@@ -157,6 +157,12 @@ fn heated_nickel(t: Spot) -> Surface {
     s.roughness = 0.26 + 0.20 * cloud + 0.12 * soot;
     s.metallic = 0.80;
     s.normal = emboss(t.n, t.q, 0.010, 0.04, t.px);
+    // Its lowest 10 cm glow as hot as the simulation says the lip is.
+    let from_lip = t.p - frame.nozzle;
+    if frame.lip_glow.w > 0.0 && from_lip.y < 0.10 && length(from_lip.xz) < 2.0 * frame.nozzle_radius {
+        s.albedo = mix(s.albedo, frame.lip_glow.rgb, smoothstep(0.0, 0.5, frame.lip_glow.w));
+        s.emission = frame.lip_glow.w;
+    }
     return s;
 }
 
@@ -396,8 +402,9 @@ fn plain(albedo: vec3f, roughness: f32, metallic: f32, n: vec3f) -> Surface {
     return Surface(albedo, roughness, metallic, n, 0.0, 0.0);
 }
 
+// What burns with the stand's lamps, in thousands of cd/m².
 fn glow(color: vec3f, thousands: f32, n: vec3f) -> Surface {
-    return Surface(color, 0.2, 0.0, n, thousands, 0.0);
+    return Surface(color, 0.2, 0.0, n, 1000.0 * thousands * frame.floodlights, 0.0);
 }
 
 fn foliage(t: Spot) -> Surface {

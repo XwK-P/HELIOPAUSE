@@ -6,6 +6,7 @@ use super::bounce::Bounce;
 use super::gbuffer::GbufferImages;
 use super::shadows::Shadows;
 use crate::gpu::{Bind, Gpu, HDR, draw_fullscreen};
+use crate::profile::Work;
 
 pub struct LightingPass {
     layout: BindGroupLayout,
@@ -39,7 +40,7 @@ impl LightingPass {
         gpu.bind("lighting", &self.layout, &binds(images, shadows, bounce, mirror))
     }
 
-    pub fn run(&self, encoder: &mut CommandEncoder, frame: &BindGroup, group: &BindGroup, steam: &BindGroup, target: &TextureView) {
-        draw_fullscreen(encoder, "lighting", target, false, &self.pipeline, &[frame, group, steam]);
+    pub fn run(&self, work: &mut Work, frame: &BindGroup, group: &BindGroup, steam: &BindGroup, target: &TextureView) {
+        draw_fullscreen(work, "lighting", target, false, &self.pipeline, &[frame, group, steam]);
     }
 }
