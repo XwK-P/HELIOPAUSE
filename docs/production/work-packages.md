@@ -121,7 +121,7 @@ How a plume looks and sounds, and one worked page of the first static firing to 
 
 <a id="groundnight-engine"></a>**Build the night engine firing** (`ground/night-engine`)
 
-One engine firing at night, as a live program that starts on the Mac mini in one step and records its 20-second clip there, with the frame rate shown (X-01). Brings small first versions of the crates between the simulation and the picture, just enough for one stand and one engine. It may add its own crates to xtask/src/table.rs and its libraries to docs/decisions, which otherwise belong to the test rules.
+One engine firing at night, as a live program that starts on the Mac mini in one step and records its 24-second clip there, with the frame rate shown (X-01). Brings small first versions of the crates between the simulation and the picture, just enough for one stand and one engine. It may add its own crates to xtask/src/table.rs and its libraries to docs/decisions, which otherwise belong to the test rules.
 
 - builder, picture, size L, goes on in the thread of [ground/workspace](#groundworkspace)
 - Starts after: [ground/workspace](#groundworkspace)

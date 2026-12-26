@@ -514,7 +514,7 @@ lane = "picture"
 who = "builder"
 size = "L"
 follows = "ground/workspace"
-what = "One engine firing at night, as a live program that starts on the Mac mini in one step and records its 20-second clip there, with the frame rate shown (X-01). Brings small first versions of the crates between the simulation and the picture, just enough for one stand and one engine. It may add its own crates to xtask/src/table.rs and its libraries to docs/decisions, which otherwise belong to the test rules."
+what = "One engine firing at night, as a live program that starts on the Mac mini in one step and records its 24-second clip there, with the frame rate shown (X-01). Brings small first versions of the crates between the simulation and the picture, just enough for one stand and one engine. It may add its own crates to xtask/src/table.rs and its libraries to docs/decisions, which otherwise belong to the test rules."
 needs = ["ground/workspace"]
 owns = [
   "Cargo.toml", "Cargo.lock", "crates/helio-render", "crates/helio-render-plume", "crates/helio-shape",

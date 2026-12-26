@@ -89,7 +89,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 |---|---|
 | Now. Five threads run instead of three, and a sixth makes the repository public, because Puyang asked on 26 December to continue all work | Nothing new until fewer than three run, except the next package of a thread that ends one. If the usage limit stops them again, the campaign pauses first |
 | A place is free. The simulation documents are merged, with plumes and the validation plan | The Bench document, then the Record and Procedures documents. The simulation thread goes on with the numbers for the Stand |
-| The night engine is built and its reference photographs are merged. The Mac mini is connected | Ask Puyang to judge it |
+| The night engine is built. Its reference photographs are merged and the Mac mini is connected | Ask Puyang to judge it |
 | The test rules are merged | The probe's tests, before the documents above. The probe and the console panel follow once the night engine is merged too, because they take over crates it began |
 
 **When things go wrong:**
