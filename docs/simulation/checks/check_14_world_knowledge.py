@@ -5,10 +5,13 @@ It implements the estimate forms, the update rule, the instrument models and the
 anomaly test of document 14 (identifiers WLD-M1 to WLD-M10), reproduces every
 worked number in the document and runs every validation case marked "checked"
 (WLD-V..). Python standard library and numpy only, under 90 seconds.
+Every random stream has a fixed seed, so the output repeats exactly.
 
 For each case it prints the identifier, computed value, published or exact value,
 error, and PASS or MISS against the stated tolerance. FIT marks a case whose input
-or tolerance was chosen after the answer was known. A FIT is never counted as a pass.
+or tolerance was chosen after the answer was known, or whose inputs helped to set the
+rule under test. A FIT is never counted as a pass. A two-sided limit on a share is the
+central 95% range of the binomial count.
 """
 import math
 import time
@@ -325,10 +328,10 @@ def measure(pf, stage, r):
         pf.update(z, UP, .03**2 * np.eye(len(UP)) + .03**2 + pf.D[np.ix_(UP, UP)])
     if stage == 3:      # orbital sounding tied to surface pressure, profiles on 200 independent days
         n = 200
-        Y = TRUE + r.standard_normal((n, len(Z))) @ C_REAL.T + .02 * r.standard_normal()
-        S = (Y - Y.mean(0)).T @ (Y - Y.mean(0))
+        Y = TRUE + r.standard_normal((n, len(Z))) @ C_REAL.T + .02 * r.standard_normal() + .02 * r.standard_normal((n, len(Z)))
+        S = (Y - Y.mean(0)).T @ (Y - Y.mean(0))      # includes the instrument noise; left in, since taking it out can make D indefinite
         pf.D = (NU_D * pf.D + S) / (NU_D + n - 1)
-        pf.update(Y.mean(0)[UP], UP, 1e-4 * np.eye(len(UP)) + .02**2 + pf.D[np.ix_(UP, UP)] / n)
+        pf.update(Y.mean(0)[UP], UP, (.02**2 * np.eye(len(UP)) + pf.D[np.ix_(UP, UP)]) / n + .02**2)
 
 
 NAMES = ("1951 belief", "after one flyby occultation", "after one entry probe", "after years in orbit")
@@ -355,12 +358,9 @@ for st in range(4):
         inn = np.mean(np.einsum("ij,jk,ik->i", d_, np.linalg.inv(c_), d_) < 4.605)
         a_ = np.sqrt(4.605 * np.linalg.eigvalsh(c_))[::-1]
         info(f"{'':28s} 90% landing region, {nm} ({100*sel.mean():.0f}%): center {q_.mean(0)[0]:.0f} km downrange, {2*a_[0]:.0f} by {2*a_[1]:.0f} km, holds {100*inn:.0f}% of the runs")
-    good = lambda a: np.mean((sh <= a) & (sp >= a))
-    pg = [good(a) for a in ANG]
-    bestang = ANG[int(np.argmax(pg))]
     TAB.append((st, hq, sq, vq, np.percentile(sh, [5, 95]), np.percentile(sp, [5, 95]), pf.w[0]))
     info(f"{NAMES[st]:28s} density at 0 km {rq[1]:.4f} ({rq[0]:.4f} to {rq[2]:.4f}); Mach 2 at {hq[1]:.1f} km ({hq[0]:.1f} to {hq[2]:.1f}); downrange {sq[1]:.0f} km ({sq[0]:.0f} to {sq[2]:.0f}); touchdown {vq[1]:.1f} m/s ({vq[0]:.1f} to {vq[2]:.1f}); weight as published {pf.w[0]:.2g}")
-    info(f"{'':28s} shallow edge {np.percentile(sh,5):.2f} to {np.percentile(sh,95):.2f} deg, steep edge {np.percentile(sp,5):.1f} to {np.percentile(sp,95):.1f} deg; chance the plan works at 11, 13, 15, 20, 30 deg: " + ", ".join(f"{100*good(a):.0f}%" for a in (11, 13, 15, 20, 30)))
+    info(f"{'':28s} shallow edge {np.percentile(sh,5):.2f} to {np.percentile(sh,95):.2f} deg, steep edge {np.percentile(sp,5):.1f} to {np.percentile(sp,95):.1f} deg")
 for st in (1, 2, 3):
     t = TAB[st]
     within("WLD-V5", f"true Mach 2 height inside the 90% band, {NAMES[st]}", t1["h"][0] / 1e3, t[1][0], t[1][2], "km")
@@ -368,12 +368,12 @@ t = TAB[0]
 info(f"with the 1951 belief the truth is outside the 90% band: height {t1['h'][0]/1e3:.1f} km against {t[1][0]:.1f} to {t[1][2]:.1f} km")
 
 # ------------------------------------------------------------------------------ WLD-V6 coverage over many campaigns
-head("WLD-V6  the same three missions flown in 80 campaigns with different seeds")
+NC = 160
+head(f"WLD-V6  the same three missions flown in {NC} campaigns with different seeds")
 cnt = np.zeros(4)
 hand = 0
 D_HAND = gpcov(np.interp(Z, [0, 30e3, 100e3], [.02, .05, .20]), 15e3, common=.04)
 wid = np.zeros(4)
-NC = 80
 BASE = Profile()
 for c in range(NC):
     r2 = np.random.default_rng(7000 + c)
@@ -393,8 +393,15 @@ for c in range(NC):
     r = entry(np.vstack([X, flight]), V_E, -RAD(G_E), BETA, dt=.5)
     lo, hi = np.percentile(r["h"][:-1], [5, 95])
     hand += lo <= r["h"][-1] <= hi
+def binom_range(n, p=.9, a=.025):
+    """central range of a binomial count: smallest k with P(X <= k) >= a, and the same for 1 - a"""
+    c = np.cumsum([math.comb(n, i) * p**i * (1 - p)**(n - i) for i in range(n + 1)])
+    return int(np.searchsorted(c, a)), int(np.searchsorted(c, 1 - a))
+
+
+k6 = binom_range(NC)
 for st in (1, 2, 3):
-    within("WLD-V6", f"flights inside the predicted 90% band, {NAMES[st]}", cnt[st] / NC, .82, 1.0, "", f"mean band width {wid[st]:.1f} km")
+    within("WLD-V6", f"flights inside the predicted 90% band, {NAMES[st]}", cnt[st] / NC, k6[0] / NC, k6[1] / NC, "", f"mean band width {wid[st]:.1f} km (limits: central 95% of a 90% binomial, {NC} campaigns)")
 info(f"same last stage, but with a day-to-day density spread of 4% at the ground set by hand instead of learned (truth 10%): {hand/NC:.3f} inside")
 
 # ------------------------------------------------------------------------------ WLD-M5 natural variability
@@ -528,8 +535,8 @@ CLAIM = [  # name, value, published error, is it a probable error, truth
     ("Sun/Neptune mass, Newcomb 1898", 19314, 33, False, S_ / 6836527.10058),
     ("Mars pressure, de Vaucouleurs, mbar", 85, 4, False, 6.36),
     ("Mars pressure, Kaplan and others 1964", 25, 15, False, 6.36),
-    ("Mars pressure, Cann and others 1965", 33, 30, False, 6.36),
-    ("Mars pressure, Owen and Kuiper 1964", 17, 3, False, 6.36),
+    ("Mars pressure, Kaplan as revised by Cann 1965", 33, 30, False, 6.36),
+    ("Mars pressure, Owen and Kuiper 1964", 17, 3, True, 6.36),
     ("Mars pressure, Hanst and Swan 1965", 56, 31, False, 6.36),
     ("Mars pressure, Evans 1965, pure CO2 case", 6, 3, False, 6.36),
 ]
@@ -560,7 +567,7 @@ ins = 0
 for i in range(len(zs)):
     w, k = fit_doubt(np.delete(zs, i))
     ins += zs[i] <= quant([(1 - w, 0., 1.), (w, 0., k)], .95)
-within("WLD-V7", f"truths inside the widened 90% range, each left out of its own fit, of {len(zs)}", ins, .75 * len(zs), len(zs))
+within("WLD-V7a", f"truths inside the widened 90% range, each left out of its own fit, of {len(zs)}", ins, .75 * len(zs), len(zs), fit=True)
 
 # claims published before 1951 that were not used to choose the two constants
 OUT = [
@@ -568,7 +575,7 @@ OUT = [
     ("Sun/Venus mass, Cowell 1906", 399000, 3600, False, S_ / 324858.592),
     ("Sun/Venus mass, Jones 1925", 412700, 1200, False, S_ / 324858.592),
     ("Sun/Venus mass, Fotheringham 1935", 408400, 700, False, S_ / 324858.592),
-    ("Sun/Venus mass, Clemence 1943", 409300, 308, False, S_ / 324858.592),
+    ("Sun/Venus mass, Clemence 1943", 409300, 470, False, S_ / 324858.592),   # the scan prints 308 here and 470 against Rabe; 308 is Rabe's (208 probable)
     ("Sun/Venus mass, Brouwer 1950", 408000, 44, False, S_ / 324858.592),
     ("Sun/Mars mass, Hall 1878", 3093500, 5000, False, S_ / 42828.375816),
     ("Sun/Mars mass, van den Bosch 1927", 3088000, 7400, False, S_ / 42828.375816),
@@ -595,18 +602,26 @@ for nm, v, er, pe, tr in OUT:
 nn = len(OUT)
 k_lo = next(k for k in range(nn + 1) if sum(math.comb(nn, i) * .9**i * .1**(nn - i) for i in range(k + 1)) >= .05)
 info(f"published 90% ranges that held the truth: {n1} of {nn}")
-within("WLD-V7", f"claims not used in the fit, truth inside the widened 90% range, of {nn}", n2, k_lo, nn, note="(lower limit: 5% point of a 90% binomial)")
+within("WLD-V7b", f"claims not used in the fit, truth inside the widened 90% range, of {nn}", n2, k_lo, nn, note="(lower limit: 5% point of a 90% binomial)")
 
-# the real sequence of published Mars pressures through the update rule
-mars = Est([(1 - W_D, math.log(85.), .047), (W_D, math.log(85.), S_INF)], bias=(.6, .15))
+# the real sequence of published Mars pressures through the update rule (one sequence, also used for WLD-M10)
+# classes: 0 telescope spectrum, 1 radio occultation, 2 rocket ultraviolet spectrum, 3 surface station
+mars = Est([(1 - W_D, math.log(85.), .047), (W_D, math.log(85.), S_INF)], bias=(.6, .10, .3, .01))
 out = lambda e: f"{math.exp(e.q(.05)):.1f} to {math.exp(e.q(.95)):.1f} mbar, median {math.exp(e.q(.5)):.1f}, weight as published {e.w[0]:.2g}"
+MARS_LOG = {"1951": out(mars)}
 info("Mars pressure, 1951: " + out(mars))
-for nm, v, sd, k in (("Kaplan 25 +/- 15", 25., .6, 0), ("Owen and Kuiper 17 +/- 3", 17., .18, 0), ("Hanst and Swan 56 +/- 31", 56., .55, 0), ("Evans 6 +/- 3", 6., .5, None)):
+for nm, v, sd, k in (("Kaplan 25 +/- 15 (1964)", 25., .6, 0), ("Owen and Kuiper 17 +/- 3 probable (1964)", 17., .26, 0), ("Hanst and Swan 56 +/- 31 (1965)", 56., .55, 0), ("Evans 6 +/- 3, rocket (1965)", 6., .5, 2)):
     mars.update(math.log(v), sd, k)
     info(f"  then {nm}: " + out(mars))
-within("WLD-V7", "true 6.36 mbar inside the 90% range before any flyby", mars.cdf(math.log(6.36)), .05, .95, "(as a cumulative probability)", fit=True)
+    if nm.startswith("Owen"):
+        MARS_LOG["1 January 1965"] = out(mars)
+MARS_LOG["mid 1965, before the flyby"] = out(mars)
+within("WLD-V7c", "true 6.36 mbar inside the 90% range before any flyby", mars.cdf(math.log(6.36)), .05, .95, "(as a cumulative probability)", fit=True)
 mars.update(math.log(4.9), .16, 1)
 info("  then the Mariner 4 occultation, 4.9 +/- 0.8: " + out(mars))
+MARS_LOG["1 January 1966, Mariner 4"] = out(mars)
+mars.update(math.log(6.0), .03, 3)
+MARS_LOG["1977, two landers"] = out(mars)
 
 # soil as two hypotheses
 head("WLD-M2  lunar soil stiffness as two rival hypotheses")
@@ -675,7 +690,14 @@ Z3 = 3.2905                                        # two-sided 0.001
 caut = (u > Z3)
 two = caut[:, :-2].astype(int) + caut[:, 1:-1] + caut[:, 2:] >= 2
 case("WLD-V9", "false cautions per 1,000 readings", caut.sum(1).mean(), 1.0, .10)
-within("WLD-V9", "false warnings (2 of 3) per 1,000 readings", two.sum(1).mean(), 0, .02)
+# a warning starts at a reading that is a caution and has a caution among the two before it: p (1 - (1 - p)^2)
+P_W = 1e-3 * (1 - (1 - 1e-3)**2)
+nw = nr = 0
+for c_ in range(10):
+    cu = r4.random(20_000_000) < 1e-3
+    nw += int((cu[2:] & (cu[1:-1] | cu[:-2])).sum())
+    nr += len(cu) - 2
+case("WLD-V9", "false warnings (2 of 3) per million readings", 1e6 * nw / nr, 1e6 * P_W, .15, note="(tolerance: three standard deviations of the count)")
 # belts: predicted cosmic-ray count against a counter that goes silent when flooded
 n0, tau = 30.0, 100e-6
 f_ = lambda n: n * math.exp(-n * tau)
@@ -683,8 +705,8 @@ info("Geiger counter with 100 us paralyzing dead time, true rate -> reading per 
 rs = lambda h, lo: math.sqrt(sum(dv_deg(n, "Moon", h)**2 for n in range(lo, 60)))
 within("WLD-V11", "Lunar Orbiter speed residuals if only degree 2 is believed", rs(200e3, 3), 1e-4 * 10**2.5, 1e-4 * 10**3.5, "m/s", note="(published: three orders of magnitude above the usual 0.1 mm/s)")
 info(f"that is {rs(200e3,3)/1e-4:.0f} times the usual 0.1 mm/s residual; at 100 km {rs(100e3,3):.2f} m/s")
-info("counting limits, exp(+-1.645/sqrt(n)): " + "; ".join(f"{n} holes {math.exp(-1.645/math.sqrt(n)):.2f} to {math.exp(1.645/math.sqrt(n)):.2f}" for n in (5, 30)) + " (published: 0.48 to 1.8 and 0.77 to 1.25)")
-info(f"false warnings per channel at one reading per 10 minutes: one per {1/(two.sum(1).mean()/1000*144*365.25):.0f} years")
+info("counting limits, exp(+-1.645/sqrt(n+0.5)): " + "; ".join(f"{n} holes {math.exp(-1.645/math.sqrt(n+.5)):.2f} to {math.exp(1.645/math.sqrt(n+.5)):.2f}" for n in (5, 30)) + " (published: 0.48 to 1.8 and 0.77 to 1.25)")
+info(f"false warnings per channel at one reading per 10 minutes: one per {1/(P_W*144*365.25):.1f} years")
 # exposure before harm, from the belt table of document 08 (protons, L = 1.5, field equator, behind 1 g/cm2 of aluminum)
 info(f"inner belt behind 1 g/cm2: {12.5/24:.2f} Gy per hour, so 1 Gy takes {1/(12.5/24):.1f} h of continuous stay")
 
@@ -704,7 +726,11 @@ for t in range(NT):
             e = Est([(1., z1, 3 * math.hypot(b1, s1))], bias=(b1, b2)).update(z2, s2, 1)
             hit += .05 <= e.cdf(q) <= .95
 info(f"truth 40 published sd away: first reading held in {held} of {NT}, estimate restarted by the second class in {rst}")
-within("WLD-V12", "restarted estimates whose 90% band holds the truth, share", hit / rst, .885, 1.0)
+# expected share: the restart is centered on the first reading, so the range is a little wide
+p0_, r1_2, r2_2 = 9 * 2.0, 2.0, 2.0
+kk_ = p0_ / (p0_ + r2_2)
+exp12 = 2 * Phi(1.645 * math.sqrt(p0_ * (1 - kk_)) / math.sqrt((1 - kk_)**2 * r1_2 + kk_**2 * r2_2)) - 1
+case("WLD-V12", "restarted estimates whose 90% band holds the truth, share", hit / rst, exp12, .015, rel=False)
 
 # ------------------------------------------------------------------------------ WLD-M7 ore grade from drill cores
 head("WLD-M7  ore grade of a site from drill cores")
@@ -736,7 +762,7 @@ for n in (0, 1, 3, 10, 30):
         wid.append(hi / lo)
     far = np.setdiff1d(np.arange(100), idx)
     info(f"{n:2d} cores: 90% range of the site's mean grade spans a factor of {np.median(wid):.1f} (truth inside in {100*cov/400:.0f}%); one undrilled cell is known to a factor of {math.exp(1.645*math.sqrt(np.median(np.diag(PP)[far]))):.1f} either way")
-    if n in (3, 30):
+    if True:
         case("WLD-V13", f"share of sites whose true mean lies in the 90% range, {n} cores", cov / 400, .90, .04, rel=False)
 
 # the true ore field as 64 waves: wave numbers drawn from the two-dimensional spectrum of exp(-r/L)
@@ -773,31 +799,24 @@ info("astronomical unit in 1951, both claims under the doubt rule: " + "; ".join
 aue = Est([(w, m - AU, sd) for w, m, sd in cc], bias=(200.,))
 sh_au = lambda t: info(f"  {t:34s} error of the best value {aue.q(.5):+9,.0f} km, 90% range {aue.q(.05):+,.0f} to {aue.q(.95):+,.0f} km")
 sh_au("1951")
-within("WLD-V14", "true astronomical unit inside the 1951 90% range", aue.cdf(0.), .05, .95, "(as a cumulative probability)")
+within("WLD-V14a", "true astronomical unit inside the 1951 90% range", aue.cdf(0.), .05, .95, "(as a cumulative probability)", fit=True)
 for z, sd in ((149598000., 300.), (149598600., 250.)):
     aue.update(z - AU, sd, 0)
 sh_au("1961, two radar groups")
-vt = Est([(.6, math.log(330.), .15), (.4, math.log(400.), .40)], bias=(.15, .03))
+vt = Est([(.6, math.log(330.), .15), (.4, math.log(400.), .40)], bias=(.15, .01))
 tv = lambda t: info(f"  {t:34s} Venus surface {math.exp(vt.q(.05)):.0f} to {math.exp(vt.q(.95)):.0f} K, median {math.exp(vt.q(.5)):.0f} K, weight of the temperate explanation {vt.w[0]:.2g}")
 tv("1951")
-within("WLD-V14", "true 735 K inside the 1951 90% range for Venus", vt.cdf(math.log(735.)), .05, .95, "(as a cumulative probability)", fit=True)
+within("WLD-V14b", "true 735 K inside the 1951 90% range for Venus", vt.cdf(math.log(735.)), .05, .95, "(as a cumulative probability)", fit=True)
 vt.update(math.log(590.), .05, 0)
 tv("1956, microwave 560 to 620 K")
 vt.update(math.log(747.), .02, 1)
 tv("1970, lander 747 +/- 20 K")
-mp = Est([(1 - W_D, math.log(85.), .047), (W_D, math.log(85.), S_INF)], bias=(.6, .10, .03))
-mo = lambda t: info(f"  {t:34s} Mars {math.exp(mp.q(.05)):.1f} to {math.exp(mp.q(.95)):.1f} mbar, median {math.exp(mp.q(.5)):.1f}")
-mo("1951")
-for nm, v, sd, k in (("1964", 25., .6, 0), ("1964", 17., .18, 0), ("1965", 56., .55, 0)):
-    mp.update(math.log(v), sd, k)
-mo("1 January 1965")
-mp.update(math.log(4.75), .10, 1)
-mo("1 January 1966, Mariner 4")
-mp.update(math.log(6.0), .03, 2)
-mo("1977, two landers")
+for k_, v_ in MARS_LOG.items():
+    info(f"  {k_:34s} Mars {v_}")
 
 n_ = {k: sum(r[2] == k for r in RES) for k in ("PASS", "MISS", "FIT")}
 print(f"\n{n_['PASS']} passed, {n_['MISS']} missed, {n_['FIT']} fits, {time.time()-T_START:.1f} s")
 for c, w, o in RES:
     if o != "PASS":
         print(o, c, w)
+print("rows:", "; ".join(f"{c} {sum(r[0]==c and r[2]==o for r in RES)} {o}" for c in dict.fromkeys(r[0] for r in RES) for o in ("PASS", "MISS", "FIT") if any(r[0]==c and r[2]==o for r in RES)))

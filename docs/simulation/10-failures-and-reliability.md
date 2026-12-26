@@ -165,6 +165,8 @@ Sound parts at rated loads don't break. A break means the load was wrong, the en
 
 **Cold seals.** An elastomer seal in a joint that opens under pressure has a hidden lowest temperature, drawn at build with the key of FLR-M2 and fitted to the Shuttle booster record: median 280 K, logistic with scale 4.8 K, so $T_s^{\ast}=280+4.8\ln[U/(1-U)]$. If the joint is pressurized below that temperature the seal is eroded, which an inspection after flight shows. If it is more than 15 K below, the joint leaks and F10 starts (Tuned). With six such joints that gives a leak on 66% of flights at 31 °F, 9% at 53 °F and 0.7% at 75 °F, and 0.4 expected in the 23 earlier flights, where none happened. In the Commission's tests a seal squeezed at 75 °F regained contact in 2.4 s and one at 50 °F had not done so after ten minutes [7].
 
+**Docking capture.** Each capture mechanism has a hidden margin on its rated contact limits, uniform from 1.0 to 1.5 and fixed at build ([SRF-M11](09-surface-contact-and-landing.md)). Dust and wear don't change it.
+
 **Leak or burst.** A crack in a pressure wall becomes critical at depth $a_c=\frac1\pi\left(\frac{K_c}{0.713\,\sigma}\right)^2$, with fracture toughness $K_c$ in MPa√m, hoop stress $\sigma$ in MPa and $a_c$ in m. If $a_c$ is more than the wall thickness, the crack goes through and leaks. Otherwise the wall bursts. For 2219 aluminum with $K_c$ = 33 (unconfirmed), $a_c$ is 17 mm at 200 MPa and 7.1 mm at 310 MPa. Lightly stressed cabins leak, and thick, hard-worked tanks burst.
 
 ### FLR-M5 Design flaws and reliability growth
@@ -553,7 +555,7 @@ This is the starting set. The cause column names the quantity and its limit, wit
 | F57 | Static discharge | Surface voltage over 500 V [08] | Glitches near midnight in high orbit | Upset, damaged cells | Grounding, plasma source |
 | F58 | Landing leg collapses | `gear_stroke` or `gear_member_load` over limit [09] | Tilt, leg sensor | Leaning vehicle | Balance on engines, lift off |
 | F59 | Tip-over | `tip_margin` below 0 [09] | Tilt rate | Vehicle lost | Go around before contact |
-| F60 | Dust in seals and radiators | Dust mass per seal, `ejecta_fluence`, cover on panels [09, 04] | Slow leak, warm loops | Shorter life | Brush, spare seals |
+| F60 | Dust in seals and radiators | Dust mass per seal (`seal_dust` of SRF-M14), `ejecta_fluence`, cover on panels [09, 04] | Slow leak, warm loops | Shorter life | Brush, spare seals |
 | F61 | Docking latch or seal fails | `scs_load`, `hcs_load`, `hook_preload` or port loads of STR-M16, use [09, 03] | Latch signal, pressure test | No hard dock | Back off, second port |
 | F62 | Excavator, drill or furnace wears out | `dig_use` over a rated 2,000 h, hours counted times soil abrasion; `furnace_cycles` over 200 cold starts; use [11] | Motor current, slower output | Production stops | Rebuild, spare teeth |
 | F63 | Water or gas plant contaminated | `feed_impurity` over 10 ppm of sulfur plus chlorine; `electrode_hours` over 2,000 h, use; `h2_in_o2` over 2% warns and over 4% can burn; `carbon_margin` below 0.1 V [11] | Output and purity fall | Propellant or oxygen short | Clean, replace stack |

@@ -177,7 +177,7 @@ which tends to $p_0 V_{al}/\eta$ as $r$ goes to zero, not to infinity. Hatches w
 | Pump to 3.4 kPa, then vent | Ground-tested | 0.18 kg | 0.39 MJ ideal, 1.30 MJ real, slow |
 | Suitport, suit docked outside the hull | Studied | 0.1 to 0.2 kg | small, and keeps most dust outside |
 
-Every cycle on the Moon or Mars also brings in dust, which document 09 supplies and which loads filters and seals.
+**Dust.** Every cycle on the Moon or Mars brings in a mass $m_{in}$ with a share $s_f$ finer than 10 µm, from SRF-M14 in [document 09](09-surface-contact-and-landing.md) through GROUND. The fine share becomes airborne and the rest is swept up. Cabin dust follows $V\,dC/dt=s_f m_{in}\,\dot n-\eta_f\dot V_f C$, with $\dot n$ cycles per second, fan flow $\dot V_f$ and filter efficiency $\eta_f=0.99$. At rest after each cycle all of the fine share ends in the filter. A filter's pressure drop doubles for each 50 g it holds, the fan's power rises with it, and it needs changing at 150 g (all Tuned). Two people making brushed cycles on the Moon bring 0.11 kg each time, of which 6.6 g is fine, so one filter lasts about 23 cycles. The limits on cabin dust are in CRW-M2.
 
 ### CRW-M7 Life-support machines
 
@@ -509,8 +509,7 @@ Run [`checks/check_07_crew.py`](checks/check_07_crew.py). It takes about 5 secon
 
 ## 10. Questions for other teams
 
-- **CRW-Q1 (09):** we need the mass of dust carried in per airlock cycle on the Moon and Mars, which the ownership table puts with you. Until it arrives, filter and seal loading is not modeled.
-- **CRW-Q2 (03, 09):** the Brinkley model needs seat acceleration at the 1 ms contact step along all three seat axes. Confirm that LOAD carries it for every seat, not only for the vehicle reference point.
+- **CRW-Q1 (03, 09):** the Brinkley model needs seat acceleration at the 1 ms contact step along all three seat axes. Confirm that LOAD carries it for every seat, not only for the vehicle reference point.
 
 ## 11. Sources
 

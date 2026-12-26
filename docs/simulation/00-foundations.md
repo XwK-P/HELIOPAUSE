@@ -87,7 +87,7 @@ Each vehicle, base or facility is also in one of four regimes, which decide how 
 | **Coast** | 10× to 100,000× | Orbits with all perturbations and an adaptive step. Declared attitude modes in place of rigid-body rotation. Orbit-averaged or quasi-steady heat and power. Event-driven consumables. | No contact, thrust acceleration at or below 0.01 m/s², dynamic pressure below 0.01 Pa, a stable declared attitude mode, and no structural transient still settling. For crews: no fire, no spacewalk, no hypoxia, and cabin pressure falling by less than 1% per hour |
 | **Campaign** | up to 10,000,000× (one year in about 3 s) | Averaged orbital elements for closed orbits with periods below 6 hours. The Coast integrator for every other orbit and for interplanetary cruise. Ledgers for bases, crews and industry. | Same as Coast, and no scheduled event inside the next step |
 
-Contacts at rest are the exception to "no contact". A landed vehicle or a docked stack that has settled is frozen to its support and may enter Coast or Campaign.
+There are two exceptions to "no contact". A landed vehicle or a docked stack that has settled is frozen to its support and may enter Coast or Campaign. A rover driving a planned route may do so as well, taking its energy and time from a table of its own wheel model ([document 09](09-surface-contact-and-landing.md)).
 
 ### 4.2 Rules
 
@@ -96,7 +96,7 @@ Contacts at rest are the exception to "no contact". A landed vehicle or a docked
 3. **No free lunch.** Warping never reduces risk, wear, dose, boil-off or crew workload. Hazards accumulate over simulation time and use, not over frames.
 4. **Conserved handoffs.** A regime change conserves mass, linear and angular momentum, stored energy, heat and consumables. What a coarser regime doesn't track, such as slosh or bending, must have decayed first, or its remaining momentum and energy are moved into the rigid body and the propellant's heat. On the way back it restarts at rest.
 5. **Repeatable chance.** The order of play, the frame rate and the warp factor cannot change a random draw. [Section 8](#8-chance) says how draws are made.
-6. **Warp stops for danger.** The default warp-down list is: predicted impact or atmosphere entry, sphere-of-influence change, closest approach to a target, maneuver, consumable below the player's reserve, cabin limit, or a component limit that the agency knows about, within one warp step, solar particle event onset, newly detected failure, loss of attitude control, communications window for a time-critical command. Atmosphere entry warns 15 minutes ahead by default, because a capsule returning from the Moon reaches peak heating about two minutes after it first touches the air. A failure that nobody has detected doesn't stop the warp, since that would reveal it. The player can add to the list. Predicted impact, solar particle event onset and newly detected failures cannot be turned off for crewed vehicles.
+6. **Warp stops for danger.** The default warp-down list is: predicted impact or atmosphere entry, sphere-of-influence change, closest approach to a target, maneuver, consumable below the player's reserve, cabin limit, or a component limit that the agency knows about, within one warp step, solar particle event onset, newly detected failure, loss of attitude control, a warning that the world is not as the agency believed ([document 14](14-world-knowledge.md)), communications window for a time-critical command. Atmosphere entry warns 15 minutes ahead by default, because a capsule returning from the Moon reaches peak heating about two minutes after it first touches the air. A failure that nobody has detected doesn't stop the warp, since that would reveal it. The player can add to the list. Predicted impact, solar particle event onset and newly detected failures cannot be turned off for crewed vehicles.
 
 ### 4.3 Warp tolerances
 
@@ -165,7 +165,7 @@ One document owns each quantity. The others read it.
 | Resource extraction, off-world manufacturing, orbital construction, settlement-scale ledgers | 11 | 06, 07 |
 | Fusion and other speculative propulsion, sails, momentum and clock corrections above 0.01 c, precursor interstellar flight | 12 | 01, 06, 08 |
 | Validation cases, reconstructed missions, order in which models are needed | 13 | all |
-| The agency's estimate of each world, and how missions improve it | 14 | 01, 04, 05, 08, 09 |
+| The agency's estimate of each world, and how missions improve it; true ore grades | 14 | 01, 04, 05, 08, 09 |
 | The agency's estimate of its own hardware, predicted traces and bands, event log, cause chains | 15 | 05, 10 |
 
 ### What passes between them
@@ -183,7 +183,7 @@ These names are used in every document. Units are SI.
 | **FLUID** | 02, 07 | mass, temperature and pressure of each tank and cabin volume, and flows between them |
 | **DOSE** | 08 | absorbed dose and dose equivalent per crew member at four body depths, dose per electronics group, solar-cell damage fluence, each by radiation source, as rates and totals |
 | **LOAD** | 03 | per structural station and per named fitting: acceleration, axial force (positive in compression), bending moment, pressure, temperature, margin against the limit; seat acceleration; largest safe product of dynamic pressure and angle of attack |
-| **GROUND** | 09 | terrain height and normal, slope, soil class and parameters, rock hazard, contact state, whether the vehicle is frozen to its support |
+| **GROUND** | 09 | terrain height and normal, slope, highest elevation per 1° tile and per body, surface class, soil class and parameters, rock hazard, contact state, whether the vehicle is frozen to its support, optical depth of raised dust along a line of sight, dust carried in per airlock cycle |
 | **CREW** | 07 | per person: performance factor by task type, incapacitation, suit state, alarms |
 | **STOCK** | 11 | per site: solids, spare parts, labor hours, production rates, the limiting resource, time to the next event |
 | **HEALTH** | 10 | per component: condition from 0 to 1, active faults, and the parameter changes those faults cause. It exists twice: the true copy goes to the models, and the diagnosed copy goes to displays, scripts and documents 05 and 15. |
