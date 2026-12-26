@@ -107,12 +107,16 @@ fn thrown(p: vec3f) -> Source {
 
 // The exhaust keeps pushing along the trench after it has left the bucket.
 fn trench_push(p: vec3f, v: vec3f) -> vec3f {
+    if steam.level <= 0.001 { return vec3f(0.0); }
     let along = (p.x - steam.exit.x) / (steam.trench_x.y - steam.exit.x + 4.0);
-    if along < 0.0 || along > 1.0 || steam.level <= 0.001 { return vec3f(0.0); }
+    // Air all around is drawn along with it, which keeps the stand clear.
+    let near = exp(-max(p.y, 0.0) / 7.0 - p.z * p.z / 60.0) * smoothstep(-8.0, 0.0, p.x) * smoothstep(20.0, 6.0, p.x);
+    let drawn = vec3f(3.0 * near * steam.level * smoothstep(5.0, 1.5, v.x), 0.0, 0.0);
+    if along < 0.0 || along > 1.0 { return drawn; }
     let half = vec2f(1.6 + 1.6 * along, 1.4 + 1.6 * along);
     let core = exp(-2.0 * dot(vec2f(p.z, p.y - 1.0) / half, vec2f(p.z, p.y - 1.0) / half));
     let goal = JET_SPEED * sqrt(steam.level) * (1.0 - 0.45 * along);
-    return vec3f(max(goal - v.x, 0.0) * core * 4.0 * (1.0 - along), 0.0, 0.0);
+    return drawn + vec3f(max(goal - v.x, 0.0) * core * 4.0 * (1.0 - along), 0.0, 0.0);
 }
 
 fn shake(q: vec3f) -> vec3f {
@@ -139,11 +143,11 @@ fn boil(p: vec3f) -> vec4f {
     let around = exp(-dot(d / vec3f(3.2, 1.3, 2.9), d / vec3f(3.2, 1.3, 2.9))) * smoothstep(0.35, 0.75, bubble);
     // Water in the trench flashes along its whole length.
     let q = vec2f(p.z / 2.6, (p.y - 1.0) / 1.5);
-    let trench = exp(-dot(q, q)) * smoothstep(1.0, 4.0, p.x) * smoothstep(24.0, 12.0, p.x) * smoothstep(0.35, 0.7, bubble);
+    let trench = exp(-dot(q, q)) * smoothstep(4.0, 11.0, p.x) * smoothstep(26.0, 16.0, p.x) * smoothstep(0.35, 0.7, bubble);
     let spray = exp(-p.y * 2.2) * exp(-pow(p.z / 6.0, 2.0)) * smoothstep(-3.0, 3.0, p.x) * smoothstep(34.0, 14.0, p.x)
         * smoothstep(0.42, 0.7, noise3(vec3f(p.xz * 0.35, steam.time * 0.5)));
     let strength = min(steam.deluge, 1.2) * sqrt(steam.level);
-    return vec4f(0.0, around * 4.0 + trench * 9.0, 0.0, around * 0.45 + trench * 1.2 + spray * 0.05) * strength;
+    return vec4f(0.0, around * 1.5 + trench * 12.0, 0.0, around * 0.45 + trench * 1.2 + spray * 0.05) * strength;
 }
 
 // Cold vapor falling from the tank's vent and, before ignition, from the nozzle.
@@ -156,7 +160,7 @@ fn cold(p: vec3f) -> Source {
     let drip_size = max(vec3f(steam.nozzle_radius), h * 0.8);
     let drip = exp(-dot(b / drip_size, b / drip_size)) * steam.chill * (1.0 - smoothstep(0.02, 0.1, steam.level));
     let pulse = 0.7 + 0.6 * noise3(vec3f(steam.time * 2.3, 0.5, 0.5));
-    return Source(clamp(vent + drip, 0.0, 1.0), vec4f(vent * 1.2 * pulse, 0.6 * vent - 2.5 * drip, vent * 0.9, -0.16 * pulse));
+    return Source(clamp(vent + drip, 0.0, 1.0), vec4f(vent * 1.2 * pulse, 0.6 * vent - 2.5 * drip, vent * 0.9, -0.10 * pulse));
 }
 
 @compute @workgroup_size(4, 4, 4)
