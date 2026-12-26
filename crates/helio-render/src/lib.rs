@@ -56,6 +56,8 @@ pub struct Site {
 pub enum Exposure {
     /// Adapts as an eye does, then shifts by this many stops.
     Eye(f32),
+    /// An eye that has had all the time it needs, for single pictures.
+    Settled(f32),
     /// Set by hand like a photograph: display white over candela per square meter.
     Fixed(f32),
 }
@@ -140,7 +142,8 @@ impl Renderer {
         self.frame.prev_exposure = self.frame.exposure;
         self.frame.exposure = match self.exposure {
             Exposure::Fixed(e) => e,
-            Exposure::Eye(bias) => match self.passes.meter.target() {
+            Exposure::Eye(bias) | Exposure::Settled(bias) => match self.passes.meter.target() {
+                Some(goal) if matches!(self.exposure, Exposure::Settled(_)) => goal * bias.exp2(),
                 Some(goal) => self.eye.follow(goal, dt) * bias.exp2(),
                 // Nothing measured yet: a guess from the lamps' own light.
                 None => self.frame.exposure.max(0.05),

@@ -27,7 +27,11 @@ fn main() {
     let mut renderer = Renderer::new(gpu.clone(), args.size, wgpu::TextureFormat::Rgba8UnormSrgb, Site { layout, engine, rated: firing::rated_exhaust() }, args.quality);
     eprintln!("load {:.1} s", started.elapsed().as_secs_f32());
 
-    renderer.exposure = if args.exposure.is_finite() { Exposure::Fixed(args.exposure as f32) } else { Exposure::Eye(args.bias) };
+    renderer.exposure = match args.every {
+        _ if args.exposure.is_finite() => Exposure::Fixed(args.exposure as f32),
+        0 => Exposure::Settled(args.bias),
+        _ => Exposure::Eye(args.bias),
+    };
     let target = gpu.texture("shot", [args.size[0], args.size[1], 1], wgpu::TextureDimension::D2, wgpu::TextureFormat::Rgba8UnormSrgb, wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC, 1);
     let view = target.create_view(&Default::default());
     let camera = cameras::named(&args.camera);
