@@ -162,3 +162,5 @@ Both candidates were read on their own pages on 26 December 2026. Neither is cle
 | Earth Observation Group, the annual product VNL V2, of which V2.2 is the latest, in its layer "average-masked": https://eogdata.mines.edu/products/vnl/ | An average over a year, made from monthly averages without cloud, on a grid of 15 arc seconds from 75° N to 65° S, in nW/cm²/sr. Sunlit, moonlit and cloudy readings are left out, outliers are removed to discard burning, and the background is set to zero. "Many" of its data are under the Creative Commons Attribution 4.0 license, and it asks for credit to the Earth Observation Group, Payne Institute for Public Policy | Whether aurora is removed. Whether this product is among the "many": the license document it points to has not been read |
 
 A cell of 15 arc seconds is about 460 m at the equator, which is the "half a kilometer" of the art direction.
+
+The credits name the map, say when it was measured, and say that the color of the lights is chosen and not measured (art direction, section 2).
