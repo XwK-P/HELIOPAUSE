@@ -349,7 +349,7 @@ impl Jet {
         let samples = self.rate / place.sound_speed;
         let shared = self.air_swell[2].tick();
         // Moving air between the stand and the ears focuses and blurs the sound.
-        let blur = 0.3 * (distance / 1_000.0).sqrt().min(1.5);
+        let blur = 0.24 * (distance / 1_000.0).sqrt().min(1.5);
         for (side, ear) in self.ears.iter_mut().enumerate() {
             let own = self.air_swell[side].tick();
             ear.gain.aim(from_nepers(blur * (0.8 * shared + 0.6 * own) - blur * blur));

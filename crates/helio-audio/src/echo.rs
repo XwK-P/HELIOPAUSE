@@ -12,7 +12,7 @@ pub struct Surface {
     middle: V3,
     /// How much it returns: pressure at 1 m from it over the pressure that meets it.
     size: f32,
-    /// How far its parts lie one behind the other, m.
+    /// How far most of its parts lie one behind the other, m.
     depth: f32,
     /// How much longer than the original a sudden sound becomes.
     dull: f32,
@@ -27,8 +27,9 @@ pub const SURFACES: [Surface; 4] = [
     Surface { middle: [420.0, 60.0, -880.0], size: 32.0, depth: 170.0, dull: 7.0 },
 ];
 
-/// Parts of each surface: how deep each lies, 0 to 1, and its share of the pressure.
-const PARTS: [(f32, f32); 5] = [(0.0, 0.50), (0.19, 0.62), (0.41, 0.45), (0.66, 0.33), (1.0, 0.24)];
+/// Parts of each surface: how deep each lies, in units of `depth`, and its share of the pressure.
+const PARTS: [(f32, f32); 8] =
+    [(0.0, 0.50), (0.19, 0.62), (0.41, 0.45), (0.66, 0.33), (1.0, 0.22), (1.45, 0.13), (2.0, 0.07), (2.7, 0.035)];
 
 impl Surface {
     fn way(&self, place: &Place) -> f32 {
@@ -73,7 +74,7 @@ struct Return {
 /// roar from all around: part of the direct pressure per square root of a kilometer.
 const SCATTER: f32 = 0.26;
 /// Extra way of the scattered sound, m, and its share.
-const SCATTER_PARTS: [(f32, f32); PARTS.len()] = [(10.0, 0.6), (28.0, 0.52), (65.0, 0.42), (130.0, 0.32), (240.0, 0.22)];
+const SCATTER_PARTS: [(f32, f32); 5] = [(10.0, 0.6), (28.0, 0.52), (65.0, 0.42), (130.0, 0.32), (240.0, 0.22)];
 
 pub struct Echo {
     scatter: Return,

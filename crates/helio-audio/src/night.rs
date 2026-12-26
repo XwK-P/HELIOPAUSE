@@ -63,7 +63,7 @@ impl Night {
     pub fn render(&mut self, place: &Place, loudness: f32, out: &mut Stereo) {
         // Behind a door only the draft at the slit is left.
         let open = 1.0 - 0.6 * place.indoors;
-        let pressure = open * place.pressure * WIND_PRESSURE * (place.wind / 3.0).powf(1.5);
+        let pressure = open * place.pressure * WIND_PRESSURE * (0.3 + 0.7 * place.wind / 3.0);
         let around = Path { left: 1.0, right: 1.0 };
         self.wind.render(pressure, &around, out);
         self.scrub.render(0.4 * pressure, &around, out);

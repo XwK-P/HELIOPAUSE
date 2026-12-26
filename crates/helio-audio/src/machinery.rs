@@ -47,7 +47,7 @@ impl Whine {
     pub fn render(&mut self, shaft: f32, place: &Place, out: &mut Stereo) {
         let path = place.path(site::PUMPS);
         self.speed.aim(shaft);
-        let strength = WHINE * place.pressure * shaft.powi(2);
+        let strength = WHINE * place.pressure * shaft.powf(2.5) * place.shelter(site::PUMPS);
         let mut loudest = 0.0f32;
         for (tone, (_, level, rough)) in self.tones.iter_mut().zip(TONES) {
             tone.gain.aim(strength * level * std::f32::consts::SQRT_2 * tone.waver.swell(rough));
@@ -97,7 +97,7 @@ impl Machinery {
     pub fn render(&mut self, sent: &Emission, place: &Place, out: &mut Stereo) {
         let nozzle = place.path(site::NOZZLE);
         let pumps = place.path(site::PUMPS);
-        let air = place.pressure;
+        let air = place.pressure * place.shelter(site::NOZZLE);
         self.whine.render(sent.shaft, place, out);
         self.igniter.render(air * 3.5 * sent.igniter, &nozzle, out);
         self.chill.render(air * 1.0 * sent.chill.sqrt(), &nozzle, out);

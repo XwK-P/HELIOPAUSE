@@ -167,20 +167,28 @@ fn sudden_parameters_make_no_clicks() {
     }
 }
 
+/// Seconds this thread has spent computing. Other programs on a shared computer do not count.
+fn spent(since: std::time::Instant) -> f64 {
+    let nanoseconds = std::fs::read_to_string("/proc/thread-self/schedstat")
+        .ok()
+        .and_then(|text| text.split_whitespace().next()?.parse::<f64>().ok());
+    nanoseconds.map_or(since.elapsed().as_secs_f64(), |n| n * 1.0e-9)
+}
+
 #[test]
 fn costs_under_a_tenth_of_one_core() {
     let script = Script::default();
     let mut synth = Synth::new(RATE);
     let mut block = [0.0f32; 1_600];
-    // The fastest of many half seconds, because other programs share this computer.
+    let clock = std::time::Instant::now();
     let mut best = f64::MAX;
     for half_second in 0..24 {
-        let started = std::time::Instant::now();
+        let started = spent(clock);
         for frame in 30 * half_second..30 * (half_second + 1) {
             synth.set_scene(&script.seen(12.0 + f64::from(frame) * FRAME), &position_a(), FRAME);
             synth.render(&mut block);
         }
-        best = best.min(started.elapsed().as_secs_f64());
+        best = best.min(spent(clock) - started);
     }
     let share = best / 0.5;
     println!("{:.2}% of one core", 100.0 * share);

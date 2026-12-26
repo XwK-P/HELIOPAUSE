@@ -15,6 +15,8 @@ const NIGHT: f32 = 38.0;
 const NIGHT_BELOW_WINDOW: f32 = 7.0;
 /// Where the loudest seconds of the roar sit, LUFS.
 const ROAR_LUFS: f32 = -12.2;
+/// The most that a sound may stand above the window, dB. The window jumps the rest of the way.
+const MOST_ABOVE_DB: f32 = 14.0;
 const TIGHTEN: f32 = 0.025;
 /// The last few decibels take longer, so that a sudden roar arrives louder than it stays.
 const STARTLE_DB: f32 = 5.0;
@@ -75,9 +77,11 @@ impl Ear {
         for (weighting, block) in self.weightings.iter_mut().zip([&sound.left, &sound.right]) {
             square += block.iter().map(|x| weighting.step(*x).powi(2)).sum::<f32>() / TICK as f32;
         }
-        self.square += (square.min(1.0e12) - self.square) * reach(0.012, self.rate);
-        let level = 10.0 * (self.square / 4.0e-10).max(1.0).log10();
-        let level = level.max(NIGHT - 6.0);
+        let decibels = |square: f32| 10.0 * (square / 4.0e-10).max(1.0).log10();
+        let square = square.min(1.0e12);
+        self.square += (square - self.square) * reach(0.012, self.rate);
+        self.top = self.top.max(decibels(square) - MOST_ABOVE_DB);
+        let level = decibels(self.square).max(NIGHT - 6.0);
         self.refocus -= TICK as f32 / self.rate;
         let relax = if self.refocus > 0.0 { REFOCUS } else { RELAX };
         if level > self.top + STARTLE_DB {

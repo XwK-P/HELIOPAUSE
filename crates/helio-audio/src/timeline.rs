@@ -52,6 +52,13 @@ pub enum EventKind {
     Tick,
 }
 
+impl EventKind {
+    /// Too weak to be heard beyond the stand's surroundings.
+    pub fn is_small(self) -> bool {
+        matches!(self, EventKind::Valve | EventKind::IgniterPop | EventKind::Tick)
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Event {
     pub tick: u64,

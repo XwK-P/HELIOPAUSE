@@ -74,11 +74,15 @@ impl Voice {
         let straight = place.delay(site::NOZZLE);
         let path = place.path(site::NOZZLE);
         while let Some(event) = timeline.next_event(&mut self.direct, straight) {
-            let gains = (path.left * place.pressure, path.right * place.pressure);
+            let shelter = if event.kind.is_small() { place.shelter(site::NOZZLE) } else { 1.0 };
+            let gains = (path.left * place.pressure * shelter, path.right * place.pressure * shelter);
             self.shots.start(event.kind, event.strength, gains, 1.0);
         }
         for (surface, cursor) in SURFACES.iter().zip(&mut self.returning) {
             while let Some(event) = timeline.next_event(cursor, surface.delay(place)) {
+                if event.kind.is_small() {
+                    continue;
+                }
                 let ((left, right), dull) = surface.event(place);
                 self.shots.start(event.kind, event.strength, (left * place.pressure, right * place.pressure), dull);
             }

@@ -70,6 +70,13 @@ impl Place {
         ((1.0 - side).sqrt(), (1.0 + side).sqrt())
     }
 
+    /// Part of a small source's pressure that is left once steel, earth walls and the ground have
+    /// hidden it. Far away, valves and pumps fade faster than open air alone would have it.
+    pub fn shelter(&self, source: V3) -> f32 {
+        const HIDDEN_BEYOND: f32 = 300.0;
+        1.0 / (1.0 + (self.distance(source) / HIDDEN_BEYOND).powi(2))
+    }
+
     pub fn distance(&self, source: V3) -> f32 {
         length(subtract(source, self.position))
     }
