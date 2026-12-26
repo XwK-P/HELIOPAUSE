@@ -9,7 +9,7 @@ const NITROGEN: f64 = 296.8;
 /// The regulator closes the gap to its setting in this time, s (PRP-M17).
 const REGULATOR_TIME: f64 = 0.1;
 /// Most nitrogen the regulator passes, kg/s.
-const REGULATOR_LIMIT: f64 = 0.15;
+const REGULATOR_LIMIT: f64 = 2.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TankDesign {
@@ -18,10 +18,9 @@ pub struct TankDesign {
     /// Liquid when full, kg.
     pub capacity: f64,
     pub density: f64,
-    /// Kept while a test is armed or running, Pa.
+    /// Kept from shortly before the ignition command until the valves have shut, Pa. At other times the vent is
+    /// open.
     pub flight_pressure: f64,
-    /// The vent opens at the first and shuts at the second while the tank is at rest, Pa.
-    pub vent: [f64; 2],
     /// Relief while pressurized, Pa.
     pub relief: f64,
     pub vent_area: f64,
@@ -41,11 +40,10 @@ impl TankDesign {
         capacity: 1560.0,
         density: 1141.0,
         flight_pressure: 2.4e5,
-        vent: [1.35e5, 1.06e5],
         relief: 2.9e5,
         vent_area: 9e-4,
-        // 6 kW through 6 m² of frost (unconfirmed).
-        boil_off: 0.03,
+        // 6.5 g/s from each of its 7.6 m² of bare metal in still air (PRP-M22).
+        boil_off: 0.05,
         vapor_constant: 251.5,
         gas_temperature: 120.0,
         height: 3.0,
@@ -56,7 +54,6 @@ impl TankDesign {
         capacity: 1200.0,
         density: 856.0,
         flight_pressure: 2.2e5,
-        vent: [1.35e5, 1.06e5],
         relief: 2.7e5,
         vent_area: 9e-4,
         boil_off: 0.0,
@@ -77,15 +74,15 @@ pub struct TankState {
 }
 
 impl TankDesign {
-    /// Full of liquid, with its own vapor or nitrogen above it at the pressure where the vent shuts.
+    /// Full of liquid, with its own vapor or nitrogen above it under an open vent.
     pub fn full(&self) -> TankState {
-        let gas = |r: f64| self.vent[1] * (self.volume - self.capacity / self.density) / (r * self.gas_temperature);
+        let gas = |r: f64| ATM * (self.volume - self.capacity / self.density) / (r * self.gas_temperature);
         let boils = self.boil_off > 0.0;
         TankState {
             liquid: self.capacity,
             nitrogen: if boils { 0.0 } else { gas(NITROGEN) },
             vapor: if boils { gas(self.vapor_constant) } else { 0.0 },
-            vent_open: false,
+            vent_open: true,
             vent_flow: 0.0,
         }
     }
@@ -111,8 +108,8 @@ impl TankDesign {
     /// `drawn` is the liquid that left in this step, kg, and `filled` what came in.
     pub fn step(&self, s: &mut TankState, pressurize: bool, drawn: f64, filled: f64, dt: f64) {
         let pressure = self.pressure(s);
-        let (open, shut) = if pressurize { (self.relief, self.flight_pressure + 1e4) } else { (self.vent[0], self.vent[1]) };
-        s.vent_open = if s.vent_open { pressure > shut } else { pressure > open };
+        let limit = if s.vent_open { self.flight_pressure + 1e4 } else { self.relief };
+        s.vent_open = !pressurize || pressure > limit;
         s.vent_flow = if s.vent_open { self.vent_rate(pressure, s) } else { 0.0 };
         let gas = s.nitrogen + s.vapor;
         let vapor_share = s.vapor / gas;
@@ -161,16 +158,18 @@ mod tests {
     }
 
     #[test]
-    fn an_oxygen_tank_at_rest_breathes_through_its_vent() {
+    fn prp_m22_an_open_vent_passes_what_boils_off_and_shuts_for_pressurization() {
         let t = TankDesign::OXYGEN;
         let mut s = t.full();
-        let (mut opened, mut was_open) = (0, false);
-        for _ in 0..6000 {
+        for _ in 0..2000 {
             t.step(&mut s, false, 0.0, 0.0, 0.01);
-            opened += (s.vent_open && !was_open) as u32;
-            was_open = s.vent_open;
-            assert!((1.0e5..1.4e5).contains(&t.pressure(&s)));
+            assert!((1.0e5..1.05e5).contains(&t.pressure(&s)));
         }
-        assert!((4..30).contains(&opened), "{opened} times a minute");
+        assert!((s.vent_flow / t.boil_off - 1.0).abs() < 0.02, "{}", s.vent_flow);
+        for _ in 0..300 {
+            t.step(&mut s, true, 0.0, 0.0, 0.01);
+            assert_eq!(s.vent_flow, 0.0);
+        }
+        assert!((t.pressure(&s) / t.flight_pressure - 1.0).abs() < 0.01, "{}", t.pressure(&s));
     }
 }

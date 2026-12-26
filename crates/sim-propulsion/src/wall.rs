@@ -4,19 +4,23 @@ use helio_math::{R_U, cbrt, pow, sqrt};
 
 use crate::combustion::{chamber_gas, ideal_nozzle};
 use crate::design::EngineDesign;
+use crate::performance::streams;
 
-/// Cooling passages of a nickel chamber (all unconfirmed): wall thickness m, coolant speed m/s, passage width m.
-const WALL_THICKNESS: f64 = 0.002;
+/// First-static-firing, section 2.
+const WALL_THICKNESS: f64 = 0.0025;
+/// The coolant gap is 2 mm wide at the throat. All of the alcohol passes it at 15 m/s. At the lip it is slower
+/// (unconfirmed).
 const COOLANT_SPEED: [f64; 2] = [15.0, 5.0];
-const PASSAGE: [f64; 2] = [0.006, 0.008];
-/// Nickel: conductivity, density, heat capacity.
-const NICKEL: (f64, f64, f64) = (60.0, 8900.0, 500.0);
+/// Hydraulic diameter, twice the gap, m.
+const PASSAGE: [f64; 2] = [0.004, 0.008];
+/// Nickel at about 800 K: conductivity, density, heat capacity.
+const NICKEL: (f64, f64, f64) = (60.0, 8900.0, 520.0);
 /// 75% alcohol at about 320 K: density, conductivity, viscosity, heat capacity (unconfirmed).
-const COOLANT: (f64, f64, f64, f64) = (840.0, 0.26, 0.9e-3, 3300.0);
+const COOLANT: (f64, f64, f64, f64) = (840.0, 0.26, 1.05e-3, 3300.0);
 /// How much the alcohol has warmed on reaching the throat and the lip, K. It enters at the lip.
 const COOLANT_RISE: [f64; 2] = [25.0, 3.0];
-/// Boiling alcohol left in the jacket after cutoff still takes this much, W/(m² K) (unconfirmed).
-const STANDING_COOLANT: f64 = 1500.0;
+/// Vapor and draining alcohol in the jacket after cutoff still take this much, W/(m² K) (unconfirmed).
+const STANDING_COOLANT: f64 = 250.0;
 /// Nickel alloy or steel (PRP-M6).
 pub const WALL_LIMIT: f64 = 1100.0;
 
@@ -67,7 +71,9 @@ impl Walls {
 
 /// Bartz's equation with the wall near 900 K, and the driving temperature behind the film.
 fn bartz(design: &EngineDesign, throat_radius: f64, cstar: f64, area: f64, mach: f64) -> (f64, f64) {
-    let gas = chamber_gas(design.mixture_ratio, design.chamber_pressure);
+    // The core of the jet, which the film does not reach.
+    let core = streams(design.mixture_ratio, design.film)[0].0;
+    let gas = chamber_gas(core, design.chamber_pressure);
     let cp = gas.frozen_heat_capacity;
     let g = cp / (cp - R_U / gas.molar_mass);
     let prandtl = 4.0 * g / (9.0 * g - 5.0);

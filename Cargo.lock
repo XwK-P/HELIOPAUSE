@@ -359,6 +359,7 @@ version = "0.1.0"
 name = "helio-seen"
 version = "0.1.0"
 dependencies = [
+ "helio-math",
  "helio-packets",
  "helio-time",
 ]

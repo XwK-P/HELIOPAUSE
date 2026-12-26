@@ -36,5 +36,5 @@ pub fn step(world: &mut World, engine: &Engine, orders: &StandOrders) {
     if stand.engine.phase == sim_propulsion::Phase::Mainstage {
         stand.mainstage_seconds += DT;
     }
-    debug_assert!(stand.engine.pressure().is_finite() && stand.tanks[OXYGEN].liquid.is_finite());
+    debug_assert!(stand.engine.chamber_share().is_finite() && stand.tanks[OXYGEN].liquid.is_finite());
 }

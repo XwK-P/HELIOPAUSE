@@ -1,29 +1,34 @@
 //! The automatic test sequence: what the stand does by itself between the player's commands.
 //!
+//! Zero is the ignition command (missions/first-static-firing.md, section 1).
+//!
 //! | Time | What happens |
 //! |---|---|
 //! | T-10 s | Count starts |
-//! | T-8 s | Water on |
-//! | T-0.5 s | Igniter |
-//! | T-0 | Main valves open. The turbine starts once the chamber burns |
-//! | Cutoff | Turbine valve, then main valves close |
-//! | +3 s | Purge, for 4 s |
-//! | +5 s | Result |
-//! | +8 s | Water off |
+//! | T-8 s | Recorders on |
+//! | T-5 s | Water on |
+//! | T-3 s | Oxygen vent closes, tanks pressurized |
+//! | T-0 | Igniter, and the engine's own start: first flame after 0.31 s |
+//! | Cutoff | Turbine and main valves close, which takes 3.2 s |
+//! | +6 s | Result |
+//! | +6.5 s | Purge, for 2 s |
+//! | +10 s | Water off |
 //! | +12 s | Safe |
 
 use helio_command::{Command, CutoffCause, EventKind, Refusal};
 use helio_time::SimTime;
-use helio_world::{Line, Stage, Stand, World};
-use sim_propulsion::{Engine, Orders, Phase, Trip, cold};
+use helio_world::{Line, Stage, World};
+use sim_propulsion::{Engine, OXYGEN, Orders, Phase, TAIL_RESERVE, Trip, cold};
 
 const COUNT: SimTime = SimTime::from_millis(10_000);
-const WATER_ON: SimTime = SimTime::from_millis(-8_000);
-const IGNITER_ON: SimTime = SimTime::from_millis(-500);
-const PURGE_ON: SimTime = SimTime::from_millis(3_000);
-const RESULT: SimTime = SimTime::from_millis(5_000);
-const PURGE_OFF: SimTime = SimTime::from_millis(7_000);
-const WATER_OFF: SimTime = SimTime::from_millis(8_000);
+const RECORDERS_ON: SimTime = SimTime::from_millis(-8_000);
+const WATER_ON: SimTime = SimTime::from_millis(-5_000);
+const PRESSURIZE: SimTime = SimTime::from_millis(-3_000);
+const RESULT: SimTime = SimTime::from_millis(6_000);
+/// Late, so that the leftover alcohol has burned at the nozzle first.
+const PURGE_ON: SimTime = SimTime::from_millis(6_500);
+const PURGE_OFF: SimTime = SimTime::from_millis(8_500);
+const WATER_OFF: SimTime = SimTime::from_millis(10_000);
 const SAFE: SimTime = SimTime::from_millis(12_000);
 
 /// What the sequence asks of the stand for one step.
@@ -46,15 +51,11 @@ pub fn orders(world: &World) -> StandOrders {
     let mut o = StandOrders { engine: Orders::default(), pressurize: false, deluge: stand.deluge_by_hand, load: false };
     match stand.stage {
         Stage::Safe => o.load = true,
-        Stage::Armed => {
-            o.pressurize = true;
-            o.engine.chill = true;
-        }
+        Stage::Armed => o.engine.chill = true,
         Stage::Count { t_zero } => {
             let t = since(now, t_zero);
-            o.pressurize = true;
+            o.pressurize = t >= PRESSURIZE;
             o.engine.chill = true;
-            o.engine.igniter = t >= IGNITER_ON;
             o.deluge |= t >= WATER_ON;
         }
         Stage::Firing { .. } => {
@@ -65,7 +66,7 @@ pub fn orders(world: &World) -> StandOrders {
         }
         Stage::Stopping { since: cutoff, .. } => {
             let t = since(now, cutoff);
-            o.pressurize = stand.engine.valves != [0.0; 2];
+            o.pressurize = stand.engine.main_valves() != [0.0; 2];
             o.deluge = true;
             o.engine.purge = t >= PURGE_ON;
         }
@@ -113,13 +114,12 @@ pub fn may_fire(world: &World, engine: &Engine) -> Result<(), Refusal> {
         return Err(Refusal::PumpNotChilled);
     }
     let flow = engine.rated.flow;
-    let needed = |rate: f64| 1.05 * rate * stand.planned_seconds;
+    let needed = |rate: f64| rate * (1.05 * stand.planned_seconds + TAIL_RESERVE);
     let usable = stand.usable();
     if needed(flow[0]) > usable[0] || needed(flow[1]) > usable[1] || needed(engine.rated.peroxide_flow) > stand.peroxide {
         return Err(Refusal::NotEnoughPropellant);
     }
-    let up = |i: usize| Stand::TANKS[i].pressure(&stand.tanks[i]) > 0.97 * Stand::TANKS[i].flight_pressure;
-    if up(0) && up(1) { Ok(()) } else { Err(Refusal::TanksNotPressurized) }
+    Ok(())
 }
 
 pub fn may_shut_down(world: &World) -> Result<(), Refusal> {
@@ -160,13 +160,14 @@ fn carry_out(world: &mut World, engine: &Engine, cmd: Command) -> Result<(), Ref
     Ok(())
 }
 
-/// Cuts off a burning engine, or stands down before the valves have opened.
+/// Cuts off an engine that has its start command, or stands down before that.
 fn stop(world: &mut World, cause: CutoffCause) {
     let now = world.clock;
     if let Stage::Firing { t_zero } = world.stand.stage {
         world.stand.last_clock = Some(since(now, t_zero).seconds());
         world.stand.stage = Stage::Stopping { since: now, cause };
         world.log(EventKind::Cutoff(cause));
+        world.say(Line::Shutdown);
     } else {
         world.stand.stage = Stage::Safe;
         world.log(EventKind::StoodDown);
@@ -206,28 +207,33 @@ pub fn follow(world: &mut World) {
 }
 
 fn count(world: &mut World, t: SimTime) {
+    if t == RECORDERS_ON {
+        world.say(Line::RecordersOn);
+    }
     if t == WATER_ON {
         world.log(EventKind::DelugeOn);
-        world.say(Line::RecordersOn);
+    }
+    if t == PRESSURIZE {
+        world.log(EventKind::TanksPressurized);
     }
     for n in 1..=3 {
         if t == SimTime::from_millis(-1000 * n) {
             world.say(Line::Number(n as u8));
         }
     }
-    if t == IGNITER_ON {
-        world.log(EventKind::IgniterLit);
-    }
     if t >= SimTime::ZERO {
         world.stand.stage = Stage::Firing { t_zero: SimTime(world.clock.0 - t.0) };
         world.stand.tests += 1;
         world.stand.mainstage_seconds = 0.0;
-        world.log(EventKind::MainValvesOpen);
+        world.log(EventKind::IgniterLit);
     }
 }
 
 fn fire(world: &mut World, t: SimTime) {
-    let already = |world: &World, kind: EventKind| world.events.iter().rev().take_while(|e| e.kind != EventKind::MainValvesOpen).any(|e| e.kind == kind);
+    let already = |world: &World, kind: EventKind| world.events.iter().rev().take_while(|e| e.kind != EventKind::IgniterLit).any(|e| e.kind == kind);
+    if world.stand.engine.main_valves()[OXYGEN] > 0.0 && !already(world, EventKind::MainValvesOpen) {
+        world.log(EventKind::MainValvesOpen);
+    }
     if world.stand.engine.lit() && !already(world, EventKind::ChamberLit) {
         world.log(EventKind::ChamberLit);
         world.say(Line::Ignition);
@@ -244,10 +250,9 @@ fn fire(world: &mut World, t: SimTime) {
 }
 
 fn wind_down(world: &mut World, t: SimTime, cutoff: SimTime, cause: CutoffCause) {
-    let shut = world.stand.engine.valves == [0.0; 2];
+    let shut = world.stand.engine.main_valves() == [0.0; 2];
     if shut && !world.events.iter().rev().take_while(|e| e.at >= cutoff).any(|e| e.kind == EventKind::ValvesClosed) {
         world.log(EventKind::ValvesClosed);
-        world.say(Line::Shutdown);
     }
     if t == PURGE_ON {
         world.log(EventKind::PurgeStarted);

@@ -48,7 +48,7 @@ pub struct Said {
 #[derive(Clone, Debug)]
 pub struct World {
     pub clock: SimTime,
-    /// Fixes everything hidden, such as how this engine differs from its drawings.
+    /// Fixes everything left to chance, such as the bias of the sensors and the roughness of combustion.
     pub seed: u64,
     pub site: Site,
     pub stand: Stand,
@@ -64,9 +64,10 @@ pub struct World {
 }
 
 impl World {
-    /// The night test stand of the first static firing: tanks full and the pump already cold.
+    /// The night test stand of the first static firing: tanks full and the pump already cold. Its air is that of
+    /// missions/first-static-firing.md, section 2.
     pub fn night_stand(seed: u64) -> World {
-        let site = Site { pressure: helio_math::ATM, temperature: 288.15, relative_humidity: 0.75, wind: [0.9, -1.3] };
+        let site = Site { pressure: helio_math::ATM, temperature: 288.15, relative_humidity: 0.60, wind: [0.9, -1.3] };
         World {
             clock: SimTime::ZERO,
             seed,
