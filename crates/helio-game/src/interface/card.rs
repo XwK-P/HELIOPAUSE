@@ -1,5 +1,6 @@
 //! The card that says how a benchmark went.
 
+use bevy::ecs::query::QueryData;
 use bevy::prelude::*;
 use bevy::ui::RelativeCursorPosition;
 
@@ -9,6 +10,19 @@ use crate::desk::Desk;
 
 #[derive(Component)]
 pub struct Card;
+
+/// Whatever fades with the card, and how strong it is in the end.
+#[derive(Component, Clone, Copy)]
+pub struct Strength(f32);
+
+#[derive(QueryData)]
+#[query_data(mutable)]
+pub struct Part {
+    strength: &'static Strength,
+    text: Option<&'static mut TextColor>,
+    dark: Option<&'static mut BackgroundColor>,
+    border: Option<&'static mut BorderColor>,
+}
 
 #[derive(Component, Clone, Copy)]
 pub enum Row {
@@ -27,10 +41,14 @@ pub enum Act {
     Close,
 }
 
+/// Darkness of the card, and how long it takes to come and go with reduced flash on, s (docs/tech/03, section 8).
+const DARK: f32 = 0.94;
+const FADE: f32 = 0.5;
 const COPY: &str = "Copy the full result";
 
 pub fn build(commands: &mut Commands, fonts: &Fonts) {
-    let row = |row, size, alpha| (row, fonts.lines("", size, alpha, Justify::Left));
+    let row = |row, size, alpha| (row, Strength(alpha), fonts.lines("", size, alpha, Justify::Left));
+    let act = |act, words| (act, Strength(CLEAR), fonts.text(words, 22.0, CLEAR));
     let card = Node {
         flex_direction: FlexDirection::Column,
         row_gap: px(12),
@@ -55,17 +73,18 @@ pub fn build(commands: &mut Commands, fonts: &Fonts) {
         },
         children![(
             card,
-            BackgroundColor(Color::srgba(0.02, 0.024, 0.03, 0.94)),
+            Strength(DARK),
+            BackgroundColor(Color::srgba(0.02, 0.024, 0.03, DARK)),
             BorderColor::all(ink(FAINT)),
             children![
-                fonts.text("Benchmark", 19.0, QUIET),
+                (Strength(QUIET), fonts.text("Benchmark", 19.0, QUIET)),
                 row(Row::Verdict, 26.0, CLEAR),
                 row(Row::Average, 44.0, CLEAR),
                 row(Row::Low, 26.0, CLEAR),
                 row(Row::Goals, 21.0, QUIET),
                 row(Row::Slowest, 21.0, QUIET),
                 row(Row::Saved, 17.0, QUIET),
-                (acts, children![(Act::Copy, fonts.text(COPY, 22.0, CLEAR)), (Act::Close, fonts.text("Close", 22.0, CLEAR))]),
+                (acts, children![act(Act::Copy, COPY), act(Act::Close, "Close")]),
             ],
         )],
     ));
@@ -76,17 +95,12 @@ pub fn show(
     mut bench: ResMut<Bench>,
     buttons: Res<ButtonInput<MouseButton>>,
     keys: Res<ButtonInput<KeyCode>>,
-    mut card: Single<&mut Visibility, With<Card>>,
     mut rows: Query<(&Row, &mut Text, &mut Node), Without<Act>>,
     mut acts: Query<(&Act, &RelativeCursorPosition, &mut Text)>,
 ) {
-    let Some(outcome) = &bench.outcome else {
-        card.set_if_neq(Visibility::Hidden);
-        return;
-    };
+    let Some(outcome) = &bench.outcome else { return };
     // The controls behind the card stay quiet.
     desk.idle = f32::MAX;
-    card.set_if_neq(Visibility::Inherited);
     for (row, mut text, mut node) in &mut rows {
         let words = words(*row, outcome);
         if text.0 != words {
@@ -111,6 +125,29 @@ pub fn show(
         bench.outcome = None;
         for (_, _, mut text) in acts.iter_mut().filter(|(act, ..)| **act == Act::Copy) {
             text.0 = COPY.into();
+        }
+    }
+}
+
+/// Lets the card come and go: at once, or slowly for people whom sudden light harms.
+pub fn fade(desk: Res<Desk>, bench: Res<Bench>, time: Res<Time>, mut shown: Local<f32>, mut card: Single<&mut Visibility, With<Card>>, mut parts: Query<Part>) {
+    let wanted = if bench.outcome.is_some() { 1.0 } else { 0.0 };
+    let step = if desk.settings.reduced_flash { time.delta_secs() / FADE } else { 1.0 };
+    let now = *shown + (wanted - *shown).clamp(-step, step);
+    if now == *shown {
+        return;
+    }
+    *shown = now;
+    card.set_if_neq(if now > 0.0 { Visibility::Inherited } else { Visibility::Hidden });
+    for PartItem { strength, text, dark, border } in &mut parts {
+        if let Some(mut text) = text {
+            text.0.set_alpha(strength.0 * now);
+        }
+        if let Some(mut dark) = dark {
+            dark.0.set_alpha(strength.0 * now);
+        }
+        if let Some(mut border) = border {
+            border.set_all(ink(FAINT * now));
         }
     }
 }

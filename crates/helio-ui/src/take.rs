@@ -44,7 +44,7 @@ impl Take {
         }
         let opening = 1.0 - self.time / 0.6;
         let cut = (PUSH.0 + PUSH.1) / 2.0;
-        let crossing = if self.still && !self.stay { 1.0 - (self.time - cut).abs() / 0.4 } else { 0.0 };
+        let crossing = if self.still && !self.stay { 1.0 - (self.time - cut).abs() / 0.5 } else { 0.0 };
         opening.max(crossing).clamp(0.0, 1.0)
     }
 

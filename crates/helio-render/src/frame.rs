@@ -1,7 +1,7 @@
 //! What changes from frame to frame, laid out for the shaders (shaders/frame.wgsl).
 
 use bytemuck::{Pod, Zeroable};
-use glam::{DVec3, Mat4, Vec2, Vec3};
+use glam::{DVec3, Mat4, Vec2, Vec3, Vec4};
 
 pub const MAX_EMITTERS: usize = 10;
 pub const MAX_LAMPS: usize = 8;
@@ -84,7 +84,13 @@ pub struct FrameUniform {
     pub local_eye: f32,
     /// Exposure where the eye is heading over the one it has now, 1 at most.
     pub still_to_close: f32,
-    pub unused: [f32; 3],
+    /// Light of the fire and the lamps over what it was in the last picture.
+    pub kindled: f32,
+    /// The same as `still_to_close` for the eye's parts, which adapt ahead of the whole. 1 with reduced flash on.
+    pub parts_ahead: f32,
+    pub unused: f32,
+    /// Color of the glow of the nozzle's hot lip, and its strength in cd/m².
+    pub lip_glow: Vec4,
     pub emitters: [EmitterUniform; MAX_EMITTERS],
     pub lamps: [LampUniform; MAX_LAMPS],
 }

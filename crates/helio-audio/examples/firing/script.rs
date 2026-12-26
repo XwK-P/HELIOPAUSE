@@ -121,6 +121,19 @@ fn read<const N: usize>(table: &[[f64; N]], at: f64) -> [f64; N] {
     std::array::from_fn(|i| low[(i + 1) % N] + (high[(i + 1) % N] - low[(i + 1) % N]) * t)
 }
 
+/// Absolute chamber pressure, Pa, when choked flow would need `made`. It ends at the outside pressure, as the
+/// simulation's does.
+pub fn open_chamber(made: f64) -> f64 {
+    const OUTSIDE: f64 = 101_325.0;
+    let short = |over: f64| over * (1.0 - over.powi(-8)) < made / OUTSIDE;
+    let (mut low, mut high) = (1.0, 2.0f64.max(2.0 * made / OUTSIDE));
+    for _ in 0..40 {
+        let middle = 0.5 * (low + high);
+        if short(middle) { low = middle } else { high = middle }
+    }
+    OUTSIDE * low
+}
+
 /// The exhaust at a chamber pressure, as a fraction of rated.
 pub fn plume(chamber: f64) -> Plume {
     let [thrust, mass_flow, exit_pressure, exit_mach, exit_temperature, separation_radius, _] = read(&STATES, chamber);
@@ -183,7 +196,7 @@ impl Script {
         EngineFx {
             phase: self.phase(t),
             chamber,
-            chamber_pressure: 16.0e5 * chamber,
+            chamber_pressure: open_chamber(16.0e5 * chamber),
             shaft_speed: self.shaft(t),
             igniter: smooth(0.0, 0.05, t - self.command) * (1.0 - smooth(0.9, 1.1, t - self.command)),
             chill_flow: 0.15 * smooth(2.0, 3.0, t) * (1.0 - smooth(-0.9, -0.6, t - self.command)),

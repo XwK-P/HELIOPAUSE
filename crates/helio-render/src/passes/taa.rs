@@ -3,6 +3,7 @@
 use wgpu::*;
 
 use crate::gpu::{Bind, Gpu, HDR, draw_fullscreen};
+use crate::profile::Work;
 
 pub struct TaaPass {
     layout: BindGroupLayout,
@@ -35,7 +36,7 @@ impl TaaPass {
     }
 
     /// Writes `images.results[turn]` from the other one.
-    pub fn run(&self, encoder: &mut CommandEncoder, frame: &BindGroup, images: &TaaImages, turn: usize) {
-        draw_fullscreen(encoder, "taa", &images.results[turn], false, &self.pipeline, &[frame, &images.groups[turn]]);
+    pub fn run(&self, work: &mut Work, frame: &BindGroup, images: &TaaImages, turn: usize) {
+        draw_fullscreen(work, "taa", &images.results[turn], false, &self.pipeline, &[frame, &images.groups[turn]]);
     }
 }
