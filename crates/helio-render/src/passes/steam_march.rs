@@ -13,6 +13,8 @@ pub struct SteamImages {
     size: [u32; 2],
     march: BindGroup,
     composite: BindGroup,
+    /// From each pixel to where its steam was in the last frame, and how much of the pixel is steam.
+    pub moved: TextureView,
 }
 
 pub struct SteamMarch {
@@ -25,19 +27,19 @@ pub struct SteamMarch {
     front: RenderPipeline,
 }
 
-/// The two parts and the distances they cover.
-struct Parts([TextureView; 3]);
+/// The two parts, the distances they cover, and how the steam moves across the picture.
+struct Parts([TextureView; 4]);
 
 impl Parts {
     fn new(gpu: &Gpu, size: [u32; 2]) -> Parts {
-        Parts(["steam front", "steam back", "steam span"].map(|label| gpu.target(label, size, HDR)))
+        Parts(["steam front", "steam back", "steam span", "steam moved"].map(|label| gpu.target(label, size, HDR)))
     }
 }
 
 impl SteamMarch {
     pub fn new(gpu: &Gpu, frame_layout: &BindGroupLayout, images: &GbufferImages, shadows: &Shadows, steam: &Steam, light: &SteamLight) -> SteamMarch {
-        let SteamQuality { march_steps, air_samples, march_scale, .. } = steam.quality;
-        let effort = gpu.uniform("steam effort", &[march_steps, air_samples, march_scale, 0]);
+        let SteamQuality { march_steps, march_scale, .. } = steam.quality;
+        let effort = gpu.uniform("steam effort", &[march_steps, march_scale, 0, 0]);
         let parts = Parts::new(gpu, [8, 8]);
         let march_layout = gpu.layout("steam march", ShaderStages::COMPUTE, &march_binds(&effort, &parts, images, shadows, steam, light));
         let composite_layout = gpu.layout("steam composite", ShaderStages::FRAGMENT, &composite_binds(&parts, images));
@@ -65,6 +67,7 @@ impl SteamMarch {
             size,
             march: gpu.bind("steam march", &self.march_layout, &march_binds(&self.effort, &parts, images, shadows, steam, light)),
             composite: gpu.bind("steam composite", &self.composite_layout, &composite_binds(&parts, images)),
+            moved: parts.0[3].clone(),
         }
     }
 
@@ -88,7 +91,7 @@ impl SteamMarch {
     }
 }
 
-fn march_binds<'a>(effort: &'a Buffer, parts: &'a Parts, images: &'a GbufferImages, shadows: &'a Shadows, steam: &'a Steam, light: &'a SteamLight) -> [Bind<'a>; 15] {
+fn march_binds<'a>(effort: &'a Buffer, parts: &'a Parts, images: &'a GbufferImages, shadows: &'a Shadows, steam: &'a Steam, light: &'a SteamLight) -> [Bind<'a>; 16] {
     use TextureViewDimension::{D2, D2Array, D3};
     let f = &steam.fields;
     [
@@ -106,6 +109,7 @@ fn march_binds<'a>(effort: &'a Buffer, parts: &'a Parts, images: &'a GbufferImag
         Bind::StorageTex(&parts.0[0], HDR, D2),
         Bind::StorageTex(&parts.0[1], HDR, D2),
         Bind::StorageTex(&parts.0[2], HDR, D2),
+        Bind::StorageTex(&parts.0[3], HDR, D2),
         Bind::Uniform(effort),
     ]
 }

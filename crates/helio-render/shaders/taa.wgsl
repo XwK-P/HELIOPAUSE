@@ -5,6 +5,7 @@
 @group(1) @binding(0) var lit: texture_2d<f32>;
 @group(1) @binding(1) var history: texture_2d<f32>;
 @group(1) @binding(2) var scene_depth: texture_depth_2d;
+@group(1) @binding(3) var steam_moved: texture_2d<f32>;
 
 fn to_ycocg(c: vec3f) -> vec3f {
     return vec3f(0.25 * c.r + 0.5 * c.g + 0.25 * c.b, 0.5 * c.r - 0.5 * c.b, -0.25 * c.r + 0.5 * c.g - 0.25 * c.b);
@@ -78,7 +79,9 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     mean /= 9.0;
     now /= weight;
     let spread = sqrt(max(square / 9.0 - mean * mean, vec3f(0.0)));
-    let before = previous_uv(in.uv, closest);
+    var before = previous_uv(in.uv, closest);
+    let steam = textureLoad(steam_moved, vec2i(in.uv * vec2f(textureDimensions(steam_moved))), 0);
+    if steam.z > 0.5 { before = in.uv + steam.xy; }
     let known = frame.prev_exposure > 0.0 && all(before > vec2f(0.0)) && all(before < vec2f(1.0));
     if !known { return vec4f(release(from_ycocg(now)), 1.0); }
     let old = to_ycocg(squeeze(history_at(before) * (frame.exposure / frame.prev_exposure)));

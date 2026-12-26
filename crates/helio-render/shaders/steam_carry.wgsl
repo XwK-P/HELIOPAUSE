@@ -20,15 +20,25 @@ fn carried(old: texture_3d<f32>, start_at: vec3f, moved: vec3f, age: f32) -> vec
     return before + moved;
 }
 
+// The flow averaged over the size of the billows there: what is finer would only shear them to threads.
+fn around(p: vec3f) -> vec3f {
+    let r = 0.05 * length(p - steam.exit) + 0.3;
+    var sum = vec3f(0.0);
+    for (var k = 0; k < 4; k++) {
+        let corner = vec3f(f32((k & 1) * 2 - 1), f32((k >> 1) * 2 - 1), f32(((k ^ (k >> 1)) & 1) * 2 - 1));
+        sum += textureSampleLevel(flow, linear_clamp, grid_uv(p + corner * r), 0.0).xyz;
+    }
+    return 0.25 * sum;
+}
+
 @compute @workgroup_size(4, 4, 4)
 fn carry(@builtin(global_invocation_id) id: vec3u) {
     let n = textureDimensions(out_a);
     if any(id >= n) { return; }
     let uv = (vec3f(id) + 0.5) / vec3f(n);
     let p = grid_point(uv);
-    let v = textureSampleLevel(flow, linear_clamp, uv, 0.0).xyz;
-    let middle = textureSampleLevel(flow, linear_clamp, grid_uv(p - 0.5 * steam.dt * v), 0.0).xyz;
-    let moved = middle * steam.dt;
+    let v = around(p);
+    let moved = v * steam.dt;
     var a = carried(old_a, p - moved, moved, steam.layer_age.x);
     var b = carried(old_b, p - moved, moved, steam.layer_age.y);
     // Steam leaving the bucket has come along the exhaust, not out of the plate behind it.

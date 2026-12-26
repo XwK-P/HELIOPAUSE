@@ -135,7 +135,7 @@ impl View {
         let nothing = gpu.target("no reflection", [1, 1], HDR);
         let mirror = Canvas::new(gpu, passes, size.map(|s| s.div_ceil(2)), &nothing);
         let canvas = Canvas::new(gpu, passes, size, &mirror.lit);
-        let taa = passes.taa.images(gpu, size, &canvas.lit, &canvas.images.depth);
+        let taa = passes.taa.images(gpu, size, &canvas.lit, &canvas.images.depth, &canvas.steam.moved);
         let glare = passes.glare.images(gpu, size, &taa.results, &canvas.lit);
         View {
             size,

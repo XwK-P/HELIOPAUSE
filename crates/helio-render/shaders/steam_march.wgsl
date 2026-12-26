@@ -18,21 +18,17 @@
 @group(1) @binding(11) var out_front: texture_storage_2d<rgba16float, write>;
 @group(1) @binding(12) var out_back: texture_storage_2d<rgba16float, write>;
 @group(1) @binding(13) var out_span: texture_storage_2d<rgba16float, write>;
-@group(1) @binding(14) var<uniform> effort: Effort;
+@group(1) @binding(14) var out_moved: texture_storage_2d<rgba16float, write>;
+@group(1) @binding(15) var<uniform> effort: Effort;
 //!include light
+//!include steam_air
 
-struct Effort { steps: u32, air_samples: u32, scale: u32, spare: u32 }
+struct Effort { steps: u32, scale: u32, spare: vec2u }
 
 const SKY: f32 = 20000.0;       // stands for no surface at all
-const AIR_REACH: f32 = 1200.0;  // lit air is followed this far
 
 struct Ray { origin: vec3f, dir: vec3f, enter: f32, leave: f32, footprint: f32 }
 struct March { t: f32, light: vec3f, open: f32, first: f32, steps: u32 }
-
-fn forward(c: f32, g: f32) -> f32 {
-    let d = 1.0 + g * g - 2.0 * g * c;
-    return (1.0 - g * g) / (4.0 * PI * d * sqrt(d));
-}
 
 fn cross_box(origin: vec3f, dir: vec3f) -> vec2f {
     let safe = select(dir, vec3f(1e-6), abs(dir) < vec3f(1e-6));
@@ -43,28 +39,58 @@ fn cross_box(origin: vec3f, dir: vec3f) -> vec2f {
     return vec2f(max(max(near.x, near.y), max(near.z, 0.0)), min(far.x, min(far.y, far.z)));
 }
 
+const SHADE: f32 = 0.6;         // how dark the side of a billow turned away from the light is
+
+fn shade_depth(q: vec3f, reach: f32, footprint: f32) -> f32 {
+    let uv = grid_uv(q);
+    let s = steam_at(uv);
+    if is_empty(s) { return 0.0; }
+    return detailed(q, uv, s, max(footprint, reach * 0.4)).x;
+}
+
 // Light sent toward the camera by steam at `p`, per unit of extinction.
 fn steam_glow(p: vec3f, uv: vec3f, dir: vec3f, here: vec2f, footprint: f32) -> vec3f {
     let soft = textureSampleLevel(glow, linear_clamp, uv, 0.0).rgb;
     let sharp = textureSampleLevel(direct, linear_clamp, uv, 0.0).rgb;
     let aim = textureSampleLevel(toward, linear_clamp, uv, 0.0).xyz;
-    let even = length(aim);
-    let l = aim / max(even, 1e-3);
-    // One look toward the light finds the shadow of the next billow.
-    let reach = 0.35 * eddy_size(p);
-    let q = p + l * reach;
-    let quv = grid_uv(q);
-    let there = detailed(q, quv, steam_at(quv), max(footprint, reach * 0.3)).x;
-    let shadow = exp(-min(there, 12.0) * reach * 0.45);
+    let one_sided = min(length(aim), 1.0);
+    let l = aim / max(one_sided, 1e-3);
+    // Two looks toward the light find the shadow of this billow and of the next one.
+    let eddy = eddy_size(p);
+    let near = 0.12 * eddy;
+    let far = 0.5 * eddy;
+    let depth = shade_depth(p + l * near, near, footprint) * near + shade_depth(p + l * far, far, footprint) * (far - near);
+    let shadow = exp(-depth * SHADE);
     let c = dot(l, dir);
-    let phase = 0.3 * forward(c, 0.8 * even) + 0.7 * forward(c, 0.25 * even);
-    let fold = mix(0.3, 1.0, smoothstep(0.0, 0.8, here.y));
-    return soft * fold * mix(0.45, 1.0, shadow) + sharp * phase * shadow;
+    let phase = 0.3 * forward(c, 0.8 * one_sided) + 0.7 * forward(c, 0.25 * one_sided);
+    let fold = mix(0.35, 1.0, smoothstep(0.0, 0.7, here.y));
+    return fold * (soft * mix(1.0, shadow, min(one_sided * 1.6, 0.9)) * 1.5 + sharp * phase * shadow);
+}
+
+// Narrows down where between `a` (clear) and `b` (steam) the steam begins: the distance, and `detailed` there.
+fn surface(r: Ray, a: f32, b: f32, blur: f32) -> vec3f {
+    var low = a;
+    var high = b;
+    var found = vec2f(0.0);
+    for (var k = 0; k < 3; k++) {
+        let middle = 0.5 * (low + high);
+        let p = r.origin + r.dir * middle;
+        let uv = grid_uv(p);
+        let here = detailed(p, uv, steam_at(uv), blur);
+        if here.x * (b - a) > 0.7 { high = middle; found = here; } else { low = middle; }
+    }
+    if found.x == 0.0 {
+        let p = r.origin + r.dir * b;
+        let uv = grid_uv(p);
+        found = detailed(p, uv, steam_at(uv), blur);
+    }
+    return vec3f(high, found);
 }
 
 fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
     var t = max((*m).t, r.enter);
     let end = min(stop, r.leave);
+    var clear = true;
     while t < end && (*m).open > 0.012 && (*m).steps < effort.steps {
         (*m).steps++;
         let p = r.origin + r.dir * t;
@@ -78,12 +104,20 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
         }
         let s = steam_at(uv);
         let eddy = eddy_size(p);
-        let ds = max(0.10 + 0.13 * eddy, r.footprint * t * 1.2);
-        if is_empty(s) { t += ds * 1.5; continue; }
-        let here = detailed(p, uv, s, r.footprint * t);
+        let ds = max(0.08 + 0.10 * eddy, r.footprint * t * 1.2);
+        if is_empty(s) { t += ds * 1.5; clear = true; continue; }
+        var here = detailed(p, uv, s, r.footprint * t);
+        if clear && here.x * ds > 0.7 {
+            // The surface lies between here and the last step: look for it, or its edge would be as rough as the steps.
+            let found = surface(r, t - ds, t, r.footprint * t);
+            t = found.x;
+            here = found.yz;
+        }
+        clear = here.x * ds < 0.1;
         if here.x > 0.002 {
             let lost = exp(-here.x * ds);
-            let seen = steam_glow(p, uv, r.dir, here, r.footprint * t);
+            let q = r.origin + r.dir * t;
+            let seen = steam_glow(q, grid_uv(q), r.dir, here, r.footprint * t);
             (*m).light += seen * (*m).open * (1.0 - lost);
             (*m).open *= lost;
             if (*m).open < 0.95 && (*m).first <= 0.0 { (*m).first = t; }
@@ -93,54 +127,22 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
     (*m).t = max(t, (*m).t);
 }
 
-// Light scattered by clear air at `p`, from one emitter and one lamp chosen at random.
-fn lit_air(p: vec3f, dir: vec3f, dice: vec4f) -> vec3f {
-    var light = vec3f(0.0);
-    var total = 0.0;
-    for (var i = 0u; i < frame.emitter_count; i++) { total += luminance(frame.emitters[i].intensity); }
-    if total > 0.0 {
-        var left = dice.x * total;
-        var pick = 0u;
-        for (var i = 0u; i < frame.emitter_count; i++) {
-            pick = i;
-            left -= luminance(frame.emitters[i].intensity);
-            if left <= 0.0 { break; }
-        }
-        let e = frame.emitters[pick];
-        let to = e.position - p;
-        let r2 = max(dot(to, to), 0.3);
-        let share = luminance(e.intensity) / total;
-        let seen = emitter_visibility(pick, p, dice.yzw * 2.0 - 1.0) * steam_shadow(pick, p);
-        light += e.intensity / share * seen * forward(dot(to, dir) / sqrt(r2), 0.6) / r2;
-    }
-    if frame.lamp_count > 0u {
-        let i = min(u32(dice.w * f32(frame.lamp_count)), frame.lamp_count - 1u);
-        let to = frame.lamps[i].position - p;
-        let r2 = max(dot(to, to), 0.1);
-        light += lamp_beam(i, p) * lamp_visibility(i, p, dice.xy * 2.0 - 1.0) * f32(frame.lamp_count) * forward(dot(to, dir) / sqrt(r2), 0.6) / r2;
-    }
-    return light;
+// Steam and air from `a` to `b`.
+fn part(m: ptr<function, March>, r: Ray, a: f32, b: f32, noise: vec4f) {
+    walk(m, r, b);
+    if frame.haze <= 0.0 { return; }
+    let first = select(b, clamp((*m).first, a, b), (*m).first > 0.0);
+    var air = lit_air(r.origin, r.dir, a, first, noise);
+    if first < b && (*m).open > 0.05 { air += (*m).open * lit_air(r.origin, r.dir, first, b, noise.yzwx); }
+    (*m).light += air * frame.haze * frame.exposure;
 }
 
-// Steam and air from `a` to `b`. Air samples crowd where the ray passes the fire.
-fn part(m: ptr<function, March>, r: Ray, a: f32, b: f32, samples: u32, noise: vec4f) {
-    let heart = steam.clusters[2].xyz + vec3f(0.0, 1.0, 0.0);
-    let closest = dot(heart - r.origin, r.dir);
-    let gap = max(length(r.origin + r.dir * closest - heart), 0.5);
-    let far = min(b, AIR_REACH);
-    let start_at = atan((a - closest) / gap);
-    let to = atan((max(far, a) - closest) / gap);
-    if frame.haze > 0.0 && to - start_at > 1e-4 {
-        for (var k = 0u; k < samples; k++) {
-            let dice = fract(noise + f32(k) * vec4f(0.618, 0.755, 0.570, 0.819));
-            let angle = mix(start_at, to, (f32(k) + dice.x) / f32(samples));
-            let t = closest + gap * tan(angle);
-            walk(m, r, t);
-            let span = (to - start_at) / f32(samples) * (gap * gap + (t - closest) * (t - closest)) / gap;
-            (*m).light += lit_air(r.origin + r.dir * t, r.dir, dice.yzwx) * frame.haze * span * (*m).open * frame.exposure;
-        }
-    }
-    walk(m, r, b);
+// Where on the picture the steam at distance `t` was in the last frame, as seen from where it is now.
+fn movement(r: Ray, uv: vec2f, t: f32) -> vec2f {
+    let p = r.origin + r.dir * t;
+    let v = textureSampleLevel(flow, linear_clamp, grid_uv(p), 0.0).xyz;
+    let q = frame.prev_view_proj * vec4f(p - v * frame.dt, 1.0);
+    return vec2f(q.x / q.w, -q.y / q.w) * 0.5 + 0.5 - uv;
 }
 
 @compute @workgroup_size(8, 8, 1)
@@ -166,10 +168,14 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     let first = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
 
     var front = March(first, vec3f(0.0), 1.0, 0.0, 0u);
-    part(&front, ray, 0.0, split, effort.air_samples, noise);
+    part(&front, ray, 0.0, split, noise);
     var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, front.steps);
-    if front.open > 0.012 { part(&back, ray, split, end, effort.air_samples, noise.yzwx); }
+    if front.open > 0.012 { part(&back, ray, split, end, noise.yzwx); }
     textureStore(out_front, id.xy, vec4f(min(front.light, vec3f(6.0e4)), select(front.open, 0.0, front.open <= 0.012)));
     textureStore(out_back, id.xy, vec4f(min(back.light, vec3f(6.0e4)), select(back.open, 0.0, back.open <= 0.012)));
     textureStore(out_span, id.xy, vec4f(end, front.first, back.first, 0.0));
+    let t = select(back.first, front.first, front.first > 0.0 && front.open < 0.5);
+    var moved = vec3f(0.0);
+    if t > 0.0 { moved = vec3f(movement(ray, uv, t), 1.0 - front.open * back.open); }
+    textureStore(out_moved, id.xy, vec4f(moved, 0.0));
 }

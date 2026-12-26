@@ -8,7 +8,7 @@ use helio_seen::{EngineFx, EnginePhase, Seen, SiteAir, StandFx};
 use helio_shape::{EngineShape, StandLayout};
 use wgpu::*;
 
-pub const SMALL: SteamQuality = SteamQuality { cells: [48, 24, 32], noise: 32, light_sweeps: 8, march_scale: 2, march_steps: 64, air_samples: 1 };
+pub const SMALL: SteamQuality = SteamQuality { cells: [48, 24, 32], noise: 32, light_sweeps: 8, march_scale: 2, march_steps: 64 };
 
 /// `None` on a machine with no graphics driver at all.
 pub fn gpu() -> Option<Gpu> {
@@ -47,6 +47,13 @@ pub fn read_buffer(gpu: &Gpu, copy: impl FnOnce(&mut CommandEncoder, &Buffer), s
     buffer.map_async(MapMode::Read, .., |r| r.expect("readable"));
     gpu.device.poll(PollType::wait_indefinitely()).expect("the driver answers");
     buffer.get_mapped_range(..).expect("readable").to_vec()
+}
+
+/// The finest level of one of the solver's buffers.
+pub fn read_numbers(gpu: &Gpu, from: &Buffer, cells: [u32; 3]) -> Vec<f32> {
+    let size = u64::from(cells.iter().product::<u32>()) * 4;
+    let bytes = read_buffer(gpu, |encoder, buffer| encoder.copy_buffer_to_buffer(from, 0, buffer, 0, size), size);
+    bytes.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect()
 }
 
 /// Every cell of a half-float grid, x fastest.

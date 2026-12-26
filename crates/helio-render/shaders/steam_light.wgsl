@@ -21,6 +21,7 @@
 @group(2) @binding(5) var drift_a: texture_3d<f32>;
 @group(2) @binding(6) var drift_b: texture_3d<f32>;
 @group(2) @binding(7) var billows: texture_3d<f32>;
+@group(2) @binding(8) var toward: texture_3d<f32>;
 //!include light
 
 const SIMILAR: f32 = 0.11;
@@ -37,7 +38,7 @@ fn thicken(@builtin(global_invocation_id) id: vec3u) {
     let uv = (vec3f(id) + 0.5) / steam.light_cells;
     let edge = 1.0 - near_edge(uv);
     let s = steam_at(uv);
-    textureStore(out_a, id, vec4f(mean_extinction(place(id), Steamy(s.share * edge, s.level, s.fill * edge)), 0.0, 0.0, 0.0));
+    textureStore(out_a, id, vec4f(mean_extinction(place(id), Steamy(s.share * edge, s.level, s.fill * edge, s.flow)), 0.0, 0.0, 0.0));
 }
 
 // Light left after crossing the steam between `p` and `light`.
@@ -151,6 +152,28 @@ fn scatter_red(@builtin(global_invocation_id) id: vec3u) { scatter(id, 0u); }
 @compute @workgroup_size(4, 4, 4)
 fn scatter_black(@builtin(global_invocation_id) id: vec3u) { scatter(id, 1u); }
 
+// Net flow of light at a cell, lux: straight from the fire and lamps, and down the slope of the scattered
+// light. Its length over the most there could be tells how one-sided the light is.
+fn stream_of_light(id: vec3u, here: vec4f) -> vec3f {
+    let n = vec3u(steam.light_cells);
+    let i = index(id, n);
+    let stride = vec3u(1u, n.x, n.x * n.y);
+    var slope = vec3f(0.0);
+    for (var a = 0; a < 3; a++) {
+        let before = select(0u, 1u, id[a] > 0u);
+        let after = select(0u, 1u, id[a] + 1u < n[a]);
+        var step = vec3u(0u);
+        step[a] = 1u;
+        let gap = place(id + step * after)[a] - place(id - step * before)[a];
+        slope[a] = (luminance(spread[i + stride[a] * after].rgb) - luminance(spread[i - stride[a] * before].rgb)) / gap;
+    }
+    let all_round = luminance(here.rgb);
+    var down = slope * spreading(here.w);
+    down *= min(1.0, 0.5 * all_round / max(length(down), 1e-9));
+    let straight = luminance(textureLoad(direct, id, 0).rgb) / max(frame.exposure, 1e-9);
+    return (down + textureLoad(toward, id, 0).xyz * straight) / max(0.5 * all_round + straight, 1e-9);
+}
+
 // Scattered light as brightness for the camera, and brightness times cover for surfaces to gather.
 @compute @workgroup_size(4, 4, 4)
 fn resolve(@builtin(global_invocation_id) id: vec3u) {
@@ -158,6 +181,7 @@ fn resolve(@builtin(global_invocation_id) id: vec3u) {
     let s = spread[index(id, vec3u(steam.light_cells))];
     let glow = min(s.rgb * frame.exposure / (4.0 * PI), vec3f(6.0e4));
     textureStore(out_a, id, vec4f(glow, s.w));
+    textureStore(out_c, id, vec4f(stream_of_light(id, s), 0.0));
     let size = dot(cell_size(place(id)), vec3f(2.0 / 3.0));
     let hidden = 1.0 - exp(-s.w / SIMILAR * size);
     let lit = glow + textureLoad(direct, id, 0).rgb / (4.0 * PI);

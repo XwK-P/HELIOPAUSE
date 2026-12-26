@@ -30,8 +30,9 @@ pub struct SteamLight {
     shrink: Vec<Task>,
     /// Scattered light, times exposure.
     pub glow: TextureView,
-    /// Light straight from its source, times exposure, and the direction it comes from.
+    /// Light straight from its source, times exposure.
     pub direct: TextureView,
+    /// Where all light comes from on the whole; its length tells how one-sided the light is.
     pub toward: TextureView,
     /// Group 2 of every pass that includes `steam_read`.
     pub read_layout: BindGroupLayout,
@@ -43,7 +44,7 @@ impl SteamLight {
         let d3 = TextureViewDimension::D3;
         let size = steam.quality.cells.map(|c| c / 2);
         let image = |label| gpu.grid(label, size, GRID);
-        let [body, shade, direct, toward, glow] = ["steam body", "steam shade", "steam direct", "steam toward", "steam glow"].map(image);
+        let [body, shade, direct, straight, toward, glow] = ["steam body", "steam shade", "steam direct", "steam straight", "steam toward", "steam glow"].map(image);
         let mips = size.iter().min().unwrap().ilog2().clamp(1, 5);
         let veil = gpu.texture("steam veil", size, TextureDimension::D3, GRID, TextureUsages::STORAGE_BINDING | TextureUsages::TEXTURE_BINDING, mips);
         let veil_mip = |mip| veil.create_view(&TextureViewDescriptor { base_mip_level: mip, mip_level_count: Some(1), ..Default::default() });
@@ -70,11 +71,11 @@ impl SteamLight {
         let read_layout = gpu.layout("steam read", ShaderStages::FRAGMENT | ShaderStages::COMPUTE, &read_binds);
         SteamLight {
             thicken: task("thicken", size, &[None, None, write(&body)]),
-            shade: task("shade", size, &[read(&body), None, write(&shade), write(&direct), write(&toward)]),
+            shade: task("shade", size, &[read(&body), None, write(&shade), write(&direct), write(&straight)]),
             settle: task("settle", size, &[read(&body)]),
             scatter_red: task("scatter_red", half, &[None, read(&direct)]),
             scatter_black: task("scatter_black", half, &[None, read(&direct)]),
-            resolve: task("resolve", size, &[None, read(&direct), write(&glow), write(&views[0])]),
+            resolve: task("resolve", size, &[None, read(&direct), write(&glow), write(&views[0]), write(&toward), None, None, None, read(&straight)]),
             shrink: (1..mips as usize).map(|m| task("gather", size.map(|c| (c >> m).max(1)), &[read(&views[m - 1]), None, write(&views[m])])).collect(),
             read: gpu.bind("steam read", &read_layout, &read_binds),
             read_layout,

@@ -15,7 +15,7 @@ use crate::gpu::{Bind, Gpu};
 const GRID: TextureFormat = TextureFormat::Rgba16Float;
 const MAX_STEP: f32 = 1.0 / 20.0;
 /// How long one layer of fine detail lives. Two layers, half a life apart, are blended.
-const LAYER_LIFE: f32 = 2.4;
+const LAYER_LIFE: f32 = 1.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SteamQuality {
@@ -27,14 +27,12 @@ pub struct SteamQuality {
     /// Pixels of the picture per view ray, along one side.
     pub march_scale: u32,
     pub march_steps: u32,
-    /// Samples of lit clear air per ray, in front of the fire and again behind it.
-    pub air_samples: u32,
 }
 
 impl SteamQuality {
-    pub const MINIMUM: SteamQuality = SteamQuality { cells: [160, 80, 96], noise: 128, light_sweeps: 5, march_scale: 2, march_steps: 96, air_samples: 2 };
-    pub const RECOMMENDED: SteamQuality = SteamQuality { cells: [192, 96, 112], noise: 128, light_sweeps: 6, march_scale: 2, march_steps: 128, air_samples: 3 };
-    pub const CHECK: SteamQuality = SteamQuality { cells: [96, 48, 56], noise: 64, light_sweeps: 8, march_scale: 2, march_steps: 96, air_samples: 3 };
+    pub const MINIMUM: SteamQuality = SteamQuality { cells: [160, 80, 96], noise: 128, light_sweeps: 5, march_scale: 2, march_steps: 96 };
+    pub const RECOMMENDED: SteamQuality = SteamQuality { cells: [192, 96, 112], noise: 128, light_sweeps: 6, march_scale: 2, march_steps: 128 };
+    pub const CHECK: SteamQuality = SteamQuality { cells: [96, 48, 56], noise: 64, light_sweeps: 8, march_scale: 2, march_steps: 96 };
 }
 
 #[repr(C)]
@@ -74,6 +72,9 @@ pub struct SteamFields {
     pub cover: TextureView,
     pub drift: [TextureView; 2],
     pub billows: TextureView,
+    /// Pressure times the time step, and the divergence it takes away. Every level of the grid, finest first.
+    pub pressure: Buffer,
+    pub source: Buffer,
 }
 
 pub struct Steam {
@@ -100,6 +101,8 @@ impl Steam {
         let half = quality.cells.map(|c| c / 2);
         let quarter = quality.cells.map(|c| c / 4);
         let image = |label, size| gpu.grid(label, size, GRID);
+        let total: u32 = grid.levels().iter().map(|l| cell_count(*l)).sum();
+        let numbers = |label| gpu.device.create_buffer(&BufferDescriptor { label: Some(label), size: u64::from(total) * 4, usage: BufferUsages::STORAGE | BufferUsages::COPY_SRC, mapped_at_creation: false });
         let fields = SteamFields {
             uniform: gpu.uniform("steam", &state),
             axes: gpu.buffer_with("steam axes", bytemuck::cast_slice(&grid.axes()), BufferUsages::STORAGE),
@@ -107,6 +110,8 @@ impl Steam {
             cover: image("steam cover", quarter),
             drift: [image("steam drift a", half), image("steam drift b", half)],
             billows: super::steam_noise::billows(gpu, quality.noise),
+            pressure: numbers("steam pressure"),
+            source: numbers("steam source"),
         };
         let clamp = linear_clamp(gpu);
         let gates = gpu.buffer_with("steam gates", bytemuck::cast_slice(&super::steam_solid::gates(&grid, layout)), BufferUsages::STORAGE);
@@ -114,9 +119,6 @@ impl Steam {
         let shared_layout = gpu.layout("steam", ShaderStages::COMPUTE, &shared_binds);
         let shared = gpu.bind("steam", &shared_layout, &shared_binds);
 
-        let total: u32 = grid.levels().iter().map(|l| cell_count(*l)).sum();
-        let numbers = |label| gpu.device.create_buffer(&BufferDescriptor { label: Some(label), size: u64::from(total) * 4, usage: BufferUsages::STORAGE | BufferUsages::COPY_SRC, mapped_at_creation: false });
-        let (pressure, source) = (numbers("steam pressure"), numbers("steam source"));
         let (ahead, next, spin) = (image("steam ahead", quality.cells), image("steam next", quality.cells), image("steam spin", quality.cells));
         let rough = image("steam rough cover", quarter);
         let carried = [image("steam carried a", half), image("steam carried b", half)];
@@ -133,12 +135,12 @@ impl Steam {
         Steam {
             advect: task(&sim, "advect", quality.cells, &[Some(read(&fields.flow)), None, None, None, Some(write(&ahead))]),
             push: task(&sim, "push", quality.cells, &[Some(read(&fields.flow)), Some(read(&ahead)), Some(read(&spin)), None, Some(write(&next))]),
-            measure: task(&sim, "measure", quality.cells, &[Some(read(&next)), None, None, None, Some(write(&spin)), Some(Bind::StorageRw(&source))]),
-            project: task(&sim, "project", quality.cells, &[Some(read(&next)), None, None, Some(Bind::Storage(&pressure)), Some(write(&fields.flow))]),
+            measure: task(&sim, "measure", quality.cells, &[Some(read(&next)), None, None, None, Some(write(&spin)), Some(Bind::StorageRw(&fields.source))]),
+            project: task(&sim, "project", quality.cells, &[Some(read(&next)), None, None, Some(Bind::Storage(&fields.pressure)), Some(write(&fields.flow))]),
             carry: task(&moving, "carry", half, &[Some(read(&fields.flow)), Some(read(&fields.drift[0])), Some(read(&fields.drift[1])), Some(write(&carried[0])), Some(write(&carried[1]))]),
             thickest: task(&moving, "thickest", quarter, &[Some(read(&fields.flow)), None, None, Some(write(&rough))]),
             widen: task(&moving, "widen", quarter, &[None, None, None, Some(write(&fields.cover)), None, Some(read(&rough))]),
-            solver: Solver::new(gpu, &grid, &fields, [&pressure, &source, &gates]),
+            solver: Solver::new(gpu, &grid, &fields, &gates),
             quality,
             state,
             fields,
@@ -217,9 +219,9 @@ impl Steam {
 }
 
 impl Solver {
-    fn new(gpu: &Gpu, grid: &SteamGrid, fields: &SteamFields, [pressure, source, gates]: [&Buffer; 3]) -> Solver {
+    fn new(gpu: &Gpu, grid: &SteamGrid, fields: &SteamFields, gates: &Buffer) -> Solver {
         let module = gpu.shader("steam_solve");
-        let binds = [Bind::Uniform(&fields.uniform), Bind::Storage(&fields.axes), Bind::StorageRw(pressure), Bind::StorageRw(source), Bind::Storage(gates)];
+        let binds = [Bind::Uniform(&fields.uniform), Bind::Storage(&fields.axes), Bind::StorageRw(&fields.pressure), Bind::StorageRw(&fields.source), Bind::Storage(gates)];
         let shared_layout = gpu.layout("steam solver", ShaderStages::COMPUTE, &binds);
         let levels = level_table(&grid.levels());
         let buffers: Vec<_> = levels.iter().map(|l| gpu.uniform("steam level", l)).collect();
