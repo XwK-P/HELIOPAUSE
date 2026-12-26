@@ -162,7 +162,7 @@ The stand should look improvised, not designed. The best-documented small stand 
 - **Should.** Tanks with their lines: a frosted oxygen tank, an alcohol tank and a small peroxide tank. Cable runs toward the bunker. A plain lamp post or two.
 - **Should.** The engine's serial number stenciled where the close view can read it. A serial number carries a machine's whole history in this game (GDD 9.3), and this is the first one the player meets.
 - **Must not** show any person, face or figure (GDD 9.4). The stand is cleared before a firing, so the empty site is also the true one. No real names or emblems appear anywhere (GDD 9.7).
-- The ground beyond the concrete is open and nearly flat. The build thread's placeholder ground is fine for X-01. The Site's real terrain arrives with its launch site, which is Cape Canaveral by default (campaign design 2.7). The map of Earth's night lights is not drawn near the eye, so it adds no lamp and no glow to this scene (art direction, section 2).
+- The ground beyond the concrete is open and nearly flat. The build thread's placeholder ground is fine for X-01. The Site's real terrain arrives with its launch site, which is Cape Canaveral by default (campaign design 2.7). The map of Earth's night lights is not drawn on ground near the eye, so it adds no lamp and no glow to this scene (art direction, section 2).
 
 ### 4.7 Sky and night
 
