@@ -6,6 +6,8 @@ Status: direction for the build, third issue, 2026-12-26. The physical numbers c
 
 Corrected after the third issue, with no change to the picture or the sound. The leftover flame and the igniter's spark are now listed as light sources of their own (section 4.1), because each shows while the engine's flow is zero. Check ART-03 names them, so that the rule of no flame without flow no longer forbids the flame that ART-17 requires, and check ART-13 turns off every source, the stars too, before it expects a black cloud. Checks ART-06 and ART-07 measure the eye on a step outside the take, because in the take the light itself is still moving while the eye follows it.
 
+Agreed with the build since then: how the eye meters and adapts within a view (section 4.8), with 3,400 K as the first white balance. ART-19 says how few frames it needs.
+
 What changed from the second issue. The light is a little lower: 11,300 candela and not 12,300, which gives 3.1, 0.49 and 0.009 lux at the three positions. The glare where the jet strikes the deflector is 14,000 cd/m² and not 25,000, so it is four times the jet's brightness and not seven. The shutdown flare reaches eight times the steady light and not seven. The stutter does not flicker the light by 25%: it swings the bright spots by about 6%. The leftover flame has a size, 1.5 m wide and 2.9 m tall. The sound has three reference recordings (section 5.6). Colors, the four spots, the white cloud and every sound level are as they were.
 
 What changed from the first issue to the second: four bright spots fit in the jet and not three. The flame is dimmer than first assumed, about as bright as the face of the full Moon. The shutdown takes three seconds and ends in an orange flare, the brightest moment of the firing. There is no flame beyond the deflector, only white cloud. The take is 24 seconds long, not 20.
@@ -127,7 +129,7 @@ This also explains the spots. Sodium's light rises about 1.6 times for every 100
 - **Must not** look like kerosene: opaque, creamy, sooty. There is no black smoke anywhere in this scene.
 - **Must not** be one saturated orange. The brightest parts go to white on screen, with color at their edges (section 4.8).
 - The cloud has no color of its own. It takes the color of whatever lights it, so it is warm near the fire and gray to blue-gray where only the sky reaches it.
-- **Should.** The picture is balanced for lamp light, near 3,200 K. The work lamps then read as a slightly warm white and the fire as yellow, so the two kinds of light stay apart. Surfaces lit by the fire lose most of their own color, as they do under any sodium light. The balance is the direction's choice and is tuned at the first review.
+- **Should.** The picture is balanced for lamp light, near 3,200 K. The work lamps then read as a slightly warm white and the fire as yellow, so the two kinds of light stay apart. Surfaces lit by the fire lose most of their own color, as they do under any sodium light. The balance is the direction's choice and is tuned at the first review. The build's first value is 3,400 K, which keeps a little more yellow in the fire.
 
 ### 4.4 Motion
 
@@ -187,11 +189,20 @@ The technical design already gives two exposures (03, section 8). The direction 
 |---|---|
 | Toward brighter | Within 0.5 stop of settled in 1 second or less, with no overshoot and no ringing |
 | Toward darker | 3 stops in the first 1.5 seconds, then about 1 stop every 4 seconds |
-| In the close view at steady burn | Both ends hold in one frame. The gas between the spots stays under 95% and keeps its color, each of the first three spots is visibly brighter than the gap after it, and steel facing the fire within 5 m is at 20% or more. That puts middle gray about four stops under the jet, so the tone curve needs about six stops of room above middle gray |
+| In the close view at steady burn | Both ends hold in one frame. The gas between the spots stays under 95% and keeps its color, each of the first three spots is visibly brighter than the gap after it, and steel facing the fire within 5 m is at 20% or more. The eye's local part, described under this table, is how the build reaches it |
 | At the observation point | The eye stays close to its night setting. The core of the lantern clips over less than 1% of the frame, the cloud glows around it, and the stars stay |
 | After shutdown in the close view | The leftover flame holds the stand for a few seconds. The lamp-lit stand returns in about 20 seconds and the stars with it. A real eye takes far longer, and we compress it on purpose |
 
 The technical design says eye exposure adapts "over about a second". The direction keeps that toward brighter and asks for the slower return toward darker, because the slow return of the dark is half of this scene. It is one parameter, and it is listed in section 11.
+
+**How the eye meters, and how it adapts within a view.** The build proposed this and the direction agrees. These are first settings, to be judged at the first review.
+
+- The eye takes its bearing from the whole view. It averages the square roots of brightness, so a fire that fills the view closes it down, and the same fire as a speck a kilometer away leaves it open for the stars.
+- It follows 65% of a change, counted in stops, and the rest is seen. A hundred times more light is met by 4.3 stops and not by 6.6, so a night is drawn darker than a floodlit stand.
+- Each part of the view also adapts a little to the light near it, as each part of an eye does. An area brighter than middle gray is brought half of its distance toward gray, and a darker one an eighth. The light near it is the same wide blur that draws the glare. This is how the gas between the spots and the steel beside the fire hold in one frame.
+- **Must.** The local part never draws the brighter of two neighboring areas as the darker, and it leaves no ring, dark or bright, around the fire or a lamp (art direction, check ART-22).
+- **Must.** Camera exposure has no local part. The three stills are a camera's pictures and are judged beside photographs, so the eye's frames will not match them, and they are not meant to.
+- **Should.** At the first review one frame of the take at A is shown twice, with the local part and without it, so that its strength is chosen by eye.
 
 The firing has two swells of light that the eye must ride and not fight. At the start the first third of a second is overexposed and then settles. At shutdown the flare builds over about a second to eight times the steady light, three stops, and the eye follows it up and then down into the dark. Each is one rise and one fall, not a flicker.
 
@@ -408,7 +419,7 @@ These are checked before Puyang looks. Ids starting ART and AUD will be defined 
 | ART-16 | Both ends hold: one frame of the take at A in steady burn, in eye exposure | Gas between the spots under 95%. Each of the first three spots at least 4 points brighter than the gap after it. Steel facing the fire within 5 m at 20% or more | Recorded frames |
 | ART-17 | Start and shutdown follow the simulation: light on the card at A through the whole firing | Highest light after cutoff 8.1 times steady, within 20%, at 2.3 s ± 0.2 s after the cutoff command. At the last flow, 3.2 s after cutoff, the leftover flame gives 9,700 cd, and 3 s later 1,300 cd, each within 30% | Software drawing |
 | ART-18 | Stars survive at the observation point: stars brighter than magnitude 4 that show more than 2° from the fire, before ignition and at steady burn | At least four in five remain | Recorded frames |
-| ART-19 | Fast flicker is averaged and not sampled: with a test flicker of 25% forced onto the plume's light at 100 and at 230 Hz, far more than the stutter gives, the linear brightness of a fire-lit card in each frame at 30 and 60 frames a second | Within 1% of steady brightness of the true mean of the forced light over that frame's time. The true mean itself still moves from frame to frame, by up to 3.6% at 30 frames a second and 7.2% at 60 for the 100 Hz test, so the check compares with it and not with a flat line | Recorded frames |
+| ART-19 | Fast flicker is averaged and not sampled: with a test flicker of 25% forced onto the plume's light at 100 and at 230 Hz, far more than the stutter gives, the linear brightness of a fire-lit card in each frame at 30 and 60 frames a second | Within 1% of steady brightness of the true mean of the forced light over that frame's time. The true mean itself still moves from frame to frame, by up to 3.6% at 30 frames a second and 7.2% at 60 for the 100 Hz test, so the check compares with it and not with a flat line. The check does not need the take: each pattern repeats within six frames, so twelve frames of a small fire-lit card are enough for each of the four cases | Recorded frames |
 | AUD-01 | Arrival: first engine sound at each position after first flame, and the start of the roar's fall after the cutoff command | 0.18, 0.44 and 2.94 s at 15 °C, within one audio block (CON-15) | Offline render |
 | AUD-02 | Level in pascals, before the ear stage, at steady burn | 134.8 dB at A, 116.5 at B outside, 106.7 at C and 68.0 inside the bunker, each within 2 dB | Offline render |
 | AUD-03 | Spectrum in third-octave bands from 31.5 Hz to 8 kHz at A, B and C | Each band within 3 dB of the worked page's table | Offline render |
@@ -459,8 +470,8 @@ Never give way on: the plume lighting the stand, ground and cloud. The bright sp
 | Point | Owner |
 |---|---|
 | The flame's brightness, known to a factor of 3, and the shutdown flare, which rests on one assumption. One measured light level of a real alcohol engine at night would settle both | Simulation thread. Direction will pass on any measurement it finds |
-| White balance of the world picture, proposed here as lamp light near 3,200 K | Direction, at the first review with Puyang |
-| How the eye meters, so that it holds both ends in the close view and stays near its night setting at the observation point | Build thread proposes, direction agrees |
+| White balance of the world picture, proposed here as lamp light near 3,200 K. The build's first value is 3,400 K | Direction, at the first review with Puyang |
+| How the eye meters. Agreed as first settings in section 4.8: the share of a change it follows, 65%, and the strength of its local part, a half above middle gray and an eighth below | Direction, at the first review with Puyang |
 | Eye exposure returning to the dark more slowly than the "about a second" in technical design 03, section 8 | Direction asks, technical design agrees or objects |
 | Where star data comes from, and whether the far view shows the Milky Way | Technical design |
 | A clean recording of crackle: every launch recording we measured overloads, and the two engine tests do not crackle in their web copies. Also any recording of an alcohol engine. Puyang's first listen to H1, H2 and H3 is the check that they hold no speech or music | Direction keeps looking. Puyang listens at the first review |
