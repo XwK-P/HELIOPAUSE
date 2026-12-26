@@ -3,9 +3,9 @@ costs, the designs that don't close, what a test teaches, and the hours of work.
 
 This is evidence for the design, not game code. Combustion, contour, heat flux, chug and separation are the functions
 of docs/simulation/checks/check_02_propulsion.py, read from that file, so the two can't disagree. The prices marked
-[S] were agreed with the simulation team on 26 December 2026 and belong to simulation documents 02, 03 and 15.
+[S] were agreed with the simulation team on 26 December 2026; they stand in simulation document 02, PRP-M2 to PRP-M11.
 
-Run: python check_engine_and_tank.py     needs numpy and scipy. About 20 seconds.
+Run: python check_engine_and_tank.py     needs numpy and scipy. About 40 seconds.
 """
 import os
 import sys
@@ -20,12 +20,20 @@ exec(compile(open(SIM, encoding='utf-8').read().split('\ndef main():')[0], SIM, 
 g0, PA, pi, RU = P.g0, P.PA, np.pi, 8314.46
 
 TAB = P.Table('LOX/ethanol 75%')
-FUEL, OXID = P.Table.PAIRS[TAB.name][:2]
+FUEL, OXID = P.Table.PAIRS[TAB.name][:2]; BEST = 1.52               # its best mixture ratio, from the table of PRP-M1
 OX = dict(rho=1141., pv=101.3e3, S=(28000., 35000.), eta=.72)
 AL = dict(rho=856., pv=5.6e3, S=(11000., 25000.), eta=.70, cp=3200., mu=9e-4, k=.25)
-BOIL = np.log([1.013, 10., 16., 20., 26., 30.]), [352.9, 426.3, 446.2, 456.4, 469.2, 476.5]     # bar, K (PRP-M17)
+BOIL = np.log([float(r.split(',')[1]) for r in open(os.path.join(HERE, '..', '..', '..', '..', 'oracles', 'stand', 'liquids', 'ethanol75.csv')).read().split('viscosity_Pa_s\n')[1].split('\n\n')[0].split()]), 1/np.linspace(260, 480, 23)
+
+
+def boiling(p):
+    """Boiling point of the alcohol at p Pa: ln p against 1/T between the points of the game's file, and straight on past its end at 32 bar."""
+    x, y = BOIL; u = np.log(p)
+    return 1/(np.interp(u, x, y) if u < x[-1] else y[-1]+(u-x[-1])*(y[-1]-y[-2])/(x[-1]-x[-2]))
+
+
 # conductivity W/mK, density kg/m3, limit K (PRP-M6), yield MPa against K [S; the last point, where nothing is left, is ours]
-WALL = {'nickel': (60., 8900., 1100., [300, 600, 700, 800, 900, 1000, 1300], [148, 131, 112, 92, 62, 40, 0]),
+WALL = {'nickel': (60., 8900., 1100., [300, 500, 600, 700, 800, 900, 1000, 1300], [148, 148, 131, 112, 92, 62, 40, 0]),
         'copper-chromium': (330., 8900., 800., [300, 500, 600, 700, 800, 1000], [250, 200, 170, 130, 80, 0]),
         'steel-304l': (25., 7900., 1100., [300, 500, 600, 700, 800, 900, 1000, 1200, 1400], [205, 162, 148, 138, 129, 116, 103, 62, 0])}
 BUILD = {'sturdy': (1.6, 1.8, 1.20, .8), 'conventional': (1.0, 1.5, 1.15, 1.0), 'light': (.53, 1.35, 1.10, 1.4)}  # [S]
@@ -43,11 +51,12 @@ def shell(Dt, eps, CR, Ls, bell):
     return x, ds, rm
 
 
-def engine(solve=True, **kw):
+def engine(heat=1., **kw):
+    """One design. `heat` multiplies the gas side's heat transfer, for the bands of the first day."""
     d = {**FIRST, **kw}; o = types.SimpleNamespace(d=d, why=[])
     pc, eps, mr, Dt, phi, CR, Ls = (d[k] for k in ('chamber_pressure', 'area_ratio', 'mixture_ratio', 'throat_diameter', 'injector_drop', 'contraction_ratio', 'characteristic_length'))
     kd, dcs, dm, dfilm = DAMP[d['damping']]; film = d['film_cooling']+dfilm; ktech, burst, over, kwork = BUILD[d['build']]
-    o.eta = .975+np.clip(.01*np.log2(5e-3/d['orifice_diameter']), -.01, .01)+.01*(1-np.exp(3*(1-Ls/1.0)))+dcs     # PRP-M10, [S]
+    o.eta = min(.975+np.clip(.01*np.log2(5e-3/d['orifice_diameter']), -.01, .01)+.01*(1-np.exp(3*(1-Ls/1.0)))+dcs, .995)     # PRP-M10, PRP-M2
     Fv = 1e5
     for _ in range(40):                                         # the solver takes thrust, the player sets the throat
         ch = P.chamber(FUEL, OXID, mr, pc, eps, Fv, 'HC', o.eta, film=film, tab=TAB); Fv *= (Dt/ch['Dt'])**2
@@ -62,7 +71,7 @@ def engine(solve=True, **kw):
     o.arc = ds.sum(); area = 2*pi*rm*ds; xm = .5*(x[1:]+x[:-1]); o.Ach, o.Anoz = area[xm < 0].sum(), area[xm > 0].sum()
     # coolant passage at the throat [S]
     kw_, rw, o.Tlim, TY, FY = WALL[d['wall_material']]; tw, v = d['wall_thickness'], d['coolant_speed']
-    h = o.fu/(AL['rho']*v*pi*(Dt+2*tw)); o.gap = h; Re = 2*AL['rho']*v*h/AL['mu']; o.leff = ((Dt/(2*rm))**2*ds).sum(); o.pj = .5*AL['rho']*v*v*(3+.23*Re**-.2*o.leff/(2*h))
+    h = o.fu/(AL['rho']*v*pi*(Dt+2*tw)); o.gap = h; Re = 2*AL['rho']*v*h/AL['mu']; o.leff = ((Dt/(2*rm))**2*ds).sum(); fr = .11*(100/Re+5e-6/(2*h))**.25; o.pj = .5*AL['rho']*v*v*(3+fr*o.leff/(2*h))
     if h < .5e-3: o.why.append('passage-too-narrow')
     # pumps, turbine: PRP-M5, PRP-M8, [S]
     o.pd = pc*1e5*(1+phi+.03+.21/CR**2), pc*1e5*(1+phi+.03+.21/CR**2)+o.pj; pin = d['pump_inlet_pressure']
@@ -76,16 +85,27 @@ def engine(solve=True, **kw):
     It = np.sqrt(1.3*Rt_*To/(1+2*.3))*(2+1/2.6)/g0
     o.Fmain = Fv-PA*o.At*eps; o.F = o.Fmain+o.turbine*It*g0; o.Fv = Fv+o.turbine*It*g0; o.m = o.mc+o.turbine
     o.Isl, o.Iv, o.Imain = o.F/g0/o.m, o.Fv/g0/o.m, o.Fmain/g0/o.mc
-    # wall at the throat, PRP-M6
-    q850, Q = P.heat(ch, CR, Ls, 850., eps); psi = 1+(gf-1)/2; Taw0 = Tc*(1+(4*gf/(9*gf-5))**(1/3)*(gf-1)/2)/psi
-    hg = q850/(Taw0-850.); Taw = Taw0*(1-.7*film); Dh = 2*h; Re = AL['rho']*v*Dh/AL['mu']; hc = .023*AL['k']/Dh*Re**.8*(AL['mu']*AL['cp']/AL['k'])**.4
-    o.Tout = 293+Q*(1-1.1*film)/(o.fu*AL['cp']); Tco = .5*(293+o.Tout); U = 1/(tw/kw_+1/hc); T = (hg*Taw+U*Tco)/(hg+U); q = hg*(Taw-T)
-    Tb = np.interp(np.log(o.pd[1]/1e5), *BOIL); o.Tboil = Tb
-    if Tco+q/hc > Tb+5: T = (hg*Taw+kw_/tw*(Tb+5))/(hg+kw_/tw); q = hg*(Taw-T); o.boils = True
-    else: o.boils = False
+    # wall at the throat, PRP-M6: the gas side depends on the wall's temperature, so the two are solved together
+    psi = 1+(gf-1)/2; Taw0 = Tc*(1+(4*gf/(9*gf-5))**(1/3)*(gf-1)/2)/psi; Taw = Taw0*(1-.7*film); Tb = o.Tboil = boiling(o.pd[1])
+    h850 = heat*P.heat(ch, CR, Ls, 850., eps)[0]/(Taw0-850.); hot = lambda T_: h850*((T_/Tc*psi+1)/(850./Tc*psi+1))**-.68
+    Dh = 2*h; Re = AL['rho']*v*Dh/AL['mu']; hc = .023*AL['k']/Dh*Re**.8*(AL['mu']*AL['cp']/AL['k'])**.4
+
+    def throat(t):
+        """Hot side K, flux W/m2, cold side K and whether the alcohol boils there, for a wall of t."""
+        T_ = 850.
+        for _ in range(12):
+            hg = hot(T_); U = 1/(t/kw_+1/hc); T_ = (hg*Taw+U*Tco)/(hg+U); b_ = Tco+hg*(Taw-T_)/hc > Tb+5
+            if b_: T_ = (hg*Taw+kw_/t*(Tb+5))/(hg+kw_/t)
+        q_ = hot(T_)*(Taw-T_); return T_, q_, T_-q_*t/kw_, b_
+    o.T = 850.
+    for _ in range(4):                                          # the heat into the alcohol, with this temperature all along the wall
+        o.Tout = 293+heat*P.heat(ch, CR, Ls, o.T, eps)[1]*(1-1.1*film)/(o.fu*AL['cp']); Tco = .5*(293+o.Tout); o.T, o.q, cold, o.boils = throat(tw)
     if o.Tout > Tb: o.why.append('coolant-boils-away')
-    o.T, o.q, o.burnout = T, q, 15e6*np.sqrt(v/20); Tm = T-.5*q*tw/kw_; Fy = max(np.interp(Tm, TY, FY), 1e-9)*1e6; o.Tmean = Tm
-    o.tmin = max(1e-3, 1.4*(o.pd[1]-.57*pc*1e5)*Dt/2/Fy)
+    o.burnout = 15e6*np.sqrt(v/20); yields = lambda T_: max(np.interp(T_, TY, FY), 1e-9)*1e6; o.Tmean = .5*(o.T+cold)
+    o.load = o.pd[1]-.57*pc*1e5; o.tmin = max(1e-3, 1.4*o.load*Dt/2/yields(o.Tmean)); o.holds = 2*tw*yields(o.Tmean)/Dt     # the coolant's pressure on the throat, and what this wall holds
+    p0 = pc*1e5*1.12, pc*1e5*1.46                               # the reference engine has the default discharge pressures of PRP-M5
+    o.tdef = 1e-3                                               # its wall is the thinnest that holds, with the hot side counted no hotter than the metal's limit, and at most 3 mm (PRP-M4)
+    for _ in range(40): x_ = throat(o.tdef); o.tdef = min(max(1e-3, 1.4*(p0[1]-.57*pc*1e5)*Dt/2/yields(.5*(min(x_[0], o.Tlim)+x_[2]))), 3e-3)
     # chug, PRP-M9; tone, PRP-M10
     th = Ls*ch['cs']/(Rg*Tc*.95); lag = lambda m: .6e-3*(pc*m/70)**-.5; lo, hi = .02, 2.
     for _ in range(40): md = .5*(lo+hi); lo, hi = (lo, md) if phi*md > P.chug_need(th/lag(md))[0] else (md, hi)
@@ -98,12 +118,12 @@ def engine(solve=True, **kw):
     # mass: PRP-M4 with the turbopump and the drawn walls in place of the usual ones [S]
     fit = 1168*(o.Fv/1e6)**.998*(eps/30)**.311*(pc/100)**-.337*ktech
     mtp = lambda P_, om: 1.7*(P_/om)**.6
-    p0 = pc*1e5*1.303, pc*1e5*1.626
+    pr, sr = (2e5, 0) if d['build'] == 'sturdy' else (3e5, 1)       # the reference pump
     def walls(CR_, Ls_, bell_, tw_, pj):
         _, ds_, rm_ = shell(Dt, eps, CR_, Ls_, bell_); outer = np.maximum(1.4*pj*rm_/515e6, 1e-3)
         return (2*pi*rm_*ds_*(tw_*rw+outer*7900.)).sum()
     o.mtp = ktech*mtp(o.power, o.omega) if o.omega > 0 else np.inf
-    o.mass = fit*(1+dm)+o.mtp-ktech*mtp(power(p0, 3e5), speed(2e5, 0))+walls(CR, Ls, d['bell_length'], tw, o.pd[1])-walls(3.0, 1.0, .80, 2.5e-3, p0[1])+27.34*(o.peroxide-FIRST['peroxide_time']*o.turbine)/1318.
+    o.mass = fit*(1+dm)+o.mtp-ktech*mtp(power(p0, pr+1e5), speed(pr, sr))+max(walls(CR, Ls, d['bell_length'], tw, o.pd[1])-walls(3.0, 1.0, .80, o.tdef, p0[1]), -.25*fit)+27.34*(o.peroxide-FIRST['peroxide_time']*o.turbine)/1318.
     # work, hours
     kwall = {'nickel': 1.0, 'copper-chromium': 1.4, 'steel-304l': .7}[d['wall_material']]; kdamp = {'none': 1., 'baffles': 1.25, 'cavities': 1.1, 'baffles-and-cavities': 1.35}[d['damping']]
     o.work = dict(chamber=(400+1000*o.Ach+2*o.holes)*kdamp*kwork, nozzle=(150+800*o.Anoz)*kwork, cooling=(250+900*(o.Ach+o.Anoz))*kwall*kwork,
@@ -144,29 +164,27 @@ def tank(base, **kw):
     o.need = need, need/np.sqrt(2)
     o.shell = 1.8*rho*(o.Ab*o.tb+o.Ad*o.td); foam = 1.123*o.A if d['insulation'] == 'foam' else 0.
     Dl = d['outlet_diameter']; tl = max(p*Dl/2*max(1.4/Ftu, 1.05/Fty), 1.6e-3); o.line = 1.3*1.8*pi*Dl*d['line_length']*tl*rho
-    o.mass = o.shell+foam+o.line; dp = p-PA; o.rupture = Ftu*o.tb/(dp*R)-1; o.burst = PA+Ftu*o.tb/R; o.crush = .69*E*(o.tb/R)**2.5*R/L if L > 0 else np.inf
+    o.mass = o.shell+foam+o.line; dp = p-PA; o.rupture = Ftu*o.tb/(dp*R)-1; o.top = p; o.burst = PA+Ftu*min(o.tb, np.sqrt(2)*o.td)/R; o.crush = .69*E*(o.tb/R)**2.5*R/L if L > 0 else np.inf
     sm = 2*dp*R/o.tb; sar = np.sqrt(min(sm, Fty)*sm/2); o.cycles = .25*.5*(sar/sf)**(1/bf)
-    o.boil = (10e-3 if d['insulation'] == 'none' else .8e-3)*o.A if d['contents'] == 'lox' else 0.
+    o.boil = (10e-3 if d['insulation'] == 'none' else .02*(288-90)/.025/213e3)*o.A if d['contents'] == 'lox' else 0.
     o.work = dict(shell=(200+60*o.A)*kw_, gas=120., insulation=15*o.A if foam else 0., outlet=80+40*Dl/.1, assembly=60+8*4.)
     return o
 
 
 def stand(e, ta, tb, reg=(2.4e5, 2.2e5), load=(1560., 1200.)):
     """The three Articles together on the stand at rated flow: inlet pressures, leftovers, time to the first dry tank."""
-    out = []
-    for t, q, md, p, ml in ((ta, OX, e.ox, reg[0], load[0]), (tb, AL, e.fu, reg[1], load[1])):
+    def one(t, q, md, p, ml, need):
         Al = pi/4*t.d['outlet_diameter']**2; R = t.d['diameter']/2; b = K*R; Q = md/q['rho']; h = .69*(Q*Q/g0)**.2
         left = q['rho']*(pi*R*R*h*h*(3*b-h)/(3*b*b)+Al*t.d['line_length'])
-        level = lambda m_: np.interp(m_/q['rho'], [(pi*R*R*y*y*(3*b-y)/(3*b*b)) for y in np.linspace(0, b, 40)]+[t.V-2/3*pi*R*R*b], list(np.linspace(0, b, 40))+[b+t.d['barrel_length']])
-        inlet = lambda m_: p+q['rho']*g0*(level(m_)+t.d['line_length'])-5*md*md/(2*q['rho']*Al*Al)
-        i = 0 if q is OX else 1; Y = lambda pin: (pin-q['pv'])/(e.need[i]-q['pv'])
-        out.append(dict(left=left, inlet=(inlet(ml), inlet(left)), margin=(Y(inlet(ml)), Y(inlet(left))), dry=(ml-left)/md, full=(t.capacity-left)/md,
-                        reg_least=e.need[i]-inlet(left)+p))
-    return out
+        ys = np.linspace(0, b, 200); cap = pi*R*R*ys*ys*(3*b-ys)/(3*b*b); L = t.d['barrel_length']      # volume under a depth ys in a dome
+        level = lambda m_: np.interp(m_/q['rho'], np.concatenate([cap, t.V-cap[::-1]]), np.concatenate([ys, 2*b+L-ys[::-1]]))
+        inlet = lambda m_: p+q['rho']*g0*(level(m_)+t.d['line_length'])-5*md*md/(2*q['rho']*Al*Al); Y = lambda pin: (pin-q['pv'])/(need-q['pv'])
+        return dict(left=left, inlet=(inlet(ml), inlet(left)), margin=(Y(inlet(ml)), Y(inlet(left))), at=lambda s: Y(inlet(max(ml-md*s, left))), dry=(ml-left)/md, full=(t.capacity-left)/md, reg_least=need-inlet(left)+p)
+    return one(ta, OX, e.ox, reg[0], load[0], e.need[0]), one(tb, AL, e.fu, reg[1], load[1], e.need[1])
 
 
 # ---------------------------------------------------------------- the Margin Sheet of a firing, documents 02, 03 and 05
-PLAN = dict(duration=30., reg=(2.4e5, 2.2e5), load=(1560., 1200.), igniter_delay=-.20, damage=0.)
+PLAN = dict(duration=30., reg=(2.4e5, 2.2e5), load=(1560., 1200.), igniter_delay=-.20, damage=0., fillings=6)
 STAND = dict(thrust=250e3, power=5000., nitrogen=300.)
 
 
@@ -175,28 +193,43 @@ def spike(e, late):
     return .05*e.mc*.12*(1-np.exp(-max(late, 0.)/.12))*e.RT/e.Vc/(e.d['chamber_pressure']*1e5)
 
 
+def top_speed(e, m=1.09):
+    """Shaft speed over rated when a start overshoots to m times rated pressure (PRP-M7, inlets 1 bar above the lowest)."""
+    pin = (e.d['pump_inlet_pressure']+1e5)/(e.d['chamber_pressure']*1e5); return np.sqrt(((.6+pin+.4)*m*m+m-pin)/2.)
+
+
 def sheet(e, ta, tb, **kw):
-    """Lines as (id, value, limit, unit, share of the limit used). Rated thrust only: off-design running belongs to the simulation."""
+    """Lines as (id, value, limit, unit, share of the limit used), for a run at rated thrust once it has settled. Other thrusts belong to the simulation."""
     pl = {**PLAN, **kw}; t = pl['duration']; sa, sb = stand(e, ta, tb, pl['reg'], pl['load']); burst, over = BUILD[e.d['build']][1:3]; ns = N_SENSORS+8
     gas = sum(1.1*p*(T.V-(m-f*t)/r)/(296.8*290.) for p, T, m, f, r in zip(pl['reg'], (ta, tb), pl['load'], (e.ox, e.fu), (1141., 856.)))
-    inl = [x['inlet'][0]+(x['inlet'][1]-x['inlet'][0])*min(t/x['dry'], 1.) for x in (sa, sb)]
-    Y = [(p-q['pv'])/(n-q['pv']) for p, q, n in zip(inl, (OX, AL), e.need)]; pmax = max(1.09, spike(e, pl['igniter_delay'])); mp = e.peroxide; D = pl['damage']+.2+t/2000
+    Y = [x['at'](t) for x in (sa, sb)]; pmax = max(1.09, spike(e, pl['igniter_delay'])); mp = e.peroxide; D = pl['damage']+.2+t/2000
     up = lambda n, v, l, u: (n, v, l, u, v/l); lo = lambda n, v, l, u: (n, v, l, u, l/v)
-    L = [('dry-mass', e.mass, None, 'kg', None), ('tank-mass', ta.mass+tb.mass, None, 'kg', None), ('instruments', .2*ns, None, 'kg', None)]
-    for n, x, m, f in (('oxygen-left', sa, pl['load'][0], e.ox), ('alcohol-left', sb, pl['load'][1], e.fu)): L.append((n, m-x['left']-f*t, 0., 'kg', f*t/(m-x['left'])))
+    L = [('engine.dry-mass', e.mass, None, 'kg', None), ('oxygen.dry-mass', ta.mass, None, 'kg', None), ('alcohol.dry-mass', tb.mass, None, 'kg', None), ('instruments', .2*ns, None, 'kg', None)]
+    for n, x, m, f in (('oxygen.left', sa, pl['load'][0], e.ox), ('alcohol.left', sb, pl['load'][1], e.fu)): L.append((n, m-x['left']-f*t, 0., 'kg', f*t/(m-x['left'])))
     L += [('pump-power', e.power/1e3, None, 'kW', None), up('electric-power', (150+200+5*ns)/1e3, STAND['power']/1e3, 'kW'),
           ('throat-wall', e.T, e.Tlim, 'K', (e.T-293)/(e.Tlim-293)), up('burnout', e.q/1e6, .85*e.burnout/1e6, 'MW/m2'), ('coolant-outlet', e.Tout, e.Tboil, 'K', (e.Tout-293)/(e.Tboil-293)),
-          up('nitrogen', gas, STAND['nitrogen'], 'kg'), up('turbine-gas', e.turbine*t, mp, 'kg'), ('boil-off', 60*ta.boil, None, 'kg/min', None),
-          up('chamber-pressure', pmax*e.d['chamber_pressure'], 1.2*e.d['chamber_pressure'], 'bar'), up('pump-speed', e.rpm, over*e.rpm, 'rpm'),
-          lo('oxygen-suction', Y[0], 1., ''), lo('alcohol-suction', Y[1], 1., ''), up('chug', e.chug, 1., ''), up('tone', e.S, .40, ''), lo('separation', e.sep, 1., ''),
-          up('wall-strength', 1e3*e.tmin, 1e3*e.d['wall_thickness'], 'mm'), up('wear', D, .8, '')]
+          up('nitrogen', gas, STAND['nitrogen'], 'kg'), up('turbine-gas', e.turbine*t, mp, 'kg'), ('oxygen.boil-off', 60*ta.boil, None, 'kg/min', None), ('alcohol.boil-off', 0., None, 'kg/min', None),
+          up('chamber-pressure', pmax*e.d['chamber_pressure'], 1.2*e.d['chamber_pressure'], 'bar'), up('pump-speed', top_speed(e)*e.rpm, over*e.rpm, 'rpm'),
+          lo('oxygen-suction', Y[0], 1., ''), lo('fuel-suction', Y[1], 1., ''), up('chug', e.chug, 1., ''), up('tone', e.S, .40, ''), lo('separation', e.sep, 1., ''),
+          up('wall-strength', e.load/1e5, e.holds/1e5, 'bar'), up('wear', D, .8, '')]
     for n, T, p in (('oxygen', ta, pl['reg'][0]), ('alcohol', tb, pl['reg'][1])):
-        L += [up(n+'-tank-relief', p/1e5, T.d['relief_pressure']/1e5, 'bar'), up(n+'-tank-skin', 1e3*T.need[0], 1e3*T.tb, 'mm'), up(n+'-tank-cycles', 1., T.cycles, '')]
+        L += [up(n+'.relief', p/1e5, T.d['relief_pressure']/1e5, 'bar'), up(n+'.skin', T.top/1e5, T.burst/1e5, 'bar'), (n+'.outside-pressure', (p-PA)/1e3, -T.crush/1e3, 'kPa', 0.), up(n+'.cycles', 1.+pl['fillings'], T.cycles, '')]
     return L+[up('thrust-on-stand', e.F/1e3, STAND['thrust']/1e3, 'kN')]
 
 
 def print_sheet(L):
     for n, v, l, u, sh in L: print(f"  {n:22s} {v:10.3f} {'' if l is None else format(l, '10.3f'):>10s} {u:7s} {'' if sh is None else format(100*sh, '4.0f')+'%'}")
+
+
+def starved(e, t, load=1200., p0=2.2e5):
+    """The alcohol tank with its gas supply shut at ignition: when the pump's margin passes 1 and when the outside air crushes the tank.
+    Nitrogen from 290 K, 30 W/(m2 K) from the liquid's surface (PRP-M17). The shell holds 1.54 times its allowable (PRE-M2)."""
+    V = t.V-load/856.; Q = e.fu/856.; T = 290.; n = p0*V/(296.8*T); A = pi/4*t.d['diameter']**2; out = {}; dt = .01; tm = 0.
+    while tm < 60 and 'crushed' not in out:
+        p = n*296.8*T/V; T += (-p*Q+30*A*(290.-T))/(n*742.)*dt; V += Q*dt; tm += dt
+        if 'below 1' not in out and stand(e, tank(OXTANK), t, reg=(2.4e5, p))[1]['at'](tm) < 1: out['below 1'] = (tm, p/1e5)
+        if p < PA-1.54*t.crush: out['crushed'] = (tm, p/1e5)
+    return out
 
 
 # ---------------------------------------------------------------- what a test teaches: PRE-M1 to PRE-M3
@@ -228,19 +261,40 @@ def nxt(J): return np.sqrt(np.diag(J)[:2]+UNIT)
 
 
 def belief():
-    P0 = np.diag(TYPE); J0 = np.diag(np.concatenate([TYPE, BIAS])); J, _ = fire(J0, 6)
-    pr = lambda n, a: print(f"  {n}: thrust {a[0]:.2f}%, specific impulse {a[1]:.2f}%")
-    print('  one standard deviation'); pr('a block with nothing like it before', nxt(J0)); pr('next unit after six units fired once each', nxt(J))
-    J7, m = fire(J, 1); pr('that unit after its first firing', own(m)); pr('the unit after it', nxt(J7))
-    for n in range(2, 5):
+    """Bands to either side of the center that hold 99 of 100 numbers: 2.576 standard deviations."""
+    P0 = np.diag(TYPE); J0 = np.diag(np.concatenate([TYPE, BIAS])); J, _ = fire(J0, 6); H9 = 2.5758
+    pr = lambda n, a, b=None: print(f"  {n}: thrust {H9*a[0]:.2f}%, specific impulse {H9*a[1]:.2f}%"+('' if b is None else f"; the next unit of the block {H9*b[0]:.2f}%, {H9*b[1]:.2f}%"))
+    pr('a block with nothing like it before', nxt(J0)); pr('next unit after six units fired once each', nxt(J))
+    J7, m = fire(J, 1); w = own(m); pr('that unit after its first firing', w, nxt(m[np.ix_([0, 1, 4, 5], [0, 1, 4, 5])]))
+    for n in range(2, 6):
         for H in ROWS: m = kalman(m, H, REP)
-        pr(f'the same unit after {n} firings', own(m))
+        a = own(m); pr(f'the same unit after {n} firings, narrower by {100*(1-a[0]/w[0]):.1f}% and {100*(1-a[1]/w[1]):.1f}%', a, nxt(m[np.ix_([0, 1, 4, 5], [0, 1, 4, 5])])); w = a
+    _, m = fire(J7, 1); pr('a second unit, before its firing', nxt(J7)); pr('a second unit, after its firing', own(m), nxt(m[np.ix_([0, 1, 4, 5], [0, 1, 4, 5])]))
     e0 = engine()
     for nm, kw in (('chamber pressure 17 bar', dict(chamber_pressure=17.)), ('chamber pressure 20 bar', dict(chamber_pressure=20.)), ('chamber pressure 25 bar', dict(chamber_pressure=25.)), ('throat 0.30 m', dict(throat_diameter=.30)),
                    ('mixture 1.40', dict(mixture_ratio=1.40)), ('area ratio 6', dict(area_ratio=6.))):
-        e = engine(**kw); dl = np.array([np.log(e.d['chamber_pressure']/16.)/.5, np.log(e.Fv/e0.Fv) if nm != 'area ratio 6' else 0., (e.d['mixture_ratio']-1.30)/1.52/.15]); r = np.exp(-dl@dl/2)
+        e = engine(**kw); dl = np.array([np.log(e.d['chamber_pressure']/16.)/.5, np.log(e.Fv/e0.Fv), (e.d['mixture_ratio']-1.30)/BEST/.15]); r = np.exp(-dl@dl/2)      # PRE-M1: what thrust and specific impulse read
         N = J.copy(); N[:2, :2] = r*r*J[:2, :2]+(1-r*r)*P0; N[:2, 2:] *= r; N[2:, :2] *= r; _, m = fire(N, 1)
-        a, b = nxt(N), own(m); print(f"  {nm}: likeness {r:.2f}; first unit {a[0]:.2f}%, {a[1]:.2f}%; after one firing {b[0]:.2f}%, {b[1]:.2f}%")
+        pr(f'{nm}, likeness {r:.2f}, first unit', nxt(N)); pr(f'{nm}, after its first firing', own(m), nxt(m[np.ix_([0, 1, 4, 5], [0, 1, 4, 5])]))
+
+
+def first_day(e, a, b):
+    """Half the width of the 99% band of each line on the first day, from the spreads of PRE-M2 and six earlier units fired once each on this stand."""
+    J, _ = fire(np.diag(np.concatenate([TYPE, BIAS])), 6); H9 = 2.5758; sF = nxt(J)[0]; sm = np.sqrt(J[0, 0]+J[1, 1]-2*J[0, 1]+UNIT.sum())
+    hi, lo = engine(heat=1.01), engine(heat=.99); per = lambda f: abs(f(hi)-f(lo))/2       # a line's change for 1% more heat
+    m = np.diag([5.**2, 0., 1.]); g = np.array([1., 1., .01*e.T/per(lambda x: x.T)])      # type, unit, and the stand's thermometer, 1% off (PRP-M18)
+    for _ in range(6): m[1], m[:, 1] = 0, 0; m[1, 1] = 9.; m = kalman(m, g, .1)
+    m1 = m.copy(); m1[1], m1[:, 1] = 0, 0; m1[1, 1] = 9.; m1 = kalman(m1, g, .1); own1 = np.sqrt(m1[0, 0]+m1[1, 1]+2*m1[0, 1]); print(f"  heat into the wall after this unit's first firing {own1:.1f}% for this unit, {np.sqrt(m1[0, 0]+9.):.1f}% for the next: throat wall within {H9*own1*per(lambda x: x.T):.0f} K")
+    sh = np.sqrt(m[0, 0]+9.); sS = np.sqrt(8.**2+3.**2); mix = 1.5; ox, al = stand(e, a, b); L = {n: (v, l, u, sh_) for n, v, l, u, sh_ in sheet(e, a, b)}
+    dY = lambda x, q, i, p, dp: np.hypot(.02*p, dp)/(e.need[i]-q['pv']); c = lambda k: engine(injector_drop=.25*k).chug
+    half = {'throat-wall': sh*per(lambda x: x.T), 'burnout': sh*per(lambda x: x.q/1e6), 'coolant-outlet': sh*per(lambda x: x.Tout), 'wall-strength': sh*per(lambda x: x.load/x.holds)*e.holds/1e5,
+            'tone': .01*sS*e.S, 'chug': 5*abs(c(1.01)-c(.99))/2, 'chamber-pressure': .01*sF*17.44, 'thrust-on-stand': .01*sF*e.F/1e3, 'separation': .01*sF*e.sep, 'wear': .01*np.hypot(30, 20)*L['wear'][0],
+            'oxygen.left': .01*np.hypot(sm, mix/2.3)*30*e.ox, 'alcohol.left': .01*np.hypot(sm, mix*1.3/2.3)*30*e.fu, 'turbine-gas': .01*np.hypot(sm, 1.)*L['turbine-gas'][0], 'pump-power': .01*np.hypot(1.7*sm, 1.)*e.power/1e3,
+            'oxygen-suction': dY(ox, OX, 0, 2.4e5, 9e3*.7), 'fuel-suction': dY(al, AL, 1, 2.2e5, 5*330.), 'oxygen.relief': .02*2.4, 'alcohol.relief': .02*2.2, 'engine.dry-mass': .005*e.mass, 'nitrogen': .02*L['nitrogen'][0], 'pump-speed': .005*sF*L['pump-speed'][0], 'oxygen.outside-pressure': .02*240., 'alcohol.outside-pressure': .02*220.}
+    print(f"  heat into the wall {sh:.1f}% for the next unit, 1% of it moves the throat wall by {per(lambda x: x.T):.1f} K")
+    for n, h in half.items():
+        v, l, u, sh_ = L[n]; h = H9*h; edge = '' if sh_ is None else f", used {100*sh_:.0f}%, at the bad edge "+f"{100*(l/(v-h) if n in ('separation', 'oxygen-suction', 'fuel-suction') else sh_*(1+h/v) if n not in ('throat-wall', 'coolant-outlet', 'oxygen.left', 'alcohol.left', 'oxygen.outside-pressure', 'alcohol.outside-pressure') else 0 if 'outside' in n else (v+h-293)/(l-293) if 'left' not in n else sh_*(1+h/(30*(e.ox if n[0] == 'o' else e.fu)))):.0f}%"
+        print(f"  {n}: {v:.3f} ± {h:.3f} {u}{edge}")
 
 
 # ---------------------------------------------------------------- work
@@ -265,7 +319,7 @@ EDITS = (('chamber_pressure', (13., 20., 25., 30.)), ('throat_diameter', (.12, .
 # Drafts that a second program has to reproduce. A wall of None is the automatic one.
 DRAFTS = (('A', 'supplied', {}), ('B', '20 bar', dict(chamber_pressure=20., wall_thickness=None)), ('C', 'smaller', dict(throat_diameter=.12)),
           ('D', 'larger, for height', dict(throat_diameter=.30, area_ratio=6., wall_thickness=None)), ('E', 'copper alloy', dict(chamber_pressure=30., wall_material='copper-chromium', coolant_speed=24., wall_thickness=None)),
-          ('F', 'steel-304l', dict(wall_material='steel-304l', wall_thickness=None)), ('G', 'fine holes, baffles', dict(orifice_diameter=2.5e-3, damping='baffles')),
+          ('F', 'steel-304l', dict(chamber_pressure=18., wall_material='steel-304l', wall_thickness=None)), ('G', 'fine holes, baffles', dict(orifice_diameter=2.5e-3, damping='baffles')),
           ('H', 'light, with inducers', dict(build='light', inducers=True)), ('I', 'short chamber, fuel-rich', dict(build='conventional', mixture_ratio=1.10, contraction_ratio=2., characteristic_length=.8)),
           ('J', 'long bell, no film', dict(bell_length=1., film_cooling=0., injector_drop=.35, damping='cavities')))
 
@@ -287,7 +341,7 @@ NAMES = dict(chamber_pressure=('Chamber pressure', 'bar', 1), throat_diameter=('
 
 def print_edits():
     print('| Change | Thrust, kN | Specific impulse, sea and vacuum, s | Dry mass, kg | Peroxide, kg/s | Throat wall, K | Wall needed, mm | Flux over burnout | Chugs below | Tone index | Pump speed, rpm | Work, h |'); print('|'+'---|'*12)
-    def row(n, e): print(f"| {n} | {e.F/1e3:.1f} | {e.Isl:.1f}, {e.Iv:.1f} | {e.mass:.0f} | {e.turbine:.2f} | {e.T:.0f} | {e.tmin:.2f} | {e.q/e.burnout:.2f} | {e.chug:.2f} | {e.S:.2f} | {e.rpm:,.0f} | {sum(e.work.values()):,.0f} |".replace(f"{e.tmin:.2f} |", f"{1e3*e.tmin:.2f} |", 1))
+    def row(n, e): print(f"| {n} | {e.F/1e3:.1f} | {e.Isl:.1f}, {e.Iv:.1f} | {e.mass:.1f} | {e.turbine:.3f} | {e.T:.0f} | {1e3*e.tmin:.2f} | {e.q/e.burnout:.2f} | {e.chug:.2f} | {e.S:.3f} | {e.rpm:,.0f} | {sum(e.work.values()):,.0f} |")
     row('**Supplied**', engine())
     for k, vals in EDITS:
         n, u, f = NAMES[k]
@@ -301,11 +355,84 @@ def print_drafts():
     row('Thrust at sea level, kN', lambda e: f"{e.F/1e3:.1f}"); row('Thrust in vacuum, kN', lambda e: f"{e.Fv/1e3:.1f}"); row('Specific impulse at sea level, s', lambda e: f"{e.Isl:.1f}")
     row('Specific impulse in vacuum, s', lambda e: f"{e.Iv:.1f}"); row('Oxygen, kg/s', lambda e: f"{e.ox:.2f}"); row('Alcohol, kg/s', lambda e: f"{e.fu:.2f}"); row('Peroxide, kg/s', lambda e: f"{e.turbine:.3f}")
     row('Dry mass, kg', lambda e: f"{e.mass:.1f}"); row('Length, m', lambda e: f"{e.length:.3f}"); row('Exit diameter, m', lambda e: f"{e.De:.3f}"); row('Chamber diameter, m', lambda e: f"{e.Dc:.3f}")
-    row('Coolant passage, mm', lambda e: f"{1e3*e.gap:.2f}"); row('Wall, mm', lambda e: f"{1e3*e.d['wall_thickness']:.1f}"); row('Wall needed, mm', lambda e: f"{1e3*e.tmin:.2f}"); row('Throat wall, K', lambda e: f"{e.T:.0f}")
+    row('Coolant passage, mm', lambda e: f"{1e3*e.gap:.2f}"); row('Wall, mm', lambda e: f"{1e3*e.d['wall_thickness']:.1f}"); row('Wall needed, mm', lambda e: f"{1e3*e.tmin:.2f}"); row('Coolant pushes on the wall with, bar', lambda e: f"{e.load/1e5:.1f}"); row('This wall holds, bar', lambda e: f"{e.holds/1e5:.1f}"); row('Throat wall, K', lambda e: f"{e.T:.0f}")
     row('Heat flux, MW/m²', lambda e: f"{e.q/1e6:.2f}"); row('Flux over burnout', lambda e: f"{e.q/e.burnout:.2f}"); row('Coolant out, K', lambda e: f"{e.Tout:.0f}")
-    row('Oxygen pump outlet, bar', lambda e: f"{e.pd[0]/1e5:.1f}"); row('Alcohol pump outlet, bar', lambda e: f"{e.pd[1]/1e5:.1f}"); row('Pump power, kW', lambda e: f"{e.power/1e3:.0f}"); row('Pump speed, rpm', lambda e: f"{e.rpm:.0f}")
-    row('Oxygen inlet needs, bar', lambda e: f"{e.need[0]/1e5:.2f}"); row('Alcohol inlet needs, bar', lambda e: f"{e.need[1]/1e5:.2f}"); row('Chugs below, share of thrust', lambda e: f"{e.chug:.2f}")
-    row('First tone, Hz', lambda e: f"{e.f1:.0f}"); row('Tone index', lambda e: f"{e.S:.2f}"); row('Separation margin', lambda e: f"{e.sep:.2f}"); row('Injector holes', lambda e: f"{e.holes:.0f}"); row('Work to build, h', lambda e: f"{sum(e.work.values()):.0f}")
+    row('Oxygen pump outlet, bar', lambda e: f"{e.pd[0]/1e5:.1f}"); row('Alcohol pump outlet, bar', lambda e: f"{e.pd[1]/1e5:.1f}"); row('Pump power, kW', lambda e: f"{e.power/1e3:.1f}"); row('Pump speed, rpm', lambda e: f"{e.rpm:.0f}")
+    row('Oxygen inlet needs, bar', lambda e: f"{e.need[0]/1e5:.2f}"); row('Alcohol inlet needs, bar', lambda e: f"{e.need[1]/1e5:.2f}"); row('Chugs below, share of rated pressure', lambda e: f"{e.chug:.2f}")
+    row('First tone, Hz', lambda e: f"{e.f1:.0f}"); row('Tone index', lambda e: f"{e.S:.3f}"); row('Separation margin', lambda e: f"{e.sep:.2f}"); row('Injector holes', lambda e: f"{e.holes:.0f}"); row('Work to build, h', lambda e: f"{sum(e.work.values()):.0f}")
+    own = ('throat-wall', 'burnout', 'coolant-outlet', 'chug', 'tone', 'separation', 'wall-strength')
+    for i, n, _, e in D: print(f"  {i}: past its limit on {', '.join(f'{k} {100*sh:.0f}%' for k, _, _, _, sh in sheet(e, tank(OXTANK), tank(ALTANK)) if k in own and sh > 1) or 'no line of its own'}")
+
+
+# ---------------------------------------------------------------- every price is real (rule 2 of BEN 1.2, check BEN-03)
+STEPS = dict(chamber_pressure=.1, throat_diameter=1e-4, area_ratio=.01, mixture_ratio=.01, contraction_ratio=.01, characteristic_length=.01, bell_length=.01, film_cooling=.01, wall_thickness=1e-4,
+             coolant_speed=.5, orifice_diameter=1e-4, injector_drop=.01, pump_inlet_pressure=1e3, peroxide_time=1.)
+T_STEPS = dict(diameter=.01, barrel_length=.01, relief_pressure=1e4, outlet_diameter=1e-3, line_length=.1)
+move = lambda v, step, up: (np.ceil(round(1.1*v/step, 6)) if up else np.floor(round(.9*v/step, 6)))*step        # a tenth, and on to the next whole step
+
+
+def prices():
+    """One move at a time on the supplied article: how many of the figures and lines get worse by 0.1% or more, and which most."""
+    e0, a0, b0 = engine(), tank(OXTANK), tank(ALTANK); free = []
+    def bad(e, a, b):
+        load = min(1560., a.capacity), min(1200., b.capacity); st_ = stand(e, a, b, load=load)
+        d = dict(thrust=1/e.F, thrust_vacuum=1/e.Fv, impulse=1/e.Isl, impulse_vacuum=1/e.Iv, mass=e.mass+a.mass+b.mass, peroxide=e.peroxide, oxygen_inlet=e.need[0], fuel_inlet=e.need[1], oxygen_lasts=1/st_[0]['full'], alcohol_lasts=1/st_[1]['full'],
+                 hours=sum(sum(x.work.values()) for x in (e, a, b))+sum(h for _, h, _ in firing(e, (a, b), load, N_SENSORS+8)))
+        return {**d, **{n: sh for n, _, _, _, sh in sheet(e, a, b, load=load) if sh}}
+    B = bad(e0, a0, b0)
+    def show_(n, e, a, b):
+        w = sorted(((v/B[k]-1, k) for k, v in bad(e, a, b).items() if v > 1.001*B[k]), reverse=True)
+        print(f"  {n}: "+(', '.join(f"{k} +{100*x:.1f}%" for x, k in w[:3]) or 'FREE')); free.extend([] if w else [n])
+    for k, st_ in STEPS.items():
+        for up in (True, False): v = move(FIRST[k], st_, up); show_(f"{k} {v:g}", engine(**{k: v}), a0, b0)
+    for k, vals in EDITS[-4:]:
+        for v in vals: show_(f"{k} {v}", engine(**{k: v}), a0, b0)
+    for nm, base in (('oxygen', OXTANK), ('alcohol', ALTANK)):
+        pair = lambda t: (t, b0) if nm == 'oxygen' else (a0, t)
+        for k, st_ in T_STEPS.items():
+            for up in (True, False): v = move(base[k], st_, up); show_(f"{nm} {k} {v:g}", e0, *pair(tank(base, **{k: v})))
+        for k in ('barrel_skin', 'dome_skin'): show_(f"{nm} {k} 1.8e-3", e0, *pair(tank(base, **{k: 1.8e-3})))
+        show_(f"{nm} 304L", e0, *pair(tank(base, material='304L')))
+    show_('oxygen foam', e0, tank(OXTANK, insulation='foam'), b0); print('  free moves:', free or 'none')
+
+
+# ---------------------------------------------------------------- results the player types: BEN 3.6, 3.7, 4.6 and 5.2
+def solve(thrust=None, exit_diameter=None, chamber_length=None, **kw):
+    """Throat, area ratio and characteristic length for held results, round after round from the defaults, each kept inside its range and rounded once at the end."""
+    d = {**FIRST, **kw}; n = 0
+    while n < 20:
+        n += 1; old = d['throat_diameter'], d['area_ratio'], d['characteristic_length']
+        if thrust:
+            for _ in range(6): d['throat_diameter'] *= np.sqrt(thrust/engine(**d).F)
+        if exit_diameter: d['area_ratio'] = (exit_diameter/d['throat_diameter'])**2
+        if chamber_length:
+            q = np.sqrt(d['contraction_ratio']); Lc = np.sqrt(3)*d['throat_diameter']/2*(q-1); d['characteristic_length'] = (chamber_length-Lc)*q*q+Lc*(q*q+q+1)/3
+        for k, lo, hi in (('throat_diameter', .005, 1.5), ('area_ratio', 1.5, 400.), ('characteristic_length', .5, 2.)): d[k] = float(np.clip(d[k], lo, hi))
+        if all(abs(a-b) < .01*s_ for a, b, s_ in zip(old, (d['throat_diameter'], d['area_ratio'], d['characteristic_length']), (1e-4, .01, .01))): break
+    out = {k: float(np.round(d[k]/STEPS[k])*STEPS[k]) for k in ('throat_diameter', 'area_ratio', 'characteristic_length')}; return n, {k: round(v, 5) for k, v in out.items()}, engine(**{**d, **out})
+
+
+def typed():
+    for held in (dict(thrust=120e3), dict(exit_diameter=.6), dict(chamber_length=.5), dict(thrust=120e3, exit_diameter=.6, chamber_length=.5), dict(thrust=230e3, exit_diameter=1.1, chamber_length=.7), dict(thrust=230e3, exit_diameter=1.1, chamber_length=.8)):
+        n, v, e = solve(**held); print(f"  {held}: {n} rounds, {v}, {e.F/1e3:.1f} kN, exit {e.De:.3f} m, chamber {e.lch:.3f} m {' '.join(e.why)}")
+    print('  holding 120 kN from 16 to 20 bar, throat in mm: '+', '.join(f"{pc:.0f} bar {1e3*solve(thrust=120e3, chamber_pressure=pc)[1]['throat_diameter']:.1f}" for pc in (16., 18., 20.)))
+    good, bad = .24, .08
+    while bad-good < -1.5e-4 or good-bad > 1.5e-4: mid = np.round(.5*(good+bad)*1e4)/1e4; good, bad = (mid, bad) if not engine(throat_diameter=mid, orifice_diameter=8e-3).why else (good, mid)
+    print(f"  holes of 8 mm: the nearest throat that works is {1e3*good:.1f} mm")
+    L = lambda base, f, goal, i: f"{np.round((goal-f(tank(base, barrel_length=1.)))/(f(tank(base, barrel_length=2.))-f(tank(base, barrel_length=1.)))*100+100)/100:.2f} m"
+    e = engine(); last = lambda i: (lambda t: stand(e, t if i == 0 else tank(OXTANK), t if i else tank(ALTANK))[i]['full'])
+    print('  oxygen tank for 2,000 kg:', L(OXTANK, lambda t: t.capacity, 2000., 0), '; oxygen for 90 s:', L(OXTANK, last(0), 90., 0), '; alcohol for 90 s:', L(ALTANK, last(1), 90., 1))
+
+
+T_EDITS = (('Barrel 1.62 m', dict(barrel_length=1.62)), ('Diameter 1.50 m, barrel 0.18 m', dict(diameter=1.5, barrel_length=.18)), ('Relief at 5 bar', dict(relief_pressure=5e5)), ('Relief at 12 bar', dict(relief_pressure=12e5)),
+           ('Barrel skin 3.0 mm', dict(barrel_skin=3e-3)), ('`steel-304l`', dict(material='304L')), ('`foam`', dict(insulation='foam')), ('Outlet 70 mm', dict(outlet_diameter=.07)), ('Outlet 150 mm', dict(outlet_diameter=.15)))
+
+
+def print_tanks():
+    print('| Change | Holds, kg | Barrel and dome skin, mm | Dry mass, kg | Bursts at, bar | Crushed at, kPa below outside | Rated cycles | Boil-off, g/s | Work, h |'); print('|'+'---|'*9)
+    two = lambda x: f"{float(f'{x:.2g}'):,.0f}"
+    for n, kw in (('**Supplied**', {}),)+T_EDITS:
+        t = tank(OXTANK, **kw); print(f"| {n} | {t.capacity:,.0f} | {1e3*t.tb:.1f}, {1e3*t.td:.1f} | {t.mass:.1f} | {t.burst/1e5:.1f} | {t.crush/1e3:.1f} | {two(t.cycles)} | {1e3*t.boil:.1f} | {sum(t.work.values()):,.0f} |")
 
 
 def main():
@@ -314,7 +441,7 @@ def main():
     print('one change at a time'); print_edits()
     print('drafts to reproduce'); print_drafts()
     print('designs that do not close')
-    for kw in (dict(throat_diameter=.05), dict(throat_diameter=.03), dict(coolant_speed=60.), dict(throat_diameter=.6, contraction_ratio=5., characteristic_length=.6), dict(throat_diameter=.08, orifice_diameter=8e-3), dict(mixture_ratio=2., area_ratio=40., chamber_pressure=60.)): show(str(kw), engine(**kw))
+    for kw in (dict(throat_diameter=.05), dict(throat_diameter=.03), dict(coolant_speed=60.), dict(throat_diameter=.6, contraction_ratio=5., characteristic_length=.6), dict(throat_diameter=.08, orifice_diameter=8e-3), dict(throat_diameter=1.5)): show(str(kw), engine(**kw))
     print('the thinnest wall that holds, by chamber pressure')
     for w in WALL:
         for pc in (16., 18., 20., 21., 22., 25., 30., 40.):
@@ -324,19 +451,32 @@ def main():
     for v in (10., 12., 15., 18., 20.):
         t = auto_wall(chamber_pressure=20., coolant_speed=v); e_ = engine(chamber_pressure=20., coolant_speed=v, wall_thickness=t) if t else None
         print(f"  {v:.0f} m/s: "+(f"{1e3*t:.1f} mm, {e_.T:.0f} K, flux {e_.q/e_.burnout:.2f} of burnout, peroxide {e_.turbine:.2f} kg/s" if t else 'no thickness holds'))
-    print('tanks')
+    print('results that the player types'); typed()
+    print('tanks'); print_tanks()
     a, b = tank(OXTANK), tank(ALTANK)
-    def st(n, o): print(f"  {n:26s} V {o.V:5.3f} m3, holds {o.capacity:5.0f} kg, {o.A:5.2f} m2, barrel {1e3*o.tb:.1f} dome {1e3*o.td:.1f} mm by {o.governs} (needs {1e3*o.need[0]:.2f}), shell {o.shell:4.0f}, line {o.line:4.1f}, all {o.mass:4.0f} kg, rupture margin {o.rupture:.2f}, bursts at {o.burst/1e5:.1f} bar, crushed at {o.crush/1e3:.1f} kPa below outside, {o.cycles:.3g} rated cycles, boils {1e3*o.boil:.0f} g/s, work {sum(o.work.values()):.0f} h")
+    def st(n, o): print(f"  {n:26s} V {o.V:5.3f} m3, holds {o.capacity:5.0f} kg, {o.A:5.2f} m2, barrel {1e3*o.tb:.1f} dome {1e3*o.td:.1f} mm by {o.governs} (needs {1e3*o.need[0]:.2f}), shell {o.shell:4.0f}, line {o.line:4.1f}, all {o.mass:4.0f} kg, rupture margin {o.rupture:.2f}, {o.top/1e5:.2f} bar at its foot when the valve opens, bursts at {o.burst/1e5:.1f} bar, crushed at {o.crush/1e3:.1f} kPa below outside, {o.cycles:.3g} rated cycles, boils {1e3*o.boil:.1f} g/s, work {sum(o.work.values()):.0f} h")
     st('oxygen', a); st('alcohol', b)
-    for n, kw in (('longer, 1.62 m', dict(barrel_length=1.62)), ('relief 5 bar', dict(relief_pressure=5e5)), ('relief 12 bar', dict(relief_pressure=12e5)), ('wide, 1.5 m', dict(diameter=1.5, barrel_length=.182)), ('304L', dict(material='304L')), ('foam', dict(insulation='foam')), ('barrel 3.0 mm', dict(barrel_skin=3e-3)), ('outlet 0.07 m', dict(outlet_diameter=.07)), ('outlet 0.15 m', dict(outlet_diameter=.15))): st(n, tank(OXTANK, **kw))
+    for n, kw in (('longer, 1.62 m', dict(barrel_length=1.62)), ('relief 5 bar', dict(relief_pressure=5e5)), ('relief 12 bar', dict(relief_pressure=12e5)), ('wide, 1.5 m', dict(diameter=1.5, barrel_length=.18)), ('304L', dict(material='304L')), ('foam', dict(insulation='foam')), ('barrel 3.0 mm', dict(barrel_skin=3e-3)), ('outlet 0.07 m', dict(outlet_diameter=.07)), ('outlet 0.15 m', dict(outlet_diameter=.15))): st(n, tank(OXTANK, **kw))
     print('on the stand, oxygen then alcohol')
     for n, x in zip(('oxygen', 'alcohol'), stand(e, a, b)): print(f"  {n}: left over {x['left']:.0f} kg, inlet {x['inlet'][0]/1e5:.2f} to {x['inlet'][1]/1e5:.2f} bar, suction margin {x['margin'][0]:.2f} to {x['margin'][1]:.2f}, dry after {x['dry']:.1f} s, {x['full']:.1f} s if full, least tank pressure setting {x['reg_least']/1e5:.2f} bar")
     for n, x in zip(('oxygen', 'alcohol'), stand(e, tank(OXTANK, outlet_diameter=.07), tank(ALTANK, outlet_diameter=.07))): print(f"  outlet 0.07 m, {n}: inlet {x['inlet'][0]/1e5:.2f} to {x['inlet'][1]/1e5:.2f} bar, margin {x['margin'][1]:.2f}")
     print('the supplied engine, first firing: value, limit, share used'); print_sheet(sheet(e, a, b))
     n = engine(chamber_pressure=20., wall_thickness=auto_wall(chamber_pressure=20.)); show('chamber pressure 20 bar, auto', n); print_sheet(sheet(n, a, b)); x = stand(n, a, b); print(f"  dry after {x[0]['dry']:.1f} s")
-    print('igniter behind the propellant, spike over rated: '+', '.join(f"{t:.2f} s {spike(e, t):.2f}" for t in (.02, .04, .05, .06, .07, .08, .10, .30)))
-    print('trim, seconds to a dry oxygen and alcohol tank: '+', '.join(f"{tr:+.1f} {(1560-50)/(e.mc*r/(1+r)):.1f}/{(1200-38)/(e.mc/(1+r)):.1f}" for tr in (-.1, 0., .1) for r in (1.3*(1+tr),)))
+    print('igniter behind the propellant, spike over rated: '+', '.join(f"{t:.2f} s {spike(e, t):.2f}" for t in (.02, .04, .05, .06, .07, .08, .10, .12, .30)))
+    print('the ways to break it that a new design or a plan takes (BEN 5.6)')
+    for n_, kw in (('a wall of 1.2 mm', dict(wall_thickness=1.2e-3)), ('holes of 2.5 mm', dict(orifice_diameter=2.5e-3)), ('steel wall', dict(wall_material='steel-304l')), ('area ratio 12', dict(area_ratio=12.))): show(n_, engine(**kw)); x = engine(**kw); print(f"    coolant pushes with {x.load/1e5:.1f} bar on a wall that holds {x.holds/1e5:.1f}; {x.arc:.2f} m of wall")
+    t17 = tank(ALTANK, relief_pressure=17e5, barrel_skin=1.6e-3); st('alcohol, relief 17 bar, 1.6 mm', t17)
+    y = [stand(e, a, b, reg=(1.2e5, 2.2e5))[0]['at'](t) for t in range(0, 31)]; print('  oxygen tank at 1.2 bar: suction margin '+', '.join(f"{t} s {y[t]:.3f}" for t in (0, 10, 14, 15, 16, 20, 30)))
+    y = [stand(e, a, b, reg=(1.05e5, 2.2e5))[0]['at'](t) for t in range(0, 31)]; print('  oxygen tank at 1.05 bar: suction margin '+', '.join(f"{t} s {y[t]:.3f}" for t in (0, 10, 20, 30)), '; one standard deviation', round(float(np.hypot(.02*1.05e5, 9e3*.7)/(e.need[0]-OX['pv'])), 3))
+    lag70 = .6e-3*(16*.70/70)**-.5; nd, fr = P.chug_need(1.0*P.chamber(FUEL, OXID, 1.3, 16., 4., 1.1e5, 'HC', .975, film=.10, tab=TAB)['cs']/e.RT/lag70); print(f"  throttle 0.70: needs a drop of {nd:.3f}, has {.25*.70:.3f}, chugs at {fr/lag70:.0f} Hz")
+    print('  gas supply of the alcohol tank shut at ignition:', {k: (round(v[0], 1), round(float(v[1]), 2)) for k, v in starved(e, b).items()})
+    print('  75 s with the supplied load: left', round(1560-stand(e, a, b)[0]['left']-75*e.ox), 'and', round(1200-stand(e, a, b)[1]['left']-75*e.fu), 'kg')
+    print('  feed valve shut: the line holds', round(pi/4*.01*3*1141, 1), 'kg of oxygen,', round(pi/4*.01*3*1141/e.ox, 2), 's')
+    D = lambda n: .215*n; F1 = lambda n: 1-np.exp(np.log(.99)*D(n)**4); print('  worn bearing, share of units gone by firing: '+', '.join(f"{n} {100*F1(n):.0f}%" for n in (4, 8, 13, 14, 20)))
+    print('  dry with the supplied load after', [round(x['dry'], 1) for x in stand(e, a, b)], 's; with 800 kg of alcohol', round(stand(e, a, b, load=(1560., 800.))[1]['dry'], 1), 's, short by', round(800-stand(e, a, b)[1]['left']-45*e.fu), 'kg at 45 s')
     print('belief'); belief()
+    print('the sheet on the first day, with bands'); first_day(e, a, b)
+    print('every price is real'); prices()
     print('one firing, 30 s, full tanks')
     ns = N_SENSORS+8
     for ch, nm in ((False, 'same engine again'), (True, 'after a change of engine')):
@@ -344,6 +484,7 @@ def main():
     w = sum(e.work.values()); print(f"  building the supplied engine again: {w:.0f} h, {w/DAY_SHOP:.0f} days; the oxygen tank {sum(a.work.values()):.0f} h, the alcohol tank {sum(b.work.values()):.0f} h")
     TOUCH = {'orifices only': ('chamber',), 'wall only': ('cooling',), 'chamber pressure': ('chamber', 'nozzle', 'cooling', 'pumps', 'valves')}
     for n, subs in TOUCH.items(): tool = .8*sum(e.work[s_] for s_ in subs); print(f"  first unit of a new block, {n}: tooling {tool:.0f} h, all {w+tool:.0f} h, {(w+tool)/DAY_SHOP:.0f} days")
+    for n_, kw, subs in (('holes 2.5 mm', dict(orifice_diameter=2.5e-3), ('chamber',)), ('20 bar, auto wall', dict(chamber_pressure=20., wall_thickness=auto_wall(chamber_pressure=20.)), TOUCH['chamber pressure'])): x = engine(**kw); w = sum(x.work.values()); tool = .8*sum(x.work[q] for q in subs); print(f"  first unit with {n_}: build {w:.0f} h, drawings and tools {tool:.0f} h, {(w+tool)/DAY_SHOP:.1f} days")
 
 
 if __name__ == '__main__':

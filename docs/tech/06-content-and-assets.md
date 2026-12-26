@@ -242,7 +242,8 @@ The example is shortened. The file the tests use has every parameter the schema 
 | `regimes` | Where it works: `live`, `coast`, `campaign`. `live` includes Fast, because the two are one computation, and is the default |
 | `full_scale` | The end of the gauge, a number or an expression, which may also name a calculated figure, such as the pump speed. The Console rounds it up to a round number |
 | `sensors` | How many may be fitted. The number chosen is a value of the block. It touches no subsystem, so a block that differs only in its sensors keeps all its Heritage |
-| `needs_power` | `false` for an instrument that works without power, such as a mechanical gauge. `true` is the default |
+| `needs_power` | `false` for an instrument that works without power, such as a mechanical gauge. `true` is the default. Such an instrument is read where it hangs. It is on no Console, and a Procedure that names it doesn't pass its check |
+| `states`, `default` | For a switch: the names of its states, such as `["shut", "open"]`, and the one it starts in |
 | `min`, `max`, `step`, `default` | For a setting. The ends may be expressions. `step` is one click of the control. The simulation takes any value between the ends and refuses others |
 
 How well a sensor measures, and what several of them do together, belongs to the simulation documents and is not in the file.
@@ -296,11 +297,13 @@ One pair of functions, in the core crate `helio-design` ([01](01-architecture.md
 fn settle(content: &Content, draft: &Draft) -> Result<Values, Vec<Reason>>;
 /// Figures with their bands, Margin Sheet, work, and the reasons when no engine closes.
 /// `values` holds each part with its family, and `Design` a result for each part and for the whole.
-fn design(content: &Content, values: &Values, known: &Known) -> Design;
+/// `firing` is the plan and what the Site offers. Without it, the lines, figures and hours that need them are absent.
+fn design(content: &Content, values: &Values, firing: Option<&Firing>, known: &Known) -> Design;
 ```
 
 - **`settle` works in a fixed order.** First the pairs, such as thrust and throat diameter, each after those whose results it uses. The player types either one of a pair, and may hold a result, such as a thrust, through later edits. Then the walls, each after everything it carries. A pair may not depend on a sized wall. In a vehicle, walls are sized for the loads of the whole. A part that is already a block never changes. A sized number is rounded up to its `step`, a solved one to the nearest. A sized number below its range takes the low end. One above it, and a solved number outside its range, is a reason. The Bench shows the thrust that comes out, not the one typed, and every margin is judged with the rounded numbers.
 - **`known` is what the agency knows,** which the bands need. The truth is never an argument.
+- **A firing is a plan and a Site.** `settle` never sees one, so the same draft gives the same values on every stand. A block is built without one, and what a unit costs to build depends on its values alone.
 - **The core calls `design` again when the player Commits,** and works with its own answer, not with the one on the screen. It refuses a value outside its range or off its step, and a design that has no solution. A negative margin refuses nothing, because building a bad engine is the player's right.
 - **The interface never calls physics.** `helio-driver` runs the functions on a worker thread, and the result reaches the Bench as a part of `helio-view`.
 - **New runs of a firing are a separate background job** on a rehearsal copy, stopped and started again at every edit ([02](02-simulation-runtime.md), section 15).
