@@ -34,7 +34,7 @@ fn night_vision(c: vec3f) -> vec3f {
 }
 
 // Largest bend, radians. Real hot air bends light by a thousandth of a radian or less.
-const LARGEST_BEND: f32 = 0.0011;
+const LARGEST_BEND: f32 = 0.0007;
 
 // How far the hot air between the camera and what lies behind it moves the picture.
 fn shimmer(uv: vec2f) -> vec2f {
@@ -53,7 +53,7 @@ fn shimmer(uv: vec2f) -> vec2f {
     let along = smoothstep(-2.0, 2.0, p.x) * exp(-max(p.x - 6.0, 0.0) * 0.07);
     let over_trench = along * exp(-above * 0.28);
     let jet = exp(-pow((length(p.xz) - frame.nozzle_radius) * 2.2, 2.0)) * step(p.y, frame.nozzle.y);
-    let amount = heat * clamp(over_trench + jet, 0.0, 1.0);
+    let amount = heat * clamp(over_trench + 0.4 * jet, 0.0, 1.0);
     if amount < 0.01 { return vec2f(0.0); }
     let q = vec2f(p.x * 2.2 - frame.time * 1.5, p.y * 1.5 - frame.time * 5.0);
     let bend = vec2f(noise2(q, 3u) + 0.5 * noise2(q * 2.7, 4u), noise2(q + 9.0, 5u) + 0.5 * noise2(q * 2.7 + 9.0, 6u)) - 0.75;

@@ -10,13 +10,15 @@ pub struct Args {
     /// Frames drawn before a single picture, so that it settles.
     pub settle: i64,
     pub chamber: f64,
+    /// Length of a simulated test, s. 0 holds the engine at `chamber` instead.
+    pub firing: f64,
     /// Exposure held by hand. Not a number: the eye's own.
     pub exposure: f64,
 }
 
 impl Args {
     pub fn from_env() -> Args {
-        let mut a = Args { out: "out/shot.png".into(), camera: "hero".into(), size: [1280, 720], at: 0.0, from: f64::NAN, fps: 30.0, every: 0, settle: 8, chamber: 1.0, exposure: f64::NAN };
+        let mut a = Args { out: "out/shot.png".into(), camera: "hero".into(), size: [1280, 720], at: 0.0, from: f64::NAN, fps: 30.0, every: 0, settle: 8, chamber: 1.0, firing: 0.0, exposure: f64::NAN };
         let mut words = std::env::args().skip(1);
         while let Some(flag) = words.next() {
             let value = words.next().unwrap_or_else(|| panic!("{flag} needs a value"));
@@ -33,6 +35,7 @@ impl Args {
                 "--fps" => a.fps = number(),
                 "--every" => a.every = number() as i64,
                 "--settle" => a.settle = number() as i64,
+                "--firing" => a.firing = number(),
                 "--chamber" => a.chamber = number(),
                 "--exposure" => a.exposure = number(),
                 _ => panic!("unknown option {flag}"),

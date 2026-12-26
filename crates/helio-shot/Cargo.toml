@@ -10,12 +10,12 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+helio-core.workspace = true
 helio-packets.workspace = true
 helio-render.workspace = true
 helio-render-plume.workspace = true
 helio-seen.workspace = true
 helio-shape.workspace = true
-helio-time.workspace = true
 glam.workspace = true
 pollster.workspace = true
 png.workspace = true

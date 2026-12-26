@@ -351,12 +351,12 @@ name = "helio-shot"
 version = "0.1.0"
 dependencies = [
  "glam",
+ "helio-core",
  "helio-packets",
  "helio-render",
  "helio-render-plume",
  "helio-seen",
  "helio-shape",
- "helio-time",
  "png",
  "pollster",
  "wgpu",
