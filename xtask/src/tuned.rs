@@ -1,0 +1,100 @@
+//! A case can't test the number it was used to pick (docs/tech/07, section 1).
+
+use crate::register::index;
+use crate::register::rows::{self, Placed};
+use crate::{comments, files, ids};
+
+const FORMS: &str = "write \"Tuned to <case> for <model>\" or \"Tuned by judgment\"";
+
+pub fn check() -> Vec<String> {
+    problems().unwrap_or_else(|e| vec![e])
+}
+
+fn problems() -> Result<Vec<String>, String> {
+    let rows = rows::read()?;
+    let known: Vec<String> = index::read()?.into_keys().collect();
+    let mut found = Vec::new();
+    for placed in &rows {
+        let both = placed.row.evidence_for.iter().filter(|m| placed.row.tuned_for.contains(m));
+        found.extend(both.map(|m| format!("{}: evidence for {m}, and a number of {m} was tuned to it", placed.name())));
+    }
+    for top in ["crates", "packs"] {
+        for path in files::below(top).map_err(|e| format!("{top}: {e}"))? {
+            if matches!(files::extension(&path), "rs" | "wgsl" | "toml" | "py") {
+                let blocks = comments::blocks(&path, &files::read(&path)?);
+                found.extend(
+                    blocks
+                        .iter()
+                        .flat_map(|(line, block)| claims(block, &rows, &known).into_iter().map(move |p| (line, p)))
+                        .map(|(line, p)| format!("{path}:{line}: {p}")),
+                );
+            }
+        }
+    }
+    Ok(found)
+}
+
+/// What is wrong with the numbers one comment calls Tuned.
+fn claims(comment: &str, rows: &[Placed], known: &[String]) -> Vec<String> {
+    let mut found = Vec::new();
+    for (i, word) in comment.match_indices("Tuned") {
+        let (before, rest) = (comment[..i].chars().next_back(), &comment[i + word.len()..]);
+        if before.is_some_and(char::is_alphanumeric) || rest.starts_with(char::is_alphanumeric) || rest.starts_with(" by judgment") {
+            continue;
+        }
+        let Some((cases, models)) = fitted(rest) else {
+            found.push(format!("a Tuned number names no case: {FORMS}"));
+            continue;
+        };
+        for case in cases {
+            if !known.iter().any(|id| ids::means(case, id)) {
+                found.push(format!("tuned to {case}, which is not in the register"));
+            }
+            let its = rows.iter().map(|p| &p.row).filter(|r| ids::means(case, &r.id));
+            let both = its.flat_map(|r| r.evidence_for.iter().filter(|m| models.contains(&m.as_str())).map(move |m| (&r.id, m)));
+            found.extend(both.map(|(id, m)| format!("tuned to {id} for {m}, and the register lists {id} as evidence for {m}")));
+        }
+    }
+    found
+}
+
+/// Reads ` to STR-V9, STR-V10 for STR-M2 and STR-M3`.
+fn fitted(text: &str) -> Option<(Vec<&str>, Vec<&str>)> {
+    let (cases, rest) = list(text.strip_prefix(" to ")?, ids::leading)?;
+    let (models, _) = list(rest.strip_prefix(" for ")?, ids::leading_model)?;
+    Some((cases, models))
+}
+
+fn list(text: &str, one: fn(&str) -> Option<&str>) -> Option<(Vec<&str>, &str)> {
+    let mut found = vec![one(text)?];
+    let mut rest = &text[found[0].len()..];
+    while let Some((next, after)) = [", ", " and "].iter().find_map(|s| rest.strip_prefix(s)).and_then(|t| one(t).map(|n| (n, &t[n.len()..]))) {
+        found.push(next);
+        rest = after;
+    }
+    Some((found, rest))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_tuned_number_names_its_case_and_that_case_is_no_evidence() {
+        let text = "[[check]]\nid='ABC-V1a'\nquantity='q'\nat_most=1\nunit=''\nsource='s'\nvenue='component test'\nstate='target'\nevidence_for=['ABC-M1']";
+        let rows = rows::parse("r.toml", text).unwrap();
+        for (comment, wrong) in [
+            ("Tuned to ABC-V1a for ABC-M1.", 1),
+            ("Tuned to ABC-V1 for ABC-M2 and ABC-M1.", 1),
+            ("Tuned to ABC-V1a for ABC-M2.", 0),
+            ("Tuned to ABC-V7 for ABC-M2.", 1),
+            ("Tuned by judgment.", 0),
+            ("(Tuned)", 1),
+            ("Tuned to two flights.", 1),
+            ("Tuned by judgment, and this one Tuned to feel right", 1),
+            ("Untuned and Tunedness", 0),
+        ] {
+            assert_eq!(claims(comment, &rows, &["ABC-V1a".to_owned()]).len(), wrong, "{comment}");
+        }
+    }
+}

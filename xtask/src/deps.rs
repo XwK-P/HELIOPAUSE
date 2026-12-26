@@ -4,7 +4,7 @@ use std::process::Command;
 
 use serde_json::Value;
 
-use crate::table::{CAMPAIGN, CORE_LIBRARIES, FOUNDATIONS, MAY_NEED_STD, NEVER, ONLY, OUTSIDE, PHYSICS, PROGRAMS, SHELL};
+use crate::table::{CAMPAIGN, CORE_LIBRARIES, FOUNDATIONS, MAY_NEED_STD, MAY_RUN_TESTS, NEVER, ONLY, OUTSIDE, PHYSICS, PROGRAMS, SHELL, TESTS};
 
 pub struct Crate {
     pub name: String,
@@ -20,15 +20,17 @@ enum Group {
     Outside,
     Shell,
     Program,
+    Tests,
 }
 
-const GROUPS: [(Group, &[&str]); 6] = [
+const GROUPS: [(Group, &[&str]); 7] = [
     (Group::Foundation, FOUNDATIONS),
     (Group::Physics, PHYSICS),
     (Group::Campaign, CAMPAIGN),
     (Group::Outside, OUTSIDE),
     (Group::Shell, SHELL),
     (Group::Program, PROGRAMS),
+    (Group::Tests, TESTS),
 ];
 
 pub fn check() -> Vec<String> {
@@ -88,7 +90,7 @@ fn allowed(from: &str, to: &str, ours: bool) -> bool {
         return group > Group::Campaign || CORE_LIBRARIES.contains(&to);
     }
     let Some((to_group, to_order, to_base)) = place(to) else { return false };
-    if base == to_base {
+    if base == to_base || to_group == Group::Tests && MAY_RUN_TESTS.contains(&base) {
         return true;
     }
     if let Some((_, only)) = ONLY.iter().find(|(name, _)| *name == base) {
@@ -125,6 +127,7 @@ mod tests {
             ("helio-tiles", "helio-core"),
             ("helio-math", "helio-time"),
             ("helio-driver", "helio-game"),
+            ("helio-game", "conformance-register"),
         ] {
             assert_eq!(found(from, &[(to, true)]), 1, "{from} on {to}");
         }
@@ -144,6 +147,9 @@ mod tests {
             ("helio-driver", "helio-core"),
             ("helio-shot", "helio-render"),
             ("helio", "helio-core"),
+            ("xtask", "conformance-register"),
+            ("conformance-rules", "conformance-register"),
+            ("conformance-ground", "sim-orbit"),
         ] {
             assert_eq!(found(from, &[(to, true)]), 0, "{from} on {to}");
         }

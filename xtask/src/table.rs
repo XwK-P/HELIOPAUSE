@@ -35,6 +35,10 @@ pub const SHELL: &[&str] = &["helio-render", "helio-audio", "helio-ui"];
 /// Programs and tools connect the parts and hold no rules. Nothing may depend on them.
 pub const PROGRAMS: &[&str] = &["helio", "helio-game", "helio-shot", "xtask"];
 
+/// Acceptance tests may call everything. Nothing may depend on them but the tools that run them.
+pub const TESTS: &[&str] = &["conformance"];
+pub const MAY_RUN_TESTS: &[&str] = &["helio", "xtask"];
+
 /// These see the foundations and exactly the crates named here.
 pub const ONLY: &[(&str, &[&str])] = &[
     ("helio-render", &["helio-view", "helio-seen", "helio-tiles", "sim-orbit", "sim-atmosphere"]),

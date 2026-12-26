@@ -1,0 +1,201 @@
+//! `simulation.toml`: a row for every validation case whose table has the full form (conformance/register/README.md).
+
+use std::fmt::Write;
+use std::path::Path;
+
+use conformance_register::{Row, State, Venue};
+
+use super::HINT;
+use super::rows::{self, Placed};
+use crate::documents::{Documents, TableRow};
+use crate::{files, ids, numbers};
+
+pub const FILE: &str = "conformance/register/simulation.toml";
+const HEAD: &str = "\
+# A row for every validation case whose table has the full form. Written by `cargo xtask register --write` from
+# docs/simulation. Only `state` and `error` are kept from before, and may be edited.
+";
+const COLUMNS: [&str; 9] = ["id", "quantity", "expected", "tolerance", "unit", "source", "venue", "evidence for", "tuned"];
+
+#[derive(Default)]
+pub struct Generated {
+    pub rows: Vec<Row>,
+    pub unread: Vec<String>,
+}
+
+pub fn read() -> Result<Vec<Placed>, String> {
+    if Path::new(FILE).exists() { rows::parse(FILE, &files::read(FILE)?) } else { Ok(Vec::new()) }
+}
+
+pub fn generate(documents: &Documents, before: &[Placed]) -> Generated {
+    let mut made = Generated::default();
+    let full = documents.rows.iter().filter(|r| r.place.starts_with("docs/simulation/") && COLUMNS.iter().all(|c| r.cell(c).is_some()));
+    for table_row in full {
+        match row(table_row) {
+            Ok(mut row) => {
+                if let Some(old) = before.iter().find(|p| (&p.row.id, &p.row.quantity) == (&row.id, &row.quantity)) {
+                    (row.state, row.error) = (old.row.state, old.row.error);
+                }
+                made.rows.push(row);
+            }
+            Err(e) => made.unread.push(format!("{}: {}: {e}", table_row.place, table_row.ids.join(", "))),
+        }
+    }
+    made
+}
+
+fn row(from: &TableRow) -> Result<Row, String> {
+    let cell = |name: &str| from.cell(name).unwrap_or_default().replace("**", "");
+    let [id] = &from.ids[..] else { return Err("one row holds one id".into()) };
+    let models = |name: &str| -> Result<Vec<String>, String> {
+        let cell = cell(name);
+        let parts = cell.split(',').map(str::trim).filter(|p| !p.is_empty() && *p != "-");
+        parts.map(|p| ids::leading_model(p).filter(|m| *m == p).map(str::to_owned).ok_or(format!("{p} is not a model"))).collect()
+    };
+    let mut row = Row {
+        id: id.clone(),
+        quantity: cell("quantity"),
+        expected: None,
+        within: None,
+        within_percent: None,
+        within_factor: None,
+        at_least: None,
+        at_most: None,
+        unit: cell("unit"),
+        source: cell("source"),
+        venue: venue(&cell("venue"))?,
+        state: State::Target,
+        error: None,
+        note: None,
+        evidence_for: models("evidence for")?,
+        tuned_for: models("tuned")?,
+    };
+    limit(&mut row, &cell("expected"), &cell("tolerance"))?;
+    match row.problems().first() {
+        Some(p) => Err(p.clone()),
+        None => Ok(row),
+    }
+}
+
+fn limit(row: &mut Row, expected: &str, tolerance: &str) -> Result<(), String> {
+    let number = |text: &str| match numbers::leading(text.trim()) {
+        Some((n, "")) => Ok(n),
+        _ => Err(format!("\"{text}\" is not a number")),
+    };
+    let lower = expected.to_lowercase();
+    let range = if let Some(least) = lower.strip_prefix("above ") {
+        (Some(number(least)?), None)
+    } else if let Some(most) = lower.strip_prefix("below ") {
+        (None, Some(number(most)?))
+    } else if let Some((least, most)) = lower.split_once(" to ") {
+        (Some(number(least)?), Some(number(most)?))
+    } else {
+        (None, None)
+    };
+    if range != (None, None) {
+        (row.at_least, row.at_most) = range;
+        return if tolerance.is_empty() { Ok(()) } else { Err("a range needs no tolerance".into()) };
+    }
+    row.expected = Some(number(expected)?);
+    if let Some(percent) = tolerance.strip_suffix('%') {
+        row.within_percent = Some(number(percent)?);
+    } else if let Some(factor) = tolerance.to_lowercase().strip_prefix("factor ") {
+        row.within_factor = Some(number(factor)?);
+    } else {
+        row.within = Some(number(tolerance)?);
+    }
+    Ok(())
+}
+
+const VENUES: [(Venue, &str); 5] = [
+    (Venue::DesignScript, "design script"),
+    (Venue::ComponentTest, "component test"),
+    (Venue::HeadlessMission, "headless mission"),
+    (Venue::SoftwareGraphics, "software graphics"),
+    (Venue::GraphicsCard, "graphics card"),
+];
+
+fn venue(cell: &str) -> Result<Venue, String> {
+    VENUES.iter().find(|(_, name)| *name == cell.to_lowercase()).map(|(v, _)| *v).ok_or(format!("\"{cell}\" is not a venue"))
+}
+
+pub fn text(rows: &[Row]) -> String {
+    let mut out = String::from(HEAD);
+    for row in rows {
+        let quoted = |s: &str| toml::Value::from(s).to_string();
+        let _ = writeln!(out, "\n[[check]]\nid = {}\nquantity = {}", quoted(&row.id), quoted(&row.quantity));
+        let numbers = [
+            ("expected", row.expected),
+            ("within", row.within),
+            ("within_percent", row.within_percent),
+            ("within_factor", row.within_factor),
+            ("at_least", row.at_least),
+            ("at_most", row.at_most),
+        ];
+        for (key, value) in numbers.into_iter().filter_map(|(k, v)| Some((k, v?))) {
+            let _ = writeln!(out, "{key} = {}", toml::Value::from(value));
+        }
+        let venue = VENUES.iter().find(|(v, _)| *v == row.venue).map_or("", |(_, name)| name);
+        let _ = writeln!(out, "unit = {}\nsource = {}\nvenue = \"{venue}\"", quoted(&row.unit), quoted(&row.source));
+        for (key, models) in [("evidence_for", &row.evidence_for), ("tuned_for", &row.tuned_for)] {
+            if !models.is_empty() {
+                let _ = writeln!(out, "{key} = {}", toml::Value::from(models.clone()));
+            }
+        }
+        let state = format!("{:?}", row.state).to_lowercase();
+        let _ = writeln!(out, "state = \"{state}\"");
+        if let Some(error) = row.error {
+            let _ = writeln!(out, "error = {}", toml::Value::from(error));
+        }
+    }
+    out
+}
+
+/// Where the tables and the generated rows say different things.
+pub fn compare(documents: &Documents, there: &[Placed]) -> Vec<String> {
+    let wanted = generate(documents, there).rows;
+    let mut found = Vec::new();
+    for row in &wanted {
+        if !there.iter().any(|p| p.row == *row) {
+            found.push(format!("{FILE}: the row of {}, \"{}\", is missing or differs from its table. {HINT}", row.id, row.quantity));
+        }
+    }
+    let gone = there.iter().filter(|p| !wanted.iter().any(|w| (&w.id, &w.quantity) == (&p.row.id, &p.row.quantity)));
+    found.extend(gone.map(|p| format!("{}: no table has this row any more. {HINT}", p.name())));
+    found
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const TABLE: &str = "\
+| ID | Quantity | Computed | Expected | Tolerance | Unit | Source | Venue | Evidence for | Tuned |
+|---|---|---|---|---|---|---|---|---|---|
+| ABC-V1 | Speed | 3 | 4,679 | 2% | m/s | [1] | Component test | ABC-M1, ABC-M2 | |
+| ABC-V2 | Slope | | −1.5 | 6.5 × 10⁻⁵ | | [1] | Headless mission | | ABC-M1 |
+| ABC-V3 | Load | | Below 6.5 | | kN | [1] | Design script | | |
+| ABC-V4 | Slide | | 2.5 to 7.6 | | cm | [1] | Component test | | |
+| ABC-V5 | Life | | 100 | factor 3 | cycles | [1] | Component test | | |
+| ABC-V6 | Pose | | Same pose | 1 | mm | [1] | Component test | | |";
+
+    #[test]
+    fn turns_a_full_table_into_rows_that_read_back() {
+        let mut documents = Documents::default();
+        documents.add("docs/simulation/a.md", TABLE);
+        let made = generate(&documents, &[]);
+        assert_eq!(made.unread.len(), 1);
+        let back = conformance_register::rows(&text(&made.rows)).unwrap();
+        assert_eq!(back, made.rows);
+        let limits: Vec<String> = back.iter().map(|r| r.limit().unwrap().to_string()).collect();
+        assert_eq!(limits, ["4679 within 2%", "-1.5 within 0.000065", "at most 6.5", "2.5 to 7.6", "100 within a factor of 3"]);
+        assert_eq!((back[0].evidence_for.len(), back[1].tuned_for.len()), (2, 1));
+
+        let mut placed: Vec<Placed> = back.into_iter().map(|row| Placed { file: FILE.into(), row }).collect();
+        placed[0].row.state = State::Passing;
+        assert!(compare(&documents, &placed).is_empty());
+        placed[1].row.within = Some(1.0);
+        assert_eq!(compare(&documents, &placed).len(), 1);
+        assert_eq!(generate(&documents, &placed).rows[0].state, State::Passing);
+    }
+}
