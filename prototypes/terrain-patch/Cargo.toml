@@ -1,0 +1,22 @@
+# A throwaway: experiment X-04 (docs/tech/09). It stands outside the game's workspace, and nothing may build on it.
+[workspace]
+
+[package]
+name = "terrain-patch"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+license = "GPL-3.0-or-later"
+
+# The same exact versions as the game's.
+[dependencies]
+bytemuck = { version = "=1.25.2", features = ["derive"] }
+glam = { version = "=0.33.2", features = ["bytemuck"] }
+pollster = "=1.0.3"
+png = "=0.18.1"
+wgpu = { version = "=30.0.2", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal", "dx12"] }
+
+[profile.release]
+opt-level = 3
+debug = false

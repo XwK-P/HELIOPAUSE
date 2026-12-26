@@ -1,0 +1,33 @@
+//! The software driver's settings. It reads them when it is loaded, so they belong to a whole program.
+
+use std::process::{Command, ExitCode, ExitStatus};
+
+/// Instructions that every 64-bit processor for a computer has had since about 2008, and shaders built afresh each time.
+const SETTINGS: [(&str, &str); 2] = [("GALLIUM_OVERRIDE_CPU_CAPS", "sse4.1"), ("MESA_SHADER_CACHE_DISABLE", "true")];
+
+fn is_pinned() -> bool {
+    SETTINGS.iter().all(|(name, value)| std::env::var(name).is_ok_and(|v| v == *value))
+}
+
+fn again(args: impl IntoIterator<Item = String>) -> ExitStatus {
+    let this = std::env::current_exe().expect("a program knows where it is");
+    Command::new(this).args(args).envs(SETTINGS).status().expect("a program can start itself again")
+}
+
+/// Runs this program again with the settings and says how that ended, or None if it has them already.
+pub fn rerun_pinned() -> Option<ExitCode> {
+    let ended = |status: ExitStatus| if status.success() { ExitCode::SUCCESS } else { ExitCode::FAILURE };
+    (!is_pinned()).then(|| ended(again(std::env::args().skip(1))))
+}
+
+/// Runs the body of the test `name` with the settings, by starting that one test again in a program of its own.
+///
+/// # Panics
+/// If the test fails there.
+pub fn pinned(name: &str, body: impl FnOnce()) {
+    if is_pinned() {
+        body();
+    } else if !again([name, "--exact", "--nocapture"].map(str::to_owned)).success() {
+        panic!("{name} failed with the pinned driver. What it printed says why");
+    }
+}

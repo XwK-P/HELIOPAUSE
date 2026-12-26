@@ -1,0 +1,32 @@
+# Whether the pictures that checks are made of can be trusted, measured by conformance/views on its list of fixed views.
+
+[[check]]
+id       = "TST-08"
+quantity = "pixels that differ between two drawings of the view list"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 5"
+venue    = "software graphics"
+state    = "target"
+note     = "The document asks for identical pixels, so none may differ. The two drawings are two programs that run at the same time and share nothing."
+
+[[check]]
+id       = "TST-09"
+quantity = "worst window, the unchanged scene drawn again"
+at_most  = 0.01
+unit     = "FLIP"
+source   = "docs/tech/07, section 5"
+venue    = "software graphics"
+state    = "target"
+note     = "The image limit is 0.01 (docs/tech/07, section 5)."
+
+[[check]]
+id       = "TST-09"
+quantity = "worst window of the least visible hole of 4 × 4 lit pixels"
+at_least = 0.01
+unit     = "FLIP"
+source   = "docs/tech/07, section 5"
+venue    = "software graphics"
+state    = "target"
+note     = "The image limit is 0.01 (docs/tech/07, section 5). Until there is a craft, the holes are cut into the night engine and the steel around it, wherever a square of 4 × 4 pixels is at middle gray or brighter: 18% of the screen's light."

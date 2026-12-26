@@ -1,0 +1,39 @@
+# Temporary: experiment X-04 on real machines of several makers. Never merged.
+name: X-04
+on:
+  push:
+    branches: [claude/project-thread-dq0xm5]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --locked -p conformance-views
+      - run: cargo build --release --locked
+        working-directory: prototypes/terrain-patch
+      - run: mkdir out && cp target/release/conformance-views prototypes/terrain-patch/target/release/terrain-patch out/ && sha256sum out/*
+      - uses: actions/upload-artifact@v4
+        with: { name: programs, path: out }
+  draw:
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: programs, path: out }
+      - run: sudo apt-get update -q && sudo apt-get install -yq mesa-vulkan-drivers=25.2.8-0ubuntu0.24.04.5
+      - run: |
+          chmod +x out/*
+          echo "RESULT $(lscpu | grep -E 'Model name|^CPU family|^Model:|Stepping' | tr -s ' ' | tr '\n' ' ')"
+          echo "RESULT $(ldd --version | head -1); $(dpkg -l | grep -E 'libllvm20|mesa-vulkan' | awk '{print $2, $3}' | tr '\n' ' ')"
+          for view in low middle high; do
+            out/terrain-patch --view $view --size 640x360 --frames 3 --out $view.png | sed "s/^/RESULT terrain $view: /"
+          done
+          out/conformance-views draw views | sed 's/^/RESULT /'
+          sha256sum low.png middle.png high.png views/*.png | cut -c1-16,65- | sed 's/^/RESULT /'

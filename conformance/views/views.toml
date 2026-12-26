@@ -1,0 +1,77 @@
+# The fixed views that show whether a change altered the picture (docs/tech/07, section 5). They are drawn from one simulated
+# test of the engine, so they stand in the order of their times.
+#
+# A view stays as it is once it has an approved picture in goldens/. For something new to watch, add a view.
+
+# Seconds the engine is planned to run. The simulation is the real one, and a short test keeps the drawing short.
+firing = 6.0
+
+[[view]]
+name = "lamps"
+shows = "The stand under its work lamps with the vent still open, in the dark before the test, as an eye sees it"
+time = -4.0
+position = [30.0, 2.2, 51.96]
+target = [7.0, 8.0, 0.0]
+view = 26.0
+
+[[view]]
+name = "first-flame"
+shows = "The sooty orange flame that doesn't fill the nozzle yet"
+time = 0.4
+position = [-4.5, 4.2, 9.0]
+target = [0.2, 5.0, 0.0]
+view = 38.0
+exposure = 0.001
+
+[[view]]
+name = "engine"
+shows = "The engine and the nozzle close up at steady burn, lit by the jet"
+time = 4.0
+position = [-1.6, 6.2, 2.6]
+target = [0.05, 7.15, -0.1]
+view = 38.0
+exposure = 0.008
+craft = true
+
+[[view]]
+name = "jet"
+shows = "The jet at steady burn with its bright spots, the strike and the start of the cloud, as a photograph"
+time = 5.0
+position = [30.0, 2.2, 51.96]
+target = [2.0, 4.4, 0.0]
+view = 10.0
+exposure = 0.0006
+
+[[view]]
+name = "stand"
+shows = "The whole stand at steady burn from 60 m, lit by the fire, with the cloud, as an eye sees it"
+time = 5.0
+position = [30.0, 2.2, 51.96]
+target = [7.0, 8.0, 0.0]
+view = 26.0
+
+[[view]]
+name = "ground"
+shows = "Wet concrete that reflects the fire"
+time = 5.0
+position = [-9.0, 0.32, 21.0]
+target = [2.5, 4.4, 0.0]
+view = 42.0
+exposure = 0.02
+
+[[view]]
+name = "lantern"
+shows = "The fire and its cloud from the observation point 1,000 m away, with stars above"
+time = 5.0
+position = [258.8, 12.0, 965.9]
+target = [12.0, 38.0, 0.0]
+view = 10.0
+
+[[view]]
+name = "last-flame"
+shows = "Leftover alcohol that burns under the lip after the last flow, and the cloud that leaves"
+time = 9.6
+position = [30.0, 2.2, 51.96]
+target = [4.0, 6.0, 0.0]
+view = 16.0
+exposure = 0.004
