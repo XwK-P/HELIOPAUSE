@@ -311,7 +311,7 @@ def loss_bl(pc, Dt, eps):
 def eta_div(eps, bell=.8):
     f = [.60, .70, .80, .90, 1.0]
     a = [.97954, .98808, .99420, .99713, .99895]; b = [.0981, .0903, .0640, .0382, .0273]
-    k = .02104/np.sqrt(eps) if bell < .6001 else 0.
+    k = .02104/np.sqrt(eps)*min(1., max(0., (.7-bell)/.1))     # belongs to the 60% column
     return np.interp(bell, f, a)-np.interp(bell, f, b)/eps-k
 
 
@@ -370,6 +370,7 @@ def contour(Dt, eps, CR, Lstar, bell=.8, n=60):
     tn = np.radians(np.interp(np.log(eps), e_, [25, 29, 31, 33, 34, 35])); te = np.radians(np.interp(np.log(eps), e_, [14, 11, 9, 8, 7, 6]))
     L = bell*(Re-Rt)/np.tan(np.radians(15)); xN = .382*Rt*np.sin(tn); rN = Rt+.382*Rt*(1-np.cos(tn))
     c1 = rN-np.tan(tn)*xN; c2 = Re-np.tan(te)*L; xQ = (c2-c1)/(np.tan(tn)-np.tan(te)); rQ = np.tan(tn)*xQ+c1
+    if not xN < xQ < L: xQ, rQ = (xN+L)/2, (rN+Re)/2     # tangents that don't cross between the ends: a straight line
     t = np.linspace(0, 1, n)
     x = np.concatenate([[-Lc-Lcyl], np.linspace(-Lc, 0, 12), (1-t)**2*xN+2*t*(1-t)*xQ+t*t*L])
     r = np.concatenate([[Rc], np.linspace(Rc, Rt, 12), (1-t)**2*rN+2*t*(1-t)*rQ+t*t*Re])
@@ -1111,7 +1112,7 @@ def price_checks():
     print('  its pump at a lowest inlet of so many bar, without and with a boost pump of 45% of the reference, kg: '+'; '.join(f"{q/1e5:g}: {alone(q):.1f}, {alone(q)*2.83**-.6+.45*mtp(t0):.1f}" for q in (1.3e5, 1.5e5, 2e5, 2.5e5, 3e5, 4e5)))
     m0 = 1168*(Fv/1e6)**.998*(4/30)**.311*(16/100)**-.337; print(f"  mass by the fit of PRP-M4: {m0:.0f} kg conventional, {1.6*m0:.0f} sturdy, {.53*m0:.0f} light")
     # wall between coolant and gas at the throat: yield in MPa at temperatures in K, conductivity, limit of the hot side
-    TY = [300, 500, 600, 700, 800, 900, 1000]; WALL = {'nickel': ([148, 148, 131, 112, 92, 62, 40], 60., 1100), 'steel': ([205, 162, 148, 138, 129, 116, 103], 25., 1100), 'copper alloy': ([250, 200, 170, 130, 80], 330., 800)}
+    TY = [300, 500, 600, 700, 800, 900, 1000, 1200, 1300, 1400]; WALL = {'nickel': ([148, 148, 131, 112, 92, 62, 40, 40/3, 0, 0], 60., 1100), 'steel': ([205, 162, 148, 138, 129, 116, 103, 62, 31, 0], 25., 1100), 'copper alloy': ([250, 200, 170, 130, 80, 40, 0, 0, 0, 0], 330., 800)}
     c = ch['r']['c']; g = c['cpf'][0]/(c['cpf'][0]-R/c['M'][0]); Ta = c['T'][0]*(1+(4*g/(9*g-5))**(1/3)*(g-1)/2)/(1+(g-1)/2)
     TG = np.linspace(400., 1600., 25); HG = [heat(ch, 3., 1., T_, 4.)[0]/(Ta-T_) for T_ in TG]
     boil = lambda p: np.interp(np.log(p), np.log([10., 16., 20., 26., 30., 40.]), [426.3, 446.2, 456.4, 469.2, 476.5, 491.9])+5
@@ -1119,7 +1120,7 @@ def price_checks():
         """Chamber pressure p bar, wall t_ m, coolant speed v m/s: hot side K, least thickness m, heat flux W/m2, discharge over chamber pressure. More pressure means more alcohol, so the gap grows."""
         y_, k, _ = WALL[n]; pd = p*(1+.25+.03+.21/9)+jacket(Dt, 4., 3., 1., mf*p/16, v, t_)[2]; Tb = boil(pd); Th = 800.
         for i in range(60): h_ = np.interp(Th, TG, HG)*(p/16)**.8; Th = .5*Th+.5*(h_*.93*Ta+k/t_*Tb)/(h_+k/t_)
-        return Th, max(1e-3, 1.4*(pd-.57*p)*1e5*Dt/2/(np.interp((Th+Tb)/2, TY[:len(y_)], y_)*1e6)), h_*(.93*Ta-Th), pd/p
+        return Th, max(1e-3, 1.4*(pd-.57*p)*1e5*Dt/2/(max(1., np.interp((Th+Tb)/2, TY, y_))*1e6)), h_*(.93*Ta-Th), pd/p
     def sound(n, p, v=15.):
         t_ = 1e-3
         for i in range(60): t_ = min(.4*t_+.6*throat(n, p, t_, v)[1], .03)
@@ -1133,7 +1134,7 @@ def price_checks():
             if Th > WALL[n][2] or q_/1e6 > end: break
         print(f"  {n}, thinnest sound wall, same throat, coolant at {v:.0f} m/s with burnout at {end:.1f} MW/m2: "+'; '.join(o))
     print('  combustion efficiency against drawn over default characteristic length: '+', '.join(f"{x:g}: {.01*(1-np.exp(3*(1-x))):+.4f}" for x in (.5, .65, .8, 1.25, 1.5, 2.)))
-    RT = R/c['M'][0]*c['T'][0]; V = np.pi/4*Dt**2; gather = .05*md*.12
+    RT = R/c['M'][0]*.95*c['T'][0]; V = np.pi/4*Dt**2; gather = .05*md*.12
     print(f"  hard start: unlit propellant gathers to at most {gather:.2f} kg at 5% flow; passes 1.35, 1.5 and 1.8 times rated pressure after "+', '.join(f"{-.12*np.log(1-f*16e5*V/RT/gather):.3f}" for f in (1.35, 1.5, 1.8))+' s')
 
 
@@ -1327,9 +1328,9 @@ def main():
     Ie = (1-x)*ch['Iv']+x*Iex; md = 1e6/(Ie*g0); k = (1-x)*ch['Iv']/Ie; At = np.pi/4*ch['Dt']**2*k; Dt = np.sqrt(4*At/np.pi); q, Q = heat(ch, 2., 1.0, 850, 20, 1.0)   # k: share of thrust from the main chamber
     print(f"  ideal {ch['I0']:.1f} s; kinetics {ch['kin']:.4f}, boundary layer {ch['bl']:.4f}, divergence {ch['div']:.4f}, c* {ch['cs']:.0f} m/s; chamber {ch['Iv']:.1f} s; GG {100*x:.2f}% at {Iex:.0f} s; engine {Ie:.1f} s vacuum, {Ie-PA*20*At/(md*g0):.1f} s sea level")
     print(f"  throat {Dt:.4f} m, exit {Dt*np.sqrt(20):.3f} m, flow {md:.1f} kg/s, sea-level thrust {1e3-PA*20*At/1e3:.0f} kN, throat heat flux {q/1e6:.0f} MW/m2, wall heat {Q/1e6:.0f} MW, stream MR {ch['mrs'].round(3)}")
-    a_ = ch['r']['c']['a'][0]; Dc = Dt*np.sqrt(2.); V = np.sqrt(2*20e5/422); f1 = .5861*a_/Dc
+    a_ = ch['r']['c']['a'][0]; Dc = Dt*np.sqrt(2.); V = .8*np.sqrt(2*20e5/422); f1 = .5861*a_/Dc
     print(f"  chamber {Dc:.3f} m, sound speed {a_:.0f} m/s, 1T {f1:.0f} Hz, fuel jet {V:.0f} m/s; index with like-on-like elements: 3 mm {.1*V/.003/f1:.2f} plain, {.1*V/.003/f1/3:.2f} with baffles and cavities; 5 mm {.1*V/.005/f1:.2f} plain, {.1*V/.005/f1/3:.2f} with both")
-    th_ = 1.0*ch['cs']/(R/ch['r']['c']['M'][0]*ch['r']['c']['T'][0]); lo_, hi_ = .1, 1.
+    th_ = 1.0*ch['cs']/(R/ch['r']['c']['M'][0]*.95*ch['r']['c']['T'][0]); lo_, hi_ = .1, 1.
     for k in range(40):
         md = .5*(lo_+hi_); tb_ = .6e-3*(100*md/70)**-.5; lo_, hi_ = (lo_, md) if .20*md >= chug_need(th_/tb_)[0] else (md, hi_)
     print(f"  chamber filling time, L* 1.0 m: {1e3*th_:.2f} ms; delay at full thrust {.6*(100/70)**-.5:.2f} ms, needed dP/pc {chug_need(th_/(.6e-3*(100/70)**-.5))[0]:.3f}; lowest throttle with fixed orifices and a rated drop of 0.20: {hi_:.2f}")

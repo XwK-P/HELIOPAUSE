@@ -52,7 +52,7 @@ There are $K=64$ waves [5]. Each component of $\boldsymbol\omega_k$ is a unit no
 
 | Design variable | Correlation length (Tuned) |
 |---|---|
-| Engine: ln chamber pressure, ln thrust, ln expansion ratio, mixture ratio over best, ln $k_{tech}$ ([PRP-M4](02-propulsion.md#prp-m4-from-choices-to-an-engine)) | 0.5, 1.0, 0.7, 0.15, 0.5 |
+| Engine: ln chamber pressure, ln thrust in vacuum, ln expansion ratio, mixture ratio over best, ln $k_{tech}$ ([PRP-M4](02-propulsion.md#prp-m4-from-choices-to-an-engine)) | 0.5, 1.0, 0.7, 0.15, 0.5 |
 | Structure: ln diameter, ln load per area, ln tank pressure | 0.7, 0.7, 0.7 |
 | Shape: nose bluntness, length over diameter, flare angle | 0.3, 4, 10° |
 | Within a flight, drag: $\ln(1+\text{Mach})$ | 0.35 |
@@ -311,7 +311,7 @@ A point is **inside the range** when $\nu\le0.25$ (Tuned).
 
 Along one condition, the range reaches 0.49 lengths beyond a single flight, 0.53 beyond ten identical ones and 0.58 beyond three flights one length apart. Two flights join into one unbroken range if they are at most 1.71 lengths apart. Small differences add up: a flight that is 0.25 lengths off on each of five conditions has $\nu$ = 0.30 and is outside.
 
-**Milder conditions count as covered.** For conditions where harsher is higher, also compute $\nu$ at the points obtained by raising $\mathbf z$ to each stored flight's harsher values, and use the smallest result. This decides only whether a flight counts as demonstrated. It doesn't narrow the band.
+**Milder conditions count as covered.** For conditions where harsher is higher, also compute $\nu$ at the points obtained by raising $\mathbf z$ to each stored flight's harsher values. Where harsher is lower, lower $\mathbf z$ instead. Use the smallest result. This decides only whether a flight counts as demonstrated. It doesn't narrow the band.
 
 **A procedure for a test stand** has other conditions, which decide only whether a firing counts as demonstrated and move no offset:
 

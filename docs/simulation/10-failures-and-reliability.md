@@ -205,7 +205,7 @@ The draws are keyed by the campaign seed and the design's own parameters, so a c
 | Gas system | F12, F13 | ln tank pressure |
 | Anything else | its row | None |
 
-A family file says which parts each of its parameters touches ([Content](../tech/06-content-and-assets.md)). A number that isn't among the variables, such as a wall thickness, adds a distance of $|\ln(new/old)|/0.5$, at most 1. Another component or material adds 1, which alone gives $\rho$ = 0.61 (Tuned). The squares of all distances add up, as in PRE-M1. The changed part gains $1-\rho$ of the new flaws that an all-new one would have.
+A family file says which parts each of its parameters touches ([Content](../tech/06-content-and-assets.md)). A number that isn't among the variables, such as a wall thickness, adds a distance of $|\ln(new/old)|/0.5$, at most 1. If it only works through a variable, as the throat's diameter does through thrust, it isn't counted again. Another component or material adds 1, which alone gives $\rho$ = 0.61 (Tuned). The squares of all distances add up, as in PRE-M1. The changed part gains $1-\rho$ of the new flaws that an all-new one would have.
 
 **Expected result.** Let $x_i$ be the flight-equivalents of ground test that can expose flaws of kind $i$ (share $\phi_i$): component testing plus static fire for the first kind, static fire for the second and zero for the third. Flight $n$ is lost with probability $1-e^{-m_n}$, where $q=1-e^{-\lambda}$ and
 

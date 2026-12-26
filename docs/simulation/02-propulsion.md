@@ -123,7 +123,7 @@ The fit error in $\phi$ is 0.018 rms or less, but 0.05 for MMH, and no ethanol d
 
 $$1-\eta_{bl}=0.01\left[\frac{0.0887 \varepsilon}{X}+\frac{-1.529+1.887\ln(1.228+1.1165 \varepsilon)}{0.1396+0.4840\ln X}\right]$$
 
-**Divergence.** For a bell nozzle, $\eta_{div}=k_0-k_1/\varepsilon$ [3], where bell length is a percentage of the length of a 15° cone with the same area ratio. For a cone of half-angle $\alpha$, $\eta_{div}=(1+\cos\alpha)/2$.
+**Divergence.** For a bell nozzle, $\eta_{div}=k_0-k_1/\varepsilon$ [3], where bell length is a percentage of the length of a 15° cone with the same area ratio. Between the columns, read $k_0$ and $k_1$ in a straight line. For a cone of half-angle $\alpha$, $\eta_{div}=(1+\cos\alpha)/2$.
 
 | Bell length | 60% | 70% | 80% (default) | 90% | 100% |
 |---|---|---|---|---|---|
@@ -144,7 +144,7 @@ $$\frac{p_{sep}}{p_b}=(1.88 M-1)^{-0.64}$$
 
 Near the lip of a bell nozzle the wall pressure is higher than the average the table gives, so $p_{wall}(\varepsilon')=p(\varepsilon')\left[1+0.8 \varepsilon'/\varepsilon\right]$. The 0.8 makes the RS-25's lip pressure 1.8 times the average at 100% power, the middle of the published 4.6 to 5.7 psi [6]. That engine then flows full at sea level above 78% power.
 
-If $p_{wall}\ge p_{sep}$ at the lip, the nozzle flows full. Otherwise find the smallest $\varepsilon'$ where $p_{wall}<p_{sep}$ by 24 bisections in $\ln\varepsilon'$ between 1.5 and $\varepsilon$. This $\varepsilon_s$ depends on $p_c/p_b$ and $MR$, so it is tabulated per engine at design time. The separated nozzle works like one cut off at $\varepsilon_s$, with area $A_s=\varepsilon_s A_t$. Use $C_{F,v}(\varepsilon_s)$ and replace $-p_aA_e$ by $-p_aA_s+(p_b-p_a)(A_e-A_s)$.
+Here $p$ and $M$ are those of one stream at the overall mixture ratio, also where PRP-M2 has two. If $p_{wall}\ge p_{sep}$ at the lip, the nozzle flows full. Otherwise find the smallest $\varepsilon'$ where $p_{wall}<p_{sep}$ by 24 bisections in $\ln\varepsilon'$ between 1.5 and $\varepsilon$. This $\varepsilon_s$ depends on $p_c/p_b$ and $MR$, so it is tabulated per engine at design time. The separated nozzle works like one cut off at $\varepsilon_s$, with area $A_s=\varepsilon_s A_t$. Use $C_{F,v}(\varepsilon_s)$ and replace $-p_aA_e$ by $-p_aA_s+(p_b-p_a)(A_e-A_s)$.
 
 Separation is lopsided. The side force is $F_{side}=0.3 p_b(A_e-A_s)$ at the exit (Tuned), in the direction
 
@@ -163,7 +163,7 @@ with $t$ the time since ignition. $\theta_0$, $f_j$ (1 to 8 Hz) and $\varphi_j$ 
 5. Compute wall temperatures (PRP-M6), the lowest throttle (PRP-M9) and the instability index (PRP-M10).
 6. Compute mass and store the engine map. Each built engine adds its offsets (PRP-M18).
 
-**The contour** (Tuned). The chamber is a cylinder of radius $R_c=R_t\sqrt{A_c/A_t}$, and a cone of 30° half-angle leads from it straight to the throat. The cylinder takes the volume that the cone leaves of $L^{\ast}A_t$. Behind the throat the wall follows an arc of radius $0.382R_t$ until it opens at the angle $\theta_n$. A parabola goes on from there. It starts at $\theta_n$ and reaches the exit radius $R_e$ at the angle $\theta_e$, a distance $b(R_e-R_t)/\tan15°$ behind the throat. The bell length $b$ is 0.8 by default. The angles go with $\ln\varepsilon$, with straight lines between these points, for every $b$:
+**The contour** (Tuned). The chamber is a cylinder of radius $R_c=R_t\sqrt{A_c/A_t}$, and a cone of 30° half-angle leads from it straight to the throat. The cylinder takes the volume that the cone leaves of $L^{\ast}A_t$, and has no length if the cone alone holds more. Behind the throat the wall follows an arc of radius $0.382R_t$ until it opens at the angle $\theta_n$. From that point $N$ a tilted parabola goes on to the exit point $E$, at the radius $R_e$ and a distance $b(R_e-R_t)/\tan15°$ behind the throat, where its angle is $\theta_e$. With $Q$ the point where the tangents at $N$ and $E$ cross, it is $(1-t)^2N+2t(1-t)Q+t^2E$ for $t$ from 0 to 1. If the tangents don't cross between $N$ and $E$, as in a short bell of small area ratio, a straight line joins the two points. The bell length $b$ is 0.8 by default. The angles go with $\ln\varepsilon$, with straight lines between these points and the end values beyond them, for every $b$:
 
 | $\varepsilon$ | 4 | 10 | 20 | 40 | 80 | 200 |
 |---|---|---|---|---|---|---|
@@ -179,7 +179,7 @@ $k_{cycle}$ is 1.33 for staged combustion and full flow, and 1 for other cycles.
 
 **What the drawing changes.** The fit holds for engines of default proportions. Two parts are computed from the drawing, and their difference from the defaults is added to the fit.
 
-- **Walls**, for a chamber of two walls with one gap between them. Sum both walls over the drawn contour, and subtract the same sum for the default contour at the same area ratio. The inner wall is as thick as drawn. In the default it has $t_{min}$ of PRP-M6 for the same metal and coolant speed, with the hot side counted no hotter than the metal's limit, and it is never thicker than 3 mm (Tuned). A large engine with two plain walls then pays for its thick wall, as it should, because real ones use tubes. The outer wall is of 304L steel, $1.4\,p_dr/F_{tu}$ thick with $F_{tu}$ = 515 MPa, $p_d$ the fuel pump's discharge pressure and $r$ the radius, and at least 1 mm. Both walls of the default stand at the default discharge pressure of PRP-M5, as the reference pump below does. In a pressure-fed engine $p_d$ is $\Pi p_c$. More pump pressure is then paid for in the outer wall too. Nickel and copper alloy weigh 8,900 kg/m³, 304L 7,900. This difference isn't multiplied by $k_{tech}$. Tubes or milled channels count as an inner wall of 1 mm in both sums, and a nozzle extension without a jacket has only its own wall in both.
+- **Walls**, for a chamber of two walls with one gap between them. Sum both walls over the drawn contour, and subtract the same sum for the default contour at the same area ratio. The inner wall is as thick as drawn. In the default it has $t_{min}$ of PRP-M6 for the same metal and coolant speed, with the hot side counted no hotter than the metal's limit, and it is never thicker than 3 mm (Tuned). A large engine with two plain walls then pays for its thick wall, as it should, because real ones use tubes. The outer wall is of 304L steel, $1.4\,p_dr/F_{tu}$ thick with $F_{tu}$ = 515 MPa, $p_d$ the fuel pump's discharge pressure and $r$ the radius, and at least 1 mm. Both walls of the default stand at the default discharge pressure of PRP-M5, as the reference pump below does. In a pressure-fed engine $p_d$ is $\Pi p_c$. More pump pressure is then paid for in the outer wall too. Nickel and copper alloy weigh 8,900 kg/m³, 304L 7,900. This difference isn't multiplied by $k_{tech}$. Tubes or milled channels count as an inner wall of 1 mm in both sums, and a nozzle extension without a jacket has only its own wall in both. The walls never take more than a quarter off $m_{eng}$ (Tuned), because in very large engines the rule for the outer wall gives more than the whole engine weighs.
 - **Pumps.** With $\tau$ the sum over all pumps of power over shaft speed, in N m, the pumps and their drive weigh
 
 $$m_{tp}=1.7\,\tau^{0.6}\quad\text{kg}$$
@@ -254,7 +254,7 @@ Other values come from the check solver. Gas generators use turbine efficiency 0
 
 $$x_t \eta_t c_p T_t\left[1-\pi^{-(\gamma-1)/\gamma}\right]\ge p_c\sum_i\frac{y_i(a_i\pi+b_i)}{\rho_i\eta_i}$$
 
-The highest $p_c$ that satisfies this, found by scanning 500 even steps of $\pi$ from 1.01 to 6, is the ceiling. The lowest ceiling among the shafts limits the engine. Default flow splits use $X_o=MR/(1+MR)$, $X_f=1-X_o$, and burner mixture ratios $MR_b$ (oxygen-rich) and $MR_f$ (fuel-rich) set by turbine temperature.
+The highest $p_c$ that satisfies this, found by scanning 500 even steps of $\pi$ from 1.01 to 6, is the ceiling. The lowest ceiling among the shafts limits the engine. Below its ceiling an engine runs at the smallest $\pi$ that balances the shaft. Default flow splits use $X_o=MR/(1+MR)$, $X_f=1-X_o$, and burner mixture ratios $MR_b$ (oxygen-rich) and $MR_f$ (fuel-rich) set by turbine temperature.
 
 | Shaft | Turbine flow $x_t$, $\eta_t$ | Pumps: flow $y$, $(a, b)$, $\eta$ |
 |---|---|---|
@@ -291,7 +291,7 @@ $$\sigma=\left[\tfrac12\tfrac{T_w}{T_c}\psi+\tfrac12\right]^{-0.68}\psi^{-0.12},
 
 Here $\gamma$ is the frozen value $c_p/(c_p-R_u/M_c)$, $M$ follows from $A/A_t$ by the isentropic area relation, $\mu=1.184\times10^{-7}M_c^{0.5}T_c^{0.6}$ Pa s with $M_c$ in g/mol, $Pr=4\gamma/(9\gamma-5)$, and the throat wall radius $r_c$ is 0.95 $D_t$. The factor $k_q$ (Tuned) is 1.30 for hydrogen, fitted to the RL10A-3-3A cooling jacket, 1.0 for methane, ethanol and storables, and 0.6 for RP-1, whose soot insulates the wall.
 
-At design time, integrate $q$ along the contour (75 points) to get total heat to the coolant. In flight, two wall nodes per engine, throat and nozzle, are stepped implicitly:
+At design time, integrate $q$ along the contour (75 points) to get total heat to the coolant. The hot side counts as being at the throat's temperature everywhere, and film cooling takes the share $1.1f$ off the total (Tuned). In flight, two wall nodes per engine, throat and nozzle, are stepped implicitly:
 
 $$\rho_w c_w t_w\frac{dT_w}{dt}=h_g(T_{aw}-T_w)-\frac{T_w-T_{co}}{t_w/k_w+1/h_c},\qquad h_g=h_{g,r}\left(\frac{p_c}{p_{c,r}}\right)^{0.8},\qquad h_c=h_{c,r}\left(\frac{\dot m_c}{\dot m_{c,r}}\right)^{0.8}$$
 
@@ -334,6 +334,8 @@ with $\overline T$ the mean of the wall's two sides and $p_d$ the pressure at th
 | Steel 304L | 25 | 205, 162, 148, 138, 129, 116, 103 | STR-M1, typical values |
 | Copper with chromium | 330 | 250, 200, 170, 130, 80, not above 800 K | Tuned |
 
+Past its last value the yield falls to nothing in a straight line (Tuned): nickel at 1,300 K and copper at 1,000 K. Steel holds 62 MPa at 1,200 K (STR-M1) and nothing at 1,400 K. These matter only for a wall that is already failing.
+
 The first engine has 2.5 mm of nickel, and $t_{min}$ is 2.35 mm. **A thicker wall is hotter**, by about 110 K per millimeter here, and reaches 1,100 K near 5 mm.
 
 Two things can go wrong at a throat, and their cures differ:
@@ -367,7 +369,7 @@ $m=0$ when $u_m<0.001$. The shaft equation, with $z=m/\sqrt{\max(E,10^{-6})}$ an
 
 $$\frac{dE}{dt}=\frac2{\tau_s}\left[1.02 u_t mB+P_{start}-\frac{m(1.25E-0.25m^2)}{e}-0.02E\right],\qquad B=\begin{cases}1&m\ge0.05\\0&m<0.05\end{cases}$$
 
-$B$ makes a starved gas generator or burner go out. Without a starter, an engine stays at 3% flow, unless its inlet stands above about 5.3% of rated $p_c$. It then starts on tank pressure alone.
+$B$ makes a starved gas generator or burner go out. A peroxide turbine makes its gas without the engine's propellants. When a main tank of a running engine is dry, its term is therefore $1.02 u_t$, without $m$ and $B$, for as long as peroxide flows. Without a starter, an engine stays at 3% flow, unless its inlet stands above about 5.3% of rated $p_c$. It then starts on tank pressure alone.
 
 Step with the explicit midpoint method at 10 ms. $E$ may not fall below 0. Rated conditions ($u_m=u_t=1$, $p_{in}=p_{in,r}=0.03$) are an exact steady state. Chamber filling is instant.
 
@@ -406,13 +408,14 @@ stateDiagram-v2
     Ignition --> Shutdown: not lit in 1 s
     Spool --> Mainstage: thrust above 90%
     Spool --> Shutdown: limit exceeded or 8 s
-    Mainstage --> Shutdown: command, limit or tank dry
+    Mainstage --> Shutdown: command or limit
+    Mainstage --> Off: tank dry, flow below 0.1%
     Shutdown --> Off: flow below 0.1%
 ```
 
-**Ignition.** Storable propellants light on contact. Spark torches can relight without limit, cartridges of triethylaluminum–triethylborane or pyrotechnics once each. The Redstone lit in two steps: oxygen under gravity and alcohol under tank pressure burned at the igniter, and when that flame burned through a link, the main alcohol and peroxide valves opened [9]. Give such an ignition stage 5% of rated flow for 1 s (Tuned). Unburned propellant $m_u$ gathered before ignition burns at once, with a pressure spike $\Delta p=m_uR_gT_c/V_c$. It falls out of the nozzle with a time constant of 0.12 s (Tuned), so at 5% of rated flow the first engine gathers at most 0.27 kg. An igniter that comes 0.06 s after the propellant makes a spike of 1.5 times rated pressure, enough to burst a conventional chamber. A sturdy one holds until 0.07 s.
+**Ignition.** Storable propellants light on contact. Spark torches can relight without limit, cartridges of triethylaluminum–triethylborane or pyrotechnics once each. The Redstone lit in two steps: oxygen under gravity and alcohol under tank pressure burned at the igniter, and when that flame burned through a link, the main alcohol and peroxide valves opened [9]. Give such an ignition stage 5% of rated flow for 1 s (Tuned). Unburned propellant $m_u$ gathered before ignition burns at once, with a pressure spike $\Delta p=m_uR_gT_c/V_c$, where $T_c$ again counts at 0.95 of its ideal value. It falls out of the nozzle with a time constant of 0.12 s (Tuned), so at 5% of rated flow the first engine gathers at most 0.27 kg. An igniter that comes 0.06 s after the propellant makes a spike of 1.5 times rated pressure, enough to burst a conventional chamber. A sturdy one holds until about 0.075 s.
 
-**A limit stops the engine only if the running procedure watches it.** In the diagram "limit" means that. An engine without such a rule runs on until something breaks or a tank is dry.
+**A limit stops the engine only if the running procedure watches it.** In the diagram "limit" means that. An engine without such a rule runs on until something breaks or a tank is dry. A dry tank puts out the flame, but the valves stay open until a command or a rule closes them.
 
 **Failed starts** follow from exposure, in document 10's form for a hazard: each start adds to a running sum, and the fault comes when the sum reaches a hidden limit fixed at build. All values are Tuned.
 
@@ -460,11 +463,11 @@ $a$ is acceleration along the tank, $h$ the liquid depth above the pump, and $\D
 
 $$h_{pt}=0.69\left(\frac{Q^2}{a}\right)^{1/5}$$
 
-(Lubin and Springer [51], as quoted in [62], for a flat bottom, a wide tank and a small outlet), halved by a sump or anti-vortex vanes (Tuned). Below that depth the gas share is $1-h/h_{pt}$, so a pump stops almost at once. The flame goes out with it, and PRP-M7 has one load for the whole shaft, so the turbine then turns free: with full power the first engine passes 1.2 times rated speed in about 0.1 s (F03). In truth the other pump, which still has liquid, would hold it back for longer. The liquid below $h_{pt}$ and in the feed line is the unusable residual. One F-1 oxygen inlet at 3.5 $g_0$ gives 0.41 m.
+(Lubin and Springer [51], as quoted in [62], for a flat bottom, a wide tank and a small outlet), halved by a sump or anti-vortex vanes (Tuned). Below that depth the gas share is $1-h/h_{pt}$, so a pump stops almost at once. The flame goes out with it. In most cycles the turbine gas goes out too, and the shaft runs down. A peroxide turbine keeps its gas and turns free: at full power the first engine passes 1.2 times rated speed in about 0.1 s (F03). PRP-M7 has one load for the whole shaft. In truth the other pump, which still has liquid, would hold it back for longer. The liquid below $h_{pt}$ and in the feed line is the unusable residual. One F-1 oxygen inlet at 3.5 $g_0$ gives 0.41 m.
 
 ### PRP-M9 Throttling and chug
 
-**F1, Established.** Chug is a slow oscillation between chamber and feed system, which starts when the injector pressure drop is too small a share of chamber pressure. With chamber filling time $\Theta=L^{\ast}c^{\ast}M_c/(R_uT_c)$ and combustion delay $\tau_b$, solve $\omega\tau_b+\arctan(\omega\Theta)=\pi$ by 60 bisections, then
+**F1, Established.** Chug is a slow oscillation between chamber and feed system, which starts when the injector pressure drop is too small a share of chamber pressure. With chamber filling time $\Theta=L^{\ast}c^{\ast}M_c/(R_uT_c)$ and combustion delay $\tau_b$, and with $T_c$ taken at 0.95 of its ideal value because combustion isn't complete, solve $\omega\tau_b+\arctan(\omega\Theta)=\pi$ by 60 bisections, then
 
 $$\left(\frac{\Delta p_{inj}}{p_c}\right)_{min}=\frac1{2\sqrt{1+(\omega\Theta)^2}}$$
 
@@ -475,11 +478,11 @@ $$\left(\frac{\Delta p_{inj}}{p_c}\right)_{min}=\frac1{2\sqrt{1+(\omega\Theta)^2
 
 Default $\tau_b$ is 0.6 ms for two liquids, 0.25 ms for gas and liquid, and 0.05 ms for two gases (Tuned), divided by $(p_c/70)^{0.5}$ with $p_c$ in bar.
 
-With fixed orifices $\Delta p/p_c$ falls in proportion to throttle, while the need rises as combustion slows. The lowest throttle is where the two meet (40 bisections), or where the flow separates if that comes first. The worked example needs 0.105 at full thrust, and with a rated drop of 0.20 it can throttle to 64%. A pintle injector changes its orifice area and holds the drop nearly constant, which allows 10:1. Below the limit, thrust oscillates by ±10% at the frequency above and damage builds in document 10. The frequency is mostly faster than a record of 100 readings a second can follow, so the swing isn't stepped. Every sample of a reading holds the lowest and the highest value since the sample before.
+With fixed orifices $\Delta p/p_c$ falls in proportion to throttle, while the need rises as combustion slows. The lowest throttle is where the two meet (40 bisections), or where the flow separates if that comes first. The worked example needs 0.101 at full thrust, and with a rated drop of 0.20 it can throttle to 62%. A pintle injector changes its orifice area and holds the drop nearly constant, which allows 10:1. Below the limit, thrust oscillates by ±10% at the frequency above and damage builds in document 10. The frequency is mostly faster than a record of 100 readings a second can follow, so the swing isn't stepped. Every sample of a reading holds the lowest and the highest value since the sample before.
 
 ### PRP-M10 High-frequency instability index
 
-**F1, Tuned.** Chambers ring at $f=\alpha a_c/D_c$ with sound speed $a_c$, chamber diameter $D_c$, and $\alpha$ = 0.586 (first tangential), 0.972 (second tangential) and 1.220 (first radial). An injector can drive frequencies up to about $St V/d$, where $V$ and $d$ are the fuel jet velocity and orifice diameter, and $St$ is 0.1 for elements that strike like on like and 0.2 for unlike [3]. The index compares the two:
+**F1, Tuned.** Chambers ring at $f=\alpha a_c/D_c$ with sound speed $a_c$, chamber diameter $D_c$, and $\alpha$ = 0.586 (first tangential), 0.972 (second tangential) and 1.220 (first radial). An injector can drive frequencies up to about $St V/d$, where $d$ is the diameter of the fuel holes and $V$ the fuel flow over their area, which is $0.8\sqrt{2\Delta p/\rho_f}$ for drilled holes (Tuned), and $St$ is 0.1 for elements that strike like on like and 0.2 for unlike [3]. The index compares the two:
 
 $$S=\frac{St V/d}{k_d \alpha_{1T} a_c/D_c},\qquad \lambda_{HF}=\frac{0.05}{1+e^{-(S-0.6)/0.04}}\ \text{per second}$$
 
@@ -497,7 +500,7 @@ Fine orifices mix better, adding $0.01\log_2(5/d)$ to $\eta_{c^{\ast}}$ ($d$ in 
 | Baffles | $k_d$ 2 | $\eta_{c^{\ast}}$ −0.005; 3% of engine mass |
 | Acoustic cavities | $k_d$ 1.5 | 1% of engine mass; film fraction $f$ +0.02 |
 
-The worked example rings at 1937 Hz. Like-on-like 5 mm orifices give $S$ = 1.01 plain and 0.34 with baffles and cavities.
+The worked example rings at 1937 Hz. Like-on-like 5 mm orifices give $S$ = 0.80 plain and 0.27 with baffles and cavities.
 
 ### PRP-M11 Wear and life
 
@@ -692,7 +695,7 @@ Hot RP-1 breaks down: half of it in 167 min at 648 K, 30 min at 698 K and 11 min
 
 | Fixed | Offset, one standard deviation |
 |---|---|
-| With the design, shared by every engine of the type | 1% in specific impulse for a new design, 15% in $h_g$ of PRP-M6 and 20% in $S$ of PRP-M10. [PRE-M2](15-prediction-and-explanation.md#pre-m2-starting-widths) has the widths for other states of the art. |
+| With the design, shared by every engine of the type | 1% in specific impulse, 5% in $h_g$ of PRP-M6 and 8% in $S$ of PRP-M10 for a type that has flown. [PRE-M2](15-prediction-and-explanation.md#pre-m2-starting-widths) has the wider ones for newer types. |
 | When the engine is built | shutdown impulse 5%, combustion efficiency 0.5%, throat area 0.5%, $h_g$ 3%, $S$ 3%, injector drop 5%, pump efficiency 1%, mixture trim 1.5%, spool time 5%, thrust direction 0.1° per axis, thrust offset 3 mm |
 | When a solid motor is built | burn rate 0.5%, specific impulse 0.3%, thrust direction 0.1° per axis |
 
