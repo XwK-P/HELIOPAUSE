@@ -35,9 +35,9 @@ Owned here: cabin air and its temperature, water, food, waste, crew health and p
 | Leaks and depressurization | F1 | Established | Constant temperature (see "Left out") |
 | Life-support machines | F1 | Established, sizes unconfirmed | Internal cycling of adsorption beds is averaged out |
 | Fire | F1 | Tuned | Order of magnitude on growth rate; the energy balance is good |
-| Hypoxia | F1 | Established table, unconfirmed | About ±50% between individuals |
+| Hypoxia | F1 | Established table | About ±50% between individuals |
 | Sustained acceleration | F2 for head-to-foot, F1 otherwise | Measured limits, Established physiology | Limits are for a restrained adult; body types vary |
-| Landing impact | F1 | Established | Needs the seat acceleration history at the 1 ms step |
+| Landing impact | F1 | Established limits, Tuned injury classes | Valid for a person held in a stiff seat; injuries from a loose limb or the suit itself are left out |
 | Fatigue and body clock | F1 | Established form, constants unconfirmed | About 5 percentage points |
 | Decompression sickness, bone, muscle, vision | F1 | Tuned | Factor of 2 on the share of cases and between individuals |
 | Partial gravity | F0 | **Speculative** | Unknown. No one has lived for months at Mars or Moon gravity. |
@@ -158,9 +158,9 @@ The ramp $f$ keeps the rate continuous at the top of the table, instead of jumpi
 | Equivalent altitude in air, ft | 18,000 | 22,000 | 25,000 | 28,000 | 30,000 | 35,000 | 40,000 | 43,000 and above |
 |---|---|---|---|---|---|---|---|---|
 | $p_I$, mmHg | 69.7 | 57.4 | 49.2 | 41.9 | 37.4 | 27.6 | 19.6 | 15.7 and below |
-| $t_u$, s (unconfirmed) | 1500 | 600 | 240 | 165 | 90 | 45 | 18 | 10.5 |
+| $t_u$, s [19] | 1500 | 600 | 240 | 165 | 90 | 45 | 18 | 10.5 |
 
-If the pressure fell by more than 30 kPa in less than 10 s, halve $t_u$ (unconfirmed). Breathing pure oxygen by mask uses $x_{O_2}=1$. Below 47 mmHg (6.3 kPa) body fluids can vaporize, and a crew member without a suit is lost if pressure is not restored within 90 s (unconfirmed). Pressure restored sooner gives recovery with an illness state (CRW-M18).
+The values are the middles of the ranges in the FAA's table. If the pressure fell by more than 30 kPa in less than 10 s (Tuned), halve $t_u$, but not below 10.5 s: the FAA gives half the time after a rapid loss of pressure and no further cut at the greatest heights [19]. Breathing pure oxygen by mask uses $x_{O_2}=1$. Below 47 mmHg (6.3 kPa) body fluids can vaporize, and a crew member without a suit is lost if pressure is not restored within 90 s. A NASA compendium gives that as the longest survival time to plan with, drawn from tests on animals, and about 10 s of useful consciousness [21]. Pressure restored sooner gives recovery with an illness state (CRW-M18).
 
 ### CRW-M6 Airlocks
 
@@ -168,13 +168,13 @@ Air vented per cycle is $\Delta m = p_r V_{al} M/(RT)$, with $p_r$ the pressure 
 
 $$W = \frac{p_0 V_{al}}{\eta}\left[(1-r) - r\ln\frac{1}{r}\right], \qquad r = \frac{p_r}{p_0}$$
 
-which tends to $p_0 V_{al}/\eta$ as $r$ goes to zero, not to infinity. Hatches will not open against a difference above 0.5 kPa (Tuned). For a 4.5 m³ airlock (volume unconfirmed), with pump efficiency 30% (Tuned):
+which tends to $p_0 V_{al}/\eta$ as $r$ goes to zero, not to infinity. Hatches will not open against a difference above 0.5 kPa (Tuned). For an airlock for two, of 4.25 m³ with 3.7 m³ of free air once both are inside [2], and with pump efficiency 30% (Tuned):
 
 | Technology | Status | Air lost per cycle | Pump work |
 |---|---|---|---|
-| Vent and repressurize | Flown | 5.35 kg | none, and fastest |
-| Pump to 13.8 kPa, then vent | Flown | 0.73 kg | 0.27 MJ ideal, 0.90 MJ real |
-| Pump to 3.4 kPa, then vent | Ground-tested | 0.18 kg | 0.39 MJ ideal, 1.30 MJ real, slow |
+| Vent and repressurize | Flown | 4.40 kg | none, and fastest |
+| Pump to 13.8 kPa, then vent | Flown | 0.60 kg | 0.22 MJ ideal, 0.74 MJ real |
+| Pump to 3.4 kPa, then vent | Ground-tested | 0.15 kg | 0.32 MJ ideal, 1.07 MJ real, slow |
 | Suitport, suit docked outside the hull | Studied | 0.1 to 0.2 kg | small, and keeps most dust outside |
 
 **Dust.** Every cycle on the Moon or Mars brings in a mass $m_{in}$ with a share $s_f$ finer than 10 µm, from SRF-M14 in [document 09](09-surface-contact-and-landing.md) through GROUND. The fine share becomes airborne and the rest is swept up. Cabin dust follows $V\,dC/dt=s_f m_{in}\,\dot n-\eta_f\dot V_f C$, with $\dot n$ cycles per second, fan flow $\dot V_f$ and filter efficiency $\eta_f=0.99$. At rest after each cycle all of the fine share ends in the filter. A filter's pressure drop doubles for each 50 g it holds, the fan's power rises with it, and it needs changing at 150 g (all Tuned). Two people making brushed cycles on the Moon bring 0.11 kg each time, of which 6.6 g is fine, so one filter lasts about 23 cycles. The limits on cabin dust are in CRW-M2.
@@ -205,7 +205,7 @@ Electrolysis power follows from $4FV_{cell}/M_{O_2}$ with $F = 96485$ C/mol: 17.
 
 ### CRW-M8 Water, food and waste ledger
 
-Stocks are exact between events. Water use is 3.8 kg per person-day: 3.217 kg drunk and used in food [2] plus about 0.6 kg of hygiene water (unconfirmed), close to the gallon a day NASA plans for [9]. For recovery fraction $\epsilon$:
+Stocks are exact between events. Water use is 3.8 kg per person-day: 3.217 kg drunk and used in food [2] plus 0.6 kg for washing and flushing (Tuned; [2] plans 0.7 for a vehicle), close to the gallon a day NASA plans for [9]. For recovery fraction $\epsilon$:
 
 $$w_{net} = w_{use} + w_{elec} - \epsilon\,(w_{use} + w_{food} + w_{met}) - w_{sab}$$
 
@@ -227,7 +227,7 @@ At 98% the water in ordinary food covers the losses and even the oxygen supply, 
 | Water with tanks | 14.36 | 0 (98% recovery with Sabatier) |
 | Food as supplied | 8.60 | 8.60 |
 | Lithium hydroxide with packaging | 6.58 | none |
-| Air make-up, leak and airlocks | 0.37 | 0.37 |
+| Air make-up, leak and airlocks | 0.36 | 0.36 |
 | Equipment | | 2.50 |
 | Spares, 8.4% of equipment mass a year | | 0.52 |
 | Reserves, 300 kg each of water and oxygen | | 0.60 |
@@ -257,10 +257,10 @@ On 27 January 1967, a fire during a ground test took the lives of Virgil Grissom
 
 | Suit | Pressure | Status | Use |
 |---|---|---|---|
-| Apollo A7L | 3.75 psia (25.9 kPa) (unconfirmed) | Flown | Lunar surface |
-| Shuttle and ISS EMU | 4.3 psia (29.6 kPa) (unconfirmed) | Flown | Orbit |
+| Apollo A7L | 3.75 psia (25.9 kPa) [24] | Flown | Lunar surface |
+| Shuttle and ISS EMU | 4.3 psia (29.6 kPa) [24] | Flown | Orbit |
 | Sokol launch and entry | 5.8 psia (40 kPa) [10] | Flown | Cabin backup |
-| Orlan | 5.8 psia (40 kPa) (unconfirmed) | Flown | Orbit |
+| Orlan | 5.8 psia (40 kPa) [25] | Flown | Orbit |
 | Variable-pressure exploration suit | up to 8.2 psia (56.5 kPa) (unconfirmed) | Studied | Surface |
 
 CREW carries a mobility factor for each suit, which document 09 multiplies into walking speed (Tuned): 1.0 without a suit, 0.8 for the A7L, 0.9 for the variable-pressure suit, and 0.3 for the Sokol and for the two suits made for orbit, whose legs were not made for walking.
@@ -299,9 +299,9 @@ Two published limits bound this. A suit at 5.8 psia keeps serious cases below 15
 
 **Head to foot (+Gz).** Blood pressure at the eye falls by the weight of the blood column above the heart:
 
-$$p_{eye} = p_{heart} + B - \rho_b\, a\, h$$
+$$p_{eye} = p_{heart} + B - c_b\, a/g_0$$
 
-with $\rho_b = 1060$ kg/m³, $h = 0.30$ m and $p_{heart} = 120$ mmHg (unconfirmed), so each g costs 23.4 mmHg. $a$ is acceleration in m/s², and the compensation $B$ in mmHg builds to 20 with a 10 s time constant, plus 25 for a pressure suit or straining, minus 15 after months in weightlessness (both Tuned). Vision narrows below 50 mmHg, fails below 20 mmHg and consciousness goes after 5 s at zero: 3.0, 4.3 and 5.1 g without compensation, 3.8, 5.1 and 6.0 g with it settled. Published figures are dimming after 3 to 4 s at 3 to 4 g, loss of vision after about 5 s at 4 to 6 g, and about 24 s to purposeful action after consciousness returns [6].
+with $c_b$ = 22 mmHg per g, the weight of 0.28 m of blood, and $p_{heart}$ = 130 mmHg, the peak pressure of the resting pilot in the FAA's training text [20]. $a$ is acceleration in m/s², and the compensation $B$ in mmHg builds to 20 with a 10 s time constant, plus 25 for a pressure suit or straining, minus 15 after months in weightlessness (both Tuned). Vision narrows below 50 mmHg, fails below 20 mmHg and consciousness goes after 5 s at zero (Tuned): 3.6, 5.0 and 5.9 g without compensation, 4.5, 5.9 and 6.8 g with it settled. Published figures are dimming after 3 to 4 s at 3 to 4 g, loss of vision after about 5 s at 4 to 6 g, and about 24 s to purposeful action after consciousness returns [6].
 
 **Sustained limits, all axes.** Acceleration lasting more than 0.5 s is held below the crew health standard's limit curves [3]: acceleration against duration for a restrained crew member, in three conditions. The axes are those of the seated body, so the mapping from the vehicle frame depends on how each seat is installed: $A_x$ is chest to back, $A_y$ sideways, $A_z$ head to foot. Values are m/s², and 9.81 m/s² is 1 g.
 
@@ -315,7 +315,21 @@ with $\rho_b = 1060$ kg/m³, $h = 0.30$ m and $p_{heart} = 120$ mmHg (unconfirme
 
 Interpolate the logarithm of the limit against the logarithm of duration. The test is on accumulated time: for each level, the time spent at or above it must not exceed the limit's duration at that level. A crew member past the emergency curve cannot act; between their own curve and that one, impairment rises linearly to 1. Standing crew use the standard's standing tables, where a deconditioned person is held to 9.81 m/s² for 30 s and 4.90 m/s² sustained [3], which is also how orthostatic intolerance enters landing tasks.
 
-**Landing impact.** Use the Brinkley dynamic response model, one damped spring per axis ($\omega$ = 62.8, 58.0, 52.9 rad/s; damping 0.20, 0.09, 0.224 for x, y, z, unconfirmed), driven by the seat acceleration history that documents 03 and 09 supply at the 1 ms contact step, and require the standard's combined risk $\beta \le 1.0$ [3]. The response equations and limit tables are in the memoranda the standard names [11], which we have not read, so until then the risk is reported as $\beta$ alone, with no injury class.
+**Landing impact.** The Brinkley dynamic response model, which NASA's acceleration memorandum also names [11], treats the body on each axis as a mass on a damped spring, driven by the seat acceleration $A(t)$ that LOAD carries at the 1 ms contact step for every seat [22]:
+
+$$\ddot\delta + 2\zeta\omega\dot\delta + \omega^2\delta = A(t), \qquad DR = \frac{\omega^2\delta}{g_0}, \qquad \beta = \sqrt{\sum_{x,y,z}\left(\frac{DR}{DR_{lim}}\right)^2}$$
+
+| Axis of the seated body | $\omega$, rad/s | $\zeta$ | $DR_{lim}$ seated, fit and deconditioned | $DR_{lim}$ standing, fit and deconditioned |
+|---|---|---|---|---|
+| $+x$, pressed into the seat back | 62.8 | 0.20 | 35.0, 35.0 | 6.3, 6.3 |
+| $-x$, thrown into the straps | 56.0 | 0.04 | 28.0, 28.0 | 5.0, 5.0 |
+| $\pm y$, sideways | 58.0 | 0.07 | 15.0, 11.3 | 2.7, 2.0 |
+| $+z$, pressed down along the spine | 52.9 | 0.224 | 15.2, 13.0 | 2.7, 2.0 |
+| $-z$, lifted out of the seat | 47.1 | 0.24 | 13.4, 11.5 | 0 |
+
+All values are from [22], where the standing limits are a proposal for lunar landers. The row follows the sign of $\delta$ (our reading). A limit of 0 means that nothing holds a standing person down: leave that term out of $\beta$, and let the person lose their footing (Tuned). Deconditioned means more than 30 days of flight. The largest $\beta$ of the landing must stay at or below the standard's 1.0 [3]. A seated person may thus take a half-sine pulse that peaks after 45 ms at 25 g on the back but only 11 g along the spine. In a very short hit the limits are speed changes of 7.2 and 3.8 m/s, so a hard landing is survived lying down and on something that crushes. The seated limits hold only for a rigid seat (above 15 Hz), side supports and a multipoint harness [22]. The seat acceleration is taken after any stroke of the couch, and a person without a harness gets the standing limits (Tuned).
+
+Injury follows from the largest $\beta$ divided by the person's hidden g tolerance (1 for the typical person), with the events of CRW-M18 (Tuned): none up to 1, minor up to 1.2, moderate up to 1.5, serious up to 2, and beyond that the landing is not survived.
 
 **Vibration.** Reading and fine control degrade above 0.2 g RMS at 0.5 to 80 Hz (Tuned): $d_{vib} = \min(0.8,\ a_{rms} - 0.2)$ with $a_{rms}$ in g. Before launch, motion between 0.1 and 0.5 Hz stays below 0.05 g RMS [3]. Cross-coupled rotation above 2 rad/s² sustained is not allowed [3].
 
@@ -372,7 +386,7 @@ where $k$ is a probit slope, so a larger $k$ is a steeper curve.
 | Death without medical care | 3.5 | 5.5 | 20 to 60 days |
 | Death with full care | 6.5 | 5.5 | 20 to 60 days |
 
-All unconfirmed. At 1 Gy-Eq, 8% vomit and nobody dies. Which crew member is affected follows a tolerance fixed when they join, as in CRW-M11. Planning limits are 250 mGy-Eq in 30 days and a career limit of 600 mSv (both unconfirmed), and career dose adds 5% lifetime fatal cancer risk per sievert (unconfirmed), shown as a number with a band and never drawn as an in-game death.
+All values in the table are unconfirmed. At 1 Gy-Eq, 8% vomit and nobody dies. Which crew member is affected follows a tolerance fixed when they join, as in CRW-M11. Planning limits are 250 mGy-Eq to the blood-forming organs in 30 days and a career limit of 600 mSv, the same for every age and sex [23]. The standard's 500 mGy-Eq in one year is checked by the planning tool from the flight record. Career dose adds 5% lifetime fatal cancer risk per sievert (unconfirmed), shown as a number with a band and never drawn as an in-game death.
 
 ### CRW-M18 Illness, injury and team
 
@@ -445,6 +459,7 @@ This document owns and publishes CREW. Settlement ledgers in document 11 call CR
 | Machine | 4 | 40 | 10 s |
 | Crew member | 67 | 450 | 10 s, or 0.1 s for acceleration and hypoxia |
 | Suit in use | 6 | 80 | 1 s |
+| Seated or standing person during ground contact | 6 | 60 | 1 ms |
 
 Four vehicles with 4 crew, 5 compartments and 10 machines each need about 1,700 values and, with every crew member on the 0.1 s step, about 80,000 operations per second, a thousandth of the vehicle budget. Models use exp, ln, sqrt, powers, sine, cosine and the error function from the shared math library, which must therefore provide erf. Nothing iterates. The background fleet uses the Campaign ledger: 12 values per crew and one update per day.
 
@@ -468,12 +483,12 @@ The individual multiplier scales, by one factor per person, the quantities with 
 | Sustained acceleration | The CRW-M12 curve for the crew member's condition |
 | Impact risk $\beta$ | 1.0 |
 | Cross-coupled rotation | 2 rad/s² sustained |
-| Unprotected exposure below 6.3 kPa | 90 s (unconfirmed) |
+| Unprotected exposure below 6.3 kPa | 90 s |
 | Decompression sickness, planned protocol | Under 4% with 95% confidence |
 
 ## 8. Validation
 
-Run [`checks/check_07_crew.py`](checks/check_07_crew.py). It takes about 5 seconds and gives 27 passes and 1 miss over all sub-cases. Every row also appears in the collected list that [document 13](13-validation-plan.md) keeps. Venue is where the case will finally run; all of them are reproduced today by the script.
+Run [`checks/check_07_crew.py`](checks/check_07_crew.py). It takes about 5 seconds and gives 30 passes and 2 misses over all sub-cases. Every row also appears in the collected list that [document 13](13-validation-plan.md) keeps. Venue is where the case will finally run; all of them are reproduced today by the script.
 
 | Case | Test | Computed | Published | Tolerance | Venue | Result |
 |---|---|---|---|---|---|---|
@@ -485,29 +500,33 @@ Run [`checks/check_07_crew.py`](checks/check_07_crew.py). It takes about 5 secon
 | CRW-V4a | Apollo 13 crew oxygen, three crew at rest (lb/h) | 0.202 | 0.21 [5] | 5% | headless mission | PASS, assumes 8 h sleep each |
 | CRW-V4b | Apollo 13 oxygen in 82 h, with cabin leaks of 0.014 and 0.027 lb/h [5] (lb) | 19.96 | 20.3 [5] | 5% | headless mission | PASS |
 | CRW-V5 | Mir 1997: minutes from impact to 550 mmHg | 36.8 | about 28 [7] | 10% | headless mission | **MISS** (+31%) |
-| CRW-V6 | Blowdown closed form at 600 s steps against 0.1 s (Pa); airlock pump work against quadrature (kJ) | 56,970; 270.1 | 56,970; 270.1 | 10⁻⁶ | design script | PASS |
-| CRW-V7 | +Gz dimming and loss of vision, uncompensated and compensated (g) | 3.0, 5.1 | 3 to 4, 4 to 6 [6] | published range | component test | PASS, a wide range bounds the model only loosely |
+| CRW-V6 | Blowdown closed form at 600 s steps against 0.1 s (Pa); airlock pump work against quadrature (kJ) | 56,970; 222.0 | 56,970; 222.0 | 10⁻⁶ | design script | PASS |
+| CRW-V7 | +Gz dimming and loss of vision, uncompensated and compensated (g) | 3.6, 5.9 | 3 to 4, 4 to 6 [6] | published range | component test | PASS, a wide range bounds the model only loosely |
 | CRW-V7c | [Mercury-Redstone 3](missions/suborbital-mercury-redstone-3.md) entry pulse against the seated $+A_x$ non-deconditioned limit, as the largest ratio of time above a level to the time allowed | 0.76 | at or below 1 [3] | — | headless mission | PASS |
 | CRW-V8 | Mass balance over 10 days, relative | 4×10⁻¹² | 0 | 10⁻⁹ | design script | PASS |
 | CRW-V9 | Ten days flown as 2 d Live, 6 d Coast, 2 d Live against all Live, two compartments with a schedule, scrubber and leak: CO₂ removed, air leaked, oxygen drawn, cabin CO₂ at the end (kg) | 41.57, 36.17, 44.97, 0.440 | 41.57, 36.17, 45.01, 0.440 | 1% | design script | PASS, worst 0.08% |
 | CRW-V10 | O₂ and CO₂ at the 352 W design spacewalk rate (kg/h) | 0.0884, 0.105 | 0.086, 0.109 [2] | 5% | component test | PASS |
 | CRW-V11 | Hidden-limit mechanism against the published rate: mean serious medical events for a crew of four over 900 days, and the chance of at least one | 0.593, 0.450 | 0.591, 0.446 | 5% | design script | PASS |
+| CRW-V20a, c, d | Largest half-sine acceleration allowed for a standing person on the $+x$, $y$ and $+z$ axes, six rise times from 5 ms to 0.5 s, worst ratio to the published curves | 1.01, 1.03, 0.99 | 1 [22] | 5% | component test | PASS |
+| CRW-V20b | The same for the $-x$ axis | 0.82 | 1 [22] | 5% | component test | **MISS** (−18%) |
+
+**The impact miss.** The source's curve for $-x$ is its $+x$ curve scaled by the two limits, so it seems to be drawn with the $+x$ constants and not with those the source tabulates for $-x$. With the $+x$ constants the model agrees within 1%. We keep the tabulated constants, whose low damping allows up to 18% less, because they err on the side of safety. The curves were read from a small figure to about 1%.
 
 **The Mir miss.** On 25 June 1997 a Progress cargo ship struck the Spektr module. The crew closed its hatch about 11 minutes later, and pressure settled near 690 mmHg from 760 in a station of about 380 m³ [7]. Fitting the hole to that drop gives an effective area of 2.8 cm², and the model then predicts 36.8 minutes from impact to 550 mmHg against a published estimate of about 28. The source does not say whether that was counted from impact or from hatch closure; from hatch closure the model gives 25.8 minutes. We do not take the convenient reading, so it stays a miss until the original pressure record is found.
 
 **Two cases rest on an assumption.** CRW-V4a assumes 8 h of sleep per crew member per day in the powered-down lunar module; with the crew awake throughout the figure is 0.231 lb/h, 10% high, and the case would be a miss. CRW-V7c uses the entry pulse as the flight report describes it: sinusoidal, 0.05 g at 7 min 48 s, 11.0 g at 8 min 20 s, back to about 1 g at 8 min 40 s [8]. Its worst point is 10.1 g held for 13.5 s, a ratio of 0.76 (0.64 for the [reconstructed flight](missions/suborbital-mercury-redstone-3.md), 10.4 g held for 3.7 s) against the non-deconditioned limit but 1.07 against the deconditioned one, so the entry a fresh pilot tolerates is over the limit for a crew returning from months in weightlessness.
 
-**Targets** (need the real implementation or a source not yet read): CRW-V12 Apollo 11 cabin pressure, suit stores used and time outside, with the Apollo spacewalk metabolic rates [18]; CRW-V13 ISS consumables per person-day over a year; CRW-V14 Skylab oxygen, water and body-mass changes; CRW-V15 fatigue against 17 to 19 h awake, reported as comparable to 0.05% blood alcohol [16] (the model gives 77%, not counted as a pass); CRW-V16 ISS headache reports against cabin CO₂ [14]; CRW-V17 the Twins Study over 340 days [17]; CRW-V18 Apollo 13 cabin cooling, which needs the cabin temperature history; CRW-V19 Soyuz 11; CRW-V20 Brinkley response against the published limit tables [11].
+**Targets** (need the real implementation or a source not yet read): CRW-V12 Apollo 11 cabin pressure, suit stores used and time outside, with the Apollo spacewalk metabolic rates [18]; CRW-V13 ISS consumables per person-day over a year; CRW-V14 Skylab oxygen, water and body-mass changes; CRW-V15 fatigue against 17 to 19 h awake, reported as comparable to 0.05% blood alcohol [16] (the model gives 77%, not counted as a pass); CRW-V16 ISS headache reports against cabin CO₂ [14]; CRW-V17 the Twins Study over 340 days [17]; CRW-V18 Apollo 13 cabin cooling, which needs the cabin temperature history; CRW-V19 Soyuz 11.
 
 **Soyuz 11.** On 30 June 1971, cosmonauts Georgy Dobrovolsky, Vladislav Volkov and Viktor Patsayev died when a valve opened and their cabin lost pressure before entry, at about 170 km altitude, within about two minutes [3]. Accounts often give the opening as 1 mm across, which in a 4 m³ cabin (volume unconfirmed) would take nearly 9 hours; a two-minute loss needs about 27 mm. The case will be built from the investigation record rather than the popular figure, and its lesson in the game is that crews wear pressure suits for launch, docking and entry.
 
 ## 9. What is uncertain or speculative
 
 - **Speculative:** partial-gravity health, long-term life in rotating habitats, and plants as a spacecraft's main life support.
-- **Tuned:** the vasomotor and sweating bounds, fire growth, the decompression curve, every impairment curve in CRW-M12 to CRW-M19, team cohesion, and equipment and spares mass.
-- **Unconfirmed:** the time-of-useful-consciousness table, the fatigue constants, the dose-response values and dose limits, suit pressures and store sizes, medical rates, and the bone-loss rate. These have the largest effect on outcomes and should be checked first.
+- **Tuned:** the injury classes above an impact risk of 1, the vasomotor and sweating bounds, fire growth, the decompression curve, every impairment curve in CRW-M12 to CRW-M19, team cohesion, and equipment and spares mass.
+- **Unconfirmed:** the fatigue constants, the dose-response values, suit store sizes, medical rates, and the bone-loss rate. These have the largest effect on outcomes and should be checked first.
 - Individuals differ by about as much as most of these effects, which is why every threshold is a per-person value rather than a fleet average.
-- Eight of the eighteen sources were read in full, three in part, and the rest were seen only as search results; every number from those is marked unconfirmed where it appears.
+- Eight of the 25 sources were read in full, ten in part, and the rest were seen only as search results; every number from those is marked unconfirmed where it appears.
 
 ## 10. Questions for other teams
 
@@ -541,3 +560,13 @@ Seen in search results only, not read:
 16. Williamson and Feyer, sleep deprivation and alcohol, 2000. https://pmc.ncbi.nlm.nih.gov/articles/PMC1739867
 17. *The NASA Twins Study*, Science, 2019. https://pubmed.ncbi.nlm.nih.gov/30975860/
 18. NASA TN D-7883, metabolic rates on Apollo. https://www.nasa.gov/wp-content/uploads/static/history/alsj/tnD7883Metabolic.pdf
+
+Opened later, and read only for the values cited from them:
+
+19. FAA, *Aircraft Operations at Altitudes Above 25,000 Feet Mean Sea Level or Mach Numbers Greater Than .75*, AC 61-107B with change 1. Figure 2-3 and section 2-7. https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_61-107B_CHG_1.pdf
+20. FAA, *Sustained Acceleration Exposure*, training text II.2.7, 2005. https://www.faa.gov/sites/faa.gov/files/about/office_org/headquarters_offices/avs/II.2.7_Sustained_Acceleration_Exposure.doc
+21. E. M. Roth, Lovelace Foundation, *Pressure*, section 12 of a NASA compendium on human responses, NTRS 19690003264. Pages 12-30 to 12-32. https://ntrs.nasa.gov/api/citations/19690003264/downloads/19690003264.pdf
+22. J. Somers, T. Reiber, J. Pattarini, N. Newby, P. Greenhalgh, *Lunar Transient Accelerations White Paper*, NASA JSC, May 2020. Tables 2 and 3, equations 1 to 3, figure 14. https://ntrs.nasa.gov/api/citations/20205003915/downloads/Lunar%20Transient%20Acceleration%20White%20Paper%20FINAL.pdf
+23. NASA, *NASA-STD-3001, Space Flight Human-System Standard, Volume 1, Revision C*, approved 15 September 2023. Section 4.8 and Table 4.8-1. https://standards.nasa.gov/sites/default/files/standards/NASA/C//nasa-std-3001-vol-1-rev-c-signature.pdf
+24. M. Gernhardt, J. Dervay, J. Waligora, D. Fitzpatrick, J. Conkin, chapter 5.4 on spacewalks and decompression sickness, NASA, 2013. https://nasa.gov/wp-content/uploads/2023/03/gernhardt-eva-ops-chp-5.4-2013.pdf
+25. J. Norcross, *Variable Pressure Spacesuits and Human Performance Implications*, NASA, April 2024. https://ntrs.nasa.gov/api/citations/20240004074/downloads/SHOP%20-%20Variable%20Pressure%20Suit_v2.pdf

@@ -8,7 +8,7 @@ A probe built with the hardware of the 1970s can cross the heliopause, the edge 
 | The launch planner shows four numbers for each launch date: crossing year, and the watts, bit rate and Jupiter dose that go with it. | The launch year decides the direction, and the direction changes the trip from 35 years to as much as 87. |
 | A copy of Pioneer 10 fails. A probe of that size needs six or seven of its generators or one Voyager-type unit, slower telemetry steps, a quarter of its radio power kept in the carrier, and a 64 m or 70 m ground antenna. | Its power falls below what its transmitter needs after 32 years. Its slowest telemetry rate stops closing at 82 au, and the ground loses its carrier, the steady tone a receiver locks onto, at 130 au. The heliopause is at 109 au or more. |
 | Probes fly on the full planetary ephemeris. The approximate planet positions used here serve only the planner. | They put Voyager 1 at Jupiter 26 hours early and 1.0% too close. |
-| The planner shows every crossing date with a band, taken from the agency's own estimate of the heliopause ([document 14](../14-world-knowledge.md)). Once the agency knows the distance toward the incoming interstellar gas, the band is two to three years in the good windows. Down the tail it is up to 54 years wide, and those dates are labeled speculative. | The heliopause moves by about 9 au with the solar cycle, and nobody has measured the tail. |
+| The planner shows every crossing date with a band, taken from the agency's own estimate of the heliopause ([document 14](../14-world-knowledge.md)). Once the agency knows the distance toward the incoming interstellar gas, the band is two to three years in the good windows. Down the tail it is up to 93 years wide, and those dates are labeled speculative. | The heliopause moves by about 9 au with the solar cycle, and nobody has measured the tail. |
 | Payload against launch energy comes from flying the player's own launcher. | The launcher table here is fitted to one flight each and is only a check. |
 
 The numbers come from [check_mission_escape_probe.py](../checks/check_mission_escape_probe.py), which is evidence for the design and not game code. Of 15 comparisons with published values, 3 pass and 1 misses. The other 11 agree, but an input, the tolerance or the model itself was chosen with the result in view, so they are fits and don't count as passes ([foundations, section 9](../00-foundations.md#9-how-we-know-it-is-right)).
@@ -179,20 +179,20 @@ In the good windows the Voyager class takes 530 to 580 days to Jupiter, arrives 
 
 ### Dates down the tail
 
-More than 120° from the nose, the heliopause depends on the tail factor $T$ of SWX-M14. The campaign seed fixes its true value, which nobody sees. The agency's estimate in document 14 has a median of 1 and a spread of 0.4 in the logarithm, so 90% of it lies between 0.52 and 1.93. The table gives the value for $T$ = 1 and, in brackets, that range for the same path.
+More than 120° from the nose, the heliopause depends on the tail factor $T$ of SWX-M14. The campaign seed fixes its true value, which nobody sees. The agency's estimate in document 14 has a median of 1 and a spread of 0.4 in the logarithm, so the range that holds the true value 99 times in 100 runs from 0.36 to 2.80. The table gives the value for $T$ = 1 and, in brackets, that 99% range for the same path. It is the one band the planner draws. Straight down the tail it runs from 225 to 554 au, where the 90% range is 247 to 437 au.
 
 | Window | Voyager class: heliopause, au | Crosses | Watts then, three units | Pioneer class: heliopause, au | Crosses | Fast class crosses |
 |---|---|---|---|---|---|---|
-| Jan 1959 | Not in the tail | 2005 | 229 | 215 (197 to 250) | 2026 (2021 to 2038) | 1988 |
-| Mar 1960 | 242 (211 to 302) | 2027 (2018 to 2043) | 177 (197 to 145) | 312 (247 to 437) | 2056 (2036 to 2096) | 1996 |
-| Apr 1961 | 312 (247 to 437) | 2048 (2029 to 2083) | 140 (174 to 93) | 220 (199 to 259) | 2055 (2046 to 2073) | 2020 (2010 to 2040) |
-| May 1962 | 192 (185 to 205) | 2029 (2026 to 2033) | 178 (183 to 168) | Not in the tail | 2021 | 2029 (2026 to 2033) |
-| Jan 1971 | Not in the tail | 2018 | 227 | 230 (205 to 279) | 2043 (2035 to 2059) | 2000 |
-| Mar 1972 | 268 (224 to 352) | 2046 (2034 to 2070) | 162 (188 to 122) | 312 (247 to 437) | 2068 (2048 to 2108) | 2009 |
-| Apr 1973 | 312 (247 to 437) | 2060 (2042 to 2096) | 139 (173 to 92) | 215 (197 to 250) | 2061 (2053 to 2076) | 2039 (2025 to 2065) |
-| May 1974 | 189 (184 to 200) | 2037 (2035 to 2040) | 186 (191 to 178) | Not in the tail | 2030 | 2037 (2035 to 2040) |
+| Jan 1959 | Not in the tail | 2005 | 229 | 215 (191 to 282) | 2026 (2019 to 2048) | 1988 |
+| Mar 1960 | 242 (200 to 358) | 2027 (2015 to 2059) | 177 (205 to 121) | 312 (225 to 553) | 2056 (2029 to 2133) | 1996 |
+| Apr 1961 | 312 (225 to 554) | 2048 (2023 to 2116) | 140 (187 to 64) | 220 (193 to 296) | 2055 (2043 to 2090) | 2020 (2006 to 2058) |
+| May 1962 | 192 (183 to 217) | 2029 (2025 to 2038) | 178 (185 to 159) | Not in the tail | 2021 | 2029 (2025 to 2038) |
+| Jan 1971 | Not in the tail | 2018 | 227 | 230 (196 to 325) | 2043 (2032 to 2074) | 2000 |
+| Mar 1972 | 268 (210 to 431) | 2046 (2030 to 2092) | 162 (197 to 95) | 312 (225 to 554) | 2068 (2041 to 2145) | 2009 |
+| Apr 1973 | 312 (225 to 554) | 2060 (2036 to 2129) | 139 (186 to 64) | 215 (191 to 282) | 2061 (2051 to 2090) | 2039 (2021 to 2090) |
+| May 1974 | 189 (182 to 210) | 2037 (2034 to 2044) | 186 (192 to 171) | Not in the tail | 2030 | 2037 (2034 to 2044) |
 
-A Voyager-class probe sent straight down the tail needs five units for 200 W at the middle date and seven at the late edge. The fast class avoids the tail in 1960 and 1972. A crossing down the tail is the only reading that narrows $T$.
+A Voyager-class probe sent straight down the tail needs five units for 200 W at the middle date and ten at the late edge. The fast class avoids the tail in 1960 and 1972. A crossing down the tail is the only reading that narrows $T$.
 
 ### Flyby distance
 
