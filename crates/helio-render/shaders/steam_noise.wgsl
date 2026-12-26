@@ -22,7 +22,7 @@ fn lumps(p: vec3f, period: i32) -> f32 {
         let d = vec3f(o) + feature(base + o, period) - f;
         near = min(near, dot(d, d));
     }
-    return 1.0 - clamp(sqrt(near), 0.0, 1.0);
+    return 1.0 - clamp(near, 0.0, 1.0);
 }
 
 @compute @workgroup_size(4, 4, 4)

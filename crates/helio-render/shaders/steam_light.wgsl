@@ -23,7 +23,7 @@
 @group(2) @binding(7) var billows: texture_3d<f32>;
 //!include light
 
-const SIMILAR: f32 = 0.20;
+const SIMILAR: f32 = 0.14;
 const SWALLOWED: f32 = 0.004;   // share of the turned light lost to soot and dark water
 const LEAK: f32 = 0.11;         // how fast light leaves through clear air, 1/m
 const CLEAR: f32 = 0.15;        // least extinction the diffusion works with, 1/m
@@ -90,7 +90,7 @@ fn shade(@builtin(global_invocation_id) id: vec3u) {
         bright += luminance(lux);
     }
     textureStore(out_a, id, share);
-    textureStore(out_b, id, vec4f(light * frame.exposure, 0.0));
+    textureStore(out_b, id, vec4f(min(light * frame.exposure, vec3f(6.0e4)), 0.0));
     textureStore(out_c, id, vec4f(toward / max(bright, 1e-9), 0.0));
 }
 
@@ -157,7 +157,7 @@ fn scatter_black(@builtin(global_invocation_id) id: vec3u) { scatter(id, 1u); }
 fn resolve(@builtin(global_invocation_id) id: vec3u) {
     if outside(id) { return; }
     let s = spread[index(id, vec3u(steam.light_cells))];
-    let glow = s.rgb * frame.exposure / (4.0 * PI);
+    let glow = min(s.rgb * frame.exposure / (4.0 * PI), vec3f(6.0e4));
     textureStore(out_a, id, vec4f(glow, s.w));
     let size = dot(cell_size(place(id)), vec3f(2.0 / 3.0));
     let hidden = 1.0 - exp(-s.w / SIMILAR * size);

@@ -58,8 +58,8 @@ fn steam_glow(p: vec3f, uv: vec3f, dir: vec3f, here: vec2f, level: f32, footprin
     let shadow = exp(-min(there, 12.0) * reach * 0.45);
     let c = dot(l, dir);
     let phase = 0.3 * forward(c, 0.8 * even) + 0.7 * forward(c, 0.25 * even);
-    let fold = mix(0.35, 1.0, smoothstep(0.1, 0.75, here.y));
-    return soft * fold * mix(0.75, 1.0, shadow) + sharp * phase * shadow;
+    let fold = mix(0.3, 1.0, smoothstep(0.0, 0.8, here.y));
+    return soft * fold * mix(0.45, 1.0, shadow) + sharp * phase * shadow;
 }
 
 fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
@@ -170,7 +170,7 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     part(&front, ray, 0.0, split, effort.air_samples, noise);
     var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, front.steps);
     if front.open > 0.012 { part(&back, ray, split, end, effort.air_samples, noise.yzwx); }
-    textureStore(out_front, id.xy, vec4f(front.light, select(front.open, 0.0, front.open <= 0.012)));
-    textureStore(out_back, id.xy, vec4f(back.light, select(back.open, 0.0, back.open <= 0.012)));
+    textureStore(out_front, id.xy, vec4f(min(front.light, vec3f(6.0e4)), select(front.open, 0.0, front.open <= 0.012)));
+    textureStore(out_back, id.xy, vec4f(min(back.light, vec3f(6.0e4)), select(back.open, 0.0, back.open <= 0.012)));
     textureStore(out_span, id.xy, vec4f(end, front.first, back.first, 0.0));
 }

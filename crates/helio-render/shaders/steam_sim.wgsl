@@ -18,7 +18,7 @@
 const RISE: f32 = 7.0;          // upward pull on undiluted steam, m/s2
 const CURL: f32 = 0.07;         // vorticity confinement
 const TOP_SPEED: f32 = 45.0;
-const JET_SPEED: f32 = 32.0;
+const JET_SPEED: f32 = 30.0;
 const BLOCK: f32 = 1.6;         // length of the region that throws the steam, m
 
 struct Cell { center: vec3f, size: vec3f }
@@ -100,7 +100,7 @@ fn thrown(p: vec3f) -> Source {
     let t = steam.time;
     let gust = vec3f(noise3(vec3f(p.yz * 0.9, t * 9.0)), noise3(vec3f(p.zy * 0.9 + 31.0, t * 8.0)), noise3(vec3f(p.yz * 0.9 - 17.0, t * 8.0))) - 0.5;
     let speed = JET_SPEED * sqrt(steam.level);
-    let v = speed * vec3f(1.0 + 0.5 * gust.x, 0.10 + 0.45 * gust.y, 0.7 * gust.z);
+    let v = speed * vec3f(1.0 + 0.5 * gust.x, 0.12 + 0.4 * gust.y, 0.7 * gust.z);
     let wet = clamp(steam.deluge, 0.15, 1.2);
     return Source(inside, vec4f(v, (0.55 + 0.65 * smoothstep(0.7, 0.1, r)) * wet * (0.8 + 0.5 * gust.x)));
 }
@@ -115,16 +115,35 @@ fn trench_push(p: vec3f, v: vec3f) -> vec3f {
     return vec3f(max(goal - v.x, 0.0) * core * 4.0 * (1.0 - along), 0.0, 0.0);
 }
 
+fn shake(q: vec3f) -> vec3f {
+    return vec3f(noise3(q), noise3(q.yzx + 19.0), noise3(q.zxy - 23.0)) - 0.5;
+}
+
+// Eddies between the size of a cell and the size of the stream, which start the billows rolling.
+// They travel with the stream and grow with the distance from the bucket.
+fn eddies(p: vec3f, w: f32) -> vec3f {
+    let away = max(p.x - steam.exit.x, 0.0);
+    let present = smoothstep(0.004, 0.05, w) * sqrt(min(steam.level, 1.0));
+    if present <= 0.0 || away > 70.0 { return vec3f(0.0); }
+    let t = steam.time;
+    let near = shake((p - vec3f(13.0 * t, 1.5 * t, 0.0)) / 1.3) * 70.0 * exp(-away / 9.0);
+    let far = shake((p - vec3f(5.0 * t, 2.0 * t, 0.0)) / 4.0) * 26.0 * exp(-away / 28.0);
+    return (near + far) * present;
+}
+
 // Steam gained per second from boiling around the bucket and from spray over the wet ground.
 fn boil(p: vec3f) -> vec4f {
     if steam.level <= 0.001 || steam.deluge <= 0.0 { return vec4f(0.0); }
     let d = p - vec3f(steam.exit.x - 1.0, 0.6, 0.0);
     let bubble = noise3(vec3f(p * 0.8) + vec3f(0.0, -steam.time * 2.0, 0.0));
     let around = exp(-dot(d / vec3f(3.2, 1.3, 2.9), d / vec3f(3.2, 1.3, 2.9))) * smoothstep(0.35, 0.75, bubble);
+    // Water in the trench flashes along its whole length.
+    let q = vec2f(p.z / 2.6, (p.y - 1.0) / 1.5);
+    let trench = exp(-dot(q, q)) * smoothstep(1.0, 4.0, p.x) * smoothstep(24.0, 12.0, p.x) * smoothstep(0.35, 0.7, bubble);
     let spray = exp(-p.y * 2.2) * exp(-pow(p.z / 6.0, 2.0)) * smoothstep(-3.0, 3.0, p.x) * smoothstep(34.0, 14.0, p.x)
         * smoothstep(0.42, 0.7, noise3(vec3f(p.xz * 0.35, steam.time * 0.5)));
     let strength = min(steam.deluge, 1.2) * sqrt(steam.level);
-    return vec4f(0.0, around * 9.0, 0.0, around * 0.9 + spray * 0.05) * strength;
+    return vec4f(0.0, around * 4.0 + trench * 9.0, 0.0, around * 0.45 + trench * 1.2 + spray * 0.05) * strength;
 }
 
 // Cold vapor falling from the tank's vent and, before ignition, from the nozzle.
@@ -153,7 +172,7 @@ fn push(@builtin(global_invocation_id) id: vec3u) {
     // Spray near the ground is heavy with water and stays down.
     let lift = f.w * select(1.0, smoothstep(0.0, 4.0, p.y) * 0.8 + 0.2, f.w > 0.0);
     var push = vec3f(0.0, RISE * lift / (1.0 + 0.6 * abs(lift)), 0.0) + trench_push(p, f.xyz);
-    push += confinement(id, c.size);
+    push += confinement(id, c.size) + eddies(p, f.w);
     let rough = exp(-p.y * 1.5) * 0.8;
     f = vec4f(f.xyz + dt * push, f.w);
     f = vec4f(f.xyz * vec3f(1.0 - dt * rough, 1.0, 1.0 - dt * rough), f.w);

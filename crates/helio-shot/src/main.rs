@@ -5,6 +5,7 @@
 //!            [--chamber 1.0]                    hold the engine at a level, without the simulation
 //!            [--fire-at 0 --cutoff-at 6]        start and stop it
 //!            [--bias -1]                        stops brighter or darker
+//!            [--quality minimum]                what the Mac mini draws; slow without a graphics card
 
 mod args;
 mod cameras;
@@ -13,7 +14,7 @@ mod png_file;
 use args::Args;
 use helio_packets::Plume;
 use helio_render::gpu::Gpu;
-use helio_render::{Quality, Renderer};
+use helio_render::Renderer;
 use helio_seen::{EngineFx, EnginePhase, Seen, SiteAir, StandFx};
 use helio_shape::{EngineShape, StandLayout};
 use helio_time::SimTime;
@@ -24,7 +25,7 @@ fn main() {
     let layout = StandLayout::default();
     let engine = EngineShape { throat_radius: 0.108, exit_radius: 0.205, chamber_radius: 0.17, chamber_length: 0.42, nozzle_length: 0.42 };
     let started = std::time::Instant::now();
-    let mut renderer = Renderer::new(gpu.clone(), args.size, wgpu::TextureFormat::Rgba8UnormSrgb, layout, engine, Quality::CHECK);
+    let mut renderer = Renderer::new(gpu.clone(), args.size, wgpu::TextureFormat::Rgba8UnormSrgb, layout, engine, args.quality);
     eprintln!("load {:.1} s", started.elapsed().as_secs_f32());
 
     let target = gpu.texture("shot", [args.size[0], args.size[1], 1], wgpu::TextureDimension::D2, wgpu::TextureFormat::Rgba8UnormSrgb, wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC, 1);
