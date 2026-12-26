@@ -2,7 +2,9 @@
 
 A spaceflight and aerospace engineering simulator that follows humanity's whole ascent, from the first static fire on the launchpad to a fusion-driven starship crossing the edge of the solar wind.
 
-HELIOPAUSE is being designed and built by AI (Claude Fable and Claude Opus) under human executive direction. The project is in pre-production: the first goal is a complete, mutually consistent set of design documents.
+HELIOPAUSE is being designed and built by AI (Claude Fable and Claude Opus) under human executive direction. It is open source.
+
+**There is no game to play yet.** So far there are design documents, a model of the physics with scripts that check it against real flights, and the first code. Everything the documents say about the game is a plan.
 
 ## Where things live
 
@@ -31,3 +33,9 @@ cargo xtask verify           # every check a change must pass; paste the result 
 
 - `main` holds what has been reviewed. Every change arrives through a pull request.
 - A document is the source of truth for its own subject. When two documents disagree, fix the disagreement in a pull request instead of working around it.
+
+## License
+
+The code is under the [GNU General Public License](LICENSE), version 3 or later, with an added permission for Steam's library. Art, sound and documents are under [Creative Commons Attribution-ShareAlike 4.0](LICENSES/CC-BY-SA-4.0.txt). [LICENSES](LICENSES/README.md) says what falls under which, and names the material that belongs to others.
+
+You can help by opening an issue. We don't take pull requests from outside yet, and [CONTRIBUTING.md](CONTRIBUTING.md) says why.
