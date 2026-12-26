@@ -71,9 +71,13 @@ fn tables(cases: &mut Cases) {
         let text = garden(header, id) + &format!("| {next} | The hedge is cut. |\n");
         cases.fault(&format!("a table that seems to define ids {name}, and can't be read"), &[GARDEN, id], move |f| f.write(GARDEN, &text));
     }
-    for (name, id) in
-        [("ids that other tables define", "LAB-05"), ("ids with a V that other tables define", "PEN-V3a"), ("lamps whose names only look like ids", "RS-232")]
-    {
+    for (name, id) in [
+        ("ids that other tables define", "LAB-05"),
+        ("ids with a V that other tables define", "PEN-V3a"),
+        ("lamps whose names only look like ids", "RS-232"),
+        ("heights, which are no checks", "GLO-30"),
+        ("places, which are no checks", "WGS-84"),
+    ] {
         cases.honest(&format!("a table of {name}"), move |f| f.write(GARDEN, &garden("Probe", id)));
     }
     cases.honest("a table without ids", |f| f.write(GARDEN, &garden("Probe", "The north gate")));

@@ -150,22 +150,44 @@ fn agreed_wrongly(cases: &mut Cases) {
     });
 }
 
-/// Agreements that `main` has already, and that a later step back can't use again.
+/// Agreements that `main` has already. They stay with their date and check, and a later step back can't use them again.
 fn old_agreements(cases: &mut Cases) {
-    const NEW: &str = "| 2026-12-27 | LAB-01 | Its limit, once more | The new bench is slower | Technical director |\n";
+    const SAME_DAY: &str = "| 2026-12-27 | LAB-01 | Its limit, once more | The new bench is slower | Technical director |\n";
+    const LATER: &str = "| 2027-01-15 | LAB-01 | Its limit, once more | The new bench is slower | Technical director |\n";
+    const LAST: &str = "| 2026-12-27 | LAB-02 | Its limit or its place | The bench was replaced | Technical director |\n";
     let loosen = |f: &Folder| edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20");
     let old = |f: &Folder, id: &str| {
         agree(f, id)?;
         f.becomes_main()
     };
     for (name, id, from, to) in [
-        ("with another reason", "LAB-01", "The bench was replaced", "The bench was replaced in May"),
         ("with another date", "LAB-01", "2026-12-27", "2026-12-28"),
         ("that was about another check", "LAB-02", "| LAB-02 |", "| LAB-01 |"),
         ("that now takes in another check", "LAB-02", "| LAB-02 |", "| LAB-02, LAB-01 |"),
+        ("that is gone", "LAB-02", LAST, ""),
+    ] {
+        let change = move |f: &Folder| {
+            old(f, id)?;
+            f.swap(LOOSENED, from, to)
+        };
+        cases.fault(&format!("an old agreement {name}, and nothing looser"), &[LOOSENED], change);
+        cases.fault(&format!("an old agreement {name}, beside a looser limit with a new one"), &[LOOSENED], move |f| {
+            change(f)?;
+            loosen(f)?;
+            f.add(LOOSENED, LATER)
+        });
+    }
+    cases.fault("one of two old agreements of the same day about the same check gone", &[LOOSENED], move |f| {
+        f.add(LOOSENED, SAME_DAY)?;
+        old(f, "LAB-01")?;
+        f.swap(LOOSENED, SAME_DAY, "")
+    });
+    for (name, from, to) in [
+        ("with another reason", "The bench was replaced", "The bench was replaced in May"),
+        ("with another description", "Its limit or its place", "Its limit"),
     ] {
         let reword = move |f: &Folder| {
-            old(f, id)?;
+            old(f, "LAB-01")?;
             f.swap(LOOSENED, from, to)
         };
         cases.fault(&format!("a looser limit, and an old agreement {name}"), &["LAB-01", ROWS], move |f| {
@@ -175,14 +197,14 @@ fn old_agreements(cases: &mut Cases) {
         cases.honest(&format!("a looser limit, an old agreement {name}, and a new one"), move |f| {
             reword(f)?;
             loosen(f)?;
-            f.add(LOOSENED, NEW)
+            f.add(LOOSENED, SAME_DAY)
         });
         cases.honest(&format!("an old agreement {name}, and nothing looser"), reword);
     }
     cases.honest("a second agreement of the same day", move |f| {
         old(f, "LAB-01")?;
         loosen(f)?;
-        f.add(LOOSENED, NEW)
+        f.add(LOOSENED, SAME_DAY)
     });
     cases.fault("a second agreement of the same day, about another check", &["LAB-01", ROWS], move |f| {
         old(f, "LAB-01")?;
@@ -232,6 +254,8 @@ fn simulation(cases: &mut Cases) {
 fn springs(cases: &mut Cases) {
     for (name, id, from, to) in [
         ("a larger number", "SPR-V1", "| 1 mm |", "| 2 mm |"),
+        ("the same number in a smaller unit", "SPR-V1", "| 1 mm |", "| 1 µm |"),
+        ("a smaller number in a smaller unit", "SPR-V1", "| 1 mm |", "| 0.5 µm |"),
         ("the same number in a larger unit", "SPR-V1", "| 1 mm |", "| 1 km |"),
         ("a larger factor", "SPR-V6", "| factor 2 |", "| factor 3 |"),
         ("a smaller number in a larger unit", "SPR-V1", "| 1 mm |", "| 0.5 cm |"),
@@ -265,6 +289,7 @@ fn main_moved_on(cases: &mut Cases) {
         f.git(&["switch", "--quiet", "change"])
     };
     cases.honest("a limit that main has made stricter since", move |f| on_main(f, |f| edit_row(f, ROWS, "clock error after a day", "at_most", "at_most = 5")));
+    cases.honest("an agreement that main has gained since", move |f| on_main(f, |f| agree(f, "LAB-01")));
     cases.honest("a row that main has gained since", move |f| {
         on_main(f, |f| f.add(ROWS, &row("LAB-05", "expected = 0\nwithin = 0\nnote = \"Always, so it may never fail to.\"")))
     });

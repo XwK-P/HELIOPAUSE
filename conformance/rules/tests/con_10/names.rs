@@ -35,6 +35,8 @@ fn refused(cases: &mut Cases) {
         ("with two blanks between its words", "title = \"The Blue  Origin stand\"\n"),
         ("with a new line between its words", "body = \"\"\"\nThe stand of Space\nShuttle crews\n\"\"\"\n"),
         ("with a new line and blanks between its words", "body = \"\"\"\nThe stand of Space\n    Shuttle crews\n\"\"\"\n"),
+        ("in a key of two words", "blue_origin = 3\n"),
+        ("with a slash between its words", "title = \"The Blue/Origin stand\"\n"),
         ("of three letters in a key", "esa = 3\n"),
         ("of three letters in a key, with other capitals", "Esa_stand = 3\n"),
         ("in a list", "lines = [\"The gate\", \"The NASA stand\"]\n"),
@@ -51,7 +53,9 @@ fn refused(cases: &mut Cases) {
         let text = if name.ends_with(".toml") { "title = \"The NASA stand\"\n" } else { "\"The NASA stand\"\n" };
         cases.fault(&format!("a real name in {name}"), &[&format!("packs/base/extra/{name}")], move |f| shown(f, name, usage, text));
     }
-    for name in ["nasa.txt", "nasa_stand.txt", "SpaceX-gate.txt", "blue-origin.txt", "Blue Origin.txt", "stand.soyuz.txt", "esa.txt", "Esa-gate.txt"] {
+    for name in
+        ["nasa.txt", "nasa_stand.txt", "SpaceX-gate.txt", "blue-origin.txt", "Blue Origin.txt", "blue_origin.txt", "stand.soyuz.txt", "esa.txt", "Esa-gate.txt"]
+    {
         cases.fault(&format!("a file named {name}"), &[&format!("packs/base/extra/{name}")], move |f| shown(f, name, "geometry", "one small thing\n"));
     }
     cases.fault("a real name in a drawing", &["packs/base/extra/sign.svg"], |f| shown(f, "sign.svg", "icon", "<svg><text>The NASA stand</text></svg>\n"));
@@ -98,6 +102,7 @@ fn allowed(cases: &mut Cases) {
     for (what, text) in [
         ("words that hold the letters of a name", "title = \"Mesa ridge, in the lee of a mesa. Vanasana.\"\n"),
         ("words in capitals that hold the letters of a name", "title = \"MESA RIDGE\"\nmesa = 3\n"),
+        ("the words of a name far apart in a key", "blue_light_of_unknown_origin = 3\n"),
         ("the words of a name in two sentences", "title = \"The gate is blue. Origin of the wind: north.\"\n"),
         ("the words of another name in two sentences", "title = \"The hall has space. Shuttle buses stop outside.\"\n"),
         ("a word of another language", "title = \"Esa puerta, esa noche\"\n"),
