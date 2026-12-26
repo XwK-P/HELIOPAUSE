@@ -44,7 +44,7 @@ fn cross_box(origin: vec3f, dir: vec3f) -> vec2f {
 }
 
 // Light sent toward the camera by steam at `p`, per unit of extinction.
-fn steam_glow(p: vec3f, uv: vec3f, dir: vec3f, here: vec2f, level: f32, footprint: f32) -> vec3f {
+fn steam_glow(p: vec3f, uv: vec3f, dir: vec3f, here: vec2f, footprint: f32) -> vec3f {
     let soft = textureSampleLevel(glow, linear_clamp, uv, 0.0).rgb;
     let sharp = textureSampleLevel(direct, linear_clamp, uv, 0.0).rgb;
     let aim = textureSampleLevel(toward, linear_clamp, uv, 0.0).xyz;
@@ -54,7 +54,7 @@ fn steam_glow(p: vec3f, uv: vec3f, dir: vec3f, here: vec2f, level: f32, footprin
     let reach = 0.35 * eddy_size(p);
     let q = p + l * reach;
     let quv = grid_uv(q);
-    let there = detailed(q, quv, textureSampleLevel(flow, linear_clamp, quv, 0.0).w, level, max(footprint, reach * 0.3)).x;
+    let there = detailed(q, quv, steam_at(quv), max(footprint, reach * 0.3)).x;
     let shadow = exp(-min(there, 12.0) * reach * 0.45);
     let c = dot(l, dir);
     let phase = 0.3 * forward(c, 0.8 * even) + 0.7 * forward(c, 0.25 * even);
@@ -76,15 +76,14 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
             t += max(min(block.x, min(block.y, block.z)), 0.3);
             continue;
         }
-        let level = textureSampleLevel(cover, linear_clamp, uv, 0.0).x;
-        let w = textureSampleLevel(flow, linear_clamp, uv, 0.0).w;
+        let s = steam_at(uv);
         let eddy = eddy_size(p);
         let ds = max(0.10 + 0.13 * eddy, r.footprint * t * 1.2);
-        if abs(w) <= DRY || abs(w) < 0.06 * level { t += ds * 1.5; continue; }
-        let here = detailed(p, uv, w, level, r.footprint * t);
+        if is_empty(s) { t += ds * 1.5; continue; }
+        let here = detailed(p, uv, s, r.footprint * t);
         if here.x > 0.002 {
             let lost = exp(-here.x * ds);
-            let seen = steam_glow(p, uv, r.dir, here, level, r.footprint * t);
+            let seen = steam_glow(p, uv, r.dir, here, r.footprint * t);
             (*m).light += seen * (*m).open * (1.0 - lost);
             (*m).open *= lost;
             if (*m).open < 0.95 && (*m).first <= 0.0 { (*m).first = t; }

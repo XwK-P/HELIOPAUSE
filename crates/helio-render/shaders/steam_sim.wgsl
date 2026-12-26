@@ -139,16 +139,16 @@ fn eddies(p: vec3f, w: f32) -> vec3f {
 // Steam gained per second from boiling around the bucket and from spray over the wet ground.
 fn boil(p: vec3f) -> vec4f {
     if steam.level <= 0.001 || steam.deluge <= 0.0 { return vec4f(0.0); }
-    let d = p - vec3f(steam.exit.x - 1.0, 0.6, 0.0);
+    let d = p - vec3f(steam.exit.x - 3.4, 0.6, 0.0);
     let bubble = noise3(vec3f(p * 0.8) + vec3f(0.0, -steam.time * 2.0, 0.0));
-    let around = exp(-dot(d / vec3f(3.2, 1.3, 2.9), d / vec3f(3.2, 1.3, 2.9))) * smoothstep(0.35, 0.75, bubble);
+    let around = exp(-dot(d / vec3f(3.0, 0.9, 3.4), d / vec3f(3.0, 0.9, 3.4))) * smoothstep(0.35, 0.75, bubble);
     // Water in the trench flashes along its whole length.
     let q = vec2f(p.z / 2.6, (p.y - 1.0) / 1.5);
-    let trench = exp(-dot(q, q)) * smoothstep(4.0, 11.0, p.x) * smoothstep(26.0, 16.0, p.x) * smoothstep(0.35, 0.7, bubble);
+    let trench = exp(-dot(q, q)) * smoothstep(6.0, 12.0, p.x) * smoothstep(26.0, 16.0, p.x) * smoothstep(0.35, 0.7, bubble);
     let spray = exp(-p.y * 2.2) * exp(-pow(p.z / 6.0, 2.0)) * smoothstep(-3.0, 3.0, p.x) * smoothstep(34.0, 14.0, p.x)
         * smoothstep(0.42, 0.7, noise3(vec3f(p.xz * 0.35, steam.time * 0.5)));
     let strength = min(steam.deluge, 1.2) * sqrt(steam.level);
-    return vec4f(0.0, around * 1.5 + trench * 12.0, 0.0, around * 0.45 + trench * 1.2 + spray * 0.05) * strength;
+    return vec4f(0.0, trench * 12.0, 0.0, around * 0.25 + trench * 1.2 + spray * 0.05) * strength;
 }
 
 // Cold vapor falling from the tank's vent and, before ignition, from the nozzle.
