@@ -73,8 +73,7 @@ fn shade(@builtin(global_invocation_id) id: vec3u) {
         let e = frame.emitters[i];
         let to = e.position - p;
         let r2 = max(dot(to, to), max(e.radius * e.radius, least));
-        let part = select(select(select(3, 2, i < 13u), 1, i < 10u), 0, i < 8u);
-        let lux = e.intensity * share[part] * emitter_visibility(i, p, vec3f(0.0)) / r2;
+        let lux = e.intensity * share[fire_part(i)] * emitter_visibility(i, p, vec3f(0.0)) / r2;
         let y = luminance(lux);
         light += lux;
         toward += to / sqrt(max(dot(to, to), 1e-4)) * y;

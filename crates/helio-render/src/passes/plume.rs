@@ -11,9 +11,12 @@ use crate::frame::{EmitterUniform, FrameUniform};
 use crate::gpu::{Bind, Gpu, HDR, half_float};
 
 /// Mirrors `JET_TABLE_SCALE` in shaders/plume.wgsl.
-const TABLE_SCALE: f32 = 1024.0;
-/// Mirrors `TURNED_GLOW` in shaders/plume.wgsl.
-const TURNED_GLOW: f32 = 6.5e5;
+const TABLE_SCALE: f32 = 64.0;
+/// The one dial for how bright the fire is, as a share of what the simulation expects, which is good to a
+/// factor of three (PRP-M22). Direction: the flame's brightness belongs to the simulation.
+pub const FIRE_DIAL: f32 = 1.0;
+/// Lights that stand for the patch where the jet strikes the deflector.
+pub const STRIKE_PIECES: usize = 2;
 
 pub struct PlumePass {
     table: TextureView,
@@ -25,7 +28,7 @@ pub struct PlumePass {
 impl PlumePass {
     /// `length` is the free distance between nozzle and deflector.
     pub fn new(gpu: &Gpu, frame_layout: &BindGroupLayout, rated: &Plume, length: f64) -> PlumePass {
-        let jet = JetTable::new(rated, length);
+        let jet = JetTable::new(rated, length, f64::from(FIRE_DIAL));
         let table = upload(gpu, &jet);
         let layout = gpu.layout("plume", ShaderStages::FRAGMENT, &[
             Bind::Depth(&gpu.target("any depth", [1, 1], crate::gpu::DEPTH), TextureViewDimension::D2),
@@ -56,27 +59,28 @@ impl PlumePass {
         for (i, e) in emitters.iter_mut().enumerate() {
             e.intensity = if i < PIECES {
                 let mix = |k: usize| self.pieces[low][i][k] * (1.0 - blend) + self.pieces[low + 1][i][k] * blend;
-                Vec3::new(mix(0) as f32, mix(1) as f32, mix(2) as f32) * fade as f32
+                let jet = Vec3::new(mix(0) as f32, mix(1) as f32, mix(2) as f32) * fade as f32;
+                if i == 0 { jet + small_light(frame) } else { jet }
             } else {
-                turned_light(e.position - Vec3::new(frame.bucket_exit.x, 0.0, 0.0), i < PIECES + 2, chamber)
+                strike_light(chamber) / STRIKE_PIECES as f32
             };
         }
     }
 }
 
-/// Candela from a stretch of the turned exhaust: `turned_exhaust` in shaders/plume.wgsl summed over its
-/// cross-section. `place` is measured from the bucket's opening.
-fn turned_light(place: Vec3, in_bucket: bool, chamber: f32) -> Vec3 {
-    let past = place.x.max(0.0);
-    let along = if in_bucket { 1.4 + place.x * 0.5 } else { 2.12 + past };
-    let stretch = if in_bucket { 1.2 } else { 1.9 };
-    let thick = 0.20 + 0.10 * along + 0.05 * past;
-    let wide = (0.38 + 0.24 * along).min(1.9);
-    // The sheet's cross-section: a bell across its thickness, a flat top across its width.
-    let area = thick * (std::f32::consts::PI / 1.2).sqrt() * wide * 1.81;
-    let hot = (-past / 3.2).exp() * (0.80 - 0.075 * past).max(0.0);
-    let tint = Vec3::new(1.95, 0.60, 0.03).lerp(Vec3::new(1.45, 0.88, 0.26), hot.clamp(0.0, 1.0));
-    tint * (TURNED_GLOW * chamber * hot * (0.25 + 0.7 * hot) * 0.6 * area * stretch)
+/// Candela from the igniter's sparks and from fuel that burns at the lip after shutdown.
+fn small_light(frame: &FrameUniform) -> Vec3 {
+    let lazy = Vec3::new(2.2, 0.72, 0.05) * (LAZY_LIGHT * FIRE_DIAL * frame.lazy * frame.lazy);
+    let sparks = Vec3::new(2.0, 0.78, 0.13) * (120.0 * frame.igniter);
+    lazy + sparks
+}
+/// Leftover flame at its largest, cd (docs/simulation/missions/first-static-firing.md, start and shutdown).
+const LAZY_LIGHT: f32 = 1300.0;
+
+/// Candela from the patch where the jet strikes the deflector: `strike` in shaders/plume.wgsl summed up.
+/// The jet no longer reaches the plate at speed below a fifth of rated pressure.
+fn strike_light(chamber: f32) -> Vec3 {
+    Vec3::new(2.05, 0.74, 0.06) * (5400.0 * FIRE_DIAL * chamber * ((chamber - 0.15) / 0.2).clamp(0.0, 1.0))
 }
 
 fn upload(gpu: &Gpu, jet: &JetTable) -> TextureView {

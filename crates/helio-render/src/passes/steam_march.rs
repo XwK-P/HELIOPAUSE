@@ -11,8 +11,6 @@ use crate::gpu::{Bind, Gpu, HDR, draw_fullscreen};
 /// Images whose size follows the window, and the groups that hold them.
 pub struct SteamImages {
     size: [u32; 2],
-    /// The steam before and behind the fire: its light, and the share it lets through.
-    pub sides: [TextureView; 2],
     march: BindGroup,
     composite: BindGroup,
 }
@@ -65,7 +63,6 @@ impl SteamMarch {
         let parts = Parts::new(gpu, size);
         SteamImages {
             size,
-            sides: [parts.0[0].clone(), parts.0[1].clone()],
             march: gpu.bind("steam march", &self.march_layout, &march_binds(&self.effort, &parts, images, shadows, steam, light)),
             composite: gpu.bind("steam composite", &self.composite_layout, &composite_binds(&parts, images)),
         }

@@ -3,7 +3,7 @@
 use bytemuck::{Pod, Zeroable};
 use glam::{DVec3, Mat4, Vec2, Vec3};
 
-pub const MAX_EMITTERS: usize = 16;
+pub const MAX_EMITTERS: usize = 10;
 pub const MAX_LAMPS: usize = 8;
 
 /// The camera belongs to the shell. Positions are in the scene's frame.
@@ -68,7 +68,7 @@ pub struct FrameUniform {
     pub impact: Vec3,
     pub lazy: f32,
     pub fog_color: Vec3,
-    pub spare: f32,
+    pub fire_dial: f32,
     pub bucket_exit: Vec3,
     /// Angle one pixel covers, radians.
     pub pixel_angle: f32,

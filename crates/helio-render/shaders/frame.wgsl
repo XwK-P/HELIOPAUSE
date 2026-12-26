@@ -4,7 +4,7 @@
 // and is applied before anything is written to a 16-bit float target.
 
 const PI: f32 = 3.14159265359;
-const MAX_EMITTERS: u32 = 16u;
+const MAX_EMITTERS: u32 = 10u;
 const MAX_LAMPS: u32 = 8u;
 
 // A piece of burning exhaust that lights the scene.
@@ -55,10 +55,10 @@ struct Frame {
     impact: vec3f,               // where the jet meets the deflector
     lazy: f32,                   // slow yellow flame at start and shutdown, 0 to 1
     fog_color: vec3f,
-    spare: f32,
+    fire_dial: f32,              // light of the exhaust over what the simulation expects
     bucket_exit: vec3f,          // center of the opening the turned exhaust leaves through
     pixel_angle: f32,            // angle one pixel covers, radians
-    emitters: array<Emitter, 16>,
+    emitters: array<Emitter, 10>,
     lamps: array<Lamp, 8>,
 }
 

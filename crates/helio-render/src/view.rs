@@ -115,7 +115,7 @@ impl View {
         let glare = passes.glare.images(gpu, size, &taa.results);
         View {
             size,
-            meter: passes.meter.group(gpu, &canvas.lit, &canvas.steam.sides),
+            meter: passes.meter.group(gpu, &canvas.lit),
             output: passes.output.groups(gpu, &taa.results, glare.veil(), &canvas.images.depth),
             canvas,
             mirror,

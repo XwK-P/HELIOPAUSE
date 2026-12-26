@@ -125,7 +125,7 @@ fn lit_air(p: vec3f, dir: vec3f, dice: vec4f) -> vec3f {
 
 // Steam and air from `a` to `b`. Air samples crowd where the ray passes the fire.
 fn part(m: ptr<function, March>, r: Ray, a: f32, b: f32, samples: u32, noise: vec4f) {
-    let heart = steam.clusters[1].xyz + vec3f(1.0, 1.5, 0.0);
+    let heart = steam.clusters[2].xyz + vec3f(0.0, 1.0, 0.0);
     let closest = dot(heart - r.origin, r.dir);
     let gap = max(length(r.origin + r.dir * closest - heart), 0.5);
     let far = min(b, AIR_REACH);

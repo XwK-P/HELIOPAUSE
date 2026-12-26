@@ -3,7 +3,7 @@
 
 // Mirrors JetTable::new in helio-render-plume.
 const JET_RADIUS_GROWTH: f32 = 0.145;
-const JET_TABLE_SCALE: f32 = 1024.0;    // stored emission is this much smaller, to fit 16-bit floats
+const JET_TABLE_SCALE: f32 = 64.0;      // stored emission is this much smaller, to fit 16-bit floats
 
 struct Fire {
     glow: vec3f,        // cd/m² per meter
@@ -45,44 +45,92 @@ fn nozzle_throat_glow(x: f32, r: f32) -> Fire {
     return Fire(exit.rgb * (JET_TABLE_SCALE * exp2(6.0 * up)), exit.a);
 }
 
-// The exhaust after the bucket has turned it: a flat, torn sheet of flame that runs along the trench.
-// Mirrors `turned_light` in src/passes/plume.rs.
-fn turned_exhaust(p: vec3f) -> Fire {
+// Where the jet stops against the deflector's sloping face, its gas reheats to 2,940 K: a small flat patch,
+// the brightest place on the stand. The water puts out whatever goes on along the bucket.
+// Its light is `strike_light` in src/passes/plume.rs.
+fn strike(p: vec3f) -> Fire {
     let level = frame.engine_level;
-    if level < 0.02 { return Fire(vec3f(0.0), 0.0); }
-    let a = frame.impact;
-    let b = frame.bucket_exit;
-    var along: f32;     // meters from the impact
-    var across: f32;    // meters from the middle of the sheet, upward
-    if p.x < b.x {
-        let q = vec2f((b.x - p.x) / (b.x - a.x), (a.y - p.y) / (a.y - b.y));
-        if q.y < -0.4 { return Fire(vec3f(0.0), 0.0); }
-        along = atan2(max(q.y, 0.0), q.x) * 1.35;
-        across = (1.0 - length(q)) * 0.5 * (a.y - b.y + b.x - a.x) * 0.8;
-    } else {
-        along = 2.12 + (p.x - b.x);
-        across = p.y - b.y - 0.05 * (p.x - b.x);
-    }
-    let past = max(along - 2.12, 0.0);
-    let move_ = vec3f(along * 0.9 - frame.time * 22.0, across * 2.2, p.z * 1.5);
-    let warp = noise3(move_ * 0.7 + vec3f(3.1, frame.time * 1.7, 7.7)) - 0.5;
-    let n = fbm3(move_ + vec3f(0.0, warp * 2.0, warp * 1.5), 4) - 0.5;
-    let thick = 0.20 + 0.10 * along + 0.05 * past;
-    let wide = min(0.38 + 0.24 * along, 1.9);
-    let u = (across + warp * 0.5 * thick) / thick;
-    let v = p.z / wide;
-    let shape = exp(-u * u * 1.2 - v * v * v * v) ;
-    let body = max(shape + n * (0.9 + 0.16 * past) * smoothstep(0.02, 0.5, shape) - 0.05 - 0.075 * past, 0.0);
-    let heat = exp(-past / 3.2) * smoothstep(-0.2, 0.3, along);
-    let hot = body * heat;
-    // Hot parts are yellow, cooler ones go to deep orange.
-    let tint = mix(vec3f(1.95, 0.60, 0.03), vec3f(1.45, 0.88, 0.26), smoothstep(0.1, 0.9, hot));
-    return Fire(tint * (TURNED_GLOW * level * hot * (0.25 + hot)), 0.25 * body * heat);
+    if level < 0.05 { return Fire(vec3f(0.0), 0.0); }
+    let q = p - frame.impact;
+    let off = (q.x + q.y) * 0.7071;             // out of the plate
+    let down = (q.x - q.y) * 0.7071;            // along it, the way the gas goes
+    let n = noise3(vec3f(down * 7.0 - frame.time * 23.0, off * 9.0, q.z * 7.0)) - 0.5;
+    let m = noise3(vec3f(down * 17.0 - frame.time * 31.0, off * 20.0, q.z * 17.0)) - 0.5;
+    let spread = select(STRIKE_SIZE.x, STRIKE_SIZE.x * 2.0, down > 0.0);
+    let u = vec3f(down / spread, (off - 0.04 - 0.05 * max(down, 0.0)) / STRIKE_SIZE.y, q.z / STRIKE_SIZE.z);
+    let far = dot(u, u) * (1.0 + 0.9 * (n + 0.6 * m) * smoothstep(0.3, 2.0, dot(u, u)));
+    let heat = exp(-far);
+    let strength = clamp((level - 0.15) / 0.2, 0.0, 1.0) * level;
+    let tint = mix(vec3f(2.15, 0.70, 0.02), vec3f(1.90, 0.79, 0.12), heat);
+    return Fire(tint * (STRIKE_GLOW * frame.fire_dial * strength * heat), 0.0);
 }
-const TURNED_GLOW: f32 = 6.5e5;
+const STRIKE_SIZE = vec3f(0.24, 0.05, 0.25);    // along the plate, out of it, across it, m
+// cd/m² per meter. Adds up to the 5,400 cd of PRP-M22's worked stand.
+const STRIKE_GLOW: f32 = 2.15e5;
+
+// What is left in the engine burns in the open air after shutdown: slow, sooty tongues that hang from the
+// lip, curl around it and rise. Their light is `lazy_light` in src/passes/plume.rs.
+fn lazy_flame(p: vec3f) -> Fire {
+    if frame.lazy <= 0.0 { return Fire(vec3f(0.0), 0.0); }
+    let q = p - frame.nozzle;
+    let r = length(q.xz);
+    let size = mix(0.35, 1.0, frame.lazy);
+    // Below the lip the flame fills the opening, above it a ring climbs the outside of the bell.
+    let below = r / (frame.nozzle_radius * mix(1.05, 0.55, clamp(-q.y / (0.9 * size), 0.0, 1.0)));
+    let above = abs(r - frame.nozzle_radius * 1.25 - 0.12 * q.y) / (0.09 + 0.05 * q.y);
+    let reach = select(-q.y / (0.9 * size), q.y / (0.8 * size), q.y > 0.0);
+    if reach >= 1.0 { return Fire(vec3f(0.0), 0.0); }
+    let from_edge = select(below, above, q.y > 0.0);
+    let t = frame.time;
+    let turn = atan2(q.z, q.x);
+    let sway = noise3(vec3f(q.x * 4.0, q.y * 2.5 - t * 1.9, q.z * 4.0 + 3.0));
+    let lick = noise3(vec3f(q.x * 9.0 + sway * 2.0, q.y * 5.0 - t * 3.4, q.z * 9.0));
+    let tongue = noise3(vec3f(cos(turn) * 1.7, t * 0.8 - q.y, sin(turn) * 1.7));
+    let body = 1.15 - from_edge * from_edge - reach * reach * 1.1 + (sway - 0.5) * 1.5 + (lick - 0.5) * 0.9 + (tongue - 0.6) * 1.2 * smoothstep(0.0, 0.3, reach);
+    let heat = smoothstep(0.1, 0.9, body);
+    if heat <= 0.0 { return Fire(vec3f(0.0), 0.0); }
+    let tint = mix(vec3f(2.6, 0.63, 0.02), vec3f(1.95, 0.80, 0.08), heat);
+    return Fire(tint * (LAZY_GLOW * frame.fire_dial * heat * heat * smoothstep(0.0, 0.25, frame.lazy)), 0.5 * heat);
+}
+const LAZY_GLOW: f32 = 8.0e3;   // cd/m² per meter: soot at 1,700 K (PRP-M22, leftover flame)
 
 fn fire(p: vec3f) -> Fire {
     let j = free_jet(p);
-    let t = turned_exhaust(p);
-    return Fire(j.glow + t.glow, j.extinction + t.extinction);
+    let t = strike(p);
+    let l = lazy_flame(p);
+    return Fire(j.glow + t.glow + l.glow, j.extinction + t.extinction + l.extinction);
 }
+
+// Sparks the igniter throws down through the nozzle, as streaks of light seen along a ray.
+fn sparks(o: vec3f, d: vec3f, end: f32) -> vec3f {
+    if frame.igniter <= 0.0 { return vec3f(0.0); }
+    let mouth = frame.nozzle + vec3f(0.0, 0.25, 0.0);
+    let near = dot(mouth - o, d);
+    if near < 0.0 || length(o + d * near - mouth) > 5.0 { return vec3f(0.0); }
+    var light = vec3f(0.0);
+    for (var i = 0; i < 40; i++) {
+        let clock = frame.time * 1.6 + hash3(vec3i(i, 1, 0));
+        let life = i32(floor(clock));
+        let age = fract(clock) * 0.62;
+        let h = vec3f(hash3(vec3i(i, life, 1)), hash3(vec3i(i, life, 2)), hash3(vec3i(i, life, 3)));
+        let turn = h.x * 2.0 * PI;
+        let out = 1.7 * h.y;
+        let v = vec3f(cos(turn) * out, -3.0 - 6.0 * h.z, sin(turn) * out);
+        let now = mouth + v * age - vec3f(0.0, 4.9 * age * age, 0.0);
+        let tail = now - (v - vec3f(0.0, 9.8 * age, 0.0)) * 0.012;
+        // Nearest the ray passes to the streak.
+        let side = normalize(cross(now - tail, d) + 1e-6);
+        let gap = abs(dot(now - o, side));
+        let ahead = normalize(cross(side, d));
+        let a = dot(now - o, ahead);
+        let b = dot(tail - o, ahead);
+        let along = max(max(-max(a, b), min(a, b)), 0.0);
+        let far = dot(now - o, d);
+        if far > end { continue; }
+        let width = max(0.004, frame.pixel_angle * far * 0.7);
+        let shape = exp(-(gap * gap + along * along) / (width * width));
+        light += vec3f(2.0, 0.78, 0.13) * (shape * (0.004 / width) * exp(-age * 4.0));
+    }
+    return light * (SPARK_GLOW * frame.igniter);
+}
+const SPARK_GLOW: f32 = 4.0e5;  // cd/m²: burning grains near 2,000 K

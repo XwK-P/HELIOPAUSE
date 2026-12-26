@@ -1,11 +1,14 @@
 //! The solid world as the graphics card holds it, and where its lights are.
 
 use glam::{DVec3, Mat4, Vec3};
+use helio_render_plume::glow::black_body_color;
+use helio_render_plume::table::PIECES;
 use helio_shape::{EngineShape, LampSpec, Mesh, StandLayout, Vertex, build_scene};
 use wgpu::*;
 
 use crate::frame::{EmitterUniform, LampUniform, MAX_EMITTERS, MAX_LAMPS};
 use crate::gpu::Gpu;
+
 
 pub const VERTEX_LAYOUT: VertexBufferLayout = VertexBufferLayout {
     array_stride: size_of::<Vertex>() as u64,
@@ -63,19 +66,16 @@ fn vertex_bytes(v: &Vertex) -> [u8; 40] {
     out
 }
 
-/// Eight pieces down the free jet, two in the bucket, six along the turned exhaust.
+/// Eight pieces down the free jet, then two where it strikes the deflector.
 fn place_emitters(layout: &StandLayout, engine: &EngineShape) -> [EmitterUniform; MAX_EMITTERS] {
     let nozzle = v3(layout.nozzle_exit);
     let impact = v3(layout.impact);
-    let exit = v3(layout.bucket_exit);
     std::array::from_fn(|i| {
-        let (position, radius) = match i {
-            0..8 => (nozzle.lerp(impact, (i as f32 + 0.5) / 8.0), engine.exit_radius as f32 * (0.9 + 0.1 * i as f32)),
-            8..10 => (impact.lerp(exit, 0.25 + 0.5 * (i - 8) as f32), 0.6),
-            _ => {
-                let t = (i - 10) as f32;
-                (exit + Vec3::new(0.8 + 1.9 * t, 0.1 + 0.12 * t * t, 0.0), 0.8 + 0.15 * t)
-            }
+        let (position, radius) = if i < PIECES {
+            (nozzle.lerp(impact, (i as f32 + 0.5) / PIECES as f32), engine.exit_radius as f32 * (0.9 + 0.1 * i as f32))
+        } else {
+            // Just off the plate, which slopes down toward the way out.
+            (impact + Vec3::new(0.10, 0.10, 0.0) + Vec3::new(0.3, -0.3, 0.0) * (i - PIECES) as f32, 0.25)
         };
         EmitterUniform { position, radius, intensity: Vec3::ZERO, shadow: (i as u32 * CUBE_FACES) as f32 }
     })
@@ -91,48 +91,12 @@ fn lamp(l: &LampSpec, index: u32) -> LampUniform {
         cos_outer: half.cos(),
         direction,
         cos_inner: (half * 0.55).cos(),
-        intensity: black_body(l.kelvin) * l.candela as f32,
+        intensity: v3(black_body_color(l.kelvin)) * l.candela as f32,
         shadow: (MAX_EMITTERS as u32 * CUBE_FACES + index) as f32,
         view_proj: proj * Mat4::look_at_rh(position, target, Vec3::Y),
     }
 }
 
-/// Linear Rec. 709 color of a glowing body, with a luminance of 1.
-pub fn black_body(kelvin: f64) -> Vec3 {
-    let mut xyz = [0.0f64; 3];
-    let lobe = |x: f64, mean: f64, s1: f64, s2: f64| {
-        let t = (x - mean) / if x < mean { s1 } else { s2 };
-        (-0.5 * t * t).exp()
-    };
-    // The eye's response as a sum of lobes (Wyman, Sloan and Shirley 2013).
-    for nm in (380..=780).step_by(5) {
-        let x = f64::from(nm);
-        let meters = x * 1e-9;
-        let power = 1.0 / (meters.powi(5) * ((0.014_387_77 / (meters * kelvin)).exp() - 1.0));
-        xyz[0] += power * (1.056 * lobe(x, 599.8, 37.9, 31.0) + 0.362 * lobe(x, 442.0, 16.0, 26.7) - 0.065 * lobe(x, 501.1, 20.4, 26.2));
-        xyz[1] += power * (0.821 * lobe(x, 568.8, 46.9, 40.5) + 0.286 * lobe(x, 530.9, 16.3, 31.1));
-        xyz[2] += power * (1.217 * lobe(x, 437.0, 11.8, 36.0) + 0.681 * lobe(x, 459.0, 26.0, 13.8));
-    }
-    let [x, y, z] = xyz.map(|c| c / xyz[1]);
-    Vec3::new(
-        (3.2406 * x - 1.5372 * y - 0.4986 * z).max(0.0) as f32,
-        (-0.9689 * x + 1.8758 * y + 0.0415 * z).max(0.0) as f32,
-        (0.0557 * x - 0.2040 * y + 1.0570 * z).max(0.0) as f32,
-    )
-}
-
 pub fn v3(a: [f64; 3]) -> Vec3 {
     DVec3::from_array(a).as_vec3()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn hot_bodies_run_from_orange_to_white() {
-        let (warm, white) = (black_body(2000.0), black_body(6500.0));
-        assert!(warm.x > 2.0 * warm.y && warm.y > 4.0 * warm.z, "{warm}");
-        assert!((white - Vec3::ONE).abs().max_element() < 0.08, "{white}");
-    }
 }

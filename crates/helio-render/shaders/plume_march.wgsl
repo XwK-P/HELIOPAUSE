@@ -8,7 +8,7 @@
 //!include plume
 
 const JET_STEPS: u32 = 48u;
-const TURNED_STEPS: u32 = 48u;
+const STRIKE_STEPS: u32 = 40u;
 
 // Where a ray is inside a box: entry and exit distance.
 fn box_span(o: vec3f, d: vec3f, low: vec3f, high: vec3f) -> vec2f {
@@ -20,16 +20,21 @@ fn box_span(o: vec3f, d: vec3f, low: vec3f, high: vec3f) -> vec2f {
     return vec2f(max(max(near.x, near.y), max(near.z, 0.0)), min(far.x, min(far.y, far.z)));
 }
 
+// What a march looks for: 0 the jet, 1 the patch where it strikes, 2 leftover flame.
 struct March { light: vec3f, through: f32 }
 
-fn march(o: vec3f, d: vec3f, span: vec2f, steps: u32, dither: f32, turned: bool) -> March {
+fn march(o: vec3f, d: vec3f, span: vec2f, steps: u32, dither: f32, kind: u32) -> March {
     var out = March(vec3f(0.0), 1.0);
     if span.y <= span.x { return out; }
     let h = (span.y - span.x) / f32(steps);
     for (var i = 0u; i < steps; i++) {
         let p = o + d * (span.x + (f32(i) + dither) * h);
         var f: Fire;
-        if turned { f = turned_exhaust(p); } else { f = free_jet(p); }
+        switch kind {
+            case 0u: { f = free_jet(p); }
+            case 1u: { f = strike(p); }
+            default: { f = lazy_flame(p); }
+        }
         let pass_ = exp(-f.extinction * h);
         out.light += out.through * f.glow * h;
         out.through *= pass_;
@@ -39,7 +44,7 @@ fn march(o: vec3f, d: vec3f, span: vec2f, steps: u32, dither: f32, turned: bool)
 
 @fragment
 fn plume_fs(in: Fullscreen) -> @location(0) vec4f {
-    if frame.engine_level <= 0.0 { discard; }
+    if frame.engine_level + frame.lazy + frame.igniter <= 0.0 { discard; }
     let d = view_ray(in.uv);
     let o = frame.camera;
     let depth = textureLoad(scene_depth, vec2u(in.position.xy), 0);
@@ -50,13 +55,19 @@ fn plume_fs(in: Fullscreen) -> @location(0) vec4f {
     let jet_low = vec3f(frame.nozzle.x - reach, frame.impact.y, frame.nozzle.z - reach);
     let jet_high = vec3f(frame.nozzle.x + reach, frame.nozzle.y + 0.4, frame.nozzle.z + reach);
     var jet = box_span(o, d, jet_low, jet_high);
-    var turned = box_span(o, d, vec3f(frame.impact.x - 0.6, -0.2, -2.3), vec3f(frame.bucket_exit.x + 17.0, frame.impact.y + 2.6, 2.3));
+    var patch_ = box_span(o, d, frame.impact - vec3f(0.55, 1.1, 0.6), frame.impact + vec3f(1.1, 0.65, 0.6));
     jet.y = min(jet.y, end);
-    turned.y = min(turned.y, end);
-    let a = march(o, d, jet, JET_STEPS, noise.x, false);
-    let b = march(o, d, turned, TURNED_STEPS, noise.y, true);
-    let light = a.light * b.through + b.light;
-    let through = a.through * b.through;
+    patch_.y = min(patch_.y, end);
+    let a = march(o, d, jet, JET_STEPS, noise.x, 0u);
+    let b = march(o, d, patch_, STRIKE_STEPS, noise.y, 1u);
+    var leftover = March(vec3f(0.0), 1.0);
+    if frame.lazy > 0.0 {
+        var tongues = box_span(o, d, frame.nozzle - vec3f(0.8, 0.95, 0.8), frame.nozzle + vec3f(0.8, 0.85, 0.8));
+        tongues.y = min(tongues.y, end);
+        leftover = march(o, d, tongues, 32u, noise.z, 2u);
+    }
+    let light = (a.light * b.through + b.light) * leftover.through + leftover.light + sparks(o, d, end);
+    let through = a.through * b.through * leftover.through;
     if light.x <= 0.0 { discard; }
     return vec4f(light * frame.exposure, 1.0 - through);
 }
