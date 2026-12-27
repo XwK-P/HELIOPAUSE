@@ -467,6 +467,19 @@ A sensor fault that is there before the first use is a build defect. One that be
 
 A sensor lost to heat, a fragment or a cut wire has failed through FLR-M8. Dose has a limit of its own (F56), and a blinded sensor (F34) isn't faulty.
 
+**What a channel with several sensors reads** (Tuned). A silent sensor doesn't count. One spread is the standard deviation of one healthy sensor, with bias and noise together, at the reading in question.
+
+| Sensors that give a reading | The channel reads | Its own spread, in spreads of one sensor |
+|---|---|---|
+| None | Nothing valid | |
+| One | That one | 1 |
+| Two | Their mean while they differ by at most 5 spreads, otherwise nothing valid | 0.71 |
+| Three or more | The middle one, or the mean of the middle two | 0.67 for three |
+
+A sensor asked for by its own number gives its own reading and is invalid only when it is silent.
+
+The rule judges each moment by itself and waits for nothing. That is safe because a comparison with an invalid reading is unknown and trips nothing, and a procedure gives up only after 2 s without a valid one ([technical design 05](../tech/05-procedures-and-mods.md), section 6). So when one sensor of two jumps, the engine stops 2 s later because nothing valid was read, and not at once because of an overpressure that wasn't there. If the channel waited before it turned invalid, the mean of the two would carry the jump into the limit. One healthy pair in 2,500 also differs by more than 5 spreads. Most of a spread is a fixed bias, so such a pair shows itself in its first use, and a new calibration cures it.
+
 **Software.** The game never invents a bug in a player's script. Every data interface declares a unit and a number range. Units inside a Procedure are checked while it is typed, so a mismatch can arise only where two machines meet, and there the simulation applies the real conversion. A value outside the range stops the program with an error, on every computer running the same version at once. A script that overruns, reads a stale value or divides by zero does what GNC-M18 says and no more. For the agency's own software, trigger flaws from FLR-M5 are limits on a range, never random crashes.
 
 **People, F1.** Each critical action adds $k\,P_{err}$ to a person's `error_count`. $P_{err}$ comes from the performance factor of CRW-M19 in the CREW packet: 0.001 for a rested person and 0.012 at a performance factor of 0.61. $k$ is 1 for a task from memory, 0.3 with a checklist and 0.06 with a checklist and a second person (Tuned, in the spirit of the task factors in [20], unconfirmed). When the count passes a hidden limit drawn as in FLR-M2 with $\eta=\beta=1$, that action goes wrong and the next limit applies. The limits are keyed by campaign seed, person and error number, so they are fixed when the person joins. A thousand critical actions from memory give 1 error when rested and 12 at a performance factor of 0.61. The error is a skipped step, the neighboring switch, or a number with two digits swapped. An "are you sure" check catches it if the player looks. Actions that the player performs are never altered.

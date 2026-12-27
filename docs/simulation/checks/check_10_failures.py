@@ -425,6 +425,8 @@ def m7_redundancy():
     # voting
     q = 0.01
     info(f"three sensors, median vote, 1% bad each: wrong output {3*q*q*(1-q)+q**3:.1e}; two of two must agree to trip: false trip {q*q:.1e}, missed trip {2*q-q*q:.1e}")
+    r3 = np.sort(np.random.default_rng(12).normal(size=(400_000, 3)), axis=1)
+    info(f"healthy pairs of sensors that differ by more than 5 spreads of one: 1 in {1/math.erfc(5/2):.0f}; spread of the mean of two {1/math.sqrt(2):.2f}, of the middle one of three {r3[:, 1].std():.2f}")
 
 
 # ------------------------------------------------------------ blast
