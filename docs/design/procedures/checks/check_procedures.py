@@ -295,6 +295,15 @@ for n, words in program.numbered:
 every = [w for _, w in program.numbered]
 check(all(len(l) <= 100 for l in SOURCE.splitlines()), "no line of the text is longer than 100 characters")
 
+blocks = re.findall(r"```\n(.*?)```", (HERE / "02-the-static-fire.md").read_text(encoding="utf-8"), re.S)[1:]
+for b in blocks:
+    changed = SOURCE.replace("  wait duration\n", b) if b.startswith("  ") else SOURCE.replace("# The ending,", b + "\n# The ending,")
+    try:
+        ok = changed != SOURCE and Program(changed).count > 0
+    except SyntaxError as e:
+        ok = print(e)
+    check(ok, "this change parses in its place: " + " ".join(b.split())[:70])
+
 # ------------------------------------------------------- 2. the names against BEN
 
 
@@ -491,3 +500,197 @@ for t in stay:
 
 if len(sys.argv) > 1 and sys.argv[1] == "text":
     sys.exit(bool(bad))
+
+# ------------------------------------------------ 4. the tables of 04 and 05
+
+LAMPS_TEXT = section(HERE / "04-running-a-test.md", "4.6")
+lamps = {}  # channel -> (caution, warning)
+for r in rows(LAMPS_TEXT)[1:]:
+    for name in re.findall(r"`([a-z_{}]+\.[a-z_]+)`", r[0]):
+        for real in ([name.replace("{tank}", t) for t in ("oxygen", "alcohol")] if "{tank}" in name else [name]):
+            lamps[real] = (r[1] not in "–", r[2] not in "–")
+check(set(lamps) <= readings, f"each of the {len(lamps)} readings with a caution or warning exists")
+FITTED = {f"engine.{c}": int(r[5]) for c, r in engine_r.items()} | {f"{t}.{c}": int(r[5]) for t in ("oxygen", "alcohol") for c, r in tank_r.items()}
+ALWAYS = {f"engine.{c}" for c, r in engine_c.items() if r[6] == "yes"} | {f"{t}.{c}" for t in ("oxygen", "alcohol") for c, r in tank_c.items() if r[6] == "yes"}
+ALWAYS |= {f"stand.{c}" for c in STAND_C if stand_all.get(c, [""] * 6)[5] == "yes"} | {"engine.chamber_pc", "stand.thrust"}
+ALWAYS |= {f"{t}.{c}" for t in ("oxygen", "alcohol") for c in ("gas_pressure", "level")}
+GUARDED = {"engine.start", "engine.shutdown"}
+check(ALWAYS - controls <= set(lamps), "every reading that is always on the Console has a caution for its loss")
+
+BANKS_TEXT = section(HERE / "05-the-console.md", "5.4")
+banks = {}  # bank -> rows of channels, for the supplied article
+for r in rows(BANKS_TEXT)[1:]:
+    names_in_row = re.findall(r"`([a-z_{}]+\.[a-z_{}]+)`", r[2])
+    for bank in (("oxygen", "alcohol") if r[0] == "each tank" else (r[0],) if r[0] else ()):
+        banks.setdefault(bank, [])
+        banks[bank].append([n.replace("{tank}", bank).replace("{liquid}", bank) for n in names_in_row])
+placed = [n for b in banks.values() for row in b for n in row]
+check(len(placed) == len(set(placed)), f"none of the {len(placed)} channels of 5.4 stands twice")
+offered = (controls | readings) - no_power
+check(set(placed) == offered, "every channel that belongs on a Console stands in one bank" + ("" if set(placed) == offered else f": {sorted(set(placed) ^ offered)}"))
+
+ANSWERS = {}
+for r in rows(section(HERE / "05-the-console.md", "5.3"))[1:]:
+    for c in re.findall(r"`([a-z_{}]+\.[a-z_]+)`", r[0]):
+        for t in ("oxygen", "alcohol"):
+            side = {"oxygen": "oxygen", "alcohol": "fuel"}[t]
+            swap = lambda n: n.replace("{tank}", t).replace("{side}", side)
+            ANSWERS[swap(c)] = [swap(a) for a in re.findall(r"`([a-z_{}]+\.[a-z_]+)`", r[1])]
+check(set(ANSWERS) == controls, "every control has a line in the table of answers" + ("" if set(ANSWERS) == controls else f": {sorted(set(ANSWERS) ^ controls)}"))
+where = {n: b for b, rs in banks.items() for row in rs for n in row}
+apart = [c for c, a in ANSWERS.items() if a and where[c] != where[a[0]]]
+check(not apart, "every control stands in the bank of its first answer" + ("" if not apart else f": {apart}"))
+
+# ------------------------------------------------ 5. the Console at six sizes
+
+RIGHT_LEAST, RIGHT_SHARE, STRIP_LEAST, STRIP_MOST, LINE = 12, 4, 3, 6, 11
+STRIPS = ["engine.chamber_pc", "stand.thrust", "engine.throat_wall_temp", "oxygen.level", "alcohol.level"]
+GATE_ROWS = 3
+
+
+def face(name):
+    kind = name.split(".")[1]
+    if name in GUARDED:
+        return 4, 2
+    if name in controls:
+        settings = {"gas_setting", "throttle", "mixture_trim", "igniter_delay", "oxygen_load", "alcohol_load"}
+        return (6, 2) if kind in settings else (4, 2)
+    if name in ALWAYS:
+        return (3, 4) if kind == "level" else (6, 4)
+    return 5, 2
+
+
+def shown(name, fitted=True):
+    """In an open bank: controls, readings always there, answers, and readings with a caution."""
+    if fitted and FITTED.get(name, 1) == 0:
+        return False
+    return name in controls or name in ALWAYS or name in lamps or any(name in a for a in ANSWERS.values())
+
+
+def open_bank(bank):
+    """Places of the faces of an open bank: name -> x, y, w, h. Returns places, width, height."""
+    places, y, width = {}, 1, 6
+    for row in banks[bank]:
+        faces = [(n, *face(n)) for n in row if shown(n)]
+        if not faces:
+            continue
+        tall, x, half = max(h for *_, h in faces), 0, None
+        for n, w, h in faces:
+            if h < tall and half:
+                x0, w0 = half
+                places[n] = (x0, y + 2, w, h)
+                x, half = x0 + max(w0, w), None
+            else:
+                places[n] = (x, y, w, h)
+                half = (x, w) if h < tall else None
+                x += w
+            width = max(width, x)
+        y += tall
+    return places, width, y
+
+
+def lines_of(bank):
+    return [n for row in banks[bank] for n in row if n in ALWAYS or n in GUARDED]
+
+
+def layout(px_w, px_h, text):
+    cell = 28 * max(0.75, px_h / 1080 * text)
+    W, H = int(px_w / cell + 1e-9), int(px_h / cell + 1e-9)
+    n_lamps = [n for b in banks for row in banks[b] for n in row if n in lamps and FITTED.get(n, 1) > 0]
+    per_line = W // 5
+    lamp_lines = math.ceil(len(n_lamps) / per_line)
+    right = max(RIGHT_LEAST, W // RIGHT_SHARE)
+    left, top, room = W - right, 1 + lamp_lines, H - 1 - lamp_lines - 2
+    folded, order = set(), [("oxygen", "alcohol"), ("stand",), ("engine",)]
+    families = [("oxygen", "alcohol"), ("engine",), ("stand",)]
+
+    def columns():
+        cols = []
+        for fam in families:
+            w = max(LINE if b in folded else open_bank(b)[1] for b in fam)
+            h = sum(1 + len(lines_of(b)) if b in folded else open_bank(b)[2] for b in fam)
+            cols.append([list(fam), w, h])
+        while len(cols) > 1 and sum(c[1] for c in cols) > left:
+            last = cols.pop()
+            to = min(cols, key=lambda c: c[2])
+            to[0] += last[0]
+            to[1], to[2] = max(to[1], last[1]), to[2] + last[2]
+        return cols
+
+    while True:
+        cols = columns()
+        width, height = sum(c[1] for c in cols), max(c[2] for c in cols)
+        if width <= left and height <= room - STRIP_LEAST:
+            break
+        if not order:
+            break
+        folded |= set(order.pop(0))
+    running = width > left or height > room - STRIP_LEAST
+    rects = {}
+    if running:  # all folded: one running list
+        items = [x for b in banks for x in [("title", b)] + lines_of(b)]
+        across = left // LINE
+        height = math.ceil(len(items) / across)
+        strips = max(0, min(len(STRIPS), (room - height) // STRIP_LEAST))
+        for i, it in enumerate(items):
+            rects[it] = (i // max(height, 1) * LINE, top + i % max(height, 1), LINE, 1)
+    else:
+        x = 0
+        for names_, w, h in cols:
+            y = top
+            for b in names_:
+                if b in folded:
+                    for i, it in enumerate([("title", b)] + lines_of(b)):
+                        rects[it] = (x, y + i, LINE, 1)
+                    y += 1 + len(lines_of(b))
+                else:
+                    places, bw, bh = open_bank(b)
+                    rects[("title", b)] = (x, y, bw, 1)
+                    for n, (px, py, pw, ph) in places.items():
+                        rects[n] = (x + px, y + py, pw, ph)
+                    y += bh
+            x += w
+        strips = min(len(STRIPS), (room - height) // STRIP_LEAST)
+    strip_h = min(STRIP_MOST, (room - height) // strips) if strips else 0
+    for i in range(strips):
+        rects[("strip", STRIPS[i])] = (0, top + height + i * strip_h, left, strip_h)
+    gate = 8 + GATE_ROWS + 1
+    gate = min(gate, room - 2)
+    rects[("panel", "gate")] = (left, H - 2 - gate, right, gate)
+    rects[("panel", "steps")] = (left, top, right, room - gate)
+    for i, n in enumerate(n_lamps):
+        rects[("lamp", n)] = (i % per_line * 5, 1 + i // per_line, 5, 1)
+    rects[("frame", "top")], rects[("frame", "captions")] = (0, 0, W, 1), (0, H - 2, W, 2)
+    return dict(W=W, H=H, cell=cell, right=right, room=room, folded=[b for b in banks if b in folded], running=running, height=height, strips=strips,
+                strip_h=strip_h, lamp_lines=lamp_lines, lamps=len(n_lamps), rects=rects, gate=gate)
+
+
+print("\nthe Console of the supplied article")
+print("  window       text  cells   lines of annunciators  folded banks               strips     steps, gate")
+for px_w, px_h, text in ((1920, 1080, 0.75), (1920, 1080, 1.0), (1920, 1080, 1.5), (1920, 1080, 2.0), (1280, 720, 1.0), (1280, 720, 2.0)):
+    r = layout(px_w, px_h, text)
+    rects = r["rects"]
+    print(f"  {px_w}x{px_h:<5} {text:>4}  {r['W']}x{r['H']}   {r['lamp_lines']} for {r['lamps']:<15} {(', '.join(r['folded']) or 'none') + (', one list' if r['running'] else ''):<26} {r['strips']} of {r['strip_h']}       {r['room'] - r['gate']}, {r['gate']}")
+    need = (ALWAYS | GUARDED) & set(placed)
+    inside = all(x >= 0 and y >= 0 and x + w <= r["W"] and y + h <= r["H"] and w > 0 and h > 0 for x, y, w, h in rects.values())
+    seen, clash = {}, False
+    for name, (x, y, w, h) in rects.items():
+        for cx in range(x, x + w):
+            for cy in range(y, y + h):
+                clash |= (cx, cy) in seen
+                seen[(cx, cy)] = name
+    ok = need <= {k for k in rects if isinstance(k, str)} and inside and not clash
+    check(ok, f"    all {len(need)} controls and readings that must always be there stand inside the window and nothing overlaps" + ("" if ok else f": missing {sorted(need - set(rects))}, inside {inside}, clash {clash}"))
+if len(sys.argv) > 1 and sys.argv[1] == "draw":
+    r = layout(1920, 1080, 1.0)
+    grid = [["."] * r["W"] for _ in range(r["H"])]
+    for name, (x, y, w, h) in r["rects"].items():
+        label = name if isinstance(name, str) else name[1]
+        for cy in range(y, y + h):
+            for cx in range(x, x + w):
+                grid[cy][cx] = "-" if cy == y else " "
+        for i, ch in enumerate(("|" + label.split(".")[-1])[:w]):
+            grid[y][x + i] = ch
+    print("\n".join("".join(g) for g in grid))
+print("\n" + (f"{len(bad)} FAILED" if bad else "all pass"))
+sys.exit(bool(bad))

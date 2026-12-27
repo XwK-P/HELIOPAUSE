@@ -6,7 +6,7 @@ Status: first half, 27 December 2026. It covers what the first playable stage, t
 
 ## In one paragraph
 
-A firing is a text of 84 numbered lines. The player never has to see it: on the Bench its plan is eight values, and its limits are four numbers. Whoever opens it can change every line. One Commit starts the count, and one more lights the engine. Between and after them the text runs by itself on the Console, a panel that the game lays out from the engine and tanks the player designed. Every control on it works by hand at any moment, and one action gives it back. One guarded control stops the test. A caution says that a reading is past a limit, a warning that something can break before the player has understood why. None of them stops anything. Only the text does that, and the player's hand.
+A firing is a text of 85 numbered lines. The player never has to see it: on the Bench its plan is eight values, and its limits are four numbers. Whoever opens it can change every line. One Commit starts the count, and one more lights the engine. Between and after them the text runs by itself on the Console, a panel that the game lays out from the engine and tanks the player designed. Every control on it works by hand at any moment, and one action gives it back. One guarded control stops the test. A caution says that a reading is past a limit, a warning that something can break before the player has understood why. None of them stops anything. Only the text does that, and the player's hand.
 
 ## Reading order
 

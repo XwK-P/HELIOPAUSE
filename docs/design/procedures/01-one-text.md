@@ -118,4 +118,4 @@ Every declaration and every statement has a number: its place in the text, count
 
 - The `detail` of an event (REC 3.2) names a line by the id of the Procedure, the version and this number. The kind of the name is `step`, `gate`, or `line` for any other.
 - **0 is the starting Commit.** It is a gate and no line.
-- What the player reads is never the number alone: "Run the engine, line 75: Stop the engine."
+- What the player reads is never the number alone: "Run the engine, line 76: Stop the engine."
