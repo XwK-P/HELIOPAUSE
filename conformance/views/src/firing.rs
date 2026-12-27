@@ -35,8 +35,4 @@ impl Firing {
     pub fn view(&self) -> View {
         (*self.runner.publish().view).clone()
     }
-
-    pub fn runner(&self) -> &Runner {
-        &self.runner
-    }
 }

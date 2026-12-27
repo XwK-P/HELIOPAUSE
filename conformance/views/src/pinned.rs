@@ -19,7 +19,13 @@ fn again(args: impl IntoIterator<Item = String>) -> ExitStatus {
 
 /// Runs this program again with the settings and says how that ended, or None if it has them already.
 pub fn rerun_pinned() -> Option<ExitCode> {
-    let ended = |status: ExitStatus| if status.success() { ExitCode::SUCCESS } else { ExitCode::FAILURE };
+    let ended = |status: ExitStatus| {
+        // Killed, as by a driver that crashes. Nothing else would say so.
+        if status.code().is_none() {
+            eprintln!("the drawing ended early: {status}");
+        }
+        if status.success() { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+    };
     (!is_pinned()).then(|| ended(again(std::env::args().skip(1))))
 }
 

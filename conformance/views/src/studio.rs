@@ -68,10 +68,17 @@ impl Stage {
     }
 
     /// Draws one picture and waits for it.
+    ///
+    /// # Panics
+    /// If the renderer made light that is not a number. Its last step turns that into black, so the picture wouldn't show it.
     pub fn draw(&mut self, camera: &Camera) {
         let mut encoder = self.gpu.device.create_command_encoder(&Default::default());
         self.renderer.draw(&mut encoder, camera, &self.target.create_view(&Default::default()));
         self.finish(encoder);
+        // not a limit: the panic fails the check that draws
+        if self.read(self.renderer.inside().lit.texture()).iter().flatten().any(|c| c.is_nan()) {
+            panic!("the renderer's light is not a number in some pixels");
+        }
     }
 
     fn finish(&self, encoder: CommandEncoder) {
