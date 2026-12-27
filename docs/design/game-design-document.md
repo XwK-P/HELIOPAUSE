@@ -696,7 +696,7 @@ The first satellites discover the radiation belts, a hazard the Atlas gains befo
 
 An uncrewed lunar flyby is available as the stepping stone to the Long Shot (section 6.10), whose launch is the era's finale.
 
-*An evening in this era.* Last night's engine burned through its throat at eleven seconds, and the Why trace named the component and the moment. Tonight you thicken the wall at the Bench, which starts a new block. You make the Call on burn time and Commit. The light reaches you first, the sound seconds later, and the trace stays inside its band to cutoff.
+*An evening in this era.* Last night's engine burned through its throat at eleven seconds, and the Why trace named the component and the moment. Tonight at the Bench you change the wall to a metal that carries the heat away faster, which starts a new block. You make the Call on burn time and Commit. The light reaches you first, the sound seconds later, and the trace stays inside its band to cutoff.
 
 ### 6.3 Era II: Moon
 
