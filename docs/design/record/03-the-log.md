@@ -59,7 +59,7 @@ An event is 56 bytes (PRE-M10). Its fields add up to 52, and the last four are g
 |---|---|---|---|
 | 0 | Known to the agency: a line of the Margin Sheet, a rating, a law of nature | Throat wall 1,100 K | Always |
 | 1 | A gate or a rule of a Procedure | 1.2 times the rated chamber pressure | Always |
-| 2 | This unit's own | The speed at which these pumps burst | Only from an observation of the kind "the part itself" or "replica" |
+| 2 | This unit's own | The speed at which these pumps burst | Only from an observation of the kind "the part itself" |
 | 3 | No limit | | |
 
 **An event never tells the player anything by itself.** What a player or a script can read is the event's *observation*, a later event of type 45 (PRE-M10). Its `value` and `time` are what the instrument read, with its error and its delay. Every sentence is filled from the observation. The true event gives only the words, the part, a limit that may be printed and the prediction. An event that was known when it was made is its own observation.
@@ -73,7 +73,7 @@ If several observed the same event, the sentence uses the first by id, and the o
 | 3 `crew` | C | when it was said | none |
 | 4 `ground-record` | G | the date | the record's |
 | 5 `part-itself` | P | "found at the inspection" and its date | what the inspection measured, the unit's own limit included |
-| 6 `replica` | R | "shown by a test" and its date | the test's |
+| 6 `replica` | R | "shown by a test" and its date | the test's, as those of the replica. It is another unit with a limit of its own, so its number never stands for the unit that failed |
 | 7 `report` | the arrival of any of these at the Console | the arrival | none of its own |
 
 ## 3.3 Severity
@@ -141,13 +141,15 @@ The numbers and the evidence are PRE-M10's. The ids, the words and what each fie
 | 41 | `signal` | vehicle | `link-margin` (dB) | margin; 0; planned | 1 lost, 2 regained | the station |
 | 42 | `band-left` | channel | the channel's own | reading; edge of the band; center | 1 left, 2 back-inside, 3 overdue | the phase, for 3 |
 | 43 | `ground-work` | unit, part or Site | what was measured, or empty | finding; limit for passing; expected | 1 built, 2 inspected, 3 tested, 4 repaired, 5 moved, 6 loaded, 7 sensor-fitted, 8 sensor-removed, 9 calibrated, 10 scrapped, 11 replica-tested | the job, or the finding |
-| 44 | `decision` | block, plan, Procedure or Inquiry | the value that was chosen | chosen; –; the reference value (4.8) | 1 design, 2 plan, 3 procedure, 4 waiver, 5 inquiry-closed, 6 calibration-choice | the value's name |
+| 44 | `decision` | block, plan, Procedure or Inquiry | the value that was chosen | chosen; –; the reference value (4.8) | 1 design, 2 plan, 3 procedure, 4 waiver, 5 inquiry-closed, 6 reading-refused, 7 block-frozen | the value's name |
 | 45 | `observation` | the sensor, person or job | that of the event observed | what was read; limit, if this kind may give it; reading of the neighbors | those of 3.2 | the Console or Site |
 
 - **At a crossing, the value equals the limit.** That is the wrong number to print, because "reached 1,100 K, past its limit of 1,100 K" says nothing. The row that ends the state holds the worst value, and the sentence uses the worst value read before the next event of the chain.
 - **Each limit of a gate that is past gets a row of its own,** so an override of two limits is two rows with one time.
-- **`decision` is logged only for a value that differs from its reference.** A plan with every default leaves none.
-- **The words for `calibration-choice`** belong to a reading that lay so far off that the agency didn't take it in (PRE-M3). The Record shows it on the test's page.
+- **`decision` is logged only for a value that differs from its reference.** A plan with every default leaves none. The first two Commits of BEN 5.4 and the Commit that builds a unit write these rows.
+- **`block-frozen`** is one row for each part of a new block whose values are new, written with the Commit that makes the block. That is the moment at which a design takes its flaws (FLR-M5), so a flaw of the design has this row as its parent.
+- **`built`** is the parent of whatever is peculiar to one unit: a flaw from the workshop (FLR-M6), or a limit or life below the average.
+- **`reading-refused`** is a reading so far off that the agency didn't take it in (PRE-M3). The test's page shows it.
 
 ## 3.5 Links, and which event may cause which
 
@@ -164,26 +166,30 @@ The groups of parents:
 | L | 26 to 31, cabin, other parts and people |
 | E | 36 to 39, weather and space |
 | K | 40, contact |
-| O | 32, 34, 44: orders and decisions |
+| O | 32, 34, 35, 44: orders, phases and decisions |
 | G | 43, ground work, the build of the unit included |
 
 | Child | May be caused by |
 |---|---|
-| 1 to 9 | P, S, C, W, 28, 31, E, K, O, G |
+| 1 to 8 | P, S, C, W, 28, 31, E, K, O, G |
+| 9 | P, S, C, W, 27, 28, 31, E, K, O, G |
 | 10 to 16 | P, S, C, W, 28, 31, E, K, O, G |
-| 17 to 21 | P, S, C, W, 28, 31, E, K, O, G |
+| 17 | P, S, C, W, 28 to 31, E, K, O, G |
+| 18 to 21 | P, S, C, W, 28, 31, E, K, O, G |
 | 22 to 25 | P, S, C, W, 28, 31, E, K, O, G |
 | 26 to 28 | P, S, C, W, 26 to 28, 31, E, K, O, G |
 | 29 to 31 | P, S, C, W, L, E, K, O, G |
 | 32 | 31, 32, 33, 34, 35, 41, 42, 44, 45 |
 | 33 | 33, 35, 42, 44, 45 |
 | 34 | 32, 33, 42, 45 |
-| 35 | P, S, C, W, L, K, O, 33, 35, 39, 41 |
-| 36 to 39 | none, but 37 may be caused by O, because a launch can draw lightning |
+| 35 | P, S, C, W, L, K, O, 33, 39, 41 |
+| 36, 39 | none |
+| 37 | O, because a launch can draw lightning |
+| 38 | P, S, K: insulation that comes off and strikes a wing, or a stone thrown up by an engine at landing. Otherwise none |
 | 40 | P, S, C, W, L, E, K, O |
 | 41 | P, S, C, W, 28, 35, 39, K, O |
-| 42 | every type but 45 |
-| 43 | 33, 35, 43, 44 |
+| 42 | every type but 42 and 45 |
+| 43 | 33, 35, 43, 44, 45 |
 | 44 | 42, 43, 44, 45 |
 | 45 | `observed` links only, to every type but 45, and to 45 when it is the arrival of a report |
 
@@ -191,10 +197,10 @@ Four rules stand behind the table, and a build for testing refuses a link that b
 
 1. **A reading causes only decisions.** Hardware never fails because of a `band-left` or an `observation`. An engine that was stopped by a wrong reading was stopped by a `command`, whose parent is that observation, whose parent is the failed sensor.
 2. **A decision is never caused by something nobody saw.** A `command`, a `gate`, an `abort` or a `decision` links to the observation it acted on, never to the hidden event behind it. Otherwise the trace of a decision would show what no instrument did.
-3. **A change of regime causes nothing** and is caused by nothing. It is the simulation's own affair.
+3. **A phase can cause something, a regime can't.** The load of the last seconds before cutoff belongs to that phase. A row `phase/regime` is the simulation's own affair, causes nothing and is caused by nothing.
 4. **A parent has a smaller id than its child.**
 
-**What a cause of zero events looks like.** Every unit has a `built` event, also the ones of the first day, so a unit's own weakness always has a parent. A type of 36 to 39 is an origin by nature. An order by hand is an origin unless a reading stood behind it.
+**What a cause of zero events looks like.** Every unit has a `built` event, also the ones of the first day, so a unit's own weakness always has a parent. Types 36 and 39 are origins by nature. An order by hand is an origin unless a reading stood behind it.
 
 ## 3.6 What starts and what ends a state
 
@@ -219,6 +225,7 @@ The World keeps, for every quantity that an event can set, the id of the last ev
 
 - **The end row points to the start row** with a link of the kind `caused`, whatever else ended it.
 - **A state counts as over when it has stayed over for 1 s** (first figure). A value that swings about its limit makes one state and not hundreds. The end row then carries flag 7, and its `expected` field holds how often the limit was crossed.
+- **The end row is written when that second is up, with that time,** because ids follow time. The crossing itself was 1 s earlier, and the sentence says so. A state that ends because the part fails or the test ends is closed at once.
 - **Nothing is logged while a state lasts,** but for the first observation by each instrument.
 
 ## 3.7 How many rows there are
@@ -229,98 +236,98 @@ The technical design allows 20 kB for a notable flight and never drops the chain
 
 ## 3.8 The names of the failures
 
-Each row of [the failure table](../../simulation/10-failures-and-reliability.md#7-failure-mode-table) has an id that a program uses, a name for headings and lists, and a clause for a sentence that begins with the part. All three name what happened to the hardware and none names a culprit. The id and its F number are frozen. Names and clauses are text.
+Each row of [the failure table](../../simulation/10-failures-and-reliability.md#7-failure-mode-table) has an id that a program uses, a name for headings and lists, and a sentence. All three say what happened to the hardware and none names a culprit. The id and its F number are frozen. Names and sentences are text.
 
-A mechanism is printed only when the evidence can tell it from others (4.4). Until then the sentence says "The {part} failed."
+A mechanism is printed only when the evidence can tell it from others (4.4). Until then the sentence is "The {part} failed."
 
-| No. | Id | Name | "The {part} ..." |
+| No. | Id | Name | Sentence |
 |---|---|---|---|
-| F01 | `pump-bearing-worn` | Worn pump bearing | wore out a bearing |
-| F02 | `turbine-blades` | Broken turbine blades | lost turbine blades |
-| F03 | `pump-overspeed` | Pump overspeed | raced and burst |
-| F04 | `chug` | Chugging | chugged |
-| F05 | `chamber-ringing` | Ringing chamber | rang until its wall burned through |
-| F06 | `wall-burn-through` | Burned-through wall | burned through at the throat |
-| F07 | `hard-start` | Hard start | burst on starting |
-| F08 | `no-ignition` | No ignition | did not light |
-| F09 | `nozzle-side-load` | Shaken nozzle | was shaken loose by a jet that had left its wall |
-| F10 | `motor-joint-leak` | Leak at a motor joint | leaked hot gas at a joint |
-| F11 | `motor-case-burst` | Burst motor case | burst its case |
-| F12 | `tank-overpressure` | Tank overpressure | was filled with gas past its limit |
-| F13 | `gas-bottle-burst` | Burst gas bottle | burst a gas bottle |
-| F14 | `valve-fault` | Stuck or leaking valve | had a valve that stuck or leaked |
-| F15 | `thruster-stuck-on` | Thruster stuck on | would not stop firing |
-| F16 | `catalyst-decayed` | Spent catalyst | lost its catalyst |
-| F17 | `ion-grids-worn` | Worn ion grids | wore through its grids |
-| F18 | `reactor-overheated` | Overheated reactor | overheated its fuel |
-| F19 | `tank-burst` | Burst tank | burst |
-| F20 | `shell-buckled` | Buckled shell | buckled |
-| F21 | `fitting-broken` | Broken strut or fitting | broke at a fitting |
-| F22 | `tank-crack` | Fatigue crack | cracked from repeated use |
-| F23 | `pogo` | Pogo | pulsed along its length |
-| F24 | `stages-stuck` | Stages failed to part | did not part cleanly |
-| F25 | `panel-torn-off` | Panel torn off | lost a panel |
-| F26 | `shaken-loose` | Shaken loose | was shaken loose |
-| F27 | `heat-shield-breached` | Breached heat shield | let heat through |
-| F28 | `debris-strike` | Debris strike | was struck by debris |
-| F29 | `loss-of-control-in-air` | Loss of control in the air | turned across the wind |
-| F30 | `parachute-failed` | Failed parachute | tore or did not open |
-| F31 | `lightning-strike` | Lightning strike | was struck by lightning |
-| F32 | `gimbal-jammed` | Jammed gimbal | jammed |
-| F33 | `wheel-seized` | Seized wheel | seized |
-| F34 | `star-tracker-blinded` | Blinded star tracker | lost sight of the stars |
-| F35 | `sensor-fault` | Faulty sensor | gave a false reading |
-| F36 | `number-out-of-range` | Number out of range | met a number it could not hold |
-| F37 | `unit-mismatch` | Units that did not match | passed a number on in another unit |
-| F38 | `script-overrun` | Late script | ran late |
-| F39 | `radio-failed` | Failed antenna or transmitter | fell silent |
-| F40 | `coolant-pump-failed` | Failed coolant pump | stopped pumping |
-| F41 | `coolant-loop-punctured` | Punctured cooling loop | lost its coolant |
-| F42 | `propellant-line-frozen` | Frozen propellant line | froze |
-| F43 | `battery-runaway` | Runaway battery | overheated by itself |
-| F44 | `solar-wing-stuck` | Stuck solar wing | did not open fully |
-| F45 | `short-circuit` | Short circuit | shorted |
-| F46 | `heater-switch-welded` | Welded heater switch | could not be switched off |
-| F47 | `propellant-cooling-failed` | Failed propellant cooling | let its propellant warm up |
-| F48 | `cabin-leak` | Cabin leak | leaked air |
-| F49 | `co2-removal-stopped` | Carbon dioxide removal stopped | stopped taking up carbon dioxide |
-| F50 | `cabin-fan-failed` | Failed cabin fan | stopped |
-| F51 | `cabin-fire` | Cabin fire | caught fire |
-| F52 | `suit-fault` | Suit leak or water in a helmet | leaked |
-| F53 | `crew-slip` | Slip | was set wrong |
-| F54 | `computer-upset` | Computer upset | was upset by a particle |
-| F55 | `latch-up` | Latch-up | was shorted by a particle |
-| F56 | `electronics-dose` | Electronics at their dose limit | reached the dose it could take |
-| F57 | `static-discharge` | Static discharge | was struck by a discharge |
-| F58 | `landing-leg-collapsed` | Collapsed landing leg | collapsed |
-| F59 | `tip-over` | Tip-over | tipped over |
-| F60 | `dust-fouling` | Dust in seals and radiators | was fouled by dust |
-| F61 | `docking-latch-failed` | Failed docking latch or seal | did not latch or seal |
-| F62 | `digging-machine-worn` | Worn excavator, drill or furnace | wore out |
-| F63 | `gas-plant-contaminated` | Contaminated water or gas plant | was contaminated |
-| F64 | `orbital-joint-weak` | Weak joint made in orbit | gave way at a joint made in orbit |
-| F65 | `spin-imbalance` | Unbalanced spin | spun out of balance |
-| F66 | `magnet-quench` | Quenched magnet | warmed up and lost its field |
-| F67 | `fusion-wall-brittle` | Brittle first wall | became brittle and cracked |
-| F68 | `bow-pierced` | Pierced bow | was pierced by a grain of dust |
-| F69 | `small-impact-hole` | Hole from a small impact | was holed by a particle |
-| F70 | `tracked-collision` | Collision with a tracked object | was struck by an object that was being tracked |
-| F71 | `pad-wrecked` | Wrecked pad | was wrecked by a blast |
-| F72 | `touchdown-damage` | Damage at touchdown | was damaged at touchdown |
-| F73 | `burner-flameout` | Burner out | went out |
-| F74 | `gas-below-regulation` | Too little gas | ran short of gas |
-| F75 | `tether-broken` | Broken tether | broke |
-| F76 | `launch-coil-overheated` | Overheated launch coil | overheated |
-| F77 | `crop-lost` | Lost crop | died in the dark |
-| F78 | `fusion-wall-overheated` | Overheated first wall | overheated |
-| F79 | `sail-torn` | Torn sail | tore |
-| F80 | `radiator-worn-through` | Worn-through radiator | wore through |
-| F81 | `drive-heating-failed` | Failed drive heating | lost its heating |
-| F82 | `pulse-store-failed` | Failed energy store | stopped storing energy |
-| F83 | `fuel-scoop-overheated` | Overheated fuel scoop | overheated |
-| F84 | `capsule-floats-over` | Capsule floating on its side | settled on its side |
-| F85 | `vehicle-sunk` | Sunk vehicle | sank |
+| F01 | `pump-bearing-worn` | Worn pump bearing | A bearing of the {part} wore out. |
+| F02 | `turbine-blades` | Broken turbine blades | The turbine lost blades. |
+| F03 | `pump-overspeed` | Pump overspeed | The pumps raced and burst. |
+| F04 | `chug` | Chugging | The engine chugged. |
+| F05 | `chamber-ringing` | Ringing chamber | The chamber rang until its wall burned through. |
+| F06 | `wall-burn-through` | Burned-through wall | The chamber wall burned through at the throat. |
+| F07 | `hard-start` | Hard start | The chamber burst on starting. |
+| F08 | `no-ignition` | No ignition | The engine did not light. |
+| F09 | `nozzle-side-load` | Shaken nozzle | The nozzle was shaken apart by a jet that had left its wall. |
+| F10 | `motor-joint-leak` | Leak at a motor joint | The {part} leaked hot gas at a joint. |
+| F11 | `motor-case-burst` | Burst motor case | The {part} burst its case. |
+| F12 | `tank-overpressure` | Tank overpressure | The {part} was filled with gas past its limit. |
+| F13 | `gas-bottle-burst` | Burst gas bottle | A gas bottle of the {part} burst. |
+| F14 | `valve-fault` | Stuck or leaking valve | A valve of the {part} stuck or leaked. |
+| F15 | `thruster-stuck-on` | Thruster stuck on | The {part} would not stop firing. |
+| F16 | `catalyst-decayed` | Spent catalyst | The {part} lost its catalyst. |
+| F17 | `ion-grids-worn` | Worn ion grids | The {part} wore through its grids. |
+| F18 | `reactor-overheated` | Overheated reactor | The {part} overheated its fuel. |
+| F19 | `tank-burst` | Burst tank | The {part} burst. |
+| F20 | `shell-buckled` | Buckled shell | The {part} buckled. |
+| F21 | `fitting-broken` | Broken strut or fitting | The {part} broke at a fitting. |
+| F22 | `tank-crack` | Fatigue crack | The {part} cracked from repeated use. |
+| F23 | `pogo` | Pogo | The {part} pulsed along its length. |
+| F24 | `stages-stuck` | Stages failed to part | The {part} did not part cleanly. |
+| F25 | `panel-torn-off` | Panel torn off | The {part} lost a panel. |
+| F26 | `shaken-loose` | Shaken loose | The {part} was shaken loose. |
+| F27 | `heat-shield-breached` | Breached heat shield | The {part} let heat through. |
+| F28 | `debris-strike` | Debris strike | The {part} was struck by debris. |
+| F29 | `loss-of-control-in-air` | Loss of control in the air | The {part} turned across the wind. |
+| F30 | `parachute-failed` | Failed parachute | The {part} tore or did not open. |
+| F31 | `lightning-strike` | Lightning strike | The {part} was struck by lightning. |
+| F32 | `gimbal-jammed` | Jammed gimbal | The {part} jammed. |
+| F33 | `wheel-seized` | Seized wheel | The {part} seized. |
+| F34 | `star-tracker-blinded` | Blinded star tracker | The {part} lost sight of the stars. |
+| F35 | `sensor-fault` | Faulty sensor | The {part} gave a false reading. |
+| F36 | `number-out-of-range` | Number out of range | The {part} met a number it could not hold. |
+| F37 | `unit-mismatch` | Units that did not match | The {part} passed on a number in another unit than the {part} beside it expected. |
+| F38 | `script-overrun` | Late script | The {part} ran late. |
+| F39 | `radio-failed` | Failed antenna or transmitter | The {part} fell silent. |
+| F40 | `coolant-pump-failed` | Failed coolant pump | The {part} stopped pumping. |
+| F41 | `coolant-loop-punctured` | Punctured cooling loop | The {part} lost its coolant. |
+| F42 | `propellant-line-frozen` | Frozen propellant line | The {part} froze. |
+| F43 | `battery-runaway` | Runaway battery | The {part} overheated by itself. |
+| F44 | `solar-wing-stuck` | Stuck solar wing | The {part} did not open fully. |
+| F45 | `short-circuit` | Short circuit | The {part} shorted. |
+| F46 | `heater-switch-welded` | Welded heater switch | The {part} could not be switched off. |
+| F47 | `propellant-cooling-failed` | Failed propellant cooling | The {part} let its propellant warm up. |
+| F48 | `cabin-leak` | Cabin leak | The {part} leaked air. |
+| F49 | `co2-removal-stopped` | Carbon dioxide removal stopped | The {part} stopped taking up carbon dioxide. |
+| F50 | `cabin-fan-failed` | Failed cabin fan | The {part} stopped. |
+| F51 | `cabin-fire` | Cabin fire | The {part} caught fire. |
+| F52 | `suit-fault` | Suit leak or water in a helmet | The {part} leaked. |
+| F53 | `crew-slip` | Slip | The {part} was set wrong. |
+| F54 | `computer-upset` | Computer upset | The {part} was upset by a particle. |
+| F55 | `latch-up` | Latch-up | The {part} was shorted by a particle. |
+| F56 | `electronics-dose` | Electronics at their dose limit | The {part} reached the dose it could take. |
+| F57 | `static-discharge` | Static discharge | The {part} was struck by a discharge. |
+| F58 | `landing-leg-collapsed` | Collapsed landing leg | The {part} collapsed. |
+| F59 | `tip-over` | Tip-over | The vehicle tipped over. |
+| F60 | `dust-fouling` | Dust in seals and radiators | The {part} was fouled by dust. |
+| F61 | `docking-latch-failed` | Failed docking latch or seal | The {part} did not latch or seal. |
+| F62 | `digging-machine-worn` | Worn excavator, drill or furnace | The {part} wore out. |
+| F63 | `gas-plant-contaminated` | Contaminated water or gas plant | The {part} was contaminated. |
+| F64 | `orbital-joint-weak` | Weak joint made in orbit | The {part} gave way at a joint made in orbit. |
+| F65 | `spin-imbalance` | Unbalanced spin | The {part} spun out of balance. |
+| F66 | `magnet-quench` | Quenched magnet | The {part} warmed up and lost its field. |
+| F67 | `fusion-wall-brittle` | Brittle first wall | The {part} became brittle and cracked. |
+| F68 | `bow-pierced` | Pierced bow | The {part} was pierced by a grain of dust. |
+| F69 | `small-impact-hole` | Hole from a small impact | The {part} was holed by a particle. |
+| F70 | `tracked-collision` | Collision with a tracked object | The {part} was struck by an object that was being tracked. |
+| F71 | `pad-wrecked` | Wrecked pad | The {part} was wrecked by a blast. |
+| F72 | `touchdown-damage` | Damage at touchdown | The {part} was damaged at touchdown. |
+| F73 | `burner-flameout` | Burner out | The {part} went out. |
+| F74 | `gas-below-regulation` | Too little gas | The {part} ran short of gas. |
+| F75 | `tether-broken` | Broken tether | The {part} broke. |
+| F76 | `launch-coil-overheated` | Overheated launch coil | The {part} overheated. |
+| F77 | `crop-lost` | Lost crop | The crop died in the dark. |
+| F78 | `fusion-wall-overheated` | Overheated first wall | The {part} overheated. |
+| F79 | `sail-torn` | Torn sail | The {part} tore. |
+| F80 | `radiator-worn-through` | Worn-through radiator | The {part} wore through. |
+| F81 | `drive-heating-failed` | Failed drive heating | The {part} lost its heating. |
+| F82 | `pulse-store-failed` | Failed energy store | The {part} stopped storing energy. |
+| F83 | `fuel-scoop-overheated` | Overheated fuel scoop | The {part} overheated. |
+| F84 | `capsule-floats-over` | Capsule floating on its side | The {part} settled on its side. |
+| F85 | `vehicle-sunk` | Sunk vehicle | The vehicle sank. |
 
 - **Two rows are not failures of hardware.** F37 and F53 are said of an interface and of a control. Their sentences come from types 20 and 31, which name the step and never the person as the cause of the loss.
-- **F06 has two ways in,** a wall that got too hot and a wall that the coolant pushed in (PR 32, BEN 5.6). The clause fits both. The link above it says which one it was.
+- **F06 has two ways in,** a wall that got too hot and a wall that the coolant pushed in (PR 32, BEN 5.6). The sentence fits both. The link above it says which one it was.
 - **A later stage may split a row** when a player would need two names. It then adds a mechanism at the end and leaves the old one as it is.
