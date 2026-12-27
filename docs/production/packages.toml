@@ -840,7 +840,7 @@ owns = [
   "crates/helio-content-tiles", "crates/helio-render-planet", "crates/helio-render-sky",
   "docs/tech/03-rendering-and-planets.md",
 ]
-checks = ["RUN-15", "REN-02"]
+checks = ["RUN-15", "REN-02", "REC-01", "REC-02"]
 
 [[package]]
 id = "stand/tests"
@@ -959,7 +959,7 @@ size = "L"
 what = "What the agency believes: starting widths, learning from a firing, which conditions a firing has shown, rehearsal runs, and the bands under the Line and the Call and on the figures of the Bench."
 needs = ["stand/wiring", "stand/design", "stand/inputs", "ground/doc-record", "stand/tests"]
 owns = ["crates/helio-belief", "crates/helio-design"]
-checks = ["BEN-12", "BEN-13", "BEN-15", "BEN-25"]
+checks = ["BEN-12", "BEN-13", "BEN-15", "BEN-25", "REC-12", "REC-21", "REC-24", "REC-25"]
 models = ["PRE-M1", "PRE-M2", "PRE-M3", "PRE-M4", "PRE-M5", "PRE-M6", "PRE-M7", "PRE-M8", "PRE-M9"]
 covers = ["the-line", "the-call"]
 
@@ -972,6 +972,7 @@ size = "M"
 what = "The event log, the walk back to the true cause, and the Last Good Moment, found by flying copies of the real firing."
 needs = ["stand/wiring", "ground/doc-record", "stand/tests"]
 owns = ["crates/helio-belief-why"]
+checks = ["REC-03", "REC-04", "REC-07", "REC-15", "REC-16", "REC-17", "REC-29", "REC-30"]
 models = ["PRE-M10", "PRE-M11", "PRE-M12"]
 covers = ["why-trace"]
 
@@ -984,7 +985,7 @@ size = "L"
 what = "The campaign file, autosave, crash recovery, rewinds, Permanence and Inquiry recordings."
 needs = ["stand/runtime", "stand/tests"]
 owns = ["crates/helio-save"]
-checks = ["SAV-01", "SAV-03", "SAV-04"]
+checks = ["SAV-01", "SAV-03", "SAV-04", "REC-11"]
 
 [[package]]
 id = "stand/procedures"
@@ -1004,14 +1005,15 @@ title = "Load the game content"
 lane = "content"
 who = "builder"
 size = "M"
-what = "Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face."
+what = "Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, the sentences of the Why trace, of Inquiries and of the choice after a test, the six firings of 1950 with which the campaign begins (REC 6.7), and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face."
 needs = ["stand/interfaces", "ground/doc-bench", "stand/tests"]
 owns = [
   "crates/helio-content", "crates/helio-content-load", "crates/helio-data", "packs/base/families/engine",
   "packs/base/families/tank", "packs/base/sites/stand", "packs/base/materials", "packs/base/pack.toml",
   "packs/base/text/stand", "packs/base/bodies/earth",
+  "packs/base/campaign",
 ]
-checks = ["BEN-04"]
+checks = ["BEN-04", "REC-14"]
 covers = ["family-liquid-engine", "family-tank", "site-stand"]
 
 [[package]]
@@ -1090,13 +1092,14 @@ covers = ["place-bench"]
 
 [[package]]
 id = "stand/why-view"
-title = "Show the Why trace"
+title = "Show the Record of the Stand"
 lane = "interface"
 who = "builder"
-size = "M"
-what = "The free component and moment, the chain to walk, the Last Good Moment, and the Inquiry it opens."
+size = "L"
+what = "Four pages of the Record: a test with its Call and its Why trace, Inquiries, units, and Heritage. The trace has the free component and moment, the chain to walk, what stands at a gap, the Last Good Moment, and the Inquiry it opens."
 needs = ["stand/interfaces", "ground/doc-record", "ground/look-and-sound", "stand/tests", "stand/console"]
 owns = ["crates/helio-ui-record"]
+checks = ["REC-26", "REC-27"]
 covers = ["why-trace"]
 
 [[package]]
@@ -1116,7 +1119,8 @@ owns = [
 checks = [
   "ARC-04", "ARC-05", "ARC-06", "ARC-07", "REN-01", "REN-10", "REN-17", "SAV-23", "SAV-24", "SAV-27", "SAV-28",
   "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08", "CON-25", "BEN-08", "BEN-10", "BEN-11", "BEN-14", "BEN-16",
-  "BEN-18", "BEN-19", "BEN-22", "BEN-26", "BEN-28", "BEN-29",
+  "BEN-18", "BEN-19", "BEN-22", "BEN-26", "BEN-28", "BEN-29", "REC-05", "REC-06", "REC-08", "REC-09", "REC-10",
+  "REC-13", "REC-18", "REC-19", "REC-20", "REC-22", "REC-23", "REC-28",
 ]
 
 [[package]]
