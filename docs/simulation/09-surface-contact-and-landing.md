@@ -410,7 +410,7 @@ Before a release makes a world landable, a vehicle can still reach its ground ([
 
 **Why no finer detail.** The generated ground of SRF-M1 is rough at the size of a footpad or a nozzle. On lunar mare the edge of a pad would stand up to 13 cm off the ground or inside it, 6 cm in the middle case. On a landable world soil gives way under the pad and closes the gap. Here nothing gives way. On the coarser ground the middle case is 0.5 cm. One pixel is 2.1 cm from 20 m away, in a view 60° tall at 1080p, and of 100,000 random places 8 were worse than that, at most by 0.4 cm. The soft ground also says honestly that nobody has modeled it.
 
-**Who gets it.** Every vehicle, with a crew or without, from its first touch until it is frozen (SRF-M5). A vehicle that stopped where it first touched would stand on one foot: on a 5° slope the far foot of a lunar module hangs 0.74 m above the ground, on 10° 1.50 m. What a vehicle may do once it rests is a rule of the campaign and not of this model.
+**Who gets it.** Every vehicle, with a crew or without, from its first touch until it is frozen (SRF-M5). A vehicle that stopped where it first touched would stand on one foot: on a 5° slope the far foot of a lunar module hangs 0.74 m above the ground, on 10° 1.50 m. What a vehicle may do once it rests is a rule of the campaign and not of this model. When a later release brings the world's own ground, a vehicle at rest keeps the ground under it as it was, until it leaves ([technical design 04](../tech/04-saves-and-replay.md), section 9).
 
 **What to expect.**
 
@@ -585,7 +585,6 @@ Tolerances that differ from the foundations' defaults: 2% for SRF-V1a because th
 ## 10. Questions for other teams
 
 - **SRF-Q1 (13, [Apollo 11 mission](missions/apollo-11.md)).** The touchdown reconstruction needs the original analysis behind the mission report's 1 to 3 inch slide: the slope direction, the sign conventions for tilt, the soil grip it assumed, and the landed mass, for which the 2026 paper gives both 7,063.5 and 4,932 kg.
-- **SRF-Q2 (technical design 06, section 7.4).** What happens to a vehicle at rest when its campaign adopts a release that gives its world new ground? The heights under it change, so it can't keep its pose. We propose that the step is refused, with the reason, while a vehicle with a crew rests on that world. One without a crew is set on the new ground at the same place and settles again by SRF-M3.
 
 ## 11. Sources
 

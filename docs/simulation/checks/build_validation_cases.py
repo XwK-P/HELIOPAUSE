@@ -21,7 +21,7 @@ COLUMNS = ["id", "row", "quantity", "expected", "tolerance", "unit", "source", "
 # When a build must first pass each case. "x to y" is a range of numbers or letters. A case with a
 # letter goes with its number unless the letter is listed itself.
 MILESTONES = {
-    "probe": "ORB-V1, ORB-V3, ORB-V11, ORB-V18, ORB-V24, ORB-V38, ESC-T3",
+    "probe": "ORB-V1, ORB-V3, ORB-V11, ORB-V18, ORB-V24, ORB-V38, ORB-V45 to V48, ESC-T3",
     "stand": "FIR-V1 to V20, PRP-V1 to V8, PRP-V12, PRP-V15, PRP-V22 to V40, STR-V8, FLR-V1, FLR-V2, FLR-V4, "
              "FLR-V8, PRE-V1, PRE-V2, PRE-V4 to V7, PRE-V9, PRE-V13 to V16, PRE-V19, PRE-V20, THP-V26",
     "seat": "SUB-V1 to V9, ORB-V1c, ORB-V2, ORB-V27, ORB-V33, ORB-V37, ORB-V39 to V41, PRP-V10, PRP-V11, STR-V3, STR-V4, "

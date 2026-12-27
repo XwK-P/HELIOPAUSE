@@ -339,13 +339,13 @@ Along one condition, the range reaches 0.49 lengths beyond a single flight, 0.53
 | id | 32-bit | Order within the campaign's log |
 | object, component | 32-bit each | Serial numbers |
 | type | 16-bit | From the [event table](#event-types) |
-| quantity | 16-bit | Which quantity, and through it the unit |
+| quantity | 16-bit | Which quantity, and through it the unit: a number from 1 to 9,999 in a list that is frozen like the event types, or a fault (below the event types) |
 | value, limit | 64-bit real each | Value at the event and the limit that it met |
 | expected | 32-bit real | Center of the prediction at that moment |
 | first link, number of links | 32-bit, 8-bit | Where its causes are stored |
 | severity, regime, flags | 8-bit each | Severity: 0 for the record only, 1 limit passed, 2 part failed, 3 unit lost, 4 several units or the vehicle lost, 5 person hurt, 6 person died. Flags: known when made, automatic, crewed, on the ground, two bits for the kind of limit, this row ends a state, this row stands for several |
 | words | 8-bit | Which of the sentences of its type holds, such as lit, did not light, spiked |
-| detail | 24-bit | A name from the campaign's list of names: a step, a gate, a value of a plan, a job, a phase, a cause |
+| detail | 24-bit | A name from the campaign's list of names: a step, a gate, a value of a plan, a job, a phase, a cause. A name gets its number when the World takes the event in. In a rehearsal or a flight job the event carries the name itself |
 
 The design document on the Record fixes the numbers behind these fields: the words of each type, the names, what each type holds in value, limit and expected, and which type may cause which.
 
