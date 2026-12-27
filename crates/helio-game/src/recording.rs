@@ -46,22 +46,25 @@ pub struct Recording {
     sound: Vec<f32>,
 }
 
-/// Cuts a live take into steps that meet every thirtieth of a second, whatever the game's own rate is. The pictures
-/// saved there would otherwise be 20 or 40 ms apart, and a moving camera would stutter.
+/// Steps a live take by whole pictures, whatever the game's own rate is, so that the camera moves as evenly in the clip
+/// as it did for the eye. In between, the game draws the same moment again.
 #[derive(Default)]
 pub struct Beat {
     /// Time that has passed on the clock and not in the take yet, s.
     owed: f32,
 }
 
+/// A hitch up to this long, s, is made up for one picture at a time. After a longer one the clip leaves pictures out.
+const LONGEST_HITCH: f32 = 0.2;
+
 impl Beat {
-    /// The next step of a take that is `at` seconds old, `passed` seconds after the last one.
-    pub fn step(&mut self, at: f32, passed: f32) -> f32 {
-        let rate = RATE as f32;
+    /// The next step of a take, `passed` seconds after the last one.
+    pub fn step(&mut self, passed: f32) -> f32 {
+        let picture = 1.0 / RATE as f32;
         self.owed += passed;
-        let gap = ((at * rate + 0.01).floor() + 1.0) / rate - at;
-        let step = if self.owed < gap { self.owed } else { gap + ((self.owed - gap) * rate).floor() / rate };
-        self.owed -= step;
+        let late = (self.owed * RATE as f32 + 0.01).floor();
+        let step = if self.owed > LONGEST_HITCH { late } else { late.min(1.0) } * picture;
+        self.owed = (self.owed - step).max(0.0);
         step
     }
 }
@@ -201,20 +204,26 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_live_take_meets_every_thirtieth() {
-        for rate in [24.0, 41.0, 50.0, 60.0, 93.0] {
-            let (mut beat, mut at, mut met) = (Beat::default(), -1.0f32, vec![]);
-            for _ in 0..(10.0 * rate) as u32 {
-                at += beat.step(at, 1.0 / rate);
-                let number = at * RATE as f32;
-                if (number - number.round()).abs() < 0.01 {
-                    met.push(number.round() as i32);
-                }
+    fn a_live_take_leaves_no_picture_out() {
+        let one = 1.0 / RATE as f32;
+        for rate in [35.0, 41.0, 50.0, 60.0, 93.0] {
+            let (mut beat, mut at) = (Beat::default(), 0.0);
+            for frame in 0..(10.0 * rate) as u32 {
+                // Every second or so the computer is busy with something else.
+                let passed = if frame % 60 == 59 { 0.1 } else { 1.0 / rate };
+                let step = beat.step(passed);
+                assert!(step == 0.0 || (step - one).abs() < 1e-6, "{rate} a second: a step of {step} s");
+                at += step - passed;
             }
-            assert!((at - 9.0).abs() < 0.05, "{rate} a second: {at}");
-            let missed = met.windows(2).filter(|w| w[1] > w[0] + 1).count();
-            assert!(rate < 30.0 || missed == 0, "{rate} a second: {missed} missed");
+            assert!(at.abs() < 0.2, "{rate} a second: {at} s behind");
         }
+    }
+
+    #[test]
+    fn a_live_take_on_a_slow_computer_keeps_to_the_clock() {
+        let mut beat = Beat::default();
+        let at: f32 = (0..100).map(|_| beat.step(0.1)).sum();
+        assert!((at - 10.0).abs() < 0.25, "{at} s after 10");
     }
 
     #[test]

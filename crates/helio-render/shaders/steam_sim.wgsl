@@ -99,7 +99,7 @@ fn confinement(id: vec3u, size: vec3f) -> vec3f {
 }
 
 // Whether the exhaust has come this far from the bucket since the engine started.
-fn arrived(past: f32) -> f32 { return smoothstep(steam.reach.x, 0.8 * steam.reach.x - 1.0, past); }
+fn arrived(past: f32) -> f32 { return smoothstep(steam.reach, 0.8 * steam.reach - 1.0, past); }
 
 struct Source { weight: f32, flow: vec4f }
 

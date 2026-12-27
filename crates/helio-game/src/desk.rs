@@ -202,10 +202,7 @@ fn step(
     }
     let controls = if desk.session.is_playing() { asked.controls } else { Controls::default() };
     let passed = frame.min(LONGEST_STEP);
-    let step = match (desk.session.take(), &desk.options.record) {
-        (Some(take), Some(_)) => desk.beat.step(take.time, passed),
-        _ => passed,
-    };
+    let step = if desk.session.take().is_some() && desk.options.record.is_some() { desk.beat.step(passed) } else { passed };
     let next = desk.session.update(&controls, step);
     shown.seen = next.seen;
     shown.eye = eye(next.pose);

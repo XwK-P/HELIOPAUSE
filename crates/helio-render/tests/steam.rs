@@ -80,6 +80,49 @@ fn long_runs_stay_finite_and_bounded() {
     assert!(thickest < 1.6, "a share of {thickest}");
 }
 
+/// The middle of all steam along the exhaust, m, and the fastest air behind the bucket, m/s.
+fn shape(gpu: &Gpu, steam: &Steam) -> [f32; 2] {
+    let axes = axes();
+    let cells = read_grid(gpu, &steam.fields.flow);
+    let (mut sum, mut along, mut behind) = (0.0, 0.0, 0.0f32);
+    for (i, c) in cells.iter().enumerate() {
+        let x = axes[0][place(i)[0]][0];
+        let held = c[3].abs() * volume(&axes, i);
+        (sum, along) = (sum + held, along + held * x);
+        if x < -4.0 {
+            behind = behind.max(Vec3::new(c[0], c[1], c[2]).length());
+        }
+    }
+    [along / sum, behind]
+}
+
+/// A game's frames are never even, and a long one may follow a very short one. The pressure that the solver starts from
+/// must not grow with the step then: that once threw the cloud over the stand at 800 m/s.
+#[test]
+fn uneven_steps_leave_the_cloud_its_shape() {
+    let Some(gpu) = gpu() else { return };
+    let after = |steps: &[f32]| {
+        let mut steam = steam(&gpu, SMALL);
+        let mut time = 0.0;
+        for step in steps.iter().cycle().take_while(|step| {
+            time += **step;
+            time < 4.0
+        }) {
+            steam.advance(&gpu, &seen(1.0, 0.05, WIND), *step, None);
+        }
+        let [middle, behind] = shape(&gpu, &steam);
+        println!("{steps:?}: {:.0} m3 around {middle:.1} m, {behind:.1} m/s behind the bucket", amount(&gpu, &steam));
+        [amount(&gpu, &steam), middle, behind]
+    };
+    let even = after(&[1.0 / 30.0]);
+    for steps in [&[0.0005, 0.0328][..], &[0.022, 0.0113, 0.0217, 0.0003, 0.0110], &[0.004, 0.030], &[0.002]] {
+        let uneven = after(steps);
+        for (now, before) in uneven.iter().zip(even) {
+            assert!((now / before - 1.0).abs() < 0.3, "{steps:?}: {uneven:?} and not {even:?}");
+        }
+    }
+}
+
 /// How much divergence the last step met, and how much its solver cycle left: squares summed over the box,
 /// away from the walls, whose faces the solver treats on their own.
 fn divergence(gpu: &Gpu, steam: &Steam) -> [f64; 2] {

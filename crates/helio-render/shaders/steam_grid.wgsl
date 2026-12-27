@@ -4,7 +4,7 @@
 
 struct Steam {
     center: vec3f,          // where the cells are smallest
-    dt: f32,
+    dt: f32,                // of the step before this picture, 0 where the cloud took none
     stretch: vec3f,         // distance over which cells start to grow
     time: f32,
     first: vec3f,
@@ -24,14 +24,13 @@ struct Steam {
     exit: vec3f,
     trench_floor: f32,
     vent_place: vec3f,
-    previous_dt: f32,
+    reach: f32,             // how far from the bucket the exhaust has got since it began to flow, m
     trench_x: vec2f,
     exit_half: vec2f,       // half width, half height
     layer_age: vec2f,       // seconds since each layer of detail was laid down
     layer_weight: vec2f,
     layer_shift: array<vec4f, 2>,
     turbine: vec4f,         // where the turbine's exhaust pipe ends, and its flow, kg/s
-    reach: vec4f,           // x: how far from the bucket the exhaust has got since it began to flow, m
     clusters: array<vec4f, 4>,  // brightness-weighted places of the fire's parts
 }
 
