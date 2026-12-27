@@ -21,8 +21,8 @@ const SLOW_FLAME: f64 = 0.14;
 const SMOKY_COLDER: f64 = 900.0;
 const SMOKY_THICKER: f64 = 25.0;
 /// How much colder still a rich jet burns, and a slow flame while it is nearly a jet, K. With these the light grows step
-/// by step where one turns into the other, and not in one leap. Tuned to the column light_jet_cd of
-/// docs/simulation/reference/first-static-firing.csv for `JetTable`.
+/// by step where one turns into the other, and not in one leap. Tuned to FIR-V11 for PRP-M22, by the column light_jet_cd
+/// of docs/simulation/reference/first-static-firing.csv.
 const RICH_COLDER: f64 = 150.0;
 const NEARLY_JET_COLDER: f64 = 70.0;
 /// Ratio of heat capacities once the gas is in the open. It crosses a diamond in 0.1 ms, too fast for all of

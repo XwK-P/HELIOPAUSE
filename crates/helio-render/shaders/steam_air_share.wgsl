@@ -13,7 +13,7 @@
 @group(1) @binding(4) var shadow_sampler: sampler_comparison;
 @group(1) @binding(5) var out_share: texture_storage_2d<rgba16float, write>;
 
-const LOOKS: u32 = 12u;     // along each stretch of air, for each part of the fire
+const LOOKS: u32 = 8u;      // along each stretch of air, for each part of the fire
 
 // The fire's light on the air between `a` and `b`: as if nothing stood in the way, and what arrives.
 fn stretch(origin: vec3f, dir: vec3f, a: f32, b: f32, dice: vec4f) -> vec2f {

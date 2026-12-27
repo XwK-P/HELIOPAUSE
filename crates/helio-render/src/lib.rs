@@ -49,8 +49,12 @@ const LEAST_REST: f32 = 1.0 / 60.0;
 
 /// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
 const LAZY_FLOW: f64 = 0.3;
-/// How long that flame takes to grow when more fuel comes, s. Tuned by judgment.
+/// How long that flame takes to grow when more fuel comes, and to burn up what still hangs in the air once less does,
+/// s. Tuned by judgment.
 const LAZY_GROWS: f32 = 0.12;
+const LAZY_DIES: f32 = 0.35;
+/// What is left of it goes out here.
+const LAZY_ENDS: f32 = 1e-3;
 
 /// Settings that trade picture quality for speed. They never change what happens.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -62,12 +66,13 @@ pub struct Quality {
 impl Quality {
     pub const MINIMUM: Quality = Quality { shadow_resolution: 512, steam: SteamQuality::MINIMUM };
     pub const RECOMMENDED: Quality = Quality { shadow_resolution: 1024, steam: SteamQuality::RECOMMENDED };
+    pub const HIGH: Quality = Quality { shadow_resolution: 1024, steam: SteamQuality::HIGH };
     /// For checks on a machine without a graphics card.
     pub const CHECK: Quality = Quality { shadow_resolution: 256, steam: SteamQuality::CHECK };
 }
 
 /// The choices for players, by name.
-pub const QUALITIES: [(&str, Quality); 2] = [("Minimum", Quality::MINIMUM), ("Recommended", Quality::RECOMMENDED)];
+pub const QUALITIES: [(&str, Quality); 3] = [("Minimum", Quality::MINIMUM), ("Recommended", Quality::RECOMMENDED), ("High", Quality::HIGH)];
 
 /// What stands on the site and never changes.
 #[derive(Clone, Copy, Debug)]
@@ -228,9 +233,14 @@ impl Renderer {
         self.burned = level > 0.2 || self.burned && level > 0.0;
         let dying = if self.burned { 1.0 - smoothstep(0.012, 0.035, f.engine_level) } else { 0.0 };
         let fed = dying.max((engine.lazy_flow / LAZY_FLOW).min(1.0) as f32);
-        // A flame needs a moment to fill the space that more fuel gives it.
-        let grown = self.leftover_before.map_or(fed, |last| last + (fed - last) * (1.0 - (-dt / LAZY_GROWS).exp()));
-        f.lazy = fed.min(grown);
+        // A flame needs a moment to fill the space that more fuel gives it, and to leave it again.
+        f.lazy = self.leftover_before.map_or(fed, |last| {
+            let pace = if fed > last { LAZY_GROWS } else { LAZY_DIES };
+            last + (fed - last) * (1.0 - (-dt / pace).exp())
+        });
+        if fed <= 0.0 && f.lazy < LAZY_ENDS {
+            f.lazy = 0.0;
+        }
         self.leftover_before = Some(f.lazy);
         f.lip_glow = glow_of_metal(engine.wall_temperature[1]);
         f.wind = Vec3::new(seen.air.wind[0] as f32, 0.0, seen.air.wind[1] as f32);

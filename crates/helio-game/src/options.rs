@@ -1,5 +1,7 @@
 //! What can be asked for on the command line.
 
+use helio_render::QUALITIES;
+
 pub const HELP: &str = "\
 heliopause [options]
 
@@ -20,6 +22,7 @@ heliopause [options]
   --benchmark            run the benchmark (X-03), save the result, and quit
   --reduced-motion       a camera that stays put, and a short fade in place of the take's push
   --reduced-flash        brightness on the screen rises slowly, never at once
+  --quality NAME         minimum, recommended or high; the menu offers the same. The benchmark always takes minimum
   --quick                coarse steam and shadows, for checks without a graphics card
   --out FOLDER           where results go, instead of Documents/HELIOPAUSE
   --seed N               another night: its gusts, flicker and instrument noise
@@ -48,6 +51,8 @@ pub struct Options {
     pub benchmark: bool,
     pub reduced_motion: bool,
     pub reduced_flash: bool,
+    /// Its place in `QUALITIES`.
+    pub quality: usize,
     pub quick: bool,
     pub out: Option<String>,
     pub seed: u64,
@@ -70,6 +75,7 @@ impl Default for Options {
             benchmark: false,
             reduced_motion: false,
             reduced_flash: false,
+            quality: 0,
             quick: false,
             out: None,
             seed: helio_session::USUAL_NIGHT,
@@ -102,6 +108,7 @@ impl Options {
                 "--benchmark" => o.benchmark = true,
                 "--reduced-motion" => o.reduced_motion = true,
                 "--reduced-flash" => o.reduced_flash = true,
+                "--quality" => o.quality = quality(&value()?)?,
                 "--quick" => o.quick = true,
                 "--out" => o.out = Some(value()?),
                 "--seed" => o.seed = number(&value()?)?,
@@ -127,6 +134,10 @@ fn number<T: std::str::FromStr>(s: &str) -> Result<T, String> {
     s.parse().map_err(|_| format!("{s} is not a number"))
 }
 
+fn quality(s: &str) -> Result<usize, String> {
+    QUALITIES.iter().position(|(name, _)| name.eq_ignore_ascii_case(s)).ok_or(format!("{s} is not minimum, recommended or high"))
+}
+
 fn size(s: &str) -> Result<[u32; 2], String> {
     let (w, h) = s.split_once('x').ok_or(format!("{s} is not a size such as 1280x720"))?;
     Ok([number(w)?, number(h)?])
@@ -146,6 +157,8 @@ mod tests {
         assert_eq!((o.window, o.shot, o.fire, o.silent), (Some([1280, 720]), 2, true, true));
         assert_eq!(parse("--windowed").unwrap().window, Some(WINDOW));
         assert!(parse("--help").unwrap().help && parse("-h").unwrap().help && !o.help);
+        assert_eq!((parse("--quality high").unwrap().quality, parse("--fire").unwrap().quality), (2, 0));
+        assert!(parse("--quality best").is_err());
         assert!(parse("--window 12").is_err());
         assert!(parse("--sideways").is_err());
         assert!(parse("--save-frames out").is_err());

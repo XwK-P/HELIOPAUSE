@@ -80,7 +80,7 @@ impl Desk {
             None => {}
         }
         let settings = Settings {
-            quality: 0,
+            quality: options.quality,
             height: USUAL_HEIGHT,
             frame_rate: true,
             hidden: options.hide,
@@ -88,7 +88,8 @@ impl Desk {
             range: Range::default(),
             reduced_flash: options.reduced_flash,
         };
-        Desk { session, settings, recent: Recent::default(), idle: 0.0, fade: 1.0, slit: false, ready: false, options, beat: Beat::default(), drawn_with: 0 }
+        let drawn_with = if options.benchmark { 0 } else { options.quality };
+        Desk { session, settings, recent: Recent::default(), idle: 0.0, fade: 1.0, slit: false, ready: false, options, beat: Beat::default(), drawn_with }
     }
 
     /// Something to extract before the first step.

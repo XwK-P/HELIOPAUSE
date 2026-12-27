@@ -16,7 +16,7 @@ const PALE: vec3f = vec3f(0.25, 0.40, 0.35);
 // (LICENSES/MIT-minimal-agx.txt). The rest is tuned by judgment.
 fn film(color: vec3f) -> vec3f {
     let x = pow(max(mix(color, vec3f(dot(color, PALE)), 0.2), vec3f(0.0)), vec3f(0.757));
-    var c = clamp(1.067 * pow(x / (x + 0.404), vec3f(1.155)) - 0.0128, vec3f(0.0), vec3f(1.0));
+    var c = clamp(1.14 * pow(x / (x + 0.60), vec3f(1.155)) - 0.0128, vec3f(0.0), vec3f(1.0));
     c = mix(vec3f(luminance(c)), c, 1.4);
     c = mix(vec3f(dot(c, PALE)), c, 1.25);
     return pow(max(c, vec3f(0.0)), vec3f(2.2));

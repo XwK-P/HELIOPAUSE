@@ -21,8 +21,8 @@ pub struct Wear {
 
 impl Wear {
     /// Diamonds get about 6% shorter from each to the next (Harper-Bourne and Fisher 1973), and each is dimmer than the
-    /// one before. Tuned to FIR-V9 (four bright spots at 0.48, 1.70, 2.85 and 3.94 m) for PRP-M21.
-    pub const JET: Wear = Wear { entrainment: 0.007, blur: 1.2e-3 };
+    /// one before. Tuned to FIR-V9 for PRP-M21, whose four bright spots lie at 0.48, 1.70, 2.85 and 3.94 m.
+    pub const JET: Wear = Wear { entrainment: 0.007, blur: 9e-4 };
     pub const NONE: Wear = Wear { entrainment: 0.0, blur: 0.0 };
 }
 

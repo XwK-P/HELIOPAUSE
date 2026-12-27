@@ -84,7 +84,7 @@ fn steam_glow(m: ptr<function, March>, p: vec3f, uv: vec3f, dir: vec3f, here: Lo
     let along = l - inside * dot(l, inside) / max(dot(inside, inside), 0.01);
     let aside = normalize(mix(along - 0.5 * inside + vec3f(0.0, 0.3, 0.0), l, lit) + vec3f(0.0, 1e-4, 0.0));
     // Of the places behind the first one little is seen, and they take over what was found there.
-    if (*m).open > 0.5 { (*m).second = hides(p + aside * far, far, footprint); }
+    if (*m).open > 0.8 { (*m).second = hides(p + aside * far, far, footprint); }
     let second = (*m).second;
     let shadow = lit * (1.0 - 0.7 * second);
     let relief = mix(mix(1.0, 0.3, second), 1.0, lit);
@@ -139,7 +139,8 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
         if textureSampleLevel(cover, linear_clamp, uv, 0.0).y <= 0.0 { t += empty_stretch(r, p, uv); clear = true; continue; }
         let ds = max(0.10 + 0.13 * eddy_size(p), r.footprint * t * 1.5);
         var here = detailed(p, uv, r.footprint * t, 0.0);
-        if here.thick <= 0.0 { t += ds * 1.5; clear = true; continue; }
+        // The farther below any cloud's surface the place lies, the longer the next step.
+        if here.thick <= 0.0 { t += ds * mix(4.0, 1.5, clamp(1.0 + (here.depth + 0.5) / LOWEST_CUT, 0.0, 1.0)); clear = true; continue; }
         if clear && here.thick * ds > 0.7 {
             // The surface lies between here and the last step, which was a long one in clear air. Unless it is looked
             // for, the cloud is cut into terraces as far apart as the steps.

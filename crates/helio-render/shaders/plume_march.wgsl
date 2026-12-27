@@ -7,8 +7,8 @@
 @group(1) @binding(1) var jet_table: texture_3d<f32>;
 //!include plume
 
-const JET_STEP: f32 = 0.045;     // m
-const MOST_JET_STEPS: f32 = 48.0;
+const JET_STEP: f32 = 0.06;      // m
+const MOST_JET_STEPS: f32 = 36.0;
 const STRIKE_STEPS: u32 = 40u;
 
 // Where a ray is inside a box: entry and exit distance.
