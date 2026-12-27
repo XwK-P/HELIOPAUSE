@@ -150,7 +150,7 @@ An alert says that something needs the player (GDD 5.14). Until the Watch Bill c
 - **A comparison with an invalid reading** is unknown and does nothing for 2 s. Then the run gives up and the ending runs (technical design 05, section 6). At the Stand that concerns the chamber pressure all the time, and the levels while the run waits for them.
 - **A figure on the Console** keeps the last valid number for 0.5 s, marked as old, and then says "no reading" (first figure).
 - **Two sensors that disagree** give no valid reading, by FLR-M12. So one that jumps stops the supplied firing 2 s later, with the words "No valid reading of the chamber pressure" and never as an overpressure. A player who would rather trust one sensor can write so (2.6).
-- **Without power** no reading and no control works, except the switch of the power itself. The gauges on the tanks go on.
+- **Without power** no reading and no control works, except the switch of the power itself, and no order of a run acts, that of the ending included. The engine stops by itself: springs shut its valves, with the times of an ordinary stop, and it stays off when the power is back (BEN 3.8). The valves of the tanks and of the stand stay where they were. The gauges on the tanks go on.
 
 ## 4.9 What is said on the loop
 

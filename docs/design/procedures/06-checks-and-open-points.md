@@ -103,8 +103,8 @@ For PAC-14. In the order in which they light. "C" is a caution, "W" a warning.
 - **The order at the start,** agreed: the oxygen feed valve opens with the filling and not 2 s before the start, because it cools the pump. The gate asks for nothing about the pump's temperature.
 - **The rows of 5.4** as `[console] rows` in the files of engine, tank and stand.
 - **Phrases** for each control, as in 1.2: one for the order, one for what was done.
-- **What valves do when the power goes.** We say that no order acts without power, that of the ending included. Whether a main valve then shuts by itself, as a spring would do it, is the engine's.
-- **When the run begins:** when the booked jobs are done, so the tanks fill at the end of `count` (2.2). And one Commit books `mount` as well (3.2).
+- **What valves do when the power goes,** agreed: no order acts. Springs shut the valves of the engine, with the times of an ordinary stop, and it stays off until someone starts it again. The valves of the tanks and of the stand stay where they are (4.8).
+- **When the run begins,** agreed: when the booked jobs are done, so the tanks fill at the end of `count` (2.2). And one Commit books `mount` as well (3.2).
 
 **The Record**
 

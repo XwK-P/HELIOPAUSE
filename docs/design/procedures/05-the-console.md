@@ -46,7 +46,8 @@ A switch and the reading that shows it worked are neighbors (interface direction
 |---|---|
 | `{tank}.gas_setting`, `{tank}.gas_supply` | `{tank}.gas_pressure` |
 | `{tank}.vent` | `{tank}.vent_position`, `{tank}.gas_pressure` |
-| `{tank}.feed_valve` | `engine.{side}_inlet` |
+| `oxygen.feed_valve` | `engine.oxygen_inlet`, `engine.pump_temp` |
+| `alcohol.feed_valve` | `engine.fuel_inlet` |
 | `engine.start`, `engine.shutdown`, `engine.throttle`, `engine.igniter_delay` | `engine.chamber_pc` |
 | `engine.mixture_trim` | `engine.oxygen_flow`, `engine.fuel_flow` |
 | `stand.oxygen_load`, `stand.oxygen_fill`, `stand.oxygen_drain` | `oxygen.level` |
@@ -54,7 +55,7 @@ A switch and the reading that shows it worked are neighbors (interface direction
 | `stand.deluge` | `stand.deluge_flow` |
 | `stand.power` | none: every reading answers it |
 
-`{side}` is `oxygen` for the oxygen tank and `fuel` for the alcohol tank.
+The temperature of the pump shows whether the oxygen that bleeds through it cools it (2.2).
 
 **A control stands in the bank of its first answer,** not in that of its own part. So the filling of a tank stands with the tank, and a feed valve stands at the top of the engine, where its liquid arrives.
 
@@ -67,8 +68,8 @@ There is one bank for each part of the assembly and one for the stand. Its rows 
 | each tank | 1 gas | `{tank}.gas_setting`, `{tank}.gas_supply`, `{tank}.vent`, `{tank}.vent_position`, `{tank}.gas_pressure` |
 | each tank | 2 liquid | `stand.{liquid}_load`, `stand.{liquid}_fill`, `stand.{liquid}_drain`, `{tank}.liquid_temp`, `{tank}.level` |
 | each tank | 3 skin | `{tank}.shell_strain` |
-| engine | 1 inlets | `oxygen.feed_valve`, `engine.oxygen_inlet`, `alcohol.feed_valve`, `engine.fuel_inlet` |
-| engine | 2 pumps | `engine.pump_speed`, `engine.turbine_temp`, `engine.peroxide_level`, `engine.turbine_valve`, `engine.pump_temp`, `engine.oxygen_pump_outlet`, `engine.fuel_pump_outlet` |
+| engine | 1 inlets | `oxygen.feed_valve`, `engine.oxygen_inlet`, `engine.pump_temp`, `alcohol.feed_valve`, `engine.fuel_inlet` |
+| engine | 2 pumps | `engine.pump_speed`, `engine.turbine_temp`, `engine.peroxide_level`, `engine.turbine_valve`, `engine.oxygen_pump_outlet`, `engine.fuel_pump_outlet` |
 | engine | 3 flow | `engine.mixture_trim`, `engine.oxygen_flow`, `engine.fuel_flow`, `engine.oxygen_valve`, `engine.fuel_valve`, `engine.oxygen_manifold`, `engine.fuel_manifold` |
 | engine | 4 chamber | `engine.start`, `engine.shutdown`, `engine.igniter_delay`, `engine.throttle`, `engine.chamber_pc`, `engine.vibration` |
 | engine | 5 walls | `engine.throat_wall_temp`, `engine.coolant_temp`, `engine.nozzle_wall_temp` |
