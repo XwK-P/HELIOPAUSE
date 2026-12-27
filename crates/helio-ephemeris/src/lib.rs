@@ -1,7 +1,7 @@
 //! Where the Sun, the planets and the Moon are, and how they turn (docs/simulation/01-orbital-mechanics.md, ORB-M1).
 //!
 //! `Ephemeris::from_file` reads the real sky. `Ephemeris::at_rest` makes one in which the right answers are known in closed
-//! form, and which has no first or last date.
+//! form.
 //!
 //! Times outside `known` are a mistake of the caller, and so is a joint between two times where none may be. Where a place or a
 //! path is asked for, a debug build stops at both.

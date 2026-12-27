@@ -2,6 +2,7 @@
 #![no_std]
 extern crate alloc;
 
+pub mod campaign;
 mod digest;
 mod stand;
 

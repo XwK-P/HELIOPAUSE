@@ -1,10 +1,20 @@
 # helio
 
-The headless program. It runs the simulation without a picture and writes what happened as a table.
+The headless program. It runs the simulation without a picture and writes what happened.
 
-**Governed by** [docs/tech/07](../../docs/tech/07-testing-and-build.md), section 4.
+**Governed by** [docs/tech/07](../../docs/tech/07-testing-and-build.md), section 4. What `run` and `drive` understand and answer is in [conformance/ground/README.md](../../conformance/ground/README.md).
 
-**Use:** `cargo run -p helio -- run first-static-firing --csv out/firing.csv`. A row holds what the simulation did in one hundredth of a second, and in the columns that start with `read_` what the instruments said.
+**A craft among the planets**
+- `cargo run -p helio -- run flight.toml --until 47000000000000` flies the craft of a scenario to a time and prints one JSON object for each of its checks.
+- `cargo run -p helio -- drive flight.toml` answers requests about it, one JSON object per line. `truth` tells where the craft really is. Nothing but this program may ask for that.
+- The planets are part of the program, so it needs no file beside it.
+- It ends with 0 if all is well, 1 if a check fails, 2 if the file or the command can't be used, 3 after a crash, 4 over the work allowed and 5 over the time allowed.
+- `--crash-at` panics in this program and not in the core, which holds no code for tests.
+- Beside what the page asks for it refuses a name that two bodies share, a body without mass or size, a craft that starts at the center of a body, times more than 14,000 years from J2000, and a sky in which not exactly one body lacks a sphere of influence.
+
+**The first engine on its stand**
+
+`cargo run -p helio -- run first-static-firing --csv out/firing.csv`. A row holds what the simulation did in one hundredth of a second, and in the columns that start with `read_` what the instruments said.
 
 To set it beside `docs/simulation/reference/first-static-firing.csv`:
 

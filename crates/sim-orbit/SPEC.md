@@ -14,7 +14,7 @@ Where a coasting craft goes, and what happens to it on the way.
 - at the first grid time after the craft has entered or left a sphere of influence that changes the origin. The step before stays as it was found, one shorter step from its start gives the state there, and step control starts anew;
 - at an impact, which ends the flight, and at the last time that the sky is known.
 
-**Events** are changes of side: outbound or inbound, above or below the equator, in or out of a sphere, above or below ground. The sides are part of the state, so none is told twice at a joint, where the curves jump by up to a centimeter. One exception is harmless and left: a closest approach within a few microseconds of a joint of the origin can be told again some ticks later. Each condition is a polynomial in Bernstein form along the leg. Its coefficients prove that a stretch holds no crossing, so a pair of crossings is never missed. An event has the first tick at which it has happened.
+**Events** are changes of side: outbound or inbound, above or below the equator, in or out of a sphere, above or below ground. The sides are part of the state, so none is told twice at a joint, where the curves jump by up to a centimeter. One exception is harmless and left: a closest approach within a few microseconds of a joint of the target or the origin can be told again some ticks later. Each condition is a polynomial in Bernstein form along the leg. Its coefficients prove that a stretch holds no crossing, so a pair of crossings is never missed. An event has the first tick at which it has happened.
 
 **Ours, where the documents leave it open**
 - A step is at most 1,000 days long.

@@ -1,55 +1,78 @@
 //! The headless program: runs the simulation without a picture (docs/tech/07, section 4).
 
+mod drive;
 mod firing;
+mod fly;
+mod probe;
+mod scenario;
 
 use std::process::ExitCode;
 
 const HELP: &str = "\
+helio run FILE --until TICKS [--crash-at TICKS] [--work N] [--seconds S]
+helio drive FILE
 helio run first-static-firing [--csv FILE] [--seconds N] [--seed N]
 helio check [--seconds N] [--seed N]
 
-run    writes one row every 10 ms and prints a summary
-check  prints the steady values against their limits, and fails if one is outside";
+run    flies the craft of a scenario file to a time and prints whether its checks hold, or fires the
+       engine, writes one row every 10 ms and prints a summary
+drive  reads requests about a scenario from standard input and answers them, in lines of JSON
+check  prints the steady values of the firing against their limits, and fails if one is outside
+
+It ends with 0 if all is well, 1 if a check fails, 2 if the file or the command can't be used, 3 after a
+crash, 4 over the work allowed and 5 over the time allowed.";
+
+/// docs/tech/07, section 4.
+const BAD_INPUT: u8 = 2;
+const CRASH: u8 = 3;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    match command(&args) {
-        Ok(true) => ExitCode::SUCCESS,
-        Ok(false) => ExitCode::from(1),
-        Err(message) => {
-            eprintln!("{message}\n\n{HELP}");
-            ExitCode::from(2)
+    // The message of the panic is already written when it gets here.
+    match std::panic::catch_unwind(|| command(&args)) {
+        Ok(Ok(code)) => code,
+        Ok(Err(message)) => {
+            eprintln!("{message}\n\nhelio help tells what it understands.");
+            ExitCode::from(BAD_INPUT)
         }
+        Err(_) => ExitCode::from(CRASH),
     }
 }
 
-fn command(args: &[String]) -> Result<bool, String> {
-    let mut words = args.iter().map(String::as_str);
-    let verb = words.next().ok_or("What should helio do?")?;
-    if verb == "run" {
-        match words.next() {
-            Some("first-static-firing") => {}
-            other => return Err(format!("There is no scenario called {}.", other.unwrap_or("nothing"))),
+fn command(args: &[String]) -> Result<ExitCode, String> {
+    let verb = args.first().ok_or("What should helio do?")?;
+    match (verb.as_str(), &args[1..]) {
+        ("help" | "--help", _) => {
+            println!("{HELP}");
+            Ok(ExitCode::SUCCESS)
         }
-    } else if verb != "check" {
-        return Err(format!("helio cannot {verb}."));
+        ("check", options) => fire(true, options),
+        ("run", [what, options @ ..]) if what == "first-static-firing" => fire(false, options),
+        ("run", [file, options @ ..]) => fly::run(file, options),
+        ("drive", [file]) => drive::drive(file).map(|()| ExitCode::SUCCESS),
+        ("run" | "drive", _) => Err(format!("helio {verb} needs one scenario file.")),
+        _ => Err(format!("helio cannot {verb}.")),
     }
+}
+
+/// The first engine on its stand. A check only prints the steady values.
+fn fire(is_check: bool, options: &[String]) -> Result<ExitCode, String> {
     let mut test = firing::Test::default();
     let mut csv = None;
-    while let Some(option) = words.next() {
-        let value = words.next().ok_or(format!("{option} needs a value."))?;
-        match option {
-            "--csv" if verb == "run" => csv = Some(value),
+    for pair in options.chunks(2) {
+        let [option, value] = pair else { return Err(format!("{} needs a value.", pair[0])) };
+        match option.as_str() {
+            "--csv" if !is_check => csv = Some(value),
             "--seconds" => test.seconds = number(option, value)?,
             "--seed" => test.seed = number(option, value)?,
-            _ => return Err(format!("{option} is not an option of helio {verb}.")),
+            _ => return Err(format!("The firing has no option {option}.")),
         }
     }
     let trace = test.run()?;
     if let Some(path) = csv {
         trace.write(path).map_err(|e| format!("{path}: {e}"))?;
     }
-    Ok(trace.report(verb == "check"))
+    Ok(if trace.report(is_check) { ExitCode::SUCCESS } else { ExitCode::from(1) })
 }
 
 fn number<T: std::str::FromStr>(option: &str, value: &str) -> Result<T, String> {
