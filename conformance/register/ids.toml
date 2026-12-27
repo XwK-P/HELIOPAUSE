@@ -167,6 +167,8 @@ ART-33 = { in = "docs/direction/10-art.md", words = "8c024e49" }
 ART-34 = { in = "docs/direction/10-art.md", words = "de8eb957" }
 ART-35 = { in = "docs/direction/10-art.md", words = "79bfd2e3" }
 ART-36 = { in = "docs/direction/10-art.md", words = "dbd3b617" }
+ART-37 = { in = "docs/direction/10-art.md", words = "34f7045b" }
+ART-38 = { in = "docs/direction/10-art.md", words = "1d7572e5" }
 AUD-01 = { in = "docs/direction/scenes/night-engine-firing.md", words = "cc8de2cb" }
 AUD-02 = { in = "docs/direction/scenes/night-engine-firing.md", words = "4e01ddd5" }
 AUD-03 = { in = "docs/direction/scenes/night-engine-firing.md", words = "e3d80f0d" }
@@ -197,9 +199,38 @@ AUD-27 = { in = "docs/direction/20-audio.md", words = "bdaa7958" }
 AUD-28 = { in = "docs/direction/20-audio.md", words = "d30038b6" }
 AUD-29 = { in = "docs/direction/20-audio.md", words = "512f71ae" }
 AUD-30 = { in = "docs/direction/20-audio.md", words = "c7a834fa" }
+BEN-01 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "d365e930" }
+BEN-02 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "13231255" }
+BEN-03 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "ec298845" }
+BEN-04 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "44e7ebdb" }
+BEN-05 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "7cd0d0bc" }
+BEN-06 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "a9bfd60c" }
+BEN-07 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "9df4f0c2" }
+BEN-08 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "6e1331e1" }
+BEN-09 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "9299c26a" }
+BEN-10 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "9c5f3efb" }
+BEN-11 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "9eb9106b" }
+BEN-12 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "d87e236e" }
+BEN-13 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "b86903e9" }
+BEN-14 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "2ca74705" }
+BEN-15 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "50d54b88" }
+BEN-16 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "4446b673" }
+BEN-17 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "bc05c585" }
+BEN-18 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "dc9e3f07" }
+BEN-19 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "d46e8f90" }
+BEN-20 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "0db3c23f" }
+BEN-21 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "57362c34" }
+BEN-22 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "00535e74" }
+BEN-23 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "3e0d43bd" }
+BEN-24 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "942f0d43" }
+BEN-25 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "0cd6f988" }
+BEN-26 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "0dee4517" }
+BEN-27 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "30ac9af2" }
+BEN-28 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "65a981b3" }
+BEN-29 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "660d3e21" }
 CON-01 = { in = "docs/tech/06-content-and-assets.md", words = "34457dcd" }
 CON-02 = { in = "docs/tech/06-content-and-assets.md", words = "2222b5cf" }
-CON-03 = { in = "docs/tech/06-content-and-assets.md", words = "a55f604c" }
+CON-03 = { in = "docs/tech/06-content-and-assets.md", words = "7a0744ff" }
 CON-04 = { in = "docs/tech/06-content-and-assets.md", words = "18909f03" }
 CON-05 = { in = "docs/tech/06-content-and-assets.md", words = "992604eb" }
 CON-06 = { in = "docs/tech/06-content-and-assets.md", words = "a62c7e9a" }
@@ -216,8 +247,11 @@ CON-16 = { in = "docs/tech/06-content-and-assets.md", words = "d620f522" }
 CON-17 = { in = "docs/tech/06-content-and-assets.md", words = "8324fe9d" }
 CON-18 = { in = "docs/tech/06-content-and-assets.md", words = "7bb572ed" }
 CON-19 = { in = "docs/tech/06-content-and-assets.md", words = "3f14fff5" }
+CON-20 = { in = "docs/tech/06-content-and-assets.md", words = "17db7b94" }
+CON-21 = { in = "docs/tech/06-content-and-assets.md", words = "df1f930d" }
+CON-22 = { in = "docs/tech/06-content-and-assets.md", words = "07f58e6f" }
 CON-23 = { in = "docs/tech/06-content-and-assets.md", words = "d09c8fbe" }
-CON-24 = { in = "docs/tech/06-content-and-assets.md", words = "a9e2bbc1" }
+CON-24 = { in = "docs/tech/06-content-and-assets.md", words = "b3329299" }
 CON-25 = { in = "docs/tech/06-content-and-assets.md", words = "a76d88bc" }
 CRW-V1 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "1%", words = "6b68366e" }
 CRW-V10 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "5e5cb486" }
@@ -314,6 +348,7 @@ FLR-V3b = { in = "docs/simulation/10-failures-and-reliability.md", limit = "0", 
 FLR-V4 = { in = "docs/simulation/10-failures-and-reliability.md", limit = "3%", words = "47661660" }
 FLR-V5a = { in = "docs/simulation/10-failures-and-reliability.md", limit = "1%", words = "0c446c8f" }
 FLR-V5b = { in = "docs/simulation/10-failures-and-reliability.md", limit = "5%", words = "c98fc575" }
+FLR-V5c = { in = "docs/simulation/10-failures-and-reliability.md", limit = "0.01", words = "2713d779" }
 FLR-V6a = { in = "docs/simulation/10-failures-and-reliability.md", limit = "factor 1.5", words = "40d03775" }
 FLR-V7 = { in = "docs/simulation/10-failures-and-reliability.md", limit = "factor 1.5", words = "fe3be930" }
 FLR-V8b = { in = "docs/simulation/10-failures-and-reliability.md", limit = "10⁻⁶", words = "65260897" }
@@ -399,6 +434,10 @@ IFC-19 = { in = "docs/direction/30-interface.md", words = "1b112fb9" }
 IFC-20 = { in = "docs/direction/30-interface.md", words = "ce97abb1" }
 IFC-21 = { in = "docs/direction/30-interface.md", words = "11cfb217" }
 IFC-22 = { in = "docs/direction/30-interface.md", words = "ff2f14c6" }
+IFC-23 = { in = "docs/direction/30-interface.md", words = "60dfce38" }
+IFC-24 = { in = "docs/direction/30-interface.md", words = "b5fb0083" }
+IFC-25 = { in = "docs/direction/30-interface.md", words = "ac8db0cd" }
+IFC-26 = { in = "docs/direction/30-interface.md", words = "0a869b17" }
 IND-V1 = { in = "docs/simulation/11-off-world-industry.md", limit = "0; 2", words = "ae51f608" }
 IND-V10 = { in = "docs/simulation/11-off-world-industry.md", limit = "10⁻⁶", words = "5079bcd4" }
 IND-V11 = { in = "docs/simulation/11-off-world-industry.md", limit = "10%; 10%; 5%", words = "96e957ee" }
@@ -480,6 +519,13 @@ ORB-V41 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1 mm", word
 ORB-V42 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "100 m, within 10 iterations", words = "576e2b3d" }
 ORB-V43 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1%", words = "4d8a3374" }
 ORB-V44 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1%", words = "f0e06620" }
+ORB-V45a = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1 m", words = "b6fbd578" }
+ORB-V45b = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1 mm/s", words = "c46ea18f" }
+ORB-V46 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1 µs", words = "d657f197" }
+ORB-V47 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "10⁻⁸ rad", words = "6b5f3d39" }
+ORB-V48a = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1 ms", words = "cc53849a" }
+ORB-V48b = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1 s", words = "43544ce9" }
+ORB-V48c = { in = "docs/simulation/01-orbital-mechanics.md", limit = "none", words = "390d7e7f" }
 ORB-V5 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1°", words = "65aad689" }
 ORB-V6a = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.05", words = "849c3df6" }
 ORB-V6b = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.05", words = "849c3df6" }
@@ -528,7 +574,7 @@ PRE-V15 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "3;
 PRE-V16 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "Every 0.01 s tried (0.1 s)", words = "6377c466" }
 PRE-V18 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "at least 6", words = "0076bc2b" }
 PRE-V19 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "90% (2 points); 99% (1 point)", words = "7efc2aef" }
-PRE-V2 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "1, 0.882, 0.607, 0.135 (0.03); 90% (1 point)", words = "605b7d68" }
+PRE-V2 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "1, 0.882, 0.607, 0.135 (0.03); 90% (1 point); Direct solution (10⁻⁹)", words = "b6359195" }
 PRE-V20 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "Identical", words = "0619a3fe" }
 PRE-V21 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "100% (5 points)", words = "732c3f4f" }
 PRE-V22 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "90% (1 point)", words = "f75c9b90" }
@@ -567,6 +613,7 @@ PRP-V31 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%; 10%", words 
 PRP-V32 = { in = "docs/simulation/02-propulsion.md", limit = "0.2%; 0.01; 0.5%; 5%; 0.3%; 3%; 0.01; 25%", words = "c013bec9" }
 PRP-V33 = { in = "docs/simulation/02-propulsion.md", limit = "1%; 5%; 10%; 0.5%; 2%; 0.5%; 5%; 0.5%; 2%; 5%; 7%; 9%", words = "3f590069" }
 PRP-V34 = { in = "docs/simulation/02-propulsion.md", limit = "2%; 0.5%; 0.5%; 0.5%; 25%", words = "8053c5cd" }
+PRP-V35 = { in = "docs/simulation/02-propulsion.md", limit = "0.01; 0.1%; 20%; 25% rms; 30%; 0.06; 55%; 80%; 200%; exact; 0.1%; 2%", words = "0fb4f9ce" }
 PRP-V4 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%", words = "84ccb7e5" }
 PRP-V5 = { in = "docs/simulation/02-propulsion.md", limit = "all", words = "e98029af" }
 PRP-V6 = { in = "docs/simulation/02-propulsion.md", limit = "10%; flow 15%", words = "ca57b44e" }
@@ -830,7 +877,7 @@ TST-02 = { in = "docs/tech/07-testing-and-build.md", words = "e986ec0b" }
 TST-03 = { in = "docs/tech/07-testing-and-build.md", words = "2afcbcc8" }
 TST-04 = { in = "docs/tech/07-testing-and-build.md", words = "e5acd876" }
 TST-05 = { in = "docs/tech/07-testing-and-build.md", words = "fe0c7f50" }
-TST-06 = { in = "docs/tech/07-testing-and-build.md", words = "eb880980" }
+TST-06 = { in = "docs/tech/07-testing-and-build.md", words = "3dbf9cee" }
 TST-07 = { in = "docs/tech/07-testing-and-build.md", words = "dc66da0d" }
 TST-08 = { in = "docs/tech/07-testing-and-build.md", words = "fe7a8536" }
 TST-09 = { in = "docs/tech/07-testing-and-build.md", words = "46808c98" }

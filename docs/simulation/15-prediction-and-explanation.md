@@ -27,7 +27,7 @@ Before a flight, every instrument shows the trace the agency expects, with an un
 | Cause links | Exact record | Rules chosen by us | Causes with a share below 10% are not shown |
 | Last good moment | F2 runs | Definition chosen by us | 0.05 s, if the outcome switches at most once between two marks |
 
-**Left out.** Unequal tails on the band, learning that passes from a new design back to its parent, and overlooked physics. The prediction uses the same equations as the truth, so the agency is wrong only about parameters. Offsets that vary with conditions stand in for errors of theory.
+**Left out.** Unequal tails on the band, and overlooked physics. The prediction uses the same equations as the truth, so the agency is wrong only about parameters. Offsets that vary with conditions stand in for errors of theory.
 
 ## 3. Models: belief
 
@@ -52,7 +52,7 @@ There are $K=64$ waves [5]. Each component of $\boldsymbol\omega_k$ is a unit no
 
 | Design variable | Correlation length (Tuned) |
 |---|---|
-| Engine: ln chamber pressure, ln thrust, ln expansion ratio, mixture ratio over best | 0.5, 1.0, 0.7, 0.15 |
+| Engine: ln chamber pressure, ln thrust in vacuum, ln expansion ratio, mixture ratio over best, ln $k_{tech}$ ([PRP-M4](02-propulsion.md#prp-m4-from-choices-to-an-engine)) | 0.5, 1.0, 0.7, 0.15, 0.5 |
 | Structure: ln diameter, ln load per area, ln tank pressure | 0.7, 0.7, 0.7 |
 | Shape: nose bluntness, length over diameter, flare angle | 0.3, 4, 10° |
 | Within a flight, drag: $\ln(1+\text{Mach})$ | 0.35 |
@@ -60,11 +60,28 @@ There are $K=64$ waves [5]. Each component of $\boldsymbol\omega_k$ is a unit no
 
 With these lengths, 10% more chamber pressure keeps a correlation of 0.98 with the old offset, and 65% more keeps 0.61.
 
+**An engine offset reads only the variables of its own part.** A change elsewhere leaves it alone, so an engine with a new nozzle keeps what its tests taught about combustion:
+
+| Offset | Variables |
+|---|---|
+| Thrust; specific impulse; heat into the wall; tone index | ln chamber pressure, ln thrust, mixture ratio over best |
+| Specific impulse, part that appears only at altitude | ln expansion ratio, ln chamber pressure |
+| Wear rate | ln chamber pressure, ln thrust, ln $k_{tech}$ |
+| Mass of the engine | ln thrust, ln $k_{tech}$ |
+
+The type of injector element is one more variable of all these offsets but the altitude part and the mass. Like-on-like, unlike, coaxial and pintle each have an axis of their own, on which the chosen type stands at $1/\sqrt2$ and the others at 0. Two different types are then one correlation length apart, which keeps 0.61 of the old offset (Tuned).
+
 Different propellant pairs, engine cycles, materials and shield types are separate families with separate functions. A parameter that varies within a flight is stored at up to five knots, with straight lines between them, in truth and belief alike. Drag uses Mach 0.4, 0.9, 1.2, 2 and 4.
 
-**A new block** (a revised design) starts from its nearest relative at distance $\delta$ in $\mathbf w$. With $\rho=e^{-\delta^2/2}$, $\mathbf m$ and $P$ the relative's mean and covariance of type offsets, and $P_0$ the starting covariance:
+**A new block** (a revised design) starts from what tests taught about its relatives. These are the tested blocks of the same family, up to eight of them, for which the belief keeps the type offsets side by side in $\mathbf m$ and $P$. For each offset $j$, let $\mathbf k_j$ hold $e^{-\delta^2/2}$ between the new block and each relative, in the variables that this offset reads, $\mathcal K_j$ the same among the relatives, and $\mathbf c_j=\mathcal K_j^{-1}\mathbf k_j$. With $C$ the matrix that has the $\mathbf c_j$ in its rows, and $D$ diagonal:
 
-$$\mathbf m_{new}=\rho \mathbf m,\qquad P_{new}=\rho^2P+(1-\rho^2)P_0$$
+$$\mathbf m_{new}=C\,\mathbf m,\qquad P_{new}=CPC^T+D,\qquad D_{jj}=\tau_j^2\,(1-\mathbf k_j\cdot\mathbf c_j)$$
+
+$P$ here is the whole belief of PRE-M3, with the unit offsets and the setup biases, and $C$ has zeros in their columns. The covariance of the new block with everything else in the belief is $CP$. It stays there, so a test of the new block also teaches about its relatives, and the reverse. Its link to the setup biases counts as much: two blocks tested on one stand share that stand's error. A belief that forgot it would lose what a chain of blocks has taught. If each block has 10% more chamber pressure than the last and each is tested once, the sixth would start with 13 times the right spread. A belief that forgot only the biases can even reach a negative variance.
+
+This is the rule by which PRE-M3 carries a lesson to other conditions. With one relative, $\mathbf c_j$ is the single number $\rho_j=e^{-\delta_j^2/2}$. Of relatives closer than 0.05 lengths to each other in the variables of an offset, only the one with the smallest variance in $P$ counts for it, or the oldest of equals. A block that was never tested is no relative. So ten steps of 5% without a test leave the same band as one step of 65%, as they should, because the truth moved just as far. A ninth tested block replaces the one that is farthest from it.
+
+The four parameters with $\gamma>0$ are held in two pieces (PRE-M3). $f_1$ follows the rule as it stands, with $(1-\gamma^2)\tau_j^2$ for $\tau_j^2$. For $\gamma f_2$ each pair of a relative and one of its anchor conditions counts as one relative, with the squared distances in design and in conditions added up and $\gamma^2\tau_j^2$ for $\tau_j^2$. The new block starts with the anchors of the relative that is nearest in the variables of that parameter. Its anchors share what nobody knows yet, so $D$ isn't diagonal there: between anchors $a$ and $a'$ of the new block it holds $\gamma^2\tau_j^2(e^{-\delta_{aa'}^2/2}-\mathbf k_a\cdot\mathbf c_{a'})$.
 
 At half a length, a well-tested relative cuts the starting spread to 55% of a fresh design's, and at one length to 82%.
 
@@ -81,6 +98,8 @@ At half a length, a well-tested relative cuts the starting spread to 55% of a fr
 | Drag coefficient, per knot | 12 | 15 | 20 | 25 | 0.5 |
 | Heat-shield conductivity | 10 | 15 | 25 | 35 | 3 |
 | Strength over allowable, mean 1.09 | 2.0 | same | same | same | 2.9 |
+| Heat into the chamber wall, on $h_g$ of PRP-M6 | 5 | 10 | 15 | 25 | 3 |
+| Tone index $S$ of PRP-M10 | 8 | 15 | 20 | 30 | 3 |
 | Injector pressure drop | none | none | none | none | 5 |
 | Pump efficiency | none | none | none | none | 1 |
 | Mixture trim | none | none | none | none | 1.5 |
@@ -95,6 +114,8 @@ At half a length, a well-tested relative cuts the starting spread to 55% of a fr
 Mass growth is drawn once per design, so weighing one unit teaches something about the next. The belief about it is centered 60% of the way into the allowance. The example vehicle uses a plain 3% spread.
 
 **Launch-day conditions** join the uncertain inputs under their own names, and their spread is measured instead of believed once sensors read them: oxygen temperature 0.7 K, fuel temperature 5 K and tank pressure 2% ([PRP-M8](02-propulsion.md)), air density and wind ([AER-M1 and AER-M5](04-aerodynamics-atmospheres-entry.md)).
+
+**Heat and tone.** Wall and coolant temperatures teach the agency about the heat. No instrument reads the tone index, so its band narrows only with the status of the family. That is why a flown family starts at 8%.
 
 **Every other channel** gets its band from the Tuned coefficients behind it, which its own document lists. They join this table when the first vehicle that shows the channel is built. A channel with no named parameter shows its value with the note "no prediction band yet", never a band of zero width.
 
@@ -195,6 +216,8 @@ As a test, the example vehicle was given a commanded cutoff at 1,680 m/s, with a
 
 **Failures inside rehearsals.** Because hidden limits are drawn too, some rehearsals fail. Remove those runs from the band. Report each mechanism as a named threat with its smallest margin, for example "pump inlet pressure comes within 4% of its limit near the end of the burn". Never report how many runs failed, because that is a reliability percentage.
 
+**On the Bench** the runs of a firing plan switch off the breaking, and nothing else. A tank still runs dry, a pump still races, though only up to its burst speed (PRP-M7), and a wall still heats past its limit. Otherwise a design past a limit would leave no run to draw, just when the player needs the picture. The trace goes on past the crossing, and the limit it crossed is the named threat. Crossing a limit therefore doesn't make another sequence of events here. An early cutoff, a pump that races or a dry tank does. One more run has every input at its mean. The figures that the Bench prints come from that run, while each band stays centered on the average of the others.
+
 **Quick runs.** Point-mass flight with attitude held on its program, stepped with a fourth-order Runge–Kutta method at up to 1.5 s and landing exactly on each event, reproduced a converged run within 0.002% in apogee and 0.003% in peak dynamic pressure. Quick runs serve sensitivities, learning from flights and large design edits. Bands on temperatures, tanks, control and loads need full runs with the step sizes of the [foundations](00-foundations.md#5-step-sizes).
 
 ### PRE-M5 Lining up by event
@@ -292,7 +315,17 @@ A point is **inside the range** when $\nu\le0.25$ (Tuned).
 
 Along one condition, the range reaches 0.49 lengths beyond a single flight, 0.53 beyond ten identical ones and 0.58 beyond three flights one length apart. Two flights join into one unbroken range if they are at most 1.71 lengths apart. Small differences add up: a flight that is 0.25 lengths off on each of five conditions has $\nu$ = 0.30 and is outside.
 
-**Milder conditions count as covered.** For conditions where harsher is higher, also compute $\nu$ at the points obtained by raising $\mathbf z$ to each stored flight's harsher values, and use the smallest result. This decides only whether a flight counts as demonstrated. It doesn't narrow the band.
+**Milder conditions count as covered.** For conditions where harsher is higher, also compute $\nu$ at the points obtained by raising $\mathbf z$ to each stored flight's harsher values. Where harsher is lower, lower $\mathbf z$ instead. Use the smallest result. This decides only whether a flight counts as demonstrated. It doesn't narrow the band.
+
+**A procedure for a test stand** has other conditions, which decide only whether a firing counts as demonstrated and move no offset:
+
+| Condition | Length scale | Harsher is |
+|---|---|---|
+| Lowest thrust over rated | 0.15 | lower |
+| Highest thrust over rated | 0.10 | higher |
+| Mixture ratio over best | 0.05 | neither |
+| Longest run over design life | 0.25 | higher |
+| Lowest pressure at each pump inlet over the lowest it was designed for | 0.15 | lower |
 
 ## 5. Models: the record and its explanation
 
@@ -335,14 +368,14 @@ The number in the first column is the type field. New types go at the end, and n
 | O | A view from outside: tracking, ground cameras, another craft |
 | C | A report by the crew |
 | G | A ground record: design, build, inspection, loading, transport |
-| P | The part itself, recovered or opened |
+| P | The part itself, recovered or opened. On a test stand the wreck is at hand, so this counts as soon as it has been inspected or repaired. |
 | R | A replica test |
 
 | Type | Event | Owner | Evidence that reveals it | Sentence |
 |---|---|---|---|---|
 | 1 | Engine starts | 02 | S chamber pressure; O | {part} lit {value} s after the order. / {part} did not light. / {part} spiked to {value} on starting, past its limit of {limit}. |
 | 2 | Engine stops | 02 | S chamber pressure, acceleration; O | {part} stopped after {value} s of a planned {expected} s. |
-| 3 | Engine limit crossed | 02 | S wall or turbine temperature, shaft speed, inlet or manifold pressure; R | {quantity} in {part} reached {value}, past its limit of {limit}; {expected} was predicted. |
+| 3 | Engine limit crossed | 02 | S wall or turbine temperature, shaft speed, inlet or manifold pressure, vibration for a separated jet or used life; R | {quantity} in {part} reached {value}, past its limit of {limit}; {expected} was predicted. |
 | 4 | Engine part fails | 02, 10 | S vibration, chamber pressure; P | {part} failed: {fault} [after using {value} of its life]. |
 | 5 | Combustion instability | 02 | S vibration; P, R | The chamber of {part} rang at {value} Hz. |
 | 6 | Tank pressure leaves its range | 02 | S tank pressure | Pressure in {part} reached {value}, above / below its limit of {limit}; {expected} was planned. |
@@ -507,7 +540,7 @@ We budget 10 million operations per simulated second for a full run. At a billio
 
 ## 7. Validation
 
-The script makes 96 comparisons in under a minute: 89 pass, 4 miss and 3 are fits. Of the passes, 33 compare with a closed form, a converged run or an exhaustive search, 43 count how often a band holds the truth, and 13 are bookkeeping, where the right answer is known by construction and a pass shows only that the rule was coded as written.
+The script makes 97 comparisons in under a minute: 90 pass, 4 miss and 3 are fits. Of the passes, 34 compare with a closed form, a converged run or an exhaustive search, 43 count how often a band holds the truth, and 13 are bookkeeping, where the right answer is known by construction and a pass shows only that the rule was coded as written.
 
 ### Calibration
 
@@ -537,6 +570,7 @@ Every checked case runs in the design script. PRE-V6 and V17 are printed results
 | PRE-V1 | Uncertainty after 1, 2, 4, 10 and 100 repeats | equal to 10⁻¹² | Closed form (10⁻⁶) | Checked, pass |
 | PRE-V2 | Correlation of type offsets at 0, 0.5, 1, 2 lengths | 1.007, 0.885, 0.604, 0.133 | 1, 0.882, 0.607, 0.135 (0.03) | Checked, pass |
 | PRE-V2 | Coverage of a new block's starting range, 0.5 and 1 length from its relative | 90.0%, 90.0% | 90% (1 point) | Checked, pass |
+| PRE-V2 | Six blocks in a chain, each tested once on the same stand and started from all before it: mean and spread of a seventh, against one solution with all six tests | equal to 10⁻¹² | Direct solution (10⁻⁹) | Checked, pass |
 | PRE-V3 | Belief after a proof test: unit mean and spread; type mean shift and spread | 1.5288, 0.07935; 0.0093, 0.0533 | Numerical integration (0.01%; 0.2%) | Checked, pass |
 | PRE-V4 | Flight model: burnout speed; apogee with 60 steps | −5 × 10⁻⁵%; −0.0014% | Rocket equation (0.01%); 1,200 steps (0.1%) | Checked, pass |
 | PRE-V5 | Error in band width, 26 chosen and 128 Sobol runs | 0.3%, 1.6% | 65,536 runs (3%, 5%) | Checked, pass |

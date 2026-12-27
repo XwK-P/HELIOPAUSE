@@ -177,9 +177,13 @@ Sound parts at rated loads don't break. A break means the load was wrong, the en
 
 $$g(\lambda)=\frac{A s}{\Gamma(1-s)}\,\lambda^{-1-s},\qquad 10^{-4}\le\lambda\le10,\qquad s=0.2,\qquad A=3.41\,f_{team}\,\nu_{new}$$
 
-$\lambda$ is a flaw's chance per flight, strictly the expected count in a nominal flight. The expected number of flaws is $4.88A$. $\nu_{new}$ is the share of component designs that are new, counting a modified design as half. $f_{team}$ falls with experience as $0.5+1.4\times2^{-N}$, where $N$ is the number of all-new designs the agency has brought to ten good flights. A first-time team therefore has 1.9 and an old hand 0.5. Both ends are fits (FLR-F2a, FLR-F2b).
+$\lambda$ is a flaw's chance per flight, strictly the expected count in a nominal flight. The expected number of flaws is $4.88A$. $\nu_{new}$ is the share of component designs that are new. In the calibration below a modified design counts as half. The game doesn't need it, because a part that is left alone brings no new flaws. $f_{team}$ falls with experience as $0.5+1.4\times2^{-N}$, where $N$ is the number of all-new designs the agency has brought to ten good flights. A first-time team therefore has 1.9 and an old hand 0.5. Both ends are fits (FLR-F2a, FLR-F2b).
 
-**When a design is frozen**, draw the number of flaws from a Poisson distribution. Give each one a component and a row of the failure-mode table, weighted 50% propulsion, 15% tanks and pressurization, 15% structure and separation, and 20% avionics, software and control (Tuned). Then draw:
+**When a design is frozen**, each of its parts takes its flaws from a list of possible ones. A list belongs to the campaign seed, the family, the part and one row of the failure-mode table, and not to any design. The family here is the kind of part, for an engine with its propellant pair and its cycle, and for a heat shield with its type. The length of the list is a Poisson draw with a mean of 5 × 4.88 × 3.41 × 1.9 = 158 times the row's share in the table of parts below. Each entry has a number $V$ between 0 and 1 and a random function $f$ of the part's variables, made of 64 waves as in [PRE-M1](15-prediction-and-explanation.md#pre-m1-three-kinds-of-offset) with $\tau$ = 1 and $\gamma$ = 0. The design has the flaw if
+
+$$f(\mathbf w)>0.84\qquad\text{and}\qquad V\le f_{team}/1.9$$
+
+The first holds for one entry in five, so a first-time team gets the $4.88A$ of the fit on average. Each entry also has these properties, drawn once:
 
 | Property | Values | Effect |
 |---|---|---|
@@ -190,7 +194,35 @@ $\lambda$ is a flaw's chance per flight, strictly the expected count in a nomina
 
 A **life flaw** adds one mechanism with shape 1 and scale $X_{ref}/\lambda$ to every unit of the design, where $X_{ref}$ is the use in one reference flight, or 30 days for items that run all the time. Each unit draws its own life. Use counts only in the right setting: a component-stand flaw gathers use anywhere, a static-fire flaw in static fires and flights, and a flight flaw only in flight. A **trigger flaw** is a condition that the design can't take, such as a cold joint, a high horizontal speed or a fast propellant load. The quantity is the one in the cause column of its row. Treat it as normal over the design envelope, with the envelope's ends at ±2 standard deviations. The flaw's limit is the value that a fraction $\lambda$ of flights would pass (at most 0.9), with 2% scatter between units. All units fail it together, so it defeats redundancy. A flight no harsher than earlier good ones can't set it off, which is what the demonstrated range of [document 15](15-prediction-and-explanation.md) protects.
 
-The draws are keyed by the campaign seed and the design's own parameters, so a copy of a design, or the same design entered again, has the same flaws. A revised design keeps each flaw with probability $\rho$ from PRE-M1 and gains new ones on the share $1-\rho$, so redesigning is not a free reroll.
+**Flaws depend on where a design stands, not on how it got there.** The same design, committed again after a rewind by a team with the same experience and the same fixes behind it, has the same flaws. A small change moves every $f$ only a little, and it brings as many new flaws as it takes away. So redesigning is not a free reroll, in one step or in many:
+
+| Distance between two designs of a part, in lengths of PRE-M1 | 0 | 0.19, as for 10% more chamber pressure | 0.5 | 1 | 2 |
+|---|---|---|---|---|---|
+| Share of its flaws that the one has in common with the other | 100% | 89% | 73% | 50% | 26% |
+
+- $f_{team}$ is that of the day on which the agency first froze this part with exactly these numbers. The same drawing thus keeps its flaws in every block. A part that is changed, however little, is gone over by the team of that day. A team that has learned since finds those with $V$ between the new limit and the old one, and none come in by it. This isn't free, because experience takes another all-new design with ten good flights. The first such lesson takes out 37% of the flaws, the second 29%, the third 21%.
+- A flaw that was fixed (FLR-M13) is struck from the list for this agency, so no later block has it.
+- The flaws of a block are saved with it, because a later version of the game may draw differently. The struck flaws are saved with the agency.
+
+**Flaws sit in one part.** A change to another part doesn't touch them.
+
+| Part | Rows it can have | Share of the $4.88A$ for each row | Variables of $f$ |
+|---|---|---|---|
+| Engine: chamber with injector and igniter | F05, F07, F08 | 2.5% | ln chamber pressure, ln thrust, mixture ratio over best, type of injector element |
+| Nozzle | F09 | 2.5% | ln chamber pressure, ln expansion ratio |
+| Cooling | F06 | 2.5% | ln chamber pressure, ln thrust, mixture ratio over best |
+| Pumps and turbine | F01, F02, and F03 with a peroxide turbine or F73 with a burner | 2.5% | ln chamber pressure, ln thrust, ln $k_{tech}$ |
+| Valves and lines | F04, F14 | 2.5% | ln chamber pressure, ln thrust |
+| Solid motor; thruster; other drive | F10, F11; F15, F16; F17, F18, F66, F67, F78, F80 to F83 | 2.5% | ln thrust |
+| Tank: shell | F19, F20, F22 | 0.75% | ln diameter, ln load per area, ln tank pressure |
+| Gas system of a tank | F12, F13 | 0.75% | ln tank pressure |
+| Structure and separation of a stage | F21, F23 to F26 | 1.5% | ln diameter, ln load per area |
+| Avionics, control and power, one set for a vehicle | F32 to F36, F39, F43 to F46, F54 | 20% together, spread evenly over those it can have | None |
+| Further systems of a craft: heat; cabin; entry and landing | F40 to F42, F47; F48 to F52; F27, F30, F58, F61 | 1.5% | None |
+
+The shares are Tuned so that a rocket with two engine designs, four tank designs and two stages gets 50% of its flaws in propulsion, 15% in tanks and pressurization, 15% in structure and separation, and 20% in avionics, control and power. A rocket with one engine design has fewer. A row that a design can't have brings nothing, such as the pumps of a pressure-fed engine. On its own, an all-new pump-fed engine of a first-time team has eight flaws on average and a tank has one. Rows that aren't in the table follow from use, weather or people and are never design flaws.
+
+A family file says which parts each of its parameters touches ([Content](../tech/06-content-and-assets.md)). A parameter that isn't among the variables, such as a wall thickness, is one more variable, its logarithm with a length of 0.5. If it only works through a variable, as the throat's diameter does through thrust, it isn't counted again. Another material or component is a choice of the part that it touches, like the injector element in PRE-M1, where two different ones stand one length apart (Tuned). A new wall metal thus changes the flaws of the cooling and leaves the pumps alone.
 
 **Expected result.** Let $x_i$ be the flight-equivalents of ground test that can expose flaws of kind $i$ (share $\phi_i$): component testing plus static fire for the first kind, static fire for the second and zero for the third. Flight $n$ is lost with probability $1-e^{-m_n}$, where $q=1-e^{-\lambda}$ and
 
@@ -231,7 +263,7 @@ This formula is for calibration only, and 6,000 simulated programs confirm it. N
 
 ### FLR-M6 Build defects, inspection, burn-in and spares
 
-**F0. Tuned. State: 4 values per defect.** Each vehicle built (or each 200 components of a spacecraft or base) gets a Poisson number of defects that would end a mission, spread over its components with the weights in FLR-M5.
+**F0. Tuned. State: 4 values per defect.** Each vehicle built (or each 200 components of a spacecraft or base) gets a Poisson number of defects that would end a mission, spread over its components. A component's weight is the sum of the shares in FLR-M5 of the rows it can have, and all weights are scaled to add up to 1. Nine engines of one design thus count nine times. A component with none of these rows weighs 1.5%.
 
 | Quality level | Defects per vehicle | Labor time (Tuned) |
 |---|---|---|
@@ -452,7 +484,7 @@ A sensor lost to heat, a fragment or a cut wire has failed through FLR-M8. Dose 
 
 | Corrective action | Effect on a design flaw | Cost |
 |---|---|---|
-| Redesign the part | Removes it, unless marked hard to fix, when only the second attempt does | New parts, which can bring flaws of their own |
+| Redesign the part | Removes it, unless marked hard to fix, when only the second attempt does | A new block. If the change moves a variable of FLR-M5, some other flaws come and some go |
 | Inspect or screen | Rejects units by FLR-M6 | Time on every unit |
 | Operating limit | Avoids a trigger flaw completely | Launch windows, performance |
 | Fly as is | None | A known risk, recorded as a decision |
@@ -530,17 +562,17 @@ Four Live vehicles need about 0.8 million operations per second. A background ve
 
 ## 7. Failure-mode table
 
-This is the starting set. The cause column names the quantity and its limit, with the owning document in brackets. The exact limit is in section 7 of that document. "Use" means use against hidden life in FLR-M2. The symptom column also lists the evidence for document 15. Every row can carry a design flaw (FLR-M5) or a build defect (FLR-M6), which lowers its limit or shortens its life.
+This is the starting set. The cause column names the quantity and its limit, with the owning document in brackets. The exact limit is in section 7 of that document. "Use" means use against hidden life in FLR-M2. The symptom column also lists the evidence for document 15. The rows named in FLR-M5 can carry a design flaw, and every piece of hardware can carry a build defect (FLR-M6). Either lowers a limit or shortens a life.
 
 | ID | Fault | Cause quantity and limit | What the crew sees | Consequence | Recovery |
 |---|---|---|---|---|---|
-| F01 | Turbopump bearing worn out | Damage $D$, use [02] | Vibration and turbine temperature rise in the last 10% of life | Less thrust, then cutoff or burst | Throttle down, shut down, fly on with fewer engines |
+| F01 | Turbopump bearing worn out | Damage $D$, use [02] | Vibration rises in the last 10% of its hidden life | Less thrust, then cutoff or burst | Throttle down, shut down, fly on with fewer engines |
 | F02 | Turbine blades fail | Turbine inlet above 1.1 times rated [02] | Temperature spike for 20 ms | Burst, fragments | None in time; blast shields |
-| F03 | Pump overspeed | Inlet margin below 0.4, or gas above 2% [02] | Speed jump, low inlet pressure | Cutoff or burst | Settle propellant, raise tank pressure |
+| F03 | Pump overspeed, only with a peroxide turbine | Shaft speed over its limit after a flame-out: a dry tank, inlet margin lost, or gas above 2% [02] | Flame gone, then a speed jump | Burst within 0.1 to 0.4 s. An engine with any other turbine only flames out and runs down | A cutoff at once, if one pump still has liquid and the turbine valve is quick. Better beforehand: level sensors that stop the engine while both tanks hold enough for the shutdown, settled propellant, more tank pressure |
 | F04 | Chug | Injector pressure margin below 1 [02] | Thrust swings by 10% | Valves and lines wear ten times faster | Throttle up |
 | F05 | High-frequency instability | Hazard from PRP-M10, use | Loud vibration, 0.5 s | Burn-through | Fast cutoff; baffles in the next design |
-| F06 | Chamber wall burns through | Wall temperature over PRP-M6 limit [02] | Wall temperature, bright streak, lost performance | Hot-gas leak, fire | Throttle down, more film cooling |
-| F07 | Hard start | Pressure spike over 1.5 times rated [02] | Spike at ignition | Chamber breaks | Stop, purge, chill, try again |
+| F06 | Chamber wall burns through | Wall temperature over PRP-M6 limit, or coolant pressure over the strength of the throat wall [02] | Wall temperature, bright streak, lost performance | Hot-gas leak, fire | Throttle down, more film cooling |
+| F07 | Hard start | Pressure spike over the burst pressure, 1.5 times rated for a conventional engine [02] | Spike at ignition | Chamber breaks | Stop, purge, chill, try again |
 | F08 | No ignition | Starts, use [02] | No chamber pressure | No thrust | Second igniter, other engines |
 | F09 | Nozzle side load | Separation margin below 1 [02] | Actuator load, shaking | Actuator or nozzle breaks | Throttle up or shut down |
 | F10 | Solid motor joint leaks | Seal temperature below the unit's own limit, FLR-M4 [02, 06] | Flame at the joint, slightly low pressure | Burns the neighbor, loss of vehicle | Escape. Limit on launch temperature. |
@@ -606,8 +638,8 @@ This is the starting set. The cause column names the quantity and its limit, wit
 | F70 | Collision with a tracked object | Miss distance 0 | Warning 72 hours ahead | Vehicle and orbit lost | Maneuver, shelter |
 | F71 | Pad wrecked | Overpressure over 69 kPa | Pad cameras and sensors lost | Months without launches | Rebuild, second pad |
 | F72 | Engine or hull damaged at touchdown | `hull_clearance` below 0, `hull_contact_load` or `ground_pressure` over limit [09] | Shock, low chamber pressure at restart | Engine unsafe to restart, leak | Inspect, fly on other engines |
-| F73 | Burner or gas generator flames out | Flow below 5% of rated [02] | Turbine speed and chamber pressure fall | Engine shuts down | Relight if igniters remain, other engines |
-| F74 | Pressurant below regulation | Bottle pressure below 1.1 times the regulator setting [02] | Tank pressure sags | Blowdown, falling thrust, then F03 | Throttle down, shorten the burn |
+| F73 | Burner or gas generator flames out | Flow below 5% of rated, a dry tank, or inlet margin lost [02] | Turbine speed and chamber pressure fall | Engine shuts down | Relight if igniters remain, other engines |
+| F74 | Pressurant below regulation | Bottle pressure below 1.1 times the regulator setting [02] | Tank pressure sags | Blowdown, falling thrust, then F73, or F03 with a peroxide turbine | Throttle down, shorten the burn |
 | F75 | Spinning tether breaks | `tether_stress` over allowable; meteoroid cut by FLR-M10 [11] | Tension drops | Payload and both tether ends fly free | Lower tip speed, several strands |
 | F76 | Mass-driver coil overheats | `coil_temperature` over 400 K [11] | Coil temperature | Coil section out of service | Longer pause between shots |
 | F77 | Crop lost in the dark | `crop_dark_days` over 10 starts losses, over 20 is a total loss [11] | Yield falls | Food short once stores run down | Backup lamp power, stored food, replant |
@@ -622,7 +654,7 @@ This is the starting set. The cause column names the quantity and its limit, wit
 
 ## 8. Validation
 
-The script makes 37 comparisons in about 12 seconds. 33 meet their tolerance and 4 miss. Another 23 comparisons, in seven rows, are fits and are not counted. Every row below runs as a design script. "Unconfirmed" marks a published value that was not read in a source.
+The script makes 40 comparisons in about 15 seconds. 36 meet their tolerance and 4 miss. Another 23 comparisons, in seven rows, are fits and are not counted. Every row below runs as a design script. "Unconfirmed" marks a published value that was not read in a source.
 
 | Case | Quantity | Computed | Expected and source | Tolerance | Status |
 |---|---|---|---|---|---|
@@ -635,6 +667,7 @@ The script makes 37 comparisons in about 12 seconds. 33 meet their tolerance and
 | FLR-V4 | Load above strength, share of 400,000 units | 2.78% | 2.81%, closed form | 3% | Checked, pass |
 | FLR-V5a | Power-law flaws: failures by 100 flights; growth exponent | 2.512; 0.200 | 2.512; 0.2, analytic | 1% | Checked, pass |
 | FLR-V5b | Losses in 20 flights, 6,000 simulated programs | 1.31 | 1.32, formula | 5% | Checked, pass |
+| FLR-V5c | Possible flaws that a design has; share it has in common with a design 0.5 and 1 length away, 60,000 entries with 64 waves | 20.0%; 73%, 50% | 20.0%; 73%, 50%, two correlated normal numbers | 0.01 | Checked, pass |
 | FLR-V6a | Losses in five long records, model unchanged after its fit | 29.6 | 14 (unconfirmed) | factor 1.5 | **Checked, miss** (2.1) |
 | FLR-V7 | Soyuz-U failures in 786 flights, growth alone | 4.9 | 21 [19] | factor 1.5 | **Checked, miss** (0.23) |
 | FLR-V8b | Engines failed at rated life | 1.00% | 1%, analytic | 10⁻⁶ | Checked, pass |

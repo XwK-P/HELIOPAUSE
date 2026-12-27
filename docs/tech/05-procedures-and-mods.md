@@ -218,7 +218,7 @@ A channel is one measured or commandable quantity of a vehicle or Site: `engine[
 |---|---|
 | Timed: `wait 8 h` | At its tick |
 | Findable: `nav.sun_distance > 85 AU`. Every channel offers its estimate as a segment in the object's regime | By the event search of 02; also checked when armed and on both sides of each segment boundary, so no jump is missed |
-| Sampled: `engine[1].wall_temp > 900 K`, or anything using `.sigma` | At the channel's update period in simulation time: up to one period late, at every warp |
+| Sampled: `engine[1].throat_wall_temp > 900 K`, or anything using `.sigma` | At the channel's update period in simulation time: up to one period late, at every warp |
 
 - **Regimes.** A wait holds its vehicle in the coarsest regime that offers its channels. A limit holds nothing; in a regime that doesn't offer its channel, it shows as suspended. A channel whose part is gone is a fault.
 - **Attitude modes.** `set attitude.mode` on a coasting craft is a slew of computed duration and propellant, legal in Coast and Campaign.

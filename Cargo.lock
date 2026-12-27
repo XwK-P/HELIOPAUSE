@@ -1694,6 +1694,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "conformance-ground"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "serde_json",
+ "sha2",
+ "toml",
+]
+
+[[package]]
 name = "conformance-register"
 version = "0.1.0"
 dependencies = [

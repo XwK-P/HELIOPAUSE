@@ -122,6 +122,7 @@ Two campaign concepts were written independently before this document: one start
 | 23 | The five choices put to the executive producer stand as written, including the last expedition as its crew's last flight | The executive producer left them to the team, and the senior producer decided them on 26 December 2026. The sizing of the ship stays open with the simulation team (ask S11). | CAM 6.1 |
 | 24 | The plain surface under a crewed vehicle lies on the ground the installed release holds for the body, and the first touch of any vehicle is found there | The art direction showed that the reference shape, which the first version named, lies kilometers from the Moon's drawn ground in release 1 | CAM 4.5 |
 | 25 | The night-light map is not drawn near the eye, and its lights have one chosen color | A cell of the map is half a kilometer across and holds brightness only. What is drawn depends on nothing but how large a cell is in the view, so the pattern stays the measured one. | CAM 4.6 |
+| 26 | The rule that no reference vehicle needs a solid motor is about the solid motor family. The fixed small motors for escape, retrofire and separation belong to the part that fires them. | The Bench design asked. The slice's own capsule comes with an abort system, and the real flight it is checked against fired retrorockets, so the wider reading never held. The purpose is only that dropping the family breaks nothing. | CAM 2.3, 2.12 |
 
 ### C.3 Rejected
 

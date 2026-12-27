@@ -125,7 +125,7 @@ Standard output carries one JSON object per quantity; standard error carries at 
  "repeat":"helio conform ORB-V3 --seed 7"}
 ```
 
-Hash results add the first differing tick and object; image results add the worst window's position and both file paths. Document 04 defines `.rec` and `.bundle`.
+Hash results add the first differing tick and object; image results add the worst window's position and both file paths. Document 04 defines `.rec` and `.bundle`. What the acceptance tests of the probe and of the first panel send to `helio drive`, `helio run` and the panel's example program, and what they expect back, is in [conformance/ground/README.md](../../conformance/ground/README.md).
 
 **Depends on the engine choice.** `helio shot` and `--shell` use the control port (01) of a windowless `helio-game` (Bevy 0.20.1), so `helio` never links the renderer. Under Unreal they would call a rented graphics machine.
 
@@ -148,8 +148,8 @@ The measure detects change and does not judge it: a harmless one-pixel shift sco
 
 - **The views** are listed in `conformance/views/views.toml`, with what a person should see in each. `cargo run --release -p conformance-views -- compare <folder>` draws them and compares them with [`goldens/`](../../goldens/README.md). The first eight show the night engine. Each is drawn eight times, because the renderer averages the last few, and only the last is kept. One drawing takes 0.2 to about 1 s, and the very first about 8 s.
 - **Status.** Advisory until the seeded-defect calibration in 06 passes on our full renderer. Then a change over the limit waits until the reviewer or technical director, never its author, approves a before-and-after sheet.
-- **Pinned drawing.** Rented machines have different processors, so we pin Mesa, fonts and the lowest instruction level (`GALLIUM_OVERRIDE_CPU_CAPS=sse4.1`). A picture that a check compares is also drawn into a format that doesn't encode for the screen, because the driver does that with an instruction whose rounding may differ from one processor to the next. With both, six Intel and AMD processor models drew identical pictures (X-04, [evidence](evidence/x04-software-pictures.md)). Repeat runs on one machine were identical even unpinned. The price, under heavy load at 1920 × 1080: 9.6 s a frame instead of 3.3 to 3.9, and 148 s to a saved picture instead of 55 to 70. `LP_NATIVE_VECTOR_WIDTH=128` crashed the renderer.
-- **Capture.** With exposure and simulation time frozen, the shell waits until no shader, tile or mesh work is pending, then draws a few frames, eight for the night engine, and saves the last.
+- **Pinned drawing.** Rented machines have different processors, so we pin Mesa, fonts and the lowest instruction level (`GALLIUM_OVERRIDE_CPU_CAPS=sse4.1`). Mesa's store of compiled shaders is off (`MESA_SHADER_CACHE_DISABLE=true`), because it holds machine code and doesn't note for which processor: on 2026-12-26 a machine moved to another one and the tests died on an illegal instruction. `.cargo/config.toml` sets both for what `cargo run` and `cargo test` start inside the repository. A picture that a check compares is also drawn into a format that doesn't encode for the screen, because the driver does that with an instruction whose rounding may differ from one processor to the next. With this format and the lowest instruction level, six Intel and AMD processor models drew identical pictures (X-04, [evidence](evidence/x04-software-pictures.md)). Repeat runs on one machine were identical even unpinned. The price, under heavy load at 1920 × 1080: 9.6 s a frame instead of 3.3 to 3.9, and 148 s to a saved picture instead of 55 to 70. `LP_NATIVE_VECTOR_WIDTH=128` crashed the renderer.
+- **Capture.** With exposure and simulation time frozen, the shell waits until no shader, tile or mesh work is pending, then draws four frames and saves the last.
 - **Time.** We budget 50 s a view, about 12 s a frame. This simple scene should take 2.4 s at 1280 × 720 (0.9 s measured unpinned).
 
 Frame time, stutter, Metal, driver faults and beauty need section 6. **Depends on the engine choice.** We found no working report of Unreal 5 on software Vulkan; it would need rented graphics machines.
@@ -255,7 +255,7 @@ xtask/         "verify", "verify --fast", "conform", "register --write" and "fet
 | TST-03 | Every row of section 3 gives the same hashes and `helio-math` bits. |
 | TST-04 | An unlabeled change that alters a baseline is refused. Changing core source, the lock file or the compiler changes the core version; changing only `packs/base` doesn't. |
 | TST-05 | Every corpus save meets SAV-09 and runs a simulated day without a fault; reloading halfway gives the same final hash. |
-| TST-06 | `helio` returns the documented exit code for each outcome in section 4. |
+| TST-06 | `helio` returns the documented exit code for each outcome in section 4. A wrong request to `helio drive` gets an error and changes nothing. |
 | TST-07 | For rungs 2 to 6, the `repeat` command gives the same value and hash on a second machine. |
 | TST-08 | Drawing the view list twice with the same machine image and instruction level gives identical pixels. |
 | TST-09 | Blacking out 4 × 4 lit pixels of a craft exceeds the image limit; redrawing the unchanged scene doesn't. |
