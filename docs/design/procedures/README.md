@@ -1,0 +1,52 @@
+# Procedures and the Console
+
+How the player operates what they have built: the text of a Procedure, the Commit Gates in it, the panel of instruments it runs on, and what happens when the player takes a control into their own hand. The game design document asks for this document in its section 14.4. It says why (GDD 2.3 to 2.5, 5.3 to 5.14, 8.2, 8.3), and this folder says how, down to the lines, names, places and sentences that a program needs.
+
+Status: first half, 27 December 2026. It covers what the first playable stage, the Stand, waits for: one engine and two tanks on a test stand. The second half follows in the same folder.
+
+## In one paragraph
+
+A firing is a text of 84 numbered lines. The player never has to see it: on the Bench its plan is eight values, and its limits are four numbers. Whoever opens it can change every line. One Commit starts the count, and one more lights the engine. Between and after them the text runs by itself on the Console, a panel that the game lays out from the engine and tanks the player designed. Every control on it works by hand at any moment, and one action gives it back. One guarded control stops the test. A caution says that a reading is past a limit, a warning that something can break before the player has understood why. None of them stops anything. Only the text does that, and the player's hand.
+
+## Reading order
+
+| Document | What it settles | Who needs it |
+|---|---|---|
+| [01 One text](01-one-text.md) | What a player reads and changes where, how a line of code reads as a sentence, the plan and the limits as fields, drafts and versions | Everyone who builds the language, the Bench or the Record |
+| [02 The static fire](02-the-static-fire.md) | `base.static-fire`, the Procedure supplied for a firing, whole, with its times and its orders | Everyone at the Stand |
+| [03 Commit Gates](03-commit-gates.md) | The two Commits of a firing, how a gate lists its limits, what it does by itself, go, no go, going past a limit, the Call | The machine, the Console, the Record, tests |
+| [04 Running a test](04-running-a-test.md) | The states of a test, controls by hand and given back, stopping, cautions and warnings with their limits, alerts, what is said on the loop, what is logged | The core, the Console, the Record, tests |
+| [05 The Console](05-the-console.md) | How a panel is laid out from an Article, how far the player may rearrange it, instruments that hang on a tank | The Console, the family files, tests |
+| [06 Checks and open points](06-checks-and-open-points.md) | The checks, the six decision tests, what this document needs from others, what was decided here | Test authors, and the authors of later documents |
+
+Cite as "PAC 3.4", which is section 3.4 of document 03. Section numbers are stable. New material gets a new number.
+
+## What the second half holds
+
+The sentences of every other statement. The rule that certifies, delegation, waivers and firsts as a player meets them. The Consoles of a crewed vehicle and of a Site, and how a crew's Console commands a vehicle nearby. The planner's frames, solutions and correction allowances. The Watch Bill and alerts from afar. The positions on the loop with their call signs. The reference Procedures of release 1. What the test of the sentences with people (X-12) needs.
+
+## Words
+
+Most words are those of the GDD's glossary. These are used here in one sense only:
+
+| Word | Means |
+|---|---|
+| Plan | The values that a run is given: one for each `given` line |
+| Run | One execution of a Procedure, from the Commit that starts it to its last order |
+| Starting Commit | The Commit that starts a run and with it the test. It is a gate, and it is no line of the text |
+| Go gate | The first `gate` that a run started by a Commit reaches. For a firing it lights the engine |
+| Rule | A `limit` line: it watches a reading and stops the test |
+| Ending | The `on abort` block: what the text does when it is stopped early |
+| Order | A command that a run, a rule or a hand gives to a control |
+| Planned | What the predicted trace has for this moment, as the Console draws it |
+
+## Where the numbers come from
+
+- **The language** is [technical design 05](../../tech/05-procedures-and-mods.md). This folder adds what a firing needs, and the additions stand there.
+- **Controls, readings and limits** of the engine, the tanks and the stand are [Articles and the Bench](../articles/README.md), cited as BEN.
+- **What is logged** is [the Record](../record/README.md), cited as REC.
+- **How it looks and sounds** is the [interface](../../direction/30-interface.md) and the [audio direction](../../direction/20-audio.md).
+- **The figures that are ours** come out of [check_procedures.py](checks/check_procedures.py), which reads the text of the firing and the tables of this folder. It parses the text by the grammar, follows it second by second, compares every name with the tables of BEN, and lays the Console out at six window sizes. It is evidence, not game code. Run it again after any change to a table.
+- The game design document wins over all of this.
+
+"First figure" marks a number chosen without a source, to be changed when the game can be played.
