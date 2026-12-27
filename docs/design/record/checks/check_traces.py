@@ -67,6 +67,8 @@ for child, parents in table(LOG, 'Child', 'May be caused by'):
 SEEN = {}                                          # event key: (readings, after inspect, always)
 for ev, during, when, wreck in table(WHY, 'Event', 'During the firing, any one of', 'It shows it when it reads', 'After `inspect`'):
     for key in ticks(ev): SEEN[key] = (ticks(during), wreck.startswith('yes'), any(w in during for w in ('seen', 'known when made', 'on record')))
+ROWS = {r[0]: set(re.findall(r'F\d+', r[1])) for r in table(SIM10, 'Part', 'Rows it can have')}      # the failures that each part can have (FLR-M5)
+PART_ROWS = {'pumps': ROWS['Pumps and turbine'], 'chamber': ROWS['Engine: chamber with injector and igniter'], 'cooling': ROWS['Cooling'], 'nozzle': ROWS['Nozzle']}
 PUBLIC = {k: ticks(b) for a, b in table(WHY, 'Event', 'Possible direct causes') for k in ticks(a)}
 SECOND = {ticks(a)[0] if ticks(a) else a: b for a, b in table(WHY, 'Origin', 'Second form')}
 STANDS_FOR = {ticks(a)[0]: b for a, b in table(LOG, 'Event', 'Failure')}
@@ -209,12 +211,31 @@ def walk(way, fitted=FITTED, inspected=True, start=None):
     return shown, gaps, origins
 
 
-def reach(key):
+def causes(key, part=None):
+    """The possible direct causes of 4.5. A failure without a mechanism takes those of every mechanism that its part can have."""
+    if key != 'engine-part-failed': return look(PUBLIC, key) or []
+    can = PART_ROWS[part] if part else set().union(*PART_ROWS.values())
+    return list(dict.fromkeys(c for k, cs in PUBLIC.items() if k.startswith(key + '/') and k.split('/')[1] in can for c in cs))
+
+
+def known(way, e, fitted, inspected):
+    """4.4: a mechanism is known after the inspection, or when the crossing that caused it is itself shown."""
+    parents = [way[1][p] for p in parents_of(way)[e]]
+    return inspected or any(observed(p, fitted, inspected) for p in parents if p[0].split('/')[0] not in ('decision', 'command', 'gate', 'ground-work'))
+
+
+def as_known(way, e, fitted, inspected):
+    """The key of an event as far as the player can tell."""
+    key = way[1][e][0]
+    return key if not key.startswith('engine-part-failed') or known(way, e, fitted, inspected) else 'engine-part-failed'
+
+
+def reach(key, part=None):
     """Every event key that the public table reaches from this one, in one step or several."""
     seen, todo = set(), [key]
     while todo:
         k = todo.pop()
-        for c in look(PUBLIC, k) or []:
+        for c in causes(k, part if k == key else None):
             if c not in seen: seen.add(c); todo.append(c)
     return seen
 
@@ -225,13 +246,12 @@ def fits(key, pattern): return key == pattern or key.split('/')[0] == pattern
 def gap(way, e, fitted, inspected):
     """The two lists of 4.5 for a gap below event e."""
     evs = way[1]
-    missing = []
-    for cause in look(PUBLIC, evs[e][0]) or []:
+    missing, key, part = [], as_known(way, e, fitted, inspected), evs[e][1]
+    for cause in causes(key, part):
         if look(SEEN, cause) is None: raise SystemExit(f'4.4 has no row for {cause}, a cause in 4.5')
-        part = evs[e][1]
         for c in readings((cause, part))[0]:
             if c not in fitted and c not in missing: missing.append(c)
-    can = reach(evs[e][0])
+    can = reach(key, part)
     could = [k for k, ev in evs.items() if k != e and k not in ancestors_down(way, e) and any(fits(ev[0], c) for c in can) and observed(ev, fitted, inspected)]
     return missing, could
 
@@ -243,9 +263,7 @@ def say(way, e, fitted, inspected):
     key, part, text = way[1][e]
     if text: return text
     if key.startswith('engine-part-failed'):
-        parents = [l[0] for l in way[2].split() if l[1] == e]
-        known = inspected or any(observed(way[1][p], fitted, inspected) for p in parents)
-        if not known: return SENTENCE[('engine-part-failed', True)].format(part=part)
+        if not known(way, e, fitted, inspected): return SENTENCE[('engine-part-failed', True)].format(part=part)
         return FAULTS[key.split('/')[1]]['sentence'].replace('{part}', part)
     s = look({k[0]: v for k, v in SENTENCE.items() if not k[1]}, key)
     if s is None: raise SystemExit(f'4.6 has no sentence for {key}')
@@ -382,6 +400,19 @@ def checks():
                     if set(hidden) & set(could): bad += 1
                     if insp and not m: bad += 1
     fails += ok('with any two readings off, a gap names at least one of them and never the hidden cause', [bad] if bad else [], f'{n} walks')
+    bad, n = [], 0                                  # what the box says before the inspection may not depend on a mechanism that nobody knows
+    for part, rows in PART_ROWS.items():
+        keys = [k for k in PUBLIC if k.startswith('engine-part-failed/') and k.split('/')[1] in rows]
+        crossings = {c for k in keys for c in PUBLIC[k] if c.split('/')[0] not in ('decision', 'command', 'ground-work')}
+        off = {c for x in crossings for c in readings((x, part))[0]} - ALWAYS
+        said = set()
+        for k in keys:
+            cause = next(c for c in PUBLIC[k] if c in crossings)
+            way = ('', dict(x=(PLAN, 'plan', 'x'), y=(cause, part, None), z=(k, part, None)), 'xy yz', 'z')
+            if observed(way[1]['y'], FITTED - off, False): continue
+            n += 1; said.add((say(way, 'z', FITTED - off, False), str(gap(way, 'z', FITTED - off, False))))
+        if len(said) > 1: bad.append((part, said))
+    fails += ok('before the inspection, a gap says the same for every mechanism that the part can have', bad, f'{n} mechanisms')
     part = [w[0] for w in WAYS if walk(w, inspected=False)[1]]
     print('note  before the inspection a gap is open in:', '; '.join(part) or 'none')
     return fails

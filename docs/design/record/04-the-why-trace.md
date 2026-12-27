@@ -96,7 +96,7 @@ An event stands in the trace only if one of these saw it. For the Stand, this ta
 - **"Seen"** is what the people and the camera at the stand see of every firing: a flame, its end, a burst, a tank that folds. It costs nothing, needs no sensor and gives no number.
 - **After `inspect`** means that the job is done (BEN 5.7), 2.0 days after the firing. The trace then gains what the wreck shows, and says so once on the test's page: "The inspection added two events." Until then a gap that the wreck may close says "The inspection may show more, on 8 January".
 - **A build or a frozen block as a cause** says something that no record knew: that this unit was weak, or that the design has a flaw. That takes the opened part, and it takes a finding: a flaw, or a strength or life that stands a tenth or more below the center of the belief. Without a finding the inspection says "Nothing found", and the build is neither shown as a cause nor listed at a gap. The build itself, with its date and quality level, is on record from the first day and stands in the biography.
-- **The name of a mechanism** (3.8) needs more than the sight of a burst engine. It is printed when the part has been inspected, or when the crossing that caused it is itself shown. Until then the sentence is "The pumps failed."
+- **The name of a mechanism** (3.8) needs more than the sight of a burst engine. It is known when the part has been inspected, or when the crossing that caused it is itself shown. A design, an order or a build among its causes doesn't make it known. Until then the sentence is "The pumps failed.", and the box at a gap names every mechanism's causes (4.5).
 - **A sensor counts only while it worked.** One that failed or was lost before the event doesn't show it. The two seconds after a burst are not evidence.
 - **The gauges on the tanks need no power** (BEN 1.8). The camera of the stand reads them. So they count as seen: they give a number, coarse as it is, and have no strip.
 - **A reading at the end of its scale** says so. `{value}` is then "more than 20 bar, the end of its scale".
@@ -162,7 +162,7 @@ The words above the second list are "On record, and able to cause this:". They a
 | `command/by-rule` | `band-left` |
 | `band-left` | `engine-started/spiked`, `engine-limit/pump-speed`, `engine-limit/throat-wall`, `engine-limit/turbine-temp`, `engine-limit/chug`, `engine-limit/oxygen-suction`, `engine-limit/fuel-suction`, `engine-limit/separation`, `engine-limit/wear`, `instability`, `tank-pressure`, `ran-out/dry`, `ran-out/line-empty`, `valve-failed`, `sensor-failed`, `command`, `decision` |
 
-- **A failure whose mechanism isn't known yet** takes the causes of every mechanism its part can have, by the table of parts in document 10 (FLR-M5) and the two kinds of wear F01 and F02.
+- **A failure whose mechanism isn't known yet** takes the causes of every mechanism its part can have, by the table of parts in document 10 (FLR-M5) and the two kinds of wear F01 and F02. That holds for both lists: without it, the box would tell what the sentence leaves open.
 - **For `band-left`** the first list names only readings that show one of these events for the same part or for one that feeds it, because a list of twenty sensors helps nobody.
 
 **What a gap costs to close** stands beside the reading: "Fit one: 8 h, half a day." That is the job `fit_sensor` (BEN 1.4, 5.7).

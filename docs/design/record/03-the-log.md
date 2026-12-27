@@ -252,7 +252,7 @@ The World keeps, for every quantity that an event can set, the id of the last ev
 | A reading outside its band | 42 left or overdue | 42 back-inside or cut-short |
 | A person ill or hurt | 30 fell-ill or was-injured | 30 recovered or died |
 
-- **A state is told from another by its type, its component and its quantity.** The pumps can race, draw bubbles and wear at the same time, in three states. Two of the same three can't be open at once.
+- **A state is told from another by its object, its type, its component and its quantity.** The pumps can race, draw bubbles and wear at the same time, in three states. Two engines that race side by side have a state each. Two states with the same four can't be open at once.
 - **The end row points to the start row** with a link of the kind `ends`, besides its links to whatever ended it.
 - **A state counts as over when it has stayed over for 1 s** (first figure). A value that swings about its limit makes one state and not hundreds. The end row then carries flag 7, and its `expected` field holds how often the limit was crossed.
 - **The end row is written when that second is up, with that time,** because ids follow time. The crossing itself was 1 s earlier, and the sentence says so. A state that ends because the part fails or the test ends is closed at once.
