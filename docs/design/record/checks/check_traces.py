@@ -7,7 +7,7 @@ and prints the traces of the fifteen ways to break the supplied engine (BEN 5.6)
     python3 check_traces.py --write    writes both into 04-the-why-trace.md
 
 It uses the standard library only and reads the tables from the Markdown files, so the text is the data."""
-import itertools, re, sys
+import itertools, math, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
@@ -15,6 +15,7 @@ DOCS = HERE.parent.parent
 LOG, WHY = (HERE / n for n in ('03-the-log.md', '04-the-why-trace.md'))
 SIM10 = DOCS / 'simulation/10-failures-and-reliability.md'
 SIM15 = DOCS / 'simulation/15-prediction-and-explanation.md'
+BEN5 = DOCS / 'design/articles/05-a-firing.md'
 
 
 def table(path, *head):
@@ -29,6 +30,17 @@ def table(path, *head):
 
 
 def ticks(cell): return re.findall(r'`([^`]+)`', cell)
+
+
+def tables(path, *head):
+    """All tables in a file whose header starts with these cells."""
+    out, on = [], False
+    for line in path.read_text().splitlines():
+        cells = [c.strip() for c in line.strip().strip('|').split('|')]
+        if line.startswith('|') and tuple(cells[:len(head)]) == head: on = True; continue
+        if on and not line.startswith('|'): on = False
+        if on and not set(line) <= set('|-: '): out.append(cells)
+    return out
 
 
 TYPES = {int(r[0]): dict(id=ticks(r[1])[0], words=dict((w, int(n)) for n, w in re.findall(r'(\d+) ([a-z][a-z-]+)', r[5]))) for r in table(LOG, 'No.', 'Id', 'Said of')}
@@ -53,9 +65,17 @@ for child, parents in table(LOG, 'Child', 'May be caused by'):
     for c in numbers(child, {}): MAY[c] = p if c != 45 else set(TYPES)
 
 SEEN = {}                                          # event key: (readings, after inspect, always)
-for ev, during, wreck in table(WHY, 'Event', 'During the firing, any one of', 'After `inspect`'):
-    for key in ticks(ev): SEEN[key] = (ticks(during), wreck == 'yes', any(w in during for w in ('seen', 'known when made', 'on record')))
-PUBLIC = {ticks(a)[0]: ticks(b) for a, b in table(WHY, 'Event', 'Possible direct causes')}
+for ev, during, when, wreck in table(WHY, 'Event', 'During the firing, any one of', 'It shows it when it reads', 'After `inspect`'):
+    for key in ticks(ev): SEEN[key] = (ticks(during), wreck.startswith('yes'), any(w in during for w in ('seen', 'known when made', 'on record')))
+PUBLIC = {k: ticks(b) for a, b in table(WHY, 'Event', 'Possible direct causes') for k in ticks(a)}
+SECOND = {ticks(a)[0] if ticks(a) else a: b for a, b in table(WHY, 'Origin', 'Second form')}
+STANDS_FOR = {ticks(a)[0]: b for a, b in table(LOG, 'Event', 'Failure')}
+SEVERITY = {k: int(r[0]) for r in table(LOG, 'Severity', 'Meaning', 'These events have it') for k in ticks(r[2])}
+QUANTITIES = {}
+for step, rows in ((3, tables(LOG, 'No.', 'Id', 'Unit')), (2, tables(LOG, 'No.', 'Id', 'No.', 'Id', 'No.', 'Id'))):
+    for r in rows:
+        for i in range(0, len(r) - 1, step):
+            if r[i].isdigit(): QUANTITIES.setdefault(int(r[i]), []).append(ticks(r[i + 1])[0])
 SENTENCE = {}
 for ev, text in table(WHY, 'Event', 'Sentence'):
     for key in ticks(ev): SENTENCE[(key, 'not known' in ev)] = text
@@ -69,38 +89,45 @@ def look(tab, key):
 # --- the fifteen ways, as BEN 5.6 describes them -------------------------------------------------------------
 # name, events {short: (key, part, sentence or None, seconds)}, links (child, parent), outcome. None as time: before the test.
 def plan(what, now, default): return f'The plan said: {what} {now}. The default is {default}.'
-def made(what, now, was, block=1): return f'The design says: {what} {now}. Block {block} says {was}.'
+def made(phrase, now, was, block=1): return f'The design has {phrase.format(now)}. Block {block} has {phrase.format(was)}.'
+def hand(done): return f'By hand, {done}.'
+def proc(done): return f'By Procedure, {done}.'
 
 
 OX, AL = 'oxygen', 'alcohol'
+PLAN, DESIGN = 'decision/plan', 'decision/design'
 WAYS = [
-    ('Throttle 0.70', dict(a=('decision/plan', 'plan', plan('throttle', '0.70', '1.00')), b=('command/throttle', 'engine', 'The Procedure set the throttle to 0.70.'),
+    ('Throttle 0.70', dict(a=(PLAN, 'plan', plan('throttle', '0.70', '1.00')), b=('command/throttle', 'engine', proc('the throttle was set to 0.70')),
         c=('engine-limit/chug', 'chamber', None)), 'ab bc', 'c'),
-    ('70 s with the supplied load', dict(a=('decision/plan', 'plan', plan('run for', '70 s', '30 s')), b=('ran-out/dry', OX, 'The oxygen tank ran dry 11 s before the planned end.'),
+    ('70 s with the supplied load', dict(a=(PLAN, 'plan', plan('run for', '70 s', '30 s')), b=('ran-out/dry', OX, 'The oxygen tank ran dry 11 s before the planned end.'),
         c=('engine-limit/pump-speed', 'pumps', None), d=('engine-part-failed/F03', 'pumps', None)), 'ab bc cd', 'd'),
-    ('800 kg of alcohol, 45 s', dict(a=('decision/plan', 'plan', plan('alcohol loaded', '800 kg', '1,200 kg')), z=('decision/plan', 'plan', plan('run for', '45 s', '30 s')),
+    ('800 kg of alcohol, 45 s', dict(a=(PLAN, 'plan', plan('alcohol loaded', '800 kg', '1,200 kg')), z=(PLAN, 'plan', plan('run for', '45 s', '30 s')),
         b=('ran-out/dry', AL, 'The alcohol tank ran dry 6 s before the planned end.'), c=('engine-limit/pump-speed', 'pumps', None), d=('engine-part-failed/F03', 'pumps', None)), 'ab zb bc cd', 'd'),
-    ('Igniter 0.12 s late', dict(a=('decision/plan', 'plan', plan('igniter', '0.12 s', '−0.20 s')), b=('command/igniter_delay', 'engine', 'The Procedure set the igniter to 0.12 s.'),
+    ('Igniter 0.12 s late', dict(a=(PLAN, 'plan', plan('igniter', '0.12 s', '−0.20 s')), b=('command/igniter_delay', 'engine', proc('the igniter was set to 0.12 s after the propellant')),
         c=('engine-started/spiked', 'chamber', None), d=('engine-part-failed/F07', 'chamber', None), e=('leak-or-fire/exploded', 'engine', None)), 'ab bc cd de', 'e'),
-    ('Oxygen tank at 1.05 bar, and the pump races', dict(a=('decision/plan', 'plan', plan('oxygen tank pressure', '1.05 bar', '2.4 bar')), b=('command/oxygen.gas_setting', OX, 'The Procedure set the oxygen tank pressure to 1.05 bar.'),
-        c=('engine-limit/oxygen-suction', 'pumps', None), d=('engine-limit/pump-speed', 'pumps', None), e=('engine-part-failed/F03', 'pumps', None)), 'ab bc cd de', 'e'),
-    ('Alcohol gas supply off at ignition', dict(a=('command/alcohol.gas_supply', AL, "The alcohol tank's gas supply was set to off by hand."), b=('tank-pressure/below', AL, None),
-        c=('load-over-strength/outside-pressure', AL, None)), 'ab bc', 'c'),
-    ('Oxygen feed valve shut after 10 s', dict(a=('command/oxygen.feed_valve', OX, "The oxygen tank's feed valve was set to shut by hand."), b=('ran-out/line-empty', OX, None),
-        c=('engine-limit/pump-speed', 'pumps', None), d=('engine-part-failed/F03', 'pumps', None)), 'ab bc cd', 'd'),
-    ('Oxygen vent open after 10 s', dict(a=('command/oxygen.vent', OX, "The oxygen tank's vent was set to open by hand."), b=('tank-pressure/below', OX, None),
+    ('Oxygen tank at 1.05 bar', dict(a=(PLAN, 'plan', plan('oxygen tank pressure', '1.05 bar', '2.4 bar')), b=('command/oxygen.gas_setting', OX, proc('the oxygen tank was set to 1.05 bar')),
         c=('engine-limit/oxygen-suction', 'pumps', None)), 'ab bc', 'c'),
-    ('Alcohol drained with vent shut and gas off', dict(a=('command/alcohol_drain', AL, "The alcohol tank's drain was set to open by hand."), b=('tank-pressure/below', AL, None),
+    ('Alcohol gas supply off at ignition', dict(a=('command/alcohol.gas_supply', AL, hand("the alcohol tank's gas supply was turned off")), b=('tank-pressure/below', AL, None),
         c=('load-over-strength/outside-pressure', AL, None)), 'ab bc', 'c'),
-    ('One engine fired until its bearing fails', dict(a=('engine-stopped/ordered', 'engine', 'Earlier use: 12 firings of 30 s each.'), z=('ground-work/built', 'pumps', "This unit's pumps were weaker than most."),
+    ('Oxygen feed valve shut after 10 s', dict(a=('command/oxygen.feed_valve', OX, hand("the oxygen tank's feed valve was shut")), b=('ran-out/line-empty', OX, None),
+        c=('engine-limit/pump-speed', 'pumps', None), d=('engine-part-failed/F03', 'pumps', None)), 'ab bc cd', 'd'),
+    ('Oxygen vent open after 10 s', dict(a=('command/oxygen.vent', OX, hand("the oxygen tank's vent was opened")), b=('tank-pressure/below', OX, None),
+        c=('engine-limit/oxygen-suction', 'pumps', None)), 'ab bc', 'c'),
+    ('Alcohol drained with vent shut and gas off', dict(a=('command/alcohol.vent', AL, hand("the alcohol tank's vent was shut")), z=('command/alcohol_drain', AL, hand("the alcohol tank's drain was opened")),
+        b=('tank-pressure/below', AL, None), c=('load-over-strength/outside-pressure', AL, None)), 'ab zb bc', 'c'),
+    ('One engine fired until its bearing fails', dict(a=('engine-stopped/ordered', 'engine', 'Earlier use: 12 firings, 360 s in all.'), z=('ground-work/built', 'pumps', 'The pumps of this unit held less than most.'),
         c=('engine-limit/wear', 'pumps', None), d=('engine-part-failed/F01', 'pumps', None)), 'ac zc cd', 'd'),
-    ('Holes of 2.5 mm', dict(a=('decision/design', 'chamber', made('injector holes', '2.5 mm', '5.0 mm')), b=('instability', 'chamber', None), c=('engine-part-failed/F05', 'chamber', None)), 'ab bc', 'c'),
-    ('A wall of steel', dict(a=('decision/design', 'cooling', made('wall metal', 'steel', 'nickel')), b=('engine-limit/throat-wall', 'cooling', None), c=('engine-part-failed/F06', 'cooling', None)), 'ab bc', 'c'),
-    ('A wall of 1.2 mm', dict(a=('decision/design', 'cooling', made('wall at the throat', '1.2 mm', '2.5 mm')), b=('load-over-strength/wall-strength', 'cooling', None), c=('engine-part-failed/F06', 'cooling', None)), 'ab bc', 'c'),
-    ('A bell with area ratio 12', dict(a=('decision/design', 'nozzle', made('area ratio', '12', '4')), b=('engine-limit/separation', 'nozzle', None), c=('engine-part-failed/F09', 'nozzle', None)), 'ab bc', 'c'),
-    ('An alcohol tank with a skin of 1.6 mm, a relief valve at 17 bar, set to 16.5 bar', dict(a=('decision/design', AL, made('relief valve opens at', '17 bar', '2.7 bar', 2)), z=('command/alcohol.gas_setting', AL, 'The Procedure set the alcohol tank pressure to 16.5 bar.'),
-        b=('tank-pressure/above', AL, None), c=('load-over-strength/skin', AL, None), d=('leak-or-fire/exploded', AL, None)), 'zb ac bc cd', 'd'),
+    ('Holes of 2.5 mm', dict(a=(DESIGN, 'chamber', made('injector holes of {}', '2.5 mm', '5.0 mm')), b=('instability', 'chamber', None), c=('engine-part-failed/F05', 'chamber', None)), 'ab bc', 'c'),
+    ('A wall of steel', dict(a=(DESIGN, 'cooling', made('a wall of {}', 'steel', 'nickel')), b=('engine-limit/throat-wall', 'cooling', None), c=('engine-part-failed/F06', 'cooling', None)), 'ab bc', 'c'),
+    ('A wall of 1.2 mm', dict(a=(DESIGN, 'cooling', made('a throat wall of {}', '1.2 mm', '2.5 mm')), b=('load-over-strength/wall-strength', 'cooling', None), c=('engine-part-failed/F06', 'cooling', None)), 'ab bc', 'c'),
+    ('A bell with area ratio 12', dict(a=(DESIGN, 'nozzle', made('a nozzle with area ratio {}', '12', '4')), b=('engine-limit/separation', 'nozzle', None), c=('engine-part-failed/F09', 'nozzle', None)), 'ab bc', 'c'),
+    ('An alcohol tank with a skin of 1.6 mm, a relief valve at 17 bar, set to 16.5 bar', dict(a=(DESIGN, AL, made('a relief valve that opens at {}', '17 bar', '2.7 bar', 2)), y=(PLAN, 'plan', plan('alcohol tank pressure', '16.5 bar', '2.2 bar')),
+        z=('command/alcohol.gas_setting', AL, proc('the alcohol tank was set to 16.5 bar')),
+        b=('tank-pressure/above', AL, None), c=('load-over-strength/skin', AL, None), d=('leak-or-fire/exploded', AL, None)), 'yz zb ac bc cd', 'd'),
 ]
+# what the supplied Procedure does in every firing: innocent, visible, and at its reference (4.8)
+ALWAYS_DONE = [(f'command/{t}.{c}', t) for t in (OX, AL) for c in ('vent', 'gas_supply', 'gas_setting', 'feed_valve')] + [('command/throttle', 'engine'), ('command/igniter_delay', 'engine'),
+    ('ground-work/loaded', OX), ('ground-work/loaded', AL), ('engine-started/lit', 'engine')]
 ENGINE = 'chamber_pc oxygen_flow fuel_flow pump_speed oxygen_inlet fuel_inlet oxygen_pump_outlet fuel_pump_outlet oxygen_manifold fuel_manifold turbine_temp throat_wall_temp nozzle_wall_temp coolant_temp pump_temp vibration peroxide_level oxygen_valve fuel_valve turbine_valve'.split()
 TANK = 'gas_pressure level liquid_temp vent_position gas_gauge'.split()
 FITTED = set(ENGINE) | {f'{t}.{c}' for t in (OX, AL) for c in TANK}
@@ -125,12 +152,52 @@ def observed(ev, fitted, inspected):
     return any(c in fitted for c in chans) or (wreck and inspected)
 
 
+def severity(key):
+    """By 3.3. A key such as `engine-limit/chug` or `engine-part-failed/F03` names a quantity or a mechanism and stands for the word that begins the state."""
+    kind = key.split('/')[0]
+    first = {'engine-limit': 'passed', 'engine-part-failed': 'failed', 'instability': 'began'}.get(kind)
+    return SEVERITY.get(f'{kind}/{first}' if first else key, SEVERITY.get(kind, 0))
+
+
+def parents_of(way): return {c: [l[0] for l in way[2].split() if l[1] == c] for c in way[1]}
+
+
+def ancestors(way, e):
+    par, out, todo = parents_of(way), set(), [e]
+    while todo:
+        for p in par[todo.pop()]:
+            if p not in out: out.add(p); todo.append(p)
+    return out
+
+
+def outcomes(way, fitted, inspected):
+    """4.2: the observed events of severity 3 or more, or else those of the highest, less the ancestors of any of them."""
+    seen = [e for e, ev in way[1].items() if severity(ev[0]) and observed(ev, fitted, inspected)]
+    top = max((severity(way[1][e][0]) for e in seen), default=0)
+    seen = [e for e in seen if severity(way[1][e][0]) >= min(3, top)]
+    left = [e for e in seen if not any(e in ancestors(way, o) for o in seen)]
+    return sorted(left, key=lambda e: (-severity(way[1][e][0]), list(way[1]).index(e)))
+
+
+def free_part(way, fitted):
+    """4.2: the earliest loss that leads to the outcome over observed events, as things stood when the test ended."""
+    outs = outcomes(way, fitted, False)
+    if not outs: return None
+    par, best, todo = parents_of(way), outs[0], [outs[0]]
+    while todo:
+        for p in par[todo.pop()]:
+            if observed(way[1][p], fitted, False):
+                todo.append(p)
+                if severity(way[1][p][0]) >= 3 and list(way[1]).index(p) < list(way[1]).index(best): best = p
+    return best
+
+
 def walk(way, fitted=FITTED, inspected=True, start=None):
-    """PRE-M11, with evidence as in 4.4. Returns the shown events, the gaps and the origins."""
-    _, evs, links, out = way
-    parents = {c: [l[0] for l in links.split() if l[1] == c] for c in evs}
-    start = start or out
-    if not observed(evs[start], fitted, inspected): return None
+    """PRE-M11, with evidence as in 4.4. Returns the shown events, the gaps and the origins, or None if nothing was seen to go wrong."""
+    evs, parents = way[1], parents_of(way)
+    if start is None:
+        start = (outcomes(way, fitted, inspected) or [None])[0]
+        if start is None: return None
     shown, todo, gaps, origins = [start], [start], [], []
     while todo:
         e = todo.pop(0)
@@ -163,9 +230,13 @@ def gap(way, e, fitted, inspected):
         if look(SEEN, cause) is None: raise SystemExit(f'4.4 has no row for {cause}, a cause in 4.5')
         part = evs[e][1]
         for c in readings((cause, part))[0]:
-            if c not in fitted and c not in missing and not c.endswith('shell_strain'): missing.append(c)
-    could = [k for k, ev in evs.items() if k != e and any(fits(ev[0], c) for c in reach(evs[e][0])) and observed(ev, fitted, inspected)]
+            if c not in fitted and c not in missing: missing.append(c)
+    can = reach(evs[e][0])
+    could = [k for k, ev in evs.items() if k != e and k not in ancestors_down(way, e) and any(fits(ev[0], c) for c in can) and observed(ev, fitted, inspected)]
     return missing, could
+
+
+def ancestors_down(way, e): return {k for k in way[1] if e in ancestors(way, k)}
 
 
 def say(way, e, fitted, inspected):
@@ -206,13 +277,15 @@ def traces():
 
 def missing():
     out = ['| Way | Taken off | What stays above the gap | The first list of the box | The second list |', '|---|---|---|---|---|']
-    empty = []
+    empty, blind, other = [], [], []
     for way in WAYS:
         rows = []
         for c in sorted(FITTED - ALWAYS):
             fitted = FITTED - {c}
             r = walk(way, fitted)
-            if r is None or not r[1]: continue
+            if r is None: blind.append((c, way[0])); continue
+            if r[0][0] != way[3]: other.append((c, way[0], say(way, r[0][0], fitted, True)))
+            if not r[1]: continue
             e = r[1][0]
             m, could = gap(way, e, fitted, True)
             assert c in m, (way[0], c, m)
@@ -220,7 +293,12 @@ def missing():
         if not rows: empty.append(way[0]); continue
         for c, e, m, could, fitted in rows:
             out.append(f"| {way[0]} | `{c}` | {say(way, e, fitted, True)} | {', '.join(SHOWN_AS[x.split('.')[-1]] for x in m)} | {' '.join(say(way, x, fitted, True) for x in could) or 'none'} |")
-    return '\n'.join(out) + '\n\nNo single reading opens a gap in: ' + '; '.join(w[0].lower() + w[1:] if not w.startswith(('A ', 'One', 'An ')) else w[0].lower() + w[1:] for w in empty) + '.'
+    low = lambda w: w[0].lower() + w[1:]
+    text = '\n\nNo single reading opens a gap in: ' + '; '.join(map(low, empty)) + '.'
+    text += '\n\nWhat else a missing reading can do:\n'
+    for c, w in blind: text += f'\n- **{w}, without `{c}`:** nothing shows that anything passed a limit. The test has no outcome, and the Record says nothing.'
+    for c, w, said in other: text += f'\n- **{w}, without `{c}`:** the trace starts lower, at "{said}"'
+    return '\n'.join(out) + text
 
 
 # --- three accidents of document 15, section 8, to see whether the tables hold for more than a stand ---------
@@ -240,11 +318,20 @@ def checks():
     fails += ok('types are 1 to 45, as in PRE-M10', [n for n in range(1, 46) if n not in TYPES] + [r[0] for r in sim if int(r[0]) not in TYPES], f'{len(TYPES)} types')
     ids = [t['id'] for t in TYPES.values()]
     fails += ok('no event id twice', [i for i in ids if ids.count(i) > 1])
+    bad = [k for k in SEVERITY if k.split('/')[0] not in NO or ('/' in k and k.split('/')[1] not in TYPES[NO[k.split('/')[0]]]['words'])]
+    fails += ok('every event of 3.3 is a type or a word of 3.4', bad, f'{len(SEVERITY)} with a severity above 0')
+    names = [n for v in QUANTITIES.values() for n in v]
+    fails += ok('no quantity and no number of 3.9 twice', [n for n in names if names.count(n) > 1] + [k for k, v in QUANTITIES.items() if len(v) > 1], f'{len(names)} quantities')
+    used = {q for r in table(LOG, 'No.', 'Id', 'Said of') for q in ticks(r[3])}
+    fails += ok('every quantity that 3.4 names is in 3.9', sorted(used - set(names)))
+    lines = {ticks(r[0])[0] for r in tables(BEN5, 'Line', 'Part')}
+    fails += ok('101 to 199 are the lines of BEN 5.5', sorted(lines ^ {v[0] for k, v in QUANTITIES.items() if 100 < k < 200}), f'{len(lines)} lines')
     fails += ok('words of each type count up from 1', [t['id'] for t in TYPES.values() if t['words'] and sorted(t['words'].values()) != list(range(1, len(t['words']) + 1))])
     f10 = [r[0] for r in table(SIM10, 'ID', 'Fault')]
     fails += ok('every row of the failure table has a name', sorted(set(f10) ^ set(FAULTS)), f'{len(FAULTS)} failures')
     fid = [f['id'] for f in FAULTS.values()]
     fails += ok('no failure id twice, all lower case with hyphens', [i for i in fid if fid.count(i) > 1 or not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', i)])
+    fails += ok('every failure of the second table of 3.8 exists', [b for b in STANDS_FOR.values() if b not in FAULTS] + [a for a in STANDS_FOR if a.split('/')[0] not in NO])
     fails += ok('every type has a list of causes', [n for n in TYPES if n not in MAY])
     fails += ok('a reading causes only decisions and ground work', [n for n in TYPES if n not in (32, 33, 34, 43, 44, 45) and MAY[n] & {42, 45}])
     size = 8 + 3 * 4 + 2 * 2 + 2 * 8 + 4 + 4 + 4 * 1 + 1 + 3
@@ -260,6 +347,20 @@ def checks():
             if not any(fits(p, x) for x in (look(PUBLIC, c) or [])): bad.append((c, p))
     fails += ok('every true cause of the fifteen ways is a possible cause in 4.5', bad)
     fails += ok('every possible cause in 4.5 has its readings in 4.4', [c for cs in PUBLIC.values() for c in cs if look(SEEN, c) is None])
+    has = lambda key: key.startswith('command') or any(k[0] == key or k[0].split('/')[0] == key or k[0] == key.split('/')[0] for k in SENTENCE)
+    fails += ok('every event of 4.4 and every cause in 4.5 has a sentence in 4.6', sorted({k for k in list(SEEN) + [c for cs in PUBLIC.values() for c in cs] if not has(k)} - {'phase'}))
+    fails += ok('every event of 4.4 with a severity has its causes in 4.5', [k for k in SEEN if severity(k) and look(PUBLIC, k) is None and not any(p.split('/')[0] == k for p in PUBLIC)])
+    want = ['decision/plan', 'decision/design', 'decision/procedure', 'decision/block-frozen', 'command/by-hand', 'command/by-procedure', 'gate/go-past-limit', 'ground-work/built', 'ground-work/loaded']
+    fails += ok('every origin of the Stand has a second form', [k for k in want if k not in SECOND])
+    bad = [(w[0], outcomes(w, FITTED, True)) for w in WAYS if outcomes(w, FITTED, True) != [w[3]]]
+    fails += ok('4.2 finds the outcome of each way, and one only', bad)
+    first = {3: 'd', 12: 'b', 14: 'd'}
+    bad = [(w[0], free_part(w, FITTED)) for i, w in enumerate(WAYS) if free_part(w, FITTED) != first.get(i, w[3])]
+    fails += ok('4.2 finds the free part of each way', bad)
+    use, weak = math.log(1.72 / 0.8), math.log(2.9 / 1.72)
+    fails += ok('the example of 4.8: 59% and 41%', [] if (round(100 * use / (use + weak)), round(100 * weak / (use + weak))) == (59, 41) else [use, weak])
+    n = sum(any(fits(k, c) for c in reach(w[1][e][0])) for w in WAYS for off in FITTED - ALWAYS for r in [walk(w, FITTED - {off})] if r for e in r[1] for k, _ in ALWAYS_DONE)
+    print(f'note  {n} orders and loads at their reference would stand in the second lists of 4.11 without the rule of 4.5')
     bad = [w[0] for w in WAYS if walk(w)[1] or len(walk(w)[0]) != len(w[1])]
     fails += ok('with the sensors as supplied and the inspection done, every trace is whole (BEN-18)', bad)
     want = {1: 'pump_speed', 11: 'throat_wall_temp', 13: 'vibration', 9: 'vibration'}
