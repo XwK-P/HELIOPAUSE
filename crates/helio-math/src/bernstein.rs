@@ -293,6 +293,7 @@ mod tests {
     fn its_coefficients_bound_it_and_count_its_zeros() {
         let p = with_zeros(&[0.2, 0.6, 1.5]);
         assert_eq!((p.starts_above(), p.ends_above(), p.starts_rising()), (Some(false), Some(false), true));
+        assert_eq!([p.part(0.0, 0.3), p.part(0.3, 0.7)].map(|p| (p.starts_above(), p.ends_above())), [(Some(false), Some(true)), (Some(true), Some(false))]);
         assert_eq!((p.part(0.0, 0.1).sign_changes(), p.part(0.1, 0.3).sign_changes(), p.part(0.1, 0.9).sign_changes()), (0, 1, 2));
         let (low, high) = p.bounds();
         assert!((0..=100).all(|n| (low..=high).contains(&p.at(f64::from(n) / 100.0))));
