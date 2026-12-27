@@ -39,7 +39,7 @@ Four rules carry the plan.
 
 1. **One milestone at a time.** Nothing of a later milestone is built before the one in front of it has passed. Only documents, figures and the numbered experiments run ahead.
 2. **At most three busy threads.** Our speed is set by the usage limit of Puyang's Claude plan and not by the number of threads. On 25 December, six busy threads used up a five-hour allowance in 33 minutes, and work ran for about 4 of 21 hours. On 26 December, five used one up in 27 minutes, six used up the next in 74, and after each everything waited about four hours. The third lasted almost three and a half hours, because the five threads busy in it used far fewer helpers. The fourth lasted almost two and a half, with about seven busy. The fifth was gone after about 80 minutes with about ten busy, and everything waited almost four hours again.
-3. **One thread, one package, its own paths.** The work is cut into 172 packages for threads, 22 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
+3. **One thread, one package, its own paths.** The work is cut into 175 packages for threads, 22 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
 4. **The next judgment comes first.** Of all packages that can start, the one the next judgment needs goes before the rest.
 
 ## 2. What we need from Puyang
@@ -49,6 +49,7 @@ Four rules carry the plan.
 | Now | Only if you want to: name documents you want to approve before they are merged. We suggest art and audio, the campaign, and teaching | We review and merge all of them, and tell you |
 | Now, until the first scene is measured | Keep the Mac mini awake with its screen unlocked, as you did on 26 December. A locked Mac draws no window | The night engine can't be recorded, measured or judged |
 | Now | Start looking for players: 12 for the Stand (8 and 4 in reserve) and 5 who have never coded ([section 8](#8-players)) | The Stand is ready and nobody is booked |
+| Soon after you have judged the night engine | One day on a Windows PC with a current gaming graphics card, your own, a friend's or a rented one. The rent is within the approved $1,000, and we bring you a proposal with a price first | The interfaces of the Stand wait for that measurement, so nothing of the Stand can be built |
 | Before the Stand is judged | Join Apple's developer program, $99 a year | Players with a Mac can't open the game, so the Stand can't be judged |
 | When we know what a finished change costs | Set a limit for release 1: a date, or an amount of work | Orbit and return can't be judged |
 | While the Stand is built | Approve the next budget | The Seat can't start |
@@ -87,11 +88,10 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 | When this happens | Start |
 |---|---|
-| The first half of the Record document is merged | The Procedures document |
-| The check of pictures is merged | The console panel |
-| Another place is free | The teaching document. The Stand waits for all three documents. The second half of the Bench document and the numbers for the Seat only when nothing for the Stand can start, because nobody needs them before the Stand is judged |
+| The merge job is finished | The teaching document, the last of the four that the Stand waits for |
+| Another place is free | What the script lists first. The rest of the Bench, Record and Procedures documents and the numbers for the Seat only when nothing for the Stand can start, because nobody needs them before the Stand is judged |
 | The night engine's tests pass, and its clip is recorded on the Mac mini | Ask Puyang to judge it |
-| The Record and the Procedures documents, the merge job and the way of working are finished, and the night engine is judged | The Stand's interfaces, which wait for a few more packages of the groundwork |
+| The Procedures document, the merge job and the way of working are finished, and the night engine is judged | The Stand's interfaces, which wait for a few more packages of the groundwork |
 
 **When things go wrong:**
 
@@ -133,9 +133,9 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 [work-packages.md](work-packages.md) holds the full list: what each package needs, owns, builds and must pass. This section explains the shape.
 
-### Groundwork: 29 packages, about 27 allowances
+### Groundwork: 32 packages, about 29 allowances
 
-The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, the engine and tank half of the Bench document, the tests of the probe and the console panel, and the night engine, whose thread stays open for repairs. Five packages are open: the probe, the Record document, the check of pictures, the merge job, and the second half of the Bench document. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
+The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, the check of pictures, the first halves of the Bench and the Record documents, the tests of the probe and the console panel, and the night engine, whose thread stays open for repairs. Five packages are being worked on: the probe, the console panel, the night engine's tests, the merge job, and the Procedures document. The second halves of the Bench and the Record documents wait. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
 
 Then, in this order:
 
@@ -143,11 +143,11 @@ Then, in this order:
 2. **The 120 AU probe** with its tests, and **one console panel**. Together they are experiment X-05, a trial of how we work. Once both are merged, `ground/planted-errors` plants ten errors in copies of them, each written from the documents alone. Our checks and an ordinary review must catch nine. The list doesn't exist while the two are being built, so nobody has to hide it.
 3. **The night engine is tested, then judged**, then measured on the Mac mini and on a rented Windows PC. Someone who didn't build it writes its tests (`ground/night-engine-tests`), and its numbers are met before Puyang looks. Its code was started before the test rules existed, so `ground/engine-review` checks it under them before the Stand builds on it.
 4. **Our way of working is judged** (`ground/way-of-working`). It reports what a finished change really costs. The coordinator then replaces the sizes in this plan, the number of threads and the dates.
-5. **Four design documents** for the Stand: Bench, Record, teaching, Procedures. Each starts with the part the Stand needs. For the Bench that part is merged. The ten families that no stand needs are a package of their own, `ground/doc-families`.
+5. **Four design documents** for the Stand: Bench, Record, teaching, Procedures. Each starts with the part the Stand needs. For the Bench and the Record that part is merged. What later milestones need are packages of their own: `ground/doc-families` for the Bench, `ground/doc-envelopes` for the Record, and `ground/doc-cockpit` and `ground/doc-certification` for Procedures.
 
 All seven experiments that [the technical plan](../tech/09-risks-and-first-experiments.md#3-the-first-experiments) puts before feature work end here. The probe's tests were written beside X-01. The probe and the panel don't wait for the night engine's judgment, which changes the order given there.
 
-### The Stand: 27 packages, about 33 allowances
+### The Stand: 27 packages, about 34 allowances
 
 The technical director freezes the interfaces first and creates every empty crate, so that builders never touch a shared file. A test author then writes the tests. After that, most packages can run in any order, and two long chains decide the date, so their first packages go first. One is the simulation: the runtime, then `stand/wiring`, which connects the physics, then the bands and the Why trace. The other is what the player sees: content, shapes, the Console, then the Bench. `stand/design`, the calculation behind the Bench, ties them together: the bands and the Bench both wait for it. It can be built beside the shapes, once the content, the engine and the structure are merged. Both chains end in the assembled game.
 

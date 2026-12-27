@@ -14,6 +14,8 @@ done = [
   "ground/workspace", "ground/references", "ground/open-source",
   "ground/look-and-sound",  # merged 2026-12-26
   "ground/doc-bench",  # merged 2026-12-27, the first half of the document. The second is ground/doc-families
+  "ground/doc-record",  # merged 2026-12-27 (pull request 56). The rest of the document is ground/doc-envelopes
+  "ground/picture-checks",  # merged 2026-12-27 (pull request 35). X-04 passed: pictures can be checked without a graphics card
   "ground/campaign",  # merged 2026-12-26. Puyang left its open choices to us the same day
   "ground/night-engine",  # merged 2026-12-26, with a second change the same day (pull request 31). Its thread stays open for the
   # clip from the Mac mini and for what the tests and Puyang find. The crates it still changes are lent to it below.
@@ -37,7 +39,7 @@ failed = []
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
 
 [[running]]
-id = "ground/picture-checks"  # ground/night-engine-tests follows in the same thread and on the same branch
+id = "ground/night-engine-tests"  # in the thread that made the check of pictures
 branch = "claude/project-thread-dq0xm5"
 since = 2026-12-26
 
@@ -48,8 +50,17 @@ since = 2026-12-27
 waits_until = "every document the Stand needs has a thread. Until then it makes two small corrections"
 
 [[running]]
-id = "ground/doc-record"
+id = "ground/doc-envelopes"  # the second half of the Record document
 branch = "claude/project-thread-cfmcvd"
+since = 2026-12-27
+waits_until = "nothing for the Stand can start. Until then it answers questions about the first half"
+
+[[running]]
+id = "ground/doc-procedures"
+since = 2026-12-27
+
+[[running]]
+id = "ground/console-panel"
 since = 2026-12-27
 
 [[running]]
@@ -128,3 +139,7 @@ tries = "One thread, two tries. Two rounds of fresh readers who saw only the doc
 [[cost]]
 id = "ground/probe-tests"
 tries = "Planned as size S, it was more like M. One author of tests who saw only the documents, from 26 December 14:55 to 27 December 04:07 UTC, with three waits for the usage limit. Three rounds of review by the technical director with fresh readers, who wrote stand-ins of their own. Each round found broken programs that passed: 11 of the probe and 21 of the panel in the first two, and about 30 in the last. All were repaired or are named in the README as not seen. At the end 143 broken probes and 133 broken panels had been tried. The thread wrote about 0.9 million tokens, a third of them by readers it started."
+
+[[cost]]
+id = "ground/doc-record"
+tries = "One try, about 70 minutes, for the half that the Stand needs. One round of two fresh readers who saw only the documents: 50 points, all worked in. Then the technical director read all of it and asked for three changes. The simulation, Bench and Procedures threads read what touches them, and the automatic review on GitHub found two real mistakes."
