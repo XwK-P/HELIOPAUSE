@@ -108,6 +108,7 @@ impl Runner {
     fn take_history(&mut self) -> HistoryBatch;     // to the campaign file
     fn supply(&mut self, job: RecordHash, result: Arc<JobTimeline>);
     fn supply_band(&mut self, band: BandHash, result: Arc<Band>); // the band a Commit names (04, section 3)
+    fn supply_chain(&mut self, of: EventId, rows: Arc<[Event]>); // the causes of a failure (04, section 2)
     fn fork(&self) -> Runner;                       // an exact copy
     fn rehearsal(&self, from: Option<&KeptState>, seed: Seed) -> Runner; // from the agency's estimates
     fn what_if(&self, change: &CauseReset) -> Runner; // after a flight: the truth with one cause reset
@@ -117,7 +118,7 @@ impl Runner {
 
 pub enum Progress {
     Reached(SimTime), Stopped(SimTime, EventId), RanOutOfEffort(SimTime),
-    NeedsData(SimTime, Vec<Need>),                  // a terrain tile, flight job, committed band or table
+    NeedsData(SimTime, Vec<Need>),                  // a terrain tile, flight job, committed band, table or chain of causes
     WrongData,                                      // the World expects other static data
 }
 pub struct Published { view: Arc<View>, seen: Arc<Seen> }
