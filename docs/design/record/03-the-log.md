@@ -15,7 +15,7 @@ There are three kinds of store, and it matters which one a thing is in. The tech
 | In the World | Holds | Whose |
 |---|---|---|
 | The open rows of `test`, `call` and `inquiry` | 1.3, 2.6, 5.6 | this folder |
-| **The causes of what may still fail:** the events that the World names as the last cause of something, or as an outcome of an open test or Inquiry, with all that led to them by links of a tenth or more, and for each the first observation of each kind | rows of `event` and `event_cause`. When nothing names them any more, they leave | the technical design |
+| **The causes of what may still fail,** and of what is still being asked about. Which events stay, with what, and for how long is said in one place, technical design 04, section 2. They belong to no vehicle, so they outlive it | rows of `event` and `event_cause` | the technical design |
 | The open states of 3.6, with their worst value so far, true and as each instrument read it | numbers | the simulation |
 | The list of names (3.2) | each name with its number | this folder |
 | What rules read of Heritage: for each block and subsystem the number of kept tests and of units, and for each block and Procedure its points (6.6) | counts and points | this folder |

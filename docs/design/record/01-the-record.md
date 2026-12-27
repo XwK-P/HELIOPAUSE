@@ -34,7 +34,7 @@ The last four are the second half of this design.
 - Nothing is *observed* to burn or leak. A leak that nobody saw doesn't delay the end, or the time of the panel would tell of it.
 - 10 s have passed since the last observed event of severity 1 or more, the last stop of an engine or the last step of the Procedure, whichever is latest.
 
-If something won't stop burning, the test has ended 60 s after the last engine stopped. Both are first figures. The 10 s are those after which the score may play again (audio direction). The end is an event 35 `test-ended`.
+If something won't stop burning, the test has ended 60 s after the last engine stopped. A flight that has fallen silent has ended when its planned end and the time that light needs have passed without a report ([technical design 04, section 5](../../tech/04-saves-and-replay.md)). Its result is "contact lost". That is not an observed loss, so the World keeps it by itself like that of a good flight. The 10 s and the 60 s are first figures. The 10 s are those after which the score may play again (audio direction). The end is an event 35 `test-ended`.
 
 **Then one panel appears,** on the Console, or as an alert if the player is elsewhere:
 
@@ -90,7 +90,7 @@ One row for each test or flight. While the test runs, its row stands in the Worl
 | `article` | The block of the assembly, and for each part its unit and that unit's block on that day |
 | `gates` | The events of the gates it passed, the one that began it first |
 | `began`, `started`, `ended`, `kept` | Four times. The second is the start command or liftoff, from which all times on the page are counted. It is empty if there was none, and the page then gives the time of day |
-| `result` | 1 reached its end, 2 no-go, 3 stopped early by an order, 4 stopped early by a rule, 5 lost, 6 went on after a failure |
+| `result` | 1 reached its end, 2 no-go, 3 stopped early by an order, 4 stopped early by a rule, 5 lost, 6 went on after a failure, 7 contact lost |
 | `outcomes` | The events of 4.2, the worst first, at most four |
 | `free` | For each outcome the event of its free part (4.2), as it was when the test ended |
 | `inquiry` | The Inquiry it opened or joined, or none |

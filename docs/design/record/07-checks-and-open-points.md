@@ -122,6 +122,7 @@ It has agreed to these too, and they are on their way into document 15.
 
 ## 7.5 Open points
 
+- **A silent flight** (1.2, 5.1) can't happen at the Stand. Its check comes with the second half.
 - **Free Flight** has a Record of its own (CAM 2.13). Whether its firings can be looked at from the campaign is for the second half.
 - **A flight's columns of 4.4 and rows of 4.5** are written stage by stage. The first are due with the Seat.
 - **How long an Inquiry into a flight takes.** Document 10 gives weeks for each kind of evidence. At the Stand the two jobs of the stand's crew take their place. The Sites and Crew documents share the answer.

@@ -20,6 +20,7 @@ At the moment the result of a test is kept (1.2), if one of its outcomes (4.2) i
 - **One for each test,** whatever broke in it. An engine that takes two tanks with it is one Inquiry. If two things failed that have nothing to do with each other, both stand in it with a trace each.
 - **The same failure joins the open Inquiry.** The Inquiry then lists both tests. Their traces stand side by side, and what one shows and the other doesn't is the most useful thing on the page.
 - **During a long flight** an Inquiry can be opened before the flight has ended, by keeping the loss (1.2, 4.1).
+- **A flight that fell silent** opens none when it is kept as "contact lost" (1.2). If a later report, an inspection or a recovery then shows a failure that the table above names, an Inquiry opens at that moment. It names the flight, whose own row stays as it was written.
 - **Failures outside a test,** such as a machine at a Site that wears out, open one by the same rule at the moment they are observed. The document on Sites may raise the bar for small machines.
 - **In Free Flight** Inquiries open and ground nothing (CAM 2.12).
 
