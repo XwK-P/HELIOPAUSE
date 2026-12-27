@@ -84,7 +84,9 @@ impl Face {
         }
         let least = NARROWEST * capital * words.chars().count() as f64;
         let width = ((whole.right.max(at) - whole.left) * scale).max(least);
-        let place = Rect { left: whole.left * scale, top: -whole.high * scale, width, height: (whole.high - whole.low) * scale };
+        // Rounding never makes it lower than a capital.
+        let [over, under] = [whole.high - self.capital, -whole.low].map(|more| more * scale);
+        let place = Rect { left: whole.left * scale, top: -capital - over, width, height: capital + over + under };
         Line { words: words.into(), place, capital, start: [0.0, 0.0] }
     }
 
@@ -138,4 +140,15 @@ pub fn wrapped(face: &Face, words: &str, capital: f64, width: f64) -> Vec<Line> 
         }
     }
     lines
+}
+
+/// The least width at which words need no more than this many lines.
+pub fn narrowest(face: &Face, words: &str, capital: f64, lines: usize) -> f64 {
+    let all: Vec<&str> = words.split(' ').collect();
+    let runs = (0..all.len()).flat_map(|from| (from + 1..=all.len()).map(move |to| from..to));
+    let fits = |width: &f64| {
+        let broken = wrapped(face, words, capital, *width);
+        broken.len() <= lines && broken.iter().all(|line| line.place.width <= *width)
+    };
+    runs.map(|run| face.line(&all[run].join(" "), capital).place.width).filter(fits).fold(f64::INFINITY, f64::min)
 }

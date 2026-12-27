@@ -24,6 +24,8 @@ const NEEDLE: f64 = 0.86;
 const BAND: [f64; 2] = [0.66, 0.8];
 const POINTER: [f64; 2] = [0.5, 0.86];
 const PAST_END: f64 = 0.92;
+/// Between a figure and what is beside it, in pixels at 1080 lines and the default text size.
+const GAP: f64 = 6.0;
 /// The figure stands at least this far below the pivot.
 const FIGURE: f64 = 0.36;
 
@@ -60,12 +62,11 @@ pub struct Dial {
     /// The numbers beside the ticks that have one, in the same order.
     numbers: Vec<Line>,
     unit: Line,
-    /// Where the figure ends, on the line that it stands on.
-    figure: Point,
-    /// How far lettering and ticks reach from the pivot to each side, up and down.
+    /// The room for the figure and its unit, also for a value past an end of the scale.
+    slot: Rect,
+    /// How far lettering reaches from the pivot to a side and up.
     pub half: f64,
     pub up: f64,
-    pub down: f64,
 }
 
 impl Dial {
@@ -79,45 +80,44 @@ impl Dial {
         let apart = 5.0 * sizes.thin / (radius * SWEEP);
         let ticks = ticks(scale.ends.map(|end| scale.shown(end)), apart, has_room)?;
         let numbers: Vec<Line> = ticks.iter().filter_map(number).collect();
-        let mut dial = Dial { scale, radius, sizes, ticks, numbers, unit: face.line(scale.unit.shown(0.0).1, sizes.unit), figure: [0.0, 0.0], half: 0.0, up: 0.0, down: 0.0 };
-        let slot = dial.place_figure(face);
-        let all = || dial.numbers.iter().map(|line| line.place).chain([slot]);
-        (dial.half, dial.up, dial.down) = (
-            all().map(|r| r.right().max(-r.left)).fold(radius, f64::max),
-            all().map(|r| -r.top).fold(radius, f64::max),
-            all().map(|r| r.bottom()).fold(radius, f64::max),
-        );
-        Some(dial)
+        let (unit, slot) = figure(face, scale, sizes);
+        let reach = |side: fn(Rect) -> f64| numbers.iter().map(|line| line.place).chain([slot]).map(side).fold(radius, f64::max);
+        let (half, up) = (reach(|place| place.right().max(-place.left)), reach(|place| -place.top));
+        Some(Dial { scale, radius, sizes, ticks, numbers, unit, slot, half, up })
     }
 
-    /// Puts the figure and its unit into the part of the circle that the scale leaves free, or below the dial where they are
-    /// too wide for it. Returns the place that they may take, also for a value past an end of the scale.
-    fn place_figure(&mut self, face: &Face) -> Rect {
-        let ([low, high], gap) = (self.scale.ends.map(|end| self.scale.shown(end)), 6.0 * self.sizes.grown);
-        let long = high - low;
-        let widest = |values: [f64; 2]| values.map(|v| face.line(&printed(v, digits(long, [0.0, 0.0])), self.sizes.figure).place.width).into_iter().fold(0.0, f64::max);
-        // A value on the scale stands in the middle together with its unit. One past an end reaches farther to the left.
-        let right = (widest([low, high]) + gap + self.unit.place.width) / 2.0;
-        let left = right - self.unit.place.width - gap - widest([low - FARTHEST * long, high + FARTHEST * long]);
-        let height = face.line("0", self.sizes.figure).place.height.max(self.unit.place.height);
-        let mut slot = Rect { left, top: (FIGURE * self.radius).max(right.max(-left) + gap), width: right - left, height };
-        let ends = [self.numbers.first(), self.numbers.last()].into_iter().flatten().map(|line| line.place);
-        let taken: Vec<Rect> = ends.chain([self.past_end(false), self.past_end(true)].map(|corners| around(&corners))).collect();
-        if taken.iter().any(|place| place.overlaps(slot.grown(gap / 2.0))) {
-            slot.top = taken.iter().map(|place| place.bottom()).fold(0.0, f64::max) + gap;
+    /// Moves the figures of these gauges to one height, so that they line up: into the part of the circle that the scale leaves
+    /// free or, where one is too wide for that, below every dial. Returns how far down the gauges reach.
+    pub fn line_up(dials: &mut [&mut Dial]) -> f64 {
+        let highest = |dial: &Dial| (FIGURE * dial.radius).max(dial.slot.right().max(-dial.slot.left) + dial.gap());
+        let mut top = dials.iter().map(|dial| highest(dial)).fold(0.0, f64::max);
+        if dials.iter().any(|dial| dial.taken().iter().any(|place| place.overlaps(Rect { top, ..dial.slot }.grown(dial.gap() / 2.0)))) {
+            top = dials.iter().flat_map(|dial| dial.taken().map(|place| place.bottom() + dial.gap())).fold(0.0, f64::max);
         }
-        let line = slot.top + self.sizes.figure;
-        self.unit = self.unit.clone().moved([right - self.unit.place.right(), line]);
-        self.figure = [self.unit.place.left - gap, line];
-        slot
+        for dial in dials.iter_mut() {
+            dial.unit = dial.unit.clone().moved([0.0, top - dial.slot.top]);
+            dial.slot.top = top;
+        }
+        let low = |dial: &&mut Dial| dial.taken().map(Rect::bottom).into_iter().fold(dial.slot.bottom().max(dial.radius), f64::max);
+        dials.iter().map(low).fold(0.0, f64::max)
+    }
+
+    /// What stands at the two ends of the scale, or will when a value is past one.
+    fn taken(&self) -> [Rect; 4] {
+        let number = |line: Option<&Line>| line.map_or(Rect::default(), |line| line.place);
+        [number(self.numbers.first()), number(self.numbers.last()), around(&self.past_end(false)), around(&self.past_end(true))]
+    }
+
+    fn gap(&self) -> f64 {
+        GAP * self.sizes.grown
     }
 
     /// A small pointer that goes on past an end of the scale.
     fn past_end(&self, is_high: bool) -> Vec<Point> {
         let (end, way) = if is_high { (START + SWEEP, 1.0) } else { (START, -1.0) };
-        let (middle, half) = (PAST_END * self.radius, 5.0 * self.sizes.grown);
+        let (middle, half) = (PAST_END * self.radius, 6.0 * self.sizes.grown);
         let at = |along: f64, out: f64| toward([0.0, 0.0], end + way * along * self.sizes.grown / middle, middle + out);
-        vec![at(6.0, -half), at(6.0, half), at(16.0, 0.0)]
+        vec![at(6.0, -half), at(6.0, half), at(18.0, 0.0)]
     }
 
     /// What doesn't depend on a view.
@@ -142,14 +142,15 @@ impl Dial {
         let hatching = Shape::Paths { paths: sector.hatched(6.0 * thin), width: thin };
         let around = |radius| Shape::Arc { center: pivot, radius, from: sector.from, to: sector.to, width: thin };
         let edge = |share| self.ray(pivot, share, BAND, Stroke::Solid { width: thin });
-        let pointer = self.ray(pivot, self.scale.share(reading.plan), POINTER, Stroke::Hollow { width: thin, base: 12.0 * thin });
+        let pointer = self.ray(pivot, self.scale.share(reading.plan), POINTER, Stroke::Hollow { width: thin, base: 8.0 * thin });
         let mut marks = vec![
             mark(Kind::Band, hatching, Color::Dim),
+            // The hollow of the pointer hides the hatching under it, and nothing of the edge.
+            mark(Kind::PlanPointer, pointer, Color::Ink),
             mark(Kind::Band, around(sector.inner), Color::Ink),
             mark(Kind::Band, around(sector.outer), Color::Ink),
             mark(Kind::BandEdge, edge(from), Color::Ink),
             mark(Kind::BandEdge, edge(to), Color::Ink),
-            mark(Kind::PlanPointer, pointer, Color::Ink),
         ];
         let mut words = LOST.to_owned();
         if let Some(live) = reading.live {
@@ -163,17 +164,13 @@ impl Dial {
                 marks.push(mark(Kind::PastEnd, Shape::Area(corners), color));
             }
             marks.push(mark(Kind::Needle, self.ray(pivot, share.clamp(0.0, 1.0), [0.0, NEEDLE], stroke), color));
-            words = self.figure(live, reading.band);
+            let [low, high] = self.scale.ends.map(|end| self.scale.shown(end));
+            words = printed(self.scale.shown(live), digits(high - low, reading.band.map(|edge| self.scale.shown(edge))));
         }
         let figure = face.line(&words, self.sizes.figure);
-        let end = [self.figure[0] - figure.place.right() + pivot[0], self.figure[1] + pivot[1]];
+        let end = [self.unit.place.left - self.gap() - figure.place.right() + pivot[0], self.unit.start[1] + pivot[1]];
         marks.push(mark(Kind::Figure, Shape::Text(figure.moved(end)), Color::Ink));
         marks
-    }
-
-    fn figure(&self, live: f64, band: [f64; 2]) -> String {
-        let [low, high] = self.scale.ends.map(|end| self.scale.shown(end));
-        printed(self.scale.shown(live), digits(high - low, band.map(|edge| self.scale.shown(edge))))
     }
 
     /// A line on the ray from the pivot to this place on the scale, between two shares of the radius.
@@ -181,6 +178,22 @@ impl Dial {
         let [[x1, y1], [x2, y2]] = from_to.map(|part| toward(pivot, direction(share), part * self.radius));
         Shape::Line { ends: [x1, y1, x2, y2], stroke }
     }
+}
+
+/// The unit of a gauge, and the room for its figure and that unit. The upper edge isn't settled yet.
+fn figure(face: &Face, scale: Scale, sizes: Sizes) -> (Line, Rect) {
+    let ([low, high], gap) = (scale.ends.map(|end| scale.shown(end)), GAP * sizes.grown);
+    let long = high - low;
+    let line = |value: f64| face.line(&printed(value, digits(long, [0.0, 0.0])), sizes.figure).place;
+    let widest = |values: [f64; 2]| values.map(|value| line(value).width).into_iter().fold(0.0, f64::max);
+    let unit = face.line(scale.unit.shown(0.0).1, sizes.unit);
+    // A value on the scale stands in the middle together with its unit. One past an end reaches farther to the left.
+    let right = (widest([low, high]) + gap + unit.place.width) / 2.0;
+    let past = widest([low - FARTHEST * long, high + FARTHEST * long]);
+    let room = past + gap + unit.place.width;
+    let height = line(0.0).height.max(sizes.figure + unit.place.bottom());
+    let unit = unit.clone().moved([right - unit.place.right(), sizes.figure]);
+    (unit, Rect { left: right - room, top: 0.0, width: room, height })
 }
 
 /// Where a share of the scale lies around the pivot.

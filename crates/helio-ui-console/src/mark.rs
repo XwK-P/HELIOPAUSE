@@ -50,13 +50,29 @@ pub enum Kind {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Shape {
     /// A straight line from the end nearer to a pivot to the other one.
-    Line { ends: [f64; 4], stroke: Stroke },
+    Line {
+        ends: [f64; 4],
+        stroke: Stroke,
+    },
     /// Part of a circle, clockwise. Angles are in radians, clockwise from the right.
-    Arc { center: Point, radius: f64, from: f64, to: f64, width: f64 },
+    Arc {
+        center: Point,
+        radius: f64,
+        from: f64,
+        to: f64,
+        width: f64,
+    },
     /// Lines from point to point.
-    Paths { paths: Vec<Vec<Point>>, width: f64 },
+    Paths {
+        paths: Vec<Vec<Point>>,
+        width: f64,
+    },
     /// The same around a place that has a meaning of its own.
-    Framed { place: Rect, paths: Vec<Vec<Point>>, width: f64 },
+    Framed {
+        place: Rect,
+        paths: Vec<Vec<Point>>,
+        width: f64,
+    },
     /// A filled shape with these corners.
     Area(Vec<Point>),
     /// A filled rectangle.
@@ -67,11 +83,19 @@ pub enum Shape {
 /// How a line is drawn. Each differs from the others without color (docs/direction/30, section 2.1).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Stroke {
-    Solid { width: f64 },
+    Solid {
+        width: f64,
+    },
     /// Two of them side by side, `apart` from middle to middle.
-    Doubled { width: f64, apart: f64 },
-    /// The outline of a pointer: `base` wide at the first end and closed at the other one.
-    Hollow { width: f64, base: f64 },
+    Doubled {
+        width: f64,
+        apart: f64,
+    },
+    /// The outline of a pointer, `base` wide at the first end and closed at the other one. It is filled with the ground.
+    Hollow {
+        width: f64,
+        base: f64,
+    },
 }
 
 /// The roles of color on an instrument (docs/direction/30, section 2.4).

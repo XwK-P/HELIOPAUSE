@@ -5,7 +5,7 @@ use std::ops::Range;
 
 use crate::dial::Dial;
 use crate::geometry::Point;
-use crate::lettering::{Face, Line, wrapped};
+use crate::lettering::{Face, Line, narrowest, wrapped};
 use crate::lever::Lever;
 use crate::sizes::Sizes;
 use crate::{Channel, Instrument};
@@ -16,9 +16,11 @@ const EDGE: f64 = 16.0;
 const BETWEEN: f64 = 28.0;
 /// From a name to what it names.
 const UNDER_NAME: f64 = 14.0;
+/// How much nearer a name stands to its own dial or switch than to the row above.
+const CLEARER: f64 = 6.0;
 /// The radius of a dial on a panel with room for more.
 const LARGEST: f64 = 200.0;
-const SMALLEST: f64 = 40.0;
+const SMALLEST: f64 = 36.0;
 /// From line to line of a name, in heights of its capitals.
 const LINE: f64 = 1.7;
 
@@ -35,7 +37,9 @@ pub struct Placed {
 
 /// Lays out these channels with dials as large as fit. Nothing if they have no room at all.
 pub fn laid_out(face: &Face, channels: &[Channel], [width, height]: [f64; 2], sizes: Sizes) -> Option<Vec<Placed>> {
-    let fit = |radius: f64| Fit::new(face, channels, [width, height], sizes, radius);
+    // It breaks names into more lines only when they have no room in fewer.
+    let most = channels.iter().map(|channel| channel.name.split(' ').count()).max().unwrap_or(1);
+    let fit = |radius: f64| (1..=most).find_map(|lines| Fit::new(face, channels, [width, height], sizes, radius, lines));
     let (mut small, mut large) = (SMALLEST * sizes.grown, LARGEST * height / 1080.0);
     if let Some(best) = fit(large) {
         return Some(best.placed(channels));
@@ -71,7 +75,7 @@ struct Fit {
 }
 
 impl Fit {
-    fn new(face: &Face, channels: &[Channel], [width, height]: [f64; 2], sizes: Sizes, radius: f64) -> Option<Fit> {
+    fn new(face: &Face, channels: &[Channel], [width, height]: [f64; 2], sizes: Sizes, radius: f64, lines: usize) -> Option<Fit> {
         let mut dials = Vec::new();
         for channel in channels {
             dials.push(match channel.instrument {
@@ -79,15 +83,13 @@ impl Fit {
                 Instrument::Switch { .. } => None,
             });
         }
-        let longest = |channel: &Channel| channel.name.split(' ').map(|word| face.line(word, sizes.name).place.width).fold(0.0, f64::max);
         let of_kind = |is_gauge: bool| channels.iter().zip(&dials).filter(move |(_, dial)| dial.is_some() == is_gauge);
-        let words = |is_gauge: bool| of_kind(is_gauge).map(|(channel, _)| longest(channel)).fold(0.0, f64::max);
+        let words = |is_gauge: bool| of_kind(is_gauge).map(|(channel, _)| narrowest(face, &channel.name, sizes.name, lines)).fold(0.0, f64::max);
         // Every gauge gets the same room, and so does every switch, so that rows stand under each other.
-        let [gauge, switch] = [words(true).max(2.0 * radius), words(false).max(Lever::width(sizes))];
-        let round = of_kind(true).filter_map(|(_, dial)| dial.as_ref()).map(|dial| 2.0 * dial.half).fold(gauge, f64::max);
-        let widths: Vec<f64> = dials.iter().map(|dial| if dial.is_some() { round } else { switch }).collect();
-        let names: Vec<Vec<Line>> =
-            channels.iter().zip(&dials).map(|(c, dial)| wrapped(face, &c.name, sizes.name, if dial.is_some() { gauge } else { switch })).collect();
+        let gauge = dials.iter().flatten().map(|dial| 2.0 * dial.half).fold(words(true), f64::max);
+        let switch = words(false).max(Lever::width(sizes));
+        let widths: Vec<f64> = dials.iter().map(|dial| if dial.is_some() { gauge } else { switch }).collect();
+        let names = channels.iter().zip(&widths).map(|(channel, width)| wrapped(face, &channel.name, sizes.name, *width)).collect();
         let between = BETWEEN * sizes.grown;
         let rows = rows(&widths, between, width - 2.0 * EDGE * sizes.grown)?;
         let free = |row: &Range<usize>| (width - widths[row.clone()].iter().sum::<f64>()) / (row.len() + 1) as f64;
@@ -100,14 +102,18 @@ impl Fit {
     fn stack(&mut self, channels: &[Channel], height: f64) -> bool {
         let grown = self.sizes.grown;
         let above = self.names.iter().map(Vec::len).max().unwrap_or(0) as f64 * LINE * self.sizes.name;
+        let down = Dial::line_up(&mut self.dials.iter_mut().flatten().collect::<Vec<_>>());
         let reach = |side: fn(&Dial) -> f64| self.dials.iter().flatten().map(side).fold(0.0, f64::max);
         self.pivot = UNDER_NAME * grown + reach(|dial| dial.up);
         let guards = channels.iter().filter_map(|c| if let Instrument::Switch { is_guarded } = c.instrument { Some(is_guarded) } else { None });
         let levers = guards.map(|is_guarded| UNDER_NAME * grown + Lever::height(self.sizes, is_guarded)).fold(0.0, f64::max);
-        let row = above + (self.pivot + reach(|dial| dial.down)).max(levers);
+        let row = above + (self.pivot + down).max(levers);
         let free = height - self.rows.len() as f64 * row;
-        // The upper line of a name stands nearer to what it names than to what is above it.
-        let least = above + self.pivot - reach(|dial| dial.radius);
+        // The upper line of a name stands nearer to what it names than to what the row above it holds.
+        let line = LINE * self.sizes.name;
+        let under = |dial: &Option<Dial>| UNDER_NAME * grown + dial.as_ref().map_or(0.0, |dial| dial.up - dial.radius);
+        let own = self.names.iter().zip(&self.dials).map(|(name, dial)| under(dial) + (2 * name.len() - 1) as f64 * line);
+        let least = own.fold(0.0, f64::max) - above + CLEARER * grown;
         let gap = (free / (self.rows.len() + 1) as f64).max(least);
         let edge = (free - (self.rows.len().max(1) - 1) as f64 * gap) / 2.0;
         (self.first, self.pitch) = (edge + above, row + gap);

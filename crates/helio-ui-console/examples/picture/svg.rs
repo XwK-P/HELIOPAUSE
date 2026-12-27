@@ -30,7 +30,11 @@ fn shape(shape: &Shape, color: &str) -> String {
                 Stroke::Doubled { width, apart } => {
                     [0.5, -0.5].map(|side| stroked(&path(&[beside(start, side * apart), beside(end, side * apart)]), width)).concat()
                 }
-                Stroke::Hollow { width, base } => stroked(&(path(&[beside(start, base / 2.0), end, beside(start, -base / 2.0)]) + "Z"), width),
+                Stroke::Hollow { width, base } => {
+                    let ground = self::color(Color::Ground);
+                    let points = path(&[beside(start, base / 2.0), end, beside(start, -base / 2.0)]);
+                    format!("<path d=\"{points}Z\" fill=\"{ground}\" stroke=\"{color}\" stroke-width=\"{width}\"/>")
+                }
             }
         }
         Shape::Arc { center: [x, y], radius, from, to, width } => {

@@ -21,6 +21,13 @@ impl Sizes {
     pub fn new(lines: f64, text: f64) -> Sizes {
         let pixel = lines / 1080.0 * text;
         let capital = |default: f64| (default * pixel).max(SMALLEST);
-        Sizes { name: capital(12.0), unit: capital(12.0), number: capital(9.0), figure: capital(18.0), thin: (lines / 720.0 * text).max(1.0), grown: pixel.max(1.0) }
+        Sizes {
+            name: capital(12.0),
+            unit: capital(12.0),
+            number: capital(9.0),
+            figure: capital(18.0),
+            thin: (lines / 720.0 * text).max(1.0),
+            grown: pixel.max(1.0),
+        }
     }
 }

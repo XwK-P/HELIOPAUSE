@@ -39,7 +39,8 @@ impl Lever {
 
     /// Places it with its middle and its upper edge here.
     pub fn new([middle, top]: Point, is_guarded: bool, sizes: Sizes) -> Lever {
-        let place = |[width, height]: [f64; 2], top| Rect { left: middle - width * sizes.grown / 2.0, top, width: width * sizes.grown, height: height * sizes.grown };
+        let place =
+            |[width, height]: [f64; 2], top| Rect { left: middle - width * sizes.grown / 2.0, top, width: width * sizes.grown, height: height * sizes.grown };
         let guard = is_guarded.then(|| place(GUARD, top));
         Lever { switch: place(SWITCH, guard.map_or(top, |guard| guard.bottom() + APART * sizes.grown)), guard, sizes }
     }
@@ -48,7 +49,7 @@ impl Lever {
     pub fn plate(&self, face: &Face, of: &ChannelId, on: Option<bool>) -> Vec<Mark> {
         let mark = |kind, shape, color| Mark { of: Some(of.clone()), kind, shape, color };
         let frame = Shape::Paths { paths: vec![self.switch.outline()], width: self.sizes.thin };
-        let half = self.switch.height / 2.0 - 11.0 * self.sizes.grown;
+        let half = self.switch.height / 2.0 - 10.0 * self.sizes.grown;
         let [x, y] = middle(self.switch);
         let end = |words: &str, y, is_ordered| {
             let color = if is_ordered { Color::Ink } else { Color::Dim };

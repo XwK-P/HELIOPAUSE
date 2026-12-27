@@ -125,7 +125,11 @@ impl Panel {
         let Control { channel, part, .. } = self.controls().swap_remove(control);
         let is_up = self.lifted.contains(&channel);
         if part == Part::Guard {
-            if is_up { self.lifted.retain(|other| *other != channel) } else { self.lifted.push(channel) }
+            if is_up {
+                self.lifted.retain(|other| *other != channel)
+            } else {
+                self.lifted.push(channel)
+            }
             return None;
         }
         let is_guarded = self.channels.iter().any(|c| c.address == channel && c.instrument == Instrument::Switch { is_guarded: true });
@@ -161,7 +165,8 @@ impl Panel {
         let ground = Rect { left: 0.0, top: 0.0, width: self.size[0], height: self.size[1] };
         let mut marks = vec![Mark { of: None, kind: Kind::Ground, shape: Shape::Fill(ground), color: Color::Ground }];
         for (Channel { address, .. }, placed) in self.channels.iter().zip(&self.placed) {
-            let name = |line: &crate::lettering::Line| Mark { of: Some(address.clone()), kind: Kind::Text, shape: Shape::Text(line.clone()), color: Color::Ink };
+            let name =
+                |line: &crate::lettering::Line| Mark { of: Some(address.clone()), kind: Kind::Text, shape: Shape::Text(line.clone()), color: Color::Ink };
             marks.extend(placed.name.iter().map(name));
             match &placed.place {
                 Place::Gauge { dial, pivot } => {
