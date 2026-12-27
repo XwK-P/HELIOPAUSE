@@ -2704,7 +2704,7 @@ title = "Ship vehicles, Scenarios and Free Flight"
 lane = "content"
 who = "builder"
 size = "L"
-what = "A finished vehicle for every reference Procedure, a satellite launcher with its satellite, the nine Scenarios of docs/design/campaign/02, section 2.11, which start every moment on the feel list, and the sandbox. Scenario 9 is cut from the weekly run's own save."
+what = "A finished vehicle for every reference Procedure, a satellite launcher with its satellite, Scenarios 1 to 8 of docs/design/campaign/02, section 2.11, and the sandbox. Scenario 9 comes from release/headless."
 needs = ["release/crew-families", "release/procedures", "release/long-shot", "release/sites", "release/tests"]
 owns = ["packs/base/reference/library", "packs/base/scenarios/shipped", "crates/helio-ui-start"]
 covers = ["reference-vehicles", "scenarios", "free-flight", "satellite-launcher"]
@@ -2768,13 +2768,15 @@ title = "Play the campaign without a screen"
 lane = "tests"
 who = "test author"
 size = "L"
-what = "An agent plays from the first firing to the crossing every week, and writes the starting points later eras need. It also flies the three copies of the Long Shot that docs/design/campaign/02, section 2.9, compares. The one nobody tends must lose something (risk 9)."
+what = "An agent plays from the first firing to the crossing every week, and writes the starting points later eras need. It also flies the three copies of the Long Shot that docs/design/campaign/02, section 2.9, compares. The one nobody tends must lose something (risk 9). Scenario 9, the last five years before the crossing, is cut from this run's own save, so that every moment on the feel list has a Scenario."
 needs = [
   "release/campaign", "release/tests", "release/saves", "release/worlds-close", "release/physics-tests",
 ]
-owns = ["conformance/headless-release", "conformance/register/headless-release"]
+owns = [
+  "conformance/headless-release", "conformance/register/headless-release", "packs/base/scenarios/last-watts",
+]
 checks = ["TST-16", "CON-12"]
-covers = ["headless-campaign"]
+covers = ["headless-campaign", "scenarios"]
 
 [[package]]
 id = "release/game"

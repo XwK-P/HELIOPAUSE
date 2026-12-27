@@ -1656,7 +1656,7 @@ The reference probe, its Jupiter window, its standing orders and the reading of 
 
 <a id="releaselibrary"></a>**Ship vehicles, Scenarios and Free Flight** (`release/library`)
 
-A finished vehicle for every reference Procedure, a satellite launcher with its satellite, the nine Scenarios of docs/design/campaign/02, section 2.11, which start every moment on the feel list, and the sandbox. Scenario 9 is cut from the weekly run's own save.
+A finished vehicle for every reference Procedure, a satellite launcher with its satellite, Scenarios 1 to 8 of docs/design/campaign/02, section 2.11, and the sandbox. Scenario 9 comes from release/headless.
 
 - builder, content, size L
 - Starts after: [release/crew-families](#releasecrew-families), [release/procedures](#releaseprocedures), [release/long-shot](#releaselong-shot), [release/sites](#releasesites), [release/tests](#releasetests)
@@ -1683,13 +1683,13 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 
 <a id="releaseheadless"></a>**Play the campaign without a screen** (`release/headless`)
 
-An agent plays from the first firing to the crossing every week, and writes the starting points later eras need. It also flies the three copies of the Long Shot that docs/design/campaign/02, section 2.9, compares. The one nobody tends must lose something (risk 9).
+An agent plays from the first firing to the crossing every week, and writes the starting points later eras need. It also flies the three copies of the Long Shot that docs/design/campaign/02, section 2.9, compares. The one nobody tends must lose something (risk 9). Scenario 9, the last five years before the crossing, is cut from this run's own save, so that every moment on the feel list has a Scenario.
 
 - test author, tests, size L
 - Starts after: [release/campaign](#releasecampaign), [release/tests](#releasetests), [release/saves](#releasesaves), [release/worlds-close](#releaseworlds-close), [release/physics-tests](#releasephysics-tests)
-- Owns: `conformance/headless-release`, `conformance/register/headless-release`
+- Owns: `conformance/headless-release`, `conformance/register/headless-release`, `packs/base/scenarios/last-watts`
 - Must turn to passing: TST-16, CON-12
-- Delivers: A headless campaign, static fire to crossing
+- Delivers: A headless campaign, static fire to crossing, Six Scenarios
 
 <a id="releasegame"></a>**Put release 1 together** (`release/game`)
 
@@ -1799,7 +1799,7 @@ What [game design](../design/game-design-document.md) 11.2 and 11.7 ask of relea
 | Reference vehicles | 11.2 | [release/library](#releaselibrary) |
 | A satellite launcher with a satellite | 11.2 | [release/library](#releaselibrary) |
 | Navigation and relay satellites | 7.5 | [release/satellites](#releasesatellites) |
-| Six Scenarios | 11.2 | [release/library](#releaselibrary) |
+| Six Scenarios | 11.2 | [release/library](#releaselibrary), [release/headless](#releaseheadless) |
 | Free Flight | 11.2 | [release/library](#releaselibrary) |
 | Close detail for Earth, the Moon and Jupiter, others from afar | 11.1 | [release/worlds-close](#releaseworlds-close) |
 | Spoken radio voices | 9.6 | [release/voices](#releasevoices) |
