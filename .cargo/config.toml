@@ -7,3 +7,12 @@ xtask = "run --quiet --locked --package xtask --"
 # hand: cargo update <library> --precise <version> --config 'registry.global-min-publish-age="0"'
 [registry]
 global-min-publish-age = "14 days"
+
+# For Mesa, which draws the tests' pictures without a graphics card (docs/tech/07, section 5). With the first setting, and a
+# format that doesn't encode for the screen, six processor models drew the same pictures. The second is there because Mesa
+# keeps compiled shaders as machine code, and a rented machine that has moved to another processor dies on them. On Linux
+# with a card that Mesa drives, every start then compiles all shaders again. A variable that is already set wins, so
+# MESA_SHADER_CACHE_DISABLE=false before the command prevents that.
+[env]
+GALLIUM_OVERRIDE_CPU_CAPS = "sse4.1"
+MESA_SHADER_CACHE_DISABLE = "true"

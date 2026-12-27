@@ -11,7 +11,7 @@ The model has been compared with flight. From the published Apollo 11 injection 
 | Topic | Decision | Main number |
 |---|---|---|
 | Truth model | Summed gravity of all major bodies, in every regime. Close orbits in Campaign use an averaged form of the same forces. | Patched conics miss the lunar periapsis by 91 to 362 km |
-| Where the bodies are | JPL's DE440 ephemeris for the Sun, planets and Moon, JPL satellite ephemerides for other moons, all refitted to one compact format | 0.5 m fit error, 140 MB per century, more if the real paths of the moons need shorter segments |
+| Where the bodies are | JPL's DE440 ephemeris for the Sun, planets and Moon, JPL satellite ephemerides for other moons, all refitted to one compact format | 0.5 m fit error, 180 MB per century, more if the real paths of the moons need shorter segments |
 | Reference frame | The body that dominates sets the origin. Results must not depend on that choice. | Earth-centered and Moon-centered runs agree to 1.4 × 10⁻⁶ m after 4 days |
 | Gravity detail | Uneven gravity (harmonics) to degree 8 for Earth, 50 for the Moon, 20 for Mars; flattening terms for the giant planets; ellipsoids for small bodies | A low lunar orbiter after one revolution: 6.9 km off with a point-mass Moon, 0.34 km with degree 26 |
 | Live integrator | Velocity Verlet at 10 ms, on an offset from a free-falling anchor point | 0.03 m per day in low Earth orbit |
@@ -94,17 +94,21 @@ Here $t_0$ is the segment start, Δ its length in seconds, and $T_k$ the Chebysh
 
 | Measured against DE440 | Segment, days | Largest error, m | MB per century | Sized on a Kepler orbit | Segment, days | MB per century |
 |---|---|---|---|---|---|---|
-| Sun | 50 | 0.28 | 0.25 | Phobos | 0.16 | 77 |
-| Mercury | 12.6 | 0.15 | 1.0 | Deimos | 1.26 | 9.7 |
-| Venus | 37.5 | 0.09 | 0.33 | Io | 0.88 | 13.9 |
-| Earth–Moon barycenter | 30.4 | 0.08 | 0.40 | Europa | 1.78 | 6.9 |
-| Mars system | 68.7 | 0.10 | 0.18 | Ganymede | 3.58 | 3.4 |
-| Jupiter, Saturn systems | 225 | 0.35, 0.03 | 0.05 each | Callisto | 8.34 | 1.5 |
-| Uranus system | 375 | 0.03 | 0.03 | Enceladus | 0.69 | 17.9 |
-| Neptune, Pluto systems | 500 | 0.04 | 0.02 each | Titan | 5.3 | 2.3 |
-| Moon | 9.1 | 0.40 | 1.4 | Triton | 2.9 | 4.2 |
+| Sun | 25 | below 0.001 | 0.49 | Phobos | 0.128 | 96 |
+| Mercury | 6.3 | 0.002 | 2.0 | Deimos | 0.80 | 15.4 |
+| Venus | 18.7 | 0.007 | 0.66 | Io | 0.72 | 17.1 |
+| Earth–Moon barycenter | 15.2 | 0.001 | 0.81 | Europa | 1.31 | 9.4 |
+| Mars system | 34.4 | 0.004 | 0.36 | Ganymede | 3.37 | 3.6 |
+| Jupiter, Saturn systems | 112.5 | 0.010, 0.002 | 0.11 each | Callisto | 6.7 | 1.8 |
+| Uranus system | 187.5 | 0.003 | 0.07 | Enceladus | 0.56 | 21.9 |
+| Neptune, Pluto systems | 250 | 0.005, 0.006 | 0.05 each | Titan | 5.2 | 2.4 |
+| Moon | 4.55 | below 0.001 | 2.7 | Triton | 3.6 | 3.4 |
 
-The left half was measured on every segment from 1951 to 2149 with [measure_ephemeris_segments.py](checks/measure_ephemeris_segments.py), which halves a segment until its worst error is below 0.5 m. Sizes worked out from a Kepler orbit are too long, because a Kepler orbit is smoother than the real motion. For the Earth–Moon barycenter they would allow 122 days, which misses DE440 by 150 m, because the Moon adds monthly ripples. The moons on the right have only been sized that way, so the fitting job measures them against their own source and halves the segment if the error exceeds 0.5 m. Phobos, which takes more than half the storage, and Deimos are streamed in ten-year blocks.
+The left half was measured on every segment from 1951 to 2149 with [measure_ephemeris_segments.py](checks/measure_ephemeris_segments.py). It halves a segment until three limits hold: the worst error is below 0.5 m, and no two neighbors differ by more than 1 cm or by more than 10⁻⁵ m/s where they join.
+
+The two limits at the joints are for a craft in a low orbit. Its numbers are kept about the body, and at a joint they are converted from one segment to the next (ORB-M6), so they take on both jumps. After a time *t*, a jump of Δx in place and Δv in speed has moved a nearly round orbit by up to 3 Δv *t* + 3 *n* Δx *t* along its path, with *n* the mean motion. In a low orbit the limits keep that below 6 m in a day for each joint. The most that the table leaves is 1.4 m, for Jupiter at a height of 1,000 km. With segments of 9.1 days the Moon would jump by up to 0.37 m and 1.8 × 10⁻⁴ m/s, which moves a low lunar orbit by about 90 m in a day. With 4.55 days it is 0.1 mm and 1.5 × 10⁻⁷ m/s.
+
+Sizes worked out from a Kepler orbit are too long, because a Kepler orbit is smoother than the real motion. For the Earth–Moon barycenter they would allow 50 days, while even 30 days leave a jump of 5 cm, because the Moon adds monthly ripples. The moons on the right have only been sized that way, as the longest segment that keeps the three limits. So the fitting job measures them against their own source and shortens the segment if it breaks one. That job takes its samples at whole ticks. Seconds from J2000 in a 64-bit number are rounded by up to 0.5 µs, in which a planet moves 1 to 3 cm. Phobos, which takes more than half the storage, and Deimos are streamed in ten-year blocks.
 
 Pole direction and prime meridian come from the IAU working group's 2015 report [3], read from JPL's constants file pck00011 [25]. That report no longer covers Earth and the Moon, so the file keeps the 2009 values for them, and so do we. For Earth, with $T$ in Julian centuries and $d$ in days from J2000, the pole is at right ascension −0.641° $T$ and declination 90° − 0.557° $T$, and the prime meridian at 190.147° + 360.9856235° $d$. The 13 lunar libration terms are pre-tabulated as Chebyshev series of the three angles. With them the sub-Earth point averages 0.01° from zero longitude with swings of 7.9° and 6.8°, as it should.
 
@@ -203,13 +207,15 @@ The origin is the dominant body: the smallest sphere of influence that contains 
 
 $$\mathbf r_{new}=\mathbf r_{old}+\mathbf X_{old}-\mathbf X_{new},\qquad \mathbf v_{new}=\mathbf v_{old}+\dot{\mathbf X}_{old}-\dot{\mathbf X}_{new}$$
 
-In Live only the anchor is converted; the offset from it stays the same, because all inertial axes are parallel.
+In Live only the anchor is converted; the offset from it stays the same, because all inertial axes are parallel. The same switch is made where two segments of one body's ephemeris join (ORB-M1), with $\mathbf X_{old}$ from the segment that ends and $\mathbf X_{new}$ from the one that begins.
 
 In a body-centered frame the integrated equation is
 
 $$\ddot{\mathbf r}=\mathbf a-\ddot{\mathbf X}_{origin}$$
 
 where $\ddot{\mathbf X}_{origin}$ **must be the second derivative of the ephemeris polynomial**, not a sum of point masses. Then every frame describes the same motion and the choice of origin only affects rounding. In the Artemis I test, Earth-centered and Moon-centered runs agree to 1.4 × 10⁻⁶ m after four days; with a point-mass sum in its place they differ by 72 m. For the same reason every body in the sum of ORB-M5 is included at any distance: dropping Jupiter for a craft in low Earth orbit would remove its pull on the craft but not on Earth.
+
+Fitted polynomials don't join exactly: where two segments meet, the body jumps a little against the sky. So a step of a coasting craft ends at every such joint of its origin, and there its numbers are converted from the old segment to the new, as in a change of origin. The craft itself doesn't jump. The joints of an origin are those of every table its place is summed from: for the Moon its own and those of the Earth-Moon barycenter, which fall at different times. In Live this happens to a free-fall anchor, and the offset stays. What belongs to the body itself is not converted: a surface anchor, a craft frozen to the ground, the averaged orbits of ORB-M9 and the ledger of ORB-M13.
 
 Subtract **a** and $\ddot{\mathbf X}$ last. Compute **X**_j − **x** as (**X**_j − **X**_origin) − **r**.
 
@@ -518,7 +524,7 @@ A stored Coast step takes 400 bytes, so a day in low Earth orbit is 156 kB.
 
 ## 8. Validation cases
 
-Checked cases are reproduced by the script today. A fit is a case whose input or tolerance was settled after its answer was known, and it doesn't count as a pass. Of 48 scripted cases, 43 pass, 1 misses its tolerance and 4 are fits; 8 more are targets for the real implementation. The venue for every checked case and fit is the design script.
+Checked cases are reproduced by the script today. A fit is a case whose input or tolerance was settled after its answer was known, and it doesn't count as a pass. Of 48 scripted cases, 43 pass, 1 misses its tolerance and 4 are fits; 15 more are targets for the real implementation. The venue for every checked case and fit is the design script.
 
 | ID | Quantity | Kind | Computed | Expected | Tolerance | Source | Status |
 |---|---|---|---|---|---|---|---|
@@ -574,6 +580,13 @@ Checked cases are reproduced by the script today. A fit is a case whose input or
 | ORB-V42 | Lunar transfer corrected from the patched-conic guess to a 100 km periapsis and a set arrival time: periapsis miss, after 2 iterations and 22 m/s | Component | 20 m | 0 | 100 m, within 10 iterations | goal tolerance of ORB-M11 | Checked, pass |
 | ORB-V43 | Sunlit share of one low orbit from its shadow edges | Analytic | 0.60989 | 0.60988 | 0.1% | 40,000 samples | Checked, pass |
 | ORB-V44 | Sunlight force on a sphere of 200,000 flat plates, as a share of pressure × area | Analytic | 1.0444 | 1.0444 | 0.1% | closed form | Checked, pass |
+| ORB-V45a | Sun, Mercury, Venus, Earth, Moon and the barycenters of the systems of Mars to Pluto, each from the Solar System barycenter and from each other, 1951 to 2149, also at the ends of segments: largest distance | Component | | 0 | 1 m | DE440 [1], read with SPICE [30] | Target, component test |
+| ORB-V45b | The same bodies at the same times: largest error of a velocity | Component | | 0 | 1 mm/s | DE440 [1], read with SPICE [30] | Target, component test |
+| ORB-V46 | UTC dates turned into TDB, 1951 to 2149, around and inside every leap second, and given as the start of a flight: largest error | Analytic | | 0 | 1 µs | SPICE's formula with the leap seconds of naif0012 [31], worked out in more digits than a double holds | Target, component test |
+| ORB-V47 | Body-fixed axes of the Sun, the planets and the Moon, 1951 to 2149: largest angle | Component | | 0 | 10⁻⁸ rad | pck00011 [25], read with SPICE [30] | Target, component test |
+| ORB-V48a | Six flights among the real planets: past the Moon 4,500 km from its center, past Earth 40,000 km from its center, past Jupiter 2 million km from its center, into the Moon, into Earth, and 200 days around the Sun. Largest error of an apsis, a node, a closest approach or an impact | Component | | 0 | 1 ms | flights with DE440 [1] in fixed steps, by two methods | Target, component test |
+| ORB-V48b | The same flights: largest error of entering or leaving a sphere of influence | Component | | 0 | 1 s | the same | Target, component test |
+| ORB-V48c | The same flights: events missed, invented, or told too early or too late, and times at which the origin is not the dominant body of ORB-M6 | Component | | 0 | none | the same | Target, component test |
 
 Notes on the evidence:
 
@@ -582,7 +595,7 @@ Notes on the evidence:
 - **ORB-V9.** The table in [18] doesn't say what its altitude is measured from. Read from the mean radius or the equatorial radius, the injection energy comes out −1.507 or −1.380 km²/s²; read from an ellipsoid (the Fischer 1960 figure is assumed) at the published latitude, it matches the published energy, and the published geocentric latitude and inclination are recovered as well. The coast uses Earth with J₂, the Moon and the Sun. It leaves out the separation, the docking and the crew's 6.0 m/s evasive burn 1 h 50 min after injection, whose direction the table doesn't give. Two-body motion alone would end 0.59% high.
 - **ORB-V14a.** The reference is a rounded figure for the flight orbit in the real ephemeris; the computed value is the member of the circular three-body family with the same period. The miss stands until multiple shooting in the ephemeris has been run.
 - **Reference runs.** To save time, some long Coast reference runs used a looser tolerance than 1 mm: 0.1 m for ORB-V7, V8c and V21, and 1 cm for V9, V12 and V16.
-- **Not covered.** The hysteresis of frame switches (ORB-V38 forces its switches), the averaging of plates over spin and dead band, differential correction for the goals `flyby`, `place` and `meeting`, ledger screening, geostationary craft in the ledger and cross-platform repeatability have no test yet. The lunar field was tested at degree 26, not the shipped 50. ORB-M9 was compared with Coast using J₂ to J₄, drag in an exponential atmosphere, Sun and Moon near Earth, and degree 14 at the Moon, but not with sunlight, low thrust or its full degree. The slosh case has constant mass and turns in one plane only. The ledger's altitude loss was not compared with ORB-M9. The Lambert solver was tested for zero revolutions only. Multiple shooting, Sims–Flanagan and free return are specified but have not been run.
+- **Not covered.** The hysteresis of frame switches where a craft turns back near an edge (ORB-V38 forces its switches, and ORB-V48 crosses each edge once), the averaging of plates over spin and dead band, differential correction for the goals `flyby`, `place` and `meeting`, ledger screening, geostationary craft in the ledger and cross-platform repeatability have no test yet. The lunar field was tested at degree 26, not the shipped 50. ORB-M9 was compared with Coast using J₂ to J₄, drag in an exponential atmosphere, Sun and Moon near Earth, and degree 14 at the Moon, but not with sunlight, low thrust or its full degree. The slosh case has constant mass and turns in one plane only. The ledger's altitude loss was not compared with ORB-M9. The Lambert solver was tested for zero revolutions only. Multiple shooting, Sims–Flanagan and free return are specified but have not been run.
 
 ## 9. Uncertain or speculative
 
@@ -631,3 +644,5 @@ None are open.
 27. NASA PDS Geosciences Node, Magellan gravity model to degree 120, [SHGJ120P.A01](https://pds-geosciences.wustl.edu/mgn/mgn-v-rss-5-gravity-l2-v1/mg_5201/gravity/shgj120p.a01). Opened to degree 32. Reference radius 6,051.0 km.
 28. NASA, [Landsat 8](https://landsat.gsfc.nasa.gov/satellites/landsat-8/). Opened. 705 km, 98.2°.
 29. NASA, [Webb's orbit](https://science.nasa.gov/mission/webb/orbit/). Opened. L2 at 1.5 million km.
+30. JPL NAIF, [SPICE toolkit](https://naif.jpl.nasa.gov/naif/toolkit.html), version N0067. Used for ORB-V45 to V48. Older versions can't read the terms for Mars in [25].
+31. JPL NAIF, [leap seconds file naif0012](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/lsk/naif0012.tls). Opened. Leap seconds to 1 January 2017 and the formula for TDB minus TT.

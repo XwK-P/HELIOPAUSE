@@ -1,0 +1,238 @@
+# The 120 AU probe, measured by conformance/ground on `helio drive`, `helio run` and Cargo.
+
+[[check]]
+id       = "ORB-V1a"
+quantity = "largest distance from the closed form in a day of low Earth orbit"
+expected = 0
+within   = 1
+unit     = "m"
+source   = "closed form, docs/simulation/01, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "ORB-V1b"
+quantity = "largest distance from the closed form in three days on a transfer orbit"
+expected = 0
+within   = 10
+unit     = "m"
+source   = "closed form, docs/simulation/01, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "ORB-V3"
+quantity = "largest error of an apsis time on a transfer orbit"
+expected = 0
+within   = 1
+unit     = "ms"
+source   = "closed form, docs/simulation/01, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "ORB-V11"
+quantity = "largest distance in four days between a flight kept about the Earth and one about the Moon"
+expected = 0
+within   = 0.1
+unit     = "m"
+source   = "docs/simulation/01, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id             = "ORB-V18"
+quantity       = "advance of Mercury's perihelion in a century"
+expected       = 42.980
+within_percent = 0.1
+unit           = "″"
+source         = "closed form, docs/simulation/01, section 8"
+venue          = "component test"
+state          = "target"
+
+[[check]]
+id       = "ORB-V24"
+quantity = "largest distance from the reference flights after a year of cruise"
+expected = 0
+within   = 1
+unit     = "km"
+source   = "oracles/ground/flights.csv, made with DE440 and SPICE"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "ORB-V38"
+quantity = "largest distance in four days between a flight with 8 changes of origin and one without"
+expected = 0
+within   = 0.1
+unit     = "m"
+source   = "docs/simulation/01, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "ORB-V45a"
+quantity = "largest distance of a body from DE440"
+expected = 0
+within   = 1
+unit     = "m"
+source   = "oracles/ground/planets.csv, made with DE440 and SPICE"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "ORB-V45b"
+quantity = "largest error of a body's velocity from DE440"
+expected = 0
+within   = 1
+unit     = "mm/s"
+source   = "oracles/ground/planets.csv, made with DE440 and SPICE"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "ORB-V46"
+quantity = "largest error of a date turned into a time"
+expected = 0
+within   = 1
+unit     = "µs"
+source   = "oracles/ground/dates.csv, made with naif0012"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "ORB-V47"
+quantity = "largest angle of an axis from pck00011"
+expected = 0
+within   = 1e-8
+unit     = "rad"
+source   = "oracles/ground/axes.csv, made with pck00011 and SPICE"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "ORB-V48a"
+quantity = "largest error of an apsis, a node, a closest approach or an impact among the real planets"
+expected = 0
+within   = 1
+unit     = "ms"
+source   = "oracles/ground/events.csv, made with DE440 and SPICE"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "ORB-V48b"
+quantity = "largest error of entering or leaving a sphere of influence among the real planets"
+expected = 0
+within   = 1
+unit     = "s"
+source   = "oracles/ground/events.csv, made with DE440 and SPICE"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "ORB-V48c"
+quantity = "events missed, invented, or told too early or too late among the real planets, and times with a wrong origin"
+expected = 0
+within   = 0
+unit     = ""
+source   = "oracles/ground/events.csv, made with DE440 and SPICE"
+venue    = "component test"
+state    = "target"
+note     = "The document says none. A craft that is still there after it hit the Moon or the Earth, or gone before, counts as one more."
+
+[[check]]
+id       = "ESC-T3"
+quantity = "distance between a flight at the fastest warp and one in Coast, for each of 35 years"
+at_most  = 10
+unit     = "km per year"
+source   = "docs/simulation/missions/escape-probe.md, section 4"
+venue    = "headless mission"
+state    = "target"
+note     = "There is no result if the clock didn't move in as many calls as each warp needs, because a program that ignores the warp would arrive at the same place, too."
+
+[[check]]
+id       = "RUN-02"
+quantity = "different hashes, places or lists of events of one flight at one time"
+expected = 1
+within   = 0
+unit     = ""
+source   = "docs/tech/02, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says one hash. The test looks ahead 0, 1 and 30 days in calls of a day, and flies once in calls of 3 hours and once at a warp of 100,000. It also compares where the craft is and every event, because a hash that leaves something out would hide a difference. The content change mid-flight comes with the Stand, which has content, and gets a row of its own."
+
+[[check]]
+id       = "RUN-09"
+quantity = "largest error of a known event"
+at_most  = 1
+unit     = "µs"
+source   = "docs/tech/02, acceptance checks"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "RUN-09"
+quantity = "known events missed, found twice, out of order, told too early or too late, or invented"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/02, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says known events are found, so none may be missed. An event nobody caused is as wrong as a missing one. Section 6, step 7, logs events in the order of time, none before the clock is there, and all once it has passed them. A craft that is still there after it hit the ground, or gone before, counts as one more."
+
+[[check]]
+id       = "ARC-01"
+quantity = "crates of the core that fail their tests without a screen"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/01, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says the core passes its tests, so none may fail. The core is Foundations, Physics and Campaign in section 3."
+
+[[check]]
+id       = "ARC-01"
+quantity = "graphics and window libraries that the program names"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/01, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The machine of the document has none installed. A program that names one either is linked to it and doesn't start there, or looks for it while it runs, which the core never does."
+
+[[check]]
+id       = "TST-06"
+quantity = "outcomes that end with another exit code than documented"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 4"
+venue    = "headless mission"
+state    = "target"
+note     = "The document says the documented code for each outcome, so none may differ. An outcome that writes anything but JSON to standard output counts as wrong, too, and so does a flight that doesn't write the result of each check, with the right distance to 100 m (section 4)."
+
+[[check]]
+id       = "TST-06"
+quantity = "wrong requests to helio drive that get no error or change something"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 4"
+venue    = "component test"
+state    = "target"
+note     = "The document says that a wrong request gets an error and changes nothing, so none may do otherwise."
+
+[[check]]
+id       = "TST-18"
+quantity = "files that a clean clone doesn't reproduce"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "component test"
+state    = "passing"
+note     = "The document says every file, so none may be missing or differ."

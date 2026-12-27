@@ -251,11 +251,12 @@ Maths, units, time, frames, planet positions refitted from JPL's DE440, the coas
 
 <a id="groundconsole-panel"></a>**Drive one console panel** (`ground/console-panel`)
 
-One panel whose needles and switch act only through commands (X-05, picture half). Its tests reach it through a small example program: commands in, views out, one JSON object per line, as docs/tech/07 plans for helio drive.
+One panel whose needles and switch act only through commands (X-05, picture half). Its tests reach it through a small example program: commands in, views out, one JSON object per line, as docs/tech/07 plans for helio drive. The rows of IFC-07 to 09 and 13 for this panel pass, too.
 
 - builder, interface, size S
 - Starts after: [ground/test-rules](#groundtest-rules), [ground/probe-tests](#groundprobe-tests), [ground/night-engine](#groundnight-engine)
 - Owns: `crates/helio-command`, `crates/helio-view`, `crates/helio-ui-console`
+- Must turn to passing: CON-20 to 22
 
 <a id="groundnight-engine-tests"></a>**Write the night engine's tests** (`ground/night-engine-tests`)
 
@@ -1260,7 +1261,7 @@ Entry plasma, the Moon and planets from afar, eclipses, the lights on Earth's ni
 - builder, picture, size M
 - Starts after: [judge/handover](#judgehandover), [seat/pull-back](#seatpull-back), [orbit/paths](#orbitpaths), [orbit/tests](#orbittests), [orbit/wiring](#orbitwiring), [orbit/earth](#orbitearth)
 - Owns: `crates/helio-render`, `crates/helio-render-sky`, `crates/helio-render-effects`, `crates/helio-render-paths`, `crates/helio-render-planet`, `packs/base/bodies/moon`, `packs/base/bodies/jupiter`, `packs/base/bodies/far`
-- Must turn to passing: REN-12, ART-29
+- Must turn to passing: REN-12, ART-29, ART-37
 
 <a id="orbitsaves"></a>**Bookmark and back up campaigns** (`orbit/saves`)
 
@@ -1454,12 +1455,12 @@ Flares, coronal mass ejections, solar wind, particle storms, geomagnetic activit
 
 <a id="releasehardware"></a>**Finish the vehicle physics** (`release/hardware`)
 
-Pogo, flat spin, solid motor grains and loading on the pad. Also the plain surface that a crewed vehicle rests on where a world is not yet landable (campaign ask S8).
+Pogo, flat spin, solid motor grains and loading on the pad. Also the plain surface that a crewed vehicle rests on where a world is not yet landable (campaign ask S8). Landing legs come with the landings of release 2, so a crewed vehicle that touches the Moon in release 1 will hardly ever lift off again.
 
 - builder, physics, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [release/inputs](#releaseinputs), [orbit/bending](#orbitbending), [orbit/guidance](#orbitguidance), [orbit/heat-and-power](#orbitheat-and-power), [orbit/engines](#orbitengines), [release/physics-tests](#releasephysics-tests)
 - Owns: `crates/sim-structure`, `crates/sim-control`, `crates/sim-thermal`, `crates/sim-industry`, `crates/sim-propulsion`, `crates/sim-surface`
-- Builds models: STR-M10, GNC-M2, GNC-M13, IND-M5
+- Builds models: STR-M10, GNC-M2, GNC-M13, IND-M5, SRF-M15
 - Makes bigger: STR-M4, STR-M5, STR-M7, STR-M8, GNC-M3, GNC-M4, GNC-M8, GNC-M14 to M17, THP-M1 to M6, THP-M11 to M13, THP-M15, PRP-M4, PRP-M5, PRP-M14, SRF-M3
 
 <a id="releasehazards"></a>**Finish crew and failure physics** (`release/hazards`)
@@ -1509,7 +1510,7 @@ Close detail for both, every other listed body from afar, and a crewed vehicle s
 - builder, picture, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [orbit/speed](#orbitspeed), [release/inputs](#releaseinputs), [release/tests](#releasetests)
 - Owns: `packs/base/bodies/moon`, `packs/base/bodies/jupiter`, `packs/base/bodies/far`, `crates/helio-render-planet`, `crates/helio-tiles`, `crates/helio-terrain`
-- Must turn to passing: REN-25, ART-20, ART-35, ART-25
+- Must turn to passing: REN-25, ART-20, ART-35, ART-25, ART-38
 - Delivers: Close detail for Earth, the Moon and Jupiter, others from afar
 
 <a id="releasesites"></a>**Build three launch sites** (`release/sites`)
@@ -1569,7 +1570,7 @@ Many flights at once, stores, queues, alerts by exception, Run Ahead through dec
 - builder, interface, size L
 - Starts after: [release/agency](#releaseagency), [orbit/first-hours](#orbitfirst-hours), [release/tests](#releasetests)
 - Owns: `crates/helio-ui-manifest`, `crates/helio-ui`
-- Must turn to passing: IFC-22
+- Must turn to passing: IFC-22, IFC-26
 - Delivers: The Manifest, Run Ahead, through decades to the crossing
 
 <a id="releaserecord"></a>**Build the whole Record** (`release/record`)
@@ -1651,7 +1652,7 @@ The reference probe, its Jupiter window, its standing orders and the reading of 
 - builder, integration, size L
 - Starts after: [release/wiring](#releasewiring), [release/families](#releasefamilies), [release/procedures](#releaseprocedures), [orbit/planner](#orbitplanner), [orbit/long-shot-proof](#orbitlong-shot-proof)
 - Owns: `packs/base/reference/long-shot`, `packs/base/procedures/long-shot`, `packs/base/procedures/lunar-flyby`, `crates/helio-ui-map`, `crates/helio-ui-console`
-- Must turn to passing: IFC-04
+- Must turn to passing: IFC-04, IFC-25
 - Delivers: Procedure: the Long Shot and its standing orders, Procedure: uncrewed lunar flyby, Trajectory planning, interplanetary included
 
 <a id="releaselibrary"></a>**Ship vehicles, Scenarios and Free Flight** (`release/library`)
@@ -1670,6 +1671,7 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 - builder, interface, size S
 - Starts after: [release/long-shot](#releaselong-shot), [release/crew](#releasecrew), [release/sites](#releasesites), [release/tests](#releasetests)
 - Owns: `crates/helio-ui-map`, `crates/helio-ui-console`
+- Must turn to passing: IFC-23, IFC-24
 - Delivers: Trajectory planning, interplanetary included, Crew
 
 <a id="releasecampaign"></a>**Build the whole Era I campaign** (`release/campaign`)

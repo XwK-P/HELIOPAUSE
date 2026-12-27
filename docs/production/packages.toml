@@ -36,7 +36,7 @@ later_models = [
   "SRF-M6", "SRF-M7", "SRF-M8", "SRF-M10", "SRF-M11", "SRF-M12", "SRF-M13", "SRF-M14", "STR-M15",
   "STR-M16", "SWX-M12", "THP-M8", "THP-M10", "THP-M14", "THP-M16", "THP-M17", "WLD-M8",
 ]
-pending_models = []
+pending_models = ["SRF-M15"]
 
 [sizes]
 S = 0.5
@@ -627,9 +627,10 @@ title = "Drive one console panel"
 lane = "interface"
 who = "builder"
 size = "S"
-what = "One panel whose needles and switch act only through commands (X-05, picture half). Its tests reach it through a small example program: commands in, views out, one JSON object per line, as docs/tech/07 plans for helio drive."
+what = "One panel whose needles and switch act only through commands (X-05, picture half). Its tests reach it through a small example program: commands in, views out, one JSON object per line, as docs/tech/07 plans for helio drive. The rows of IFC-07 to 09 and 13 for this panel pass, too."
 needs = ["ground/test-rules", "ground/probe-tests", "ground/night-engine"]
 owns = ["crates/helio-command", "crates/helio-view", "crates/helio-ui-console"]
+checks = ["CON-20", "CON-21", "CON-22"]
 
 [[package]]
 id = "ground/planted-errors"
@@ -2141,7 +2142,7 @@ owns = [
   "crates/helio-render-planet",
   "packs/base/bodies/moon", "packs/base/bodies/jupiter", "packs/base/bodies/far",
 ]
-checks = ["REN-12", "ART-29"]
+checks = ["REN-12", "ART-29", "ART-37"]
 
 [[package]]
 id = "orbit/earth"
@@ -2458,7 +2459,7 @@ title = "Finish the vehicle physics"
 lane = "physics"
 who = "builder"
 size = "L"
-what = "Pogo, flat spin, solid motor grains and loading on the pad. Also the plain surface that a crewed vehicle rests on where a world is not yet landable (campaign ask S8)."
+what = "Pogo, flat spin, solid motor grains and loading on the pad. Also the plain surface that a crewed vehicle rests on where a world is not yet landable (campaign ask S8). Landing legs come with the landings of release 2, so a crewed vehicle that touches the Moon in release 1 will hardly ever lift off again."
 needs = [
   "release/interfaces", "release/inputs", "orbit/bending", "orbit/guidance", "orbit/heat-and-power",
   "orbit/engines", "release/physics-tests",
@@ -2467,7 +2468,7 @@ owns = [
   "crates/sim-structure", "crates/sim-control", "crates/sim-thermal", "crates/sim-industry",
   "crates/sim-propulsion", "crates/sim-surface",
 ]
-models = ["STR-M10", "GNC-M2", "GNC-M13", "IND-M5"]
+models = ["STR-M10", "GNC-M2", "GNC-M13", "IND-M5", "SRF-M15"]
 extends = [
   "STR-M4", "STR-M5", "STR-M7", "STR-M8", "GNC-M3", "GNC-M4", "GNC-M8", "GNC-M14", "GNC-M15", "GNC-M16",
   "GNC-M17", "THP-M1", "THP-M2", "THP-M3", "THP-M4", "THP-M5", "THP-M6", "THP-M11", "THP-M12", "THP-M13",
@@ -2536,7 +2537,7 @@ size = "L"
 what = "Many flights at once, stores, queues, alerts by exception, Run Ahead through decades, and both dates of a race on one row, such as the antenna's and the Long Shot's."
 needs = ["release/agency", "orbit/first-hours", "release/tests"]
 owns = ["crates/helio-ui-manifest", "crates/helio-ui"]
-checks = ["IFC-22"]
+checks = ["IFC-22", "IFC-26"]
 covers = ["place-manifest", "run-ahead"]
 
 [[package]]
@@ -2616,7 +2617,7 @@ owns = [
   "packs/base/bodies/moon", "packs/base/bodies/jupiter", "packs/base/bodies/far",
   "crates/helio-render-planet", "crates/helio-tiles", "crates/helio-terrain",
 ]
-checks = ["REN-25", "ART-20", "ART-35", "ART-25"]
+checks = ["REN-25", "ART-20", "ART-35", "ART-25", "ART-38"]
 covers = ["bodies"]
 
 [[package]]
@@ -2695,7 +2696,7 @@ owns = [
   "packs/base/reference/long-shot", "packs/base/procedures/long-shot", "packs/base/procedures/lunar-flyby",
   "crates/helio-ui-map", "crates/helio-ui-console",
 ]
-checks = ["IFC-04"]
+checks = ["IFC-04", "IFC-25"]
 covers = ["long-shot", "proc-flyby", "planner"]
 
 [[package]]
@@ -2718,6 +2719,7 @@ size = "S"
 what = "Two rows in the planner and on every Commit Gate: the best return still open for a crew, and that a world is not landable in this release."
 needs = ["release/long-shot", "release/crew", "release/sites", "release/tests"]
 owns = ["crates/helio-ui-map", "crates/helio-ui-console"]
+checks = ["IFC-23", "IFC-24"]
 covers = ["planner", "crew"]
 
 [[package]]

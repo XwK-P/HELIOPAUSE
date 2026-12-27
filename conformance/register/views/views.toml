@@ -1,0 +1,42 @@
+# Whether the pictures that checks are made of can be trusted, measured by conformance/views on its list of fixed views.
+
+[[check]]
+id       = "TST-08"
+quantity = "pixels that differ between two drawings of the view list, worst view"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 5"
+venue    = "software graphics"
+state    = "target"
+note     = "The document asks for identical pixels, so none may differ. The two drawings are two programs that run at the same time and share nothing."
+
+[[check]]
+id       = "TST-09"
+quantity = "worst window, the unchanged scene drawn again"
+at_most  = 0.01
+unit     = "FLIP"
+source   = "docs/tech/07, section 5"
+venue    = "software graphics"
+state    = "target"
+note     = "The image limit is 0.01 (docs/tech/07, section 5)."
+
+[[check]]
+id       = "TST-09"
+quantity = "worst window of the least visible hole of 4 × 4 lit pixels"
+at_least = 0.01
+unit     = "FLIP"
+source   = "docs/tech/07, section 5"
+venue    = "software graphics"
+state    = "target"
+note     = "The image limit is 0.01 (docs/tech/07, section 5). Until there is a craft, the holes are cut one by one into the view of the night engine and the steel around it. Every square of a grid of 4 pixels gets one if all of it is at middle gray or brighter: 18% of the screen's light."
+
+[[check]]
+id       = "TST-09"
+quantity = "error of the measure next to its authors' program"
+at_most  = 0.0001
+unit     = "FLIP"
+source   = "docs/tech/07, section 5"
+venue    = "component test"
+state    = "target"
+note     = "A hundredth of the image limit, so that our own form of the measure can't move a verdict. The program is flip-evaluator 1.7 (https://pypi.org/project/flip-evaluator/). Two made-up pictures; the largest of the average, the worst window and the worst pixel."

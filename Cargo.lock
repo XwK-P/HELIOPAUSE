@@ -1694,6 +1694,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "conformance-ground"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "serde_json",
+ "sha2",
+ "toml",
+]
+
+[[package]]
 name = "conformance-register"
 version = "0.1.0"
 dependencies = [
@@ -1708,6 +1718,23 @@ version = "0.1.0"
 dependencies = [
  "conformance-register",
  "serde_json",
+]
+
+[[package]]
+name = "conformance-views"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "glam",
+ "helio-core",
+ "helio-math",
+ "helio-render",
+ "helio-shape",
+ "png",
+ "pollster",
+ "serde",
+ "toml",
+ "wgpu",
 ]
 
 [[package]]
