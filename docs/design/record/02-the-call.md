@@ -18,24 +18,26 @@ There is no fourth. Whether something will fail isn't a Call of its own: "it sto
 |---|---|---|---|---|---|
 | 1 | `runs-at` | value, Pa | Runs at | The average of `chamber_pc` over the steady part of the run (2.3) | the Stand |
 | 2 | `stops-after` | time, s | Stops after | From the start command to the last moment at which `chamber_pc` read at least half of its planned steady value | the Stand |
+| 3 | `next-gate-after` | time, s | Next gate after | From this gate to the passing of the next, or to the end of the Procedure if there is none | the Seat |
 
 Later stages add the peak height, the burnout, the landing point, an arrival and the year of a crossing. Each names its measure in one sentence like these, taken from a reading and never from the truth.
 
 ## 2.2 Where and when it is made
 
-**One Call for each Commit Gate that offers one.** The Procedure names the quantity, because only it knows what its gate is about. A gate that names none has no Call. The supplied Procedure for a firing has one Commit Gate, the one that fires, and so one Call.
+**Every Commit Gate has one Call** (GDD 5.4). The Procedure names the quantity, because only it knows what its gate is about. A gate that names none has `next-gate-after`, which every gate can answer.
 
-**At the Stand:**
+**At the Stand** a firing has two Commits and one Call. The Commit that starts the count shows it, and the gate at the end of the count locks it.
 
-- **It is there from the plan on.** As soon as a plan stands on the Bench, its Call stands on the strip of chamber pressure, at the plan. It is drawn beside both Commits of a firing (BEN 5.4), and can be moved until the gate passes.
-- **It offers two quantities,** "Runs at" and "Stops after". The first is the one shown, unless a line of the Margin Sheet is past its limit. Then the second is, because then the question is when it ends (CAM 2.5, minutes 7 to 15). The player can switch between them, and only the one that is showing at the gate is kept.
+- **It is there from the plan on.** As soon as a plan stands on the Bench, its Call stands on the strip of chamber pressure, at the plan. It can be moved until the last gate passes.
+- **It offers two quantities,** "Runs at" and "Stops after". The player can switch between them, and only the one that is showing at the gate is kept.
+- **"Runs at" is shown first, unless the run may end early.** That is so when the predicted trace ends before the planned stop, or when one of these lines of the Margin Sheet is past its limit, because each can end a run: `left`, `turbine-gas`, `chamber-pressure`, `pump-speed`, `throat-wall`, `burnout`, `tone`, `separation`, `wall-strength`, `skin`, `outside-pressure`. Then the question is when it ends, and "Stops after" is shown first (CAM 2.5, minutes 7 to 15). A plan past `chug` or `oxygen-suction` runs to its end, only worse, so it keeps "Runs at".
 - **The default is the plan's own answer:** the measure of 2.1, taken from the predicted trace as drawn, which is the run at the mean (BEN 2.2). For the supplied plan that is 16.0 bar, and 30 s and the tail of the shutdown. For the plan of 70 s it is 59 s, since that is when the Line ends. The Call never makes the player warn the plan of something it knows.
 - **When the plan changes, a Call that wasn't moved goes with it.** One that was moved stays where the player put it and is marked "plan now says 16.4 bar".
-- **At the go it is locked.** A Call can't be made or moved once its gate has passed.
+- **At the go it is locked.** A Call can't be made or moved once its gate has passed. A no-go keeps none.
 
 **In flight** each Commit Gate carries its Call on the gate's panel (interface direction, 5), at the plan, and moving it is never needed to go. A gate that commits itself, and every gate of a delegated flight, keeps the default.
 
-**Some Calls wait for years.** The crossing year of an escape probe is called at its Commit and again at the termination shock, and both are kept (CAM 2.9, 2.12). An open Call stands on the page of its flight and nowhere else asks for attention.
+**Some Calls wait for years.** The crossing year of an escape probe is called at its Commit and again at the termination shock, and both are kept (CAM 2.9). An open Call stands on the page of its flight and nowhere else asks for attention.
 
 ## 2.3 How the outcome is measured
 
@@ -61,8 +63,8 @@ The game has no words for a good Call or a bad one. It says "Called 16.0 bar. Ra
 It is kept, and that is all.
 
 - **No rule reads a Call.** Not certification, not an Envelope, not a band, not a Study, not a capstone, not the clock and not the choice between keeping and going back.
-- **No page counts, averages, sorts or ranks Calls,** and none says how many lay inside the band. They can't be exported as a table by the game either, though a program that reads the save can do as it likes.
-- **It changes no hash but its own.** Two campaigns that differ only in a moved Call have the same blocks, tests, events, belief and certifications.
+- **No page counts, averages, sorts or ranks Calls,** and none says how many lay inside the band. The game can't export them as a table either, though a program that reads the save can do as it likes.
+- **Two campaigns that differ only in a moved Call** differ in the rows of their Calls and in the event of the gate's command, and in nothing else: they have the same blocks, tests, belief, Heritage and certifications.
 - **It travels with a shared recording** if the player includes it, which the export asks. The default is not to.
 
 **One use is welcome:** the page of a test can be opened years later, and there stands what the player thought that evening.
@@ -74,14 +76,13 @@ An open Call stands in the World. When its outcome is known, it is written once 
 | Field | Holds |
 |---|---|
 | `gate` | The event of the gate it belongs to |
-| `quantity` | From 2.1 |
+| `quantity` | The number of 2.1 |
 | `value` | One number, or two for a place: the coordinates on the ground |
-| `plan` | The default at that moment, in the same form |
-| `band` | The two edges of the plan's band for this quantity at the gate |
 | `moved` | Whether the player moved it |
+| `plan`, `band` | The default at that moment, in the same form, and the two edges of the plan's band for this quantity. Both are taken from the prediction that the Commit names |
 | `outcome`, `measured`, `when` | From 2.3 |
 
-The value goes with the Commit: the command that passes the gate carries the quantity and the value, so a campaign that is played again from its commands has the same Calls (technical design 01).
+The command that passes the gate carries `quantity`, `value` and `moved`, so a campaign that is played again from its commands has the same Calls. It doesn't carry the plan's value and band, because the Commit already names the prediction by its hash (technical design 01).
 
 ## 2.7 Making it without a mouse
 
