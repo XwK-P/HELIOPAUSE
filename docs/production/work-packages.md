@@ -1455,12 +1455,12 @@ Flares, coronal mass ejections, solar wind, particle storms, geomagnetic activit
 
 <a id="releasehardware"></a>**Finish the vehicle physics** (`release/hardware`)
 
-Pogo, flat spin, solid motor grains and loading on the pad. Also the plain surface that a crewed vehicle rests on where a world is not yet landable (campaign ask S8).
+Pogo, flat spin, solid motor grains and loading on the pad. Also the plain surface that a crewed vehicle rests on where a world is not yet landable (campaign ask S8). Landing legs come with the landings of release 2, so a crewed vehicle that touches the Moon in release 1 will hardly ever lift off again.
 
 - builder, physics, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [release/inputs](#releaseinputs), [orbit/bending](#orbitbending), [orbit/guidance](#orbitguidance), [orbit/heat-and-power](#orbitheat-and-power), [orbit/engines](#orbitengines), [release/physics-tests](#releasephysics-tests)
 - Owns: `crates/sim-structure`, `crates/sim-control`, `crates/sim-thermal`, `crates/sim-industry`, `crates/sim-propulsion`, `crates/sim-surface`
-- Builds models: STR-M10, GNC-M2, GNC-M13, IND-M5
+- Builds models: STR-M10, GNC-M2, GNC-M13, IND-M5, SRF-M15
 - Makes bigger: STR-M4, STR-M5, STR-M7, STR-M8, GNC-M3, GNC-M4, GNC-M8, GNC-M14 to M17, THP-M1 to M6, THP-M11 to M13, THP-M15, PRP-M4, PRP-M5, PRP-M14, SRF-M3
 
 <a id="releasehazards"></a>**Finish crew and failure physics** (`release/hazards`)

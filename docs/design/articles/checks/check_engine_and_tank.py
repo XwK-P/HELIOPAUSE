@@ -3,7 +3,7 @@ costs, the designs that don't close, what a test teaches, and the hours of work.
 
 This is evidence for the design, not game code. Combustion, contour, heat flux, chug and separation are the functions
 of docs/simulation/checks/check_02_propulsion.py, read from that file, so the two can't disagree. The prices marked
-[S] were agreed with the simulation team on 26 December 2026; they stand in simulation document 02, PRP-M2 to PRP-M11.
+[S] are those of simulation document 02, PRP-M2 to PRP-M11.
 
 Run: python check_engine_and_tank.py     needs numpy and scipy. About 40 seconds.
 """
@@ -22,8 +22,8 @@ g0, PA, pi, RU = P.g0, P.PA, np.pi, 8314.46
 
 TAB = P.Table('LOX/ethanol 75%')
 FUEL, OXID = P.Table.PAIRS[TAB.name][:2]; BEST = 1.52               # its best mixture ratio, from the table of PRP-M1
-OX = dict(rho=1141., pv=101.3e3, S=(28000., 35000.), eta=.72)
-AL = dict(rho=856., pv=5.6e3, S=(11000., 25000.), eta=.70, cp=3200., mu=9e-4, k=.25)
+OX = dict(rho=1141., pv=101.3e3, S=(28000., 35000.))
+AL = dict(rho=856., pv=5.6e3, S=(11000., 25000.), cp=3200., mu=9e-4, k=.25)
 BOIL = np.log([float(r.split(',')[1]) for r in open(os.path.join(HERE, '..', '..', '..', '..', 'oracles', 'stand', 'liquids', 'ethanol75.csv')).read().split('viscosity_Pa_s\n')[1].split('\n\n')[0].split()]), 1/np.linspace(260, 480, 23)
 
 
@@ -37,7 +37,9 @@ def boiling(p):
 WALL = {'nickel': (60., 8900., 1100., [300, 500, 600, 700, 800, 900, 1000, 1300], [148, 148, 131, 112, 92, 62, 40, 0]),
         'copper-chromium': (330., 8900., 800., [300, 500, 600, 700, 800, 1000], [250, 200, 170, 130, 80, 0]),
         'steel-304l': (25., 7900., 1100., [300, 500, 600, 700, 800, 900, 1000, 1200, 1400], [205, 162, 148, 138, 129, 116, 103, 62, 0])}
-BUILD = {'sturdy': (1.6, 1.8, 1.20, .8), 'conventional': (1.0, 1.5, 1.15, 1.0), 'light': (.53, 1.35, 1.10, 1.4)}  # [S]
+BUILD = {'sturdy': (1.6, 1.8, 1.20, .8), 'conventional': (1.0, 1.5, 1.15, 1.0), 'light': (.53, 1.35, 1.10, 1.4)}  # [S]: k_tech, bursts at, shaft bursts at; ours: work
+LATER = dict(kl=.20, eta=(.75, .73), least=8., inlet=3e5, s=1)      # PRP-M4 on conventional and light engines: lines and valve, pump efficiencies, lowest area ratio in the fit, inlet and inducers of the reference pump
+EARLY = dict(kl=.03, eta=(.72, .70), least=3.6, inlet=2e5, s=0)     # the same on a sturdy one
 DAMP = {'none': (1., 0., 0., 0.), 'baffles': (2., -.005, .03, 0.), 'cavities': (1.5, 0., .01, .02), 'baffles-and-cavities': (3., -.005, .04, .02)}  # [S]
 
 FIRST = dict(wall_material='nickel', damping='none', inducers=False, build='sturdy', chamber_pressure=16., throat_diameter=.240,
@@ -63,7 +65,7 @@ def engine(heat=1., **kw):
     """One design. `heat` multiplies the gas side's heat transfer, for the bands of the first day."""
     d = {**FIRST, **kw}; o = types.SimpleNamespace(d=d, why=[])
     pc, eps, mr, Dt, phi, CR, Ls = (d[k] for k in ('chamber_pressure', 'area_ratio', 'mixture_ratio', 'throat_diameter', 'injector_drop', 'contraction_ratio', 'characteristic_length'))
-    kd, dcs, dm, dfilm = DAMP[d['damping']]; film = d['film_cooling']+dfilm; ktech, burst, over, kwork = BUILD[d['build']]
+    kd, dcs, dm, dfilm = DAMP[d['damping']]; film = d['film_cooling']+dfilm; ktech, burst, over, kwork = BUILD[d['build']]; b = EARLY if d['build'] == 'sturdy' else LATER
     o.eta = min(.975+np.clip(.01*np.log2(5e-3/d['orifice_diameter']), -.01, .01)+.01*(1-np.exp(3*(1-Ls/1.0)))+dcs, .995)     # PRP-M10, PRP-M2
     Fv = 1e5
     for _ in range(40):                                         # the solver takes thrust, the player sets the throat
@@ -71,7 +73,7 @@ def engine(heat=1., **kw):
     Fv *= P.eta_div(eps, d['bell_length'])/P.eta_div(eps)
     o.At, o.De, o.mc = pi/4*Dt*Dt, Dt*np.sqrt(eps), ch['mdot']; o.fu = o.mc/(1+mr); o.ox = o.mc-o.fu
     ch['r'] = P.rocket(FUEL, OXID, np.array([ch['mrs'][0]]), pc, eps, True); gas = ch['r']['c']
-    Tc, M, cpf = gas['T'][0], gas['M'][0]*1000, gas['cpf'][0]; gf = cpf/(cpf-RU/M); Rg = RU/M; o.RT = .95*Rg*Tc; ac = np.sqrt(gas['gs'][0]*Rg*Tc)
+    Tc, M, cpf = gas['T'][0], gas['M'][0]*1000, gas['cpf'][0]; gf = cpf/(cpf-RU/M); one = P.rocket(FUEL, OXID, np.array([mr]), pc, eps, True)['c']; RT = RU/(one['M'][0]*1000)*one['T'][0]; o.RT = .95*RT; ac = np.sqrt(one['gs'][0]*RT)     # the wall takes the core stream, all later models one stream (PRP-M2)
     # chamber and contour
     o.Dc = Dt*np.sqrt(CR); x, ds, rm = shell(Dt, eps, CR, Ls, d['bell_length']); o.length = x[-1]-x[0]; o.lch = -x[0]; o.lnoz = x[-1]
     Rt, Rc = Dt/2, o.Dc/2; Lc = -x[1]; cone = pi*Lc/3*(Rc*Rc+Rc*Rt+Rt*Rt); o.Vc = Ls*o.At; o.Lmin = cone/o.At
@@ -82,11 +84,15 @@ def engine(heat=1., **kw):
     h = o.fu/(AL['rho']*v*pi*(Dt+2*tw)); o.gap = h; Re = 2*AL['rho']*v*h/AL['mu']; o.leff = ((Dt/(2*rm))**2*ds).sum(); fr = .11*(100/Re+5e-6/(2*h))**.25; o.pj = .5*AL['rho']*v*v*(3+fr*o.leff/(2*h))
     if h < .5e-3: o.why.append('passage-too-narrow')
     # pumps, turbine: PRP-M5, PRP-M8, [S]
-    o.pd = pc*1e5*(1+phi+.03+.21/CR**2), pc*1e5*(1+phi+.03+.21/CR**2)+o.pj; pin = d['pump_inlet_pressure']
-    def power(pd, p_in): return sum(m*(p-p_in)/(q['rho']*q['eta']) for m, p, q in ((o.ox, pd[0], OX), (o.fu, pd[1], AL)))
+    p1 = pc*1e5*(1+phi+b['kl']+.21/CR**2); o.pd = p1, p1+o.pj; pin = d['pump_inlet_pressure']
+    if pin > .5*pc*1e5: o.why.append('inlet-too-high')
+    def power(pd, p_in): return sum(m*(p-p_in)/(q['rho']*eta) for m, p, q, eta in zip((o.ox, o.fu), pd, (OX, AL), b['eta']))
     s = 1 if d['inducers'] else 0
-    def speed(p, s=s): return min((max(p-q['pv'], 0)/q['rho']/1.3)**.75*q['S'][s]/2733/np.sqrt(m/q['rho']) for q, m in ((OX, o.ox), (AL, o.fu)))
-    o.power = power(o.pd, pin+1e5); o.omega = speed(pin); o.rpm = o.omega*30/pi
+    def limits(pd, p, s):
+        """The speeds in rad/s that suction, the shape of the wheel and the fastest pump known allow, oxygen then alcohol (PRP-M8)."""
+        return [((max(p-q['pv'], 0)/q['rho']/1.3)**.75*q['S'][s]/2733/np.sqrt(m/q['rho']), (max(p_-p-1e5, 0)/q['rho'])**.75/np.sqrt(m/q['rho']), 1e5*pi/30) for q, m, p_ in ((OX, o.ox, pd[0]), (AL, o.fu, pd[1]))]
+    speed = lambda *a: min(min(x) for x in limits(*a))
+    o.power = power(o.pd, pin+1e5); o.omega = speed(o.pd, pin, s); o.rpm = o.omega*30/pi; lim = limits(o.pd, pin, s); o.wheel = min(x[1] for x in lim) < min(x[0] for x in lim)
     o.need = [q['pv']+q['rho']*(o.omega*np.sqrt(m/q['rho'])/(q['S'][s]/2733))**(4/3) for q, m in ((OX, o.ox), (AL, o.fu))]
     w = P.tw(.37, 1690., 666., 1.30, 18.); o.turbine = o.power/w; To = 666.-w/1690.; Rt_ = 1690*.3/1.3
     o.peroxide = o.turbine*d['peroxide_time']
@@ -98,7 +104,7 @@ def engine(heat=1., **kw):
     h850 = heat*P.heat(ch, CR, Ls, 850., eps)[0]/(Taw0-850.); hot = lambda T_: h850*((T_/Tc*psi+1)/(850./Tc*psi+1))**-.68
     Dh = 2*h; Re = AL['rho']*v*Dh/AL['mu']; hc = .023*AL['k']/Dh*Re**.8*(AL['mu']*AL['cp']/AL['k'])**.4
 
-    def throat(t):
+    def throat(t, Tb=Tb):
         """Hot side K, flux W/m2, cold side K and whether the alcohol boils there, for a wall of t."""
         T_ = 850.
         for _ in range(12):
@@ -111,11 +117,11 @@ def engine(heat=1., **kw):
     if o.Tout > Tb: o.why.append('coolant-boils-away')
     o.burnout = 15e6*np.sqrt(v/20); yields = lambda T_: max(np.interp(T_, TY, FY), 1e-9)*1e6; o.Tmean = .5*(o.T+cold)
     o.load = o.pd[1]-.57*pc*1e5; o.tmin = max(1e-3, 1.4*o.load*Dt/2/yields(o.Tmean)); o.holds = 2*tw*yields(o.Tmean)/Dt     # the coolant's pressure on the throat, and what this wall holds
-    p0 = pc*1e5*1.12, pc*1e5*1.46                               # the reference engine has the default discharge pressures of PRP-M5
-    o.tdef = 1e-3                                               # its wall is the thinnest that holds, with the hot side counted no hotter than the metal's limit, and at most 3 mm (PRP-M4)
-    for _ in range(40): x_ = throat(o.tdef); o.tdef = min(max(1e-3, 1.4*(p0[1]-.57*pc*1e5)*Dt/2/yields(.5*(min(x_[0], o.Tlim)+x_[2]))), 3e-3)
+    CR0 = float(np.interp(np.log(o.Fv), np.log([5e4, 1e5, 5e6, 7e6]), [4., 2., 2., 1.3])); h0 = .21/CR0**2     # the default engine of PRP-M4: its contraction ratio, discharge pressures and wall
+    p0 = (pc*1e5*1.12, pc*1e5*1.46) if b is EARLY else (pc*1e5*(1.40+h0), pc*1e5*(1.60+h0)); o.tdef = 1e-3
+    for _ in range(40 if b is EARLY else 0): x_ = throat(o.tdef, boiling(p0[1])); o.tdef = .4*o.tdef+.6*max(1e-3, 1.4*(p0[1]-.57*pc*1e5)*Dt/2/yields(.5*(min(x_[0], o.Tlim)+min(x_[2], o.Tlim))))
     # chug, PRP-M9; tone, PRP-M10
-    th = Ls*ch['cs']/(Rg*Tc*.95); lag = lambda m: .6e-3*(pc*m/70)**-.5; lo, hi = .02, 2.
+    th = Ls*ch['cs']/o.RT; lag = lambda m: .6e-3*(pc*m/70)**-.5; lo, hi = .02, 2.
     for _ in range(40): md = .5*(lo+hi); lo, hi = (lo, md) if phi*md > P.chug_need(th/lag(md))[0] else (md, hi)
     o.chug = hi; o.fchug = P.chug_need(th/lag(hi))[1]/lag(hi)
     o.f1 = .586*ac/o.Dc; o.S = .1*.8*np.sqrt(2*phi*pc*1e5/AL['rho'])/d['orifice_diameter']/o.f1/kd
@@ -123,15 +129,14 @@ def engine(heat=1., **kw):
     if o.holes < 12: o.why.append('too-few-holes')
     # separation at sea level, PRP-M3
     st = TAB(mr, pc, eps); o.sep = st['pepc'][0]*pc*1e5*1.8/PA/P.sep_ratio(st['Me'][0])
-    # mass: PRP-M4 with the turbopump and the drawn walls in place of the usual ones [S]
-    fit = 1168*(o.Fv/1e6)**.998*(eps/30)**.311*(pc/100)**-.337*ktech
-    mtp = lambda P_, om: 1.7*(P_/om)**.6
-    pr, sr = (2e5, 0) if d['build'] == 'sturdy' else (3e5, 1)       # the reference pump
+    # mass: PRP-M4, the fit times what the drawing changes
+    o.fit = 1168*(o.Fv/1e6)**.998*(max(eps, b['least'])/30)**.311*(min(pc, 120.)/100)**-.337*ktech
     def walls(CR_, Ls_, bell_, tw_, pj):
-        _, ds_, rm_ = shell(Dt, eps, CR_, Ls_, bell_); outer = np.maximum(1.4*pj*rm_/515e6, 1e-3)
+        x_, ds_, rm_ = shell(Dt, eps, CR_, Ls_, bell_); outer = np.maximum(1.4*pj*rm_/515e6, 1e-3); outer[(.5*(x_[1:]+x_[:-1]) > 0) & (rm_ > Dt)] = 1e-3     # thin behind an area ratio of 4
         return (2*pi*rm_*ds_*(tw_*rw+outer*7900.)).sum()
-    o.mtp = ktech*mtp(o.power, o.omega) if o.omega > 0 else np.inf
-    o.mass = fit*(1+dm)+o.mtp-ktech*mtp(power(p0, pr+1e5), speed(pr, sr))+max(walls(CR, Ls, d['bell_length'], tw, o.pd[1])-walls(3.0, 1.0, .80, o.tdef, p0[1]), -.25*fit)+27.34*(o.peroxide-FIRST['peroxide_time']*o.turbine)/1318.
+    o.W, o.W0 = walls(CR, Ls, d['bell_length'], tw, o.pd[1]), walls(CR0, 1.0, .80, o.tdef, p0[1]); o.outer = max(1e-3, 1.4*o.pd[1]*Dt/2/515e6)
+    pr = min(b['inlet'], .5*pc*1e5); o.pumps = (o.power/o.omega/(power(p0, pr+1e5)/speed(p0, pr, b['s'])))**.6 if o.omega > 0 else np.inf
+    o.mass = o.fit*max(1+.35*(o.W/o.W0-1)+.20*(o.pumps-1), .45)*(1+dm)+27.34*(o.peroxide-FIRST['peroxide_time']*o.turbine)/1318.
     # work, hours
     kwall = {'nickel': 1.0, 'copper-chromium': 1.4, 'steel-304l': .7}[d['wall_material']]; kdamp = {'none': 1., 'baffles': 1.25, 'cavities': 1.1, 'baffles-and-cavities': 1.35}[d['damping']]
     o.work = dict(chamber=(400+1000*o.Ach+2*o.holes)*kdamp*kwork, nozzle=(150+800*o.Anoz)*kwork, cooling=(250+900*(o.Ach+o.Anoz))*kwall*kwork,
@@ -187,7 +192,7 @@ def stand(e, ta, tb, reg=(2.4e5, 2.2e5), load=(1560., 1200.)):
         ys = np.linspace(0, b, 200); cap = pi*R*R*ys*ys*(3*b-ys)/(3*b*b); L = t.d['barrel_length']      # volume under a depth ys in a dome
         level = lambda m_: np.interp(m_/q['rho'], np.concatenate([cap, t.V-cap[::-1]]), np.concatenate([ys, 2*b+L-ys[::-1]]))
         inlet = lambda m_: p+q['rho']*g0*(level(m_)+t.d['line_length'])-5*md*md/(2*q['rho']*Al*Al); Y = lambda pin: (pin-q['pv'])/(need-q['pv'])
-        return dict(left=left, inlet=(inlet(ml), inlet(left)), margin=(Y(inlet(ml)), Y(inlet(left))), at=lambda s: Y(inlet(max(ml-md*s, left))), dry=(ml-left)/md, full=(t.capacity-left)/md, reg_least=need-inlet(left)+p)
+        return dict(line=5*md*md/(2*q['rho']*Al*Al)/(need-q['pv']), left=left, inlet=(inlet(ml), inlet(left)), margin=(Y(inlet(ml)), Y(inlet(left))), at=lambda s: Y(inlet(max(ml-md*s, left))), dry=(ml-left)/md, full=(t.capacity-left)/md, reg_least=need-inlet(left)+p)
     return one(ta, OX, e.ox, reg[0], load[0], e.need[0]), one(tb, AL, e.fu, reg[1], load[1], e.need[1])
 
 
@@ -202,8 +207,8 @@ def spike(e, late):
 
 
 def top_speed(e, m=1.09):
-    """Shaft speed over rated when a start overshoots to m times rated pressure (PRP-M7, inlets 1 bar above the lowest)."""
-    pin = (e.d['pump_inlet_pressure']+1e5)/(e.d['chamber_pressure']*1e5); return np.sqrt(((.6+pin+.4)*m*m+m-pin)/2.)
+    """Shaft speed over rated when a start overshoots to m times rated pressure (PRP-M7, at rated inlets)."""
+    return np.sqrt(((.6+.03+.4)*m*m+m-.03)/2.)
 
 
 def sheet(e, ta, tb, **kw):
@@ -229,13 +234,28 @@ def print_sheet(L):
     for n, v, l, u, sh in L: print(f"  {n:22s} {v:10.3f} {'' if l is None else format(l, '10.3f'):>10s} {u:7s} {'' if sh is None else format(100*sh, '4.0f')+'%'}")
 
 
+def short(Y, loss=0., pin=.03, lift=0.):
+    """Chamber pressure over rated, once settled, with a suction margin of Y times the need, counted at rated speed and flow (PRP-M7, M8). A slower pump needs less, and less flow loses less
+    pressure in the feed line, so the engine sinks gently. `loss` is the line's loss at rated flow over the same need, `pin` the inlet term of PRP-M7 at rated flow, `lift` both lines' mean loss over rated pressure."""
+    def flow(E, hd, m): A = .63+.4*hd; return (-1+np.sqrt(1+4*A*max(0., 2*hd*E+pin+lift*(1-m*m))))/(2*A)
+    def fits(E):
+        lo, hi = 0., flow(E, 1., 0.)
+        for _ in range(30): m = .5*(lo+hi); hd = min(1., max(0., 1-1.7*(1-(Y+loss*(1-m*m))/max(1e-9, np.sqrt(E*m)**(4/3))))); lo, hi = (m, hi) if flow(E, hd, m) > m else (lo, m)
+        return .5*(lo+hi)
+    lo, hi = 0., 1.
+    for _ in range(40):
+        E = .5*(lo+hi); m = fits(E); z = m/np.sqrt(E); gain = 1.02*m*(m >= .05)-m*(1.25*E-.25*m*m)/min(1., max(.3, 2*z-z*z))-.02*E; lo, hi = (E, hi) if gain > 0 else (lo, E)
+    return fits(hi)
+
+
 def starved(e, t, load=1200., p0=2.2e5, flow=None):
-    """The alcohol tank with its gas supply shut: when the pump's margin passes 1 and when the outside air crushes the tank. `flow` in kg/s, or what the engine drinks.
+    """The alcohol tank with its gas supply shut: when the pump's margin passes 1 and when the outside air crushes the tank. `flow` in kg/s, or what the engine drinks, less once its pump is short.
     Nitrogen from 290 K, 30 W/(m2 K) from the liquid's surface (PRP-M17). The shell holds 1.54 times its allowable (PRE-M2)."""
-    V = t.V-load/856.; Q = (flow or e.fu)/856.; T = 290.; n = p0*V/(296.8*T); A = pi/4*t.d['diameter']**2; out = {}; dt = .01; tm = 0.
+    V = t.V-load/856.; T = 290.; n = p0*V/(296.8*T); A = pi/4*t.d['diameter']**2; out = {}; dt = .01; tm = 0.; grid = np.linspace(0, 1, 21); used = 0.; loss = stand(e, tank(OXTANK), t)[1]['line']; sag = [short(y, loss) for y in grid]
     while tm < 60 and 'crushed' not in out:
-        p = n*296.8*T/V; T += (-p*Q+30*A*(290.-T))/(n*742.)*dt; V += Q*dt; tm += dt
-        if 'below 1' not in out and not flow and stand(e, tank(OXTANK), t, reg=(2.4e5, p))[1]['at'](tm) < 1: out['below 1'] = (tm, p/1e5)
+        p = n*296.8*T/V; Y = 9. if flow else stand(e, tank(OXTANK), t, reg=(2.4e5, p))[1]['at'](used/e.fu); Q = (flow or e.fu*np.interp(Y, grid, sag))/856.; used += Q*856.*dt
+        T += (-p*Q+30*A*(290.-T))/(n*742.)*dt; V += Q*dt; tm += dt
+        if 'below 1' not in out and Y < 1: out['below 1'] = (tm, p/1e5)
         if p < PA-1.54*t.crush: out['crushed'] = (tm, p/1e5)
     return out
 
@@ -478,7 +498,11 @@ def main():
     for n_, kw in (('a wall of 1.2 mm', dict(wall_thickness=1.2e-3)), ('holes of 2.5 mm', dict(orifice_diameter=2.5e-3)), ('steel wall', dict(wall_material='steel-304l')), ('area ratio 12', dict(area_ratio=12.))): show(n_, engine(**kw)); x = engine(**kw); print(f"    coolant pushes with {x.load/1e5:.1f} bar on a wall that holds {x.holds/1e5:.1f}; {x.arc:.2f} m of wall")
     t17 = tank(ALTANK, relief_pressure=17e5, barrel_skin=1.6e-3); st('alcohol, relief 17 bar, 1.6 mm', t17)
     y = [stand(e, a, b, reg=(1.2e5, 2.2e5))[0]['at'](t) for t in range(0, 31)]; print('  oxygen tank at 1.2 bar: suction margin '+', '.join(f"{t} s {y[t]:.3f}" for t in (0, 10, 14, 15, 16, 20, 30)))
-    y = [stand(e, a, b, reg=(1.05e5, 2.2e5))[0]['at'](t) for t in range(0, 31)]; print('  oxygen tank at 1.05 bar: suction margin '+', '.join(f"{t} s {y[t]:.3f}" for t in (0, 10, 20, 30)), '; one standard deviation', round(float(np.hypot(.02*1.05e5, 9e3*.7)/(e.need[0]-OX['pv'])), 3))
+    for reg in (1.05e5, .98*1.05e5, 1.02*1.05e5):          # the level falls with the flow that is left; the regulator's setting is known to 2%
+        x, z = stand(e, a, b, reg=(reg, 2.2e5)); pc = e.d['chamber_pressure']*1e5; rated = e.d['pump_inlet_pressure']+1e5; no, na = e.need[0]-OX['pv'], e.need[1]-AL['pv']; sag = []; u_ = 0.
+        for _ in range(31): pin = .03+.5*(x['at'](u_)*no+OX['pv']+z['at'](u_)*na+AL['pv']-2*rated)/pc; sag.append(short(x['at'](u_), x['line'], pin, .5*(x['line']*no+z['line']*na)/pc)); u_ += sag[-1]
+        print(f"  oxygen tank at {reg/1e5:.2f} bar: suction margin at rated flow "+', '.join(f"{t} s {x['at'](t):.3f}" for t in (0, 10, 20, 30)), '; one standard deviation', round(float(np.hypot(.02*reg, 9e3*.7)/no), 3), f"; the line loses {x['line']:.2f} of the need at rated flow; chamber pressure over rated "+', '.join(f"{t} s {sag[t]:.2f}" for t in (0, 10, 20, 30)))
+    print('  chamber pressure over rated by margin over the rated need, without a line: '+', '.join(f"{y_:g} {short(y_):.2f}" for y_ in (.9, .8, .7, .6, .5, .4, .2, .1)))
     lag70 = .6e-3*(16*.70/70)**-.5; nd, fr = P.chug_need(1.0*P.chamber(FUEL, OXID, 1.3, 16., 4., 1.1e5, 'HC', .975, film=.10, tab=TAB)['cs']/e.RT/lag70); print(f"  throttle 0.70: needs a drop of {nd:.3f}, has {.25*.70:.3f}, chugs at {fr/lag70:.0f} Hz")
     print('  gas supply of the alcohol tank shut at ignition:', {k: (round(v[0], 1), round(float(v[1]), 2)) for k, v in starved(e, b).items()})
     print('  draining the alcohol tank with its vent shut and its gas off:', {k: (round(v[0], 1), round(float(v[1]), 2)) for k, v in starved(e, b, p0=PA, flow=10.).items()})
@@ -486,7 +510,8 @@ def main():
     print('  plans of BEN 5.6, lines past their limits:')
     for n_, kw in (('throttle 0.70', {}), ('70 s', dict(duration=70.)), ('800 kg of alcohol, 45 s', dict(duration=45., load=(1560., 800.))), ('igniter 0.12 s late', dict(igniter_delay=.12)), ('oxygen tank at 1.05 bar', dict(reg=(1.05e5, 2.2e5)))):
         print(f"    {n_}: "+(f"chug {e.chug:.3f} of 0.70" if not kw else ', '.join(f"{q} {v:.4g} of {l:.4g} {u}" for q, v, l, u, f in sheet(e, a, b, **kw) if f and (f > 1.0001 or f < 0))))
-    z = np.linspace(-4, 4, 801); wz = np.exp(-z*z/2)/np.exp(-z*z/2).sum(); F1 = lambda n: float((wz*(1-np.exp(np.log(.99)*(.215*n*np.exp(np.hypot(.3, .2)*z))**4))).sum())      # the wear rate has the type and unit spread of PRE-M2
+    z = np.linspace(-4, 4, 801); wz = np.exp(-z*z/2)/np.exp(-z*z/2).sum(); ring = float((wz*(1-np.exp(-32*.05/(1+np.exp(-(engine(orifice_diameter=2.5e-3).S*(1+.0854*z)-.6)/.04))))).sum()); print(f"  holes of 2.5 mm: {100*ring:.0f}% of the engines ring within a run of 30 s; at least 8 of 20: {1-binom(ring, 7):.3f}")      # the start counts three times; spreads of PRE-M2
+    F1 = lambda n: float((wz*(1-np.exp(np.log(.99)*(.215*n*np.exp(np.hypot(.3, .2)*z))**4))).sum())      # the wear rate has the type and unit spread of PRE-M2
     print('  worn bearing, share of units gone by firing: '+', '.join(f"{n} {100*F1(n):.1f}%" for n in (4, 8, 13, 14, 20, 30))+f"; at least 13 of 20 campaigns within 20 firings: {1-binom(F1(20)):.3f}")
     print('  dry with the supplied load after', [round(x['dry'], 1) for x in stand(e, a, b)], 's; with 800 kg of alcohol', round(stand(e, a, b, load=(1560., 800.))[1]['dry'], 1), 's, short by', round(800-stand(e, a, b)[1]['left']-45*e.fu), 'kg at 45 s')
     print('belief'); belief()
