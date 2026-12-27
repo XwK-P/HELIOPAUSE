@@ -2142,7 +2142,7 @@ owns = [
   "crates/helio-render-planet",
   "packs/base/bodies/moon", "packs/base/bodies/jupiter", "packs/base/bodies/far",
 ]
-checks = ["REN-12", "ART-29"]
+checks = ["REN-12", "ART-29", "ART-37"]
 
 [[package]]
 id = "orbit/earth"
@@ -2537,7 +2537,7 @@ size = "L"
 what = "Many flights at once, stores, queues, alerts by exception, Run Ahead through decades, and both dates of a race on one row, such as the antenna's and the Long Shot's."
 needs = ["release/agency", "orbit/first-hours", "release/tests"]
 owns = ["crates/helio-ui-manifest", "crates/helio-ui"]
-checks = ["IFC-22"]
+checks = ["IFC-22", "IFC-26"]
 covers = ["place-manifest", "run-ahead"]
 
 [[package]]
@@ -2617,7 +2617,7 @@ owns = [
   "packs/base/bodies/moon", "packs/base/bodies/jupiter", "packs/base/bodies/far",
   "crates/helio-render-planet", "crates/helio-tiles", "crates/helio-terrain",
 ]
-checks = ["REN-25", "ART-20", "ART-35", "ART-25"]
+checks = ["REN-25", "ART-20", "ART-35", "ART-25", "ART-38"]
 covers = ["bodies"]
 
 [[package]]
@@ -2696,7 +2696,7 @@ owns = [
   "packs/base/reference/long-shot", "packs/base/procedures/long-shot", "packs/base/procedures/lunar-flyby",
   "crates/helio-ui-map", "crates/helio-ui-console",
 ]
-checks = ["IFC-04"]
+checks = ["IFC-04", "IFC-25"]
 covers = ["long-shot", "proc-flyby", "planner"]
 
 [[package]]
@@ -2719,6 +2719,7 @@ size = "S"
 what = "Two rows in the planner and on every Commit Gate: the best return still open for a crew, and that a world is not landable in this release."
 needs = ["release/long-shot", "release/crew", "release/sites", "release/tests"]
 owns = ["crates/helio-ui-map", "crates/helio-ui-console"]
+checks = ["IFC-23", "IFC-24"]
 covers = ["planner", "crew"]
 
 [[package]]
