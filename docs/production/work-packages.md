@@ -9,13 +9,13 @@ Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: S 
 | Stage | Packages | Allowances | Drawing and interface |
 |---|---|---|---|
 | [Groundwork](#groundwork) | 29 | 27 | 9% |
-| [The Stand](#the-stand) | 27 | 33 | 20% |
+| [The Stand](#the-stand) | 27 | 34 | 22% |
 | [The Seat](#the-seat) | 36 | 45 | 22% |
 | [The Handover](#the-handover) | 10 | 11 | 41% |
 | [Orbit and return](#orbit-and-return) | 32 | 46.5 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 2.5 | 0% |
 | [Release 1](#release-1) | 36 | 58 | 18% |
-| All | 172 | 223 | 19% |
+| All | 172 | 224 | 19% |
 
 ## Asks for Puyang
 
@@ -350,7 +350,7 @@ Commands, events, channels, campaign Rules, both views and the event links, laid
 - technical director, core, size M
 - Starts after: [ground/way-of-working](#groundway-of-working), [ground/same-bits](#groundsame-bits), [ground/merge-job](#groundmerge-job), [judge/night-engine](#judgenight-engine), [ground/benchmark](#groundbenchmark), [ground/windows-benchmark](#groundwindows-benchmark), [ground/picture-checks](#groundpicture-checks), [ground/doc-bench](#grounddoc-bench), [ask/budget](#askbudget), [ask/merging](#askmerging), [ground/engine-review](#groundengine-review), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/validation-plan](#groundvalidation-plan)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`, `crates/helio-terrain`, `crates/helio-tiles`, `crates/helio-content-tiles`, `crates/helio-render-planet`, `crates/helio-render-sky`, `docs/tech/03-rendering-and-planets.md`
-- Must turn to passing: RUN-15, REN-02
+- Must turn to passing: RUN-15, REN-02, REC-01, REC-02
 
 <a id="standtests"></a>**Write the Stand tests** (`stand/tests`)
 
@@ -434,12 +434,12 @@ Grammar, checker, formatter, code view, machine, gates and the verbs a stand nee
 
 <a id="standcontent"></a>**Load the game content** (`stand/content`)
 
-Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face.
+Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, the sentences of the Why trace, of Inquiries and of the choice after a test, the six firings of 1950 with which the campaign begins (REC 6.7), and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face.
 
 - builder, content, size M
 - Starts after: [stand/interfaces](#standinterfaces), [ground/doc-bench](#grounddoc-bench), [stand/tests](#standtests)
-- Owns: `crates/helio-content`, `crates/helio-content-load`, `crates/helio-data`, `packs/base/families/engine`, `packs/base/families/tank`, `packs/base/sites/stand`, `packs/base/materials`, `packs/base/pack.toml`, `packs/base/text/stand`, `packs/base/bodies/earth`
-- Must turn to passing: BEN-04
+- Owns: `crates/helio-content`, `crates/helio-content-load`, `crates/helio-data`, `packs/base/families/engine`, `packs/base/families/tank`, `packs/base/sites/stand`, `packs/base/materials`, `packs/base/pack.toml`, `packs/base/text/stand`, `packs/base/bodies/earth`, `packs/base/scenarios/campaign`
+- Must turn to passing: BEN-04, REC-14
 - Delivers: Family: liquid engine, Family: tank and structure, Site: test stand
 
 <a id="standsound"></a>**Make the engine heard** (`stand/sound`)
@@ -468,7 +468,7 @@ The campaign file, autosave, crash recovery, rewinds, Permanence and Inquiry rec
 - builder, core, size L
 - Starts after: [stand/runtime](#standruntime), [stand/tests](#standtests)
 - Owns: `crates/helio-save`
-- Must turn to passing: SAV-01, SAV-03, SAV-04
+- Must turn to passing: SAV-01, SAV-03, SAV-04, REC-11
 
 <a id="standshapes"></a>**Generate engine and stand shapes** (`stand/shapes`)
 
@@ -523,7 +523,7 @@ What the agency believes: starting widths, learning from a firing, which conditi
 - builder, core, size L
 - Starts after: [stand/wiring](#standwiring), [stand/design](#standdesign), [stand/inputs](#standinputs), [ground/doc-record](#grounddoc-record), [stand/tests](#standtests)
 - Owns: `crates/helio-belief`, `crates/helio-design`
-- Must turn to passing: BEN-12, BEN-13, BEN-15, BEN-25
+- Must turn to passing: BEN-12, BEN-13, BEN-15, BEN-25, REC-12, REC-21, REC-24, REC-25
 - Builds models: PRE-M1 to M9
 - Delivers: The Line on every instrument, The Call
 
@@ -534,6 +534,7 @@ The event log, the walk back to the true cause, and the Last Good Moment, found 
 - builder, core, size M
 - Starts after: [stand/wiring](#standwiring), [ground/doc-record](#grounddoc-record), [stand/tests](#standtests)
 - Owns: `crates/helio-belief-why`
+- Must turn to passing: REC-03, REC-04, REC-07, REC-15 to 17
 - Builds models: PRE-M10 to M12
 - Delivers: The Why trace and the Last Good Moment
 
@@ -547,13 +548,14 @@ Change the engine and tank, see what it does to the prediction at once, and see 
 - Must turn to passing: BEN-23
 - Delivers: The Bench
 
-<a id="standwhy-view"></a>**Show the Why trace** (`stand/why-view`)
+<a id="standwhy-view"></a>**Show the Record of the Stand** (`stand/why-view`)
 
-The free component and moment, the chain to walk, the Last Good Moment, and the Inquiry it opens.
+Four pages of the Record: a test with its Call and its Why trace, Inquiries, units, and Heritage. The trace has the free component and moment, the chain to walk, what stands at a gap, the Last Good Moment, and the Inquiry it opens.
 
-- builder, interface, size M
+- builder, interface, size L
 - Starts after: [stand/interfaces](#standinterfaces), [ground/doc-record](#grounddoc-record), [ground/look-and-sound](#groundlook-and-sound), [stand/tests](#standtests), [stand/console](#standconsole)
 - Owns: `crates/helio-ui-record`
+- Must turn to passing: REC-26, REC-27
 - Delivers: The Why trace and the Last Good Moment
 
 <a id="standgame"></a>**Put the Stand together** (`stand/game`)
@@ -563,7 +565,7 @@ The playable program: start, fire, read, change, fire again. Joins bands, the Wh
 - builder, integration, size L
 - Starts after: [stand/wiring](#standwiring), [stand/bands](#standbands), [stand/why](#standwhy), [stand/saves](#standsaves), [stand/picture](#standpicture), [stand/sound](#standsound), [stand/console](#standconsole), [stand/design](#standdesign), [stand/bench](#standbench), [stand/why-view](#standwhy-view), [stand/tests](#standtests)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: ARC-04 to 07, REN-01, REN-10, REN-17, SAV-23, SAV-24, SAV-27, SAV-28, PRC-03, PRC-06, PLT-02, SAV-02, SAV-08, CON-25, BEN-08, BEN-10, BEN-11, BEN-14, BEN-16, BEN-18, BEN-19, BEN-22, BEN-26, BEN-28, BEN-29
+- Must turn to passing: ARC-04 to 07, REN-01, REN-10, REN-17, SAV-23, SAV-24, SAV-27, SAV-28, PRC-03, PRC-06, PLT-02, SAV-02, SAV-08, CON-25, BEN-08, BEN-10, BEN-11, BEN-14, BEN-16, BEN-18, BEN-19, BEN-22, BEN-26, BEN-28, BEN-29, REC-05, REC-06, REC-08 to 10, REC-13, REC-18 to 20, REC-22, REC-23, REC-28
 
 <a id="standnightly"></a>**Build for Mac and Windows every night** (`stand/nightly`)
 

@@ -127,7 +127,7 @@ PRE-M9 counts the inlets as one condition "at each pump inlet". They are two num
 
 ## 6.7 The first day
 
-The agency has a past when the campaign begins (GDD 6.4, BEN 5.9). The scenario writes it into the states as if it had been played:
+The agency has a past when the campaign begins (GDD 6.4, BEN 5.9). The scenario that starts a campaign, in `packs/base/scenarios/campaign`, writes it into the states as if it had been played:
 
 | What | How it is written |
 |---|---|
