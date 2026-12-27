@@ -22,8 +22,8 @@ Each document issues checks that an agent can run without a person. The numbers 
 | Numbers | Where |
 |---|---|
 | ART-01 to ART-19, AUD-01 to AUD-11 | [The night engine firing](scenes/night-engine-firing.md), section 8 |
-| ART-20 to ART-36 | [Art direction](10-art.md), section 11 |
+| ART-20 to ART-38 | [Art direction](10-art.md), section 11 |
 | AUD-12 to AUD-30 | [Audio direction](20-audio.md), section 12 |
-| IFC-01 to IFC-22 | [Interface direction](30-interface.md), section 11 |
+| IFC-01 to IFC-26 | [Interface direction](30-interface.md), section 11 |
 
 What no check can settle, whether a thing is beautiful, sounds right or feels good to use, is judged by the executive producer beside a reference set (GDD 9.5, 10.3).
