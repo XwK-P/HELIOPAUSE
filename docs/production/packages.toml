@@ -687,7 +687,10 @@ size = "M"
 follows = "ground/picture-checks"
 what = "Whether the drawn picture and the sound show what the simulation computed: section 8 of the night firing sheet (docs/direction/scenes), written by someone who did not build the scene. Pictures are drawn in software as the picture checks settled it, and sound is rendered offline. The builder's thread stays open and repairs what the tests find, and neither changes the other's files. Done when every row passes, because the design wants the numbers met before Puyang looks (GDD 10.4)."
 needs = ["ground/test-rules", "ground/night-engine", "ground/look-and-sound", "ground/picture-checks"]
-owns = ["conformance/night-engine", "conformance/register/night-engine"]
+owns = [
+  "conformance/night-engine", "conformance/register/night-engine", "conformance/night-engine-look",
+  "conformance/register/night-engine-look",
+]
 checks = [
   "ART-01", "ART-02", "ART-03", "ART-04", "ART-05", "ART-06", "ART-07", "ART-08", "ART-09", "ART-10", "ART-11",
   "ART-12", "ART-13", "ART-14", "ART-16", "ART-17", "ART-18", "ART-19", "AUD-01", "AUD-02", "AUD-03", "AUD-04",
@@ -768,8 +771,19 @@ title = "Design the Record"
 lane = "design"
 who = "design"
 size = "M"
-what = "Heritage and Envelopes, how bands narrow, the Why trace and Inquiries, the Atlas, the Chronicle. The Call, the Why trace and the Inquiry come first."
+what = "The part of the Record that the Stand needs: the Call, the event log with its frozen names, the Why trace with the Last Good Moment, the Inquiry, Heritage of one engine and its tanks, and the conditions of a band."
 needs = ["ground/simulation-docs"]
+owns = ["docs/design/record"]
+
+[[package]]
+id = "ground/doc-envelopes"
+title = "Design the rest of the Record"
+lane = "design"
+who = "design"
+size = "M"
+follows = "ground/doc-record"
+what = "The second half of the Record document: Envelopes for every kind of Procedure and how bands are drawn over them, the Atlas, the Chronicle with its Almanac page, the validation page, and what the Record says of firsts, capstones, untended probes and worlds that aren't modeled yet. Nothing on the Stand waits for it."
+needs = ["ground/doc-record"]
 owns = ["docs/design/record"]
 
 [[package]]
@@ -788,8 +802,30 @@ title = "Design Procedures and the Console"
 lane = "design"
 who = "design"
 size = "M"
-what = "Commit Gates, certification, waivers, alerts, taking over, Watch Bills, and how one text reads as sentences and as code. Decides whether a warning is a level above the caution, as the art and interface direction proposes, says how the planner offers solutions, and lists the console positions on the radio loop with their call signs."
+what = "The part of the Procedures document that the Stand needs: one firing written out in full, the Commit Gate, alerts, taking a control by hand and giving it back, how one text reads as sentences and as code, and the rules by which a Console is laid out. Decides whether a warning is a level above the caution, as the art and interface direction proposes."
 needs = ["ground/simulation-docs"]
+owns = ["docs/design/procedures"]
+
+[[package]]
+id = "ground/doc-cockpit"
+title = "Design the Seat's Procedures and Consoles"
+lane = "design"
+who = "design"
+size = "S"
+follows = "ground/doc-procedures"
+what = "The part of the Procedures document that the Seat needs: a sentence for every statement of the language, what a cockpit carries and what the ground's Console for the same vehicle shows, the positions on the radio loop with their call signs, and what the reference Procedures of the suborbital flight must show, with their gates and the ways out at each."
+needs = ["ground/doc-procedures"]
+owns = ["docs/design/procedures"]
+
+[[package]]
+id = "ground/doc-certification"
+title = "Design certification and the planner"
+lane = "design"
+who = "design"
+size = "S"
+follows = "ground/doc-cockpit"
+what = "The rest of the Procedures document: certification, delegation, waivers and firsts as a player meets them, Watch Bills, standing orders and alerts from afar, Sites and uncrewed vehicles, how the planner offers solutions, and the list of reference Procedures. Says what the sentence test shows to five people who never coded."
+needs = ["ground/doc-cockpit"]
 owns = ["docs/design/procedures"]
 
 [[package]]
@@ -1237,7 +1273,7 @@ who = "technical director"
 size = "M"
 early = "allowed"
 what = "Packets, frames, scenes and views for one vehicle from pad to sea. Creates the empty crates, and example recordings of a whole flight with a gate, alerts and warnings, for the cockpit and the sound to be built against."
-needs = ["stand/game", "ask/seat-budget"]
+needs = ["stand/game", "ask/seat-budget", "ground/doc-cockpit"]
 owns = [
   "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
   "crates/helio-seen", "crates/helio-core",
@@ -1683,7 +1719,7 @@ size = "S"
 early = "X-12"
 if_fails = "Redesign the sentence view before the Handover (X-12)."
 what = "A throwaway mock-up of editing a Procedure as sentences, with three real Procedures (X-12). Four of five people must manage it."
-needs = ["ground/doc-procedures", "stand/procedures", "ask/non-coders"]
+needs = ["ground/doc-certification", "stand/procedures", "ask/non-coders"]
 owns = ["prototypes/sentences"]
 
 [[package]]
@@ -1693,7 +1729,7 @@ lane = "core"
 who = "technical director"
 size = "S"
 what = "Flight job records, Envelopes and alerts. Creates the empty crates."
-needs = ["judge/seat"]
+needs = ["judge/seat", "ground/doc-envelopes", "ground/doc-certification"]
 owns = [
   "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
   "crates/helio-seen", "crates/helio-core",
@@ -1728,7 +1764,7 @@ lane = "core"
 who = "builder"
 size = "L"
 what = "Envelopes, the conditions they record, worst-case margins, and what clears a certification."
-needs = ["handover/interfaces", "ground/doc-record", "handover/tests"]
+needs = ["handover/interfaces", "ground/doc-envelopes", "handover/tests"]
 owns = ["crates/helio-belief", "crates/helio-procedure"]
 checks = ["PRC-07"]
 extends = ["PRE-M3", "PRE-M6", "PRE-M9", "PRE-M10", "GNC-M18"]
@@ -2075,7 +2111,7 @@ lane = "interface"
 who = "builder"
 size = "L"
 what = "Plan a burn by dragging it, with its band, from the Pull-Back."
-needs = ["judge/handover", "orbit/belief", "ground/doc-procedures", "orbit/tests"]
+needs = ["judge/handover", "orbit/belief", "ground/doc-certification", "orbit/tests"]
 owns = ["crates/helio-ui-map"]
 checks = ["RUN-22", "RUN-23", "IFC-19"]
 covers = ["planner"]
@@ -2233,8 +2269,8 @@ who = "builder"
 size = "L"
 what = "The same for the agency, its people and its Record."
 needs = [
-  "judge/handover", "ground/campaign", "ground/doc-record", "ground/doc-crew", "ground/doc-sites",
-  "ground/doc-teaching", "ground/doc-procedures",
+  "judge/handover", "ground/campaign", "ground/doc-envelopes", "ground/doc-crew", "ground/doc-sites",
+  "ground/doc-teaching", "ground/doc-certification",
 ]
 owns = ["prototypes/agency"]
 tries = [
@@ -2565,7 +2601,7 @@ lane = "interface"
 who = "builder"
 size = "L"
 what = "Heritage, Atlas, Chronicle with its Almanac page, Inquiries, and the validation page that lists real missions."
-needs = ["release/interfaces", "release/worlds", "ground/doc-record", "release/tests"]
+needs = ["release/interfaces", "release/worlds", "ground/doc-envelopes", "release/tests"]
 owns = ["crates/helio-ui-record", "packs/base/text/chronicle"]
 covers = ["heritage", "atlas", "chronicle", "inquiries", "validation-page"]
 
@@ -2679,7 +2715,7 @@ lane = "core"
 who = "builder"
 size = "L"
 what = "The whole grammar, waivers, content packs, shareable files, and editing by keyboard or gamepad alone."
-needs = ["release/interfaces", "orbit/procedures", "ground/doc-procedures", "release/tests"]
+needs = ["release/interfaces", "orbit/procedures", "ground/doc-certification", "release/tests"]
 owns = [
   "crates/helio-procedure", "crates/helio-procedure-draft", "crates/helio-ui-procedure",
   "crates/helio-content-load",
@@ -2711,7 +2747,7 @@ who = "builder"
 size = "L"
 what = "A finished vehicle for every reference Procedure, a satellite launcher with its satellite, Scenarios 1 to 8 of docs/design/campaign/02, section 2.11, and the sandbox. Scenario 9 comes from release/headless."
 needs = ["release/crew-families", "release/procedures", "release/long-shot", "release/sites", "release/tests"]
-owns = ["packs/base/reference/library", "packs/base/scenarios/shipped", "crates/helio-ui-start"]
+owns = ["packs/base/reference/library", "packs/base/reference/scenarios", "crates/helio-ui-start"]
 covers = ["reference-vehicles", "scenarios", "free-flight", "satellite-launcher"]
 
 [[package]]
