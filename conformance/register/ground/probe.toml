@@ -160,7 +160,7 @@ unit     = ""
 source   = "docs/tech/02, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The document says one hash. The test looks ahead 0, 1 and 30 days in calls of a day, and flies once in calls of 3 hours. It also compares where the craft is and every event, because a hash that leaves something out would hide a difference. The content change mid-flight comes with the Stand, which has content, and gets a row of its own."
+note     = "The document says one hash. The test looks ahead 0, 1 and 30 days in calls of a day, and flies once in calls of 3 hours and once at a warp of 100,000. It also compares where the craft is and every event, because a hash that leaves something out would hide a difference. The content change mid-flight comes with the Stand, which has content, and gets a row of its own."
 
 [[check]]
 id       = "RUN-09"
