@@ -13,6 +13,7 @@ done = [
   "ground/simulation-docs", "ground/plume-models", "ground/validation-plan",  # merged 2026-12-26
   "ground/workspace", "ground/references", "ground/open-source",
   "ground/look-and-sound",  # merged 2026-12-26
+  "ground/doc-bench",  # merged 2026-12-27, the first half of the document. The second is ground/doc-families
   "ground/campaign",  # merged 2026-12-26. Puyang left its open choices to us the same day
   "ground/night-engine",  # merged 2026-12-26, with a second change the same day (pull request 31). Its thread stays open for the
   # clip from the Mac mini and for what the tests and Puyang find. The crates it still changes are lent to it below.
@@ -45,9 +46,14 @@ branch = "claude/project-thread-dq0xm5"
 since = 2026-12-26
 
 [[running]]
-id = "ground/doc-bench"
+id = "ground/doc-families"  # the second half of the Bench document
 branch = "claude/project-thread-5k1peb"
-since = 2026-12-26
+since = 2026-12-27
+waits_until = "every document the Stand needs has a thread. Until then it makes two small corrections"
+
+[[running]]
+id = "ground/doc-record"
+since = 2026-12-27
 
 [[running]]
 id = "ground/merge-job"  # in the thread that set up the test rules. It follows from that work, so it takes no new place (plan, section 3)
@@ -112,3 +118,7 @@ tries = "One builder, from 25 December 20:03 to 26 December 17:47 UTC, with long
 [[cost]]
 id = "stand/inputs"
 tries = "One thread, about six tries: one for the tables themselves, five for saying honestly how accurate they are. Two reviewers side by side who worked the tables out again, then one fresh reviewer for each of the two pull requests, and the technical director before each merge."
+
+[[cost]]
+id = "ground/doc-bench"
+tries = "One thread, two tries. Two rounds of fresh readers who saw only the documents: 140 points, then 102, which three skeptics tried to refute. Then the technical director's review, with one correction."
