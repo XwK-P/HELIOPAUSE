@@ -13,10 +13,11 @@ done = [
   "ground/simulation-docs", "ground/plume-models", "ground/validation-plan",  # merged 2026-12-26
   "ground/workspace", "ground/references", "ground/open-source",
   "ground/look-and-sound",  # merged 2026-12-26
+  "ground/doc-bench",  # merged 2026-12-27, the first half of the document. The second is ground/doc-families
   "ground/campaign",  # merged 2026-12-26. Puyang left its open choices to us the same day
   "ground/night-engine",  # merged 2026-12-26, with a second change the same day (pull request 31). Its thread stays open for the
   # clip from the Mac mini and for what the tests and Puyang find. The crates it still changes are lent to it below.
-  "ground/test-rules",  # merged 2026-12-26. Two smaller changes to xtask follow from the same thread. Nobody waits for them
+  "ground/test-rules",  # merged 2026-12-26, with two more changes the same day (pull requests 30 and 37)
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
   "ask/licenses",  # 2026-12-26: GPL 3.0 or later for code, with an exception for Steam's library. CC BY-SA 4.0 for the rest
@@ -45,13 +46,34 @@ branch = "claude/project-thread-dq0xm5"
 since = 2026-12-26
 
 [[running]]
-id = "ground/doc-bench"
+id = "ground/doc-families"  # the second half of the Bench document
 branch = "claude/project-thread-5k1peb"
+since = 2026-12-27
+waits_until = "every document the Stand needs has a thread. Until then it makes two small corrections"
+
+[[running]]
+id = "ground/doc-record"
+since = 2026-12-27
+
+[[running]]
+id = "ground/merge-job"  # in the thread that set up the test rules. It follows from that work, so it takes no new place (plan, section 3)
+branch = "claude/project-thread-o32hnr"
+since = 2026-12-26
+
+# What the workflow files call lives in xtask, where it can be tested without GitHub.
+[[loan]]
+path = "xtask"
+to = "ground/merge-job"
 since = 2026-12-26
 
 [[loan]]
-path = "xtask"
-to = "ground/test-rules"
+path = "conformance/rules"
+to = "ground/merge-job"
+since = 2026-12-26
+
+[[loan]]
+path = "conformance/register/rules"
+to = "ground/merge-job"
 since = 2026-12-26
 
 [[loan]]
@@ -87,7 +109,7 @@ since = 2026-12-26
 # What each finished package took, in its thread's own words. ground/way-of-working reads it.
 [[cost]]
 id = "ground/test-rules"
-tries = "One author of tests who saw only the documents, 10 rounds: 940 planted faults, 522 honest copies. One reviewer, 2 rounds. Three agents who tried to get past the checks. Four reviewers of the technical director. Two smaller changes follow."
+tries = "One author of tests who saw only the documents, 10 rounds: 940 planted faults, 522 honest copies. One reviewer, 2 rounds. Three agents who tried to get past the checks. Four reviewers of the technical director. Then pull request 30, planned as a small change: a builder, a separate test author, two reviewers and three rounds of repairs, because reading the tables of the documents exactly was harder than it looked. Then pull request 37, about an hour: one reviewer and two rounds of repairs."
 
 [[cost]]
 id = "ground/night-engine"
@@ -96,3 +118,7 @@ tries = "One builder, from 25 December 20:03 to 26 December 17:47 UTC, with long
 [[cost]]
 id = "stand/inputs"
 tries = "One thread, about six tries: one for the tables themselves, five for saying honestly how accurate they are. Two reviewers side by side who worked the tables out again, then one fresh reviewer for each of the two pull requests, and the technical director before each merge."
+
+[[cost]]
+id = "ground/doc-bench"
+tries = "One thread, two tries. Two rounds of fresh readers who saw only the documents: 140 points, then 102, which three skeptics tried to refute. Then the technical director's review, with one correction."

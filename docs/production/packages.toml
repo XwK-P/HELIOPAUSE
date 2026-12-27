@@ -17,7 +17,7 @@
 # cut         its place in the order in which release 1 shrinks. 1 goes first.
 # follows     the package whose thread goes on with this one, so it needs no free place.
 # if_fails    it has a pass mark set in advance. This is what to do when it is missed.
-# checks      acceptance checks of docs/tech and docs/direction that must pass when it is merged.
+# checks      acceptance checks of docs/tech, docs/direction and docs/design that must pass when it is merged.
 # models      simulation models of docs/simulation it builds. extends: models it makes bigger.
 #             Which validation cases they must pass is in docs/simulation/13, the validation plan.
 # covers      parts of release 1 it delivers, by id from the [[scope]] list.
@@ -33,7 +33,7 @@ later_models = [
   "ADV-M11", "ADV-M12", "ADV-M13", "ADV-M14", "ADV-M15", "ADV-M16", "CRW-M6", "CRW-M16", "CRW-M18",
   "FLR-M11", "GNC-M10", "GNC-M11", "IND-M1", "IND-M2", "IND-M3", "IND-M4", "IND-M6", "IND-M7", "IND-M8",
   "IND-M9", "IND-M10", "IND-M11", "IND-M12", "IND-M13", "ORB-M13", "PRP-M15", "PRP-M19", "PRP-M20", "SRF-M4",
-  "SRF-M6", "SRF-M7", "SRF-M8", "SRF-M10", "SRF-M11", "SRF-M12", "SRF-M13", "SRF-M14", "STR-M13", "STR-M15",
+  "SRF-M6", "SRF-M7", "SRF-M8", "SRF-M10", "SRF-M11", "SRF-M12", "SRF-M13", "SRF-M14", "STR-M15",
   "STR-M16", "SWX-M12", "THP-M8", "THP-M10", "THP-M14", "THP-M16", "THP-M17", "WLD-M8",
 ]
 pending_models = []
@@ -746,8 +746,19 @@ title = "Design Articles and the Bench"
 lane = "design"
 who = "design"
 size = "M"
-what = "Family rules, blocks and serial numbers, Margin Sheet, what the Bench shows while you change a part, and what a firing costs in stand time. Says which instruments work without power. The engine and tank part comes first."
+what = "Family rules, blocks and serial numbers, Margin Sheet, what the Bench shows while you change a part, and what a firing costs in stand time. Says which instruments work without power. The liquid engine and its tanks, which is all the Stand needs."
 needs = ["ground/simulation-docs"]
+owns = ["docs/design/articles"]
+
+[[package]]
+id = "ground/doc-families"
+title = "Design the other ten families"
+lane = "design"
+who = "design"
+size = "M"
+follows = "ground/doc-bench"
+what = "The second half of the Bench document: the other ten families of Era I, the thrust structure and the fins, wear, teardown and life support. Nothing on the Stand waits for it."
+needs = ["ground/doc-bench"]
 owns = ["docs/design/articles"]
 
 [[package]]
@@ -884,10 +895,10 @@ title = "Model tank strength"
 lane = "physics"
 who = "builder"
 size = "S"
-what = "Materials, shell sizing, margins, and the tank depth table the engine inlet needs."
+what = "Materials, shell sizing, margins, the growth of mass before a tank is weighed, its life in fillings, and the tank depth table the engine inlet needs."
 needs = ["stand/interfaces", "stand/inputs", "stand/physics-tests"]
 owns = ["crates/sim-structure"]
-models = ["STR-M1", "STR-M2", "STR-M6"]
+models = ["STR-M1", "STR-M2", "STR-M3", "STR-M6", "STR-M13"]
 
 [[package]]
 id = "stand/air"
@@ -905,11 +916,11 @@ id = "stand/failures"
 title = "Make engines fail for reasons"
 lane = "physics"
 who = "builder"
-size = "M"
-what = "Hidden limits, use against life, load against strength, spreading damage, faulty sensors, the diagnosis tables, and the Rule that turns hardware surprises on and off."
+size = "L"
+what = "Hidden limits, use against life, load against strength, flaws of a design and of a single unit, quality levels, spreading damage, an explosion and what it takes with it, faulty sensors, the diagnosis tables, and the Rule that turns hardware surprises on and off."
 needs = ["stand/interfaces", "stand/inputs", "stand/physics-tests"]
 owns = ["crates/sim-failure"]
-models = ["FLR-M1", "FLR-M2", "FLR-M4", "FLR-M8", "FLR-M12", "FLR-M13", "FLR-M14"]
+models = ["FLR-M1", "FLR-M2", "FLR-M4", "FLR-M5", "FLR-M6", "FLR-M8", "FLR-M9", "FLR-M12", "FLR-M13", "FLR-M14"]
 covers = ["instruments-that-lie"]
 
 [[package]]
@@ -921,6 +932,7 @@ size = "S"
 what = "The stand's workforce time and the calendar it moves, so that repeating a firing is never free."
 needs = ["stand/runtime", "ground/doc-bench", "stand/tests"]
 owns = ["crates/helio-world-agency"]
+checks = ["BEN-27"]
 covers = ["workforce"]
 
 [[package]]
@@ -935,7 +947,7 @@ needs = [
   "stand/procedures", "stand/content", "stand/tests", "stand/physics-tests",
 ]
 owns = ["crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio"]
-checks = ["CON-11", "CON-23"]
+checks = ["CON-11", "CON-23", "BEN-20"]
 
 [[package]]
 id = "stand/bands"
@@ -943,10 +955,11 @@ title = "Predict every reading with bands"
 lane = "core"
 who = "builder"
 size = "L"
-what = "What the agency believes: starting widths, learning from a firing, rehearsal runs, and the bands under the Line and the Call and on the figures of the Bench."
+what = "What the agency believes: starting widths, learning from a firing, which conditions a firing has shown, rehearsal runs, and the bands under the Line and the Call and on the figures of the Bench."
 needs = ["stand/wiring", "stand/design", "stand/inputs", "ground/doc-record", "stand/tests"]
 owns = ["crates/helio-belief", "crates/helio-design"]
-models = ["PRE-M1", "PRE-M2", "PRE-M3", "PRE-M4", "PRE-M5", "PRE-M6", "PRE-M7", "PRE-M8"]
+checks = ["BEN-12", "BEN-13", "BEN-15", "BEN-25"]
+models = ["PRE-M1", "PRE-M2", "PRE-M3", "PRE-M4", "PRE-M5", "PRE-M6", "PRE-M7", "PRE-M8", "PRE-M9"]
 covers = ["the-line", "the-call"]
 
 [[package]]
@@ -990,12 +1003,14 @@ title = "Load the game content"
 lane = "content"
 who = "builder"
 size = "M"
-what = "Typed definitions, the text files, and the engine, tank and stand families, each file with its license entry. Chooses the licensed text face."
+what = "Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face."
 needs = ["stand/interfaces", "ground/doc-bench", "stand/tests"]
 owns = [
   "crates/helio-content", "crates/helio-content-load", "crates/helio-data", "packs/base/families/engine",
-  "packs/base/families/tank", "packs/base/sites/stand", "packs/base/materials",
+  "packs/base/families/tank", "packs/base/sites/stand", "packs/base/materials", "packs/base/pack.toml",
+  "packs/base/text/stand", "packs/base/bodies/earth",
 ]
+checks = ["BEN-04"]
 covers = ["family-liquid-engine", "family-tank", "site-stand"]
 
 [[package]]
@@ -1007,7 +1022,7 @@ size = "L"
 what = "Geometry of one engine, tank and stand from the same files as the physics, and the rules that lay out a Console from an Article."
 needs = ["stand/content", "stand/tests"]
 owns = ["crates/helio-shape"]
-checks = ["CON-01", "CON-02", "CON-03", "CON-04", "CON-07", "ART-31", "ART-34"]
+checks = ["CON-01", "CON-02", "CON-03", "CON-04", "CON-07", "ART-31", "ART-34", "BEN-21"]
 
 [[package]]
 id = "stand/design"
@@ -1016,11 +1031,9 @@ lane = "core"
 who = "builder"
 size = "M"
 what = "The calculation behind the Bench: sizes the walls, solves the throat for a thrust the player types, and gives the figures, the Margin Sheet and the hours of work of an engine and a tank, or the reasons when no engine closes (docs/tech/06, section 7.3)."
-needs = [
-  "stand/engine", "stand/structure", "stand/content", "stand/shapes", "stand/tests", "stand/physics-tests",
-]
+needs = ["stand/engine", "stand/structure", "stand/content", "stand/tests", "stand/physics-tests"]
 owns = ["crates/helio-design"]
-checks = ["CON-24"]
+checks = ["CON-24", "BEN-01", "BEN-02", "BEN-03", "BEN-05", "BEN-06", "BEN-07", "BEN-09", "BEN-17", "BEN-24"]
 
 [[package]]
 id = "stand/picture"
@@ -1071,6 +1084,7 @@ needs = [
   "stand/content", "stand/design", "ground/doc-bench", "ground/look-and-sound", "stand/tests", "stand/console",
 ]
 owns = ["crates/helio-ui-bench"]
+checks = ["BEN-23"]
 covers = ["place-bench"]
 
 [[package]]
@@ -1099,8 +1113,9 @@ owns = [
   "crates/helio-game", "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
 checks = [
-  "ARC-04", "ARC-05", "ARC-06", "ARC-07", "REN-01", "REN-10", "REN-17", "SAV-23", "SAV-24", "SAV-27",
-  "SAV-28", "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08", "CON-25",
+  "ARC-04", "ARC-05", "ARC-06", "ARC-07", "REN-01", "REN-10", "REN-17", "SAV-23", "SAV-24", "SAV-27", "SAV-28",
+  "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08", "CON-25", "BEN-08", "BEN-10", "BEN-11", "BEN-14", "BEN-16",
+  "BEN-18", "BEN-19", "BEN-22", "BEN-26", "BEN-28", "BEN-29",
 ]
 
 [[package]]
@@ -1282,8 +1297,8 @@ early = "allowed"
 what = "Mass properties, loads along the vehicle, staging, breakup, the pressure cabin, and the noise and vibration that reach it."
 needs = ["seat/interfaces", "seat/inputs", "stand/structure", "seat/physics-tests"]
 owns = ["crates/sim-structure"]
-models = ["STR-M3", "STR-M4", "STR-M5", "STR-M7", "STR-M12", "STR-M14", "STR-M11"]
-extends = ["STR-M2", "STR-M6"]
+models = ["STR-M4", "STR-M5", "STR-M7", "STR-M12", "STR-M14", "STR-M11"]
+extends = ["STR-M2", "STR-M3", "STR-M6"]
 
 [[package]]
 id = "seat/air"
@@ -1369,8 +1384,7 @@ early = "allowed"
 what = "Flaws a new design carries, and what a blast does to a capsule leaving it."
 needs = ["seat/interfaces", "seat/inputs", "stand/failures", "seat/physics-tests"]
 owns = ["crates/sim-failure"]
-models = ["FLR-M5", "FLR-M9"]
-extends = ["FLR-M1", "FLR-M2", "FLR-M4", "FLR-M8", "FLR-M12", "FLR-M13"]
+extends = ["FLR-M1", "FLR-M2", "FLR-M4", "FLR-M5", "FLR-M8", "FLR-M9", "FLR-M12", "FLR-M13"]
 
 [[package]]
 id = "seat/runtime"
@@ -1448,12 +1462,13 @@ lane = "content"
 who = "builder"
 size = "M"
 early = "allowed"
-what = "Capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. The separation half of CON-06 already holds here. The docking prototype completes it."
-needs = ["seat/interfaces", "stand/content", "stand/shapes", "stand/bands", "ground/doc-bench", "seat/tests"]
+what = "Hull sections with fins, capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. The separation half of CON-06 already holds here. The docking prototype completes it."
+needs = ["seat/interfaces", "stand/content", "stand/shapes", "stand/bands", "ground/doc-families", "seat/tests"]
 owns = [
   "crates/helio-shape", "crates/helio-content", "crates/helio-design", "packs/base/families/capsule",
   "packs/base/families/separation", "packs/base/families/thrusters", "packs/base/families/recovery",
-  "packs/base/families/guidance", "packs/base/families/instruments", "packs/base/sites/pad",
+  "packs/base/families/guidance", "packs/base/families/instruments", "packs/base/families/structure",
+  "packs/base/sites/pad",
 ]
 checks = ["CON-05"]
 covers = ["site-pad"]
@@ -1711,8 +1726,7 @@ what = "Envelopes, the conditions they record, worst-case margins, and what clea
 needs = ["handover/interfaces", "ground/doc-record", "handover/tests"]
 owns = ["crates/helio-belief", "crates/helio-procedure"]
 checks = ["PRC-07"]
-models = ["PRE-M9"]
-extends = ["PRE-M3", "PRE-M6", "PRE-M10", "GNC-M18"]
+extends = ["PRE-M3", "PRE-M6", "PRE-M9", "PRE-M10", "GNC-M18"]
 covers = ["hand-over"]
 
 [[package]]
@@ -1745,7 +1759,7 @@ lane = "interface"
 who = "builder"
 size = "M"
 what = "A small Margin Sheet that a delegated flight must clear."
-needs = ["handover/interfaces", "ground/doc-bench", "handover/tests"]
+needs = ["handover/interfaces", "ground/doc-families", "handover/tests"]
 owns = ["crates/helio-ui-bench", "crates/helio-design"]
 covers = ["margin-sheet"]
 
@@ -2081,7 +2095,7 @@ lane = "content"
 who = "builder"
 size = "L"
 what = "Guidance, recovery and instruments that the player shapes at the Bench, not only the engine and tank. All five are open on day one of a campaign."
-needs = ["judge/handover", "seat/shapes", "handover/margins", "ground/doc-bench", "orbit/tests"]
+needs = ["judge/handover", "seat/shapes", "handover/margins", "ground/doc-families", "orbit/tests"]
 owns = [
   "crates/helio-shape", "crates/helio-content", "crates/helio-design", "crates/helio-ui-bench", "packs/base/families/recovery",
   "packs/base/families/guidance", "packs/base/families/instruments",
@@ -2099,7 +2113,7 @@ needs = ["orbit/families", "orbit/tests"]
 owns = [
   "crates/helio-shape", "crates/helio-content", "crates/helio-design", "packs/base/families/capsule",
   "packs/base/families/separation", "packs/base/families/fairing", "packs/base/families/power",
-  "packs/base/families/communications", "packs/base/reference/orbital",
+  "packs/base/families/communications", "packs/base/families/structure", "packs/base/reference/orbital",
 ]
 
 [[package]]
@@ -2120,10 +2134,11 @@ title = "Draw reentry and far worlds"
 lane = "picture"
 who = "builder"
 size = "M"
-what = "Entry plasma, the Moon and planets from afar, eclipses, and the Pull-Back to 150 AU. Finds the sources for the colors of the Moon, Jupiter and the distant bodies."
-needs = ["judge/handover", "seat/pull-back", "orbit/paths", "orbit/tests", "orbit/wiring"]
+what = "Entry plasma, the Moon and planets from afar, eclipses, the lights on Earth's night side and the Pull-Back to 150 AU. Finds the sources for the colors of the Moon, Jupiter and the distant bodies."
+needs = ["judge/handover", "seat/pull-back", "orbit/paths", "orbit/tests", "orbit/wiring", "orbit/earth"]
 owns = [
   "crates/helio-render", "crates/helio-render-sky", "crates/helio-render-effects", "crates/helio-render-paths",
+  "crates/helio-render-planet",
   "packs/base/bodies/moon", "packs/base/bodies/jupiter", "packs/base/bodies/far",
 ]
 checks = ["REN-12", "ART-29"]
@@ -2134,7 +2149,7 @@ title = "Ship all of Earth"
 lane = "data"
 who = "builder"
 size = "M"
-what = "Earth at 60 m everywhere, inside the size limit X-09 set."
+what = "Earth at 60 m everywhere, inside the size limit X-09 set. Also finds one measured map of night lights that we may use, and ships it with its credit."
 needs = ["judge/handover", "seat/earth-data"]
 owns = ["packs/base/bodies/earth", "crates/helio-terrain"]
 
@@ -2196,7 +2211,7 @@ lane = "integration"
 who = "builder"
 size = "L"
 what = "A rough working version, without finish, of every part of release 1 outside the agency that has none yet. It shows the real size of release 1 while there is still time to cut (risk 15)."
-needs = ["judge/handover", "orbit/wiring", "ground/campaign", "ground/doc-bench"]
+needs = ["judge/handover", "orbit/wiring", "ground/campaign", "ground/doc-families"]
 owns = ["prototypes/worlds"]
 tries = [
   "launch-weather", "space-weather", "rtg", "family-solid", "family-probe", "family-power",
@@ -2259,7 +2274,7 @@ title = "Fly orbit without a screen"
 lane = "tests"
 who = "test author"
 size = "M"
-what = "The first weekly campaign run, with planted errors that must fail a test. Then the build that people judge is frozen."
+what = "The first weekly campaign run, with planted errors that must fail a test. The agent that plays follows the nine rules of docs/design/campaign/05, section 5.5. Then the build that people judge is frozen."
 needs = ["orbit/speed"]
 owns = ["conformance/headless-orbit", "conformance/register/headless-orbit"]
 
@@ -2348,7 +2363,7 @@ lane = "data"
 who = "simulation team"
 size = "L"
 early = "documents"
-what = "The tables that document 13, section 6, lists for release 1: moons of Jupiter and Saturn, gravity fields, radiation belts and cosmic rays, debris, and 20,000 sampled atmospheres. The belt data stay out of the repository until a lawyer has read their terms. Also check values from JPL Horizons, solid grain tables, and monthly temperatures for each of the three launch sites, because our general formula is 10 K or more too cold in winter in northern Europe and on the Alaskan coast. Start from the notes in /mnt/project-files/production/simulation-inputs.md."
+what = "The tables that document 13, section 6, lists for release 1: moons of Jupiter and Saturn, gravity fields, radiation belts and cosmic rays, debris, and 20,000 sampled atmospheres. The belt data stay out of the repository until a lawyer has read their terms. Also check values from JPL Horizons, solid grain tables, and monthly temperatures for each of the three launch sites, because our general formula is 10 K or more too cold in winter in northern Europe and on the Alaskan coast. And the campaign document's open asks for release 1, S1 to S10 in docs/design/campaign/06. Start from the notes in /mnt/project-files/production/simulation-inputs.md."
 needs = ["orbit/inputs"]
 owns = ["docs/simulation", "oracles/release"]
 
@@ -2443,20 +2458,20 @@ title = "Finish the vehicle physics"
 lane = "physics"
 who = "builder"
 size = "L"
-what = "Pogo, flat spin, solid motor grains and loading on the pad."
+what = "Pogo, flat spin, solid motor grains and loading on the pad. Also the plain surface that a crewed vehicle rests on where a world is not yet landable (campaign ask S8)."
 needs = [
   "release/interfaces", "release/inputs", "orbit/bending", "orbit/guidance", "orbit/heat-and-power",
   "orbit/engines", "release/physics-tests",
 ]
 owns = [
   "crates/sim-structure", "crates/sim-control", "crates/sim-thermal", "crates/sim-industry",
-  "crates/sim-propulsion",
+  "crates/sim-propulsion", "crates/sim-surface",
 ]
 models = ["STR-M10", "GNC-M2", "GNC-M13", "IND-M5"]
 extends = [
   "STR-M4", "STR-M5", "STR-M7", "STR-M8", "GNC-M3", "GNC-M4", "GNC-M8", "GNC-M14", "GNC-M15", "GNC-M16",
   "GNC-M17", "THP-M1", "THP-M2", "THP-M3", "THP-M4", "THP-M5", "THP-M6", "THP-M11", "THP-M12", "THP-M13",
-  "THP-M15", "PRP-M4", "PRP-M5", "PRP-M14",
+  "THP-M15", "PRP-M4", "PRP-M5", "PRP-M14", "SRF-M3",
 ]
 
 [[package]]
@@ -2468,8 +2483,8 @@ size = "L"
 what = "Fire, radiation in people, decompression sickness, build defects, meteoroids and the hardware surprises rule."
 needs = ["release/interfaces", "release/inputs", "orbit/life", "orbit/small-physics", "release/physics-tests"]
 owns = ["crates/sim-life", "crates/sim-failure"]
-models = ["CRW-M9", "CRW-M11", "CRW-M17", "FLR-M3", "FLR-M6", "FLR-M10"]
-extends = ["FLR-M1", "FLR-M2", "FLR-M4", "FLR-M5", "FLR-M13"]
+models = ["CRW-M9", "CRW-M11", "CRW-M17", "FLR-M3", "FLR-M10"]
+extends = ["FLR-M1", "FLR-M2", "FLR-M4", "FLR-M5", "FLR-M6", "FLR-M13"]
 covers = ["rules"]
 
 [[package]]
@@ -2478,7 +2493,7 @@ title = "Connect the last physics"
 lane = "core"
 who = "builder"
 size = "M"
-what = "Every new model of release 1 called in the right order, in the game and in the headless program."
+what = "Every new model of release 1 called in the right order, in the game and in the headless program. A crewed vehicle that touches a world that is not yet landable stays a working vehicle (campaign ask A6)."
 needs = [
   "release/paths", "release/weather", "release/radiation", "release/hardware", "release/hazards",
   "release/agency", "release/tests",
@@ -2518,7 +2533,7 @@ title = "Grow the Manifest"
 lane = "interface"
 who = "builder"
 size = "L"
-what = "Many flights at once, stores, queues, alerts by exception and Run Ahead through decades."
+what = "Many flights at once, stores, queues, alerts by exception, Run Ahead through decades, and both dates of a race on one row, such as the antenna's and the Long Shot's."
 needs = ["release/agency", "orbit/first-hours", "release/tests"]
 owns = ["crates/helio-ui-manifest", "crates/helio-ui"]
 checks = ["IFC-22"]
@@ -2530,7 +2545,7 @@ title = "Build crew careers"
 lane = "core"
 who = "builder"
 size = "L"
-what = "Joining, with the mark a person keeps for life, qualifications, dose budgets, loss, and grounding by an Inquiry."
+what = "Joining, with the mark a person keeps for life, qualifications, dose budgets, loss, and grounding by an Inquiry. Works out the best return still open for every crewed flight."
 needs = [
   "release/interfaces", "ground/doc-crew", "release/hazards", "release/radiation", "release/record",
   "release/tests",
@@ -2556,7 +2571,7 @@ lane = "content"
 who = "builder"
 size = "L"
 what = "Probe bus, power with radioisotope generators opened by a Study, and communications in full, with shapes and Bench pages."
-needs = ["release/interfaces", "release/inputs", "orbit/launcher", "ground/doc-bench", "release/tests"]
+needs = ["release/interfaces", "release/inputs", "orbit/launcher", "ground/doc-families", "release/tests"]
 owns = [
   "crates/helio-shape", "crates/helio-content", "crates/helio-design", "crates/helio-ui-bench", "packs/base/families/probe",
   "packs/base/families/power", "packs/base/families/communications",
@@ -2595,7 +2610,7 @@ title = "Bring the Moon and Jupiter close"
 lane = "picture"
 who = "builder"
 size = "L"
-what = "Close detail for both, and every other listed body from afar."
+what = "Close detail for both, every other listed body from afar, and a crewed vehicle seen at rest on the ground that is drawn."
 needs = ["release/interfaces", "orbit/speed", "release/inputs", "release/tests"]
 owns = [
   "packs/base/bodies/moon", "packs/base/bodies/jupiter", "packs/base/bodies/far",
@@ -2610,7 +2625,7 @@ title = "Build three launch sites"
 lane = "content"
 who = "builder"
 size = "L"
-what = "The assembly building, recovery ship, range stations, and three real launch sites."
+what = "The assembly building, recovery ship, range stations, and the three launch sites Cape Canaveral, Kourou and Kodiak, each with the site file that docs/design/campaign/06 asks for (A7)."
 needs = ["release/interfaces", "ground/campaign", "seat/earth-data", "orbit/earth", "release/tests"]
 owns = ["packs/base/sites", "packs/base/bodies/earth"]
 covers = ["site-assembly", "site-recovery", "site-tracking", "launch-sites"]
@@ -2674,7 +2689,7 @@ title = "Fly the Long Shot"
 lane = "integration"
 who = "builder"
 size = "L"
-what = "The reference probe, its Jupiter window, its standing orders and the reading of the crossing, plannable without the code view. Also the lunar flyby."
+what = "The reference probe, its Jupiter window, its standing orders and the reading of the crossing, plannable without the code view, with a list of windows that shows what each one costs and gains. Also the lunar flyby."
 needs = ["release/wiring", "release/families", "release/procedures", "orbit/planner", "orbit/long-shot-proof"]
 owns = [
   "packs/base/reference/long-shot", "packs/base/procedures/long-shot", "packs/base/procedures/lunar-flyby",
@@ -2689,10 +2704,21 @@ title = "Ship vehicles, Scenarios and Free Flight"
 lane = "content"
 who = "builder"
 size = "L"
-what = "A finished vehicle for every reference Procedure, a satellite launcher with its satellite, the six Scenarios, a Scenario for every moment on the feel list, and the sandbox."
+what = "A finished vehicle for every reference Procedure, a satellite launcher with its satellite, Scenarios 1 to 8 of docs/design/campaign/02, section 2.11, and the sandbox. Scenario 9 comes from release/headless."
 needs = ["release/crew-families", "release/procedures", "release/long-shot", "release/sites", "release/tests"]
 owns = ["packs/base/reference/library", "packs/base/scenarios/shipped", "crates/helio-ui-start"]
 covers = ["reference-vehicles", "scenarios", "free-flight", "satellite-launcher"]
+
+[[package]]
+id = "release/way-home"
+title = "Show the way home before a flight"
+lane = "interface"
+who = "builder"
+size = "S"
+what = "Two rows in the planner and on every Commit Gate: the best return still open for a crew, and that a world is not landable in this release."
+needs = ["release/long-shot", "release/crew", "release/sites", "release/tests"]
+owns = ["crates/helio-ui-map", "crates/helio-ui-console"]
+covers = ["planner", "crew"]
 
 [[package]]
 id = "release/campaign"
@@ -2702,7 +2728,7 @@ who = "builder"
 size = "L"
 what = "1 January 1951 to the crossing: Studies, Commitments, capstones, Checkrides, all Help and the four Rules."
 needs = [
-  "release/agency", "release/manifest", "release/crew", "release/record", "release/library",
+  "release/agency", "release/manifest", "release/crew", "release/way-home", "release/record", "release/library",
   "ground/campaign", "release/wiring", "release/worlds", "release/procedures",
 ]
 owns = [
@@ -2742,13 +2768,15 @@ title = "Play the campaign without a screen"
 lane = "tests"
 who = "test author"
 size = "L"
-what = "An agent plays from the first firing to the crossing every week, and writes the starting points later eras need. It also flies one Long Shot that nobody tends, which must lose something (risk 9)."
+what = "An agent plays from the first firing to the crossing every week, and writes the starting points later eras need. It also flies the three copies of the Long Shot that docs/design/campaign/02, section 2.9, compares. The one nobody tends must lose something (risk 9). Scenario 9, the last five years before the crossing, is cut from this run's own save, so that every moment on the feel list has a Scenario."
 needs = [
   "release/campaign", "release/tests", "release/saves", "release/worlds-close", "release/physics-tests",
 ]
-owns = ["conformance/headless-release", "conformance/register/headless-release"]
+owns = [
+  "conformance/headless-release", "conformance/register/headless-release", "packs/base/scenarios/last-watts",
+]
 checks = ["TST-16", "CON-12"]
-covers = ["headless-campaign"]
+covers = ["headless-campaign", "scenarios"]
 
 [[package]]
 id = "release/game"
