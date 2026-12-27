@@ -120,6 +120,8 @@ state    = "passing"            # or "target"
 **What the tests of the probe leave out.** They don't notice when these are wrong, because the path or the answers change by less than a limit or not at all, so the reviewer of the probe reads its code for them:
 
 - that a step ends at every joint of the planet tables and at the grid time where the origin changes, and that the numbers are converted there (ORB-M6). With the segments of ORB-M1 a craft that jumps along stays within every limit;
+- that step control starts anew after a change of origin (ORB-M4);
+- that the hash covers all of the World. The tests see that it changes with the place, the speed and the origin, and they compare the path and the events themselves;
 - the pull of Pluto;
 - events at Mercury, Mars, Saturn, Uranus, Neptune and Pluto, and impacts on any real body but the Earth and the Moon. The flights in the real sky meet the Sun, Venus, the Earth, the Moon and Jupiter.
 
