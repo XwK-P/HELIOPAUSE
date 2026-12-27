@@ -337,7 +337,8 @@ Along one condition, the range reaches 0.49 lengths beyond a single flight, 0.53
 |---|---|---|
 | time | 64-bit integer | 100 ns ticks from J2000 TDB |
 | id | 32-bit | Order within the campaign's log |
-| object, component | 32-bit each | Serial numbers |
+| object | 32-bit | Serial number of the unit, vehicle, Site or person that it happened to |
+| component | 32-bit | The part of it, or the sensor: its name in 24 bits, and in 8 bits which one of several |
 | type | 16-bit | From the [event table](#event-types) |
 | quantity | 16-bit | Which quantity, and through it the unit: a number from 1 to 9,999 in a list that is frozen like the event types, or a fault (below the event types) |
 | value, limit | 64-bit real each | Value at the event and the limit that it met |
@@ -349,13 +350,13 @@ Along one condition, the range reaches 0.49 lengths beyond a single flight, 0.53
 
 The design document on the Record fixes the numbers behind these fields: the words of each type, the names, what each type holds in value, limit and expected, and which type may cause which.
 
-**The kind of limit** says what may be printed. A limit that the agency knows, or that a gate or a rule set, is always printed. A unit's own limit is printed only once that part itself has been tested or opened. A replica is another unit with a limit of its own, so its number is printed as the replica's.
+**The kind of limit** says what may be printed. 0 is a limit that the agency knows and 1 one that a gate or a rule set, and both are always printed. 2 is the unit's own limit, which is printed only once that part itself has been tested or opened. 3 means that there is no limit. Where a limit may not be printed, or there is none, the sentence leaves out the clause that names it, with or without square brackets: "The shaft speed of the pumps reached 14,300 rpm". A replica is another unit with a limit of its own, so its number is printed as the replica's.
 
-**What lasts has a row that starts it and a row that ends it.** At a crossing the value equals the limit, which says nothing, so the row that ends the state holds the worst value, and the report prints the worst value that was read. A state ends when it has stayed over for 1 s (Tuned), or when the part fails or the test ends. That row is written, and dated, when the second is up, because ids follow time.
+**What lasts has a row that starts it and a row that ends it.** The row that ends a state carries a link of the kind "ends" to the row that began it. At a crossing the value equals the limit, which says nothing. So where the quantity has a limit, the row that ends the state holds the worst value. That is the truth and isn't shown. Its observation holds the worst value that the sensor read, and the report prints that one. Such a state ends when the quantity has been back inside its limit for 1 s (Tuned), and the row is written, and dated, when the second is up, because ids follow time. If the part fails or the test ends first, the state ends at that moment, and the row says that it was cut short.
 
 A link takes 12 bytes: child and parent ids, kind, flags, and a signed 16-bit share in units of 0.01%. Ids are given out as the campaign clock passes each event, in order of time, then object, then the object's own count, so background jobs can't change them. Inside a flight job or rehearsal they are provisional. If cause and effect fall in the same tick, the effect moves one tick later. A parent then always has a smaller id than its child, and loops can't form.
 
-An undetected fault must not show in any log that the player or a script can query. The first observation is therefore a later event of its own. Its component is the sensor, person or investigation that made it, its value and time are what that sensor or person gave, with error and delay, and an "observed" link points to the event it reveals. Reports are filled from the observation and not from the hidden event. Until that row exists, displays, scripts, alarms and queries leave the event out, id included. Commands, procedure steps and ground decisions carry the flag "known when made" and need no such row.
+An undetected fault must not show in any log that the player or a script can query. The first observation is therefore a later event of its own. Its component is the sensor, person or investigation that made it. Its value is what that sensor or person gave, error included. Its time is when they gave it, delay included and without any error, so it never comes before the event. An "observed" link points to the event it reveals. Reports are filled from the observation and not from the hidden event. Until that row exists, displays, scripts, alarms and queries leave the event out, id included. Commands, procedure steps and ground decisions carry the flag "known when made" and need no such row.
 
 | Kind of link | Meaning | Example |
 |---|---|---|
@@ -364,6 +365,7 @@ An undetected fault must not show in any log that the player or a script can que
 | Contributed | The parent supplied part of a sum | Hot turbine added wear |
 | Commanded | A person, script or autopilot ordered it | Fans on |
 | Observed | A sensor reported the parent | Pressure reading |
+| Ends | The child ends the state that the parent began. It is no cause, and the walk of PRE-M11 doesn't follow it | Turbine back within its limit |
 
 #### Event types
 
@@ -447,17 +449,17 @@ Two examples use the damage law of PRP-M11. In one long burn, the plan reached 7
 shown = {failure};  todo = [failure]
 while todo is not empty:
     e = latest event in todo; remove it
-    for each link (e, parent, kind, share) with share >= 10%:
+    for each link (e, parent, kind, share) that is a cause, with share >= 10%:
         if some evidence for parent is available:
             draw the link; if parent is new, add it to shown and todo
         else:
             mark a gap below e
-    if e has no links with share >= 10%: e is an origin
+    if e has no such links: e is an origin
 ```
 
 It visits each event and link at most once. Data counts only if it reached the ground or a recorder that was recovered. Document 05 gives the delay of each channel, and with it what was still aboard when the vehicle was lost.
 
-**At a gap** the report says "unknown beyond this point" and gives two lists, both built from public knowledge and never from the hidden log. The first holds logged events, innocent ones included, that could cause this kind of failure according to [document 10's fault table](10-failures-and-reliability.md). The second holds the instruments, from the same table, that would have told them apart. The player can then spend workforce time on a **replica test**: a rehearsal or stand test with one candidate built in. The result is read from the record: if the candidate is a true cause, the link becomes shown, and if not, it is struck off. A true cause is any event above the gap that the walk could reach over links with a share of 10% or more, and not only a direct parent. Without a sensor on the pump, "the oxygen tank ran dry" is two links above the burst pump and still a right answer. The steps between stay unknown, and the report says so.
+**At a gap** the report says "unknown beyond this point" and gives two lists, both built from public knowledge and never from the hidden log. The first holds logged events, innocent ones included, that could cause this kind of failure according to [document 10's fault table](10-failures-and-reliability.md). The second holds the instruments, from the same table, that would have told them apart. The player can then spend workforce time on a **replica test**: a rehearsal or stand test with one candidate built in. The result is read from the record. If the candidate is a true cause, it becomes shown and is joined to the gap, and the walk goes on from it. If not, it is struck off. A true cause is any event above the gap that the walk could reach over links with a share of 10% or more, and not only a direct parent. Without a sensor on the pump, "the oxygen tank ran dry" is two links above the burst pump and still a right answer. The two are then joined "through steps that nobody saw".
 
 **Several causes.** After the walk, test the shown origins together, at most the five with the largest shares. Fly every combination with each origin either at its true value or at its reference value, and ask whether the same component still fails by the time of the failure plus one phase. Five origins need 31 runs, since the flight itself is the combination with all of them true.
 
@@ -495,7 +497,7 @@ Copies start from snapshots taken every 10 s and at every mark, and run until sa
 
 **Lessons from the ground** are reported apart from the last good moment. For each ground decision on the shown chain, latest first, try "part rejected" or "step not done", as a parameter change at the start of the failed flight, and name those that would have prevented the loss.
 
-**The report gives three times together:** the last good moment, the last commit gate before it at which "no go" would have saved the flight, and the first moment at which any instrument showed a problem. If that first sign came after the last good moment, no action in flight could have been expected, and the lesson is about instruments or design. The report must say so plainly, especially after a loss of crew.
+**The report gives three times together:** the last good moment, the last commit gate before it at which "no go" would have saved the flight, and the first moment at which any instrument showed a problem. If that first sign came after the moment at which the order had to be decided, no action in flight could have been expected, and the lesson is about instruments or design. The report must say so plainly, especially after a loss of crew.
 
 **These copies use the truth and the same seed**, unlike rehearsals. They run only after the flight has ended, and they may show only a time, an action and the parts of the chain already revealed. When the player replays from the last good moment, set the revealed causes to their true values and leave everything else at belief. If the replay then doesn't fail, the chain is incomplete, and the game says so.
 

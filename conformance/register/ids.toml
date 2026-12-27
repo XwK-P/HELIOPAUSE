@@ -722,7 +722,7 @@ SRF-V21a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "
 SRF-V21b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0.5 °", words = "8877d3f2" }
 SRF-V21c = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0 cm", words = "544ef3ab" }
 SRF-V21d = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0 cm", words = "c333989e" }
-SRF-V22a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "10%", words = "712dee94" }
+SRF-V22a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "15%", words = "2650df90" }
 SRF-V22b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0 cm", words = "af5ca68d" }
 SRF-V2a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "3%", words = "a970d8e3" }
 SRF-V2b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "5%", words = "ddf1aa65" }

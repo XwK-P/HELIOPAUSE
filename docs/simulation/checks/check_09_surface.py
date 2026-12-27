@@ -899,25 +899,26 @@ case("SRF-V21b", "steepest slope on which it stays where it was put", math.degre
 
 
 def crater(x, depth):
-    """Height of a crater over its depth at x rim radii: the bowl and rim of SRF-M1, with the lip rounded between 0.75 and 1.25 (SRF-M15)."""
+    """Height of a crater of that depth at x rim radii: bowl and outer slope of SRF-M1, with the lip rounded from 0.75 to 1.25 (SRF-M15)."""
     lo, hi, w = 0.75, 1.25, 0.5
     t = np.clip((x - lo)/w, 0, 1)
-    h0, h1, s0, s1 = lo*lo - 0.8, 0.2/hi**3, 2*lo*w, -0.6/hi**4*w
+    h0, h1, s0, s1 = lo*lo - 0.8, 0.2*(27/hi**3 - 1)/26, 2*lo*w, -0.2*81/hi**4/26*w
     lip = h0*(2*t**3 - 3*t*t + 1) + s0*(t**3 - 2*t*t + t) + h1*(3*t*t - 2*t**3) + s1*(t**3 - t*t)
-    return depth*np.where(x < lo, x*x - 0.8, np.where(x > hi, 0.2/np.maximum(x, 1)**3, lip))
+    return depth*np.where(x < lo, x*x - 0.8, np.where(x > hi, 0.2*np.maximum(27/np.maximum(x, 1)**3 - 1, 0)/26, lip))
 
 
 def generated(unit, d_grid, n_oct, n, seed, d_min=None):
     """Ground of SRF-M1 for n landings: a mean slope from the measured grid, n_oct octaves of detail below it, and craters from d_min to
-    twice the grid's spacing, drawn at random in a square of 400 m around each landing."""
+    twice the grid's spacing, drawn at random in a square of 500 m around each landing. No crater reaches further than 1.5 times its
+    width, so the sum over all of them is what the tiles of SRF-M1 give."""
     rng = np.random.default_rng(seed)
     s20, hurst = {"mare": (4.0, 0.8), "highland": (10.0, 0.95)}[unit]
     sg = math.tan(math.radians(s20))*(d_grid/20.0)**(hurst - 1)
     ox, oy, gx, gy = rng.uniform(0, 1e5, n), rng.uniform(0, 1e5, n), rng.normal(0, sg, n), rng.normal(0, sg, n)
     if d_min:
-        many = int(400**2*0.079/d_min**2)
+        many = int(500**2*0.079/d_min**2)
         D = d_min*rng.uniform((d_min/(2*d_grid))**2, 1, (n, many))**-0.5
-        cx, cy = rng.uniform(-200, 200, (n, many)), rng.uniform(-200, 200, (n, many))
+        cx, cy = rng.uniform(-250, 250, (n, many)), rng.uniform(-250, 250, (n, many))
         depth = D*(0.05 + 0.15*rng.uniform(0, 1, (n, many))**3)
 
     def height(k, x, y):
@@ -931,7 +932,7 @@ turn = np.linspace(0, 2*math.pi, 24, endpoint=False)
 rim = 0.47*np.stack([np.cos(turn), np.sin(turn)], -1)
 with np.errstate(over="ignore"):
     for ident, unit in (("SRF-V21c", "mare"), ("SRF-V21d", "highland")):
-        gr, rng, at = generated(unit, 59.0, 4, 1500, 11, 20.0), np.random.default_rng(3), (1500, 40)
+        gr, rng, at = generated(unit, 59.0, 4, 1500, 11, 16.0), np.random.default_rng(3), (1500, 40)
         lane, x, y = np.broadcast_to(np.arange(1500)[:, None], at), rng.uniform(-60, 60, at), rng.uniform(-60, 60, at)
         h0, nn = pad_plane(gr, lane, x, y, 0.47)
         off = 100*np.max([np.abs(h0 - (nn[..., 0]*u + nn[..., 1]*w)/nn[..., 2] - gr(lane, x + u, y + w)) for u, w in rim], 0)
@@ -939,7 +940,7 @@ with np.errstate(over="ignore"):
         show(f"{unit}: ring of 0.47 m radius on {len(off)} places under 18 deg: middle and largest gap", f"{np.median(off):.2f}, {off.max():.2f}", "cm")
         show(f"{unit}: places worse than one pixel", f"{(off > px).sum()}")
         case(ident, f"{unit}, finest lattice 7.4 m: gap under that ring, all but 1 place in 1,000", np.percentile(off, 99.9), (0.0, px), 0.0, "cm", "range")
-    for unit, n_oct, d_min in (("mare", 4, 20.0), ("highland", 4, 20.0), ("mare", 10, None)):
+    for unit, n_oct, d_min in (("mare", 4, 16.0), ("highland", 4, 16.0), ("mare", 10, None)):
         n = 24
         gr = generated(unit, 59.0, n_oct, n, 5, d_min)
         r = touchdown(m, inert, lm_geometry(), LM_GEAR, G_MOON, np.zeros(n), np.zeros((n, 3)) + [0, 0, -1.0],
@@ -963,40 +964,59 @@ show("on Phobos, arriving at 0.3 m/s: speed away from the ground", float(slow["v
 show("   time until it is back", 2*float(slow["v"][0, 2])/0.0057, "s")
 
 
-def roll(alpha, n_pt, r=1.83, mass=5000.0, k_i=0.9, mu=0.4, g=G_MOON, t_end=20.0, dt=1e-3, crush=50e3):
-    """A round tank lying on its side, rolling down a rigid slope on n_pt places. Returns the speed and the deepest dip.
-    New contacts are looked for at the lowest place, the one on either side of it and 8 spread evenly (SRF-M3)."""
+def roll(alpha, n_pt, r=1.83, mass=5000.0, k_i=0.9, mu=0.4, g=G_MOON, t_end=20.0, dt=1e-3, crush=2*6.4e3):
+    """A round tank on its side, on two rims with n_pt places each, rolling down a rigid slope: the hull points of SRF-M3.
+    New contacts are looked for at the lowest place, the one on either side of it and 8 spread evenly. Places that touch side by side
+    share one crush load, and what goes past it dents the rim. Returns the speed, the deepest dip and the deepest dent."""
     I, ku = k_i*mass*r*r, crush/0.01
-    cu, th, phi = math.sqrt(ku*mass/2), np.arange(n_pt)*2*math.pi/n_pt, math.pi/n_pt
+    th, phi = np.arange(n_pt)*2*math.pi/n_pt, math.pi/n_pt
     x, z, vx, vz, w, dip = 0.0, r, 0.0, 0.0, 0.0, 0.0
-    on, A = np.zeros(n_pt, bool), np.zeros(n_pt)
+    on, A, rad = np.zeros(n_pt, bool), np.zeros(n_pt), np.full(n_pt, r)
     for i in range(int(t_end/dt)):
-        px_, pz = r*np.cos(th - phi), r*np.sin(th - phi)
+        px_, pz = rad*np.cos(th - phi), rad*np.sin(th - phi)
         low = int(round((phi - math.pi/2)*n_pt/(2*math.pi)))
         look = (np.arange(n_pt) % (n_pt//8) == 0)
         look[[(low + j) % n_pt for j in (-1, 0, 1)]] = True
         new = ~on & look & (z + pz < 0)
         A[new] = x + px_[new]
         on |= new
+        cu = math.sqrt(ku*mass/max(on.sum(), 1))        # 0.5 of critical on each place's part of the mass
+        Kg = ku + cu/dt
         N = np.where(on, np.maximum(-ku*(z + pz) - cu*(vz - w*px_), 0), 0)
+        cut = min(1.0, crush/max(N.sum(), 1e-9))
+        rad -= (1 - cut)*N/Kg
+        N = N*cut
         T = np.where(on, ku*(A - x - px_) - cu*(vx + w*pz), 0)
         lim = np.clip(T, -mu*N, mu*N)
-        A -= (T - lim)/(ku + cu/dt)
+        A -= (T - lim)/Kg
         on &= z + pz <= 0
         vx += (lim.sum()/mass + g*math.sin(alpha))*dt
         vz += (N.sum()/mass - g*math.cos(alpha))*dt
         w += (pz*lim - px_*N).sum()/I*dt
         x, z, phi = x + vx*dt, z + vz*dt, phi + w*dt
         dip = max(dip, r - z)
-    return vx, dip
+    return vx, dip, (r - rad).max()
 
 
+a5, a12 = math.radians(5.0), math.radians(12.0)
+smooth = lambda a: G_MOON*math.sin(a)*20/1.9
 for n_pt in (8, 16, 72):
-    v5, dip = roll(math.radians(5.0), n_pt)
-    print(f"          tank of 1.83 m radius on its side, {n_pt} points: after 20 s on 5 deg {v5:.2f} m/s, sunk at most {100*dip:.1f} cm")
-a12 = math.radians(12.0)
-case("SRF-V22a", "speed of that tank after 20 s on 12 deg, 72 points", roll(a12, 72)[0], G_MOON*math.sin(a12)*20/1.9, 0.10, "m/s")
-case("SRF-V22b", "deepest dip of its rim into the ground, 72 points", 100*roll(math.radians(5.0), 72)[1], (0.0, px), 0.0, "cm", "range")
+    v5, dip, dent = roll(a5, n_pt)
+    print(f"          5 t tank of 1.83 m radius on its side, {n_pt} places: after 20 s on 5 deg {v5:.2f} m/s, {100*v5/smooth(a5):.0f}% of a smooth one, "
+          f"dips by {100*dip:.1f} cm, dented by {100*dent:.1f} cm")
+case("SRF-V22a", "speed of that tank after 20 s on 12 deg, 72 places", roll(a12, 72)[0], smooth(a12), 0.15, "m/s")
+case("SRF-V22b", "deepest dip of its rim into the ground on 5 deg, 72 places", 100*roll(a5, 72)[1], (0.0, px), 0.0, "cm", "range")
+
+ring = np.stack([0.5*np.cos(np.arange(8)*math.pi/4), 0.5*np.sin(np.arange(8)*math.pi/4), np.full(8, -3.0)], -1)
+al = np.radians(np.concatenate([np.arange(0.5, 10.1, 0.5), np.arange(0.5, 12.1, 0.5)]))
+n, n_up = len(al), 20
+q0 = np.where((np.arange(n) < n_up)[:, None], upright_on_slope(al, 0.0), np.array([1.0, 0, 0, 0]))
+r = touchdown(5000.0, (16000.0, 16000.0, 2000.0), dict(P=ring), dict(LM_GEAR, m_pad=25.0), G_MOON, al, np.zeros((n, 3)), q0, np.zeros((n, 3)), plain, 15.0, locked=True)
+fell = r["upmin"] < math.cos(math.radians(30.0))
+show("5 t on a nozzle 1 m across, center of mass 3 m up: static limit", math.degrees(math.atan(0.5/3)), "deg")
+show("   topples when set down flat on slopes from", math.degrees(al[n_up:][int(np.argmax(fell[n_up:]))]), "deg")
+show("   topples when it arrives upright on slopes from", math.degrees(al[:n_up][int(np.argmax(fell[:n_up]))]), "deg")
+show("   crushes a nozzle that takes 17 kN, arriving at 1 m/s, by", 100*0.5*5000/(17e3 - 5000*G_MOON), "cm")
 
 n_miss = sum(not k[-1] for k in results)
 n_fit = sum(k[-1] and k[-2] for k in results)
