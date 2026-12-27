@@ -53,3 +53,5 @@ cargo xtask conform TST-01   # the acceptance tests of one check
 The code is under the [GNU General Public License](LICENSE), version 3 or later, with an added permission for Steam's library. Art, sound and documents are under [Creative Commons Attribution-ShareAlike 4.0](LICENSES/CC-BY-SA-4.0.txt). [LICENSES](LICENSES/README.md) says what falls under which, and names the material that belongs to others.
 
 You can help by opening an issue. We don't take pull requests from outside yet, and [CONTRIBUTING.md](CONTRIBUTING.md) says why.
+
+A practice line.
