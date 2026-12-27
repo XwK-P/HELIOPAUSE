@@ -50,11 +50,6 @@ fn extinction(p: vec3f, s: Steamy, depth: f32, cut: f32, soft: f32) -> f32 {
 // Average over the billows, for light on the coarse grid.
 fn mean_extinction(p: vec3f, s: Steamy) -> f32 { return extinction(p, s, fullness(p, s) - 0.28, 0.28, 0.45); }
 
-// Nothing can be seen where even the highest crest does not reach.
-fn is_empty(p: vec3f, s: Steamy) -> bool {
-    return s.level <= DRY || fullness(p, s) < LOWEST_CUT;
-}
-
 // Size of the largest billows at `p`: small near the source, tens of meters far away.
 fn eddy_size(p: vec3f) -> f32 {
     return 0.8 + 0.16 * length(max(abs(p - steam.exit) - vec3f(2.0, 1.0, 1.0), vec3f(0.0)));
@@ -154,14 +149,11 @@ fn billow(p: vec3f, uv: vec3f, v: vec3f, eddy: f32, blur: f32) -> f32 {
 const RELIEF: f32 = 1.5;
 const BULGE: f32 = 0.7;         // height of a billow over its crease, in sizes of the largest billows
 
-// Where the flow ends within a cell or two, its surface is smooth, whatever `cut` says. There a billow is
-// looked up nearer to the cloud's middle and a crease farther out, which moves the surface itself.
-fn bulged(p: vec3f, uv: vec3f, s: Steamy, eddy: f32, n: f32) -> Steamy {
-    let slow = 1.0 - quickness(p);
-    if slow <= 0.0 { return s; }
-    let push = textureSampleLevel(inward, linear_clamp, uv, 0.0).xyz * (n - 0.5) * BULGE * min(eddy, 5.0) * slow;
-    if dot(push, push) < 0.0004 { return s; }
-    return steam_at(grid_uv(p + push));
+// Where the flow ends within a cell or two, its surface is smooth, whatever `cut` says. There a billow is looked up
+// nearer to the cloud's middle and a crease farther out, which moves the surface itself: this much from the lowest
+// crease to the highest crest.
+fn bulge(p: vec3f, uv: vec3f, eddy: f32) -> vec3f {
+    return textureSampleLevel(inward, linear_clamp, uv, 0.0).xyz * (BULGE * min(eddy, 5.0) * (1.0 - quickness(p)));
 }
 
 // The top of the cloud dissolves at a height that differs from place to place, or it would end in a flat lid.
@@ -178,24 +170,27 @@ struct Look {
     depth: f32,     // how far under the cloud's surface, in shares of fullness; negative outside
 }
 
-fn detailed(p: vec3f, uv: vec3f, s: Steamy, blur: f32) -> Look {
+// Where the cloud ends more than `clear` below what even the highest crest reaches, no billow is looked for.
+fn detailed(p: vec3f, uv: vec3f, blur: f32, clear: f32) -> Look {
     let eddy = eddy_size(p);
-    let n = billow(p, uv, s.flow, eddy, blur * 1.6);
+    let bulge = bulge(p, uv, eddy);
+    let most = steam_at(grid_uv(p + 0.5 * bulge));
+    let highest = fullness(p, most) - LOWEST_CUT;
+    if most.level <= DRY || highest < -clear { return Look(0.0, 0.0, min(highest, 0.0) - 0.5); }
+    let n = billow(p, uv, most.flow, eddy, blur * 1.6);
     let soft = mix(0.12, 0.25, smoothstep(3.0, 12.0, eddy));
     // The stream is whole where it leaves the bucket, and folds air in on its way.
     let deepest = mix(0.40, DEEPEST_CUT, smoothstep(1.0, 12.0, length(p - steam.exit)));
     let edge = 1.0 - near_edge(uv + vec3f(0.0, sagging(p, uv), 0.0));
-    let near = bulged(p, uv, s, eddy, n);
+    let near = steam_at(grid_uv(p + (n - 0.5) * bulge));
     let b = Steamy(near.share * edge, near.level, near.fill * edge, near.flow);
     let cut = mix(deepest, LOWEST_CUT, n);
     let depth = fullness(p, b) - cut;
     return Look(extinction(p, b, depth, cut, soft), n, depth);
 }
 
-fn steam_at(uv: vec3f) -> Steamy { return steam_in(uv, textureSampleLevel(cover, linear_clamp, uv, 0.0).xyz); }
-
-// The same where `cover` has been read already.
-fn steam_in(uv: vec3f, around: vec3f) -> Steamy {
+fn steam_at(uv: vec3f) -> Steamy {
     let here = textureSampleLevel(flow, linear_clamp, uv, 0.0);
+    let around = textureSampleLevel(cover, linear_clamp, uv, 0.0);
     return Steamy(here.w, around.x, around.z, here.xyz);
 }

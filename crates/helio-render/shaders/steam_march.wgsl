@@ -46,11 +46,12 @@ fn cross_box(origin: vec3f, dir: vec3f) -> vec2f {
 // no and paint it in flat patches. How far `q` lies under the surface or above it says which way the surface faces.
 fn hides(q: vec3f, reach: f32, footprint: f32) -> f32 {
     let uv = grid_uv(q);
-    let s = steam_at(uv);
-    if s.level <= DRY { return 0.0; }
-    var depth = fullness(q, s) - 0.5;
-    if depth > LOWEST_CUT - 0.5 { depth = detailed(q, uv, s, max(footprint, reach * 0.4)).depth; }
-    return smoothstep(-FACING, FACING, depth) * (1.0 - exp(-min(THICKNESS * s.level, THICKEST) * reach));
+    let level = textureSampleLevel(cover, linear_clamp, uv, 0.0).x;
+    if level <= DRY { return 0.0; }
+    let depth = detailed(q, uv, max(footprint, reach * 0.4), 0.5 * FACING).depth;
+    // Fades in, or the cells of the grid would show as flat patches of light.
+    let thick = min(THICKNESS * level, THICKEST) * smoothstep(DRY, 3.0 * DRY, level);
+    return smoothstep(-FACING, FACING, depth) * (1.0 - exp(-thick * reach));
 }
 const FACING: f32 = 0.25;
 
@@ -99,8 +100,7 @@ fn surface(r: Ray, a: f32, b: f32, there: Look, ds: f32, blur: f32) -> Found {
     for (var k = 0; k < 6 && high - low > 0.3 * ds; k++) {
         let middle = 0.5 * (low + high);
         let p = r.origin + r.dir * middle;
-        let uv = grid_uv(p);
-        let here = detailed(p, uv, steam_at(uv), blur);
+        let here = detailed(p, grid_uv(p), blur, 0.0);
         if here.thick * ds > 0.7 { high = middle; found = here; } else { low = middle; }
     }
     return Found(high, found);
@@ -123,18 +123,12 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
         (*m).steps++;
         let p = r.origin + r.dir * t;
         let uv = grid_uv(p);
-        let size = cell_size(p);
         let last = before;
         before = t;
-        let around = textureSampleLevel(cover, linear_clamp, uv, 0.0).xyz;
-        let across = size / max(abs(r.dir), vec3f(1e-3));
-        let cells = min(across.x, min(across.y, across.z));
-        if around.y <= 0.0 { t += empty_stretch(r, p, uv); clear = true; continue; }
+        if textureSampleLevel(cover, linear_clamp, uv, 0.0).y <= 0.0 { t += empty_stretch(r, p, uv); clear = true; continue; }
         let ds = max(0.08 + 0.10 * eddy_size(p), r.footprint * t * 1.2);
-        if around.x <= DRY || mix(1.0, around.z, evenness(p)) < LOWEST_CUT { t += max(ds * 1.5, cells); clear = true; continue; }
-        let s = steam_in(uv, around);
-        if is_empty(p, s) { t += ds * 1.5; clear = true; continue; }
-        var here = detailed(p, uv, s, r.footprint * t);
+        var here = detailed(p, uv, r.footprint * t, 0.0);
+        if here.thick <= 0.0 { t += ds * 1.5; clear = true; continue; }
         if clear && here.thick * ds > 0.7 {
             // The surface lies between here and the last step, which was a long one in clear air. Unless it is looked
             // for, the cloud is cut into terraces as far apart as the steps.
