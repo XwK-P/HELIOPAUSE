@@ -90,7 +90,9 @@ fn lazy_flame(p: vec3f) -> Fire {
     let down = -q.y / 2.1;
     let up = q.y / 0.8;
     let reach = max(down, up);
-    if reach >= 1.0 || r > 1.0 { return Fire(vec3f(0.0), 0.0); }
+    // Its last tongues burn out within this space.
+    let edge = max(down / 1.15, up);
+    if edge >= 1.0 || r > 1.0 { return Fire(vec3f(0.0), 0.0); }
     let wall = 1.1 * frame.nozzle_radius / size;
     let lip = wall + 0.24;
     let below = r / (mix(lip, max(lip, 0.80), smoothstep(0.0, 0.4, down)) * (1.0 - 0.75 * smoothstep(0.35, 1.0, down)));
@@ -105,7 +107,9 @@ fn lazy_flame(p: vec3f) -> Fire {
     let tongue = noise3(vec3f(cos(turn) * 2.6, t * 1.3 - p.y, sin(turn) * 2.6));
     // It is whole where it curls around the lip and breaks into tongues higher up.
     let whole = 0.5 * climbs * (1.0 - smoothstep(0.0, 0.35, up));
-    let body = 1.05 + whole - from_edge * from_edge - reach * reach * 0.9 + (sway - 0.5) * 1.7 + (lick - 0.5) * 1.1 + (tongue - 0.6) * mix(0.8, 1.6, climbs) * smoothstep(0.0, 0.4, reach);
+    let end = smoothstep(0.7, 1.0, edge);
+    let body = 1.05 + whole - from_edge * from_edge - reach * reach * 0.9 - 2.0 * end * end + (sway - 0.5) * 1.7
+        + (lick - 0.5) * 1.1 + (tongue - 0.6) * mix(0.8, 1.6, climbs) * smoothstep(0.0, 0.4, reach);
     let heat = smoothstep(0.05, 0.9, body);
     if heat <= 0.0 { return Fire(vec3f(0.0), 0.0); }
     let tint = mix(vec3f(2.6, 0.63, 0.02), vec3f(1.95, 0.80, 0.08), heat);

@@ -14,6 +14,6 @@ The gas leaves the nozzle straight and even, as in the simulation's own flow sol
 
 **Checks:** the free jet gives 6,900 cd within a fifth, pressure and temperature on the axis within a tenth, the shutdown flare within a factor of three of the simulation at every pressure and within a fifth at its peak, and the simulation team's own table of soot and sodium.
 
-**Known difference:** a smoky flame is drawn 560 K colder with six times the soot. That leaves its light alone and gives it its orange, which PRP-M22 allows (it sets the amount of soot by judgment).
+**Known difference:** a smoky flame is drawn 900 K colder with 25 times the soot. That leaves its light alone and gives it its orange, which PRP-M22 allows (it sets the amount of soot by judgment).
 
 **Known difference:** the bright spots stand where the direction wants them and fade as it asks, but they are longer than the 0.2 m it gives: 0.35 m for the first and 0.6 m for the second, between the points half as high as their tops. The simulation's own flow solution has them as long (the row "Core brightness from the side" of its table along the axis).

@@ -18,8 +18,8 @@ const MIXED: [f64; 11] = [288.0, 999.0, 1536.0, 1938.0, 2195.0, 2330.0, 2363.0, 
 const SLOW_FLAME: f64 = 0.14;
 /// A smoky flame gives off heat fast and burns this much colder, K, with this many times the soot. The two
 /// leave its light alone and turn it orange. Tuned by judgment.
-const SMOKY_COLDER: f64 = 560.0;
-const SMOKY_THICKER: f64 = 6.0;
+const SMOKY_COLDER: f64 = 900.0;
+const SMOKY_THICKER: f64 = 25.0;
 /// Ratio of heat capacities once the gas is in the open. It crosses a diamond in 0.1 ms, too fast for all of
 /// its chemistry to keep up, so it heats and cools a little more than it did in the nozzle.
 const FROZEN_GAMMA: f64 = 1.20;
@@ -97,7 +97,7 @@ impl JetTable {
 fn mixed(exhaust: f64, core: f64) -> f64 {
     let at = (exhaust.clamp(0.0, 1.0) * 10.0).min(9.999);
     let (i, f) = (at as usize, at.fract());
-    MIXED[i] * (1.0 - f) + MIXED[i + 1] * f + exhaust * (core - MIXED[10])
+    (MIXED[i] * (1.0 - f) + MIXED[i + 1] * f + exhaust * (core - MIXED[10])).max(MIXED[0])
 }
 
 /// Above about 2,450 K half of any further heat goes into breaking molecules apart.
@@ -145,7 +145,7 @@ impl Field {
         let hold = (jet.exit_pressure / (0.3 * jet.ambient_pressure)).min(1.0);
         let jet = Plume { separation_radius: jet.exit_radius * (0.55 + 0.45 * hold), ..jet };
         let smoky = ((0.5 - chamber) / 0.4).clamp(0.0, 1.0);
-        let soot = soot_share(chamber) * (1.0 + (SMOKY_THICKER - 1.0) * smoky);
+        let soot = soot_share(chamber) * SMOKY_THICKER.powf(smoky);
         let slices = march(&jet, length, ALONG, Wear::JET);
         Field { core_end: core_length(&slices[0], rated.gamma), slices, jet, soot, cooler: (330.0 + SMOKY_COLDER) * smoky }
     }

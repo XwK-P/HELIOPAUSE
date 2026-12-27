@@ -62,7 +62,7 @@ fn plume_fs(in: Fullscreen) -> @location(0) vec4f {
     let b = march(o, d, patch_, STRIKE_STEPS, noise.y, 1u);
     var leftover = March(vec3f(0.0), 1.0);
     if frame.lazy > 0.0 {
-        var tongues = box_span(o, d, frame.nozzle - vec3f(1.0, 2.1, 1.0), frame.nozzle + vec3f(1.0, 0.8, 1.0));
+        var tongues = box_span(o, d, frame.nozzle - vec3f(1.0, 2.42, 1.0), frame.nozzle + vec3f(1.0, 0.8, 1.0));
         tongues.y = min(tongues.y, end);
         leftover = march(o, d, tongues, 40u, noise.z, 2u);
     }
