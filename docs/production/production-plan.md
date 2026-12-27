@@ -38,8 +38,8 @@ Expect the right-hand column more than the left. Some milestone will fail. Both 
 Four rules carry the plan.
 
 1. **One milestone at a time.** Nothing of a later milestone is built before the one in front of it has passed. Only documents, figures and the numbered experiments run ahead.
-2. **At most three busy threads.** Our speed is set by the usage limit of Puyang's Claude plan and not by the number of threads. On 25 December, six busy threads used up a five-hour allowance in 33 minutes, and work ran for about 4 of 21 hours. On 26 December, five used one up in 27 minutes, six used up the next in 74, and after each everything waited about four hours. The third lasted almost three and a half hours, because the five threads busy in it used far fewer helpers. The fourth lasted almost two and a half, with about seven busy.
-3. **One thread, one package, its own paths.** The work is cut into 170 packages for threads, 22 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
+2. **At most three busy threads.** Our speed is set by the usage limit of Puyang's Claude plan and not by the number of threads. On 25 December, six busy threads used up a five-hour allowance in 33 minutes, and work ran for about 4 of 21 hours. On 26 December, five used one up in 27 minutes, six used up the next in 74, and after each everything waited about four hours. The third lasted almost three and a half hours, because the five threads busy in it used far fewer helpers. The fourth lasted almost two and a half, with about seven busy. The fifth was gone after about 80 minutes with about ten busy, and everything waited almost four hours again.
+3. **One thread, one package, its own paths.** The work is cut into 172 packages for threads, 22 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
 4. **The next judgment comes first.** Of all packages that can start, the one the next judgment needs goes before the rest.
 
 ## 2. What we need from Puyang
@@ -83,15 +83,14 @@ Two things we take as settled by your approval of the design on 25 December: the
 4. The coordinator passes on every ask in the list at once. People take longer than threads.
 5. After each judgment, the coordinator brings Puyang one short report: what passed, what it cost, what comes next, and which commits touched protected paths.
 
-**What to start next, as things stand on 26 December:**
+**What to start next, as things stand on 27 December:**
 
 | When this happens | Start |
 |---|---|
-| Now. The probe's tests, the check of pictures and the night engine's own tests are being written, and the campaign is merged | The Bench document |
 | The probe's tests are merged | The probe and the console panel |
-| Another place is free | The Record document, then the Procedures document, then teaching. The numbers for the Seat only when nothing for the Stand can start, because nobody needs them before the Stand is judged |
+| Another place is free | The Record document, then the Procedures document, then teaching. The Stand waits for all three. The second half of the Bench document and the numbers for the Seat only when nothing for the Stand can start, because nobody needs them before the Stand is judged |
 | The night engine's tests pass, and its clip is recorded on the Mac mini | Ask Puyang to judge it |
-| The two changes that still follow from the test rules are merged | The merge job, in the same thread |
+| The Record and the Procedures documents, the merge job and the way of working are finished, and the night engine is judged | The Stand's interfaces, which wait for a few more packages of the groundwork |
 
 **When things go wrong:**
 
@@ -133,21 +132,21 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 [work-packages.md](work-packages.md) holds the full list: what each package needs, owns, builds and must pass. This section explains the shape.
 
-### Groundwork: 28 packages, about 26 allowances
+### Groundwork: 29 packages, about 27 allowances
 
-The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, and the night engine, whose thread stays open for repairs. Three packages are open: the probe's tests, the check of pictures, and the Bench document. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
+The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, the engine and tank half of the Bench document, and the night engine, whose thread stays open for repairs. Four packages are open: the probe's tests, the check of pictures, the merge job, and the second half of the Bench document. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
 
 Then, in this order:
 
-1. **Test rules** (`ground/test-rules`): the register of checks, the guard and the verify command. They need no GitHub machines. **The merge job** (`ground/merge-job`) follows. GitHub's free machines work for us: on 26 December the verify command passed on Linux, Windows and Mac in 16 to 34 seconds. That was before the workspace contained Bevy, whose build is the real test of a free machine.
+1. **Test rules** (`ground/test-rules`): the register of checks, the guard and the verify command. They need no GitHub machines. **The merge job** (`ground/merge-job`) follows. GitHub's free machines work for us: on 26 December the verify command passed on Linux, Windows and Mac in 16 to 34 seconds. Since then the workspace contains Bevy. In the merge job's first trial, the whole check took about 10 minutes from nothing on free Linux and ARM machines, and about one minute with the libraries already built.
 2. **The 120 AU probe** with its tests, and **one console panel**. Together they are experiment X-05, a trial of how we work. Once both are merged, `ground/planted-errors` plants ten errors in copies of them, each written from the documents alone. Our checks and an ordinary review must catch nine. The list doesn't exist while the two are being built, so nobody has to hide it.
 3. **The night engine is tested, then judged**, then measured on the Mac mini and on a rented Windows PC. Someone who didn't build it writes its tests (`ground/night-engine-tests`), and its numbers are met before Puyang looks. Its code was started before the test rules existed, so `ground/engine-review` checks it under them before the Stand builds on it.
 4. **Our way of working is judged** (`ground/way-of-working`). It reports what a finished change really costs. The coordinator then replaces the sizes in this plan, the number of threads and the dates.
-5. **Four design documents** for the Stand: Bench, Record, teaching, Procedures. Each starts with the part the Stand needs.
+5. **Four design documents** for the Stand: Bench, Record, teaching, Procedures. Each starts with the part the Stand needs. For the Bench that part is merged. The ten families that no stand needs are a package of their own, `ground/doc-families`.
 
 All seven experiments that [the technical plan](../tech/09-risks-and-first-experiments.md#3-the-first-experiments) puts before feature work end here. The probe's tests are written beside X-01. The probe and the panel start once the night engine is merged, without waiting for its judgment, which changes the order given there.
 
-### The Stand: 27 packages, about 32 allowances
+### The Stand: 27 packages, about 33 allowances
 
 The technical director freezes the interfaces first and creates every empty crate, so that builders never touch a shared file. A test author then writes the tests. After that, most packages can run in any order, and two long chains decide the date, so their first packages go first. One is the simulation: the runtime, then `stand/wiring`, which connects the physics, then the bands and the Why trace. The other is what the player sees: content, shapes, the Console, then the Bench. `stand/design`, the calculation behind the Bench, ties them together: the bands and the Bench both wait for it. It can be built beside the shapes, once the content, the engine and the structure are merged. Both chains end in the assembled game.
 
@@ -172,7 +171,7 @@ Orbital physics, the trajectory planner, the first two hours of a campaign, the 
 
 A prototype for release 2's steepest wall. Release 1 does not wait for it.
 
-### Release 1: 35 packages, about 58 allowances
+### Release 1: 36 packages, about 58 allowances
 
 Weather, storms, radiation, the agency, crew careers, the whole Record, twelve part families, three launch sites, the Long Shot, and the campaign that joins them. Then an agent plays the campaign from the first static fire to the crossing, people play it, and we fix what they find.
 
