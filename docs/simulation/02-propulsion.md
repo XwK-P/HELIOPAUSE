@@ -477,9 +477,11 @@ stateDiagram-v2
 | No ignition | 10⁻⁴; 5 × 10⁻⁵ for pressure-fed engines | 10 if an inlet is outside its limits; 10 if pump metal is over 30 K above the boiling point |
 | Turbopump damaged at start | 10⁻⁴; none for pressure-fed engines | $\min(100,(Y_{req}/Y)^4)$ below the suction requirement of PRP-M8; 10 if gas at the inlet exceeds 2%; $1+10D$ for wear |
 
-**Chilldown.** Pump and line metal of mass $m_w$ cools with bleed flow $\dot m_b$, using 70% of the vapor's warming (Tuned):
+**Chilldown.** Pump and line metal of mass $m_w$ cools with bleed flow $\dot m_b$, using 70% of the vapor's warming (Tuned), and takes up heat from the air at $h_a$ watts per kelvin:
 
-$$m_w c_w\frac{dT_w}{dt}=-\dot m_b\left[h_{fg}+0.7 c_{p,v}(T_w-T_{sat})\right]$$
+$$m_w c_w\frac{dT_w}{dt}=h_a(T_{air}-T_w)-\dot m_b\min\left(1,\frac{T_w-T_{sat}}{5\text{ K}}\right)\left[h_{fg}+0.7 c_{p,v}(T_w-T_{sat})\right]$$
+
+The middle factor stands for metal so close to the boiling point that part of the flow stays liquid. The first engine has $m_w$ = 40 kg, $c_w$ = 420 J/(kg K) and $h_a$ = 6 W/K. It bleeds 0.15 kg/s of oxygen until the metal is within 30 K of the boiling point, and then 0.04 kg/s to keep it cold. These five are Tuned, and no source for a pump of this size was found. At 285 K the pump then needs 66 s and 10 kg of oxygen. With 72 kg of metal it would need 120 s. For another engine scale the metal, both bleeds and $h_a$ with the rated oxygen flow, which is 25.4 kg/s here, so that the time stays the same.
 
 ### PRP-M8 Inlet conditions, settling and depletion
 
