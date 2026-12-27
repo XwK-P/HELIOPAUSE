@@ -53,7 +53,7 @@ Every edit is one step of the same chain.
 - **A Commit never uses a band with a dotted edge.** If one is still open, the Commit panel says "bands are being computed" until it isn't, which takes a second.
 - **Where no runs can come,** the band of `design` is the last word. It has a solid edge, and no Commit waits. That holds for a part without a plan, for an article that doesn't go on this stand, and for every line judged "set" (5.5).
 
-**When a design is past a limit,** the Lines must still say something, because this is the screen of every attempt to find where it breaks. On the Bench the runs fly with parts that can't break (PRE-M4). The traces go on past the moment at which the first limit is crossed, in dim ink, and at that moment stands the name of the line. So the player reads two things: when it gets there, and what would follow if it held.
+**When a design is past a limit,** the Lines must still say something, because this is the screen of every attempt to find where it breaks. On the Bench the runs fly with parts that can't break (PRE-M4). The traces go on past the moment at which the first limit is crossed, in dim ink, and at that moment stands the name of the line. So the player reads two things: when it gets there, and what would follow if it held. A turbine that races is drawn only up to the speed at which its shaft would burst (PRP-M7).
 
 **When a figure has no band.** A line for which nobody has described the uncertainty shows its value with "no prediction band yet" (PRE-M2). In this half that is `boil-off` alone (5.5). A line or figure that is only counted, such as the hours, has no band and says nothing about it.
 

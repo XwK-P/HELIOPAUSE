@@ -103,7 +103,7 @@ All but `rated_cycles` may stand in `[work]` and `full_scale`. `barrel_skin` and
 
 In a vehicle a tank has two more figures, because an engine drinks from it: `burn_time`, the seconds a full tank lasts at full thrust (65.8 s for oxygen, 66.2 s for alcohol), and `inlet_pressure`, the lowest pressure at the pump during the plan. Without an engine they are absent, never zero, so a family file can't name them. `burn_time` may stand in the `[solve]` table of the vehicle, `inlet_pressure` may not, because it depends on the plan. One figure comes from the plan: `loaded_mass`, in kg.
 
-**Every unit is weighed** at the end of its build, engine and tank alike, inside the hours of `assembly`. From then on its `dry-mass` has no band. Before that, a tank's mass shows two values, basic and predicted. The predicted one has the allowance for growth of STR-M3: 15% while the draft changes and 10% from the Commit to build. The step of 5% in STR-M3 is for parts that are tested before they are weighed, and none here is. An engine has no such allowance. Its band before weighing is the unit spread of mass, ±2.9 kg for the supplied design.
+**Every unit is weighed** at the end of its build, engine and tank alike, inside the hours of `assembly`. From then on its `dry-mass` has no band. Before that, a tank's mass shows two values, basic and predicted. The predicted one has the allowance for growth of STR-M3: 15% while the draft changes and 10% from the Commit to build. The step of 5% in STR-M3 is for parts that are tested before they are weighed, and none here is. An engine has no such allowance. Its band before weighing is the unit spread of mass, ±3.0 kg for the supplied design.
 
 ## 4.6 Results the player can type, and when no tank closes
 
