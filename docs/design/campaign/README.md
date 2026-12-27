@@ -1,6 +1,6 @@
 # Campaign design
 
-Status: first version, 26 December 2026, written by the campaign designer. The executive producer left its five open choices to the team, and all five were decided as written on the same day (CAM 6.1). Two rulings were corrected that day after the art direction had read them: the ground under a crewed vehicle at rest on a world that is not yet landable (CAM 4.5), and the night lights near the eye (CAM 4.6).
+Status: first version, 26 December 2026, written by the campaign designer. The executive producer left its five open choices to the team, and all five were decided as written on the same day (CAM 6.1). Two rulings were corrected that day after the art direction had read them: the ground under a crewed vehicle at rest on a world that is not yet landable (CAM 4.5), and the night lights near the eye (CAM 4.6). The rule on solid motors was made exact for the Bench design (CAM 2.3).
 
 This folder says what the player does from the first static firing on 1 January 1951 to the crossing of the heliopause. It is the campaign document that the game design document asks for in its section 7.12, and it answers the questions that section 14.4 leaves to it. Release 1, which is Era I, is designed in full. Eras II to V are designed far enough to fix their capstones, their Studies, their new kind of flight and their evening, and to show that the whole arc fits the weekly automated playthrough.
 
