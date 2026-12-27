@@ -7,4 +7,5 @@ What a player can ask of the simulation, and what it reports back. A foundation 
 **Rules**
 - A command carries its source and that source's own running number, so a replay gives the same run.
 - Every refusal says why in a word the interface can show.
+- A channel has an address, `ChannelId`. A Console names what it switches by that address alone. `Throw` carries this order until the simulation has two-way channels.
 - Drawing and sound may not depend on this crate.
