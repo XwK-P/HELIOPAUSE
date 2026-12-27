@@ -1,6 +1,6 @@
 # Reference data of the 120 AU probe
 
-What NASA's own files and software say about the planets, about time and about five flights. The tests in [conformance/ground](../../conformance/ground) compare the game with these tables. One script, [make.py](make.py), makes all of them. Don't edit a table by hand: change the script and run it again.
+What NASA's own files and software say about the planets, about time and about eight flights. The tests in [conformance/ground](../../conformance/ground) compare the game with these tables. One script, [make.py](make.py), makes all of them. Don't edit a table by hand: change the script and run it again.
 
 | File | What | Checks |
 |---|---|---|
@@ -8,7 +8,7 @@ What NASA's own files and software say about the planets, about time and about f
 | `axes.csv` | The axes that turn with the same bodies, at 25 instants each, from pck00011 | ORB-V47 |
 | `dates.csv` | Dates in UTC and the same instants in TDB: 50 at random from 1951 to 1971, 100 from 1972 to 2149, and three around each leap second | ORB-V46 |
 | `flights.csv` | Two years of cruise: one beside the Earth's orbit, one as Voyager 1 flew it from 2 January 1981 | ORB-V24, ESC-T3 |
-| `passes.csv` | Where three flights start: past the Moon, into the Moon, and from an orbit around the Sun past the Earth | ORB-V48 |
+| `passes.csv` | Where six flights start: past the Moon, into the Moon, from an orbit around the Sun past the Earth, into the Earth, past Jupiter, and 200 days around the Sun | ORB-V48 |
 | `events.csv` | What happens on them (ORB-M8), and the body that the craft's numbers are kept about after each event (ORB-M6) | ORB-V48 |
 
 Times are whole ticks of 100 ns TDB since J2000. Everything else is in meters, meters per second and kilograms along the ICRF axes. Lines that start with `#` are notes, and the first line after them names the columns.
@@ -40,7 +40,7 @@ NASA's SPICE toolkit, version N0067, reads them, through the Python package spic
 
 The check allows 1 km, so the reference is 10,000 times better than what it judges.
 
-**Passes.** The forces are the same, without sunlight. The steps are 240 seconds, and every function whose zero is an event (ORB-M8) is looked at after each step. Where its sign changes, the time is halved down to 10 ns, each time with a new step from the same start. The nodes use the poles of pck00011. The spheres of influence are the 66,200 km and 925,000 km of ORB-M6. Apart from a closest approach to the origin, which is an apsis too, no two events come within a step of each other. No two of a flight have the same kind and body.
+**Passes.** The forces are the same, without sunlight. The steps are 240 seconds near the Earth and the Moon, an hour past Jupiter and 6 hours around the Sun, and every function whose zero is an event (ORB-M8) is looked at after each step. Where its sign changes, the time is halved down to 10 ns, each time with a new step from the same start. The nodes use the poles of pck00011. The spheres of influence are those of ORB-M6, with the numbers in [conformance/ground](../../conformance/ground/README.md#the-scenario): *a* (μ/μ of the Sun)^0.4 in three digits, with *a* the half axis of the mean orbit at J2000 from JPL. Apart from a closest approach to the origin, which is an apsis too, no two events come within a step of each other. No two of a flight have the same kind and body.
 
 Three other runs show how good the times are. The third is by the program of a reviewer, who wrote their own reader for DE440, forces, step control and search for events. The table gives the largest difference in the time of any event.
 
@@ -49,6 +49,9 @@ Three other runs show how good the times are. The third is by the program of a r
 | Past the Moon | 0.012 ms | 0.06 ms | 0.01 ms |
 | Into the Moon | 0.007 ms | 0.009 ms | 0.007 ms |
 | Past the Earth | 0.028 ms | 0.09 ms | 0.04 ms |
+| Into the Earth | 0.005 ms | 0.006 ms | 0.003 ms |
+| Past Jupiter | 0.001 ms | 0.007 ms | 0.001 ms |
+| Around the Sun | 0.001 ms | 0.001 ms | 0.04 ms |
 
 The check allows 1 ms, and 1 s for the edges of a sphere of influence.
 

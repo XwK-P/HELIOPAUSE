@@ -35,3 +35,8 @@ pub fn mistimed(known: &[Known], start: Ticks, now: Ticks, told: &[Event]) -> us
     let ahead = told.iter().filter(|e| e.at > now).count(); // not a limit: which events lie ahead of the clock
     ahead + told.len().abs_diff(due)
 }
+
+/// Whether the craft has hit something when the clock stands at `now`.
+pub fn is_hit(known: &[Known], start: Ticks, now: Ticks) -> bool {
+    known.iter().any(|k| k.kind == "impact" && k.at < (now - start) as f64 / SECOND as f64) // not a limit: whether the time of the impact has passed
+}

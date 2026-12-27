@@ -1,5 +1,9 @@
-# Flights without sunlight past the Earth and the Moon, from the Earth. Meters and m/s along the ICRF axes.
-flight,start,end,x,y,z,vx,vy,vz
-past the moon,-9791280000000000,-9787824000000000,-37682000.0,-45514000.0,-10419000.0,2137.0,-2724.3,-1073.5
-into the moon,-9791280000000000,-9788688000000000,-37682000.0,-45514000.0,-10419000.0,2111.0,-2747.5,-1048.1
-past the earth,31691952000000000,31705776000000000,-1163434000.0,-716292000.0,729101000.0,1242.13,929.4,-822.34
+# Flights without sunlight past planets and the Moon: the targets of their closest approaches, the body that the craft's numbers
+# are kept about at the start, and the one that the first place and velocity are measured from. Meters and m/s along the ICRF axes.
+flight,start,end,targets,origin,about,x,y,z,vx,vy,vz
+past the moon,-9791280000000000,-9787824000000000,earth+moon,earth,earth,-37682000.0,-45514000.0,-10419000.0,2137.0,-2724.3,-1073.5
+into the moon,-9791280000000000,-9788688000000000,earth+moon,earth,earth,-37682000.0,-45514000.0,-10419000.0,2111.0,-2747.5,-1048.1
+past the earth,31691952000000000,31705776000000000,earth+moon,sun,earth,-1163434000.0,-716292000.0,729101000.0,1242.13,929.4,-822.34
+into the earth,9837936000000000,9839664000000000,earth+moon,earth,earth,60000000.0,0.0,10000000.0,2250.0,700.0,100.0
+past jupiter,-2528496000000000,-2450736000000000,jupiter system,sun,sun,-700655166000.0,350017730000.0,139541673000.0,-14123.4,-21498.1,-1891.0
+around the sun,3262896000000000,3435696000000000,venus,sun,barycenter,100000000000.0,90000000000.0,20000000000.0,-14000.0,20000.0,8000.0

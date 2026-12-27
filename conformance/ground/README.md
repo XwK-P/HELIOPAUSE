@@ -48,7 +48,17 @@ sphere = 3.0e7                  # m, its sphere of influence. One body has none:
 at     = [0.0, 0.0, 0.0]        # m, from the barycenter
 ```
 
-**Without `[[body]]` the sky is the real one.** Its bodies are `sun`, `mercury`, `venus`, `earth`, `moon`, and `mars system`, `jupiter system`, `saturn system`, `uranus system`, `neptune system` and `pluto system`, each at the barycenter of the planet and its moons. All of them pull, as ORB-M5 says, and so does the Sun's relativity term. Gravity fields (ORB-M2) and shadows (ORB-M7) are not part of the probe. The spheres of influence are those of ORB-M6, exactly 66,200 km for the Moon and 925,000 km for the Earth. The ground of a real body is a sphere with the mean radius of [constants.md](../../docs/simulation/reference/constants.md). The planets are known from 0h TDB on 1 January 1951 to 0h TDB on 1 January 2150, both included. A time outside that, in the scenario or in a request, is an error.
+**Without `[[body]]` the sky is the real one.** Its bodies are `sun`, `mercury`, `venus`, `earth`, `moon`, and `mars system`, `jupiter system`, `saturn system`, `uranus system`, `neptune system` and `pluto system`, each at the barycenter of the planet and its moons. All of them pull, as ORB-M5 says, and so does the Sun's relativity term. Gravity fields (ORB-M2) and shadows (ORB-M7) are not part of the probe. The ground of a real body is a sphere with the mean radius of [constants.md](../../docs/simulation/reference/constants.md), for a system that of its planet. The spheres of influence are those of ORB-M6, exactly these:
+
+| Body | Sphere of influence, km | Body | Sphere of influence, km |
+|---|---|---|---|
+| `mercury` | 112,000 | `jupiter system` | 48,200,000 |
+| `venus` | 616,000 | `saturn system` | 54,600,000 |
+| `earth` | 925,000 | `uranus system` | 51,800,000 |
+| `moon` | 66,200 | `neptune system` | 86,700,000 |
+| `mars system` | 577,000 | `pluto system` | 3,290,000 |
+
+The planets are known from 0h TDB on 1 January 1951 to 0h TDB on 1 January 2150, both included. A time outside that, in the scenario or in a request, is an error.
 
 **With `[[body]]` only the bodies of the file exist.** Each stays at rest at its place forever. This is a sky in which the right answer is known in closed form, and it has no first or last date. The relativity term and sunlight come from a body named `sun`, if there is one. The pole of such a body is the third axis.
 
@@ -58,9 +68,9 @@ The gravity of planets and stars, where the origin is, how steps are chosen and 
 
 | Request | Answer | Meaning |
 |---|---|---|
-| `{"do":"advance","until":T}` | `{"clock":T}` | Moves the campaign clock to T, a grid time (a multiple of 100,000 ticks). A time before the clock is an error. A stop for danger doesn't end the request: `helio` calls `advance` again until the clock is there |
+| `{"do":"advance","until":T}` | `{"clock":T,"calls":n}` | Moves the campaign clock to T, a grid time (a multiple of 100,000 ticks). A time before the clock is an error. A stop for danger doesn't end the request: `helio` calls `advance` again until the clock is there. `calls` says how many calls it made, without those that went on after such a stop |
 | the same with `"look_ahead":n` | | `Effort::look_ahead` of each call, in ticks. 0 if left out |
-| the same with `"warp":w` | | Moves the clock as the driver does at this warp factor: 60 calls for each real second, so each goes w/60 seconds further, rounded up to a grid time. Above 100,000 Campaign is allowed (docs/tech/02, section 7). If left out, one call goes all the way |
+| the same with `"warp":w` | | Moves the clock as the driver does at this warp factor: 60 calls for each real second, so each goes w/60 seconds further, rounded up to a grid time. Above 100,000 Campaign is allowed (docs/tech/02, section 7). The last goes only to T. If left out, one call goes all the way |
 | `{"do":"hash"}` | `{"hash":"9be2…"}` | The hash of the World, as text |
 | `{"do":"events"}` | `{"events":[{"at":t,"kind":"enter","body":"rock"}]}` | Every event from the start up to the clock, in order, and none after it. An event is there as soon as the clock has passed it |
 | `{"do":"hold","origin":"moon"}` | `{"clock":T}` | From the clock on, the craft's numbers are kept about this body, whatever the spheres of influence say. `null` gives the choice back to them. It changes no force and cuts the path as a command does |
@@ -77,7 +87,7 @@ The gravity of planets and stars, where the origin is, how steps are chosen and 
 | `ascending node`, `descending node` | **r** · pole rises or falls through zero. The pole is the third of the body's axes at that time, for a system those of its planet | The origin |
 | `enter`, `leave` | The distance falls through the sphere of influence, or rises through 1.1 times that | The body whose sphere it is. A craft is inside from an `enter` to the next `leave`, so neither comes twice in a row. They are found while the origin is held, too |
 | `closest` | The closest approach to a target | The target |
-| `impact` | The distance falls through the body's radius | The body. The craft is gone after it: a request for its `truth` gets an error |
+| `impact` | The distance falls through the body's radius | The body. The craft is gone as soon as the clock has passed it, and not before, however far a call looks ahead: a request for its `truth` then gets an error |
 
 **UTC** is turned into TDB as SPICE does with `naif0012.tls`: leap seconds, 32.184 s, and that file's formula for TDB minus TT. A leap second is written `23:59:60`. Before 1972 TAI minus UTC is held at 9 s ([docs/simulation/00](../../docs/simulation/00-foundations.md), section 3).
 
@@ -102,10 +112,16 @@ state    = "passing"            # or "target"
 |---|---|---|
 | none | Every check with the state `passing` holds, or there is none | 0 |
 | | A check with the state `passing` doesn't hold | 1 |
-| | The file or the command line can't be used: no such file, not TOML, an unknown key, name or option, a value that is not a number, a time before the start, or a time at which the planets aren't known | 2 |
+| | The file or the command line can't be used: no such file, not TOML, a key that is missing or unknown, an unknown body, quantity, state or option, a value that is not a number, a time before the start, or a time at which the planets aren't known | 2 |
 | `--crash-at <ticks>` | The core panics when its clock gets there. This is how the exit code of a crash is shown | 3 |
 | `--work <n>` | The flight may take at most this many evaluations of the forces | 4 if it needs more |
 | `--seconds <s>` | It may take at most this many seconds of real time | 5 if it needs more |
+
+**What the tests of the probe leave out.** They don't notice when these are wrong, because the path or the answers change by less than a limit or not at all, so the reviewer of the probe reads its code for them:
+
+- that a step ends at every joint of the planet tables and at the grid time where the origin changes, and that the numbers are converted there (ORB-M6). With the segments of ORB-M1 a craft that jumps along stays within every limit;
+- the pull of Pluto;
+- events at Mercury, Mars, Saturn, Uranus, Neptune and Pluto, and impacts on any real body but the Earth and the Moon. The flights in the real sky meet the Sun, Venus, the Earth, the Moon and Jupiter.
 
 ## The panel
 
@@ -183,7 +199,7 @@ A gauge is labeled in the unit a person reads, and that unit is written on it: `
 - The `rect` of a piece of lettering holds all of it. It is at least as high as its capitals, and for each character at least two fifths of that wide.
 - Places that touch don't overlap. Up to a hundredth of a pixel is forgiven, so 32-bit numbers will do.
 
-**What these tests leave out.** They don't see colors, they can't tell whether lettering that is none of the above says something false, such as `On` at the wrong end of a lever or a second unit, and they try one panel size. The reviewer of the panel looks at a picture of it for these.
+**What the tests of the panel leave out.** They don't see colors, they can't tell whether lettering that is none of the above says something false, such as `On` at the wrong end of a lever or a second unit, and they try one panel size. The reviewer of the panel looks at a picture of it for these.
 
 The rules for the panel are in [docs/tech/06](../../docs/tech/06-content-and-assets.md), section 2 and CON-20 to CON-22, and in [docs/direction/30](../../docs/direction/30-interface.md), IFC-07 to IFC-09 and IFC-13. Nothing else from those documents has to be on this first panel.
 

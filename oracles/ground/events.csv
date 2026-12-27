@@ -15,3 +15,16 @@ past the earth,31699727989450600,closest,earth,earth
 past the earth,31699727989450600,periapsis,earth,earth
 past the earth,31700409122871196,ascending node,earth,earth
 past the earth,31704501849214027,leave,earth,sun
+into the earth,9838387794179489,apoapsis,earth,earth
+into the earth,9838719184579650,descending node,earth,earth
+into the earth,9838986703017575,impact,earth,earth
+past jupiter,-2525395697638378,enter,jupiter system,jupiter system
+past jupiter,-2492207946041098,closest,jupiter system,jupiter system
+past jupiter,-2492207946041098,periapsis,jupiter system,jupiter system
+past jupiter,-2491450809622694,ascending node,jupiter system,jupiter system
+past jupiter,-2455609101046940,leave,jupiter system,sun
+around the sun,3279468362717998,apoapsis,sun,sun
+around the sun,3359090351818488,ascending node,sun,sun
+around the sun,3369680221132303,periapsis,sun,sun
+around the sun,3403681647111644,closest,venus,sun
+around the sun,3419968898921895,descending node,sun,sun

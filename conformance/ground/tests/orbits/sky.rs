@@ -30,6 +30,13 @@ fn places_the_planets() {
             misses.push(miss(name, from, *at, State { r: minus(there.r, here.r), v: minus(there.v, here.v) }));
         }
     }
+    // Where a body is also follows from where the craft is from there. The clock stands at J2000 all the time.
+    let from_barycenter = sky.truth("barycenter");
+    for (name, _, there) in bodies.iter().filter(|(_, at, _)| *at == 0) {
+        let from_there = sky.truth(name);
+        let (r, v) = (minus(from_barycenter.r, from_there.r), minus(from_barycenter.v, from_there.v));
+        misses.push([distance(r, there.r), distance(v, there.v) * 1e3]);
+    }
     report("ORB-V45a", "largest distance of a body from DE440", largest(misses.iter().map(|m| m[0])));
     report("ORB-V45b", "largest error of a body's velocity from DE440", largest(misses.iter().map(|m| m[1])));
 }

@@ -1,7 +1,7 @@
-//! ORB-V48: three flights among the real planets, against flights with DE440 (oracles/ground).
+//! ORB-V48: six flights among the real planets, against flights with DE440 (oracles/ground).
 
 use conformance_ground::kepler::State;
-use conformance_ground::known::{Known, compare, mistimed};
+use conformance_ground::known::{Known, compare, is_hit, mistimed};
 use conformance_ground::probe::{Probe, Scenario};
 use conformance_ground::table::{cell, rows, vector};
 use conformance_ground::{DAY, GRID, SECOND, Ticks};
@@ -13,7 +13,7 @@ struct Pass {
     scenario: Scenario,
     end: Ticks,
     known: Vec<Known>,
-    /// When each of them happens, and the body that the numbers are kept about after it.
+    /// The start and the time of each of them, and the body that the numbers are kept about from then on.
     after: Vec<(Ticks, String)>,
 }
 
@@ -21,18 +21,19 @@ fn passes() -> Vec<Pass> {
     let events = rows("events.csv", "flight,ticks,kind,body,origin");
     let pass = |row: Vec<String>| {
         let start: Ticks = cell(&row, 1);
-        let first = State { r: vector(&row, 3), v: vector(&row, 6) };
-        let scenario = Scenario { targets: vec!["earth", "moon"], ..Scenario::new(start, "earth", first) };
+        let first = State { r: vector(&row, 6), v: vector(&row, 9) };
+        let scenario = Scenario { targets: row[3].split('+').map(String::from).collect(), ..Scenario::new(start, &row[5], first) };
         let mine: Vec<_> = events.iter().filter(|e| e[0] == row[0]).collect();
         let known = |e: &&Vec<String>| Known { at: (cell::<Ticks>(e, 1) - start) as f64 / SECOND as f64, kind: e[2].clone(), body: e[3].clone() };
-        Pass { scenario, end: cell(&row, 2), known: mine.iter().map(known).collect(), after: mine.iter().map(|e| (cell(e, 1), e[4].clone())).collect() }
+        let after = [(start, row[4].clone())].into_iter().chain(mine.iter().map(|e| (cell(e, 1), e[4].clone()))).collect();
+        Pass { scenario, end: cell(&row, 2), known: mine.iter().map(known).collect(), after }
     };
-    rows("passes.csv", "flight,start,end,x,y,z,vx,vy,vz").into_iter().map(pass).collect()
+    rows("passes.csv", "flight,start,end,targets,origin,about,x,y,z,vx,vy,vz").into_iter().map(pass).collect()
 }
 
 /// The kind and error of each event, and how much else is wrong.
 ///
-/// The clock stops halfway between one event and the next. There the origin may be held for a minute and let go again,
+/// The clock stops halfway between one event and the next. A craft that hits something is there until then and gone after it. There the origin may be held for a minute and let go again,
 /// which gives it back to the spheres of influence.
 fn fly(pass: &Pass, let_go: bool) -> (Vec<(String, f64)>, usize) {
     let mut probe = Probe::fly(&pass.scenario);
@@ -47,7 +48,9 @@ fn fly(pass: &Pass, let_go: bool) -> (Vec<(String, f64)>, usize) {
         }
         probe.advance_looking_ahead(stop, 30 * DAY);
         wrong += mistimed(&pass.known, start, stop, &probe.events());
-        if probe.is_gone() {
+        let gone = probe.is_gone();
+        wrong += usize::from(gone != is_hit(&pass.known, start, stop));
+        if gone {
             continue;
         }
         if let_go {
@@ -61,12 +64,11 @@ fn fly(pass: &Pass, let_go: bool) -> (Vec<(String, f64)>, usize) {
     }
     probe.advance(pass.end);
     let (errors, missed) = compare(&pass.known, start, &probe.events());
-    let hits = pass.known.iter().any(|k| k.kind == "impact");
-    (errors, wrong + missed + usize::from(hits != probe.is_gone()))
+    (errors, wrong + missed + usize::from(is_hit(&pass.known, start, pass.end) != probe.is_gone()))
 }
 
 #[test]
-fn meets_the_moon_and_the_earth() {
+fn meets_planets_and_the_moon() {
     let flown: Vec<_> = passes().iter().flat_map(|pass| [fly(pass, false), fly(pass, true)]).collect();
     let wrong: usize = flown.iter().map(|(_, wrong)| wrong).sum();
     let (edges, others): (Vec<_>, Vec<_>) = flown.into_iter().flat_map(|(errors, _)| errors).partition(|(kind, _)| ["enter", "leave"].contains(&kind.as_str()));

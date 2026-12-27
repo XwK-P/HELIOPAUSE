@@ -42,17 +42,17 @@ pub struct Scenario {
     pub mass: f64,
     pub sunlit_area: f64,
     /// The body that the first position and velocity are measured from.
-    pub about: &'static str,
+    pub about: String,
     pub first: State,
-    pub targets: Vec<&'static str>,
+    pub targets: Vec<String>,
     /// Empty for the real sky.
     pub bodies: Vec<Body>,
 }
 
 impl Scenario {
     /// A craft of 1,000 kg that sunlight doesn't push, in the real sky.
-    pub fn new(start: Ticks, about: &'static str, first: State) -> Scenario {
-        Scenario { start, mass: 1000.0, sunlit_area: 0.0, about, first, targets: Vec::new(), bodies: Vec::new() }
+    pub fn new(start: Ticks, about: &str, first: State) -> Scenario {
+        Scenario { start, mass: 1000.0, sunlit_area: 0.0, about: about.into(), first, targets: Vec::new(), bodies: Vec::new() }
     }
 
     /// The same among these bodies only.
@@ -147,16 +147,19 @@ impl Probe {
         self.clock(&json!({"do": "advance", "until": until, "look_ahead": look_ahead}), until);
     }
 
-    /// Moves the clock as the game does at this warp factor.
-    pub fn advance_at_warp(&mut self, until: Ticks, warp: u32) {
-        self.clock(&json!({"do": "advance", "until": until, "warp": warp}), until);
+    /// Moves the clock as the game does at this warp factor, and tells in how many calls.
+    pub fn advance_at_warp(&mut self, until: Ticks, warp: u32) -> Ticks {
+        self.clock(&json!({"do": "advance", "until": until, "warp": warp}), until)
     }
 
-    fn clock(&mut self, request: &Value, until: Ticks) {
-        let clock = whole(&self.program.ask(request), "clock");
+    /// How many calls it took.
+    fn clock(&mut self, request: &Value, until: Ticks) -> Ticks {
+        let answer = self.program.ask(request);
+        let clock = whole(&answer, "clock");
         if clock != until {
             panic!("{request} left the clock at {clock}");
         }
+        whole(&answer, "calls")
     }
 
     /// Keeps the craft's numbers about this body, or lets the spheres of influence choose again.

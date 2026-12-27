@@ -139,7 +139,7 @@ unit     = ""
 source   = "oracles/ground/events.csv, made with DE440 and SPICE"
 venue    = "component test"
 state    = "target"
-note     = "The document says none. A craft that is still there after it hit the Moon, or gone without a hit, counts as one more."
+note     = "The document says none. A craft that is still there after it hit the Moon or the Earth, or gone before, counts as one more."
 
 [[check]]
 id       = "ESC-T3"
@@ -149,6 +149,7 @@ unit     = "km per year"
 source   = "docs/simulation/missions/escape-probe.md, section 4"
 venue    = "headless mission"
 state    = "target"
+note     = "There is no result if the clock didn't move in as many calls as each warp needs, because a program that ignores the warp would arrive at the same place, too."
 
 [[check]]
 id       = "RUN-02"
@@ -159,7 +160,7 @@ unit     = ""
 source   = "docs/tech/02, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The document says one hash. The test looks ahead 0, 1 and 30 days. It also compares where the craft is and every event, because a hash that leaves something out would hide a difference. The content change mid-flight comes with the Stand, which has content, and gets a row of its own."
+note     = "The document says one hash. The test looks ahead 0, 1 and 30 days in calls of a day, and flies once in calls of 3 hours. It also compares where the craft is and every event, because a hash that leaves something out would hide a difference. The content change mid-flight comes with the Stand, which has content, and gets a row of its own."
 
 [[check]]
 id       = "RUN-09"
@@ -179,7 +180,7 @@ unit     = ""
 source   = "docs/tech/02, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The document says known events are found, so none may be missed. An event nobody caused is as wrong as a missing one. Section 6, step 7, logs events in the order of time, none before the clock is there, and all once it has passed them. A craft that is still there after it hit the ground, or gone without a hit, counts as one more."
+note     = "The document says known events are found, so none may be missed. An event nobody caused is as wrong as a missing one. Section 6, step 7, logs events in the order of time, none before the clock is there, and all once it has passed them. A craft that is still there after it hit the ground, or gone before, counts as one more."
 
 [[check]]
 id       = "ARC-01"
@@ -212,7 +213,7 @@ unit     = ""
 source   = "docs/tech/07, section 4"
 venue    = "headless mission"
 state    = "target"
-note     = "The document says the documented code for each outcome, so none may differ. An outcome that writes anything but JSON to standard output counts as wrong, too, and so does a flight that doesn't write the result of each check (section 4)."
+note     = "The document says the documented code for each outcome, so none may differ. An outcome that writes anything but JSON to standard output counts as wrong, too, and so does a flight that doesn't write the result of each check, with the right distance to 100 m (section 4)."
 
 [[check]]
 id       = "TST-06"

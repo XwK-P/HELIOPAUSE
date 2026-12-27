@@ -4,7 +4,7 @@ use conformance_ground::kepler::State;
 use conformance_ground::probe::{Probe, Scenario};
 use conformance_ground::table::{cell, rows, vector};
 use conformance_ground::vector::distance;
-use conformance_ground::{DAY, Ticks};
+use conformance_ground::{DAY, GRID, SECOND, Ticks};
 use conformance_register::{largest, report};
 
 /// The flights of oracles/ground and where they end, from the Sun.
@@ -28,18 +28,28 @@ fn cruises_for_a_year() {
     report("ORB-V24", "largest distance from the reference flights after a year of cruise", largest(flights().into_iter().map(miss)));
 }
 
+/// How many calls the driver needs for this time: 60 for each real second, each to a grid time.
+fn calls(time: Ticks, warp: u32) -> Ticks {
+    let each = (Ticks::from(warp) * SECOND / 60 + GRID - 1) / GRID * GRID;
+    (time + each - 1) / each
+}
+
 /// Voyager 1 from seven weeks after Saturn, past 120 au, to 2 January 2016.
 #[test]
 fn arrives_at_the_same_place_at_every_warp() {
     let years = 35;
     let (scenario, _, _) = flights().pop().expect("the second flight starts as Voyager 1 did");
-    let fly = |warp| {
+    let fly = |warp: u32| {
         let mut probe = Probe::fly(&scenario);
+        let (mut clock, mut wrong) = (scenario.start, 0);
         for year in 1..=years {
             // With a leap day in every fourth year.
-            probe.advance_at_warp(scenario.start + (year * 365 + year / 4) * DAY, warp);
+            let until = scenario.start + (year * 365 + year / 4) * DAY;
+            wrong += usize::from(probe.advance_at_warp(until, warp) != calls(until - clock, warp));
+            clock = until;
         }
-        probe.truth("sun").r
+        // A program that ignores the warp would arrive at the same place, too.
+        if wrong == 0 { probe.truth("sun").r } else { [f64::NAN; 3] }
     };
     let (coast, fastest) = std::thread::scope(|s| {
         let coast = s.spawn(|| fly(100_000));

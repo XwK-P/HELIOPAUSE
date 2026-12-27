@@ -11,8 +11,9 @@ const HALF_DAY: Ticks = DAY / 2;
 /// Four flights in the orbit of Artemis I that start 2.5 days apart.
 ///
 /// Where two segments of a fitted Moon meet, it jumps, and a craft whose numbers are kept about it must not jump along. The
-/// tests don't know where that is. These flights last 4 days each and cover 11.5 days without a gap, and ORB-M1's segments of
-/// the Moon last 4.55 days. So wherever they begin, one ends during a flight, and at least 18 hours before its end.
+/// tests don't know where that is. These flights last 4 days each and cover 11.5 days without a gap. So wherever the segments
+/// begin, one that is shorter than 10 days ends during a flight. With the 4.55 days of ORB-M1 even a craft that jumps along stays
+/// within the limit. With segments of 7 days and more it doesn't.
 fn starts() -> [Scenario; 4] {
     let mut probe = Probe::fly(&Scenario::new(IN_LUNAR_ORBIT, "earth", ORION));
     [0, 1, 2, 3].map(|n| {
