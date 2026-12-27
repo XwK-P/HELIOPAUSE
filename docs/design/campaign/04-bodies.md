@@ -114,7 +114,7 @@ For a machine that was right but for the picture, because it would have stood on
 | | Arrives hard | Arrives softly |
 |---|---|---|
 | **Nobody aboard** | An impact, as the game design document says. The Record names the limit of the release. Everything measured up to the touch is kept. | A contact, as the game design document says. The vehicle is inert from then on. Everything measured up to the touch is kept. |
-| **Crew aboard** | A loss, by physics. The vehicle was destroyed by its speed, on any world, in any release. An Inquiry opens, as for any loss of a Crew member (GDD 7.6), and its cause is the flight. | A contact. The vehicle comes to rest on the ground as it is drawn, slope included, and what the touch didn't break goes on working: its life support, power, link and engines run as they did in flight. It may lift off if it still can, which in release 1, without landing legs, will hardly ever be so. Nothing can be done outside it: no Site, no work in a suit, no vehicle driven. |
+| **Crew aboard** | Physics decides, as on any world in any release. Mostly it is a loss: an Inquiry opens, as for any loss of a Crew member (GDD 7.6), and its cause is the flight. Those who live through it are treated as after a soft touch. | A contact. The vehicle comes to rest on the ground as it is drawn, slope included, and what the touch didn't break goes on working: its life support, power, link and engines run as they did in flight. It may lift off if it still can, which in release 1, without landing legs, will hardly ever be so. Nothing can be done outside it: no Site, no work in a suit, no vehicle driven. |
 
 What the fourth case needs:
 

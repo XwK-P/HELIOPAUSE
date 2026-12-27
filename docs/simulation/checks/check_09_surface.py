@@ -993,7 +993,7 @@ def rims(rim, mass, inertia, alpha, axis, v0=0.0, n_pt=72, crush=6.4e3, mu=0.4, 
     turn = np.arange(n_pt)*2*math.pi/n_pt
     P = np.concatenate([np.stack([rr*np.cos(turn), rr*np.sin(turn), np.full(n_pt, h)], 1) for h, rr in rim])
     I, up = np.array(inertia, float), np.array([-math.sin(alpha), 0, math.cos(alpha)])
-    far = 1 + (P**2).sum(1).max()*mass/I.min()
+    far = 1 + (((P**2).sum(1)[:, None] - P**2).max(0)*mass/I).max()
     c = np.array(axis, float)
     b = np.cross([0, 1.0, 0] if abs(c[1]) < 0.9 else [1.0, 0, 0], c)
     b /= np.linalg.norm(b)
@@ -1009,8 +1009,8 @@ def rims(rim, mass, inertia, alpha, axis, v0=0.0, n_pt=72, crush=6.4e3, mu=0.4, 
         for j in range(len(rim)):
             look[[j*n_pt + (low + k) % n_pt for k in (-1, 0, 1)]] = True
         new = look & ~on & (X[:, 2] < 0)
-        A[new] = X[new]*[1, 1, 0]
-        on = (on | new) & (X[:, 2] <= 0)
+        A[new] = X[new]                                        # where it is found, or the spring would start loaded
+        on = (on | new) & (X[:, 2] <= A[:, 2])
         n = max(on.sum(), 1)
         ku = min(crush/0.01, 0.04*mass/(n*dt*dt*far))
         cu = math.sqrt(ku*mass/n)                              # 0.5 of critical on each place's part of the mass
@@ -1058,11 +1058,12 @@ case("SRF-V22a", "speed of that tank after 20 s on 12 deg, 72 places", rims(*tan
 case("SRF-V22b", "deepest dip of its rim into the ground on 5 deg, 72 places", 100*dip, (0.0, px), 0.0, "cm", "range")
 
 show("5 t on a nozzle 1 m across that takes 17 kN, center of mass 3 m up: static limit", math.degrees(math.atan(0.5/3)), "deg")
-for name, v0, slopes in (("upright at 0.05 m/s", 0.05, (2.0, 2.5)), ("upright at 1 m/s", 1.0, (0.0, 4.0, 5.0)), ("upright at 2 m/s", 2.0, (0.0, 7.0)),
-                         ("parallel to the ground at 0.05 m/s", 0.05, (8.0, 8.5))):
+for name, v0, side, slopes in (("upright at 0.05 m/s", 0.05, 0, (2.0, 2.5)), ("upright at 1 m/s", 1.0, 0, (0.0, 4.0, 5.0)), ("upright at 2 m/s", 2.0, 0, (0.0, 7.0)),
+                               ("parallel to the ground at 0.05 m/s", 0.05, 0, (8.0, 8.5)), ("parallel but for 0.3 deg sideways", 0.05, 0.3, (6.0, 7.0))):
     for deg in slopes:
-        a = math.radians(deg)
-        _, _, dent, gone = rims([(-3.0, 0.5)], 5000.0, (16000.0, 16000.0, 2000.0), a, (0, 0, 1.0) if "par" in name else (-math.sin(a), 0, math.cos(a)), v0=v0, crush=17e3)
+        a, tilt = math.radians(deg), 0.0 if "par" in name else math.radians(deg)
+        axis = np.array([-math.sin(tilt), math.sin(math.radians(side)), math.cos(tilt)])
+        _, _, dent, gone = rims([(-3.0, 0.5)], 5000.0, (16000.0, 16000.0, 2000.0), a, axis/np.linalg.norm(axis), v0=v0, crush=17e3)
         show(f"   {name} on {deg:g} deg: {'topples' if gone else 'stands'}, rim dented by", 100*dent, "cm")
 
 n_miss = sum(not k[-1] for k in results)
