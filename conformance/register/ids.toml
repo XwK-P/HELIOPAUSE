@@ -699,7 +699,7 @@ RUN-20 = { in = "docs/tech/02-simulation-runtime.md", words = "8bb10889" }
 RUN-21 = { in = "docs/tech/02-simulation-runtime.md", words = "54ce660c" }
 RUN-22 = { in = "docs/tech/02-simulation-runtime.md", words = "5f103474" }
 RUN-23 = { in = "docs/tech/02-simulation-runtime.md", words = "b2a6aae6" }
-RUN-24 = { in = "docs/tech/02-simulation-runtime.md", words = "b4c3352d" }
+RUN-24 = { in = "docs/tech/02-simulation-runtime.md", words = "d9d253b8" }
 RUN-25 = { in = "docs/tech/02-simulation-runtime.md", words = "bbcb816d" }
 RUN-26 = { in = "docs/tech/02-simulation-runtime.md", words = "49595076" }
 RUN-27 = { in = "docs/tech/02-simulation-runtime.md", words = "99589896" }
@@ -715,7 +715,7 @@ SAV-09 = { in = "docs/tech/04-saves-and-replay.md", words = "0688c36a" }
 SAV-10 = { in = "docs/tech/04-saves-and-replay.md", words = "026027f8" }
 SAV-11 = { in = "docs/tech/04-saves-and-replay.md", words = "9a4cedd2" }
 SAV-12 = { in = "docs/tech/04-saves-and-replay.md", words = "87c785e0" }
-SAV-13 = { in = "docs/tech/04-saves-and-replay.md", words = "d83b08b7" }
+SAV-13 = { in = "docs/tech/04-saves-and-replay.md", words = "5a323b87" }
 SAV-14 = { in = "docs/tech/04-saves-and-replay.md", words = "f0405a81" }
 SAV-15 = { in = "docs/tech/04-saves-and-replay.md", words = "5db8dd4b" }
 SAV-16 = { in = "docs/tech/04-saves-and-replay.md", words = "3884bad4" }
@@ -730,7 +730,7 @@ SAV-24 = { in = "docs/tech/04-saves-and-replay.md", words = "e9e17838" }
 SAV-25 = { in = "docs/tech/04-saves-and-replay.md", words = "b12cb30e" }
 SAV-26 = { in = "docs/tech/04-saves-and-replay.md", words = "c1650a93" }
 SAV-27 = { in = "docs/tech/04-saves-and-replay.md", words = "2df5d6b3" }
-SAV-28 = { in = "docs/tech/04-saves-and-replay.md", words = "a512b500" }
+SAV-28 = { in = "docs/tech/04-saves-and-replay.md", words = "46600564" }
 SRF-V10a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0 kN", words = "5ebfb52f" }
 SRF-V10b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "10⁻⁶ m", words = "0ada5f31" }
 SRF-V11a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "5% of the upper end", words = "0c7a2f9f" }
