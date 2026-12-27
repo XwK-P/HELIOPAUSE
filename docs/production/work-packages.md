@@ -1260,7 +1260,7 @@ Entry plasma, the Moon and planets from afar, eclipses, the lights on Earth's ni
 - builder, picture, size M
 - Starts after: [judge/handover](#judgehandover), [seat/pull-back](#seatpull-back), [orbit/paths](#orbitpaths), [orbit/tests](#orbittests), [orbit/wiring](#orbitwiring), [orbit/earth](#orbitearth)
 - Owns: `crates/helio-render`, `crates/helio-render-sky`, `crates/helio-render-effects`, `crates/helio-render-paths`, `crates/helio-render-planet`, `packs/base/bodies/moon`, `packs/base/bodies/jupiter`, `packs/base/bodies/far`
-- Must turn to passing: REN-12, ART-29
+- Must turn to passing: REN-12, ART-29, ART-37
 
 <a id="orbitsaves"></a>**Bookmark and back up campaigns** (`orbit/saves`)
 
@@ -1509,7 +1509,7 @@ Close detail for both, every other listed body from afar, and a crewed vehicle s
 - builder, picture, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [orbit/speed](#orbitspeed), [release/inputs](#releaseinputs), [release/tests](#releasetests)
 - Owns: `packs/base/bodies/moon`, `packs/base/bodies/jupiter`, `packs/base/bodies/far`, `crates/helio-render-planet`, `crates/helio-tiles`, `crates/helio-terrain`
-- Must turn to passing: REN-25, ART-20, ART-35, ART-25
+- Must turn to passing: REN-25, ART-20, ART-35, ART-25, ART-38
 - Delivers: Close detail for Earth, the Moon and Jupiter, others from afar
 
 <a id="releasesites"></a>**Build three launch sites** (`release/sites`)
@@ -1569,7 +1569,7 @@ Many flights at once, stores, queues, alerts by exception, Run Ahead through dec
 - builder, interface, size L
 - Starts after: [release/agency](#releaseagency), [orbit/first-hours](#orbitfirst-hours), [release/tests](#releasetests)
 - Owns: `crates/helio-ui-manifest`, `crates/helio-ui`
-- Must turn to passing: IFC-22
+- Must turn to passing: IFC-22, IFC-26
 - Delivers: The Manifest, Run Ahead, through decades to the crossing
 
 <a id="releaserecord"></a>**Build the whole Record** (`release/record`)
@@ -1651,7 +1651,7 @@ The reference probe, its Jupiter window, its standing orders and the reading of 
 - builder, integration, size L
 - Starts after: [release/wiring](#releasewiring), [release/families](#releasefamilies), [release/procedures](#releaseprocedures), [orbit/planner](#orbitplanner), [orbit/long-shot-proof](#orbitlong-shot-proof)
 - Owns: `packs/base/reference/long-shot`, `packs/base/procedures/long-shot`, `packs/base/procedures/lunar-flyby`, `crates/helio-ui-map`, `crates/helio-ui-console`
-- Must turn to passing: IFC-04
+- Must turn to passing: IFC-04, IFC-25
 - Delivers: Procedure: the Long Shot and its standing orders, Procedure: uncrewed lunar flyby, Trajectory planning, interplanetary included
 
 <a id="releaselibrary"></a>**Ship vehicles, Scenarios and Free Flight** (`release/library`)
@@ -1670,6 +1670,7 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 - builder, interface, size S
 - Starts after: [release/long-shot](#releaselong-shot), [release/crew](#releasecrew), [release/sites](#releasesites), [release/tests](#releasetests)
 - Owns: `crates/helio-ui-map`, `crates/helio-ui-console`
+- Must turn to passing: IFC-23, IFC-24
 - Delivers: Trajectory planning, interplanetary included, Crew
 
 <a id="releasecampaign"></a>**Build the whole Era I campaign** (`release/campaign`)
