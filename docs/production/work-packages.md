@@ -8,14 +8,14 @@ Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: S 
 
 | Stage | Packages | Allowances | Drawing and interface |
 |---|---|---|---|
-| [Groundwork](#groundwork) | 29 | 27 | 9% |
+| [Groundwork](#groundwork) | 32 | 29 | 9% |
 | [The Stand](#the-stand) | 27 | 34 | 22% |
 | [The Seat](#the-seat) | 36 | 45 | 22% |
 | [The Handover](#the-handover) | 10 | 11 | 41% |
 | [Orbit and return](#orbit-and-return) | 32 | 46.5 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 2.5 | 0% |
 | [Release 1](#release-1) | 36 | 58 | 18% |
-| All | 172 | 224 | 19% |
+| All | 175 | 226 | 19% |
 
 ## Asks for Puyang
 
@@ -67,8 +67,8 @@ Packages in one row can run at the same time. A row can start before the row abo
 |---|---|
 | 1 | [ground/simulation-docs](#groundsimulation-docs), [ground/workspace](#groundworkspace), [ground/references](#groundreferences), [ground/campaign](#groundcampaign), [ground/open-source](#groundopen-source) |
 | 2 | [ground/plume-models](#groundplume-models), [ground/night-engine](#groundnight-engine), [ground/look-and-sound](#groundlook-and-sound), [ground/test-rules](#groundtest-rules), [ground/doc-bench](#grounddoc-bench), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/doc-crew](#grounddoc-crew) |
-| 3 | [ground/validation-plan](#groundvalidation-plan), [ground/merge-job](#groundmerge-job), [ground/probe-tests](#groundprobe-tests), [ground/picture-checks](#groundpicture-checks), [ground/doc-families](#grounddoc-families), [ground/doc-teaching](#grounddoc-teaching), [ground/doc-sites](#grounddoc-sites) |
-| 4 | [ground/probe](#groundprobe), [ground/console-panel](#groundconsole-panel), [ground/night-engine-tests](#groundnight-engine-tests) |
+| 3 | [ground/validation-plan](#groundvalidation-plan), [ground/merge-job](#groundmerge-job), [ground/probe-tests](#groundprobe-tests), [ground/picture-checks](#groundpicture-checks), [ground/doc-families](#grounddoc-families), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-teaching](#grounddoc-teaching), [ground/doc-cockpit](#grounddoc-cockpit), [ground/doc-sites](#grounddoc-sites) |
+| 4 | [ground/probe](#groundprobe), [ground/console-panel](#groundconsole-panel), [ground/night-engine-tests](#groundnight-engine-tests), [ground/doc-certification](#grounddoc-certification) |
 | 5 | [ground/planted-errors](#groundplanted-errors), [ground/same-bits](#groundsame-bits), [ground/engine-review](#groundengine-review), [ground/benchmark](#groundbenchmark) |
 | 6 | [ground/way-of-working](#groundway-of-working), [ground/windows-benchmark](#groundwindows-benchmark) |
 
@@ -157,7 +157,7 @@ Family rules, blocks and serial numbers, Margin Sheet, what the Bench shows whil
 
 <a id="grounddoc-record"></a>**Design the Record** (`ground/doc-record`)
 
-Heritage and Envelopes, how bands narrow, the Why trace and Inquiries, the Atlas, the Chronicle. The Call, the Why trace and the Inquiry come first.
+The part of the Record that the Stand needs: the Call, the event log with its frozen names, the Why trace with the Last Good Moment, the Inquiry, Heritage of one engine and its tanks, and the conditions of a band.
 
 - design, design, size M
 - Starts after: [ground/simulation-docs](#groundsimulation-docs)
@@ -165,7 +165,7 @@ Heritage and Envelopes, how bands narrow, the Why trace and Inquiries, the Atlas
 
 <a id="grounddoc-procedures"></a>**Design Procedures and the Console** (`ground/doc-procedures`)
 
-Commit Gates, certification, waivers, alerts, taking over, Watch Bills, and how one text reads as sentences and as code. Decides whether a warning is a level above the caution, as the art and interface direction proposes, says how the planner offers solutions, and lists the console positions on the radio loop with their call signs.
+The part of the Procedures document that the Stand needs: one firing written out in full, the Commit Gate, alerts, taking a control by hand and giving it back, how one text reads as sentences and as code, and the rules by which a Console is laid out. Decides whether a warning is a level above the caution, as the art and interface direction proposes.
 
 - design, design, size M
 - Starts after: [ground/simulation-docs](#groundsimulation-docs)
@@ -223,6 +223,14 @@ The second half of the Bench document: the other ten families of Era I, the thru
 - Starts after: [ground/doc-bench](#grounddoc-bench)
 - Owns: `docs/design/articles`
 
+<a id="grounddoc-envelopes"></a>**Design the rest of the Record** (`ground/doc-envelopes`)
+
+The second half of the Record document: Envelopes for every kind of Procedure and how bands are drawn over them, the Atlas, the Chronicle with its Almanac page, the validation page, and what the Record says of firsts, capstones, untended probes and worlds that aren't modeled yet. Nothing on the Stand waits for it.
+
+- design, design, size M, goes on in the thread of [ground/doc-record](#grounddoc-record)
+- Starts after: [ground/doc-record](#grounddoc-record)
+- Owns: `docs/design/record`
+
 <a id="grounddoc-teaching"></a>**Design teaching and assists** (`ground/doc-teaching`)
 
 Help, hints, Checkrides and the paths over the three walls, orbit first and docking later. The first firing and the first explained failure come first.
@@ -230,6 +238,14 @@ Help, hints, Checkrides and the paths over the three walls, orbit first and dock
 - design, design, size M
 - Starts after: [ground/look-and-sound](#groundlook-and-sound)
 - Owns: `docs/design/teaching`
+
+<a id="grounddoc-cockpit"></a>**Design the Seat's Procedures and Consoles** (`ground/doc-cockpit`)
+
+The part of the Procedures document that the Seat needs: a sentence for every statement of the language, what a cockpit carries and what the ground's Console for the same vehicle shows, the positions on the radio loop with their call signs, and what the reference Procedures of the suborbital flight must show, with their gates and the ways out at each.
+
+- design, design, size S, goes on in the thread of [ground/doc-procedures](#grounddoc-procedures)
+- Starts after: [ground/doc-procedures](#grounddoc-procedures)
+- Owns: `docs/design/procedures`
 
 <a id="grounddoc-sites"></a>**Design Sites and the Manifest** (`ground/doc-sites`)
 
@@ -264,8 +280,16 @@ Whether the drawn picture and the sound show what the simulation computed: secti
 
 - test author, tests, size M, goes on in the thread of [ground/picture-checks](#groundpicture-checks)
 - Starts after: [ground/test-rules](#groundtest-rules), [ground/night-engine](#groundnight-engine), [ground/look-and-sound](#groundlook-and-sound), [ground/picture-checks](#groundpicture-checks)
-- Owns: `conformance/night-engine`, `conformance/register/night-engine`
+- Owns: `conformance/night-engine`, `conformance/register/night-engine`, `conformance/night-engine-look`, `conformance/register/night-engine-look`
 - Must turn to passing: ART-01 to 14, ART-16 to 19, AUD-01 to 11
+
+<a id="grounddoc-certification"></a>**Design certification and the planner** (`ground/doc-certification`)
+
+The rest of the Procedures document: certification, delegation, waivers and firsts as a player meets them, Watch Bills, standing orders and alerts from afar, Sites and uncrewed vehicles, how the planner offers solutions, and the list of reference Procedures. Says what the sentence test shows to five people who never coded.
+
+- design, design, size S, goes on in the thread of [ground/doc-cockpit](#grounddoc-cockpit)
+- Starts after: [ground/doc-cockpit](#grounddoc-cockpit)
+- Owns: `docs/design/procedures`
 
 <a id="groundplanted-errors"></a>**Plant ten errors** (`ground/planted-errors`)
 
@@ -623,7 +647,7 @@ Acceptance tests for tiles, terrain, sky and sea, from public elevation data and
 Packets, frames, scenes and views for one vehicle from pad to sea. Creates the empty crates, and example recordings of a whole flight with a gate, alerts and warnings, for the cockpit and the sound to be built against.
 
 - technical director, core, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
-- Starts after: [stand/game](#standgame), [ask/seat-budget](#askseat-budget)
+- Starts after: [stand/game](#standgame), [ask/seat-budget](#askseat-budget), [ground/doc-cockpit](#grounddoc-cockpit)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
 
 <a id="seatearth-data"></a>**Build Earth from real data** (`seat/earth-data`)
@@ -949,7 +973,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 A throwaway mock-up of editing a Procedure as sentences, with three real Procedures (X-12). Four of five people must manage it.
 
 - builder, interface, size S, may start before [judge/seat](#judgeseat) as experiment X-12
-- Starts after: [ground/doc-procedures](#grounddoc-procedures), [stand/procedures](#standprocedures), [ask/non-coders](#asknon-coders)
+- Starts after: [ground/doc-certification](#grounddoc-certification), [stand/procedures](#standprocedures), [ask/non-coders](#asknon-coders)
 - Owns: `prototypes/sentences`
 - If it misses its pass mark: Redesign the sentence view before the Handover (X-12).
 
@@ -958,7 +982,7 @@ A throwaway mock-up of editing a Procedure as sentences, with three real Procedu
 Flight job records, Envelopes and alerts. Creates the empty crates.
 
 - technical director, core, size S
-- Starts after: [judge/seat](#judgeseat)
+- Starts after: [judge/seat](#judgeseat), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-certification](#grounddoc-certification)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
 
 <a id="handovertests"></a>**Write the Handover tests** (`handover/tests`)
@@ -984,7 +1008,7 @@ Flight jobs, playback, alerts by exception, and taking over at any moment.
 Envelopes, the conditions they record, worst-case margins, and what clears a certification.
 
 - builder, core, size L
-- Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-record](#grounddoc-record), [handover/tests](#handovertests)
+- Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-envelopes](#grounddoc-envelopes), [handover/tests](#handovertests)
 - Owns: `crates/helio-belief`, `crates/helio-procedure`
 - Must turn to passing: PRC-07
 - Makes bigger: PRE-M3, PRE-M6, PRE-M9, PRE-M10, GNC-M18
@@ -1082,7 +1106,7 @@ Earth at 60 m everywhere, inside the size limit X-09 set. Also finds one measure
 The same for the agency, its people and its Record.
 
 - builder, integration, size L
-- Starts after: [judge/handover](#judgehandover), [ground/campaign](#groundcampaign), [ground/doc-record](#grounddoc-record), [ground/doc-crew](#grounddoc-crew), [ground/doc-sites](#grounddoc-sites), [ground/doc-teaching](#grounddoc-teaching), [ground/doc-procedures](#grounddoc-procedures)
+- Starts after: [judge/handover](#judgehandover), [ground/campaign](#groundcampaign), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-crew](#grounddoc-crew), [ground/doc-sites](#grounddoc-sites), [ground/doc-teaching](#grounddoc-teaching), [ground/doc-certification](#grounddoc-certification)
 - Owns: `prototypes/agency`
 - Tries out: Commitments, Crew, Grounding by Inquiry, Record: Heritage, Record: Atlas, Record: Chronicle with its Almanac page, Record: Inquiries, The validation page, Waivers, Shareable files, The four Rules, Checkrides, The accessibility floor, Six Scenarios, Disclosure of AI authorship, A headless campaign, static fire to crossing
 
@@ -1297,7 +1321,7 @@ A rough working version, without finish, of every part of release 1 outside the 
 Plan a burn by dragging it, with its band, from the Pull-Back.
 
 - builder, interface, size L
-- Starts after: [judge/handover](#judgehandover), [orbit/belief](#orbitbelief), [ground/doc-procedures](#grounddoc-procedures), [orbit/tests](#orbittests)
+- Starts after: [judge/handover](#judgehandover), [orbit/belief](#orbitbelief), [ground/doc-certification](#grounddoc-certification), [orbit/tests](#orbittests)
 - Owns: `crates/helio-ui-map`
 - Must turn to passing: RUN-22, RUN-23, IFC-19
 - Delivers: Trajectory planning, interplanetary included
@@ -1539,7 +1563,7 @@ A bank of synthetic radio phrases. Every call keeps its caption.
 The whole grammar, waivers, content packs, shareable files, and editing by keyboard or gamepad alone.
 
 - builder, core, size L
-- Starts after: [release/interfaces](#releaseinterfaces), [orbit/procedures](#orbitprocedures), [ground/doc-procedures](#grounddoc-procedures), [release/tests](#releasetests)
+- Starts after: [release/interfaces](#releaseinterfaces), [orbit/procedures](#orbitprocedures), [ground/doc-certification](#grounddoc-certification), [release/tests](#releasetests)
 - Owns: `crates/helio-procedure`, `crates/helio-procedure-draft`, `crates/helio-ui-procedure`, `crates/helio-content-load`
 - Must turn to passing: PRC-14, PRC-15, CON-13, SAV-16, SAV-17
 - Makes bigger: GNC-M18
@@ -1580,7 +1604,7 @@ Many flights at once, stores, queues, alerts by exception, Run Ahead through dec
 Heritage, Atlas, Chronicle with its Almanac page, Inquiries, and the validation page that lists real missions.
 
 - builder, interface, size L
-- Starts after: [release/interfaces](#releaseinterfaces), [release/worlds](#releaseworlds), [ground/doc-record](#grounddoc-record), [release/tests](#releasetests)
+- Starts after: [release/interfaces](#releaseinterfaces), [release/worlds](#releaseworlds), [ground/doc-envelopes](#grounddoc-envelopes), [release/tests](#releasetests)
 - Owns: `crates/helio-ui-record`, `packs/base/text/chronicle`
 - Delivers: Record: Heritage, Record: Atlas, Record: Chronicle with its Almanac page, Record: Inquiries, The validation page
 
@@ -1663,7 +1687,7 @@ A finished vehicle for every reference Procedure, a satellite launcher with its 
 
 - builder, content, size L
 - Starts after: [release/crew-families](#releasecrew-families), [release/procedures](#releaseprocedures), [release/long-shot](#releaselong-shot), [release/sites](#releasesites), [release/tests](#releasetests)
-- Owns: `packs/base/reference/library`, `packs/base/scenarios/shipped`, `crates/helio-ui-start`
+- Owns: `packs/base/reference/library`, `packs/base/reference/scenarios`, `crates/helio-ui-start`
 - Delivers: Reference vehicles, Six Scenarios, Free Flight, A satellite launcher with a satellite
 
 <a id="releaseway-home"></a>**Show the way home before a flight** (`release/way-home`)
