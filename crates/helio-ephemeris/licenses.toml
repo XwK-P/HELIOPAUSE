@@ -1,12 +1,12 @@
 [[asset]]
 id       = "ephemeris.planets"
 files    = ["tables/planets.bin"]
-source   = "https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp"
+source   = "https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp and https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc"
 license  = "NAIF-Kernels"
 class    = "attribution"
 origin   = "measured-data"
 use      = "ephemeris"
 evidence = "https://naif.jpl.nasa.gov/naif/rules.html"
-notice   = "Positions of the Sun, the planets and the Moon, and how they turn, are derived from the JPL ephemeris DE440 and the NAIF file pck00011. NASA and JPL have not checked our version and don't endorse it."
+notice   = "Positions of the Sun, the planets and the Moon, and how they turn, were derived by the HELIOPAUSE project from the JPL ephemeris DE440 and the NAIF file pck00011. NASA and JPL have not checked our version and don't endorse it."
 sha256   = "4e5a877d1d41184615490a58e61971ba027a5d2e0cfc5de344f4d6e7dd13da01"
-conditions = "A modified kernel must carry the name of who modified it, so ours is called planets.bin and says in tables/README.md how it was made"
+conditions = "A modified kernel must carry the name of who modified it, so ours is called planets.bin, and tables/README.md names the HELIOPAUSE project and says how it was made"

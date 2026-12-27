@@ -1,4 +1,4 @@
-//! Physical constants, and the only place that turns one unit into another (docs/simulation/00-foundations.md, section 3).
+//! Physical constants, and the units of the documents turned into ours (docs/simulation/00-foundations.md, section 3).
 //!
 //! The simulation computes in SI alone. The constants are those of docs/simulation/reference/constants.md.
 #![no_std]

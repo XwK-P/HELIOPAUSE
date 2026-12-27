@@ -1,7 +1,9 @@
 //! Where the Sun, the planets and the Moon are, and how they turn (docs/simulation/01-orbital-mechanics.md, ORB-M1).
 //!
 //! `Ephemeris::from_file` reads the real sky. `Ephemeris::at_rest` makes one in which the right answers are known in closed
-//! form. Both answer the same questions, and nothing outside this crate can tell them apart.
+//! form, and which has no first or last date.
+//!
+//! Times outside `known` are a mistake of the caller. A debug build stops at them, and at a joint that a question skips.
 #![no_std]
 extern crate alloc;
 
@@ -183,6 +185,7 @@ impl Ephemeris {
 
     /// Where a body is and how it moves. At a joint of a table the segment counts that begins there.
     pub fn state(&self, body: BodyId, from: FrameId, at: Moment) -> State {
+        debug_assert!(self.is_known(at.tick));
         let place = self.place(body, from);
         let from_rest = State { r: place.at, v: DVec3::ZERO };
         place.terms().iter().fold(from_rest, |sum, (table, share)| {
@@ -193,8 +196,10 @@ impl Ephemeris {
     }
 
     /// How far a body lies from itself where one of its segments gives way to the next: the place by the segments that hold an
-    /// earlier time, from the place by those that begin now. It is zero unless there is a joint now (ORB-M6).
+    /// earlier time, from the place by those that begin now. No joint may lie between the two times. It is zero if there is
+    /// none now either (ORB-M6).
     pub fn jump(&self, body: BodyId, earlier: SimTime, now: SimTime) -> State {
+        debug_assert!(self.next_joint(body, FrameId::Barycentric, earlier).is_none_or(|joint| joint >= now));
         let from_rest = State { r: DVec3::ZERO, v: DVec3::ZERO };
         self.places[usize::from(body.0)].terms().iter().fold(from_rest, |sum, (table, share)| {
             let table = &self.tables[*table];
@@ -203,9 +208,11 @@ impl Ephemeris {
         })
     }
 
-    /// The first time after this one at which the segments of a body's place change, if it moves.
+    /// The first time after this one at which the segments of a body's place change. `None` if it doesn't move, or if there is
+    /// no more joint while the sky is known.
     pub fn next_joint(&self, body: BodyId, from: FrameId, after: SimTime) -> Option<SimTime> {
-        self.place(body, from).terms().iter().map(|(table, _)| self.tables[*table].next_joint(after)).min()
+        let joints = self.place(body, from).terms().iter().map(|(table, _)| self.tables[*table].next_joint(after));
+        joints.min().filter(|joint| self.is_known(*joint))
     }
 
     /// A speed that a body never reaches as seen from another, m/s.
@@ -244,7 +251,8 @@ impl Ephemeris {
         (core::array::from_fn(|axis| Bernstein::through(&poles.map(|pole| pole[axis]))), end)
     }
 
-    /// The sky as seen from a body whose own tables stay at the segments of this time.
+    /// The sky as seen from a body whose own tables stay at the segments of this time, also at the joint that ends them and
+    /// after it.
     pub fn around(&self, origin: BodyId, start: SimTime) -> Around<'_> {
         let mut fixed = [0; MOST];
         for (to, (table, _)) in fixed.iter_mut().zip(self.places[usize::from(origin.0)].terms()) {
@@ -265,6 +273,7 @@ pub struct Around<'a> {
 impl Around<'_> {
     /// How the origin moves about the barycenter. Its acceleration is the second derivative of the polynomials.
     pub fn motion(&self, at: Moment) -> Motion {
+        debug_assert!(self.sky.is_known(at.tick));
         let place = &self.sky.places[usize::from(self.origin.0)];
         let mut sum = Motion { r: place.at, ..Motion::default() };
         for ((table, share), segment) in place.terms().iter().zip(self.fixed) {
@@ -276,6 +285,7 @@ impl Around<'_> {
 
     /// Fills in the places of all bodies from the origin.
     pub fn places(&self, at: Moment, seen: &mut Seen) {
+        debug_assert!(self.sky.is_known(at.tick));
         let own = self.sky.places[usize::from(self.origin.0)].terms();
         seen.tables.clear();
         seen.tables.extend(self.sky.tables.iter().enumerate().map(|(n, table)| {

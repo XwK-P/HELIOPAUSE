@@ -1,6 +1,6 @@
 # planets.bin
 
-Where the Sun, the planets and the Moon are from 1 January 1951 to 1 January 2150, and how they turn. The model is [ORB-M1](../../../docs/simulation/01-orbital-mechanics.md#orb-m1-ephemeris-and-body-rotation). `make_planets.py` makes it from NASA's ephemeris DE440 and its constants file pck00011. Our segments are derived from DE440, and we publish them under our name. NASA and JPL have not checked them.
+Where the Sun, the planets and the Moon are from 1 January 1951 to 1 January 2150, and how they turn. The model is [ORB-M1](../../../docs/simulation/01-orbital-mechanics.md#orb-m1-ephemeris-and-body-rotation). `make_planets.py` makes it from NASA's ephemeris DE440 and its constants file pck00011. The HELIOPAUSE project fitted these segments to DE440. They are not NASA's file, and NASA and JPL have not checked them.
 
 ## How to make it again
 
@@ -44,4 +44,4 @@ All numbers have their lowest byte first. The tables come in the order above. Th
 | For each rotation | The number of periodic terms (`u32`). Right ascension and declination of the pole and angle of the prime meridian, each as three `f64` in degrees by the power of the time, in centuries for the pole and in days for the meridian. Then for each term three `f64` for its angle, in degrees by the power of centuries, and three for the amounts it adds to the three angles above, in degrees |
 | For each table, segment and axis | The 14 coefficients as signed whole numbers of 2⁻¹³ m |
 
-A whole number becomes a double by one conversion that rounds to the nearest, because those of the outer planets pass 2⁵³, and then one multiplication by 2⁻¹³, which is exact. A reader refuses a file with another version, span, segment or length.
+A whole number becomes a double by one conversion that rounds to the nearest, because those of Saturn and the planets beyond pass 2⁵³, and then one multiplication by 2⁻¹³, which is exact. A reader refuses a file with another version, span, segment or length.

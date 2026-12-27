@@ -1,7 +1,8 @@
 //! Polynomials on one stretch, from 0 at its start to 1 at its end, by their Bernstein coefficients.
 //!
-//! The value never leaves the range of the coefficients, and it changes sign at most as often as they do. So they
-//! prove that a stretch holds no zero, or exactly one, without sampling it (docs/tech/02, section 6).
+//! The value never leaves the range of the coefficients, and between the two ends it changes sign at most as often as
+//! they do. So up to rounding they prove, without sampling, that there is no zero between the ends, or exactly one
+//! (docs/tech/02, section 6). A zero at an end itself is for the caller to look at.
 
 use crate::chebyshev::TERMS;
 use crate::{max, min};
@@ -72,7 +73,7 @@ impl Bernstein {
         Bernstein { degree: TERMS - 1, c }
     }
 
-    /// The polynomial through these values, which lie at even distances from the start to the end. There may be up to 14.
+    /// The polynomial through these values, which lie at even distances from the start to the end. There may be 1 to 14.
     pub fn through(values: &[f64]) -> Bernstein {
         let place = |i: usize| i as f64 / (values.len() - 1) as f64;
         let mut differences = [0.0; TERMS];
@@ -84,8 +85,8 @@ impl Bernstein {
             }
         }
         // Newton's form, from the inside out: times (x − place) = x (1 − place) − (1 − x) place, plus the next one.
-        let mut sum = Bernstein::constant(0.0);
-        for (i, difference) in differences.iter().enumerate().rev() {
+        let mut sum = Bernstein::constant(differences[values.len() - 1]);
+        for (i, difference) in differences[..values.len() - 1].iter().enumerate().rev() {
             sum = sum.times_from_start().scaled(1.0 - place(i)).plus(&sum.times_to_end().scaled(-place(i))).plus_constant(*difference);
         }
         sum

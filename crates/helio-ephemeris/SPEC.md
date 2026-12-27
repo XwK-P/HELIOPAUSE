@@ -16,4 +16,4 @@ Where the Sun, the planets and the Moon are at any time from 1951 to 2149, how t
 **Left out**
 - Moons other than ours, asteroids and comets. A system of a planet and its moons is one mass.
 - ORB-M1 wants the Moon's 13 libration terms in a table of their own, for speed. They are summed here each time, which gives the same numbers. A place doesn't need them, only a pole does.
-- constants.md has no radius for the Sun and Pluto. They are 695,700 km (ORB-M7) and 1,188.3 km (pck00011).
+- The bodies stand in `src/bodies.rs`. docs/tech/01, section 1, wants worlds in text files. Those come with `helio-content` (docs/tech/06, section 7), and until then a test compares the numbers with constants.md.

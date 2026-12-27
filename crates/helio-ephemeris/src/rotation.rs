@@ -62,7 +62,7 @@ impl Rotation {
     pub fn smooth_for(&self) -> SimDuration {
         let moves_the_pole = |term: &&Term| term.right_ascension != 0.0 || term.declination != 0.0;
         let fastest = self.terms.iter().filter(moves_the_pole).map(|term| term.angle[1].abs()).fold(0.0, max);
-        // Never above a year, which also keeps the division from failing.
+        // Never above a quarter of a year, which also keeps the division from failing.
         let days = 90.0 / PI * DAYS_PER_CENTURY / max(fastest, 36_000.0 / PI);
         SimDuration((days * TICKS_PER_DAY as f64) as i64)
     }

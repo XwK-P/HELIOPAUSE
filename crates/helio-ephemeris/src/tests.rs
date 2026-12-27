@@ -76,17 +76,94 @@ fn all_places_at_once_are_the_same_places() {
 }
 
 /// At a joint the old segment still says where a body is to 1 cm and 1e-5 m/s (ORB-M1).
+///
+/// A craft about the body keeps to the old segments up to the joint and takes on the jump there (ORB-M6). No acceptance test
+/// would notice if it didn't.
 #[test]
 fn jumps_a_little_at_its_joints_and_nowhere_else() {
     let sky = sky();
-    for (id, _) in sky.bodies() {
+    let mut seen = Seen::default();
+    for (id, body) in sky.bodies() {
         let joint = sky.next_joint(id, FrameId::Barycentric, SOME_TIME).expect("it moves");
         assert!(joint > SOME_TIME);
         assert_eq!(sky.next_joint(id, FrameId::Barycentric, joint.plus_ticks(-1)), Some(joint));
         let jump = sky.jump(id, SOME_TIME, joint);
         assert!(jump.r.length() < 0.01 && jump.v.length() < 1e-5, "{id:?} jumps {} m and {} m/s", jump.r.length(), jump.v.length());
-        assert_ne!(jump, State::default());
         assert_eq!(sky.jump(id, SOME_TIME, SOME_TIME.plus_ticks(1)), State::default());
+        // The old segments put the body where it is now plus the jump, and see every other body from there.
+        let around = sky.around(id, SOME_TIME);
+        let (old, new) = (around.motion(joint.into()), sky.state(id, FrameId::Barycentric, joint.into()));
+        let off = |sign: f64| (old.v - new.v - jump.v * sign).length();
+        assert!((old.r - new.r - jump.r).length() < 2e-3 && off(1.0) < 1e-10 && off(-1.0) > 1e-10, "{}", body.name);
+        around.places(joint.into(), &mut seen);
+        for (other, _) in sky.bodies().filter(|(other, _)| *other != id && !shares_a_table(&sky, *other, id)) {
+            let there = sky.state(other, FrameId::Body(id), joint.into()).r;
+            assert!((seen.bodies[usize::from(other.0)] - there + jump.r).length() < 2e-3, "{} from {}", sky.body(other).name, body.name);
+        }
+        assert_eq!(seen.bodies[usize::from(id.0)], DVec3::ZERO);
+    }
+}
+
+fn shares_a_table(sky: &Ephemeris, a: BodyId, b: BodyId) -> bool {
+    sky.place(a, FrameId::Body(b)).count < sky.places[usize::from(a.0)].count + sky.places[usize::from(b.0)].count
+}
+
+/// ORB-M6 wants the second derivative of the polynomials, so that all origins describe one motion.
+#[test]
+fn the_acceleration_is_that_of_the_polynomials() {
+    let sky = sky();
+    for (id, body) in sky.bodies() {
+        let (around, step) = (sky.around(id, SOME_TIME), 1_000 * 10_000_000);
+        let v = |ticks: i64| around.motion(SOME_TIME.plus_ticks(ticks).into()).v;
+        let known = (v(step) - v(-step)) * (1.0 / 2000.0);
+        let a = around.motion(SOME_TIME.into()).a;
+        assert!((a - known).length() < 1e-4 * known.length() + 1e-12, "{}: {a:?} and not {known:?}", body.name);
+    }
+}
+
+#[test]
+fn the_sky_ends_on_its_last_day() {
+    let sky = sky();
+    assert_eq!([FIRST, LAST].map(|t| [-1, 0, 1].map(|n| sky.is_known(t.plus_ticks(n)))), [[false, true, true], [true, true, false]]);
+    for (id, _) in sky.bodies() {
+        for (other, _) in sky.bodies() {
+            assert!(sky.next_joint(other, FrameId::Body(id), LAST.plus_ticks(-1)).is_none_or(|joint| joint == LAST));
+        }
+        assert!([FIRST, LAST].iter().all(|t| sky.state(id, FrameId::Barycentric, (*t).into()).is_finite()));
+    }
+}
+
+/// The bodies' numbers against the tables of the documents, read as a person would.
+#[test]
+fn bodies_are_those_of_the_documents() {
+    let constants = include_str!("../../../docs/simulation/reference/constants.md");
+    let contract = include_str!("../../../conformance/ground/README.md");
+    let sky = sky();
+    let number = |cell: &str| cell.chars().filter(|c| c.is_ascii_digit() || *c == '.').collect::<alloc::string::String>().parse::<f64>().ok();
+    let row = |start: &str, name: &str, column: usize| {
+        let table = constants.split(start).nth(1).expect("the table exists");
+        let row = table.lines().find(|line| line.split('|').nth(1).is_some_and(|cell| cell.trim() == name))?;
+        number(row.split('|').nth(column)?.split('(').next()?)
+    };
+    for (_, body) in sky.bodies() {
+        let short = body.name.strip_suffix(" system").unwrap_or(&body.name);
+        let name = [&short[..1].to_uppercase(), &short[1..]].concat();
+        let gm = match short {
+            "moon" => row("| Moon | GM,", "Moon", 2),
+            "sun" | "earth" => row("| Body | GM of", &name, 3),
+            _ => row("| Body | GM of", &name, 2),
+        };
+        assert_eq!(gm.map(helio_units::cubic_kilometers), Some(body.gm), "{name}");
+        let in_text = |after: &str| number(constants.split(after).nth(1)?.split(" km").next()?);
+        let radius = match short {
+            "sun" => in_text("these mean radii: "),
+            "pluto" => in_text("for the Sun and "),
+            _ => row("| Body | Equatorial", &name, 3),
+        };
+        assert_eq!(radius.map(helio_units::kilometers), Some(body.radius), "{name}");
+        let sphere = contract.split(&alloc::format!("| `{}` | ", body.name)).nth(1).and_then(|rest| number(rest.split('|').next()?));
+        assert_eq!(sphere.map(helio_units::kilometers), body.sphere, "{name}");
+        assert_eq!(body.planet, (short == "moon").then(|| self::body(&sky, "earth")));
     }
 }
 

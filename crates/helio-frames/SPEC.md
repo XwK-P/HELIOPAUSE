@@ -7,4 +7,5 @@ Reference frames and the changes between them.
 **Rules**
 - All inertial axes are parallel to the ICRF. Two such frames differ by the place and speed of their starting points only, so a change is one subtraction of a `State`.
 - `BodyId` is the number of a body in the ephemeris that the World was made with.
+- A `State` doesn't say which frame it is in. What holds one names the frame beside it: a function by an argument `from`, a craft by its origin. docs/tech/02, section 14, wants frames compared in test builds, which is left out until craft meet each other.
 - `Axes` are the axes that turn with a body. Frames fixed to the ground and to a vehicle come with the first craft that needs them.
