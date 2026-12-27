@@ -1,6 +1,6 @@
 # 3. The log
 
-Everything the Record explains is read from one log of events. The simulation team designed it ([document 15](../../simulation/15-prediction-and-explanation.md), PRE-M10) and the technical design stores it ([document 04, section 7](../../tech/04-saves-and-determinism.md)). This document fixes what a program has to agree on before the first event is written: the names, the fields, which event may cause which, what starts and ends a state, and the names of the failures.
+Everything the Record explains is read from one log of events. The simulation team designed it ([document 15](../../simulation/15-prediction-and-explanation.md), PRE-M10) and the technical design stores it ([document 04, section 7](../../tech/04-saves-and-replay.md)). This document fixes what a program has to agree on before the first event is written: the names, the fields, which event may cause which, what starts and ends a state, and the names of the failures.
 
 **These names are final once the first version is built.** A type, a word, a quantity, a failure or a condition keeps its id for as long as the game exists, because a campaign can run for years of play and centuries of game time. New ones are added at the end. The words a player reads can change at any time, since they live in the text pack.
 
