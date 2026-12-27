@@ -48,7 +48,14 @@ These sit in the per-user application data folder, not in Documents, where a syn
 | `definition`, `pack` | By hash: text of everything built or run, compiled Procedures, certified tables. Content packs in use |
 | `draft` | The Bench's drafts of designs and Procedures, as text, with their names. No World hash covers them, and a rewind keeps them. An edit is written with the next second, though it is not a command |
 
-Anything a rule reads is in the World. That includes the four campaign Rules (Permanence, hardware surprises, navigation errors, pace). Changing one is a logged command, so a rewind or a replay brings back the Rules in force at that moment. Of the game's Record, that is the Atlas, certifications and Envelopes, the open rows of tests, Calls and Inquiries, the list of names that events use, and of Heritage what a rule needs: for each block and subsystem how many tests and units were kept, and the conditions they reached. The rest is history, such as the Chronicle and every closed row. It leaves the World through one call:
+Anything a rule reads is in the World. That includes the four campaign Rules (Permanence, hardware surprises, navigation errors, pace). Changing one is a logged command, so a rewind or a replay brings back the Rules in force at that moment. Of the game's Record, that is:
+
+- the Atlas, certifications and Envelopes, and of Heritage what a rule needs: for each block and subsystem how many tests and units were kept, and the conditions they reached;
+- each thing done that a capstone or the prerequisite of a Study can name, with the test that showed it (campaign design 1.3);
+- the open rows of tests, Calls and Inquiries, and the list of names that events use;
+- the causes of what may still fail, as below.
+
+The rest is history, such as the pages of the Chronicle and every closed row. It leaves the World through one call:
 
 ```rust
 impl Runner { fn take_history(&mut self) -> HistoryBatch; }      // see 01, section 4
@@ -58,9 +65,14 @@ struct Second { reached: SimTime, commands: Vec<Stamped>, definitions: Vec<Defin
 
 `helio-save` writes one `Second` per real second in one transaction, even when nothing happened. For every quantity an event can change, the World keeps the id of the last event that changed it, because that is how causes are linked (simulation document 15, PRE-M10). It also keeps the next row number and a running hash of all rows, so equal World hashes mean equal histories.
 
-**No rule reads history,** because only `helio-save` opens the file. So the row of an open test collects its outcome, its extremes, the conditions reached and what was used while the test runs. The one exception is the walk along the causes of a failure, which an Inquiry needs when it opens and when its trace grows. The core then asks for the rows of that chain as `Need::Chain`, as it asks for a terrain tile, and the clock waits. What later rules read of it goes into the row of the open Inquiry: the part, the mechanism, and each origin with its value. The words and times that the player was shown at the close come with the command that closes it, as a Commit names the band that was shown, so a later version replays the same row.
+**No rule reads history,** because only `helio-save` opens the file. Two things in the World make that possible:
 
-**An empty number** of an event is a missing field in the file, and one fixed bit pattern in memory that nothing calculates with.
+- **The row of an open test** collects, while the test runs, all that is needed when its result is accepted: its outcome, the conditions reached, what was used, the readings that belief will take in, and for each limit the worst value and the bad edge shown at the last gate before it.
+- **The causes.** The row of an event stays in the World as long as the World names it as the last cause of something, or as the outcome of an open test or Inquiry. With it stay the events that led to it, by links of a tenth or more, and for each of them the first observation of each kind. When nothing names them any more, they leave. So the walk back from a failure (PRE-M11) needs no file, and a rewind or a bug report brings along what it needs. The same rows are in the history, for the pages of the Record.
+
+The words and times that the player was shown when an Inquiry closed come with the command that closes it, as a Commit names the band that was shown. So a later version replays the same row.
+
+**An empty number** of an event is a missing field in the file and an `Option` in memory. The hash takes a flag for it, and the number only if there is one. No NaN ever stands for it.
 
 **A changed Rule applies from that moment** to every unit and flight, those in progress included (game design 8.1). Design truth and hidden flaws are drawn and saved whichever way hardware surprises is set. While it is off, the models read calculated values and typical limits instead, and tests and flights teach the agency nothing about hidden truth. When hardware surprises is turned back on, each hidden limit that a unit passed meanwhile moves once, above what the unit survived, by the formula of simulation document 10, FLR-M14, and is saved. Nothing is drawn again and nothing fails at that moment. When either that Rule or navigation errors is turned on, certifications stand and their bands are computed again, as after an update (section 9). Whether the whole Sun comes from the seed is not a Rule: it is fixed when the campaign is created, and no command changes it.
 
@@ -73,11 +85,12 @@ struct Second { reached: SimTime, commands: Vec<Stamped>, definitions: Vec<Defin
 | `truth` | Serial number, hidden flaws and limits | Never, but for one case in simulation document 10, FLR-M14 | 8 kB |
 | `wear` | Accumulated wear, plus counters: cycles, firing seconds, thermal cycles, dose, peak loads | With use | 13 kB |
 | `links` | The last event that changed each quantity | With events | 5 kB |
+| `causes` | The rows of these events and of what led to them (section 2) | Rows come and go, and none is ever changed | 3 kB |
 | `state` | Motion, tanks, temperatures, bending, estimates, running Procedures, timers, values passed between fast and slow models | Constantly | 5 kB |
 
-The estimates are for a whole vehicle. An assembled vehicle holds `truth`, `wear` and `links` once for itself and once for each Article in it, keyed by serial number and naming that Article's block. Joining, swapping or separating Articles moves these records whole.
+The estimates are for a whole vehicle. An assembled vehicle holds `truth`, `wear`, `links` and `causes` once for itself and once for each Article in it, keyed by serial number and naming that Article's block. Joining, swapping or separating Articles moves these records whole.
 
-Sites, crew, belief, messages and the clock are objects too. So is each block's design truth, which all its units and copies share: its design flaws (simulation document 10, FLR-M5), and the seed from which the gap between its calculated and real performance is remade (15, PRE-M1). Neither may depend on the design's name or id, and no later version may change how the gap is remade. Which of a part's possible flaws are left in also depends on what the agency had learned when it first froze that part. So the agency's own object holds how many all-new designs it has brought to ten good flights, that number on the day each part was first frozen, and the flaws it has fixed, which none of its later blocks has (FLR-M5, FLR-M13). A field marked neither saved nor cache doesn't compile.
+Sites, crew, belief, messages and the clock are objects too. So is each block's design truth, which all its units and copies share: its design flaws (simulation document 10, FLR-M5), and the seed from which the gap between its calculated and real performance is remade (15, PRE-M1). Neither may depend on the design's name or id, and no later version may change how the gap is remade. Which of a part's possible flaws it has also depends on what the agency had learned when it first froze that part with exactly these numbers. So the agency's own object holds the good flights of each all-new design and how many designs have reached ten, that number on the day on which each part was first frozen with exactly these numbers, each attempt to fix a flaw, and the flaws it has fixed, which none of its later blocks has (FLR-M5, FLR-M13). A field marked neither saved nor cache doesn't compile.
 
 | Also present at run time | Treatment |
 |---|---|
@@ -122,11 +135,11 @@ While the player watches or flies a flight, the game keeps a copy of the World i
 
 | Kind | Made when | Kept |
 |---|---|---|
-| Gate | Any test or flight passes a Commit Gate, watched or delegated | Until that flight's result is accepted: the player chooses to keep it, or lets the clock run on after the flight ends. The starting gate of a flight under way is always kept; of all others, 24 at most (our choice) |
+| Gate | Any test or flight passes a Commit Gate, watched or delegated | Until that flight's result is accepted: the player chooses to keep it, or lets the clock run on after the flight ends (below). The starting gate of a flight under way is always kept; of all others, 24 at most (our choice) |
 | Named save | The player asks, or loads another save | Until the player deletes it, as a separate file |
 | Bookmark | An era's capstone | Forever, as a separate file that opens as its own campaign |
 
-**A result is accepted by a command,** or, without a loss, by the World itself after some campaign time (GDD 5.9). The World knows no warp, so the driver sends that command before it runs the clock faster than 1x. When a flight has ended is worked out from what was observed. Otherwise the moment at which the choice appears would tell of a leak that nobody saw.
+**When a result is accepted.** The World accepts it by itself one minute of campaign time after the flight is seen to have ended (first figure), unless a loss has been observed. A command can do it earlier: the player's, or the driver's, which sends one for each open result without an observed loss at the moment the player asks for more than 1x. For a flight that ends while the clock already runs faster, the driver sends nothing. So the moment never depends on the speed of a computer. The end of the flight and the loss are what was *observed*. Otherwise the moment at which the choice appears, or closes, would tell of a leak that nobody saw.
 
 **The limit matters once dozens of flights are under way for years.** Beyond it the oldest later gates of delegated flights go first, and never a gate of the flight the player is on. The flight's entry on the Manifest shows which gates remain. A gate takes up to about 10 MB (section 6), so 24 take 250 MB and fifty starting gates 520 MB, on this computer only. The cloud copy and the backups hold the newest three, so on a second computer older gates are missing, and the entry says so.
 
@@ -140,11 +153,11 @@ With Permanence on, neither gates nor named saves are offered, and a bookmark op
 
 ## 6. Size over a century
 
-Our estimates, for 5,000 flights, 50 sites and 300 vehicles of 250 components. A snapshot is 300 × 31 kB, 50 × 64 kB, about 8 MB of belief and a little for crew: about 20 MB. The belief is four mapped worlds at 1.3 MB, sixty vehicle designs at 37 kB and 0.4 MB for the rest (simulation documents 14 and 15; the counts are ours). `truth` and belief change rarely and are cut into parts of at most 64 kB, so their 10 MB is stored once. We assume nothing else is shared, which leaves 10.3 MB a snapshot.
+Our estimates, for 5,000 flights, 50 sites and 300 vehicles of 250 components. A snapshot is 300 × 31 kB, 50 × 64 kB, about 8 MB of belief and a little for crew: about 20 MB. The belief is four mapped worlds at 1.3 MB, sixty vehicle designs at 37 kB and 0.4 MB for the rest (simulation documents 14 and 15; the counts are ours). `truth` and belief change rarely and are cut into parts of at most 64 kB, so their 10 MB is stored once. So are the rows of `causes`, about 1 MB. We assume nothing else is shared, which leaves 10.3 MB a snapshot.
 
 | Closed file | Arithmetic | MB |
 |---|---|---|
-| One autosave and the newest three gates | 4 × 10.3 + 10.2 | 51 |
+| One autosave and the newest three gates | 4 × 10.3 + 10.2 + 1 | 52 |
 | Flight table and the events kept (section 7) | 5,000 × 1.2 kB | 6 |
 | Traces of notable flights | Cap, about 400 × 20 kB | 8 |
 | Service histories | 350 active × 12 kB + 3,000 retired × 0.5 kB | 6 |
@@ -154,9 +167,9 @@ Our estimates, for 5,000 flights, 50 sites and 300 vehicles of 250 components. A
 | Certified tables; ground patches (section 9) | 100 × 20 kB; 100 × 10 kB | 3 |
 | Long Shot science | 6 channels, one 4-byte value a day | 1 |
 | SQLite overhead | 6%, measured here | 5 |
-| **Total** | | **96** |
+| **Total** | | **97** |
 
-That is at the target, with no room to spare: the file passes 100 MB if a vehicle needs more than about 34 kB. A file closed in the middle of a flight also holds that flight's band (section 3), which takes it to about 105 MB until the flight ends. The first remedy is to leave gates out of the cloud copy, which saves about 30 MB.
+That is at the target, with no room to spare: the file passes 100 MB if the parts of a vehicle that change need about 2 kB more. A file closed in the middle of a flight also holds that flight's band (section 3), which takes it to about 106 MB until the flight ends. The first remedy is to leave gates out of the cloud copy, which saves about 30 MB.
 
 The open file is larger. Two more autosaves and results for coming flights bring it to about 125 MB. Full recordings of 400 notable flights add about 220 MB, and all gates, with fifty flights under way, about 810 MB, so it can pass 1 GB. A named save is about the size of the closed file, plus up to 10 MB for each gate it must always keep. A bookmark leaves out gates and recordings and is about 55 MB. Commands need little room, because they are kept only back to the older autosave.
 
@@ -200,7 +213,7 @@ Snapshots are converted one version at a time, by steps never edited after relea
 
 **Compiled Procedures are saved, and the Procedure machine never changes or drops a released instruction.** The Long Shot's orders run for a century, and a newer compiler lays out code differently, so a saved position would point to the wrong place. An uncertified or edited Procedure meets the newest compiler; a certified one keeps launching the code it was certified with ([05](05-procedures-and-mods.md)). Rejected: saving positions as places in the source, which every later compiler would have to respect.
 
-**Ground patches.** When a craft settles or a Site is built, the save keeps the ground beneath it as physics read it: its heights, and whether it had soil. So a vehicle at rest never stops a campaign from adopting a release with new ground, also when its world becomes landable with it. The height function uses the patch until the object leaves, blended into the installed data at its edge, so physics and drawing agree. Rejected: moving objects onto the new surface, which leaves a leg hanging when the slope changes and pulls joined objects apart.
+**Ground patches.** When a craft settles or a Site is built, the save keeps the ground beneath it as physics read it: its heights, and whether it had soil. So a vehicle at rest never stops a campaign from adopting a release with new ground, also when its world becomes landable with it. One that was inert stays inert ([02](02-simulation-runtime.md), section 8). The height function uses the patch until the object leaves, blended into the installed data at its edge, so physics and drawing agree. Rejected: moving objects onto the new surface, which leaves a leg hanging when the slope changes and pulls joined objects apart.
 
 **Content.** Every definition used is in the file; [06](06-content-and-assets.md) has the rules for adopting new packs. A vehicle works without its mod, with default textures and sounds. A missing world opens the campaign read-only.
 
@@ -254,7 +267,7 @@ Campaigns are not a sharing format. Players may still copy them, so each is open
 | SAV-10 | Seat | A disk that fills at any step of saving or upgrading leaves the last good save loadable |
 | SAV-11 | Public build | After the ground is raised 5 m, tilted 10° or roughened, a parked lander, two craft joined by a hose and a Site have not moved |
 | SAV-12 | Public build | Each fault in section 4, caused on purpose, gives the stated result. An older game refuses a newer file. The stated backups exist and open |
-| SAV-13 | Seat | Deleting all history rows does not change the hash a simulated year later, even across a format upgrade. If an Inquiry asks for a chain of causes in that year, a copy gives it the rows of that chain and no others |
+| SAV-13 | Seat | Deleting all history rows does not change the hash a simulated year later, even across a format upgrade |
 | SAV-14 | Seat | A recording made on any platform matches every object hash on the other two |
 | SAV-15 | First update | Recordings from past releases play within the stated tolerances of full-rate motion kept in the corpus |
 | SAV-16 | Public build | Each file reader survives 24 processor-hours of fuzzing with no crash, no run over 10 s and no use above 512 MB. A file one step over a limit in section 10 is refused by name |
@@ -269,7 +282,7 @@ Campaigns are not a sharing format. Players may still copy them, so each is open
 | SAV-25 | Seat; certification at Handover | A flight gives the same events and the same certification whether the bands drawn on screen are ready early, late or never |
 | SAV-26 | Handover | Turning hardware surprises off and on again changes no hidden value except a limit passed meanwhile, and nothing fails at that moment. A delegated flight in progress follows each change from its moment, as a watched one does. After Permanence is turned on and off, no earlier gate or named save is offered |
 | SAV-27 | Stand; hiring and reference bookmarks at Public build | After a rewind, a unit built or a person hired a day later than before has the same hidden truth, also if hardware surprises was off at the time. Two new campaigns started from one bookmark share every design and unit already drawn and no later storm |
-| SAV-28 | Stand; design flaws at the Seat | After a rewind, and after loading a named save, each block first committed since is a draft again. Every other draft is as it was just before, except that a part whose block is undone names the draft it became. Such a block, committed once more, has the same hash, the same gap and the same design flaws, but for those that the agency has fixed by then or that its experience by then leaves out (simulation document 10, FLR-M5). Each missing flaw is one of these, and none is new. An edit made more than 1 real second before the game is killed is there afterward |
+| SAV-28 | Stand; design flaws at the Seat | After a rewind, and after loading a named save, each block first committed since is a draft again. Every other draft is as it was just before, except that a part whose block is undone names the draft it became. Such a block, committed once more, has the same hash and the same gap, and with the same experience and the same fixes behind it the same design flaws. Otherwise each flaw that only one of the two has is one that the agency had fixed before the other's commit, or one that its experience leaves out there (simulation document 10, FLR-M5), in a part first frozen after the moment that was returned to. An edit made more than 1 real second before the game is killed is there afterward |
 
 ## Open questions
 

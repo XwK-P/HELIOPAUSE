@@ -685,7 +685,7 @@ SAV-09 = { in = "docs/tech/04-saves-and-replay.md", words = "0688c36a" }
 SAV-10 = { in = "docs/tech/04-saves-and-replay.md", words = "026027f8" }
 SAV-11 = { in = "docs/tech/04-saves-and-replay.md", words = "9a4cedd2" }
 SAV-12 = { in = "docs/tech/04-saves-and-replay.md", words = "87c785e0" }
-SAV-13 = { in = "docs/tech/04-saves-and-replay.md", words = "e51ef588" }
+SAV-13 = { in = "docs/tech/04-saves-and-replay.md", words = "d83b08b7" }
 SAV-14 = { in = "docs/tech/04-saves-and-replay.md", words = "f0405a81" }
 SAV-15 = { in = "docs/tech/04-saves-and-replay.md", words = "5db8dd4b" }
 SAV-16 = { in = "docs/tech/04-saves-and-replay.md", words = "3884bad4" }
@@ -700,7 +700,7 @@ SAV-24 = { in = "docs/tech/04-saves-and-replay.md", words = "e9e17838" }
 SAV-25 = { in = "docs/tech/04-saves-and-replay.md", words = "b12cb30e" }
 SAV-26 = { in = "docs/tech/04-saves-and-replay.md", words = "c1650a93" }
 SAV-27 = { in = "docs/tech/04-saves-and-replay.md", words = "2df5d6b3" }
-SAV-28 = { in = "docs/tech/04-saves-and-replay.md", words = "861dc8e2" }
+SAV-28 = { in = "docs/tech/04-saves-and-replay.md", words = "46600564" }
 SRF-V10a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0 kN", words = "5ebfb52f" }
 SRF-V10b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "10⁻⁶ m", words = "0ada5f31" }
 SRF-V11a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "5% of the upper end", words = "0c7a2f9f" }
