@@ -213,7 +213,7 @@ The columns:
 
 | Line | Part | Shown as | Limit | Supplied | Used | Judged | Band from | Value and limit from |
 |---|---|---|---|---|---|---|---|---|
-| `dry-mass` | engine | Dry mass | none on a stand | 224.6 kg, weighed | | set | none after weighing (4.5) | `dry_mass` |
+| `dry-mass` | engine | Dry mass | none on a stand | 234.1 kg, weighed | | set | none after weighing (4.5) | `dry_mass` |
 | `dry-mass` | tank | Dry mass | none on a stand | 66.9 and 68.3 kg, weighed | | set | none after weighing | `dry_mass` |
 | `instruments` | assembly | Instruments | none on a stand | 5.8 kg, counted | | set | | 0.2 kg for each sensor, first figure |
 
@@ -255,11 +255,11 @@ No lines. The sheet says "none on this stand".
 | Line | Part | Shown as | Limit | Supplied | Used | Judged | Band from | Value and limit from |
 |---|---|---|---|---|---|---|---|---|
 | `chamber-pressure` | engine | Highest chamber pressure | 1.2 times rated | 17.44 ± 0.36 of 19.2 bar | 91 → 93% | whole run | thrust | The start overshoots to 1.09 times rated (PRP-M7), or the spike of a late igniter (3.8) |
-| `pump-speed` | engine | Highest pump speed | 1.20, 1.15 or 1.10 times rated, by build | 10,680 ± 180 of 11,930 rpm | 90 → 91% | whole run | thrust | The speed that goes with the overshoot, 1.074 times rated; 3.2 |
+| `pump-speed` | engine | Highest pump speed | 1.20, 1.15 or 1.10 times rated, by build | 10,630 ± 170 of 11,930 rpm | 89 → 90% | whole run | thrust | The speed that goes with the overshoot, 1.069 times rated; 3.2 |
 | `oxygen-suction` | engine, joined to a tank | Suction margin, oxygen | at least 1 | 3.71 ± 0.48 | 27 → 31% | steady | tank pressure, oxygen temperature | PRP-M8: pressure above vapor pressure at the inlet, over what the pump needs |
 | `fuel-suction` | engine, joined to a tank | Suction margin, alcohol | at least 1 | 2.02 ± 0.11 | 50 → 52% | steady | tank pressure, alcohol temperature | the same |
-| `chug` | engine | Lowest throttle without chugging | the lowest throttle of the plan | 0.82 ± 0.08 of 1.00 | 82 → 90% | steady | injector pressure drop | PRP-M9, a share of the rated chamber pressure |
-| `tone` | engine | Tone index | 0.40 | 0.317 ± 0.070 | 79 → 97% | steady | tone index | PRP-M10. There, 5% of engines go unstable in 150 s |
+| `chug` | engine | Lowest throttle without chugging | the lowest throttle of the plan | 0.83 ± 0.08 of 1.00 | 83 → 91% | steady | injector pressure drop | PRP-M9, a share of the rated chamber pressure |
+| `tone` | engine | Tone index | 0.40 | 0.313 ± 0.069 | 78 → 96% | steady | tone index | PRP-M10. There, 5% of engines go unstable in 150 s |
 | `separation` | engine | Hold on the nozzle wall | at least 1 | 3.20 ± 0.07 | 31 → 32% | steady | thrust | PRP-M3, at the lowest throttle |
 | `wall-strength` | engine | Coolant's push on the throat wall | what this wall holds | 16.9 ± 0.4 of 25.1 bar | 67 → 69% | steady | heat into the wall | `wall_load`, `wall_holds` |
 | `wear` | engine | Wear after this firing, in rated lives | 0.8 | 0.215 ± 0.20 | 27 → 52% | end | wear rate | PRP-M11: 0.2 for each start, 1/2,000 for each second at full thrust, plus what the unit has used |
@@ -300,7 +300,7 @@ No lines. The sheet says "none on this stand".
 - **The closest limit,** as the head of the sheet names it: while a line is past its limit, the worst line of [2.5](02-the-bench.md#25-four-answers). Otherwise, among the lines that may pass their limit, the one that has used most by the bad edge of its band. Otherwise the one that has used most by its center.
 - **Three lines with a limit are never named as the closest,** because every sound design sits near them. Beside their bars it says why. For `chamber-pressure` and `pump-speed`: "Every start comes this close." For `relief`: "Set this close on purpose." Past their limit they are named like any other.
 
-For the supplied plan the closest limit is `chug`: "The closest limit is chugging. Under 82% of its rated pressure this engine shakes." For every other line the sentence is "The closest limit is {shown as}: {value} of {limit}." Chugging is also the gentlest first experiment, because it shakes the engine and doesn't destroy it.
+For the supplied plan the closest limit is `chug`: "The closest limit is chugging. Under 83% of its rated pressure this engine shakes." For every other line the sentence is "The closest limit is {shown as}: {value} of {limit}." Chugging is also the gentlest first experiment, because it shakes the engine and doesn't destroy it.
 
 ## 5.6 Every way to break it, and what is left to read
 
@@ -312,11 +312,11 @@ The loads were chosen to break the strongest unit and not only the average one. 
 
 | Do this | Line that says so | What happens | What the instruments show | Chain, from the cause | Of 20 |
 |---|---|---|---|---|---|
-| **Throttle 0.70** | `chug` 0.82 against 0.70 | F04. Thrust swings by ±10%, and valves and lines wear ten times as fast. The engine survives | The lowest and highest values of `chamber_pc`, `oxygen_manifold` and `fuel_manifold` stand about 20% apart, `vibration` gains a tone at 214 Hz | command 32, limit crossed 3 (injector pressure drop) | 20 |
-| **Run 70 s with the supplied load** | `oxygen.left` −269 kg, `alcohol.left` −206 kg | Both tanks are dry after 59 s. The flame goes out, the turbine keeps its gas and loses its load, and passes 1.2 times rated speed in about 0.1 s. F03 | `level` at its lowest, `chamber_pc` and both flows fall, `pump_speed` jumps | planning decision 44 (the duration), runs out 8, limit crossed 3 (speed), part fails 4 | 20 |
-| **Load 800 kg of alcohol, run 45 s** | `alcohol.left` −118 kg | The same after 39 s, with the alcohol first. The wall doesn't burn through, because the flame goes out with its coolant | The same, for one tank | planning decision 44 (the load), then the same | 20 |
-| **Igniter 0.12 s late** | `chamber-pressure` 38.5 of 19.2 bar | F07. The spike of 2.4 times rated pressure bursts the chamber, rated for 1.8. No warning | `chamber_pc` spikes at the start, `oxygen_valve` and `fuel_valve` show the order of events | command 32, engine starts with a spike 1, part fails 4, explosion 9 | 20 |
-| **Oxygen tank at 1.05 bar** | `oxygen-suction` 0.56 | The pump draws bubbles from the start, loses pressure and wears. In some units the margin falls under 0.4, and the pump races (F03) | `oxygen.gas_pressure` low, `oxygen_inlet` under its limit, `oxygen_pump_outlet` and thrust sag | command 32, limit crossed 3 (inlet pressure), and 4 if it races | 19 for event 3 |
+| **Throttle 0.70** | `chug` 0.83 against 0.70 | F04. Thrust swings by ±10%, and valves and lines wear ten times as fast. The engine survives | The lowest and highest values of `chamber_pc`, `oxygen_manifold` and `fuel_manifold` stand about 20% apart, `vibration` gains a tone at 215 Hz | command 32, limit crossed 3 (injector pressure drop) | 20 |
+| **Run 70 s with the supplied load** | `oxygen.left` −269 kg, `alcohol.left` −206 kg | Both tanks run dry after 59 s, one a little before the other. The flame goes out at the first. The turbine keeps its gas and loses much of its load, so the shaft passes 1.2 times rated speed 0.22 s later if the oxygen ended first, and 0.14 s later if the alcohol did (PRP-M7). F03 | `level` at its lowest, `chamber_pc` and the flow from the dry tank fall, `pump_speed` jumps | planning decision 44 (the duration), runs out 8, limit crossed 3 (speed), part fails 4 | 20 |
+| **Load 800 kg of alcohol, run 45 s** | `alcohol.left` −118 kg | The same after 39 s. The alcohol always ends first here, so the shaft needs 0.14 s. The wall doesn't burn through, because the flame goes out with its coolant | The same, for one tank | planning decision 44 (the load), then the same | 20 |
+| **Igniter 0.12 s late** | `chamber-pressure` 39.1 of 19.2 bar | F07. The spike of 2.4 times rated pressure bursts the chamber, rated for 1.8. No warning | `chamber_pc` spikes at the start, `oxygen_valve` and `fuel_valve` show the order of events | command 32, engine starts with a spike 1, part fails 4, explosion 9 | 20 |
+| **Oxygen tank at 1.05 bar** | `oxygen-suction` 0.56 | The pump draws bubbles from the start and wears ten times as fast. It loses pressure gently, because a slower pump needs less: the average engine starts near 84% of its rated chamber pressure and sinks to 70% by the end. Below its chug limit it shakes as well. The engine survives | `oxygen.gas_pressure` low, `oxygen_inlet` under its limit, `oxygen_pump_outlet`, `chamber_pc` and thrust sag | command 32, limit crossed 3 (inlet pressure) | 19 for event 3 |
 
 **With a switch during the count or the run.** The sheet shows these only if the Procedure throws the switch. By hand, nothing warns.
 
@@ -337,7 +337,7 @@ The loads were chosen to break the strongest unit and not only the average one. 
 
 | Do this | Line that says so | What happens | What the instruments show | Chain, from the cause | Of 20 |
 |---|---|---|---|---|---|
-| **Holes of 2.5 mm** | `tone` 0.63 of 0.40 | F05. The chamber rings at 1,545 Hz, and the wall is gone in half a second. A third of the engines get through 30 s | `vibration` at ten times its usual level | design decision 44, instability 5, part fails 4 | 8 within 30 s |
+| **Holes of 2.5 mm** | `tone` 0.63 of 0.40 | F05. The chamber rings at 1,562 Hz, and the wall is gone in half a second. Four in ten of the engines get through 30 s | `vibration` at ten times its usual level | design decision 44, instability 5, part fails 4 | 8 within 30 s |
 | **A wall of steel** | `throat-wall` 1,161 of 1,100 K | F06. Burns through some ten seconds after the first sign | `throat_wall_temp` over its limit, then `chamber_pc` falls | design decision 44, limit crossed 3 (wall temperature), part fails 4 | 18 within 30 s |
 | **A wall of 1.2 mm** | `wall-strength` 16.9 of 13.6 bar | F06. The coolant pushes the wall in at the start | `fuel_pump_outlet` less `chamber_pc` gives the pressure on the wall, then `coolant_temp` and `chamber_pc` fall | design decision 44, load passes strength 10, part fails 4 | 20 |
 | **A bell with area ratio 12** | `separation` 0.89 | F09. The jet leaves the wall, shakes the nozzle and breaks it within half a second | `vibration` doubles, `thrust` | design decision 44, limit crossed 3 (separation), part fails 4 | 20 |
@@ -348,6 +348,7 @@ The loads were chosen to break the strongest unit and not only the average one. 
 - **The wreck is evidence too,** once `inspect` is done (5.7). Before that, the trace shows only what the instruments recorded.
 - **None of these is locked, hidden or warned away.** The line is past its limit, the Bench says so, and the player goes ahead with the same two actions as for any other plan ([2.5](02-the-bench.md#25-four-answers)).
 - **A tank that runs out before the planned stop** has two causes in the trace, its load and the planned duration.
+- **A rule that waits for the flame to go out is almost always too late.** The turbine valve takes 1.2 s to close, and the shaft needs a fifth of a second to pass its limit (PRP-M7). The rule that saves the engine watches `level` and stops while both tanks still hold enough for the shutdown. The Bench doesn't say so unasked. It is what the first broken pump teaches.
 - **A mistake costs a unit and days, never the campaign.** Four engines are on hand at the start, and more can be built.
 
 ## 5.7 What a firing costs
@@ -395,12 +396,12 @@ The player types 20 bar in place of 16 and sets the wall to `auto`. The left col
 |---|---|---|
 | Thrust at sea level | 93.8 kN, ±2.0% | 122.1 kN, ±3.1% |
 | Specific impulse at sea level | 209.6 s, ±1.6% | 217.9 s, ±2.0% |
-| Dry mass | 225 kg | 258 kg |
+| Dry mass | 234 kg | 259 kg |
 | Wall | 2.5 mm, 836 K | 3.1 mm, 975 K |
 | `throat-wall` used | 67% | 85% |
 | `burnout` used | 79% | 86% |
-| `tone` used | 79% | 88%, may pass its limit |
-| `chug` | 0.82 | 0.78 |
+| `tone` used | 78% | 87%, may pass its limit |
+| `chug` | 0.83 | 0.78 |
 | Oxygen left after 30 s | 747 kg | 554 kg |
 | The supplied load lasts | 59 s | 47 s |
 | Closest limit | `chug` | `tone` |
