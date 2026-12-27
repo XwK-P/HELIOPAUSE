@@ -39,7 +39,7 @@ There are three kinds of store, and it matters which one a thing is in. The tech
 | Envelopes and bands as they are drawn | belief, points |
 | The Chronicle and every page | all of the above |
 
-**No rule may read a view.** Whether an Inquiry opens, joins, covers a block or closes follows from the walk over the causes (4.2 to 4.5), which the World can make whenever it needs to. It never follows from the times of 4.7 or the statements of 4.8.
+**No rule may read a view.** Whether an Inquiry opens, joins, covers a block or closes follows from the walk over the causes (4.2 to 4.5), which the World can make whenever it needs to, and at a gap from the list in the row of the Inquiry (5.6). It never follows from the times of 4.7 or the statements of 4.8.
 
 A struck or confirmed candidate, a sensor fitted later and the closing of an Inquiry are events and need no store of their own.
 

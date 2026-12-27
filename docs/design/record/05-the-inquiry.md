@@ -64,7 +64,7 @@ An Inquiry holds no field in which the player must type. A note can be added to 
 
 By a Commit, in one of three ways (GDD 7.6). At the Stand the first two happen by themselves when the player goes on in a sensible way.
 
-**What has to change** is one of the *named causes*: the shown origins, and with them the entry that the player has taken to be the cause. If the trace has a gap and nothing was taken, every entry of its second list counts as named.
+**What has to change** is one of the *named causes*: the shown origins, and with them the entry that the player has taken to be the cause. If the trace has a gap and nothing was taken, every entry of its second list that isn't struck off counts as named. The rule reads that list from the row of the Inquiry (5.6, `listed`).
 
 | Way | Which Commit | It closes the Inquiry when |
 |---|---|---|
@@ -98,12 +98,15 @@ While it is open it stands in the World. When it closes, it is written once to t
 | `opened`, `closed` | Two times. The second is empty while it is open |
 | `tests` | The tests it covers, the first one first |
 | `outcomes` | For each test, the events of 4.2 and of their free parts. The World keeps these events and what led to them as long as the Inquiry is open (3.1) |
+| `listed` | For each outcome, the events of the second list at its gaps (4.5): 200 at most, the latest (first figure). Worked out when the Inquiry opens and each time a trace grows, from the events that the World holds at that moment and never from the history |
 | `covers` | The blocks involved, and the subsystem. Worked out when it opens, and again for each block made while it is open |
 | `grounds` | Whether it grounds crewed flight |
 | `taken` | The candidate that the player takes to be the cause, or none |
 | `struck` | The candidates that a replica has struck off |
 | `finding` | Written at the close: the origins or gaps by event, the wording of 4.8 and the three times of 4.7, **as they were shown** |
 | `close` | The event that closed it, the way (1 design, 2 plan or history, 3 signed, 4 joined), and for a change the value's name, its old and its new value |
+
+**Why `listed` is stored:** a Commit that changes one of these entries can close the Inquiry (5.4). That is a rule, and an innocent event on the list has no other reason to stay in the World. The World holds these events as long as the Inquiry is open (3.1), and the box on the page shows them from here.
 
 **What was shown goes into the command** that closes the Inquiry, just as a Commit names the prediction that was shown. So a campaign that is played again from its commands gets the same row, also in a later version of the game that would compute a time a little differently. What the player signed stays.
 
