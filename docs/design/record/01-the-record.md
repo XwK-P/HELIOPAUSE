@@ -34,7 +34,7 @@ The last four are the second half of this design.
 | The Call and what happened (2.4) | "Called 16.0 bar. Ran at 15.8 bar. Gap −0.2 bar." |
 | The free part, if something failed (4.1) | "Engine number 7, pumps. 59.1 s after the start." |
 | What is lost and what it takes to go on | "Lost: engine number 7. The stand is closed for 2.0 days after the inspection. Engines on hand: 3." |
-| Two controls | **Keep it**, which has the focus, and **Go back**, with one line for each gate that can be gone back to |
+| Two controls | **Keep it** and **Go back**, with one line for each gate that can be gone back to. After a firing on a stand, "Keep it" has the focus (GDD 5.9). After a flight neither has |
 
 **What each choice does stands beside it,** in full and before it is chosen (GDD 5.9):
 
