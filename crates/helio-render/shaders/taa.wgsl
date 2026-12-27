@@ -65,8 +65,8 @@ fn steam_share(uv: vec2f) -> f32 {
     return 0.25 * sum;
 }
 
-// How the steam at `uv` or beside it has moved, how much of it there is, and how far away. What stands behind a cloud's edge goes along with it, or the edge would
-// be averaged with places it has never been.
+// How the steam at `uv` or beside it has moved, how much of it there is, and how far away. What stands behind a
+// cloud's edge goes along with it, or the edge would be averaged with places it has never been.
 fn steam_nearby(uv: vec2f) -> vec4f {
     let step = 1.0 / vec2f(textureDimensions(steam_moved));
     var most = textureSampleLevel(steam_moved, linear_clamp, uv, 0.0);

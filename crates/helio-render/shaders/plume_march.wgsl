@@ -7,7 +7,8 @@
 @group(1) @binding(1) var jet_table: texture_3d<f32>;
 //!include plume
 
-const JET_STEPS: u32 = 48u;
+const JET_STEP: f32 = 0.045;     // m
+const MOST_JET_STEPS: f32 = 48.0;
 const STRIKE_STEPS: u32 = 40u;
 
 // Where a ray is inside a box: entry and exit distance.
@@ -18,6 +19,19 @@ fn box_span(o: vec3f, d: vec3f, low: vec3f, high: vec3f) -> vec2f {
     let near = min(a, b);
     let far = max(a, b);
     return vec2f(max(max(near.x, near.y), max(near.z, 0.0)), min(far.x, min(far.y, far.z)));
+}
+
+// The part of `span` within the jet, which is much narrower than its box beside the nozzle.
+fn within_jet(o: vec3f, d: vec3f, span: vec2f) -> vec2f {
+    if span.y <= span.x { return span; }
+    let level = max(dot(d.xz, d.xz), 1e-6);
+    let from_axis = o.xz - frame.nozzle.xz;
+    let middle = -dot(from_axis, d.xz) / level;
+    let gap = from_axis + d.xz * middle;
+    let lowest = o.y + min(d.y * span.x, d.y * span.y);
+    let reach = jet_table_radius(max(frame.nozzle.y - lowest, 0.0));
+    let half = sqrt(max(reach * reach - dot(gap, gap), 0.0) / level);
+    return vec2f(max(span.x, middle - half), min(span.y, middle + half));
 }
 
 // What a march looks for: 0 the jet, 1 the patch where it strikes, 2 leftover flame.
@@ -58,7 +72,8 @@ fn plume_fs(in: Fullscreen) -> @location(0) vec4f {
     var patch_ = box_span(o, d, frame.impact - vec3f(0.4, 0.75, 0.5), frame.impact + vec3f(0.8, 0.5, 0.5));
     jet.y = min(jet.y, end);
     patch_.y = min(patch_.y, end);
-    let a = march(o, d, jet, JET_STEPS, noise.x, 0u);
+    jet = within_jet(o, d, jet);
+    let a = march(o, d, jet, u32(clamp((jet.y - jet.x) / JET_STEP, 8.0, MOST_JET_STEPS)), noise.x, 0u);
     let b = march(o, d, patch_, STRIKE_STEPS, noise.y, 1u);
     var leftover = March(vec3f(0.0), 1.0);
     if frame.lazy > 0.0 {

@@ -116,7 +116,9 @@ fn billow(p: vec3f, uv: vec3f, v: vec3f, eddy: f32, blur: f32) -> f32 {
     var quick = quickness(p);
     var a = vec4f(0.0);
     var b = vec4f(0.0);
-    var slow = steam.layer_weight * (1.0 - quick);
+    // One layer takes over from the other within half the time. Until then only one has to be looked up.
+    let one = smoothstep(0.25, 0.75, steam.layer_weight.x);
+    var slow = vec2f(one, 1.0 - one) * (1.0 - quick);
     if quick < 1.0 {
         a = textureSampleLevel(drift_a, linear_clamp, uv, 0.0);
         b = textureSampleLevel(drift_b, linear_clamp, uv, 0.0);

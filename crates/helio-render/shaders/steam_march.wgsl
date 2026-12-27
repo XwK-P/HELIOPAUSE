@@ -31,7 +31,14 @@ struct Effort { steps: u32, scale: u32, spare: vec2u }
 const SKY: f32 = 20000.0;       // stands for no surface at all
 
 struct Ray { origin: vec3f, dir: vec3f, enter: f32, leave: f32, footprint: f32 }
-struct March { t: f32, light: vec3f, open: f32, first: f32, steps: u32 }
+struct March {
+    t: f32,
+    light: vec3f,
+    open: f32,      // share of the light behind that still gets through
+    first: f32,     // where the steam begins, or 0
+    steps: u32,
+    second: f32,    // how much the next billow shaded the last step
+}
 
 fn cross_box(origin: vec3f, dir: vec3f) -> vec2f {
     let safe = select(dir, vec3f(1e-6), abs(dir) < vec3f(1e-6));
@@ -58,7 +65,7 @@ const FACING: f32 = 0.25;
 const FINEST_SHADE: f32 = 0.26;    // m; from here on `billow_layer` drops its third look
 
 // Light sent toward the camera by steam at `p`, per unit of extinction.
-fn steam_glow(p: vec3f, uv: vec3f, dir: vec3f, here: Look, footprint: f32) -> vec3f {
+fn steam_glow(m: ptr<function, March>, p: vec3f, uv: vec3f, dir: vec3f, here: Look, footprint: f32) -> vec3f {
     let soft = textureSampleLevel(glow, linear_clamp, uv, 0.0).rgb;
     let sharp = textureSampleLevel(direct, linear_clamp, uv, 0.0).rgb;
     let aim = textureSampleLevel(toward, linear_clamp, uv, 0.0).xyz;
@@ -76,7 +83,9 @@ fn steam_glow(p: vec3f, uv: vec3f, dir: vec3f, here: Look, footprint: f32) -> ve
     let inside = textureSampleLevel(inward, linear_clamp, uv, 0.0).xyz;
     let along = l - inside * dot(l, inside) / max(dot(inside, inside), 0.01);
     let aside = normalize(mix(along - 0.5 * inside + vec3f(0.0, 0.3, 0.0), l, lit) + vec3f(0.0, 1e-4, 0.0));
-    let second = hides(p + aside * far, far, footprint);
+    // Of the places behind the first one little is seen, and they take over what was found there.
+    if (*m).open > 0.5 { (*m).second = hides(p + aside * far, far, footprint); }
+    let second = (*m).second;
     let shadow = lit * (1.0 - 0.7 * second);
     let relief = mix(mix(1.0, 0.3, second), 1.0, lit);
     let c = dot(l, dir);
@@ -128,7 +137,7 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
         let last = before;
         before = t;
         if textureSampleLevel(cover, linear_clamp, uv, 0.0).y <= 0.0 { t += empty_stretch(r, p, uv); clear = true; continue; }
-        let ds = max(0.08 + 0.10 * eddy_size(p), r.footprint * t * 1.2);
+        let ds = max(0.10 + 0.13 * eddy_size(p), r.footprint * t * 1.5);
         var here = detailed(p, uv, r.footprint * t, 0.0);
         if here.thick <= 0.0 { t += ds * 1.5; clear = true; continue; }
         if clear && here.thick * ds > 0.7 {
@@ -142,7 +151,7 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
         if here.thick > 0.002 {
             let lost = exp(-here.thick * ds);
             let q = r.origin + r.dir * t;
-            let seen = steam_glow(q, grid_uv(q), r.dir, here, r.footprint * t);
+            let seen = steam_glow(m, q, grid_uv(q), r.dir, here, r.footprint * t);
             (*m).light += seen * through_air(t) * (*m).open * (1.0 - lost);
             (*m).open *= lost;
             if (*m).open < 0.95 && (*m).first <= 0.0 { (*m).first = t; }
@@ -193,9 +202,9 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     let noise = pixel_noise(id.xy);
     let first = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
 
-    var front = March(first, vec3f(0.0), 1.0, 0.0, 0u);
+    var front = March(first, vec3f(0.0), 1.0, 0.0, 0u, 0.0);
     part(&front, ray, min(air_begins(dir), split), split, noise);
-    var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, front.steps);
+    var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, front.steps, front.second);
     if front.open > 0.012 { part(&back, ray, split, end, noise.yzwx); }
     textureStore(out_front, id.xy, vec4f(min(front.light, vec3f(6.0e4)), select(front.open, 0.0, front.open <= 0.012)));
     textureStore(out_back, id.xy, vec4f(min(back.light, vec3f(6.0e4)), select(back.open, 0.0, back.open <= 0.012)));

@@ -45,6 +45,18 @@ fn brdf(s: Shaded, n: vec3f, v: vec3f, l: vec3f, widen: f32) -> vec3f {
     return (s.diffuse / PI * (1.0 - fresnel) + fresnel * ndf * vis) * nl;
 }
 
+// The same for a wire a pixel or two wide, averaged over the half of it that faces `v`. The light comes at angle `turn`.
+fn wire_brdf(s: Shaded, v: vec3f, l: vec3f) -> vec3f {
+    let across = clamp(dot(v, l), -1.0, 1.0);
+    let turn = acos(across);
+    return (s.diffuse + s.f0) / PI * (0.25 * (sin(turn) + (PI - turn) * across));
+}
+
+// Light that a surface facing `n` gets from the air around a light in direction `l`, as if all the sky held haze
+// that scatters like that before the camera. Times haze and intensity, over the distance. Without it, ground behind
+// a rise would be black under a glowing sky. Fitted to within 0.01 to the sum over the sky for four ways of facing.
+fn from_lit_air(n: vec3f, l: vec3f) -> f32 { return 0.092 * (1.0 + n.y) * exp(1.7 * dot(n, l)); }
+
 // What standing water shows. The film of water is never quite flat, so each frame looks along a
 // slightly different normal, and the average is a broad, broken streak.
 fn wet_reflection(p: vec3f, v: vec3f, n: vec3f, rough: f32, noise: vec4f) -> vec3f {
@@ -80,7 +92,8 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
     let n = oct_decode(g.xy);
     let p = world_from_depth(in.uv, depth);
     let v = normalize(frame.camera - p);
-    let rough = max(g.z, 0.03);
+    let wire = g.z < 0.0;
+    let rough = max(abs(g.z), 0.03);
     let s = Shaded(albedo * (1.0 - metallic), mix(vec3f(0.04), albedo, metallic), rough * rough);
     let noise = pixel_noise(pixel);
     let start = p + n * 0.02;
@@ -92,17 +105,19 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
         let to = e.position - p;
         let r2 = max(dot(to, to), e.radius * e.radius);
         let l = normalize(to);
-        if dot(n, l) <= 0.0 { continue; }
+        light += s.diffuse / PI * e.intensity * (frame.haze * from_lit_air(n, l) / sqrt(r2));
+        if dot(n, l) <= 0.0 && !wire { continue; }
         let spin = fract(noise + f32(i) * vec4f(0.618, 0.755, 0.570, 0.819));
         let vis = emitter_visibility(i, start, spin.xyz * 2.0 - 1.0);
-        light += brdf(s, n, v, l, clamp(e.radius / sqrt(r2) * 0.5, 0.0, 0.5)) * e.intensity * (vis * steam_shadow(i, p) * through_air(sqrt(r2)) / r2);
+        let reflects = select(brdf(s, n, v, l, clamp(e.radius / sqrt(r2) * 0.5, 0.0, 0.5)), wire_brdf(s, v, l), wire);
+        light += reflects * e.intensity * (vis * steam_shadow(i, p) * through_air(sqrt(r2)) / r2);
     }
     for (var i = 0u; i < frame.lamp_count; i++) {
         let to = frame.lamps[i].position - p;
         let beam = lamp_beam(i, p);
         if beam.x + beam.y <= 0.0 { continue; }
         let vis = lamp_visibility(i, start, noise.xy * 2.0 - 1.0);
-        light += brdf(s, n, v, normalize(to), 0.01) * beam * (vis * through_air(length(to)) / dot(to, to));
+        light += select(brdf(s, n, v, normalize(to), 0.01), wire_brdf(s, v, normalize(to)), wire) * beam * (vis * through_air(length(to)) / dot(to, to));
     }
     if wet > 0.0 && frame.mirror < 0.5 && n.y > 0.8 {
         let facing = clamp(dot(n, v), 0.0, 1.0);
