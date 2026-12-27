@@ -328,6 +328,26 @@ def m5_growth():
         hard &= ~hit
     case("FLR-V5b", "failures in the first 20 flights, 6,000 simulated programs", cnt / nprog, pe[:20].sum(), 0.05, "")
 
+    # which possible flaws a design has: f(w) > 0.84 with f of 64 waves in three variables, against two normal numbers with correlation exp(-d^2/2)
+    K, n, z = 64, 60000, .84
+    rngf = np.random.default_rng(105)
+    has = {d: [] for d in (0., .19, .5, 1., 2.)}
+    for _ in range(6):
+        om, ph = rngf.standard_normal((n // 6, K, 3)), rngf.uniform(0, 2 * np.pi, (n // 6, K))
+        for d in has:
+            has[d].append(math.sqrt(2 / K) * np.cos(om @ (np.array([.3, .5, -.2]) + d / math.sqrt(3)) + ph).sum(1) > z)
+    has = {d: np.concatenate(v) for d, v in has.items()}
+    tail = .5 * math.erfc(z / math.sqrt(2))
+    x = np.linspace(z, 9., 4001)
+    both = lambda r: trap(np.exp(-x * x / 2) / math.sqrt(2 * math.pi) * np.array([.5 * math.erfc((z - r * v) / math.sqrt(2 * (1 - r * r))) for v in x]), x)
+    case("FLR-V5c", "share of the possible flaws that a design has", has[0.].mean(), tail, 0.01, "", mode="abs")
+    for d in (.19, .5, 1., 2.):
+        got, exp = (has[0.] & has[d]).sum() / has[0.].sum(), both(math.exp(-d * d / 2)) / tail
+        if d in (.5, 1.):
+            case("FLR-V5c", f"share of its flaws in common with a design {d:g} lengths away", got, exp, 0.01, "", mode="abs")
+        else:
+            print(f"  share in common at {d:g} lengths: {got:.3f}, expected {exp:.3f}")
+
 
 def m6_parts():
     head("FLR-M6 component lives, infant mortality, spares")
