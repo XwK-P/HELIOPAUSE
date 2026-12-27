@@ -1721,6 +1721,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "conformance-views"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "glam",
+ "helio-core",
+ "helio-math",
+ "helio-render",
+ "helio-shape",
+ "png",
+ "pollster",
+ "serde",
+ "toml",
+ "wgpu",
+]
+
+[[package]]
 name = "console_error_panic_hook"
 version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
