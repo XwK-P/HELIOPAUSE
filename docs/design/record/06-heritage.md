@@ -69,7 +69,7 @@ Every unit has a page, from the day it was built, also after it is gone. It is r
 
 | Line | From the event | Example |
 |---|---|---|
-| Built | `ground-work/built` | "Built at quality level C, 3,914 hours" |
+| Built | `ground-work/built` | "Built at quality level C, 4,893 hours" |
 | A sensor fitted or taken off | `sensor-fitted`, `sensor-removed` | "Vibration, a second sensor. Now of block 2" |
 | Inspected, with a finding if there was one | `inspected` | "Inspected. Nothing found" |
 | Each test | the row of the test | "Firing 1: 30.0 s. Used 0.215 of its bearings. 93.6 kN" |
@@ -90,7 +90,7 @@ A test shows that something works *under the conditions it was made in*. The Rec
 |---|---|---|---|---|---|---|
 | 1 | `lowest-thrust` | Lowest thrust over the engine's `thrust` | 0.15 | lower | `thrust` of the stand, lowest over the steady part | the predicted trace, with `throttle` |
 | 2 | `highest-thrust` | Highest thrust over the engine's `thrust` | 0.10 | higher | the same, highest | the same |
-| 3 | `mixture` | Mixture ratio over the design's `mixture_ratio` | 0.05 | neither | `oxygen_flow` over `fuel_flow`, average over the steady part | `mixture_trim` |
+| 3 | `mixture` | Mixture ratio over the best one of its propellants (document 02) | 0.05 | neither | `oxygen_flow` over `fuel_flow`, average over the steady part | `mixture_trim` |
 | 4 | `longest-run` | Time from start to stop over the design life in seconds (PRP-M11) | 0.25 | higher | `chamber_pc`, the events 1 and 2 | `duration`, or until a tank is dry |
 | 5 | `oxygen-inlet` | Lowest pressure at the oxygen pump's inlet over `pump_inlet_pressure` | 0.15 | lower | `oxygen_inlet` | the predicted trace |
 | 6 | `fuel-inlet` | The same for the fuel pump | 0.15 | lower | `fuel_inlet` | the same |
