@@ -20,6 +20,11 @@ const SLOW_FLAME: f64 = 0.14;
 /// leave its light alone and turn it orange. Tuned by judgment.
 const SMOKY_COLDER: f64 = 900.0;
 const SMOKY_THICKER: f64 = 25.0;
+/// How much colder still a rich jet burns, and a slow flame while it is nearly a jet, K. With these the light grows step
+/// by step where one turns into the other, and not in one leap. Tuned to the column light_jet_cd of
+/// docs/simulation/reference/first-static-firing.csv for `JetTable`.
+const RICH_COLDER: f64 = 150.0;
+const NEARLY_JET_COLDER: f64 = 70.0;
 /// Ratio of heat capacities once the gas is in the open. It crosses a diamond in 0.1 ms, too fast for all of
 /// its chemistry to keep up, so it heats and cools a little more than it did in the nozzle.
 const FROZEN_GAMMA: f64 = 1.20;
@@ -116,7 +121,8 @@ fn slow_flame(jet: &Plume, chamber: f64, x: f64, r: f64) -> Parcel {
     let width = 0.6 * jet.exit_radius + 0.07 * x;
     let center = 1.6 * strength.sqrt() / (1.0 + (x / (1.0 + 5.0 * strength)).powi(2));
     let exhaust = (center * (-(r / width).powi(2)).exp()).min(1.0);
-    let temperature = mixed(exhaust, 2290.0 - SMOKY_COLDER);
+    let nearly_jet = ((chamber - 0.09) / (SLOW_FLAME - 0.09)).clamp(0.0, 1.0);
+    let temperature = mixed(exhaust, 2290.0 - SMOKY_COLDER - NEARLY_JET_COLDER * nearly_jet);
     Parcel {
         temperature,
         density: density(exhaust, temperature, jet.ambient_pressure, jet.gas_constant),
@@ -133,7 +139,7 @@ struct Field {
     core_end: f64,
     jet: Plume,
     soot: f64,
-    /// Below half pressure the mixture runs rich, and the gas is this much colder, K.
+    /// Below six tenths of full pressure the mixture runs rich, and the gas is this much colder, K.
     cooler: f64,
 }
 
@@ -144,10 +150,10 @@ impl Field {
         // A nozzle far below its design pressure lets go of its wall, and the jet leaves narrower.
         let hold = (jet.exit_pressure / (0.3 * jet.ambient_pressure)).min(1.0);
         let jet = Plume { separation_radius: jet.exit_radius * (0.55 + 0.45 * hold), ..jet };
-        let smoky = ((0.5 - chamber) / 0.4).clamp(0.0, 1.0);
+        let smoky = ((0.6 - chamber) / 0.45).clamp(0.0, 1.0);
         let soot = soot_share(chamber) * SMOKY_THICKER.powf(smoky);
         let slices = march(&jet, length, ALONG, Wear::JET);
-        Field { core_end: core_length(&slices[0], rated.gamma), slices, jet, soot, cooler: (330.0 + SMOKY_COLDER) * smoky }
+        Field { core_end: core_length(&slices[0], rated.gamma), slices, jet, soot, cooler: (RICH_COLDER + SMOKY_COLDER) * smoky }
     }
 
     /// Gas at the middle of table column `i`, `r` from the axis.

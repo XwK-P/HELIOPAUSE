@@ -10,6 +10,7 @@ use super::gbuffer::GbufferImages;
 use crate::frame::{EmitterUniform, FrameUniform};
 use crate::gpu::{Bind, Gpu, HDR, half_float};
 use crate::profile::Work;
+use crate::smoothstep;
 
 /// Mirrors `JET_TABLE_SCALE` in shaders/plume.wgsl.
 const TABLE_SCALE: f32 = 64.0;
@@ -71,9 +72,8 @@ impl PlumePass {
 }
 
 /// How much of a jet there still is at this chamber pressure over rated. The same as `fade` in shaders/plume.wgsl.
-pub fn jet_share(chamber: f32) -> f32 {
-    let t = (pressure_level(f64::from(chamber)) as f32 / 0.16).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
+fn jet_share(chamber: f32) -> f32 {
+    smoothstep(0.0, 0.16, pressure_level(f64::from(chamber)) as f32)
 }
 
 /// Candela from the igniter's sparks and from fuel that burns at the lip after shutdown.

@@ -25,7 +25,7 @@ pub use frame::Camera;
 use frame::{FrameUniform, halton, inverse, projection};
 use gpu::{Bind, Gpu};
 use passes::meter::Adaptation;
-use passes::plume::{FIRE_DIAL, jet_share};
+use passes::plume::FIRE_DIAL;
 use passes::steam::SteamQuality;
 use profile::Profiler;
 use scene::{Scene, v3};
@@ -49,6 +49,8 @@ const LEAST_REST: f32 = 1.0 / 60.0;
 
 /// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
 const LAZY_FLOW: f64 = 0.3;
+/// How long that flame takes to grow when more fuel comes, s. Tuned by judgment.
+const LAZY_GROWS: f32 = 0.12;
 
 /// Settings that trade picture quality for speed. They never change what happens.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -130,6 +132,8 @@ pub struct Renderer {
     level_before: Option<f32>,
     /// The engine has been at power since its chamber was last empty.
     burned: bool,
+    /// The leftover flame in the last picture, over the most there is.
+    leftover_before: Option<f32>,
 }
 
 impl Renderer {
@@ -163,6 +167,7 @@ impl Renderer {
             flicker: None,
             level_before: None,
             burned: false,
+            leftover_before: None,
             fresh: true,
             camera: None,
             gpu,
@@ -221,8 +226,12 @@ impl Renderer {
         f.igniter = engine.igniter as f32;
         // The flame of a dying jet falls back to the lip, where what is left in the engine then burns on.
         self.burned = level > 0.2 || self.burned && level > 0.0;
-        let dying = if self.burned { 1.0 - jet_share(f.engine_level) } else { 0.0 };
-        f.lazy = dying.max((engine.lazy_flow / LAZY_FLOW).min(1.0) as f32);
+        let dying = if self.burned { 1.0 - smoothstep(0.012, 0.035, f.engine_level) } else { 0.0 };
+        let fed = dying.max((engine.lazy_flow / LAZY_FLOW).min(1.0) as f32);
+        // A flame needs a moment to fill the space that more fuel gives it.
+        let grown = self.leftover_before.map_or(fed, |last| last + (fed - last) * (1.0 - (-dt / LAZY_GROWS).exp()));
+        f.lazy = fed.min(grown);
+        self.leftover_before = Some(f.lazy);
         f.lip_glow = glow_of_metal(engine.wall_temperature[1]);
         f.wind = Vec3::new(seen.air.wind[0] as f32, 0.0, seen.air.wind[1] as f32);
         self.light_up(seen, dt);
@@ -323,6 +332,11 @@ impl Renderer {
 /// and end in the same step, because the throat passes gas in proportion to the pressure.
 fn jet_strength(engine: &EngineFx) -> f64 {
     if engine.plume.mass_flow > 0.0 { engine.chamber } else { 0.0 }
+}
+
+fn smoothstep(from: f32, to: f32, x: f32) -> f32 {
+    let t = ((x - from) / (to - from)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
 }
 
 /// Light of the fire and of the lamps together, cd over the three colors.
