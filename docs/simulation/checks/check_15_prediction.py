@@ -123,6 +123,23 @@ for j, d in ((1, 0.5), (2, 1.0)):
     rho = math.exp(-0.5 * d * d); s_new = math.sqrt(rho**2 * V1 + 1 - rho**2)
     case("PRE-V2", f"coverage of a new block's starting range, {d:g} lengths from its relative", (np.abs(draws[:, j] - rho * m1) <= Z90 * s_new).mean(), 0.90, 0.01, "", "abs", "calibration")
     show("   its starting spread, in units of the type spread", s_new)
+def chain(place, err, bias, keep="all"):
+    """Blocks one after the other: each starts from all before it by the rule of PRE-M1 and is then tested once on the same stand, with the noise err and the stand's bias. keep: with what the new block keeps its
+    covariance, all of the belief, its relatives only, or nothing. Returns mean and variance of the last at its start."""
+    kern = lambda a, b: np.exp(-0.5 * ((a[:, None] - b[None]) ** 2).sum(-1)); m = np.zeros(1); P = np.array([[bias**2]])        # the stand's bias comes first
+    for i in range(len(place)):
+        k = kern(place[:i], place[i:i + 1])[:, 0]; c_ = np.append(0.0, np.linalg.solve(kern(place[:i], place[:i]), k)); start = float(c_ @ m), float(c_ @ P @ c_ + 1 - k @ c_[1:])
+        C = P @ c_ * {"all": np.ones(i + 1), "relatives": np.append(0.0, np.ones(i)), "nothing": np.zeros(i + 1)}[keep]
+        m = np.append(m, start[0]); P = np.block([[P, C[:, None]], [C[None], np.array([[start[1]]])]]); h = np.zeros(i + 2); h[0] = h[-1] = 1.0
+        Ph = P @ h; g = Ph / (h @ Ph + err**2); m = m + g * (readings[i] - h @ m); P = P - np.outer(g, Ph)
+    return start
+
+
+place = np.array([[0.0, 0.0], [0.19, 0.0], [0.38, 0.1], [0.5, 0.45], [0.8, 0.3], [1.1, 0.3], [0.9, 0.7]]); readings = np.random.default_rng(3).standard_normal(7); kern = lambda a, b: np.exp(-0.5 * ((a[:, None] - b[None]) ** 2).sum(-1))
+g_ = np.linalg.solve(kern(place[:6], place[:6]) + 0.2**2 * np.eye(6) + 0.3**2, kern(place[:6], place[6:7])[:, 0]); m_, v_ = chain(place, 0.2, 0.3)
+case("PRE-V2", "seventh block of a tested chain against one solution with all six tests, worse of mean and spread", max(abs(m_ - g_ @ readings[:6]), abs(math.sqrt(v_) - math.sqrt(1 - g_ @ kern(place[:6], place[6:7])[:, 0]))), 0, 1e-9, "", "abs")
+line = np.array([[0.19 * i, 0.0] for i in range(7)]); show("spread of blocks 2 to 6 at their start, 0.19 lengths apart, each tested, no bias", *[math.sqrt(chain(line[:n], 0.35, 0.0)[1]) for n in range(2, 7)]); show("   the same if the covariance with the relatives is forgotten", *[math.sqrt(chain(line[:n], 0.35, 0.0, "nothing")[1]) for n in range(2, 7)])
+show("variance of blocks 2 to 6 at their start, one stand with a bias as large as the type spread", *[chain(line[:n], 0.2, 1.0)[1] for n in range(2, 7)]); show("   the same if the covariance with the bias is forgotten", *[chain(line[:n], 0.2, 1.0, "relatives")[1] for n in range(2, 7)])
 W, ph = make_features(np.random.default_rng(7), 64, ell)
 a, b, c = offset(np.array([[0.2, 0.1], [0.2, 0.1], [0.25, 0.1]]), W, ph, 1.0)
 show("same design asked twice, then a design 0.05 lengths away", a, b, c)

@@ -109,10 +109,6 @@ What a machine can't measure is on the feel list: whether dragging a dimension f
 - **Six models** that these documents use belong to no package of the first playable stage. Three are whole: the growth of a part's mass (STR-M3), the life of a tank under pressure (STR-M13), which today is on the list of later models, and the flaws and quality levels of a unit (FLR-M6). Of three the Stand needs a part: the likeness of two designs (FLR-M5), the explosion and what it takes with it (FLR-M9), and the five conditions of a firing (PRE-M9).
 - **Files that `stand/content` writes** outside the folders it has today: `packs/base/pack.toml`, `packs/base/text/stand` with every name and sentence of these documents, and `packs/base/bodies/earth` in a first form, without ground or sky, because a Site names its body.
 
-**The game design document**
-
-- GDD 6.2 tells of a throat that burns through, and of a player who thickens the wall that same night. In a cooled engine that is the wrong cure: a thicker wall runs hotter (3.4). A thinner wall, more film cooling, another metal or less pressure is the right one. A correction needs its own pull request.
-
 ## 6.4 Later names
 
 Not in the files, not on the Bench, and not promised. They are the names we expect a choice to grow by, so that nobody closes a door on them.

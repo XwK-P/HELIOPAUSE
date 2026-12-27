@@ -130,18 +130,25 @@ def valves(t):
     return o, f, u
 
 
-def fire(dt=.01, t0=0., t1=40., head_=lambda t: 1.):
-    """Pressures over rated. head_: pump head left after cavitation. Returns columns t, uo, uf, ut, m, speed."""
-    pin = .03; dpr = 1.6; K = dpr-1+pin; N = int(round((t1-t0)/dt)); E = 0.; out = np.zeros((N+1, 6))
+def fire(dt=.01, t0=0., t1=40., suction=None, load=0.):
+    """Pressures over rated. suction(t): inlet margin over what the pump needs at rated speed and flow. The need falls when the pump slows, and the flow that fits is found by halving (PRP-M8).
+    Below m = 0.05 the flame is out for good, and only the pump that still has liquid loads the shaft, with the share load (PRP-M7). Returns columns t, uo, uf, ut, m, speed."""
+    pin = .03; dpr = 1.6; K = dpr-1+pin; N = int(round((t1-t0)/dt)); E = 0.; out = np.zeros((N+1, 6)); dead = False
+
+    def flow(um, E, t):
+        def m_(hd): A = K/um**2+.25*dpr*hd; return (-1+np.sqrt(1+4*A*(1.25*dpr*hd*E+pin)))/(2*A)
+        if um <= 1e-3: return 0.
+        if suction is None: return m_(1.)
+        lo, hi = 0., m_(1.); Y = suction(t)
+        for k in range(30): m = .5*(lo+hi); hd = min(1., max(0., 1-1.7*(1-Y/max(1e-9, (np.sqrt(E*m))**(4/3))))); lo, hi = (m, hi) if m_(hd) > m else (lo, m)
+        return .5*(lo+hi)
 
     def rate(t, E):
-        o, f, u = valves(t); um = min(o, f) if t < T_CUT else .5*(o+f); hd = head_(t)
-        if um <= 1e-3: m = 0.
-        else: A = K/um**2+.25*dpr*hd; m = (-1+np.sqrt(1+4*A*(1.25*dpr*hd*E+pin)))/(2*A)
-        z = m/np.sqrt(max(E, 1e-6)); e = min(1., max(.3, 2*z-z*z)); st = .25 if .3 <= t < 1.3 else 0.
-        return 2/.35*((1.02*u*m if m >= .05 else 0.)+st-m*(1.25*E-.25*m*m)/e-.02*E), m, (o, f, u)
+        o, f, u = valves(t); um = min(o, f) if t < T_CUT else .5*(o+f); s = np.sqrt(max(E, 1e-6)); m = um*min(s, 1.) if dead else flow(um, E, t)
+        z = m/s; e = min(1., max(.3, 2*z-z*z)); st = .25 if .3 <= t < 1.3 else 0.; pump = m*(1.25*E-.25*m*m)/e
+        return 2/.35*((1.02*u*(s if dead else m) if dead or m >= .05 else 0.)+st-(load if dead else 1.)*pump-.02*E), 0. if dead else m, (o, f, u)
     for i in range(N+1):
-        t = t0+i*dt; k, m, v = rate(t, E); out[i] = (t, *v, m, np.sqrt(E)); E = max(0., E+dt*rate(t+dt/2, max(0., E+dt/2*k))[0])
+        t = t0+i*dt; k, m, v = rate(t, E); dead = dead or suction is not None and t > 5 and m < .05; out[i] = (t, *v, 0. if dead else m, np.sqrt(E)); E = max(0., E+dt*rate(t+dt/2, max(0., E+dt/2*k))[0])
     return out
 
 
@@ -189,8 +196,8 @@ def more(S):
         print(f"    {nm}: {o['q']:.2f}, {o['Mj']:.2f}, {o['cell']/De:.2f}, {sum(a_ < h-.3*De for a_, *_ in o['spots'])}, {o['uj']:.0f}, {o['Tj']:.0f}, {o['hot']:.0f}, {i:.0f}, {F/1e3:.1f}, {L:.0f}")
     for a in (('worked', ), ('stand at 1,200 m, 0.865 atm', 1., MR0, .865), ('0.5 atm', 1., MR0, .5), ('80%', .8), ('60%', .6), ('40%', .4), ('mixture 1.1', 1., 1.1), ('mixture 1.5', 1., 1.5)): cond(*a)
 
-    head('ways to fail'); Tc, Rg = ex.Tc, R/float(ex.r['c']['M'][0]); Vc = S['LS']*At; mu = 1.5*PC*1e5*Vc/(Rg*Tc); cu = np.cumsum(S['md'])*.01; td = t[np.argmax(cu > mu)]-.31
-    mu = float(mu); print(f"  hard start: chamber {Vc:.4f} m3; a spike of 1.5 times rated needs {mu:.3f} kg, which has flowed {td*1e3:.0f} ms after the valves open; blast Pa and dB peak at A, B, C: "+'; '.join(f"{q_} kg "+', '.join(f"{P.blast(q_, r_):.0f} ({dB(P.blast(q_, r_)):.0f})" for r_, _ in POS.values()) for q_ in (round(mu, 2), 1., 5.)))
+    head('ways to fail'); Tc, Rg = ex.Tc, R/float(ex.r['c']['M'][0]); Vc = S['LS']*At; mu = 1.8*PC*1e5*Vc/(Rg*Tc*.95); td = -.12*np.log(1-mu/(.05*ch['mdot']*.12))
+    mu = float(mu); print(f"  hard start: chamber {Vc:.4f} m3; a spike of 1.8 times rated needs {mu:.3f} kg, which has gathered {td*1e3:.0f} ms after the valves open to 5% flow; blast Pa and dB peak at A, B, C: "+'; '.join(f"{q_} kg "+', '.join(f"{P.blast(q_, r_):.0f} ({dB(P.blast(q_, r_)):.0f})" for r_, _ in POS.values()) for q_ in (round(mu, 2), 1., 5.)))
     cs = ch['cs']; tb = .6e-3/np.sqrt(PC/70); TH = S['LS']*cs/(Rg*Tc*.95)
     def need(mm): return P.chug_need(TH/(tb/np.sqrt(mm)))
     lo, hi = .2, 1.
@@ -203,7 +210,13 @@ def more(S):
     aC = np.sqrt(ch['r']['c']['gs'][0]*Rg*Tc) if 'gs' in ch['r']['c'] else np.sqrt(1.16*Rg*Tc); Dc = np.sqrt(S['CR'])*ch['Dt']; f1T = .586*aC/Dc; Vj = .8*np.sqrt(2*.25*PC*1e5/856); Sx = .1*Vj/5e-3/f1T; haz = .05/(1+np.exp(-(Sx-.6)/.04)); print(f"  instability: chamber {Dc:.2f} m across, first tangential {f1T:.0f} Hz, second {.972/.586*f1T:.0f}, radial {1.22/.586*f1T:.0f}; index {Sx:.2f} with 5 mm orifices, share of engines unstable in 30 s {100*(1-np.exp(-30*haz)):.2f}%, with 3 mm {.1*Vj/3e-3/f1T:.2f}, {100*(1-np.exp(-30*.05/(1+np.exp(-(.1*Vj/3e-3/f1T-.6)/.04)))):.0f}%")
     om = 10000*2*np.pi/60
     for nm, md_, ro, pv, S_ in (('oxygen', md0*MR0/(1+MR0), 1141., 101e3, 28000), ('alcohol', md0/(1+MR0), 856., 6e3, 11000)): Y = (om*np.sqrt(md_/ro)/(S_/2733))**(4/3); print(f"  suction at 10,000 rpm, {nm}: {Y:.0f} J/kg = {Y*ro/1e3:.0f} kPa above vapor pressure, {(Y*ro+pv)/1e5:.2f} bar at the inlet")
-    print('  cavitation: inlet margin over requirement, chamber pressure after 3 s: '+', '.join(f"{a:.2f} {100*fire(t1=13., head_=lambda t_, a=a: 1. if t_ < 10 else 1-1.7*(1-a))[-1, 4]:.0f}%" for a in (.95, .9, .85, .8, .7)))
+    def starve(a, ramp=0., load=0., t1=14.):
+        """The margin falls to a times the rated need, 10 s after the command, within ramp seconds."""
+        return fire(t1=t1, suction=lambda t_: 2. if t_ < 10 else a if t_ >= 10+ramp else 1+(a-1)*(t_-10)/ramp, load=load)
+    print('  cavitation: inlet margin over the need at rated speed, chamber pressure and speed when settled: '+', '.join(f"{a:.2f} {100*o_[-1, 4]:.0f}% {o_[-1, 5]:.2f}" for a in (.95, .9, .8, .7, .6, .5, .4, .3, .2, .1) for o_ in [starve(a)]))
+    for r_ in (0., 2.):
+        for w_, a_ in (('both pumps', 0.), ('the oxygen pump only', .57), ('the alcohol pump only', .43)):
+            o_ = starve(0., r_, a_); q_ = np.argmax((o_[:, 0] > 10) & (o_[:, 4] < .05)); fast = (o_[:, 0] > 10) & (o_[:, 5] > 1.2); print(f"    margin of {w_} lost within {r_:g} s: flame out {o_[q_, 0]-10:.2f} s after it starts to fall with the shaft at {o_[q_, 5]:.2f}, past 1.2 times rated speed "+(f"{(np.argmax(fast)-q_)*.01:.2f} s later" if fast.any() else 'never'))
     print(f"  mixture trim 1.5% off: one tank empties {30*.015:.2f} s before the other in a 30 s burn; at mixture 0.75: core {jet('alcohol', De, tab, 1., .75)['Tj']:.0f} K; oxygen left alone: no flame")
 
     head('cases')
@@ -271,7 +284,7 @@ def main():
     wg = np.array([water(row[2], md0*mm, W_DEL*W_TOUCH) for row, mm in zip(G, MG)]); wt = lambda k: np.interp(m, np.concatenate([[0], MG]), np.concatenate([[(TA, 0, 0, W_DEL*W_TOUCH, 0)[k]], wg[:, k]])); Tout, uout, steam = wt(0), wt(1), wt(2)
     # throat wall: nickel 2.5 mm
     CR, LS = 3., 1.; tw_, kw, rw, cw = 2.5e-3, 60., 8900., 520.; g_f = .002; Tc_ = ex.Tc; qr, Qw = P.heat(ch, CR, LS, 850., EPS); c = ch['r']['c']; gf = c['cpf'][0]/(c['cpf'][0]-R/c['M'][0]); TB = np.log([1.013, 10., 16., 20., 26., 30.]), [352.9, 426.3, 446.2, 456.4, 469.2, 476.5]; Taw = Tc_*(1+(4*gf/(9*gf-5))**(1/3)*(gf-1)/2)/(1+(gf-1)/2)*(1-.7*.1); hgr = qr/(Tc_*(1+(4*gf/(9*gf-5))**(1/3)*(gf-1)/2)/(1+(gf-1)/2)-850.)
-    mfr = md0/(1+MR0); v = mfr/(856*np.pi*(ch['Dt']+2*tw_)*g_f); Re = 856*v*2*g_f/9e-4; hcr = .023*.25/(2*g_f)*Re**.8*12**.4; Tco = 293+.5*Qw/(mfr*3200)
+    mfr = md0/(1+MR0); v = mfr/(856*np.pi*(ch['Dt']+2*tw_)*g_f); Re = 856*v*2*g_f/9e-4; hcr = .023*.25/(2*g_f)*Re**.8*12**.4; Qw *= 1-1.1*.1; Tco = 293+.5*Qw/(mfr*3200)
     def wall(m, mf, T=293., kw=kw):
         """PRP-M6. The coolant side can't pass 5 K above the boiling point at the jacket's pressure (26 bar when rated) until the flux passes burnout; then a film of vapor cuts the wall off."""
         out = np.zeros(len(m)); film = False; C = rw*cw*tw_/.01

@@ -97,7 +97,7 @@ def document_checks():
     for f in sorted((REPO / "docs/direction").rglob("*.md")):
         found.update(dict.fromkeys(re.findall(r"^\| ((?:ART|AUD|IFC)-\d+) \| ", f.read_text(), re.M)))
     for f in sorted((REPO / "docs/design").rglob("*.md")):
-        found.update(dict.fromkeys(re.findall(r"^\| ((?:BEN)-\d+) \| ", f.read_text(), re.M)))
+        found.update(dict.fromkeys(re.findall(r"^\| ([A-Z]{3}-\d{2}) \| ", f.read_text(), re.M)))
     for f in sorted((REPO / "docs/tech").glob("0*.md")):
         for line in f.read_text().splitlines():
             m = re.match(r"\| ((?:ARC|RUN|REN|SAV|PRC|CON|TST|PLT)-\d+) \| ([^|]*)", line)
