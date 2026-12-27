@@ -52,7 +52,7 @@ We open it one step at a time because each answer is the next question. A chain 
 - **Several observers:** the first by id is named, the others are listed when the player asks who saw it.
 - **A person, a record or a wreck** stands where the instrument stands otherwise: "Seen from the stand", "Build record", "Found at the inspection, 8 January".
 - **An order that a rule gave** is followed by the reading the rule acted on, and that by what made it read so (3.5).
-- **A fork** has one branch for each parent with a share of 10% or more. The largest comes first, at most five are drawn, and the rest is one line: "and 3 smaller ones". Shares are printed only where the cause is a sum (wear, dose, fatigue, a burn's shortfall), as "57% of what went beyond the plan". On other links the wording of 4.8 says how much each mattered.
+- **A fork** has one branch for each parent with a share of 10% or more. The largest comes first, at most five are drawn, and the rest is one line: "and 3 smaller ones". Equal shares stand in the order of time. Shares are printed only where the cause is a sum (wear, dose, fatigue, a burn's shortfall), as "57% of what went beyond the plan". On other links the wording of 4.8 says how much each mattered.
 - **An event with two children** is drawn once.
 - **An earlier test is where a trace ends.** Use from earlier firings is an origin, with a link to their pages. Each of them has its own trace if something passed a limit there.
 - **The three wordings** (interface direction, 3.1): Plain is the sentence. Working adds the strip with the live value, the plan and the gap. Raw adds the row of the log as it is stored, but only fields that may be printed (3.2).
@@ -223,6 +223,7 @@ Each sentence is chosen by type, word and quantity, and filled from the observat
 - **`{what was done}`** is a phrase that the text pack holds for each control, for a switch one for each of its states: "the oxygen tank's vent was opened", "the engine was stopped", "the throttle was set to 0.70", "the igniter was set to 0.12 s after the propellant".
 - **`{phrase with …}`** is one for each value of a design, with a place for the number or the name: "a wall of steel", "injector holes of 2.5 mm", "a nozzle with area ratio 12", "a relief valve that opens at 17 bar". `{shown as}` is the name on the Bench in lower case.
 - **A number nobody read is left out with its sentence.** If the skin was found torn but no gauge read the pressure, the sentence ends after "opened".
+- **A limit that may not be printed** (3.2) takes its clause or sentence with it: "The pumps raced to 12,310 rpm." and nothing about a limit.
 - **`{limit}` for the unit's own limit** (3.2) is printed only after an inspection measured it, and then as a sentence of its own: "This one gave way at {limit}."
 - **An order that did what it always does.** Where a comparison is only yes or no, an order given as planned can stand on a chain (4.8). One sentence follows it: "The order was as planned. The hardware was already damaged." No such case exists at the Stand.
 - **Numbers are rounded** as in the Working wording (interface direction, 2.3).
@@ -371,7 +372,7 @@ The traces below are printed by [our script](checks/check_traces.py) from the ta
 **What may differ from one campaign to the next,** because units differ. A program is right with any of these:
 
 - **70 s with the supplied load:** either tank can be the first to run dry. The supplied loads end within a few hundredths of a second of each other, and a unit's own mixture moves that by more.
-- **Oxygen tank at 1.05 bar, and the oxygen vent:** in about every second unit the pressure sinks so far that the engine chugs as well (BEN 5.6). The chugging then stands on top, because the lost suction is its cause.
+- **Oxygen tank at 1.05 bar, and the oxygen vent:** in about every second unit the pressure sinks so far that the engine chugs as well (BEN 5.6). The chugging then stands on top, because the lost suction is its cause. Without `oxygen_inlet` it has a gap below it.
 - **Alcohol gas supply off:** if the pumps race after the tank is gone, their burst stands on top of the crushed tank. The free part is the tank all the same.
 - **Many firings:** the number of firings, and whether the earlier use, the weak unit or both have a share of a tenth or more (4.8).
 - **Any way:** a branch "The {part} of this unit held less than most" is added when that has a share of a tenth or more and the inspection says so.

@@ -972,7 +972,7 @@ size = "M"
 what = "The event log, the walk back to the true cause, and the Last Good Moment, found by flying copies of the real firing."
 needs = ["stand/wiring", "ground/doc-record", "stand/tests"]
 owns = ["crates/helio-belief-why"]
-checks = ["REC-03", "REC-04", "REC-07", "REC-15", "REC-16", "REC-17"]
+checks = ["REC-03", "REC-04", "REC-07", "REC-15", "REC-16", "REC-17", "REC-29", "REC-30"]
 models = ["PRE-M10", "PRE-M11", "PRE-M12"]
 covers = ["why-trace"]
 

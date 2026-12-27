@@ -1,6 +1,6 @@
 # 6. Heritage
 
-Heritage is what the agency has shown to work: which subsystem, in which design, how far. It is a view (3.1). Nobody edits it, and it can't be lost except by going back in time.
+Heritage is what the agency has shown to work: which subsystem, in which design, how far. Its pages are a view, and the few counts and points that rules read stand in the World (3.1). Nobody edits it, and it can't be lost except by going back in time.
 
 This is the part that the Stand needs: one engine and its tanks. The second half of the design adds Envelopes, which join a design with a Procedure, and the page of a whole vehicle.
 
@@ -37,7 +37,7 @@ For each figure with a band, three things:
 
 1. **The band,** from the belief (PRE-M1 to PRE-M3), for the unit that is chosen or, without one, for the next unit of the block.
 2. **Whose tests are in it:** "from 1 firing of this unit and 6 of its block".
-3. **The nearest tested block,** if the block itself is untested: the relative with the smallest distance in the variables that this quantity reads (PRE-M1), named as in 6.2. It can be another block than the one of the subsystem, because a figure reads its own variables.
+3. **The nearest tested block,** if the block itself is untested: of the up to eight relatives from which the band is made, the one with the smallest distance in the variables that this quantity reads (PRE-M1), named as in 6.2. It can be another block than the one of the subsystem, because a figure reads its own variables.
 
 **How a band gets narrower** is the simulation's (PRE-M3), and what the player can expect of a test is on the Bench before it is made (BEN 2.6). What the Record adds is the history: the page of a block draws the half-width of each figure over its tests, one step for each. It shows at a glance that the first firing of a unit taught much and the fifth nothing.
 
@@ -52,7 +52,7 @@ For each figure with a band, three things:
 | **Held** | The value furthest toward the limit, or past it, that a unit reached in a kept test without that part failing |
 | **Failed at** | The value closest to the safe side at which a unit failed, if the shown chain of that failure passes through this line. Without a chain there is no mark |
 
-Both name unit and test, both are readings, and both are empty where nothing read them. "Pump speed: held 10,690 rpm (number 7, firing 1). Failed at 12,310 rpm (number 7, firing 2)." The gap between the two is what the agency doesn't know, and the player can go and look.
+Both name unit and test, both are readings, and both are empty where nothing read them. A reading at the end of its scale says so (4.4). "Pump speed: held 10,690 rpm (number 7, firing 7). Failed at 12,310 rpm (number 7, firing 8)." The gap between the two is what the agency doesn't know, and the player can go and look.
 
 **This is what "Heritage gains a tested limit" means** (CAM 2.5, minutes 7 to 15). After the plan of 70 s, two lines gain a mark: `pump-speed` failed, and for the plan itself "Longest run: 59.0 s on 1,560 kg of oxygen and 1,200 kg of alcohol".
 
@@ -69,14 +69,14 @@ Every unit has a page, from the day it was built, also after it is gone. It is r
 
 | Line | From the event | Example |
 |---|---|---|
-| Built | `ground-work/built` | "Built at quality level C, 4,893 hours" |
+| Built | `ground-work/built` | "Built at quality level C, in 4,893 hours" |
 | A sensor fitted or taken off | `sensor-fitted`, `sensor-removed` | "Vibration, a second sensor. Now of block 2" |
 | Inspected, with a finding if there was one | `inspected` | "Inspected. Nothing found" |
-| Each test | the row of the test | "Firing 1: 30.0 s. Used 0.215 of its bearings. 93.6 kN" |
+| Each test | the row of the test | "Firing 7: 30.0 s. Used 0.215 of its bearings. 93.6 kN" |
 | Moved or mounted, once for each change of place | `moved` | "Mounted on the stand" |
-| Repaired, lost, scrapped | `repaired`, the outcome, `scrapped` | "Lost in firing 2, after 59.1 s: pumps raced and burst" |
+| Repaired, lost, scrapped | `repaired`, the outcome, `scrapped` | "Lost in firing 8, after 59.1 s: the pumps raced and burst" |
 
-Routine lines of the same kind in a row are drawn as one: "12 firings, 30 s each, 3 January to 9 March". The allowance of the save (12 kB for a unit) allows that for several hundred tests.
+Routine lines of the same kind in a row are drawn as one: "12 firings, 30 s each, 3 January to 9 March". The allowance of the save, 12 kB for the service life of a vehicle or Site ([technical design 04, section 7](../../tech/04-saves-and-replay.md)), is enough for several hundred tests of one unit.
 
 ## 6.6 The conditions a band is learned from
 
@@ -115,6 +115,9 @@ PRE-M9 counts the inlets as one condition "at each pump inlet". They are two num
 | 18 | `touchdown-speed` | 0.2 of the limit | higher | radar or tracking |
 | 19 | `age` | 0.7 in the natural logarithm of days since launch or refit | higher | the log |
 | 20 | `crew-aboard` | must match | | the log |
+| 21 | `site` | must match | | the log |
+
+`site` counts for a firing too, since a stand gives its own water, gas and weather (GDD 7.3, item 5). PRE-M9 doesn't have it yet, and we ask for it. How far two Sites on the same coast can count as one is for the document on Procedures.
 
 **Four rules** hold for every kind of Procedure, also those that later documents add (a mining shift, a route, a standing order):
 
@@ -133,7 +136,7 @@ The agency has a past when the campaign begins (GDD 6.4, BEN 5.9). The scenario 
 |---|---|
 | Blocks | Engine block 1 and tank blocks 1 and 2, each with `decision/block-frozen` for every part, 2 October 1950 |
 | Units | Engines number 1 to 10, oxygen tank number 1 and alcohol tank number 2, each with `ground-work/built` at quality level C |
-| Six firings | On 17 and 24 November and 1, 8, 15 and 22 December 1950, engines 1 to 6 in this order, 30.0 s each, with the supplied plan |
+| Six firings | On 17 and 24 November and 1, 8, 15 and 22 December 1950, engines 1 to 6 in this order, 30.0 s each, with the supplied plan. They are firings 1 to 6, so the player's first is number 7 |
 | What they left | For each a row of a test with its point and its extremes, the events of start and stop with their observations, and the belief of BEN 5.9 |
 | Engines 1 to 6 | `inspected`, then `scrapped` two days after their firing, with the finding "Taken apart to be measured. Nothing wrong found" |
 | Engine 7 | `moved` to the stand on 30 December 1950 |
@@ -143,7 +146,7 @@ The agency has a past when the campaign begins (GDD 6.4, BEN 5.9). The scenario 
 - **The dates and the quality level are first figures.** The scenario file holds them, and the campaign document may change them.
 - **The six firings aren't flown.** Their readings come from the hidden truth of this campaign's units by the rule for a static fire (PRE-M3), so two campaigns differ in them as they do in everything else. If a unit would have failed in its 30 s, the scenario takes the next draw for that unit, because this history says that none did.
 - **Their pages say so:** "From before the campaign. Only the figures were kept." They have no traces, no recording and no "Why?".
-- **They were run by hand from a checklist,** so they certify nothing. The first certified Procedure is the player's.
+- **They certify nothing.** Their crews worked from paper, and no Procedure was captured, so there is none that could be certified. The first certified Procedure is the player's.
 
 ## 6.8 The page of Heritage at the Stand
 

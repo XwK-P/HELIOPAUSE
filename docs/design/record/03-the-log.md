@@ -79,7 +79,7 @@ An event is 56 bytes (PRE-M10). Its fields add up to 52, and the last four are g
 | 2 | This unit's own | The life of this unit's bearing | Only from an observation of the kind "the part itself" |
 | 3 | No limit | | |
 
-**An event never tells the player anything by itself.** What a player or a script can read is the event's *observation*, a later event of type 45 (PRE-M10). Its `value` and `time` are what the instrument read, with its error and its delay. Every sentence is filled from the observation. The true event gives only the words, the part, a limit that may be printed and the prediction. An event that was known when it was made is its own observation.
+**An event never tells the player anything by itself.** What a player or a script can read is the event's *observation*, a later event of type 45 (PRE-M10). Its `value` is what the instrument read, with its error. Its `time` is when, with the delay and no error, so that an observation never comes before its event. Every sentence is filled from the observation. The true event gives only the words, the part, a limit that may be printed and the prediction. An event that was known when it was made is its own observation.
 
 **An observation has a quantity of its own:** that of the instrument. A worn bearing is an event about life and is read in g. Its `limit` is the event's limit turned into that quantity, if there is one. 4.4 says for each event which channel shows it, in which quantity and from when on.
 
@@ -120,10 +120,10 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 |---|---|---|---|---|---|---|
 | 1 | `engine-started` | engine | `start-delay` (s), or `chamber-pressure` (Pa) for 3 | delay after the order, or the highest pressure; limit; planned | 1 lit, 2 did-not-light, 3 spiked | – |
 | 2 | `engine-stopped` | engine | `run-time` (s) | time it ran; –; planned | 1 ordered, 2 by-itself, 3 by-rule | – |
-| 3 | `engine-limit` | part of an engine | the line of the Margin Sheet, or `turbine-temp` | at the crossing, and in the row that ends it the worst value; limit; predicted | 1 passed, 2 back-within | – |
+| 3 | `engine-limit` | part of an engine | the line of the Margin Sheet, or `turbine-temp` | at the crossing, and in the row that ends it the worst value; limit; predicted | 1 passed, 2 back-within, 3 cut-short | – |
 | 4 | `engine-part-failed` | part of an engine | mechanism | use over life or load over strength, by the mechanism's cause; the unit's own; – | 1 failed, 2 works-worse | – |
 | 5 | `instability` | chamber | `ringing-frequency` (Hz) | frequency; –; – | 1 began, 2 ended | – |
-| 6 | `tank-pressure` | gas space of a tank | `gas-pressure` (Pa) | as 3; limit; planned | 1 above, 2 below, 3 back-within | – |
+| 6 | `tank-pressure` | gas space of a tank | `gas-pressure` (Pa) | as 3; limit; planned | 1 above, 2 below, 3 back-within, 4 cut-short | – |
 | 7 | `valve-failed` | valve or regulator | mechanism | where it stands, 0 shut to 1 open; –; where it was ordered | 1 stuck, 2 leaks, 3 slow, 4 works-again | the order |
 | 8 | `ran-out` | tank, line or bottle | `time-before-plan` (s) | seconds before the planned end, negative after it; –; – | 1 dry, 2 line-empty, 3 flows-again | what ran out |
 | 9 | `leak-or-fire` | part | `lost-mass` (kg) | mass lost; –; – | 1 leaks, 2 burns, 3 exploded, 4 ended | what leaks or burns |
@@ -131,22 +131,22 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 | 11 | `crack-critical` | part | `crack-length` (m) | length; critical length; – | 1 passed | – |
 | 12 | `separation` | joint or mechanism | `move-delay` (s) | delay after the order; –; planned | 1 separated, 2 opened, 3 did-not-move, 4 partly | the order |
 | 13 | `breakup` | vehicle | `load-over-limit` | load; the unit's own; predicted | 1 broke-up | the part where it began |
-| 14 | `air-load` | vehicle | `air-load` (Pa rad) | as 3; limit; predicted | 1 passed, 2 back-within | – |
-| 15 | `heat-shield` | part of the shield | `bond-temperature` (K) | as 3; limit; predicted | 1 passed, 2 back-within, 3 burned-through | – |
+| 14 | `air-load` | vehicle | `air-load` (Pa rad) | as 3; limit; predicted | 1 passed, 2 back-within, 3 cut-short | – |
+| 15 | `heat-shield` | part of the shield | `bond-temperature` (K) | as 3; limit; predicted | 1 passed, 2 back-within, 3 burned-through, 4 cut-short | – |
 | 16 | `parachute` | parachute | `opening-speed` (m/s) | speed; limit; planned | 1 opened, 2 tore, 3 did-not-open, 4 let-go | – |
-| 17 | `control` | vehicle | `attitude-error` (rad) | as 3; limit; – | 1 lost, 2 regained | – |
+| 17 | `control` | vehicle | `attitude-error` (rad) | as 3; limit; – | 1 lost, 2 regained, 3 cut-short | – |
 | 18 | `actuator-failed` | actuator, wheel or thruster | mechanism | as 4 | 1 failed, 2 works-worse, 3 works-again | – |
 | 19 | `sensor-failed` | sensor | the channel's own | its reading; –; that of its neighbors | 1 stuck, 2 drifts, 3 silent, 4 reversed, 5 works-again | – |
 | 20 | `computer-stopped` | computer or Procedure | the value out of range | value; end of the range; – | 1 stopped, 2 late, 3 runs-again | the step |
-| 21 | `position-fix` | navigation | `position-error` (m) | distance from the fix; limit; expected error | 1 disagrees, 2 agrees-again | – |
-| 22 | `power-bus` | bus | `bus-current` (A) | current; limit; – | 1 lost, 2 regained | – |
-| 23 | `power-low` | source or battery | `power` (W) or `charge` (J) | value; reserve; predicted | 1 low, 2 back-within | – |
-| 24 | `temperature-limit` | part outside an engine | `temperature` (K) | as 3; limit; predicted | 1 above, 2 below, 3 back-within | – |
-| 25 | `cooling-lost` | loop | `coolant-flow` (kg/s) | flow; –; planned | 1 lost, 2 regained | – |
-| 26 | `cabin-pressure` | cabin or suit | `cabin-pressure` (Pa) | as 3; limit; planned | 1 fell, 2 back-within | – |
-| 27 | `cabin-air` | cabin or suit | `carbon-dioxide`, `oxygen-share` or `humidity` | as 3; limit; planned | 1 passed, 2 back-within | – |
+| 21 | `position-fix` | navigation | `position-error` (m) | distance from the fix; limit; expected error | 1 disagrees, 2 agrees-again, 3 cut-short | – |
+| 22 | `power-bus` | bus | `bus-current` (A) | current; limit; – | 1 lost, 2 regained, 3 cut-short | – |
+| 23 | `power-low` | source or battery | `power` (W) or `charge` (J) | value; reserve; predicted | 1 low, 2 back-within, 3 cut-short | – |
+| 24 | `temperature-limit` | part outside an engine | `temperature` (K) | as 3; limit; predicted | 1 above, 2 below, 3 back-within, 4 cut-short | – |
+| 25 | `cooling-lost` | loop | `coolant-flow` (kg/s) | flow; –; planned | 1 lost, 2 regained, 3 cut-short | – |
+| 26 | `cabin-pressure` | cabin or suit | `cabin-pressure` (Pa) | as 3; limit; planned | 1 fell, 2 back-within, 3 cut-short | – |
+| 27 | `cabin-air` | cabin or suit | `carbon-dioxide`, `oxygen-share` or `humidity` | as 3; limit; planned | 1 passed, 2 back-within, 3 cut-short | – |
 | 28 | `part-failed` | any other part | mechanism | as 4 | 1 failed, 2 works-worse, 3 works-again | – |
-| 29 | `crew-limit` | person | `dose`, `workload` | as 3; limit; predicted | 1 passed, 2 back-within | – |
+| 29 | `crew-limit` | person | `dose`, `workload` | as 3; limit; predicted | 1 passed, 2 back-within, 3 cut-short | – |
 | 30 | `health` | person | mechanism, `dose`, or empty if unknown | – | 1 fell-ill, 2 was-injured, 3 died, 4 recovered | the cause |
 | 31 | `slip` | person | the control or the value | what was entered; –; what was meant | 1 skipped, 2 wrong-switch, 3 wrong-value | the step |
 | 32 | `command` | the control that was moved | plain, 1 to 22 of 3.9 | new value; –; value before | 1 by-hand, 2 by-procedure, 3 by-rule | the step, or the Console and person |
@@ -159,20 +159,21 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 | 39 | `space-weather` | vehicle or Site | `dose-rate`, `field-strength`, `density` | new value; –; value before | 1 began, 2 ended, 3 crossed | the storm or boundary |
 | 40 | `contact` | part that touched | `contact-speed` (m/s) | speed; limit; planned | 1 touched-down, 2 struck, 3 docked, 4 parted, 5 left-the-ground | the body or vehicle |
 | 41 | `signal` | vehicle | `link-margin` (dB) | margin; 0; planned | 1 lost, 2 regained | the station |
-| 42 | `band-left` | channel | the channel's own | reading; edge of the band, or the rule's limit for 4; center | 1 left, 2 back-inside, 3 overdue, 4 past-rule | the phase for 3, the step that holds the rule for 4 |
+| 42 | `band-left` | channel | the channel's own | reading; edge of the band, or the rule's limit for 4; center | 1 left, 2 back-inside, 3 overdue, 4 past-rule, 5 cut-short | the phase for 3, the step that holds the rule for 4 |
 | 43 | `ground-work` | unit, part or Site | what was measured, plain, or empty | finding; limit for passing; expected | 1 built, 2 inspected, 3 tested, 4 repaired, 5 moved, 6 loaded, 7 sensor-fitted, 8 sensor-removed, 9 calibrated, 10 scrapped, 11 replica-tested | the job, or the finding |
 | 44 | `decision` | block, plan, Procedure or Inquiry | the kind of the value, plain | chosen; –; the reference value (4.8) | 1 design, 2 plan, 3 procedure, 4 waiver, 5 inquiry-closed, 6 reading-refused, 7 block-frozen | the value's name |
 | 45 | `observation` | the sensor, person or job | what the instrument reads (4.4) | what was read; the event's limit in the same quantity, if it may be printed; reading of the neighbors | those of 3.2 | the Console or Site |
 
-- **At a crossing, the value equals the limit.** That is the wrong number to print, because "reached 1,100 K, past its limit of 1,100 K" says nothing. The row that ends the state holds the worst value, its observation holds the worst value *read*, and the sentence uses that. While the state is still open, it uses the worst so far.
+- **At a crossing, the value equals the limit.** That is the wrong number to print, because "reached 1,100 K, past its limit of 1,100 K" says nothing. The row that ends the state holds the true worst value, which nobody may see. Each instrument that saw the state adds an observation of that row with the worst value that *it* read, and the sentence uses that. While the state is still open, it uses the worst read so far.
 - **A start and a shutdown pass through some limits every time,** and that is no event. Every engine chugs on the way up and shakes its nozzle. So a crossing of `chug`, `separation`, `oxygen-suction` or `fuel-suction` is logged only between the end of the start and the stop order, which is where the Margin Sheet judges those lines (BEN 5.5). The start has ended when the chamber has reached 90% of the pressure that the plan asks for, and 3 s after the start command at the latest. If one of these limits is past at that moment, the row is written then. If it breaks its part before that, the row is written just before the row of the broken part.
 - **When the flame goes out,** no row says so. The event that put it out stands for it: the tank that ran dry first, the line that ran empty, or the suction that was lost. It is the parent of the pumps' overspeed. A tank that runs dry after that is a row of its own and no parent of it.
 - **`burnout` and `coolant-outlet`** log no crossing, because no instrument tells them apart from a hot wall. What they do shows as `throat-wall`, whose parents are then the values that moved them.
 - **`tank-pressure`** has two limits. `above` is the lower of the relief pressure and the pressure the skin is rated for (lines `relief` and `skin`). `below` is nine tenths of the pressure that the plan has for this moment, or 0.05 bar under the outside air, whichever is higher. With its vents open by plan, a tank is planned to stand at the outside air's pressure. First figures.
 - **At a `load-over-strength` the load equals the unit's own strength,** since that is when it gives way. So the row needs no third number: the value is what this unit held, and the limit what it is rated for.
+- **`cut-short`** ends a state that didn't end by itself: the part failed, or the test was over. To write "back within" would be false. The word has no sentence.
 - **`past-rule`** says that a reading passed the limit of a rule that watches it, whatever made it read so. It is known when made, because the Console shows it.
 - **Each limit of a gate that is past gets a row of its own,** so an override of two limits is two rows with one time.
-- **`decision` is logged only for a value that differs from its reference.** A plan with every default leaves none. The first two Commits of BEN 5.4 and the Commit that builds a unit write these rows.
+- **`decision` is logged only for a value that differs from its reference.** A plan with every default leaves none. The Commit that starts a count writes those of the plan (BEN 5.4), and the Commit that builds a unit those of the design.
 - **`block-frozen`** is one row for each part of a new block whose values are new, written with the Commit that makes the block. That is the moment at which a design takes its flaws (FLR-M5), so a flaw of the design has this row as its parent.
 - **`built`** is the parent of whatever is peculiar to one unit: a flaw from the workshop (FLR-M6), or a limit, a life or an offset that differs from the average.
 - **`reading-refused`** is a reading so far off that the agency didn't take it in (PRE-M3). The test's page shows it.
@@ -237,7 +238,7 @@ The World keeps, for every quantity that an event can set, the id of the last ev
 | State | Starts with | Ends with |
 |---|---|---|
 | An engine runs | 1 lit or spiked | 2, also when a failure ends it |
-| A limit is passed | 3 passed, 6, 14, 15, 17, 21 to 27, 29 | the same type with its last word but 15's, and at the latest when the part fails or the test ends |
+| A limit is passed | 3 passed, 6, 14, 15, 17, 21 to 27, 29 | the same type, back within its limit or regained. If the part fails or the test ends first: the same type, `cut-short` |
 | The chamber rings | 5 began | 5 ended, or 2, or 4 |
 | A part doesn't work | 4, 7, 10, 11, 13, 16 tore or did-not-open, 18, 19, 20, 28 | "works again" of the same type, or 43 repaired or scrapped |
 | Nothing flows | 8 dry or line-empty | 8 flows-again, or 43 loaded |
@@ -248,7 +249,7 @@ The World keeps, for every quantity that an event can set, the id of the last ev
 | Weather off the forecast, a storm | 36 differs, 39 began | 36 as-forecast, 39 ended |
 | A vehicle on the ground or docked | 40 touched-down or docked | 40 left-the-ground or parted |
 | No contact | 41 lost | 41 regained |
-| A reading outside its band | 42 left or overdue | 42 back-inside |
+| A reading outside its band | 42 left or overdue | 42 back-inside or cut-short |
 | A person ill or hurt | 30 fell-ill or was-injured | 30 recovered or died |
 
 - **A state is told from another by its type, its component and its quantity.** The pumps can race, draw bubbles and wear at the same time, in three states. Two of the same three can't be open at once.

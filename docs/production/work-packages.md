@@ -535,7 +535,7 @@ The event log, the walk back to the true cause, and the Last Good Moment, found 
 - builder, core, size M
 - Starts after: [stand/wiring](#standwiring), [ground/doc-record](#grounddoc-record), [stand/tests](#standtests)
 - Owns: `crates/helio-belief-why`
-- Must turn to passing: REC-03, REC-04, REC-07, REC-15 to 17
+- Must turn to passing: REC-03, REC-04, REC-07, REC-15 to 17, REC-29, REC-30
 - Builds models: PRE-M10 to M12
 - Delivers: The Why trace and the Last Good Moment
 
