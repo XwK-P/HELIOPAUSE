@@ -136,7 +136,7 @@ A die rolled each step would not do this. With a hazard of 0.1 per day, the true
 | `wall_damage`, `coil_fluence`, `driver_pulses` | displacements per atom, neutrons per m², count | 12 |
 | `error_count` | exposure per person, no unit | FLR-M12, from the rate of CRW-M19 (07) |
 
-Each counter stores its use as one 64-bit value and, in Live, the last rate. It also keeps up to eight contributor records for document 15's cause shares, three values each: the event that closed a flight or logged episode, the planned amount and the actual amount. When the list is full the two smallest merge. The hidden limit is not stored. It is recomputed from its key when needed.
+Each counter stores its use as one 64-bit value and, in Live, the last rate. It also keeps up to eight contributor records for document 15's cause shares: the event that closed a flight or logged episode, the planned amount and the actual amount. The two amounts are 32-bit numbers, which is enough for shares in steps of 0.01%, and the event is a 16-bit place in one list of episodes that the whole unit shares. So a record takes 10 bytes. Episodes that went about as planned share one record (PRE-M10), so most counters hold one or two. The hidden limit is not stored. It is recomputed from its key when needed.
 
 **Hidden faults and warp.** Coast must not stop because a hidden fault has begun, or the warp control itself would reveal it. A fault that starts unseen is therefore carried in Coast as constant rates (a leak, a drain, a lost capacity), all solved in closed form. The player's warp stops when a sensor, a crew member or a limit check could notice.
 
