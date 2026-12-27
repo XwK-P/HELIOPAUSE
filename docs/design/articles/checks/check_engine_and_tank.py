@@ -192,7 +192,7 @@ def stand(e, ta, tb, reg=(2.4e5, 2.2e5), load=(1560., 1200.)):
         ys = np.linspace(0, b, 200); cap = pi*R*R*ys*ys*(3*b-ys)/(3*b*b); L = t.d['barrel_length']      # volume under a depth ys in a dome
         level = lambda m_: np.interp(m_/q['rho'], np.concatenate([cap, t.V-cap[::-1]]), np.concatenate([ys, 2*b+L-ys[::-1]]))
         inlet = lambda m_: p+q['rho']*g0*(level(m_)+t.d['line_length'])-5*md*md/(2*q['rho']*Al*Al); Y = lambda pin: (pin-q['pv'])/(need-q['pv'])
-        return dict(left=left, inlet=(inlet(ml), inlet(left)), margin=(Y(inlet(ml)), Y(inlet(left))), at=lambda s: Y(inlet(max(ml-md*s, left))), dry=(ml-left)/md, full=(t.capacity-left)/md, reg_least=need-inlet(left)+p)
+        return dict(line=5*md*md/(2*q['rho']*Al*Al)/(need-q['pv']), left=left, inlet=(inlet(ml), inlet(left)), margin=(Y(inlet(ml)), Y(inlet(left))), at=lambda s: Y(inlet(max(ml-md*s, left))), dry=(ml-left)/md, full=(t.capacity-left)/md, reg_least=need-inlet(left)+p)
     return one(ta, OX, e.ox, reg[0], load[0], e.need[0]), one(tb, AL, e.fu, reg[1], load[1], e.need[1])
 
 
@@ -234,12 +234,13 @@ def print_sheet(L):
     for n, v, l, u, sh in L: print(f"  {n:22s} {v:10.3f} {'' if l is None else format(l, '10.3f'):>10s} {u:7s} {'' if sh is None else format(100*sh, '4.0f')+'%'}")
 
 
-def short(Y):
-    """Chamber pressure over rated, once settled, with a suction margin of Y times the need at rated speed and flow (PRP-M7, M8). A slower pump needs less, so the loss is gentle."""
-    def flow(E, hd): A = .63+.4*hd; return (-1+np.sqrt(1+4*A*(2*hd*E+.03)))/(2*A)
+def short(Y, loss=0., pin=.03, lift=0.):
+    """Chamber pressure over rated, once settled, with a suction margin of Y times the need, counted at rated speed and flow (PRP-M7, M8). A slower pump needs less, and less flow loses less
+    pressure in the feed line, so the engine sinks gently. `loss` is the line's loss at rated flow over the same need, `pin` the inlet term of PRP-M7 at rated flow, `lift` both lines' mean loss over rated pressure."""
+    def flow(E, hd, m): A = .63+.4*hd; return (-1+np.sqrt(1+4*A*max(0., 2*hd*E+pin+lift*(1-m*m))))/(2*A)
     def fits(E):
-        lo, hi = 0., flow(E, 1.)
-        for _ in range(30): m = .5*(lo+hi); hd = min(1., max(0., 1-1.7*(1-Y/max(1e-9, np.sqrt(E*m)**(4/3))))); lo, hi = (m, hi) if flow(E, hd) > m else (lo, m)
+        lo, hi = 0., flow(E, 1., 0.)
+        for _ in range(30): m = .5*(lo+hi); hd = min(1., max(0., 1-1.7*(1-(Y+loss*(1-m*m))/max(1e-9, np.sqrt(E*m)**(4/3))))); lo, hi = (m, hi) if flow(E, hd, m) > m else (lo, m)
         return .5*(lo+hi)
     lo, hi = 0., 1.
     for _ in range(40):
@@ -250,9 +251,9 @@ def short(Y):
 def starved(e, t, load=1200., p0=2.2e5, flow=None):
     """The alcohol tank with its gas supply shut: when the pump's margin passes 1 and when the outside air crushes the tank. `flow` in kg/s, or what the engine drinks, less once its pump is short.
     Nitrogen from 290 K, 30 W/(m2 K) from the liquid's surface (PRP-M17). The shell holds 1.54 times its allowable (PRE-M2)."""
-    V = t.V-load/856.; T = 290.; n = p0*V/(296.8*T); A = pi/4*t.d['diameter']**2; out = {}; dt = .01; tm = 0.; grid = np.linspace(0, 1, 21); sag = [short(y) for y in grid]
+    V = t.V-load/856.; T = 290.; n = p0*V/(296.8*T); A = pi/4*t.d['diameter']**2; out = {}; dt = .01; tm = 0.; grid = np.linspace(0, 1, 21); used = 0.; loss = stand(e, tank(OXTANK), t)[1]['line']; sag = [short(y, loss) for y in grid]
     while tm < 60 and 'crushed' not in out:
-        p = n*296.8*T/V; Y = 9. if flow else stand(e, tank(OXTANK), t, reg=(2.4e5, p))[1]['at'](tm); Q = (flow or e.fu*np.interp(Y, grid, sag))/856.
+        p = n*296.8*T/V; Y = 9. if flow else stand(e, tank(OXTANK), t, reg=(2.4e5, p))[1]['at'](used/e.fu); Q = (flow or e.fu*np.interp(Y, grid, sag))/856.; used += Q*856.*dt
         T += (-p*Q+30*A*(290.-T))/(n*742.)*dt; V += Q*dt; tm += dt
         if 'below 1' not in out and Y < 1: out['below 1'] = (tm, p/1e5)
         if p < PA-1.54*t.crush: out['crushed'] = (tm, p/1e5)
@@ -497,8 +498,11 @@ def main():
     for n_, kw in (('a wall of 1.2 mm', dict(wall_thickness=1.2e-3)), ('holes of 2.5 mm', dict(orifice_diameter=2.5e-3)), ('steel wall', dict(wall_material='steel-304l')), ('area ratio 12', dict(area_ratio=12.))): show(n_, engine(**kw)); x = engine(**kw); print(f"    coolant pushes with {x.load/1e5:.1f} bar on a wall that holds {x.holds/1e5:.1f}; {x.arc:.2f} m of wall")
     t17 = tank(ALTANK, relief_pressure=17e5, barrel_skin=1.6e-3); st('alcohol, relief 17 bar, 1.6 mm', t17)
     y = [stand(e, a, b, reg=(1.2e5, 2.2e5))[0]['at'](t) for t in range(0, 31)]; print('  oxygen tank at 1.2 bar: suction margin '+', '.join(f"{t} s {y[t]:.3f}" for t in (0, 10, 14, 15, 16, 20, 30)))
-    y = [stand(e, a, b, reg=(1.05e5, 2.2e5))[0]['at'](t) for t in range(0, 31)]; print('  oxygen tank at 1.05 bar: suction margin '+', '.join(f"{t} s {y[t]:.3f}" for t in (0, 10, 20, 30)), '; one standard deviation', round(float(np.hypot(.02*1.05e5, 9e3*.7)/(e.need[0]-OX['pv'])), 3), '; chamber pressure over rated '+', '.join(f"{t} s {short(y[t]):.2f}" for t in (0, 10, 20, 30)))
-    print('  chamber pressure over rated by margin over the rated need: '+', '.join(f"{y_:g} {short(y_):.2f}" for y_ in (.9, .8, .7, .6, .5, .4, .2, .1)))
+    for reg in (1.05e5, .98*1.05e5, 1.02*1.05e5):          # the level falls with the flow that is left; the regulator's setting is known to 2%
+        x, z = stand(e, a, b, reg=(reg, 2.2e5)); pc = e.d['chamber_pressure']*1e5; rated = e.d['pump_inlet_pressure']+1e5; no, na = e.need[0]-OX['pv'], e.need[1]-AL['pv']; sag = []; u_ = 0.
+        for _ in range(31): pin = .03+.5*(x['at'](u_)*no+OX['pv']+z['at'](u_)*na+AL['pv']-2*rated)/pc; sag.append(short(x['at'](u_), x['line'], pin, .5*(x['line']*no+z['line']*na)/pc)); u_ += sag[-1]
+        print(f"  oxygen tank at {reg/1e5:.2f} bar: suction margin at rated flow "+', '.join(f"{t} s {x['at'](t):.3f}" for t in (0, 10, 20, 30)), '; one standard deviation', round(float(np.hypot(.02*reg, 9e3*.7)/no), 3), f"; the line loses {x['line']:.2f} of the need at rated flow; chamber pressure over rated "+', '.join(f"{t} s {sag[t]:.2f}" for t in (0, 10, 20, 30)))
+    print('  chamber pressure over rated by margin over the rated need, without a line: '+', '.join(f"{y_:g} {short(y_):.2f}" for y_ in (.9, .8, .7, .6, .5, .4, .2, .1)))
     lag70 = .6e-3*(16*.70/70)**-.5; nd, fr = P.chug_need(1.0*P.chamber(FUEL, OXID, 1.3, 16., 4., 1.1e5, 'HC', .975, film=.10, tab=TAB)['cs']/e.RT/lag70); print(f"  throttle 0.70: needs a drop of {nd:.3f}, has {.25*.70:.3f}, chugs at {fr/lag70:.0f} Hz")
     print('  gas supply of the alcohol tank shut at ignition:', {k: (round(v[0], 1), round(float(v[1]), 2)) for k, v in starved(e, b).items()})
     print('  draining the alcohol tank with its vent shut and its gas off:', {k: (round(v[0], 1), round(float(v[1]), 2)) for k, v in starved(e, b, p0=PA, flow=10.).items()})
