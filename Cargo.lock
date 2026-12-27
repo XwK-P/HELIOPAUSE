@@ -2492,10 +2492,19 @@ dependencies = [
 [[package]]
 name = "helio-ephemeris"
 version = "0.1.0"
+dependencies = [
+ "helio-frames",
+ "helio-math",
+ "helio-time",
+ "helio-units",
+]
 
 [[package]]
 name = "helio-frames"
 version = "0.1.0"
+dependencies = [
+ "helio-math",
+]
 
 [[package]]
 name = "helio-game"
@@ -2599,6 +2608,9 @@ dependencies = [
 [[package]]
 name = "helio-time"
 version = "0.1.0"
+dependencies = [
+ "helio-math",
+]
 
 [[package]]
 name = "helio-ui"
