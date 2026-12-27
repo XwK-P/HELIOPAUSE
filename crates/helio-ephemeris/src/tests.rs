@@ -1,0 +1,150 @@
+use alloc::vec::Vec;
+
+use helio_time::TICKS_PER_DAY;
+
+use super::*;
+
+const FILE: &[u8] = include_bytes!("../tables/planets.bin");
+/// Some time in March 2016.
+const SOME_TIME: SimTime = SimTime(5_123_456_789_012_345);
+
+fn sky() -> Ephemeris {
+    Ephemeris::from_file(FILE).expect("the table can be read")
+}
+
+fn body(sky: &Ephemeris, name: &str) -> BodyId {
+    sky.find(name).expect("the body exists")
+}
+
+/// The values are DE440's, read with SPICE.
+#[test]
+fn bodies_are_where_de440_has_them() {
+    let sky = sky();
+    let known = [
+        ("sun", [564095752.3836, 284716586.5705, 96932238.8446], [-0.09150419631595, 11.09201372947, 4.793488760787]),
+        ("mercury", [46633665002.3298, 18324410031.7526, 4957671337.9219], [-27606.40828914, 40927.85905302, 24723.87904199]),
+        ("earth", [-147630088157.0585, -16300272202.1653, -7092471290.0412], [3112.737750641, -27214.25594218, -11798.274478]),
+        ("mars system", [-197682584438.3941, -121244183081.4279, -50293747033.5517], [14302.33596316, -16320.66236107, -7872.289234602]),
+        ("neptune system", [4196103100015.457, -1418444496822.636, -685045616691.9767], [1872.667201315, 4757.861214036, 1900.796310324]),
+        ("moon", [-147891854447.0396, -16594600430.4111, -7185645160.0565], [3864.584863875, -27794.43944029, -12000.07431164]),
+    ];
+    for (name, r, v) in known {
+        let state = sky.state(body(&sky, name), FrameId::Barycentric, SOME_TIME.into());
+        assert!((state.r - r.into()).length() < 0.02, "{name} is {} m off", (state.r - r.into()).length());
+        assert!((state.v - v.into()).length() < 2e-6, "{name}");
+    }
+}
+
+/// The values are those of pck00011, read with SPICE.
+#[test]
+fn bodies_turn_as_pck00011_says() {
+    let sky = sky();
+    let known = [
+        ("mercury", [0.934545864694, 0.344966854913, 0.087303469549], [0.091336495435, -0.469667809104, 0.87810579869]),
+        ("moon", [0.599212996189, 0.724569707658, 0.340503339106], [-0.004342496678, -0.42236785184, 0.906414110909]),
+        ("mars system", [-0.894613740668, -0.227521664597, 0.38457788177], [0.446135338236, -0.40647360659, 0.797334601734]),
+        ("jupiter system", [-0.138936756198, 0.894775888709, 0.424349722236], [-0.014596857064, -0.430309497166, 0.902563387476]),
+    ];
+    for (name, prime, pole) in known {
+        let axes = sky.axes(body(&sky, name), SOME_TIME.into());
+        assert!((axes.prime - prime.into()).largest() < 1e-10 && (axes.pole - pole.into()).largest() < 1e-10, "{name}");
+    }
+}
+
+#[test]
+fn a_difference_of_places_loses_nothing_to_the_barycenter() {
+    let sky = sky();
+    let [earth, moon, mars] = ["earth", "moon", "mars system"].map(|name| body(&sky, name));
+    assert_eq!(sky.place(moon, FrameId::Body(earth)).count, 1);
+    for (a, b) in [(moon, earth), (earth, moon), (mars, moon), (moon, moon)] {
+        let direct = sky.state(a, FrameId::Body(b), SOME_TIME.into());
+        let through = sky.state(a, FrameId::Barycentric, SOME_TIME.into()) - sky.state(b, FrameId::Barycentric, SOME_TIME.into());
+        assert!((direct.r - through.r).length() < 2e-4 && (direct.v - through.v).length() < 1e-10);
+    }
+}
+
+#[test]
+fn all_places_at_once_are_the_same_places() {
+    let sky = sky();
+    for (origin, _) in sky.bodies() {
+        let mut seen = Seen::default();
+        sky.around(origin, SOME_TIME).places(SOME_TIME.into(), &mut seen);
+        for (id, _) in sky.bodies() {
+            assert_eq!(seen.bodies[usize::from(id.0)], sky.state(id, FrameId::Body(origin), SOME_TIME.into()).r);
+        }
+    }
+}
+
+/// At a joint the old segment still says where a body is to 1 cm and 1e-5 m/s (ORB-M1).
+#[test]
+fn jumps_a_little_at_its_joints_and_nowhere_else() {
+    let sky = sky();
+    for (id, _) in sky.bodies() {
+        let joint = sky.next_joint(id, FrameId::Barycentric, SOME_TIME).expect("it moves");
+        assert!(joint > SOME_TIME);
+        assert_eq!(sky.next_joint(id, FrameId::Barycentric, joint.plus_ticks(-1)), Some(joint));
+        let jump = sky.jump(id, SOME_TIME, joint);
+        assert!(jump.r.length() < 0.01 && jump.v.length() < 1e-5, "{id:?} jumps {} m and {} m/s", jump.r.length(), jump.v.length());
+        assert_ne!(jump, State::default());
+        assert_eq!(sky.jump(id, SOME_TIME, SOME_TIME.plus_ticks(1)), State::default());
+    }
+}
+
+#[test]
+fn polynomials_say_the_same_as_states() {
+    let sky = sky();
+    let [earth, moon, venus] = ["earth", "moon", "venus"].map(|name| body(&sky, name));
+    for (a, b) in [(moon, FrameId::Body(earth)), (venus, FrameId::Body(moon)), (earth, FrameId::Barycentric)] {
+        let end = sky.next_joint(a, b, SOME_TIME).expect("they move").min(SOME_TIME.plus_ticks(TICKS_PER_DAY / 3));
+        let [r, v] = sky.path(a, b, SOME_TIME, end);
+        for way in [0.0, 0.3, 1.0] {
+            let state = sky.state(a, b, Moment::within(SOME_TIME, end.since(SOME_TIME), way * 0.999_999));
+            let at = |p: &[Bernstein; 3]| DVec3::from(p.each_ref().map(|axis| axis.at(way * 0.999_999)));
+            assert!((at(&r) - state.r).length() < 1e-3 && (at(&v) - state.v).length() < 1e-7);
+        }
+        assert!(state_speed(&sky, a, b) < sky.speed_limit(a, b) && sky.speed_limit(a, b) < 150e3);
+    }
+}
+
+fn state_speed(sky: &Ephemeris, a: BodyId, b: FrameId) -> f64 {
+    sky.state(a, b, SOME_TIME.into()).v.length()
+}
+
+#[test]
+fn the_pole_is_smooth_between_its_polynomials() {
+    let sky = sky();
+    for (id, body) in sky.bodies() {
+        let (path, end) = sky.pole_path(id, SOME_TIME, SOME_TIME.plus_ticks(30 * TICKS_PER_DAY));
+        assert_eq!(end < SOME_TIME.plus_ticks(30 * TICKS_PER_DAY), ["moon", "mars system"].contains(&body.name.as_str()), "{}", body.name);
+        for way in [0.05, 0.4, 0.93] {
+            let pole = sky.axes(id, Moment::within(SOME_TIME, end.since(SOME_TIME), way)).pole;
+            let fitted = DVec3::from(path.each_ref().map(|axis| axis.at(way)));
+            assert!((fitted - pole).length() < 1e-12, "{} {}", body.name, (fitted - pole).length());
+        }
+    }
+}
+
+#[test]
+fn a_file_that_does_not_match_is_refused() {
+    let changed = |at: usize, to: u8| {
+        let mut file = Vec::from(FILE);
+        file[at] = to;
+        Ephemeris::from_file(&file).is_err()
+    };
+    // The name, the version, the first date, the length of the Sun's segments and their number.
+    assert!([0, 8, 12, 28, 36].into_iter().all(|at| changed(at, 77)));
+    assert!(Ephemeris::from_file(&FILE[..FILE.len() - 1]).is_err());
+    assert!(Ephemeris::from_file(&[FILE, &[0]].concat()).is_err());
+}
+
+#[test]
+fn bodies_at_rest_stay_there() {
+    let still = |name, at: [f64; 3]| (Body::still(name, 1.0, 2.0, None), DVec3::from(at));
+    let sky = Ephemeris::at_rest([still("rock", [1.0, 2.0, 3.0]), still("sun", [1.0, 0.0, 0.0])].into());
+    let [rock, sun] = ["rock", "sun"].map(|name| body(&sky, name));
+    assert_eq!(sky.state(rock, FrameId::Body(sun), SOME_TIME.into()).r, DVec3::new(0.0, 2.0, 3.0));
+    assert_eq!((sky.sun(), sky.known(), sky.next_joint(rock, FrameId::Barycentric, SOME_TIME)), (Some(sun), None, None));
+    assert_eq!(sky.axes(rock, SOME_TIME.into()), Axes::ICRF);
+    let other = Ephemeris::at_rest([still("rock", [1.0, 2.0, 3.5]), still("sun", [1.0, 0.0, 0.0])].into());
+    assert_ne!(sky.digest(), other.digest());
+}
