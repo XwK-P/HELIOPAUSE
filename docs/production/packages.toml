@@ -17,7 +17,7 @@
 # cut         its place in the order in which release 1 shrinks. 1 goes first.
 # follows     the package whose thread goes on with this one, so it needs no free place.
 # if_fails    it has a pass mark set in advance. This is what to do when it is missed.
-# checks      acceptance checks of docs/tech and docs/direction that must pass when it is merged.
+# checks      acceptance checks of docs/tech, docs/direction and docs/design that must pass when it is merged.
 # models      simulation models of docs/simulation it builds. extends: models it makes bigger.
 #             Which validation cases they must pass is in docs/simulation/13, the validation plan.
 # covers      parts of release 1 it delivers, by id from the [[scope]] list.
@@ -921,6 +921,7 @@ size = "S"
 what = "The stand's workforce time and the calendar it moves, so that repeating a firing is never free."
 needs = ["stand/runtime", "ground/doc-bench", "stand/tests"]
 owns = ["crates/helio-world-agency"]
+checks = ["BEN-27"]
 covers = ["workforce"]
 
 [[package]]
@@ -935,7 +936,7 @@ needs = [
   "stand/procedures", "stand/content", "stand/tests", "stand/physics-tests",
 ]
 owns = ["crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio"]
-checks = ["CON-11", "CON-23"]
+checks = ["CON-11", "CON-23", "BEN-20"]
 
 [[package]]
 id = "stand/bands"
@@ -946,6 +947,7 @@ size = "L"
 what = "What the agency believes: starting widths, learning from a firing, rehearsal runs, and the bands under the Line and the Call and on the figures of the Bench."
 needs = ["stand/wiring", "stand/design", "stand/inputs", "ground/doc-record", "stand/tests"]
 owns = ["crates/helio-belief", "crates/helio-design"]
+checks = ["BEN-12", "BEN-13", "BEN-15", "BEN-25"]
 models = ["PRE-M1", "PRE-M2", "PRE-M3", "PRE-M4", "PRE-M5", "PRE-M6", "PRE-M7", "PRE-M8"]
 covers = ["the-line", "the-call"]
 
@@ -996,6 +998,7 @@ owns = [
   "crates/helio-content", "crates/helio-content-load", "crates/helio-data", "packs/base/families/engine",
   "packs/base/families/tank", "packs/base/sites/stand", "packs/base/materials",
 ]
+checks = ["BEN-04"]
 covers = ["family-liquid-engine", "family-tank", "site-stand"]
 
 [[package]]
@@ -1007,7 +1010,7 @@ size = "L"
 what = "Geometry of one engine, tank and stand from the same files as the physics, and the rules that lay out a Console from an Article."
 needs = ["stand/content", "stand/tests"]
 owns = ["crates/helio-shape"]
-checks = ["CON-01", "CON-02", "CON-03", "CON-04", "CON-07", "ART-31", "ART-34"]
+checks = ["CON-01", "CON-02", "CON-03", "CON-04", "CON-07", "ART-31", "ART-34", "BEN-21"]
 
 [[package]]
 id = "stand/design"
@@ -1016,11 +1019,9 @@ lane = "core"
 who = "builder"
 size = "M"
 what = "The calculation behind the Bench: sizes the walls, solves the throat for a thrust the player types, and gives the figures, the Margin Sheet and the hours of work of an engine and a tank, or the reasons when no engine closes (docs/tech/06, section 7.3)."
-needs = [
-  "stand/engine", "stand/structure", "stand/content", "stand/shapes", "stand/tests", "stand/physics-tests",
-]
+needs = ["stand/engine", "stand/structure", "stand/content", "stand/tests", "stand/physics-tests"]
 owns = ["crates/helio-design"]
-checks = ["CON-24"]
+checks = ["CON-24", "BEN-01", "BEN-02", "BEN-03", "BEN-05", "BEN-06", "BEN-07", "BEN-09", "BEN-17", "BEN-24"]
 
 [[package]]
 id = "stand/picture"
@@ -1071,6 +1072,7 @@ needs = [
   "stand/content", "stand/design", "ground/doc-bench", "ground/look-and-sound", "stand/tests", "stand/console",
 ]
 owns = ["crates/helio-ui-bench"]
+checks = ["BEN-23"]
 covers = ["place-bench"]
 
 [[package]]
@@ -1099,8 +1101,9 @@ owns = [
   "crates/helio-game", "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
 checks = [
-  "ARC-04", "ARC-05", "ARC-06", "ARC-07", "REN-01", "REN-10", "REN-17", "SAV-23", "SAV-24", "SAV-27",
-  "SAV-28", "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08", "CON-25",
+  "ARC-04", "ARC-05", "ARC-06", "ARC-07", "REN-01", "REN-10", "REN-17", "SAV-23", "SAV-24", "SAV-27", "SAV-28",
+  "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08", "CON-25", "BEN-08", "BEN-10", "BEN-11", "BEN-14", "BEN-16",
+  "BEN-18", "BEN-19", "BEN-22", "BEN-26", "BEN-28", "BEN-29",
 ]
 
 [[package]]
