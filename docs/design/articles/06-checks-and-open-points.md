@@ -72,12 +72,11 @@ What a machine can't measure is on the feel list: whether dragging a dimension f
 - **A place for instruments that are on no Console** (1.8): how a player looks at a gauge that hangs on a tank.
 - **Which lines raise a caution** when their limit is crossed in a firing. We propose all lines of the groups "Loads and wear" and "Heat" that a reading shows.
 - **How a waiver names a line:** by its id.
-- **One name:** the example in technical design 05, section 7, reads `engine[1].wall_temp`. Our channel is `throat_wall_temp`, because an engine has a second reading at the nozzle.
 - **Which values of 5.4 are conditions of an Envelope.** We propose throttle, mixture, duration and tank pressures, and not the loads.
 
 **The Record**
 
-- For each subsystem of a draft: kept or not, and from which block. For each figure: its band, and the nearest tested block.
+- For each subsystem of a draft: kept or not, and from which block. For each figure: its band, and the tested blocks that it rests on.
 - The Heritage of 5.9 as the state on the first day.
 - The words "unknown beyond this point" with the name of the reading that would have gone further (BEN-19).
 - The biography of a unit, with its quality level, its firings, what each has used up, and sensors added later (1.4).
@@ -101,7 +100,6 @@ What a machine can't measure is on the feel list: whether dragging a dimension f
 
 **The simulation**
 
-- Every price in documents 03 and 04 comes from documents 02, 03, 10 and 15 as [pull request 32](https://github.com/XwK-P/HELIOPAUSE/pull/32) changes them. The mass of walls and pumps in large engines is still being reworked there, and our tables follow it (see the README).
 - **Document 15:** new runs at every edit and not only after a move of 5% (PRE-M7, our 2.2). A tank that runs dry before the planned stop has its load and the planned duration as causes (PRE-M10, our 5.6).
 
 **The work packages**
@@ -117,7 +115,7 @@ Not in the files, not on the Bench, and not promised. They are the names we expe
 |---|---|---|
 | `propellants` | `lox-rp1`, `lox-lh2`, `nto-mmh` and others of document 02, each with its own range of mixture ratios | Orbit and return |
 | `cycle` | `pressure-fed`, `gas-generator`, then expander and staged cycles | Orbit and return |
-| `cooling` | `ablative`, `radiative` | Orbit and return |
+| `cooling` | `tubes`: the same alcohol jacket with a hot wall of thin tubes, which large engines need (PRP-M6). `ablative`, `radiative` | Orbit and return |
 | `injector` | `unlike`, `pintle`, `coaxial` for hydrogen | Orbit and return |
 | `build` | A class made to be flown again, 1.25 times the mass and work of `conventional` | Era III |
 | `pressurization` | `helium-bottle`, `heated-gas`, `own-vapor` | The first rocket |
