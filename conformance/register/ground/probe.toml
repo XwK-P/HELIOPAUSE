@@ -234,5 +234,5 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says every file, so none may be missing or differ."

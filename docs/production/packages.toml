@@ -36,7 +36,7 @@ later_models = [
   "SRF-M6", "SRF-M7", "SRF-M8", "SRF-M10", "SRF-M11", "SRF-M12", "SRF-M13", "SRF-M14", "STR-M15",
   "STR-M16", "SWX-M12", "THP-M8", "THP-M10", "THP-M14", "THP-M16", "THP-M17", "WLD-M8",
 ]
-pending_models = []
+pending_models = ["SRF-M15"]
 
 [sizes]
 S = 0.5
@@ -2463,7 +2463,7 @@ title = "Finish the vehicle physics"
 lane = "physics"
 who = "builder"
 size = "L"
-what = "Pogo, flat spin, solid motor grains and loading on the pad. Also the plain surface that a crewed vehicle rests on where a world is not yet landable (campaign ask S8)."
+what = "Pogo, flat spin, solid motor grains and loading on the pad. Also the plain surface that a crewed vehicle rests on where a world is not yet landable (campaign ask S8). Landing legs come with the landings of release 2, so a crewed vehicle that touches the Moon in release 1 will hardly ever lift off again."
 needs = [
   "release/interfaces", "release/inputs", "orbit/bending", "orbit/guidance", "orbit/heat-and-power",
   "orbit/engines", "release/physics-tests",
@@ -2472,7 +2472,7 @@ owns = [
   "crates/sim-structure", "crates/sim-control", "crates/sim-thermal", "crates/sim-industry",
   "crates/sim-propulsion", "crates/sim-surface",
 ]
-models = ["STR-M10", "GNC-M2", "GNC-M13", "IND-M5"]
+models = ["STR-M10", "GNC-M2", "GNC-M13", "IND-M5", "SRF-M15"]
 extends = [
   "STR-M4", "STR-M5", "STR-M7", "STR-M8", "GNC-M3", "GNC-M4", "GNC-M8", "GNC-M14", "GNC-M15", "GNC-M16",
   "GNC-M17", "THP-M1", "THP-M2", "THP-M3", "THP-M4", "THP-M5", "THP-M6", "THP-M11", "THP-M12", "THP-M13",
