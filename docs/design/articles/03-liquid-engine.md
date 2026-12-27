@@ -33,11 +33,13 @@ A choice with one name is a fixed line on the Bench, not a menu. The file names 
 
 | `build` | Mass factor | Bursts at, times rated pressure | Pump speed limit, times rated | Work factor | Dry mass of the supplied design |
 |---|---|---|---|---|---|
-| `sturdy` | 1.6 | 1.8 | 1.20 | 0.8 | 225 kg |
-| `conventional` | 1.0 | 1.5 | 1.15 | 1.0 | 154 kg |
-| `light` | 0.53 | 1.35 | 1.10 | 1.4 | 85 kg |
+| `sturdy` | 1.6 | 1.8 | 1.20 | 0.8 | 234 kg |
+| `conventional` | 1.0 | 1.5 | 1.15 | 1.0 | 216 kg |
+| `light` | 0.53 | 1.35 | 1.10 | 1.4 | 114 kg |
 
 "Bursts at" is the rated strength, which 99 of 100 sound chambers exceed. The average one holds 1.09 times as much (FLR-M4).
+
+**Why `conventional` saves so little here.** Its mass factor is that of later engines, and they differ from the supplied one in three more ways (PRP-M4). The engines of their fit have larger bells, so the fit counts an area ratio under 8 as 8, and a small bell saves little. Their lines and valves lose more pressure, so the pumps push harder, take 8% more peroxide and ask for a thicker wall at the throat. And their hot wall is made of thin tubes, while every engine at the Stand has two plain walls, which weigh more. `light` pays the same three prices. A wall of tubes is a later name ([6.4](06-checks-and-open-points.md#64-later-names)).
 
 A stand doesn't care what an engine weighs. A rocket does. So `light` looks like a bad bargain until the engine has to fly, and the Bench says so on the line for dry mass: "no limit on a stand".
 
@@ -80,58 +82,58 @@ Every value is a whole number of steps, counted from zero. The defaults are the 
 | Coolant speed | How fast the alcohol runs past the throat | Farther from burnout, and **no cooler**: the alcohol boils at the wall and holds it at its boiling point. A higher jacket pressure, so a thicker wall, heavier pumps and more peroxide | Less load on pumps and wall, closer to burnout |
 | Injector holes | The width of the holes that spray the propellants | Coarse spray: steadier, fewer holes to drill, burns less well | Fine spray: burns better, sings, hundreds of holes |
 | Injector drop | The pressure lost through those holes | Throttles deeper without chugging. The pumps work harder, and the tone index rises | Easier on the pumps, and chugs even at full thrust below 0.20 |
-| Lowest inlet pressure | The least pressure the pumps are built to draw from | Faster, lighter pumps. The tanks have to supply that pressure | Slow, heavy pumps that drink from a nearly empty tank |
+| Lowest inlet pressure | The least pressure the pumps are built to draw from | Faster, lighter pumps, up to about 2.7 bar. From there on the shape of the pump wheel sets the speed, and the mass hardly falls. The tanks have to supply that pressure | Slow, heavy pumps that drink from a nearly empty tank |
 | Peroxide aboard | How many seconds of full thrust the turbine has gas for | Longer runs. Mass that a rocket has to lift | The engine stops when it is gone |
 
 The Bench shows a figure's reason when asked. For the wall that is: "The hot side is hotter because the heat has farther to go". Players expect the opposite, and it is the first thing about cooling that this engine teaches.
 
 ## 3.4 What single changes do
 
-The supplied engine with one value changed and nothing else, the wall still 2.5 mm. "Flux over burnout" may reach 0.85. "Wall needed" has the factor 1.4 in it, so a wall somewhat thinner still holds. "Chugs below" is a share of the rated chamber pressure, like the throttle. It isn't a share of thrust: at sea level 82% of the pressure gives 79% of the thrust.
+The supplied engine with one value changed and nothing else, the wall still 2.5 mm. "Flux over burnout" may reach 0.85. "Wall needed" has the factor 1.4 in it, so a wall somewhat thinner still holds. "Chugs below" is a share of the rated chamber pressure, like the throttle. It isn't a share of thrust: at sea level 83% of the pressure gives 80% of the thrust.
 
 | Change | Thrust, kN | Specific impulse, sea and vacuum, s | Dry mass, kg | Peroxide, kg/s | Throat wall, K | Wall needed, mm | Flux over burnout | Chugs below | Tone index | Pump speed, rpm | Work, h |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| **Supplied** | 93.8 | 209.6, 250.6 | 224.6 | 0.656 | 836 | 2.36 | 0.67 | 0.82 | 0.317 | 9,944 | 4,893 |
-| Chamber pressure 13 bar | 72.6 | 199.9, 250.3 | 200.0 | 0.443 | 782 | 2.04 | 0.58 | 0.87 | 0.286 | 11,023 | 4,648 |
-| Chamber pressure 20 bar | 122.1 | 217.9, 250.7 | 253.5 | 1.012 | 901 | 2.85 | 0.77 | 0.78 | 0.353 | 8,902 | 5,219 |
-| Chamber pressure 25 bar | 157.6 | 224.5, 250.6 | 292.9 | 1.570 | 974 | 3.59 | 0.89 | 0.73 | 0.393 | 7,969 | 5,625 |
-| Chamber pressure 30 bar | 193.2 | 228.7, 250.4 | 333.0 | 2.255 | 1,039 | 4.44 | 0.99 | 0.70 | 0.430 | 7,280 | 6,029 |
-| Throat 120 mm | 23.4 | 209.1, 250.0 | 59.9 | 0.170 | 880 | 1.32 | 0.74 | 0.82 | 0.158 | 19,888 | 3,250 |
-| Throat 200 mm | 65.1 | 209.5, 250.5 | 158.9 | 0.459 | 847 | 2.01 | 0.69 | 0.82 | 0.264 | 11,933 | 4,299 |
-| Throat 300 mm | 146.6 | 209.7, 250.7 | 342.6 | 1.019 | 823 | 2.87 | 0.64 | 0.82 | 0.396 | 7,955 | 5,872 |
-| Area ratio 3 | 93.8 | 209.8, 240.5 | 197.9 | 0.654 | 836 | 2.33 | 0.67 | 0.82 | 0.317 | 9,944 | 4,689 |
-| Area ratio 6 | 90.1 | 201.3, 262.8 | 266.6 | 0.659 | 836 | 2.38 | 0.67 | 0.82 | 0.317 | 9,944 | 5,312 |
-| Area ratio 10 | 77.4 | 173.1, 275.5 | 328.5 | 0.661 | 836 | 2.40 | 0.67 | 0.82 | 0.317 | 9,944 | 6,178 |
-| Mixture ratio 1.1 | 93.0 | 206.4, 247.1 | 222.8 | 0.672 | 831 | 2.31 | 0.66 | 0.83 | 0.312 | 9,646 | 4,910 |
-| Mixture ratio 1.5 | 93.8 | 208.3, 249.0 | 227.0 | 0.651 | 830 | 2.38 | 0.66 | 0.81 | 0.322 | 9,618 | 4,889 |
-| Contraction ratio 2 | 93.8 | 209.5, 250.5 | 227.6 | 0.682 | 838 | 2.52 | 0.67 | 0.82 | 0.258 | 9,944 | 5,016 |
-| Contraction ratio 4 | 93.8 | 209.6, 250.6 | 223.8 | 0.648 | 835 | 2.31 | 0.67 | 0.82 | 0.366 | 9,944 | 4,849 |
-| Characteristic length 0.8 m | 93.8 | 207.8, 248.5 | 221.6 | 0.659 | 838 | 2.34 | 0.67 | 0.92 | 0.317 | 9,902 | 4,765 |
-| Characteristic length 1.4 m | 93.8 | 211.1, 252.3 | 230.8 | 0.657 | 835 | 2.40 | 0.67 | 0.68 | 0.317 | 9,980 | 5,156 |
-| Bell length 0.6 | 89.9 | 201.0, 242.0 | 213.7 | 0.653 | 836 | 2.33 | 0.67 | 0.82 | 0.317 | 9,944 | 4,744 |
-| Bell length 1.0 | 95.4 | 213.1, 254.1 | 230.9 | 0.661 | 836 | 2.40 | 0.67 | 0.82 | 0.317 | 9,944 | 5,023 |
-| Film cooling 0 | 93.6 | 214.6, 256.6 | 224.0 | 0.641 | 860 | 2.41 | 0.71 | 0.82 | 0.313 | 10,069 | 4,873 |
-| Film cooling 0.18 | 93.6 | 206.1, 246.5 | 224.6 | 0.665 | 810 | 2.30 | 0.62 | 0.82 | 0.320 | 9,872 | 4,905 |
-| Wall 1.5 mm | 93.8 | 209.6, 250.6 | 216.4 | 0.656 | 710 | 2.14 | 0.73 | 0.82 | 0.317 | 9,944 | 4,893 |
-| Wall 4 mm | 93.8 | 209.6, 250.6 | 237.1 | 0.657 | 993 | 2.70 | 0.60 | 0.82 | 0.317 | 9,944 | 4,893 |
-| Coolant speed 8 m/s | 93.7 | 209.7, 250.8 | 220.4 | 0.592 | 829 | 1.77 | 0.92 | 0.82 | 0.317 | 9,944 | 4,834 |
-| Coolant speed 20 m/s | 93.9 | 209.4, 250.3 | 230.6 | 0.746 | 844 | 3.17 | 0.58 | 0.82 | 0.317 | 9,944 | 4,970 |
-| Holes 2.5 mm | 93.8 | 211.7, 253.1 | 224.6 | 0.650 | 834 | 2.36 | 0.66 | 0.82 | 0.633 | 9,995 | 5,365 |
-| Holes 8 mm | 93.8 | 208.1, 248.8 | 224.7 | 0.661 | 838 | 2.36 | 0.67 | 0.83 | 0.198 | 9,910 | 4,799 |
-| Injector drop 0.18 | 93.7 | 209.7, 250.7 | 222.6 | 0.621 | 834 | 2.19 | 0.67 | 1.05 | 0.269 | 9,944 | 4,890 |
-| Injector drop 0.35 | 93.8 | 209.5, 250.4 | 227.5 | 0.707 | 838 | 2.59 | 0.67 | 0.64 | 0.375 | 9,944 | 4,912 |
-| Lowest inlet 1.3 bar | 93.8 | 209.6, 250.5 | 242.5 | 0.665 | 836 | 2.36 | 0.67 | 0.82 | 0.317 | 6,048 | 4,900 |
-| Lowest inlet 2.4 bar | 93.7 | 209.7, 250.7 | 214.3 | 0.630 | 836 | 2.36 | 0.67 | 0.82 | 0.317 | 14,062 | 4,869 |
-| Peroxide 30 s | 93.8 | 209.6, 250.6 | 224.0 | 0.656 | 836 | 2.36 | 0.67 | 0.82 | 0.317 | 9,944 | 4,893 |
-| Peroxide 150 s | 93.8 | 209.6, 250.6 | 225.7 | 0.656 | 836 | 2.36 | 0.67 | 0.82 | 0.317 | 9,944 | 4,893 |
-| Wall metal `copper-chromium` | 93.8 | 209.6, 250.6 | 230.3 | 0.656 | 553 | 1.45 | 0.80 | 0.82 | 0.317 | 9,944 | 5,240 |
-| Wall metal `steel-304l` | 93.8 | 209.6, 250.6 | 224.7 | 0.656 | 1,161 | 2.24 | 0.53 | 0.82 | 0.317 | 9,944 | 4,633 |
-| Damping baffles | 93.8 | 208.5, 249.3 | 230.9 | 0.660 | 837 | 2.36 | 0.67 | 0.82 | 0.158 | 9,919 | 5,116 |
-| Damping cavities | 93.7 | 208.6, 249.4 | 226.8 | 0.659 | 830 | 2.34 | 0.66 | 0.82 | 0.212 | 9,923 | 4,984 |
-| Damping baffles and cavities | 93.7 | 207.6, 248.2 | 233.0 | 0.662 | 831 | 2.34 | 0.66 | 0.82 | 0.106 | 9,898 | 5,207 |
-| Inducers fitted | 93.8 | 209.6, 250.6 | 218.4 | 0.656 | 836 | 2.36 | 0.67 | 0.82 | 0.317 | 12,430 | 5,053 |
-| Build conventional | 93.8 | 209.6, 250.6 | 154.2 | 0.656 | 836 | 2.36 | 0.67 | 0.82 | 0.317 | 9,944 | 5,974 |
-| Build light | 93.8 | 209.6, 250.6 | 84.6 | 0.656 | 836 | 2.36 | 0.67 | 0.82 | 0.317 | 9,944 | 8,137 |
+| **Supplied** | 93.8 | 209.6, 250.6 | 234.1 | 0.656 | 836 | 2.36 | 0.67 | 0.83 | 0.313 | 9,944 | 4,893 |
+| Chamber pressure 13 bar | 72.6 | 199.9, 250.3 | 220.9 | 0.443 | 782 | 2.04 | 0.58 | 0.87 | 0.283 | 11,023 | 4,648 |
+| Chamber pressure 20 bar | 122.1 | 217.9, 250.7 | 247.0 | 1.012 | 901 | 2.85 | 0.77 | 0.78 | 0.349 | 8,902 | 5,219 |
+| Chamber pressure 25 bar | 157.6 | 224.5, 250.6 | 262.9 | 1.570 | 974 | 3.59 | 0.89 | 0.74 | 0.389 | 7,969 | 5,625 |
+| Chamber pressure 30 bar | 193.2 | 228.7, 250.4 | 287.2 | 2.255 | 1,039 | 4.44 | 0.99 | 0.70 | 0.425 | 7,280 | 6,029 |
+| Throat 120 mm | 23.4 | 209.1, 250.0 | 71.7 | 0.170 | 880 | 1.32 | 0.74 | 0.83 | 0.157 | 19,888 | 3,250 |
+| Throat 200 mm | 65.1 | 209.5, 250.5 | 174.0 | 0.459 | 847 | 2.01 | 0.69 | 0.83 | 0.261 | 11,933 | 4,299 |
+| Throat 300 mm | 146.6 | 209.7, 250.7 | 344.6 | 1.019 | 823 | 2.87 | 0.64 | 0.83 | 0.391 | 7,955 | 5,872 |
+| Area ratio 3 | 93.8 | 209.8, 240.5 | 216.6 | 0.654 | 836 | 2.33 | 0.67 | 0.83 | 0.313 | 9,944 | 4,689 |
+| Area ratio 6 | 90.1 | 201.3, 262.8 | 279.3 | 0.659 | 836 | 2.38 | 0.67 | 0.83 | 0.313 | 9,944 | 5,312 |
+| Area ratio 10 | 77.4 | 173.1, 275.5 | 344.0 | 0.661 | 836 | 2.40 | 0.67 | 0.83 | 0.313 | 9,944 | 6,178 |
+| Mixture ratio 1.1 | 93.0 | 206.4, 247.1 | 231.6 | 0.672 | 831 | 2.31 | 0.66 | 0.83 | 0.310 | 9,646 | 4,910 |
+| Mixture ratio 1.5 | 93.8 | 208.3, 249.0 | 237.3 | 0.651 | 830 | 2.38 | 0.66 | 0.82 | 0.318 | 9,618 | 4,889 |
+| Contraction ratio 2 | 93.8 | 209.5, 250.5 | 240.5 | 0.682 | 838 | 2.52 | 0.67 | 0.83 | 0.256 | 9,944 | 5,016 |
+| Contraction ratio 4 | 93.8 | 209.6, 250.6 | 232.3 | 0.648 | 835 | 2.31 | 0.67 | 0.83 | 0.362 | 9,944 | 4,849 |
+| Characteristic length 0.8 m | 93.8 | 207.8, 248.5 | 225.3 | 0.659 | 838 | 2.34 | 0.67 | 0.93 | 0.313 | 9,902 | 4,765 |
+| Characteristic length 1.4 m | 93.8 | 211.1, 252.3 | 251.8 | 0.657 | 835 | 2.40 | 0.67 | 0.69 | 0.313 | 9,980 | 5,156 |
+| Bell length 0.6 | 89.9 | 201.0, 242.0 | 215.7 | 0.653 | 836 | 2.33 | 0.67 | 0.83 | 0.313 | 9,944 | 4,744 |
+| Bell length 1.0 | 95.4 | 213.1, 254.1 | 246.7 | 0.661 | 836 | 2.40 | 0.67 | 0.83 | 0.313 | 9,944 | 5,023 |
+| Film cooling 0 | 93.6 | 214.6, 256.6 | 233.0 | 0.641 | 860 | 2.41 | 0.71 | 0.82 | 0.313 | 10,069 | 4,873 |
+| Film cooling 0.18 | 93.6 | 206.1, 246.5 | 234.7 | 0.665 | 810 | 2.30 | 0.62 | 0.84 | 0.313 | 9,872 | 4,905 |
+| Wall 1.5 mm | 93.8 | 209.6, 250.6 | 210.3 | 0.656 | 710 | 2.14 | 0.73 | 0.83 | 0.313 | 9,944 | 4,893 |
+| Wall 4 mm | 93.8 | 209.6, 250.6 | 269.8 | 0.657 | 993 | 2.70 | 0.60 | 0.83 | 0.313 | 9,944 | 4,893 |
+| Coolant speed 8 m/s | 93.7 | 209.7, 250.8 | 226.9 | 0.592 | 829 | 1.77 | 0.92 | 0.83 | 0.313 | 9,944 | 4,834 |
+| Coolant speed 20 m/s | 93.9 | 209.4, 250.3 | 244.4 | 0.746 | 844 | 3.17 | 0.58 | 0.83 | 0.313 | 9,944 | 4,970 |
+| Holes 2.5 mm | 93.8 | 211.7, 253.1 | 234.3 | 0.650 | 834 | 2.36 | 0.66 | 0.83 | 0.626 | 9,995 | 5,365 |
+| Holes 8 mm | 93.8 | 208.1, 248.8 | 234.0 | 0.661 | 838 | 2.36 | 0.67 | 0.83 | 0.196 | 9,910 | 4,799 |
+| Injector drop 0.18 | 93.7 | 209.7, 250.7 | 231.2 | 0.621 | 834 | 2.19 | 0.67 | 1.06 | 0.266 | 9,944 | 4,890 |
+| Injector drop 0.35 | 93.8 | 209.5, 250.4 | 238.3 | 0.707 | 838 | 2.59 | 0.67 | 0.65 | 0.371 | 9,944 | 4,912 |
+| Lowest inlet 1.3 bar | 93.8 | 209.6, 250.5 | 252.8 | 0.665 | 836 | 2.36 | 0.67 | 0.83 | 0.313 | 6,048 | 4,900 |
+| Lowest inlet 2.4 bar | 93.7 | 209.7, 250.7 | 223.3 | 0.630 | 836 | 2.36 | 0.67 | 0.83 | 0.313 | 14,062 | 4,869 |
+| Peroxide 30 s | 93.8 | 209.6, 250.6 | 233.5 | 0.656 | 836 | 2.36 | 0.67 | 0.83 | 0.313 | 9,944 | 4,893 |
+| Peroxide 150 s | 93.8 | 209.6, 250.6 | 235.2 | 0.656 | 836 | 2.36 | 0.67 | 0.83 | 0.313 | 9,944 | 4,893 |
+| Wall metal `copper-chromium` | 93.8 | 209.6, 250.6 | 261.3 | 0.656 | 553 | 1.45 | 0.80 | 0.83 | 0.313 | 9,944 | 5,240 |
+| Wall metal `steel-304l` | 93.8 | 209.6, 250.6 | 236.0 | 0.656 | 1,161 | 2.24 | 0.53 | 0.83 | 0.313 | 9,944 | 4,633 |
+| Damping baffles | 93.8 | 208.5, 249.3 | 241.1 | 0.660 | 837 | 2.36 | 0.67 | 0.83 | 0.157 | 9,919 | 5,116 |
+| Damping cavities | 93.7 | 208.6, 249.4 | 236.6 | 0.659 | 830 | 2.34 | 0.66 | 0.83 | 0.209 | 9,923 | 4,984 |
+| Damping baffles and cavities | 93.7 | 207.6, 248.2 | 243.6 | 0.662 | 831 | 2.34 | 0.66 | 0.83 | 0.104 | 9,898 | 5,207 |
+| Inducers fitted | 93.8 | 209.6, 250.6 | 227.6 | 0.656 | 836 | 2.36 | 0.67 | 0.83 | 0.313 | 12,430 | 5,053 |
+| Build conventional | 93.8 | 209.5, 250.4 | 215.5 | 0.712 | 840 | 2.75 | 0.67 | 0.83 | 0.313 | 9,944 | 6,034 |
+| Build light | 93.8 | 209.5, 250.4 | 114.2 | 0.712 | 840 | 2.75 | 0.67 | 0.83 | 0.313 | 9,944 | 8,221 |
 
 ## 3.5 Calculated figures
 
@@ -147,7 +149,7 @@ These are the figures `settle` and `design` work out ([technical design 06, 7.3]
 | `oxygen_flow` | kg/s | Oxygen | PRP-M2 | 25.4 |
 | `fuel_flow` | kg/s | Alcohol | PRP-M2 | 19.5 |
 | `turbine_flow` | kg/s | Peroxide | PRP-M5 | 0.656 |
-| `dry_mass` | kg | Dry mass, without sensors | PRP-M4, and below | 225 |
+| `dry_mass` | kg | Dry mass, without sensors | PRP-M4, and below | 234 |
 | `peroxide_mass` | kg | Peroxide aboard | `turbine_flow` × `peroxide_time` | 49.2 |
 | `length` | m | Injector to nozzle exit | PRP-M4, the contour | 0.747 |
 | `chamber_length` | m | Injector to throat | PRP-M4, the contour | 0.389 |
@@ -171,20 +173,20 @@ These are the figures `settle` and `design` work out ([technical design 06, 7.3]
 | `pump_speed` | rad/s, shown in rpm | Shaft speed | PRP-M8 | 1,041 (9,944 rpm) |
 | `oxygen_inlet_needed` | bar | Lowest pressure at the oxygen inlet without cavitation | PRP-M8 | 1.44 |
 | `fuel_inlet_needed` | bar | The same for alcohol | PRP-M8 | 1.19 |
-| `chug_limit` | share | Lowest chamber pressure without chugging, share of the rated one | PRP-M9 | 0.82 |
-| `tone_frequency` | Hz | First tone across the chamber | PRP-M10 | 1,545 |
-| `tone_index` | | How strongly the injector drives it | PRP-M10 | 0.317 |
+| `chug_limit` | share | Lowest chamber pressure without chugging, share of the rated one | PRP-M9 | 0.83 |
+| `tone_frequency` | Hz | First tone across the chamber | PRP-M10 | 1,562 |
+| `tone_index` | | How strongly the injector drives it | PRP-M10 | 0.313 |
 | `separation_margin` | | Pressure at the nozzle edge over the pressure at which the jet leaves the wall, at sea level | PRP-M3 | 3.20 |
 | `injector_holes` | | Holes in the injector | below | 101 |
 | `sensor_count` | | Sensors fitted | this document, 3.9 | 21 |
 
 These need a word that document 02 doesn't have:
 
-- **`pump_speed`** is the highest speed that leaves 1.3 times the needed suction margin on the tighter of the two inlets at `pump_inlet_pressure` (PRP-M8).
+- **`pump_speed`** is the lowest of the limits of PRP-M8 for the two pumps, which share a shaft: 1.3 times the needed suction margin at `pump_inlet_pressure`, the shape of the wheel, and 100,000 rpm. Oxygen and alcohol at the inlets have vapor pressures of 1.013 and 0.056 bar.
 - **`injector_holes`** counts both propellants, in holes of one size: for each, its flow over $0.8\sqrt{2\rho\,\Delta p}$ times the area of one hole, with $\Delta p$ the `injector_drop` times the chamber pressure. The sum is rounded for display only. The reason `too-few-holes` compares the unrounded number.
-- **The mixture** at which heat, chug and tone are worked out (PRP-M6, M9 and M10) is the one in the core of the chamber, `mixture_ratio` over 1 less the film's share. The 0.02 that cavities take counts as film. The characteristic velocity there is the delivered one of PRP-M2. Only the separation margin uses the overall mixture.
+- **The gas** is the one PRP-M2 names for each model. The heat into the wall takes the gas in the core of the chamber, at `mixture_ratio` over 1 less the film's share. The 0.02 that cavities take counts as film. Chug, tone, the spike of a late igniter and the separation margin take one gas at `mixture_ratio`.
 - **The alcohol in the passage** counts at every temperature with 856 kg/m³, 9 × 10⁻⁴ Pa s, 0.25 W/(m K) and 3,200 J/(kg K). The cold side of the wall is 5 K above the boiling point at the pump's pressure, or at what PRP-M6 gives for alcohol halfway between inlet and outlet, whichever is lower.
-- **`dry_mass`** is the mass of PRP-M4, with its corrections for walls, pumps and injector parts. The peroxide tank for 75 s is part of the fit. A larger or smaller one adds or takes off 27 kg for each cubic meter of peroxide, at 1,318 kg/m³ (first figure). Sensors are on the sheet as `instruments`.
+- **`dry_mass`** is the mass of PRP-M4: its fit, times what the drawn walls and pumps change, times the injector parts. The default engine that it is compared with has the throat, chamber pressure, area ratio and metal of the drawing, and with them nearly its thrust. Its walls are two plain ones for `sturdy`, and 1 mm in tubes for the other builds. The peroxide tank for 75 s is part of the fit. A larger or smaller one adds or takes off 27 kg for each cubic meter of peroxide, at 1,318 kg/m³ (first figure). Sensors are on the sheet as `instruments`.
 
 ## 3.6 Results the player can type
 
@@ -208,7 +210,8 @@ A design closes when every part of it can be made and the calculation has an ans
 | `coolant-boils-away` | `coolant_temperature` above `coolant_boiling` | The alcohol would boil before it leaves the wall: it reaches {temperature} K and boils at {boiling} K. | throat 30 mm |
 | `chamber-too-short` | The cone from chamber to throat holds more than the characteristic length allows | A chamber this wide needs a characteristic length of at least {length} m for the cone to its throat alone. | throat 600 mm, contraction ratio 5, characteristic length 0.6 m |
 | `too-few-holes` | `injector_holes` under 12 | The injector would have {holes} holes. It takes 12 to spread the flame. | holes of 8 mm, then a throat of 80 mm |
-| `no-wall-holds` | `wall_thickness` is `auto` and no wall up to 10 mm holds | No wall of this metal holds the coolant: a thicker one gets too hot. | wall `auto`, then a chamber pressure of 25 bar |
+| `inlet-too-high` | `pump_inlet_pressure` above half of `chamber_pressure` (PRP-M8) | Pumps for this chamber can't be built for an inlet above {limit} bar, half the chamber pressure. | chamber pressure 10 bar, then a lowest inlet of 6 bar |
+| `no-wall-holds` | `wall_thickness` is `auto` and no wall up to 10 mm holds | No wall of this metal holds the coolant: a thicker one gets too hot. More film cooling or less pressure would help. | wall `auto`, then a chamber pressure of 25 bar |
 | `out-of-range` | A held result needs a value outside its range | {result} can't be reached: {value} ends at {limit}. | thrust 4,000 kN at 16 bar; or a chamber of 0.8 m with a thrust of 230 kN |
 | `results-do-not-agree` | Held results that still move after 20 rounds | These results can't all hold: {list}. | none known. The reason exists so that the calculation always ends |
 
@@ -238,13 +241,13 @@ A design past a limit is not one of these. It closes, it can be built, and it wi
 
 | Igniter lights behind the propellant by | 0.05 s | 0.07 s | 0.08 s | 0.10 s | 0.12 s |
 |---|---|---|---|---|---|
-| Highest pressure, times rated | 1.30 | 1.68 | 1.85 | 2.15 | 2.40 |
+| Highest pressure, times rated | 1.32 | 1.71 | 1.88 | 2.19 | 2.45 |
 
 The sturdy chamber is rated to burst at 1.8, and nearly every one holds a little more. At 0.08 s the average chamber still holds. At 0.12 s none does.
 
 A setting that costs nothing to misuse would be a trap without a lesson. The delay is on the Console because a real start is a sequence, and because the first hard start should be the player's own doing, with the times on record.
 
-**Nothing stops the engine by itself except a rule that someone wrote.** A crossed limit is a fact on the record and not a switch. The supplied Procedure watches one: it stops the engine when the chamber pressure passes 1.2 times its rated value (5.4). The player can add rules of their own. A dry tank puts out the flame and closes no valve.
+**Nothing stops the engine by itself except a rule that someone wrote.** A crossed limit is a fact on the record and not a switch. The supplied Procedure watches one: it stops the engine when the chamber pressure passes 1.2 times its rated value (5.4). The player can add rules of their own. A dry tank puts out the flame and closes no valve, and then the turbine races ([5.6](05-a-firing.md#56-every-way-to-break-it-and-what-is-left-to-read)).
 
 ## 3.9 Readings
 
@@ -367,37 +370,37 @@ A second program has to reproduce these within the 2% of [BEN-01](06-checks-and-
 
 | Figure | A | B | C | D | E | F | G | H | I | J |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Thrust at sea level, kN | 93.8 | 122.1 | 23.4 | 140.8 | 193.4 | 107.9 | 93.8 | 93.8 | 93.0 | 95.3 |
-| Thrust in vacuum, kN | 112.1 | 140.4 | 28.0 | 183.8 | 211.7 | 126.2 | 112.1 | 112.1 | 111.4 | 113.7 |
-| Specific impulse at sea level, s | 209.6 | 217.9 | 209.1 | 201.5 | 228.3 | 214.2 | 210.7 | 209.6 | 204.6 | 217.1 |
-| Specific impulse in vacuum, s | 250.6 | 250.7 | 250.0 | 263.0 | 250.0 | 250.6 | 251.9 | 250.6 | 244.9 | 258.8 |
+| Thrust at sea level, kN | 93.8 | 122.1 | 23.4 | 140.8 | 193.4 | 107.9 | 93.8 | 93.8 | 93.1 | 95.3 |
+| Thrust in vacuum, kN | 112.1 | 140.4 | 28.0 | 183.8 | 211.7 | 126.2 | 112.1 | 112.2 | 111.4 | 113.7 |
+| Specific impulse at sea level, s | 209.6 | 217.9 | 209.1 | 201.5 | 228.3 | 214.2 | 210.7 | 209.5 | 204.5 | 217.1 |
+| Specific impulse in vacuum, s | 250.6 | 250.7 | 250.0 | 263.0 | 250.0 | 250.6 | 251.9 | 250.4 | 244.8 | 258.8 |
 | Oxygen, kg/s | 25.41 | 31.71 | 6.35 | 39.71 | 47.41 | 28.56 | 25.28 | 25.41 | 23.92 | 24.92 |
 | Alcohol, kg/s | 19.55 | 24.39 | 4.89 | 30.54 | 36.47 | 21.97 | 19.45 | 19.55 | 21.75 | 19.17 |
-| Peroxide, kg/s | 0.656 | 1.012 | 0.170 | 1.023 | 2.496 | 0.824 | 0.653 | 0.656 | 0.698 | 0.698 |
-| Dry mass, kg | 224.6 | 258.5 | 59.9 | 415.4 | 355.6 | 240.7 | 230.9 | 82.5 | 153.2 | 235.4 |
+| Peroxide, kg/s | 0.656 | 1.012 | 0.170 | 1.023 | 2.496 | 0.824 | 0.653 | 0.712 | 0.754 | 0.698 |
+| Dry mass, kg | 234.1 | 259.2 | 71.7 | 432.2 | 360.7 | 245.0 | 241.2 | 111.0 | 210.8 | 252.6 |
 | Length, m | 0.747 | 0.747 | 0.540 | 1.052 | 0.747 | 0.747 | 0.747 | 0.747 | 0.781 | 0.836 |
 | Exit diameter, m | 0.480 | 0.480 | 0.240 | 0.735 | 0.480 | 0.480 | 0.480 | 0.480 | 0.480 | 0.480 |
 | Chamber diameter, m | 0.416 | 0.416 | 0.208 | 0.520 | 0.416 | 0.416 | 0.416 | 0.416 | 0.339 | 0.416 |
 | Coolant passage, mm | 1.98 | 2.46 | 0.97 | 2.47 | 2.29 | 2.22 | 1.97 | 1.98 | 2.20 | 1.94 |
 | Wall, mm | 2.5 | 3.1 | 2.5 | 3.1 | 3.4 | 2.5 | 2.5 | 2.5 | 2.5 | 2.5 |
-| Wall needed, mm | 2.36 | 3.05 | 1.32 | 3.05 | 3.33 | 2.46 | 2.36 | 2.36 | 2.42 | 2.68 |
-| Coolant pushes on the wall with, bar | 16.9 | 19.3 | 18.3 | 16.8 | 34.0 | 18.1 | 16.9 | 16.9 | 17.4 | 18.8 |
-| This wall holds, bar | 25.1 | 27.4 | 48.4 | 23.9 | 48.6 | 25.7 | 25.1 | 25.1 | 25.1 | 24.6 |
-| Throat wall, K | 836 | 975 | 880 | 888 | 680 | 1211 | 835 | 836 | 834 | 859 |
-| Heat flux, MW/m² | 8.68 | 9.54 | 9.68 | 8.01 | 16.41 | 7.32 | 8.65 | 8.68 | 8.62 | 9.14 |
+| Wall needed, mm | 2.36 | 3.05 | 1.32 | 3.05 | 3.33 | 2.46 | 2.36 | 2.75 | 2.82 | 2.68 |
+| Coolant pushes on the wall with, bar | 16.9 | 19.3 | 18.3 | 16.8 | 34.0 | 18.1 | 16.9 | 19.6 | 20.1 | 18.8 |
+| This wall holds, bar | 25.1 | 27.4 | 48.4 | 23.9 | 48.6 | 25.7 | 25.1 | 24.9 | 24.9 | 24.6 |
+| Throat wall, K | 836 | 975 | 880 | 888 | 680 | 1211 | 835 | 840 | 838 | 859 |
+| Heat flux, MW/m² | 8.68 | 9.54 | 9.68 | 8.01 | 16.41 | 7.32 | 8.65 | 8.66 | 8.60 | 9.14 |
 | Flux over burnout | 0.67 | 0.73 | 0.74 | 0.62 | 1.00 | 0.56 | 0.67 | 0.67 | 0.66 | 0.70 |
 | Coolant out, K | 350 | 344 | 382 | 348 | 351 | 337 | 350 | 350 | 349 | 362 |
-| Oxygen pump outlet, bar | 20.9 | 26.1 | 20.9 | 20.9 | 39.1 | 23.5 | 20.9 | 20.9 | 21.3 | 22.5 |
-| Alcohol pump outlet, bar | 26.0 | 30.7 | 27.4 | 25.9 | 51.1 | 28.3 | 26.0 | 26.0 | 26.5 | 28.0 |
-| Pump power, kW | 133.1 | 205.2 | 34.4 | 207.4 | 506.0 | 167.0 | 132.4 | 133.1 | 141.5 | 141.5 |
+| Oxygen pump outlet, bar | 20.9 | 26.1 | 20.9 | 20.9 | 39.1 | 23.5 | 20.9 | 23.6 | 24.0 | 22.5 |
+| Alcohol pump outlet, bar | 26.0 | 30.7 | 27.4 | 25.9 | 51.1 | 28.3 | 26.0 | 28.7 | 29.2 | 28.0 |
+| Pump power, kW | 133.1 | 205.2 | 34.4 | 207.4 | 506.0 | 167.0 | 132.4 | 144.2 | 152.9 | 141.5 |
 | Pump speed, rpm | 9944 | 8902 | 19888 | 7955 | 7280 | 9380 | 9970 | 12430 | 9606 | 10042 |
 | Oxygen inlet needs, bar | 1.44 | 1.44 | 1.44 | 1.44 | 1.44 | 1.44 | 1.44 | 1.44 | 1.41 | 1.44 |
 | Alcohol inlet needs, bar | 1.19 | 1.19 | 1.19 | 1.19 | 1.19 | 1.19 | 1.19 | 0.57 | 1.22 | 1.19 |
-| Chugs below, share of rated pressure | 0.82 | 0.78 | 0.82 | 0.82 | 0.70 | 0.80 | 0.82 | 0.82 | 0.94 | 0.64 |
-| First tone, Hz | 1545 | 1550 | 3090 | 1236 | 1558 | 1547 | 1545 | 1545 | 1923 | 1559 |
-| Tone index | 0.317 | 0.353 | 0.158 | 0.396 | 0.430 | 0.335 | 0.317 | 0.317 | 0.254 | 0.247 |
+| Chugs below, share of rated pressure | 0.83 | 0.78 | 0.83 | 0.83 | 0.70 | 0.81 | 0.83 | 0.83 | 0.93 | 0.64 |
+| First tone, Hz | 1562 | 1566 | 3124 | 1250 | 1574 | 1564 | 1562 | 1562 | 1932 | 1562 |
+| Tone index | 0.313 | 0.349 | 0.157 | 0.391 | 0.425 | 0.332 | 0.313 | 0.313 | 0.253 | 0.247 |
 | Separation margin | 3.20 | 3.98 | 3.20 | 1.99 | 5.94 | 3.59 | 3.20 | 3.20 | 2.98 | 3.20 |
 | Injector holes | 101 | 113 | 25 | 158 | 138 | 107 | 402 | 101 | 103 | 84 |
-| Work to build, h | 4893 | 5220 | 3250 | 6526 | 6489 | 4796 | 5710 | 8417 | 5950 | 5110 |
+| Work to build, h | 4893 | 5220 | 3250 | 6526 | 6489 | 4796 | 5710 | 8501 | 6009 | 5110 |
 
-Two of them are past a limit, on purpose. E is past `burnout` (118% of its limit) and `tone` (108%). F is past `throat-wall` (114%). D comes within 1% of the limit for `tone`. J has a wall thinner than `auto` would give and still holds, because its line is judged without the factor of 1.4.
+Two of them are past a limit, on purpose. E is past `burnout` (118% of its limit) and `tone` (106%). F is past `throat-wall` (114%). D comes within 3% of the limit for `tone`. H, I and J have a wall thinner than `auto` would give and still hold, because the line is judged without the factor of 1.4.

@@ -1,0 +1,224 @@
+# The first console panel, measured by conformance/ground on the example program of helio-ui-console.
+
+[[check]]
+id       = "CON-20"
+quantity = "largest error of a gauge read off its lines"
+at_most  = 0.5
+unit     = "%"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "CON-20"
+quantity = "numbers on the first panel that aren't beside the tick they belong to, and figures that don't say the reading"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says a gauge gives the values of the view. A person reads the printed numbers, so each stands beside its own tick, and a figure is the reading to half of its last digit. None may do otherwise."
+
+[[check]]
+id       = "CON-20"
+quantity = "names, units, dials and lines on the first panel that stand beside another channel, lie over a dial or can't be seen"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says a gauge gives the values of the view. One that stands under the name of another gives them to the wrong channel, so none may. Two sets of channels and five text sizes, with the guards down and up, on 1920 x 1080, the only size of the first panel that is tested."
+
+[[check]]
+id       = "CON-20"
+quantity = "gauges that don't tell a value past an end of the scale from one on it, or show the wrong end"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says the drawing differs, so no gauge may look the same at an end and past it. What is added then says so, and doesn't show while the value is on the scale."
+
+[[check]]
+id       = "CON-20"
+quantity = "gauges that draw a needle without a reading, lose the plan or its band then, or draw one of them before the first view"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says there is no needle and the plan stays, so no gauge may do otherwise. Before the first view there is no plan either."
+
+[[check]]
+id       = "CON-21"
+quantity = "inputs and views that send another command than the throw they are"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says one command for a throw and none for anything else, so no input may differ."
+
+[[check]]
+id       = "CON-21"
+quantity = "inputs that move a needle, a pointer or a lever, or change a figure"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says no input does."
+
+[[check]]
+id       = "CON-21"
+quantity = "views after which a lever is not in the ordered position at its own switch, and levers before the first view"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, section 2"
+venue    = "component test"
+state    = "target"
+note     = "The document says the lever shows the ordered position and a view moves it, so no view may leave it elsewhere. Before the first view there is no ordered position to show."
+
+[[check]]
+id       = "CON-21"
+quantity = "wrong requests to the first panel that get no error or change something, and other ends than exit code 0"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says only a throw sends a command and only a view moves a needle or a lever. A request that is neither, and no other input, may do nothing. When its input ends, the panel ends as README.md of conformance/ground says."
+
+[[check]]
+id       = "CON-22"
+quantity = "panels that draw differently when they are built anew"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says exactly the same, so none may differ. One panel gets 10,000 inputs and views, and three with other text sizes get 500 each, two of them with other channels."
+
+[[check]]
+id       = "CON-22"
+quantity = "answers in which the first panel doesn't draw the focus and every guard where and as they are"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says the drawing follows from which guards are up and where the focus is, so it shows both as they are."
+
+[[check]]
+id       = "IFC-07"
+quantity = "smallest capital on the first panel at five text sizes"
+at_least = 9
+unit     = "px"
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "IFC-07"
+quantity = "pieces of lettering on the first panel cut off or overlapping"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says no text is clipped or overlapping. Lettering over the control of another channel, also a lifted guard, counts, too, and so does lettering larger than the place it gives. The first panel stands in for the Consoles of the reference Articles, which get rows of their own."
+
+[[check]]
+id       = "IFC-07"
+quantity = "names on the first panel that are missing, and lettering that doesn't grow with the text size"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says text scales, so every name grows from each text size to the next, and every number, unit and figure from the default size on. Below it they may already be at 9 px. A text that isn't there can't be read either."
+
+[[check]]
+id       = "IFC-07"
+quantity = "least growth of lettering on the first panel, as a share of that of the text size"
+at_least = 90
+unit     = "%"
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says text scales with the setting to twice the default. So at one and a half and two times the default, capitals are larger by the same factor. A tenth less than that growth leaves room for sizes in whole pixels."
+
+[[check]]
+id       = "IFC-08"
+quantity = "smallest side of a control on the first panel"
+at_least = 28
+unit     = "px"
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "IFC-08"
+quantity = "controls of the first panel that share a place, aren't wholly on it or don't grow with the text size"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says a guard and its switch are separate targets, so none may share a place. One that is not wholly on the panel is no target at all. Section 8 says a target grows with the setting, which counts from the default size on. Two sets of channels and five text sizes, with the guards down and up."
+
+[[check]]
+id       = "IFC-08"
+quantity = "least growth of a control on the first panel, as a share of that of the text size"
+at_least = 90
+unit     = "%"
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Section 8 says a target grows with the setting. So at one and a half and two times the default size, both of its sides are larger by the same factor. A tenth less than that growth leaves room for sizes in whole pixels."
+
+[[check]]
+id       = "IFC-09"
+quantity = "times that the focus of the first panel is not on the next control in order, or moves without an input for it"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says every action is reached by single inputs in sequence, and section 8 says in the order of use. So the focus goes from each control to the next, and never by itself."
+
+[[check]]
+id       = "IFC-13"
+quantity = "guarded switches of the first panel that have the first focus, answer to accept, or don't take exactly two actions"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says never the starting focus, not bound to accept, and two actions, so no guarded switch may differ. That the prediction is in view is tested with the first Console that has one."
+
+[[check]]
+id       = "IFC-13"
+quantity = "times that a guard of the first panel moved without an action on it, or stayed after one"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/30, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The document says two actions, guard and switch. If anything else lifts a guard, one is enough, so none may move that way."

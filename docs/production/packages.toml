@@ -627,9 +627,10 @@ title = "Drive one console panel"
 lane = "interface"
 who = "builder"
 size = "S"
-what = "One panel whose needles and switch act only through commands (X-05, picture half). Its tests reach it through a small example program: commands in, views out, one JSON object per line, as docs/tech/07 plans for helio drive."
+what = "One panel whose needles and switch act only through commands (X-05, picture half). Its tests reach it through a small example program: commands in, views out, one JSON object per line, as docs/tech/07 plans for helio drive. The rows of IFC-07 to 09 and 13 for this panel pass, too."
 needs = ["ground/test-rules", "ground/probe-tests", "ground/night-engine"]
 owns = ["crates/helio-command", "crates/helio-view", "crates/helio-ui-console"]
+checks = ["CON-20", "CON-21", "CON-22"]
 
 [[package]]
 id = "ground/planted-errors"
