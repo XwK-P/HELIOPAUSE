@@ -79,6 +79,9 @@ fn a_step_ends_at_every_joint_of_its_origin() {
         // That jump is smaller than what is left of a place from the barycenter, so it is compared by itself.
         let (change, jump) = (after.state - leg.path.at(joint), sky.jump(moon, craft.at, joint).by);
         assert!(jump != State::default() && (change - jump).r.length() < 1e-6 && (change - jump).v.length() < 1e-12, "{change:?} {jump:?}");
+        // Asked at the joint, the leg says the same as the craft after it.
+        let asked = leg.seen_from(&sky, FrameId::Body(moon), joint) - after.state;
+        assert!(asked.r.length() < 1e-6 && asked.v.length() < 1e-12, "{asked:?}");
         let pace = Field::new(&sky, moon, joint, CRAFT).pace(joint, after.state);
         assert!((after.step.seconds() * pace - 0.01).abs() < 1e-6);
     }

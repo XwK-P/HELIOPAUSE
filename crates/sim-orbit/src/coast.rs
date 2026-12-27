@@ -284,10 +284,12 @@ impl Leg {
         self.after = Some(if is_joint || is_another_origin { flight.settle(after, craft.at) } else { after });
     }
 
-    /// Where the craft is at a time during the leg, measured from the barycenter or from a body.
+    /// Where the craft is at a time during the leg, measured from the barycenter or from a body. The path is kept by the
+    /// segments of its start, also at the joint that may end it, where the sky already goes by the next ones.
     pub fn seen_from(&self, sky: &Ephemeris, from: FrameId, at: SimTime) -> State {
         let own = FrameId::Body(self.origin);
-        sky.shift(own, from, at.into()).apply(self.path.at(at), own)
+        let state = sky.jump(self.origin, self.path.start, at).apply(self.path.at(at), own);
+        sky.shift(own, from, at.into()).apply(state, own)
     }
 }
 
