@@ -441,8 +441,9 @@ def follow(answer, given, stop_after=None):
                     run(program.abort)
                     raise End
             elif s[0] == "until":
-                fill = max(given["oxygen_load"], given["alcohol_load"]) / FILL
-                clock = max(clock, marks["Cool the pump and fill the tanks" if False else '"Cool the pump and fill the tanks"'] + fill) if "gate" not in marks else clock + fill
+                # both waits of the text end 0.01 of full before the load, or before empty
+                moved = max(given[f"{t}_load"] - 0.01 * CAPACITY[t] for t in CAPACITY) / FILL
+                clock = clock + moved if "gate" in marks else max(clock, marks['"Cool the pump and fill the tanks"'] + moved)
             elif s[0] == "gate":
                 marks["gate"] = clock
                 if answer == "no go":
@@ -459,6 +460,7 @@ def follow(answer, given, stop_after=None):
 
 
 given = {k: value(v[1]) for k, v in program.givens.items()}
+counts = [(int(r[1]), int(r[2])) for r in rows(section(HERE / "02-the-static-fire.md", "2.3"))[1:]]
 for title, answer, stop in (("go", "go", None), ("no go", "no go", None), ("stopped by hand 10 s after the start", "go", 10.0)):
     orders, marks = follow(answer, given, stop)
     zero = marks.get("start", marks["gate"])
@@ -468,6 +470,21 @@ for title, answer, stop in (("go", "go", None), ("no go", "no go", None), ("stop
     print(f"  {marks['end'] - zero:8.1f}  the run ends")
     worst = max(sum(1 for o in orders if o[0] == t) for t in {o[0] for o in orders})
     check(worst <= 16, f"at most {worst} orders fall on one moment, and 16 are allowed")
+    check((len(orders), worst) == counts.pop(0), "the row of 2.3 says the same")
+    if answer == "go" and not stop:
+        printed = {}
+        for r in rows(section(HERE / "02-the-static-fire.md", "2.2"))[1:]:
+            if re.fullmatch(r"\**[−0-9]+( s)?\**", r[1]) and r[3]:
+                first, *rest = [int(x) for x in re.findall(r"\d+", r[3])]
+                printed[float(re.sub(r"[^−0-9]", "", r[1]).replace("−", "-"))] = set(range(first, (rest or [first])[0] + 1))
+        real = {}
+        for t, n, *_ in orders:
+            real.setdefault(round(t - marks["start"], 2), set()).add(n)
+        real = {t: v for t, v in real.items() if t > -20}
+        check(all(real[t] <= printed.get(t, set()) for t in real) and set(real) == set(printed), "the times and lines of 2.2 are those of the text")
+        words = dict(program.numbered)
+        check(words[75] == "wait duration" and words[76] == "do engine.shutdown" and words[48].startswith("gate"), "the lines that the documents name are those lines")
+        check(f"text of {program.count} numbered lines" in (HERE / "README.md").read_text(encoding="utf-8"), "the README counts the lines right")
 
 
 def most_at_once(block, best=0, now=0):
@@ -545,7 +562,7 @@ check(not apart, "every control stands in the bank of its first answer" + ("" if
 
 RIGHT_LEAST, RIGHT_SHARE, STRIP_LEAST, STRIP_MOST, LINE = 12, 4, 3, 6, 11
 STRIPS = ["engine.chamber_pc", "stand.thrust", "engine.throat_wall_temp", "oxygen.level", "alcohol.level"]
-GATE_ROWS = 3
+SUPPLIED = dict(FITTED)
 
 
 def face(name):
@@ -593,10 +610,11 @@ def lines_of(bank):
     return [n for row in banks[bank] for n in row if n in ALWAYS or n in GUARDED]
 
 
-def layout(px_w, px_h, text):
+def layout(px_w, px_h, text, limits=3):
     cell = 28 * max(0.75, px_h / 1080 * text)
     W, H = int(px_w / cell + 1e-9), int(px_h / cell + 1e-9)
     n_lamps = [n for b in banks for row in banks[b] for n in row if n in lamps and FITTED.get(n, 1) > 0]
+    times = [n for n in STRIPS if FITTED.get(n, 1) > 0]
     per_line = W // 5
     lamp_lines = math.ceil(len(n_lamps) / per_line)
     right = max(RIGHT_LEAST, W // RIGHT_SHARE)
@@ -631,7 +649,7 @@ def layout(px_w, px_h, text):
         items = [x for b in banks for x in [("title", b)] + lines_of(b)]
         across = left // LINE
         height = math.ceil(len(items) / across)
-        strips = max(0, min(len(STRIPS), (room - height) // STRIP_LEAST))
+        strips = max(0, min(len(times), (room - height) // STRIP_LEAST))
         for i, it in enumerate(items):
             rects[it] = (i // max(height, 1) * LINE, top + i % max(height, 1), LINE, 1)
     else:
@@ -650,12 +668,11 @@ def layout(px_w, px_h, text):
                         rects[n] = (x + px, y + py, pw, ph)
                     y += bh
             x += w
-        strips = min(len(STRIPS), (room - height) // STRIP_LEAST)
+        strips = min(len(times), (room - height) // STRIP_LEAST)
     strip_h = min(STRIP_MOST, (room - height) // strips) if strips else 0
     for i in range(strips):
-        rects[("strip", STRIPS[i])] = (0, top + height + i * strip_h, left, strip_h)
-    gate = 8 + GATE_ROWS + 1
-    gate = min(gate, room - 2)
+        rects[("strip", times[i])] = (0, top + height + i * strip_h, left, strip_h)
+    gate = min(9 + limits, room - 2)
     rects[("panel", "gate")] = (left, H - 2 - gate, right, gate)
     rects[("panel", "steps")] = (left, top, right, room - gate)
     for i, n in enumerate(n_lamps):
@@ -667,20 +684,39 @@ def layout(px_w, px_h, text):
 
 print("\nthe Console of the supplied article")
 print("  window       text  cells   lines of annunciators  folded banks               strips     steps, gate")
-for px_w, px_h, text in ((1920, 1080, 0.75), (1920, 1080, 1.0), (1920, 1080, 1.5), (1920, 1080, 2.0), (1280, 720, 1.0), (1280, 720, 2.0)):
-    r = layout(px_w, px_h, text)
+SIZES = ((1920, 1080, 0.75), (1920, 1080, 1.0), (1920, 1080, 1.5), (1920, 1080, 2.0), (1280, 720, 1.0), (1280, 720, 2.0))
+
+
+def whole(r):
+    """What is wrong with a layout: what is missing, whether something sticks out, whether something overlaps."""
     rects = r["rects"]
-    print(f"  {px_w}x{px_h:<5} {text:>4}  {r['W']}x{r['H']}   {r['lamp_lines']} for {r['lamps']:<15} {(', '.join(r['folded']) or 'none') + (', one list' if r['running'] else ''):<26} {r['strips']} of {r['strip_h']}       {r['room'] - r['gate']}, {r['gate']}")
     need = (ALWAYS | GUARDED) & set(placed)
     inside = all(x >= 0 and y >= 0 and x + w <= r["W"] and y + h <= r["H"] and w > 0 and h > 0 for x, y, w, h in rects.values())
-    seen, clash = {}, False
-    for name, (x, y, w, h) in rects.items():
-        for cx in range(x, x + w):
-            for cy in range(y, y + h):
-                clash |= (cx, cy) in seen
-                seen[(cx, cy)] = name
-    ok = need <= {k for k in rects if isinstance(k, str)} and inside and not clash
-    check(ok, f"    all {len(need)} controls and readings that must always be there stand inside the window and nothing overlaps" + ("" if ok else f": missing {sorted(need - set(rects))}, inside {inside}, clash {clash}"))
+    seen, clash = set(), False
+    for x, y, w, h in rects.values():
+        cells = {(cx, cy) for cx in range(x, x + w) for cy in range(y, y + h)}
+        clash |= bool(cells & seen)
+        seen |= cells
+    return sorted(need - {k for k in rects if isinstance(k, str)}), not inside, clash
+
+
+for size in SIZES:
+    r = layout(*size)
+    print(f"  {size[0]}x{size[1]:<5} {size[2]:>4}  {r['W']}x{r['H']}   {r['lamp_lines']} for {r['lamps']:<15} {(', '.join(r['folded']) or 'none') + (', one list' if r['running'] else ''):<26} {r['strips']} of {r['strip_h']}       {r['room'] - r['gate']}, {r['gate']}")
+wrong = []
+for sensors, change in (("supplied", {}), ("fewest", {c: n for c, n in fewest.items()}), ("most", {c: max(n, 1) for c, n in SUPPLIED.items()})):
+    FITTED = SUPPLIED | change
+    for limits in (1, 3, 12):
+        wrong += [(sensors, limits, size, w) for size in SIZES if any(w := whole(layout(*size, limits)))]
+FITTED = SUPPLIED
+check(not wrong, f"with the supplied, the fewest and the most sensors, with gates of 1, 3 and 12 limits, at all six sizes: the {len((ALWAYS | GUARDED) & set(placed))} controls and readings that must always be there are inside the window, and nothing overlaps" + (f": {wrong}" if wrong else ""))
+written_down = {(r[0], r[1]): r for r in ([c.strip() for c in x] for x in ([r[0].split(",")[0], r[0].split(",")[1], *r[1:]] for r in rows(section(HERE / "05-the-console.md", "5.6"))[1:]))}
+for size in SIZES:
+    r = layout(*size)
+    row = written_down[(f"{size[0]} × {size[1]}", f"{size[2]:g}")]
+    folded = "all, one list" if r["running"] else "all" if len(r["folded"]) == len(banks) else "none" if not r["folded"] else ", ".join(r["folded"])
+    now = [f"{r['W']} × {r['H']}", folded, f"{r['strips']} of {r['strip_h']} rows" if r["strips"] else "none", str(r["room"] - r["gate"])]
+    check(row[2:] == now, f"the row of 5.6 for {row[0]} at {row[1]}" + ("" if row[2:] == now else f": {row[2:]} and not {now}"))
 if len(sys.argv) > 1 and sys.argv[1] == "draw":
     r = layout(1920, 1080, 1.0)
     grid = [["."] * r["W"] for _ in range(r["H"])]

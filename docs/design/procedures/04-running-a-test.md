@@ -51,7 +51,7 @@ At a `wait duration` it adds the planned stop: "Stops in 14.2 s". While the endi
 
 **A verb is an act and not a place.** `engine.start` and `engine.shutdown` have no state that a hand could hold. So:
 
-- Pressing one takes nothing. The run's later order for the same verb acts as well.
+- Pressing one takes nothing. The run's later order for the same verb acts as well. Keeping a verb for oneself, such as the cutoff of a burn, comes with the Seat.
 - A lifted guard doesn't hold it either. **A rule or an ending can stop the engine at any moment, also while the player's hand is on Stop with the guard up.** Otherwise the most careful player would switch off the one rule that protects the engine.
 - The order isn't made up later. What passed has passed.
 

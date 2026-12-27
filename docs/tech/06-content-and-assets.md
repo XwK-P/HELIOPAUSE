@@ -268,7 +268,19 @@ Every kind of measured channel has one dimension, frozen with its name, and one 
 | `measure.level`, `measure.position` | a plain number | a share |
 | `measure.strain` | a plain number | millionths |
 
-How well a sensor measures, and what several of them do together, belongs to the simulation documents and is not in the file.
+How well a sensor measures, and what several of them do together, belongs to the simulation documents and is not in the file. No channel may be called `design`, because a Procedure reads the design of a part by that word ([05](05-procedures-and-mods.md), section 6).
+
+**The order on the Console.** A file can say in which rows its channels stand:
+
+```toml
+[console]
+rows = [
+  ["gas_setting", "gas_supply", "vent", "vent_position", "gas_pressure"],   # from top to bottom, as the flow runs
+  ["liquid_temp", "level"],
+]
+```
+
+`rows` is optional. Every name has to be a channel of this file and may stand once. Channels that no row names follow in the order of the file. Order and grouping are all it says: no positions, sizes or colors. What the generator makes of it is in the [design of the Console](../design/procedures/05-the-console.md).
 
 **Work.** `[work.build]`, `[work.mount]`, `[work.firing]` and `[work.turnaround]` say what a design costs in hours of labor, entry by entry. `[work.mount]` is charged when a part goes onto the stand, `[work.firing]` before every firing. An expression here may also name calculated figures, such as `dry_mass`, and in `[work.firing]` and `[work.turnaround]` figures of the plan, such as `loaded_mass`, from a closed list of the schema. In `[work.build]` and `[work.mount]` it never names one. Until there is a plan, the Bench shows a firing with full tanks. Calculated figures are the calculation's own numbers, never the agency's estimate and never the truth. Otherwise a test would change the price of a design, and a price could give away a hidden flaw.
 

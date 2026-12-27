@@ -876,7 +876,7 @@ owns = [
   "crates/helio-content-tiles", "crates/helio-render-planet", "crates/helio-render-sky",
   "docs/tech/03-rendering-and-planets.md",
 ]
-checks = ["RUN-15", "REN-02", "REC-01", "REC-02"]
+checks = ["RUN-15", "REN-02", "REC-01", "REC-02", "PAC-01"]
 
 [[package]]
 id = "stand/tests"
@@ -1029,10 +1029,12 @@ title = "Build the Procedure machine"
 lane = "core"
 who = "builder"
 size = "L"
-what = "Grammar, checker, formatter, code view, machine, gates and the verbs a stand needs."
+what = "Grammar, checker, formatter, code view, machine, the verbs a stand needs, the supplied Procedure of a firing, Commit Gates and what goes past one, and the rules for taking a control by hand, giving it back and stopping a test."
 needs = ["stand/interfaces", "stand/tests"]
 owns = ["crates/helio-procedure", "packs/base/procedures/stand"]
-checks = ["PRC-01", "PRC-02", "PRC-04"]
+checks = [
+  "PRC-01", "PRC-02", "PRC-04", "PAC-02", "PAC-03", "PAC-04", "PAC-06", "PAC-08", "PAC-09", "PAC-11",
+]
 models = ["GNC-M18"]
 
 [[package]]
@@ -1061,7 +1063,9 @@ size = "L"
 what = "Geometry of one engine, tank and stand from the same files as the physics, and the rules that lay out a Console from an Article."
 needs = ["stand/content", "stand/tests"]
 owns = ["crates/helio-shape"]
-checks = ["CON-01", "CON-02", "CON-03", "CON-04", "CON-07", "ART-31", "ART-34", "BEN-21"]
+checks = [
+  "CON-01", "CON-02", "CON-03", "CON-04", "CON-07", "ART-31", "ART-34", "BEN-21", "PAC-17", "PAC-20",
+]
 
 [[package]]
 id = "stand/design"
@@ -1104,11 +1108,12 @@ title = "Generate the stand Console"
 lane = "interface"
 who = "builder"
 size = "L"
-what = "The frame around every screen, with the clock, the seat, the alerts and the captions, which the Bench and the Why view then use. A Console laid out by rules from the Article, with the Line on every instrument and the Call at the Commit."
+what = "The frame around every screen, with the clock, the seat, the alerts and the captions, which the Bench and the Why view then use. A Console laid out by rules from the Article, with the Line on every instrument, the Call at the Commit, controls that the player takes by hand and gives back, and cautions and warnings."
 needs = ["stand/interfaces", "stand/shapes", "ground/look-and-sound", "ground/doc-procedures", "stand/tests"]
 owns = ["crates/helio-ui-console", "crates/helio-ui"]
 checks = [
   "CON-08", "CON-19", "IFC-01", "IFC-02", "IFC-03", "IFC-05", "IFC-07", "IFC-08", "IFC-13", "IFC-18", "IFC-21",
+  "PAC-15", "PAC-19",
 ]
 covers = ["the-line", "the-call", "place-console"]
 
@@ -1156,7 +1161,8 @@ checks = [
   "ARC-04", "ARC-05", "ARC-06", "ARC-07", "REN-01", "REN-10", "REN-17", "SAV-23", "SAV-24", "SAV-27", "SAV-28",
   "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08", "CON-25", "BEN-08", "BEN-10", "BEN-11", "BEN-14", "BEN-16",
   "BEN-18", "BEN-19", "BEN-22", "BEN-26", "BEN-28", "BEN-29", "REC-05", "REC-06", "REC-08", "REC-09", "REC-10",
-  "REC-13", "REC-18", "REC-19", "REC-20", "REC-22", "REC-23", "REC-28",
+  "REC-13", "REC-18", "REC-19", "REC-20", "REC-22", "REC-23", "REC-28", "PAC-05", "PAC-07", "PAC-10", "PAC-12",
+  "PAC-13", "PAC-14", "PAC-16", "PAC-18", "PAC-21", "PAC-22",
 ]
 
 [[package]]

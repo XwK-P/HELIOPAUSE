@@ -124,7 +124,7 @@ With the supplied article and plan. The run's own time counts from its first sta
 |---|---|---|---|
 | 0 s | | The controls go to the values of the plan | 25 to 31 |
 | 1 s | | "All personnel stand clear." The feed valve of the oxygen tank opens and both fills go on | 34 to 44 |
-| 157 s | | Both tanks are at their load, the slower one after 156 s. **The gate opens.** The run waits here, up to 2 hours | 48 |
+| 155 s | | Both tanks are within 0.01 of their load. **The gate opens.** The run waits here, up to 2 hours. The oxygen tank is at its load 2 s later, and both are kept there | 48 |
 | at the go | −10 s | "Recorders on." The fills go off, and boil-off is topped up no longer | 60 to 62 |
 | | −5 s | Water on the deflector | 64 |
 | | −3 s | Vents shut, gas on. The pressure in both tanks rises | 66 to 69 |
