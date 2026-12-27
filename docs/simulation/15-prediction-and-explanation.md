@@ -293,7 +293,7 @@ What remains late in the burn is mostly how long the engine will still run. A ta
 
 ### PRE-M9 Range of demonstrated conditions
 
-**F1, Tuned limits.** The range says where a vehicle block and a procedure have been shown to work together. A flight can run unattended only inside it. Each pair stores up to 32 certifying flights (PRE-M6), each as a point in the 13 measured conditions below, divided by the length scale, with a flag for a crew aboard. The flag doesn't enter the distance. A flight is compared only with stored flights whose flag is the same, so flights without a crew never cover the first flight of a procedure with one. When the list is full, a new flight replaces whichever stored one lies closest to another.
+**F1, Tuned limits.** The range says where a vehicle block and a procedure have been shown to work together. A flight can run unattended only inside it. Each pair stores up to 32 certifying flights (PRE-M6), each as a point in the 13 measured conditions below, divided by the length scale, with the Site that it started from and a flag for a crew aboard. These two don't enter the distance. A flight is compared only with stored flights that have the same Site and the same flag. So flights without a crew never cover the first flight of a procedure with one, and flights from one Site never cover the first from another, whose water, gas and weather are its own. A procedure that starts away from any Site has none to match. When the list is full, a new flight replaces whichever stored one lies closest to another of the same Site and flag, and the oldest if no two are alike.
 
 | Condition | Length scale | Harsher is |
 |---|---|---|
@@ -306,6 +306,7 @@ What remains late in the burn is mostly how long the engine will still run. A ta
 | Touchdown speed over design limit | 0.2 | higher |
 | Time since launch or refurbishment, natural logarithm | 0.7 | higher |
 | Crew aboard, yes or no | must match exactly | |
+| Site that it starts from | must match exactly | |
 
 **Novelty** $\nu$, from 0 to 1, is the share of the condition-dependent offset that the demonstrated flights leave unknown at a new point $\mathbf z$. With $\mathbf k$ and $\mathcal K$ as in PRE-M3, taken over the stored flights, and $E$ the identity matrix:
 
@@ -326,6 +327,7 @@ Along one condition, the range reaches 0.49 lengths beyond a single flight, 0.53
 | Mixture ratio over best | 0.05 | neither |
 | Longest run over design life | 0.25 | higher |
 | Lowest pressure at each pump inlet over the lowest it was designed for | 0.15 | lower |
+| Site of the stand | must match exactly | |
 
 ## 5. Models: the record and its explanation
 
@@ -392,7 +394,7 @@ The number in the first column is the type field. New types go at the end, and n
 | 7 | Valve or regulator fails | 02 | S valve position, flow, pressure; P, R | {part} stuck open / stuck shut / leaked when it was ordered to {action}. |
 | 8 | Propellant or pressurant runs out | 02 | S level, tank pressure | {part} ran out {value} s before / after the planned time. |
 | 9 | Leak, fire or explosion | 02, 07, 10 | S pressure, temperature, smoke; O, C, P | {part} leaked / burned / exploded [and lost {value} kg]. |
-| 10 | Load passes strength | 03 | S strain, acceleration; P, R | {part} broke / buckled at {value} of its design load [; this unit could take {limit}]. |
+| 10 | Load passes strength | 03 | S strain, acceleration; P, R | {part} broke / buckled at {value}. It is rated for {limit}. |
 | 11 | Crack passes its critical size | 03 | G, P | A crack of {value} mm in {part} passed the critical {limit} mm. |
 | 12 | Separation or deployment | 03 | S separation switch, camera; O, C | {part} separated / opened / did not move {value} s after the order. |
 | 13 | Vehicle breaks up | 03 | O, end of all channels, P | The vehicle broke up at {part} [, where the load was {value} of its limit]. |
@@ -429,15 +431,17 @@ The number in the first column is the type field. New types go at the end, and n
 | 44 | Design or planning decision | 15 | G | {source} chose {action} for {part}. |
 | 45 | First observation, or its report | 15 | The observation itself | {source} showed {event}. / The report reached {console}. |
 
-A sentence begins with its time, or with its date for work on the ground. Slashes separate the words or sentences to choose from. A clause in square brackets is printed only if evidence supports its number, so a unit's hidden limit appears only after that part itself was tested or opened. The same holds for {expected} when no prediction existed.
+A sentence begins with its time, or with its date for work on the ground. Slashes separate the words or sentences to choose from. A clause in square brackets is printed only if evidence supports its number, so a unit's hidden limit appears only after that part itself was tested or opened. The same holds for {expected} when no prediction existed. {fault} is printed once the part has been inspected, or once the crossing that caused the fault is itself shown. Until then the sentence is "{part} failed", because a chamber pressure that drops doesn't say what broke.
 
-**What is logged.** Commands and their source, procedure steps, phase changes, regime changes, limits crossed in either direction, fault onset and every change in HEALTH, first contact, environment onsets, first observation by each sensor, gap events, and on the ground every design decision, build, inspection, test, repair, transport and calibration.
+**What is logged.** Commands and their source, procedure steps, phase changes, regime changes, limits crossed in either direction, fault onset and every change in HEALTH, first contact, environment onsets, first observation by each sensor, the worst value it read when a state ends, gap events, and on the ground every design decision, build, inspection, test, repair, transport and calibration.
+
+**What every good firing does is no event.** An engine passes some limits on each start and shutdown: it chugs on the way up, its nozzle shakes, and the suction of its pumps dips. Such crossings are logged only between the end of the start and the order to stop. The start has ended when the chamber has reached 90% of its planned pressure, and 3 s after the order at the latest (Tuned).
 
 **How links are made.** Each quantity that one event can set remembers the id of the last event that changed it. When a limit is crossed, the inputs of that comparison are known, and their remembered ids become the parents. The hidden limit is one of the inputs, and its parent is the build record of that unit. Wear, dose and fatigue are sums, so each counter of [document 10](10-failures-and-reliability.md) keeps a list of up to eight contributors: the event that closes a flight or logged episode, with the planned and the actual amount it added. When the list is full, the two smallest merge into "earlier use". Every contributor becomes a parent.
 
-**Shares.** Let $M$ be the natural logarithm of exposure over limit. Compare $M$ at the actual inputs with $M$ at the reference inputs, which are the planned amounts and the believed limit. The share of an input is the change it makes, averaged over all orders of switching the inputs from reference to actual (the Shapley value). This takes $2^k$ evaluations for $k$ inputs. Allow at most six and group the rest. When an input is a whole trace, such as chamber pressure during one burn, switching it means integrating the owner's wear law along the recorded or the predicted trace. Where the comparison is only yes or no, divide the share equally among the parents. If the plan itself already reached the limit, each contributor's share is its part of the sum. An input that worked against the failure has a negative share, which the report lists and the walk doesn't follow.
+**Shares.** Let $M$ be the natural logarithm of exposure over limit. Compare $M$ at the actual inputs with $M$ at the reference inputs. The reference of a value in a plan is its default in the procedure, and that of a value in a design is its value in the block that the design came from. For a unit's own limit it is the believed one, and for earlier use what those plans said, but no more than the limit that the agency works to. The plan itself is no reference, because a plan that asks for too much would then leave nothing to explain. The design document on the Record lists them all. The share of an input is the change it makes, averaged over all orders of switching the inputs from reference to actual (the Shapley value). This takes $2^k$ evaluations for $k$ inputs. Allow at most six and group the rest. When an input is a whole trace, such as chamber pressure during one burn, switching it means integrating the owner's wear law along the recorded or the predicted trace. Where the comparison is only yes or no, divide the share equally among the parents. If the plan itself already reached the limit, each contributor's share is its part of the sum. An input that worked against the failure has a negative share, which the report lists and the walk doesn't follow.
 
-Two examples use the damage law of PRP-M11. In one long burn, the plan reached 75% of the limit. In reality chamber pressure ran 3% high, the turbine 15 K hot, and the unit's limit was 20% low, so damage reached 216% of it. The turbine takes 57% of the change, pressure 22%, and the weaker unit 21%. In the other, four flights were each planned to use 15% of the limit. The second ran hot and used 35%, the unit's limit was 25% low, and it failed during the fourth. The second flight and the weak unit take 50% each, and the flights that went as planned take none.
+Two examples use the damage law of PRP-M11. In one long burn, a plan with all its values at their defaults reached 75% of the limit. In reality chamber pressure ran 3% high, the turbine 15 K hot, and the unit's limit was 20% low, so damage reached 216% of it. The turbine takes 57% of the change, pressure 22%, and the weaker unit 21%. In the other, four flights were each planned to use 15% of the limit. The second ran hot and used 35%, the unit's limit was 25% low, and it failed during the fourth. The second flight and the weak unit take 50% each, and the flights that went as planned take none.
 
 **Storage.** Keep the fewest samples of each trace whose connecting lines stay within 0.1% of full scale: of 889 samples per trace in the example, 17 to 39 remained. Sensor noise isn't stored, because the keyed generator can remake it. We estimate 600 events for a 15-minute suborbital flight, 2,000 for an ascent and 20,000 for an 8-day Moon mission, or 0.04, 0.15 and 1.5 MB with their links, and 0.2, 0.4 and 20 MB of thinned traces. Keep the full record for failures, first flights and anything the player pins, and otherwise events, peaks and the demonstrated point. For a routine delegated flight, keep only its flight row, peaks, demonstrated conditions and every event that the campaign still links to.
 
@@ -472,7 +476,7 @@ It visits each event and link at most once. Data counts only if it reached the g
 
 If the failure comes even with every origin at reference, the report says "this would have happened even as planned". The idea that a cause is something whose removal, in the right circumstances, changes the outcome is from [7].
 
-For an origin in flight, the copy starts from the snapshot before it. For an origin on the ground, the copy starts at the beginning of the failed flight with one parameter changed: a weak unit gets the believed limit, an earlier flight its planned contribution, a design choice its reference value, and the unit's wear counters are added up again. This is exact when the origin acts only through parameters and counters. Otherwise the wording gains the word "probably".
+For an origin in flight, the copy starts from the snapshot before it. For an origin on the ground, the copy starts at the beginning of the failed flight with one parameter changed: a weak unit gets the believed limit, an earlier flight its reference use, a design choice its reference value, and the unit's wear counters are added up again. This is exact when the origin acts only through parameters and counters. Otherwise the wording gains the word "probably".
 
 **Text** comes from the sentences of the [event table](#event-types), filled with the record's fields. An origin gets a category: design, build, procedure, command, environment, or earlier damage.
 
