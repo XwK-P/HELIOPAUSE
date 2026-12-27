@@ -36,7 +36,7 @@ pub struct SteamQuality {
 }
 
 impl SteamQuality {
-    pub const MINIMUM: SteamQuality = SteamQuality { cells: [160, 80, 96], noise: 128, light_sweeps: 5, march_scale: 2, march_steps: 96 };
+    pub const MINIMUM: SteamQuality = SteamQuality { cells: [144, 72, 88], noise: 128, light_sweeps: 5, march_scale: 2, march_steps: 96 };
     pub const RECOMMENDED: SteamQuality = SteamQuality { cells: [192, 96, 112], noise: 128, light_sweeps: 6, march_scale: 2, march_steps: 128 };
     pub const CHECK: SteamQuality = SteamQuality { cells: [96, 48, 56], noise: 64, light_sweeps: 8, march_scale: 2, march_steps: 96 };
 }

@@ -65,7 +65,7 @@ fn steam_share(uv: vec2f) -> f32 {
     return 0.25 * sum;
 }
 
-// How the steam at `uv` or beside it has moved. What stands behind a cloud's edge goes along with it, or the edge would
+// How the steam at `uv` or beside it has moved, how much of it there is, and how far away. What stands behind a cloud's edge goes along with it, or the edge would
 // be averaged with places it has never been.
 fn steam_nearby(uv: vec2f) -> vec4f {
     let step = 1.0 / vec2f(textureDimensions(steam_moved));
@@ -111,7 +111,9 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let spread = sqrt(max(square / 9.0 - mean * mean, vec3f(0.0)));
     var before = previous_uv(in.uv, closest);
     let steam = steam_nearby(in.uv);
-    if steam.z > 0.5 { before = in.uv + steam.xy / steam.z; }
+    // A wire in front of the cloud stays where it is while the cloud drifts by behind it.
+    let in_front = closest > 0.0 && length(world_from_depth(in.uv, closest) - frame.camera) * steam.z < steam.w;
+    if steam.z > 0.5 && !in_front { before = in.uv + steam.xy / steam.z; }
     let known = frame.prev_exposure > 0.0 && all(before > vec2f(0.0)) && all(before < vec2f(1.0));
     if !known { return vec4f(release(from_ycocg(now)), steam.z); }
     // Where the light jumps with the fire's, the last pictures are brought nearer to the new light and count for less,
@@ -135,7 +137,7 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     // nothing so small.
     let offset = (old - mean) / max(spread * mix(STILL_RANGE, 1.6, moving), vec3f(2e-4 / SQUEEZE_FROM));
     let far = max(1.0, max(abs(offset.x), max(abs(offset.y), abs(offset.z))));
-    let trust = STILL_TRUST * (1.0 - moving) * (1.0 - smoothstep(0.0, 0.1, cloud)) * (1.0 - max(jump, stirred));
+    let trust = STILL_TRUST * (1.0 - moving) * select(1.0 - smoothstep(0.0, 0.1, cloud), 1.0, in_front) * (1.0 - max(jump, stirred));
     let kept = mix(mean + (old - mean) / far, old, trust);
     let blend = mix(max(mix(0.07, 0.16, clamp(moved * 0.25, 0.0, 1.0)), max(0.8 * jump, STIRRED_BLEND * stirred)), 1.0, changed);
     return vec4f(max(release(from_ycocg(mix(kept, now, blend))), vec3f(0.0)), cloud);

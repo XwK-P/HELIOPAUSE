@@ -48,12 +48,14 @@ fn hides(q: vec3f, reach: f32, footprint: f32) -> f32 {
     let uv = grid_uv(q);
     let level = textureSampleLevel(cover, linear_clamp, uv, 0.0).x;
     if level <= DRY { return 0.0; }
-    let depth = detailed(q, uv, max(footprint, reach * 0.4), 0.5 * FACING).depth;
+    // The finest billows are left out, which nobody misses in a shadow.
+    let depth = detailed(q, uv, max(footprint, max(reach * 0.4, FINEST_SHADE)), 0.5 * FACING).depth;
     // Fades in, or the cells of the grid would show as flat patches of light.
     let thick = min(THICKNESS * level, THICKEST) * smoothstep(DRY, 3.0 * DRY, level);
     return smoothstep(-FACING, FACING, depth) * (1.0 - exp(-thick * reach));
 }
 const FACING: f32 = 0.25;
+const FINEST_SHADE: f32 = 0.26;    // m; from here on `billow_layer` drops its third look
 
 // Light sent toward the camera by steam at `p`, per unit of extinction.
 fn steam_glow(p: vec3f, uv: vec3f, dir: vec3f, here: Look, footprint: f32) -> vec3f {
@@ -97,7 +99,7 @@ fn surface(r: Ray, a: f32, b: f32, there: Look, ds: f32, blur: f32) -> Found {
     var low = a;
     var high = b;
     var found = there;
-    for (var k = 0; k < 6 && high - low > 0.3 * ds; k++) {
+    for (var k = 0; k < 4 && high - low > 0.3 * ds; k++) {
         let middle = 0.5 * (low + high);
         let p = r.origin + r.dir * middle;
         let here = detailed(p, grid_uv(p), blur, 0.0);
@@ -199,8 +201,7 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     textureStore(out_back, id.xy, vec4f(min(back.light, vec3f(6.0e4)), select(back.open, 0.0, back.open <= 0.012)));
     textureStore(out_span, id.xy, vec4f(end, front.first, back.first, 0.0));
     let t = select(back.first, front.first, front.first > 0.0 && front.open < 0.5);
-    var moved = vec3f(0.0);
-    let solid = 1.0 - front.open * back.open;
-    if t > 0.0 { moved = vec3f(movement(ray, uv, t) * solid, solid); }
-    textureStore(out_moved, id.xy, vec4f(moved, 0.0));
+    var moved = vec4f(0.0);
+    if t > 0.0 { moved = vec4f(movement(ray, uv, t), 1.0, t) * (1.0 - front.open * back.open); }
+    textureStore(out_moved, id.xy, moved);
 }
