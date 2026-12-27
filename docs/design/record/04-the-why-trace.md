@@ -48,7 +48,7 @@ We open it one step at a time because each answer is the next question. A chain 
 | The strip of that reading, from 5 s before to 1 s after, with its Line, its band and a mark at the moment | |
 | The words that join it to the event below | *because they had lost their load:* |
 
-- **The joining words** come from the kind of the link: "because" for `caused`, "made possible by" for `enabled`, "with a part from" for `contributed`, "ordered by" for `commanded`. One pair has its own, since the step isn't plain to everybody: from racing pumps to a dry tank, an empty line or lost suction it is "because they had lost their load:".
+- **The joining words** come from the kind of the link: "because" for `caused`, "made possible by" for `enabled`, "with a part from" for `contributed`, "ordered by" for `commanded`, "a report of" for `observed`. One pair has its own, since the step isn't plain to everybody: from racing pumps to a dry tank, an empty line or lost suction it is "because they had lost their load:".
 - **Several observers:** the first by id is named, the others are listed when the player asks who saw it.
 - **A person, a record or a wreck** stands where the instrument stands otherwise: "Seen from the stand", "Build record", "Found at the inspection, 8 January".
 - **An order that a rule gave** is followed by the reading the rule acted on, and that by what made it read so (3.5).
@@ -167,7 +167,7 @@ The words above the second list are "On record, and able to cause this:". They a
 
 **What a gap costs to close** stands beside the reading: "Fit one: 8 h, half a day." That is the job `fit_sensor` (BEN 1.4, 5.7).
 
-**A replica test** can close a gap afterward (PRE-M11): one candidate from the second list, or a cause from the public table that left no event, is built into another unit or into a test on the stand, and fired. The candidate is confirmed if it lies anywhere behind the gap on the true chain and every link between is one that the walk may follow: a share of 10% or more, and of one of the first four kinds. It then joins the trace. The steps between stay a gap, and the trace says so: "{Candidate}. How it led to this isn't known." If it doesn't lie there, it is struck off and stays in the list, crossed out. What the replica measured is printed as the replica's. Its hours are those of the test it is, and the Commit names them. At the Stand no replica is offered: engine number 8 with one more sensor is the better experiment and costs no more. Replicas come with the whole Record (production plan, `release/record`).
+**A replica test** can close a gap afterward (PRE-M11): one candidate from the second list, or a cause from the public table that left no event, is built into another unit or into a test on the stand, and fired. The candidate is confirmed if it lies anywhere behind the gap on the true chain and every link between is one that the walk may follow: a share of 10% or more, and of any kind but `ends` (3.5). It then joins the trace. The steps between stay a gap, and the trace says so: "{Candidate}. How it led to this isn't known." If it doesn't lie there, it is struck off and stays in the list, crossed out. What the replica measured is printed as the replica's. Its hours are those of the test it is, and the Commit names them. At the Stand no replica is offered: engine number 8 with one more sensor is the better experiment and costs no more. Replicas come with the whole Record (production plan, `release/record`).
 
 ## 4.6 The sentences
 
@@ -292,7 +292,7 @@ Two figures answer that. The **share** is stored in the link when the event is l
 | A line changed in a Procedure | The Procedure it was copied from |
 | An order by hand | No order: the Procedure's own value at that moment |
 | A unit's own limit, life or offset | The center of the belief before the test |
-| Earlier use | What the plans of those tests said they would use, but no more than the limit of the counter's line allows, for the bearings 0.8 rated lives |
+| Earlier use | What the plans of those tests said they would use, but no more than the limit of the counter's line allows, for the bearings 0.8 rated lives. If the plans add up to more than that, each one's reference is cut in the same proportion |
 | Weather, space, a hit | The forecast, or no hit |
 | A choice that was `waiver` or `inquiry-closed` | Not tested. It is listed as a lesson from before the test |
 
