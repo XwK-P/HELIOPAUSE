@@ -35,25 +35,46 @@ pub struct Placed {
     pub place: Place,
 }
 
+/// Why there is no layout with dials of some size.
+#[derive(Clone, Copy, PartialEq)]
+enum Misfit {
+    /// The numbers of a scale have no room around its dial.
+    TooSmall,
+    /// The panel has no room.
+    TooLarge,
+}
+
 /// Lays out these channels with dials as large as fit. Nothing if they have no room at all.
-pub fn laid_out(face: &Face, channels: &[Channel], [width, height]: [f64; 2], sizes: Sizes) -> Option<Vec<Placed>> {
+pub fn laid_out(face: &Face, channels: &[Channel], size: [f64; 2], sizes: Sizes) -> Option<Vec<Placed>> {
     // It breaks names into more lines only when they have no room in fewer.
     let most = channels.iter().map(|channel| channel.name.split(' ').count()).max().unwrap_or(1);
-    let fit = |radius: f64| (1..=most).find_map(|lines| Fit::new(face, channels, [width, height], sizes, radius, lines));
-    let (mut small, mut large) = (SMALLEST * sizes.grown, LARGEST * height / 1080.0);
-    if let Some(best) = fit(large) {
-        return Some(best.placed(channels));
-    }
-    let mut best = fit(small)?;
-    // To a quarter of a pixel.
-    while large - small > 0.25 {
-        let middle = (small + large) / 2.0;
-        match fit(middle) {
-            Some(better) => (best, small) = (better, middle),
-            None => large = middle,
+    let fit = |radius: f64| {
+        let dials = dials(face, channels, radius, sizes).ok_or(Misfit::TooSmall)?;
+        (1..=most).find_map(|lines| Fit::new(face, channels, dials.clone(), size, sizes, lines)).ok_or(Misfit::TooLarge)
+    };
+    let (mut small, mut large) = (SMALLEST * sizes.grown, LARGEST * size[1] / 1080.0);
+    let mut best = fit(large).ok();
+    if best.is_none() {
+        // To a quarter of a pixel.
+        while large - small > 0.25 {
+            let middle = (small + large) / 2.0;
+            match fit(middle) {
+                Ok(better) => (best, small) = (Some(better), middle),
+                Err(Misfit::TooSmall) => small = middle,
+                Err(Misfit::TooLarge) => large = middle,
+            }
         }
     }
-    Some(best.placed(channels))
+    best.map(|best| best.placed(channels))
+}
+
+/// The dials of the gauges among these channels. Nothing if one can't be this small.
+fn dials(face: &Face, channels: &[Channel], radius: f64, sizes: Sizes) -> Option<Vec<Option<Dial>>> {
+    let dial = |channel: &Channel| match channel.instrument {
+        Instrument::Gauge(scale) => Dial::new(face, scale, radius, sizes).map(Some),
+        Instrument::Switch { .. } => Some(None),
+    };
+    channels.iter().map(dial).collect()
 }
 
 /// A layout with dials of one size.
@@ -75,14 +96,7 @@ struct Fit {
 }
 
 impl Fit {
-    fn new(face: &Face, channels: &[Channel], [width, height]: [f64; 2], sizes: Sizes, radius: f64, lines: usize) -> Option<Fit> {
-        let mut dials = Vec::new();
-        for channel in channels {
-            dials.push(match channel.instrument {
-                Instrument::Gauge(scale) => Some(Dial::new(face, scale, radius, sizes)?),
-                Instrument::Switch { .. } => None,
-            });
-        }
+    fn new(face: &Face, channels: &[Channel], dials: Vec<Option<Dial>>, [width, height]: [f64; 2], sizes: Sizes, lines: usize) -> Option<Fit> {
         let of_kind = |is_gauge: bool| channels.iter().zip(&dials).filter(move |(_, dial)| dial.is_some() == is_gauge);
         let words = |is_gauge: bool| of_kind(is_gauge).map(|(channel, _)| narrowest(face, &channel.name, sizes.name, lines)).fold(0.0, f64::max);
         // Every gauge gets the same room, and so does every switch, so that rows stand under each other.

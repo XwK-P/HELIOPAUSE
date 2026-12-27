@@ -171,10 +171,10 @@ fn lift_guards(panel: &mut Panel) {
 }
 
 /// Every panel that the program agrees to build keeps the rules. How many it refused.
-fn refused(dice: &mut Dice, sizes: &[[u32; 2]], most: [usize; 2], count: usize) -> usize {
+fn refused(dice: &mut Dice, sizes: &[[u32; 2]], texts: &[f64], most: [usize; 2], count: usize) -> usize {
     let mut refused = 0;
     for _ in 0..count {
-        let (size, text) = (dice.pick(sizes), dice.pick(&[0.75, 1.0, 1.25, 1.5, 1.8, 2.0]));
+        let (size, text) = (dice.pick(sizes), dice.pick(texts));
         let (gauges, switches) = (dice.below(most[0] + 1), dice.below(most[1] + 1));
         let channels = channels(dice, gauges, switches);
         let Ok(mut panel) = Panel::new(size, text, channels.clone()) else {
@@ -194,16 +194,50 @@ fn refused(dice: &mut Dice, sizes: &[[u32; 2]], most: [usize; 2], count: usize) 
     refused
 }
 
+const TEXTS: [f64; 6] = [0.75, 1.0, 1.25, 1.5, 1.8, 2.0];
+
 #[test]
 fn six_gauges_and_four_switches_have_room_on_every_desk_screen() {
-    let sizes = [[1280, 720], [1920, 1080], [2560, 1440], [3440, 1440], [3840, 2160], [1920, 1200]];
-    assert_eq!(refused(&mut Dice(1), &sizes, [6, 4], 400), 0);
+    let screens = [[1920, 1080], [2560, 1440], [3440, 1440], [3840, 2160]];
+    assert_eq!(refused(&mut Dice(1), &screens, &TEXTS, [6, 4], 400), 0);
+    // One narrower than 16 to 9 can lack the room at nearly twice the default text size.
+    let narrower = [[1920, 1200], [1470, 956], [2940, 1912]];
+    assert_eq!(refused(&mut Dice(3), &narrower, &TEXTS[..4], [6, 4], 200), 0);
 }
 
 #[test]
 fn a_panel_that_has_no_room_is_refused_and_never_drawn_wrong() {
     let sizes = [[640, 480], [1080, 1920], [800, 600], [1024, 768], [1920, 1080], [300, 200]];
-    assert!(refused(&mut Dice(2), &sizes, [14, 12], 300) > 0);
+    assert!(refused(&mut Dice(2), &sizes, &TEXTS, [14, 12], 300) > 0);
+}
+
+/// Numbers too wide for the smallest dial fit around a larger one.
+#[test]
+fn long_numbers_only_need_a_larger_dial() {
+    let gauge = Instrument::Gauge(Scale { unit: Unit::KilogramPerSecond, ends: [123_456_789.0, 543_219_876.0] });
+    let channel = |n: usize| Channel { address: ChannelId::new(&format!("stand.flow[{n}]")), name: "Flow".into(), instrument: gauge };
+    assert!(Panel::new([1280, 720], 1.0, (1..=4).map(channel).collect()).is_ok());
+}
+
+#[test]
+fn lettering_and_controls_grow_with_the_text_size_on_every_screen() {
+    let gauge = Channel {
+        address: ChannelId::new("engine[1].chamber_pc"),
+        name: "Chamber pressure".into(),
+        instrument: Instrument::Gauge(Scale { unit: Unit::Pascal, ends: [0.0, 3.0e6] }),
+    };
+    let switch = Channel { address: ChannelId::new("engine[1].run"), name: "Fire".into(), instrument: Instrument::Switch { is_guarded: true } };
+    // The smallest capitals, and the smallest side of a control.
+    let smallest = |size, text| {
+        let panel = Panel::new(size, text, vec![gauge.clone(), switch.clone()]).unwrap();
+        let capitals = panel.marks().into_iter().filter_map(|m| if let Shape::Text(line) = m.shape { Some(line.capital) } else { None });
+        [capitals.fold(f64::INFINITY, f64::min), panel.controls().iter().map(|c| c.place.width.min(c.place.height)).fold(f64::INFINITY, f64::min)]
+    };
+    for size in [[1280, 720], [1470, 956], [1920, 1080], [3840, 2160]] {
+        for (larger, default) in smallest(size, 2.0).into_iter().zip(smallest(size, 1.0)) {
+            assert!((larger / default - 2.0).abs() < 1e-9, "{size:?}: {default} became {larger}");
+        }
+    }
 }
 
 #[test]

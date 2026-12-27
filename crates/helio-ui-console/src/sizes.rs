@@ -12,22 +12,23 @@ pub struct Sizes {
     pub figure: f64,
     /// A thin line.
     pub thin: f64,
-    /// What a pixel at 1080 lines and the default text size has become. It never shrinks, like the smallest lettering, so
-    /// controls and gaps stay large enough for it.
+    /// What a pixel at 1080 lines and the default text size has become. Neither fewer lines nor a smaller text size shrink it, so
+    /// controls and gaps stay large enough for the smallest lettering.
     pub grown: f64,
 }
 
 impl Sizes {
     pub fn new(lines: f64, text: f64) -> Sizes {
-        let pixel = lines / 1080.0 * text;
-        let capital = |default: f64| (default * pixel).max(SMALLEST);
+        // A larger text size makes everything larger, also what a screen of few lines has at its smallest.
+        let (screen, larger) = (lines / 1080.0, text.max(1.0));
+        let capital = |default: f64| (default * screen * text).max(SMALLEST * larger);
         Sizes {
             name: capital(12.0),
             unit: capital(12.0),
             number: capital(9.0),
             figure: capital(18.0),
             thin: (lines / 720.0 * text).max(1.0),
-            grown: pixel.max(1.0),
+            grown: screen.max(1.0) * larger,
         }
     }
 }

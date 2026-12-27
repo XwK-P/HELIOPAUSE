@@ -54,6 +54,7 @@ impl Scale {
 }
 
 /// One gauge laid out around a pivot at the origin.
+#[derive(Clone)]
 pub struct Dial {
     scale: Scale,
     pub radius: f64,
@@ -87,13 +88,15 @@ impl Dial {
     }
 
     /// Moves the figures of these gauges to one height, so that they line up: into the part of the circle that the scale leaves
-    /// free or, where one is too wide for that, below every dial. Returns how far down the gauges reach.
+    /// free, or just below the numbers at the ends of the scales if one is too wide for that. Returns how far down the gauges
+    /// reach.
     pub fn line_up(dials: &mut [&mut Dial]) -> f64 {
-        let highest = |dial: &Dial| (FIGURE * dial.radius).max(dial.slot.right().max(-dial.slot.left) + dial.gap());
-        let mut top = dials.iter().map(|dial| highest(dial)).fold(0.0, f64::max);
-        if dials.iter().any(|dial| dial.taken().iter().any(|place| place.overlaps(Rect { top, ..dial.slot }.grown(dial.gap() / 2.0)))) {
-            top = dials.iter().flat_map(|dial| dial.taken().map(|place| place.bottom() + dial.gap())).fold(0.0, f64::max);
-        }
+        // A figure this far down is out of the way of every needle, because it is no farther to a side.
+        let inside = |dial: &Dial| (FIGURE * dial.radius).max(dial.slot.right().max(-dial.slot.left) + dial.gap());
+        let inside = dials.iter().map(|dial| inside(dial)).fold(0.0, f64::max);
+        let below = dials.iter().flat_map(|dial| dial.taken().map(|place| place.bottom() + dial.gap())).fold(0.0, f64::max);
+        let is_free = |dial: &&mut Dial| dial.taken().iter().all(|place| !place.overlaps(Rect { top: inside, ..dial.slot }.grown(dial.gap() / 2.0)));
+        let top = if inside < below && dials.iter().all(is_free) { inside } else { below };
         for dial in dials.iter_mut() {
             dial.unit = dial.unit.clone().moved([0.0, top - dial.slot.top]);
             dial.slot.top = top;
