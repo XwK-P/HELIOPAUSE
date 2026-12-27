@@ -1,0 +1,21 @@
+# NASA files that this folder's tables are made from, and that the game's own planet positions are fitted to.
+# `cargo xtask fetch oracles/ground` puts them in data/. The tests read only the tables, but TST-18 fetches these
+# files again into a clean clone, about 120 MB.
+
+[[file]]
+name   = "de440.bsp"        # JPL's planetary ephemeris DE440, 1550 to 2650
+from   = ["https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp", "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440.bsp"]
+sha256 = "a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5"
+bytes  = 119799808
+
+[[file]]
+name   = "naif0012.tls"     # leap seconds, and the formula for TDB minus TT
+from   = ["https://naif.jpl.nasa.gov/pub/naif/generic_kernels/lsk/naif0012.tls"]
+sha256 = "678e32bdb5a744117a467cd9601cd6b373f0e9bc9bbde1371d5eee39600a039b"
+bytes  = 5257
+
+[[file]]
+name   = "pck00011.tpc"     # poles, prime meridians and radii, from the IAU working group's report of 2015
+from   = ["https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc"]
+sha256 = "3dff7b1dbeceaa01f25467767d3fa25816051c85d162d1edf04acb310ee28bb1"
+bytes  = 131226

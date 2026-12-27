@@ -251,11 +251,12 @@ Maths, units, time, frames, planet positions refitted from JPL's DE440, the coas
 
 <a id="groundconsole-panel"></a>**Drive one console panel** (`ground/console-panel`)
 
-One panel whose needles and switch act only through commands (X-05, picture half). Its tests reach it through a small example program: commands in, views out, one JSON object per line, as docs/tech/07 plans for helio drive.
+One panel whose needles and switch act only through commands (X-05, picture half). Its tests reach it through a small example program: commands in, views out, one JSON object per line, as docs/tech/07 plans for helio drive. The rows of IFC-07 to 09 and 13 for this panel pass, too.
 
 - builder, interface, size S
 - Starts after: [ground/test-rules](#groundtest-rules), [ground/probe-tests](#groundprobe-tests), [ground/night-engine](#groundnight-engine)
 - Owns: `crates/helio-command`, `crates/helio-view`, `crates/helio-ui-console`
+- Must turn to passing: CON-20 to 22
 
 <a id="groundnight-engine-tests"></a>**Write the night engine's tests** (`ground/night-engine-tests`)
 

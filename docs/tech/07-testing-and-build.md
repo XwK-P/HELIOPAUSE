@@ -125,7 +125,7 @@ Standard output carries one JSON object per quantity; standard error carries at 
  "repeat":"helio conform ORB-V3 --seed 7"}
 ```
 
-Hash results add the first differing tick and object; image results add the worst window's position and both file paths. Document 04 defines `.rec` and `.bundle`.
+Hash results add the first differing tick and object; image results add the worst window's position and both file paths. Document 04 defines `.rec` and `.bundle`. What the acceptance tests of the probe and of the first panel send to `helio drive`, `helio run` and the panel's example program, and what they expect back, is in [conformance/ground/README.md](../../conformance/ground/README.md).
 
 **Depends on the engine choice.** `helio shot` and `--shell` use the control port (01) of a windowless `helio-game` (Bevy 0.20.1), so `helio` never links the renderer. Under Unreal they would call a rented graphics machine.
 
@@ -254,7 +254,7 @@ xtask/         "verify", "verify --fast", "conform", "register --write" and "fet
 | TST-03 | Every row of section 3 gives the same hashes and `helio-math` bits. |
 | TST-04 | An unlabeled change that alters a baseline is refused. Changing core source, the lock file or the compiler changes the core version; changing only `packs/base` doesn't. |
 | TST-05 | Every corpus save meets SAV-09 and runs a simulated day without a fault; reloading halfway gives the same final hash. |
-| TST-06 | `helio` returns the documented exit code for each outcome in section 4. |
+| TST-06 | `helio` returns the documented exit code for each outcome in section 4. A wrong request to `helio drive` gets an error and changes nothing. |
 | TST-07 | For rungs 2 to 6, the `repeat` command gives the same value and hash on a second machine. |
 | TST-08 | Drawing the view list twice with the same machine image and instruction level gives identical pixels. |
 | TST-09 | Blacking out 4 × 4 lit pixels of a craft exceeds the image limit; redrawing the unchanged scene doesn't. |
