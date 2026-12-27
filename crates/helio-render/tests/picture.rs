@@ -137,8 +137,8 @@ fn reduced_flash_calms_a_flickering_fire() {
     seen.stand.deluge_flow = 0.0;
     let mut flicker = |r: &mut Renderer| {
         let mut picture = |i: usize| {
-            // Five times a second, the fire falls to a third.
-            let left = if i % 6 < 3 { 1.0 } else { 0.33 };
+            // Five times a second, the engine falls to a tenth, where its smoky flame is several times as bright.
+            let left = if i % 6 < 3 { 1.0 } else { 0.1 };
             let full = rated();
             let plume = Plume { mass_flow: left * full.mass_flow, thrust: left * full.thrust, exit_pressure: left * full.exit_pressure, ..full };
             (seen.engines[0].chamber, seen.engines[0].plume) = (left, plume);
