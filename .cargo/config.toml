@@ -7,3 +7,10 @@ xtask = "run --quiet --locked --package xtask --"
 # hand: cargo update <library> --precise <version> --config 'registry.global-min-publish-age="0"'
 [registry]
 global-min-publish-age = "14 days"
+
+# For Mesa, which draws without a graphics card (docs/tech/07, section 5). The first setting makes six processor models draw
+# the same picture. The second is there because Mesa keeps compiled shaders as machine code, and a rented machine that has
+# moved to another processor dies on them. Windows and macOS have no Mesa. A variable that is already set wins.
+[env]
+GALLIUM_OVERRIDE_CPU_CAPS = "sse4.1"
+MESA_SHADER_CACHE_DISABLE = "true"
