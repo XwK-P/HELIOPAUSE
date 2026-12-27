@@ -117,7 +117,7 @@ PRE-M9 counts the inlets as one condition "at each pump inlet". They are two num
 | 20 | `crew-aboard` | must match | | the log |
 | 21 | `site` | must match | | the log |
 
-`site` counts for a firing too, since a stand gives its own water, gas and weather (GDD 7.3, item 5). PRE-M9 doesn't have it yet, and we ask for it. How far two Sites on the same coast can count as one is for the document on Procedures.
+`site` counts for a firing too, since a stand gives its own water, gas and weather (GDD 7.3, item 5). For a flight it is the Site it starts from, and a Procedure that starts away from any Site has none to match. Whether two Sites on the same coast can count as one, and whether a landing Site is a condition of its own, is for the document on Procedures.
 
 **Four rules** hold for every kind of Procedure, also those that later documents add (a mining shift, a route, a standing order):
 
@@ -130,7 +130,7 @@ PRE-M9 counts the inlets as one condition "at each pump inlet". They are two num
 
 ## 6.7 The first day
 
-The agency has a past when the campaign begins (GDD 6.4, BEN 5.9). The scenario that starts a campaign, in `packs/base/scenarios/campaign`, writes it into the states as if it had been played:
+The agency has a past when the campaign begins (GDD 6.4, BEN 5.9). The scenario that starts a campaign, in `packs/base/campaign`, writes it into the states as if it had been played:
 
 | What | How it is written |
 |---|---|

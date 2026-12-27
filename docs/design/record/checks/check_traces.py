@@ -296,7 +296,7 @@ def missing():
     low = lambda w: w[0].lower() + w[1:]
     text = '\n\nNo single reading opens a gap in: ' + '; '.join(map(low, empty)) + '.'
     text += '\n\nWhat else a missing reading can do:\n'
-    for c, w in blind: text += f'\n- **{w}, without `{c}`:** nothing shows that anything passed a limit. The test has no outcome, and the Record says nothing.'
+    for c, w in blind: text += f'\n- **{w}, without `{c}`:** nothing shows that anything passed a limit. The test has no outcome. The page says that the plan was past this limit and that no sensor read it (1.4).'
     for c, w, said in other: text += f'\n- **{w}, without `{c}`:** the trace starts lower, at "{said}"'
     return '\n'.join(out) + text
 

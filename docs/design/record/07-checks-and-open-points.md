@@ -11,7 +11,7 @@ An id is never used twice. PRE-V13 to V17 and V20 already check the log, the wal
 | REC-03 | Links: every link written in the fifteen ways, each in 5 campaigns, and in 200 seeded firings with orders by hand | 0 links with a parent type that 3.5 doesn't allow for the child, 0 of the kind `ends` that don't join the two rows of one state, and 0 parents with an id that isn't smaller than the child's | 3.5 | Headless mission |
 | REC-04 | States: the same firings. Every row that starts a state of 3.6, and every row that ends one | Never two open states with the same type, component and quantity. When the test has ended, 0 are open but those that 3.6 lets stay. Every end row has a link `ends` to its start row | 3.6 | Headless mission |
 | REC-05 | The trace as printed: the fifteen ways after `inspect`, with the supplied sensors, in 5 campaigns each | The events, their order, their sentences and their observers are those of the first table of 4.11, but for the numbers in braces and for what 4.11 lists under "What may differ" | 4.11, PRE-M11 | Headless mission |
-| REC-06 | A missing sensor: the 6 rows of the second table of 4.11 and the two points under it, in 1 campaign each | Each box says "Unknown beyond this point", its first list is the one printed, and its second list holds the events printed: 0 differences. In the first of the two points nothing is shown, in the second the trace starts where it says | 4.11 | Headless mission |
+| REC-06 | A missing sensor: the 6 rows of the second table of 4.11 and the two points under it, in 1 campaign each | Each box says "Unknown beyond this point", its first list is the one printed, and its second list holds the events printed: 0 differences. In the first of the two points no trace is shown and the line of 1.2 is, in the second the trace starts where it says | 4.11 | Headless mission |
 | REC-07 | Nothing nobody saw: 100 seeded firings that fail, with 0 to 10 sensors taken off at random, each read as the player can read it: page, trace, Inquiry, Heritage, units, before and after `inspect`, and the moments at which the panel and each page come. For each a second log in which every event without an observation is replaced by another possible cause of 4.5 with the same share, and every number that nobody read by another | The text read from both logs is the same to the letter, and it comes at the same moments: 0 differences | GDD 5.10. 1.6, 3.2 | Headless mission |
 | REC-08 | Before the result is kept: the fifteen ways, read at the moment the panel opens, and once more after `inspect` in a copy where the result was kept | The free part is there where 4.2 gives one, with its part, and its moment to 0.1 s, and the inspection changes neither. Before keeping, 0 links of the chain are shown, and 0 Inquiries, 0 bands and 0 lines of Heritage have changed since the gate | GDD 5.9. 1.2, 4.1, 4.2 | Headless mission |
 | REC-09 | When a result is kept: a firing without a loss at 1x, the same with the clock asked for 2x five seconds after the end, the same with the clock at 10x from before its end, and one with a loss left alone | Kept 60 s of campaign time after the end was seen, kept at that request, kept by the World after 60 s without a command, and not kept after an hour of real time, in which the campaign clock hasn't moved | 1.2 | Headless mission |
@@ -68,7 +68,7 @@ What a machine can't measure is on the feel list: whether a player who has read 
 
 **Procedures and the Console**
 
-- **The rule that certifies** is that document's, with GDD 5.11 and PRE-M6. The Record stores what the rule needs (1.3) and shows what came of it. The conditions stay here (6.6).
+- **The rule that certifies** is that document's, with GDD 5.11 and PRE-M6: when a test is clean, what it certifies, what clears that, waivers and firsts. It reads the row of the test (1.3), the events of its gates and the belief. The conditions, the points, the shape of an Envelope and the pages that show what came of it stay here (6.6).
 - **A line for the Call in a gate.** The language has none yet. We need the quantity, or two with the rule which is shown first. Without the line the gate has `next-gate-after` (2.1).
 - **The Commit that starts a count is a gate** like the one at its end: event 33, a copy to go back to, a no-go (1.2).
 - **The Procedure's own ending,** as a name that can be run from any moment. The Last Good Moment tries it (4.7).
@@ -97,6 +97,8 @@ What a machine can't measure is on the feel list: whether a player who has read 
 - The readings that show an event, and from when on (4.4).
 - The outcomes and the free part (4.2), and the name of a mechanism, which is shown later than PRE-M10 says (4.4).
 - Condition 21, `site`, in PRE-M9.
+
+It has agreed to these too, and they are on their way into document 15.
 
 **The technical design** has taken in the three stores, the causes that stay in the World, the tables `test`, `call` and `inquiry`, the list of names and the moment at which a result counts as kept.
 

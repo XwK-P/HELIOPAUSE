@@ -43,6 +43,7 @@ If something won't stop burning, the test has ended 60 s after the last engine s
 | The Call and what happened (2.4) | "Called 59.0 s. Stopped after 59.1 s. Gap +0.1 s." |
 | The free part, if something was lost (4.1) | "Engine number 7, pumps. 59.1 s after the start." |
 | What passed a limit, if nothing was lost and the outcome (4.2) has severity 1 or 2 | "The engine chugged from 0.9 s after the start." with the control "Why?", which works once the result is kept |
+| Each line of the Margin Sheet that was past its limit at the go and that no sensor read | "The plan was past the limit of the oxygen pump's inlet. No sensor read whether it was passed." |
 | What is lost and what it takes to go on | "Lost: engine number 7. The stand is closed until 10 January: 2.0 days for the measuring crew, 2.0 for the repair. Engines on hand: 8, 9 and 10." |
 | Two controls | **Keep it** and **Go back**. After a firing on a stand, "Keep it" has the focus (GDD 5.9). After a flight neither has |
 
@@ -73,7 +74,7 @@ If something won't stop burning, the test has ended 60 s after the last engine s
 
 1. The belief takes in the readings (PRE-M3). The bands on the Bench narrow at that moment and not after `read_data`, which is the work of the stand's crew and closes the stand while it lasts.
 2. The row of the test (1.3) is closed and becomes history. Heritage follows from it.
-3. A Procedure is certified, or not (GDD 5.11).
+3. A Procedure is certified, or not (GDD 5.11). The rule is the document on Procedures'. At the Stand nothing is certified yet.
 4. If something failed, an Inquiry opens or is joined (5.1).
 5. The gates of that test are given up.
 
@@ -94,13 +95,13 @@ One row for each test or flight. While the test runs, its row stands in the Worl
 | `free` | For each outcome the event of its free part (4.2), as it was when the test ended |
 | `inquiry` | The Inquiry it opened or joined, or none |
 | `conditions` | For each condition of its kind (6.6): the value reached |
-| `extremes` | For each line of the Margin Sheet: the worst value read, and the center and the bad edge shown at the last gate passed before it |
+| `extremes` | For each line of the Margin Sheet: the worst value read, and the center and the bad edge shown at the last gate passed before it. The same for each comparison in the `needs` of a gate, with the reading at the go, and for each `limit` line of the Procedure, with the worst reading of the run (GDD 5.11) |
 | `used` | For each unit and each counter (life, fillings, starts): the rated amount this test took, which is the planned rate times the measured seconds (PRP-M11) |
 | `charged` | Hours and days |
 | `flags` | A first, flown by hand, on an override, pinned by the player, from before the campaign (6.7) |
 | `recording` | The name of its full record, if it is kept (technical design 04, section 7) |
 
-A line of the Margin Sheet that no reading showed has its extreme empty. It isn't filled from the plan.
+A line or limit that no reading showed has its extreme empty. It isn't filled from the plan.
 
 ## 1.4 The page of a test
 
@@ -109,7 +110,7 @@ From top to bottom:
 1. **The head:** what was tested, when, and how it ended, in one sentence. "Firing 8. Liquid engine, block 1, number 7. 6 January 1951, 23:24. Lost after 59.1 s."
 2. **The Call** and its outcome (2.4).
 3. **The strip of time,** with the start, the stop, each gate, each crossing, the Last Good Moment and the first sign.
-4. **The Why trace,** one for each outcome (4). Its Inquiry stands beside it.
+4. **The Why trace,** one for each outcome (4). Its Inquiry stands beside it. Below it stands the line of 1.2 for each limit that the plan was past and no sensor read, or a page that says nothing would look as if the limit had held.
 5. **What it taught:** the bands that narrowed, before and after, for this unit and for the next, and conditions reached for the first time. These are the numbers that the Bench listed before the firing (BEN 2.6), so the player can hold the promise against the result. "Nothing new" is a possible entry.
 6. **The readings:** each trace with its Line, and the gap as a plot of its own (interface direction, 4.5). A reading that the agency refused says so: "Too far off to believe. Not taken into the bands."
 7. **The orders:** the Procedure as it ran, with every order by hand and every lifted guard, and the caption log (audio direction).

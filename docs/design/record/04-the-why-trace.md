@@ -394,7 +394,7 @@ No single reading opens a gap in: throttle 0.70; igniter 0.12 s late; oxygen tan
 
 What else a missing reading can do:
 
-- **Oxygen tank at 1.05 bar, without `oxygen_inlet`:** nothing shows that anything passed a limit. The test has no outcome, and the Record says nothing.
+- **Oxygen tank at 1.05 bar, without `oxygen_inlet`:** nothing shows that anything passed a limit. The test has no outcome. The page says that the plan was past this limit and that no sensor read it (1.4).
 - **Oxygen vent open after 10 s, without `oxygen_inlet`:** the trace starts lower, at "The pressure in the oxygen tank fell to {value}. It should have held {expected}."
 
 <!-- end -->

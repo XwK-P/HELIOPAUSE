@@ -1011,7 +1011,7 @@ owns = [
   "crates/helio-content", "crates/helio-content-load", "crates/helio-data", "packs/base/families/engine",
   "packs/base/families/tank", "packs/base/sites/stand", "packs/base/materials", "packs/base/pack.toml",
   "packs/base/text/stand", "packs/base/bodies/earth",
-  "packs/base/scenarios/campaign",
+  "packs/base/campaign",
 ]
 checks = ["BEN-04", "REC-14"]
 covers = ["family-liquid-engine", "family-tank", "site-stand"]
