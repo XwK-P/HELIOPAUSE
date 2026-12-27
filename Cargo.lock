@@ -2581,7 +2581,6 @@ dependencies = [
  "helio-render",
  "helio-seen",
  "helio-shape",
- "helio-ui",
  "png",
  "pollster",
  "wgpu",

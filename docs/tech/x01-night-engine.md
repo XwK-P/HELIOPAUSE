@@ -38,11 +38,11 @@ Meters, y up, the origin on the ground under the nozzle. The jet points down, st
 
 **The steam's box** reaches from 24 m behind the bucket to 150 m past it and 135 m up. Cells are smallest at the bucket. Above 75 m the cloud thins out, so the cloud never ends in a flat lid.
 
-**The air** is clear enough to see 20 km through (`HAZE`), which still leaves a faint glow around the fire. It lights up only where the fire or a lamp reaches it. What a light gives to a stretch of air is worked out exactly. Each ray only guesses how much of that stretch lies in shadow, and neighbors settle on one share, so that no specks hang in the air when the fire starts.
+**The air** is clear enough to see 20 km through (`HAZE`), which still leaves a faint glow around the fire. It lights up only where the fire or a lamp reaches it. What the fire gives to a stretch of air is worked out exactly. How much of that stretch lies in shadow comes from a few rays, one in sixteen, that look closely. The rays between them take over what those found, so the first pictures of a fire show clean shafts of shadow and no specks.
 
 **The start.** The exhaust's front needs time to cross the pad: it gets as far as the root of time and flow lets it (Hill and Ouellette, 1999), and no water boils ahead of it. The fire's light also jumps by more than ten times within a few pictures, which would leave dark rings and doubled edges in everything that remembers earlier ones. So light spreading through the steam, and the picture averaged over frames, are first scaled by how much the light has changed since the last picture (`kindled`), the picture only where it shows that change, and there it forgets faster.
 
-**The cloud's shaded side.** The coarse grid knows how much light seeps through the cloud, but not its billows. Two short looks toward the light shape them. Where a billow hides the light, the second look goes along the cloud's surface instead, because what reaches the shade comes past the billows beside it.
+**The cloud's shaded side.** The coarse grid knows how much light seeps through the cloud, but not its billows. Two short looks toward the light shape them. Each look asks how deep it ends up under the surface and not only whether it hits steam, so the shade turns softly around a billow and leaves no flat patches. Where a billow hides the light, the second look goes along the cloud's surface instead, because what reaches the shade comes past the billows beside it.
 
 **Bounced light** is traced on the processor's own copy of the scene once, for each light source by itself, and kept. A frame only weighs the results by how bright each source is.
 
@@ -66,5 +66,7 @@ It uses under 800 MB of memory. The whole frame, with the time of each pass, com
 
 - Look at every picture you make: `cargo run --release -p helio-shot -- --out out/a.png --camera A --firing 14 --from -1 --at 8`. `HELIO_SHADERS=crates/helio-render/shaders` reads shaders from disk, so a change needs no rebuild.
 - Thin bright things, such as a bulb or the far jet, are smaller than a pixel. Averaging over frames would lose their light, so the glare is made from the newest frame before averaging.
+- Wires strung through open air (`Mesh::wire`) are drawn at least a pixel wide and darker by as much, or they would break into dashes when the camera moves.
+- A cloud's edge is averaged over frames only if everything beside it, the sky too, is taken from where the cloud was (`steam_nearby` in `taa.wgsl`).
 - The scene has no ambient light, no lens effects, no grain and no vignette (ART-20, ART-21). Anything that glows must be a source in the simulation.
 - The jet, its light on the stand and its sound all come from one `Plume`. Nothing is timed by hand.

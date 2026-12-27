@@ -15,11 +15,14 @@ fn jet_table_radius(x: f32) -> f32 { return 1.5 * frame.nozzle_radius + JET_RADI
 // Mirrors pressure_level there.
 fn jet_level() -> f32 { return pow(max(frame.engine_level, 0.0) / 1.228, 1.0 / 2.087); }
 
+// The deflector's face slopes, so under the jet's far edge it lies this much lower than under its middle, m.
+const PLATE_FALLS: f32 = 0.6;
+
 // The free jet between nozzle and deflector. The gas crosses it in two milliseconds, so its core
 // stands still to the eye; only the slow outer mantle is seen to move.
 fn free_jet(p: vec3f) -> Fire {
     let x = frame.nozzle.y - p.y;
-    if x < -0.4 || x > jet_length() { return Fire(vec3f(0.0), 0.0); }
+    if x < -0.4 || x > jet_length() + PLATE_FALLS { return Fire(vec3f(0.0), 0.0); }
     let d = p.xz - frame.nozzle.xz;
     var r = length(d);
     if x < 0.0 { return nozzle_throat_glow(x, r); }
@@ -107,7 +110,7 @@ fn lazy_flame(p: vec3f) -> Fire {
     let tongue = noise3(vec3f(cos(turn) * 2.6, t * 1.3 - p.y, sin(turn) * 2.6));
     // It is whole where it curls around the lip and breaks into tongues higher up.
     let whole = 0.5 * climbs * (1.0 - smoothstep(0.0, 0.35, up));
-    let end = smoothstep(0.7, 1.0, edge);
+    let end = smoothstep(0.8, 1.0, edge);
     let body = 1.05 + whole - from_edge * from_edge - reach * reach * 0.9 - 2.0 * end * end + (sway - 0.5) * 1.7
         + (lick - 0.5) * 1.1 + (tongue - 0.6) * mix(0.8, 1.6, climbs) * smoothstep(0.0, 0.4, reach);
     let heat = smoothstep(0.05, 0.9, body);
