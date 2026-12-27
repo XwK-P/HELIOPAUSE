@@ -17,7 +17,7 @@ This document defines the ground, everything that touches it, and everything tha
 
 **Most important number:** a lander tips when its sideways speed is caught by the ground. For the Apollo lunar module with all pads caught at once, that speed is 2.6 m/s on level ground, 1.8 m/s on a 12° slope and zero at 39.6°. A 120 t lander that stands 50 m tall on legs reaching 7 m out has 1.8 m/s on level ground, 0.5 m/s at 10°, and none at 14°. Footprint and height decide this, not engine power.
 
-**How well it is tested.** Of 37 comparisons in the check script, 22 pass, 8 are fits (an input or a limit was chosen after seeing the answer, so they prove nothing) and 7 miss. Three of the misses are the Apollo 11 touchdown, where the model's pads slide 55 cm and the mission report gives 2.5 to 7.6 cm. Two more are a rover that climbs 3.6° steeper than soil tests allow and a sampling arm that sinks 0.59 m into an asteroid where about 0.49 m was reported. In the last two, a floating capsule with an off-center load turns over with its center of mass 15 to 24 cm lower than in NASA's model tests ([section 8](#8-validation-cases)).
+**How well it is tested.** Of 43 comparisons in the check script, 28 pass, 8 are fits (an input or a limit was chosen after seeing the answer, so they prove nothing) and 7 miss. Three of the misses are the Apollo 11 touchdown, where the model's pads slide 55 cm and the mission report gives 2.5 to 7.6 cm. Two more are a rover that climbs 3.6° steeper than soil tests allow and a sampling arm that sinks 0.59 m into an asteroid where about 0.49 m was reported. In the last two, a floating capsule with an off-center load turns over with its center of mass 15 to 24 cm lower than in NASA's model tests ([section 8](#8-validation-cases)).
 
 Values marked "(unconfirmed)" were not checked against an opened page and must be checked before implementation. Values marked Tuned are ours.
 
@@ -29,7 +29,7 @@ Owned here: terrain, soil and surface properties, the GROUND packet, landing gea
 
 Not owned: guidance down to the surface and hand flying (05), engine thrust, its tail-off and the PLUME packet (02), structural margins above the leg attachments (03), wind, airborne dust and sea state (04), crew injury (07), whether a part breaks (10), the agency's estimate of a site before it lands there (14).
 
-**Left out.** Individual soil grains and landslides, footpad shape and tilt, slack in a crushed strut when its load reverses, soil creep over months, freezing of pads into ice, wheel suspension dynamics, bridle dynamics below a skycrane, and flexible vehicle modes during contact (03 receives the loads). Each costs a few centimeters at the footpad or needs data that doesn't exist.
+**Left out.** Individual soil grains and landslides, footpad shape and tilt (the picture turns each pad to the ground under it, SRF-M1), slack in a crushed strut when its load reverses, soil creep over months, freezing of pads into ice, wheel suspension dynamics, bridle dynamics below a skycrane, and flexible vehicle modes during contact (03 receives the loads). Each costs a few centimeters at the footpad or needs data that doesn't exist.
 
 ## 2. Fidelity decisions
 
@@ -46,6 +46,7 @@ Not owned: guidance down to the surface and hand flying (05), engine thrust, its
 | Splashdown | F1 | Established, unconfirmed against flight | ±20% between the mean and the two standard added-mass rules |
 | Floating and capsize | F2 | Established | 2 to 24 cm on the height of the center of mass at which a capsule turns over |
 | Airbags | F1 | Established | ±30% on peak load |
+| Plain surface of a world that is not yet landable | F2 on a stand-in ground | Tuned | No soil, no rocks, one friction value for every world. It keeps a vehicle on the drawn ground and says nothing about the real one |
 | Small-body surfaces | F1 | Fitted to one contact | Sinks 22% too deep in that contact. Factor of 5 between bodies |
 | Docking capture and loads | F2 | Established limits, Tuned ring stiffness | 20% on peak load |
 | Tower catch, deck motion | F2 | Tuned | No public load data |
@@ -99,7 +100,7 @@ $$F_k(D)=k\,e^{-q(k)D},\qquad q(k)=1.79+\frac{0.152}{k}\quad(D\text{ in m; const
 
 Rock height is $0.5D$ (Tuned). With $k$ = 5%, 10% and 20% there are 0.04, 0.31 and 1.21 rocks over 1 m per 100 m², so four pads covering 10 m² meet one in 0.4%, 3% and 11% of blind landings. Lunar mare uses $k$ = 2%, rays and fresh rims 10% (Tuned).
 
-**Collision query.** Each pad stores a local plane (height and normal), sampled at first contact and again after every 0.1 m of slide. Rocks and craters are looked up in the pad's tile and its eight neighbors. A query takes a place, returns a value and changes nothing.
+**Collision query.** Each pad stores a local plane (height and normal), sampled at first contact and again after every 0.1 m of slide. The normal is that of the plane through four heights, half a pad width from the center to the east, west, north and south. A hull point takes 0.1 m for the half width. The model treats a pad as a point, so the picture turns each pad about its ball until it lies on the stored plane. Without that, a pad of 0.94 m on a 10° slope would show one edge 8 cm above the ground and the other 8 cm below. Rocks and craters are looked up in the pad's tile and its eight neighbors. A query takes a place, returns a value and changes nothing.
 
 **Tile summaries.** When tiles are built, each 1° × 1° tile and each whole body gets its highest elevation, including the largest possible added detail and rock height. Document 01 tests for impact only below that height. Each tile on Earth also carries a surface class for document 04's clouds and wind: sea, coast, desert, ice or other land.
 
@@ -140,6 +141,8 @@ $k_\phi$ varies from place to place by a log-normal factor of 1.5 per standard d
 Used by footpads, wheels at rest, hull points and dropped hardware. A contact point at $X$ (m) with velocity $V$ (m/s) owns an **anchor** $A$, the place on the ground it is stuck to. The ground is a spring $k_u$ (N/m) and damper $c_u$ (N s/m) between $X$ and $A$. When the spring asks for more than the soil can give, the anchor moves. Downward anchor motion is sinkage, sideways motion is slip, and an unloaded anchor stays where it is as a footprint.
 
 A hull point has no mass of its own. $X$ and $V$ are fixed to the hull, so in steps 6 and 7 below $V_2=V$ and $\beta=1$. It uses the skin's local crush load (from 03) as a further upper limit on $N$, and that load over 1 cm as $k_u$. Up to 16 hull points per vehicle: nozzle rims, tank corners, nose.
+
+**A round rim is one of the 16 and stands for 72 places spread evenly around it.** A step looks at three kinds: the lowest place and one on either side, found from the angle, any that already touch, and every ninth, which carry a tank or a nozzle that stands upright. Each has an anchor of its own. With 8 fixed points, a tank of 1.83 m radius that lies on its side would sink 15 cm into rigid ground, and it would lie still on a 5° slope. With 72 places it dips by 3 mm and rolls away at about 90% of the speed of a smooth cylinder. On a slope of 1° it stays where it lies.
 
 **Contact starts** when $X$ falls below the local surface, or below the footprint if it lands within one pad radius of it. **Contact ends** when $X$ rises above $A$ along $\hat n$. The ground never pulls.
 
@@ -391,6 +394,33 @@ $$m_{in}=(n_s\,a_s+A_t\,a_t)(1-\eta_c)$$
 
 Cleaning removes a share $\eta_c$: none 0, brushing 0.5, suits left outside on a suit port 0.95 (Tuned). Two people with 1 m² of tools bring in 0.22 kg per cycle on the Moon and 0.045 kg on Mars, or half that after brushing: 6.6 kg and 1.3 kg over 60 brushed cycles. The mass and its fine share go to document 07 through GROUND, where they load the cabin air and filters. One percent of $m_{in}$ stays on the hatch seal each cycle and is counted by document 10. Every value except the fine share is Tuned, within a factor of 3.
 
+### SRF-M15 A world that is not yet landable
+
+Before a release makes a world landable, a vehicle can still reach its ground ([campaign design 4.5](../design/campaign/04-bodies.md#45-air-and-contact-on-a-world-that-is-not-yet-landable)). It then meets a **plain surface**: SRF-M3 and SRF-M5 as they stand, and SRF-M4 for a vehicle with legs, on the ground that the installed release holds and draws, with rigid ground in place of soil. **F2 for the contact. The surface itself is a stand-in, not a claim about that world.**
+
+| What | On the plain surface |
+|---|---|
+| Height | The one height that physics and the picture share ([technical design 03](../tech/03-rendering-and-planets.md), section 5.2). So the surface takes the slope of the ground, and each pad and hull point asks for its own height |
+| Bearing | No limit. Nothing sinks |
+| Friction | 0.4 for every contact on every such world, the measured value of a metal pad on lunar soil [2] |
+| Rocks | None, neither in the height nor in the picture |
+| Generated detail | None finer than 7 m. The octaves of SRF-M1 stop at the last lattice of 7 m or more. Craters under 20 m across are left out, and the lip of the others is rounded: from 0.75 to 1.25 rim radii the height follows the cubic that meets bowl and slope outside in height and steepness. A world with distant detail gets no generated detail at all |
+| Plume on the ground, dust, wheels, water, anchors | Not computed: SRF-M7, M8, M9 and M14 don't run, and no device holds on to the ground |
+| Air, gravity, heat, radiation | As everywhere |
+
+**Why no finer detail.** The generated ground of SRF-M1 is rough at the size of a footpad or a nozzle. On lunar mare the edge of a pad would stand up to 13 cm off the ground or inside it, 6 cm in the middle case. On a landable world soil gives way under the pad and closes the gap. Here nothing gives way. On the coarser ground the middle case is 0.5 cm. One pixel is 2.1 cm from 20 m away, in a view 60° tall at 1080p, and of 100,000 random places 8 were worse than that, at most by 0.4 cm. The soft ground also says honestly that nobody has modeled it.
+
+**Who gets it.** Every vehicle, with a crew or without, from its first touch until it is frozen (SRF-M5). A vehicle that stopped where it first touched would stand on one foot: on a 5° slope the far foot of a lunar module hangs 0.74 m above the ground, on 10° 1.50 m. What a vehicle may do once it rests is a rule of the campaign and not of this model.
+
+**What to expect.**
+
+- **It holds on slopes up to 21.8°,** where the slope's tangent is the friction value. On more it slides, until the ground is flatter or something catches a foot. A lander that comes down on such ground can topple. Section 7 then decides what breaks, as on any ground, and the cause is the flight.
+- **Without legs it stands badly.** Release 1 has no landing legs. They come with the Moon's own ground. A vehicle there stands on the rim of its nozzle or lies on its hull. With its center of mass 3 m above a nozzle 1 m across it topples on any slope over 9.5°, and section 7 counts an engine that touched the ground with its nozzle as unsafe to restart. So a descent without legs has no way home, and the planner and the gate have to say so ([campaign design 1.9](../design/campaign/01-how-the-campaign-works.md#19-the-way-home)).
+- **One foot in the air is normal.** The feet of a four-legged vehicle on uneven ground rarely all touch. In the script, 21 of 44 landings that come to rest do so on three feet. The fourth is 7 to 10 cm up in the middle case and 28 cm at most. The same would happen to a real lander on hard ground, so it isn't a fault of the picture.
+- **On a very small world it hops.** On Phobos a lunar module that arrives at 0.3 m/s leaves the ground again at 0.10 m/s and is back after 34 s. That is far below escape speed. Loose ground would swallow most of that speed (SRF-M10).
+
+**A world with no solid surface,** such as Jupiter, has no plain surface either. Documents 04 and 03 end the vehicle long before.
+
 ## 4. Behavior under time warp
 
 | Regime | What runs | Hand-off |
@@ -435,6 +465,7 @@ Touchdown dispersions for sizing gear and for certified tables are in [document 
 | Rigid body during contact | 13 | 150 | 1 ms |
 | Leg, each | 18 | 400 | 1 ms |
 | Hull point, each | 4 | 60 | 1 ms, only within 2 m of the ground |
+| Round rim, each | 4 for each place that touches | 60 for each place looked at, 11 to 20 of them | 1 ms, only within 2 m of the ground |
 | Terrain query | 0 | 1,500 | On first contact and per 0.1 m of slide |
 | Plume and soil | 48 per site | 3,000 | 100 ms |
 | Raised dust along sight lines | 0 | 200 per sensor | 100 ms |
@@ -478,7 +509,7 @@ Crushable struts are not reusable, so their stroke is a running total per unit.
 
 ## 8. Validation cases
 
-[`checks/check_09_surface.py`](checks/check_09_surface.py) makes 37 comparisons: 22 pass, 8 are fits and 7 miss. A fit is never counted as a pass. Eight more cases are targets that need the real implementation. [Document 13](13-validation-plan.md) collects them all.
+[`checks/check_09_surface.py`](checks/check_09_surface.py) makes 43 comparisons: 28 pass, 8 are fits and 7 miss. A fit is never counted as a pass. Eight more cases are targets that need the real implementation. [Document 13](13-validation-plan.md) collects them all.
 
 | ID | Quantity | Kind | Computed | Expected | Tolerance | Unit | Source | Venue | Status |
 |---|---|---|---|---|---|---|---|---|---|
@@ -518,6 +549,12 @@ Crushable struts are not reusable, so their stroke is a running total per unit.
 | SRF-V20a | Floating cylinder: righting lever at 1° | Analytic | 5.497 | 5.527 | 1% | mm | Closed form | Design script | Checked, pass |
 | SRF-V20b | Apollo capsule models of 9,000 lb: lowest center of mass at which each can also float upside down. Outer shape, then pressure vessel, each centered and 40 in off center | Component | 0.70, 0.92, 0.89, 1.07 | 0.66, 0.90, 0.93, 1.04 | 0.10 | m | [16] | Design script | Checked, pass (4 comparisons) |
 | SRF-V20c | The same outer shape: highest center of mass at which it can still float upright, 10 and 20 in off center | Component | 1.49, 0.99 | 1.73, 1.13 | 0.10 | m | [16] | Design script | Checked, **miss** (2 comparisons) |
+| SRF-V21a | Plain surface: a 10° slope given as heights against the same slope as one plane, longest slide of a vehicle on four rigid points | Analytic | 0.3730 | 0.3733 | 2% | m | SRF-M1, SRF-M3 | Design script | Checked, pass |
+| SRF-V21b | Plain surface: steepest slope on which that vehicle stays where it was put | Analytic | 21.75 | 21.80 | 0.5 | ° | Friction 0.4 | Design script | Checked, pass |
+| SRF-V21c | Plain surface on mare: gap under a ring of 0.47 m radius laid on the stored plane, all but 1 of 1,000 random places under 18° | Analytic | 1.58 | Below 2.14 | 0 | cm | One pixel from 20 m, view 60° tall at 1080p | Design script | Checked, pass |
+| SRF-V21d | The same on highland | Analytic | 1.67 | Below 2.14 | 0 | cm | As SRF-V21c | Design script | Checked, pass |
+| SRF-V22a | Tank of 1.83 m radius on its side: speed after rolling 20 s down 12° | Analytic | 3.27 | 3.55 | 10% | m/s | Smooth cylinder | Design script | Checked, pass |
+| SRF-V22b | The same tank on 5°: deepest dip into the ground | Analytic | 0.31 | Below 2.14 | 0 | cm | As SRF-V21c | Design script | Checked, pass |
 
 Tolerances that differ from the foundations' defaults: 2% for SRF-V1a because the energy balance ignores half of the elastic give, 6% for SRF-V3a because the test lander's legs are stiff springs and the search grid has 2% steps, 20% for the contact targets because soil varies by a factor of 2, and 0.10 m for SRF-V20b and c, set before the run, because the values were read from a small printed figure.
 
@@ -548,6 +585,7 @@ Tolerances that differ from the foundations' defaults: 2% for SRF-V1a because th
 ## 10. Questions for other teams
 
 - **SRF-Q1 (13, [Apollo 11 mission](missions/apollo-11.md)).** The touchdown reconstruction needs the original analysis behind the mission report's 1 to 3 inch slide: the slope direction, the sign conventions for tilt, the soil grip it assumed, and the landed mass, for which the 2026 paper gives both 7,063.5 and 4,932 kg.
+- **SRF-Q2 (technical design 06, section 7.4).** What happens to a vehicle at rest when its campaign adopts a release that gives its world new ground? The heights under it change, so it can't keep its pose. We propose that the step is refused, with the reason, while a vehicle with a crew rests on that world. One without a crew is set on the new ground at the same place and settles again by SRF-M3.
 
 ## 11. Sources
 

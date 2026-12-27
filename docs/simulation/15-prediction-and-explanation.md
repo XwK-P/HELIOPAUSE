@@ -343,11 +343,19 @@ Along one condition, the range reaches 0.49 lengths beyond a single flight, 0.53
 | value, limit | 64-bit real each | Value at the event and the limit that it met |
 | expected | 32-bit real | Center of the prediction at that moment |
 | first link, number of links | 32-bit, 8-bit | Where its causes are stored |
-| severity, regime, flags | 8-bit each | Flags: known when made, automatic, crewed, on the ground |
+| severity, regime, flags | 8-bit each | Severity: 0 for the record only, 1 limit passed, 2 part failed, 3 unit lost, 4 several units or the vehicle lost, 5 person hurt, 6 person died. Flags: known when made, automatic, crewed, on the ground, two bits for the kind of limit, this row ends a state, this row stands for several |
+| words | 8-bit | Which of the sentences of its type holds, such as lit, did not light, spiked |
+| detail | 24-bit | A name from the campaign's list of names: a step, a gate, a value of a plan, a job, a phase, a cause |
+
+The design document on the Record fixes the numbers behind these fields: the words of each type, the names, what each type holds in value, limit and expected, and which type may cause which.
+
+**The kind of limit** says what may be printed. A limit that the agency knows, or that a gate or a rule set, is always printed. A unit's own limit is printed only once that part itself has been tested or opened. A replica is another unit with a limit of its own, so its number is printed as the replica's.
+
+**What lasts has a row that starts it and a row that ends it.** At a crossing the value equals the limit, which says nothing, so the row that ends the state holds the worst value, and the report prints the worst value that was read. A state ends when it has stayed over for 1 s (Tuned), or when the part fails or the test ends. That row is written, and dated, when the second is up, because ids follow time.
 
 A link takes 12 bytes: child and parent ids, kind, flags, and a signed 16-bit share in units of 0.01%. Ids are given out as the campaign clock passes each event, in order of time, then object, then the object's own count, so background jobs can't change them. Inside a flight job or rehearsal they are provisional. If cause and effect fall in the same tick, the effect moves one tick later. A parent then always has a smaller id than its child, and loops can't form.
 
-An undetected fault must not show in any log that the player or a script can query. The first observation is therefore a later event of its own. Its component is the sensor, person or investigation that made it, and an "observed" link points to the event it reveals. Until that row exists, displays, scripts, alarms and queries leave the event out, id included. Commands, procedure steps and ground decisions carry the flag "known when made" and need no such row.
+An undetected fault must not show in any log that the player or a script can query. The first observation is therefore a later event of its own. Its component is the sensor, person or investigation that made it, its value and time are what that sensor or person gave, with error and delay, and an "observed" link points to the event it reveals. Reports are filled from the observation and not from the hidden event. Until that row exists, displays, scripts, alarms and queries leave the event out, id included. Commands, procedure steps and ground decisions carry the flag "known when made" and need no such row.
 
 | Kind of link | Meaning | Example |
 |---|---|---|
@@ -419,7 +427,7 @@ The number in the first column is the type field. New types go at the end, and n
 | 44 | Design or planning decision | 15 | G | {source} chose {action} for {part}. |
 | 45 | First observation, or its report | 15 | The observation itself | {source} showed {event}. / The report reached {console}. |
 
-A sentence begins with its time, or with its date for work on the ground. Slashes separate the words or sentences to choose from. A clause in square brackets is printed only if evidence supports its number, so a unit's hidden limit appears only after the part or a replica was tested. The same holds for {expected} when no prediction existed.
+A sentence begins with its time, or with its date for work on the ground. Slashes separate the words or sentences to choose from. A clause in square brackets is printed only if evidence supports its number, so a unit's hidden limit appears only after that part itself was tested or opened. The same holds for {expected} when no prediction existed.
 
 **What is logged.** Commands and their source, procedure steps, phase changes, regime changes, limits crossed in either direction, fault onset and every change in HEALTH, first contact, environment onsets, first observation by each sensor, gap events, and on the ground every design decision, build, inspection, test, repair, transport and calibration.
 
@@ -449,7 +457,7 @@ while todo is not empty:
 
 It visits each event and link at most once. Data counts only if it reached the ground or a recorder that was recovered. Document 05 gives the delay of each channel, and with it what was still aboard when the vehicle was lost.
 
-**At a gap** the report says "unknown beyond this point" and gives two lists, both built from public knowledge and never from the hidden log. The first holds logged events, innocent ones included, that could cause this kind of failure according to [document 10's fault table](10-failures-and-reliability.md). The second holds the instruments, from the same table, that would have told them apart. The player can then spend workforce time on a **replica test**: a rehearsal or stand test with one candidate built in. The result is read from the record: if the candidate is a true parent, the link becomes shown, and if not, it is struck off.
+**At a gap** the report says "unknown beyond this point" and gives two lists, both built from public knowledge and never from the hidden log. The first holds logged events, innocent ones included, that could cause this kind of failure according to [document 10's fault table](10-failures-and-reliability.md). The second holds the instruments, from the same table, that would have told them apart. The player can then spend workforce time on a **replica test**: a rehearsal or stand test with one candidate built in. The result is read from the record: if the candidate is a true cause, the link becomes shown, and if not, it is struck off. A true cause is any event above the gap that the walk could reach over links with a share of 10% or more, and not only a direct parent. Without a sensor on the pump, "the oxygen tank ran dry" is two links above the burst pump and still a right answer. The steps between stay unknown, and the report says so.
 
 **Several causes.** After the walk, test the shown origins together, at most the five with the largest shares. Fly every combination with each origin either at its true value or at its reference value, and ask whether the same component still fails by the time of the failure plus one phase. Five origins need 31 runs, since the flight itself is the combination with all of them true.
 
@@ -474,7 +482,7 @@ $$t^\ast=\sup\{t<t_F: S(t)=1\}$$
 
 If nothing helps after the Commit that started the flight, the last good moment is that Commit. It is never earlier, because the player replays from it.
 
-"Avoids the loss" means that the crew survives, or for uncrewed flights that the vehicle is recovered or can continue. The action starts at $t$, so the report also gives the moment at which the order had to be decided, which is earlier by reaction time and by signal travel time.
+"Avoids the loss" means that the crew survives, or for uncrewed flights that the vehicle is recovered or can continue. The action starts at $t$, so the report also gives the moment at which the order had to be decided, which is earlier by reaction time and by signal travel time. Reaction time is 1.0 s for a person, and for a rule one step plus the time for which it asks its limit to be passed (Tuned). It is the same for everybody, because a crew member's own reaction time is hidden truth. One second fits an alarm that was expected and one action that was planned. A surprise takes people longer.
 
 **Computation.** $S(t)$ can switch more than once, so bisection over the whole flight is wrong. In the example, an escape system is blocked above 30 kPa and the engine fails at 70 s. Plain bisection returned 29.9 s, the start of the blocked interval, where the true answer was 69.0 s.
 
