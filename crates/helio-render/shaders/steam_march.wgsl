@@ -90,17 +90,18 @@ fn steam_glow(p: vec3f, uv: vec3f, dir: vec3f, here: Look, footprint: f32) -> ve
 
 struct Found { t: f32, look: Look }
 
-// Narrows down where between `a` (clear) and `b` (steam) the steam begins: the distance, and `detailed` there.
-fn surface(r: Ray, a: f32, b: f32, there: Look, blur: f32) -> Found {
+// Narrows down where between `a` (clear) and `b` (steam) the steam begins, to a part of the usual step `ds`: the
+// distance, and `detailed` there.
+fn surface(r: Ray, a: f32, b: f32, there: Look, ds: f32, blur: f32) -> Found {
     var low = a;
     var high = b;
     var found = there;
-    for (var k = 0; k < 2; k++) {
+    for (var k = 0; k < 6 && high - low > 0.3 * ds; k++) {
         let middle = 0.5 * (low + high);
         let p = r.origin + r.dir * middle;
         let uv = grid_uv(p);
         let here = detailed(p, uv, steam_at(uv), blur);
-        if here.thick * (b - a) > 0.7 { high = middle; found = here; } else { low = middle; }
+        if here.thick * ds > 0.7 { high = middle; found = here; } else { low = middle; }
     }
     return Found(high, found);
 }
@@ -117,11 +118,14 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
     var t = max((*m).t, r.enter);
     let end = min(stop, r.leave);
     var clear = true;
+    var before = t;
     while t < end && (*m).open > 0.012 && (*m).steps < effort.steps {
         (*m).steps++;
         let p = r.origin + r.dir * t;
         let uv = grid_uv(p);
         let size = cell_size(p);
+        let last = before;
+        before = t;
         let around = textureSampleLevel(cover, linear_clamp, uv, 0.0).xyz;
         let across = size / max(abs(r.dir), vec3f(1e-3));
         let cells = min(across.x, min(across.y, across.z));
@@ -132,8 +136,9 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
         if is_empty(p, s) { t += ds * 1.5; clear = true; continue; }
         var here = detailed(p, uv, s, r.footprint * t);
         if clear && here.thick * ds > 0.7 {
-            // The surface lies between here and the last step: look for it, or its edge would be as rough as the steps.
-            let found = surface(r, t - ds, t, here, r.footprint * t);
+            // The surface lies between here and the last step, which was a long one in clear air. Unless it is looked
+            // for, the cloud is cut into terraces as far apart as the steps.
+            let found = surface(r, last, t, here, ds, r.footprint * t);
             t = found.t;
             here = found.look;
         }
