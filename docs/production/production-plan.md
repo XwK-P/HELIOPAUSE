@@ -49,7 +49,7 @@ Four rules carry the plan.
 | Now | Only if you want to: name documents you want to approve before they are merged. We suggest art and audio, the campaign, and teaching | We review and merge all of them, and tell you |
 | Now, until the first scene is measured | Keep the Mac mini awake with its screen unlocked, as you did on 26 December. A locked Mac draws no window | The night engine can't be recorded, measured or judged |
 | Now | Start looking for players: 12 for the Stand (8 and 4 in reserve) and 5 who have never coded ([section 8](#8-players)) | The Stand is ready and nobody is booked |
-| Soon after you have judged the night engine | One day on a Windows PC with a current gaming graphics card, your own, a friend's or a rented one. The rent is within the approved $1,000, and we bring you a proposal with a price first | The interfaces of the Stand wait for that measurement, so nothing of the Stand can be built |
+| Soon after you have judged the night engine | One day on a rented Windows PC with a graphics card like an RTX 4060 or better. On 27 December you told us that you have none and that we can consider renting one online. Shortly before we need it, we bring you the exact steps and the price, which we expect to be under $20. Nothing is rented before you say yes | The interfaces of the Stand wait for that measurement, so nothing of the Stand can be built |
 | Before the Stand is judged | Join Apple's developer program, $99 a year | Players with a Mac can't open the game, so the Stand can't be judged |
 | When we know what a finished change costs | Set a limit for release 1: a date, or an amount of work | Orbit and return can't be judged |
 | While the Stand is built | Approve the next budget | The Seat can't start |
