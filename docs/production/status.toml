@@ -18,6 +18,7 @@ done = [
   "ground/night-engine",  # merged 2026-12-26, with a second change the same day (pull request 31). Its thread stays open for the
   # clip from the Mac mini and for what the tests and Puyang find. The crates it still changes are lent to it below.
   "ground/test-rules",  # merged 2026-12-26, with two more changes the same day (pull requests 30 and 37)
+  "ground/probe-tests",  # merged 2026-12-27 in two pull requests, 27 and 52. ground/planted-errors follows in its thread
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
   "ask/licenses",  # 2026-12-26: GPL 3.0 or later for code, with an exception for Steam's library. CC BY-SA 4.0 for the rest
@@ -36,11 +37,6 @@ failed = []
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
 
 [[running]]
-id = "ground/probe-tests"
-branch = "claude/project-thread-0tirme"
-since = 2026-12-26
-
-[[running]]
 id = "ground/picture-checks"  # ground/night-engine-tests follows in the same thread and on the same branch
 branch = "claude/project-thread-dq0xm5"
 since = 2026-12-26
@@ -53,6 +49,12 @@ waits_until = "every document the Stand needs has a thread. Until then it makes 
 
 [[running]]
 id = "ground/doc-record"
+branch = "claude/project-thread-cfmcvd"
+since = 2026-12-27
+
+[[running]]
+id = "ground/probe"
+branch = "claude/project-thread-02yz61"
 since = 2026-12-27
 
 [[running]]
@@ -122,3 +124,7 @@ tries = "One thread, about six tries: one for the tables themselves, five for sa
 [[cost]]
 id = "ground/doc-bench"
 tries = "One thread, two tries. Two rounds of fresh readers who saw only the documents: 140 points, then 102, which three skeptics tried to refute. Then the technical director's review, with one correction."
+
+[[cost]]
+id = "ground/probe-tests"
+tries = "Planned as size S, it was more like M. One author of tests who saw only the documents, from 26 December 14:55 to 27 December 04:07 UTC, with three waits for the usage limit. Three rounds of review by the technical director with fresh readers, who wrote stand-ins of their own. Each round found broken programs that passed: 11 of the probe and 21 of the panel in the first two, and about 30 in the last. All were repaired or are named in the README as not seen. At the end 143 broken probes and 133 broken panels had been tried. The thread wrote about 0.9 million tokens, a third of them by readers it started."
