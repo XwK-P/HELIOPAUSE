@@ -201,7 +201,7 @@ A gauge is labeled in the unit a person reads, and that unit is written on it: `
 - The `rect` of a piece of lettering holds all of it. It is at least as high as its capitals, and for each character at least two fifths of that wide.
 - Places that touch don't overlap. Up to a hundredth of a pixel is forgiven, so 32-bit numbers will do.
 
-**What the tests of the panel leave out.** They don't see colors, they can't tell whether lettering that is none of the above says something false, such as `On` at the wrong end of a lever or a second unit, and they try one panel size. The reviewer of the panel looks at a picture of it for these.
+**What the tests of the panel leave out.** They don't see colors or what a panel draws under a name of its own, they can't tell whether lettering that is none of the above says something false, such as `On` at the wrong end of a lever or a second unit, and they try one panel size. The reviewer of the panel looks at a picture of it for these.
 
 The rules for the panel are in [docs/tech/06](../../docs/tech/06-content-and-assets.md), section 2 and CON-20 to CON-22, and in [docs/direction/30](../../docs/direction/30-interface.md), IFC-07 to IFC-09 and IFC-13. Nothing else from those documents has to be on this first panel.
 

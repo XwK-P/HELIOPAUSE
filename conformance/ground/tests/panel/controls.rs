@@ -173,11 +173,14 @@ fn a_lever_follows_the_view() {
         let (mut panel, first) = open(set, text);
         wrong += first.marks.iter().filter(|m| m["kind"] == "lever").count();
         let mut seen: Vec<[Option<[f64; 4]>; 2]> = vec![[None, None]; panel.switches.len()];
-        for _ in 0..20 {
+        let mut last = view(&mut dice, &panel);
+        for n in 0..20 {
             let view = view(&mut dice, &panel);
-            let now = panel.view(&view);
+            // A switch may move before any reading does.
+            last = View { readings: if n % 2 == 0 { view.readings } else { last.readings }, on: view.on };
+            let now = panel.view(&last);
             let places = Places::of(&now, &panel);
-            for ((switch, &on), seen) in panel.switches.iter().zip(&view.on).zip(&mut seen) {
+            for ((switch, &on), seen) in panel.switches.iter().zip(&last.on).zip(&mut seen) {
                 // Up is where the numbers of the screen get smaller. A lever that lies flat points neither way.
                 let wanted = if on { Ordering::Less } else { Ordering::Greater };
                 let points = |line: [f64; 4]| line[3].partial_cmp(&line[1]) == Some(wanted); // not a limit: which way it points
