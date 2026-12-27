@@ -200,7 +200,7 @@ A **life flaw** adds one mechanism with shape 1 and scale $X_{ref}/\lambda$ to e
 |---|---|---|---|---|---|
 | Share of its flaws that the one has in common with the other | 100% | 89% | 73% | 50% | 26% |
 
-- $f_{team}$ is that of the day on which the block is frozen. A team that has learned more therefore leaves fewer flaws, in a new design and in an old one that it goes over again: those with $V$ between the new limit and the old one drop out, and none come in. This isn't free either, because experience takes another all-new design with ten good flights. A block that exists keeps the flaws it has.
+- $f_{team}$ is that of the day on which the agency first froze this part with exactly these numbers. The same drawing thus keeps its flaws in every block. A part that is changed, however little, is gone over by the team of that day. A team that has learned since finds those with $V$ between the new limit and the old one, and none come in by it. This isn't free, because experience takes another all-new design with ten good flights. The first such lesson takes out 37% of the flaws, the second 29%, the third 21%.
 - A flaw that was fixed (FLR-M13) is struck from the list for this agency, so no later block has it.
 - The flaws of a block are saved with it, because a later version of the game may draw differently. The struck flaws are saved with the agency.
 
@@ -263,7 +263,7 @@ This formula is for calibration only, and 6,000 simulated programs confirm it. N
 
 ### FLR-M6 Build defects, inspection, burn-in and spares
 
-**F0. Tuned. State: 4 values per defect.** Each vehicle built (or each 200 components of a spacecraft or base) gets a Poisson number of defects that would end a mission, spread over its components. A component's weight is the sum of the shares in FLR-M5 of the rows it can have, and all weights are scaled to add up to 1. Nine engines of one design thus count nine times.
+**F0. Tuned. State: 4 values per defect.** Each vehicle built (or each 200 components of a spacecraft or base) gets a Poisson number of defects that would end a mission, spread over its components. A component's weight is the sum of the shares in FLR-M5 of the rows it can have, and all weights are scaled to add up to 1. Nine engines of one design thus count nine times. A component with none of these rows weighs 1.5%.
 
 | Quality level | Defects per vehicle | Labor time (Tuned) |
 |---|---|---|
@@ -568,7 +568,7 @@ This is the starting set. The cause column names the quantity and its limit, wit
 |---|---|---|---|---|---|
 | F01 | Turbopump bearing worn out | Damage $D$, use [02] | Vibration rises in the last 10% of its hidden life | Less thrust, then cutoff or burst | Throttle down, shut down, fly on with fewer engines |
 | F02 | Turbine blades fail | Turbine inlet above 1.1 times rated [02] | Temperature spike for 20 ms | Burst, fragments | None in time; blast shields |
-| F03 | Pump overspeed, only with a peroxide turbine | Shaft speed over its limit after a flame-out: a dry tank, inlet margin below 0.4, or gas above 2% [02] | Flame gone, then a speed jump | Burst within 0.2 s, also after a cutoff. An engine with any other turbine only flames out and runs down | None in time. Beforehand: level sensors that stop the engine while both tanks hold enough for the shutdown, settled propellant, more tank pressure |
+| F03 | Pump overspeed, only with a peroxide turbine | Shaft speed over its limit after a flame-out: a dry tank, inlet margin lost, or gas above 2% [02] | Flame gone, then a speed jump | Burst within 0.1 to 0.4 s. An engine with any other turbine only flames out and runs down | A cutoff at once, if one pump still has liquid and the turbine valve is quick. Better beforehand: level sensors that stop the engine while both tanks hold enough for the shutdown, settled propellant, more tank pressure |
 | F04 | Chug | Injector pressure margin below 1 [02] | Thrust swings by 10% | Valves and lines wear ten times faster | Throttle up |
 | F05 | High-frequency instability | Hazard from PRP-M10, use | Loud vibration, 0.5 s | Burn-through | Fast cutoff; baffles in the next design |
 | F06 | Chamber wall burns through | Wall temperature over PRP-M6 limit, or coolant pressure over the strength of the throat wall [02] | Wall temperature, bright streak, lost performance | Hot-gas leak, fire | Throttle down, more film cooling |
@@ -638,7 +638,7 @@ This is the starting set. The cause column names the quantity and its limit, wit
 | F70 | Collision with a tracked object | Miss distance 0 | Warning 72 hours ahead | Vehicle and orbit lost | Maneuver, shelter |
 | F71 | Pad wrecked | Overpressure over 69 kPa | Pad cameras and sensors lost | Months without launches | Rebuild, second pad |
 | F72 | Engine or hull damaged at touchdown | `hull_clearance` below 0, `hull_contact_load` or `ground_pressure` over limit [09] | Shock, low chamber pressure at restart | Engine unsafe to restart, leak | Inspect, fly on other engines |
-| F73 | Burner or gas generator flames out | Flow below 5% of rated, a dry tank, or inlet margin below 0.4 [02] | Turbine speed and chamber pressure fall | Engine shuts down | Relight if igniters remain, other engines |
+| F73 | Burner or gas generator flames out | Flow below 5% of rated, a dry tank, or inlet margin lost [02] | Turbine speed and chamber pressure fall | Engine shuts down | Relight if igniters remain, other engines |
 | F74 | Pressurant below regulation | Bottle pressure below 1.1 times the regulator setting [02] | Tank pressure sags | Blowdown, falling thrust, then F73, or F03 with a peroxide turbine | Throttle down, shorten the burn |
 | F75 | Spinning tether breaks | `tether_stress` over allowable; meteoroid cut by FLR-M10 [11] | Tension drops | Payload and both tether ends fly free | Lower tip speed, several strands |
 | F76 | Mass-driver coil overheats | `coil_temperature` over 400 K [11] | Coil temperature | Coil section out of service | Longer pause between shots |

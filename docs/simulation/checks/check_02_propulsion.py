@@ -1134,13 +1134,13 @@ def price_checks():
         for i in range(60): t_ = min(.4*t_+.6*throat(n, p, t_, v, big)[1], .06)
         return t_, *throat(n, p, t_, v, big)
     def largest(n, p, v=15.):
-        """Vacuum thrust in N of the largest engine with two plain walls that stays sound: hot side below the metal's limit, no burnout. 0 if none, inf above 20 MN."""
+        """Vacuum thrust in N of the largest and of the smallest engine with two plain walls that stay sound: hot side below the metal's limit, no burnout. 0 if none, inf above 20 MN."""
         ok = lambda b: (lambda s: s[1] <= WALL[n][2] and s[3]/1e6 <= 15*np.sqrt(v/20))(sound(n, p, v, b)); F_ = lambda b: Fv*p/16*b*b; g_ = np.geomspace(np.sqrt(2e7/F_(1.)), .2, 24); k_ = [ok(b) for b in g_]
-        if not any(k_): return 0.
-        if k_[0]: return np.inf
-        lo_, hi_ = g_[k_.index(True)], g_[k_.index(True)-1]
-        for i in range(12): b_ = np.sqrt(lo_*hi_); lo_, hi_ = (b_, hi_) if ok(b_) else (lo_, b_)
-        return F_(lo_)
+        if not any(k_): return 0., 0.
+        def edge(good, bad):
+            for i in range(12): b_ = np.sqrt(good*bad); good, bad = (b_, bad) if ok(b_) else (good, b_)
+            return F_(good)
+        a_, z_ = k_.index(True), len(k_)-1-k_[::-1].index(True); return np.inf if a_ == 0 else edge(g_[a_], g_[a_-1]), 0. if z_ == len(k_)-1 else edge(g_[z_], g_[z_+1])
     print('  nickel throat wall, mm: hot side K, least mm: '+'; '.join(f"{1e3*t_:.1f}: {a:.0f}, {1e3*b:.2f}" for t_ in (1.5e-3, 2.35e-3, 2.5e-3, 3.5e-3, 5e-3) for a, b, _, _ in [throat('nickel', 16., t_)]))
     print('  the same 2.5 mm at another coolant speed, then the thinnest sound wall: '+'; '.join(f"{v:.0f} m/s {throat('nickel', 16., 2.5e-3, v)[0]:.0f} K, {1e3*w_[0]:.2f} mm {w_[1]:.0f} K" for v in (10., 15., 20.) for w_ in [sound('nickel', 16., v)]))
     for n, v in (('nickel', 15.), ('steel', 15.), ('copper alloy', 15.), ('nickel', 20.), ('copper alloy', 20.)):
@@ -1151,7 +1151,7 @@ def price_checks():
         print(f"  {n}, thinnest sound wall, same throat, coolant at {v:.0f} m/s with burnout at {end:.1f} MW/m2: "+'; '.join(o))
     for n, v in (('nickel', 15.), ('nickel', 20.), ('copper alloy', 15.), ('copper alloy', 20.)):     # tubes or milled channels: 1 mm whatever the pressure
         o = [(p, *throat(n, p, 1e-3, v)) for p in range(14, 60)]; end = 15*np.sqrt(v/20); p, Th, _, q_, _ = next(x for x in o if x[1] > WALL[n][2] or x[3]/1e6 > end); print(f"  {n}, 1 mm in tubes, coolant at {v:.0f} m/s: {'burnout' if q_/1e6 > end else 'too hot'} at {p} bar, {Th:.0f} K")
-    for n in WALL: print(f"  largest sound engine with two plain walls of {n}, coolant at 15 m/s, kN: "+', '.join(f"{p:.0f} bar {largest(n, p)/1e3:.0f}" for p in (10., 14., 18., 22., 26., 30.)))
+    for n in WALL: print(f"  largest and smallest sound engine with two plain walls of {n}, coolant at 15 m/s, kN: "+', '.join(f"{p:.0f} bar {a_/1e3:.0f} {b_/1e3:.0f}" for p in (10., 14., 18., 22., 26.) for a_, b_ in [largest(n, p)]))
     # walls and mass of a drawn engine: PRP-M4
     def walls(Dt, eps, cr, Ls, b, ti, ri, pd):
         """Both walls along the contour, kg. Outer wall of 304L against pd bar up to an area ratio of 4 behind the throat, 1 mm beyond."""
@@ -1198,12 +1198,20 @@ def price_checks():
             if E >= 1.44: return (i+1)*dt, np.sqrt(top)
         return np.inf, np.sqrt(top)
     check('PRP-V35', 'peroxide turbine after flame-out, time to 1.2 times rated speed, against the closed form', race(True)[0], .35/.02*np.log(1./(1.02-.024)), .02, 'A', 's'); print(f"  any other turbine: highest speed {race(False)[1]:.2f} of rated in 3 s")
-    def shut(close, tau=.35, dt=1e-3):
-        """Highest speed over rated of a peroxide turbine whose valve starts to close at the very moment of the flame-out and takes close seconds."""
-        E = top = 1.; f_ = lambda t, E: 2/tau*(1.02*max(0., 1-t/close)*np.sqrt(E)-.02*E)
-        for i in range(6000): k = f_(i*dt, E); E = max(0., E+dt*f_((i+.5)*dt, E+.5*dt*k)); top = max(top, E)
-        return np.sqrt(top)
-    print('  peroxide turbine whose valve closes from the moment of the flame-out, highest speed over rated: '+', '.join(f"in {c_:g} s {shut(c_):.2f}" for c_ in (.05, .1, .25, 1.2)))
+    # flame-out: PRP-M7. The pump that still has liquid goes on loading the shaft with its share of the power
+    share = vo*(do*16e5-2.57e5)/.72; share = share/(share+vf*(df*16e5-2.57e5)/.70)
+    def shaft_out(load, close=None, late=0., tau=.35, dt=1e-3):
+        """Peroxide turbine after a flame-out. load: share of the rated pump power taken by the pump that still has liquid. The turbine valve starts to close late seconds after it and takes close seconds, the main
+        valve follows as in PRP-M7. Returns the time to 1.2 times rated speed and the highest speed over rated."""
+        def f_(t, E):
+            b = t-late; s = np.sqrt(max(E, 1e-9)); ut, um = 1., 1.
+            if close and b > 0: ut = max(0., 1-b/close); um = min(1., max(0., 1-(b-.3)/(.4 if close < 1 else 2.9)))
+            q = um*min(s, 1.); z = q/s; return 2/tau*(1.02*ut*s-load*q*(1.25*E-.25*q*q)/min(1., max(.3, 2*z-z*z))-.02*E)
+        E = top = 1.; past = np.inf
+        for i in range(5000): k = f_(i*dt, E); E = max(0., E+dt*f_((i+.5)*dt, max(0., E+.5*dt*k))); top = max(top, E); past = min(past, (i+1)*dt) if E >= 1.44 else past
+        return past, np.sqrt(top)
+    print(f"  first engine after a flame-out: the oxygen pump takes {share:.2f} of the pump power, the alcohol pump {1-share:.2f}")
+    for nm, a_ in (('oxygen gone', 1-share), ('alcohol gone', share), ('both gone', 0.)): print(f"  {nm}: 1.2 times rated speed after {shaft_out(a_)[0]:.2f} s; highest speed if the turbine valve closes from the flame-out in 0.25 s {shaft_out(a_, .25)[1]:.2f}, 0.1 s later {shaft_out(a_, .25, .1)[1]:.2f}; in 1.2 s {shaft_out(a_, 1.2)[1]:.2f}, 0.1 s later {shaft_out(a_, 1.2, .1)[1]:.2f}")
     print('  combustion efficiency against drawn over default characteristic length: '+', '.join(f"{x:g}: {.01*(1-np.exp(3*(1-x))):+.4f}" for x in (.5, .65, .8, 1.25, 1.5, 2.)))
     c1 = rocket(*al, 1.3, 16., 4.)['c']; RT = R/c1['M'][0]*.95*c1['T'][0]; V = np.pi/4*Dt**2; gather = .05*md*.12
     print(f"  hard start: unlit propellant gathers to at most {gather:.2f} kg at 5% flow; passes 1.35, 1.5 and 1.8 times rated pressure after "+', '.join(f"{-.12*np.log(1-f*16e5*V/RT/gather):.3f}" for f in (1.35, 1.5, 1.8))+' s')

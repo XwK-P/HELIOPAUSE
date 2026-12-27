@@ -203,12 +203,12 @@ $$m_{eng}\left[1+0.35\left(\frac{W}{W_0}-1\right)+0.20\left(T-1\right)\right],\q
 
 where $W$ is the weight of the walls, $\tau$ the load on the pumps, and $n_b$ is 1 with boost pumps (PRP-M8) and 0 without. A zero marks the default engine of the same build, thrust, chamber pressure, area ratio, propellants and metal. An engine with every default therefore weighs exactly what the fit says. Only a sturdy one comes out 1 to 2% heavier, because its defaults are the Redstone's measured values. No drawing weighs less than 0.45 of the fit.
 
-- **Walls.** $W$ is the sum of both walls over the contour. The inner wall is as thick as drawn. The outer wall is of 304L steel, $1.4\,p_dr/F_{tu}$ thick with $F_{tu}$ = 515 MPa, $p_d$ the fuel pump's discharge pressure and $r$ the radius, and at least 1 mm. This holds from the injector to an area ratio of 4 behind the throat. Beyond, where real engines have tubes or thin sheet, the outer wall is 1 mm. $W_0$ has the default contraction ratio, $L^{\ast}$, bell length, wall and discharge pressure. $t_{min}$ in it takes the drawing's coolant speed, and a hot side no hotter than the metal's limit. In a pressure-fed engine $p_d$ is $\Pi p_c$. A nozzle extension without a jacket has only its own wall in both sums. Nickel and copper alloy weigh 8,900 kg/m³, 304L 7,900. By default the walls weigh 13 to 20% of the fit for a conventional engine from 100 kN to 8 MN, and about twice that for a light one. A sturdy engine of 1 MN and 50 bar would reach 42%. Their share counts 0.35, because injector, manifolds and flanges grow with them (Tuned, unconfirmed).
+- **Walls.** $W$ is the sum of both walls over the contour. The inner wall is as thick as drawn. The outer wall is of 304L steel, $1.4\,p_dr/F_{tu}$ thick with $F_{tu}$ = 515 MPa, $p_d$ the fuel pump's discharge pressure and $r$ the radius, and at least 1 mm. This holds from the injector to an area ratio of 4 behind the throat. Beyond, where real engines have tubes or thin sheet, the outer wall is 1 mm. $W_0$ has the default contraction ratio, $L^{\ast}$, bell length, wall and discharge pressure. $t_{min}$ in it takes the drawing's coolant speed, and counts neither side of the wall as hotter than the metal's limit. In a pressure-fed engine $p_d$ is $\Pi p_c$. A nozzle extension without a jacket has only its own wall in both sums. Nickel and copper alloy weigh 8,900 kg/m³, 304L 7,900. By default the walls weigh 13 to 20% of the fit for a conventional engine from 100 kN to 8 MN, and about twice that for a light one. A sturdy engine of 1 MN and 50 bar would reach 42%. Their share counts 0.35, because injector, manifolds and flanges grow with them (Tuned, unconfirmed).
 - **Pumps.** $\tau$ is the sum over all pumps of power over shaft speed. $\tau_0$ is that of a reference pump, with the default discharge pressures, the efficiency and the lowest inlet pressure of the build, the last never more than half of $p_c$. It turns as fast as PRP-M8 allows there. Its rated inlets, too, stand 1 bar above the lowest, and it has its pumps on the same shafts as the drawing. In a staged cycle its $\pi$ is that of the drawing. The 0.20 is the share of the turbopumps in the mass of six engines, 0.17 to 0.24 [42]. A pressure-fed engine has no such term.
 
 The exponent comes from 13 turbopumps, from the Agena's 27 kg to the F-1's 1,430 kg. They weigh $1.7\,\tau^{0.6}$ kg with $\tau$ in N m, with an error of 17% rms [42]. The Atlas booster's is left out. The table gives it 397 kg, 1.8 times the rule's 221, for an assembly that may serve both of its engines. With it the error is 23% rms. Two high-pressure pumps of the RS-25 weigh 22% and 41% less than this, but the engine's mass uses only the exponent. With the real pumps of the F-1, H-1, J-2, LR87-AJ-7 and A-7 in place of the reference, their mass moves by −3% to +5%.
 
-Slow pumps, fast coolant, a high injector drop, a long bell and a long chamber are all paid for here. The check draws 600 engines at random: 5 kN to 8 MN, 10 to 300 bar, area ratio 3 to 80, contraction ratio 1.3 to 6, bell 0.6 to 1, chamber length 0.5 to 1.5 times the default, injector drop 0.1 to 0.4, jacket 0.03 to 0.6, lowest inlet 1.3 to 20 bar. The lightest weighs 0.78 of its fit. The heaviest sturdy engine or engine with tubes weighs 1.62 times its fit. A small conventional engine with two thick plain walls can weigh 2.2 times as much.
+Slow pumps, fast coolant, a high injector drop, a long bell and a long chamber are all paid for here. The check draws 600 engines at random: 5 kN to 8 MN, 10 to 300 bar, area ratio 3 to 80, contraction ratio 1.3 to 6, bell 0.6 to 1, chamber length 0.5 to 1.5 times the default, injector drop 0.1 to 0.4, jacket 0.03 to 0.6, lowest inlet 1.3 to 20 bar, and a hot wall of 1 to 1.5 times $t_{min}$, or 1 mm in tubes. The lightest weighs 0.78 of its fit. The heaviest sturdy engine or engine with tubes weighs 1.62 times its fit. A small conventional engine with two thick plain walls can weigh 2.2 times as much.
 
 An engine for many starts weighs 1.25 times as much (Tuned, PRP-M11). A light one pays for it in work alone, because the engines behind the 0.53 include some that fly many times. Injector parts add the shares in PRP-M10.
 
@@ -384,7 +384,7 @@ Since a hot wall is also a weak one, each metal has a highest chamber pressure. 
 | Steel 304L | 370 kN | 160 kN | 80 kN | 40 kN | none |
 | Copper with chromium | over 20 MN | over 20 MN | 11 MN | 5.4 MN | 3.0 MN |
 
-For a larger one no thickness is sound. It needs more film, or a build that allows tubes.
+For a larger one no thickness is sound. It needs more film, or a build that allows tubes. There is a smallest one too, because heat flux rises as the throat shrinks. With copper it is about 200 kN at 22 bar and 560 kN at 26 bar, and with nickel 40 and 60 kN.
 
 A wall drawn thinner than $t_{min}$ is allowed. It fails when the coolant's pressure over the gas exceeds what the wall holds without the factor 1.4, times the unit's own strength factor of STR-M6 (F06 in document 10).
 
@@ -407,11 +407,20 @@ $B$ makes a starved gas generator or burner go out. Without a starter, an engine
 **Flame-out.** When a tank is dry, or when $m$ falls below 0.05 in mainstage because a pump has lost its suction, the flame is out. From then until the engine is Off, also in Shutdown, these rules replace the quadratic:
 
 - $m$ is 0, and there is no chamber pressure and no thrust.
-- A side whose tank is dry or whose pump has lost its suction passes nothing. The other side loses its liquid unburned, at its rated flow times $u_m\min(s,1)$.
-- The shaft is still stepped. In most cycles the turbine has lost its gas too, and the shaft runs down, to 0.84 of its speed after 3 s. A peroxide turbine makes its gas without the engine's propellants. Its term in the shaft equation is $1.02u_t\sqrt E$ for as long as peroxide flows and its valve is open. At full power it passes 1.2 times rated speed in less than 0.1 s.
+- Settle once, at the flame-out, which pumps are lost, and keep that until Off: every pump whose tank is dry, that is below its own $Y_{req}$, or that draws more than 2% gas. A lost pump passes nothing and takes no work.
+- A pump that still has liquid throws it out unburned, at its rated flow times $q=u_m\min(s,1)$. It goes on loading the shaft. Its term in the shaft equation is $-a\,q(1.25E-0.25q^2)/e$, with $z=q/s$ in $e$ and $a$ its share of the rated pump power. In the first engine $a$ is 0.43 for the oxygen and 0.57 for the alcohol.
+- In most cycles the turbine has lost its gas too, and the shaft runs down. A peroxide turbine makes its gas without the engine's propellants. Its term is $1.02u_t\sqrt E$ for as long as peroxide flows and its valve is open, and the shaft races.
 - Where breaking is switched off, as on the Bench ([PRE-M4](15-prediction-and-explanation.md)), the shaft's speed stops rising at the speed at which it would burst (PRP-M4).
 
-**No cutoff saves a free peroxide turbine.** If its valve starts to close at the very moment of the flame-out, the shaft still reaches 1.35 times rated speed when that takes 0.25 s, and 2.6 times when it takes 1.2 s. Only a valve that shuts in 0.1 s would hold it to 1.14, and no engine here has one. What helps comes earlier: a rule that stops the engine while both tanks still hold enough liquid for the shutdown, and enough tank pressure.
+**A free peroxide turbine leaves little time.** For the first engine at full power, whose shaft bursts at 1.20:
+
+| Lost | 1.2 times rated speed is passed after | Highest speed if the turbine valve starts to close at the flame-out and takes 0.25 s | Same, 1.2 s |
+|---|---|---|---|
+| Oxygen | 0.22 s | 1.05 | 1.17 |
+| Alcohol | 0.14 s | 1.10 | 1.30 |
+| Both | 0.07 s | 1.35 | 2.6 |
+
+A tenth of a second of delay adds 0.04 to 0.3. So a cutoff at once can save the shaft while one pump still has liquid, and hardly ever with the slow valve of a 1950s engine. The sure way is a rule that stops the engine while both tanks still hold enough liquid for the shutdown, and enough tank pressure.
 
 Step with the explicit midpoint method at 10 ms. $E$ may not fall below 0. Rated conditions ($u_m=u_t=1$, $p_{in}=p_{in,r}=0.03$) are an exact steady state. Chamber filling is instant.
 
@@ -459,7 +468,7 @@ stateDiagram-v2
 
 **Ignition.** Storable propellants light on contact. Spark torches can relight without limit, cartridges of triethylaluminum–triethylborane or pyrotechnics once each. The Redstone lit in two steps: oxygen under gravity and alcohol under tank pressure burned at the igniter, and when that flame burned through a link, the main alcohol and peroxide valves opened [9]. Give such an ignition stage 5% of rated flow for 1 s (Tuned). Unburned propellant $m_u$ gathered before ignition burns at once, with a pressure spike $\Delta p=m_uR_gT_c/V_c$, with the gas of PRP-M2. It falls out of the nozzle with a time constant of 0.12 s (Tuned), so at 5% of rated flow the first engine gathers at most 0.27 kg. An igniter that comes 0.06 s after the propellant makes a spike of 1.5 times rated pressure, enough to burst a conventional chamber. A sturdy one holds until about 0.075 s.
 
-**A limit stops the engine only if the running procedure watches it.** In the diagram "limit" means that. An engine without such a rule runs on until something breaks or a tank is dry. A dry tank puts out the flame, but the valves stay open until a command or a rule closes them, and a peroxide turbine bursts first.
+**A limit stops the engine only if the running procedure watches it.** In the diagram "limit" means that. An engine without such a rule runs on until something breaks or a tank is dry. A dry tank puts out the flame, but the valves stay open until a command or a rule closes them, and a peroxide turbine is likely to burst first.
 
 **Failed starts** follow from exposure, in document 10's form for a hazard: each start adds to a running sum, and the fault comes when the sum reaches a hidden limit fixed at build. All values are Tuned.
 
@@ -497,7 +506,7 @@ $$\omega=\min\left[\left(\frac{p_{in}-p_v}{1.3\,\rho}\right)^{3/4}\frac{S/2733}{
 
 Pumps on one shaft take the lowest of their speeds. On separate shafts, or with a gear between them, each takes its own. By these limits the J-2's pumps may turn at 11,300 and 29,400 rpm. The real hydrogen pump turned at 27,130 [42]. For a small hydrogen engine or one of high pressure the limits are too generous. They allow 70,000 to 90,000 rpm where the RL10 has 30,250, and twice the speed of the RS-25, because real pumps there have several wheels, each held back by the speed of its rim. The model leaves this out. The mass hardly notices, since the reference pump turns just as fast. An inducer costs work and no mass, since its few percent are inside the error of PRP-M4's rule. At 10,000 rpm the first engine needs 1.57 bar of oxygen and 1.54 bar of alcohol. With 1.5, 2, 2.5 and 3 bar at both inlets it may turn at 9,000, 12,200, 14,500 and 15,300 rpm. Low pressure makes a light tank and a heavy, slow turbopump (PRP-M4).
 
-$a$ is acceleration along the tank, $h$ the liquid depth above the pump, and $\Delta p_{line}=5\dot m^2/(2\rho A_{line}^2)$ for a line of cross-section $A_{line}$ (Tuned). Below the requirement, pump head is multiplied by $1-1.7(1-Y/Y_{req})$, reaching zero near 40% of the requirement, and wear rises tenfold (Tuned). Swallowed gas above 2% by volume also stops the pump.
+$a$ is acceleration along the tank, $h$ the liquid depth above the pump, and $\Delta p_{line}=5\dot m^2/(2\rho A_{line}^2)$ for a line of cross-section $A_{line}$ (Tuned). Below the requirement, pump head is multiplied by $1-1.7(1-Y/Y_{req})$, reaching zero near 40% of the requirement, and wear rises tenfold (Tuned). $Y_{req}$ takes the present speed and flow. More flow means a higher requirement and less head, so exactly one flow fits. Find it with 30 halvings between 0 and the flow at full head. If both pumps are short, the lower of the two head factors counts. A slower pump needs less, so the first engine loses its pressure gently: at 80, 60, 40 and 20% of the rated need it settles at 88, 73, 55 and 33% of rated pressure. The flame goes out only when almost nothing is left. Swallowed gas above 2% by volume also stops the pump.
 
 **Boost pumps** cut the main pump's requirement by 75%, so in the first limit above $S$ counts 2.83 times. They weigh 45% of the reference pump (Tuned), which is the 0.45 in PRP-M4. They pay where the lowest inlet pressure is low. For an engine of 1 MN at 100 bar they save 11% of its mass at 1.3 bar, 7% at 1.5 and 3% at 2, break even near 3 bar and cost 4% at 4. Pumps as small as the first engine's reach the second limit sooner. There they save 13 kg at 1.3 bar, cost 2 kg at 1.5 and 12 kg at 2.
 
@@ -511,7 +520,7 @@ $a$ is acceleration along the tank, $h$ the liquid depth above the pump, and $\D
 
 $$h_{pt}=0.69\left(\frac{Q^2}{a}\right)^{1/5}$$
 
-(Lubin and Springer [51], as quoted in [62], for a flat bottom, a wide tank and a small outlet), halved by a sump or anti-vortex vanes (Tuned). Below that depth the gas share is $1-h/h_{pt}$, so a pump stops almost at once. The flame goes out with it. What the shaft does then is in PRP-M7: with a peroxide turbine it races (F03), with any other it runs down. PRP-M7 has one load for the whole shaft. In truth the other pump, which still has liquid, would hold it back for longer. The liquid below $h_{pt}$ and in the feed line is the unusable residual. One F-1 oxygen inlet at 3.5 $g_0$ gives 0.41 m.
+(Lubin and Springer [51], as quoted in [62], for a flat bottom, a wide tank and a small outlet), halved by a sump or anti-vortex vanes (Tuned). Below that depth the gas share is $1-h/h_{pt}$, so a pump stops almost at once. The flame goes out with it. What the shaft does then is in PRP-M7: with a peroxide turbine it races (F03), held back only by the pump that still has liquid, and with any other it runs down. The liquid below $h_{pt}$ and in the feed line is the unusable residual. One F-1 oxygen inlet at 3.5 $g_0$ gives 0.41 m.
 
 ### PRP-M9 Throttling and chug
 
@@ -1212,7 +1221,7 @@ A 33-engine booster with two tanks takes about 15,000 operations per 10 ms step,
 
 | Quantity | Limit | What follows |
 |---|---|---|
-| Inlet suction margin $Y/Y_{req}$ | below 1; below 0.4 | cavitation wear and head loss; flame-out, and with a peroxide turbine overspeed |
+| Inlet suction margin $Y/Y_{req}$ | below 1; so low that flow falls below 5% of rated | cavitation wear and head loss; flame-out, and with a peroxide turbine overspeed |
 | Gas at the pump inlet | above 2% by volume | flame-out, and with a peroxide turbine overspeed |
 | Turbine inlet temperature $T_t$ | 1.1 times rated | blade failure |
 | Shaft speed | 1.15 times rated, 1.10 for light engines, 1.20 for sturdy ones | burst |

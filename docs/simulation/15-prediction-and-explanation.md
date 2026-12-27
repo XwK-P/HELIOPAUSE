@@ -77,11 +77,11 @@ Different propellant pairs, engine cycles, materials and shield types are separa
 
 $$\mathbf m_{new}=C\,\mathbf m,\qquad P_{new}=CPC^T+D,\qquad D_{jj}=\tau_j^2\,(1-\mathbf k_j\cdot\mathbf c_j)$$
 
-The covariance between the new block and its relatives is $CP$. It stays in the belief, so a test of the new block also teaches about its relatives, and a later test of a relative teaches about the new block. A belief that forgot it would lose what a chain of blocks has taught. If each block has 10% more chamber pressure than the last and each is tested once, the sixth would start with 13 times the right spread.
+$P$ here is the whole belief of PRE-M3, with the unit offsets and the setup biases, and $C$ has zeros in their columns. The covariance of the new block with everything else in the belief is $CP$. It stays there, so a test of the new block also teaches about its relatives, and the reverse. Its link to the setup biases counts as much: two blocks tested on one stand share that stand's error. A belief that forgot it would lose what a chain of blocks has taught. If each block has 10% more chamber pressure than the last and each is tested once, the sixth would start with 13 times the right spread. A belief that forgot only the biases can even reach a negative variance.
 
 This is the rule by which PRE-M3 carries a lesson to other conditions. With one relative, $\mathbf c_j$ is the single number $\rho_j=e^{-\delta_j^2/2}$. Of relatives closer than 0.05 lengths to each other in the variables of an offset, only the one with the smallest variance in $P$ counts for it, or the oldest of equals. A block that was never tested is no relative. So ten steps of 5% without a test leave the same band as one step of 65%, as they should, because the truth moved just as far. A ninth tested block replaces the one that is farthest from it.
 
-The four parameters with $\gamma>0$ are held in two pieces (PRE-M3). $f_1$ follows the rule as it stands, with $(1-\gamma^2)\tau_j^2$ for $\tau_j^2$. For $\gamma f_2$ each pair of a relative and one of its anchor conditions counts as one relative, with the squared distances in design and in conditions added up and $\gamma^2\tau_j^2$ for $\tau_j^2$. The new block starts with the anchors of its nearest relative.
+The four parameters with $\gamma>0$ are held in two pieces (PRE-M3). $f_1$ follows the rule as it stands, with $(1-\gamma^2)\tau_j^2$ for $\tau_j^2$. For $\gamma f_2$ each pair of a relative and one of its anchor conditions counts as one relative, with the squared distances in design and in conditions added up and $\gamma^2\tau_j^2$ for $\tau_j^2$. The new block starts with the anchors of the relative that is nearest in the variables of that parameter. Its anchors share what nobody knows yet, so $D$ isn't diagonal there: between anchors $a$ and $a'$ of the new block it holds $\gamma^2\tau_j^2(e^{-\delta_{aa'}^2/2}-\mathbf k_a\cdot\mathbf c_{a'})$.
 
 At half a length, a well-tested relative cuts the starting spread to 55% of a fresh design's, and at one length to 82%.
 
@@ -570,7 +570,7 @@ Every checked case runs in the design script. PRE-V6 and V17 are printed results
 | PRE-V1 | Uncertainty after 1, 2, 4, 10 and 100 repeats | equal to 10⁻¹² | Closed form (10⁻⁶) | Checked, pass |
 | PRE-V2 | Correlation of type offsets at 0, 0.5, 1, 2 lengths | 1.007, 0.885, 0.604, 0.133 | 1, 0.882, 0.607, 0.135 (0.03) | Checked, pass |
 | PRE-V2 | Coverage of a new block's starting range, 0.5 and 1 length from its relative | 90.0%, 90.0% | 90% (1 point) | Checked, pass |
-| PRE-V2 | Six blocks in a chain, each tested once and started from all before it: mean and spread of a seventh, against one solution with all six tests | equal to 10⁻¹² | Direct solution (10⁻⁹) | Checked, pass |
+| PRE-V2 | Six blocks in a chain, each tested once on the same stand and started from all before it: mean and spread of a seventh, against one solution with all six tests | equal to 10⁻¹² | Direct solution (10⁻⁹) | Checked, pass |
 | PRE-V3 | Belief after a proof test: unit mean and spread; type mean shift and spread | 1.5288, 0.07935; 0.0093, 0.0533 | Numerical integration (0.01%; 0.2%) | Checked, pass |
 | PRE-V4 | Flight model: burnout speed; apogee with 60 steps | −5 × 10⁻⁵%; −0.0014% | Rocket equation (0.01%); 1,200 steps (0.1%) | Checked, pass |
 | PRE-V5 | Error in band width, 26 chosen and 128 Sobol runs | 0.3%, 1.6% | 65,536 runs (3%, 5%) | Checked, pass |
