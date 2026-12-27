@@ -425,7 +425,7 @@ The game design lists [fifteen risks](../design/game-design-document.md#131-the-
 
 | Guess | Based on | Replaced by |
 |---|---|---|
-| Package sizes, 220 allowances in all | Our judgment, one package at a time | `ground/way-of-working` measures real ones |
+| Package sizes, 226 allowances in all | Our judgment, one package at a time | `ground/way-of-working` measures real ones |
 | Every size times 1.5 to 2.5 for review and repair | The long corrections of the first documents | The same |
 | 1 to 3 allowances a day | One day of use, and one model that reached a longer limit after it. We don't know how large that limit is | The coordinator's record of each week |
 | What a failure costs: 15% of the stage's work, 7 days for new players, and the judging again | Nothing | The first failure |

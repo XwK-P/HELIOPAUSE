@@ -143,3 +143,7 @@ tries = "Planned as size S, it was more like M. One author of tests who saw only
 [[cost]]
 id = "ground/doc-record"
 tries = "One try, about 70 minutes, for the half that the Stand needs. One round of two fresh readers who saw only the documents: 50 points, all worked in. Then the technical director read all of it and asked for three changes. The simulation, Bench and Procedures threads read what touches them, and the automatic review on GitHub found two real mistakes."
+
+[[cost]]
+id = "ground/picture-checks"
+tries = "X-04 and the checks were each merged at the third version. The measurements of X-04 held from the start, and both rounds of corrections were to the write-up. The first version of the checks had the steam at half speed, a least visible hole that was only the least of 32, and pictures older than main. Reviews: one fresh agent for three rounds, about 660,000 tokens and 48 minutes, then three fresh agents at once and a fourth on the repaired version, about 830,000 tokens and 110 minutes. The thread's own writing isn't counted. In its words, reviews cost about as much as they saved in repairs later, and three narrow reviewers found more than one broad one."
