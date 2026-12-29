@@ -290,7 +290,7 @@ Campaigns are not a sharing format. Players may still copy them, so each is open
 | Question | Who decides |
 |---|---|
 | May hidden flaws be readable in the file? We assume yes: hiding them would only slow a determined player | Game design |
-| How large is a real vehicle? The estimate of `wear` has no room for full lists of what contributed to each counter: up to 72 values a component after many flights (simulation document 10, FLR-M2). They change only when a flight closes, so each is stored once | First complete vehicle (SAV-20) |
+| How large is a real vehicle? The estimate of `wear` has no room for what contributed to each counter. That is 10 bytes for each contributor, at most eight for a counter and mostly one or two (simulation document 10, FLR-M2). They change only when a flight closes, so each is stored once | First complete vehicle (SAV-20) |
 
 ## Sources
 
