@@ -2,7 +2,7 @@
 
 These documents say how HELIOPAUSE looks, how it sounds, and how the player reads and controls it. The game design document sets the limits ([GDD](../design/game-design-document.md) sections 8 and 9). The technical design says what the machine can afford ([tech](../tech/README.md)). The simulation documents own every physical number. Direction owns what is left: what the player's eye and ear are given, in what order, and how we tell whether it is good.
 
-Status: first issue of every document, 2026-12-26. On the same day the three directions took in what the campaign design hands them: the list of bodies, the lights on Earth's night side, the launch sites, and what the planner and the Commit Gate must show ([campaign design](../design/campaign/README.md), section 6.5). The night engine firing was settled first, because that scene is being built first. Read the principles before any of the three directions.
+Status: first issue of every document, 2026-12-26. On the same day the three directions took in what the campaign design hands them: the list of bodies, the lights on Earth's night side, the launch sites, and what the planner and the Commit Gate must show ([campaign design](../design/campaign/README.md), section 6.5). On 2026-12-29 they followed the simulation's ruling on a vehicle that touches a world that is not yet landable (simulation document 09, SRF-M15). The night engine firing was settled first, because that scene is being built first. Read the principles before any of the three directions.
 
 | Document | The question it answers | State |
 |---|---|---|
