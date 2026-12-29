@@ -25,7 +25,7 @@ It stands on the suborbital flight. Whoever has flown that knows the seat, the g
 | | Stretch | Who flies | Starts from | It is done when |
 |---|---|---|---|---|
 | A | **The arc that comes back** | "Fly with me" | Scenario 2, or the campaign | The player has seen the whole path from outside, and come down |
-| B | **Show me** | The Copilot. The player makes the Call, answers the gates, and goes outside to look | Scenario 3, in the seat of the capsule launcher, two minutes before it leaves | The low point is above the air and nothing burns |
+| B | **Show me** | The Copilot. The player makes the Call, answers the gates, and goes outside to look | Scenario 3, in the seat of the capsule launcher, with the count near its end | The low point is above the air and nothing burns |
 | C | **Fly with me** | Pitch is the player's, from the gate after the air is gone | The same ascent in the Simulator, from any of its gates. Or a whole ascent | The same |
 | D | **I fly** | All six axes are the player's, against the hollow marks | The same, whole | The same |
 | E | **Home** | One axis at least is the player's from the end of the burn to the parachute | The orbit that B, C or D reached, or Scenario 4 | The capsule is down |
@@ -295,6 +295,7 @@ The nine of CAM 2.11. In each the ordinary rows show, as far as they are new to 
 | 8 | The step | Out there an instrument finds something before any eye could | None. It is for looking | – |
 | 9 | Last watts | What it is like to give up one instrument for another year, and what a campaign adds up to | None | – |
 
+- **Scenario 2 begins with the panel dead and the tanks full** (CAM 2.11), so its count waits for nothing but the two minutes in which the gyros level. The same steps show as in 5.2.
 - **1 to 6 can be somebody's very first contact** with the game, so they have to work without anything before them. TCH-19 begins each with a new player.
 - **7 to 9 are for whoever knows the game or watches.** They show no step, and Ask answers for everything.
 - **The sentence under each title** says what one does there and how long it takes: "Fly to orbit with the Copilot. About twenty minutes."
@@ -321,6 +322,8 @@ The figures are those of the GDD (3.3, 8.4, 8.8, 12) and of the [production plan
 | Docked from 200 m, and why a straight push misses | within 45 min | Pass | Docking prototype | Release 2 |
 | Era I finished | 25 to 40 h, by five of eight, one of them without the code view | Pass | Release 1 | – |
 | Landed on another world and back | set by the plan of release 2 | – | Release 2 | – |
+| A sitting of thirty minutes finishes one thing | 30 min | Requirement of the GDD | Release 1, by Puyang's feel list | – |
+| All five eras | about 150 h | Target | None before the last release | – |
 
 **What we add.** These are watched and reported beside the others. None is a pass condition, and none is a figure that a step could be made for.
 

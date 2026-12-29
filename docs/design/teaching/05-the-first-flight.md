@@ -209,7 +209,7 @@ id = "ahead"
 when = ["at-flight", "run-waits", "gate-shut"]
 until = ["gate-go"]
 at = "frame.run-ahead"
-words = "The tanks fill until {opens}. Ask any switch what it is, or use Run Ahead."
+words = "The gate opens on {opens}. Ask any switch what it is, or use Run Ahead."
 
 [[step]]
 id = "launch-arm"
