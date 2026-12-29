@@ -134,7 +134,7 @@ With the supplied article and plan. The run's own time counts from its first sta
 | | 34 s | Feed valves shut, gas off, vents open, water off. The run ends | 79 to 85 |
 | | 44 s | The test has ended (REC 1.2), and its panel appears | |
 
-- **When the run begins.** The starting Commit creates the run and books the jobs (BEN 5.7). Its first statement runs when the last of them, `count`, is done. So filling is the end of the count. On the first day those jobs lie behind the player, and the run begins when the campaign opens. The first gate therefore opens in minute 3, which fits the guided minutes of CAM 2.5.
+- **When the run begins.** The starting Commit creates the run and books the jobs (BEN 5.7). The run starts with its first statement when the last of them, `count`, is done (3.2). So filling is the end of the count. On the first day those jobs lie behind the player, and the run begins when the campaign opens. The first gate therefore opens in minute 3, which fits the guided minutes of CAM 2.5.
 - **Nobody has to watch the tanks fill.** The clock may run faster meanwhile, and it stops at the gate (3.6).
 - **Why the oxygen valve opens so early.** Cold oxygen that bleeds through the pump cools its metal, which takes about 66 s at the bleed of the first engine. A warm pump fails ten times as often at the start (PRP-M7). The 120 s of line 45 leave room for a larger pump and matter only when little is loaded, because filling takes longer.
 - **The gate doesn't ask for the temperature of the pump.** An engine may have no sensor for it, and the text has to work with every engine a player can design. `pump_temp` stands on the Console of an engine that has one.
@@ -163,9 +163,9 @@ The supplied text pays for its safety in propellant, as GDD 8.3 asks: its loads 
 
 | What happens | What the text does | What the player can do |
 |---|---|---|
-| The engine doesn't light | The engine shuts itself down after 1 s (PRP-M7). The text knows nothing of it and waits out `duration` | Stop the test, or wait |
+| The engine doesn't light | The engine shuts itself down after 1 s (PRP-M7). The text knows nothing of it and waits out `duration`. The chamber pressure warns (4.6) | Stop the test, or wait |
 | The player stops the engine by its own control | The same: the step goes on to its end, and the steps panel says "The engine was stopped by hand. This step ends in 14 s." | The same |
-| A tank runs dry before the stop | Nothing. The one rule watches the chamber pressure, which falls | A rule of their own (2.6) |
+| A tank runs dry before the stop | Nothing. The one rule watches for too much pressure, and it falls | A rule of their own (2.6) |
 | The chamber pressure passes 1.2 times rated | Line 9 trips at the next grid time, and the ending runs from line 11 on | |
 | Both sensors of the chamber pressure are gone, burst with the chamber or off by themselves | After 2 s without a valid reading the rule gives up, and the ending runs (technical design 05, section 6) | |
 | The player answers no go | The tanks drain, which takes as long as filling, and the run ends with "No go" | |
@@ -176,7 +176,7 @@ The supplied text pays for its safety in propellant, as GDD 8.3 asks: its loads 
 
 ## 2.6 What a change looks like
 
-Three examples. Each is one or two lines, and each passes the checker with the supplied article.
+Three examples. Each is a few lines, and each passes the checker with the supplied article.
 
 **Stop while there is still enough for the shutdown.** This is the rule that saves the pumps (BEN 5.6). Line 75, `wait duration`, becomes:
 

@@ -51,7 +51,7 @@ The sentences of the statements that a firing uses:
 |---|---|
 | `A < B`, `<=`, `>`, `>=` | A is under B, at most B, over B, at least B |
 | `C is open`, `is not` | C is open, is not open |
-| `abs(C - E) < T` | C is within T of E |
+| `abs(C - E) < T`, `<=` | C is within T of E, at most T from E |
 | `A and B`, `A or B`, `not A` | A and B, A or B, it is not true that A |
 | `1.2 * engine.design.chamber_pressure` | 1.2 times the engine's rated chamber pressure |
 | Any other arithmetic | "plus", "less", "times", "over", with parentheses where the code has them |
@@ -81,16 +81,16 @@ The plan is what BEN 5.4 describes: a value for each `given` line. The fields st
 
 ## 1.4 The limits as rows
 
-Under the plan stand the limits, in groups: each gate by its name, then the rules under "Stops the test". Each comparison is one row, by the rules of [3.3](03-commit-gates.md#33-how-a-condition-becomes-rows), so that a limit looks the same here as it will on the gate's panel. For the supplied text there are four rows and four numbers:
+Under the plan stand the limits, in groups: each gate by its name, then the rules under "Stops the test". Each comparison is one row, by the rules of [3.3](03-commit-gates.md#33-how-a-condition-becomes-rows), so that a limit has the same words here as on the gate's panel. Beside the row stand its numbers as fields. For the supplied text there are four rows and four numbers:
 
-| Group | Row | The number that can be changed |
+| Group | Row | Field |
 |---|---|---|
 | Go for firing | Oxygen level: within 0.01 of 0.905 | 0.01 |
 | | Alcohol level: within 0.01 of 0.901 | 0.01 |
 | | Nitrogen bottles: over 150 bar | 150 bar |
-| Stops the test | Chamber pressure: under 1.2 × rated, 19.2 bar | 1.2 |
+| Stops the test | Chamber pressure: under 19.2 bar | 1.2 times the engine's rated chamber pressure |
 
-- **What can be changed is each number that stands in the comparison itself.** What comes from the plan or the design is shown worked out, in dim ink, and is changed where it belongs.
+- **What can be changed is each number that stands in the comparison itself.** If something is done with it, the phrase of 1.2 stands around the field, as in the last row. What comes from the plan or the design is part of the phrase and is changed where it belongs.
 - **Beside each row stands what is predicted:** the planned value at that moment with its band, or for a rule the planned worst. So a limit that the plan would break is seen before the Commit: "planned 17.4 bar, up to 17.8".
 - **A number has no range here.** A limit that can never be met is allowed, and the gate then reads no go. The row says at once: "The plan doesn't meet this."
 - **Changing one changes the text,** so it makes the player's own copy (1.6).

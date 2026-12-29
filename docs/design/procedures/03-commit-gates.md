@@ -12,7 +12,7 @@ A Commit Gate is a point where the player says go or no go before something that
 | What it asks | Nothing. A plan past a limit can be started like any other | What `needs` says |
 | Its number in the text (1.7) | 0 | 48 |
 | No go | There is none. Whoever doesn't want to start leaves it | Runs the `else` block |
-| On record | An event 33, and a copy of the campaign to go back to | The same |
+| On record | A copy of the campaign to go back to, taken just before the go (REC 1.5), and an event 33 | The same |
 
 - **A text without a `gate`** has only the starting Commit, and that is its go gate as well. The engine then lights when the text says so.
 - **A second or third `gate`** in the text of a player is a plain gate (3.6).
@@ -21,18 +21,21 @@ A Commit Gate is a point where the player says go or no go before something that
 
 ## 3.2 The starting Commit
 
-Its panel stands where every gate's panel stands. From top to bottom:
+Its panel stands at the foot of the right column, where every gate's panel stands. While no test runs, the steps panel over it has nothing to show, so it may grow up to the last 3 rows of cells of that column. From top to bottom:
 
-| Part | For the supplied article |
-|---|---|
-| Title, article, unit | "Start the count. Engine number 7, oxygen tank 1, alcohol tank 2" |
-| The Procedure and its version | "Static fire" |
-| The plan | Each value that differs from its default, as "Run for 70 s, not 30 s". With none: "All eight values at their default" |
-| Lines past their limit | One line each, the worst first: "Oxygen left: short by 269 kg". With none, the closest limit in the words of BEN 5.5 |
-| What it costs | "383 h before the fire, 344 h after it. The fire on 4 January, the stand free on 7 January. If it breaks: 2 days of repair, 19 after an explosion" (BEN 5.7) |
-| An open Inquiry that this answers | Its line (REC 5.3) |
-| The Call | The default, to move or leave (3.7) |
-| The answer | The Commit, under its guard |
+| Part | For the supplied article | Rows | At least |
+|---|---|---|---|
+| Title | "Start the count" | 1 | 1 |
+| Article and units | "Engine number 7, oxygen tank 1, alcohol tank 2" | 1 | 0 |
+| The Procedure and its version | "Static fire" | 1 | 1 |
+| The plan | Each value that differs from its default, as "Run for 70 s, not 30 s". With none: "All eight values at their default" | one for each | 1 |
+| Lines past their limit | One line each, the worst first, in the words of BEN 5.5: "Oxygen: short by 269 kg. Dry 59 s after the start." With none, the closest limit | one for each | 1 |
+| What it costs | "384 h before the fire, 344 h after it." Then "The fire on 6 January, the stand free on 9 January." Then "If it breaks: 2 days of repair, 19 after an explosion" (BEN 5.7) | 3 | 1 |
+| An open Inquiry that this answers | Its line (REC 5.3) | 1, if there is one | 1 |
+| The Call | The default, to move or leave (3.7) | 2 | 1 |
+| The answer | The Commit, under its guard | 2 | 1 |
+
+**If the panel is too high,** it gives up one row at a time, always from the first part in this list that has more than its least: what it costs, the plan, the lines past their limit, article and units, the Call, the answer. A part that has fewer rows than lines ends with how many are missing: "3 more are past their limit". One action on such a row shows the whole part over the space for banks and strips.
 
 **A line past its limit changes nothing about the Commit.** It is named, and the two actions are the same (GDD 5.7, BEN 2.5).
 
@@ -42,13 +45,21 @@ Its panel stands where every gate's panel stands. From top to bottom:
 |---|---|
 | A test runs here already | "Firing 8 is under way." |
 | A result waits after a loss (REC 1.2) | "Firing 7 waits for your choice." |
-| A crew is still at work here | "The stand is busy until 7 January: inspection." |
+| A crew is still at work here | "The stand is busy until 9 January: inspection." |
 | A part has no unit | "No engine of this design has been built." |
 | It doesn't go on the stand (BEN 5.2) | The sentence of the Bench |
 | The text has an error | "Line 63 of the Procedure has an error." |
 | Bands are still open (BEN 2.2) | "Bands are being computed." |
 
-**What the Commit does,** in this order and at one moment: it makes the version of the text (1.6) and fixes the plan. It books `mount` if a part isn't on the stand yet, then `check_out`, `load` and `count`. It opens the row of the test (REC 1.3), logs its events (3.8), and copies the campaign. It creates the run, which waits for the last job.
+**What the Commit does,** in this order and at one moment:
+
+1. It copies the campaign as it stands. That is the copy to go back to, so nothing of what follows is in it.
+2. It makes the version of the text (1.6) and fixes the plan.
+3. It books `mount` if a part isn't on the stand yet, then `check_out`, `load` and `count`.
+4. It opens the row of the test (REC 1.3) and logs its events (3.8).
+5. It creates the run, which waits for the last job.
+
+**The run starts with its first statement,** when the last job is done. Until then no `limit` watches, nothing is read, and neither the mount nor the values of the design are asked for (technical design 05, section 7). So an engine that `mount` has yet to bring to the stand is no error.
 
 There is one Commit for all of it. A part that has to be mounted is a day more in the bill and no question more.
 
@@ -62,12 +73,23 @@ There is one Commit for all of it. A part that has to be mounted is a day more i
 | Piece | Name of the row | Limit | Live value |
 |---|---|---|---|
 | `C < E`, and the other three signs, also with the sides exchanged | C | under, at most, over, at least E, worked out | C |
-| `abs(C - E) < T`, `abs(E - C) < T`, also with `<=` | C | within T of E, worked out | C |
+| `abs(C - E) < T`, `abs(E - C) < T` | C | within T of E, worked out | C |
+| The same with `<=` | C | at most T from E, worked out | C |
 | `C is S`, `C is not S` | C | S, "not S" | the state of C |
 | `C`, a channel that is true or false | C | yes | yes or no |
 | Anything else | The sentence of the piece (1.2) | none | "true" or "not true", and under it each channel in it with its reading |
 
-3. **Work out its state.** "Go" if the piece is true. "No go" if it is false or unknown. With an invalid reading the live value says "no reading", and that is a no go.
+3. **Work out its state.** "Go" if the piece is true. "No go" if it is false or unknown. An invalid reading shows "no reading", and the piece is then unknown, unless it is true without it: of two sides joined by `or`, one is enough (technical design 05, section 6).
+
+**How a number is written.** One that stands in the text keeps its digits and its unit, and so does a value of the plan. One that was worked out has the decimals of its unit (first figures) and is rounded to the nearest:
+
+| Quantity | Decimals |
+|---|---|
+| Level, mixture, throttle, position, uncertainty of any of them | 3 |
+| Pressure | 2 under 10 bar, 1 from 10 bar on, none from 1,000 bar on |
+| Time | 2, in seconds |
+| Mass, temperature, speed of a shaft, water | none |
+| Thrust, flow, vibration | 1 |
 
 For the supplied firing:
 
@@ -85,16 +107,19 @@ For the supplied firing:
 
 It is always on the Console, at the lower right, with or without an open gate. From top to bottom:
 
-| Part | When no gate is open | For the go gate |
-|---|---|---|
-| Title and state | The name of the next `gate` in the text | "Go for firing" with "Go" or "No go" |
-| The rows (3.3) | The same rows with their live values, in dim ink | The same rows, each with its state |
-| What happens next | What the text waits for: "Opens when both tanks are at their load, in about 1 min 20 s" | "Waiting for your Commit" |
-| The way out | – | "No go: Draining both tanks." with the time left, 1 h 58 min |
-| What it spends | – | "Wear of engine number 7: 0 to 0.22 of a rated life", and each line of the Margin Sheet past its limit |
-| The Call | The Call, which can still be moved | The same |
-| The answer | Go and no go, both not to be used yet | Go under its guard, and no go |
+| Part | When no gate is open | For the go gate | Rows | At least |
+|---|---|---|---|---|
+| Title and state | The name of the next `gate` in the text | "Go for firing" with "Go" or "No go" | 1 | 1 |
+| The rows (3.3) | The same rows with their live values, in dim ink | The same rows, each with its state | one for each | 1 |
+| What happens next | What the text waits for: "Opens when both tanks are at their load, in about 1 min 20 s" | "Waiting for your Commit". While the gate reads no go, what the Record will say (3.5) | 1 | 1 |
+| The way out | – | "No go: Draining both tanks." with the time left, 1 h 58 min | 1 | 1 |
+| What it spends | – | "Wear of engine number 7: 0 to 0.22 of a rated life". In the second row the worst line of the Margin Sheet past its limit, and how many more there are: "Oxygen: short by 269 kg, and 1 more" | 2 | 1 |
+| The Call | The Call, which can still be moved | The same | 2 | 1 |
+| The answer | Go and no go, both not to be used yet | Go under its guard, and no go | 2 | 1 |
 
+- **Its height is that of the largest gate** of the whole text and stays the same for the whole test. So nothing moves when a second gate with fewer limits comes next (5.7).
+- **If that leaves less than 3 rows for the steps,** it gives up one row at a time: first the second row of what it spends, then of the Call, then of the answer. Then the limits: those that read no go stay, in the order of the text, and the last row counts the rest: "2 more are no go, 7 are go".
+- **In one row** what it spends is the line past its limit, or the wear if there is none.
 - **"Opens in about"** comes from the prediction and is left out where there is none.
 - **The way out** of any gate is the first `note` of its `else` block. If it has none, it is the words of the `stop` or `abort` in it. If it has neither, it is "goes on with the text".
 - **The gate's rows show their Line:** beside the live value stands the planned one with its band, as on any instrument.
@@ -109,7 +134,7 @@ It is always on the Console, at the lower right, with or without an open gate. F
 **When the gate reads no go,** go can still be given. That is an override:
 
 - The guard is there at every gate, and the face of the control under it says "Go past the limit" in place of "Commit".
-- Beside it stands what the Record will say, one sentence for each row past its limit: "The Record will say: the go was given with alcohol level 0.85, not within 0.01 of 0.901."
+- Over it, in the row "What happens next", stands what the Record will say, with the figures of its sentence (REC 4.6): "The Record will say: alcohol level, 0.85 of 0.891". With several rows past their limit it names the first and counts the others: "and 1 more".
 - Nothing else is asked: no reason, no signature, no second question. The guard is the question.
 
 **What a player saw is what they get.** The command `Commit` carries a mark, `past`, that is set when the control showed "Go past the limit". The core compares:
@@ -121,7 +146,7 @@ It is always on the Console, at the lower right, with or without an open gate. F
 
 - **If the gate turns to no go while the guard is up,** the guard falls shut, and the face changes. The other way round it stays up.
 - **The panel shows no go at once** and go only when every row has been go for 0.5 s (first figure), so that a reading at the edge doesn't make it flicker. The core knows no such delay.
-- **An answer while paused** is chosen and not yet given (GDD 5.14). It is drawn as chosen, says "Acts when the clock runs", and can be taken back until then. When the clock runs, the table above decides.
+- **An answer while paused** is chosen and not yet given (GDD 5.14). It is drawn as chosen, says "Acts when the clock runs", and can be taken back until then. That is the driver's work: the command is sent in the first step after the clock runs again (technical design 02, section 7), and then the table above decides.
 
 ## 3.6 What a gate does by itself
 
@@ -152,7 +177,7 @@ A gate names what its Call is about, in the text: `calls runs-at or stops-after`
 
 ## 3.8 What goes on record
 
-Every answer is an event 33, `gate` (REC 3.4), said of the test. Its `detail` names the line of the gate, or line 0.
+Every answer is an event 33, `gate` (REC 3.4), said of the test. Its `detail` names the line of the gate, or line 0. Its `component` names what the row is about: part and channel, as `alcohol.level`, or part and line of the Margin Sheet, as `oxygen.left`. Without it both tanks would look the same, because their quantity is.
 
 | What happened | Rows | `words` | `quantity`, `value`, `limit` | Kind of limit |
 |---|---|---|---|---|
@@ -174,10 +199,13 @@ Every answer is an event 33, `gate` (REC 3.4), said of the test. Its `detail` na
 
 | The run ended | `result` |
 |---|---|
-| At its last statement, or at a `stop` outside every `else` of a gate | 1, reached its end |
-| Inside the `else` of a gate | 2, no-go |
+| At its last statement | 1, reached its end |
+| After an answer no go, or a gate that ran out of time: its `else` block ran | 2, no-go |
 | By `AbortRun`, the player's "Stop the test" (4.4). Also before its first statement, while jobs were still booked | 3, stopped early by an order |
-| By a `limit`, an `abort` in the text, or a reading that stayed invalid (4.8) | 4, stopped early by a rule |
+| By a `limit`, by an `abort` in the text, by a `stop` that isn't its last statement, or by any other fault of the run: a reading that stayed invalid, an order that was refused, too many orders at once (technical design 05, section 7) | 4, stopped early by a rule |
 | In any of these ways, with a unit lost | 5, lost |
 
-When 6, "went on after a failure", takes the place of 1 is for the Record to say, and 7 is for flights. A player who stops the engine by its own control hasn't stopped the run: it reaches its end, and the event `engine-stopped` says who gave the order.
+- **5 stands before all others.** Among the rest the first that happened counts. A player who answers no go and stops the test while the tanks drain has a no-go.
+- **An early `stop`** outside the `else` of a gate is the text's own rule, so it counts as 4 and says its words: "Too little oxygen". A run that ended so hasn't shown that it reaches its end (technical design 05, section 11).
+- **When 6,** "went on after a failure", takes the place of 1 is for the Record to say, and 7 is for flights.
+- **A player who stops the engine** by its own control hasn't stopped the run: it reaches its end. The order that is the parent of the event `engine-stopped` says who gave it.
