@@ -98,6 +98,7 @@ The engine's sound is synthesized from the engine (technical design 06). The nig
 | Cabin air | A cabin at low pressure carries sound poorly: everything aboard grows thin and quiet as pressure falls. A leak hisses | Cabin pressure and its rate of change |
 | Entry | The air returns as a low roar that builds with the heating. Thrusters knock. The loop is gone. Then the jolt of each parachute stage, and the water | Dynamic pressure, events |
 | Landing on an airless world | The descent engine through the structure, a thud through the legs, engine stop, and the fans | Contact events |
+| A touch on a world that is not yet landable | The same, through whatever touches first: the rim of the nozzle or the hull, where the vehicle has no legs. If it topples, the fall and the second blow come through the structure too. No dust and no grit on the skin, because the plain surface has none (simulation document 09, SRF-M15) | Contact events |
 
 - **Must.** Engine cutoff in orbit is quiet. The hum of the cabin is all that is left, and the player should notice the quiet arrive.
 - **Should.** A game controller carries the low part of what the structure carries.
