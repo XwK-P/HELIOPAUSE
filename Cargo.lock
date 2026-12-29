@@ -2462,7 +2462,18 @@ dependencies = [
 name = "helio"
 version = "0.1.0"
 dependencies = [
+ "helio-command",
  "helio-core",
+ "helio-ephemeris",
+ "helio-frames",
+ "helio-math",
+ "helio-sched",
+ "helio-time",
+ "helio-world",
+ "serde",
+ "serde_json",
+ "sim-orbit",
+ "toml",
 ]
 
 [[package]]
@@ -2578,6 +2589,15 @@ dependencies = [
 [[package]]
 name = "helio-sched"
 version = "0.1.0"
+dependencies = [
+ "helio-command",
+ "helio-ephemeris",
+ "helio-frames",
+ "helio-math",
+ "helio-time",
+ "helio-world",
+ "sim-orbit",
+]
 
 [[package]]
 name = "helio-seen"
@@ -2682,8 +2702,11 @@ name = "helio-world"
 version = "0.1.0"
 dependencies = [
  "helio-command",
+ "helio-ephemeris",
+ "helio-frames",
  "helio-math",
  "helio-time",
+ "sim-orbit",
  "sim-propulsion",
 ]
 
