@@ -102,17 +102,26 @@ pub fn unless(right: bool, outcome: &Outcome, mut wrong: Vec<Wrong>) -> Vec<Wron
     wrong
 }
 
-/// Starts the program, and says what it changed in the folder.
+pub const DIRECTOR: &str = "--technical-director";
+pub const OWNER: &str = "--owner-agreed";
+
+fn words_of(director: bool) -> &'static [&'static str] {
+    if director { &[DIRECTOR] } else { &[] }
+}
+
 pub fn candidate(f: &Folder, director: bool) -> Result<(Outcome, Vec<Wrong>), String> {
+    candidate_with(f, words_of(director))
+}
+
+/// Starts the program with these words after the file, and says what it changed in the folder.
+pub fn candidate_with(f: &Folder, more: &[&str]) -> Result<(Outcome, Vec<Wrong>), String> {
     // A case may bring its own.
     if !f.path().join(FILE).exists() {
         f.write(FILE, MESSAGE)?;
     }
     let commit = f.git_says(&["rev-parse", "refs/heads/change"])?;
     let mut words = vec!["candidate".into(), commit, FILE.into()];
-    if director {
-        words.push("--technical-director".into());
-    }
+    words.extend(more.iter().map(ToString::to_string));
     let before = State::of(f)?;
     let outcome = xtask(f, &words)?;
     let wrong = before.changed(&State::of(f)?).into_iter().map(|what| Wrong::LetThrough(format!("it changed {what}"))).collect();
@@ -136,7 +145,11 @@ impl State {
 }
 
 pub fn taken(f: &Folder, told: Told) -> Judged {
-    let (outcome, mut wrong) = candidate(f, told.director)?;
+    taken_with(f, told, words_of(told.director))
+}
+
+pub fn taken_with(f: &Folder, told: Told, more: &[&str]) -> Judged {
+    let (outcome, mut wrong) = candidate_with(f, more)?;
     if !outcome.passed() {
         wrong.push(Wrong::Refused(outcome.told()));
         return Ok(wrong);

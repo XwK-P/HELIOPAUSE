@@ -1,7 +1,8 @@
 # Moves main to a change that GitHub's machines have tested: docs/tech/07, section 7. A thread starts it on main with
 #   gh api -X POST repos/XwK-P/HELIOPAUSE/actions/workflows/merge.yml/dispatches -f ref=main \
 #     -f 'inputs[change]=41' -f 'inputs[commit]=<the full id of the commit that was reviewed>'
-# and, for a protected path, -f 'inputs[technical-director]=<where the technical director agreed, as a link>'.
+# and, for a protected path, -f 'inputs[technical-director]=<where the technical director agreed, as a link>',
+# and, if a commit carries somebody's own address, -f 'inputs[owner]=<where that person agreed to it, as a link>'.
 name: Merge
 run-name: "Merge #${{ inputs.change }}"
 on:
@@ -15,6 +16,9 @@ on:
         required: true
       technical-director:
         description: For a protected path, where the technical director agreed, as a link. It goes into the history
+        default: ""
+      owner:
+        description: If a commit carries somebody's own address, where that person agreed to it, as a link. It goes into the history
         default: ""
 
 # One change at a time. The others wait in line.
@@ -58,6 +62,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           AGREED: ${{ inputs.technical-director }}
+          OWNER: ${{ inputs.owner }}
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
@@ -71,7 +76,8 @@ jobs:
           rules=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/$ONTO" --jq '[.[] | select(.type == "required_status_checks")] | length')
           [[ $rules != 0 ]] || refuse error "No rule guards $ONTO. The technical director has to switch it on again"
           gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" > pull.json
-          [[ -z $AGREED || $AGREED =~ ^https://[^[:space:]]+$ ]] || refuse error "Name a link to where the technical director agreed, and nothing else"
+          link='^(https://[^[:space:]]+)?$'
+          [[ $AGREED =~ $link && $OWNER =~ $link ]] || refuse error "Name a link to where somebody agreed, and nothing else"
           now=$(jq -r '[.state, .base.ref, .head.sha] | join(" ")' pull.json)
           [[ $now == "open $ONTO $HEAD" ]] || refuse error "Asked for one that is open $ONTO ${HEAD:0:7}, and #$CHANGE is ${now::-33}"
           {
@@ -79,13 +85,14 @@ jobs:
             echo "Reviewed: $HEAD"
             echo "Tested with main at: $(git rev-parse HEAD)"
             [[ -z $AGREED ]] || echo "The technical director agreed: $AGREED"
+            [[ -z $OWNER ]] || echo "The owner of an address in it agreed: $OWNER"
             echo "Run: $RUN"
           } > message.txt
           git update-ref refs/remotes/origin/main HEAD
           git fetch --no-tags origin "$HEAD"
           unset GH_TOKEN
           cargo build --quiet --locked --package xtask # by itself, because its first line says why a change is refused
-          cargo xtask candidate "$HEAD" message.txt ${AGREED:+--technical-director} 2> problems.txt | tee -a "$GITHUB_OUTPUT" || refuse failure "$(cat problems.txt)"
+          cargo xtask candidate "$HEAD" message.txt ${AGREED:+--technical-director} ${OWNER:+--owner-agreed} 2> problems.txt | tee -a "$GITHUB_OUTPUT" || refuse failure "$(cat problems.txt)"
           commit=$(sed -n 's/^commit=//p' "$GITHUB_OUTPUT")
           sed 's/$/  /' message.txt "$GITHUB_OUTPUT" >> "$GITHUB_STEP_SUMMARY"
           git update-ref refs/heads/candidate "$commit"
@@ -216,13 +223,19 @@ jobs:
           if [[ $TESTED != "success success success" ]]; then
             cat handed/results-*/verify.txt > said.txt || true
             failed=$(sed -n 's/^FAIL  /Failed: /; s/, [0-9.]* s$//; /^Failed: /p' said.txt | awk '!seen[$0]++')
-            # What changed outside is no fault of the change.
-            if [[ $failed == "Failed: no known vulnerability" ]]; then
-              ! grep -q "vulnerabilities could not be checked" said.txt || refuse error "Nobody answered whether a library has a known vulnerability. Ask again"
-              ! git diff --quiet "$MAIN" "$COMMIT" -- Cargo.lock ||
-                refuse error "A library that main has already got a new advisory: $(grep -m 1 -B 1 '^FAIL  no known vulnerability' said.txt | head -n 1)"
+            # What changed outside is no fault of the change. Another check that failed is.
+            others=$(grep -vx "Failed: no known vulnerability" <<< "$failed" || true)
+            outside=""
+            if [[ $others != "$failed" ]]; then
+              if grep -q "vulnerabilities could not be checked" said.txt; then
+                outside="Nobody answered whether a library has a known vulnerability. Ask again"
+              elif git diff --quiet "$MAIN" "$COMMIT" -- Cargo.lock; then
+                outside="A library that main has already got a new advisory: $(grep -m 1 -B 1 '^FAIL  no known vulnerability' said.txt | head -n 1)"
+              fi
             fi
+            [[ -z $outside ]] || failed=$others
             [[ -z $failed ]] || refuse failure "$failed"
+            [[ -z $outside ]] || refuse error "$outside"
             refuse error "A machine gave no answer. If the run doesn't blame the change, ask again"
           fi
           cargo build --quiet --locked --package xtask

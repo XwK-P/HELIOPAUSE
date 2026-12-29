@@ -113,8 +113,9 @@ fn command(words: &[&str]) -> Option<bool> {
         ["licenses", "--fingerprints"] => done(licenses::fingerprints()),
         ["advisories", "--from", service] => report(&advisories::check(service)),
         ["guard", commit] => report(&guard::check_commit(commit)),
-        ["candidate", commit, message] => report(&candidate::run(commit, message, false)),
-        ["candidate", commit, message, candidate::AGREED] => report(&candidate::run(commit, message, true)),
+        ["candidate", commit, message, agreed @ ..] if agreed.iter().all(|word| candidate::AGREED.contains(word)) => {
+            report(&candidate::run(commit, message, agreed))
+        }
         ["settle", results @ ..] if !results.is_empty() => report(&conform::settle(results)),
         ["touched"] => done(touched::list()),
         [name] => report(&single(name)?()),
