@@ -19,7 +19,8 @@ There are three kinds of store, and it matters which one a thing is in. The tech
 | The open states of 3.6, with their worst value so far, true and as each instrument read it | numbers | the simulation |
 | The list of names (3.2) | each name with its number | this folder |
 | What rules read of Heritage: for each block and subsystem the number of kept tests and of units, and for each block and Procedure its points (6.6) | counts and points | this folder |
-| Each thing done that a capstone or the prerequisite of a Study can name, with the test that showed it (CAM 1.3) | names | the campaign |
+| The facts: each thing done that a capstone or the prerequisite of a Study can name, with the test that showed it (CAM 1.3) | the table of 10.3 | this folder |
+| The ledger of a station or colony | days and deliveries (10.6) | this folder |
 | Belief | each block, unit and quantity | the simulation, PRE-M1 to M3 |
 | What a unit has used up, its sensors, its block and its quality level | each unit | the simulation, FLR-M1 and M6. Articles, BEN 1.4 |
 | Flaws of a block, flaws that were fixed, and how many all-new designs reached ten good flights | each block, and the agency once | the simulation, FLR-M5 and M13 |
@@ -29,6 +30,7 @@ There are three kinds of store, and it matters which one a thing is in. The tech
 |---|---|
 | `event` and `event_cause` | as they happen |
 | The closed rows of `test`, `call` and `inquiry` | once, when they close |
+| The lines of the Chronicle (10.2) | as they come true |
 
 | View | Worked out from |
 |---|---|
@@ -37,7 +39,7 @@ There are three kinds of store, and it matters which one a thing is in. The tech
 | Heritage pages, tested limits, the nearest tested block | `test`, `event`, the values of the blocks |
 | The biography of a unit | `test`, `event` |
 | Envelopes and bands as they are drawn | belief, points |
-| The Chronicle and every page | all of the above |
+| Every page | all of the above |
 
 **No rule may read a view.** Whether an Inquiry opens, joins, covers a block or closes follows from the walk over the causes (4.2 to 4.5), which the World can make whenever it needs to, and at a gap from the list in the row of the Inquiry (5.6). It never follows from the times of 4.7 or the statements of 4.8.
 
@@ -184,7 +186,7 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 - **`inspected`** is one row for each thing that was found. A unit that was taken apart also has a row for its wear, whether that was a finding or not, because the reading always enters the belief (PRE-M3). If there is neither, one row without a value says that the inspection was done. For wear the value is what the crew read, `expected` what the agency believed, and `limit` the reading above which it is a finding.
 - **`built`** is the parent of whatever is peculiar to one unit: a flaw from the workshop (FLR-M6), or a limit, a life or an offset that differs from the average.
 - **`reading-refused`** is a reading so far off that the agency didn't take it in (PRE-M3). The test's page shows it.
-- **`rested-unmodeled` and `struck-unmodeled`** are a touch on ground that the installed release doesn't model (9.7). Neither can be the parent of anything.
+- **`rested-unmodeled` and `struck-unmodeled`** are a touch on ground that the installed release doesn't model (9.7). Neither causes anything. Only an observation, and the row that ends the state, link to them.
 - **`waiver` and `waiver-refused`** are several rows with one time, and the go of the signature is the parent of each. There is one for each condition that is outside its Envelope (8.3): `quantity` is the condition, `value` what is planned, `expected` how far it was shown. One more is for the line of the Margin Sheet that comes closest to its limit in the worst case, with that worst case and the `limit`. For a condition that must match, and for a block that hasn't flown, `value` and `expected` are the numbers of two names, as with `choice`. `detail` names the Procedure. When nobody answered in time there is no row.
 
 ## 3.5 Links, and which event may cause which
@@ -256,7 +258,7 @@ The World keeps, for every quantity that an event can set, the id of the last ev
 | A phase | 35 began | the next 35 began, or 35 test-ended |
 | A test | the 33 go of its first gate that starts something | 35 test-ended |
 | Weather off the forecast, a storm | 36 differs, 39 began | 36 as-forecast, 39 ended |
-| A vehicle on the ground or docked | 40 touched-down or docked | 40 left-the-ground or parted |
+| A vehicle on the ground or docked | 40 touched-down, rested-unmodeled or docked | 40 left-the-ground or parted |
 | No contact | 41 lost | 41 regained |
 | A reading outside its band | 42 left or overdue | 42 back-inside or cut-short |
 | A person ill or hurt | 30 fell-ill or was-injured | 30 recovered or died |
@@ -396,7 +398,7 @@ Any other event stands for the failure of its nearest parent in the shown chain 
 
 ## 3.9 The quantities
 
-One list for `quantity` in every row, frozen like the types. Numbers from 10,001 on are the mechanisms of 3.8. New quantities go to the end of their block, and new blocks begin at 301.
+One list for `quantity` in every row, frozen like the types. Numbers from 10,001 on are the mechanisms of 3.8. New quantities go to the end of their block, and new blocks begin at 401.
 
 **1 to 99, plain:** what a channel reads, a control sets or a plan chooses. `detail` or `component` says which.
 

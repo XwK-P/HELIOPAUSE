@@ -2,7 +2,7 @@
 
 Heritage is what the agency has shown to work: which subsystem, in which design, how far. Its pages are a view, and the few counts and points that rules read stand in the World (3.1). Nobody edits it, and it can't be lost except by going back in time.
 
-This is the part that the Stand needs: one engine and its tanks. The second half of the design adds Envelopes, which join a design with a Procedure, and the page of a whole vehicle.
+This is the part that the Stand needs: one engine and its tanks. [Document 8](08-envelopes.md) adds Envelopes, which join a design with a Procedure. A whole vehicle has a life (6.5) and Envelopes, and no other Heritage of its own.
 
 ## 6.1 Four questions
 
@@ -116,13 +116,13 @@ PRE-M9 counts the inlets as one condition "at each pump inlet". They are two num
 | 19 | `age` | 0.7 in the natural logarithm of days since launch or refit | higher | the log |
 | 20 | `crew-aboard` | must match | | the log |
 | 21 | `site` | must match | | the log |
-| 22 | `landing-site` | must match | | where the plan aims at, on record |
+| 22 | `landing-site` | must match | | the Site it came down at, on record. For a plan, the one it aims at |
 | 23 | `nearest-sun` | 0.25 in the natural logarithm of the distance in au | lower | tracking |
 | 24 | `farthest-sun` | 0.25 in the natural logarithm of the distance in au. More than 10 au counts as 10 | higher | tracking |
-| 25 | `link-margin` | 3 dB. More than 10 dB counts as 10 | lower | the receiver at the other end, the lowest while a report was due |
+| 25 | `lowest-link-margin` | 3 dB. More than 10 dB counts as 10 | lower | the receiver at the other end, the lowest while a report was due |
 | 26 | `dose-so-far` | 0.25 of what the electronics are rated for | higher | the dosimeter |
 
-Conditions 22 to 26 came with the Envelopes, for flights that come back to a place, go far out or last for years. The simulation's team has agreed to their scales, which are first figures. A vehicle that stays within the Earth's reach stands at 1 au. Beyond 10 au sunlight adds less than a tenth of a warm probe's heat, so farther out nothing new is asked of it. What the distance does to the signal is in `link-margin`, and what it does to a vehicle on solar arrays is on its Margin Sheet, which has to clear anyway. Conditions 22 to 26 decide only what counts as shown. No hidden offset depends on them (PRE-M1), so they widen no band.
+Conditions 22 to 26 came with the Envelopes, for flights that come back to a place, go far out or last for years. The simulation's team has agreed to their scales, which are first figures. A vehicle that stays within the Earth's reach stands at 1 au. Beyond 10 au sunlight adds less than a tenth of a warm probe's heat, so farther out nothing new is asked of it. What the distance does to the signal is in `lowest-link-margin`, and what it does to a vehicle on solar arrays is on its Margin Sheet, which has to clear anyway. Conditions 22 to 26 decide only what counts as shown. No hidden offset depends on them (PRE-M1), so they widen no band.
 
 `site` counts for a firing too, since a stand gives its own water, gas and weather (GDD 7.3, item 5). For a flight it is the Site it starts from, and a Procedure that starts away from any Site has none to match. Two Sites are never one, also on the same coast: the wind, the ground equipment and the way to the sea differ, and a waiver settles it with one flight.
 
@@ -131,9 +131,9 @@ Conditions 22 to 26 came with the Envelopes, for flights that come back to a pla
 1. **What no instrument read was not shown.** If the reading of a condition is missing, the point takes the mild edge of the band that was shown at the go: the edge on the side away from "harsher", and for "neither" the center with a flag that keeps it from widening anything. A firing without `oxygen_inlet` thus claims the highest inlet pressure that was likely, and not the lowest.
 2. **There are two lists.** A test stand has conditions 1 to 6 and `site`. All that flies has one list, 7 to 26, and what a text doesn't touch stands at its mild edge (8.2). No text has to say what kind it is. A kind of Procedure that needs a condition which isn't there adds it with all the fields above and the next number.
 3. **A condition added later is empty in older points.** Such a point counts as if the new condition had been at its mild edge.
-4. **Only kept tests count.** A lost test keeps its point, for the page and for tested limits, but the point covers nothing.
+4. **Only what was taken in counts:** a kept test, or a part of a flight (1.2). A run in which a unit was lost keeps its point, for the page and for tested limits, but the point covers nothing.
 
-**Which tests a point covers with** is PRE-M9: only clean ones, at most 32 for a block and a Procedure. The Bench's words "reaches 60% thrust" (BEN 2.6) compare the plan's point with those of all kept tests of this block that didn't fail.
+**Which tests a point covers with** is PRE-M9: only clean ones, at most 32 for a block and a Procedure. The Bench's words "reaches 60% thrust" (BEN 2.6) compare the plan's point with those of all kept tests of this block in which no unit was lost.
 
 ## 6.7 The first day
 
