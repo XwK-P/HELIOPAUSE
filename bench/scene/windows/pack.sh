@@ -25,6 +25,6 @@ cp LICENSES/MIT-minimal-agx.txt crates/helio-ui/fonts/*-OFL.txt "$kit/licenses/"
 "$here/licenses.sh" $target > "$kit/licenses/libraries.txt"
 
 rm -f "$out/heliopause-speed-test.zip"
-(cd "$kit" && /c/Windows/System32/tar.exe -a -cf "$(cygpath -w "$out")\\heliopause-speed-test.zip" -- *)
+(cd "$kit" && /c/Windows/System32/tar.exe -a -cf "$(cygpath -w "$out")\\heliopause-speed-test.zip" *)
 rm -r "$kit"
 ls -l "$out"

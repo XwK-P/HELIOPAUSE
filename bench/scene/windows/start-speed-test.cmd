@@ -37,8 +37,9 @@ exit /b 1
 echo Measuring with %1 ...
 set "WGPU_BACKEND=%1"
 program\heliopause.exe --benchmark-both --silent --out "%found%\%1" %more% > "%found%\%1.log" 2>&1
-set "ended_%1=%errorlevel%"
-if exist "%found%\%1\benchmark.txt" if "%errorlevel%"=="0" exit /b 0
+set "code=%errorlevel%"
+set "ended_%1=%code%"
+if exist "%found%\%1\benchmark.txt" if "%code%"=="0" exit /b 0
 echo   That stopped early. Once more, without a window ...
 program\heliopause.exe --benchmark-both --silent --no-window --out "%found%\%1-no-window" %more% > "%found%\%1-no-window.log" 2>&1
 set "again_%1=%errorlevel%"
@@ -47,7 +48,7 @@ exit /b 0
 :write
 echo HELIOPAUSE speed test
 echo.
-for %%f in (vulkan vulkan-no-window dx12 dx12-no-window) do if exist "%found%\%%f\benchmark.txt" findstr /b /c:"Recommended  " /c:"Minimum  " "%found%\%%f\benchmark.txt"
+for %%f in (vulkan vulkan-no-window dx12 dx12-no-window) do if exist "%found%\%%f\benchmark.txt" findstr /b /c:"Recommended  " /c:"Minimum  " /c:"Check  " "%found%\%%f\benchmark.txt"
 if not "%ended_vulkan%"=="0" echo Vulkan stopped early with %ended_vulkan%, and without a window it ended with %again_vulkan%.
 if not "%ended_dx12%"=="0" echo Direct3D 12 stopped early with %ended_dx12%, and without a window it ended with %again_dx12%.
 echo.

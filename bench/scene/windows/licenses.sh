@@ -10,6 +10,6 @@ cargo tree --locked --package helio-game --target "$1" --edges normal,no-proc-ma
   printf '\n==== %s %s: %s\n%s\n' "$name" "${version#v}" "$license" "$source"
   texts=("${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/"$name-${version#v}"/{LICEN[CS]E,COPYING,NOTICE,license}*)
   for text in "${texts[@]}"; do
-    [ -f "$text" ] && printf '\n' && cat "$text"
+    if [ -f "$text" ]; then printf '\n'; cat "$text"; fi
   done
 done

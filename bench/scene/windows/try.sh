@@ -19,4 +19,4 @@ echo "Vulkan driver: ${VK_DRIVER_FILES:-none}"
 
 time cmd //c start-speed-test.cmd --quick --window 640x360 --inside 320x180 < /dev/null
 cat heliopause-result.txt
-grep -q '^Recommended .*Dx12' heliopause-result.txt || grep -q 'Check .*Dx12' heliopause-result.txt
+[ "$(grep -c '^Check .*, Dx12 ' heliopause-result.txt)" = 2 ]
