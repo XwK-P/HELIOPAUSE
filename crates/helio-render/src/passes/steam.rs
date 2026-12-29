@@ -14,7 +14,14 @@ use crate::gpu::{Bind, Gpu};
 use crate::profile::{Profiler, Work};
 
 const GRID: TextureFormat = TextureFormat::Rgba16Float;
-const MAX_STEP: f32 = 1.0 / 20.0;
+/// The cloud moves in steps of this length, s, at any rate of pictures, so that it looks the same on every machine. A
+/// picture between two steps shows it carried on by its own flow. Tuned by judgment.
+const STEP: f32 = 1.0 / 30.0;
+/// The parts of a step's work, and the share of its time after which each is due. At 60 pictures a second the first falls
+/// on one picture and the others on the next, and at 90 every picture has one.
+const WORK: [(Part, f32); 3] = [(Part::Push, 0.3), (Part::Solve, 0.65), (Part::Finish, 1.0)];
+/// A picture stands for at most this much time, s. On a slower machine the cloud falls behind.
+const LONGEST_PICTURE: f32 = 1.0 / 20.0;
 /// The tip of a jet that starts into still air is at 3 (push / density of air)^(1/4) time^(1/2) (Hill and Ouellette
 /// 1999). This is how fast the square of that grows at rated thrust, m²/s.
 const TIP: f32 = 2300.0;
@@ -33,19 +40,14 @@ pub struct SteamQuality {
     /// Follow every view ray in every picture. Otherwise one in four is followed once the fire has burned for a moment.
     pub every_ray: bool,
     pub march_steps: u32,
-    /// The cloud waits until this much time has passed before it takes another step, s. It would thin out in steps much
-    /// shorter than 1/125 s. A picture between two steps shows it carried on by its own flow.
-    pub least_step: f32,
 }
 
 impl SteamQuality {
-    pub const MINIMUM: SteamQuality =
-        SteamQuality { cells: [144, 72, 88], noise: 128, light_sweeps: 5, march_scale: 2, every_ray: false, march_steps: 96, least_step: 1.0 / 40.0 };
+    pub const MINIMUM: SteamQuality = SteamQuality { cells: [144, 72, 88], noise: 128, light_sweeps: 5, march_scale: 2, every_ray: false, march_steps: 96 };
     pub const RECOMMENDED: SteamQuality =
-        SteamQuality { cells: [192, 96, 112], noise: 128, light_sweeps: 6, march_scale: 2, every_ray: false, march_steps: 128, least_step: 1.0 / 40.0 };
-    pub const HIGH: SteamQuality = SteamQuality { march_scale: 1, every_ray: true, least_step: 1.0 / 125.0, ..SteamQuality::RECOMMENDED };
-    pub const CHECK: SteamQuality =
-        SteamQuality { cells: [96, 48, 56], noise: 64, light_sweeps: 8, march_scale: 2, every_ray: false, march_steps: 96, least_step: 1.0 / 40.0 };
+        SteamQuality { cells: [192, 96, 112], noise: 128, light_sweeps: 6, march_scale: 2, every_ray: false, march_steps: 128 };
+    pub const HIGH: SteamQuality = SteamQuality { march_scale: 1, every_ray: true, ..SteamQuality::RECOMMENDED };
+    pub const CHECK: SteamQuality = SteamQuality { cells: [96, 48, 56], noise: 64, light_sweeps: 8, march_scale: 2, every_ray: false, march_steps: 96 };
 }
 
 #[repr(C)]
@@ -58,6 +60,13 @@ struct Level {
     axes: u32,
     coarse_axes: u32,
     pad: [u32; 2],
+}
+
+#[derive(Clone, Copy)]
+enum Part {
+    Push,
+    Solve,
+    Finish,
 }
 
 /// One compute pipeline with the group of images it works on.
@@ -121,10 +130,13 @@ impl SteamFields {
 
 pub struct Steam {
     pub quality: SteamQuality,
+    /// The cloud as the picture shows it, since its last whole step.
     pub state: SteamUniform,
-    /// Time that has passed since its last step, s.
-    owed: f32,
-    /// Whether the cloud has taken a step for this picture, and for the last one.
+    /// The step in the making, and how many parts of its work are done.
+    next: SteamUniform,
+    done: usize,
+    next_buffer: Buffer,
+    /// Whether a step was finished for this picture, and for the last one.
     pub stepped: [bool; 2],
     pub fields: SteamFields,
     shared: BindGroup,
@@ -150,7 +162,8 @@ impl Steam {
         let fields = SteamFields::new(gpu, &grid, &state, quality);
         let clamp = linear_clamp(gpu);
         let gates = gpu.buffer_with("steam gates", bytemuck::cast_slice(&super::steam_solid::gates(&grid, layout)), BufferUsages::STORAGE);
-        let shared_binds = [Bind::Uniform(&fields.uniform), Bind::Sampler(&clamp), Bind::Storage(&fields.axes), Bind::Storage(&gates)];
+        let next_buffer = gpu.uniform("steam step", &state);
+        let shared_binds = [Bind::Uniform(&next_buffer), Bind::Sampler(&clamp), Bind::Storage(&fields.axes), Bind::Storage(&gates)];
         let shared_layout = gpu.layout("steam", ShaderStages::COMPUTE, &shared_binds);
         let shared = gpu.bind("steam", &shared_layout, &shared_binds);
 
@@ -180,10 +193,12 @@ impl Steam {
             ),
             thickest: task(&moving, "thickest", quarter, &[Some(read(&fields.flow)), None, None, Some(write(&rough))]),
             widen: task(&moving, "widen", quarter, &[None, None, None, Some(write(&fields.cover)), Some(write(&fields.inward)), Some(read(&rough))]),
-            solver: Solver::new(gpu, &grid, &fields, &gates),
+            solver: Solver::new(gpu, &grid, &fields, &next_buffer, &gates),
             quality,
             state,
-            owed: 0.0,
+            next: state,
+            done: 0,
+            next_buffer,
             stepped: [true; 2],
             fields,
             shared,
@@ -192,39 +207,53 @@ impl Steam {
         }
     }
 
-    /// Moves the cloud on by `dt` seconds, at most a twentieth of a second. It waits until there is enough for a step.
-    pub fn advance(&mut self, gpu: &Gpu, seen: &Seen, dt: f32, clock: Option<&mut Profiler>) {
-        self.owed += dt.max(0.0);
-        self.stepped = [self.owed >= self.quality.least_step, self.stepped[0]];
-        (self.state.since, self.state.passed) = (if self.stepped[0] { 0.0 } else { self.owed }, dt.clamp(0.0, MAX_STEP));
-        if !self.stepped[0] {
-            gpu.queue.write_buffer(&self.fields.uniform, 0, bytemuck::bytes_of(&self.state));
-            return;
+    /// Moves the cloud on by `dt` seconds. Whole steps are ready in time, and their work is spread over the pictures until then.
+    pub fn advance(&mut self, gpu: &Gpu, seen: &Seen, dt: f32, mut clock: Option<&mut Profiler>) {
+        let dt = dt.clamp(0.0, LONGEST_PICTURE);
+        self.stepped = [false, self.stepped[0]];
+        self.state.since += dt;
+        self.state.passed = dt;
+        while let Some((part, _)) = WORK.get(self.done).filter(|(_, due)| self.state.since > (due - 1e-3) * STEP) {
+            if self.done == 0 {
+                self.observe(seen);
+                gpu.queue.write_buffer(&self.next_buffer, 0, bytemuck::bytes_of(&self.next));
+            }
+            let mut encoder = gpu.device.create_command_encoder(&CommandEncoderDescriptor { label: Some("steam") });
+            self.record(*part, &mut Work::new(&mut encoder, clock.as_deref_mut()));
+            gpu.queue.submit([encoder.finish()]);
+            self.done += 1;
+            if self.done == WORK.len() {
+                self.finish();
+            }
         }
-        let dt = std::mem::take(&mut self.owed).min(MAX_STEP);
-        self.observe(seen, dt);
+        // Between two steps the layers take over from each other as smoothly as ever.
+        self.state.layer_weight = [0, 1].map(|layer| layer_at(self.state.time + self.state.since, layer).1);
         gpu.queue.write_buffer(&self.fields.uniform, 0, bytemuck::bytes_of(&self.state));
-        let mut encoder = gpu.device.create_command_encoder(&CommandEncoderDescriptor { label: Some("steam") });
-        self.record(&mut Work::new(&mut encoder, clock));
-        gpu.queue.submit([encoder.finish()]);
-        self.state.tick += 1.0;
     }
 
-    fn observe(&mut self, seen: &Seen, dt: f32) {
-        let s = &mut self.state;
+    /// The step in the making becomes what the picture shows.
+    fn finish(&mut self) {
+        self.next.tick += 1.0;
+        let (since, passed, clusters) = (self.state.since - STEP, self.state.passed, self.state.clusters);
+        self.state = SteamUniform { since, passed, clusters, ..self.next };
+        self.done = 0;
+        self.stepped[0] = true;
+    }
+
+    fn observe(&mut self, seen: &Seen) {
+        let s = &mut self.next;
         let engine = seen.engines.first().copied().unwrap_or_default();
-        s.time += dt;
-        s.dt = dt;
+        s.time += STEP;
+        s.dt = STEP;
         s.level = crate::jet_strength(&engine).clamp(0.0, 1.5) as f32;
-        s.reach = if s.level > 0.001 { (s.reach * s.reach + TIP * s.level.sqrt() * dt).sqrt() } else { 0.0 };
+        s.reach = if s.level > 0.001 { (s.reach * s.reach + TIP * s.level.sqrt() * STEP).sqrt() } else { 0.0 };
         s.deluge = (seen.stand.deluge_flow / 200.0) as f32;
         s.vent = (seen.stand.tank_vent / 0.05).clamp(0.0, 1.0) as f32;
         s.chill = (engine.chill_flow / 1.0).clamp(0.0, 1.0) as f32;
         s.turbine.w = engine.turbine_exhaust as f32;
         s.wind = Vec3::new(seen.air.wind[0] as f32, 0.0, seen.air.wind[1] as f32);
         for layer in 0..2 {
-            let at = s.time / LAYER_LIFE + 0.5 * layer as f32;
-            let count = at.floor() as u32;
+            let (count, weight) = layer_at(s.time, layer);
             if count != self.layer_count[layer] || s.tick < 0.5 {
                 self.layer_count[layer] = count;
                 s.layer_age[layer] = 0.0;
@@ -232,26 +261,24 @@ impl Steam {
                 let n = count as f32 * 2.0 + layer as f32;
                 s.layer_shift[layer] = Vec4::new(n * 5.17, n * 3.31, n * 7.73, 0.0) % 13.0;
             }
-            s.layer_age[layer] += dt;
-            s.layer_weight[layer] = 1.0 - (2.0 * at.fract() - 1.0).abs();
+            s.layer_age[layer] += STEP;
+            s.layer_weight[layer] = weight;
         }
     }
 
-    fn record(&self, work: &mut Work) {
-        {
-            let mut pass = work.compute("steam");
-            self.run(&mut pass, &self.advect);
-            self.run(&mut pass, &self.push);
-            self.run(&mut pass, &self.measure);
-            self.solver.run(&mut pass);
-            self.run(&mut pass, &self.project);
-            self.run(&mut pass, &self.carry);
-            self.run(&mut pass, &self.thickest);
-            self.run(&mut pass, &self.widen);
-        }
-        for (from, to) in self.carried.iter().zip(&self.fields.drift) {
-            let (from, to) = (from.texture(), to.texture());
-            work.encoder.copy_texture_to_texture(from.as_image_copy(), to.as_image_copy(), from.size());
+    fn record(&self, part: Part, work: &mut Work) {
+        let mut pass = work.compute("steam");
+        match part {
+            Part::Push => [&self.advect, &self.push, &self.measure].iter().for_each(|task| self.run(&mut pass, task)),
+            Part::Solve => self.solver.run(&mut pass),
+            Part::Finish => {
+                [&self.project, &self.carry, &self.thickest, &self.widen].iter().for_each(|task| self.run(&mut pass, task));
+                drop(pass);
+                for (from, to) in self.carried.iter().zip(&self.fields.drift) {
+                    let (from, to) = (from.texture(), to.texture());
+                    work.encoder.copy_texture_to_texture(from.as_image_copy(), to.as_image_copy(), from.size());
+                }
+            }
         }
     }
 
@@ -261,16 +288,17 @@ impl Steam {
     }
 }
 
+/// How many layers of fine detail `layer`'s place has seen at `time`, and how much the one there now counts.
+fn layer_at(time: f32, layer: usize) -> (u32, f32) {
+    let at = time / LAYER_LIFE + 0.5 * layer as f32;
+    (at.floor() as u32, 1.0 - (2.0 * at.fract() - 1.0).abs())
+}
+
 impl Solver {
-    fn new(gpu: &Gpu, grid: &SteamGrid, fields: &SteamFields, gates: &Buffer) -> Solver {
+    fn new(gpu: &Gpu, grid: &SteamGrid, fields: &SteamFields, step: &Buffer, gates: &Buffer) -> Solver {
         let module = gpu.shader("steam_solve");
-        let binds = [
-            Bind::Uniform(&fields.uniform),
-            Bind::Storage(&fields.axes),
-            Bind::StorageRw(&fields.pressure),
-            Bind::StorageRw(&fields.source),
-            Bind::Storage(gates),
-        ];
+        let binds =
+            [Bind::Uniform(step), Bind::Storage(&fields.axes), Bind::StorageRw(&fields.pressure), Bind::StorageRw(&fields.source), Bind::Storage(gates)];
         let shared_layout = gpu.layout("steam solver", ShaderStages::COMPUTE, &binds);
         let levels = level_table(&grid.levels());
         let buffers: Vec<_> = levels.iter().map(|l| gpu.uniform("steam level", l)).collect();
