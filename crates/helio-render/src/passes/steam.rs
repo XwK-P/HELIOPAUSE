@@ -231,16 +231,15 @@ impl Steam {
     }
 
     fn record(&self, work: &mut Work) {
-        {
-            let mut pass = work.compute("steam");
-            self.run(&mut pass, &self.advect);
-            self.run(&mut pass, &self.push);
-            self.run(&mut pass, &self.measure);
-            self.solver.run(&mut pass);
-            self.run(&mut pass, &self.project);
-            self.run(&mut pass, &self.carry);
-            self.run(&mut pass, &self.thickest);
-            self.run(&mut pass, &self.widen);
+        for (name, task) in [("air move", &self.advect), ("air push", &self.push), ("air measure", &self.measure)] {
+            self.run(&mut work.compute(name), task);
+            work.mark(name);
+        }
+        self.solver.run(&mut work.compute("air solve"));
+        work.mark("air solve");
+        for (name, task) in [("air project", &self.project), ("air carry", &self.carry), ("air thickest", &self.thickest), ("air widen", &self.widen)] {
+            self.run(&mut work.compute(name), task);
+            work.mark(name);
         }
         for (from, to) in self.carried.iter().zip(&self.fields.drift) {
             let (from, to) = (from.texture(), to.texture());

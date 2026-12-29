@@ -24,7 +24,7 @@ fn stretch(origin: vec3f, dir: vec3f, a: f32, b: f32, steam_at: f32, open: f32) 
 // What the close looks found around `pixel`, out to `wide` of them to each side, for a ray through `reach` meters of air.
 fn share_around(pixel: vec2i, reach: f32, wide: i32) -> vec2f {
     let last = vec2i(textureDimensions(part_share)) - 1;
-    let at = (vec2f(pixel) + 0.5) * 0.25 - 0.5;
+    let at = (vec2f(pixel) + 0.5) * 0.25 / f32(WIDE) - 0.5;
     var share = vec2f(0.0);
     var total = 0.0;
     for (var y = -wide; y <= wide; y++) {

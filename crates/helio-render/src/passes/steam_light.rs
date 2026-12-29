@@ -103,19 +103,21 @@ impl SteamLight {
     pub fn run(&self, gpu: &Gpu, work: &mut Work, frame: &BindGroup, steam: &mut Steam, lights: &FrameUniform) {
         steam.state.clusters = clusters(lights);
         gpu.queue.write_buffer(&steam.fields.uniform, 0, bytemuck::bytes_of(&steam.state));
-        let mut pass = work.compute("steam light");
-        pass.set_bind_group(0, frame, &[]);
-        pass.set_bind_group(1, &self.shared, &[]);
-        let mut run = |task: &Task| dispatch(&mut pass, &task.pipeline, &[(2, &task.group)], task.size);
-        run(&self.thicken);
-        run(&self.shade);
-        run(&self.settle);
-        for _ in 0..steam.quality.light_sweeps {
-            run(&self.scatter_red);
-            run(&self.scatter_black);
-        }
-        run(&self.resolve);
-        self.shrink.iter().for_each(run);
+        let mut stage = |name: &'static str, tasks: &[&Task]| {
+            {
+                let mut pass = work.compute(name);
+                pass.set_bind_group(0, frame, &[]);
+                pass.set_bind_group(1, &self.shared, &[]);
+                tasks.iter().for_each(|task| dispatch(&mut pass, &task.pipeline, &[(2, &task.group)], task.size));
+            }
+            work.mark(name);
+        };
+        stage("light thicken", &[&self.thicken]);
+        stage("light shade", &[&self.shade]);
+        stage("light settle", &[&self.settle]);
+        stage("light scatter", &[&self.scatter_red, &self.scatter_black].repeat(steam.quality.light_sweeps as usize));
+        stage("light resolve", &[&self.resolve]);
+        stage("light shrink", &self.shrink.iter().collect::<Vec<_>>());
     }
 }
 

@@ -41,7 +41,9 @@ pub struct SteamMarch {
 const TURNS: usize = 4;
 /// The view rays along each side of a block of which one looks closely at how much of the lit air lies in shadow.
 /// Matches steam_air_share.wgsl.
-const SHARE: u32 = 4;
+fn share() -> u32 {
+    if crate::tried("coarse") { 8 } else { 4 }
+}
 
 /// What the rays brought, with a layer for each of the four turns: the two parts, the distances they cover and how the
 /// steam moves across the picture, then the two parts with the lit air in them.
@@ -80,7 +82,7 @@ struct Whole {
 impl Whole {
     fn new(gpu: &Gpu, size: [u32; 2]) -> Whole {
         Whole {
-            share: gpu.target("air share", size.map(|n| n.div_ceil(SHARE)), HDR),
+            share: gpu.target("air share", size.map(|n| n.div_ceil(share())), HDR),
             parts: ["whole front", "whole back", "whole span", "whole moved"].map(|label| gpu.target(label, size, HDR)),
         }
     }
@@ -133,19 +135,25 @@ impl SteamMarch {
         }
     }
 
-    pub fn run(&self, work: &mut Work, frame: &BindGroup, images: &SteamImages, light: &SteamLight, rays: &Rays) {
-        let mut pass = work.compute("steam march");
-        pass.set_bind_group(0, frame, &[]);
-        pass.set_bind_group(2, &light.read, &[]);
-        let mut run = |pipeline, own, block: u32| {
-            pass.set_pipeline(pipeline);
-            pass.set_bind_group(1, own, &[]);
-            pass.dispatch_workgroups(images.size[0].div_ceil(block), images.size[1].div_ceil(block), 1);
+    pub fn run(&self, work: &mut Work, frame: &BindGroup, images: &SteamImages, light: &SteamLight, rays: &Rays, names: [&'static str; 4]) {
+        let mut stage = |name: &'static str, pipeline: &ComputePipeline, groups: &[&BindGroup], block: u32| {
+            {
+                let mut pass = work.compute(name);
+                pass.set_bind_group(0, frame, &[]);
+                pass.set_bind_group(2, &light.read, &[]);
+                pass.set_pipeline(pipeline);
+                for group in groups {
+                    pass.set_bind_group(1, *group, &[]);
+                    pass.dispatch_workgroups(images.size[0].div_ceil(block), images.size[1].div_ceil(block), 1);
+                }
+            }
+            work.mark(name);
         };
-        rays.followed().for_each(|turn| run(&self.march, &images.march[turn], 16));
-        run(&self.share, &images.share, 8 * SHARE);
-        rays.followed().for_each(|turn| run(&self.air, &images.air[turn], 16));
-        run(&self.gather, &images.gather, 8);
+        let of = |groups: &'_ [BindGroup; TURNS]| rays.followed().map(|turn| groups[turn].clone()).collect::<Vec<_>>();
+        stage(names[0], &self.march, &of(&images.march).iter().collect::<Vec<_>>(), 16);
+        stage(names[1], &self.share, &[&images.share], 8 * share());
+        stage(names[2], &self.air, &of(&images.air).iter().collect::<Vec<_>>(), 16);
+        stage(names[3], &self.gather, &[&images.gather], 8);
     }
 
     /// Lays what is behind the fire over the solid scene. Draw the fire after this.

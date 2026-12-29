@@ -110,6 +110,12 @@ impl Flicker {
     }
 }
 
+/// Only to measure: whether HELIO_TRY names this.
+pub(crate) fn tried(what: &str) -> bool {
+    static TRY: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| std::env::var("HELIO_TRY").unwrap_or_default());
+    TRY.split(',').any(|part| part == what)
+}
+
 pub struct Renderer {
     pub exposure: Exposure,
     /// The night sky's light: 1, or 0 for a check in the dark.
@@ -223,7 +229,7 @@ impl Renderer {
         }
         self.passes.steam.advance(&self.gpu, seen, dt, clock);
         if let Some(clock) = &mut self.passes.profiler {
-            clock.hand_over("steam air");
+            clock.hand_over("air copy");
         }
         let f = &mut self.frame;
         f.time = seen.time.seconds() as f32;
@@ -334,7 +340,7 @@ impl Renderer {
         let starting = f.emitter_count > 0 && self.lit_for < ALL_RAYS;
         let known = f.prev_exposure > 0.0;
         let brighter = if known { f.exposure / f.prev_exposure * f.kindled } else { 0.0 };
-        f.rays = f.rays.next(f.index, self.passes.steam.quality.every_ray || starting || !known, brighter);
+        f.rays = f.rays.next(f.index, tried("all") || self.passes.steam.quality.every_ray || starting || !known, brighter);
         f.jitter = halton(f.index % 16) * 2.0 / size;
         f.prev_view_proj = f.view_proj_steady;
         f.view_proj_steady = projection(camera.fov, aspect, Vec2::ZERO) * view;

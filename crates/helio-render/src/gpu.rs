@@ -101,7 +101,10 @@ impl Gpu {
     /// Loads `shaders/<name>.wgsl`, replacing each `//!include <file>` line once with that file.
     pub fn shader(&self, name: &str) -> ShaderModule {
         let mut done = HashSet::new();
-        let source = expand(name, &mut done);
+        let mut source = expand(name, &mut done);
+        if name.starts_with("steam_air_s") {
+            source = format!("const WIDE: u32 = {}u;\n{source}", if crate::tried("coarse") { 2 } else { 1 });
+        }
         self.device.create_shader_module(ShaderModuleDescriptor { label: Some(name), source: ShaderSource::Wgsl(Cow::Owned(source)) })
     }
 

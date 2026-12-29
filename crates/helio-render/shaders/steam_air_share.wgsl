@@ -52,7 +52,7 @@ fn share_air(@builtin(global_invocation_id) id: vec3u) {
     var place = vec2u(frame.index, frame.index >> 2u) & vec2u(3u);
     if frame.ray_all == 0u { place = ray_of_turn(frame.index & 3u) + (vec2u(frame.ray_turn, frame.ray_turn >> 1u) & vec2u(1u)) * 2u; }
     // At the edge the nearest whole block, whose rays have all been followed.
-    var pixel = id.xy * 4u + place;
+    var pixel = id.xy * 4u * WIDE + place;
     pixel -= (max(pixel, n - 1u) - (n - 1u) + 1u) / 2u * 2u;
     let turn = turn_of_ray(pixel);
     let span = textureLoad(part_span, pixel / 2u, turn, 0);
