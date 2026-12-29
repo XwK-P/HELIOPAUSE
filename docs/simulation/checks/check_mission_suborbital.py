@@ -525,7 +525,7 @@ MR3 = dict(COMMON, lat=28.27, lon=-80.5733, az=102.0,             # geocentric l
            CDc=([0, .9, 1.3, 30], [1.05, 1.05, 1.55, 1.55]),   # 1.55 on 30.27 sq ft S6; 1.05 below Mach 0.9 AER-M8
            retro_t=[314.0, 319.0, 324.0], retro_tb=10.0, retro_F=1000 * LBF, retro_I=230.0, retro_pitch=34.0, t_jett=374.0,  # S1; thrust U
            drogue_CDS=0.55 * A_(6 * FT), main_CDS=0.80 * A_(63 * FT),      # AER-M12 coefficients on S1 sizes
-           reef=0.1, t_reef=3.0, h_drogue=21000 * FT, h_main=10000 * FT)   # S1; reefing 615 to 618 s S1 and S2, reefed share U
+           reef=0.1, t_reef=3.0, h_drogue=21000 * FT, h_main=10000 * FT)   # S1; reefing time and reefed share U
 MR4 = dict(MR3, az=100.0, m0=65976 * LB, F0=79220 * LBF, I0=217.4)         # S2
 # MR-2 has no published liftoff mass, so it uses MR-3's. Its escape rocket, which gave the last of its speed, is replaced by a longer burn.
 MR2 = dict(MR3, F0=82680 * LBF, I0=217.2, retro_t=None, mentry=2855 * LB, mdry=1500.0, tarr=1e9)
@@ -664,8 +664,8 @@ def main():
     burn = MR3["retro_t"][-1] + MR3["retro_tb"] - MR3["retro_t"][0]
     print("  cutoff Mach %.2f, path %.1f deg from the vertical, %.0f kg left, of which %.0f kg propellant; Mach 1 at %.1f s"
           % (c["M"], 90 - c["gam"], c["m"], c["m"] - mr3["mdry"], e["sonic"]))
-    print("  separation %.1f s; retrofire at %.1f km; 0.05 g at %.1f s, %.1f km; entry peak at %.1f s, %.1f km; drogue %.1f s at %.0f m/s; main %.1f s; landing %.2f N %.2f W, %.1f m/s"
-          % (e["sep"][0], e["retro"][1] / 1e3, e["g05"][0], e["g05"][1] / 1e3, e["gent"][0], e["gent"][2] / 1e3, e["drogue"][0], e["drogue"][2], e["main"][0], latg, -l["lon"], l["V"]))
+    print("  separation %.1f s; retrofire at %.1f km; 0.05 g at %.1f s, %.1f km; entry peak at %.1f s, %.1f km; drogue %.1f s at %.0f m/s; main %.1f s at %.0f m/s, %.2f kPa; landing %.2f N %.2f W, %.1f m/s"
+          % (e["sep"][0], e["retro"][1] / 1e3, e["g05"][0], e["g05"][1] / 1e3, e["gent"][0], e["gent"][2] / 1e3, e["drogue"][0], e["drogue"][2], e["main"][0], e["main"][2], e["main"][3] / 1e3, latg, -l["lon"], l["V"]))
     case("SUB-V3", "apogee", e["apo"][1] / 1e3, 187.5, 0.01, "km", "S5", fit=True)
     case("SUB-V3", "range", l["rng"] / 1e3, 487.3, 0.01, "km", "S5", fit=True)
     case("SUB-V3", "speed at cutoff, inertial, 7,388 ft/s", c["Vi"], 7388 * FT, 0.01, "m/s", "S1")

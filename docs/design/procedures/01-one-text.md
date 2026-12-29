@@ -58,7 +58,7 @@ The sentences of the statements that a firing uses:
 
 - **A switch has a phrase for each of its states,** in the text of its family: an order ("Open the vent"), and what the Record says afterward ("the vent was opened", REC 4.6). Without one, the sentence is "Set {channel} to {state}."
 - **An expression with parentheses inside parentheses** is set as a formula under the sentence, with names in place of ids.
-- The full list, with the statements of the Seat and later, is in the second half of this document.
+- The full list, with the statements of the Seat and later, is in [document 7](07-every-sentence.md).
 
 ## 1.3 The plan as fields
 
@@ -110,7 +110,7 @@ Under the plan stand the limits, in groups: each gate by its name, then the rule
 - **A draft** is a text on the Bench. It can be changed at any time, survives a rewind and belongs to no test.
 - **A version** is a text that has been run. The starting Commit makes it, as a Commit makes a block out of a draft (BEN 1.4). It is the whole text with the defaults on its `given` lines, it never changes again, and it is named by a number that counts up for each id: "Static fire 2, version 3". The same text run again is the same version.
 - **What a test records** (REC 1.3) is the id, the version, and the value of every `given` line.
-- **The three-part rule of what a change means for a certification** is in technical design 05, section 11, and in the second half. At the Stand nothing is certified.
+- **The three-part rule of what a change means for a certification** is in technical design 05, section 11, and a later document of this folder has what the player meets of it. At the Stand nothing is certified.
 
 ## 1.7 The number of a line
 

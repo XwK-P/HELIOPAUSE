@@ -117,7 +117,7 @@ There is one bank for each part of the assembly and one for the stand. Its rows 
 | From the go on | The live trace, which grows along the Line. When a wait ends at another time than planned, the Line ahead moves along (4.5). If the test runs on past the right end, the axis becomes longer in steps of 10 s |
 | When the test has ended | The same picture, now complete, with the outcome beside the Call (REC 2.4). It stays as long as the panel of the result (5.2). After that comes the next firing ahead, and the last one is on its page in the Record |
 
-So a player reads the Line and the Call before the go, sees the live trace follow them, and has the whole firing before their eyes at the end. Wherever there is room for a strip, the starting Commit has the Line of its firing in view. An axis that moves is for flights and comes with the Seat.
+So a player reads the Line and the Call before the go, sees the live trace follow them, and has the whole firing before their eyes at the end. Wherever there is room for a strip, the starting Commit has the Line of its firing in view. A flight is too long for that, and its strips are in [9.8](09-the-cockpit.md#98-the-strips-in-flight).
 
 **The three wordings keep the face.** What is written on it is the Working one. While an instrument is selected, one line more stands at one fixed place, over the last 3 rows of the space for banks and strips. If the instrument itself is there, it stands over the first 3. For an instrument set to Plain this is its Plain sentence, for one set to Raw its Raw line, and for one set to Working its full name, its figure, and the figures of plan and band. The control that changes the wording stands beside it. It moves nothing, and it goes with the selection.
 
@@ -262,6 +262,8 @@ wording = "plain"
 
 - **It is applied to the table of 5.4,** in the order of the file, and then steps 1 to 10 run. So a change made on a large screen holds on a small one.
 - **To move an instrument** it is first taken out of its row, then put in at its `place`, counted over all channels of the row, shown or not. A place after the last means last. A `row` after the last makes a new one at the end.
+- **A bank of the player's own** is a `[[bank]]` whose id begins with `own.`, with a `name` and with `after`, the id of the bank that it stands behind. Without `after` it is the first. It is a group of its own for steps 5 to 7, and instruments come into it by their `bank`.
+- **The size of an instrument** is its field `size`: `line`, `face` for its own, or `large`.
 - **An entry may leave out** what it doesn't change. Of two entries for one instrument the later one counts, field by field.
 - **It belongs to the draft of the assembly** and goes along into its blocks. It is no part of what makes a block: changing it makes no new block and touches no Heritage.
 - **A change whose channel isn't there** is kept and does nothing. One line says so when the Console is laid out: "One change has no instrument on this article: vibration." When the sensor is back, so is the change.

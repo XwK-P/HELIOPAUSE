@@ -1,7 +1,7 @@
 //! PRP-M7: one engine from a cold pump through start, running and shutdown.
 //!
-//! The chamber fills at once, so its pressure follows the flow. Beyond the document, propellant that enters a
-//! dark chamber gathers there, and the alcohol left below its valve after cutoff burns slowly at the nozzle lip.
+//! The chamber fills at once, so its pressure follows the flow. Propellant that enters a dark chamber gathers there.
+//! Beyond the document, the alcohol left below its valve after cutoff burns slowly at the nozzle lip.
 
 use helio_math::digest::Digest;
 use helio_math::{R_U, chance, clamp, exp, max, min, sqrt};
@@ -19,7 +19,7 @@ const CHARGE_POWER: f64 = 0.25;
 const IGNITER_RISE: f64 = 0.08;
 /// The jacket fills in this time once the alcohol valve is open, s.
 const JACKET_FILL: f64 = 0.1;
-/// Unlit propellant falls out of the chamber in this time, s (unconfirmed).
+/// Unlit propellant falls out of the chamber with this time constant, s (PRP-M7).
 const FALL_TIME: f64 = 0.12;
 /// The leftover alcohol runs out and burns with this time constant, s (first-static-firing, 9,700 cd at first and
 /// 1,300 cd after 3 s).
@@ -230,8 +230,8 @@ impl EngineState {
 struct Supply {
     /// Pressure at the inlets over rated chamber pressure.
     inlet: f64,
-    /// Share of the pumps' head left by cavitation.
-    head: f64,
+    /// What the pumps can draw from, Pa. None when a tank is dry.
+    suction: Option<[f64; 2]>,
     /// Factor on the mixture ratio when one side is pressed harder than the other.
     balance: f64,
     peroxide: bool,
@@ -241,13 +241,13 @@ impl Engine {
     /// One 10 ms step.
     pub fn step(&self, s: &mut EngineState, orders: &Orders, feed: &Feed, dt: f64) -> Drawn {
         self.change_phase(s, orders, feed);
-        let supply = self.supply(s, feed);
+        let supply = self.supply(feed);
         let charge = self.turn(s, &supply, dt);
         let t = if s.running() { &mut s.run_time } else { &mut s.stop_time };
         *t += dt;
         s.igniter = clamp(s.igniter + if orders.igniter { dt } else { -dt } / IGNITER_RISE, 0.0, 1.0);
         let (hunt, drift, rough) = self.unrest(s);
-        let flow = (1.0 + hunt) * shaft::flow(s.energy, supply.inlet, self.resistance, s.valves.open(), supply.head);
+        let flow = (1.0 + hunt) * self.flow(s.energy, s.mixture, s.valves.open(), &supply);
         if flow > 0.0 {
             s.mixture = clamp(self.mixture * s.valves.balance() * supply.balance * (1.0 + drift), BURNABLE[0], BURNABLE[1]);
         }
@@ -306,18 +306,27 @@ impl Engine {
         }
     }
 
-    fn supply(&self, s: &EngineState, feed: &Feed) -> Supply {
-        let speed = s.speed() * self.rated.pump_speed;
+    fn supply(&self, feed: &Feed) -> Supply {
         let extra = |i: usize| (feed.inlet[i] - self.design.inlet_pressure[i]) / self.rated.chamber_pressure;
         let (oxygen, alcohol) = (extra(OXYGEN), extra(ALCOHOL));
-        let head = [OXYGEN, ALCOHOL].map(|i| shaft::suction_share(i, feed.inlet[i], speed, s.flows.drawn[i]));
         let wet = feed.usable[0] > 0.0 && feed.usable[1] > 0.0;
         Supply {
             inlet: if wet { shaft::INLET + 0.5 * (oxygen + alcohol) } else { 0.0 },
-            head: if wet { min(head[0], head[1]) } else { 0.0 },
+            suction: wet.then_some(feed.inlet),
             balance: sqrt((shaft::RESISTANCE + oxygen) / (shaft::RESISTANCE + alcohol)),
             peroxide: feed.peroxide > 0.0,
         }
+    }
+
+    /// Flow over rated, with the head that the suction leaves at this speed and at the flow itself. The shorter of the two
+    /// pumps counts (PRP-M8).
+    fn flow(&self, energy: f64, mixture: f64, open: f64, supply: &Supply) -> f64 {
+        let speed = sqrt(energy) * self.rated.pump_speed;
+        let rated = (self.rated.flow[0] + self.rated.flow[1]) / (1.0 + mixture);
+        let share = |i: usize, inlet: f64, drawn: f64| shaft::suction_share(i, inlet, speed, drawn);
+        let shorter = |inlet: [f64; 2], m: f64| min(share(OXYGEN, inlet[OXYGEN], m * rated * mixture), share(ALCOHOL, inlet[ALCOHOL], m * rated));
+        let left = |m: f64| supply.suction.map_or(0.0, |inlet| shorter(inlet, m));
+        shaft::settled_flow(energy, supply.inlet, self.resistance, open, left)
     }
 
     /// Moves valves and shaft on by one midpoint step, and returns the power of the starting charge.
@@ -329,7 +338,7 @@ impl Engine {
         let charge = |t: f64| if ready && charge_burns(t) { CHARGE_POWER } else { 0.0 };
         let spool = self.design.spool_time * (1.0 + self.built.spool_time);
         let rate = |v: &Valves, energy: f64, t: f64| {
-            let flow = shaft::flow(energy, supply.inlet, self.resistance, v.open(), supply.head);
+            let flow = self.flow(energy, s.mixture, v.open(), supply);
             let turbine = if supply.peroxide { v.turbine } else { 0.0 };
             let churned = if v.open() == 0.0 { CHURNING * energy } else { 0.0 };
             let load = shaft::load(energy, flow) / (1.0 + self.built.pump_efficiency) + churned;
@@ -440,6 +449,21 @@ impl Engine {
 mod tests {
     use super::*;
     use crate::design::{Built, EngineDesign};
+
+    /// Each pump needs suction for the flow that it passes itself (PRP-M8), so a leaner mixture relieves the alcohol pump.
+    #[test]
+    fn prp_m8_the_mixture_shares_the_flow_between_the_pumps() {
+        let e = Engine::new(EngineDesign::alcohol_93_kn(), Built::default(), 2);
+        let flows = |inlet: [f64; 2]| {
+            let supply = Supply { inlet: shaft::INLET, suction: Some(inlet), balance: 1.0, peroxide: true };
+            [1.0, 1.3, 1.6].map(|mixture| e.flow(1.0, mixture, 1.0, &supply))
+        };
+        let [rich, middle, lean] = flows([1.3e5, 5e5]);
+        assert!(rich > middle + 0.005 && middle > lean + 0.005, "short of oxygen: {rich} {middle} {lean}");
+        let [rich, middle, lean] = flows([5e5, 0.8e5]);
+        assert!(rich < middle - 0.005 && middle < lean - 0.005, "short of alcohol: {rich} {middle} {lean}");
+        assert_eq!(flows([5e5; 2]), [1.0; 3]);
+    }
 
     /// Total impulse and final speed of a start, two seconds of running and a shutdown.
     fn run(step: f64) -> (f64, f64) {

@@ -45,7 +45,7 @@ cargo xtask conform TST-01   # the acceptance tests of one check
 
 ## Working agreement
 
-- `main` holds what has been reviewed. Every change arrives through a pull request.
+- `main` holds what has been reviewed and tested. Every change arrives through a pull request, and the merge job takes it in. [CLAUDE.md](CLAUDE.md) says how.
 - A document is the source of truth for its own subject. When two documents disagree, fix the disagreement in a pull request instead of working around it.
 
 ## License
