@@ -164,6 +164,7 @@ The supplied text pays for its safety in propellant, as GDD 8.3 asks: its loads 
 | What happens | What the text does | What the player can do |
 |---|---|---|
 | The engine doesn't light | The engine shuts itself down after 1 s (PRP-M7). The text knows nothing of it and waits out `duration`. The chamber pressure warns (4.6) | Stop the test, or wait |
+| The pumps burst, a wall burns through or the nozzle breaks | The same. The sensors are still there and read what is left (4.8) | Stop the test, or wait |
 | The player stops the engine by its own control | The same: the step goes on to its end, and the steps panel says "The engine was stopped by hand. This step ends in 14 s." | The same |
 | A tank runs dry before the stop | Nothing. The one rule watches for too much pressure, and it falls | A rule of their own (2.6) |
 | The chamber pressure passes 1.2 times rated | Line 9 trips at the next grid time, and the ending runs from line 11 on | |

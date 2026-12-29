@@ -239,8 +239,10 @@ A channel is one measured or commandable quantity of a vehicle or Site: `engine[
 
 1. The hand with the guard lifted, until the guard closes. This is for guarded controls that have a state.
 2. An abort handler, until its run and any run it starts end. A run it starts writes at this rank.
-3. The hand (moving a control sends `TakeChannel`), until `ReturnChannel` or `Leave`, and on a test stand until the test has ended.
+3. The hand, until `ReturnChannel` or `Leave`, and on a test stand until the test has ended.
 4. The body of a `when` or `whenever`, until it ends.
+
+An order by hand takes its control by itself, also if the control stands there already. `TakeChannel` alone is for a verb.
 
 **A verb has no state that a hand could hold.** Pressing `engine.shutdown` latches nothing, and neither does its lifted guard. A run's order for the same verb always acts. Otherwise a player with a hand on Stop would hold back the rule that stops the engine. A player who wants a verb for themselves, such as the cutoff of a burn, sends `TakeChannel` for it on purpose.
 

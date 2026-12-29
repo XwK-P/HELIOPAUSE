@@ -595,6 +595,8 @@ LINE_LEAST, LINE = (int(x) for x in numbers(FACES["Line"])[:2])
 together = " ".join(words_of(D5, "5.6").split())
 check(f"at least {LINE_LEAST} cells" in together and f"It is {LINE} cells wide" in together and f"with {LINE_LEAST} cells each" in together, f"5.6 and 5.5 give a line the same width, {LINE_LEAST} to {LINE} cells")
 check(RIGHT_LEAST + 2 * LINE_LEAST <= ACROSS, f"{ACROSS:.0f} cells across hold the right column and two columns of lines")
+GAUGE, BOTTLES = (int(numbers(f)[0]) for f in re.search(r'"Gauge" and "Air" are (\d) cells wide, "Bottles" is (\d)', words_of(D5, "5.9")).groups())
+GAUGES = {"oxygen": [("Gauge", GAUGE)], "alcohol": [("Gauge", GAUGE)], "engine": [], "stand": [("Bottles", BOTTLES), ("Air", GAUGE)]}
 STRIPS = ["engine.chamber_pc", "stand.thrust", "engine.throat_wall_temp", "oxygen.level", "alcohol.level"]
 SUPPLIED = dict(FITTED)
 kind_of = {f"engine.{c}": r[2] for c, r in engine_c.items()} | {f"{t}.{c}": r[2] for t in ("oxygen", "alcohol") for c, r in tank_c.items()}
@@ -643,6 +645,33 @@ def lines_of(bank):
     return [n for row in banks[bank] for n in row if n in ALWAYS or n in GUARDED]
 
 
+def unnamed(own, most):
+    """5.4 for channels that no row names: the controls of other files in their places, then rows whose faces add up to at most so many cells."""
+    order = list(own)
+    for c in (c for c in ANSWERS if ANSWERS[c] and ANSWERS[c][0] in own and c not in own):
+        order.insert(order.index(ANSWERS[c][0]), c)
+    out, wide = [[]], 0
+    for n in order:
+        w = SIZE[face_name(n)][0] if shown(n) else 0
+        if wide + w > most:
+            out.append([])
+            wide = 0
+        out[-1].append(n)
+        wide += w
+    return out
+
+
+MOST = int(numbers(re.search(r"add up to more than (\d+) cells", section(D5, "5.4")).group(1))[0])
+bare = unnamed([f"engine.{c}" for c in engine_c] + [f"engine.{c}" for c in engine_r], MOST)
+kept, banks["engine"] = banks["engine"], bare
+_, bare_w, bare_h = open_bank("engine")
+banks["engine"] = kept
+print("\nthe supplied engine without [console] (PAC-20):")
+for row in bare:
+    print("  " + ", ".join(n for n in row if shown(n)))
+check(bare_w <= MOST and f"The first is {bare_w} × {bare_h} cells" in section(HERE / "06-checks-and-open-points.md", "6.1"), f"its bank is {bare_w} × {bare_h} cells, as PAC-20 says")
+
+
 # step 5: the groups, in the order in which the text first moves a control of theirs
 GROUPS = [["oxygen", "alcohol"], ["engine"], ["stand"]]
 moved = [where[s[2]] for s in flat(program.body) if s[0] in ("set", "do")]
@@ -661,7 +690,7 @@ def shrink(parts, room, order):
 
 
 def gate_rows(limits, room):
-    parts = {r[0]: (limits if r[3] == "one for each" else int(r[3]), int(r[4])) for r in rows(section(D3, "3.4"))[1:]}
+    parts = {r[0]: (limits if r[3].startswith("one for each") else int(r[3]), int(r[4])) for r in rows(section(D3, "3.4"))[1:]}
     return shrink(parts, room, ["What it spends", "The Call", "The answer", "The rows (3.3)"])
 
 
@@ -689,7 +718,7 @@ def lines_list(left):
 
 def layout(px_w, px_h, text, limits=3):
     cell = min(PIXELS * max(TEXT_LEAST, px_h / LINES * text), px_w / ACROSS)
-    W, H = int(px_w / cell + 1e-9), int(px_h / cell + 1e-9)
+    W, H = int(px_w / cell + 1e-6), int(px_h / cell + 1e-6)
     n_lamps = [n for b in ("oxygen", "alcohol", "engine", "stand") for row in banks[b] for n in row if n in lamps and FITTED.get(n, 1) > 0]
     times = [n for n in STRIPS if FITTED.get(n, 1) > 0]
     per_line = W // LAMP
@@ -753,6 +782,12 @@ def layout(px_w, px_h, text, limits=3):
     for i, n in enumerate(n_lamps):
         rects[("annunciator", n)] = (i % per_line * LAMP, TOP + i // per_line, LAMP, 1)
     rects[("frame", "top")], rects[("frame", "captions")] = (0, 0, W, TOP), (0, H - CAPTIONS, W, CAPTIONS)
+    for (kind, b, *again), (x, y, w, _) in [(k, v) for k, v in rects.items() if k[0] == "title"]:  # 5.4 and 5.9: the controls of a title row
+        x += w - 1
+        rects[("control", "fold " + b, *again)] = (x, y, 1, 1)
+        for name, wide in reversed(GAUGES[b]) if not again else ():
+            x -= wide
+            rects[("control", name + " " + b)] = (x, y, wide, 1)
     return dict(W=W, H=H, cell=cell, right=right, room=room, folded=[b for b in banks if b in folded], running=running, height=height, strips=strips,
                 strip_h=strip_h, lamp_lines=lamp_lines, lamps=len(n_lamps), rects=rects, gate=gate, limits=parts["The rows (3.3)"], steps=room - gate)
 
@@ -763,7 +798,7 @@ def whole(r):
     need = (ALWAYS | GUARDED) & set(placed)
     inside = all(x >= 0 and y >= 0 and x + w <= r["W"] and y + h <= r["H"] - (0 if k == ("frame", "captions") else CAPTIONS) and w > 0 and h > 0 for k, (x, y, w, h) in rects.items())
     seen, clash = set(), False
-    for x, y, w, h in rects.values():
+    for x, y, w, h in (v for k, v in rects.items() if k[0] != "control"):  # these stand in their title rows
         cells = {(cx, cy) for cx in range(x, x + w) for cy in range(y, y + h)}
         clash |= bool(cells & seen)
         seen |= cells
@@ -854,7 +889,7 @@ for c, name in short.items():
     if need > SIZE[kind][0] * PIXELS:
         tight.append((c, kind, round(need)))
     if c in ALWAYS or c in GUARDED:  # the line of a folded bank, at its narrowest
-        more = {"Setting": px(LONGEST[unit_of(c)]) + 4 + 3 * PIXELS, "Switch": 5 * PIXELS, "Guarded switch": 4 * PIXELS}.get(kind, px("no reading") + 4 + 8 + px("2.40"))
+        more = {"Setting": px(LONGEST[unit_of(c)]) + 4 + 3 * PIXELS, "Switch": 5 * PIXELS, "Guarded switch": 4 * PIXELS}.get(kind, px("no reading") + 4)
         if 4 + px(name) + 8 + more > LINE_LEAST * PIXELS:
             tight.append((c, "line", round(4 + px(name) + 8 + more)))
 check(not tight, "every short name fits its face, and the line of a folded bank at its narrowest" + (f": {tight}" if tight else ""))
@@ -865,8 +900,19 @@ for r in rows(LAMPS_TEXT)[1:]:
         on_lamp |= dict(zip(ids, (n.strip() for n in r[1].split(","))))
 wide = [n for n in on_lamp.values() if 8 + px(n) > LAMP * PIXELS]
 check(set(on_lamp) == set(lamps) and len(set(on_lamp.values())) == len(on_lamp) and not wide, f"each of the {len(on_lamp)} annunciators has a name of its own that fits" + (f": {wide}" if wide else ""))
-titles = 4 + px("Alcohol tank 100") + 8 + 3 * PIXELS, 4 + px("Stand") + 8 + 6 * PIXELS
-check(max(titles) <= LINE_LEAST * PIXELS, "a title fits with its controls for the gauges of 5.9 and for folding")
+titles = [4 + px(name) + 8 + (1 + sum(w for _, w in GAUGES[b])) * PIXELS for b, name in (("alcohol", "Alcohol tank 100"), ("engine", "Engine number 100"), ("stand", "Stand"))]
+check(max(titles) <= LINE_LEAST * PIXELS and all(4 + px(n) + 4 <= w * PIXELS for g in GAUGES.values() for n, w in g), "a title fits with its controls for the gauges of 5.9 and for folding")
+
+PANEL = RIGHT_LEAST * PIXELS
+quoted = [q.rstrip(".") for no in ("3.2", "3.4") for r in rows(section(D3, no)) if len(r) > 2 or no == "3.2" for q in re.findall(r'"([^"]+)"', " ".join(r[1:3] if no == "3.4" else r[1:2]))]
+quoted += re.findall(r'"(On record: [^"]+)"', section(D3, "3.5")) + ["Stop the test", "By hand: alcohol valve. Give it back", "By hand: 3 controls. Give all back"]
+quoted += re.findall(r'"(Stop the run\.[^"]+?)\.?"', section(HERE / "04-running-a-test.md", "4.4"))
+over = [(q, round(8 + px(q))) for q in quoted if 8 + px(q) > PANEL]
+check(len(quoted) > 25 and not over, f"the {len(quoted)} sentences that 3.2, 3.4, 3.5 and 4.4 print for the right column fit its least width" + (f": {over}" if over else ""))
+SMALL = numbers(re.search(r"in small letters (\d+) parts of 28", section(D3, "3.4")).group(1))[0]
+gate_row = lambda name, live, limit: 4 + px(name) + 8 + px(live) + 8 + width(limit, SMALL) + 4 + PIXELS
+supplied = (("Oxygen level", "0.904", "within 0.01 of 0.905"), ("Alcohol level", "0.904", "within 0.01 of 0.901"), ("Nitrogen bottles", "200", "over 150 bar"))
+check(max(gate_row(*r) for r in supplied) <= PANEL, "and so do the three rows of the supplied gate")
 
 if len(sys.argv) > 1 and sys.argv[1] in ("draw", "rects"):
     for article, change in (("supplied", {}), ("fewest", least), ("most", most)):
@@ -879,7 +925,7 @@ if len(sys.argv) > 1 and sys.argv[1] in ("draw", "rects"):
                     print(" ", name if isinstance(name, str) else " ".join(str(x) for x in name[:2]), *rect)
                 continue
             grid = [["."] * r["W"] for _ in range(r["H"])]
-            for name, (x, y, w, h) in r["rects"].items():
+            for name, (x, y, w, h) in ((k, v) for k, v in r["rects"].items() if k[0] != "control"):
                 label = short[name] if isinstance(name, str) else on_lamp.get(name[1], name[1])
                 for cy in range(y, y + h):
                     for cx in range(x, x + w):
