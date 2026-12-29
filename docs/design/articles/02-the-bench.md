@@ -21,6 +21,7 @@ The Bench is the place where the player designs (GDD 2.5). It draws, and does no
 
 - for an engine `propellants`, `throat_diameter`, `chamber_pressure`, `area_ratio`, `mixture_ratio` and `wall_material`. The thrust stands beside the throat's diameter, as the result that the player usually holds (2.4)
 - for a tank `contents`, `diameter`, `barrel_length`, `relief_pressure` and `material`
+- for every other kind the first five of its table in documents 08 and 09
 
 All others follow under the names of the subsystems, each once, under the first subsystem that it touches and in the order of the schema. A value that touches every subsystem stands under "The whole engine" or "The whole tank".
 
@@ -112,12 +113,13 @@ The Bench is where the player decides whether a firing is worth five days. Simul
 This is what the table is for. Four firings of the same design say more and more about one engine, and almost nothing about the next. The firing of a new design is the only one that narrows what the agency knows about designs.
 
 - **Any line can be asked, not only thrust.** The first firing of number 7 also narrows its throat wall from ±30 K to ±19 K. A row opens to all its lines.
+- **Taking an engine apart is a test too.** Once the job `teardown` exists ([10.3](10-wear-teardown-life-support.md#103-taking-a-unit-apart)), each unit that has fired is one more row. Its columns are the bands of `wear`.
 - **The list has at most eight rows:** the plan as it stands, the same with the next unit on hand, the same at the lowest and at the highest throttle where every line is within its limit, the same for as long as the tanks last, and the draft that is open. The player can add a plan of their own to it.
 - **Days** count until the stand is free again, with building if the unit doesn't exist yet, and at the full price of every job, whatever is already done on the day. **The order is by days,** the shortest first. The Bench doesn't rank by worth and recommends none.
 - **"Teaches nothing new"** stands beside a test that would narrow no band on the sheet by more than 1% of its width, neither for this unit nor for the next. It is the measure by which delegated flights may be advanced from a table (GDD 7.3, item 2).
 - **Reaching new conditions counts.** Five conditions of a firing are compared with those that this block has reached: the lowest thrust, the highest thrust, the mixture ratio, the length of the run and the lowest inlet pressure (PRE-M9). A condition is new when its point lies outside the range of PRE-M9, which is a novelty above 0.25, and milder ones count as covered. For one condition alone that takes about half its length scale, so a thrust 7% lower or a run longer by an eighth of the design life. A firing at 60% thrust may narrow no band of the plan at full thrust. It widens what the agency has shown, and the row says "reaches 60% thrust". Such a row never says "teaches nothing new".
 - **A test can also find a flaw,** and no list can say that beforehand. One sentence under the list says so once: "A firing can also find what nobody expects."
-- **The numbers come true.** The band after a real firing is the one the list gave, to within a tenth of its width, whatever the firing measured, unless a reading lies so far off that the agency doesn't absorb it (PRE-M3).
+- **The numbers come true.** The band after a real firing is the one the list gave, to within a tenth of its width, whatever the firing measured. There are two exceptions: a reading that lies so far off that the agency doesn't absorb it, and a finding of the inspection, which can move and widen `wear` ([PRE-M3](../../simulation/15-prediction-and-explanation.md)).
 
 ## 2.7 The Commit to build
 
