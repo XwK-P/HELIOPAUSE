@@ -2,6 +2,7 @@
 //! passing.
 
 mod conform;
+mod parts;
 mod settle;
 mod shared;
 

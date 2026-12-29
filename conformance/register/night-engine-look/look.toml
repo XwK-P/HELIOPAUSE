@@ -1,4 +1,5 @@
-# What the night engine firing looks like, measured by conformance/night-engine-look on the real simulation.
+# What the night engine firing looks like, measured by conformance/night-engine-look on the real simulation. ART-10 is measured
+# by conformance/night-engine-take and conformance/night-engine-reduced-flash.
 
 [[check]]
 id       = "ART-01"

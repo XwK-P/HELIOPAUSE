@@ -6,6 +6,7 @@ use glam::{DMat4, DVec2, DVec3, Vec2};
 use helio_render::Camera;
 use helio_render::frame::projection;
 use helio_shape::{EngineShape, MaterialId, Mesh, StandLayout, build_scene};
+use helio_ui::camera::Pose;
 
 /// Weights of red, green and blue in brightness (IEC 61966-2-1).
 pub fn luminance(p: &[f32; 4]) -> f64 {
@@ -15,6 +16,10 @@ pub fn luminance(p: &[f32; 4]) -> f64 {
 pub fn mean(values: impl IntoIterator<Item = f64>) -> f64 {
     let (sum, count) = values.into_iter().fold((0.0, 0.0), |(sum, count), v| (sum + v, count + 1.0));
     sum / count
+}
+
+pub fn through(pose: &Pose) -> Camera {
+    Camera { position: pose.position, target: pose.target, fov: pose.fov }
 }
 
 /// Which place of the scene shows in which pixel.

@@ -7,7 +7,7 @@ use conformance_register::Report;
 use conformance_rules::{Cases, Folder, Planted, Wrong, xtask};
 use serde_json::Value;
 
-use crate::shared;
+use crate::{parts, shared};
 
 pub const ROWS: &str = "conformance/register/lab/checks.toml";
 const LAB: &str = "conformance/lab/tests/lab.rs";
@@ -33,17 +33,23 @@ const MEASURED: [(&str, &str); 8] =
 
 /// What a planted test does with the text that stands for its value. A name without a value reports nothing.
 const VALUES: &str = r##"
-/// The values that this copy measures, one for each word.
+/// The values that this copy measures, one for each word. Leaves a line for each time that a test asks.
 pub fn measured(name: &str) -> Vec<f64> {
+    append("../../ran.txt".into(), name);
     let text = std::fs::read_to_string("../../values.txt").expect("the values can be read");
     let line = text.lines().find_map(|line| line.strip_prefix(name)?.strip_prefix(':')).unwrap_or_default();
     line.split_whitespace().map(|word| word.parse().expect("this test can't finish")).collect()
 }
 
-fn write(line: &str) {
-    let Some(path) = std::env::var_os("CONFORMANCE_REPORTS") else { return };
+fn append(path: std::ffi::OsString, line: &str) {
     let file = std::fs::OpenOptions::new().create(true).append(true).open(path);
-    std::io::Write::write_all(&mut file.expect("the reports can be opened"), format!("{line}\n").as_bytes()).expect("the reports can be written");
+    std::io::Write::write_all(&mut file.expect("the file can be opened"), format!("{line}\n").as_bytes()).expect("the file can be written");
+}
+
+fn write(line: &str) {
+    if let Some(path) = std::env::var_os("CONFORMANCE_REPORTS") {
+        append(path, line);
+    }
 }
 
 pub fn report(id: &str, quantity: &str, value: f64) {
@@ -92,17 +98,18 @@ pub fn repository() -> Result<Folder, String> {
 }
 
 const WORKSPACE: &str = "[workspace]\nresolver = \"3\"\nmembers = [\"conformance/*\"]\n\n[profile.dev]\ndebug = false\n";
-const USES: &str = "\n[dependencies]\nconformance-register = { path = \"../register\" }\n";
+pub const USES: &str = "\n[dependencies]\nconformance-register = { path = \"../register\" }\n";
 pub const SLOW: &str = "\n[package.metadata.conformance]\nslow = true\n";
 
-fn manifest(folder: &str, more: &str) -> String {
+pub fn manifest(folder: &str, more: &str) -> String {
     format!("[package]\nname = \"conformance-{folder}\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"GPL-3.0-or-later\"\n{more}")
 }
 
-/// Says in the manifests of the workspace, the yard and the barn how slow they are.
+/// Says in the manifests of the workspace, the yard and the barn how slow they are. The lab is quick.
 pub fn say(f: &Folder, workspace: &str, yard: &str, barn: &str) -> Planted {
     let write = |path: &str, text: String| if f.read(path).is_ok_and(|old| old == text) { Ok(()) } else { f.write(path, &text) };
     write("Cargo.toml", format!("{WORKSPACE}{workspace}"))?;
+    write("conformance/lab/Cargo.toml", manifest("lab", USES))?;
     write("conformance/yard/Cargo.toml", format!("{}{yard}", manifest("yard", USES)))?;
     write("conformance/barn/Cargo.toml", format!("{}{barn}", manifest("barn", USES)))
 }
@@ -166,6 +173,7 @@ pub fn add(cases: &mut Cases) {
     notes(cases);
     settled(cases);
     shared::add(cases);
+    parts::add(cases);
     not_built(cases);
 }
 
