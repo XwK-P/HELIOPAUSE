@@ -22,7 +22,7 @@ use helio_shape::{EngineShape, Mesh, StandLayout};
 use wgpu::*;
 
 pub use frame::Camera;
-use frame::{FrameUniform, halton, inverse, projection};
+use frame::{FrameUniform, halton, inverse, projection, ray_corner};
 use gpu::{Bind, Gpu};
 use passes::meter::Adaptation;
 use passes::plume::FIRE_DIAL;
@@ -46,6 +46,9 @@ const LOCAL_EYE: f32 = 0.6;
 /// takes at least, so that a paused game settles too.
 const STIRRED_FOR: f32 = 0.12;
 const LEAST_REST: f32 = 1.0 / 60.0;
+
+/// For this long after a fire starts every view ray through the steam is followed, s. The cloud is new in every picture.
+const ALL_RAYS: f32 = 1.0;
 
 /// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
 const LAZY_FLOW: f64 = 0.3;
@@ -139,12 +142,9 @@ pub struct Renderer {
     burned: bool,
     /// The leftover flame in the last picture, over the most there is.
     leftover_before: Option<f32>,
-    /// How long there has been fire, s.
+    /// How long the fire has burned, s, or 0 without one.
     lit_for: f32,
 }
-
-/// So long after ignition every view ray through the steam is followed, s.
-const ALL_RAYS: f32 = 1.0;
 
 impl Renderer {
     /// Creates every pipeline and everything that depends only on the scene.
@@ -330,12 +330,10 @@ impl Renderer {
         let view = glam::camera::rh::view::look_at_mat4(eye, camera.target.as_vec3(), Vec3::Y);
         let aspect = size.x / size.y;
         f.index += 1;
-        // The first pictures of a fire and those after a cut have nothing before them to go by.
-        let starting = f.emitter_count > 0 && self.lit_for < ALL_RAYS;
-        let known = f.prev_exposure > 0.0;
-        let brighter = if known { f.exposure / f.prev_exposure * f.kindled } else { 0.0 };
-        f.rays = f.rays.next(f.index, self.passes.steam.quality.every_ray || starting || !known, brighter);
         f.jitter = halton(f.index % 16) * 2.0 / size;
+        let every_ray = self.passes.steam.quality.every_ray || self.lit_for > 0.0 && self.lit_for < ALL_RAYS || f.prev_exposure <= 0.0;
+        f.every_ray = u32::from(every_ray);
+        f.ray_corner = ray_corner(f.index, every_ray);
         f.prev_view_proj = f.view_proj_steady;
         f.view_proj_steady = projection(camera.fov, aspect, Vec2::ZERO) * view;
         f.view_proj = projection(camera.fov, aspect, f.jitter) * view;

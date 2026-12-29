@@ -90,47 +90,15 @@ pub struct FrameUniform {
     pub parts_ahead: f32,
     /// How far the light has changed of late, in stops. Forgotten within a few pictures.
     pub stirred: f32,
-    /// Which view rays through the steam are followed (`Rays`).
-    pub rays: Rays,
+    /// Where in its block of pixels a view ray through the steam passes, in units of the block from its middle.
+    pub ray_corner: Vec2,
+    /// 1 if this picture follows all of them, 0 if one in four.
+    pub every_ray: u32,
+    pub ray_spare: u32,
     /// Color of the glow of the nozzle's hot lip, and its strength in cd/m².
     pub lip_glow: Vec4,
     pub emitters: [EmitterUniform; MAX_EMITTERS],
     pub lamps: [LampUniform; MAX_LAMPS],
-}
-
-/// The view rays through steam and air, of which each block of two by two has four. One picture follows all of them, or
-/// one while the other three come from the pictures before. Whose turn it is depends on the number of the picture alone.
-#[repr(C)]
-#[derive(Clone, Copy, Debug, Default, PartialEq, Pod, Zeroable)]
-pub struct Rays {
-    /// Where in its block of pixels each ray passed, in units of the block from its middle, how many pictures ago, and how
-    /// much brighter the scene is stored now than then, 0 if it is of no use.
-    each: [Vec4; 4],
-    /// 1 if this picture follows all of them.
-    all: u32,
-    /// How often each has been followed, for noise.
-    turn: u32,
-    spare: [u32; 2],
-}
-
-impl Rays {
-    /// For the picture `index`, whose light is stored `brighter` times as bright as in the last one.
-    pub fn next(mut self, index: u32, all: bool, brighter: f32) -> Rays {
-        self.turn = if all { index } else { index >> 2 };
-        self.all = u32::from(all);
-        let k = self.turn;
-        let corner = Vec2::new((k & 1) as f32, ((k ^ (k >> 1)) & 1) as f32) * 0.5 - 0.25;
-        for (i, ray) in self.each.iter_mut().enumerate() {
-            let now = all || i == index as usize % 4;
-            *ray = if now { corner.extend(0.0).extend(1.0) } else { Vec4::new(ray.x, ray.y, ray.z + 1.0, ray.w * brighter) };
-        }
-        self
-    }
-
-    /// The turns that this picture follows.
-    pub fn followed(&self) -> impl Iterator<Item = usize> {
-        self.each.map(|ray| ray.z == 0.0).into_iter().enumerate().filter_map(|(turn, now)| now.then_some(turn))
-    }
 }
 
 pub const NEAR: f32 = 0.1;
@@ -158,6 +126,13 @@ pub fn halton(i: u32) -> Vec2 {
         r
     };
     Vec2::new(radical(i + 1, 2) - 0.5, radical(i + 1, 3) - 0.5)
+}
+
+/// Where in its block of pixels the ray of picture `index` passes, in units of the block from its middle. Rays take turns,
+/// so that over 4 pictures, or 16 while one ray in four is followed, every pixel is seen.
+pub fn ray_corner(index: u32, every_ray: bool) -> Vec2 {
+    let quarter = |k: u32| Vec2::new((k & 1) as f32, ((k ^ (k >> 1)) & 1) as f32) * 0.5 - 0.25;
+    if every_ray { quarter(index) } else { quarter(index) + 0.5 * quarter(index >> 2) }
 }
 
 #[cfg(test)]

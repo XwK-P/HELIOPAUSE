@@ -32,7 +32,7 @@ pub struct SteamQuality {
     pub light_sweeps: u32,
     /// Pixels of the picture per view ray, along one side.
     pub march_scale: u32,
-    /// Follow every view ray in every picture. Otherwise three in four come from the pictures before.
+    /// Follow every view ray in every picture. Otherwise one in four is followed once the fire has burned for a moment.
     pub every_ray: bool,
     pub march_steps: u32,
 }

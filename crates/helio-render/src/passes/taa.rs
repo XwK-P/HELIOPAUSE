@@ -2,6 +2,7 @@
 
 use wgpu::*;
 
+use crate::frame::FrameUniform;
 use crate::gpu::{Bind, Gpu, HDR, draw_fullscreen};
 use crate::profile::Work;
 
@@ -13,7 +14,8 @@ pub struct TaaPass {
 /// Two images that take turns as the last result and the new one.
 pub struct TaaImages {
     pub results: [TextureView; 2],
-    groups: [BindGroup; 2],
+    /// For each of the two that may be the older one, and then for each of the two images of the steam.
+    groups: [[BindGroup; 2]; 2],
 }
 
 fn binds<'a>(lit: &'a TextureView, history: &'a TextureView, depth: &'a TextureView, steam: &'a TextureView) -> [Bind<'a>; 4] {
@@ -29,14 +31,15 @@ impl TaaPass {
         TaaPass { layout, pipeline }
     }
 
-    pub fn images(&self, gpu: &Gpu, size: [u32; 2], lit: &TextureView, depth: &TextureView, steam: &TextureView) -> TaaImages {
+    pub fn images(&self, gpu: &Gpu, size: [u32; 2], lit: &TextureView, depth: &TextureView, steam: [&TextureView; 2]) -> TaaImages {
         let results = [gpu.target("history a", size, HDR), gpu.target("history b", size, HDR)];
-        let groups = [1, 0].map(|old| gpu.bind("taa", &self.layout, &binds(lit, &results[old], depth, steam)));
+        let groups = [1, 0].map(|old| steam.map(|steam| gpu.bind("taa", &self.layout, &binds(lit, &results[old], depth, steam))));
         TaaImages { results, groups }
     }
 
     /// Writes `images.results[turn]` from the other one.
-    pub fn run(&self, work: &mut Work, frame: &BindGroup, images: &TaaImages, turn: usize) {
-        draw_fullscreen(work, "taa", &images.results[turn], false, &self.pipeline, &[frame, &images.groups[turn]]);
+    pub fn run(&self, work: &mut Work, frame: &BindGroup, images: &TaaImages, now: &FrameUniform) {
+        let turn = now.index as usize % 2;
+        draw_fullscreen(work, "taa", &images.results[turn], false, &self.pipeline, &[frame, &images.groups[turn][now.every_ray as usize]]);
     }
 }

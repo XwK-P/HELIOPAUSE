@@ -2,8 +2,8 @@
 //!include frame
 //!include fullscreen
 
-@group(1) @binding(0) var part_front: texture_2d<f32>;
-@group(1) @binding(1) var part_back: texture_2d<f32>;
+@group(1) @binding(0) var lit_front: texture_2d<f32>;
+@group(1) @binding(1) var lit_back: texture_2d<f32>;
 @group(1) @binding(2) var part_span: texture_2d<f32>;
 @group(1) @binding(3) var solid_depth: texture_depth_2d;
 
@@ -15,7 +15,7 @@ fn composite(in: Fullscreen, layer: texture_2d<f32>, behind: bool) -> vec4f {
     let depth = textureLoad(solid_depth, vec2i(in.position.xy), 0);
     var far = SKY;
     if depth > 0.0 { far = min(length(world_from_depth(in.uv, depth) - frame.camera), SKY); }
-    let at = in.uv * vec2f(n) - 0.5 - corner_of_block();
+    let at = in.uv * vec2f(n) - 0.5 - frame.ray_corner;
     let base = vec2i(floor(at));
     let f = at - floor(at);
     var sum = vec4f(0.0);
@@ -40,7 +40,7 @@ fn composite(in: Fullscreen, layer: texture_2d<f32>, behind: bool) -> vec4f {
 }
 
 @fragment
-fn composite_back_fs(in: Fullscreen) -> @location(0) vec4f { return composite(in, part_back, true); }
+fn composite_back_fs(in: Fullscreen) -> @location(0) vec4f { return composite(in, lit_back, true); }
 
 @fragment
-fn composite_front_fs(in: Fullscreen) -> @location(0) vec4f { return composite(in, part_front, false); }
+fn composite_front_fs(in: Fullscreen) -> @location(0) vec4f { return composite(in, lit_front, false); }
