@@ -1,5 +1,5 @@
 //! The campaign clock (docs/tech/02, section 3).
-//! (Practice of the merge job.)
+//! (Practice of the merge job, twice.)
 #![no_std]
 
 /// 100 ns ticks since the scene's epoch. In a campaign the epoch is J2000 in TDB.
