@@ -59,13 +59,40 @@ fn neither_calls_nor_looking_ahead_change_a_hash() {
         largest([0, 1, 2, 3].map(at_one_time))
     };
     let most = largest(std::thread::scope(|s| flights.each_ref().map(|f| s.spawn(move || of_flight(f))).map(|run| run.join().expect("every flight ends"))));
-    // A hash that never changes would agree with itself. So would one that doesn't see a millimeter, or that holds only the start
-    // and the clock: this flight goes around the Moon outside its sphere, so holding the Moon changes the craft's numbers.
+    let sees = sees_every_part_of_a_flight(&flights);
+    report("RUN-02", "different hashes, places or lists of events of one flight at one time", if sees { most } else { f64::NAN });
+}
+
+/// A hash that never changes would agree with itself, and one that leaves something out would hide a difference.
+fn sees_every_part_of_a_flight(flights: &[Scenario; 4]) -> bool {
+    let differ = |hashes: Vec<String>| hashes.iter().collect::<BTreeSet<_>>().len() == hashes.len();
+    // A millimeter, and the start and the clock are not enough: this flight goes around the Moon outside its sphere, so holding
+    // the Moon changes the craft's numbers.
     let mut nudged = flights[0].clone();
     nudged.first.r[0] += 1e-3;
     let others = [seen(&flights[0], None, PLAIN), seen(&nudged, None, PLAIN), seen(&flights[0], Some("moon"), PLAIN)].concat();
-    // The first two flights start at one place, and only their speeds differ.
-    let [slow, fast] = [0, 1].map(|n| Probe::fly(&flights[n]).hash());
-    let sees = slow != fast && others.iter().map(|s| &s.hash).collect::<BTreeSet<_>>().len() == others.len();
-    report("RUN-02", "different hashes, places or lists of events of one flight at one time", if sees { most } else { f64::NAN });
+    // It has to know that an origin is held even while this changes nothing: the origin is the Earth in both flights, and both
+    // get the same two commands. Only the last one stays, and it decides where the origin goes later.
+    let held = [[None, Some("earth")], [Some("earth"), None]].map(|origins| {
+        let mut probe = Probe::fly(&flights[0]);
+        origins.into_iter().for_each(|origin| probe.hold(origin));
+        probe.advance(flights[0].start + DAY);
+        probe.hash()
+    });
+    // The first two flights start at one place, and only their speeds differ. The others differ in one thing that sunlight or
+    // the list of events depends on. There are three targets, because a hash without them may still see whether the craft comes
+    // nearer to its target, and that is the same for two of three.
+    let cruise = &flights[3];
+    let to = |target: &str| Scenario { targets: vec![target.into()], ..cruise.clone() };
+    let starts = [
+        flights[0].clone(),
+        flights[1].clone(),
+        cruise.clone(),
+        Scenario { mass: 2.0 * cruise.mass, ..cruise.clone() },
+        Scenario { sunlit_area: 2.0 * cruise.sunlit_area, ..cruise.clone() },
+        to("venus"),
+        to("earth"),
+        to("jupiter system"),
+    ];
+    differ(others.into_iter().map(|s| s.hash).collect()) && differ(held.into()) && differ(starts.map(|s| Probe::fly(&s).hash()).into())
 }

@@ -34,6 +34,21 @@ fn calls(time: Ticks, warp: u32) -> Ticks {
     (time + each - 1) / each
 }
 
+/// Whether slow warps take as many calls as they should. In a year at a fast warp nobody notices when each call goes one grid
+/// time too far.
+fn slow_warps_go_as_far_as_they_should(scenario: &Scenario) -> bool {
+    // Times before noon on 1 January 2000 are negative, so a program may round them the other way. All of this fits into a day.
+    [-DAY, DAY].into_iter().all(|start| {
+        let mut probe = Probe::fly(&Scenario { start, ..scenario.clone() });
+        let mut clock = start;
+        [1, 60, 1_000].into_iter().all(|warp| {
+            let time = 50 * SECOND * Ticks::from(warp);
+            clock += time;
+            probe.advance_at_warp(clock, warp) == calls(time, warp)
+        })
+    })
+}
+
 /// Voyager 1 from seven weeks after Saturn, past 120 au, to 2 January 2016.
 #[test]
 fn arrives_at_the_same_place_at_every_warp() {
@@ -56,5 +71,6 @@ fn arrives_at_the_same_place_at_every_warp() {
         let fastest = fly(10_000_000);
         (coast.join().expect("the flight in Coast ends"), fastest)
     });
-    report("ESC-T3", "distance between a flight at the fastest warp and one in Coast, for each of 35 years", distance(coast, fastest) / 1e3 / years as f64);
+    let apart = if slow_warps_go_as_far_as_they_should(&scenario) { distance(coast, fastest) / 1e3 / years as f64 } else { f64::NAN };
+    report("ESC-T3", "distance between a flight at the fastest warp and one in Coast, for each of 35 years", apart);
 }

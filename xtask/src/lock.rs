@@ -44,19 +44,35 @@ pub fn strangers(text: &str) -> Result<Vec<String>, String> {
     let elsewhere = all.iter().filter_map(|p| Some((p, p.source.as_ref().filter(|source| *source != CRATES_IO)?)));
     let mut found: Vec<String> =
         elsewhere.map(|(p, source)| format!("{} {} comes from {source}. Take it from crates.io, with an exact version", p.name, p.version)).collect();
-    let (program, own) = CHECKER;
+    let (_, own) = CHECKER;
     found.extend(all.iter().filter(|p| p.name == own && p.source.is_some()).map(|_| format!("{own} is ours, and the one of that name that is fetched isn't")));
-    let mut inside: Vec<&Package> = all.iter().filter(|p| p.name == program).collect();
+    let program = CHECKER.0;
+    let ours = judging(&all).into_iter().filter(|p| p.source.is_none() && ![program, own].contains(&p.name.as_str()));
+    found.extend(ours.map(|p| format!("{program} would be built with {}, which anybody may change. Of our own code it may use {own} only", p.name)));
+    Ok(found)
+}
+
+/// What the program that judges is built from, with itself.
+fn judging(all: &[Package]) -> Vec<&Package> {
+    let mut inside: Vec<&Package> = all.iter().filter(|p| p.name == CHECKER.0).collect();
     let mut seen = 0;
     while let Some(package) = inside.get(seen).copied() {
-        let used = uses(package, &all);
+        let used = uses(package, all);
         let more: Vec<&Package> = all.iter().filter(|p| used.contains(&(&p.name, &p.version)) && !inside.contains(p)).collect();
         inside.extend(more);
         seen += 1;
     }
-    let ours = inside.iter().filter(|p| p.source.is_none() && ![program, own].contains(&p.name.as_str()));
-    found.extend(ours.map(|p| format!("{program} would be built with {}, which anybody may change. Of our own code it may use {own} only", p.name)));
-    Ok(found)
+    inside
+}
+
+/// The libraries that the program that judges would be built from and wasn't, or not in this version or with these bytes.
+pub fn new_judging(before: &str, now: &str) -> Result<Vec<String>, String> {
+    let (before, now) = (read(before)?, read(now)?);
+    let had = judging(&before);
+    let is_new = |p: &&Package| {
+        p.source.is_some() && !had.iter().any(|b| (&b.name, &b.version, &b.source, &b.checksum) == (&p.name, &p.version, &p.source, &p.checksum))
+    };
+    Ok(judging(&now).into_iter().filter(is_new).map(|p| format!("{} {}", p.name, p.version)).collect())
 }
 
 /// What came to `now` with another version, source or checksum than in `before`, and packages that use another version of

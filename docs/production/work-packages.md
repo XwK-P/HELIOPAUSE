@@ -4,18 +4,18 @@ Every piece of work up to the first release. One package is one thread, and its 
 
 Do not edit this page. It is written from [packages.toml](packages.toml) by [checks/plan.py](checks/plan.py), which also proves that there is no circle, that no two packages which could run together own the same path, and that every acceptance check, simulation model and part of release 1 has an owner.
 
-Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: S is 0.5, M is 1, L is 2.
+Which size a package has is a guess. What each size takes was measured on the first finished packages, in five-hour allowances of Puyang's Claude plan: S is 0.15, M is 0.4, L is 0.7.
 
 | Stage | Packages | Allowances | Drawing and interface |
 |---|---|---|---|
-| [Groundwork](#groundwork) | 32 | 29 | 9% |
-| [The Stand](#the-stand) | 27 | 34 | 22% |
-| [The Seat](#the-seat) | 36 | 45 | 22% |
-| [The Handover](#the-handover) | 10 | 11 | 41% |
-| [Orbit and return](#orbit-and-return) | 32 | 46.5 | 17% |
-| [Docking prototype](#docking-prototype) | 2 | 2.5 | 0% |
-| [Release 1](#release-1) | 36 | 58 | 18% |
-| All | 175 | 226 | 19% |
+| [Groundwork](#groundwork) | 32 | 10.3 | 8% |
+| [The Stand](#the-stand) | 27 | 12.1 | 22% |
+| [The Seat](#the-seat) | 36 | 16.7 | 22% |
+| [The Handover](#the-handover) | 10 | 3.9 | 42% |
+| [Orbit and return](#orbit-and-return) | 32 | 17.05 | 17% |
+| [Docking prototype](#docking-prototype) | 2 | 0.85 | 0% |
+| [Release 1](#release-1) | 36 | 20.8 | 18% |
+| All | 175 | 81.7 | 19% |
 
 ## Asks for Puyang
 
@@ -38,7 +38,7 @@ Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: S 
 | <a id="askmusic"></a>`ask/music` | **Choose the music.** Listen to the trial piece that the game plays from notes, beside three named pieces of music. Then choose: written this way, bought or commissioned. The license of bought music must allow CC BY-SA 4.0, or the files stay outside the repository. | [judge/seat](#judgeseat) | [orbit/music](#orbitmusic) | 14 |
 | <a id="askearly-access"></a>`ask/early-access` | **Decide on Early Access.** First, whether we sell the game at all, now that its source is open. If so, from orbit and return or only when release 1 is finished. No answer means finished releases only. | [judge/handover](#judgehandover) | [ask/public-build](#askpublic-build) | 2 |
 | <a id="askstore-account"></a>`ask/store-account` | **Open a store account.** A Steam account and its $100 fee. Needed to sell the game later, and it lets us find free players through Steam Playtest. | [judge/seat](#judgeseat) | [ask/public-build](#askpublic-build) | 2 |
-| <a id="askrelease-limit"></a>`ask/release-limit` | **Set a limit for release 1.** A date or an amount of work that release 1 may take after orbit and return. The measured cost of a finished change gives you the numbers to choose from. | [ground/way-of-working](#groundway-of-working) | [judge/orbit](#judgeorbit) | 2 |
+| <a id="askrelease-limit"></a>`ask/release-limit` | **Set a limit for release 1.** A date or an amount of work that release 1 may take after orbit and return. The measured cost of a finished change gives you the numbers to choose from. | [ground/way-of-working](#groundway-of-working), [judge/stand](#judgestand) | [judge/orbit](#judgeorbit) | 2 |
 | <a id="askfeel-list"></a>`ask/feel-list` | **Approve the feel list.** The ten moments you will play before release 1 ships. Fixed before the release is built. | [judge/orbit](#judgeorbit) | [ask/public-build](#askpublic-build), [release/interfaces](#releaseinterfaces) | 2 |
 | <a id="askpublic-build"></a>`ask/public-build` | **Set up for selling the game.** A lawyer, who also checks the data sets named in section 11 of the plan, a Windows signing certificate, four test machines, the answer on Windows 10, the price, and whether later releases are sold as expansions or as one growing edition. | [ask/early-access](#askearly-access), [ask/feel-list](#askfeel-list), [ask/store-account](#askstore-account) | [release/speed](#releasespeed), [release/store](#releasestore) | 30 |
 | <a id="askera-players"></a>`ask/era-players` | **Find eight players for a whole era.** Eight people who will play 25 to 40 hours each over several weeks, three of whom agree never to open the code view. Also eight new people, plus four on call, for the first two hours. | [judge/orbit](#judgeorbit) | [judge/era-players](#judgeera-players) | 21 |

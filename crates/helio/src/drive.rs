@@ -170,6 +170,18 @@ mod tests {
         }
     }
 
+    /// It hits the rock after 2,000 s. The clock stops a minute before, and going on from there is no call of its own.
+    #[test]
+    fn a_stop_for_danger_is_no_call_of_its_own() {
+        for (warp, calls) in [("", 1), (",\"warp\":60", 3000)] {
+            let text = GOOD.replace("\"1977-09-05T12:56:00Z\"", "0").replace("v = [0, 0, 0]", "v = [-1000, 0, 0]");
+            let mut probe = Probe::new(&Scenario::from_text(&text).expect("it can be used"));
+            let answer = ask(&mut probe, &format!("{{\"do\":\"advance\",\"until\":30000000000{warp}}}"));
+            assert_eq!(answer, Ok(json!({"clock": 30_000_000_000_i64, "calls": calls})), "with {warp}");
+            assert!(probe.events.iter().any(|event| matches!(event.what, What::Flight(EventKind::Impact, _))));
+        }
+    }
+
     #[test]
     fn looks_as_far_ahead_as_asked() {
         let work = |look_ahead: &str| {

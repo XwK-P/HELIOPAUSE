@@ -149,7 +149,7 @@ unit     = "km per year"
 source   = "docs/simulation/missions/escape-probe.md, section 4"
 venue    = "headless mission"
 state    = "passing"
-note     = "There is no result if the clock didn't move in as many calls as each warp needs, because a program that ignores the warp would arrive at the same place, too."
+note     = "There is no result if the clock didn't move in as many calls as each warp needs, because a program that ignores the warp would arrive at the same place, too. Warps of 1, 60 and 1,000 are counted on their own, a day before and a day after noon on 1 January 2000."
 
 [[check]]
 id       = "RUN-02"
@@ -160,7 +160,7 @@ unit     = ""
 source   = "docs/tech/02, acceptance checks"
 venue    = "component test"
 state    = "passing"
-note     = "The document says one hash. The test looks ahead 0, 1 and 30 days in calls of a day, and flies once in calls of 3 hours and once at a warp of 100,000. It also compares where the craft is and every event, because a hash that leaves something out would hide a difference. The content change mid-flight comes with the Stand, which has content, and gets a row of its own."
+note     = "The document says one hash. The test looks ahead 0, 1 and 30 days in calls of a day, and flies once in calls of 3 hours and once at a warp of 100,000. It also compares where the craft is and every event, because a hash that leaves something out would hide a difference. For the same reason there is no result if the hash is the same for two flights that differ in their place, speed, mass, sunlit area, targets, origin, or in whether the origin is held. The content change mid-flight comes with the Stand, which has content, and gets a row of its own."
 
 [[check]]
 id       = "RUN-09"

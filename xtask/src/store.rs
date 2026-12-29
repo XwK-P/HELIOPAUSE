@@ -9,7 +9,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-/// Another place for the store. The merge job gives it an empty one once a day, for a clean clone, to see that every file can still be fetched.
+/// Another place for the store. The nightly run gives it an empty one, to see that every file can still be fetched.
 const ELSEWHERE: &str = "HELIO_STORE";
 /// Below the home folder of whoever runs us. It may be deleted at any time.
 const USUAL: &str = ".cache/heliopause/fetched";

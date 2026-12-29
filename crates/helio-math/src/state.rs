@@ -1,7 +1,8 @@
 //! How the campaign's state is declared (docs/tech/04, section 3).
 //!
 //! `state!` makes a struct whose every field says how it is kept. A field without such a word doesn't compile, so
-//! nobody can add one and forget the save or the hash.
+//! whoever adds one has to choose. A wrong word does compile. So a test has to change each field that the future depends
+//! on and see that the hash changes.
 //!
 //! | Word | Saved | Hashed | For |
 //! |---|---|---|---|
