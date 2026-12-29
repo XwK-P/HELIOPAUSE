@@ -149,7 +149,7 @@ A hull point has no mass of its own. $X$ and $V$ are fixed to the hull, so in st
 
 **A round rim is one of the 16 and stands for 72 places spread evenly around it.** A step looks at four kinds: the lowest place and one on either side, any that already touch, any with a rock under it, and every ninth, which carry a tank or a nozzle that stands upright. The lowest place is the one furthest along $-\hat n$ on the round rim without its dents, with $\hat n$ the normal of the ground under the middle of the rim. It follows from the angle alone.
 
-Each place has an anchor and a plane of its own. A place that is looked at asks for its plane every 10 ms from the moment it is less than $0.2\ \text{m}+R^2/10\ \text{m}$ above the plane under the middle of the rim (Tuned), to which the height of the tallest rock under the rim is added, because the ground at the edge can stand higher than that plane. On the plain surface of SRF-M15 it does so by 5 cm in the middle case and 29 cm at most for a rim of 1.83 m radius, and by 32 cm and 1.6 m for one of 4.5 m. Halfway between two of the ninths that ground can still reach into the rim unseen, for 1.83 m by 0.3 cm in the middle case and 4 cm at most.
+Each place has an anchor and a plane of its own. A place that is looked at asks for its plane every 10 ms from the moment it is less than $0.2\ \text{m}+R^2/10\ \text{m}$ above the plane under the middle of the rim (Tuned), to which the height of the tallest rock under the rim is added. Where that is more than the 2 m of other contact points, the longer range counts. The place asks so early because the ground at the edge can stand higher than that plane. On the plain surface of SRF-M15 it does so by 5 cm in the middle case and 29 cm at most for a rim of 1.83 m radius, and by 32 cm and 1.6 m for one of 4.5 m. Halfway between two of the ninths that ground can still reach into the rim unseen, for 1.83 m by 0.3 cm in the middle case and 4 cm at most.
 
 A place may already be below the ground when it is first looked at. Its anchor then starts where the place is, because an anchor at the surface would start with a loaded spring and push the vehicle over. That holds for every new contact of a place, so a rim keeps no footprint.
 
@@ -223,7 +223,7 @@ A vehicle is **settled** when, for 0.5 s of simulation time, its speed is below 
 | Pads, wheels and hull points | Its tip margin (below) is above zero for those that bear at that moment |
 | A blunt base in soil, or airbags (SRF-M9) | The same. Each counts with the circle on which it presses, of radius $\sqrt{A/\pi}$ |
 | The only contact point that it has, as dropped hardware does | The point bears |
-| Pins that it hangs from (SRF-M12) | All of them bear, and its center of mass is below them. In wind it is also settled when its swing has stayed within 0.5° to either side for 60 s (Tuned) |
+| Pins that it hangs from (SRF-M12) | All of them bear, and its center of mass is below them. In wind it is also settled when its swing has stayed within 0.5° of its mean for 60 s (Tuned) |
 
 Without this condition a vehicle on a small body would count as settled at the top of a hop, or while it slowly falls over. On small bodies the speed limit is the smaller of 1 mm/s and $0.01\sqrt{g\,D_p}$, with $D_p$ the width of a pad, or 0.5 m for a vehicle without pads (Tuned).
 
@@ -233,7 +233,7 @@ Without this condition a vehicle on a small body would count as settled at the t
 
 A settled vehicle is **frozen**: its pose is fixed to what it rests on, which is the body-fixed frame on land, and the contact model stops. The remaining kinetic energy, at most 4 mJ for a lunar module, is booked as heat in the pads. All leg states are saved, so waking restarts from the same loads.
 
-While frozen, three margins are recomputed whenever mass changes by 1%, the center of mass moves 2 cm, or wind or thrust changes by 5% of weight. On a ship's deck they are worked out for three times the rms tilt and sway of the sea state, and again when the waves grow by a fifth (Tuned):
+While frozen, three margins are recomputed whenever mass changes by 1%, the center of mass moves 2 cm, or wind or thrust changes by 5% of weight. On a ship's deck they are worked out for three times the rms tilt of the sea state, and again when the waves grow by a fifth (Tuned). There a vehicle also needs a slip margin above 1 and a tip margin above zero at that tilt to settle after 0.5 s, or it would freeze in the quiet between two waves and never slide:
 
 | Margin | Definition | Wakes at |
 |---|---|---|
@@ -346,7 +346,7 @@ For the designer's display, with the center of mass at height $s_g$ and $e_g$ of
 
 **Seat loads.** During water impact, airbag stroke and gear contact, the acceleration that an accelerometer would read at every seat, for a rigid hull, is computed at the 1 ms step along all three seat axes and published in LOAD. Document 07's landing-injury model is driven by it.
 
-**Airbags.** A sphere of radius $R_a$ pressed in by $s$ has contact area $A=\pi(2R_as-s^2)$ and volume $V_b=\tfrac43\pi R_a^3-\pi s^2(R_a-s/3)$. Gas pressure is $p=p_i(V_{b0}/V_b)^{1.4}$ and force is $(p-p_a)A$. Venting bags lose mass through an orifice above a set pressure; sealed ones bounce with 0.75 of the speed returned (Tuned). A bag resists rolling with a torque of $0.1\,N\sqrt{A/\pi}$ (Tuned), or a single round one would never stop. A 360 kg lander at 14 m/s in a single 2.6 m sphere at 6.9 kPa gauge peaks at 25 g over 0.83 m. The bag tears when it touches rock taller than the remaining gap.
+**Airbags.** A sphere of radius $R_a$ pressed in by $s$ has contact area $A=\pi(2R_as-s^2)$ and volume $V_b=\tfrac43\pi R_a^3-\pi s^2(R_a-s/3)$. Gas pressure is $p=p_i(V_{b0}/V_b)^{1.4}$ and force is $(p-p_a)A$. Venting bags lose mass through an orifice above a set pressure; sealed ones bounce with 0.75 of the speed returned (Tuned). A bag resists rolling with a torque of up to $0.1\,N\sqrt{A/\pi}$ (Tuned), or a single round one would never stop. A 360 kg lander at 14 m/s in a single 2.6 m sphere at 6.9 kPa gauge peaks at 25 g over 0.83 m. The bag tears when it touches rock taller than the remaining gap.
 
 ### SRF-M10 Small bodies
 
@@ -398,7 +398,7 @@ Every other small body has a $p_0$ fixed by the campaign seed, log-uniform betwe
 
 ### SRF-M12 Moving decks, tower catch and skycrane
 
-**Ship deck.** The deck is a moving ground plane. Heave, pitch and roll are each a sum of 8 sine waves with periods from 0.7 to 1.5 times the wave period and phases fixed by the campaign seed, the vessel and the time interval. The rms heave is $0.7H_s/4$ and the rms tilt is half the rms wave slope (Tuned). Significant wave height $H_s$, period and wave slope come from document 04 through ENV. Waves of 2 m and 8 s give a heave speed of 0.27 m/s (1σ), and 4 m gives 0.55 m/s. SRF-M3 uses $V$ minus the deck velocity at the pad. A steel deck has $\mu$ = 0.6, or 0.2 if wet with ice. A landed booster slides when deck tilt plus sway exceed the slip margin of SRF-M5, unless a tie-down is attached.
+**Ship deck.** The deck is a moving ground plane. Heave, pitch and roll are each a sum of 8 sine waves with periods from 0.7 to 1.5 times the wave period and phases fixed by the campaign seed, the vessel and the time interval. The rms heave is $0.7H_s/4$ and the rms tilt is half the rms wave slope (Tuned). Significant wave height $H_s$, period and wave slope come from document 04 through ENV. Waves of 2 m and 8 s give a heave speed of 0.27 m/s (1σ), and 4 m gives 0.55 m/s. SRF-M3 uses $V$ minus the deck velocity at the pad. A steel deck has $\mu$ = 0.6, or 0.2 if wet with ice. A landed booster slides when the deck's tilt exceeds the slip margin of SRF-M5, unless a tie-down is attached.
 
 **Tower catch.** Two arms carry rails on gas and hydraulic struts (SRF-M4). The vehicle hangs from two pins, which are contact points on steel. Friction in the pins damps its swing with 0.1 of critical (Tuned). Mean load for mass $m$ at speed $v$ over stroke $s$ is $m(g+v^2/2s)$: a 250 t booster over 0.3 m needs 2.6 MN at 0.5 m/s, 2.9 MN at 1 m/s and 4.1 MN at 2 m/s. Capture requires each pin within the rail's length and width, arms closed at 0.2 to 1 m/s, and roll within the rail's reach. Default limits are ±1 m along the arm, ±3° in tilt, 1 m/s down and 0.5 m/s sideways (Tuned; the operator has not published them). Its technology status is Flown for boosters, on Earth.
 
