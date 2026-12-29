@@ -6,7 +6,7 @@
 # id          stage/name. One package is one thread.
 # lane        what kind of work it is.
 # who         the role that does it.
-# size        S, M or L: a guess of the AI use it takes, in five-hour allowances (see [sizes]).
+# size        S, M or L: a guess of the AI use it takes, in five-hour allowances. What one of each takes is measured (see [sizes]).
 # days        for asks and judgments instead of a size: how long people take, a guess.
 # needs       packages that must be merged, answered or judged first.
 # owns        the only paths this package may change while it runs.
@@ -38,10 +38,11 @@ later_models = [
 ]
 pending_models = []
 
+# Measured on what the groundwork finished by 29 December 2026 (production-plan.md, section 9). The first guess was 0.5, 1 and 2.
 [sizes]
-S = 0.5
-M = 1.0
-L = 2.0
+S = 0.15
+M = 0.4
+L = 0.7
 
 [[scope]]
 id = "the-line"
@@ -1898,7 +1899,7 @@ lane = "puyang"
 who = "Puyang"
 days = 2
 what = "A date or an amount of work that release 1 may take after orbit and return. The measured cost of a finished change gives you the numbers to choose from."
-needs = ["ground/way-of-working"]
+needs = ["ground/way-of-working", "judge/stand"]
 
 [[package]]
 id = "orbit/inputs"

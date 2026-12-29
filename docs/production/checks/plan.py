@@ -48,6 +48,8 @@ UNTESTED = {"handover/sentence-test", "ground/night-engine"}
 REPAIR_SHARE = 0.15  # of the work of its stage
 NEW_PLAYERS_DAYS = 7  # to call in people who have not seen it
 RUNNING_LEFT = 0.5  # of a package that has a thread
+WEEK = 7.4  # five-hour allowances in a week, read from the two meters on 29 December 2026
+FIRST_WEEK = 9.9  # what the week before it gave
 AI_SHARE_LANES = {"interface", "picture"}
 LANES = {"design", "data", "core", "physics", "content", "picture", "interface", "integration", "tests",
          "puyang", "judge"}
@@ -296,7 +298,8 @@ def render(data, pk, anc):
          "Do not edit this page. It is written from [packages.toml](packages.toml) by "
          "[checks/plan.py](checks/plan.py), which also proves that there is no circle, that no two packages which could run "
          "together own the same path, and that every acceptance check, simulation model and part of release 1 has an owner.", "",
-         "Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: "
+         "Which size a package has is a guess. What each size takes was measured on the first finished packages, in five-hour "
+         "allowances of Puyang's Claude plan: "
          + ", ".join(f"{k} is {v:g}" for k, v in data["sizes"].items()) + ".", ""]
     ai = [p for p in pk.values() if "size" in p]
     o += ["| Stage | Packages | Allowances | Drawing and interface |", "|---|---|---|---|"]
@@ -370,7 +373,7 @@ def render(data, pk, anc):
 
 
 def urgency(data, pk):
-    """Work left on the longest chain that starts with each package. People's days count as allowances."""
+    """Work left on the longest chain that starts with each package. A week holds about seven allowances, so one counts as a day."""
     users = collections.defaultdict(list)
     for i, p in pk.items():
         for n in p.get("needs", []):
@@ -556,12 +559,14 @@ def simulate(data, pk, anc, st, per_day, rework, threads, fail_once, work_ahead)
 
 def schedule(data, pk, anc):
     st = load_status()
-    print("Weeks from now to each judgment. All of it is a guess until ground/way-of-working is done.")
+    print("Weeks from now to each judgment. Measured sizes and AI use. People's days and the cost of a failure are guesses.")
     #        name        allowances a day, sizes times, threads, every judgment fails once, work ahead allowed
-    # A week holds about ten allowances, as measured from 25 to 29 December 2026.
-    cases = [("fast", 1.4, 0.5, 5, False, False), ("middle", 1.4, 1.0, 5, False, False),
-             ("ahead", 1.4, 1.0, 5, False, True), ("one fail", 1.4, 1.0, 5, True, False),
-             ("slow", 1.4, 2.5, 5, True, False)]
+    # Middle adds half to the measured sizes, for directing and for harder work than the groundwork.
+    # Slow takes them three times, which is about what we guessed before we measured.
+    a = WEEK / 7
+    cases = [("fast", FIRST_WEEK / 7, 1.0, 5, False, False), ("middle", a, 1.5, 5, False, False),
+             ("ahead", a, 1.5, 5, False, True), ("one fail", a, 1.5, 5, True, False),
+             ("slow", a, 3.0, 5, True, False)]
     res = {n: simulate(data, pk, anc, st, *c) for n, *c in cases}
     print("  " + " " * 24 + "".join(f"{n:>9}" for n, *_ in cases))
     for i in JUDGE_ORDER:
@@ -581,7 +586,7 @@ def schedule(data, pk, anc):
             chain.append(i)
         print(f"  Longest chain to {goal}: {' < '.join(reversed(chain))}")
     for n, a, r, t, f, w in cases:
-        print(f"  {n}: {a:g} allowances a day, every size times {r:g} for review and repair, {t} threads at once, "
+        print(f"  {n}: {a:.2f} allowances a day, every size times {r:g} for review and repair, {t} threads at once, "
               + ("every judgment fails once, " if f else "nothing fails, ") + ("working ahead" if w else "nobody works ahead"))
 
 
