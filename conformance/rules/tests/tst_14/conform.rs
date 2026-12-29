@@ -175,6 +175,10 @@ fn broken(cases: &mut Cases) {
     fault("a miss that grew", "LAB-04", &[("heat", "43")], &[]);
     fault("a miss whose value is no number", "LAB-04", &[("heat", "NaN")], &[]);
     fault("a miss whose test can't finish", "LAB-04", &[("heat", "stop")], &[]);
+    cases.fault("a passing check of several machines, whose test says nothing", &["LAB-03"], |f| {
+        write(f, &[("leaks", "")], &[])?;
+        f.swap(ROWS, "venue = \"headless mission\"", "venue = \"several machines\"")
+    });
 }
 
 fn not_broken(cases: &mut Cases) {
@@ -192,6 +196,10 @@ fn not_broken(cases: &mut Cases) {
     honest("a miss that is within its limit now", &[("heat", "49")], &[]);
     honest("a target for a graphics card, on a machine without one", &[], &[("pixel", "state = \"target\"")]);
     honest("a passing check for a graphics card, on a machine that has one", &[("pixel", "0.04")], &[]);
+    cases.honest("a passing check of several machines, on one alone that says so", |f| {
+        write(f, &[], &[])?;
+        f.swap(ROWS, "venue = \"graphics card\"", "venue = \"several machines\"")
+    });
 
     // Only these are asked for.
     cases.use_command(&["conform", "LAB-01"]);

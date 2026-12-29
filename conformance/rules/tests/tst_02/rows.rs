@@ -406,7 +406,7 @@ fn design_scripts(cases: &mut Cases) {
         f.becomes_main()
     };
     let to = |f: &Folder, venue: &str| edit_row(f, ROWS, LOAD, "venue", &format!("venue = {venue:?}"));
-    for venue in ["component test", "headless mission", "graphics card"] {
+    for venue in ["component test", "headless mission", "graphics card", "several machines"] {
         cases.honest(&format!("a design script that gives way to a {venue}, as a target"), move |f| {
             on_main(f)?;
             to(f, venue)?;

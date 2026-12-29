@@ -30,8 +30,8 @@ pub fn report(id: &str, quantity: &str, value: f64) {
     write(&Report { id: id.into(), quantity: quantity.into(), value: Some(value).filter(|v| v.is_finite()), not_here: None });
 }
 
-/// Says that this machine can't measure a quantity whose row has the venue `software graphics` or `graphics card`, and why,
-/// such as "no graphics driver". Without it a test that ends early looks like a check that failed.
+/// Says that this machine can't measure a quantity whose row has the venue `software graphics`, `graphics card` or
+/// `several machines`, and why, such as "no graphics driver". Without it a test that ends early looks like a check that failed.
 ///
 /// # Panics
 /// As `report` does.
