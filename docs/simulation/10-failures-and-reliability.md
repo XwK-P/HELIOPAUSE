@@ -294,9 +294,11 @@ A defect is a weak part (60%, $k_w$ uniform between 0.2 and 0.95), a short life 
 | When | The job `inspect` after a firing ([BEN 5.7](../design/articles/05-a-firing.md#57-what-a-firing-costs)), on a unit that still works | A teardown, and the same job on a unit that was lost |
 | Methods | By eye | The first four of the table |
 | What it says about wear | Whether there is more than expected, and only then how much | How much |
-| Error that stays the same at every look | 20%, keyed by serial number, because part of the unit can't be seen. Drawn anew after an overhaul | 2%, keyed by the Site where it is taken apart |
-| Error of each look | 5%, keyed by serial number and inspection number | The same |
+| Error that stays the same at every look | 20%, keyed by serial number, because part of the unit can't be seen. One draw for its wear and all its cracks, and a new one after an overhaul | 2%, keyed by the Site where it is taken apart |
+| Error of each look | 5%, keyed by serial number, inspection number and what is read | The same |
 | The unit afterward | Can be used again | Lies in parts. Whether it can be rebuilt is for the Bench to say |
+
+Two kinds of flaw have no size. A trigger flaw is found on a unit that it has broken, and nowhere else. A wrong assembly that got past the acceptance test is found when the unit is taken apart.
 
 What a reading or a flaw changes in the agency's belief, and how much wear is "more than expected", is in [PRE-M3](15-prediction-and-explanation.md#pre-m3-learning-from-a-test).
 
