@@ -66,9 +66,12 @@ impl Panel {
                 return Err(format!("{} needs a name.", channel.address));
             }
             if let Instrument::Gauge(Scale { ends: [low, high], .. }) = channel.instrument
-                && !(low < high && (high - low).is_finite())
+                && low >= high
             {
                 return Err(format!("The scale of {} has to go up, and not from {low} to {high}.", channel.address));
+            }
+            if matches!(channel.instrument, Instrument::Gauge(scale) if !scale.is_legible()) {
+                return Err(format!("Numbers can't tell the two ends of the scale of {} apart, or are too large to be written.", channel.address));
             }
         }
         let (face, size) = (Face::new(), size.map(f64::from));
@@ -91,7 +94,10 @@ impl Panel {
             if let (Instrument::Gauge(scale), Some(reading)) = (channel.instrument, view.readings.iter().find(|r| r.channel == channel.address)) {
                 let is_within = |value: f64, past: f64| (-past - SAME..=1.0 + past + SAME).contains(&scale.share(value));
                 let [low, high] = reading.band;
-                if low > high || ![reading.plan, low, high].iter().all(|value| is_within(*value, 0.0)) {
+                if low > high {
+                    return Err(format!("The band of {} has to go up, and not from {low} to {high}.", channel.address));
+                }
+                if ![reading.plan, low, high].iter().all(|value| is_within(*value, 0.0)) {
                     return Err(format!("The plan of {} and its band have to be on the scale.", channel.address));
                 }
                 if reading.live.is_some_and(|live| !is_within(live, FARTHEST)) {

@@ -21,9 +21,13 @@ const SWEEP: f64 = 6.0 * FRAC_PI_4;
 const LONG_TICK: f64 = 0.88;
 const SHORT_TICK: f64 = 0.94;
 const NEEDLE: f64 = 0.86;
-const BAND: [f64; 2] = [0.66, 0.8];
-const POINTER: [f64; 2] = [0.5, 0.86];
+const BAND: [f64; 2] = [0.62, 0.84];
 const PAST_END: f64 = 0.92;
+/// A band is at least this many units deep, so that two hatch lines six units apart cross it on the smallest dial too.
+const DEEP: f64 = 10.0;
+/// The pointer to the plan stands inside the band and touches it, so that it covers no hatching. This is where it starts, as a
+/// share of the way there.
+const POINTER: f64 = 0.55;
 /// Between a figure and what is beside it, in pixels at 1080 lines and the default text size.
 const GAP: f64 = 6.0;
 /// The figure stands at least this far below the pivot.
@@ -31,6 +35,8 @@ const FIGURE: f64 = 0.36;
 
 /// How far past an end of its scale a value may be, in lengths of the scale. The figure has room for that.
 pub const FARTHEST: f64 = 3.0;
+/// The shortest scale, in the unit that a person reads and as a share of its larger end.
+const SHORTEST: f64 = 1e-9;
 /// What stands in the place of the figure while there is no reading.
 const LOST: &str = "---";
 
@@ -45,6 +51,13 @@ impl Scale {
     /// Where a value stands, from 0 at the low end to 1 at the high one.
     pub fn share(&self, value: f64) -> f64 {
         (value - self.ends[0]) / (self.ends[1] - self.ends[0])
+    }
+
+    /// Whether its ends are so far apart that numbers can tell places on it from each other.
+    pub fn is_legible(&self) -> bool {
+        let [low, high] = self.ends.map(|end| self.shown(end));
+        let long = high - low;
+        long.is_finite() && long >= SHORTEST * low.abs().max(high.abs()).max(1.0)
     }
 
     /// In the unit that a person reads.
@@ -74,9 +87,15 @@ impl Dial {
     /// Nothing if the numbers have no room around a dial of this size.
     pub fn new(face: &Face, scale: Scale, radius: f64, sizes: Sizes) -> Option<Dial> {
         let number = |tick: &Tick| tick.label.as_ref().map(|label| beside(face.line(label, sizes.number), direction(tick.share), radius + 6.0 * sizes.grown));
+        // No number touches another one, and none is nearer to the tick of another one than that one's own.
         let has_room = |ticks: &[Tick]| {
             let places: Vec<Rect> = ticks.iter().filter_map(number).map(|line| line.place.grown(2.0 * sizes.grown)).collect();
-            (0..places.len()).all(|n| places[..n].iter().all(|other| !other.overlaps(places[n])))
+            let away = |tick: &Tick, place: Rect| {
+                let from = |part: f64| place.away(toward([0.0, 0.0], direction(tick.share), part * radius));
+                from(LONG_TICK).min(from(1.0))
+            };
+            let is_clear = |n: usize, other: usize| !places[n].overlaps(places[other]) && away(&ticks[n], places[n]) < away(&ticks[n], places[other]);
+            (0..places.len()).all(|n| (0..places.len()).all(|other| n == other || is_clear(n, other)))
         };
         let apart = 5.0 * sizes.thin / (radius * SWEEP);
         let ticks = ticks(scale.ends.map(|end| scale.shown(end)), apart, has_room)?;
@@ -130,7 +149,11 @@ impl Dial {
         let mut marks = vec![mark(Kind::Dial, Shape::Arc { center: pivot, radius: self.radius, from: START, to: START + SWEEP, width: thin }, Color::Dim)];
         for tick in &self.ticks {
             let from = if tick.label.is_some() { LONG_TICK } else { SHORT_TICK };
-            marks.push(mark(Kind::Tick { label: tick.label.clone() }, self.ray(pivot, tick.share, [from, 1.0], Stroke::Solid { width: thin }), Color::Dim));
+            marks.push(mark(
+                Kind::Tick { label: tick.label.clone() },
+                self.ray(pivot, tick.share, [from * self.radius, self.radius], Stroke::Solid { width: thin }),
+                Color::Dim,
+            ));
         }
         marks.extend(self.numbers.iter().chain([&self.unit]).map(|line| mark(Kind::Text, Shape::Text(line.clone().moved(pivot)), Color::Dim)));
         marks
@@ -141,17 +164,18 @@ impl Dial {
         let mark = |kind, shape, color| Mark { of: Some(reading.channel.clone()), kind, shape, color };
         let thin = self.sizes.thin;
         let [from, to] = reading.band.map(|edge| self.scale.share(edge));
-        let sector = Sector { center: pivot, inner: BAND[0] * self.radius, outer: BAND[1] * self.radius, from: direction(from), to: direction(to) };
+        let outer = BAND[1] * self.radius;
+        let inner = (BAND[0] * self.radius).min(outer - DEEP * thin);
+        let sector = Sector { center: pivot, inner, outer, from: direction(from), to: direction(to) };
         let hatching = Shape::Paths { paths: sector.hatched(6.0 * thin), width: thin };
         let around = |radius| Shape::Arc { center: pivot, radius, from: sector.from, to: sector.to, width: thin };
-        let edge = |share| self.ray(pivot, share, BAND, Stroke::Solid { width: thin });
-        let pointer = self.ray(pivot, self.scale.share(reading.plan), POINTER, Stroke::Hollow { width: thin, base: 8.0 * thin });
+        let edge = |share| self.ray(pivot, share, [inner, outer], Stroke::Solid { width: thin });
+        let pointer = self.ray(pivot, self.scale.share(reading.plan), [POINTER * inner, inner], Stroke::Hollow { width: thin, base: 8.0 * thin });
         let mut marks = vec![
             mark(Kind::Band, hatching, Color::Dim),
-            // The hollow of the pointer hides the hatching under it, and nothing of the edge.
             mark(Kind::PlanPointer, pointer, Color::Ink),
-            mark(Kind::Band, around(sector.inner), Color::Ink),
-            mark(Kind::Band, around(sector.outer), Color::Ink),
+            mark(Kind::Band, around(inner), Color::Ink),
+            mark(Kind::Band, around(outer), Color::Ink),
             mark(Kind::BandEdge, edge(from), Color::Ink),
             mark(Kind::BandEdge, edge(to), Color::Ink),
         ];
@@ -166,7 +190,7 @@ impl Dial {
                 let corners = self.past_end(share > 0.5).into_iter().map(|[x, y]| [x + pivot[0], y + pivot[1]]).collect();
                 marks.push(mark(Kind::PastEnd, Shape::Area(corners), color));
             }
-            marks.push(mark(Kind::Needle, self.ray(pivot, share.clamp(0.0, 1.0), [0.0, NEEDLE], stroke), color));
+            marks.push(mark(Kind::Needle, self.ray(pivot, share.clamp(0.0, 1.0), [0.0, NEEDLE * self.radius], stroke), color));
             let [low, high] = self.scale.ends.map(|end| self.scale.shown(end));
             words = printed(self.scale.shown(live), digits(high - low, reading.band.map(|edge| self.scale.shown(edge))));
         }
@@ -176,9 +200,9 @@ impl Dial {
         marks
     }
 
-    /// A line on the ray from the pivot to this place on the scale, between two shares of the radius.
+    /// A line on the ray from the pivot to this place on the scale, between two distances from the pivot.
     fn ray(&self, pivot: Point, share: f64, from_to: [f64; 2], stroke: Stroke) -> Shape {
-        let [[x1, y1], [x2, y2]] = from_to.map(|part| toward(pivot, direction(share), part * self.radius));
+        let [[x1, y1], [x2, y2]] = from_to.map(|distance| toward(pivot, direction(share), distance));
         Shape::Line { ends: [x1, y1, x2, y2], stroke }
     }
 }

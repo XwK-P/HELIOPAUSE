@@ -1,5 +1,5 @@
 //! Where everything on a panel goes. Channels stand in the order of use, from left to right and then down, as they are read
-//! (docs/direction/30, section 4.3). So a switch is beside the gauges that come before and after it.
+//! (docs/direction/30, section 4.3).
 
 use std::ops::Range;
 
@@ -11,9 +11,10 @@ use crate::sizes::Sizes;
 use crate::{Channel, Instrument};
 
 // Gaps in pixels at 1080 lines and the default text size.
-/// Around the panel, and between two channels in a row.
+/// Above the first row and below the last one.
 const EDGE: f64 = 16.0;
-const BETWEEN: f64 = 28.0;
+/// At least this much is between two channels in a row, and beside the first and the last one.
+const BETWEEN: f64 = 20.0;
 /// From a name to what it names.
 const UNDER_NAME: f64 = 14.0;
 /// How much nearer a name stands to its own dial or switch than to the row above.
@@ -46,7 +47,7 @@ enum Misfit {
 
 /// Lays out these channels with dials as large as fit. Nothing if they have no room at all.
 pub fn laid_out(face: &Face, channels: &[Channel], size: [f64; 2], sizes: Sizes) -> Option<Vec<Placed>> {
-    // It breaks names into more lines only when they have no room in fewer.
+    // At each size of the dials it breaks names into as few lines as fit.
     let most = channels.iter().map(|channel| channel.name.split(' ').count()).max().unwrap_or(1);
     let fit = |radius: f64| {
         let dials = dials(face, channels, radius, sizes).ok_or(Misfit::TooSmall)?;
@@ -99,13 +100,12 @@ impl Fit {
     fn new(face: &Face, channels: &[Channel], dials: Vec<Option<Dial>>, [width, height]: [f64; 2], sizes: Sizes, lines: usize) -> Option<Fit> {
         let of_kind = |is_gauge: bool| channels.iter().zip(&dials).filter(move |(_, dial)| dial.is_some() == is_gauge);
         let words = |is_gauge: bool| of_kind(is_gauge).map(|(channel, _)| narrowest(face, &channel.name, sizes.name, lines)).fold(0.0, f64::max);
-        // Every gauge gets the same room, and so does every switch, so that rows stand under each other.
+        // Every gauge gets the same room, and so does every switch.
         let gauge = dials.iter().flatten().map(|dial| 2.0 * dial.half).fold(words(true), f64::max);
         let switch = words(false).max(Lever::width(sizes));
         let widths: Vec<f64> = dials.iter().map(|dial| if dial.is_some() { gauge } else { switch }).collect();
         let names = channels.iter().zip(&widths).map(|(channel, width)| wrapped(face, &channel.name, sizes.name, *width)).collect();
-        let between = BETWEEN * sizes.grown;
-        let rows = rows(&widths, between, width - 2.0 * EDGE * sizes.grown)?;
+        let rows = rows(&widths, BETWEEN * sizes.grown, width)?;
         let free = |row: &Range<usize>| (width - widths[row.clone()].iter().sum::<f64>()) / (row.len() + 1) as f64;
         let gap = rows.iter().map(free).fold(f64::INFINITY, f64::min);
         let mut fit = Fit { sizes, dials, names, widths, rows, gap, first: 0.0, pitch: 0.0, pivot: 0.0 };
@@ -168,9 +168,10 @@ fn set_above(lines: Vec<Line>, [x, y]: Point, sizes: Sizes) -> Vec<Line> {
     lines.into_iter().enumerate().map(set).collect()
 }
 
-/// Breaks channels of these widths into as few rows as fit, and those into about the same width. Nothing if one is too wide
-/// for any row.
-fn rows(widths: &[f64], between: f64, room: f64) -> Option<Vec<Range<usize>>> {
+/// Breaks channels of these widths into as few rows as fit with these gaps, and those into about the same width. Nothing if
+/// one is too wide for any row.
+fn rows(widths: &[f64], between: f64, width: f64) -> Option<Vec<Range<usize>>> {
+    let room = width - 2.0 * between;
     let filled = |room: f64| {
         let (mut rows, mut from, mut used) = (Vec::new(), 0, 0.0);
         for (n, width) in widths.iter().enumerate() {

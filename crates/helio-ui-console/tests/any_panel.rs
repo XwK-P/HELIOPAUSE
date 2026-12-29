@@ -200,9 +200,9 @@ const TEXTS: [f64; 6] = [0.75, 1.0, 1.25, 1.5, 1.8, 2.0];
 fn six_gauges_and_four_switches_have_room_on_every_desk_screen() {
     let screens = [[1920, 1080], [2560, 1440], [3440, 1440], [3840, 2160]];
     assert_eq!(refused(&mut Dice(1), &screens, &TEXTS, [6, 4], 400), 0);
-    // One narrower than 16 to 9 can lack the room at nearly twice the default text size.
-    let narrower = [[1920, 1200], [1470, 956], [2940, 1912]];
-    assert_eq!(refused(&mut Dice(3), &narrower, &TEXTS[..4], [6, 4], 200), 0);
+    // Smaller and narrower ones have it up to one and a half times the default text size. Beyond that some panels are refused.
+    let others = [[1280, 720], [1470, 956], [1920, 1200], [2940, 1912]];
+    assert_eq!(refused(&mut Dice(3), &others, &TEXTS[..4], [6, 4], 200), 0);
 }
 
 #[test]

@@ -28,6 +28,12 @@ impl Rect {
         self.left < other.right() && other.left < self.right() && self.top < other.bottom() && other.top < self.bottom()
     }
 
+    /// How far a point is from it. Nothing for a point on it.
+    pub fn away(self, [x, y]: Point) -> f64 {
+        let past = |low: f64, high: f64, at: f64| (low - at).max(at - high).max(0.0);
+        past(self.left, self.right(), x).hypot(past(self.top, self.bottom(), y))
+    }
+
     /// Larger by this much on every side.
     pub fn grown(self, by: f64) -> Rect {
         Rect { left: self.left - by, top: self.top - by, width: self.width + 2.0 * by, height: self.height + 2.0 * by }

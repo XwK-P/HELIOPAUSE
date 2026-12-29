@@ -1,8 +1,8 @@
 //! Hatching at 45° inside a part of a ring, which is how a band looks on a gauge (docs/direction/30, section 2.1).
 
-use std::f64::consts::{FRAC_1_SQRT_2, TAU};
+use std::f64::consts::{FRAC_PI_2, FRAC_PI_4, TAU};
 
-use crate::geometry::Point;
+use crate::geometry::{Point, toward};
 
 /// The part of a ring from one direction clockwise to another.
 #[derive(Clone, Copy, Debug)]
@@ -15,26 +15,31 @@ pub struct Sector {
 }
 
 impl Sector {
-    /// Lines that rise to the right, `apart` from each other. They stay where they are when the sector moves over them.
+    /// Lines at 45° to the direction of the sector's middle, `apart` from each other. The middle is halfway between two of them,
+    /// so that a needle there covers neither. None runs along a side, so two cross even the narrowest sector if it is half as
+    /// deep again as they are apart.
     pub fn hatched(&self, apart: f64) -> Vec<Vec<Point>> {
-        let most = (self.outer / apart).floor() as i32;
-        (-most..=most).flat_map(|n| self.within(f64::from(n) * apart)).collect()
+        let middle = (self.from + self.to) / 2.0;
+        let slant = middle + FRAC_PI_4;
+        let first = apart / 2.0 - (self.inner + self.outer) / 2.0 * FRAC_PI_4.sin();
+        let count = |room: f64| (room / apart).floor() as i32;
+        (-count(self.outer + first)..=count(self.outer - first)).flat_map(|n| self.within(slant, first + f64::from(n) * apart)).collect()
     }
 
-    /// The pieces inside of the line that passes the center at this distance.
-    fn within(&self, distance: f64) -> Vec<Vec<Point>> {
-        let foot = [self.center[0] + distance * FRAC_1_SQRT_2, self.center[1] + distance * FRAC_1_SQRT_2];
-        let on = |along: f64| [foot[0] + along * FRAC_1_SQRT_2, foot[1] - along * FRAC_1_SQRT_2];
+    /// The pieces inside of a line with this slant that passes the center at this distance.
+    fn within(&self, slant: f64, distance: f64) -> Vec<Vec<Point>> {
+        let foot = toward(self.center, slant + FRAC_PI_2, distance);
+        let on = |along: f64| toward(foot, slant, along);
         let mut cuts: Vec<f64> = Vec::new();
         for radius in [self.inner, self.outer] {
             let half = (radius * radius - distance * distance).max(0.0).sqrt();
             cuts.extend([-half, half]);
         }
         for side in [self.from, self.to] {
-            let (down, across) = side.sin_cos();
+            let (down, across) = (slant - side).sin_cos();
             // Where the line crosses the ray, or the ray's other half, which `holds` leaves out.
-            if (across + down).abs() > f64::EPSILON {
-                cuts.push(distance * (across - down) / (across + down));
+            if down.abs() > f64::EPSILON {
+                cuts.push(-distance * across / down);
             }
         }
         cuts.sort_by(f64::total_cmp);

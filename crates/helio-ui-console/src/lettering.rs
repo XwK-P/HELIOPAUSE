@@ -28,7 +28,7 @@ impl Line {
     }
 }
 
-/// The least width of a letter's place, as a share of a capital's height. Only `'` and `|` are narrower than this.
+/// The least width of a letter's place, as a share of a capital's height. Marks such as a comma are narrower than this.
 const NARROWEST: f64 = 0.4;
 
 /// The part of a TrueType file that says how large its letters are. Distances in it are in units of the face.
