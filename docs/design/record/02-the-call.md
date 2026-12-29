@@ -17,7 +17,7 @@ There is no fourth. Whether something will fail isn't a Call of its own: "it sto
 | No. | Id | Kind | Shown as | Measured as | From |
 |---|---|---|---|---|---|
 | 1 | `runs-at` | value, Pa | Runs at | The average of `chamber_pc` over the steady part of the run (2.3) | the Stand |
-| 2 | `stops-after` | time, s | Stops after | From the start command to the last moment at which `chamber_pc` read at least half of its planned steady value | the Stand |
+| 2 | `stops-after` | time, s | Stops after | From the start command to the last moment at which `chamber_pc` read at least half of the pressure asked for (4.4) | the Stand |
 | 3 | `next-gate-after` | time, s | Next gate after | From this gate to the passing of the next, or to the end of the Procedure if there is none | the Seat |
 
 Later stages add the peak height, the burnout, the landing point, an arrival and the year of a crossing. Each names its measure in one sentence like these, taken from a reading and never from the truth.

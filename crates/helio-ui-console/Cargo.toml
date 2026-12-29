@@ -10,3 +10,9 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+helio-command.workspace = true
+helio-view.workspace = true
+helio-ui.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
