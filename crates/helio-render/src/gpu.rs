@@ -230,7 +230,11 @@ impl Gpu {
 /// Draws a full-screen pass over `target`, keeping or clearing what is there.
 pub fn draw_fullscreen(work: &mut Work, label: &str, target: &TextureView, keep: bool, pipeline: &RenderPipeline, groups: &[&BindGroup]) {
     let load = if keep { LoadOp::Load } else { LoadOp::Clear(Color::TRANSPARENT) };
-    let mut pass = work.render(label, &[Some(color(target, load))], None);
+    cover(&mut work.render(label, &[Some(color(target, load))], None), pipeline, groups);
+}
+
+/// Draws over the whole target of a pass.
+pub fn cover(pass: &mut RenderPass, pipeline: &RenderPipeline, groups: &[&BindGroup]) {
     pass.set_pipeline(pipeline);
     for (i, group) in groups.iter().enumerate() {
         pass.set_bind_group(i as u32, *group, &[]);

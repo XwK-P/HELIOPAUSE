@@ -80,47 +80,64 @@ fn steam_nearby(uv: vec2f) -> vec4f {
     return most;
 }
 
+// What nine looks around a pixel find in the newest frame.
+struct Around { sum: vec3f, squares: vec3f }
+
+fn look(around: ptr<function, Around>, at: vec2i) -> vec3f {
+    let c = to_ycocg(squeeze(textureLoad(lit, clamp(at, vec2i(0), vec2i(frame.size) - 1), 0).rgb));
+    (*around).sum += c;
+    (*around).squares += c * c;
+    return c;
+}
+
 const STILL_RANGE: f32 = 3.0;     // standard deviations
 const STILL_TRUST: f32 = 0.75;
+// Pixels from one look around a pixel of the cloud to the next. With the pixels per ray, 2 or 4, each pixel of a ray's
+// block would find another answer, and the blocks would show. Tuned by judgment.
+const APART: i32 = 3;
 const STIRRED_BLEND: f32 = 0.6;   // share of the newest frame while the light jumps
 
 @fragment
 fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let pixel = vec2i(in.position.xy);
-    let last = vec2i(frame.size) - 1;
-    var mean = vec3f(0.0);
-    var square = vec3f(0.0);
-    var here = vec3f(0.0);
+    var around = Around();
     var weight = 0.0;
     var closest = 0.0;
     var now = vec3f(0.0);
-    for (var y = -1; y <= 1; y++) {
-        for (var x = -1; x <= 1; x++) {
-            let q = clamp(pixel + vec2i(x, y), vec2i(0), last);
-            let c = to_ycocg(squeeze(textureLoad(lit, q, 0).rgb));
-            mean += c;
-            square += c * c;
-            // Undo this frame's sub-pixel shift, so that a still picture stays put.
-            let d = vec2f(f32(x), f32(y)) - vec2f(frame.jitter.x, -frame.jitter.y) * 0.5 * frame.size;
-            let w = exp(-2.2 * dot(d, d));
-            now += c * w;
-            weight += w;
-            closest = max(closest, textureLoad(scene_depth, q, 0));
-        }
+    for (var k = 0; k < 9; k++) {
+        let o = vec2i(k % 3, k / 3) - 1;
+        let c = look(&around, pixel + o);
+        // Undo this frame's sub-pixel shift, so that a still picture stays put.
+        let d = vec2f(o) - vec2f(frame.jitter.x, -frame.jitter.y) * 0.5 * frame.size;
+        let w = exp(-2.2 * dot(d, d));
+        now += c * w;
+        weight += w;
+        closest = max(closest, textureLoad(scene_depth, clamp(pixel + o, vec2i(0), vec2i(frame.size) - 1), 0));
     }
-    mean /= 9.0;
     now /= weight;
-    let spread = sqrt(max(square / 9.0 - mean * mean, vec3f(0.0)));
     var before = previous_uv(in.uv, closest);
     let steam = steam_nearby(in.uv);
     // A wire in front of the cloud stays where it is while the cloud drifts by behind it.
     let in_front = closest > 0.0 && length(world_from_depth(in.uv, closest) - frame.camera) * steam.z < steam.w;
-    if steam.z > 0.5 && !in_front { before = in.uv + steam.xy / steam.z; }
+    let cloudy = steam.z > 0.5 && !in_front;
+    if cloudy { before = in.uv + steam.xy / steam.z; }
+    // Where one ray through the steam covers several pixels, those beside a pixel show no more than it does itself. What
+    // the cloud looks like around there takes a wider look, or each picture's few rays would stand alone as grain.
+    let coarse = cloudy && f32(textureDimensions(steam_moved).x) < 0.75 * frame.size.x;
+    if coarse {
+        for (var k = 0; k < 9; k++) { look(&around, pixel + (vec2i(k % 3, k / 3) - 1) * APART); }
+    }
+    let looks = select(9.0, 18.0, coarse);
+    let mean = around.sum / looks;
+    let spread = sqrt(max(around.squares / looks - mean * mean, vec3f(0.0)));
     let known = frame.prev_exposure > 0.0 && all(before > vec2f(0.0)) && all(before < vec2f(1.0));
     if !known { return vec4f(release(from_ycocg(now)), steam.z); }
     // Where the light jumps with the fire's, the last pictures are brought nearer to the new light and count for less,
     // or a dark ring of the old one would stay around everything that stands before the sky.
-    let last_seen = history_at(before) * (frame.exposure / frame.prev_exposure);
+    var last_seen = vec3f(0.0);
+    // Such a cloud has nothing that needs the sharper look back.
+    if coarse { last_seen = textureSampleLevel(history, linear_clamp, before, 0.0).rgb; } else { last_seen = history_at(before); }
+    last_seen *= frame.exposure / frame.prev_exposure;
     let most = clamp(frame.kindled, 0.5, 2.0);
     let grown = clamp(luminance(release(from_ycocg(mean))) / max(luminance(last_seen), 1e-9), min(most, 1.0), max(most, 1.0));
     let old = to_ycocg(squeeze(last_seen * grown));

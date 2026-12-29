@@ -137,8 +137,6 @@ pub struct Steam {
     next: SteamUniform,
     done: usize,
     next_buffer: Buffer,
-    /// Whether a step was finished for this picture, and for the last one.
-    pub stepped: [bool; 2],
     pub fields: SteamFields,
     shared: BindGroup,
     advect: Task,
@@ -200,7 +198,6 @@ impl Steam {
             next: state,
             done: 0,
             next_buffer,
-            stepped: [true; 2],
             fields,
             shared,
             carried,
@@ -211,7 +208,6 @@ impl Steam {
     /// Moves the cloud on by `dt` seconds. Whole steps are ready in time, and their work is spread over the pictures until then.
     pub fn advance(&mut self, gpu: &Gpu, seen: &Seen, dt: f32, mut clock: Option<&mut Profiler>) {
         let dt = dt.clamp(0.0, LONGEST_PICTURE);
-        self.stepped = [false, self.stepped[0]];
         self.state.since += dt;
         self.state.passed = dt;
         while let Some((part, _)) = WORK.get(self.done).filter(|(_, due)| self.state.since > (due - 1e-3) * STEP) {
@@ -238,7 +234,6 @@ impl Steam {
         let (since, passed, clusters) = (self.state.since - STEP, self.state.passed, self.state.clusters);
         self.state = SteamUniform { since, passed, clusters, ..self.next };
         self.done = 0;
-        self.stepped[0] = true;
     }
 
     fn observe(&mut self, seen: &Seen) {

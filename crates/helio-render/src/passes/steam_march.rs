@@ -7,7 +7,7 @@ use super::shadows::Shadows;
 use super::steam::Steam;
 use super::steam_light::SteamLight;
 use crate::frame::FrameUniform;
-use crate::gpu::{Bind, Gpu, HDR, draw_fullscreen};
+use crate::gpu::{Bind, Gpu, HDR, cover};
 use crate::profile::Work;
 
 /// Everything whose size follows the window.
@@ -126,13 +126,13 @@ impl SteamMarch {
     }
 
     /// Lays what is behind the fire over the solid scene. Draw the fire after this.
-    pub fn composite_back(&self, work: &mut Work, frame: &BindGroup, images: &Rays, lit: &TextureView) {
-        draw_fullscreen(work, "steam behind the fire", lit, true, &self.back, &[frame, &images.composite]);
+    pub fn composite_back(&self, pass: &mut RenderPass, frame: &BindGroup, images: &Rays) {
+        cover(pass, &self.back, &[frame, &images.composite]);
     }
 
     /// Lays what is in front of the fire over everything.
-    pub fn composite_front(&self, work: &mut Work, frame: &BindGroup, images: &Rays, lit: &TextureView) {
-        draw_fullscreen(work, "steam in front of the fire", lit, true, &self.front, &[frame, &images.composite]);
+    pub fn composite_front(&self, pass: &mut RenderPass, frame: &BindGroup, images: &Rays) {
+        cover(pass, &self.front, &[frame, &images.composite]);
     }
 }
 

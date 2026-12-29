@@ -25,10 +25,12 @@ fn composite(in: Fullscreen, layer: texture_2d<f32>, behind: bool) -> vec4f {
         let q = clamp(base + o, vec2i(0), n - 1);
         let s = textureLoad(part_span, q, 0);
         let side = mix(1.0 - f, f, vec2f(o));
-        let w = (side.x * side.y + 0.002) / (0.02 + abs(s.x - far) / far);
         var c = textureLoad(layer, q, 0);
-        // A thin beam in front of the steam must not be covered by what lies behind it.
         let start = select(s.y, s.z, behind);
+        // Where a ray ends counts for as much as can be seen of it through the steam before both.
+        let seen = select(1.0, c.a, start > 0.0 && start < min(far, s.x));
+        let w = (side.x * side.y + 0.002) / (0.02 + seen * abs(s.x - far) / far);
+        // A thin beam in front of the steam must not be covered by what lies behind it.
         if far < s.x * 0.97 && start > 0.0 {
             let share = smoothstep(start - 0.5, start + 3.0, far);
             c = vec4f(c.rgb * share, mix(1.0, c.a, share));
