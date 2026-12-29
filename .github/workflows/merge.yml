@@ -63,8 +63,9 @@ jobs:
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
-          # `failure` blames the change. Nothing else may.
-          refuse() { printf 'state=%s\nwhy=%s\n' "$1" "$(head -n 1 <<< "$2" | cut -c 1-130)" >> "$GITHUB_OUTPUT"; echo "$2"; exit 1; }
+          # `failure` blames the change. Nothing else may. GitHub obeys a line that begins with `::`, so none here begins with
+          # a text of the change.
+          refuse() { printf 'state=%s\nwhy=%s\n' "$1" "$(head -n 1 <<< "$2" | cut -c 1-130)" >> "$GITHUB_OUTPUT"; sed 's/^/| /' <<< "$2"; exit 1; }
           [[ $CHANGE =~ ^[0-9]+$ && $HEAD =~ ^[0-9a-f]{40}$ ]] || refuse error "Name the number of a pull request and the full id of its commit"
           git diff --quiet "$GITHUB_SHA" HEAD -- .github || refuse error "The merge job itself changed while this waited. Ask again"
           rules=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/$ONTO" --jq '[.[] | select(.type == "required_status_checks")] | length')
@@ -79,7 +80,7 @@ jobs:
             echo "Tested with main at: $(git rev-parse HEAD)"
             [[ -z $AGREED ]] || echo "The technical director agreed: $AGREED"
             echo "Run: $RUN"
-          } | tee message.txt
+          } > message.txt
           git update-ref refs/remotes/origin/main HEAD
           git fetch --no-tags origin "$HEAD"
           unset GH_TOKEN
@@ -210,7 +211,7 @@ jobs:
           COMMIT: ${{ needs.make.outputs.commit }}
           TESTED: ${{ needs.linux.result }} ${{ needs.arm.result }} ${{ needs.slow.result }}
         run: |
-          refuse() { printf 'state=%s\nwhy=%s\n' "$1" "$(head -n 1 <<< "$2" | cut -c 1-130)" >> "$GITHUB_OUTPUT"; echo "$2"; exit 1; }
+          refuse() { printf 'state=%s\nwhy=%s\n' "$1" "$(head -n 1 <<< "$2" | cut -c 1-130)" >> "$GITHUB_OUTPUT"; sed 's/^/| /' <<< "$2"; exit 1; }
           git fetch handed/candidate/candidate.bundle refs/heads/candidate
           if [[ $TESTED != "success success success" ]]; then
             cat handed/results-*/verify.txt > said.txt || true
@@ -257,7 +258,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.make.outputs.main || github.ref_name }}
+          ref: ${{ github.sha }} # its script runs here, so no other job may choose it. `make` saw that .github is the same now
           fetch-depth: 0
       - name: Say what is wrong, if something is
         env:
@@ -280,6 +281,7 @@ jobs:
           BY_HAND: ${{ needs.make.outputs.by-hand }}
         run: |
           say() { .github/say.sh "$HEAD" "$1" "$2"; exit 1; }
+          [[ $(git rev-parse "refs/remotes/origin/$ONTO") == "$MAIN" ]] || say error "$ONTO moved meanwhile. Ask again"
           git fetch handed/candidate/candidate.bundle refs/heads/candidate
           # Whatever another job says, main gets the merge of the two and new states of checks, and nothing else.
           made=$(git log -1 --format='%P %T' "$COMMIT")
@@ -288,9 +290,13 @@ jobs:
           if [[ -s handed/settled/settled.diff ]]; then
             git read-tree "$COMMIT"
             git apply --cached handed/settled/settled.diff
-            others=$(git diff --cached --raw "$COMMIT" | grep -vP '^:100644 100644 \w+ \w+ M\tconformance/register/[\w/-]+\.toml$' || true)
-            lines=$(git diff --cached --no-ext-diff --unified=0 "$COMMIT" | grep '^[-+]' | grep -vP '^(--- a/|\+\+\+ b/|-(state|error)\s*=|\+state\s*=\s*"passing")' || true)
-            [[ -z $others$lines ]] || say error "The new states of checks change something else too"
+            others=$(git diff --cached --raw "$COMMIT" | grep -vP '^:100644 100644 \w+ \w+ M\tconformance/register/(?!(.*/)?Cargo\.)[\w/-]+\.toml$' || true)
+            lines=$(git diff --cached --text --no-ext-diff --no-color --unified=0 "$COMMIT" | tr '\0' '?' | grep '^[-+]' | grep -vE '^(--- a|\+\+\+ b)/' || true)
+            # A new line is an old one with another state, and only an error goes for good.
+            state='(state *= *)"[a-z]+"( *(#.*)?)'
+            others+=$(grep -vE "^(\+|-$state\$|-error *=)" <<< "$lines" || true)
+            [[ -z $others && $(sed -nE "s/^-$state\$/+\1\"passing\"\2/p" <<< "$lines") == "$(grep '^+' <<< "$lines")" ]] ||
+              say error "The new states of checks change something else too"
             next=$(git commit-tree "$(git write-tree)" -p "$COMMIT" -m "Set to passing what passed for the first time with #$CHANGE")
             git show --stat "$next"
           fi
