@@ -9,7 +9,7 @@ The committed state of the world: what is saved, copied and hashed. There are tw
 
 **Rules**
 - Ordered containers only. No clocks, files or threads.
-- Every struct of the campaign is declared with `helio_math::state!`, which marks each field as `saved`, `label` or `cache`. An unmarked field doesn't compile. The hash walks the saved ones by name.
+- Every struct of the campaign is declared with `helio_math::state!`, which marks each field as `saved`, `label` or `cache`. An unmarked field doesn't compile, but a wrong mark does. The hash walks the saved ones by name. `any_change_of_state_changes_the_hash` has a line for each of them, and a new one needs its own.
 - Each object has a hash of its own, and the World's goes over those. `object_hashes` names the object that differs.
 - The World holds what is certain: a craft at its anchor, the start of the step that spans the clock. Steps ahead of the clock belong to the Runner.
 - `waiting` holds commands that have not taken hold, because a saved campaign must carry them out, too.

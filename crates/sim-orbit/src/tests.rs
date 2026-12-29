@@ -222,6 +222,18 @@ fn the_flight_ends_where_the_sky_does() {
     assert!(flight.leg(&flight.begin(FIRST, from, first), &mut 0).is_ok());
 }
 
+/// The approach is over at the start, so nothing happens on the way.
+#[test]
+fn a_flight_that_starts_at_its_closest_tells_of_no_approach() {
+    let sky = Ephemeris::at_rest([(Body::still("rock", 0.0, 1.0, None), DVec3::ZERO)].into());
+    let flight = Flight { targets: &[BodyId(0)], ..flight(&sky) };
+    let approaches = |y: f64| {
+        let first = flight.begin(START, FrameId::Barycentric, state([1.0e6, y, 0.0], [0.0, 10.0, 0.0]));
+        events(&legs(&flight, first, START.plus_ticks(DAY))).iter().filter(|e| e.kind == EventKind::Closest).count()
+    };
+    assert_eq!([-1.0, 0.0, 1.0].map(approaches), [1, 0, 0]);
+}
+
 #[test]
 fn a_craft_at_the_center_of_a_body_is_a_fault() {
     let sky = real_sky();

@@ -252,6 +252,18 @@ fn a_file_that_does_not_match_is_refused() {
 }
 
 #[test]
+fn the_digest_tells_one_file_from_another() {
+    // Anywhere in the numbers of the tables, and in the last ones.
+    for at in [FILE.len() / 2, FILE.len() - 100] {
+        let mut file = Vec::from(FILE);
+        file[at] ^= 1;
+        let other = Ephemeris::from_file(&file).expect("it can be read");
+        assert_ne!(other.digest(), sky().digest(), "byte {at}");
+    }
+    assert_eq!(sky().digest(), sky().digest());
+}
+
+#[test]
 fn bodies_at_rest_stay_there() {
     let still = |name, at: [f64; 3]| (Body::still(name, 1.0, 2.0, None), DVec3::from(at));
     let sky = Ephemeris::at_rest([still("rock", [1.0, 2.0, 3.0]), still("sun", [1.0, 0.0, 0.0])].into());
