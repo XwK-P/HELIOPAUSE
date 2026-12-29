@@ -618,6 +618,7 @@ PRE-V20 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "Id
 PRE-V21 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "100% (5 points)", words = "732c3f4f" }
 PRE-V22 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "90% (1 point)", words = "f75c9b90" }
 PRE-V23 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "90% (2 points)", words = "8036726e" }
+PRE-V24 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "5% (0.5 points); 90% (1 point); at least 90%", words = "b274ee75" }
 PRE-V3 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "Numerical integration (0.01%; 0.2%)", words = "8d56782e" }
 PRE-V4 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "Rocket equation (0.01%); 1,200 steps (0.1%)", words = "95072830" }
 PRE-V5 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "65,536 runs (3%, 5%)", words = "ddd1d03f" }
