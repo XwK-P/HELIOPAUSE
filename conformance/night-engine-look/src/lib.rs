@@ -4,3 +4,4 @@
 pub mod flash;
 pub mod look;
 pub mod screen;
+pub mod shift;

@@ -381,7 +381,7 @@ unit     = "rad"
 source   = "docs/direction/scenes/night-engine-firing.md, section 8"
 venue    = "software graphics"
 state    = "target"
-note     = "6 ten-thousandths of a radian, as the last pass computes it. How far the picture then shifts isn't measured."
+note     = "6 ten-thousandths of a radian, as the last pass computes it."
 
 [[check]]
 id       = "ART-12"
@@ -393,6 +393,16 @@ source   = "docs/direction/scenes/night-engine-firing.md, section 8"
 venue    = "software graphics"
 state    = "target"
 note     = "The words ask for none, so the value is zero. Looked at are the views to the upwind side of the stand and of whatever stands on the near side of its trench, and all views before the first flame. Downwind everything counts as hot gas, however far or high. The check gives no number unless the view bends there."
+
+[[check]]
+id       = "ART-12"
+quantity = "farthest that hot air shifts what is seen through it"
+at_most  = 0.0006
+unit     = "rad"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The bend as the finished picture shows it. Pieces of the picture are looked for in the image that the last pass begins with, to half a pixel, which is a sixteenth of the limit. They show white squares behind the exhaust, at 10 moments in 2 s. The check gives no number if nothing is shifted, or if a piece isn't found again."
 
 [[check]]
 id       = "ART-13"
