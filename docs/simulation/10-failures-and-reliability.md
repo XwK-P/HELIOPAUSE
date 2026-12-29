@@ -381,7 +381,7 @@ $Z$ is clamped to this range. At air pressure $p_a$, use $Z'=Z\,(p_a/101325)^{1/
 | 2,700 t, mostly RP-1 | 270 t | 250 m | 366 m | 1.2 km | 4.8 km | 464 m, 45 s | 2.7 s |
 | 4,900 t methane | 490 t | 305 m | 446 m | 1.4 km | 5.8 km | 563 m, 56 s | 3.0 s |
 
-At 69 kPa reinforced concrete is severely damaged, at 34 kPa most other buildings collapse, at 7 kPa window glass shatters, and lung injury begins near 100 kPa [31]. The 35 kPa for a capsule and the reading of 7 kPa for thin tanks are Tuned, and window damage down to 1 kPa is unconfirmed. The fireball follows $D=2.914\,(m_p/0.4536)^{0.325}$ m and $t=0.196\,(m_p/0.4536)^{0.349}$ s, with $m_p$ in kg [2]. The tests behind it scatter by 30% in width and 84% in duration.
+At 69 kPa reinforced concrete is severely damaged, at 34 kPa most other buildings collapse, at 7 kPa window glass shatters, and lung injury begins near 100 kPa [31]. The 35 kPa for a capsule and the reading of 7 kPa for thin tanks are Tuned, and windows are treated by strength: a sonic boom of 0.28 kPa can already crack a weak pane, from 1 kPa ordinary ones begin to fail, and between 3.4 and 6.9 kPa most of them shatter [32]. The fireball follows $D=2.914\,(m_p/0.4536)^{0.325}$ m and $t=0.196\,(m_p/0.4536)^{0.349}$ s, with $m_p$ in kg [2]. The tests behind it scatter by 30% in width and 84% in duration.
 
 **Crew escape.** "Warning needed" is the least time between engine cutoff and explosion for a capsule that starts 40 m above the blast center and leaves at 6 g for 3 s, so that the shock reaches it at 35 kPa or less. The escape is flown by documents 01 to 05. This document supplies the shock, the fireball's heat and the capsule's limit.
 
@@ -791,3 +791,4 @@ Sources marked "read" were opened and the cited values found in them. Values att
 - [29] California Institute of Technology, Explosion Dynamics Laboratory, [*Flammability*](https://shepherd.caltech.edu/EDL/PublicResources/flammability.html). Aviation kerosene, after Bureau of Mines Bulletin 680. Read.
 - [30] Department of Energy standard 3014, [evaluation of steel targets](https://nuclearpowerradiation.tpub.com/std3014/Evaluation-Of-Steel-Targets-73.htm). The equation is badly printed in this copy, but its constant, units and the factor of 1.25 are clear. Read.
 - [31] Wikipedia, [*Overpressure*](https://en.wikipedia.org/wiki/Overpressure). Damage levels. Read.
+- [32] NOAA Office of Response and Restoration, [*Overpressure Levels of Concern*](https://response.restoration.noaa.gov/node/371). The table of damage by overpressure. Read.
