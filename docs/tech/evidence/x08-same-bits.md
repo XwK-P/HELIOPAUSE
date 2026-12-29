@@ -2,7 +2,7 @@
 
 Replays between players rest on one thing: every computer has to calculate a flight exactly as every other one does, down to the last bit. So does the check that a change of the code altered no result. Experiment X-08 in [document 09](../09-risks-and-first-experiments.md) asked whether real Macs, Windows machines and ARM processors do that. The pass mark was set in advance: one hash everywhere, in every flight.
 
-**It passed on 2026-12-29.** Linux, ARM, a Mac and Windows gave the same 101,613 answers, and the same 37,295 of a small landing with contact. Nothing had to be replaced.
+**It passed on 2026-12-29.** Linux, ARM, a Mac and Windows gave the same 101,613 answers, and the same 37,295 of a throwaway trial of contact. Nothing had to be replaced.
 
 ## The machines
 
@@ -54,7 +54,7 @@ Flights and firings have no contact with the ground, and contact is the arithmet
 - a rover's wheels on 8 soils and 6 slopes (SRF-M8)
 - three dockings, caught by springs and dampers (SRF-M11)
 
-It ran once on each machine. All 37,295 answers agree, among them the fingerprint of the state after every step. It is not a tested model of a landing. Its strokes and slides were only looked at.
+It ran once on each machine. All 37,295 answers agree: 19,244 of the landings, 18,003 of the dockings and 48 of the wheels. After every step of a landing and a docking there is a fingerprint of the state. It is not a tested model of a landing. Its strokes and slides were only looked at.
 
 ## Why a few test results still differed on the Mac
 

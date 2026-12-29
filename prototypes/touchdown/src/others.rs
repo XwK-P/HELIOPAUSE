@@ -31,6 +31,7 @@ impl Wheel<'_> {
         (WIDTH * self.contact * self.soil.c + self.load * tan(self.soil.angle())) * (1.0 - (1.0 - exp(-part)) / part)
     }
 
+    /// Where the soil can't give so much thrust, the wheel digs in: this ends just below 1, and the energy has no meaning.
     fn slip(&self, need: f64) -> f64 {
         let (mut low, mut high) = (0.0, 1.0);
         for _ in 0..40 {
@@ -80,7 +81,7 @@ pub fn dockings(sheet: &mut Sheet) {
                 speed[n] -= (k * at[n] + c * speed[n]) / moved * 1e-3;
                 at[n] += speed[n] * 1e-3;
             }
-            // The ring turns with the vehicle, so what was sideways becomes a little lengthwise.
+            // Made up, and not in the document: it mixes the axes, which its springs leave apart.
             let turned = DVec3::new(at[0], at[1], at[2]) + DVec3::new(at[3], at[4], at[5]).cross(DVec3::new(at[0], at[1], at[2])) * 1e-3;
             [at[0], at[1], at[2]] = turned.to_array();
             let mut digest = Digest::default();
