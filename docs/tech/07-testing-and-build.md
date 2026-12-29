@@ -187,6 +187,8 @@ Frame time, stutter, Metal, driver faults and beauty need section 6. **Depends o
 
 So a change is tested on the two Linux machines, side by side, with the prebuilt libraries of section 8. Mac and Windows are for the night. Only the Linux machine that isn't ARM gets Mesa's driver, which draws without a graphics card.
 
+**Each night** all four test `main` from nothing, Mac and Windows without the slow tests, whose pictures need Mesa's driver. In the first run, on 2026-12-29, that took 13 minutes on ARM, 21 on the Mac, 31 on Linux with the slow tests, and 38 on Windows. Each machine keeps for a week what it found about every row, as `results-linux`, `results-arm`, `results-mac` and `results-windows` on the page of the run. `quick.json` in it is the `results.json` of `verify`, and `slow.json` that of the slow tests.
+
 **Strangers' code.** It runs only on GitHub's machines, only after one of us has read that very commit and started the merge job on it, without secrets and with a token that can only read. No workflow of ours starts by itself for a pull request. A stranger's pull request can bring a workflow of its own, so a repository setting asks for our approval of every run for an outside contributor (Puyang switched it on, 26 December 2026). Nobody approves one, because our merge job is what tests a stranger's change. A run of its own would prove nothing: any job in it can be called `merge job`, and the rule on `main` can't tell it from ours. A machine of ours is never registered with GitHub (section 6).
 
 **Workflow files.** The guard reads each file in `.github/workflows/` and refuses what would open one of these doors:
@@ -221,7 +223,7 @@ Minutes are our estimates, builds included. A **lane** is a set of jobs started 
 | Merge: repeatability | Linux 12, ARM 8, Windows 15 |
 | Merge: shell | Linux 18: build 4, views 10, other checks 4 |
 | **One merge run** | Longest job 20 |
-| Nightly, The Stand | Linux 60, macOS 20, Windows 20 |
+| Nightly, The Stand | Linux 60, macOS 20, Windows 40 |
 | Nightly, full | Linux 370, macOS 40, Windows 40, and 20 on a rented machine with a graphics card |
 | Weekly | Campaign 300, mutation testing 600 in several jobs |
 | Release candidate | macOS, Windows, Linux, 60 each |
@@ -247,12 +249,14 @@ xtask/         "verify", "verify --fast", "conform", "register --write" and "fet
 ```
 
 - **Large files.** GitHub refuses files over 100 MiB in ordinary Git, and [DE440](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/) is 114 MB. `xtask fetch` downloads oracles and corpus files by checksum, from where they were published or from attachments to our releases, whose total size is unlimited. Those attachments are public like the rest. It keeps every file it fetched also outside the repository, in `~/.cache/heliopause/fetched/` under its checksum, and takes it from there the next time. So a clean clone on a machine that was online once needs no connection for them, and an outage where a file was published blocks no merge. The checksum is judged on every read: a spoiled copy is fetched again and never passes. `HELIO_STORE` names another folder. Each night a job runs `cargo xtask fetch` with an empty one in a clean clone, which shows that every file can still be fetched and names each address that failed. Approved images are ordinary Git files of our small test size. We don't use Git's large-file storage: the free plan includes 10 GiB of downloads a month, everyone's copies count, and at the limit [it is switched off until the next month](https://docs.github.com/en/billing/concepts/product-billing/git-lfs). Corpus saves are at most 5 MB (our limit), except one century-long campaign.
-- **Compiled libraries.** A first build of Bevy 0.20.1 took 46 processor-minutes and 1.9 GB here; a one-file change took 6 s. So a nightly job tests `main` from nothing and packs what Cargo built of other people's libraries, with their licenses, for Linux and for Linux on ARM (about 460 MB each). The archives are attached to the [release `libraries`](https://github.com/XwK-P/HELIOPAUSE/releases/tag/libraries), which holds nothing to play. Only a run on `main` attaches them, because everybody's later tests link them. The merge job unpacks one before it tests. Cargo builds again what doesn't fit, such as a library that changed that day. An archive fits only where Cargo's own folder is `/root/.cargo`, as on our threads' machines. There a thread takes it in the folder of its clone, and its first `verify` then took 4 minutes instead of 10:
+- **Compiled libraries.** A first build of Bevy 0.20.1 took 46 processor-minutes and 1.9 GB here; a one-file change took 6 s. So a nightly job tests `main` from nothing and packs what Cargo built of other people's libraries, with their licenses, for Linux, Linux on ARM and a Mac (about 500 MB each) and for Windows (650 MB). The archives are attached to the [release `libraries`](https://github.com/XwK-P/HELIOPAUSE/releases/tag/libraries), which holds nothing to play. Only a run on `main` attaches them, because everybody's later tests link them. The merge job unpacks one before it tests. Cargo builds again what doesn't fit, such as a library that changed that day. An archive fits only where Cargo's own folder has the path that it had when they were built. For the two of Linux that is `/root/.cargo`, as on our threads' machines. There a thread takes it in the folder of its clone, and its first `verify` then took 4 minutes instead of 10:
 
   ```
   apt-get install -y zstd
   curl -fL https://github.com/XwK-P/HELIOPAUSE/releases/download/libraries/linux.tar.zst | tar --zstd -xf -
   ```
+
+  The other two are for a trial on GitHub's own Mac and Windows, where Cargo's folder is the usual one. With them all tests were built there in 1.5 and 3 minutes: `zstd -dc mac.tar.zst | tar -xf -`.
 - **Targets.** `verify --fast` (rung 1, samples of 2 and 3) in 2 minutes, a physics edit to a result in 20 s, a shell edit to a running program in 30 s. Development builds link Bevy dynamically; untried on Windows.
 
 ## 9. Known weaknesses of AI authors
