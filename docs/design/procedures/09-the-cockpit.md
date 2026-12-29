@@ -136,7 +136,7 @@ gate             at 51,17   17 × 18    9 limits at most
 - **Each axis has exactly one flying it,** and that cell is filled. Touching another cell of the row hands the axis over. The row "All" does it for all six.
 - **Every control on board belongs to exactly one axis,** by the field `axis` in its family's file. A control without the field belongs to `systems`.
 - **"You" is `TakeChannel`** for every control of the axis, and "Procedure" gives them back (4.3). Touching a single control takes that one alone, as at the Stand. Then the cell "You" of its axis is half filled.
-- **Moving the stick takes its axis** when it leaves the middle by more than a tenth. A push in pitch takes pitch and leaves yaw and roll with whoever had them.
+- **Moving the stick takes its axis** when it comes out of the middle by more than a tenth. A push in pitch takes pitch and leaves yaw and roll with whoever had them. A stick that is out already takes nothing: after an abort, or after its axis went to somebody else, it has to have been back in the middle once.
 
 **The Copilot** flies as a person would, with the same controls and in plain sight:
 
@@ -163,7 +163,7 @@ gate             at 51,17   17 × 18    9 limits at most
 - **"Abort the flight"** is the last thing in the steps panel, where "Stop the test" stands at the Stand, and in the cockpit it is also the handle at the left hand. Both have a guard and are the command `AbortRun`. On the desk and in the seat its place never changes.
 - **Over it stands the way out,** always, with and without an open gate: what the abort would do now, and until when. What that is and where it comes from is in [8.8](08-the-first-flight.md#88-the-gates-and-the-ways-out).
 - **With nothing running** the control does nothing, and says so: "Nothing runs. Each control is yours."
-- **An abort takes everything out of the hand.** By the handle, by a rule, by an `abort` in the text such as the no go for the tower, or by a fault: every axis and every verb goes back to the text, and every Copilot ends. A player who flew all six axes themselves would otherwise have to open the parachutes too, in the worst minute of the flight. Who holds the stick at that moment feels it go stiff, and "Who flies" shows "Procedure" in every row.
+- **An abort takes everything out of the hand.** By the handle, by a rule, by an `abort` in the text such as the no go for the tower, or by a fault: every axis and every verb goes back to the text, and every Copilot ends. A player who flew all six axes themselves would otherwise have to open the parachutes too, in the worst minute of the flight. Who holds the stick out at that moment feels it go stiff, and it moves nothing until it has been let go once (9.6). "Who flies" shows "Procedure" in every row.
 - **After it the hand can take again.** While the ending's own block runs, a control that it has set can't be taken (4.4). That of the ascent takes at most 4 s. The entry that it starts is a run like any other, and every axis and verb can be taken. The ending of the entry itself lasts longer, but it holds only the two parachutes, the bag and the air inlet.
 - **The clock** goes to 1x at an abort and stays until the player changes it.
 
