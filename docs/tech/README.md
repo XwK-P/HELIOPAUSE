@@ -53,12 +53,13 @@ Choices about the game itself are listed in the [game design document](../design
 
 **Decided on 2026-12-26:** one budget of up to $1,000 until The Stand is judged, for test machines, the Apple membership and one day's rent of a Windows gaming PC (X-14). Nothing is spent on AI beyond the Claude plan ([production plan](../production/production-plan.md#9-money)). Later that day: the game is open source and its repository public, which makes GitHub's standard test machines free ([07](07-testing-and-build.md)). The Mac mini is connected.
 
+**Decided on 2026-12-29:** Puyang has judged the night engine (X-01) and likes it, the rule on GitHub that lets only tested changes into the main branch is on, and Puyang has joined Apple's developer program.
+
 | When | Decision | If you don't answer |
 |---|---|---|
-| Soon | Will you judge the night engine, and later the view from space to the ground? ([09](09-risks-and-first-experiments.md), X-01 and X-02). On your Mac mini the night engine runs at 115 frames a second on average, at the lowest settings. We send it when its last pictures are ready | Feature work waits, because X-01 needs your judgment |
-| Now | Add the rule on GitHub that lets only tested changes into the main branch, first for a practice branch ([production plan](../production/production-plan.md#2-what-we-need-from-puyang)) | We keep merging by hand, and the interfaces of The Stand wait |
 | Before The Seat, then before orbit and return | A new limit. It covers a rented machine with a graphics card, about $31 a month, and days on a gaming PC, for which we have no quote. Other test machines are free ([07](07-testing-and-build.md)) | The next milestone's code doesn't start. We warn you at 75% and work stops at the limit |
-| Before The Stand | An Apple developer membership, $99 a year, so that a Mac opens our nightly builds ([07](07-testing-and-build.md)) | You must override a warning to open each build, players with a Mac can't open the game, so The Stand can't be judged, and we can't release on the Mac |
+| Soon | A certificate for test builds, made on your Mac mini, so that players with a Mac can open the game ([07](07-testing-and-build.md), section 6). Everyone who has a signed copy can read the name of your developer account in it | Players with a Mac have to override a warning by hand |
+| When it is built, after the Stand | Will you judge the view from space to the ground? ([09](09-risks-and-first-experiments.md), X-02) | The code of planets waits |
 | Before The Stand is judged | Your time and test players. We guess two hours of play per milestone, plus X-01 and X-02. Someone must find at least eight first-time players per gate and five people who have never coded (X-12) | The milestone waits. Nobody has been asked to find players yet |
 | Before The Seat | A Windows gaming PC for regular use, bought or rented ([08](08-platforms-and-performance.md)) | Rented by the day |
 | Before orbit and return | Music, bought or commissioned ([06](06-content-and-assets.md)) | The milestone can't be finished |

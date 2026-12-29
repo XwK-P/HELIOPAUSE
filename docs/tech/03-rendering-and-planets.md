@@ -84,7 +84,7 @@ Opaque surfaces are drawn front to back: cockpit, vehicles and Site, terrain and
 1. Atmosphere, over everything behind it, so the Moon and stars redden near the horizon.
 2. Rings, then clouds and plumes in one reduced-resolution pass that steps along each view ray (ray marching) in depth order, so a cloud dims a plume behind it. It stores transmittance (the fraction of light passing) and mean depth per pixel.
 3. Sorted particles, dimmed by that transmittance when behind that depth.
-4. Exposure, bloom, the tone curve, anti-aliasing and reduced flash (section 8), which finish the scene.
+4. Exposure, anti-aliasing, glare, the tone curve and reduced flash (section 8), which finish the scene.
 5. Trajectories and other marks over the world, then the interface.
 
 **Marks over the world come after the scene is finished,** because they are instruments: neither the eye nor fog, glare or blur may change them ([principles of the direction](../direction/00-principles.md), section 2, and IFC-06). A mark's shader reads the scene's depth buffer, which is kept for it, and leaves out what a body in front hides. It takes the depth at the mark's own place without the shift that anti-aliasing gives each frame, so the end of a line that goes behind a body does not tremble. Its edges are smoothed in the shader.
@@ -195,7 +195,7 @@ During the move, selection uses k = 4, about one sixteenth of the tiles, and the
 
 **Exposure.** Light is computed in physical units and scaled by the exposure before it is written to 16-bit float targets. Sunlight spans 23.4 photographic stops between 0.3 and 1,000 AU. "Eye" exposure closes down within about a second and opens again much more slowly, by the figures of the [art direction](../direction/10-art.md), section 1.2, so stars vanish beside sunlit surfaces; "Camera" exposure is manual. Reduced flash (game design 8.7) is a last pass over the finished scene that limits how fast it may brighten. It changes no light, exposure or instrument value. The interface is drawn over the scene and isn't held back, because a warning or the answer to an input may not come late. With reduced flash on, nothing on it blinks more than once a second, and a surface that covers more than a tenth of the screen fades in and out over at least half a second. REN-26 is measured on the finished picture, interface included.
 
-**The tone curve** is our own, one for every scene: the function `film` in `crates/helio-render/shaders/tone.wgsl`. It is an S-shaped curve on the logarithm of light. A fifth of the color is taken out before it and put back after it, so a hot source goes white in the middle and keeps its color at the edge. Its shape and its strength of color come from AgX, a look by Troy Sobotka, in the short form of Benjamin Wrensch ([license](../../LICENSES/MIT-minimal-agx.txt)). The rest is tuned by judgment. Puyang saw it in the clip of the night firing and liked it (29 December 2026). ART-22 tests it. The eye's own part, night vision and local adaptation, comes before the curve and isn't part of it. Whoever changes the curve changes every reference picture, so Puyang sees the new look first.
+**The tone curve** is our own, one for every scene: the function `film` in `crates/helio-render/shaders/tone.wgsl`. It is an S-shaped curve on the logarithm of light. A fifth of the color is taken out before it and put back after it, so a hot source goes white in the middle and keeps its color at the edge. Its shape and its strength of color come from AgX, a look by Troy Sobotka, in the short form of Benjamin Wrensch ([license](../../LICENSES/MIT-minimal-agx.txt)). The rest is tuned by judgment. Puyang saw it in the clip of the night firing and liked it (29 December 2026). ART-22 will test it at the Stand, and has to say first how it measures hue: toward white, red and blue keep the angle around the screen's white, but in Oklab, which follows the eye, red turns by 8° and blue by 18°. The eye's own part, night vision and local adaptation, comes before the curve and isn't part of it. Whoever changes the curve changes every reference picture, so Puyang sees the new look first.
 
 ## 9. Physics-driven effects
 
@@ -222,7 +222,7 @@ Each effect is a pure function of view quantities; none feeds back.
 
 ## 11. Passes, budget and testing
 
-**Depends on the engine choice.** With Bevy 0.20 we use its lighting, shadows and post-processing and add the passes marked "Ours". Unreal would supply more of them, with terrain as a custom mesh component. No setting changes physics, scale or instrument readings. No render pipeline is created after the main menu, because shader compilation causes hitches.
+**Depends on the engine choice.** With Bevy 0.20 we use its lighting and shadows and add the passes marked "Ours". Unreal would supply more of them, with terrain as a custom mesh component. No setting changes physics, scale or instrument readings. No render pipeline is created after the main menu, because shader compilation causes hitches.
 
 Targets in milliseconds. One scene is timed so far, the night engine on Puyang's Mac mini at Minimum, and its plumes, particles and shimmer take twice their row ([measured](x01-night-engine.md#what-it-costs)). The other rows are unproven. Resolutions are our assumption; [08-platforms-and-performance.md](08-platforms-and-performance.md) defines the machines.
 
