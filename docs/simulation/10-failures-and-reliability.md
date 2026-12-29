@@ -285,9 +285,22 @@ A defect is a weak part (60%, $k_w$ uniform between 0.2 and 0.95), a short life 
 | Proof load to $j$ times limit load | | Every part with true strength below $j$ | Life flaws. Uses fatigue life by STR-M13. |
 | Powered acceptance test | | Wrong assembly, dead parts, early failures | Trigger flaws |
 | Static fire | | Defects that show under real flow, heat and vibration | Vacuum, staging and flight loads |
-| Inspection after flight | | Life flaws past half their life | Trigger flaws never reached |
+| Inspection after a firing or flight, by eye | 5 | What a visual check finds, and life flaws, with an even chance once half their life is used | Anything inside, trigger flaws never reached |
 
-Reading a crack or a wear state returns the true value with a 20% log-normal error, keyed by serial number and inspection number (Tuned).
+**Two ways to look.** Which one a crew uses decides what it finds and how well it reads the size of a crack or a state of wear. Errors are log-normal (Tuned):
+
+| | In place | Taken apart |
+|---|---|---|
+| When | The job `inspect` after a firing ([BEN 5.7](../design/articles/05-a-firing.md#57-what-a-firing-costs)), on a unit that still works | A teardown, and the same job on a unit that was lost |
+| Methods | By eye | The first four of the table |
+| What it says about wear | Whether there is more than expected, and only then how much | How much |
+| Error that stays the same at every look | 20%, keyed by serial number, because part of the unit can't be seen. One draw for its wear and all its cracks, and a new one after an overhaul | 2%, keyed by the Site where it is taken apart |
+| Error of each look | 5%, keyed by serial number, inspection number and what is read | The same |
+| The unit afterward | Can be used again | Lies in parts. Whether it can be rebuilt is for the Bench to say |
+
+Two kinds of flaw have no size. A trigger flaw is found on a unit that it has broken, and nowhere else. A wrong assembly that got past the acceptance test is found when the unit is taken apart.
+
+What a reading or a flaw changes in the agency's belief, and how much wear is "more than expected", is in [PRE-M3](15-prediction-and-explanation.md#pre-m3-learning-from-a-test).
 
 **Early failures and burn-in.** Every single-point item, one without a backup, also has an early-failure mechanism with shape 0.35. Its scale is $1.9\times10^7$ years for space-grade parts (0.28% fail in the first year) and 21,500 years for commercial ones (3%). Running it 100 hours on the ground cuts the space-grade figure to 0.23%, and 500 hours to 0.19%. Ten such items plus 12 redundant pairs of boxes were fitted to the measured survival of real satellites (FLR-F5).
 

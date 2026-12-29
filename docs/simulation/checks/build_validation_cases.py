@@ -23,7 +23,7 @@ COLUMNS = ["id", "row", "quantity", "expected", "tolerance", "unit", "source", "
 MILESTONES = {
     "probe": "ORB-V1, ORB-V3, ORB-V11, ORB-V18, ORB-V24, ORB-V38, ORB-V45 to V48, ESC-T3",
     "stand": "FIR-V1 to V20, PRP-V1 to V8, PRP-V12, PRP-V15, PRP-V22 to V40, STR-V8, FLR-V1, FLR-V2, FLR-V4, "
-             "FLR-V8, PRE-V1, PRE-V2, PRE-V4 to V7, PRE-V9, PRE-V13 to V16, PRE-V19, PRE-V20, THP-V26",
+             "FLR-V8, PRE-V1, PRE-V2, PRE-V4 to V7, PRE-V9, PRE-V13 to V16, PRE-V19, PRE-V20, PRE-V24, THP-V26",
     "seat": "SUB-V1 to V9, ORB-V1c, ORB-V2, ORB-V27, ORB-V33, ORB-V37, ORB-V39 to V41, PRP-V10, PRP-V11, STR-V3, STR-V4, "
             "STR-V14, STR-V20, STR-V27, STR-V29, AER-V1, AER-V6 to V8, AER-V11, AER-V12, AER-V15, AER-V42 to V44, "
             "SRF-V12, SRF-V19, SRF-V20, GNC-V1, GNC-V2, GNC-V13, THP-V1, THP-V2, THP-V17a, THP-V25, THP-V27, THP-V28, CRW-V5 to V8, CRW-V10, "
