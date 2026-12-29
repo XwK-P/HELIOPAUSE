@@ -185,7 +185,8 @@ mod tests {
     #[should_panic(expected = "The clock is at 200000, ")]
     fn it_crashes_at_the_first_grid_time_that_is_not_before_the_one_asked_for() {
         let scenario = Scenario::from_text(&GOOD.replace("\"1977-09-05T12:56:00Z\"", "0")).expect("it can be used");
-        let options = Options { crash_at: Some(SimTime(100_001)), ..Options::default() };
+        // The time allowed ends the test if the clock never gets there.
+        let options = Options { crash_at: Some(SimTime(100_001)), seconds: Some(Duration::from_secs(5)), ..Options::default() };
         let _ = fly(&mut Probe::new(&scenario), SimTime(10_000_000), &options);
     }
 

@@ -283,6 +283,18 @@ fn a_fault_stops_the_clock_one_lead_time_before() {
 }
 
 #[test]
+fn a_fault_loses_no_event_that_nobody_has_taken() {
+    let (mut runner, data) = start(3e6);
+    // It has entered by then.
+    runner.advance(at(5_500), &data, EAGER);
+    let from = runner.ahead.get_mut(&PROBE).expect("it flies").fail_after_these();
+    let last = from.plus_ticks(-LEAD.0).floor_to_grid();
+    runner.apply(Stamped { at: last, source: SOURCE, seq: 0, cmd: Command::AllowCampaign(true) }).expect("it is well formed");
+    assert_eq!(runner.advance(at(9000), &data, EAGER), Progress::Fault(last, PROBE));
+    assert_eq!(kinds(&mut runner), [What::Flight(EventKind::Enter, BodyId(1))]);
+}
+
+#[test]
 fn a_craft_with_no_numbers_is_a_fault_at_once() {
     let (runner, data) = start(3e6);
     let mut world = runner.world().clone();

@@ -253,7 +253,7 @@ fn a_file_that_does_not_match_is_refused() {
 
 #[test]
 fn the_digest_tells_one_file_from_another() {
-    // Anywhere in the numbers of the tables, and in the last ones.
+    // In the middle of the tables and near their end.
     for at in [FILE.len() / 2, FILE.len() - 100] {
         let mut file = Vec::from(FILE);
         file[at] ^= 1;

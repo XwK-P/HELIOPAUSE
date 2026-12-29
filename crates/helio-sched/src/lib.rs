@@ -48,7 +48,8 @@ impl StaticData {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Effort {
     pub passes: u32,
-    /// How far past what is needed to compute, for calls to come. It has no limit, and each step ahead takes memory.
+    /// How far past what is needed to compute, for calls to come. Each step ahead takes memory, and only the end of the
+    /// known sky limits them.
     pub look_ahead: SimDuration,
 }
 
