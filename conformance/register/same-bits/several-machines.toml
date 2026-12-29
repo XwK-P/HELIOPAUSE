@@ -9,7 +9,17 @@ unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "several machines"
 state    = "target"
-note     = "The document says the same value and hash, so none may differ. An answer that a machine doesn't give counts as one that differs. A sheet that can't be read, sheets of different commits, two of one machine, or none of Linux, of ARM or of another machine that is expected are no result, and then this doesn't pass."
+note     = "The document says the same value and hash, so none may differ. An answer that a machine doesn't give counts as one that differs. A sheet that can't be read, sheets of different commits, two of one machine, or none of Linux, of ARM or of another machine that is expected, and sheets of no commit or of another than the expected one are no result, and then this doesn't pass."
+
+[[check]]
+id       = "TST-07"
+quantity = "answers compared"
+at_least = 100_000
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "several machines"
+state    = "target"
+note     = "Sheets with next to nothing in them agree too. The first ones had 101,613 answers of ours. Those about the systems' own functions don't count."
 
 [[check]]
 id       = "TST-07"
@@ -19,7 +29,7 @@ unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "several machines"
 state    = "target"
-note     = "The document says a second machine, so there are at least two."
+note     = "The document says a second machine, so there are at least two. Two sheets of one machine count as one."
 
 [[check]]
 id       = "TST-07"
@@ -34,14 +44,36 @@ note     = "A comparison that says nothing would look like machines that agree. 
 
 [[check]]
 id       = "TST-07"
-quantity = "comparisons that give a number though a machine is missing, or none though all are there"
+quantity = "comparisons that give a number though they prove nothing, or none though they do"
 expected = 0
 within   = 0
 unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "A machine always agrees with itself. So a sheet that is missing, two of one machine, or one of another commit must not pass."
+note     = "A machine always agrees with itself, and two old programs may agree as well. So a sheet that is missing, two of one machine, or one of a wrong or unknown commit must not pass."
+
+[[check]]
+id       = "TST-07"
+quantity = "comparisons that count the answers or the machines wrongly"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The two smallest numbers above rest on these counts."
+
+[[check]]
+id       = "TST-07"
+quantity = "flights that moved from their recorded hash without being named, or were named wrongly"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "A recorded hash stops nothing yet, so somebody has to be told that a flight is no longer as recorded."
 
 [[check]]
 id       = "TST-07"
@@ -52,4 +84,4 @@ unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "An empty sheet, or one that was cut off, would compare fewer answers than there are. The files come from other machines, and nothing in them may give an order to the one that reads them."
+note     = "An empty sheet, or one that was cut off, would compare fewer answers than there are. A question that helio refused on every machine calculated nothing, so only the place of a craft after its impact may be refused. The files come from other machines, and nothing in them may give an order to the one that reads them."

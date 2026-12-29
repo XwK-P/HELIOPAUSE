@@ -64,7 +64,7 @@ fn told(folder: &Path, file: &str, everything: bool) -> Result<bool, String> {
     let ours = differences.iter().filter(|one| one.is_ours()).count();
     println!("{ours} of {} answers differ between {} machines", compare::asked(&machines), machines.len());
     if let (SHEET, Some(machine)) = (file, machines.first()) {
-        recorded::told(machine)?.iter().for_each(|line| println!("{line}"));
+        recorded::told(&recorded::read()?, &machine.sheet).iter().for_each(|line| println!("{line}"));
     }
     Ok(ours == 0 && wrong.is_empty() && machines.len() > 1) // not a limit: whether there is anything to compare
 }
@@ -73,7 +73,13 @@ fn record(folder: &Path) -> Result<bool, String> {
     if !told(folder, SHEET, false)? {
         return Err("Nothing was recorded, because the machines don't agree.".into());
     }
-    println!("{}", recorded::record(&compare::read(folder, SHEET)?.0)?);
+    let (machines, _) = compare::read(folder, SHEET)?;
+    let lacking = compare::lacking(&machines, &compare::ALL, None);
+    if !lacking.is_empty() {
+        return Err(format!("Nothing was recorded: {}.", lacking.join(", and ")));
+    }
+    std::fs::write(machine::repository().join(recorded::FILE), recorded::text(&machines)?).map_err(|e| format!("{}: {e}", recorded::FILE))?;
+    println!("wrote {}", recorded::FILE);
     Ok(true)
 }
 

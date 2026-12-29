@@ -9,13 +9,23 @@ use crate::sheet::{Question, Sheet};
 const FOLDER: &str = "same-bits-";
 /// Flights whose name begins like this show how far the machines' own libraries are apart. No flight of ours depends on them.
 pub const NOT_OURS: &str = "the system's own ";
+/// The machines that every player's computer is like. What they agree on may be recorded.
+pub const ALL: [&str; 4] = ["linux", "arm", "mac", "windows"];
 /// So many answers of the first moment are written out, and so much of each, unless all are asked for.
 const SHOWN: usize = 12;
 const LONG: usize = 160;
 
 pub struct Machine {
+    /// That of its folder.
     pub name: String,
     pub sheet: Sheet,
+}
+
+impl Machine {
+    /// What it says itself: two folders may hold sheets of one machine.
+    pub fn own(&self) -> &str {
+        self.sheet.about.get("machine").map_or("", String::as_str)
+    }
 }
 
 pub struct Difference<'a> {
@@ -44,13 +54,22 @@ pub fn read(folder: &Path, file: &str) -> Result<(Vec<Machine>, Vec<String>), St
             Err(e) => wrong.push(format!("the sheet of {name}: {e}")),
         }
     }
+    // Nobody could fly these again.
+    for machine in machines.iter().filter(|machine| !is_commit(machine.sheet.commit())) {
+        wrong.push(format!("the sheet of {} is of no commit: {}", machine.name, machine.sheet.commit()));
+    }
     // Two programs may differ, and that would say nothing about the machines.
-    let commits: HashSet<_> = machines.iter().map(|machine| machine.sheet.about.get("commit")).collect();
+    let commits: HashSet<_> = machines.iter().map(|machine| machine.sheet.commit()).collect();
     // not a limit: whether all flew the same program
     if commits.len() > 1 {
         wrong.push("they didn't all fly the same commit".into());
     }
     Ok((machines, wrong))
+}
+
+/// Not `unknown`, and nothing with changes that no commit has.
+fn is_commit(name: &str) -> bool {
+    name.len() == 40 && name.chars().all(|c| c.is_ascii_hexdigit())
 }
 
 /// The folder says whose sheet it is, and the sheet has to agree: `linux` may be called `linux-debug`, but not `mac`.
@@ -61,17 +80,18 @@ fn of_this_machine(name: &str, sheet: Sheet) -> Result<Machine, String> {
     }
 }
 
-/// What keeps the sheets from saying whether machines agree: one of those `expected` handed over none, or one of them two.
-/// A machine always agrees with itself.
-pub fn lacking(machines: &[Machine], expected: &[&str]) -> Vec<String> {
-    let of = |machine: &Machine| machine.sheet.about["machine"].clone();
-    let names: BTreeSet<String> = machines.iter().map(of).chain(expected.iter().map(ToString::to_string)).collect();
-    let lines = names.iter().filter_map(|name| match machines.iter().filter(|machine| of(machine) == *name).count() {
+/// What keeps the sheets from saying whether machines agree: one of those `expected` handed over none, or one of them two,
+/// or they flew another commit than this one. A machine always agrees with itself, and an old program says nothing of a new.
+pub fn lacking(machines: &[Machine], expected: &[&str], commit: Option<&str>) -> Vec<String> {
+    let names: BTreeSet<&str> = machines.iter().map(Machine::own).chain(expected.iter().copied()).collect();
+    let lines = names.iter().filter_map(|name| match machines.iter().filter(|machine| machine.own() == *name).count() {
         0 => Some(format!("there is no good sheet of {name}")),
         1 => None,
         more => Some(format!("there are {more} sheets of {name}")),
     });
-    lines.collect()
+    let other = machines.iter().filter(|machine| commit.is_some_and(|commit| commit != machine.sheet.commit()));
+    let old = other.map(|machine| format!("the sheet of {} is of commit {}, which is not the expected one", machine.name, machine.sheet.commit()));
+    lines.chain(old).collect()
 }
 
 /// Every answer that not all machines gave alike, in the order of the flights. An answer that one of them doesn't have is one.

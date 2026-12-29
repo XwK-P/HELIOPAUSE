@@ -23,7 +23,7 @@ This project's cloud machine, an Intel Xeon with Linux, flew the same code by ha
 
 | | What | Answers |
 |---|---|---|
-| The probe | 17 flights: past 120 au in 35 years, a year between the planets, low orbits and transfers, 20 turns of Mercury, close passes, an orbit around the Moon. The hash of the World, the place and the clock at up to 1,278 moments of each | 9,324 |
+| The probe | 17 flights: past 120 au in 35 years, a year between the planets, low orbits and transfers, 20 turns of Mercury, close passes, an orbit around the Moon. The hash of the World, the place and the clock at up to 1,279 moments of each | 9,324 |
 | The first engine | 3 firings, with the hash every hundredth of a second. Every second each number in the World and in what is shown and heard | 77,323 |
 | The sky | Places and axes of 11 bodies on 40 days from 1951 to 2146, and dates | 886 |
 | `helio-math` | 32 functions, each on 2 million fixed inputs and 40 edges such as infinities | 14,080 fingerprints and edge values |
@@ -44,7 +44,7 @@ Before it was used we planted faults in a copy of `helio-math` and let one machi
 | The last bit of 1 root in 65,536 | That function, and one step of one firing, at second 20.73 |
 | The last bit of 1 root in 1,024 | That function, 14 of the 17 flights and all 3 firings, each with the first moment that differs. In the flight past 120 au that was day 250 |
 
-The second line says why the functions are compared by themselves: a fault that is rare enough passes nearly every flight. The tests of TST-07 repeat this with a planted bit in a file and in a function, and with files that were cut off, spoiled or missing.
+The second line says why the functions are compared by themselves: a fault that is rare enough passes nearly every flight. The tests of TST-07 repeat this with a planted bit in a file and in a function, and with files that are cut off, spoiled, old, nearly empty or missing.
 
 ## The landing
 
@@ -75,4 +75,4 @@ We haven't traced the other 20. 19 are measurements of sound that differ by 0.00
 
 ## What happens next
 
-The results are recorded in [`baselines/flights.toml`](../../../baselines/README.md). They stop nothing yet: a hash that isn't as recorded is only shown. The merge job will compare Linux with ARM before a change goes in, and all four machines each night. The files of this run stay on GitHub for 30 days, and anyone can make them again from the commit.
+The results are recorded in [`baselines/flights.toml`](../../../baselines/README.md). They stop nothing yet: a hash that isn't as recorded is only shown. The merge job will compare Linux with ARM before a change goes in, and all four machines each night. The files of this run stay on GitHub for 30 days. Its commit was on a branch for practice, which won't be kept. A later commit gives the same hashes unless it changed the core or the compiler, and the check says so if they differ.

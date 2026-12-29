@@ -1,6 +1,8 @@
 //! TST-07: every machine calculates our flights alike. The sheets of the machines come in the folder that SAME_BITS names.
 //! This test flies nothing.
 
+use std::collections::HashSet;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use conformance_register::{not_here, report};
@@ -8,51 +10,79 @@ use conformance_same_bits::compare::{Machine, asked, differences, lacking, read,
 use conformance_same_bits::maths::{BLOCK, Function, OURS, block, name};
 use conformance_same_bits::recorded;
 use conformance_same_bits::sheet::{Answer, Sheet};
+use toml::Table;
 
 /// Every merge compares these two. SAME_BITS_OF names those that are expected besides them, as at night: `mac windows`.
 const ALWAYS: [&str; 2] = ["linux", "arm"];
 
-/// How many answers of ours differ between the machines whose sheets are in `folder`, how many machines there are, and the
-/// lines for people. If a machine is missing, came twice or can't be read, nobody knows, and that is no number.
-fn measure(folder: &Path, besides: &str) -> (f64, usize, Vec<String>) {
+/// What came of a comparison.
+struct Measured {
+    /// Answers of ours that differ. If a machine is missing, came twice or can't be read, or flew another commit, nobody
+    /// knows, and that is no number.
+    differ: f64,
+    /// Answers of ours that were compared, and different machines that gave them.
+    compared: usize,
+    machines: usize,
+    /// Two lines that are shown even if all is well, and the rest for whoever looks for a cause.
+    notes: [String; 2],
+    lines: Vec<String>,
+}
+
+fn measure(folder: &Path, besides: &str, commit: Option<&str>, recorded: &Table) -> Measured {
     let (machines, mut wrong) = read(folder, "same-bits.txt").unwrap_or_else(|e| (Vec::new(), vec![e]));
     let expected: Vec<&str> = ALWAYS.into_iter().chain(besides.split_whitespace()).collect();
-    wrong.extend(lacking(&machines, &expected));
+    wrong.extend(lacking(&machines, &expected, commit));
     let differences = differences(&machines);
     let ours = differences.iter().filter(|one| one.is_ours()).count();
-    // not a limit: lines for people about the recorded hashes, which stop nothing
-    let recorded = machines.first().map_or(Ok(Vec::new()), recorded::told).unwrap_or_else(|e| vec![e]);
-    let mut lines: Vec<String> = told(&machines, &differences, false).into_iter().map(|line| format!("same-bits: {line}")).collect();
-    lines.extend(wrong.iter().chain(&recorded).map(|line| format!("same-bits: {line}")));
-    lines.push(format!("note  same-bits: {ours} of {} answers differ between {} machines", asked(&machines), machines.len()));
-    (if wrong.is_empty() { ours as f64 } else { f64::NAN }, machines.len(), lines)
+    let compared = asked(&machines);
+    let names: Vec<&str> = machines.iter().map(|machine| machine.name.as_str()).collect();
+    let flown = machines.first().map_or("no commit", |machine| machine.sheet.commit());
+    let moved = machines.first().map_or(vec!["no sheet to compare with the recorded hashes".into()], |machine| recorded::told(recorded, &machine.sheet));
+    let what = if wrong.is_empty() { String::new() } else { format!(", which proves nothing: {}", wrong.join(", and ")) };
+    Measured {
+        differ: if wrong.is_empty() { ours as f64 } else { f64::NAN },
+        compared,
+        machines: machines.iter().map(Machine::own).collect::<HashSet<_>>().len(),
+        notes: [format!("{ours} of {compared} answers differ between {} at commit {flown}{what}", names.join(", ")), moved[0].clone()],
+        lines: told(&machines, &differences, false).into_iter().chain(moved.into_iter().skip(1)).collect(),
+    }
 }
 
 #[test]
 fn all_machines_give_the_same_answers() {
     let Some(folder) = std::env::var_os("SAME_BITS") else {
         not_here("TST-07", "answers that differ between machines", "SAME_BITS names no folder with the sheets of several machines");
+        not_here("TST-07", "answers compared", "SAME_BITS names no folder with the sheets of several machines");
         not_here("TST-07", "machines compared", "SAME_BITS names no folder with the sheets of several machines");
         return;
     };
     // not a limit: names of machines, and mostly there are none
     let besides = std::env::var("SAME_BITS_OF").unwrap_or_default();
-    let (differ, machines, lines) = measure(Path::new(&folder), &besides);
-    lines.iter().for_each(|line| println!("{line}"));
-    report("TST-07", "answers that differ between machines", differ);
-    report("TST-07", "machines compared", machines as f64);
-    // not a limit: what a test wrote is only passed on if it fails. The register judges the number
-    if differ != 0.0 {
+    let commit = std::env::var("SAME_BITS_COMMIT").ok();
+    let recorded = recorded::read().expect("the recorded hashes can be read");
+    let measured = measure(Path::new(&folder), &besides, commit.as_deref(), &recorded);
+    measured.lines.iter().for_each(|line| println!("same-bits: {line}"));
+    // Not println!, because the harness hides that when a test ends well. It also prints dots into the same line.
+    let notes = measured.notes.map(|line| format!("note  same-bits: {line}\n")).concat();
+    std::io::stdout().lock().write_all(format!("\n{notes}").as_bytes()).expect("the notes can be written");
+    report("TST-07", "answers that differ between machines", measured.differ);
+    report("TST-07", "answers compared", measured.compared as f64);
+    report("TST-07", "machines compared", measured.machines as f64);
+    // not a limit: the other lines are only passed on if the test fails. The register judges the number
+    if measured.differ != 0.0 {
         panic!("see above what differs or can't be compared");
     }
 }
+
+/// A commit that these sheets are of.
+const COMMIT: &str = "1111111111111111111111111111111111111111";
 
 /// A flight of four moments, as one machine tells it.
 fn flown(machine: &str, change: impl Fn(&mut Vec<Answer>)) -> String {
     let answer = |second: u64, what, is: f64| Answer::new("a flight", &format!("second {second}"), what, format!("{:016x}", is.to_bits()));
     let mut answers: Vec<Answer> = (0..4).flat_map(|second| [answer(second, "height", 0.1 * second as f64), answer(second, "speed", 7.0 / 3.0)]).collect();
     change(&mut answers);
-    let about = [("machine", machine), ("commit", "1")].map(|(key, value)| (key.to_string(), value.to_string()));
+    let about = [("machine", machine), ("commit", COMMIT)].map(|(key, value)| (key.to_string(), value.to_string()));
     Sheet { about: about.into(), answers }.text().expect("what we write we can read")
 }
 
@@ -145,43 +175,135 @@ fn handed(folder: &str, sheets: &[(&str, String)]) -> PathBuf {
     folder
 }
 
-/// A sheet compared with itself, or with none, always agrees.
+/// A sheet compared with itself, or with none, always agrees, and so do two of an old program.
 #[test]
-fn gives_no_number_if_a_machine_is_missing() {
+fn gives_no_number_if_it_proves_nothing() {
     let plain = |machine| flown(machine, |_| ());
     let pair = || vec![("linux", plain("linux")), ("arm", plain("arm"))];
     let and = |machine, text| pair().into_iter().chain([(machine, text)]).collect::<Vec<_>>();
-    // What was handed over, whom SAME_BITS_OF expects besides Linux and ARM, and the sheets.
-    let short: [(&str, &str, Vec<(&str, String)>); 9] = [
-        ("nothing", "", vec![]),
-        ("one", "", vec![("linux", plain("linux"))]),
-        ("two of one machine", "", vec![("linux", plain("linux")), ("linux-again", plain("linux"))]),
-        ("two of one machine beside another", "", and("linux-again", plain("linux"))),
-        ("one of Linux under the name of ARM", "", vec![("linux", plain("linux")), ("arm", plain("linux"))]),
-        ("two, but none of ARM", "", vec![("linux", plain("linux")), ("mac", plain("mac"))]),
-        ("none of the Mac at night", "mac windows", and("windows", plain("windows"))),
-        ("one that can't be read", "", and("mac", String::new())),
-        ("one of another commit", "", and("mac", plain("mac").replacen("commit\t1", "commit\t2", 1))),
+    let of = |commit: &str| pair().into_iter().map(|(machine, text)| (machine, text.replacen(COMMIT, commit, 1))).collect::<Vec<_>>();
+    let nameless = pair().into_iter().map(|(machine, text)| (machine, text.replacen(&format!("commit\t{COMMIT}\n"), "", 1))).collect();
+    // What was handed over, whom SAME_BITS_OF expects besides Linux and ARM, the commit that is expected, and the sheets.
+    let short: [(&str, &str, Option<&str>, Vec<(&str, String)>); 13] = [
+        ("nothing", "", None, vec![]),
+        ("one", "", None, vec![("linux", plain("linux"))]),
+        ("two of one machine", "", None, vec![("linux", plain("linux")), ("linux-again", plain("linux"))]),
+        ("two of one machine beside another", "", None, and("linux-again", plain("linux"))),
+        ("one of Linux under the name of ARM", "", None, vec![("linux", plain("linux")), ("arm", plain("linux"))]),
+        ("two, but none of ARM", "", None, vec![("linux", plain("linux")), ("mac", plain("mac"))]),
+        ("none of the Mac at night", "mac windows", None, and("windows", plain("windows"))),
+        ("one that can't be read", "", None, and("mac", String::new())),
+        ("one of another commit", "", None, and("mac", plain("mac").replacen(COMMIT, &"2".repeat(40), 1))),
+        ("all of an old commit", "", Some("2222222222222222222222222222222222222222"), pair()),
+        ("all of an unknown commit", "", None, of("unknown")),
+        ("all with changes that no commit has", "", None, of(&format!("{COMMIT} and changes"))),
+        ("all without a word of their commit", "", None, nameless),
     ];
     // not a limit: it counts those that gave a number, and each of them is a fault
-    let wrong = short.iter().filter(|(case, besides, sheets)| {
-        let (differ, _, lines) = measure(&handed(case, sheets), besides);
-        if !differ.is_nan() {
-            println!("{case}: {differ} differ, {lines:?}");
+    let wrong = short.iter().filter(|(case, besides, commit, sheets)| {
+        let measured = measure(&handed(case, sheets), besides, *commit, &Table::new());
+        if !measured.differ.is_nan() {
+            println!("{case}: {}", measured.notes[0]);
         }
-        !differ.is_nan()
+        !measured.differ.is_nan()
     });
     // And with all of them there is one.
-    let whole = [("two", "", pair()), ("three", "mac", and("mac", plain("mac")))];
+    let whole = [("two", "", None, pair()), ("three", "mac", Some(COMMIT), and("mac", plain("mac")))];
     // not a limit: it counts those that gave none, or another one than zero
-    let refused = whole.iter().filter(|(case, besides, sheets)| measure(&handed(case, sheets), besides).0 != 0.0);
-    report("TST-07", "comparisons that give a number though a machine is missing, or none though all are there", (wrong.count() + refused.count()) as f64);
+    let refused = whole.iter().filter(|(case, besides, commit, sheets)| measure(&handed(case, sheets), besides, *commit, &Table::new()).differ != 0.0);
+    report("TST-07", "comparisons that give a number though they prove nothing, or none though they do", (wrong.count() + refused.count()) as f64);
+}
+
+/// What the register holds against the smallest number of answers and machines.
+#[test]
+fn counts_what_was_compared() {
+    let systems = |answers: &mut Vec<Answer>| answers.iter_mut().for_each(|answer| answer.to.flight = "the system's own sin".into());
+    let more = |answers: &mut Vec<Answer>| answers.push(Answer::new("the system's own sin", "block 1", "inputs", "1".into()));
+    let sheets = |change: fn(&mut Vec<Answer>)| ["linux", "arm"].map(|machine| (machine, flown(machine, change)));
+    let twice = vec![("linux", flown("linux", |_| ())), ("linux-again", flown("linux", |_| ()))];
+    // The sheets, the answers and the machines.
+    let cases: [(&str, Vec<(&str, String)>, usize, usize); 4] = [
+        ("only the systems' own functions", sheets(systems).into(), 0, 2),
+        ("ours and one of the systems' own", sheets(more).into(), 8, 2),
+        ("two sheets of one machine, counted", twice, 8, 1),
+        ("no sheets", vec![], 0, 0),
+    ];
+    let wrong = cases.iter().filter(|(case, sheets, answers, machines)| {
+        let measured = measure(&handed(case, sheets), "", None, &Table::new());
+        let is_right = (measured.compared, measured.machines) == (*answers, *machines);
+        if !is_right {
+            println!("{case}: {} answers of {} machines", measured.compared, measured.machines);
+        }
+        !is_right
+    });
+    report("TST-07", "comparisons that count the answers or the machines wrongly", wrong.count() as f64);
+}
+
+/// They stop nothing, so somebody has to be told.
+#[test]
+fn names_what_is_not_as_recorded() {
+    let machine = |change: &dyn Fn(&mut Vec<Answer>)| {
+        let sheet = Sheet::from_text(&flown("linux", |answers| {
+            let first = Answer::new("a flight", "the file", "content", "1".into());
+            let another = Answer::new("another", "second 0", "height", "1".into());
+            *answers = [vec![first], std::mem::take(answers), vec![another]].concat();
+            change(answers);
+        }));
+        Machine { name: "linux".into(), sheet: sheet.expect("it is a good one") }
+    };
+    let recorded: Table = recorded::text(&[machine(&|_| ())]).expect("it can be recorded").parse().expect("it is a table");
+    let file = recorded::FILE;
+    // What was changed since, what the first line says, and the second.
+    type Change = fn(&mut Vec<Answer>);
+    let cases: [(&str, Change, String, Option<&str>); 5] = [
+        ("nothing", |_| (), format!("all 2 flights and functions are as recorded in {file}"), None),
+        ("one answer", |answers| answers[5].is.push('0'), format!("1 not as recorded in {file}: a flight"), Some("a flight is not as recorded, its all")),
+        (
+            "what is flown",
+            |answers| answers[0].is.push('0'),
+            format!("1 not as recorded in {file}: a flight"),
+            Some("a flight is another flight than the recorded one"),
+        ),
+        (
+            "a flight that is gone",
+            |answers| drop(answers.pop()),
+            format!("1 not as recorded in {file}: another"),
+            Some("another is recorded and not flown any more"),
+        ),
+        (
+            "a new flight",
+            |answers| answers.push(Answer::new("a third", "second 0", "height", "1".into())),
+            format!("1 not as recorded in {file}: a third"),
+            Some("a third is not recorded yet"),
+        ),
+    ];
+    let wrong = cases.iter().filter(|(case, change, first, second)| {
+        let told = recorded::told(&recorded, &machine(change).sheet);
+        let is_right = told.first() == Some(first) && told.get(1).map(String::as_str) == *second;
+        if !is_right {
+            println!("{case}: {told:?}");
+        }
+        !is_right
+    });
+    report("TST-07", "flights that moved from their recorded hash without being named, or were named wrongly", wrong.count() as f64);
+}
+
+/// A flight that hits the Moon at 1500. From then on `helio` refuses to say where the craft is.
+fn hit() -> String {
+    let lines = [
+        ("second 1", "clock", r#"{"calls":1,"clock":1000}"#),
+        ("second 1", "place", r#"{"r":[1.0,2.0,3.0]}"#),
+        ("second 2", "clock", r#"{"calls":1,"clock":2000}"#),
+        ("second 2", "place", r#"{"error":"The craft is gone."}"#),
+        ("the end", "events", r#"{"events":[{"at":1500,"body":"moon","kind":"impact"}]}"#),
+    ];
+    flown("linux", |answers| *answers = lines.map(|(moment, what, is)| Answer::new("into the moon", moment, what, is.into())).into())
 }
 
 /// The files come from other machines and are only data.
 #[test]
 fn refuses_what_is_no_sheet() {
-    let good = flown("linux", |_| ());
+    let (good, hit) = (flown("linux", |_| ()), hit());
     let spoiled = [
         ("nothing", String::new()),
         ("no beginning", good.replacen("same-bits 1\n", "", 1)),
@@ -194,6 +316,10 @@ fn refuses_what_is_no_sheet() {
         ("an order to GitHub's machine", good.replacen("a flight\t", "::error::a flight\t", 1)),
         ("an order in the old form", good.replacen("a flight\t", "##[error]a flight\t", 1)),
         ("a sign that moves the cursor", good.replacen("a flight\t", "\u{1b}[2Ka flight\t", 1)),
+        ("a refusal in the place of an answer", hit.replacen(r#"{"calls":1,"clock":1000}"#, r#"{"error":"unknown field `look_ahed`"}"#, 1)),
+        ("another refusal after the impact", hit.replacen("The craft is gone.", "There is no such body.", 1)),
+        ("a craft that is gone before its impact", hit.replacen(r#""clock":2000"#, r#""clock":1400"#, 1)),
+        ("a craft that is gone without an impact", hit.replacen("impact", "enter", 1)),
     ];
     // not a limit: it counts those that were taken, and each of them is a fault
     let taken = spoiled.iter().filter(|(case, text)| {
@@ -203,7 +329,7 @@ fn refuses_what_is_no_sheet() {
         }
         is_taken
     });
-    // And the good one is taken.
-    let taken = taken.count() + usize::from(Sheet::from_text(&good).is_err());
-    report("TST-07", "spoiled sheets that are taken for good ones", taken as f64);
+    // And the good ones are taken.
+    let refused = [&good, &hit].map(|text| usize::from(Sheet::from_text(text).is_err()));
+    report("TST-07", "spoiled sheets that are taken for good ones", (taken.count() + refused[0] + refused[1]) as f64);
 }
