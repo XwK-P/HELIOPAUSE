@@ -142,6 +142,7 @@ fn compare(named: &[Named], wanted: &[Entry]) -> Vec<Slip> {
 pub fn add(cases: &mut Cases) {
     steps(cases);
     kinds(cases);
+    odd_names(cases);
     lookalikes(cases);
     branches(cases);
     more_branches(cases);
@@ -248,9 +249,18 @@ fn kinds(cases: &mut Cases) {
         EACH.iter().try_for_each(|path| edit(f, path))?;
         commit(f, 3, "All of them")
     });
+}
+
+/// Some systems can't hold the capitals, so the others stand alone too.
+fn odd_names(cases: &mut Cases) {
     const ODD: [&str; 3] = ["Goldens/moon.txt", "goldens/Kármán.txt", "goldens/the moon.txt"];
     lists(cases, "names with capitals, accents and a space", &[("Names", "2026-03-03", &ODD)], |f| {
         ODD.iter().try_for_each(|path| edit(f, path))?;
+        commit(f, 3, "Names")
+    });
+    const EVERYWHERE: [&str; 2] = [ODD[1], ODD[2]];
+    lists(cases, "names with accents and a space", &[("Names", "2026-03-03", &EVERYWHERE)], |f| {
+        EVERYWHERE.iter().try_for_each(|path| edit(f, path))?;
         commit(f, 3, "Names")
     });
 }

@@ -33,13 +33,13 @@ The milestones are those of the production plan. A row can hold several comparis
 | Milestone | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
 | Probe | 7 | 0 | 0 | 0 | 0 | 8 | 15 |
-| Stand | 60 | 0 | 4 | 8 | 14 | 22 | 108 |
+| Stand | 64 | 0 | 4 | 8 | 14 | 22 | 112 |
 | Seat | 73 | 0 | 16 | 4 | 1 | 7 | 101 |
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Orbit | 74 | 0 | 11 | 22 | 2 | 27 | 136 |
 | Release 1 | 79 | 2 | 24 | 41 | 3 | 22 | 171 |
 | Later | 112 | 1 | 52 | 34 | 2 | 41 | 242 |
-| **All** | 407 | 3 | 107 | 109 | 22 | 128 | 776 |
+| **All** | 411 | 3 | 107 | 109 | 22 | 128 | 780 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
@@ -58,13 +58,13 @@ The milestones are those of the production plan. A row can hold several comparis
 | [11-off-world-industry](11-off-world-industry.md) | 17 | 0 | 7 | 6 | 0 | 4 | 34 |
 | [12-advanced-propulsion-and-deep-space](12-advanced-propulsion-and-deep-space.md) | 17 | 0 | 6 | 2 | 0 | 3 | 28 |
 | [14-world-knowledge](14-world-knowledge.md) | 14 | 0 | 2 | 7 | 0 | 5 | 28 |
-| [15-prediction-and-explanation](15-prediction-and-explanation.md) | 26 | 0 | 4 | 2 | 2 | 0 | 34 |
+| [15-prediction-and-explanation](15-prediction-and-explanation.md) | 30 | 0 | 4 | 2 | 2 | 0 | 38 |
 | [missions/apollo-11](missions/apollo-11.md) | 24 | 0 | 6 | 9 | 0 | 0 | 39 |
 | [missions/booster-recovery](missions/booster-recovery.md) | 22 | 0 | 6 | 7 | 0 | 2 | 37 |
 | [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
 | [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 407 | 3 | 107 | 109 | 22 | 128 | 776 |
+| **All** | 411 | 3 | 107 | 109 | 22 | 128 | 780 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.
