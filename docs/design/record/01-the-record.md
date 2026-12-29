@@ -117,7 +117,7 @@ From top to bottom:
 2. **The Call** and its outcome (2.4).
 3. **The strip of time,** with the start, the stop, each gate, each crossing, the Last Good Moment and the first sign.
 4. **The Why trace,** one for each outcome (4). Its Inquiry stands beside it. Below it stands the line of 1.2 for each limit that the plan was past and no sensor read, or a page that says nothing would look as if the limit had held.
-5. **What it taught:** the bands that narrowed, before and after, for this unit and for the next, and conditions reached for the first time. These are the numbers that the Bench listed before the firing (BEN 2.6), so the player can hold the promise against the result. "Nothing new" is a possible entry. What the inspection finds can move bands once more, on the day it is done (PRE-M3), and stands below with its date.
+5. **What it taught:** the bands that narrowed, before and after, for this unit and for the next, and conditions reached for the first time. These are the numbers that the Bench listed before the firing (BEN 2.6), so the player can hold the promise against the result. "Nothing new" is a possible entry. What the inspection finds can move bands once more, on the day it is done (PRE-M3), and stands below with its date. The wear of an engine that was taken apart stands there also when it was no finding, because it narrows a band: "Wear of engine 7: 0.20 rated lives read, 0.22 believed."
 6. **The readings:** each trace with its Line, and the gap as a plot of its own (interface direction, 4.5). A reading that the agency refused says so: "Too far off to believe. Not taken into the bands."
 7. **The orders:** the Procedure as it ran, with every order by hand and every lifted guard, and the caption log (audio direction).
 

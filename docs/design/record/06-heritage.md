@@ -71,7 +71,7 @@ Every unit has a page, from the day it was built, also after it is gone. It is r
 |---|---|---|
 | Built | `ground-work/built` | "Built at quality level C, in 4,893 hours" |
 | A sensor fitted or taken off | `sensor-fitted`, `sensor-removed` | "Vibration, a second sensor. Now of block 2" |
-| Inspected, with whatever was found, in one line | `inspected` | "Inspected. Nothing found", or "Inspected. More wear than expected: 0.50 rated lives, where 0.22 was counted on" |
+| Inspected, with whatever was found, in one line | `inspected` | "Inspected. Nothing found", or "Inspected. More wear than expected: 0.50 rated lives, where 0.22 was believed" |
 | Each test | the row of the test | "Firing 7: 30.0 s. Used 0.215 of its bearings. 93.6 kN" |
 | Moved or mounted, once for each change of place | `moved` | "Mounted on the stand" |
 | Repaired, lost, scrapped | `repaired`, the outcome, `scrapped` | "Lost in firing 8, after 59.1 s: the pumps raced and burst". If only the inspection showed it: "Found lost at the inspection of firing 8" |
