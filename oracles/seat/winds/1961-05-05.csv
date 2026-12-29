@@ -1,0 +1,13 @@
+# One balloon sounding: Cape Canaveral, the morning of Mercury-Redstone 3, 12:00 UTC, station USM00074794 [1].
+height_m,from_deg,speed_mps
+180,130,5.0
+1576,70,2.0
+3185,70,2.0
+5840,300,6.0
+7507,310,6.0
+9537,280,11.0
+12198,280,19.0
+13993,280,30.0
+16493,310,21.0
+20681,70,4.0
+23915,120,3.0

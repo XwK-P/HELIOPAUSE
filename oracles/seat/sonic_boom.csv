@@ -1,0 +1,8 @@
+# Sonic booms of two Apollo returns, measured on ships under the path [6] [7]. pressure: highest rise at the ship. duration: from the first to the last shock.
+# height, speed: the spacecraft's as it passed over the ship. path: its angle to the horizontal, worked out here from the heights and times of neighboring ships.
+flight,ship,height_m,speed_mps,mach,path_deg,pressure_Pa,duration_s
+Apollo 15,Genesee,52485,5134,16,-1.5,9.43,0.505
+Apollo 15,Kawishiwi,33147,1367,4.5,-9,20.97,0.250
+Apollo 15,Okinawa,25150,617,1.7,-25,38.30,0.230
+Apollo 16,Ponchatoula,44123,3156,9.8,-3,17.43,0.387
+Apollo 16,Ticonderoga,24600,528,1.77,-28,31.26,0.136

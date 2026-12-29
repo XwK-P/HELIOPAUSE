@@ -1,0 +1,13 @@
+# Pressure drag of noses three diameters long, on the area of their base, read from figure 12 of NASA TR R-100 [5] to about 0.004.
+# Models in free flight, checked by the report against wind tunnels. ellipsoid: from the report's curve, which starts at Mach 1.2.
+mach,cone,parabola,power_3_4,power_1_2,von_karman,ellipsoid
+0.8,0.020,0.000,0.000,0.000,0.000,
+0.9,0.040,0.000,0.012,0.000,0.000,
+0.95,0.075,0.000,0.050,0.010,0.005,
+1.0,0.110,0.045,0.100,0.055,0.022,
+1.05,0.160,0.090,0.120,0.062,0.058,
+1.1,0.155,0.110,0.108,0.060,0.070,
+1.2,0.138,0.118,0.108,0.082,0.077,0.110
+1.4,0.120,0.110,0.097,0.087,0.087,0.148
+1.6,0.108,0.107,0.090,0.087,0.090,0.152
+2.0,0.100,0.107,0.080,0.090,0.081,0.158
