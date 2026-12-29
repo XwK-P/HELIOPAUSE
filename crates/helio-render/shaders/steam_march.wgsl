@@ -139,8 +139,9 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
         if textureSampleLevel(cover, linear_clamp, uv, 0.0).y <= 0.0 { t += empty_stretch(r, p, uv); clear = true; continue; }
         let ds = max(0.10 + 0.13 * eddy_size(p), r.footprint * t * 1.5);
         var here = detailed(p, uv, r.footprint * t, 0.0);
-        // The farther below any cloud's surface the place lies, the longer the next step.
-        if here.thick <= 0.0 { t += ds * mix(4.0, 2.2, clamp(1.0 + (here.depth + 0.5) / LOWEST_CUT, 0.0, 1.0)); clear = true; continue; }
+        // The farther below any cloud's surface the place lies, the longer the next step. Long ones miss wisps now and
+        // then, which are seen to come and go.
+        if here.thick <= 0.0 { t += ds * mix(4.0, select(2.2, 1.5, effort.scale == 1u), clamp(1.0 + (here.depth + 0.5) / LOWEST_CUT, 0.0, 1.0)); clear = true; continue; }
         if clear && here.thick * ds > 0.7 {
             // The surface lies between here and the last step, which was a long one in clear air. Unless it is looked
             // for, the cloud is cut into terraces as far apart as the steps.

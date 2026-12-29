@@ -31,13 +31,17 @@ fn smooth_air(@builtin(global_invocation_id) id: vec3u) {
     let span = textureLoad(part_span, pixel, 0);
     let reach = open_air(span);
     let last = vec2i(textureDimensions(part_share)) - 1;
+    // Where every pixel has a ray of its own, the close looks lie twice as near to each other on the screen, and more of
+    // them are taken together. Fewer would show as a weave in the first pictures of a fire.
+    let wide = select(1, 2, f32(n.x) >= frame.size.x);
+    let side_by_side = 2 * wide + 1;
     let at = (vec2f(pixel) + 0.5) * 0.25 - 0.5;
     var share = vec2f(0.0);
     var total = 0.0;
-    for (var k = 0; k < 9; k++) {
-        let q = vec2i(round(at)) + vec2i(k % 3, k / 3) - 1;
+    for (var k = 0; k < side_by_side * side_by_side; k++) {
+        let q = vec2i(round(at)) + vec2i(k % side_by_side, k / side_by_side) - wide;
         let s = textureLoad(part_share, clamp(q, vec2i(0), last), 0);
-        let side = max(1.5 - abs(vec2f(q) - at), vec2f(0.0));
+        let side = max(f32(wide) + 0.5 - abs(vec2f(q) - at), vec2f(0.0));
         let w = side.x * side.y / (0.05 + abs(s.z - reach) / max(reach, 1.0));
         share += w * s.xy;
         total += w;

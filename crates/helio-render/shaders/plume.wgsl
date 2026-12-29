@@ -112,7 +112,9 @@ fn lazy_flame(p: vec3f) -> Fire {
     let heat = smoothstep(0.05, 1.25, body);
     if heat <= 0.0 { return Fire(vec3f(0.0), 0.0); }
     let tint = mix(vec3f(2.6, 0.63, 0.02), vec3f(1.95, 0.80, 0.08), heat);
-    return Fire(tint * (LAZY_GLOW * frame.fire_dial * heat * heat), 0.4 * heat);
+    // The very last of it dims as well, or its place would still glow for a moment after it is gone.
+    let left = smoothstep(0.0, 0.01, frame.lazy);
+    return Fire(tint * (LAZY_GLOW * frame.fire_dial * left * heat * heat), 0.4 * left * heat);
 }
 const LAZY_GLOW: f32 = 3.3e4;   // cd/m² per meter: soot at 1,700 K (PRP-M22, leftover flame)
 
