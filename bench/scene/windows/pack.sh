@@ -23,6 +23,7 @@ echo "This build: ${HELIO_BUILD:-$(git rev-parse HEAD)}" | sed 's/$/\r/' >> "$ki
 cp LICENSE "$kit/licenses/HELIOPAUSE.txt"
 cp LICENSES/MIT-minimal-agx.txt crates/helio-ui/fonts/*-OFL.txt "$kit/licenses/"
 "$here/licenses.sh" $target > "$kit/licenses/libraries.txt"
+cp "$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" "$kit/licenses/rust-standard-library.html"
 
 rm -f "$out/heliopause-speed-test.zip"
 (cd "$kit" && /c/Windows/System32/tar.exe -a -cf "$(cygpath -w "$out")\\heliopause-speed-test.zip" *)

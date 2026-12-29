@@ -170,9 +170,9 @@ impl Report {
         self.frames.average_fps() >= fps
     }
 
-    /// What the parts that share a row take together, ms.
+    /// What the parts that share a row take together, ms. `sum` would make it -0.0 without any.
     fn together(&self, row: &Row) -> f64 {
-        self.passes.iter().filter(|p| row.parts.contains(&p.name.as_str())).map(|p| p.average).sum()
+        self.passes.iter().filter(|p| row.parts.contains(&p.name.as_str())).map(|p| p.average).fold(0.0, |sum, ms| sum + ms)
     }
 
     /// The experiments allow a row twice its budget, ms.
@@ -318,14 +318,18 @@ impl Report {
     }
 }
 
-/// One line for each run, for somebody who sends back nothing but a picture of the screen.
+/// Two lines for each run, for somebody who sends back nothing but a picture of the screen. They begin with the quality,
+/// by which `bench/scene/windows/start-speed-test.cmd` finds them.
 pub fn summary(reports: &[Report]) -> String {
-    let line = |r: &Report| {
+    let lines = |r: &Report| {
         let (f, [w, h]) = (&r.frames, r.size);
         let speed = format!("{:6.1} fps, slowest 1% {:6.1} fps, longest frame {:4.0} ms", f.average_fps(), f.low_fps(), f.longest_ms);
-        format!("{:<12} {w} x {h}, {:<7} {speed}, go-ahead {}\n", r.quality, r.machine.interface, r.go_ahead())
+        let rows: Vec<_> = ROWS.iter().map(|row| format!("{} {:.2} of {:.1} ms", row.name, r.together(row), r.limit(row))).collect();
+        let passes = if r.passes.is_empty() { "this graphics card doesn't time its own work".into() } else { rows.join(", ") };
+        let name = &r.quality;
+        format!("{name:<12} {w} x {h}, {:<7} {speed}, go-ahead on this card {}\n{name:<12} {passes}\n", r.machine.interface, r.go_ahead())
     };
-    reports.iter().map(line).collect()
+    reports.iter().map(lines).collect()
 }
 
 fn yes(is_so: bool) -> &'static str {
@@ -374,10 +378,21 @@ mod tests {
     }
 
     #[test]
-    fn a_summary_has_a_line_for_each_run() {
-        let text = summary(&[Report { quality: "Recommended".into(), ..report(0.020) }, Report { quality: "Minimum".into(), ..report(0.010) }]);
+    fn every_row_has_the_limits_of_its_test() {
+        // Twice the rows of docs/tech/03, section 11.
+        let limits = |test: Test| ROWS.each_ref().map(|row| (row.name, Report { test, ..report(0.030) }.limit(row)));
+        assert_eq!(limits(MINIMUM), [("stand", 8.0), ("fire and steam", 7.0), ("lens", 5.0), ("interface", 2.0)]);
+        assert_eq!(limits(RECOMMENDED), [("stand", 4.0), ("fire and steam", 4.0), ("lens", 3.0), ("interface", 1.0)]);
+    }
+
+    #[test]
+    fn a_summary_says_how_fast_each_run_was_and_what_took_how_long() {
+        let recommended = Report { test: RECOMMENDED, quality: "Recommended".into(), passes: vec![pass("jet", 1.25), pass("steam", 7.5)], ..report(0.020) };
+        let text = summary(&[recommended, Report { quality: "Minimum".into(), ..report(0.010) }]);
         let lines: Vec<_> = text.lines().collect();
-        assert!(lines.len() == 2 && lines[0].contains("  50.0 fps") && lines[1].contains(" 100.0 fps"), "{text}");
+        assert!(lines.len() == 4 && lines[0].contains("  50.0 fps") && lines[2].contains(" 100.0 fps"), "{text}");
+        assert!(lines[1].starts_with("Recommended  stand 0.00 of 4.0 ms, fire and steam 8.75 of 4.0 ms, lens"), "{text}");
+        assert!(lines[3].starts_with("Minimum      this graphics card doesn't time"), "{text}");
     }
 
     #[test]

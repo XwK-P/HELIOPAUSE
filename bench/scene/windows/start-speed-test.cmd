@@ -17,11 +17,12 @@ echo Each time the screen may stay black for a while first.
 echo Please touch neither mouse nor keyboard until a text opens.
 echo.
 if exist "%found%" rmdir /s /q "%found%"
-mkdir "%found%"
+mkdir "%found%" 2>nul
+if not exist "%found%" goto locked
 call :measure vulkan
 call :measure dx12
 echo Writing the result ...
-call :write > "%result%" 2>&1
+call :write > "%result%" 2>&1 || goto locked
 echo.
 echo Done. The result is in %result%, beside this program.
 if not defined CI start "" notepad "%result%"
@@ -30,6 +31,11 @@ exit /b 0
 :packed
 echo Please unpack the whole zip first: click it with the right button, choose "Extract All",
 echo and start this again from the folder that opens.
+pause
+exit /b 1
+
+:locked
+echo Nothing can be saved in this folder. Please move it to the desktop and start this again from there.
 pause
 exit /b 1
 

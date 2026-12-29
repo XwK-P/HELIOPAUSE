@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use bevy::prelude::*;
 use bevy::render::renderer::{RenderAdapterInfo, RenderDevice};
 use bevy::time::Real;
-use bevy::window::{PresentMode, PrimaryWindow};
+use bevy::window::{PresentMode, PrimaryWindow, WindowCloseRequested};
 use helio_ui::benchmark::{MINIMUM, Machine, PassTimes, RECOMMENDED, Report, Sample, Stage, summary};
 
 use crate::desk::{Desk, DeskSystems};
@@ -106,7 +106,8 @@ fn measure(
     if run.progress() >= bench.memory_asked {
         bench.memory_asked += 0.45;
         look_at_memory(bench.memory.clone());
-        let on_card = device.wgpu_device().generate_allocator_report().map(|r| r.total_reserved_bytes);
+        // What the renderer of the run before has given back stays reserved.
+        let on_card = device.wgpu_device().generate_allocator_report().map(|r| r.total_allocated_bytes);
         bench.graphics_memory = bench.graphics_memory.max(on_card);
     }
     if !fresh {
@@ -166,11 +167,12 @@ fn save_beside(reports: Vec<Report>, folder: Option<String>) -> Saved {
 }
 
 /// A benchmark asked for on the command line ends the program.
-fn leave(desk: Res<Desk>, mut bench: ResMut<Bench>, mut exit: MessageWriter<AppExit>) {
+fn leave(desk: Res<Desk>, mut bench: ResMut<Bench>, mut closed: MessageReader<WindowCloseRequested>, mut exit: MessageWriter<AppExit>) {
     if !desk.options.benchmark {
         return;
     }
-    if bench.outcome.is_none() && desk.session.benchmark().is_none() {
+    // Closing the window ends the program as if all were well.
+    if bench.outcome.is_none() && (desk.session.benchmark().is_none() || closed.read().count() > 0) {
         bench.outcome = Some(Outcome::Stopped(LEFT));
     }
     match &bench.outcome {
@@ -203,7 +205,7 @@ fn save(reports: &[Report], folder: Option<&str>) -> Result<PathBuf, String> {
     let folder = folder.map(PathBuf::from).or_else(documents).unwrap_or_else(|| PathBuf::from("."));
     let text = folder.join("benchmark.txt");
     let texts: Vec<_> = reports.iter().map(Report::text).collect();
-    let head = if reports.len() > 1 { summary(reports) + "\n" } else { String::new() };
+    let head = summary(reports) + "\n";
     let write = || {
         std::fs::create_dir_all(&folder)?;
         if reports.len() == 1 {
@@ -265,18 +267,18 @@ fn memory() -> Option<u64> {
     amount(text.trim_end().lines().last()?)
 }
 
-/// The most main memory the program has ever used.
+/// Main memory. The system also knows the most there ever was, but that would count the run before as well.
 #[cfg(target_os = "linux")]
 fn memory() -> Option<u64> {
     let status = std::fs::read_to_string("/proc/self/status").ok()?;
-    let line = status.lines().find_map(|l| l.strip_prefix("VmHWM:"))?;
+    let line = status.lines().find_map(|l| l.strip_prefix("VmRSS:"))?;
     amount(&line.replace(" kB", "K"))
 }
 
-/// The most main memory the program has ever used. What lies on the graphics card isn't in it.
+/// Main memory, as on Linux. What lies on the graphics card isn't in it.
 #[cfg(target_os = "windows")]
 fn memory() -> Option<u64> {
-    let ask = format!("(Get-Process -Id {}).PeakWorkingSet64", std::process::id());
+    let ask = format!("(Get-Process -Id {}).WorkingSet64", std::process::id());
     let out = Command::new("powershell").args(["-NoProfile", "-NonInteractive", "-Command", &ask]).stdin(Stdio::null()).output().ok()?;
     amount(&String::from_utf8(out.stdout).ok()?)
 }
@@ -327,7 +329,8 @@ mod tests {
         let report = |test: helio_ui::benchmark::Test| Report { test, quality: test.quality.into(), ..Report::from_samples(&samples).unwrap() };
         let reports = [report(RECOMMENDED), report(MINIMUM)];
         for run in [1, 2] {
-            save(&reports[..1], folder.to_str()).unwrap();
+            let first = std::fs::read_to_string(save(&reports[..1], folder.to_str()).unwrap()).unwrap();
+            assert!(first.starts_with("Recommended"), "{first}");
             let text = std::fs::read_to_string(save(&reports, folder.to_str()).unwrap()).unwrap();
             assert!(text.starts_with("Recommended") && text.contains("(X-14)") && text.contains("(X-03)"), "{text}");
             let json = std::fs::read_to_string(folder.join("benchmark.json")).unwrap();

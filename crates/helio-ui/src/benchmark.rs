@@ -21,7 +21,7 @@ pub struct Test {
     pub least: f64,
 }
 
-/// For Puyang's Mac mini.
+/// For a Mac mini with an M6 and 16 GB.
 pub const MINIMUM: Test = Test { id: "X-03", quality: "Minimum", size: [1920, 1080], goal: 30.0, least: 20.0 };
 /// For a Windows PC with a card like an RTX 4060.
 pub const RECOMMENDED: Test = Test { id: "X-14", quality: "Recommended", size: [2560, 1440], goal: 60.0, least: 40.0 };
