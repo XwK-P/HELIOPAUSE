@@ -45,7 +45,7 @@ Its panel stands at the foot of the right column, where every gate's panel stand
 |---|---|
 | A test runs here already, or is being got ready | "Firing 8 is under way." |
 | A result isn't kept yet, with a loss or without one (REC 1.2) | "Firing 7 waits for your choice." |
-| The text has no `gate`, and the inspection of the last firing isn't done | "No gate here. Wait for the inspection." |
+| The text has no `gate`, and an inspection of the last firing is still to come | "No gate here. Wait for the inspection." |
 | A part has no unit | "No engine of this design has been built." |
 | It doesn't go on the stand (BEN 5.2) | The sentence of the Bench |
 | The text has an error | "Line 63 of the Procedure has an error." |

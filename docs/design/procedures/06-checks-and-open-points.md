@@ -141,7 +141,7 @@ Eight of these were tried on a small model of our own of the engine and its tank
 **The simulation**
 
 - **How several sensors make one reading** is written into FLR-M12 by its team (4.8).
-- **What a finding of the inspection changes in the belief** has no rule yet. Document 10 gives the reading and its error of 20% (FLR-M6), and document 15 takes in readings of a test (PRE-M3) but none of the crew's. 3.4 needs one, and so does the case with the wear in PAC-12.
+- **What a finding of the inspection changes in the belief** isn't settled. Document 10 gives a reading of wear an error of 20% (FLR-M6). Document 15 has a row "Teardown" with 5% (PRE-M3). Which of the two the job `inspect` is, nobody says. 3.4 needs to know, and so does the case with the wear in PAC-12.
 - **The predicted trace runs through the whole text from the go on,** with the count before the start and the ten seconds after the last order (4.5).
 
 **The teaching document.** Which wording a newcomer starts with, and whether the first hand on a control needs a word.

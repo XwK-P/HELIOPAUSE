@@ -71,7 +71,7 @@ The list is short on purpose and frozen with the Stand's interfaces. The steps r
 | `burning` | from 8 s after `engine-lit` until the engine is ordered to stop or `engine-stopped` | the log of events |
 | `no-test` | no test runs, and none is being got ready | the state of the test (PAC 4.1) |
 | `crew-at-work` | a job of the stand is booked and not done, before a firing or after it (BEN 5.7) | the jobs |
-| `can-start` | the starting Commit could be made: no reason of PAC 3.2 stands against it. A crew that still works on the last firing is none | the gate of the start |
+| `can-start` | the starting Commit could be made: no reason of PAC 3.2 stands against it. A crew that still works on the last firing is none, unless the text has no gate | the gate of the start |
 | `clock-held` | the clock stands and the player didn't pause it: Run Ahead came to its end, or an open gate or a finding of the inspection stopped a clock that ran at more than 10x (PAC 4.7). It doesn't hold while the clock waits for the choice after a loss, once the test has ended (REC 1.2) | the driver |
 | `result-unseen` | a test of the player's in which the engine lit has ended, and they haven't been at the Console since | the state of the test, the screen |
 | `result-in-view` | the panel of a result is on the screen (REC 1.2) | the screen |
