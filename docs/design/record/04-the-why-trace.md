@@ -123,7 +123,7 @@ A branch of the trace ends in one of five ways.
 | **Many small causes** | The parents shown make up less than 70% of the sum, and each of the rest is under a tenth: "Many small causes, none above a tenth". This goes before "an origin" where both would fit |
 | **As planned** | Every cause was as planned: "This would have happened even as planned" (4.8) |
 
-**Which category an origin has:** `decision/design` and `decision/block-frozen` are design. `ground-work/built` is build. `decision/procedure`, `decision/plan` and a `command/by-procedure` without a parent are procedure. `command/by-hand`, `slip`, `gate` and `abort/by-hand` are command. Types 36 to 39 are environment. Any other `ground-work`, and use from earlier tests, is earlier damage.
+**Which category an origin has:** `decision/design` and `decision/block-frozen` are design. `ground-work/built` is build. `decision/procedure`, `decision/plan`, and a `command/by-procedure` or `abort/by-rule` without a parent are procedure. `command/by-hand`, `slip`, `gate` and `abort/by-hand` are command. Types 36 to 39 are environment. Any other `ground-work`, and use from earlier tests, is earlier damage.
 
 **At a gap** the box carries two lists. Both are read from the public table below and from what the player can already see, never from the hidden log.
 

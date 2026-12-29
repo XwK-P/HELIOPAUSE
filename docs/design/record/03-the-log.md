@@ -265,7 +265,7 @@ The World keeps, for every quantity that an event can set, the id of the last ev
 
 ## 3.7 How many rows there are
 
-PRE-M10 estimates 600 events for a suborbital flight and 20,000 for eight days to the Moon. A firing at the Stand is smaller. With the supplied article and plan we count 12 `phase` rows, 22 `command` rows, 1 start, 1 stop, 2 gates, 7 `ground-work` rows, and for the start and the stop one observation each by 2 sensors and by the people at the stand: 51. A plan that breaks something adds about 20. At 56 bytes and 12 for each link, that is under 6 kB.
+PRE-M10 estimates 600 events for a suborbital flight and 20,000 for eight days to the Moon. A firing at the Stand is smaller. With the supplied article and plan we count 7 `phase` rows (one for each of the 6 steps and one for the end of the test), 22 `command` rows, 1 start, 1 stop, 2 gates, 7 `ground-work` rows, and for the start and the stop one observation each by 2 sensors and by the people at the stand: 46. A plan that breaks something adds about 20. At 56 bytes and 12 for each link, that is under 6 kB.
 
 The technical design allows 20 kB for a notable flight and never drops the chain of a failure. What a routine flight may lose is in its section 7, and nothing in this folder needs more than that, with one addition. **Observations are kept with their event,** because every sentence is filled from them: all of them for a notable flight, and for a routine one only the first of each event, which is the one the sentence uses.
 
