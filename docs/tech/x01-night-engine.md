@@ -64,7 +64,9 @@ The Mac mini (M6, 12 graphics cores), 1920 × 1080, Minimum settings, the whole 
 
 The seven cameras of the benchmark average 87 (the stand from 34 m) to 147 frames a second (C, the observation point). Fire and steam have no room left: steam takes 4.0 ms, the fire's light in the air 1.1, the jet 1.0 and the light in the steam 0.9. High settings follow one view ray for every pixel, where Minimum follows one for four. They take shorter steps through the cloud as well, which finds the thinnest wisps. Within 8 m of the camera Minimum does so too, or its cloud would have grainy holes there. The 24-second take was recorded live with them at 40 frames a second on average and 33 at the lowest.
 
-The whole frame, with the time of each pass, comes from the game's own benchmark (`--benchmark`). A computer whose screen is locked, or that is used from afar with nobody connected, shows no window and gives nothing to draw to. There `--no-window` lets the benchmark and a recorded take draw into memory instead. The picture and the work are the same, and only the hand-over to the screen is missing.
+At Recommended settings and 2560 × 1440 the same Mac draws 60 frames a second on average and 34 in the slowest 1%, with 1.29 GB of memory. Fire and steam take 14.2 ms there: steam 7.5, its moving air 3.2, the light in the steam 2.1 and the jet 1.4. X-14 allows 4.0 ms for them on a Windows PC with a card like an RTX 4060, which public tests put at 1.1 to 1.6 times the speed of this Mac.
+
+The whole frame, with the time of each pass, comes from the game's own benchmark (`--benchmark`, or `--benchmark-both` for Recommended and then Minimum). `bench/scene/windows/pack.sh` makes a zip that measures both on any Windows PC after a double click, with Vulkan and with Direct3D 12. A computer whose screen is locked, or that is used from afar with nobody connected, shows no window and gives nothing to draw to. There `--no-window` lets the benchmark and a recorded take draw into memory instead. The picture and the work are the same, and only the hand-over to the screen is missing.
 
 ## What to know before changing it
 

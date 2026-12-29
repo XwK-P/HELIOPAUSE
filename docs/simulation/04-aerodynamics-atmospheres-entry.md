@@ -4,7 +4,7 @@ This document defines the air on every body that has any, the force and heat it 
 
 One set of engineering equations covers everything from the launch pad to lunar-return entry. The expensive part, finding coefficients for a shape the player has just drawn, happens in the vehicle editor and not in flight. In flight the game looks up tables, integrates the trajectory at 10 ms, and solves heat conduction through the shield at 50 ms. One vehicle on entry costs about 33,000 arithmetic operations per 10 ms step.
 
-We flew the published entry state of seven real vehicles through these models. Peak deceleration came out within 5% on all five that have a figure to compare with, peak heating on Apollo 11 within 9%, and the time to parachute speed within 2% on three. The models do worse elsewhere. The Artemis I skip entry ends 7% too early, the Mars Science Laboratory parachute opens 0.9 km too low, the total heat on Apollo 11 is 24% below the published figure, and a launch rocket drawn as a plain cone and cylinder has up to 23% less drag than the real one showed in flight. Of 84 results, 60 pass, 6 more agree with reference values we could not confirm, 3 are fits that prove nothing, and 15 miss. [Section 8](#8-validation) explains each miss.
+We flew the published entry state of seven real vehicles through these models. Peak deceleration came out within 5% on all five that have a figure to compare with, peak heating on Apollo 11 within 9%, and the time to parachute speed within 2% on three. The models do worse elsewhere. The Artemis I skip entry ends 7% too early, the Mars Science Laboratory parachute opens 0.9 km too low, the total heat on Apollo 11 is 24% below the published figure, and a launch rocket drawn as a plain cone and cylinder has up to 23% less drag than the real one showed in flight. Of 89 results, 60 pass, 6 more agree with reference values we could not confirm, 8 are fits that prove nothing, and 15 miss. [Section 8](#8-validation) explains each miss.
 
 ## 1. What this covers and what the player notices
 
@@ -37,7 +37,7 @@ Not covered here: dust carried in on suits (document 09), temperature inside the
 | Stagnation heating | F2 | Established | A correlation costs one square root | 10% at the peak and up to 25% in total heat, each from one flight |
 | Heating over the body | F1 ratios per zone | Established and Tuned | 16 zones are enough to place tiles and find the hot spot | About 30% away from the stagnation region (estimate) |
 | Heat shield, in depth | F2, 24 cells per zone | Established | The bondline peaks minutes after the heating ends, which a steady model can't show | 20% in recession |
-| Parachutes | F2 with an opening-load factor | Established | The opening load decides survival | 5% on one independent flight |
+| Parachutes | F2 with an opening-load factor | Established | The opening load decides survival | 5% on one independent flight. For reefed ringsails 5 to 12% on average, and −29 to +44% on single drops |
 | Blackout | F1 table | Established peak, Tuned at the antenna | The player needs to know when it starts and ends | A factor of 2 or more in electron density, or 5 to 15 s in time (estimate) |
 | Breakup and demise | F2 per fragment | Tuned | Debris footprints matter, fragment shapes don't | Breakup altitude within 5 km (estimate) |
 
@@ -437,24 +437,61 @@ A survey of wind-tunnel tests [19] anchors three points of the table: a central 
 
 ### AER-M12. Parachutes
 
-**F2, Established.** State per parachute: phase, time since line stretch, reefing stage, damage.
+**F2, Established.** State per parachute: phase, stage, damage, and the time, speed and open share at the start of the stage.
 
 The sequence is mortar or extraction, line stretch after $t_{ls}=\sqrt{2l/a_x}$ ($l$ is line length, $a_x$ the relative acceleration of canopy and vehicle), inflation, steady drag, then release or landing.
 
-$$D_p=q\,S_0C_{D0}\,C_x\,g(t),\qquad g=\min\!\left[1,\left(\frac{t}{t_{inf}}\right)^{n}\right],\qquad t_{inf}=\frac{K_{inf}D_0}{V_{ls}}$$
+$$D_p=q\,S_0C_{D0}\,x,\qquad x=x_0+(x_1-x_0)\,C_x\,g(t),\qquad g=\min\!\left[1,\left(\frac{t}{t_{inf}}\right)^{n}\right],\qquad t_{inf}=\frac{K_{inf}D_0}{V_0}$$
 
-$S_0=\pi D_0^2/4$ is the nominal area, $D_0$ the nominal diameter and $V_{ls}$ the speed at line stretch. The opening-load factor $C_x$ applies until 0.1 s after full inflation, then relaxes to 1 over 0.5 s. A reefed canopy uses the reefed fraction of $S_0$, and each stage inflates on its own.
+$S_0=\pi D_0^2/4$ is the nominal area, $D_0$ the nominal diameter and $x$ the open share of the full drag. $t$ counts from the start of a stage, and $V_0$ is the speed then. The opening-load factor $C_x$ applies until 0.1 s after the stage is fully open, then relaxes to 1 over 0.5 s.
 
-| Type | $C_{D0}$ | $C_x$ | $K_{inf}$ | $n$ | Mach limit | Dynamic pressure limit |
+A parachute that opens at once has one stage. It begins at line stretch and goes from $x_0=0$ to $x_1=1$. A reefed parachute has a line around its skirt that holds the mouth small, and a cutter that cuts the line after a set time. Its first stage goes from 0 to the reefed share. The second begins when the line is cut. It goes from the share that is open at that moment to 1. A parachute has one such line at most. Any type may be reefed. All but the ringsail use the numbers of their one row for both stages.
+
+| Type | $C_{D0}$ | $C_x$ | $K_{inf}$ | $n$ | Mach limit | Highest rated pressure |
 |---|---|---|---|---|---|---|
 | Disk-gap-band, Mars | 0.59 | 1.40 | 12.8 | 2 | 2.2 | 1,100 Pa |
 | Ribbon or conical ribbon drogue | 0.55 | 1.05 | 10 | 1 | 2.0 | 15 kPa |
-| Ringsail main | 0.73 up to 20 m across, 0.80 at 26 m, 0.88 at 39 m and above, linear between | 1.10 | 8 | 1 | 0.6 | 1 kPa reefed, 0.3 kPa full |
+| Ringsail main, opened at once | 0.73 up to 20 m across, 0.80 at 26 m, 0.88 at 39 m and above, linear between | 1.10 | 8 | 1 | 0.6 | 1 kPa up to 20 m across, 0.5 kPa at 39 m and above, linear between |
+| Ringsail main, reefed stage | The same | 1.00 | 30 | 0.75 | 0.6 | 12 kPa up to 9 m across, 5.8 kPa at 26 m, 3.8 kPa at 56 m and above, linear between |
+| Ringsail main, from reefed to full | The same | 1.32 | 2.8 | 1 | 0.6 | As opened at once |
 | Parafoil | 0.15, lift-to-drag 3 | 1.3 | 4 | 1 | 0.3 | 0.5 kPa |
 
-Only the product $C_{D0}C_x$ of the disk-gap-band is measured. Three ASPIRE sounding-rocket tests of a 21.35 m canopy recorded peak loads of 144, 225 and 300 kN at 495, 747 and 1,020 Pa [20], which gives 0.813, 0.840 and 0.821. The mean, 0.825, predicts 146 kN for Mars Science Laboratory, which measured 154 kN [16]. The inflation times of 0.41 to 0.51 s correspond to 11 to 13.5 diameters of travel. Its split into two factors is Tuned. The ringsail's drag comes from drop tests of canopies of 64.7, 85.6 and 128.8 ft [50][51]. Alan Shepard's 63 ft canopy fits: his mean speed under it gives 0.73 ([mission](missions/suborbital-mercury-redstone-3.md)). Its $K_{inf}$ is within 10% of the 8.5 found for reefed ringsails [50]. The remaining values are typical design figures (unconfirmed).
+Only the product $C_{D0}C_x$ of the disk-gap-band is measured. Three ASPIRE sounding-rocket tests of a 21.35 m canopy recorded peak loads of 144, 225 and 300 kN at 495, 747 and 1,020 Pa [20], which gives 0.813, 0.840 and 0.821. The mean, 0.825, predicts 146 kN for Mars Science Laboratory, which measured 154 kN [16]. The inflation times of 0.41 to 0.51 s correspond to 11 to 13.5 diameters of travel. Its split into two factors is Tuned. The ringsail's drag comes from drop tests of canopies of 64.7, 85.6 and 128.8 ft [50][51]. Alan Shepard's 63 ft canopy fits: his mean speed under it gives 0.73 ([mission](missions/suborbital-mercury-redstone-3.md)). The remaining values are typical design figures (unconfirmed).
 
-**Failure.** Each canopy has a true strength fixed when it is built: a mean of 1.5 times its rated load with a spread of 8% (Tuned). It tears when the peak load passes that strength (F30 in document 10). Above its Mach limit, drag swings by ±30% at a frequency of $0.2V/D_0$ and the canopy gains damage at 10% per second, which lowers its strength in proportion. In a cluster, multiply the average load per canopy by 1.2 and lose 10% of total drag.
+**Reefed ringsails.** The drag of a canopy for Gemini and of two for the Century tests was recorded while they opened [52][51]. The reefed stage took about 8 s, which is 36 and 24 diameters of travel at the speed of line stretch, if the Gemini record comes from a drop at the design pressure. We use 30. With $n$ at 0.75 the growth follows two of the three records. On the third the canopy grew faster at first, as with 0.5. Once the line was cut, Gemini's canopy opened fully in 2.2 s and passed its final drag by 28%. As 13% was open already, that needs a $C_x$ of 1.32.
+
+With these numbers the peak loads of 18 Gemini drops come out 12% too high on average while reefed, and 5% too low after the cut. For three Century drops they are 5% and 7% too high (AER-V45). A single drop can differ by much more, by −29 to +44%, because real drops at the same pressure differ by up to 38%. The same report has drops of two earlier Century canopies. We don't use them, because their reefed area isn't given or grew poorly.
+
+**What is set, and by whom.** The player sets these for a parachute that they draw, and the part's data for a supplied one:
+
+| Setting | Range | Unless set |
+|---|---|---|
+| Reefed share of the full drag | 5 to 80% | 15% for a ringsail, as on the canopies above, which had 13 to 15%. Other types aren't reefed |
+| Time from line stretch to the cut | 2 to 30 s | 8 s, as on the canopies above, or $t_{inf}$ of the reefed stage at the planned line stretch, if that is longer |
+| Rated pressure, one for each stage | Up to the limit in the table | 1.5 times the pressure at which the plan begins the stage, or the limit if that is lower |
+
+Left alone, these settings keep a planned opening clear of tearing. On four craft from 1,000 kg under 19 m to 20,000 kg under 56 m, opened from 2 to 5 kPa, no load passes 1.15 times the rated one. A line cut after 8 s on the largest canopy would tear it, because it needs 16 to 25 s to fill its reefed share.
+
+The rated pressure says how strong the canopy is made. Real ringsails were made for these pressures at line stretch, among others:
+
+| Canopy | Across | Design pressure at line stretch |
+|---|---|---|
+| ASSET, a small test vehicle | 9 m | 12.0 kPa [53] |
+| Mercury | 19 m | 3.6 kPa [53] |
+| Gemini | 26 m | 5.7 kPa [52] |
+| Apollo | 26 m | 5.8 kPa [53] |
+| Century | 39 m | 3.1 kPa [51] |
+| A test canopy for 20,000 lb | 56 m | 3.8 kPa [53] |
+
+The limit for full opening is Tuned. The margin there was thin on the largest canopies. Of those about 39 m across, one of heavy cloth opened whole from 0.43 kPa, and one of lighter cloth tore from 0.34 kPa. An earlier design tore in every drop in which it opened, among them from 0.54 and 1.1 kPa [51].
+
+**Rated load.** The rated load of a stage is the peak load that the rule above gives when the stage begins at its rated pressure. It is computed once, when the parachute is drawn. The craft falls straight down with the mass and the drag that the plan gives it, from the height where the plan opens the parachute, in the air that the agency expects there. The second stage begins from the whole reefed share. In a cluster each canopy carries an equal part of the mass and of the craft's drag, and the load is multiplied by 1.2 as below.
+
+**Failure.** Each canopy has one true strength, fixed when it is built: a mean of 1.5 times the rated load of each stage, with a spread of 8% (Tuned). One draw holds for both stages. The canopy tears when the load in a stage passes that strength (F30 in document 10). The 1.5 is the safety factor that the Century canopies were designed with, for cloth and lines [51]. Too high a pressure is no failure of its own. It raises the load, and the load decides. The load grows more slowly than the pressure, because the craft slows down while the canopy opens. Three Gemini drops at 1.5 times the design pressure damaged sails, and the canopies still landed the load at the usual speed [52]. The limit in event 16 of [document 15](15-prediction-and-explanation.md) is the speed that gives the rated pressure in the air around the parachute.
+
+**Example.** The capsule of Mercury-Redstone 3 comes to line stretch at 2.5 kPa. With a reefed share of 15% and the line cut after 4 s, the second stage begins at 0.75 kPa. The peak loads are 1.7 and 4.1 g. The flight had two spikes of at most 4 g [54] (AER-V46). Share and time are ours, because we found no source for either. A share of 22% cut after 3 s gives the same 4.1 g, and 15% cut after 3 s gives 5.5 g. The rated pressures are then 3.75 kPa and, at the limit, 1 kPa. The canopy tears at about 3.4 g while reefed, which takes 6.2 kPa at line stretch, and at 7.9 g after the cut. The planned flight is far from both. With the line cut after 2 s the second load is 7.7 g, and the canopy tears about four times in ten. After 1 s it is 10.8 g, and it tears nearly always.
+
+Above its Mach limit, drag swings by ±30% at a frequency of $0.2V/D_0$ and the canopy gains damage at 10% per second, which lowers its strength in proportion. In a cluster, multiply the average load per canopy by 1.2 and lose 10% of total drag.
 
 ### AER-M13. Entries, skips, aerobraking and aerocapture
 
@@ -708,7 +745,7 @@ On a body without weather stations or an orbiter watching its weather, $\varepsi
 | Coefficients: body plus 4 effectors, with bridging (M7 to M11) | F1 | 0 | 700 | 10 ms |
 | Coefficient build-up in the editor (M8) | F2 | 0 | 60 million per table | not in flight |
 | Panel cavity, each (M8) | F2 | 1 | 40 | 20 ms |
-| Parachute, each (M12) | F2 | 4 | 40 | 10 ms |
+| Parachute, each (M12) | F2 | 6 | 50 | 10 ms |
 | Planner trajectory (M13) | F2 | 7 | 2.5 million per run | 0.5 s |
 | Heating, 16 zones (M14, M15) | F2, F1 | 16 | 1,200 | 50 ms |
 | Breach, each (M16) | F2 | 3 | 60 | 50 ms |
@@ -735,8 +772,8 @@ This document supplies the peak or accumulated value. Document 10 holds the true
 | Stagnation pressure on ablator | 130 kPa for PICA class | Spallation: recession rate ×3 (Tuned) |
 | Pyrolysis gas flow under low surface flux | Char strength, at build | Char loss |
 | Breach area, and temperature of the node behind it | 750 K aluminum, 1,700 K steel | Structure behind the hole |
-| Parachute peak load over rated load | About 1.5, at build | Canopy tears (F30) |
-| Parachute Mach number and dynamic pressure at opening | Table in AER-M12 | Oscillation and damage, then tear (F30) |
+| Parachute peak load over the rated load of its stage | About 1.5, at build | Canopy tears (F30) |
+| Parachute Mach number while open | Table in AER-M12 | Oscillation and damage, then tear (F30) |
 | Lightning exposure $X$ | Threshold fixed per site and hour | Strike (F31) |
 | Deceleration | To 03 for structure, 07 for crew | |
 
@@ -795,8 +832,11 @@ The Artemis I heat shield lost char because gas could not escape a low-permeabil
 | AER-V44 | The same capsule at Mach 0.5, 0.8, 1, 1.2, 2, 4 and 10 | 1.05, 1.05, 1.18, 1.45, 1.60, 1.66, 1.68 | 1.02, 1.15, 1.29, 1.35, 1.50, 1.58, 1.58 in wind tunnels [49] | +3, −9, −8, +8, +7, +5, +6% | 10% | PASS |
 | AER-V43 | Atlas–Centaur drawn as a plain cone and cylinder: axial coefficient at Mach 2 | 0.443 | 0.47 [44] | −5.7% | 10% | PASS |
 | | the same at Mach 0.6, 1.1, 3 and 5 | 0.246, 0.632, 0.360, 0.296 | 0.32, 0.81, 0.325, 0.25 [44] | −23, −22, +11, +18% | 10% | **MISS**, all four |
+| AER-V45 | Peak loads of reefed ringsails, computed over measured, mean of 18 Gemini drops: reefed; from reefed to full | 1.12; 0.95 | 1; 1 [52] | +12; −5% | 15% | Fit, both |
+| | the same for three drops of the Century canopy | 1.05; 1.07 | 1; 1 [51] | +5; +7% | 15% | Fit, both |
+| AER-V46 | Mercury-Redstone 3: larger of the two loads as the main parachute opens, with a reefed share of 15% cut after 4 s | 4.08 g | 4 g [54] | +2.1% | 10% | Fit |
 
-The rows hold 84 results, because several list more than one height or Mach number. Of these, 9 passes test the mathematics against exact or converged answers and 51 test the models against opened sources. A further 6 are provisional, 3 are fits and 15 miss.
+The rows hold 89 results, because several list more than one height or Mach number. Of these, 9 passes test the mathematics against exact or converged answers and 51 test the models against opened sources. A further 6 are provisional, 8 are fits and 15 miss.
 
 Tolerances that differ from the foundations: 30% for the radiative cross-check, because the authors of the formula claim no better than 20 to 30%, and 2 to 3% for V8 to V10, which is the error we accept from an approximation. The foundations have no default for altitudes, for which we used 5 or 10% as shown.
 
@@ -975,4 +1015,7 @@ Stagnation-point radiative flux in MW/m² for an adiabatic, inviscid shock layer
 48. Trantoo project, [missile performance](https://trantoo.sourceforge.net/missilePage.html). Read. Reproduces the base-drag formulas from a Georgia Tech presentation.
 49. S. W. Brown, W. C. Moseley Jr., [*Summary of Wind-Tunnel Investigations of the Static Longitudinal Stability Characteristics of the Production Mercury Configurations*](https://ntrs.nasa.gov/api/citations/19710069960/downloads/19710069960.pdf), NASA TM X-491, 1960. Read. Drag from the faired curve of figure 22.
 50. Defense Technical Information Center, [AD0745335](https://apps.dtic.mil/sti/pdfs/AD0745335.pdf), report on the design of ringsail parachutes. Read in part, from a poor scan.
-51. L. C. Norman, K. L. Suit, [*An Investigation of the Initial Century Series Ringsail Parachute*](https://ntrs.nasa.gov/api/citations/19700026594/downloads/19700026594.pdf), NASA TN D-5968, 1970. Read in part. Drag of the 128.8 ft canopy.
+51. L. C. Norman, K. L. Suit, [*An Investigation of the Initial Century Series Ringsail Parachute*](https://ntrs.nasa.gov/api/citations/19700026594/downloads/19700026594.pdf), NASA TN D-5968, 1970. Read in part. Drag, drop tests, force histories and tears of the 127 and 128.8 ft canopies, and the safety factors in table A-I.
+52. J. Vincze, [*Gemini Spacecraft Parachute Landing System*](https://ntrs.nasa.gov/api/citations/19660020968/downloads/19660020968.pdf), NASA TN D-3496, 1966. Read in part. Drop tests in tables II and III, drag while opening in figure 12.
+53. P. R. Delurgio, [*Evolution of the Ringsail Parachute*](https://airborne-sys.com/wp-content/uploads/2016/10/aiaa-1999-1700_evolution_of_the_ringsail.pdf), AIAA 99-1700, 1999. Read in part. Table 1.
+54. NASA, [*Proceedings of a Conference on Results of the First U.S. Manned Suborbital Space Flight*](https://ntrs.nasa.gov/api/citations/19720065957/downloads/19720065957.pdf), June 1961. Read in part. Two spikes at main parachute deployment and unreefing.

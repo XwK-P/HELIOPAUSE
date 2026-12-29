@@ -78,6 +78,8 @@ AER-V41 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit =
 AER-V42 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "10%", words = "1413220d" }
 AER-V43 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "10%", words = "e13d3174" }
 AER-V44 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "10%", words = "d4110ef4" }
+AER-V45 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "15%", words = "43aa88b1" }
+AER-V46 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "10%", words = "72a5ea52" }
 AER-V5 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "5%", words = "5a7ea3af" }
 AER-V6 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "1e−6", words = "75361480" }
 AER-V7 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "0.1%", words = "83deb831" }
@@ -566,7 +568,7 @@ PAC-08 = { in = "docs/design/procedures/06-checks-and-open-points.md", words = "
 PAC-09 = { in = "docs/design/procedures/06-checks-and-open-points.md", words = "39151118" }
 PAC-10 = { in = "docs/design/procedures/06-checks-and-open-points.md", words = "8cc1dfc9" }
 PAC-11 = { in = "docs/design/procedures/06-checks-and-open-points.md", words = "0d5223bd" }
-PAC-12 = { in = "docs/design/procedures/06-checks-and-open-points.md", words = "5dead83c" }
+PAC-12 = { in = "docs/design/procedures/06-checks-and-open-points.md", words = "d6b32d6b" }
 PAC-13 = { in = "docs/design/procedures/06-checks-and-open-points.md", words = "86ce0096" }
 PAC-14 = { in = "docs/design/procedures/06-checks-and-open-points.md", words = "d8e3b968" }
 PAC-15 = { in = "docs/design/procedures/06-checks-and-open-points.md", words = "2057c049" }
@@ -579,6 +581,21 @@ PAC-21 = { in = "docs/design/procedures/06-checks-and-open-points.md", words = "
 PAC-22 = { in = "docs/design/procedures/06-checks-and-open-points.md", words = "329d9585" }
 PAC-23 = { in = "docs/design/procedures/06-checks-and-open-points.md", words = "52ed4f08" }
 PAC-24 = { in = "docs/design/procedures/06-checks-and-open-points.md", words = "c6d7c195" }
+PAC-25 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "bbe67ba1" }
+PAC-26 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "e66f8b2f" }
+PAC-27 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "ef2641d3" }
+PAC-28 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "5212efd6" }
+PAC-29 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "4ce1b129" }
+PAC-30 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "2a97496f" }
+PAC-31 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "6fb491d8" }
+PAC-32 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "2f4d9e79" }
+PAC-33 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "022f4055" }
+PAC-34 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "512d8803" }
+PAC-35 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "75e43878" }
+PAC-36 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "8e0fd48e" }
+PAC-37 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "ed2c0026" }
+PAC-38 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "aeb40216" }
+PAC-39 = { in = "docs/design/procedures/10-the-loop-and-the-checks.md", words = "ad0d4b62" }
 PLT-01 = { in = "docs/tech/08-platforms-and-performance.md", words = "8a3a153b" }
 PLT-02 = { in = "docs/tech/08-platforms-and-performance.md", words = "781a0d6d" }
 PLT-03 = { in = "docs/tech/08-platforms-and-performance.md", words = "3bf157a6" }

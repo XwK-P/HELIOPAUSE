@@ -7,7 +7,7 @@ use bevy::winit::{UpdateMode, WinitSettings};
 use helio_audio::Range;
 use helio_render::{Camera as Eye, QUALITIES, Quality};
 use helio_session::{Controls, Session};
-use helio_ui::benchmark;
+use helio_ui::benchmark::{self, Test};
 use helio_ui::frame_times::Recent;
 use helio_ui::picture_size::{HEIGHTS, USUAL_HEIGHT, fitted};
 
@@ -46,6 +46,8 @@ pub struct Desk {
     /// Pictures are coming.
     pub ready: bool,
     pub options: Options,
+    /// What a benchmark measures.
+    pub test: Test,
     beat: Beat,
     /// The quality that the picture is drawn with. A new choice waits for the end of a test, because a new
     /// renderer starts without the cloud.
@@ -88,8 +90,10 @@ impl Desk {
             range: Range::default(),
             reduced_flash: options.reduced_flash,
         };
-        let drawn_with = if options.benchmark { 0 } else { options.quality };
-        Desk { session, settings, recent: Recent::default(), idle: 0.0, fade: 1.0, slit: false, ready: false, options, beat: Beat::default(), drawn_with }
+        let test = if options.benchmark_both { benchmark::RECOMMENDED } else { benchmark::MINIMUM };
+        let drawn_with = if options.benchmark { quality_of(test) } else { options.quality };
+        let (recent, beat) = (Recent::default(), Beat::default());
+        Desk { session, settings, recent, idle: 0.0, fade: 1.0, slit: false, ready: false, options, test, beat, drawn_with }
     }
 
     /// Something to extract before the first step.
@@ -120,10 +124,10 @@ impl Desk {
         (self.settings.quality != self.drawn_with && !self.options.quick).then(|| QUALITIES[self.settings.quality].0)
     }
 
-    /// Every benchmark measures the same thing, whatever the player has chosen.
+    /// A benchmark measures what its test says, whatever the player has chosen.
     fn choose_quality(&mut self, new_scene: bool) {
         if new_scene || self.session.is_at_rest() {
-            self.drawn_with = if self.session.benchmark().is_some() { 0 } else { self.settings.quality };
+            self.drawn_with = if self.session.benchmark().is_some() { quality_of(self.test) } else { self.settings.quality };
         }
     }
 
@@ -133,7 +137,7 @@ impl Desk {
             return size;
         }
         if self.session.benchmark().is_some() {
-            return benchmark::SIZE;
+            return self.test.size;
         }
         fitted(HEIGHTS[self.settings.height], window)
     }
@@ -162,12 +166,18 @@ impl Desk {
             self.session.play_take(stay);
         }
         if asked.benchmark {
+            self.test = benchmark::MINIMUM;
             self.session.start_benchmark();
         }
         if asked.stop {
             self.session.stop();
         }
     }
+}
+
+/// Its place in `QUALITIES`.
+fn quality_of(test: Test) -> usize {
+    QUALITIES.iter().position(|(name, _)| *name == test.quality).expect("every test names a quality that there is")
 }
 
 fn eye(pose: helio_ui::camera::Pose) -> Eye {
@@ -224,6 +234,18 @@ fn pace(desk: Res<Desk>, mut settings: ResMut<WinitSettings>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_benchmark_draws_what_its_test_says() {
+        let options = |line: &str| Options::parse(line.split_whitespace().map(str::to_owned)).unwrap();
+        let mut desk = Desk::new(options("--benchmark-both --quality high"));
+        assert_eq!((desk.quality_name(), desk.inside([800, 600])), ("Recommended", [2560, 1440]));
+        desk.test = benchmark::MINIMUM;
+        desk.session.start_benchmark();
+        desk.choose_quality(true);
+        assert_eq!((desk.quality_name(), desk.inside([800, 600])), ("Minimum", [1920, 1080]));
+        assert_eq!(Desk::new(options("--benchmark")).quality_name(), "Minimum");
+    }
 
     #[test]
     fn a_new_quality_waits_for_the_end_of_the_test() {
