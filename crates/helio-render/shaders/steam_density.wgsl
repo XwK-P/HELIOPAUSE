@@ -120,8 +120,8 @@ fn billow(now: vec3f, p: vec3f, uv: vec3f, v: vec3f, eddy: f32, blur: f32) -> f3
     let one = smoothstep(0.25, 0.75, steam.layer_weight.x);
     var slow = vec2f(one, 1.0 - one) * (1.0 - quick);
     if quick < 1.0 {
-        a = textureSampleLevel(drift_a, linear_clamp, uv, 0.0);
-        b = textureSampleLevel(drift_b, linear_clamp, uv, 0.0);
+        if one > 0.0 { a = textureSampleLevel(drift_a, linear_clamp, uv, 0.0); }
+        if one < 1.0 { b = textureSampleLevel(drift_b, linear_clamp, uv, 0.0); }
         let torn = slow * vec2f(a.w, b.w);
         slow -= torn;
         quick += torn.x + torn.y;

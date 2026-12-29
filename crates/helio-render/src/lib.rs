@@ -47,8 +47,8 @@ const LOCAL_EYE: f32 = 0.6;
 const STIRRED_FOR: f32 = 0.12;
 const LEAST_REST: f32 = 1.0 / 60.0;
 
-/// For this long after a flame starts every view ray through the steam is followed, s. The cloud and its light are too new
-/// for the pictures before to fill in for the rest.
+/// For this long after a fire starts, and again after the jet does, every view ray through the steam is followed, s. The
+/// cloud and its light are too new for the pictures before to fill in for the rest.
 const ALL_RAYS: f32 = 1.0;
 
 /// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
@@ -143,8 +143,8 @@ pub struct Renderer {
     burned: bool,
     /// The leftover flame in the last picture, over the most there is.
     leftover_before: Option<f32>,
-    /// Which flames burn: the igniter's, the leftover one and the jet. And the time since the last of them started, s.
-    burning: ([bool; 3], f32),
+    /// Whether any flame burns, and whether the jet does. And the time since one of these began, s.
+    burning: ([bool; 2], f32),
 }
 
 impl Renderer {
@@ -179,7 +179,7 @@ impl Renderer {
             level_before: None,
             burned: false,
             leftover_before: None,
-            burning: ([false; 3], ALL_RAYS),
+            burning: ([false; 2], ALL_RAYS),
             fresh: true,
             camera: None,
             gpu,
@@ -265,7 +265,7 @@ impl Renderer {
         f.impact = v3(layout.impact);
         f.bucket_exit = v3(layout.bucket_exit);
         f.emitter_count = if f.engine_level + f.lazy + f.igniter > 0.0 { f.emitters.len() as u32 } else { 0 };
-        let burning = [f.igniter, f.lazy, f.engine_level].map(|flame| flame > 0.0);
+        let burning = [f.igniter + f.lazy + f.engine_level, f.engine_level].map(|flame| flame > 0.0);
         let started = burning.iter().zip(self.burning.0).any(|(now, before)| *now && !before);
         self.burning = (burning, if started { 0.0 } else { self.burning.1 + dt });
         let mut emitters = self.scene.emitters;
