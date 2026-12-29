@@ -1,0 +1,110 @@
+//! The file of one machine: a line for each answer, with a tab between flight, moment, question and answer. `diff` can
+//! compare two of them as well.
+
+use std::collections::{BTreeMap, HashSet};
+use std::fmt::Write;
+use std::io::Read;
+use std::path::Path;
+
+const FIRST: &str = "same-bits 1";
+/// Ours have about 10 MB.
+const LARGEST: u64 = 100_000_000;
+
+/// What was asked: which flight, at which moment of it, and what.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct Question {
+    pub flight: String,
+    pub moment: String,
+    pub what: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Answer {
+    pub to: Question,
+    /// As text with every digit. Only the same text is the same answer.
+    pub is: String,
+}
+
+impl Answer {
+    pub fn new(flight: &str, moment: &str, what: &str, is: String) -> Answer {
+        Answer { to: Question { flight: flight.into(), moment: moment.into(), what: what.into() }, is }
+    }
+}
+
+pub struct Sheet {
+    /// Who wrote it: its name, system, processor, compiler, profile and commit.
+    pub about: BTreeMap<String, String>,
+    pub answers: Vec<Answer>,
+}
+
+impl Sheet {
+    pub fn text(&self) -> Result<String, String> {
+        let mut text = format!("{FIRST}\n");
+        let mut line = |parts: &[&str]| {
+            let parts: Vec<String> = parts.iter().map(|part| one_line(part)).collect();
+            writeln!(text, "{}", parts.join("\t")).map_err(|e| e.to_string())
+        };
+        self.about.iter().try_for_each(|(key, value)| line(&[key, value]))?;
+        self.answers.iter().try_for_each(|answer| line(&[&answer.to.flight, &answer.to.moment, &answer.to.what, &answer.is]))?;
+        line(&["end", &self.answers.len().to_string()])?;
+        // What we write we can read.
+        Sheet::from_text(&text).map(|_| text)
+    }
+
+    /// Reads a file that another machine handed over. It may hold anything.
+    pub fn read(path: &Path) -> Result<Sheet, String> {
+        let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
+        let mut bytes = Vec::new();
+        let size = file.take(LARGEST + 1).read_to_end(&mut bytes).map_err(|e| e.to_string())? as u64;
+        if size == LARGEST + 1 {
+            return Err(format!("it is larger than {LARGEST} bytes"));
+        }
+        Sheet::from_text(&String::from_utf8(bytes).map_err(|_| "it is no text")?)
+    }
+
+    pub fn from_text(text: &str) -> Result<Sheet, String> {
+        let mut sheet = Sheet { about: BTreeMap::new(), answers: Vec::new() };
+        let mut asked = HashSet::new();
+        let whole = text.strip_suffix('\n').ok_or("its last line has no end")?;
+        let mut lines = whole.split('\n').enumerate();
+        if lines.next().map(|(_, line)| line) != Some(FIRST) {
+            return Err(format!("it doesn't begin with \"{FIRST}\""));
+        }
+        while let Some((above, line)) = lines.next() {
+            let at = format!("line {}", above + 1);
+            if !is_ours(line) {
+                return Err(format!("{at} holds signs that ours never have"));
+            }
+            match line.split('\t').collect::<Vec<_>>()[..] {
+                ["end", count] => {
+                    let is_whole = count == sheet.answers.len().to_string() && lines.next().is_none() && !sheet.answers.is_empty();
+                    return if is_whole { Ok(sheet) } else { Err(format!("{at} is its end, and there are {} answers", sheet.answers.len())) };
+                }
+                [key, value] => {
+                    if sheet.about.insert(key.into(), value.into()).is_some() {
+                        return Err(format!("{at} says again what was said before"));
+                    }
+                }
+                [flight, moment, what, is] => {
+                    let answer = Answer::new(flight, moment, what, is.into());
+                    if !asked.insert(answer.to.clone()) {
+                        return Err(format!("{at} answers again what was answered before"));
+                    }
+                    sheet.answers.push(answer);
+                }
+                _ => return Err(format!("{at} is none of ours")),
+            }
+        }
+        Err("it was cut off, or it holds nothing".into())
+    }
+}
+
+/// Our own text without what would end a line, a column or the trust of whoever reads it.
+fn one_line(text: &str) -> String {
+    text.chars().map(|c| if c.is_control() { ' ' } else { c }).collect::<String>().replace("::", ": :").replace("##[", "# #[")
+}
+
+/// GitHub's machines obey a line of a test's output that holds `::` or `##[` at the right place. No sheet may give orders.
+fn is_ours(line: &str) -> bool {
+    line.chars().all(|c| c == '\t' || !c.is_control()) && !line.contains("::") && !line.contains("##[")
+}

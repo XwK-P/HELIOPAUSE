@@ -1,0 +1,55 @@
+# Whether every machine calculates alike. How: conformance/same-bits/README.md.
+
+[[check]]
+id       = "TST-07"
+quantity = "answers that differ between machines"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "several machines"
+state    = "target"
+note     = "The document says the same value and hash, so none may differ. An answer that a machine doesn't give counts as one that differs. A sheet that can't be read, sheets of different commits, two of one machine, or none of Linux, of ARM or of another machine that is expected are no result, and then this doesn't pass."
+
+[[check]]
+id       = "TST-07"
+quantity = "machines compared"
+at_least = 2
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "several machines"
+state    = "target"
+note     = "The document says a second machine, so there are at least two."
+
+[[check]]
+id       = "TST-07"
+quantity = "planted differences that the comparison doesn't name, or names wrongly"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "A comparison that says nothing would look like machines that agree. So a bit in a file, a bit in one result of a function, and answers that are missing are planted, and each must be named with its machine."
+
+[[check]]
+id       = "TST-07"
+quantity = "comparisons that give a number though a machine is missing, or none though all are there"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "A machine always agrees with itself. So a sheet that is missing, two of one machine, or one of another commit must not pass."
+
+[[check]]
+id       = "TST-07"
+quantity = "spoiled sheets that are taken for good ones"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "An empty sheet, or one that was cut off, would compare fewer answers than there are. The files come from other machines, and nothing in them may give an order to the one that reads them."
