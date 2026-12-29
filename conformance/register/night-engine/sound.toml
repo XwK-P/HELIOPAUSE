@@ -317,7 +317,7 @@ unit     = "s"
 source   = "docs/direction/scenes/night-engine-firing.md, section 8"
 venue    = "component test"
 state    = "target"
-note     = "Shutdown is the cutoff command, as in the callout. The night itself never changes, so what is measured is how far the ear still turns it down, at the default listening range."
+note     = "Measured is how far the ear still turns the night down, at the default listening range. The night is back at the first moment from which that is no more than 3 dB beyond what it was before the water ran, for 2 s. What the ear does later, when the night itself swells, isn't judged."
 
 [[check]]
 id       = "AUD-07"
@@ -328,7 +328,7 @@ unit     = "s"
 source   = "docs/direction/scenes/night-engine-firing.md, section 8"
 venue    = "component test"
 state    = "target"
-note     = "Shutdown is the cutoff command, as in the callout. The night itself never changes, so what is measured is how far the ear still turns it down, at the default listening range."
+note     = "As above."
 
 [[check]]
 id       = "AUD-07"
@@ -339,7 +339,27 @@ unit     = "s"
 source   = "docs/direction/scenes/night-engine-firing.md, section 8"
 venue    = "component test"
 state    = "target"
-note     = "Shutdown is the cutoff command, as in the callout. The night itself never changes, so what is measured is how far the ear still turns it down, at the default listening range. The sheet names no place. Not judged: 6.5 s in the bunker, where the roar is quieter, and 27 s here at the narrow range."
+note     = "As above."
+
+[[check]]
+id       = "AUD-07"
+quantity = "time by which the night is back sooner in the bunker than outside its wall"
+at_least = 0.1
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "At the default listening range. Any time sooner will do, and the check looks at the ear 10 times a second."
+
+[[check]]
+id       = "AUD-07"
+quantity = "largest difference that the listening range makes to that time at any place"
+at_most  = 1
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The wide and the narrow range against the default one, at A, in front of the bunker, inside it and at C."
 
 [[check]]
 id       = "AUD-08"
