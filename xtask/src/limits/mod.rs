@@ -40,8 +40,8 @@ const SOUND: [&str; 9] = ["ok", "is_ok", "is_err", "is_some", "is_none", "is_fin
 const ROUNDING: [&str; 4] = ["round", "floor", "ceil", "trunc"];
 const LEFT_OUT: &str = "this can leave out a run that failed. Let it give f64::NAN, which conformance_register::largest and smallest hand on";
 
-/// Where not every machine can measure. A row of another venue that nobody measures shows when the tests run.
-const ELSEWHERE: [Venue; 2] = [Venue::SoftwareGraphics, Venue::GraphicsCard];
+/// Where not every machine can measure by itself. A row of another venue that nobody measures shows when the tests run.
+const ELSEWHERE: [Venue; 3] = [Venue::SoftwareGraphics, Venue::GraphicsCard, Venue::SeveralMachines];
 
 /// Nobody misses the report of a row whose venue is a design script when it stops coming, so no test may report one.
 pub fn by_script(row: &Placed) -> String {
@@ -69,8 +69,9 @@ pub fn check() -> Vec<String> {
                 let its: Vec<&Placed> = rows.iter().filter(|p| c.is_about(&p.row)).collect();
                 match &its[..] {
                     [] => Some(format!("{name} has no row in the register")),
-                    _ if c.excuse => (!its.iter().any(|p| ELSEWHERE.contains(&p.row.venue)))
-                        .then(|| format!("{name}: not_here is for a row whose venue is software graphics or graphics card, and its row has another")),
+                    _ if c.excuse => (!its.iter().any(|p| ELSEWHERE.contains(&p.row.venue))).then(|| {
+                        format!("{name}: not_here is for a row whose venue is software graphics, graphics card or several machines, and its row has another")
+                    }),
                     [first, ..] if its.iter().all(|p| p.row.venue == Venue::DesignScript) => Some(format!("{name}: {}", by_script(first))),
                     _ => None,
                 }
