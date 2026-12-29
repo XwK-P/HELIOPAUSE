@@ -122,8 +122,11 @@ fn calculated(machine: &str, function: &Function) -> String {
     flown(machine, |answers| *answers = (36..39).map(|n| Answer::new(&name(function), &format!("block {n}"), "inputs", block(function, n))).collect())
 }
 
+/// The sheets, each with its machine.
+type Sheets<'a> = Vec<(&'a str, String)>;
+
 /// What was planted, the sheets, and what must be named.
-type Case<'a> = (&'a str, Vec<(&'a str, String)>, &'a [&'a str]);
+type Case<'a> = (&'a str, Sheets<'a>, &'a [&'a str]);
 
 /// A comparison that says nothing would look like machines that agree.
 #[test]
@@ -187,7 +190,7 @@ fn gives_no_number_if_it_proves_nothing() {
     let of = |commit: &str| pair().into_iter().map(|(machine, text)| (machine, text.replacen(COMMIT, commit, 1))).collect::<Vec<_>>();
     let nameless = pair().into_iter().map(|(machine, text)| (machine, text.replacen(&format!("commit\t{COMMIT}\n"), "", 1))).collect();
     // What was handed over, whom SAME_BITS_OF expects besides Linux and ARM, the commit that is expected, and the sheets.
-    let short: [(&str, &str, Option<&str>, Vec<(&str, String)>); 13] = [
+    let short: [(&str, &str, Option<&str>, Sheets); 13] = [
         ("nothing", "", None, vec![]),
         ("one", "", None, vec![("linux", plain("linux"))]),
         ("two of one machine", "", None, vec![("linux", plain("linux")), ("linux-again", plain("linux"))]),
@@ -226,7 +229,7 @@ fn counts_what_was_compared() {
     let twice = vec![("linux", flown("linux", |_| ())), ("linux-again", flown("linux", |_| ()))];
     let sqrt = |answers: &mut Vec<Answer>| answers.iter_mut().for_each(|answer| answer.to.flight = "helio-math sqrt".into());
     // The sheets, the flights and the machines.
-    let cases: [(&str, Vec<(&str, String)>, usize, usize); 5] = [
+    let cases: [(&str, Sheets, usize, usize); 5] = [
         ("only the systems' own functions", sheets(systems).into(), 0, 2),
         ("ours and one of the systems' own", sheets(more).into(), 1, 2),
         ("only one function", sheets(sqrt).into(), 1, 2),
