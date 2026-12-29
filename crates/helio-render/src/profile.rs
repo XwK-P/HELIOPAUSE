@@ -214,6 +214,13 @@ impl<'a> Work<'a> {
     }
 }
 
+/// To measure only: whether HELIO_WITHOUT names this part of the work, which is then left out.
+pub fn without(part: &str) -> bool {
+    static PARTS: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+    let parts = PARTS.get_or_init(|| std::env::var("HELIO_WITHOUT").unwrap_or_default().split(',').map(str::to_owned).collect());
+    parts.iter().any(|p| p == part || p == "all")
+}
+
 /// An image to draw into.
 pub fn color(view: &TextureView, load: LoadOp<Color>) -> RenderPassColorAttachment<'_> {
     RenderPassColorAttachment { view, depth_slice: None, resolve_target: None, ops: Operations { load, store: StoreOp::Store } }

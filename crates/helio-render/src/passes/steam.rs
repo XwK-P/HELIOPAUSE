@@ -207,7 +207,7 @@ impl Steam {
 
     /// Moves the cloud on by `dt` seconds. Whole steps are ready in time, and their work is spread over the pictures until then.
     pub fn advance(&mut self, gpu: &Gpu, seen: &Seen, dt: f32, mut clock: Option<&mut Profiler>) {
-        let dt = dt.clamp(0.0, LONGEST_PICTURE);
+        let dt = if crate::profile::without("air") { 0.0 } else { dt.clamp(0.0, LONGEST_PICTURE) };
         self.state.since += dt;
         self.state.passed = dt;
         while let Some((part, _)) = WORK.get(self.done).filter(|(_, due)| self.state.since > (due - 1e-3) * STEP) {

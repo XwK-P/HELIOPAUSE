@@ -127,7 +127,7 @@ impl SteamLight {
         }
         run(&self.shine);
         run(&self.settle);
-        for _ in 0..steam.quality.light_sweeps {
+        for _ in 0..if crate::profile::without("sweeps") { 0 } else { steam.quality.light_sweeps } {
             run(&self.scatter_red);
             run(&self.scatter_black);
         }

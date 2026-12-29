@@ -17,7 +17,7 @@ use crate::passes::steam::Steam;
 use crate::passes::steam_light::SteamLight;
 use crate::passes::steam_march::{SteamImages, SteamMarch};
 use crate::passes::taa::{TaaImages, TaaPass};
-use crate::profile::{Profiler, Work, color};
+use crate::profile::{Profiler, Work, color, without};
 use crate::scene::Scene;
 use crate::{Quality, Site};
 
@@ -71,24 +71,33 @@ impl Passes {
         let steam = on.steam.of(now);
         self.gbuffer.run(work, frame, scene, count, &on.images);
         work.mark("solids");
-        self.steam_march.run(
-            work,
-            frame,
-            steam,
-            &self.steam_light,
-            match (mirror, now.every_ray) {
-                (true, _) => ["mirror rays", "mirror share", "mirror smooth"],
-                (_, 0) => ["rays", "share", "smooth"],
-                _ => ["first rays", "first share", "first smooth"],
-            },
-        );
+        let [no_steam, no_jet] = if mirror { [without("mirror steam"); 2] } else { [without("steam"), without("jet")] };
+        if !no_steam {
+            self.steam_march.run(
+                work,
+                frame,
+                steam,
+                &self.steam_light,
+                match (mirror, now.every_ray) {
+                    (true, _) => ["mirror rays", "mirror share", "mirror smooth"],
+                    (_, 0) => ["rays", "share", "smooth"],
+                    _ => ["first rays", "first share", "first smooth"],
+                },
+            );
+        }
         self.lighting.run(work, frame, &on.lighting, &self.steam_light.read, &on.lit);
         work.mark("surfaces");
         // One pass for all three: a chip that draws in tiles then keeps the picture at hand between them.
         let mut pass = work.render("fire and steam", &[Some(color(&on.lit, LoadOp::Load))], None);
-        self.steam_march.composite_back(&mut pass, frame, steam);
-        self.plume.run(&mut pass, frame, &on.plume);
-        self.steam_march.composite_front(&mut pass, frame, steam);
+        if !no_steam {
+            self.steam_march.composite_back(&mut pass, frame, steam);
+        }
+        if !no_jet {
+            self.plume.run(&mut pass, frame, &on.plume);
+        }
+        if !no_steam {
+            self.steam_march.composite_front(&mut pass, frame, steam);
+        }
         drop(pass);
         work.mark(if mirror { "mirror jet" } else { "jet" });
     }
@@ -197,9 +206,13 @@ impl View {
         let turn = now.index as usize % 2;
         let mut clock = p.profiler.take();
         let work = &mut Work::new(encoder, clock.as_mut());
-        p.steam_light.run(gpu, work, frame, &mut p.steam, now);
+        if !without("light") {
+            p.steam_light.run(gpu, work, frame, &mut p.steam, now);
+        }
         work.mark("steam light");
-        p.paint(work, mirrored, scene, scene.reflected_count, &self.mirror, now, true);
+        if !without("mirror") {
+            p.paint(work, mirrored, scene, scene.reflected_count, &self.mirror, now, true);
+        }
         p.paint(work, frame, scene, scene.index_count, &self.canvas, now, false);
         p.meter.run(work, frame, &self.meter, self.size);
         p.taa.run(work, frame, &self.taa, now);
