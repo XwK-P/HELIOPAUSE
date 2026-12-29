@@ -61,9 +61,9 @@ An event is 56 bytes (PRE-M10). Its fields add up to 52, and the last four are g
 | `regime` | Never shown |
 | `flags` | Bit 0 known when made, 1 automatic, 2 crewed, 3 on the ground, 4 and 5 the kind of limit, 6 this row ends a state, 7 this row stands for several |
 | **`words`** (8 bits, new) | Which of the sentences of its type holds. In the tables below each has a number and a name |
-| **`detail`** (24 bits, new) | A number of the list of names: a step or a gate of a Procedure, a value of a plan, a job, an action, a phase, a phenomenon, a cause of illness |
+| **`detail`** (24 bits, new) | A number of the list of names: a line, a step or a gate of a Procedure ([Procedures, 1.7](../procedures/01-one-text.md)), the Console for what a hand does, a value of a plan, a job, an action, a phase, a phenomenon, a cause of illness |
 
-**The list of names** turns names into numbers: a name's number, its kind and its id, such as `step`, `base.static-fire`, version, line. So a sentence can still name the step of a Procedure that has long been rewritten.
+**The list of names** turns names into numbers: a name's number, its kind and its id, such as `step`, `base.static-fire`, version, line. Line 0 is the Commit that starts the count. So a sentence can still name the step of a Procedure that has long been rewritten.
 
 - A name gets its number when the World takes in the first event that uses it. A rehearsal, or a job that runs ahead of the clock, carries the name as text, so what is worked out early can't change the numbers.
 - The list is in the World and comes back with a rewind. A name in it is never changed or removed.
@@ -149,9 +149,9 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 | 29 | `crew-limit` | person | `dose`, `workload` | as 3; limit; predicted | 1 passed, 2 back-within, 3 cut-short | – |
 | 30 | `health` | person | mechanism, `dose`, or empty if unknown | – | 1 fell-ill, 2 was-injured, 3 died, 4 recovered | the cause |
 | 31 | `slip` | person | the control or the value | what was entered; –; what was meant | 1 skipped, 2 wrong-switch, 3 wrong-value | the step |
-| 32 | `command` | the control that was moved | plain, 1 to 22 of 3.9 | new value; –; value before | 1 by-hand, 2 by-procedure, 3 by-rule | the step, or the Console and person |
+| 32 | `command` | the control that was moved | plain, 1 to 22 of 3.9 | new value; –; value before | 1 by-hand, 2 by-procedure, 3 by-rule | the line, or the Console and person |
 | 33 | `gate` | the test or flight | the line or reading that is past its limit or closest to it | value; limit; predicted | 1 go, 2 no-go, 3 go-past-limit, 4 time-ran-out | the gate |
-| 34 | `abort` | vehicle | – | – | 1 by-hand, 2 by-rule | the action |
+| 34 | `abort` | the test or vehicle | – | – | 1 by-hand, 2 by-rule | the line, or the Console and person |
 | 35 | `phase` | vehicle or test | `time-after-plan` (s) | seconds after the planned time, negative before it; –; – | 1 began, 2 regime, 3 test-ended | the phase |
 | 36 | `weather` | Site or vehicle | `wind`, `temperature`, `cloud` | value; –; forecast | 1 differs, 2 as-forecast | – |
 | 37 | `lightning` | vehicle or Site | `height` (m) | height; –; – | 1 struck | – |
@@ -159,20 +159,24 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 | 39 | `space-weather` | vehicle or Site | `dose-rate`, `field-strength`, `density` | new value; –; value before | 1 began, 2 ended, 3 crossed | the storm or boundary |
 | 40 | `contact` | part that touched | `contact-speed` (m/s) | speed; limit; planned | 1 touched-down, 2 struck, 3 docked, 4 parted, 5 left-the-ground | the body or vehicle |
 | 41 | `signal` | vehicle | `link-margin` (dB) | margin; 0; planned | 1 lost, 2 regained | the station |
-| 42 | `band-left` | channel | the channel's own | reading; edge of the band, or the rule's limit for 4; center | 1 left, 2 back-inside, 3 overdue, 4 past-rule, 5 cut-short | the phase for 3, the step that holds the rule for 4 |
+| 42 | `band-left` | channel | the channel's own | reading; edge of the band, or the rule's limit for 4; center | 1 left, 2 back-inside, 3 overdue, 4 past-rule, 5 cut-short | the phase for 3, the line of the rule for 4 |
 | 43 | `ground-work` | unit, part or Site | what was measured, plain, or empty | finding; limit for passing; expected | 1 built, 2 inspected, 3 tested, 4 repaired, 5 moved, 6 loaded, 7 sensor-fitted, 8 sensor-removed, 9 calibrated, 10 scrapped, 11 replica-tested | the job, or the finding |
 | 44 | `decision` | block, plan, Procedure or Inquiry | the kind of the value, plain | chosen; –; the reference value (4.8) | 1 design, 2 plan, 3 procedure, 4 waiver, 5 inquiry-closed, 6 reading-refused, 7 block-frozen | the value's name |
 | 45 | `observation` | the sensor, person or job | what the instrument reads (4.4) | what was read; the event's limit in the same quantity, if it may be printed; reading of the neighbors | those of 3.2 | the Console or Site |
 
 - **At a crossing, the value equals the limit.** That is the wrong number to print, because "reached 1,100 K, past its limit of 1,100 K" says nothing. The row that ends the state holds the true worst value, which nobody may see. Each instrument that saw the state adds an observation of that row with the worst value that *it* read, and the sentence uses that. While the state is still open, it uses the worst read so far.
-- **A start and a shutdown pass through some limits every time,** and that is no event. Every engine chugs on the way up and shakes its nozzle. So a crossing of `chug`, `separation`, `oxygen-suction` or `fuel-suction` is logged only between the end of the start and the stop order, which is where the Margin Sheet judges those lines (BEN 5.5). The start has ended when the chamber has reached 90% of the pressure that the plan asks for, and at the latest after 3 s or twice the time that this engine takes to 90% by PRP-M7's table, whichever is longer. For the engines of the Stand that is 3 s. If one of these limits is past at that moment, the row is written then. If it breaks its part before that, the row is written just before the row of the broken part.
+- **A start and a shutdown pass through some limits every time,** and that is no event. Every engine chugs on the way up and shakes its nozzle. So a crossing of `chug`, `separation`, `oxygen-suction` or `fuel-suction` is logged only between the end of the start and the stop order, which is where the Margin Sheet judges those lines (BEN 5.5). The start has ended when the chamber has reached 90% of the pressure asked for (4.4), and at the latest after 3 s or twice the time that this engine takes to 90% by PRP-M7's table, whichever is longer. For the engines of the Stand that is 3 s. If one of these limits is past at that moment, the row is written then. If it breaks its part before that, the row is written just before the row of the broken part.
 - **When the flame goes out,** no row says so. The event that put it out stands for it: the tank that ran dry first, the line that ran empty, or the suction that was lost. It is the parent of the pumps' overspeed. A tank that runs dry after that is a row of its own and no parent of it.
 - **`burnout` and `coolant-outlet`** log no crossing, because no instrument tells them apart from a hot wall. What they do shows as `throat-wall`, whose parents are then the values that moved them.
-- **`tank-pressure`** has two limits. `above` is the lower of the relief pressure and the pressure the skin is rated for (lines `relief` and `skin`). `below` is nine tenths of the pressure that the plan has for this moment, or 0.05 bar under the outside air, whichever is higher. With its vents open by plan, a tank is planned to stand at the outside air's pressure. First figures.
+- **`tank-pressure`** has two limits. `above` is the lower of the relief pressure and the pressure the skin is rated for (lines `relief` and `skin`). `below` is nine tenths of the planned pressure (4.4) for 1 s, or 0.05 bar under the outside air at once, whichever comes first. First figures.
 - **At a `load-over-strength` the load equals the unit's own strength,** since that is when it gives way. So the row needs no third number: the value is what this unit held, and the limit what it is rated for.
 - **`cut-short`** ends a state that didn't end by itself: the part failed, or the test was over. To write "back within" would be false. The word has no sentence.
 - **`past-rule`** says that a reading passed the limit of a rule that watches it, whatever made it read so. It is known when made, because the Console shows it.
-- **Each limit of a gate that is past gets a row of its own,** so an override of two limits is two rows with one time.
+  When a rule gives up because it had no valid reading for 2 s, the row is the same with an empty `value`.
+- **A rule that stops the test** leaves a chain: the reading (42 `past-rule`), the stop (34 `by-rule`), the orders of the ending (32 `by-procedure`), and what those orders did, such as 2 `by-rule`. Each is the parent of the next. When the player stops the test, the chain begins with 34 `by-hand`.
+- **Each limit of a gate that is past gets a row of its own,** so an override of two limits is two rows with one time. Its `component` says what the row is about: part and channel, as `alcohol.level`, or part and line of the Margin Sheet, as `oxygen.left`. Without that, both tanks would look the same.
+- **A hand that takes a control where it already stands** leaves a `command/by-hand` too, with the same value before and after. From then on the hand is why it stands there. An order of the run that the hand held off has no row ([Procedures, 4.3](../procedures/04-running-a-test.md)).
+- **An early `stop` in the text** has no row. It shows in the result of the test (1.3).
 - **`decision` is logged only for a value that differs from its reference.** A plan with every default leaves none. The Commit that starts a count writes those of the plan (BEN 5.4), and the Commit that builds a unit those of the design.
 - **`block-frozen`** is one row for each part of a new block whose values are new, written with the Commit that makes the block. That is the moment at which a design takes its flaws (FLR-M5), so a flaw of the design has this row as its parent.
 - **`built`** is the parent of whatever is peculiar to one unit: a flaw from the workshop (FLR-M6), or a limit, a life or an offset that differs from the average.
@@ -224,7 +228,7 @@ The groups of parents:
 
 Four rules stand behind the table, and a build for testing refuses a link that breaks one:
 
-1. **A reading causes only decisions.** Hardware never fails because of a `band-left` or an `observation`. An engine that was stopped by a wrong reading was stopped by a `command`, whose parent is the reading that passed the rule's limit (42 `past-rule`), whose parent is the failed sensor.
+1. **A reading causes only decisions.** Hardware never fails because of a `band-left` or an `observation`. An engine that was stopped by a wrong reading was stopped by a `command` of the ending. Its parent is the stop by the rule (34), whose parent is the reading that passed the rule's limit (42 `past-rule`), whose parent is the failed sensor.
 2. **A decision links to what it acted on,** never straight to the hidden event behind it: to the reading (42), to the report (45), to the gate or to the order before. What made the reading read so is the reading's own parent. The walk goes on to it as to any other event, and if nobody saw it there is a gap. So a trace never shows by way of a decision what no instrument did.
 3. **A phase can cause something, a regime can't.** The load of the last seconds before cutoff belongs to that phase. A row `phase/regime` is the simulation's own affair, causes nothing and is caused by nothing.
 4. **A parent has a smaller id than its child.**
@@ -243,7 +247,7 @@ The World keeps, for every quantity that an event can set, the id of the last ev
 | A part doesn't work | 4, 7, 10, 11, 13, 16 tore or did-not-open, 18, 19, 20, 28 | "works again" of the same type, or 43 repaired or scrapped |
 | Nothing flows | 8 dry or line-empty | 8 flows-again, or 43 loaded |
 | Something leaks or burns | 9 leaks or burns | 9 ended |
-| A control stands somewhere | 32 | the next 32 of that control |
+| A control stands somewhere | 32 | the next 32 of that control. When the test ends, all of them are over without a row, because the crew sets every control back |
 | A phase | 35 began | the next 35 began, or 35 test-ended |
 | A test | the 33 go of its first gate that starts something | 35 test-ended |
 | Weather off the forecast, a storm | 36 differs, 39 began | 36 as-forecast, 39 ended |
@@ -257,11 +261,11 @@ The World keeps, for every quantity that an event can set, the id of the last ev
 - **A state counts as over when it has stayed over for 1 s** (first figure). A value that swings about its limit makes one state and not hundreds. The end row then carries flag 7, and its `expected` field holds how often the limit was crossed.
 - **The end row is written when that second is up, with that time,** because ids follow time. The crossing itself was 1 s earlier, and the sentence says so. A state that ends because the part fails or the test ends is closed at once.
 - **Nothing is logged while a state lasts,** but for the first observation by each instrument. When it ends, each of these instruments gets one more: the worst value it read.
-- **When a test ends,** every open limit and every reading outside its band is closed. What can stay open is a broken part, an empty tank, a leak or a fire that won't stop, and the place where a control stands.
+- **When a test ends,** every open limit and every reading outside its band is closed. What can stay open is a broken part, an empty tank, and a leak or a fire that won't stop. In the next test a control without an order stands at its default ([Procedures, 4.2](../procedures/04-running-a-test.md)).
 
 ## 3.7 How many rows there are
 
-PRE-M10 estimates 600 events for a suborbital flight and 20,000 for eight days to the Moon. A firing at the Stand is smaller. With the supplied article and plan we count 12 `phase` rows, 15 `command` rows, 1 start, 1 stop, 2 gates, 7 `ground-work` rows, and for the start and the stop one observation each by 2 sensors and by the people at the stand: 44. A plan that breaks something adds about 20. At 56 bytes and 12 for each link, that is under 6 kB.
+PRE-M10 estimates 600 events for a suborbital flight and 20,000 for eight days to the Moon. A firing at the Stand is smaller. With the supplied article and plan we count 7 `phase` rows (one for each of the 6 steps and one for the end of the test), 22 `command` rows, 1 start, 1 stop, 2 gates, 7 `ground-work` rows, and for the start and the stop one observation each by 2 sensors and by the people at the stand: 46. A plan that breaks something adds about 20. At 56 bytes and 12 for each link, that is under 6 kB.
 
 The technical design allows 20 kB for a notable flight and never drops the chain of a failure. What a routine flight may lose is in its section 7, and nothing in this folder needs more than that, with one addition. **Observations are kept with their event,** because every sentence is filled from them: all of them for a notable flight, and for a routine one only the first of each event, which is the one the sentence uses.
 

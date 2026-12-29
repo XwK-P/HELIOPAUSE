@@ -37,9 +37,9 @@ The milestones are those of the production plan. A row can hold several comparis
 | Seat | 73 | 0 | 16 | 4 | 1 | 7 | 101 |
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Orbit | 74 | 0 | 11 | 22 | 2 | 27 | 136 |
-| Release 1 | 79 | 2 | 24 | 41 | 3 | 21 | 170 |
-| Later | 112 | 1 | 52 | 34 | 2 | 40 | 241 |
-| **All** | 407 | 3 | 107 | 109 | 22 | 126 | 774 |
+| Release 1 | 79 | 2 | 24 | 41 | 3 | 22 | 171 |
+| Later | 112 | 1 | 52 | 34 | 2 | 41 | 242 |
+| **All** | 407 | 3 | 107 | 109 | 22 | 128 | 776 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
@@ -53,7 +53,7 @@ The milestones are those of the production plan. A row can hold several comparis
 | [06-thermal-and-power](06-thermal-and-power.md) | 15 | 0 | 12 | 4 | 0 | 7 | 38 |
 | [07-life-support-and-crew](07-life-support-and-crew.md) | 14 | 0 | 2 | 0 | 1 | 8 | 25 |
 | [08-space-weather-and-radiation](08-space-weather-and-radiation.md) | 23 | 0 | 15 | 8 | 1 | 1 | 48 |
-| [09-surface-contact-and-landing](09-surface-contact-and-landing.md) | 20 | 0 | 6 | 8 | 0 | 8 | 42 |
+| [09-surface-contact-and-landing](09-surface-contact-and-landing.md) | 20 | 0 | 6 | 8 | 0 | 10 | 44 |
 | [10-failures-and-reliability](10-failures-and-reliability.md) | 21 | 0 | 4 | 7 | 0 | 12 | 44 |
 | [11-off-world-industry](11-off-world-industry.md) | 17 | 0 | 7 | 6 | 0 | 4 | 34 |
 | [12-advanced-propulsion-and-deep-space](12-advanced-propulsion-and-deep-space.md) | 17 | 0 | 6 | 2 | 0 | 3 | 28 |
@@ -64,7 +64,7 @@ The milestones are those of the production plan. A row can hold several comparis
 | [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
 | [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 407 | 3 | 107 | 109 | 22 | 126 | 774 |
+| **All** | 407 | 3 | 107 | 109 | 22 | 128 | 776 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.

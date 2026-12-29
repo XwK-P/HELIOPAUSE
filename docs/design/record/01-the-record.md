@@ -25,7 +25,7 @@ The last four are the second half of this design.
 
 ## 1.2 When a test ends, and when its result is kept
 
-**A test begins at the go of its first Commit Gate** (event 33). For a firing that is the Commit that starts the count: it fixes the plan and books the days (BEN 5.4). The gate at the end of the count, which fires, is the second. A count that ends in a no-go is a test too, and its page is short.
+**A test begins at the go of its first Commit Gate** (event 33). For a firing that is the Commit that starts the count: it fixes the plan and books the days (BEN 5.4). The gate at the end of the count, which fires, is the second. A count that ends in a no-go at that second gate is a test too, and its page is short. The first gate knows no no-go: whoever doesn't want the test leaves it, and nothing is on record.
 
 **A test has ended** when all of these are true:
 
@@ -90,7 +90,7 @@ One row for each test or flight. While the test runs, its row stands in the Worl
 | `article` | The block of the assembly, and for each part its unit and that unit's block on that day |
 | `gates` | The events of the gates it passed, the one that began it first |
 | `began`, `started`, `ended`, `kept` | Four times. The second is the start command or liftoff, from which all times on the page are counted. It is empty if there was none, and the page then gives the time of day |
-| `result` | 1 reached its end, 2 no-go, 3 stopped early by an order, 4 stopped early by a rule, 5 lost, 6 went on after a failure, 7 contact lost |
+| `result` | 1 reached its end, 2 no-go, 3 stopped early by an order, 4 stopped early by a rule, 5 lost, 6 went on after a failure, 7 contact lost. When 1 to 5 hold is in [Procedures, 3.8](../procedures/03-commit-gates.md#38-what-goes-on-record). 6 takes the place of 1 if an outcome of severity 2 or more stands in the row and the run reached its end all the same. In a firing with a unit lost it is 5 |
 | `outcomes` | The events of 4.2, the worst first, at most four |
 | `free` | For each outcome the event of its free part (4.2), as it was when the test ended |
 | `inquiry` | The Inquiry it opened or joined, or none |
@@ -98,7 +98,7 @@ One row for each test or flight. While the test runs, its row stands in the Worl
 | `extremes` | For each line of the Margin Sheet: the worst value read, and the center and the bad edge shown at the last gate passed before it. The same for each comparison in the `needs` of a gate, with the reading at the go, and for each `limit` line of the Procedure, with the worst reading of the run (GDD 5.11) |
 | `used` | For each unit and each counter (life, fillings, starts): the rated amount this test took, which is the planned rate times the measured seconds (PRP-M11) |
 | `charged` | Hours and days |
-| `flags` | A first, flown by hand, on an override, pinned by the player, from before the campaign (6.7) |
+| `flags` | A first, flown by hand ([Procedures, 4.3](../procedures/04-running-a-test.md)), on an override (a row `go-past-limit` whose limit a gate set, and not a line of the Margin Sheet), pinned by the player, from before the campaign (6.7) |
 | `recording` | The name of its full record, if it is kept (technical design 04, section 7) |
 
 A line or limit that no reading showed has its extreme empty. It isn't filled from the plan.
