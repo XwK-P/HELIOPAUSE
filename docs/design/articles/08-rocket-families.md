@@ -231,7 +231,7 @@ In this table 700 kg hang on the drogue at a steady speed, 3 km up, and the main
 
 | Figure | Formula |
 |---|---|
-| `reefed_load`, `main_load`, `drogue_load` | The rated load of each stage by AER-M12: the greatest pull on one canopy when the stage begins at its rating, with `landing_mass` and `own_drag` (7.4) hanging on it, 3 km up for a main and 6 km for the drogue (F). A pack doesn't know the plan, and other heights change these loads by about 1%. `reefed_load` is absent `at-once` |
+| `reefed_load`, `main_load`, `drogue_load` | The rated load of each stage by AER-M12: the greatest pull on one canopy when the stage begins at its rating, with `landing_mass` and `own_drag` (7.4) hanging on it, 3 km up for a main and 6 km for the drogue (F). A pack doesn't know the plan. At the heights of our two reference plans the loads differ from these by about 1%, and 1.5 km up those of a main are 3 to 6% smaller. `reefed_load` is absent `at-once` |
 | `dry_mass` | `1.18 (mains + drogue + reefing) + 2.3 kg + float + beacon`. The drogue: `6.8e-4 F^0.80 D^0.84`, `F` its rated load in N (R). One main: `4.42e-4 D^0.84` times the mean of `F^0.80` for its two rated loads (R), because the crown works while it is held, and skirt and lines after the cut (F). `at-once` has one load. Reefing 1 kg for each main, a float `1 kg + 15 kg/m³`, the beacon `6.3 kg + 0.077 kg/h` |
 | `drag_area` | `π D²/4 · C_D` for each main, C_D by AER-M12, and 0.9 of the sum for two or three |
 | `landing_speed` | `sqrt(2 m g0 / (1.225 · drag_area))`, `m` what hangs on it now, whatever it was sewn for |

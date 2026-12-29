@@ -284,7 +284,7 @@ So the reference Procedure opens the water valve 10 seconds after the engine sto
 | `tail.frame-load` | the frame | 112.1 of 120 kN | 403.1 of 420 kN |
 | `chutes.main-pressure` | `reefed_rating` | 969 of 1,500 Pa | 893 of 4,000 Pa |
 | `chutes.main-pull` | 100% | 85% | 77% |
-| `chutes.afloat` | at least what lands | 769 for 710 kg | 2,999 for 900 kg |
+| `chutes.afloat` | at least what lands | 769 for 711 kg | 2,999 for 900 kg |
 | `capsule.escape` | `escape_thrust` |  | 130 of 231 kN |
 
 ## 7.9 The suborbital booster and capsule, `base.first-hop`
@@ -362,7 +362,7 @@ Our booster is lighter for a reason that the simulation documents know: the Reds
 - **Its steering has room.** The design wind asks most of it 94 s after liftoff at Mach 3.5: 0.018 of the thrust at sea level in side force. A pair of vanes gives 0.034, and the rudders 0.004 in the thin air up there. At the greatest air pressure its stability is 0.45 diameters. The capsule's wide front makes it turn away from the wind when it is fast.
 - **The rudders** give nothing above the air. That is the first boundary as the hand feels it (GDD 6.1).
 - **The drogue is larger than the real one,** 4.0 m in place of 1.8, for a gentler opening. It opens at 3.2 kPa. Behind it the main parachute opens at 0.89 kPa, and behind the real one it opened at about 2.5 (AER-M12).
-- **The main parachute is held for 4 s and not for 8,** because after an abort from the pad it opens about 300 m up (Procedures 8.8). If its lines are taut at 5 m/s (F), it is wide open 125 m lower. Held for 8 s it would need 292 m. The price is a harder pull, up to 39 kN.
+- **The main parachute is held for 4 s and not for 8,** because after an abort from the pad it opens about 300 m up (Procedures 8.8). If its lines are taut at 5 m/s (F), its pull has settled 125 m lower. Held for 8 s it would need 292 m. The price is a harder pull, up to 39 kN.
 - **Both parachutes are sewn for more than the plan asks,** because the texts of the Procedures let the drogue open at up to 8 kPa and the main at up to 4, after an abort for example (Procedures 8.5). At those pressures neither pulls harder than its rated load.
 - **With 3,000 Wh its capsule runs for 6.1 hours.** So electricity is not what limits this flight, and it needs neither the power family nor the communications family (CAM 2.10).
 
