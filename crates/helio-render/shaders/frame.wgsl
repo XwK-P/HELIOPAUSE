@@ -61,6 +61,11 @@ struct Frame {
     kindled: f32,                // light of the fire and the lamps over what it was in the last picture
     parts_ahead: f32,            // share of the light that the eye's parts already adapt to, 1 with reduced flash on
     stirred: f32,                // how far the light has changed of late, in stops
+    ray_corner: vec2f,           // where in its block of pixels a ray through the steam passes, from the block's middle,
+    ray_corner_before: vec2f,    // and where in the last picture
+    ray_first: vec2u,            // the first ray that is followed this time,
+    ray_step: u32,               // and how far it is to the next: 1, or 2 if the other three come from earlier pictures
+    ray_turn: u32,               // how often this ray has been followed, for noise
     lip_glow: vec4f,             // color of the glow of the nozzle's hot lip, and its strength in cd/m²
     emitters: array<Emitter, 10>,
     lamps: array<Lamp, 8>,
@@ -85,19 +90,21 @@ fn view_ray(uv: vec2f) -> vec3f {
 }
 
 // Where in its block of pixels a ray drawn at half size passes, in units of the block from its middle.
-// It takes turns, so that over four frames every pixel is seen.
-fn corner_of_block() -> vec2f {
-    let k = frame.index & 3u;
-    return vec2f(f32(k & 1u), f32((k ^ (k >> 1u)) & 1u)) * 0.5 - 0.25;
-}
+// It takes turns, so that every pixel is seen.
+fn corner_of_block() -> vec2f { return frame.ray_corner; }
 
 // Share of light that clear air lets through over this many meters (PRP-M22).
 fn through_air(distance: f32) -> f32 { return exp(-frame.haze * distance); }
 
 // Four independent values in 0..1 per pixel, different each frame.
-fn pixel_noise(pixel: vec2u) -> vec4f {
+fn pixel_noise(pixel: vec2u) -> vec4f { return noise_at(pixel, frame.index); }
+
+// The same for a ray through the steam, different each time it is followed.
+fn ray_noise(ray: vec2u) -> vec4f { return noise_at(ray, frame.ray_turn); }
+
+fn noise_at(pixel: vec2u, turn: u32) -> vec4f {
     let n = textureLoad(blue_noise, pixel % vec2u(128u), 0);
-    let k = f32(frame.index % 64u);
+    let k = f32(turn % 64u);
     return fract(n + k * vec4f(0.754877666, 0.569840291, 0.618033989, 0.819172513));
 }
 

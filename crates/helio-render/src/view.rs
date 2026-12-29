@@ -67,16 +67,17 @@ impl Passes {
 
     /// Draws everything that gives light or stands in its way, as seen by `frame`: of the solid scene,
     /// the first `count` indices.
-    fn paint(&self, work: &mut Work, frame: &BindGroup, scene: &Scene, count: u32, on: &Canvas) {
+    fn paint(&self, work: &mut Work, frame: &BindGroup, scene: &Scene, count: u32, on: &Canvas, now: &FrameUniform) {
+        let turn = now.index as usize % 2;
         self.gbuffer.run(work, frame, scene, count, &on.images);
         work.mark("solids");
-        self.steam_march.run(work, frame, &on.steam, &self.steam_light);
+        self.steam_march.run(work, frame, &on.steam, &self.steam_light, now.rays.step, turn);
         work.mark("steam");
         self.lighting.run(work, frame, &on.lighting, &self.steam_light.read, &on.lit);
         work.mark("surfaces");
-        self.steam_march.composite_back(work, frame, &on.steam, &on.lit);
+        self.steam_march.composite_back(work, frame, &on.steam, &on.lit, turn);
         self.plume.run(work, frame, &on.plume, &on.lit);
-        self.steam_march.composite_front(work, frame, &on.steam, &on.lit);
+        self.steam_march.composite_front(work, frame, &on.steam, &on.lit, turn);
         work.mark("jet");
     }
 }
@@ -137,7 +138,7 @@ impl View {
         // The film of water is never flat, so nobody can tell how finely the cloud in it was drawn.
         let mirror = Canvas::new(gpu, passes, size.map(|s| s.div_ceil(2)), &nothing, 2 * scale);
         let canvas = Canvas::new(gpu, passes, size, &mirror.lit, scale);
-        let taa = passes.taa.images(gpu, size, &canvas.lit, &canvas.images.depth, &canvas.steam.moved);
+        let taa = passes.taa.images(gpu, size, &canvas.lit, &canvas.images.depth, canvas.steam.moved());
         let glare = passes.glare.images(gpu, size, &taa.results, &canvas.lit);
         let flash = passes.reduced_flash.images(gpu, glare.quarter(), glare.veil());
         View {
@@ -186,8 +187,8 @@ impl View {
         let work = &mut Work::new(encoder, clock.as_mut());
         p.steam_light.run(gpu, work, frame, &mut p.steam, now);
         work.mark("steam light");
-        p.paint(work, mirrored, scene, scene.reflected_count, &self.mirror);
-        p.paint(work, frame, scene, scene.index_count, &self.canvas);
+        p.paint(work, mirrored, scene, scene.reflected_count, &self.mirror, now);
+        p.paint(work, frame, scene, scene.index_count, &self.canvas, now);
         p.meter.run(work, frame, &self.meter, self.size);
         p.taa.run(work, frame, &self.taa, turn);
         work.mark("averaging");

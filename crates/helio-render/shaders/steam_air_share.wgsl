@@ -46,9 +46,11 @@ fn arriving(origin: vec3f, dir: vec3f, a: f32, b: f32, first: f32, open: f32, di
 fn share_air(@builtin(global_invocation_id) id: vec3u) {
     if any(id.xy >= textureDimensions(out_share)) { return; }
     let n = textureDimensions(part_span);
-    let turn = vec2u(frame.index, frame.index >> 2u) & vec2u(3u);
-    let pixel = min(id.xy * 4u + turn, n - 1u);
-    let span = textureLoad(part_span, pixel, 0);
+    let few = 4u / frame.ray_step;
+    let turn = vec2u(frame.ray_turn, frame.ray_turn >> 2u) % few;
+    let ray = min(id.xy * few + turn, (n - 1u - frame.ray_first) / frame.ray_step);
+    let pixel = ray * frame.ray_step + frame.ray_first;
+    let span = textureLoad(part_span, ray, 0);
     if frame.emitter_count == 0u || frame.haze <= 0.0 {
         textureStore(out_share, id.xy, vec4f(0.0, 0.0, span.x, 0.0));
         return;
@@ -59,7 +61,7 @@ fn share_air(@builtin(global_invocation_id) id: vec3u) {
     // Any 3 by 3 neighbors start their looks at evenly spread places, so steam_air_smooth.wgsl finds one answer.
     let even = fract(52.9829189 * fract(dot(vec2f(id.xy), vec2f(0.06711056, 0.00583715))) + 0.618034 * f32(frame.index & 63u));
     let dice = vec4f(even, pixel_noise(id.xy).yzw);
-    let front = arriving(frame.camera, dir, min(start, split), split, span.y, textureLoad(part_front, pixel, 0).a, dice);
-    let back = arriving(frame.camera, dir, split, span.x, span.z, textureLoad(part_back, pixel, 0).a, dice);
+    let front = arriving(frame.camera, dir, min(start, split), split, span.y, textureLoad(part_front, ray, 0).a, dice);
+    let back = arriving(frame.camera, dir, split, span.x, span.z, textureLoad(part_back, ray, 0).a, dice);
     textureStore(out_share, id.xy, vec4f(front, back, open_air(span), 0.0));
 }

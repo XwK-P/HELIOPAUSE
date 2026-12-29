@@ -32,14 +32,17 @@ pub struct SteamQuality {
     pub light_sweeps: u32,
     /// Pixels of the picture per view ray, along one side.
     pub march_scale: u32,
+    /// Follow every view ray in every picture. Otherwise three in four come from the pictures before.
+    pub every_ray: bool,
     pub march_steps: u32,
 }
 
 impl SteamQuality {
-    pub const MINIMUM: SteamQuality = SteamQuality { cells: [144, 72, 88], noise: 128, light_sweeps: 5, march_scale: 2, march_steps: 96 };
-    pub const RECOMMENDED: SteamQuality = SteamQuality { cells: [192, 96, 112], noise: 128, light_sweeps: 6, march_scale: 2, march_steps: 128 };
-    pub const HIGH: SteamQuality = SteamQuality { march_scale: 1, ..SteamQuality::RECOMMENDED };
-    pub const CHECK: SteamQuality = SteamQuality { cells: [96, 48, 56], noise: 64, light_sweeps: 8, march_scale: 2, march_steps: 96 };
+    pub const MINIMUM: SteamQuality = SteamQuality { cells: [144, 72, 88], noise: 128, light_sweeps: 5, march_scale: 2, every_ray: false, march_steps: 96 };
+    pub const RECOMMENDED: SteamQuality =
+        SteamQuality { cells: [192, 96, 112], noise: 128, light_sweeps: 6, march_scale: 2, every_ray: false, march_steps: 128 };
+    pub const HIGH: SteamQuality = SteamQuality { march_scale: 1, every_ray: true, ..SteamQuality::RECOMMENDED };
+    pub const CHECK: SteamQuality = SteamQuality { cells: [96, 48, 56], noise: 64, light_sweeps: 8, march_scale: 2, every_ray: false, march_steps: 96 };
 }
 
 #[repr(C)]

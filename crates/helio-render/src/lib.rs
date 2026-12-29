@@ -139,7 +139,12 @@ pub struct Renderer {
     burned: bool,
     /// The leftover flame in the last picture, over the most there is.
     leftover_before: Option<f32>,
+    /// How long there has been fire, s.
+    lit_for: f32,
 }
+
+/// So long after ignition every view ray through the steam is followed, s.
+const ALL_RAYS: f32 = 1.0;
 
 impl Renderer {
     /// Creates every pipeline and everything that depends only on the scene.
@@ -173,6 +178,7 @@ impl Renderer {
             level_before: None,
             burned: false,
             leftover_before: None,
+            lit_for: 0.0,
             fresh: true,
             camera: None,
             gpu,
@@ -258,6 +264,7 @@ impl Renderer {
         f.impact = v3(layout.impact);
         f.bucket_exit = v3(layout.bucket_exit);
         f.emitter_count = if f.engine_level + f.lazy + f.igniter > 0.0 { f.emitters.len() as u32 } else { 0 };
+        self.lit_for = if f.emitter_count > 0 { self.lit_for + dt } else { 0.0 };
         let mut emitters = self.scene.emitters;
         self.passes.plume.light(f, f.engine_level, &mut emitters);
         let before = all_light(f);
@@ -323,6 +330,9 @@ impl Renderer {
         let view = glam::camera::rh::view::look_at_mat4(eye, camera.target.as_vec3(), Vec3::Y);
         let aspect = size.x / size.y;
         f.index += 1;
+        // The first pictures of a fire and those after a cut have nothing before them to go by.
+        let starting = f.emitter_count > 0 && self.lit_for < ALL_RAYS;
+        f.rays = f.rays.next(f.index, self.passes.steam.quality.every_ray || starting || f.prev_exposure <= 0.0);
         f.jitter = halton(f.index % 16) * 2.0 / size;
         f.prev_view_proj = f.view_proj_steady;
         f.view_proj_steady = projection(camera.fov, aspect, Vec2::ZERO) * view;

@@ -29,9 +29,9 @@ impl TaaPass {
         TaaPass { layout, pipeline }
     }
 
-    pub fn images(&self, gpu: &Gpu, size: [u32; 2], lit: &TextureView, depth: &TextureView, steam: &TextureView) -> TaaImages {
+    pub fn images(&self, gpu: &Gpu, size: [u32; 2], lit: &TextureView, depth: &TextureView, steam: [&TextureView; 2]) -> TaaImages {
         let results = [gpu.target("history a", size, HDR), gpu.target("history b", size, HDR)];
-        let groups = [1, 0].map(|old| gpu.bind("taa", &self.layout, &binds(lit, &results[old], depth, steam)));
+        let groups = [0, 1].map(|turn| gpu.bind("taa", &self.layout, &binds(lit, &results[1 - turn], depth, steam[turn])));
         TaaImages { results, groups }
     }
 

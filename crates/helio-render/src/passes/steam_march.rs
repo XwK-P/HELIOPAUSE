@@ -15,19 +15,29 @@ pub struct SteamImages {
     march: BindGroup,
     share: BindGroup,
     air: BindGroup,
-    composite: BindGroup,
+    /// Two of each take turns as the last picture and the new one.
+    gather: [BindGroup; 2],
+    composite: [BindGroup; 2],
+    whole: [Whole; 2],
+}
+
+impl SteamImages {
     /// From each pixel to where its steam was in the last frame, and how much of the pixel is steam.
-    pub moved: TextureView,
+    pub fn moved(&self) -> [&TextureView; 2] {
+        self.whole.each_ref().map(|whole| &whole.0[3])
+    }
 }
 
 pub struct SteamMarch {
     march_layout: BindGroupLayout,
     share_layout: BindGroupLayout,
     air_layout: BindGroupLayout,
+    gather_layout: BindGroupLayout,
     composite_layout: BindGroupLayout,
     march: ComputePipeline,
     share: ComputePipeline,
     air: ComputePipeline,
+    gather: ComputePipeline,
     back: RenderPipeline,
     front: RenderPipeline,
 }
@@ -36,8 +46,8 @@ pub struct SteamMarch {
 /// Matches steam_air_share.wgsl.
 const SHARE: u32 = 4;
 
-/// The two parts, the distances they cover, how the steam moves across the picture, the lit air of the two parts, and the
-/// share of its light that is not in shadow.
+/// What the rays of one picture bring: the two parts, the distances they cover, how the steam moves across the picture, the
+/// lit air of the two parts, and the share of its light that is not in shadow.
 struct Parts([TextureView; 7]);
 
 impl Parts {
@@ -48,14 +58,24 @@ impl Parts {
     }
 }
 
+/// The whole picture put together from them and from the last: the two parts with their air, the distances and the motion.
+struct Whole([TextureView; 4]);
+
+impl Whole {
+    fn new(gpu: &Gpu, size: [u32; 2]) -> Whole {
+        Whole(["whole front", "whole back", "whole span", "whole moved"].map(|label| gpu.target(label, size, HDR)))
+    }
+}
+
 impl SteamMarch {
     pub fn new(gpu: &Gpu, frame_layout: &BindGroupLayout, images: &GbufferImages, shadows: &Shadows, steam: &Steam, light: &SteamLight) -> SteamMarch {
         let effort = gpu.uniform("steam effort", &[0u32; 4]);
-        let parts = Parts::new(gpu, [8, 8]);
+        let (parts, whole) = (Parts::new(gpu, [8, 8]), Whole::new(gpu, [8, 8]));
         let march_layout = gpu.layout("steam march", ShaderStages::COMPUTE, &march_binds(&effort, &parts, images, shadows, steam, light));
         let share_layout = gpu.layout("steam air share", ShaderStages::COMPUTE, &share_binds(&parts, shadows));
         let air_layout = gpu.layout("steam air", ShaderStages::COMPUTE, &air_binds(&parts));
-        let composite_layout = gpu.layout("steam composite", ShaderStages::FRAGMENT, &composite_binds(&parts, images));
+        let gather_layout = gpu.layout("steam gather", ShaderStages::COMPUTE, &gather_binds(&effort, &parts, [&whole, &whole], images));
+        let composite_layout = gpu.layout("steam composite", ShaderStages::FRAGMENT, &composite_binds(&whole, images));
         let over = BlendState {
             color: BlendComponent { src_factor: BlendFactor::One, dst_factor: BlendFactor::SrcAlpha, operation: BlendOperation::Add },
             alpha: BlendComponent { src_factor: BlendFactor::Zero, dst_factor: BlendFactor::One, operation: BlendOperation::Add },
@@ -66,11 +86,13 @@ impl SteamMarch {
             march: gpu.compute(&gpu.shader("steam_march"), "march", &[frame_layout, &march_layout, &light.read_layout]),
             share: gpu.compute(&gpu.shader("steam_air_share"), "share_air", &[frame_layout, &share_layout, &light.read_layout]),
             air: gpu.compute(&gpu.shader("steam_air_smooth"), "smooth_air", &[frame_layout, &air_layout, &light.read_layout]),
+            gather: gpu.compute(&gpu.shader("steam_gather"), "gather", &[frame_layout, &gather_layout]),
             back: draw("composite_back_fs"),
             front: draw("composite_front_fs"),
             march_layout,
             share_layout,
             air_layout,
+            gather_layout,
             composite_layout,
         }
     }
@@ -80,36 +102,43 @@ impl SteamMarch {
         let effort = gpu.uniform("steam effort", &[steam.quality.march_steps, scale, 0, 0]);
         let size = [images.depth.texture().width(), images.depth.texture().height()].map(|n| n.div_ceil(scale));
         let parts = Parts::new(gpu, size);
+        let whole = [Whole::new(gpu, size), Whole::new(gpu, size)];
+        let gather = |turn: usize| gpu.bind("steam gather", &self.gather_layout, &gather_binds(&effort, &parts, [&whole[1 - turn], &whole[turn]], images));
         SteamImages {
             size,
             march: gpu.bind("steam march", &self.march_layout, &march_binds(&effort, &parts, images, shadows, steam, light)),
             share: gpu.bind("steam air share", &self.share_layout, &share_binds(&parts, shadows)),
             air: gpu.bind("steam air", &self.air_layout, &air_binds(&parts)),
-            composite: gpu.bind("steam composite", &self.composite_layout, &composite_binds(&parts, images)),
-            moved: parts.0[3].clone(),
+            gather: [0, 1].map(gather),
+            composite: whole.each_ref().map(|whole| gpu.bind("steam composite", &self.composite_layout, &composite_binds(whole, images))),
+            whole,
         }
     }
 
-    pub fn run(&self, work: &mut Work, frame: &BindGroup, images: &SteamImages, light: &SteamLight) {
+    /// Follows every `step`th view ray along each side, and puts the picture `turn` together.
+    pub fn run(&self, work: &mut Work, frame: &BindGroup, images: &SteamImages, light: &SteamLight, step: u32, turn: usize) {
         let mut pass = work.compute("steam march");
-        let steps = [(&self.march, &images.march, 8), (&self.share, &images.share, 8 * SHARE), (&self.air, &images.air, 8)];
-        for (pipeline, own, block) in steps {
+        let mut run = |pipeline, own, block: u32| {
             pass.set_pipeline(pipeline);
-            for (slot, group) in [frame, own, &light.read].into_iter().enumerate() {
-                pass.set_bind_group(slot as u32, group, &[]);
-            }
+            pass.set_bind_group(0, frame, &[]);
+            pass.set_bind_group(1, own, &[]);
+            pass.set_bind_group(2, &light.read, &[]);
             pass.dispatch_workgroups(images.size[0].div_ceil(block), images.size[1].div_ceil(block), 1);
-        }
+        };
+        run(&self.march, &images.march, 8 * step);
+        run(&self.share, &images.share, 8 * SHARE);
+        run(&self.air, &images.air, 8 * step);
+        run(&self.gather, &images.gather[turn], 8);
     }
 
     /// Lays what is behind the fire over the solid scene. Draw the fire after this.
-    pub fn composite_back(&self, work: &mut Work, frame: &BindGroup, images: &SteamImages, lit: &TextureView) {
-        draw_fullscreen(work, "steam behind the fire", lit, true, &self.back, &[frame, &images.composite]);
+    pub fn composite_back(&self, work: &mut Work, frame: &BindGroup, images: &SteamImages, lit: &TextureView, turn: usize) {
+        draw_fullscreen(work, "steam behind the fire", lit, true, &self.back, &[frame, &images.composite[turn]]);
     }
 
     /// Lays what is in front of the fire over everything.
-    pub fn composite_front(&self, work: &mut Work, frame: &BindGroup, images: &SteamImages, lit: &TextureView) {
-        draw_fullscreen(work, "steam in front of the fire", lit, true, &self.front, &[frame, &images.composite]);
+    pub fn composite_front(&self, work: &mut Work, frame: &BindGroup, images: &SteamImages, lit: &TextureView, turn: usize) {
+        draw_fullscreen(work, "steam in front of the fire", lit, true, &self.front, &[frame, &images.composite[turn]]);
     }
 }
 
@@ -158,8 +187,18 @@ fn air_binds(parts: &Parts) -> [Bind<'_>; 6] {
     [read(0), read(1), read(2), read(6), write(4), write(5)]
 }
 
-fn composite_binds<'a>(parts: &'a Parts, images: &'a GbufferImages) -> [Bind<'a>; 6] {
+/// `whole` is the last picture and the new one.
+fn gather_binds<'a>(effort: &'a Buffer, parts: &'a Parts, whole: [&'a Whole; 2], images: &'a GbufferImages) -> [Bind<'a>; 16] {
     let d2 = TextureViewDimension::D2;
-    let read = |i: usize| Bind::Tex(&parts.0[i], d2);
-    [read(0), read(1), read(2), Bind::Depth(&images.depth, d2), read(4), read(5)]
+    let ray = |i: usize| Bind::Tex(&parts.0[i], d2);
+    let old = |i: usize| Bind::Tex(&whole[0].0[i], d2);
+    let new = |i: usize| Bind::StorageTex(&whole[1].0[i], HDR, d2);
+    let (depth, effort) = (Bind::Depth(&images.depth, d2), Bind::Uniform(effort));
+    [ray(0), ray(1), ray(2), ray(3), ray(4), ray(5), old(0), old(1), old(2), old(3), depth, new(0), new(1), new(2), new(3), effort]
+}
+
+fn composite_binds<'a>(whole: &'a Whole, images: &'a GbufferImages) -> [Bind<'a>; 4] {
+    let d2 = TextureViewDimension::D2;
+    let read = |i: usize| Bind::Tex(&whole.0[i], d2);
+    [read(0), read(1), read(2), Bind::Depth(&images.depth, d2)]
 }

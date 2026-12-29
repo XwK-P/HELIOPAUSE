@@ -193,15 +193,16 @@ fn movement(r: Ray, uv: vec2f, t: f32) -> vec2f {
 @compute @workgroup_size(8, 8, 1)
 fn march(@builtin(global_invocation_id) id: vec3u) {
     let n = textureDimensions(out_front);
-    if any(id.xy >= n) { return; }
+    let pixel = id.xy * frame.ray_step + frame.ray_first;
+    if any(pixel >= n) { return; }
     let full = vec2i(frame.size);
-    let corner = vec2i(id.xy * effort.scale);
+    let corner = vec2i(pixel * effort.scale);
     var depth = 1.0;
     for (var k = 0u; k < effort.scale * effort.scale; k++) {
         let at = min(corner + vec2i(vec2u(k % effort.scale, k / effort.scale)), full - 1);
         depth = min(depth, textureLoad(solid_depth, at, 0));
     }
-    let uv = (vec2f(id.xy) + 0.5 + corner_of_block()) / vec2f(n);
+    let uv = (vec2f(pixel) + 0.5 + corner_of_block()) / vec2f(n);
     let dir = view_ray(uv);
     var end = SKY;
     if depth > 0.0 { end = min(length(world_from_depth(uv, depth) - frame.camera), SKY); }
@@ -209,7 +210,7 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     let footprint = length(view_ray(uv + vec2f(0.0, 1.0 / f32(n.y))) - dir);
     let ray = Ray(frame.camera, dir, across.x, across.y, footprint);
     let split = clamp(max(fire_split(frame.camera, dir), air_begins(dir)), 0.0, end);
-    let noise = pixel_noise(id.xy);
+    let noise = ray_noise(pixel);
     let first = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
 
     var front = March(first, vec3f(0.0), 1.0, 0.0, 0u, 1.0, 0.0);

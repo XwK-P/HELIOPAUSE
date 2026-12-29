@@ -40,14 +40,15 @@ fn share_around(pixel: vec2i, reach: f32, wide: i32) -> vec2f {
 @compute @workgroup_size(8, 8, 1)
 fn smooth_air(@builtin(global_invocation_id) id: vec3u) {
     let n = vec2i(textureDimensions(air_front));
-    let pixel = vec2i(id.xy);
+    let ray = vec2i(id.xy);
+    let pixel = vec2i(id.xy * frame.ray_step + frame.ray_first);
     if any(pixel >= n) { return; }
     if frame.emitter_count == 0u || frame.haze <= 0.0 {
-        textureStore(air_front, pixel, vec4f(0.0));
-        textureStore(air_back, pixel, vec4f(0.0));
+        textureStore(air_front, ray, vec4f(0.0));
+        textureStore(air_back, ray, vec4f(0.0));
         return;
     }
-    let span = textureLoad(part_span, pixel, 0);
+    let span = textureLoad(part_span, ray, 0);
     let reach = open_air(span);
     // Where every pixel has a ray of its own, the close looks lie twice as near to each other on the screen, and more of
     // them are taken together. Fewer would show as a weave in the first pictures of a fire.
@@ -59,8 +60,8 @@ fn smooth_air(@builtin(global_invocation_id) id: vec3u) {
     color *= frame.haze * frame.exposure / max(luminance(color), 1e-6);
     let dir = view_ray((vec2f(pixel) + 0.5 + corner_of_block()) / vec2f(n));
     let split = clamp(max(fire_split(frame.camera, dir), air_begins(dir)), 0.0, span.x);
-    let front = stretch(frame.camera, dir, min(air_begins(dir), split), split, span.y, textureLoad(part_front, pixel, 0).a);
-    let back = stretch(frame.camera, dir, split, span.x, span.z, textureLoad(part_back, pixel, 0).a);
-    textureStore(air_front, pixel, vec4f(within_range(color * (front * share.x)), 0.0));
-    textureStore(air_back, pixel, vec4f(within_range(color * (back * share.y)), 0.0));
+    let front = stretch(frame.camera, dir, min(air_begins(dir), split), split, span.y, textureLoad(part_front, ray, 0).a);
+    let back = stretch(frame.camera, dir, split, span.x, span.z, textureLoad(part_back, ray, 0).a);
+    textureStore(air_front, ray, vec4f(within_range(color * (front * share.x)), 0.0));
+    textureStore(air_back, ray, vec4f(within_range(color * (back * share.y)), 0.0));
 }

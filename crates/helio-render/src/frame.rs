@@ -1,7 +1,7 @@
 //! What changes from frame to frame, laid out for the shaders (shaders/frame.wgsl).
 
 use bytemuck::{Pod, Zeroable};
-use glam::{DVec3, Mat4, Vec2, Vec3, Vec4};
+use glam::{DVec3, Mat4, UVec2, Vec2, Vec3, Vec4};
 
 pub const MAX_EMITTERS: usize = 10;
 pub const MAX_LAMPS: usize = 8;
@@ -90,10 +90,36 @@ pub struct FrameUniform {
     pub parts_ahead: f32,
     /// How far the light has changed of late, in stops. Forgotten within a few pictures.
     pub stirred: f32,
+    /// Which view rays through the steam are followed (`Rays`).
+    pub rays: Rays,
     /// Color of the glow of the nozzle's hot lip, and its strength in cd/m².
     pub lip_glow: Vec4,
     pub emitters: [EmitterUniform; MAX_EMITTERS],
     pub lamps: [LampUniform; MAX_LAMPS],
+}
+
+/// The view rays through steam and air that one picture follows: every one, or one in each block of two by two while
+/// the other three come from the pictures before. It depends on the number of the picture alone.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Pod, Zeroable)]
+pub struct Rays {
+    /// Where in its block of pixels each ray passes, in units of the block from its middle.
+    pub corner: Vec2,
+    pub corner_before: Vec2,
+    pub first: UVec2,
+    /// From one followed ray to the next, 1 or 2.
+    pub step: u32,
+    /// How often this ray has been followed, for noise.
+    pub turn: u32,
+}
+
+impl Rays {
+    pub fn next(self, index: u32, every: bool) -> Rays {
+        let corner = |k: u32| UVec2::new(k & 1, (k ^ (k >> 1)) & 1);
+        let (turn, step) = if every { (index, 1) } else { (index >> 2, 2) };
+        let first = if every { UVec2::ZERO } else { corner(index & 3) };
+        Rays { corner: corner(turn & 3).as_vec2() * 0.5 - 0.25, corner_before: self.corner, first, step, turn }
+    }
 }
 
 pub const NEAR: f32 = 0.1;
