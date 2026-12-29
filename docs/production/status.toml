@@ -26,6 +26,8 @@ done = [
   "ground/probe-tests",  # merged 2026-12-27 in two pull requests, 27 and 52. ground/planted-errors follows in its thread
   "ground/planted-errors",  # merged 2026-12-29 (pull request 88). X-05 passed: the checks caught ten of ten, and nine were needed
   "ground/night-engine-tests",  # merged 2026-12-29 (pull request 85, its rows set to passing in 93)
+  "ground/merge-job",  # merged 2026-12-29 (pull requests 59 and 92). Not in use yet: it waits for its rule, ask/main-rule. Its
+  # thread stays open to switch it on, and the paths it may still change are lent to it below.
   "ground/way-of-working",  # 2026-12-29. The sizes and dates of the plan are measured now (production-plan.md, section 9)
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
@@ -48,7 +50,7 @@ failed = []
 id = "ground/doc-families"  # the second half of the Bench document
 branch = "claude/project-thread-5k1peb"
 since = 2026-12-27
-waits_until = "every document the Stand needs has a thread. Until then it makes two small corrections"
+waits_until = "nothing for the Stand can start. Until then it answers questions about the first half"
 
 [[running]]
 id = "ground/doc-envelopes"  # the second half of the Record document
@@ -62,12 +64,13 @@ branch = "claude/project-thread-xgloi4"
 since = 2026-12-29
 waits_until = "nothing for the Stand can start. Until then it answers questions about the first half"
 
-[[running]]
-id = "ground/merge-job"  # in the thread that set up the test rules. It follows from that work, so it takes no new place (plan, section 3)
-branch = "claude/project-thread-o32hnr"
-since = 2026-12-26
+# Until the merge job is switched on. What the workflow files call lives in xtask, where it can be tested without GitHub. Its
+# thread also writes the nightly runs on Mac and Windows that ground/same-bits compares.
+[[loan]]
+path = ".github"
+to = "ground/merge-job"
+since = 2026-12-29
 
-# What the workflow files call lives in xtask, where it can be tested without GitHub.
 [[loan]]
 path = "xtask"
 to = "ground/merge-job"

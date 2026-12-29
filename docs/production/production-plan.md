@@ -41,7 +41,7 @@ Four rules carry the plan.
 
 1. **One milestone at a time.** Nothing of a later milestone is built before the one in front of it has passed. Only documents, figures and the numbered experiments run ahead.
 2. **At most five busy threads.** Our speed is set by the usage limits of Puyang's Claude plan and not by the number of threads. There are two limits: an allowance for five hours, and a week, which holds between 7 and 10 such allowances ([section 9](#9-money)). The first week was used up in two days, and then everything stood still for two more. In our simulation two threads finish as soon as five. More threads only use the week up sooner. A new week begins on Tuesdays at 11:00 UTC. So each week begins with what Puyang has to look at, because Puyang can judge while we wait.
-3. **One thread, one package, its own paths.** The work is cut into 175 packages for threads, 22 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
+3. **One thread, one package, its own paths.** The work is cut into 175 packages for threads, 23 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
 4. **The next judgment comes first.** Of all packages that can start, the one the next judgment needs goes before the rest.
 
 ## 2. What we need from Puyang
@@ -50,6 +50,7 @@ Four rules carry the plan.
 |---|---|---|
 | Now | Only if you want to: name documents you want to approve before they are merged. We suggest art and audio, the campaign, and teaching | We review and merge all of them, and tell you |
 | Now, until the first scene is measured | Keep the Mac mini awake with its screen unlocked, as you did on 26 December. A locked Mac draws no window | The night engine can't be recorded, measured or judged |
+| Now | Add a rule on GitHub that lets only tested changes into the main branch, first for a practice branch. The [thread that built the merge job](https://claude.ai/code/project/chan_01Dg85v9vPQLfCeLmHwCtCN3?thread=cmsg_01Dg85v9vPQLfCeLmHwCtCN387hsAaE9xkpJzE6eVJvMV3) has the file and the four steps. It takes about a minute, and only you can do it | We keep merging by hand, and the interfaces of the Stand wait |
 | Now | Start looking for players: 12 for the Stand (8 and 4 in reserve) and 5 who have never coded ([section 8](#8-players)) | The Stand is ready and nobody is booked. We guess that finding people takes two weeks, and the Stand could be ready for them in four |
 | Soon after you have judged the night engine | One day on a rented Windows PC with a graphics card like an RTX 4060 or better. On 27 December you told us that you have none and that we can consider renting one online. Shortly before we need it, we bring you the exact steps and the price, which we expect to be under $20. Nothing is rented before you say yes | The interfaces of the Stand wait for that measurement, so nothing of the Stand can be built |
 | Before the Stand is judged | Join Apple's developer program, $99 a year | Players with a Mac can't open the game, so the Stand can't be judged |
@@ -67,7 +68,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 **Two threads run it.** The coordinator talks with Puyang, starts threads, and passes on answers and judgments. The production thread, which wrote this plan, follows the merges, keeps [status.toml](status.toml), and tells the coordinator what can start next.
 
-**Who merges.** On 26 December Puyang gave us the repository and said to merge any pull request that looks good to us. Until the merge job of the [test design](../tech/07-testing-and-build.md#7-build-servers-and-cost) runs, a thread may merge its own pull request on two conditions. A fresh agent has reviewed it and, if it changes code, has seen `cargo xtask verify` pass on a clean copy that includes the current `main`. And the coordinator has agreed. A small change that the coordinator asked for and that touches only `docs/production/` needs no reviewer, because the script checks it. Changes to protected paths go through the technical director. Judging a milestone stays with Puyang.
+**Who merges.** On 26 December Puyang gave us the repository and said to merge any pull request that looks good to us. The merge job of the [test design](../tech/07-testing-and-build.md#7-build-servers-and-cost) is built, and its thread tells everybody when it takes over. Until then a thread may merge its own pull request on two conditions. A fresh agent has reviewed it and, if it changes code, has seen `cargo xtask verify` pass on a clean copy that includes the current `main`. And the coordinator has agreed. A small change that the coordinator asked for and that touches only `docs/production/` needs no reviewer, because the script checks it. Changes to protected paths go through the technical director. Judging a milestone stays with Puyang.
 
 **Strangers can now read and write here.** The repository is public, so anyone can copy it, open an issue or comment. These rules hold for every thread:
 
@@ -90,11 +91,11 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 | When this happens | Start |
 |---|---|
-| Puyang has the night engine to look at | The teaching document, the last of the four that the Stand waits for |
-| The merge job is finished | The comparison of results on Mac, Windows and ARM |
+| Now | The teaching document, the last of the four that the Stand waits for |
+| Now | The comparison of results on Mac, Windows and ARM. It needs the merge job's machines and not its rule |
 | Another place is free | What the script lists first. The rest of the Bench, Record and Procedures documents and the numbers for the Seat only when nothing for the Stand can start, because nobody needs them before the Stand is judged |
-| The night engine's last repair is merged, and Puyang has the page with its clip | Ask Puyang to judge it. At the same time, a fresh thread reviews its code |
-| The merge job is finished, and the night engine is judged | The Stand's interfaces, which wait for a few more packages of the groundwork |
+| The night engine's last repair and its new reference pictures are merged | A fresh thread reviews its code. Puyang can judge it at the same time, as soon as they have the page with its clip |
+| The merge job's rule is on the main branch, and the night engine is judged | The Stand's interfaces, which wait for a few more packages of the groundwork |
 
 **When things go wrong:**
 
@@ -139,11 +140,11 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 ### Groundwork: 32 packages, about 10 allowances
 
-The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, the check of pictures, the first halves of the Bench, the Record and the Procedures documents, the escape probe and the console panel with their tests, and the night engine, whose thread stays open for repairs. The ten planted errors are counted and our way of working has passed its trial. The night engine's tests are merged too, and it passes all of them. The merge job is being tried out. The night engine gets a last repair and new reference pictures before Puyang looks at it. The second halves of the three documents wait. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
+The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, the check of pictures, the first halves of the Bench, the Record and the Procedures documents, the escape probe and the console panel with their tests, and the night engine, whose thread stays open for repairs. The ten planted errors are counted and our way of working has passed its trial. The night engine's tests are merged too, and it passes all of them. The merge job is merged as well and waits for its rule on GitHub, which only Puyang can add. The night engine gets a last repair and new reference pictures before Puyang looks at it. The second halves of the three documents wait. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
 
 Then, in this order:
 
-1. **Test rules** (`ground/test-rules`): the register of checks, the guard and the verify command. They need no GitHub machines. **The merge job** (`ground/merge-job`) follows. GitHub's free machines work for us: on 26 December the verify command passed on Linux, Windows and Mac in 16 to 34 seconds. Since then the workspace contains Bevy. In the merge job's first trial, the whole check took about 10 minutes from nothing on free Linux and ARM machines, and about one minute with the libraries already built.
+1. **Test rules** (`ground/test-rules`): the register of checks, the guard and the verify command. They need no GitHub machines. **The merge job** (`ground/merge-job`) follows. GitHub's free machines work for us: on 26 December the verify command passed on Linux, Windows and Mac in 16 to 34 seconds. Since then the workspace contains Bevy. In the merge job's first trial, the whole check took about 10 minutes from nothing on free Linux and ARM machines, and about one minute with the libraries already built. On 29 December the job merged practice changes by itself. A whole run took 19 minutes, 17 of them for the slow checks of how the night engine looks. It needs one rule on GitHub before it may guard the main branch (`ask/main-rule`), so until then the technical director merges protected paths by hand. `ground/same-bits` doesn't wait for the rule.
 2. **The 120 AU probe** with its tests, and **one console panel**. Together they are experiment X-05, a trial of how we work. Then `ground/planted-errors` planted ten errors in copies of them, each written from the documents alone. Our checks and an ordinary review had to catch nine. On 29 December the checks alone [caught all ten](x05/README.md). An eleventh error, outside the count, got past every check and a reviewer. The tests have learned to see it since, but a green result stays strong evidence and not proof.
 3. **The night engine is tested, then judged**, then measured on the Mac mini and on a rented Windows PC. Someone who didn't build it writes its tests (`ground/night-engine-tests`), and its numbers are met before Puyang looks. Its code was started before the test rules existed, so `ground/engine-review` checks it under them before the Stand builds on it.
 4. **Our way of working is judged** (`ground/way-of-working`). It passed on 29 December. [Section 9](#9-money) has what finished work cost. The sizes and dates in this plan follow from that, and the number of threads stays at five.
