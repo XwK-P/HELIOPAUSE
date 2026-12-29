@@ -370,6 +370,40 @@ In flight the noise comes from the air rushing past. [Document 04](04-aerodynami
 
 Each zone has a qualified level. The default is 145 dB outside and 140 dB inside a fairing, whose wall and blankets take off 12 dB (Tuned). Random vibration of a mounted part follows Miles' equation, $g_{rms}=\sqrt{\tfrac{\pi}{2}f_nQ\,W_g(f_n)}$, with $f_n$ its natural frequency, $Q$ = 10 and $W_g$ the base acceleration spectrum in g²/Hz. The default spectrum is 0.04 g²/Hz at 145 dB, scaled by 10 for every 10 dB (Tuned). The peak load on the part is three times $g_{rms}$. [Document 10](10-failures-and-reliability.md) adds up the time spent above the qualified level (fault F26).
 
+**Sound in a cabin.** *F1, fitted to one capsule, Tuned for machinery.* A cabin hears four things: the engine's roar through the wall, the air over the skin, the engine through the structure, and its own machines. Their powers add in every band. All four grow weaker as the cabin's air gets thinner, by $\Delta_c=20\log_{10}(\rho c/410)$ dB, with $\rho$ and $c$ the density and sound speed of the cabin's gas. In a cabin without gas a suited crew member hears only what comes through the couch and the suit's own fan.
+
+- **Through the wall.** The level inside is the level outside minus
+
+$$TL(f)=20\log_{10}(m''f_r)-53+15\log_{10}\max\left(1,\frac{f}{f_r}\right)\ \text{dB},\qquad f_r=\frac{c_L}{\pi D}$$
+
+  $m''$ is the wall's mass per area with everything on it (kg/m²), $D$ the cabin's diameter and $c_L$ the speed of sound along its skin (5,100 m/s in steel, titanium and aluminum alloys). Below the ring frequency $f_r$ a round shell is stiff and stops all bands alike. Above it, its mass counts. The formula is a fit to the noise outside and inside the Mercury capsule on an Atlas on the ground [28]. That wall takes off 25 dB up to 855 Hz and 34 dB at 3.4 kHz. The level includes the furniture and the crew's own absorption.
+
+- **Air over the skin.** Inside the Mercury capsule of the Big Joe flight the root-mean-square pressure was $0.00095\,q$ at Mach 1 and fell with speed [28]. For any cabin,
+
+$$p_{in}=0.00095\,q\,\min(1,Ma^{-0.75})\,10^{(TL_M-TL)/20},$$
+
+  with $TL_M$ = 25.1 dB and $TL$ this cabin's loss, both below the ring frequency. A second capsule, with other parts ahead of it, was up to 2.4 times as loud at Mach 1.5 (STR-V31). For a cabin behind a smooth nose take 0.3 of the formula, which matches the $0.005\,q$ outside that document 04 gives there (Tuned). The spectrum turns shriller with speed. It is linear in Mach number between the rows below, which are octave bands relative to the whole.
+
+| Octave band, Hz | 20–75 | 75–150 | 150–300 | 300–600 | 600–1,200 | 1,200–2,400 | 2,400–4,800 | 4,800–9,600 |
+|---|---|---|---|---|---|---|---|---|
+| Mach 0.8 and below, dB | −26 | −12 | −5 | −3 | −10 | −19 | −28 | −36 |
+| Mach 3.4 and above, dB | −26 | −21 | −9 | −5 | −6 | −8 | −12 | −22 |
+
+- **The engine through the structure** is what remains in space. A share of 10⁻¹¹ of the jet's power $\tfrac12Fu_e$ becomes sound in the cabin, halved at each joint between stages and at each docking port, spread evenly over the third-octave bands from 20 to 500 Hz and falling 6 dB per octave above (Tuned). Doubling the thrust adds 3 dB.
+
+- **Machines.** A fan, pump or valve turns 10⁻⁷ of its electric power into sound (Tuned).
+
+For the last two, a sound power $W_c$ gives a level of $10\log_{10}(W_c/10^{-12}\,\mathrm W)+6-10\log_{10}A$ dB in the cabin, with $A$ in m² its absorption, 0.3 times its inside surface (Tuned).
+
+| A capsule like Mercury's, cabin at sea-level pressure | Level inside, dB |
+|---|---|
+| Ignition of the 347 kN engine on the pad, cabin 20 m above the deflector | 113 |
+| The loudest moment of the climb, $q$ = 36 kPa at Mach 1.3 | 123 |
+| The same engine near cutoff, outside the air | 99 |
+| A 100 W fan | 72 |
+
+Above 120 dB outside a helmet, talk over the radio becomes doubtful [28], so a crew may miss calls for some seconds around the greatest dynamic pressure. The noise dose of document 07 (CRW-M14) uses these levels, less 20 dB inside a closed helmet (Tuned).
+
 ### STR-M12 Staging and separation
 
 **F2. Established. State: 2 rigid bodies until clear, each owned by document 01. About 100 operations per 10 ms step.** Bolts or a cutting charge free the joint at one instant. After that, springs, pushers, retro rockets or the upper engine act as ordinary forces on two bodies. Springs with stored energy $E_s$ give a relative speed of $\sqrt{2E_s/\mu_r}$, with reduced mass $\mu_r=m_1m_2/(m_1+m_2)$. If energy is uneven by a fraction $\epsilon$ across a ring of radius $R$, each body also picks up a turn rate $\epsilon JR/(2I)$, where $J$ is the total impulse (N s) and $I$ its pitch inertia. $\epsilon$ is a normal draw with a standard deviation of 5% (Tuned), fixed when the joint is built and keyed by its serial number.
@@ -548,7 +582,7 @@ The limits on strength and life are the true ones of each unit, hidden until a t
 
 ## 8. Validation
 
-[checks/check_03_structures.py](checks/check_03_structures.py) makes 58 comparisons in under 30 seconds: 35 pass, 11 miss and 12 are fits. A fit had a coefficient, a rule or an input chosen with the answer in view, and is never counted as a pass. Analytic tolerances are looser than the foundations' 10⁻⁶ where the check itself is a coarse numerical sum. The venue of every case in the first two tables is the design script, and some rows hold several comparisons.
+[checks/check_03_structures.py](checks/check_03_structures.py) makes 62 comparisons in under 30 seconds: 35 pass, 12 miss and 15 are fits. A fit had a coefficient, a rule or an input chosen with the answer in view, and is never counted as a pass. Analytic tolerances are looser than the foundations' 10⁻⁶ where the check itself is a coarse numerical sum. The venue of every case in the first two tables is the design script, and some rows hold several comparisons.
 
 | Case | Kind | Quantity | Computed | Expected | Error | Tolerance | Source | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -586,6 +620,9 @@ The limits on strength and life are the true ones of each unit, hidden until a t
 | STR-V17 | Component | 1975 torus, shell mass with allowance 1.3, t | 153,000 | 156,000 | −1.7% | 10% | [25] | Fit: allowance from the same study |
 | STR-V20 | Component | Apollo 11 at 161.6 s, axial load between first and second stage, MN | 25.5 | 25.0 | +1.9% | 10% | [12], read from a graph | Checked, pass |
 | STR-V20 | Component | Same, between second and third stage, MN | 6.74 | 7.16 | −5.9% | 10% | [12], read from a graph | Checked, pass |
+| STR-V30 | Component | Cabin of a Mercury capsule while its Atlas fires on the ground, whole level, dB | 119.3 | 120.7 | −1.4 dB | 3 dB | [28] | Fit |
+| STR-V31 | Component | Noise inside a Mercury capsule in flight, share of $q$: Mach 3; Mach 12 | 0.00042; 0.00015 | 0.0004; 0.0002 | +4; −26% | a factor of 1.5 | [28], Big Joe | Fit, both |
+| STR-V31 | Component | The same in a second flight, Mach 1.5 | 0.0007 | 0.0017 | −59% | a factor of 2 | [28], Little Joe 2 | Checked, **miss** |
 
 STR-V20 takes the stage masses of [12] as input. STR-V8 uses the pressure rule alone, with ullage pressures of 200 kPa for kerosene, which Apollo 11 recorded just before liftoff, and 159 kPa for oxygen, which is inside that flight's predicted range [12].
 
@@ -693,3 +730,4 @@ Opened for this document unless noted.
 25. NASA SP-413, Space Settlements: A Design Study, [chapter 5](https://settlement.nss.org/75SummerStudy/Chapt5.html), with table 5-2 of component masses.
 26. S. A. Karamanos and K. P. Andreadakis, [Denting of internally pressurized tubes under lateral loads](https://ir.lib.uth.gr/xmlui/handle/11615/29002), 2006. Only the abstract was read.
 27. G. Karpati, T. Hyde, H. Peabody and M. Garrison, [Resource Management and Contingencies in Aerospace Concurrent Engineering](https://ntrs.nasa.gov/api/citations/20120013284/downloads/20120013284.pdf), NTRS 20120013284. Table VI-1, growth allowances adapted from AIAA S-120.
+28. D. A. Hilton, W. H. Mayes and H. H. Hubbard, [Noise Considerations for Manned Reentry Vehicles](https://ntrs.nasa.gov/citations/19980227963), NASA TN D-450, 1960. Figures 4 to 9.
