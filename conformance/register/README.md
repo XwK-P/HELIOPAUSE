@@ -117,6 +117,7 @@ cargo xtask conform                 run every test here and judge what it report
 cargo xtask conform ORB-V1a TST-12  only these
 cargo xtask conform --quick         only the packages of tests that `verify` runs too
 cargo xtask conform --slow          only those that say they are slow
+cargo xtask conform --slow=2/3      the second of three parts of these
 cargo xtask conform --settle        also set targets that pass now to passing
 ```
 
@@ -127,9 +128,9 @@ cargo xtask conform --settle        also set targets that pass now to passing
 slow = true
 ```
 
-`verify` and `conform --quick` name it, and its rows count as `not here`. If a slow and a quick package share an id, and one of them computes the quantity it reports, a row that only one of the two names in full belongs to that one, and a row that neither does belongs to the one that computes. The merge job runs the slow ones on a machine of their own, for every change that isn't only documents. Making a package slow that wasn't loosens a check for whoever reads only `verify`.
+`verify` and `conform --quick` name it, and its rows count as `not here`. If a slow and a quick package share an id, and one of them computes the quantity it reports, a row that only one of the two names in full belongs to that one, and a row that neither does belongs to the one that computes. The merge job runs the slow ones too, for every change that isn't only documents, on three machines side by side. `--slow=2/3` deals the slow packages out one by one in the order of their names and takes the second and every third after it. So a new one falls to a part by itself, and a part with none says so and passes. A run is as long as its longest part, so a test of more than about 7 minutes belongs in a package of its own, or in several. Making a package slow that wasn't loosens a check for whoever reads only `verify`.
 
-Without `--settle` it also writes `out/conformance/results.json`: a list with one entry for each row it judged, and with `--slow` only for the rows of the slow packages, such as
+Without `--settle` it also writes `out/conformance/results.json`: a list with one entry for each row it judged, and with `--slow` only for the rows of the slow packages that ran, such as
 
 ```json
 { "id": "ORB-V1a", "quantity": "position error in a low orbit after 1 day", "verdict": "first pass", "values": [0.0002] }

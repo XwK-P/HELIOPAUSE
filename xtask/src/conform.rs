@@ -40,8 +40,36 @@ pub enum Pace {
     /// What `verify` runs.
     Quick,
     /// What the merge job runs beside it.
-    Slow,
+    Slow(Part),
     All,
+}
+
+/// One of several machines that share the slow packages.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct Part {
+    /// From 1.
+    number: usize,
+    of: usize,
+}
+
+impl Part {
+    /// `--slow` is all of them, and `--slow=2/3` the second of three.
+    pub fn from(option: &str) -> Option<Part> {
+        let part = match option.strip_prefix("--slow")? {
+            "" => Part { number: 1, of: 1 },
+            part => {
+                let (number, of) = part.strip_prefix('=')?.split_once('/')?;
+                Part { number: number.parse().ok()?, of: of.parse().ok()? }
+            }
+        };
+        (1..=part.of).contains(&part.number).then_some(part)
+    }
+
+    /// Those that fall to this part. They are dealt out one by one in the order of their names, so every one falls to one part,
+    /// also a new one that nobody thought of here.
+    fn share(self, slow: BTreeSet<String>) -> BTreeSet<String> {
+        slow.into_iter().skip(self.number - 1).step_by(self.of).collect()
+    }
 }
 
 /// Runs the tests of the ids named, or all of that pace. `settle` also sets targets that pass to passing.
@@ -56,7 +84,7 @@ fn conform(only: &[&str], pace: Pace, settle: bool) -> Result<bool, String> {
     }
     let asked = |id: &str| only.is_empty() || only.contains(&id);
     let measured = measure(only, pace)?;
-    let rows: Vec<&Placed> = all.iter().filter(|p| asked(&p.row.id) && (pace != Pace::Slow || measured.runs(p))).collect();
+    let rows: Vec<&Placed> = all.iter().filter(|p| asked(&p.row.id) && (!matches!(pace, Pace::Slow(_)) || measured.runs(p))).collect();
     let (found, silent) = judged(&rows, &measured, !only.is_empty());
     let count = |word: &str| found.iter().filter(|f| f.verdict == word).count();
     let mut broken = count(BROKEN);
@@ -231,11 +259,20 @@ impl Measured {
 fn measure(only: &[&str], pace: Pace) -> Result<Measured, String> {
     let name = |folder: &str| format!("conformance-{folder}");
     let slow: BTreeSet<String> = deps::read()?.into_iter().filter(|c| c.slow).map(|c| c.name).collect();
-    let runs = |c: &limits::Call| pace == Pace::All || (pace == Pace::Slow) == slow.contains(&name(folder(c)));
+    let part = if let Pace::Slow(part) = pace { part.share(slow.clone()) } else { BTreeSet::new() };
+    let runs = |c: &limits::Call| match pace {
+        Pace::Quick => !slow.contains(&name(folder(c))),
+        Pace::Slow(_) => part.contains(&name(folder(c))),
+        Pace::All => true,
+    };
     let (calls, left_out): (Vec<limits::Call>, Vec<limits::Call>) = limits::reports()?.calls.into_iter().filter(|c| !c.excuse).partition(runs);
     let wanted = calls.iter().filter(|c| only.is_empty() || only.contains(&c.id.as_str()));
     let crates: BTreeSet<String> = wanted.map(|c| name(folder(c))).collect();
     let mut found = Measured { calls, left_out, ..Measured::default() };
+    if let Pace::Slow(Part { number, of }) = pace {
+        let whose = if crates.is_empty() { "none".into() } else { Vec::from_iter(crates.iter().map(String::as_str)).join(", ") };
+        println!("slow packages in part {number} of {of}: {whose}");
+    }
     if crates.is_empty() {
         return Ok(found);
     }
@@ -370,6 +407,18 @@ mod tests {
             ["broken", "not here", "broken"]
         );
         assert_eq!([kind("component test", &[], why), kind("design script", &[], None), kind("design script", &[1.0], None)], ["broken", "not here", "broken"]);
+    }
+
+    #[test]
+    fn every_slow_package_falls_to_one_part() {
+        for (count, of) in [(0, 3), (1, 3), (3, 3), (7, 3), (2, 1)] {
+            let all: BTreeSet<String> = (0..count).map(|n| format!("conformance-{n}")).collect();
+            let parts = (1..=of).map(|number| Part::from(&format!("--slow={number}/{of}")).unwrap().share(all.clone()));
+            let mut dealt: Vec<String> = parts.flatten().collect();
+            dealt.sort_unstable();
+            assert_eq!(dealt, Vec::from_iter(all));
+        }
+        assert!(["--slow=0/3", "--slow=4/3", "--slow=1/0", "--slow=1", "--slow=", "--slowly", "--slow=-1/3"].iter().all(|part| Part::from(part).is_none()));
     }
 
     #[test]
