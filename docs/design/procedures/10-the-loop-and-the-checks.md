@@ -121,7 +121,7 @@ What a machine can't measure is on the feel list: whether the gate of the tower 
 **The technical design** (documents 05 and 06)
 
 - **An abort takes every channel of the vehicle out of the hand** and ends the Copilot (9.7). Section 7 has now only that the ending writes above the hand.
-- **An ending holds back the hand** only while its own block runs, and at most 10 s after it has set a control (9.7). In section 7 it does so until its end, and the runs that it starts do too.
+- **An ending holds back the hand** only while its own block runs, and in flight at most 10 s after it has set a control (9.7). In section 7 it does so until its end, and the runs that it starts do too.
 - **What the running text last wanted** for a control with a state must be readable for the Copilot's texts, such as `guidance.pitch.wanted` (9.6). An abort forgets it. So a control that is given back after an abort stays where it is until the text orders something.
 - **A new kind of control,** `command.stick`: from −1 to 1, and back to 0 when it is let go.
 - **Two more things that the core works out:** the ways out with their times (8.8), and who has each axis.
@@ -133,7 +133,7 @@ What a machine can't measure is on the feel list: whether the gate of the tower 
 
 **The simulation**
 
-- **The main parachute opens at 3.0 kPa** in the reconstruction and in this flight. AER-M12 gives a ringsail 1 kPa while it is reefed. One of the two is wrong, or the drogue has to be larger.
+- **The main parachute opens at 3.0 kPa,** which a reefed ringsail stands, as its team has found. It has to stay reefed for at least 3 s after it has opened, and the figure in AER-M12 is being corrected.
 - **What the tower does to a capsule on the pad,** with the wind and the direction it pushes. The script here goes straight up.
 
 **The interface and audio direction**
