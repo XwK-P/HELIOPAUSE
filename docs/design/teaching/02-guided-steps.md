@@ -2,7 +2,7 @@
 
 The Stand needs steps on the screen. Its first players sit alone. They face some fifty instruments and switches, one of them under a guard, and after the go they have ten seconds to step outside and see the fire. If a player gets lost there, we learn nothing about the game: a failed session would name the idea of predicting when only the screen was at fault.
 
-The smallest form that is enough is one line of text, one bracket and a table of thirteen rows. Hints and Checkrides aren't part of it. They come with the Seat and can go on from the same file.
+The smallest form that is enough is one line of text, one bracket and a table of fifteen rows. Hints and Checkrides aren't part of it. They come with the Seat and can go on from the same file.
 
 ## 2.1 What a player sees
 
@@ -60,17 +60,21 @@ The list is short on purpose and frozen with the Stand's interfaces. The steps r
 | `at-bench` | the player is at the Bench | the screen |
 | `at-record` | the player is in the Record | the screen |
 | `run-waits` | a run is there that has begun, and its go gate hasn't been answered | the run (PAC 4.1) |
-| `gate-late` | `run-waits` holds, the gate is shut, and 60 s have passed since the moment for which its opening was predicted when the run began | the run, the prediction |
+| `gate-shut` | the go gate hasn't opened yet | the gate (PAC 3.4) |
+| `gate-late` | `run-waits` and `gate-shut` hold, and 60 s have passed since the moment for which its opening was predicted when the run began | the run, the prediction |
 | `in-hand` | at least one control is in the player's hand | the run (PAC 4.3) |
-| `gate-go` | the go gate is open and reads go | the gate (PAC 3.4) |
+| `gate-go` | the go gate is open, reads go, and hasn't been answered | the gate (PAC 3.4) |
 | `guard-up` | the guard of the go is up | the screen |
 | `firing` | from the go until `engine-stopped` | the log of events |
 | `steady` | from 8 s after the start command until the engine is ordered to stop or `engine-stopped` | the log of events |
-| `getting-ready` | the starting Commit is made, and the crew is at work | the state of the test (PAC 4.1) |
-| `stand-free` | no test runs and none is being got ready | the state of the test |
-| `result-unseen` | a test of the player's has ended, and they haven't been at the Console since | the state of the test, the screen |
+| `no-test` | no test runs, and none is being got ready | the state of the test (PAC 4.1) |
+| `crew-at-work` | a job of the stand is booked and not done, before a firing or after it (BEN 5.7) | the jobs |
+| `stand-free` | `no-test` holds, and `crew-at-work` doesn't. The count can be started | both |
+| `clock-runs` | the clock isn't paused | the driver |
+| `result-unseen` | a test of the player's in which the engine lit has ended, and they haven't been at the Console since | the state of the test, the screen |
 | `result-in-view` | the panel of a result is on the screen (REC 1.2) | the screen |
-| `held` | the Record has a firing of the player's in which the engine lit, that ended with no unit lost, kept or not yet | the Record |
+| `engine-whole` | the Record has a firing of the player's in which the engine lit, that ended with no unit lost, kept or not yet | the Record |
+| `loss-waits` | a loss of the player's is observed, and they have neither kept it nor gone back | the log of events |
 | `loss-kept` | the Record has a loss of the player's that they kept | the Record |
 | `trace-ready` | a kept result of the player's has a Why trace (an outcome of severity 1 or more, REC 4.2) | the Record |
 | `start-in-view` | the panel of the starting Commit is on the screen | the screen |
@@ -84,6 +88,7 @@ The list is short on purpose and frozen with the Stand's interfaces. The steps r
 | Fact | When | Act | Known from |
 |---|---|---|---|
 | `begun` | The campaign opens, and the first picture stands | act | the log of events |
+| `went {place}` | The player goes to another place or view | act | the screen |
 | `selected {thing}` | An instrument, the Call or a line of the sheet is selected. `{thing}` is a channel, `call`, or the id of the line | act | the screen |
 | `close-up {channel}` | One instrument fills the space (PAC 5.6, two steps closer) | act | the screen |
 | `call-moved` | The Call gets another value. With its old value, its new one and the plan's | act | the screen |
@@ -98,7 +103,9 @@ The list is short on purpose and frozen with the Stand's interfaces. The steps r
 | `unit-lost` | The first event of severity 3 or more of a test is observed. With the unit and the part | | the log of events |
 | `test-ended` | The test has ended (REC 1.2) | | the log of events |
 | `result-kept`, `result-undone` | "Keep it" or kept by itself, "Go back". With the gate | act | the command |
-| `clock-set` | Pause, a new rate, Run Ahead. With the rate | act | the driver |
+| `result-closed` | The panel of the result is closed | act | the screen |
+| `clock-faster` | A rate above 1x is asked for, Run Ahead included | act | the driver |
+| `clock-set` | Any other change of the clock, pause included. With the rate | act | the driver |
 | `value-changed` | A value of the plan or of a design gets another value on the Bench. With its name, the old value and the new one | act | the screen |
 | `trace-opened` | A page with a Why trace is opened | act | the screen |
 | `why` | "Why?" is used on a link, or "Show the whole chain". With the number of links now shown | act | the screen |
@@ -129,7 +136,7 @@ id = "step-in"
 when = ["at-observation-point", "run-waits"]
 until = ["at-console"]
 at = "view.stand"
-words = "Engine {engine} is on the stand, and its test waits for your go. Step in to its Console: {step-in}."
+words = "Engine {engine} is on the stand and waits for your go. Step in to its Console: {step-in}."
 
 [[step]]
 id = "line"
@@ -144,7 +151,21 @@ id = "call"
 when = ["at-console", "run-waits"]
 until = ["selected call", "call-moved", "go"]
 at = "call"
-words = "Select the ring. It is your Call: what you expect. It stands at the plan and may stay there."
+words = "Select the mark. It is your Call: what you expect. It stands at the plan and may stay there."
+
+[[step]]
+id = "clock"
+when = ["at-console", "not clock-runs", "not loss-waits"]
+until = ["clock-runs"]
+at = "frame.clock"
+words = "The clock stands still, and nothing you order acts until it runs. Start it: {pause}."
+
+[[step]]
+id = "fill"
+when = ["at-console", "run-waits", "gate-shut"]
+until = ["gate-go"]
+at = "gauge.oxygen.level"
+words = "The tanks are filling. Meanwhile, pick any gauge: one sentence says what it measures."
 
 [[step]]
 id = "arm"
@@ -165,7 +186,7 @@ id = "look"
 when = ["at-console", "firing"]
 until = ["at-observation-point", "at-engine", "engine-stopped"]
 leads = "observation-point"
-words = "Step out and watch: {step-out}. The light comes at once, the sound three seconds after it."
+words = "Step out and watch: {step-out}. The light comes at once, the sound three seconds later."
 
 [[step]]
 id = "closer"
@@ -182,20 +203,6 @@ at = "frame.alert"
 words = "The test has ended. Go there: your Call and what the engine did stand side by side."
 
 [[step]]
-id = "start-again"
-when = ["at-console", "stand-free", "not held", "not loss-kept"]
-until = ["go"]
-at = "start.guard"
-words = "No engine has been lit yet. Start the count, and the crew makes the stand ready again."
-
-[[step]]
-id = "run-ahead"
-when = ["getting-ready"]
-until = ["clock-set"]
-at = "frame.run-ahead"
-words = "The crew works until {ready}. Run Ahead goes there, or to what needs you first."
-
-[[step]]
 id = "why"
 when = ["trace-ready"]
 until = ["trace-opened"]
@@ -203,8 +210,22 @@ at = "result.open-page"
 words = "Open the page. The Why trace there goes back from what happened, one cause at a time."
 
 [[step]]
+id = "start-again"
+when = ["at-console", "stand-free", "not engine-whole", "not loss-kept"]
+until = ["engine-lit"]
+at = "start.guard"
+words = "This engine hasn't been lit yet. Start the count, and the crew makes the stand ready."
+
+[[step]]
+id = "run-ahead"
+when = ["at-console", "crew-at-work", "not result-in-view", "not loss-waits"]
+until = ["clock-faster"]
+at = "frame.run-ahead"
+words = "The crew works until {ready}. Run Ahead goes there, or to what needs you."
+
+[[step]]
 id = "invitation"
-when = ["stand-free", "held", "not result-unseen", "not loss-kept"]
+when = ["no-test", "engine-whole", "not result-unseen", "not loss-waits", "not loss-kept"]
 until = ["loss-kept"]
 leads = "bench"
 words = "{fired} engines fired, none broke. {spare} more are ready. What does it take to break one?"
@@ -219,18 +240,22 @@ asked = "Any plan can be fired, also past a limit. The Margin Sheet shows the cl
 | `step-in` | The stand in the view, with the action "Step in" | The view moves in, and the Console stands there. In both tanks the level climbs toward its planned mark | No |
 | `line` | The strip of chamber pressure | One Plain sentence about it appears: the pressure now, and that it is as planned. On the strip the dashed Line shows the whole firing before it has begun, with its band hatched around it (PAC 5.2, 5.5) | No |
 | `call` | The mark of the Call, on the strip | It says "Call: runs at 16.0 bar. The plan says 16.0", and the figure in it can be changed (REC 2.7) | **No.** It asks the player to look at the Call. It says that the Call may stay where it is, and not that it can be moved |
+| `clock` | The clock in the frame | The date runs on, and what the player had chosen at a gate acts (PAC 3.5) | No |
+| `fill` | Any gauge. The bracket stands around the oxygen level, whose bar climbs toward its mark | The sentence of that gauge, such as how much oxygen is in the tank, and that it is as planned. The step stays until the gate opens, so the wait of about a minute and a half has a reason on the screen | No |
 | `arm` | The guard on the gate's panel | The guard goes up, and the switch under it says "Commit". Before that, TEST CONDUCTOR has called the rows and said "Waiting for your go." | No |
 | `commit` | The switch under it | "We are go." "Recorders on." Water runs over the deflector, the tanks come up to pressure, "Three. Two. One." | No |
 | `look` | The name of the place in the frame, or the action "Step out" | The stand in the dark, with its lamps and the cloud of the water. The flame lights it, and the roar comes three seconds later. On the Console the test goes on | No |
 | `closer` | The flame in the view | The view moves in to the engine: the bright spots stand still in the jet, and the sound comes with the light. The last of the firing is the flare when the engine shuts down | No |
 | `result` | "Go there", on the alert | The panel of the result: "Called 16.0 bar. Ran at 15.8 bar. Gap −0.2 bar." Over it the whole trace, along its Line and inside its band | No |
-| `start-again` | The guard of the starting Commit | The crew's jobs with their dates | No. It asks for a first firing, and only a player who has had none sees it |
-| `run-ahead` | Run Ahead, on the clock | The date runs, and it stops at the open gate | No |
 | `why` | "Open the page", on the panel of the result | What went wrong stands there with "Why?" beside it. Each use of it opens one cause more | No. It says where the answer stands and not what it is |
+| `start-again` | The guard of the starting Commit | The crew's jobs with their dates | No. It asks for a first firing, and only a player who has had none sees it |
+| `run-ahead` | Run Ahead, on the clock | The date runs. After a firing it stops when the stand is free, and after a starting Commit at the open gate | No |
 | `invitation` | The name of the place in the frame, which leads to the Bench. On the Bench itself there is no bracket | The Bench, with the engine that just fired, its plan, and the limit it comes closest to | It asks a question and names no act (3.1) |
 
 - **Reading steps ask for a look.** Selecting an instrument or the Call changes nothing, so a player can't do them wrong.
 - **The look outside is worth a step,** because the Console fills the window and the fire is the thing this game is about. The campaign opens at the observation point for the same reason: whoever stepped in there knows the way back, and the engine is seen in the dark before the first dial is.
+- **`fill` can be skipped with Run Ahead,** like any wait. The clock then stops at the open gate (PAC 4.7), and `clock` says how it goes on. Without that step a newcomer could throw the switch and see nothing happen.
+- **`run-ahead` comes once the panel of the first result is closed.** The crew needs two and a half days after a firing before the count can start again (BEN 5.7), and whoever wants a second firing would otherwise stand before "Busy until 9 January: inspection."
 - **`closer` is the first to go** if the first firing turns out to be crowded. The direction asked for it, so that the engine is seen from close by early on.
 
 **The figures in braces:**
@@ -239,7 +264,7 @@ asked = "Any plan can be fired, also past a limit. The Margin Sheet shows the cl
 |---|---|
 | `{control}` | The short name of the control in the hand, the last one taken if there are several (PAC 5.5) |
 | `{engine}` | The number of the engine on the stand |
-| `{step-in}`, `{step-out}` | The key or button that is bound to the action now |
+| `{step-in}`, `{step-out}`, `{pause}` | The key or button that is bound to the action now |
 | `{ready}` | The time at which the crew's last job ends |
 | `{fired}` | How many engines the Record has a firing of, those from before the campaign included, as a word up to ten |
 | `{spare}` | How many finished engines have never been fired, in the same form. With one it reads "One more is ready", with none the sentence is left out |
@@ -321,14 +346,14 @@ when = ["at-bench", "new-draft"]
 words = "A block: one version of a design. A draft that differs becomes a new one when it is built."
 
 [[term]]
-name = "Procedure"
-when = ["at-console", "start-in-view"]
-words = "A Procedure: anything done over time, written as steps. This one fires the engine."
-
-[[term]]
 name = "Run Ahead"
 with = "run-ahead"
 words = "Run Ahead: the clock runs fast to the next moment that needs you, and stops there."
+
+[[term]]
+name = "Procedure"
+when = ["at-console", "start-in-view"]
+words = "A Procedure: anything done over time, written as steps. This one fires the engine."
 
 [[term]]
 name = "Why trace"
@@ -370,3 +395,15 @@ words = "Heritage: what the agency knows about its hardware, and the tests that 
 **One case needs a step,** and that is `give-back`. A player who shut a filling valve out of curiosity may sit before a gate that never opens, for up to three hours of the stand's time, with nobody to ask. So if the gate is a minute late and something is in the hand, a step says both.
 
 If the sessions show that players fight with the run over a control, a row can be added to the table. That needs no program.
+
+## 2.9 The invitation
+
+GDD 8.4: "In the first campaign, after the first static fire, the game invites the player to find where the engine breaks. The failure is not scripted. It is the player's own experiment, and the Why trace explains it."
+
+> Seven engines fired, none broke. Three more are ready. What does it take to break one?
+
+- **The moment:** as soon as the player has seen the result of a firing in which their engine came back whole. Nothing else has to be done first, such as keeping the result. It is the last row of the table, so any step that is needed goes first.
+- **The words** say two facts and ask a question. The facts take away what holds a careful person back: an engine isn't precious here. The question doesn't say that breaking one is good, or that anybody expects it, and it names no act and no value.
+- **The way there** is the bracket around the place's name, since the Bench is where a plan is changed. Whoever breaks the engine by hand at the Console has answered the question as well.
+- **It isn't a task.** Nothing counts, rewards or closes it. It ends when a loss has been kept, and else stays, or goes with "Hide steps".
+- **It isn't said on the loop.** TEST CONDUCTOR would hardly ask it, and a voice would make it an order.
