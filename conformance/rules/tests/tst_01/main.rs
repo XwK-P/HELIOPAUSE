@@ -12,14 +12,13 @@ mod touched;
 mod workflows;
 
 use conformance_register::report;
-use conformance_rules::{Among, Cases, ready, try_planting};
+use conformance_rules::{Among, Cases, ready};
 
 #[test]
 fn a_protected_path_travels_with_documents_only() {
     if !ready() {
         return;
     }
-    try_planting();
     let mut cases = Cases::new(&["guard"]).among(Among::Guard);
     plain::in_the_folder(&mut cases);
     guard::add(&mut cases);
