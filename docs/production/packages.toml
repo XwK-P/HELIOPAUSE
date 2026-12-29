@@ -27,7 +27,7 @@
 #             Whoever tests the base ledger (IND) one day starts with IND-V26, because many numbers hang on it.
 # pending_models  announced by the simulation team and not in a document yet.
 
-later_checks = ["SAV-09", "SAV-15", "SAV-22", "RUN-17", "RUN-26", "RUN-27", "REN-24", "ART-33", "AUD-13"]
+later_checks = ["SAV-09", "SAV-15", "SAV-22", "RUN-17", "RUN-26", "RUN-27", "REN-24", "ART-33", "AUD-13", "REC-58"]
 later_models = [
   "ADV-M1", "ADV-M2", "ADV-M3", "ADV-M4", "ADV-M5", "ADV-M6", "ADV-M7", "ADV-M8", "ADV-M9", "ADV-M10",
   "ADV-M11", "ADV-M12", "ADV-M13", "ADV-M14", "ADV-M15", "ADV-M16", "CRW-M6", "CRW-M16", "CRW-M18",
@@ -1834,6 +1834,7 @@ owns = [
   "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
   "crates/helio-seen", "crates/helio-core",
 ]
+checks = ["REC-31", "REC-32"]
 
 [[package]]
 id = "handover/tests"
@@ -1866,7 +1867,7 @@ size = "L"
 what = "Envelopes, the conditions they record, worst-case margins, and what clears a certification."
 needs = ["handover/interfaces", "ground/doc-envelopes", "handover/tests"]
 owns = ["crates/helio-belief", "crates/helio-procedure"]
-checks = ["PRC-07"]
+checks = ["PRC-07", "REC-33"]
 extends = ["PRE-M3", "PRE-M6", "PRE-M9", "PRE-M10", "GNC-M18"]
 covers = ["hand-over"]
 
@@ -1920,7 +1921,7 @@ owns = [
   "crates/helio-game", "crates/helio-save", "crates/helio-world", "crates/helio-sched",
   "crates/helio-driver", "crates/helio",
 ]
-checks = ["IFC-12"]
+checks = ["IFC-12", "REC-34", "REC-35", "REC-37", "REC-38"]
 
 [[package]]
 id = "handover/headless"
@@ -2204,6 +2205,7 @@ owns = [
 ]
 models = ["PRE-M14", "WLD-M1", "WLD-M2", "WLD-M4"]
 extends = ["PRE-M4", "PRE-M7", "PRE-M8", "PRE-M9", "PRE-M10", "PRE-M11", "PRE-M12", "PRE-M13"]
+checks = ["REC-39"]
 
 [[package]]
 id = "orbit/planner"
@@ -2319,6 +2321,7 @@ what = "The first workforce, first Commitments and first Studies, enough for the
 needs = ["judge/handover", "ground/doc-sites", "ground/campaign", "orbit/tests", "orbit/interfaces"]
 owns = ["crates/helio-world-agency", "packs/base/campaign"]
 covers = ["studies"]
+checks = ["REC-45"]
 
 [[package]]
 id = "orbit/first-hours"
@@ -2397,7 +2400,7 @@ needs = [
 owns = [
   "crates/helio-game", "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
-checks = ["RUN-25", "SAV-05", "BEN-36", "BEN-39", "BEN-45", "BEN-46"]
+checks = ["RUN-25", "SAV-05", "BEN-36", "BEN-39", "BEN-45", "BEN-46", "REC-36", "REC-41"]
 
 [[package]]
 id = "orbit/speed"
@@ -2708,6 +2711,7 @@ what = "Heritage, Atlas, Chronicle with its Almanac page, Inquiries, and the val
 needs = ["release/interfaces", "release/worlds", "ground/doc-envelopes", "release/tests"]
 owns = ["crates/helio-ui-record", "packs/base/text/chronicle"]
 covers = ["heritage", "atlas", "chronicle", "inquiries", "validation-page"]
+checks = ["REC-52", "REC-53", "REC-54"]
 
 [[package]]
 id = "release/families"
@@ -2827,7 +2831,7 @@ owns = [
   "crates/helio-procedure", "crates/helio-procedure-draft", "crates/helio-ui-procedure",
   "crates/helio-content-load",
 ]
-checks = ["PRC-14", "PRC-15", "CON-13", "SAV-16", "SAV-17"]
+checks = ["PRC-14", "PRC-15", "CON-13", "SAV-16", "SAV-17", "REC-56"]
 extends = ["GNC-M18"]
 covers = ["waivers", "sharing", "sentences"]
 
@@ -2884,7 +2888,7 @@ owns = [
   "packs/base/campaign", "crates/helio-world-agency", "crates/helio-ui-help", "packs/base/text",
   "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
-checks = ["BEN-43", "TCH-22", "TCH-23"]
+checks = ["BEN-43", "TCH-22", "TCH-23", "REC-42", "REC-43", "REC-44", "REC-46", "REC-47", "REC-50"]
 covers = ["campaign-start", "rules", "guided-steps", "wording", "hints", "checkrides"]
 
 [[package]]
@@ -2910,7 +2914,7 @@ size = "L"
 what = "Damaged files, older versions, cloud copies, ground patches and offline play."
 needs = ["release/interfaces", "orbit/saves", "release/tests"]
 owns = ["crates/helio-save", "corpus"]
-checks = ["SAV-06", "SAV-11", "SAV-12", "SAV-18", "TST-05", "PLT-09"]
+checks = ["SAV-06", "SAV-11", "SAV-12", "SAV-18", "TST-05", "PLT-09", "REC-40"]
 
 [[package]]
 id = "release/headless"
@@ -2925,7 +2929,7 @@ needs = [
 owns = [
   "conformance/headless-release", "conformance/register/headless-release", "packs/base/scenarios/last-watts",
 ]
-checks = ["TST-16", "CON-12"]
+checks = ["TST-16", "CON-12", "REC-48", "REC-49", "REC-51", "REC-55", "REC-57"]
 covers = ["headless-campaign", "scenarios"]
 
 [[package]]

@@ -17,7 +17,7 @@ An id is never used twice. PRE-V12 checks where the region around a run ends and
 | REC-35 | Part by part: a flight of three texts, with a loss in none, in the second, and in the third 30 s after it began. Each once with the clock at 1x and once at 100x. Then the way back to the first gate | What the first text taught is taken in 60 s of campaign time after its end, or at a Commit Gate before that, at the same tick for both clocks. After an observed loss nothing more is. After the way back the World has the hash it had before that gate: 0 differences | 1.2, 1.5 | Headless mission |
 | REC-36 | A text without an end: standing orders whose loop takes 7 days, and one of 90 days | The point is taken 30 and 90 days after they began, and they run on with an empty result. When the vehicle falls silent later, the result is 7 and the point stays | 1.2 | Headless mission |
 | REC-37 | The drawn region: the page of an Envelope with 1, 3 and 32 runs, for 6 pairs of conditions, sampled at 4,000 places each | Inside the drawn outline exactly where the rule says inside, but for places closer to it than 1 point. Each hollow dot is a run that covers nothing | 8.4 | Software graphics |
-| REC-38 | The three stretches: 5 certified texts with their bands, 40 steps of one condition each | The words under each step are "leaves without you" exactly where the program starts that plan by itself, "with your signature" exactly where it asks for a waiver, and "only with you" everywhere else: 0 differences | 8.5. Procedures, 11 | Headless mission |
+| REC-38 | The three stretches: 5 certified texts with their bands, 40 steps of one condition each | The words under each step are "leaves without you" exactly where the program starts that plan by itself, "with your signature" exactly where nothing but the Envelope stands in its way, and "only with you" everywhere else: 0 differences | 8.5. Procedures, 11 | Headless mission |
 | REC-39 | Why so wide: 12 bands made by hand, each with one source that is wide, with two that hide each other, or with none that can be learned | The source named is the one whose exact value leaves the narrowest band, found by working the band out again with it fixed. A sentence stands there unasked exactly where that at least halves the band or the band costs something, and with two that hide each other only on asking | 8.6 | Component test |
 | REC-40 | After an update: a campaign with four certified texts opened with a model that moves no line by a digit, one line of one text by a third of its band, and one worst case past its limit | Nothing said. One line with old and new figures and a dotted outline, which go when that text has flown and been kept. An alert, the entry held, and the certification still there. The pages of all older tests are the same to the letter | 8.7, GDD 14.3 | Headless mission |
 | REC-41 | When a plan is new: a certified ascent planned again as it was, with every value 4% off, with a payload 10% heavier inside the Envelope, outside it, and after an update | 0 runs, 0 runs, quick runs, its own runs, its own runs. The band shown for the second differs from that of its own runs by at most a tenth of its width | 8.8, PRE-M4, PRE-M7 | Headless mission |
@@ -44,20 +44,16 @@ An id is never used twice. PRE-V12 checks where the region around a run ends and
 | Package | Checks | Because there |
 |---|---|---|
 | `handover/interfaces` | REC-31, 32 | the names are written, before anybody uses them |
-| `handover/certify` | REC-33, 34, 37 | the points, the rule and the page of an Envelope are built, and the first flight exists |
-| `handover/game` | REC-35, 38 | flights that go on by themselves, certification and the Margin Sheet meet for the first time |
+| `handover/certify` | REC-33 | the rule is built |
+| `handover/game` | REC-34, 35, 37, 38 | a whole flight, its certification, the Margin Sheet and the page of an Envelope meet |
 | `orbit/belief` | REC-39 | bands first rest on what isn't known of a world |
-| `orbit/planner` | REC-41 | plans are made and repeated |
-| `orbit/procedures` | REC-36 | standing orders come in |
-| `orbit/workforce` | REC-45, 46 | the first Studies ask for facts |
-| `release/record` | REC-42, 43, 48, 49, 52, 53, 54 | the Atlas, the Chronicle, the Almanac and the page against the real world are built |
-| `release/way-home` | REC-44 | crews, worlds and the Record are all there |
-| `release/long-shot` | REC-50 | a flight can be out of reach for years |
-| `release/campaign` | REC-47 | capstones are |
+| `orbit/workforce` | REC-45 | the first Studies ask for facts |
+| `orbit/game` | REC-36, 41 | standing orders and the planner fly |
+| `release/record` | REC-52, 53, 54 | the Almanac and the page against the real world are built, and all pages are drawn |
 | `release/procedures` | REC-56 | shareable files are |
-| `release/library` | REC-57 | Scenarios and the sandbox are |
 | `release/saves` | REC-40 | older versions are opened |
-| `release/headless` | REC-51, 55 | the campaign runs from 1951 to the crossing, with the three copies |
+| `release/campaign` | REC-42, 43, 44, 46, 47, 50 | crews, worlds, Studies, the Scenarios, the Long Shot and the Record are all there |
+| `release/headless` | REC-48, 49, 51, 55, 57 | the campaign runs from 1951 to the crossing, with the three copies, and every page has been made once |
 | a later release | REC-58 | stations and colonies come with it. The script checks the rule until then |
 
 REC-01 stays as it is. It counts the names that the Stand has, and those that came since are REC-31's. REC-45 at `orbit/workforce` needs logs made by hand for the facts that no flight of that stage can reach, which is what its words ask for.
@@ -110,7 +106,7 @@ REC-01 stays as it is. It counts the names that the Stand has, and those that ca
 
 **The campaign.** The Scenario that starts from the game's own bookmark carries its facts and its Chronicle (10.8).
 
-**The packs.** `release/record` writes the lines of 10.2, 10.4 and 10.5 and the rows of the Almanac, each with its source.
+**The work packages.** `release/record` writes the lines of 10.2, 10.4 and 10.5 and the rows of the Almanac, each with its source. The page of an Envelope is needed at the Handover, before the other pages of this half.
 
 ## 12.5 Decided here, and easy to change
 
