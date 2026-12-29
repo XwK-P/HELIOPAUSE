@@ -414,7 +414,7 @@ tail             = "base.hop-tail"
 
 The other reference vehicles are written the same way: the parts of their tables from the bottom up, ring on ring, and every box in the section, bus or capsule that its row names. The sounding rocket stands in `packs/base/reference/sounding-rocket`.
 
-**Its engine is a larger one of the same family as the Stand's,** and the player has fired it on a stand before a crew flies on it. Puyang decided this on 29 December 2026. The sentence in GDD 12.3 follows in a pull request of its own. The supplied engine would lift this capsule too, but hardly into space:
+**Its engine is a larger one of the same family as the Stand's,** and the player has fired it on a stand before a crew flies on it. Puyang decided this on 29 December 2026. GDD 12.3 says so. The supplied engine would lift this capsule too, but hardly into space:
 
 | Peroxide for | Liftoff, thrust over weight | Peak with walls as our formulas give them, km | Peak with walls 1.93 times as heavy, km |
 |---|---|---|---|
