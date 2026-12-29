@@ -34,6 +34,8 @@ Who starts a flight, what a waiver asks and what a change to a text costs is in 
 | `link-margin` | At 10 dB, which is also its highest value |
 | `landing-site`, `site` | None. None matches none, and nothing else |
 
+These values serve this comparison alone. The hidden offset of a unit always uses what the flight really did (PRE-M1).
+
 So the kinds of Procedure differ only in what they touch. This is what each will run into first:
 
 | A text that | Touches | What usually ends its Envelope |
@@ -135,13 +137,13 @@ The Envelope says where something was shown. The band says what is expected ther
 
 Every band can be asked that, at every Console, on the Bench, in the planner and in the Atlas (CAM 1.2). The answer names what the agency hasn't measured or flown. It never names what to build.
 
-**A band's sources** are the groups of hidden inputs that the prediction already has (PRE-M2, PRE-M4), each with what would tell it. For each source the question is: how wide would the band be if this one thing were known exactly? That takes no new run. With `P` the covariance of the whole belief, `j` the sensitivities of the drawn quantity (PRE-M7) and `g` the entries of one group, the variance that is left is
+**A band's sources** are the groups of hidden inputs that the prediction already has (PRE-M2, PRE-M4), each with what would tell it. For each source the question is: how wide would the band be if this one thing were known exactly? That takes no new run. With `P` the covariance of everything uncertain, `j` the sensitivities of the drawn quantity (PRE-M7) and `g` the entries of one group, the variance that is left is
 
 `V(g) = jᵀ (P − P[:,g] · P[g,g]⁻¹ · P[g,:]) j`
 
 and the band shrinks by the factor `√(V(g) / V)`, with `V = jᵀ P j`.
 
-- **`P` is the whole belief,** with 0 in `j` for whatever doesn't act on this flight, such as what one stand gets wrong. Otherwise "only one stand has measured it" could never come out.
+- **`P` holds everything uncertain:** the belief about the agency's own machines, the estimates of the worlds, and the weather and loads of the day. Without the last, every source would seem to narrow the band more than it does. Whatever doesn't act on this flight stays in `P` with 0 in `j`, such as what one stand gets wrong. Otherwise "only one stand has measured it" could never come out.
 - **If the band came from runs** and not from sensitivities (PRE-M5), `j` is the slope of a straight line through the runs, for the entries of that group.
 - **Rival explanations of the Atlas** are drawn as branches of their own (PRE-M4). Within a branch the formula holds. If more than one branch is drawn, the source that tells them apart is named before any other: "{Quantity} of {world}: firm ground or deep dust, never measured."
 
