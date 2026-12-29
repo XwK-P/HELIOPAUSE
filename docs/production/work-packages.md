@@ -422,7 +422,7 @@ Fetch or compute the tables that document 13, section 6, lists for the Stand: pr
 
 <a id="standinterfaces"></a>**Freeze the Stand interfaces** (`stand/interfaces`)
 
-Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: the curve that maps light to the display, marks over the world drawn after exposure, and how fast the eye returns to the dark. From here on a change that alters a recorded result is refused, unless it carries the label "alters results", and then the merge job records the new one. The refusal and the label come together, because either alone would do harm. Also a short fixed list of what a player does on the screen and the core never hears of, such as selecting an instrument, lifting a guard or opening a page, because the guided steps wait for those acts, and the names of the controls around which a step can put its bracket.
+Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: marks over the world drawn after exposure, and how fast the eye returns to the dark. From here on a change that alters a recorded result is refused, unless it carries the label "alters results", and then the merge job records the new one. The refusal and the label come together, because either alone would do harm. Also a short fixed list of what a player does on the screen and the core never hears of, such as selecting an instrument, lifting a guard or opening a page, because the guided steps wait for those acts, and the names of the controls around which a step can put its bracket.
 
 - technical director, core, size M
 - Starts after: [ground/way-of-working](#groundway-of-working), [ground/same-bits](#groundsame-bits), [ground/merge-job](#groundmerge-job), [judge/night-engine](#judgenight-engine), [ground/benchmark](#groundbenchmark), [ground/windows-benchmark](#groundwindows-benchmark), [ground/picture-checks](#groundpicture-checks), [ground/doc-bench](#grounddoc-bench), [ask/budget](#askbudget), [ask/merging](#askmerging), [ask/main-rule](#askmain-rule), [ground/engine-review](#groundengine-review), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/doc-teaching](#grounddoc-teaching), [ground/validation-plan](#groundvalidation-plan)
@@ -857,7 +857,7 @@ Hull sections with fins, capsule and heat shield, separation, thrusters, recover
 - builder, content, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
 - Starts after: [seat/interfaces](#seatinterfaces), [stand/content](#standcontent), [stand/shapes](#standshapes), [stand/bands](#standbands), [ground/doc-families](#grounddoc-families), [seat/tests](#seattests)
 - Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/thrusters`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/families/structure`, `packs/base/reference/first-hop`, `packs/base/sites/pad`, `packs/base/sites/large-stand`
-- Must turn to passing: CON-05, BEN-30, BEN-31
+- Must turn to passing: CON-05, CON-26, CON-27, BEN-30, BEN-31
 - Delivers: Site: pad
 
 <a id="seatpull-back"></a>**Build the Pull-Back** (`seat/pull-back`)
@@ -931,7 +931,7 @@ Procedure statements for flight, the Copilot by axis and by phase, and taking an
 - builder, core, size L
 - Starts after: [judge/stand](#judgestand), [stand/procedures](#standprocedures), [seat/wiring](#seatwiring), [ground/doc-procedures](#grounddoc-procedures), [seat/tests](#seattests)
 - Owns: `crates/helio-procedure`, `packs/base/procedures/suborbital`
-- Must turn to passing: PRC-05, PAC-26, PAC-27, PAC-35, PAC-36
+- Must turn to passing: PRC-05, PRC-18, PAC-26, PAC-27, PAC-35, PAC-36
 - Makes bigger: GNC-M18
 - Delivers: The Copilot, Procedure: suborbital flight
 
@@ -980,7 +980,7 @@ More guided steps, which go on from the file and the line of the Stand, radio hi
 - builder, interface, size M
 - Starts after: [judge/stand](#judgestand), [ground/doc-walls](#grounddoc-walls), [seat/copilot](#seatcopilot), [seat/tests](#seattests)
 - Owns: `crates/helio-ui-help`, `packs/base/text/help`
-- Must turn to passing: IFC-20
+- Must turn to passing: IFC-20, TCH-12, TCH-13, TCH-15 to 17
 - Delivers: Help: guided steps, Help: plain, working or raw wording, Help: flight-controller hints
 
 <a id="seatsimulator"></a>**Build the Simulator** (`seat/simulator`)
@@ -1000,7 +1000,7 @@ The larger engine on its stand, then cold panel to splashdown with no loading sc
 - builder, integration, size L
 - Starts after: [seat/simulator](#seatsimulator), [seat/saves](#seatsaves), [seat/copilot](#seatcopilot), [seat/cockpit](#seatcockpit), [seat/effects](#seateffects), [seat/pull-back](#seatpull-back), [seat/sound](#seatsound), [seat/help](#seathelp), [seat/graphics-lane](#seatgraphics-lane), [seat/mercury](#seatmercury), [seat/vehicle-cost](#seatvehicle-cost), [seat/earth-data](#seatearth-data), [seat/tests](#seattests)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: RUN-19, SAV-25, PRC-16, REN-21, TST-03, TST-11, TST-19, PLT-04, PLT-06, PLT-08, PLT-11, PAC-28 to 31, PAC-34, PAC-37, PAC-39, BEN-32
+- Must turn to passing: RUN-19, SAV-25, PRC-16, REN-21, TST-03, TST-11, TST-19, PLT-04, PLT-06, PLT-08, PLT-11, PAC-28 to 31, PAC-34, PAC-37, PAC-39, BEN-32, TCH-14, TCH-18
 
 <a id="seatheadless"></a>**Fly the Seat without a screen** (`seat/headless`)
 
@@ -1400,7 +1400,7 @@ A new campaign from the first firing to the first hand-over, a start screen that
 - builder, interface, size L
 - Starts after: [orbit/workforce](#orbitworkforce), [orbit/planner](#orbitplanner), [orbit/families](#orbitfamilies), [orbit/launcher](#orbitlauncher), [orbit/procedures](#orbitprocedures), [ground/doc-walls](#grounddoc-walls), [ground/campaign](#groundcampaign), [orbit/tests](#orbittests)
 - Owns: `crates/helio-ui-help`, `crates/helio-ui-manifest`, `crates/helio-ui-start`, `packs/base/text`, `packs/base/procedures/sounding-rocket`
-- Must turn to passing: IFC-11
+- Must turn to passing: IFC-11, TCH-19 to 21
 - Delivers: A campaign from 1 January 1951, Procedure: sounding rocket, Help: guided steps
 
 <a id="orbitgame"></a>**Put orbit and return together** (`orbit/game`)
@@ -1767,7 +1767,7 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 - builder, integration, size L
 - Starts after: [release/agency](#releaseagency), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/way-home](#releaseway-home), [release/record](#releaserecord), [release/library](#releaselibrary), [ground/campaign](#groundcampaign), [release/wiring](#releasewiring), [release/worlds](#releaseworlds), [release/procedures](#releaseprocedures)
 - Owns: `packs/base/campaign`, `crates/helio-world-agency`, `crates/helio-ui-help`, `packs/base/text`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: BEN-43
+- Must turn to passing: BEN-43, TCH-22, TCH-23
 - Delivers: A campaign from 1 January 1951, The four Rules, Help: guided steps, Help: plain, working or raw wording, Help: flight-controller hints, Checkrides
 
 <a id="releaseheadless"></a>**Play the campaign without a screen** (`release/headless`)

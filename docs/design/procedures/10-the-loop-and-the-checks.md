@@ -109,12 +109,14 @@ What a machine can't measure is on the feel list: whether the gate of the tower 
 
 ## 10.5 What this half needs from others
 
-The families of Articles and the Bench and the technical design have answered what stood here. Their answers are in 8.2, 9.2 and 9.9.
+The families of Articles and the Bench have answered what stood here. Their answers are in 8.2, 9.2 and 9.9.
 
 **The Bench**
 
 - **What runs in a cabin** reaches every part without the radio and needs no program in a guidance unit. That is how 8.1 reads BEN 7.5, which says it of an order from a cockpit aboard.
 - **When the separation without a tower is safe.** `joint` pushes the capsule off at 5.5 m/s, and 8.4 waits for thin air because that is all it has. A stronger push would make the wait shorter. The line that would show it is not on the Margin Sheet.
+
+**The technical design** has it: what an abort takes out of the hand, how long an ending holds a control, the stick, the Copilot, who has each axis and the ways out are in [05](../../tech/05-procedures-and-mods.md), section 7. `.wanted` is in section 6 there. `command.stick`, `axis`, `position` and the new kinds of reading are in [06](../../tech/06-content-and-assets.md), 7.1.
 
 **The Record**
 

@@ -25,7 +25,7 @@ To read only two, read 00 and 09. What the game is comes from the [game design d
 
 1. **A core and a shell.** The simulation is a library with no window. The picture, sound and controls can only read a copy of its state and send it commands.
 2. **One truth.** Drawing, frame rate, settings and where the player looks never change what happens.
-3. **The same bits every time.** The same campaign and commands give the same result on any number of processor cores, and on every computer once we have proved it on real Macs and Windows.
+3. **The same bits every time.** The same campaign and commands give the same result on any number of processor cores, and on Linux, ARM, a Mac and Windows alike. We compare them again for each new part of the game.
 4. **Everything that moves is a smooth curve in time**, computed from the pull of the Sun, planets and moons. That is what makes fast time warp exact.
 5. **One vehicle, one body**, with bending and fuel slosh added. Not hundreds of parts on springs.
 6. **One way to act.** Hands, Procedures, tests and automated pilots all use the same commands.
@@ -39,7 +39,7 @@ To read only two, read 00 and 09. What the game is comes from the [game design d
 | Tried in small programs | Not tried yet |
 |---|---|
 | A true-size Earth and a spacecraft in one picture, without a graphics card | How fast a planet draws. The night engine is the only scene timed on a real graphics card, Puyang's Mac mini ([measured](x01-night-engine.md#what-it-costs)). Every other frame rate here is an estimate |
-| The same orbit, bit for bit, on three kinds of Intel build, an emulated ARM processor and in a browser format | Real Macs, real Windows machines |
+| The same flights, firings and a small landing, bit for bit, on Linux, ARM, a Mac and Windows ([X-08](evidence/x08-same-bits.md)) | Intel Macs, Windows on ARM, and everything that isn't built yet |
 | Four landers touching down at once with a ready-made physics library, which we then dropped because it can't be saved exactly | Our own model of legs, soil and docking, up to 500 tons and on rough ground |
 | A runaway script stopped at exactly the same instruction, in a ready-made engine and in a prototype of ours | The real Procedure machine |
 | The code structure in document 01, as empty crates: it compiles with no cycles | Unreal, in any form |
@@ -53,13 +53,14 @@ Choices about the game itself are listed in the [game design document](../design
 
 **Decided on 2026-12-26:** one budget of up to $1,000 until The Stand is judged, for test machines, the Apple membership and one day's rent of a Windows gaming PC (X-14). Nothing is spent on AI beyond the Claude plan ([production plan](../production/production-plan.md#9-money)). Later that day: the game is open source and its repository public, which makes GitHub's standard test machines free ([07](07-testing-and-build.md)). The Mac mini is connected.
 
+**Decided on 2026-12-29:** Puyang has judged the night engine (X-01) and likes it, the rule on GitHub that lets only tested changes into the main branch is on, and Puyang has joined Apple's developer program.
+
 | When | Decision | If you don't answer |
 |---|---|---|
-| Soon | Will you judge the night engine, and later the view from space to the ground? ([09](09-risks-and-first-experiments.md), X-01 and X-02). On your Mac mini the night engine runs at 115 frames a second on average, at the lowest settings. We send it when its last pictures are ready | Feature work waits, because X-01 needs your judgment |
-| Now | Add the rule on GitHub that lets only tested changes into the main branch, first for a practice branch ([production plan](../production/production-plan.md#2-what-we-need-from-puyang)) | We keep merging by hand, and the interfaces of The Stand wait |
 | Before The Seat, then before orbit and return | A new limit. It covers a rented machine with a graphics card, about $31 a month, and days on a gaming PC, for which we have no quote. Other test machines are free ([07](07-testing-and-build.md)) | The next milestone's code doesn't start. We warn you at 75% and work stops at the limit |
-| Before The Stand | An Apple developer membership, $99 a year, so that a Mac opens our nightly builds ([07](07-testing-and-build.md)) | You must override a warning to open each build, players with a Mac can't open the game, so The Stand can't be judged, and we can't release on the Mac |
-| Before The Stand is judged | Your time and test players. We guess two hours of play per milestone, plus X-01 and X-02. Someone must find at least eight first-time players per gate and five people who have never coded (X-12) | The milestone waits. Nobody has been asked to find players yet |
+| Soon | A certificate for test builds, made on your Mac mini, so that players with a Mac can open the game ([07](07-testing-and-build.md), section 6). Everyone who has a signed copy can read the name of your developer account in it | Players with a Mac have to override a warning by hand |
+| When it is built, beside The Stand | Will you judge the view from space to the ground? ([09](09-risks-and-first-experiments.md), X-02) | What builds on that view waits |
+| Before The Stand is judged | Your time and test players. We guess two hours of play per milestone, plus X-02. Someone must find at least eight first-time players per gate and five people who have never coded (X-12) | The milestone waits. The search for the Stand's players began on 29 December 2026 |
 | Before The Seat | A Windows gaming PC for regular use, bought or rented ([08](08-platforms-and-performance.md)) | Rented by the day |
 | Before orbit and return | Music, bought or commissioned ([06](06-content-and-assets.md)) | The milestone can't be finished |
 | After orbit and return | The license of a speech tool for the synthetic radio voices, if the one we pick isn't free ([06](06-content-and-assets.md)) | Radio stays as captions unless a free speech tool is good enough |
