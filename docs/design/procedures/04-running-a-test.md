@@ -172,7 +172,7 @@ An alert says that something needs the player (GDD 5.14). Until the Watch Bill c
 
 ## 4.8 When a reading is gone
 
-- **A comparison with an invalid reading** is unknown and does nothing for 2 s. Then the run gives up and the ending runs (technical design 05, section 6). At the Stand that concerns the chamber pressure all the time, and the levels while the run waits for them.
+- **A comparison with an invalid reading** is unknown and does nothing for 2 s, unless the condition is settled without it. Then the run gives up and the ending runs (technical design 05, section 6). At the Stand that concerns the chamber pressure all the time, and the levels while the run waits for them.
 - **A figure on the Console** keeps the last valid number for 0.5 s, marked as old, and then says "no reading" (first figure).
 - **Two sensors that disagree** give no valid reading. What a channel with several sensors reads is FLR-M12. So one that jumps stops the supplied firing 2 s later, with the words "No valid reading of the chamber pressure" and never as an overpressure. A player who would rather trust one sensor can write so (2.6).
 - **A part that broke** keeps its channels until it is taken off the stand. Its readings are invalid, so the same 2 s apply.

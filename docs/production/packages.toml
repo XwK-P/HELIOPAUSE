@@ -978,13 +978,13 @@ title = "Connect the Stand's physics"
 lane = "core"
 who = "builder"
 size = "M"
-what = "Every physics crate of the Stand called in the right order by the scheduler, and the headless program able to fire the engine, drive it by command and check content."
+what = "Every physics crate of the Stand called in the right order by the scheduler, and the headless program able to fire the engine, drive it by command and check content. Also which caution or warning is lit, and what it does to the clock."
 needs = [
   "stand/runtime", "stand/engine", "stand/structure", "stand/air", "stand/failures", "stand/calendar",
   "stand/procedures", "stand/content", "stand/tests", "stand/physics-tests",
 ]
 owns = ["crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio"]
-checks = ["CON-11", "CON-23", "BEN-20"]
+checks = ["CON-11", "CON-23", "BEN-20", "PAC-15"]
 
 [[package]]
 id = "stand/bands"
@@ -1030,7 +1030,7 @@ lane = "core"
 who = "builder"
 size = "L"
 what = "Grammar, checker, formatter, code view, machine, the verbs a stand needs, the supplied Procedure of a firing, Commit Gates and what goes past one, and the rules for taking a control by hand, giving it back and stopping a test."
-needs = ["stand/interfaces", "stand/tests"]
+needs = ["stand/interfaces", "stand/content", "stand/tests"]
 owns = ["crates/helio-procedure", "packs/base/procedures/stand"]
 checks = [
   "PRC-01", "PRC-02", "PRC-04", "PAC-02", "PAC-03", "PAC-04", "PAC-06", "PAC-08", "PAC-09", "PAC-11",
@@ -1051,7 +1051,7 @@ owns = [
   "packs/base/text/stand", "packs/base/bodies/earth",
   "packs/base/campaign",
 ]
-checks = ["BEN-04", "REC-14"]
+checks = ["BEN-04", "REC-14", "PAC-24"]
 covers = ["family-liquid-engine", "family-tank", "site-stand"]
 
 [[package]]
@@ -1113,7 +1113,7 @@ needs = ["stand/interfaces", "stand/shapes", "ground/look-and-sound", "ground/do
 owns = ["crates/helio-ui-console", "crates/helio-ui"]
 checks = [
   "CON-08", "CON-19", "IFC-01", "IFC-02", "IFC-03", "IFC-05", "IFC-07", "IFC-08", "IFC-13", "IFC-18", "IFC-21",
-  "PAC-15", "PAC-19",
+  "PAC-19",
 ]
 covers = ["the-line", "the-call", "place-console"]
 
@@ -1162,7 +1162,7 @@ checks = [
   "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08", "CON-25", "BEN-08", "BEN-10", "BEN-11", "BEN-14", "BEN-16",
   "BEN-18", "BEN-19", "BEN-22", "BEN-26", "BEN-28", "BEN-29", "REC-05", "REC-06", "REC-08", "REC-09", "REC-10",
   "REC-13", "REC-18", "REC-19", "REC-20", "REC-22", "REC-23", "REC-28", "PAC-05", "PAC-07", "PAC-10", "PAC-12",
-  "PAC-13", "PAC-14", "PAC-16", "PAC-18", "PAC-21", "PAC-22",
+  "PAC-13", "PAC-14", "PAC-16", "PAC-18", "PAC-21", "PAC-22", "PAC-23",
 ]
 
 [[package]]

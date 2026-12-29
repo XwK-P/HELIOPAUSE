@@ -2,7 +2,7 @@
 
 How the player operates what they have built: the text of a Procedure, the Commit Gates in it, the panel of instruments it runs on, and what happens when the player takes a control into their own hand. The game design document asks for this document in its section 14.4. It says why (GDD 2.3 to 2.5, 5.3 to 5.14, 8.2, 8.3), and this folder says how, down to the lines, names, places and sentences that a program needs.
 
-Status: first half, 27 December 2026. It covers what the first playable stage, the Stand, waits for: one engine and two tanks on a test stand. The second half follows in the same folder.
+Status: first half, 29 December 2026. It covers what the first playable stage, the Stand, waits for: one engine and two tanks on a test stand. The second half follows in the same folder.
 
 ## In one paragraph
 
@@ -32,8 +32,8 @@ Most words are those of the GDD's glossary. These are used here in one sense onl
 | Word | Means |
 |---|---|
 | Plan | The values that a run is given: one for each `given` line |
-| Run | One execution of a Procedure, from the Commit that starts it to its last order |
-| Starting Commit | The Commit that starts a run and with it the test. It is a gate, and it is no line of the text |
+| Run | One execution of a Procedure, from its first statement to its last order. The starting Commit creates it, and it waits until the booked jobs are done |
+| Starting Commit | The Commit that begins a test: it books the jobs and creates the run. It is a gate, and it is no line of the text |
 | Go gate | The first `gate` that a run started by a Commit reaches. For a firing it lights the engine |
 | Rule | A `limit` line: it watches a reading and stops the test |
 | Ending | The `on abort` block: what the text does when it is stopped early |
@@ -46,7 +46,7 @@ Most words are those of the GDD's glossary. These are used here in one sense onl
 - **Controls, readings and limits** of the engine, the tanks and the stand are [Articles and the Bench](../articles/README.md), cited as BEN.
 - **What is logged** is [the Record](../record/README.md), cited as REC.
 - **How it looks and sounds** is the [interface](../../direction/30-interface.md) and the [audio direction](../../direction/20-audio.md).
-- **The figures that are ours** come out of [check_procedures.py](checks/check_procedures.py), which reads the text of the firing and the tables of this folder. It parses the text by the grammar, follows it second by second, compares every name with the tables of BEN, and lays the Console out at six window sizes. It is evidence, not game code. Run it again after any change to a table.
+- **The figures that are ours** come out of [check_procedures.py](checks/check_procedures.py), which reads the text of the firing and the tables of this folder. It parses the text by the grammar, follows it second by second, compares every name with the tables of BEN, lays the Console out at eight window sizes, and measures every name against its face. It is evidence, not game code. Run it again after any change to a table.
 - The game design document wins over all of this.
 
 "First figure" marks a number chosen without a source, to be changed when the game can be played.
