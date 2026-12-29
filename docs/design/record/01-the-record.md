@@ -106,8 +106,8 @@ A line or limit that no reading showed has its extreme empty. It isn't filled fr
 
 **The next count may start while the crew still works on the last firing** (BEN 5.7), so two tests can overlap in the log. A job belongs to the test that booked it, and so does what it finds: the inspection of firing 7 stands on the page of firing 7, also when firing 8 has begun. Any other event belongs to the test that uses the hardware or runs the Procedure it is about.
 
-- **A loss that only the inspection finds** changes nothing in the row of a kept test. The page says it below its head, with the date: "The inspection found the pumps of engine number 7 broken." In Heritage the unit counts as lost in that firing, and an Inquiry opens (5.1).
-- **A count that such a finding ends** ([Procedures, 4.4](../procedures/04-running-a-test.md#44-stopping-the-test)) has a row like any test: result 4, nothing charged, no start and no Call.
+- **A loss that only the inspection finds** changes nothing in the row of a kept test. The page says it below its head, with the date: "The inspection found the pumps of engine number 7 broken. Repair of the stand: 320 hours, 2.0 days." So the hours that such a loss adds stand on the page and not in `charged`. In Heritage the unit counts as lost in that firing, and an Inquiry opens (5.1).
+- **A count that such a finding ends** ([Procedures, 4.4](../procedures/04-running-a-test.md#44-stopping-the-test)) has a row like any test: result 4, nothing charged and no start. It has no Call, because that is locked at the go. Only a text without a gate has locked one at its starting Commit, and its outcome is then `not-reached` (2.3).
 
 ## 1.4 The page of a test
 
