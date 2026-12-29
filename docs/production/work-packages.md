@@ -834,12 +834,12 @@ Ground and local frames, scenes, staging, breakup and Earth's terrain under the 
 
 <a id="seatdefinitions"></a>**Define the capsule and its parts** (`seat/definitions`)
 
-Hull sections with fins, capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. The separation half of CON-06 already holds here. The docking prototype completes it.
+Hull sections with fins, capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. Also a larger test stand, because the engine of the first crew is fired on one before it flies. The separation half of CON-06 already holds here. The docking prototype completes it.
 
 - builder, content, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
 - Starts after: [seat/interfaces](#seatinterfaces), [stand/content](#standcontent), [stand/shapes](#standshapes), [stand/bands](#standbands), [ground/doc-families](#grounddoc-families), [seat/tests](#seattests)
-- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/thrusters`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/families/structure`, `packs/base/sites/pad`
-- Must turn to passing: CON-05
+- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/thrusters`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/families/structure`, `packs/base/reference/first-hop`, `packs/base/sites/pad`, `packs/base/sites/large-stand`
+- Must turn to passing: CON-05, BEN-30, BEN-31
 - Delivers: Site: pad
 
 <a id="seatpull-back"></a>**Build the Pull-Back** (`seat/pull-back`)
@@ -863,7 +863,7 @@ A nightly run on a rented graphics machine and regular runs on the Windows PC. P
 
 <a id="seatshapes"></a>**Finish the capsule and its parts** (`seat/shapes`)
 
-The visible detail of the capsule, its parts and the pad, down to the level a hand touches.
+The visible detail of the capsule, its parts, the pad and the larger stand, down to the level a hand touches.
 
 - builder, content, size M
 - Starts after: [judge/stand](#judgestand), [seat/definitions](#seatdefinitions), [stand/shapes](#standshapes), [ground/look-and-sound](#groundlook-and-sound), [seat/tests](#seattests)
@@ -977,12 +977,12 @@ Rehearsal from belief alone, by code that cannot reach the truth, replay from th
 
 <a id="seatgame"></a>**Put the Seat together** (`seat/game`)
 
-Cold panel to splashdown with no loading screen, and the same flight in the Simulator. Fixes what does not fit together.
+The larger engine on its stand, then cold panel to splashdown with no loading screen, and the same flight in the Simulator. Fixes what does not fit together.
 
 - builder, integration, size L
 - Starts after: [seat/simulator](#seatsimulator), [seat/saves](#seatsaves), [seat/copilot](#seatcopilot), [seat/cockpit](#seatcockpit), [seat/effects](#seateffects), [seat/pull-back](#seatpull-back), [seat/sound](#seatsound), [seat/help](#seathelp), [seat/graphics-lane](#seatgraphics-lane), [seat/mercury](#seatmercury), [seat/vehicle-cost](#seatvehicle-cost), [seat/earth-data](#seatearth-data), [seat/tests](#seattests)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: RUN-19, SAV-25, PRC-16, REN-21, TST-03, TST-11, TST-19, PLT-04, PLT-06, PLT-08, PLT-11, PAC-28 to 31, PAC-34, PAC-37, PAC-39
+- Must turn to passing: RUN-19, SAV-25, PRC-16, REN-21, TST-03, TST-11, TST-19, PLT-04, PLT-06, PLT-08, PLT-11, PAC-28 to 31, PAC-34, PAC-37, PAC-39, BEN-32
 
 <a id="seatheadless"></a>**Fly the Seat without a screen** (`seat/headless`)
 
@@ -1076,6 +1076,7 @@ A small Margin Sheet that a delegated flight must clear.
 - builder, interface, size M
 - Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-families](#grounddoc-families), [handover/tests](#handovertests)
 - Owns: `crates/helio-ui-bench`, `crates/helio-design`
+- Must turn to passing: BEN-33
 - Delivers: The Margin Sheet
 
 <a id="handovergame"></a>**Put the Handover together** (`handover/game`)
@@ -1253,11 +1254,12 @@ Changes of regime, a coasting fleet, and the campaign clock.
 
 <a id="orbitfamilies"></a>**Open the first part families** (`orbit/families`)
 
-Guidance, recovery and instruments that the player shapes at the Bench, not only the engine and tank. All five are open on day one of a campaign.
+Hull sections with fins, guidance, recovery and instruments that the player shapes at the Bench, not only the engine and tank. All are open on day one of a campaign. Also the sounding rocket that a campaign begins with, as a vehicle file.
 
 - builder, content, size L
 - Starts after: [judge/handover](#judgehandover), [seat/shapes](#seatshapes), [handover/margins](#handovermargins), [ground/doc-families](#grounddoc-families), [orbit/tests](#orbittests)
-- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `crates/helio-ui-bench`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`
+- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `crates/helio-ui-bench`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/families/structure`, `packs/base/reference/sounding-rocket`
+- Must turn to passing: BEN-34, BEN-35, BEN-37, BEN-38, BEN-48
 - Delivers: Family: guidance and avionics, Family: recovery, Family: instruments
 
 <a id="orbitworkforce"></a>**Give the agency a workforce** (`orbit/workforce`)
@@ -1285,6 +1287,7 @@ Stages, fairing, power and communications families, and a one-person orbital cap
 - builder, content, size L
 - Starts after: [orbit/families](#orbitfamilies), [orbit/tests](#orbittests)
 - Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/fairing`, `packs/base/families/power`, `packs/base/families/communications`, `packs/base/families/structure`, `packs/base/reference/orbital`
+- Must turn to passing: BEN-40
 
 <a id="orbitwiring"></a>**Connect the orbital physics** (`orbit/wiring`)
 
@@ -1378,7 +1381,7 @@ A new campaign from the first firing to the first hand-over, a start screen that
 
 - builder, interface, size L
 - Starts after: [orbit/workforce](#orbitworkforce), [orbit/planner](#orbitplanner), [orbit/families](#orbitfamilies), [orbit/launcher](#orbitlauncher), [orbit/procedures](#orbitprocedures), [ground/doc-walls](#grounddoc-walls), [ground/campaign](#groundcampaign), [orbit/tests](#orbittests)
-- Owns: `crates/helio-ui-help`, `crates/helio-ui-manifest`, `crates/helio-ui-start`, `packs/base/text`, `packs/base/procedures/sounding-rocket`, `packs/base/reference/sounding-rocket`
+- Owns: `crates/helio-ui-help`, `crates/helio-ui-manifest`, `crates/helio-ui-start`, `packs/base/text`, `packs/base/procedures/sounding-rocket`
 - Must turn to passing: IFC-11
 - Delivers: A campaign from 1 January 1951, Procedure: sounding rocket, Help: guided steps
 
@@ -1389,7 +1392,7 @@ Uncrewed first, then crewed: launch, orbit, a day of living there, deorbit and s
 - builder, integration, size L
 - Starts after: [orbit/tests](#orbittests), [orbit/wiring](#orbitwiring), [orbit/planner](#orbitplanner), [orbit/procedures](#orbitprocedures), [orbit/saves](#orbitsaves), [orbit/first-hours](#orbitfirst-hours), [orbit/launcher](#orbitlauncher), [orbit/picture](#orbitpicture), [orbit/earth](#orbitearth), [orbit/music](#orbitmusic)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: RUN-25, SAV-05
+- Must turn to passing: RUN-25, SAV-05, BEN-36, BEN-39, BEN-45, BEN-46
 
 <a id="orbitspeed"></a>**Meet the frame rate on real machines** (`orbit/speed`)
 
@@ -1563,6 +1566,7 @@ Probe bus, power with radioisotope generators opened by a Study, and communicati
 - builder, content, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [release/inputs](#releaseinputs), [orbit/launcher](#orbitlauncher), [ground/doc-families](#grounddoc-families), [release/tests](#releasetests)
 - Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `crates/helio-ui-bench`, `packs/base/families/probe`, `packs/base/families/power`, `packs/base/families/communications`
+- Must turn to passing: BEN-41, BEN-42
 - Delivers: Family: probe bus, Family: power, Family: communications, Radioisotope generators, opened by a Study
 
 <a id="releaseworlds-close"></a>**Bring the Moon and Jupiter close** (`release/worlds-close`)
@@ -1651,6 +1655,7 @@ Capsule and heat shield, reaction control, and separation and fairing, shaped by
 - builder, content, size L
 - Starts after: [release/families](#releasefamilies), [release/tests](#releasetests)
 - Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `crates/helio-ui-bench`, `packs/base/families/capsule`, `packs/base/families/thrusters`, `packs/base/families/separation`, `packs/base/families/fairing`
+- Must turn to passing: BEN-44
 - Delivers: Family: capsule and heat shield, Family: reaction control, Family: separation and fairing
 
 <a id="releasemore-sites"></a>**Add more launch sites** (`release/more-sites`)
@@ -1686,6 +1691,7 @@ Solid motors a player can design.
 - builder, content, size S, number 3 to be cut
 - Starts after: [release/crew-families](#releasecrew-families), [release/tests](#releasetests), [release/hardware](#releasehardware)
 - Owns: `packs/base/families/solid`
+- Must turn to passing: BEN-47
 - Delivers: Family: solid motor
 
 <a id="releasesatellites"></a>**Let players build satellite networks** (`release/satellites`)
@@ -1743,6 +1749,7 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 - builder, integration, size L
 - Starts after: [release/agency](#releaseagency), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/way-home](#releaseway-home), [release/record](#releaserecord), [release/library](#releaselibrary), [ground/campaign](#groundcampaign), [release/wiring](#releasewiring), [release/worlds](#releaseworlds), [release/procedures](#releaseprocedures)
 - Owns: `packs/base/campaign`, `crates/helio-world-agency`, `crates/helio-ui-help`, `packs/base/text`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
+- Must turn to passing: BEN-43
 - Delivers: A campaign from 1 January 1951, The four Rules, Help: guided steps, Help: plain, working or raw wording, Help: flight-controller hints, Checkrides
 
 <a id="releaseheadless"></a>**Play the campaign without a screen** (`release/headless`)
