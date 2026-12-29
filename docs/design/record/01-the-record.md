@@ -32,9 +32,9 @@ The last four are the second half of this design.
 - Its Procedure has run to its end or been left. After a no-go, the branch that drains the tanks counts.
 - No engine runs.
 - Nothing is *observed* to burn or leak. A leak that nobody saw doesn't delay the end, or the time of the panel would tell of it.
-- 10 s have passed since the last observed event of severity 1 or more, the last stop of an engine or the last step of the Procedure, whichever is latest.
+- 10 s have passed since the last observed event of this test with severity 1 or more, the last stop of an engine or the last step of the Procedure, whichever is latest.
 
-If something won't stop burning, the test has ended 60 s after the last engine stopped. A flight that has fallen silent has ended when its planned end and the time that light needs have passed without a report ([technical design 04, section 5](../../tech/04-saves-and-replay.md)). Its result is "contact lost". That is not an observed loss, so the World keeps it by itself like that of a good flight. The 10 s and the 60 s are first figures. The 10 s are those after which the score may play again (audio direction). The end is an event 35 `test-ended`.
+A test that is stopped before the first statement of its Procedure has ended at once, because nothing was loaded and nothing ran. If something won't stop burning, the test has ended 60 s after the last engine stopped. A flight that has fallen silent has ended when its planned end and the time that light needs have passed without a report ([technical design 04, section 5](../../tech/04-saves-and-replay.md)). Its result is "contact lost". That is not an observed loss, so the World keeps it by itself like that of a good flight. The 10 s and the 60 s are first figures. The 10 s are those after which the score may play again (audio direction). The end is an event 35 `test-ended`.
 
 **Then one panel appears,** on the Console, or as an alert if the player is elsewhere:
 
@@ -44,7 +44,7 @@ If something won't stop burning, the test has ended 60 s after the last engine s
 | The free part, if something was lost (4.1) | "Engine number 7, pumps. 59.1 s after the start." |
 | What passed a limit, if nothing was lost and the outcome (4.2) has severity 1 or 2 | "The engine chugged from 0.9 s after the start." with the control "Why?", which works once the result is kept |
 | Each line of the Margin Sheet that was past its limit at the go and that no sensor read | "The plan was past the limit of the oxygen pump's inlet. No sensor read whether it was passed." |
-| What is lost and what it takes to go on | "Lost: engine number 7. The stand is closed until 10 January: 2.0 days for the measuring crew, 2.0 for the repair. Engines on hand: 8, 9 and 10." |
+| What is lost and what it takes to go on | "Lost: engine number 7. The crew is busy until 10 January: 2.0 days to measure, 2.0 for the repair. Engines on hand: 8, 9 and 10." |
 | Two controls | **Keep it** and **Go back**. After a firing on a stand, "Keep it" has the focus (GDD 5.9). After a flight neither has |
 
 **"Go back" offers every gate of this test that is kept,** the last one first (GDD 5.9). For a firing these are two:
@@ -65,6 +65,7 @@ If something won't stop burning, the test has ended 60 s after the last engine s
 - **Without an observed loss** the clock runs on, and the World keeps the result by itself when a minute of campaign time has passed since the end was seen (first figure). GDD 5.9 calls this letting the clock run on. The time left stands beside "Go back": "Kept by itself in 48 s, or when the clock is set faster."
 - **Asking for a faster clock keeps the result too.** That is an act of the game's driver and not a rule of the World, which doesn't know how fast the clock runs: at the moment the player asks for more than 1x, the driver sends the command `keep` for each open result without a loss, and then runs faster. For a flight that ends while the clock already runs faster, nobody sends anything, and the minute decides ([technical design 04, section 5](../../tech/04-saves-and-replay.md)).
 - **On the Bench,** as long as a result waits, one line says what it holds back: "3 bands will narrow when firing 7 is kept", with the control "Keep it" beside it.
+- **The next count can't start before the result is kept,** with a loss or without one ([Procedures, 3.2](../procedures/03-commit-gates.md#32-the-starting-commit)). So on one stand two results never wait at once.
 - **A delegated flight** follows the same rules. Its loss is an alert, and the panel opens from there.
 - **With Permanence on,** or for a gate that the save no longer holds, that way back is absent. With none left, the words "can't be undone" go too.
 - **The Record of an open test exists before its result is kept.** Its page can be read, with every trace. What waits for the choice is the chain (4.1), the Inquiry, the bands and Heritage.
@@ -72,7 +73,7 @@ If something won't stop burning, the test has ended 60 s after the last engine s
 
 **What keeping does,** in this order, in one step of the World:
 
-1. The belief takes in the readings (PRE-M3). The bands on the Bench narrow at that moment and not after `read_data`, which is the work of the stand's crew and closes the stand while it lasts.
+1. The belief takes in the readings (PRE-M3). The bands on the Bench narrow at that moment and not after `read_data`, which is work of the stand's crew and keeps it busy.
 2. The row of the test (1.3) is closed and becomes history. Heritage follows from it.
 3. A Procedure is certified, or not (GDD 5.11). The rule is the document on Procedures'. At the Stand nothing is certified yet.
 4. If something failed, an Inquiry opens or is joined (5.1).
@@ -97,11 +98,16 @@ One row for each test or flight. While the test runs, its row stands in the Worl
 | `conditions` | For each condition of its kind (6.6): the value reached |
 | `extremes` | For each line of the Margin Sheet: the worst value read, and the center and the bad edge shown at the last gate passed before it. The same for each comparison in the `needs` of a gate, with the reading at the go, and for each `limit` line of the Procedure, with the worst reading of the run (GDD 5.11) |
 | `used` | For each unit and each counter (life, fillings, starts): the rated amount this test took, which is the planned rate times the measured seconds (PRP-M11) |
-| `charged` | Hours and days |
+| `charged` | Hours and days of its own jobs, also of those that the crew still has to do after it |
 | `flags` | A first, flown by hand ([Procedures, 4.3](../procedures/04-running-a-test.md)), on an override (a row `go-past-limit` whose limit a gate set, and not a line of the Margin Sheet), pinned by the player, from before the campaign (6.7) |
 | `recording` | The name of its full record, if it is kept (technical design 04, section 7) |
 
 A line or limit that no reading showed has its extreme empty. It isn't filled from the plan.
+
+**The next count may start while the crew still works on the last firing** (BEN 5.7), so two tests can overlap in the log. A job belongs to the test that booked it, and so does what it finds: the inspection of firing 7 stands on the page of firing 7, also when firing 8 has begun. Any other event belongs to the test that uses the hardware or runs the Procedure it is about.
+
+- **A loss that only the inspection finds** changes nothing in the row of a kept test. The page says it below its head, with the date: "The inspection found the pumps of engine number 7 broken. Repair of the stand: 320 hours, 2.0 days." So the hours that such a loss adds stand on the page and not in `charged`, and the page also says if a `refit` falls away. In Heritage the unit counts as lost in that firing, and an Inquiry opens (5.1).
+- **A count that such a finding ends** ([Procedures, 4.4](../procedures/04-running-a-test.md#44-stopping-the-test)) has a row like any test: result 4, nothing charged and no start. It has no Call, because that is locked at the go, and a text without a gate waits for the inspection before its count can start.
 
 ## 1.4 The page of a test
 
