@@ -188,7 +188,7 @@ At the Stand the loop has one speaker, TEST CONDUCTOR. The lines are templates w
 | When | Line |
 |---|---|
 | A `note` of a supplied text | Its words: "All personnel stand clear.", "Recorders on.", "Draining both tanks." |
-| The go gate has been open for 1 s | One line for each row: "Oxygen level is go." or "Nitrogen bottles are no go." Then "Waiting for your go." |
+| The go gate has been open for 1 s | One line for each row: "Oxygen level is go." or "Nitrogen bottles are no go." Then "Waiting for your go." It is one call, said in turn |
 | The player's answer | "We are go.", "No go.", or for an override "Going past the limit." |
 | The last 3 s before a `do engine.start`, if only timed waits stand before it | "Three. Two. One." |
 | After a start command, `chamber_pc` reads over half of the pressure asked for (4.5) for the first time | "Ignition." |
@@ -200,6 +200,7 @@ At the Stand the loop has one speaker, TEST CONDUCTOR. The lines are templates w
 
 - **The seconds** are those of the order that stopped the engine, counted from the start command and rounded. If none did, they are those at which the stop was observed.
 - **"Good test." is said of a loss too.** It means that the test gave its data, and nothing else (GDD 9.2). If the power was off at any time since the start, both "All channels recorded." and "Good test." are left out.
+- **A gate with more than six rows** is called in at most six lines: the rows that read no go, at most five of them in the order of the text, and then "All other limits are go." or, if there are more, "3 more are no go."
 - **Each line is said once for a start.** When the text comes to its own order to stop after the player has stopped the engine, nothing is said.
 - **Cautions and warnings are not spoken** at the Stand. They have their own sounds (6.5).
 - **A `note` in a text the player wrote** is captioned as typed, with "from your Procedure" as its speaker. It is never spoken by a voice.

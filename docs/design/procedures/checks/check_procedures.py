@@ -909,10 +909,17 @@ quoted += re.findall(r'"(On record: [^"]+)"', section(D3, "3.5")) + ["Stop the t
 quoted += re.findall(r'"(Stop the run\.[^"]+?)\.?"', section(HERE / "04-running-a-test.md", "4.4"))
 over = [(q, round(8 + px(q))) for q in quoted if 8 + px(q) > PANEL]
 check(len(quoted) > 25 and not over, f"the {len(quoted)} sentences that 3.2, 3.4, 3.5 and 4.4 print for the right column fit its least width" + (f": {over}" if over else ""))
-SMALL = numbers(re.search(r"in small letters (\d+) parts of 28", section(D3, "3.4")).group(1))[0]
-gate_row = lambda name, live, limit: 4 + px(name) + 8 + px(live) + 8 + width(limit, SMALL) + 4 + PIXELS
+SMALL, FLOOR = (float(x) for x in re.search(r"in small letters (\d+) parts of 28 high, and never under (\d+) pixels", section(D3, "3.4")).groups())
+gate_row = lambda name, live, limit, small: 4 + px(name) + 8 + px(live) + 8 + width(limit, small) + 4 + PIXELS  # at 28 pixels a cell
 supplied = (("Oxygen level", "0.904", "within 0.01 of 0.905"), ("Alcohol level", "0.904", "within 0.01 of 0.901"), ("Nitrogen bottles", "200", "over 150 bar"))
-check(max(gate_row(*r) for r in supplied) <= PANEL, "and so do the three rows of the supplied gate")
+narrow = []
+for size in windows:
+    r = layout(*size)
+    small = max(SMALL, FLOOR * PIXELS / r["cell"])
+    if max(gate_row(*row, small) for row in supplied) > r["right"] * PIXELS:
+        narrow.append(size)
+check(not narrow, f"and so do the three rows of the supplied gate, in all {len(windows)} windows" + (f": {narrow[:5]}" if narrow else ""))
+check(min(layout(*s)["cell"] for s in windows) * CAPITAL / PIXELS >= FLOOR - 1e-9, f"no name is ever lower than {FLOOR:.0f} pixels")
 
 if len(sys.argv) > 1 and sys.argv[1] in ("draw", "rects"):
     for article, change in (("supplied", {}), ("fewest", least), ("most", most)):

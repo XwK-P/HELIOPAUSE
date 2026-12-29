@@ -33,9 +33,9 @@ An id is never used twice. PRE-V13 to V17 and V20 already check the log, the wal
 | REC-25 | Conditions reached: the supplied plan, throttle 0.90, 1.07, mixture trim 0.05 and oxygen tank at 2.0 bar, then the first without `oxygen_inlet` | Each of the 6 conditions is the figure of 6.6 taken from the readings, to 0.1%. Without the reading, `oxygen-inlet` is the upper edge of the band shown at the go | 6.6 | Headless mission |
 | REC-26 | What is drawn is what is read: every sentence, name and figure on the drawn pages of a test, an Inquiry, a unit and Heritage, for the first table of 4.11 | Each equals what the headless program reads: 0 differences | 4.10 | Software graphics |
 | REC-27 | In view: the page of the plan of 70 s in a window of 1280 by 720 points, at once and twice the text size | The outcome stays in view while the chain scrolls. Each link's sentence, its observer and the strip of the selected one are whole: 0 cut or covered | 4.10, GDD 8.7 | Software graphics |
-| REC-28 | How much is stored: the supplied firing, and the fifteen ways | At most 100 events for the first and 200 for each of the others, with their observations | 3.7: 44, and about 20 more. Twice that and more is a mistake in what is logged | Headless mission |
+| REC-28 | How much is stored: the supplied firing, and the fifteen ways | At most 100 events for the first and 200 for each of the others, with their observations | 3.7: 46, and about 20 more. About twice that, or more, is a mistake in what is logged | Headless mission |
 | REC-29 | A good firing is one: the supplied plan with 20 engines, each also with mixture trim 0.05 | 0 rows of `engine-limit`, `tank-pressure` and `ran-out`, though every start and every stop passes the chugging limit and shakes the nozzle. No outcome, unless a chamber rang | 3.4, 4.2. PRP-M3 | Headless mission |
-| REC-30 | A stop by a rule: the igniter 0.06 s late, with a chamber that holds the spike, and the supplied plan with one of the two sensors of `chamber_pc` replaced by one that sticks high after 5 s, with the rule set to act on one sensor alone | In both the outcome is the stop, then the rule, then the reading that passed. After it the first goes on to the spike and the igniter. The second goes on to the failed sensor if its neighbor showed it by then, and otherwise has a gap | 3.5, 4.3, 4.5 | Headless mission |
+| REC-30 | A stop by a rule: the igniter 0.06 s late, with a chamber that holds the spike, and the supplied plan with one of the two sensors of `chamber_pc` replaced by one that sticks high after 5 s, with the rule set to act on one sensor alone | In both the outcome is the engine's stop, then the order of the ending, then the rule, then the reading that passed. After it the first goes on to the spike and the igniter. The second goes on to the failed sensor if its neighbor showed it by then, and otherwise has a gap | 3.5, 4.3, 4.5 | Headless mission |
 
 **Who has to make them pass:**
 
@@ -69,12 +69,8 @@ What a machine can't measure is on the feel list: whether a player who has read 
 **Procedures and the Console**
 
 - **The rule that certifies** is that document's, with GDD 5.11 and PRE-M6: when a test is clean, what it certifies, what clears that, waivers and firsts. It reads the row of the test (1.3), the events of its gates and the belief. The conditions, the points, the shape of an Envelope and the pages that show what came of it stay here (6.6).
-- **A line for the Call in a gate.** The language has none yet. We need the quantity, or two with the rule which is shown first. Without the line the gate has `next-gate-after` (2.1).
-- **The Commit that starts a count is a gate** like the one at its end: event 33, a copy to go back to, a no-go (1.2).
-- **The Procedure's own ending,** as a name that can be run from any moment. The Last Good Moment tries it (4.7).
-- **Gates, overrides, aborts, alerts and orders by a rule** as events 33, 32 and 34 with the words of 3.4, one row for each limit that was past, and one row 42 `past-rule` for the reading that a rule acted on.
+- **Settled there since:** the line `calls` for the Call at a gate (its 3.7), the Commit that starts the count (3.2), the ending `on abort` with its command `AbortRun` (4.4), what goes on record at gates, orders and stops (3.8, 4.10), the number of a line (1.7), and what a reading is measured against (4.5, 4.6). This document follows them.
 - **What stops the clock when an inspection ends,** if the player wants that: the Watch Bill.
-- **Version of a Procedure:** each line needs an id that lives as long as the version, because `detail` names it (3.2).
 - **When two Sites count as one** for a certified Procedure (6.6, condition 21).
 
 **Articles and the Bench**
@@ -122,6 +118,7 @@ It has agreed to these too, and they are on their way into document 15.
 
 ## 7.5 Open points
 
+- **The thin tank at 16.5 bar** may not burst with the supplied loads, because the stand's gas fills so large a space too slowly ([Procedures, 6.5](../procedures/06-checks-and-open-points.md)). If the Bench changes that row of BEN 5.6, the last trace of 4.11 and REC-05 follow it.
 - **A silent flight** (1.2, 5.1) can't happen at the Stand. Its check comes with the second half.
 - **Free Flight** has a Record of its own (CAM 2.13). Whether its firings can be looked at from the campaign is for the second half.
 - **A flight's columns of 4.4 and rows of 4.5** are written stage by stage. The first are due with the Seat.
