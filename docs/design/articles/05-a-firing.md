@@ -376,9 +376,18 @@ Jobs run one after another, in the order of this table, and all belong to the st
 
 `load` is the crew's work before the filling. The filling itself begins when `count` is done. It is the first part of the run (5.4). At the end of `make_safe` the crew has set every control of tanks, engine and stand back to where it starts, so no test begins with what a hand left behind.
 
-So the supplied article is ready to fire 2.6 days after the plan is made, and the stand is free again 2.5 days after the fire. With another engine it is 847 hours and 6.1 days.
+So on a free stand the supplied article is ready to fire 2.6 days after the plan is made, and the stand is free again 2.5 days after the fire. With another engine it is 847 hours and 6.1 days.
 
 One firing in five to six days is a brisk pace for the time. The Army's Redstone team ran [362 static tests in about eight years](https://en.wikipedia.org/wiki/Redstone_Test_Stand) on its first stand, about one every eight days.
+
+**The next count can start while the crew still works on the last firing.** Its jobs queue behind those that are booked. That makes nothing faster or cheaper: the fire comes on the day on which it would have come if the player had waited for the free stand, and every job has the same hours. It only spares them the waiting. The Bench and the bill go by the new firing alone, and the dates count from the end of the queue ([Procedures, 3.2](../procedures/03-commit-gates.md#32-the-starting-commit)).
+
+- **The order** is `make_safe`, `read_data`, `inspect`, then `repair` or `rebuild`, `refit`, `fit_sensor`, `mount`, `check_out`, `load` and `count`. `refit` belongs to the engine that fired and to its bill, also when the next firing takes another one.
+- **The last result has to be kept first,** because the bands narrow and the wear counts from then on. And every unit has to be finished. After an explosion the player still waits for new tanks.
+- **One count can wait,** not two.
+- **Its units stay as they are until the test has ended.** `fit_sensor` is refused for them, because it would change the block, the hours and the prediction. Ordered before the start, it stands in the queue before `mount`.
+- **What the inspection finds may come after the start.** It stops a clock that runs fast, and stands on the panel of the go until the go is given ([Procedures, 3.4](../procedures/03-commit-gates.md#34-the-panel-of-a-gate)). Whoever then wants another plan stops the test. That costs nothing, because none of its jobs has begun.
+- **If it finds a unit of the waiting count lost,** though no sensor had shown it, the count ends by itself, also at no cost ([Procedures, 4.4](../procedures/04-running-a-test.md#44-stopping-the-test)). If it finds another unit lost, `repair` goes in before the count, and its dates move by two days. They would have moved by the same if the player had waited.
 
 **In the assembly building** two jobs run beside these (5.3). `build` takes the hours of a unit (1.9). `fit_sensor` takes 8 hours for each sensor fitted to a finished unit or taken off it, and at least half a day. If that unit is on the stand, the stand waits for it.
 

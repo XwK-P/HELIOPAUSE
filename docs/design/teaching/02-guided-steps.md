@@ -65,14 +65,14 @@ The list is short on purpose and frozen with the Stand's interfaces. The steps r
 | `gate-shut` | `run-waits` holds, and the go gate hasn't opened yet | the gate (PAC 3.4) |
 | `gate-late` | `run-waits` holds, the gate doesn't read go, open or shut, and 60 s of campaign time have passed since the moment for which its opening was predicted when the run began | the run, the prediction |
 | `in-hand` | at least one control is in the player's hand | the run (PAC 4.3) |
-| `gate-go` | the go gate is open, reads go, and hasn't been answered | the gate (PAC 3.4) |
+| `gate-go` | `run-waits` holds, and the go gate is open and reads go | the gate (PAC 3.4) |
 | `guard-up` | the guard of the go is up | the screen |
 | `firing` | from the go until `engine-stopped`. If the engine never lights, until `test-stopped` or `did-not-light`, and at the latest until `test-ended` | the log of events |
 | `burning` | from 8 s after `engine-lit` until the engine is ordered to stop or `engine-stopped` | the log of events |
 | `no-test` | no test runs, and none is being got ready | the state of the test (PAC 4.1) |
 | `crew-at-work` | a job of the stand is booked and not done, before a firing or after it (BEN 5.7) | the jobs |
-| `stand-free` | the starting Commit could be made: no reason of PAC 3.2 stands against it | the gate of the start |
-| `clock-held` | the clock stands and the player didn't pause it: Run Ahead came to its end, or an open gate stopped a clock that ran at more than 10x (PAC 4.7). It doesn't hold while the clock waits for the choice after a loss, once the test has ended (REC 1.2) | the driver |
+| `can-start` | the starting Commit could be made: no reason of PAC 3.2 stands against it. A crew that still works on the last firing is none | the gate of the start |
+| `clock-held` | the clock stands and the player didn't pause it: Run Ahead came to its end, or an open gate or a finding of the inspection stopped a clock that ran at more than 10x (PAC 4.7). It doesn't hold while the clock waits for the choice after a loss, once the test has ended (REC 1.2) | the driver |
 | `result-unseen` | a test of the player's in which the engine lit has ended, and they haven't been at the Console since | the state of the test, the screen |
 | `result-in-view` | the panel of a result is on the screen (REC 1.2) | the screen |
 | `gap-in-view` | that panel shows a Call with what happened and the gap (REC 2.4). After a no go it doesn't | the screen |
@@ -225,18 +225,18 @@ at = "frame.alert"
 words = "The test has ended. Go there: your Call and what the engine did stand side by side."
 
 [[step]]
-id = "run-ahead"
-when = ["at-console", "crew-at-work", "not result-in-view", "not loss-waits"]
-until = ["ran-ahead"]
-at = "frame.run-ahead"
-words = "The crew works until {ready}. Run Ahead goes there, or to what needs you."
-
-[[step]]
 id = "start-again"
-when = ["at-console", "stand-free", "start-in-view", "not lit-once"]
+when = ["at-console", "can-start", "start-in-view", "not lit-once"]
 until = ["engine-lit"]
 at = "start.guard"
 words = "This engine hasn't been lit yet. Start the count, and the crew makes the stand ready."
+
+[[step]]
+id = "run-ahead"
+when = ["at-console", "crew-at-work", "not no-test"]
+until = ["ran-ahead"]
+at = "frame.run-ahead"
+words = "The gate opens on {opens}. Run Ahead goes there, or to what needs you."
 
 [[step]]
 id = "why"
@@ -277,8 +277,8 @@ asked = "Any plan can be fired, also past a limit. A broken engine costs days, n
 | `look` | The name of the place in the frame, or the action "Step out" | From the whole Console one act leads out, from one bank or instrument one act more for each depth (2.10). The step stays until the player is outside. The stand in the dark, with its lamps and the cloud of the water. The flame lights it, and the roar comes three seconds later. On the Console the test goes on | No |
 | `closer` | The flame in the view | The view moves in to the engine: the bright spots stand still in the jet, and the sound comes with the light. The last of the firing is the flare when the engine shuts down | No |
 | `result` | "Go there", on the alert | The panel of the result: "Called 16.0 bar. Ran at 15.8 bar. Gap −0.2 bar." Over it the whole trace, along its Line and inside its band | No |
-| `run-ahead` | Run Ahead, on the clock | The date runs. After a firing it stops when the stand is free, and after a starting Commit at the open gate | No |
 | `start-again` | The guard of the starting Commit | The crew's jobs with their dates | No. It asks for a first firing, and only a player who has had none sees it |
+| `run-ahead` | Run Ahead, on the clock | The date runs, over the days in which the crew finishes the last firing and gets this one ready. It stops at the open gate, or when the inspection has found something (PAC 4.7) | No |
 | `why` | "Open the page" on the panel of the result, or the name of the place, which leads to the Record, once that panel is gone | What went wrong stands there with "Why?" beside it. Each use of it opens one cause more | No. It says where the answer stands and not what it is |
 | `close` | "Keep it" and then "Close", on the panel of a test in which no engine lit. The bracket stands around the panel | The panel of the starting Commit takes its place | No |
 | `invitation` | The name of the place in the frame, which leads to the Bench. On the Bench itself there is no bracket | The Bench, with the engine that just fired, its plan, and the limit it comes closest to | It asks a question and names no act (3.1) |
@@ -286,7 +286,7 @@ asked = "Any plan can be fired, also past a limit. A broken engine costs days, n
 - **Reading steps ask for a look.** Selecting an instrument or the Call changes nothing, so a player can't do them wrong.
 - **The look outside is worth a step,** because the Console fills the window and the fire is the thing this game is about. The campaign opens at the observation point for the same reason: whoever stepped in there knows the way back, and the engine is seen in the dark before the first dial is.
 - **`fill` can be skipped with Run Ahead,** like any wait. The clock then stops at the open gate, as it does when it was set to more than 10x (PAC 4.7), and `clock` says how it goes on. It stands before all others and comes back each time, because without it a newcomer could throw the switch and see nothing happen. Whoever pauses the game by hand knows it and isn't told.
-- **`run-ahead` comes when the player has been elsewhere after the first result,** or has closed its panel. The crew needs two and a half days after a firing before the count can start again (BEN 5.7), and whoever wants a second firing would otherwise stand before "Busy until 9 January: inspection." After the first Run Ahead it doesn't come again. A clock that was only set faster leaves it standing.
+- **`run-ahead` comes after a starting Commit,** while the crew works. Days lie between that and the open gate: with the supplied engine 2.6, and up to 5.1 when the last firing was just before (BEN 5.7). It never tells anyone to wait before the start, because the start doesn't wait for the crew. After the first Run Ahead it doesn't come again. A clock that was only set faster leaves it standing.
 - **`why` belongs to the last test** and goes when the next one begins. While the panel of the result is there it comes first. Later, at the Console, the ways to the next firing stand before it.
 - **`stop` is for a tank that is lost while the run waits.** The run would go on filling it for hours.
 - **`closer` is the first to go** if the first firing turns out to be crowded. The direction asked for it, so that the engine is seen from close by early on.
@@ -298,7 +298,7 @@ asked = "Any plan can be fired, also past a limit. A broken engine costs days, n
 | `{control}` | The name of the control in the hand in quotation marks, and its part: "Tank pressure" of the alcohol tank, "Fill oxygen" of the stand (BEN 3.8, 4.7, 5.3). With several, the one that was taken last |
 | `{engine}` | The number of the engine on the stand |
 | `{step-in}`, `{step-out}`, `{pause}` | The key or button that is bound to the action now |
-| `{ready}` | The time at which the crew's last job ends |
+| `{opens}` | The date and time for which the opening of the next gate is predicted |
 | `{firing}` | The number of the player's last test |
 | `{fired}` | How many engines the Record has a firing of in which they lit, those from before the campaign included, as a word up to ten |
 | `{spare}` | How many finished engines have never been fired, in the same form. With one it reads "One more is ready", with none the sentence is left out |

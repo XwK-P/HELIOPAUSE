@@ -14,7 +14,7 @@ The first firing is safe because the supplied engine and plan are. The failure i
 
 ## 1.2 Minute by minute
 
-One player who does what the steps say and nothing else until the invitation comes. From there on they act unasked: they set 70 s and fire again. Each act takes them 20 s with the reading of its sentence, the Bench three minutes, and a "Why?" ten seconds. Run Ahead passes two and a half days in five. These four are our guesses. All other times come from the Procedure of the firing and from BEN 5.6.
+One player who does what the steps say and nothing else until the invitation comes. From there on they act unasked: they set 70 s and fire again. Each act takes them 20 s with the reading of its sentence, the Bench three minutes, and a "Why?" ten seconds. Run Ahead passes five days in ten. These four are our guesses. All other times come from the Procedure of the firing and from BEN 5.6.
 
 <!-- times: written by checks/check_steps.py -->
 
@@ -35,25 +35,23 @@ One player who does what the steps say and nothing else until the invitation com
 | 4:49 | Keeps it | `invitation` |
 | 5:09 | Is at the Bench | `invitation` |
 | 8:09 | Has set the plan to 70 s | `invitation` |
-| 8:29 | Is at the Console again, by "To the stand" | `run-ahead` |
-| 8:54 | Has used Run Ahead. The crew is done, and the clock stands | `clock` |
-| 9:14 | Starts the clock | `invitation` |
-| 9:54 | Has started the count, with guard and switch |  |
-| 10:19 | Has used Run Ahead. The gate is open, and the clock stands | `clock` |
-| 10:39 | Starts the clock |  |
-| 11:19 | Has lifted the guard and thrown the switch |  |
-| 11:29 | The engine lights |  |
-| 12:28 | **The engine is lost.** This is the alert |  |
-| 12:53 | The test has ended. The panel says what is lost |  |
-| 13:13 | Keeps the loss | `why` |
-| 13:33 | Opens the page |  |
-| 14:03 | **The trace is whole** |  |
+| 8:29 | Is at the Console again, by "To the stand" | `invitation` |
+| 9:09 | Has started the count, with guard and switch, while the crew still works on the first firing | `run-ahead` |
+| 9:39 | Has used Run Ahead. Five days are over, the gate is open, and the clock stands | `clock` |
+| 9:59 | Starts the clock |  |
+| 10:39 | Has lifted the guard and thrown the switch |  |
+| 10:49 | The engine lights |  |
+| 11:48 | **The engine is lost.** This is the alert |  |
+| 12:13 | The test has ended. The panel says what is lost |  |
+| 12:33 | Keeps the loss | `why` |
+| 12:53 | Opens the page |  |
+| 13:23 | **The trace is whole** |  |
 
-The engine lights at 3:25, and the target is 5:00. The trace is whole at 14:03, and the target is 15:00. With the throttle at 0.70 in place of the 70 s it is whole at 13:13. The first target holds as long as an act takes 48 s or less, the second up to 23 s, or with 3:56 at the Bench.
+The engine lights at 3:25, and the target is 5:00. The trace is whole at 13:23, and the target is 15:00. With the throttle at 0.70 in place of the 70 s it is whole at 12:33. The first target holds as long as an act takes 48 s or less, the second up to 26 s, or with 4:36 at the Bench.
 
 <!-- end -->
 
-**The second target is tight.** Between the Bench and the second go, four acts serve the clock and the crew's days and not the player's question. A change that takes two of them away is agreed (4.6).
+**The second target is the tighter one.** Between the Bench and the second go, two acts serve the clock and not the player's question: Run Ahead, and starting the clock again. There would be four if the count had to wait until the crew is done with the first firing. It doesn't (BEN 5.7). What else could go is in 4.6.
 
 **What they see and hear on the way:**
 
@@ -66,7 +64,7 @@ The engine lights at 3:25, and the target is 5:00. The trace is whole at 14:03, 
 - **4:29, the result.** "Called 16.0 bar. Ran at 15.8 bar. Gap −0.2 bar." The trace lies on its Line. Many players will have left the Call at the plan. It was still theirs.
 - **From here on nobody is led.** The invitation stands at the bottom of the frame (2.8), and the panel says what keeping does.
 - **5:09, the Bench.** It has opened with the end of the first test (GDD 3.3). The engine, its plan in eight values, and the Margin Sheet with the limit it is closest to: "The closest limit is chugging. Under 83% of its rated pressure this engine shakes." With the first value that is moved, Lines and sheet move along.
-- **8:29, the way back.** "To the stand" takes the new plan along (BEN 2.1), and the panel of the old result is gone (4.3). The crew has the stand for two and a half days after a firing, and for 2.6 days before the next. The steps show Run Ahead once. That the clock has to be started after it they say each time.
+- **8:29, the way back.** "To the stand" takes the new plan along (BEN 2.1), and the panel of the old result is gone (4.3). The count can start although the crew is still busy with the first firing, and its panel says so: "First the crew finishes firing 7". Then five days lie before the next go. The steps show Run Ahead once. That the clock has to be started after it they say each time.
 - **12:28, the failure.** The oxygen level has gone to nothing, and its warning lights. The flame goes out, just where the Line said the pressure would fall. What it didn't say is what comes with it: the pumps race and burst. "Engine number 7, pumps. 59.1 s after the start." Until the player has kept this, that is all the game says about it (REC 4.1).
 - **13:33, the trace.** What went wrong stands at the top. Each "Why?" adds one line below, until it says: "The plan said: run for 70 s. The default is 30 s."
 
@@ -77,9 +75,9 @@ The rule of 2.2 covers each of these. None needs a program of its own.
 | The player | What the steps do | What the game does |
 |---|---|---|
 | Does nothing on the first picture | `step-in` stays until the gate's time runs out. Then the line is empty until the player is at the Console, and goes on as in the next row | The tanks fill, and the gate opens and waits two hours. Then the run drains the tanks. That is a no go on record |
-| Answers no go | `close`, then `run-ahead`, and when the stand is free `start-again` | The run drains the tanks, the panel of the result comes, and the crew works |
+| Answers no go | `close`, then `start-again`, and after the start `run-ahead` | The run drains the tanks, the panel of the result comes, and the crew works |
 | Stops the test in the count | The same | The same, and the panel says what happened |
-| Has an engine that doesn't light | `close`, and once the result is kept `why`, for what kept it from lighting. Then `run-ahead` and `start-again` | The same |
+| Has an engine that doesn't light | `close`, and once the result is kept `why`, for what kept it from lighting. Then `start-again` and `run-ahead` | The same |
 | Goes straight for the guard | `line` stands there until the go. With the go it ends, and so do `call`, `arm` and `commit`, unseen | The gate opens at 2:35 and not before. With Run Ahead it is there in seconds, and `clock` says that the clock has to be started |
 | Sets the clock faster and leaves Run Ahead alone | The step stays. If the gate's opening stops the clock, `clock` | At more than 10x the clock stops when the gate opens. Below that it goes back to 1x (PAC 3.6) |
 | Pauses to read | The step stays | Nothing goes on, and everything can be looked at |
@@ -93,13 +91,14 @@ The rule of 2.2 covers each of these. None needs a program of its own.
 | Takes 70% throttle and gets a shaking engine | `why`, for the cause of the shaking, until the page is opened or the next count starts. The invitation stays, because nothing broke | The panel offers "Why?" (REC 1.2) |
 | Changes something harmless, such as 40 s | The invitation stays | A good firing. The sheet shows what is left |
 | Doesn't want to break anything | The invitation stays until an engine is lost and the loss kept, or the steps are hidden | Nothing presses. All of the Stand is open without it |
+| Has started the next count when the inspection of the last firing finds something | `clock`, because the finding stops a clock that runs fast | An alert, and the finding stands on the panel of the go until it's answered (PAC 3.4). Until the crew begins with the new count, stopping it costs nothing |
 | Takes the loss back ("Go back") | The invitation is there again when no test runs | The Record loses this firing (REC 1.2) |
 | Goes back to the Console by the name of the place and not by "To the stand" | None. That a changed plan was left on the Bench is no matter for a step (3.1) | The panel of the starting Commit says "All eight values at their default" |
 | Leaves the game and comes back | The rows that have ended stay ended. The next open one shows | The campaign is where it was saved |
 
 **An expert** has a burning engine after five acts and ten seconds: in, Run Ahead, start the clock, guard, switch. Then everything is open to them. One act hides the steps for good. They never wait for a sentence, and there is nothing they have to close.
 
-**Our script has tried** the rule on twenty such sequences, which stand in [checks/sequences.toml](checks/sequences.toml). They cover each row above but five: the look for the Bench, the harmless change, the player who breaks nothing, the way back by the name of the place, and the return to a saved game.
+**Our script has tried** the rule on twenty-two such sequences, which stand in [checks/sequences.toml](checks/sequences.toml). They cover each row above but five: the look for the Bench, the harmless change, the player who breaks nothing, the way back by the name of the place, and the return to a saved game.
 
 ## 1.4 The fifteen ways to break it
 
