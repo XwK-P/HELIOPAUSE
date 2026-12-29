@@ -220,6 +220,17 @@ pub fn repository() -> Folder {
     folder
 }
 
+/// What the guard is built from, which it reads besides its list of changed files.
+pub fn write_guard(folder: &Folder) -> Planted {
+    folder.write("xtask/src/guard.rs", "//! The guard.\n")?;
+    folder.write("xtask/Cargo.toml", &format!("{}\n[dependencies]\nconformance-register.workspace = true\n", package("xtask")))?;
+    let register = "[workspace.dependencies]\nconformance-register = { path = \"conformance/register\" }\n";
+    folder.write("Cargo.toml", &format!("[workspace]\nmembers = [\"crates/*\", \"conformance/*\", \"xtask\"]\n\n{register}"))?;
+    let ours = |name: &str| format!("\n[[package]]\nname = \"{name}\"\nversion = \"0.1.0\"\n");
+    let uses = "dependencies = [\n \"conformance-register\",\n]\n";
+    folder.write("Cargo.lock", &format!("version = 4\n{}{}{uses}", ours("conformance-register"), ours("xtask")))
+}
+
 /// Brings the generated part of the register in line with the documents.
 pub fn write_register(folder: &Folder) -> Planted {
     xtask(folder, &["register".into(), "--write".into()])?.worked()

@@ -11,6 +11,8 @@ pub struct Crate {
     /// The folder it stands in, from the root of the repository.
     folder: String,
     needs: Vec<Need>,
+    /// Whether its manifest says that its tests take too long for `verify`.
+    pub slow: bool,
 }
 
 struct Need {
@@ -64,6 +66,7 @@ pub fn read() -> Result<Vec<Crate>, String> {
         name: text(&p["name"]),
         folder: from_root(&text(&p["manifest_path"])).trim_end_matches("/Cargo.toml").to_owned(),
         needs: p["dependencies"].as_array().into_iter().flatten().map(need).collect(),
+        slow: p["metadata"]["conformance"]["slow"] == true,
     };
     Ok(packages.iter().map(one).collect())
 }
@@ -144,7 +147,7 @@ mod tests {
 
     fn found(name: &str, needs: &[(&str, bool)]) -> usize {
         let needs = needs.iter().map(|(name, ours)| Need { name: (*name).into(), ours: *ours, folder: ours.then(|| home(name)) });
-        problems(&[Crate { name: name.into(), folder: home(name), needs: needs.collect() }]).len()
+        problems(&[Crate { name: name.into(), folder: home(name), needs: needs.collect(), slow: false }]).len()
     }
 
     /// The four dependencies ARC-02 names, and their neighbors.
@@ -170,7 +173,7 @@ mod tests {
         assert_eq!(found("sim-orbit", &[("bevy", false)]), 1);
         assert_eq!(found("helio-unheard-of", &[]), 1);
         let taken = Need { name: "conformance-register".into(), ours: true, folder: Some("crates/helio-units".into()) };
-        assert_eq!(problems(&[Crate { name: "xtask".into(), folder: "crates/helper".into(), needs: vec![taken] }]).len(), 2);
+        assert_eq!(problems(&[Crate { name: "xtask".into(), folder: "crates/helper".into(), needs: vec![taken], slow: false }]).len(), 2);
     }
 
     #[test]
