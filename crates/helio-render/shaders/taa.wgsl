@@ -128,10 +128,7 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     if !known { return vec4f(release(from_ycocg(now)), steam.z); }
     // Where the light jumps with the fire's, the last pictures are brought nearer to the new light and count for less,
     // or a dark ring of the old one would stay around everything that stands before the sky.
-    var last_seen = vec3f(0.0);
-    // Such a cloud has nothing that needs the sharper look back.
-    if coarse { last_seen = textureSampleLevel(history, linear_clamp, before, 0.0).rgb; } else { last_seen = history_at(before); }
-    last_seen *= frame.exposure / frame.prev_exposure;
+    let last_seen = history_at(before) * (frame.exposure / frame.prev_exposure);
     let most = clamp(frame.kindled, 0.5, 2.0);
     let grown = clamp(luminance(release(from_ycocg(mean))) / max(luminance(last_seen), 1e-9), min(most, 1.0), max(most, 1.0));
     let old = to_ycocg(squeeze(last_seen * grown));

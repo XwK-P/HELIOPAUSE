@@ -64,7 +64,7 @@ fn among_others(pixel: vec2i, end: f32) -> Parts {
     return Parts(held(own.front, sum.front / count, squares.front / count), held(own.back, sum.back / count, squares.back / count));
 }
 
-const APART: f32 = 0.5;     // from the others' mean, in standard deviations. Tuned by judgment.
+const APART: f32 = 0.8;     // from the others' mean, in standard deviations. Tuned by judgment.
 fn held(own: vec4f, mean: vec4f, square: vec4f) -> vec4f {
     let spread = APART * sqrt(max(square - mean * mean, vec4f(0.0)));
     return clamp(own, mean - spread, mean + spread);
