@@ -662,7 +662,7 @@ REC-15 = { in = "docs/design/record/07-checks-and-open-points.md", words = "75ec
 REC-16 = { in = "docs/design/record/07-checks-and-open-points.md", words = "7069bcb1" }
 REC-17 = { in = "docs/design/record/07-checks-and-open-points.md", words = "455a3078" }
 REC-18 = { in = "docs/design/record/07-checks-and-open-points.md", words = "01e7bba5" }
-REC-19 = { in = "docs/design/record/07-checks-and-open-points.md", words = "2b7cf972" }
+REC-19 = { in = "docs/design/record/07-checks-and-open-points.md", words = "9a4dc4ea" }
 REC-20 = { in = "docs/design/record/07-checks-and-open-points.md", words = "615f275b" }
 REC-21 = { in = "docs/design/record/07-checks-and-open-points.md", words = "f6d4ae21" }
 REC-22 = { in = "docs/design/record/07-checks-and-open-points.md", words = "cd448328" }
@@ -673,7 +673,7 @@ REC-26 = { in = "docs/design/record/07-checks-and-open-points.md", words = "9648
 REC-27 = { in = "docs/design/record/07-checks-and-open-points.md", words = "63182571" }
 REC-28 = { in = "docs/design/record/07-checks-and-open-points.md", words = "a7ea470c" }
 REC-29 = { in = "docs/design/record/07-checks-and-open-points.md", words = "98129ffd" }
-REC-30 = { in = "docs/design/record/07-checks-and-open-points.md", words = "20bb52bc" }
+REC-30 = { in = "docs/design/record/07-checks-and-open-points.md", words = "3d914ebc" }
 REN-01 = { in = "docs/tech/03-rendering-and-planets.md", words = "ffafaa16" }
 REN-02 = { in = "docs/tech/03-rendering-and-planets.md", words = "90a52844" }
 REN-03 = { in = "docs/tech/03-rendering-and-planets.md", words = "2fee6436" }

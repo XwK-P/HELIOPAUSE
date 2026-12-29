@@ -20,7 +20,7 @@ At the moment the result of a test is kept (1.2), if one of its outcomes (4.2) i
 - **One for each test,** whatever broke in it. An engine that takes two tanks with it is one Inquiry. If two things failed that have nothing to do with each other, both stand in it with a trace each.
 - **The same failure joins the open Inquiry.** The Inquiry then lists both tests. Their traces stand side by side, and what one shows and the other doesn't is the most useful thing on the page.
 - **During a long flight** an Inquiry can be opened before the flight has ended, by keeping the loss (1.2, 4.1).
-- **A flight that fell silent** opens none when it is kept as "contact lost" (1.2). If a later report, an inspection or a recovery then shows a failure that the table above names, an Inquiry opens at that moment. It names the flight, whose own row stays as it was written.
+- **A failure that shows only after the result was kept** opens one at that moment, if the table above names it: an inspection finds the pumps broken after a firing that looked good, or a report or a recovery tells of a flight that was kept as "contact lost" (1.2). It names the old test, also when the next one has begun, and the row of that test stays as it was written. If that test has an open Inquiry already, the failure is added to it.
 - **Failures outside a test,** such as a machine at a Site that wears out, open one by the same rule at the moment they are observed. The document on Sites may raise the bar for small machines.
 - **In Free Flight** Inquiries open and ground nothing (CAM 2.12).
 
@@ -73,6 +73,8 @@ By a Commit, in one of three ways (GDD 7.6). At the Stand the first two happen b
 | **3. Signed** | One on the page of the Inquiry | Always: "The cause is understood and accepted." If the trace has a gap: "The cause isn't known. We go on without it." |
 
 - **The first two aren't a second Commit.** Beside the Commit that builds or fires stands one more line: "Closes Inquiry 1: run for 45 s, was 70 s". It is set, and the player can unset it. If a gap is open and nothing was taken, the line says so: "Closes Inquiry 1 with its cause unknown: run for 45 s, was 70 s".
+- **While an inspection that may close the gap is still to come,** the line stands there unset, and says why: "Closes Inquiry 1 with its cause unknown: run for 45 s, was 70 s. The inspection may show more, on 8 January." The next count can start before that day (BEN 5.7), and a question shouldn't close by itself two days before its answer comes. If the player leaves it unset, the Inquiry stays open, and the next Commit that answers it closes it.
+- **What an inspection adds after the close** stands on the page of the test and, with its date, below the finding. The finding itself stays as the player saw it (5.6).
 - **After a person was hurt or died** the line stands there unset. Closing that Inquiry is always an act of its own.
 - **An order by hand** that was named is answered by the next ordinary firing. So a player who shut a valve to see what happens closes the Inquiry by firing the supplied Procedure again.
 - **With two failures in it,** a change closes the Inquiry when it answers both. If it answers one, the page says which, and the other stays open.
