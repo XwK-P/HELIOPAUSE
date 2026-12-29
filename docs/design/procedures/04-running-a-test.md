@@ -30,7 +30,7 @@ At a `wait duration` it adds the planned stop: "Stops in 14.2 s". While the endi
 | Getting ready. Also after a stop in this state, until the test has ended | Refused: "The crew is at work on the stand until 6 January, 23:20." | Refused, the same words | While a run is there |
 | Running, before the go | **Acts** | Refused: "The engine can't start before the go." | Yes |
 | Running, after the go. Also when that run is over | **Acts** | **Acts** | While a run is there |
-| The ending runs | **Acts,** but for what the ending has set (4.3) | Refused: "The test is being stopped." | It has nothing left to do |
+| The ending runs | **Acts,** but for what the ending has set in the last 10 s (4.3) | Refused: "The test is being stopped." | It has nothing left to do |
 | After a no go, and when a run is over that had begun and never had a go | **Acts** until the test has ended | Refused: "There was no go for this test." | While a run is there |
 
 - **Refusals come from the core** and hold for a script as for the hand. The control stays in its place, drawn as one that can't act, with these words (interface direction, 4.3).
@@ -63,7 +63,7 @@ At a `wait duration` it adds the planned stop: "Stops in 14.2 s". While the endi
 - The order isn't made up later. What passed has passed.
 - **A verb that finds nothing to do has no effect:** Start while the engine isn't off, Stop while it is off or already shutting down. So the order that began the shutdown is the parent of `engine-stopped`, and no later one.
 
-**The ending takes over.** It writes above the hand, so every control it sets is taken back from the hand and its mark goes, also if the control stands there already. A hand on a control that the ending has set is refused until the ending is over: "The ending has this control for 3 s more."
+**The ending takes over.** It writes above the hand, so every control it sets is taken back from the hand and its mark goes, also if the control stands there already. A hand on a control that the ending has set is refused until the ending is over, or 10 s after it was set if that comes first (first figure): "The ending has this control for 3 s more." The supplied ending takes 4 s, so the 10 s matter only for a longer one.
 
 **On record:** each order by hand that moves a control or takes it is an event 32 `by-hand`, so one that takes a control where it stands is one too. From then on the hand is why it stands there. The first one sets the flag "flown by hand" in the row of the test. Answering a gate, moving the Call and stopping the test don't. An order of the run that was dropped has no event and stands in the recording. Giving back is an order by hand too, if it moves the control.
 
