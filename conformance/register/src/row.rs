@@ -44,6 +44,9 @@ pub enum Venue {
     SoftwareGraphics,
     #[serde(rename = "graphics card")]
     GraphicsCard,
+    /// Compares what several machines found.
+    #[serde(rename = "several machines")]
+    SeveralMachines,
 }
 
 /// In order: a move to an earlier one is a step back.

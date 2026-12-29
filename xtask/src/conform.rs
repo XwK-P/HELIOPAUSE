@@ -14,7 +14,7 @@ use crate::{deps, files, limits, report};
 const OUT: &str = "out/conformance";
 /// What each run found, for the merge job, which has several machines measure the same rows.
 const RESULTS: &str = "out/conformance/results.json";
-const LOST: &str = "nothing measures it any more. If its test needs graphics that this machine doesn't have, it says so with conformance_register::not_here";
+const LOST: &str = "nothing measures it any more. If its test needs graphics or the files of other machines, and this machine has none, it says so with conformance_register::not_here";
 const MUTE: &str = "its test ended without a report, or never ran. A folder of tests needs a main.rs that names its files";
 
 /// What this machine found about one row.
@@ -184,19 +184,21 @@ fn verdict(placed: &Placed, values: &[f64], excuse: Option<&str>) -> Verdict {
         return Verdict::Broken(limits::by_script(placed));
     }
     match judge(row, values, runs_here(row, excuse)) {
-        Verdict::Broken(_) if values.is_empty() && row.limit().is_ok() && matches!(row.venue, Venue::SoftwareGraphics | Venue::GraphicsCard) => {
-            Verdict::Broken(LOST.into())
-        }
+        Verdict::Broken(_) if values.is_empty() && row.limit().is_ok() && may_be_elsewhere(row.venue) => Verdict::Broken(LOST.into()),
         other => other,
     }
 }
 
-/// Whether a test on this machine can measure a row. Only one that needs graphics may say no.
+/// Whether a test on this machine can measure a row. Only one that needs more than this machine may say no.
 fn runs_here(row: &Row, excuse: Option<&str>) -> bool {
-    match row.venue {
-        Venue::DesignScript => false,
-        Venue::ComponentTest | Venue::HeadlessMission => true,
-        Venue::SoftwareGraphics | Venue::GraphicsCard => excuse.is_none(),
+    row.venue != Venue::DesignScript && !(may_be_elsewhere(row.venue) && excuse.is_some())
+}
+
+/// Whether it needs graphics, or what other machines found.
+fn may_be_elsewhere(venue: Venue) -> bool {
+    match venue {
+        Venue::DesignScript | Venue::ComponentTest | Venue::HeadlessMission => false,
+        Venue::SoftwareGraphics | Venue::GraphicsCard | Venue::SeveralMachines => true,
     }
 }
 
@@ -362,6 +364,11 @@ mod tests {
         };
         let why = Some("no graphics driver");
         assert_eq!([kind("graphics card", &[], None), kind("graphics card", &[], why), kind("graphics card", &[1.0], None)], ["broken", "not here", "holds"]);
+        let alone = Some("no files of other machines");
+        assert_eq!(
+            [kind("several machines", &[], None), kind("several machines", &[], alone), kind("several machines", &[2.0], None)],
+            ["broken", "not here", "broken"]
+        );
         assert_eq!([kind("component test", &[], why), kind("design script", &[], None), kind("design script", &[1.0], None)], ["broken", "not here", "broken"]);
     }
 
