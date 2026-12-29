@@ -38,11 +38,5 @@ jobs:
           merge() { git commit-tree "$(git merge-tree --write-tree "$1" "$2")" -p "$1" -p "$2" -m "Practice: a merge with a workflow file"; }
           main=$(git rev-parse HEAD)
           head=$(git rev-parse origin/practice-change)
-          git log --oneline "$main..$head" -- .github/workflows
-          try with-one-only-in-the-history "$(merge "$main" "$head")"
-          # The same with a main whose file has changed elsewhere too, so that the merged one is on no branch.
-          echo "# A last line" >> .github/workflows/merge.yml
-          git commit -qam "Practice: another main"
-          moved=$(git rev-parse HEAD)
-          git push origin "$moved:refs/heads/merge-job/$GITHUB_RUN_ID-main" || echo "ANSWER a-new-file: refused"
-          try with-one-that-no-branch-has "$(merge "$moved" "$head")"
+          git diff --name-status "$main" "$head" -- .github/workflows
+          try with-one-deleted "$(merge "$main" "$head")"
