@@ -247,7 +247,7 @@ step "Leave the booster":
 ```
 
 - **The table of the climb** is the path of the reconstruction, against speed and not against time. So an engine that pushes a little less still turns at the right place. With it the flight peaks at 188.8 km, and the reconstruction has 187.5 km.
-- **The cutoff** is at a measured speed and not after a time, which brings the splashdown from 28 km to 6.5 km of spread (reconstruction, section 4).
+- **The cutoff** is at a measured speed and not after a time, which brings the splashdown from 28 km to 7 km of spread (reconstruction, section 4).
 - **The tower goes before the engine stops,** as in GDD 5.15. From there on the air is too thin to press the capsule back onto a booster that breaks up, so it can leave alone.
 - **A tower that is still on at the end** goes to the ending. That happens when the player's hand has kept its verb (9.6), or when it was fired and didn't leave.
 - **Its limits begin 13 s before the liftoff** and not at the gate. A reading that fails while the count waits can't fire the tower.
