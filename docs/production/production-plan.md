@@ -93,7 +93,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 | Puyang has the night engine to look at | The teaching document, the last of the four that the Stand waits for |
 | The merge job is finished | The comparison of results on Mac, Windows and ARM |
 | Another place is free | What the script lists first. The rest of the Bench, Record and Procedures documents and the numbers for the Seat only when nothing for the Stand can start, because nobody needs them before the Stand is judged |
-| The night engine's tests pass, and its clip is recorded on the Mac mini | Ask Puyang to judge it |
+| The night engine's last repair is merged, and Puyang has the page with its clip | Ask Puyang to judge it. At the same time, a fresh thread reviews its code |
 | The merge job is finished, and the night engine is judged | The Stand's interfaces, which wait for a few more packages of the groundwork |
 
 **When things go wrong:**
@@ -139,12 +139,12 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 ### Groundwork: 32 packages, about 10 allowances
 
-The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, the check of pictures, the first halves of the Bench, the Record and the Procedures documents, the escape probe and the console panel with their tests, and the night engine, whose thread stays open for repairs. The ten planted errors are counted and our way of working has passed its trial. Two packages are being worked on: the night engine's tests and the merge job. The second halves of the three documents wait. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
+The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, the check of pictures, the first halves of the Bench, the Record and the Procedures documents, the escape probe and the console panel with their tests, and the night engine, whose thread stays open for repairs. The ten planted errors are counted and our way of working has passed its trial. The night engine's tests are merged too, and it passes all of them. The merge job is being tried out. The night engine gets a last repair and new reference pictures before Puyang looks at it. The second halves of the three documents wait. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
 
 Then, in this order:
 
 1. **Test rules** (`ground/test-rules`): the register of checks, the guard and the verify command. They need no GitHub machines. **The merge job** (`ground/merge-job`) follows. GitHub's free machines work for us: on 26 December the verify command passed on Linux, Windows and Mac in 16 to 34 seconds. Since then the workspace contains Bevy. In the merge job's first trial, the whole check took about 10 minutes from nothing on free Linux and ARM machines, and about one minute with the libraries already built.
-2. **The 120 AU probe** with its tests, and **one console panel**. Together they are experiment X-05, a trial of how we work. Then `ground/planted-errors` planted ten errors in copies of them, each written from the documents alone. Our checks and an ordinary review had to catch nine. On 29 December the checks alone [caught all ten](x05/README.md). An eleventh error, outside the count, got past every check and a reviewer, so a green result is strong evidence and not proof.
+2. **The 120 AU probe** with its tests, and **one console panel**. Together they are experiment X-05, a trial of how we work. Then `ground/planted-errors` planted ten errors in copies of them, each written from the documents alone. Our checks and an ordinary review had to catch nine. On 29 December the checks alone [caught all ten](x05/README.md). An eleventh error, outside the count, got past every check and a reviewer. The tests have learned to see it since, but a green result stays strong evidence and not proof.
 3. **The night engine is tested, then judged**, then measured on the Mac mini and on a rented Windows PC. Someone who didn't build it writes its tests (`ground/night-engine-tests`), and its numbers are met before Puyang looks. Its code was started before the test rules existed, so `ground/engine-review` checks it under them before the Stand builds on it.
 4. **Our way of working is judged** (`ground/way-of-working`). It passed on 29 December. [Section 9](#9-money) has what finished work cost. The sizes and dates in this plan follow from that, and the number of threads stays at five.
 5. **Four design documents** for the Stand: Bench, Record, teaching, Procedures. Each starts with the part the Stand needs. For the Bench, the Record and Procedures that part is merged. What later milestones need are packages of their own: `ground/doc-families` for the Bench, `ground/doc-envelopes` for the Record, and `ground/doc-cockpit` and `ground/doc-certification` for Procedures.
@@ -387,7 +387,7 @@ While the repository was private, we expected test machines to cost about $10,00
 | Picture: the night engine, in four changes | L | 29,000 of code | 1.12 |
 | The tests of the probe and the panel | S | 10,700, most of them data | 0.23 |
 | The ten planted errors | S | None | 0.05 |
-| X-04 and the check of pictures | S | 3,300 | 0.30 |
+| X-04, the check of pictures and the night engine's tests | S and M | 6,900 | 0.37 |
 | The test rules | M | 3,200 | 0.63 |
 | First half of the Record document | M | 1,600 of text | 0.13 |
 | First half of the Procedures document | M | 1,400 of text | 0.20 |
@@ -395,7 +395,7 @@ While the repository was private, we expected test machines to cost about $10,00
 
 - **Line for line, core and picture code cost nearly the same:** about 0.03 allowances for a thousand lines of the probe, and 0.04 for the panel and for the night engine. The night engine was dear because it was large, and because it went through round after round of looking at it and mending it. Each of its four changes took more than a quarter of an allowance. Each of the probe's three took a twentieth.
 - **We had guessed the sizes about three times too large.** S, M and L were 0.5, 1 and 2 allowances. Now they are 0.15, 0.4 and 0.7. Two packages of the same size can still differ by five times or more.
-- **Drawing and interface took about a third** of the use in this table, and four tenths together with the check of pictures. Over half would reopen the choice of the engine ([technical plan](../tech/09-risks-and-first-experiments.md)).
+- **Drawing and interface took about a third** of the use in this table, and more than four tenths together with the tests of pictures and sound. Over half would reopen the choice of the engine ([technical plan](../tech/09-risks-and-first-experiments.md)).
 - **The dates add half to every size.** The table leaves out planning, directing, and most of the answers that one thread gives another. The night engine took 1.6 times an L, and about four tenths of the work left is of its kind: something that a person must look at, or that joins many parts. Later code is also written into a larger program.
 
 If every milestone fails once, this is what more or less AI use would change:
@@ -452,7 +452,7 @@ The game design lists [fifteen risks](../design/game-design-document.md#131-the-
 
 | Guess | Based on | Replaced by |
 |---|---|---|
-| Package sizes, 82 allowances in all, of which 74 are left | What ten finished packages took. Which package is S, M or L is still our judgment | The cost that each thread reports when it ends |
+| Package sizes, 82 allowances in all, of which 74 are left | What eleven finished packages took. Which package is S, M or L is still our judgment | The cost that each thread reports when it ends |
 | Every size times 1 to 3, and 1.5 in the middle | 1 is what the groundwork took, and 3 is about our old guess. Most of what we measured was small, early and new, and no milestone that people play was among it | The Stand's packages |
 | 7.4 allowances a week | The two meters on 29 December. They show whole percents, so it is between 7.0 and 7.8. The first week gave about 9.9 | The meters, read again at the end of each week |
 | What a failure costs: 15% of the stage's work, 7 days for new players, and the judging again | Nothing | The first failure |
