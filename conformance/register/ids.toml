@@ -168,7 +168,7 @@ ART-34 = { in = "docs/direction/10-art.md", words = "de8eb957" }
 ART-35 = { in = "docs/direction/10-art.md", words = "79bfd2e3" }
 ART-36 = { in = "docs/direction/10-art.md", words = "dbd3b617" }
 ART-37 = { in = "docs/direction/10-art.md", words = "34f7045b" }
-ART-38 = { in = "docs/direction/10-art.md", words = "1d7572e5" }
+ART-38 = { in = "docs/direction/10-art.md", words = "fe655982" }
 AUD-01 = { in = "docs/direction/scenes/night-engine-firing.md", words = "cc8de2cb" }
 AUD-02 = { in = "docs/direction/scenes/night-engine-firing.md", words = "4e01ddd5" }
 AUD-03 = { in = "docs/direction/scenes/night-engine-firing.md", words = "e3d80f0d" }
@@ -435,7 +435,7 @@ IFC-20 = { in = "docs/direction/30-interface.md", words = "ce97abb1" }
 IFC-21 = { in = "docs/direction/30-interface.md", words = "11cfb217" }
 IFC-22 = { in = "docs/direction/30-interface.md", words = "ff2f14c6" }
 IFC-23 = { in = "docs/direction/30-interface.md", words = "60dfce38" }
-IFC-24 = { in = "docs/direction/30-interface.md", words = "b5fb0083" }
+IFC-24 = { in = "docs/direction/30-interface.md", words = "393ddd44" }
 IFC-25 = { in = "docs/direction/30-interface.md", words = "ac8db0cd" }
 IFC-26 = { in = "docs/direction/30-interface.md", words = "0a869b17" }
 IND-V1 = { in = "docs/simulation/11-off-world-industry.md", limit = "0; 2", words = "ae51f608" }
