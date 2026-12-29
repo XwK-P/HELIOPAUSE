@@ -34,12 +34,12 @@ The milestones are those of the production plan. A row can hold several comparis
 |---|---|---|---|---|---|---|---|
 | Probe | 7 | 0 | 0 | 0 | 0 | 8 | 15 |
 | Stand | 64 | 0 | 4 | 8 | 14 | 22 | 112 |
-| Seat | 73 | 0 | 16 | 7 | 1 | 7 | 104 |
+| Seat | 79 | 0 | 19 | 14 | 1 | 6 | 119 |
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Orbit | 74 | 0 | 11 | 22 | 2 | 27 | 136 |
 | Release 1 | 79 | 2 | 24 | 41 | 3 | 22 | 171 |
 | Later | 112 | 1 | 52 | 34 | 2 | 41 | 242 |
-| **All** | 411 | 3 | 107 | 112 | 22 | 128 | 783 |
+| **All** | 417 | 3 | 110 | 119 | 22 | 127 | 798 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
@@ -47,13 +47,13 @@ The milestones are those of the production plan. A row can hold several comparis
 |---|---|---|---|---|---|---|---|
 | [01-orbital-mechanics](01-orbital-mechanics.md) | 39 | 0 | 1 | 4 | 3 | 12 | 59 |
 | [02-propulsion](02-propulsion.md) | 36 | 0 | 1 | 9 | 14 | 5 | 65 |
-| [03-structures-and-mass](03-structures-and-mass.md) | 28 | 0 | 11 | 12 | 0 | 8 | 59 |
-| [04-aerodynamics-atmospheres-entry](04-aerodynamics-atmospheres-entry.md) | 28 | 3 | 11 | 6 | 0 | 11 | 59 |
+| [03-structures-and-mass](03-structures-and-mass.md) | 28 | 0 | 12 | 14 | 0 | 8 | 62 |
+| [04-aerodynamics-atmospheres-entry](04-aerodynamics-atmospheres-entry.md) | 31 | 3 | 12 | 8 | 0 | 12 | 66 |
 | [05-attitude-guidance-navigation-communication](05-attitude-guidance-navigation-communication.md) | 32 | 0 | 5 | 8 | 0 | 14 | 59 |
-| [06-thermal-and-power](06-thermal-and-power.md) | 15 | 0 | 12 | 4 | 0 | 7 | 38 |
+| [06-thermal-and-power](06-thermal-and-power.md) | 18 | 0 | 13 | 6 | 0 | 6 | 43 |
 | [07-life-support-and-crew](07-life-support-and-crew.md) | 14 | 0 | 2 | 0 | 1 | 8 | 25 |
 | [08-space-weather-and-radiation](08-space-weather-and-radiation.md) | 23 | 0 | 15 | 8 | 1 | 1 | 48 |
-| [09-surface-contact-and-landing](09-surface-contact-and-landing.md) | 20 | 0 | 6 | 8 | 0 | 10 | 44 |
+| [09-surface-contact-and-landing](09-surface-contact-and-landing.md) | 20 | 0 | 6 | 9 | 0 | 9 | 44 |
 | [10-failures-and-reliability](10-failures-and-reliability.md) | 21 | 0 | 4 | 7 | 0 | 12 | 44 |
 | [11-off-world-industry](11-off-world-industry.md) | 17 | 0 | 7 | 6 | 0 | 4 | 34 |
 | [12-advanced-propulsion-and-deep-space](12-advanced-propulsion-and-deep-space.md) | 17 | 0 | 6 | 2 | 0 | 3 | 28 |
@@ -64,7 +64,7 @@ The milestones are those of the production plan. A row can hold several comparis
 | [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
 | [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 411 | 3 | 107 | 112 | 22 | 128 | 783 |
+| **All** | 417 | 3 | 110 | 119 | 22 | 127 | 798 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.
@@ -109,7 +109,7 @@ Most misses are small or concern a comparison that the game never shows. These a
 |---|---|---|---|
 | The published figures of the Redstone engine contradict each other. The model lies 3% above four flights and 5% below the table (PRP-V3, PRP-V31). | An expert compares the stand's reading with a book | Judge the engine against the flights, which were measured | Stand |
 | No measured light level of an engine firing at night was found | The night scene could be three times too bright or too dim | A photometer reading, or photographs with known exposure. Until then one dial scales all light. | Stand |
-| A rocket drawn as a plain cone and cylinder has up to 23% too little drag up to Mach 1.1 and 11 to 18% too much at Mach 3 to 5 (AER-V43) | Small rockets climb a little too well | Drag of fins, fairings and engine housings from measured shapes | Seat |
+| A rocket drawn as a plain cone and cylinder has 23% too little drag at Mach 0.6, 12% too little at Mach 1.1 and 11 to 18% too much at Mach 3 to 5 (AER-V43) | Small rockets climb a little too well | Drag of fins, fairings and engine housings from measured shapes | Seat |
 | The Redstone climbs as if 5% of its thrust were lost, and only part of the loss is explained (SUB-V3) | A few kilometers of altitude | The flight evaluation reports of more Redstone flights | Seat |
 | Calculated dry mass is off by 22% on typical stages and by up to 48% (STR-V9, STR-V15) | A design's paper mass differs from a real vehicle of the same size | More stages with published mass breakdowns | Orbit and return |
 | Total heat of a return from the Moon is 24% low (AER-V21) | Heat shields can be thinner than the real ones | The heating of the lee side and the shape of Apollo's real flight path | Later |
@@ -122,13 +122,13 @@ Some models read tables that a computer has to make once, or data that has to be
 
 The tables that the Stand needs are made. Combustion tables for seven pairs of propellants and for peroxide, and property curves of nine liquids, are in [oracles/stand](../../oracles/stand/README.md) with the scripts that make them. PRP-V32 to V34 check them, except four columns without a second source, which the folder names.
 
+Most tables of the Seat are made too, and are in [oracles/seat](../../oracles/seat/README.md): winds and monthly temperatures at the launch sites, the ground on clear days, water landings of capsules, the drag of noses through the speed of sound, sonic booms, and noise in a cabin.
+
 | First needed by | Table or data | Made from | Used in |
 |---|---|---|---|
 | Probe | Positions of the Sun, planets and Moon, refitted to one compact format | JPL DE440 | [01](01-orbital-mechanics.md), ORB-M1 |
-| Seat | Drag and lift of library shapes other than capsules through the speed of sound | Published wind-tunnel data, with our own flow solutions for the gaps | [04](04-aerodynamics-atmospheres-entry.md), AER-M7 |
-| | Loads measured in water-impact tests of capsules, as a check | NASA drop tests and the Mercury-Redstone 3 record | [09](09-surface-contact-and-landing.md), SRF-V12, SRF-V19 |
-| | Ground temperature through a clear day in January and in July at one station | A public station record | [06](06-thermal-and-power.md), THP-V28 |
-| | Mean temperature of each month at every launch and landing site on Earth, because the general formula is 10 K or more too cold in winter near mild seas | Public station records | [06](06-thermal-and-power.md), THP-M8 |
+| Seat | Drag of finned bodies through the speed of sound, as a check of the fins | NACA Report 1160, on the RM-10 research body | [04](04-aerodynamics-atmospheres-entry.md), AER-M8, AER-V52 |
+| | Landing load of a real suborbital flight, as a check | The Mercury-Redstone 3 record | [09](09-surface-contact-and-landing.md), SRF-V19 |
 | | Elevation of the Earth at 30 m, and 1 m surveys at launch and landing sites | Published elevation data | [09](09-surface-contact-and-landing.md), SRF-M1 |
 | | Signatures of 60 faults on 30 sensors for each kind of component, the engine first | Our own models, run with and without each fault | [10](10-failures-and-reliability.md), FLR-M13 |
 | Orbit and return | Measured solar and magnetic activity, for replays of real flights | The CelesTrak space weather file | [08](08-space-weather-and-radiation.md), SWX-M1 |
