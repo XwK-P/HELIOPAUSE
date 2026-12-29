@@ -167,7 +167,7 @@ It is always on the Console, at the lower right, with or without an open gate. F
 | A plain `gate` | It waits | **Goes** | Runs its `else` |
 | `gate auto` | **Goes at once** | – | Runs its `else` |
 
-This is technical design 05, section 7, for a test that the player attends. What a delegated test does comes in a later document of this folder.
+This is technical design 05, section 7, for a test that the player attends. What a test does that the program has started is in [11.9](11-handing-it-over.md#119-while-it-flies-without-the-player).
 
 - **Under 10 s** the time left is shown in tenths, and the shrinking bar begins at 60 s (first figure).
 - **When a gate opens that waits for an answer,** the clock goes back to 1x. If it ran at more than 10x it stops, as technical design 05 has it. If the player is in another place, an alert rises (4.7).

@@ -160,7 +160,7 @@ First figures, except those that are lines of the Margin Sheet or of technical d
 
 ## 4.7 Alerts and the clock
 
-An alert says that something needs the player (GDD 5.14). Until the Watch Bill comes with Orbit and return, the list is fixed:
+An alert says that something needs the player (GDD 5.14). Until the Watch Bill comes with Orbit and return ([12.8](12-far-from-the-desk.md#128-the-watch-bill)), the list is fixed:
 
 | Alert | When | What it does to the clock |
 |---|---|---|

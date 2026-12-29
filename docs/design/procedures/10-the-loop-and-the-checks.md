@@ -155,4 +155,3 @@ The families of Articles and the Bench have answered what stood here. Their answ
 - **Where the zone of the splashdown is** and how large. The campaign has the ground track, and this document only its distance.
 - **Sounds and words of the person aboard** when they are hurt or unconscious. The rule is that they say nothing then. How the loop deals with the silence is for the document about the Crew.
 - **Two people in one cabin,** with two seats and one panel, comes with the next vehicle.
-- **What the rest of this folder still owes:** certification, waivers and firsts as a player meets them, Watch Bills and alerts from afar, the Consoles of a Site and of a vehicle without a crew, the planner's frames and solutions, the reference Procedures of release 1, and what the test of the sentences with people shows (X-12).
