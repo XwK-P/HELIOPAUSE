@@ -26,9 +26,13 @@ pub fn even(seed: u64, process: u64, counter: u64) -> f64 {
 }
 
 /// Normal with a standard deviation of 1, cut off at 3.
+///
+/// It uses two of the generator's counters for each of its own. A clock before the year 2000 is a negative number, which
+/// as a counter has its top bit set. Doubling drops that bit, and moments less than 2^63 apart still differ.
 pub fn normal(seed: u64, process: u64, counter: u64) -> f64 {
-    let u = 1.0 - 0.5 * (even(seed, process, 2 * counter) + 1.0);
-    let v = even(seed, process, 2 * counter + 1);
+    let first = counter.wrapping_mul(2);
+    let u = 1.0 - 0.5 * (even(seed, process, first) + 1.0);
+    let v = even(seed, process, first + 1);
     clamp(sqrt(-2.0 * log(u)) * cos(PI * v), -3.0, 3.0)
 }
 
@@ -58,6 +62,21 @@ mod tests {
         }
         assert!((sum / n as f64).abs() < 0.02);
         assert!((squares / n as f64 - 1.0).abs() < 0.03);
+    }
+
+    #[test]
+    fn normal_draws_before_time_zero_are_as_good_as_after_it() {
+        let n = 20_000;
+        let (mut sum, mut squares) = (0.0, 0.0);
+        for i in 1..=n {
+            let x = normal(7, 3, (-i) as u64);
+            assert_ne!(x, normal(7, 3, i as u64));
+            sum += x;
+            squares += x * x;
+        }
+        assert!((sum / n as f64).abs() < 0.02);
+        assert!((squares / n as f64 - 1.0).abs() < 0.03);
+        assert!(normal(7, 3, u64::MAX).is_finite() && normal(7, 3, i64::MIN as u64).is_finite());
     }
 
     #[test]
