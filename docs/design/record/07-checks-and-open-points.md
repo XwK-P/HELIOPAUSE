@@ -1,4 +1,6 @@
-# 7. Checks, needs and open points
+# 7. Checks, needs and open points of the first half
+
+These are the Stand's. Those of documents 8 to 11 are in [document 12](12-checks-second-half.md).
 
 ## 7.1 Checks
 
@@ -37,6 +39,8 @@ An id is never used twice. PRE-V13 to V17 and V20 already check the log, the wal
 | REC-29 | A good firing is one: the supplied plan with 20 engines, each also with mixture trim 0.05 | 0 rows of `engine-limit`, `tank-pressure` and `ran-out`, though every start and every stop passes the chugging limit and shakes the nozzle. No outcome, unless a chamber rang | 3.4, 4.2. PRP-M3 | Headless mission |
 | REC-30 | A stop by a rule: the igniter 0.06 s late, with a chamber that holds the spike, and the supplied plan with one of the two sensors of `chamber_pc` replaced by one that sticks high after 5 s, with the rule set to act on one sensor alone. And a count started before the inspection of a firing that broke the pumps with no reading to show it | In the first two the outcome is the engine's stop, then the order of the ending, then the rule, then the reading that passed. After it the first goes on to the spike and the igniter. The second goes on to the failed sensor if its neighbor showed it by then, and otherwise has a gap. The third has two links, the end of the count and what the inspection found, and a way to the page of the old firing. The row of that firing is as it was, and one Inquiry into it is open | 1.3, 3.5, 4.3, 4.5, 5.1 | Headless mission |
 
+REC-01 counts the names that the Stand has. Those that came with the second half stand in the same tables, and REC-31 checks them.
+
 **Who has to make them pass:**
 
 | Package | Checks |
@@ -71,7 +75,6 @@ What a machine can't measure is on the feel list: whether a player who has read 
 - **The rule that certifies** is that document's, with GDD 5.11 and PRE-M6: when a test is clean, what it certifies, what clears that, waivers and firsts. It reads the row of the test (1.3), the events of its gates and the belief. The conditions, the points, the shape of an Envelope and the pages that show what came of it stay here (6.6).
 - **Settled there since:** the line `calls` for the Call at a gate (its 3.7), the Commit that starts the count (3.2), the ending `on abort` with its command `AbortRun` (4.4), what goes on record at gates, orders and stops (3.8, 4.10), the number of a line (1.7), and what a reading is measured against (4.5, 4.6). This document follows them.
 - **What stops the clock when an inspection ends,** if the player wants that: the Watch Bill.
-- **When two Sites count as one** for a certified Procedure (6.6, condition 21).
 
 **Articles and the Bench**
 
@@ -117,8 +120,6 @@ It has agreed to these too, and they are on their way into document 15.
 
 ## 7.5 Open points
 
-- **A silent flight** (1.2, 5.1) can't happen at the Stand. Its check comes with the second half.
-- **Free Flight** has a Record of its own (CAM 2.13). Whether its firings can be looked at from the campaign is for the second half.
 - **A flight's columns of 4.4 and rows of 4.5** are written stage by stage. The first are due with the Seat.
 - **How long an Inquiry into a flight takes.** Document 10 gives weeks for each kind of evidence. At the Stand the two jobs of the stand's crew take their place. The Sites and Crew documents share the answer.
 - **Names in other languages.** Sentences are filled from values, so a language that bends its nouns needs more than one form of each name. The text pack should allow that from the start.
