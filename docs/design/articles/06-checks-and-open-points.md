@@ -57,24 +57,25 @@ What a machine can't measure is on the feel list: whether dragging a dimension f
 
 | Check | What is measured | Pass | Source of the pass value | Where it runs |
 |---|---|---|---|---|
-| BEN-30 | The slice's vehicle: every part of `base.first-hop` with the values of 7.9, joined and settled | Each mass and load of the tables in 7.9 is the one printed, within 2%, liftoff mass and length within 1%. The skins `auto` of tail, middle, neck and both barrels end at the steps that 7.9 prints, whatever order the parts are listed in | 7.4, 7.9 | Component test |
+| BEN-30 | The slice's vehicle: every part of `base.first-hop` with the values of 7.9, joined and settled | Each mass and load of the tables in 7.9 is the one printed, within 2%, liftoff mass and length within 1%. The skins `auto` of tail, middle, neck and both barrels end at the steps in the last column of its table of loads, whatever order the parts are listed in | 7.4, 7.9 | Component test |
 | BEN-31 | The channels of the seven kinds in the slice's vehicle (8.1 to 8.4, 8.6, 9.4 and 9.5): ids, types, ranges, states, defaults, "always", rows, `axis` and `position`. Then the same capsule without its bag, its tower and its cabin, one at a time, and each `type` of an instrument | 0 differences from the tables. A channel "with" something is on the Console when the design has it, and isn't when it hasn't: 0 exceptions | 7.2, documents 08 and 09 | Component test |
 | BEN-32 | One unit steers: the slice's vehicle with the gyros of both its guidance units running, then those of the capsule off, then both off, and after the joint has opened. In each state the pitch is set 5° away | The vanes and rudders follow the capsule's unit, then the booster's, then nobody. After the joint opens, the capsule's setting moves the jets alone. 0 orders reach a part across an open joint | 7.5, 8.2 | Headless mission |
-| BEN-33 | The sheet of a vehicle: `base.sounding-rocket` and `base.first-hop` with their plans | All lines of 7.6 that have what they need are there, each in its group. Each value is the one printed in the table of 7.9, within 3%, and stability within 0.1 diameters. 0 lines are past a limit | 7.6, 7.8, 7.9 | Component test |
+| BEN-33 | The sheet of a vehicle: `base.first-hop` with its plan | All lines of 7.6 that have what they need are there, each in its group. Each value is the one in the table "The sheets of the two reference rockets" of 7.8, within 3%, and stability within 0.1 diameters. `wind` and `crew-load` only have to be there. 0 lines are past a limit | 7.6, 7.8, 7.9 | Component test |
 | BEN-34 | Hull, guidance, recovery and instruments: every row of their tables, and what the files hold | Figures within 2%, hours within 1%. 0 differences in ids, ranges, steps, defaults, touches, channels, lines and entries of work | 8.1 to 8.3, 9.5 | Component test |
 | BEN-35 | Every price is real, for the four kinds of BEN-34: each number moved up and down by a tenth, or by one step if that is more, and each other name of each choice, from the designs of the table "What counts as worse" below | Each move makes at least 1 of the figures in that table worse by 0.1% or more, or adds 0.1 kg. 0 moves are free | Rule 2 of 1.2 | Component test |
 | BEN-36 | The first sounding rocket flies: `base.sounding-rocket` straight up in still air. The same with the water kept. Then every other change of the table in 7.8 with a peak of its own | Peak 220 km and landing at 8.3 m/s, each within 5%. It is above 60° to its path from the peak down to the parachute. With the water kept it is lost, and the trace names the valve. Each peak is the one printed, within 5% | 7.8, a point mass with the drag of AER-M8 | Headless mission |
 | BEN-37 | Walls follow the vehicle: `wind_allowance` of `base.sounding-rocket` from 500 to 6,000 Pa rad in 12 steps, as a draft and as a block that exists | In the draft each `auto` skin is the thinnest step that holds its `line_load`: one step less fails in 100% of the cases where it isn't the thinnest sheet. The block keeps its walls at every step, and its line `line-load` turns to past where the load passes `load_held` | 7.4 | Component test |
-| BEN-38 | What keeps a vehicle from standing: one example for each reason of 7.7 and for each row of a table "Reason" in 8.1, 8.2, 8.7, 9.3 and 9.4 | Each gives its reason and no other. The parts can be built in the cases of 7.7, and the Commit that puts them together is refused | 7.7, 8.1, 8.2, 8.7, 9.3, 9.4 | Component test |
+| BEN-38 | What keeps a vehicle from standing: one example for each reason of 7.7 but `no-skin-left`, that of `walls-never-settle` with the limit of passes set to 1, and for each row of the tables "Reason" in 8.1 and 8.2 | Each gives its reason and no other. The parts can be built in the cases of 7.7, and the Commit that puts them together is refused | 7.7, 8.1, 8.2 | Component test |
 | BEN-39 | Work for an edit of a vehicle: 200 scripted edits of `base.sounding-rocket` and `base.first-hop`, a quarter of them of `wind_allowance`. Reported beside it: the time until sheet and figures appear | At most 6 passes of `settle` over the vehicle and 1 call of `design` for each part in each pass. A part whose given figures a pass leaves as they were isn't computed again | 2.2, 7.4. Times gate with BEN-10 | Headless mission |
 | BEN-40 | Fairing, power and radio in the two-stage launcher, the joints between its stages, and the sheet of each stage in 7.11 | Figures of 8.4, 8.5, 9.1 and 9.2 within 2% for the rows without generators. Speed gained by each stage within 1% | 7.11, 8.4, 8.5, 9.1, 9.2 | Component test |
-| BEN-41 | Power, radio and bus: every row of their tables, and what the files hold. Prices as in BEN-35, from the designs of the same table | As BEN-34 and BEN-35 | 9.1 to 9.3 | Component test |
+| BEN-41 | Power, radio and bus: every row of their tables, and what the files hold. Prices as in BEN-35, from the designs of the same table. An example for each reason of 9.3, and for `no-skin-left` of 7.7 | As BEN-34, BEN-35 and BEN-38 | 7.7, 9.1 to 9.3 | Component test |
 | BEN-42 | The reference probe: masses, power at the three edges of its band with one generator and with two (`rated_power` 320 W and `box_volume` 60 L with the second), reach at six steps into two stations, warmth near the Earth and far out | Masses within 2%, power within 2 W, reach within 3%, warmth within 5 K. `power-later` is past its limit at the late edge with one generator and at no edge with two | 7.10. CAM 6.5 asks for the three figures | Component test |
 | BEN-43 | Closed until its Study: a campaign on its first day, then after each Study of CAM 2.3 that opens a family or a technology | Before: 0 mentions of the kind, the names of the technology or their values in families, choices, lists of tests, reasons and words. After: the kinds and names of its row in 7.1, both kinds of a family together, and nothing else | 7.1, 2.9, GDD 6.7 | Component test |
-| BEN-44 | Capsule, jets, joint and fairing: every row of their tables, what the files hold, and prices as in BEN-35, from the designs of the same table | As BEN-34 and BEN-35 | 8.4 to 8.6, 9.4 | Component test |
-| BEN-45 | Life support is planned once and then silent: the six cabins of 10.6. A flight of 12 hours in the first cabin, with a battery of 8,000 Wh and everything as planned. The same with a fan that stops at 6 h, and with a leak of 0.10 kg/h of oxygen from 6 h on | Each clock is the one printed, within 2%. In the first flight 0 calls, cautions or panels are about air, water or food. With the fan there is 1 caution, `fan_set` reads `second` within 60 s, and the clocks stay as they were. With the leak there are 1 to 3 calls, all for the clock `oxygen`, the first within 10 min of the forecast leaving its band. In all files 0 controls, jobs or reminders are for servicing | 10.5 to 10.7, GDD 7.7 | Headless mission |
-| BEN-46 | Use, teardown and overhaul: an engine fired once, taken apart, overhauled and fired again. Then two and four engines of its block taken apart. One guidance unit, one set of jets and one battery used to their lines | The one engine's use follows 10.1 and 10.4 exactly. `wear` of the next engine is known to the widths of 10.3, within half a point. The hours charged are those shown before the order. Each of the three lines turns to past at the count that 10.1 names | 10.1 to 10.4, PRE-M3, FLR-M2 and M6 | Headless mission |
-| BEN-47 | Solid motor: every row of its table, what its file holds, three pieces over the default throat, and prices as in BEN-35, from the design of the same table | As BEN-34 and BEN-35. The three pieces give `no-case-holds` and no design | 8.7 | Component test |
+| BEN-44 | Capsule, jets, joint and fairing: every row of their tables, what the files hold, and prices as in BEN-35, from the designs of the same table. An example for each reason of 9.4, and the six cabins of 10.6 | As BEN-34, BEN-35 and BEN-38. Each clock is the one printed, within 2% | 8.4 to 8.6, 9.4, 10.6 | Component test |
+| BEN-45 | Life support is planned once and then silent: a flight of 12 hours in the first cabin of 10.6, with a battery of 8,000 Wh and everything as planned. The same with a fan that stops at 6 h, and with a leak of 0.10 kg/h of oxygen from 6 h on | In the first flight 0 calls, cautions or panels are about air, water or food. With the fan there is 1 caution, `fan_set` reads `second` within 60 s, and the clocks stay as they were. With the leak there are 1 to 3 calls, all for the clock `oxygen`, the first within 10 min of the forecast leaving its band. In all files 0 controls, jobs or reminders are for servicing | 10.5 to 10.7, GDD 7.7 | Headless mission |
+| BEN-46 | Use, teardown and overhaul: an engine fired once, taken apart, overhauled and fired again. Then two and four engines of its block taken apart. One guidance unit with a gimbal, one set of jets and one battery used to their lines | The one engine's use follows 10.1 and 10.4 exactly. `wear` of the next engine is known to the widths of 10.3, within half a point. The hours charged are those shown before the order. Each of the three lines turns to past at the count that 10.1 names | 10.1 to 10.4, PRE-M3, FLR-M2 and M6 | Headless mission |
+| BEN-47 | Solid motor: every row of its table, what its file holds, an example for each of its reasons, among them three pieces over the default throat, and prices as in BEN-35, from the design of the same table | As BEN-34, BEN-35 and BEN-38. The three pieces give `no-case-holds` and no design | 8.7 | Component test |
+| BEN-48 | The sheet of `base.sounding-rocket` with its plan | As BEN-33 | 7.6, 7.8 | Component test |
 
 **Who has to make them pass** (the packages may move them among each other):
 
@@ -83,31 +84,32 @@ What a machine can't measure is on the feel list: whether dragging a dimension f
 | `seat/definitions` | BEN-30, 31 |
 | `seat/game` | BEN-32 |
 | `handover/margins` | BEN-33 |
-| `orbit/families` | BEN-34, 35, 37, 38 |
-| `orbit/game` | BEN-36, 39, 46 |
+| `orbit/families` | BEN-34, 35, 37, 38, 48 |
+| `orbit/game` | BEN-36, 39, 45, 46 |
 | `orbit/launcher` | BEN-40 |
-| `release/families` | BEN-41, 42, 43 |
-| `release/crew-families` | BEN-44, 45 |
+| `release/families` | BEN-41, 42 |
+| `release/crew-families` | BEN-44 |
 | `release/solid-motors` | BEN-47 |
+| `release/campaign` | BEN-43 |
 
-**What counts as worse** in BEN-35, 41, 44 and 47. Mass and hours count for every kind. "Small" is worse when it grows, "large" is worse when it shrinks.
+**What counts as worse** in BEN-35, 41, 44 and 47. Mass and hours count for every kind, and the mass of a capsule is that with its tower. "Small" is worse when it grows, "large" is worse when it shrinks.
 
 | Kind | Start from | Small | Large |
 |---|---|---|---|
-| Hull section | A tail with one engine mount, a frame for 120 kN, four fins with rudders, a skin of 2.0 mm and 500 kg of water. 20 kN/m to hold | | `load_held` times its circumference, `volume`, `frame_thrust`, area of all fins, `rudder_force`, `water_ballast`, the heat its metal stands (STR-M12), `engine_mounts` |
+| Hull section | A tail with one engine mount, a frame for 120 kN, four fins with rudders, a skin of 2.0 mm and 500 kg of water. 20 kN/m to hold | | `load_held` times its circumference, `volume`, `frame_thrust`, area of all fins, `rudder_force`, `ballast_mass`, the limit of `skin-heat` for its metal, how many `engines` |
 | Guidance unit | Defaults | `power` | `battery_time`, `radio_reach`, side force of a pair of vanes or a gimbal, `copies`, and the order of names in `program` and `inertial_unit` (8.2) |
 | Parachute pack | Defaults, 700 kg | `landing_speed`, pressure and pull when the main opens | both ratings, `floats`, `beacon_hours` |
-| Joint | Defaults with 1,000 N s to spin. Then `small-motors` of 1,000 N s | | `load_held`, `parting_speed`, `spin_impulse`, `push_impulse` |
+| Joint | Defaults with 1,000 N s to spin. Then `small-motors` of 1,000 N s | | `load_held` times its circumference, `parting_speed`, `spin_impulse`, `push_impulse` |
 | Fairing | Defaults | `diameter` over `nose_length`, for its drag | `volume` |
 | Jets | Defaults | `valve_power` | impulse aboard, `turn_power`, axes that `layout` can turn about and move along, `strings` |
 | Solid motor | Defaults, rated for 55 bar | `peak_pressure` over `rated_pressure` | `propellant_mass` times `isp_vacuum`, `isp_vacuum`, `burn_time`, `thrust_vacuum` |
 | Power unit | Defaults. Then two `silicon-germanium`, 320 W, without cells and battery | Heat it gives off | Power in sunlight, power new and after 42 years, `cover_glass`, `battery_energy`, swings the battery stands, `rated_power`, `spares` |
-| Radio | That of the reference probe (7.10) | `power` | `beam`, reach at 1 and at 128 times the slowest step, `slowest_rate`, `transponder`, `spares` |
+| Radio | That of the reference probe (7.10) | `power` | `beam`, reach at 1 and at 128 times the slowest step into the 26 m of 1961, `slowest_rate`, `transponder`, `spares` |
 | Bus | Defaults with 90 kg, heaters of 10 W, 4 Mbit and walls of 3 mm | `power`, how full the boxes are, `warm` away from 288 K, `dark` under 253 K, `spin_rate` | `room`, `surface_area`, `rated_mass`, dose the parts stand, `box_wall`, `spin_rate`, three axes over spin, `data_store`, `spares` |
 | Capsule | That of `base.first-hop` with three retro motors of 133 kN s and 50 mm off center | Mass over its base area, one over the root of `cap_radius`, `fire_growth`, no bag | `volume`, `shield_thickness` and its mass on each square meter, `balance_offset`, `retro_impulse`, `retro_motors`, `crew`, `escape_thrust`, `couch_stroke`, `cabin_pressure`, room for each person, the four clocks |
-| Instrument | `magnetometer` on 5.2 m, and `camera` | `power`, what the field is off by, what the camera can just tell apart | `data_rate` |
+| Instrument | `magnetometer` on 5.2 m, and `camera` | `power`, what the field is off by, what the camera can just tell apart | The bits a second of 9.5 |
 
-A choice that forces another value takes it along: `steering` its angle and vanes, `push` its energy or impulse, `three-axis` a `spin_rate` of 0, no drogue a rating of 0, `ablator` 40 mm of it, and `oxygen-nitrogen` stays at the pressure of the start.
+A choice that forces another value takes it along: `steering` its angle and vanes, `push` its energy or impulse, `three-axis` a `spin_rate` of 0, `ablator` 40 mm of it, and `none` a 0 for everything that hangs on it. `oxygen-nitrogen` stays at the pressure of the start. The `type` of an instrument isn't moved, because it says what the part is. The evidence script makes these moves, 197 of them, and finds none that is free.
 
 On the feel list: whether a player who has built three rockets still finds the one value that matters, and whether taking an engine apart feels like finding out or like paying.
 
@@ -174,7 +176,10 @@ On the feel list: whether a player who has built three rockets still finds the o
 - **What a vehicle gives a part** (7.4): figures such as `line_load`, which a schema of a part may name as inputs, and passes of `settle` over a vehicle in which a wall only ever grows, 20 at most.
 - **`[values]` of a vehicle,** with one key now (7.3), and solved pairs in a vehicle's `[solve]` (7.12).
 - **New kinds of point:** `ring`, `inside` with a `height`, and `skin` (7.3).
-- **Channels that a design may not have:** a field `if` on a channel (7.2), as a line of work has one. Then new kinds of channel (below), and the fields `axis` and `position` (7.2).
+- **Channels that a design may not have:** a new field `if` on a channel, an expression over numbers and constants (7.2). Then new kinds of channel (below), and the fields `axis` and `position` (7.2).
+- **What a part was sized for, in its block:** the figures that a vehicle gave it (7.4), beside its values. Technical design 06, 7.3, says that the cost of a unit depends on its values alone. The hours of a guidance unit also hang on how many engines it steers, so it should say "on its block alone".
+- **The loads of a part:** a table `[loads]` in a family file, with the power and the priority of each (9.1).
+- **One more reason of `settle`:** `walls-never-settle` (7.7).
 - **Two jobs** that a player orders for a unit, `teardown` and `overhaul` (10.3, 10.4), and `refit` for more kinds than the engine.
 
 | New kind | Dimension | Shown in |
@@ -197,7 +202,7 @@ On the feel list: whether a player who has built three rockets still finds the o
 - **How certification looks at a vehicle:** which lines of 7.6 are conditions of an Envelope, and what a changed part takes away. The sheet gives every line and its limit.
 - **REC 6.3** for a vehicle: Heritage is held by the parts and their subsystems. The vehicle itself has a biography and no Heritage of its own.
 
-**Production:** a stand that takes 400 kN before the first crewed flight, if the player is to fire that engine there (7.9).
+**Production:** the stand for 400 kN of 7.9, before the first crewed flight. The player fires the larger engine there first, as Puyang decided on 29 December 2026.
 
 ## 6.4 Later names
 
@@ -228,7 +233,6 @@ Not in the files, not on the Bench, and not promised. They are the names we expe
 - **The times of 2.2,** from 5 ms to 10 s, haven't been measured on any computer.
 - **Whether 48 runs fit into a second** hangs on how fast one firing can be flown, which nobody has tried.
 - **Four engines on hand** are enough for about 50 firings, if the player lets each bearing run to its end, as the words for `wear` allow. If players run out before the first design of their own is ready, the number of units is the first thing to change, not the physics.
-- **Which engine the first crewed booster has.** GDD 12.3 says "the same engine" as at the Stand, and CAM 2.10 says another one. We follow CAM, because the reconstruction and its tests rest on that size (7.9). We propose that the GDD say "an engine of the same family, which the player has fired on the stand". The game design document is Puyang's to change.
 - **First figures of the second half** are marked F, one by one. The ones that matter most are those of wear and teardown (10.3), the work of every kind, the wind allowance, and what sea water does.
 - **Our walls are too light.** STR-M2 computes a booster that weighs half of the Redstone (7.9). Real stages carry brackets, doors, pipes and paint. The growth allowance of 4.5 covers a part of that. If playtests show rockets that are too easy, the factor of 1.80 in 8.1 is the first number to change.
 - **Ten designs are checked, and most of the space isn't.** CON-24 tries 1,000 random drafts for closing, not for being right. The published engines in document 02 are the real test.

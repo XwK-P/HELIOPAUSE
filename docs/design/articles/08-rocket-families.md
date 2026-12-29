@@ -75,7 +75,7 @@ Bands: strength and buckling load for the first line.
 ```toml
 [work.build]
 shell    = "= (60 h + 45 h * area / 1 m^2 * ribs) * metal_work"      # ribs 1 or 2.2, metal_work 1.0, 0.8 or 2.5
-frame    = "= 100 h * has_frame + 12 h * sqrt(frame_thrust / 1 kN * engine_count)"
+frame    = "= 100 h * has_frame + 12 h * sqrt(frame_thrust / 1 kN * mount_count)"      # how many `engines` it carries
 fins     = "= fin_count * (20 h + 40 h * fin_area / 1 m^2 + 20 h * has_rudders)"
 ballast  = "= has_water * (40 h + 0.1 h * ballast_mass / 1 kg)"
 assembly = "= 40 h + 8 h * sensor_count"
@@ -188,7 +188,7 @@ radio    = "= has_radio * 80 h * copies"
 assembly = "= 60 h + 8 h * sensor_count"
 ```
 
-**Drawn:** a round shelf of 0.6 m with one box for each entry, sized by its mass at 500 kg/m³, and the vanes at the engine's exit. **Points:** `base` (`inside`), `whip` (`skin`), and `vanes`, which finds the exit of the engine whose frame is nearest.
+**Drawn:** a round shelf of 0.6 m with one box for each entry, sized by its mass at 500 kg/m³, and the vanes at the engine's exit. **Points:** `base` (`inside`), `whip` (`skin`), and `vanes1`, `vanes2` and so on, one for the exit of each engine of its stage.
 
 ## 8.3 Parachute pack
 

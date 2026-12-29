@@ -88,7 +88,7 @@ Two more jobs, both in the assembly building and both ordered by the player.
 
 ## 10.5 Life support is planned once
 
-A cabin's air, water and food are a clock: when each runs out, against the planned end (GDD 7.7). The player sets it on the Bench with four values of the capsule (9.4) and hears of it again only when something goes otherwise.
+A cabin's air, water and food are a clock: when each runs out, against the planned end (GDD 7.7). The player sets it on the Bench with five values of the capsule (9.4) and hears of it again only when something goes otherwise.
 
 | Value | Decides |
 |---|---|
@@ -108,11 +108,11 @@ A cabin's air, water and food are a clock: when each runs out, against the plann
 | `stores` 3 days | 101 | 31 | 72 | 6.1 | 11.2 |
 | `stores` 3 days, `absorber` 6 kg | 101 | 92 | 72 | 6.1 | 11.2 |
 | `oxygen-nitrogen` at 1.01 bar | 34 | 31 | 24 | 6.1 | 1.0 |
-| Two people, base 2.30 m | 34 | 15 | 24 | 5.3 | 11.2 |
-| Two people, `absorber` 4 kg | 34 | 31 | 24 | 5.3 | 11.2 |
+| Two people, base 2.30 m, `cap_radius` 2.46 m | 34 | 15 | 24 | 5.3 | 11.2 |
+| The same, `absorber` 4 kg | 34 | 31 | 24 | 5.3 | 11.2 |
 
 - **What the sheet shows** in the group "consumables": four lines, `oxygen`, `carbon-dioxide`, `water` and `food`. The value is the hour of the flight at which it is used up, with its band, and the limit is the planned end. In orbit it is the planned end and one more day (F), because weather can close a landing zone. Electricity is a clock too and stands in the group "power" (`battery`, 7.6). It counts 0.9 of what the battery holds.
-- **The band** is that of the person. People at the same work use from 31% less to 16% more than the reference (CRW-M1, nine in ten). After a person's first flight it is a third as wide, because the agency has seen what they use (F).
+- **The band** is that of the person. Nine people in ten use from 31% less to 16% more than the reference at the same work (CRW-M1). The band is that of 99 in 100, like every band (1.6): from 49% less to 25% more. After a person's first flight it is a third as wide, because the agency has seen what they use (F).
 - **What the words say.** `oxygen`: "Then no more flows in. The cabin's own air lasts some hours more, and this sheet doesn't count on it." `carbon-dioxide`: "Then what they breathe out stays. In a cabin this small it passes the warning line in a quarter of an hour, and the emergency line in one." `water`: "Then nothing cools the suit." `food`: "Then they go hungry. That is unpleasant and not dangerous on a flight of days."
 - **Fire** is a figure and no line: how fast it grows compared with ordinary air (CRW-M9). The words beside it are "in oxygen alone, eleven times as fast". No limit stands there, because there is none: the player decides between that and a heavier cabin.
 
@@ -122,7 +122,7 @@ A cabin's air, water and food are a clock: when each runs out, against the plann
 
 | What | When | How it is said |
 |---|---|---|
-| A clock leaves its plan | The forecast from what the readings show now runs out before the early edge of its band. It is said once. It is said again only when it has moved by another width of the band. A second fan that stops, too, moves the clock of carbon dioxide to now | "Oxygen runs out at 31:40, 3 hours earlier than planned" |
+| A clock leaves its plan | The forecast, from the use of the last half hour (F), runs out before the early edge of its band. It is said once. It is said again only when it has moved by another width of the band. A second fan that stops, too, moves the clock of carbon dioxide to now | "Oxygen runs out at 31:40, 3 hours earlier than planned" |
 | Oxygen low | What the crew breathes in, after the airways have wetted it, is under 193 hPa of oxygen (145 mmHg): `(cabin_pressure − 63 hPa) · oxygen_pressure / cabin_pressure`. Under 169 hPa (127 mmHg) it harms (CRW, section 7) | Caution, then warning (Procedures 4.6) |
 | Carbon dioxide high | Its average over an hour is above 4 hPa (3 mmHg). Above 20 hPa (15 mmHg) it is an emergency | The same |
 | Cabin pressure falls | Faster than a leak of the plan would explain, by more than the band | Warning. The suit closes by itself under 0.28 bar and holds 0.27 (F), on the same stores |

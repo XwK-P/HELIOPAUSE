@@ -41,7 +41,7 @@ Every kind of part follows documents [01](01-articles.md) and [04](04-tank.md). 
 - **Dry mass** of a draft shows the allowance for growth of 4.5. A finished unit has been weighed.
 - **Where a channel works:** every channel of these kinds in `live`, `coast` and `campaign`, because a vehicle drifts for days between two burns.
 - **Formulas** use SI units inside, so a mass is in kg, a pressure in Pa, a force in N and a power in W, unless a unit is written. Those marked R are fits of ours through the published masses of real hardware (6.6). Those marked F are first figures. The rest are models of the simulation documents and carry their number.
-- **A channel "with" a choice or a number** is in the file with the field `if`, an expression over the block's own values, such as `if = "ballast == water"` or `if = "radio_power > 0"`. "With `water`" means the first, "over 0 W" the second. A design for which it is false doesn't have the channel: it isn't on the Console, and a Procedure that names it fails its check.
+- **A channel "with" a choice or a number** is in the file with the field `if`, an expression over the block's own values, such as `if = "has_water > 0"` or `if = "radio_power > 0"`. Expressions can't read a choice, so `has_water` is a constant that hangs on `ballast`, as in the hours of work. "With `water`" means the first, "over 0 W" the second. A design for which it is false doesn't have the channel: it isn't on the Console, and a Procedure that names it fails its check.
 - **Words of a control.** "The {name}" is its "Shown as" in small letters, unless the text gives another. A switch with the states `off` and `on` says "Switch on the {name}" and "the {name} was switched on". One with `shut` and `open` says "Open the {name}" and "the {name} was opened". A section lists only words that are different.
 - **Readings with two states** (`measure.state`) are true or false in a Procedure and yes or no on their face. They are contacts and not sensors that measure. So they have no band, no number of sensors, and cost nothing.
 - **Rows on the Console.** A row begins with a control. The readings that answer it follow, in the order of the section's table. Where a section gives rows, those hold.
@@ -73,7 +73,7 @@ inspect    = "= 10 h + 0.1 h * dry_mass / 1 kg"
 | Jets | GUIDANCE | none |
 | Joint, fairing, parachute pack | RECOVERY | `sequence`: every guarded control |
 | Solid motor | PROPULSION | `engine`: its firing |
-| Capsule | CABIN, and RECOVERY for its tower, shield, bag and retro motors | `sequence`: every control of these four |
+| Capsule | CABIN, and RECOVERY for `shield_temp`, `bag` and every channel whose name begins with `tower_` or `retro_` | `sequence`: the controls among these |
 | Power unit, radio, bus, instrument | none | none |
 
 ## 7.3 How parts are joined
@@ -127,17 +127,17 @@ A wall can't be sized without knowing what stands on it. So `vehicle/1` works ou
 
 $$N=\max\left[\frac{n_0\,m\,g_0}{2\pi R},\quad\frac{\max(1.25,n_0)\,m\,g_0}{2\pi R}+\frac{M}{\pi R^2},\quad\frac{n_b\,m_b\,g_0}{2\pi R}\right],\qquad M=2\,(q\alpha)\,S\,\ell\,\xi(1-\xi)^2$$
 
-$n_0$ is thrust at liftoff over weight, and $n_b$ the thrust in vacuum over the weight when the stage has burned out, with $m_b$ the masses above at that time. $q\alpha$ is `wind_allowance`, $S$ the largest cross-section, $\ell$ the length of the vehicle and $\xi$ the distance from the tip over that length. For an upper stage $n_0$ is the acceleration of the stage below at its burnout.
+$n_0$ is thrust at liftoff over weight, and $n_b$ the thrust in vacuum over the weight when its first tank is empty or its peroxide is gone, whatever the plan says, with $m_b$ the masses above at that time. What is left of the propellants then counts as the same share of each (F). $q\alpha$ is `wind_allowance`, $S$ the largest cross-section, $\ell$ the length of the vehicle and $\xi$ the distance from the tip over that length. For an upper stage $n_0$ is the acceleration of the stage below at its burnout.
 
 - **`auto` walls follow the vehicle,** and always end at the same ones. `settle` of a vehicle starts with every `auto` wall of its drafts at its thinnest step. Each pass takes the masses that the last pass left, works out `line_load` for every part, and lets a wall grow to the thinnest step that holds it. A wall never gets thinner again. It stops after a pass that changed nothing. So neither the order of the parts nor the walls of an older draft matter. If 20 passes aren't enough (F), it says `walls-never-settle` and names the part whose wall still grows, and nothing can be built. In the script two are enough. The `auto` of a bus (9.3) grows in the same passes.
 - **A tank in a vehicle** has a barrel that also carries `line_load`, and its gas helps. `load_held` is $[N_{skin}+(p-p_a)R/2]/1.4$: $N_{skin}$ is what the bare skin takes before it buckles or yields, as for a section of the hull (8.1), $p$ half a bar below the relief pressure and $p_a$ the 25 kPa outside of STR-M2.
-- **What a part was sized for is a figure of its block.** A part that is already a block keeps its walls. If the vehicle asks more of it than it was sized for, the line `line-load` of that part is past its limit, and the vehicle can still be built (2.5).
+- **What a part was sized for is part of its block,** beside its values. A part that is already a block keeps its walls. A guidance unit keeps the vanes or hinges of the engines it was made for, and so its mass and its hours. What a unit costs to build then depends on its block alone. The same guidance unit under other engines is another block. If the vehicle asks more of it than it was sized for, the line `line-load` of that part is past its limit, and the vehicle can still be built (2.5).
 - **Changing `wind_allowance` changes every `auto` wall it reaches,** so it makes new blocks of those parts, as any other value would.
 
 ## 7.5 Stages, electricity and orders
 
 - **A stage** is what lies between two separation joints, or below the first or above the last. It isn't a part and has no file. In Era I nothing is joined at the side. Lines and solved results call the stages `stage1`, `stage2` and so on, from the bottom. A vehicle without a joint is one stage, `stage1`.
-- **The order in which stages burn** is from the bottom up. It is written in the flight's Procedure, not in the vehicle. The sheet assumes that each stage burns until its first tank is empty, unless the plan says otherwise.
+- **The order in which stages burn** is from the bottom up. It is written in the flight's Procedure, not in the vehicle. The sheet assumes that each stage burns until its first tank is empty or its peroxide is gone, unless the plan says otherwise.
 - **Electricity.** Every battery, cell and generator of a stage feeds the same line, and every part of the stage draws from it (THP-M11). While a joint is closed, the lines on its two sides are one.
 - **One unit steers.** Where a stack has more than one guidance unit (8.2), the highest one whose gyros run leads. Its three settings hold the whole stack, and it moves the vanes, rudders, gimbals and jets of every stage on its wires. The others lend it what they sense and what their programs can wait for. When a joint opens, each side has a leader of its own, or none. A hand on the stick needn't know which of all this is turning it.
 - **Where it is, and how fast.** The readings of `nav`, such as height, speed and air pressure, belong to no part. They are what the agency makes of all sensors, aboard and on the ground (GNC-M14, and the Procedures of the first flight). A step that a vehicle carries out alone can wait only for what is measured aboard (8.2).
@@ -152,24 +152,25 @@ A vehicle has one Margin Sheet (1.6): the lines of its parts, and these of `vehi
 |---|---|---|---|---|
 | `liftoff-mass` | mass | Everything at the moment of liftoff | What the pad carries (7.7) | yes |
 | `liftoff-push` | mass | Thrust at sea level over weight | At least 1.15. Below that the rocket clears its tower too slowly to steer (F) | yes |
-| `speed-gained` | propellant | For each stage, the rocket equation with the specific impulse of its engines in flight | none: "what your path asks of it stands on the planner" | no |
+| `speed-gained` | propellant | For each stage with an engine, the rocket equation, from ignition until its first tank is empty or its peroxide is gone. Specific impulse in flight: for the first stage a third of the way from sea level to vacuum (F), for the others that in vacuum | none: "what your path asks of it stands on the planner" | no |
 | `left` | propellant | For each tank, what remains when the stage stops | At least 0 | yes |
 | `battery` | power | For each stage: what its parts draw from two minutes before the liftoff to the end of the plan, over nine tenths of what its batteries hold | 100% | yes |
-| `power-later` | power | For a vehicle with generators: what is made, less what is drawn, at the early edge, the middle and the late edge of the crossing band (7.10). For one with cells: the same in the worst sunlight of the plan | At least 0 | yes |
+| `power-later` | power | For a vehicle with generators: what is made, less what has to be made, a tenth being lost on the way, at the early edge, the middle and the late edge of the crossing band (7.10). For one with cells: the same in the worst sunlight of the plan | At least 0 | yes |
 | `air-pressure` | loads and wear | The greatest dynamic pressure of the plan | none | no |
 | `wind` | loads and wear | Dynamic pressure times angle, for the wind of the day's forecast (AER-M5) | `wind_allowance` | yes |
-| `steering` | loads and wear | Side force needed to hold the vehicle straight in that wind, over what its vanes, gimbals or jets give | 100% | yes, if the vehicle isn't stable |
+| `steering` | loads and wear | Side force needed to hold the vehicle straight in that wind, over what its vanes, gimbals, rudders or jets give. The formula is below | 100% | yes, if the vehicle isn't stable |
 | `stability` | loads and wear | Center of pressure behind the center of mass, in diameters, at its least while the air presses with over 10 kPa (AER-M8) | At least 0 without steering. None while something steers | no |
 | `crew-load` | loads and wear | The worst ratio of CRW-M12 over the plan, with a crew aboard | 100% | yes |
 
 - **The probe's three figures** are what the campaign document asks for (CAM 6.5). The three years come from the planner's crossing band and move with it.
-- **Where the masses sit,** for `stability` and `steering`: each part at the middle of its length, a box at its `height`, engine and vanes with the section that carries them.
+- **Where the masses sit,** for `stability` and `steering`: each part at the middle of its length, a box at its `height`, engine and vanes with the section that carries them, the escape tower with its capsule. The length of a vehicle is that of its hull sections, barrels, buses, capsules, fairings and solid motors. The 60 mm of a joint (8.4) and the tower aren't counted.
+- **Side force needed,** `F = |qα S C_N (x_p − x_m)/(ℓ − x_m)|`, with `qα` the wind, `C_N` the slope of the normal force and `x_p` the center of pressure by AER-M8, both for the cross-section `S` of the hull at its fins (at its widest without fins), `x_m` the center of mass and `ℓ` the length, all from the tip. It acts at the lower end, where the vanes are. `stability` is `(x_p − x_m)` over the diameter of the same cross-section.
 - **A line that needs a path,** such as `air-pressure`, comes from a flight of the plan that the calculation makes with a point mass in the middle of all bands. Without a plan it is absent.
 - **Numbers of the head:** liftoff mass, length, thrust over weight, and the speed gained by each stage.
 
 ## 7.7 What keeps a vehicle from standing on the pad
 
-As on the stand (5.1), each part can be built. What is refused is the Commit that puts the vehicle together.
+As on the stand (5.1), each part can be built, with one exception in the table. What is refused is the Commit that puts the vehicle together.
 
 | Reason | When | What the Bench says |
 |---|---|---|
@@ -178,6 +179,7 @@ As on the stand (5.1), each part can be built. What is refused is the Commit tha
 | `no-skin-left` | Cells on the `body` (9.1) cover more than the side of what carries them | These cells take {area} m², and the side of the {part} has {skin} m². |
 | `dome-in-the-way` | A section between two tanks is shorter than their domes | The domes of the two tanks reach {length} m into this section. |
 | `wrong-propellant` | An inlet of an engine has no tank, or one that holds something else | As on the stand |
+| `walls-never-settle` | The walls on `auto` still grow after 20 passes (7.4). It refuses the building of these parts too | The wall of the {part} needs more with every try, because each one weighs more. |
 | `no-mount` | A section has fewer mounts than engines | This section has {mounts} mounts for {engines} engines. |
 | `loose-part` | A part hangs on nothing | The {part} isn't joined to anything. |
 | `too-heavy`, `too-tall`, `too-wide` | The pad takes less. The first one takes 35 t, 20 m, and a hull 2.5 m across without its fins (F). The Sites document has the last word | This pad takes {limit}. |
@@ -254,26 +256,27 @@ So the reference Procedure opens the water valve 10 seconds after the engine sto
 - **Larger fins ask more of the vanes than they have.** The wind turns such a rocket into itself, and holding it upright takes more side force than it has.
 - **After the engine stops nothing steers.** Under 10 kPa a tumble breaks nothing, because the fall loads the rocket harder. An early cutoff at 20 kPa does break it.
 
-| Foot of | Carries, kg | Line load, kN/m | Holds, kN/m |
-|---|---|---|---|
-| `tail` | 4,080 | 28.4 | 56 |
-| `oxygen` | 2,284 | 23.3 | 98 |
-| `middle` | 2,260 | 22.2 | 56 |
-| `alcohol` | 850 | 20.9 | 94 |
-| `ring` | 150 | 11.7 | 56 |
-| `nose` | 0 | 5.1 | 27 |
+| Foot of | Carries, kg | Line load, kN/m | Holds, kN/m | Skin, mm |
+|---|---|---|---|---|
+| `tail` | 4,080 | 28.4 | 56 | 1.6 |
+| `oxygen` | 2,284 | 23.3 | 98 | 1.6 |
+| `middle` | 2,260 | 22.2 | 56 | 1.6 |
+| `alcohol` | 850 | 20.9 | 94 | 1.6 |
+| `ring` | 150 | 11.7 | 56 | 1.6 |
+| `nose` | 0 | 5.1 | 27 | 0.8 |
 
-**The sheets of the two reference rockets,** for the plans of 7.8 and 7.9. Stability and steering are those at the greatest air pressure.
+**The sheets of the two reference rockets,** for the plans of 7.8 and 7.9. Stability and steering are those at the greatest air pressure, in the design wind. `wind` and `crew-load` have no number here, because the first hangs on the day and the second on each second of the flight.
 
 | Line | Limit | `base.sounding-rocket` | `base.first-hop` |
 |---|---|---|---|
-| `liftoff-mass` | 35,000 kg | 4,475 kg | 25,803 kg |
+| `liftoff-mass` | 35,000 kg | 4,475 kg | 25,809 kg |
 | `liftoff-push` | at least 1.15 | 2.14 | 1.37 |
-| `left`, oxygen | at least 0 | 0 kg | 2,093 kg |
-| `left`, alcohol | at least 0 | 7 kg | 1,619 kg |
+| `speed-gained`, first stage | none | 2,573 m/s | 4,696 m/s |
+| `left`, oxygen | at least 0 | 0 kg | 2,090 kg |
+| `left`, alcohol | at least 0 | 7 kg | 1,617 kg |
 | `battery`, first stage | 100% | 42% | 8% |
 | `battery`, capsule | 100% |  | 5% |
-| `air-pressure` | none | 68.3 kPa | 36.2 kPa |
+| `air-pressure` | none | 68.3 kPa | 36.1 kPa |
 | `steering` | 100% | 58% | 27% |
 | `stability` | none, it steers | 0.59 | 0.57 |
 | `tail.frame-load` | the frame | 112.1 of 120 kN | 403.1 of 420 kN |
@@ -293,7 +296,7 @@ The slice's vehicle (GDD 12; CAM 2.4, rungs 6 and 13). Its answer key is Mercury
 | `oxygen` | 333.4 | 12,556 |
 | `middle` | 73.3 |  |
 | `alcohol` | 359.7 | 9,668 |
-| `neck` | 100.5 |  |
+| `neck` | 106.4 |  |
 | `booster_guidance` | 117.5 |  |
 | `joint` | 20.5 |  |
 | `capsule` | 774.7 |  |
@@ -307,8 +310,8 @@ The slice's vehicle (GDD 12; CAM 2.4, rungs 6 and 13). Its answer key is Mercury
 
 | | `base.first-hop` | Mercury-Redstone 3 |
 |---|---|---|
-| Liftoff mass | 25,803 kg | 29,982 kg |
-| Booster, empty | 1,906 kg | 3,717 kg |
+| Liftoff mass | 25,809 kg | 29,982 kg |
+| Booster, empty | 1,912 kg | 3,717 kg |
 | Capsule at separation, and its escape tower | 916 kg and 296 kg | 1,295 kg, and about 495 kg |
 | Thrust at sea level | 347 kN | 351 kN |
 
@@ -337,7 +340,7 @@ Our booster is lighter for a reason that the simulation documents know: the Reds
 |  | Ours | Mercury-Redstone 3 |
 |---|---|---|
 | Liftoff, thrust over weight | 1.37 | 1.19 |
-| Greatest air pressure | 36.2 kPa at 62 s | 28.1 kPa at 84 s |
+| Greatest air pressure | 36.1 kPa at 62 s | 28.1 kPa at 84 s |
 | Engine stops | 117 s, 57.9 km up, 2,257 m/s | 142 s, 2,252 m/s |
 | Greatest load going up | 6.0 g | 6.2 g |
 | Peak | 187.5 km, set | 187.5 km |
@@ -345,13 +348,13 @@ Our booster is lighter for a reason that the simulation documents know: the Reds
 | Greatest load coming down | 10.7 g | 11.0 g |
 | Splashdown | 974 s, at 8.3 m/s | 922 s, about 9.1 m/s |
 
-| Foot of | Carries, kg | Line load, kN/m | Holds, kN/m |
-|---|---|---|---|
-| `tail` | 24,412 | 62.5 | 67 |
-| `oxygen` | 11,522 | 44.7 | 99 |
-| `middle` | 11,449 | 40.6 | 42 |
-| `alcohol` | 1,421 | 32.2 | 93 |
-| `neck` | 1,211 | 26.5 | 29 |
+| Foot of | Carries, kg | Line load, kN/m | Holds, kN/m | Skin, mm |
+|---|---|---|---|---|
+| `tail` | 24,418 | 61.8 | 67 | 2.3 |
+| `oxygen` | 11,528 | 46.1 | 99 | 1.6 |
+| `middle` | 11,455 | 41.6 | 42 | 1.9 |
+| `alcohol` | 1,427 | 35.5 | 93 | 1.6 |
+| `neck` | 1,211 | 29.1 | 33 | 1.8 |
 
 - **The engine stops with 23 seconds of propellant left,** 3.7 tonnes. A heavier capsule or a headwind may use them.
 - **Its steering has room.** At the greatest air pressure the design wind asks for 0.012 of the thrust in side force. A pair of vanes gives 0.034 and the rudders 0.013.
@@ -362,7 +365,7 @@ Our booster is lighter for a reason that the simulation documents know: the Reds
 **The whole file.** Every point that has to meet another is in it.
 
 ```toml
-# packs/base/reference/first-hop.vehicle.toml
+# packs/base/reference/first-hop/first-hop.vehicle.toml
 schema = "vehicle/1"
 id     = "base.first-hop"
 joints = [
@@ -405,9 +408,9 @@ skin             = "base.temperature-panel"
 tail             = "base.hop-tail"
 ```
 
-The other reference vehicles are written the same way: the parts of their tables from the bottom up, ring on ring, and every box in the section, bus or capsule that its row names.
+The other reference vehicles are written the same way: the parts of their tables from the bottom up, ring on ring, and every box in the section, bus or capsule that its row names. The sounding rocket stands in `packs/base/reference/sounding-rocket`.
 
-**Its engine is of the same family as the one at the Stand, and isn't the same block.** GDD 12.3 says "the same engine", and CAM 2.10 says that the two are different. The supplied engine can lift this capsule, with little to spare:
+**Its engine is a larger one of the same family as the Stand's,** and the player has fired it on a stand before a crew flies on it. Puyang decided this on 29 December 2026. The sentence in GDD 12.3 follows in a pull request of its own. The supplied engine would lift this capsule too, with little to spare:
 
 | Peroxide for | Liftoff, thrust over weight | Peak with walls as our formulas give them, km | Peak with walls 1.93 times as heavy, km |
 |---|---|---|---|
@@ -415,7 +418,17 @@ The other reference vehicles are written the same way: the parts of their tables
 | 133 s | 1.23 and 1.17 | 151 | 106 |
 | 143 s | 1.16 and 1.10 | 163 | 111 |
 
-The Redstone's walls weigh 1.93 times what STR-M2 computes (STR-M3), so the last column is the likely one. The first stand takes 250 kN (5.3), so an engine of 347 kN needs a larger one before the player can fire it there. What the GDD should say is asked in 6.5. Everything in this section holds for either answer but its numbers.
+The Redstone's walls weigh 1.93 times what STR-M2 computes (STR-M3), so the last column is the likely one. Space begins at 100 km.
+
+**The stand it needs** is that of 5.3 with three larger values, and everything else as it is there. Engine and tanks fit. In the campaign it is the first stand after it has grown (CAM 2.7). In a game without a campaign it is a Site of its own, `base.large-stand`, in `packs/base/sites/large-stand/large-stand.site.toml`.
+
+| Value | The first stand | This one |
+|---|---|---|
+| `thrust` | 250 kN | 400 kN |
+| `deluge_flow` | 180 kg/s | 670 kg/s, as much for each kilonewton (F) |
+| `gas_flow` | 0.3 kg/s | 0.6 kg/s (F) |
+
+The hour that GDD 12.3 gives a newcomer is that of the flight, from cold panel to splashdown. This firing comes before it and isn't counted.
 
 ## 7.10 The reference probe, `base.longshot`
 
@@ -455,7 +468,7 @@ The blocks are called `base.longshot-` and the name of the part, such as `base.l
 | 42 | 81 | 161 |
 | 83 | 49 | 98 |
 
-One generator carries the probe through the middle of the band and leaves it silent at the late edge. A second one, with a control box for 320 W and electronics boxes of 60 L to hold it, adds 83 kg and carries all of it. So `power-later` shows three figures and no advice. When power runs short, loads go by their priority (9.1). The instruments go first and the sender later, which alone needs 32 W. What holds the probe's aim and hears the Earth goes last.
+One generator carries the probe through the middle of the band and leaves it silent at the late edge. A second one, with a control box for 320 W and electronics boxes of 60 L to hold it, adds 83 kg and carries all of it. The probe then weighs more than the 260 kg of its launcher, so it asks for a larger one or for fewer instruments. So `power-later` shows three figures and no advice. When power runs short, loads go by their priority (9.1). The instruments go first and the sender later, which alone needs 32 W. What holds the probe's aim and hears the Earth goes last.
 
 **How far it is heard.** 121 au is where Voyager 1 left the bubble.
 

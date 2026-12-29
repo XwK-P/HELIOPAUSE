@@ -1556,7 +1556,7 @@ title = "Finish the capsule and its parts"
 lane = "content"
 who = "builder"
 size = "M"
-what = "The visible detail of the capsule, its parts and the pad, down to the level a hand touches."
+what = "The visible detail of the capsule, its parts, the pad and the larger stand, down to the level a hand touches."
 needs = ["judge/stand", "seat/definitions", "stand/shapes", "ground/look-and-sound", "seat/tests"]
 owns = ["crates/helio-shape", "assets/clutter"]
 checks = ["CON-14"]
@@ -1568,15 +1568,15 @@ lane = "content"
 who = "builder"
 size = "M"
 early = "allowed"
-what = "Hull sections with fins, capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. The separation half of CON-06 already holds here. The docking prototype completes it."
+what = "Hull sections with fins, capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. Also a larger test stand, because the engine of the first crew is fired on one before it flies. The separation half of CON-06 already holds here. The docking prototype completes it."
 needs = ["seat/interfaces", "stand/content", "stand/shapes", "stand/bands", "ground/doc-families", "seat/tests"]
 owns = [
   "crates/helio-shape", "crates/helio-content", "crates/helio-design", "packs/base/families/capsule",
   "packs/base/families/separation", "packs/base/families/thrusters", "packs/base/families/recovery",
   "packs/base/families/guidance", "packs/base/families/instruments", "packs/base/families/structure",
-  "packs/base/sites/pad",
+  "packs/base/reference/first-hop", "packs/base/sites/pad", "packs/base/sites/large-stand",
 ]
-checks = ["CON-05"]
+checks = ["CON-05", "BEN-30", "BEN-31"]
 covers = ["site-pad"]
 
 [[package]]
@@ -1742,7 +1742,7 @@ title = "Put the Seat together"
 lane = "integration"
 who = "builder"
 size = "L"
-what = "Cold panel to splashdown with no loading screen, and the same flight in the Simulator. Fixes what does not fit together."
+what = "The larger engine on its stand, then cold panel to splashdown with no loading screen, and the same flight in the Simulator. Fixes what does not fit together."
 needs = [
   "seat/simulator", "seat/saves", "seat/copilot", "seat/cockpit", "seat/effects", "seat/pull-back",
   "seat/sound", "seat/help", "seat/graphics-lane", "seat/mercury", "seat/vehicle-cost", "seat/earth-data",
@@ -1753,7 +1753,7 @@ owns = [
 ]
 checks = [
   "RUN-19", "SAV-25", "PRC-16", "REN-21", "TST-03", "TST-11", "TST-19", "PLT-04", "PLT-06", "PLT-08",
-  "PLT-11",
+  "PLT-11", "BEN-32",
 ]
 
 [[package]]
@@ -1867,6 +1867,7 @@ size = "M"
 what = "A small Margin Sheet that a delegated flight must clear."
 needs = ["handover/interfaces", "ground/doc-families", "handover/tests"]
 owns = ["crates/helio-ui-bench", "crates/helio-design"]
+checks = ["BEN-33"]
 covers = ["margin-sheet"]
 
 [[package]]
@@ -2200,12 +2201,14 @@ title = "Open the first part families"
 lane = "content"
 who = "builder"
 size = "L"
-what = "Guidance, recovery and instruments that the player shapes at the Bench, not only the engine and tank. All five are open on day one of a campaign."
+what = "Hull sections with fins, guidance, recovery and instruments that the player shapes at the Bench, not only the engine and tank. All are open on day one of a campaign. Also the sounding rocket that a campaign begins with, as a vehicle file."
 needs = ["judge/handover", "seat/shapes", "handover/margins", "ground/doc-families", "orbit/tests"]
 owns = [
   "crates/helio-shape", "crates/helio-content", "crates/helio-design", "crates/helio-ui-bench", "packs/base/families/recovery",
-  "packs/base/families/guidance", "packs/base/families/instruments",
+  "packs/base/families/guidance", "packs/base/families/instruments", "packs/base/families/structure",
+  "packs/base/reference/sounding-rocket",
 ]
+checks = ["BEN-34", "BEN-35", "BEN-37", "BEN-38", "BEN-48"]
 covers = ["family-guidance", "family-recovery", "family-instruments"]
 
 [[package]]
@@ -2221,6 +2224,7 @@ owns = [
   "packs/base/families/separation", "packs/base/families/fairing", "packs/base/families/power",
   "packs/base/families/communications", "packs/base/families/structure", "packs/base/reference/orbital",
 ]
+checks = ["BEN-40"]
 
 [[package]]
 id = "orbit/long-shot-proof"
@@ -2294,7 +2298,7 @@ needs = [
 ]
 owns = [
   "crates/helio-ui-help", "crates/helio-ui-manifest", "crates/helio-ui-start", "packs/base/text",
-  "packs/base/procedures/sounding-rocket", "packs/base/reference/sounding-rocket",
+  "packs/base/procedures/sounding-rocket",
 ]
 checks = ["IFC-11"]
 covers = ["campaign-start", "proc-sounding", "guided-steps"]
@@ -2358,7 +2362,7 @@ needs = [
 owns = [
   "crates/helio-game", "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
-checks = ["RUN-25", "SAV-05"]
+checks = ["RUN-25", "SAV-05", "BEN-36", "BEN-39", "BEN-45", "BEN-46"]
 
 [[package]]
 id = "orbit/speed"
@@ -2682,6 +2686,7 @@ owns = [
   "crates/helio-shape", "crates/helio-content", "crates/helio-design", "crates/helio-ui-bench", "packs/base/families/probe",
   "packs/base/families/power", "packs/base/families/communications",
 ]
+checks = ["BEN-41", "BEN-42"]
 covers = ["family-probe", "family-power", "family-communications", "rtg"]
 
 [[package]]
@@ -2696,6 +2701,7 @@ owns = [
   "crates/helio-shape", "crates/helio-content", "crates/helio-design", "crates/helio-ui-bench", "packs/base/families/capsule",
   "packs/base/families/thrusters", "packs/base/families/separation", "packs/base/families/fairing",
 ]
+checks = ["BEN-44"]
 covers = ["family-capsule", "family-thrusters", "family-separation"]
 
 [[package]]
@@ -2708,6 +2714,7 @@ cut = 3
 what = "Solid motors a player can design."
 needs = ["release/crew-families", "release/tests", "release/hardware"]
 owns = ["packs/base/families/solid"]
+checks = ["BEN-47"]
 covers = ["family-solid"]
 
 [[package]]
@@ -2842,6 +2849,7 @@ owns = [
   "packs/base/campaign", "crates/helio-world-agency", "crates/helio-ui-help", "packs/base/text",
   "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
+checks = ["BEN-43"]
 covers = ["campaign-start", "rules", "guided-steps", "wording", "hints", "checkrides"]
 
 [[package]]

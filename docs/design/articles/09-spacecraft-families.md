@@ -46,16 +46,16 @@ What stays up there or comes back: power, radio, bus, capsule and instruments. R
 
 **The sum.** Each second THP-M11 adds what is made, takes off what is drawn, and lets the battery carry the difference. When that isn't enough it switches loads off by the seven priorities of THP-M11, the highest number first:
 
-| Priority | Loads of these families |
+| Part | Its loads, each with its power and its priority |
 |---|---|
-| 6 | Lights |
-| 5 | Instruments, a recorder |
-| 3 | The rest of a cabin |
-| 2 | The sender of a radio |
-| 1 | What holds the aim: the electronics of a guidance unit's steering, jets, a bus on three axes. Heaters of a bus, and the receiver of a radio |
-| 0 | A guidance unit's program and gyros, the logic of a bus, control boxes, the fan of a cabin |
+| Guidance unit (8.2) | `program` and gyros of all copies, 0. `steering`, 143 W for each copy and what moves vanes or gimbal, 1. `receiver`, 14.7 W for each copy, 1. `sender`, `4 radio_power` for each copy, 2 |
+| Jets | `valves`, `valve_power` while they are open, 1 |
+| Radio | `receiver`, 8.7 W and 2 with a transponder, 1. `sender`, `4 transmit_power`, 2 |
+| Bus | `logic`, 4 W, 0. `axes`, 21 W with `three-axis`, 1. `heaters`, 1. `recorder`, 4 W, 5 |
+| Capsule | `switching`, its own wires and gauges, 40 W, 0. `fans`, 63 W for each person, 0. `cabin`, pumps and regulators, 30 W with a crew, 3. `lights`, 20 W, 6 |
+| Instrument | `instrument`, 5 |
 
-A family file names the priority of each load (`power_priority`), and the player may change it, in a Procedure or by hand.
+Together the loads of a part are its figure `power`. A family file lists them in a table `[loads]`, each with `power`, an expression, and `priority`. The player may change a priority, in a Procedure or by hand.
 
 | Channel | Shown as | Type | Range, states | Default | Always | Does or reads |
 |---|---|---|---|---|---|---|
@@ -128,7 +128,7 @@ assembly   = "= 40 h + 8 h * sensor_count"
 | `sender` | Sender | `command.switch` | `off`, `on` | `off` | yes | |
 | `rate` | Data rate | `command.switch` | `step-1` to `step-8` | `step-1` | yes | |
 | `set`, with `cold` | Radio set | `command.switch` | `first`, `second` | `first` | no | |
-| `signal` | Signal | `measure.signal`, to −50 dBm | | | yes | At the ground. The station measures it, so it is no sensor of the radio |
+| `signal` | Signal | `measure.signal`, to −50 dBm | | | no | At the ground. The station measures it, so it is no sensor of the radio, and costs nothing |
 | `heard` | Heard from the ground | `measure.signal`, to −50 dBm | | 1, 0 to 1 | no | At the vehicle |
 
 "Switch on the sender", "the sender was switched on". "Send at step 3", "it sent at step 3".
@@ -195,7 +195,7 @@ assembly = "= 40 h + 8 h * sensor_count"
 | `surface_area`, `room` | `π d h + π d²/2`, and `π d² h/4 − box_volume` |
 | `boxes_needed` | `(boxed_mass + recorder + logic) / 1,200 kg/m³` (F) |
 | `dry_mass` | `0.265 M + shutters + boxes + sensors + recorder + logic`, `M` the rated mass: frame 0.16, wires 0.07, warmth 0.035. Shutters `5 kg/m² · 0.08 surface_area`. Boxes `6 V^(2/3) (box_wall − 1 mm) · 2,700 kg/m³`. Sensors 1.0 kg, or 7.0 on three axes. Recorder `7 + 4.2e-4 sqrt(bits)`. Logic 3.1 kg with `spin`, 5.2 on three axes, twice with a spare (R) |
-| `power` | 4 W, 25 on three axes, 4 with a recorder, and the heaters |
+| `power` | 4 W, 25 on three axes, 4 more with a recorder, and the heaters |
 
 | Reason | When | What the Bench says |
 |---|---|---|
@@ -276,9 +276,9 @@ assembly = "= 80 h + 8 h * sensor_count"
 | Retro impulse 200 kN s | 146 | 159 | 187 | 0 | 723 | 723 | 2,314 |
 | Balance off center by 60 mm | 146 | 159 | 128 | 0 | 711 | 711 | 2,314 |
 | `crew-cabin` for one, of `base.first-hop` | 146 | 159 | 0 | 224 | 773 | 1,069 | 4,289 |
-| The same for 3 days | 146 | 159 | 0 | 288 | 841 | 1,137 | 4,289 |
+| The same for 3 days, `absorber` 6 kg | 146 | 159 | 0 | 288 | 841 | 1,137 | 4,289 |
 | The same with `oxygen-nitrogen` at 1.01 bar | 146 | 159 | 0 | 243 | 793 | 1,089 | 4,289 |
-| The same with 2 people, base 2.30 m | 275 | 233 | 0 | 431 | 1,241 | 1,537 | 5,769 |
+| The same with 2 people, base 2.30 m, `cap_radius` 2.46 m, `absorber` 4 kg | 275 | 233 | 0 | 431 | 1,241 | 1,537 | 5,769 |
 
 | Figure | Formula |
 |---|---|
@@ -290,7 +290,7 @@ assembly = "= 80 h + 8 h * sensor_count"
 | Its parts | Frame `169 (surface_area/12.91 m²)^1.73` (R, through three capsules). Shield `1.1 ρ shield_area shield_thickness`, ρ 1,850 or 513 kg/m³ (AER-M17). Side `8.1 kg/m² · side_area` for shingles and blankets, and 30 kg/m² for the lid (F). 105 kg are wires, switches and instruments. People `n (152.1 kg + 100 kg/m · couch_stroke)`. Bag 6% of what stands before it in the formula and of 230 kg for what is put into the capsule. Retro `10 kg + 2 m_p`, `m_p = retro_impulse/(230 s · g0)`. The factor with `balance_offset` is lead at the rim (F) |
 | `tower_mass` | `3.7 escape_thrust · 0.78 s/(230 s · g0)`. It is no part of `dry_mass` |
 | Mass of the cabin | `1.47 m_O2 + 5.9 sqrt(4.4 m_O2) + 0.96 V + 4 V^(2/3) + 2.2 n + 1.2 m_LiOH + 1.25 m_w + m_O2 + 0.9 n · days + 12 p V`, and `8 + 0.3 V` with nitrogen (R, the last two F). `V` is 46% of the volume. `m_O2 = 1.3 (1.0 n + 0.35) · days`, `m_w = 14.95 n · days`, of which 12.2 is evaporated to cool the cabin, as in Mercury |
-| `power` | 40 W, with a crew `50 + 63 n` more: 20 for the lights and 63 for the fans of each suit |
+| `power` | 40 W, with a crew `50 + 63 n` more: 20 for the lights, 30 for pumps and regulators and 63 for the fans of each suit (9.1) |
 | `entry_load`, `shield_back` | AER-M13 and M17 for the plan. `lift` 0 without `balance_offset`, else by AER-M9 from the angle at which the capsule balances |
 | `escape_load` | `escape_thrust` over the weight of all that it pulls, which is everything above the joint under the capsule and the tower itself: 19 g for `base.first-hop` |
 | `oxygen_share` | 1 for `oxygen`. For `oxygen-nitrogen` the regulator holds 200 hPa of oxygen in what the crew breathes in, as at sea level: `200 hPa/(cabin_pressure − 63 hPa)`, at most 1 (F) |
@@ -376,7 +376,7 @@ assembly = "= 200 h + 8 h * sensor_count"
 
 | Id | Shown as | Names, or range and step | Default | Touches | What it is, and its price both ways |
 |---|---|---|---|---|---|
-| `type` | Instrument | The sixteen below | `pressure-gauge` | all | |
+| `type` | Instrument | The sixteen below | `pressure-gauge` | all | What it is. Not a trade, so no other type is the price of this one |
 | `copies` | Copies | 1 to 4, 1 | 1 | instrument | Two settle whether a jump is real. Mass and power |
 | `aperture` | Lens, across | `camera` 10 to 500 mm, else 0 to 0, 1 mm | 30 mm | instrument | Sees finer. Heavier by its square |
 | `boom` | On a boom of | `magnetometer` 0 to 15.0 m, else 0 to 0, 0.1 m | 0 | boom | Away from the vehicle's own field. Mass, and one more thing to swing out |
@@ -419,7 +419,7 @@ Mass and power are those of real instruments (R, 6.6), bits and hours are first 
 | `boom_out`, with a boom | Boom | `command.guarded` | `folded`, `out` | `folded` | yes | Swings it out, for good |
 | One reading, by `type`: `pressure`, `temperature`, `angle`, `field`, `speed`, `dose_rate`, `count_rate` | The instrument's name | `measure.pressure` and so on, `dose_rate` is `measure.dose-rate` and `count_rate` is `measure.count-rate` | the column "Its channel" | 1 for each copy, 0 to 1 | no | What it measures at this moment. The Record keeps the whole data |
 
-The file holds all seven, each with an `if` such as `if = "type == magnetometer"`. The end of the scale is a constant that depends on `type`. Camera, grenades and entry package have no reading.
+The file holds all seven, each with an `if` such as `if = "reads_field > 0"`, a constant that hangs on `type`. The end of the scale is a constant that depends on `type`. Camera, grenades and entry package have no reading.
 
 "Switch on the magnetometer", "the magnetometer was switched on". "Swing out the boom", "the boom was swung out".
 
