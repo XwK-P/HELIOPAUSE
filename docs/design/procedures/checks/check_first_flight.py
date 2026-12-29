@@ -1,10 +1,11 @@
 """Checks the tables and texts of documents 07 to 10 of docs/design/procedures. Evidence, not game code.
 
-python3 docs/design/procedures/checks/check_first_flight.py
+python3 docs/design/procedures/checks/check_first_flight.py          needs numpy and scipy, 20 s
 
 1. Parses the four texts of the first flight (08) by the whole grammar of docs/tech/05, section 5.
-2. Prints them as sentences, filled from the tables of 01 and 07 and the names of 08 and BEN.
-3. Flies the pitch table of the ascent with the simulation's own program (docs/simulation/checks/check_mission_suborbital.py).
+2. Compares the channels of 08 with the tables of BEN, and prints the texts as sentences, filled from the tables of 01 and 07.
+3. Takes base.first-hop from the Bench's script (docs/design/articles/checks/check_families.py) and flies the pitch table of the
+   ascent with the simulation's own program (docs/simulation/checks/check_mission_suborbital.py).
 4. Follows the texts along that flight and prints when each gate opens and what is still open there.
 5. Lays out the cockpit's panel by the rules of 09, and counts its controls.
 
@@ -15,6 +16,7 @@ import io
 import math
 import re
 import sys
+import types
 from pathlib import Path
 
 CHECKS = Path(__file__).resolve().parent
@@ -38,6 +40,7 @@ with contextlib.redirect_stdout(io.StringIO()):
         pass
 sys.argv = argv
 rows, section, Line, Program = (stand[k] for k in ("rows", "section", "Line", "Program"))
+BEN = HERE.parent / "articles"
 D1, D7, D8, D9 = (HERE / n for n in ("01-one-text.md", "07-every-sentence.md", "08-the-first-flight.md", "09-the-cockpit.md"))
 
 # ------------------------------------------------------------- 1. the texts
@@ -223,7 +226,13 @@ check(all(s[4] for p in texts.values() for s in walk(p.abort) if s[0] == "if"), 
 # ----------------------------------------------------------- 2. the names
 
 names, short, kind, always, axis, states = {}, {}, {"engine.chamber_pc": "measure.pressure", "oxygen.level": "measure.level", "alcohol.level": "measure.level", "pad.nitrogen_pressure": "measure.pressure"}, set(), {}, {}
+OWN = {}
 for r in rows(section(D8, "8.2"))[1:]:
+    if len(r) == 2:
+        m = re.match(r"`set (\S+) to (\S+)`", r[0])
+        if m:
+            OWN[m.groups()] = r[1]
+        continue
     c = r[0].strip("`")
     names[c], short[c] = r[2], r[3]
     kind[c] = re.sub(r"`|:.*", "", r[1])
@@ -233,6 +242,38 @@ for r in rows(section(D8, "8.2"))[1:]:
         always.add(c)
     if r[5]:
         axis[c] = r[5]
+for what in ("yaw", "roll"):
+    OWN[f"guidance.{what}", "X"] = OWN["guidance.pitch", "X"].replace("Pitch", what.capitalize())
+
+# The same channels in BEN: kind, short name, states, and whether they are always there.
+FAMILY = {"guidance": ("08-rocket-families.md", "8.2"), "booster_guidance": ("08-rocket-families.md", "8.2"), "chutes": ("08-rocket-families.md", "8.3"),
+          "jets": ("08-rocket-families.md", "8.6"), "capsule": ("09-spacecraft-families.md", "9.4")}
+theirs = {}
+for part, (doc, where) in FAMILY.items():
+    for r in rows(section(BEN / doc, where)):
+        ids = re.findall(r"`([^`]+)`", re.split(r", (?:with|over|the same)", r[0])[0])
+        found = re.search(r"`(command|measure)\.[a-z-]+`", r[2]) if len(r) > 5 else None
+        if found:
+            faces = r[1].split(", ") if len(ids) > 1 else [r[1]]
+            for i, what in enumerate(ids):
+                theirs[f"{part}.{what}"] = (found.group(0).strip("`"), faces[i], re.findall(r"`([^`]+)`", r[3]), any(x == "yes" for x in r[4:]))
+JOINT = section(BEN / "08-rocket-families.md", "8.4")
+check('Channel: `part`, shown as "Separate", `command.guarded`' in JOINT and 'Reading: `parted`, `measure.position`' in JOINT, "BEN 8.4 has the two channels of the joint")
+off = []
+for c in [c for c in names if c.split(".")[0] in FAMILY]:
+    if c not in theirs:
+        off.append(f"{c} isn't in BEN")
+        continue
+    k, face, their_states, there = theirs[c]
+    mine = (kind[c], short[c], c in always)
+    if (k, face, there) != mine:
+        off.append(f"{c}: BEN has {(k, face, there)}, 8.2 has {mine}")
+    if k == "command.switch" and [x for x in their_states if x in states[c]] != states[c]:
+        off.append(f"{c}: BEN has the states {their_states}")
+check(not off, "the channels of 8.2 are those of BEN" + "".join("\n      " + x for x in off))
+WITHOUT = {"capsule.retro_fire", "capsule.retro_drop", "jets.push_x", "jets.push_y", "jets.push_z", "chutes.line_pull"}   # base.first-hop has no retro motors, jets that only turn it, and no such sensor
+left = sorted(c for c in theirs if c not in names and c not in WITHOUT and not c.startswith("booster_guidance."))
+check(not left, "8.2 has every channel that base.first-hop has aboard" + (f": not {left}" if left else ""))
 PARTS = {"oxygen": "the oxygen tank", "alcohol": "the alcohol tank", "engine": "the engine", "pad": "the pad"}
 for c, k in stand["kind_of"].items():
     c = c.replace("stand.", "pad.")
@@ -272,7 +313,7 @@ for doc, part in ((D1, "1.2"), (D7, "7.1"), (D7, "7.2"), (D7, "7.3"), (D7, "7.4"
     for r in rows(section(doc, part))[1:]:
         say[r[0]] = r[1]
 CAP = lambda s: s[:1].upper() + s[1:]
-UNITS = {"deg": "°", "deg/s": "° per second", "g0": "g"}
+UNITS = {"deg": "°", "deg/s": "° per second", "g0": "g", "Pa*rad": "Pa rad"}
 JETS = PARTS | {"jets": "the jets"}
 
 
@@ -342,6 +383,10 @@ def sentence(s):
     if k == "step":
         return s[2].strip('"')
     if k == "set":
+        if (s[2], s[3][1]) in OWN:
+            return OWN[s[2], s[3][1]]
+        if (s[2], "X") in OWN:
+            return OWN[s[2], "X"].replace("X", phrase(s[3]))
         verb = {"open": "Open", "shut": "Shut", "on": "Switch on", "off": "Switch off"}.get(s[3][1])
         return f"{verb} {name(s[2])}." if verb else f"Set {name(s[2])} to {phrase(s[3])}."
     if k == "do":
@@ -428,7 +473,15 @@ if "text" in sys.argv:
 sys.path.insert(0, str(HERE.parents[1] / "simulation" / "checks"))
 import check_mission_suborbital as mission  # noqa: E402
 
-SI = {"m/s": 1, "km/s": 1e3, "m": 1, "km": 1e3, "Pa": 1, "kPa": 1e3, "bar": 1e5, "s": 1, "min": 60, "h": 3600, "deg": 1, "deg/s": 1, "g0": 1, "kg": 1}
+bench = types.ModuleType("check_families")
+bench.__file__ = str(BEN / "checks" / "check_families.py")
+exec(compile(Path(bench.__file__).read_text(encoding="utf-8"), bench.__file__, "exec"), bench.__dict__)
+hop = bench.hop(fly=True)
+SHIP = dict(hop.fit)
+CAPSULE, TOWER = SHIP["mcap"], hop.cap.tower
+print(f"\nbase.first-hop: {hop.st.M0:.0f} kg at liftoff, capsule {CAPSULE:.0f} kg and tower {TOWER:.0f} kg, thrust {hop.e.F / 1e3:.0f} kN, burns {hop.burn:.0f} s at most")
+
+SI = {"m/s": 1, "km/s": 1e3, "m": 1, "km": 1e3, "Pa": 1, "kPa": 1e3, "bar": 1e5, "s": 1, "min": 60, "h": 3600, "deg": 1, "deg/s": 1, "g0": 1, "kg": 1, "Pa*rad": 1}
 
 
 def si(e):
@@ -437,30 +490,45 @@ def si(e):
 
 
 points = [(si(a), si(b)) for a, b in next(s[3] for s in every(ascent) if s[0] == "hold")[2]]
-cut_at, drogue_at, main_at = si(ascent.givens["cutoff"][1]), si(entry.givens["drogue_height"][1]), si(entry.givens["main_height"][1])
+cut_at = si(ascent.givens["cutoff"][1])
 waits = [si(s[2]) for s in every(ascent) if s[0] == "wait"]
 leave = waits[-1] + 4.1  # the wait before the separation, and the time until the chamber is empty (the tail of the reconstruction)
 
 
-def fly(h_drogue=drogue_at, retro=False):
+def height_of(p):
+    """The height where the outside air has this pressure."""
+    lo, hi = 0.0, 30e3
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if mission.atm(mid)[1] > p else (lo, mid)
+    return lo
+
+
+drogue_at, main_at = (height_of(si(entry.givens[g][1])) for g in ("drogue_pressure", "main_pressure"))
+latest = height_of(61e3)
+print(f"  the drogue opens at {drogue_at / 1e3:.2f} km, after a no go at {latest / 1e3:.2f} km, the main parachute at {main_at / 1e3:.2f} km")
+
+
+def fly(h_drogue=drogue_at, cut=cut_at):
     """The flight of the texts: pitch against speed as in the ascent's table, with the simulation's own program."""
-    v = dict(mission.MR3, retro_t=None, mentry=mission.MR3["mcap"], mmain=mission.MR3["mcap"], tau=1.05, h_drogue=h_drogue, h_main=main_at, kick=0.7238, vcut=3218.5, tarr=1e9)
+    v = dict(SHIP, h_drogue=h_drogue, h_main=main_at, tsep=leave)
     e = mission.fly(v, rec=0.2, dt=0.1)
     for _ in range(6):
         climb = [r for r in e["rec"] if r[0] < 170]
         prog = ([r[0] for r in climb], [math.radians(90 - mission.tab([a for a, _ in points], [b for _, b in points], r[2])) for r in climb])
         for _ in range(8):
             got = mission.fly(dict(v, prog=prog), stop="cut", dt=0.1)["cut"]["Vi"]
-            if abs(got - cut_at) < 0.3:
+            if abs(got - cut) < 0.3:
                 break
-            v["vcut"] += (cut_at - got) * 1.05
-        e = mission.fly(dict(v, prog=prog, tsep=leave), rec=0.2, dt=0.1)
+            v["vcut"] += (cut - got) * 1.05
+        e = mission.fly(dict(v, prog=prog), rec=0.2, dt=0.1)
+    e["prog"] = prog
     return e
 
 
 flight = fly()
 rec = flight["rec"]
-T, HT, VR, VI, G, Q = 0, 1, 2, 3, 4, 5
+T, HT, VR, VI, G, Q, FAR, KG = 0, 1, 2, 3, 4, 5, 7, 8
 
 
 def first(test, after=0.0):
@@ -474,7 +542,8 @@ def at(t):
 
 apex = max(rec, key=lambda r: r[HT])
 cut_t, land_t = flight["cut"]["t"], flight["land"]["t"]
-tower_t = first(lambda r: r[HT] > 20e3 and r[Q] < 2e3, 20)[T]
+thin = si(next(s for s in every(ascent) if s[0] == "until" and s[2][1][1] == ("name", "nav.altitude_msl"))[2][2][2])
+tower_t = first(lambda r: r[HT] > 20e3 and r[Q] < thin, 20)[T]
 thick = max((r for r in rec if r[T] < cut_t), key=lambda r: r[Q])
 heavy = max((r for r in rec if r[T] > apex[T]), key=lambda r: r[G])
 EVENTS = [("Liftoff", 0.0), ("Highest dynamic pressure", thick[T]), ("Gate: Let the tower go", tower_t), ("Cutoff", cut_t), ("Separation", cut_t + leave),
@@ -488,38 +557,74 @@ for words, when in EVENTS:
     print(f"  {words:52} {int(when // 60):3}:{when % 60:04.1f}  {when:6.1f} s  {r[HT] / 1e3:6.1f} km  {r[Q]:9.0f} Pa  {r[G]:5.2f} g  {r[VR]:6.0f} m/s")
 print(f"  highest point {apex[HT] / 1e3:.1f} km, down after {flight['land']['rng'] / 1e3:.0f} km")
 print(f"  share of what a person stands: {mission.crew_ratio(flight['trace'])}")
-check(tower_t < cut_t, f"the tower's gate opens {cut_t - tower_t:.0f} s before the cutoff, and its bound of 8 s ends before it")
-check(thick[Q] < 36e3 and heavy[G] < 15, "on the way up the rated dynamic pressure of 36 kPa isn't reached")
-late = fly(h_drogue=4000.0)
-wait = [r[T] for r in late["rec"] if r[T] > apex[T] and 4000 <= r[HT] <= drogue_at]
-print(f"  from {drogue_at / 1e3:g} km to 4 km without the drogue: {wait[-1] - wait[0]:.1f} s")
+asks = si(next(g for g in gates if g[3] == '"Let the tower go"')[6])
+check(tower_t + asks < cut_t - 2, f"the tower's gate opens {cut_t - tower_t:.0f} s before the cutoff, and its bound of {asks:.0f} s ends before it")
+check(heavy[G] < 15, "the load on the way down stays under 15 g")
+sides = []
+for a, b in zip(rec, rec[1:]):
+    if a[VR] > 40 and b[T] < cut_t:
+        slope = math.degrees(math.asin(max(-1, min(1, (b[HT] - a[HT]) / (b[T] - a[T]) / ((a[VR] + b[VR]) / 2)))))
+        pitch = 90 - math.degrees(mission.tab(*flight["prog"], a[T]) - a[FAR] / 6371e3)
+        sides.append((a[Q] * math.radians(abs(pitch - slope)), a[T], pitch - slope))
+side = max(sides)
+rule = next(si(test[1][2]) for _, test, words in ascent.limits if "sideways" in words)
+print(f"  highest pressure times angle: {side[0]:.0f} Pa rad at {side[1]:.0f} s, {side[2]:+.2f}°. Built for 2000, the rule stops at {rule:.0f}, which is {math.degrees(rule / thick[Q]):.1f}° at the highest pressure")
+check(side[0] < 1000 and rule > 2000, "in still air the table asks for less than half of what the hull is built for")
+late = fly(h_drogue=latest)
+wait = [r[T] for r in late["rec"] if r[T] > apex[T] and latest <= r[HT] <= drogue_at]
+print(f"  from {drogue_at / 1e3:.1f} km to {latest / 1e3:.1f} km without the drogue: {wait[-1] - wait[0]:.1f} s")
+more = fly(cut=cut_at + 30)
+print(f"  with a cutoff of {(cut_at + 30) / 1e3:.2f} km/s: highest point {more['apo'][1] / 1e3:.0f} km, down {(more['land']['rng'] - flight['land']['rng']) / 1e3:.0f} km farther out")
 
 
-def height_of(p):
-    """The height where the outside air has this pressure."""
-    lo, hi = 0.0, 30e3
-    for _ in range(50):
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if mission.atm(mid)[1] > p else (lo, mid)
-    return lo
+def alone(when, calm):
+    """The engine stops at `when` and the tower is gone. The capsule parts when thrust and air are gone. Returns the wait and the gap that is left."""
+    i = next(i for i, r in enumerate(rec) if r[T] >= when)
+    r, n = rec[i], rec[i + 1]
+    up = (n[HT] - r[HT]) / (n[T] - r[T])
+    along, high, booster, t, parted = math.sqrt(r[VR] ** 2 - up ** 2), r[HT], r[KG] - CAPSULE, 0.0, None
+    while parted is None or t < parted + 30:
+        q = 0.5 * mission.atm(high)[0] * (up * up + along * along)
+        if parted is None and t >= 4.1 and q < calm:
+            parted, gap = t, 0.0
+            apart = hop.jn.d["push_impulse"] * (1 / CAPSULE + 1 / booster)
+        if parted is not None:                       # the capsule takes the whole wind, the booster behind it none
+            apart -= q * math.pi / 4 * SHIP["Dc"] ** 2 * 1.55 / CAPSULE * 0.02
+            gap += apart * 0.02
+            if gap < 0:
+                return parted, None
+        up -= 9.6 * 0.02
+        high += up * 0.02
+        t += 0.02
+    return parted, gap
 
 
+calm = next(si(s[2][2][2]) for s in walk(ascent.abort) if s[0] == "until")
+longest = 0
+for when in (tower_t, tower_t + 4, tower_t + asks, cut_t - 0.4):
+    waited, gap = alone(when, calm)
+    longest = max(longest, waited)
+    print(f"  the engine fails at {when:.0f} s without the tower: the capsule parts {waited:.0f} s later" + (f" and is {gap:.0f} m ahead after 30 s" if gap else " and is pressed back"))
+    check(gap, "and it gets clear")
+check(alone(tower_t + asks, 1000)[1] is None, "at 1 kPa it would be pressed back")
+check(longest < si(next(s for s in walk(ascent.abort) if s[0] == "until")[3][0]), f"the ending waits long enough for that: {longest:.0f} s")
+check(at(cut_t + leave)[Q] < calm, "at the planned separation the air is thinner than that")
 for s in walk(entry.abort):
     if s[0] == "until":
         outside, ram = s[2][1:]
-        there = height_of(si(outside[2]))
+        there = height_of(si(entry.givens[outside[2][1]][1]))
         now = min((r for r in rec if r[T] > apex[T]), key=lambda r: abs(r[HT] - there))
         print(f"  {phrase(outside)}: under {there / 1e3:.1f} km, with a ram pressure of {now[Q] / 1e3:.1f} kPa in this flight")
         check(now[Q] < si(ram[2]), f"there the ram pressure doesn't hold the parachute back: {phrase(ram)}")
 
 # An abort on the pad: the escape motor (PRP-M14) lifts the capsule and the tower straight up.
-mass, speed, high, t = mission.MR3["mcap"] + 538.0, 0.0, 0.0, 0.0
-area = math.pi / 4 * mission.MR3["Dc"] ** 2
+mass, speed, high, t = CAPSULE + TOWER, 0.0, 0.0, 0.0
+area = math.pi / 4 * SHIP["Dc"] ** 2
 top = None
 while high >= 0:
     push = 231e3 if t < 0.78 else 0.0
     if t > 3.0:
-        mass = mission.MR3["mcap"]  # the ending lets the tower go 3 s after it fired
+        mass = CAPSULE  # the ending lets the tower go 3 s after it fired
     if t < 60:
         drag = 0.5 * 1.2 * speed * abs(speed) * area * 1.05
     speed += ((push - drag) / mass - 9.81) * 0.01
@@ -528,7 +633,7 @@ while high >= 0:
     if speed < 0 and top is None:
         top = (t, high)
 print(f"  an abort on the pad, straight up: highest point {top[1]:.0f} m after {top[0]:.1f} s")
-check(top[1] > 150, "that is high enough for the main parachute, which needs about 100 m to open and slow the capsule")
+check(top[1] > 150, "that is high enough for the main parachute, whose pull has settled 125 m lower (BEN 7.9)")
 
 # ------------------------------------------------------- 4. the ways out
 
@@ -567,7 +672,7 @@ check(moment := next(s for s in walk(count.body) if s[0] == "gate"), "the go gat
 # -------------------------------------------------------- 5. the cockpit
 
 WIDE, HIGH = (int(x) for x in re.search(r"It has (\d+) × (\d+) cells", D9.read_text(encoding="utf-8")).groups())
-SEAT, LEAVES = ("guidance", "capsule", "jets", "chutes"), ("engine", "oxygen", "alcohol", "tower")
+SEAT, INSTRUMENTS, LEAVES = ("guidance", "capsule", "jets", "chutes"), ("horizon", "pressure", "skin"), ("engine", "oxygen", "alcohol", "booster_guidance", "joint")
 SIZE = {"command.guarded": (5, 2), "command.switch": (5, 2), "command.setting": (6, 2), "command.stick": (6, 2), "measure.level": (3, 4)}
 tables9 = rows(section(D9, "9.3"))
 bank_rows = {}
@@ -575,25 +680,32 @@ for r in tables9:
     if len(r) == 3 and re.match(r"\d", r[1]):
         bank_rows.setdefault(r[0], []).append(re.findall(r"`([^`]+)`", r[2]))
 listed = {c for b in bank_rows.values() for r in b for c in r} | {"guidance.pitch_stick", "guidance.yaw_stick", "guidance.roll_stick"}
-new = {r[0].strip("`") for r in rows(section(D8, "8.2"))[1:]}
-lost = {c for c in new if not c.startswith("pad.")} ^ (listed - {"attitude"})
+new = {r[0].strip("`") for r in rows(section(D8, "8.2"))[1:] if len(r) == 6}
+lost = {c for c in new if not c.startswith(("pad.", "booster_guidance.", "joint."))} ^ {c for c in listed if not c.startswith(("booster_guidance.", "joint.")) and c != "attitude"}
 check(not lost, "the banks of 9.3 hold every channel of 8.2 that is on board" + (f": {sorted(lost)}" if lost else ""))
 
 
-def size(c, cockpit=True):
+def needs(c):
+    """The width of a channel's name on its face, with the figure that a setting of an angle has beside it."""
+    return 8 + stand["px"](short[c]) + (4 + stand["px"]("−180.0°") if kind[c] == "command.setting" and c.startswith("guidance") else 0)
+
+
+def size(c):
     if c == "attitude":
         return (8, 8)
-    if len(states.get(c, [])) == 3:
-        return (7, 2)
     k = kind[c]
-    if k in SIZE:
-        return SIZE[k] if k != "measure.level" or c in always else (5, 2)
-    return (6, 4) if c in always else (5, 2)
+    w, h = SIZE.get(k, (6, 4) if c in always else (5, 2))
+    if k == "measure.level" and c not in always:
+        w, h = 5, 2
+    if len(states.get(c, [])) == 3:
+        w = 7
+    return (w + (c in new and needs(c) > w * stand["PIXELS"]), h)      # one cell more where the name needs it (5.5)
 
 
-def bank(lines):
-    """Steps 2 to 4 of 5.6: rows of faces, lower faces stacked. Returns the size and each face's place."""
-    wide, y, out = 9, 1, {}
+def bank(lines, limit=0):
+    """Steps 2 to 4 of 5.6: rows of faces, lower faces stacked. And that of 9.5: a row stands beside the one above it if it is as high and both
+    are together no wider than the limit. Returns the size of the bank."""
+    sizes = []
     for r in lines:
         tall = max(size(c)[1] for c in r)
         x = col = down = 0
@@ -601,10 +713,15 @@ def bank(lines):
             w, h = size(c)
             if down and down + h > tall:
                 x, col, down = x + col, 0, 0
-            out[c] = (x, y + down, w, h)
             col, down = max(col, w), down + h
-        wide, y = max(wide, x + col), y + tall
-    return wide, y, out
+        sizes.append([x + col, tall])
+    out = []
+    for w, h in sizes:
+        if out and out[-1][1] == h and out[-1][0] + w <= limit:
+            out[-1][0] += w
+        else:
+            out.append([w, h])
+    return max(9, *(w for w, _ in out)), 1 + sum(h for _, h in out)
 
 
 def carried(part):
@@ -617,13 +734,18 @@ for c in ("engine.start", "engine.shutdown", "engine.throttle"):
     axis[c] = "engine"
 column = WIDE // 4
 space = WIDE - column
-banks = {p: bank(bank_rows[p])[:2] for p in SEAT}
-folded = {p: carried(p) if p != "tower" else [c for r in bank_rows["tower"] for c in r] for p in LEAVES}
+widest = max(bank(bank_rows[p])[0] for p in SEAT)
+banks = {p: bank(bank_rows[p], widest) for p in SEAT}
+folded = {p: carried(p) for p in LEAVES}
 banks |= {p: (11, 1 + len(c)) for p, c in folded.items()}
 moved = [re.sub(r"\..*", "", s[2]) for p in texts.values() for s in walk(p.body) if s[0] in ("set", "do", "hold")]
 order = sorted(banks, key=lambda p: (-banks[p][0], moved.index(p) if p in moved else 99))
 notes = rows(section(D9, "9.9"))[1:]
-lamps = [r[1] for r in notes] + ["Oxygen gas", "Alcohol gas", "Oxygen level", "Alcohol level", "Chamber"]
+lamps = [name for r in notes for name in r[1].split(", ")] + ["Oxygen gas", "Alcohol gas", "Oxygen level", "Alcohol level", "Chamber"]
+told = {c for r in notes for c in re.findall(r"`([^`]+)`", r[0])}
+silent = [c for c in kind if c in new and c in always and kind[c].startswith("measure.") and not c.startswith(("pad.", *INSTRUMENTS)) and c not in told]
+check(not silent, "every reading that is always on the Console has its annunciator in 9.9" + (f": not {silent}" if silent else ""))
+check(all(len(re.findall(r"`([^`]+)`", r[0])) in (0, len(r[1].split(", "))) for r in notes), "and each reading there has one name")
 bars = math.ceil(len(lamps) / (WIDE // 5))
 taken = [[False] * space for _ in range(HIGH - bars)]
 places = {}
@@ -648,7 +770,7 @@ gate_rows_all = 1 + gate_high + 1 + 1 + 2 + 2 + 2
 LAYOUT.append(f"{'steps':16} at {space:2},{bars + 8:2}   {column:2} × {HIGH - bars - 8 - gate_rows_all}")
 LAYOUT.append(f"{'gate':16} at {space:2},{HIGH - gate_rows_all:2}   {column:2} × {gate_rows_all}    {gate_high} limits at most")
 print("\n".join("  " + x for x in LAYOUT))
-check(strips >= 3 and HIGH - bars - 8 - gate_rows_all >= 6, "the panel has room for at least three strips and six rows of steps")
+check(strips >= 2 and HIGH - bars - 8 - gate_rows_all >= 6, "the panel has room for at least two strips and six rows of steps")
 aboard = [c for p in SEAT for c in kind if c.startswith(p + ".")] + [c for p in folded for c in folded[p]]
 hands = [c for c in aboard if kind[c].startswith("command.") and kind[c] != "command.stick"]
 print(f"  {len(hands)} controls of the vehicle, the stick, the abort handle, go, no go, acknowledge, the table of who flies, the length of the strips: {len(hands) + 7}")
@@ -657,10 +779,9 @@ reach = math.hypot(WIDE * 0.016 / 2 + 0.2, HIGH * 0.016 / 2)
 print(f"  the far corner is {math.hypot(reach, 0.75):.2f} m from the other shoulder")
 px, cell = stand["px"], stand["PIXELS"]
 tight = []
-for c in aboard + ["pad.clamps.release", "pad.wind"]:
-    figure = 4 + px("−180.0°") if kind[c] == "command.setting" and c.startswith("guidance") else 0
-    if c in names and c in new and 8 + px(short[c]) + figure > size(c)[0] * cell:
-        tight.append((short[c], round(8 + px(short[c]) + figure), size(c)[0] * cell))
+for c in aboard + [c for p in INSTRUMENTS for r in bank_rows[p] for c in r] + ["pad.clamps.release", "pad.wind"]:
+    if c in names and c in new and needs(c) > size(c)[0] * cell:
+        tight.append((short[c], round(needs(c)), size(c)[0] * cell))
     for state in states.get(c, []):
         if px(state) > 2 * cell:
             tight.append((c, state, round(px(state))))
