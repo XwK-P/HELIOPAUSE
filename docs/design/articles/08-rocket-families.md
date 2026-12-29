@@ -100,20 +100,20 @@ assembly = "= 40 h + 8 h * sensor_count"
 | `radio_power` | Radio | 0 to 50.0 W, 0.1 W | 2.0 W | radio | Reaches farther, draws four times what it sends. 0 is no radio |
 | `copies` | Copies | 1 to 3, 1 | 1 | sensing, program, radio | Two tell that one is wrong, three tell which (FLR-M7). All boxes but battery and steering are there so often |
 
-| Change | Power, W | Battery lasts, min | Radio reaches, km | Side force of a pair of vanes, share of thrust | Dry mass, kg | Work, h |
-|---|---|---|---|---|---|---|
-| **Default**: the sounding rocket | 496 | 44 | 4,072 | 0.076 | 69.3 | 988 |
-| `platform` | 486 | 44 | 4,072 | 0.076 | 112.5 | 2,188 |
-| `none` for the inertial unit | 246 | 88 | 4,072 | 0.076 | 52.5 | 688 |
-| `clock` | 478 | 45 | 4,072 | 0.076 | 63.8 | 828 |
-| `computer` | 566 | 38 | 4,072 | 0.076 | 94.8 | 1,988 |
-| `gimbal`, 5° | 500 | 43 | 4,072 | none | 60.2 | 1,018 |
-| Steering `none` | 293 | 74 | 4,072 | none | 34.3 | 668 |
-| Vanes of 0.020 m² | 496 | 44 | 4,072 | 0.038 | 66.4 | 988 |
-| Vanes turn 15° | 506 | 43 | 4,072 | 0.114 | 71.3 | 988 |
-| Battery 3,000 Wh | 496 | 327 | 4,072 | 0.076 | 89.3 | 1,040 |
-| Radio 10 W | 528 | 41 | 9,105 | 0.076 | 72.6 | 988 |
-| Two copies | 931 | 23 | 4,072 | 0.076 | 109.7 | 1,768 |
+| Change | Power, W | Battery lasts, min | Radio reaches, km | Side force of a pair of vanes, share of thrust | Four vanes take from the thrust | Dry mass, kg | Work, h |
+|---|---|---|---|---|---|---|---|
+| **Default**: the sounding rocket | 496 | 44 | 4,072 | 0.076 | 2.5% | 69.3 | 988 |
+| `platform` | 486 | 44 | 4,072 | 0.076 | 2.5% | 112.5 | 2,188 |
+| `none` for the inertial unit | 246 | 88 | 4,072 | 0.076 | 2.5% | 52.5 | 688 |
+| `clock` | 478 | 45 | 4,072 | 0.076 | 2.5% | 63.8 | 828 |
+| `computer` | 566 | 38 | 4,072 | 0.076 | 2.5% | 94.8 | 1,988 |
+| `gimbal`, 5° | 500 | 43 | 4,072 | none | none | 60.2 | 1,018 |
+| Steering `none` | 293 | 74 | 4,072 | none | none | 34.3 | 668 |
+| Vanes of 0.020 m² | 496 | 44 | 4,072 | 0.038 | 1.3% | 66.4 | 988 |
+| Vanes turn 15° | 506 | 43 | 4,072 | 0.114 | 2.5% | 71.3 | 988 |
+| Battery 3,000 Wh | 496 | 327 | 4,072 | 0.076 | 2.5% | 89.3 | 1,040 |
+| Radio 10 W | 528 | 41 | 9,105 | 0.076 | 2.5% | 72.6 | 988 |
+| Two copies | 931 | 23 | 4,072 | 0.076 | 2.5% | 109.7 | 1,768 |
 
 **What a program can wait for.** A vehicle carries out its Procedure alone as far as its program allows. Any other step waits for the radio. The sheet says so beside the step: "waits for the ground".
 
@@ -134,6 +134,7 @@ Cutting the engine at a measured speed and not by the clock took the splashdown 
 | `battery_time` | `0.9 battery_energy / power` |
 | `radio_reach` | GNC-M16 at 230 MHz: a whip of 0 dBi, a helix of 12 dBi and 1,500 K on the ground, 40,000 bits a second, 2 dB held back (F). Never beyond the horizon |
 | `side_force` | For a pair of vanes, as a share of thrust (PRP-M12): `1.2 q_e S · 4δ/sqrt(M_e²−1) / T`, with `q_e = p_e M_e²`. For a gimbal the sine of the angle |
+| `vane_loss` | What the four vanes of an engine take from its thrust while they stand straight, as a share of it (PRP-M12): `0.12 q_e S / T`. It counts in `liftoff-push`, in `speed-gained` and in every flight. Walls and frames are sized for the whole thrust |
 
 | Reason | When | What the Bench says |
 |---|---|---|

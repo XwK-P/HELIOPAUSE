@@ -151,21 +151,21 @@ A vehicle has one Margin Sheet (1.6): the lines of its parts, and these of `vehi
 | Id | Group | Value | Limit | Named |
 |---|---|---|---|---|
 | `liftoff-mass` | mass | Everything at the moment of liftoff | What the pad carries (7.7) | yes |
-| `liftoff-push` | mass | Thrust at sea level over weight | At least 1.15. Below that the rocket clears its tower too slowly to steer (F) | yes |
-| `speed-gained` | propellant | For each stage with an engine, the rocket equation, from ignition until its first tank is empty or its peroxide is gone. Specific impulse in flight: for the first stage a third of the way from sea level to vacuum (F), for the others that in vacuum | none: "what your path asks of it stands on the planner" | no |
+| `liftoff-push` | mass | Thrust at sea level, less what vanes take from it (8.2), over weight | At least 1.15. Below that the rocket clears its tower too slowly to steer (F) | yes |
+| `speed-gained` | propellant | For each stage with an engine, the rocket equation, from ignition until its first tank is empty or its peroxide is gone, less the share of thrust that vanes take. Specific impulse in flight: for the first stage a third of the way from sea level to vacuum (F), for the others that in vacuum | none: "what your path asks of it stands on the planner" | no |
 | `left` | propellant | For each tank, what remains when the stage stops | At least 0 | yes |
 | `battery` | power | For each stage: what its parts draw from two minutes before the liftoff to the end of the plan, over nine tenths of what its batteries hold | 100% | yes |
 | `power-later` | power | For a vehicle with generators: what is made, less what has to be made, a tenth being lost on the way, at the early edge, the middle and the late edge of the crossing band (7.10). For one with cells: the same in the worst sunlight of the plan | At least 0 | yes |
 | `air-pressure` | loads and wear | The greatest dynamic pressure of the plan | none | no |
 | `wind` | loads and wear | Dynamic pressure times angle, for the wind of the day's forecast (AER-M5) | `wind_allowance` | yes |
-| `steering` | loads and wear | Side force needed to hold the vehicle straight in the wind it is built for, over what its vanes, gimbals, rudders or jets give, at its worst while an engine burns and the air presses with over 10 kPa. The formula is below | 100% | yes, if `stability` is under 0 |
-| `stability` | loads and wear | Center of pressure behind the center of mass, in diameters, at its least on the way up while the air presses with over 10 kPa (AER-M8) | At least 0 without steering. None while something steers | no |
+| `steering` | loads and wear | Side force needed to hold the vehicle straight in the wind it is built for, over what its vanes, gimbals, rudders or jets give, at its worst while an engine burns and the air presses with over 10 kPa. The formula is below | 100% | yes |
+| `stability` | loads and wear | Center of pressure behind the center of mass, in diameters, at its least on the way up while the air presses with over 10 kPa (AER-M8) | At least 0 without steering. None while something steers | yes, without steering |
 | `crew-load` | loads and wear | The worst ratio of CRW-M12 over the plan, with a crew aboard | 100% | yes |
 
 - **The probe's three figures** are what the campaign document asks for (CAM 6.5). The three years come from the planner's crossing band and move with it.
-- **Where the masses sit,** for `stability` and `steering`: each part at the middle of its length, a box at its `height`, engine and vanes with the section that carries them, the escape tower with its capsule. The length of a vehicle is that of its hull sections, barrels, buses, capsules, fairings and solid motors. The 60 mm of a joint (8.4) and the tower aren't counted.
+- **Where the masses sit,** for `stability` and `steering`: each part at the middle of its length, a tank with what the engine has left in it by then, a box at its `height`, engine and vanes with the section that carries them, the escape tower with its capsule. The length of a vehicle is that of its hull sections, barrels, buses, capsules, fairings and solid motors. The 60 mm of a joint (8.4) and the tower aren't counted.
 - **Side force needed,** `F = |qα S C_N (x_p − x_m)/(ℓ − x_m)|`, with `qα` the `wind_allowance` at every moment, as if each moment were the windiest, `C_N` the slope of the normal force and `x_p` the center of pressure by AER-M8, both for the Mach number of that moment and the cross-section `S` of the hull at its fins (at its widest without fins), `x_m` the center of mass and `ℓ` the length, all from the tip. It acts at the lower end, where the vanes are, and rudders count as if they sat there too. Vanes count as new. `stability` is `(x_p − x_m)` over the diameter of the same cross-section.
-- **The outline for AER-M8** is what is on the vehicle at that moment, from the tip down: each cylinder and each cone is a segment, and a flat front, like the lid of a capsule, is one without length. A capsule is its neck, its cone and a cylinder as high as the cap of its shield is deep (9.4). The flow across the body, which AER-M8 adds at large angles, isn't counted, and neither is the tower. A vehicle that never meets such air on its way has neither of the two lines.
+- **The outline for AER-M8** is what is on the vehicle at that moment, from the tip down: each cylinder and each cone is a segment, and a flat front, like the lid of a capsule, is one without length. A capsule is its neck, its cone and a cylinder as high as the cap of its shield is deep (9.4). The flow across the body, which AER-M8 adds at large angles, isn't counted, and neither is the tower. A vehicle that never meets such air on its way has neither of the two lines, and one that nothing steers has only `stability`.
 - **A line that needs a path,** such as `air-pressure`, comes from a flight of the plan that the calculation makes with a point mass in the middle of all bands. Without a plan it is absent.
 - **Numbers of the head:** liftoff mass, length, thrust over weight, and the speed gained by each stage.
 
@@ -206,7 +206,7 @@ The first vehicle that flies (CAM 2.4, rung 4). It needs only the five families 
 | `chutes` | 55.8 |  |
 | `instrument` | 1.7 |  |
 
-It lifts off with 4,478 kg, is 7.79 m long and 1.10 m wide, and pushes 2.14 times its weight. Values that aren't defaults:
+It lifts off with 4,478 kg, is 7.79 m long and 1.10 m wide, and pushes 2.08 times its weight. Values that aren't defaults:
 
 | Part | Block | Values |
 |---|---|---|
@@ -220,24 +220,24 @@ It lifts off with 4,478 kg, is 7.79 m long and 1.10 m wide, and pushes 2.14 time
 | `guidance`, `chutes` | `base.sounding-guidance`, `base.sounding-chutes` | the defaults of 8.2 and 8.3 |
 | `instrument` | `base.pressure-gauge` | `pressure-gauge` of 9.5 |
 
-**What it does,** flown straight up with full tanks, in still air. The path is a point mass with the drag of AER-M8.
+**What it does,** flown straight up with full tanks, in still air. The path is a point mass with the drag of AER-M8, and the vanes take 2.5% of the thrust (8.2).
 
 | | |
 |---|---|
-| Greatest air pressure | 68 kPa, 39 s after liftoff at Mach 2.0 |
-| Engine stops | After 67.8 s, 42.1 km up, at 1,826 m/s and 8.2 g |
-| Peak | 219 km |
-| Nose skin, a meter behind the tip | 500 K. Aluminum of 1.6 mm would pass its 420 K |
-| Steering in the design wind | At most 89% of what the vanes give, 31 s after liftoff at Mach 1.4: 0.068 of the thrust, from a pair of vanes that gives 0.076 |
-| Coming down with the water gone | 10 g, then 43 m/s at 5 km. There the drogue opens, at 672 Pa |
+| Greatest air pressure | 67 kPa, 40 s after liftoff at Mach 2.0 |
+| Engine stops | After 67.8 s, 40.5 km up, at 1,762 m/s and 8.0 g |
+| Peak | 205 km |
+| Nose skin, a meter behind the tip | 493 K. Aluminum of 1.6 mm would pass its 420 K |
+| Steering in the design wind | At most 90% of what the vanes give, 32 s after liftoff at Mach 1.4: 0.068 of the thrust, from a pair of vanes that gives 0.076 |
+| Coming down with the water gone | 9 g, then 43 m/s at 5 km. There the drogue opens, at 672 Pa |
 | The main parachute | Opens at 3 km and 984 Pa, and pulls with 16 kN at most |
 | Landing in the sea | 722 kg at 8.4 m/s |
 
 **Why there is water in its nose.** This engine is strong for so small a rocket, and three things follow. The player can find each of them on the Bench.
 
-1. Without the water the rocket climbs to 560 km, and with an empty tank its engine makes it tail-heavy. It points the wrong way as soon as the vanes stop.
-2. The water keeps the nose ahead on the way up. It is worth 0.7 of a diameter in stability at the greatest air pressure.
-3. At the top the water has to go. With it, the rocket falls nose first like a dart, and passes 5 km at 1,160 m/s, where no parachute opens. Without it, the center of mass lies behind the middle of the outline, and the rocket falls flat across the wind, slow enough for a parachute.
+1. Without the water the rocket climbs to 525 km, and as its tanks run empty the engine makes it tail-heavy. From Mach 2.2 on, 35 s after liftoff, only the vanes hold it, and its stability falls to -1.5 diameters.
+2. The water keeps the nose ahead for longer, until Mach 3.3, 53 s after liftoff. From there on the vanes have little to do, because stability never falls under -0.4 diameters. At the greatest air pressure the water is worth 0.7 of a diameter.
+3. At the top the water has to go. With it, the rocket falls nose first like a dart, and passes 5 km at 1,128 m/s, where no parachute opens. Without it, the center of mass lies behind the middle of the outline, and the rocket falls flat across the wind, slow enough for a parachute.
 
 So the reference Procedure opens the water valve 10 seconds after the engine stops. The water leaves as a cloud of ice in sunlight, 60 to 200 km up. Real rockets have done this: in 1962 two Saturn I flights let go of their water ballast at 105 and 167 km (6.6). Forgetting the valve is an honest way to lose a rocket, and the trace says why.
 
@@ -245,17 +245,17 @@ So the reference Procedure opens the water valve 10 seconds after the engine sto
 
 | Change | Liftoff, kg | Peak, km | Stability at the greatest air pressure, diameters | Steering used, at its worst | Air pressure when the engine stops, kPa |
 |---|---|---|---|---|---|
-| **Reference** | 4,478 | 219 | 0.59 | 89% | 4.9 |
-| Water 400 kg | 4,220 | 299 | 0.35 | 82% | 3.1 |
-| No water | 3,805 | 560 | -0.10 | 66% | 1.2 |
-| Both barrels half a meter longer | 5,435 | 136 | 0.99 | 93% | 6.8 |
-| The same, with peroxide for 105 s | 5,456 | 299 | 0.93 | 92% | 0.8 |
-| Larger fins, 0.80 by 1.30 by 0.80 m | 4,491 | 215 | 1.08 | 172% | 5.1 |
-| Engine cut at 1,300 m/s | 4,478 | 115 | 0.59 | 89% | 19.4 |
+| **Reference** | 4,478 | 205 | 0.61 | 90% | 5.8 |
+| Water 400 kg | 4,220 | 280 | 0.37 | 81% | 3.6 |
+| No water | 3,805 | 525 | -0.09 | 66% | 1.5 |
+| Both barrels half a meter longer | 5,435 | 126 | 0.95 | 92% | 7.9 |
+| The same, with peroxide for 105 s | 5,456 | 280 | 0.94 | 90% | 1.0 |
+| Larger fins, 0.80 by 1.30 by 0.80 m | 4,491 | 201 | 1.09 | 171% | 6.0 |
+| Engine cut at 1,300 m/s | 4,478 | 116 | 0.61 | 90% | 18.9 |
 
 - **Longer tanks climb lower,** because the engine has peroxide for 75 s, and the turbine stops with 604 kg of propellant left. The line `turbine-gas` says so before the build. With peroxide for 105 s the player gets a new block of the engine, and a rocket that climbs higher than the reference. This is the design lesson of the campaign's minutes 75 to 95 (CAM 2.5).
 - **Larger fins ask more of the vanes than they have.** The wind turns such a rocket into itself, and holding it upright takes more side force than it has. That is worst near Mach 1.4, where fins lift most.
-- **Faster than Mach 3 the fins lose their hold.** The nose then lifts more than they do, and only the vanes keep this rocket straight. So its sheet shows a stability under 0, and the head of the sheet may name `steering` (7.6).
+- **Faster than Mach 3.3 the fins lose their hold.** Their lift fades with speed and that of the nose doesn't, so only the vanes keep the rocket straight. That is why its sheet shows a stability under 0.
 - **After the engine stops nothing steers.** Under 10 kPa a tumble breaks nothing, because the fall loads the rocket harder. An early cutoff at 20 kPa does break it.
 
 | Foot of | Carries, kg | Line load, kN/m | Holds, kN/m | Skin, mm |
@@ -272,20 +272,20 @@ So the reference Procedure opens the water valve 10 seconds after the engine sto
 | Line | Limit | `base.sounding-rocket` | `base.first-hop` |
 |---|---|---|---|
 | `liftoff-mass` | 35,000 kg | 4,478 kg | 25,809 kg |
-| `liftoff-push` | at least 1.15 | 2.14 | 1.37 |
-| `speed-gained`, first stage | none | 2,570 m/s | 4,696 m/s |
-| `left`, oxygen | at least 0 | 0 kg | 2,090 kg |
-| `left`, alcohol | at least 0 | 7 kg | 1,617 kg |
-| `battery`, first stage | 100% | 42% | 8% |
+| `liftoff-push` | at least 1.15 | 2.08 | 1.36 |
+| `speed-gained`, first stage | none | 2,510 m/s | 4,642 m/s |
+| `left`, oxygen | at least 0 | 0 kg | 2,022 kg |
+| `left`, alcohol | at least 0 | 7 kg | 1,565 kg |
+| `battery`, first stage | 100% | 41% | 8% |
 | `battery`, capsule | 100% |  | 5% |
-| `air-pressure` | none | 68.3 kPa | 36.1 kPa |
-| `steering` | 100% | 89% | 49% |
-| `stability` | none, it steers | -0.39 | -1.48 |
+| `air-pressure` | none | 66.7 kPa | 35.7 kPa |
+| `steering` | 100% | 90% | 49% |
+| `stability` | none, it steers | -0.36 | -1.48 |
 | `tail.frame-load` | the frame | 112.1 of 120 kN | 403.1 of 420 kN |
 | `chutes.main-pressure` | AER-M12 | 984 Pa | 893 Pa |
 | `chutes.main-pull` | its rating | 15.9 of 30 kN | 16.9 of 45 kN |
 | `chutes.afloat` | at least what lands | 769 for 722 kg | 2,999 for 901 kg |
-| `capsule.escape` | `escape_thrust` |  | 131 of 231 kN |
+| `capsule.escape` | `escape_thrust` |  | 130 of 231 kN |
 
 ## 7.9 The suborbital booster and capsule, `base.first-hop`
 
@@ -341,14 +341,14 @@ Our booster is lighter for a reason that the simulation documents know: the Reds
 
 |  | Ours | Mercury-Redstone 3 |
 |---|---|---|
-| Liftoff, thrust over weight | 1.37 | 1.19 |
-| Greatest air pressure | 36.1 kPa at 62 s | 28.1 kPa at 84 s |
-| Engine stops | 117 s, 57.9 km up, 2,257 m/s | 142 s, 2,252 m/s |
+| Liftoff, thrust over weight | 1.36 | 1.19 |
+| Greatest air pressure | 35.7 kPa at 63 s | 28.1 kPa at 84 s |
+| Engine stops | 118 s, 57.8 km up, 2,257 m/s | 142 s, 2,252 m/s |
 | Greatest load going up | 6.0 g | 6.2 g |
 | Peak | 187.5 km, set | 187.5 km |
 | Distance | 487 km, set | 487 km |
 | Greatest load coming down | 10.7 g | 11.0 g |
-| Splashdown | 974 s, at 8.3 m/s | 922 s, about 9.1 m/s |
+| Splashdown | 975 s, at 8.3 m/s | 922 s, about 9.1 m/s |
 
 | Foot of | Carries, kg | Line load, kN/m | Holds, kN/m | Skin, mm |
 |---|---|---|---|---|
@@ -358,8 +358,8 @@ Our booster is lighter for a reason that the simulation documents know: the Reds
 | `alcohol` | 1,427 | 35.5 | 93 | 1.6 |
 | `neck` | 1,211 | 29.1 | 33 | 1.8 |
 
-- **The engine stops with 23 seconds of propellant left,** 3.7 tonnes. A heavier capsule or a headwind may use them.
-- **Its steering has room.** The design wind asks most of it 93 s after liftoff at Mach 3.5: 0.018 of the thrust at sea level in side force. A pair of vanes gives 0.034, and the rudders 0.004 in the thin air up there. At the greatest air pressure its stability is 0.43 diameters. The capsule's wide front makes it turn away from the wind when it is fast.
+- **The engine stops with 22 seconds of propellant left,** 3.6 tonnes. A heavier capsule or a headwind may use them.
+- **Its steering has room.** The design wind asks most of it 94 s after liftoff at Mach 3.5: 0.018 of the thrust at sea level in side force. A pair of vanes gives 0.034, and the rudders 0.004 in the thin air up there. At the greatest air pressure its stability is 0.45 diameters. The capsule's wide front makes it turn away from the wind when it is fast.
 - **The rudders** give nothing above the air. That is the first boundary as the hand feels it (GDD 6.1).
 - **The drogue is larger than the real one,** 4.0 m in place of 1.8, for a gentler opening. Behind it the main parachute opens at 0.89 kPa. Behind the real one it opened at 3.
 - **With 3,000 Wh its capsule runs for 6.1 hours.** So electricity is not what limits this flight, and it needs neither the power family nor the communications family (CAM 2.10).
@@ -412,15 +412,15 @@ tail             = "base.hop-tail"
 
 The other reference vehicles are written the same way: the parts of their tables from the bottom up, ring on ring, and every box in the section, bus or capsule that its row names. The sounding rocket stands in `packs/base/reference/sounding-rocket`.
 
-**Its engine is a larger one of the same family as the Stand's,** and the player has fired it on a stand before a crew flies on it. Puyang decided this on 29 December 2026. The sentence in GDD 12.3 follows in a pull request of its own. The supplied engine would lift this capsule too, with little to spare:
+**Its engine is a larger one of the same family as the Stand's,** and the player has fired it on a stand before a crew flies on it. Puyang decided this on 29 December 2026. The sentence in GDD 12.3 follows in a pull request of its own. The supplied engine would lift this capsule too, but hardly into space:
 
 | Peroxide for | Liftoff, thrust over weight | Peak with walls as our formulas give them, km | Peak with walls 1.93 times as heavy, km |
 |---|---|---|---|
-| 118 s | 1.35 and 1.29 | 128 | 93 |
-| 133 s | 1.23 and 1.17 | 151 | 106 |
-| 143 s | 1.16 and 1.10 | 163 | 111 |
+| 118 s | 1.33 and 1.26 | 119 | 86 |
+| 133 s | 1.20 and 1.15 | 140 | 97 |
+| 143 s | 1.13 and 1.08 | 150 | 101 |
 
-The Redstone's walls weigh 1.93 times what STR-M2 computes (STR-M3), so the last column is the likely one. Space begins at 100 km.
+The Redstone's walls weigh 1.93 times what STR-M2 computes (STR-M3), so the last column is the likely one. Space begins at 100 km. The only one of that column that gets so far leaves the pad with 1.08 times its weight, and `liftoff-push` asks for 1.15.
 
 **The stand it needs** is that of 5.3 with three larger values, and everything else as it is there. Engine and tanks fit. In the campaign it is the first stand after it has grown (CAM 2.7). In a game without a campaign it is a Site of its own, `base.large-stand`, in `packs/base/sites/large-stand/large-stand.site.toml`.
 
