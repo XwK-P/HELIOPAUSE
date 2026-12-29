@@ -398,7 +398,7 @@ If the sessions show that players fight with the run over a control, a row can b
 
 ## 2.9 The invitation
 
-GDD 8.4: "In the first campaign, after the first static fire, the game invites the player to find where the engine breaks. The failure is not scripted. It is the player's own experiment, and the Why trace explains it."
+GDD 8.4 has the game invite the player "to find where that engine breaks, straight after the first successful firing", and says that the failure must not be scripted.
 
 > Seven engines fired, none broke. Three more are ready. What does it take to break one?
 
