@@ -2643,6 +2643,12 @@ dependencies = [
 [[package]]
 name = "helio-ui-console"
 version = "0.1.0"
+dependencies = [
+ "helio-command",
+ "helio-ui",
+ "helio-view",
+ "serde_json",
+]
 
 [[package]]
 name = "helio-units"

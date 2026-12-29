@@ -2,6 +2,8 @@
 #![no_std]
 extern crate alloc;
 
+pub mod console;
+
 use alloc::string::String;
 use alloc::vec::Vec;
 use helio_command::{Event, Refusal, StandId};
