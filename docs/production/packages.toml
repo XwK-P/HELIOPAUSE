@@ -702,7 +702,7 @@ what = "Whether the drawn picture and the sound show what the simulation compute
 needs = ["ground/test-rules", "ground/night-engine", "ground/look-and-sound", "ground/picture-checks"]
 owns = [
   "conformance/night-engine", "conformance/register/night-engine", "conformance/night-engine-look",
-  "conformance/register/night-engine-look",
+  "conformance/register/night-engine-look", "conformance/night-engine-take", "conformance/night-engine-reduced-flash",
 ]
 checks = [
   "ART-01", "ART-02", "ART-03", "ART-04", "ART-05", "ART-06", "ART-07", "ART-08", "ART-09", "ART-10", "ART-11",
@@ -1343,6 +1343,7 @@ owns = [
   "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
   "crates/helio-seen", "crates/helio-core",
 ]
+checks = ["PAC-25"]
 
 [[package]]
 id = "seat/tests"
@@ -1663,7 +1664,7 @@ size = "L"
 what = "Procedure statements for flight, the Copilot by axis and by phase, and taking an axis back."
 needs = ["judge/stand", "stand/procedures", "seat/wiring", "ground/doc-procedures", "seat/tests"]
 owns = ["crates/helio-procedure", "packs/base/procedures/suborbital"]
-checks = ["PRC-05"]
+checks = ["PRC-05", "PAC-26", "PAC-27", "PAC-35", "PAC-36"]
 extends = ["GNC-M18"]
 covers = ["copilot", "proc-suborbital"]
 
@@ -1676,7 +1677,7 @@ size = "L"
 what = "A cockpit of a few dozen working controls from the Article, with stick, throttle, keyboard and gamepad."
 needs = ["judge/stand", "stand/console", "seat/shapes", "seat/tests"]
 owns = ["crates/helio-ui-console", "crates/helio-ui-cockpit", "crates/helio-ui-input"]
-checks = ["ART-32", "IFC-09", "IFC-14", "IFC-16", "IFC-17"]
+checks = ["ART-32", "IFC-09", "IFC-14", "IFC-16", "IFC-17", "PAC-32", "PAC-33", "PAC-38"]
 covers = ["place-seat"]
 
 [[package]]
@@ -1753,7 +1754,7 @@ owns = [
 ]
 checks = [
   "RUN-19", "SAV-25", "PRC-16", "REN-21", "TST-03", "TST-11", "TST-19", "PLT-04", "PLT-06", "PLT-08",
-  "PLT-11",
+  "PLT-11", "PAC-28", "PAC-29", "PAC-30", "PAC-31", "PAC-34", "PAC-37", "PAC-39",
 ]
 
 [[package]]

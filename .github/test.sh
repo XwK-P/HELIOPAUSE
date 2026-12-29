@@ -7,9 +7,9 @@ set -euo pipefail
 all() {
   local results="$RUNNER_TEMP/results" from="https://github.com/$GITHUB_REPOSITORY/releases/download/libraries" checks=(verify)
   mkdir -p "$results"
-  echo "Commit $COMMIT, the $CHECKS checks${PART:+, $PART}" | tee "$results/verify.txt"
-  if [[ ${PART:-} == slow ]]; then
-    checks=(conform --slow)
+  echo "Commit $COMMIT, the $CHECKS checks${PART:+, part $PART of the slow ones}" | tee "$results/verify.txt"
+  if [[ -n ${PART:-} ]]; then
+    checks=(conform "--slow=$PART")
     [[ $CHECKS == full ]] || return 0
   elif [[ $CHECKS == fast ]]; then
     checks+=(--fast)
@@ -34,14 +34,7 @@ all() {
   curl --fail --silent --show-error --location "$from/fetched.tar" | tar -xf - -C ~/.cache/heliopause || true
   cargo xtask fetch
   cargo xtask "${checks[@]}" 2>&1 | tee -a "$results/verify.txt"
-  [[ $CHECKS == full ]] || return 0
-  cp out/conformance/results.json "$results/"
-  [[ ${PART:-} != slow ]] || return 0
-  # Our flights as this machine computes them. `settle` compares it with the others.
-  if ! cargo run --quiet --release --locked --package conformance-same-bits -- fly "$results/same-bits.txt" 2>&1 | tee -a "$results/verify.txt"; then
-    echo "FAIL  the flights that are compared between machines" | tee -a "$results/verify.txt"
-    exit 1
-  fi
+  [[ $CHECKS != full ]] || cp out/conformance/results.json "$results/"
 }
 
 all

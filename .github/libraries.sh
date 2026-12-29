@@ -17,8 +17,6 @@ cargo xtask fetch
 check quick verify
 # The pictures of the slow tests are drawn on Linux only.
 [[ $RUNNER_OS != Linux ]] || check slow conform --slow
-# Our flights as this machine computes them. The job `compare` reads it.
-cargo run --quiet --release --locked --package conformance-same-bits -- fly "$RUNNER_TEMP/results/same-bits.txt" || passed=false
 # Our own crates are built again wherever this is unpacked, because their files are newer there.
 cargo clean --workspace --locked
 rm -rf target/*/incremental

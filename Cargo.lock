@@ -1737,6 +1737,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "conformance-night-engine-reduced-flash"
+version = "0.1.0"
+dependencies = [
+ "conformance-night-engine-look",
+ "conformance-register",
+]
+
+[[package]]
+name = "conformance-night-engine-take"
+version = "0.1.0"
+dependencies = [
+ "conformance-night-engine-look",
+ "conformance-register",
+]
+
+[[package]]
 name = "conformance-register"
 version = "0.1.0"
 dependencies = [
@@ -1751,18 +1767,6 @@ version = "0.1.0"
 dependencies = [
  "conformance-register",
  "serde_json",
-]
-
-[[package]]
-name = "conformance-same-bits"
-version = "0.1.0"
-dependencies = [
- "conformance-ground",
- "conformance-register",
- "helio-core",
- "helio-math",
- "serde_json",
- "toml",
 ]
 
 [[package]]

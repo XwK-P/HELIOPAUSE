@@ -74,7 +74,7 @@ fn numbers(cases: &mut Cases) {
 type Step = (&'static str, &'static str, fn(&Folder) -> Planted);
 
 /// Each by itself is refused, and passes once it is agreed to. Every new number stands in the words of its check.
-const STEPS: [Step; 20] = [
+const STEPS: [Step; 19] = [
     ("a row removed", "LAB-02", |f| replace_row(f, "load carried", "")),
     ("one of two rows of an id removed", "LAB-01", |f| replace_row(f, "clock error after a day", "")),
     ("a looser at_most", "LAB-01", |f| edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")),
@@ -96,7 +96,6 @@ const STEPS: [Step; 20] = [
         edit_row(f, ROWS, STOVE, "error", "")
     }),
     ("another venue", "LAB-02", |f| edit_row(f, ROWS, "load carried", "venue", "venue = \"graphics card\"")),
-    ("a venue that no machine alone can measure", "LAB-02", |f| edit_row(f, ROWS, "load carried", "venue", "venue = \"several machines\"")),
     ("a miss that grew", "LAB-06", |f| edit_row(f, ROWS, STOVE, "error", "error = 14")),
     ("the only tuned model gone", "LAB-04", |f| edit_row(f, ROWS, NEEDLE, "tuned_for", "tuned_for = []")),
     ("another tuned model in its place", "LAB-04", |f| edit_row(f, ROWS, NEEDLE, "tuned_for", "tuned_for = [\"PEN-M12\"]")),

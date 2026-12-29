@@ -29,7 +29,7 @@ mod workflows;
 
 use std::process::ExitCode;
 
-use conform::Pace;
+use conform::{Pace, Part};
 use sha2::{Digest, Sha256};
 
 const HELP: &str = "\
@@ -38,6 +38,7 @@ cargo xtask verify --fast           the checks that take seconds
 cargo xtask conform [ID ...]        run acceptance tests and judge them by the register
 cargo xtask conform --quick         only those that `verify` runs
 cargo xtask conform --slow          only those that it leaves out, because their package says that it is slow
+cargo xtask conform --slow=2/3      the second of three parts of these, for three machines side by side
 cargo xtask conform --settle        also set targets that pass now to passing
 cargo xtask register --write        bring the register in line with the documents
 cargo xtask fetch [folder]          bring reference data, from the store or its address, and check it
@@ -103,7 +104,7 @@ fn command(words: &[&str]) -> Option<bool> {
                 [] => conform::run(&ids, Pace::All, false),
                 ["--settle"] => conform::run(&ids, Pace::All, true),
                 ["--quick"] if ids.is_empty() => conform::run(&[], Pace::Quick, false),
-                ["--slow"] if ids.is_empty() => conform::run(&[], Pace::Slow, false),
+                [slow] if ids.is_empty() && slow.starts_with("--slow") => conform::run(&[], Pace::Slow(Part::from(slow)?), false),
                 _ => return None,
             }
         }
