@@ -4,7 +4,8 @@ Measured numbers that the physics of a crewed flight reads, or is checked agains
 
 | File | What | Read by the game | Used in |
 |---|---|---|---|
-| `winds/<site>.csv` | Wind by month and height over Cape Canaveral, Kourou and Kodiak | Yes, except the last two columns | AER-M5, AER-V47 |
+| `winds/<site>.csv` | Wind by month and height over Cape Canaveral, Kourou and Kodiak | Yes, from 2 km up and without the last two columns | AER-M5, AER-V47 |
+| `winds/memory.csv` | How long and how far up a wind at those sites lasts | No, a comparison | AER-M5 |
 | `winds/1961-05-05.csv` | The balloon sounding on the morning of the first American crewed flight | Only for a replay of that flight | [Mission page](../../docs/simulation/missions/suborbital-mercury-redstone-3.md) |
 | `climate.csv` | Mean air temperature of each month at eight launch sites | Yes | THP-M8 |
 | `nose_drag.csv` | Pressure drag of six nose shapes through the speed of sound | Yes, as the ratios of AER-M8 | AER-M8, AER-V48 |
@@ -19,7 +20,7 @@ Measured numbers that the physics of a crewed flight reads, or is checked agains
 
 Lines that start with `#` are notes, and numbers in brackets there are the sources listed below. The next line names the columns. Units stand in the names or in the notes.
 
-**Winds.** `east` and `north` are the parts of the wind that blow toward the east and toward the north. They are linear between two heights. A month's row belongs to the middle of the month, and values between two middles are linear in time, from December to January too. Above 30 km the last row holds. The two spreads are one standard deviation of a single sounding around the month's mean, so they hold the weather, the time of day and the change from year to year. A normal distribution with these means and spreads gives the speed that 95% of days stay below within 13% of the counted one, `most_95`, from 3 to 15 km.
+**Winds.** `east` and `north` are the parts of the wind that blow toward the east and toward the north. They are linear between two heights. A month's row belongs to the middle of the month, and values between two middles are linear in time, from December to January too. Above 30 km the last row holds. The two spreads are one standard deviation of a single sounding around the month's mean, so they hold the weather, the time of day and the change from year to year. A normal distribution with these means and spreads gives the speed that 95% of days stay below within 16% of the counted one, `most_95`, from 3 to 15 km, and within 23% above.
 
 **Climate.** The same rule for the time of year. `fewest_years` is the number of years behind the worst month of the 30.
 
@@ -45,9 +46,9 @@ Then run `python -I make_weather.py <folder>`. It needs numpy and takes under a 
 
 ## The files read by eye
 
-- **`nose_drag.csv`:** read to about 0.004 from curves that the report drew through flights of models. The ellipsoid's curve starts at Mach 1.2.
+- **`nose_drag.csv`:** read to about 0.004 from curves that the report drew through flights of models. The ellipsoid's curve starts at Mach 1.2 and comes from a wind tunnel.
 - **`water_drops.csv`:** tables I to III of the report. The full-size capsule fell 15 times and a model of 1/12 scale 26 times. We read the inertia of both from the page images, because the text recognition had 140 where the page says 540.
-- **`sonic_boom.csv`:** heights, speeds, rises and durations are printed. The path angles are worked out here from heights and times of neighboring ships and are good to about a fifth of their value.
+- **`sonic_boom.csv`:** heights, speeds, rises and durations are printed. The path angles are estimates from the heights and times of neighboring ships. They matter only for the last ship of each flight, where the path bends down fast: 10° more there makes the computed boom 25 to 32% stronger, and 10° less makes it 7 to 12% weaker. For the Okinawa the report prints both 617 m/s and Mach 1.7, which don't belong together, since 617 m/s is Mach 2.07 at that height. We use the Mach number. The other one would make that computed boom a fifth stronger.
 - **`cabin_noise.csv`:** read to about 1 dB.
 
 ## Sources

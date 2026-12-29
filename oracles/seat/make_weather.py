@@ -4,7 +4,7 @@
     python -I make_weather.py DOWNLOADS
 
 DOWNLOADS is a folder with the files that README.md lists. The script reads them there and writes winds/<site>.csv,
-climate.csv and clear_days.csv beside itself. README.md says how to read the files and where every number came from.
+winds/memory.csv, climate.csv and clear_days.csv beside itself. README.md says how to read the files and where every number came from.
 """
 import datetime
 import glob
@@ -81,14 +81,15 @@ def profile(levels):
 
 def winds(folder):
     os.makedirs(os.path.join(HERE, "winds"), exist_ok=True)
+    alike = []
     for site, (station, name, away) in WINDS.items():
-        month, uv = [], []
+        when, uv = [], []
         for head, levels in soundings(os.path.join(folder, station + ".zip")):
             p = profile(levels)
             if p is not None:
-                month.append(head[1])
+                when.append(head)
                 uv.append(p)
-        month, uv = np.array(month), np.array(uv)
+        month, uv = np.array(when)[:, 1], np.array(uv)
         with open(os.path.join(HERE, "winds", site + ".csv"), "w", newline="\n") as f:
             f.write(f"# Winds over {name}, about {away} km from the launch site, from {len(month):,} balloon soundings of {YEARS[0]} to {YEARS[1]} [1].\n"
                     "# Heights are above sea level. east and north are means, the two spreads are 1-sigma, all in m/s.\n"
@@ -104,7 +105,32 @@ def winds(folder):
                     a = [np.nanmean(q[:, 0, i]), np.nanmean(q[:, 1, i]), np.nanstd(q[:, 0, i]), np.nanstd(q[:, 1, i])]
                     a += list(np.nanpercentile(speed[:, i], (50, 95)))
                     f.write(f"{m},{h:g}," + ",".join(f"{x + 0.0:.1f}" for x in a) + "\n")
+        alike += memory(site, when, month, uv)
         print(site, len(month), "soundings")
+    with open(os.path.join(HERE, "winds", "memory.csv"), "w", newline="\n") as f:
+        f.write("# How long and how far a wind lasts: correlations of the departures from the month's mean, each over the month's spread [1].\n"
+                "# hours: with the wind at the same height that many hours later. km_up: with the wind that much higher at the same time.\n"
+                "site,height_km,hours,km_up,east,north\n" + "".join(alike))
+
+
+def memory(site, when, month, uv):
+    """Rows of memory.csv for one site."""
+    d = np.empty_like(uv)
+    for m in range(1, 13):
+        d[month == m] = (uv[month == m] - np.nanmean(uv[month == m], 0)) / np.nanstd(uv[month == m], 0)
+    hour = {}
+    for i, (y, m, day, h) in enumerate(when):
+        hour[datetime.date(y, m, day).toordinal() * 24 + h % 24] = i
+    rows = []
+    for h in (5, 10, 12):
+        k = HEIGHTS.index(h)
+        for later in (12, 24, 48):
+            a, b = np.array([(i, hour[t + later]) for t, i in hour.items() if t + later in hour]).T
+            rows.append(f"{site},{h},{later},0," + ",".join(f"{np.nanmean(d[a, c, k] * d[b, c, k]):.2f}" for c in (0, 1)) + "\n")
+    for low, high in ((5, 10), (10, 15)):
+        j, k = HEIGHTS.index(low), HEIGHTS.index(high)
+        rows.append(f"{site},{low},0,{high - low}," + ",".join(f"{np.nanmean(d[:, c, j] * d[:, c, k]):.2f}" for c in (0, 1)) + "\n")
+    return rows
 
 
 def flights(folder):

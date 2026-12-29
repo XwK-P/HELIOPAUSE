@@ -1,5 +1,6 @@
 # Sonic booms of two Apollo returns, measured on ships under the path [6] [7]. pressure: highest rise at the ship. duration: from the first to the last shock.
-# height, speed: the spacecraft's as it passed over the ship. path: its angle to the horizontal, worked out here from the heights and times of neighboring ships.
+# height, speed: the spacecraft's as it passed over the ship. path: its angle to the horizontal, estimated here from the heights and times of neighboring ships.
+# Okinawa: the report prints both this speed and this Mach number, but the speed is Mach 2.07 at that height.
 flight,ship,height_m,speed_mps,mach,path_deg,pressure_Pa,duration_s
 Apollo 15,Genesee,52485,5134,16,-1.5,9.43,0.505
 Apollo 15,Kawishiwi,33147,1367,4.5,-9,20.97,0.250

@@ -129,7 +129,7 @@ The nominal tilt program is stored against time, as the Redstone's was, and one 
 | Cutoff speed +0.1% | +1.4 | | |
 | Shutdown 0.1 s longer | +2.4 | +2.4 | +2.4 |
 | Tailwind 10 m/s at all heights | +7.9 | +8.5 | +8.5 |
-| Mean wind of May over Cape Canaveral, from the tables of AER-M5 | +3.6 | +4.0 | +4.0 |
+| Mean wind of May over Cape Canaveral, from the tables of AER-M5 down to the ground | +3.6 | +4.0 | +4.0 |
 | Wind that a balloon measured on the launch morning | +2.5 | +3.1 | +3.1 |
 | No retrofire | +23.7 | +23.7 | +23.7 |
 | **All errors together, one standard deviation** | **7.2** | **28.5** | **10.1** |
@@ -138,7 +138,7 @@ A crosswind of 10 m/s moves the point 8.2 km sideways, and 1° of launch heading
 
 The last row uses the unit spreads of [PRE-M2](../15-prediction-and-explanation.md#pre-m2-starting-widths) for thrust (0.7%), specific impulse (0.5%) and ascent drag (0.5%), the random wind of AER-M5, and our estimates for the rest: 0.3% in mass and accelerometer scale, 0.5% in tilt, and 3% in capsule drag and air density. All of these are fixed when the hardware is built, or by place and time for the weather, so the same flight always ends at the same point.
 
-The drag of the nose follows an older rule for speeds near that of sound. The measured table that AER-M8 has now lowers the greatest dynamic pressure by 0.5 kPa, 2% closer to the flight, delays cutoff by 0.1 s, and changes no other result by more than 1%.
+The drag of the nose follows an older rule for speeds near that of sound. The script also flies the measured table that AER-M8 has now. It lowers the greatest dynamic pressure by 0.5 kPa, 2% closer to the flight, and delays cutoff by 0.1 s.
 
 With speed cutoff, wind causes most of the error. With a timer, thrust does. In the game, a rocket that stops its engine on a clock should therefore scatter widely until the player learns its thrust on the test stand or fits an accelerometer. Once the engine has stopped, most of the uncertainty is gone. On the real flight, the point computed just after cutoff was within 3 miles of where the capsule was picked up [1].
 

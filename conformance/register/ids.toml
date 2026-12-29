@@ -845,7 +845,7 @@ STR-V28 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10%", wor
 STR-V29 = { in = "docs/simulation/03-structures-and-mass.md", words = "3361d4cb" }
 STR-V3 = { in = "docs/simulation/03-structures-and-mass.md", limit = "1%; 2%", words = "42f04568" }
 STR-V30 = { in = "docs/simulation/03-structures-and-mass.md", limit = "3 dB", words = "ee5975f0" }
-STR-V31 = { in = "docs/simulation/03-structures-and-mass.md", limit = "a factor of 1.5; a factor of 2", words = "8e2b6aa9" }
+STR-V31 = { in = "docs/simulation/03-structures-and-mass.md", limit = "15%", words = "acef605c" }
 STR-V4 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10⁻¹²", words = "277ed568" }
 STR-V5 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10⁻⁹", words = "b81abd3c" }
 STR-V6 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10%", words = "7179ec3b" }

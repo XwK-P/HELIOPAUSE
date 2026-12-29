@@ -376,13 +376,21 @@ Each zone has a qualified level. The default is 145 dB outside and 140 dB inside
 
 $$TL(f)=20\log_{10}(m''f_r)-53+15\log_{10}\max\left(1,\frac{f}{f_r}\right)\ \text{dB},\qquad f_r=\frac{c_L}{\pi D}$$
 
-  $m''$ is the wall's mass per area with everything on it (kg/m²), $D$ the cabin's diameter and $c_L$ the speed of sound along its skin (5,100 m/s in steel, titanium and aluminum alloys). Below the ring frequency $f_r$ a round shell is stiff and stops all bands alike. Above it, its mass counts. The formula is a fit to the noise outside and inside the Mercury capsule on an Atlas on the ground [28]. That wall takes off 25 dB up to 855 Hz and 34 dB at 3.4 kHz. The level includes the furniture and the crew's own absorption.
+  $m''$ is the wall's mass per area with everything on it (kg/m²), $D$ the cabin's diameter and $c_L$ the speed of sound along its skin (5,100 m/s in steel, titanium and aluminum alloys). Below the ring frequency $f_r$ a round shell is stiff and stops all bands alike. Above it, its mass counts. The formula is a fit to the noise outside and inside the Mercury capsule on an Atlas on the ground [28], with $D$ = 1.9 m and $m''$ = 9.4 kg/m². The report doesn't give the mass of the wall. That value is ours (Tuned), and the constant 53 goes with it. The wall takes off 25 dB up to 855 Hz and 34 dB at 3.4 kHz. The worst of the seven bands is the one from 75 to 150 Hz, where the cabin was 5 dB louder than this. The level includes the furniture and the crew's own absorption.
 
-- **Air over the skin.** Inside the Mercury capsule of the Big Joe flight the root-mean-square pressure was $0.00095\,q$ at Mach 1 and fell with speed [28]. For any cabin,
+- **Air over the skin.** Three flights of Mercury capsules recorded the root-mean-square pressure inside [28]. For any cabin
 
-$$p_{in}=0.00095\,q\,\min(1,Ma^{-0.75})\,10^{(TL_M-TL)/20},$$
+$$p_{in}=N(Ma)\,q\,10^{(TL_M-TL)/20},$$
 
-  with $TL_M$ = 25.1 dB and $TL$ this cabin's loss, both below the ring frequency. A second capsule, with other parts ahead of it, was up to 2.4 times as loud at Mach 1.5 (STR-V31). For a cabin behind a smooth nose take 0.3 of the formula, which matches the $0.005\,q$ outside that document 04 gives there (Tuned). The spectrum turns shriller with speed. It is linear in Mach number between the rows below, which are octave bands relative to the whole.
+  with $TL_M$ = 25.1 dB and $TL$ this cabin's loss, both below the ring frequency. $N$ is linear between the Mach numbers of this table and holds beyond its ends:
+
+| $N$ in 10⁻³, at Mach | 0.8 | 1 | 1.25 | 1.65 | 2 | 3.2 | 6 | 10 |
+|---|---|---|---|---|---|---|---|---|
+| Capsule nose first, no escape tower (Big Joe) | 0.80 | 0.92 | 0.95 | 0.71 | 0.63 | 0.40 | 0.26 | 0.18 |
+| With an escape tower (Little Joe 2) | 0.80 | 0.88 | 1.27 | 1.56 | 1.40 | 0.75 | 0.95 | holds |
+| With a tower and a ring that sticks out ahead of the cabin (Little Joe 1B) | 2.2 | 2.5 | 3.1 | 4.5 | 4.4 | holds | holds | holds |
+
+  What stands ahead of the cabin matters more than speed. From Mach 1.6 the cabin behind a tower was two to four times as loud, and the one behind a ring six to seven times. The report blames separated flow. In the first row the line from Mach 3.2 to 10 is dashed in the report, and its end belongs to the capsule on its way down, heat shield first. A cabin that falls that way takes 0.18 at every Mach number (Tuned below Mach 10). A cabin behind a smooth nose takes 0.3 of the first row, which matches the $0.005\,q$ outside that document 04 gives there (Tuned). The spectrum turns shriller with speed. It is linear in Mach number between the rows below, which are octave bands relative to the whole.
 
 | Octave band, Hz | 20–75 | 75–150 | 150–300 | 300–600 | 600–1,200 | 1,200–2,400 | 2,400–4,800 | 4,800–9,600 |
 |---|---|---|---|---|---|---|---|---|
@@ -398,11 +406,11 @@ For the last two, a sound power $W_c$ gives a level of $10\log_{10}(W_c/10^{-12}
 | A capsule like Mercury's, cabin at sea-level pressure | Level inside, dB |
 |---|---|
 | Ignition of the 347 kN engine on the pad, cabin 20 m above the deflector | 113 |
-| The loudest moment of the climb, $q$ = 36 kPa at Mach 1.3 | 123 |
+| The loudest moment of the climb behind an escape tower, $q$ = 36 kPa at Mach 1.3 | 127 |
 | The same engine near cutoff, outside the air | 99 |
 | A 100 W fan | 72 |
 
-Above 120 dB outside a helmet, talk over the radio becomes doubtful [28], so a crew may miss calls for some seconds around the greatest dynamic pressure. The noise dose of document 07 (CRW-M14) uses these levels, less 20 dB inside a closed helmet (Tuned).
+Above 120 dB outside a helmet, talk over the radio becomes doubtful [28], so a crew may miss calls around the greatest dynamic pressure. The noise dose of document 07 (CRW-M14) uses these levels, less 20 dB inside a closed helmet (Tuned).
 
 ### STR-M12 Staging and separation
 
@@ -582,7 +590,7 @@ The limits on strength and life are the true ones of each unit, hidden until a t
 
 ## 8. Validation
 
-[checks/check_03_structures.py](checks/check_03_structures.py) makes 62 comparisons in under 30 seconds: 35 pass, 12 miss and 15 are fits. A fit had a coefficient, a rule or an input chosen with the answer in view, and is never counted as a pass. Analytic tolerances are looser than the foundations' 10⁻⁶ where the check itself is a coarse numerical sum. The venue of every case in the first two tables is the design script, and some rows hold several comparisons.
+[checks/check_03_structures.py](checks/check_03_structures.py) makes 67 comparisons in under 30 seconds: 35 pass, 11 miss and 21 are fits. A fit had a coefficient, a rule or an input chosen with the answer in view, and is never counted as a pass. Analytic tolerances are looser than the foundations' 10⁻⁶ where the check itself is a coarse numerical sum. The venue of every case in the first two tables is the design script, and some rows hold several comparisons.
 
 | Case | Kind | Quantity | Computed | Expected | Error | Tolerance | Source | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -621,8 +629,7 @@ The limits on strength and life are the true ones of each unit, hidden until a t
 | STR-V20 | Component | Apollo 11 at 161.6 s, axial load between first and second stage, MN | 25.5 | 25.0 | +1.9% | 10% | [12], read from a graph | Checked, pass |
 | STR-V20 | Component | Same, between second and third stage, MN | 6.74 | 7.16 | −5.9% | 10% | [12], read from a graph | Checked, pass |
 | STR-V30 | Component | Cabin of a Mercury capsule while its Atlas fires on the ground, whole level, dB | 119.3 | 120.7 | −1.4 dB | 3 dB | [28] | Fit |
-| STR-V31 | Component | Noise inside a Mercury capsule in flight, share of $q$: Mach 3; Mach 12 | 0.00042; 0.00015 | 0.0004; 0.0002 | +4; −26% | a factor of 1.5 | [28], Big Joe | Fit, both |
-| STR-V31 | Component | The same in a second flight, Mach 1.5 | 0.0007 | 0.0017 | −59% | a factor of 2 | [28], Little Joe 2 | Checked, **miss** |
+| STR-V31 | Component | Noise inside three Mercury capsules in flight, thousandths of $q$, between the Mach numbers of the table: Big Joe at Mach 1.5, 2.5 and 8; Little Joe 2 at 1.5, 2.5 and 4.5; Little Joe 1B at 1.4 and 1.8 | 0.80, 0.53, 0.22; 1.45, 1.13, 0.84; 3.6, 4.5 | 0.86, 0.52, 0.21; 1.54, 1.02, 0.84; 3.7, 4.7 | −7, +3, +5; −6, +11, 0; −1, −5% | 15% | [28], figure 8 | Fit, all |
 
 STR-V20 takes the stage masses of [12] as input. STR-V8 uses the pressure rule alone, with ullage pressures of 200 kPa for kerosene, which Apollo 11 recorded just before liftoff, and 159 kPa for oxygen, which is inside that flight's predicted range [12].
 

@@ -92,6 +92,9 @@ def tab(X, Y, x):
     return Y[i] + (Y[i + 1] - Y[i]) * (x - X[i]) / (X[i + 1] - X[i])
 
 
+NOSE_RISE = ((0.7, 0.8, 0.9, 0.95, 1.0, 1.05, 1.1, 1.2, 1.4, 1.5), (0.0, 0.18, 0.35, 0.66, 0.97, 1.41, 1.37, 1.22, 1.06, 1.0))   # AER-M8
+
+
 def buildup(b, M, q, V, rho, p, a, on, S):
     """Axial coefficient of a slender finned rocket on area S: AER-M8 friction, forebody, boat-tail and base, AER-M11 base when firing."""
     if q < 1e-6:
@@ -105,6 +108,8 @@ def buildup(b, M, q, V, rho, p, a, on, S):
     top = (0.083 + 0.096 / 2.25) * k
     if M >= 1.5:
         C += (0.083 + 0.096 / (M * M)) * k
+    elif b.get("measured"):
+        C += top * tab(*NOSE_RISE, M) if M > 0.7 else 0.0
     elif M >= 1.1:
         C += top * (1.1 - 0.1 * (M - 1.1) / 0.4)
     elif M > 0.8:
@@ -829,6 +834,11 @@ def main():
         t = [(k * tabl[n, mname][0], n) for n, k in sig] + ([(3 * tabl["cutoff speed +0.1%", mname][0], "accelerometer 0.3%")] if mname == "cutoff on speed" else [])
         print("  one-sigma along-track error, %-18s %.1f km, largest part %.1f km from %s"
               % ((mname, math.sqrt(sum(x * x for x, _ in t))) + (lambda z: (abs(z[0]), z[1]))(max(t, key=lambda z: abs(z[0])))))
+
+    f = fly(mr3, dt=.1, body=dict(RED, measured=True))
+    d = shift(base, f, mr3)
+    print("  nose drag near the speed of sound by the measured table of AER-M8: %+.1f km, apogee %+.2f km, max q %.2f against %.2f kPa, cutoff %+.2f s, up %+.3f g"
+          % (d[0], (f["apo"][1] - base["apo"][1]) / 1e3, f["maxq"][1] / 1e3, base["maxq"][1] / 1e3, f["cut"]["t"] - base["cut"]["t"], f["gup"][1] - base["gup"][1]))
 
     head("SUB-A what leaving a model out costs: along track km / right km, apogee km, splashdown s, with the stored program and cutoff on speed")
     for n, kw in (("no oblateness (J2)", dict(kJ=0.0)), ("no air above 86 km", dict(ztop=86e3)), ("no shutdown tail", dict(tau=0.005)),

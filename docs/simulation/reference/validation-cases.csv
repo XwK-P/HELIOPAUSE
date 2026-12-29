@@ -158,8 +158,7 @@ STR-V17,2,"1975 torus, shell mass with allowance 1.3, t","156,000",10%,t,[25],de
 STR-V20,1,"Apollo 11 at 161.6 s, axial load between first and second stage, MN",25.0,10%,MN,"[12], read from a graph",design script,pass,25.5,"Checked, pass",component,seat,03-structures-and-mass.md
 STR-V20,2,"Same, between second and third stage, MN",7.16,10%,MN,"[12], read from a graph",design script,pass,6.74,"Checked, pass",component,seat,03-structures-and-mass.md
 STR-V30,1,"Cabin of a Mercury capsule while its Atlas fires on the ground, whole level, dB",120.7,3 dB,dB,[28],design script,fit,119.3,Fit,component,seat,03-structures-and-mass.md
-STR-V31,1,"Noise inside a Mercury capsule in flight, share of $q$: Mach 3; Mach 12",0.0004; 0.0002,a factor of 1.5,,"[28], Big Joe",design script,fit,0.00042; 0.00015,"Fit, both",component,seat,03-structures-and-mass.md
-STR-V31,2,"The same in a second flight, Mach 1.5",0.0017,a factor of 2,,"[28], Little Joe 2",design script,miss,0.0007,"Checked, miss",component,seat,03-structures-and-mass.md
+STR-V31,1,"Noise inside three Mercury capsules in flight, thousandths of $q$, between the Mach numbers of the table: Big Joe at Mach 1.5, 2.5 and 8; Little Joe 2 at 1.5, 2.5 and 4.5; Little Joe 1B at 1.4 and 1.8","0.86, 0.52, 0.21; 1.54, 1.02, 0.84; 3.7, 4.7",15%,,"[28], figure 8",design script,fit,"0.80, 0.53, 0.22; 1.45, 1.13, 0.84; 3.6, 4.5","Fit, all",component,seat,03-structures-and-mass.md
 STR-V9,1,S-IC,"130,422",see document,kg,[15],design script,fit,"125,508",Fit,,orbit,03-structures-and-mass.md
 STR-V9,2,S-II,"36,158",see document,kg,[15],design script,fit,"40,807",Fit,,orbit,03-structures-and-mass.md
 STR-V9,3,S-IVB,"11,273",see document,kg,[15],design script,fit,"11,194",Fit,,orbit,03-structures-and-mass.md
@@ -443,7 +442,7 @@ SRF-V10a,1,"Soft capture of 25 t at 0.10 m/s, peak load",Below 6.5,0,kN,[6],desi
 SRF-V10b,1,Soft capture stroke with no damping,0.10801,10⁻⁶,m,$v\sqrt{\mu_e/k_r}$,design script,pass,0.10801,"Checked, pass",analytic,later,09-surface-contact-and-landing.md
 SRF-V11a,1,Rover slip on level soil,2 to 5,5% of the upper end,%,[4],design script,pass,5.2,"Checked, pass",component,later,09-surface-contact-and-landing.md
 SRF-V11b,1,Steepest slope the rover climbs,18 to 23 in soil tests,0,°,[4],design script,miss,26.6,"Checked, miss",component,later,09-surface-contact-and-landing.md
-SRF-V12,1,"41 capsule drops onto water, computed over measured peak, mean of each group: flat; flat with sideways speed; tilted 5 to 8°, 17 to 21°, 23 to 27°, 33 to 38°",1,20%,ratio,[17],design script,fit,1.02; 1.01; 0.96; 0.88; 1.11; 1.06,"Fit, one number for all",component,seat,09-surface-contact-and-landing.md
+SRF-V12,1,"41 capsule drops onto water, computed over measured peak, mean of each group: flat; flat with sideways speed; tilted 5 to 8°, 17 to 21°, 23 to 27°, 33 to 38°",1,20%,ratio,[17],design script,fit,1.02; 1.01; 0.96; 0.88; 1.11; 1.06,"Fit, one number and one term for all",component,seat,09-surface-contact-and-landing.md
 SRF-V13,1,Mars Pathfinder peak load and first bounce,Flight accelerometers,20%,"g, m",To be opened,headless mission,target,,Target,mission,later,09-surface-contact-and-landing.md
 SRF-V14,1,Surveyor touchdown strut loads and pad depth,Surveyor reports,20%,"N, m",To be opened,headless mission,target,,Target,mission,later,09-surface-contact-and-landing.md
 SRF-V15,1,Odysseus and SLIM from their reported touchdown states,Both ended off their legs (unconfirmed),Right outcome,,To be opened,headless mission,target,,Target,mission,later,09-surface-contact-and-landing.md

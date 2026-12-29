@@ -1067,8 +1067,15 @@ def seat_checks():
         for m in (1, 7):
             w = t[m, 12.0]
             case("AER-V47", "%s, month %d, 12 km: speed that 95%% of days stay below" % (site, m), fast_share(*w[:4], 0.95), w[5], 0.10, "m/s")
-    e = [math.log(fast_share(*t[m, h][:4], 0.95) / t[m, h][5]) for t in winds.values() for m in range(1, 13) for h in (3.0, 6.0, 9.0, 12.0, 15.0)]
-    info("the same for 180 cells from 3 to 15 km: mean ratio, worst", "%.3f, %.3f" % (math.exp(sum(e) / len(e)), math.exp(max(e, key=abs))))
+    for low, high in ((3, 15), (16, 30)):
+        e = sorted((fast_share(*w[:4], 0.95) / w[5], site, m, h) for site, t in winds.items() for (m, h), w in t.items() if low <= h <= high)
+        info("the same for %d cells from %d to %d km: mean ratio, lowest, highest" % (len(e), low, high),
+             "%.3f, " % math.exp(sum(math.log(q[0]) for q in e) / len(e)) + ", ".join("%.3f (%s, month %d, %g km)" % q for q in (e[0], e[-1])))
+    memory = seat_table("winds/memory.csv")
+    for site in winds:
+        q = lambda hours: [float(r[k]) for r in memory if r["site"] == site and r["hours"] == hours for k in ("east", "north")]
+        info(site + ": correlation of winds 12, 24, 48 h apart, 5 to 12 km; 5 km apart in height",
+             ", ".join("%.2f" % (sum(q(h)) / len(q(h))) for h in ("12", "24", "48")) + "; %.2f to %.2f" % (min(q("0")), max(q("0"))))
     for nm, m, V, wd in (("Apollo 11, July", 7, 9.6, 297.0), ("Apollo 9, March", 3, 76.2, 264.0)):
         w = [0.5 * (a + b) for a, b in zip(winds["canaveral"][m, 11.0], winds["canaveral"][m, 12.0])]
         info(nm + ": wind of the launch day; share of days with less", "%.1f m/s, %.0f%%" % (V, 100 * next(q / 500 for q in range(1, 500) if fast_share(*w[:4], q / 500) >= V)))
@@ -1099,11 +1106,13 @@ def seat_checks():
     case("AER-V50", "sonic boom of five Apollo returns, computed over measured rise", mean(rise), 1.0, 0.30, kind="fit")
     case("AER-V51", "the same, duration", mean(last), 1.0, 0.50, kind="fit")
     info("  scatter of one rise, of one duration", "factor %.2f, %.2f" % tuple(math.exp(math.sqrt(sum(x * x for x in q) / len(q))) for q in (rise, last)))
-    # Climbing rocket: the plume makes the boom. Saturn V at 36.1 km, Mach 4.08, path 31.6 deg up, heard 69 km from the pad.
-    T, p, _ = ussa76(36.1e3)
-    A = 2.2 * (38.7e6 - 88 * p) / (0.7 * p * 4.08 ** 2)
-    dp = boom_from(36.1e3, 4.08, 31.6, 0.65 * math.sqrt(A) / (1.3 * math.sqrt(A)) ** 0.25)
-    info("Saturn V climbing, 36 km: plume area, rise, duration, heard ahead by", "%.0f m2, %.0f Pa, %.1f s, %.0f km" % (A, dp[0], dp[1], dp[2] / 1e3))
+    # Climbing Saturn V: the plume makes the boom. The first point is sample problem 3 of the report [59], 32.9 km from the pad. The second
+    # goes on from it for 10 s with 28 m/s2, the path bending down by 0.3 deg/s: the boom that a ship 79 km out hears.
+    for nm, h, M, g, x, got in (("Apollo 16, ship at 69 km", 36.1e3, 4.08, 31.6, 32.9, 134), ("Apollo 15, ship at 79 km", 43.1e3, 4.79, 28.6, 44.9, 50)):
+        p = ussa76(h)[1]
+        A = 2.2 * (38.7e6 - 88 * p) / (0.7 * p * M ** 2)
+        dp = boom_from(h, M, g, 0.65 * math.sqrt(A) / (1.3 * math.sqrt(A)) ** 0.25)
+        info("climb of " + nm + ": plume area; rise (measured); duration; heard at", "%.0f m2; %.0f Pa (%d); %.1f s; %.0f km" % (A, dp[0], got, dp[1], x + dp[2] / 1e3))
     r, R = 0.946, 2.03
     size = 0.46 * math.sqrt(math.pi) * r / (R - math.sqrt(R * R - r * r)) ** 0.25
     for h, M, g in ((25e3, 4.0, -60.0), (15e3, 1.3, -75.0)):

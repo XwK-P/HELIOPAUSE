@@ -680,7 +680,7 @@ WET = {}
 def splash(M, V, R, a_max, tilt_deg=0.0, w=1.15, rho=1025.0, I=None, sg=0.0, U=0.0, cone=0.0, height=None, dt=5e-5):
     """Added-mass (momentum) impact of a capsule. w = 1 von Karman, w = 1.5 Wagner. Flat, or tilted when I is given.
     Returns the peak along the axis in g and its time."""
-    tilt = math.radians(abs(tilt_deg))
+    tilt, U = math.radians(abs(tilt_deg)), min(U, 0.55*V)
     if I is None:                        # flat: the water plane is a circle, and the force passes through the center of mass
         z = np.linspace(0, 1.0, 4001)
         area, arm = np.pi*np.minimum(2*R*z, a_max**2), 0*z
@@ -721,6 +721,8 @@ for V in (8.5, 9.5, 11.0):
 for M, V, R, a_max in ((1051, 8.9, 2.03, 0.946), (9300, 8.0, 6.04, 2.51), (916, 8.3, 2.03, 0.946)):
     a, b, c = (splash(M, V, R, a_max, w=w)[0] for w in (1.0, 1.5, 1.15))
     show(f"{M} kg, {V} m/s, base radius {a_max} m, no bag: the two rules / w = 1.15", f"{a:.1f}, {b:.1f} / {c:.1f} g")
+    show("  the same, sideways at 0.55 of the fall or faster; and on a wave that rises at 1.3 m/s",
+         f"{splash(M, V, R, a_max, U=V)[0]:.1f} g; {splash(M, V + 1.3, R, a_max, U=V + 1.3)[0]:.1f} g")
 # Drops of a capsule onto water by NASA Langley, oracles/seat/water_drops.csv
 SEAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "oracles", "seat")
 DROPS = {"full": (975.0, 732.0, 0.710, 1025.0), "model": (1035.0, 611.0, 0.640, 1000.0)}
@@ -730,12 +732,15 @@ with open(os.path.join(SEAT, "water_drops.csv"), encoding="utf-8") as f:
         tilt, down, side, peak = (float(row[k]) for k in ("tilt_deg", "down_mps", "sideways_mps", "peak_g"))
         M, I, sg, rho = DROPS[row["scale"]]
         got = splash(M, down, 3.200, 1.067, tilt, 1.15, rho, I, sg, side, math.radians(14.5), 3.200)[0]
-        ratio.append((abs(tilt), side, row["scale"], math.log(got/peak)))
+        still = splash(M, down, 3.200, 1.067, tilt, 1.15, rho, I, sg, 0.0, math.radians(14.5), 3.200)[0]
+        ratio.append((abs(tilt), side, row["scale"], math.log(got/peak), math.log(still/peak)))
 for name, ok in (("flat, straight down", lambda q: q[0] < 4.5 and q[1] == 0), ("flat, 65 deg path", lambda q: q[0] < 4.5 and q[1] > 0),
                  ("5 to 8 deg", lambda q: 4.5 < q[0] < 8), ("17 to 21 deg", lambda q: 15 < q[0] < 22),
                  ("23 to 27 deg", lambda q: 22 < q[0] < 28), ("33 to 38 deg", lambda q: q[0] > 30)):
     e = [q[3] for q in ratio if ok(q)]
     case("SRF-V12", f"capsule drops onto water, computed over measured, {name}, {len(e)}", math.exp(sum(e)/len(e)), 1.0, 0.20, fit=True)
+    e = [q[4] for q in ratio if ok(q)]
+    show("  the same without the sideways term", f"{math.exp(sum(e)/len(e)):.2f}")
 for scale in DROPS:
     e = [q[3] for q in ratio if q[2] == scale]
     show(f"{len(e)} drops, {scale}: mean ratio, scatter", f"{math.exp(sum(e)/len(e)):.2f}, {100*math.sqrt(sum(x*x for x in e)/len(e)):.0f}%")

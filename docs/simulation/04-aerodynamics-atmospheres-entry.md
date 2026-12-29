@@ -30,7 +30,7 @@ Not covered here: dust carried in on suits (document 09), temperature inside the
 | Earth air, 0 to 120 km | F1 table | Established | The standard atmosphere is a table by definition | Real days differ by 2 to 3% in density low down and 10 to 20% at 60 to 100 km. A random departure stands in for this. |
 | Earth thermosphere above 120 km | F1 closed form | Established | Five gases in closed form replace an empirical model with thousands of coefficients | Within 16% at low and 13% at high solar activity, 18 to 31% too thin at moderate activity |
 | Mars, Venus, Titan, giant planets | F1 table | Established for Mars, Venus and Titan, Tuned for the giants | A temperature profile plus the hydrostatic equation gives pressure and density that agree with each other | Titan 3%, Venus 3% up to 90 km, Mars about 20% (estimate), Jupiter 13% at 100 to 200 km above the 1 bar level, other giants unknown |
-| Wind | F1 tables at the launch sites, F1 formula elsewhere | Measured at three sites, Tuned elsewhere | Balloon soundings of 30 years are public | The speed that 95% of days stay below is right within 13% near the sites |
+| Wind | F1 tables at the launch sites, F1 formula elsewhere | Measured at three sites, Tuned elsewhere | Balloon soundings of 30 years are public | The speed that 95% of days stay below is right within 16% near the sites up to 15 km |
 | Weather and clouds | F1 fields fixed by the campaign seed | Tuned | The launch rules, the optical sensors and the picture must agree about the sky | Right in statistics, never the weather of a real date |
 | Aerodynamic coefficients | F1 table, filled by F2 and F3 tools offline | Established | A lookup costs 250 operations, a flow solution billions | Drag within 9% of wind-tunnel data on one capsule, and up to 23% off on one rocket drawn without its engine housings. 10% in lift slope (estimate). |
 | Rarefied flow | F1 bridging | Established | The layer is crossed in seconds on entry | 10 to 15% in drag for Knudsen numbers of 0.01 to 1 (estimate) |
@@ -207,7 +207,7 @@ Jupiter's second table and its molar mass, which includes methane and ammonia, w
 
 These profiles are simplified and unconfirmed.
 
-**Winds at the launch sites.** Cape Canaveral, Kourou and Kodiak have tables in `oracles/seat/winds`, made from about 20,000 balloon soundings each from 1991 to 2020 [55]. A table gives the mean and the spread (1σ) of the eastward and of the northward wind for each month, from the ground to 30 km. Values are linear between the middles of the months and between heights, and the highest row holds above 30 km. A site's table counts in full within 500 km and fades linearly to nothing at 2,500 km (Tuned). With $w_i$ these weights, the wind is $\sum w_iX_i+(1-\sum w_i)X_0$, with $X_0$ the formula. Where the weights add up to more than 1, it is $\sum w_iX_i/\sum w_i$. The spreads mix the same way.
+**Winds at the launch sites.** Cape Canaveral, Kourou and Kodiak have tables in `oracles/seat/winds`, made from about 20,000 balloon soundings each from 1991 to 2020 [55]. A table gives the mean and the spread (1σ) of the eastward and of the northward wind for each month, from the ground to 30 km. Values are linear between the middles of the months and between heights, and the highest row holds above 30 km. The game uses the rows from 2 km up, with their spread. Below that the law near the ground holds here too, because the launch rules look at its wind. There the table gives the direction, and it serves for replays of real flights. A site's table counts in full within 500 km and fades linearly to nothing at 2,500 km (Tuned). With $w_i$ these weights, the wind is $\sum w_iX_i+(1-\sum w_i)X_0$, with $X_0$ the formula. Where the weights add up to more than 1, it is $\sum w_iX_i/\sum w_i$. The spreads mix the same way.
 
 | At 12 km, m/s | January: mean east, north | 95% of days stay below | July: mean east, north | 95% of days stay below |
 |---|---|---|---|---|
@@ -215,9 +215,9 @@ These profiles are simplified and unconfirmed.
 | Kourou | 10, 6 | 30 | −4, −1 | 18 |
 | Kodiak | 11, 7 | 33 | 8, −1 | 35 |
 
-The formula knows none of the sites' summers. For Cape Canaveral in July it gives 21 m/s eastward at 12 km, where the air on average drifts slowly westward. The timing of the random part is measured too. At Cape Canaveral, winds 12, 24 and 48 hours apart have correlations of 0.77, 0.60 and 0.33, and the field gives 0.90, 0.68 and 0.21. Winds 5 km apart in height have 0.65 to 0.79, and the field gives 0.68.
+The formula knows none of the sites' summers. For Cape Canaveral in July it gives 21 m/s eastward at 12 km, where the air on average drifts slowly westward. The timing of the random part is measured too. The wind that a field gives keeps correlations of 0.90, 0.68 and 0.21 after 12, 24 and 48 hours. Between 5 and 12 km the soundings give 0.77, 0.60 and 0.34 at Cape Canaveral, 0.68, 0.53 and 0.27 at Kourou, and 0.74, 0.52 and 0.33 at Kodiak ([table](../../oracles/seat/winds/memory.csv)). Between heights 5 km apart the field gives 0.68, and the soundings 0.55 to 0.79 at Cape Canaveral and Kodiak. Over Kourou the trade wind says little about the wind above it: 0 to 0.12 between 5 and 10 km, and 0.27 to 0.45 between 10 and 15 km. The field makes the wind there change too gently with height.
 
-**Near the ground** on Earth and Mars, wind falls with height above ground $z_g$ as $u=u_{18}(z_g/18.3\,\mathrm m)^{0.14}$, where $u_{18}$ is the wind at 18.3 m from AER-M6. It blows in the direction that the wind above has at 0.5 km. This law holds up to 0.5 km, and from there to 2 km the wind changes linearly into the wind above. Surface gusts reach 1.4 times the mean. On Mars a dust devil crosses a site about once in 100 sols with a 25 m/s gust (Tuned), which cleans solar panels in document 06.
+**Near the ground** on Earth and Mars, wind falls with height above ground $z_g$ as $u=u_{18}(z_g/18.3\,\mathrm m)^{0.14}$, where $u_{18}$ is the wind at 18.3 m from AER-M6. It blows in the direction that the mean wind and its random part give at 0.5 km. This law holds up to 0.5 km, and from there to 2 km the wind changes linearly into the value that the table or the formula has at 2 km, random part included. Surface gusts reach 1.4 times the mean. On Mars a dust devil crosses a site about once in 100 sols with a 25 m/s gust (Tuned), which cleans solar panels in document 06.
 
 **Two launch days.** On July 16, 1969, when Apollo 11 left, the strongest wind near maximum dynamic pressure was 9.6 m/s from 297° at 11.4 km [43]. In the table for July, 47% of days have less wind there, so it was an ordinary day. Apollo 9, on March 3 of that year, met 76.2 m/s from 264° at 11.7 km [43]. About one March day in 100 is windier.
 
@@ -315,7 +315,7 @@ Below $Re=5\times10^5$ use $C_f=1.328/\sqrt{Re}$. The bracket applies only below
 
 $$C_{p,c}=\left(0.083+\frac{0.096}{Ma^2}\right)\left(\frac{\theta}{10^\circ}\right)^{1.69}$$
 
-If no attached shock exists, use $C_{p,max}\sin^2\theta$ from AER-M9. The segment adds $C_{p,c}\,\Delta A/S$, with $\Delta A$ its change of cross-section. Below Mach 0.8 forebody pressure drag is zero for slender bodies. Between Mach 0.7 and 1.5 it is the value at Mach 1.5 times a measured ratio, linear between the entries (AER-V48). Rear-facing segments use base pressure scaled by $\min(\theta/15^\circ,1)$.
+If no attached shock exists, use $C_{p,max}\sin^2\theta$ from AER-M9. The segment adds $C_{p,c}\,\Delta A/S$, with $\Delta A$ its change of cross-section. Below Mach 0.7 forebody pressure drag is zero for slender bodies. Between Mach 0.7 and 1.5 it is the value at Mach 1.5 times a measured ratio, linear between the entries (AER-V48). Rear-facing segments use base pressure scaled by $\min(\theta/15^\circ,1)$.
 
 | Mach | 0.7 | 0.8 | 0.9 | 0.95 | 1.0 | 1.05 | 1.1 | 1.2 | 1.4 | 1.5 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -730,7 +730,7 @@ $p_v$ and $p_g$ are the pressures at the body and at the ground, and $D_s$ is th
 |---|---|---|---|
 | Blunt capsule, heat shield first | Frontal area | Depth of the cap | 0.46 (Fit) |
 | Rocket or aircraft, engine off | Largest cross-section | Length to it, fins and wings included | 0.65 [59] |
-| Rocket under power | $2.2\,\mathcal T/q$, the plume's, where larger | $1.3\sqrt A$ | 0.65 (Tuned) |
+| Rocket under power | $2.2\,\mathcal T/q$, the plume's, where larger | $1.3\sqrt A$ | 0.65 (2.2 and 1.3 Tuned) |
 
 $K_p$ and $K_t$ correct for real air. They come from one integral along the ray, in 30 steps that shrink toward the body as the square of the step number. With $s_z=\sqrt{1/a^2-s_h^2}$, the index $v$ for values at the body, and heights $z$ counted down from it:
 
@@ -738,9 +738,9 @@ $$P(z)=p_v\sqrt{\frac{\rho\,s_{z,v}}{\rho_v\,s_z}}\,J^{-1/2},\qquad J(z)=\int_0^
 
 $K_p$ is $P/\sqrt I$ at the ground, divided by the same quantity for uniform air at $T_v$ and $\sqrt{p_vp_g}$. $K_t$ is the square root of the ratio of the two $I$.
 
-**What it means for the player.** An Apollo capsule laid down 9 to 38 Pa on ships under its path, two bangs 0.14 to 0.5 s apart [60, 61]. The model gives the rise of those five booms within a factor of 1.4. Its times are 23% long on average and twice too long at one ship (AER-V50, V51). A capsule of Mercury's size makes about 25 Pa from 25 km at Mach 4 and 77 Pa from 15 km at Mach 1.3. That is a double thump, heard minutes before the splash. None of these breaks anything, since even a weak window stands 280 Pa ([document 10](10-failures-and-reliability.md)). A climbing rocket is louder, because its plume is far wider than the rocket: the Saturn V of Apollo 16 made 134 Pa on a ship 69 km from the pad [61], and the model gives 189 Pa. The front of a boom takes 4 to 43 ms to rise in those records. The game draws it in that range for each boom (Tuned), and a short front sounds sharper.
+**What it means for the player.** An Apollo capsule laid down 9 to 38 Pa on ships under its path, two bangs 0.14 to 0.5 s apart [60, 61]. The model gives the rise of those five booms within a factor of 1.4. Its times are 23% long on average and twice too long at one ship (AER-V50, V51). A capsule of Mercury's size makes about 25 Pa from 25 km at Mach 4 and 77 Pa from 15 km at Mach 1.3. That is a double thump, heard minutes before the splash. None of these breaks anything, since even a weak window stands 280 Pa ([document 10](10-failures-and-reliability.md)). A climbing rocket is louder, because its plume is far wider than the rocket. Of the ships under the climb of two Saturn V, the nearer one of Apollo 16 felt 134 Pa, 69 km from the pad [61], and the one of Apollo 15 felt 50 Pa, about 80 km out [60]. The front of a boom takes 4 to 43 ms to rise in those records. The game draws it in that range for each boom (Tuned), and a short front sounds sharper.
 
-Left out: the focus of a turning or accelerating body, which can double the rise in a narrow strip, and the boom of lift. Apollo 15's climb gave 50 Pa on a ship 75 km out [60], so the climb is only good to a factor of 2 to 3.
+**What it gets wrong.** For those two ships the model gives 189 and 149 Pa, too loud by factors of 1.4 and 3. The 2.2 and 1.3 come from one worked example of the method's report, which has 184 Pa for the Apollo 16 case [59], so 189 Pa is that example again and no test. The focus of a turning or accelerating body is left out. It can double the rise in a narrow strip, and the Apollo 16 ship lay very close to one [61], so without a focus the model would be further off there. The boom of lift is left out too. Away from a focus, take the boom of a climbing rocket as an upper bound.
 
 ## 6. Behavior under time warp
 
@@ -910,7 +910,7 @@ The Artemis I heat shield lost char because gas could not escape a low-permeabil
 | AER-V50 | Sonic boom of two Apollo returns at five ships: peak rise, computed over measured, mean | 1.00 | 1 [60, 61] | −0.2% | 30% | Fit |
 | AER-V51 | The same: duration | 1.23 | 1 [60, 61] | +23% | 50% | Fit |
 
-The rows hold 104 results, because several list more than one height or Mach number. Of these, 9 passes test the mathematics against exact or converged answers and 63 test the models against opened sources. A further 6 are provisional, 10 are fits and 16 miss.
+The rows hold 104 results, because several list more than one height or Mach number. Of these, 9 passes test the mathematics against exact or converged answers and 63 test the models against opened sources, five of these (AER-V47) only the shape of a distribution. A further 6 are provisional, 10 are fits and 16 miss.
 
 Tolerances that differ from the foundations: 30% for the radiative cross-check, because the authors of the formula claim no better than 20 to 30%, and 2 to 3% for V8 to V10, which is the error we accept from an approximation. The foundations have no default for altitudes, for which we used 5 or 10% as shown.
 
@@ -924,7 +924,7 @@ Tolerances that differ from the foundations: 30% for the radiative cross-check, 
 - **Artemis I skip.** The real vehicle steered through its second entry, and a constant bank can't follow it. Ours reaches a second peak of 7.9 g. Other reversal times, 5% less lift or 5% less density move the time by less than 6 s. The skip apogee is no test, because matching the range nearly fixes it.
 - **Mars Science Laboratory at parachute opening,** 0.9 km too low at the right Mach number. Part of this is the bank history. A bank that eases from 66° to 20° over the same range, in place of a constant 45°, raises the altitude by 0.4 km and lowers dynamic pressure to 534 Pa. Air 15 K warmer raises it by 0.6 km but lowers peak load to 11.4 g and leaves dynamic pressure at 550 Pa. Neither closes the gap alone. The source doesn't state the frame of its entry angle or the datum of its altitude. We take the angle as inertial, since reading it as relative makes every result worse, and the altitude as above the ellipsoid.
 - **Huygens descent time,** just outside the tolerance. We used general parachute drag coefficients (0.55 for the canopies, 0.9 for the bare probe), not the flight's.
-- **Kodiak's summer wind.** Its strongest July days are rarer and stronger than a normal distribution allows. Over all three sites, all months and heights from 3 to 15 km the same comparison is 3% low on average and 13% low at worst.
+- **Kodiak's summer wind.** Its strongest July days are rarer and stronger than a normal distribution allows. Over all three sites, all months and the 13 heights from 3 to 15 km the same comparison is 3% low on average and 16% low at worst, over Kodiak in April at 11 km. Above 15 km it runs up to 23% high over Kourou. The means and spreads come from the same soundings as the counted speeds, so AER-V47 tests only whether a normal distribution is a fair shape.
 - **Jupiter's density.** Our straight line in temperature between 1 bar and the tropopause is too warm, so the air above stands about an eighth of a scale height too high. For the same reason the probe is 4% slower than in flight when it passes 100 km.
 
 ### Targets for the real implementation
