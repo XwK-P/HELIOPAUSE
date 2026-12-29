@@ -1,0 +1,558 @@
+# What the night engine firing looks like, measured by conformance/night-engine-look on the real simulation.
+
+[[check]]
+id       = "ART-01"
+quantity = "brightest pixel of seven views with every light out"
+expected = 0
+within   = 0
+unit     = "of 255"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Black is zero. The views are the game's own seven cameras."
+
+[[check]]
+id       = "ART-01"
+quantity = "brightest light in seven views with every light out"
+expected = 0
+within   = 0
+unit     = "cd/m²"
+source   = "docs/direction/scenes/night-engine-firing.md, sections 4.1 and 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The light behind the pixels, because one too weak to see would still be a light that the simulation doesn't have."
+
+[[check]]
+id             = "ART-02"
+quantity       = "light on a white card at A from the plume alone"
+expected       = 3.1
+within_percent = 20
+unit           = "lux"
+source         = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue          = "software graphics"
+state          = "target"
+note           = "Nothing else shines, and there is no cloud yet that takes light away or throws some of its own."
+
+[[check]]
+id             = "ART-02"
+quantity       = "light on a white card at B from the plume alone"
+expected       = 0.3
+within_percent = 20
+unit           = "lux"
+source         = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue          = "software graphics"
+state          = "target"
+note           = "The strike zone is hidden from the bunker, which the last of these rows shows. So the free jet alone counts: 0.30 lux."
+
+[[check]]
+id             = "ART-02"
+quantity       = "light on a white card at C from the plume alone"
+expected       = 0.009
+within_percent = 20
+unit           = "lux"
+source         = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue          = "software graphics"
+state          = "target"
+note           = "As above."
+
+[[check]]
+id       = "ART-02"
+quantity = "light on the card at A once the cloud stands"
+at_least = 2.48
+unit     = "lux"
+source   = "docs/direction/scenes/night-engine-firing.md, sections 2 and 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The wind carries the cloud away from A and C. So it takes no light away that the row without a cloud asks for: 3.1 lux less 20%. What the cloud throws at the card may come on top."
+
+[[check]]
+id       = "ART-02"
+quantity = "light on the card at C once the cloud stands"
+at_least = 0.0072
+unit     = "lux"
+source   = "docs/direction/scenes/night-engine-firing.md, sections 2 and 8"
+venue    = "software graphics"
+state    = "target"
+note     = "As above: 0.009 lux less 20%."
+
+[[check]]
+id       = "ART-02"
+quantity = "places where the jet strikes that the card at B sees"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "None, or the light at B would be 0.49 lux."
+
+[[check]]
+id       = "ART-03"
+quantity = "brightest pixel of the plume without the engine's flow"
+expected = 0
+within   = 0
+unit     = "cd/m²"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The words ask for none, so the value is zero. Only this flow is kept at zero, and the check gives no number unless the plume shows while it flows, brighter than the card."
+
+[[check]]
+id       = "ART-03"
+quantity = "light of the plume on a card without the engine's flow"
+expected = 0
+within   = 0
+unit     = "lux"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The words ask for none, so the value is zero. Only this flow is kept at zero, and the check gives no number unless the plume shows while it flows, brighter than the card."
+
+[[check]]
+id       = "ART-03"
+quantity = "pixels of the plume without the engine's flow"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The words ask for none, so the value is zero. Only this flow is kept at zero, and the check gives no number unless the plume shows while it flows, brighter than the card."
+
+[[check]]
+id       = "ART-03"
+quantity = "brightest pixel of the leftover flame without leftover alcohol"
+expected = 0
+within   = 0
+unit     = "cd/m²"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The words ask for none, so the value is zero. This is 3 s after the last flow of a firing in which only this flow never runs. What still hung in the air of the jet has burned by then. The check gives no number unless the flame shows in the same firing with that flow, brighter than the card."
+
+[[check]]
+id       = "ART-03"
+quantity = "light of the leftover flame on a card without leftover alcohol"
+expected = 0
+within   = 0
+unit     = "lux"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The words ask for none, so the value is zero. This is 3 s after the last flow of a firing in which only this flow never runs. What still hung in the air of the jet has burned by then. The check gives no number unless the flame shows in the same firing with that flow, brighter than the card."
+
+[[check]]
+id       = "ART-03"
+quantity = "pixels of the leftover flame without leftover alcohol"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The words ask for none, so the value is zero. This is 3 s after the last flow of a firing in which only this flow never runs. What still hung in the air of the jet has burned by then. The check gives no number unless the flame shows in the same firing with that flow, brighter than the card."
+
+[[check]]
+id       = "ART-04"
+quantity = "first bright spot below the nozzle"
+expected = 0.48
+within   = 0.12
+unit     = "m"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "A spot is brighter than all within 15 cm of it, and there is gas between two of them that is darker by a tenth. Glare is left out."
+
+[[check]]
+id       = "ART-04"
+quantity = "second bright spot below the nozzle"
+expected = 1.7
+within   = 0.12
+unit     = "m"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+
+[[check]]
+id       = "ART-04"
+quantity = "third bright spot below the nozzle"
+expected = 2.85
+within   = 0.12
+unit     = "m"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+
+[[check]]
+id       = "ART-04"
+quantity = "fourth bright spot below the nozzle"
+expected = 3.94
+within   = 0.12
+unit     = "m"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The strike is a layer 6 cm thick on the plate, 0.4 m further down (section 4.2). So this spot, too, is brighter than all within 15 cm of it."
+
+[[check]]
+id       = "ART-04"
+quantity = "largest brightness of a spot over the one before it"
+at_most  = 1
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Each spot is dimmer than the one before while this ratio is under 1."
+
+[[check]]
+id       = "ART-05"
+quantity = "brightness of the free jet from frame to frame, RMS"
+at_most  = 4
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The mean from the nozzle down to 0.3 m above the plate, where the light of the strike begins to mix in."
+
+[[check]]
+id       = "ART-05"
+quantity = "farthest that a spot moves from its mean place"
+at_most  = 0.06
+unit     = "m"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "5% of a cell. ART-04 puts 10% of one at 0.12 m."
+
+[[check]]
+id       = "ART-06"
+quantity = "time until the eye stays within half a stop of settled"
+at_most  = 1
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Settled is where an eye ends that has all the time it needs for the same moment."
+
+[[check]]
+id       = "ART-06"
+quantity = "how far the eye closes beyond settled"
+at_most  = 0.25
+unit     = "stops"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+
+[[check]]
+id       = "ART-07"
+quantity = "time in which the eye regains three stops"
+expected = 1.5
+within   = 0.5
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+
+[[check]]
+id       = "ART-07"
+quantity = "fastest that the eye regains more after that"
+at_most  = 1
+unit     = "stops in 3 s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Measured over each 0.4 s after the third stop is regained. The lamps leave less than one stop to regain then, so 3 s would show nothing."
+
+[[check]]
+id       = "ART-08"
+quantity = "largest saturated patch of the three stills, share of the frame"
+at_most  = 0.2
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Each still is exposed for the middle of its range in section 4.8. If none brings it into the range, the check gives no number."
+
+[[check]]
+id       = "ART-09"
+quantity = "area at display white in the stills at A, share of the frame"
+at_most  = 2
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The larger of the two stills at A. White is a pixel whose three channels are all at 98% or more, as in ART-08."
+
+[[check]]
+id       = "ART-09"
+quantity = "area at display white in the still at C, share of the frame"
+at_most  = 1
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "As above."
+
+[[check]]
+id       = "ART-10"
+quantity = "most flashes in any second of the take"
+at_most  = 3
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Counted at every pixel of a film with 60 pictures a second, 320 pixels wide, as WCAG 2.2 defines a flash of light or of saturated red. The rule allows flashes on up to a quarter of a 10° field, so this is the number that the pixels of more than a quarter of some field reach. What is nearly black doesn't count as a saturated red."
+
+[[check]]
+id       = "ART-10"
+quantity = "most flashes in any second with reduced flash"
+at_most  = 1
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Counted as above."
+
+[[check]]
+id       = "ART-10"
+quantity = "most swings by over 5% of display white in any second with reduced flash"
+at_most  = 1
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "A swing is there and back, as a flash is. It is the mean value of an area that swings. The risk is the fire lighting a large area (section 4.8), so an area is as large as those that WCAG counts, a quarter of a 10° field. Smaller ones swing more often, because the billows of the cloud pass through them."
+
+[[check]]
+id       = "ART-10"
+quantity = "how much brighter than settled a picture of the ignition gets with reduced flash"
+at_most  = 0
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The mean value of the whole picture, for every picture from the first flame until 2 s after the command, when the pressure is steady (section 4.2). No frame is brighter than settled while this is zero or less. Settled is what an eye that has all the time it needs sees from that moment on. Such pictures differ a little from one to the next, because the cloud moves, so the brightest of the next tenth of a second counts."
+
+[[check]]
+id       = "ART-10"
+quantity = "how much brighter than settled a picture of the flare gets with reduced flash"
+at_most  = 0
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The mean value of the whole picture, for every picture from the cutoff command to the last flow. Otherwise as above."
+
+[[check]]
+id       = "ART-11"
+quantity = "change of the total light in the glare pass, gray or bright card"
+at_most  = 1
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Measured where the pass gives its light on, before the last pass lays it over the picture."
+
+[[check]]
+id       = "ART-11"
+quantity = "difference of the share scattered from a bright card to that from a gray one"
+at_most  = 1
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Equal is taken as within 1%, as the totals are. The bright card has 10,000 times the light of the gray one."
+
+[[check]]
+id       = "ART-11"
+quantity = "difference of the share of a bright veil that is laid over the picture to that of a gray one"
+at_most  = 1
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The last pass takes a share of the scattered light. Here all of it is looked at, through the curve of the screen. The bright veil has 10 times the light of display white and the gray one 0.18 times. Glare that is added on top without taking light from the picture is not noticed here."
+
+[[check]]
+id       = "ART-12"
+quantity = "largest bend anywhere"
+at_most  = 0.0006
+unit     = "rad"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "6 ten-thousandths of a radian, as the last pass computes it. How far the picture then shifts isn't measured."
+
+[[check]]
+id       = "ART-12"
+quantity = "largest bend where no hot gas lies in front"
+expected = 0
+within   = 0
+unit     = "rad"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "The words ask for none, so the value is zero. Looked at are the views to the upwind side of the stand and of whatever stands on the near side of its trench, and all views before the first flame. Downwind everything counts as hot gas, however far or high. The check gives no number unless the view bends there."
+
+[[check]]
+id       = "ART-13"
+quantity = "brightest pixel with every light out and the cloud standing"
+expected = 0
+within   = 0
+unit     = "of 255"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Black is zero. The check gives no number unless the cloud covers a twentieth of the picture."
+
+[[check]]
+id             = "ART-14"
+quantity       = "brightness of the nozzle's lip at 1,000 K"
+expected       = 2.7
+within_percent = 20
+unit           = "cd/m²"
+source         = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue          = "software graphics"
+state          = "target"
+
+[[check]]
+id             = "ART-14"
+quantity       = "brightness of the nozzle's lip at 1,200 K"
+expected       = 140
+within_percent = 20
+unit           = "cd/m²"
+source         = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue          = "software graphics"
+state          = "target"
+
+[[check]]
+id       = "ART-14"
+quantity = "brightness of the nozzle's lip at 799 K"
+expected = 0
+within   = 0
+unit     = "cd/m²"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "No glow under 800 K is zero."
+
+[[check]]
+id       = "ART-16"
+quantity = "brightest gas between two spots, share of display white"
+at_most  = 95
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "A pixel counts with the value of the gray that is as bright."
+
+[[check]]
+id       = "ART-16"
+quantity = "least that one of the first three spots is brighter than the gap after it"
+at_least = 4
+unit     = "points"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+
+[[check]]
+id       = "ART-16"
+quantity = "darkest steel that faces the fire within 5 m, share of display white"
+at_least = 20
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Every pixel that shows nothing but steel with the fire in its sight, less than 60° from straight before it. A pixel across an edge shows what is behind the edge too, and doesn't count."
+
+[[check]]
+id             = "ART-17"
+quantity       = "highest light on the card at A after the cutoff command over steady"
+expected       = 8.1
+within_percent = 20
+unit           = ""
+source         = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue          = "software graphics"
+state          = "target"
+note           = "Without water, turbine steam and cloud, because the light is that of the flame alone."
+
+[[check]]
+id       = "ART-17"
+quantity = "time of the highest light after the cutoff command"
+expected = 2.3
+within   = 0.2
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+
+[[check]]
+id             = "ART-17"
+quantity       = "leftover flame at the last flow"
+expected       = 9700
+within_percent = 30
+unit           = "cd"
+source         = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue          = "software graphics"
+state          = "target"
+note           = "The light on the card times the distance squared."
+
+[[check]]
+id             = "ART-17"
+quantity       = "leftover flame 3 s after the last flow"
+expected       = 1300
+within_percent = 30
+unit           = "cd"
+source         = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue          = "software graphics"
+state          = "target"
+
+[[check]]
+id       = "ART-18"
+quantity = "share of the bright stars that remain at steady burn"
+at_least = 80
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Four in five are 80%. A star shows while it is 4 points brighter than the sky around it, as ART-16 asks of a spot. The game's own view from the observation point holds no star that bright, so three more views with the fire at the middle and near either edge are drawn, and a star in two of them counts once. The check gives no number for fewer than five stars."
+
+[[check]]
+id       = "ART-19"
+quantity = "largest error of a frame's brightness, 100 Hz at 30 frames a second"
+at_most  = 1
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Measured on the newest frame, before the picture averages it with the ones before it. The card stands upwind, 60 m from the fire, where the cloud throws no light on it. The flicker is the one that the renderer offers for this check, so the stutter of the engine itself isn't covered."
+
+[[check]]
+id       = "ART-19"
+quantity = "largest error of a frame's brightness, 230 Hz at 30 frames a second"
+at_most  = 1
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Measured on the newest frame, before the picture averages it with the ones before it. The card stands upwind, 60 m from the fire, where the cloud throws no light on it."
+
+[[check]]
+id       = "ART-19"
+quantity = "largest error of a frame's brightness, 100 Hz at 60 frames a second"
+at_most  = 1
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Measured on the newest frame, before the picture averages it with the ones before it. The card stands upwind, 60 m from the fire, where the cloud throws no light on it."
+
+[[check]]
+id       = "ART-19"
+quantity = "largest error of a frame's brightness, 230 Hz at 60 frames a second"
+at_most  = 1
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "software graphics"
+state    = "target"
+note     = "Measured on the newest frame, before the picture averages it with the ones before it. The card stands upwind, 60 m from the fire, where the cloud throws no light on it."

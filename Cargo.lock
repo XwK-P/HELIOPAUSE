@@ -1704,6 +1704,39 @@ dependencies = [
 ]
 
 [[package]]
+name = "conformance-night-engine"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "conformance-views",
+ "helio-audio",
+ "helio-math",
+ "helio-seen",
+ "helio-session",
+ "helio-shape",
+ "helio-ui",
+]
+
+[[package]]
+name = "conformance-night-engine-look"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "conformance-night-engine",
+ "conformance-register",
+ "conformance-views",
+ "glam",
+ "helio-math",
+ "helio-render",
+ "helio-seen",
+ "helio-session",
+ "helio-shape",
+ "helio-time",
+ "helio-ui",
+ "wgpu",
+]
+
+[[package]]
 name = "conformance-register"
 version = "0.1.0"
 dependencies = [
