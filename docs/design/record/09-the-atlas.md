@@ -6,7 +6,7 @@ How a reading changes an estimate is the simulation's ([document 14](../../simul
 
 ## 9.1 The pages
 
-One page for each world of the installed release, one for the Sun, and one for the space between the planets. A world has these sheets, and a sheet without anything on it isn't there:
+One page for each world of the installed release, one for the Sun, and one for the space between the planets. **Every world has the same sheets and the same rows,** whether or not there is anything to find, so a row that says "no data" tells nothing (9.5):
 
 | Sheet | Holds, by the quantities of WLD-M1 |
 |---|---|
@@ -14,10 +14,10 @@ One page for each world of the installed release, one for the Sun, and one for t
 | **Mass and pull** | Mass parameter, size and shape, gravity by degree |
 | **Air** | Pressure, density and temperature against height, what it is made of, wind in three layers, dust |
 | **Ground** | The map (9.4), slope, rocks, the strength of the soil, ore |
-| **Around it** | Belts of radiation, magnetic field, stones and dust |
+| **Around it** | Radiation, magnetic field, stones and dust |
 | **Weather,** for the Earth | For each Site the forecast with its band, for as many days as it says anything |
 
-The Sun's page has its activity, the forecast of storms and what watches it. The page between the planets has the solar wind, cosmic rays, stones and dust, and the edge of the heliosphere with the direction of its nose.
+The Sun's page has its activity, the forecast of storms and what watches it. The page between the planets has what lies between them, cosmic rays, stones and dust, and the edge of the heliosphere with the direction of its nose.
 
 **The first page is the Earth's.** The first thing that the Atlas gains in a campaign is a few rows of the upper air, from the first sounding rocket (CAM 2.4), and one guided step leads there ([teaching, 7.4](../teaching/07-the-first-two-hours.md)).
 
@@ -27,7 +27,7 @@ Each quantity is one row, and says three things: its value with its band, how th
 
 | Status (WLD-M1) | Row |
 |---|---|
-| No data | "Belts of radiation: no data." Where the agency doesn't suspect the thing itself, there is no row at all (9.5) |
+| No data | "Radiation around Venus: no data." |
 | Published | "Air pressure at the ground of Mars: 6 to 1,200 mbar. Published, never measured." |
 | Measured | "Air pressure at the ground of Mars: 4.1 to 9.7 mbar. Measured by Mars probe 1, 14 July 1961." |
 
@@ -63,27 +63,27 @@ A map shows what has been surveyed, at the detail at which it was surveyed, and 
 
 ## 9.5 Something new
 
-**The agency can't miss what it doesn't suspect,** and the Atlas doesn't hint at it. Belts, the solar wind, a lumpy pull of the Moon and Jupiter's radiation have no row and no sheet until something reads them. The page doesn't count what is missing.
+**The Atlas doesn't hint at what nobody suspects.** In 1951 that is so of the Earth's belts, the solar wind, the lumpy pull of the Moon and Jupiter's radiation. Each world has a row for radiation, a magnetic field and a finer pull, and each says "no data", the Moon's as well as Jupiter's. The word for what is there comes with the measurement. The page doesn't count what is missing.
 
-Three steps lead to a row:
+Three steps lead to it:
 
 1. **A warning.** A channel shows what the belief can't explain (WLD-M9). One line stands at the top of that world's page, and in the log of the flight: "Not as expected: the particle counter of Satellite 1, 2,100 km up, 3 May 1956. The counter, its power supply, or the world is not as believed." The names of the faults come from the simulation (PRE-M13). "Or the world is not as believed" is always the last.
-2. **A measurement.** The belief has taken in a day of readings, and the next day gave no warning. The quantity has a value now, and its row and its sheet appear.
-3. **A name.** With the row comes one line in the Chronicle: "The Earth has belts of radiation. Satellite 1 measured them, 2,100 km up." The warning goes and stands in the history of the row.
+2. **A measurement.** The belief has taken in a day of readings, and the next day gave no warning. The row has a value now.
+3. **A name.** The row gets its word, and one line stands in the Chronicle: "The Earth has belts of radiation. Satellite 1 measured them, 2,100 km up." The warning goes from the head of the page and stands in the history of the row.
 
 If it was the counter, the line goes when the fault is known: "Not as expected, 3 May 1956: the counter had failed." If neither is ever settled, the line stays.
 
-**What can be found** in release 1, with the row it gets:
+**What can be found** in release 1:
 
-| Found | Row |
+| The row before | Afterward |
 |---|---|
-| Belts of radiation of a world | "Belts of radiation: {dose rate} at {height}", one line for each shell that was crossed |
-| A magnetic field | "Magnetic field: {strength} at the equator" |
-| The solar wind | "Solar wind: {speed}, {density}" |
-| An uneven pull | "Pull, finer than its flattening: known down to {size of the features}" |
-| Stones and dust as counted, not assumed | "Holes in a square meter of 1 mm aluminum: {number} a year" |
-| Air that is much thinner or denser | The old row, with a band outside the old one: "Not where it was published" stands in its history |
-| The shock and the edge of the heliosphere | Their own rows, with date and distance, for each unit that crossed |
+| "Radiation around {world}: no data." | "Belts of radiation: {dose rate} at {height}", one line for each shell that was crossed. Where there is none: "Radiation: {dose rate}, no more than between the planets" |
+| "Magnetic field: no data." | "Magnetic field: {strength} at the equator", or "none stronger than {value}" |
+| "What lies between the planets: no data." | "Solar wind: {speed}, {density}" |
+| "Pull, finer than its flattening: no data." | "Uneven pull: known down to features of {size}" |
+| "Stones and dust: published, never measured." | "Holes in a square meter of 1 mm aluminum: {number} a year. Measured by …" |
+| "Air above 120 km: published, never measured." | The same row. If the new band lies outside the old one, its history says "Not where it was published" |
+| "Edge of the heliosphere: no data", from 1955 "published, never measured" | A row for the shock and one for the edge, with date and distance for each unit that crossed |
 
 ## 9.6 What it does
 

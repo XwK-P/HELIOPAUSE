@@ -145,14 +145,14 @@ Every band can be asked that, at every Console, on the Bench, in the planner and
 | A quantity of the Atlas (9.3) | "{Quantity} of {world}: no data." / "published, never measured." / "measured once, by {unit}." |
 | A forecast | "No weather observations over the ocean." / "Nothing watches the Sun." |
 | Where the vehicle is | "No station hears it from 3:10 to 8:40." |
-| The weather of the day, how one unit differs from the next, the noise of a burn | "The wind of the day. The balloon tells it four hours before." These can't be learned earlier, so they are no gap |
+| The weather of the day, how one unit differs from the next, the noise of a burn | "The wind of the day. The balloon tells it." These can't be learned earlier, so they are no gap |
 
 **When it stands there without being asked.** One sentence, in small type at the band's figure, in two cases:
 
 - **The band is wide:** knowing one source that can be learned would at least halve it. That source is named. This is all that "wide" means here.
 - **The band costs something:** its bad edge is past a limit, or it makes a flight a first or needs a waiver. Then the source that would narrow it most is named, even if it wouldn't halve it.
 
-**When asked** there are up to three sources, the largest first, each with what it would leave: "Miss distance ±3,100 km. The distance of Jupiter: published, never measured. Known, it would be ±240 km." Sources that would take off less than a tenth aren't listed. If nothing remains that can be learned, it says so: "Nothing more can be learned before the day."
+**When asked** there are up to three sources, the largest first, each with what it would leave: "Miss distance ±3,100 km. The distance of Jupiter: published, never measured. Known, it would be ±240 km." (The figures are only an example.) Sources that would take off less than a tenth aren't listed. If nothing remains that can be learned, it says so: "Nothing more can be learned before the day."
 
 - **The sentence names a thing and not a way.** Whether a radar, a probe or waiting is the answer is the player's to find.
 - **Two sources can hide each other,** when either alone would leave the band wide. Then no single one halves it, and the band stays silent until it is asked. The answer has both.
