@@ -1,0 +1,55 @@
+# What the hints of 06 do, second for second. Read by check_steps.py, and by the test for TCH-15.
+#
+# Each row of "do" is [second, what begins (+) or ends (-)]. "act" is an order of the player to the control or axis that the hint is about,
+# "accept" their yes to the offer. Beside the facts of 6.4 and 6.6 there are "hints-off", "no-link", "ending-runs", "warning-lit",
+# "gate-waits", "clock-fast" and "loop-speaks". "then" is every level that is reached: [second, hint, level]. The seconds are the player's own.
+
+[[case]]
+name = "nobody acts, and the offer is taken"
+do = [[0, "+axis-mine +above-air"], [10, "+turning-on"], [40, "accept -turning-on -axis-mine"], [70, "+axis-mine +turning-on"]]
+until = 120
+then = [[13, "turning", "asks"], [23, "turning", "cue"], [33, "turning", "offers"]]
+
+[[case]]
+name = "the player acts after the question, and it helps"
+do = [[0, "+axis-mine +air-near +off-the-mark"], [9, "act"], [14, "-off-the-mark"]]
+until = 60
+then = [[5, "shield", "asks"]]
+
+[[case]]
+name = "the player acts, and it doesn't help"
+do = [[0, "+axis-mine +air-near +off-the-mark"], [9, "act"]]
+until = 60
+then = [[5, "shield", "asks"], [24, "shield", "cue"], [32, "shield", "offers"]]
+
+[[case]]
+name = "twice in a flight and no third time"
+do = [
+  [0, "+axis-mine +climbing +path-off"], [6, "-path-off"], [10, "+path-off"], [30, "-path-off"], [60, "+path-off"], [90, "-path-off"], [120, "+path-off"],
+]
+until = 200
+then = [[5, "path", "asks"], [26, "path", "asks"]]
+
+[[case]]
+name = "the radio goes quiet before the cue"
+do = [[0, "+axis-mine +air-near +off-the-mark"], [8, "+no-link"]]
+until = 60
+then = [[5, "shield", "asks"]]
+
+[[case]]
+name = "a gate waits first, then the voice is busy"
+do = [[0, "+gate-waits +axis-mine +climbing +path-off"], [12, "-gate-waits +loop-speaks"], [15, "-loop-speaks"]]
+until = 20
+then = [[15, "path", "asks"]]
+
+[[case]]
+name = "two at once, and the first in the table goes"
+do = [[0, "+axis-mine +climbing +path-off +across-the-air"], [3, "-across-the-air"]]
+until = 30
+then = [[1, "airflow", "asks"], [23, "path", "asks"]]
+
+[[case]]
+name = "nothing in the hand, nothing said"
+do = [[0, "+above-air +turning-on +gas-going +path-off +off-the-mark +air-near"]]
+until = 60
+then = []

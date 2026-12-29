@@ -1722,7 +1722,7 @@ size = "M"
 what = "More guided steps, which go on from the file and the line of the Stand, radio hints, and every reading as a sentence, a gauge or full data, as far as an assisted newcomer needs them for this flight."
 needs = ["judge/stand", "ground/doc-walls", "seat/copilot", "seat/tests"]
 owns = ["crates/helio-ui-help", "packs/base/text/help"]
-checks = ["IFC-20"]
+checks = ["IFC-20", "TCH-12", "TCH-13", "TCH-15", "TCH-16", "TCH-17"]
 covers = ["guided-steps", "wording", "hints"]
 
 [[package]]
@@ -1753,7 +1753,7 @@ owns = [
 ]
 checks = [
   "RUN-19", "SAV-25", "PRC-16", "REN-21", "TST-03", "TST-11", "TST-19", "PLT-04", "PLT-06", "PLT-08",
-  "PLT-11",
+  "PLT-11", "TCH-14", "TCH-18",
 ]
 
 [[package]]
@@ -2296,7 +2296,7 @@ owns = [
   "crates/helio-ui-help", "crates/helio-ui-manifest", "crates/helio-ui-start", "packs/base/text",
   "packs/base/procedures/sounding-rocket", "packs/base/reference/sounding-rocket",
 ]
-checks = ["IFC-11"]
+checks = ["IFC-11", "TCH-19", "TCH-20", "TCH-21"]
 covers = ["campaign-start", "proc-sounding", "guided-steps"]
 
 [[package]]
@@ -2842,6 +2842,7 @@ owns = [
   "packs/base/campaign", "crates/helio-world-agency", "crates/helio-ui-help", "packs/base/text",
   "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
+checks = ["TCH-22", "TCH-23"]
 covers = ["campaign-start", "rules", "guided-steps", "wording", "hints", "checkrides"]
 
 [[package]]

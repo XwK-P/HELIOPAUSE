@@ -1,0 +1,180 @@
+# What a player does in a flight and in the first two hours, and what the lines must show then. Written like sequences.toml.
+# Read by check_steps.py with the whole list of 02, 05, 07 and 08, and by the test for TCH-13.
+#
+# "went seat" begins "in-seat" and "at-flight". "went flight-desk" begins "at-flight-desk" and "at-flight".
+# "went outside" begins "outside", and "went path" begins "outside" and "path-in-view". Each ends every other place.
+
+[[case]]
+name = "The first flight as the steps ask, by somebody who has fired the engine"
+ended = ["step-in", "line", "call", "fill", "arm", "commit", "look", "closer", "result", "start-again", "run-ahead", "why", "invitation"]
+given = ["Console", "Line", "Call", "Commit Gate", "Commit", "alert", "gap", "band", "Record", "Bench", "Margin Sheet", "Run Ahead", "Procedure", "Why trace"]
+do = [
+  ["+no-test +vehicle-ready +can-start went seat seat-taken", "wake", "Crew"],
+  ["+panel-alive +start-in-view", "count", ""],
+  ["count-started -no-test -can-start -start-in-view -vehicle-ready +run-waits +gate-shut", "climb-line", ""],
+  ["selected nav.altitude_msl", "flight-call", ""],
+  ["selected call", "who", "Copilot"],
+  ["selected who-flies", "way-out", ""],
+  ["selected way-out", "ahead", ""],
+  ["ran-ahead -gate-shut +gate-go +clock-held", "flight-clock", ""],
+  ["clock-set -clock-held", "launch-arm", ""],
+  ["guard-lifted +guard-up", "launch", ""],
+  ["go -run-waits -gate-go -guard-up +firing", "", ""],
+  ["engine-lit +lit-once lifted-off +flown +climbing", "air", ""],
+  ["selected nav.q", "", ""],
+  ["+asks-soon", "gate-ahead", ""],
+  ["", "gate-ahead", ""],
+  ["answered tower -asks-soon", "", ""],
+  ["engine-stopped -firing -climbing", "", ""],
+  ["separated", "", ""],
+  ["+above-air", "out", "Pull-Back"],
+  ["went path", "back-in", ""],
+  ["went seat", "stick", "boundary"],
+  ["axis-given you +axis-mine", "", ""],
+  ["+past-peak", "", ""],
+  ["-above-air +air-near", "shield", ""],
+  ["", "shield", ""],
+  ["", "shield", ""],
+  ["+asks-soon", "shield", ""],
+  ["answered drogue -asks-soon -air-near chute-open", "", ""],
+  ["chute-open", "", ""],
+  ["down test-ended +no-test +result-in-view +gap-in-view", "", "Simulator"],
+]
+
+[[case]]
+name = "Straight into the seat, by somebody who has seen nothing of the game"
+do = [
+  ["+no-test +vehicle-ready +can-start", "take-seat", "Take the Seat"],
+  ["went seat seat-taken", "wake", "Crew"],
+  ["+panel-alive +start-in-view", "count", "Procedure"],
+  ["count-started -no-test -can-start -start-in-view -vehicle-ready +run-waits +gate-shut", "climb-line", "Line"],
+  ["selected guidance.gyros", "climb-line", ""],
+  ["selected nav.altitude_msl", "flight-call", "Call"],
+  ["call-moved", "who", "Copilot"],
+  ["axis-given you +axis-mine", "way-out", ""],
+  ["axis-given copilot -axis-mine", "way-out", ""],
+  ["selected way-out", "ahead", "Run Ahead"],
+  ["-gate-shut +gate-go", "launch-arm", "Commit Gate"],
+  ["guard-lifted +guard-up", "launch", "Commit"],
+  ["go -run-waits -gate-go -guard-up +firing", "", ""],
+]
+
+[[case]]
+name = "The battery off by hand in the count"
+do = [
+  ["+no-test +can-start +panel-alive +start-in-view went seat", "count", "Procedure"],
+  ["count-started -no-test -can-start -start-in-view +run-waits +gate-shut", "climb-line", "Line"],
+  ["control-taken +in-hand +battery-by-hand -panel-alive", "power-gone", ""],
+  ["control-moved +panel-alive -battery-by-hand", "climb-line", ""],
+  ["+gate-late", "flight-give-back", ""],
+  ["control-returned -in-hand -gate-late", "climb-line", ""],
+]
+
+[[case]]
+name = "Pitch by hand from the first minute, and given back above the air"
+ended = ["wake", "count", "climb-line", "flight-call", "who", "way-out", "ahead", "launch-arm", "launch", "result", "invitation"]
+given = ["Crew", "Copilot", "Take the Seat"]
+do = [
+  ["went seat +panel-alive lifted-off +flown +climbing", "air", ""],
+  ["axis-given you +axis-mine", "air", ""],
+  ["+asks-soon", "gate-ahead", "Commit Gate"],
+  ["~answered tower -asks-soon", "air", ""],
+  ["-climbing +above-air", "out", "Pull-Back"],
+  ["axis-given copilot -axis-mine", "out", ""],
+  ["+past-peak", "stick", "boundary"],
+  ["-above-air +air-near", "", ""],
+]
+
+[[case]]
+name = "An abort in the climb"
+ended = ["wake", "count", "climb-line", "flight-call", "who", "way-out", "ahead", "launch-arm", "launch", "result", "invitation"]
+do = [
+  ["went seat +panel-alive lifted-off +flown +climbing", "air", ""],
+  ["aborted separated -climbing", "", ""],
+  ["+air-near", "", ""],
+  ["chute-open -air-near", "", ""],
+  ["down test-ended +no-test +result-in-view", "", "Simulator"],
+]
+
+[[case]]
+name = "Everything hidden"
+do = [
+  ["+no-test +vehicle-ready +can-start", "take-seat", "Take the Seat"],
+  ["steps-hidden", "", ""],
+  ["went seat seat-taken", "", ""],
+  ["+panel-alive +start-in-view", "", ""],
+  ["steps-shown", "count", "Procedure"],
+]
+
+[[case]]
+name = "The first two hours of a campaign, from the first broken engine on"
+ended = ["step-in", "line", "call", "fill", "arm", "commit", "look", "closer", "result", "run-ahead", "why"]
+given = ["Console", "Line", "Call", "Commit Gate", "Commit", "alert", "gap", "band", "Record", "Bench", "Margin Sheet", "Run Ahead", "Procedure", "Why trace", "Inquiry", "Last Good Moment"]
+do = [
+  ["+no-test +lit-once +engine-whole +engine-broken +engine-known went record", "rocket", "reference vehicle"],
+  ["went bench +rocket-open +rocket-seen", "instrument", "Article"],
+  ["instrument-set +can-hand-over", "hand-over", "certified"],
+  ["went manifest", "sign", "Manifest"],
+  ["selected firing", "sign", "hand-over"],
+  ["handed-over -can-hand-over +vehicle-at-work", "vehicle-ahead", "delegated flight"],
+  ["ran-ahead", "", "era"],
+  ["-vehicle-at-work +rocket-ready +can-start", "to-the-pad", "era"],
+  ["went flight-desk +start-in-view +panel-alive", "count", ""],
+  ["count-started -no-test -can-start -start-in-view -rocket-ready +run-waits +gate-shut", "climb-line", ""],
+  ["selected nav.altitude_msl", "flight-call", ""],
+  ["selected call", "who", "Copilot"],
+  ["selected who-flies", "way-out", ""],
+  ["selected way-out", "ahead", ""],
+  ["ran-ahead -gate-shut +gate-go +clock-held", "flight-clock", ""],
+  ["clock-set -clock-held", "launch-arm", ""],
+  ["guard-lifted +guard-up", "launch", ""],
+  ["go -run-waits -gate-go -guard-up +firing", "watch", ""],
+  ["went outside", "", ""],
+  ["engine-lit lifted-off +flown +climbing", "", ""],
+  ["went flight-desk", "air", ""],
+  ["selected nav.q", "", ""],
+  ["engine-stopped -firing -climbing +above-air", "", ""],
+  ["test-ended +no-test +result-in-view +gap-in-view -above-air", "", "Simulator"],
+  ["result-kept +flown-kept +atlas-new", "came-back", "Atlas"],
+  ["atlas-opened -atlas-new went record -result-in-view -gap-in-view", "higher", ""],
+  ["+study-new", "study", "Study"],
+  ["study-opened -study-new went bench", "higher", ""],
+  ["went flight-desk +can-start +start-in-view", "higher", "first"],
+  ["count-started -no-test -can-start -start-in-view", "", ""],
+  ["own-flown lifted-off", "", ""],
+  ["test-ended +no-test", "", ""],
+]
+
+[[case]]
+name = "To orbit and home with the Copilot, by somebody who has flown the arc"
+ended = [
+  "wake", "count", "gate-ahead", "climb-line", "flight-call", "who", "way-out", "ahead", "launch-arm", "launch", "air", "out", "back-in", "stick", "shield",
+  "take-seat", "result", "invitation",
+]
+given = ["Crew", "Copilot", "Take the Seat", "Pull-Back", "boundary", "Line", "Call", "Procedure", "Commit Gate", "Commit", "Simulator"]
+do = [
+  ["went seat +panel-alive +flown +to-orbit +run-waits +gate-shut", "low-line", ""],
+  ["selected nav.low_point", "", ""],
+  ["-gate-shut +gate-go", "", ""],
+  ["go -run-waits -gate-go +firing", "", ""],
+  ["lifted-off +climbing", "", ""],
+  ["+last-burn", "rise", ""],
+  ["went path", "miss", ""],
+  ["engine-stopped -firing -climbing -last-burn +above-air +in-orbit", "round", ""],
+  ["ran-ahead", "", ""],
+  ["+home-soon went seat", "home", ""],
+  ["selected path.burn", "", ""],
+  ["-in-orbit -home-soon +way-down", "down", ""],
+  ["axis-given you +axis-mine", "", ""],
+  ["+quiet-soon", "quiet", ""],
+  ["link-lost -quiet-soon -way-down -above-air +air-near", "", ""],
+]
+
+[[case]]
+name = "A second ascent to orbit, after one by the Copilot"
+ended = ["wake", "count", "climb-line", "flight-call", "who", "way-out", "low-line", "result", "invitation"]
+given = ["Crew", "Copilot", "Line", "Call"]
+do = [
+  ["went seat +panel-alive +flown +to-orbit +shown-once +run-waits +gate-shut", "one-axis", ""],
+  ["axis-given you +axis-mine", "ahead", "Run Ahead"],
+]

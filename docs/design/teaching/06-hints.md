@@ -113,7 +113,7 @@ id = "path"
 when = ["axis-mine", "climbing", "path-off"]
 held = 5
 who = "GUIDANCE"
-asks = "Your highest point will be {high}. The plan says {peak}. Where does the Line point?"
+asks = "Your high point goes to {high}, the plan to {peak}. Where does the Line point?"
 cue = "gauge.attitude"
 offers = "I can bring the nose back to the Line. {accept}"
 gives = ["pitch"]
@@ -153,6 +153,7 @@ after = [20]
 
 | Key | Means |
 |---|---|
+| `id` | Its name in the log and in 8.6. A step may have the same one |
 | `when`, `held` | 6.3 |
 | `who` | The position that asks. `{position}` is that of the row (PAC 10.1) |
 | `asks` | The question. The names in braces are figures that an instrument shows |
@@ -264,6 +265,7 @@ after = [8, 8]
 ```
 
 - **`path.in-air`** is the cue of GDD 8.3: the part of the path that lies inside the air, drawn heavier on the Pull-Back, with "in the air" beside it. If the player is at the panel, the bracket stands around the reading of the low point, and "Step out" shows the rest.
+- **`{low}`** is the height of the lowest point of the path, in whole kilometers.
 - **`path.burn`** is the arrow of the next burn on the path (interface direction, 7.2).
 - **`shield`, `turning` and `gas`** come on this flight too, as they stand in 6.4.
 - **Landing and docking** get hints of their own with their paths (8.4, 8.5).

@@ -50,7 +50,7 @@ The player who accepts every default and every offer. The first two columns are 
 | 15 | The page of the lost engine is read | – | |
 | 15 to 22 | The Bench has a finished design, the sounding rocket. One thing in it is open: which instrument rides | `rocket`, `instrument` | Article, reference vehicle |
 | 22 to 30 | The rocket needs an engine, and a new engine needs its first firing. The Procedure for that is certified by now. The Manifest opens, three lines long | `hand-over`, `sign` | Manifest, certified, hand-over, era |
-| 30 to 45 | Days pass, and the launch day comes. The count, the wind as a row of the gate, the Call on how high it goes | `vehicle-ahead`, then of 5.4: `count`, `climb-line`, `flight-call`, `who`, `way-out`, `ahead`, `launch-arm`, `launch` | Those of 5.6 |
+| 30 to 45 | Days pass, and the launch day comes. The count, the wind as a row of the gate, the Call on how high it goes | `vehicle-ahead`, `to-the-pad`, then of 5.4: `count`, `climb-line`, `flight-call`, `who`, `way-out`, `ahead`, `launch-arm`, `launch` | Those of 5.6 |
 | 45 to 60 | The rocket leaves. The player sees it from outside, then its strips. The parachute, the recovery, the first page of the Atlas | `watch`, `air`, `came-back` | Atlas |
 | 60 to 75 | A Study has ended, and the sheet says what a second stage would bring | `study` | Study |
 | 75 to 95 | The next rocket flies the same Procedure with another instrument, without the player, who is at the Bench | None. They have handed over once and know how | delegated flight |
@@ -69,6 +69,7 @@ The player who accepts every default and every offer. The first two columns are 
 | `engine-known` | holds | the Record has a kept loss of an engine of the player's, or three kept firings of the player's in which it came back whole |
 | `rocket-seen` | holds | a design that can fly has been on the Bench in this campaign |
 | `rocket-open` | holds | such a design is on the Bench now |
+| `rocket-ready` | holds | a vehicle without a seat stands on the pad, and nothing is missing but its starting Commit |
 | `can-hand-over` | holds | a certified Procedure of the agency's is due for a unit, would run inside its Envelope, and hasn't been handed over |
 | `atlas-new` | holds | the Atlas has a row that a flight of the player's has measured, and the player hasn't opened it |
 | `study-new` | holds | a Study has ended, and what it opened hasn't been looked at on the Bench |
@@ -91,15 +92,22 @@ asked = "Any design can be flown. Its Margin Sheet says beforehand which limit i
 
 [[step]]
 id = "watch"
-before = "clock"
+before = "air"
 when = ["at-flight-desk", "firing"]
 until = ["outside"]
 leads = "outside"
 words = "Step out and watch it leave: {step-out}. The Console goes on, and its strips keep it all."
 
 [[step]]
-id = "rocket"
+id = "to-the-pad"
 before = "invitation"
+when = ["no-test", "rocket-ready", "not at-flight"]
+until = ["at-flight-desk"]
+leads = "flight-desk"
+words = "Your rocket is on its pad. Go to its Console: the count of the launch starts there."
+
+[[step]]
+id = "rocket"
 when = ["no-test", "engine-known", "not rocket-seen", "not loss-waits"]
 until = ["rocket-open"]
 leads = "bench"

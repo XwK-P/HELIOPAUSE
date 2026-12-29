@@ -24,6 +24,42 @@ The target is the Seat's own: a newcomer with Help on finishes the flight within
 One player who does what the steps say and nothing else, and leaves the flying to the Copilot until a step gives them the stick. Each act takes them 20 s with the reading of its sentence, as in 1.2, and the answer at the gate for the tower 4 s, because the step for it stands there 40 s before. Run Ahead passes the filling in ten seconds. The gyros take two minutes to level, and the pad fills 10 kg/s. These five are guesses. The flight itself is the table of PAC 8.7.
 
 <!-- flight times: written by checks/check_steps.py -->
+
+| At | What happens | The step that then stands there |
+|---|---|---|
+| 0:00 | Takes the Seat. The panel is dead | `wake` |
+| 0:20 | Switches the battery on | `count` |
+| 1:00 | Has started the count, with guard and switch. The Copilot begins, and the tanks fill | `climb-line` |
+| 1:20 | Selects the height, and reads its sentence and the Line | `flight-call` |
+| 1:40 | Selects the Call, and leaves it | `who` |
+| 2:00 | Selects "Who flies" | `way-out` |
+| 2:20 | Selects the way out | `ahead` |
+| 2:50 | Has used Run Ahead. The tanks are full, the gyros level, the gate is open, and the clock stands | `flight-clock` |
+| 3:10 | Starts the clock | `launch-arm` |
+| 3:30 | Lifts the guard | `launch` |
+| 3:50 | Throws the switch |  |
+| 4:03 | **Liftoff** | `air` |
+| 4:23 | Selects the dynamic pressure |  |
+| 5:27 | The gate for the tower is 40 s away | `gate-ahead` |
+| 6:07 | The gate opens | `gate-ahead` |
+| 6:11 | Answers go. The tower leaves |  |
+| 6:20 | Cutoff |  |
+| 6:29 | The capsule is alone |  |
+| 6:32 | The gauge says "no air" | `out` |
+| 6:52 | Is outside and sees the whole path | `back-in` |
+| 7:12 | Is in the seat again | `stick` |
+| 7:32 | Pushes the stick, and has pitch |  |
+| 9:10 | **The highest point** |  |
+| 10:53 | The air is a minute away | `shield` |
+| 11:53 | The air can be felt | `shield` |
+| 12:24 | The highest load | `shield` |
+| 13:36 | The gate for the drogue opens | `shield` |
+| 13:40 | Answers go without being told. The drogue opens |  |
+| 14:13 | The main parachute opens |  |
+| 18:56 | **Splashdown** |  |
+
+The vehicle leaves the ground at 4:03, and the capsule is down at 18:56. That leaves 41 minutes of the hour, and 26 of the 45, for looking around, for a second flight, and for talking about it.
+
 <!-- end -->
 
 **What they see and hear on the way:**
@@ -41,7 +77,7 @@ One player who does what the steps say and nothing else, and leaves the flying t
 
 They continue 2.3 and are frozen with the Seat's interfaces. The steps read them, the hints (6) read them, and in a session with players they go into the same file (3.3).
 
-**A test, in 2.3, is also a flight.** Where a fact of 2.3 is about "the run", "the gate", "a control" or "the starting Commit", it is about that of the stand or the vehicle at whose Console, in whose seat or before whose pad the player is. In all other places it is about the run that the player started last. With one stand and no vehicle that is what 2.3 already says.
+**A test, in 2.3, is also a flight.** Where a fact of 2.3 is about "the run", "the gate", "a control" or "the starting Commit", it is about that of the stand or the vehicle at whose Console, in whose seat or before whose pad the player is. In all other places it is about the run that the player started last. `result-unseen` ends in the seat and at the desk of that flight too. With one stand and no vehicle all this is what 2.3 already says.
 
 **What holds:**
 
@@ -59,7 +95,8 @@ They continue 2.3 and are frozen with the Seat's interfaces. The steps read them
 | `battery-by-hand` | the battery is off, and the player's hand switched it off or keeps it off | the run (PAC 4.3) |
 | `climbing` | from `lifted-off` until the last engine that the plan burns on the way up has stopped, or until `separated` | the log of events |
 | `asks-soon` | in a flight, from 40 s before the moment for which a gate that waits for an answer is predicted to open, until it has been answered or has decided by itself. The go gate is none of these | the prediction, the gate |
-| `above-air` | the gauge of the dynamic pressure says "no air" (PAC 9.4), no engine burns, and `air-near` doesn't hold | the readings |
+| `above-air` | the gauge of the dynamic pressure says "no air" (PAC 9.4), no engine burns, the plan has no burn of the climb left, and `air-near` doesn't hold | the readings, the plan |
+| `in-orbit` | no engine burns, and the lowest point of the path is above 140 km (8.2). On this flight never | the readings |
 | `past-peak` | the vehicle has begun to come down | the readings |
 | `air-near` | from 60 s before the moment at which the load is predicted to pass 0.05 g on the way down, until `chute-open` or `down` | the prediction, the log of events |
 | `axis-mine` | pitch, yaw or roll is in the player's hand (PAC 9.6) | the run |
@@ -197,14 +234,14 @@ words = "Select the dynamic pressure: how hard the air pushes. It peaks, and abo
 
 [[step]]
 id = "out"
-when = ["in-seat", "above-air", "not past-peak"]
+when = ["in-seat", "above-air", "not past-peak", "not in-orbit"]
 until = ["path-in-view"]
 leads = "path"
 words = "The engine is off. Step out until the whole path is there: up, over, and down to the sea."
 
 [[step]]
 id = "back-in"
-when = ["path-in-view", "above-air"]
+when = ["path-in-view", "above-air", "not in-orbit"]
 until = ["in-seat"]
 at = "view.vehicle"
 words = "You fall back because you aren't fast enough to miss the Earth. Step in again: {step-in}."
@@ -342,7 +379,7 @@ with = ["stick"]
 words = "A boundary: a threshold on the way out that takes one protection away. Here, the air."
 
 [[term]]
-name = "the Simulator"
+name = "Simulator"
 when = ["result-in-view", "flown"]
 words = "The Simulator: the same Console and vehicle in rehearsal. It is free, and nothing is lost."
 ```
@@ -432,7 +469,15 @@ Gate 2 asks whether a newcomer "can explain one mistake they made". So each like
 - **An explanation has two parts:** what the player did or left undone, and what came of it, in their own words. A figure isn't needed. It may come at any time after the flight has ended, when the text of the session asks for it.
 - **Asking is allowed here.** Unlike at the Stand, nothing in this row has to happen unasked. The steps still don't help: none names a mistake (3.1).
 - **It needs no failure.** A Call that was moved and missed counts, if the player can say why it missed.
-- **A player who made no mistake at all** is a case that the production plan doesn't have (5.13).
+- **A player who made no mistake at all** is asked about one thing they did right: "What would have happened if you hadn't?" The text of the session picks the act, by the first line here that is true of their flight, and a replay without that act shows afterward what would have come of it (production plan, section 6):
+
+| They did this | The question | The replay |
+|---|---|---|
+| Held the shield ahead by hand until the parachute | "You turned the capsule before the air came. What if you had let go of the stick for good after your first push?" | The stick stays in the middle from there on |
+| Took an axis above the air and gave it back before the air returned | "You gave the axis back. What if you had kept it and done nothing more?" | The axis stays at "You", with the stick in the middle |
+| Left the flying to the Copilot from the pad to the sea | "You gave the go on the pad. What if nobody had answered that gate?" | The gate runs out |
+
+- **No other act is worth asking about.** Without the battery nothing begins. And the gates in flight decide by their rows when nobody answers, so leaving them out changes nothing.
 
 ## 5.11 An assisted flight and a full one
 
@@ -470,6 +515,5 @@ The same flight, the same panel, the same gates. This is all that differs on the
 ## 5.13 Open points
 
 - **Which jobs lie between the firing and the vehicle on the pad,** and what orders them, is for the package that builds the Seat's game. The steps only need `vehicle-at-work` and `vehicle-ready`. We take it that the crew sets the fired engine under the booster as a job of its own, once the firing is kept.
-- **A newcomer who makes no mistake** can't explain one. We suggest that the session then asks what would have happened if they had left one thing undone that they did, and that the scorers count it. The production plan decides.
 - **The window of the capsule.** `out` and `stick` count on the horizon being in it when the shield points ahead. If it isn't, the step `stick` should come while the capsule still points up.
 - **Whether five minutes above the air are long or short** for somebody who has just learned what a stick does, only the sessions show. A third step there would fill the silence that the audio direction asks for (its section 3), so there is none.

@@ -44,7 +44,7 @@ It stands on the suborbital flight. Whoever has flown that knows the seat, the g
 
 - **What they show the player is the same picture at every level:** the low point of the path climbs out of the Earth while the engine burns. At the start of the last burn it is thousands of kilometers under the ground. In its last seconds it rushes up through the surface and through the air. This is the moment in which the wall is understood, and the step `rise` sends the player outside for it.
 - **From one level to the next** nothing pushes. `one-axis` offers pitch once, after a first orbit by the Copilot.
-- **The slow clock** helps most at the cutoff, where a second too long lifts the far side by some 200 km (first figure: half a percent of the speed). At a quarter rate it is four seconds to look.
+- **The slow clock** helps most at the cutoff, where a second too long at four times the weight lifts the far side by some 130 km. At a quarter rate it is four seconds to look.
 - **In the campaign** the first orbit is uncrewed, near hour five, and is flown from the ground's Console (GDD 8.5; CAM 2.4). All rows here hold at the desk too. The launcher may be the player's own or the reference launcher.
 - **A player who fails** goes back to a gate, or into the Simulator from the Last Good Moment (GDD 5.9, 5.10). The most likely failure is a burn that points too high: the high point climbs, the low point stays under the ground, and the hint `low-point` asks about it (6.6).
 
@@ -54,7 +54,7 @@ It stands on the suborbital flight. Whoever has flown that knows the seat, the g
 |---|---|---|
 | `to-orbit` | the plan of this flight ends its climb in an orbit | the plan |
 | `last-burn` | the engine burns that the plan lets run to orbit, and the dynamic pressure says "no air" | the readings, the plan |
-| `in-orbit` | no engine burns, and the lowest point of the path is above 140 km (first figure: from there down the air ends an orbit within a day) | the readings |
+| `in-orbit` | as in 5.3: no engine burns, and the lowest point of the path is above 140 km (first figure: from there down the air ends an orbit within a day) | the readings |
 | `shown-once` | an ascent to orbit has ended `in-orbit` with every axis at "Copilot" or "Procedure", in the Simulator or for real | the log of events |
 | `home-soon` | the flight is in orbit, and the gate of the burn that leads home is less than 10 min away or open | the prediction |
 | `way-down` | that burn has ended, the capsule is alone, and `air-near` doesn't hold yet | the log of events |
@@ -220,7 +220,7 @@ title = "From the dead panel to the separation"
 start = "The seat of the first flight's vehicle, panel dead, ready for its count"
 task = "Take it up until the capsule is free."
 pass = ["count-started", "go", "lifted-off", "answered", "separated"]
-steps = ["wake", "count", "gate-ahead", "climb-line", "flight-call", "who", "way-out", "ahead", "launch-arm", "launch", "air", "vehicle-ahead", "take-seat"]
+steps = ["wake", "count", "gate-ahead", "climb-line", "flight-call", "who", "way-out", "ahead", "launch-arm", "launch", "air", "vehicle-ahead", "take-seat", "to-the-pad"]
 hints = ["row"]
 
 [[checkride]]
