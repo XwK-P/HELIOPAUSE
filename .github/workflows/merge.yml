@@ -49,7 +49,6 @@ jobs:
       main: ${{ steps.make.outputs.main }}
       commit: ${{ steps.make.outputs.commit }}
       checks: ${{ steps.make.outputs.checks }}
-      by-hand: ${{ steps.make.outputs.by-hand }}
       state: ${{ steps.make.outputs.state }}
       why: ${{ steps.make.outputs.why }}
     steps:
@@ -291,7 +290,6 @@ jobs:
         env:
           MAIN: ${{ needs.make.outputs.main }}
           COMMIT: ${{ needs.make.outputs.commit }}
-          BY_HAND: ${{ needs.make.outputs.by-hand }}
         run: |
           say() { .github/say.sh "$HEAD" "$1" "$2"; exit 1; }
           [[ $(git rev-parse "refs/remotes/origin/$ONTO") == "$MAIN" ]] || say error "$ONTO moved meanwhile. Ask again"
@@ -315,12 +313,8 @@ jobs:
           fi
           now=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" --jq '[.state, .base.ref, .head.sha] | join(" ")')
           [[ $now == "open $ONTO $HEAD" ]] || say error "The pull request was closed or changed during the test"
-          if [[ $BY_HAND == true ]]; then
-            .github/say.sh "$HEAD" success "Tested with ${MAIN:0:7}. The technical director merges it by hand"
-            exit
-          fi
           # GitHub takes a status only for a commit that it has.
-          git push origin "$next:refs/heads/merge-job/$GITHUB_RUN_ID"
+          git push origin "$next:refs/heads/merge-job/$GITHUB_RUN_ID" || say error "GitHub refused the merge. The run says why"
           trap 'git push origin --delete "refs/heads/merge-job/$GITHUB_RUN_ID" || true' EXIT
           .github/say.sh "$next" success "Tested on GitHub's machines"
           git push origin "$next:refs/heads/$ONTO" || say error "$ONTO moved meanwhile, or refused it. Ask again"
