@@ -6,11 +6,12 @@ The game lays a Console out from the channels of an article and of the stand it 
 
 The window is cut into square cells, counted from its upper left corner.
 
-> cell = 28 pixels × the larger of 0.75 and (height of the window / 1080) × text size
+> cell = the smaller of 28 pixels × (the larger of 0.75 and height of the window / 1080 × text size) and width of the window / 30
 
 - **Text size** is the player's setting, from 0.75 to 2.
+- **There are always at least 30 cells across.** Where that holds the text back, in a window that is tall and narrow, the setting says so: "The text can't get larger in this window."
 - **Everything stands on whole cells.** What is left over at the right and the bottom stays empty.
-- **One cell is one line of text** at 12 of 28 parts of its height, and the smallest target of a pointer (interface direction, section 8). So a larger text makes larger cells and fewer of them, and the same rules lay the Console out anew.
+- **One cell is one line of text,** and the smallest target of a pointer (interface direction, section 8). A capital is 12 of 28 parts of its height. So a larger text makes larger cells and fewer of them, and the same rules lay the Console out anew.
 
 | Window | Text size | Cells |
 |---|---|---|
@@ -20,6 +21,8 @@ The window is cut into square cells, counted from its upper left corner.
 | 1920 × 1080 | 2 | 34 × 19 |
 | 1280 × 720, the smallest window | 1 | 60 × 34 |
 | 1280 × 720 | 2 | 34 × 19 |
+| 1280 × 800 | 2 | 30 × 19 |
+| 1280 × 1080 | 2 | 30 × 25 |
 
 ## 5.2 The regions
 
@@ -27,15 +30,16 @@ The window is cut into square cells, counted from its upper left corner.
 |---|---|---|
 | The frame | Top row, and the two rows at the bottom for captions | 1 and 2 rows |
 | Annunciators | Under the top row, over the whole width | 1 row each, 5 wide, in as many rows as they need |
-| The right column | From there down to the captions | a quarter of the width, at least 12 |
-| — the gate panel | At its foot | 9 rows and one for each limit, but it leaves 2 for the steps |
+| The right column | From there down to the captions | a quarter of the width, rounded down, at least 12 |
+| — the gate panel | At its foot | the rows of 3.4, but it leaves 3 for the steps |
 | — the steps panel | The rest above it | |
-| Banks | Left of the right column, from the top | 5.4 to 5.6 |
-| Strips of time | Under the banks, over their whole width | 3 to 6 rows each |
+| The space for banks and strips | Left of the right column | the rest |
+| — banks | At its top | 5.4 to 5.6 |
+| — strips of time | Under the banks, over the whole width of the space | 3 to 6 rows each |
 
-- **Annunciators** stand in the order of the banks, and within a bank in the order of its rows. An article has one for each reading of [4.6](04-running-a-test.md#46-the-limits-at-the-stand) that a sensor serves. The supplied article has 20.
-- **The gate panel** is the one of [3.4](03-commit-gates.md#34-the-panel-of-a-gate): one row each for the title, what happens next and the way out, two for what it spends, two for the Call, two for the answer, and one for each limit. In a low window the rows that stand twice shrink to one. If the limits still don't fit, those that read no go come first, and the last row counts the rest: "4 more are go".
-- **The steps panel** has the steps from above, two rows for "Stop the test" at its foot, and "Give everything back" over it when it is needed. If the steps don't fit, those around the running one stay. At 2 rows it holds the running step and "Stop the test".
+- **Annunciators** stand by part: oxygen tank, alcohol tank, engine, stand. Within a part they stand in the order of its rows in 5.4. Neither the Procedure nor a change by the player moves them, so each is always found at the same place. An article has one for each reading of [4.6](04-running-a-test.md#46-the-limits-at-the-stand) that a sensor serves. The supplied article has 20.
+- **The gate panel** is the one of [3.4](03-commit-gates.md#34-the-panel-of-a-gate). While no test runs, the panel of the starting Commit stands there (3.2).
+- **The steps panel** has the steps from above and "Stop the test" in its last row, or in its last two from 6 rows on. Over that stands the row "By hand" (4.3) while a control is taken. That row is kept empty when none is. If the steps don't fit, those around the running one stay. So at 3 rows it holds the running step, what is by hand, and "Stop the test".
 - **The strips** are, in this order: chamber pressure with the Call, thrust, throat wall, and the level of each tank. That is the list of the Bench (BEN 2.1). They share one axis of time, which is drawn under the last one. A strip whose reading has no sensor falls out, and the next moves up.
 
 ## 5.3 Every control beside its answer
@@ -57,16 +61,16 @@ A switch and the reading that shows it worked are neighbors (interface direction
 
 The temperature of the pump shows whether the oxygen that bleeds through it cools it (2.2).
 
-**A control stands in the bank of its first answer,** not in that of its own part. So the filling of a tank stands with the tank, and a feed valve stands at the top of the engine, where its liquid arrives.
+**A control stands in the bank of its first answer,** not in that of its own part. So the filling of a tank stands with the tank, and a feed valve stands at the top of the engine, where its liquid arrives. A control without an answer stands with its own part.
 
 ## 5.4 The banks
 
-There is one bank for each part of the assembly and one for the stand. Its rows come from `[console] rows` in the family file (technical design 06, 7.1). They run from top to bottom as the liquid flows. After the names of its own file, a bank takes in the controls that stand there because of their answer: they come first in the row of that answer.
+There is one bank for each part of the assembly and one for the stand. Its rows come from `[console] rows` in the family file (technical design 06, 7.1). They run from top to bottom as the liquid flows. Then the bank takes in the controls of other files that stand there because of their answer. Each goes directly before its first answer, and several before the same one in the order of 5.3. This is the result:
 
 | Bank | Row | Channels, in order |
 |---|---|---|
 | each tank | 1 gas | `{tank}.gas_setting`, `{tank}.gas_supply`, `{tank}.vent`, `{tank}.vent_position`, `{tank}.gas_pressure` |
-| each tank | 2 liquid | `stand.{liquid}_load`, `stand.{liquid}_fill`, `stand.{liquid}_drain`, `{tank}.liquid_temp`, `{tank}.level` |
+| each tank | 2 liquid | `{tank}.liquid_temp`, `stand.{liquid}_load`, `stand.{liquid}_fill`, `stand.{liquid}_drain`, `{tank}.level` |
 | each tank | 3 skin | `{tank}.shell_strain` |
 | engine | 1 inlets | `oxygen.feed_valve`, `engine.oxygen_inlet`, `engine.pump_temp`, `alcohol.feed_valve`, `engine.fuel_inlet` |
 | engine | 2 pumps | `engine.pump_speed`, `engine.turbine_temp`, `engine.peroxide_level`, `engine.turbine_valve`, `engine.oxygen_pump_outlet`, `engine.fuel_pump_outlet` |
@@ -77,29 +81,85 @@ There is one bank for each part of the assembly and one for the stand. Its rows 
 | stand | 2 thrust | `stand.thrust`, `stand.power`, `stand.nitrogen_pressure` |
 | stand | 3 outside | `stand.outside_pressure`, `stand.outside_temp` |
 
-- **A channel that isn't named by its file** follows in a row of its own at the end of its bank, in the order of the file. So a family without the table still has a whole Console.
-- **The title of a bank** names the part and its unit: "Oxygen tank 1", "Engine number 7".
+- **Channels that their file doesn't name** fill further rows at the end of the bank, in the order of the file. A new row begins before one would be wider than 26 cells. So a family without the table still has a whole Console.
+- **The title of a bank** names the part and its unit: "Oxygen tank 1", "Engine number 7". Its last cell at the right folds and opens the bank.
 - **Several parts of one family and one role,** such as eight engines, share one bank. That comes with the first vehicle that has them.
 
 ## 5.5 The faces
 
-| Face | For | Cells | What it is |
+| Face | For | Cells | What stands where |
 |---|---|---|---|
-| Guarded switch | `command.guarded` | 4 × 2 | The guard at the left, the switch at the right: two targets, two acts |
-| Switch | `command.switch` | 4 × 2 | Its name, and one target for each state |
-| Setting | `command.setting` | 6 × 2 | A tape over the whole range, with the mark of the hand. It can be dragged, moved by one step, or typed |
-| Gauge | A reading that is always on the Console, except a level | 6 × 4 | Scale, needle, planned mark, band, limits, figure |
-| Level | A level that is always on the Console | 3 × 4 | An upright tape with the same marks |
-| Figure | Any other reading | 5 × 2 | Name, figure, and a short tape with planned mark and band |
-| Annunciator | 4.6 | 5 × 1 | The name of the reading |
-| Strip of time | 5.2 | the width of the banks × 3 to 6 | The Line, 60 s long at first: 15 s back and 45 s ahead (first figures) |
-| Line | Any of these in a folded bank | 11 × 1 | Name, state or figure with its planned one, and the targets of a control |
+| Guarded switch | `command.guarded` | 4 × 2 | Row 1: its name. Row 2: the guard and the switch, each 2 wide. Two targets, two acts. Start and Stop of an engine are verbs, which no hand holds (4.3) |
+| Switch | `command.switch` | 5 × 2 | Row 1: its name. Row 2: one target for each state, 2 wide, and the cell of the hand |
+| Setting | `command.setting` | 6 × 2 | Row 1: its name and its figure, which can be typed over. Row 2: one step down, a tape over the whole range that can be dragged, one step up, and the cell of the hand |
+| Gauge | A reading that is always on the Console, except a level | 6 × 4 | Row 1: its name. Below: scale, needle, planned mark, band, limits, figure |
+| Level | A level that is always on the Console | 3 × 4 | Row 1: its name. Below: an upright tape with the same marks, and the figure |
+| Figure | Any other reading | 5 × 2 | Row 1: its name. Row 2: its figure, and a short tape with planned mark and band |
+| Annunciator | 4.6 | 5 × 1 | The name of the reading, as 4.6 has it |
+| Strip of time | 5.2 | the width of the space × 3 to 6 | The Line, 60 s long at first: 15 s back and 45 s ahead (first figures) |
+| Line | Any of these in a folded bank | 9 to 11 × 1 | At the left its name. At the right, for a reading: its figure and the planned one. For a setting: its figure, one step down, one step up, the cell of the hand. For a switch: its two states, 2 wide each, and the cell of the hand. For a guarded one: guard and switch, 2 wide each |
 
+- **The cell of the hand** is empty until the control is taken. Then it carries the mark of the hand, which gives the control back (4.3).
 - **Every reading has its Line,** the planned value with its band, on every face (interface direction, IFC-02). A strip shows it in time, the others for this moment.
-- **A control shows three things:** where it stands, "by hand" if it was taken, and the thin mark of where the run wants it (4.3).
+- **A control shows three things:** where it stands, the mark of the hand if it was taken, and the thin mark of where the run wants it (4.3).
 - **A control that can't act** keeps its face, in dim ink and crossed with one stroke, and says why (4.2).
 - **A reading without a valid value** shows "no reading", or "no power". The face stays.
 - **While the run waits at a step,** the bracket of the steps panel also stands around every control that this step has moved, for 2 s after each order (first figure). So the player sees what the Procedure just did.
+
+**The three wordings keep the face.** What is written on it is the Working one. While an instrument is selected, its whole Plain sentence or its Raw line stands at one fixed place, over the last 3 rows of the space for banks and strips. If the instrument itself is there, it stands over the first 3. It moves nothing, and it goes with the selection. The control that changes the wording stands there too.
+
+**A name must fit its face.** The names of BEN are for sentences, and some are longer than a face. So each channel has a short name too, which stands on its face and on its line. The bank says which part it is, so the name doesn't repeat it:
+
+| Channel | On its face |
+|---|---|
+| `{tank}.gas_setting` | Gas setting |
+| `{tank}.gas_supply` | Gas supply |
+| `{tank}.vent` | Vent |
+| `{tank}.vent_position` | Vent position |
+| `{tank}.gas_pressure` | Gas pressure |
+| `{tank}.liquid_temp` | Liquid temp. |
+| `stand.oxygen_load`, `stand.alcohol_load` | Load |
+| `stand.oxygen_fill`, `stand.alcohol_fill` | Fill |
+| `stand.oxygen_drain`, `stand.alcohol_drain` | Drain |
+| `{tank}.level` | Level |
+| `{tank}.shell_strain` | Barrel strain |
+| `oxygen.feed_valve` | Oxygen feed |
+| `alcohol.feed_valve` | Alcohol feed |
+| `engine.oxygen_inlet` | Oxygen inlet |
+| `engine.fuel_inlet` | Alcohol inlet |
+| `engine.pump_temp` | Pump metal |
+| `engine.pump_speed` | Pump speed |
+| `engine.turbine_temp` | Turbine inlet |
+| `engine.peroxide_level` | Peroxide |
+| `engine.turbine_valve` | Turbine valve |
+| `engine.oxygen_pump_outlet` | Oxygen outlet |
+| `engine.fuel_pump_outlet` | Alcohol outlet |
+| `engine.mixture_trim` | Mixture |
+| `engine.oxygen_flow` | Oxygen flow |
+| `engine.fuel_flow` | Alcohol flow |
+| `engine.oxygen_valve` | Oxygen valve |
+| `engine.fuel_valve` | Alcohol valve |
+| `engine.oxygen_manifold` | Oxygen injector |
+| `engine.fuel_manifold` | Alcohol injector |
+| `engine.start` | Start |
+| `engine.shutdown` | Stop |
+| `engine.igniter_delay` | Igniter |
+| `engine.throttle` | Throttle |
+| `engine.chamber_pc` | Chamber |
+| `engine.vibration` | Vibration |
+| `engine.throat_wall_temp` | Throat wall |
+| `engine.coolant_temp` | Coolant |
+| `engine.nozzle_wall_temp` | Nozzle wall |
+| `stand.deluge` | Water |
+| `stand.deluge_flow` | Water flow |
+| `stand.thrust` | Thrust |
+| `stand.power` | Power |
+| `stand.nitrogen_pressure` | Nitrogen |
+| `stand.outside_pressure` | Air pressure |
+| `stand.outside_temp` | Air temp. |
+
+- **It fits** if the name with 4 pixels before and 4 behind it is no wider than its row, at 28 pixels a cell and capitals 12 pixels high, in the face of the game's small lettering (`crates/helio-ui/fonts`). In a line and on a setting the figure counts too, with 8 pixels between the two.
+- **A translation has to fit as well.** The check of the content measures every short name in every language that is shipped, and one that is too wide is an error with the channel's name.
 
 ## 5.6 How it is put together
 
@@ -110,16 +170,16 @@ A program does this, in this order. The numbers of the steps are used by the che
 1. **It shows** every control, every reading that is always there, every answer (5.3) and every reading with a caution or warning (4.6), as far as a sensor is fitted. All other readings are put away and can be brought back (5.8).
 2. **The title** takes the first row of cells. Under it follow the rows of 5.4. A row with nothing to show is left out.
 3. **A row is as high as its highest face.** Its faces stand from left to right in order. In a row that is 4 high, two faces of height 2 that follow each other share a column, one above the other, as wide as the wider one.
-4. **The bank is as wide as its widest row.**
+4. **The bank is as wide as its widest row,** and at least 9 cells.
 
 **The banks:**
 
-5. **Banks of one family share a column,** one above the other. The columns stand from left to right in the order in which the text first moves a control of theirs, `on abort` left out. What it never moves comes last. For the supplied firing: both tanks, engine, stand.
-6. **If the columns are together wider than the space** left of the right column, the last one goes under the lowest other one. That is repeated until they fit or one is left.
-7. **If they still don't fit, or leave less than 3 rows for a strip,** one column is folded, and steps 5 and 6 start again. The columns without a guarded control are folded first, from left to right, then the others.
+5. **Banks of one family make one group:** the two tanks, the engine, the stand. The order of the groups is that in which the text first moves a control of theirs, `on abort` left out. What it never moves comes last. For the supplied firing: tanks, engine, stand. Each group gets a column, from left to right, with its banks one above the other in the same order.
+6. **If the columns are together wider than the space,** the last one goes under the shortest other one, the leftmost among equals. That is repeated until they fit or one is left.
+7. **They fit** if together they are no wider than the space, and if the highest leaves 3 rows for a strip. If they don't, one group is folded, and step 6 starts again from one column for each group. Folded is first a group that wouldn't fit even alone, then one without a guarded control, then the others, always from left to right.
 8. **A folded bank** has its title and one line for each guarded control and each channel that is always on the Console. It is 11 cells wide.
-9. **If all are folded and it still doesn't fit,** the lines of all banks become one list in columns of 11 cells, as many as the space holds and as even as possible. The strips go if there is no room for them.
-10. **If that is too long too,** the space scrolls. No article that goes on the first stand needs this.
+9. **If all are folded and it still doesn't fit,** the titles and lines of all banks become one list, in the same order. It has as many columns as the space holds with 9 cells each, and each is as wide as the space allows, up to 11. They are filled from the left, all to the same height, which is the least that holds the list. The last one takes the rest. Where a bank goes on in the next column, its title stands there again. The strips go if there is no room for them.
+10. **If the list is too high too,** it scrolls by whole rows, and its guarded controls stay in view at its head, each with its title. No article that goes on the first stand needs this.
 
 **The strips** take the rows that are left: as many of the list as fit with 3 rows each, all equally high and at most 6.
 
@@ -130,13 +190,15 @@ The supplied article, by the script:
 | 1920 × 1080, 0.75 | 91 × 51 | none | 5 of 5 rows | 34 |
 | 1920 × 1080, 1 | 68 × 38 | none | 4 of 3 rows | 21 |
 | 1920 × 1080, 1.5 | 45 × 25 | all | 1 of 5 rows | 7 |
-| 1920 × 1080, 2 | 34 × 19 | all, one list | none | 2 |
+| 1920 × 1080, 2 | 34 × 19 | all, one list | none | 3 |
 | 1280 × 720, 1 | 60 × 34 | none | 3 of 3 rows | 17 |
-| 1280 × 720, 2 | 34 × 19 | all, one list | none | 2 |
+| 1280 × 720, 2 | 34 × 19 | all, one list | none | 3 |
+| 1280 × 800, 2 | 30 × 19 | all, one list | none | 3 |
+| 1280 × 1080, 2 | 30 × 25 | all, one list | 2 of 3 rows | 6 |
 
-At twice the text on the smallest window everything that must be there is in view at once: 6 controls and readings of each tank, 5 of the engine, 2 of the stand, 20 annunciators, the whole gate panel, and the running step with "Stop the test".
+At twice the text on the smallest window everything that must be there is in view at once: 6 controls and readings of each tank, 5 of the engine, 2 of the stand, 20 annunciators, every limit of the gate, and the running step with "Stop the test".
 
-**Going one bank closer** (interface direction, "Step in") shows this bank alone in the space of all banks and strips, open, with every reading of the part. Rows that are too wide break. Annunciators, gate and steps stay where they are, and one action leads back.
+**One step closer** (interface direction, "Step in") shows one bank alone in the space of all banks and strips, open, with every reading of the part. A row that is wider than the space breaks before the face that doesn't fit. If the bank is too high, it scrolls by whole rows, with its title and its guarded controls in view. **Two steps closer** shows one instrument alone in the same space: its strip, its face, and its Raw line. Annunciators, gate and steps stay where they are, and one action leads back.
 
 ## 5.7 When it changes
 
@@ -148,9 +210,9 @@ At twice the text on the smallest window everything that must be there is in vie
 
 | The player may | From |
 |---|---|
-| Fold and open a bank. It then goes last, or first, in step 7 | the Stand |
+| Fold and open a bank. One that the player folded is folded before step 6, at every size. One that the player opened is the last to be folded in step 7. If it doesn't fit even alone, it stays folded and says so, and one step closer shows it | the Stand |
 | Choose the wording of an instrument: Plain, Working, Raw | the Stand |
-| Put a reading away and bring one back | the Stand |
+| Put a reading away and bring one back. A control can't be put away | the Stand |
 | Move an instrument to another place, row or bank | the Stand |
 | Choose the strips and their order. Chamber pressure can't be taken off the list | the Stand |
 | Make a bank of their own, name it, and place it among the columns | the Seat |
@@ -174,14 +236,16 @@ channel = "engine.vibration"
 bank    = "engine"
 row     = 5
 place   = 1
-wording = "plain"
 
 [[instrument]]
-channel = "engine.pump_temp"
+channel = "engine.oxygen_pump_outlet"
 away    = false
+wording = "plain"
 ```
 
-- **It is applied to the tables of 5.3 and 5.4,** and then steps 1 to 10 run. So a change made on a large screen holds on a small one.
+- **It is applied to the table of 5.4,** in the order of the file, and then steps 1 to 10 run. So a change made on a large screen holds on a small one.
+- **To move an instrument** it is first taken out of its row, then put in at its `place`, counted over all channels of the row, shown or not. A place after the last means last. A `row` after the last makes a new one at the end.
+- **An entry may leave out** what it doesn't change. Of two entries for one instrument the later one counts, field by field.
 - **It belongs to the draft of the assembly** and goes along into its blocks. It is no part of what makes a block: changing it makes no new block and touches no Heritage.
 - **A change whose channel isn't there** is kept and does nothing. One line says so when the Console is laid out: "One change has no instrument on this article: vibration." When the sensor is back, so is the change.
 - **A channel the changes don't name** stands where the rules put it.
@@ -190,8 +254,8 @@ away    = false
 
 A gauge that hangs on a tank has no wire (BEN 1.8). So the Console can't show it, and it isn't left out silently either:
 
-- **In the title row of its bank** stands "Gauge on the tank" with one control, "Look". On the first stand there are four: one on each tank, one on the nitrogen bottles, and the thermometer on the wall.
-- **"Look" moves the view** out to the stand and up to the gauge, and one action leads back. The Console goes on meanwhile. What the hand has taken stays taken (4.3), and an alert says if something needs the player.
+- **In the title row of its bank** stands one control for each, at the right. On the first stand there are four: "Gauge" with each tank, and with the stand "Bottles" for the nitrogen and "Air" for the thermometer on the wall.
+- **It moves the view** out to the stand and up to the gauge, and one action leads back. The Console goes on meanwhile. What the hand has taken stays taken (4.3), and an alert says if something needs the player.
 - **There it can be held up** like any instrument: flat on the screen, at the text size of the player, in three wordings. The figure is what an eye reads: a whole division, and a scale has 50 of them. Its error is that of BEN 1.8, 1.5% of the full scale.
 - **It has no Line, no strip and no annunciator,** and no Procedure can read it. When the Record cites it, it counts as seen (REC 4.4).
 - **It works without power,** in every state of a test, and while the game is paused.
