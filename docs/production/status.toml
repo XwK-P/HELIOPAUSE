@@ -6,7 +6,7 @@
 work_ahead = false
 
 # How many threads run at once. ground/way-of-working replaces this guess.
-slots = 3
+slots = 5
 
 # Merged, answered or judged. An experiment is done only when it is merged and met its pass mark.
 done = [
