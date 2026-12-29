@@ -40,7 +40,7 @@ So the kinds of Procedure differ only in what they touch. This is what each will
 | counts down and loads | `surface-wind`, `air-temperature`, `propellant-temperature` | The season |
 | climbs from a pad | `payload-mass` to `starts`, `age` | `wind-aloft`, `payload-mass` |
 | burns in space | `payload-mass`, `peak-acceleration`, `burn-time`, `starts`, `age` | `starts`, on an engine that has never lit twice up there |
-| waits, points, measures and sends, such as standing orders | `age`, `nearest-sun`, `farthest-sun`, `link-margin`, `dose-so-far` | `farthest-sun`: less light, a colder bus, a weaker signal |
+| waits, points, measures and sends, such as standing orders | `age`, `nearest-sun`, `farthest-sun`, `link-margin`, `dose-so-far` | `farthest-sun` out to 10 au, which is less light and a colder bus. After that `link-margin` |
 | comes back through air | `peak-air-pressure`, `peak-acceleration`, `peak-heating`, `total-heat`, `wind-aloft`, `surface-wind`, `touchdown-speed`, `age` | `total-heat`, when it comes from a higher orbit |
 | works at a Site: a pass of a tracking station, a radar session | `surface-wind`, `air-temperature`, `link-margin` | `link-margin`, when the target is farther away |
 
@@ -133,7 +133,15 @@ The Envelope says where something was shown. The band says what is expected ther
 
 Every band can be asked that, at every Console, on the Bench, in the planner and in the Atlas (CAM 1.2). The answer names what the agency hasn't measured or flown. It never names what to build.
 
-**A band's sources** are the groups of hidden inputs that the prediction already has (PRE-M2, PRE-M4), each with what would tell it. For each source the question is: how wide would the band be if this one thing were known exactly? That is its variance given that group, by the belief as it stands, and takes no new run.
+**A band's sources** are the groups of hidden inputs that the prediction already has (PRE-M2, PRE-M4), each with what would tell it. For each source the question is: how wide would the band be if this one thing were known exactly? That takes no new run. With `P` the covariance of the whole belief, `j` the sensitivities of the drawn quantity (PRE-M7) and `g` the entries of one group, the variance that is left is
+
+`V(g) = jᵀ (P − P[:,g] · P[g,g]⁻¹ · P[g,:]) j`
+
+and the band shrinks by the factor `√(V(g) / V)`, with `V = jᵀ P j`.
+
+- **`P` is the whole belief,** with 0 in `j` for whatever doesn't act on this flight, such as what one stand gets wrong. Otherwise "only one stand has measured it" could never come out.
+- **If the band came from runs** and not from sensitivities (PRE-M5), `j` is the slope of a straight line through the runs, for the entries of that group.
+- **Rival explanations of the Atlas** are drawn as branches of their own (PRE-M4). Within a branch the formula holds. If more than one branch is drawn, the source that tells them apart is named before any other: "{Quantity} of {world}: firm ground or deep dust, never measured."
 
 | Source | Sentence |
 |---|---|

@@ -47,7 +47,7 @@ GDD 10.6 says that the game is checked against real missions, and that a player 
 - **A generated file.** The build writes `validation` into the data packs from [validation-cases.csv](../../simulation/reference/validation-cases.csv) (what, expected, tolerance, unit, source, document) and from the results that the conformance run wrote for the very commit that is released (value, state, error). A value that a design script found is never used: it is evidence for the equations and not for the game (simulation document 13).
 - **A row without a value of its own run** isn't written, and the build says which ones it left out.
 - **The state** is that of the register (`conformance/register/simulation.toml`). `miss` gives the word "missed", `fit` the word "set".
-- **What is needed besides:** for each real flight a title, its date, and two or three sentences on what was put in and what was set. They stand at the head of its document, under "What we put in", and the build takes them from there. Where a document lacks them the build names it.
+- **What is needed besides:** for each real flight a title, its date, and two or three sentences on what was put in and what was set. They stand in its document right after the introduction, one paragraph for each flight, and the build takes them from there: `**What we put in.** *Mercury-Redstone 3, 5 May 1961.* Two or three sentences.` Where a document lacks one the build names it.
 - **The page has the release's name and the day of its check.** An update brings a new one with it. The Record keeps no old ones: what changed for the agency's own machines is told by 8.7.
 - **It needs no campaign** and reads nothing of one. It is the same for everybody.
 

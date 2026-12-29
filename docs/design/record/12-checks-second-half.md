@@ -94,7 +94,7 @@ REC-01 stays as it is. It counts the names that the Stand has, and those that ca
 
 **Procedures and the Console.** The five questions of its 11.2 and the order in which it asks them, which `verdict` stores (1.3). The rows of a waiver on record are 3.4's.
 
-**The simulation.** Conditions 22 to 26 with their scales in PRE-M9, and that untouched conditions stand at their mild edge. How wide a band is when one source is known (8.6), as a value of the belief that takes no new run. Pages of the real flights with a head "What we put in" (11.3).
+**The simulation.** Its team has agreed to conditions 22 to 26 with their scales, to the one list for all that flies, to Sites that are never one, and to the formula of 8.6, and takes them into PRE-M9. It writes the paragraph "What we put in" for each real flight (11.3).
 
 **The technical design.** The fields of `runs`, the taking in of a part (1.2), the table of facts in the World (10.3), the bands kept for each certification (8.7), result 8, and the words 6 and 7 of a contact. The results of the conformance run as a file that the build of the data packs can read (11.3).
 

@@ -118,11 +118,11 @@ PRE-M9 counts the inlets as one condition "at each pump inlet". They are two num
 | 21 | `site` | must match | | the log |
 | 22 | `landing-site` | must match | | where the plan aims at, on record |
 | 23 | `nearest-sun` | 0.25 in the natural logarithm of the distance in au | lower | tracking |
-| 24 | `farthest-sun` | 0.25 in the natural logarithm of the distance in au | higher | tracking |
+| 24 | `farthest-sun` | 0.25 in the natural logarithm of the distance in au. More than 10 au counts as 10 | higher | tracking |
 | 25 | `link-margin` | 3 dB. More than 10 dB counts as 10 | lower | the receiver at the other end, the lowest while a report was due |
 | 26 | `dose-so-far` | 0.25 of what the electronics are rated for | higher | the dosimeter |
 
-Conditions 22 to 26 came with the Envelopes, for flights that come back to a place, go far out or last for years. Their scales are first figures. A vehicle that stays within the Earth's reach stands at 1 au.
+Conditions 22 to 26 came with the Envelopes, for flights that come back to a place, go far out or last for years. The simulation's team has agreed to their scales, which are first figures. A vehicle that stays within the Earth's reach stands at 1 au. Beyond 10 au sunlight adds less than a tenth of a warm probe's heat, so farther out nothing new is asked of it, and what the distance does to the signal is in `link-margin`. Conditions 22 to 26 decide only what counts as shown. No hidden offset depends on them (PRE-M1), so they widen no band.
 
 `site` counts for a firing too, since a stand gives its own water, gas and weather (GDD 7.3, item 5). For a flight it is the Site it starts from, and a Procedure that starts away from any Site has none to match. Two Sites are never one, also on the same coast: the wind, the ground equipment and the way to the sea differ, and a waiver settles it with one flight.
 
