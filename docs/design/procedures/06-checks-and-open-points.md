@@ -86,7 +86,7 @@ For PAC-14. In the order in which they light. "C" is a caution, "W" a warning.
 | A wall of steel | Throat wall W, chamber W |
 | A wall of 1.2 mm | Chamber W |
 | A bell with area ratio 12 | Vibration C, if the nozzle holds until the start has ended. Then chamber W |
-| The thin alcohol tank, full and at 16.5 bar | Alcohol gas W, about 1 s before the start |
+| The thin alcohol tank at 7.5 bar | Alcohol gas W |
 
 Eight of these were tried on a small model of our own of the engine and its tanks, with 20 engines each: the first three, the oxygen tank at 1.05 bar, the gas off, the feed valve shut, the vent opened, and the area ratio of 12. So were the supplied firing, whole and stopped after 1.5 s and 14 s, and one at throttle 0.90, and there nothing lit. Where both levels of one annunciator are passed within one step, it lights as the warning.
 
