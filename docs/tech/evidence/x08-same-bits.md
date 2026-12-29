@@ -48,7 +48,7 @@ The second line says why the functions are compared by themselves: a fault that 
 
 ## The landing
 
-Flights and firings have no contact with the ground, and contact is the arithmetic we worried about most. [Document 09 of the simulation](../../simulation/09-surface-contact-and-landing.md) has the models for it. A throwaway program computes with them. It goes into the repository after this page, as `prototypes/touchdown`:
+Flights and firings have no contact with the ground, and contact is the arithmetic we worried about most. [Document 09 of the simulation](../../simulation/09-surface-contact-and-landing.md) has the models for it. [A throwaway program](../../../prototypes/touchdown/README.md) computes with them:
 
 - four landings of the lunar module, a thousandth of a second at a time: legs that crush in stages, pads that stick, sink or slide, on slopes of up to 12° and on three soils (SRF-M2, M3 and M4)
 - a rover's wheels on 8 soils and 6 slopes (SRF-M8)
