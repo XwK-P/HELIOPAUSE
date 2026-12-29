@@ -139,6 +139,18 @@ pub fn ray_corner(index: u32, every_ray: bool) -> Vec2 {
 mod tests {
     use super::*;
 
+    #[test]
+    fn rays_see_every_pixel_of_their_block_in_turn() {
+        for (every_ray, count) in [(true, 4), (false, 16)] {
+            let side = f32::sqrt(count as f32);
+            let places: std::collections::BTreeSet<_> =
+                (7..7 + count).map(|i| ((ray_corner(i, every_ray) + 0.5) * side).to_array().map(|v| (v * 2.0) as u32)).collect();
+            assert_eq!(places.len(), count as usize, "{places:?}");
+            // The middle of a pixel each.
+            assert!(places.iter().flatten().all(|v| v % 2 == 1), "{places:?}");
+        }
+    }
+
     fn camera(distance: f64, target: [f64; 3], fov: f32) -> Camera {
         Camera { position: DVec3::new(0.26, 0.01, 0.966) * distance, target: DVec3::from_array(target), fov: fov.to_radians() }
     }

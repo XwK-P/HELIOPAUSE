@@ -28,17 +28,19 @@ Meters, y up, the origin on the ground under the nozzle. The jet points down, st
 ## One frame
 
 1. The exposure follows what the meter read from the last frame. The light sources take the engine's state.
-2. The steam's air moves: carry, push, make it free of divergence, thicken and thin.
+2. The steam's air moves in steps of a thirtieth of a second: carry, push, make it free of divergence, thicken and thin. The work of a step is spread over the pictures until it is due, and a picture between two steps shows the cloud carried on by its own flow. So the same moment looks the same at any rate of pictures.
 3. Two layers of fine billows, each a second old at most, are carried along by the air. Where it has drawn them out of shape, brief ones take their place.
 4. Light is worked out through the steam from each source, on a coarse grid with many scatterings.
 5. Everything is drawn twice: as the wet ground mirrors it, at half size, and then from the camera.
-   Each time: solids (position, material), steam (marched at half size), surfaces (10 fire lights with shadows, 8 lamps, bounced light, starlight), steam behind the jet, the jet, steam in front of it.
+   Each time: solids (position, material), steam (marched with few rays, see below), surfaces (10 fire lights with shadows, 8 lamps, bounced light, starlight), steam behind the jet, the jet, steam in front of it.
 6. The meter reads the picture. Averaging over frames smooths edges and noise.
 7. The veil of glare is made. The last pass adds shimmer, glare, the eye's local adaptation, night vision and the film curve.
 
 **The steam's box** reaches from 24 m behind the bucket to 150 m past it and 135 m up. Cells are smallest at the bucket. Above 75 m the cloud thins out, so the cloud never ends in a flat lid.
 
 **The air** is clear enough to see 20 km through (`HAZE`), which still leaves a faint glow around the fire. It lights up only where the fire or a lamp reaches it. What the fire gives to a stretch of air is worked out exactly. How much of that stretch lies in shadow comes from a few rays, one in sixteen, that look closely. The rays between them take over what those found, so the first pictures of a fire show clean shafts of shadow and no specks.
+
+**Few rays.** Below High, a view ray through the steam stands for 2 × 2 pixels, and each picture follows only one ray in four. They take turns by a fixed pattern of 16 pictures, and averaging over pictures fills in the rest. Every ray is followed in the first second after any flame starts and in the first picture after a cut, when there is nothing to fill in from. The pattern depends on the picture's number alone. Between pictures, `taa.wgsl` pulls the old color toward what the new one shows around a pixel. In a cloud drawn with few rays that look has to reach past the pixels that share a ray, or each picture's rays stand alone as grain.
 
 **The start.** The exhaust's front needs time to cross the pad: it gets as far as the root of time and flow lets it (Hill and Ouellette, 1999), and no water boils ahead of it. The fire's light also jumps by more than ten times within a few pictures, which would leave dark rings and doubled edges in everything that remembers earlier ones. So light spreading through the steam, and the picture averaged over frames, are first scaled by how much the light has changed since the last picture (`kindled`), the picture only where it shows that change, and there it forgets faster.
 
@@ -74,6 +76,7 @@ The whole frame, with the time of each pass, comes from the game's own benchmark
 - Thin bright things, such as a bulb or the far jet, are smaller than a pixel. Averaging over frames would lose their light, so the glare is made from the newest frame before averaging.
 - Wires strung through open air (`Mesh::wire`) are drawn at least a pixel wide and darker by as much, or they would break into dashes when the camera moves.
 - The fire is as large as what it lights is near, so a soft shadow looks its samples up beside the lit point. On a surface they have to stay on that surface (`surface_visibility` in `light.wgsl`), or half of them lie behind it and steel beside the engine shades itself.
+- Look at the cloud at full size and in motion, from the camera beside the engine, before you trust a cheaper way to draw it. At half size its grain can't be seen.
 - A cloud's edge is averaged over frames only if everything beside it, the sky too, is taken from where the cloud was (`steam_nearby` in `taa.wgsl`).
 - The scene has no ambient light, no lens effects, no grain and no vignette (ART-20, ART-21). Anything that glows must be a source in the simulation.
 - The jet, its light on the stand and its sound all come from one `Plume`. Nothing is timed by hand.

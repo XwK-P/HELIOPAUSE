@@ -53,31 +53,24 @@ fn history_at(uv: vec2f) -> vec3f {
     return max(s / total, vec3f(0.0));
 }
 
-// How much of the picture around `uv` is steam. Its rays pass another corner of their block every time, so at the
-// cloud's edge a single one says yes and no by turns, and the edge would never be averaged.
-fn steam_share(uv: vec2f) -> f32 {
-    let step = 1.0 / vec2f(textureDimensions(steam_moved));
-    let at = uv - frame.ray_corner * step;
-    var sum = 0.0;
-    for (var k = 0; k < 4; k++) {
-        let o = vec2f(f32(k & 1), f32(k >> 1)) * 2.0 - 1.0;
-        sum += textureSampleLevel(steam_moved, linear_clamp, at + o * step, 0.0).z;
-    }
-    return 0.25 * sum;
-}
+struct Steam { moved: vec4f, share: f32 }
 
 // How the steam at `uv` or beside it has moved, how much of it there is, and how far away. What stands behind a
 // cloud's edge goes along with it, or the edge would be averaged with places it has never been.
-fn steam_nearby(uv: vec2f) -> vec4f {
+// And how much of the picture around `uv` is steam. Its rays pass another corner of their block every time, so at the
+// cloud's edge a single one says yes and no by turns, and the edge would never be averaged.
+fn steam_nearby(uv: vec2f) -> Steam {
     let step = 1.0 / vec2f(textureDimensions(steam_moved));
     let at = uv - frame.ray_corner * step;
     var most = textureSampleLevel(steam_moved, linear_clamp, at, 0.0);
+    var sum = 0.0;
     for (var k = 0; k < 4; k++) {
         let o = vec2f(f32(k & 1), f32(k >> 1)) * 2.0 - 1.0;
         let beside = textureSampleLevel(steam_moved, linear_clamp, at + o * step, 0.0);
         if beside.z > most.z { most = beside; }
+        sum += beside.z;
     }
-    return most;
+    return Steam(most, 0.25 * sum);
 }
 
 // What nine looks around a pixel find in the newest frame.
@@ -116,7 +109,8 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     }
     now /= weight;
     var before = previous_uv(in.uv, closest);
-    let steam = steam_nearby(in.uv);
+    let nearby = steam_nearby(in.uv);
+    let steam = nearby.moved;
     // A wire in front of the cloud stays where it is while the cloud drifts by behind it.
     let in_front = closest > 0.0 && length(world_from_depth(in.uv, closest) - frame.camera) * steam.z < steam.w;
     let cloudy = steam.z > 0.5 && !in_front;
@@ -148,9 +142,8 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let moving = clamp(moved * 4.0, 0.0, 1.0);
     // Where a cloud's edge has come or gone since, the last frames show something else.
     let was = textureSampleLevel(history, linear_clamp, before, 0.0).a;
-    let share = steam_share(in.uv);
-    let changed = smoothstep(0.15, 0.6, abs(was - share));
-    let cloud = max(share, was * 0.75);
+    let changed = smoothstep(0.15, 0.6, abs(was - nearby.share));
+    let cloud = max(nearby.share, was * 0.75);
     // Pull the old color toward the range its neighborhood shows now. Where nothing moves the range is wider and
     // the pull is slower: a wire or a bulb smaller than a pixel is missed by some frames, and would blink. Steam has
     // nothing so small.
