@@ -1921,7 +1921,7 @@ owns = [
   "crates/helio-game", "crates/helio-save", "crates/helio-world", "crates/helio-sched",
   "crates/helio-driver", "crates/helio",
 ]
-checks = ["IFC-12", "REC-34", "REC-35", "REC-37", "REC-38"]
+checks = ["IFC-12", "REC-34", "REC-35", "REC-37"]
 
 [[package]]
 id = "handover/headless"
@@ -2831,7 +2831,7 @@ owns = [
   "crates/helio-procedure", "crates/helio-procedure-draft", "crates/helio-ui-procedure",
   "crates/helio-content-load",
 ]
-checks = ["PRC-14", "PRC-15", "CON-13", "SAV-16", "SAV-17", "REC-56"]
+checks = ["PRC-14", "PRC-15", "CON-13", "SAV-16", "SAV-17", "REC-38", "REC-56"]
 extends = ["GNC-M18"]
 covers = ["waivers", "sharing", "sentences"]
 

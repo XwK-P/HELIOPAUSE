@@ -19,7 +19,9 @@ Who starts a flight, what a waiver asks and what a change to a text costs is in 
 
 ## 8.2 What a point holds
 
-**The conditions of 6.6, taken over the text's own part of the flight,** each with a mark that says whether it was read or stands at its mild edge. Then the test and the run, the Site it started from, whether a crew was aboard, and the Site it came down at.
+**The conditions of 6.6, taken over the text's own part of the flight,** each with a mark that says whether it was read or stands at its mild edge. Then the test and the run, the Site it started from, whether a crew was aboard, the Site it came down at, and the numbers that stood in the limits of the text when it flew.
+
+**The list belongs to the text without the numbers of its limits.** A point counts for a plan only if none of the plan's limits is looser than the point's. So a text whose limit was made stricter keeps every point, with no copy of the list, and one with a looser limit has none until it has flown. That isn't "outside": without a point the text isn't certified, and its next flight is a first (Procedures 11.8). Which way is stricter is said there too.
 
 **A test stand has its own list,** the conditions 1 to 6 and the Site. **Everything else has one list,** 7 to 26, whatever the text does. Nobody says what kind a text is, because a condition that a part doesn't touch stands where it asks nothing:
 
@@ -120,7 +122,7 @@ The Envelope says where something was shown. The band says what is expected ther
 | Stretch | Where | Words |
 |---|---|---|
 | 1 | Inside, and the worst case clears every line | "leaves without you" |
-| 2 | Outside, and the worst case still clears every line | "with your signature" |
+| 2 | Outside, and the worst case still clears every line | "with your signature". Until the game has waivers, in release 1, "only with you" |
 | 3 | The worst case doesn't clear | "only with you" |
 
 - **Which conditions can be laid across:** those that a plan or a day sets, which are 1 to 6, `payload-mass`, `wind-aloft` to `starts`, and `age`. The others follow from the flight and can't be turned alone. Their rows say "follows from the plan".

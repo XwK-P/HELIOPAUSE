@@ -1105,7 +1105,7 @@ Fly, capture, edit, supervise, certify, then let it leave without you. Fixes wha
 - builder, integration, size M
 - Starts after: [handover/jobs](#handoverjobs), [handover/certify](#handovercertify), [handover/draft](#handoverdraft), [handover/schedule](#handoverschedule), [handover/margins](#handovermargins), [handover/tests](#handovertests)
 - Owns: `crates/helio-game`, `crates/helio-save`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: IFC-12, REC-34, REC-35, REC-37, REC-38
+- Must turn to passing: IFC-12, REC-34, REC-35, REC-37
 
 <a id="handoverheadless"></a>**Hand over without a screen** (`handover/headless`)
 
@@ -1626,7 +1626,7 @@ The whole grammar, waivers, content packs, shareable files, and editing by keybo
 - builder, core, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [orbit/procedures](#orbitprocedures), [ground/doc-certification](#grounddoc-certification), [release/tests](#releasetests)
 - Owns: `crates/helio-procedure`, `crates/helio-procedure-draft`, `crates/helio-ui-procedure`, `crates/helio-content-load`
-- Must turn to passing: PRC-14, PRC-15, CON-13, SAV-16, SAV-17, REC-56
+- Must turn to passing: PRC-14, PRC-15, CON-13, SAV-16, SAV-17, REC-38, REC-56
 - Makes bigger: GNC-M18
 - Delivers: Waivers, Shareable files, Procedures as sentences and as code
 

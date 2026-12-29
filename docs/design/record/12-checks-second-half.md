@@ -32,7 +32,7 @@ An id is never used twice. PRE-V12 checks where the region around a run ends and
 | REC-50 | Silence, from flights with a transmitter that stops: one with a planned end, a probe on its standing orders, one behind the Moon as planned, one whose power had fallen for years, and one heard again after 41 days | Page and Chronicle are those of 10.7. 0 Inquiries. The first ends with result 7 and keeps itself, the second stays open. No text says why, but for the fourth | 1.2, 10.7 | Headless mission |
 | REC-51 | The untended probe: the three copies of the Long Shot that CAM 2.9 has flown, and a fourth that crosses the edge in silence and is found later with its memory whole | The lines of 10.7. The fact `edge-crossed` is true for the copies that were heard, false for the silent ones, and becomes true for the fourth on the day it is found. 0 Inquiries, and 0 texts that say what somebody should have done | 10.7, CAM 2.9 | Headless mission |
 | REC-52 | The Almanac against GDD appendix C.6, in a campaign on 3 October 1957, on 4 October 1957 and in 2030, with its pack and without | The rows are those of C.6 up to that day: 0 differences. Closed at first. No real flight is named on any other page of the campaign but that of document 11 and the credits. Without the pack the page is absent | 10.8, GDD 6.8 | Headless mission |
-| REC-53 | The page against the real world, as built, against `validation-cases.csv`, the register and the results of the same commit. Then with one case that gets worse, one that passes for the first time, and one that didn't run | Each figure and each word is that of its source: 0 differences. The changes show on the next build's page, and the build names the case that didn't run and leaves it out. 0 cases that only a design script has run | 11.1 to 11.3 | Component test |
+| REC-53 | How the page against the real world is made, from files made by hand in the form of `validation-cases.csv`, the register and `results.json`, with 40 cases of every state: one that got worse, one that passes for the first time, one that didn't run, one that only a design script has run, and a document without its paragraph "What we put in". Then without any results | Each figure and each word is that of its source: 0 differences. The two that weren't run aren't on the page, and the build names them and the document. Without results the page has its one sentence | 11.1 to 11.3 | Component test |
 | REC-54 | What is drawn is what is read: the pages of an Envelope, the Atlas, a year of the Chronicle, the Almanac and document 11, in a window of 1280 by 720 points at once and twice the text size | Each sentence, name and figure equals what the headless program reads, and none is cut or covered: 0 differences | GDD 8.7 | Software graphics |
 | REC-55 | How much is stored: the weekly campaign at its end | At most 32 points for each text and block, 16 lines of history for each quantity of the Atlas, 200 facts, 10,000 lines of the Chronicle, and together less than 5 MB in a save | 8.1, 9.2, 10.2. First figures | Headless mission |
 | REC-56 | Sharing: an Article, a Procedure, a Scenario and a recording exported from a campaign and brought into another, the recording once with the Calls and once without | The files hold what 10.9 lists and nothing of its second column, found by looking for each name, date and figure of the first campaign. In the second campaign 0 facts, 0 points, 0 rows of tests and 0 bands have changed | 10.9, GDD 7.11 | Headless mission |
@@ -45,12 +45,12 @@ An id is never used twice. PRE-V12 checks where the region around a run ends and
 |---|---|---|
 | `handover/interfaces` | REC-31, 32 | the names are written, before anybody uses them |
 | `handover/certify` | REC-33 | the rule is built |
-| `handover/game` | REC-34, 35, 37, 38 | a whole flight, its certification, the Margin Sheet and the page of an Envelope meet |
+| `handover/game` | REC-34, 35, 37 | a whole flight, its certification and the page of an Envelope meet |
 | `orbit/belief` | REC-39 | bands first rest on what isn't known of a world |
 | `orbit/workforce` | REC-45 | the first Studies ask for facts |
 | `orbit/game` | REC-36, 41 | standing orders and the planner fly |
 | `release/record` | REC-52, 53, 54 | the Almanac and the page against the real world are built, and all pages are drawn |
-| `release/procedures` | REC-56 | shareable files are |
+| `release/procedures` | REC-38, 56 | the program asks for waivers, and files can be shared |
 | `release/saves` | REC-40 | older versions are opened |
 | `release/campaign` | REC-42, 43, 44, 46, 47, 50 | crews, worlds, Studies, the Scenarios, the Long Shot and the Record are all there |
 | `release/headless` | REC-48, 49, 51, 55, 57 | the campaign runs from 1951 to the crossing, with the three copies, and every page has been made once |
@@ -96,7 +96,7 @@ REC-01 stays as it is. It counts the names that the Stand has, and those that ca
 
 **The simulation.** Its team has agreed to conditions 22 to 26 with their scales, to the one list for all that flies, to Sites that are never one, and to the formula of 8.6, and takes them into PRE-M9. It writes the paragraph "What we put in" for each real flight (11.3).
 
-**The technical design.** The fields of `runs`, the taking in of a part (1.2), the table of facts in the World (10.3), the bands kept for each certification (8.7), result 8, and the words 6 and 7 of a contact. The results of the conformance run as a file that the build of the data packs can read (11.3).
+**The technical design.** Its team has agreed to the fields of `runs`, the taking in of a part (1.2), the points with the limits as they flew (8.2), the table of facts in the World (10.3), the bands kept for each certification (8.7), result 8 and the words 6 and 7 of a contact, and takes them into its documents 04 and 05.
 
 **The interface direction.** The form of 8.5, a band over a scale with the stretch that has been shown and three stretches in words. That its rows for ground that isn't modeled are final (its section 5).
 
