@@ -97,7 +97,7 @@ What a machine can't measure is on the feel list: whether the steps are felt as 
 - **How a second campaign begins** for a player whose rows have all ended is for the second half, with hints and Checkrides.
 - **Other languages.** Each sentence has 25 cells there too. German and French run longer than English, so some will need another sentence and not a translation.
 - **The text face** isn't chosen. The widths here are those of B612, which runs wide. If `stand/content` takes a wider one, the script has to run with it.
-- **A gate that opens and reads no go** with nothing in the player's hand has no step. At the Stand only the bottles can do that, by a gas supply left open. The gate's panel shows the row.
+- **A gate that opens and reads no go** with nothing in the player's hand has no step. The gate's panel shows which row it is.
 - **Whoever leaves the Bench by the name of the place** leaves the changed plan there (2.10). If players do that and wonder, BEN 2.1 could let any way back take it along.
 - **Names of keys** can be long on some devices. The script measures with "Page Down". A longer one needs a short form.
 
