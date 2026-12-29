@@ -70,11 +70,21 @@ fn surface(pixel: vec2i, uv: vec2f) -> f32 {
     return min(length(world_from_depth(uv, depth) - frame.camera), SKY);
 }
 
+// Whether what was seen along a ray toward a surface at `s.span.x` holds for one at `end`: if they are the same, or if
+// the steam lies before both.
+fn holds(s: Seen, end: f32) -> f32 {
+    let same = 1.0 - smoothstep(0.02, 0.08, abs(s.span.x - end) / end);
+    let steam_at = s.moved.w / max(s.moved.z, 1e-3);
+    return max(same, s.moved.z * (1.0 - smoothstep(0.9, 1.0, steam_at / min(s.span.x, end))));
+}
+
 // How far what stands at distance `t` has moved over the picture, for the camera's part.
 fn passed(uv: vec2f, t: f32) -> vec2f {
     let q = frame.prev_view_proj * vec4f(frame.camera + view_ray(uv) * t, 1.0);
     return vec2f(q.x / q.w, -q.y / q.w) * 0.5 + 0.5 - uv + vec2f(frame.jitter.x, -frame.jitter.y) * 0.5;
 }
+
+const RANGE: f32 = 0.25;
 
 @compute @workgroup_size(8, 8, 1)
 fn gather(@builtin(global_invocation_id) id: vec3u) {
@@ -88,14 +98,23 @@ fn gather(@builtin(global_invocation_id) id: vec3u) {
     let uv = (vec2f(pixel) + 0.5 + corner_of_block()) / vec2f(n);
     let end = surface(pixel, uv);
     let last = (n - 1 - vec2i(frame.ray_first)) / 2;
-    let between = vec2f(off & vec2i(1)) * 0.5;
+    let odd = off & vec2i(1);
     var near = Sum();
-    for (var k = 0; k < 4; k++) {
-        let o = vec2i(k & 1, k >> 1);
-        let side = mix(1.0 - between, between, vec2f(o));
-        if side.x * side.y <= 0.0 { continue; }
-        let s = followed(clamp((off >> vec2u(1u)) + o, vec2i(0), last));
-        add(&near, s, side.x * side.y / (0.02 + abs(s.span.x - end) / end));
+    var low = Seen(vec4f(1e9), vec4f(1e9), vec4f(0.0), vec4f(1e9));
+    var high = Seen(vec4f(-1e9), vec4f(-1e9), vec4f(0.0), vec4f(-1e9));
+    // Beside a followed ray the next two in its line count, and those of the lines beside it only for the range.
+    for (var y = odd.y - 1; y <= 1; y++) {
+        for (var x = odd.x - 1; x <= 1; x++) {
+            let o = vec2i(x, y);
+            let s = followed(clamp((off >> vec2u(1u)) + o, vec2i(0), last));
+            let good = holds(s, end);
+            if good > 0.5 {
+                low.front = min(low.front, s.front); high.front = max(high.front, s.front);
+                low.back = min(low.back, s.back); high.back = max(high.back, s.back);
+                low.moved = min(low.moved, s.moved); high.moved = max(high.moved, s.moved);
+            }
+            if all((o == vec2i(0)) | (odd == vec2i(1))) { add(&near, s, 0.01 + good); }
+        }
     }
     var found = mean(near);
     found.span.x = end;
@@ -113,7 +132,7 @@ fn gather(@builtin(global_invocation_id) id: vec3u) {
         let o = vec2i(k & 1, k >> 1);
         let side = mix(1.0 - f, f, vec2f(o));
         let s = earlier(clamp(vec2i(floor(at)) + o, vec2i(0), n - 1));
-        add(&old, s, side.x * side.y * (1.0 - smoothstep(0.02, 0.08, abs(s.span.x - end) / end)));
+        add(&old, s, side.x * side.y * holds(s, end));
     }
     if old.total < 0.3 { keep(pixel, found); return; }
     var was = mean(old);
@@ -121,6 +140,13 @@ fn gather(@builtin(global_invocation_id) id: vec3u) {
     let brighter = frame.exposure / frame.prev_exposure * frame.kindled;
     was.front = vec4f(was.front.rgb * brighter, was.front.a);
     was.back = vec4f(was.back.rgb * brighter, was.back.a);
+    if low.front.a <= high.front.a {
+        let a = RANGE * (high.front - low.front);
+        let b = RANGE * (high.back - low.back);
+        was.front = clamp(was.front, low.front - a, high.front + a);
+        was.back = clamp(was.back, low.back - b, high.back + b);
+        was.moved.z = clamp(was.moved.z, low.moved.z, high.moved.z);
+    }
     if cloudy { was.moved = vec4f(motion * was.moved.z, was.moved.zw); }
     keep(pixel, was);
 }
