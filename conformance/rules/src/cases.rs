@@ -228,8 +228,8 @@ impl Cases {
     /// Runs them side by side, each on its own copy of `base`.
     ///
     /// # Panics
-    /// If a worker panics, if the list of odd cases names one that isn't here, or if no fault or no honest copy ran, because a
-    /// count of 0 would then prove nothing.
+    /// If a worker panics, if the list of odd cases names one that isn't here exactly once, or if no fault or no honest copy ran,
+    /// because a count of 0 would then prove nothing.
     pub fn run(self, base: &Folder) -> Tally {
         self.check_list();
         // not a limit: how many cases run side by side
@@ -257,8 +257,10 @@ impl Cases {
 
     fn check_list(&self) {
         for name in self.among.into_iter().flat_map(odd::names) {
-            if !self.list.iter().any(|case| case.name == name) {
-                panic!("the list of odd cases names one that isn't there: {name}");
+            // A second one of that name would be left out as well, though nobody looked at it.
+            let found = self.list.iter().filter(|case| case.name == name).count();
+            if found != 1 {
+                panic!("the list of odd cases names one that is there {found} times, not once: {name}");
             }
         }
     }
