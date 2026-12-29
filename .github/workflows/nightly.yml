@@ -1,4 +1,4 @@
-# What is too slow for every change, or must be seen by somebody each day: docs/tech/07, sections 1 and 8.
+# What is too slow for every change, or must be seen by somebody each day: docs/tech/07, sections 1 and 8.  # practice
 name: Nightly
 on:
   schedule:
