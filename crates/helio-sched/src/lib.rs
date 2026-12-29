@@ -48,7 +48,8 @@ impl StaticData {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Effort {
     pub passes: u32,
-    /// How far past what is needed to compute, for calls to come.
+    /// How far past what is needed to compute, for calls to come. Each step ahead takes memory, and only the end of the
+    /// known sky limits them.
     pub look_ahead: SimDuration,
 }
 
@@ -200,7 +201,7 @@ impl Runner {
         let clock = self.world.clock;
         let command = self.world.waiting.first_key_value().map(|((at, _, _), _)| *at);
         let searched = self.ahead.values().filter_map(Ahead::searched).min().map(|at| at.plus_ticks(-LEAD.0).floor_to_grid());
-        let next = [Some(until), command, searched].into_iter().flatten().min().unwrap_or(until);
+        let next = [command, searched].into_iter().flatten().fold(until, SimTime::min);
         let danger = |(id, ahead): (&ObjectId, &Ahead)| {
             let at = ahead.impact().filter(|_| self.world.crafts.0.get(id).is_some_and(|craft| !craft.warned))?;
             let stop = at.plus_ticks(-LEAD.0).ceil_to_grid().max(clock.plus_ticks(1).ceil_to_grid());
@@ -244,9 +245,9 @@ impl Runner {
         core::mem::take(&mut self.history)
     }
 
-    /// An exact copy.
+    /// A copy with an empty batch. What has happened so far is told by this Runner alone (docs/tech/04, section 2).
     pub fn fork(&self) -> Runner {
-        self.clone()
+        Runner { history: HistoryBatch::default(), ..self.clone() }
     }
 
     pub fn world(&self) -> &World {

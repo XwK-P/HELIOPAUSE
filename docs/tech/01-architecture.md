@@ -108,7 +108,7 @@ impl Runner {
     fn take_history(&mut self) -> HistoryBatch;     // to the campaign file
     fn supply(&mut self, job: RecordHash, result: Arc<JobTimeline>);
     fn supply_band(&mut self, band: BandHash, result: Arc<Band>); // the band a Commit names (04, section 3)
-    fn fork(&self) -> Runner;                       // an exact copy
+    fn fork(&self) -> Runner;                       // a copy with an empty batch
     fn rehearsal(&self, from: Option<&KeptState>, seed: Seed) -> Runner; // from the agency's estimates
     fn what_if(&self, change: &CauseReset) -> Runner; // after a flight: the truth with one cause reset
     fn world(&self) -> &World;                      // for helio-save
