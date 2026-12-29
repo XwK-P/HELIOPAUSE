@@ -1754,6 +1754,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "conformance-same-bits"
+version = "0.1.0"
+dependencies = [
+ "conformance-ground",
+ "conformance-register",
+ "helio-core",
+ "helio-math",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
 name = "conformance-views"
 version = "0.1.0"
 dependencies = [

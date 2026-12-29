@@ -9,6 +9,7 @@ mod own_edit;
 mod plain;
 mod plant;
 mod touched;
+mod workflows;
 
 use conformance_register::report;
 use conformance_rules::{Among, Cases, ready};
@@ -40,6 +41,7 @@ fn the_merge_job_judges_by_what_main_has() {
 
     let mut others = Cases::new(&["candidate"]).among(Among::Candidate);
     candidate::add(&mut merge::Merges(&mut others));
+    workflows::add(&mut merge::Merges(&mut others));
     history::add(&mut merge::Merges(&mut others));
     plain::merged(&mut merge::Merges(&mut others));
     let others = others.run(&repository);
