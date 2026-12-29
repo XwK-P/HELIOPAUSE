@@ -201,9 +201,9 @@ assembly = "= 60 h + 8 h * sensor_count"
 |---|---|---|---|---|---|
 | `mains` | Main parachutes | 1 to 3, 1 | 1 | mains | One of three may fail and the landing is only harder. A cluster loses a tenth of its drag and weighs more |
 | `main_diameter` | Main, across | 3.0 to 45.0 m, 0.1 m | 17.0 m | mains | Lands softer. Heavier, and pulls harder at first |
-| `reefing` | Opens | `at-once`, `reefed` | `reefed` | mains | A line around the skirt holds the mouth small, and a cutter cuts it after a set time. So the parachute can open in faster air, and its pull comes in two parts. It takes four times the height, and 10 hours of work for each canopy |
+| `reefing` | Opens | `at-once`, `reefed` | `reefed` | mains | A line around the skirt holds the mouth small, and a cutter cuts it after a set time. So the parachute can open in faster air, and its pull comes in two parts. It takes four to five times the height, and 10 hours of work for each canopy |
 | `reefed_share` | Held at | `at-once` 0 to 0, `reefed` 5 to 80%, 1% | 15% | mains | Share of the full drag while held. More pulls harder at first, less pulls harder after the cut |
-| `reefed_time` | Held for | `at-once` 0 to 0, `reefed` 2.0 to 30.0 s, 0.5 s | 8.0 s | mains | From taut lines to the cut. Longer is gentler, and takes more height |
+| `reefed_time` | Held for | `at-once` 0 to 0, `reefed` 2.0 to 30.0 s, 0.5 s | 8.0 s | mains | From taut lines to the cut. Longer is gentler, and takes more height. AER-M12 would wait until the held canopy is full, if that is longer. Here the time is the player's, and the sheet shows what it does |
 | `reefed_rating` | Held, sewn for | `at-once` 0 to 0, `reefed` 0.10 to 12.00 kPa, 0.05 kPa | 1.50 kPa | mains | Air pressure at which it may open while held. More stands a faster opening, and weighs more |
 | `main_rating` | Whole, sewn for | 0.10 to 1.00 kPa, 0.01 kPa | 0.65 kPa | mains | The same for the cut, or for a parachute that opens at once |
 | `drogue` | Drogue | `none`, `ribbon` | `ribbon` | drogue | A small parachute that opens first, up to Mach 2 and 15 kPa |
@@ -227,19 +227,19 @@ assembly = "= 60 h + 8 h * sensor_count"
 | Float of 1.00 m³ | 8.2 | 868 | 8.9 | 19.7 | 82% | 362 | 12.8 | 2.8 | 46.1 | 204 |
 | No beacon | 8.2 | 868 | 8.9 | 19.7 | 82% | 362 | 12.8 | 2.8 | 34.2 | 189 |
 
-In this table 700 kg hang on the drogue at a steady speed, 3 km up, and the main parachute takes over from there by the rule of AER-M12. "Of its rated loads" is the greater of the two shares, that while held and that after the cut. Over 100% the parachute still holds as a rule, because a canopy tears at about 1.5 times its rated load. A small drogue is light, and the main parachute pays for it.
+In this table 700 kg hang on the drogue at a steady speed, 3 km up, and the main parachute takes over from there by the rule of AER-M12. "Of its rated loads" is the greater of the two shares, that while held and that after the cut. A little over 100% it still holds, because a canopy tears at about 1.5 times its rated load. At 147% it tears four times in ten, and at 296% always. "Height used" counts from taut lines until 0.6 s after the canopy is wide open, when its pull has settled. A small drogue is light, and the main parachute pays for it.
 
 | Figure | Formula |
 |---|---|
-| `reefed_load`, `main_load`, `drogue_load` | The rated load of each stage by AER-M12: the greatest pull on one canopy when the stage begins at its rating, with `landing_mass` and `own_drag` (7.4) hanging on it, 3 km up for a main and 6 km for the drogue (F). `reefed_load` is absent `at-once` |
+| `reefed_load`, `main_load`, `drogue_load` | The rated load of each stage by AER-M12: the greatest pull on one canopy when the stage begins at its rating, with `landing_mass` and `own_drag` (7.4) hanging on it, 3 km up for a main and 6 km for the drogue (F). A pack doesn't know the plan, and other heights change these loads by about 1%. `reefed_load` is absent `at-once` |
 | `dry_mass` | `1.18 (mains + drogue + reefing) + 2.3 kg + float + beacon`. The drogue: `6.8e-4 F^0.80 D^0.84`, `F` its rated load in N (R). One main: `4.42e-4 D^0.84` times the mean of `F^0.80` for its two rated loads (R), because the crown works while it is held, and skirt and lines after the cut (F). `at-once` has one load. Reefing 1 kg for each main, a float `1 kg + 15 kg/m³`, the beacon `6.3 kg + 0.077 kg/h` |
 | `drag_area` | `π D²/4 · C_D` for each main, C_D by AER-M12, and 0.9 of the sum for two or three |
-| `landing_speed` | `sqrt(2 m g0 / (1.225 · drag_area))`, `m` the landing mass |
+| `landing_speed` | `sqrt(2 m g0 / (1.225 · drag_area))`, `m` what hangs on it now, whatever it was sewn for |
 | `floats` | What stays above water, `1025 kg/m³ · (float_volume + tight_volume)` (7.4) |
 
 | Reason | When | What the Bench says |
 |---|---|---|
-| `rated-too-high` | `reefed_rating` or `main_rating` is over the highest rated pressure of AER-M12 for a ringsail of this diameter | No canopy {diameter} m across can be sewn for {rating} kPa. {most} kPa is the most. |
+| `rated-too-high` | `reefed_rating` or `main_rating` is over the highest rated pressure of AER-M12 for a ringsail of this diameter | No canopy {diameter} m across can be sewn to open at {rating} kPa. {most} kPa is the most {stage}. In place of {stage}: "while it is held" or "when it opens whole" |
 
 | Channel | Shown as | Type | States, or sensors | Always | Does or reads |
 |---|---|---|---|---|---|

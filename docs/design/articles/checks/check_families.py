@@ -460,7 +460,7 @@ def sounding(payload=None, cut=None, rocket=None, ox=None, al=None, guide=None, 
     ta = tank('lox', 'helium', **{'diameter': D, 'barrel_length': r['ox'], 'line_length': .5, **(ox or {})})
     L_tail = up(dome+.15+e.length, .05); L_mid = up(2*dome+.05, .05)
     tb = tank('ethanol75', 'helium', **{'diameter': D, 'barrel_length': r['al'], 'line_length': up(r['ox']+L_mid+.3, .1), **(al or {})})
-    gu = guidance(e.F, 16e5, **(guide or {})); own = .3*pi*D*D/4; rec = recovery(720., own=own, **(chute or {})); n, s, cr, ct = (4,)+tuple(r['fins'])
+    gu = guidance(e.F, 16e5, **(guide or {})); own = .3*pi*D*D/4; rec = recovery(700., own=own, **(chute or {})); n, s, cr, ct = (4,)+tuple(r['fins'])
 
     def build(N):
         tail = hull(N[0], lower_diameter=D, upper_diameter=D, length=L_tail, engine_mounts=1, frame_thrust=1.2e5, fins='four', fin_span=s, fin_root=cr, fin_tip=ct)
@@ -471,7 +471,7 @@ def sounding(payload=None, cut=None, rocket=None, ox=None, al=None, guide=None, 
         burn = min(ta.capacity/e.ox, tb.capacity/e.fu, e.peroxide/e.turbine)
         return NS(tail=tail, mid=mid, ring=ring, nose=nose, parts=parts, burn=burn, st=stack(parts, e.F, e.Fv, e.m, burn, wind=r['wind']), skins=(tail.skin, mid.skin, ring.skin))
     for _ in range(9):                                                                # the pack is made for what lands, and what lands holds the pack
-        v_ = settle(build, (0, 2, 4)); empty = v_.st.M0-sum(p[2] for p in v_.parts)-(ta.gas+tb.gas)*.5-W; had = rec.mass; rec = recovery(empty, own=own, **(chute or {}))
+        v_ = settle(build, (0, 2, 4)); empty = v_.st.M0-sum(p[2] for p in v_.parts)-W; had = rec.mass; rec = recovery(empty, own=own, **(chute or {}))
         if rec.mass == had: break
     tail, mid, ring, nose, parts, burn, st = v_.tail, v_.mid, v_.ring, v_.nose, v_.parts, v_.burn, v_.st
     L = st.L; cone = math.atan(D/2/Ln)
@@ -507,7 +507,7 @@ def hop_engine(): return ENG.engine(chamber_pressure=22., throat_diameter=.383, 
 CAPSULE_1 = dict(retro_motors=0, retro_impulse=0., cabin='crew-cabin', crew=1, cabin_pressure=.35, stores=1., absorber=2., escape_thrust=231e3, couch_stroke=.15)
 
 
-HOP_CHUTE = dict(main_diameter=19.2, reefed_time=4., main_rating=1000., drogue_rating=5000., float_volume=0.)
+HOP_CHUTE = dict(main_diameter=19.2, reefed_time=4., reefed_rating=4000., main_rating=1000., drogue_rating=8000., float_volume=0.)
 
 
 def hop(burn=138., wind=2000., fly=False):
@@ -521,8 +521,8 @@ def hop(burn=138., wind=2000., fly=False):
     cap = capsule(**CAPSULE_1); gc = guidance(inertial_unit='free-gyros', program='clock', steering='none', battery_energy=3000., radio_power=2.)
     jt = jets(propellant='hydrogen-peroxide', layout='twelve', thrust=25., propellant_mass=15.)
     ins = [instrument('horizon-scanner', 2), instrument('pressure-gauge'), instrument('temperature-panel')]
-    rest = cap.mass+gc.mass+jt.mass+sum(i.mass for i in ins)+SENSOR*(FITTED['cabin']+3+3+2+sum(i.sensors for i in ins)); rec = NS(mass=50.)
-    for _ in range(9): had = rec.mass; rec = recovery(rest+had-cap.retro, cap.volume, 1.05*pi/4*1.9**2, **HOP_CHUTE)      # made for what lands, itself included
+    rest = cap.mass+gc.mass+jt.mass+sum(i.mass for i in ins)+SENSOR*(FITTED['cabin']+3+3+2+sum(i.sensors for i in ins)); rec = recovery(700., cap.volume, 1.05*pi/4*1.9**2, **HOP_CHUTE)
+    for _ in range(9): rec = recovery(rest+rec.mass-cap.retro, cap.volume, 1.05*pi/4*1.9**2, **HOP_CHUTE)      # made for what lands, itself included
     craft = rest+rec.mass+jt.d['propellant_mass']
 
     def build(N):
@@ -744,6 +744,10 @@ def low(o, held):                                                               
     D = o.rec.d['main_diameter']; share = o.rec.d['reefed_share']; return fill(.5*1.2*25, 100., o.lands, 1.05*pi/4*1.9**2, o.rec.drag, D, [(0., share, HELD, held), (share, 1., FREED, None)])[2]
 
 
+def gate(o):                                                                            # share of its rated loads that the main meets when it opens at the 4 kPa that the texts of the Procedures allow
+    d = o.rec.d; D = d['main_diameter']; a, b = fill(4e3, H_MAIN, o.lands, 1.05*pi/4*1.9**2, o.rec.drag, D, [(0., d['reefed_share'], HELD, d['reefed_time']), (d['reefed_share'], 1., FREED, None)])[0]; return max(a/o.rec.opens.held, b/o.rec.opens.whole)
+
+
 def flight_isp(o): e = o.e; return e.Isl+(e.Iv-e.Isl)/3-o.lost/e.m/g0
 def unburned(o): return sum(p[2] for p in o.parts)-(o.st.M0-o.st.end)     # its peroxide is gone first
 
@@ -793,7 +797,7 @@ def facts(s, o, p, p2):
     c = o.f['cut']; dry = sounding(rocket=dict(water=0.)); dart = fall(s.f.apex, s.empty+650., .95*.3); sup = [supplied(b, k) for k in (1., 1.93) for b in (110, 125, 135)]; one = p.ra; dish_au = lambda share: n(reach_au(radio(**{**one.d, 'carrier_share': share}), '70 m, 1995', 2.))
     kW = o.gc.power+o.cap.power+sum(i.power for i in o.ins); two = capsule(**{**CAPSULE_1, 'crew': 2, 'base_diameter': 2.3, 'cap_radius': 2.46})
     FACTS.update({'s.m': n(s.st.M0), 's.l': n(s.st.L, 2), 's.n0': n(s.push, 2), 's.q': n(s.f.q/1e3), 's.tq': n(s.f.tq), 's.Mq': n(s.f.Mq, 1), 's.tb': n(s.f.tb, 1), 's.zb': n(s.f.zb/1e3, 1), 's.vb': n(s.f.vb), 's.gb': n(s.f.ab, 1), 's.apex': n(s.f.apex/1e3), 's.skin': n(s.f.skin),
-        's.need': n(s.need_side, 3), 's.useM': n(s.use_M, 1), 's.uset': n(s.use_t), 's.use': n(100*s.use), 's.leM': n(s.least_M, 1), 's.lost': n(100*s.lost/s.e.F, 1), 'o.lost': n(100*o.lost/o.e.F, 1), 'o.low4': n(low(o, 4.)), 'o.low8': n(low(o, 8.)), 'o.mF': n(o.rec.opens.F/1e3), 'o.dq': n(o.f['drogue'][3]/1e3, 1), 'o.stays': n(round(unburned(o), -1)), 's.fallq': n(s.down.fall.q/1e3), 's.turnt': n(s.turn[0]), 's.turnM': n(s.turn[1], 1), 'dry.turnt': n(dry.turn[0]), 'dry.turnM': n(dry.turn[1], 1), 'dry.least': n(dry.least, 1), 's.least': n(s.least, 1), 's.atq': n(s.at_q.margin, 2), 's.vane': n(s.vane, 3), 's.gd': n(s.down.fall.g), 's.v5': n(s.down.fall.v), 's.q5': n(s.down.fall.q5), 's.land': n(s.empty), 's.vl': n(s.rec.speed, 1), 's.dry': n(dry.f.apex/1e3), 's.worth': n(s.at_q.margin-dry.at_q.margin, 1), 's.dart': n(dart.v), 's.over': n(sum(p[2] for p in sounding(rocket=dict(ox=1.62, al=1.67)).parts)-49.-sounding(rocket=dict(ox=1.62, al=1.67)).burn*(s.e.ox+s.e.fu)),
+        's.need': n(s.need_side, 3), 's.useM': n(s.use_M, 1), 's.uset': n(s.use_t), 's.use': n(100*s.use), 's.leM': n(s.least_M, 1), 's.lost': n(100*s.lost/s.e.F, 1), 'o.lost': n(100*o.lost/o.e.F, 1), 'o.low4': n(low(o, 4.)), 'o.low8': n(low(o, 8.)), 'o.mF': n(o.rec.opens.F/1e3), 'o.gate': n(100*gate(o)), 'o.dq': n(o.f['drogue'][3]/1e3, 1), 'o.stays': n(round(unburned(o), -1)), 's.fallq': n(s.down.fall.q/1e3), 's.turnt': n(s.turn[0]), 's.turnM': n(s.turn[1], 1), 'dry.turnt': n(dry.turn[0]), 'dry.turnM': n(dry.turn[1], 1), 'dry.least': n(dry.least, 1), 's.least': n(s.least, 1), 's.atq': n(s.at_q.margin, 2), 's.vane': n(s.vane, 3), 's.gd': n(s.down.fall.g), 's.v5': n(s.down.fall.v), 's.q5': n(s.down.fall.q5), 's.land': n(s.empty), 's.vl': n(s.rec.speed, 1), 's.dry': n(dry.f.apex/1e3), 's.worth': n(s.at_q.margin-dry.at_q.margin, 1), 's.dart': n(dart.v), 's.over': n(sum(p[2] for p in sounding(rocket=dict(ox=1.62, al=1.67)).parts)-49.-sounding(rocket=dict(ox=1.62, al=1.67)).burn*(s.e.ox+s.e.fu)),
         's.mq': n(s.rec.opens.q), 's.mF': n(s.rec.opens.F/1e3), 'o.m': n(o.st.M0), 'o.l': n(o.st.L, 2), 'o.b': n(o.booster), 'o.craft': n(o.craft), 'o.tower': n(o.cap.tower), 'o.F': n(o.e.F/1e3), 'o.Fv': n(o.e.Fv/1e3), 'o.need': n(o.need_side, 3), 'o.vane': n(o.vane, 3), 'o.rud': n(o.gives-o.vane, 3), 'o.useM': n(o.use_M, 1), 'o.uset': n(o.use_t), 'o.use': n(100*o.use), 'o.leM': n(o.least_M, 1), 'o.atq': n(o.at_q.margin, 2), 'o.left': n(o.burn-c['t']),
         'o.lefts': n((o.ta.capacity+o.tb.capacity-(o.e.ox+o.e.fu)*c['t'])/1e3, 1), 'o.mq': n(o.rec.opens.q/1e3, 2), 'o.hours': n(.9*3000/kW, 1), 'o.W': n(kW), 'o.lands': n(o.lands), 'o.esc': n(231e3/((o.craft+o.cap.tower)*g0)), 'two.hours': n(.9*3000/(two.power+kW-o.cap.power), 1),
         'sup.light': f'{n(sup[0].f.apex/1e3)} to {n(sup[2].f.apex/1e3)}', 'sup.heavy': f'{n(sup[3].f.apex/1e3)} to {n(sup[5].f.apex/1e3)}', 'sup.top': n(max(x.f.apex for x in sup if x.push < 1.10)/1e3, 1), 'sup.t': f'{n(sup[0].M0/1e3, 1)} to {n(sup[5].M0/1e3, 1)}',
