@@ -89,7 +89,8 @@ Two things we take as settled by your approval of the design on 25 December: the
 | When this happens | Start |
 |---|---|
 | Puyang has the night engine to look at | The teaching document, the last of the four that the Stand waits for |
-| The probe is merged | Ten planted errors, and then the judgment on our way of working |
+| The ten planted errors are counted | The judgment on our way of working |
+| The merge job is finished | The comparison of results on Mac, Windows and ARM |
 | Another place is free | What the script lists first. The rest of the Bench, Record and Procedures documents and the numbers for the Seat only when nothing for the Stand can start, because nobody needs them before the Stand is judged |
 | The night engine's tests pass, and its clip is recorded on the Mac mini | Ask Puyang to judge it |
 | The merge job and the way of working are finished, and the night engine is judged | The Stand's interfaces, which wait for a few more packages of the groundwork |
@@ -136,7 +137,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 ### Groundwork: 32 packages, about 29 allowances
 
-The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, the check of pictures, the first halves of the Bench, the Record and the Procedures documents, the tests of the probe and the console panel, the console panel itself, and the night engine, whose thread stays open for repairs. Three packages are being worked on: the probe, the night engine's tests, and the merge job. The second halves of the three documents wait. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
+The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, the check of pictures, the first halves of the Bench, the Record and the Procedures documents, the escape probe and the console panel with their tests, and the night engine, whose thread stays open for repairs. Three packages are being worked on: the ten planted errors, the night engine's tests, and the merge job. The second halves of the three documents wait. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
 
 Then, in this order:
 
