@@ -10,7 +10,7 @@ const PRESSURE: &str = "engine[1].chamber_pc";
 const FIRE: &str = "engine[1].run";
 const TEXTS: [f64; 5] = [0.75, 1.0, 1.5, 1.75, 2.0];
 
-/// Six gauges of chamber pressure from 0 to 30 bar and four switches, so that the dials are as small as on a full panel.
+/// Six gauges of chamber pressure from 0 to 30 bar and four switches, so that the dials are nearly as small as on a full panel.
 fn panel(text: f64) -> Panel {
     let gauge = |n: usize| Channel {
         address: ChannelId::new(&if n == 0 { PRESSURE.into() } else { format!("spare[{n}].chamber_pc") }),
@@ -116,18 +116,66 @@ fn hatch_lines_are_one_unit_wide_and_six_apart() {
     }
 }
 
+/// The two sides of a gauge's band that point at its ends.
+fn sides(marks: &[Mark]) -> [[f64; 4]; 2] {
+    let sides: Vec<[f64; 4]> = marks.iter().filter(|mark| mark.kind == Kind::BandEdge).map(|mark| line(mark).0).collect();
+    sides.try_into().unwrap()
+}
+
 /// The band of the contract's own example is a twentieth of the scale.
 #[test]
-fn a_narrow_band_is_hatched_at_every_text_size_and_place() {
+fn two_hatch_lines_cross_a_narrow_band_beside_its_middle_at_every_text_size_and_place() {
     for text in TEXTS {
         for low in [0.0, 0.5e6, 1.0e6, 1.4e6, 2.04e6, 2.85e6] {
             let mut panel = panel(text);
             show(&mut panel, None, low, [low, low + 0.15e6], false).unwrap();
             let marks = marks(&panel, PRESSURE);
-            let edge = line(marks.iter().find(|mark| mark.kind == Kind::BandEdge).unwrap()).0;
-            let deep = (edge[2] - edge[0]).hypot(edge[3] - edge[1]);
-            let long: f64 = hatching(&marks).iter().map(|(_, long)| long).sum();
-            assert!(long > deep, "text {text}, band from {low}: {long} of hatching in a band {deep} deep");
+            let arc = marks.iter().filter(|mark| mark.kind == Kind::Band).find_map(|mark| match mark.shape {
+                Shape::Arc { center, from, to, .. } => Some((center, (from + to) / 2.0)),
+                _ => None,
+            });
+            let (center, turn) = arc.unwrap();
+            let out = [turn.cos(), turn.sin()];
+            let [x1, y1, x2, y2] = sides(&marks)[0];
+            let from_pivot = ((x1 - center[0]).hypot(y1 - center[1]) + (x2 - center[0]).hypot(y2 - center[1])) / 2.0;
+            let [x, y] = [0, 1].map(|n| center[n] + from_pivot * out[n]);
+            let beside = |path: &[[f64; 2]], long: f64| {
+                let [across, down] = [path[1][0] - path[0][0], path[1][1] - path[0][1]];
+                let lean = (across * out[0] + down * out[1]).abs() / long;
+                assert!((lean - 0.5_f64.sqrt()).abs() < 1e-6, "text {text}, band from {low}: not at 45°");
+                (across * (y - path[0][1]) - down * (x - path[0][0])) / long
+            };
+            let mut places: Vec<f64> = hatching(&marks).iter().map(|(path, long)| beside(path, *long)).collect();
+            places.sort_by(|a, b| a.abs().total_cmp(&b.abs()));
+            assert!(places.len() >= 2 && places[0] * places[1] < 0.0, "text {text}, band from {low}: {places:?}");
+            assert!(places[..2].iter().all(|place| (place.abs() - 4.5 * text).abs() < 1e-6), "text {text}, band from {low}: {places:?}");
+        }
+    }
+}
+
+#[test]
+fn a_band_has_one_bright_edge_and_is_deep_enough_for_its_hatching_on_the_smallest_dial() {
+    for count in [1, 6, 12] {
+        let address = |n: usize| ChannelId::new(&format!("tank[{n}].pressure"));
+        let instrument = Instrument::Gauge(Scale { unit: Unit::Pascal, ends: [0.0, 3.0e6] });
+        let mut panel = Panel::new([1920, 1080], 2.0, (0..count).map(|n| Channel { address: address(n), name: "Tank".into(), instrument }).collect()).unwrap();
+        let readings = (0..count).map(|n| Reading { channel: address(n), live: None, plan: 1.0e6, band: [1.0e6, 1.02e6] }).collect();
+        panel.show(ConsoleView { readings, switches: Vec::new() }).unwrap();
+        let marks = marks(&panel, address(0).as_str());
+        let ends = sides(&marks);
+        let deep = (ends[0][2] - ends[0][0]).hypot(ends[0][3] - ends[0][1]);
+        assert!(deep >= 10.0 * 3.0 - 1e-9 && hatching(&marks).len() >= 2, "{count} gauges: {deep}");
+        // The arcs go from corner to corner.
+        let mut corners = Vec::new();
+        for mark in marks.iter().filter(|mark| matches!(mark.kind, Kind::Band | Kind::BandEdge)) {
+            if let Shape::Arc { center: [x, y], radius, from, to, .. } = mark.shape {
+                corners.extend([from, to].map(|turn| [x + radius * turn.cos(), y + radius * turn.sin()]));
+            }
+            assert!(mark.color == Color::Ink || matches!(mark.shape, Shape::Paths { .. }));
+        }
+        assert_eq!(corners.len(), 4);
+        for [x1, y1, x2, y2] in ends {
+            assert!([[x1, y1], [x2, y2]].iter().all(|[x, y]| corners.iter().any(|[u, v]| (x - u).hypot(y - v) < 1e-6)));
         }
     }
 }

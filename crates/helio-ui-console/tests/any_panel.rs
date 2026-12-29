@@ -107,6 +107,8 @@ struct Looks<'a> {
     panel: &'a Panel,
     marks: Vec<Mark>,
     size: Rect,
+    /// What a pixel at 1080 lines and the default text size has become.
+    grown: f64,
 }
 
 impl Looks<'_> {
@@ -154,6 +156,66 @@ impl Looks<'_> {
                 faults.push(format!("{control:?}"));
             }
         }
+        faults.extend(self.misleading_numbers());
+        faults.extend(self.crowded_channels());
+        faults
+    }
+
+    /// Ticks that have the number of another one nearer than their own.
+    fn misleading_numbers(&self) -> Vec<String> {
+        let texts = |tick: &Mark| {
+            self.marks
+                .iter()
+                .filter(|m| m.kind == Kind::Text && m.of == tick.of)
+                .filter_map(|m| if let Shape::Text(line) = &m.shape { Some(line) } else { None })
+                .collect::<Vec<_>>()
+        };
+        let mut faults = Vec::new();
+        for tick in &self.marks {
+            let (Kind::Tick { label: Some(label) }, Shape::Line { ends: [x1, y1, x2, y2], .. }) = (&tick.kind, &tick.shape) else { continue };
+            let away = |place: Rect| {
+                [[*x1, *y1], [*x2, *y2]].map(|[left, top]| apart(place, Rect { left, top, ..Rect::default() })).into_iter().fold(f64::INFINITY, f64::min)
+            };
+            let numbers = texts(tick).into_iter().filter(|line| line.words.contains(|c: char| c.is_ascii_digit()));
+            let nearest = numbers.min_by(|a, b| away(a.place).total_cmp(&away(b.place)));
+            if nearest.is_none_or(|line| line.words != *label) {
+                faults.push(format!("the tick {label} is at {nearest:?}"));
+            }
+        }
+        faults
+    }
+
+    /// Channels in one row that have less than their gap between them or beside them.
+    fn crowded_channels(&self) -> Vec<String> {
+        let mut places: Vec<(&ChannelId, Rect)> = Vec::new();
+        for mark in &self.marks {
+            let place = match &mark.shape {
+                Shape::Text(line) => line.place,
+                Shape::Framed { place, .. } => *place,
+                Shape::Arc { center: [x, y], radius, .. } if mark.kind == Kind::Dial => {
+                    Rect { left: x - radius, top: y - radius, width: 2.0 * radius, height: 2.0 * radius }
+                }
+                _ => continue,
+            };
+            let Some(address) = &mark.of else { continue };
+            match places.iter_mut().find(|(other, _)| *other == address) {
+                Some((_, whole)) => {
+                    let (left, top) = (whole.left.min(place.left), whole.top.min(place.top));
+                    *whole = Rect { left, top, width: whole.right().max(place.right()) - left, height: whole.bottom().max(place.bottom()) - top };
+                }
+                None => places.push((address, place)),
+            }
+        }
+        let least = 20.0 * self.grown - 1e-6;
+        let mut faults = Vec::new();
+        for (n, (address, place)) in places.iter().enumerate() {
+            let in_row = places[..n].iter().filter(|(_, other)| other.top < place.bottom() && place.top < other.bottom());
+            let beside = in_row.map(|(_, other)| (place.left - other.right()).max(other.left - place.right()));
+            let room = beside.chain([place.left, self.size.right() - place.right()]).fold(f64::INFINITY, f64::min);
+            if room < least {
+                faults.push(format!("{address} has only {room} beside it"));
+            }
+        }
         faults
     }
 
@@ -187,7 +249,7 @@ fn refused(dice: &mut Dice, sizes: &[[u32; 2]], texts: &[f64], most: [usize; 2],
                 lift_guards(&mut panel);
             }
             let size = Rect { left: 0.0, top: 0.0, width: f64::from(size[0]), height: f64::from(size[1]) };
-            let faults = Looks { panel: &panel, marks: panel.marks(), size }.faults();
+            let faults = Looks { panel: &panel, marks: panel.marks(), size, grown: (size.height / 1080.0).max(1.0) * text.max(1.0) }.faults();
             assert!(faults.is_empty(), "{size:?}, text {text}, {channels:#?}: {faults:#?}");
         }
     }
@@ -209,6 +271,16 @@ fn six_gauges_and_four_switches_have_room_on_every_desk_screen() {
 fn a_panel_that_has_no_room_is_refused_and_never_drawn_wrong() {
     let sizes = [[640, 480], [1080, 1920], [800, 600], [1024, 768], [1920, 1080], [300, 200]];
     assert!(refused(&mut Dice(2), &sizes, &TEXTS, [14, 12], 300) > 0);
+}
+
+/// Many small dials, and a scale whose upper end is close to the number before it.
+#[test]
+fn no_number_is_nearer_to_the_tick_of_another_one() {
+    let gauge = Instrument::Gauge(Scale { unit: Unit::Kelvin, ends: [273.15, 273.226_352_228_521_6] });
+    let channel = |n: usize| Channel { address: ChannelId::new(&format!("pump[{n}].warmth")), name: "Pump".into(), instrument: gauge };
+    let panel = Panel::new([1920, 1080], 1.75, (1..=13).map(channel).collect()).unwrap();
+    let size = Rect { left: 0.0, top: 0.0, width: 1920.0, height: 1080.0 };
+    assert_eq!(Looks { panel: &panel, marks: panel.marks(), size, grown: 1.75 }.misleading_numbers(), Vec::<String>::new());
 }
 
 /// Numbers too wide for the smallest dial fit around a larger one.

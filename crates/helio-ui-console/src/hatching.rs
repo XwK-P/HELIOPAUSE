@@ -16,8 +16,8 @@ pub struct Sector {
 
 impl Sector {
     /// Lines at 45° to the direction of the sector's middle, `apart` from each other. The middle is halfway between two of them,
-    /// so that a needle there covers neither. None runs along a side, so two cross even the narrowest sector if it is half as
-    /// deep again as they are apart.
+    /// so that a needle there hides neither completely. Two cross even the narrowest sector if it is half as deep again as they
+    /// are apart.
     pub fn hatched(&self, apart: f64) -> Vec<Vec<Point>> {
         let middle = (self.from + self.to) / 2.0;
         let slant = middle + FRAC_PI_4;
