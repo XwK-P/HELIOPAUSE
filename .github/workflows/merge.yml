@@ -34,7 +34,7 @@ env:
   RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
 jobs:
-  # Runs only code of main. The change is data here.
+  # Runs only code of main, and the libraries that main names. The change is data here.
   make:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -70,30 +70,32 @@ jobs:
           rules=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/$ONTO" --jq '[.[] | select(.type == "required_status_checks")] | length')
           [[ $rules != 0 ]] || refuse error "No rule guards $ONTO. The technical director has to switch it on again"
           gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" > pull.json
+          [[ -z $AGREED || $AGREED =~ ^https://[^[:space:]]+$ ]] || refuse error "Name a link to where the technical director agreed, and nothing else"
           now=$(jq -r '[.state, .base.ref, .head.sha] | join(" ")' pull.json)
           [[ $now == "open $ONTO $HEAD" ]] || refuse error "Asked for one that is open $ONTO ${HEAD:0:7}, and #$CHANGE is ${now::-33}"
           {
             jq -r '"\(.title) (#\(.number))\n"' pull.json
             echo "Reviewed: $HEAD"
             echo "Tested with main at: $(git rev-parse HEAD)"
-            [[ -z $AGREED ]] || echo "The technical director agreed: $(head -n 1 <<< "$AGREED")"
+            [[ -z $AGREED ]] || echo "The technical director agreed: $AGREED"
             echo "Run: $RUN"
           } | tee message.txt
           git update-ref refs/remotes/origin/main HEAD
           git fetch --no-tags origin "$HEAD"
+          unset GH_TOKEN
           cargo build --quiet --locked --package xtask # by itself, because its first line says why a change is refused
           cargo xtask candidate "$HEAD" message.txt ${AGREED:+--technical-director} 2> problems.txt | tee -a "$GITHUB_OUTPUT" || refuse failure "$(cat problems.txt)"
           commit=$(sed -n 's/^commit=//p' "$GITHUB_OUTPUT")
           sed 's/$/  /' message.txt "$GITHUB_OUTPUT" >> "$GITHUB_STEP_SUMMARY"
           git update-ref refs/heads/candidate "$commit"
-          git bundle create candidate.bundle candidate ^HEAD
+          git bundle create candidate.bundle refs/heads/candidate ^HEAD
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: candidate
           path: candidate.bundle
           retention-days: 3
 
-  # May run a stranger's code, so it can only read. A machine more is a job more, which `move` waits for.
+  # May run a stranger's code, so it can only read. A machine more is a job more, which `settle` waits for.
   linux:
     needs: make
     runs-on: ubuntu-24.04
@@ -180,9 +182,65 @@ jobs:
           path: ${{ runner.temp }}/results
           retention-days: 14
 
-  # The only job that may write. It runs only code of main, and takes what the machines hand back as data.
-  move:
+  # Reads what the machines hand back, with code of main and the libraries that main names. So this job can only read too,
+  # and it hands on words and a list of changes, which `move` looks at again.
+  settle:
     needs: [make, linux, arm, slow]
+    if: always() && needs.make.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      state: ${{ steps.settle.outputs.state }}
+      why: ${{ steps.settle.outputs.why }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.make.outputs.main }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "{candidate,results-*}"
+          path: handed
+      - id: settle
+        env:
+          MAIN: ${{ needs.make.outputs.main }}
+          COMMIT: ${{ needs.make.outputs.commit }}
+          TESTED: ${{ needs.linux.result }} ${{ needs.arm.result }} ${{ needs.slow.result }}
+        run: |
+          refuse() { printf 'state=%s\nwhy=%s\n' "$1" "$(head -n 1 <<< "$2" | cut -c 1-130)" >> "$GITHUB_OUTPUT"; echo "$2"; exit 1; }
+          git fetch handed/candidate/candidate.bundle refs/heads/candidate
+          if [[ $TESTED != "success success success" ]]; then
+            cat handed/results-*/verify.txt > said.txt || true
+            failed=$(sed -n 's/^FAIL  /Failed: /; s/, [0-9.]* s$//; /^Failed: /p' said.txt | awk '!seen[$0]++')
+            # What changed outside is no fault of the change.
+            if [[ $failed == "Failed: no known vulnerability" ]]; then
+              ! grep -q "vulnerabilities could not be checked" said.txt || refuse error "Nobody answered whether a library has a known vulnerability. Ask again"
+              ! git diff --quiet "$MAIN" "$COMMIT" -- Cargo.lock ||
+                refuse error "A library that main has already got a new advisory: $(grep -m 1 -B 1 '^FAIL  no known vulnerability' said.txt | head -n 1)"
+            fi
+            [[ -z $failed ]] || refuse failure "$failed"
+            refuse error "A machine gave no answer. If the run doesn't blame the change, ask again"
+          fi
+          cargo build --quiet --locked --package xtask
+          git worktree add --detach "$RUNNER_TEMP/next" "$COMMIT"
+          shopt -s nullglob
+          results=("$PWD"/handed/results-*/results.json)
+          if [[ ${#results[@]} != 0 ]]; then
+            cargo xtask --in "$RUNNER_TEMP/next" settle "${results[@]}" 2> problems.txt || refuse failure "$(cat problems.txt)"
+          fi
+          git -C "$RUNNER_TEMP/next" diff --no-ext-diff --no-color "$COMMIT" -- conformance/register | tee settled.diff
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: settled
+          path: settled.diff
+          retention-days: 14
+
+  # The only job that may write. It runs Git and GitHub's own program, and nothing that was built from the repository.
+  move:
+    needs: [make, linux, arm, slow, settle]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -201,71 +259,54 @@ jobs:
         with:
           ref: ${{ needs.make.outputs.main || github.ref_name }}
           fetch-depth: 0
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.make.result == 'success'
-        with:
-          pattern: "{candidate,results-*}"
-          path: handed
       - name: Say what is wrong, if something is
         env:
-          MADE: ${{ needs.make.result }}
-          STATE: ${{ needs.make.outputs.state }}
-          WHY: ${{ needs.make.outputs.why }}
-          TESTED: ${{ needs.linux.result }} ${{ needs.arm.result }} ${{ needs.slow.result }}
+          RESULTS: ${{ needs.make.result }} ${{ needs.linux.result }} ${{ needs.arm.result }} ${{ needs.slow.result }} ${{ needs.settle.result }}
+          STATE: ${{ needs.make.outputs.state || needs.settle.outputs.state }}
+          WHY: ${{ needs.make.outputs.why || needs.settle.outputs.why }}
         run: |
-          say() { .github/say.sh "$HEAD" "$1" "$2"; exit 1; }
-          [[ $MADE == success || -z $WHY ]] || say "$STATE" "$WHY"
-          [[ $MADE == success ]] || say error "Could not be judged. Ask again"
-          [[ $TESTED != "success success success" ]] || exit 0
-          failed=$(grep -h "^FAIL  " handed/results-*/verify.txt | head -n 1 | sed "s/^FAIL  /Failed: /; s/, [0-9.]* s\$//" || true)
-          if [[ $failed == *"no known vulnerability"* ]] && grep -qh "vulnerabilities could not be checked" handed/results-*/verify.txt; then
-            say error "Nobody answered whether a library has a known vulnerability. Ask again"
-          fi
-          [[ -z $failed ]] || say failure "$failed"
-          say error "A machine gave no answer. If the run doesn't blame the change, ask again"
-      - name: Set the targets that passed
-        env:
-          MAIN: ${{ needs.make.outputs.main }}
-          COMMIT: ${{ needs.make.outputs.commit }}
-        run: |
-          git update-ref refs/remotes/origin/main "$MAIN"
-          git fetch handed/candidate/candidate.bundle candidate
-          git worktree add --detach "$RUNNER_TEMP/next" "$COMMIT"
-          cargo build --quiet --locked --package xtask
-          shopt -s nullglob
-          results=("$PWD"/handed/results-*/results.json)
-          if [[ ${#results[@]} != 0 ]] && ! cargo xtask --in "$RUNNER_TEMP/next" settle "${results[@]}" 2> problems.txt; then
-            .github/say.sh "$HEAD" failure "$(cat problems.txt)"
-            exit 1
-          fi
-          cd "$RUNNER_TEMP/next"
-          # Nothing but the register: a change can bring settings that make Git see other files as changed too.
-          git diff --quiet -- conformance/register ||
-            git commit --quiet --message "Set to passing what passed for the first time with #$CHANGE" -- conformance/register
-          git diff --stat "$COMMIT" HEAD
+          [[ $STATE == failure ]] || STATE=error
+          [[ $RESULTS != "success success success success success" ]] || exit 0
+          .github/say.sh "$HEAD" "$STATE" "${WHY:-The merge job itself broke. Ask again}"
+          exit 1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "{candidate,settled}"
+          path: handed
       - name: Move
         env:
           MAIN: ${{ needs.make.outputs.main }}
+          COMMIT: ${{ needs.make.outputs.commit }}
           BY_HAND: ${{ needs.make.outputs.by-hand }}
         run: |
-          now=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" --jq '[.state, .base.ref, .head.sha] | join(" ")')
-          if [[ $now != "open $ONTO $HEAD" ]]; then
-            .github/say.sh "$HEAD" error "The pull request was closed or changed during the test"
-            exit 1
+          say() { .github/say.sh "$HEAD" "$1" "$2"; exit 1; }
+          git fetch handed/candidate/candidate.bundle refs/heads/candidate
+          # Whatever another job says, main gets the merge of the two and new states of checks, and nothing else.
+          made=$(git log -1 --format='%P %T' "$COMMIT")
+          [[ $made == "$MAIN $HEAD $(git merge-tree --write-tree "$MAIN" "$HEAD")" ]] || say error "What was tested isn't the merge that was asked for"
+          next=$COMMIT
+          if [[ -s handed/settled/settled.diff ]]; then
+            git read-tree "$COMMIT"
+            git apply --cached handed/settled/settled.diff
+            others=$(git diff --cached --raw "$COMMIT" | grep -vP '^:100644 100644 \w+ \w+ M\tconformance/register/[\w/-]+\.toml$' || true)
+            lines=$(git diff --cached --no-ext-diff --unified=0 "$COMMIT" | grep '^[-+]' | grep -vP '^(--- a/|\+\+\+ b/|-(state|error)\s*=|\+state\s*=\s*"passing")' || true)
+            [[ -z $others$lines ]] || say error "The new states of checks change something else too"
+            next=$(git commit-tree "$(git write-tree)" -p "$COMMIT" -m "Set to passing what passed for the first time with #$CHANGE")
+            git show --stat "$next"
           fi
+          now=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" --jq '[.state, .base.ref, .head.sha] | join(" ")')
+          [[ $now == "open $ONTO $HEAD" ]] || say error "The pull request was closed or changed during the test"
           if [[ $BY_HAND == true ]]; then
             .github/say.sh "$HEAD" success "Tested with ${MAIN:0:7}. The technical director merges it by hand"
             exit
           fi
-          next=$(git -C "$RUNNER_TEMP/next" rev-parse HEAD)
           # GitHub takes a status only for a commit that it has.
           git push origin "$next:refs/heads/merge-job/$GITHUB_RUN_ID"
-          trap 'git push origin --delete "merge-job/$GITHUB_RUN_ID" || true' EXIT
+          trap 'git push origin --delete "refs/heads/merge-job/$GITHUB_RUN_ID" || true' EXIT
           .github/say.sh "$next" success "Tested on GitHub's machines"
-          git push origin "$next:refs/heads/$ONTO" || {
-            .github/say.sh "$HEAD" error "$ONTO moved meanwhile, or refused it. Ask again"
-            exit 1
-          }
+          git push origin "$next:refs/heads/$ONTO" || say error "$ONTO moved meanwhile, or refused it. Ask again"
+          # An answer to an earlier try would stay there otherwise.
+          .github/say.sh "$HEAD" success "On $ONTO as ${next:0:7}" || true
       - name: Say that the job itself broke, if nothing else was said
         if: (failure() || cancelled()) && env.SAID != 'true'
         run: |

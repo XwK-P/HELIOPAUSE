@@ -15,8 +15,10 @@ all() {
     checks+=(--fast)
   fi
   source .github/ready.sh
+  # The libraries that main has. If they can't be fetched, that isn't the fault of the change, and no check is blamed for it.
+  cargo fetch --quiet --locked
   git update-ref refs/remotes/origin/main "$MAIN"
-  git fetch --quiet candidate.bundle candidate
+  git fetch --quiet candidate.bundle refs/heads/candidate
   rm candidate.bundle
   # The id was made by the job that judged the change. No other commit can have it.
   git checkout --quiet --detach "$COMMIT"
