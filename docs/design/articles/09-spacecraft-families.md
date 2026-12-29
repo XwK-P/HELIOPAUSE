@@ -52,7 +52,7 @@ What stays up there or comes back: power, radio, bus, capsule and instruments. R
 | Jets | `valves`, `valve_power` while they are open, 1 |
 | Radio | `receiver`, 8.7 W and 2 with a transponder, 1. `sender`, `4 transmit_power`, 2 |
 | Bus | `logic`, 4 W, 0. `axes`, 21 W with `three-axis`, 1. `heaters`, 1. `recorder`, 4 W, 5 |
-| Capsule | `switching`, its own wires and gauges, 40 W, 0. `fans`, 63 W for each person, 0. `cabin`, pumps and regulators, 30 W with a crew, 3. `lights`, 20 W, 6 |
+| Capsule | `switching`, its own wires and gauges, 40 W, 0. `fans`, 63 W for each person, 0. `cabin`, pumps and regulators, 30 W with a crew, 3. `lights`, 20 W with a crew, 6 |
 | Instrument | `instrument`, 5 |
 
 Together the loads of a part are its figure `power`. A family file lists them in a table `[loads]`, each with `power`, an expression, and `priority`. The player may change a priority, in a Procedure or by hand.

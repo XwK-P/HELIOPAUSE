@@ -122,7 +122,7 @@ A cabin's air, water and food are a clock: when each runs out, against the plann
 
 | What | When | How it is said |
 |---|---|---|
-| A clock leaves its plan | The forecast, from the use of the last half hour (F), runs out before the early edge of its band. It is said once. It is said again only when it has moved by another width of the band. A second fan that stops, too, moves the clock of carbon dioxide to now | "Oxygen runs out at 31:40, 3 hours earlier than planned" |
+| A clock leaves its plan | The forecast, from the use of the last half hour (F), runs out before the early edge of its band. It is said once. It is said again only when it has moved by another width of the band, from its early edge to its late one. A second fan that stops, too, moves the clock of carbon dioxide to now | "Oxygen runs out at 19:00, 15 hours earlier than planned" |
 | Oxygen low | What the crew breathes in, after the airways have wetted it, is under 193 hPa of oxygen (145 mmHg): `(cabin_pressure − 63 hPa) · oxygen_pressure / cabin_pressure`. Under 169 hPa (127 mmHg) it harms (CRW, section 7) | Caution, then warning (Procedures 4.6) |
 | Carbon dioxide high | Its average over an hour is above 4 hPa (3 mmHg). Above 20 hPa (15 mmHg) it is an emergency | The same |
 | Cabin pressure falls | Faster than a leak of the plan would explain, by more than the band | Warning. The suit closes by itself under 0.28 bar and holds 0.27 (F), on the same stores |

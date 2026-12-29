@@ -95,25 +95,25 @@ assembly = "= 40 h + 8 h * sensor_count"
 | `program` | Program | `none`, `clock`, `speed-cutoff`, `computer` | `speed-cutoff` | program | What it can wait for by itself, see below |
 | `steering` | Steers with | `none`, `jet-vanes`, `gimbal` | `jet-vanes` | steering | Vanes of carbon in the jet cost no engine work and a little thrust, and burn away. A gimbal turns the engine and works as long as it burns |
 | `steering_angle` | Steering angle | `none` 0 to 0, `jet-vanes` 1.0 to 15.0°, `gimbal` 1.0 to 10.0°, 0.5° | 10.0°, 5.0° | steering | More side force, from stronger motors that weigh and draw more. PRP-M12 ends at 15° for vanes |
-| `vane_area` | Area of one vane | `jet-vanes` 0.002 to 0.200 m², else 0 to 0, 0.001 m² | 0.020 m² | steering | More side force, more drag in the jet |
+| `vane_area` | Area of one vane | `jet-vanes` 0.002 to 0.200 m², else 0 to 0, 0.001 m² | 0.040 m² | steering | More side force, more drag in the jet |
 | `battery_energy` | Battery | 0 to 50,000 Wh, 10 Wh | 400 Wh | supply | Silver and zinc, good for one use. Runs longer, weighs 1 kg for 130 Wh |
 | `radio_power` | Radio | 0 to 50.0 W, 0.1 W | 2.0 W | radio | Reaches farther, draws four times what it sends. 0 is no radio |
 | `copies` | Copies | 1 to 3, 1 | 1 | sensing, program, radio | Two tell that one is wrong, three tell which (FLR-M7). All boxes but battery and steering are there so often |
 
 | Change | Power, W | Battery lasts, min | Radio reaches, km | Side force of a pair of vanes, share of thrust | Dry mass, kg | Work, h |
 |---|---|---|---|---|---|---|
-| **Default**: the sounding rocket | 496 | 44 | 4,072 | 0.038 | 66.4 | 988 |
-| `platform` | 486 | 44 | 4,072 | 0.038 | 109.6 | 2,188 |
-| `none` for the inertial unit | 246 | 88 | 4,072 | 0.038 | 49.6 | 688 |
-| `clock` | 478 | 45 | 4,072 | 0.038 | 60.9 | 828 |
-| `computer` | 566 | 38 | 4,072 | 0.038 | 92.0 | 1,988 |
+| **Default**: the sounding rocket | 496 | 44 | 4,072 | 0.076 | 69.3 | 988 |
+| `platform` | 486 | 44 | 4,072 | 0.076 | 112.5 | 2,188 |
+| `none` for the inertial unit | 246 | 88 | 4,072 | 0.076 | 52.5 | 688 |
+| `clock` | 478 | 45 | 4,072 | 0.076 | 63.8 | 828 |
+| `computer` | 566 | 38 | 4,072 | 0.076 | 94.8 | 1,988 |
 | `gimbal`, 5° | 500 | 43 | 4,072 | none | 60.2 | 1,018 |
 | Steering `none` | 293 | 74 | 4,072 | none | 34.3 | 668 |
-| Vanes of 0.040 m² | 496 | 44 | 4,072 | 0.076 | 69.3 | 988 |
-| Vanes turn 15° | 506 | 43 | 4,072 | 0.057 | 68.4 | 988 |
-| Battery 3,000 Wh | 496 | 327 | 4,072 | 0.038 | 86.4 | 1,040 |
-| Radio 10 W | 528 | 41 | 9,105 | 0.038 | 69.8 | 988 |
-| Two copies | 931 | 23 | 4,072 | 0.038 | 106.8 | 1,768 |
+| Vanes of 0.020 m² | 496 | 44 | 4,072 | 0.038 | 66.4 | 988 |
+| Vanes turn 15° | 506 | 43 | 4,072 | 0.114 | 71.3 | 988 |
+| Battery 3,000 Wh | 496 | 327 | 4,072 | 0.076 | 89.3 | 1,040 |
+| Radio 10 W | 528 | 41 | 9,105 | 0.076 | 72.6 | 988 |
+| Two copies | 931 | 23 | 4,072 | 0.076 | 109.7 | 1,768 |
 
 **What a program can wait for.** A vehicle carries out its Procedure alone as far as its program allows. Any other step waits for the radio. The sheet says so beside the step: "waits for the ground".
 
