@@ -136,7 +136,7 @@ gate             at 51,17   17 × 18    9 limits at most
 - **Each axis has exactly one flying it,** and that cell is filled. Touching another cell of the row hands the axis over. The row "All" does it for all six.
 - **Every control on board belongs to exactly one axis,** by the field `axis` in its family's file. A control without the field belongs to `systems`.
 - **"You" is `TakeChannel`** for every control of the axis, and "Procedure" gives them back (4.3). Touching a single control takes that one alone, as at the Stand. Then the cell "You" of its axis is half filled.
-- **Moving the stick takes its axis** when it comes out of the middle by more than a tenth. A push in pitch takes pitch and leaves yaw and roll with whoever had them. A stick that is out already takes nothing: after an abort, or after its axis went to somebody else, it has to have been back in the middle once.
+- **Moving the stick takes its axis** when it comes out of the middle by more than a tenth. A push in pitch takes pitch and leaves yaw and roll with whoever had them. A stick that is out already takes nothing: after an abort, or after its axis went to somebody else, it has to have been back in the middle once. When the radio link closes, the stick on the ground counts as let go.
 
 **The Copilot** flies as a person would, with the same controls and in plain sight:
 
@@ -146,7 +146,7 @@ gate             at 51,17   17 × 18    9 limits at most
 - **It says what each input is for** with the sentence of the statement that wanted it, in the caption row: "Copilot: Let the tower go." It isn't said on the loop, because it is no call.
 - **Where no text runs,** or the running one wants nothing for the axis, it holds the three angles as they were, and moves nothing else.
 - **It never answers a gate, never aborts and never acknowledges.** These are the player's.
-- **It is a Procedure itself,** shipped with the game, one for each axis (technical design 05). It has no secret knowledge: it reads what the panel shows.
+- **For pitch, yaw and roll it is a Procedure itself,** shipped with the game, one for each, which flies the stick (technical design 05). It has no secret knowledge: it reads what the panel shows. In the other three axes it is no text of its own. There it moves the control when the text orders it, at that grid time and in that place among the orders.
 
 **Until when:** the title row of the table has a switch, "until I change it" or "until the next gate". With the second, every axis goes back at the next gate to the one who had it before. So one phase can be handed over and no more.
 
@@ -164,7 +164,8 @@ gate             at 51,17   17 × 18    9 limits at most
 - **Over it stands the way out,** always, with and without an open gate: what the abort would do now, and until when. What that is and where it comes from is in [8.8](08-the-first-flight.md#88-the-gates-and-the-ways-out).
 - **With nothing running** the control does nothing, and says so: "Nothing runs. Each control is yours."
 - **An abort takes everything out of the hand.** By the handle, by a rule, by an `abort` in the text such as the no go for the tower, or by a fault: every axis and every verb goes back to the text, and every Copilot ends. A player who flew all six axes themselves would otherwise have to open the parachutes too, in the worst minute of the flight. Who holds the stick out at that moment feels it go stiff, and it moves nothing until it has been let go once (9.6). "Who flies" shows "Procedure" in every row.
-- **After it the hand can take again.** While the ending's own block runs, a control that it has set can't be taken (4.4). That of the ascent takes at most 4 s. The entry that it starts is a run like any other, and every axis and verb can be taken. The ending of the entry itself lasts longer, but it holds only the two parachutes, the bag and the air inlet.
+- **After it the hand can take again.** A control that the ending has set can't be taken while the ending's own block runs (4.3), or until that block comes to its next `wait until`. From there on it waits for the world, and that may take minutes. So whoever falls back to earth with dead gyros and the parachutes on air pressure can steer by hand. What an ending starts, such as the entry, is a run like any other, and every axis and verb can be taken from it.
+- **A text without `on abort`** takes nothing out of the hand when it ends early, because nobody else would fly then.
 - **The clock** goes to 1x at an abort and stays until the player changes it.
 
 ## 9.8 The strips in flight

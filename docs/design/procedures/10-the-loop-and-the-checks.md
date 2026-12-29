@@ -70,11 +70,11 @@ They continue [6.1](06-checks-and-open-points.md#61-checks). PRC-05 already abor
 | Check | What is measured | Pass | Source of the pass value | Where it runs |
 |---|---|---|---|---|
 | PAC-25 | The tables of documents 7 to 9 against the grammar, against BEN and against each other, the four texts, and the flight that comes of them: `checks/check_first_flight.py` | It ends with the code 0, and no line of its output begins with "FAIL" | The script | Component test |
-| PAC-26 | The four files of 8.3 to 8.6 in the game's packs, compiled against the supplied vehicle | They are the texts printed there, to the letter, and compile without a message. 38, 64, 39 and 20 numbered lines | 8.3 to 8.6 | Component test |
+| PAC-26 | The four files of 8.3 to 8.6 in the game's packs, compiled against the supplied vehicle | They are the texts printed there, to the letter, and compile without a message. 38, 64, 44 and 20 numbered lines | 8.3 to 8.6 | Component test |
 | PAC-27 | The sentences that the game shows for the four texts and for one text made for the test that has every statement and expression of the language | The first four equal what the script prints, the fifth is filled from the tables of 1.2 and 7: 0 differences | 1.2, 7 | Component test |
 | PAC-28 | The planned flight in time | Its events in the order of 8.7. With the figures of the reconstruction, each within 2 s of it up to the separation and within 2% after that | 8.7 | Headless mission |
 | PAC-29 | The way out shown, read at 100 moments spread evenly from the start of the engine to the order for the main parachute, and at each the abort given in a copy, with a Copilot on one axis and all others in the player's hand. In half of the 100 the stick is held out from before the abort to the end | The first `note` that the run comes to is the one that was shown, and the capsule comes down on an open main parachute: 100 of 100. Each "until" that is shown lies within 0.5 s of the moment at which the row changes | 8.8 | Headless mission |
-| PAC-30 | The entry with every channel of `nav` made invalid at 20 moments spread evenly from the separation to 10 km on the way down | Drogue and main parachute open where the outside pressure passes 45 and 70 kPa, to 1 s: 20 of 20 | 8.5 | Headless mission |
+| PAC-30 | The entry with every channel of `nav` made invalid at 20 moments spread evenly from the separation to 10 km on the way down. The abort handle pulled twice, 1 s apart, at 10 moments between the cutoff and the separation. And the same 10 with pitch taken by hand 10 s later | Drogue and main parachute open where the outside pressure passes 45 and 70 kPa, to 1 s: 20 of 20. In the 10 the heat shield is within 10° of the path when the load passes 0.05 g, and both parachutes open. In the other 10 the stick turns the capsule | 8.5 | Headless mission |
 | PAC-31 | The result of a flight: planned, no go at each gate that asks, an engine that reaches 0.8 of its pressure, the abort handle in the count, in the climb and in the entry, a rule that trips, a lost capsule | 1; 2, 2 and 1; 2; 3, 3 and 3; 4; 5 | 8.11 | Headless mission |
 | PAC-32 | The panel of the cockpit, for the supplied vehicle and one with a second set of parachutes | The rectangles of 9.5, to the cell. The second panel holds everything that 9.2 wants, nothing overlaps, and there are at least 3 strips | 9.2, 9.5 | Component test |
 | PAC-33 | Every control in the cockpit, moved once by command and once by the pointer | Each gives the order of its channel, or says why not: 39 of 39 do something | GDD 12.3, 9.2 | Headless mission |
@@ -121,8 +121,8 @@ What a machine can't measure is on the feel list: whether the gate of the tower 
 **The technical design** (documents 05 and 06)
 
 - **An abort takes every channel of the vehicle out of the hand** and ends the Copilot (9.7). Section 7 has now only that the ending writes above the hand.
-- **An ending holds back the hand** only while its own block runs. In section 7 the runs that it starts do so too (9.7).
-- **What the running text last wanted** for a control must be readable for the Copilot's text, such as `guidance.pitch.wanted` (9.6).
+- **An ending holds back the hand** only while its own block runs, and only until the block comes to its next `wait until` (9.7). In section 7 it does so until its end, and the runs that it starts do too.
+- **What the running text last wanted** for a control with a state must be readable for the Copilot's texts, such as `guidance.pitch.wanted` (9.6). An abort forgets it. So a control that is given back after an abort stays where it is until the text orders something.
 - **A new kind of control,** `command.stick`: from −1 to 1, and back to 0 when it is let go.
 - **Two more things that the core works out:** the ways out with their times (8.8), and who has each axis.
 

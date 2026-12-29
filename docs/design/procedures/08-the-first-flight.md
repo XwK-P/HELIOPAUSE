@@ -266,6 +266,12 @@ given main_height: length = 3 km
 # If the text can't go on, the parachutes open by two pressures and need no navigation.
 on abort:
   note "Parachutes by air pressure."
+  # An abort may come before the capsule has turned. What fails here is left out.
+  set guidance.stick_law to coarse
+  set guidance.zero to path
+  set guidance.pitch to 0 deg
+  set guidance.yaw to 0 deg
+  set guidance.roll to 0 deg
   wait until capsule.outside_pressure > 45 kPa and guidance.ram_pressure < 8 kPa,
       at most 15 min else continue
   do chutes.drogue
@@ -311,6 +317,7 @@ step "Splashdown":
 - **The heights are the reconstruction's:** 21,000 and 10,000 feet, rounded.
 - **After an abort near the ground** the capsule never gets high enough for the drogue. Then the main parachute opens as soon as it no longer climbs.
 - **Its ending needs no navigation.** The pressure of the outside air opens both parachutes, at what stands for 6.3 and 3.0 km, and the ram pressure holds them back while the capsule is too fast. That matters after an abort low in the climb. So a fault of the gyros can't kill anyone who has got this far.
+- **It turns the heat shield ahead first.** Whoever pulls the handle again right after an abort ends the entry before it has done so. Without the gyros these five orders do nothing. Then the player turns the capsule by hand, with the horizon in the window, or the air does it.
 - **A no go for the drogue** saves it for 4 km. There it opens whatever the gate would say, because the main parachute alone can't stop a capsule that is still fast.
 
 ## 8.6 After a no go
@@ -514,6 +521,6 @@ Suborbital ascent
 - **The result of the flight** is that of the first of its runs that didn't come to its last statement, and 1 if all did (8.1). A `start` as the last statement of the body is a last statement. A `start` in the `else` of a gate ends the run there, with the result 2.
 - **So the usual flights have these results:** all four gates passed: 1. A no go on the pad, or an engine that doesn't come up: 2. A no go for the tower, by the player or because a row still reads no go when the time is up: 2, though the capsule comes down well. The abort handle: 3. A rule: 4. The capsule lost: 5.
 - **A no go for the drogue** isn't an end, because its `else` goes on with the text.
-- **An axis handed over** is an order of the hand for each of its controls (event 32, `by-hand`), or gives them back. What the Copilot moves is `by-procedure`, with the id of the Copilot's text.
+- **An axis handed over** is an order of the hand for each of its controls (event 32, `by-hand`), or gives them back. What the Copilot moves is `by-procedure`: with the id of its text for pitch, yaw and roll, and with `base.copilot` for the other three.
 - **A dropped order** is an event 32 as in 4.10.
 - **The Call that the player is asked for** is that of the go gate. It is `highest-point`, a height, or `comes-down-at`, a place on the map. The panel says the place as "12 km west of the middle of the zone". The gap is measured when the reading is known: at the highest point, or at the splashdown. The other three gates name none, so each keeps `next-gate-after` at its default and asks nothing (3.7).
