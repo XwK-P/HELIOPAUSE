@@ -28,12 +28,9 @@ do = [
   ["selected engine.chamber_pc", "invitation", "Margin Sheet"],
   ["value-changed +past-limit", "invitation", "limit"],
   ["value-changed", "invitation", ""],
-  ["to-the-stand went console +start-in-view", "run-ahead", "Run Ahead"],
-  ["ran-ahead", "invitation", "Procedure"],
-  ["-crew-at-work +stand-free +clock-held", "clock", "Procedure"],
-  ["clock-set -clock-held", "invitation", ""],
+  ["to-the-stand went console +start-in-view +can-start", "invitation", "Procedure"],
   ["guard-lifted", "invitation", ""],
-  ["count-started -no-test -stand-free -start-in-view +crew-at-work", "", ""],
+  ["count-started -no-test -can-start -start-in-view", "run-ahead", "Run Ahead"],
   ["ran-ahead", "", ""],
   ["-crew-at-work +run-waits +gate-go +clock-held", "clock", ""],
   ["clock-set -clock-held", "", ""],
@@ -60,12 +57,11 @@ do = [
   ["test-ended +no-test +crew-at-work", "", ""],
   ["went console +result-in-view", "close", ""],
   ["result-kept", "close", ""],
-  ["result-closed -result-in-view +start-in-view", "run-ahead", "Run Ahead"],
-  ["ran-ahead", "", "Procedure"],
-  ["-crew-at-work +stand-free +clock-held", "clock", "Procedure"],
-  ["clock-set -clock-held", "start-again", ""],
-  ["count-started -no-test -stand-free -start-in-view +crew-at-work", "", ""],
-  ["-crew-at-work +run-waits +gate-shut", "line", ""],
+  ["result-closed -result-in-view +start-in-view +can-start", "start-again", "Procedure"],
+  ["count-started -no-test -can-start -start-in-view", "run-ahead", "Run Ahead"],
+  ["ran-ahead", "", ""],
+  ["-crew-at-work +run-waits +gate-go +clock-held", "clock", ""],
+  ["clock-set -clock-held", "line", ""],
 ]
 
 [[case]]
@@ -143,7 +139,11 @@ do = [
   ["engine-stopped -burning -firing", "", ""],
   ["test-ended +no-test +crew-at-work +engine-whole +result-in-view +gap-in-view", "invitation", "gap"],
   ["~result-kept", "invitation", "gap"],
-  ["result-closed -result-in-view -gap-in-view +start-in-view", "run-ahead", "Run Ahead"],
+  ["result-closed -result-in-view -gap-in-view +start-in-view +can-start", "invitation", "Procedure"],
+  ["ran-ahead", "invitation", ""],
+  ["-crew-at-work +clock-held", "clock", ""],
+  ["clock-set -clock-held", "invitation", ""],
+  ["count-started -no-test -can-start -start-in-view +crew-at-work", "run-ahead", "Run Ahead"],
 ]
 
 [[case]]
@@ -159,10 +159,21 @@ do = [
   ["test-stopped -firing", "", ""],
   ["test-ended +no-test +crew-at-work +result-in-view", "close", ""],
   ["result-kept", "close", ""],
-  ["result-closed -result-in-view +start-in-view", "run-ahead", "Run Ahead"],
-  ["ran-ahead", "", "Procedure"],
-  ["-crew-at-work +stand-free +clock-held", "clock", "Procedure"],
-  ["clock-set -clock-held", "start-again", ""],
+  ["result-closed -result-in-view +start-in-view +can-start", "start-again", "Procedure"],
+]
+
+[[case]]
+name = "Stops the test with the guard already up"
+do = [
+  ["begun +at-observation-point +run-waits +gate-shut", "step-in", "Console"],
+  ["went console", "line", ""],
+  ["selected engine.chamber_pc", "call", "Call"],
+  ["selected call", "fill", ""],
+  ["-gate-shut +gate-go", "arm", "Commit Gate"],
+  ["guard-lifted +guard-up", "commit", "Commit"],
+  ["test-stopped -run-waits -gate-go", "", ""],
+  ["-guard-up", "", ""],
+  ["test-ended +no-test +crew-at-work +result-in-view", "close", ""],
 ]
 
 [[case]]
@@ -178,8 +189,7 @@ do = [
   ["went console +result-in-view", "close", ""],
   ["result-kept +trace-ready", "why", "Why trace"],
   ["trace-opened went record -result-in-view", "", ""],
-  ["went console +start-in-view", "run-ahead", "Run Ahead"],
-  ["ran-ahead -crew-at-work +stand-free", "start-again", "Procedure"],
+  ["went console +start-in-view +can-start", "start-again", "Procedure"],
 ]
 
 [[case]]
@@ -239,7 +249,8 @@ do = [
   ["result-kept +engine-broken +trace-ready -loss-waits", "why", "Why trace"],
   ["trace-opened went record +loss-page -result-in-view -gap-in-view", "", "Inquiry"],
   ["why", "", "Last Good Moment"],
-  ["went console -loss-page +start-in-view", "run-ahead", "Run Ahead"],
+  ["went console -loss-page +start-in-view +can-start", "", "Procedure"],
+  ["count-started -trace-ready -no-test -can-start -start-in-view", "run-ahead", "Run Ahead"],
 ]
 
 [[case]]
@@ -258,12 +269,13 @@ do = [
   ["test-ended +no-test +crew-at-work +result-in-view", "", ""],
   ["result-kept +trace-ready -loss-waits", "why", "Why trace"],
   ["trace-opened went record +loss-page -result-in-view", "", "Inquiry"],
-  ["went console -loss-page +start-in-view", "run-ahead", "Run Ahead"],
-  ["ran-ahead", "", "Procedure"],
-  ["-crew-at-work +clock-held", "clock", "Procedure"],
+  ["went console -loss-page +start-in-view", "", "Procedure"],
+  ["ran-ahead", "", ""],
+  ["-crew-at-work +clock-held", "clock", ""],
   ["clock-set -clock-held", "", ""],
-  ["+stand-free", "start-again", ""],
-  ["count-started -trace-ready -no-test -stand-free -start-in-view +crew-at-work", "", ""],
+  ["+can-start", "start-again", ""],
+  ["count-started -trace-ready -no-test -can-start -start-in-view +crew-at-work", "run-ahead", "Run Ahead"],
+  ["ran-ahead", "", ""],
   ["-crew-at-work +run-waits +gate-go", "arm", "Commit Gate"],
   ["guard-lifted +guard-up", "commit", "Commit"],
   ["go -run-waits -gate-go -guard-up +firing", "look", ""],
@@ -287,9 +299,9 @@ do = [
   ["result-kept", "invitation", "band"],
   ["went bench -result-in-view -gap-in-view", "invitation", "Bench"],
   ["value-changed +past-limit", "invitation", "Margin Sheet"],
-  ["to-the-stand went console -past-limit +start-in-view", "run-ahead", "Run Ahead"],
-  ["ran-ahead -crew-at-work +stand-free", "invitation", "Procedure"],
-  ["count-started -no-test -stand-free -start-in-view +crew-at-work", "", ""],
+  ["to-the-stand went console -past-limit +start-in-view +can-start", "invitation", "Procedure"],
+  ["count-started -no-test -can-start -start-in-view", "run-ahead", "Run Ahead"],
+  ["ran-ahead", "", ""],
   ["-crew-at-work +run-waits +gate-go", "", ""],
   ["go -run-waits -gate-go +firing", "", ""],
   ["engine-lit limit-lit engine-stopped -firing", "", ""],
@@ -306,9 +318,8 @@ do = [
   ["+at-console +no-test +crew-at-work +lit-once +engine-whole +result-in-view +gap-in-view", "invitation", ""],
   ["result-kept +trace-ready", "why", "Why trace"],
   ["went bench -result-in-view -gap-in-view", "why", ""],
-  ["to-the-stand went console +start-in-view", "why", ""],
-  ["ran-ahead -crew-at-work +stand-free", "why", ""],
-  ["count-started -trace-ready -no-test -stand-free -start-in-view +crew-at-work", "", ""],
+  ["to-the-stand went console +start-in-view +can-start", "why", ""],
+  ["count-started -trace-ready -no-test -can-start -start-in-view", "", ""],
   ["-crew-at-work +run-waits +gate-go", "", ""],
   ["go -run-waits -gate-go +firing", "", ""],
   ["engine-lit unit-lost engine-stopped -firing +loss-waits", "", ""],
@@ -366,5 +377,19 @@ do = [
   ["test-ended +no-test +crew-at-work +result-in-view", "close", ""],
   ["result-kept", "close", ""],
   ["result-closed -result-in-view +start-in-view", "", ""],
-  ["+stand-free", "start-again", ""],
+  ["+can-start", "start-again", ""],
+]
+
+[[case]]
+name = "Starts the next count at once, and the inspection finds something"
+ended = ["step-in", "line", "call", "fill", "arm", "commit", "look", "closer", "result", "why"]
+given = ["Console", "Line", "band", "Call", "Commit Gate", "Commit", "alert", "gap", "Record", "Procedure", "Bench", "Margin Sheet", "Why trace"]
+do = [
+  ["+at-console +no-test +crew-at-work +lit-once +engine-whole +start-in-view +can-start", "invitation", ""],
+  ["count-started -no-test -can-start -start-in-view", "run-ahead", "Run Ahead"],
+  ["ran-ahead", "", ""],
+  ["+clock-held", "clock", ""],
+  ["clock-set -clock-held", "", ""],
+  ["test-stopped", "", ""],
+  ["test-ended +no-test +result-in-view", "invitation", ""],
 ]

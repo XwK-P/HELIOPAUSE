@@ -69,10 +69,11 @@ What a machine can't measure is on the feel list: whether the steps are felt as 
 
 **The interface direction.** It has agreed to the form of 2.1 and to the name of the place as a control, and will take both into its sections 3.3, 4.1 and 8. One thing is left for it: **three brackets have the color of the hand.** That of a guided step, that around controls the Procedure has just moved (PAC 5.5), and the mark of the focus. They need to be told apart at a glance.
 
-**Procedures.** Two sentences for its 5.2, agreed, and they follow in a pull request of their own:
+**Procedures and the Bench** have taken in what a newcomer needs between two firings:
 
-- **The panel of the result has a control "Close"** in its first row. It works once the result is kept.
-- **A panel that stood there when the player left for the Bench, the Record or the Manifest is gone when they come back,** if the result is kept by then. Until now it stays until the player closes it, and a newcomer who comes with a new plan would stand before the old result and not find the start.
+- **The next count can start while the crew still works on the last firing** (BEN 5.7, PAC 3.2). Days and cost stay as they are. It takes one Run Ahead and one start of the clock out of the way.
+- **What the inspection finds after that** stops a clock that runs fast and stands on the panel of the go (PAC 3.4, 4.7).
+- **The panel of the result has a control "Close",** and is gone after a visit to another place, if the result is kept by then (PAC 5.2). Otherwise a newcomer who comes with a new plan would stand before the old result and not find the start.
 
 **The Record** needs nothing new. Its panel and sentences are used as they stand.
 
@@ -103,8 +104,7 @@ What a machine can't measure is on the feel list: whether the steps are felt as 
 
 ## 4.6 If the first sessions run late
 
-By 1.2 the first firing has a minute and a half to spare, and the first explained failure less than one minute. If players are slower than we guess, these are the things to change, in this order. None of them says more to the player.
+By 1.2 the first firing and the first explained failure each have about a minute and a half to spare. If players are slower than we guess, these are the things to change, in this order. None of them says more to the player.
 
-1. **The next count can start while the crew still works on the last firing,** and its jobs queue. That takes one Run Ahead and one start of the clock out of the way, 45 s in our table, and changes neither days nor cost. This one is agreed and doesn't wait for the sessions. It follows in a pull request of its own, with BEN 5.7 and PAC 3.2, 3.4, 3.8, 4.4 and 4.7, and with the table of 1.2.
-2. **The clock could go on at 1x after a Run Ahead,** where it now stands, and at a gate that opens while it runs faster than 10x. That is worth 20 s each time. It would change what the GDD says of an Attention Point (Appendix A), PAC 3.6 and 4.7, technical design 05, section 7, and the sentence about Run Ahead in 2.6. Then the row `clock` could go too.
-3. **The row `closer`** can go (2.5).
+1. **The clock could go on at 1x after a Run Ahead,** where it now stands, and at a gate that opens while it runs faster than 10x. That is worth 20 s each time. It would change what the GDD says of an Attention Point (Appendix A), PAC 3.6 and 4.7, technical design 05, section 7, and the sentence about Run Ahead in 2.6. Then the row `clock` could go too.
+2. **The row `closer`** can go (2.5).

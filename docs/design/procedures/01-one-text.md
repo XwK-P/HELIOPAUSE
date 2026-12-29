@@ -100,7 +100,7 @@ Under the plan stand the limits, in groups: each gate by its name, then the rule
 - **It is the text as it is stored,** laid out by the formatter (technical design 05, section 9), with the number of each statement in the margin (1.7).
 - **It is checked while it is typed,** within 100 ms of the last key (first figure), against the assembly on the Bench and the stand that is planned for it. An error stands under its line in one sentence that names what is wrong and what would be right: "The throttle has no unit, and this is a time." "This engine has no reading 'vibration'. Fit the sensor, or take the line out."
 - **While there is an error,** the plan, the limits and the sentences show the last good text in dim ink and can't be changed, and no Commit can be made with it. The panel of the Commit says: "Line 63 of the Procedure has an error."
-- **Two warnings don't hold back a Commit:** a text without `on abort` ("If this test is stopped, every control stays where it is") and a text without a `gate` ("This test starts at once").
+- **Two warnings don't hold back a Commit:** a text without `on abort` ("If this test is stopped, every control stays where it is") and a text without a `gate` ("This test starts at once"). The second kind only waits for the inspection of the last firing, if one is still to come (3.2).
 - **Nothing is lost.** The text as typed is kept with the campaign's drafts, with its errors, after each pause of a second.
 
 ## 1.6 The supplied text, a copy, a draft, a version

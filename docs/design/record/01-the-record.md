@@ -32,9 +32,9 @@ The last four are the second half of this design.
 - Its Procedure has run to its end or been left. After a no-go, the branch that drains the tanks counts.
 - No engine runs.
 - Nothing is *observed* to burn or leak. A leak that nobody saw doesn't delay the end, or the time of the panel would tell of it.
-- 10 s have passed since the last observed event of severity 1 or more, the last stop of an engine or the last step of the Procedure, whichever is latest.
+- 10 s have passed since the last observed event of this test with severity 1 or more, the last stop of an engine or the last step of the Procedure, whichever is latest.
 
-If something won't stop burning, the test has ended 60 s after the last engine stopped. A flight that has fallen silent has ended when its planned end and the time that light needs have passed without a report ([technical design 04, section 5](../../tech/04-saves-and-replay.md)). Its result is "contact lost". That is not an observed loss, so the World keeps it by itself like that of a good flight. The 10 s and the 60 s are first figures. The 10 s are those after which the score may play again (audio direction). The end is an event 35 `test-ended`.
+A test that is stopped before the first statement of its Procedure has ended at once, because nothing was loaded and nothing ran. If something won't stop burning, the test has ended 60 s after the last engine stopped. A flight that has fallen silent has ended when its planned end and the time that light needs have passed without a report ([technical design 04, section 5](../../tech/04-saves-and-replay.md)). Its result is "contact lost". That is not an observed loss, so the World keeps it by itself like that of a good flight. The 10 s and the 60 s are first figures. The 10 s are those after which the score may play again (audio direction). The end is an event 35 `test-ended`.
 
 **Then one panel appears,** on the Console, or as an alert if the player is elsewhere:
 
@@ -59,9 +59,9 @@ If something won't stop burning, the test has ended 60 s after the last engine s
 | Keep it, nothing past a limit | "The Record keeps every reading and your Call. This firing can't be undone afterward." |
 | Keep it, a limit passed and nothing lost | The same, and: "It then shows what led to it." |
 | Keep it, something lost | "The Record keeps every reading, your Call and the loss of engine number 7, and shows what caused it as far as the readings go. An Inquiry opens. This firing can't be undone afterward." |
-| Go back | "The campaign returns to {gate}, {date and time}. The Record loses this firing, its readings and your Call. Engine number 7 is whole again. Nothing about it is drawn anew. Drafts stay." If the clock ran on since that gate, a line follows for each kind of thing that goes: "Also undone: 2 jobs and 3 Commits." |
+| Go back | "The campaign returns to {gate}, {date and time}. The Record loses this firing, its readings and your Call. Engine number 7 is whole again. Nothing about it is drawn anew. Drafts stay." If the clock ran on since that gate, a line follows for each kind of thing that goes: "Also undone: 2 jobs and 3 Commits." If the last firing was inspected since that gate, a line says so: "The crew inspects firing 7 once more, and finds the same." |
 
-- **After a loss** (an outcome of severity 3 or more) the clock holds until the player chooses (technical design 04, section 5). Closing the panel is no choice. The Bench, the Record and the Manifest stay open to look at, and any act that would need the clock asks for the choice first.
+- **After a loss** (an outcome of severity 3 or more) the clock holds until the player chooses (technical design 04, section 5). The panel can't be closed before that ([Procedures, 5.2](../procedures/05-the-console.md#52-the-regions)). The Bench, the Record and the Manifest stay open to look at, and any act that would need the clock asks for the choice first.
 - **Without an observed loss** the clock runs on, and the World keeps the result by itself when a minute of campaign time has passed since the end was seen (first figure). GDD 5.9 calls this letting the clock run on. The time left stands beside "Go back": "Kept by itself in 48 s, or when the clock is set faster."
 - **Asking for a faster clock keeps the result too.** That is an act of the game's driver and not a rule of the World, which doesn't know how fast the clock runs: at the moment the player asks for more than 1x, the driver sends the command `keep` for each open result without a loss, and then runs faster. For a flight that ends while the clock already runs faster, nobody sends anything, and the minute decides ([technical design 04, section 5](../../tech/04-saves-and-replay.md)).
 - **On the Bench,** as long as a result waits, one line says what it holds back: "3 bands will narrow when firing 7 is kept", with the control "Keep it" beside it.
@@ -107,7 +107,7 @@ A line or limit that no reading showed has its extreme empty. It isn't filled fr
 **The next count may start while the crew still works on the last firing** (BEN 5.7), so two tests can overlap in the log. A job belongs to the test that booked it, and so does what it finds: the inspection of firing 7 stands on the page of firing 7, also when firing 8 has begun. Any other event belongs to the test that uses the hardware or runs the Procedure it is about.
 
 - **A loss that only the inspection finds** changes nothing in the row of a kept test. The page says it below its head, with the date: "The inspection found the pumps of engine number 7 broken. Repair of the stand: 320 hours, 2.0 days." So the hours that such a loss adds stand on the page and not in `charged`, and the page also says if a `refit` falls away. In Heritage the unit counts as lost in that firing, and an Inquiry opens (5.1).
-- **A count that such a finding ends** ([Procedures, 4.4](../procedures/04-running-a-test.md#44-stopping-the-test)) has a row like any test: result 4, nothing charged and no start. It has no Call, because that is locked at the go. Only a text without a gate has locked one at its starting Commit, and its outcome is then `not-reached` (2.3).
+- **A count that such a finding ends** ([Procedures, 4.4](../procedures/04-running-a-test.md#44-stopping-the-test)) has a row like any test: result 4, nothing charged and no start. It has no Call, because that is locked at the go, and a text without a gate waits for the inspection before its count can start.
 
 ## 1.4 The page of a test
 
