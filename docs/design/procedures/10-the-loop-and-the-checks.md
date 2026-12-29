@@ -118,13 +118,7 @@ What a machine can't measure is on the feel list: whether the gate of the tower 
 - **The landing bag.** On water a capsule of this size at 8.9 m/s peaks at 24 g without one, and on land at 49 to 65 g (SRF-M9). An abort on the pad may come down on land.
 - **Which engine the booster has.** GDD 12.3 says "the same engine", and the campaign (2.10) says another one. A rough run says that the supplied engine at 1.07 of its thrust lifts a capsule of 1.4 t to between 97 and 157 km, with a booster of 1.1 to 0.7 t without its liquids, and one of 1.8 t to less than 100 km. The texts are right for both, and only their numbers change.
 
-**The technical design** (documents 05 and 06)
-
-- **An abort takes every channel of the vehicle out of the hand** and ends the Copilot (9.7). Section 7 has now only that the ending writes above the hand.
-- **An ending holds back the hand** only while its own block runs, and in flight at most 10 s after it has set a control (9.7). In section 7 it does so until its end, and the runs that it starts do too.
-- **What the running text last wanted** for a control with a state must be readable for the Copilot's texts, such as `guidance.pitch.wanted` (9.6). An abort forgets it. So a control that is given back after an abort stays where it is until the text orders something.
-- **A new kind of control,** `command.stick`: from −1 to 1, and back to 0 when it is let go.
-- **Two more things that the core works out:** the ways out with their times (8.8), and who has each axis.
+**The technical design** has it: what an abort takes out of the hand, how long an ending holds a control, the stick, the Copilot, who has each axis and the ways out are in [05](../../tech/05-procedures-and-mods.md), section 7. `.wanted` is in section 6 there. `command.stick`, `axis`, `position` and the new kinds of reading are in [06](../../tech/06-content-and-assets.md), 7.1.
 
 **The Record**
 

@@ -106,7 +106,7 @@ def status_of(text):
 
 def venue_of(row, status):
     text = plain(pick(row, "venue") or pick(row, "status")).lower()
-    for name in ("design script", "component test", "headless mission", "software graphics", "graphics card"):
+    for name in ("design script", "component test", "headless mission", "software graphics", "graphics card", "several machines"):
         if name in text:
             return name
     return "component test" if status == "target" else "design script"

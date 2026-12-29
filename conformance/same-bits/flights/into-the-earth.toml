@@ -1,0 +1,19 @@
+# The flight "into the earth" of oracles/ground/passes.csv.
+# The craft hits the ground on the way, so at the end there is no distance and the check can't hold.
+start = 9837936000000000
+
+[craft]
+name = "probe"
+mass = 1000.0
+sunlit_area = 0.0
+about = "earth"
+r = [60000000.0, 0.0, 10000000.0]
+v = [2250.0, 700.0, 100.0]
+targets = ["earth", "moon"]
+
+[[check]]
+id = "TST-07"
+quantity = "distance"
+from = "earth"
+below = 1e14
+state = "target"

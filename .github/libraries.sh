@@ -1,11 +1,22 @@
 #!/usr/bin/env bash
-# Tests main from nothing and packs the libraries that Cargo compiled for it, also if a check fails: docs/tech/07, section 8.
+# Tests main from nothing, keeps what was found about each row, and packs the libraries that Cargo compiled for it, also if
+# a check fails: docs/tech/07, section 8.
 set -euo pipefail
+
+passed=true
+# Runs one of our commands and keeps its results under the name that comes first.
+check() {
+  local results="$RUNNER_TEMP/results"
+  cargo xtask "${@:2}" || passed=false
+  mkdir -p "$results"
+  mv out/conformance/results.json "$results/$1.json" || passed=false
+}
 
 source .github/ready.sh
 cargo xtask fetch
-passed=true
-cargo xtask verify && cargo xtask conform --slow || passed=false
+check quick verify
+# The pictures of the slow tests are drawn on Linux only.
+[[ $RUNNER_OS != Linux ]] || check slow conform --slow
 # Our own crates are built again wherever this is unpacked, because their files are newer there.
 cargo clean --workspace --locked
 rm -rf target/*/incremental

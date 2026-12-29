@@ -59,19 +59,17 @@ fn make(commit: &str, message: &str, agreed: &[&str]) -> Result<String, Vec<Stri
     if let Some(what) = guard::rebuilt(&main, candidate).map_err(one)?.first().filter(|_| !agreed.contains(&DIRECTOR)) {
         return Err(one(format!("changes {what}, and the program that judges is built from that. Only the technical director asks for that, with {DIRECTOR}")));
     }
-    // GitHub doesn't let the merge job's own token change these, so a person's has to merge the commit that was tested.
-    // It looks at every commit that it doesn't have yet, also at one that a later one takes back.
-    let steps = files::git(&["log", "--format=", "--name-only", "--full-history", "-c", "-z", &format!("{main}..{head}"), "--", workflows::FOLDER]);
-    let steps = steps.map_err(one)?;
-    let workflow = changed.iter().map(String::as_str).find(|path| path.starts_with(workflows::FOLDER));
-    let workflow = workflow.or_else(|| steps.split('\0').map(str::trim).find(|path| !path.is_empty()));
-    if let Some(path) = workflow.filter(|_| files::git(&["merge-base", "--is-ancestor", &main, &head]).is_err()) {
-        return Err(one(format!("changes {path}, a workflow, and doesn't hold the newest main. Merge main into the branch first")));
+    // GitHub lets the merge job push a workflow file only if a branch has the very same one. That of the change has its own
+    // files, so only one that Git put together from both sides, or put in another place, is on none.
+    let (merged, branch) = (files::tree(candidate).map_err(one)?, files::tree(&head).map_err(one)?);
+    let is_on_none = |path: &&String| path.starts_with(workflows::FOLDER) && merged.get(*path).is_some_and(|file| branch.get(*path) != Some(file));
+    if let Some(path) = changed.iter().find(is_on_none) {
+        return Err(one(format!("{path}: main changed it too. Merge main into the branch and ask again. GitHub takes only a workflow file that a branch has")));
     }
     // The tables of checks can't change here without conformance/register/ids.toml, and the fast checks compare the two.
     let is_reading = |path: &String| path.starts_with(DOCUMENTS) && READING.contains(&files::extension(path));
     let checks = if changed.iter().all(is_reading) && !may_be_opened(&changed, candidate).map_err(one)? { "fast" } else { "full" };
-    Ok(format!("main={main}\ncommit={candidate}\nchecks={checks}\nby-hand={}", workflow.is_some()))
+    Ok(format!("main={main}\ncommit={candidate}\nchecks={checks}"))
 }
 
 /// Whether code of ours could open one of these documents: its name stands at the end of a text in quotes in any file that

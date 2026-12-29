@@ -1,0 +1,144 @@
+# What the hints of 06 do, second for second. Read by check_steps.py, and by the test for TCH-15.
+#
+# Each row of "do" is [second, what begins (+) or ends (-)]. "act" is an order of the player to the control or axis that the hint is about,
+# "accept" their yes to the offer. Beside the facts of 6.4 and 6.6 there are "hints-off", "no-link", "ending-runs", "warning-lit",
+# "gate-waits", "clock-fast" and "loop-speaks". "then" is every level that is reached: [second, hint, level]. The seconds are the player's own.
+# "later = true" marks a case that needs the hints or the facts of 6.6.
+
+[[case]]
+name = "nobody acts, and the offer is taken"
+do = [[0, "+axis-mine +above-air"], [10, "+turning-on"], [40, "accept -turning-on -axis-mine"], [70, "+axis-mine +turning-on"]]
+until = 120
+then = [[13, "turning", "asks"], [23, "turning", "cue"], [33, "turning", "offers"]]
+
+[[case]]
+name = "the player acts after the question, and it helps"
+do = [[0, "+axis-mine +air-near +off-the-mark"], [9, "act"], [14, "-off-the-mark"]]
+until = 60
+then = [[5, "shield", "asks"]]
+
+[[case]]
+name = "the player acts, and it doesn't help"
+do = [[0, "+axis-mine +air-near +off-the-mark"], [9, "act"]]
+until = 60
+then = [[5, "shield", "asks"], [24, "shield", "cue"], [32, "shield", "offers"]]
+
+[[case]]
+name = "twice in a flight and no third time"
+do = [
+  [0, "+axis-mine +climbing +path-off"], [6, "-path-off"], [10, "+path-off"], [30, "-path-off"], [60, "+path-off"], [90, "-path-off"], [120, "+path-off"],
+]
+until = 200
+then = [[5, "path", "asks"], [26, "path", "asks"]]
+
+[[case]]
+name = "the radio goes quiet before the cue"
+do = [[0, "+axis-mine +air-near +off-the-mark"], [8, "+no-link"]]
+until = 60
+then = [[5, "shield", "asks"]]
+
+[[case]]
+name = "a gate waits first, then the voice is busy"
+do = [[0, "+gate-waits +axis-mine +climbing +path-off"], [12, "-gate-waits +loop-speaks"], [15, "-loop-speaks"]]
+until = 20
+then = [[16, "path", "asks"]]
+
+[[case]]
+name = "two at once, and the first in the table goes"
+do = [[0, "+axis-mine +climbing +path-off +across-the-air"], [3, "-across-the-air"]]
+until = 30
+then = [[1, "airflow", "asks"], [23, "path", "asks"]]
+
+[[case]]
+name = "somebody who moves the stick all the time"
+do = [[0, "+axis-mine +air-near +off-the-mark"], [7, "act"], [9, "act"], [12, "act"], [16, "act"], [20, "act"], [25, "act"], [28, "act"]]
+until = 60
+then = [[5, "shield", "asks"], [22, "shield", "cue"], [40, "shield", "offers"]]
+
+[[case]]
+name = "both parachutes in the hand and forgotten"
+do = [[0, "+drogue-late"], [8, "accept -drogue-late"], [40, "+main-late"], [48, "accept -main-late"]]
+until = 60
+then = [[1, "drogue", "asks"], [4, "drogue", "cue"], [7, "drogue", "offers"], [41, "main", "asks"], [44, "main", "cue"], [47, "main", "offers"]]
+
+[[case]]
+name = "half the gas is gone"
+do = [[0, "+axis-mine +above-air +gas-going"], [15, "-axis-mine"]]
+until = 60
+then = [[1, "gas", "asks"], [11, "gas", "cue"]]
+
+[[case]]
+name = "a row that waits on the pad, and has no offer"
+do = [[0, "+row-waits"]]
+until = 100
+then = [[20, "row", "asks"], [40, "row", "cue"]]
+
+[[case]]
+name = "a turn on the way back, after the separation, with the air around it"
+do = [[0, "+axis-mine +across-the-air"]]
+until = 60
+then = []
+
+[[case]]
+name = "to orbit by hand: too steep, then too late with the last stage, then too long"
+later = true
+do = [
+  [0, "+to-orbit +axis-mine +climbing +high-only"], [15, "-high-only"], [60, "+push-due"], [70, "act -push-due"], [100, "+enough"], [103, "accept -enough"],
+]
+until = 140
+then = [
+  [3, "low-point", "asks"], [11, "low-point", "cue"], [61, "push", "asks"], [65, "push", "cue"], [69, "push", "offers"], [100, "enough", "asks"], [101, "enough", "cue"],
+  [102, "enough", "offers"],
+]
+
+[[case]]
+name = "home by hand: the wrong way round, then too short, then into the quiet"
+later = true
+do = [
+  [0, "+axis-mine +burn-off"], [10, "-burn-off"], [60, "+not-home"], [80, "-not-home"], [120, "+quiet-soon +off-the-mark"], [130, "-off-the-mark"],
+]
+until = 160
+then = [[5, "way-home", "asks"], [65, "not-home", "asks"], [75, "not-home", "cue"], [125, "quiet", "asks"]]
+
+[[case]]
+name = "a warning lights after the question, and goes out"
+do = [[0, "+axis-mine +climbing +path-off"], [6, "+warning-lit"], [10, "-warning-lit"]]
+until = 40
+then = [[5, "path", "asks"], [26, "path", "asks"], [36, "path", "cue"]]
+
+[[case]]
+name = "an ending takes over after the question"
+do = [[0, "+axis-mine +climbing +path-off"], [6, "+ending-runs"]]
+until = 60
+then = [[5, "path", "asks"]]
+
+[[case]]
+name = "at a hundred times the rate, and then at once"
+do = [[0, "+clock-fast +axis-mine +air-near +off-the-mark"], [30, "-clock-fast"]]
+until = 40
+then = [[30, "shield", "asks"], [38, "shield", "cue"]]
+
+[[case]]
+name = "No hints, and hints again"
+do = [[0, "+axis-mine +climbing +path-off"], [7, "+hints-off"], [50, "-hints-off"]]
+until = 55
+then = [[5, "path", "asks"], [50, "path", "asks"]]
+
+[[case]]
+name = "a gate in flight opens after the question"
+do = [[0, "+axis-mine +climbing +path-off"], [7, "+gate-waits"], [15, "-gate-waits"]]
+until = 30
+then = [[5, "path", "asks"], [27, "path", "asks"]]
+
+[[case]]
+name = "too steep on a flight that never goes to orbit"
+later = true
+do = [[0, "+axis-mine +climbing +high-only +path-off"]]
+until = 10
+then = [[5, "path", "asks"]]
+
+[[case]]
+name = "nothing in the hand, nothing said"
+do = [[0, "+above-air +turning-on +gas-going +path-off +off-the-mark +air-near"]]
+until = 60
+then = []
