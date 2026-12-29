@@ -41,7 +41,7 @@ Four rules carry the plan.
 
 1. **One milestone at a time.** Nothing of a later milestone is built before the one in front of it has passed. Only documents, figures and the numbered experiments run ahead.
 2. **At most five busy threads.** Our speed is set by the usage limits of Puyang's Claude plan and not by the number of threads. There are two limits: an allowance for five hours, and a week, which holds between 7 and 10 such allowances ([section 9](#9-money)). The first week was used up in two days, and then everything stood still for two more. In our simulation two threads finish as soon as five. More threads only use the week up sooner. A new week begins on Tuesdays at 11:00 UTC. So each week begins with what Puyang has to look at, because Puyang can judge while we wait.
-3. **One thread, one package, its own paths.** The work is cut into 175 packages for threads, 22 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
+3. **One thread, one package, its own paths.** The work is cut into 179 packages for threads, 23 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
 4. **The next judgment comes first.** Of all packages that can start, the one the next judgment needs goes before the rest.
 
 ## 2. What we need from Puyang
@@ -49,9 +49,10 @@ Four rules carry the plan.
 | By when | What | If nothing happens |
 |---|---|---|
 | Now | Only if you want to: name documents you want to approve before they are merged. We suggest art and audio, the campaign, and teaching | We review and merge all of them, and tell you |
-| Now, until the first scene is measured | Keep the Mac mini awake with its screen unlocked, as you did on 26 December. A locked Mac draws no window | The night engine can't be recorded, measured or judged |
+| Now, until you have judged the first scene | Keep the Mac mini awake with its screen unlocked, as you did on 26 December. A locked Mac draws no window | The night engine can't be recorded or measured again if something has to change |
+| Now | Add a rule on GitHub that lets only tested changes into the main branch, first for a practice branch. The [thread that built the merge job](https://claude.ai/code/project/chan_01Dg85v9vPQLfCeLmHwCtCN3?thread=cmsg_01Dg85v9vPQLfCeLmHwCtCN387hsAaE9xkpJzE6eVJvMV3) has the file and the four steps. It takes about a minute, and only you can do it | We keep merging by hand, and the interfaces of the Stand wait |
 | Now | Start looking for players: 12 for the Stand (8 and 4 in reserve) and 5 who have never coded ([section 8](#8-players)) | The Stand is ready and nobody is booked. We guess that finding people takes two weeks, and the Stand could be ready for them in four |
-| Soon after you have judged the night engine | One day on a rented Windows PC with a graphics card like an RTX 4060 or better. On 27 December you told us that you have none and that we can consider renting one online. Shortly before we need it, we bring you the exact steps and the price, which we expect to be under $20. Nothing is rented before you say yes | The interfaces of the Stand wait for that measurement, so nothing of the Stand can be built |
+| Soon, once fire and steam are drawn faster | Say yes or no to one day on a rented Windows PC with a graphics card like an RTX 4060 or better. On 27 December you told us that you have none and that we can consider renting one online. A try with the same settings on your Mac mini showed that such a PC would reach the 40 frames a second and still miss our second mark, because fire and steam take too large a share of each picture. So we mend that first and rent once. Then we bring you the exact steps and the price, which we expect to be under $20. Nothing is rented before you say yes | The interfaces of the Stand wait for that measurement, so nothing of the Stand can be built |
 | Before the Stand is judged | Join Apple's developer program, $99 a year | Players with a Mac can't open the game, so the Stand can't be judged |
 | After the Stand is judged, when our costs rest on a milestone that people have played | Set a limit for release 1: a date, or an amount of work | Orbit and return can't be judged |
 | While the Stand is built | Approve the next budget | The Seat can't start |
@@ -67,7 +68,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 **Two threads run it.** The coordinator talks with Puyang, starts threads, and passes on answers and judgments. The production thread, which wrote this plan, follows the merges, keeps [status.toml](status.toml), and tells the coordinator what can start next.
 
-**Who merges.** On 26 December Puyang gave us the repository and said to merge any pull request that looks good to us. Until the merge job of the [test design](../tech/07-testing-and-build.md#7-build-servers-and-cost) runs, a thread may merge its own pull request on two conditions. A fresh agent has reviewed it and, if it changes code, has seen `cargo xtask verify` pass on a clean copy that includes the current `main`. And the coordinator has agreed. A small change that the coordinator asked for and that touches only `docs/production/` needs no reviewer, because the script checks it. Changes to protected paths go through the technical director. Judging a milestone stays with Puyang.
+**Who merges.** On 26 December Puyang gave us the repository and said to merge any pull request that looks good to us. The merge job of the [test design](../tech/07-testing-and-build.md#7-build-servers-and-cost) is built, and its thread tells everybody when it takes over. Until then a thread may merge its own pull request on two conditions. A fresh agent has reviewed it and, if it changes code, has seen `cargo xtask verify` pass on a clean copy that includes the current `main`. And the coordinator has agreed. A small change that the coordinator asked for and that touches only `docs/production/` needs no reviewer, because the script checks it. Changes to protected paths go through the technical director. Judging a milestone stays with Puyang.
 
 **Strangers can now read and write here.** The repository is public, so anyone can copy it, open an issue or comment. These rules hold for every thread:
 
@@ -86,15 +87,15 @@ Two things we take as settled by your approval of the design on 25 December: the
 4. The coordinator passes on every ask in the list at once. People take longer than threads.
 5. After each judgment, the coordinator brings Puyang one short report: what passed, what it cost, what comes next, and which commits touched protected paths.
 
-**What to start next, as things stand on 29 December:**
+**What to start next, as things stand on 29 December:** the last of the four design documents that the Stand needs, the one on teaching, is merged. Three threads are at work and wait for nobody. One compares results on Mac, Windows and ARM. One reviews the night engine's code, while Puyang can already judge the scene.
 
 | When this happens | Start |
 |---|---|
-| Puyang has the night engine to look at | The teaching document, the last of the four that the Stand waits for |
-| The merge job is finished | The comparison of results on Mac, Windows and ARM |
-| Another place is free | What the script lists first. The rest of the Bench, Record and Procedures documents and the numbers for the Seat only when nothing for the Stand can start, because nobody needs them before the Stand is judged |
-| The night engine's tests pass, and its clip is recorded on the Mac mini | Ask Puyang to judge it |
-| The merge job is finished, and the night engine is judged | The Stand's interfaces, which wait for a few more packages of the groundwork |
+| The night engine's thread has the program and the steps for the test on a Windows PC ready (`ground/windows-kit`, begun as well) | In the same thread, `ground/plume-cost`: drawing fire and steam in less than half the time, before a PC is rented |
+| Fire and steam are fast enough | The question to Puyang about the PC, with the steps and that day's price. Also the review of the code that draws (`ground/drawing-review`), which would be out of date before |
+| The night engine is judged, and Puyang has said yes to the PC | The test on it |
+| The merge job's rule is on the main branch, and the test on the PC is passed | The Stand's interfaces, which also wait for the comparison and the review |
+| Another place is free | What the script lists first. The rest of the Bench, Record, Procedures and teaching documents and the numbers for the Seat only when nothing for the Stand can start, because nobody needs them before the Stand is judged |
 
 **When things go wrong:**
 
@@ -137,17 +138,17 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 [work-packages.md](work-packages.md) holds the full list: what each package needs, owns, builds and must pass. This section explains the shape.
 
-### Groundwork: 32 packages, about 10 allowances
+### Groundwork: 36 packages, about 12 allowances
 
-The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, the check of pictures, the first halves of the Bench, the Record and the Procedures documents, the escape probe and the console panel with their tests, and the night engine, whose thread stays open for repairs. The ten planted errors are counted and our way of working has passed its trial. Two packages are being worked on: the night engine's tests and the merge job. The second halves of the three documents wait. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
+The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, the check of pictures, the first halves of the Bench, the Record and the Procedures documents, the escape probe and the console panel with their tests, and the night engine, whose thread stays open for repairs. The ten planted errors are counted and our way of working has passed its trial. The night engine's tests are merged too, and it passes all of them. The merge job is merged as well and waits for its rule on GitHub, which only Puyang can add. On 29 December the night engine got its last repair and new reference pictures, and it passed the speed test on the Mac mini. Next Puyang looks at it. The second halves of the three documents wait. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
 
 Then, in this order:
 
-1. **Test rules** (`ground/test-rules`): the register of checks, the guard and the verify command. They need no GitHub machines. **The merge job** (`ground/merge-job`) follows. GitHub's free machines work for us: on 26 December the verify command passed on Linux, Windows and Mac in 16 to 34 seconds. Since then the workspace contains Bevy. In the merge job's first trial, the whole check took about 10 minutes from nothing on free Linux and ARM machines, and about one minute with the libraries already built.
-2. **The 120 AU probe** with its tests, and **one console panel**. Together they are experiment X-05, a trial of how we work. Then `ground/planted-errors` planted ten errors in copies of them, each written from the documents alone. Our checks and an ordinary review had to catch nine. On 29 December the checks alone [caught all ten](x05/README.md). An eleventh error, outside the count, got past every check and a reviewer, so a green result is strong evidence and not proof.
-3. **The night engine is tested, then judged**, then measured on the Mac mini and on a rented Windows PC. Someone who didn't build it writes its tests (`ground/night-engine-tests`), and its numbers are met before Puyang looks. Its code was started before the test rules existed, so `ground/engine-review` checks it under them before the Stand builds on it.
+1. **Test rules** (`ground/test-rules`): the register of checks, the guard and the verify command. They need no GitHub machines. **The merge job** (`ground/merge-job`) follows. GitHub's free machines work for us: on 26 December the verify command passed on Linux, Windows and Mac in 16 to 34 seconds. Since then the workspace contains Bevy. In the merge job's first trial, the whole check took about 10 minutes from nothing on free Linux and ARM machines, and about one minute with the libraries already built. On 29 December the job merged practice changes by itself. A whole run took 19 minutes, 17 of them for the slow checks of how the night engine looks. It needs one rule on GitHub before it may guard the main branch (`ask/main-rule`), so until then the technical director merges protected paths by hand. `ground/same-bits` doesn't wait for the rule.
+2. **The 120 AU probe** with its tests, and **one console panel**. Together they are experiment X-05, a trial of how we work. Then `ground/planted-errors` planted ten errors in copies of them, each written from the documents alone. Our checks and an ordinary review had to catch nine. On 29 December the checks alone [caught all ten](x05/README.md). An eleventh error, outside the count, got past every check and a reviewer. The tests have learned to see it since, but a green result stays strong evidence and not proof.
+3. **The night engine is tested and measured on the Mac mini, then judged**, then measured on a rented Windows PC. Someone who didn't build it writes its tests (`ground/night-engine-tests`), and its numbers are met before Puyang looks. Its code was started before the test rules existed, so `ground/engine-review` checks it under them before the Stand builds on it, and `ground/drawing-review` does the same for the part that draws. Fire and steam are too slow for the test on the PC, as a try on the Mac mini showed on 29 December. `ground/plume-cost` halves their time first.
 4. **Our way of working is judged** (`ground/way-of-working`). It passed on 29 December. [Section 9](#9-money) has what finished work cost. The sizes and dates in this plan follow from that, and the number of threads stays at five.
-5. **Four design documents** for the Stand: Bench, Record, teaching, Procedures. Each starts with the part the Stand needs. For the Bench, the Record and Procedures that part is merged. What later milestones need are packages of their own: `ground/doc-families` for the Bench, `ground/doc-envelopes` for the Record, and `ground/doc-cockpit` and `ground/doc-certification` for Procedures.
+5. **Four design documents** for the Stand: Bench, Record, teaching, Procedures. Each starts with the part the Stand needs. That part is merged for all four. What later milestones need are packages of their own: `ground/doc-families` for the Bench, `ground/doc-envelopes` for the Record, `ground/doc-walls` for teaching, and `ground/doc-cockpit` and `ground/doc-certification` for Procedures.
 
 All seven experiments that [the technical plan](../tech/09-risks-and-first-experiments.md#3-the-first-experiments) puts before feature work end here. The probe's tests were written beside X-01. The probe and the panel don't wait for the night engine's judgment, which changes the order given there.
 
@@ -221,7 +222,7 @@ The [game design](../design/game-design-document.md#12-the-first-playable-slice)
 | Tests | Passes if |
 |---|---|
 | Can we make one beautiful thing? (X-01) | Puyang says "I would put this in the trailer", beside three photographs of real tests that someone else chose first |
-| Is it fast enough? (X-03, X-14) | At least 20 frames a second on the Mac mini, and 40 on a current Windows gaming PC. The goal on the Mac mini is 30, and orbit and return must reach it. An early version of the scene ran there at about 30 to 100 on 26 December, at 1080p on the lowest quality |
+| Is it fast enough? (X-03, X-14) | At least 20 frames a second on the Mac mini, and 40 on a current Windows gaming PC. The goal on the Mac mini is 30, and orbit and return must reach it. On 29 December the finished scene [ran there at 115 on average](../tech/x01-night-engine.md#what-it-costs), at 1080p on the lowest quality, so the first half is passed. Both tests also ask that no drawing step takes more than twice its share. Fire and steam just met that on the Mac mini and would miss it on the PC, so they are made faster before we rent one |
 
 **Stop.** One more round. After a second failure drawing stops, and Puyang chooses between the options in [the technical plan](../tech/09-risks-and-first-experiments.md#3-the-first-experiments). The Stand can't start until then. The test rules and the documents go on. So does the probe, as long as the production thread lists in `status.toml` the paths the repair really needs and leaves the probe's crates out. If only the speed fails, we cut or replace the slowest drawing step first.
 
@@ -307,7 +308,7 @@ About **24 hours** of play and judging up to release 1, plus short decisions. It
 
 | When | You do | Hours |
 |---|---|---|
-| Night engine | Watch, then run the benchmark | 1 |
+| Night engine | Watch, then start the test on the rented Windows PC, if you say yes to it | 1 |
 | The Stand | Fire, break and change an engine. Judge plume, sound and light | 2 |
 | Earth from space | Watch the descent beside three photographs. Look for the seam in the clouds | 1 |
 | The Seat | Ten launches in three sittings, and one full flight | 4 |
@@ -353,7 +354,7 @@ A milestone that fails needs up to 12 new people, and repeats your hours for it.
 
 At least two of each eight should play on a Mac, and at least two on Windows. For the whole-era test we look for people who have finished a management or simulation game but no spaceflight game.
 
-**How we watch without staff.** The game already records every command, so an agent can replay exactly what a player saw and did. `stand/session-kit` adds a script, a consent text, six open questions at the end, and screen and voice recording if the player agrees. Recordings stay outside the repository. There, a player is only a number. A player may stop and have their data deleted at any time.
+**How we watch without staff.** The game already records every command, so an agent can replay the test exactly. In a session it also writes down what the player did on the screen, such as opening a page or lifting a guard, each act with its time, in a file on that computer only. `stand/session-kit` adds a script, a consent text, six open questions at the end, and screen and voice recording if the player agrees. Recordings stay outside the repository. There, a player is only a number. A player may stop and have their data deleted at any time.
 
 **Written targets.** Section 6 is the list. The teaching document may add targets, and may not lower one after its sessions have started.
 
@@ -387,7 +388,7 @@ While the repository was private, we expected test machines to cost about $10,00
 | Picture: the night engine, in four changes | L | 29,000 of code | 1.12 |
 | The tests of the probe and the panel | S | 10,700, most of them data | 0.23 |
 | The ten planted errors | S | None | 0.05 |
-| X-04 and the check of pictures | S | 3,300 | 0.30 |
+| X-04, the check of pictures and the night engine's tests | S and M | 6,900 | 0.37 |
 | The test rules | M | 3,200 | 0.63 |
 | First half of the Record document | M | 1,600 of text | 0.13 |
 | First half of the Procedures document | M | 1,400 of text | 0.20 |
@@ -395,7 +396,7 @@ While the repository was private, we expected test machines to cost about $10,00
 
 - **Line for line, core and picture code cost nearly the same:** about 0.03 allowances for a thousand lines of the probe, and 0.04 for the panel and for the night engine. The night engine was dear because it was large, and because it went through round after round of looking at it and mending it. Each of its four changes took more than a quarter of an allowance. Each of the probe's three took a twentieth.
 - **We had guessed the sizes about three times too large.** S, M and L were 0.5, 1 and 2 allowances. Now they are 0.15, 0.4 and 0.7. Two packages of the same size can still differ by five times or more.
-- **Drawing and interface took about a third** of the use in this table, and four tenths together with the check of pictures. Over half would reopen the choice of the engine ([technical plan](../tech/09-risks-and-first-experiments.md)).
+- **Drawing and interface took about a third** of the use in this table, and more than four tenths together with the tests of pictures and sound. Over half would reopen the choice of the engine ([technical plan](../tech/09-risks-and-first-experiments.md)).
 - **The dates add half to every size.** The table leaves out planning, directing, and most of the answers that one thread gives another. The night engine took 1.6 times an L, and about four tenths of the work left is of its kind: something that a person must look at, or that joins many parts. Later code is also written into a larger program.
 
 If every milestone fails once, this is what more or less AI use would change:
@@ -452,7 +453,7 @@ The game design lists [fifteen risks](../design/game-design-document.md#131-the-
 
 | Guess | Based on | Replaced by |
 |---|---|---|
-| Package sizes, 82 allowances in all, of which 74 are left | What ten finished packages took. Which package is S, M or L is still our judgment | The cost that each thread reports when it ends |
+| Package sizes, 83 allowances in all, of which about 75 are left | What eleven finished packages took. Which package is S, M or L is still our judgment | The cost that each thread reports when it ends |
 | Every size times 1 to 3, and 1.5 in the middle | 1 is what the groundwork took, and 3 is about our old guess. Most of what we measured was small, early and new, and no milestone that people play was among it | The Stand's packages |
 | 7.4 allowances a week | The two meters on 29 December. They show whole percents, so it is between 7.0 and 7.8. The first week gave about 9.9 | The meters, read again at the end of each week |
 | What a failure costs: 15% of the stage's work, 7 days for new players, and the judging again | Nothing | The first failure |

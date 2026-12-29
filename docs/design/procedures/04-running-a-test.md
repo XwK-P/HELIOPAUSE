@@ -10,7 +10,7 @@ From the starting Commit to the panel that shows the result. Everything here is 
 | **Getting ready** | With the starting Commit | The booked jobs (BEN 5.7) | The job that runs and when the count ends |
 | **Running** | When the last job is done, with the run's first statement | The run gives its orders | The steps of the text, the one that runs in a bracket |
 | **Run over** | With the run's last statement | Nothing by itself. The core waits until the test has ended (REC 1.2) | "The Procedure has ended." |
-| **Ended** | With the event `test-ended` | The panel of the result appears (REC 1.2) | The same |
+| **Ended** | With the event `test-ended` | The panel of the result appears (REC 1.2) | It gives its place to that panel (5.2) |
 
 **The steps panel** shows the names of all steps in the order of the text, each done, running or to come. Under the running one stands what it waits for, made from the wait itself:
 
@@ -75,7 +75,7 @@ Leaving the Console for another place gives nothing back and changes nothing. Ax
 
 | When | What it does | What it costs |
 |---|---|---|
-| Getting ready | No statement of the run is ever carried out | The jobs that are done or have begun. `make_safe` isn't needed, because nothing was loaded |
+| Getting ready | No statement of the run is ever carried out | The jobs of this test that are done or have begun. While the crew still works on the last firing that is nothing. `make_safe` isn't needed, because nothing was loaded |
 | Running, before the start of the engine | The ending. Liquid stays in the tanks | The three jobs before the fire, then `make_safe`. There is nothing to read, inspect or refit |
 | After the start | The ending: the engine stops first | What was planned |
 | The ending runs already | Nothing | |
@@ -83,7 +83,8 @@ Leaving the Console for another place gives nothing back and changes nothing. Ax
 - **It isn't the engine's own Stop.** That one shuts the engine down and leaves the rest to the text, which goes on to its end. Both are always there. They have different places, shapes and words: "Stop the engine" in the bank of the engine, "Stop the test" with the steps.
 - **A text without `on abort`** has a control with other words: "Stop the run. Controls stay as they are."
 - **A no go costs the same** as a stop before the start.
-- **On record** it is an event 34 `by-hand`, and the orders of the ending are events 32 `by-procedure` with that event as their parent (REC 3.5).
+- **One thing stops a test that is being got ready without the player:** the inspection of the last firing finds that a unit of the new test is lost, though no instrument had shown it (REC 4.2). The test ends at that moment, with the result 4 (3.8) and at no cost. Nothing of it has begun, and the loss belongs to the last firing, so there is nothing to wait for (REC 1.2). The panel of the result names it, and elsewhere an alert says it (4.7): "Engine 7 can't be fired. The inspection found its pumps broken." Any other finding stops nothing. It stands before the player until the go (3.4).
+- **On record** it is an event 34 `by-hand`, and the orders of the ending are events 32 `by-procedure` with that event as their parent (REC 3.5). An end by the inspection is an event 34 `by-rule`, with `inspect` as its `detail` and what the inspection reported as its parent (REC 3.5).
 
 ## 4.5 Caution and warning
 
@@ -114,7 +115,7 @@ Rules for both, now and later:
 | **Asked for** | The throttle as it stands now, times the rated chamber pressure |
 | **The order to stop** | It counts from the moment it is given, by the text, a rule or the hand, also if the engine is off by then or the power is gone |
 | **Ordered,** for a valve | The last order for it that acted, by the run or the hand. One that was dropped or found no power doesn't count |
-| **Planned,** for the gas in a tank | While the run wants the vent open: the outside air's pressure, from that order on. The last order counts, also one of the ending, of a no go, or one that the hand made the run drop. While the run wants the vent shut: the predicted trace. Before the go there is no trace, and with the vent wanted shut no planned pressure and no caution |
+| **Planned,** for the gas in a tank | While the run wants the vent open: the outside air's pressure, from that order on. The last order counts, also one of the ending, of a no go, or one that the hand made the run drop. While the run wants the vent shut: the predicted trace. Before the go no trace runs, so with the vent wanted shut there is no planned pressure and no caution |
 
 **The predicted trace** is the run at the mean, in which nothing breaks (PRE-M4). It runs from the go to ten seconds after the last order of the text, and after that its last value holds. Its time counts from the last thing the run waited for, the go included, as in PRE-M8. The caution takes it as it was drawn at the go. What is learned in flight narrows the band that is drawn and moves no caution.
 
@@ -167,7 +168,8 @@ An alert says that something needs the player (GDD 5.14). Until the Watch Bill c
 | A caution | It lights | At most 100x until it is acknowledged |
 | A test has ended | `test-ended`, or the loss, if there was one | After a loss it holds (REC 1.2) |
 | The run gave up and the text has no ending (technical design 05, section 7) | It ends. Every control stays where it is | Back to 1x |
-| The stand is free again, a unit is finished, an inspection found something | The job is done | Stopped, if Run Ahead was on. Otherwise none |
+| The inspection found something that concerns a test that is being got ready (3.4), or ended that test (4.4) | The job is done | Back to 1x, and stopped if it ran at more than 10x |
+| The stand is free again and no test waits for it, a unit is finished, the inspection found something else | The job is done | Stopped, if Run Ahead was on. Otherwise none |
 
 - **At the place where it happens** the instruments speak, and the frame shows no line for it. Elsewhere it is a line with "Go there" (interface direction, 6.1).
 - **The clock never goes up by itself.** What lowered it is named beside it.

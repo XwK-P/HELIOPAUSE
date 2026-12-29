@@ -129,12 +129,13 @@ fn limit(row: &mut Row, expected: &str, tolerance: &str) -> Result<(), String> {
     Ok(())
 }
 
-const VENUES: [(Venue, &str); 5] = [
+const VENUES: [(Venue, &str); 6] = [
     (Venue::DesignScript, "design script"),
     (Venue::ComponentTest, "component test"),
     (Venue::HeadlessMission, "headless mission"),
     (Venue::SoftwareGraphics, "software graphics"),
     (Venue::GraphicsCard, "graphics card"),
+    (Venue::SeveralMachines, "several machines"),
 ];
 
 fn venue(cell: &str) -> Result<Venue, String> {

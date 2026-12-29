@@ -694,9 +694,9 @@ def gate_rows(limits, room):
     return shrink(parts, room, ["What it spends", "The Call", "The answer", "The rows (3.3)"])
 
 
-def commit_rows(changed, past, room):
+def commit_rows(changed, past, room, busy=False):
     each = {"The plan": changed, "Lines past their limit": past}
-    parts = {r[0]: (max(1, each[r[0]]) if r[0] in each else int(numbers(r[2])[0]), 1 if r[0] == "An open Inquiry that this answers" else int(r[3])) for r in rows(section(D3, "3.2"))[1:] if len(r) == 4}
+    parts = {r[0]: (max(1, each[r[0]]) if r[0] in each else int(numbers(r[2])[-1 if busy else 0]), 1 if r[0] == "An open Inquiry that this answers" else int(r[3])) for r in rows(section(D3, "3.2"))[1:] if len(r) == 4}
     return shrink(parts, room, ["What it costs", "The plan", "Lines past their limit", "Article and units", "The Call", "The answer"])
 
 
@@ -830,7 +830,7 @@ FITTED = SUPPLIED
 check(not wrong, f"with the supplied, the fewest and the most sensors, with gates of 1, 3 and 12 limits, in {len(windows)} windows: the {len((ALWAYS | GUARDED) & set(placed))} controls and readings that must always be there are in view without scrolling, nothing overlaps, and the steps panel has its {STEPS_LEAST} rows" + (f": {wrong[:4]}" if wrong else ""))
 check(not crowded, "in all of them the gate panel shows at least three limits" + (f": {crowded[:4]}" if crowded else ""))
 room = min(layout(*size)["room"] for size in windows) - STEPS_LEAST
-check(all(sum(commit_rows(c, p, room).values()) <= room for c in (0, 1, 8) for p in (0, 1, 14)), f"the panel of the starting Commit fits into the {room} rows that the lowest window leaves it")
+check(all(sum(commit_rows(c, p, room, busy).values()) <= room for c in (0, 1, 8) for p in (0, 1, 14) for busy in (False, True)), f"the panel of the starting Commit fits into the {room} rows that the lowest window leaves it")
 written_down = {(r[0], r[1]): r for r in ([c.strip() for c in x] for x in ([r[0].split(",")[0], r[0].split(",")[1], *r[1:]] for r in rows(section(D5, "5.6"))[1:]))}
 for size in SIZES:
     r = layout(*size)
