@@ -7,9 +7,9 @@ set -euo pipefail
 all() {
   local results="$RUNNER_TEMP/results" from="https://github.com/$GITHUB_REPOSITORY/releases/download/libraries" checks=(verify)
   mkdir -p "$results"
-  echo "Commit $COMMIT, the $CHECKS checks${PART:+, $PART}" | tee "$results/verify.txt"
-  if [[ ${PART:-} == slow ]]; then
-    checks=(conform --slow)
+  echo "Commit $COMMIT, the $CHECKS checks${PART:+, part $PART of the slow ones}" | tee "$results/verify.txt"
+  if [[ -n ${PART:-} ]]; then
+    checks=(conform "--slow=$PART")
     [[ $CHECKS == full ]] || return 0
   elif [[ $CHECKS == fast ]]; then
     checks+=(--fast)
