@@ -3,10 +3,11 @@ use alloc::vec::Vec;
 use helio_ephemeris::{Body, Ephemeris, FIRST, LAST};
 use helio_frames::{BodyId, FrameId, State};
 use helio_math::{DVec3, sqrt};
-use helio_time::{GRID_TICKS, SimDuration, SimTime, TICKS_PER_DAY};
+use helio_time::{GRID_TICKS, SimDuration, SimTime, TICKS_PER_DAY, TICKS_PER_SECOND};
 
+use crate::coast::growth;
 use crate::field::Field;
-use crate::{Bulk, Coast, Event, EventKind, Flight, Leg};
+use crate::{Bulk, Coast, Event, EventKind, Flight, Leg, NoLeg};
 
 const PLANETS: &[u8] = include_bytes!("../../helio-ephemeris/tables/planets.bin");
 /// 26 November 2022.
@@ -34,7 +35,7 @@ fn state(r: [f64; 3], v: [f64; 3]) -> State {
 fn legs(flight: &Flight, first: Coast, until: SimTime) -> Vec<(Coast, Leg)> {
     let (mut craft, mut all) = (first, Vec::new());
     while craft.at < until
-        && let Some(leg) = flight.leg(&craft, &mut 0)
+        && let Ok(leg) = flight.leg(&craft, &mut 0)
     {
         let after = leg.after.clone();
         all.push((craft.clone(), leg));
@@ -211,9 +212,49 @@ fn the_flight_ends_where_the_sky_does() {
     let all = legs(&flight, flight.begin(LAST.plus_ticks(-DAY), from, first), SimTime(i64::MAX));
     let (_, end) = all.last().expect("there are steps");
     assert_eq!(end.until, LAST);
-    assert!(flight.leg(end.after.as_ref().expect("nothing is hit"), &mut 0).is_none());
+    assert_eq!(flight.leg(end.after.as_ref().expect("nothing is hit"), &mut 0).err(), Some(NoLeg::EndOfSky));
     // And it starts where the sky begins.
-    assert!(flight.leg(&flight.begin(FIRST, from, first), &mut 0).is_some());
+    assert!(flight.leg(&flight.begin(FIRST, from, first), &mut 0).is_ok());
+}
+
+#[test]
+fn a_craft_at_the_center_of_a_body_is_a_fault() {
+    let sky = real_sky();
+    let flight = flight(&sky);
+    let craft = flight.begin(START, FrameId::Body(BodyId(0)), State::default());
+    assert_eq!(flight.leg(&craft, &mut 0).err(), Some(NoLeg::Fault));
+}
+
+#[test]
+fn flies_straight_where_nothing_pulls() {
+    let sky = Ephemeris::at_rest([(Body::still("rock", 0.0, 1.0, None), DVec3::ZERO)].into());
+    let flight = flight(&sky);
+    let first = flight.begin(START, FrameId::Barycentric, state([1.0e6, 0.0, 0.0], [0.0, 10.0, 0.0]));
+    let until = START.plus_ticks(100 * DAY);
+    let all = legs(&flight, first, until);
+    assert!(all.len() < 100, "{} steps", all.len());
+    let place = all.last().expect("there are steps").1.path.at(until).r;
+    assert!((place - DVec3::new(1.0e6, 8.64e7, 0.0)).length() < 1e-3, "{place:?}");
+}
+
+#[test]
+fn a_sphere_entered_in_the_last_moment_of_a_step() {
+    let (sun, world) = (Body::still("sun", 1.3e20, 7.0e8, None), Body::still("world", 4.0e14, 6.0e6, Some(1.0e9)));
+    let sky = Ephemeris::at_rest([(sun, DVec3::ZERO), (world, DVec3::new(1.5e11, 0.0, 0.0))].into());
+    let flight = flight(&sky);
+    let first = flight.begin(START, FrameId::Body(BodyId(1)), state([-1.2e9, 1.0e8, 0.0], [5.0e3, 0.0, 0.0]));
+    let enters = |legs: &[(Coast, Leg)]| -> Vec<SimTime> { events(legs).iter().filter(|e| e.kind == EventKind::Enter).map(|e| e.at).collect() };
+    let mut all = legs(&flight, first, START.plus_ticks(DAY));
+    let known = enters(&all)[0];
+    let (craft, _) = all.swap_remove(all.iter().position(|(_, leg)| !leg.events.is_empty()).expect("it enters"));
+    // The same step again, but now it ends a microsecond after the edge and long before the next grid time.
+    let craft = Coast { step: known.plus_ticks(10).since(craft.at), ..craft };
+    let all = legs(&flight, craft, START.plus_ticks(DAY));
+    let after = |n: usize| all[n].1.after.as_ref().map(|after| (after.at, after.origin));
+    assert_eq!(after(0), Some((known.plus_ticks(10), BodyId(0))));
+    assert_eq!(after(1), Some((known.ceil_to_grid(), BodyId(1))));
+    let again = enters(&all);
+    assert!(again.len() == 1 && again[0].since(known).0.abs() <= 5, "{again:?} for {known:?}");
 }
 
 #[test]
@@ -231,6 +272,68 @@ fn a_cut_leaves_the_path_as_it_was() {
     assert_eq!(flight.cut(craft, leg, craft.at, &mut 0), *craft);
 }
 
+/// Only step control gets a craft around the near end of a long orbit.
+#[test]
+fn closes_a_long_orbit_and_tells_its_turns_in_order() {
+    let (gm, near, e) = (4.0e14, 7.0e6, 0.8);
+    let sky = Ephemeris::at_rest([(Body::still("world", gm, 6.0e6, None), DVec3::ZERO)].into());
+    let flight = flight(&sky);
+    // Tilted, with a node just before either end, so that one step holds both.
+    let (sin, cos) = (0.002, sqrt(1.0 - 0.002 * 0.002));
+    let along = DVec3::new(cos, 0.8 * sin, 0.6 * sin);
+    let across = DVec3::new(-sin, 0.8 * cos, 0.6 * cos);
+    let first = State { r: along * near, v: across * sqrt(gm * (1.0 + e) / near) };
+    let a = near / (1.0 - e);
+    let turn = 2.0 * helio_math::PI * a * sqrt(a / gm);
+    let until = SimTime((turn * 1e7) as i64);
+    let all = legs(&flight, flight.begin(SimTime(0), FrameId::Barycentric, first), until.plus_ticks(TICKS_PER_SECOND));
+    let (_, last) = all.iter().find(|(_, leg)| leg.until >= until).expect("it gets there");
+    let off = (last.path.at(until).r - first.r).length();
+    assert!(off < 0.5, "{off} m");
+    // It starts at the near end, give or take a rounding, so that one may be told or not.
+    let told: Vec<Event> = events(&all).into_iter().filter(|event| event.at.0 > TICKS_PER_SECOND).collect();
+    let kinds: Vec<EventKind> = told.iter().map(|event| event.kind).collect();
+    assert_eq!(kinds, [EventKind::DescendingNode, EventKind::Apoapsis, EventKind::AscendingNode, EventKind::Periapsis]);
+    assert!((told[1].at.seconds() - turn / 2.0).abs() < 1e-3 && (told[3].at.seconds() - turn).abs() < 1e-3, "{told:?} in {turn} s");
+    // One step holds a node and an end, and a cut after both knows of both.
+    let (craft, leg) = all.iter().find(|(_, leg)| leg.events.len() == 2).expect("a step with two events");
+    let after = leg.after.as_ref().expect("nothing is hit");
+    assert_eq!(flight.cut(craft, leg, leg.events[1].at.ceil_to_grid(), &mut 0).sides, after.sides);
+    assert_ne!(craft.sides, after.sides);
+}
+
+#[test]
+fn step_control_goes_by_the_rules() {
+    assert_eq!([growth(0.0), growth(1.0 / 256.0), growth(1.0), growth(1e9), growth(f64::NAN)], [4.0, 1.8, 0.9, 0.25, 0.25]);
+    // Γ sums over the Sun, the nearest planet and its moon.
+    let sky = real_sky();
+    let earth = body(&sky, "earth");
+    let craft = state([2.0e8, 1.0e8, 0.0], [0.0; 3]);
+    let pull = |name: &str| {
+        let d = (sky.state(body(&sky, name), FrameId::Body(earth), START.into()).r - craft.r).length();
+        sky.body(body(&sky, name)).gm / (d * d * d)
+    };
+    let known = sqrt(pull("sun") + pull("earth") + pull("moon"));
+    let pace = Field::new(&sky, earth, START, CRAFT).pace(START, craft);
+    assert!((pace / known - 1.0).abs() < 1e-14, "{pace} for {known}");
+}
+
+#[test]
+fn a_step_that_is_too_long_is_cut() {
+    // This sun is too small to be hit by a path that is far off.
+    let (sun, rock) = (Body::still("sun", 1.3e20, 1.0, None), Body::still("rock", 1.0, 1.0, None));
+    let sky = Ephemeris::at_rest([(sun, DVec3::ZERO), (rock, DVec3::new(1.5e11, 1.0e8, 0.0))].into());
+    let flight = Flight { held: Some(BodyId(0)), ..flight(&sky) };
+    let first_step = |r: f64, v: f64| {
+        let craft = flight.begin(SimTime(0), FrameId::Barycentric, state([r, 0.0, 0.0], [0.0, v, 0.0]));
+        flight.leg(&Coast { step: SimDuration(1000 * DAY), ..craft }, &mut 0).expect("it flies").until.seconds()
+    };
+    // Close to the Sun by its error. A turn takes 9.7 hours here.
+    assert!((100.0..2000.0).contains(&first_step(1.0e9, 3.6e5)), "{} s", first_step(1.0e9, 3.6e5));
+    // By a quarter of the 10,000 s to a rock ahead, which the error doesn't know of.
+    assert!((first_step(1.5e11, 1.0e4) - 2500.0).abs() < 1.0, "{} s", first_step(1.5e11, 1.0e4));
+}
+
 /// In a round orbit the step settles, so its error doesn't pile up.
 #[test]
 fn closes_a_round_orbit() {
@@ -245,5 +348,5 @@ fn closes_a_round_orbit() {
     let (_, last) = all.last().expect("there are steps");
     let place = last.path.at(until).r;
     assert!((place - DVec3::new(r, 0.0, 0.0)).length() < 5e-3, "{place:?}");
-    assert!(all.len() < 40, "{} steps", all.len());
+    assert_eq!(all.len(), 28);
 }

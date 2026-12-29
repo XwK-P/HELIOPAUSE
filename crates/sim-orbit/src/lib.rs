@@ -10,6 +10,6 @@ mod step;
 #[cfg(test)]
 mod tests;
 
-pub use coast::{Coast, Flight, Leg, Sides};
+pub use coast::{Coast, Flight, Leg, NoLeg, Sides};
 pub use events::{Event, EventKind};
 pub use field::Bulk;

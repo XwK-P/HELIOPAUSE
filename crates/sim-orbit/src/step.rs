@@ -44,11 +44,16 @@ impl Step {
         self.rates[stage] = rate(Moment::within(self.start, self.length, way), y);
     }
 
-    /// The size of the error next to the tolerances in m and m/s. A step is good up to 1.
+    /// The size of the error next to the tolerances in m and m/s. A step is good up to 1. The tolerance in m/s is zero where
+    /// nothing pulls, and only the place counts there.
     pub fn error(&self, tolerance: (f64, f64)) -> f64 {
+        let share = |error: DVec3, tolerance: f64| {
+            let square = tolerance * tolerance;
+            if square == 0.0 { 0.0 } else { error.length_squared() / square }
+        };
         let size = |row: Row| {
             let e = sum(row, &self.rates);
-            e.r.length_squared() / (tolerance.0 * tolerance.0) + e.v.length_squared() / (tolerance.1 * tolerance.1)
+            share(e.r, tolerance.0) + share(e.v, tolerance.1)
         };
         let (fifth, third) = (size(E5), size(E3));
         if fifth == 0.0 { 0.0 } else { self.length.seconds() * fifth / sqrt(6.0 * (fifth + 0.01 * third)) }
@@ -81,6 +86,10 @@ pub struct Path {
 impl Path {
     pub fn end(&self) -> SimTime {
         self.start.plus(self.length)
+    }
+
+    pub fn is_finite(&self) -> bool {
+        self.first.is_finite() && self.terms.iter().all(|term| term.is_finite())
     }
 
     pub fn at(&self, at: SimTime) -> State {

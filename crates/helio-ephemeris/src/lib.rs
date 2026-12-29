@@ -104,7 +104,7 @@ pub struct Ephemeris {
     /// From each body, one row after the other.
     between: Vec<Place>,
     sun: Option<BodyId>,
-    known: Option<(SimTime, SimTime)>,
+    known: (SimTime, SimTime),
     digest: u64,
 }
 
@@ -117,10 +117,10 @@ impl Ephemeris {
         for word in file.chunks(8) {
             digest.word(word.iter().fold(0, |sum, byte| sum << 8 | u64::from(*byte)));
         }
-        Ok(Ephemeris::new(bodies, places, tables, Some((FIRST, LAST)), digest))
+        Ok(Ephemeris::new(bodies, places, tables, (FIRST, LAST), digest))
     }
 
-    /// A sky in which each body stays at its place forever. The Sun's relativity term and its light come from a body named
+    /// A sky in which each body stays at its place, for as long as half of all times. The Sun's relativity term and its light come from a body named
     /// `sun`, if there is one.
     pub fn at_rest(bodies: Vec<(Body, DVec3)>) -> Ephemeris {
         let (bodies, places): (Vec<Body>, Vec<Place>) = bodies.into_iter().map(|(body, at)| (body, Place::sum(at, &[]))).unzip();
@@ -128,10 +128,12 @@ impl Ephemeris {
         for place in &places {
             digest.numbers(&place.at.to_array());
         }
-        Ephemeris::new(bodies, places, Vec::new(), None, digest)
+        // The other half is room to count in, so that no time near the end can overflow.
+        let half = i64::MAX / 2;
+        Ephemeris::new(bodies, places, Vec::new(), (SimTime(-half), SimTime(half)), digest)
     }
 
-    fn new(bodies: Vec<Body>, places: Vec<Place>, tables: Vec<Table>, known: Option<(SimTime, SimTime)>, mut digest: Digest) -> Ephemeris {
+    fn new(bodies: Vec<Body>, places: Vec<Place>, tables: Vec<Table>, known: (SimTime, SimTime), mut digest: Digest) -> Ephemeris {
         for body in &bodies {
             digest.text(&body.name);
             digest.numbers(&[body.gm, body.radius, body.sphere.unwrap_or(0.0)]);
@@ -147,13 +149,13 @@ impl Ephemeris {
         self.digest
     }
 
-    /// The first and the last time at which the bodies are known, both included. `None` if they always are.
-    pub fn known(&self) -> Option<(SimTime, SimTime)> {
+    /// The first and the last time at which the bodies are known, both included.
+    pub fn known(&self) -> (SimTime, SimTime) {
         self.known
     }
 
     pub fn is_known(&self, at: SimTime) -> bool {
-        self.known.is_none_or(|(first, last)| (first..=last).contains(&at))
+        (self.known.0..=self.known.1).contains(&at)
     }
 
     /// All bodies in the order of their numbers. In the real sky these are the Sun, the planets and then the Moon.

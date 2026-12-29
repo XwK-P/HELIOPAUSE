@@ -107,6 +107,15 @@ pub struct Leg {
     crossings: Vec<Crossing>,
 }
 
+/// Why there is no next step.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NoLeg {
+    /// The sky isn't known any further.
+    EndOfSky,
+    /// The craft's numbers aren't finite any more, as at the center of a body. This is a fault (docs/tech/02, section 16).
+    Fault,
+}
+
 /// Everything that a coasting craft's path depends on but its own motion.
 #[derive(Clone, Copy)]
 pub struct Flight<'a> {
@@ -170,28 +179,30 @@ impl Flight<'_> {
         Coast { step: ticks(FIRST_STEP / pace), ..craft }
     }
 
-    /// The next step and everything that happens during it. `None` at the end of the known sky. `work` counts how often the
-    /// forces are worked out.
-    pub fn leg(&self, craft: &Coast, work: &mut u64) -> Option<Leg> {
-        let last = self.sky.known().map(|(_, last)| last);
-        if last.is_some_and(|last| craft.at >= last) {
-            return None;
+    /// The next step and everything that happens during it. `work` counts how often the forces are worked out.
+    pub fn leg(&self, craft: &Coast, work: &mut u64) -> Result<Leg, NoLeg> {
+        let (_, last) = self.sky.known();
+        if craft.at >= last {
+            return Err(NoLeg::EndOfSky);
         }
         let joint = self.sky.next_joint(craft.origin, FrameId::Barycentric, craft.at);
         // A change of origin that came after the last grid time of the step before.
         let due = (self.origin(&craft.sides) != craft.origin).then(|| craft.at.plus_ticks(1).ceil_to_grid());
-        let end = [joint, due, last].into_iter().flatten().min();
+        let end = [joint, due].into_iter().flatten().fold(last, SimTime::min);
         let mut field = Field::new(self.sky, craft.origin, craft.at, self.bulk);
         let (step, next) = self.step(&mut field, craft, end);
         let at_end = step.last;
         let path = step.path(&mut |at, state| field.rate(at, state));
+        if !path.is_finite() {
+            return Err(NoLeg::Fault);
+        }
         let crossings = self.crossings(&mut field, craft, &path);
         let until = self.change_of_origin(craft, &crossings).map_or(path.end(), |at| at.min(path.end()));
         let mut leg = Leg { origin: craft.origin, path, until, events: Vec::new(), after: None, crossings };
         let state = if until == leg.path.end() { at_end } else { self.state_at(&mut field, craft, until) };
         *work += field.evaluations;
         leg.close(self, craft, state, next, joint == Some(until));
-        Some(leg)
+        Ok(leg)
     }
 
     fn crossings(&self, field: &mut Field, craft: &Coast, path: &Path) -> Vec<Crossing> {
@@ -200,11 +211,11 @@ impl Flight<'_> {
     }
 
     /// One accepted step from the craft's anchor, no farther than `end`, and how long the one after it should be.
-    fn step(&self, field: &mut Field, craft: &Coast, end: Option<SimTime>) -> (Step, SimDuration) {
+    fn step(&self, field: &mut Field, craft: &Coast, end: SimTime) -> (Step, SimDuration) {
         let Coast { at, state, .. } = *craft;
         let place = max(TOLERANCE.0, TOLERANCE.1 * state.r.length());
         let tolerance = (place, place * field.pace(at, state));
-        let farthest = end.map_or(LONGEST, |end| end.since(at).0).min(self.near_bodies(field, craft).0).min(LONGEST);
+        let farthest = end.since(at).0.min(self.near_bodies(field, craft).0).min(LONGEST);
         let mut length = SimDuration(craft.step.0.min(farthest).max(1));
         let first = field.rate(at.into(), state);
         loop {
@@ -249,7 +260,8 @@ impl Flight<'_> {
         edges.map(|c| c.at.ceil_to_grid()).find(|at| self.origin(&craft.sides.clone().after(crossings, *at)) != craft.origin)
     }
 
-    /// The craft at a grid time during its leg, as a command finds it: the path before stands, and this is a new anchor.
+    /// The craft at a grid time during its leg, as a command finds it: the path before stands, and this is a new anchor. What
+    /// changes the craft there then calls `settle`, which starts step control anew.
     pub fn cut(&self, craft: &Coast, leg: &Leg, at: SimTime, work: &mut u64) -> Coast {
         let mut field = Field::new(self.sky, craft.origin, craft.at, self.bulk);
         let state = if at == craft.at { craft.state } else { self.state_at(&mut field, craft, at) };
@@ -294,7 +306,7 @@ impl Leg {
 }
 
 /// What to multiply a step by after one with this error: 0.9 over its eighth root, from ¼ to 4.
-fn growth(error: f64) -> f64 {
+pub fn growth(error: f64) -> f64 {
     if error == 0.0 {
         4.0
     } else if error.is_finite() {

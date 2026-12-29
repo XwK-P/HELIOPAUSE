@@ -257,7 +257,7 @@ fn bodies_at_rest_stay_there() {
     let sky = Ephemeris::at_rest([still("rock", [1.0, 2.0, 3.0]), still("sun", [1.0, 0.0, 0.0])].into());
     let [rock, sun] = ["rock", "sun"].map(|name| body(&sky, name));
     assert_eq!(sky.state(rock, FrameId::Body(sun), SOME_TIME.into()).r, DVec3::new(0.0, 2.0, 3.0));
-    assert_eq!((sky.sun(), sky.known(), sky.next_joint(rock, FrameId::Barycentric, SOME_TIME)), (Some(sun), None, None));
+    assert_eq!((sky.sun(), sky.next_joint(rock, FrameId::Barycentric, SOME_TIME)), (Some(sun), None));
     assert_eq!(sky.axes(rock, SOME_TIME.into()), Axes::ICRF);
     let other = Ephemeris::at_rest([still("rock", [1.0, 2.0, 3.5]), still("sun", [1.0, 0.0, 0.0])].into());
     assert_ne!(sky.digest(), other.digest());
