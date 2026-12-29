@@ -136,7 +136,7 @@ A die rolled each step would not do this. With a hazard of 0.1 per day, the true
 | `wall_damage`, `coil_fluence`, `driver_pulses` | displacements per atom, neutrons per m², count | 12 |
 | `error_count` | exposure per person, no unit | FLR-M12, from the rate of CRW-M19 (07) |
 
-Each counter stores its use as one 64-bit value and, in Live, the last rate. It also keeps up to eight contributor records for document 15's cause shares, three values each: the event that closed a flight or logged episode, the planned amount and the actual amount. When the list is full the two smallest merge. The hidden limit is not stored. It is recomputed from its key when needed.
+Each counter stores its use as one 64-bit value and, in Live, the last rate. It also keeps up to eight contributor records for document 15's cause shares: the event that closed a flight or logged episode, the planned amount and the actual amount. The two amounts are 32-bit numbers, which is enough for shares in steps of 0.01%, and the event is a 16-bit place in one list of episodes that the whole unit shares. So a record takes 10 bytes. Episodes that went about as planned share one record (PRE-M10), so most counters hold one or two. The hidden limit is not stored. It is recomputed from its key when needed.
 
 **Hidden faults and warp.** Coast must not stop because a hidden fault has begun, or the warp control itself would reveal it. A fault that starts unseen is therefore carried in Coast as constant rates (a leak, a drain, a lost capacity), all solved in closed form. The player's warp stops when a sensor, a crew member or a limit check could notice.
 
@@ -454,7 +454,7 @@ The multiplier is capped at 100, beyond which the model means nothing and the sh
 
 ### FLR-M12 Sensors, software and people
 
-**Sensors, F2, 5 values each.** A reading is $r=s\,x(t-\tau)+b+d\,t+\text{noise}$, with $x$ the truth. A healthy sensor has $s$ = 1 and small $b$, owned by documents 02, 05 and 06. Faults set $s$ = −1 (installed backwards), $s$ = 4.448 (wrong unit), a jump in bias $b$, a drift $d$, a stuck value, a delay $\tau$ or silence. Three sensors with a middle-value vote give a wrong output for 0.03% of missions if each is bad in 1%. Requiring two of two to agree before an engine is cut trips falsely in 0.01% and misses a real fault in 2%.
+**Sensors, F2, 5 values each.** A reading is $r=s\,x(t-\tau)+b+d\,t+\text{noise}$, with $x$ the truth. A healthy sensor has $s$ = 1 and small $b$, owned by documents 02, 05 and 06. Faults set $s$ = −1 (installed backwards), $s$ = 4.448 (wrong unit), a jump in bias $b$, a drift $d$, a stuck value, a delay $\tau$ or silence. Three sensors with a middle-value vote give a wrong output for 0.03% of missions if each is bad in 1%. A rule that asks two sensors by their own numbers, and cuts the engine only if both say so, trips falsely in 0.01% and misses a real fault in 2%.
 
 A sensor fault that is there before the first use is a build defect. One that begins in use is wear. Both are fixed at build with the key of FLR-M2 (all Tuned):
 
@@ -466,6 +466,19 @@ A sensor fault that is there before the first use is a build defect. One that be
 | Found by | The powered acceptance test, 9 times in 10 | Comparison with other sensors ([PRE-M13](15-prediction-and-explanation.md#pre-m13-naming-the-fault)) or a new calibration |
 
 A sensor lost to heat, a fragment or a cut wire has failed through FLR-M8. Dose has a limit of its own (F56), and a blinded sensor (F34) isn't faulty.
+
+**What a channel with several sensors reads** (Tuned). A silent sensor doesn't count. One spread is the standard deviation of one healthy sensor, with bias and noise together, at the reading in question.
+
+| Sensors that give a reading | The channel reads | Its own spread, in spreads of one sensor |
+|---|---|---|
+| None | Nothing valid | |
+| One | That one | 1 |
+| Two | Their mean while they differ by at most 5 spreads, otherwise nothing valid | 0.71 |
+| Three or more | The middle one, or the mean of the middle two | 0.67 for three |
+
+A sensor asked for by its own number gives its own reading and is invalid only when it is silent.
+
+The rule judges each moment by itself and waits for nothing. That is safe because a comparison with an invalid reading is unknown and trips nothing, and a procedure gives up only after 2 s without a valid one ([technical design 05](../tech/05-procedures-and-mods.md), section 6). So when one sensor of two jumps, the run faults 2 s later because nothing valid was read, and its abort can stop the engine. It doesn't trip at once on an overpressure that wasn't there. If the channel waited before it turned invalid, the mean of the two would carry the jump into the limit. One healthy pair in 2,500 also differs by more than 5 spreads. Most of a spread is a fixed bias, so such a pair shows itself in its first use, and a new calibration cures it.
 
 **Software.** The game never invents a bug in a player's script. Every data interface declares a unit and a number range. Units inside a Procedure are checked while it is typed, so a mismatch can arise only where two machines meet, and there the simulation applies the real conversion. A value outside the range stops the program with an error, on every computer running the same version at once. A script that overruns, reads a stale value or divides by zero does what GNC-M18 says and no more. For the agency's own software, trigger flaws from FLR-M5 are limits on a range, never random crashes.
 

@@ -413,9 +413,9 @@ SRF-V5b,1,Apollo 11: deepest pad penetration,2.0 to 7.6 in photographs,0,cm,[1],
 SRF-V5c,1,Apollo 11: largest main strut stroke,Below 2.5,0,cm,[11],design script,miss,3.6,"Checked, miss",mission,later,09-surface-contact-and-landing.md
 SRF-V5d,1,"Apollo 11: summed stroke error over all struts, against photographs","No worse than five published simulations, 25 to 31",0,cm,[1],design script,miss,37.1,"Checked, miss",mission,later,09-surface-contact-and-landing.md
 SRF-V5e,1,"Apollo 11: side struts, largest summed difference from four published simulations",Below 31,0,cm,[1],design script,fit,26.9,Fit,mission,later,09-surface-contact-and-landing.md
-SRF-V6a,1,"rms slope of generated ground, 0.6 to 10 m baselines, $H$ 0.6 to 0.95",Power law,5%,,SRF-M1,design script,fit,Worst 4.3% off,Fit ($A_H$ was set on this statistic),analytic,later,09-surface-contact-and-landing.md
-SRF-V6b,1,Detail added at the measured grid points,0,10⁻¹²,m,SRF-M1,design script,pass,0,"Checked, pass",analytic,later,09-surface-contact-and-landing.md
-SRF-V6c,1,Same ground on a second visit in reverse order,0,0,m,SRF-M1,design script,pass,0,"Checked, pass",analytic,later,09-surface-contact-and-landing.md
+SRF-V6a,1,"rms slope of generated ground, 0.6 to 10 m baselines, $H$ 0.6 to 0.95",Power law,5%,,SRF-M1,design script,fit,Worst 4.3% off,Fit ($A_H$ was set on this statistic),analytic,release 1,09-surface-contact-and-landing.md
+SRF-V6b,1,Detail added at the measured grid points,0,10⁻¹²,m,SRF-M1,design script,pass,0,"Checked, pass",analytic,release 1,09-surface-contact-and-landing.md
+SRF-V6c,1,Same ground on a second visit in reverse order,0,0,m,SRF-M1,design script,pass,0,"Checked, pass",analytic,release 1,09-surface-contact-and-landing.md
 SRF-V7a,1,"Scour depth at 1 to 2 m radius, one Apollo landing",6,1,cm,[7],design script,fit,6.5,Fit ($\Lambda$ fitted to it),component,later,09-surface-contact-and-landing.md
 SRF-V7b,1,Soil removed by one Apollo landing,11 to 26,0,t,[7],design script,fit,22,"Fit ($C_f$, $\Lambda$ and descent speed)",component,later,09-surface-contact-and-landing.md
 SRF-V8,1,"Philae's first hop, 0.325 m/s outward",111,20%,min,[12]; inputs unconfirmed,design script,fit,124,Fit,mission,later,09-surface-contact-and-landing.md
@@ -436,6 +436,12 @@ SRF-V19,1,Mercury-Redstone 3 water impact with landing bag,Flight report,20%,g,M
 SRF-V20a,1,Floating cylinder: righting lever at 1°,5.527,1%,mm,Closed form,design script,pass,5.497,"Checked, pass",analytic,seat,09-surface-contact-and-landing.md
 SRF-V20b,1,"Apollo capsule models of 9,000 lb: lowest center of mass at which each can also float upside down. Outer shape, then pressure vessel, each centered and 40 in off center","0.66, 0.90, 0.93, 1.04",0.10,m,[16],design script,pass,"0.70, 0.92, 0.89, 1.07","Checked, pass (4 comparisons)",component,seat,09-surface-contact-and-landing.md
 SRF-V20c,1,"The same outer shape: highest center of mass at which it can still float upright, 10 and 20 in off center","1.73, 1.13",0.10,m,[16],design script,miss,"1.49, 0.99","Checked, miss (2 comparisons)",component,seat,09-surface-contact-and-landing.md
+SRF-V21a,1,"Plain surface: a 10° slope given as heights against the same slope as one plane, longest slide of a vehicle on four rigid points",0.3733,2%,m,"SRF-M1, SRF-M3",design script,pass,0.3730,"Checked, pass",analytic,release 1,09-surface-contact-and-landing.md
+SRF-V21b,1,Plain surface: steepest slope on which that vehicle stays where it was put,21.80,0.5,°,Friction 0.4,design script,pass,21.75,"Checked, pass",analytic,release 1,09-surface-contact-and-landing.md
+SRF-V21c,1,"Plain surface on mare: gap under a ring of 0.47 m radius laid on the stored plane, all but 1 of 1,000 random places under 18°",Below 2.14,0,cm,"One pixel from 20 m, view 60° tall at 1080p",design script,pass,1.83,"Checked, pass",analytic,release 1,09-surface-contact-and-landing.md
+SRF-V21d,1,The same on highland,Below 2.14,0,cm,As SRF-V21c,design script,pass,1.85,"Checked, pass",analytic,release 1,09-surface-contact-and-landing.md
+SRF-V22a,1,"Tank of 5 t and 1.83 m radius on its side, on two rims that crush at 6.4 kN each, inertia $0.9MR^2$: speed after rolling from rest for 20 s down 12°",3.55,15%,m/s,Smooth cylinder,design script,pass,3.16,"Checked, pass",analytic,release 1,09-surface-contact-and-landing.md
+SRF-V22b,1,The same tank on 5°: deepest dip into the ground,Below 2.14,0,cm,As SRF-V21c,design script,pass,0.72,"Checked, pass",analytic,release 1,09-surface-contact-and-landing.md
 FLR-V1a,1,"Failure time, 10 s steps up to one 900-day step, worst relative error","0, analytic",10⁻⁹,,see document,design script,pass,4×10⁻¹¹,"Checked, pass",,stand,10-failures-and-reliability.md
 FLR-V1b,1,"Failure time with a varying driver, 1 s steps","97.051 s, 0.1 ms steps",1%,s,see document,design script,pass,97.039 s,"Checked, pass",,stand,10-failures-and-reliability.md
 FLR-V1c,1,"15,000 mechanisms, three step patterns: units and days that differ",0,0,,see document,design script,pass,0,"Checked, pass",,stand,10-failures-and-reliability.md

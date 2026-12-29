@@ -6,11 +6,19 @@
 
 use core::ops::{Add, Mul, Sub};
 
+use helio_math::digest::Digest;
+use helio_math::state::Hashed;
 use helio_math::{DVec3, cos, sin};
 
 /// A body of the sky, by its number in the ephemeris.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct BodyId(pub u16);
+
+impl Hashed for BodyId {
+    fn walk(&self, d: &mut Digest) {
+        self.0.walk(d);
+    }
+}
 
 /// Where a frame with inertial axes starts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -34,6 +42,13 @@ impl State {
     }
 }
 
+impl Hashed for State {
+    fn walk(&self, d: &mut Digest) {
+        self.r.walk(d);
+        self.v.walk(d);
+    }
+}
+
 impl Add for State {
     type Output = State;
     fn add(self, o: State) -> State {
@@ -52,6 +67,23 @@ impl Mul<f64> for State {
     type Output = State;
     fn mul(self, s: f64) -> State {
         State { r: self.r * s, v: self.v * s }
+    }
+}
+
+/// What to add to a `State` in one frame to see the same craft from another. A `State` doesn't say which frame it is in, so
+/// whoever holds one changes its frame through this alone, and a debug build compares the frames.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Shift {
+    pub from: FrameId,
+    pub to: FrameId,
+    pub by: State,
+}
+
+impl Shift {
+    /// The state from the new frame. `held_in` is the frame that its holder knows it to be in.
+    pub fn apply(self, state: State, held_in: FrameId) -> State {
+        debug_assert!(self.from == held_in, "a state in {held_in:?} was taken for one in {:?}", self.from);
+        if self.from == self.to && self.by == State::default() { state } else { state + self.by }
     }
 }
 
@@ -89,6 +121,21 @@ mod tests {
 
     fn close(a: DVec3, b: DVec3) -> bool {
         (a - b).largest() < 1e-15
+    }
+
+    #[test]
+    fn a_shift_adds_what_lies_between_two_frames() {
+        let one = State { r: DVec3::new(1.0, 2.0, 3.0), v: DVec3::new(0.5, 0.0, 0.0) };
+        let shift = Shift { from: FrameId::Barycentric, to: FrameId::Body(BodyId(3)), by: one };
+        assert_eq!(shift.apply(one, FrameId::Barycentric), one * 2.0);
+    }
+
+    #[test]
+    #[should_panic(expected = "was taken for one in")]
+    #[cfg(debug_assertions)]
+    fn a_state_in_another_frame_is_refused() {
+        let shift = Shift { from: FrameId::Barycentric, to: FrameId::Body(BodyId(3)), by: State::default() };
+        shift.apply(State::default(), FrameId::Body(BodyId(4)));
     }
 
     #[test]
