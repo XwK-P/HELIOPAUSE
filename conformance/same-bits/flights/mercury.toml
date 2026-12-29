@@ -1,0 +1,24 @@
+# Mercury's orbit of ORB-V18, around the Sun alone. The start is written out as the machine of Linux computed it,
+# because another machine's own sine gives another last digit.
+start = 0
+
+[craft]
+name = "probe"
+mass = 1000.0
+sunlit_area = 0.0
+about = "sun"
+r = [12418987782.86993, 44214151825.7522, 2640140018.1103444]
+v = [-56560.4489804951, 15516.873402098085, 6195.932150891818]
+
+[[body]]
+name = "sun"
+gm = 1.32712440041279e20
+radius = 6.957e8
+at = [0.0, 0.0, 0.0]
+
+[[check]]
+id = "TST-07"
+quantity = "distance"
+from = "sun"
+below = 1e14
+state = "passing"
