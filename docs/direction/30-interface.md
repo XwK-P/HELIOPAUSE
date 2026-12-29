@@ -71,7 +71,7 @@ The Call is the player's one explicit prediction, made on the world itself (GDD 
 | Estimated | The figure with the tag EST and its band |
 | Planned or predicted | The figure with the tag PLAN, in the hollow or dashed form of section 2.1 |
 | Old | An age beside it, such as "4 min old". Any reading older than its own refresh period shows its age, and every reading that crossed a light-time delay always does (GDD 8.2) |
-| Lost | Dashes in place of the figure, with the time of the last report |
+| Lost | The words "no reading" in place of the figure, or "no power" where that is the cause. The face stays in its place. Held up, the instrument also shows the time of the last report |
 | Suspect | The figure struck through once with the tag SUSPECT, when the agency has detected a fault in the sensor. An undetected fault shows nothing, because nobody knows |
 | Unmapped | Cross-hatching and the word "unmapped", on maps and on any figure taken from one, where no real mission has mapped the ground (GDD 9.5) |
 | Not yet surveyed | Wide hatching and the words "not yet surveyed", where the agency in this campaign has not yet measured what is shown |
@@ -98,7 +98,7 @@ Color is the second way anything is said, never the first. The palette is small 
 - **Must.** Every color has at least seven times the contrast of its ground, measured as the Web Content Accessibility Guidelines measure it. Each of the ten colors above passes, from 7.0 to 15.6. They are starting values to be judged on the first contact sheet.
 - **Must.** High contrast (GDD 8.7) uses white on black or black on white, keeps every pattern, and thickens every line by half.
 - **Must.** There is no color for "good". A healthy reading is ink. Green is not used for state at all.
-- **Must.** Every state that has a color also has a shape. A caution is an outlined box. A warning is a filled box with its lettering reversed. A selection is a bracket.
+- **Must.** Every state that has a color also has a shape. An annunciator that is not lit is a thin dotted outline. A caution is a solid outlined box. A warning is a filled box with its lettering reversed. A selection is a bracket. What the hand has taken carries a solid lozenge (section 4.3). The state of a gate's row is a circle, hollow for go and filled with a stroke through it for no go (section 5). On a Console a box is an annunciator and never anything else.
 - **Must.** A mark laid over the world carries a thin dark casing on both sides, so that it reads over black sky and over sunlit ground alike. Its brightness on screen does not depend on the scene's exposure (principles, section 2).
 
 ### 2.5 Lettering
@@ -113,7 +113,7 @@ The game has two faces.
 
 - **Must.** Figures are all the same width, so columns line up and a changing number does not jitter.
 - **Must.** These are told apart at every size: 0 and O, 1 and l and I, 5 and S, 8 and B, 2 and Z.
-- **Must.** Sizes are given as the height of a capital letter at 1080p, and they scale with the screen and with the text size setting, from three quarters to twice the default.
+- **Must.** Sizes are given as the height of a capital letter at 1080p, and they scale with the screen and with the text size setting, from three quarters to twice the default. A Console is laid out on square cells, 28 pixels at this scale, one cell for one line of text, and it keeps at least 30 of them across (Procedures design 5.1). So in a window narrower than 14 to 9 the largest sizes are held back, and the setting says so: "The text can't get larger in this window." A window of 16 to 10 or wider reaches every size.
 
 | Use | Capital height at 1080p, default setting |
 |---|---|
@@ -122,6 +122,7 @@ The game has two faces.
 | Secondary labels and scales | 9 px |
 
 - **Must.** Nothing a flight depends on is drawn smaller than 9 pixels at any setting. Below that the renderer switches to its simplified face (technical design 03), which is for panels seen from across a cockpit and for a Console seen whole. Anything shown that small can be brought closer by one action (section 4.3).
+- **Must.** The lettering is narrow. Until it is made, instruments are set in B612, an open face whose files and license are in `crates/helio-ui/fonts`, and the short names on a Console's faces are measured in it at capitals 12 pixels high (Procedures design 5.5). A line set in the drawn lettering is no wider than the same line in B612 at the same capital height, so every name still fits its face when the lettering takes B612's place.
 - **Must.** Words are in sentence case. Capitals are for tags of one word, such as EST and PLAN, and for call signs.
 
 ## 3. Reading
@@ -197,17 +198,28 @@ A Console is generated from an Article's channels: the generator groups them by 
 |---|---|
 | A command sits beside its answer | A switch and the reading that shows it worked are neighbors. Nobody throws a valve and looks elsewhere for the pressure |
 | The order of use is the order of reading | Systems run left to right in the order the Procedure uses them. Within a system, the flow runs top to bottom |
-| Annunciators have one row | Along the top, each in a fixed position, each with its name always legible. Unlit, an annunciator is a dim outline, so the player knows what could light before it does |
+| Annunciators are one group | Along the top, in as many rows as they need, each always at the same place, each with its name always legible. The supplied engine on its stand has 20 (Procedures design 5.2). Unlit, an annunciator is a thin dotted outline in dim ink, so the player knows what could light before it does |
 | The gate has one panel | Every Console has the same Commit Gate panel in the same place (section 5) |
 | Three depths | Whole: every system as one bank with its annunciators. Working: the instruments of the systems in use. Close: one instrument with its strip of time and its Raw data. The player moves between depths, and nothing is lost by folding |
-| Kinds are few | Guarded switch, switch, gauge, tape, strip, figure, annunciator. The technical design names four of these, and the direction adds the plain switch, the strip of time and the figure. A player who has learned one Console can read any other |
+| Kinds are few | Guarded switch, switch, setting, gauge, level, figure, annunciator and strip of time, and one line that stands for any of them in a folded bank. The technical design names four of these, the direction added the plain switch, the strip of time and the figure, and the Procedures design the setting, the level and the line (its section 5.5). A setting and a level are tapes, one lying and one upright. A player who has learned one Console can read any other |
 
 - **Must.** A guarded control takes two separate actions, lifting the guard and throwing the switch, and never two inputs held together (GDD 8.7).
 - **Must.** A control held by the Copilot is tagged with the word "Copilot" and is seen to move (GDD 8.3). Taking it back is one action.
 - **Must.** The step the running Procedure is on is marked on the Console with the same bracket a guided step uses, so the player can always see what the vehicle is doing.
 - **Must.** A control that cannot act in time across the light-time is not removed. It is drawn in dim ink, crossed with one stroke, and it says why: "out of reach: round trip 8 min" (GDD 5.13).
 
-**How far the player may rearrange a Console** (GDD 14.4). The player may move, resize and fold any instrument, change its wording, add an instrument for any channel the Article has, and save the arrangement with the Article's block. The player may not remove a guarded command or a critical channel from the Console altogether, move or hide the annunciator row, or change the Commit Gate panel. An arrangement survives the Article's regeneration, and an instrument whose channel has gone is reported (technical design 06).
+**What a control shows** (Procedures design 4.3, 4.4 and 5.5). A control shows where it stands, where the running Procedure wants it, and whether the player has taken it.
+
+| Mark | Shape | Means |
+|---|---|---|
+| Where it stands | Solid, like the live mark of section 2.1 | The state of the control now |
+| Where the run wants it | Hollow, like the predicted mark of section 2.1: a hollow pointer on a tape, a hollow tick over one state of a switch. One unit wide, in ink | The last order of the running Procedure for this control. An order is the plan of a control, so it has the plan's form |
+| By hand | A solid lozenge in the hand color, which fills the one cell kept for it beside the control | The player has taken this control. The mark is itself the control that gives it back, in one action, and it says so: "By hand. Give it back." |
+
+- **Must.** The cell of the hand is empty until the control is taken, and nothing else ever stands in it.
+- **Must.** A control that ends the whole run has cut corners, and no other control has them. At the Stand that is "Stop the test": a guarded bar with cut corners across the steps panel, always at the same place, with its words written out. The engine's own stop is an ordinary guarded switch in the engine's bank, and a sentence calls it "Stop the engine". So the two stops differ in place, in shape and in words.
+
+**How far the player may rearrange a Console** (GDD 14.4). The player may move, resize and fold any instrument, change its wording, add an instrument for any channel the Article has, and save the arrangement with the Article's block. The player may not remove a guarded command or a critical channel from the Console altogether, move, change or hide the annunciators, or change the steps panel or the Commit Gate panel. Which of these freedoms the player has from the Stand on, and which come with the Seat, is the Procedures design's to say (its section 5.8). An arrangement survives the Article's regeneration, and an instrument whose channel has gone is reported (technical design 06).
 
 **The cockpit** is a Console inside the vehicle (GDD 2.5). Its panel is hardware, and its instrument faces are these same drawings.
 
@@ -253,7 +265,7 @@ Commit is the one verb (GDD 2.4), and it has one control.
 
 | Part | What it shows |
 |---|---|
-| The limits | One row for each gate limit: its name, the limit, the live value with its Line, and the word "go" or "no go" with a shape for each |
+| The limits | One row for each gate limit: its name, its live value, the limit, and in the last cell the mark of its state, a hollow circle for go and a filled circle with a stroke through it for no go. The mark is never left out. Where the row has room, the word "go" or "no go" stands before the mark, and where it has more, the planned value with its band before that (Procedures design 3.4) |
 | The gate's state | "Go" when every row is go, "no go" otherwise |
 | What happens next | What the gate will do by itself and when: "Goes in 12 s", "Runs the no-go branch in 12 s", at a hold point "Waiting for your answer", or at the gate that starts a test or a flight "Waiting for your Commit" |
 | The ways out | Each abort option still open, with the time left to it as a figure and a shrinking bar. Under ten seconds the figure is in tenths |
@@ -263,6 +275,7 @@ Commit is the one verb (GDD 2.4), and it has one control.
 | The answer | Go and no go. When the gate reads no go, go is under a guard, and the Record keeps the override. At the gate that starts a test or a flight, go is the guarded Commit control |
 
 - **Must.** The panel can be answered while paused, and the answer acts when the clock resumes (GDD 5.14).
+- **Must.** In a small window the panel shows fewer rows, and it never hides a no go. The rows that read no go stay, the last row counts the rest, as in "2 more are no go, 7 are go", and one action on it shows them all (Procedures design 3.4).
 
 **The way home.** Every crewed flight plan shows its way home, from the first crewed flight on (campaign design 1.9). The Crew document owns the rule. This is how it is shown.
 
@@ -295,14 +308,18 @@ Commit is the one verb (GDD 2.4), and it has one control.
 | Level | Raised by | Shown as | Sound |
 |---|---|---|---|
 | Alert | An Attention Point (GDD 5.14) | One line in the frame: what, where, since when, and one control, "Go there" | The alert's two notes, once |
-| Caution | An instrument's own state, as the Procedure document defines | Its annunciator lit as an outlined box in the caution color | One stroke |
-| Warning | A caution that needs action now | Its annunciator lit as a filled box in the warning color | The sounder, until acknowledged |
+| Caution | A reading past a limit, or a reading that must be there and is gone (Procedures design 4.5 and 4.6) | Its annunciator lit as a solid outlined box in the caution color | One stroke |
+| Warning | A level of its own, with limits of its own: past such a limit something can be lost before a person has understood why (Procedures design 4.5) | Its annunciator lit as a filled box in the warning color, with its lettering reversed | The sounder, until acknowledged |
 
 - **Must.** The player is alerted, never called (GDD glossary). An alert does not open a window, stop the player's hands or repeat itself.
+- **Must.** The alert's line and its two notes are for what the place the player is in does not show by itself. What its instruments, its steps or its gate panel show has no alert line there (Procedures design 4.7). Another Console is another place. So a caution on the Console in front of the player has no line in the frame, and the closing of the last way home has one in the Seat too, because no annunciator shows it (section 5).
 - **Must.** Open alerts are listed with the one that leaves the least time to act first, and each shows that time when it is known.
 - **Must.** "Go there" starts the Pull-Back to the place of the alert. Taking the Seat there is a separate control and takes its few seconds on the clock (GDD 5.14).
 - **Must.** An alert from far away says how old it is. "Raised 14 min ago at the vehicle."
 - **Must.** The Watch Bill is a Procedure and is edited as one. The three stops that it cannot silence are shown in it as locked lines (GDD 5.14).
+- **Must.** An annunciator is named after its reading and never after a cause. It reports what the reading is now, predicts nothing and stops nothing (Procedures design 4.5).
+- **Must.** An annunciator is lit until seen. It goes dark only when its reading is back inside its limit and the player has acknowledged it. A reading that flickers about its limit is one caution and one stroke.
+- **Must.** Acknowledging is one action for everything that is lit, and its target is the annunciators themselves. It silences the sounder at once, also while the game is paused. An annunciator whose reading is still past its limit stays lit and is silent.
 
 ### 6.2 The clock
 
@@ -390,6 +407,7 @@ All input becomes Commands, so every control can be remapped, recorded and repla
 | Hold up | Bring an instrument flat to the screen |
 | Wording | Plain, Working, Raw |
 | Next alert | Move to the soonest open alert |
+| Acknowledge | Mark every lit caution and warning as seen, and silence the sounder |
 | Pause, slow, Run Ahead | The clock |
 | Back | Undo the last move of the view. It never undoes a Commit |
 
@@ -448,7 +466,7 @@ The technical design already checks that a fresh Console shows every guarded com
 | IFC-19 | The frame is named: every path shown in the planner | A frame name is on screen. Every simple ellipse carries its label | Section 7.3. GDD 5.3 | Recorded frames |
 | IFC-20 | Everything can be asked: every mark type, control kind, tag and glossary term | Each has a name and one sentence | Section 3.4. GDD 8.4 | Build |
 | IFC-21 | The words keep the tone: every text template | No exclamation mark. No word on the list of superlatives. No chance of success, reliability figure or score | GDD 9.2 and 5.6 | Build |
-| IFC-22 | Alerts are whole: every alert in 20 recorded flights | Each says what, where and since when, shows its age if it came from afar, sounds once and has "Go there" | GDD 5.14. Section 6.1 | Recorded frames |
+| IFC-22 | Alerts are whole: every alert line in 20 recorded flights | Each says what, where and since when, shows its age if it came from afar, sounds once and has "Go there". What the instruments, the steps or the gate panel of the place the player is in show has no alert line there, and everything else that raises an alert has one | GDD 5.14. Section 6.1. Procedures design 4.7 | Recorded frames |
 | IFC-23 | The way home is shown: the planner and every Commit Gate of 10 recorded crewed flights, in 2 of which the last return closes in flight | The way-home row is present on each, and the row on a gate equals the planner's at the same moment. It gives an arrival date and place and the worst case left on each line of the Margin Sheet that limits the return, each equal to the Margin Sheet's to the last digit shown, or it reads "none". Where it reads "none", the limit "a way home exists" reads no go, the gate reads no go and go takes two actions. In the 2 flights an alert is raised within one frame of the row first reading "none", and it names the quantity that ran out and the date | Section 5. Campaign design 1.9 | Recorded frames and headless run |
 | IFC-24 | The limit of the release is said before the flight: the planner and every Commit Gate of 6 recorded approaches to a world that is not landable in the installed release, 3 with nobody aboard and 3 with a crew aboard, in a vehicle that has no landing legs and whose plan sets it down on the nozzle of the engine that its liftoff needs | The row that says so is in view on the planner before the Commit and on every gate of the approach. With a crew aboard it says that the vehicle will come to rest on a plain surface and that nothing can be done outside it, and it says nothing of a liftoff. With nobody aboard it says that the vehicle will take no more commands. In the 3 crewed approaches the way-home row reads "none" on the planner before the Commit and on every gate, it names what closes the way home, and the gate reads no go. For a soft contact the row and the Record use none of the words failure, crash or loss, and the Record calls the touch a contact. If the plain surface is not built, the 3 crewed plans cannot be Committed, and the reason stands in place of the Commit control | Section 5. Campaign design 4.5. Simulation document 09, SRF-M15. GDD 6.9 | Recorded frames and headless run |
 | IFC-25 | Windows can be compared: the planner's list of windows for an escape by way of Jupiter, opened on 5 dates in each of 3 recorded campaigns, one from each launch site of release 1 | At least 8 windows are listed. Each row has its date, its launch energy, its departure direction, the cost of that direction from this site, the predicted crossing year with its band, and its difference from the selected window with a band. Each figure and band equals the planner's own to the last digit shown. The band of the difference is the planner's band for the difference itself and is not worked out from the two crossing bands. A crossing down the tail is tagged "speculative", and a band too wide to give a year says so in words | Section 7.4. Campaign design 2.7 and 2.9 | Headless run |
@@ -473,8 +491,8 @@ The interface direction adds six things that the game design document does not a
 
 | Point | Owner |
 |---|---|
-| The technical design draws trajectories and markers before exposure (technical design 03, section 4). Marks over the world must not follow the eye, so they need to be drawn after it | Technical design |
-| The warning as a level above the caution. The design and the simulation name the caution and the alert. The warning is this direction's proposal, and the audio direction uses it too | The Procedure language and the Console |
+| The drawn lettering of section 2.5 is not made yet. Instruments are set in B612 until it is | Art direction and the technical design (06) |
+| The dotted outline of an unlit annunciator, the lozenge of the hand, the cut corners of a control that ends a run and the circles of a gate's row are first forms, to be judged on the first contact sheet of a Console | Interface direction, when the first Console is reviewed |
 | The text face: which licensed face, and which languages the game ships in. A script beyond Latin needs a face of its own | Technical design 06 |
 | The color values, which pass the contrast measure and have not yet been looked at by a person or tried against the common kinds of color blindness | Executive producer, on the first contact sheet |
 | The planner's solutions and how correction allowances are set. This document gives how they are shown | The Procedure language and the Console |

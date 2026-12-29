@@ -193,7 +193,7 @@ The technical design already gives two exposures (03, section 8). The direction 
 | At the observation point | The eye stays close to its night setting. The core of the lantern clips over less than 1% of the frame, the cloud glows around it, and the stars stay |
 | After shutdown in the close view | The leftover flame holds the stand for a few seconds. The lamp-lit stand returns in about 20 seconds and the stars with it. A real eye takes far longer, and we compress it on purpose |
 
-The technical design says eye exposure adapts "over about a second". The direction keeps that toward brighter and asks for the slower return toward darker, because the slow return of the dark is half of this scene. It is one parameter, and it is listed in section 11.
+The eye closes down within about a second and opens again much more slowly, because the slow return of the dark is half of this scene. The technical design has agreed and takes the figures of the art direction, section 1.2 (technical design 03, section 8). The times themselves are still tuned at the first review (section 11).
 
 **How the eye meters, and how it adapts within a view.** The build proposed this and the direction agrees. These are first settings, to be judged at the first review.
 
@@ -308,6 +308,8 @@ Voices are optional for X-01, because the speech tool is not chosen yet (technic
 | 90% of full pressure | TEST CONDUCTOR | "Mainstage." |
 | Cutoff command | TEST CONDUCTOR | "Shutdown." |
 | A few seconds after the last flow | TEST CONDUCTOR | "Shutdown at fourteen seconds. All channels recorded. Good test." |
+
+These are the lines of the first build. The whole list for the Stand is the Procedures design's (its section 4.9): it adds the gate's roll call and what is said after a stop, a fault or a loss, and it ties each line to the instrument that shows its moment.
 
 The loop travels by wire, so at the observation point "Ignition" arrives with the light and three seconds before the sound. That is the first lesson in delay, and the game will teach it again at every distance up to the heliopause.
 
@@ -474,7 +476,6 @@ Never give way on: the plume lighting the stand, ground and cloud. The bright sp
 | White balance of the world picture, proposed here as lamp light near 3,200 K. The build's first value is 3,400 K | Direction, at the first review with Puyang |
 | How the eye meters. Agreed as first settings in section 4.8: the share of a change it follows, 65%, and the strength of its local part, three fifths above middle gray and 15% below, from the neighborhood alone | Direction, at the first review with Puyang |
 | A local part of the eye that leaves no ring on an even surface, for scenes in daylight. This scene's local part does not do that (section 4.8) | The package that owns ART-22 at the Stand |
-| Eye exposure returning to the dark more slowly than the "about a second" in technical design 03, section 8 | Direction asks, technical design agrees or objects |
 | Where star data comes from, and whether the far view shows the Milky Way | Technical design |
 | A clean recording of crackle: every launch recording we measured overloads, and the two engine tests do not crackle in their web copies. Also any recording of an alcohol engine. Puyang's first listen to H1, H2 and H3 is the check that they hold no speech or music | Direction keeps looking. Puyang listens at the first review |
 | The speech tool for loop voices. Until then, captions only | Technical design 06 |
