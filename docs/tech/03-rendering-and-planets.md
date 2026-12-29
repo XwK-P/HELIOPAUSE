@@ -222,7 +222,7 @@ Each effect is a pure function of view quantities; none feeds back.
 
 **Depends on the engine choice.** With Bevy 0.20 we use its lighting, shadows and post-processing and add the passes marked "Ours". Unreal would supply more of them, with terrain as a custom mesh component. No setting changes physics, scale or instrument readings. No render pipeline is created after the main menu, because shader compilation causes hitches.
 
-Targets in milliseconds, unproven. Resolutions are our assumption; [08-platforms-and-performance.md](08-platforms-and-performance.md) defines the machines.
+Targets in milliseconds. One scene is timed so far, the night engine on Puyang's Mac mini at Minimum, and its plumes, particles and shimmer take twice their row ([measured](x01-night-engine.md#what-it-costs)). The other rows are unproven. Resolutions are our assumption; [08-platforms-and-performance.md](08-platforms-and-performance.md) defines the machines.
 
 | Pass | Source | Recommended, 1440p, 60 fps | Minimum, 1080p, 30 fps |
 |---|---|---|---|

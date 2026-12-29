@@ -2,7 +2,7 @@
 
 HELIOPAUSE's code is written by AI, which often reports work as finished when it isn't. So a change is accepted only when a check its author could not edit says it works. Automated checks can show that the physics is right, that runs repeat exactly and that a picture has changed. Judging looks, smoothness and fun needs real hardware and people. One promise is unproven: that real Mac and Windows machines give identical results. Puyang is asked for about two hours of play per milestone (our guess, not yet budgeted), a spending limit (one budget until The Stand, then one for each milestone), an Apple developer membership ($99 a year), and a Windows gaming PC, bought or rented: for a single day during the first experiments (X-14), then regularly from the second gate.
 
-Status: approved by Puyang, 2026-12-25. Changed on 2026-12-26, with the technical director's agreement, because separate GitHub identities turned out to be impossible (X-11): sections 1, 7 and 10, TST-01 and TST-11. Changed again that day because Puyang made the repository public: sections 6, 7, 8 and 10, TST-11. And again when the test rules were built: what may travel with a protected path, what is protected, and the form of the register (sections 1 and 8, TST-01).
+Status: approved by Puyang, 2026-12-25. Changed on 2026-12-26, with the technical director's agreement, because separate GitHub identities turned out to be impossible (X-11): sections 1, 7 and 10, TST-01 and TST-11. Changed again that day because Puyang made the repository public: sections 6, 7, 8 and 10, TST-11. And again when the test rules were built: what may travel with a protected path, what is protected, and the form of the register (sections 1 and 8, TST-01). On 2026-12-29: how machines are compared, when Windows joins, and what recorded hashes block (sections 1, 2, 3 and 7).
 
 ## 1. Checks come from outside the code
 
@@ -39,7 +39,7 @@ Changing a tolerance in `docs/simulation/` needs the technical director, and loo
 | Failures | Published failure rates | 75 to 125 failures in a fleet sized to expect 100 |
 | Predicted bands | 1,000 flights with new seeds | At each instant checked, a 90% band holds the truth in 87% to 93% |
 
-**One register.** The folder `conformance/register/` lists every simulation case (`ORB-V3`) and design check (`REN-10`). `ids.toml`, which `cargo xtask register --write` makes from the documents, holds each id with its tolerance as written and a fingerprint of its words. So a change to a table of checks touches a protected path and goes through the technical director. A check with a test also has a row for each quantity, in a file of the package that wrote the test: expected value, tolerance, unit, source, venue and state. Every number in a tolerance must stand in the words of its check, or a note says how it follows from them. The venue says where it runs: design script (evidence made before there was code), component test, headless mission, software graphics or graphics card. Simulation rows are generated from validation tables with those columns. Tests hold no limits of their own: they report what they measured, and `cargo xtask conform` judges it. The [register's page](../../conformance/register/README.md) gives the form.
+**One register.** The folder `conformance/register/` lists every simulation case (`ORB-V3`) and design check (`REN-10`). `ids.toml`, which `cargo xtask register --write` makes from the documents, holds each id with its tolerance as written and a fingerprint of its words. So a change to a table of checks touches a protected path and goes through the technical director. A check with a test also has a row for each quantity, in a file of the package that wrote the test: expected value, tolerance, unit, source, venue and state. Every number in a tolerance must stand in the words of its check, or a note says how it follows from them. The venue says where it runs: design script (evidence made before there was code), component test, headless mission, software graphics, graphics card or several machines (a comparison of what each of them found, which one machine alone leaves out). Simulation rows are generated from validation tables with those columns. Tests hold no limits of their own: they report what they measured, and `cargo xtask conform` judges it. Where a rule holds for every field or every case, such as what goes into a hash, a row covers all of them, because a builder's own test leaves out exactly what the builder forgot (learned from the [planted errors](../production/x05/README.md)). The [register's page](../../conformance/register/README.md) gives the form.
 
 | State | Meaning | Blocks a merge |
 |---|---|---|
@@ -58,7 +58,7 @@ A **hash** is a short fingerprint of the whole World. A **seed** fixes a run's r
 | 1. Unit | Functions do what their author meant | Every change |
 | 2. Property: random inputs against a law | Saves return the same bits. Frame round trips return within 0.1 mm in a local scene, else one part in 10¹⁴ (ours). Mass, momentum and energy, with heat and work, balance within [02](02-simulation-runtime.md)'s limits or the integrator's tolerance | Every change; new seeds nightly |
 | 3. Conformance | Passing ids still pass | Every change, affected crates; all before merge |
-| 4. Repeatability | One hash on every machine in section 3 | Before merge; macOS nightly |
+| 4. Repeatability | One hash on every machine in section 3 | Before merge; macOS nightly, and Windows too until The Seat |
 | 5. Saves | Saving changes nothing (SAV-02); old saves run on ([04](04-saves-and-replay.md)) | Before merge |
 | 6. Scenarios | Procedures fly whole missions | Short before merge; all nightly |
 | 7. Shell | Golden images, checks such as REN-10, and runs of the drawn interface by raw input (TST-19) | 12 views before merge; about 120, and all ids, nightly |
@@ -91,15 +91,17 @@ Each gate also ends with a headless run of its own content.
 | Same | Release, newer instructions allowed | 4 | All | Fusing by the compiler or by us |
 | Same, emulating a 2008 processor (QEMU `-cpu Nehalem`) | Release | 4 | Short | Libraries that choose a method by processor |
 | Same | Debug | 4 | Short | Optimization |
-| Linux ARM64; Windows x86-64 with Microsoft's toolchain; macOS on Apple silicon (nightly) | Release | 4 | All | Processor, compiler and system |
+| Linux ARM64; Windows x86-64 with Microsoft's toolchain; macOS on Apple silicon (when: section 2) | Release | 4 | All | Processor, compiler and system |
 
 "All" is a static fire, `mr3-suborbital`, the 120 AU probe and a scenario per existing physics crate; "short" is their first 60 s. Every row also runs each `helio-math` function on 2 million fixed inputs plus edge cases, since flights reach only some.
 
 **Measured here.** Between a real processor and the emulated one, the platform's `sin` differed for 1,422 of 2 million inputs, and two portable libraries, over five functions, for none. Emulated contact physics was about 45 times slower, hence the short flights. `core-math` 1.4.0 compiled for the build machine's own processor and crashed on the older one until `TARGET_CPU` was set, so our builds set it. So far hashes match only on x86-64 Linux and *emulated* ARM64.
 
-A macOS mismatch closes the core to merges until halving the day's changes finds the cause and it is removed.
+A macOS mismatch closes the core to merges until halving the day's changes finds the cause and it is removed. The same goes for Windows until it joins the merge job, from The Seat on.
 
-**Baselines** are the recorded hashes of these flights and of loaded old saves, keyed by content hash. A change that alters one is refused unless labeled "alters results". Then, if every passing id still passes, the merge job records the new hashes and shows the reviewer which flights moved and by how much.
+**How machines are compared.** This comes with X-08 ([09](09-risks-and-first-experiments.md)). `conformance/same-bits` will have two parts. One flies the flights on a machine, runs the `repeat` commands of section 4 and writes the values and hashes to a file. The other reads the files of several machines as data and names what differs. In the merge job it will read those of Linux and ARM, and at night those of all four. So TST-07 is measured before every merge that changes more than documents, for the rungs that exist by then.
+
+**Baselines** are the recorded hashes of these flights and of loaded old saves, keyed by content hash. A change that alters one is refused unless labeled "alters results". Then, if every passing id still passes, the merge job records the new hashes and shows the reviewer which flights moved and by how much. Until that label exists (it comes with The Stand's interfaces), a hash that differs from the recorded one is shown and blocks nothing. Otherwise nobody could change a result on purpose: the guard keeps `baselines/` and code out of one change, and neither could go first.
 
 **Core version.** The build computes it from the core's source, locked libraries and compiler version. A replay re-simulates only with the same core version and planet data; its content travels with it (04). **Rejected.** A number raised by hand, which misses code that no flight reaches.
 
@@ -220,7 +222,7 @@ Minutes are our estimates, builds included. A **lane** is a set of jobs started 
 | Lane | Machine minutes |
 |---|---|
 | Merge: tests | Linux 20: build 4, rungs 1, 2, 3, 5, 6: 1 + 3 + 6 + 2 + 4 |
-| Merge: repeatability | Linux 12, ARM 8, Windows 15 |
+| Merge: repeatability | Linux 12, ARM 8, and Windows 15 from The Seat on |
 | Merge: shell | Linux 18: build 4, views 10, other checks 4 |
 | **One merge run** | Longest job 20 |
 | Nightly, The Stand | Linux 60, macOS 20, Windows 50 |
