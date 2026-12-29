@@ -17,6 +17,8 @@ Gates are those of [01-architecture.md](01-architecture.md); The Handover adds n
 | First public build | | | The Moon and Jupiter at close detail, the other listed bodies at distant detail | |
 | Later releases | Blankets | | Moon landing sites (II), Mars (IV) | Generator trial, public mod tools |
 
+The files of the Stand (section 7) grow once, at the Seat, by what a vehicle that flies needs: `[given]`, `[loads]`, `if`, new kinds of joint and channel, values and passes of a vehicle, and jobs on one unit. Nothing at the Stand reads them.
+
 ## 2. One definition, many products
 
 `helio-shape` is a core library that uses only `helio-math`: no GPU, files or clock. Rejected: meshes modeled offline, which cannot follow a parameter; a solid-modeling kernel such as OpenCascade, a large C++ dependency with no promise of identical results across platforms.
@@ -168,7 +170,7 @@ Content files are TOML 1.0, except Procedures, which use the language in 05 and 
 |---|---|---|---|
 | Family | Parameter ranges, shape, joints, channels, work, detail rules, acceptance ([7.1](#71-family-files)) | Us, modders | Stand |
 | Block | A family id and a value for every parameter ([7.2](#72-drafts-and-blocks)) | The Bench | Stand |
-| Vehicle | Parts, each a named block or another vehicle, and joints between their attachment points ([7.2](#72-drafts-and-blocks)). Its hash covers the hashes of its parts and is its own block, the one a certification names (05, section 11), so changing any part starts a new block of everything that contains it | The Bench | Stand |
+| Vehicle | Parts, each a named block or another vehicle, joints between their attachment points, and the values of the whole ([7.2](#72-drafts-and-blocks)). Its hash covers the hashes of its parts and is its own block, the one a certification names (05, section 11), so changing any part starts a new block of everything that contains it | The Bench | Stand |
 | Site | Position, and parameters that set its fixed works, throughput, starting stores, queue and workforce. A fixed work, such as the structure of a stand or the tower of a pad, has a type written like a family, but it is part of the Site and not an Article (game design 2.3): no block, Heritage or Margin Sheet. Its number only keys its test bias (simulation document 15, PRE-M1) ([7.2](#72-drafts-and-blocks)) | Us; the Manifest, when the player founds or expands a Site | Stand; the Manifest at the first public build |
 | Console overlay | Player edits by instrument id | The Bench | Stand |
 | Materials, text pack, scenario, manifest | | Us | Stand |
@@ -232,6 +234,7 @@ The example is shortened. The file the tests use has every parameter the schema 
 - **`step`** is the finest change the Bench makes. Every range has one. A value is a whole number of steps, counted from zero, and is kept as that count. One function of `helio-units` turns the count into SI, for the Bench, the file and the core alike, so nobody ever compares two roundings of one number.
 - **`default = "auto"`** is for a number the simulation can size, such as a wall by STR-M2 ([simulation document 03](../simulation/03-structures-and-mass.md)).
 - **`[constants]`** are numbers that depend on a choice, for expressions, which can't read a choice themselves. Whatever uses the constant uses the choice.
+- **What the vehicle gives.** An expression may name a figure that the part's block keeps from its vehicle, such as `engine_count` in the hours of a guidance unit ([7.2](#72-drafts-and-blocks)).
 - **`touches`** lists the subsystems a parameter belongs to. A new block keeps its Heritage on each subsystem that no changed value touches, a wall that `auto` made thicker included. A parameter without `touches` touches them all. Each part of the shape names its `subsystem`, and the check refuses a part that uses a parameter which doesn't touch it.
 
 **Shape, points to attach to and detail.**
@@ -240,7 +243,7 @@ The example is shortened. The file the tests use has every parameter the schema 
 |---|---|
 | `[shape.<part>]` | `subsystem`, `material`, `primitive` (section 1), `profile` with its arguments, `thickness`. `offset` puts a wall parallel to its profile. `at` and `axis` place the part, and `joint = "part.face"` ends it on another one (section 2) |
 | `[[shape.<part>.pieces]]` | The same fields once for each piece, where one part is several pieces, such as two domes or two pipes |
-| `[attach.<id>]` | `kind`, `on` (a part of the shape) and `at`. The kinds at the Stand are `thrust`, `propellant-line` and `tank` |
+| `[attach.<id>]` | `kind`, `on` (a part of the shape) and `at`. The kinds at the Stand are `thrust`, `propellant-line` and `tank`. A part that flies adds `ring`, with the `diameter` of its flange, `inside` and `skin`. A point of the kind `inside` that has a `volume` is a room, and one without is the foot of a box |
 | `[detail]` | The values of section 3: `fastener`, a diameter; `pitch`, between two bolts and in fastener diameters; `plate_width` |
 
 **Channels.**
@@ -254,6 +257,7 @@ The example is shortened. The file the tests use has every parameter the schema 
 | `needs_power` | `false` for an instrument that works without power, such as a mechanical gauge. `true` is the default. Such an instrument is read where it hangs. It is on no Console, and a Procedure that names it doesn't pass its check |
 | `states`, `default` | For a switch: the names of its states, such as `["shut", "open"]`, and the one it starts in |
 | `min`, `max`, `step`, `default` | For a setting. The ends and the default may be expressions. The default is rounded to its step and has to lie between the ends. `step` is one click of the control. The simulation takes any value between the ends and refuses others |
+| `if` | For a channel that not every design has, one comparison: `if = "radio_power > 0 W"`. It has `>` or `<` between two expressions, which name values and constants of the block and nothing else. When it is false, this design doesn't have the channel. It is on no Console, also not in `rows`, and a Procedure that names it doesn't pass its check |
 | `axis` | For a control: `pitch`, `yaw`, `roll`, `engine` or `sequence`, the axis that it is flown with ([design of Procedures](../design/procedures/09-the-cockpit.md), 9.6). A control on board without it belongs to `systems` |
 | `position` | The position on the loop that speaks for this channel, from the closed list of the [design of Procedures](../design/procedures/10-the-loop-and-the-checks.md), 10.1. At the head of the file it holds for the whole family |
 | `shown_in` | `"kPa"`, for a pressure of air. Any other pressure is shown in bar |
@@ -278,9 +282,19 @@ Every kind of measured channel has one dimension, frozen with its name, and one 
 | `measure.angle` | angle | ° |
 | `measure.turn` | angle per time | ° per second |
 | `measure.voltage` | voltage | V |
+| `measure.power` | power | W |
+| `measure.signal` | power, drawn by its logarithm | dBm |
+| `measure.dose` | absorbed dose | krad |
+| `measure.dose-rate` | absorbed dose per time | mGy/h |
+| `measure.field` | magnetic flux density | nT |
+| `measure.count-rate` | a number per time | per second |
 | `measure.state` | true or false | the family's words for yes and no |
 
-How well a sensor measures, and what several of them do together, belongs to the simulation documents and is not in the file. No channel may be called `design`, `sigma`, `age`, `valid` or `wanted`, because a Procedure reads the design of a part, and what goes with a reading or an order, by these words ([05](05-procedures-and-mods.md), section 6).
+- **A state is a contact** and not a sensor that measures: no `sensors`, no `full_scale`, no band, no cost.
+- **The scale of a signal** begins at -180 dBm and not at 0, and its end is rounded up to whole tens.
+- **A file writes other units than the screen shows** where the grammar of 05 has no such unit: watts for a signal, grays for a dose, hertz for counts. -50 dBm is `10 nW`, and 100 krad are `1 kGy`.
+
+How well a sensor measures, and what several of them do together, belongs to the simulation documents and is not in the file. No channel may be called `design`, `loads`, `sigma`, `age`, `valid` or `wanted`, because a Procedure reads the design of a part, and what goes with a reading or an order, by these words ([05](05-procedures-and-mods.md), section 6).
 
 **The order on the Console.** A file can say in which rows its channels stand:
 
@@ -295,6 +309,27 @@ rows = [
 `rows` is optional. Every name has to be a channel of this file and may stand once. Channels that no row names follow in the order of the file. Order and grouping are all it says: no positions, sizes or colors. What the generator makes of it is in the [design of the Console](../design/procedures/05-the-console.md).
 
 **Work.** `[work.build]`, `[work.mount]`, `[work.firing]` and `[work.turnaround]` say what a design costs in hours of labor, entry by entry. `[work.mount]` is charged when a part goes onto the stand, `[work.firing]` before every firing. An expression here may also name calculated figures, such as `dry_mass`, and in `[work.firing]` and `[work.turnaround]` figures of the plan, such as `loaded_mass`, from a closed list of the schema. In `[work.build]` and `[work.mount]` it never names one. Until there is a plan, the Bench shows a firing with full tanks. Calculated figures are the calculation's own numbers, never the agency's estimate and never the truth. Otherwise a test would change the price of a design, and a price could give away a hidden flaw.
+
+**Jobs on one unit.** `[work.teardown]` and `[work.overhaul]` say what it costs to take a unit apart and to put it right again ([design of Articles, 10.3 and 10.4](../design/articles/10-wear-teardown-life-support.md#103-taking-a-unit-apart)). A kind without the table doesn't have the job. In these two and in `[work.turnaround]` an expression may also name the unit's own hours of building: `build_hours` for all of them, and one entry of `[work.build]` by its name with `build_` in front. No parameter or constant may have such a name. What the last use left behind comes from the schema, such as `torn` of a parachute pack, which is 1 after a tear and otherwise 0.
+
+```toml
+[work.teardown]
+open_up = "= 0.10 * build_hours"
+
+[work.turnaround]
+refit   = "= build_canopies * (0.5 + 0.5 * torn)"
+```
+
+**What a part draws.** `[loads]` lists what hangs on the electric line of the part's stage ([simulation document 06](../simulation/06-thermal-and-power.md), THP-M11):
+
+```toml
+[loads]
+receiver = { power = "= copies * 14.7 W * has_radio", priority = 1 }
+sender   = { power = "= copies * 4 * radio_power", priority = 2 }
+```
+
+- **The schema names the loads** and says in code when each one draws, such as valves while they are open. The file gives the power and the priority, from 0 to 6. Loads with the highest number are switched off first. The figure `power` of the part is the sum of all.
+- **The player may change a priority,** by hand or in a Procedure. `guidance.loads.sender` is its address, a setting from 0 to 6 in whole steps. It belongs to the unit and not to the block, so it costs nothing and makes no new block. A fresh Console doesn't show it.
 
 **A family may list technologies,** such as radioisotope generators in the power family. Each has an id and its own `status`, and a Study can open it on its own. A block that uses one names it, shows its label and meets the acceptance rule for that status.
 
@@ -333,7 +368,8 @@ throat_diameter = "thrust = 230 kN"
 - **Hidden truth never depends on a design's name, number or `[solve]`.** It is drawn from the campaign seed and the design's own numbers and choices, by the rules of simulation documents [10](../simulation/10-failures-and-reliability.md) (FLR-M5) and [15](../simulation/15-prediction-and-explanation.md) (PRE-M1). What those rules don't name, such as the number of sensors, redraws nothing. What the agency has learned and fixed takes flaws out of a design and never puts one in ([04](04-saves-and-replay.md), section 3).
 - **Rehearsing a draft in the Simulator does not make it a block.**
 - **A block in a pack has an `id`,** such as `base.stand-engine`, which doesn't count in its hash. A scenario lists by id the blocks that the agency starts with, and that order gives them their numbers.
-- **A vehicle has drafts too.** Its draft lists its parts by name, and each is a draft or a block. It has a `[solve]` of its own for the pairs that join two parts, such as `oxygen.barrel_length = "oxygen.burn_time = 90 s"`, which the vehicle's schema lists. The Commit turns the parts into blocks first and then the vehicle.
+- **A vehicle has drafts too.** Its draft lists its parts by name, and each is a draft or a block. It has a `[solve]` of its own for the pairs that join two parts, such as `oxygen.barrel_length = "oxygen.burn_time = 90 s"`, which the vehicle's schema lists. A result may belong to a stage, such as `stage1.speed_gained`, so no part may be called `stage` with a number. The Commit turns the parts into blocks first and then the vehicle.
+- **A vehicle has values of its own,** in `[values]`, for what belongs to no part. `vehicle/1` fixes in code which there are, with range, step and default, as a family's schema does. In Era I it is one, `wind_allowance`, the wind for which walls and steering are sized. They count in the vehicle's hash.
 
 ```toml
 schema = "vehicle/1"
@@ -353,11 +389,35 @@ from = "alcohol.outlet"
 to   = "engine.fuel_inlet"
 ```
 
+**What a vehicle gives its parts.** Some parts can't be worked out alone. A wall has to know what stands on it, and a parachute what hangs on it. So `vehicle/1` works out a list of figures, such as `line_load` or `landing_mass`, and the schema of a part names those that it takes, each with the figure that counts while the part is alone on the Bench ([design of Articles, 7.4](../design/articles/07-vehicles.md#74-what-a-part-is-given-by-its-vehicle)). A part never names the vehicle or another part.
+
+- **A block keeps those on which its shape, its mass or its hours depend,** in a table `[given]`. The schema says which these are, and which subsystems each one touches, as `touches` does for a value. They count in the hash. So a guidance unit made for other engines is another block, and what a unit costs still depends on its block alone.
+- **The others leave no trace in the block.** `line_load` only sizes a wall, whose number is a value already, and stands on a line of the sheet. So a heavier nose makes no new block of a tank whose wall stays as it was.
+- **A part that is already a block** keeps what it was given, whatever vehicle it goes into. If the vehicle asks more of it, a line of the sheet is past its limit, and that refuses nothing.
+- **The program writes `[given]`,** each figure in SI units as the shortest decimal that reads back as the same number. A draft has no such table.
+
+```toml
+[given]                        # in the block of a guidance unit
+engine_count    = 1
+engine_pressure = "1600000 Pa"
+engine_throat   = "0.12 m"
+engine_thrust   = "93800 N"
+```
+
+**Joints of a vehicle that flies** are of three kinds more ([design of Articles, 7.3](../design/articles/07-vehicles.md#73-how-parts-are-joined)).
+
+| Kind | Rule |
+|---|---|
+| `ring` | Two flanges, whose diameters may differ by 10 mm. One ring carries one part. Only a fairing and the payload under it share one |
+| `inside` | The foot of a box in a room. A room takes many boxes. The joint may have a `height`, from the lower end of the room to the middle of the box. Without it the box stands in the middle |
+| `skin` | What a box has outside, such as an antenna. It needs no joint. The program puts it on the wall of the part in which the box stands |
+
 **A vehicle names no Site.** Every attachment point has a kind (section 2). When an article is mounted, a fixed work of the Site takes each of its free points with a free point of its own of the same kind, the parts in alphabetical order, and the work's own points too. If one is missing, the article doesn't fit there.
 
 **A Site file** gives a position, and for each fixed work its type, its places and its values. The type is a file of its own with a schema such as `work.test-stand/1`. It is written like a family, with `[parameters]`, a shape, points to attach to and channels, but without subsystems and work. Beside the works stand the stores, the crews and the jobs.
 
 - **A job** names its crew, the job it follows (`after`), its hours and its shortest time. `hours` is what the Site itself adds. Hours and shortest time are 0 if left out. `after = "firing"` follows the firing, and a job without `after` follows nothing. A crew does one job at a time, in the order in which they were booked, and finishes what it has begun. When a job ends, everything that its end books is in the queue before the crew takes the next one. A job that names in `after` one of the same firing goes in right behind that one, before all that the crew hasn't begun. So `repair` stands before a count that was already waiting, and before `refit`.
+- **Two jobs belong to no firing.** The player orders `teardown` and `overhaul` for one unit that no count is waiting for. They have no `after`. The Site gives their crew and shortest time, and the unit its hours (7.1).
 - **A store** has `holds`, what it has when full, and `refilled`, the time in which an empty one fills up, at a steady rate that begins as soon as something is taken.
 - **A crew** is a number of people and the hours of each in a day.
 - **What depends on the article** that stands on a work can't be in the file of its type, because a file names nothing of another. The schema holds it. In `work.test-stand/1` that is one rule: the settings `oxygen_load` and `alcohol_load` end at the `capacity` of the tank that they fill, rounded down to a whole step, and they start there when that tank is mounted. The file gives the range that no tank exceeds ([design of Articles, 5.3](../design/articles/05-a-firing.md)).
@@ -406,10 +466,15 @@ fn settle(content: &Content, draft: &Draft) -> Result<Values, Vec<Reason>>;
 fn design(content: &Content, values: &Values, firing: Option<&Firing>, known: &Known) -> Design;
 ```
 
-- **`settle` works in a fixed order.** First the pairs, such as thrust and throat diameter. The player types either one of a pair, and may hold a result, such as a thrust, through later edits. Then the walls, each after everything it carries. While pairs are solved, a wall on `auto` counts as the default its schema names, 2.5 mm for an engine. In a vehicle, walls are sized for the loads of the whole. A part that is already a block never changes. A sized number is rounded up to its `step`, a solved one to the nearest. A sized number below its range takes the low end. One above it, and a solved number outside its range, is a reason. The Bench shows the thrust that comes out, not the one typed, and every margin is judged with the rounded numbers.
+- **`settle` works in a fixed order.** First the pairs, such as thrust and throat diameter. The player types either one of a pair, and may hold a result, such as a thrust, through later edits. Then the walls, each after everything it carries. While pairs are solved, a wall on `auto` counts as the default its schema names, 2.5 mm for an engine. A part that is already a block never changes. A sized number is rounded up to its `step`, a solved one to the nearest. A sized number below its range takes the low end. One above it, and a solved number outside its range, is a reason. The Bench shows the thrust that comes out, not the one typed, and every margin is judged with the rounded numbers.
 - **Pairs that depend on each other** are solved in the schema's order, round after round, until no value moves by more than a hundredth of its step, in at most 20 rounds. Only then is each rounded, once. The rounds start from the defaults and not from what is on the screen, so the same draft gives the same values however the player got there. On the way a value stays inside its range. One that ends at an end of it and misses its result is `out-of-range`. If one still moves after 20 rounds, the reason is `results-do-not-agree`. The hardest case known, three held results of an engine, takes 11 rounds ([design of Articles, 3.6](../design/articles/03-liquid-engine.md#36-results-the-player-can-type)).
+- **A vehicle settles in passes,** because a wall carries what stands on it and is itself a load. First each part settles on its own, with the figures that count while it stands alone. Then every wall that the vehicle loads, and any other such number on `auto`, goes back to its thinnest step. Each pass does three things. It solves the vehicle's own pairs with the masses that the last pass left. It works out what the vehicle gives its parts. And it settles again each part for which one of these has changed, but a number that the vehicle loads only grows, to the first step that holds. The passes end after one in which no wall grew, no figure that a block keeps changed, and no solved value moved by more than a hundredth of its step. Then the solved values are rounded, once, and the passes go on with these numbers until nothing changes any more.
+  - Neither the order of the parts nor the walls of an older draft matter.
+  - A figure that a block keeps and that hangs on a mass is rounded by the schema, such as `landing_mass` up to a whole kilogram. Otherwise the passes would never end.
+  - If 20 passes in all aren't enough, the reason is `walls-never-settle` with the part whose wall still grows, or `results-do-not-agree` if only a solved value still moves. Our reference vehicles take two or three.
+  - A wall is never thinner than its load asks for. It can end one step thicker, because parts below it that grow heavier make the liftoff gentler for what is above.
 - **`known` is what the agency knows,** which the bands need, and nothing else. The truth is never an argument.
-- **A firing is a plan, a Site and the units.** `settle` never sees one, so the same draft gives the same values on every stand. A block is built without one, and what a unit costs to build depends on its values alone.
+- **A firing is a plan, a Site and the units.** `settle` never sees one, so the same draft gives the same values on every stand. A block is built without one, and what a unit costs to build depends on its block alone.
 - **Five more pure functions in `helio-design`** answer what the Bench asks besides: the nearest value that closes, the values that move a line of the sheet, the subsystems that differ between two blocks, the hours for drawings and tools given the built blocks, and hours into days for a Site. The first two need many calls of `design` and are outside the 5 ms below. The nearest value is worked out when a design doesn't close and the hand has rested for 100 ms, the values that move a line when the player picks it. The core charges with the same functions, so what is shown is what is charged.
 - **The core calls `design` again when the player Commits,** and works with its own answer, not with the one on the screen. It refuses a value outside its range or off its step, and a design that has no solution. A negative margin refuses nothing, because building a bad engine is the player's right.
 - **The interface never calls physics.** `helio-driver` runs the functions on a worker thread, and the result reaches the Bench as a part of `helio-view`.
@@ -490,6 +555,8 @@ Calibration: render each reference Article with seeded defects (missing bolt cir
 | CON-23 | `helio content check` refuses a family file, naming file, line and field, for each of these: a parameter's range without a step, or with an end or a default that isn't a whole number of steps; a default outside its range; a propellant, cycle or injector that the schema doesn't list, or a material that the library doesn't have; a `by`, also of a constant, that names no choice, misses one of its names or loops; a part of the shape that uses a parameter which doesn't touch its subsystem; a critical measured channel that allows no sensor; a `[work]` entry that names an unknown figure or doesn't come out in hours; a missing parameter that the schema names. |
 | CON-24 | For every base family, and for a vehicle of one engine, an oxygen tank and a fuel tank, at its defaults and at 1,000 seeded random drafts, `settle` gives values that a second `settle` leaves unchanged, each on its step and in its range. It gives a reason only where a scan of the held values finds no solution either, or where a wall's rule asks for more than the top of its range. A sized wall is no thinner than its rule asks for, and less than one step thicker unless it stands at the low end of its range. No step to either side of a solved value comes closer to what the player typed. In a vehicle, a part that is already a block comes back unchanged. A block written as text and read again has the same bits and the same hash. |
 | CON-25 | At the drafts of CON-24, the figures, margins and work that the core works out at the Commit equal the Bench's bit for bit, and work is the same whatever the agency knows. The core refuses, by name, a value outside its range or off its step and a design without a solution, and takes one with a negative margin. |
+| CON-26 | `helio content check` refuses, naming file, line and field: an `if` that names a choice or a calculated figure, or that isn't one comparison; an entry of `[loads]` that the schema doesn't name, whose power isn't a power, or whose priority isn't a whole number from 0 to 6; a `measure.state` with sensors or a full scale; an expression that names a given figure which the block doesn't keep; a parameter called `build_hours`; in a vehicle an unknown key in `[values]`, a part called `stage1`, a `height` on a joint that isn't `inside`, and two parts on one ring that aren't a fairing and its payload. |
+| CON-27 | For `base.sounding-rocket` and `base.first-hop` as drafts, with each pair of the vehicle's `[solve]` held at five results, at the defaults and at 200 seeded random values of the parts: `settle` gives the same bits with the parts listed in three other orders and when it is asked again from its own answer. No step to either side of a solved value comes closer to what was typed by more than a hundredth of what a step changes. No wall is thinner than its load asks for, or more than one step thicker. A heavier nose that leaves a tank's wall as it was leaves its block as it was, and other engines make another block of the guidance unit. |
 
 ## Open questions
 

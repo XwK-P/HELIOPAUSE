@@ -839,7 +839,7 @@ Hull sections with fins, capsule and heat shield, separation, thrusters, recover
 - builder, content, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
 - Starts after: [seat/interfaces](#seatinterfaces), [stand/content](#standcontent), [stand/shapes](#standshapes), [stand/bands](#standbands), [ground/doc-families](#grounddoc-families), [seat/tests](#seattests)
 - Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/thrusters`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/families/structure`, `packs/base/reference/first-hop`, `packs/base/sites/pad`, `packs/base/sites/large-stand`
-- Must turn to passing: CON-05, BEN-30, BEN-31
+- Must turn to passing: CON-05, CON-26, CON-27, BEN-30, BEN-31
 - Delivers: Site: pad
 
 <a id="seatpull-back"></a>**Build the Pull-Back** (`seat/pull-back`)

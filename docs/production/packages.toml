@@ -1577,7 +1577,7 @@ owns = [
   "packs/base/families/guidance", "packs/base/families/instruments", "packs/base/families/structure",
   "packs/base/reference/first-hop", "packs/base/sites/pad", "packs/base/sites/large-stand",
 ]
-checks = ["CON-05", "BEN-30", "BEN-31"]
+checks = ["CON-05", "CON-26", "CON-27", "BEN-30", "BEN-31"]
 covers = ["site-pad"]
 
 [[package]]

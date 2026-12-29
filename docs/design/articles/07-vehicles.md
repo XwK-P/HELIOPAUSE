@@ -392,7 +392,7 @@ joints = [
 ]
 
 [values]
-wind_allowance = "2000 Pa rad"
+wind_allowance = "2000 Pa*rad"
 
 [parts]
 alcohol          = "base.hop-alcohol-tank"

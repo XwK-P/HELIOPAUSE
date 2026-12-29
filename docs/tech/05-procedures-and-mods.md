@@ -190,13 +190,13 @@ unit     = part {("*"|"/") part}
 part     = symbol ["^" ["-"] digit]
 symbol   = whole | [prefix] base          (* longest match *)
 prefix   = "n"|"u"|"µ"|"m"|"c"|"k"|"M"|"G"
-base     = "m"|"g"|"s"|"A"|"K"|"mol"|"rad"|"N"|"Pa"|"J"|"W"|"Hz"|"V"|"ohm"|"Gy"|"Sv"|"L"
-whole    = "kg"|"min"|"h"|"d"|"yr"|"deg"|"t"|"AU"|"bar"|"g0"|"%"
+base     = "m"|"g"|"s"|"A"|"K"|"mol"|"rad"|"N"|"Pa"|"J"|"W"|"Hz"|"V"|"ohm"|"Gy"|"Sv"|"L"|"T"
+whole    = "kg"|"min"|"h"|"d"|"yr"|"deg"|"t"|"AU"|"bar"|"g0"|"Wh"|"%"
 ```
 
 - A block is indented two spaces; four more continue a statement. `#` starts a comment. A block on the same line as its statement holds one statement without blocks of its own, so an `else:` always belongs to the statement it lines up with.
 - A `name` is lower-case letters, digits and `_`, starting with a letter. An `id` joins names and digits with `.` or `-`. A `type` is a dimension such as `speed`, or `date`, `number`, `count` or `bool`.
-- Quoted words in the statement grammar are reserved, except `on`. After a dot in an address any word is allowed, so `engine[1].start` is a channel. Only `design`, `sigma`, `age`, `valid` and `wanted` have a meaning of their own there (section 6). A unit is read only directly after a number, so `min(a, b)` is a call.
+- Quoted words in the statement grammar are reserved, except `on`. After a dot in an address any word is allowed, so `engine[1].start` is a channel. Only `design`, `loads`, `sigma`, `age`, `valid` and `wanted` have a meaning of their own there (section 6). A unit is read only directly after a number, so `min(a, b)` is a call.
 - A Procedure is stored as a text file whose name ends in `.procedure`.
 - `is` compares states, counts and truth values; quantities have no equality test. `?` is a gap from the sentence view, which saves but will not run. A new empty block holds one `?`.
 - Temperatures are written in kelvin. The interface can show Celsius, but text can't use it, because the minus sign in `-40 degC` would apply after the conversion.
@@ -214,6 +214,8 @@ A channel is one measured or commandable quantity of a vehicle or Site: `engine[
 **One reading, several sensors.** `engine.chamber_pc` is one reading, made of all sensors fitted (simulation document 10, FLR-M12). `engine.chamber_pc[2]` is the second sensor alone, invalid only when that one is silent.
 
 **The design of a part can be read too.** `engine.design.chamber_pressure` is a value of its block or one of its calculated figures, never the agency's estimate and never the truth. The host gives the number once, when the run starts, so a stored module can serve another block. It is always valid and has no `.sigma` and no `.age`. No family may call a channel `design`.
+
+**What is switched off first when electricity runs short** can be ordered too. `guidance.loads.sender` is the priority of that load, a setting from 0 to 6 in whole steps ([06](06-content-and-assets.md), 7.1).
 
 **What the flight's run wants can be read too.** `guidance.pitch.wanted` is the value that the run of the flight (section 7) ordered last for a control, also if the order was dropped or the Copilot has the axis. Only a control with a state has one, because a verb is an act of its moment. It passes on with `start`. An abort that empties the hand (section 7) forgets it, and for the three angles so does a change of the zero that they count from. Without such an order, or when the part is gone, it is invalid, and that is never a fault, however long it lasts. It has no `.sigma` and no `.age`. On the ground it arrives with the telemetry. The Copilot flies by it.
 

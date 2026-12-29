@@ -274,6 +274,8 @@ CON-22 = { in = "docs/tech/06-content-and-assets.md", words = "07f58e6f" }
 CON-23 = { in = "docs/tech/06-content-and-assets.md", words = "d09c8fbe" }
 CON-24 = { in = "docs/tech/06-content-and-assets.md", words = "b3329299" }
 CON-25 = { in = "docs/tech/06-content-and-assets.md", words = "a76d88bc" }
+CON-26 = { in = "docs/tech/06-content-and-assets.md", words = "4786b1e0" }
+CON-27 = { in = "docs/tech/06-content-and-assets.md", words = "b4ca686f" }
 CRW-V1 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "1%", words = "6b68366e" }
 CRW-V10 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "5e5cb486" }
 CRW-V11 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "66427735" }
