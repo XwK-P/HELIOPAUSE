@@ -132,7 +132,7 @@ The examples that tests use are a diameter of 10 m with a relief pressure of 30 
 
 In the file the default is `"= max(1.05 bar, relief_pressure - 0.5 bar)"`: 2.4 bar for the oxygen tank and 2.2 bar for the alcohol tank. A switch names its states in the order above. A regulator can be set up to the point where the relief valve opens. The tank then breathes gas out through the valve, which costs nitrogen and shows.
 
-Filling and draining belong to the stand, not to the tank (5.3).
+Filling and draining belong to the stand, not to the tank (5.3). Without power the vent, the gas supply and the feed valve stay where they are, and the regulator goes on holding its pressure.
 
 ## 4.8 Readings
 

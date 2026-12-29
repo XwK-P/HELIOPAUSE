@@ -25,7 +25,7 @@ An id is never used twice. The file format, `settle` and the promise that Bench 
 | BEN-17 | The bill: a firing of the supplied article, the same with another engine, a unit of engine block 1 at each quality level from A to D, and the first unit of design B at levels C and A | 727 h and 5.1 days, 847 h and 6.1 days, 7,829 h, 5,872 h, 4,893 h and 3,914 h, 8,941 h and 27.9 days, and 12,073 h and 37.7 days, each within 1% | 1.7, 5.7, 5.8 | Component test |
 | BEN-18 | Every way to break it: each of the 15 rows of 5.6 in 20 campaigns with the supplied sensors and hardware surprises on. A campaign in which a flaw stops the engine first, or a ringing chamber in the row of many firings, is replaced by the next seed and counted | What the row says happens in at least as many of the 20 as its last column says. After `inspect`, the Why trace shows every event of the row's chain, in its order: 100%. Another cause stands beside it only with a tenth of the share or more. Where the engine lives, the trace is asked for at event 3. At most 3 campaigns of a row are replaced | GDD 3.3. PRE-M11 follows every cause with a share of 10% or more | Headless mission |
 | BEN-19 | A sensor that isn't there: 70 s without `pump_speed`, the wall of steel without `throat_wall_temp`, the area ratio of 12 without `vibration`, and one engine fired until its bearing fails without `vibration`, each in 5 campaigns. An engine that survives is fired again. A campaign in which a flaw comes first is replaced by the next seed | The trace says "unknown beyond this point" and names that reading in 20 of 20. 0 links are guessed | GDD 5.10. A crossed limit is shown only by the channel that reads its quantity (document 15, event types) | Headless mission |
-| BEN-20 | No power: the stand's `power` goes off with both tanks shut and at 2.0 bar, and stays off for an hour, in which the boiling oxygen lifts its tank to the relief pressure | Before and after, both `gas_gauge`, `nitrogen_gauge` and `air_thermometer` read within 4.5% of full scale of the truth. All other channels say "no power". A Procedure that names one of these instruments doesn't pass its check | 1.8. Three standard deviations of 1.5% | Headless mission |
+| BEN-20 | No power: the stand's `power` goes off with both tanks shut and at 2.0 bar, and stays off for an hour, in which the boiling oxygen lifts its tank to the relief pressure. Then the supplied plan is fired in two copies of one campaign. In one the power goes off 10 s after the start and on again 10 s later. In the other `engine.shutdown` is given 10 s after the start | Before and after the hour, both `gas_gauge`, `nitrogen_gauge` and `air_thermometer` read within 4.5% of full scale of the truth. All other channels say "no power". A Procedure that names one of these instruments doesn't pass its check. While the power is off, the true thrust in the first copy is that in the second within 1% of the rated thrust, at every step of 10 ms, and the valves of tanks and stand stay where they stood. The engine doesn't start again when the power comes back | 1.8, 3.8, 4.7. Three standard deviations of 1.5%. The 1% is ours | Headless mission |
 | BEN-21 | The drawing is the design: inside diameters of throat, chamber and exit, chamber length and length of designs A to J, and inside diameter, barrel and length of both tanks, measured on the shapes. Then the walls and skins | At most 0.1 mm from the values and from the formulas of 3.5, 3.11 and 4.5, and 0.01 mm for walls and skins. The figures printed in 3.12 and 4.5 are rounded, to 1 and 10 mm | 3.11, 4.10 | Component test |
 | BEN-22 | Drafts are free: 1,000 seeded edits, undos and rehearsals in a campaign with its clock paused | Every edit changes the draft, and the World's hash never changes. Every undo gives back the draft before it to the last bit. Hours charged: 0 | 1.4 | Headless mission |
 | BEN-23 | In view: the Bench with the supplied article and with design E, in a window of 1280 by 720 points, at three quarters, once and twice the text size | What 2.1 calls always in view is whole, `burnout` and `tone` of design E with it: 0 cut or covered. Every other line is reached by scrolling the sheet | 2.1. GDD 8.7 | Software graphics |
@@ -58,7 +58,7 @@ What a machine can't measure is on the feel list: whether dragging a dimension f
 | Question | Designing an engine and a tank | Paying for a firing | What a test would teach |
 |---|---|---|---|
 | 1. Which noun? | Article | Site, for its workforce and queue | Record |
-| 2. Prediction, Commit, finding out, hand-over | The sheet and the Lines are the prediction. The Commit is to build. The firing finds out. The block is what a Procedure is certified on | The bill is the prediction, exact by design. The Commit to fire spends it. Serves the firing | The forecast band is the prediction, and the firing shows whether it was right. Serves the choice of the next firing |
+| 2. Prediction, Commit, finding out, hand-over | The sheet and the Lines are the prediction. The Commit is to build. The firing finds out. The block is what a Procedure is certified on | The bill is the prediction, exact by design. The Commit that starts the count spends it. Serves the firing | The forecast band is the prediction, and the firing shows whether it was right. Serves the choice of the next firing |
 | 3. Which place? | The Bench | The Bench, and the date on the Manifest | The Bench |
 | 4. Headless, and against what? | Yes, with the same functions. Engine and tank against published hardware in documents 02 and 03 (Redstone A-7 and others). Our ten designs are a second calculation, not an outside reference | Yes. The pace against the Redstone stand's record (5.7). No outside reference for single jobs | Yes. PRE-M3 has its own checks |
 | 5. Help: work or outcome? | Not Help. Typing a thrust in place of a throat saves arithmetic and changes no engine | Not Help | Not Help |
@@ -66,20 +66,17 @@ What a machine can't measure is on the feel list: whether dragging a dimension f
 
 ## 6.3 What this document needs from others
 
-**Procedures and the Console**
+**Procedures, the Console and the Record** have first halves of their own now ([Procedures](../procedures/README.md), [Record](../record/README.md)). What we asked of them and of the technical design is settled:
 
-- **The supplied Procedure for a firing,** `base.static-fire`, as 5.4 describes it. Its `given` lines have the names and defaults of 5.4. It waits at one Commit Gate with the needs of 5.4. It loads by `oxygen_fill` and `alcohol_fill`, moves `vent`, `gas_supply` and `feed_valve` of each tank, turns on `deluge`, starts, shuts down after `duration`, and watches one limit: 1.2 times the rated chamber pressure. Each row of the first table of 5.6 changes one or two of its values.
-- **A place for instruments that are on no Console** (1.8): how a player looks at a gauge that hangs on a tank.
-- **Which lines raise a caution** when their limit is crossed in a firing. We propose all lines of the groups "Loads and wear" and "Heat" that a reading shows.
-- **How a waiver names a line:** by its id.
-- **Which values of 5.4 are conditions of an Envelope.** We propose throttle, mixture, duration and tank pressures, and not the loads.
-
-**The Record**
-
-- For each subsystem of a draft: kept or not, and from which block. For each figure: its band, and the tested blocks that it rests on.
-- The Heritage of 5.9 as the state on the first day.
-- The words "unknown beyond this point" with the name of the reading that would have gone further (BEN-19).
-- The biography of a unit, with its quality level, its firings, what each has used up, and sensors added later (1.4).
+| Question | Answer |
+|---|---|
+| The supplied Procedure for a firing | Procedures 2.1, as 5.4 describes it. Each row of the first table of 5.6 changes one or two of its values |
+| Which readings raise a caution or a warning | Procedures 4.6 |
+| How a waiver names a line, and which values of the plan are conditions of an Envelope | Procedures 4.11 |
+| How a player looks at a gauge that is on no Console | Procedures 5.9 |
+| What stands beside a subsystem, a figure and a unit, and the first day | REC 6.2, 6.3, 6.5 and 6.7 |
+| What a trace says where a reading is missing (BEN-19) | REC 4.5 and 4.11 |
+| How the stand's two loads know the capacity of a tank (5.3) | The schema `work.test-stand/1` holds the rule: technical design 06, section 7.2 |
 
 **The interface direction**
 
@@ -100,12 +97,7 @@ What a machine can't measure is on the feel list: whether dragging a dimension f
 
 **The simulation**
 
-- **Document 15:** new runs at every edit and not only after a move of 5% (PRE-M7, our 2.2). A tank that runs dry before the planned stop has its load and the planned duration as causes (PRE-M10, our 5.6).
-
-**The work packages**
-
-- **Six models** that these documents use belong to no package of the first playable stage. Three are whole: the growth of a part's mass (STR-M3), the life of a tank under pressure (STR-M13), which today is on the list of later models, and the flaws and quality levels of a unit (FLR-M6). Of three the Stand needs a part: the likeness of two designs (FLR-M5), the explosion and what it takes with it (FLR-M9), and the five conditions of a firing (PRE-M9).
-- **Files that `stand/content` writes** outside the folders it has today: `packs/base/pack.toml`, `packs/base/text/stand` with every name and sentence of these documents, and `packs/base/bodies/earth` in a first form, without ground or sky, because a Site names its body.
+- **Document 15:** new runs at every edit and not only after a move of 5% (PRE-M7, our 2.2).
 
 ## 6.4 Later names
 
