@@ -188,7 +188,7 @@ fn part(m: ptr<function, March>, r: Ray, a: f32, b: f32, noise: vec4f) {
 fn movement(r: Ray, uv: vec2f, t: f32) -> vec2f {
     let p = r.origin + r.dir * t;
     let v = billow_speed(p, textureSampleLevel(flow, linear_clamp, grid_uv(p), 0.0).xyz);
-    let q = frame.prev_view_proj * vec4f(p - v * steam.dt, 1.0);
+    let q = frame.prev_view_proj * vec4f(p - v * steam.passed, 1.0);
     return vec2f(q.x / q.w, -q.y / q.w) * 0.5 + 0.5 - uv + vec2f(frame.jitter.x, -frame.jitter.y) * 0.5;
 }
 

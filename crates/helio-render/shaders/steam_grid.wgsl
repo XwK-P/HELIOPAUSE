@@ -4,7 +4,7 @@
 
 struct Steam {
     center: vec3f,          // where the cells are smallest
-    dt: f32,                // of the step before this picture, 0 where the cloud took none
+    dt: f32,                // of the last step
     stretch: vec3f,         // distance over which cells start to grow
     time: f32,
     first: vec3f,
@@ -30,6 +30,9 @@ struct Steam {
     layer_age: vec2f,       // seconds since each layer of detail was laid down
     layer_weight: vec2f,
     layer_shift: array<vec4f, 2>,
+    since: f32,             // time from the last step to this picture,
+    passed: f32,            // and from the last picture to this one
+    spare: vec2f,
     turbine: vec4f,         // where the turbine's exhaust pipe ends, and its flow, kg/s
     clusters: array<vec4f, 4>,  // brightness-weighted places of the fire's parts
 }

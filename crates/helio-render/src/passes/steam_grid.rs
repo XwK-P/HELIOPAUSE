@@ -38,6 +38,11 @@ pub struct SteamUniform {
     pub layer_age: [f32; 2],
     pub layer_weight: [f32; 2],
     pub layer_shift: [Vec4; 2],
+    /// Time from the last step to this picture, s.
+    pub since: f32,
+    /// Time from the last picture to this one, s.
+    pub passed: f32,
+    pub spare: [f32; 2],
     pub turbine: Vec4,
     pub clusters: [Vec4; 4],
 }

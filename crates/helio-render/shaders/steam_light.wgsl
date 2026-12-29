@@ -23,6 +23,7 @@
 @group(2) @binding(7) var billows: texture_3d<f32>;
 @group(2) @binding(8) var toward: texture_3d<f32>;
 @group(2) @binding(9) var inward: texture_3d<f32>;
+@group(2) @binding(10) var shadow: texture_3d<f32>;
 //!include light
 
 const SIMILAR: f32 = 0.11;
@@ -60,17 +61,33 @@ fn through(p: vec3f, light: vec3f, steps: i32) -> f32 {
     return exp(-depth * SIMILAR);
 }
 
+// How much of the light from each part of the fire the steam lets through to here.
 @compute @workgroup_size(4, 4, 4)
 fn shade(@builtin(global_invocation_id) id: vec3u) {
     if outside(id) { return; }
     let p = place(id);
     var share = vec4f(1.0);
-    var light = vec3f(0.0);
-    var toward = vec3f(0.0);
-    var bright = 0.0;
     if frame.emitter_count > 0u {
         for (var c = 0; c < 4; c++) { share[c] = through(p, steam.clusters[c].xyz, 14); }
     }
+    textureStore(out_a, id, share);
+}
+
+// The light that comes straight here, and where it comes from on the whole.
+@compute @workgroup_size(4, 4, 4)
+fn shine(@builtin(global_invocation_id) id: vec3u) {
+    if outside(id) { return; }
+    // Where no steam is near, nobody asks for it. The ground throws light back up everywhere.
+    if id.y > 0u && textureSampleLevel(cover, linear_clamp, (vec3f(id) + 0.5) / steam.light_cells, 0.0).y <= 0.0 {
+        textureStore(out_b, id, vec4f(0.0));
+        textureStore(out_c, id, vec4f(0.0));
+        return;
+    }
+    let p = place(id);
+    let share = textureLoad(shadow, id, 0);
+    var light = vec3f(0.0);
+    var toward = vec3f(0.0);
+    var bright = 0.0;
     let least = 0.25 * dot(cell_size(p), cell_size(p));
     for (var i = 0u; i < frame.emitter_count; i++) {
         let e = frame.emitters[i];
@@ -92,7 +109,6 @@ fn shade(@builtin(global_invocation_id) id: vec3u) {
         toward += normalize(to) * luminance(lux);
         bright += luminance(lux);
     }
-    textureStore(out_a, id, share);
     textureStore(out_b, id, vec4f(min(light * frame.exposure, vec3f(6.0e4)), 0.0));
     textureStore(out_c, id, vec4f(toward / max(bright, 1e-9), 0.0));
 }
