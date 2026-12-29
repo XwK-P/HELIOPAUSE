@@ -909,7 +909,7 @@ title = "Freeze the Stand interfaces"
 lane = "core"
 who = "technical director"
 size = "M"
-what = "Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: the curve that maps light to the display, marks over the world drawn after exposure, and how fast the eye returns to the dark. From here on a change that alters a recorded result is refused, unless it carries the label \"alters results\", and then the merge job records the new one. The refusal and the label come together, because either alone would do harm. Also a short fixed list of what a player does on the screen and the core never hears of, such as selecting an instrument, lifting a guard or opening a page, because the guided steps wait for those acts."
+what = "Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: the curve that maps light to the display, marks over the world drawn after exposure, and how fast the eye returns to the dark. From here on a change that alters a recorded result is refused, unless it carries the label \"alters results\", and then the merge job records the new one. The refusal and the label come together, because either alone would do harm. Also a short fixed list of what a player does on the screen and the core never hears of, such as selecting an instrument, lifting a guard or opening a page, because the guided steps wait for those acts, and the names of the controls around which a step can put its bracket."
 needs = [
   "ground/way-of-working", "ground/same-bits", "ground/merge-job", "judge/night-engine", "ground/benchmark",
   "ground/windows-benchmark", "ground/picture-checks", "ground/doc-bench", "ask/budget", "ask/merging", "ask/main-rule",
@@ -922,7 +922,7 @@ owns = [
   "crates/helio-content-tiles", "crates/helio-render-planet", "crates/helio-render-sky",
   "docs/tech/03-rendering-and-planets.md",
 ]
-checks = ["TST-04", "RUN-15", "REN-02", "REC-01", "REC-02", "PAC-01"]
+checks = ["TST-04", "RUN-15", "REN-02", "REC-01", "REC-02", "PAC-01", "TCH-01"]
 
 [[package]]
 id = "stand/tests"
@@ -953,7 +953,7 @@ title = "Run one engine live"
 lane = "core"
 who = "builder"
 size = "L"
-what = "Live steps for one fixed vehicle, commands, faults, copies and rewind to a gate of a firing."
+what = "Live steps for one fixed vehicle, commands, faults, copies and rewind to a gate of a firing. The clock with its rates, and Run Ahead to the next moment that needs the player, such as the open gate or a stand that is free again, because the crew needs days between two firings."
 needs = ["stand/interfaces", "stand/tests"]
 owns = ["crates/helio-world", "crates/helio-sched", "crates/helio-driver"]
 checks = ["ARC-03", "ARC-08", "ARC-09", "RUN-01", "RUN-03", "RUN-04", "RUN-16"]
@@ -1097,7 +1097,7 @@ owns = [
   "packs/base/text/stand", "packs/base/bodies/earth",
   "packs/base/campaign",
 ]
-checks = ["BEN-04", "REC-14", "PAC-24"]
+checks = ["BEN-04", "REC-14", "PAC-24", "TCH-02", "TCH-08"]
 covers = ["family-liquid-engine", "family-tank", "site-stand"]
 
 [[package]]
@@ -1154,12 +1154,12 @@ title = "Generate the stand Console"
 lane = "interface"
 who = "builder"
 size = "L"
-what = "The frame around every screen, with the clock, the seat, the alerts and the captions, which the Bench and the Why view then use. A Console laid out by rules from the Article, with the Line on every instrument, the Call at the Commit, controls that the player takes by hand and gives back, and cautions and warnings. For a newcomer, one line that says the next step, a bracket around the control it means, a control that turns the steps off and on, and the sentence of a glossary term when it first comes up and whenever the player asks."
+what = "The frame around every screen, with the clock and its Run Ahead, the name of the place, which leads to the other places, the seat, the alerts and the captions, which the Bench and the Why view then use. A Console laid out by rules from the Article, with the Line on every instrument, the Call at the Commit, controls that the player takes by hand and gives back, and cautions and warnings. For a newcomer, one line that says the next step, a bracket around the control it means, a control that turns the steps off and on, and the sentence of a glossary term when it first comes up and whenever the player asks."
 needs = ["stand/interfaces", "stand/shapes", "ground/look-and-sound", "ground/doc-procedures", "stand/tests"]
 owns = ["crates/helio-ui-console", "crates/helio-ui"]
 checks = [
   "CON-08", "CON-19", "IFC-01", "IFC-02", "IFC-03", "IFC-05", "IFC-07", "IFC-08", "IFC-13", "IFC-18", "IFC-21",
-  "PAC-19",
+  "PAC-19", "TCH-07",
 ]
 covers = ["the-line", "the-call", "place-console"]
 tries = ["guided-steps"]
@@ -1209,7 +1209,8 @@ checks = [
   "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08", "CON-25", "BEN-08", "BEN-10", "BEN-11", "BEN-14", "BEN-16",
   "BEN-18", "BEN-19", "BEN-22", "BEN-26", "BEN-28", "BEN-29", "REC-05", "REC-06", "REC-08", "REC-09", "REC-10",
   "REC-13", "REC-18", "REC-19", "REC-20", "REC-22", "REC-23", "REC-28", "PAC-05", "PAC-07", "PAC-10", "PAC-12",
-  "PAC-13", "PAC-14", "PAC-16", "PAC-18", "PAC-21", "PAC-22", "PAC-23",
+  "PAC-13", "PAC-14", "PAC-16", "PAC-18", "PAC-21", "PAC-22", "PAC-23", "TCH-03", "TCH-04", "TCH-05",
+  "TCH-06", "TCH-09", "TCH-10", "TCH-11",
 ]
 
 [[package]]
@@ -1841,7 +1842,7 @@ title = "Build the two-line schedule"
 lane = "interface"
 who = "builder"
 size = "M"
-what = "The first Manifest, with Run Ahead to carry the clock."
+what = "The first Manifest, along which the Run Ahead of the Stand carries the clock."
 needs = ["handover/interfaces", "ground/doc-sites", "handover/tests"]
 owns = ["crates/helio-ui-manifest"]
 covers = ["place-manifest", "run-ahead"]
