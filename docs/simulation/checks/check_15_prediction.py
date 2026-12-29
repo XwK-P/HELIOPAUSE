@@ -1237,19 +1237,17 @@ for mult in (1, 1.5, 2, 3):
 
 # ==================================================================== PRE-M3 what the crew finds after a firing
 head("PRE-V24  What an inspection teaches about wear")
-# natural logarithms: type spread 0.30, half of it with the conditions; unit 0.20; hidden part of a reading in place 0.20, of a teardown 0.02; each look 0.05
+# natural logarithms: type spread 0.30, half of it with the conditions; unit 0.20; hidden part of a look in place 0.20, bias of a teardown 0.02; each look 0.05
 tw, uw, hw, cw, lw = 0.30, 0.20, 0.20, 0.02, 0.05
-qw = tw**2 + uw**2
+qw, z9 = tw**2 + uw**2, norm.ppf(0.995)
+show("nothing found: used, second firing, first of another engine, 99%", *(f"{v_:.3f}+-{z9 * math.sqrt(qw) * v_:.3f}" for v_ in (0.215, 0.43, 0.215)))
 for lab, b_ in (("in place", hw), ("taken apart", cw)):
-    Sw = qw + b_**2 + lw**2; d_ = math.log(0.60 / 0.43); f_, s_ = math.exp(qw / Sw * d_), math.sqrt(qw - qw**2 / Sw)
-    g_, sg = math.exp(tw**2 / Sw * d_), math.sqrt(tw**2 - tw**4 / Sw + uw**2); z9 = norm.ppf(0.995)
-    show(f"0.60 read for 0.43 {lab}: used, third firing, first of another engine, 99%", *(f"{v_:.3f}+-{z9 * q_ * v_:.3f}" for v_, q_ in ((0.43 * f_, s_), (0.645 * f_, s_), (0.215 * g_, sg))))
-    show("   end of the 90% range in which that reading was expected", 0.43 * math.exp(Z90 * math.sqrt(Sw)))
-show("before: the same three", *(f"{v_:.3f}+-{norm.ppf(0.995) * math.sqrt(qw) * v_:.3f}" for v_ in (0.43, 0.645, 0.215)))
-# state: type part common to all conditions, type part at conditions A and at B one length away, unit 1, unit 2, hidden part of unit 1
-rg = np.random.default_rng(24); NW = 200_000; cAB = math.exp(-0.5)
-P0 = np.diag([0.75 * tw**2, 0.25 * tw**2, 0.25 * tw**2, uw**2, uw**2, hw**2]); P0[1, 2] = P0[2, 1] = 0.25 * tw**2 * cAB
-xw = rg.standard_normal((NW, 6)) @ np.linalg.cholesky(P0).T
+    Sw = qw + b_**2 + lw**2; d_ = math.log(0.50 / 0.215); f_, s_ = math.exp(qw / Sw * d_), math.sqrt(qw - qw**2 / Sw)
+    g_, sg = math.exp(tw**2 / Sw * d_), math.sqrt(tw**2 - tw**4 / Sw + uw**2)
+    show(f"0.50 read for 0.215 {lab}: the same three", *(f"{v_:.3f}+-{z9 * q_ * v_:.3f}" for v_, q_ in ((0.215 * f_, s_), (0.43 * f_, s_), (0.215 * g_, sg))))
+    show("   end of the 90% range in which that reading was expected", 0.215 * math.exp(Z90 * math.sqrt(Sw)))
+# state: type part common to all conditions, type part at conditions A and at B one length away, unit 1, unit 2, hidden part of unit 1 or bias of the Site
+rg = np.random.default_rng(24); NW = 400_000; cAB = math.exp(-0.5)
 hA, hB, hN, hH = (np.array(v_, float) for v_ in ([1, 1, 0, 1, 0, 0], [1, 0, 1, 1, 0, 0], [1, 1, 0, 0, 1, 0], [0, 0, 0, 0, 0, 1]))
 
 
@@ -1259,22 +1257,35 @@ def used(x, fir):
     return np.log(tot), (parts / tot[..., None]) @ np.stack([h_ for _, h_ in fir])
 
 
-mw, Pw, zw = np.zeros((NW, 6)), np.broadcast_to(P0, (NW, 6, 6)), []
-f1, f2 = [(0.215, hA)], [(0.215, hA), (0.70, hB)]
-for fir in (f1, f2):
-    lnD, rw = used(mw, fir); rw = rw + hH
-    y_ = used(xw, fir)[0] + xw @ hH + lw * rg.standard_normal(NW)
-    zw.append((y_ - lnD - mw @ hH) / np.sqrt(np.einsum("ni,nij,nj->n", rw, Pw, rw) + lw**2))
-    mw, Pw = update(mw, Pw, rw[:, None, :], (y_ - lnD + np.einsum("ni,ni->n", rw - hH, mw))[:, None], np.array([[lw**2]]))
-for lab, fir in (("wear used by this engine", f2), ("its wear after one more firing", f2 + [(0.215, hA)]), ("wear of another engine after its first firing", [(0.215, hN)])):
-    c_, r_ = used(mw, fir); s_ = np.sqrt(np.einsum("ni,nij,nj->n", r_, Pw, r_))
-    case("PRE-V24", f"two firings one length apart, inspected after each: {lab}, coverage", float((np.abs(used(xw, fir)[0] - c_) <= Z90 * s_).mean()), 0.90, 0.01, "", "abs", "calibration")
-case("PRE-V24", "sound engines whose first reading lies above its 90% range", float((zw[0] > Z90).mean()), 0.05, 0.005, "", "abs", "calibration")
-mm, Pm = np.zeros(3), np.diag([tw**2, uw**2, hw**2])
-for n_ in range(1, 6):
-    mm, Pm = update(mm, Pm, np.ones((1, 3)), np.zeros(1), np.array([[lw**2]])); s_ = math.sqrt(Pm[:2, :2].sum())
-    show(f"spread of one engine's wear rate after {n_} looks in place", s_)
-case("PRE-V24", "spread after five looks in place against its closed form", s_, (1 / qw + 1 / (hw**2 + lw**2 / 5)) ** -0.5, 1e-6)
+def wear_cov(m, P, x, fir):
+    c_, r_ = used(m, fir); s_ = np.sqrt(np.einsum("ni,nij,nj->n", r_, P, r_))
+    return float((np.abs(used(x, fir)[0] - c_) <= Z90 * s_).mean())
+
+
+def campaign(looks, b_, always):
+    """Truth, belief after the looks, one after each firing at A and B in turn, and which engines had a finding at each look."""
+    P0 = np.diag([0.75 * tw**2, 0.25 * tw**2, 0.25 * tw**2, uw**2, uw**2, b_**2]); P0[1, 2] = P0[2, 1] = 0.25 * tw**2 * cAB
+    x = rg.standard_normal((NW, 6)) @ np.linalg.cholesky(P0).T
+    m, P, fir, hits = np.zeros((NW, 6)), np.broadcast_to(P0, (NW, 6, 6)).copy(), [], []
+    for k_ in range(looks):
+        fir = fir + [(0.70, hB) if k_ % 2 else (0.215, hA)]
+        lnD, r_ = used(m, fir); h_ = r_ + hH; d_ = used(x, fir)[0] + x @ hH + lw * rg.standard_normal(NW) - lnD - m @ hH
+        hit = d_ > Z90 * np.sqrt(np.einsum("ni,nij,nj->n", h_, P, h_) + lw**2); on = hit | always; hits.append(hit)
+        m[on], P[on] = update(m[on], P[on], h_[on][:, None, :], (d_ + np.einsum("ni,ni->n", h_, m))[on][:, None], np.array([[lw**2]]))
+    return x, m, P, fir, np.array(hits)
+
+
+for looks in (1, 5):
+    xw, mw, Pw, fw, hits = campaign(looks, hw, False); ever = hits.any(0); nxt = fw + [(0.215, hA)]
+    show(f"{looks} firings, each inspected in place: engines with a finding; new at each look", float(ever.mean()), *(f"{100 * h_.mean():.1f}%" for h_ in hits))
+    if looks == 1:
+        case("PRE-V24", "sound engines on which the first look finds more wear than expected", float(ever.mean()), 0.05, 0.005, "", "abs", "calibration")
+    show("   all engines: wear after one more firing inside its 90% range; another engine's first", wear_cov(mw, Pw, xw, nxt), wear_cov(mw, Pw, xw, [(0.215, hN)]))
+    case("PRE-V24", f"wear after one more firing, engines with a finding in {looks} looks, coverage", wear_cov(mw[ever], Pw[ever], xw[ever], nxt), 0.90, 0.01, "", "abs", "calibration")
+    if looks == 5:
+        case("PRE-V24", "wear after one more firing, all engines after 5 looks, coverage", wear_cov(mw, Pw, xw, nxt), (0.90, 1), 0, "", "range", "calibration")
+xw, mw, Pw, fw, hits = campaign(1, cw, True)
+case("PRE-V24", "first firing of another engine after one was taken apart, coverage", wear_cov(mw, Pw, xw, [(0.215, hN)]), 0.90, 0.01, "", "abs", "calibration")
 
 head("Summary")
 bad = [r_ for r_ in results if not r_[4]]
