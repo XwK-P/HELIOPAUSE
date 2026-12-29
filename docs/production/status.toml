@@ -25,6 +25,7 @@ done = [
   "ground/test-rules",  # merged 2026-12-26, with two more changes the same day (pull requests 30 and 37)
   "ground/probe-tests",  # merged 2026-12-27 in two pull requests, 27 and 52. ground/planted-errors follows in its thread
   "ground/planted-errors",  # merged 2026-12-29 (pull request 88). X-05 passed: the checks caught ten of ten, and nine were needed
+  "ground/night-engine-tests",  # merged 2026-12-29 (pull request 85, its rows set to passing in 93)
   "ground/way-of-working",  # 2026-12-29. The sizes and dates of the plan are measured now (production-plan.md, section 9)
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
@@ -42,11 +43,6 @@ failed = []
 #   [[repair]]  id = the failed judgment or experiment, branch, since. It counts as a thread. paths = [...], if the repair
 #               needs only some of the paths it may change. Then only packages that use those paths stop.
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
-
-[[running]]
-id = "ground/night-engine-tests"  # in the thread that made the check of pictures
-branch = "claude/project-thread-dq0xm5"
-since = 2026-12-26
 
 [[running]]
 id = "ground/doc-families"  # the second half of the Bench document
@@ -145,6 +141,10 @@ tries = "One try, about 70 minutes, for the half that the Stand needs. One round
 [[cost]]
 id = "ground/picture-checks"
 tries = "X-04 and the checks were each merged at the third version. The measurements of X-04 held from the start, and both rounds of corrections were to the write-up. The first version of the checks had the steam at half speed, a least visible hole that was only the least of 32, and pictures older than main. Reviews: one fresh agent for three rounds, about 660,000 tokens and 48 minutes, then three fresh agents at once and a fourth on the repaired version, about 830,000 tokens and 110 minutes. The thread's own writing isn't counted. In its words, reviews cost about as much as they saved in repairs later, and three narrow reviewers found more than one broad one."
+
+[[cost]]
+id = "ground/night-engine-tests"
+tries = "One author, who didn't build the scene. The tests went in at the second version, because the words of a check changed meanwhile. Before that, three fresh readers, on light, on time and on sound, had most of the look checks rewritten once. They read 828,000 tokens, after 566,000 were lost to a usage limit at the first start. Of 15 faults planted in the renderer the tests notice 13, and the pull request names the other two. On the first night engine four checks of the look failed, and it was repaired. About 3,600 lines. With the check of pictures, made in the same thread, it took 0.37 five-hour allowances."
 
 [[cost]]
 id = "ground/doc-procedures"
