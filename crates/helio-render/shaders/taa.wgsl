@@ -151,6 +151,8 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let far = max(1.0, max(abs(offset.x), max(abs(offset.y), abs(offset.z))));
     let trust = STILL_TRUST * (1.0 - moving) * select(1.0 - smoothstep(0.0, 0.1, cloud), 1.0, in_front) * (1.0 - max(jump, stirred));
     let kept = mix(mean + (old - mean) / far, old, trust);
+    // There a pixel of the new frame alone is one of the few rays, and what lies around it tells more.
+    if coarse { now = mix(now, mean, changed); }
     let blend = mix(max(mix(0.07, 0.16, clamp(moved * 0.25, 0.0, 1.0)), max(0.8 * jump, STIRRED_BLEND * stirred)), 1.0, changed);
     return vec4f(max(release(from_ycocg(mix(kept, now, blend))), vec3f(0.0)), cloud);
 }
