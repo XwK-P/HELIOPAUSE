@@ -46,6 +46,29 @@ pub struct Recording {
     sound: Vec<f32>,
 }
 
+/// Steps a live take by whole pictures, whatever the game's own rate is, so that the camera moves as evenly in the clip
+/// as it did for the eye. In between, the game draws the same moment again.
+#[derive(Default)]
+pub struct Beat {
+    /// Time that has passed on the clock and not in the take yet, s.
+    owed: f32,
+}
+
+/// A hitch up to this long, s, is made up for one picture at a time. After a longer one the clip leaves pictures out.
+const LONGEST_HITCH: f32 = 0.2;
+
+impl Beat {
+    /// The next step of a take, `passed` seconds after the last one.
+    pub fn step(&mut self, passed: f32) -> f32 {
+        let picture = 1.0 / RATE as f32;
+        self.owed += passed;
+        let late = (self.owed * RATE as f32 + 0.01).floor();
+        let step = if self.owed > LONGEST_HITCH { late } else { late.min(1.0) } * picture;
+        self.owed = (self.owed - step).max(0.0);
+        step
+    }
+}
+
 /// A folder with pictures of another take would mix the two, and nothing there is ever written over.
 pub fn check(folder: &str) -> Result<(), String> {
     let entries = std::fs::read_dir(folder).into_iter().flatten().flatten();
@@ -179,6 +202,29 @@ fn wav(path: &Path, samples: &[f32]) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_live_take_leaves_no_picture_out() {
+        let one = 1.0 / RATE as f32;
+        for rate in [35.0, 41.0, 50.0, 60.0, 93.0] {
+            let (mut beat, mut at) = (Beat::default(), 0.0);
+            for frame in 0..(10.0 * rate) as u32 {
+                // Every second or so the computer is busy with something else.
+                let passed = if frame % 60 == 59 { 0.1 } else { 1.0 / rate };
+                let step = beat.step(passed);
+                assert!(step == 0.0 || (step - one).abs() < 1e-6, "{rate} a second: a step of {step} s");
+                at += step - passed;
+            }
+            assert!(at.abs() < 0.2, "{rate} a second: {at} s behind");
+        }
+    }
+
+    #[test]
+    fn a_live_take_on_a_slow_computer_keeps_to_the_clock() {
+        let mut beat = Beat::default();
+        let at: f32 = (0..100).map(|_| beat.step(0.1)).sum();
+        assert!((at - 10.0).abs() < 0.25, "{at} s after 10");
+    }
 
     #[test]
     fn an_older_take_is_never_written_over() {

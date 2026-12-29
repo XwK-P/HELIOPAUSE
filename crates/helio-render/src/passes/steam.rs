@@ -15,6 +15,8 @@ use crate::profile::{Profiler, Work};
 
 const GRID: TextureFormat = TextureFormat::Rgba16Float;
 const MAX_STEP: f32 = 1.0 / 20.0;
+/// The cloud needs no more pictures a second than 125, and thins out in steps much shorter than this.
+const LEAST_STEP: f32 = 1.0 / 125.0;
 /// The tip of a jet that starts into still air is at 3 (push / density of air)^(1/4) time^(1/2) (Hill and Ouellette
 /// 1999). This is how fast the square of that grows at rated thrust, m²/s.
 const TIP: f32 = 2300.0;
@@ -34,8 +36,9 @@ pub struct SteamQuality {
 }
 
 impl SteamQuality {
-    pub const MINIMUM: SteamQuality = SteamQuality { cells: [160, 80, 96], noise: 128, light_sweeps: 5, march_scale: 2, march_steps: 96 };
+    pub const MINIMUM: SteamQuality = SteamQuality { cells: [144, 72, 88], noise: 128, light_sweeps: 5, march_scale: 2, march_steps: 96 };
     pub const RECOMMENDED: SteamQuality = SteamQuality { cells: [192, 96, 112], noise: 128, light_sweeps: 6, march_scale: 2, march_steps: 128 };
+    pub const HIGH: SteamQuality = SteamQuality { march_scale: 1, ..SteamQuality::RECOMMENDED };
     pub const CHECK: SteamQuality = SteamQuality { cells: [96, 48, 56], noise: 64, light_sweeps: 8, march_scale: 2, march_steps: 96 };
 }
 
@@ -63,7 +66,6 @@ struct Solver {
     relax_black: ComputePipeline,
     restrict_error: ComputePipeline,
     add_correction: ComputePipeline,
-    rescale: ComputePipeline,
     shared: BindGroup,
     levels: Vec<([u32; 3], BindGroup)>,
 }
@@ -114,6 +116,8 @@ impl SteamFields {
 pub struct Steam {
     pub quality: SteamQuality,
     pub state: SteamUniform,
+    /// Time that has passed since its last step, s.
+    owed: f32,
     pub fields: SteamFields,
     shared: BindGroup,
     advect: Task,
@@ -171,6 +175,7 @@ impl Steam {
             solver: Solver::new(gpu, &grid, &fields, &gates),
             quality,
             state,
+            owed: 0.0,
             fields,
             shared,
             carried,
@@ -178,19 +183,21 @@ impl Steam {
         }
     }
 
-    /// Moves the cloud on by `dt` seconds, at most a twentieth of a second.
+    /// Moves the cloud on by `dt` seconds, at most a twentieth of a second. It waits until there is enough for a step.
     pub fn advance(&mut self, gpu: &Gpu, seen: &Seen, dt: f32, clock: Option<&mut Profiler>) {
-        let dt = dt.clamp(0.0, MAX_STEP);
-        if dt <= 0.0 {
+        self.owed += dt.max(0.0);
+        if self.owed < LEAST_STEP {
+            self.state.dt = 0.0;
+            gpu.queue.write_buffer(&self.fields.uniform, 0, bytemuck::bytes_of(&self.state));
             return;
         }
+        let dt = std::mem::take(&mut self.owed).min(MAX_STEP);
         self.observe(seen, dt);
         gpu.queue.write_buffer(&self.fields.uniform, 0, bytemuck::bytes_of(&self.state));
         let mut encoder = gpu.device.create_command_encoder(&CommandEncoderDescriptor { label: Some("steam") });
         self.record(&mut Work::new(&mut encoder, clock));
         gpu.queue.submit([encoder.finish()]);
         self.state.tick += 1.0;
-        self.state.previous_dt = dt;
     }
 
     fn observe(&mut self, seen: &Seen, dt: f32) {
@@ -198,11 +205,8 @@ impl Steam {
         let engine = seen.engines.first().copied().unwrap_or_default();
         s.time += dt;
         s.dt = dt;
-        if s.tick < 0.5 {
-            s.previous_dt = dt;
-        }
-        s.level = engine.chamber.clamp(0.0, 1.5) as f32;
-        s.reach.x = if s.level > 0.001 { (s.reach.x * s.reach.x + TIP * s.level.sqrt() * dt).sqrt() } else { 0.0 };
+        s.level = crate::jet_strength(&engine).clamp(0.0, 1.5) as f32;
+        s.reach = if s.level > 0.001 { (s.reach * s.reach + TIP * s.level.sqrt() * dt).sqrt() } else { 0.0 };
         s.deluge = (seen.stand.deluge_flow / 200.0) as f32;
         s.vent = (seen.stand.tank_vent / 0.05).clamp(0.0, 1.0) as f32;
         s.chill = (engine.chill_flow / 1.0).clamp(0.0, 1.0) as f32;
@@ -229,7 +233,7 @@ impl Steam {
             self.run(&mut pass, &self.advect);
             self.run(&mut pass, &self.push);
             self.run(&mut pass, &self.measure);
-            self.solver.run(&mut pass, (self.state.dt / self.state.previous_dt - 1.0).abs() > 0.01);
+            self.solver.run(&mut pass);
             self.run(&mut pass, &self.project);
             self.run(&mut pass, &self.carry);
             self.run(&mut pass, &self.thickest);
@@ -267,19 +271,15 @@ impl Solver {
             relax_black: pipeline("relax_black"),
             restrict_error: pipeline("restrict_error"),
             add_correction: pipeline("add_correction"),
-            rescale: pipeline("rescale"),
             shared: gpu.bind("steam solver", &shared_layout, &binds),
             levels: levels.iter().zip(&buffers).map(|(l, b)| (l.size, gpu.bind("steam level", &level_layout, &[Bind::Uniform(b)]))).collect(),
         }
     }
 
     /// Down to the coarsest level and back up, smoothing on the way.
-    fn run(&self, pass: &mut ComputePass, step_changed: bool) {
+    fn run(&self, pass: &mut ComputePass) {
         pass.set_bind_group(0, &self.shared, &[]);
         let last = self.levels.len() - 1;
-        if step_changed {
-            dispatch(pass, &self.rescale, &[(1, &self.levels[0].1)], self.levels[0].0);
-        }
         for (depth, (_, group)) in self.levels.iter().enumerate().take(last) {
             self.smooth(pass, depth, if depth == 0 { 1 } else { 2 });
             dispatch(pass, &self.restrict_error, &[(1, group)], self.levels[depth + 1].0);

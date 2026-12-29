@@ -19,11 +19,21 @@ fn halved(uv: vec2f) -> vec3f {
 @fragment
 fn glare_down_fs(in: Fullscreen) -> @location(0) vec4f { return vec4f(halved(in.uv), 1.0); }
 
+// How far the fire has moved across the picture since the last frame, as a share of the picture's size.
+fn fire_moved() -> vec2f {
+    let now = frame.view_proj_steady * vec4f(frame.impact, 1.0);
+    let was = frame.prev_view_proj * vec4f(frame.impact, 1.0);
+    if min(now.w, was.w) <= 0.0 { return vec2f(1.0); }
+    return 0.5 * (now.xy / now.w - was.xy / was.w);
+}
+
 // Blended over what is there, so that a speck that falls between pixels in one frame doesn't make the veil flicker.
-// What is there was stored at the last frame's exposure, and counts for nothing after a cut.
+// What is there was stored at the last frame's exposure. It counts for nothing after a cut, and for less where the
+// camera moves on, or the old veil would hang behind.
 @fragment
 fn glare_settle_fs(in: Fullscreen) -> @location(0) vec4f {
-    let kept = select(0.0, 0.8, frame.prev_exposure > 0.0);
+    let cells = 0.5 * vec2f(textureDimensions(source));
+    let kept = select(0.0, 0.8 * exp(-length(fire_moved() * cells)), frame.prev_exposure > 0.0);
     let scale = min(frame.exposure / max(frame.prev_exposure, 1e-12), 1.25);
     return vec4f(halved(in.uv) * (1.0 - kept), 1.0 - kept * scale);
 }

@@ -1,5 +1,7 @@
 // Finds the pressure that keeps the air from piling up: one multigrid cycle per step,
-// starting from the last step's pressure. Every level lives in the same two buffers.
+// starting from the last step's pressure. That one is taken as it is when the length of the step changes: a part of
+// it belongs to the exhaust, which pushes as hard in a short step, and scaled up it would tear the cloud apart.
+// Every level lives in the same two buffers.
 //!include steam_grid
 //!include steam_gates
 
@@ -116,11 +118,4 @@ fn add_correction(@builtin(global_invocation_id) id: vec3u) {
         sum += w.x * w.y * w.z * coarse_pressure(near + side * pick);
     }
     pressure[index(id)] += sum;
-}
-
-// A change of the time step scales the pressure, which is kept in units of velocity times length.
-@compute @workgroup_size(4, 4, 4)
-fn rescale(@builtin(global_invocation_id) id: vec3u) {
-    if any(id >= level.size) { return; }
-    pressure[index(id)] *= steam.dt / max(steam.previous_dt, 1e-4);
 }

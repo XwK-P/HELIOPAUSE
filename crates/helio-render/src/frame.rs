@@ -88,7 +88,8 @@ pub struct FrameUniform {
     pub kindled: f32,
     /// The same as `still_to_close` for the eye's parts, which adapt ahead of the whole. 1 with reduced flash on.
     pub parts_ahead: f32,
-    pub unused: f32,
+    /// How far the light has changed of late, in stops. Forgotten within a few pictures.
+    pub stirred: f32,
     /// Color of the glow of the nozzle's hot lip, and its strength in cd/m².
     pub lip_glow: Vec4,
     pub emitters: [EmitterUniform; MAX_EMITTERS],

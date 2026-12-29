@@ -17,7 +17,7 @@ mod view;
 use glam::{Mat4, Vec2, Vec3, Vec4};
 use helio_packets::Plume;
 use helio_render_plume::glow::black_body;
-use helio_seen::Seen;
+use helio_seen::{EngineFx, Seen};
 use helio_shape::{EngineShape, Mesh, StandLayout};
 use wgpu::*;
 
@@ -42,8 +42,19 @@ const HEADROOM: f32 = 8.0;
 /// Share of a difference in brightness, in stops, that the eye evens out between parts of the view.
 const LOCAL_EYE: f32 = 0.6;
 
+/// How long pictures from before a sudden change of light stay out of the average, s, and how much of that each picture
+/// takes at least, so that a paused game settles too.
+const STIRRED_FOR: f32 = 0.12;
+const LEAST_REST: f32 = 1.0 / 60.0;
+
 /// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
 const LAZY_FLOW: f64 = 0.3;
+/// How long that flame takes to grow when more fuel comes, and to burn up what still hangs in the air once less does,
+/// s. Tuned by judgment.
+const LAZY_GROWS: f32 = 0.12;
+const LAZY_DIES: f32 = 0.35;
+/// What is left of it goes out here.
+const LAZY_ENDS: f32 = 1e-3;
 
 /// Settings that trade picture quality for speed. They never change what happens.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -55,12 +66,13 @@ pub struct Quality {
 impl Quality {
     pub const MINIMUM: Quality = Quality { shadow_resolution: 512, steam: SteamQuality::MINIMUM };
     pub const RECOMMENDED: Quality = Quality { shadow_resolution: 1024, steam: SteamQuality::RECOMMENDED };
+    pub const HIGH: Quality = Quality { shadow_resolution: 1024, steam: SteamQuality::HIGH };
     /// For checks on a machine without a graphics card.
     pub const CHECK: Quality = Quality { shadow_resolution: 256, steam: SteamQuality::CHECK };
 }
 
 /// The choices for players, by name.
-pub const QUALITIES: [(&str, Quality); 2] = [("Minimum", Quality::MINIMUM), ("Recommended", Quality::RECOMMENDED)];
+pub const QUALITIES: [(&str, Quality); 3] = [("Minimum", Quality::MINIMUM), ("Recommended", Quality::RECOMMENDED), ("High", Quality::HIGH)];
 
 /// What stands on the site and never changes.
 #[derive(Clone, Copy, Debug)]
@@ -121,8 +133,12 @@ pub struct Renderer {
     /// The next picture has none before it to go by.
     fresh: bool,
     camera: Option<Camera>,
-    /// Chamber pressure over rated at the end of the last picture's time.
+    /// `jet_strength` at the end of the last picture's time.
     level_before: Option<f32>,
+    /// The engine has been at power since its chamber was last empty.
+    burned: bool,
+    /// The leftover flame in the last picture, over the most there is.
+    leftover_before: Option<f32>,
 }
 
 impl Renderer {
@@ -155,6 +171,8 @@ impl Renderer {
             local_eye: LOCAL_EYE,
             flicker: None,
             level_before: None,
+            burned: false,
+            leftover_before: None,
             fresh: true,
             camera: None,
             gpu,
@@ -207,20 +225,32 @@ impl Renderer {
         let engine = seen.engines.first().copied().unwrap_or_default();
         // A picture shows the mean of the time it stands for. Light that swings faster would beat against the
         // pictures if it were read at one moment (direction sheet, 4.4).
-        let level = engine.chamber as f32;
+        let level = jet_strength(&engine) as f32;
         f.engine_level = 0.5 * (level + self.level_before.replace(level).unwrap_or(level));
         f.fire_dial = FIRE_DIAL * self.flicker.map_or(1.0, |flicker| flicker.mean(seen.time.seconds(), f64::from(dt))) as f32;
         f.igniter = engine.igniter as f32;
-        f.lazy = (engine.lazy_flow / LAZY_FLOW).min(1.0) as f32;
+        // The flame of a dying jet falls back to the lip, where what is left in the engine then burns on.
+        self.burned = level > 0.2 || self.burned && level > 0.0;
+        let dying = if self.burned { 1.0 - smoothstep(0.012, 0.035, f.engine_level) } else { 0.0 };
+        let fed = dying.max((engine.lazy_flow / LAZY_FLOW).min(1.0) as f32);
+        // A flame needs a moment to fill the space that more fuel gives it, and to leave it again.
+        f.lazy = self.leftover_before.map_or(fed, |last| {
+            let pace = if fed > last { LAZY_GROWS } else { LAZY_DIES };
+            last + (fed - last) * (1.0 - (-dt / pace).exp())
+        });
+        if fed <= 0.0 && f.lazy < LAZY_ENDS {
+            f.lazy = 0.0;
+        }
+        self.leftover_before = Some(f.lazy);
         f.lip_glow = glow_of_metal(engine.wall_temperature[1]);
         f.wind = Vec3::new(seen.air.wind[0] as f32, 0.0, seen.air.wind[1] as f32);
-        self.light_up(seen);
+        self.light_up(seen, dt);
         self.expose(dt);
         let f = &self.frame;
         self.passes.bounce.update(&self.gpu, &f.emitters, &f.lamps, &self.scene, f.exposure);
     }
 
-    fn light_up(&mut self, seen: &Seen) {
+    fn light_up(&mut self, seen: &Seen, dt: f32) {
         let layout = &self.scene.layout;
         let f = &mut self.frame;
         f.nozzle = v3(layout.nozzle_exit);
@@ -240,6 +270,7 @@ impl Renderer {
         f.night = self.night;
         f.lamp_count = self.scene.lamps.len() as u32;
         f.kindled = if before > 0.0 { (all_light(f) / before).clamp(0.1, 10.0) } else { 1.0 };
+        f.stirred = (f.stirred * (-dt.max(LEAST_REST) / STIRRED_FOR).exp()).max(f.kindled.log2().abs());
         f.sky_light = Vec3::new(0.8, 0.9, 1.0) * 0.002 * self.night;
     }
 
@@ -305,6 +336,17 @@ impl Renderer {
         self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(f));
         self.gpu.queue.write_buffer(&self.mirror_buffer, 0, bytemuck::bytes_of(&mirrored(f)));
     }
+}
+
+/// How hard the jet blows: chamber pressure over rated, or 0 while no gas leaves the nozzle. In a firing the two begin
+/// and end in the same step, because the throat passes gas in proportion to the pressure.
+fn jet_strength(engine: &EngineFx) -> f64 {
+    if engine.plume.mass_flow > 0.0 { engine.chamber } else { 0.0 }
+}
+
+fn smoothstep(from: f32, to: f32, x: f32) -> f32 {
+    let t = ((x - from) / (to - from)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
 }
 
 /// Light of the fire and of the lamps together, cd over the three colors.

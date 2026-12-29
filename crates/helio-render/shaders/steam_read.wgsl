@@ -7,8 +7,17 @@
 
 // Share of emitter `i`'s light that gets through the steam to `p`.
 fn steam_shadow(i: u32, p: vec3f) -> f32 {
-    let uv = clamp(grid_uv(p), vec3f(0.0), vec3f(1.0));
-    return textureSampleLevel(steam_shade, linear_clamp, uv, 0.0)[fire_part(i)];
+    let part = fire_part(i);
+    var uv = grid_uv(p);
+    if any(uv < vec3f(0.0)) || any(uv > vec3f(1.0)) {
+        // Beyond the box nothing more stands in the way: the shade is that of where the light leaves it.
+        let from_fire = steam.clusters[part].xyz;
+        let way = p - from_fire;
+        let wall = select(box_low(), box_high(), way > vec3f(0.0));
+        let share = (wall - from_fire) / select(way, vec3f(1e-6), abs(way) < vec3f(1e-6));
+        uv = clamp(grid_uv(from_fire + way * clamp(min(share.x, min(share.y, share.z)), 0.0, 1.0)), vec3f(0.0), vec3f(1.0));
+    }
+    return textureSampleLevel(steam_shade, linear_clamp, uv, 0.0)[part];
 }
 
 // Light that the glowing cloud throws on a surface at `p` facing `n`, lux.
