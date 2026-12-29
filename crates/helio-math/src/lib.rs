@@ -8,6 +8,7 @@ pub mod bernstein;
 pub mod chance;
 pub mod chebyshev;
 pub mod digest;
+pub mod state;
 mod vec;
 
 pub use vec::DVec3;

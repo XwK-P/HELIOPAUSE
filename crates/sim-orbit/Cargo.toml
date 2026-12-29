@@ -10,3 +10,8 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+helio-ephemeris.workspace = true
+helio-frames.workspace = true
+helio-math.workspace = true
+helio-time.workspace = true
+helio-units.workspace = true
