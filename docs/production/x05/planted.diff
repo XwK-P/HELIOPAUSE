@@ -1,0 +1,478 @@
+# C1
+diff --git a/crates/helio-time/src/utc.rs b/crates/helio-time/src/utc.rs
+index dce77ae..0691af7 100644
+--- a/crates/helio-time/src/utc.rs
++++ b/crates/helio-time/src/utc.rs
+@@ -91,8 +91,9 @@ pub fn from_utc(text: &str) -> Option<SimTime> {
+     if second > 59 && !is_leap_second {
+         return None;
+     }
++    let count = day * SECONDS_PER_DAY + seconds;
+     // J2000 is noon.
+-    let tai = day * SECONDS_PER_DAY - SECONDS_PER_DAY / 2 + seconds + tai_minus_utc(day);
++    let tai = count - SECONDS_PER_DAY / 2 + tai_minus_utc(count.div_euclid(SECONDS_PER_DAY));
+     let tt = tai * TICKS_PER_SECOND + part? + TT_MINUS_TAI;
+     Some(SimTime(tt + tdb_minus_tt(tt)))
+ }
+# C2
+diff --git a/crates/helio-ephemeris/src/lib.rs b/crates/helio-ephemeris/src/lib.rs
+index aa0b2ef..fde4337 100644
+--- a/crates/helio-ephemeris/src/lib.rs
++++ b/crates/helio-ephemeris/src/lib.rs
+@@ -258,6 +258,11 @@ impl Ephemeris {
+         self.body(body).rotation.as_ref().map_or(Axes::ICRF, |rotation| rotation.axes(at))
+     }
+ 
++    /// The direction of a body's pole, as it is at J2000.
++    pub fn pole(&self, body: BodyId) -> DVec3 {
++        self.axes(body, SimTime::ZERO.into()).pole
++    }
++
+     /// The direction of a body's pole from one time to another as polynomials, to about 1e-13. They reach no further than
+     /// the pole is smooth, so the time at which they end is returned as well.
+     pub fn pole_path(&self, body: BodyId, start: SimTime, end: SimTime) -> ([Bernstein; 3], SimTime) {
+diff --git a/crates/sim-orbit/src/coast.rs b/crates/sim-orbit/src/coast.rs
+index 643b42d..f592846 100644
+--- a/crates/sim-orbit/src/coast.rs
++++ b/crates/sim-orbit/src/coast.rs
+@@ -167,7 +167,7 @@ impl Flight<'_> {
+     fn start_anew(&self, mut craft: Coast) -> Coast {
+         let Coast { at, origin, state, .. } = craft;
+         let rate = Field::new(self.sky, origin, at, self.bulk).rate(at.into(), state);
+-        let pole = self.sky.axes(origin, at.into()).pole;
++        let pole = self.sky.pole(origin);
+         craft.sides.outbound = side(state.r.dot(state.v), state.v.length_squared() + state.r.dot(rate.v));
+         craft.sides.above = side(state.r.dot(pole), state.v.dot(pole));
+         self.pace(craft)
+diff --git a/crates/sim-orbit/src/events.rs b/crates/sim-orbit/src/events.rs
+index d78df59..2ab8332 100644
+--- a/crates/sim-orbit/src/events.rs
++++ b/crates/sim-orbit/src/events.rs
+@@ -167,7 +167,8 @@ impl<'a> Sweep<'a> {
+                 (dot(&r, &v), to)
+             }
+             Watch::Above => {
+-                let (pole, to) = self.sky.pole_path(self.origin, from, self.path.end());
++                let to = self.path.end();
++                let pole = self.sky.pole(self.origin).to_array().map(Bernstein::constant);
+                 (dot(&self.part(&self.craft[0], from, to), &pole), to)
+             }
+             Watch::Receding(target) => {
+# C3
+diff --git a/crates/helio/src/scenario.rs b/crates/helio/src/scenario.rs
+index d6b8937..acd513e 100644
+--- a/crates/helio/src/scenario.rs
++++ b/crates/helio/src/scenario.rs
+@@ -181,7 +181,8 @@ pub fn utc(date: &str) -> Result<SimTime, String> {
+ 
+ /// A time at which the sky is known.
+ pub fn known(sky: &Ephemeris, at: SimTime) -> Result<SimTime, String> {
+-    if sky.is_known(at) { Ok(at) } else { Err(format!("Where the bodies are at {} is not known.", at.0)) }
++    let (first, last) = sky.known();
++    if first <= at && at < last { Ok(at) } else { Err(format!("Where the bodies are at {} is not known.", at.0)) }
+ }
+ 
+ /// Beyond this the square of a distance or its cube over a pull may not be a number any more.
+# C4
+diff --git a/crates/helio-ephemeris/src/bodies.rs b/crates/helio-ephemeris/src/bodies.rs
+index b6dbef5..14469f6 100644
+--- a/crates/helio-ephemeris/src/bodies.rs
++++ b/crates/helio-ephemeris/src/bodies.rs
+@@ -24,12 +24,12 @@ const REAL: [(&str, f64, f64, Option<f64>); 11] = [
+     ("mercury", 22_031.868_551, 2_439.4, Some(112e3)),
+     ("venus", 324_858.592, 6_051.8, Some(616e3)),
+     ("earth", EARTH, 6_371.008_4, Some(925e3)),
+-    ("mars system", 42_828.375_816, 3_389.50, Some(577e3)),
+-    ("jupiter system", 126_712_764.1, 69_911.0, Some(48.2e6)),
+-    ("saturn system", 37_940_584.841_8, 58_232.0, Some(54.6e6)),
+-    ("uranus system", 5_794_556.4, 25_362.0, Some(51.8e6)),
+-    ("neptune system", 6_836_527.100_58, 24_622.0, Some(86.7e6)),
+-    ("pluto system", 975.5, 1_188.3, Some(3.29e6)),
++    ("mars system", 42_828.373_62, 3_389.50, Some(577e3)),
++    ("jupiter system", 126_686_531.9, 69_911.0, Some(48.2e6)),
++    ("saturn system", 37_931_206.23, 58_232.0, Some(54.6e6)),
++    ("uranus system", 5_793_951.3, 25_362.0, Some(51.8e6)),
++    ("neptune system", 6_835_099.97, 24_622.0, Some(86.7e6)),
++    ("pluto system", 869.3, 1_188.3, Some(3.29e6)),
+     ("moon", MOON, 1_737.4, Some(66.2e3)),
+ ];
+ 
+# C5
+diff --git a/crates/helio-world/src/campaign.rs b/crates/helio-world/src/campaign.rs
+index 3045a50..5eb7d0b 100644
+--- a/crates/helio-world/src/campaign.rs
++++ b/crates/helio-world/src/campaign.rs
+@@ -95,8 +95,8 @@ helio_math::state! {
+         saved pub bulk: Bulk,
+         /// Closest approaches are found to these bodies.
+         saved pub targets: Vec<BodyId>,
+-        /// The body that its numbers are kept about by command.
+-        saved pub held: Option<BodyId>,
++        /// The body that its numbers are kept about by command. It changes no force.
++        cache pub held: Option<BodyId>,
+         /// Whether the clock has stopped ahead of its impact, which it does once. A command that changes the path has to clear
+         /// it. `HoldOrigin` doesn't change it.
+         saved pub warned: bool,
+# C6
+diff --git a/crates/helio-sched/src/ahead.rs b/crates/helio-sched/src/ahead.rs
+index fa8e950..5af6cf6 100644
+--- a/crates/helio-sched/src/ahead.rs
++++ b/crates/helio-sched/src/ahead.rs
+@@ -62,8 +62,8 @@ impl Ahead {
+     }
+ 
+     /// Moves the craft's anchor to the start of the step that spans `next`, and tells the events after `clock` up to then.
+-    /// Returns whether the craft still exists.
+-    pub fn commit(&mut self, craft: &mut Craft, clock: SimTime, next: SimTime, mut tell: impl FnMut(Event)) -> bool {
++    /// The World may not hold the craft any more. Returns whether there is more to come.
++    pub fn commit(&mut self, mut craft: Option<&mut Craft>, clock: SimTime, next: SimTime, mut tell: impl FnMut(Event)) -> bool {
+         while let Some(leg) = self.legs.front() {
+             leg.events.iter().filter(|event| clock < event.at && event.at <= next).for_each(|event| tell(*event));
+             if leg.until > next {
+@@ -71,7 +71,9 @@ impl Ahead {
+             }
+             let passed = self.legs.pop_front().and_then(|leg| leg.after);
+             let Some(after) = passed else { return false };
+-            craft.coast = after;
++            if let Some(craft) = &mut craft {
++                craft.coast = after;
++            }
+         }
+         true
+     }
+diff --git a/crates/helio-sched/src/lib.rs b/crates/helio-sched/src/lib.rs
+index a1c1f8d..61c47b1 100644
+--- a/crates/helio-sched/src/lib.rs
++++ b/crates/helio-sched/src/lib.rs
+@@ -153,7 +153,7 @@ impl Runner {
+                 return Progress::Fault(self.world.clock, object);
+             }
+             let (next, stop) = self.next(until);
+-            self.commit(next);
++            self.commit(next, effort.look_ahead);
+             if let Some(event) = stop {
+                 return Progress::Stopped(next, event);
+             }
+@@ -215,16 +215,18 @@ impl Runner {
+         (stop, Some(event))
+     }
+ 
+-    /// Writes everything up to a time into the World and moves the clock there.
+-    fn commit(&mut self, next: SimTime) {
++    /// Writes everything up to a time into the World and moves the clock there. A craft whose impact has been found within the
++    /// search horizon leaves the World, and its events are told when the clock has passed them.
++    fn commit(&mut self, next: SimTime, look_ahead: SimDuration) {
+         let mut told = Vec::new();
+-        self.world.crafts.0.retain(|id, craft| {
+-            let Some(ahead) = self.ahead.get_mut(id) else { return true };
+-            let is_there = ahead.commit(craft, self.world.clock, next, |event| told.push((event, *id)));
+-            if !is_there {
+-                self.ahead.remove(id);
++        let horizon = SimTime(next.0.saturating_add(LEAD.0).saturating_add(look_ahead.0));
++        let World { clock, crafts, .. } = &mut self.world;
++        self.ahead.retain(|id, ahead| {
++            let goes_on = ahead.commit(crafts.0.get_mut(id), *clock, next, |event| told.push((event, *id)));
++            if !goes_on || ahead.impact().is_some_and(|at| at <= horizon) {
++                crafts.0.remove(id);
+             }
+-            is_there
++            goes_on
+         });
+         // Those of one time stay in the order of the objects.
+         told.sort_by_key(|(event, _)| event.at);
+# C7
+diff --git a/crates/sim-orbit/src/field.rs b/crates/sim-orbit/src/field.rs
+index be54b72..9b81430 100644
+--- a/crates/sim-orbit/src/field.rs
++++ b/crates/sim-orbit/src/field.rs
+@@ -1,7 +1,7 @@
+ //! What pulls and pushes a coasting craft (ORB-M5), as seen from the body its numbers are kept about.
+ 
+ use helio_ephemeris::{Around, Ephemeris, Seen};
+-use helio_frames::{BodyId, FrameId, State};
++use helio_frames::{BodyId, State};
+ use helio_math::{DVec3, sqrt};
+ use helio_time::{Moment, SimTime};
+ use helio_units::{AU, LIGHT, SOLAR_FLUX};
+@@ -24,7 +24,6 @@ helio_math::state! {
+ pub struct Field<'a> {
+     sky: &'a Ephemeris,
+     around: Around<'a>,
+-    origin: BodyId,
+     /// Sunlight's push at 1 m from the Sun over the mass, m³/s².
+     sunlight: f64,
+     seen: Seen,
+@@ -35,7 +34,7 @@ pub struct Field<'a> {
+ impl<'a> Field<'a> {
+     pub fn new(sky: &'a Ephemeris, origin: BodyId, segments_at: SimTime, bulk: Bulk) -> Field<'a> {
+         let sunlight = SOLAR_FLUX / LIGHT * AU * AU * REFLECTION * bulk.sunlit_area / bulk.mass;
+-        Field { sky, around: sky.around(origin, segments_at), origin, sunlight, seen: Seen::default(), evaluations: 0 }
++        Field { sky, around: sky.around(origin, segments_at), sunlight, seen: Seen::default(), evaluations: 0 }
+     }
+ 
+     /// How fast place and velocity change. The bodies are summed in the order of their numbers, and the origin's own
+@@ -51,15 +50,15 @@ impl<'a> Field<'a> {
+         }
+         let origin = self.around.motion(at);
+         if let Some(sun) = self.sky.sun() {
+-            a += self.sun_adds(sun, at, craft, origin.v);
++            a += self.sun_adds(sun, craft);
+         }
+         State { r: craft.v, v: a - origin.a }
+     }
+ 
+     /// Sunlight, and the first term of relativity. DE440's planets move under it, so a craft without it would drift away from them.
+-    fn sun_adds(&self, sun: BodyId, at: Moment, craft: State, origin_v: DVec3) -> DVec3 {
++    fn sun_adds(&self, sun: BodyId, craft: State) -> DVec3 {
+         let r = craft.r - self.seen.bodies[usize::from(sun.0)];
+-        let v = if sun == self.origin { craft.v } else { craft.v - (self.sky.state(sun, FrameId::Barycentric, at).v - origin_v) };
++        let v = craft.v;
+         let gm = self.sky.body(sun).gm;
+         let d2 = r.length_squared();
+         let d = sqrt(d2);
+# C8
+diff --git a/crates/helio/src/probe.rs b/crates/helio/src/probe.rs
+index 27bef3d..2a3ca6e 100644
+--- a/crates/helio/src/probe.rs
++++ b/crates/helio/src/probe.rs
+@@ -6,7 +6,7 @@ use helio_command::SourceId;
+ use helio_ephemeris::Ephemeris;
+ use helio_frames::{BodyId, FrameId, State};
+ use helio_sched::{Effort, Event, Progress, Runner, StaticData};
+-use helio_time::{SimDuration, SimTime, TICKS_PER_SECOND};
++use helio_time::{GRID_TICKS, SimDuration, SimTime, TICKS_PER_SECOND};
+ use helio_world::campaign::{Command, Stamped};
+ 
+ use crate::scenario::{CRAFT, Scenario};
+@@ -63,7 +63,8 @@ impl Probe {
+     /// Where the clock goes in one call at a warp factor.
+     fn after_a_frame(&self, warp: f64) -> SimTime {
+         let ticks = (warp * TICKS_PER_SECOND as f64 / CALLS_PER_SECOND).ceil() as i64;
+-        SimTime(self.clock().0.saturating_add(ticks.clamp(1, i64::MAX / 4))).ceil_to_grid()
++        let at = self.clock().0.saturating_add(ticks.clamp(1, i64::MAX / 4));
++        SimTime((at + GRID_TICKS - 1) / GRID_TICKS * GRID_TICKS)
+     }
+ 
+     /// One call of the core.
+# P1
+diff --git a/crates/helio-ui-console/src/panel.rs b/crates/helio-ui-console/src/panel.rs
+index 1042775..306686b 100644
+--- a/crates/helio-ui-console/src/panel.rs
++++ b/crates/helio-ui-console/src/panel.rs
+@@ -1,7 +1,7 @@
+ //! A panel: what it was built from, the last view, and what the player has done to it.
+ 
+ use helio_command::{ChannelId, Throw};
+-use helio_view::console::ConsoleView;
++use helio_view::console::{ConsoleView, Position};
+ 
+ use crate::dial::{FARTHEST, Scale};
+ use crate::geometry::{Point, Rect};
+@@ -42,6 +42,8 @@ pub struct Panel {
+     /// In the order of the channels.
+     placed: Vec<Placed>,
+     view: Option<ConsoleView>,
++    /// The position of each switch: that of the last view, or the one it was thrown to since.
++    positions: Vec<Position>,
+     /// The channels whose guard is lifted.
+     lifted: Vec<ChannelId>,
+     /// The place in `controls` that has the focus.
+@@ -78,7 +80,7 @@ impl Panel {
+         let sizes = Sizes::new(size[1], text);
+         let placed = laid_out(&face, &channels, size, sizes);
+         let placed = placed.ok_or_else(|| format!("These channels don't fit on {} by {} pixels at text size {text}.", size[0], size[1]))?;
+-        Ok(Panel { face, size, sizes, channels, placed, view: None, lifted: Vec::new(), focus: None })
++        Ok(Panel { face, size, sizes, channels, placed, view: None, positions: Vec::new(), lifted: Vec::new(), focus: None })
+     }
+ 
+     /// Shows a new view in place of the last one. It names every channel once.
+@@ -105,6 +107,7 @@ impl Panel {
+                 }
+             }
+         }
++        self.positions = view.switches.clone();
+         self.view = Some(view);
+         Ok(())
+     }
+@@ -140,8 +143,12 @@ impl Panel {
+         }
+         let is_guarded = self.channels.iter().any(|c| c.address == channel && c.instrument == Instrument::Switch { is_guarded: true });
+         // Without a view nobody knows which position is the other one.
+-        let on = self.ordered(&channel)?;
+-        (!is_guarded || is_up && is_pointed_at).then_some(Throw { channel, to: !on })
++        let position = self.positions.iter_mut().find(|p| p.channel == channel)?;
++        if is_guarded && !(is_up && is_pointed_at) {
++            return None;
++        }
++        position.on = !position.on;
++        Some(Throw { channel, to: position.on })
+     }
+ 
+     /// The position that the last view gives for a switch.
+# P2
+diff --git a/crates/helio-ui-console/src/dial.rs b/crates/helio-ui-console/src/dial.rs
+index 220a8ef..bc2bf4f 100644
+--- a/crates/helio-ui-console/src/dial.rs
++++ b/crates/helio-ui-console/src/dial.rs
+@@ -180,7 +180,8 @@ impl Dial {
+             mark(Kind::BandEdge, edge(to), Color::Ink),
+         ];
+         let mut words = LOST.to_owned();
+-        if let Some(live) = reading.live {
++        // The needle never leaves the scale.
++        if let Some(live) = reading.live.map(|live| live.clamp(self.scale.ends[0], self.scale.ends[1])) {
+             // The trace is as heavy as two thin lines, and doubled while the value is outside its band.
+             let is_outside = live < reading.band[0] || live > reading.band[1];
+             let stroke = if is_outside { Stroke::Doubled { width: 2.0 * thin, apart: 4.0 * thin } } else { Stroke::Solid { width: 2.0 * thin } };
+# P3
+diff --git a/crates/helio-ui-console/src/dial.rs b/crates/helio-ui-console/src/dial.rs
+index 220a8ef..02332c6 100644
+--- a/crates/helio-ui-console/src/dial.rs
++++ b/crates/helio-ui-console/src/dial.rs
+@@ -171,16 +171,17 @@ impl Dial {
+         let around = |radius| Shape::Arc { center: pivot, radius, from: sector.from, to: sector.to, width: thin };
+         let edge = |share| self.ray(pivot, share, [inner, outer], Stroke::Solid { width: thin });
+         let pointer = self.ray(pivot, self.scale.share(reading.plan), [POINTER * inner, inner], Stroke::Hollow { width: thin, base: 8.0 * thin });
+-        let mut marks = vec![
+-            mark(Kind::Band, hatching, Color::Dim),
+-            mark(Kind::PlanPointer, pointer, Color::Ink),
+-            mark(Kind::Band, around(inner), Color::Ink),
+-            mark(Kind::Band, around(outer), Color::Ink),
+-            mark(Kind::BandEdge, edge(from), Color::Ink),
+-            mark(Kind::BandEdge, edge(to), Color::Ink),
+-        ];
++        let mut marks = Vec::new();
+         let mut words = LOST.to_owned();
+         if let Some(live) = reading.live {
++            marks.extend([
++                mark(Kind::Band, hatching, Color::Dim),
++                mark(Kind::PlanPointer, pointer, Color::Ink),
++                mark(Kind::Band, around(inner), Color::Ink),
++                mark(Kind::Band, around(outer), Color::Ink),
++                mark(Kind::BandEdge, edge(from), Color::Ink),
++                mark(Kind::BandEdge, edge(to), Color::Ink),
++            ]);
+             // The trace is as heavy as two thin lines, and doubled while the value is outside its band.
+             let is_outside = live < reading.band[0] || live > reading.band[1];
+             let stroke = if is_outside { Stroke::Doubled { width: 2.0 * thin, apart: 4.0 * thin } } else { Stroke::Solid { width: 2.0 * thin } };
+# P4
+diff --git a/crates/helio-ui-console/src/panel.rs b/crates/helio-ui-console/src/panel.rs
+index 1042775..154cf62 100644
+--- a/crates/helio-ui-console/src/panel.rs
++++ b/crates/helio-ui-console/src/panel.rs
+@@ -113,7 +113,7 @@ impl Panel {
+     pub fn click(&mut self, at: Point) -> Option<Throw> {
+         let hit = self.controls().iter().position(|control| control.place.holds(at))?;
+         self.focus = Some(hit);
+-        self.act(hit, true)
++        self.act(hit)
+     }
+ 
+     /// Moves the focus to the next control, and from the last one to the first.
+@@ -122,12 +122,12 @@ impl Panel {
+         self.focus = (count > 0).then(|| self.focus.map_or(0, |focus| (focus + 1) % count));
+     }
+ 
+-    /// The input that accepts. It acts on the control with the focus, but never throws a switch that has a guard.
++    /// The input that accepts. It acts on the control with the focus as a click does.
+     pub fn accept(&mut self) -> Option<Throw> {
+-        self.act(self.focus?, false)
++        self.act(self.focus?)
+     }
+ 
+-    fn act(&mut self, control: usize, is_pointed_at: bool) -> Option<Throw> {
++    fn act(&mut self, control: usize) -> Option<Throw> {
+         let Control { channel, part, .. } = self.controls().swap_remove(control);
+         let is_up = self.lifted.contains(&channel);
+         if part == Part::Guard {
+@@ -141,7 +141,7 @@ impl Panel {
+         let is_guarded = self.channels.iter().any(|c| c.address == channel && c.instrument == Instrument::Switch { is_guarded: true });
+         // Without a view nobody knows which position is the other one.
+         let on = self.ordered(&channel)?;
+-        (!is_guarded || is_up && is_pointed_at).then_some(Throw { channel, to: !on })
++        (!is_guarded || is_up).then_some(Throw { channel, to: !on })
+     }
+ 
+     /// The position that the last view gives for a switch.
+# P5
+diff --git a/crates/helio-ui-console/src/lever.rs b/crates/helio-ui-console/src/lever.rs
+index c56ae12..bceef3a 100644
+--- a/crates/helio-ui-console/src/lever.rs
++++ b/crates/helio-ui-console/src/lever.rs
+@@ -39,17 +39,21 @@ impl Lever {
+ 
+     /// Places it with its middle and its upper edge here.
+     pub fn new([middle, top]: Point, is_guarded: bool, sizes: Sizes) -> Lever {
+-        let place =
+-            |[width, height]: [f64; 2], top| Rect { left: middle - width * sizes.grown / 2.0, top, width: width * sizes.grown, height: height * sizes.grown };
++        // Each stands in the middle of its room, which grows with the lettering around it.
++        let place = |[width, height]: [f64; 2], top: f64| {
++            let [width, high] = [width, height].map(|side| side * sizes.fixed);
++            Rect { left: middle - width / 2.0, top: top + (height * sizes.grown - high) / 2.0, width, height: high }
++        };
+         let guard = is_guarded.then(|| place(GUARD, top));
+-        Lever { switch: place(SWITCH, guard.map_or(top, |guard| guard.bottom() + APART * sizes.grown)), guard, sizes }
++        let below = top + if is_guarded { (GUARD[1] + APART) * sizes.grown } else { 0.0 };
++        Lever { switch: place(SWITCH, below), guard, sizes }
+     }
+ 
+     /// The frame of the switch and what its two ends mean.
+     pub fn plate(&self, face: &Face, of: &ChannelId, on: Option<bool>) -> Vec<Mark> {
+         let mark = |kind, shape, color| Mark { of: Some(of.clone()), kind, shape, color };
+         let frame = Shape::Paths { paths: vec![self.switch.outline()], width: self.sizes.thin };
+-        let half = self.switch.height / 2.0 - 10.0 * self.sizes.grown;
++        let half = self.switch.height / 2.0 - 10.0 * self.sizes.fixed;
+         let [x, y] = middle(self.switch);
+         let end = |words: &str, y, is_ordered| {
+             let color = if is_ordered { Color::Ink } else { Color::Dim };
+@@ -60,7 +64,7 @@ impl Lever {
+ 
+     /// The lever in the ordered position.
+     pub fn lever(&self, of: &ChannelId, on: bool) -> Mark {
+-        let ([x, y], long) = (middle(self.switch), LEVER * self.sizes.grown);
++        let ([x, y], long) = (middle(self.switch), LEVER * self.sizes.fixed);
+         let line = Shape::Line { ends: [x, y, x, if on { y - long } else { y + long }], stroke: Stroke::Solid { width: 5.0 * self.sizes.thin } };
+         Mark { of: Some(of.clone()), kind: Kind::Lever, shape: line, color: Color::Hand }
+     }
+diff --git a/crates/helio-ui-console/src/sizes.rs b/crates/helio-ui-console/src/sizes.rs
+index c38e8ec..2fc3d11 100644
+--- a/crates/helio-ui-console/src/sizes.rs
++++ b/crates/helio-ui-console/src/sizes.rs
+@@ -15,6 +15,8 @@ pub struct Sizes {
+     /// What a pixel at 1080 lines and the default text size has become. Neither fewer lines nor a smaller text size shrink it, so
+     /// controls and gaps stay large enough for the smallest lettering.
+     pub grown: f64,
++    /// The same without the text size, for what holds no lettering.
++    pub fixed: f64,
+ }
+ 
+ impl Sizes {
+@@ -29,6 +31,7 @@ impl Sizes {
+             figure: capital(18.0),
+             thin: (lines / 720.0 * text).max(1.0),
+             grown: screen.max(1.0) * larger,
++            fixed: screen.max(1.0),
+         }
+     }
+ }
+# P6
+diff --git a/crates/helio-ui-console/src/panel.rs b/crates/helio-ui-console/src/panel.rs
+index 1042775..69d8cb0 100644
+--- a/crates/helio-ui-console/src/panel.rs
++++ b/crates/helio-ui-console/src/panel.rs
+@@ -116,10 +116,12 @@ impl Panel {
+         self.act(hit, true)
+     }
+ 
+-    /// Moves the focus to the next control, and from the last one to the first.
++    /// Moves the focus to the next control that can be used, and from the last one to the first. A switch under its guard can't.
+     pub fn next(&mut self) {
+-        let count = self.controls().len();
+-        self.focus = (count > 0).then(|| self.focus.map_or(0, |focus| (focus + 1) % count));
++        let controls = self.controls();
++        let is_closed = |switch: &Control| switch.part == Part::Switch && controls.iter().any(|c| c.channel == switch.channel && c.up == Some(false));
++        let from = self.focus.map_or(0, |focus| focus + 1);
++        self.focus = (0..controls.len()).map(|n| (from + n) % controls.len()).find(|n| !is_closed(&controls[*n]));
+     }
+ 
+     /// The input that accepts. It acts on the control with the focus, but never throws a switch that has a guard.
