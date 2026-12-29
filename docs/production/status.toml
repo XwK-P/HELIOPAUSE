@@ -78,7 +78,7 @@ since = 2026-12-29
 
 [[running]]
 id = "ground/windows-kit"  # in the night engine's thread, so it takes no new place (plan, section 3)
-branch = "claude/night-engine-*"
+branch = "claude/windows-kit-179856063321522"
 since = 2026-12-29
 
 # It knows that five files belong to ground/windows-kit until the Windows test is prepared, because the benchmark must learn to
