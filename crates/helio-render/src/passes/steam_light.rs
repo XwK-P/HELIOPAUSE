@@ -24,6 +24,7 @@ pub struct SteamLight {
     shared: BindGroup,
     thicken: Task,
     shade: Task,
+    shine: Task,
     settle: Task,
     scatter_red: Task,
     scatter_black: Task,
@@ -84,7 +85,8 @@ impl SteamLight {
         let read_layout = gpu.layout("steam read", ShaderStages::FRAGMENT | ShaderStages::COMPUTE, &read_binds);
         SteamLight {
             thicken: task("thicken", size, &[None, None, write(&body)]),
-            shade: task("shade", size, &[read(&body), None, write(&shade), write(&direct), write(&straight)]),
+            shade: task("shade", size, &[read(&body), None, write(&shade)]),
+            shine: task("shine", size, &[read(&body), None, None, write(&direct), write(&straight), None, None, None, None, None, read(&shade)]),
             settle: task("settle", size, &[read(&body)]),
             scatter_red: task("scatter_red", half, &scatter),
             scatter_black: task("scatter_black", half, &scatter),
@@ -107,8 +109,15 @@ impl SteamLight {
         pass.set_bind_group(0, frame, &[]);
         pass.set_bind_group(1, &self.shared, &[]);
         let mut run = |task: &Task| dispatch(&mut pass, &task.pipeline, &[(2, &task.group)], task.size);
-        run(&self.thicken);
-        run(&self.shade);
+        let [now, before] = steam.stepped;
+        if now {
+            run(&self.thicken);
+        }
+        // The cloud's shadows change slowly. They wait for the picture after a step, which has less to do.
+        if !now || before {
+            run(&self.shade);
+        }
+        run(&self.shine);
         run(&self.settle);
         for _ in 0..steam.quality.light_sweeps {
             run(&self.scatter_red);

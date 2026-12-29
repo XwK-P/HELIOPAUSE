@@ -15,8 +15,6 @@ use crate::profile::{Profiler, Work};
 
 const GRID: TextureFormat = TextureFormat::Rgba16Float;
 const MAX_STEP: f32 = 1.0 / 20.0;
-/// The cloud needs no more pictures a second than 125, and thins out in steps much shorter than this.
-const LEAST_STEP: f32 = 1.0 / 125.0;
 /// The tip of a jet that starts into still air is at 3 (push / density of air)^(1/4) time^(1/2) (Hill and Ouellette
 /// 1999). This is how fast the square of that grows at rated thrust, m²/s.
 const TIP: f32 = 2300.0;
@@ -35,14 +33,19 @@ pub struct SteamQuality {
     /// Follow every view ray in every picture. Otherwise one in four is followed once the fire has burned for a moment.
     pub every_ray: bool,
     pub march_steps: u32,
+    /// The cloud waits until this much time has passed before it takes another step, s. It would thin out in steps much
+    /// shorter than 1/125 s. A picture between two steps shows it carried on by its own flow.
+    pub least_step: f32,
 }
 
 impl SteamQuality {
-    pub const MINIMUM: SteamQuality = SteamQuality { cells: [144, 72, 88], noise: 128, light_sweeps: 5, march_scale: 2, every_ray: false, march_steps: 96 };
+    pub const MINIMUM: SteamQuality =
+        SteamQuality { cells: [144, 72, 88], noise: 128, light_sweeps: 5, march_scale: 2, every_ray: false, march_steps: 96, least_step: 1.0 / 40.0 };
     pub const RECOMMENDED: SteamQuality =
-        SteamQuality { cells: [192, 96, 112], noise: 128, light_sweeps: 6, march_scale: 2, every_ray: false, march_steps: 128 };
-    pub const HIGH: SteamQuality = SteamQuality { march_scale: 1, every_ray: true, ..SteamQuality::RECOMMENDED };
-    pub const CHECK: SteamQuality = SteamQuality { cells: [96, 48, 56], noise: 64, light_sweeps: 8, march_scale: 2, every_ray: false, march_steps: 96 };
+        SteamQuality { cells: [192, 96, 112], noise: 128, light_sweeps: 6, march_scale: 2, every_ray: false, march_steps: 128, least_step: 1.0 / 40.0 };
+    pub const HIGH: SteamQuality = SteamQuality { march_scale: 1, every_ray: true, least_step: 1.0 / 125.0, ..SteamQuality::RECOMMENDED };
+    pub const CHECK: SteamQuality =
+        SteamQuality { cells: [96, 48, 56], noise: 64, light_sweeps: 8, march_scale: 2, every_ray: false, march_steps: 96, least_step: 1.0 / 40.0 };
 }
 
 #[repr(C)]
@@ -121,6 +124,8 @@ pub struct Steam {
     pub state: SteamUniform,
     /// Time that has passed since its last step, s.
     owed: f32,
+    /// Whether the cloud has taken a step for this picture, and for the last one.
+    pub stepped: [bool; 2],
     pub fields: SteamFields,
     shared: BindGroup,
     advect: Task,
@@ -179,6 +184,7 @@ impl Steam {
             quality,
             state,
             owed: 0.0,
+            stepped: [true; 2],
             fields,
             shared,
             carried,
@@ -189,8 +195,9 @@ impl Steam {
     /// Moves the cloud on by `dt` seconds, at most a twentieth of a second. It waits until there is enough for a step.
     pub fn advance(&mut self, gpu: &Gpu, seen: &Seen, dt: f32, clock: Option<&mut Profiler>) {
         self.owed += dt.max(0.0);
-        if self.owed < LEAST_STEP {
-            self.state.dt = 0.0;
+        self.stepped = [self.owed >= self.quality.least_step, self.stepped[0]];
+        (self.state.since, self.state.passed) = (if self.stepped[0] { 0.0 } else { self.owed }, dt.clamp(0.0, MAX_STEP));
+        if !self.stepped[0] {
             gpu.queue.write_buffer(&self.fields.uniform, 0, bytemuck::bytes_of(&self.state));
             return;
         }

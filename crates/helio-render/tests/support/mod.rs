@@ -8,7 +8,8 @@ use helio_seen::{EngineFx, EnginePhase, Seen, SiteAir, StandFx};
 use helio_shape::{EngineShape, StandLayout};
 use wgpu::*;
 
-pub const SMALL: SteamQuality = SteamQuality { cells: [48, 24, 32], noise: 32, light_sweeps: 8, march_scale: 2, every_ray: false, march_steps: 64 };
+pub const SMALL: SteamQuality =
+    SteamQuality { cells: [48, 24, 32], noise: 32, light_sweeps: 8, march_scale: 2, every_ray: false, march_steps: 64, least_step: 1.0 / 40.0 };
 
 /// `None` on a machine with no graphics driver at all.
 pub fn gpu() -> Option<Gpu> {
