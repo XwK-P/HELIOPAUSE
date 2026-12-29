@@ -1,0 +1,17 @@
+# Voyager 1 from seven weeks after Saturn (oracles/ground/flights.csv), in full sunlight.
+start = -5994864000000000
+
+[craft]
+name = "probe"
+mass = 822.0
+sunlit_area = 10.0
+about = "sun"
+r = [-1448809499432.769, -160147389276.1098, 50468864913.20078]
+v = [-6097.174443688577, -20073.33797313526, 4457.870684835476]
+
+[[check]]
+id = "TST-07"
+quantity = "distance"
+from = "sun"
+below = 1e14
+state = "passing"
