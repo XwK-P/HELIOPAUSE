@@ -8,7 +8,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "several machines"
-state    = "target"
+state    = "passing"
 note     = "The document says the same value and hash, so none may differ. An answer that a machine doesn't give counts as one that differs. A sheet that can't be read, sheets of different commits, two of one machine, or none of Linux, of ARM or of another machine that is expected, and sheets of no commit or of another than the expected one are no result, and then this doesn't pass."
 
 [[check]]
@@ -18,7 +18,7 @@ at_least = 54
 unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "several machines"
-state    = "target"
+state    = "passing"
 note     = "Sheets with next to nothing in them agree too. The first ones had 22 flights, firings and the sky, and 32 functions of helio-math. The systems' own functions don't count. The number of answers would be a bad measure, because a change of the core may show other numbers and can't change this row."
 
 [[check]]
@@ -28,7 +28,7 @@ at_least = 2
 unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "several machines"
-state    = "target"
+state    = "passing"
 note     = "The document says a second machine, so there are at least two. Two sheets of one machine count as one."
 
 [[check]]
