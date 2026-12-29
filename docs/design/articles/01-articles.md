@@ -57,7 +57,7 @@ How values, steps, `auto` and held results are stored is in [technical design 06
 | **A new block** | The Commit to build a unit, a certification or published Commitment that names the draft, or the Commit to change the sensors of a finished unit | Workforce time for the unit, or for its sensors | Only by a rewind to before the Commit |
 | A new unit | The same Commit, or a later one for the same block | Workforce time | The same |
 
-**When does a change start a new block?** Always, if any value or the number of any sensor differs from the block it came from. There is no change too small to count. Two drafts with the same values and sensors are the same block, whoever drew them and in whatever order. The name, notes, held results and the plan of a firing don't count.
+**When does a change start a new block?** Always, if any value, the number of any sensor or a figure that it keeps from its vehicle ([7.4](07-vehicles.md#74-what-a-part-is-given-by-its-vehicle)) differs from the block it came from. There is no change too small to count. Two drafts with the same values, sensors and kept figures are the same block, whoever drew them and in whatever order. The name, notes, held results and the plan of a firing don't count.
 
 **What a block is called.** The player may name a draft, and the block keeps the name: "Kestrel, block 3". Without a name it is called by its family: "Liquid engine, block 3". The number counts up in the family. So the oxygen tank is block 1 and the alcohol tank block 2 of the same family. After a rewind (GDD 5.12) the count goes on from where it stood at that time.
 

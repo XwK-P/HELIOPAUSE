@@ -2,7 +2,7 @@
 
 Four things could sink this project technically: the picture may not be beautiful enough, the game may be too slow on a real computer, building our own renderer may crowd out the game, and a large codebase written by AI may rot faster than it grows. None can be settled by writing more documents. This document ranks the risks, gives each an early test with a pass mark set in advance, and says what we do if it fails. Seven tests come before any feature work, and six have their answers (X-11, X-04, X-03, X-05, X-01 and X-08). The seventh, X-14, waits until fire and steam cost less.
 
-Status: approved by Puyang, 2026-12-25. The results of X-11 and X-04 added on 2026-12-26, those of X-03, X-05 and X-01 on 2026-12-29.
+Status: approved by Puyang, 2026-12-25. The results of X-11 and X-04 added on 2026-12-26, those of X-03, X-05, X-01 and X-08 on 2026-12-29.
 
 ## 1. The risks, worst first
 
@@ -16,7 +16,7 @@ Status: approved by Puyang, 2026-12-25. The results of X-11 and X-04 added on 20
 | 6 | **One person can't review it all.** | Taste, tension and teaching need people, and there is one executive producer | About two hours of play per milestone, on a fixed list; machines check everything else. The hours are our guess, and nobody has been asked to find first-time players yet | X-02, X-12 |
 | 7 | **Unattended flights are too expensive.** | They set the top time warp. Our target of 250 µs per vehicle step is unproven; a simplified stand-in took 10 µs ([02](02-simulation-runtime.md), section 15) | The clock slows, the physics doesn't. Certified tables take over for routine flights | X-06 |
 | 8 | **Landing physics misbehaves.** | We use our own contact model from the simulation documents, not a proven library. A library has no soil, crushing struts or docking rings, and one saved near touchdown changed a leg load by up to 5.7% ([02](02-simulation-runtime.md), section 8) | It sits behind one crate, so a library stays the fallback | X-07 |
-| 9 | **Results differ between computers.** | They match on Linux, ARM, a Mac and Windows, for all that is built so far ([measured](evidence/x08-same-bits.md)). What comes later, such as air and contact with the ground, is compared as it is built | Only replays and shared proofs depend on it. Saves and play don't | X-08 |
+| 9 | **Results differ between computers.** | They match on Linux, ARM, a Mac and Windows, for every flight and firing built so far ([measured](evidence/x08-same-bits.md)). What comes later, such as air and contact with the ground, is compared as it is built | Only replays and shared proofs depend on it. Saves and play don't | X-08 |
 | 10 | **The engine moves under us.** | Bevy ships a breaking release every three to five months, takes no AI-written fixes and has two or three paid people | We pin one version, upgrade at most once between our releases, and carry our own patches | Every upgrade |
 | 11 | **Planet data doesn't fit or can't be shipped.** | Lossless heights at our target step could make Earth alone about 50 GB. A few sources have unclear terms | Coarser land away from Sites; a license list that stops the build ([06](06-content-and-assets.md)) | X-09 |
 | 12 | **Old campaigns break.** | A century-long save must survive every update | Saves store everything they use, and a collection of old ones is tested on every change ([04](04-saves-and-replay.md)) | X-10 |

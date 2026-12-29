@@ -95,11 +95,11 @@ Each gate also ends with a headless run of its own content.
 
 "All" is a static fire, `mr3-suborbital`, the 120 AU probe and a scenario per existing physics crate; "short" is their first 60 s. Every row also runs each `helio-math` function on 2 million fixed inputs plus edge cases, since flights reach only some.
 
-**Measured here.** Between a real processor and the emulated one, the platform's `sin` differed for 1,422 of 2 million inputs, and two portable libraries, over five functions, for none. Emulated contact physics was about 45 times slower, hence the short flights. `core-math` 1.4.0 compiled for the build machine's own processor and crashed on the older one until `TARGET_CPU` was set, so our builds set it. Since X-08 hashes match on real ARM, Mac and Windows machines too.
+**Measured here.** Between a real processor and the emulated one, the platform's `sin` differed for 1,422 of 2 million inputs, and two portable libraries, over five functions, for none. Emulated contact physics was about 45 times slower, hence the short flights. `core-math` 1.4.0 compiled for the build machine's own processor and crashed on the older one until `TARGET_CPU` was set, so our builds set it. So far hashes match only on x86-64 Linux and *emulated* ARM64.
 
 A macOS mismatch closes the core to merges until halving the day's changes finds the cause and it is removed. The same goes for Windows until it joins the merge job, from The Seat on.
 
-**How machines are compared.** [`conformance/same-bits`](../../conformance/same-bits/README.md) has two parts. X-08 passed with them ([evidence](evidence/x08-same-bits.md)). One flies the flights on a machine, runs the `repeat` commands of section 4 and writes the values and hashes to a file. The other reads the files of several machines as data and names what differs. The step that lets the merge job read those of Linux and ARM, and the nightly run those of all four, is the next change to the job. From then on TST-07 is measured before every merge that changes more than documents, for the rungs that exist by then.
+**How machines are compared.** This comes with X-08 ([09](09-risks-and-first-experiments.md)). `conformance/same-bits` will have two parts. One flies the flights on a machine, runs the `repeat` commands of section 4 and writes the values and hashes to a file. The other reads the files of several machines as data and names what differs. In the merge job it will read those of Linux and ARM, and at night those of all four. So TST-07 is measured before every merge that changes more than documents, for the rungs that exist by then.
 
 **Baselines** are the recorded hashes of these flights and of loaded old saves, keyed by content hash. A change that alters one is refused unless labeled "alters results". Then, if every passing id still passes, the merge job records the new hashes and shows the reviewer which flights moved and by how much. Until that label exists (it comes with The Stand's interfaces), a hash that differs from the recorded one is shown and blocks nothing. Otherwise nobody could change a result on purpose: the guard keeps `baselines/` and code out of one change, and neither could go first.
 
@@ -315,7 +315,6 @@ xtask/         "verify", "verify --fast", "conform", "register --write" and "fet
 | Question | Who decides |
 |---|---|
 | Is a bought or rented Windows PC acceptable from The Seat on? | Puyang |
-| Do hashes match on real Apple silicon and Windows? | [First experiments](09-risks-and-first-experiments.md) |
 | Are pinned pictures identical on two processor models, and how long does a real view take? | First experiments |
 | Does the data collection meet privacy law where we sell? | Puyang, with a lawyer |
 
