@@ -57,10 +57,11 @@ fn history_at(uv: vec2f) -> vec3f {
 // cloud's edge a single one says yes and no by turns, and the edge would never be averaged.
 fn steam_share(uv: vec2f) -> f32 {
     let step = 1.0 / vec2f(textureDimensions(steam_moved));
+    let at = uv - frame.ray_corner * step;
     var sum = 0.0;
     for (var k = 0; k < 4; k++) {
         let o = vec2f(f32(k & 1), f32(k >> 1)) * 2.0 - 1.0;
-        sum += textureSampleLevel(steam_moved, linear_clamp, uv + o * step, 0.0).z;
+        sum += textureSampleLevel(steam_moved, linear_clamp, at + o * step, 0.0).z;
     }
     return 0.25 * sum;
 }
@@ -69,10 +70,11 @@ fn steam_share(uv: vec2f) -> f32 {
 // cloud's edge goes along with it, or the edge would be averaged with places it has never been.
 fn steam_nearby(uv: vec2f) -> vec4f {
     let step = 1.0 / vec2f(textureDimensions(steam_moved));
-    var most = textureSampleLevel(steam_moved, linear_clamp, uv, 0.0);
+    let at = uv - frame.ray_corner * step;
+    var most = textureSampleLevel(steam_moved, linear_clamp, at, 0.0);
     for (var k = 0; k < 4; k++) {
         let o = vec2f(f32(k & 1), f32(k >> 1)) * 2.0 - 1.0;
-        let beside = textureSampleLevel(steam_moved, linear_clamp, uv + o * step, 0.0);
+        let beside = textureSampleLevel(steam_moved, linear_clamp, at + o * step, 0.0);
         if beside.z > most.z { most = beside; }
     }
     return most;
