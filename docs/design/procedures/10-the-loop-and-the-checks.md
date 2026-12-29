@@ -133,7 +133,7 @@ What a machine can't measure is on the feel list: whether the gate of the tower 
 
 **The simulation**
 
-- **The main parachute opens at 3.0 kPa,** which a reefed ringsail stands, as its team has found. It has to stay reefed for at least 3 s after it has opened, and the figure in AER-M12 is being corrected.
+- **The main parachute opens at 3.0 kPa,** which a reefed ringsail stands, as its team has found. It has to stay reefed for at least 4 s after its lines are taut, and the figure in AER-M12 is being corrected.
 - **What the tower does to a capsule on the pad,** with the wind and the direction it pushes. The script here goes straight up.
 
 **The interface and audio direction**
