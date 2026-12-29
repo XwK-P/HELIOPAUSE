@@ -284,7 +284,7 @@ Whether the drawn picture and the sound show what the simulation computed: secti
 
 - test author, tests, size M, goes on in the thread of [ground/picture-checks](#groundpicture-checks)
 - Starts after: [ground/test-rules](#groundtest-rules), [ground/night-engine](#groundnight-engine), [ground/look-and-sound](#groundlook-and-sound), [ground/picture-checks](#groundpicture-checks)
-- Owns: `conformance/night-engine`, `conformance/register/night-engine`, `conformance/night-engine-look`, `conformance/register/night-engine-look`
+- Owns: `conformance/night-engine`, `conformance/register/night-engine`, `conformance/night-engine-look`, `conformance/register/night-engine-look`, `conformance/night-engine-take`, `conformance/night-engine-reduced-flash`
 - Must turn to passing: ART-01 to 14, ART-16 to 19, AUD-01 to 11
 
 <a id="grounddoc-walls"></a>**Design help beyond the Stand** (`ground/doc-walls`)

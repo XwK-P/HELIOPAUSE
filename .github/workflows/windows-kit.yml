@@ -1,0 +1,40 @@
+# The speed test for a Windows PC: builds it as one zip and starts it once, without a graphics card. Whoever wants one for
+# another person's PC starts this by hand on main and takes `windows-kit` from the page of the run.
+name: Windows kit
+on:
+  workflow_dispatch:
+
+permissions: {}
+cache-mode: none
+defaults:
+  run:
+    shell: bash
+env:
+  CARGO_TERM_COLOR: never
+  HELIO_BUILD: ${{ github.sha }} # it stands in the kit and in the result that comes back
+
+jobs:
+  windows:
+    name: Build it and start it once
+    runs-on: windows-2025
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bench/scene/windows/pack.sh "$RUNNER_TEMP/windows-kit"
+      - run: bench/scene/windows/try.sh "$RUNNER_TEMP/windows-kit" "$RUNNER_TEMP/windows-try"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-kit
+          path: ${{ runner.temp }}/windows-kit
+          retention-days: 30
+      # What it measured and drew, also if it didn't end well.
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-try
+          path: ${{ runner.temp }}/windows-try
+          retention-days: 30

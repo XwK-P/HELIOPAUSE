@@ -702,7 +702,7 @@ what = "Whether the drawn picture and the sound show what the simulation compute
 needs = ["ground/test-rules", "ground/night-engine", "ground/look-and-sound", "ground/picture-checks"]
 owns = [
   "conformance/night-engine", "conformance/register/night-engine", "conformance/night-engine-look",
-  "conformance/register/night-engine-look",
+  "conformance/register/night-engine-look", "conformance/night-engine-take", "conformance/night-engine-reduced-flash",
 ]
 checks = [
   "ART-01", "ART-02", "ART-03", "ART-04", "ART-05", "ART-06", "ART-07", "ART-08", "ART-09", "ART-10", "ART-11",
