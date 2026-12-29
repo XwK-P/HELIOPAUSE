@@ -32,7 +32,8 @@ pub(crate) fn flow(energy: f64, inlet: f64, resistance: f64, open: f64, head: f6
 }
 
 /// The same flow when short suction takes a share of the head (PRP-M8). `left` says what share a flow leaves. More flow
-/// leaves less, so exactly one flow fits, and 30 halvings find it.
+/// leaves less, so exactly one flow fits, and 30 halvings find it. Next to no flow at all the share jumps, so the head is
+/// taken at the upper end, which never lies below the flow that fits.
 pub(crate) fn settled_flow(energy: f64, inlet: f64, resistance: f64, open: f64, left: impl Fn(f64) -> f64) -> f64 {
     let with = |head: f64| flow(energy, inlet, resistance, open, head);
     let full = with(1.0);
@@ -44,7 +45,7 @@ pub(crate) fn settled_flow(energy: f64, inlet: f64, resistance: f64, open: f64, 
         let middle = 0.5 * (low + high);
         if with(left(middle)) > middle { low = middle } else { high = middle }
     }
-    with(left(0.5 * (low + high)))
+    with(left(high))
 }
 
 /// Power the pumps take, over their rated power.
@@ -170,5 +171,24 @@ mod tests {
             }
             assert!((settled(energy) - pressure).abs() < 0.006, "{margin}: {}", settled(energy));
         }
+    }
+
+    /// The less suction, the less flow, down to vapor pressure, where none is left. An oxygen tank that has lost its
+    /// pressure also pushes less than an engine at rest needs, which the inlet of -0.02 stands for.
+    #[test]
+    fn prp_m8_flow_falls_evenly_as_suction_goes() {
+        let settled = |above: f64| {
+            let left = |m: f64| suction_share(0, VAPOR_PRESSURE[0] + above, 1047.0, m * 25.4);
+            settled_flow(1.0, -0.02, RESISTANCE, 1.0, left)
+        };
+        let mut before = settled(1e5);
+        assert!(before > 0.95, "{before}");
+        for k in 1..2000 {
+            let above = 1e5 * pow(0.98, k as f64);
+            let now = settled(above);
+            assert!(now < before + 1e-4 && now > before - 0.03, "{above} Pa: {before} and then {now}");
+            before = now;
+        }
+        assert!(before < 1e-4, "{before}");
     }
 }

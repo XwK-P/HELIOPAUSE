@@ -63,7 +63,8 @@ fn the_clock_waits_on_the_grid() {
     assert_eq!(r.advance(ms(5)), Progress::Reached(ms(10)));
 }
 
-/// The campaign's first firing is in 1951, and the clock counts from the year 2000.
+/// The campaign's first firing is in 1951, and the clock counts from the year 2000. The wind follows the clock too, so it
+/// isn't compared.
 #[test]
 fn a_clock_before_2000_changes_nothing_but_the_noise() {
     let start = ms(-1_530_000_000_000);

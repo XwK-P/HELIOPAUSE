@@ -247,7 +247,7 @@ impl Engine {
         *t += dt;
         s.igniter = clamp(s.igniter + if orders.igniter { dt } else { -dt } / IGNITER_RISE, 0.0, 1.0);
         let (hunt, drift, rough) = self.unrest(s);
-        let flow = (1.0 + hunt) * self.flow(s.energy, s.valves.open(), &supply);
+        let flow = (1.0 + hunt) * self.flow(s.energy, s.mixture, s.valves.open(), &supply);
         if flow > 0.0 {
             s.mixture = clamp(self.mixture * s.valves.balance() * supply.balance * (1.0 + drift), BURNABLE[0], BURNABLE[1]);
         }
@@ -320,10 +320,12 @@ impl Engine {
 
     /// Flow over rated, with the head that the suction leaves at this speed and at the flow itself. The shorter of the two
     /// pumps counts (PRP-M8).
-    fn flow(&self, energy: f64, open: f64, supply: &Supply) -> f64 {
+    fn flow(&self, energy: f64, mixture: f64, open: f64, supply: &Supply) -> f64 {
         let speed = sqrt(energy) * self.rated.pump_speed;
-        let share = |i: usize, inlet: f64, flow: f64| shaft::suction_share(i, inlet, speed, flow * self.rated.flow[i]);
-        let left = |flow: f64| supply.suction.map_or(0.0, |inlet| min(share(OXYGEN, inlet[OXYGEN], flow), share(ALCOHOL, inlet[ALCOHOL], flow)));
+        let rated = (self.rated.flow[0] + self.rated.flow[1]) / (1.0 + mixture);
+        let share = |i: usize, inlet: f64, drawn: f64| shaft::suction_share(i, inlet, speed, drawn);
+        let shorter = |inlet: [f64; 2], m: f64| min(share(OXYGEN, inlet[OXYGEN], m * rated * mixture), share(ALCOHOL, inlet[ALCOHOL], m * rated));
+        let left = |m: f64| supply.suction.map_or(0.0, |inlet| shorter(inlet, m));
         shaft::settled_flow(energy, supply.inlet, self.resistance, open, left)
     }
 
@@ -336,7 +338,7 @@ impl Engine {
         let charge = |t: f64| if ready && charge_burns(t) { CHARGE_POWER } else { 0.0 };
         let spool = self.design.spool_time * (1.0 + self.built.spool_time);
         let rate = |v: &Valves, energy: f64, t: f64| {
-            let flow = self.flow(energy, v.open(), supply);
+            let flow = self.flow(energy, s.mixture, v.open(), supply);
             let turbine = if supply.peroxide { v.turbine } else { 0.0 };
             let churned = if v.open() == 0.0 { CHURNING * energy } else { 0.0 };
             let load = shaft::load(energy, flow) / (1.0 + self.built.pump_efficiency) + churned;
@@ -447,6 +449,21 @@ impl Engine {
 mod tests {
     use super::*;
     use crate::design::{Built, EngineDesign};
+
+    /// Each pump needs suction for the flow that it passes itself (PRP-M8), so a leaner mixture relieves the alcohol pump.
+    #[test]
+    fn prp_m8_the_mixture_shares_the_flow_between_the_pumps() {
+        let e = Engine::new(EngineDesign::alcohol_93_kn(), Built::default(), 2);
+        let flows = |inlet: [f64; 2]| {
+            let supply = Supply { inlet: shaft::INLET, suction: Some(inlet), balance: 1.0, peroxide: true };
+            [1.0, 1.3, 1.6].map(|mixture| e.flow(1.0, mixture, 1.0, &supply))
+        };
+        let [rich, middle, lean] = flows([1.3e5, 5e5]);
+        assert!(rich > middle + 0.005 && middle > lean + 0.005, "short of oxygen: {rich} {middle} {lean}");
+        let [rich, middle, lean] = flows([5e5, 0.8e5]);
+        assert!(rich < middle - 0.005 && middle < lean - 0.005, "short of alcohol: {rich} {middle} {lean}");
+        assert_eq!(flows([5e5; 2]), [1.0; 3]);
+    }
 
     /// Total impulse and final speed of a start, two seconds of running and a shutdown.
     fn run(step: f64) -> (f64, f64) {

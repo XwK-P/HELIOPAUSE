@@ -198,7 +198,7 @@ fn prp_m8_a_pump_short_of_suction_loses_a_little_pressure() {
             let (shares, trip) = starved(pump, margin);
             assert_eq!(trip, None, "pump {pump} at {margin}");
             assert!(shares.windows(2).all(|w| (w[1] - w[0]).abs() < 0.03), "pump {pump} at {margin}: {:.3?}", &shares[..8]);
-            // The page holds the feed pressure itself at its rated value. Here it is lower too, which costs up to 1.6%.
+            // The page holds the feed pressure itself at its rated value. Here it is lower too, which costs up to 1.4%.
             close("pressure", shares[300..].iter().sum::<f64>() / 200.0, pressure, 0.02);
         }
     }
