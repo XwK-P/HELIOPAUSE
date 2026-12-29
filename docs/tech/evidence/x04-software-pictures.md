@@ -56,7 +56,7 @@ Two things that looked likely turned out harmless when tried by hand on the clou
 ## What this doesn't show
 
 - **Much room for the first picture.** 8 to 10 s of 12 is close. A renderer with many more shaders would need them built before the first picture is timed, or a longer limit for that one.
-- **Bevy's own passes.** Neither program uses them. Document 03 takes shadows, air, exposure, glow and anti-aliasing from Bevy, and only our own versions were drawn here.
+- **Bevy's own passes.** Neither program uses them. Document 03 then took shadows, air, exposure, glow and anti-aliasing from Bevy, and only our own versions were drawn here. Since 29 December exposure, glare and anti-aliasing are ours there too.
 - **The real planet.** The terrain is made up and simpler than the real one will be. It has no sea and no finer tiles under a vehicle's wheels.
 - **Speed on a graphics card.** That is X-03 and X-14.
 - **Another driver.** A new Mesa or LLVM may draw differently, and then every approved picture is drawn and looked at again.
