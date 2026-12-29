@@ -209,6 +209,20 @@ fn campaign_is_allowed_by_command() {
     }
 }
 
+/// It costs more than the steps from there on, which another Runner would need too.
+#[test]
+fn the_work_of_a_command_counts() {
+    let (mut runner, data) = start(3e6);
+    runner.apply(hold(at(100), 0, Some(BodyId(0)))).expect("it is well formed");
+    runner.advance(at(100), &data, EAGER);
+    let before = runner.evaluations();
+    runner.advance(at(101), &data, EAGER);
+    let mut other = Runner::new(runner.world().clone());
+    other.advance(at(102), &data, EAGER);
+    assert!(other.evaluations() > 0);
+    assert!(runner.evaluations() - before > other.evaluations());
+}
+
 #[test]
 fn a_body_that_does_not_exist_is_refused() {
     let (mut runner, data) = start(3e6);
@@ -226,13 +240,14 @@ fn a_fault_stops_the_clock_one_lead_time_before() {
     let from = runner.ahead.get_mut(&PROBE).expect("it flies").fail_after_these();
     let last = from.plus_ticks(-LEAD.0).floor_to_grid();
     assert!(last > at(2900));
-    // A command due there would be carried out after the last commit, so it goes on waiting.
-    runner.apply(Stamped { at: last, source: SOURCE, seq: 0, cmd: Command::AllowCampaign(true) }).expect("it is well formed");
+    // A command due there would be carried out after the last commit, so it goes on waiting and nobody is told of it.
+    let to_nobody = Command::HoldOrigin { craft: ObjectId(99), origin: None };
+    runner.apply(Stamped { at: last, source: SOURCE, seq: 0, cmd: to_nobody }).expect("it is well formed");
     assert_eq!(runner.advance(last, &data, EAGER), Progress::Reached(last));
     let before = runner.hash();
     for _ in 0..2 {
         assert_eq!(runner.advance(at(9000), &data, EAGER), Progress::Fault(last, PROBE));
-        assert_eq!((runner.hash(), runner.world().waiting.len()), (before, 1));
+        assert_eq!((runner.hash(), runner.world().waiting.len(), runner.take_history().events.len()), (before, 1, 0));
     }
 }
 

@@ -182,6 +182,45 @@ mod tests {
     }
 
     #[test]
+    fn averages_are_allowed_above_a_warp_factor_of_100_000() {
+        let mut probe = probe();
+        for (until, warp, allowed) in [(1, ",\"warp\":100000", false), (2, ",\"warp\":100001", true), (3, "", false)] {
+            ask(&mut probe, &format!("{{\"do\":\"advance\",\"until\":{until}0000000{warp}}}")).expect("it can");
+            assert_eq!(probe.runner.world().allow_campaign, allowed, "with {warp}");
+        }
+    }
+
+    #[test]
+    fn a_craft_that_is_gone_has_no_place_and_takes_no_command() {
+        let mut scenario = Scenario::from_text(GOOD).expect("it can be used");
+        scenario.world.crafts.0.clear();
+        let mut probe = Probe::new(&scenario);
+        for request in ["{\"do\":\"truth\",\"from\":\"rock\"}", "{\"do\":\"hold\",\"origin\":\"rock\"}"] {
+            assert_eq!(ask(&mut probe, request), Err("The craft is gone.".into()));
+        }
+    }
+
+    /// The page knows no such event.
+    #[test]
+    fn a_refused_command_is_not_among_the_events() {
+        let mut probe = probe();
+        probe.hold(Some(helio_frames::BodyId(9))).expect("only the sky knows");
+        ask(&mut probe, "{\"do\":\"advance\",\"until\":10000000}").expect("it can");
+        assert_eq!(probe.events.iter().map(|event| event.what).collect::<Vec<_>>(), [What::Refused]);
+        assert_eq!(ask(&mut probe, "{\"do\":\"events\"}"), Ok(json!({"events": []})));
+    }
+
+    #[test]
+    fn a_planet_has_axes_and_a_body_may_be_called_a_system() {
+        let text = GOOD.replace("\"rock\"", "\"rock system\"");
+        let mut probe = Probe::new(&Scenario::from_text(&text).expect("it can be used"));
+        for (name, is_known) in [("rock", true), ("rock system", true), ("star", true), ("star system", false)] {
+            let answer = ask(&mut probe, &format!("{{\"do\":\"axes\",\"body\":\"{name}\",\"at\":0}}"));
+            assert_eq!(answer.is_ok(), is_known, "{name}");
+        }
+    }
+
+    #[test]
     fn refuses_what_makes_no_sense_and_goes_on() {
         let mut probe = probe();
         for more in ["\"until\":1", "\"until\":-100000", "\"until\":100000,\"warp\":0", "\"until\":100000,\"warp\":-1", "\"until\":100000,\"look_ahead\":-1"] {

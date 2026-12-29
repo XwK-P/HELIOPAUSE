@@ -171,6 +171,16 @@ mod tests {
     }
 
     #[test]
+    fn a_check_holds_below_its_limit_and_not_at_it() {
+        let probe = Probe::new(&Scenario::from_text(GOOD).expect("it can be used"));
+        for (below, status) in [(2.0e6, "fail"), (2.0e6f64.next_up(), "pass")] {
+            let check = Check { id: "X".into(), quantity: Quantity::Distance, from: "rock".into(), below, state: Expected::Passing };
+            let outcome = judge(&probe, &check, String::new()).expect("there is a rock");
+            assert_eq!((outcome.value, outcome.status), (Some(2.0e6), status));
+        }
+    }
+
+    #[test]
     #[should_panic(expected = "--crash-at asked for a crash")]
     fn it_crashes_also_if_that_is_asked_for_at_the_start() {
         let scenario = Scenario::from_text(GOOD).expect("it can be used");
