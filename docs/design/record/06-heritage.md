@@ -74,7 +74,7 @@ Every unit has a page, from the day it was built, also after it is gone. It is r
 | Inspected, with a finding if there was one | `inspected` | "Inspected. Nothing found" |
 | Each test | the row of the test | "Firing 7: 30.0 s. Used 0.215 of its bearings. 93.6 kN" |
 | Moved or mounted, once for each change of place | `moved` | "Mounted on the stand" |
-| Repaired, lost, scrapped | `repaired`, the outcome, `scrapped` | "Lost in firing 8, after 59.1 s: the pumps raced and burst" |
+| Repaired, lost, scrapped | `repaired`, the outcome, `scrapped` | "Lost in firing 8, after 59.1 s: the pumps raced and burst". If only the inspection showed it: "Found lost at the inspection of firing 8" |
 
 Routine lines of the same kind in a row are drawn as one: "12 firings, 30 s each, 3 January to 9 March". The allowance of the save, 12 kB for the service life of a vehicle or Site ([technical design 04, section 7](../../tech/04-saves-and-replay.md)), is enough for several hundred tests of one unit.
 

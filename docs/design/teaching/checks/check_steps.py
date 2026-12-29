@@ -110,7 +110,7 @@ def lettering(path):
 
 CELL, CAPITAL, PLACE = 28, 12, 25  # PAC 5.1, and 2.1 here
 LONG = {"engine": "10", "step-in": "Page Down", "step-out": "Page Down", "pause": "Page Down", "fired": "Seven", "spare": "Three",
-        "firing": "12", "ready": "26 September, 23:59"}
+        "firing": "12", "opens": "26 September, 23:59"}
 HAND = [f"\"{name}\" of the {part}" for path, part in (("03-liquid-engine", "engine"), ("04-tank", "alcohol tank"), ("05-a-firing", "stand"))
         for names in re.findall(r"^\| `[^|]*\| ([^|]+) \| `command\.(?:setting|switch)`", (DESIGN / f"articles/{path}.md").read_text(encoding="utf-8"), re.M)
         for name in names.split(", ")]  # every control that a hand can hold (BEN 3.8, 4.7, 5.3)
@@ -200,7 +200,7 @@ check(rest <= {"block", "Heritage"}, "and every term but two that need a page or
 
 # ---------------------------------------------------------------- 5. the times
 
-ACT, BENCH, WHY, AHEAD = 20, 180, 10, 5  # guesses, printed in 1.2
+ACT, BENCH, WHY, AHEAD = 20, 180, 10, 10  # guesses, printed in 1.2
 GATE, COUNT, END = 155.3, 10, 14  # the go gate opens; from go to start; from the planned stop to the end of the test (PAC 2.2, REC 1.2)
 
 
@@ -229,11 +229,9 @@ def walk(act=ACT, bench=BENCH, duration=70, ends=59.1, links=3):
     add(act, "Keeps it", "invitation")
     add(act, "Is at the Bench", "invitation")
     add(bench, "Has set the plan to 70 s" if duration == 70 else "Has set the throttle to 0.70", "invitation")
-    add(act, "Is at the Console again, by \"To the stand\"", "run-ahead")
-    add(act + AHEAD, "Has used Run Ahead. The crew is done, and the clock stands", "clock")
-    add(act, "Starts the clock", "invitation")
-    add(2 * act, "Has started the count, with guard and switch")
-    add(act + AHEAD, "Has used Run Ahead. The gate is open, and the clock stands", "clock")
+    add(act, "Is at the Console again, by \"To the stand\"", "invitation")
+    add(2 * act, "Has started the count, with guard and switch, while the crew still works on the first firing", "run-ahead")
+    add(act + AHEAD, "Has used Run Ahead. Five days are over, the gate is open, and the clock stands", "clock")
     add(act, "Starts the clock")
     add(2 * act, "Has lifted the guard and thrown the switch")
     add(COUNT, "The engine lights")
@@ -270,6 +268,8 @@ if "write" in sys.argv[1:]:
     D1.write_text(text, encoding="utf-8")
 check(block in text, "the table of times in 1.2 is the one computed here")
 check(lit <= 300 and whole <= 900 and chug <= 900, f"it stays within the targets: lit {clock(lit)}, trace {clock(whole)} and {clock(chug)}")
+told = re.findall(r"^- \*\*(\d+:\d\d), ", section(D1, "1.2"), re.M)
+check(len(told) > 5 and set(told) <= {clock(t) for t, *_ in out}, "each time in the list under the table is one of the table", str(set(told) - {clock(t) for t, *_ in out}))
 check(all(not s or s.split(",")[0] in ids for _, _, s in out), "it names steps that exist")
 
 # ---------------------------------------------------------------- 6. the fifteen ways

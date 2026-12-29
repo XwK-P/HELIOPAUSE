@@ -86,8 +86,8 @@ What a machine can't measure is on the feel list: whether dragging a dimension f
 **Sites, logistics and the Manifest**
 
 - The values of 5.3 and the Site's hours in 5.7 pass to that document. It may change numbers and must keep the names of jobs, or tell us.
-- Whether the workforce on Earth is one pool or held per Site (GDD 14.4). Here the stand and the assembly building each have their own crew.
-- How a queue is ordered, whether two jobs can overlap, what a later unit of a block costs, and what a canceled build gives back.
+- Whether the workforce on Earth is one pool or held per Site (GDD 14.4). Here the stand has a crew of its own, and the assembly building has one that builds and one that fits sensors.
+- How a queue is ordered beyond the rule of 5.7, whether two jobs can overlap, what a later unit of a block costs, and what a canceled build gives back.
 
 **The campaign** ([campaign document](../campaign/README.md), 1.5, 2.2 and 2.5)
 
