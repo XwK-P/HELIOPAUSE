@@ -86,7 +86,7 @@ For PAC-14. In the order in which they light. "C" is a caution, "W" a warning.
 | A wall of steel | Throat wall W, chamber W |
 | A wall of 1.2 mm | Chamber W |
 | A bell with area ratio 12 | Vibration C, if the nozzle holds until the start has ended. Then chamber W |
-| The thin alcohol tank at 16.5 bar | Alcohol gas W |
+| The thin alcohol tank, full and at 16.5 bar | Alcohol gas W, about 1 s before the start |
 
 Eight of these were tried on a small model of our own of the engine and its tanks, with 20 engines each: the first three, the oxygen tank at 1.05 bar, the gas off, the feed valve shut, the vent opened, and the area ratio of 12. So were the supplied firing, whole and stopped after 1.5 s and 14 s, and one at throttle 0.90, and there nothing lit. Where both levels of one annunciator are passed within one step, it lights as the warning.
 
@@ -112,7 +112,6 @@ Eight of these were tried on a small model of our own of the engine and its tank
 - **What valves do when the power goes,** agreed: no order acts. Springs shut the valves of the engine, with the times of an ordinary stop, and it stays off until someone starts it again. The valves of the tanks and of the stand stay where they are (4.8).
 - **When the run begins,** agreed: when the booked jobs are done, so the tanks fill at the end of `count` (2.2). And one Commit books `mount` as well (3.2).
 - **Each control of tanks, engine and stand goes back to its default** when the crew makes the stand safe (4.2).
-- **The thin tank at 16.5 bar** may not burst with the supplied loads. In our small model the stand's 0.3 kg/s of nitrogen brings the space over so little alcohol to 12 bar at most, and the skin is rated for 14.8. With full tanks it gets there. The row of BEN 5.6 should be flown before a check asks for it.
 
 **The Record**
 
