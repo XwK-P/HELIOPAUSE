@@ -49,11 +49,12 @@ They continue 2.3 and are frozen with the Seat's interfaces. The steps read them
 |---|---|---|
 | `in-seat` | the player is in the seat of a vehicle and looks at the cabin, its panel or one instrument | the screen |
 | `at-flight-desk` | the player is at the ground's Console of a flight, at any depth | the screen |
+| `at-flight` | `in-seat` or `at-flight-desk` holds | the screen |
 | `outside` | the player looks at a vehicle from outside, from any distance | the screen |
 | `path-in-view` | the view is so far out that the whole predicted path of the vehicle, from here to its end, is in the picture. `outside` holds too | the screen |
-| `vehicle-at-work` | the crew makes a vehicle with a seat ready for its count, by jobs that are booked and not done. With the date on which they end | the jobs |
+| `vehicle-at-work` | the crew makes a vehicle ready for its count, by jobs that are booked and not done. With the date on which they end | the jobs |
 | `vehicle-ready` | a vehicle with a seat stands on the pad, a person can board it, and nothing is missing but its starting Commit | the gate of the start |
-| `flown` | a vehicle has left the ground with the player in its seat, in this campaign or Scenario. Like `lit-once` it goes on holding when that flight is taken back | the log of events, the screen |
+| `flown` | a vehicle has left the ground while the player was in its seat or at its Console, in this campaign or Scenario. Like `lit-once` it goes on holding when that flight is taken back | the log of events, the screen |
 | `panel-alive` | the panel of the vehicle has power | the readings |
 | `battery-by-hand` | the battery is off, and the player's hand switched it off or keeps it off | the run (PAC 4.3) |
 | `climbing` | from `lifted-off` until the last engine that the plan burns on the way up has stopped, or until `separated` | the log of events |
@@ -86,15 +87,17 @@ This is `packs/base/text/help/steps.toml`, to the letter, as far as the Seat nee
 |---|---|
 | `before` | This row and those after it in the file, up to the next `before`, stand in the one list directly before the row that is named |
 
-So there is still one list, one rule (2.2) and one line on the screen. The rows of the seat stand before all of the Stand's. The two that lead to the vehicle stand just before the invitation, where nothing more urgent is open.
+Rows in front of the first `before` of a file go to the end of the list. The files are read in a fixed order: `stand/steps.toml`, `help/steps.toml`, `help/campaign.toml` (7.4), `help/orbit.toml` (8.2). So there is still one list, one rule (2.2) and one line on the screen. The rows of a flight stand before all of the Stand's. The two that lead to the vehicle stand just before the invitation, where nothing more urgent is open.
+
+Most rows hold in the seat and at the ground's Console alike, by `at-flight`. In a campaign the first flight is an uncrewed one, from the desk (7.3), and whoever has flown that meets only the rows of the cabin when they first take a seat.
 
 ```toml
 # The guided steps of the first flight. They join the list of the Stand.
 
 [[step]]
-id = "seat-clock"
+id = "flight-clock"
 before = "clock"
-when = ["in-seat", "clock-held"]
+when = ["at-flight", "clock-held"]
 until = []
 at = "frame.clock"
 words = "The clock stands still, and nothing you order acts until it runs. Start it: {pause}."
@@ -114,29 +117,29 @@ at = "control.capsule.power"
 words = "The panel is dead. Switch the battery on: the lamps come up, and the cabin wakes."
 
 [[step]]
-id = "seat-give-back"
-when = ["in-seat", "gate-late", "in-hand"]
+id = "flight-give-back"
+when = ["at-flight", "gate-late", "in-hand"]
 until = ["go"]
 at = "hand"
 words = "The run waits. Give back {control}, and the run moves it."
 
 [[step]]
 id = "count"
-when = ["in-seat", "can-start", "start-in-view", "not flown"]
+when = ["at-flight", "can-start", "start-in-view"]
 until = ["lifted-off"]
 at = "start.guard"
 words = "Start the count. It fills the tanks and stops at a gate: nothing burns before your go."
 
 [[step]]
 id = "gate-ahead"
-when = ["in-seat", "asks-soon"]
+when = ["at-flight", "asks-soon"]
 until = ["answered"]
 at = "gate"
 words = "Next gate: \"{gate}\". If every row reads go, answer go. It is open for {seconds} seconds."
 
 [[step]]
 id = "climb-line"
-when = ["in-seat", "run-waits"]
+when = ["at-flight", "run-waits"]
 until = ["selected nav.altitude_msl", "close-up nav.altitude_msl", "go"]
 at = "strip.nav.altitude_msl"
 words = "Select the height. Its Line climbs to {peak} and falls: you come down where it ends."
@@ -145,49 +148,49 @@ words-without-strips = "Select the height. The hollow mark on it is the Line. It
 
 [[step]]
 id = "flight-call"
-when = ["in-seat", "run-waits"]
+when = ["at-flight", "run-waits"]
 until = ["selected call", "call-moved", "go"]
 at = "call"
 words = "Select your Call: what you expect of this flight. It stands at the plan and may stay there."
 
 [[step]]
 id = "who"
-when = ["in-seat", "run-waits"]
+when = ["at-flight", "run-waits"]
 until = ["selected who-flies", "axis-given", "go"]
 at = "who-flies"
 words = "Select \"Who flies\". The Copilot moves the controls for you, and any row can be yours."
 
 [[step]]
 id = "way-out"
-when = ["in-seat", "run-waits"]
+when = ["at-flight", "run-waits"]
 until = ["selected way-out", "go"]
 at = "way-out"
 words = "Select the row over the abort: what it would do now, and until when that way out is there."
 
 [[step]]
 id = "ahead"
-when = ["in-seat", "run-waits", "gate-shut"]
+when = ["at-flight", "run-waits", "gate-shut"]
 until = ["gate-go"]
 at = "frame.run-ahead"
 words = "The tanks fill until {opens}. Ask any switch what it is, or use Run Ahead."
 
 [[step]]
 id = "launch-arm"
-when = ["in-seat", "gate-go", "not guard-up"]
+when = ["at-flight", "gate-go", "not guard-up"]
 until = ["go"]
 at = "gate.guard"
-words = "Every row reads go. Lift the guard: the switch under it lights the engine beneath you."
+words = "Every row reads go. Lift the guard: the switch under it lights the engine, and it leaves."
 
 [[step]]
 id = "launch"
-when = ["in-seat", "gate-go", "guard-up"]
+when = ["at-flight", "gate-go", "guard-up"]
 until = ["go"]
 at = "gate.switch"
-words = "Throw the switch. Ten seconds later the engine lights. The abort is at your left hand."
+words = "Throw the switch. Ten seconds later the engine lights, and your plan leaves the ground."
 
 [[step]]
 id = "air"
-when = ["in-seat", "climbing"]
+when = ["at-flight", "climbing"]
 until = ["selected nav.q", "close-up nav.q", "above-air"]
 at = "gauge.nav.q"
 words = "Select the dynamic pressure: how hard the air pushes. It peaks, and above the air it ends."
@@ -223,14 +226,14 @@ words = "The air comes back. Keep the solid mark in the hollow one: then the hea
 [[step]]
 id = "vehicle-ahead"
 before = "invitation"
-when = ["no-test", "vehicle-at-work", "not flown"]
+when = ["no-test", "vehicle-at-work"]
 until = ["ran-ahead"]
 at = "frame.run-ahead"
-words = "Your vehicle is ready on {ready}. Run Ahead goes there, or to what needs you."
+words = "Your vehicle will be ready on {ready}. Run Ahead goes there, day by day."
 
 [[step]]
 id = "take-seat"
-when = ["no-test", "vehicle-ready", "not in-seat", "not flown"]
+when = ["no-test", "vehicle-ready", "not in-seat"]
 until = ["in-seat"]
 leads = "seat"
 words = "Your vehicle is on the pad, and {name} is aboard. Take the Seat: you act through them."
@@ -242,10 +245,10 @@ words = "Your vehicle is on the pad, and {name} is aboard. Take the Seat: you ac
 
 | Step | The control | What the player sees happen |
 |---|---|---|
-| `seat-clock` | The clock in the frame | As `clock` in 2.5 |
+| `flight-clock` | The clock in the frame | As `clock` in 2.5 |
 | `power-gone` | The battery | The panel is there again. Until then the radio is dead too, so no hint and no call could say this |
 | `wake` | The battery, the one lit thing in the bracket | Lamps, needles, the hiss of the radio. The gate's panel shows the starting Commit |
-| `seat-give-back` | The mark of the hand on the control | As `give-back` in 2.5 |
+| `flight-give-back` | The mark of the hand on the control | As `give-back` in 2.5 |
 | `count` | The guard of the starting Commit | The Copilot's hand goes over the switches, one after another, and the tanks begin to fill |
 | `gate-ahead` | The gate's panel, which shows its rows before it opens (PAC 3.4) | When it opens, the position calls it and its bar shrinks. After the go the tower leaves with a flash in the window |
 | `climb-line` | The strip of the height, or its gauge | The whole flight as a dashed arc, 15 minutes long, before anything has burned |
