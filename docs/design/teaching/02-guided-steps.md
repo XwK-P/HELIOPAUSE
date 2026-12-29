@@ -222,7 +222,7 @@ id = "result"
 when = ["result-unseen", "not at-console"]
 until = ["at-console"]
 at = "frame.alert"
-words = "The test has ended. Go there: your Call and what the engine did stand side by side."
+words = "The test has ended. Go there: your Call and what happened stand side by side."
 
 [[step]]
 id = "start-again"
@@ -243,7 +243,7 @@ id = "why"
 when = ["trace-ready"]
 until = ["trace-opened"]
 at = "result.open-page"
-words = "Open the page of firing {firing}. Its Why trace goes back from what happened, cause by cause."
+words = "Open the page of {test}. Its Why trace goes back from what happened, cause by cause."
 
 [[step]]
 id = "close"
@@ -299,8 +299,8 @@ asked = "Any plan can be fired, also past a limit. A broken engine costs days, n
 | `{engine}` | The number of the engine on the stand |
 | `{step-in}`, `{step-out}`, `{pause}` | The key or button that is bound to the action now |
 | `{opens}` | The date and time for which the opening of the next gate is predicted |
-| `{firing}` | The number of the player's last test |
-| `{fired}` | How many engines the Record has a firing of in which they lit, those from before the campaign included, as a word up to ten |
+| `{test}` | The player's last test with its number: "firing 12", or "flight 3" (5) |
+| `{fired}` | How many engines the Record has a firing of in which they lit, those from before the campaign included, as a word up to ten. With one, the sentence begins "One engine fired, and it is whole." |
 | `{spare}` | How many finished engines have never been fired, in the same form. With one it reads "One more is ready", with none the sentence is left out |
 
 ## 2.6 The words of the glossary
@@ -422,6 +422,7 @@ words = "Heritage: what the agency knows about its hardware, and the tests that 
 **Every instrument is set to Plain at first, for everybody.** On a Console that hides nothing: the faces always show the Working form, with Line, band, figure and unit, and the wording decides only what the one line of a selected instrument says (PAC 5.5). So a newcomer who picks a gauge gets a sentence, and sees beside it what the sentence was made from.
 
 - **Raw is there from the first picture,** one action on the selected instrument (PAC 5.8). A setting, "Wording at first: Plain, Working or Raw", does it for every instrument that hasn't been set by itself.
+- **The Plain sentence says how a reading stands to its Line** in words that are the same everywhere (interface direction, 3.1). "As planned": it is off the plan by at most half of what the band allows on that side. "High but inside the band", or "low": by more, and still in it. "Outside the band since 14.2 seconds": with the time since it left. The half is a first figure. A reading without a Line gets no such word.
 - **It holds for the Why trace too** (REC 4.3), and for whatever else gets three wordings later.
 - **This setting is the player's** and holds on every Console, also on that of a new engine. A wording that was chosen for one instrument belongs to the Console of its assembly and goes along with that (PAC 5.8).
 
