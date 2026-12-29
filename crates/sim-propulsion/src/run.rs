@@ -1,7 +1,7 @@
 //! PRP-M7: one engine from a cold pump through start, running and shutdown.
 //!
-//! The chamber fills at once, so its pressure follows the flow. Beyond the document, propellant that enters a
-//! dark chamber gathers there, and the alcohol left below its valve after cutoff burns slowly at the nozzle lip.
+//! The chamber fills at once, so its pressure follows the flow. Propellant that enters a dark chamber gathers there.
+//! Beyond the document, the alcohol left below its valve after cutoff burns slowly at the nozzle lip.
 
 use helio_math::digest::Digest;
 use helio_math::{R_U, chance, clamp, exp, max, min, sqrt};
@@ -19,7 +19,7 @@ const CHARGE_POWER: f64 = 0.25;
 const IGNITER_RISE: f64 = 0.08;
 /// The jacket fills in this time once the alcohol valve is open, s.
 const JACKET_FILL: f64 = 0.1;
-/// Unlit propellant falls out of the chamber in this time, s (unconfirmed).
+/// Unlit propellant falls out of the chamber with this time constant, s (PRP-M7).
 const FALL_TIME: f64 = 0.12;
 /// The leftover alcohol runs out and burns with this time constant, s (first-static-firing, 9,700 cd at first and
 /// 1,300 cd after 3 s).

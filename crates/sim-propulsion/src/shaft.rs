@@ -32,8 +32,8 @@ pub(crate) fn flow(energy: f64, inlet: f64, resistance: f64, open: f64, head: f6
 }
 
 /// The same flow when short suction takes a share of the head (PRP-M8). `left` says what share a flow leaves. More flow
-/// leaves less, so exactly one flow fits, and 30 halvings find it. Next to no flow at all the share jumps, so the head is
-/// taken at the upper end, which never lies below the flow that fits.
+/// leaves less, so exactly one flow fits, and 30 halvings find it. Next to no flow at all the share jumps up
+/// to the full head, so the share is taken at the upper end.
 pub(crate) fn settled_flow(energy: f64, inlet: f64, resistance: f64, open: f64, left: impl Fn(f64) -> f64) -> f64 {
     let with = |head: f64| flow(energy, inlet, resistance, open, head);
     let full = with(1.0);
