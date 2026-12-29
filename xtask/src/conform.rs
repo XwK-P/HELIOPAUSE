@@ -268,7 +268,8 @@ fn measure(only: &[&str], pace: Pace) -> Result<Measured, String> {
 }
 
 /// Runs the tests and gives back all they said. What Cargo says about one that takes long is passed on at once, or nobody
-/// would learn which test never ends.
+/// would learn which test never ends, and so is a line of a test that starts with `note` and two spaces, which somebody should
+/// read though nothing failed.
 fn listen(tests: &mut Command) -> io::Result<String> {
     let mut child = tests.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
     let errors = child.stderr.take().map(|mut pipe| {
@@ -283,6 +284,8 @@ fn listen(tests: &mut Command) -> io::Result<String> {
             let line = String::from_utf8_lossy(&line?).into_owned();
             if line.contains("has been running for over") {
                 eprintln!("{line}");
+            } else if line.starts_with("note  ") {
+                println!("{line}");
             }
             said.push_str(&line);
             said.push('\n');
