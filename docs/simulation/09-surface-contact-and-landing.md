@@ -100,7 +100,7 @@ $$F_k(D)=k\,e^{-q(k)D},\qquad q(k)=1.79+\frac{0.152}{k}\quad(D\text{ in m; const
 
 Rock height is $0.5D$ (Tuned). With $k$ = 5%, 10% and 20% there are 0.04, 0.31 and 1.21 rocks over 1 m per 100 m², so four pads covering 10 m² meet one in 0.4%, 3% and 11% of blind landings. Lunar mare uses $k$ = 2%, rays and fresh rims 10% (Tuned).
 
-**Collision query.** Each pad and hull point stores a local plane (height and normal). In the air, within 2 m of the ground, it asks for the plane below it every 10 ms. On the ground it asks again after every 0.1 m of slide, and its anchor is then put on the new plane at the same place. The normal is that of the plane through four heights, half a pad width from the center to the east, west, north and south. A hull point takes 0.1 m for the half width. The model treats a pad as a point, so the picture turns each pad about its ball until it lies on the stored plane. Without that, a pad of 0.94 m on a 10° slope would show one edge 8 cm above the ground and the other 8 cm below. Rocks are looked up in the 100 m tile of the place and its eight neighbors, and craters in the same nine tiles of each class. That is 8 classes with 38 craters on average for a grid of 59 m, and 9 with 42 for one of 100 m. A query takes a place, returns a value and changes nothing.
+**Collision query.** Each pad and hull point stores a local plane (height and normal). In the air, within 2 m of the ground, it asks for the plane below it every 10 ms. On the ground it asks again after every 0.1 m of slide, and its anchor then keeps its depth below the surface on the new plane. The normal is that of the plane through four heights, half a pad width from the center to the east, west, north and south. A hull point takes 0.1 m for the half width. The model treats a pad as a point, so the picture turns each pad about its ball until it lies on the stored plane. Without that, a pad of 0.94 m on a 10° slope would show one edge 8 cm above the ground and the other 8 cm below. Rocks are looked up in the 100 m tile of the place and its eight neighbors, and craters in the same nine tiles of each class. That is 8 classes with 38 craters on average for a grid of 59 m, and 9 with 42 for one of 100 m. A query takes a place, returns a value and changes nothing.
 
 **Tile summaries.** When tiles are built, each 1° × 1° tile and each whole body gets its highest elevation, including the largest possible added detail and rock height. Document 01 tests for impact only below that height. Each tile on Earth also carries a surface class for document 04's clouds and wind: sea, coast, desert, ice or other land.
 
@@ -138,7 +138,7 @@ $k_\phi$ varies from place to place by a log-normal factor of 1.5 per standard d
 
 ### SRF-M3 Ground contact
 
-Used by footpads, wheels at rest, hull points and dropped hardware. A contact point at $X$ (m) with velocity $V$ (m/s) owns an **anchor** $A$, the place on the ground it is stuck to. The ground is a spring $k_u$ (N/m) and damper $c_u$ (N s/m) between $X$ and $A$. When the spring asks for more than the soil can give, the anchor moves. Downward anchor motion is sinkage, sideways motion is slip, and an unloaded anchor stays where it is as a footprint.
+Used by footpads, wheels at rest, hull points and dropped hardware. A contact point at $X$ (m) with velocity $V$ (m/s) owns an **anchor** $A$, the place on the ground it is stuck to. The ground is a spring $k_u$ (N/m) and damper $c_u$ (N s/m) between $X$ and $A$. When the spring asks for more than the soil can give, the anchor moves. Downward anchor motion is sinkage, sideways motion is slip, and the unloaded anchor of a pad stays where it is as a footprint.
 
 A hull point has no mass of its own. $X$ and $V$ are fixed to the hull, so in steps 6 and 7 below $V_2=V$ and $\beta=1$. Up to 16 hull points per vehicle: nozzle rims, tank corners, nose.
 
@@ -147,11 +147,17 @@ A hull point has no mass of its own. $X$ and $V$ are fixed to the hull, so in st
 - **Light vehicles.** $k_u$ is at most $0.04\,M/[n\,\Delta t^2\,(1+q)]$, so that a step of 1 ms stays stable. $q$ is the largest value of $d^2/r_g^2$ over the three principal axes, with $d$ the distance of the farthest hull point from that axis and $r_g$ the radius of gyration about it.
 - **Crushing.** $N$ never exceeds the crush load. What goes past it is a dent in the hull: the place moves along $\hat n$ into the hull by $(N-N')/K_g$, where $N'$ is the load that is left, and it stays there. A dent ends at half the radius that the crush load was worked out with (Tuned). From there on the place bears without limit, like a strut at the end of its stroke, and document 03 decides what breaks. The soil's limit $Q(z)$ holds as well, and the lower of the two gives way.
 
-**A round rim is one of the 16 and stands for 72 places spread evenly around it.** A step looks at three kinds: the lowest place and one on either side, any that already touch, and every ninth, which carry a tank or a nozzle that stands upright. The lowest place is the one furthest along $-\hat n$ on the round rim without its dents, with $\hat n$ the normal of the ground under the middle of the rim. It follows from the angle alone. Each place has an anchor and a plane of its own, and asks for the plane when it touches. A place may already be below the ground when it is first looked at. Its anchor then starts where the place is, because an anchor at the surface would start with a loaded spring and push the vehicle over. The crush load of document 03 belongs to one chord of length $\ell=2\sqrt{2R\,\delta_c}$, with $\delta_c$ = 1 cm. So a run of neighbors that touch bears $\max(1,L/\ell)$ crush loads, with $L$ the length of rim from its first to its last place. A rim that touches all around bears $2\pi R/\ell$ of them, about 16 for a nozzle 1 m across. When the places of a run ask for more, all are cut in the same proportion.
+**A round rim is one of the 16 and stands for 72 places spread evenly around it.** A step looks at three kinds: the lowest place and one on either side, any that already touch, and every ninth, which carry a tank or a nozzle that stands upright. The lowest place is the one furthest along $-\hat n$ on the round rim without its dents, with $\hat n$ the normal of the ground under the middle of the rim. It follows from the angle alone.
 
-Take a tank of 5 t and 1.83 m radius that lies on its side on the Moon, on two rims that take 6.4 kN each. With only 8 places it would have flat sides, sink up to 14 cm into rigid ground, and roll down a 5° slope at 40% of the speed of a smooth cylinder. With 72 it dips by 0.7 cm and reaches 84% of that speed in 20 s, and 89% on 12°. One that lies still stays where it is on slopes under 2.5°.
+Each place has an anchor and a plane of its own. A place that is looked at asks for its plane every 10 ms from the moment it is less than $0.2\ \text{m}+R^2/10\ \text{m}$ above the plane under the middle of the rim (Tuned), because the ground at the edge can stand higher than that plane. On the plain surface of SRF-M15 it does so by 5 cm in the middle case and 29 cm at most for a rim of 1.83 m radius, and by 32 cm and 1.6 m for one of 4.5 m. Halfway between two of the ninths the ground can still reach into the rim unseen, for 1.83 m by 0.3 cm in the middle case and 4 cm at most.
 
-**Contact starts** when $X$ falls below the local surface, or below the footprint if it lands within one pad radius of it. **Contact ends** when $X$ rises above $A$ along $\hat n$. The ground never pulls.
+A place may already be below the ground when it is first looked at. Its anchor then starts where the place is, because an anchor at the surface would start with a loaded spring and push the vehicle over. That holds for every new contact of a place, so a rim keeps no footprint.
+
+The crush load of document 03 belongs to one chord of length $\ell=2\sqrt{2R\,\delta_c}$, with $\delta_c$ = 1 cm. So a run of neighbors that touch bears $\max(1,L/\ell)$ crush loads, with $L$ the length of rim from its first to its last place. A rim that touches all around bears $2\pi R/\ell$ of them, about 16 for a nozzle 1 m across. When the places of a run ask for more, all are cut in the same proportion.
+
+Take a tank of 5 t and 1.83 m radius that lies on its side on the Moon, on two rims that take 6.4 kN each. With only 8 places it would have flat sides, sink up to 14 cm into rigid ground, and roll down a 5° slope at 40% of the speed of a smooth cylinder. With 72 it dips by 0.7 cm and reaches 84% of that speed in 20 s, and 89% on 12°. It rolls off even on 0.2°, as a smooth one would, and on level ground it loses a third of its speed in 20 s. So a tank that rolls in a hollow takes its time: in four trial runs on the Moon, which aren't part of the script, it came to rest after 6 to 10 minutes. On a small world that grows with $1/\sqrt g$.
+
+**Contact starts** when $X$ falls below the local surface. The anchor of a pad then starts on that surface, and that of a hull point where $X$ is. A pad that lands within one pad radius of its footprint starts at the footprint instead, once it falls below it. **Contact ends** when $X$ rises above $A$ along $\hat n$. The ground never pulls.
 
 ### SRF-M4 Landing gear
 
@@ -210,17 +216,32 @@ State per leg: pad position and velocity (6 values), anchor (3), unloaded positi
 
 ### SRF-M5 Settling and freezing
 
-A vehicle is **settled** when, for 0.5 s of simulation time, its speed is below 1 mm/s, its rotation below 0.1 mrad/s, no pad or hull point has slipped, thrust is below 5% of weight, and the tip margin below is above zero for what bears at that moment. Without the last condition a vehicle on a small body would count as settled at the top of a hop, or while it slowly falls over. On small bodies the speed limit is the smaller of 1 mm/s and $0.01\sqrt{g\,D_p}$. It is then **frozen**: its pose is fixed in the body-fixed frame and the contact model stops. The remaining kinetic energy, at most 4 mJ for a lunar module, is booked as heat in the pads. All leg states are saved, so waking restarts from the same loads.
+A vehicle is **settled** when, for 0.5 s of simulation time, its speed is below 1 mm/s and its rotation below 0.1 mrad/s, both against what it rests on, no pad or hull point has slipped, thrust is below 5% of weight, and it is **held**:
 
-While frozen, three margins are recomputed whenever mass changes by 1%, the center of mass moves 2 cm, or wind or thrust changes by 5% of weight:
+| It rests on | It is held when |
+|---|---|
+| Pads, wheels and hull points | Its tip margin (below) is above zero for those that bear at that moment |
+| A blunt base in soil, or airbags (SRF-M9) | The same. Each counts with the circle on which it presses, of radius $\sqrt{A/\pi}$ |
+| One contact point, as dropped hardware does | The point bears |
+| Pins that it hangs from (SRF-M12) | All of them bear, and its center of mass is below them |
+
+Without this condition a vehicle on a small body would count as settled at the top of a hop, or while it slowly falls over. On small bodies the speed limit is the smaller of 1 mm/s and $0.01\sqrt{g\,D_p}$, with $D_p$ the width of a pad, or 0.5 m for a vehicle without pads (Tuned).
+
+**Whatever it rests on,** a vehicle is also settled when it has moved less than 1 cm and turned less than 0.1° in the last 60 s, something bore it all that time, and thrust was as low as above (Tuned). So no odd way of resting can hold up the clock.
+
+**A floating hull** never lies still in waves. It is settled when, over 60 s, its mean tilt from the local water plane differs by less than 1° from that of the 60 s before, and the water it takes on would add less than 1% to its mass in an hour (Tuned). A trial with the outline of the Apollo capsule in waves of 1 to 4 m, not part of the script, kept those means within 0.1° of each other. It then keeps that tilt and its height on a water plane that goes on moving with the waves, and the water it takes on is added as a rate.
+
+A settled vehicle is **frozen**: its pose is fixed to what it rests on, which is the body-fixed frame on land, and the contact model stops. The remaining kinetic energy, at most 4 mJ for a lunar module, is booked as heat in the pads. All leg states are saved, so waking restarts from the same loads.
+
+While frozen, three margins are recomputed whenever mass changes by 1%, the center of mass moves 2 cm, wind or thrust changes by 5% of weight, or a deck under the vehicle tilts by another 1°:
 
 | Margin | Definition | Wakes at |
 |---|---|---|
-| Tip | Angle from the resultant of weight, wind and thrust to the nearest edge of the polygon around the pads and hull points that bear, seen from the center of mass | Below 2° |
+| Tip | Angle from the resultant of weight, wind and thrust to the nearest edge of the outline around everything that bears, seen from the center of mass. What hangs or floats has none | Below 2° |
 | Slip | $\mu N/T$ over all pads and hull points that bear | Below 1.2 |
 | Bearing | $Q(z_{max})/N$ at the worst pad, with $z_{max}$ half the pad width. A pad that sank slowly always has $Q(z)=N$, so the current sinkage says nothing. | Below 1.5 |
 
-A vehicle that has settled with a margin under its limit is frozen all the same, and that margin then wakes it when it has fallen by another 5% (Tuned). So one that rests on a steep slope doesn't keep the contact model running. It also wakes on engine start, on a hit from another object, and when a logged command takes its controls. Looking at a vehicle never wakes it. A lunar module at rest on level ground presses on its pads with 4.1 kPa.
+A vehicle that has settled with a margin under its limit is frozen all the same, and that margin then wakes it when it has fallen by another 5% (Tuned). So one that rests on a steep slope doesn't keep the contact model running. It also wakes on engine start, on a hit from another object, and when a logged command takes its controls. A floating hull wakes when its mass changes by 1% or the waves of document 04 grow by a fifth (Tuned). Looking at a vehicle never wakes it. A lunar module at rest on level ground presses on its pads with 4.1 kPa.
 
 ### SRF-M6 Tip-over criterion
 
@@ -423,7 +444,7 @@ Before a release makes a world landable, a vehicle can still reach its ground ([
 **What to expect.**
 
 - **It holds on slopes up to 21.8°,** where the slope's tangent is the friction value, if the vehicle doesn't topple first. On more it slides, until the ground is flatter or something catches a foot. A lander that comes down on such ground can topple. Section 7 then decides what breaks, as on any ground. With a crew aboard, the cause is in the flight, as for any loss. With nobody aboard, whatever breaks after a soft first touch belongs to that touch, whose reason is the limit of the release.
-- **Without legs it stands badly.** Release 1 has no landing legs. They come with the Moon's own ground. A vehicle there stands on the rim of its nozzle or lies on its hull. Take 5 t with the center of mass 3 m above a nozzle 1 m across. At rest it could stand on a slope of up to 9.5°. Put down gently and parallel to the ground it topples from 8.5°, and from 7° if it is only 0.3° off. If it comes down gently and upright, so that one edge touches first, it topples already from 2.5°. A faster touch crushes the rim, which takes up the swing: with a nozzle that takes 17 kN for each chord, 1 m/s dents it by 2 to 5 cm and lets it stand on 4°, and 2 m/s dents it by 7 to 14 cm and lets it stand on 7°. Section 7 counts an engine that touched the ground with its nozzle as unsafe to restart. So a descent without legs has no way home, and the planner and the gate have to say so ([campaign design 1.9](../design/campaign/01-how-the-campaign-works.md#19-the-way-home)).
+- **Without legs it stands badly.** Release 1 has no landing legs. They come with the Moon's own ground. A vehicle there stands on the rim of its nozzle or lies on its hull. Take 5 t with the center of mass 3 m above a nozzle 1 m across. At rest it could stand on a slope of up to 9.5°. Put down gently and parallel to the ground it topples from 8.5°, and from 6.5° if it leans only 0.3° uphill. If it comes down gently and upright, so that one edge touches first, it topples already from 2.5°. A faster touch crushes the rim, which takes up the swing: with a nozzle that takes 17 kN for each chord, 1 m/s dents it by 2 to 5 cm and lets it stand on 4°, and 2 m/s dents it by 7 to 14 cm and lets it stand on 7°. Section 7 counts an engine that touched the ground with its nozzle as unsafe to restart. So a descent without legs has no way home, and the planner and the gate have to say so ([campaign design 1.9](../design/campaign/01-how-the-campaign-works.md#19-the-way-home)).
 - **One foot in the air is normal.** The feet of a four-legged vehicle on uneven ground rarely all touch. In the script, 24 of 44 landings that come to rest do so on three feet. The fourth is 8 to 12 cm up in the middle case and 40 cm at most. The same would happen to a real lander on hard ground, so it isn't a fault of the picture.
 - **On a very small world it hops.** On Phobos a lunar module that arrives at 0.3 m/s leaves the ground again at 0.10 m/s and is back after 34 s. That is far below escape speed. Loose ground would swallow most of that speed (SRF-M10).
 
@@ -474,7 +495,7 @@ Touchdown dispersions for sizing gear and for certified tables are in [document 
 | Leg, each | 18 | 400 | 1 ms |
 | Hull point, each | 4 | 60 | 1 ms, only within 2 m of the ground |
 | Round rim, each | 5 for each place that touches or is dented | 60 for each place looked at: 11 to 20 of them on its side, up to 72 upright | 1 ms, only within 2 m of the ground |
-| Terrain query, each pad, hull point or rim | 0 | 1,500 | 10 ms in the air within 2 m of the ground, then at first contact and per 0.1 m of slide |
+| Terrain query, each pad, hull point or rim, and each place of a rim that is looked at close to the ground | 0 | 1,500 | 10 ms in the air within 2 m of the ground, then at first contact and per 0.1 m of slide |
 | Plume and soil | 48 per site | 3,000 | 100 ms |
 | Raised dust along sight lines | 0 | 200 per sensor | 100 ms |
 | Rover with four wheels | 25 | 750, plus 1,600 for slip at each update | 10 ms |
@@ -486,7 +507,7 @@ Touchdown dispersions for sizing gear and for certified tables are in [document 
 | Frozen vehicle | 18 per leg stored | 0; 200 per margin check | Event |
 | Dust carried in | 1 per airlock | 10 | Per airlock cycle |
 
-A four-legged lander with 16 plain hull points costs about 2,700 operations per 1 ms step, so 27,000 per 10 ms vehicle step. Each round rim in place of a plain point adds 600 to 1,140 per 1 ms step, and one that stands upright up to 4,260. In the air within 2 m of the ground, the 20 queries add 30,000 per vehicle step. At a nanosecond per operation that is 57 µs just before the touch and 27 µs after it, 3% and 1% of the 2.25 ms allowance for a vehicle step and 23% and 11% of the 250 µs goal. Nothing iterates except wheel slip, which always takes 40 bisections.
+A four-legged lander with 16 plain hull points costs about 2,700 operations per 1 ms step, so 27,000 per 10 ms vehicle step. Each round rim in place of a plain point adds 600 to 1,140 per 1 ms step, and one that stands upright up to 4,260. In the air within 2 m of the ground, the 20 queries add 30,000 per vehicle step, and a rim that is about to touch upright up to 16,500 more. At a nanosecond per operation that is 57 µs just before the touch and 27 µs after it, 3% and 1% of the 2.25 ms allowance for a vehicle step and 23% and 11% of the 250 µs goal. Nothing iterates except wheel slip, which always takes 40 bisections.
 
 ## 7. Limits that feed the failure model
 
@@ -517,7 +538,7 @@ Crushable struts are not reusable, so their stroke is a running total per unit.
 
 ## 8. Validation cases
 
-[`checks/check_09_surface.py`](checks/check_09_surface.py) makes 43 comparisons: 28 pass, 8 are fits and 7 miss. A fit is never counted as a pass. Eight more cases are targets that need the real implementation. [Document 13](13-validation-plan.md) collects them all.
+[`checks/check_09_surface.py`](checks/check_09_surface.py) makes 43 comparisons: 28 pass, 8 are fits and 7 miss. A fit is never counted as a pass. Ten more cases are targets that need the real implementation. [Document 13](13-validation-plan.md) collects them all.
 
 | ID | Quantity | Kind | Computed | Expected | Tolerance | Unit | Source | Venue | Status |
 |---|---|---|---|---|---|---|---|---|---|
@@ -554,6 +575,8 @@ Crushable struts are not reusable, so their stroke is a running total per unit.
 | SRF-V17 | Frozen landing after one campaign year against Live | Analytic | | Same pose | 1 mm | m | Section 4 | Headless mission | Target |
 | SRF-V18 | Rover route in Coast against the same route in Live | Analytic | | Same energy | 5% | W h | Section 4 | Headless mission | Target |
 | SRF-V19 | Mercury-Redstone 3 water impact with landing bag | Mission | | Flight report | 20% | g | [Mission](missions/suborbital-mercury-redstone-3.md) | Headless mission | Target |
+| SRF-V23a | Longest time from the touch until each of these is frozen: a capsule on soil and one in waves of 2 m, a lander on airbags, and on the plain surface of the Moon a tank on its side, a cone and a vehicle that toppled | Analytic | | Below 15 | 0 | min | SRF-M5 | Headless mission | Target |
+| SRF-V23b | The same for a booster on a ship's deck and one in the arms of a tower | Analytic | | Below 15 | 0 | min | SRF-M5 | Headless mission | Target |
 | SRF-V20a | Floating cylinder: righting lever at 1° | Analytic | 5.497 | 5.527 | 1% | mm | Closed form | Design script | Checked, pass |
 | SRF-V20b | Apollo capsule models of 9,000 lb: lowest center of mass at which each can also float upside down. Outer shape, then pressure vessel, each centered and 40 in off center | Component | 0.70, 0.92, 0.89, 1.07 | 0.66, 0.90, 0.93, 1.04 | 0.10 | m | [16] | Design script | Checked, pass (4 comparisons) |
 | SRF-V20c | The same outer shape: highest center of mass at which it can still float upright, 10 and 20 in off center | Component | 1.49, 0.99 | 1.73, 1.13 | 0.10 | m | [16] | Design script | Checked, **miss** (2 comparisons) |
