@@ -71,7 +71,8 @@ jobs:
           # a text of the change.
           refuse() { printf 'state=%s\nwhy=%s\n' "$1" "$(head -n 1 <<< "$2" | cut -c 1-130)" >> "$GITHUB_OUTPUT"; sed 's/^/| /' <<< "$2"; exit 1; }
           [[ $CHANGE =~ ^[0-9]+$ && $HEAD =~ ^[0-9a-f]{40}$ ]] || refuse error "Name the number of a pull request and the full id of its commit"
-          git diff --quiet "$GITHUB_SHA" HEAD -- .github || refuse error "The merge job itself changed while this waited. Ask again"
+          # The nightly job has no part in this one.
+          git diff --quiet "$GITHUB_SHA" HEAD -- .github ':!.github/workflows/nightly.yml' ':!.github/libraries.sh' || refuse error "The merge job itself changed while this waited. Ask again"
           rules=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/$ONTO" --jq '[.[] | select(.type == "required_status_checks")] | length')
           [[ $rules != 0 ]] || refuse error "No rule guards $ONTO. The technical director has to switch it on again"
           gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" > pull.json
