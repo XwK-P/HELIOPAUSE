@@ -185,7 +185,7 @@ An alert says that something needs the player (GDD 5.14). Until the Watch Bill c
 
 ## 4.9 What is said on the loop
 
-At the Stand the loop has one speaker, TEST CONDUCTOR. The lines are templates with captions (GDD 9.6). Nothing is said that no instrument has shown.
+At the Stand the loop has one speaker, TEST CONDUCTOR. Those of a flight are in [10.1](10-the-loop-and-the-checks.md#101-the-positions). The lines are templates with captions (GDD 9.6). Nothing is said that no instrument has shown.
 
 | When | Line |
 |---|---|
@@ -223,6 +223,7 @@ At the Stand the loop has one speaker, TEST CONDUCTOR. The lines are templates w
 | `abort` in the text, or any other fault of the run | 34 `by-rule` | the line |
 | A `stop` in the text | None of its own. The row of the test holds the result (3.8) | |
 | The player stops the test | 34 `by-hand` | the Console |
+| The inspection of the last firing finds a unit of this test lost (4.4) | 34 `by-rule`, with the 43 of the finding as its parent | the job `inspect` |
 | The test has ended | 35 `test-ended` | |
 
 - **An order of the run for a control that already stands there** leaves nothing, and neither does a verb that finds nothing to do (4.3). The start command, from which a test counts its times, is the first one that acted.

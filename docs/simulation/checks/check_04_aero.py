@@ -925,6 +925,96 @@ def weather_checks():
     info("field correlation at 0.25, 0.5, 1 and 1.5 spacings, mean over position", *("%.2f" % np.mean([c[i, i + int(100 * d)] for i in range(100, 300)]) for d in (.25, .5, 1, 1.5)))
 
 
+# ----------------------------------------------------------------------------------------
+# AER-M12  Opening of a ringsail that is reefed first, against drop tests
+# ----------------------------------------------------------------------------------------
+FT, LBF, LB, PSF = 0.3048, 4.4482216, 0.45359237, 47.880259
+RING_REEFED = (30.0, 0.75, 1.0)                                # K_inf, n, C_x while reefed
+RING_FULL = (2.8, 1.0, 1.32)                                   # the same from the release of the reefing to full
+# dynamic pressure at line stretch (lb/ft2), weight (lb), largest load reefed and after the release (lb)
+GEMINI = [(105, 4730, 12000, 14200), (121, 4730, 12800, 13200), (120, 4730, 12200, 13300), (119, 4730, 13000, 13700),
+          (141, 4780, 14700, 13700), (150.7, 4730, 16300, 13700), (168.2, 4780, 15100, 14000), (176.3, 4770, 14100, 15800),
+          (177, 4730, 17700, 14700), (180.5, 4770, 17000, 14700), (112, 4730, 13800, 12300), (123, 4730, 15600, 11700),
+          (111, 4730, 11800, 12700), (100, 4730, 11200, 13000), (105, 4730, 13900, 12500), (72, 4730, 14650, 11500),
+          (115, 4730, 12700, 11300), (72, 4730, 10600, 11400)]
+# the same for the Century canopy, with height (ft) and reefed share; the last drop is the mean of a pair on 17,720 lb
+CENTURY = [(101.7, 9786, 25650, 24775, 15640, 0.134), (95.3, 9762, 26800, 24200, 15867, 0.134),
+           (76.2, 8860, 20600, 20700, 10246, 0.145)]
+
+
+def ringsail(q0, m, D0, cds, share, t_reef, h, extra=0.0, reefed=RING_REEFED, full=RING_FULL, dt=0.005):
+    """Vertical fall from line stretch at q0 (Pa), SI units. Peak loads (N) reefed and after the cut, and q at the cut.
+    With t_reef = 0 only the second stage is run. It begins at q0, from the whole reefed share."""
+    v = math.sqrt(2 * q0 / ussa76(h)[2])
+    t, peak, x, xs, xe, Vs, stage, q_rel = 0.0, [0.0, 0.0], 0.0 if t_reef else share, 0.0, share, v, 0, None
+    K, n, Cx = reefed
+    while t < 12.0 + t_reef:                                   # t counts from the start of the stage
+        q = 0.5 * ussa76(h)[2] * v * v
+        if stage == 0 and t >= t_reef:
+            stage, t, xs, xe, Vs, q_rel, (K, n, Cx) = 1, 0.0, x, 1.0, v, q, full
+        ti = K * D0 / Vs
+        g = (t / ti) ** n * Cx if t < ti else Cx if t < ti + 0.1 else max(1.0, Cx - (Cx - 1) * (t - ti - 0.1) / 0.5)
+        x = xs + (xe - xs) * g                                 # share of the full drag area
+        load = q * cds * x
+        peak[stage] = max(peak[stage], load)
+        if stage == 1 and t > ti + 0.6:
+            break
+        v += (GN - (load + q * extra) / m) * dt
+        h -= v * dt
+        t += dt
+    return peak[0], peak[1], q_rel
+
+
+def ringsail_checks():
+    D, cds = 84.2 * FT, 4080 * FT ** 2                         # Gemini: 84.2 ft; 4,080 and, reefed, 520 ft2 of drag area
+    old = dict(reefed=(8.0, 1.0, 1.1), full=(8.0, 1.0, 1.1))
+    for label, kw in (("numbers of one opened at once", old), ("own numbers", {})):
+        r = [ringsail(q * PSF, w * LB, D, cds, 520 / 4080, 8.0, 10000 * FT, **kw) for q, w, _, _ in GEMINI]
+        ge = [[a[i] / (b[2 + i] * LBF) for a, b in zip(r, GEMINI)] for i in (0, 1)]
+        c = [ringsail(q * PSF, w * LB, 128.8 * FT, 10540 * FT ** 2, sh, 8.0, h * FT, **kw) for q, w, _, _, h, sh in CENTURY]
+        ce = [[a[i] / (b[2 + i] * LBF) for a, b in zip(c, CENTURY)] for i in (0, 1)]
+        mean = [sum(k) / len(k) for k in ge + ce]
+        info("loads over measured, %s: Gemini, Century" % label, *("%.2f" % k for k in mean))
+    info("single drops, smallest and largest: Gemini, Century", *("%.2f to %.2f" % (min(k), max(k)) for k in ge + ce))
+    info("q when the line is cut, Gemini from 120 lb/ft2; Century, kPa", "%.2f" % (r[2][2] / 1e3), *("%.2f" % (k[2] / 1e3) for k in c))
+    case("AER-V45", "Gemini main, 18 drops: reefed load over measured", mean[0], 1.0, 0.15, kind="fit")
+    case("AER-V45", "the same after the line is cut", mean[1], 1.0, 0.15, kind="fit")
+    case("AER-V45", "Century main, 3 drops: reefed load over measured", mean[2], 1.0, 0.15, kind="fit")
+    case("AER-V45", "the same after the line is cut", mean[3], 1.0, 0.15, kind="fit")
+    # Mercury-Redstone 3: 63 ft, 1,051 kg, 2.5 kPa at 10,000 ft; the capsule adds 2.95 m2. Share and time of the cut are ours.
+    m3, s63 = 1051.0, 0.73 * area(63 * FT)
+
+    def mercury(q, share=0.15, cut=4.0):
+        a = ringsail(q, m3, 63 * FT, s63, share, cut, 10000 * FT, extra=2.95)
+        return a[0] / m3 / GN, a[1] / m3 / GN, (a[2] or q) / 1e3
+
+    for cut in (3.0, 4.0, 6.0, 8.0):
+        info("MR-3, line cut after %.0f s, share 10, 15, 22%%: loads, g; q, kPa" % cut,
+             *("%.1f %.1f %.2f;" % mercury(2500.0, sh, cut) for sh in (0.10, 0.15, 0.22)))
+    case("AER-V46", "Mercury-Redstone 3: larger of the two opening loads", max(mercury(2500.0)[:2]), 4.0, 0.10, "g", kind="fit")
+    rated = mercury(3750.0)[0], mercury(1000.0, cut=0.0)[1]
+    info("MR-3 rated loads, 3.75 kPa reefed and 1 kPa for the second stage, g", *("%.2f" % x for x in rated))
+    info("1.5 times these, g", *("%.2f" % (1.5 * x) for x in rated))
+    info("the reefed load reaches 1.5 times its rated load at, kPa",
+         "%.2f" % next(q / 1e3 for q in range(3750, 12000, 10) if mercury(q)[0] >= 1.5 * rated[0]))
+    info("MR-3, line cut after 1 and 2 s: loads, g; q, kPa", *("%.1f %.1f %.2f;" % mercury(2500.0, cut=c) for c in (1.0, 2.0)))
+    info("from 3.0 kPa, line cut after 4 and 8 s: loads, g; q, kPa", *("%.1f %.1f %.2f;" % mercury(3000.0, cut=c) for c in (4.0, 8.0)))
+    # Settings that the player leaves alone: 15%, cut after 8 s or the filling time, rated for 1.5 times the plan or the limit
+    def flat(x, X, Y):
+        return _lin(min(max(x, X[0]), X[-1]), X, Y)
+
+    for m, D, ex in ((1000.0, 19.0, 2.95), (5000.0, 26.0, 12.0), (12000.0, 48.0, 25.0), (20000.0, 56.0, 38.0)):
+        cds, out = flat(D, (20, 26, 39), (0.73, 0.80, 0.88)) * area(D), []
+        for q in (2000.0, 3000.0, 4000.0, 5000.0):
+            for least in (0.0, RING_REEFED[0] * D / math.sqrt(2 * q / ussa76(3048.0)[2])):
+                a = ringsail(q, m, D, cds, 0.15, max(8.0, least), 3048.0, extra=ex)
+                r1 = ringsail(min(1.5 * q, 1e3 * flat(D, (9, 26, 56), (12, 5.8, 3.8))), m, D, cds, 0.15, 8.0, 3048.0, extra=ex)[0]
+                r2 = ringsail(min(1.5 * a[2], 1e3 * flat(D, (20, 39), (1.0, 0.5))), m, D, cds, 0.15, 0.0, 3048.0, extra=ex)[1]
+                out.append(max(a[0] / r1, a[1] / r2))
+        info("%.0f kg on %.0f m from 2, 3, 4, 5 kPa: load over rated, cut after 8 s" % (m, D), *("%.2f" % x for x in out[::2]))
+        info("   the same, cut after 8 s or the filling time", *("%.2f" % x for x in out[1::2]))
+
+
 def main():
     print(__doc__.split("\n")[0])
     # ------------------------------------------------------------------ analytic
@@ -1078,6 +1168,8 @@ def main():
     info("ASPIRE flights: peak load / (q S0), mean", *("%.3f" % c for c in ck + [cbar]))
     case("AER-V15", "MSL peak opening load with the ASPIRE mean", cbar * 493.67 * S0 / 1e3, 34580 * 4.4482216e-3, 0.10, "kN")
     info("ASPIRE inflation distance / D0 at 317 m/s sound speed", *("%.1f" % (M * 317 * ti / 21.35) for _, _, M, ti in asp))
+
+    ringsail_checks()
 
     print("   info  log10 electron density (1/m3) behind a normal shock; columns 4 to 13 km/s")
     for lr in (-6, -5, -4, -3, -2):
