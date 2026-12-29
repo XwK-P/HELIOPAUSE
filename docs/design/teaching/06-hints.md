@@ -35,10 +35,12 @@ The Stand has none. Its loop has one speaker, and Gate 1 has to know that nobody
 A hint begins when every fact in its `when` has held for `held` seconds without a break, and nothing of this list stands against it:
 
 1. **Hints are off,** or the Checkride that they belong to is passed (8.6).
-2. **No radio link.** The question comes from the ground. In a blackout or below the horizon nobody asks, and there is no cue and no offer either, because the ground doesn't know (GDD 8.3). A hint that has begun ends when the link does. On the pad the wire is the link.
+2. **No radio link.** The question comes from the ground. In a blackout or below the horizon nobody asks, and there is no cue and no offer either, because the ground doesn't know (GDD 8.3). On the pad the wire is the link.
 3. **An ending runs, a warning is lit,** or a gate in flight waits for an answer.
 4. **The clock runs at more than 10x.**
 5. **It has begun twice in this flight,** or its offer was taken in this flight, or any hint, this one too, ended less than 20 s ago. The figures in this list are first figures.
+
+**If one of 1 to 4 begins while a hint is running, the hint ends,** at whatever level it stands, and 5 decides whether it may come again.
 
 If the loop is speaking, the question waits until it has been free for one second. If `when` is over by then, it isn't asked at all. With two hints at once the first in the table goes. In the order of PAC 10.2 a hint is the last of all calls.
 
@@ -190,8 +192,8 @@ The second part of the same file. The facts are those of the path in 8.2. The fi
 | Fact | Holds while |
 |---|---|
 | `high-only` | the engine burns, the lowest point of the path is under the ground, and its highest point is over the band that the plan gives it for this moment. In a good ascent the high point is far up long before the low point moves, so its height alone says nothing |
-| `push-due` | the vehicle has coasted within 30 s of the moment at which the plan lights the last stage, the axis "Engine" is the player's, and it isn't lit |
-| `enough` | the axis "Engine" is the player's, it burns, and it has burned for half a second longer than the planned orbit needed |
+| `push-due` | the vehicle coasts, the axis "Engine" is the player's, and the moment at which the plan lights the last stage was 2 s ago or more |
+| `enough` | the axis "Engine" is the player's, it burns, the lowest point of the path is above 140 km, and for half a second the speed has been past the one at which the plan stops the engine |
 | `burn-off` | within 60 s of the burn that leads home, the nose is more than 10° from where that burn wants it |
 | `not-home` | that burn has ended, the player had the engine or an angle during it, and the lowest point of the path is still above 80 km |
 | `quiet-soon` | the blackout is predicted to begin within 60 s |
@@ -201,7 +203,7 @@ The second part of the same file. The facts are those of the path in 8.2. The fi
 
 [[hint]]
 id = "low-point"
-when = ["axis-mine", "high-only"]
+when = ["axis-mine", "to-orbit", "high-only"]
 held = 3
 who = "GUIDANCE"
 asks = "Your high point is climbing. What is your low point doing?"
@@ -217,9 +219,9 @@ held = 1
 who = "PROPULSION"
 asks = "You are near the top of your path. What does a push here lift?"
 cue = "path.burn"
-offers = "I can light the stage at the mark. {accept}"
+offers = "I can light the stage. {accept}"
 gives = ["engine"]
-after = [8, 8]
+after = [4, 4]
 
 [[hint]]
 id = "enough"

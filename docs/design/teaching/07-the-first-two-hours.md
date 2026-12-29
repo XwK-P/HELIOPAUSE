@@ -49,15 +49,15 @@ The player who accepts every default and every offer. The first two columns are 
 |---|---|---|---|
 | 15 | The page of the lost engine is read | – | |
 | 15 to 22 | The Bench has a finished design, the sounding rocket. One thing in it is open: which instrument rides. Then it is ordered | `rocket`, `instrument`, `order` | Article, reference vehicle |
-| 22 to 30 | The rocket needs an engine, and a new engine needs its first firing. The Procedure for that is certified by now. The Manifest opens, three lines long | `hand-over`, `sign` | Manifest, certified, hand-over, era |
+| 22 to 30 | The rocket needs an engine, and a new engine needs its first firing. The Procedure for that is certified by now. The Manifest opens, three lines long | `hand-over`, `sign` | Manifest, certified, hand-over, delegated flight, era |
 | 30 to 45 | Days pass, and the launch day comes. The count, the wind as a row of the gate, the Call on how high it goes | `vehicle-ahead`, `to-the-pad`, then of 5.4: `count`, `climb-line`, `flight-call`, `who`, `way-out`, `ahead`, `launch-arm`, `launch` | Those of 5.6 |
 | 45 to 60 | The rocket leaves. The player sees it from outside, then its strips. The parachute, the recovery, the first page of the Atlas | `watch`, `air`, `came-back` | Atlas |
 | 60 to 75 | The flight has made a Study possible. The player starts it at the Manifest, and days later the sheet says what a second stage would bring | `study-offer`, `study`, then `higher` | Study |
-| 75 to 95 | The next rocket flies the same Procedure with another instrument, without the player, who is at the Bench | None, as long as that rocket is under way. They have handed over once and know how | delegated flight |
-| 95 to 120 | A longer tank makes a new block, and its flight is a first | None. `higher` has asked its question by now | block, first |
+| 75 to 95 | The next rocket flies the same Procedure with another instrument, without the player, who is at the Bench | None, as long as that rocket is under way. They have handed over once and know how | – |
+| 95 to 120 | A longer tank makes a new block, and its flight is a first | `higher`, wherever the player isn't at the Bench, until this rocket's count begins | block, first |
 
 - **`gate-ahead` comes in this flight too,** if the rocket's Procedure has a gate in flight that asks. CAM 2.5 gives it two or three gates in all.
-- **The line falls silent twice on purpose:** while a run that was handed over is under way, and as soon as the player is at the Bench with nothing left to order. Gate 3 asks whether players leave an unattended flight alone. So no step says that they may, and none leads back to it (7.5).
+- **No step speaks of a run that was handed over,** neither that it runs nor that the player may leave it, and none leads back to it (7.5). Gate 3 asks whether players leave it alone. `higher` keeps silent while one is under way, and at the Bench, where the player is at work on an answer.
 - **What the player skips is skipped.** A player who never opens the sounding rocket can draw their own, and the rows after it fit any vehicle.
 
 ## 7.4 The rows of the campaign

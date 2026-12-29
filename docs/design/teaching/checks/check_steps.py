@@ -314,18 +314,21 @@ check([r[0] for r in named] == list(traces), "3.4 has the same fifteen ways", st
 print()
 LATER = {n: next(HERE.glob(f"{n}-*.md")) for n in ("05", "06", "07", "08")}
 packs = {n: [tomllib.loads(b) for b in re.findall(r"```toml\n(.*?)```", path.read_text(encoding="utf-8"), re.S)] for n, path in LATER.items()}
-more_holds, more_happens = {}, {}
+more_holds, more_happens, told_of, twice = {}, {}, holds | happens, []
 for n, path in LATER.items():  # every table whose head begins with "Fact"
     for head, body in re.findall(r"^(\| Fact \|.*)\n\|[-| ]+\|\n((?:\|.*\n)+)", path.read_text(encoding="utf-8"), re.M):
         for r in rows(body):
             kind = r[1] if "| Kind |" in head else "happens" if "| When |" in head else "holds"
             for name in re.findall(r"`([a-z-]+)[^`]*`", r[0]):
+                if not re.search(r"(?:^| )as in \d", r[1]):
+                    twice += [name] if name in told_of else []
+                    told_of.add(name)
                 (more_holds if kind == "holds" else more_happens)[name] = n
                 if kind == "act" or "act" in (r[2:3] if "| Act |" in head else [r[1].split(".")[0]]):
                     acts.add(name)
 for name in re.findall(r"`([a-z-]+)`", re.search(r"^(.*) happen when the radio link", LATER["08"].read_text(encoding="utf-8"), re.M).group(1)):
     more_happens[name] = "08"
-check(not (set(more_holds) | set(more_happens)) & (holds | happens) and not set(more_holds) & set(more_happens), "no later fact has a name twice")
+check(not twice, "no later fact has a name twice, but where a table says that it is the same one", str(twice))
 names = holds | happens | set(more_holds) | set(more_happens)
 all_holds = holds | set(more_holds)
 
@@ -363,7 +366,7 @@ read |= {bare(f) for c in rides for f in c["pass"]}
 spare = [f for f in more_holds if f not in read and not any(re.search(rf"`{f}`", re.sub(rf"^\| `{f}`.*$", "", p.read_text(encoding="utf-8"), flags=re.M)) for p in LATER.values())]
 check(not spare, "every later fact that holds is read by something", str(spare))
 check(all(("at" in s) != ("leads" in s) for s in new), "every later step names one thing for its bracket")
-check(all("words-without-strips" in s or not s.get("at", "").startswith("strip.") for s in new), "every bracket around a strip has another for windows without")
+check(all({"at-without-strips", "words-without-strips"} <= set(s) or not s.get("at", "").startswith("strip.") for s in new), "every bracket around a strip has another for windows without")
 check(all(t["name"] in glossary for t in new_terms), f"each of the {len(new_terms)} later terms is one of the GDD's glossary", str([t["name"] for t in new_terms if t["name"] not in glossary]))
 check(all(t["name"].lower() in t["words"].split(":")[0].lower() for t in new_terms), "every sentence of a later term opens with the term")
 check(all(set(t.get("with", [])) <= set(every) for t in whole_terms), "every step that a later term goes with exists")
@@ -390,7 +393,7 @@ def ruled(words):
 
 check(all(ruled(w) <= 2 for _, w in calls), f"each of the {len(calls)} questions and offers fits into two rows of {PLACE} cells", str([n for n, w in calls if ruled(w) > 2]))
 said = [(n, w) for n, words in lines for w in NEVER if w in words.lower()] + [(s["id"], w) for s in new for k in ("words", "words-without-strips", "asked") if k in s for w in ACTS if w in s[k].lower()]
-said += [(n, w) for n, words in calls for w in NEVER if w in words.lower()] + [(h["id"], w) for h in hints for w in ("now", "quick", "careful", "press ") if w in re.findall(r"[a-z]+ ?", h["asks"].lower())]
+said += [(n, w) for n, words in calls for w in NEVER if w in words.lower()] + [(h["id"], w) for h in hints for w in ("now", "quick", "careful", "press") if re.search(rf"\b{w}", h["asks"].lower())]
 check(not said, "no later step, term or hint has a word that 3.1 or 6.7 rules out", str(said))
 check(all(h["asks"].endswith("?") and len(re.findall(r"[.?]", h["asks"])) <= 2 for h in hints), "every hint asks, in two sentences at most")
 check(all(len(h["after"]) == 1 + ("offers" in h) and ("offers" in h) == (("gives" in h) != ("does" in h)) for h in hints), "every offer has what it gives or does, and its seconds")
@@ -399,7 +402,12 @@ flight = DESIGN / "procedures/08-the-first-flight.md"
 channels = {c for r in rows(section(flight, "8.2")) for c in re.findall(r"^`([a-z0-9_.]+)`", r[0])} | {"nav.low_point", "engine.shutdown"}
 meant = {m for s in new + hints for k in ("at", "at-without-strips", "cue", "until") for v in ([s.get(k, "")] if isinstance(s.get(k, ""), str) else s[k])
          for m in re.findall(r"^(?:strip|gauge|control|selected|close-up)[. ]((?:[a-z]+\.)+[a-z0-9_]+)$", v)} | {h["does"] for h in hints if "does" in h}
-check(meant <= channels, f"the {len(meant)} channels in later rows are those of PAC 8.2", str(meant - channels))
+check(meant <= channels, f"the {len(meant)} channels in later rows are those of PAC 8.2, or the two that the script names", str(meant - channels))
+written = {n for path, number in ((HERE / "04-checks-and-open-points.md", "4.3"), (HERE / "04-checks-and-open-points.md", "4.7"), (D2, "2.3"), (LATER["05"], "5.3"),
+                                  (LATER["05"], "5.5"), (LATER["06"], "6.4"), (LATER["06"], "6.6"), (LATER["07"], "7.4"))
+           for n in re.findall(r"`([a-z.-]+)`", re.sub(r"```.*?```", "", section(path, number), flags=re.S))}
+other = {s[k] for s in new + hints for k in ("at", "at-without-strips", "cue", "leads") if k in s and not any(s[k].endswith(c) for c in meant)}
+check(other <= written, f"the {len(other)} other names for a bracket or a place are written down where 4.3, 4.7, 5.5, 6.4 and 7.4 list them", str(other - written))
 check(all(("yours" in c) == ("from" in c) and set(c.get("yours", [])) <= {"pitch", "yaw", "roll", "engine", "sequence", "systems"} for c in rides), "every Checkride that asks for axes names them, and from when")
 
 seen_steps, seen_terms = play("flight-sequences.toml", whole, whole_terms, names, acts)
@@ -443,7 +451,7 @@ def ask(case):
             if since[h["id"]] is None:
                 del since[h["id"]]
         quiet = {"hints-off", "no-link", "ending-runs", "warning-lit", "gate-waits", "clock-fast"} & now
-        if running and (running["id"] not in since or "no-link" in now or "hints-off" in now):
+        if running and (running["id"] not in since or quiet):
             running, last_end = None, second
         if running and acted and not running["acted"]:
             running["next"], running["acted"] = second + 15, True

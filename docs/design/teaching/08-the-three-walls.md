@@ -43,9 +43,9 @@ It stands on the suborbital flight. Whoever has flown that knows the seat, the g
 | What stays on the screen | Line, band, hollow marks, the path in the Pull-Back, at every level | | |
 
 - **What they show the player is the same picture at every level:** the low point of the path climbs out of the Earth while the engine burns. At the start of the last burn it is thousands of kilometers under the ground. In its last seconds it rushes up through the surface and through the air. This is the moment in which the wall is understood, and the step `rise` sends the player outside for it.
-- **From one level to the next** nothing pushes. `one-axis` offers pitch once, in the last burn of the first ascent after one by the Copilot. A name fills its rows at the moment it is picked (5.7), so whoever picks "Fly with me" on the pad flies pitch through the air too.
+- **From one level to the next** nothing pushes. `one-axis` offers pitch in the last burn, from the first ascent after one by the Copilot on, until the player has taken an axis there. A name fills its rows at the moment it is picked (5.7), so whoever picks "Fly with me" on the pad flies pitch through the air too.
 - **The slow clock** helps most at the cutoff, where a second too long at four times the weight lifts the far side by some 130 km. At a quarter rate it is four seconds to look.
-- **In the campaign** the first orbit is uncrewed, near hour five, and is flown from the ground's Console (GDD 8.5; CAM 2.4). All rows here hold at the desk too. The launcher may be the player's own or the reference launcher.
+- **In the campaign** the first orbit is uncrewed, near hour five, and is flown from the ground's Console (GDD 8.5; CAM 2.4). All rows here hold at the desk too, but for `quiet`, which is for somebody inside. The launcher may be the player's own or the reference launcher.
 - **A player who fails** goes back to a gate, or into the Simulator from the Last Good Moment (GDD 5.9, 5.10). The most likely failure is a burn that points too high: the high point climbs, the low point stays under the ground, and the hint `low-point` asks about it (6.6).
 
 **The facts,** beside those of 2.3, 5.3 and 6:
@@ -311,14 +311,14 @@ The nine of CAM 2.11. In each the ordinary rows show, as far as they are new to 
 | 1 | A static fire on the stand, with one Call | "The game said what would happen, and then it did." They can read a Line and make a Call | 2.4 | `firing` |
 | 2 | The suborbital flight, cold panel to splashdown | "I went up 190 km and fell back." They can wake a panel, answer a gate, and turn a capsule | 5.4, 6.4 | `seat`, `attitude`, `climb` |
 | 3 | Ascent to orbit, with the Copilot | "Going up isn't enough. You have to go sideways until you miss the Earth" | 5.4, 8.2, 6.6 | `orbit` |
-| 4 | Entry from orbit to splashdown | How to come down on purpose, and how to hold a thing steady when nobody answers | 8.2 from `home` on, 6.6 | `home` |
+| 4 | Entry from orbit to splashdown | How to come down on purpose, and how to hold a thing steady when nobody answers | 8.2 from `round` on, `gate-ahead` and `shield`, 6.4, 6.6 | `home` |
 | 5 | A failed flight to diagnose | "It broke there because of that, and until then it could have been saved." They can read a trace back to its end | `why`, and the terms of the Record | `cause` |
-| 6 | The hand-over: certify an ascent, then watch it leave | What "certified" means, and that a flight runs as well when they are elsewhere | `hand-over`, `sign` | `hand-over` |
+| 6 | The hand-over: certify an ascent, then watch it leave | What "certified" means, and that a flight runs as well when they are elsewhere | 5.4 and 8.2 on the flight that certifies, as far as they are new. Then `hand-over`, `sign` | `hand-over` |
 | 7 | The window | A date is a choice with a price: the same probe arrives decades earlier or later | None. The list of windows says it (interface direction, 7.4) | – |
 | 8 | The step | Out there an instrument finds something before any eye could | None. It is for looking | – |
 | 9 | Last watts | What it is like to give up one instrument for another year, and what a campaign adds up to | None | – |
 
-- **Scenario 2 begins with the panel dead and the tanks full** (CAM 2.11), so its count waits only for the gyros, which take two minutes to level, and for the two minutes that the text gives the filling (PAC 8.3). The same steps show as in 5.2.
+- **Scenario 2 begins with the panel dead and the tanks full.** CAM 2.11 lets it start "two minutes before launch". With a dead panel it is about four: the gyros take two to level, and the text gives the filling two (PAC 8.3). Run Ahead passes them. The same steps show as in 5.2.
 - **1 to 6 can be somebody's very first contact** with the game, so they have to work without anything before them. TCH-19 begins each with a new player.
 - **7 to 9 are for whoever knows the game or watches.** They show no step, and Ask answers for everything.
 - **The sentence under each title** says what one does there and how long it takes: "Fly to orbit with the Copilot. About twenty minutes."

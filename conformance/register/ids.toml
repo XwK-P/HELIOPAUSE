@@ -922,13 +922,13 @@ TCH-11 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "a7
 TCH-12 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "fc39b7ca" }
 TCH-13 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "47b7a4fe" }
 TCH-14 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "8e429559" }
-TCH-15 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "7cd31dca" }
+TCH-15 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "c6a2864d" }
 TCH-16 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "968fcaa5" }
 TCH-17 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "581d595b" }
-TCH-18 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "3dba10db" }
+TCH-18 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "f2c44265" }
 TCH-19 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "21af966c" }
 TCH-20 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "256aae39" }
-TCH-21 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "51679f7e" }
+TCH-21 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "dc7f62d5" }
 TCH-22 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "6d8e6543" }
 TCH-23 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "7db7d2ec" }
 THP-V1 = { in = "docs/simulation/06-thermal-and-power.md", limit = "0.1", words = "c98f7100" }
