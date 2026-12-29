@@ -99,7 +99,7 @@ The rule of 2.2 covers each of these. None needs a program of its own.
 
 **An expert** has a burning engine after five acts and ten seconds: in, Run Ahead, start the clock, guard, switch. Then everything is open to them. One act hides the steps for good. They never wait for a sentence, and there is nothing they have to close.
 
-**Our script has tried** the rule on nineteen such sequences, which stand in [checks/sequences.toml](checks/sequences.toml). They cover each row above but five: the look for the Bench, the harmless change, the player who breaks nothing, the way back by the name of the place, and the return to a saved game.
+**Our script has tried** the rule on twenty such sequences, which stand in [checks/sequences.toml](checks/sequences.toml). They cover each row above but five: the look for the Bench, the harmless change, the player who breaks nothing, the way back by the name of the place, and the return to a saved game.
 
 ## 1.4 The fifteen ways to break it
 

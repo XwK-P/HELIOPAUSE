@@ -31,7 +31,7 @@ No sentence of a term has a word of rule 3 either. The second and third rule are
 - **A Call set in the first firing counts.** The step beside it asks only to select it, and says that it may stay at the plan (2.4).
 - **Following the invitation counts** (GDD 12.2).
 - **A firing that was taken back** ("Go back") was a firing all the same, for the next change and the next test, and for the steps too (`lit-once`). A prediction for the same firing over again, with nothing changed, doesn't count: the player has seen how it goes, and it goes the same way (GDD 5.9).
-- **The strongest evidence is what comes later.** Once a loss is kept and its trace opened, the screen asks a player who followed the steps for nothing any more, but to start a clock that stands and to help a run that is stuck (`stop`, `give-back`). What they predict, change and fire from then on is theirs without any doubt. The report therefore has two columns, before and after that moment. The pass goes by both together.
+- **The strongest evidence is what comes later.** Once the loss of an engine is kept and its trace opened, the screen asks a player who followed the steps for nothing any more, but to start a clock that stands and to help a run that is stuck (`stop`, `give-back`). What they predict, change and fire from then on is theirs without any doubt. The report therefore has two columns, before and after that moment. The pass goes by both together.
 
 **What is left as the player's own,** then, is everything after the first result: which value, how far, what they expect of it, whether they fire, what they make of it, and whether they do it again.
 

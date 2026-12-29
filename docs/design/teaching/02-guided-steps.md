@@ -61,7 +61,7 @@ The list is short on purpose and frozen with the Stand's interfaces. The steps r
 | `at-bench` | the player is at the Bench | the screen |
 | `at-record` | the player is in the Record | the screen |
 | `at-manifest` | the player is at the Manifest | the screen |
-| `run-waits` | a run is there that has begun, and its go gate hasn't been answered | the run (PAC 4.1) |
+| `run-waits` | a run is there that has begun and isn't being stopped, and its go gate hasn't been answered | the run (PAC 4.1) |
 | `gate-shut` | `run-waits` holds, and the go gate hasn't opened yet | the gate (PAC 3.4) |
 | `gate-late` | `run-waits` holds, the gate doesn't read go, open or shut, and 60 s of campaign time have passed since the moment for which its opening was predicted when the run began | the run, the prediction |
 | `in-hand` | at least one control is in the player's hand | the run (PAC 4.3) |
@@ -72,15 +72,14 @@ The list is short on purpose and frozen with the Stand's interfaces. The steps r
 | `no-test` | no test runs, and none is being got ready | the state of the test (PAC 4.1) |
 | `crew-at-work` | a job of the stand is booked and not done, before a firing or after it (BEN 5.7) | the jobs |
 | `stand-free` | the starting Commit could be made: no reason of PAC 3.2 stands against it | the gate of the start |
-| `clock-held` | the clock stands and the player didn't pause it: Run Ahead came to its end, or an open gate stopped a clock that ran at more than 10x (PAC 4.7). It doesn't hold while `loss-waits` holds | the driver |
+| `clock-held` | the clock stands and the player didn't pause it: Run Ahead came to its end, or an open gate stopped a clock that ran at more than 10x (PAC 4.7). It doesn't hold while the clock waits for the choice after a loss, once the test has ended (REC 1.2) | the driver |
 | `result-unseen` | a test of the player's in which the engine lit has ended, and they haven't been at the Console since | the state of the test, the screen |
 | `result-in-view` | the panel of a result is on the screen (REC 1.2) | the screen |
 | `gap-in-view` | that panel shows a Call with what happened and the gap (REC 2.4). After a no go it doesn't | the screen |
 | `lit-once` | an engine has lit in a test of the player's in this campaign, the present one included. It goes on holding when that firing is taken back, like a page that was seen (REC 1.5) | the log of events, the screen |
 | `engine-whole` | the Record has a firing of the player's in which the engine lit, that ended with no unit lost, kept or not yet | the Record |
 | `loss-waits` | a loss of the player's is observed, and they have neither kept it nor gone back | the log of events |
-| `loss-kept` | the Record has a loss of the player's that they kept | the Record |
-| `engine-broken` | the same, and an engine was lost | the Record |
+| `engine-broken` | the Record has a loss of the player's that they kept, and an engine was lost in it | the Record |
 | `trace-ready` | the player's last test is kept and has a Why trace: an outcome of severity 1 or more (REC 4.2). If its only outcome is that the player stopped it, the fact doesn't hold. It ends with the next `count-started` | the Record |
 | `start-in-view` | the panel of the starting Commit is on the screen | the screen |
 | `past-limit` | the Margin Sheet on the Bench has a line past its limit | the screen |
@@ -248,10 +247,10 @@ words = "Open the page of firing {firing}. Its Why trace goes back from what hap
 
 [[step]]
 id = "close"
-when = ["at-console", "result-in-view", "not lit-once", "not loss-waits", "not loss-kept"]
+when = ["at-console", "result-in-view", "not lit-once", "not loss-waits"]
 until = []
 at = "result"
-words = "This test is over. Keep it, close its panel, and the count can be started again."
+words = "This test is over. Keep it and close its panel: the start of the next stands behind it."
 
 [[step]]
 id = "invitation"

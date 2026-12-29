@@ -44,7 +44,7 @@ do = [
   ["limit-lit", "", ""],
   ["unit-lost engine-stopped -burning -firing +loss-waits", "", ""],
   ["test-ended +no-test +crew-at-work +result-in-view +gap-in-view", "", "Record"],
-  ["result-kept +loss-kept +engine-broken +trace-ready -loss-waits", "why", "Why trace"],
+  ["result-kept +engine-broken +trace-ready -loss-waits", "why", "Why trace"],
   ["trace-opened went record +loss-page -result-in-view -gap-in-view", "", "Inquiry"],
   ["why", "", "Last Good Moment"],
   ["why", "", ""],
@@ -236,7 +236,7 @@ do = [
   ["control-taken control-moved +in-hand", "look", ""],
   ["unit-lost engine-stopped -firing +loss-waits", "", ""],
   ["test-ended +no-test +crew-at-work +result-in-view +gap-in-view", "", "gap"],
-  ["result-kept +loss-kept +engine-broken +trace-ready -loss-waits", "why", "Why trace"],
+  ["result-kept +engine-broken +trace-ready -loss-waits", "why", "Why trace"],
   ["trace-opened went record +loss-page -result-in-view -gap-in-view", "", "Inquiry"],
   ["why", "", "Last Good Moment"],
   ["went console -loss-page +start-in-view", "run-ahead", "Run Ahead"],
@@ -252,9 +252,11 @@ do = [
   ["control-taken control-moved +in-hand", "fill", ""],
   ["unit-lost +loss-waits", "stop", ""],
   ["+gate-late", "stop", ""],
+  ["ran-ahead -gate-shut +clock-held", "clock", ""],
+  ["clock-set -clock-held", "stop", ""],
   ["test-stopped -run-waits -gate-shut -gate-late", "", ""],
   ["test-ended +no-test +crew-at-work +result-in-view", "", ""],
-  ["result-kept +loss-kept +trace-ready -loss-waits", "why", "Why trace"],
+  ["result-kept +trace-ready -loss-waits", "why", "Why trace"],
   ["trace-opened went record +loss-page -result-in-view", "", "Inquiry"],
   ["went console -loss-page +start-in-view", "run-ahead", "Run Ahead"],
   ["ran-ahead", "", "Procedure"],
@@ -311,7 +313,7 @@ do = [
   ["go -run-waits -gate-go +firing", "", ""],
   ["engine-lit unit-lost engine-stopped -firing +loss-waits", "", ""],
   ["test-ended +no-test +crew-at-work +result-in-view +gap-in-view", "", ""],
-  ["result-kept +loss-kept +engine-broken +trace-ready -loss-waits", "why", ""],
+  ["result-kept +engine-broken +trace-ready -loss-waits", "why", ""],
   ["trace-opened went record +loss-page -result-in-view -gap-in-view", "", "Inquiry"],
 ]
 
@@ -352,4 +354,17 @@ do = [
   ["engine-stopped -burning -firing", "", ""],
   ["test-ended +no-test +crew-at-work +result-unseen +engine-whole", "", ""],
   ["went console -result-unseen +result-in-view +gap-in-view", "invitation", ""],
+]
+
+[[case]]
+name = "Crushed a tank before any engine had lit, and answers no go with the next ones"
+ended = ["step-in", "line", "call", "fill", "run-ahead", "why"]
+given = ["Console", "Line", "Call", "Commit Gate", "Run Ahead", "Procedure", "Why trace", "Inquiry", "Last Good Moment"]
+do = [
+  ["+at-console +run-waits +gate-go", "arm", ""],
+  ["no-go -run-waits -gate-go", "", ""],
+  ["test-ended +no-test +crew-at-work +result-in-view", "close", ""],
+  ["result-kept", "close", ""],
+  ["result-closed -result-in-view +start-in-view", "", ""],
+  ["+stand-free", "start-again", ""],
 ]
