@@ -13,6 +13,7 @@ defaults:
     shell: bash
 env:
   CARGO_TERM_COLOR: never
+  HELIO_BUILD: ${{ github.sha }} # `helio run` writes it into its results
 
 jobs:
   touched:

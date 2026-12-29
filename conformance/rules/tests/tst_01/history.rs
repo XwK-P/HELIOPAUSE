@@ -1,10 +1,11 @@
-//! Every commit of a branch stays readable on `main` for good. So none may carry a private address, and none may begin a
-//! history of its own. The addresses here belong to nobody.
+//! Every commit of a branch stays readable on `main` for good. So none may carry a private address, unless its owner agreed,
+//! and none may begin a history of its own. The addresses here belong to nobody.
 
 use conformance_rules::{Folder, Planted, Wrong};
 
-use crate::merge::{FILE, Judged, Merges, PLAIN, candidate, unless};
-use crate::plant::{CODE, PAGE, edit};
+use crate::candidate::UPDATES;
+use crate::merge::{DIRECTOR, FILE, Judged, Merges, OWNER, PLAIN, candidate, candidate_with, taken_with, unless};
+use crate::plant::{CODE, LOCK, PAGE, ROWS, edit};
 
 const ALLOWED: &str = "noreply@anthropic.com";
 const OWN: &str = "ada.private@example.invalid";
@@ -15,6 +16,7 @@ pub fn add(cases: &mut Merges) {
     in_words(cases);
     on_main_already(cases);
     beginnings(cases);
+    agreed(cases);
 }
 
 /// Commits what there is, in the name of these two.
@@ -106,14 +108,17 @@ fn say(f: &Folder, text: &str) -> Planted {
     f.git(&["commit", "--quiet", "--message", text])
 }
 
+/// Commits a change of code with an address as the name of its author or committer.
+fn named(f: &Folder, name: &str) -> Planted {
+    edit(f, CODE)?;
+    f.git(&["add", "--all"])?;
+    f.git_with(&[(name, OWN)], &["commit", "--quiet", "--message", "A step"]).map(|_| ())
+}
+
 /// An address is as private in a name or a sentence. What only looks like one, or belongs to nobody, may stay.
 fn in_words(cases: &mut Merges) {
     for (who, name) in [("an author", "GIT_AUTHOR_NAME"), ("a committer", "GIT_COMMITTER_NAME")] {
-        refused(cases, &format!("{who} with an address as the name"), OWN, move |f| {
-            edit(f, CODE)?;
-            f.git(&["add", "--all"])?;
-            f.git_with(&[(name, OWN)], &["commit", "--quiet", "--message", "A step"]).map(|_| ())
-        });
+        refused(cases, &format!("{who} with an address as the name"), OWN, move |f| named(f, name));
     }
     for (place, text) in [
         ("the first line", format!("Mend the pump for {OWN}")),
@@ -167,14 +172,73 @@ fn on_main_already(cases: &mut Merges) {
     });
 }
 
-fn beginnings(cases: &mut Merges) {
-    let alone = |f: &Folder| {
-        f.git(&["switch", "--quiet", "--orphan", "other"])?;
-        f.write("crates/other/src/lib.rs", "//! From elsewhere.\n")?;
-        f.commit()
+fn from_elsewhere(f: &Folder) -> Planted {
+    f.git(&["switch", "--quiet", "--orphan", "other"])?;
+    f.write("crates/other/src/lib.rs", "//! From elsewhere.\n")?;
+    f.commit()
+}
+
+fn took_it_in(f: &Folder) -> Planted {
+    from_elsewhere(f)?;
+    f.git(&["switch", "--quiet", "change"])?;
+    f.git(&["merge", "--quiet", "--no-edit", "--allow-unrelated-histories", "other"])
+}
+
+/// The owner of an address may agree to show it, and that covers nothing else.
+fn agreed(cases: &mut Merges) {
+    type Step = fn(&Folder) -> Planted;
+    let own: [(&str, Step); 4] = [
+        ("an author with an address of their own", |f| {
+            edit(f, CODE)?;
+            commit_as(f, OWN, ALLOWED)
+        }),
+        ("a committer with an address of their own", |f| {
+            edit(f, CODE)?;
+            commit_as(f, ALLOWED, OWN)
+        }),
+        ("an author with an address as the name", |f| named(f, "GIT_AUTHOR_NAME")),
+        ("an address of its own in the text of a commit", |f| say(f, &format!("Mend the pump\n\nCo-Authored-By: Ada <{OWN}>"))),
+    ];
+    for (name, change) in own {
+        cases.push(&format!("{name}, and the owner agreed"), true, change, |f| taken_with(f, PLAIN, &[OWNER]));
+    }
+    for words in [[DIRECTOR, OWNER], [OWNER, DIRECTOR]] {
+        let change = |f: &Folder| {
+            edit(f, ROWS)?;
+            commit_as(f, OWN, OWN)
+        };
+        cases.push(&format!("a protected path and an address of its own, with {}", words.join(" ")), true, change, move |f| taken_with(f, PLAIN, &words));
+    }
+
+    let mut refused = |name: &str, names: &'static [&'static str], change: Step| {
+        let ask = move |f: &Folder| -> Judged {
+            let (outcome, wrong) = candidate_with(f, &[OWNER])?;
+            let named = names.is_empty() || names.iter().any(|name| outcome.complaint().contains(name));
+            Ok(unless(outcome.refused() && named && !outcome.told().contains(OWN), &outcome, wrong))
+        };
+        cases.push(&format!("{name}, though the owner of an address agreed"), false, change, ask);
     };
-    cases.refused("a commit without a parent", &[], move |f| {
-        alone(f)?;
+    refused("a protected path", &[ROWS], |f| edit(f, ROWS));
+    refused("a newer library that the guard uses", &[LOCK, "pear"], UPDATES[0].1);
+    refused("an address of its own in the message for the merge", &[], |f| {
+        f.write(FILE, &format!("Mend the pump for {OWN}\n"))?;
+        edit(f, CODE)
+    });
+    refused("a history of its own, which the change took in", &[], took_it_in);
+    cases.push(
+        "a word that nobody knows",
+        false,
+        |f| edit(f, CODE),
+        |f| {
+            let (outcome, wrong) = candidate_with(f, &["--owner-agrees"])?;
+            Ok(unless(!outcome.passed(), &outcome, wrong))
+        },
+    );
+}
+
+fn beginnings(cases: &mut Merges) {
+    cases.refused("a commit without a parent", &[], |f| {
+        from_elsewhere(f)?;
         f.git(&["branch", "--force", "change"])
     });
     cases.refused("a commit without a parent, with everything that main has", &[], |f| {
@@ -186,9 +250,5 @@ fn beginnings(cases: &mut Merges) {
         f.git(&["branch", "--force", "change", &commit])?;
         f.git(&["reset", "--quiet", "--hard"])
     });
-    cases.refused("a history of its own, which the change took in", &[], move |f| {
-        alone(f)?;
-        f.git(&["switch", "--quiet", "change"])?;
-        f.git(&["merge", "--quiet", "--no-edit", "--allow-unrelated-histories", "other"])
-    });
+    cases.refused("a history of its own, which the change took in", &[], took_it_in);
 }

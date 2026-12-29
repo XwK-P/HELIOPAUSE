@@ -9,16 +9,18 @@ use crate::{files, guard, workflows};
 const DOCUMENTS: &str = "docs/";
 /// What no program reads. A script or a table of numbers in `docs/` is something else.
 const READING: [&str; 6] = ["md", "png", "jpg", "jpeg", "svg", "webp"];
-/// Where code of ours could name a file to read or to build.
-const CODE: [&str; 2] = ["*.rs", "*Cargo.toml"];
+/// Its tables name the documents that the checks come from, and only the check of the register reads them there.
+const REGISTER: &str = "conformance/register/";
 /// Addresses that belong to nobody: the ends of those GitHub gives out, and of ours.
 const NOBODY: [&str; 2] = ["@users.noreply.github.com", "@anthropic.com"];
 const GITHUB: [&str; 2] = ["noreply@github.com", "git@github.com"];
-/// Whoever starts the merge job says with this word that the technical director agreed.
-pub const AGREED: &str = "--technical-director";
+/// Whoever starts the merge job says with these words that the technical director agreed, or the owner of an address in it.
+const DIRECTOR: &str = "--technical-director";
+const OWNER: &str = "--owner-agreed";
+pub const AGREED: [&str; 2] = [DIRECTOR, OWNER];
 
 /// Makes the commit and prints what the merge job has to know about it, a line each.
-pub fn run(commit: &str, message: &str, agreed: bool) -> Vec<String> {
+pub fn run(commit: &str, message: &str, agreed: &[&str]) -> Vec<String> {
     match make(commit, message, agreed) {
         Ok(candidate) => {
             println!("{candidate}");
@@ -28,7 +30,7 @@ pub fn run(commit: &str, message: &str, agreed: bool) -> Vec<String> {
     }
 }
 
-fn make(commit: &str, message: &str, agreed: bool) -> Result<String, Vec<String>> {
+fn make(commit: &str, message: &str, agreed: &[&str]) -> Result<String, Vec<String>> {
     let one = |problem: String| vec![problem];
     let message = files::read(message).map_err(one)?;
     if holds_address(&message) {
@@ -36,7 +38,7 @@ fn make(commit: &str, message: &str, agreed: bool) -> Result<String, Vec<String>
     }
     let main = id(files::main().map_err(one)?).map_err(one)?;
     let head = id(commit).map_err(|_| one(format!("this copy doesn't hold the commit {commit}. Fetch it first")))?;
-    let unfit = unfit(&main, &head).map_err(one)?;
+    let unfit = unfit(&main, &head, agreed.contains(&OWNER)).map_err(one)?;
     if !unfit.is_empty() {
         return Err(unfit);
     }
@@ -51,11 +53,11 @@ fn make(commit: &str, message: &str, agreed: bool) -> Result<String, Vec<String>
     if !problems.is_empty() {
         return Err(problems);
     }
-    if let Some(path) = protected.first().filter(|_| !agreed) {
-        return Err(one(format!("touches {path}, which is protected. Only the technical director asks for that, with {AGREED}")));
+    if let Some(path) = protected.first().filter(|_| !agreed.contains(&DIRECTOR)) {
+        return Err(one(format!("touches {path}, which is protected. Only the technical director asks for that, with {DIRECTOR}")));
     }
-    if let Some(what) = guard::rebuilt(&main, candidate).map_err(one)?.first().filter(|_| !agreed) {
-        return Err(one(format!("changes {what}, and the program that judges is built from that. Only the technical director asks for that, with {AGREED}")));
+    if let Some(what) = guard::rebuilt(&main, candidate).map_err(one)?.first().filter(|_| !agreed.contains(&DIRECTOR)) {
+        return Err(one(format!("changes {what}, and the program that judges is built from that. Only the technical director asks for that, with {DIRECTOR}")));
     }
     // GitHub doesn't let the merge job's own token change these, so a person's has to merge the commit that was tested.
     // It looks at every commit that it doesn't have yet, also at one that a later one takes back.
@@ -72,8 +74,8 @@ fn make(commit: &str, message: &str, agreed: bool) -> Result<String, Vec<String>
     Ok(format!("main={main}\ncommit={candidate}\nchecks={checks}\nby-hand={}", workflow.is_some()))
 }
 
-/// Whether code of ours could open one of these documents: its name stands at the end of a text in quotes, whatever stands
-/// before it, or a link or another repository could lead there under any name.
+/// Whether code of ours could open one of these documents: its name stands at the end of a text in quotes in any file that
+/// isn't a document, whatever stands before it, or a link or another repository could lead there under any name.
 fn may_be_opened(documents: &BTreeSet<String>, commit: &str) -> Result<bool, String> {
     let tree = files::tree(commit)?;
     let is_plain = |path: &String| tree.get(path).is_none_or(|(kind, _)| kind == files::PLAIN);
@@ -83,28 +85,33 @@ fn may_be_opened(documents: &BTreeSet<String>, commit: &str) -> Result<bool, Str
     let names: BTreeSet<&str> = documents.iter().filter_map(|path| path.rsplit('/').next()).collect();
     let names = names.iter().flat_map(|name| ["\"", "'"].map(|quote| format!("{name}{quote}")));
     let out = Command::new("git")
-        .args(["grep", "--quiet", "--fixed-strings"])
+        .args(["grep", "--name-only", "-z", "--fixed-strings"])
         .args(names.flat_map(|name| ["-e".to_owned(), name]))
-        .args([commit, "--"])
-        .args(CODE)
+        .args([commit, "--", ":(top)", &format!(":(top,exclude){DOCUMENTS}")])
         .output();
+    let is_table = |path: &str| path.starts_with(REGISTER) && path.ends_with(".toml") && !path.ends_with("Cargo.toml");
     match out.map_err(|e| format!("git: {e}"))? {
-        found if found.status.success() => Ok(true),
+        found if found.status.success() => {
+            let found = String::from_utf8_lossy(&found.stdout);
+            Ok(found.split_terminator('\0').any(|path| !path.split_once(':').is_some_and(|(_, path)| is_table(path))))
+        }
         none if none.status.code() == Some(1) => Ok(false),
         failed => Err(format!("git grep: {}", String::from_utf8_lossy(&failed.stderr).trim())),
     }
 }
 
-/// Every commit of a branch stays readable on `main` for good. So none may carry a person's address, which the message
-/// doesn't repeat, or bring a history of its own.
-fn unfit(main: &str, head: &str) -> Result<Vec<String>, String> {
+/// Every commit of a branch stays readable on `main` for good. So none may carry a person's address without their word,
+/// which the message doesn't repeat, or bring a history of its own.
+fn unfit(main: &str, head: &str, owner_agreed: bool) -> Result<Vec<String>, String> {
     let commits = files::git(&["log", "-z", "--format=%h%x00%P%x00%ae%x00%ce%x00%an%n%cn%n%B", &format!("{main}..{head}")])?;
     let parts: Vec<&str> = commits.split_terminator('\0').collect();
     let mut found = Vec::new();
     for part in parts.chunks(5) {
         let [commit, parents, author, committer, words] = part else { return Err(format!("git log: {}", part.join(" "))) };
-        if ![author, committer].into_iter().all(|address| is_nobody(address)) || holds_address(words) {
-            found.push(format!("commit {commit} carries somebody's own address, and would show it for good. Write it again with a noreply address"));
+        if !owner_agreed && (![author, committer].into_iter().all(|address| is_nobody(address)) || holds_address(words)) {
+            found.push(format!(
+                "commit {commit} carries somebody's own address, and would show it for good. Write it again with a noreply address, or ask its owner"
+            ));
         }
         if parents.is_empty() {
             found.push(format!("commit {commit} begins a history of its own, which has no place on main"));

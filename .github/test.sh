@@ -22,6 +22,11 @@ all() {
   rm candidate.bundle
   # The id was made by the job that judged the change. No other commit can have it.
   git checkout --quiet --detach "$COMMIT"
+  # The same for those that the change brings along. Whatever else Cargo finds wrong with them, the checks say.
+  if ! cargo fetch --quiet --locked 2> "$RUNNER_TEMP/fetch.txt"; then
+    cat "$RUNNER_TEMP/fetch.txt"
+    ! grep -qE 'failed to download|download of .* failed|successful HTTP response' "$RUNNER_TEMP/fetch.txt" || exit 1
+  fi
   # Last night's libraries and reference data. Cargo builds again what doesn't fit, and a checksum judges each file, so
   # without them it only takes longer.
   curl --fail --silent --show-error --location "$from/$MACHINE.tar.zst" | tar --zstd -xf - || rm -rf target
