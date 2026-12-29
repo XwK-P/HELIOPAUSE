@@ -5,7 +5,7 @@
 # The game design says no. Section 3 of the plan says when it would be worth asking Puyang.
 work_ahead = false
 
-# How many threads run at once. ground/way-of-working replaces this guess.
+# How many threads run at once, at most. The limits of the Claude plan set our speed, so more threads gain nothing.
 slots = 5
 
 # Merged, answered or judged. An experiment is done only when it is merged and met its pass mark.
@@ -24,6 +24,11 @@ done = [
   # clip from the Mac mini and for what the tests and Puyang find. The crates it still changes are lent to it below.
   "ground/test-rules",  # merged 2026-12-26, with two more changes the same day (pull requests 30 and 37)
   "ground/probe-tests",  # merged 2026-12-27 in two pull requests, 27 and 52. ground/planted-errors follows in its thread
+  "ground/planted-errors",  # merged 2026-12-29 (pull request 88). X-05 passed: the checks caught ten of ten, and nine were needed
+  "ground/night-engine-tests",  # merged 2026-12-29 (pull request 85, its rows set to passing in 93)
+  "ground/merge-job",  # merged 2026-12-29 (pull requests 59 and 92). Not in use yet: it waits for its rule, ask/main-rule. Its
+  # thread stays open to switch it on, and the paths it may still change are lent to it below.
+  "ground/way-of-working",  # 2026-12-29. The sizes and dates of the plan are measured now (production-plan.md, section 9)
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
   "ask/licenses",  # 2026-12-26: GPL 3.0 or later for code, with an exception for Steam's library. CC BY-SA 4.0 for the rest
@@ -42,15 +47,10 @@ failed = []
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
 
 [[running]]
-id = "ground/night-engine-tests"  # in the thread that made the check of pictures
-branch = "claude/project-thread-dq0xm5"
-since = 2026-12-26
-
-[[running]]
 id = "ground/doc-families"  # the second half of the Bench document
 branch = "claude/project-thread-5k1peb"
 since = 2026-12-27
-waits_until = "every document the Stand needs has a thread. Until then it makes two small corrections"
+waits_until = "nothing for the Stand can start. Until then it answers questions about the first half"
 
 [[running]]
 id = "ground/doc-envelopes"  # the second half of the Record document
@@ -64,17 +64,13 @@ branch = "claude/project-thread-xgloi4"
 since = 2026-12-29
 waits_until = "nothing for the Stand can start. Until then it answers questions about the first half"
 
-[[running]]
-id = "ground/planted-errors"  # in the thread that wrote the tests of the probe and the panel
-branch = "claude/project-thread-0tirme"
+# Until the merge job is switched on. What the workflow files call lives in xtask, where it can be tested without GitHub. Its
+# thread also writes the nightly runs on Mac and Windows that ground/same-bits compares.
+[[loan]]
+path = ".github"
+to = "ground/merge-job"
 since = 2026-12-29
 
-[[running]]
-id = "ground/merge-job"  # in the thread that set up the test rules. It follows from that work, so it takes no new place (plan, section 3)
-branch = "claude/project-thread-o32hnr"
-since = 2026-12-26
-
-# What the workflow files call lives in xtask, where it can be tested without GitHub.
 [[loan]]
 path = "xtask"
 to = "ground/merge-job"
@@ -150,6 +146,10 @@ id = "ground/picture-checks"
 tries = "X-04 and the checks were each merged at the third version. The measurements of X-04 held from the start, and both rounds of corrections were to the write-up. The first version of the checks had the steam at half speed, a least visible hole that was only the least of 32, and pictures older than main. Reviews: one fresh agent for three rounds, about 660,000 tokens and 48 minutes, then three fresh agents at once and a fourth on the repaired version, about 830,000 tokens and 110 minutes. The thread's own writing isn't counted. In its words, reviews cost about as much as they saved in repairs later, and three narrow reviewers found more than one broad one."
 
 [[cost]]
+id = "ground/night-engine-tests"
+tries = "One author, who didn't build the scene. The tests went in at the second version, because the words of a check changed meanwhile. Before that, three fresh readers, on light, on time and on sound, had most of the look checks rewritten once. They read 828,000 tokens, after 566,000 were lost to a usage limit at the first start. Of 15 faults planted in the renderer the tests notice 13, and the pull request names the other two. On the first night engine four checks of the look failed, and it was repaired. About 3,600 lines. With the check of pictures, made in the same thread, it took 0.37 five-hour allowances."
+
+[[cost]]
 id = "ground/doc-procedures"
 tries = "Merged at the first try, about 85 minutes of work, for the half that the Stand needs. Before that, four fresh readers found 67 points, and three more read the corrections and found 32 smaller gaps. One of them wrote the Console's layout as a program from the text alone, and all 24 layouts came out the same. The last commit was checked by script and by its author only. Then the technical director read it and changed nothing."
 
@@ -160,3 +160,7 @@ tries = "About 1.5 hours of active work, 2,384 lines, a quarter of them tests. I
 [[cost]]
 id = "ground/probe"
 tries = "Three pull requests, each with one builder and one fresh reviewer, who read it twice. Verify passed on the third full try of the first: once the clean copy was too shallow, and once a fix came in between. On the other two it passed at the first try. The reviews found five things that had to be fixed: a missing test where two planet tables join, a craft at the center of a body that would have hung the program, a command to a lost craft judged by the wrong moment, a fault that could change the World, and a result without its build. The reviewers used about 280,000, 280,000 and 315,000 tokens. The builder's use was not counted."
+
+[[cost]]
+id = "ground/planted-errors"
+tries = "One try, 45 minutes from the start to the count: 8 for the list, 2 for planting, and 21 for running verify on the ten. Verify caught all ten, so none went to a reviewer. Outside the count, a fresh reviewer got two errors, one of which every check had missed, and found the other. That took 25 minutes. The whole package took about a twentieth of a five-hour allowance."

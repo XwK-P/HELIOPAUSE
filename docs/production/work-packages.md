@@ -4,18 +4,18 @@ Every piece of work up to the first release. One package is one thread, and its 
 
 Do not edit this page. It is written from [packages.toml](packages.toml) by [checks/plan.py](checks/plan.py), which also proves that there is no circle, that no two packages which could run together own the same path, and that every acceptance check, simulation model and part of release 1 has an owner.
 
-Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: S is 0.5, M is 1, L is 2.
+Which size a package has is a guess. What each size takes was measured on the first finished packages, in five-hour allowances of Puyang's Claude plan: S is 0.15, M is 0.4, L is 0.7.
 
 | Stage | Packages | Allowances | Drawing and interface |
 |---|---|---|---|
-| [Groundwork](#groundwork) | 32 | 29 | 9% |
-| [The Stand](#the-stand) | 27 | 34 | 22% |
-| [The Seat](#the-seat) | 36 | 45 | 22% |
-| [The Handover](#the-handover) | 10 | 11 | 41% |
-| [Orbit and return](#orbit-and-return) | 32 | 46.5 | 17% |
-| [Docking prototype](#docking-prototype) | 2 | 2.5 | 0% |
-| [Release 1](#release-1) | 36 | 58 | 18% |
-| All | 175 | 226 | 19% |
+| [Groundwork](#groundwork) | 32 | 10.3 | 8% |
+| [The Stand](#the-stand) | 27 | 12.1 | 22% |
+| [The Seat](#the-seat) | 36 | 16.7 | 22% |
+| [The Handover](#the-handover) | 10 | 3.9 | 42% |
+| [Orbit and return](#orbit-and-return) | 32 | 17.05 | 17% |
+| [Docking prototype](#docking-prototype) | 2 | 0.85 | 0% |
+| [Release 1](#release-1) | 36 | 20.8 | 18% |
+| All | 175 | 81.7 | 19% |
 
 ## Asks for Puyang
 
@@ -23,6 +23,7 @@ Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: S 
 |---|---|---|---|---|
 | <a id="askbudget"></a>`ask/budget` | **Approve the first budget.** One amount up to the day the Stand is judged, and the limit for AI use. | Now | [ask/windows-day](#askwindows-day), [ground/same-bits](#groundsame-bits), [stand/interfaces](#standinterfaces) | 2 |
 | <a id="askmerging"></a>`ask/merging` | **Say who may merge.** Once the checks run, the merge job of docs/tech/07 merges what passes. Until then every pull request waits for you, unless you let someone else merge what a second reader has passed. | Now | [stand/interfaces](#standinterfaces) | 2 |
+| <a id="askmain-rule"></a>`ask/main-rule` | **Let only tested changes into main.** Import a small file with a rule on GitHub, first for a practice branch and then for the main branch. About a minute each time. From then on nothing gets into the game's code but what the merge job has tested. Only the owner of the repository can add the rule. | [ground/merge-job](#groundmerge-job) | [stand/interfaces](#standinterfaces) | 2 |
 | <a id="asklicenses"></a>`ask/licenses` | **Choose the open source licenses.** One license for the code and one for the content. Without one, people can read the game but have no right to use or change it. | Now | [stand/nightly](#standnightly) | 2 |
 | <a id="askmac"></a>`ask/mac` | **Connect the Mac mini.** Run a test build on the Mac mini, or connect it so that a thread can build and measure there. Our threads have no graphics card, so the night engine can only be recorded and judged on it. | Now | [ask/mac-screen](#askmac-screen), [ground/benchmark](#groundbenchmark) | 2 |
 | <a id="askmac-screen"></a>`ask/mac-screen` | **Unlock the Mac mini's screen.** About 15 minutes with the screen unlocked. A locked Mac draws no window, so the night engine's clip can't be recorded there and its speed can't be measured. We need it a few times until the benchmark is done, so a Mac that doesn't lock by itself during these weeks would save asking again. | [ask/mac](#askmac) | [judge/night-engine](#judgenight-engine) | 1 |
@@ -38,7 +39,7 @@ Sizes are guesses of AI use, in five-hour allowances of Puyang's Claude plan: S 
 | <a id="askmusic"></a>`ask/music` | **Choose the music.** Listen to the trial piece that the game plays from notes, beside three named pieces of music. Then choose: written this way, bought or commissioned. The license of bought music must allow CC BY-SA 4.0, or the files stay outside the repository. | [judge/seat](#judgeseat) | [orbit/music](#orbitmusic) | 14 |
 | <a id="askearly-access"></a>`ask/early-access` | **Decide on Early Access.** First, whether we sell the game at all, now that its source is open. If so, from orbit and return or only when release 1 is finished. No answer means finished releases only. | [judge/handover](#judgehandover) | [ask/public-build](#askpublic-build) | 2 |
 | <a id="askstore-account"></a>`ask/store-account` | **Open a store account.** A Steam account and its $100 fee. Needed to sell the game later, and it lets us find free players through Steam Playtest. | [judge/seat](#judgeseat) | [ask/public-build](#askpublic-build) | 2 |
-| <a id="askrelease-limit"></a>`ask/release-limit` | **Set a limit for release 1.** A date or an amount of work that release 1 may take after orbit and return. The measured cost of a finished change gives you the numbers to choose from. | [ground/way-of-working](#groundway-of-working) | [judge/orbit](#judgeorbit) | 2 |
+| <a id="askrelease-limit"></a>`ask/release-limit` | **Set a limit for release 1.** A date or an amount of work that release 1 may take after orbit and return. The measured cost of a finished change gives you the numbers to choose from. | [ground/way-of-working](#groundway-of-working), [judge/stand](#judgestand) | [judge/orbit](#judgeorbit) | 2 |
 | <a id="askfeel-list"></a>`ask/feel-list` | **Approve the feel list.** The ten moments you will play before release 1 ships. Fixed before the release is built. | [judge/orbit](#judgeorbit) | [ask/public-build](#askpublic-build), [release/interfaces](#releaseinterfaces) | 2 |
 | <a id="askpublic-build"></a>`ask/public-build` | **Set up for selling the game.** A lawyer, who also checks the data sets named in section 11 of the plan, a Windows signing certificate, four test machines, the answer on Windows 10, the price, and whether later releases are sold as expansions or as one growing edition. | [ask/early-access](#askearly-access), [ask/feel-list](#askfeel-list), [ask/store-account](#askstore-account) | [release/speed](#releasespeed), [release/store](#releasestore) | 30 |
 | <a id="askera-players"></a>`ask/era-players` | **Find eight players for a whole era.** Eight people who will play 25 to 40 hours each over several weeks, three of whom agree never to open the code view. Also eight new people, plus four on call, for the first two hours. | [judge/orbit](#judgeorbit) | [judge/era-players](#judgeera-players) | 21 |
@@ -301,12 +302,12 @@ Shows whether our checks and reviews catch what a builder gets wrong (X-05). A f
 
 <a id="groundsame-bits"></a>**Compare results on Mac and Windows** (`ground/same-bits`)
 
-The orbit test and a small throwaway touchdown test on GitHub's Apple, Windows and ARM machines (X-08). One result everywhere passes. Records the first baselines.
+The orbit test and a small throwaway touchdown test on GitHub's Apple, Windows and ARM machines (X-08). One result everywhere passes. Records the first baselines, which block no change yet: that comes with stand/interfaces, together with a way to change results on purpose.
 
 - test author, tests, size S
 - Starts after: [ground/probe](#groundprobe), [ground/merge-job](#groundmerge-job), [ask/budget](#askbudget)
-- Owns: `conformance/same-bits`, `conformance/register/same-bits`, `baselines`, `prototypes/touchdown`
-- Must turn to passing: TST-04, TST-07
+- Owns: `conformance/same-bits`, `conformance/register/same-bits`, `baselines`, `prototypes/touchdown`, `docs/tech/evidence/x08-same-bits.md`
+- Must turn to passing: TST-07
 - If it misses its pass mark: Find the operation that differs between machines and replace it (X-08).
 
 <a id="groundengine-review"></a>**Review the night engine's code** (`ground/engine-review`)
@@ -370,12 +371,12 @@ Fetch or compute the tables that document 13, section 6, lists for the Stand: pr
 
 <a id="standinterfaces"></a>**Freeze the Stand interfaces** (`stand/interfaces`)
 
-Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: the curve that maps light to the display, marks over the world drawn after exposure, and how fast the eye returns to the dark.
+Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: the curve that maps light to the display, marks over the world drawn after exposure, and how fast the eye returns to the dark. A change that alters a recorded result is refused from here on, unless it says that it does so on purpose. The merge job then records the new one.
 
 - technical director, core, size M
-- Starts after: [ground/way-of-working](#groundway-of-working), [ground/same-bits](#groundsame-bits), [ground/merge-job](#groundmerge-job), [judge/night-engine](#judgenight-engine), [ground/benchmark](#groundbenchmark), [ground/windows-benchmark](#groundwindows-benchmark), [ground/picture-checks](#groundpicture-checks), [ground/doc-bench](#grounddoc-bench), [ask/budget](#askbudget), [ask/merging](#askmerging), [ground/engine-review](#groundengine-review), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/validation-plan](#groundvalidation-plan)
-- Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`, `crates/helio-terrain`, `crates/helio-tiles`, `crates/helio-content-tiles`, `crates/helio-render-planet`, `crates/helio-render-sky`, `docs/tech/03-rendering-and-planets.md`
-- Must turn to passing: RUN-15, REN-02, REC-01, REC-02, PAC-01
+- Starts after: [ground/way-of-working](#groundway-of-working), [ground/same-bits](#groundsame-bits), [ground/merge-job](#groundmerge-job), [judge/night-engine](#judgenight-engine), [ground/benchmark](#groundbenchmark), [ground/windows-benchmark](#groundwindows-benchmark), [ground/picture-checks](#groundpicture-checks), [ground/doc-bench](#grounddoc-bench), [ask/budget](#askbudget), [ask/merging](#askmerging), [ask/main-rule](#askmain-rule), [ground/engine-review](#groundengine-review), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/validation-plan](#groundvalidation-plan)
+- Owns: `.github`, `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`, `crates/helio-terrain`, `crates/helio-tiles`, `crates/helio-content-tiles`, `crates/helio-render-planet`, `crates/helio-render-sky`, `docs/tech/03-rendering-and-planets.md`
+- Must turn to passing: TST-04, RUN-15, REN-02, REC-01, REC-02, PAC-01
 
 <a id="standtests"></a>**Write the Stand tests** (`stand/tests`)
 

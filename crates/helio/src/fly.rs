@@ -88,7 +88,7 @@ fn fly(probe: &mut Probe, until: SimTime, options: &Options) -> Result<Option<u8
         if probe.clock() >= until {
             return Ok(None);
         }
-        probe.call(until.min(crash.min(until).ceil_to_grid()), Effort { passes: PASSES, look_ahead: SimDuration(0) })?;
+        probe.call(crash.min(until).ceil_to_grid(), Effort { passes: PASSES, look_ahead: SimDuration(0) })?;
     }
 }
 
@@ -178,6 +178,25 @@ mod tests {
             let outcome = judge(&probe, &check, String::new()).expect("there is a rock");
             assert_eq!((outcome.value, outcome.status), (Some(2.0e6), status));
         }
+    }
+
+    /// The clock only stops at whole hundredths of a second.
+    #[test]
+    #[should_panic(expected = "The clock is at 200000, ")]
+    fn it_crashes_at_the_first_grid_time_that_is_not_before_the_one_asked_for() {
+        let scenario = Scenario::from_text(&GOOD.replace("\"1977-09-05T12:56:00Z\"", "0")).expect("it can be used");
+        // The time allowed ends the test if the clock never gets there.
+        let options = Options { crash_at: Some(SimTime(100_001)), seconds: Some(Duration::from_secs(5)), ..Options::default() };
+        let _ = fly(&mut Probe::new(&scenario), SimTime(10_000_000), &options);
+    }
+
+    /// One call is enough. If it said nothing, `helio` would go on calling for good.
+    #[test]
+    #[should_panic(expected = "The craft's numbers aren't finite soon after 0.")]
+    fn a_craft_whose_numbers_are_not_finite_is_a_crash() {
+        let mut scenario = Scenario::from_text(&GOOD.replace("\"1977-09-05T12:56:00Z\"", "0")).expect("it can be used");
+        scenario.world.crafts.0.values_mut().for_each(|craft| craft.coast.state.r.x = f64::NAN);
+        let _ = Probe::new(&scenario).call(SimTime(10_000_000), Effort { passes: 1, look_ahead: SimDuration(0) });
     }
 
     #[test]

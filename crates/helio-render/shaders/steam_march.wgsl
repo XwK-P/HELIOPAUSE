@@ -37,7 +37,8 @@ struct March {
     open: f32,      // share of the light behind that still gets through
     first: f32,     // where the steam begins, or 0
     steps: u32,
-    second: f32,    // how much the next billow shaded the last step
+    lit: f32,       // how much this billow let through to the last step,
+    second: f32,    // and how much the next one shaded it
 }
 
 fn cross_box(origin: vec3f, dir: vec3f) -> vec2f {
@@ -76,14 +77,14 @@ fn steam_glow(m: ptr<function, March>, p: vec3f, uv: vec3f, dir: vec3f, here: Lo
     let large = smoothstep(1.0, 4.0, eddy);
     let near = 0.12 * eddy;
     let far = 0.5 * eddy;
-    let first = hides(p + l * near, near, footprint);
-    let lit = 1.0 - first;
+    // Of the places behind the first one little is seen, and they take over what was found there.
+    if (*m).open > 0.25 { (*m).lit = 1.0 - hides(p + l * near, near, footprint); }
+    let lit = (*m).lit;
     // Where this billow already hides the light, the second look goes along the cloud's surface instead. What
     // reaches the shade comes past the billows beside it, and that gives them their shape there.
     let inside = textureSampleLevel(inward, linear_clamp, uv, 0.0).xyz;
     let along = l - inside * dot(l, inside) / max(dot(inside, inside), 0.01);
     let aside = normalize(mix(along - 0.5 * inside + vec3f(0.0, 0.3, 0.0), l, lit) + vec3f(0.0, 1e-4, 0.0));
-    // Of the places behind the first one little is seen, and they take over what was found there.
     if (*m).open > 0.8 { (*m).second = hides(p + aside * far, far, footprint); }
     let second = (*m).second;
     let shadow = lit * (1.0 - 0.7 * second);
@@ -125,6 +126,15 @@ fn empty_stretch(r: Ray, p: vec3f, uv: vec3f) -> f32 {
     return max(min(reach.x, min(reach.y, reach.z)), 0.3);
 }
 
+// How many usual steps to go on through clear air, `t` from the camera. The farther outside the cloud's surface the place
+// lies, the more. Long steps beside the surface miss wisps now and then, which are seen to come and go. Close by they
+// tear holes, so there they are the usual ones. Tuned by judgment.
+fn stride(t: f32, depth: f32) -> f32 {
+    let beside = clamp(1.0 + (depth + 0.5) / LOWEST_CUT, 0.0, 1.0);
+    let far = select(3.0, 1.5, effort.scale == 1u);
+    return mix(4.0, mix(1.0, far, smoothstep(8.0, 20.0, t)), beside);
+}
+
 fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
     var t = max((*m).t, r.enter);
     let end = min(stop, r.leave);
@@ -139,9 +149,7 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
         if textureSampleLevel(cover, linear_clamp, uv, 0.0).y <= 0.0 { t += empty_stretch(r, p, uv); clear = true; continue; }
         let ds = max(0.10 + 0.13 * eddy_size(p), r.footprint * t * 1.5);
         var here = detailed(p, uv, r.footprint * t, 0.0);
-        // The farther below any cloud's surface the place lies, the longer the next step. Long ones miss wisps now and
-        // then, which are seen to come and go.
-        if here.thick <= 0.0 { t += ds * mix(4.0, select(3.0, 1.5, effort.scale == 1u), clamp(1.0 + (here.depth + 0.5) / LOWEST_CUT, 0.0, 1.0)); clear = true; continue; }
+        if here.thick <= 0.0 { t += ds * stride(t, here.depth); clear = true; continue; }
         if clear && here.thick * ds > 0.7 {
             // The surface lies between here and the last step, which was a long one in clear air. Unless it is looked
             // for, the cloud is cut into terraces as far apart as the steps.
@@ -204,9 +212,9 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     let noise = pixel_noise(id.xy);
     let first = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
 
-    var front = March(first, vec3f(0.0), 1.0, 0.0, 0u, 0.0);
+    var front = March(first, vec3f(0.0), 1.0, 0.0, 0u, 1.0, 0.0);
     part(&front, ray, min(air_begins(dir), split), split, noise);
-    var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, front.steps, front.second);
+    var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, front.steps, front.lit, front.second);
     if front.open > 0.012 { part(&back, ray, split, end, noise.yzwx); }
     textureStore(out_front, id.xy, vec4f(min(front.light, vec3f(6.0e4)), select(front.open, 0.0, front.open <= 0.012)));
     textureStore(out_back, id.xy, vec4f(min(back.light, vec3f(6.0e4)), select(back.open, 0.0, back.open <= 0.012)));

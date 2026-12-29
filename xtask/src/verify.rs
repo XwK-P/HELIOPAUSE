@@ -37,7 +37,7 @@ pub fn run(fast: bool) -> bool {
     }
     results.push(step("tests", unit_tests));
     if !fast {
-        results.push(step("acceptance tests", || conform::run(&[], false)));
+        results.push(step("acceptance tests", || conform::run(&[], conform::Pace::Quick, false)));
     }
     let failed = results.iter().filter(|passed| !**passed).count();
     println!("{}", if failed == 0 { "verify: all passed".into() } else { format!("verify: {failed} of {} failed", results.len()) });

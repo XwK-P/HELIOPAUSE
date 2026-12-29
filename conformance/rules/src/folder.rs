@@ -1,5 +1,6 @@
 //! A planted repository in a temporary folder.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -91,11 +92,28 @@ impl Folder {
     }
 
     pub fn git(&self, words: &[&str]) -> Planted {
+        self.git_with(&[], words).map(|_| ())
+    }
+
+    /// What Git prints, without the end of the last line.
+    pub fn git_says(&self, words: &[&str]) -> Result<String, String> {
+        self.git_with(&[], words).map(|text| text.trim_end_matches('\n').into())
+    }
+
+    /// Runs Git with some environment variables.
+    pub fn git_with(&self, variables: &[(&str, &str)], words: &[&str]) -> Result<String, String> {
         let mut git = Command::new("git");
-        for (key, value) in [("user.name", "Test"), ("user.email", "test@example.org"), ("commit.gpgsign", "false"), ("core.autocrlf", "false")] {
+        for (key, value) in [("user.name", "Test"), ("user.email", "noreply@anthropic.com"), ("commit.gpgsign", "false"), ("core.autocrlf", "false")] {
             git.arg("-c").arg(format!("{key}={value}"));
         }
-        run(git.args(words).current_dir(&self.0))
+        output(git.args(words).envs(variables.iter().copied()).current_dir(&self.0))
+    }
+
+    /// Every file in this place but those of Git, with its bytes. A link counts as its target.
+    pub fn files_in(&self, place: &str) -> Result<BTreeMap<String, Vec<u8>>, String> {
+        let mut all = BTreeMap::new();
+        read_into(&self.0.join(place), "", &mut all).map_err(|e| format!("{place}: {e}"))?;
+        Ok(all)
     }
 
     /// Puts everything on the branch `main`, and starts a branch for the change.
@@ -117,9 +135,9 @@ impl Folder {
     /// Commits the change and goes back to `main`, which has nothing of it. Gives the id of the commit.
     pub fn leave_for_main(&self) -> Result<String, String> {
         self.commit()?;
-        let id = output(Command::new("git").args(["rev-parse", "HEAD"]).current_dir(&self.0))?;
+        let id = self.git_says(&["rev-parse", "HEAD"])?;
         self.git(&["switch", "--quiet", "main"])?;
-        Ok(id.trim().into())
+        Ok(id)
     }
 
     /// Takes a step on `main`, after the branch left it. What the branch has must be committed.
@@ -182,6 +200,22 @@ fn output(command: &mut Command) -> Result<String, String> {
     } else {
         Err(format!("{command:?}: {}", String::from_utf8_lossy(&out.stderr)))
     }
+}
+
+fn read_into(folder: &Path, place: &str, all: &mut BTreeMap<String, Vec<u8>>) -> io::Result<()> {
+    for entry in fs::read_dir(folder)? {
+        let entry = entry?;
+        let name = format!("{place}{}", entry.file_name().to_string_lossy());
+        let kind = entry.file_type()?;
+        if kind.is_symlink() {
+            all.insert(name, fs::read_link(entry.path())?.to_string_lossy().into_owned().into_bytes());
+        } else if !kind.is_dir() {
+            all.insert(name, fs::read(entry.path())?);
+        } else if name != ".git" {
+            read_into(&entry.path(), &format!("{name}/"), all)?;
+        }
+    }
+    Ok(())
 }
 
 fn copy_into(from: &Path, to: &Path) -> io::Result<()> {

@@ -30,8 +30,8 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, section 1"
 venue    = "component test"
-state    = "target"
-note     = "The document says such a change can't be merged, so none may get through. No test measures it before there is a merge job."
+state    = "passing"
+note     = "The document says such a change can't be merged, so none may get through. A run that changes the folder it judges in counts too."
 
 [[check]]
 id       = "TST-01"
@@ -41,8 +41,41 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, section 1"
 venue    = "component test"
-state    = "target"
-note     = "The document says the list names every such commit, so none may be left out. No test measures it before there is a merge job."
+state    = "passing"
+note     = "The document says the list names every such commit, so none may be left out, nor one of its protected paths."
+
+[[check]]
+id       = "TST-01"
+quantity = "faulty changes let through by the merge job"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 7"
+venue    = "component test"
+state    = "passing"
+note     = "The document says what the job refuses and which checks it asks for, so none may get past that. A run that changes the folder it judges in counts too."
+
+[[check]]
+id       = "TST-01"
+quantity = "honest changes refused by the merge job"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 7"
+venue    = "component test"
+state    = "passing"
+note     = "The document says what the job refuses. A change without any of it must become a merge with the right parents, files and message, so none may fail to."
+
+[[check]]
+id       = "TST-01"
+quantity = "commits that the nightly list names wrongly"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 1"
+venue    = "component test"
+state    = "passing"
+note     = "The document says which commits the list names, in which order and with what. So none may stand there that touched nothing protected, nor in another place."
 
 [[check]]
 id       = "TST-02"
@@ -109,6 +142,72 @@ source   = "docs/tech/07, section 9"
 venue    = "component test"
 state    = "passing"
 note     = "The document says what fails the build. A copy without any of it must pass, so none may be refused."
+
+[[check]]
+id       = "TST-13"
+quantity = "workflow files with an open door let through"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 7"
+venue    = "component test"
+state    = "passing"
+note     = "The document says that no such job can run there, and which doors lead there, so no file may open one."
+
+[[check]]
+id       = "TST-13"
+quantity = "honest workflow files refused"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 7"
+venue    = "component test"
+state    = "passing"
+note     = "The document says what is refused. A file without any of it must pass, so none may be refused."
+
+[[check]]
+id       = "TST-14"
+quantity = "failures of passing checks that block nothing"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 1"
+venue    = "component test"
+state    = "passing"
+note     = "The document says that each such failure blocks, so none may pass."
+
+[[check]]
+id       = "TST-14"
+quantity = "copies blocked though no passing check failed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 1"
+venue    = "component test"
+state    = "passing"
+note     = "The document says that a failing target doesn't block, so none may."
+
+[[check]]
+id       = "TST-14"
+quantity = "states set that no machine earned"
+expected = 0
+within   = 0
+unit     = ""
+source   = "conformance/register/README.md"
+venue    = "component test"
+state    = "passing"
+note     = "The document says when a state is set. Without that nothing in the register may change, whatever the files of the machines hold."
+
+[[check]]
+id       = "TST-14"
+quantity = "targets that passed and stayed targets"
+expected = 0
+within   = 0
+unit     = ""
+source   = "conformance/register/README.md"
+venue    = "component test"
+state    = "passing"
+note     = "The document says that each such target becomes passing, so none may stay."
 
 [[check]]
 id       = "CON-10"

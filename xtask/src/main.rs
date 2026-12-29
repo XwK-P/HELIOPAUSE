@@ -1,6 +1,7 @@
 //! The project's own checks. `cargo xtask` lists them.
 
 mod advisories;
+mod candidate;
 mod comments;
 mod conform;
 mod deps;
@@ -21,17 +22,22 @@ mod spdx;
 mod store;
 mod syntax;
 mod table;
+mod touched;
 mod tuned;
 mod verify;
+mod workflows;
 
 use std::process::ExitCode;
 
+use conform::Pace;
 use sha2::{Digest, Sha256};
 
 const HELP: &str = "\
 cargo xtask verify                  every check a change must pass
 cargo xtask verify --fast           the checks that take seconds
 cargo xtask conform [ID ...]        run acceptance tests and judge them by the register
+cargo xtask conform --quick         only those that `verify` runs
+cargo xtask conform --slow          only those that it leaves out, because their package says that it is slow
 cargo xtask conform --settle        also set targets that pass now to passing
 cargo xtask register --write        bring the register in line with the documents
 cargo xtask fetch [folder]          bring reference data, from the store or its address, and check it
@@ -48,7 +54,12 @@ One check alone:
   libraries   every library has a good license, an exact version and a reason
   advisories  no library has a known vulnerability (asks osv.dev)
 
-guard <commit> judges a commit that was fetched, without checking it out.
+For the merge job, which runs them from main:
+  guard <commit>                    judges a commit that was fetched, without checking it out
+  candidate <commit> <message>      makes the merge of a commit with main, without checking it out, and judges it
+  settle <results> ...              sets targets to passing that passed on every machine that measured them
+  touched                           every commit on main that touched a protected path
+
 HELIO_STORE names another store than ~/.cache/heliopause/fetched for what `fetch` brought once.
 --in <folder>, before the other words, checks that folder instead of this repository.";
 
@@ -89,8 +100,10 @@ fn command(words: &[&str]) -> Option<bool> {
         ["conform", rest @ ..] => {
             let (options, ids): (Vec<&str>, Vec<&str>) = rest.iter().partition(|w| w.starts_with('-'));
             match options[..] {
-                [] => conform::run(&ids, false),
-                ["--settle"] => conform::run(&ids, true),
+                [] => conform::run(&ids, Pace::All, false),
+                ["--settle"] => conform::run(&ids, Pace::All, true),
+                ["--quick"] if ids.is_empty() => conform::run(&[], Pace::Quick, false),
+                ["--slow"] if ids.is_empty() => conform::run(&[], Pace::Slow, false),
                 _ => return None,
             }
         }
@@ -100,6 +113,11 @@ fn command(words: &[&str]) -> Option<bool> {
         ["licenses", "--fingerprints"] => done(licenses::fingerprints()),
         ["advisories", "--from", service] => report(&advisories::check(service)),
         ["guard", commit] => report(&guard::check_commit(commit)),
+        ["candidate", commit, message, agreed @ ..] if agreed.iter().all(|word| candidate::AGREED.contains(word)) => {
+            report(&candidate::run(commit, message, agreed))
+        }
+        ["settle", results @ ..] if !results.is_empty() => report(&conform::settle(results)),
+        ["touched"] => done(touched::list()),
         [name] => report(&single(name)?()),
         _ => return None,
     })

@@ -5,5 +5,5 @@ mod cases;
 mod folder;
 pub mod lab;
 
-pub use cases::{Cases, Tally, ready, xtask};
+pub use cases::{Cases, Outcome, Tally, Wrong, ready, xtask};
 pub use folder::{Folder, Planted};

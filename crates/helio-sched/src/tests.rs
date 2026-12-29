@@ -85,9 +85,22 @@ fn a_saved_world_goes_on_like_the_one_that_was_never_saved() {
         runner.advance(at(seconds), &data, Effort { look_ahead: SimDuration::from_seconds(5000), ..EAGER });
         saved.advance(at(seconds), &data, EAGER);
         assert_eq!(runner.hash(), saved.hash(), "at {seconds} s");
-        let copy = runner.fork();
-        assert_eq!(copy.hash(), runner.hash());
     }
+}
+
+#[test]
+fn a_copy_goes_on_alike_and_tells_nothing_twice() {
+    let (mut runner, data) = start(3e6);
+    // It has entered, and nobody has asked for the events yet.
+    runner.advance(at(5_500), &data, EAGER);
+    let mut copy = runner.fork();
+    assert_eq!(copy.hash(), runner.hash());
+    assert_eq!(kinds(&mut copy), []);
+    let entered = kinds(&mut runner);
+    assert_eq!(entered, [What::Flight(EventKind::Enter, BodyId(1))]);
+    let told = [fly(&mut runner, at(16_000), &data), fly(&mut copy, at(16_000), &data)];
+    assert!(!told[0].is_empty() && told[0] == told[1]);
+    assert_eq!(copy.hash(), runner.hash());
 }
 
 #[test]
@@ -139,9 +152,11 @@ fn several_craft_are_told_of_and_stopped_for_in_order() {
     // It knows of all three dangers by then.
     let effort = Effort { look_ahead: SimDuration::from_seconds(5000), ..EAGER };
     let Progress::Stopped(clock, danger) = runner.advance(at(9000), &data, effort) else { panic!("it doesn't stop") };
-    assert_eq!(danger.object, second);
-    // It stops for the next one at the same time, and it stops also if it was to go no further than that.
-    assert_eq!(runner.world().clock, clock);
+    assert_eq!((danger.object, runner.world().clock), (second, clock));
+    // The third craft's impact comes at the same time. It is a danger of its own, and the clock can't stop twice at one time.
+    let next = Progress::Stopped(clock.plus_ticks(GRID_TICKS), EventId { object: third, ..danger });
+    assert_eq!(runner.advance(at(9000), &data, effort), next);
+    // It stops also if it was to go no further than that.
     let mut again = begin(at(0), &[(1.5e6, 0.0)]).0;
     assert!(matches!(again.advance(clock, &data, EAGER), Progress::Stopped(at, _) if at == clock));
 }
@@ -173,6 +188,22 @@ fn an_event_on_a_grid_time_is_told_once_when_the_clock_gets_there() {
             assert_eq!(told.map(|events| events.iter().map(|event| event.at).collect::<Vec<_>>()), [vec![], vec![time], vec![]]);
         }
     }
+}
+
+/// A new origin holds from its grid time on, and a craft that has hit something is gone.
+#[test]
+fn a_step_that_ends_at_the_clock_is_over() {
+    let (mut runner, data) = start(0.0);
+    let known = fly(&mut runner, at(9_000), &data);
+    let [entered, hit] = [0, 1].map(|n: usize| {
+        let clock = SimTime((-known[n].at.0).rem_euclid(GRID_TICKS));
+        let (mut runner, data) = begin(clock, &[(1e6, 0.0)]);
+        fly(&mut runner, known[n].at.plus_ticks(clock.0), &data);
+        runner
+    });
+    let craft = &entered.world().crafts.0[&PROBE];
+    assert_eq!((craft.coast.at, craft.coast.origin), (entered.world().clock, BodyId(1)));
+    assert!(hit.world().crafts.0.is_empty());
 }
 
 #[test]
@@ -249,6 +280,18 @@ fn a_fault_stops_the_clock_one_lead_time_before() {
         assert_eq!(runner.advance(at(9000), &data, EAGER), Progress::Fault(last, PROBE));
         assert_eq!((runner.hash(), runner.world().waiting.len(), runner.take_history().events.len()), (before, 1, 0));
     }
+}
+
+#[test]
+fn a_fault_loses_no_event_that_nobody_has_taken() {
+    let (mut runner, data) = start(3e6);
+    // It has entered by then.
+    runner.advance(at(5_500), &data, EAGER);
+    let from = runner.ahead.get_mut(&PROBE).expect("it flies").fail_after_these();
+    let last = from.plus_ticks(-LEAD.0).floor_to_grid();
+    runner.apply(Stamped { at: last, source: SOURCE, seq: 0, cmd: Command::AllowCampaign(true) }).expect("it is well formed");
+    assert_eq!(runner.advance(at(9000), &data, EAGER), Progress::Fault(last, PROBE));
+    assert_eq!(kinds(&mut runner), [What::Flight(EventKind::Enter, BodyId(1))]);
 }
 
 #[test]

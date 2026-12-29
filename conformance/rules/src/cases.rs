@@ -1,6 +1,7 @@
 //! Runs the program on planted copies and counts where it is wrong.
 
 use std::io::Write;
+use std::iter::Sum;
 use std::ops::AddAssign;
 use std::process::Command;
 use std::sync::Mutex;
@@ -25,8 +26,8 @@ pub fn ready() -> bool {
 pub struct Outcome {
     code: Option<i32>,
     complaint: String,
-    /// Everything it printed.
-    said: String,
+    /// Its answer, without the complaint.
+    printed: String,
 }
 
 /// Runs one command of the program on a folder.
@@ -47,20 +48,54 @@ fn start(words: &[String], place: impl Fn(&mut Command) -> &mut Command) -> Resu
     place(command.args(words));
     // The planted repository is not the one whose reports are being collected.
     command.env_remove(REPORTS).env_remove("GIT_DIR").env_remove("GIT_INDEX_FILE").env_remove("GIT_WORK_TREE");
+    // What it builds there stays there.
+    command.env_remove("CARGO_TARGET_DIR").env_remove("CARGO_BUILD_TARGET_DIR");
     // The servers of these tests are on this machine, and a proxy can't reach them.
     command.env("NO_PROXY", "127.0.0.1").env("no_proxy", "127.0.0.1");
     let out = command.output().map_err(|e| format!("{command:?}: {e}"))?;
     let complaint = String::from_utf8_lossy(&out.stderr).into_owned();
-    let said = format!("{}{complaint}", String::from_utf8_lossy(&out.stdout));
-    Ok(Outcome { code: out.status.code(), complaint, said })
+    Ok(Outcome { code: out.status.code(), complaint, printed: String::from_utf8_lossy(&out.stdout).into_owned() })
 }
 
 impl Outcome {
     /// For a command that is part of making a case.
     pub fn worked(self) -> Planted {
-        if self.code == Some(0) { Ok(()) } else { Err(format!("exit code {:?}\n{}", self.code, self.said)) }
+        if self.passed() { Ok(()) } else { Err(self.told()) }
+    }
+
+    pub fn passed(&self) -> bool {
+        self.code == Some(0)
+    }
+
+    /// Whether it found something wrong, and not that it couldn't do its work.
+    pub fn refused(&self) -> bool {
+        self.code == Some(1)
+    }
+
+    /// Standard output.
+    pub fn printed(&self) -> &str {
+        &self.printed
+    }
+
+    /// Standard error.
+    pub fn complaint(&self) -> &str {
+        &self.complaint
+    }
+
+    /// Everything about it, for a reader.
+    pub fn told(&self) -> String {
+        format!("exit code {:?}\n{}{}", self.code, self.printed, self.complaint)
     }
 }
+
+/// Something wrong with an answer of the program, and which count it belongs to.
+pub enum Wrong {
+    LetThrough(String),
+    Refused(String),
+}
+
+/// Starts the program on a planted copy and judges its answer. Fails if that can't be done.
+type Ask = Box<dyn Fn(&Folder) -> Result<Vec<Wrong>, String> + Send>;
 
 enum Wants {
     Nothing,
@@ -68,6 +103,11 @@ enum Wants {
     Complaint(Vec<String>),
     /// It can't do its work, so any exit code but 0.
     NoPass,
+    /// More than an exit code, for a copy that is honest or not.
+    Answer {
+        honest: bool,
+        ask: Ask,
+    },
 }
 
 type Change = Box<dyn Fn(&Folder) -> Planted + Send>;
@@ -93,6 +133,15 @@ pub struct Cases {
 pub struct Tally {
     pub let_through: u32,
     pub refused: u32,
+}
+
+impl Sum for Tally {
+    fn sum<I: Iterator<Item = Tally>>(all: I) -> Tally {
+        all.fold(Tally::default(), |mut sum, one| {
+            sum += one;
+            sum
+        })
+    }
 }
 
 impl AddAssign for Tally {
@@ -131,6 +180,17 @@ impl Cases {
         self.push(name, Wants::NoPass, Box::new(change));
     }
 
+    /// A copy on which `ask` starts the program, because more than the exit code counts.
+    pub fn asked(
+        &mut self,
+        name: &str,
+        honest: bool,
+        change: impl Fn(&Folder) -> Planted + Send + 'static,
+        ask: impl Fn(&Folder) -> Result<Vec<Wrong>, String> + Send + 'static,
+    ) {
+        self.push(name, Wants::Answer { honest, ask: Box::new(ask) }, Box::new(change));
+    }
+
     pub fn honest(&mut self, name: &str, change: impl Fn(&Folder) -> Planted + Send + 'static) {
         self.push(name, Wants::Nothing, Box::new(change));
     }
@@ -160,56 +220,72 @@ impl Cases {
     /// # Panics
     /// If a worker panics, or if there are no faults or no honest copies, because a count of 0 would then prove nothing.
     pub fn run(self, base: &Folder) -> Tally {
-        let honest = |case: &Case| matches!(case.wants, Wants::Nothing);
-        if !self.list.iter().any(honest) || self.list.iter().all(honest) {
-            panic!("the cases of {} lack faults or honest copies", self.words.join(" "));
-        }
+        self.count();
         // not a limit: how many cases run side by side
         let workers = thread::available_parallelism().map_or(1, usize::from);
-        println!("{} cases of {}", self.list.len(), self.words.join(" "));
         let left = Mutex::new(self.list);
         let next = || left.lock().expect("no worker panics while it takes a case").pop();
-        let work = || {
-            let mut tally = Tally::default();
-            while let Some(case) = next() {
-                tally += case.run(base);
-            }
-            tally
-        };
-        let mut all = Tally::default();
+        let work = || std::iter::from_fn(next).map(|case| case.run(base, &base.copy())).sum::<Tally>();
         thread::scope(|scope| {
             let running: Vec<_> = (0..workers).map(|_| scope.spawn(work)).collect();
-            for worker in running {
-                all += worker.join().expect("a worker finishes");
-            }
-        });
-        all
+            running.into_iter().map(|worker| worker.join().expect("a worker finishes")).sum()
+        })
+    }
+
+    /// Runs them one after another in one folder, so that what was built there is built once. Each case has to bring
+    /// everything in order that another may have changed.
+    ///
+    /// # Panics
+    /// If there are no faults or no honest copies.
+    pub fn run_in_turn(self, folder: &Folder) -> Tally {
+        self.count();
+        self.list.iter().map(|case| case.run(folder, folder)).sum()
+    }
+
+    fn count(&self) {
+        let honest = self.list.iter().filter(|case| case.wants.honest()).count();
+        let faulty = self.list.len() - honest;
+        if honest == 0 || faulty == 0 {
+            panic!("the cases of {} lack faults or honest copies", self.words.join(" "));
+        }
+        println!("cases of {}: {faulty} with a fault, {honest} honest", self.words.join(" "));
     }
 }
 
 impl Case {
-    fn run(&self, base: &Folder) -> Tally {
-        let copy = base.copy();
+    /// In `copy`, and in another copy of `base` if the case needs one.
+    fn run(&self, base: &Folder, copy: &Folder) -> Tally {
         // A copy that could not be made as described proves nothing, so it counts against the program.
-        let outcome = (self.change)(&copy).and_then(|()| match &self.elsewhere {
-            None if self.by_commit => xtask(&copy, &[&self.words[..], &[copy.leave_for_main()?]].concat()),
-            None => xtask(&copy, &self.words),
+        if let Wants::Answer { ask, .. } = &self.wants {
+            let answer = (self.change)(copy).and_then(|()| ask(copy));
+            return answer.unwrap_or_else(|e| vec![self.failed(format!("could not be planted: {e}"))]).into_iter().map(|w| self.tell(&w)).sum();
+        }
+        let outcome = (self.change)(copy).and_then(|()| match &self.elsewhere {
+            None if self.by_commit => xtask(copy, &[&self.words[..], &[copy.leave_for_main()?]].concat()),
+            None => xtask(copy, &self.words),
             Some(change) => {
                 let elsewhere = base.copy();
                 change(&elsewhere)?;
-                xtask_by_cargo(&copy, &elsewhere, &self.words)
+                xtask_by_cargo(copy, &elsewhere, &self.words)
             }
         });
-        let (right, said) = match outcome {
-            Ok(o) => (self.wants.met_by(&o), format!("exit code {:?}\n{}", o.code, o.said)),
-            Err(e) => (false, format!("could not be planted: {e}")),
-        };
-        if right {
-            return Tally::default();
+        match outcome {
+            Ok(o) if self.wants.met_by(&o) => Tally::default(),
+            Ok(o) => self.tell(&self.failed(o.told())),
+            Err(e) => self.tell(&self.failed(format!("could not be planted: {e}"))),
         }
-        let (kind, tally) = match self.wants {
-            Wants::Nothing => ("honest copy refused", Tally { refused: 1, ..Tally::default() }),
-            _ => ("fault let through", Tally { let_through: 1, ..Tally::default() }),
+    }
+
+    /// What it counts as if this case went wrong.
+    fn failed(&self, why: String) -> Wrong {
+        if self.wants.honest() { Wrong::Refused(why) } else { Wrong::LetThrough(why) }
+    }
+
+    /// Tells the reader, and counts it.
+    fn tell(&self, wrong: &Wrong) -> Tally {
+        let (kind, said, tally) = match wrong {
+            Wrong::Refused(why) => ("honest copy refused", why, Tally { refused: 1, ..Tally::default() }),
+            Wrong::LetThrough(why) => ("fault let through", why, Tally { let_through: 1, ..Tally::default() }),
         };
         let wanted = match &self.wants {
             Wants::Complaint(names) => format!(", should name {}", names.join(" or ")),
@@ -223,11 +299,16 @@ impl Case {
 }
 
 impl Wants {
+    fn honest(&self) -> bool {
+        matches!(self, Wants::Nothing | Wants::Answer { honest: true, .. })
+    }
+
     fn met_by(&self, outcome: &Outcome) -> bool {
         match self {
-            Wants::Nothing => outcome.code == Some(0),
-            Wants::NoPass => outcome.code != Some(0),
-            Wants::Complaint(names) => outcome.code == Some(1) && names.iter().any(|n| outcome.complaint.contains(n.as_str())),
+            Wants::Nothing => outcome.passed(),
+            Wants::NoPass => !outcome.passed(),
+            Wants::Answer { .. } => false,
+            Wants::Complaint(names) => outcome.refused() && names.iter().any(|n| outcome.complaint.contains(n.as_str())),
         }
     }
 }
