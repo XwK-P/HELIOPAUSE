@@ -60,7 +60,7 @@ at     = [0.0, 0.0, 0.0]        # m, from the barycenter
 
 The planets are known from 0h TDB on 1 January 1951 to 0h TDB on 1 January 2150, both included. A time outside that, in the scenario or in a request, is an error.
 
-**With `[[body]]` only the bodies of the file exist.** Each stays at rest at its place forever. This is a sky in which the right answer is known in closed form, and it has no first or last date. The relativity term and sunlight come from a body named `sun`, if there is one. The pole of such a body is the third axis.
+**With `[[body]]` only the bodies of the file exist.** Each stays at rest at its place forever. This is a sky in which the right answer is known in closed form, and its first and last dates lie about 14,600 years before and after the year 2000. The relativity term and sunlight come from a body named `sun`, if there is one. The pole of such a body is the third axis.
 
 The gravity of planets and stars, where the origin is, how steps are chosen and how events are found follow [docs/simulation/01](../../docs/simulation/01-orbital-mechanics.md) (ORB-M1, M4, M5, M6, M8) and [docs/tech/02](../../docs/tech/02-simulation-runtime.md), sections 3 to 7.
 
@@ -97,7 +97,7 @@ The gravity of planets and stars, where the origin is, how steps are chosen and 
 cargo run --quiet --locked --package helio -- run <scenario file> --until <ticks> [options]
 ```
 
-It flies the scenario to the time given and ends with the exit code of [docs/tech/07, section 4](../../docs/tech/07-testing-and-build.md#4-the-helio-command-line). The scenario may hold checks. Each gives one JSON object on standard output, in their order and in the form shown there. `check` is its `id`, `value` what was measured, and `status` is `pass` or `fail`, also for a target.
+It flies the scenario to the time given and ends with the exit code of [docs/tech/07, section 4](../../docs/tech/07-testing-and-build.md#4-the-helio-command-line). The scenario may hold checks. Each gives one JSON object on standard output, in their order and in the form shown there. `check` is its `id`, `value` what was measured, and `status` is `pass` or `fail`, also for a target. `build` is the commit that the compiler was told in `HELIO_BUILD`, or `null`.
 
 ```toml
 [[check]]
@@ -121,7 +121,7 @@ state    = "passing"            # or "target"
 
 - that a step ends at every joint of the planet tables and at the grid time where the origin changes, and that the numbers are converted there (ORB-M6). With the segments of ORB-M1 a craft that jumps along stays within every limit;
 - that step control starts anew after a change of origin (ORB-M4);
-- that the hash covers all of the World. The tests see that it changes with the place, the speed and the origin, and they compare the path and the events themselves;
+- that the hash covers all of the World. The tests see that it changes with the place, the speed, the mass, the sunlit area, the targets, the origin and whether the origin is held, and they compare the path and the events themselves;
 - the pull of Pluto;
 - events at Mercury, Mars, Saturn, Uranus, Neptune and Pluto, and impacts on any real body but the Earth and the Moon. The flights in the real sky meet the Sun, Venus, the Earth, the Moon and Jupiter.
 
