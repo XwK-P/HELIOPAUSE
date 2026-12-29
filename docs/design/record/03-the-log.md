@@ -181,6 +181,7 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 - **An early `stop` in the text** has no row. It shows in the result of the test (1.3).
 - **`decision` is logged only for a value that differs from its reference.** A plan with every default leaves none. The Commit that starts a count writes those of the plan (BEN 5.4), and the Commit that builds a unit those of the design.
 - **`block-frozen`** is one row for each part of a new block whose values are new, written with the Commit that makes the block. That is the moment at which a design takes its flaws (FLR-M5), so a flaw of the design has this row as its parent.
+- **`inspected`** is one row for each thing that was found, and one row without a value if nothing was. For wear the value is what the crew read, `expected` what the agency believed, and `limit` the end of the range in which it expected the reading (PRE-M3).
 - **`built`** is the parent of whatever is peculiar to one unit: a flaw from the workshop (FLR-M6), or a limit, a life or an offset that differs from the average.
 - **`reading-refused`** is a reading so far off that the agency didn't take it in (PRE-M3). The test's page shows it.
 
