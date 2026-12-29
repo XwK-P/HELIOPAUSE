@@ -166,6 +166,56 @@ fn prp_m7_a_late_light_is_a_hard_start_that_trips_the_engine() {
     assert_eq!(b.state.trip, Some(Trip::ChamberPressureHigh));
 }
 
+/// Five seconds of running, then up to five more with one pump's suction at a share of what it needs at rated speed and
+/// flow: 43 kPa above vapor pressure for the oxygen and 114 kPa for the alcohol (PRP-M8).
+fn starved(pump: usize, margin: f64) -> (Vec<f64>, Option<Trip>) {
+    let engine = Engine::new(EngineDesign::alcohol_93_kn(), Built::default(), 11);
+    let mut state = EngineState::chilled(288.15);
+    let mut inlet = engine.design.inlet_pressure;
+    let orders = Orders { igniter: true, run: true, ..Orders::default() };
+    let mut shares = Vec::new();
+    for k in 0..1000 {
+        if k == 500 {
+            inlet[pump] = [101_325.0, 4_500.0][pump] + margin * [43e3, 114e3][pump];
+        }
+        let feed = Feed { inlet, usable: [1e3; 2], peroxide: 1e3, outside: OUTSIDE, alcohol_temperature: 288.15 };
+        engine.step(&mut state, &orders, &feed, 0.01);
+        if state.trip.is_some() {
+            break;
+        }
+        if k >= 500 {
+            shares.push(state.chamber_share());
+        }
+    }
+    (shares, state.trip)
+}
+
+/// Section 6 of first-static-firing. The loss is gentle, and pressure falls evenly toward it.
+#[test]
+fn prp_m8_a_pump_short_of_suction_loses_a_little_pressure() {
+    for pump in [OXYGEN, ALCOHOL] {
+        for (margin, pressure) in [(0.9, 0.94), (0.8, 0.88)] {
+            let (shares, trip) = starved(pump, margin);
+            assert_eq!(trip, None, "pump {pump} at {margin}");
+            assert!(shares.windows(2).all(|w| (w[1] - w[0]).abs() < 0.03), "pump {pump} at {margin}: {:.3?}", &shares[..8]);
+            // The page holds the feed pressure itself at its rated value. Here it is lower too, which costs up to 1.6%.
+            close("pressure", shares[300..].iter().sum::<f64>() / 200.0, pressure, 0.02);
+        }
+    }
+}
+
+/// Low chamber pressure stops the engine (PRP-M7), however little suction is left.
+#[test]
+fn prp_m8_a_badly_starved_engine_stops_itself() {
+    for pump in [OXYGEN, ALCOHOL] {
+        for margin in [0.6, 0.4, 0.2, 0.0] {
+            let (shares, trip) = starved(pump, margin);
+            assert_eq!(trip, Some(Trip::ChamberPressureLow), "pump {pump} at {margin}");
+            assert!(shares.len() < 100, "pump {pump} at {margin}: after {} steps", shares.len());
+        }
+    }
+}
+
 #[test]
 fn prp_m8_the_engine_stops_itself_before_a_tank_runs_dry() {
     let mut b = Bench::new(Built::default());

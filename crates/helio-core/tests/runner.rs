@@ -63,6 +63,30 @@ fn the_clock_waits_on_the_grid() {
     assert_eq!(r.advance(ms(5)), Progress::Reached(ms(10)));
 }
 
+/// The campaign's first firing is in 1951, and the clock counts from the year 2000.
+#[test]
+fn a_clock_before_2000_changes_nothing_but_the_noise() {
+    let start = ms(-1_530_000_000_000);
+    let mut then = World::night_stand(1);
+    then.clock = start;
+    let mut then = Runner::new(then);
+    let mut now = Runner::new(World::night_stand(1));
+    for (at, seq, cmd) in [(1000, 0, Command::Arm { seconds: 8.0 }), (6000, 1, Command::Fire)] {
+        now.apply(stamp(at, seq, cmd)).unwrap();
+        then.apply(Stamped { at: SimTime(start.0 + ms(at).0), source: PLAYER, seq, cmd }).unwrap();
+    }
+    for t in 1..=40 {
+        now.advance(ms(1000 * t));
+        then.advance(SimTime(start.0 + ms(1000 * t).0));
+        let (a, b) = (now.publish(), then.publish());
+        assert_eq!((&a.seen.engines, &a.seen.stand), (&b.seen.engines, &b.seen.stand), "{t} s");
+        for (a, b) in a.view.readings.iter().zip(&b.view.readings) {
+            // Noise is 0.08% of full scale and is cut off at three times that.
+            assert!((a.value - b.value).abs() <= 0.0049 * a.full_scale, "{t} s: {a:?} {b:?}");
+        }
+    }
+}
+
 #[test]
 fn run_04_a_command_may_be_sent_early_or_at_the_last_moment() {
     let mut early = firing(8.0);

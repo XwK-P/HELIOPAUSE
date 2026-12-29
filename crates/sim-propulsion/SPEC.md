@@ -38,9 +38,12 @@ Engines, their exhaust and their tanks. A core crate: `no_std`, `f64`, mathemati
 - **Inlet pressure** counts as its difference from the design value, added to the document's 0.03.
 - **Load cell.** `Engine::thrust` adds 0.6 kN from the turbine's steam. `Plume.thrust` does not.
 - **Ours:** gathering of unlit propellant, 0.45 kg of leftover alcohol, slow hunting and roughness of under 1%, pumps that churn to a stop in 5 s behind shut valves, and a stop when a tank holds 1.1 s of rated flow.
-- **Oxygen tank.** 1.56 m³ instead of the page's 1 m³, which would not hold the 50 s a test may last here. It boils off as much as the page's.
-- **Hidden offsets.** `Built` lacks three of PRP-M18: 5% in shutdown impulse, and direction and offset of thrust, which a stand that holds the engine doesn't feel.
-- **Not modeled:** chug (PRP-M9), high-frequency instability (M10), wear (M11), throttling.
+- **Oxygen boil-off** is 60 g/s, from 6 m² of bare metal. The page has 7 m² and 70 g/s. The vent's cloud would show the change, so it waits until the look of the scene has been judged.
+- **Older design figures**, for the same reason. The pumps deliver 1.12 and 1.46 times chamber pressure, and PRP-M5 now gives this engine 1.30 and 1.63, less the pressure at the inlets. They take 131 kW and 0.65 kg/s of peroxide here, and 133 kW and 0.66 kg/s there. The rated inlets are at 2.7 bar for the oxygen and 2.4 bar for the alcohol, and the page has 2.6 bar for both.
+- **Mixture ratio** is held between 0.75 and 1.85, where the page goes up to 2. This engine's valves never bring it above 1.45.
+- **Hard start.** What had gathered burns at the full ideal temperature. PRP-M7 counts it at 0.95, so the peak here is 5% too high.
+- **Hidden offsets.** `Built` lacks these of PRP-M18: 5% in shutdown impulse, 3% in heat transfer and 3% in the stability index. It also lacks direction and offset of thrust, which a stand that holds the engine doesn't feel. The offsets that all engines of a type share are missing, and so are PRP-M7's spreads from one start to the next.
+- **Not modeled:** the flame-out rules of PRP-M7, so a pump that runs dry or loses its suction takes the other with it and the shaft never races. Chug (PRP-M9), high-frequency instability (M10), wear (M11), throttling.
 
 ## Tests
 

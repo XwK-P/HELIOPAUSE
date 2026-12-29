@@ -31,6 +31,22 @@ pub(crate) fn flow(energy: f64, inlet: f64, resistance: f64, open: f64, head: f6
     (sqrt(1.0 + 4.0 * a * push) - 1.0) / (2.0 * a)
 }
 
+/// The same flow when short suction takes a share of the head (PRP-M8). `left` says what share a flow leaves. More flow
+/// leaves less, so exactly one flow fits, and 30 halvings find it.
+pub(crate) fn settled_flow(energy: f64, inlet: f64, resistance: f64, open: f64, left: impl Fn(f64) -> f64) -> f64 {
+    let with = |head: f64| flow(energy, inlet, resistance, open, head);
+    let full = with(1.0);
+    if left(full) >= 1.0 {
+        return full;
+    }
+    let (mut low, mut high) = (0.0, full);
+    for _ in 0..30 {
+        let middle = 0.5 * (low + high);
+        if with(left(middle)) > middle { low = middle } else { high = middle }
+    }
+    with(left(0.5 * (low + high)))
+}
+
 /// Power the pumps take, over their rated power.
 pub(crate) fn load(energy: f64, flow: f64) -> f64 {
     let z = flow / sqrt(max(energy, 1e-6));
@@ -135,18 +151,24 @@ mod tests {
         assert_eq!(suction_share(0, 1.0e5, 0.0, 0.0), 1.0);
     }
 
-    /// Section 6 of first-static-firing: chamber pressure at 90%, 80% and 70% of the inlet margin the pump needs.
+    /// Section 6 of first-static-firing and PRP-M8: chamber pressure at shares of the suction that the pump needs at
+    /// rated speed and flow.
     #[test]
-    fn prp_m8_chamber_pressure_falls_with_the_head() {
-        for (margin, pressure) in [(0.9, 0.87), (0.8, 0.71), (0.7, 0.52)] {
-            let head = 1.0 - 1.7 * (1.0 - margin);
+    fn prp_m8_a_starved_engine_settles_where_the_pages_say() {
+        let (speed, rated) = (1047.0, 25.4);
+        let need = DENSITY[0] * pow(speed * sqrt(rated / DENSITY[0]) / SUCTION[0], 4.0 / 3.0);
+        for (margin, pressure) in [(0.9, 0.94), (0.8, 0.88), (0.7, 0.81), (0.6, 0.73), (0.5, 0.65), (0.4, 0.55), (0.2, 0.33)] {
+            let inlet = VAPOR_PRESSURE[0] + margin * need;
+            let settled = |energy: f64| {
+                let left = |m: f64| suction_share(0, inlet, speed * sqrt(energy), m * rated);
+                settled_flow(energy, INLET, RESISTANCE, 1.0, left)
+            };
             let mut energy = 1.0;
             for _ in 0..3000 {
-                let m = flow(energy, INLET, RESISTANCE, 1.0, head);
+                let m = settled(energy);
                 energy += 0.01 * energy_rate(energy, turbine_power(1.0, m), load(energy, m), 0.35);
             }
-            let m = flow(energy, INLET, RESISTANCE, 1.0, head);
-            assert!((m - pressure).abs() < 0.006, "{margin}: {m}");
+            assert!((settled(energy) - pressure).abs() < 0.006, "{margin}: {}", settled(energy));
         }
     }
 }

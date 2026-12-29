@@ -230,8 +230,8 @@ impl EngineState {
 struct Supply {
     /// Pressure at the inlets over rated chamber pressure.
     inlet: f64,
-    /// Share of the pumps' head left by cavitation.
-    head: f64,
+    /// What the pumps can draw from, Pa. None when a tank is dry.
+    suction: Option<[f64; 2]>,
     /// Factor on the mixture ratio when one side is pressed harder than the other.
     balance: f64,
     peroxide: bool,
@@ -241,13 +241,13 @@ impl Engine {
     /// One 10 ms step.
     pub fn step(&self, s: &mut EngineState, orders: &Orders, feed: &Feed, dt: f64) -> Drawn {
         self.change_phase(s, orders, feed);
-        let supply = self.supply(s, feed);
+        let supply = self.supply(feed);
         let charge = self.turn(s, &supply, dt);
         let t = if s.running() { &mut s.run_time } else { &mut s.stop_time };
         *t += dt;
         s.igniter = clamp(s.igniter + if orders.igniter { dt } else { -dt } / IGNITER_RISE, 0.0, 1.0);
         let (hunt, drift, rough) = self.unrest(s);
-        let flow = (1.0 + hunt) * shaft::flow(s.energy, supply.inlet, self.resistance, s.valves.open(), supply.head);
+        let flow = (1.0 + hunt) * self.flow(s.energy, s.valves.open(), &supply);
         if flow > 0.0 {
             s.mixture = clamp(self.mixture * s.valves.balance() * supply.balance * (1.0 + drift), BURNABLE[0], BURNABLE[1]);
         }
@@ -306,18 +306,25 @@ impl Engine {
         }
     }
 
-    fn supply(&self, s: &EngineState, feed: &Feed) -> Supply {
-        let speed = s.speed() * self.rated.pump_speed;
+    fn supply(&self, feed: &Feed) -> Supply {
         let extra = |i: usize| (feed.inlet[i] - self.design.inlet_pressure[i]) / self.rated.chamber_pressure;
         let (oxygen, alcohol) = (extra(OXYGEN), extra(ALCOHOL));
-        let head = [OXYGEN, ALCOHOL].map(|i| shaft::suction_share(i, feed.inlet[i], speed, s.flows.drawn[i]));
         let wet = feed.usable[0] > 0.0 && feed.usable[1] > 0.0;
         Supply {
             inlet: if wet { shaft::INLET + 0.5 * (oxygen + alcohol) } else { 0.0 },
-            head: if wet { min(head[0], head[1]) } else { 0.0 },
+            suction: wet.then_some(feed.inlet),
             balance: sqrt((shaft::RESISTANCE + oxygen) / (shaft::RESISTANCE + alcohol)),
             peroxide: feed.peroxide > 0.0,
         }
+    }
+
+    /// Flow over rated, with the head that the suction leaves at this speed and at the flow itself. The shorter of the two
+    /// pumps counts (PRP-M8).
+    fn flow(&self, energy: f64, open: f64, supply: &Supply) -> f64 {
+        let speed = sqrt(energy) * self.rated.pump_speed;
+        let share = |i: usize, inlet: f64, flow: f64| shaft::suction_share(i, inlet, speed, flow * self.rated.flow[i]);
+        let left = |flow: f64| supply.suction.map_or(0.0, |inlet| min(share(OXYGEN, inlet[OXYGEN], flow), share(ALCOHOL, inlet[ALCOHOL], flow)));
+        shaft::settled_flow(energy, supply.inlet, self.resistance, open, left)
     }
 
     /// Moves valves and shaft on by one midpoint step, and returns the power of the starting charge.
@@ -329,7 +336,7 @@ impl Engine {
         let charge = |t: f64| if ready && charge_burns(t) { CHARGE_POWER } else { 0.0 };
         let spool = self.design.spool_time * (1.0 + self.built.spool_time);
         let rate = |v: &Valves, energy: f64, t: f64| {
-            let flow = shaft::flow(energy, supply.inlet, self.resistance, v.open(), supply.head);
+            let flow = self.flow(energy, v.open(), supply);
             let turbine = if supply.peroxide { v.turbine } else { 0.0 };
             let churned = if v.open() == 0.0 { CHURNING * energy } else { 0.0 };
             let load = shaft::load(energy, flow) / (1.0 + self.built.pump_efficiency) + churned;
