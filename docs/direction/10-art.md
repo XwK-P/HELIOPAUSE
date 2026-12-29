@@ -350,7 +350,6 @@ The art direction adds four things that the game design document does not alread
 | Point | Owner |
 |---|---|
 | Data sources for star positions and colors, the Milky Way, cloud climatology, and the color of the Moon, Jupiter and the distant bodies | Technical design 06 |
-| The eye returning to the dark more slowly than the "about a second" of technical design 03, section 8 | Technical design agrees or objects |
 | How the simulated heating of a zone and of the gas in front of it becomes light at a window. The surface is a black body at its temperature. The gas needs a stated model | Simulation and art direction |
 | Which measured map of Earth's night lights is cleared for use, and its credit. Two candidates are in the reference sets, and neither is cleared | Technical design 06, section 5 |
 | The color of Earth's night lights, the factor that may dim them and the sizes of a cell in the view between which the map fades. All are first values | Art direction, when Earth from orbit is first reviewed |
