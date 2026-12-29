@@ -1698,6 +1698,7 @@ name = "conformance-ground"
 version = "0.1.0"
 dependencies = [
  "conformance-register",
+ "helio-math",
  "serde_json",
  "sha2",
  "toml",
