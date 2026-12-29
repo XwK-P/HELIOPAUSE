@@ -136,7 +136,7 @@ By 1.2 the first firing and the first explained failure each have about a minute
 - **One action "accept",** bound to a key, a button of the controller and a click on the offer.
 - **Three settings of the player:** "Who flies at first", "No hints", and the list of ended rows by the names of their files.
 
-**Procedures** has these to add, for `seat/copilot` and `seat/cockpit` to build:
+**Procedures** has agreed to add these in its next change, for `seat/copilot` and `seat/cockpit` to build:
 
 - **The Copilot does a single verb once after a yes,** such as opening the drogue, without getting its axis for good (6.2).
 - **A control that was set before the starting Commit isn't in the hand** when the count begins. Otherwise the battery, which has to be on first, stays there through the whole flight.

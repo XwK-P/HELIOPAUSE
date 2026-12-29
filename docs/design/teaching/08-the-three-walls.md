@@ -148,7 +148,7 @@ This is `packs/base/text/help/orbit.toml`. The vehicle, its Procedures and its g
 
 **What an agent shows before any player is asked** (TCH-20):
 
-1. In "Show me" an agent that does what the steps say, and nothing else, is in orbit and home again.
+1. In "Show me" an agent that does what the steps say, answers go at each gate that reads go, and does nothing else, is in orbit and home again.
 2. In "Fly with me" a pilot with the delay of a person (GNC-M7) who only holds the solid mark in the hollow one reaches the orbit inside its band, and gets no hint.
 3. In "I fly" the same pilot does it on all axes, with the engine stopped at the mark, and gets no hint.
 4. A pilot who holds the nose 20° too high in the last burn gets the hint `low-point`. If they accept its offer, they still reach orbit with the reserve of the reference Procedure.
