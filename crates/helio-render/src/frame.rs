@@ -1,7 +1,7 @@
 //! What changes from frame to frame, laid out for the shaders (shaders/frame.wgsl).
 
 use bytemuck::{Pod, Zeroable};
-use glam::{DVec3, Mat4, UVec2, Vec2, Vec3, Vec4};
+use glam::{DVec3, Mat4, Vec2, Vec3, Vec4};
 
 pub const MAX_EMITTERS: usize = 10;
 pub const MAX_LAMPS: usize = 8;
@@ -98,27 +98,38 @@ pub struct FrameUniform {
     pub lamps: [LampUniform; MAX_LAMPS],
 }
 
-/// The view rays through steam and air that one picture follows: every one, or one in each block of two by two while
-/// the other three come from the pictures before. It depends on the number of the picture alone.
+/// The view rays through steam and air, of which each block of two by two has four. One picture follows all of them, or
+/// one while the other three come from the pictures before. Whose turn it is depends on the number of the picture alone.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Pod, Zeroable)]
 pub struct Rays {
-    /// Where in its block of pixels each ray passes, in units of the block from its middle.
-    pub corner: Vec2,
-    pub corner_before: Vec2,
-    pub first: UVec2,
-    /// From one followed ray to the next, 1 or 2.
-    pub step: u32,
-    /// How often this ray has been followed, for noise.
-    pub turn: u32,
+    /// Where in its block of pixels each ray passed, in units of the block from its middle, how many pictures ago, and how
+    /// much brighter the scene is stored now than then, 0 if it is of no use.
+    each: [Vec4; 4],
+    /// 1 if this picture follows all of them.
+    all: u32,
+    /// How often each has been followed, for noise.
+    turn: u32,
+    spare: [u32; 2],
 }
 
 impl Rays {
-    pub fn next(self, index: u32, every: bool) -> Rays {
-        let corner = |k: u32| UVec2::new(k & 1, (k ^ (k >> 1)) & 1);
-        let (turn, step) = if every { (index, 1) } else { (index >> 2, 2) };
-        let first = if every { UVec2::ZERO } else { corner(index & 3) };
-        Rays { corner: corner(turn & 3).as_vec2() * 0.5 - 0.25, corner_before: self.corner, first, step, turn }
+    /// For the picture `index`, whose light is stored `brighter` times as bright as in the last one.
+    pub fn next(mut self, index: u32, all: bool, brighter: f32) -> Rays {
+        self.turn = if all { index } else { index >> 2 };
+        self.all = u32::from(all);
+        let k = self.turn;
+        let corner = Vec2::new((k & 1) as f32, ((k ^ (k >> 1)) & 1) as f32) * 0.5 - 0.25;
+        for (i, ray) in self.each.iter_mut().enumerate() {
+            let now = all || i == index as usize % 4;
+            *ray = if now { corner.extend(0.0).extend(1.0) } else { Vec4::new(ray.x, ray.y, ray.z + 1.0, ray.w * brighter) };
+        }
+        self
+    }
+
+    /// The turns that this picture follows.
+    pub fn followed(&self) -> impl Iterator<Item = usize> {
+        self.each.map(|ray| ray.z == 0.0).into_iter().enumerate().filter_map(|(turn, now)| now.then_some(turn))
     }
 }
 

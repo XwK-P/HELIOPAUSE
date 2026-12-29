@@ -332,7 +332,9 @@ impl Renderer {
         f.index += 1;
         // The first pictures of a fire and those after a cut have nothing before them to go by.
         let starting = f.emitter_count > 0 && self.lit_for < ALL_RAYS;
-        f.rays = f.rays.next(f.index, self.passes.steam.quality.every_ray || starting || f.prev_exposure <= 0.0);
+        let known = f.prev_exposure > 0.0;
+        let brighter = if known { f.exposure / f.prev_exposure * f.kindled } else { 0.0 };
+        f.rays = f.rays.next(f.index, self.passes.steam.quality.every_ray || starting || !known, brighter);
         f.jitter = halton(f.index % 16) * 2.0 / size;
         f.prev_view_proj = f.view_proj_steady;
         f.view_proj_steady = projection(camera.fov, aspect, Vec2::ZERO) * view;
