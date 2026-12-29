@@ -38,7 +38,7 @@ Expect the right-hand column more than the left. Some milestone will fail. Both 
 Four rules carry the plan.
 
 1. **One milestone at a time.** Nothing of a later milestone is built before the one in front of it has passed. Only documents, figures and the numbered experiments run ahead.
-2. **At most three busy threads.** Our speed is set by the usage limit of Puyang's Claude plan and not by the number of threads. On 25 December, six busy threads used up a five-hour allowance in 33 minutes, and work ran for about 4 of 21 hours. On 26 December, five used one up in 27 minutes, six used up the next in 74, and after each everything waited about four hours. The third lasted almost three and a half hours, because the five threads busy in it used far fewer helpers. The fourth lasted almost two and a half, with about seven busy. The fifth was gone after about 80 minutes with about ten busy, and everything waited almost four hours again.
+2. **At most three busy threads.** Our speed is set by the usage limit of Puyang's Claude plan and not by the number of threads. On 25 December, six busy threads used up a five-hour allowance in 33 minutes, and work ran for about 4 of 21 hours. On 26 December, five used one up in 27 minutes, six used up the next in 74, and after each everything waited about four hours. The third lasted almost three and a half hours, because the five threads busy in it used far fewer helpers. The fourth lasted almost two and a half, with about seven busy. The fifth was gone after about 80 minutes with about ten busy, and everything waited almost four hours again. Then a longer limit stopped everything, from 27 December, 05:07 UTC, to 29 December, 11:00 UTC. It looks like a limit on each week, which begins on Tuesdays at 11:00 UTC. We reached it after nine allowances and a part of the tenth, spent in two days. So a week holds about ten, or 1.4 a day, and more threads only use them up sooner. That is why each week begins with what Puyang has to look at: Puyang can judge while we wait.
 3. **One thread, one package, its own paths.** The work is cut into 175 packages for threads, 22 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
 4. **The next judgment comes first.** Of all packages that can start, the one the next judgment needs goes before the rest.
 
@@ -380,6 +380,8 @@ While the repository was private, we expected test machines to cost about $10,00
 | 2, our guess | 12 weeks | 59 weeks |
 | 3 | 9 weeks | 49 weeks |
 
+The first week gave us about 1.4 a day, less than our guess. But each allowance also finished more than we guessed. The last six and a half of them finished packages that we had sized at 14, or 28 with review and repair, and most of five more. So the table is probably too gloomy. But most of that work was documents and tests, and code may cost more.
+
 We don't ask for more AI use yet, because we don't know what a finished change costs. `ground/way-of-working` measures it, and then we bring Puyang this table with real numbers.
 
 **Price and Early Access.** The plan assumes neither. An open source game can still be sold, but anyone may build it for free, so whether we sell it is now a question of its own, for after the Handover. Selling early would pull every row marked "sold" forward to orbit and return, and add the store's own waiting times: 30 days after the fee, and two weeks with a public page.
@@ -427,7 +429,7 @@ The game design lists [fifteen risks](../design/game-design-document.md#131-the-
 |---|---|---|
 | Package sizes, 226 allowances in all | Our judgment, one package at a time | `ground/way-of-working` measures real ones |
 | Every size times 1.5 to 2.5 for review and repair | The long corrections of the first documents | The same |
-| 1 to 3 allowances a day | One day of use, and one model that reached a longer limit after it. We don't know how large that limit is | The coordinator's record of each week |
+| 1 to 3 allowances a day | One week of use: about ten allowances, or 1.4 a day. It would be more if some of that week had been used before we started | The coordinator's record of each week |
 | What a failure costs: 15% of the stage's work, 7 days for new players, and the judging again | Nothing | The first failure |
 | People's waits, such as 14 days to find players | Nothing | The first real search |
 | Release 1 in 25 to 110 weeks | A small simulation of all the above. The short end has large allowances, little rework and no failure. The long end has every judgment failing once. The middle is 39 without a failure and 59 with all of them | `plan.py schedule`, run again at each milestone |
