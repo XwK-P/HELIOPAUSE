@@ -214,7 +214,7 @@ BEN-10 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "9c
 BEN-11 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "9eb9106b" }
 BEN-12 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "d87e236e" }
 BEN-13 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "b86903e9" }
-BEN-14 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "2ca74705" }
+BEN-14 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "21fd7713" }
 BEN-15 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "50d54b88" }
 BEN-16 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "4446b673" }
 BEN-17 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "bc05c585" }
@@ -230,9 +230,28 @@ BEN-26 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "0d
 BEN-27 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "30ac9af2" }
 BEN-28 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "65a981b3" }
 BEN-29 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "660d3e21" }
+BEN-30 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "37530dfd" }
+BEN-31 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "f90f8126" }
+BEN-32 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "1cf47b2d" }
+BEN-33 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "c71758a7" }
+BEN-34 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "b8b457c8" }
+BEN-35 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "d4311991" }
+BEN-36 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "18f96d7f" }
+BEN-37 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "1ea9738f" }
+BEN-38 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "78550821" }
+BEN-39 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "a7b698ba" }
+BEN-40 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "b33704c1" }
+BEN-41 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "47d3abb5" }
+BEN-42 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "d2f34271" }
+BEN-43 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "b7214db3" }
+BEN-44 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "65a3c188" }
+BEN-45 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "c6d4f41f" }
+BEN-46 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "eb6eb158" }
+BEN-47 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "3c86fad9" }
+BEN-48 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "d7aa1f9b" }
 CON-01 = { in = "docs/tech/06-content-and-assets.md", words = "34457dcd" }
 CON-02 = { in = "docs/tech/06-content-and-assets.md", words = "2222b5cf" }
-CON-03 = { in = "docs/tech/06-content-and-assets.md", words = "7a0744ff" }
+CON-03 = { in = "docs/tech/06-content-and-assets.md", words = "fbc3df4e" }
 CON-04 = { in = "docs/tech/06-content-and-assets.md", words = "18909f03" }
 CON-05 = { in = "docs/tech/06-content-and-assets.md", words = "992604eb" }
 CON-06 = { in = "docs/tech/06-content-and-assets.md", words = "a62c7e9a" }
@@ -255,6 +274,8 @@ CON-22 = { in = "docs/tech/06-content-and-assets.md", words = "07f58e6f" }
 CON-23 = { in = "docs/tech/06-content-and-assets.md", words = "d09c8fbe" }
 CON-24 = { in = "docs/tech/06-content-and-assets.md", words = "b3329299" }
 CON-25 = { in = "docs/tech/06-content-and-assets.md", words = "a76d88bc" }
+CON-26 = { in = "docs/tech/06-content-and-assets.md", words = "6f3903a7" }
+CON-27 = { in = "docs/tech/06-content-and-assets.md", words = "a39b445a" }
 CRW-V1 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "1%", words = "6b68366e" }
 CRW-V10 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "5e5cb486" }
 CRW-V11 = { in = "docs/simulation/07-life-support-and-crew.md", limit = "5%", words = "66427735" }
@@ -603,8 +624,9 @@ PRC-12 = { in = "docs/tech/05-procedures-and-mods.md", words = "86d954a1" }
 PRC-13 = { in = "docs/tech/05-procedures-and-mods.md", words = "411bf53c" }
 PRC-14 = { in = "docs/tech/05-procedures-and-mods.md", words = "6b9e79e9" }
 PRC-15 = { in = "docs/tech/05-procedures-and-mods.md", words = "648b240e" }
-PRC-16 = { in = "docs/tech/05-procedures-and-mods.md", words = "4e3ffd48" }
+PRC-16 = { in = "docs/tech/05-procedures-and-mods.md", words = "7b1382b4" }
 PRC-17 = { in = "docs/tech/05-procedures-and-mods.md", words = "b0d2776a" }
+PRC-18 = { in = "docs/tech/05-procedures-and-mods.md", words = "9018cbc8" }
 PRE-V1 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "Closed form (10⁻⁶)", words = "a3b47f47" }
 PRE-V10 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "90% (2 points); below 87%; Direct solution (10⁻⁶)", words = "b44fe4c4" }
 PRE-V11 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "99% (1 point)", words = "9b5753f1" }
@@ -908,7 +930,7 @@ SWX-V9f = { in = "docs/simulation/08-space-weather-and-radiation.md", limit = "5
 SWX-V9g = { in = "docs/simulation/08-space-weather-and-radiation.md", limit = "50%", words = "c9e4be19" }
 SWX-V9h = { in = "docs/simulation/08-space-weather-and-radiation.md", limit = "50%", words = "c9e4be19" }
 SWX-V9i = { in = "docs/simulation/08-space-weather-and-radiation.md", limit = "50%", words = "9ec6441d" }
-TCH-01 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "d80158d9" }
+TCH-01 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "7d5f686b" }
 TCH-02 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "0bf9b8f8" }
 TCH-03 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "03edab5b" }
 TCH-04 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "167761a1" }
@@ -919,6 +941,18 @@ TCH-08 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "92
 TCH-09 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "12783b70" }
 TCH-10 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "0b477479" }
 TCH-11 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "a7f5f806" }
+TCH-12 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "fc39b7ca" }
+TCH-13 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "47b7a4fe" }
+TCH-14 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "8e429559" }
+TCH-15 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "c6a2864d" }
+TCH-16 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "968fcaa5" }
+TCH-17 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "581d595b" }
+TCH-18 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "f2c44265" }
+TCH-19 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "21af966c" }
+TCH-20 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "256aae39" }
+TCH-21 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "dc7f62d5" }
+TCH-22 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "060c16a7" }
+TCH-23 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "7db7d2ec" }
 THP-V1 = { in = "docs/simulation/06-thermal-and-power.md", limit = "0.1", words = "c98f7100" }
 THP-V10 = { in = "docs/simulation/06-thermal-and-power.md", limit = "5%", words = "91efaacc" }
 THP-V11a = { in = "docs/simulation/06-thermal-and-power.md", limit = "5%", words = "9d05bf9b" }
