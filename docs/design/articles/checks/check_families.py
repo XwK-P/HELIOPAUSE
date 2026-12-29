@@ -61,7 +61,7 @@ def hull(load=0., **kw):
     R = max(D1, D2)/2; o.area = cone_area(D1, D2, L); wall = STR.t_monocoque if d['construction'] == 'plain' else STR.t_stiffened
     need = wall(STR.FS_ULT*load, R, E, Fy); o.need = need; o.skin = d['skin'] or max(up(need, 1e-4), gauge)
     if o.skin > 20e-3: o.why.append('no-skin-holds')
-    o.governs = 'load' if need > gauge else 'thinnest sheet'; o.holds = holds(2*R, o.skin, d['material'], d['construction'])/STR.FS_ULT
+    o.governs = 'the player' if d['skin'] else 'load' if need > gauge else 'thinnest sheet'; o.holds = holds(2*R, o.skin, d['material'], d['construction'])/STR.FS_ULT
     o.shell = NOF*rho*o.area*o.skin; T = d['frame_thrust'] if d['engine_mounts'] else 0.; o.frame = 2.55e-4*T                                   # [S] STR-M3
     o.fin_area = (d['fin_root']+d['fin_tip'])/2*d['fin_span']; n = N_FIN[d['fins']]; o.fins = 9.2*n*o.fin_area                                    # [R] one light fin of the 1950s
     W = d['water_ballast']; o.bag = 3+.03*W if W else 0.                             # [F] a bag, its two outlets and a bottle of gas
@@ -75,7 +75,7 @@ def hull(load=0., **kw):
 # ---------------------------------------------------------------- 8.2 guidance unit
 UNIT = {'none': (0., 0., 0.), 'free-gyros': (14., 250., 300.), 'platform': (50., 240., 1500.)}      # kg, W [R], hours [F]
 PROGRAM = {'none': (0., 0., 0.), 'clock': (1.1, 2., 40.), 'speed-cutoff': (5.7, 20., 200.), 'computer': (27., 90., 1200.)}
-GUIDE = dict(inertial_unit='free-gyros', program='speed-cutoff', steering='jet-vanes', steering_angle=10., vane_area=.012, battery_energy=400.,
+GUIDE = dict(inertial_unit='free-gyros', program='speed-cutoff', steering='jet-vanes', steering_angle=10., vane_area=.020, battery_energy=400.,
              radio_power=2., copies=1)
 BITS = 40e3                                                                          # telemetry of a rocket: 40 channels at 100 readings of 10 bits a second [F]
 
@@ -164,7 +164,7 @@ def jets(inertia=600., arm=.55, **kw):
 
 # ---------------------------------------------------------------- 8.7 solid motor
 GRAIN = {'pban': (1757., 9.35e-3, .35, 1541.), 'htpb': (1800., 9.0e-3, .32, 1560.)}   # [S] PRP-M14
-SOLID = dict(propellant='pban', diameter=.80, segments=1, segment_length=1.60, bore=.26, throat_diameter=.115, area_ratio=20., rated_pressure=None)
+SOLID = dict(propellant='pban', diameter=.80, segments=1, segment_length=1.60, bore=.26, throat_diameter=.140, area_ratio=20., rated_pressure=None)
 
 
 def solid(**kw):
@@ -249,7 +249,7 @@ def bus(carried=60., **kw):
 # ---------------------------------------------------------------- 9.4 capsule
 SHIELD = {'beryllium': (1850., 1.3), 'ablator': (513., 1.0)}                          # density [S] AER-M17, work [F]
 CAPS = dict(base_diameter=1.90, cap_radius=2.03, top_diameter=.80, side_angle=20., shield='beryllium', shield_thickness=26e-3, balance_offset=0., retro_motors=3, retro_impulse=133e3, landing_bag='fitted',
-            cabin='none', crew=0, cabin_pressure=0., gas='none', stores=0., absorber=0., escape_thrust=0., couch_stroke=0.)
+            cabin='none', crew=0, cabin_pressure=0., gas='oxygen', stores=0., absorber=0., escape_thrust=0., couch_stroke=0.)
 
 
 def capsule(**kw):
@@ -263,6 +263,7 @@ def capsule(**kw):
     n = d['crew']; days = d['stores']; crewed = d['cabin'] != 'none'; o.cabin_volume = .46*o.volume if crewed else 0.
     o.oxygen = (1.0*n+.35)*days*1.3 if crewed else 0.; o.lioh = d['absorber']; o.water = (12.2+2.75)*n*days if crewed else 0.                    # [R] a third over for the return; 12.2 kg evaporated a day in Mercury
     o.life = (1.47*o.oxygen+5.9*math.sqrt(4.4*o.oxygen)+.96*o.cabin_volume+4*o.cabin_volume**(2/3)+2.2*n+1.2*o.lioh+1.25*o.water+o.oxygen+.9*n*days) if crewed else 0.   # [R]
+    if crewed: o.life += 12*d['cabin_pressure']*o.cabin_volume+(8.+.3*o.cabin_volume if d['gas'] != 'oxygen' else 0.)                          # [F] a wall of 12 kg for each bar and cubic meter; bottle and regulator for nitrogen
     o.people = n*(75.+9.1+43.+25.) if crewed else 0.; o.couch = n*100*d['couch_stroke']                                                       # [R] a person, suit, seat, panels; [F] 10 kg for each 0.1 m of stroke
     o.systems = 55.+50.                                                                                                                      # wiring, switching and instruments [R], ours without the radio, power and jets, which are parts of their own
     burn = .78; o.tower_powder = d['escape_thrust']*burn/(230*g0); o.tower = 3.7*o.tower_powder                                                 # [R] Mercury's tower with its ballast
@@ -300,15 +301,14 @@ def tank(base='lox', bottle=None, load=0., **kw):
     o.holds = (holds(o.d['diameter'], o.tb, m, 'plain')+(p-PA)*o.d['diameter']/4)/STR.FS_ULT; return o
 
 
-def stack(parts, thrust, vacuum, flow, burn, wind=2000., nq=None, S=None):
-    """Bottom to top: (name, mass dry, propellant, length, diameter). Line load at the foot of each part, STR-M2: liftoff, greatest side wind, burnout."""
+def stack(parts, thrust, vacuum, flow, burn, wind=2000., S=None):
+    """Bottom to top: (name, mass dry, propellant, length, diameter). Line load at the foot of each part, the three cases of STR-M2: liftoff, greatest side wind, burnout."""
     M0 = sum(p[1]+p[2] for p in parts); used = min(flow*burn, sum(p[2] for p in parts)); L = sum(p[3] for p in parts); S = S or max(p[4] for p in parts)**2*pi/4
-    n0, nb = thrust/(M0*g0), vacuum/((M0-used)*g0); nq = nq or .5*(n0+nb)*.8; x = L; out = []; above = 0.; rest = 1-used/max(sum(p[2] for p in parts), 1e-9)
-    for name, dry, prop, l, D in reversed(parts):
-        x -= l; carried = above; above += dry+prop; foot = L-x; Mo = wind*S*2.*L*(foot/L)*(1-foot/L)**2; R = max(D, .05)/2
-        heavy = carried+dry*.5
-        full = [(n0*heavy, 0.), (nq*heavy, Mo), (nb*sum(q[1]+q[2]*rest for q in parts[parts.index((name, dry, prop, l, D))+1:])+nb*dry*.5, 0.)]
-        N = max(a*g0/(2*pi*R)+b/(pi*R*R) for a, b in full); out.append(NS(name=name, N=N, moment=Mo, x=x, carried=carried))
+    n0, nb = thrust/(M0*g0), vacuum/((M0-used)*g0); x = L; out = []; carried = 0.; light = 0.; rest = 1-used/max(sum(p[2] for p in parts), 1e-9)
+    for name, dry, prop, l, D in reversed(parts):                                     # each part carries what stands on it and half of its own dry mass
+        x -= l; xi = 1-x/L; Mo = 2*wind*S*L*xi*(1-xi)**2; R = max(D, .05)/2; heavy = carried+dry/2
+        N = max(n0*heavy*g0/(2*pi*R), max(1.25, n0)*heavy*g0/(2*pi*R)+Mo/(pi*R*R), nb*(light+dry/2)*g0/(2*pi*R))
+        out.append(NS(name=name, N=N, moment=Mo, x=x, carried=carried)); carried += dry+prop; light += dry+prop*rest
     return NS(M0=M0, end=M0-used, L=L, n0=n0, nb=nb, cuts=out[::-1])
 
 
@@ -374,7 +374,7 @@ def sounding(payload=None, cut=None, rocket=None, ox=None, al=None, guide=None, 
     ta = tank('lox', 'helium', **{'diameter': D, 'barrel_length': r['ox'], 'line_length': .5, **(ox or {})})
     L_tail = up(dome+.15+e.length, .05); L_mid = up(2*dome+.05, .05)
     tb = tank('ethanol75', 'helium', **{'diameter': D, 'barrel_length': r['al'], 'line_length': up(r['ox']+L_mid+.3, .1), **(al or {})})
-    gu = guidance(e.F, 16e5, **{'vane_area': .020, **(guide or {})}); rec = recovery(**(chute or {})); n, s, cr, ct = (4,)+tuple(r['fins']); N = (0., 0., 0.)
+    gu = guidance(e.F, 16e5, **(guide or {})); rec = recovery(**(chute or {})); n, s, cr, ct = (4,)+tuple(r['fins']); N = (0., 0., 0.)
     for _ in range(3):
         tail = hull(N[0], lower_diameter=D, upper_diameter=D, length=L_tail, engine_mounts=1, frame_thrust=1e5, fins='four', fin_span=s, fin_root=cr, fin_tip=ct)
         mid = hull(N[1], lower_diameter=D, upper_diameter=D, length=L_mid); ring = hull(N[2], lower_diameter=D, upper_diameter=D, length=r['ring'], water_ballast=W)
@@ -461,6 +461,95 @@ def probe(generators=1, dish=2.74, wall=11., share=.25):
 def reach_au(ra, name, rate): G, T, loop = STATION[name]; return ra.far(G, T, loop, rate, 2. if rate > 40 else 0.)/AU
 
 
+# ---------------------------------------------------------------- stage sheets of the two launchers, by the rocket equation
+def stages(rows, payload):
+    """rows from the top down: (name, burnout mass, propellant, specific impulse in flight s). Returns name, mass at ignition, speed gained."""
+    m = payload; out = []
+    for name, dry, prop, I in rows: out.append((name, m+dry+prop, I*g0*math.log((m+dry+prop)/(m+dry)))); m += dry+prop
+    return out
+
+
+# ================================================================ the tables of documents 07 to 10
+n = lambda x, d=0: f'{x:,.{d}f}' if abs(x) >= 1000 or d else f'{x:.0f}'
+hours = lambda o: sum(o.work.values())
+TABLES = {}
+
+
+def table(name, head, rows): TABLES[name] = '| '+' | '.join(head)+' |\n'+'|---'*len(head)+'|\n'+'\n'.join('| '+' | '.join(r)+' |' for r in rows)
+
+
+def changes(name, make, head, cells, rows):
+    """One value changed at a time. rows: (words, dict of values)."""
+    table(name, ['Change']+head+['Work, h'], [[w]+cells(o)+[n(hours(o))] for w, o in ((w, make(**kw)) for w, kw in rows)])
+
+
+def tables():
+    mm = lambda t: n(t*1e3, 1)
+    tail = dict(engine_mounts=1, frame_thrust=1e5, fins='four', fin_span=.6, fin_root=1., fin_tip=.6, length=1.55)
+    changes('hull', lambda **k: hull(20e3, **k), ['Skin, mm', 'Set by', 'Holds, kN/m', 'Room, m³', 'Dry mass, kg'], lambda o: [mm(o.skin), o.governs, n(o.holds/1e3), n(o.volume, 2), n(o.mass, 1)],
+            [('**Default**: a plain ring', {}), ('Twice as long', dict(length=1.70)), ('`steel-304l`', dict(material='steel-304l')), ('`ti-6al-4v`', dict(material='ti-6al-4v')), ('`stiffened`', dict(construction='stiffened')), ('Skin 3.0 mm', dict(skin=3e-3)),
+             ('1.80 m wide at both ends', dict(lower_diameter=1.8, upper_diameter=1.8)), ('Water ballast, 500 kg', dict(water_ballast=500.)), ('The tail of the sounding rocket: 1.55 m, frame for 100 kN, four fins', tail)])
+    changes('guidance', guidance, ['Power, W', 'Battery lasts, min', 'Radio reaches, km', 'Side force of a pair of vanes, share of thrust', 'Dry mass, kg'],
+            lambda o: [n(o.power), n(o.time/60) if o.time else '0', n(o.reach/1e3), n(vane_share(o), 3) if o.d['steering'] == 'jet-vanes' else 'none', n(o.mass, 1)],
+            [('**Default**: the sounding rocket', {}), ('`platform`', dict(inertial_unit='platform')), ('`none` for the inertial unit', dict(inertial_unit='none')), ('`clock`', dict(program='clock')), ('`computer`', dict(program='computer')), ('`gimbal`, 5°', dict(steering='gimbal', steering_angle=5., vane_area=0.)),
+             ('Steering `none`', dict(steering='none', steering_angle=0., vane_area=0.)), ('Vanes of 0.040 m²', dict(vane_area=.040)), ('Battery 3,000 Wh', dict(battery_energy=3000.)), ('Radio 10 W', dict(radio_power=10.)), ('Two copies', dict(copies=2))])
+    changes('recovery', lambda **k: recovery(700., **k), ['Lands 700 kg at, m/s', 'Mains, kg', 'Drogue, kg', 'Whole pack, kg'], lambda o: [n(o.speed, 1), n(o.main, 1), n(o.drogue, 1), n(o.mass, 1)],
+            [('**Default**', {}), ('Main 24 m', dict(main_diameter=24.)), ('Three mains of 10 m', dict(mains=3, main_diameter=10.)), ('Main sewn for 60 kN', dict(main_rating=60e3)), ('No reefing', dict(reefing='none')), ('No drogue', dict(drogue='none')), ('Float of 1.0 m³', dict(float_volume=1.)), ('No beacon', dict(beacon_hours=0.))])
+    changes('separation', joint, ['Holds, kN/m', 'Parts 400 kg from 900 kg at, m/s', 'Dry mass, kg'], lambda o: [n(o.holds/1e3), n(o.speed, 2), n(o.mass, 1)],
+            [('**Default**', {}), ('`clamp-band`', dict(release='clamp-band')), ('Push `none`', dict(push='none', push_energy=0.)), ('Springs of 1,200 J', dict(push_energy=1200.)), ('`small-motors`, 2,000 N s', dict(push='small-motors', push_energy=0., push_impulse=2000.)), ('Spin motors, 1,000 N s', dict(spin_impulse=1000.)), ('Diameter 1.90 m', dict(diameter=1.9))])
+    changes('fairing', fairing, ['Room, m³', 'Mass, kg'], lambda o: [n(o.volume, 2), n(o.mass, 1)], [('**Default**', {}), ('Nose 3.00 m long', dict(nose_length=3.)), ('Barrel 2.50 m', dict(barrel_length=2.5)), ('Diameter 1.60 m on a base of 1.10 m', dict(diameter=1.6)), ('Diameter and base 3.00 m, barrel 4 m, nose 5 m', dict(diameter=3., base_diameter=3., barrel_length=4., nose_length=5.))])
+    changes('jets', jets, ['Specific impulse, s', 'Impulse aboard, N s', 'A valve takes, W', 'Dry mass, kg', 'With propellant, kg'], lambda o: [n(o.isp), n(o.impulse), n(o.valve, 1), n(o.dry, 1), n(o.dry+o.d['propellant_mass'], 1)],
+            [('**Default**: nitrogen', {}), ('`hydrogen-peroxide`', dict(propellant='hydrogen-peroxide')), ('`hydrazine`', dict(propellant='hydrazine')), ('`nto-mmh`', dict(propellant='nto-mmh')), ('Thrust 50 N each', dict(thrust=50.)), ('`twelve`', dict(layout='twelve')), ('Two strings', dict(strings=2)), ('Propellant 20 kg', dict(propellant_mass=20.))])
+    changes('solid', solid, ['Propellant, kg', 'Burns, s', 'Mean thrust in vacuum, kN', 'Highest pressure, bar', 'Specific impulse in vacuum, s', 'Case and nozzle, kg', 'Gives 100 kg, m/s'], lambda o: [n(o.propellant_mass), n(o.time, 1), n(o.thrust/1e3, 1), n(o.peak/1e5, 1), n(o.isp, 1), n(o.mass, 1), n(o.speed(100.))],
+            [('**Default**', {}), ('`htpb`', dict(propellant='htpb')), ('Bore 0.36 m', dict(bore=.36)), ('Two segments of 0.80 m', dict(segments=2, segment_length=.8)), ('Three segments of 1.60 m', dict(segments=3)), ('Throat 115 mm', dict(throat_diameter=.115)), ('Throat 180 mm', dict(throat_diameter=.18)), ('Area ratio 50', dict(area_ratio=50.))])
+    changes('power', power, ['New in sunlight, W', 'New from generators, W', 'After 42 years, W', 'Battery, kg', 'Mass, kg'], lambda o: [n(o.sunlit), n(o.new), n(o.at(42)) if o.new else 'none', n(o.battery, 1), n(o.mass, 1)],
+            [('**Default**: an early satellite that spins', {}), ('Cells on `paddles`, vehicle on three axes', dict(mounting='paddles', pointing='three-axis')), ('`thick` cover glass', dict(cover_glass=500.)), ('3.0 m² of cells', dict(cell_area=3.)), ('Battery 300 Wh', dict(battery_energy=300.)), ('`silver-zinc`, 300 Wh', dict(battery='silver-zinc', battery_energy=300.)), ('No spare control box', dict(spares=0)),
+             ('Four `lead-telluride`, no cells, no battery, 160 W', dict(cells='none', battery='none', generator='lead-telluride', generators=4, rated_power=160.)), ('One `silicon-germanium`, no cells, no battery, 160 W', dict(cells='none', battery='none', generator='silicon-germanium', generators=1, rated_power=160.)),
+             ('Two `silicon-germanium`, 320 W', dict(cells='none', battery='none', generator='silicon-germanium', generators=2, rated_power=320.))])
+    far_ = lambda o: [n(o.far(*STATION['26 m, 1961'][:2], 6., None, 0.)/AU, 2) if o.d['band'] == '2300-mhz' else 'none', n(o.far(*STATION['70 m, 1995'], None, 0.)/AU, 1) if o.d['band'] == '2300-mhz' else 'none']
+    P = dict(band='2300-mhz', transmit_power=8., dish_diameter=2.74, carrier_share=.25, slowest_rate=2., coding='convolutional', transponder='fitted', spares=1)
+    changes('radio', radio, ['Gain, dBi', 'Beam, °', 'Reaches into 26 m of 1961, au', 'Into 70 m of 1995, au', 'Power, W', 'Mass, kg'], lambda o: [n(o.gain, 1), n(o.beam, 1)]+far_(o)+[n(o.pin, 1), n(o.mass, 1)],
+            [('**Default**: a beacon of 1957', {}), ('Radio of the reference probe', P), ('Its carrier share 0.10', {**P, 'carrier_share': .1}), ('Its slowest step 16 bit/s', {**P, 'slowest_rate': 16.}), ('Its dish 1.20 m', {**P, 'dish_diameter': 1.2}), ('Its sender 20 W', {**P, 'transmit_power': 20.}), ('Without coding', {**P, 'coding': 'none'}), ('Without a spare', {**P, 'spares': 0})])
+    changes('bus', bus, ['Frame, kg', 'Boxes and their walls, kg', 'Parts stand a dose of, krad', 'Power, W', 'Mass, kg'], lambda o: [n(o.frame, 1), n(o.box, 1), n(o.dose), n(o.pin), n(o.mass, 1)],
+            [('**Default**: a small satellite that spins', {}), ('`three-axis`', dict(pointing='three-axis')), ('Built for 250 kg', dict(rated_mass=250.)), ('Box walls 5 mm', dict(box_wall=5.)), ('Box walls 11 mm', dict(box_wall=11.)), ('`tolerant` parts', dict(electronics='tolerant')), ('`hardened` parts', dict(electronics='hardened')), ('Recorder for 4 million bits', dict(data_store=4e6)), ('A cold spare of the logic', dict(spares=1))])
+    changes('capsule', capsule, ['Frame, kg', 'Shield, kg', 'Retro motors, kg', 'Cabin, crew and life support, kg', 'Capsule, kg', 'With escape tower, kg'], lambda o: [n(o.frame), n(o.shield), n(o.retro), n(o.life+o.people+o.couch), n(o.mass), n(o.launch)],
+            [('**Default**, without a crew', {}), ('Base 2.40 m, cap radius 2.56 m, top 1.00 m', dict(base_diameter=2.4, cap_radius=2.56, top_diameter=1.)), ('`ablator`, 40 mm', dict(shield='ablator', shield_thickness=40e-3)), ('No landing bag', dict(landing_bag='none')), ('Retro impulse 200 kN s', dict(retro_impulse=200e3)),
+             ('`crew-cabin` for one, of `base.first-hop`', CAPSULE_1), ('The same for 3 days', {**CAPSULE_1, 'stores': 3., 'absorber': 6.}), ('The same with `oxygen-nitrogen` at 1.01 bar', {**CAPSULE_1, 'gas': 'oxygen-nitrogen', 'cabin_pressure': 1.01}), ('The same with 2 people, base 2.30 m', {**CAPSULE_1, 'crew': 2, 'base_diameter': 2.3, 'cap_radius': 2.46, 'absorber': 4.})])
+    table('instruments', ['Name', 'What it reads', 'Mass, kg', 'Power, W', 'Bits a second', 'Work, h'], [[f'`{k}`', READS[k]]+([n(instrument(k).mass, 1), n(instrument(k).power, 1), n(instrument(k).bits)]+[n(hours(instrument(k)))]) for k in INST])
+    s = sounding(); o = hop(fly=True); p = probe(); p2 = probe(2); vehicles(s, o, p, p2)
+
+
+READS = {'pressure-gauge': 'Pressure of the upper air', 'ultraviolet-spectrograph': 'The Sun in ultraviolet, and ozone', 'grenades': 'Wind and temperature up to 90 km, from sound', 'particle-counter': 'Dose rate, region by region', 'camera': 'Pictures', 'horizon-scanner': 'Where the edge of the Earth is',
+         'sun-sensor': 'Where the Sun is', 'temperature-panel': 'Temperature at one place of the hull', 'dust-panel': 'Hits by meteoroids', 'plasma-probe': 'Speed and density of the solar wind', 'magnetometer': 'Magnetic field', 'low-energy-ions': 'Slow ions, which tell the inside of the bubble from the outside',
+         'cosmic-ray-telescope': 'Fast particles from outside', 'plasma-wave-receiver': 'Radio noise of the plasma, and so its density', 'ultraviolet-photometer': 'Glow of hydrogen, and so where the nose of the bubble is', 'entry-package': 'Heat, pressure and load on a payload that comes back'}
+
+
+def vane_share(g, e=None):
+    e = e or ENG.engine(); q, M = PRP_exit(e); return 2*.6*q*g.d['vane_area']*4*math.radians(g.d['steering_angle'])/math.sqrt(M*M-1)/e.F
+
+
+def vehicles(s, o, p, p2):
+    kg = lambda x: n(x, 1)
+    line = lambda c, h: [f'`{c.name}`', n(c.carried), n(c.N/1e3, 1), n(h/1e3)]
+    table('sounding-loads', ['Foot of', 'Carries, kg', 'Line load, kN/m', 'Holds, kN/m'], [line(c, h) for c, h in zip(s.st.cuts, (s.tail.holds, s.ta.holds, s.mid.holds, s.tb.holds, s.ring.holds, s.nose.holds))])
+    table('hop-loads', ['Foot of', 'Carries, kg', 'Line load, kN/m', 'Holds, kN/m'], [line(c, h) for c, h in zip(o.st.cuts, (o.tail.holds, o.ta.holds, o.mid.holds, o.tb.holds, o.neck.holds))])
+    P = s; rows = [('engine', s.e.mass, s.e.peroxide), ('tail', s.tail.mass, 0), ('oxygen', s.ta.dry+s.ta.gas, s.ta.capacity), ('middle', s.mid.mass, 0), ('alcohol', s.tb.dry+s.tb.gas, s.tb.capacity), ('ring', s.ring.mass, 650.), ('nose', s.nose.mass, 0), ('guidance', s.gu.mass, 0), ('parachute', s.rec.mass, 0), ('instrument', s.payload, 0)]
+    table('sounding-parts', ['Part', 'Dry, kg', 'What it holds, kg'], [[f'`{a}`', kg(b), n(c) if c else ''] for a, b, c in rows])
+    rows = [('engine', o.e.mass, o.e.peroxide), ('tail', o.tail.mass, 0), ('oxygen', o.ta.dry+o.ta.gas, o.ta.capacity), ('middle', o.mid.mass, 0), ('alcohol', o.tb.dry+o.tb.gas, o.tb.capacity), ('neck', o.neck.mass, 0), ('booster_guidance', o.gb.mass, 0), ('joint', o.jn.mass, 0), ('capsule', o.cap.mass, 0), ('escape tower, part of `capsule`', o.cap.tower, 0),
+            ('jets', o.jt.dry, o.jt.d['propellant_mass']), ('guidance', o.gc.mass, 0), ('parachute', o.rec.mass, 0), ('horizon, pressure, skin', sum(i.mass for i in o.ins), 0)]
+    table('hop-parts', ['Part', 'Dry, kg', 'What it holds, kg'], [[f'`{a}`' if '`' not in a else a, kg(b), n(c) if c else ''] for a, b, c in rows])
+    rows = [('bus', p.bus.mass, 0), ('power', p.po.mass, 0), ('radio', p.ra.mass, 0), ('jets', p.jt.dry, 25)]+[(k, i.mass, 0) for k, i in zip(('plasma', 'ions', 'cosmic_rays', 'waves', 'glow', 'field'), p.ins)]
+    table('probe-parts', ['Part', 'Dry, kg', 'What it holds, kg'], [[f'`{a}`', kg(b), n(c) if c else ''] for a, b, c in rows])
+    table('probe-power', ['Years after launch', 'One generator, W', 'Two generators, W'], [[str(t), n(p.at[t]), n(p2.at[t])] for t in (0, 20, 42, 83)])
+    f = o.f; c = f['cut']; land = f['land']
+    table('hop-flight', ['', 'Ours', 'Mercury-Redstone 3'], [['Liftoff, thrust over weight', n(o.st.n0, 2), '1.19'], ['Greatest air pressure', f"{n(f['maxq'][1]/1e3, 1)} kPa at {n(f['maxq'][0])} s", '28.1 kPa at 84 s'],
+          ['Engine stops', f"{n(c['t'])} s, {n(c['h']/1e3, 1)} km up, {n(c['Vi'])} m/s", '142 s, 2,252 m/s'], ['Greatest load going up', f"{n(f['gup'][1], 1)} g", '6.2 g'], ['Peak', f"{n(f['apo'][1]/1e3, 1)} km, set", '187.5 km'],
+          ['Distance', f"{n(land['rng']/1e3)} km, set", '487 km'], ['Greatest load coming down', f"{n(f['gent'][1], 1)} g", '11.0 g'], ['Splashdown', f"{n(land['t'])} s, at {n(o.rec.speed, 1)} m/s", '922 s, about 9.1 m/s']])
+    for key, rows, load in (('small-launcher', [('third', 75, 420, 278), ('second', 430, 3700, 278), ('first', round(o.booster, -1)+75, round(o.wet, -1), 232)], 90.), ('capsule-launcher', [('second', 3200, 38000, 320), ('first', 14000, 205000, 285)], 5500.)):
+        st = stages(rows, load); TABLES[key] = '\n'.join(f'| {a.capitalize()} | {n(b)} | {n(p_)} | {I} | {n(v)} |' for (a, b, p_, I), (_, _, v) in reversed(list(zip(rows, st))))+f"\n| **Together, {n(st[-1][1])} kg at liftoff** | | | | **{n(sum(x[2] for x in st))}** |"
+    table('probe-link', ['Step, bit/s', 'Into 64 m of 1975, au', 'Into 70 m of 1995, au'], [[n(r), n(reach_au(p.ra, '64 m, 1975', r)), n(reach_au(p.ra, '70 m, 1995', r))] for r in p.ra.rates[:6]])
+
+
 def show(s):
     print('M0 %.0f empty %.0f burn %.1f L %.2f n0 %.2f nb %.1f | q %.0f kPa at %.1f s Mach %.1f | apex %.0f km burnout %.0f m/s at %.1f km skin %.0f K | margin worst %.2f at %.0f s Mach %.1f, at q %.2f, side %.3f of %.3f | chute %.1f m/s' % (
         s.st.M0, s.empty, s.burn, s.st.L, s.st.n0, s.st.nb, s.f.q/1e3, s.f.tq, s.f.Mq, s.f.apex/1e3, s.f.vb, s.f.zb/1e3, s.f.skin, s.worst[0], s.worst[1], s.worst[2], s.at_q.margin, s.need_side, s.vane, s.rec.speed))
@@ -469,5 +558,5 @@ def show(s):
 
 
 if __name__ == '__main__':
-    np.seterr(all='ignore')
-    show(sounding())
+    np.seterr(all='ignore'); show(sounding()); tables()
+    for k, v in TABLES.items(): print(f'\n{k}\n{v}')
