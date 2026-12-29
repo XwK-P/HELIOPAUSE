@@ -1376,7 +1376,7 @@ owns = [
   "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
   "crates/helio-seen", "crates/helio-core",
 ]
-checks = ["PAC-25"]
+checks = ["PAC-25", "REC-31"]
 
 [[package]]
 id = "seat/tests"
@@ -1834,7 +1834,7 @@ owns = [
   "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
   "crates/helio-seen", "crates/helio-core",
 ]
-checks = ["REC-31", "REC-32"]
+checks = ["REC-32"]
 
 [[package]]
 id = "handover/tests"
@@ -2831,7 +2831,7 @@ owns = [
   "crates/helio-procedure", "crates/helio-procedure-draft", "crates/helio-ui-procedure",
   "crates/helio-content-load",
 ]
-checks = ["PRC-14", "PRC-15", "CON-13", "SAV-16", "SAV-17", "REC-38", "REC-56"]
+checks = ["PRC-14", "PRC-15", "CON-13", "SAV-16", "SAV-17", "REC-56"]
 extends = ["GNC-M18"]
 covers = ["waivers", "sharing", "sentences"]
 
@@ -2888,7 +2888,7 @@ owns = [
   "packs/base/campaign", "crates/helio-world-agency", "crates/helio-ui-help", "packs/base/text",
   "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
-checks = ["BEN-43", "TCH-22", "TCH-23", "REC-42", "REC-43", "REC-44", "REC-46", "REC-47", "REC-50"]
+checks = ["BEN-43", "TCH-22", "TCH-23", "REC-42", "REC-43", "REC-44", "REC-46", "REC-47", "REC-50", "REC-38", "REC-40"]
 covers = ["campaign-start", "rules", "guided-steps", "wording", "hints", "checkrides"]
 
 [[package]]
@@ -2914,7 +2914,7 @@ size = "L"
 what = "Damaged files, older versions, cloud copies, ground patches and offline play."
 needs = ["release/interfaces", "orbit/saves", "release/tests"]
 owns = ["crates/helio-save", "corpus"]
-checks = ["SAV-06", "SAV-11", "SAV-12", "SAV-18", "TST-05", "PLT-09", "REC-40"]
+checks = ["SAV-06", "SAV-11", "SAV-12", "SAV-18", "TST-05", "PLT-09"]
 
 [[package]]
 id = "release/headless"

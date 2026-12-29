@@ -702,7 +702,7 @@ Packets, frames, scenes and views for one vehicle from pad to sea. Creates the e
 - technical director, core, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
 - Starts after: [stand/game](#standgame), [ask/seat-budget](#askseat-budget), [ground/doc-cockpit](#grounddoc-cockpit)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
-- Must turn to passing: PAC-25
+- Must turn to passing: PAC-25, REC-31
 
 <a id="seatearth-data"></a>**Build Earth from real data** (`seat/earth-data`)
 
@@ -1038,7 +1038,7 @@ Flight job records, Envelopes and alerts. Creates the empty crates.
 - technical director, core, size S
 - Starts after: [judge/seat](#judgeseat), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-certification](#grounddoc-certification)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
-- Must turn to passing: REC-31, REC-32
+- Must turn to passing: REC-32
 
 <a id="handovertests"></a>**Write the Handover tests** (`handover/tests`)
 
@@ -1626,7 +1626,7 @@ The whole grammar, waivers, content packs, shareable files, and editing by keybo
 - builder, core, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [orbit/procedures](#orbitprocedures), [ground/doc-certification](#grounddoc-certification), [release/tests](#releasetests)
 - Owns: `crates/helio-procedure`, `crates/helio-procedure-draft`, `crates/helio-ui-procedure`, `crates/helio-content-load`
-- Must turn to passing: PRC-14, PRC-15, CON-13, SAV-16, SAV-17, REC-38, REC-56
+- Must turn to passing: PRC-14, PRC-15, CON-13, SAV-16, SAV-17, REC-56
 - Makes bigger: GNC-M18
 - Delivers: Waivers, Shareable files, Procedures as sentences and as code
 
@@ -1637,7 +1637,7 @@ Damaged files, older versions, cloud copies, ground patches and offline play.
 - builder, core, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [orbit/saves](#orbitsaves), [release/tests](#releasetests)
 - Owns: `crates/helio-save`, `corpus`
-- Must turn to passing: SAV-06, SAV-11, SAV-12, SAV-18, TST-05, PLT-09, REC-40
+- Must turn to passing: SAV-06, SAV-11, SAV-12, SAV-18, TST-05, PLT-09
 
 <a id="releaseradiation"></a>**Make radiation hurt** (`release/radiation`)
 
@@ -1771,7 +1771,7 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 - builder, integration, size L
 - Starts after: [release/agency](#releaseagency), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/way-home](#releaseway-home), [release/record](#releaserecord), [release/library](#releaselibrary), [ground/campaign](#groundcampaign), [release/wiring](#releasewiring), [release/worlds](#releaseworlds), [release/procedures](#releaseprocedures)
 - Owns: `packs/base/campaign`, `crates/helio-world-agency`, `crates/helio-ui-help`, `packs/base/text`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: BEN-43, TCH-22, TCH-23, REC-42 to 44, REC-46, REC-47, REC-50
+- Must turn to passing: BEN-43, TCH-22, TCH-23, REC-42 to 44, REC-46, REC-47, REC-50, REC-38, REC-40
 - Delivers: A campaign from 1 January 1951, The four Rules, Help: guided steps, Help: plain, working or raw wording, Help: flight-controller hints, Checkrides
 
 <a id="releaseheadless"></a>**Play the campaign without a screen** (`release/headless`)

@@ -43,16 +43,16 @@ An id is never used twice. PRE-V12 checks where the region around a run ends and
 
 | Package | Checks | Because there |
 |---|---|---|
-| `handover/interfaces` | REC-31, 32 | the names are written, before anybody uses them |
+| `seat/interfaces` | REC-31 | the names are written, before anybody uses them. The crossing of a height and the fields of a run are needed there first |
+| `handover/interfaces` | REC-32 | nothing of the game is needed for it, and the next package builds on the rule |
 | `handover/certify` | REC-33 | the rule is built |
 | `handover/game` | REC-34, 35, 37 | a whole flight, its certification and the page of an Envelope meet |
 | `orbit/belief` | REC-39 | bands first rest on what isn't known of a world |
 | `orbit/workforce` | REC-45 | the first Studies ask for facts |
 | `orbit/game` | REC-36, 41 | standing orders and the planner fly |
 | `release/record` | REC-52, 53, 54 | the Almanac and the page against the real world are built, and all pages are drawn |
-| `release/procedures` | REC-38, 56 | the program asks for waivers, and files can be shared |
-| `release/saves` | REC-40 | older versions are opened |
-| `release/campaign` | REC-42, 43, 44, 46, 47, 50 | crews, worlds, Studies, the Scenarios, the Long Shot and the Record are all there |
+| `release/procedures` | REC-56 | files can be shared |
+| `release/campaign` | REC-38, 40, 42, 43, 44, 46, 47, 50 | waivers, the Manifest, older versions, crews, worlds, Studies, the Scenarios, the Long Shot and the Record are all there |
 | `release/headless` | REC-48, 49, 51, 55, 57 | the campaign runs from 1951 to the crossing, with the three copies, and every page has been made once |
 | a later release | REC-58 | stations and colonies come with it. The script checks the rule until then |
 
@@ -67,7 +67,7 @@ REC-01 stays as it is. It counts the names of the first half, as the Stand freez
 | 1. Which noun? | Record | Record | Record | Record |
 | 2. Prediction, Commit, finding out, hand-over | Hand-over | Prediction | Finding out, over decades | None. It is what the claim of the game rests on (GDD 10.6) |
 | 3. Which place? | The Record. The map of two conditions may also lie on the Bench | The Record. Its bands are wherever a plan is | The Record | The Record, a leaf at the back |
-| 4. Headless, and against what? | Yes. Against the rule in 60 lines of Python | Yes. Against pairs of worlds with the same readings | Yes, for what it says. How it reads, only a person can tell | Yes. It is made from the checks |
+| 4. Headless, and against what? | Yes. Against the rule in two classes of Python | Yes. Against pairs of worlds with the same readings | Yes, for what it says. How it reads, only a person can tell | Yes. It is made from the checks |
 | 5. Help: work or outcome? | Not Help | Not Help | Not Help | Not Help |
 | 6. Feel-review time | Part of the first hand-over | None | One reading of a whole campaign | None |
 
