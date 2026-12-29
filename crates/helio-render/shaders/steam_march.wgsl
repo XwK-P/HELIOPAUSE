@@ -1,4 +1,4 @@
-// Follows one view ray per 2 by 2 pixels through steam and air, in two parts: up to the fire, and from it to
+// Follows one view ray per block of pixels through steam and air, in two parts: up to the fire, and from it to
 // the solid surface. Each part ends as the light it sends to the camera and the share it lets through. Air lit by
 // the fire is left to steam_air_share.wgsl and steam_air_smooth.wgsl.
 //!include frame
@@ -26,7 +26,9 @@
 //!include air
 //!include steam_air
 
-struct Effort { steps: u32, scale: u32, turn: u32, spare: u32 }
+// At most this many steps along a ray. A block has `scale` times `fewer` pixels along each side: the rays are as fine as
+// those of blocks of `scale`, and only fewer.
+struct Effort { steps: u32, scale: u32, fewer: u32, spare: u32 }
 
 const SKY: f32 = 20000.0;       // stands for no surface at all
 
@@ -192,25 +194,24 @@ fn movement(r: Ray, uv: vec2f, t: f32) -> vec2f {
 
 @compute @workgroup_size(8, 8, 1)
 fn march(@builtin(global_invocation_id) id: vec3u) {
+    let n = textureDimensions(out_front);
+    if any(id.xy >= n) { return; }
     let full = vec2i(frame.size);
-    let n = (vec2u(frame.size) + effort.scale - 1u) / effort.scale;
-    let pixel = id.xy * 2u + ray_of_turn(effort.turn);
-    if any(pixel >= n) { return; }
-    let corner = vec2i(pixel * effort.scale);
+    let corner = vec2i((id.xy * effort.fewer + vec2u(frame.ray_corner > vec2f(0.0)) * (effort.fewer - 1u)) * effort.scale);
     var depth = 1.0;
     for (var k = 0u; k < effort.scale * effort.scale; k++) {
         let at = min(corner + vec2i(vec2u(k % effort.scale, k / effort.scale)), full - 1);
         depth = min(depth, textureLoad(solid_depth, at, 0));
     }
-    let uv = (vec2f(pixel) + 0.5 + corner_of_block()) / vec2f(n);
+    let uv = (vec2f(id.xy) + 0.5 + frame.ray_corner) / vec2f(n);
     let dir = view_ray(uv);
     var end = SKY;
     if depth > 0.0 { end = min(length(world_from_depth(uv, depth) - frame.camera), SKY); }
     let across = cross_box(frame.camera, dir);
-    let footprint = length(view_ray(uv + vec2f(0.0, 1.0 / f32(n.y))) - dir);
+    let footprint = length(view_ray(uv + vec2f(0.0, 1.0 / f32(n.y * effort.fewer))) - dir);
     let ray = Ray(frame.camera, dir, across.x, across.y, footprint);
     let split = clamp(max(fire_split(frame.camera, dir), air_begins(dir)), 0.0, end);
-    let noise = ray_noise(pixel);
+    let noise = pixel_noise(id.xy);
     let first = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
 
     var front = March(first, vec3f(0.0), 1.0, 0.0, 0u, 1.0, 0.0);

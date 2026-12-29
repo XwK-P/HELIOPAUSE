@@ -32,7 +32,7 @@ pub struct SteamQuality {
     pub light_sweeps: u32,
     /// Pixels of the picture per view ray, along one side.
     pub march_scale: u32,
-    /// Follow every view ray in every picture. Otherwise three in four come from the pictures before.
+    /// Follow every view ray in every picture. Otherwise one in four is followed once the fire has burned for a moment.
     pub every_ray: bool,
     pub march_steps: u32,
 }
@@ -231,15 +231,16 @@ impl Steam {
     }
 
     fn record(&self, work: &mut Work) {
-        for (name, task) in [("air move", &self.advect), ("air push", &self.push), ("air measure", &self.measure)] {
-            self.run(&mut work.compute(name), task);
-            work.mark(name);
-        }
-        self.solver.run(&mut work.compute("air solve"));
-        work.mark("air solve");
-        for (name, task) in [("air project", &self.project), ("air carry", &self.carry), ("air thickest", &self.thickest), ("air widen", &self.widen)] {
-            self.run(&mut work.compute(name), task);
-            work.mark(name);
+        {
+            let mut pass = work.compute("steam");
+            self.run(&mut pass, &self.advect);
+            self.run(&mut pass, &self.push);
+            self.run(&mut pass, &self.measure);
+            self.solver.run(&mut pass);
+            self.run(&mut pass, &self.project);
+            self.run(&mut pass, &self.carry);
+            self.run(&mut pass, &self.thickest);
+            self.run(&mut pass, &self.widen);
         }
         for (from, to) in self.carried.iter().zip(&self.fields.drift) {
             let (from, to) = (from.texture(), to.texture());

@@ -2,7 +2,7 @@
 
 use wgpu::*;
 
-use crate::frame::{FrameUniform, Rays};
+use crate::frame::FrameUniform;
 use crate::gpu::{Gpu, HDR};
 use crate::passes::bounce::Bounce;
 use crate::passes::gbuffer::{GbufferImages, GbufferPass};
@@ -67,24 +67,28 @@ impl Passes {
 
     /// Draws everything that gives light or stands in its way, as seen by `frame`: of the solid scene,
     /// the first `count` indices.
-    fn paint(&self, work: &mut Work, frame: &BindGroup, scene: &Scene, count: u32, on: &Canvas, rays: &Rays, mirror: bool) {
+    fn paint(&self, work: &mut Work, frame: &BindGroup, scene: &Scene, count: u32, on: &Canvas, now: &FrameUniform, mirror: bool) {
+        let steam = on.steam.of(now);
         self.gbuffer.run(work, frame, scene, count, &on.images);
         work.mark("solids");
         self.steam_march.run(
             work,
             frame,
-            &on.steam,
+            steam,
             &self.steam_light,
-            rays,
-            if mirror { ["mirror rays", "mirror share", "mirror smooth", "mirror gather"] } else { ["rays", "share", "smooth", "gather"] },
+            match (mirror, now.every_ray) {
+                (true, _) => ["mirror rays", "mirror share", "mirror smooth"],
+                (_, 0) => ["rays", "share", "smooth"],
+                _ => ["first rays", "first share", "first smooth"],
+            },
         );
         self.lighting.run(work, frame, &on.lighting, &self.steam_light.read, &on.lit);
         work.mark("surfaces");
-        self.steam_march.composite_back(work, frame, &on.steam, &on.lit);
+        self.steam_march.composite_back(work, frame, steam, &on.lit);
         work.mark(if mirror { "mirror lay" } else { "lay behind" });
         self.plume.run(work, frame, &on.plume, &on.lit);
         work.mark(if mirror { "mirror jet" } else { "jet" });
-        self.steam_march.composite_front(work, frame, &on.steam, &on.lit);
+        self.steam_march.composite_front(work, frame, steam, &on.lit);
         work.mark(if mirror { "mirror lay" } else { "lay before" });
     }
 }
@@ -145,7 +149,7 @@ impl View {
         // The film of water is never flat, so nobody can tell how finely the cloud in it was drawn.
         let mirror = Canvas::new(gpu, passes, size.map(|s| s.div_ceil(2)), &nothing, 2 * scale);
         let canvas = Canvas::new(gpu, passes, size, &mirror.lit, scale);
-        let taa = passes.taa.images(gpu, size, &canvas.lit, &canvas.images.depth, &canvas.steam.moved);
+        let taa = passes.taa.images(gpu, size, &canvas.lit, &canvas.images.depth, canvas.steam.moved());
         let glare = passes.glare.images(gpu, size, &taa.results, &canvas.lit);
         let flash = passes.reduced_flash.images(gpu, glare.quarter(), glare.veil());
         View {
@@ -193,10 +197,11 @@ impl View {
         let mut clock = p.profiler.take();
         let work = &mut Work::new(encoder, clock.as_mut());
         p.steam_light.run(gpu, work, frame, &mut p.steam, now);
-        p.paint(work, mirrored, scene, scene.reflected_count, &self.mirror, &now.rays, true);
-        p.paint(work, frame, scene, scene.index_count, &self.canvas, &now.rays, false);
+        work.mark("steam light");
+        p.paint(work, mirrored, scene, scene.reflected_count, &self.mirror, now, true);
+        p.paint(work, frame, scene, scene.index_count, &self.canvas, now, false);
         p.meter.run(work, frame, &self.meter, self.size);
-        p.taa.run(work, frame, &self.taa, turn);
+        p.taa.run(work, frame, &self.taa, now);
         work.mark("averaging");
         p.glare.run(work, frame, &self.glare, turn);
         p.reduced_flash.run(work, frame, &self.flash, turn);

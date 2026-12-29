@@ -42,7 +42,6 @@ embed!(
     "steam_air_smooth",
     "steam_light",
     "steam_march",
-    "steam_gather",
     "steam_composite"
 );
 
