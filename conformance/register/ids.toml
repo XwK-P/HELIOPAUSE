@@ -920,17 +920,17 @@ TCH-09 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "12
 TCH-10 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "0b477479" }
 TCH-11 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "a7f5f806" }
 TCH-12 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "fc39b7ca" }
-TCH-13 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "b9b1cff9" }
-TCH-14 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "9fe5dfdc" }
-TCH-15 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "b365f5d5" }
+TCH-13 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "47b7a4fe" }
+TCH-14 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "8e429559" }
+TCH-15 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "7cd31dca" }
 TCH-16 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "968fcaa5" }
 TCH-17 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "581d595b" }
-TCH-18 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "cebe13f2" }
+TCH-18 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "3dba10db" }
 TCH-19 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "21af966c" }
 TCH-20 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "256aae39" }
 TCH-21 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "51679f7e" }
-TCH-22 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "87d8b891" }
-TCH-23 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "c88a6591" }
+TCH-22 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "6d8e6543" }
+TCH-23 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "7db7d2ec" }
 THP-V1 = { in = "docs/simulation/06-thermal-and-power.md", limit = "0.1", words = "c98f7100" }
 THP-V10 = { in = "docs/simulation/06-thermal-and-power.md", limit = "5%", words = "91efaacc" }
 THP-V11a = { in = "docs/simulation/06-thermal-and-power.md", limit = "5%", words = "9d05bf9b" }
