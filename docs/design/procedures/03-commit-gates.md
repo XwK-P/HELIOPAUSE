@@ -92,6 +92,10 @@ There is one Commit for all of it. A part that has to be mounted is a day more i
 | Time | 2, in seconds |
 | Mass, temperature, speed of a shaft, water | none |
 | Thrust, flow, vibration | 1 |
+| Pressure of the air, inside a cabin and out, in kPa | 1, and none from 100 kPa on |
+| Height | 1 in km, none in m under 1 km |
+| Speed of a vehicle | 2 in km/s, none in m/s under 1 km/s |
+| Load, angle, turn rate, voltage | 1 |
 
 For the supplied firing:
 
@@ -127,7 +131,7 @@ It is always on the Console, at the lower right, with or without an open gate. F
 - **A row of a limit** shows, from the left: its name, the live value, the limit in small letters 9 parts of 28 high, and never under 9 pixels, and in the last cell the mark of its state: a hollow circle for go, a filled one with a stroke through it for no go. It is round because a box is a caution or a warning (4.5). The unit stands once, with the limit. Where there is room, the word "go" or "no go" stands before the mark, and where there is more, the planned value with its band before that. Name, value and mark are never left out.
 - **A sentence that is wider than its row** ends at a whole word with an open mark, and one action on the row shows it whole at the place of the wordings (5.5). The sentences printed here for the supplied firing fit at every window and text size.
 - **"Opens in about"** comes from the prediction. Where there is none, or when its time has passed, it says "Opens later". What the text waits for just now is in the steps panel (4.1).
-- **The way out** of any gate is the first `note` of its `else` block. If it has none, it is the words of the `stop` or `abort` in it. If it has neither, it is "goes on with the text".
+- **The way out** of any gate is the first `note` of its `else` block. If it has none, it is the words of the `stop` or `abort` in it. If it has neither, it is "goes on with the text". Where the block starts another text or calls the ending, the rule of [8.8](08-the-first-flight.md#88-the-gates-and-the-ways-out) says what is shown.
 - **After the go gate,** when the text has no further gate, the panel keeps the answer that was given, with its time, and the locked Call. The place never becomes empty, and nothing else uses it until the test has ended.
 
 ## 3.5 Go, no go, and going past a limit

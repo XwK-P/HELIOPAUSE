@@ -16,14 +16,14 @@ One vehicle, two places to fly it from (GDD 5.2). The cockpit is a panel of real
 
 | Part | In the cockpit | On the ground's Console |
 |---|---|---|
-| That stays with the seat: `guidance` with `nav`, `jets`, `capsule`, `chutes` | Everything that step 1 of 5.6 shows | The same |
+| That stays with the seat: `guidance` with `nav`, `jets`, `capsule`, `chutes` | Every channel. Nothing is put away, because nobody rearranges a cockpit | Everything that step 1 of 5.6 shows |
 | That leaves on the way: `engine`, the tanks, `tower` | A folded bank (step 8 of 5.6), and in it only what is always on the Console, guarded, or part of an axis other than `systems` | Everything that step 1 shows |
 | That stands on the ground: `pad` | Nothing | Everything that step 1 shows |
 
 - **Whether a part stays** is read off the assembly: what is on the same side of every separation as the seat. Nobody lists it by hand.
 - **The rule works for any vehicle.** The seat knows what can kill the person in it and what they can act on. The rest is for the ground, which has the room and the people.
 - **What isn't there can still be asked.** One step closer (5.6) works in the cockpit too, and shows one bank whole on the glass.
-- **The readings are the same,** sensor by sensor, but the ground has them later and only while a radio link is open. Each reading on the ground is the last one received. When it is older than 2 s, its age stands in place of the plan's figure, and the needle stays where it was, in dim ink. The caution for a lost link is in 9.9.
+- **The readings are the same,** sensor by sensor, but the ground has them later and only while a radio link is open. Each reading on the ground is the last one received. When it is older than 2 s, its age stands in place of the plan's figure, and the needle stays where it was, in dim ink. A ship that hears the capsule hands on what it hears. The caution for a lost link is in 9.9.
 - **The ground commands too.** An order given there travels by radio and acts when it arrives. If no link is open, the control says so and does nothing. In this flight the way takes a few thousandths of a second. Where it takes longer, the control shows the order on its way (technical design 05, section 8).
 - **An order from the seat and one from the ground weigh the same.** Both are the player's hand, and the later one counts.
 - **When the pad's wire falls off** at liftoff, its readings end as "no reading", without a caution. They were the pad's, and the flight has left it.
@@ -40,20 +40,21 @@ The rows follow 5.4. The controls of the pad stand beside their answers as they 
 | `guidance.gyros` | `guidance.level` |
 | `jets.supply` | `jets.gas_pressure` |
 | `capsule.power` | `capsule.bus_voltage` |
+| `capsule.radio` | `capsule.link` |
 | `capsule.oxygen` | `capsule.oxygen_pressure` |
 | `capsule.fan` | `capsule.co2_pressure` |
 | `capsule.vent` | `capsule.outside_pressure`, `capsule.cabin_pressure` |
 | `chutes.drogue`, `chutes.main` | `chutes.drogue_open`, `chutes.main_open` |
-| `tower.fire` | `nav.load` |
 
 | Bank | Row | Channels, in order |
 |---|---|---|
 | guidance | 1 flying | `attitude`, `guidance.pitch`, `guidance.yaw`, `guidance.roll`, `nav.turn_rate`, `nav.altitude_msl`, `nav.inertial_speed`, `nav.q`, `nav.load`, `nav.climb_rate`, `nav.ground_speed`, `nav.angle_of_attack`, `nav.off_the_zone` |
-| guidance | 2 gyros | `guidance.gyros`, `guidance.level`, `guidance.zero`, `guidance.stick_law` |
-| capsule | 1 power | `capsule.power`, `capsule.lights`, `capsule.radio`, `capsule.bus_voltage`, `capsule.battery_level`, `capsule.cabin_pressure` |
+| guidance | 2 gyros | `guidance.gyros`, `guidance.level`, `guidance.zero`, `guidance.stick_law`, `guidance.ram_pressure` |
+| capsule | 1 power | `capsule.power`, `capsule.bus_voltage`, `capsule.radio`, `capsule.link`, `capsule.battery_level`, `capsule.cabin_pressure` |
 | capsule | 2 air | `capsule.oxygen`, `capsule.oxygen_pressure`, `capsule.fan`, `capsule.co2_pressure` |
-| capsule | 3 more air | `capsule.oxygen_level`, `capsule.cabin_temp`, `capsule.vent`, `capsule.outside_pressure` |
-| capsule | 4 coming down | `capsule.separate`, `capsule.bag`, `capsule.shield_temp`, `capsule.down` |
+| capsule | 3 cabin | `capsule.oxygen_level`, `capsule.cabin_temp`, `capsule.lights` |
+| capsule | 4 outside | `capsule.vent`, `capsule.outside_pressure`, `capsule.shield_temp`, `capsule.down` |
+| capsule | 5 leaving | `capsule.separate`, `capsule.tower_on`, `capsule.bag` |
 | jets | 1 | `jets.supply`, `jets.gas_pressure`, `jets.level` |
 | chutes | 1 | `chutes.drogue`, `chutes.drogue_open` |
 | chutes | 2 | `chutes.main`, `chutes.main_open`, `chutes.release` |
@@ -88,30 +89,30 @@ Where it doesn't fit, step 10 holds: the guarded controls stay in view at the he
 
 - **Dynamic pressure** has a scale by powers of ten, from 10 Pa to 100 kPa, on its gauge and on its strip. When the value is less than twice its uncertainty, the gauge says "no air", and its needle rests on the lower stop. In this flight that is at about 79 km, 2:29 on the way up. That is no fault, and it lights nothing.
 - **Height** has the Kármán line as a thin stroke with its name on the strip: "Kármán line, 100 km (a convention)". Nothing happens at it, and no voice says it.
-- **So the first boundary is a reading** (GDD 6.1, 12.3): dynamic pressure falls along its Line until there is none, and the vanes and the stick answer less and less until only the jets do. The player sees that before the height passes 100 km, and sees that the two are not the same thing.
+- **So the first boundary is a reading** (GDD 6.1, 12.3): dynamic pressure falls along its Line until there is none. The rudders on the fins lose their grip with it, and after the cutoff only the jets turn the vehicle. The player sees that before the height passes 100 km, and sees that the two are not the same thing.
 - **The planned mark** of a reading in flight is the predicted trace at this moment, with its band, as in 5.5.
 
 ## 9.5 Where it all hangs
 
 The panel has the regions of 5.2, without the frame: annunciators over the whole width, the right column with a quarter of it, and the space for banks and strips. Three things differ from the ten steps:
 
-1. **The right column** has "Who flies" (9.6) at its top, then the steps panel, then the gate panel.
+1. **The right column** has "Who flies" (9.6) at its top, then the steps panel, then the gate panel. The steps panel ends with "Abort the flight" in two rows. Over it stands the row of the way out, and over that the row "By hand".
 2. **No bank is folded but those of 9.2,** and the player can't fold any. The banks are placed one by one, the widest first, and equally wide ones in the order of the first control that the texts move. Each goes to the highest place where it fits, and of equally high ones to the leftmost.
 3. **The strips** take the rows under the lowest bank.
 
 For the first flight, by the script:
 
 ```text
-annunciators     at  0, 0   68 × 2    23 of them
+annunciators     at  0, 0   68 × 2    25 of them
 guidance         at  0, 2   31 × 11
-capsule          at 31, 2   20 × 11
+capsule          at 31, 2   20 × 13
 chutes           at  0,13   15 × 5
 oxygen           at 15,13   11 × 6    folded
-alcohol          at 26,13   11 × 6    folded
-tower            at 37,13   11 × 4    folded
-engine           at 37,17   11 × 5    folded
-jets             at  0,18    9 × 5
-strips           at  0,23   51 × 12    4 of 3 rows
+alcohol          at 26,15   11 × 6    folded
+tower            at 37,15   11 × 4    folded
+engine           at  0,18   11 × 5    folded
+jets             at 11,19    9 × 5
+strips           at  0,24   51 × 9    3 of 3 rows
 who flies        at 51, 2   17 × 8
 steps            at 51,10   17 × 7
 gate             at 51,17   17 × 18    9 limits at most
@@ -119,11 +120,11 @@ gate             at 51,17   17 × 18    9 limits at most
 
 - **It never changes in a flight,** and it is the same in every flight of the vehicle. A cockpit is learned by hand. So the player can't move its instruments either. The strips can be chosen (5.8).
 - **A vehicle whose banks don't fit** gets a larger panel: 6 cells more in width and 3 in height, until they do. The content check says how large it is, and the cabin has to have the wall for it.
-- **Everything is within reach.** The shoulders are 0.75 m from the panel, and its far corner is 0.9 m from the nearer one. Under high load an arm can't be lifted, so nothing that is needed above 3 g is only on the panel: the abort handle, the stick with its button for "acknowledge", and the parachutes, which open by the text.
+- **Everything is within reach.** The shoulders are 0.75 m from the panel, and its far corner is 0.9 m from the nearer one. Under high load an arm can't be lifted. So whatever may be needed above 3 g is at the hands too: the abort handle at the left, and on the head of the stick go under its guard, no go, and the button that acknowledges. The gate of the tower opens at 4.4 g. The parachutes open by the text.
 
 ## 9.6 Who flies
 
-"Who flies" is a table on the panel and on the ground's Console, 13 × 8 cells. Its rows are "All" and six axes. Its columns are "Procedure", "Copilot" and "You".
+"Who flies" is a table of at least 12 × 8 cells: a title, and one row each for "All" and the six axes. Its columns are the name, 3 cells wide, "Procedure" with 4, "Copilot" with 3 and "You" with 2. A wider column gives the rest to the name. It stands at the top of the right column, in the cockpit and on the ground's Console. Where that would leave the steps panel less than 3 rows, it is one row, "Who flies: Procedure" or "Who flies: mixed", and one action opens it over the space for banks and strips.
 
 | Axis | Its controls |
 |---|---|
@@ -140,12 +141,12 @@ gate             at 51,17   17 × 18    9 limits at most
 **The Copilot** flies as a person would, with the same controls and in plain sight:
 
 - **What it aims at** is what the running text last wanted for the controls of the axis: the hollow marks. For an angle it moves the stick until the solid mark lies in the hollow one. For a switch or a verb it moves the switch, and it opens the guard first.
-- **When it does so:** at the order of the text, and within 0.5 s of it for a verb. So a flight with the Copilot on every axis meets the same gates and ends the same as one by the Procedure.
+- **When it does so:** a verb or a switch at the grid time of the text's order. It knows the text, so its hand is on the guard before. Only the stick has the delay and the uncertainty of a trained person. So a flight with the Copilot on every axis meets the same gates and ends within the band of one by the Procedure, and the Help changes no outcome (GDD 8.3).
 - **Every control it holds is marked "Copilot"** (interface direction). The mark takes the place of the hand's.
 - **It says what each input is for** with the sentence of the statement that wanted it, in the caption row: "Copilot: Let the tower go." It isn't said on the loop, because it is no call.
 - **Where no text runs,** or the running one wants nothing for the axis, it holds the three angles as they were, and moves nothing else.
 - **It never answers a gate, never aborts and never acknowledges.** These are the player's.
-- **It is a Procedure itself,** shipped with the game, one for each axis (technical design 05). It has the uncertainty and the delay of a trained person and no secret knowledge: it reads what the panel shows.
+- **It is a Procedure itself,** shipped with the game, one for each axis (technical design 05). It has no secret knowledge: it reads what the panel shows.
 
 **Until when:** the title row of the table has a switch, "until I change it" or "until the next gate". With the second, every axis goes back at the next gate to the one who had it before. So one phase can be handed over and no more.
 
@@ -162,12 +163,13 @@ gate             at 51,17   17 × 18    9 limits at most
 - **"Abort the flight"** is the last thing in the steps panel, where "Stop the test" stands at the Stand, and in the cockpit it is also the handle at the left hand. Both have a guard and are the command `AbortRun`. On the desk and in the seat its place never changes.
 - **Over it stands the way out,** always, with and without an open gate: what the abort would do now, and until when. What that is and where it comes from is in [8.8](08-the-first-flight.md#88-the-gates-and-the-ways-out).
 - **With nothing running** the control does nothing, and says so: "Nothing runs. Each control is yours."
-- **After an abort the hand comes back.** While the ending itself runs, a control that it has set can't be taken (4.4). When it has started the entry, that is a run like any other, and every axis can be taken. The ending of the ascent takes at most 3 s.
+- **An abort takes everything out of the hand.** By the handle, by a rule, by an `abort` in the text such as the no go for the tower, or by a fault: every axis and every verb goes back to the text, and every Copilot ends. A player who flew all six axes themselves would otherwise have to open the parachutes too, in the worst minute of the flight. Who holds the stick at that moment feels it go stiff, and "Who flies" shows "Procedure" in every row.
+- **After it the hand can take again.** While the ending's own block runs, a control that it has set can't be taken (4.4). That of the ascent takes at most 4 s. The entry that it starts is a run like any other, and every axis and verb can be taken. The ending of the entry itself lasts longer, but it holds only the two parachutes, the bag and the air inlet.
 - **The clock** goes to 1x at an abort and stays until the player changes it.
 
 ## 9.8 The strips in flight
 
-- **The list,** in this order: height, dynamic pressure, inertial speed, load, chamber pressure, the level of each tank. The cockpit has the first four of it. The Call of the go gate is on the strip of its reading: `highest-point` on that of the height.
+- **The list,** in this order: height, dynamic pressure, inertial speed, load, chamber pressure, the level of each tank. The cockpit has the first three of it. The Call of the go gate is on the strip of its reading: `highest-point` on that of the height.
 - **The player chooses how much time a strip shows:** 30 s, 2 min, 10 min, or the whole flight. It is one switch for all strips at the left end of the lowest one. It starts at 2 min.
 - **The paper stands still.** The live mark walks along it. When it has passed four tenths of the width, the paper moves by a tenth of the width at once. So the way ahead is always longer than the way behind, and nothing ever glides.
 - **The figures count from the liftoff,** first the planned one and then the real one. Before it they count down. In the entry they go on counting.
@@ -182,24 +184,27 @@ They add to [4.6](04-running-a-test.md#46-the-limits-at-the-stand), and the rule
 |---|---|---|---|---|
 | `nav.q` | Dyn. pressure | Over the rated one of the hull, 36 kPa | Over 1.25 times that | until the separation |
 | `nav.load` | Load | Over 0.8 of what a person stands (CRW-M12) | Over it | – |
+| `nav.altitude_msl`, `nav.inertial_speed` | Height, Speed | No valid value for 1 s, as for every reading that is always on the Console (4.6) | – | as below |
 | `nav.angle_of_attack` | Airflow angle | Over 5° for 1 s | Over 10° | until the separation, while the dynamic pressure is over 5 kPa |
-| Attitude | Attitude | More than 5° off what is asked for, for 3 s | – | while the Procedure or the Copilot has the axis |
+| Attitude | Attitude | More than 5° off where the turn that `guidance` has under way should be by now, for 3 s | – | while the Procedure or the Copilot has the axis |
 | `nav.turn_rate` | Turn rate | More than 5° per second over what is asked for, for 1 s | More than 20° per second over it | – |
-| `guidance.level` | Gyros | Not level while they are on, after 10 min | An angle has no valid value | – |
-| `jets.gas_pressure` | Jets gas | Under 0.8 of rated | – | while the supply is open |
+| `guidance.level` | Gyros | Not level any more | An angle has no valid value | from the first time they were level after switching on |
+| `jets.gas_pressure` | Jets gas | Under 0.8 of rated | – | from 1 min after the supply was opened until it is shut |
 | `jets.level` | Jets level | 0.3 or less | 0.1 or less | until the capsule is down |
 | `capsule.cabin_pressure` | Cabin | Under 34.5 kPa | Under 25 kPa | while a person is aboard |
 | `capsule.oxygen_pressure` | Oxygen part | Under 17 kPa | Under 12 kPa | the same |
+| `capsule.oxygen_level` | Oxygen left | 0.3 or less | 0.1 or less | the same, until the capsule is down |
 | `capsule.co2_pressure` | CO₂ part | Over 1 kPa | Over 2 kPa | the same |
 | `capsule.cabin_temp` | Cabin temp. | Over 45 °C | – | the same |
 | `capsule.battery_level` | Charge | 0.3 or less | 0.1 or less | – |
 | `capsule.bus_voltage` | Voltage | Under 0.9 of nominal for 1 s | Under 0.8 of it, where parts begin to drop out (THP-M11) | while the battery is on |
 | `capsule.shield_temp` | Heat shield | – | Over what its material stands (THP) | – |
-| `capsule.radio` | Radio | No link for 5 s | – | while the radio is on |
+| `capsule.link` | Radio | No link for 5 s | – | while the radio is on, where the predicted trace has a link |
 | `chutes.drogue_open` | Drogue | Not open 3 s after the order | – | – |
 | `chutes.main_open` | Main | Under 0.9 open 8 s after the order | Not open 4 s after the order | – |
 
 - **For a flight that goes as planned none of these lights,** as at the Stand. At its highest, 11.1 g, the load reaches 65% of what a person stands.
+- **A reading of `nav` or `guidance` can only be missed once it was there.** Until the gyros are level for the first time it has no valid value, and that lights nothing.
 - **In flight a warning is also spoken** ([10.2](10-the-loop-and-the-checks.md#102-what-is-said-in-a-flight)).
 - **When the booster has left,** its annunciators go dark and stay dark. A part that went by an order isn't lost.
 

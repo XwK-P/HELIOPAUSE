@@ -80,7 +80,7 @@ Those that aren't here stand in 1.2. In a flight "the test" becomes "the flight"
 | `quiet K` | Don't stop the clock for {K}. |
 
 - **A plain gate and a gate by itself** differ in who gives the go, and `gate hold` in what happens when nobody answers. [3.6](03-commit-gates.md#36-what-a-gate-does-by-itself) has all of it. Whoever asks what the first words mean gets the row of that table.
-- **`burn` counts its bound from the ignition,** and its sentence says so: "After 8 min of burning, stop the flight with "long burn"."
+- **`burn` counts its bound from the ignition.** So in the ending of its bound "After {T}" becomes "After {T} of burning": "After 8 min of burning, stop the flight with "long burn"."
 - **What a `when` or `whenever` runs** may run beside the rest of the text. Its block is therefore drawn with the same line at its side that `together` has.
 - **`quiet`** has a name for each stop of the clock in the text pack, such as "a change of sphere".
 
@@ -110,7 +110,7 @@ They add to the second table of 1.2.
 | `sqrt(E)`, `E^2`, `E^3` | the square root of {E}, {E} squared, {E} cubed |
 | `sin(E)` and its kin | the sine of {E}, and so on |
 | `-E` | minus {E} |
-| `0.05 g0`, `90 deg`, `3 m/s` | the number with its unit as written, "g0" shown as "g" and "deg" as "°" |
+| `0.05 g0`, `90 deg`, `3 m/s` | the number with its unit as written, "g0" shown as "g", "deg" as "°", and "deg/s" as "° per second" |
 
 - **Between two points a table goes in a straight line,** and beyond its ends it keeps the last value. The view says so when it is asked, and draws the line beside the grid where there is room.
 - **"Its uncertainty"** is one standard deviation. That too is said when it is asked.

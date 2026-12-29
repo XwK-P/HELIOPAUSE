@@ -506,7 +506,11 @@ def height_of(p):
 
 for s in walk(entry.abort):
     if s[0] == "until":
-        print(f"  outside pressure over {phrase(s[2][2])}: under {height_of(si(s[2][2])) / 1e3:.1f} km")
+        outside, ram = s[2][1:]
+        there = height_of(si(outside[2]))
+        now = min((r for r in rec if r[T] > apex[T]), key=lambda r: abs(r[HT] - there))
+        print(f"  {phrase(outside)}: under {there / 1e3:.1f} km, with a ram pressure of {now[Q] / 1e3:.1f} kPa in this flight")
+        check(now[Q] < si(ram[2]), f"there the ram pressure doesn't hold the parachute back: {phrase(ram)}")
 
 # An abort on the pad: the escape motor (PRP-M14) lifts the capsule and the tower straight up.
 mass, speed, high, t = mission.MR3["mcap"] + 538.0, 0.0, 0.0, 0.0
@@ -529,19 +533,36 @@ check(top[1] > 150, "that is high enough for the main parachute, which needs abo
 # ------------------------------------------------------- 4. the ways out
 
 
-def first_note(block):
-    return next((s[2] for s in walk(block) if s[0] in ("note", "stop", "abort")), "goes on with the text")
+def first_note(block, p, armed=True):
+    """What a way out says (8.8): the first note, also of the text that is started or of the ending that an abort calls."""
+    for s in block:
+        if s[0] == "note":
+            return s[2]
+        if s[0] == "stop":
+            return s[2]
+        if s[0] == "abort":
+            return first_note(p.abort, p, armed)
+        if s[0] == "start":
+            return first_note(texts[s[2]].body, texts[s[2]], armed)
+        inner = {"step": lambda: s[3], "if": lambda: s[3] if armed else s[4], "together": lambda: s[2][0]}.get(s[0])
+        found = inner and first_note(inner(), p, armed)
+        if found:
+            return found
+    return None
 
 
 print("\nThe ways out:")
 for p in texts.values():
     for g in (s for s in every(p) if s[0] == "gate"):
-        print(f"  {g[3]}: no go: {first_note(g[-1])}, within {phrase(g[6])}")
-    for s in p.abort:
-        if s[0] == "if":
-            print(f"  ending of {title[p.id]}: {first_note(s[3])} while {phrase(s[2])}; otherwise {first_note(s[4])}")
-    if not any(s[0] == "if" for s in p.abort):
-        print(f"  ending of {title[p.id]}: {first_note(p.abort)}")
+        print(f"  {g[3]}: no go: {first_note(g[-1], p)}, within {phrase(g[6])}")
+    says = [first_note(p.abort, p, armed) for armed in (True, False)]
+    print(f"  ending of {title[p.id]}: {says[0]}" + (f" while the tower is armed, then {says[1]}" if says[0] != says[1] else ""))
+table = " ".join(" ".join(r) for r in rows(section(D8, "8.8")))
+for p in texts.values():
+    for words in {first_note(g[-1], p) for g in every(p) if g[0] == "gate"} | {first_note(p.abort, p, armed) for armed in (True, False)}:
+        if p is not drain:
+            check(words.strip('".') in table, f"the table of 8.8 has {words}")
+check(moment := next(s for s in walk(count.body) if s[0] == "gate"), "the go gate stands in the text that the Commit starts")
 
 # -------------------------------------------------------- 5. the cockpit
 

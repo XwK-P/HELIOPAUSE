@@ -49,7 +49,7 @@ The rules of 4.9 hold: nothing is said that no instrument has shown, each line i
 | The load passes 0.05 g on the way down | The person aboard | "I have weight again." |
 | The load has fallen by a fifth from its highest on the way down | CABIN | "Highest load, 11 g. It is falling." |
 | `drogue_open` reads 0.9, `main_open` reads 0.9 | The person aboard | "The drogue is open." "The main parachute is open." |
-| The capsule is down | CONTROL | The note of the text. Then 4 s later RECOVERY: "The ship sees you." if one is within 50 km |
+| The capsule is down | CONTROL | The note of the text. Then 4 s later RECOVERY: "The ship hears you." if there is a link |
 | A caution | The position of its reading | "Cabin pressure, caution." |
 | A warning | The same | "Cabin pressure, warning." with the reading: "30 kilopascal." |
 | An abort, a rule that trips, a run that gives up | CONTROL | "Abort, abort, abort." and the words of the rule. Then the note of the ending |
@@ -65,15 +65,15 @@ The rules of 4.9 hold: nothing is said that no instrument has shown, each line i
 
 ## 10.3 Checks
 
-They continue [6.1](06-checks-and-open-points.md#61-checks). PRC-05 already aborts the ascent at every statement, and PRC-16 already flies with the Copilot on every axis. "The planned flight" is the supplied vehicle with the four texts, the values of 8.10, and each gate answered with go 1 s after it opens.
+They continue [6.1](06-checks-and-open-points.md#61-checks). PRC-05 already aborts the ascent at every statement, and PRC-16 already flies with the Copilot on every axis. "The planned flight" is the supplied vehicle with the four texts, the values of 8.10, and each gate answered with go when it opens.
 
 | Check | What is measured | Pass | Source of the pass value | Where it runs |
 |---|---|---|---|---|
 | PAC-25 | The tables of documents 7 to 9 against the grammar, against BEN and against each other, the four texts, and the flight that comes of them: `checks/check_first_flight.py` | It ends with the code 0, and no line of its output begins with "FAIL" | The script | Component test |
-| PAC-26 | The four files of 8.3 to 8.6 in the game's packs, compiled against the supplied vehicle | They are the texts printed there, to the letter, and compile without a message. 36, 63, 39 and 19 numbered lines | 8.3 to 8.6 | Component test |
+| PAC-26 | The four files of 8.3 to 8.6 in the game's packs, compiled against the supplied vehicle | They are the texts printed there, to the letter, and compile without a message. 38, 64, 39 and 20 numbered lines | 8.3 to 8.6 | Component test |
 | PAC-27 | The sentences that the game shows for the four texts and for one text made for the test that has every statement and expression of the language | The first four equal what the script prints, the fifth is filled from the tables of 1.2 and 7: 0 differences | 1.2, 7 | Component test |
 | PAC-28 | The planned flight in time | Its events in the order of 8.7. With the figures of the reconstruction, each within 2 s of it up to the separation and within 2% after that | 8.7 | Headless mission |
-| PAC-29 | The way out shown, read at 100 moments spread evenly from the arming of the tower to the order for the main parachute, and at each the abort given in a copy | The first `note` that the run comes to is the one that was shown: 100 of 100. Each "until" that is shown lies within 0.5 s of the moment at which the row changes | 8.8 | Headless mission |
+| PAC-29 | The way out shown, read at 100 moments spread evenly from the start of the engine to the order for the main parachute, and at each the abort given in a copy, with a Copilot on one axis and all others in the player's hand | The first `note` that the run comes to is the one that was shown, and the capsule comes down on an open main parachute: 100 of 100. Each "until" that is shown lies within 0.5 s of the moment at which the row changes | 8.8 | Headless mission |
 | PAC-30 | The entry with every channel of `nav` made invalid at 20 moments spread evenly from the separation to 10 km on the way down | Drogue and main parachute open where the outside pressure passes 45 and 70 kPa, to 1 s: 20 of 20 | 8.5 | Headless mission |
 | PAC-31 | The result of a flight: planned, no go at each gate that asks, an engine that reaches 0.8 of its pressure, the abort handle in the count, in the climb and in the entry, a rule that trips, a lost capsule | 1; 2, 2 and 1; 2; 3, 3 and 3; 4; 5 | 8.11 | Headless mission |
 | PAC-32 | The panel of the cockpit, for the supplied vehicle and one with a second set of parachutes | The rectangles of 9.5, to the cell. The second panel holds everything that 9.2 wants, nothing overlaps, and there are at least 3 strips | 9.2, 9.5 | Component test |
@@ -83,7 +83,7 @@ They continue [6.1](06-checks-and-open-points.md#61-checks). PRC-05 already abor
 | PAC-36 | A verb kept by the hand: the tower's, over its gate, in the planned flight and before an abort | The text's order is dropped, logged and named. The ending lets the tower go all the same | 9.6 | Component test |
 | PAC-37 | Annunciators in the planned flight with 20 vehicles from different seeds. And each row of 9.9 with a made reading | None lights in the 20. Each row lights at its figures and not before | 9.9 | Headless mission |
 | PAC-38 | The strips over the planned flight at each of the four lengths, and the gauge of the dynamic pressure | The paper moves only in jumps of a tenth, and more of it lies ahead of the live mark than behind. The gauge says "no air" exactly while the value is under twice its uncertainty | 9.4, 9.8 | Component test |
-| PAC-39 | What is said: the captions of the planned flight, of a no go for the tower, of an abort at 100 s, and of a leak in the cabin with the link cut | The lines of 10.2 that belong to each, with their speakers, each within 0.1 s of when its reading shows it, plus the light time. No call has more than 7 lines | 10.2 | Headless mission |
+| PAC-39 | What is said: the captions of the planned flight, of a no go for the tower, of an abort at 100 s, and of a leak in the cabin with the link cut | The lines of 10.2 that belong to each, with their speakers, each within 0.1 s of when its reading shows it, plus the light time. No call has more than 6 lines | 10.2 | Headless mission |
 
 **Who has to make them pass:**
 
@@ -113,14 +113,15 @@ What a machine can't measure is on the feel list: whether the gate of the tower 
 
 - **The channels of 8.2** with their kinds, their phrases and their short names. Other names are fine, and the texts follow.
 - **Two new fields for each family:** `axis` for a control (9.6) and `position` (10.1). And the rows of 9.3.
+- **Rudders on the fins** of the booster, coupled with its vanes, so that the air can be felt to go (8.2, 9.4).
 - **Rated figures** that the texts and cautions use: `jets.design.gas_pressure`, the highest dynamic pressure of the hull, what the heat shield stands.
 - **The landing bag.** On water a capsule of this size at 8.9 m/s peaks at 26 g without one, and on land at 49 to 65 g (SRF-M9). An abort on the pad may come down on land.
 - **Which engine the booster has.** GDD 12.3 says "the same engine", and the campaign (2.10) says another one. A rough run says that the supplied engine at 1.07 of its thrust lifts a capsule of 1.4 t to between 97 and 157 km, with a booster of 1.1 to 0.7 t without its liquids, and one of 1.8 t to less than 100 km. The texts are right for both, and only their numbers change.
 
 **The technical design** (documents 05 and 06)
 
-- **The go gate of a flight** is the first `gate` that it reaches, in the run of the Commit or in one that it started. Now a run begun by `start` has none.
-- **An ending holds back the hand** only while its own block runs, and not in a run that it has started (9.7).
+- **An abort takes every channel of the vehicle out of the hand** and ends the Copilot (9.7). Section 7 has now only that the ending writes above the hand.
+- **An ending holds back the hand** only while its own block runs. In section 7 the runs that it starts do so too (9.7).
 - **What the running text last wanted** for a control must be readable for the Copilot's text, such as `guidance.pitch.wanted` (9.6).
 - **A new kind of control,** `command.stick`: from −1 to 1, and back to 0 when it is let go.
 - **Two more things that the core works out:** the ways out with their times (8.8), and who has each axis.
@@ -145,7 +146,8 @@ What a machine can't measure is on the feel list: whether the gate of the tower 
 ## 10.6 Decided here, and easy to change
 
 - One flight is four texts, and the entry is the same after a good ascent and after an abort (8.1).
-- The abort handle fires the tower on the pad too. The calm way out there is the no go (8.8).
+- Until the go every way out drains the tanks, and from the go on the abort handle fires the tower, on the pad too (8.8).
+- An abort gives everything back to the text (9.7).
 - A no go for the tower ends the flight and saves the capsule. It doesn't mean "keep the tower for now" (8.8).
 - The cockpit doesn't have the pad's controls, and those of the booster only where they are guarded, always there, or part of an axis (9.2).
 - The player can't move the instruments of a cockpit (9.5).

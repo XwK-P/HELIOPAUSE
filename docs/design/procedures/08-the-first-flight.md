@@ -8,16 +8,16 @@ The vehicle is `base.first-hop` ([campaign, 2.10](../campaign/02-era-1-fire.md#2
 
 | Text | Id | Runs | Ends with |
 |---|---|---|---|
-| Count | `base.first-hop-count` | From the cold panel until the tanks are full and the tower is armed | The ascent |
-| Suborbital ascent | `base.first-hop-ascent` | From the go to the separation of the capsule | The entry |
+| Count | `base.first-hop-count` | From the cold panel to the go | The ascent |
+| Suborbital ascent | `base.first-hop-ascent` | From the last seconds on the pad to the separation of the capsule | The entry |
 | Entry and splashdown | `base.first-hop-entry` | From the separation, or from an abort, until the capsule is down | The end of the flight |
 | Drain the tanks | `base.first-hop-drain` | Only after a no go, a stopped count or a shutdown on the pad | The end of the flight |
 
 - **Why four.** Each has its own ending, because "get me out" means something else in each. The entry is needed after a good ascent and after every abort alike. And each can later be changed, certified and reused by itself (GDD 5.11).
 - **The Commit names the first text,** and the others come with it, because the texts name each other with `start`. The plan on the Bench has the `given` lines of all of them, in groups under the title of each. So have the limits.
-- **One flight has one go gate:** the first `gate` that it reaches, in whichever of its runs. Here it is "Go for launch" in the ascent. Whoever aborts the count has never had a go.
+- **The go gate is the last thing in the count.** It is the first `gate` that the run of the Commit reaches (technical design 05, section 7), so it never goes by itself. And until the go the ending is that of the count, which drains the tanks. From the go on it is that of the ascent, which fires the tower.
 - **One flight has one result:** that of the first of its runs that didn't end at its last statement, by the table of 3.8. If all did, the flight reached its end. A unit that was lost makes it 5 all the same.
-- **A `start` ends the run that has it,** so nothing may stand behind it in its block. The new run begins at the next grid time and takes over what the old one had claimed. What the player's hand holds stays in the hand.
+- **A `start` ends the run that has it,** so nothing may stand behind it in its block. The new run begins at the next grid time and takes over what the old one had claimed. What the player's hand holds stays in the hand, except after an abort (9.7).
 - **The predicted trace** goes through all four, as far as the plan would.
 
 ## 8.2 The controls and readings that the texts need
@@ -33,10 +33,11 @@ The engine, the tanks and their sensors are those of [Articles and the Bench](..
 | `nav.q` | `measure.pressure` | the dynamic pressure | Dyn. pressure | yes | |
 | `nav.load` | `measure.load` | the load | Load | yes | |
 | `nav.climb_rate` | `measure.speed` | the climb rate | Climb rate | | |
-| `nav.ground_speed` | `measure.speed` | the speed over the ground | Ground speed | | |
+| `nav.ground_speed` | `measure.speed` | the speed seen from the ground | Ground speed | | |
 | `nav.angle_of_attack` | `measure.angle` | the angle to the airflow | Airflow angle | | |
 | `nav.turn_rate` | `measure.turn` | the turn rate | Turn rate | | |
 | `nav.off_the_zone` | `measure.height` | the distance from the zone to the computed splashdown | Off the zone | | |
+| `guidance.ram_pressure` | `measure.pressure` | the ram pressure | Ram pressure | | |
 | `guidance.gyros` | `command.switch`: off, on | the gyros | Gyros | | |
 | `guidance.level` | yes or no | the gyros are level | Level | | |
 | `guidance.zero` | `command.switch`: level, path | the zero of the angles | Zero | | |
@@ -58,6 +59,7 @@ The engine, the tanks and their sensors are those of [Articles and the Bench](..
 | `capsule.bus_voltage` | `measure.voltage` | the voltage | Voltage | | |
 | `capsule.lights` | `command.switch`: off, on | the cabin lights | Lights | | |
 | `capsule.radio` | `command.switch`: off, on | the radio | Radio | | |
+| `capsule.link` | yes or no | the radio has a link | Link | | |
 | `capsule.oxygen` | `command.switch`: shut, open | the oxygen of the cabin | Oxygen | | |
 | `capsule.oxygen_level` | `measure.level` | the oxygen left for the cabin | Oxygen left | | |
 | `capsule.oxygen_pressure` | `measure.pressure` | the oxygen pressure in the cabin | Oxygen part | | |
@@ -65,6 +67,7 @@ The engine, the tanks and their sensors are those of [Articles and the Bench](..
 | `capsule.fan` | `command.switch`: off, on | the cabin fan | Fan | | |
 | `capsule.cabin_pressure` | `measure.pressure` | the cabin pressure | Cabin | yes | |
 | `capsule.cabin_temp` | `measure.temperature` | the cabin temperature | Cabin temp. | | |
+| `capsule.tower_on` | yes or no | the tower is on the capsule | Tower on | | |
 | `capsule.separate` | `command.guarded` | Part the capsule from the booster | Separate | yes | sequence |
 | `capsule.shield_temp` | `measure.temperature` | the temperature of the heat shield | Heat shield | | |
 | `capsule.outside_pressure` | `measure.pressure` | the outside air pressure | Air pressure | | |
@@ -80,9 +83,13 @@ The engine, the tanks and their sensors are those of [Articles and the Bench](..
 | `pad.wind` | `measure.speed` | the wind at the pad | Wind | | |
 
 - **`nav` is no part.** Its readings are what the agency's navigation makes of all sensors together (simulation document 05, GNC-M14), and they stand in the bank of `guidance`. Attitude has the readings `nav.pitch`, `nav.yaw` and `nav.roll` with their rates. They share one face ([9.4](09-the-cockpit.md#94-faces-that-a-flight-adds)).
-- **`guidance` sits in the capsule** and steers with whatever can: the vanes of the engine while it burns, the jets after that. So a hand on the stick needn't know which it is.
-- **`guidance.zero`** says from where the three angles count. `level`: pitch from the horizon under the vehicle, yaw from the planned heading, roll from the heads-up position. `path`: from the path through the air, and all three are zero when the heat shield points exactly ahead.
-- **`guidance.stick_law`** is one of three laws of GNC-M7: `fine` turns by up to 4° per second and holds the attitude when the stick is let go, `coarse` does the same with up to 20° per second, and `direct` fires the jets as long as the stick is out and holds nothing.
+- **`nav.ground_speed`** is the whole speed relative to the turning Earth, the climb in it. So it grows from the first second of a climb straight up, and it isn't only the part along the ground.
+- **`nav.q` stays valid** on the pad and above the air. It reads about 0 there, with its uncertainty (GNC-M15).
+- **`guidance.ram_pressure`** is what the same probe measures, before any calculation. It is there when the gyros or the whole of `nav` are gone.
+- **`capsule.tower_on`** is a contact in the capsule. The tower's own channels are gone when it has left, and a text that reads one of them then has a fault (technical design 05, section 7).
+- **`guidance` sits in the capsule** and steers with whatever can: the vanes of the engine while it burns, the jets after that. So a hand on the stick needn't know which it is. The fins of the booster have rudders, coupled with the vanes, as the Redstone's had.
+- **`guidance.zero`** says from where the three angles count. `level`: pitch from the horizon under the vehicle, yaw from the planned heading, roll from the heads-up position. `path`: from the path through the air, and all three are zero when the heat shield points exactly ahead. When the zero changes, `guidance` writes the present attitude into the three settings, so a change of the zero alone never turns the vehicle.
+- **`guidance.stick_law`** is one of three laws of GNC-M7: `fine` turns by up to 4° per second and holds the attitude when the stick is let go, `coarse` does the same with up to 20° per second, and `direct` fires the jets as long as the stick is out and holds nothing. While an axis is in the hand its setting follows the attitude, and the wish of the run is the hollow mark. So when the stick is let go the vehicle stays as it is, and it turns to the wish of the run only when the axis is given back.
 - **Two settings of the engine,** `mixture_trim` and `igniter_delay`, stay at their defaults. No text of this flight moves them.
 - **There are no braking rockets.** GDD 12.3 lists none, and without them the capsule comes down 24 km farther out, nothing worse.
 
@@ -134,14 +141,21 @@ step "Fill the tanks":
   wait until abs(oxygen.level - oxygen_load / oxygen.design.capacity) < 0.01
       and abs(alcohol.level - alcohol_load / alcohol.design.capacity) < 0.01,
       at most 3 h else abort "The tanks don't fill"
-step "Arm the tower":
+step "Go or no go":
   set tower.arming to armed
+  gate "Go for launch" calls highest-point or comes-down-at
+      needs abs(oxygen.level - oxygen_load / oxygen.design.capacity) < 0.01
+      and abs(alcohol.level - alcohol_load / alcohol.design.capacity) < 0.01
+      and pad.nitrogen_pressure > 150 bar and guidance.level and jets.level > 0.95
+      and capsule.cabin_pressure > 95 kPa and capsule.battery_level > 0.8
+      and tower.arming is armed and pad.wind < 12 m/s within 2 h else:
+    start base.first-hop-drain
   start base.first-hop-ascent
 ```
 
 - **It begins with a cold panel.** No reading works and no order acts before the first line has switched the battery on (4.8). The hand can throw that switch too, and every other one here before the text comes to it. An order for what stands there already does nothing.
 - **It has no `limit`,** because at its start there is nothing to read.
-- **The person is aboard while the tanks fill,** and can leave them by the tower once it is armed.
+- **The person is aboard while the tanks fill.** Until the go every way out drains the tanks: the no go, the time running out, and the abort. Whoever wants off the pad faster has the controls for it once the tower is armed: part the capsule, then fire the tower.
 
 ## 8.4 The ascent
 
@@ -170,24 +184,19 @@ on abort:
     do tower.jettison
   else:
     note "The capsule leaves alone."
+    # An engine that still pushes would drive the booster into the capsule.
+    wait until engine.chamber_pc < 0.02 * engine.design.chamber_pressure, at most 4 s else continue
     do capsule.separate
+    do tower.jettison
   start base.first-hop-entry
 
-step "Go or no go":
+step "Hand over":
   set engine.throttle to throttle
   set guidance.zero to level
   set guidance.stick_law to fine
   set guidance.pitch to 90 deg
   set guidance.yaw to 0 deg
   set guidance.roll to 0 deg
-  gate "Go for launch" calls highest-point or comes-down-at
-      needs abs(oxygen.level - pad.oxygen_load / oxygen.design.capacity) < 0.01
-      and abs(alcohol.level - pad.alcohol_load / alcohol.design.capacity) < 0.01
-      and pad.nitrogen_pressure > 150 bar and guidance.level and jets.level > 0.95
-      and capsule.cabin_pressure > 95 kPa and capsule.battery_level > 0.8
-      and tower.arming is armed and pad.wind < 12 m/s within 2 h else:
-    note "Draining both tanks."
-    start base.first-hop-drain
 step "Ignition":
   note "Recorders on."
   set pad.oxygen_fill to off
@@ -231,6 +240,8 @@ step "Leave the booster":
   # The engine still pushes for some seconds after the order to stop.
   wait until engine.chamber_pc < 0.02 * engine.design.chamber_pressure, at most 10 s else continue
   wait 5 s
+  if capsule.tower_on:
+    abort "The tower is still on"
   do capsule.separate
   start base.first-hop-entry
 ```
@@ -238,6 +249,8 @@ step "Leave the booster":
 - **The table of the climb** is the path of the reconstruction, against speed and not against time. So an engine that pushes a little less still turns at the right place. With it the flight peaks at 188.8 km, and the reconstruction has 187.5 km.
 - **The cutoff** is at a measured speed and not after a time, which brings the splashdown from 28 km to 6.5 km of spread (reconstruction, section 4).
 - **The tower goes before the engine stops,** as in GDD 5.15. From there on the air is too thin to press the capsule back onto a booster that breaks up, so it can leave alone.
+- **A tower that is still on at the end** goes to the ending. That happens when the player's hand has kept its verb (9.6), or when it was fired and didn't leave.
+- **Its limits begin 13 s before the liftoff** and not at the gate. A reading that fails while the count waits can't fire the tower.
 - **An `if` in the ending always has its `else`,** and a tower that is gone can't be read, so the capsule then leaves alone. With every reading of `nav` gone it still gets away.
 
 ## 8.5 The entry
@@ -250,12 +263,14 @@ runs on board
 given drogue_height: length = 6.4 km
 given main_height: length = 3 km
 
-# If the text can't go on, the parachutes open by the pressure of the outside air alone.
+# If the text can't go on, the parachutes open by two pressures and need no navigation.
 on abort:
   note "Parachutes by air pressure."
-  wait until capsule.outside_pressure > 45 kPa, at most 15 min else continue
+  wait until capsule.outside_pressure > 45 kPa and guidance.ram_pressure < 8 kPa,
+      at most 15 min else continue
   do chutes.drogue
-  wait until capsule.outside_pressure > 70 kPa, at most 5 min else continue
+  wait until capsule.outside_pressure > 70 kPa and guidance.ram_pressure < 4 kPa,
+      at most 5 min else continue
   do chutes.main
   wait 10 s
   set capsule.bag to out
@@ -278,7 +293,7 @@ step "Parachutes":
   if nav.altitude_msl > main_height + 1 km:
     gate "Open the drogue" needs nav.q < 8 kPa and nav.turn_rate < 20 deg/s within 8 s else:
       note "The drogue waits, down to 4 km."
-      wait until nav.q < 8 kPa or nav.altitude_msl < 4 km, at most 2 min else continue
+      wait until nav.altitude_msl < 4 km, at most 2 min else continue
     do chutes.drogue
     wait until nav.altitude_msl < main_height, at most 5 min else continue
   else: note "Too low for the drogue."
@@ -295,7 +310,8 @@ step "Splashdown":
 
 - **The heights are the reconstruction's:** 21,000 and 10,000 feet, rounded.
 - **After an abort near the ground** the capsule never gets high enough for the drogue. Then the main parachute opens as soon as it no longer climbs.
-- **Its ending needs no navigation.** The pressure of the outside air alone opens both parachutes, at what stands for 6.3 and 3.0 km. So a fault of the gyros can't kill anyone who has got this far.
+- **Its ending needs no navigation.** The pressure of the outside air opens both parachutes, at what stands for 6.3 and 3.0 km, and the ram pressure holds them back while the capsule is too fast. That matters after an abort low in the climb. So a fault of the gyros can't kill anyone who has got this far.
+- **A no go for the drogue** saves it for 4 km. There it opens whatever the gate would say, because the main parachute alone can't stop a capsule that is still fast.
 
 ## 8.6 After a no go
 
@@ -308,6 +324,7 @@ on abort:
   note "Every control stays where it is."
 
 step "Drain":
+  note "Draining both tanks."
   set tower.arming to safe
   set pad.oxygen_fill to off
   set pad.alcohol_fill to off
@@ -330,7 +347,7 @@ The tower is disarmed first, because from here on somebody will climb out beneat
 
 ## 8.7 The flight in time
 
-By the script, with the vehicle of the reconstruction, no wind, and a go for the tower as soon as its gate opens. Times count from the liftoff. The orders before it take 10 s from the go to the start of the engine, and the engine about 3 s more.
+By the script, with the vehicle of the reconstruction and no wind. As in every predicted trace, a gate that asks is answered with go at the moment it opens. When the answer comes later, what follows it moves along. Times count from the liftoff. The orders before it take 10 s from the go to the start of the engine, and the engine about 3 s more.
 
 | Event | Time | Height | Dynamic pressure | Load |
 |---|---|---|---|---|
@@ -351,7 +368,7 @@ By the script, with the vehicle of the reconstruction, no wind, and a go for the
 
 - **The load is 65% of what a person stands** for that long (CRW-M12).
 - **From the separation to the first air there are more than five minutes** in which the text waits. They are the reason for the flight: the player looks out, flies by hand, or lets the clock run faster, and nothing hurries them.
-- **The ground doesn't see the end.** At 480 km from the pad a capsule under about 18 km is below the horizon. So the parachutes are seen by the recovery ship, which has a radio of its own, or by nobody but the person aboard.
+- **The ground doesn't see the end.** At 480 km from the pad a capsule under about 18 km is below the horizon. From there on only the recovery ship hears it, and hands on what it hears, if it lies within about 40 km of the splashdown. Otherwise there is no link, and nobody but the person aboard sees the parachutes.
 
 ## 8.8 The gates and the ways out
 
@@ -364,34 +381,40 @@ GDD 12.3 asks for three or four gates with aborts that expire. There are four:
 | Let the tower go | At about 2:04 | Is the engine well and the vehicle steady, so that the tower isn't needed any more? | 8 s |
 | Open the drogue | At about 9:33 | Is it slow and steady enough? | 8 s |
 
-**A way out** is what a no go or an abort would do now. Three may be known at a time, and the panel shows them in one row each, the first two under every gate and the second one always (9.7):
+**A way out** is what a no go or an abort would do now. The player sees up to two of them:
 
-| Row | What it says | Until when |
-|---|---|---|
-| "No go: …" | The first `note` in the `else` block of the open gate. If that block begins with an `abort`, it is the way out of the ending | The end of the gate's `within` |
-| "Abort: …" | The first `note` that the ending would come to if it ran now, with every `if` decided by what is read now | The moment at which the predicted trace makes it another one, or at which the run ends |
-| "After that: …" | The same for what the ending would say then | – |
+| Row | Where | What it says | Until when |
+|---|---|---|---|
+| "No go: …" | On the panel of the gate, in the row "The way out" of 3.4, while the gate is open | What the `else` block says first | The end of the gate's `within` |
+| "Abort: …" | In the steps panel, over "Abort the flight", always (9.7) | What the ending of the running text would say first if it ran now, with every `if` decided by what is read now | The moment at which the predicted trace makes it say something else, or at which the last text ends |
 
-For this flight:
+**What a block says first** is found by going through it from the top:
 
-| When | No go | Abort | Until | After that |
-|---|---|---|---|---|
-| In the count | – | Draining both tanks | the tower is armed | The tower takes the capsule |
-| Go for launch | Draining both tanks. 2 h | The tower takes the capsule | the tower is let go | The capsule leaves alone |
-| Liftoff | Shutting down on the pad. 4 s | The tower takes the capsule | the same | the same |
-| The climb | – | The tower takes the capsule | the same | the same |
-| Let the tower go | The tower takes the capsule. 8 s | The tower takes the capsule. 8 s | a go, or 8 s if every row reads go | The capsule leaves alone |
-| Up to the separation | – | The capsule leaves alone | the separation | Parachutes by air pressure |
-| Above the air, and through it | – | Parachutes by air pressure | the main parachute is open | – |
-| Open the drogue | The drogue waits, down to 4 km. 8 s | Parachutes by air pressure | the same | – |
+- A `note` gives its words, and a `stop` its own.
+- An `if` leads into the branch that would be taken, a `step`, `together` or `gate` into its first block.
+- A `start` leads into the text that it starts, and an `abort` into the ending of its own text.
+- If nothing is found, it is the first order as a sentence: "Stop the engine."
 
-- **Nobody writes a way out down.** It is read off the text, so it is right for every text a player writes as well. A text whose ending has no `note` shows the first order of it as a sentence: "Abort: Stop the engine."
-- **If the ending begins with `start`,** the way out is the first `note` of the text that it starts.
-- **When a way out ends, the row says how long it is there:** "The tower takes the capsule. Until 2:04". In the last 30 s it counts down. This is the moment of GDD 5.15.
+For this flight, as the script finds it:
+
+| When | No go | Abort | Until |
+|---|---|---|---|
+| In the count | – | Draining both tanks | the go |
+| Go for launch | Draining both tanks. 2 h | Draining both tanks | the go |
+| The last seconds on the pad | – | The tower takes the capsule | 2:04 |
+| Liftoff | Shutting down on the pad. 4 s | The tower takes the capsule | 2:04 |
+| The climb | – | The tower takes the capsule | 2:04 |
+| Let the tower go | The tower takes the capsule. 8 s | The tower takes the capsule | the go |
+| Up to the separation | – | The capsule leaves alone | the separation |
+| Above the air, and through it | – | Parachutes by air pressure | the splashdown |
+| Open the drogue | The drogue waits, down to 4 km. 8 s | Parachutes by air pressure | the splashdown |
+
+- **Nobody writes a way out down.** It is read off the text, so it is right for every text a player writes as well.
+- **The row of the abort says until when it is there:** "Abort: The tower takes the capsule. Until 2:04". In the last 30 s it counts down. This is the moment of GDD 5.15. One action on the row shows what comes after it: "After that: The capsule leaves alone."
+- **The time comes from the predicted trace,** which takes each gate as answered when it opens (8.7). While the gate for the tower waits, the row counts to the end of its 8 s.
 - **When nobody answers,** the gates for the tower and the drogue do what 3.6 says of a plain gate: with every row at go they go by themselves at the end of their time, and otherwise they run their `else`. So a flight that is well goes on without a hand on it, and one that isn't brings the capsule back. The go gate never goes by itself.
-- **A tower that wasn't let go** can be let go later by hand. No text flies with it into the entry: the ending lets it go too.
-- **An abort on the pad:** the tower lifts the capsule to about 300 m, straight up. The main parachute opens as soon as it stops climbing. Before the engine runs a no go is the calm way out, and the row of the way out says what the handle would do instead.
-- **An abort at any moment** leads to the entry. What the capsule does then depends on height alone: over 6.4 km it waits for the drogue, over 4 km it opens it, and under that it opens the main parachute at once.
+- **An abort in the last seconds on the pad:** the tower lifts the capsule to about 300 m, straight up. The main parachute opens as soon as it stops climbing.
+- **An abort at any moment after the go** leads to the entry. What the capsule does then depends on height alone: over 6.4 km it waits for the drogue, over 4 km it opens it, and under that it opens the main parachute at once.
 
 ## 8.9 How it reads
 
@@ -415,56 +438,57 @@ Suborbital ascent
  14      Let the tower go.
        Otherwise:
  15      Say: "The capsule leaves alone."
- 16      Part the capsule from the booster.
- 17    Go on with "Entry and splashdown".
- 18  Go or no go
- 19    Set the throttle of the engine to throttle.
- 20    Set the zero of the angles to level.
- 21    Set the stick to fine.
- 22    Set the pitch to 90°.
- 23    Set the yaw to 0°.
- 24    Set the roll to 0°.
- 25    Ask for a go: "Go for launch". The Call is highest point or comes down at. It needs: the level of the oxygen tank is within 0.01 of the load of oxygen over the oxygen tank's capacity; the level of the alcohol tank is within 0.01 of the load of alcohol over the alcohol tank's capacity; the nitrogen pressure is over 150 bar; the gyros are level; the level of the jets is over 0.95; the cabin pressure is over 95 kPa; the charge of the battery is over 0.8; the tower is armed; the wind at the pad is under 12 m/s. On a no go, or after 2 h:
- 26      Say: "Draining both tanks."
- 27      Go on with "Drain the tanks".
- 28  Ignition
- 29    Say: "Recorders on."
- 30    Switch off the filling of oxygen.
- 31    Switch off the filling of alcohol.
- 32    Wait 5 s.
- 33    Switch on the water.
- 34    Wait 2 s.
- 35    Shut the vent of the oxygen tank.
- 36    Shut the vent of the alcohol tank.
- 37    Switch on the gas supply of the oxygen tank.
- 38    Switch on the gas supply of the alcohol tank.
- 39    Wait 1 s.
- 40    Open the feed valve of the alcohol tank.
- 41    Wait 2 s.
- 42    Start the engine.
- 43    Go by itself as soon as it may: "Liftoff". It needs: the chamber pressure of the engine is over 0.9 times throttle times the engine's rated chamber pressure; the chamber pressure of the engine is under 1.1 times throttle times the engine's rated chamber pressure. On a no go, or after 4 s:
- 44      Say: "Shutting down on the pad."
- 45      Stop the engine.
- 46      Wait 4 s.
- 47      Go on with "Drain the tanks".
- 48    Release the clamps.
- 49  Climb
- 50    At the same time:
- 51      Keep the pitch at the value of the table for the speed over the ground until the inertial speed is over cutoff or the chamber pressure of the engine is under 0.5 times throttle times the engine's rated chamber pressure. After 160 s, stop the flight with "The engine runs too long".
-           the speed over the ground: 30 m/s → 90°, 140 m/s → 84.5°, 280 m/s → 76°, 460 m/s → 66°, 780 m/s → 57°, 1290 m/s → 51°, 1700 m/s → 48.5°
- 52      Stop the engine.
- 53      If the inertial speed is under cutoff less 50 m/s:
- 54        Stop the flight with "The engine stopped early".
+ 16      Wait until the chamber pressure of the engine is under 0.02 times the engine's rated chamber pressure. After 4 s, go on anyway.
+ 17      Part the capsule from the booster.
+ 18      Let the tower go.
+ 19    Go on with "Entry and splashdown".
+ 20  Hand over
+ 21    Set the throttle of the engine to throttle.
+ 22    Set the zero of the angles to level.
+ 23    Set the stick to fine.
+ 24    Set the pitch to 90°.
+ 25    Set the yaw to 0°.
+ 26    Set the roll to 0°.
+ 27  Ignition
+ 28    Say: "Recorders on."
+ 29    Switch off the filling of oxygen.
+ 30    Switch off the filling of alcohol.
+ 31    Wait 5 s.
+ 32    Switch on the water.
+ 33    Wait 2 s.
+ 34    Shut the vent of the oxygen tank.
+ 35    Shut the vent of the alcohol tank.
+ 36    Switch on the gas supply of the oxygen tank.
+ 37    Switch on the gas supply of the alcohol tank.
+ 38    Wait 1 s.
+ 39    Open the feed valve of the alcohol tank.
+ 40    Wait 2 s.
+ 41    Start the engine.
+ 42    Go by itself as soon as it may: "Liftoff". It needs: the chamber pressure of the engine is over 0.9 times throttle times the engine's rated chamber pressure; the chamber pressure of the engine is under 1.1 times throttle times the engine's rated chamber pressure. On a no go, or after 4 s:
+ 43      Say: "Shutting down on the pad."
+ 44      Stop the engine.
+ 45      Wait 4 s.
+ 46      Go on with "Drain the tanks".
+ 47    Release the clamps.
+ 48  Climb
+ 49    At the same time:
+ 50      Keep the pitch at the value of the table for the speed seen from the ground until the inertial speed is over cutoff or the chamber pressure of the engine is under 0.5 times throttle times the engine's rated chamber pressure. After 160 s, stop the flight with "The engine runs too long".
+           the speed seen from the ground: 30 m/s → 90°, 140 m/s → 84.5°, 280 m/s → 76°, 460 m/s → 66°, 780 m/s → 57°, 1290 m/s → 51°, 1700 m/s → 48.5°
+ 51      Stop the engine.
+ 52      If the inertial speed is under cutoff less 50 m/s:
+ 53        Stop the flight with "The engine stopped early".
        And at the same time:
- 55      Wait until the height above the sea is over 20 km and the dynamic pressure is under 2 kPa. After 160 s, go on anyway.
- 56      Ask for a go: "Let the tower go". It needs: the chamber pressure of the engine is over 0.9 times throttle times the engine's rated chamber pressure; the turn rate is under 3° per second. On a no go, or after 8 s:
- 57        Stop the flight with "No go for the tower".
- 58      Let the tower go.
- 59  Leave the booster
- 60    Wait until the chamber pressure of the engine is under 0.02 times the engine's rated chamber pressure. After 10 s, go on anyway.
- 61    Wait 5 s.
- 62    Part the capsule from the booster.
- 63    Go on with "Entry and splashdown".
+ 54      Wait until the height above the sea is over 20 km and the dynamic pressure is under 2 kPa. After 160 s, go on anyway.
+ 55      Ask for a go: "Let the tower go". It needs: the chamber pressure of the engine is over 0.9 times throttle times the engine's rated chamber pressure; the turn rate is under 3° per second. On a no go, or after 8 s:
+ 56        Stop the flight with "No go for the tower".
+ 57      Let the tower go.
+ 58  Leave the booster
+ 59    Wait until the chamber pressure of the engine is under 0.02 times the engine's rated chamber pressure. After 10 s, go on anyway.
+ 60    Wait 5 s.
+ 61    If the tower is on the capsule:
+ 62      Stop the flight with "The tower is still on".
+ 63    Part the capsule from the booster.
+ 64    Go on with "Entry and splashdown".
 ```
 
 ## 8.10 The plan as fields
@@ -475,8 +499,10 @@ Suborbital ascent
 | Count | Oxygen pressure, Alcohol pressure | 2.4 bar, 2.2 bar | Of the control that it sets |
 | Suborbital ascent | Throttle | 1.00 | Of the control that it sets |
 | Suborbital ascent | Cutoff speed | 2.25 km/s | None of its own. The Margin Sheet says what it costs |
-| Entry and splashdown | Drogue at, Main at | 6.4 km, 3 km | None of their own |
+| Entry and splashdown | Drogue at | 6.4 km | 5.5 to 9 km in steps of 0.1 km |
+| Entry and splashdown | Main at | 3 km | 1.5 to 3.5 km in steps of 0.1 km |
 
+- **The two heights set no control,** so the schema of the vehicle has their ranges (1.3). The ranges lie 2 km apart, so the drogue always has time to slow the capsule for the main parachute.
 - **The Bench predicts the whole chain** and shows with it the highest point, the place of the splashdown, the highest dynamic pressure and the highest load. With a cutoff of 2.28 km/s the flight peaks at 194 km and comes down 16 km farther out.
 - **The pitch table isn't in the plan.** Whoever wants another path changes it in the text. The planner that offers one comes with later stages (GDD 5.10).
 - **What a player who never opens the text can do** with these eight values, the limits, the gates and the six axes is enough to fly this flight in many ways, and to finish the era (GDD 8.2).
