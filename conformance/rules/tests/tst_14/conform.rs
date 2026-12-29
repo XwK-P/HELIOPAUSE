@@ -56,6 +56,17 @@ pub fn not_here(id: &str, quantity: &str, why: &str) {
 }
 "##;
 
+const NOTE: &str = "note  3 cases left out";
+/// A test of the lab that passes and says more than its note, partly past the harness, which keeps back the rest.
+const SPEAKS: &str = r#"
+#[test]
+fn speaks() {
+    println!("an aside to the harness");
+    let said = "\nnote  3 cases left out\nan aside past the harness\nan aside with a note  in it\n";
+    std::io::Write::write_all(&mut std::io::stdout(), said.as_bytes()).expect("the test can speak");
+}
+"#;
+
 pub fn repository() -> Result<Folder, String> {
     let f = Folder::new();
     f.write("conformance/register/Cargo.toml", &manifest("register", ""))?;
@@ -117,7 +128,8 @@ fn tests(area: &str) -> String {
         format!("\n#[test]\nfn {name}() {{\n    {first}for value in measured(\"{name}\") {{\n        report(\"{id}\", \"{quantity}\", value);\n    }}\n}}\n")
     };
     let all: String = CHECKS.iter().filter(|check| check[1].starts_with(area) && !check[0].is_empty()).map(one).collect();
-    format!("#![allow(unused_imports)]\n\nuse conformance_register::{{measured, not_here, report}};\n{all}")
+    let more = if area == "LAB" { SPEAKS } else { "" };
+    format!("#![allow(unused_imports)]\n\nuse conformance_register::{{measured, not_here, report}};\n{all}{more}")
 }
 
 fn in_order(f: &Folder) -> Planted {
@@ -151,6 +163,7 @@ pub fn add(cases: &mut Cases) {
     slow(cases);
     not_slow(cases);
     quick(cases);
+    notes(cases);
     settled(cases);
     shared::add(cases);
     not_built(cases);
@@ -390,6 +403,21 @@ fn quick(cases: &mut Cases) {
         Ok(wrong)
     };
     cases.asked("results: only the quick packages", true, with(&[("rats", "0")], &[]), ask);
+}
+
+/// What a test leaves out has to be seen though nothing fails. The rest that it says would only bury it.
+fn notes(cases: &mut Cases) {
+    cases.asked("the note of a test that passes", true, in_order, |f| {
+        let outcome = xtask(f, &["conform".into()])?;
+        let mut wrong = Vec::new();
+        if !outcome.told().contains(NOTE) {
+            wrong.push(Wrong::LetThrough(format!("it doesn't pass on the note\n{}", outcome.told())));
+        }
+        if !outcome.passed() || outcome.told().contains("an aside") {
+            wrong.push(Wrong::Refused(format!("it should pass on the note and nothing else\n{}", outcome.told())));
+        }
+        Ok(wrong)
+    });
 }
 
 /// From the measurement to the state, and from then on the check may not fail.

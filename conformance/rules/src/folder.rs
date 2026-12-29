@@ -6,6 +6,8 @@ use std::process::Command;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::{env, fs, io};
 
+use crate::odd::OTHER_LETTERS;
+
 /// Whether a copy could be made as its case describes it.
 pub type Planted = Result<(), String>;
 
@@ -54,7 +56,22 @@ impl Folder {
     pub fn write_bytes(&self, path: &str, bytes: &[u8]) -> Planted {
         let full = self.0.join(path);
         let folder = full.parent().map_or(Ok(()), fs::create_dir_all);
-        folder.and_then(|()| fs::write(&full, bytes)).map_err(|e| format!("{path}: {e}"))
+        folder.and_then(|()| fs::write(&full, bytes)).map_err(|e| format!("{path}: {e}"))?;
+        self.stands_as(path)
+    }
+
+    /// Where `Docs` and `docs` are one folder, a new name can land on an old one, and no error says so. The case would then not
+    /// be what its name says.
+    fn stands_as(&self, path: &str) -> Planted {
+        let mut folder = self.0.clone();
+        for name in Path::new(path) {
+            let mut there = fs::read_dir(&folder).map_err(|e| format!("{path}: {e}"))?;
+            if !there.any(|entry| entry.is_ok_and(|entry| entry.file_name() == name)) {
+                return Err(format!("{path}: {} {OTHER_LETTERS}", name.display()));
+            }
+            folder.push(name);
+        }
+        Ok(())
     }
 
     /// Adds to the end of a file, or starts one.
@@ -88,7 +105,8 @@ impl Folder {
         let id = output(Command::new("git").args(["hash-object", "-w", "--no-filters", ".git/target"]).current_dir(&self.0))?;
         self.git(&["update-index", "--add", "--cacheinfo", &format!("120000,{},{path}", id.trim())])?;
         self.git(&["checkout-index", "--force", "--", path])?;
-        self.git(&["reset", "--quiet"])
+        self.git(&["reset", "--quiet"])?;
+        self.stands_as(path)
     }
 
     pub fn git(&self, words: &[&str]) -> Planted {

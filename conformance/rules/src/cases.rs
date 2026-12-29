@@ -1,5 +1,7 @@
 //! Runs the program on planted copies and counts where it is wrong.
 
+use std::collections::BTreeMap;
+use std::env::consts::OS;
 use std::io::Write;
 use std::iter::Sum;
 use std::ops::AddAssign;
@@ -9,6 +11,7 @@ use std::{env, thread};
 
 use conformance_register::REPORTS;
 
+use crate::odd::{self, Among};
 use crate::{Folder, Planted};
 
 const PROGRAM: &str = "XTASK";
@@ -125,6 +128,7 @@ struct Case {
 /// Cases that start from copies of one honest repository.
 pub struct Cases {
     words: Vec<String>,
+    among: Option<Among>,
     by_commit: bool,
     list: Vec<Case>,
 }
@@ -153,9 +157,15 @@ impl AddAssign for Tally {
 
 impl Cases {
     pub fn new(words: &[&str]) -> Cases {
-        let mut cases = Cases { words: Vec::new(), by_commit: false, list: Vec::new() };
+        let mut cases = Cases { words: Vec::new(), among: None, by_commit: false, list: Vec::new() };
         cases.use_command(words);
         cases
+    }
+
+    /// Some of these cases can't be planted on every system. The list in `odd.rs` names them.
+    #[must_use]
+    pub fn among(self, among: Among) -> Cases {
+        Cases { among: Some(among), ..self }
     }
 
     /// The command for the cases that follow.
@@ -218,49 +228,103 @@ impl Cases {
     /// Runs them side by side, each on its own copy of `base`.
     ///
     /// # Panics
-    /// If a worker panics, or if there are no faults or no honest copies, because a count of 0 would then prove nothing.
+    /// If a worker panics, if the list of odd cases names one that isn't here, or if no fault or no honest copy ran, because a
+    /// count of 0 would then prove nothing.
     pub fn run(self, base: &Folder) -> Tally {
-        self.count();
+        self.check_list();
         // not a limit: how many cases run side by side
         let workers = thread::available_parallelism().map_or(1, usize::from);
         let left = Mutex::new(self.list);
         let next = || left.lock().expect("no worker panics while it takes a case").pop();
-        let work = || std::iter::from_fn(next).map(|case| case.run(base, &base.copy())).sum::<Tally>();
-        thread::scope(|scope| {
+        let work = || std::iter::from_fn(next).map(|case| case.run(self.among, base, &base.copy())).collect();
+        let ran: Vec<Vec<Ran>> = thread::scope(|scope| {
             let running: Vec<_> = (0..workers).map(|_| scope.spawn(work)).collect();
-            running.into_iter().map(|worker| worker.join().expect("a worker finishes")).sum()
-        })
+            running.into_iter().map(|worker| worker.join().expect("a worker finishes")).collect()
+        });
+        count(&self.words.join(" "), &ran.concat())
     }
 
     /// Runs them one after another in one folder, so that what was built there is built once. Each case has to bring
     /// everything in order that another may have changed.
     ///
     /// # Panics
-    /// If there are no faults or no honest copies.
+    /// As `run`.
     pub fn run_in_turn(self, folder: &Folder) -> Tally {
-        self.count();
-        self.list.iter().map(|case| case.run(folder, folder)).sum()
+        self.check_list();
+        let ran: Vec<Ran> = self.list.iter().map(|case| case.run(self.among, folder, folder)).collect();
+        count(&self.words.join(" "), &ran)
     }
 
-    fn count(&self) {
-        let honest = self.list.iter().filter(|case| case.wants.honest()).count();
-        let faulty = self.list.len() - honest;
-        if honest == 0 || faulty == 0 {
-            panic!("the cases of {} lack faults or honest copies", self.words.join(" "));
+    fn check_list(&self) {
+        for name in self.among.into_iter().flat_map(odd::names) {
+            if !self.list.iter().any(|case| case.name == name) {
+                panic!("the list of odd cases names one that isn't there: {name}");
+            }
         }
-        println!("cases of {}: {faulty} with a fault, {honest} honest", self.words.join(" "));
     }
+}
+
+/// What came of one case.
+#[derive(Clone)]
+struct Ran {
+    honest: bool,
+    /// How often the program was wrong, or why this system can't hold the case.
+    tally: Result<Tally, &'static str>,
+}
+
+/// Adds them up, and says how many were left out and why.
+fn count(command: &str, all: &[Ran]) -> Tally {
+    let (mut tally, mut faulty, mut honest) = (Tally::default(), 0, 0);
+    let mut left_out: BTreeMap<&str, u32> = BTreeMap::new();
+    for ran in all {
+        match ran.tally {
+            Err(why) => *left_out.entry(why).or_insert(0) += 1,
+            Ok(one) => {
+                tally += one;
+                let kind = if ran.honest { &mut honest } else { &mut faulty };
+                *kind += 1;
+            }
+        }
+    }
+    if honest == 0 || faulty == 0 {
+        panic!("the cases of {command} lack faults or honest copies");
+    }
+    println!("cases of {command}: {faulty} with a fault, {honest} honest");
+    let notes: String = left_out.iter().map(|(why, n)| format!("note  {n} of {} cases of {command} left out on {OS}: {why}\n", all.len())).collect();
+    if !notes.is_empty() {
+        // Not println!, because cargo test hides that for a test that ends well. It also prints dots into the same line.
+        let _ = std::io::stdout().lock().write_all(format!("\n{notes}").as_bytes());
+    }
+    tally
 }
 
 impl Case {
     /// In `copy`, and in another copy of `base` if the case needs one.
-    fn run(&self, base: &Folder, copy: &Folder) -> Tally {
-        // A copy that could not be made as described proves nothing, so it counts against the program.
+    fn run(&self, among: Option<Among>, base: &Folder, copy: &Folder) -> Ran {
+        let tally = match (self.change)(copy) {
+            Ok(()) => Ok(self.judge(base, copy)),
+            Err(e) => match among.and_then(|among| odd::left_out(among, &self.name, &e)) {
+                Some(why) => Err(why),
+                None => Ok(self.not_planted(&e)),
+            },
+        };
+        Ran { honest: self.wants.honest(), tally }
+    }
+
+    /// The change is in `copy`.
+    fn judge(&self, base: &Folder, copy: &Folder) -> Tally {
         if let Wants::Answer { ask, .. } = &self.wants {
-            let answer = (self.change)(copy).and_then(|()| ask(copy));
-            return answer.unwrap_or_else(|e| vec![self.failed(format!("could not be planted: {e}"))]).into_iter().map(|w| self.tell(&w)).sum();
+            return ask(copy).map_or_else(|e| self.not_planted(&e), |wrong| wrong.iter().map(|w| self.tell(w)).sum());
         }
-        let outcome = (self.change)(copy).and_then(|()| match &self.elsewhere {
+        match self.start(base, copy) {
+            Ok(o) if self.wants.met_by(&o) => Tally::default(),
+            Ok(o) => self.tell(&self.failed(o.told())),
+            Err(e) => self.not_planted(&e),
+        }
+    }
+
+    fn start(&self, base: &Folder, copy: &Folder) -> Result<Outcome, String> {
+        match &self.elsewhere {
             None if self.by_commit => xtask(copy, &[&self.words[..], &[copy.leave_for_main()?]].concat()),
             None => xtask(copy, &self.words),
             Some(change) => {
@@ -268,12 +332,12 @@ impl Case {
                 change(&elsewhere)?;
                 xtask_by_cargo(copy, &elsewhere, &self.words)
             }
-        });
-        match outcome {
-            Ok(o) if self.wants.met_by(&o) => Tally::default(),
-            Ok(o) => self.tell(&self.failed(o.told())),
-            Err(e) => self.tell(&self.failed(format!("could not be planted: {e}"))),
         }
+    }
+
+    /// A copy that could not be made as described proves nothing, so it counts against the program.
+    fn not_planted(&self, error: &str) -> Tally {
+        self.tell(&self.failed(format!("could not be planted: {error}")))
     }
 
     /// What it counts as if this case went wrong.
