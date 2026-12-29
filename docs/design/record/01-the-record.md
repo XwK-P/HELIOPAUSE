@@ -85,7 +85,7 @@ A test that is stopped before the first statement of its Procedure has ended at 
 - **When the flight itself is kept,** steps 1 and 2 are done only for the runs that weren't taken in before. Step 5 then looks at the whole flight, because some facts need more than one run, and a fact that is set isn't set again.
 - **The flight that is under way isn't touched by it.** It goes on with the belief that it was launched with, sharpened only by its own readings (PRE-M8). What a part has taught counts from the next plan on. Otherwise the readings of the climb would count twice in the same flight.
 - **The gates stay.** The way back to each kept gate of the whole flight is open until the flight itself is kept (technical design 04, section 5). Going back takes along what the parts have taught, like everything since that gate.
-- **A loss stops it.** Once a loss was observed, nothing more is taken in until the player has chosen, and the choice is about the whole flight.
+- **A loss stops it.** Once a loss was observed, nothing more is taken in until the player has chosen, and the choice is about the whole flight. If they keep the loss and the flight goes on (4.1), every part that has ended is taken in then, and the later ones follow one by one as before. The row is closed when the flight itself is kept.
 - **A text without an end,** such as a probe's standing orders, counts as ended for this rule when the first turn of its last `repeat every` is over, or 30 days after it began if that is later (first figure). Its point is taken then, and it runs on. Its result stays empty until something ends it.
 
 ## 1.3 The row of a test
@@ -119,7 +119,7 @@ One row for each test or flight. While the test runs, its row stands in the Worl
 | `result` | 1 to 9, as above, for this text alone |
 | `by` | 1 the player started it, 2 the program under a certification, 3 the program with a waiver, and the event of the first control that a person or the Copilot took, if one did |
 | `conditions` | For each condition of its kind (6.6): the value reached during its own part |
-| `extremes` | For each line of the Margin Sheet: the worst value read during its own part, and the center and the bad edge shown at the last gate passed before it. The same for each comparison in the `needs` of a gate, with the reading at the go, and for each `limit` line of the text, with the worst reading of the run (GDD 5.11) |
+| `extremes` | For each line of the Margin Sheet: the worst value read during its own part, and the center and the bad edge that the last gate before that part showed. If the run passes a gate of its own on the way, the line has one entry for the stretch before it and one for the stretch after it, each with its own worst value and its own edges. The same for each comparison in the `needs` of a gate, with the reading at the go, and for each `limit` line of the text, with the worst reading of the run (GDD 5.11) |
 | `verdict` | 0 certified, or the number of the question of Procedures 11.2 that said no first. Empty until the part is taken in, and always at the Stand |
 
 A line or limit that no reading showed has its extreme empty. It isn't filled from the plan. A line that belongs to two runs, such as the wear of an engine that both use, stands in each with its own worst value.

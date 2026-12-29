@@ -99,28 +99,30 @@ PRE-M9 counts the inlets as one condition "at each pump inlet". They are two num
 
 **For everything that flies,** used from the Seat on. The conditions are taken over the part of the flight that one Procedure ran (1.3):
 
-| No. | Id | Length scale | Harsher | Reached, from |
-|---|---|---|---|---|
-| 7 | `payload-mass` | 0.3 of the design payload | higher | the mass loaded, on record |
-| 8 | `peak-air-pressure` | 0.15 of the limit | higher | air data, or tracking |
-| 9 | `peak-acceleration` | 0.15 of the limit | higher | the accelerometer |
-| 10 | `wind-aloft` | 15 m/s | higher | the balloon before launch |
-| 11 | `surface-wind` | 4 m/s | higher | the pad |
-| 12 | `air-temperature` | 12 K | neither | the pad |
-| 13 | `propellant-temperature` | 5 K | neither | `liquid_temp` at the go |
-| 14 | `burn-time` | 0.25 of the design life | higher | the events 1 and 2 of each engine, the largest share |
-| 15 | `starts` | 0.25 of the design life | higher | the same |
-| 16 | `peak-heating` | 0.2 of the design value | higher | the bond temperature, by the shield's own calculation |
-| 17 | `total-heat` | 0.2 of the design value | higher | the same |
-| 18 | `touchdown-speed` | 0.2 of the limit | higher | radar or tracking |
-| 19 | `age` | 0.7 in the natural logarithm of days since launch or refit | higher | the log |
-| 20 | `crew-aboard` | must match | | the log |
-| 21 | `site` | must match | | the log |
-| 22 | `landing-site` | must match | | the Site it came down at, on record. For a plan, the one it aims at |
-| 23 | `nearest-sun` | 0.25 in the natural logarithm of the distance in au | lower | tracking |
-| 24 | `farthest-sun` | 0.25 in the natural logarithm of the distance in au. More than 10 au counts as 10 | higher | tracking |
-| 25 | `lowest-link-margin` | 3 dB. More than 10 dB counts as 10 | lower | the receiver at the other end, the lowest while a report was due |
-| 26 | `dose-so-far` | 0.25 of what the electronics are rated for | higher | the dosimeter |
+| No. | Id | Length scale | Harsher | Reached, from | Planned, from |
+|---|---|---|---|---|---|
+| 7 | `payload-mass` | 0.3 of the design payload | higher | the mass loaded, on record | the Manifest |
+| 8 | `peak-air-pressure` | 0.15 of the limit | higher | air data, or tracking | the predicted trace |
+| 9 | `peak-acceleration` | 0.15 of the limit | higher | the accelerometer | the predicted trace |
+| 10 | `wind-aloft` | 15 m/s | higher | the balloon before launch | the forecast for the liftoff, before the go the balloon |
+| 11 | `surface-wind` | 4 m/s | higher | the pad | the forecast, before the go the pad |
+| 12 | `air-temperature` | 12 K | neither | the pad | the same |
+| 13 | `propellant-temperature` | 5 K | neither | `liquid_temp` of the tank, at the moment that 8.2 names | the predicted trace |
+| 14 | `burn-time` | 0.25 of the design life | higher | the events 1 and 2 of each engine over its whole life, the largest share | the life of the engine so far and the predicted trace |
+| 15 | `starts` | 0.25 of the design life | higher | the same | the same |
+| 16 | `peak-heating` | 0.2 of the design value | higher | the bond temperature, by the shield's own calculation | the predicted trace |
+| 17 | `total-heat` | 0.2 of the design value | higher | the same | the predicted trace |
+| 18 | `touchdown-speed` | 0.2 of the limit | higher | radar or tracking | the predicted trace |
+| 19 | `age` | 0.7 in the natural logarithm of days since launch or refit | higher | the log | the planned day |
+| 20 | `crew-aboard` | must match | | the log | the Manifest |
+| 21 | `site` | must match | | the log | the Manifest |
+| 22 | `landing-site` | must match | | the Site it came down at, on record | the Site it aims at |
+| 23 | `nearest-sun` | 0.25 in the natural logarithm of the distance in au | lower | tracking | the predicted path |
+| 24 | `farthest-sun` | 0.25 in the natural logarithm of the distance in au. More than 10 au counts as 10 | higher | tracking | the predicted path |
+| 25 | `lowest-link-margin` | 3 dB. More than 10 dB counts as 10 | lower | the receiver at the other end, the lowest while a report was due | the predicted trace |
+| 26 | `dose-so-far` | 0.25 of what the electronics are rated for | higher | the dosimeter | the reading so far and the prediction for this part |
+
+A planned value is always the center of the prediction, and not its worst case. The worst case is asked by the Margin Sheet.
 
 Conditions 22 to 26 came with the Envelopes, for flights that come back to a place, go far out or last for years. The simulation's team has agreed to their scales, which are first figures. A vehicle that stays within the Earth's reach stands at 1 au. Beyond 10 au sunlight adds less than a tenth of a warm probe's heat, so farther out nothing new is asked of it. What the distance does to the signal is in `lowest-link-margin`, and what it does to a vehicle on solar arrays is on its Margin Sheet, which has to clear anyway. Conditions 22 to 26 decide only what counts as shown. No hidden offset depends on them (PRE-M1), so they widen no band.
 
@@ -128,9 +130,9 @@ Conditions 22 to 26 came with the Envelopes, for flights that come back to a pla
 
 **Four rules** hold for every kind of Procedure, also those that later documents add (a mining shift, a route, a standing order):
 
-1. **What no instrument read was not shown.** If the reading of a condition is missing, the point takes the mild edge of the band that was shown at the go: the edge on the side away from "harsher", and for "neither" the center with a flag that keeps it from widening anything. A firing without `oxygen_inlet` thus claims the highest inlet pressure that was likely, and not the lowest.
-2. **There are two lists.** A test stand has conditions 1 to 6 and `site`. All that flies has one list, 7 to 26, and what a text doesn't touch stands at its mild edge (8.2). No text has to say what kind it is. A kind of Procedure that needs a condition which isn't there adds it with all the fields above and the next number.
-3. **A condition added later is empty in older points.** Such a point counts as if the new condition had been at its mild edge.
+1. **What no instrument read was not shown.** If the reading of a condition is missing, the point takes the mild edge of the band that was shown at the go: the edge on the side away from "harsher". For "neither" it takes the center, if that band was no wider than one length scale. The true value was then at most half a scale away, which is as far as one flight reaches (PRE-M9). If the band was wider, the point has no value there. A firing without `oxygen_inlet` thus claims the highest inlet pressure that was likely, and not the lowest.
+2. **There are two lists.** A test stand has conditions 1 to 6 and `site`. All that flies has one list, 7 to 26, and what a part doesn't touch stands where it asks nothing (8.2). No text has to say what kind it is. A kind of Procedure that needs a condition which isn't there adds it with all the fields above and the next number.
+3. **A condition added later is empty in older points.** Such a point counts as if its part hadn't touched the new condition (8.2).
 4. **Only what was taken in counts:** a kept test, or a part of a flight (1.2). A run in which a unit was lost keeps its point, for the page and for tested limits, but the point covers nothing.
 
 **Which tests a point covers with** is PRE-M9: only clean ones, at most 32 for a block and a Procedure. The Bench's words "reaches 60% thrust" (BEN 2.6) compare the plan's point with those of all kept tests of this block in which no unit was lost.
