@@ -294,6 +294,11 @@ def print_tank():
     dhAl = 170e3; AF = {'LH2': 1.0, 'LOX': .92, 'LCH4': .86}     # J/kg, aluminum 293 K to 20 K; share left at the propellant's boiling point
     for n, lat, sens in (('LH2', 429.4e3, 3850e3), ('LOX', 205.7e3, 178.8e3), ('LCH4', 493.3e3, 365.9e3)):
         print(f"  chilldown per 1000 kg aluminum from 293 K: {n} {1000*dhAl*AF[n]/(lat+.7*sens):.0f} kg using 70% of the vapor's warming, {1000*dhAl*AF[n]/lat:.0f} kg latent heat only")
+    for mw in (40., 72.):                                   # oxygen pump and line of the first engine
+        T, t = 285., 0.
+        while T > 90.2 + 30:
+            T += .01*(6.*(285. - T) - .15*min((T - 90.2)/5, 1)*(213050. + .7*920.*(T - 90.2)))/(mw*420.); t += .01
+        print(f"  chilldown of {mw:.0f} kg of pump and line from 285 K to 30 K above the boiling point of oxygen: {t:.0f} s, {.15*t:.1f} kg")
     for a_, h_ in ((1e-3, 10.), (1e-4*g0, 10.), (1e-2, 10.)):
         print(f"  settling over {h_:.0f} m at {a_:.1e} m/s2: free fall {np.sqrt(2*h_/a_):.0f} s, wait of 5x {5*np.sqrt(2*h_/a_):.0f} s, velocity change {5*np.sqrt(2*h_/a_)*a_:.2f} m/s")
 
