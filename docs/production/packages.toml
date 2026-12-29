@@ -757,14 +757,26 @@ owns = ["crates/helio-render", "crates/helio-render-plume"]
 checks = ["ART-15"]
 
 [[package]]
+id = "ground/finer-smoke"
+title = "Draw finer smoke on strong cards"
+lane = "picture"
+who = "builder"
+size = "M"
+follows = "ground/plume-cost"
+what = "Puyang asked on 29 December for more realistic smoke on stronger computers. A setting above High draws a finer cloud whose small billows curl and roll, light that reaches deeper between them, and cleaner edges with thinner wisps. The other settings look and cost the same as before. Puyang compares old and new side by side before it is merged. Neither the rented PC nor the Stand's interfaces wait for it. If it is ready by then, the PC measures it in the same hour, for information and without a mark."
+needs = ["ground/plume-cost"]
+owns = ["crates/helio-render", "crates/helio-render-plume"]
+
+
+[[package]]
 id = "ground/drawing-review"
 title = "Review the code that draws"
 lane = "integration"
 who = "technical director"
 size = "S"
 follows = "ground/engine-review"
-what = "The second half of the review of the night engine's code. It waits until fire and steam are drawn faster, because until then this code changes."
-needs = ["ground/engine-review", "ground/plume-cost"]
+what = "The second half of the review of the night engine's code. It waits until fire and steam are drawn faster and the finer smoke is in, because until then this code changes. Also reads what the first half left out: the benchmark's report, the builders of single parts and the layout of the interface."
+needs = ["ground/engine-review", "ground/finer-smoke"]
 owns = ["crates/helio-render", "crates/helio-render-plume"]
 
 [[package]]
@@ -905,6 +917,17 @@ needs = ["ground/doc-bench"]
 owns = ["docs/design/sites"]
 
 [[package]]
+id = "ground/mac-signing"
+title = "Sign a first Mac build"
+lane = "integration"
+who = "builder"
+size = "S"
+what = "The night engine packed as a Mac app from a commit on main, signed and checked by Apple. The signed copy opens on the Mac mini without a warning, marked as a download. An unsigned one opens on one of GitHub's Mac machines, because a signed one shows Puyang's name and anybody can download what a run there hands back. Early, because Apple can hold the first app of a new account for days, and because the way it works should be known before players wait for a build. The key stays on Puyang's Mac at least until the Stand is judged. Leaves the script that stand/nightly goes on with."
+needs = ["ask/mac-certificate", "judge/night-engine"]
+owns = ["packaging/mac"]
+
+
+[[package]]
 id = "stand/inputs"
 title = "Settle numbers for the Stand"
 lane = "data"
@@ -941,7 +964,7 @@ title = "Write the Stand tests"
 lane = "tests"
 who = "test author"
 size = "M"
-what = "Acceptance tests for the core, the picture and the interface, and the Stand scenarios, written before the code. Also the reference sets that the Stand still misses: a clean recording that crackles, a hard, low Sun on bare steel, and a launch with its plume from near and far and widening with altitude. Confirms against sources the figures that the art and audio direction quotes from memory."
+what = "Acceptance tests for the core, the picture and the interface, and the Stand scenarios, written before the code. Also the reference sets that the Stand still misses: a clean recording that crackles, a hard, low Sun on bare steel, and a launch with its plume from near and far and widening with altitude. Also the sentences about the program around the engine, and the cases that nobody has tried, from the list that the review of the night engine's code left. Confirms against sources the figures that the art and audio direction quotes from memory."
 needs = ["stand/interfaces", "ground/look-and-sound"]
 owns = [
   "conformance/stand", "conformance/register/stand", "packs/base/scenarios/stand",
@@ -953,8 +976,8 @@ id = "stand/physics-tests"
 title = "Write the Stand physics tests"
 lane = "tests"
 who = "test author"
-size = "S"
-what = "Static-test figures of real engines, and the validation cases of the Stand's models, written before the code."
+size = "M"
+what = "Static-test figures of real engines, and the validation cases of the Stand's models, written before the code. Until then only its builder has measured what the night engine's calculation gives: thrust, pressures, temperatures, times and the tanks. The review of its code lists 41 such sentences of the documents, and the author gets that list without the rest of the review."
 needs = ["stand/interfaces", "stand/inputs"]
 owns = ["conformance/stand-physics", "conformance/register/stand-physics"]
 
@@ -975,7 +998,7 @@ title = "Model the engine and tank"
 lane = "physics"
 who = "builder"
 size = "L"
-what = "Combustion, cycle, cooling, start and shutdown, throttling, instability, wear and built-unit differences, on from the night engine."
+what = "Combustion, cycle, cooling, start and shutdown, throttling, instability, wear and built-unit differences, on from the night engine. Also mends the places where that engine still differs from the documents, which the review of its code lists. They change the vent's cloud and the hiss, so the package ends with one change of the reference pictures and recorded results, and not one for each repair."
 needs = ["stand/interfaces", "stand/inputs", "judge/night-engine", "stand/physics-tests"]
 owns = ["crates/sim-propulsion"]
 models = [
@@ -1086,7 +1109,7 @@ title = "Build the Procedure machine"
 lane = "core"
 who = "builder"
 size = "L"
-what = "Grammar, checker, formatter, code view, machine, the verbs a stand needs, the supplied Procedure of a firing, Commit Gates and what goes past one, and the rules for taking a control by hand, giving it back and stopping a test."
+what = "Grammar, checker, formatter, code view, machine, the verbs a stand needs, the supplied Procedure of a firing with its spoken words, Commit Gates and what goes past one, and the rules for taking a control by hand, giving it back and stopping a test."
 needs = ["stand/interfaces", "stand/content", "stand/tests"]
 owns = ["crates/helio-procedure", "packs/base/procedures/stand"]
 checks = [
@@ -1141,7 +1164,7 @@ title = "Draw the Stand near final quality"
 lane = "picture"
 who = "builder"
 size = "L"
-what = "Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view. Fire and steam cost no more on the Mac mini than after ground/plume-cost, and are measured there again before the package is finished."
+what = "Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view. Fire and steam cost no more on the Mac mini than after ground/plume-cost, and are measured there again before the package is finished. Smoke and steam keep the setting for strong graphics cards."
 needs = ["stand/interfaces", "stand/shapes", "judge/night-engine", "ground/drawing-review", "stand/tests"]
 owns = ["crates/helio-render", "crates/helio-render-plume"]
 checks = [
@@ -1154,7 +1177,7 @@ title = "Make the engine heard"
 lane = "picture"
 who = "builder"
 size = "S"
-what = "Engine sound built from the simulation, arriving late by distance, with captions."
+what = "Engine sound built from the simulation, arriving late by distance, with captions. Also mends the two points that the review of the night engine's code left for the sound."
 needs = ["stand/interfaces", "judge/night-engine", "stand/tests"]
 owns = ["crates/helio-audio"]
 checks = ["CON-15", "AUD-27", "AUD-28", "AUD-30"]
@@ -1232,6 +1255,16 @@ who = "Puyang"
 days = 2
 what = "$99 a year, so that players with a Mac can open the game."
 
+
+[[package]]
+id = "ask/mac-certificate"
+title = "Create the Mac certificate"
+lane = "puyang"
+who = "Puyang"
+days = 2
+what = "About 15 minutes on the Mac mini, with exact steps. Only the holder of the developer account can do it. The key and the password for Apple's check go into that Mac's own keychain, and through no thread, no file and not the repository. A signed app shows the name of the account to everybody who looks, so Puyang says first whether that is all right."
+needs = ["ask/apple"]
+
 [[package]]
 id = "stand/nightly"
 title = "Build for Mac and Windows every night"
@@ -1239,8 +1272,8 @@ lane = "integration"
 who = "technical director"
 size = "S"
 what = "A Mac build that opens without a warning, and a Windows build. No Windows 10 machine has been found yet, so that half of PLT-01 stays open."
-needs = ["stand/game", "ground/merge-job", "ask/apple", "ask/licenses"]
-owns = [".github"]
+needs = ["stand/game", "ground/merge-job", "ground/mac-signing", "ask/licenses"]
+owns = [".github", "packaging"]
 checks = ["PLT-01", "TST-17"]
 
 [[package]]
