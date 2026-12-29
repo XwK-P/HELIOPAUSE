@@ -10,6 +10,7 @@ use super::gbuffer::GbufferImages;
 use crate::frame::{EmitterUniform, FrameUniform};
 use crate::gpu::{Bind, Gpu, HDR, half_float};
 use crate::profile::Work;
+use crate::smoothstep;
 
 /// Mirrors `JET_TABLE_SCALE` in shaders/plume.wgsl.
 const TABLE_SCALE: f32 = 64.0;
@@ -57,19 +58,22 @@ impl PlumePass {
     pub fn light(&self, frame: &FrameUniform, chamber: f32, emitters: &mut [EmitterUniform]) {
         let at = (pressure_level(f64::from(chamber)) * LEVELS as f64 - 0.5).clamp(0.0, LEVELS as f64 - 1.001);
         let (low, blend) = (at as usize, at.fract());
-        // The same fade as in shaders/plume.wgsl.
-        let fade = (pressure_level(f64::from(chamber)) / 0.16).clamp(0.0, 1.0);
-        let fade = fade * fade * (3.0 - 2.0 * fade);
+        let fade = jet_share(chamber);
         for (i, e) in emitters.iter_mut().enumerate() {
             e.intensity = if i < PIECES {
                 let mix = |k: usize| self.pieces[low][i][k] * (1.0 - blend) + self.pieces[low + 1][i][k] * blend;
-                let jet = Vec3::new(mix(0) as f32, mix(1) as f32, mix(2) as f32) * fade as f32;
+                let jet = Vec3::new(mix(0) as f32, mix(1) as f32, mix(2) as f32) * fade;
                 jet * frame.fire_dial + small_light(frame, i)
             } else {
                 strike_light(chamber) * frame.fire_dial / STRIKE_PIECES as f32
             };
         }
     }
+}
+
+/// How much of a jet there still is at this chamber pressure over rated. The same as `fade` in shaders/plume.wgsl.
+fn jet_share(chamber: f32) -> f32 {
+    smoothstep(0.0, 0.16, pressure_level(f64::from(chamber)) as f32)
 }
 
 /// Candela from the igniter's sparks and from fuel that burns at the lip after shutdown.

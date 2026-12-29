@@ -41,7 +41,7 @@ struct Frame {
     dt: f32,
     emitter_count: u32,
     lamp_count: u32,
-    engine_level: f32,           // chamber pressure over rated, the mean over this picture's time
+    engine_level: f32,           // how hard the jet blows, the mean over this picture's time: `jet_strength` in src/lib.rs
     igniter: f32,
     sky_light: vec3f,            // illuminance from the night sky, lux
     haze: f32,                   // scattering of the clear night air, 1/m
@@ -60,6 +60,7 @@ struct Frame {
     still_to_close: f32,         // exposure where the eye is heading over the one it has now, 1 at most
     kindled: f32,                // light of the fire and the lamps over what it was in the last picture
     parts_ahead: f32,            // share of the light that the eye's parts already adapt to, 1 with reduced flash on
+    stirred: f32,                // how far the light has changed of late, in stops
     lip_glow: vec4f,             // color of the glow of the nozzle's hot lip, and its strength in cd/m²
     emitters: array<Emitter, 10>,
     lamps: array<Lamp, 8>,

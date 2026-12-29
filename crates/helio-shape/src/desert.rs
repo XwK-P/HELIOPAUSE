@@ -48,13 +48,16 @@ pub fn desert(m: &mut Mesh, bunker: V3) {
 }
 
 /// Lines of the ground's grid in each direction.
-const LINES: u32 = 116;
+const LINES: u32 = 172;
+/// Each gap is wider than the last by this factor beyond the site.
+const WIDER: f64 = 1.13;
 
-/// Grid lines 1.5 m apart near the stand and ever farther apart beyond.
+/// Grid lines 1.5 m apart near the stand and ever farther apart beyond: 120 m at the observation point, where wider
+/// ones would show as straight edges between light and dark.
 fn spread(t: f64) -> f64 {
     let i = (t - 0.5) * f64::from(LINES);
     let a = i.abs();
-    let far = 1.5 * if a <= 34.0 { a } else { 34.0 + (pow(1.36, a - 34.0) - 1.0) / 0.36 };
+    let far = 1.5 * if a <= 34.0 { a } else { 34.0 + (pow(WIDER, a - 34.0) - 1.0) / (WIDER - 1.0) };
     if i < 0.0 { -far } else { far }
 }
 
@@ -206,11 +209,54 @@ fn leafy(m: &mut Mesh, corners: &[V3], skin: Skin) {
     }
 }
 
+/// Bushes in three makes, for how far away the closest camera is.
+struct Scrub {
+    close: Vec<Mesh>,
+    middle: Vec<Mesh>,
+    distant: Vec<Mesh>,
+}
+
+impl Scrub {
+    fn new() -> Scrub {
+        let kinds = |seed: u64, g: Growth| -> Vec<Mesh> { (0..5).map(|i| bush(seed + i, &g)).collect() };
+        Scrub {
+            close: kinds(900, Growth { stems: 18, leaves: 170, leaf: 0.06, round: true }),
+            middle: kinds(920, Growth { stems: 11, leaves: 34, leaf: 0.13, round: false }),
+            distant: kinds(940, Growth { stems: 15, leaves: 0, leaf: 0.0, round: false }),
+        }
+    }
+
+    fn plant(&self, m: &mut Mesh, [x, z]: [f64; 2], size: f64, watched: f64, dice: &mut Dice) {
+        let shapes = if watched < 24.0 {
+            &self.close
+        } else if watched < 60.0 {
+            &self.middle
+        } else {
+            &self.distant
+        };
+        let at = [x, ground_height(x, z) - 0.02, z];
+        m.stamp(&shapes[dice.pick(shapes.len() as u32) as usize], &Place::turned(at, dice.between(0.0, 2.0 * PI)).scaled(size), dice.seed());
+    }
+}
+
+/// What the observer on the rise sees between the rise and the stand: the slope's edge is not a bare line.
+fn scrub_on_the_rise(m: &mut Mesh, kinds: &Scrub) {
+    let [x, z] = OBSERVATION;
+    let toward = helio_math::atan2(-z, -x);
+    let mut dice = Dice::new(73);
+    for _ in 0..420 {
+        let (a, r) = (toward + dice.between(-0.7, 0.7), 14.0 + 520.0 * pow(dice.roll(), 1.4));
+        let at = [x + r * cos(a), z + r * sin(a)];
+        if rough(at[0] / 14.0, at[1] / 14.0, 2, 72) > 0.42 {
+            let size = dice.between(0.5, 1.15);
+            kinds.plant(m, at, size, r, &mut dice);
+        }
+    }
+}
+
 fn scrub(m: &mut Mesh, bunker: V3) {
-    let kinds = |seed: u64, g: Growth| -> Vec<Mesh> { (0..5).map(|i| bush(seed + i, &g)).collect() };
-    let close = kinds(900, Growth { stems: 18, leaves: 170, leaf: 0.06, round: true });
-    let middle = kinds(920, Growth { stems: 11, leaves: 34, leaf: 0.13, round: false });
-    let distant = kinds(940, Growth { stems: 15, leaves: 0, leaf: 0.0, round: false });
+    let kinds = Scrub::new();
+    scrub_on_the_rise(m, &kinds);
     let mut dice = Dice::new(71);
     let mut placed = 0;
     while placed < 620 {
@@ -225,16 +271,8 @@ fn scrub(m: &mut Mesh, bunker: V3) {
             continue;
         }
         placed += 1;
-        let shapes = if watched < 24.0 {
-            &close
-        } else if watched < 60.0 {
-            &middle
-        } else {
-            &distant
-        };
         let size = dice.between(0.45, 1.0) * min(1.0, 0.55 + r / 150.0);
-        let at = [x, ground_height(x, z) - 0.02, z];
-        m.stamp(&shapes[dice.pick(shapes.len() as u32) as usize], &Place::turned(at, dice.between(0.0, 2.0 * PI)).scaled(size), dice.seed());
+        kinds.plant(m, [x, z], size, watched, &mut dice);
     }
 }
 

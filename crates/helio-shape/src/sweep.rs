@@ -98,6 +98,15 @@ impl Mesh {
         self.taper(path, |_| radius, sides, skin);
     }
 
+    /// A wire strung through open air, which stays one line however far away it is seen.
+    pub fn wire(&mut self, path: &[V3], radius: f64, sides: u32, skin: Skin) {
+        let first = self.vertices.len();
+        self.tube(path, radius, sides, skin);
+        for v in &mut self.vertices[first..] {
+            v.wire = radius as f32;
+        }
+    }
+
     /// Like `tube`, with a radius that depends on how far along the path (0 to 1) it is.
     pub fn taper(&mut self, path: &[V3], radius: impl Fn(f64) -> f64, sides: u32, skin: Skin) {
         let whole = (path.len() - 1) as f64;

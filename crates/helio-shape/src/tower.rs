@@ -147,7 +147,7 @@ fn brace(m: &mut Mesh, low: V3, high: V3, make: usize, dice: &mut Dice) {
         }
         1 => {
             for ((a, b), s) in [((low, high), 0.02), (other, -0.02)] {
-                m.rod(step(a, out, s), step(b, out, s), 0.014, 8, skin);
+                m.wire(&[step(a, out, s), step(b, out, s)], 0.014, 8, skin);
                 m.rod(step(mix(a, b, 0.40), out, s), step(mix(a, b, 0.44), out, s), 0.03, 8, MaterialId::RustySteel.of(skin.seed));
             }
             m.ring(mix(low, high, 0.5), out, 0.14, 0.016, 20, 6, skin);

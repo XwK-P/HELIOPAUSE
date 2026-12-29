@@ -78,6 +78,8 @@ pub struct Vertex {
     pub uv: [f32; 2],
     pub material: u32,
     pub seed: u32,
+    /// Radius of the wire this belongs to, m, so that the renderer can keep a far wire whole. 0 for everything else.
+    pub wire: f32,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -147,6 +149,7 @@ impl Mesh {
             uv: [uv[0] as f32, uv[1] as f32],
             material: skin.material as u32,
             seed: skin.seed,
+            wire: 0.0,
         });
         self.vertices.len() as u32 - 1
     }

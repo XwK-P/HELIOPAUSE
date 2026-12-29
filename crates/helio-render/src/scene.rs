@@ -14,7 +14,7 @@ use crate::gpu::Gpu;
 pub const VERTEX_LAYOUT: VertexBufferLayout = VertexBufferLayout {
     array_stride: size_of::<Vertex>() as u64,
     step_mode: VertexStepMode::Vertex,
-    attributes: &vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2, 3 => Uint32x2],
+    attributes: &vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2, 3 => Uint32x2, 4 => Float32],
 };
 
 /// How many shadow layers one piece of fire takes: the faces of a cube.
@@ -69,14 +69,15 @@ impl Scene {
     }
 }
 
-fn vertex_bytes(v: &Vertex) -> [u8; 40] {
-    let mut out = [0; 40];
+fn vertex_bytes(v: &Vertex) -> [u8; 44] {
+    let mut out = [0; 44];
     let floats = v.position.iter().chain(&v.normal).chain(&v.uv);
     for (chunk, f) in out.as_chunks_mut::<4>().0.iter_mut().zip(floats) {
         chunk.copy_from_slice(&f.to_le_bytes());
     }
     out[32..36].copy_from_slice(&v.material.to_le_bytes());
-    out[36..].copy_from_slice(&v.seed.to_le_bytes());
+    out[36..40].copy_from_slice(&v.seed.to_le_bytes());
+    out[40..].copy_from_slice(&v.wire.to_le_bytes());
     out
 }
 

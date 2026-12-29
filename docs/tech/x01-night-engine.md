@@ -17,7 +17,7 @@ Meters, y up, the origin on the ground under the nozzle. The jet points down, st
 | Engine and stand | `sim-propulsion`, `helio-command`, `helio-core`, `helio-driver` | commands | `Seen` (the truth, for drawing and sound) and `View` (instrument readings) |
 | Geometry | `helio-shape` | the layout, the engine's shape | 400,000 triangles in a tenth of a second |
 | Fire | `helio-render-plume`, then `passes/plume.rs` | the engine's `Plume` | the jet's light in a table, 10 light sources, the picture of the jet |
-| Steam | `passes/steam*.rs` | water flow, engine, wind | a wind tunnel of 1.2 million cells on the graphics card, 2 million at Recommended |
+| Steam | `passes/steam*.rs` | water flow, engine, wind | a wind tunnel of 0.9 million cells on the graphics card, 2 million at Recommended |
 | Picture | `helio-render` | `Seen`, a camera | one frame in a texture |
 | Sound | `helio-audio` | `Seen`, a listener | samples |
 | One sitting | `helio-session`, `helio-ui` | controls | the test sequence, the 24-second take, captions, instruments |
@@ -38,11 +38,11 @@ Meters, y up, the origin on the ground under the nozzle. The jet points down, st
 
 **The steam's box** reaches from 24 m behind the bucket to 150 m past it and 135 m up. Cells are smallest at the bucket. Above 75 m the cloud thins out, so the cloud never ends in a flat lid.
 
-**The air** is clear enough to see 20 km through (`HAZE`), which still leaves a faint glow around the fire. It lights up only where the fire or a lamp reaches it. What a light gives to a stretch of air is worked out exactly. Each ray only guesses how much of that stretch lies in shadow, and neighbors settle on one share, so that no specks hang in the air when the fire starts.
+**The air** is clear enough to see 20 km through (`HAZE`), which still leaves a faint glow around the fire. It lights up only where the fire or a lamp reaches it. What the fire gives to a stretch of air is worked out exactly. How much of that stretch lies in shadow comes from a few rays, one in sixteen, that look closely. The rays between them take over what those found, so the first pictures of a fire show clean shafts of shadow and no specks.
 
 **The start.** The exhaust's front needs time to cross the pad: it gets as far as the root of time and flow lets it (Hill and Ouellette, 1999), and no water boils ahead of it. The fire's light also jumps by more than ten times within a few pictures, which would leave dark rings and doubled edges in everything that remembers earlier ones. So light spreading through the steam, and the picture averaged over frames, are first scaled by how much the light has changed since the last picture (`kindled`), the picture only where it shows that change, and there it forgets faster.
 
-**The cloud's shaded side.** The coarse grid knows how much light seeps through the cloud, but not its billows. Two short looks toward the light shape them. Where a billow hides the light, the second look goes along the cloud's surface instead, because what reaches the shade comes past the billows beside it.
+**The cloud's shaded side.** The coarse grid knows how much light seeps through the cloud, but not its billows. Two short looks toward the light shape them. Each look asks how deep it ends up under the surface and not only whether it hits steam, so the shade turns softly around a billow and leaves no flat patches. Where a billow hides the light, the second look goes along the cloud's surface instead, because what reaches the shade comes past the billows beside it.
 
 **Bounced light** is traced on the processor's own copy of the scene once, for each light source by itself, and kept. A frame only weighs the results by how bright each source is.
 
@@ -52,19 +52,26 @@ Meters, y up, the origin on the ground under the nozzle. The jet points down, st
 
 ## What it costs
 
-The Mac mini (M6, 12 graphics cores), 1920 × 1080, Minimum settings, steady burn with all its steam, before Bevy, the interface and the sound are added:
+The Mac mini (M6, 12 graphics cores), 1920 × 1080, Minimum settings, the whole game through one firing, 29 December 2026:
 
-| Camera | Typical frame | Worst of 721 frames |
+| What | Measured | Allowed |
 |---|---|---|
-| A, the close position | 14.4 ms | 15.8 ms |
-| A, zoomed in on the engine | 18.7 ms | 20.3 ms |
-| C, the observation point | 7.9 ms | 8.6 ms |
+| Frames a second, average | 115 | 20 at least, 30 wanted |
+| Slowest 1% of frames | 67 a second | |
+| Longest frame | 17 ms | 50 ms |
+| Memory | 0.88 GB | 10 GB |
+| Fire and steam | 6.95 to 6.98 ms in three runs | 7.0 ms, twice the 3.5 ms row in [03](03-rendering-and-planets.md) |
 
-It uses under 800 MB of memory. The whole frame, with the time of each pass, comes from the game's own benchmark (`--benchmark`). A computer whose screen is locked, or that is used from afar with nobody connected, shows no window and gives nothing to draw to. There `--no-window` lets the benchmark and a recorded take draw into memory instead. The picture and the work are the same, and only the hand-over to the screen is missing.
+The seven cameras of the benchmark average 82 (close to the stand) to 146 frames a second (C, the observation point). Fire and steam have no room left: steam takes 4.0 ms, the fire's light in the air 1.1, the jet 1.0 and the light in the steam 0.9. High settings follow one view ray for every pixel, where Minimum follows one for four. They take shorter steps through the cloud as well, which finds the thinnest wisps. The 24-second take was recorded live with them at 40 frames a second on average and 33 at the lowest.
+
+The whole frame, with the time of each pass, comes from the game's own benchmark (`--benchmark`). A computer whose screen is locked, or that is used from afar with nobody connected, shows no window and gives nothing to draw to. There `--no-window` lets the benchmark and a recorded take draw into memory instead. The picture and the work are the same, and only the hand-over to the screen is missing.
 
 ## What to know before changing it
 
 - Look at every picture you make: `cargo run --release -p helio-shot -- --out out/a.png --camera A --firing 14 --from -1 --at 8`. `HELIO_SHADERS=crates/helio-render/shaders` reads shaders from disk, so a change needs no rebuild.
 - Thin bright things, such as a bulb or the far jet, are smaller than a pixel. Averaging over frames would lose their light, so the glare is made from the newest frame before averaging.
+- Wires strung through open air (`Mesh::wire`) are drawn at least a pixel wide and darker by as much, or they would break into dashes when the camera moves.
+- The fire is as large as what it lights is near, so a soft shadow looks its samples up beside the lit point. On a surface they have to stay on that surface (`surface_visibility` in `light.wgsl`), or half of them lie behind it and steel beside the engine shades itself.
+- A cloud's edge is averaged over frames only if everything beside it, the sky too, is taken from where the cloud was (`steam_nearby` in `taa.wgsl`).
 - The scene has no ambient light, no lens effects, no grain and no vignette (ART-20, ART-21). Anything that glows must be a source in the simulation.
 - The jet, its light on the stand and its sound all come from one `Plume`. Nothing is timed by hand.

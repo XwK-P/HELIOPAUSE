@@ -10,6 +10,13 @@ fn air_begins(dir: vec3f) -> f32 {
     return select(0.0, max(-frame.camera.y, 0.0) / max(dir.y, 1e-4), frame.mirror > 0.5);
 }
 
+// Where the open air along a ray ends, at the steam or at a surface. x: the surface, y and z: where steam begins
+// before the fire and behind it, or 0.
+fn open_air(span: vec4f) -> f32 {
+    let first = select(select(span.x, span.z, span.z > 0.0), span.y, span.y > 0.0);
+    return min(first, AIR_REACH);
+}
+
 fn forward(c: f32, g: f32) -> f32 {
     let d = 1.0 + g * g - 2.0 * g * c;
     return (1.0 - g * g) / (4.0 * PI * d * sqrt(d));

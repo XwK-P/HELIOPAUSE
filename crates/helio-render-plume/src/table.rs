@@ -18,8 +18,13 @@ const MIXED: [f64; 11] = [288.0, 999.0, 1536.0, 1938.0, 2195.0, 2330.0, 2363.0, 
 const SLOW_FLAME: f64 = 0.14;
 /// A smoky flame gives off heat fast and burns this much colder, K, with this many times the soot. The two
 /// leave its light alone and turn it orange. Tuned by judgment.
-const SMOKY_COLDER: f64 = 560.0;
-const SMOKY_THICKER: f64 = 6.0;
+const SMOKY_COLDER: f64 = 900.0;
+const SMOKY_THICKER: f64 = 25.0;
+/// How much colder still a rich jet burns, and a slow flame while it is nearly a jet, K. With these the light grows step
+/// by step where one turns into the other, and not in one leap. Tuned to FIR-V11 for PRP-M22, by the column light_jet_cd
+/// of docs/simulation/reference/first-static-firing.csv.
+const RICH_COLDER: f64 = 150.0;
+const NEARLY_JET_COLDER: f64 = 70.0;
 /// Ratio of heat capacities once the gas is in the open. It crosses a diamond in 0.1 ms, too fast for all of
 /// its chemistry to keep up, so it heats and cools a little more than it did in the nozzle.
 const FROZEN_GAMMA: f64 = 1.20;
@@ -36,13 +41,18 @@ pub struct JetTable {
     pub radius: [f64; 2],
 }
 
-/// Chamber pressure over rated for a level, and back. Low pressures get more levels.
+/// Chamber pressure over rated at the end of the table, and the power that packs its levels toward low pressures. A look
+/// between two levels blends them and smears the spots, which lie farther apart the higher the pressure. So full
+/// pressure falls on the middle of a level, the 15th, and so does the brightest moment of the shutdown, on the 5th.
+const TOP_PRESSURE: f64 = 1.228;
+const LEVEL_POWER: f64 = 2.087;
+
+/// Chamber pressure over rated for a level, and back.
 pub fn level_pressure(level: usize) -> f64 {
-    let t = (level as f64 + 0.5) / LEVELS as f64;
-    1.1 * t * t
+    TOP_PRESSURE * ((level as f64 + 0.5) / LEVELS as f64).powf(LEVEL_POWER)
 }
 pub fn pressure_level(chamber: f64) -> f64 {
-    (chamber.max(0.0) / 1.1).sqrt()
+    (chamber.max(0.0) / TOP_PRESSURE).powf(1.0 / LEVEL_POWER)
 }
 
 impl JetTable {
@@ -92,7 +102,7 @@ impl JetTable {
 fn mixed(exhaust: f64, core: f64) -> f64 {
     let at = (exhaust.clamp(0.0, 1.0) * 10.0).min(9.999);
     let (i, f) = (at as usize, at.fract());
-    MIXED[i] * (1.0 - f) + MIXED[i + 1] * f + exhaust * (core - MIXED[10])
+    (MIXED[i] * (1.0 - f) + MIXED[i + 1] * f + exhaust * (core - MIXED[10])).max(MIXED[0])
 }
 
 /// Above about 2,450 K half of any further heat goes into breaking molecules apart.
@@ -111,7 +121,8 @@ fn slow_flame(jet: &Plume, chamber: f64, x: f64, r: f64) -> Parcel {
     let width = 0.6 * jet.exit_radius + 0.07 * x;
     let center = 1.6 * strength.sqrt() / (1.0 + (x / (1.0 + 5.0 * strength)).powi(2));
     let exhaust = (center * (-(r / width).powi(2)).exp()).min(1.0);
-    let temperature = mixed(exhaust, 2290.0 - SMOKY_COLDER);
+    let nearly_jet = ((chamber - 0.09) / (SLOW_FLAME - 0.09)).clamp(0.0, 1.0);
+    let temperature = mixed(exhaust, 2290.0 - SMOKY_COLDER - NEARLY_JET_COLDER * nearly_jet);
     Parcel {
         temperature,
         density: density(exhaust, temperature, jet.ambient_pressure, jet.gas_constant),
@@ -124,9 +135,11 @@ fn slow_flame(jet: &Plume, chamber: f64, x: f64, r: f64) -> Parcel {
 /// The jet at one chamber pressure.
 struct Field {
     slices: Vec<Slice>,
+    /// Where air has reached the axis, m.
+    core_end: f64,
     jet: Plume,
     soot: f64,
-    /// Below half pressure the mixture runs rich, and the gas is this much colder, K.
+    /// Below six tenths of full pressure the mixture runs rich, and the gas is this much colder, K.
     cooler: f64,
 }
 
@@ -137,9 +150,10 @@ impl Field {
         // A nozzle far below its design pressure lets go of its wall, and the jet leaves narrower.
         let hold = (jet.exit_pressure / (0.3 * jet.ambient_pressure)).min(1.0);
         let jet = Plume { separation_radius: jet.exit_radius * (0.55 + 0.45 * hold), ..jet };
-        let smoky = ((0.5 - chamber) / 0.4).clamp(0.0, 1.0);
-        let soot = soot_share(chamber) * (1.0 + (SMOKY_THICKER - 1.0) * smoky);
-        Field { slices: march(&jet, length, ALONG, Wear::JET), jet, soot, cooler: (330.0 + SMOKY_COLDER) * smoky }
+        let smoky = ((0.6 - chamber) / 0.45).clamp(0.0, 1.0);
+        let soot = soot_share(chamber) * SMOKY_THICKER.powf(smoky);
+        let slices = march(&jet, length, ALONG, Wear::JET);
+        Field { core_end: core_length(&slices[0], rated.gamma), slices, jet, soot, cooler: (RICH_COLDER + SMOKY_COLDER) * smoky }
     }
 
     /// Gas at the middle of table column `i`, `r` from the axis.
@@ -147,14 +161,23 @@ impl Field {
         let (s, jet) = (&self.slices[i + 1], &self.jet);
         let cell = (r / s.edge * s.cells.len() as f64) as usize;
         let core = s.cells[cell.min(s.cells.len() - 1)];
-        // Air eats into the jet from its edge, and the layer where they mix and burn grows with distance.
+        // Air eats into the jet, and the layer where they mix and burn grows with distance. The edge that throws the
+        // pressure waves back moves inward through that layer, but the gas it leaves outside still counts.
         let layer = 0.004 + 0.042 * s.x;
-        let whole = (s.edge - 0.55 * layer).max(0.0);
+        let outline = s.edge + Wear::JET.entrainment * s.x;
+        let whole = outline * (1.0 - s.x / self.core_end).max(0.0);
         let exhaust = (-(((r - whole) / layer).max(0.0)).powi(2)).exp2();
         let temperature = mixed(exhaust, dissociated(core.p / (core.rho * jet.gas_constant)) - self.cooler);
         let pressure = if r < s.edge { core.p } else { jet.ambient_pressure };
         Parcel { temperature, density: density(exhaust, temperature, pressure, jet.gas_constant), exhaust, soot: self.soot, open: 1.0 }
     }
+}
+
+/// How far from the nozzle air has eaten through to the axis, m (PRP-M21, "Core and mixing").
+fn core_length(lip: &Slice, gamma: f64) -> f64 {
+    let gas = lip.cells[0];
+    let mach = gas.u / (gamma * gas.p / gas.rho).sqrt();
+    3.45 * 2.0 * lip.edge * (1.0 + 0.38 * mach).powi(2)
 }
 
 #[cfg(test)]

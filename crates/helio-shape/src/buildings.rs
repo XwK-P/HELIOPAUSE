@@ -134,7 +134,7 @@ fn power_line(m: &mut Mesh, dice: &mut Dice) {
             if i < 10 {
                 let q = top(i + 1);
                 let (a, b) = ([p[0], p[1] + 0.24, p[2] + z], [q[0], q[1] + 0.24, q[2] + z]);
-                m.tube(&hang(a, b, 0.75 + 0.1 * dice.roll(), 14), 0.019, 5, MaterialId::Rubber.of(822));
+                m.wire(&hang(a, b, 0.75 + 0.1 * dice.roll(), 14), 0.019, 5, MaterialId::Rubber.of(822));
             }
         }
     }

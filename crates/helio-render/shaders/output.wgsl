@@ -72,12 +72,13 @@ fn sharpened(uv: vec2f) -> vec3f {
     return clamp(c + (c - 0.25 * (a + b + d + e)) * 0.35, low, high);
 }
 
-// Half a step of the screen's own code, which the target encodes to, so that slow gradients don't band. In
-// light itself it would be grain in every dark part.
+// The screen's own code, up or down by chance, so that slow gradients don't band. In light itself it would be grain
+// in every dark part. It is rounded here and not by the target, because drivers may round a tenth of a step off: on
+// Metal and Direct3D that lit one in ten pixels of a black picture.
 fn dithered(light: vec3f, noise: f32) -> vec3f {
-    let code = select(1.055 * pow(light, vec3f(1.0 / 2.4)) - 0.055, light * 12.92, light < vec3f(0.0031308));
-    let moved = max(code + (noise - 0.5) / 255.0, vec3f(0.0));
-    return select(pow((moved + 0.055) / 1.055, vec3f(2.4)), moved / 12.92, moved < vec3f(0.04045));
+    let exact = select(1.055 * pow(light, vec3f(1.0 / 2.4)) - 0.055, light * 12.92, light < vec3f(0.0031308));
+    let code = min(floor(exact * 255.0 + noise), vec3f(255.0)) / 255.0;
+    return select(pow((code + 0.055) / 1.055, vec3f(2.4)), code / 12.92, code < vec3f(0.04045));
 }
 
 @fragment

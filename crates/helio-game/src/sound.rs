@@ -85,7 +85,8 @@ impl Speakers {
             // Where there were none, a benchmark isn't disturbed by looking again.
             if self.retry_in <= 0.0 && !(self.complained && measuring) {
                 let (send, receive) = channel();
-                std::thread::spawn(move || send.send(open()));
+                // If the game has closed meanwhile, nobody waits for them any more.
+                std::thread::spawn(move || drop(send.send(open())));
                 self.opening = Some(receive);
             }
             return;
