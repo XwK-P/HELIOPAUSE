@@ -4,8 +4,14 @@
 //! (docs/tech/07, section 3), so foundation and physics crates call these instead.
 #![no_std]
 
+pub mod bernstein;
 pub mod chance;
+pub mod chebyshev;
 pub mod digest;
+pub mod state;
+mod vec;
+
+pub use vec::DVec3;
 
 /// Standard gravity, m/s².
 pub const G0: f64 = 9.806_65;

@@ -268,7 +268,19 @@ Every kind of measured channel has one dimension, frozen with its name, and one 
 | `measure.level`, `measure.position` | a plain number | a share |
 | `measure.strain` | a plain number | millionths |
 
-How well a sensor measures, and what several of them do together, belongs to the simulation documents and is not in the file.
+How well a sensor measures, and what several of them do together, belongs to the simulation documents and is not in the file. No channel may be called `design`, because a Procedure reads the design of a part by that word ([05](05-procedures-and-mods.md), section 6).
+
+**The order on the Console.** A file can say in which rows its channels stand:
+
+```toml
+[console]
+rows = [
+  ["gas_setting", "gas_supply", "vent", "vent_position", "gas_pressure"],   # from top to bottom, as the flow runs
+  ["liquid_temp", "level"],
+]
+```
+
+`rows` is optional. Every name has to be a channel of this file and may stand once. Channels that no row names follow in the order of the file. Order and grouping are all it says: no positions, sizes or colors. What the generator makes of it is in the [design of the Console](../design/procedures/05-the-console.md).
 
 **Work.** `[work.build]`, `[work.mount]`, `[work.firing]` and `[work.turnaround]` say what a design costs in hours of labor, entry by entry. `[work.mount]` is charged when a part goes onto the stand, `[work.firing]` before every firing. An expression here may also name calculated figures, such as `dry_mass`, and in `[work.firing]` and `[work.turnaround]` figures of the plan, such as `loaded_mass`, from a closed list of the schema. In `[work.build]` and `[work.mount]` it never names one. Until there is a plan, the Bench shows a firing with full tanks. Calculated figures are the calculation's own numbers, never the agency's estimate and never the truth. Otherwise a test would change the price of a design, and a price could give away a hidden flaw.
 
@@ -306,7 +318,7 @@ throat_diameter = "thrust = 230 kN"
 - **A block's hash covers the hash of its family's text, its values and its sensors,** and is kept with the family's. So two drafts that agree in these are the same block. Its name, its number, comments and `[solve]` don't count. Numbers count up for each family in each campaign.
 - **A block is written in one way only:** parameters and sensors in alphabetical order, and each number as the shortest decimal of its steps in the unit of its `min`. So `200 mm` in a draft becomes `0.2 m`.
 - **The Commit carries the whole block** and never points to a draft, which could be edited later.
-- **Hidden truth never depends on a design's name, number or `[solve]`.** It is drawn from the campaign seed and the design's own numbers and choices, by the rules of simulation documents [10](../simulation/10-failures-and-reliability.md) (FLR-M5) and [15](../simulation/15-prediction-and-explanation.md) (PRE-M1). What those rules don't name, such as the number of sensors, redraws nothing.
+- **Hidden truth never depends on a design's name, number or `[solve]`.** It is drawn from the campaign seed and the design's own numbers and choices, by the rules of simulation documents [10](../simulation/10-failures-and-reliability.md) (FLR-M5) and [15](../simulation/15-prediction-and-explanation.md) (PRE-M1). What those rules don't name, such as the number of sensors, redraws nothing. What the agency has learned and fixed takes flaws out of a design and never puts one in ([04](04-saves-and-replay.md), section 3).
 - **Rehearsing a draft in the Simulator does not make it a block.**
 - **A block in a pack has an `id`,** such as `base.stand-engine`, which doesn't count in its hash. A scenario lists by id the blocks that the agency starts with, and that order gives them their numbers.
 - **A vehicle has drafts too.** Its draft lists its parts by name, and each is a draft or a block. It has a `[solve]` of its own for the pairs that join two parts, such as `oxygen.barrel_length = "oxygen.burn_time = 90 s"`, which the vehicle's schema lists. The Commit turns the parts into blocks first and then the vehicle.

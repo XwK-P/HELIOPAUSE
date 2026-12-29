@@ -72,6 +72,8 @@ Radii, rotation, gravity and escape velocity are from JPL [5]. Solar flux and at
 | Uranus | 25 559 | 25 362 | −0.718 33 | 8.87 | 21.38 | 3.70 |
 | Neptune | 24 764 | 24 622 | 0.671 25 | 11.15 | 23.56 | 1.51 |
 
+The ground of the Sun and of Pluto, where a craft's flight ends, has these mean radii: 695 700 km for the Sun and 1 188.3 km for Pluto, both from NAIF's constants file [pck00011](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc), which takes them from the IAU's 2015 report. ORB-M7 uses the same radius for the Sun's disk.
+
 ### Oblateness
 
 J₂ only means something together with the radius it was scaled with. Always use the pair. Higher terms are in [document 01](../01-orbital-mechanics.md).

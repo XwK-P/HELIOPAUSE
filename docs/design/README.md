@@ -10,6 +10,8 @@ This folder holds the vision for HELIOPAUSE and the top-level game design. Every
 | [game-design-document.md](game-design-document.md) | The top-level game design document. Sections are numbered so other documents can cite them. | You are about to design or build anything |
 | [campaign/](campaign/) | The campaign design document: what the player does from the first static firing to the heliopause, with release 1 in full, the list of bodies and the flight budget of the weekly automated playthrough | You are building or planning anything a player lives through |
 | [articles/](articles/) | What the player can design, what each choice costs, and what the Bench shows while a design changes. The first half: the engine and its tanks on the stand | You are building the Stand, a family file or the Bench |
+| [record/](record/) | How predictions, tests and failures are remembered and explained. The first half: the Call, the event log and its names, the Why trace, Inquiries, and the Heritage of one engine | You are building anything that logs an event, shows a failure or learns from a test |
+| [procedures/](procedures/) | How the player operates what they have built. The first half: the Procedure of a firing written out in full, Commit Gates, taking a control by hand, cautions and warnings, and the rules that lay out a Console | You are building the Procedure machine, a Console, or anything a player touches during a test |
 | [research/](research/) | The seven research digests the vision was built on, with sources and verification marks | You want the evidence behind a decision |
 
 ## Authority

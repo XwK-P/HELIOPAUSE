@@ -100,8 +100,18 @@ def lm_geometry(vertical=False):
     return dict(P=np.array(P), T=np.array(T), B1=np.array(B1), B2=np.array(B2))
 
 
-def touchdown(m, inertia, geo, gear, g, slope, v0, q0, w0, soil, t_end, dt=1e-3, locked=False, trace=0):
-    """Batched touchdown. World: z normal to the ground plane, +x downhill. Pads carry their own lumped mass."""
+def pad_plane(ground, k, x, y, a):
+    """Height under a pad and the normal of the ground across it: SRF-M1, four heights at half a pad width from the center."""
+    e, w, n, s = ground(k, x + a, y), ground(k, x - a, y), ground(k, x, y + a), ground(k, x, y - a)
+    nn = np.stack([(w - e)/(2*a), (s - n)/(2*a), np.ones_like(x)], -1)
+    return ground(k, x, y), nn/np.sqrt(dot(nn, nn))[..., None]
+
+
+def touchdown(m, inertia, geo, gear, g, slope, v0, q0, w0, soil, t_end, dt=1e-3, locked=False, trace=0, ground=None):
+    """Batched touchdown. World: z normal to the ground plane, +x downhill. Pads carry their own lumped mass.
+
+    With ground(k, x, y), the height of the ground for landing k, z is the vertical, slope is 0 and the ground is the
+    plain surface of SRF-M15: rigid, one friction value, and for each pad the plane of pad_plane."""
     N, L, mp, ks = v0.shape[0], geo["P"].shape[0], gear["m_pad"], gear["k"]
     ku, mleg = soil.get("ku", 8e6), m/L
     cs, cu, mdt = 2*gear["zeta"]*math.sqrt(ks*mleg), 2*gear["zeta"]*math.sqrt(ku*mleg), mp/dt
@@ -113,11 +123,12 @@ def touchdown(m, inertia, geo, gear, g, slope, v0, q0, w0, soil, t_end, dt=1e-3,
     pl = np.broadcast_to(geo["P"], (N, L, 3)).copy()
     rw = np.einsum("nij,nlj->nli", R, pl)
     x = np.zeros((N, 3))
-    x[:, 2] = -rw[..., 2].min(1) + 1e-6
+    lane = np.broadcast_to(np.arange(N)[:, None], (N, L))
+    x[:, 2] = ((0.0 if ground is None else ground(lane, rw[..., 0], rw[..., 1])) - rw[..., 2]).max(1) + 1e-6
     ww = np.einsum("nij,nj->ni", R, w)
     X = x[:, None] + rw
     V = v[:, None] + cross(np.broadcast_to(ww[:, None], rw.shape), rw)
-    A = np.zeros((N, L, 3))
+    A, P0, nn, gone = np.zeros((N, L, 3)), np.zeros((N, L, 3)), np.zeros((N, L, 3)) + [0, 0, 1.0], np.full((N, L), 9.0)
     on, had = np.zeros((N, L), bool), np.zeros((N, L), bool)
     sp, sc, st, skid = np.zeros((N, L)), np.zeros((N, L, 2)), np.zeros((N, L, 2)), np.zeros((N, L))
     amax, upmin, log = np.zeros(N), np.ones(N), []
@@ -129,10 +140,22 @@ def touchdown(m, inertia, geo, gear, g, slope, v0, q0, w0, soil, t_end, dt=1e-3,
         rP = X - x[:, None]
         ev = rP - np.einsum("nij,nlj->nli", R, pl)
         vb = v[:, None] + cross(np.broadcast_to(ww[:, None], rP.shape), rP)
-        inside = had & ((X[..., 0]-A[..., 0])**2 + (X[..., 1]-A[..., 1])**2 < b*b)
-        surf = np.where(inside, A[..., 2], 0.0)
-        new = (~on) & (X[..., 2] < surf)
-        A = np.where(new[..., None], np.stack([X[..., 0], X[..., 1], surf], -1), A)
+        if ground is None:
+            inside = had & ((X[..., 0]-A[..., 0])**2 + (X[..., 1]-A[..., 1])**2 < b*b)
+            surf = np.where(inside, A[..., 2], 0.0)
+            new = (~on) & (X[..., 2] < surf)
+            A = np.where(new[..., None], np.stack([X[..., 0], X[..., 1], surf], -1), A)
+        else:
+            ask = np.nonzero((~on & (i % 10 == 0)) | (gone > 0.1))     # in the air every 10 ms, on the ground after 0.1 m of slide
+            if len(ask[0]):
+                at = np.where(on[..., None], A, X)[ask]
+                h0, nn[ask] = pad_plane(ground, ask[0], at[:, 0], at[:, 1], b)
+                P0[ask] = np.stack([at[:, 0], at[:, 1], h0], -1)
+                A[ask] = np.where(on[ask][:, None], P0[ask], A[ask])
+                gone[ask] = 0.0
+            deep = dot(X - P0, nn)
+            new = (~on) & (deep < 0)
+            A = np.where(new[..., None], X - deep[..., None]*nn, A)
         on |= new
         had |= new
         o3 = on[..., None]*1.0
@@ -172,21 +195,32 @@ def touchdown(m, inertia, geo, gear, g, slope, v0, q0, w0, soil, t_end, dt=1e-3,
                 sc[..., j] += np.maximum(ds, 0)
                 st[..., j] += np.maximum(-ds, 0)
         V2 = V + (gv[:, None] - f/mp)*dt
-        z = np.maximum(-A[..., 2], 0)
-        Q, Qp = kb*z**p, kb*p*np.maximum(z, 1e-3)**(p - 1)
-        Nt = np.where(on, (ku*(A[..., 2]-X[..., 2]) - cu*V2[..., 2])/bg, 0.0)
-        dz = np.where(Nt > Q, (Nt - Q)/(Kg + Qp), 0.0)
-        Fn = np.maximum(Nt - Kg*dz, 0.0)
-        A[..., 2] -= dz
-        Tt = np.where(on[..., None], (ku*(A[..., :2]-X[..., :2]) - cu*V2[..., :2])/bg, 0.0)
+        if ground is None:
+            z = np.maximum(-A[..., 2], 0)
+            Q, Qp = kb*z**p, kb*p*np.maximum(z, 1e-3)**(p - 1)
+            Nt = np.where(on, (ku*(A[..., 2]-X[..., 2]) - cu*V2[..., 2])/bg, 0.0)
+            dz = np.where(Nt > Q, (Nt - Q)/(Kg + Qp), 0.0)
+            Fn = np.maximum(Nt - Kg*dz, 0.0)
+            A[..., 2] -= dz
+            Tt = np.where(on[..., None], (ku*(A[..., :2]-X[..., :2]) - cu*V2[..., :2])/bg, 0.0)
+            cap = mu*Fn + plow*z*(Fn > 0)
+        else:
+            Tt = np.where(on[..., None], (ku*(A - X) - cu*V2)/bg, 0.0)
+            Fn = np.maximum(dot(Tt, nn), 0.0)
+            Tt = Tt - dot(Tt, nn)[..., None]*nn
+            cap = mu*Fn
         Tm = np.sqrt(dot(Tt, Tt))
-        cap = mu*Fn + plow*z*(Fn > 0)
         slip = np.where(Tm > cap, 1 - cap/np.maximum(Tm, 1e-30), 0.0)[..., None]*Tt/Kg
-        A[..., :2] -= slip
+        A[..., :slip.shape[-1]] -= slip
         Tt = Tt - Kg*slip
         skid += np.sqrt(dot(slip, slip))
-        on &= X[..., 2] <= A[..., 2]
-        Fg = np.concatenate([Tt, Fn[..., None]], -1)
+        gone += np.sqrt(dot(slip, slip))
+        if ground is None:
+            on &= X[..., 2] <= A[..., 2]
+            Fg = np.concatenate([Tt, Fn[..., None]], -1)
+        else:
+            on &= dot(X - A, nn) <= 0
+            Fg = Tt + Fn[..., None]*nn
         Fw = f.sum(1)
         Mb = np.einsum("nji,nj->ni", R, cross(rP, f).sum(1))
         amax = np.maximum(amax, np.sqrt(dot(Fw, Fw))/mb)
@@ -202,7 +236,7 @@ def touchdown(m, inertia, geo, gear, g, slope, v0, q0, w0, soil, t_end, dt=1e-3,
         upmin = np.minimum(upmin, -(R[:, 0, 2]*gv[:, 0] + R[:, 2, 2]*gv[:, 2])/g)
         if trace and i % trace == 0:
             log.append((i*dt, x.copy(), v.copy(), Fg.copy(), A.copy()))
-    return dict(x=x, v=v, w=w, q=q, A=A, sp=sp, sc=sc, st=st, skid=skid, amax=amax, upmin=upmin, Fg=Fg, log=log)
+    return dict(X=X, nn=nn, on=on, x=x, v=v, w=w, q=q, A=A, sp=sp, sc=sc, st=st, skid=skid, amax=amax, upmin=upmin, Fg=Fg, log=log)
 
 
 def upright_on_slope(alpha, heading, pitch=0.0, roll=0.0):
@@ -843,6 +877,194 @@ for nm, a_suit, a_tool in (("Moon", 0.10, 0.02), ("Mars", 0.02, 0.005)):
     m_in = 2*a_suit + 1.0*a_tool
     show(f"{nm}: two suits and 1 m2 of tools, no cleaning, per airlock cycle", m_in, "kg")
     show(f"   after brushing (half removed); over 60 cycles", f"{0.5*m_in:.3f} kg; {60*0.5*m_in:.1f} kg")
+
+head("SRF-M15 plain surface of a world that is not yet landable")
+plain = dict(b=0.47, mu=0.4, kb=1e9, p=1.0, plow=0.0)      # kb, p and plow are used only on the tilted plane of the first case
+m, inert = LM_FULL
+a10, hd = np.full(8, math.radians(10.0)), np.linspace(0, 2*math.pi, 8, endpoint=False)
+down = np.zeros((8, 3)) + [0, 0, -1.0]
+one = touchdown(m, inert, lm_geometry(), LM_GEAR, G_MOON, a10, plane_velocity(a10, 0*a10, 0*a10 + 1.0), upright_on_slope(a10, hd),
+                np.zeros((8, 3)), plain, 3.0, locked=True)
+two = touchdown(m, inert, lm_geometry(), LM_GEAR, G_MOON, 0*a10, down, upright_on_slope(0*a10, hd), np.zeros((8, 3)), plain, 3.0, locked=True,
+                ground=lambda k, x, y: -math.tan(math.radians(10.0))*x)
+case("SRF-V21a", "10 deg slope given as heights against the same slope as a plane: longest slide", two["skid"].max(), one["skid"].max(), 0.02, "m")
+print(f"          the far foot at the first touch, vehicle upright on 5 and 10 deg: {2*LM_RF*math.tan(math.radians(5)):.2f} and "
+      f"{2*LM_RF*math.tan(math.radians(10)):.2f} m above the ground")
+al = np.radians(np.arange(19.5, 24.6, 0.5))
+n = len(al)
+r = touchdown(m, inert, lm_geometry(), LM_GEAR, G_MOON, al, np.zeros((n, 3)), qmul(np.zeros((n, 4)) + [1.0, 0, 0, 0], qax([0, 0, 1], np.full(n, math.pi/4))),
+              np.zeros((n, 3)), plain, 6.0, locked=True)
+goes = r["v"][:, 0] > 1e-3
+case("SRF-V21b", "steepest slope on which it stays where it was put", math.degrees(al[int(np.argmax(goes))]) - 0.25, math.degrees(math.atan(0.4)), 0.5, "deg", "abs")
+
+
+def crater(x, depth):
+    """Height of a crater of that depth at x rim radii: bowl and outer slope of SRF-M1, with the lip rounded from 0.75 to 1.25 (SRF-M15)."""
+    lo, hi, w = 0.75, 1.25, 0.5
+    t = np.clip((x - lo)/w, 0, 1)
+    h0, h1, s0, s1 = lo*lo - 0.8, 0.2*(27/hi**3 - 1)/26, 2*lo*w, -0.2*81/hi**4/26*w
+    lip = h0*(2*t**3 - 3*t*t + 1) + s0*(t**3 - 2*t*t + t) + h1*(3*t*t - 2*t**3) + s1*(t**3 - t*t)
+    return depth*np.where(x < lo, x*x - 0.8, np.where(x > hi, 0.2*np.maximum(27/np.maximum(x, 1)**3 - 1, 0)/26, lip))
+
+
+def generated(unit, d_grid, n_oct, n, seed, d_min=None):
+    """Ground of SRF-M1 for n landings: a mean slope from the measured grid, n_oct octaves of detail below it, and craters from d_min to
+    twice the grid's spacing, drawn at random in a square of 500 m around each landing. No crater reaches further than 1.5 times its
+    width, so the sum over all of them is what the tiles of SRF-M1 give."""
+    rng = np.random.default_rng(seed)
+    s20, hurst = {"mare": (4.0, 0.8), "highland": (10.0, 0.95)}[unit]
+    sg = math.tan(math.radians(s20))*(d_grid/20.0)**(hurst - 1)
+    ox, oy, gx, gy = rng.uniform(0, 1e5, n), rng.uniform(0, 1e5, n), rng.normal(0, sg, n), rng.normal(0, sg, n)
+    if d_min:
+        many = int(500**2*0.079/d_min**2)
+        D = d_min*rng.uniform((d_min/(2*d_grid))**2, 1, (n, many))**-0.5
+        cx, cy = rng.uniform(-250, 250, (n, many)), rng.uniform(-250, 250, (n, many))
+        depth = D*(0.05 + 0.15*rng.uniform(0, 1, (n, many))**3)
+
+    def height(k, x, y):
+        z = gx[k]*x + gy[k]*y + detail(x + ox[k], y + oy[k], d_grid, hurst, AMP[hurst]*sg*d_grid, n_oct)
+        return z + crater(np.hypot(x[..., None] - cx[k], y[..., None] - cy[k])/(D[k]/2), depth[k]).sum(-1) if d_min else z
+    return height
+
+
+def crater_slope(base, d_grid=59.0, n=8000, seed=3):
+    """rms slope over a baseline from the craters of SRF-M1 alone, drawn class by class around n places."""
+    rng, z, D_k = np.random.default_rng(seed), np.zeros((n, 2)), 0.5
+    while D_k < 2*d_grid:
+        top = min(2*D_k, 2*d_grid)
+        half = base/2 + 1.5*top
+        lane = np.repeat(np.arange(n), rng.poisson(0.079*(D_k**-2 - top**-2)*2*half*3*top, n))
+        cx, cy = rng.uniform(-half, half, len(lane)), rng.uniform(-1.5*top, 1.5*top, len(lane))
+        D = D_k/np.sqrt(1 - (1 - (D_k/top)**2)*rng.random(len(lane)))
+        depth = D*(0.05 + 0.15*rng.random(len(lane))**3)
+        for j in (0, 1):
+            r_ = np.hypot(cx - (j - 0.5)*base, cy)/(D/2)
+            np.add.at(z[:, j], lane, depth*np.where(r_ < 1, r_*r_ - 0.8, 0.2*np.maximum(27/np.maximum(r_, 1)**3 - 1, 0)/26))
+        D_k *= 2
+    return math.degrees(math.atan(np.sqrt(np.mean(((z[:, 1] - z[:, 0])/base)**2))))
+
+
+mare = lambda base: math.degrees(math.atan(math.tan(math.radians(4.0))*(base/20)**-0.2))
+show("rms slope of craters alone on a 59 m grid, over 2, 5, 10 and 20 m", ", ".join(f"{crater_slope(b):.1f}" for b in (2, 5, 10, 20)), "deg")
+show("   slope law of lunar mare", ", ".join(f"{mare(b):.1f}" for b in (2, 5, 10, 20)), "deg")
+
+px = 100*2*20.0*math.tan(math.radians(30.0))/1080           # one pixel at 20 m, view 60 deg tall at 1080p, cm
+turn = np.linspace(0, 2*math.pi, 24, endpoint=False)
+rim = 0.47*np.stack([np.cos(turn), np.sin(turn)], -1)
+with np.errstate(over="ignore"):
+    for ident, unit in (("SRF-V21c", "mare"), ("SRF-V21d", "highland")):
+        gr, rng, at = generated(unit, 59.0, 4, 1500, 11, 16.0), np.random.default_rng(3), (1500, 40)
+        lane, x, y = np.broadcast_to(np.arange(1500)[:, None], at), rng.uniform(-60, 60, at), rng.uniform(-60, 60, at)
+        h0, nn = pad_plane(gr, lane, x, y, 0.47)
+        off = 100*np.max([np.abs(h0 - (nn[..., 0]*u + nn[..., 1]*w)/nn[..., 2] - gr(lane, x + u, y + w)) for u, w in rim], 0)
+        off = off[nn[..., 2] > math.cos(math.radians(18.0))]
+        show(f"{unit}: ring of 0.47 m radius on {len(off)} places under 18 deg: middle and largest gap", f"{np.median(off):.2f}, {off.max():.2f}", "cm")
+        show(f"{unit}: places worse than one pixel", f"{(off > px).sum()}")
+        case(ident, f"{unit}, finest lattice 7.4 m: gap under that ring, all but 1 place in 1,000", np.percentile(off, 99.9), (0.0, px), 0.0, "cm", "range")
+    for unit, n_oct, d_min in (("mare", 4, 16.0), ("highland", 4, 16.0), ("mare", 10, None)):
+        n = 24
+        gr = generated(unit, 59.0, n_oct, n, 5, d_min)
+        r = touchdown(m, inert, lm_geometry(), LM_GEAR, G_MOON, np.zeros(n), np.zeros((n, 3)) + [0, 0, -1.0],
+                      upright_on_slope(np.zeros(n), np.linspace(0, 6, n)), np.zeros((n, 3)), plain, 8.0, ground=gr)
+        X, on, lane = r["X"], r["on"], np.broadcast_to(np.arange(n)[:, None], (n, 4))
+        rest = (np.sqrt(dot(r["v"], r["v"])) < 1e-3)[:, None] & on
+        under = [X[..., 2] - (r["nn"][..., 0]*u + r["nn"][..., 1]*w)/r["nn"][..., 2] - gr(lane, X[..., 0] + u, X[..., 1] + w) for u, w in rim]
+        off = 100*np.abs(np.array(under))[:, rest]
+        lone = 100*(X[..., 2] - gr(lane, X[..., 0], X[..., 1]))[(np.sqrt(dot(r["v"], r["v"])) < 1e-3)[:, None] & ~on]
+        name = f"{unit}, finest lattice {59.0/2**(n_oct - 1):.2g} m"
+        show(f"{name}: landings at rest of {n}", float(rest.any(1).sum()))
+        show(f"{name}: feet that bear / fourth feet in the air", f"{rest.sum()} / {len(lone)}")
+        if len(lone):
+            show(f"{name}: middle and largest height of those in the air", f"{np.median(lone):.0f}, {lone.max():.0f}", "cm")
+        show(f"{name}: edge of a bearing pad off the ground, middle and largest", f"{np.median(off.max(0)):.1f}, {off.max():.1f}", "cm")
+
+
+slow = touchdown(m, inert, lm_geometry(), LM_GEAR, 0.0057, np.zeros(1), np.array([[0, 0, -0.3]]), upright_on_slope(np.zeros(1), 0.3),
+                 np.zeros((1, 3)), plain, 3.0)
+show("on Phobos, arriving at 0.3 m/s: speed away from the ground", float(slow["v"][0, 2]), "m/s")
+show("   time until it is back", 2*float(slow["v"][0, 2])/0.0057, "s")
+
+
+def rims(rim, mass, inertia, alpha, axis, v0=0.0, n_pt=72, crush=6.4e3, mu=0.4, g=G_MOON, t_end=20.0, dt=1e-3):
+    """A rigid body on round rims, each given by its height on the axis and its radius, let go on a rigid slope: the hull points of
+    SRF-M3. x points downhill, z along the normal, and the axis of the body starts along `axis`. New contacts are looked for at the
+    lowest place, the one on either side of it and 8 spread evenly. Returns the speed at the end, the deepest dip, the deepest dent and
+    the time at which it leaned 40 deg, if it did."""
+    turn = np.arange(n_pt)*2*math.pi/n_pt
+    P = np.concatenate([np.stack([rr*np.cos(turn), rr*np.sin(turn), np.full(n_pt, h)], 1) for h, rr in rim])
+    I, up = np.array(inertia, float), np.array([-math.sin(alpha), 0, math.cos(alpha)])
+    far = 1 + (((P**2).sum(1)[:, None] - P**2).max(0)*mass/I).max()
+    c = np.array(axis, float)
+    b = np.cross([0, 1.0, 0] if abs(c[1]) < 0.9 else [1.0, 0, 0], c)
+    b /= np.linalg.norm(b)
+    Q = np.stack([b, np.cross(c, b), c], 1)
+    x, v, w = np.array([0, 0, 1e-6 - (P@Q.T)[:, 2].min()]), -v0*up, np.zeros(3)
+    on, A, dent, dip = np.zeros(len(P), bool), np.zeros_like(P), np.zeros_like(P), 0.0
+    ninth, leans = np.arange(len(P)) % n_pt % (n_pt//8) == 0, abs(c@up) > 0.5
+    for i in range(int(t_end/dt)):
+        r = (P + dent)@Q.T
+        X, V = x + r, v + np.cross(w, r)
+        low = round(math.atan2(-Q[2, 1], -Q[2, 0])*n_pt/(2*math.pi))
+        look = on | ninth
+        for j in range(len(rim)):
+            look[[j*n_pt + (low + k) % n_pt for k in (-1, 0, 1)]] = True
+        new = look & ~on & (X[:, 2] < 0)
+        A[new] = X[new]                                        # where it is found, or the spring would start loaded
+        on = (on | new) & (X[:, 2] <= A[:, 2])
+        n = max(on.sum(), 1)
+        ku = min(crush/0.01, 0.04*mass/(n*dt*dt*far))
+        cu = math.sqrt(ku*mass/n)                              # 0.5 of critical on each place's part of the mass
+        Kg = ku + cu/dt
+        F = np.where(on[:, None], ku*(A - X) - cu*V, 0)
+        N0 = np.maximum(F[:, 2], 0)
+        N = N0.copy()
+        for j, (h, rr) in enumerate(rim):                      # each run of neighbors bears one load for each chord that fits into it
+            here = on[j*n_pt:(j + 1)*n_pt]
+            start = 0 if here.all() else int(np.argmin(here))
+            order = (np.arange(n_pt) + start) % n_pt
+            edge = np.flatnonzero(np.diff(np.concatenate([[0], here[order].astype(int), [0]])))
+            for lo, hi in zip(edge[::2], edge[1::2]):
+                gaps = n_pt if hi - lo == n_pt else hi - lo - 1
+                bears = crush*max(1.0, gaps*2*math.pi*rr/n_pt/(2*math.sqrt(2*rr*0.01)))
+                run = order[lo:hi] + j*n_pt
+                N[run] *= min(1.0, bears/max(N[run].sum(), 1e-9))
+        dent += np.outer((N0 - N)/Kg, Q[2])                    # what is too much dents the hull along the normal
+        T = F[:, :2]
+        size = np.hypot(T[:, 0], T[:, 1])
+        keep = np.where(size > mu*N, mu*N/np.maximum(size, 1e-30), 1.0)[:, None]
+        A[:, :2] -= (1 - keep)*T/Kg
+        F = np.concatenate([keep*T, N[:, None]], 1)
+        v = v + (F.sum(0)/mass - g*up)*dt
+        wb = Q.T@w
+        w = Q@(wb + (Q.T@np.cross(r, F).sum(0) - np.cross(wb, I*wb))/I*dt)
+        x = x + v*dt
+        a = np.linalg.norm(w)*dt
+        if a > 0:
+            K = np.cross(np.eye(3), w/np.linalg.norm(w))
+            Q = (np.eye(3) + math.sin(a)*K + (1 - math.cos(a))*K@K)@Q
+        dip = max(dip, -(x + (P + dent)@Q.T)[:, 2].min())
+        if leans and Q[:, 2]@up < math.cos(math.radians(40.0)):
+            return np.linalg.norm(v), dip, np.linalg.norm(dent, axis=1).max(), i*dt
+    return np.linalg.norm(v), dip, np.linalg.norm(dent, axis=1).max(), None
+
+
+a5, a12, tank = math.radians(5.0), math.radians(12.0), ([(-1.5, 1.83), (1.5, 1.83)], 5000.0, (15000.0, 15000.0, 0.9*5000*1.83**2))
+smooth = lambda a: G_MOON*math.sin(a)*20/1.9
+for n_pt in (8, 16, 72):
+    v5, dip, dent, _ = rims(*tank, a5, (0, 1.0, 0), n_pt=n_pt)
+    print(f"          5 t tank of 1.83 m radius on its side, {n_pt} places: after 20 s on 5 deg {v5:.2f} m/s, {100*v5/smooth(a5):.0f}% of a smooth one, "
+          f"dips by {100*dip:.1f} cm, dented by {100*dent:.1f} cm")
+case("SRF-V22a", "speed of that tank after 20 s on 12 deg, 72 places", rims(*tank, a12, (0, 1.0, 0))[0], smooth(a12), 0.15, "m/s")
+case("SRF-V22b", "deepest dip of its rim into the ground on 5 deg, 72 places", 100*dip, (0.0, px), 0.0, "cm", "range")
+
+show("5 t on a nozzle 1 m across that takes 17 kN, center of mass 3 m up: static limit", math.degrees(math.atan(0.5/3)), "deg")
+for name, v0, side, slopes in (("upright at 0.05 m/s", 0.05, 0, (2.0, 2.5)), ("upright at 1 m/s", 1.0, 0, (0.0, 4.0, 5.0)), ("upright at 2 m/s", 2.0, 0, (0.0, 7.0)),
+                               ("parallel to the ground at 0.05 m/s", 0.05, 0, (8.0, 8.5)), ("parallel but for 0.3 deg sideways", 0.05, 0.3, (6.0, 7.0))):
+    for deg in slopes:
+        a, tilt = math.radians(deg), 0.0 if "par" in name else math.radians(deg)
+        axis = np.array([-math.sin(tilt), math.sin(math.radians(side)), math.cos(tilt)])
+        _, _, dent, gone = rims([(-3.0, 0.5)], 5000.0, (16000.0, 16000.0, 2000.0), a, axis/np.linalg.norm(axis), v0=v0, crush=17e3)
+        show(f"   {name} on {deg:g} deg: {'topples' if gone else 'stands'}, rim dented by", 100*dent, "cm")
 
 n_miss = sum(not k[-1] for k in results)
 n_fit = sum(k[-1] and k[-2] for k in results)
