@@ -17,7 +17,7 @@ This document defines the ground, everything that touches it, and everything tha
 
 **Most important number:** a lander tips when its sideways speed is caught by the ground. For the Apollo lunar module with all pads caught at once, that speed is 2.6 m/s on level ground, 1.8 m/s on a 12° slope and zero at 39.6°. A 120 t lander that stands 50 m tall on legs reaching 7 m out has 1.8 m/s on level ground, 0.5 m/s at 10°, and none at 14°. Footprint and height decide this, not engine power.
 
-**How well it is tested.** Of 43 comparisons in the check script, 28 pass, 8 are fits (an input or a limit was chosen after seeing the answer, so they prove nothing) and 7 miss. Three of the misses are the Apollo 11 touchdown, where the model's pads slide 55 cm and the mission report gives 2.5 to 7.6 cm. Two more are a rover that climbs 3.6° steeper than soil tests allow and a sampling arm that sinks 0.59 m into an asteroid where about 0.49 m was reported. In the last two, a floating capsule with an off-center load turns over with its center of mass 15 to 24 cm lower than in NASA's model tests ([section 8](#8-validation-cases)).
+**How well it is tested.** Of 49 comparisons in the check script, 28 pass, 14 are fits (an input or a limit was chosen after seeing the answer, so they prove nothing) and 7 miss. Three of the misses are the Apollo 11 touchdown, where the model's pads slide 55 cm and the mission report gives 2.5 to 7.6 cm. Two more are a rover that climbs 3.6° steeper than soil tests allow and a sampling arm that sinks 0.59 m into an asteroid where about 0.49 m was reported. In the last two, a floating capsule with an off-center load turns over with its center of mass 15 to 24 cm lower than in NASA's model tests ([section 8](#8-validation-cases)).
 
 Values marked "(unconfirmed)" were not checked against an opened page and must be checked before implementation. Values marked Tuned are ours.
 
@@ -322,11 +322,21 @@ Validity: loads that sink the wheel less than a third of its radius. Beyond that
 
 ### SRF-M9 Splashdown and airbags
 
-**Water.** Water density is $\rho_w$ (1,025 kg/m³ at sea). A blunt base of curvature radius $R_b$ (m) and edge radius $a_{max}$ entering at vertical speed $V$ picks up added water mass $m_a$. With wetted radius $a=\sqrt{2wR_bz}$ up to $a_{max}$:
+**Water.** *F2, Established form, one Fit.* Water density is $\rho_w$ (1,025 kg/m³ at sea). A hull that dives into water drags water along. How much depends on the area $A_p$ that the water plane cuts out of the hull at the actual tilt, so the same slices serve as for floating (below). For 60 depths $z$ of the hull's lowest point, down to 0.5 m, and for tilts 5° apart, the designer stores $A_p$ and the distance $x_p$ of its middle from the center of mass, toward the low side. No tilt counts as less than 1°. The added mass is that of a disk of the same area, and it never shrinks:
 
-$$m_a=\tfrac43\rho_w a^3,\qquad (M+m_a)\,\dot v=Mg-\frac{dm_a}{dz}v^2-[a=a_{max}]\,\tfrac12\rho_w\pi a^2v^2$$
+$$m_a(z)=\tfrac43\rho_w\left(\frac{A_p(z)}{\pi}\right)^{3/2},\qquad F=\frac{w\,m_a'(wz)\,(v_n^2+v_t^2)+m_a(wz)\,g+[m_a'=0]\,\tfrac12\rho_wA_pv_n^2}{1+m_a(wz)\left(\dfrac1M+\dfrac{x_p^2}{I}\right)}$$
 
-Here $dm_a/dz=2\rho_w(2wR_b)^{3/2}\sqrt z$ until the edge is wet and zero after. $w$ = 1 is von Karman's rule and $w$ = 1.5 Wagner's, which counts the water piled up at the edge. A flat entry of a 5.3 t Apollo command module at 9.5 m/s peaks at 19 g by the first and 28 g by the second. The game uses $w$ = 1.25, which gives 23 g, the mean of the two within 1%, and integrates the equation directly at the 1 ms step. A Mercury-size capsule (1.05 t, 8.9 m/s) peaks at 26 g without its bag. Tilt $\beta$ multiplies the peak by $\cos^2(2\beta)$ down to 0.35 (Tuned). Wave slope adds to $\beta$ and wave heave to $V$, both from 04. A capsule that lowers a landing bag before impact, as Mercury did ([mission](missions/suborbital-mercury-redstone-3.md)), meets the water through a venting airbag in series with this model.
+$m_a'$ is the change of $m_a$ per meter of depth, $v_n$ the speed at which the middle of the wet area goes down (the turning of the hull included), $v_t$ its speed along the water, $M$ the mass and $I$ the moment of inertia across the tilt. $F$ acts upward, normal to the local water, at $x_p$. The rigid body does the rest: a tilted capsule meets the water off its center of mass, turns away and so feels less. Once the base is wet to its edge the added mass stops growing and the drag term takes over.
+
+$w$ counts the water that piles up at the edge: 1 is von Karman's rule and 1.5 Wagner's. The game uses 1.15, fitted to 41 drops of a full-size and a 1/12-scale capsule by NASA [17] (SRF-V12, [data](../../oracles/seat/water_drops.csv)). With that one number the model follows the peaks at every tilt from 0 to 38°, within 12% for the mean of each group. The typical error of a single drop is 16%. Flat, that capsule peaked at 42 g; at 18° at 21 g; at 26° at 9 to 10 g. Moving sideways at half the speed of its fall added a quarter.
+
+| Flat, no bag | Rules of von Karman, Wagner | $w$ = 1.15 |
+|---|---|---|
+| Apollo command module, 5.3 t at 9.5 m/s | 18.8 and 28.1 g | 21.6 g |
+| Mercury size, 1.05 t at 8.9 m/s | 21.0 and 31.3 g | 24.1 g |
+| The first crew's capsule, 0.92 t at 8.3 m/s | 20.0 and 29.9 g | 23.0 g |
+
+The wave's slope is part of the tilt and its heave part of $v_n$, both from 04. A capsule that lowers a landing bag before impact, as Mercury did ([mission](missions/suborbital-mercury-redstone-3.md)), meets the water through a venting airbag in series with this model. Mercury's bag was built to keep the load below 20 g along the axis and 10 g across it, and tests confirmed both [18].
 
 **A blunt base on land** uses $Q(z)$ of SRF-M2 in place of hull points, with $A=\pi(2R_bz-z^2)$ up to the edge and $b=\sqrt{A/\pi}$. Without its bag, the Mercury-size capsule at 8.9 m/s peaks at 49 g on dry sand, 65 g on bare soil or grass and 51 g on wet clay, and sinks 14 to 18 cm. A landing bag acts in series here too. In soil the base resists tilting with a torque of up to $0.1\,N\sqrt{A/\pi}$ (Tuned).
 
@@ -538,7 +548,7 @@ Crushable struts are not reusable, so their stroke is a running total per unit.
 
 ## 8. Validation cases
 
-[`checks/check_09_surface.py`](checks/check_09_surface.py) makes 43 comparisons: 28 pass, 8 are fits and 7 miss. A fit is never counted as a pass. Ten more cases are targets that need the real implementation. [Document 13](13-validation-plan.md) collects them all.
+[`checks/check_09_surface.py`](checks/check_09_surface.py) makes 49 comparisons: 28 pass, 14 are fits and 7 miss. A fit is never counted as a pass. Nine more cases are targets that need the real implementation. [Document 13](13-validation-plan.md) collects them all.
 
 | ID | Quantity | Kind | Computed | Expected | Tolerance | Unit | Source | Venue | Status |
 |---|---|---|---|---|---|---|---|---|---|
@@ -567,7 +577,7 @@ Crushable struts are not reusable, so their stroke is a running total per unit.
 | SRF-V10b | Soft capture stroke with no damping | Analytic | 0.10801 | 0.10801 | 10⁻⁶ | m | $v\sqrt{\mu_e/k_r}$ | Design script | Checked, pass |
 | SRF-V11a | Rover slip on level soil | Component | 5.2 | 2 to 5 | 5% of the upper end | % | [4] | Design script | Checked, pass |
 | SRF-V11b | Steepest slope the rover climbs | Component | 26.6 | 18 to 23 in soil tests | 0 | ° | [4] | Design script | Checked, **miss** |
-| SRF-V12 | Command module water impact against model tests, by tilt | Component | | NASA drop tests | 20% | g | To be opened | Component test | Target |
+| SRF-V12 | 41 capsule drops onto water, computed over measured peak, mean of each group: flat; flat with sideways speed; tilted 5 to 8°, 17 to 21°, 23 to 27°, 33 to 38° | Component | 1.02; 1.01; 0.96; 0.88; 1.11; 1.06 | 1 | 20% | ratio | [17] | `check_09` | Fit, one number for all |
 | SRF-V13 | Mars Pathfinder peak load and first bounce | Mission | | Flight accelerometers | 20% | g, m | To be opened | Headless mission | Target |
 | SRF-V14 | Surveyor touchdown strut loads and pad depth | Mission | | Surveyor reports | 20% | N, m | To be opened | Headless mission | Target |
 | SRF-V15 | Odysseus and SLIM from their reported touchdown states | Mission | | Both ended off their legs (unconfirmed) | Right outcome | | To be opened | Headless mission | Target |
@@ -610,7 +620,7 @@ Tolerances that differ from the foundations' defaults: 2% for SRF-V1a because th
 3. **Two soil laws miss their tests:** side grip of a sunk pad on lunar soil (SRF-V5a) and resistance with depth on a loose asteroid (SRF-V9b).
 4. **Tuned contact values.** Changing the damping ratio from 0.5 to 0.1 moves the stroke by less than 0.1%. Stiffness matters more, through the elastic give: with strut and ground four times softer, the permanent stroke is 9% shorter.
 5. **Dust speed and specific surface.** The optical depth could be wrong by a factor of 3, which changes what the player sees at 20 m but not at 5 m.
-6. **No public data was compared** for tower catch, booster legs, deck response, dust carried in, water impact and airbags. The first four are Tuned throughout. No test of a landing on Earth soil was compared either.
+6. **No public data was compared** for tower catch, booster legs, deck response, dust carried in and airbags. The first four are Tuned throughout. No test of a landing on Earth soil was compared either.
 7. **Unconfirmed values** are marked where they appear: in SRF-M1, SRF-M2, SRF-M7, SRF-M10 and SRF-M12, and in rows SRF-V8 and SRF-V9b.
 
 ## 10. Questions for other teams
@@ -635,3 +645,5 @@ Tolerances that differ from the foundations' defaults: 2% for SRF-V1a because th
 14. NASA, *OSIRIS-REx TAGs Surface of Asteroid Bennu*, 2020. https://www.nasa.gov/solar-system/osiris-rex-tags-surface-of-asteroid-bennu . Read. Contact at 10 cm/s, back-away at 40 cm/s.
 15. University of Maryland, ENAE 788X, *Terramechanics 1: Passive Rolling Resistance*, 2024. https://spacecraft.ssl.umd.edu/academics/788XF24/788XF24L07.terramechanics1.pdf . Read. Sinkage constants of dry sand, sandy loam, clay and lunar soil.
 16. R. D. White, *Apollo Experience Report: Command Module Uprighting System*, NASA TN D-7081. https://ntrs.nasa.gov/api/citations/19730010171/downloads/19730010171.pdf . Read. The two floating attitudes and, in figure 3, model tests of which one each center of mass gives.
+17. J. R. McGehee, M. E. Hathaway, V. L. Vaughan Jr., *Water-Landing Characteristics of a Reentry Capsule*, NASA MEMO 5-23-59L, 1959. https://ntrs.nasa.gov/api/citations/19980228040/downloads/19980228040.pdf . Read. Tables I to III: the capsule and the peaks of 41 drops.
+18. NASA, *Proceedings of a Conference on Results of the First U.S. Manned Suborbital Space Flight*, June 1961. https://ntrs.nasa.gov/api/citations/19720065957/downloads/19720065957.pdf . Read in part. What Mercury's landing bag was built for, and the experiments on landing loads.
