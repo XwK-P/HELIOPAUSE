@@ -39,7 +39,7 @@ An id is never used twice. PRE-V13 to V17 and V20 already check the log, the wal
 | REC-29 | A good firing is one: the supplied plan with 20 engines, each also with mixture trim 0.05 | 0 rows of `engine-limit`, `tank-pressure` and `ran-out`, though every start and every stop passes the chugging limit and shakes the nozzle. No outcome, unless a chamber rang | 3.4, 4.2. PRP-M3 | Headless mission |
 | REC-30 | A stop by a rule: the igniter 0.06 s late, with a chamber that holds the spike, and the supplied plan with one of the two sensors of `chamber_pc` replaced by one that sticks high after 5 s, with the rule set to act on one sensor alone. And a count started before the inspection of a firing that broke the pumps with no reading to show it | In the first two the outcome is the engine's stop, then the order of the ending, then the rule, then the reading that passed. After it the first goes on to the spike and the igniter. The second goes on to the failed sensor if its neighbor showed it by then, and otherwise has a gap. The third has two links, the end of the count and what the inspection found, and a way to the page of the old firing. The row of that firing is as it was, and one Inquiry into it is open | 1.3, 3.5, 4.3, 4.5, 5.1 | Headless mission |
 
-REC-01 counts the names that the Stand has. Those that came with the second half stand in the same tables, and REC-31 checks them.
+REC-01 counts the names of the first half, as the Stand freezes them. Those that came with the second half stand in the same tables, and REC-31 checks them.
 
 **Who has to make them pass:**
 

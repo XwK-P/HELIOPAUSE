@@ -22,7 +22,7 @@ An agency's own log: short, past tense, one fact to a line (interface direction,
 | "A great day: our first satellite!" | "Satellite 1 completed an orbit. It is the first." |
 | "Engine 7 failed because of an error in the plan." | "Engine number 7 was lost 59.1 s into its second static fire." |
 | "Mission successful." | "Pathfinder 2 came down 9 km from its ship. Vance was aboard." |
-| "The Long Shot is still going strong." | "The Long Shot is 41 au out. It has asked for nothing since 1971." |
+| "The Long Shot is still going strong." | "The Long Shot is 22 au out. It has asked for nothing since 1971." |
 
 **Every line is filled from values.** A template has a sentence with gaps, the gaps take names and measured values, and nothing is written live (GDD 10.1). A template says in which cases it holds, and if a value it needs wasn't read, it has a form without that gap. So each line can be checked against the row it came from.
 
@@ -33,7 +33,7 @@ An agency's own log: short, past tense, one fact to a line (interface direction,
 | 1 | The beginning | The campaign starts | "The agency began. It had one kind of engine, and six of them had been fired." 10.8 has the other beginnings |
 | 2 | For the first time | A fact of 10.4 comes true | The line of that fact |
 | 3 | An era's end | A capstone of 10.5 comes true | The line of that capstone |
-| 4 | A flight | A flight that was a first, had a crew aboard, or was flown by a design for the first time is kept, or has come to a text without an end | "{Name} reached {height}." "{Name} put {payload} into an orbit of {lowest} by {highest} km." With a crew: "{Name} came down {distance} from its ship after {time}. {People} aboard." |
+| 4 | A flight | A flight that was a first, had a crew aboard, or was flown by a design for the first time is kept, or has come to a text without an end | "{Name} reached {height}." "{Name} put {payload} into an orbit of {lowest} by {highest} km." With a crew: "{Name} came down {distance} from its ship after {time}. {People} was aboard.", or "were" |
 | 5 | A loss | A unit or vehicle is lost, in a test or outside | "{Unit} was lost {time} into its {nth} static fire." "{Name} was lost {time} after the liftoff." "{Unit} was lost while it was {phase, as the Procedure names it}." Then the sentence of the failure (3.8), if the free part has one |
 | 6 | A person | Someone joins, flies for the first time, is hurt, ends flying, takes up a desk or a Site, dies | "{Name} joined." "{Name} flew for the first time, in {vehicle}." "{Name} was hurt in {vehicle}, when {the event}." "{Name} flew for the last time, and took a Console." 10.7 for a death |
 | 7 | A design | A block has its first unit built | "Engine block 2 was built, for 20 bar in the chamber where block 1 has 16." The line names the changed value that moved the sheet most |
@@ -41,12 +41,12 @@ An agency's own log: short, past tense, one fact to a line (interface direction,
 | 9 | A Site | A place opens, a large work ends, a place closes | "The second stand was ready." "{Site} was closed." |
 | 10 | An Inquiry | It closes | "Inquiry 1 closed: run for 45 s, was 70 s." or "Inquiry 3 closed, its cause unknown." |
 | 11 | Something found | A row of the Atlas gets its word (9.5) | "The Earth has belts of radiation. {Unit} measured them, {height} up." |
-| 12 | A service ends | A machine in space falls silent, is ordered down or is shut off | "{Name} fell silent after {days}. Its battery was empty." "{Name} was brought down after {days}." "{Name} was shut off after {days}." 10.7 for silence |
+| 12 | A service ends | A machine in space falls silent, is ordered down or is shut off | "{Name} fell silent after {days}." If its last report shows why, a second sentence: "Its battery was empty." "{Name} was brought down after {days}." "{Name} was shut off after {days}." 10.7 has the rest on silence |
 | 13 | A contact | A machine touches a world other than the Earth | "{Name} came to rest on {world}." "{Name} struck {world}." Where the release has no ground, 9.7 |
-| 14 | The Sun | A storm broke or stopped something of the agency's | "A storm from the Sun ended {Name}." |
-| 15 | A Commitment | It is made, kept, or let go | Its own words, with "was kept" or "was let go" (document on Sites) |
+| 14 | The Sun | A storm broke or stopped something of the agency's | "A storm from the Sun stopped {Name}." If it was lost by it, once that is known: "A storm from the Sun ended {Name}." |
+| 15 | A Commitment | It is made, kept or missed (GDD 7.4) | "To do: {its own words}", "Kept: {its own words}", "Missed: {its own words}" |
 | 16 | A Rule | The player changes one (GDD 8.1) | "Hardware surprises were turned off." |
-| 17 | A long road | 1 January, for each escape probe of which the last four years have no line | "{Name} is {distance} out." With "It has asked for nothing since {year}", if no order was sent to it since then. Of one that is silent: "By its path {Name} is {distance} out." |
+| 17 | A long road | 1 January, for each escape probe that has had no line for four years | "{Name} is {distance} out." With "It has asked for nothing since {year}", if it has raised no alert and no order was sent to it since then. Of one that is silent: "By its path {Name} is {distance} out. Nothing has been heard from it since {year}." |
 | 18 | The year's work | 31 December, for what left by itself | "Nine weather launches left by themselves." One line for each kind of flight and each stand, only if there was any |
 
 - **What a line isn't written for:** a kept firing that nothing was lost in, a waiver, an alert, a certification, a rehearsal, a Call, a draft. They have their pages. A year with thirty acceptance firings is one line on 31 December.
@@ -59,7 +59,7 @@ An agency's own log: short, past tense, one fact to a line (interface direction,
   | a fact (2) | its flight (4), what was found (11), the contact (13) |
   | a loss (5) | its flight (4), the end of its service (12), the storm (14) |
 
-- **The lines of one day** stand in the order of the table above, and those about different things follow each other in the order of time. A death stands before them all (10.7).
+- **The lines of one day** stand in the order of the table above, and those about different things follow each other in the order of time. A death stands before them all (10.7), and then the loss of the vehicle has no line of its own.
 - **The Long Shot has lines in every era,** through kind 17 at least (GDD 9.3).
 - **A player's note** can stand under any line, as under each page. It is drawn as handwriting is, never in the Chronicle's own type.
 
@@ -70,7 +70,7 @@ An agency's own log: short, past tense, one fact to a line (interface direction,
 A few years of a made-up agency:
 
 > **1955**
-> 11 February. Rocket 14 reached 131 km and came down out of sight. Its last 40 seconds were not heard.
+> 11 February. Rocket 14 reached 131 km. Nothing was heard from it below 38 km.
 > 3 March. The study of communications ended.
 > 31 December. Fourteen engines were accepted.
 >
@@ -107,14 +107,14 @@ A few years of a made-up agency:
 
 | No. | Fact | For each world | What has to be shown | Line |
 |---|---|---|---|---|
-| 1 | `engine-fired` | | an engine ran for 3 s or more (2.3) | "Engine number 7 ran for 30.0 s. It is the first that the agency fired in flight dress." |
+| 1 | `engine-fired` | | an engine ran for 3 s or more (2.3) | "Engine number 7 ran for 30.0 s." |
 | 2 | `failure-explained` | | the shown chain of an outcome of severity 3 or more has come to its end, and no branch of it ends in a gap or in lost contact (4.5) | "What broke engine number 7 is known." |
-| 3 | `handed-over` | | the program started a text, it ran to its last statement, and nobody took a control of it | "Engine number 9 was fired without anybody at the Console." |
+| 3 | `handed-over` | | the program started a text, it ran to its last statement, and nobody took a control of it | "The program started the firing of engine number 9. It is the first that it started." In flight: "The program started {Name}. …" |
 | 4 | `above-100-km` | | a vehicle was read at 100 km or more above the Earth | "{Name} reached {height}. Nothing of the agency's had been above 100 km." |
 | 5 | `burnout-measured` | | a flight that ran to its end (result 1 or 6) had its speed read at the last stop of an engine, and the mass that was left is known from the level or the flow of its tanks | none |
 | 6 | `turned-without-air` | | a vehicle whose only steering is fins, rudders or vanes was read turning by more than 10° in 30 s, with no engine running and the air pressing with less than 100 Pa (first figures) | none |
 | 7 | `signal-ended` | | the signal ended while the vehicle still flew, whether the plan expected it or not: no loss had been seen before, and the last report has it above the ground | none |
-| 8 | `second-stage` | | two stages parted, and an engine of the upper one lit after it | "The second stage of {Name} lit." |
+| 8 | `second-stage` | | two stages parted in flight, whether or not an engine of the upper one lit after it (CAM 1.3, rule 4) | If it lit: "The second stage of {Name} lit." Otherwise none |
 | 9 | `battery-empty` | | a battery ran low above 100 km (event 23) on a vehicle on which nothing had failed before | none |
 | 10 | `orbit` | | a vehicle went once around the Earth by the count of 10.5 | "{Name} completed an orbit. It is the first." |
 | 11 | `entry-traced` | | what the vehicle carried as its payload came down from above 100 km, and its load or its path was read until the greatest air pressure was past, or until it was lost | "{Name} was followed on its way down to {height}." |
@@ -126,8 +126,8 @@ A few years of a made-up agency:
 | 17 | `person-above-100-km` | | a flight took a person above 100 km, and everybody aboard was recovered alive | "{Person} was above 100 km and came back." |
 | 18 | `crew-saved` | | a flight with a crew was aborted after its liftoff, and everybody aboard was recovered alive | "{Name} was given up at {time}. {People} came back." |
 | 19 | `echo` | yes | a radar on Earth heard its own signal come back from a world other than the Moon. A pass of a radar is a run of its text at a Site (8.2) | "The agency's antenna heard an echo from {world}." |
-| 20 | `long-shot` | | at the go of an escape burn, the plan of an uncrewed vehicle leaves the Sun for good (CAM 2.9) | "{Name} is the Long Shot. By its plan it leaves the Sun for good." |
-| 21 | `leaves-the-sun` | | tracking has a vehicle on a path that leaves the Sun for good, with no world and no burn still ahead of it that the path depends on | After a pass: "{Name} passed {world} today and now has the speed to leave the Sun." Otherwise: "{Name} has the speed to leave the Sun." If no order was sent to it since its launch: "It has asked for nothing since launch." |
+| 20 | `long-shot` | | at the go of an escape burn, the plan of an uncrewed vehicle leaves the Sun for good (CAM 2.9) | "{Name} got the go for the burn that is to take it out of the Solar System. It is the Long Shot." |
+| 21 | `leaves-the-sun` | | tracking has a vehicle on a path that leaves the Sun for good, with no world and no burn still ahead of it that the path depends on | After a pass: "{Name} passed {world} today and now has the speed to leave the Sun." Otherwise: "{Name} has the speed to leave the Sun." If it has raised no alert and no order was sent to it since its launch: "It has asked for nothing since launch." |
 | 22 | `shock-crossed` | | the readings of an instrument have changed to those behind the termination shock, by the rule below | "{Name} crossed the shock on {date}, {distance} out." |
 | 23 | `edge-crossed` | | the readings of an instrument have changed to those outside the heliopause, by the rule below | "{Name} is outside. It crossed the edge on {date}, {distance} out." If instruments of one kind alone have read it: "{Name} may have been outside since {date}, {distance} out. One instrument says so." |
 
@@ -136,7 +136,8 @@ A few years of a made-up agency:
 - **The word "first" in a line** is the everyday one. A *First* in the sense of GDD 5.11, a flight that no certified Procedure covers, never stands in the Chronicle.
 - **No loss, no injury and no death is a fact.** Nobody's death is the first of anything here.
 - **More facts come with each release,** with the next free number. A docking, a landing on a world that has its ground, a night on another world belong to release 2.
-- **"In flight dress"** in fact 1 means with the player's own Commit. The six firings before the campaign set no fact (6.7).
+- **The six firings before the campaign** set no fact (6.7). So fact 1 comes with the player's first firing, and its line claims no first.
+- **"Today" in a line** stands there only if it was that day. Otherwise the date does.
 
 **What the Studies ask for.** The Studies and their reasons are CAM 2.3's. In the World each is a line like these:
 
@@ -152,7 +153,7 @@ A few years of a made-up agency:
 | Crew cabin | `back-from-orbit` |
 | Radioisotope generators | `cell-measured`, and the Study of power has ended |
 
-On the Manifest a Study names what showed it: "Opened by Rocket 14, which could not be heard for its last 40 seconds." So facts without a line of their own are still told, where they mattered.
+On the Manifest a Study names what showed it: "Opened by Rocket 14, which was not heard below 38 km." So facts without a line of their own are still told, where they mattered.
 
 ## 10.5 What ends an era
 
@@ -163,7 +164,7 @@ A capstone is a fact, with its conditions from CAM 1.4. It is never a certificat
 | No. | Capstone | The World keeps, while it is under way | Comes true when | Line |
 |---|---|---|---|---|
 | 101 | `first-crewed-orbit` | For each vehicle: the angle it has gone about the Earth's center, by the count below. For each person aboard at the liftoff: aboard, recovered, or dead | A vehicle with a named person aboard went 360° or more in one count, and everybody who was aboard at the liftoff was recovered alive | "{People} went around the Earth in {Name} and came back." |
-| 102 | `moon-and-back` | For each flight plan: its vehicles, everybody who left the Earth on it, whether one of its vehicles stood on the Moon with a person aboard, and who went outside there | A vehicle of the plan came to rest on the Moon with a person aboard, upright (its axis within what its legs allow) and with nothing past a limit of its landing lines, and everybody who left the Earth on the plan was recovered alive on Earth | "{People} stood on the Moon and came back." If nobody went outside: "{People} landed on the Moon and came back." |
+| 102 | `moon-and-back` | For each flight plan: its vehicles, everybody who left the Earth on it, who was aboard a vehicle that stood on the Moon, and who went outside there | A vehicle of the plan came to rest on the Moon with a person aboard, upright (its axis within what its legs allow) and with nothing past a limit of its landing lines, and everybody who left the Earth on the plan was recovered alive on Earth | "{Those who went outside} stood on the Moon and came back." If nobody did: "{Those who were aboard that vehicle} landed on the Moon and came back." If others left the Earth on the plan: "{The others} came back with them." |
 | 103 | `station-year` | The ledger of 10.6 for each station | 365 days in a row by 10.6 | "{Station} was lived in for a year. What left by itself would have been enough to supply it." |
 | 104 | `mars-window` | The same for each colony on Mars | 780 days in a row by 10.6 | "{Colony} lived through a whole window. What it had and made would have been enough." |
 | 105 | `crossing` | Nothing new | A vehicle with a living named person aboard is beyond the heliopause, and an instrument aboard has read the crossing (10.4) | "{People} crossed the edge of the Sun's reach, {distance} out." |
@@ -172,14 +173,14 @@ A capstone is a fact, with its conditions from CAM 1.4. It is never a certificat
 - **The count of a turn around the Earth.** It runs from the moment at which the vehicle's path has its lowest point above 100 km, which is the cutoff at insertion, to the moment at which it no longer has, which is the start of the burn that brings it down, or the air. In between engines may burn. The angle is swept about the Earth's center and not over the ground. When the count ends, the next begins at zero. Path and angle are those that tracking has, not the hidden ones. Facts 10 and 12 use the same count.
 - **A crew that came home in more than one vehicle,** or in another than it left in, has come home (CAM 2.6). The capstone names the vehicle that made the turn.
 - **A flight plan** in 102 is all flights that were Committed as one plan. Each row of a test has the number of its flight plan (1.3).
-- **105 comes true when the instrument reads it,** and the line has the date that the crew called (2.1), which can differ from the true one by days. The crew is there, so no report has to travel. It doesn't wait for the end of that flight.
+- **In 105** the line has the date that the crew called (2.2), which can differ from the true one by days. The crew is there, so no report has to travel. It doesn't wait for the end of that flight.
 - **A capstone that a flight in progress still holds open** stands nowhere on the screen. There is no bar and no "2 of 3".
 
 ## 10.6 The ledger, and what would have been
 
 Eras III and IV end with a period of days. The test asks what the stores would have been without the deliveries that don't count (CAM 1.4). It needs no new system: a Site or station has a prediction of its stocks anyway.
 
-**For each stock that keeps its crew alive** the World notes at the end of each day the lowest amount of that day and how much came on it with deliveries that don't count. What came that day is left out of its lowest amount from the moment it came.
+**For each stock that keeps its crew alive** the World notes at the end of each day the lowest amount of that day and how much came on it with deliveries that don't count. What came that day is left out of its lowest amount from the moment it came. It also keeps a list of the deliveries of the period: what came, on which day, by which flight, and whether it counts.
 
 | | Era III, a station | Era IV, a colony |
 |---|---|---|
@@ -198,8 +199,9 @@ One pass over the days from the latest back to the earliest finds the first `a` 
 
 > Day 212, since 3 March 1983.
 > As it is: air for 94 days, water for 71, food for 120. Reserve 30.
-> Without the 2 flights that you flew: air for 94, water for 52, food for 41.
+> Without the 2 deliveries that don't count: air for 94, water for 52, food for 41.
 
+- **The second line** says for a colony "Without the 2 deliveries from Earth". While every delivery counts, it isn't there.
 - **"Day 212" and nothing else.** It doesn't say "of 365", and nothing fills up. The player who wants to know the number finds it in the Study that asks for the capstone.
 - **When a delivery moves the first day,** the entry says so once: "Without the flight of 9 June, water would have been under its reserve on 2 August. The days count from 3 August."
 - **A player may save a failing supply flight,** and the period goes on, as long as the stores would have stood it.
@@ -216,15 +218,15 @@ One pass over the days from the latest back to the earliest finds the first `a` 
 | Its last reports show why | "The power had been falling since 1994." It is the shown chain, as far as it goes | in the line of the silence, as its second sentence |
 | Nobody gave it orders | "It flies on without orders. Its text ended on 3 July 1966, as written." | nothing until it is silent. Then: "{Name} fell silent {distance} out. It had been given no orders since {year}." |
 | Out of reach for good | "It is beyond what any antenna of the agency can hear. By its path it is {distance} out." | "{Name} went beyond hearing, {distance} out." |
-| Found by somebody | "Found by {Name} on 9 May 2061, {distance} out." with what its memory still held | "{Name} found {the Long Shot}. It had been silent since {year}." |
+| Found by somebody | "Found by {Name} on 9 May 2061, {distance} out." with what its recorder held, if it had one | "{Name} found {the Long Shot}. It had been silent since {year}." |
 
 - **A probe that nobody tended isn't a failure and isn't blamed on anyone** (CAM 2.9). "It had no orders" is a fact, like an empty battery. No Inquiry opens, and no line says that it should have been otherwise.
 - **A silent flight and an Inquiry.** Silence opens none (5.1). If the last report shows a loss, that is an outcome like any other, and it does.
 - **When such a flight ends.** A flight whose plan has an end is over when that and the time that light needs have passed (1.2), with the result 7, contact lost. A probe's plan has no end. Its flight stays open for as long as the campaign lasts, with "silent since" at its head, because it may be heard or found.
-- **What it did unheard isn't known.** The page of a probe that crossed the edge in silence says: "By its path it crossed the edge between 1996 and 2058. Nobody heard it." Fact 23 isn't true until its memory is read. Then it comes true, on the day of the finding.
+- **What it did unheard isn't known.** The page of a silent probe says from the day on which it fell silent: "By its path it crosses the edge between 1996 and 2058." When the last year of that band is over, it says: "By its path it crossed the edge between 1996 and 2058. Nobody heard it." So the page tells nothing on the day of the crossing itself. Fact 23 isn't true until its recorder is read, if it has one. Then it comes true, on the day of the finding.
 - **It coasts on,** and its page has its distance by its path for ever.
 
-**A person's death.** The words are the Crew document's. What this document fixes is how they stand: one line, with the full name, at the place of the day, never put together with others and never left out. Nothing else of that day stands above it, whatever the order of 10.2 says. First wording: "{Name} died in the loss of {vehicle}." Their page stays, with all they did.
+**A person's death.** The words are the Crew document's. What this document fixes is how they stand: one line, with the full name, at the place of the day, never put together with others and never left out. Nothing else of that day stands above it, whatever the order of 10.2 says. First wording: "{Name} died in the loss of {vehicle}." In a vehicle that wasn't lost: "{Name} died aboard {vehicle}, on {world}." Their page stays, with all they did.
 
 ## 10.8 The Almanac, and other beginnings
 
@@ -233,7 +235,7 @@ One pass over the days from the latest back to the earliest finds the first `a` 
 - **It holds the rows of GDD appendix C.6 and no others:** date in UTC, what was first, by which flight, and the source. "4 October 1957. Artificial satellite. Sputnik 1."
 - **It is written up to today.** A row appears when the campaign's calendar reaches its date, without a word anywhere. So it is a history and never a list of what to do next (CAM 1.2).
 - **The agency's own dates don't stand beside them.** No difference is worked out, and no mark says who was earlier (GDD appendix B.3, item 11).
-- **It is the only place in a campaign with real dates and real names of flights,** besides the comparison of document 11 and the credits. If its pack isn't installed, the page isn't there, and nothing else changes.
+- **It is the only place in a campaign with real dates and real names of flights,** besides the comparison of document 11 and the credits.
 
 **Other beginnings:**
 
@@ -255,9 +257,9 @@ One pass over the days from the latest back to the earliest finds the first `a` 
 | An Article | Its values, its name, the text of its author | Tests, Heritage, tested limits, Envelopes, the hidden truth of its block |
 | A Procedure | Its text, defaults and limits | Its certifications, points, and who flew it |
 | A Scenario | Its starting state, with the units and people as the author made them | The Record of the campaign it was cut from |
-| A recording of a flight | The page of that flight: traces, Lines and bands, gates, events that were observed, the Why trace as shown. The Calls, if the player leaves them in. The export asks, with "no" set (2.5) | Hidden truth that nobody saw, notes, other flights |
+| A recording of a flight | The page of that flight: traces, Lines and bands, gates, events that were observed, the Why trace as shown. The Calls, if the player leaves them in. The export asks, with "no" set (2.5) | Notes, other flights. Its page doesn't show what nobody saw |
 
 - **What the export will show stands beside its button,** in full, with the names of people in it. Names that the player typed are the player's own.
-- **A recording says what was hidden only to the machine.** To run again it needs the hidden limits of its units (technical design 04, section 10), so a program that reads the file can find them. The page doesn't show them, and the export says so in one line: "The file also holds what this flight did not show."
+- **What was hidden is in the file, and no page shows it.** To run again a recording needs the hidden limits of its units (technical design 04, section 10), so a program that reads the file can find them. The page doesn't show them, and the export says so in one line: "The file also holds what this flight did not show."
 - **Somebody else's recording** opens as a page of its own with "From another agency. Nothing of it counts here." at its head. It is never on the list of tests, sets no fact and narrows no band.
 - **An imported Article** starts with "Nothing like it has been tested", or with the likeness to the agency's own blocks if there is one (6.2). An imported Procedure starts uncertified.

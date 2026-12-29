@@ -57,6 +57,6 @@ GDD 10.6 says that the game is checked against real missions, and that a player 
 
 ## 11.4 How the rest of the game leads there
 
-- **On a component's page,** below what a band consists of, "What the model leaves out" (the model's own margin, 6.2) leads to the rows of that effect: "How far this model is from real engines."
+- **On a component's page,** below what a band consists of, "What the model leaves out" leads to the rows of that effect: "How far this model is from real engines."
 - **On the Bench,** the technology status of a family leads to its line under "What was never flown", if it has one.
 - **Nowhere else.** No page of a player's flight has a comparison with a real one beside it, and no design is called better or worse than history's.
