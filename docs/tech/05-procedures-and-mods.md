@@ -259,12 +259,12 @@ An order by hand takes its control by itself, also if the control stands there a
 **What an abort takes out of the hand.** The run of a flight is the one that its starting Commit began, and after it any that follows by `start` or replaces it. If none of these is running any more, it is the next one that the player starts on the vehicle without `take`. When it aborts and has a handler that orders something or starts a text, three things happen at that grid time, before the first statement of the handler:
 
 - Every control of the vehicle, and of what it stands on, leaves the hand, and the Copilot ends. A guard that is up has to be closed once before it counts again. A hand-over that was to end at the next gate is forgotten.
-- Every claim that another run took from the flight's run goes back to it, and that run's latch there ends. The last orders are forgotten, so a control that is given back stays where it is until something orders it.
+- Every claim that another run took from the flight's run goes back to it, and that run's latch there ends. What it writes there from then on is dropped. The last orders are forgotten, so a control that is given back stays where it is until something orders it.
 - The stick goes to the middle. No other control moves until something orders it.
 
 So a run that the handler starts finds its controls free, and a player who flew every axis doesn't have to open the parachutes too. Without such a handler nothing leaves the hand, because nobody else would fly.
 
-While the handler's block runs, the hand can't have a control that the handler has set less than 10 s ago, and no run can `take` it. An ending can last for minutes, and when it runs because no reading is left, the player may have to steer. The hand can take any other control at once, and what it takes then stays in the hand when the next run begins. An order that left a distant Console before the abort could be seen there does nothing.
+While the handler's block runs, the hand and the Copilot can't have a control that the handler has set less than 10 s ago, and no other run can `take` one that the handler writes. An ending can last for minutes, and when it runs because no reading is left, the player may have to steer. The hand can take any other control at once, and what it takes then stays in the hand when the next run begins. An order that left a distant Console before the abort could be seen there does nothing.
 
 When any other run aborts, and on a test stand, the hand loses only what the handler sets, when it sets it, and what a run that it starts writes itself, at that start. So nobody loses the stick because a small text beside the flight gives up.
 

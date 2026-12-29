@@ -98,6 +98,7 @@ They add to the second table of 1.2.
 | `C.sigma`, `C.age` | the uncertainty of {C}, the age of {C} |
 | `C - 2 * C.sigma`, `C + 2 * C.sigma` | {C} less twice its uncertainty, {C} plus twice its uncertainty |
 | `C.valid` | {C} can be read |
+| `C.wanted` | what the flight wants for {C} |
 | `p[3].c`, `p[*].c` | {c} of {p} 3, {c} of every {p} |
 | `do p[*].c` | the order of `c`, with "every {p}": "Stop every engine." |
 | `C[2]` | {C} at sensor 2 |

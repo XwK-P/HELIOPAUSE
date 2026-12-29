@@ -1664,7 +1664,7 @@ size = "L"
 what = "Procedure statements for flight, the Copilot by axis and by phase, and taking an axis back."
 needs = ["judge/stand", "stand/procedures", "seat/wiring", "ground/doc-procedures", "seat/tests"]
 owns = ["crates/helio-procedure", "packs/base/procedures/suborbital"]
-checks = ["PRC-05", "PAC-26", "PAC-27", "PAC-35", "PAC-36"]
+checks = ["PRC-05", "PRC-18", "PAC-26", "PAC-27", "PAC-35", "PAC-36"]
 extends = ["GNC-M18"]
 covers = ["copilot", "proc-suborbital"]
 

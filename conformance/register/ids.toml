@@ -603,8 +603,9 @@ PRC-12 = { in = "docs/tech/05-procedures-and-mods.md", words = "86d954a1" }
 PRC-13 = { in = "docs/tech/05-procedures-and-mods.md", words = "411bf53c" }
 PRC-14 = { in = "docs/tech/05-procedures-and-mods.md", words = "6b9e79e9" }
 PRC-15 = { in = "docs/tech/05-procedures-and-mods.md", words = "648b240e" }
-PRC-16 = { in = "docs/tech/05-procedures-and-mods.md", words = "4e3ffd48" }
+PRC-16 = { in = "docs/tech/05-procedures-and-mods.md", words = "7b1382b4" }
 PRC-17 = { in = "docs/tech/05-procedures-and-mods.md", words = "b0d2776a" }
+PRC-18 = { in = "docs/tech/05-procedures-and-mods.md", words = "9018cbc8" }
 PRE-V1 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "Closed form (10⁻⁶)", words = "a3b47f47" }
 PRE-V10 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "90% (2 points); below 87%; Direct solution (10⁻⁶)", words = "b44fe4c4" }
 PRE-V11 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "99% (1 point)", words = "9b5753f1" }
