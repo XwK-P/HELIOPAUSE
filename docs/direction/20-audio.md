@@ -134,6 +134,7 @@ The real difference between a quiet night and a rocket is more than a hundred de
 - **Must.** The window does not open without limit. A quiet place stays quiet on the speakers.
 - **Must.** Output is safe and bounded. Peaks never pass 1 dB under full scale, and nothing clips.
 - **Must.** Three ranges fit three kinds of listening: wide for headphones, medium by default, and narrow for small speakers or late at night. They change only the width of the window. Delays, spectra and events are identical in all three.
+- **Must.** How long the ear takes to open again depends on how far it had closed, and not on the listening range. After a quieter sound the quiet is back sooner (the night firing sheet, section 5.4 and AUD-07).
 - **Must.** The loop and the alerts are worn at the ear, so they stay inside the window however loud the world is.
 - **Must.** The game works in mono and on small speakers. A big engine's weight is below what a laptop can play, so the bands from 300 Hz to 2 kHz and the crackle above them must carry the sense of power.
 - **Should.** With headphones, direction is rendered for two ears. With more speakers, sources are placed among them. A large source has its true size: the low part of a roar comes from far down the exhaust.
