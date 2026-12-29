@@ -125,6 +125,15 @@ fn empty_stretch(r: Ray, p: vec3f, uv: vec3f) -> f32 {
     return max(min(reach.x, min(reach.y, reach.z)), 0.3);
 }
 
+// How many usual steps to go on through clear air, `t` from the camera. The farther outside the cloud's surface the place
+// lies, the more. Long steps miss wisps now and then, which are seen to come and go, and close by they tear
+// holes. Tuned by judgment.
+fn stride(t: f32, depth: f32) -> f32 {
+    let beside = clamp(1.0 + (depth + 0.5) / LOWEST_CUT, 0.0, 1.0);
+    if effort.scale == 1u { return mix(4.0, 1.5, beside); }
+    return mix(mix(2.0, 1.0, beside), mix(4.0, 3.0, beside), smoothstep(12.0, 30.0, t));
+}
+
 fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
     var t = max((*m).t, r.enter);
     let end = min(stop, r.leave);
@@ -139,9 +148,7 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
         if textureSampleLevel(cover, linear_clamp, uv, 0.0).y <= 0.0 { t += empty_stretch(r, p, uv); clear = true; continue; }
         let ds = max(0.10 + 0.13 * eddy_size(p), r.footprint * t * 1.5);
         var here = detailed(p, uv, r.footprint * t, 0.0);
-        // The farther below any cloud's surface the place lies, the longer the next step. Long ones miss wisps now and
-        // then, which are seen to come and go.
-        if here.thick <= 0.0 { t += ds * mix(4.0, select(3.0, 1.5, effort.scale == 1u), clamp(1.0 + (here.depth + 0.5) / LOWEST_CUT, 0.0, 1.0)); clear = true; continue; }
+        if here.thick <= 0.0 { t += ds * stride(t, here.depth); clear = true; continue; }
         if clear && here.thick * ds > 0.7 {
             // The surface lies between here and the last step, which was a long one in clear air. Unless it is looked
             // for, the cloud is cut into terraces as far apart as the steps.
