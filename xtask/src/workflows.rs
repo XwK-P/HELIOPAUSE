@@ -1,6 +1,7 @@
 //! What a workflow file may hold (docs/tech/07, section 7). YAML has many ways to write one thing, and GitHub reads it with
 //! another program than we could. So this knows one plain form, line by line, and refuses every line in another: a word in
-//! a form that it doesn't know is a word that it can't judge.
+//! a form that it doesn't know is a word that it can't judge. GitHub takes a key only in the letters it is documented in
+//! (`MappingDefinition` in github.com/actions/runner), so one in capitals does nothing.
 
 /// Where GitHub looks for them.
 pub const FOLDER: &str = ".github/workflows/";
@@ -12,7 +13,7 @@ const MACHINES: [&str; 4] = ["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025",
 /// Other people's steps that we use, all three from GitHub.
 const ACTIONS: [&str; 3] = ["actions/checkout", "actions/upload-artifact", "actions/download-artifact"];
 /// Words that open a way we don't want, and why. In small letters, though GitHub takes some of them in capitals too.
-const NEVER: [(&str, &str); 7] = [
+const NEVER: [(&str, &str); 8] = [
     ("pull_request_target", "it runs with our rights for a stranger, and without anyone's approval"),
     ("workflow_run", "it runs with our rights after a stranger's run"),
     ("issue_comment", "anyone can comment, so anyone could start it"),
@@ -20,10 +21,13 @@ const NEVER: [(&str, &str); 7] = [
     ("self-hosted", "no machine of ours is registered with GitHub"),
     ("workflow_call", "a job must show here what it runs on"),
     ("write-all", "a job names each thing that it may write"),
+    ("bash_env", "it names a script that runs before every other"),
 ];
 /// Lines that every file has, and why.
 const NEEDED: [(&str, &str, &str); 2] =
     [("cache-mode", "none", "so that no job can leave something for a later one"), ("permissions", "{}", "so that a job may only do what it names itself")];
+/// Keys that bring other people's programs along, or another reader for a script than bash.
+const FOREIGN: [&str; 3] = ["container", "services", "shell"];
 /// What builds code, or runs some that was built here. The scripts of the repository do both, but for the one that only
 /// tells GitHub how a change did.
 const BUILDS: [&str; 3] = ["cargo", "rustc", "xtask"];
@@ -163,13 +167,19 @@ fn wrong(line: &Line) -> Vec<String> {
     if ["\\x", "\\u", "\\U"].iter().any(|code| line.text.contains(code)) {
         found.push("write letters as themselves and not by their number, or no one sees what stands here".into());
     }
-    if matches!(line.what, What::Text) {
-        return found;
-    }
     let said = match line.what {
         What::Key { key, value, .. } => (key, value),
         _ => ("", ""),
     };
+    if line.text.contains("${{") && (said.0 == "run" || matches!(line.what, What::Text)) {
+        found.push("GitHub puts its text in here before bash reads the script, so a title could become a command. Hand it over in `env`".into());
+    }
+    if matches!(line.what, What::Text) {
+        return found;
+    }
+    if FOREIGN.contains(&said.0) && said != ("shell", "bash") {
+        found.push(format!("`{}` may not stand here. A job runs on one of GitHub's machines as it is, and its scripts are for bash", said.0));
+    }
     if holds(line.text, "runs-on") && !(said.0 == "runs-on" && MACHINES.contains(&said.1)) {
         found.push(format!("write `runs-on: ` and one of GitHub's machines on a line of its own, with nothing computed: {}", MACHINES.join(", ")));
     }
@@ -281,6 +291,12 @@ mod tests {
             ("statuses: read", "statuses: write"),
             ("cargo xtask verify\n    permissions:\n      statuses: read", ".github/test.sh\n    permissions:\n      statuses: write"),
             ("statuses: read", "statuses: *w"),
+            ("cargo xtask verify", "echo ${{ github.ref }}"),
+            ("cargo xtask verify", "|\n          echo ${{ github.ref }}"),
+            ("    steps:", "    container: someone/image\n    steps:"),
+            ("    steps:", "    services:\n      a:\n        image: someone/image\n    steps:"),
+            ("- run: cargo", "- shell: python\n        run: cargo"),
+            ("    steps:", "    env:\n      BASH_ENV: ./a\n    steps:"),
             ("    permissions:\n      statuses: read", "    permissions: write-all"),
             ("statuses: read", "statuses: >-\n        write"),
             ("statuses: read", "- |\n        write"),

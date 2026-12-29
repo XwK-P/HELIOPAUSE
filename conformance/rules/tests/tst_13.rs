@@ -44,7 +44,9 @@ jobs:
         part: [1, 2]
     steps:
       - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
-      - run: cargo xtask conform --part ${{ matrix.part }}
+      - env:
+          PART: ${{ matrix.part }}
+        run: cargo xtask conform --part "$PART"
   windows:
     needs: [linux, arm]
     runs-on: windows-2025
@@ -85,6 +87,7 @@ fn no_file_opens_a_door() {
     steps_of_others(&mut cases);
     cache(&mut cases);
     permissions(&mut cases);
+    programs(&mut cases);
     forms(&mut cases);
     files(&mut cases);
     honest(&mut cases);
@@ -467,6 +470,38 @@ fn permissions(cases: &mut Cases) {
     swapped(cases, "a job that may write everything", "    runs-on: macos-15\n", "    permissions: write-all\n    runs-on: macos-15\n");
 }
 
+/// What a job could run besides its scripts, or put into them.
+fn programs(cases: &mut Cases) {
+    for (name, from, to) in [
+        ("a script", VERIFY, "          echo ${{ inputs.commit }}\n          cargo xtask verify\n"),
+        ("a script on one line", STEP, "      - run: echo ${{ inputs.commit }}\n"),
+        ("a remark of a script", VERIFY, "          # For ${{ inputs.commit }}\n          cargo xtask verify\n"),
+    ] {
+        swapped(cases, &format!("text that GitHub puts in {name}"), from, to);
+    }
+    for (name, from, to) in [
+        ("the name of a step", "      - name: Verify\n", "      - name: Verify ${{ inputs.commit }}\n"),
+        ("a condition", "    if: github.ref == 'refs/heads/main'\n", "    if: ${{ github.ref == 'refs/heads/main' }}\n"),
+        ("the name of a run", "name: Check\n", "name: Check\nrun-name: Check ${{ inputs.commit }}\n"),
+    ] {
+        cases.honest(&format!("text that GitHub puts in {name}"), move |f| f.swap(FILE, from, to));
+    }
+    machine(cases, "    runs-on: ubuntu-24.04\n    container: somebody/image:1");
+    machine(cases, "    runs-on: ubuntu-24.04\n    services:\n      store:\n        image: somebody/store:1");
+    let on_a_step = |shell: &str| format!("      - shell: {shell}\n        run: echo done\n");
+    let for_all = |shell: &str| format!("permissions: {{}}\ndefaults:\n  run:\n    shell: {shell}\n");
+    for shell in ["python", "./tool {0}"] {
+        swapped(cases, &format!("a step with the shell {shell}"), STEP, &on_a_step(shell));
+        swapped(cases, &format!("all steps with the shell {shell}"), "permissions: {}\n", &for_all(shell));
+    }
+    let (step, all) = (on_a_step("bash"), for_all("bash"));
+    cases.honest("a step with the shell bash", move |f| f.swap(FILE, STEP, &step));
+    cases.honest("all steps with the shell bash", move |f| f.swap(FILE, "permissions: {}\n", &all));
+    // Bash runs the file that it names before each script.
+    swapped(cases, "BASH_ENV in the environment", "permissions: {}\n", "env:\n  BASH_ENV: notes.sh\npermissions: {}\n");
+    swapped(cases, "BASH_ENV from a script", VERIFY, "          echo \"BASH_ENV=notes.sh\" >> \"$GITHUB_ENV\"\n          cargo xtask verify\n");
+}
+
 /// YAML has many forms. These are not among the few that the guard knows, whether they hide something or not.
 fn forms(cases: &mut Cases) {
     const NAME: &str = "name: Check\n";
@@ -561,7 +596,6 @@ fn honest(cases: &mut Cases) {
             "    inputs:\n",
             "    inputs:\n      pull_request:\n        description: Its number\n        required: true\n",
         ),
-        ("brackets in a remark that name nothing refused", VERIFY, "          # For ${{ inputs.commit }}\n          cargo xtask verify\n"),
         (
             "its machine at the end of the job",
             "    runs-on: macos-15\n    steps:\n      - run: echo done\n",

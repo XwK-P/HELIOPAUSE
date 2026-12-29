@@ -405,7 +405,7 @@ fn checks(cases: &mut Merges) {
     });
 }
 
-/// A Rust file or a manifest that names a document may read it, so the tests have to run again.
+/// Any file outside `docs/` that names a document may lead code to it, so the tests have to run again.
 fn named_by_code(cases: &mut Merges) {
     const NEW: &str = "crates/pump/tests/page.rs";
     let named = |path: &'static str, text: &'static str, change: Step| {
@@ -428,6 +428,11 @@ fn named_by_code(cases: &mut Merges) {
         ("the manifest of a package", "crates/pump/Cargo.toml", "readme = \"../../docs/tech/07-tests.md\"\n"),
         ("the manifest of a package, in single quotes", "crates/pump/Cargo.toml", "readme = '../../docs/tech/07-tests.md'\n"),
         ("the root manifest", ROOT, "\n[workspace.package]\nreadme = \"docs/tech/07-tests.md\"\n"),
+        ("the manifest of the register", "conformance/register/Cargo.toml", "readme = \"../../docs/tech/07-tests.md\"\n"),
+        ("a list in a pack", "packs/base/pages.toml", "pages = [\"docs/a.md\", \"docs/tech/07-tests.md\"]\n"),
+        ("a text without an ending that code may take in", "crates/pump/src/pages", "[\"docs/tech/07-tests.md\"]\n"),
+        ("a page outside docs/", "crates/pump/README.md", "See \"docs/tech/07-tests.md\".\n"),
+        ("a script in another language", "packs/base/read.py", "PAGE = \"docs/tech/07-tests.md\"\n"),
         ("a test, in a list with others", NEW, "const PAGES: [&str; 2] = [\"docs/a.md\", \"docs/tech/07-tests.md\"];\n"),
     ] {
         cases.full(&format!("a document named by {name}"), false, named(path, text, |f| edit(f, PAGE)));
@@ -469,9 +474,8 @@ fn not_named_by_code(cases: &mut Merges) {
         ("a remark ends with its name", CODE, "//! The rules are in docs/tech/07-tests.md\nconst UNIT: &str = \"kg\";\n"),
         ("a text names it in the middle", CODE, "const WHY: &str = \"see docs/tech/07-tests.md for the reason\";\n"),
         ("another document names it", "docs/a.md", "See [the tests](tech/07-tests.md), \"docs/tech/07-tests.md\".\n"),
-        ("a page outside docs/ names it", "crates/pump/README.md", "See \"docs/tech/07-tests.md\".\n"),
-        ("the register names it", "conformance/register/ids.toml", "LAB-01 = { in = \"docs/tech/07-tests.md\" }\n"),
-        ("a script names it", "packs/base/read.py", "PAGE = \"docs/tech/07-tests.md\"\n"),
+        ("the list of the register names it", "conformance/register/ids.toml", "LAB-01 = { in = \"docs/tech/07-tests.md\" }\n"),
+        ("a table of the register names it", ROWS, "source = \"docs/tech/07-tests.md\"\n"),
     ] {
         cases.taken(&format!("a document, and {name}"), FAST, move |f| {
             f.add(path, text)?;
