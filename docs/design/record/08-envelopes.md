@@ -2,7 +2,7 @@
 
 An Envelope says where a Procedure has been shown to work: on which block, from which Site, with or without a crew, and under which conditions. Inside it the program may start the Procedure by itself. Outside nothing is forbidden, but somebody has to sign or be there.
 
-Who starts a flight, what a waiver asks and what a change to a text costs is in [Procedures, document 11](../procedures/11-handing-it-over.md). This document has what lies under it: the points, the shape, how both are drawn, how a band lies over them, and why a band is wide.
+Who starts a flight, what a waiver asks and what a change to a text costs is in Procedures document 11. This document has what lies under it: the points, the shape, how both are drawn, how a band lies over them, and why a band is wide.
 
 ## 8.1 What it is made of
 

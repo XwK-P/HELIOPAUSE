@@ -19,8 +19,12 @@ There is no fourth. Whether something will fail isn't a Call of its own: "it sto
 | 1 | `runs-at` | value, Pa | Runs at | The average of `chamber_pc` over the steady part of the run (2.3) | the Stand |
 | 2 | `stops-after` | time, s | Stops after | From the start command to the last moment at which `chamber_pc` read at least half of the pressure asked for (4.4) | the Stand |
 | 3 | `next-gate-after` | time, s | Next gate after | From this gate to the passing of the next, or to the end of the Procedure if there is none | the Seat |
+| 4 | `highest-point` | value, m | Highest point | The greatest height above the sea that tracking, or if it saw none the vehicle's own unit, had between this gate and the end of the flight | the Seat |
+| 5 | `comes-down-at` | place | Comes down at | Where the recovery crew found it, or where tracking last had it if it wasn't found | the Seat |
 
-Later stages add the peak height, the burnout, the landing point, an arrival and the year of a crossing. Each names its measure in one sentence like these, taken from a reading and never from the truth.
+**A place** has two numbers, its coordinates on the ground. It is shown as it lies from the middle of the zone that the plan aims at: "12 km west of the middle of the zone". Its gap is the distance between the two places, and has no sign: "Gap 9 km".
+
+Later stages add the burnout, an arrival and the year of a crossing. Each names its measure in one sentence like these, taken from a reading and never from the truth.
 
 ## 2.2 Where and when it is made
 

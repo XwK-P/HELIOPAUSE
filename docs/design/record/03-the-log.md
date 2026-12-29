@@ -157,11 +157,11 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 | 37 | `lightning` | vehicle or Site | `height` (m) | height; –; – | 1 struck | – |
 | 38 | `particle-hit` | part | `particle-width` (m) | width; –; – | 1 struck | what it was |
 | 39 | `space-weather` | vehicle or Site | `dose-rate`, `field-strength`, `density` | new value; –; value before | 1 began, 2 ended, 3 crossed | the storm or boundary |
-| 40 | `contact` | part that touched | `contact-speed` (m/s) | speed; limit; planned | 1 touched-down, 2 struck, 3 docked, 4 parted, 5 left-the-ground | the body or vehicle |
+| 40 | `contact` | part that touched | `contact-speed` (m/s) | speed; limit; planned | 1 touched-down, 2 struck, 3 docked, 4 parted, 5 left-the-ground, 6 rested-unmodeled, 7 struck-unmodeled | the body or vehicle |
 | 41 | `signal` | vehicle | `link-margin` (dB) | margin; 0; planned | 1 lost, 2 regained | the station |
 | 42 | `band-left` | channel | the channel's own | reading; edge of the band, or the rule's limit for 4; center | 1 left, 2 back-inside, 3 overdue, 4 past-rule, 5 cut-short | the phase for 3, the line of the rule for 4 |
 | 43 | `ground-work` | unit, part or Site | what was measured, plain, or empty | finding; limit for passing; expected | 1 built, 2 inspected, 3 tested, 4 repaired, 5 moved, 6 loaded, 7 sensor-fitted, 8 sensor-removed, 9 calibrated, 10 scrapped, 11 replica-tested | the job, or the finding |
-| 44 | `decision` | block, plan, Procedure or Inquiry | the kind of the value, plain | chosen; –; the reference value (4.8) | 1 design, 2 plan, 3 procedure, 4 waiver, 5 inquiry-closed, 6 reading-refused, 7 block-frozen | the value's name |
+| 44 | `decision` | block, plan, Procedure or Inquiry | the kind of the value, plain | chosen; –; the reference value (4.8) | 1 design, 2 plan, 3 procedure, 4 waiver, 5 inquiry-closed, 6 reading-refused, 7 block-frozen, 8 waiver-refused | the value's name |
 | 45 | `observation` | the sensor, person or job | what the instrument reads (4.4) | what was read; the event's limit in the same quantity, if it may be printed; reading of the neighbors | those of 3.2 | the Console or Site |
 
 - **At a crossing, the value equals the limit.** That is the wrong number to print, because "reached 1,100 K, past its limit of 1,100 K" says nothing. The row that ends the state holds the true worst value, which nobody may see. Each instrument that saw the state adds an observation of that row with the worst value that *it* read, and the sentence uses that. While the state is still open, it uses the worst read so far.
@@ -184,6 +184,8 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 - **`inspected`** is one row for each thing that was found. A unit that was taken apart also has a row for its wear, whether that was a finding or not, because the reading always enters the belief (PRE-M3). If there is neither, one row without a value says that the inspection was done. For wear the value is what the crew read, `expected` what the agency believed, and `limit` the reading above which it is a finding.
 - **`built`** is the parent of whatever is peculiar to one unit: a flaw from the workshop (FLR-M6), or a limit, a life or an offset that differs from the average.
 - **`reading-refused`** is a reading so far off that the agency didn't take it in (PRE-M3). The test's page shows it.
+- **`rested-unmodeled` and `struck-unmodeled`** are a touch on ground that the installed release doesn't model (9.7). Neither can be the parent of anything.
+- **`waiver` and `waiver-refused`** are several rows with one time, and the go of the signature is the parent of each. There is one for each condition that is outside its Envelope (8.3): `quantity` is the condition, `value` what is planned, `expected` how far it was shown. One more is for the line of the Margin Sheet that comes closest to its limit in the worst case, with that worst case and the `limit`. For a condition that must match, and for a block that hasn't flown, `value` and `expected` are the numbers of two names, as with `choice`. `detail` names the Procedure. When nobody answered in time there is no row.
 
 ## 3.5 Links, and which event may cause which
 
@@ -450,3 +452,5 @@ The first nine are the kinds of measured channel of [technical design 06](../../
 | 216 | `bus-current` | A | 232 | `field-strength` | T |
 | | | | 233 | `density` | 1/m³ |
 | | | | 234 | `charge` | J |
+
+**301 to 399, the conditions of 6.6:** 300 and the number of the condition, so `peak-air-pressure` is 308. Each is a figure in the unit that 6.6 gives, mostly a share. For `crew-aboard` it is 0 or 1, and for `site` and `landing-site` the number of the name.

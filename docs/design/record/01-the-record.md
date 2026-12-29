@@ -14,12 +14,10 @@ One example runs through this folder. Engine number 7 of block 1 fires for 30 s 
 | **Heritage** | Each family, its blocks and their subsystems: what is proven, how far, and by what ([document 6](06-heritage.md)) | yes |
 | **Units** | The life of each unit (6.5) | yes |
 | **Inquiries** | Open ones first (5) | yes |
-| Envelopes | Each certified Procedure and where it may run | from the Seat on |
-| The Atlas | What the agency has measured of worlds | from the Seat on |
-| The Chronicle | The history of the program, by date | from the first release |
-| The validation page | How the simulation compares with the real world | from the first release |
-
-The last four are the second half of this design.
+| **Envelopes** | Each certified Procedure and how far it has been shown to work ([document 8](08-envelopes.md)) | from the Handover on |
+| **The Atlas** | What the agency has measured of worlds, the Sun and the weather ([document 9](09-the-atlas.md)) | from the Seat on |
+| **The Chronicle** | The history of the program, by date, with its Almanac ([document 10](10-the-chronicle.md)) | from the first release |
+| **Against the real world** | How the simulation compares with real flights and measurements ([document 11](11-against-the-real-world.md)) | from the first release |
 
 **The game never moves the player to the Record.** After a test, the panel of 1.2 has a control "Open the page". An Inquiry, a certification or a new page puts one line into the frame, and nothing blinks or counts unread pages.
 
@@ -74,35 +72,54 @@ A test that is stopped before the first statement of its Procedure has ended at 
 **What keeping does,** in this order, in one step of the World:
 
 1. The belief takes in the readings (PRE-M3). The bands on the Bench narrow at that moment and not after `read_data`, which is work of the stand's crew and keeps it busy.
-2. The row of the test (1.3) is closed and becomes history. Heritage follows from it.
-3. A Procedure is certified, or not (GDD 5.11). The rule is the document on Procedures'. At the Stand nothing is certified yet.
+2. Each run in the row (1.3) gets its verdict: its Procedure is certified, or which of the five questions said no first (Procedures 11.2). At the Stand nothing is certified yet. If it was clean, its point goes to the Envelope (8.2).
+3. The row of the test (1.3) is closed and becomes history. Heritage follows from it.
 4. If something failed, an Inquiry opens or is joined (5.1).
-5. The gates of that test are given up.
+5. The facts that this test shows for the first time are set (10.3), and the Chronicle gets its lines.
+6. The gates of that test are given up.
+
+**A flight that goes on is taken in part by part.** A crossing to the Moon lasts days and an escape probe flies for decades, and what the climb has taught shouldn't wait for them. A flight is one text after another, each with a run of its own in the row. When a run has ended, the next one has begun and no loss was observed, the World takes in that part by itself a minute of campaign time later. A Commit Gate of the next text, passed before the minute is over, does it at once.
+
+- **Taking in a part** does the steps 1, 2 and 5 for it. The row stays open, and nothing of it is history yet. No panel comes, and one line says it: "The climb is on record. 5 bands narrowed."
+- **The gates stay.** The way back to each kept gate of the whole flight is open until the flight itself is kept (technical design 04, section 5). Going back takes along what the parts have taught, like everything since that gate.
+- **A loss stops it.** Once a loss was observed, nothing more is taken in until the player has chosen, and the choice is about the whole flight.
+- **A text without an end,** such as a probe's standing orders, counts as ended for this rule when the first turn of its last `repeat every` is over, or 30 days after it began if that is later (first figure). Its point is taken then, and it runs on. Its result stays empty until something ends it.
 
 ## 1.3 The row of a test
 
-One row for each test or flight. While the test runs, its row stands in the World and is filled as things happen, so that keeping needs no look back into the log. When its result is kept it is written once to the history and never changed. In code the table is `test`. The game says "firing" for a test on a stand and "flight" for a flight.
+One row for each test or flight. While the test runs, its row stands in the World and is filled as things happen, so that keeping needs no look back into the log. When its result is kept, it is written once to the history and never changed. In code the table is `test`. The game says "firing" for a test on a stand and "flight" for a flight.
 
 | Field | Holds |
 |---|---|
 | `id` | Its number, counted up in the campaign |
 | `kind` | `firing`, `flight`, or `ground` for a proof load, a leak test and the like |
-| `procedure` | Id and version of the Procedure, and every value it was given |
+| `flight-plan` | The number of the flight plan that this flight belongs to. Flights Committed as one plan share it. A firing has none |
+| `runs` | One entry for each Procedure that ran, in the order in which they began, with the fields of the next table. A firing has one |
 | `article` | The block of the assembly, and for each part its unit and that unit's block on that day |
 | `gates` | The events of the gates it passed, the one that began it first |
 | `began`, `started`, `ended`, `kept` | Four times. The second is the start command or liftoff, from which all times on the page are counted. It is empty if there was none, and the page then gives the time of day |
-| `result` | 1 reached its end, 2 no-go, 3 stopped early by an order, 4 stopped early by a rule, 5 lost, 6 went on after a failure, 7 contact lost. When 1 to 5 hold is in [Procedures, 3.8](../procedures/03-commit-gates.md#38-what-goes-on-record). 6 takes the place of 1 if an outcome of severity 2 or more stands in the row and the run reached its end all the same. In a firing with a unit lost it is 5 |
+| `result` | 1 reached its end, 2 no-go, 3 stopped early by an order, 4 stopped early by a rule, 5 lost, 6 went on after a failure, 7 contact lost, 8 touched ground that the release doesn't model (9.7). When 1 to 5 hold is in [Procedures, 3.8](../procedures/03-commit-gates.md#38-what-goes-on-record). 6 takes the place of 1 if an outcome of severity 2 or more stands in the row and the run reached its end all the same. For the whole test it is the result of the first run that didn't reach its end, and 1 or 6 if each did. With a unit lost it is 5 |
 | `outcomes` | The events of 4.2, the worst first, at most four |
 | `free` | For each outcome the event of its free part (4.2), as it was when the test ended |
 | `inquiry` | The Inquiry it opened or joined, or none |
-| `conditions` | For each condition of its kind (6.6): the value reached |
-| `extremes` | For each line of the Margin Sheet: the worst value read, and the center and the bad edge shown at the last gate passed before it. The same for each comparison in the `needs` of a gate, with the reading at the go, and for each `limit` line of the Procedure, with the worst reading of the run (GDD 5.11) |
 | `used` | For each unit and each counter (life, fillings, starts): the rated amount this test took, which is the planned rate times the measured seconds (PRP-M11) |
 | `charged` | Hours and days of its own jobs, also of those that the crew still has to do after it |
 | `flags` | A first, flown by hand ([Procedures, 4.3](../procedures/04-running-a-test.md)), on an override (a row `go-past-limit` whose limit a gate set, and not a line of the Margin Sheet), pinned by the player, from before the campaign (6.7) |
 | `recording` | The name of its full record, if it is kept (technical design 04, section 7) |
 
-A line or limit that no reading showed has its extreme empty. It isn't filled from the plan.
+**A run,** an entry of `runs`:
+
+| Field | Holds |
+|---|---|
+| `procedure` | Id and version of the text, and every value it was given |
+| `began`, `ended` | Two times. The end of one that runs on is empty |
+| `result` | 1 to 7, as above, for this text alone |
+| `by` | 1 the player started it, 2 the program under a certification, 3 the program with a waiver, and the event of the first control that a person took, if one did |
+| `conditions` | For each condition of its kind (6.6): the value reached during its own part |
+| `extremes` | For each line of the Margin Sheet: the worst value read during its own part, and the center and the bad edge shown at the last gate passed before it. The same for each comparison in the `needs` of a gate, with the reading at the go, and for each `limit` line of the text, with the worst reading of the run (GDD 5.11) |
+| `verdict` | 0 certified, or the number of the question of Procedures 11.2 that said no first. Empty until the part is taken in |
+
+A line or limit that no reading showed has its extreme empty. It isn't filled from the plan. A line that belongs to two runs, such as the wear of an engine that both use, stands in each with its own worst value.
 
 **The next count may start while the crew still works on the last firing** (BEN 5.7), so two tests can overlap in the log. A job belongs to the test that booked it, and so does what it finds: the inspection of firing 7 stands on the page of firing 7, also when firing 8 has begun. Any other event belongs to the test that uses the hardware or runs the Procedure it is about.
 

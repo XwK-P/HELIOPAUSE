@@ -80,7 +80,7 @@ Routine lines of the same kind in a row are drawn as one: "12 firings, 30 s each
 
 ## 6.6 The conditions a band is learned from
 
-A test shows that something works *under the conditions it was made in*. The Record keeps those as a point: one number for each condition of its kind. The Envelope, later, is the region around the points. The names below are frozen, new ones come at the end, and a point keeps its form for as long as the campaign lives.
+A test shows that something works *under the conditions it was made in*. The Record keeps those as a point: one number for each condition of its kind. The Envelope is the region around the points ([document 8](08-envelopes.md)). The names below are frozen, new ones come at the end, and a point keeps its form for as long as the campaign lives.
 
 **A condition has** an id, a number, a unit (most are a share of something), a length scale, a harsher side, a reading or an event that says what was reached, and a value of the plan that says what is intended. The numbers are PRE-M9's.
 
@@ -97,7 +97,7 @@ A test shows that something works *under the conditions it was made in*. The Rec
 
 PRE-M9 counts the inlets as one condition "at each pump inlet". They are two numbers, so they have two names. The steady part is that of 2.3.
 
-**For a flight** the names are fixed here and used from the Seat on:
+**For everything that flies,** used from the Seat on. The conditions are taken over the part of the flight that one Procedure ran (1.3):
 
 | No. | Id | Length scale | Harsher | Reached, from |
 |---|---|---|---|---|
@@ -116,13 +116,20 @@ PRE-M9 counts the inlets as one condition "at each pump inlet". They are two num
 | 19 | `age` | 0.7 in the natural logarithm of days since launch or refit | higher | the log |
 | 20 | `crew-aboard` | must match | | the log |
 | 21 | `site` | must match | | the log |
+| 22 | `landing-site` | must match | | where the plan aims at, on record |
+| 23 | `nearest-sun` | 0.25 in the natural logarithm of the distance in au | lower | tracking |
+| 24 | `farthest-sun` | 0.25 in the natural logarithm of the distance in au | higher | tracking |
+| 25 | `link-margin` | 3 dB. More than 10 dB counts as 10 | lower | the receiver at the other end, the lowest while a report was due |
+| 26 | `dose-so-far` | 0.25 of what the electronics are rated for | higher | the dosimeter |
 
-`site` counts for a firing too, since a stand gives its own water, gas and weather (GDD 7.3, item 5). For a flight it is the Site it starts from, and a Procedure that starts away from any Site has none to match. Whether two Sites on the same coast can count as one, and whether a landing Site is a condition of its own, is for the document on Procedures.
+Conditions 22 to 26 came with the Envelopes, for flights that come back to a place, go far out or last for years. Their scales are first figures. A vehicle that stays within the Earth's reach stands at 1 au.
+
+`site` counts for a firing too, since a stand gives its own water, gas and weather (GDD 7.3, item 5). For a flight it is the Site it starts from, and a Procedure that starts away from any Site has none to match. Two Sites are never one, also on the same coast: the wind, the ground equipment and the way to the sea differ, and a waiver settles it with one flight.
 
 **Four rules** hold for every kind of Procedure, also those that later documents add (a mining shift, a route, a standing order):
 
 1. **What no instrument read was not shown.** If the reading of a condition is missing, the point takes the mild edge of the band that was shown at the go: the edge on the side away from "harsher", and for "neither" the center with a flag that keeps it from widening anything. A firing without `oxygen_inlet` thus claims the highest inlet pressure that was likely, and not the lowest.
-2. **A kind of Procedure names its conditions once,** in the file of the family or schema it belongs to. Each needs all the fields above. A condition that isn't in the list gets the next number.
+2. **There are two lists.** A test stand has conditions 1 to 6 and `site`. All that flies has one list, 7 to 26, and what a text doesn't touch stands at its mild edge (8.2). No text has to say what kind it is. A kind of Procedure that needs a condition which isn't there adds it with all the fields above and the next number.
 3. **A condition added later is empty in older points.** Such a point counts as if the new condition had been at its mild edge.
 4. **Only kept tests count.** A lost test keeps its point, for the page and for tested limits, but the point covers nothing.
 

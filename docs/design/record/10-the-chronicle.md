@@ -196,7 +196,7 @@ One pass over the days from the latest back to the earliest finds the first `a` 
 | Case | On its page | In the Chronicle |
 |---|---|---|
 | Out of reach as planned | "Behind the Moon until 14:32" | nothing |
-| Nothing heard when something was due | "Nothing heard since 4 March 1979, 11:20. The last report shows nothing wrong." or the last thing that it does show | "Nothing has been heard from {Name} since {date}." on the day on which the ground takes note ([Procedures, 12.7](../procedures/12-far-from-the-desk.md), `silence`) |
+| Nothing heard when something was due | "Nothing heard since 4 March 1979, 11:20. The last report shows nothing wrong." or the last thing that it does show | "Nothing has been heard from {Name} since {date}." on the day on which the ground takes note (Procedures 12.7, `silence`) |
 | Heard again | "Heard again on 14 April, after 41 days." | "{Name} was heard again, after {days}." |
 | Its last reports show why | "The power had been falling since 1994." It is the shown chain, as far as it goes | in the line of the silence, as its second sentence |
 | Nobody gave it orders | "It flies on without orders. Its text ended on 3 July 1966, as written." | nothing until it is silent. Then: "{Name} fell silent {distance} out. It had no orders to turn its dish, and the Earth left its beam." |
