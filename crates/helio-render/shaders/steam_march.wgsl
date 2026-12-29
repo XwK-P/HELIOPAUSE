@@ -26,7 +26,7 @@
 //!include air
 //!include steam_air
 
-struct Effort { steps: u32, scale: u32, spare: vec2u }
+struct Effort { steps: u32, scale: u32, turn: u32, spare: u32 }
 
 const SKY: f32 = 20000.0;       // stands for no surface at all
 
@@ -192,10 +192,10 @@ fn movement(r: Ray, uv: vec2f, t: f32) -> vec2f {
 
 @compute @workgroup_size(8, 8, 1)
 fn march(@builtin(global_invocation_id) id: vec3u) {
-    let n = textureDimensions(out_front);
-    let pixel = id.xy * frame.ray_step + frame.ray_first;
-    if any(pixel >= n) { return; }
     let full = vec2i(frame.size);
+    let n = (vec2u(frame.size) + effort.scale - 1u) / effort.scale;
+    let pixel = id.xy * 2u + ray_of_turn(effort.turn);
+    if any(pixel >= n) { return; }
     let corner = vec2i(pixel * effort.scale);
     var depth = 1.0;
     for (var k = 0u; k < effort.scale * effort.scale; k++) {

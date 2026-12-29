@@ -61,11 +61,13 @@ struct Frame {
     kindled: f32,                // light of the fire and the lamps over what it was in the last picture
     parts_ahead: f32,            // share of the light that the eye's parts already adapt to, 1 with reduced flash on
     stirred: f32,                // how far the light has changed of late, in stops
-    ray_corner: vec2f,           // where in its block of pixels a ray through the steam passes, from the block's middle,
-    ray_corner_before: vec2f,    // and where in the last picture
-    ray_first: vec2u,            // the first ray that is followed this time,
-    ray_step: u32,               // and how far it is to the next: 1, or 2 if the other three come from earlier pictures
-    ray_turn: u32,               // how often this ray has been followed, for noise
+    // The view rays through the steam in each block of 2 by 2, in the order in which they take turns. xy: where in its
+    // block of pixels the ray passed, in units of the block from its middle. z: how many pictures ago it was followed.
+    // w: how much brighter the scene is stored now than then, or 0 if it is of no use any more.
+    rays: array<vec4f, 4>,
+    ray_all: u32,                // 1 if every ray is followed this time, 0 if one of the four is,
+    ray_turn: u32,               // and how often each has been followed, for noise
+    ray_spare: vec2u,
     lip_glow: vec4f,             // color of the glow of the nozzle's hot lip, and its strength in cd/m²
     emitters: array<Emitter, 10>,
     lamps: array<Lamp, 8>,
@@ -91,7 +93,11 @@ fn view_ray(uv: vec2f) -> vec3f {
 
 // Where in its block of pixels a ray drawn at half size passes, in units of the block from its middle.
 // It takes turns, so that every pixel is seen.
-fn corner_of_block() -> vec2f { return frame.ray_corner; }
+fn corner_of_block() -> vec2f { return frame.rays[frame.index & 3u].xy; }
+
+// The place in its block of 2 by 2 of the ray whose turn is `turn`, and the turn of the ray at `ray`.
+fn ray_of_turn(turn: u32) -> vec2u { return vec2u(turn & 1u, (turn ^ (turn >> 1u)) & 1u); }
+fn turn_of_ray(ray: vec2u) -> u32 { return (ray.x & 1u) | (((ray.x ^ ray.y) & 1u) << 1u); }
 
 // Share of light that clear air lets through over this many meters (PRP-M22).
 fn through_air(distance: f32) -> f32 { return exp(-frame.haze * distance); }
