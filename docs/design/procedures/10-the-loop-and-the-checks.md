@@ -128,8 +128,8 @@ What a machine can't measure is on the feel list: whether the gate of the tower 
 
 **The Record**
 
-- **Two Calls:** `highest-point` and `comes-down-at`, the second as a distance from the middle of the zone.
-- **The result of a flight** made of several runs (8.11).
+- **Two Calls,** agreed: `highest-point`, a height, and `comes-down-at`, a place on the ground.
+- **The result of a flight** made of several runs, agreed (8.11).
 
 **The simulation**
 

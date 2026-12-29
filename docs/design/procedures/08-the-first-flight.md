@@ -516,4 +516,4 @@ Suborbital ascent
 - **A no go for the drogue** isn't an end, because its `else` goes on with the text.
 - **An axis handed over** is an order of the hand for each of its controls (event 32, `by-hand`), or gives them back. What the Copilot moves is `by-procedure`, with the id of the Copilot's text.
 - **A dropped order** is an event 32 as in 4.10.
-- **The Call** is the one of the go gate. It is `highest-point` or `comes-down-at`, and is scored when the reading is known: at the highest point, or at the splashdown.
+- **The Call that the player is asked for** is that of the go gate. It is `highest-point`, a height, or `comes-down-at`, a place on the map. The panel says the place as "12 km west of the middle of the zone". The gap is measured when the reading is known: at the highest point, or at the splashdown. The other three gates name none, so each keeps `next-gate-after` at its default and asks nothing (3.7).
