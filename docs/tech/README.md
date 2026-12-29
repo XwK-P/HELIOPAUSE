@@ -25,7 +25,7 @@ To read only two, read 00 and 09. What the game is comes from the [game design d
 
 1. **A core and a shell.** The simulation is a library with no window. The picture, sound and controls can only read a copy of its state and send it commands.
 2. **One truth.** Drawing, frame rate, settings and where the player looks never change what happens.
-3. **The same bits every time.** The same campaign and commands give the same result on any number of processor cores, and on every computer once we have proved it on real Macs and Windows.
+3. **The same bits every time.** The same campaign and commands give the same result on any number of processor cores, and on Linux, ARM, a Mac and Windows alike. We compare them again for each new part of the game.
 4. **Everything that moves is a smooth curve in time**, computed from the pull of the Sun, planets and moons. That is what makes fast time warp exact.
 5. **One vehicle, one body**, with bending and fuel slosh added. Not hundreds of parts on springs.
 6. **One way to act.** Hands, Procedures, tests and automated pilots all use the same commands.
@@ -39,7 +39,7 @@ To read only two, read 00 and 09. What the game is comes from the [game design d
 | Tried in small programs | Not tried yet |
 |---|---|
 | A true-size Earth and a spacecraft in one picture, without a graphics card | How fast a planet draws. The night engine is the only scene timed on a real graphics card, Puyang's Mac mini ([measured](x01-night-engine.md#what-it-costs)). Every other frame rate here is an estimate |
-| The same orbit, bit for bit, on three kinds of Intel build, an emulated ARM processor and in a browser format | Real Macs, real Windows machines |
+| The same flights, firings and a small landing, bit for bit, on Linux, ARM, a Mac and Windows ([X-08](evidence/x08-same-bits.md)) | Intel Macs, Windows on ARM, and everything that isn't built yet |
 | Four landers touching down at once with a ready-made physics library, which we then dropped because it can't be saved exactly | Our own model of legs, soil and docking, up to 500 tons and on rough ground |
 | A runaway script stopped at exactly the same instruction, in a ready-made engine and in a prototype of ours | The real Procedure machine |
 | The code structure in document 01, as empty crates: it compiles with no cycles | Unreal, in any form |
