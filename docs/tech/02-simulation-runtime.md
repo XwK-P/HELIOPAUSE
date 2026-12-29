@@ -65,7 +65,8 @@ A **local origin** is a point in free fall, moved by the same integrator as a co
 struct Effort { passes: u32, look_ahead: SimDuration }
 enum Need     { Tile(TileId), FlightJob(RecordHash), Band(BandHash), Table(TableHash) }
 enum Progress { Reached(SimTime), Stopped(SimTime, EventId),
-                RanOutOfEffort(SimTime), NeedsData(SimTime, Vec<Need>), WrongData }
+                RanOutOfEffort(SimTime), NeedsData(SimTime, Vec<Need>), WrongData,
+                Fault(SimTime, ObjectId) }
 ```
 
 ```
@@ -250,7 +251,7 @@ A band that is only drawn may arrive at any time. The band a flight is judged ag
 
 ## 16. When something goes wrong
 
-A crashed task, a NaN or infinity at commit, and 1,000 events from one object at one time are faults. The World stays at the last commit. The game pauses, writes a report with the last snapshot and the commands since, and offers the last Commit Gate or autosave. A fault in a flight job ends only that job, and the player is alerted at launch.
+A crashed task, a NaN or infinity, and 1,000 events from one object at one time are faults. The World stays at the last commit. What the core finds itself it reports: the clock stops one lead time before the bad number, wherever that was found, so the World never holds it, and from then on `advance` returns `Fault` with the time and the object. A crash is a panic. The driver catches it, throws that Runner away and makes the last commit again from the last snapshot and the commands since. Either way the game pauses, writes a report with the last snapshot and the commands since, and offers the last Commit Gate or autosave. A fault in a flight job ends only that job, and the player is alerted at launch.
 
 Rejected: replacing a bad number with zero, which invents physics.
 

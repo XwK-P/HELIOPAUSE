@@ -119,6 +119,7 @@ pub enum Progress {
     Reached(SimTime), Stopped(SimTime, EventId), RanOutOfEffort(SimTime),
     NeedsData(SimTime, Vec<Need>),                  // a terrain tile, flight job, committed band or table
     WrongData,                                      // the World expects other static data
+    Fault(SimTime, ObjectId),                       // this object's numbers go bad soon after (02, section 16)
 }
 pub struct Published { view: Arc<View>, seen: Arc<Seen> }
 pub trait Executor { fn run(&self, count: usize, task: &(dyn Fn(usize) + Sync)); }
