@@ -348,6 +348,7 @@ to   = "engine.fuel_inlet"
 - **A job** names its crew, the job it follows (`after`), its hours and its shortest time. `hours` is what the Site itself adds. Hours and shortest time are 0 if left out. `after = "firing"` follows the firing, and a job without `after` follows nothing.
 - **A store** has `holds`, what it has when full, and `refilled`, the time in which an empty one fills up, at a steady rate that begins as soon as something is taken.
 - **A crew** is a number of people and the hours of each in a day.
+- **What depends on the article** that stands on a work can't be in the file of its type, because a file names nothing of another. The schema holds it. In `work.test-stand/1` that is one rule: the settings `oxygen_load` and `alcohol_load` end at the `capacity` of the tank that they fill, rounded down to a whole step, and they start there when that tank is mounted. The file gives the range that no tank exceeds ([design of Articles, 5.3](../design/articles/05-a-firing.md)).
 
 ```toml
 schema = "site/1"
