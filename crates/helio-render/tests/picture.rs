@@ -28,11 +28,15 @@ const FRAME: f32 = 1.0 / 30.0;
 
 /// The last of `count` pictures drawn 1/30 s apart.
 fn draw(gpu: &Gpu, r: &mut Renderer, seen: &Seen, count: usize) -> Vec<[u8; 4]> {
+    draw_at(gpu, r, seen, count, FRAME)
+}
+
+fn draw_at(gpu: &Gpu, r: &mut Renderer, seen: &Seen, count: usize, frame: f32) -> Vec<[u8; 4]> {
     let usage = TextureUsages::RENDER_ATTACHMENT | TextureUsages::COPY_SRC;
     let target = gpu.texture("picture", [SIZE[0], SIZE[1], 1], TextureDimension::D2, TextureFormat::Rgba8UnormSrgb, usage, 1);
     let view = target.create_view(&Default::default());
     for _ in 0..count {
-        r.advance(seen, FRAME);
+        r.advance(seen, frame);
         let mut encoder = gpu.device.create_command_encoder(&Default::default());
         r.draw(&mut encoder, &camera(), &view);
         gpu.queue.submit([encoder.finish()]);
@@ -75,6 +79,31 @@ fn cells(picture: &[[u8; 4]]) -> Vec<f32> {
         sums[y * 8 + x] += (0..3).map(|k| f32::from(p[k])).sum::<f32>() / 765.0;
     }
     sums.iter().map(|s| s * 64.0 / (w * h) as f32).collect()
+}
+
+/// The same moment of a firing looks the same on a slow machine and on a fast one.
+#[test]
+fn the_cloud_does_not_depend_on_the_rate_of_pictures() {
+    let Some(gpu) = gpu() else { return };
+    let seen = support::seen(1.0, 0.05, [1.6, -0.7]);
+    // The mean of the quarter second before 1.5 s, because the fire flickers.
+    let at = |rate: usize| {
+        let mut r = renderer(&gpu);
+        r.exposure = Exposure::Fixed(0.1);
+        let frame = 1.0 / rate as f32;
+        (0..rate).for_each(|_| r.advance(&seen, frame));
+        drop(draw_at(&gpu, &mut r, &seen, rate / 4, frame));
+        let pictures: Vec<_> = (0..rate / 4).map(|_| cells(&draw_at(&gpu, &mut r, &seen, 1, frame))).collect();
+        (0..64).map(|cell| pictures.iter().map(|p| p[cell]).sum::<f32>() / pictures.len() as f32).collect::<Vec<_>>()
+    };
+    let even = at(60);
+    assert!(even.iter().any(|c| *c > 0.2), "nothing to see: {even:.2?}");
+    for rate in [40, 144] {
+        let most = even.iter().zip(at(rate)).map(|(a, b)| (a - b).abs()).fold(0.0, f32::max);
+        println!("{rate} pictures a second: {most:.4} from 60");
+        // Tuned by judgment.
+        assert!(most < 0.015, "a part of the picture is {most:.3} brighter or darker at {rate} pictures a second");
+    }
 }
 
 /// ART-10 with reduced flash on: an engine that starts at full light in one frame comes up slowly, and is never

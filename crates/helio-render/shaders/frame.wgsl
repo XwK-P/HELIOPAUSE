@@ -62,7 +62,7 @@ struct Frame {
     parts_ahead: f32,            // share of the light that the eye's parts already adapt to, 1 with reduced flash on
     stirred: f32,                // how far the light has changed of late, in stops
     ray_corner: vec2f,           // where in its block of pixels a view ray through the steam passes, in units of the block
-    every_ray: u32,              // 1 if this picture follows all of them, 0 if one in four
+    every_ray: u32,              // 1 if this picture follows as many as its quality has, 0 if one in four
     ray_spare: u32,
     lip_glow: vec4f,             // color of the glow of the nozzle's hot lip, and its strength in cd/m²
     emitters: array<Emitter, 10>,

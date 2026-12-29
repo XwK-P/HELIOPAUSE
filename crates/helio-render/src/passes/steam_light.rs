@@ -114,7 +114,7 @@ impl SteamLight {
             run(&self.thicken);
         }
         // The cloud's shadows change slowly. They wait for the picture after a step, which has less to do.
-        if !now || before {
+        if before {
             run(&self.shade);
         }
         run(&self.shine);

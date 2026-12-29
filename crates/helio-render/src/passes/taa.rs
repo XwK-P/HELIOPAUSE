@@ -14,7 +14,7 @@ pub struct TaaPass {
 /// Two images that take turns as the last result and the new one.
 pub struct TaaImages {
     pub results: [TextureView; 2],
-    /// For each of the two that may be the older one, and then for each of the two images of the steam.
+    /// For each turn, and then for a picture that follows few view rays through the steam and one that follows them all.
     groups: [[BindGroup; 2]; 2],
 }
 

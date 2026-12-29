@@ -37,7 +37,8 @@ pub struct SteamQuality {
     pub light_sweeps: u32,
     /// Pixels of the picture per view ray, along one side.
     pub march_scale: u32,
-    /// Follow every view ray in every picture. Otherwise one in four is followed once the fire has burned for a moment.
+    /// Follow all of these rays in every picture. Otherwise they take turns, one in four, while the cloud changes slowly
+    /// enough for the average of the last pictures to fill in the rest.
     pub every_ray: bool,
     pub march_steps: u32,
 }
