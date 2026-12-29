@@ -30,6 +30,8 @@ pub struct PassTime {
 #[derive(Clone, Debug, Default)]
 pub struct PassTimes {
     sums: Vec<(&'static str, f64, f64)>,
+    /// To measure only: what whole pictures take, by the parts of the cloud's step that they do.
+    kinds: Vec<(String, Vec<f64>)>,
     frames: u32,
 }
 
@@ -37,6 +39,13 @@ impl PassTimes {
     /// One frame: names in the order of drawing, and ms.
     pub fn add(&mut self, frame: &[(&'static str, f32)]) {
         self.frames += 1;
+        let parts: Vec<_> = frame.iter().map(|(name, _)| *name).filter(|name| name.starts_with("air ") || name.starts_with("first rays")).collect();
+        let kind = if parts.is_empty() { "nothing".to_owned() } else { parts.join(" + ") };
+        let whole = frame.iter().map(|(_, ms)| f64::from(*ms)).sum::<f64>();
+        match self.kinds.iter_mut().find(|(k, _)| *k == kind) {
+            Some((_, all)) => all.push(whole),
+            None => self.kinds.push((kind, vec![whole])),
+        }
         for (i, (name, _)) in frame.iter().enumerate() {
             // A pass that runs twice, for the reflection in wet ground, counts as one.
             if frame[..i].iter().any(|(n, _)| n == name) {
@@ -51,7 +60,18 @@ impl PassTimes {
     }
 
     pub fn list(&self) -> Vec<PassTime> {
-        self.sums.iter().map(|(name, sum, worst)| PassTime { name: (*name).into(), average: sum / f64::from(self.frames), worst: *worst }).collect()
+        let mut list: Vec<_> =
+            self.sums.iter().map(|(name, sum, worst)| PassTime { name: (*name).into(), average: sum / f64::from(self.frames), worst: *worst }).collect();
+        for (kind, all) in &self.kinds {
+            let mut all = all.clone();
+            all.sort_by(f64::total_cmp);
+            list.push(PassTime {
+                name: format!("median and 95% of {} pictures with {kind}", all.len()),
+                average: all[all.len() / 2],
+                worst: all[all.len() * 95 / 100],
+            });
+        }
+        list
     }
 }
 

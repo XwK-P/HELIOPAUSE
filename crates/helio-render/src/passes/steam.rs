@@ -221,6 +221,9 @@ impl Steam {
             let mut encoder = gpu.device.create_command_encoder(&CommandEncoderDescriptor { label: Some("steam") });
             self.record(*part, &mut Work::new(&mut encoder, clock.as_deref_mut()));
             gpu.queue.submit([encoder.finish()]);
+            if let Some(clock) = clock.as_deref_mut() {
+                clock.hand_over(["air push", "air solve", "air finish"][self.done]);
+            }
             self.done += 1;
             if self.done == WORK.len() {
                 self.finish();
