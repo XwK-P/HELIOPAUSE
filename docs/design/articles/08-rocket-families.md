@@ -124,7 +124,7 @@ assembly = "= 40 h + 8 h * sensor_count"
 | `speed-cutoff` | Those, and one that waits for the vehicle's own speed, such as the end of a burn |
 | `computer` | Every step whose readings are aboard |
 
-Cutting the engine at a measured speed and not by the clock took the splashdown error of the study's flight from 28 km to 6.5 ([SIM missions](../../simulation/missions/suborbital-mercury-redstone-3.md)). The player finds the difference as a band.
+Cutting the engine at a measured speed and not by the clock took the splashdown error of the study's flight from 28 km to 7 ([SIM missions](../../simulation/missions/suborbital-mercury-redstone-3.md)). The player finds the difference as a band.
 
 | Figure | Formula |
 |---|---|

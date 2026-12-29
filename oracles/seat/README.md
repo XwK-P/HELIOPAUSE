@@ -14,6 +14,8 @@ Measured numbers that the physics of a crewed flight reads, or is checked agains
 | `sonic_boom.csv` | Booms of two Apollo returns, heard on five ships | No, a check | AER-M20, AER-V50, AER-V51 |
 | `cabin_noise.csv` | Rocket noise outside and inside a Mercury capsule | No, a check | STR-M11, STR-V30 |
 
+"Read by the game" means through a table of its own. The game never opens this folder while it runs. Whoever builds a model makes its table from the file here, as `crates/sim-propulsion/tables` does for combustion, and a test compares the two.
+
 `make_weather.py` makes the winds, the climate and the clear days. Don't edit those files by hand: change the script and run it again. The other four files are read by eye from the figures and tables of old reports.
 
 ## Reading a file
