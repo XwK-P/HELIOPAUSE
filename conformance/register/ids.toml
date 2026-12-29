@@ -191,7 +191,7 @@ AUD-19 = { in = "docs/direction/20-audio.md", words = "b06a4e21" }
 AUD-20 = { in = "docs/direction/20-audio.md", words = "0baafc20" }
 AUD-21 = { in = "docs/direction/20-audio.md", words = "be7444d0" }
 AUD-22 = { in = "docs/direction/20-audio.md", words = "058bfcb5" }
-AUD-23 = { in = "docs/direction/20-audio.md", words = "5dde52e2" }
+AUD-23 = { in = "docs/direction/20-audio.md", words = "14639dbd" }
 AUD-24 = { in = "docs/direction/20-audio.md", words = "55f06313" }
 AUD-25 = { in = "docs/direction/20-audio.md", words = "ceb54f90" }
 AUD-26 = { in = "docs/direction/20-audio.md", words = "a96c0aa6" }
@@ -433,7 +433,7 @@ IFC-18 = { in = "docs/direction/30-interface.md", words = "aa164591" }
 IFC-19 = { in = "docs/direction/30-interface.md", words = "1b112fb9" }
 IFC-20 = { in = "docs/direction/30-interface.md", words = "ce97abb1" }
 IFC-21 = { in = "docs/direction/30-interface.md", words = "11cfb217" }
-IFC-22 = { in = "docs/direction/30-interface.md", words = "758cc696" }
+IFC-22 = { in = "docs/direction/30-interface.md", words = "a8718ef6" }
 IFC-23 = { in = "docs/direction/30-interface.md", words = "60dfce38" }
 IFC-24 = { in = "docs/direction/30-interface.md", words = "393ddd44" }
 IFC-25 = { in = "docs/direction/30-interface.md", words = "ac8db0cd" }
