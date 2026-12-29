@@ -8,7 +8,7 @@ within   = 1
 unit     = "m"
 source   = "closed form, docs/simulation/01, section 8"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id       = "ORB-V1b"
@@ -18,7 +18,7 @@ within   = 10
 unit     = "m"
 source   = "closed form, docs/simulation/01, section 8"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id       = "ORB-V3"
@@ -28,7 +28,7 @@ within   = 1
 unit     = "ms"
 source   = "closed form, docs/simulation/01, section 8"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id       = "ORB-V11"
@@ -38,7 +38,7 @@ within   = 0.1
 unit     = "m"
 source   = "docs/simulation/01, section 8"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id             = "ORB-V18"
@@ -48,7 +48,7 @@ within_percent = 0.1
 unit           = "″"
 source         = "closed form, docs/simulation/01, section 8"
 venue          = "component test"
-state          = "target"
+state          = "passing"
 
 [[check]]
 id       = "ORB-V24"
@@ -58,7 +58,7 @@ within   = 1
 unit     = "km"
 source   = "oracles/ground/flights.csv, made with DE440 and SPICE"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id       = "ORB-V38"
@@ -68,7 +68,7 @@ within   = 0.1
 unit     = "m"
 source   = "docs/simulation/01, section 8"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id       = "ORB-V45a"
@@ -78,7 +78,7 @@ within   = 1
 unit     = "m"
 source   = "oracles/ground/planets.csv, made with DE440 and SPICE"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id       = "ORB-V45b"
@@ -88,7 +88,7 @@ within   = 1
 unit     = "mm/s"
 source   = "oracles/ground/planets.csv, made with DE440 and SPICE"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id       = "ORB-V46"
@@ -98,7 +98,7 @@ within   = 1
 unit     = "µs"
 source   = "oracles/ground/dates.csv, made with naif0012"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id       = "ORB-V47"
@@ -108,7 +108,7 @@ within   = 1e-8
 unit     = "rad"
 source   = "oracles/ground/axes.csv, made with pck00011 and SPICE"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id       = "ORB-V48a"
@@ -118,7 +118,7 @@ within   = 1
 unit     = "ms"
 source   = "oracles/ground/events.csv, made with DE440 and SPICE"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id       = "ORB-V48b"
@@ -128,7 +128,7 @@ within   = 1
 unit     = "s"
 source   = "oracles/ground/events.csv, made with DE440 and SPICE"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id       = "ORB-V48c"
@@ -138,7 +138,7 @@ within   = 0
 unit     = ""
 source   = "oracles/ground/events.csv, made with DE440 and SPICE"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says none. A craft that is still there after it hit the Moon or the Earth, or gone before, counts as one more."
 
 [[check]]
@@ -148,7 +148,7 @@ at_most  = 10
 unit     = "km per year"
 source   = "docs/simulation/missions/escape-probe.md, section 4"
 venue    = "headless mission"
-state    = "target"
+state    = "passing"
 note     = "There is no result if the clock didn't move in as many calls as each warp needs, because a program that ignores the warp would arrive at the same place, too."
 
 [[check]]
@@ -159,7 +159,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/02, acceptance checks"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says one hash. The test looks ahead 0, 1 and 30 days in calls of a day, and flies once in calls of 3 hours and once at a warp of 100,000. It also compares where the craft is and every event, because a hash that leaves something out would hide a difference. The content change mid-flight comes with the Stand, which has content, and gets a row of its own."
 
 [[check]]
@@ -169,7 +169,7 @@ at_most  = 1
 unit     = "µs"
 source   = "docs/tech/02, acceptance checks"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id       = "RUN-09"
@@ -179,7 +179,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/02, acceptance checks"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says known events are found, so none may be missed. An event nobody caused is as wrong as a missing one. Section 6, step 7, logs events in the order of time, none before the clock is there, and all once it has passed them. A craft that is still there after it hit the ground, or gone before, counts as one more."
 
 [[check]]
@@ -190,7 +190,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/01, acceptance checks"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says the core passes its tests, so none may fail. The core is Foundations, Physics and Campaign in section 3."
 
 [[check]]
@@ -201,7 +201,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/01, acceptance checks"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The machine of the document has none installed. A program that names one either is linked to it and doesn't start there, or looks for it while it runs, which the core never does."
 
 [[check]]
@@ -212,7 +212,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, section 4"
 venue    = "headless mission"
-state    = "target"
+state    = "passing"
 note     = "The document says the documented code for each outcome, so none may differ. An outcome that writes anything but JSON to standard output counts as wrong, too, and so does a flight that doesn't write the result of each check, with the right distance to 100 m (section 4)."
 
 [[check]]
@@ -223,7 +223,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, section 4"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says that a wrong request gets an error and changes nothing, so none may do otherwise."
 
 [[check]]
