@@ -17,7 +17,7 @@ The parts that turn an engine and two tanks into a rocket: hull, guidance, parac
 | `length` | Length | 0.10 to 30.00 m, 0.01 m | 0.85 m | shell, ballast | Longer: more room, and a nose that cuts the air better. More mass |
 | `skin` | Skin | `al-2219` 1.6 to 20.0 mm, `steel-304l` 0.4 to 20.0 mm, `ti-6al-4v` 0.5 to 20.0 mm, 0.1 mm | `auto` | shell | Thicker carries more, and warms more slowly in the air. Heavier |
 | `engines` | Engines it carries | `none`, `one`, `two`, `three`, `four`, `five`, `seven`, `nine` | `none` | frame | Seven and nine stand with one in the middle (PRP-M13) |
-| `frame_thrust` | Thrust it carries | `none` 0 to 0, else 10 to 20,000 kN, 1 kN | 100 kN | frame | More mass in the frame, or a frame that bends |
+| `frame_thrust` | Thrust it carries | `none` 0 to 0, else 10 to 20,000 kN, 1 kN | 120 kN | frame | More mass in the frame, or a frame that bends |
 | `fins` | Fins | `none`, `three`, `four` | `none` | fins | Fins keep the nose ahead. They weigh, drag, and in a side wind ask more of the steering |
 | `fin_span`, `fin_root`, `fin_tip` | Fin: out from the hull, length at the hull, length at the tip | `none` 0 to 0, else 0.10 to 5.00 m, 0.01 m. `fin_tip` from 0 | 0.60, 1.00, 0.60 m | fins | As above |
 | `rudders` | Rudders | `none`, and with fins also `fitted` | `none` | fins | The outer edge of each fin turns, coupled with the vanes or the gimbal of the unit that steers. Side force from the air, as long as there is air. 3 kg and 20 hours for each fin (F) |
@@ -36,17 +36,18 @@ The parts that turn an engine and two tanks into a rocket: hull, guidance, parac
 | Skin 3.0 mm | 3.0 | the player | 249 | 0.81 | 45.0 | 232 |
 | 1.80 m wide at both ends | 1.6 | thinnest sheet | 27 | 2.16 | 39.3 | 316 |
 | Water ballast, 500 kg | 1.6 | thinnest sheet | 56 | 0.81 | 42.0 | 322 |
-| The tail of the sounding rocket: 1.55 m, frame for 100 kN, four fins | 1.6 | thinnest sheet | 56 | 1.47 | 87.0 | 718 |
-| The same with rudders | 1.6 | thinnest sheet | 56 | 1.47 | 99.0 | 798 |
+| The tail of the sounding rocket: 1.30 m, frame for 120 kN, four fins | 1.6 | thinnest sheet | 56 | 1.24 | 85.0 | 690 |
+| The same with rudders | 1.6 | thinnest sheet | 56 | 1.24 | 97.0 | 770 |
 
 The table sizes the wall for 20 kN/m. The ribs of `stiffened` earn their work once a plain wall is thicker than the thinnest sheet: at 63 kN/m, for a tail 1.78 m across, a plain wall needs 2.3 mm and holds 67, and a stiffened one of 1.6 mm holds 90.
 
 | Figure | Formula |
 |---|---|
 | `skin_needed` | STR-M2, `t = sqrt(1.4 N R / (0.605 γ E))` with its γ, `R` the larger radius. `stiffened`: γ = 1. Never under `1.4 N / F_ty` |
-| `load_held` | The `N` for which the skin as built is just thick enough |
-| `dry_mass` | `1.80 ρ A t + 2.55e-4 frame_thrust + 9.2 n_fins (fin_root + fin_tip)/2 fin_span + (3 kg n_fins, with rudders) + (3 kg + 0.03 ballast_mass, with water)`. The first two are STR-M2 and M3, the fins R, the bag F |
-| `rudder_force` | `0.9 q δ (fin_root + fin_tip)/2 fin_span` for a pair, `q` the air pressure and `δ` the steering angle in radians: rudders of 15% of a fin (F) |
+| `load_held` | `min(0.605 γ E t²/R, F_ty t) / 1.4` with the skin as built |
+| `dry_mass` | `1.80 ρ A t + 2.55e-4 frame_thrust + 9.2 n_fins fin_area + (3 kg n_fins, with rudders) + (3 kg + 0.03 ballast_mass, with water)`. The first two are STR-M2 and M3, the fins R, the bag F |
+| `fin_area` | Of one fin, `(fin_root + fin_tip)/2 · fin_span` |
+| `rudder_force` | `0.9 q δ fin_area` for a pair, `q` the air pressure and `δ` the steering angle in radians: rudders of 15% of a fin (F) |
 | `area`, `volume` | Those of the cone: `A = π (d1+d2)/2 · sqrt(L² + ((d1−d2)/2)²)`, `V = π L (d1² + d1 d2 + d2²)/12` |
 
 | Reason | When | What the Bench says |
@@ -57,7 +58,7 @@ The table sizes the wall for 20 kN/m. The ribs of `stiffened` earn their work on
 | Channel | Shown as | Type | Range, states | Default | Always | Does or reads |
 |---|---|---|---|---|---|---|
 | `water_valve`, with `water` | Water valve | `command.guarded` | `shut`, `open` | `shut` | yes | Lets the water go, for good. A bottle of gas squeezes the bag empty in 20 s at a steady flow (F), up or down |
-| `water_level`, with `water` | Water left | `measure.level` | to 1 | 1 fitted, 1 to 2 | yes | Share of `ballast_mass` |
+| `water_level`, with `water` | Water left | `measure.level` | to 1 | 1, 1 to 2 | yes | Share of `ballast_mass` |
 | `skin_temp` | Skin | `measure.temperature` | to 1,200 K | 0, up to 2 | no | A meter behind the lower or pointed end |
 | `skin_strain` | Skin strain | `measure.strain` | to 0.005 | 0, up to 4 | no | As on a tank |
 
@@ -90,10 +91,10 @@ assembly = "= 40 h + 8 h * sensor_count"
 
 | Id | Shown as | Names, or range and step | Default | Touches | What it is, and its price both ways |
 |---|---|---|---|---|---|
-| `inertial_unit` | Senses turning by | `none`, `free-gyros`, `platform` | `free-gyros` | sensing | Free gyros know up from down for some minutes. A platform also measures speed well. It weighs 50 kg in place of 14 and takes five times the work |
+| `inertial_unit` | Senses turning by | `none`, `free-gyros`, `platform` | `free-gyros` | sensing | Free gyros know up from down for some minutes, and measure speed roughly. A platform does both well. It weighs 50 kg in place of 14 and takes five times the work |
 | `program` | Program | `none`, `clock`, `speed-cutoff`, `computer` | `speed-cutoff` | program | What it can wait for by itself, see below |
 | `steering` | Steers with | `none`, `jet-vanes`, `gimbal` | `jet-vanes` | steering | Vanes of carbon in the jet cost no engine work and a little thrust, and burn away. A gimbal turns the engine and works as long as it burns |
-| `steering_angle` | Steering angle | `none` 0 to 0, `jet-vanes` 1 to 15°, `gimbal` 1 to 10°, 0.5° | 10°, 5° | steering | More side force. PRP-M12 ends at 15° for vanes |
+| `steering_angle` | Steering angle | `none` 0 to 0, `jet-vanes` 1.0 to 15.0°, `gimbal` 1.0 to 10.0°, 0.5° | 10.0°, 5.0° | steering | More side force, from stronger motors that weigh and draw more. PRP-M12 ends at 15° for vanes |
 | `vane_area` | Area of one vane | `jet-vanes` 0.002 to 0.200 m², else 0 to 0, 0.001 m² | 0.020 m² | steering | More side force, more drag in the jet |
 | `battery_energy` | Battery | 0 to 50,000 Wh, 10 Wh | 400 Wh | supply | Silver and zinc, good for one use. Runs longer, weighs 1 kg for 130 Wh |
 | `radio_power` | Radio | 0 to 50.0 W, 0.1 W | 2.0 W | radio | Reaches farther, draws four times what it sends. 0 is no radio |
@@ -101,17 +102,18 @@ assembly = "= 40 h + 8 h * sensor_count"
 
 | Change | Power, W | Battery lasts, min | Radio reaches, km | Side force of a pair of vanes, share of thrust | Dry mass, kg | Work, h |
 |---|---|---|---|---|---|---|
-| **Default**: the sounding rocket | 496 | 48 | 4,072 | 0.038 | 66.4 | 988 |
-| `platform` | 486 | 49 | 4,072 | 0.038 | 109.6 | 2,188 |
-| `none` for the inertial unit | 246 | 98 | 4,072 | 0.038 | 49.6 | 688 |
-| `clock` | 478 | 50 | 4,072 | 0.038 | 60.9 | 828 |
-| `computer` | 566 | 42 | 4,072 | 0.038 | 92.0 | 1,988 |
-| `gimbal`, 5° | 500 | 48 | 4,072 | none | 60.2 | 1,018 |
-| Steering `none` | 293 | 82 | 4,072 | none | 34.3 | 668 |
-| Vanes of 0.040 m² | 496 | 48 | 4,072 | 0.076 | 69.3 | 988 |
-| Battery 3,000 Wh | 496 | 363 | 4,072 | 0.038 | 86.4 | 1,040 |
-| Radio 10 W | 528 | 45 | 9,105 | 0.038 | 69.8 | 988 |
-| Two copies | 931 | 26 | 4,072 | 0.038 | 106.8 | 1,768 |
+| **Default**: the sounding rocket | 496 | 44 | 4,072 | 0.038 | 66.4 | 988 |
+| `platform` | 486 | 44 | 4,072 | 0.038 | 109.6 | 2,188 |
+| `none` for the inertial unit | 246 | 88 | 4,072 | 0.038 | 49.6 | 688 |
+| `clock` | 478 | 45 | 4,072 | 0.038 | 60.9 | 828 |
+| `computer` | 566 | 38 | 4,072 | 0.038 | 92.0 | 1,988 |
+| `gimbal`, 5° | 500 | 43 | 4,072 | none | 60.2 | 1,018 |
+| Steering `none` | 293 | 74 | 4,072 | none | 34.3 | 668 |
+| Vanes of 0.040 m² | 496 | 44 | 4,072 | 0.076 | 69.3 | 988 |
+| Vanes turn 15° | 506 | 43 | 4,072 | 0.057 | 68.4 | 988 |
+| Battery 3,000 Wh | 496 | 327 | 4,072 | 0.038 | 86.4 | 1,040 |
+| Radio 10 W | 528 | 41 | 9,105 | 0.038 | 69.8 | 988 |
+| Two copies | 931 | 23 | 4,072 | 0.038 | 106.8 | 1,768 |
 
 **What a program can wait for.** A vehicle carries out its Procedure alone as far as its program allows. Any other step waits for the radio. The sheet says so beside the step: "waits for the ground".
 
@@ -127,9 +129,9 @@ Cutting the engine at a measured speed and not by the clock took the splashdown 
 | Figure | Formula |
 |---|---|
 | `dry_mass` | `1.2 · copies · (unit + program + 7.7 kg if it steers + radio) + battery_energy/130 + steering`. The fifth is for trays and wires (F). R: gyros 14 kg, platform 50; clock 1.1, speed cutoff 5.7, computer 27. Radio: `5.6 kg + 0.35 radio_power`, 0 at 0 W |
-| Mass of the steering | Vanes: `4 (5 kg + 36 vane_area)` for each engine (F). Gimbal: `237.8 (T/p_c)^0.9375` for each engine (STR-M3) |
-| `power` | `copies · (unit + program + 143 W if it steers + radio) + steering`. R: gyros 250 W, platform 240; clock 2, speed cutoff 20, computer 90. Radio `14.7 W + 4 radio_power`. Vanes 60 W for each engine, gimbal by PRP-M12 with half the angle in a second |
-| `battery_time` | `battery_energy / power` |
+| Mass of the steering | Vanes: `4 (4 kg + 0.1 kg · steering_angle + 36 vane_area)` for each engine, the angle in degrees (F). Gimbal: `237.8 (T/p_c)^0.9375` for each engine (STR-M3) |
+| `power` | `copies · (unit + program + 143 W if it steers + radio) + steering`. R: gyros 250 W, platform 240; clock 2, speed cutoff 20, computer 90. Radio `14.7 W + 4 radio_power`. Vanes `40 W + 2 W · steering_angle` for each engine (F). Gimbal `50 W + 1.5 · 0.01 T R_t δ/s` for each engine: PRP-M12 at a rate of the whole angle `δ` in a second, and 50 W for its pump (F) |
+| `battery_time` | `0.9 battery_energy / power` |
 | `radio_reach` | GNC-M16 at 230 MHz: a whip of 0 dBi, a helix of 12 dBi and 1,500 K on the ground, 40,000 bits a second, 2 dB held back (F). Never beyond the horizon |
 | `side_force` | For a pair of vanes, as a share of thrust (PRP-M12): `1.2 q_e S · 4δ/sqrt(M_e²−1) / T`, with `q_e = p_e M_e²`. For a gimbal the sine of the angle |
 
@@ -161,15 +163,16 @@ Cutting the engine at a measured speed and not by the clock took the splashdown 
 
 | With | Known aboard |
 |---|---|
-| `free-gyros` | `pitch`, `yaw`, `roll`, `turn_rate` |
-| `platform` | Those, and `load`, `inertial_speed`, `climb_rate`, `altitude_msl`, with the errors of GNC-M14 |
+| `free-gyros` | `pitch`, `yaw`, `roll`, `turn_rate`, and by the accelerometer along the axis that GNC-M14 counts with them, `load` and `inertial_speed` |
+| `platform` | Those, better, and `climb_rate` and `altitude_msl` |
 | A sensor for `ram_pressure` | `q` |
+
+How wrong each is stands in GNC-M14, row by row. The battery has no line here: the line `battery` of the vehicle counts all that hangs on it (7.6).
 
 | Line | Group | Value | Limit |
 |---|---|---|---|
-| `battery` | power | Share of the energy used by the end of the plan, at 90% of what it holds | 100% |
 | `radio-reach` | propellant | Greatest distance of the plan while an order is due | `radio_reach` or the horizon |
-| `vanes-left` | loads and wear | Share of their area that the vanes still have when the engine stops. They lose 10% a minute (PRP-M12) | At least 50% (document 02, section 7) |
+| `vanes-left` | loads and wear | Share of their area that the vanes still have when the engine stops. In each minute they lose 10% of what they had when new (PRP-M12) | At least 50% (document 02, section 7) |
 | `gimbal-travel`, with `gimbal` | loads and wear | Travel of the hinges so far and in the plan (FLR-M2) | 2,000 rad (F) |
 | `drift` | loads and wear | Angle by which the unit has lost its way at the last step that needs it (GNC-M14) | none |
 
@@ -198,30 +201,34 @@ assembly = "= 60 h + 8 h * sensor_count"
 | `mains` | Main parachutes | 1 to 3, 1 | 1 | mains | One of three may fail and the landing is only harder. A cluster loses a tenth of its drag and weighs more |
 | `main_diameter` | Main, across | 3.0 to 45.0 m, 0.1 m | 17.0 m | mains | Lands softer. Heavier, and pulls harder when it opens |
 | `main_rating` | Main, sewn for | 2 to 500 kN, 1 kN | 30 kN | mains | Stands a faster opening. Heavier. An average canopy holds 1.5 times as much |
-| `reefing` | Opens | `at-once`, `one-step`, `two-steps` | `one-step` | mains | A line holds the skirt together for 4 s, or twice for 4 s. The pull is spread out, and there is one more thing to fail |
+| `reefing` | Opens | `at-once`, `one-step`, `two-steps` | `one-step` | mains | A line holds the skirt together for 4 s at a tenth of its area, or for 4 s at 0.06 and 4 s at 0.20 (F). The pull is spread out, and there is one more thing to fail |
 | `drogue` | Drogue | `none`, `ribbon` | `ribbon` | drogue | A small parachute that opens first, up to Mach 2 and 15 kPa |
-| `drogue_diameter` | Drogue, across | `none` 0 to 0, `ribbon` 0.5 to 10.0 m, 0.1 m | 1.8 m | drogue | Slows more. Heavier, and pulls harder |
+| `drogue_diameter` | Drogue, across | `none` 0 to 0, `ribbon` 0.5 to 10.0 m, 0.1 m | 4.0 m | drogue | Slows more. Heavier, and pulls harder |
 | `drogue_rating` | Drogue, sewn for | `none` 0 to 0, `ribbon` 1 to 500 kN, 1 kN | 30 kN | drogue | As for the main |
-| `float_volume` | Float | 0 to 10.00 m³, 0.05 m³ | 0.40 m³ | float | Keeps up what would sink. 0 is no float |
+| `float_volume` | Float | 0 to 10.00 m³, 0.05 m³ | 0.75 m³ | float | Keeps up what would sink. A capsule floats without one. 0 is no float |
 | `beacon_hours` | Beacon runs for | 0 to 240 h, 1 h | 24 h | float | The ship finds it (GDD 5.2). 0 is no beacon |
 
-| Change | Lands 700 kg at, m/s | Mains, kg | Drogue, kg | Whole pack, kg | Work, h |
-|---|---|---|---|---|---|
-| **Default** | 8.2 | 18.2 | 4.3 | 45.2 | 221 |
-| Main 24 m | 5.6 | 24.3 | 4.3 | 52.4 | 237 |
-| Three mains of 10 m | 8.5 | 35.0 | 4.3 | 67.3 | 323 |
-| Main sewn for 60 kN | 8.2 | 31.7 | 4.3 | 61.1 | 255 |
-| Opens `at-once` | 8.2 | 18.2 | 4.3 | 44.0 | 211 |
-| No drogue | 8.2 | 18.2 | 0.0 | 40.1 | 211 |
-| Float of 1.0 m³ | 8.2 | 18.2 | 4.3 | 54.2 | 221 |
-| No beacon | 8.2 | 18.2 | 4.3 | 37.0 | 206 |
+| Change | Lands 700 kg at, m/s | Main opens at, Pa | Greatest pull on a main, kN | Mains, kg | Drogue, kg | Whole pack, kg | Work, h |
+|---|---|---|---|---|---|---|---|
+| **Default** | 8.2 | 868 | 14.0 | 18.2 | 8.3 | 55.2 | 231 |
+| Main 24 m | 5.6 | 868 | 17.4 | 24.3 | 8.3 | 62.4 | 247 |
+| Three mains of 10 m | 8.5 | 868 | 6.3 | 35.0 | 8.3 | 77.4 | 333 |
+| Main sewn for 60 kN | 8.2 | 868 | 14.0 | 31.7 | 8.3 | 71.1 | 265 |
+| Opens `at-once` | 8.2 | 868 | 22.9 | 18.2 | 8.3 | 54.0 | 221 |
+| In `two-steps` | 8.2 | 868 | 12.4 | 18.2 | 8.3 | 56.4 | 241 |
+| Drogue 1.8 m | 8.2 | 2,861 | 36.0 | 18.2 | 4.3 | 50.4 | 221 |
+| No drogue | 8.2 | 6,865 | 80.4 | 18.2 | 0.0 | 45.4 | 211 |
+| Float of 1.00 m³ | 8.2 | 868 | 14.0 | 18.2 | 8.3 | 58.9 | 231 |
+| No beacon | 8.2 | 868 | 14.0 | 18.2 | 8.3 | 47.1 | 216 |
+
+The pull is that of AER-M12 at a height of 3 km, with the 700 kg hanging on the drogue at a steady speed. Each step of the opening takes the filling time of its own share of the canopy, `8 D sqrt(share)` over the speed. A small drogue is light, and the main parachute pays for it.
 
 | Figure | Formula |
 |---|---|
 | `dry_mass` | `1.18 (mains + drogue + reefing) + 2.3 kg + float + beacon`. One main: `4.42e-4 F^0.80 D^0.84`, the drogue `6.8e-4 F^0.80 D^0.84`, `F` its rating in N (R). Reefing 1 kg a step for each main, a float `1 kg + 15 kg/m³`, the beacon `6.3 kg + 0.077 kg/h` |
 | `drag_area` | `π D²/4 · C_D` for each main, C_D by AER-M12, and 0.9 of the sum for two or three |
 | `landing_speed` | `sqrt(2 m g0 / (1.225 · drag_area))`, `m` the landing mass |
-| `floats` | What the float bears at sea, `1025 kg/m³ · float_volume`, against the landing mass less what its own closed rooms bear |
+| `floats` | What stays above water, `1025 kg/m³ · (float_volume + tight_volume)` (7.4) |
 
 | Channel | Shown as | Type | States, or sensors | Always | Does or reads |
 |---|---|---|---|---|---|
@@ -238,10 +245,10 @@ assembly = "= 60 h + 8 h * sensor_count"
 
 | Line | Group | Value | Limit |
 |---|---|---|---|
-| `drogue-pressure`, `main-pressure` | loads and wear | Air pressure when it opens | 15 kPa, and for a main 1 kPa reefed or 0.3 kPa at once (AER-M12) |
+| `drogue-pressure`, `main-pressure` | loads and wear | Air pressure when it opens, in the flight of the plan | What AER-M12 allows for its kind, and for a main reefed or not |
 | `drogue-pull`, `main-pull` | loads and wear | Greatest pull of the opening, on one canopy | its rating |
 | `landing-speed` | loads and wear | `landing_speed` | 12 m/s for a vehicle without a crew (F). With a crew the capsule's line rules (9.4) |
-| `afloat` | loads and wear | `floats` | At least the landing mass, on a flight that ends at sea |
+| `afloat` | loads and wear | `floats` | At least `landing_mass`, on a flight that ends at sea |
 
 A parachute is new for every flight: it is packed again for its work hours, `mains` and `drogue` entries, half of them if nothing tore.
 
@@ -284,7 +291,7 @@ assembly = "= 40 h + 8 h * sensor_count"
 | `load_held` | 500 kN/m for bolts, 80 for a band (F) |
 | `dry_mass` | `0.4 kg + π D · (6.0 or 2.5 kg/m) + push_energy/60 + 2.5 (push_impulse + spin_impulse)/(230 g0)` (F, the motors by PRP-M14 with one and a half times their powder in cases) |
 | `parting_speed` | `sqrt(2E/μ) + J/μ`, with `μ` the product of the two masses over their sum |
-| `spin_rate` | `spin_impulse · D/2` over the moment of inertia about the axis |
+| `spin_rate` | `spin_impulse · D/2` over `roll_inertia` (7.4) |
 
 Channel: `part`, shown as "Separate", `command.guarded`, `joined` or `parted`, always on the Console. "Separate the stages", "the stages were separated". Reading: `parted`, `measure.position`, 1 fitted, 0 to 2, shown as "Parted".
 
@@ -322,7 +329,7 @@ assembly = "= 20 h + 8 h * sensor_count"
 | Diameter 1.60 m on a base of 1.10 m | 3.22 | 103.6 | 522 |
 | Diameter and base 3.00 m, barrel 4 m, nose 5 m | 40.06 | 573.1 | 1,969 |
 
-`dry_mass = 4.95 A^1.15` with `A` the surface of nose, barrel and cone (STR-M3). `volume = π D²/4 (barrel_length + nose_length/3)`. Channel: `drop`, "Drop the fairing", `command.guarded`, `closed` or `gone`, always on the Console. "Drop the fairing", "the fairing was dropped". Reading: `skin_temp`, 0 fitted, up to 2.
+`dry_mass = 4.95 A^1.15` with `A` the surface of nose, barrel and cone (STR-M3). `volume = π D²/4 (barrel_length + nose_length/3)`. Channel: `drop`, "Drop the fairing", `command.guarded`, `closed` or `gone`, always on the Console. "Drop the fairing", "the fairing was dropped". Reading: `skin_temp`, `measure.temperature`, to 1,200 K, 0 fitted, up to 2, shown as "Skin".
 
 | Line | Group | Value | Limit |
 |---|---|---|---|
@@ -335,7 +342,7 @@ shell    = "= 60 h + 30 h * surface_area / 1 m^2"
 assembly = "= 40 h + 8 h * sensor_count"
 ```
 
-**Points:** `lower_ring`, `inside`.
+**Points:** `lower_ring`, `inside`. It carries nothing but itself, so it takes no `line_load`, and STR-M3 covers the air on it.
 
 ## 8.6 Jets
 
@@ -365,17 +372,18 @@ assembly = "= 40 h + 8 h * sensor_count"
 | Figure | Formula |
 |---|---|
 | `isp` | PRP-M16, less what pulses and gas cost: nitrogen `76 s · 0.92`, peroxide `171 · 0.93`, hydrazine `240 · 0.93`, `nto-mmh` `342 · 0.87` |
+| `count` | Jets of the layout, times `strings` |
 | `dry_mass` | `jets + tank + 1.0 strings + 0.09 count (+ 0.3 kg, not nitrogen)`. A jet: nitrogen `0.10 + 0.003 F`, else `0.30 + 0.0085 F`, `nto-mmh` 0.3 more. Tank: nitrogen `299.8 m/250 + 2`, else `3 kg` for each liquid and `71.2 m/(0.75 ρ)`, ρ 1,392, 1,006 and 1,200 kg/m³ (R) |
 | `gas_pressure` | When full: 240 bar for nitrogen. For the others 28 bar on a tank three quarters full, which falls to 7 as it empties (F) |
 | `impulse` | `0.97 propellant_mass · isp · g0` |
-| `turn_power` | `2 F · arm / inertia`, the turning speed that a second of thrust gives, with `arm` from the center of mass to the jets |
+| `turn_power` | `2 F · jet_arm / inertia` (7.4), the turning speed that a second of thrust gives |
 | `valve_power` | While a valve is open 5 W for nitrogen, else `9.5 W + 0.006 F` |
 
 | Channel | Shown as | Type | Range, states | Default | Always | Does or reads |
 |---|---|---|---|---|---|---|
 | `supply` | Supply | `command.switch` | `shut`, `open`, and with 2 strings also `first`, `second` | `shut` | yes | The valve between tank and jets |
 | `gas_pressure` | Gas pressure | `measure.pressure` | to 1.25 times the figure | 1, 1 to 2 | yes | |
-| `level` | Level | `measure.level` | to 1 | 1, 0 to 1 | yes | Worked out from pressure and temperature, so its band is wide |
+| `level` | Level | `measure.level` | to 1 | 1, 1 to 2 | yes | Worked out from pressure and temperature, so its band is wide |
 | `push_x`, `push_y`, `push_z`, with `sixteen` | Push ahead, sideways, up | `command.setting` | −1 to 1, 0.01 | 0 | no | For a dance of two vehicles |
 
 "Open the supply of the jets", "the supply of the jets was opened". The attitude is set at the guidance unit (8.2).
@@ -402,7 +410,7 @@ assembly = "= 40 h + 8 h * sensor_count"
 
 | Id | Shown as | Names, or range and step | Default | Touches | What it is, and its price both ways |
 |---|---|---|---|---|---|
-| `propellant` | Propellant | `pban`, `htpb` | `pban` | grain | `htpb` gives 1% more and takes no more work |
+| `propellant` | Propellant | `pban`, `htpb` | `pban` | grain | `htpb` gives 1% more, and the new rubber takes a fifth more work (F) |
 | `diameter` | Across | 0.10 to 5.00 m, 0.01 m | 0.80 m | all | More propellant |
 | `segments` | Pieces of the grain | 1 to 6, 1 | 1 | grain, case | Each piece burns at its ends too. More pieces, more pressure at the start |
 | `segment_length` | Length of a piece | 0.20 to 10.00 m, 0.01 m | 1.60 m | grain, case | More propellant and more pressure |
@@ -414,24 +422,26 @@ assembly = "= 40 h + 8 h * sensor_count"
 | Change | Propellant, kg | Burns, s | Mean thrust in vacuum, kN | Highest pressure, bar | Specific impulse in vacuum, s | Case and nozzle, kg | Gives 100 kg, m/s | Work, h |
 |---|---|---|---|---|---|---|---|---|
 | **Default** | 1,194 | 27.9 | 118.7 | 46.9 | 282.8 | 151.5 | 4,850 | 1,043 |
-| `htpb` | 1,223 | 29.0 | 118.4 | 46.6 | 286.3 | 155.2 | 4,932 | 1,047 |
+| `htpb` | 1,223 | 29.0 | 118.4 | 46.6 | 286.3 | 155.2 | 4,932 | 1,118 |
 | Bore 0.36 m | 1,057 | 21.4 | 136.8 | 52.2 | 282.8 | 142.7 | 4,654 | 1,025 |
-| Two segments of 0.80 m | 1,194 | 28.4 | 116.7 | 55.5 | 282.8 | 167.6 | 4,708 | 1,049 |
-| Three segments of 1.60 m, throat 260 mm | 3,582 | 30.1 | 330.2 | 37.8 | 282.8 | 406.2 | 5,793 | 1,666 |
-| Throat 115 mm | 1,194 | 22.6 | 146.6 | 85.8 | 282.8 | 224.1 | 4,283 | 1,009 |
+| Two segments of 0.80 m | 1,194 | 28.4 | 116.6 | 55.5 | 282.8 | 167.6 | 4,708 | 1,049 |
+| Three segments of 1.60 m, throat 260 mm | 3,582 | 30.1 | 330.3 | 37.8 | 282.8 | 406.2 | 5,793 | 1,666 |
+| Throat 115 mm | 1,194 | 22.6 | 146.7 | 85.8 | 282.8 | 224.1 | 4,283 | 1,009 |
 | Throat 180 mm | 1,194 | 36.6 | 90.5 | 21.6 | 282.8 | 104.8 | 5,329 | 1,122 |
-| Area ratio 50 | 1,194 | 27.9 | 125.1 | 46.9 | 298.2 | 151.5 | 5,115 | 1,236 |
+| Area ratio 50 | 1,194 | 27.9 | 125.2 | 46.9 | 298.2 | 151.5 | 5,115 | 1,236 |
 
 Each piece of the grain adds surface, and the throat has to grow with it. Three pieces of 1.60 m over the throat of 140 mm would burn at 254 bar. `auto` finds no case for that and says `no-case-holds`. With a throat of 260 mm they burn at 38 bar. A player may also type a thinner case. Then the Bench builds it, and `case-pressure` says how far past its limit it is.
 
-The burn is that of PRP-M14: every surface but the outside burns at `r = r0 (p/4.31 MPa)^n`, with 9.35 mm/s and 0.35 for `pban`, 9.0 and 0.32 for `htpb`, in steps of 50 ms. `dry_mass = 0.135 m_p (0.4 + 0.6 p_rated/60 bar)`, which is STR-M3 at 60 bar (F for other pressures). `length = N L + 0.1 (N−1) + 0.4 D + 1.6 (sqrt(ε)−1) d_t`. Unit differences: burn rate 0.5% (PRE-M2), so two motors never burn alike.
+The burn is that of PRP-M14: every surface but the outside burns at `r = r0 (p/4.31 MPa)^n`, with 9.35 mm/s and 0.35 for `pban`, 9.0 and 0.32 for `htpb`, in steps of 20 ms. The grain is 20 mm narrower than the case. The table takes the pressure that belongs to each surface, without the 0.3 s in which the flame spreads and with a throat that doesn't wear. `dry_mass = 0.135 m_p (0.4 + 0.6 p_rated/60 bar)`, which is STR-M3 at 60 bar (F for other pressures). `length = N L + 0.1 (N−1) + 0.4 D + 1.6 (sqrt(ε)−1) d_t`. Unit differences: burn rate 0.5% (PRE-M2), so two motors never burn alike.
+
+Its figures are `propellant_mass`, `burn_time`, `thrust_vacuum` (the mean), `peak_pressure`, `isp_vacuum`, `dry_mass`, in the order of the table, and `length` and `exit_area`. "Gives 100 kg" isn't in the file.
 
 | Reason | When | What the Bench says |
 |---|---|---|
 | `no-propellant` | The bore is as wide as the case, less 20 mm | There is no room for propellant around a hole this wide. |
 | `no-case-holds` | `auto` needs more than 200 bar | This grain burns at {pressure} bar, and our tables end at 200. |
 
-Channel: `fire`, "Fire the motor", `command.guarded`, `safe` or `lit`, always on the Console. "Fire the motor", "the motor was fired". Readings: `pressure` (`measure.pressure`, to `1.2 rated_pressure`), 1 fitted, 1 to 3, "Motor pressure"; `case_temp`, 0 fitted, up to 2. The engine frame isn't used: it has `lower_ring` and `upper_ring`, and a gimbal of 8.2 may turn its nozzle.
+Channel: `fire`, "Fire the motor", `command.guarded`, `safe` or `lit`, always on the Console. "Fire the motor", "the motor was fired". Readings: `pressure` (`measure.pressure`, to `1.2 rated_pressure`), 1 fitted, 1 to 3, "Motor pressure"; `case_temp` (`measure.temperature`, to 600 K), 0 fitted, up to 2, "Case". The engine frame isn't used: it has `lower_ring` and `upper_ring`, and a gimbal of 8.2 may turn its nozzle.
 
 | Line | Group | Value | Limit |
 |---|---|---|---|
@@ -443,7 +453,7 @@ It can't be tested and then flown: a firing uses the unit up. So Heritage on it 
 ```toml
 [work.build]
 case     = "= 150 h + 0.35 h * dry_mass / 1 kg"
-grain    = "= 200 h + 0.25 h * (propellant_mass / 1 kg)^0.9"
+grain    = "= (200 h + 0.25 h * (propellant_mass / 1 kg)^0.9) * mix_work"       # pban 1.0, htpb 1.2
 nozzle   = "= 100 h + 600 h * sqrt(exit_area / 1 m^2)"
 assembly = "= 60 h + 8 h * sensor_count"
 ```

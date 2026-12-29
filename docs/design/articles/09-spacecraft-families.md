@@ -44,13 +44,24 @@ What stays up there or comes back: power, radio, bus, capsule and instruments. R
 | `dry_mass` | Cells 3.0 kg/m² on the body, 5.5 on paddles, 0.9 more for `thick`. Battery 25 Wh/kg, or 130 for `silver-zinc` (THP-M13). Generators 37.7 or 13.6 kg each (THP-M15), and a truss of 4.75 kg for each pair or less. Control `0.18 rated_power^0.83`, twice with a spare (R) |
 | `cycles_rated` | `500 · D^(−2.54)` for nickel and cadmium, `D` the share taken out each time (THP-M13) |
 
-**The sum.** Each second THP-M11 adds what is made, takes off what is drawn, and lets the battery carry the difference. When that isn't enough it switches loads off by their priority: first instruments, then heaters and crew comfort, then the sender, and last what keeps the vehicle pointed and the crew breathing. The player may change the priority of each part, in a Procedure's `every` block or by hand.
+**The sum.** Each second THP-M11 adds what is made, takes off what is drawn, and lets the battery carry the difference. When that isn't enough it switches loads off by the seven priorities of THP-M11, the highest number first:
+
+| Priority | Loads of these families |
+|---|---|
+| 6 | Lights |
+| 5 | Instruments, a recorder |
+| 3 | The rest of a cabin |
+| 2 | The sender of a radio |
+| 1 | What holds the aim: the electronics of a guidance unit's steering, jets, a bus on three axes. Heaters of a bus, and the receiver of a radio |
+| 0 | A guidance unit's program and gyros, the logic of a bus, control boxes, the fan of a cabin |
+
+A family file names the priority of each load (`power_priority`), and the player may change it, in a Procedure or by hand.
 
 | Channel | Shown as | Type | Range, states | Default | Always | Does or reads |
 |---|---|---|---|---|---|---|
 | `control_box`, with `cold` | Control box | `command.switch` | `first`, `second` | `first` | no | Which one works |
-| `made` | Power made | `measure.power` | to `rated_power` | 1, 0 to 2 | yes | Of cells and generators |
-| `used` | Power used | `measure.power` | to `rated_power` | 1, 0 to 2 | yes | |
+| `made` | Power made | `measure.power` | to `rated_power` | 1, 1 to 2 | yes | Of cells and generators |
+| `used` | Power used | `measure.power` | to `rated_power` | 1, 1 to 2 | yes | |
 | `battery_level`, with a battery | Charge | `measure.level` | to 1 | 1, 1 to 2 | yes | |
 | `bus_voltage` | Voltage | `measure.voltage` | to 40 V | 1, 0 to 2 | no | 28 V when all is well |
 
@@ -106,7 +117,7 @@ assembly   = "= 40 h + 8 h * sensor_count"
 | Figure | Formula |
 |---|---|
 | `gain`, `beam` | `0.6 (π D f/c)²`, and `70° · c/(f D)`. A whip has 0 dBi |
-| `reach` at each step | GNC-M16, into the station of the plan: the distance at which either the data can no longer be read, at 9.6 dB for each bit without coding and 3.0 with, or the carrier no longer held, at 10 dB in the station's loop, whichever comes first. 3.2 dB are lost between sender and dish (R). Above 40 bit/s 2 dB are held back for weather |
+| `reach` at each step | GNC-M16, into the station of the plan: the distance at which either the data can no longer be read, at 9.6 dB for each bit without coding and 3.0 with, or the carrier no longer held, at 10 dB in the station's loop, whichever comes first. A station's gain in GNC-M16 is for 2.3 GHz, and in another band it goes with the square of the frequency. 3.2 dB are lost between sender and dish (R). Above 40 bit/s 2 dB are held back for weather |
 | `dry_mass` | `k (sender + 1.4 + 2 with a transponder + 0.2 with coding) + 8.2 kg + antenna`, `k` 2 with a spare. Sender `0.02 + 1.9 P` at 108 MHz, else `0.5 + 0.10 P^1.35`. Antenna `0.8 + 2.4 · π D²/4`, a whip 0.3 (R) |
 | `power` | `4 P + 8.7 W`, and 2 with a transponder. Without the sender what is left |
 
@@ -117,8 +128,8 @@ assembly   = "= 40 h + 8 h * sensor_count"
 | `sender` | Sender | `command.switch` | `off`, `on` | `off` | yes | |
 | `rate` | Data rate | `command.switch` | `step-1` to `step-8` | `step-1` | yes | |
 | `set`, with `cold` | Radio set | `command.switch` | `first`, `second` | `first` | no | |
-| `signal` | Signal | `measure.signal`, −180 to −50 dBm | | 1, 0 to 1 | yes | At the ground |
-| `heard` | Heard from the ground | `measure.signal`, −180 to −50 dBm | | 1, 0 to 1 | no | At the vehicle |
+| `signal` | Signal | `measure.signal`, to −50 dBm | | | yes | At the ground. The station measures it, so it is no sensor of the radio |
+| `heard` | Heard from the ground | `measure.signal`, to −50 dBm | | 1, 0 to 1 | no | At the vehicle |
 
 "Switch on the sender", "the sender was switched on". "Send at step 3", "it sent at step 3".
 
@@ -149,8 +160,8 @@ assembly = "= 40 h + 8 h * sensor_count"
 | `pointing` | Holds its aim by | `spin`, `three-axis` | `spin` | logic, frame | A spinning body keeps its axis without doing anything. One on three axes can turn a camera or paddles to where they should look, needs star and Sun sensors, 21 W more, and jets without pause |
 | `spin_rate` | Turns in a minute | `spin` 1.0 to 100.0, `three-axis` 0 to 0, 0.5 | 20.0 | logic | Faster holds the aim better, and takes more propellant to turn the axis |
 | `diameter`, `height` | Across, Height | 0.30 to 5.00 m, 0.10 to 5.00 m, 0.01 m | 0.90, 0.60 m | frame, thermal | Room, and skin for cells. More surface to keep warm |
-| `rated_mass` | Built for | 20 to 5,000 kg, 5 kg | `auto` | frame | `auto` takes `carried_mass` (7.4) and the bus itself |
-| `box_volume` | Room in the boxes | 5 to 1,000 L, 5 L | 30 L | boxes | All that has to be shielded together |
+| `rated_mass` | Built for | 20 to 5,000 kg, 5 kg | `auto` | frame | `auto` is the first step that holds `carried_mass` (7.4) and the bus itself |
+| `box_volume` | Room in the boxes | 5 to 1,000 L, 5 L | 30 L | boxes | All that has to be shielded together: logic, recorder, radios and control boxes. Larger takes room from the rest, and more metal to shield |
 | `box_wall` | Walls of the boxes | 1.0 to 30.0 mm, 0.5 mm | 1.0 mm | boxes | Thicker stands more dose. Heavier by the surface |
 | `electronics` | Parts | `ordinary`, `tolerant`, `hardened` | `ordinary` | logic | Stand 10, 50 or 300 krad (F). The work on the logic goes up two and four times |
 | `finish` | Skin | `black-paint`, `white-paint`, `polished-aluminum`, `blankets`, `blankets-shutters` | `black-paint` | thermal | Below |
@@ -160,33 +171,35 @@ assembly = "= 40 h + 8 h * sensor_count"
 
 | Change | Frame, kg | Box walls, kg | Parts stand, krad | Inside, in sunlight and in long darkness, K | Power, W | Mass, kg | Work, h |
 |---|---|---|---|---|---|---|---|
-| **Default**: a small satellite that spins | 9.6 | 0.0 | 10 | 285 and 123 | 4 | 20.0 | 606 |
-| `three-axis` | 9.6 | 0.0 | 10 | 286 and 139 | 25 | 28.1 | 906 |
+| **Default**: a small satellite that spins | 14.4 | 0.0 | 10 | 285 and 123 | 4 | 28.0 | 618 |
+| `three-axis` | 16.0 | 0.0 | 10 | 286 and 139 | 25 | 38.7 | 922 |
 | Built for 250 kg | 40.0 | 0.0 | 10 | 285 and 123 | 4 | 70.4 | 686 |
-| `white-paint` | 9.6 | 0.0 | 10 | 208 and 122 | 4 | 20.0 | 606 |
-| `polished-aluminum` | 9.6 | 0.0 | 10 | 409 and 252 | 4 | 20.0 | 606 |
-| `blankets` | 9.6 | 0.0 | 10 | 331 and 286 | 4 | 20.0 | 606 |
-| `blankets-shutters` | 9.6 | 0.0 | 10 | 252 and 270 | 4 | 21.2 | 689 |
-| Heaters 40 W | 9.6 | 0.0 | 10 | 288 and 150 | 44 | 20.0 | 606 |
-| Box walls 5 mm | 9.6 | 6.3 | 10 | 285 and 123 | 4 | 26.3 | 631 |
-| Box walls 11 mm | 9.6 | 15.6 | 10 | 285 and 123 | 4 | 35.7 | 668 |
-| `tolerant` parts | 9.6 | 0.0 | 50 | 285 and 123 | 4 | 20.0 | 906 |
-| `hardened` parts | 9.6 | 0.0 | 300 | 285 and 123 | 4 | 20.0 | 1,506 |
-| Recorder for 4 million bits | 9.6 | 0.0 | 10 | 285 and 127 | 8 | 27.9 | 756 |
-| A cold spare of the logic | 9.6 | 0.0 | 10 | 285 and 123 | 4 | 23.1 | 906 |
+| `white-paint` | 14.4 | 0.0 | 10 | 208 and 122 | 4 | 28.0 | 618 |
+| `polished-aluminum` | 14.4 | 0.0 | 10 | 409 and 252 | 4 | 28.0 | 618 |
+| `blankets` | 14.4 | 0.0 | 10 | 331 and 286 | 4 | 28.0 | 618 |
+| `blankets-shutters` | 14.4 | 0.0 | 10 | 252 and 270 | 4 | 29.2 | 702 |
+| Heaters 40 W | 14.4 | 0.0 | 10 | 288 and 150 | 44 | 28.0 | 618 |
+| Box walls 5 mm | 16.0 | 6.3 | 10 | 285 and 123 | 4 | 36.9 | 648 |
+| Box walls 11 mm | 17.6 | 15.6 | 10 | 285 and 123 | 4 | 48.9 | 689 |
+| `tolerant` parts | 14.4 | 0.0 | 50 | 285 and 123 | 4 | 28.0 | 918 |
+| `hardened` parts | 14.4 | 0.0 | 300 | 285 and 123 | 4 | 28.0 | 1,518 |
+| Recorder for 4 Mbit | 16.0 | 0.0 | 10 | 285 and 127 | 8 | 38.5 | 772 |
+| A cold spare of the logic | 15.2 | 0.0 | 10 | 285 and 123 | 4 | 32.4 | 920 |
 
-**The skin decides how warm it is inside.** The table shows two cases for a bus with 30 W in it: sunlight at Earth's distance, and long darkness or a place far from the Sun. Electronics work from 253 to 323 K and live from 233 to 343 (document 06). Paint is right near the Earth, where the shade lasts half an hour, and lets a probe freeze. Blankets hold the warmth of its own 60 W at 120 au, and are too warm near the Earth. Shutters open when it gets warm and do both, for 5 kg on each square meter of shutter and 80 hours.
+**The skin decides how warm it is inside.** The table shows two cases for a bus with 30 W in it: sunlight at Earth's distance, and long darkness or a place far from the Sun. Electronics work from 253 to 323 K and live from 233 to 343 (document 06). Paint is right near the Earth, where the shade lasts half an hour, and lets a probe freeze. Blankets hold the warmth of its own 60 W at 120 au, and are too warm near the Earth. Shutters open when it gets warm and do both, for 5 kg on each square meter of shutter and 80 hours. The table lets `rated_mass` settle for 60 kg carried.
 
 | Figure | Formula |
 |---|---|
 | `warm`, `dark` | Balance of a surface `A` that sees the Sun with a quarter: `σT⁴ = (α S/4 + W/A)/ε` for a paint. Under blankets `σT⁴ = (0.03 σT_o⁴ + W/A)/(0.03 + w)`, `T_o` the same balance of the outer layer without `W`, `w` 0 or, with shutters on 8% of the surface, 0.059 open and 0.008 shut (F). `α` and `ε` aged, THP-M3: 0.92 and 0.87, 0.25 and 0.91, 0.20 and 0.05, 0.55 and 0.63. `W` is `carried_power` (7.4) and what the bus itself draws |
 | `dose` | Of the plan, behind `box_wall` (document 08) |
-| `dry_mass` | `0.265 M + boxes + sensors + recorder + logic`, `M` the rated mass: frame 0.16, wires 0.07, warmth 0.035. Boxes `6 V^(2/3) (box_wall − 1 mm) · 2,700 kg/m³`. Sensors 1.0 kg, or 7.0 on three axes. Recorder `7 + 4.2e-4 sqrt(bits)`. Logic 3.1 kg with `spin`, 5.2 on three axes, twice with a spare (R) |
+| `surface_area`, `room` | `π d h + π d²/2`, and `π d² h/4 − box_volume` |
+| `boxes_needed` | `(boxed_mass + recorder + logic) / 1,200 kg/m³` (F) |
+| `dry_mass` | `0.265 M + shutters + boxes + sensors + recorder + logic`, `M` the rated mass: frame 0.16, wires 0.07, warmth 0.035. Shutters `5 kg/m² · 0.08 surface_area`. Boxes `6 V^(2/3) (box_wall − 1 mm) · 2,700 kg/m³`. Sensors 1.0 kg, or 7.0 on three axes. Recorder `7 + 4.2e-4 sqrt(bits)`. Logic 3.1 kg with `spin`, 5.2 on three axes, twice with a spare (R) |
 | `power` | 4 W, 25 on three axes, 4 with a recorder, and the heaters |
 
 | Reason | When | What the Bench says |
 |---|---|---|
-| `too-full` | What stands inside takes more than 70% of the room (7.7) | As in 7.7 |
+| `boxes-fill-it` | `box_volume` is more than half of the bus | These boxes take {boxes} L of {volume}. |
 
 | Channel | Shown as | Type | Range, states | Default | Always | Does or reads |
 |---|---|---|---|---|---|---|
@@ -194,9 +207,9 @@ assembly = "= 40 h + 8 h * sensor_count"
 | `heaters`, over 0 W | Heaters | `command.switch` | `off`, `on` | `on` | no | |
 | `recorder`, with one | Recorder | `command.switch` | `off`, `record`, `play` | `off` | no | |
 | `brain`, with `cold` | Brain | `command.switch` | `first`, `second` | `first` | no | It changes over by itself when the first stops answering |
-| `inside_temp` | Inside | `measure.temperature` | to 400 K | 1, 0 to 4 | yes | |
-| `sun_angle` | Sun angle | `measure.angle` | to 180° | 1, 0 to 1 | yes | |
-| `spin`, with `spin` | Spin | `measure.turn-rate` | to 1.5 times `spin_rate` | 1, 0 to 1 | no | |
+| `inside_temp` | Inside | `measure.temperature` | to 400 K | 1, 1 to 4 | yes | |
+| `sun_angle` | Sun angle | `measure.angle` | to 180° | 1, 1 to 2 | yes | |
+| `spin`, with `spin` | Spin | `measure.turn` | to 1.5 times `spin_rate` | 1, 0 to 1 | no | |
 | `dose` | Dose | `measure.dose` | to twice what the parts stand | 0, up to 1 | no | |
 
 "Point at the Earth", "it pointed at the Earth". "Play back the recorder", "the recorder was played back".
@@ -204,8 +217,9 @@ assembly = "= 40 h + 8 h * sensor_count"
 | Line | Group | Value | Limit |
 |---|---|---|---|
 | `bus-load` | loads and wear | `carried_mass` and itself | `rated_mass` |
+| `boxes-full` | mass | `boxes_needed` | `box_volume` |
 | `inside-warm`, `inside-cold` | heat | Hottest and coldest inside in the plan | 323 K and 253 K (document 06) |
-| `parts-dose` | dose | `dose` at the end of the plan | What the parts are built for. Units differ, and half of them stand twice that (document 08) |
+| `parts-dose` | dose | `dose` at the end of the plan | What the parts are built for. Where a unit gives up differs from one to the next (document 08) |
 | `recorder-full` | propellant | Most that it holds in the plan | `data_store` |
 
 ```toml
@@ -230,7 +244,7 @@ assembly = "= 80 h + 8 h * sensor_count"
 |---|---|---|---|---|---|
 | `base_diameter` | Base, across | 0.50 to 6.00 m, 0.01 m | 1.90 m | all | Room, and a gentler entry for the same mass. Mass goes up with the 3.5th power |
 | `cap_radius` | Roundness of the shield | 0.30 to 10.00 m, 0.01 m | 2.03 m | shield, frame | A flatter shield takes less heat from the air. At its edge it gets hotter |
-| `top_diameter` | Top, across | 0.20 to 4.00 m, 0.01 m | 0.80 m | frame | Room for parachutes in the neck |
+| `top_diameter` | Top, across | 0.20 to 4.00 m, 0.01 m | 0.80 m | frame | Room for parachutes in the neck, under a heavier lid |
 | `side_angle` | Slope of the side | 5.0 to 45.0°, 0.5° | 20.0° | frame | Steeper is shorter. Too upright, and the side meets the hot air |
 | `shield` | Shield | `beryllium`, `ablator` | `beryllium` | shield | Beryllium soaks the heat up, and is enough for a hop. An ablator chars and carries it away, and lasts for one entry |
 | `shield_thickness` | Shield, thick | `beryllium` 5 to 100 mm, `ablator` 10 to 150 mm, 1 mm | 26 mm, 40 mm | shield | Cooler behind it. Mass |
@@ -241,39 +255,46 @@ assembly = "= 80 h + 8 h * sensor_count"
 | `landing_bag` | Landing bag | `none`, `fitted` | `fitted` | landing | The shield drops 1.2 m on a skirt of cloth and cushions the fall. 6% of the mass |
 | `cabin` | Cabin | `none`, and with the technology `crew-cabin` also `crew-cabin` | `none` | cabin, frame, escape | A place for people |
 
-**With `crew-cabin`** there are eight more. Without it their ranges are 0 to 0 and the Bench doesn't show them.
+**With `crew-cabin`** there are seven more. Without it their ranges are 0 to 0, `gas` has the single name `none`, and the Bench shows none of them.
 
 | Id | Shown as | Names, or range and step | Default | Touches | What it is, and its price both ways |
 |---|---|---|---|---|---|
 | `crew` | People | 1 to 3, 1 | 1 | cabin | Each needs 1.0 m³ of room at least (F), 152 kg with suit, seat and panels, and everything below |
 | `cabin_pressure` | Pressure | 0.30 to 1.01 bar, 0.01 bar | 0.35 bar | cabin | Higher needs a stronger wall, 12 kg for a bar and a cubic meter (F) |
-| `gas` | Air | `oxygen`, `oxygen-nitrogen` | `oxygen` | cabin | Oxygen alone is simple and light, and a fire grows eleven times as fast. With nitrogen it needs more pressure and a second bottle |
+| `gas` | Air | `oxygen`, `oxygen-nitrogen` | `oxygen` | cabin | Oxygen alone is simple and light, and a fire grows eleven times as fast. Nitrogen calms a fire, the more of it the higher the pressure, and takes a second bottle and a regulator that watches both |
 | `stores` | Stores for | 0.5 to 30.0 days, 0.5 | 1.0 day | cabin | Oxygen, water and food. Mass for each day |
 | `absorber` | Lithium hydroxide | 0.5 to 200.0 kg, 0.1 kg | 2.0 kg | cabin | Takes up what the crew breathes out, 1.57 kg for a person and a day |
-| `escape_thrust` | Escape tower | 0 to 2,000 kN, 1 kN | 231 kN | escape | Pulls the capsule off a rocket that fails, for 0.8 s. The tower weighs 3.7 times its powder and is dropped on the way up |
+| `escape_thrust` | Escape tower | 0 to 2,000 kN, 1 kN | 231 kN | escape | Pulls the capsule off a rocket that fails, for 0.78 s (PRP-M14). The tower weighs 3.7 times its powder and is dropped on the way up. Without one a crew has no way off |
 | `couch_stroke` | Couch gives by | 0 to 0.50 m, 0.01 m | 0.15 m | cabin | Softens a hard landing. 10 kg for 0.1 m and person (F) |
 
 | Change | Frame, kg | Shield, kg | Retro motors, kg | Cabin, crew and life support, kg | Capsule, kg | With escape tower, kg | Work, h |
 |---|---|---|---|---|---|---|---|
-| **Default**, without a crew | 135 | 159 | 128 | 0 | 636 | 636 | 2,268 |
-| Base 2.40 m, cap radius 2.56 m, top 1.00 m | 289 | 254 | 128 | 0 | 939 | 939 | 3,088 |
-| `ablator`, 40 mm | 135 | 68 | 128 | 0 | 540 | 540 | 2,166 |
-| No landing bag | 135 | 159 | 128 | 0 | 595 | 595 | 2,208 |
-| Retro impulse 200 kN s | 135 | 159 | 187 | 0 | 696 | 696 | 2,268 |
-| Balance off center by 60 mm | 135 | 159 | 128 | 0 | 681 | 681 | 2,268 |
-| `crew-cabin` for one, of `base.first-hop` | 135 | 159 | 0 | 224 | 746 | 1,041 | 4,199 |
-| The same for 3 days | 135 | 159 | 0 | 288 | 814 | 1,110 | 4,199 |
-| The same with `oxygen-nitrogen` at 1.01 bar | 135 | 159 | 0 | 243 | 766 | 1,062 | 4,199 |
-| The same with 2 people, base 2.30 m | 261 | 233 | 0 | 431 | 1,211 | 1,506 | 5,679 |
+| **Default**, without a crew | 146 | 159 | 128 | 0 | 664 | 664 | 2,314 |
+| Base 2.40 m, cap radius 2.56 m, top 1.00 m | 312 | 254 | 128 | 0 | 988 | 988 | 3,158 |
+| `ablator`, 40 mm | 146 | 68 | 128 | 0 | 567 | 567 | 2,211 |
+| No landing bag | 146 | 159 | 128 | 0 | 620 | 620 | 2,254 |
+| Retro impulse 200 kN s | 146 | 159 | 187 | 0 | 723 | 723 | 2,314 |
+| Balance off center by 60 mm | 146 | 159 | 128 | 0 | 711 | 711 | 2,314 |
+| `crew-cabin` for one, of `base.first-hop` | 146 | 159 | 0 | 224 | 773 | 1,069 | 4,289 |
+| The same for 3 days | 146 | 159 | 0 | 288 | 841 | 1,137 | 4,289 |
+| The same with `oxygen-nitrogen` at 1.01 bar | 146 | 159 | 0 | 243 | 793 | 1,089 | 4,289 |
+| The same with 2 people, base 2.30 m | 275 | 233 | 0 | 431 | 1,241 | 1,537 | 5,769 |
 
 | Figure | Formula |
 |---|---|
-| `dry_mass` | Frame `169 (A/12.91 m²)^1.73`, `A` the whole surface (R, through three capsules). Shield `1.1 ρ A_face t`, 1,850 or 513 kg/m³ (AER-M17). The side's own shingles and blankets 8.1 kg/m². Wires, switches and instruments 105 kg. Retro `10 kg + 2 m_p`, `m_p = I/(230 s · g0)`. Bag 6%. Ballast `m · balance_offset/(0.35 base_diameter)` (F) |
+| `height` | Three pieces, from below: the cap of the shield, `s = cap_radius − sqrt(cap_radius² − base_diameter²/4)`; a cone, `(base_diameter − top_diameter)/(2 tan side_angle)`; and a neck for the parachutes, a cylinder of `top_diameter`, 0.60 m high (F) |
+| `shield_area`, `side_area` | `2π cap_radius s`, and the walls of cone and neck without the lid |
+| `surface_area` | Both, and the lid, `π top_diameter²/4` |
+| `volume` | Of all three pieces. A cabin takes 46% of it, and the rest is room for boxes (7.7) |
+| `dry_mass` | With the crew aboard, `(frame + shield + side + 105 kg + cabin + people) (1 + balance_offset/(0.35 base_diameter)) + bag + retro` |
+| Its parts | Frame `169 (surface_area/12.91 m²)^1.73` (R, through three capsules). Shield `1.1 ρ shield_area shield_thickness`, ρ 1,850 or 513 kg/m³ (AER-M17). Side `8.1 kg/m² · side_area` for shingles and blankets, and 30 kg/m² for the lid (F). 105 kg are wires, switches and instruments. People `n (152.1 kg + 100 kg/m · couch_stroke)`. Bag 6% of what stands before it in the formula and of 230 kg for what is put into the capsule. Retro `10 kg + 2 m_p`, `m_p = retro_impulse/(230 s · g0)`. The factor with `balance_offset` is lead at the rim (F) |
+| `tower_mass` | `3.7 escape_thrust · 0.78 s/(230 s · g0)`. It is no part of `dry_mass` |
 | Mass of the cabin | `1.47 m_O2 + 5.9 sqrt(4.4 m_O2) + 0.96 V + 4 V^(2/3) + 2.2 n + 1.2 m_LiOH + 1.25 m_w + m_O2 + 0.9 n · days + 12 p V`, and `8 + 0.3 V` with nitrogen (R, the last two F). `V` is 46% of the volume. `m_O2 = 1.3 (1.0 n + 0.35) · days`, `m_w = 14.95 n · days`, of which 12.2 is evaporated to cool the cabin, as in Mercury |
 | `power` | 40 W, with a crew `50 + 63 n` more: 20 for the lights and 63 for the fans of each suit |
 | `entry_load`, `shield_back` | AER-M13 and M17 for the plan. `lift` 0 without `balance_offset`, else by AER-M9 from the angle at which the capsule balances |
-| `escape_load` | `escape_thrust` over the weight of capsule and tower: 20 g for one person |
-| `fire_growth` | CRW-M9: `(x_O2/0.21)² (p/101.3 kPa)^(2/3)` |
+| `escape_load` | `escape_thrust` over the weight of all that it pulls, which is everything above the joint under the capsule and the tower itself: 19 g for `base.first-hop` |
+| `oxygen_share` | 1 for `oxygen`. For `oxygen-nitrogen` the regulator holds 200 hPa of oxygen in what the crew breathes in, as at sea level: `200 hPa/(cabin_pressure − 63 hPa)`, at most 1 (F) |
+| `fire_growth` | CRW-M9: `(oxygen_share/0.21)² (cabin_pressure/101.3 kPa)^(2/3)` |
 
 **On the pad** the cabin holds ordinary air, in every design. The suit holds oxygen from the closing of the hatch, so the crew breathes it from then on. On the way up the cabin lets its air out until `cabin_pressure` is reached. No crew in this game sits on the ground in a cabin full of oxygen (CRW-M9).
 
@@ -288,13 +309,15 @@ assembly = "= 80 h + 8 h * sensor_count"
 | `retro_fire`, with `fitted` | Fire retros | `command.guarded` | `safe`, `lit` | `safe` | yes | One after the other, 5 s apart |
 | `retro_drop`, the same | Drop retros | `command.guarded` | `held`, `gone` | `held` | yes | |
 | `tower_arming`, with a crew and over 0 kN | Tower | `command.switch` | `safe`, `armed` | `safe` | yes | Safe, the tower can't fire |
-| `tower_fire`, the same | Fire tower | `command.guarded` | `ready`, `fired` | `ready` | yes | Pulls the capsule away for 0.8 s. It doesn't part the joint below: that is an order of its own (8.4). A limit of a Procedure may give both |
+| `tower_fire`, the same | Fire tower | `command.guarded` | `ready`, `fired` | `ready` | yes | Pulls the capsule away for 0.78 s. It doesn't part the joint below: that is an order of its own (8.4). A limit of a Procedure may give both |
 | `tower_jettison`, the same | Let tower go | `command.guarded` | `held`, `gone` | `held` | yes | |
 | `tower_on`, the same | Tower on | `measure.state` | | | no | A contact in the capsule, which is still there when the tower and its channels have gone |
 | `bag`, with `fitted` | Bag | `command.switch` | `in`, `out` | `in` | no | Lets the shield down on its skirt, under the parachute. Only the ground crew folds it again |
 | `lights`, with a crew | Lights | `command.switch` | `off`, `on` | `off` | no | |
 | `oxygen`, with a crew | Oxygen | `command.switch` | `shut`, `open` | `shut` | no | Feeds suit and cabin. The regulator holds `cabin_pressure` |
 | `fan`, with a crew | Fan | `command.switch` | `off`, `on` | `off` | no | Moves the air through the lithium hydroxide. Without it carbon dioxide gathers around the face (CRW-M7) |
+| `fan_set`, with a crew | Fan in use | `command.switch` | `first`, `second` | `first` | no | There are two, and one runs |
+| `fan_turns`, with a crew | Fan turns | `measure.state` | | | no | The one in use turns |
 | `vent`, with a crew | Air inlet | `command.switch` | `shut`, `open` | `shut` | no | Lets outside air in, once there is some |
 | `shield_temp` | Heat shield | `measure.temperature` | to 1,500 K | 1, 0 to 3 | no | At its back |
 | `outside_pressure` | Air pressure | `measure.pressure` | to 1.1 bar | 1, 1 to 2 | no | |
@@ -307,7 +330,9 @@ assembly = "= 80 h + 8 h * sensor_count"
 
 "Fire the retros", "the retros were fired". "Drop the retros", "the retros were dropped". "Arm the tower", "the tower was armed". "Fire the tower", "the tower was fired". "Let the tower go", "the tower was let go". "Let the landing bag out", "the landing bag was let out".
 
-**Rows:** `oxygen`, `oxygen_pressure`, `fan`, `co2_pressure`; `oxygen_level`, `water_level`, `cabin_temp`, `lights`; `vent`, `outside_pressure`, `cabin_pressure`, `shield_temp`, `down`; `tower_arming`, `tower_fire`, `tower_jettison`, `tower_on`, `bag`; `retro_fire`, `retro_drop`.
+"Change to the second fan", "it changed to the second fan".
+
+**Rows:** `oxygen`, `oxygen_pressure`, `fan`, `fan_set`, `fan_turns`, `co2_pressure`; `oxygen_level`, `water_level`, `cabin_temp`, `lights`; `vent`, `outside_pressure`, `cabin_pressure`, `shield_temp`, `down`; `tower_arming`, `tower_fire`, `tower_jettison`, `tower_on`, `bag`; `retro_fire`, `retro_drop`.
 
 **Three instruments in a cockpit work without power,** by the rules of 1.8. Each is there with a crew cabin, unless the player takes it off, and each is read by the person who sits before it.
 
@@ -325,8 +350,9 @@ The wrist watch belongs to the person. It runs on a spring, shows the time and t
 | `shield-left` | heat | Shield left after charring at its worst place | 5 mm (F) |
 | `entry-load` | loads and wear | Greatest load | What frame and shield are built for: 25 g (F). With a crew `crew-load` (7.6) is closer |
 | `way-down` | propellant | For a plan in orbit: what the retros give over what the return needs, with one motor of the pack missing | At least 100% |
+| `escape` | loads and wear | With a crew: `0.7 · air_pressure · π base_diameter²/4 + 5 g0 · (all that it pulls)`, with the vehicle's greatest air pressure. That much it takes to get clear of a rocket that still pushes (F) | `escape_thrust`. Without a tower the line is past its limit and says "nothing pulls the crew away" |
 | `landing` | loads and wear | The shock of landing by CRW-M12, with the bag and the couch's stroke | 1.0, with a crew. 40 g without one (F) |
-| `oxygen`, `carbon-dioxide`, `water`, `food` | consumables | When each runs out, against the end of the plan. 10.4 | The end of the plan, and one day more in orbit |
+| `oxygen`, `carbon-dioxide`, `water`, `food` | consumables | When each runs out, against the end of the plan ([10.6](10-wear-teardown-life-support.md#106-the-clocks)) | The end of the plan, and one day more in orbit |
 | `crew-dose` | dose | What the plan gives the crew, behind this hull | What is left of the budget of the person who has least left: 600 mSv in a career, and 250 mGy-Eq in 30 days (CRW-M17) |
 
 ```toml
@@ -355,27 +381,27 @@ assembly = "= 200 h + 8 h * sensor_count"
 | `aperture` | Lens, across | `camera` 10 to 500 mm, else 0 to 0, 1 mm | 30 mm | instrument | Sees finer. Heavier by its square |
 | `boom` | On a boom of | `magnetometer` 0 to 15.0 m, else 0 to 0, 0.1 m | 0 | boom | Away from the vehicle's own field. Mass, and one more thing to swing out |
 
-| Name | What it reads | Mass, kg | Power, W | Bits a second | Work, h |
-|---|---|---|---|---|---|
-| `pressure-gauge` | Pressure of the upper air | 1.5 | 3.0 | 200 | 90 |
-| `ultraviolet-spectrograph` | The Sun in ultraviolet, and ozone | 9.0 | 6.0 | 400 | 330 |
-| `grenades` | Wind and temperature up to 90 km, from sound | 27.2 | 1.0 | 50 | 180 |
-| `particle-counter` | Dose rate, region by region | 1.6 | 0.7 | 20 | 110 |
-| `camera` | Pictures | 4.8 | 10.7 | 8,300 | 370 |
-| `horizon-scanner` | Where the edge of the Earth is | 2.7 | 6.0 | 20 | 150 |
-| `sun-sensor` | Where the Sun is | 0.5 | 0.5 | 10 | 60 |
-| `temperature-panel` | Temperature at one place of the hull | 1.0 | 0.5 | 10 | 60 |
-| `dust-panel` | Hits by meteoroids | 1.7 | 0.7 | 5 | 110 |
-| `plasma-probe` | Speed and density of the solar wind | 3.0 | 3.0 | 8 | 280 |
-| `magnetometer` | Magnetic field | 2.9 | 2.1 | 6 | 230 |
-| `low-energy-ions` | Slow ions, which tell the inside of the bubble from the outside | 3.3 | 2.2 | 4 | 280 |
-| `cosmic-ray-telescope` | Fast particles from outside | 3.2 | 2.2 | 4 | 280 |
-| `plasma-wave-receiver` | Radio noise of the plasma, and so its density | 1.4 | 1.6 | 4 | 180 |
-| `ultraviolet-photometer` | Glow of hydrogen, and so where the nose of the bubble is | 0.7 | 0.7 | 1 | 110 |
-| `entry-package` | Heat, pressure and load on a payload that comes back | 4.0 | 5.0 | 200 | 130 |
+| Name | What it reads | Its channel, and the end of its scale | Mass, kg | Power, W | Bits a second | Work, h |
+|---|---|---|---|---|---|---|
+| `pressure-gauge` | Pressure of the upper air | `pressure`, 0.010 bar | 1.5 | 3.0 | 200 | 90 |
+| `ultraviolet-spectrograph` | The Sun in ultraviolet, and ozone | `count_rate`, 100,000 a second | 9.0 | 6.0 | 400 | 330 |
+| `grenades` | Wind and temperature up to 90 km, from sound | none | 27.2 | 1.0 | 50 | 180 |
+| `particle-counter` | Dose rate, region by region | `dose_rate`, 1,000 mGy/h | 1.6 | 0.7 | 20 | 110 |
+| `camera` | Pictures | none | 4.8 | 10.7 | 8,300 | 370 |
+| `horizon-scanner` | Where the edge of the Earth is | `angle`, 90° | 2.7 | 6.0 | 20 | 150 |
+| `sun-sensor` | Where the Sun is | `angle`, 180° | 0.5 | 0.5 | 10 | 60 |
+| `temperature-panel` | Temperature at one place of the hull | `temperature`, 1,200 K | 1.0 | 0.5 | 10 | 60 |
+| `dust-panel` | Hits by meteoroids | `count_rate`, 10 a second | 1.7 | 0.7 | 5 | 110 |
+| `plasma-probe` | Speed and density of the solar wind | `speed`, 1,000 km/s | 3.0 | 3.0 | 8 | 280 |
+| `magnetometer` | Magnetic field | `field`, 60,000 nT | 2.9 | 2.1 | 6 | 230 |
+| `low-energy-ions` | Slow ions, which tell the inside of the bubble from the outside | `count_rate`, 10,000 a second | 3.3 | 2.2 | 4 | 280 |
+| `cosmic-ray-telescope` | Fast particles from outside | `count_rate`, 100 a second | 3.2 | 2.2 | 4 | 280 |
+| `plasma-wave-receiver` | Radio noise of the plasma, and so its density | `count_rate`, 100,000 a second: the tone of the plasma | 1.4 | 1.6 | 4 | 180 |
+| `ultraviolet-photometer` | Glow of hydrogen, and so where the nose of the bubble is | `count_rate`, 10,000 a second | 0.7 | 0.7 | 1 | 110 |
+| `entry-package` | Heat, pressure and load on a payload that comes back | none | 4.0 | 5.0 | 200 | 130 |
 
 - **The camera** has a lens of 30 mm here. It weighs `4 kg + 880 aperture²`, draws `8.5 W + 0.45 W/kg`, and tells two points apart that are `1.22 · 550 nm / aperture` radians from each other: 22 m from 1,000 km up.
-- **The magnetometer** reads the field of its own vehicle too, `10 nT / boom³` with `boom` in meters and at least 0.5 (F). Between the stars the field is about 0.4 nT.
+- **The magnetometer** reads the field of its own vehicle too. It is off by `0.03 nT + 10 nT / boom³`, with `boom` in meters and at least 0.5 (F). A boom weighs `1.0 kg + 0.34 kg/m`. Between the stars the field is about 0.4 nT.
 
 | Boom, m | What the field is off by, nT | Mass with the boom, kg |
 |---|---|---|
@@ -391,7 +417,9 @@ Mass and power are those of real instruments (R, 6.6), bits and hours are first 
 |---|---|---|---|---|---|---|
 | `on` | The instrument's name | `command.switch` | `off`, `on` | `off` | yes | |
 | `boom_out`, with a boom | Boom | `command.guarded` | `folded`, `out` | `folded` | yes | Swings it out, for good |
-| `reading` | The instrument's name | By `type`: `measure.pressure`, `measure.temperature`, `measure.angle`, `measure.field` for the magnetometer, `measure.speed` for the plasma probe, `measure.dose-rate` for the particle counter, `measure.count-rate` for all others. The camera and the entry package have none | the instrument's | 1 each, 0 to 1 | no | What it measures at this moment. The Record keeps the whole data |
+| One reading, by `type`: `pressure`, `temperature`, `angle`, `field`, `speed`, `dose_rate`, `count_rate` | The instrument's name | `measure.pressure` and so on, `dose_rate` is `measure.dose-rate` and `count_rate` is `measure.count-rate` | the column "Its channel" | 1 for each copy, 0 to 1 | no | What it measures at this moment. The Record keeps the whole data |
+
+The file holds all seven, each with an `if` such as `if = "type == magnetometer"`. The end of the scale is a constant that depends on `type`. Camera, grenades and entry package have no reading.
 
 "Switch on the magnetometer", "the magnetometer was switched on". "Swing out the boom", "the boom was swung out".
 

@@ -13,7 +13,7 @@ A unit has two numbers for each way in which it can wear out: how much of it is 
 | Hull section, joint, fairing | Welds | Share of a life (STR-M13) | 1 | No line. In Era I it stays under a hundredth |
 | Guidance unit | Vanes | Area lost, 10% a minute in the jet | 50% | `vanes-left`. New vanes with each `refit` |
 | | Gimbal | Travel, in rad | 2,000 rad (F) | `gimbal-travel`, a line it has with `gimbal` |
-| | Boxes | Years | none: a mean life of 150 years | Years on the page of the unit |
+| | Boxes | Years | none | Years on the page of the unit |
 | Parachute pack | Nothing. Each opening is a trial of its own | Openings | none | Packed anew for each flight |
 | Joint, fairing, retro motor, escape tower, bag, boom | The same | Once | 1 | New for each flight |
 | Jets | Valves and catalyst | Pulses | The table of 8.6 | `jet-pulses` |
@@ -21,14 +21,14 @@ A unit has two numbers for each way in which it can wear out: how much of it is 
 | Power unit | Battery | Swings | `cycles_rated` | `battery-life` |
 | | Cells | Dose of fast particles (THP-M12) | none | `cells-left` |
 | | Generators | Years (THP-M15) | none | `power-later` of the vehicle |
-| Radio, bus, control box | Boxes | Years | none: a mean life of 150 years. Switched off, a tenth of the pace | Years on the page of the unit |
+| Radio, bus, control box | Boxes | Years. Switched off, a tenth of the pace | none | Years on the page of the unit |
 | | Boxes, by dose | krad | 9.3 | `parts-dose` |
 | Capsule | Ablator | Thickness | What is left | `shield-left`. One entry |
-| | Fan, valves | Years of running | none: a mean life of 3 and 8 years | Years on the page of the unit |
-| Instrument | Nothing we count | Years | none: a mean life of 100 years | Years on the page of the unit |
+| | Fans, valves | Years of running | none | Years on the page of the unit |
+| Instrument | Nothing we count | Years | none | Years on the page of the unit |
 
-- **A mean life is never shown as a chance** (GDD 5.6). The page of a unit says "has run 3.2 years", and the row of its kind on the Bench says "boxes like this last 150 years on average". A cold spare is the player's answer to it (9.1 to 9.3).
-- **A part switched off ages at a tenth of the pace.** So does a unit on the shelf. A battery on the shelf keeps its charge until the count.
+- **What has no rated life** fails at a steady rate, however old it is (FLR-M1). The rates are figures of the simulation: a mean life of 300 years for an electronics box, 150 for a computer, a clock or a power converter, 100 for a sensor, 3 for a fan that runs and 8 for the valves of a cabin. The player never sees them, on no page and in no words, because a chance of failure shown is what GDD 5.6 rules out. The page of a unit says "has run 3.2 years". The sentence beside `spares` says what a spare is for: "Boxes give up without warning. A spare that is switched off ages at a tenth of the pace."
+- **A part switched off ages at a tenth of the pace.** So does a unit on the shelf, whose battery keeps its charge until the count.
 - **Heat ages electronics:** twice the pace for every 10 K above 293 K (FLR-M2). So `inside-warm` is a line about years too, and its words say so.
 - **Use stays with the serial number,** whatever vehicle the unit flies in, and through every change of sensors (1.4).
 
@@ -104,14 +104,14 @@ A cabin's air, water and food are a clock: when each runs out, against the plann
 
 | Cabin | Oxygen, h | Carbon dioxide, h | Water, h | Electricity from 3,000 Wh, h | A fire grows, times that in air |
 |---|---|---|---|---|---|
-| Of `base.first-hop` | 34 | 31 | 24 | 6.8 | 11.2 |
-| `stores` 3 days | 101 | 31 | 72 | 6.8 | 11.2 |
-| `stores` 3 days, `absorber` 6 kg | 101 | 92 | 72 | 6.8 | 11.2 |
-| `oxygen-nitrogen` at 1.01 bar | 34 | 31 | 24 | 6.8 | 1.0 |
-| Two people, base 2.30 m | 34 | 15 | 24 | 5.9 | 11.2 |
-| Two people, `absorber` 4 kg | 34 | 31 | 24 | 5.9 | 11.2 |
+| Of `base.first-hop` | 34 | 31 | 24 | 6.1 | 11.2 |
+| `stores` 3 days | 101 | 31 | 72 | 6.1 | 11.2 |
+| `stores` 3 days, `absorber` 6 kg | 101 | 92 | 72 | 6.1 | 11.2 |
+| `oxygen-nitrogen` at 1.01 bar | 34 | 31 | 24 | 6.1 | 1.0 |
+| Two people, base 2.30 m | 34 | 15 | 24 | 5.3 | 11.2 |
+| Two people, `absorber` 4 kg | 34 | 31 | 24 | 5.3 | 11.2 |
 
-- **What the sheet shows** in the group "consumables": four lines, `oxygen`, `carbon-dioxide`, `water` and `food`. The value is the hour of the flight at which it is used up, with its band, and the limit is the planned end. In orbit it is the planned end and one more day (F), because weather can close a landing zone. Electricity is a clock too and stands in the group "power" (`battery`, 7.6).
+- **What the sheet shows** in the group "consumables": four lines, `oxygen`, `carbon-dioxide`, `water` and `food`. The value is the hour of the flight at which it is used up, with its band, and the limit is the planned end. In orbit it is the planned end and one more day (F), because weather can close a landing zone. Electricity is a clock too and stands in the group "power" (`battery`, 7.6). It counts 0.9 of what the battery holds.
 - **The band** is that of the person. People at the same work use from 31% less to 16% more than the reference (CRW-M1, nine in ten). After a person's first flight it is a third as wide, because the agency has seen what they use (F).
 - **What the words say.** `oxygen`: "Then no more flows in. The cabin's own air lasts some hours more, and this sheet doesn't count on it." `carbon-dioxide`: "Then what they breathe out stays. In a cabin this small it passes the warning line in a quarter of an hour, and the emergency line in one." `water`: "Then nothing cools the suit." `food`: "Then they go hungry. That is unpleasant and not dangerous on a flight of days."
 - **Fire** is a figure and no line: how fast it grows compared with ordinary air (CRW-M9). The words beside it are "in oxygen alone, eleven times as fast". No limit stands there, because there is none: the player decides between that and a heavier cabin.
@@ -122,11 +122,11 @@ A cabin's air, water and food are a clock: when each runs out, against the plann
 
 | What | When | How it is said |
 |---|---|---|
-| A clock leaves its plan | The forecast from what the readings show now runs out before the early edge of its band. It is said once. It is said again only when it has moved by another width of the band | "Oxygen runs out at 31:40, 3 hours earlier than planned" |
+| A clock leaves its plan | The forecast from what the readings show now runs out before the early edge of its band. It is said once. It is said again only when it has moved by another width of the band. A second fan that stops, too, moves the clock of carbon dioxide to now | "Oxygen runs out at 31:40, 3 hours earlier than planned" |
 | Oxygen low | What the crew breathes in, after the airways have wetted it, is under 193 hPa of oxygen (145 mmHg): `(cabin_pressure − 63 hPa) · oxygen_pressure / cabin_pressure`. Under 169 hPa (127 mmHg) it harms (CRW, section 7) | Caution, then warning (Procedures 4.6) |
 | Carbon dioxide high | Its average over an hour is above 4 hPa (3 mmHg). Above 20 hPa (15 mmHg) it is an emergency | The same |
 | Cabin pressure falls | Faster than a leak of the plan would explain, by more than the band | Warning. The suit closes by itself under 0.28 bar and holds 0.27 (F), on the same stores |
-| A fan or a valve stops | Its own reading | Caution. The crew changes over to the second one, and the clock of what is left is worked out anew |
+| A fan stops | `fan_turns` reads "no" while `fan` is `on` | Caution. The crew sets `fan_set` to the second one within a minute, and the clocks go on as before |
 
 - **No servicing, ever.** The crew changes canisters, wipes walls and switches fans over as part of its day, and it is in the plan of its time (CRW-M7, M13). No family file has a control, a job or a reminder for it. BEN-45 checks this. A later document may not add one (GDD 7.7).
 - **What the player can do** when a clock moves is a decision about the flight: come home earlier, power down, move a person into another cabin. Each shows its new clocks before it is ordered.

@@ -37,11 +37,13 @@ Every kind of part follows documents [01](01-articles.md) and [04](04-tank.md). 
 - **Status:** `flown`, except where a name has its own.
 - **A value that a choice switches off** has the range 0 to 0 under that name (`by`). The Bench doesn't show a value whose range is a single number. A value with nothing after `by` has one range for all names.
 - **`auto`** is named in the table of values. All other numbers are plain.
-- **Dry mass** in the tables is without sensors. Each sensor adds 0.2 kg and takes 5 W (1.8). A draft shows the allowance for growth of 4.5, and a finished unit has been weighed.
+- **Sensors.** The tables of changes in 08 and 09 are without sensors, and those of whole vehicles (7.8 to 7.10) with all that are fitted at the start. Each adds 0.2 kg and 8 hours (1.8). The 5 W of 1.8 hold for the sensors of an engine and a tank, in flight too. In the kinds here that power is part of the figure `power`.
+- **Dry mass** of a draft shows the allowance for growth of 4.5. A finished unit has been weighed.
+- **Where a channel works:** every channel of these kinds in `live`, `coast` and `campaign`, because a vehicle drifts for days between two burns.
 - **Formulas** use SI units inside, so a mass is in kg, a pressure in Pa, a force in N and a power in W, unless a unit is written. Those marked R are fits of ours through the published masses of real hardware (6.6). Those marked F are first figures. The rest are models of the simulation documents and carry their number.
-- **A channel "with" a choice or a number** is in the file, and stands on the Console only while the design has it. "With `water`" means that the choice has that name, "over 0 W" that the number isn't 0.
+- **A channel "with" a choice or a number** is in the file with the field `if`, an expression over the block's own values, such as `if = "ballast == water"` or `if = "radio_power > 0"`. "With `water`" means the first, "over 0 W" the second. A design for which it is false doesn't have the channel: it isn't on the Console, and a Procedure that names it fails its check.
 - **Words of a control.** "The {name}" is its "Shown as" in small letters, unless the text gives another. A switch with the states `off` and `on` says "Switch on the {name}" and "the {name} was switched on". One with `shut` and `open` says "Open the {name}" and "the {name} was opened". A section lists only words that are different.
-- **Readings with two states** (`measure.state`) are true or false in a Procedure and yes or no on their face. They are contacts and not sensors that measure, so they have no band.
+- **Readings with two states** (`measure.state`) are true or false in a Procedure and yes or no on their face. They are contacts and not sensors that measure. So they have no band, no number of sensors, and cost nothing.
 - **Rows on the Console.** A row begins with a control. The readings that answer it follow, in the order of the section's table. Where a section gives rows, those hold.
 - **What a name is called on the screen** is the name with spaces for its hyphens, unless the table says more. The phrase for a value (1.8) is its "Shown as" with the number or the name after it: "a skin of 2.0 mm", "a push by springs".
 - **Work.** `[work.build]` stands in each section, for a part without sensors. `assembly` is 40 hours unless said otherwise, plus 8 for each sensor. The other three tables are the same for every kind here, first figures:
@@ -61,7 +63,7 @@ inspect    = "= 10 h + 0.1 h * dry_mass / 1 kg"
 - **Lines** of the Margin Sheet: each section lists those its schema adds. "Close" and "past" are judged as in 1.6. A line whose value doesn't come from a run has no band and says so.
 - **Bands** come from the rows of PRE-M2 that a section names: dry mass, drag, strength, burn rate, conductivity of a shield, wear. A figure that no row covers says "no prediction band yet", like the lines that rest on it.
 
-**Who speaks for it, and who flies it.** The radio loop has a position for each kind of trouble, and the seat has six axes that a hand can take one by one (Procedures, "The positions" and "Who flies"). So a family file has two fields more, first here: `position` for the family, and `axis` for a control. A control without `axis` belongs to `systems`. A family without `position` is spoken for by where it sits, by the rule of the Procedures document. For engine and tank the table below adds them to the files of the Stand.
+**Who speaks for it, and who flies it.** The radio loop has a position for each kind of trouble, and the seat has six axes that a hand can take one by one. Both are in the Procedures of the first flight ("The positions" and "Who flies"). So a family file has two fields more, first here: `position` for the family, and `axis` for a control. A channel may name a position of its own. A control without `axis` belongs to `systems`. A family without `position` is spoken for by PROPULSION if it stays with the booster at the last separation, and by CABIN if it goes on. For engine and tank the table below adds them to the files of the Stand.
 
 | Kind | `position` | Controls with an `axis` |
 |---|---|---|
@@ -81,41 +83,18 @@ A vehicle lists its parts under names that the player gives, and says which poin
 | Kind of point | Who has it | What meets there | The two fit if |
 |---|---|---|---|
 | `thrust`, `propellant-line`, `tank` | Engine, tank, stand | As on the stand (5.1). In a vehicle an engine's `mount` meets the `frame` of a hull section | The section has a mount free and carries the engine's thrust |
-| `ring` | Both ends of a hull section, a tank, a joint and a solid motor. The lower end of a fairing, a bus and a capsule | One flange stands on the other and carries it | The two diameters differ by at most 10 mm |
+| `ring` | Both ends of a hull section, a tank, a joint and a solid motor (`lower_ring`, `upper_ring`). The lower end of a fairing. Both ends of a bus and a capsule, where the upper one is called `top` | One flange stands on the other and carries it | The two diameters differ by at most 10 mm |
 | `inside` | Hull section, bus, capsule and fairing have the room. Guidance unit, parachute pack, instrument, power unit, radio and jets go in | A box stands in a room | The room is at least as large as all that stands in it: 7.7 |
-| `skin` | The wall of a hull section, a bus or a capsule | What has to be outside: the jets, an antenna, a boom, cells | Always |
+| `skin` | The wall of a hull section, a bus or a capsule | What a box has outside: jets, an antenna, a boom, cells, the line of a parachute | Always |
 
 - **A tank that flies** has two points more than a tank on a stand: `lower_ring` and `upper_ring`, at the rims of its two domes. Domes reach into the sections above and below. A section between two tanks is therefore at least 1.414 radii long and 50 mm more.
+- **One ring carries one part,** with one exception: a fairing and the payload under it stand on the same ring.
+- **What a box has outside needs no joint.** Its points of the kind `skin` go to the wall of the section, bus or capsule in which the box stands. The vanes of a guidance unit go to the exits of the engines of its stage.
+- **Several engines on one section** meet the points `frame1`, `frame2` and so on. With one engine the point is called `frame`.
 - **A joint of the kind `inside` has a `height`,** from the lower end of the room to the middle of the box. It moves the center of mass and nothing else. If it is left out, the box stands in the middle.
 - **Wires and pipes** have no points and no file. All parts between two separation joints share one electric line and one set of wires (7.5). Their mass is in the fifth that a guidance unit adds for trays and wires (8.2), and in the share of a bus (9.3).
 
-```toml
-# packs/base/reference/sounding-rocket.vehicle.toml, shortened
-schema = "vehicle/1"
-id     = "base.sounding-rocket"
-
-[values]
-wind_allowance = "2000 Pa rad"
-
-[parts]
-engine     = "base.stand-engine"
-tail       = "base.sounding-tail"
-oxygen     = "base.sounding-oxygen-tank"
-# and the others of 7.8
-
-[[joints]]
-from = "engine.mount"
-to   = "tail.frame"
-
-[[joints]]
-from = "oxygen.lower_ring"
-to   = "tail.upper_ring"
-
-[[joints]]
-from   = "guidance.base"
-to     = "nose.inside"
-height = "0.70 m"
-```
+A whole vehicle file stands in 7.9.
 
 **`[values]`** holds what the player chooses for the vehicle as a whole and what belongs to no part. `vehicle/1` fixes the keys, and an unknown key is refused. There is one:
 
@@ -129,13 +108,20 @@ A wall can't be sized without knowing what stands on it. So `vehicle/1` works ou
 
 | Given | Unit | Taken by | How it is worked out | Alone |
 |---|---|---|---|---|
-| `line_load` | N/m | Hull section, tank, joint, fairing | The largest of three cases at the part's lower end, below | 20 kN/m |
+| `line_load` | N/m | Hull section, tank, joint | The largest of three cases at the part's lower end, below | 20 kN/m |
 | `thrust_carried` | N | Hull section with engines | Sum of `thrust_vacuum` of its engines | 0 |
+| `engine_count`, `engine_thrust`, `engine_pressure`, `engine_throat` | 1, N, bar, m | Guidance unit | Of the engines of its stage: how many, `thrust` and `chamber_pressure` of one, half of its `throat_diameter` | 1, 93.8 kN, 16 bar, 0.120 m |
+| `exit_pressure`, `exit_mach` | bar, 1 | Guidance unit | Of the same engines, where the jet leaves (PRP-M2) | 0.777 bar, 2.51 |
 | `carried_mass` | kg | Bus | All that stands on it and in it | 60 kg |
+| `boxed_mass` | kg | Bus | What of it is electronics: a radio without its antenna, the control boxes of a power unit | 10 kg |
 | `mass_above`, `mass_below` | kg | Joint | The two sides when it opens: what is above it full, what is below it with a tenth of its peroxide left and no other propellant | 400 kg, 900 kg |
 | `landing_mass` | kg | Parachute pack | What is left between its joints when all propellant, retro motors and ballast are gone | 700 kg |
+| `own_drag` | m² | Parachute pack | Drag area of what hangs on it: 1.05 of its base for a capsule, 0.3 of its cross-section for a rocket that hangs by its nose (AER-M8, M9) | 1.0 m² |
+| `tight_volume` | m³ | Parachute pack | `volume` of the capsules that land with it. Hull sections let water in, and the vents of empty tanks stand open, so the sheet counts neither (F) | 0 |
 | `carried_power` | W | Bus | What everything in it and on it draws, less what a sender sends out | 30 W |
-| `inertia` | kg m² | Jets | The largest of the three moments of what the jets turn (STR-M4) | 600 kg m² |
+| `inertia`, `jet_arm` | kg m², m | Jets | The largest of the three moments of what the jets turn (STR-M4), and how far from its center of mass they stand | 600 kg m², 0.55 m |
+| `roll_inertia` | kg m² | Joint | The moment of its upper side about the long axis | 60 kg m² |
+| `spins` | yes or no | Power unit | Whether the bus it stands in has `pointing` `spin`. Without a bus it does | yes |
 
 **The three cases,** at the lower end of a part of radius $R$ that carries the mass $m$ of everything above it and half of its own dry mass (STR-M2):
 
@@ -143,14 +129,14 @@ $$N=\max\left[\frac{n_0\,m\,g_0}{2\pi R},\quad\frac{\max(1.25,n_0)\,m\,g_0}{2\pi
 
 $n_0$ is thrust at liftoff over weight, and $n_b$ the thrust in vacuum over the weight when the stage has burned out, with $m_b$ the masses above at that time. $q\alpha$ is `wind_allowance`, $S$ the largest cross-section, $\ell$ the length of the vehicle and $\xi$ the distance from the tip over that length. For an upper stage $n_0$ is the acceleration of the stage below at its burnout.
 
-- **`auto` walls follow the vehicle.** `settle` works from the tip down, because a wall below carries the walls above, and goes round until no skin moves (technical design 06, 7.3). In the script two rounds are enough.
-- **A tank in a vehicle** has a barrel that also carries `line_load`. Its gas pressure helps: $(p-p_a)R/2$ is taken off the load, with $p$ half a bar below the relief pressure and $p_a$ one atmosphere.
+- **`auto` walls follow the vehicle,** and always end at the same ones. `settle` of a vehicle starts with every `auto` wall of its drafts at its thinnest step. Each pass takes the masses that the last pass left, works out `line_load` for every part, and lets a wall grow to the thinnest step that holds it. A wall never gets thinner again. It stops after a pass that changed nothing. So neither the order of the parts nor the walls of an older draft matter. If 20 passes aren't enough (F), it says `walls-never-settle` and names the part whose wall still grows, and nothing can be built. In the script two are enough. The `auto` of a bus (9.3) grows in the same passes.
+- **A tank in a vehicle** has a barrel that also carries `line_load`, and its gas helps. `load_held` is $[N_{skin}+(p-p_a)R/2]/1.4$: $N_{skin}$ is what the bare skin takes before it buckles or yields, as for a section of the hull (8.1), $p$ half a bar below the relief pressure and $p_a$ the 25 kPa outside of STR-M2.
 - **What a part was sized for is a figure of its block.** A part that is already a block keeps its walls. If the vehicle asks more of it than it was sized for, the line `line-load` of that part is past its limit, and the vehicle can still be built (2.5).
 - **Changing `wind_allowance` changes every `auto` wall it reaches,** so it makes new blocks of those parts, as any other value would.
 
 ## 7.5 Stages, electricity and orders
 
-- **A stage** is what lies between two separation joints, or below the first or above the last. It isn't a part and has no file. In Era I nothing is joined at the side.
+- **A stage** is what lies between two separation joints, or below the first or above the last. It isn't a part and has no file. In Era I nothing is joined at the side. Lines and solved results call the stages `stage1`, `stage2` and so on, from the bottom. A vehicle without a joint is one stage, `stage1`.
 - **The order in which stages burn** is from the bottom up. It is written in the flight's Procedure, not in the vehicle. The sheet assumes that each stage burns until its first tank is empty, unless the plan says otherwise.
 - **Electricity.** Every battery, cell and generator of a stage feeds the same line, and every part of the stage draws from it (THP-M11). While a joint is closed, the lines on its two sides are one.
 - **One unit steers.** Where a stack has more than one guidance unit (8.2), the highest one whose gyros run leads. Its three settings hold the whole stack, and it moves the vanes, rudders, gimbals and jets of every stage on its wires. The others lend it what they sense and what their programs can wait for. When a joint opens, each side has a leader of its own, or none. A hand on the stick needn't know which of all this is turning it.
@@ -164,11 +150,11 @@ A vehicle has one Margin Sheet (1.6): the lines of its parts, and these of `vehi
 
 | Id | Group | Value | Limit | Named |
 |---|---|---|---|---|
-| `liftoff-mass` | mass | Everything at the moment of liftoff | What the pad carries | yes |
+| `liftoff-mass` | mass | Everything at the moment of liftoff | What the pad carries (7.7) | yes |
 | `liftoff-push` | mass | Thrust at sea level over weight | At least 1.15. Below that the rocket clears its tower too slowly to steer (F) | yes |
 | `speed-gained` | propellant | For each stage, the rocket equation with the specific impulse of its engines in flight | none: "what your path asks of it stands on the planner" | no |
 | `left` | propellant | For each tank, what remains when the stage stops | At least 0 | yes |
-| `battery` | power | Share of each stage's stored energy that the plan uses | 100% | yes |
+| `battery` | power | For each stage: what its parts draw from two minutes before the liftoff to the end of the plan, over nine tenths of what its batteries hold | 100% | yes |
 | `power-later` | power | For a vehicle with generators: what is made, less what is drawn, at the early edge, the middle and the late edge of the crossing band (7.10). For one with cells: the same in the worst sunlight of the plan | At least 0 | yes |
 | `air-pressure` | loads and wear | The greatest dynamic pressure of the plan | none | no |
 | `wind` | loads and wear | Dynamic pressure times angle, for the wind of the day's forecast (AER-M5) | `wind_allowance` | yes |
@@ -177,6 +163,7 @@ A vehicle has one Margin Sheet (1.6): the lines of its parts, and these of `vehi
 | `crew-load` | loads and wear | The worst ratio of CRW-M12 over the plan, with a crew aboard | 100% | yes |
 
 - **The probe's three figures** are what the campaign document asks for (CAM 6.5). The three years come from the planner's crossing band and move with it.
+- **Where the masses sit,** for `stability` and `steering`: each part at the middle of its length, a box at its `height`, engine and vanes with the section that carries them.
 - **A line that needs a path,** such as `air-pressure`, comes from a flight of the plan that the calculation makes with a point mass in the middle of all bands. Without a plan it is absent.
 - **Numbers of the head:** liftoff mass, length, thrust over weight, and the speed gained by each stage.
 
@@ -187,14 +174,17 @@ As on the stand (5.1), each part can be built. What is refused is the Commit tha
 | Reason | When | What the Bench says |
 |---|---|---|
 | `rings-differ` | Two rings that meet differ by more than 10 mm | The {part} is {d1} m wide and the {part} below it {d2} m. |
-| `does-not-fit-inside` | The boxes in a room fill more than 70% of its volume (F), or one is longer or wider than the room | The {room} has {volume} m³, and what stands in it needs {needed} m³. |
+| `does-not-fit-inside` | The boxes in a room need more than 70% of it (F) | The {room} has {volume} m³, and what stands in it needs {needed} m³. |
+| `no-skin-left` | Cells on the `body` (9.1) cover more than the side of what carries them | These cells take {area} m², and the side of the {part} has {skin} m². |
 | `dome-in-the-way` | A section between two tanks is shorter than their domes | The domes of the two tanks reach {length} m into this section. |
 | `wrong-propellant` | An inlet of an engine has no tank, or one that holds something else | As on the stand |
-| `no-mount` | A section has fewer mounts than engines, or its frame carries less than their thrust | This frame carries {limit} kN, and its engines push with {thrust} kN. |
+| `no-mount` | A section has fewer mounts than engines | This section has {mounts} mounts for {engines} engines. |
 | `loose-part` | A part hangs on nothing | The {part} isn't joined to anything. |
-| `too-heavy`, `too-tall`, `too-wide` | The pad takes less | This pad takes {limit}. |
+| `too-heavy`, `too-tall`, `too-wide` | The pad takes less. The first one takes 35 t, 20 m, and a hull 2.5 m across without its fins (F). The Sites document has the last word | This pad takes {limit}. |
 
-**Room.** A box needs this much, in m³ (F): a guidance unit its mass over 500 kg/m³, a parachute pack its mass over 450, an instrument its mass over 400, a power unit its battery and box over 1,000 and each generator 0.2, a radio its mass without the antenna over 600, jets their tank. Water ballast takes its own volume.
+**Room.** A box needs this much, in m³ (F): a guidance unit its mass over 500 kg/m³, a parachute pack its mass over 450, an instrument its mass over 400, a power unit its battery over 1,000, jets their tank. Water comes off the room before anything else. So do the electronics boxes of a bus, and radio and control box stand in those (9.3). Generators sit outside. A capsule with a cabin leaves 54% of its volume as room.
+
+A frame that is too weak for its engines isn't on this list. The line `frame-load` says so (8.1), and the player may build it.
 
 ## 7.8 The sounding rocket, `base.sounding-rocket`
 
@@ -202,28 +192,28 @@ The first vehicle that flies (CAM 2.4, rung 4). It needs only the five families 
 
 | Part | Dry, kg | What it holds, kg |
 |---|---|---|
-| `engine` | 234.1 | 49 |
-| `tail` | 79.9 |  |
+| `engine` | 238.3 | 49 |
+| `tail` | 85.0 |  |
 | `oxygen` | 71.7 | 1,723 |
 | `middle` | 24.0 |  |
 | `alcohol` | 78.4 | 1,332 |
-| `ring` | 49.4 | 650 |
+| `ring` | 49.6 | 650 |
 | `nose` | 48.4 |  |
-| `guidance` | 66.4 |  |
-| `chutes` | 45.2 |  |
-| `instrument` | 1.5 |  |
+| `guidance` | 67.0 |  |
+| `chutes` | 55.8 |  |
+| `instrument` | 1.7 |  |
 
-It lifts off with 4,458 kg, is 7.79 m long without its engine bell's end and 1.10 m wide, and pushes 2.14 times its weight. Values that aren't defaults:
+It lifts off with 4,475 kg, is 7.79 m long and 1.10 m wide, and pushes 2.14 times its weight. Values that aren't defaults:
 
 | Part | Block | Values |
 |---|---|---|
 | `engine` | `base.stand-engine` | block 1 of the campaign |
-| `tail` | `base.sounding-tail` | `length` 1.55 m, `engines` `one`, `frame_thrust` 100 kN, `fins` `four`, `fin_span` 0.60 m, `fin_root` 1.00 m, `fin_tip` 0.60 m |
+| `tail` | `base.sounding-tail` | `length` 1.30 m, `engines` `one`, `frame_thrust` 120 kN, `fins` `four`, `fin_span` 0.60 m, `fin_root` 1.00 m, `fin_tip` 0.60 m |
 | `oxygen` | `base.sounding-oxygen-tank` | The supplied oxygen tank with `line_length` 0.5 m and `pressurization` `bottled-helium` |
 | `middle` | `base.sounding-middle` | the defaults of 8.1 |
 | `alcohol` | `base.sounding-alcohol-tank` | The supplied alcohol tank with `line_length` 2.3 m and `bottled-helium` |
 | `ring` | `base.sounding-ring` | `length` 0.95 m, `ballast` `water`, `ballast_mass` 650 kg |
-| `nose` | `base.sounding-nose` | `length` 2.40 m, `upper_diameter` 0, `material` `steel-304l`, `skin` 0.8 mm |
+| `nose` | `base.sounding-nose` | `length` 2.40 m, `upper_diameter` 0, `material` `steel-304l`, `skin` 0.8 mm. Everything in it stands at a `height` of 0.72 m |
 | `guidance`, `chutes` | `base.sounding-guidance`, `base.sounding-chutes` | the defaults of 8.2 and 8.3 |
 | `instrument` | `base.pressure-gauge` | `pressure-gauge` of 9.5 |
 
@@ -231,19 +221,20 @@ It lifts off with 4,458 kg, is 7.79 m long without its engine bell's end and 1.1
 
 | | |
 |---|---|
-| Greatest air pressure | 69 kPa, 39 s after liftoff at Mach 2.1 |
-| Engine stops | After 67.8 s, 42.5 km up, at 1,849 m/s and 7.4 g |
-| Peak | 224 km |
-| Nose skin, a meter behind the tip | 503 K. Aluminum of 1.6 mm would pass its 420 K |
+| Greatest air pressure | 68 kPa, 39 s after liftoff at Mach 2.0 |
+| Engine stops | After 67.8 s, 42.2 km up, at 1,830 m/s and 8.2 g |
+| Peak | 220 km |
+| Nose skin, a meter behind the tip | 500 K. Aluminum of 1.6 mm would pass its 420 K |
 | Side force for the design wind | 0.022 of the thrust. A pair of vanes gives 0.038 |
-| Coming down with the water gone | 10 g, then 42 m/s at 5 km. The parachute opens at 654 Pa |
-| Landing in the sea | 702 kg at 8.2 m/s |
+| Coming down with the water gone | 10 g, then 43 m/s at 5 km. There the drogue opens, at 670 Pa |
+| The main parachute | Opens at 3 km and 980 Pa, and pulls with 16 kN at most |
+| Landing in the sea | 719 kg at 8.3 m/s |
 
 **Why there is water in its nose.** This engine is strong for so small a rocket, and three things follow. The player can find each of them on the Bench.
 
-1. Without the water the rocket climbs to 580 km, and with an empty tank its engine makes it tail-heavy. It points the wrong way as soon as the vanes stop.
-2. The water keeps the nose ahead on the way up. It is worth 0.6 to 0.7 of a diameter in stability at the greatest air pressure.
-3. At the top the water has to go. With it, the rocket falls nose first like a dart, and passes 5 km at 1,160 m/s, where no parachute opens. Without it, the center of mass lies behind the middle of the outline, and the rocket falls flat across the wind, slow enough for a parachute.
+1. Without the water the rocket climbs to 563 km, and with an empty tank its engine makes it tail-heavy. It points the wrong way as soon as the vanes stop.
+2. The water keeps the nose ahead on the way up. It is worth 0.7 of a diameter in stability at the greatest air pressure.
+3. At the top the water has to go. With it, the rocket falls nose first like a dart, and passes 5 km at 1,163 m/s, where no parachute opens. Without it, the center of mass lies behind the middle of the outline, and the rocket falls flat across the wind, slow enough for a parachute.
 
 So the reference Procedure opens the water valve 10 seconds after the engine stops. The water leaves as a cloud of ice in sunlight, 60 to 200 km up. Real rockets have done this: in 1962 two Saturn I flights let go of their water ballast at 105 and 167 km (6.6). Forgetting the valve is an honest way to lose a rocket, and the trace says why.
 
@@ -251,25 +242,45 @@ So the reference Procedure opens the water valve 10 seconds after the engine sto
 
 | Change | Liftoff, kg | Peak, km | Stability at the greatest air pressure, diameters | Side force needed, of 0.038 | Air pressure when the engine stops, kPa |
 |---|---|---|---|---|---|
-| **Reference** | 4,458 | 224 | 0.58 | 0.022 | 4.8 |
-| Water 400 kg | 4,201 | 307 | 0.34 | 0.013 | 3.0 |
-| No water | 3,786 | 580 | −0.11 | 0.005 | 1.1 |
-| Both barrels half a meter longer | 5,441 | **135** | 0.99 | 0.036 | 6.8 |
-| Larger fins, 0.80 by 1.30 by 0.80 m | 4,471 | 220 | 1.07 | **0.057** | 4.9 |
-| Engine cut at 1,300 m/s | 4,458 | 115 | 0.58 | 0.022 | 20 |
+| **Reference** | 4,475 | 220 | 0.59 | 0.022 | 4.9 |
+| Water 400 kg | 4,217 | 300 | 0.35 | 0.014 | 3.0 |
+| No water | 3,802 | 563 | -0.10 | 0.004 | 1.2 |
+| Both barrels half a meter longer | 5,433 | 136 | 0.99 | 0.036 | 6.7 |
+| The same, with peroxide for 105 s | 5,453 | 300 | 0.93 | 0.034 | 0.8 |
+| Larger fins, 0.80 by 1.30 by 0.80 m | 4,488 | 216 | 1.08 | 0.057 | 5.1 |
+| Engine cut at 1,300 m/s | 4,475 | 115 | 0.59 | 0.022 | 19.5 |
 
-- **Longer tanks climb lower,** because the engine has peroxide for 75 s and the turbine stops with a ton of propellant left. The line `turbine-gas` says so before the build. A player who then gives the engine more peroxide gets a new block of it and a rocket that climbs higher again. This is the design lesson of the campaign's minutes 75 to 95 (CAM 2.5).
+- **Longer tanks climb lower,** because the engine has peroxide for 75 s, and the turbine stops with 604 kg of propellant left. The line `turbine-gas` says so before the build. With peroxide for 105 s the player gets a new block of the engine, and a rocket that climbs higher than the reference. This is the design lesson of the campaign's minutes 75 to 95 (CAM 2.5).
 - **Larger fins ask more of the vanes than they have.** The wind turns such a rocket into itself, and holding it upright takes more side force than it has.
 - **After the engine stops nothing steers.** Under 10 kPa a tumble breaks nothing, because the fall loads the rocket harder. An early cutoff at 20 kPa does break it.
 
 | Foot of | Carries, kg | Line load, kN/m | Holds, kN/m |
 |---|---|---|---|
-| `tail` | 4,068 | 28.4 | 56 |
-| `oxygen` | 2,273 | 23.3 | 83 |
-| `middle` | 2,249 | 22.2 | 56 |
-| `alcohol` | 838 | 20.9 | 79 |
-| `ring` | 139 | 11.6 | 56 |
-| `nose` | 0 | 5.0 | 27 |
+| `tail` | 4,080 | 28.4 | 56 |
+| `oxygen` | 2,284 | 23.3 | 98 |
+| `middle` | 2,260 | 22.2 | 56 |
+| `alcohol` | 850 | 20.9 | 94 |
+| `ring` | 150 | 11.7 | 56 |
+| `nose` | 0 | 5.1 | 27 |
+
+**The sheets of the two reference rockets,** for the plans of 7.8 and 7.9. Stability and steering are those at the greatest air pressure.
+
+| Line | Limit | `base.sounding-rocket` | `base.first-hop` |
+|---|---|---|---|
+| `liftoff-mass` | 35,000 kg | 4,475 kg | 25,803 kg |
+| `liftoff-push` | at least 1.15 | 2.14 | 1.37 |
+| `left`, oxygen | at least 0 | 0 kg | 2,093 kg |
+| `left`, alcohol | at least 0 | 7 kg | 1,619 kg |
+| `battery`, first stage | 100% | 42% | 8% |
+| `battery`, capsule | 100% |  | 5% |
+| `air-pressure` | none | 68.3 kPa | 36.2 kPa |
+| `steering` | 100% | 58% | 27% |
+| `stability` | none, it steers | 0.59 | 0.57 |
+| `tail.frame-load` | the frame | 112.1 of 120 kN | 403.1 of 420 kN |
+| `chutes.main-pressure` | AER-M12 | 980 Pa | 893 Pa |
+| `chutes.main-pull` | its rating | 15.8 of 30 kN | 16.9 of 45 kN |
+| `chutes.afloat` | at least what lands | 769 for 719 kg | 2,999 for 901 kg |
+| `capsule.escape` | `escape_thrust` |  | 131 of 231 kN |
 
 ## 7.9 The suborbital booster and capsule, `base.first-hop`
 
@@ -277,34 +288,38 @@ The slice's vehicle (GDD 12; CAM 2.4, rungs 6 and 13). Its answer key is Mercury
 
 | Part | Dry, kg | What it holds, kg |
 |---|---|---|
-| `engine` | 623.7 | 461 |
-| `tail` | 255.2 |  |
+| `engine` | 627.9 | 461 |
+| `tail` | 273.0 |  |
 | `oxygen` | 333.4 | 12,556 |
 | `middle` | 73.3 |  |
 | `alcohol` | 359.7 | 9,668 |
 | `neck` | 100.5 |  |
-| `booster_guidance` | 116.9 |  |
-| `joint` | 20.3 |  |
-| `capsule` | 745.8 |  |
+| `booster_guidance` | 117.5 |  |
+| `joint` | 20.5 |  |
+| `capsule` | 774.7 |  |
 | escape tower, part of `capsule` | 295.6 |  |
-| `jets` | 12.6 | 15 |
-| `guidance` | 48.8 |  |
-| `chutes` | 61.4 |  |
-| `horizon, pressure, skin` | 7.9 |  |
+| `jets` | 13.0 | 15 |
+| `guidance` | 49.4 |  |
+| `chutes` | 55.0 |  |
+| `horizon` | 5.8 |  |
+| `pressure` | 1.7 |  |
+| `skin` | 1.2 |  |
 
 | | `base.first-hop` | Mercury-Redstone 3 |
 |---|---|---|
-| Liftoff mass | 25,760 kg | 29,982 kg |
-| Booster, empty | 1,887 kg | 3,717 kg |
-| Capsule at separation, and its escape tower | 891 kg and 296 kg | 1,295 kg, and about 495 kg |
+| Liftoff mass | 25,803 kg | 29,982 kg |
+| Booster, empty | 1,906 kg | 3,717 kg |
+| Capsule at separation, and its escape tower | 916 kg and 296 kg | 1,295 kg, and about 495 kg |
 | Thrust at sea level | 347 kN | 351 kN |
+
+It is 15.16 m long without its tower.
 
 Our booster is lighter for a reason that the simulation documents know: the Redstone was built as a field missile and weighs 1.93 times what STR-M2 computes (STR-M3). Our capsule carries smaller batteries, one set of jets in place of two, no retro motors, which GDD 12.3 doesn't list and a hop doesn't need, and no ballast in its tower.
 
 | Part | Block | Values that aren't defaults |
 |---|---|---|
 | `engine` | `base.hop-engine` | `chamber_pressure` 22 bar, `throat_diameter` 383 mm, `area_ratio` 4.80, `peroxide_time` 140 s, `wall_thickness` 2.0 mm, `coolant_speed` 20 m/s, `film_cooling` 0.12, `pump_inlet_pressure` 1.90 bar |
-| `tail` | `base.hop-tail` | `length` 1.90 m, both diameters 1.78 m, `engines` `one`, `frame_thrust` 350 kN, `fins` `four`, 0.75 by 1.40 by 0.70 m, `rudders` `fitted` |
+| `tail` | `base.hop-tail` | `length` 1.90 m, both diameters 1.78 m, `engines` `one`, `frame_thrust` 420 kN, `fins` `four`, `fin_span` 0.75 m, `fin_root` 1.40 m, `fin_tip` 0.70 m, `rudders` `fitted` |
 | `oxygen` | `base.hop-oxygen-tank` | `diameter` 1.78 m, `barrel_length` 3.72 m, `relief_pressure` 3.0 bar, `outlet_diameter` 170 mm, `line_length` 0.5 m, `bottled-helium` |
 | `middle` | `base.hop-middle` | `length` 1.35 m, both diameters 1.78 m |
 | `alcohol` | `base.hop-alcohol-tank` | `diameter` 1.78 m, `barrel_length` 3.84 m, `relief_pressure` 2.8 bar, `outlet_diameter` 160 mm, `line_length` 5.4 m, `bottled-helium` |
@@ -313,9 +328,9 @@ Our booster is lighter for a reason that the simulation documents know: the Reds
 | `joint` | `base.hop-joint` | `diameter` 1.90 m, `clamp-band`, `small-motors` with 4,500 N s |
 | `capsule` | `base.hop-capsule` | `cabin` `crew-cabin` with the defaults of 9.4, `retro_pack` `none` |
 | `guidance`, in `capsule` | `base.hop-guidance` | `free-gyros`, `clock`, steering `none`, `battery_energy` 3,000 Wh |
-| `jets`, on `capsule` | `base.hop-jets` | `hydrogen-peroxide`, `twelve`, 25 N, 15 kg |
-| `chutes`, in `capsule` | `base.hop-chutes` | `main_diameter` 19.2 m, `main_rating` 45 kN, `drogue_diameter` 4.0 m |
-| `horizon`, `pressure`, `skin`, in `capsule` | | `horizon-scanner` twice, `pressure-gauge`, `temperature-panel` |
+| `jets`, on `capsule` | `base.hop-jets` | `propellant` `hydrogen-peroxide`, `layout` `twelve`, `thrust` 25 N, `propellant_mass` 15 kg |
+| `chutes`, in `capsule` | `base.hop-chutes` | `main_diameter` 19.2 m, `main_rating` 45 kN, `float_volume` 0. The capsule floats by itself |
+| `horizon`, `pressure`, `skin`, in `capsule` | `base.horizon-scanner`, `base.pressure-gauge`, `base.temperature-panel` | `type` as their names, `copies` 2 for the first |
 
 **What it does.** Flown by the simulation team's program for the real flight, with our masses and engine. The program's angle, and the speed at which the engine stops, are set so that peak and distance are those of 5 May 1961. Everything else is a result.
 
@@ -323,29 +338,84 @@ Our booster is lighter for a reason that the simulation documents know: the Reds
 |---|---|---|
 | Liftoff, thrust over weight | 1.37 | 1.19 |
 | Greatest air pressure | 36.2 kPa at 62 s | 28.1 kPa at 84 s |
-| Engine stops | 117 s, 57.8 km up, 2,257 m/s | 142 s, 2,252 m/s |
+| Engine stops | 117 s, 57.9 km up, 2,257 m/s | 142 s, 2,252 m/s |
 | Greatest load going up | 6.0 g | 6.2 g |
 | Peak | 187.5 km, set | 187.5 km |
 | Distance | 487 km, set | 487 km |
 | Greatest load coming down | 10.7 g | 11.0 g |
-| Splashdown | 981 s, at 8.1 m/s | 922 s, about 9.1 m/s |
+| Splashdown | 974 s, at 8.3 m/s | 922 s, about 9.1 m/s |
 
 | Foot of | Carries, kg | Line load, kN/m | Holds, kN/m |
 |---|---|---|---|
-| `tail` | 24,387 | 62.6 | 67 |
-| `oxygen` | 11,497 | 44.7 | 75 |
-| `middle` | 11,424 | 40.5 | 42 |
-| `alcohol` | 1,396 | 32.1 | 68 |
-| `neck` | 1,187 | 26.3 | 29 |
+| `tail` | 24,412 | 62.5 | 67 |
+| `oxygen` | 11,522 | 44.7 | 99 |
+| `middle` | 11,449 | 40.6 | 42 |
+| `alcohol` | 1,421 | 32.2 | 93 |
+| `neck` | 1,211 | 26.5 | 29 |
 
-- **The engine stops with 20 seconds of propellant left,** over 3 tonnes. A heavier capsule or a headwind may use them.
-- **Its steering has room.** At the greatest air pressure the design wind asks for 0.013 of the thrust in side force. A pair of vanes gives 0.034 and the rudders 0.013.
+- **The engine stops with 23 seconds of propellant left,** 3.7 tonnes. A heavier capsule or a headwind may use them.
+- **Its steering has room.** At the greatest air pressure the design wind asks for 0.012 of the thrust in side force. A pair of vanes gives 0.034 and the rudders 0.013.
 - **The rudders** give nothing above the air. That is the first boundary as the hand feels it (GDD 6.1).
-- **The drogue is larger than the real one,** 4.0 m in place of 1.8. Behind it the main parachute opens at 0.89 kPa, within the 1 kPa of AER-M12. Behind the real one it opened at 3.
+- **The drogue is larger than the real one,** 4.0 m in place of 1.8, for a gentler opening. Behind it the main parachute opens at 0.89 kPa. Behind the real one it opened at 3.
+- **With 3,000 Wh its capsule runs for 6.1 hours.** So electricity is not what limits this flight, and it needs neither the power family nor the communications family (CAM 2.10).
 
-- **With 3,000 Wh its capsule runs for 7 hours.** So electricity is not what limits this flight, and it needs neither the power family nor the communications family (CAM 2.10).
+**The whole file.** Every point that has to meet another is in it.
 
-**Its engine is of the same family as the one at the Stand, and isn't the same block.** GDD 12.3 says "the same engine", and CAM 2.10 says that the two are different. The supplied engine can lift this capsule, with little to spare. With peroxide for 118 to 143 s, under a rocket of 7.0 to 8.2 t, it reaches 137 to 176 km straight up if the walls are as light as our formulas allow. With walls as heavy as the Redstone's it reaches 96 to 117. The first stand takes 250 kN (5.3), so an engine of 347 kN needs a larger one before the player can fire it there. What the GDD should say is asked in 6.5. Everything in this section holds for either answer but its numbers.
+```toml
+# packs/base/reference/first-hop.vehicle.toml
+schema = "vehicle/1"
+id     = "base.first-hop"
+joints = [
+  { from = "engine.mount",          to = "tail.frame" },
+  { from = "oxygen.lower_ring",     to = "tail.upper_ring" },
+  { from = "middle.lower_ring",     to = "oxygen.upper_ring" },
+  { from = "alcohol.lower_ring",    to = "middle.upper_ring" },
+  { from = "neck.lower_ring",       to = "alcohol.upper_ring" },
+  { from = "joint.lower_ring",      to = "neck.upper_ring" },
+  { from = "capsule.lower_ring",    to = "joint.upper_ring" },
+  { from = "oxygen.outlet",         to = "engine.oxygen_inlet" },
+  { from = "alcohol.outlet",        to = "engine.fuel_inlet" },
+  { from = "booster_guidance.base", to = "neck.inside" },
+  { from = "guidance.base",         to = "capsule.inside" },
+  { from = "chutes.base",           to = "capsule.inside", height = "2.00 m" },
+  { from = "jets.tank",             to = "capsule.inside" },
+  { from = "horizon.base",          to = "capsule.inside" },
+  { from = "pressure.base",         to = "capsule.inside" },
+  { from = "skin.base",             to = "capsule.inside" },
+]
+
+[values]
+wind_allowance = "2000 Pa rad"
+
+[parts]
+alcohol          = "base.hop-alcohol-tank"
+booster_guidance = "base.hop-booster-guidance"
+capsule          = "base.hop-capsule"
+chutes           = "base.hop-chutes"
+engine           = "base.hop-engine"
+guidance         = "base.hop-guidance"
+horizon          = "base.horizon-scanner"
+jets             = "base.hop-jets"
+joint            = "base.hop-joint"
+middle           = "base.hop-middle"
+neck             = "base.hop-neck"
+oxygen           = "base.hop-oxygen-tank"
+pressure         = "base.pressure-gauge"
+skin             = "base.temperature-panel"
+tail             = "base.hop-tail"
+```
+
+The other reference vehicles are written the same way: the parts of their tables from the bottom up, ring on ring, and every box in the section, bus or capsule that its row names.
+
+**Its engine is of the same family as the one at the Stand, and isn't the same block.** GDD 12.3 says "the same engine", and CAM 2.10 says that the two are different. The supplied engine can lift this capsule, with little to spare:
+
+| Peroxide for | Liftoff, thrust over weight | Peak with walls as our formulas give them, km | Peak with walls 1.93 times as heavy, km |
+|---|---|---|---|
+| 118 s | 1.35 and 1.29 | 128 | 93 |
+| 133 s | 1.23 and 1.17 | 151 | 106 |
+| 143 s | 1.16 and 1.10 | 163 | 111 |
+
+The Redstone's walls weigh 1.93 times what STR-M2 computes (STR-M3), so the last column is the likely one. The first stand takes 250 kN (5.3), so an engine of 347 kN needs a larger one before the player can fire it there. What the GDD should say is asked in 6.5. Everything in this section holds for either answer but its numbers.
 
 ## 7.10 The reference probe, `base.longshot`
 
@@ -353,25 +423,27 @@ The probe of [CAM 2.9](../campaign/02-era-1-fire.md#29-the-long-shot), the small
 
 | Part | Dry, kg | What it holds, kg |
 |---|---|---|
-| `bus` | 97.2 |  |
-| `power` | 66.8 |  |
-| `radio` | 34.7 |  |
-| `jets` | 11.1 | 25 |
-| `plasma` | 3.0 |  |
-| `ions` | 3.3 |  |
-| `cosmic_rays` | 3.2 |  |
-| `waves` | 1.4 |  |
-| `glow` | 0.7 |  |
-| `field` | 5.6 |  |
+| `bus` | 97.8 |  |
+| `power` | 67.4 |  |
+| `radio` | 34.9 |  |
+| `jets` | 11.5 | 25 |
+| `plasma` | 3.2 |  |
+| `ions` | 3.5 |  |
+| `cosmic_rays` | 3.4 |  |
+| `waves` | 1.6 |  |
+| `glow` | 0.9 |  |
+| `field` | 5.8 |  |
 
-It weighs 252 kg with 25 kg of hydrazine, against the 260 kg for which the campaign document sizes the launcher.
+It weighs 255 kg with 25 kg of hydrazine, against the 260 kg for which the campaign document sizes the launcher.
+
+The blocks are called `base.longshot-` and the name of the part, such as `base.longshot-bus`. `power`, `radio`, `jets` and the instruments stand in the bus.
 
 | Part | Values that aren't defaults |
 |---|---|
-| `bus` | `spin` at 5 turns a minute, `diameter` 1.40 m, `height` 0.35 m, `box_volume` 45 L, `box_wall` 11.0 mm, `tolerant`, `blankets-shutters`, `spares` `cold` |
+| `bus` | `spin_rate` 5.0, `diameter` 1.40 m, `height` 0.35 m, `box_volume` 45 L, `box_wall` 11.0 mm, `tolerant`, `blankets-shutters`, `spares` `cold`. `rated_mass` settles at 255 kg |
 | `power` | `generator` `silicon-germanium`, `generators` 1, `cells` and `battery` `none`, `rated_power` 160 W |
 | `radio` | `2300-mhz`, `transmit_power` 8 W, `dish_diameter` 2.74 m, `carrier_share` 0.25, `slowest_rate` 2 bit/s, `convolutional`, `transponder` `fitted`, `spares` `cold` |
-| `jets` | `hydrazine`, `spinner`, 5 N, 25 kg, two strings |
+| `jets` | `propellant` `hydrazine`, `layout` `spinner`, `thrust` 5 N, `propellant_mass` 25 kg, `strings` 2 |
 | `plasma`, `ions`, `cosmic_rays`, `waves`, `glow`, `field` | `plasma-probe`, `low-energy-ions`, `cosmic-ray-telescope`, `plasma-wave-receiver`, `ultraviolet-photometer`, and `magnetometer` on a boom of 5.2 m |
 
 **Power against years.** Bus, radio and instruments draw 58.5 W, and a tenth is lost on the way, so 65 W have to be made. The three years are the edges and the middle of a crossing band as the planner may show it before the Study of the solar wind (CAM 2.9).
@@ -383,7 +455,7 @@ It weighs 252 kg with 25 kg of hydrazine, against the 260 kg for which the campa
 | 42 | 81 | 161 |
 | 83 | 49 | 98 |
 
-One generator carries the probe through the middle of the band and leaves it silent at the late edge. A second adds 57 kg with its box and carries all of it. So `power-later` shows three figures and no advice. When power runs short, instruments are switched off first and the radio last (THP-M11), and the sender alone needs about 32 W.
+One generator carries the probe through the middle of the band and leaves it silent at the late edge. A second one, with a control box for 320 W and electronics boxes of 60 L to hold it, adds 83 kg and carries all of it. So `power-later` shows three figures and no advice. When power runs short, loads go by their priority (9.1). The instruments go first and the sender later, which alone needs 32 W. What holds the probe's aim and hears the Earth goes last.
 
 **How far it is heard.** 121 au is where Voyager 1 left the bubble.
 
@@ -409,12 +481,12 @@ These four are for later milestones. Their packages settle the blocks. What stan
 
 | Stage | Empty, kg | Propellant, kg | Specific impulse in flight, s | Speed gained, m/s |
 |---|---|---|---|---|
-| First | 1,965 | 22,690 | 232 | 3,369 |
+| First | 1,985 | 22,690 | 232 | 3,364 |
 | Second | 430 | 3,700 | 278 | 4,187 |
 | Third | 75 | 420 | 278 | 3,451 |
-| **Together, 29,370 kg at liftoff** | | | | **11,007** |
+| **Together, 29,390 kg at liftoff** | | | | **11,002** |
 
-An orbit 300 km up takes about 7,730 m/s, plus some 1,500 to 1,700 lost to gravity and air, less 400 from the turning Earth. So 9.2 km/s are needed, and what is left over is the allowance for a first launcher. Both upper stages burn alcohol in engines with an area ratio near 25, whose specific impulse the script of document 03 gives. The payload is 90 kg, instrumented last stage not counted. A joint stands between each two stages, a fairing covers the last, and spin motors on the last joint keep it pointed (8.4).
+An orbit 300 km up takes about 7,730 m/s, plus some 1,500 to 1,700 lost to gravity and air, less 400 from the turning Earth. So about 9.0 km/s are needed. What is left over is the allowance for walls and fittings that turn out heavier than our formulas say (6.5). Both upper stages burn alcohol in engines with an area ratio near 25, whose specific impulse the script of document 03 gives. The payload is 90 kg, instrumented last stage not counted. A joint stands between each two stages, a fairing covers the last, and spin motors on the last joint keep it pointed (8.4).
 
 **The capsule launcher** (rungs 10 to 16) carries five to seven tonnes (CAM 2.9).
 
