@@ -1,0 +1,24 @@
+# The turned transfer orbit of ORB-V1b, around the Earth alone. The start is written out as the machine of Linux computed it,
+# because another machine's own sine gives another last digit.
+start = 0
+
+[craft]
+name = "probe"
+mass = 1000.0
+sunlit_area = 0.0
+about = "earth"
+r = [4289469.458596245, 4030805.2690309123, -3047171.7108135247]
+v = [-6376.020465580189, 7833.303486864303, 1386.4581045063928]
+
+[[body]]
+name = "earth"
+gm = 3.98600435507e14
+radius = 6378136.6
+at = [0.0, 0.0, 0.0]
+
+[[check]]
+id = "TST-07"
+quantity = "distance"
+from = "earth"
+below = 1e14
+state = "passing"

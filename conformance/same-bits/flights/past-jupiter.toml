@@ -1,0 +1,18 @@
+# The flight "past jupiter" of oracles/ground/passes.csv.
+start = -2528496000000000
+
+[craft]
+name = "probe"
+mass = 1000.0
+sunlit_area = 0.0
+about = "sun"
+r = [-700655166000.0, 350017730000.0, 139541673000.0]
+v = [-14123.4, -21498.1, -1891.0]
+targets = ["jupiter system"]
+
+[[check]]
+id = "TST-07"
+quantity = "distance"
+from = "jupiter system"
+below = 1e14
+state = "passing"

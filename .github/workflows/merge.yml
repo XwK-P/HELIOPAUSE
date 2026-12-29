@@ -247,6 +247,15 @@ jobs:
           shopt -s nullglob
           results=("$PWD"/handed/results-*/results.json)
           if [[ ${#results[@]} != 0 ]]; then
+            compared=true
+            .github/compare.sh "$COMMIT" linux arm > compared.txt 2>&1 || compared=false
+            sed 's/^/| /' compared.txt
+            if [[ $compared == false ]]; then
+              failed=$(sed -n 's/^same-bits: differs: /Linux and ARM differ: /p' compared.txt; sed -n 's/^FAIL  /Failed: /p' compared.txt)
+              [[ -z $failed ]] || refuse failure "$failed"
+              refuse error "The flights of Linux and ARM couldn't be compared. Ask again"
+            fi
+            results+=("$PWD/out/conformance/results.json")
             cargo xtask --in "$RUNNER_TEMP/next" settle "${results[@]}" 2> problems.txt || refuse failure "$(cat problems.txt)"
           fi
           git -C "$RUNNER_TEMP/next" diff --no-ext-diff --no-color "$COMMIT" -- conformance/register | tee settled.diff

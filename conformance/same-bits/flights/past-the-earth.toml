@@ -1,0 +1,18 @@
+# The flight "past the earth" of oracles/ground/passes.csv.
+start = 31691952000000000
+
+[craft]
+name = "probe"
+mass = 1000.0
+sunlit_area = 0.0
+about = "earth"
+r = [-1163434000.0, -716292000.0, 729101000.0]
+v = [1242.13, 929.4, -822.34]
+targets = ["earth", "moon"]
+
+[[check]]
+id = "TST-07"
+quantity = "distance"
+from = "earth"
+below = 1e14
+state = "passing"

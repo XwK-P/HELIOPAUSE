@@ -1,0 +1,17 @@
+# Artemis I in its orbit around the Moon, which crosses the edge of the Moon's sphere of influence (the flight of RUN-02).
+start = 7226928000000000
+
+[craft]
+name = "probe"
+mass = 1000.0
+sunlit_area = 0.0
+about = "earth"
+r = [1.003724939475734e8, -3.332745911178341e8, -1.789587298379947e8]
+v = [992.2304018289555, -34.83983008331119, -87.6603113203955]
+
+[[check]]
+id = "TST-07"
+quantity = "distance"
+from = "moon"
+below = 1e14
+state = "passing"
