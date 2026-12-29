@@ -784,7 +784,7 @@ Wind, and the drag, lift and damping of any shape a player builds.
 - builder, physics, size L, may start before [judge/stand](#judgestand) if Puyang allows working ahead
 - Starts after: [seat/interfaces](#seatinterfaces), [seat/inputs](#seatinputs), [stand/air](#standair), [seat/physics-tests](#seatphysics-tests)
 - Owns: `crates/sim-atmosphere`
-- Builds models: AER-M5, AER-M7 to M11
+- Builds models: AER-M5, AER-M7 to M11, AER-M20
 - Makes bigger: AER-M1
 
 <a id="seatentry"></a>**Come back through the air** (`seat/entry`)

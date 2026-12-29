@@ -12,7 +12,9 @@ Rows marked "not scored" have no tolerance that was set before the result was se
 
 Run: python check_mission_suborbital.py   (standard library and numpy)
 """
+import csv
 import math
+import os
 import time
 from bisect import bisect_right
 
@@ -90,6 +92,9 @@ def tab(X, Y, x):
     return Y[i] + (Y[i + 1] - Y[i]) * (x - X[i]) / (X[i + 1] - X[i])
 
 
+NOSE_RISE = ((0.7, 0.8, 0.9, 0.95, 1.0, 1.05, 1.1, 1.2, 1.4, 1.5), (0.0, 0.18, 0.35, 0.66, 0.97, 1.41, 1.37, 1.22, 1.06, 1.0))   # AER-M8
+
+
 def buildup(b, M, q, V, rho, p, a, on, S):
     """Axial coefficient of a slender finned rocket on area S: AER-M8 friction, forebody, boat-tail and base, AER-M11 base when firing."""
     if q < 1e-6:
@@ -103,6 +108,8 @@ def buildup(b, M, q, V, rho, p, a, on, S):
     top = (0.083 + 0.096 / 2.25) * k
     if M >= 1.5:
         C += (0.083 + 0.096 / (M * M)) * k
+    elif b.get("measured"):
+        C += top * tab(*NOSE_RISE, M) if M > 0.7 else 0.0
     elif M >= 1.1:
         C += top * (1.1 - 0.1 * (M - 1.1) / 0.4)
     elif M > 0.8:
@@ -783,17 +790,27 @@ def main():
              ("burn to depletion", dict(cut="depletion", mdry=base["cut"]["m"])))
     W = lambda d, x, top=1e9: (lambda h: (d, x) if h < top else (0.0, 0.0))
 
-    def mean_wind(h):                               # AER-M5 mean zonal wind at 28.4 N, halfway between summer and winter, heading 102 deg
-        u = 10.0 + 32.5 * math.exp(-((h - 12e3) / 5e3) ** 2) * math.exp(-((28.4 - 40) / 15) ** 2) if h > 2e3 else 10.0 * (max(h, 1.0) / 2e3) ** 0.14
-        return u * math.sin(RAD(102)), u * math.cos(RAD(102))
-    def random_wind(h):                             # AER-M5 one standard deviation along the track: 40% of the mean, at least 5 m/s
-        return max(5.0, 0.4 * mean_wind(h)[0]), 0.0
+    def seat_wind(name):                            # tables of oracles/seat/winds, see AER-M5
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../oracles/seat/winds", name), encoding="utf-8") as f:
+            return list(csv.DictReader(x for x in f if x[0] != "#"))
+    S5, C5 = math.sin(RAD(102)), math.cos(RAD(102))  # heading 102 deg
+    may = [[float(r[k]) for k in ("height_km", "east", "north", "east_spread", "north_spread")] for r in seat_wind("canaveral.csv") if r["month"] == "5"]
+    day = [(float(r["height_m"]), float(r["speed_mps"]), RAD(float(r["from_deg"]))) for r in seat_wind("1961-05-05.csv")]
+    kms, zs = [1e3 * r[0] for r in may], [r[0] for r in day]
+
+    def along(X, east, north):                      # wind along the track and to its right, from columns of east and north
+        return lambda h: (tab(X, [e * S5 + n * C5 for e, n in zip(east, north)], h), tab(X, [e * C5 - n * S5 for e, n in zip(east, north)], h))
+    mean_wind = along(kms, [r[1] for r in may], [r[2] for r in may])                            # mean of all May days at Cape Canaveral
+    day_wind = along(zs, [-V * math.sin(d) for _, V, d in day], [-V * math.cos(d) for _, V, d in day])   # balloon of the launch morning
+    def random_wind(h):                             # one standard deviation along the track
+        return tab(kms, [math.hypot(r[3] * S5, r[4] * C5) for r in may], h), 0.0
     items = (("thrust +1%", dict(kF=1.01)), ("specific impulse +1%", dict(kI=1.01)), ("liftoff mass +1%", dict(m0=mr3["m0"] * 1.01)),
              ("ascent drag +10%", dict(kD=1.1)), ("capsule drag +10%", dict(kDc=1.1)), ("air density +10% everywhere", dict(kA=1.1)),
              ("tilt program +1%", dict(kP=1.01)), ("cutoff speed +0.1%", dict(vcut=mr3["vcut"] * 1.001)), ("cutoff 0.1 s late", dict(late=.1)),
              ("launch heading +1 deg", dict(az=103.0)), ("tailwind 10 m/s, all heights", dict(wind=W(10, 0))),
              ("crosswind 10 m/s, all heights", dict(wind=W(0, 10))), ("tailwind 10 m/s, below 3 km", dict(wind=W(10, 0, 3048.))),
              ("crosswind 10 m/s, below 3 km", dict(wind=W(0, 10, 3048.))), ("mean wind of AER-M5", dict(wind=mean_wind)),
+             ("wind of the launch morning", dict(wind=day_wind)),
              ("random wind of AER-M5, 1 sigma", dict(wind=random_wind)), ("shutdown 0.1 s longer", dict(tau=0.48)),
              ("retrofire pitch +5 deg", dict(retro_pitch=39.0)), ("retrofire pitch reversed", dict(retro_pitch=-34.0)), ("no retrofire", dict(retro_t=None)))
     tabl = {}
@@ -817,6 +834,11 @@ def main():
         t = [(k * tabl[n, mname][0], n) for n, k in sig] + ([(3 * tabl["cutoff speed +0.1%", mname][0], "accelerometer 0.3%")] if mname == "cutoff on speed" else [])
         print("  one-sigma along-track error, %-18s %.1f km, largest part %.1f km from %s"
               % ((mname, math.sqrt(sum(x * x for x, _ in t))) + (lambda z: (abs(z[0]), z[1]))(max(t, key=lambda z: abs(z[0])))))
+
+    f = fly(mr3, dt=.1, body=dict(RED, measured=True))
+    d = shift(base, f, mr3)
+    print("  nose drag near the speed of sound by the measured table of AER-M8: %+.1f km, apogee %+.2f km, max q %.2f against %.2f kPa, cutoff %+.2f s, up %+.3f g"
+          % (d[0], (f["apo"][1] - base["apo"][1]) / 1e3, f["maxq"][1] / 1e3, base["maxq"][1] / 1e3, f["cut"]["t"] - base["cut"]["t"], f["gup"][1] - base["gup"][1]))
 
     head("SUB-A what leaving a model out costs: along track km / right km, apogee km, splashdown s, with the stored program and cutoff on speed")
     for n, kw in (("no oblateness (J2)", dict(kJ=0.0)), ("no air above 86 km", dict(ztop=86e3)), ("no shutdown tail", dict(tau=0.005)),

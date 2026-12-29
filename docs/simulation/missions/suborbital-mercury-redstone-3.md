@@ -7,7 +7,7 @@ The same code also flies Mercury-Redstone 4, Mercury-Redstone 2 and a V-2. The n
 | Decision | Reason |
 |---|---|
 | Build the first crewed suborbital flight from the 61 models in [section 5](#5-which-models-this-flight-needs), and leave the others for later | Leaving out the rest moves the splashdown by about 1 km or less where we could measure it |
-| Make "cut the engine at a measured speed" a part the player can fit | It cuts the splashdown error from 28 km to 6.5 km |
+| Make "cut the engine at a measured speed" a part the player can fit | It cuts the splashdown error from 28 km to 7 km |
 | Give every engine its own shutdown length | A tenth of a second is worth 2.4 km |
 | Don't tune the engine model to the published engine tables | They contradict themselves and the flights |
 
@@ -129,13 +129,16 @@ The nominal tilt program is stored against time, as the Redstone's was, and one 
 | Cutoff speed +0.1% | +1.4 | | |
 | Shutdown 0.1 s longer | +2.4 | +2.4 | +2.4 |
 | Tailwind 10 m/s at all heights | +7.9 | +8.5 | +8.5 |
-| Typical wind of AER-M5 for the site | +10.3 | +11.2 | +11.2 |
+| Mean wind of May over Cape Canaveral, from the tables of AER-M5 down to the ground | +3.6 | +4.0 | +4.0 |
+| Wind that a balloon measured on the launch morning | +2.5 | +3.1 | +3.1 |
 | No retrofire | +23.7 | +23.7 | +23.7 |
-| **All errors together, one standard deviation** | **6.5** | **28.3** | **9.6** |
+| **All errors together, one standard deviation** | **7.2** | **28.5** | **10.1** |
 
-A crosswind of 10 m/s moves the point 8.2 km sideways, and 1° of launch heading moves it 8.7 km. About half of the wind's effect comes from below 3 km, mostly while drifting under the main parachute. On an uncrewed test in March 1961, a 119-knot jet stream carried the impact 10 km farther than expected [2].
+A crosswind of 10 m/s moves the point 8.2 km sideways, and 1° of launch heading moves it 8.7 km. About half of the wind's effect comes from below 3 km, mostly while drifting under the main parachute. On an uncrewed test in March 1961, a 119-knot jet stream carried the impact 10 km farther than expected [2]. The wind of Shepard's own morning is known from a balloon sounding, in `oracles/seat/winds/1961-05-05.csv`. It was light, at most 11 m/s below 10 km and 30 m/s at 14 km, so it explains little of the 16 km by which the model misses the splashdown point.
 
 The last row uses the unit spreads of [PRE-M2](../15-prediction-and-explanation.md#pre-m2-starting-widths) for thrust (0.7%), specific impulse (0.5%) and ascent drag (0.5%), the random wind of AER-M5, and our estimates for the rest: 0.3% in mass and accelerometer scale, 0.5% in tilt, and 3% in capsule drag and air density. All of these are fixed when the hardware is built, or by place and time for the weather, so the same flight always ends at the same point.
+
+The drag of the nose follows an older rule for speeds near that of sound. The script also flies the measured table that AER-M8 has now. It lowers the greatest dynamic pressure by 0.5 kPa, 2% closer to the flight, and delays cutoff by 0.1 s.
 
 With speed cutoff, wind causes most of the error. With a timer, thrust does. In the game, a rocket that stops its engine on a clock should therefore scatter widely until the player learns its thrust on the test stand or fits an accelerometer. Once the engine has stopped, most of the uncertainty is gone. On the real flight, the point computed just after cutoff was within 3 miles of where the capsule was picked up [1].
 

@@ -1,0 +1,36 @@
+# How long and how far a wind lasts: correlations of the departures from the month's mean, each over the month's spread [1].
+# hours: with the wind at the same height that many hours later. km_up: with the wind that much higher at the same time.
+site,height_km,hours,km_up,east,north
+canaveral,5,12,0,0.82,0.66
+canaveral,5,24,0,0.66,0.46
+canaveral,5,48,0,0.40,0.17
+canaveral,10,12,0,0.82,0.73
+canaveral,10,24,0,0.68,0.53
+canaveral,10,48,0,0.45,0.25
+canaveral,12,12,0,0.83,0.78
+canaveral,12,24,0,0.70,0.58
+canaveral,12,48,0,0.47,0.30
+canaveral,5,0,5,0.65,0.55
+canaveral,10,0,5,0.71,0.67
+kourou,5,12,0,0.67,0.42
+kourou,5,24,0,0.56,0.21
+kourou,5,48,0,0.30,-0.05
+kourou,10,12,0,0.81,0.67
+kourou,10,24,0,0.70,0.49
+kourou,10,48,0,0.48,0.22
+kourou,12,12,0,0.83,0.69
+kourou,12,24,0,0.69,0.50
+kourou,12,48,0,0.48,0.20
+kourou,5,0,5,0.12,0.00
+kourou,10,0,5,0.45,0.27
+kodiak,5,12,0,0.73,0.70
+kodiak,5,24,0,0.54,0.46
+kodiak,5,48,0,0.37,0.25
+kodiak,10,12,0,0.72,0.70
+kodiak,10,24,0,0.50,0.45
+kodiak,10,48,0,0.34,0.24
+kodiak,12,12,0,0.80,0.77
+kodiak,12,24,0,0.63,0.55
+kodiak,12,48,0,0.44,0.32
+kodiak,5,0,5,0.79,0.78
+kodiak,10,0,5,0.72,0.75

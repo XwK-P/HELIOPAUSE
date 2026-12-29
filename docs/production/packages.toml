@@ -1450,7 +1450,7 @@ early = "allowed"
 what = "Wind, and the drag, lift and damping of any shape a player builds."
 needs = ["seat/interfaces", "seat/inputs", "stand/air", "seat/physics-tests"]
 owns = ["crates/sim-atmosphere"]
-models = ["AER-M5", "AER-M7", "AER-M8", "AER-M9", "AER-M10", "AER-M11"]
+models = ["AER-M5", "AER-M7", "AER-M8", "AER-M9", "AER-M10", "AER-M11", "AER-M20"]
 extends = ["AER-M1"]
 
 [[package]]
