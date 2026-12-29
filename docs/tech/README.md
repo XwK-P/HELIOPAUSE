@@ -2,7 +2,7 @@
 
 These documents say how HELIOPAUSE is built, by AI agents, so that a wrong answer is caught by a machine and a dull one by Puyang. The game is one simulation of the whole campaign with a picture drawn around it. The simulation is ours, runs without a screen, and gives the same result every time. For the picture we use the free Bevy engine with our own drawing code for planets, plumes, clouds and sky, which Puyang chose on 2026-12-25.
 
-Status: approved by Puyang, 2026-12-25. No game code exists yet.
+Status: approved by Puyang, 2026-12-25.
 
 ## The documents
 
@@ -38,7 +38,7 @@ To read only two, read 00 and 09. What the game is comes from the [game design d
 
 | Tried in small programs | Not tried yet |
 |---|---|
-| A true-size Earth and a spacecraft in one picture, without a graphics card | Any real graphics card. No frame rate here is measured |
+| A true-size Earth and a spacecraft in one picture, without a graphics card | How fast a planet draws. The night engine is the only scene timed on a real graphics card, Puyang's Mac mini ([measured](x01-night-engine.md#what-it-costs)). Every other frame rate here is an estimate |
 | The same orbit, bit for bit, on three kinds of Intel build, an emulated ARM processor and in a browser format | Real Macs, real Windows machines |
 | Four landers touching down at once with a ready-made physics library, which we then dropped because it can't be saved exactly | Our own model of legs, soil and docking, up to 500 tons and on rough ground |
 | A runaway script stopped at exactly the same instruction, in a ready-made engine and in a prototype of ours | The real Procedure machine |
@@ -55,11 +55,11 @@ Choices about the game itself are listed in the [game design document](../design
 
 | When | Decision | If you don't answer |
 |---|---|---|
-| Now | Will you judge two test scenes on your Mac mini? ([09](09-risks-and-first-experiments.md)). With its M6 and 16 GB we aim for a 1080p picture at 30 frames a second or better ([08](08-platforms-and-performance.md), section 3) | Feature work waits, because X-01 needs your judgment and X-03 needs your Mac |
-| Only if GitHub still refuses our test runs | Fix the payment problem on GitHub ([07](07-testing-and-build.md)) | GitHub starts no test machine. X-08 waits, and all feature work waits for it |
+| Soon | Will you judge the night engine, and later the view from space to the ground? ([09](09-risks-and-first-experiments.md), X-01 and X-02). On your Mac mini the night engine runs at 115 frames a second on average, at the lowest settings. We send it when its last pictures are ready | Feature work waits, because X-01 needs your judgment |
+| Now | Add the rule on GitHub that lets only tested changes into the main branch, first for a practice branch ([production plan](../production/production-plan.md#2-what-we-need-from-puyang)) | We keep merging by hand, and the interfaces of The Stand wait |
 | Before The Seat, then before orbit and return | A new limit. It covers a rented machine with a graphics card, about $31 a month, and days on a gaming PC, for which we have no quote. Other test machines are free ([07](07-testing-and-build.md)) | The next milestone's code doesn't start. We warn you at 75% and work stops at the limit |
 | Before The Stand | An Apple developer membership, $99 a year, so that a Mac opens our nightly builds ([07](07-testing-and-build.md)) | You must override a warning to open each build, players with a Mac can't open the game, so The Stand can't be judged, and we can't release on the Mac |
-| Before The Stand is judged | Your time and test players. We guess two hours of play per milestone, plus X-01 to X-03. Someone must find at least eight first-time players per gate and five people who have never coded (X-12) | The milestone waits. Nobody has been asked to find players yet |
+| Before The Stand is judged | Your time and test players. We guess two hours of play per milestone, plus X-01 and X-02. Someone must find at least eight first-time players per gate and five people who have never coded (X-12) | The milestone waits. Nobody has been asked to find players yet |
 | Before The Seat | A Windows gaming PC for regular use, bought or rented ([08](08-platforms-and-performance.md)) | Rented by the day |
 | Before orbit and return | Music, bought or commissioned ([06](06-content-and-assets.md)) | The milestone can't be finished |
 | After orbit and return | The license of a speech tool for the synthetic radio voices, if the one we pick isn't free ([06](06-content-and-assets.md)) | Radio stays as captions unless a free speech tool is good enough |
