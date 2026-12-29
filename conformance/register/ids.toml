@@ -930,7 +930,7 @@ SWX-V9f = { in = "docs/simulation/08-space-weather-and-radiation.md", limit = "5
 SWX-V9g = { in = "docs/simulation/08-space-weather-and-radiation.md", limit = "50%", words = "c9e4be19" }
 SWX-V9h = { in = "docs/simulation/08-space-weather-and-radiation.md", limit = "50%", words = "c9e4be19" }
 SWX-V9i = { in = "docs/simulation/08-space-weather-and-radiation.md", limit = "50%", words = "9ec6441d" }
-TCH-01 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "d80158d9" }
+TCH-01 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "7d5f686b" }
 TCH-02 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "0bf9b8f8" }
 TCH-03 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "03edab5b" }
 TCH-04 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "167761a1" }
@@ -941,6 +941,18 @@ TCH-08 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "92
 TCH-09 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "12783b70" }
 TCH-10 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "0b477479" }
 TCH-11 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "a7f5f806" }
+TCH-12 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "fc39b7ca" }
+TCH-13 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "47b7a4fe" }
+TCH-14 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "8e429559" }
+TCH-15 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "c6a2864d" }
+TCH-16 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "968fcaa5" }
+TCH-17 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "581d595b" }
+TCH-18 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "f2c44265" }
+TCH-19 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "21af966c" }
+TCH-20 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "256aae39" }
+TCH-21 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "dc7f62d5" }
+TCH-22 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "060c16a7" }
+TCH-23 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "7db7d2ec" }
 THP-V1 = { in = "docs/simulation/06-thermal-and-power.md", limit = "0.1", words = "c98f7100" }
 THP-V10 = { in = "docs/simulation/06-thermal-and-power.md", limit = "5%", words = "91efaacc" }
 THP-V11a = { in = "docs/simulation/06-thermal-and-power.md", limit = "5%", words = "9d05bf9b" }
