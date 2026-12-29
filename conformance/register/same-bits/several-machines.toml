@@ -39,7 +39,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "A comparison that says nothing would look like machines that agree. So a bit in a file, a bit in one result of a function, and answers that are missing are planted, and each must be named with its machine."
 
 [[check]]
@@ -50,7 +50,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "A machine always agrees with itself, and two old programs may agree as well. So a sheet that is missing, two of one machine, or one of a wrong or unknown commit must not pass."
 
 [[check]]
@@ -61,7 +61,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The two smallest numbers above rest on these counts."
 
 [[check]]
@@ -72,7 +72,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "A recorded hash stops nothing yet, so somebody has to be told that a flight is no longer as recorded."
 
 [[check]]
@@ -83,7 +83,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "Two lines of every comparison are always shown, and GitHub's machines obey some lines. So what a sheet or its folder says is cut and cleaned before."
 
 [[check]]
@@ -94,5 +94,5 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "An empty sheet, or one that was cut off, would compare fewer answers than there are. A question that helio refused on every machine calculated nothing, so only the place of a craft after its impact may be refused. The files come from other machines, and nothing in them may give an order to the one that reads them."
