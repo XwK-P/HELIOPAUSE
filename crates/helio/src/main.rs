@@ -6,6 +6,7 @@ mod fly;
 mod probe;
 mod scenario;
 
+use std::io::Write;
 use std::process::ExitCode;
 
 const HELP: &str = "\
@@ -27,16 +28,21 @@ const BAD_INPUT: u8 = 2;
 const CRASH: u8 = 3;
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
     // The message of the panic is already written when it gets here.
-    match std::panic::catch_unwind(|| command(&args)) {
+    match std::panic::catch_unwind(|| command(&words()?)) {
         Ok(Ok(code)) => code,
         Ok(Err(message)) => {
-            eprintln!("{message}\n\nhelio help tells what it understands.");
+            // Whether anybody reads this changes nothing.
+            let _ = writeln!(std::io::stderr(), "{message}\n\nhelio help tells what it understands.");
             ExitCode::from(BAD_INPUT)
         }
         Err(_) => ExitCode::from(CRASH),
     }
+}
+
+/// What stands behind the name of the program.
+fn words() -> Result<Vec<String>, String> {
+    std::env::args_os().skip(1).map(|word| word.into_string().map_err(|word| format!("{} is not text.", word.display()))).collect()
 }
 
 fn command(args: &[String]) -> Result<ExitCode, String> {

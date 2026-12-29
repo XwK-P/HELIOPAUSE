@@ -38,6 +38,8 @@ struct Outcome<'a> {
     value: Option<f64>,
     limit: f64,
     unit: &'static str,
+    /// The commit, if the build was told one.
+    build: Option<&'static str>,
     hash: String,
     repeat: String,
 }
@@ -59,19 +61,19 @@ pub fn run(path: &str, options: &[String]) -> Result<ExitCode, String> {
         let outcome = judge(&probe, check, format!("helio run {path} --until {}", until.0))?;
         println!("{}", serde_json::to_string(&outcome).map_err(|e| e.to_string())?);
         if outcome.status == "fail" && check.state == Expected::Passing {
-            eprintln!("{} is {:?} {} from {} and not below {}.", check.id, outcome.value, outcome.unit, check.from, check.below);
+            let what = outcome.value.map_or("the craft is gone".into(), |value| format!("{value} m from {}, not below {}", check.from, check.below));
+            eprintln!("{}: {what}.", check.id);
             code = ExitCode::from(FAILED);
         }
     }
     Ok(code)
 }
 
-/// Flies to the end, or returns the exit code of the limit that it broke.
+/// Flies to the end, which must be a grid time, or returns the exit code of the limit that it broke.
 fn fly(probe: &mut Probe, until: SimTime, options: &Options) -> Result<Option<u8>, String> {
     let begun = Instant::now();
     let crash = options.crash_at.unwrap_or(SimTime(i64::MAX));
-    while probe.clock() < until {
-        probe.call(until.min(crash.min(until).ceil_to_grid()), Effort { passes: PASSES, look_ahead: SimDuration(0) })?;
+    loop {
         if probe.clock() >= crash {
             panic!("The clock is at {}, and --crash-at asked for a crash.", probe.clock().0);
         }
@@ -83,14 +85,17 @@ fn fly(probe: &mut Probe, until: SimTime, options: &Options) -> Result<Option<u8
             eprintln!("The flight takes longer than allowed. It got to {}.", probe.clock().0);
             return Ok(Some(TOO_LATE));
         }
+        if probe.clock() >= until {
+            return Ok(None);
+        }
+        probe.call(until.min(crash.min(until).ceil_to_grid()), Effort { passes: PASSES, look_ahead: SimDuration(0) })?;
     }
-    Ok(None)
 }
 
 fn judge<'a>(probe: &Probe, check: &'a Check, repeat: String) -> Result<Outcome<'a>, String> {
     let Quantity::Distance = check.quantity;
     let from = FrameId::Body(body(probe.sky(), &check.from)?);
-    let value = probe.truth(from).map(|(state, _)| state.r.length());
+    let value = probe.truth(from).ok().map(|(state, _)| state.r.length());
     Ok(Outcome {
         schema: "helio.result.1",
         check: &check.id,
@@ -99,6 +104,7 @@ fn judge<'a>(probe: &Probe, check: &'a Check, repeat: String) -> Result<Outcome<
         value,
         limit: check.below,
         unit: "m",
+        build: option_env!("HELIO_BUILD"),
         hash: format!("{:016x}", probe.runner.hash().0),
         repeat,
     })
@@ -131,4 +137,44 @@ fn time(option: &str, value: &str, start: SimTime) -> Result<SimTime, String> {
 
 fn seconds(value: &str) -> Result<Duration, String> {
     Duration::try_from_secs_f64(crate::number("--seconds", value)?).map_err(|e| format!("--seconds: {e}."))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::scenario::tests::GOOD;
+
+    fn read(words: &str) -> Result<Options, String> {
+        Options::read(&words.split(' ').map(String::from).collect::<Vec<_>>(), SimTime(100))
+    }
+
+    #[test]
+    fn options_come_once_with_a_value_and_no_earlier_than_the_start() {
+        assert!(read("--until 100 --crash-at 100 --work 0 --seconds 0.5").is_ok());
+        for bad in ["--until", "--until 99", "--until 100 --until 100", "--work -1", "--seconds -1", "--seconds nan", "--csv file"] {
+            assert!(read(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_work_allowed_may_be_used_up() {
+        let scenario = Scenario::from_text(GOOD).expect("it can be used");
+        let until = scenario.world.clock.plus(SimDuration::from_seconds(3600)).ceil_to_grid();
+        let flown = |work| {
+            let mut probe = Probe::new(&scenario);
+            let over = fly(&mut probe, until, &Options { work, ..Options::default() }).expect("it flies");
+            (over, probe.runner.evaluations())
+        };
+        let (_, needed) = flown(None);
+        assert!(needed > 0);
+        assert_eq!([flown(Some(needed)).0, flown(Some(needed - 1)).0], [None, Some(TOO_MUCH_WORK)]);
+    }
+
+    #[test]
+    #[should_panic(expected = "--crash-at asked for a crash")]
+    fn it_crashes_also_if_that_is_asked_for_at_the_start() {
+        let scenario = Scenario::from_text(GOOD).expect("it can be used");
+        let start = scenario.world.clock;
+        let _ = fly(&mut Probe::new(&scenario), start, &Options { crash_at: Some(start), ..Options::default() });
+    }
 }

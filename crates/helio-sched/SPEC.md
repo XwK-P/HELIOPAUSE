@@ -15,8 +15,8 @@ Moves the campaign clock: which object is computed how far, and when what is kno
 **Rules**
 - How the time is split into calls, `Effort::passes` and `Effort::look_ahead` change nothing in the World or the history. Everything ahead of the clock can be worked out again: a Runner made anew from its World goes on in the same way.
 - An event is told when the clock has passed it, and never before.
-- The lead time is 60 s. Warp stops that long before an impact, or at the next grid time if the impact is found later than that. It stops once for each impact.
-- A craft whose numbers aren't finite is a fault (docs/tech/02, section 16). The clock stops one lead time before, wherever that was found, and `advance` returns `Progress::Fault` from then on. This result is ours: docs/tech/01 has none for it.
-- A command that comes to a craft that no longer exists, or names a body that isn't there, is refused with an event.
+- The lead time is 60 s. Warp stops that long before an impact, or at the next grid time if the impact is found later than that. It stops once for each impact. The first command that changes a craft's path has to clear `warned`, or the next impact comes without a stop.
+- A craft whose numbers aren't finite is a fault (docs/tech/02, section 16). The clock stops one lead time before, wherever that was found, and `advance` returns `Progress::Fault` from then on. Commands due at that time go on waiting, so the World is that of the last commit.
+- A command to a craft that isn't there when its time comes, or that names a body that isn't there, is refused with an event. `apply` can't tell, because then it would matter how early a command was sent.
 
-**Left out**, because one coasting craft doesn't need it: `Executor` and `NeedsData` (nothing runs in parallel or is loaded), `publish`, `rehearsal`, `what_if`, scenes, pairs, and all regimes but Coast. `allow_campaign` is kept in the World and used by nothing yet.
+**Left out**, because one coasting craft doesn't need it: the fault of 1,000 events at one time, stops ahead of a closest approach or a change of sphere, `Executor` and `NeedsData` (nothing runs in parallel or is loaded), `publish`, `rehearsal`, `what_if`, scenes, pairs, and all regimes but Coast. Warp stops on the true path here. In the game it stops on what the agency can know by then (docs/tech/02, sections 7 and 12). `allow_campaign` is kept in the World and used by nothing yet.

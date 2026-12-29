@@ -97,7 +97,8 @@ helio_math::state! {
         saved pub targets: Vec<BodyId>,
         /// The body that its numbers are kept about by command.
         saved pub held: Option<BodyId>,
-        /// Whether the clock has stopped ahead of its impact, which it does once.
+        /// Whether the clock has stopped ahead of its impact, which it does once. A command that changes the path has to clear
+        /// it. `HoldOrigin` doesn't change it.
         saved pub warned: bool,
         saved pub coast: Coast,
     }
@@ -113,10 +114,14 @@ impl Craft {
     /// what the agency knows.
     pub fn truth(&self, sky: &Ephemeris, clock: SimTime, from: FrameId) -> State {
         let Coast { at, origin, state, .. } = self.coast;
-        match self.flight(sky).leg(&self.coast, &mut 0) {
-            Ok(leg) if clock > at => leg.seen_from(sky, from, clock),
-            _ => sky.shift(FrameId::Body(origin), from, at.into()).apply(state, FrameId::Body(origin)),
+        if clock > at
+            && let Ok(leg) = self.flight(sky).leg(&self.coast, &mut 0)
+        {
+            return leg.seen_from(sky, from, clock);
         }
+        // The scheduler lets the clock pass no time that it has no step for.
+        debug_assert!(clock == at, "the craft's place isn't known at the clock");
+        sky.shift(FrameId::Body(origin), from, at.into()).apply(state, FrameId::Body(origin))
     }
 }
 
@@ -165,12 +170,23 @@ mod tests {
         let sky = Ephemeris::at_rest(vec![(Body::still("sun", 1.0, 1.0, None), DVec3::ZERO)]);
         let first = State { r: DVec3::new(1e6, 0.0, 0.0), v: DVec3::new(0.0, 1e3, 0.0) };
         let bulk = Bulk { mass: 1.0, sunlit_area: 0.0 };
-        let coast = Flight { sky: &sky, bulk, targets: &[], held: None }.begin(SimTime(0), FrameId::Barycentric, first);
-        let craft = Craft { name: "probe".into(), bulk, targets: vec![], held: None, warned: false, coast };
+        let targets = vec![BodyId(0)];
+        let coast = Flight { sky: &sky, bulk, targets: &targets, held: None }.begin(SimTime(0), FrameId::Barycentric, first);
+        let craft = Craft { name: "probe".into(), bulk, targets, held: None, warned: false, coast };
         let mut world = World::new(SimTime(0), DataHash(sky.digest()));
         world.crafts.0.insert(ObjectId(1), craft.clone());
         world.crafts.0.insert(ObjectId(2), craft);
+        world.waiting.insert((SimTime(1), 1, 1), hold(1, Some(BodyId(1))));
         world
+    }
+
+    fn hold(craft: u64, origin: Option<BodyId>) -> Command {
+        Command::HoldOrigin { craft: ObjectId(craft), origin }
+    }
+
+    /// Puts something else in the place of the command that waits.
+    fn wait_for(world: &mut World, key: (i64, u32, u64), command: Command) {
+        world.waiting = [((SimTime(key.0), key.1, key.2), command)].into();
     }
 
     /// The hash sees every part of the state, down to the last bit of a number.
@@ -178,14 +194,24 @@ mod tests {
     fn any_change_of_state_changes_the_hash() {
         let first = world().hash();
         assert_eq!(world().hash(), first);
-        let changes: [fn(&mut World); 17] = [
+        let changes: [fn(&mut World); 28] = [
             |w| w.clock.0 += 1,
             |w| w.data.0 += 1,
             |w| w.allow_campaign = true,
             |w| w.event_count += 1,
             |w| assert_eq!(w.next_number.insert(0, 0), None),
-            |w| assert_eq!(w.waiting.insert((SimTime(1), 0, 0), Command::AllowCampaign(false)), None),
+            |w| w.waiting.clear(),
+            |w| wait_for(w, (2, 1, 1), hold(1, Some(BodyId(1)))),
+            |w| wait_for(w, (1, 2, 1), hold(1, Some(BodyId(1)))),
+            |w| wait_for(w, (1, 1, 2), hold(1, Some(BodyId(1)))),
+            |w| wait_for(w, (1, 1, 1), hold(2, Some(BodyId(1)))),
+            |w| wait_for(w, (1, 1, 1), hold(1, Some(BodyId(0)))),
+            |w| wait_for(w, (1, 1, 1), hold(1, None)),
             |w| drop(w.crafts.0.remove(&ObjectId(2))),
+            |w| {
+                let second = w.crafts.0.remove(&ObjectId(2)).expect("it is there");
+                w.crafts.0.insert(ObjectId(3), second);
+            },
             |w| craft(w).bulk.mass += 1e-15,
             |w| craft(w).bulk.sunlit_area = -0.0,
             |w| craft(w).targets.push(BodyId(0)),
@@ -195,13 +221,23 @@ mod tests {
             |w| craft(w).coast.origin.0 += 1,
             |w| craft(w).coast.state.v.z += 1e-300,
             |w| craft(w).coast.step.0 += 1,
+            |w| craft(w).coast.sides.outbound ^= true,
             |w| craft(w).coast.sides.above ^= true,
+            |w| craft(w).coast.sides.inside[0] ^= true,
+            |w| craft(w).coast.sides.underground[0] ^= true,
+            |w| craft(w).coast.sides.receding[0] ^= true,
         ];
         for (n, change) in changes.iter().enumerate() {
             let mut changed = world();
             change(&mut changed);
             assert_ne!(changed.hash(), first, "change {n}");
         }
+        let allowing = [false, true].map(|allow| {
+            let mut changed = world();
+            wait_for(&mut changed, (1, 1, 1), Command::AllowCampaign(allow));
+            changed.hash()
+        });
+        assert_ne!(allowing[0], allowing[1]);
     }
 
     fn craft(world: &mut World) -> &mut Craft {

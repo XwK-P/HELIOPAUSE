@@ -87,7 +87,7 @@ fn carry_out(probe: &mut Probe, request: Request) -> Result<Value, String> {
             Ok(json!({"clock": probe.clock().0}))
         }
         Request::Truth { from } => {
-            let (state, origin) = probe.truth(frame(sky, &from)?).ok_or("The craft is gone.")?;
+            let (state, origin) = probe.truth(frame(sky, &from)?)?;
             let mut answer = told(state);
             answer["clock"] = json!(probe.clock().0);
             answer["origin"] = json!(sky.body(origin).name);
@@ -96,7 +96,7 @@ fn carry_out(probe: &mut Probe, request: Request) -> Result<Value, String> {
         Request::Body { name, from, at } => Ok(told(sky.state(body(sky, &name)?, frame(sky, &from)?, known(sky, SimTime(at))?.into()))),
         Request::Axes { body: name, at } => {
             // The axes belong to the planet and not to its system.
-            let planet = |full: &str| full.strip_suffix(" system").unwrap_or(full) == name;
+            let planet = |full: &str| full == name || full.strip_suffix(" system") == Some(&name);
             let (id, _) = sky.bodies().find(|(_, body)| planet(&body.name)).ok_or(format!("There is no body called {name}."))?;
             let axes = sky.axes(id, known(sky, SimTime(at))?.into());
             Ok(json!({"axes": [axes.prime.to_array(), axes.east.to_array(), axes.pole.to_array()]}))
@@ -145,4 +145,48 @@ fn name(kind: EventKind) -> &'static str {
 
 fn told(state: State) -> Value {
     json!({"r": state.r.to_array(), "v": state.v.to_array()})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::scenario::tests::GOOD;
+
+    /// A probe that starts at time zero.
+    fn probe() -> Probe {
+        Probe::new(&Scenario::from_text(&GOOD.replace("\"1977-09-05T12:56:00Z\"", "0")).expect("it can be used"))
+    }
+
+    fn ask(probe: &mut Probe, request: &str) -> Result<Value, String> {
+        answer(probe, request.as_bytes())
+    }
+
+    #[test]
+    fn a_warp_factor_is_sixty_calls_a_second() {
+        // At 0.5 times real time each goes 1/120 s further, which is less than a grid time. At 0.600003 it is a little more.
+        for (warp, calls) in [("0.5", 100), ("0.6", 100), ("0.600003", 50), ("1", 50), ("60", 1), ("1e9", 1)] {
+            let answer = ask(&mut probe(), &format!("{{\"do\":\"advance\",\"until\":10000000,\"warp\":{warp}}}"));
+            assert_eq!(answer, Ok(json!({"clock": 10_000_000, "calls": calls})), "at {warp}");
+        }
+    }
+
+    #[test]
+    fn looks_as_far_ahead_as_asked() {
+        let work = |look_ahead: &str| {
+            let mut probe = probe();
+            ask(&mut probe, &format!("{{\"do\":\"advance\",\"until\":100000{look_ahead}}}")).expect("it can");
+            probe.runner.evaluations()
+        };
+        assert_eq!(work(""), work(",\"look_ahead\":0"));
+        assert!(work(",\"look_ahead\":864000000000000") > work(""));
+    }
+
+    #[test]
+    fn refuses_what_makes_no_sense_and_goes_on() {
+        let mut probe = probe();
+        for more in ["\"until\":1", "\"until\":-100000", "\"until\":100000,\"warp\":0", "\"until\":100000,\"warp\":-1", "\"until\":100000,\"look_ahead\":-1"] {
+            assert!(ask(&mut probe, &format!("{{\"do\":\"advance\",{more}}}")).is_err(), "{more}");
+        }
+        assert_eq!(ask(&mut probe, "{\"do\":\"advance\",\"until\":0}"), Ok(json!({"clock": 0, "calls": 0})));
+    }
 }

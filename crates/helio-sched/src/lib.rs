@@ -8,6 +8,8 @@ extern crate alloc;
 
 mod ahead;
 #[cfg(test)]
+mod random;
+#[cfg(test)]
 mod tests;
 
 use alloc::collections::BTreeMap;
@@ -109,19 +111,19 @@ impl Runner {
         Runner { world, ahead: BTreeMap::new(), history: HistoryBatch::default(), evaluations: 0 }
     }
 
-    /// Queues a command for the first grid time at or after its own, which must be later than the clock.
+    /// Queues a command for the first grid time at or after its own, which must be later than the clock. Whether its craft is
+    /// still there is asked when that time comes, so it doesn't matter how early a command was sent.
     pub fn apply(&mut self, c: Stamped) -> Result<(), Malformed> {
         let expected = self.world.next_number.get(&c.source.0).copied().unwrap_or(0);
         if c.at <= self.world.clock {
             return Err(Malformed::TooLate);
         }
+        // No sky is known for longer, and such a time might not round up.
+        if c.at.0 > i64::MAX / 2 {
+            return Err(Malformed::BadValue);
+        }
         if c.seq != expected {
             return Err(Malformed::WrongNumber { expected });
-        }
-        if let Command::HoldOrigin { craft, .. } = c.cmd
-            && !self.world.crafts.0.contains_key(&craft)
-        {
-            return Err(Malformed::UnknownTarget);
         }
         self.world.next_number.insert(c.source.0, expected + 1);
         self.world.waiting.insert((c.at.ceil_to_grid(), c.source.0, c.seq), c.cmd);
@@ -139,9 +141,15 @@ impl Runner {
             if self.world.clock >= until {
                 break;
             }
+            let is_due = self.world.waiting.first_key_value().is_some_and(|((at, _, _), _)| *at <= self.world.clock);
+            let kept = is_due.then(|| self.clone());
             self.deliver(sky);
             self.extend(sky, effort.look_ahead);
             if let Some(object) = self.fault() {
+                // The World stays at the last commit, and there these commands still waited.
+                if let Some(kept) = kept {
+                    *self = kept;
+                }
                 return Progress::Fault(self.world.clock, object);
             }
             let (next, stop) = self.next(until);
@@ -173,7 +181,7 @@ impl Runner {
     /// Computes whole steps past the search horizon.
     fn extend(&mut self, sky: &Ephemeris, look_ahead: SimDuration) {
         let clock = self.world.clock;
-        let look_ahead = look_ahead.min(sky.known().1.since(clock));
+        let look_ahead = look_ahead.max(SimDuration(0)).min(sky.known().1.since(clock));
         // One grid time more, so that the clock can move by at least that.
         let horizon = clock.plus(look_ahead).plus(LEAD).plus_ticks(GRID_TICKS);
         for (id, craft) in &self.world.crafts.0 {
@@ -218,7 +226,8 @@ impl Runner {
             }
             is_there
         });
-        told.sort_by_key(|(event, id)| (event.at, *id));
+        // Those of one time stay in the order of the objects.
+        told.sort_by_key(|(event, _)| event.at);
         for (event, id) in told {
             self.log(event.at, id, What::Flight(event.kind, event.body));
         }

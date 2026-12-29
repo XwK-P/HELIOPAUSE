@@ -96,7 +96,7 @@ impl Scenario {
         Scenario::from_text(&text).map_err(|e| format!("{path}: {e}"))
     }
 
-    fn from_text(text: &str) -> Result<Scenario, String> {
+    pub fn from_text(text: &str) -> Result<Scenario, String> {
         let file: File = toml::from_str(text).map_err(|e| e.to_string())?;
         let sky = if file.body.is_empty() { real_sky()? } else { made_sky(file.body)? };
         let start = match file.start {
@@ -184,19 +184,22 @@ pub fn known(sky: &Ephemeris, at: SimTime) -> Result<SimTime, String> {
     if sky.is_known(at) { Ok(at) } else { Err(format!("Where the bodies are at {} is not known.", at.0)) }
 }
 
+/// Beyond this the square of a distance or its cube over a pull may not be a number any more.
+const LARGEST: f64 = 1e30;
+
 fn finite(what: &str, values: &[f64]) -> Result<(), String> {
-    if values.iter().all(|x| x.is_finite()) { Ok(()) } else { Err(format!("{what} is not a number.")) }
+    if values.iter().all(|x| x.abs() <= LARGEST) { Ok(()) } else { Err(format!("{what} is not a number up to {LARGEST:e}.")) }
 }
 
 fn above_zero(what: &str, value: f64) -> Result<(), String> {
-    if value.is_finite() && value > 0.0 { Ok(()) } else { Err(format!("{what} is not a number above zero.")) }
+    if value > 0.0 { finite(what, &[value]) } else { Err(format!("{what} is not a number above zero.")) }
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
 
-    const GOOD: &str = r#"
+    pub const GOOD: &str = r#"
 start = "1977-09-05T12:56:00Z"
 [craft]
 name = "probe"
@@ -236,6 +239,9 @@ at = [1.0e9, 0, 0]
             ("sunlit_area = 0.0", "sunlit_area = -1.0"),
             ("r = [2.0e6, 0, 0]", "r = [0, 0, 0]"),
             ("r = [2.0e6, 0, 0]", "r = [inf, 0, 0]"),
+            ("v = [0, 0, 0]", "v = [0, nan, 0]"),
+            ("v = [0, 0, 0]", "v = [0, 0, 1e31]"),
+            ("mass = 822", "mass = nan"),
             ("targets = [\"rock\"]", "targets = [\"rock\", \"rock\"]"),
             ("targets = [\"rock\"]", "targets = [\"moon\"]"),
             ("name = \"star\"", "name = \"rock\""),

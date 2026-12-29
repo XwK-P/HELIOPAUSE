@@ -9,8 +9,13 @@ The headless program. It runs the simulation without a picture and writes what h
 - `cargo run -p helio -- drive flight.toml` answers requests about it, one JSON object per line. `truth` tells where the craft really is. Nothing but this program may ask for that.
 - The planets are part of the program, so it needs no file beside it.
 - It ends with 0 if all is well, 1 if a check fails, 2 if the file or the command can't be used, 3 after a crash, 4 over the work allowed and 5 over the time allowed.
-- `--crash-at` panics in this program and not in the core, which holds no code for tests.
-- Beside what the page asks for it refuses a name that two bodies share, a body without mass or size, a craft that starts at the center of a body, times more than 14,000 years from J2000, and a sky in which not exactly one body lacks a sphere of influence.
+- `--crash-at` panics in this program and not in the core.
+- A result's `build` is the commit that the compiler was told in `HELIO_BUILD`, or `null`. Nothing tells it yet.
+- `--work` and `--seconds` are looked at after every step of the clock. A craft whose steps are single ticks, such as one around a body as heavy as the Sun and a few meters wide, takes too long for that.
+- Beside what the page asks for it refuses
+  - a name that two bodies share or that is `barycenter`, a body without mass or size, and a sky in which not exactly one body lacks a sphere of influence;
+  - a craft that starts at the center of a body, a target or an option given twice, and numbers above 10³⁰;
+  - an `--until` that isn't a whole hundredth of a second, and times more than 14,600 years from J2000.
 
 **The first engine on its stand**
 

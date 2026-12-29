@@ -15,6 +15,7 @@ use crate::scenario::{CRAFT, Scenario};
 const CALLS_PER_SECOND: f64 = 60.0;
 /// Above this warp factor averages are allowed.
 const COAST: f64 = 100_000.0;
+const GONE: &str = "The craft is gone.";
 /// The person or program at the other end.
 const PLAYER: SourceId = SourceId(0);
 
@@ -61,7 +62,7 @@ impl Probe {
 
     /// Where the clock goes in one call at a warp factor.
     fn after_a_frame(&self, warp: f64) -> SimTime {
-        let ticks = (warp * TICKS_PER_SECOND as f64 / CALLS_PER_SECOND) as i64;
+        let ticks = (warp * TICKS_PER_SECOND as f64 / CALLS_PER_SECOND).ceil() as i64;
         SimTime(self.clock().0.saturating_add(ticks.clamp(1, i64::MAX / 4))).ceil_to_grid()
     }
 
@@ -88,19 +89,22 @@ impl Probe {
     /// A command for the first time after the clock at which one can take hold.
     fn send(&mut self, cmd: Command) -> Result<(), String> {
         let at = self.clock().plus_ticks(1).ceil_to_grid();
-        self.runner.apply(Stamped { at, source: PLAYER, seq: self.seq, cmd }).map_err(|e| format!("The core refuses the command: {e:?}."))?;
+        self.runner.apply(Stamped { at, source: PLAYER, seq: self.seq, cmd }).map_err(|_| "The clock can't go any further.")?;
         self.seq += 1;
         Ok(())
     }
 
     /// Keeps the craft's numbers about a body, or lets the spheres of influence choose again.
     pub fn hold(&mut self, origin: Option<BodyId>) -> Result<(), String> {
+        if !self.runner.world().crafts.0.contains_key(&CRAFT) {
+            return Err(GONE.into());
+        }
         self.send(Command::HoldOrigin { craft: CRAFT, origin })
     }
 
-    /// Where the craft really is, and the body its numbers are kept about. `None` if it is gone.
-    pub fn truth(&self, from: FrameId) -> Option<(State, BodyId)> {
-        let craft = self.runner.world().crafts.0.get(&CRAFT)?;
-        Some((craft.truth(self.sky(), self.clock(), from), craft.coast.origin))
+    /// Where the craft really is, and the body its numbers are kept about.
+    pub fn truth(&self, from: FrameId) -> Result<(State, BodyId), String> {
+        let craft = self.runner.world().crafts.0.get(&CRAFT).ok_or(GONE)?;
+        Ok((craft.truth(self.sky(), self.clock(), from), craft.coast.origin))
     }
 }
