@@ -10,7 +10,7 @@ From the starting Commit to the panel that shows the result. Everything here is 
 | **Getting ready** | With the starting Commit | The booked jobs (BEN 5.7) | The job that runs and when the count ends |
 | **Running** | When the last job is done, with the run's first statement | The run gives its orders | The steps of the text, the one that runs in a bracket |
 | **Run over** | With the run's last statement | Nothing by itself. The core waits until the test has ended (REC 1.2) | "The Procedure has ended." |
-| **Ended** | With the event `test-ended` | The panel of the result appears (REC 1.2) | The same |
+| **Ended** | With the event `test-ended` | The panel of the result appears (REC 1.2) | It gives its place to that panel (5.2) |
 
 **The steps panel** shows the names of all steps in the order of the text, each done, running or to come. Under the running one stands what it waits for, made from the wait itself:
 
@@ -114,7 +114,7 @@ Rules for both, now and later:
 | **Asked for** | The throttle as it stands now, times the rated chamber pressure |
 | **The order to stop** | It counts from the moment it is given, by the text, a rule or the hand, also if the engine is off by then or the power is gone |
 | **Ordered,** for a valve | The last order for it that acted, by the run or the hand. One that was dropped or found no power doesn't count |
-| **Planned,** for the gas in a tank | While the run wants the vent open: the outside air's pressure, from that order on. The last order counts, also one of the ending, of a no go, or one that the hand made the run drop. While the run wants the vent shut: the predicted trace. Before the go there is no trace, and with the vent wanted shut no planned pressure and no caution |
+| **Planned,** for the gas in a tank | While the run wants the vent open: the outside air's pressure, from that order on. The last order counts, also one of the ending, of a no go, or one that the hand made the run drop. While the run wants the vent shut: the predicted trace. Before the go no trace runs, so with the vent wanted shut there is no planned pressure and no caution |
 
 **The predicted trace** is the run at the mean, in which nothing breaks (PRE-M4). It runs from the go to ten seconds after the last order of the text, and after that its last value holds. Its time counts from the last thing the run waited for, the go included, as in PRE-M8. The caution takes it as it was drawn at the go. What is learned in flight narrows the band that is drawn and moves no caution.
 

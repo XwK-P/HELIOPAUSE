@@ -18,6 +18,9 @@ done = [
   "ground/probe",  # merged 2026-12-29 in three pull requests, 57, 60 and 67. Its rows set to passing in 79
   "ground/console-panel",  # merged 2026-12-29 (pull request 61, its rows set to passing in 76)
   "ground/doc-procedures",  # merged 2026-12-29 (pull request 69). The rest is ground/doc-cockpit and ground/doc-certification
+  "ground/doc-teaching",  # merged 2026-12-29 (pull request 108). The rest is ground/doc-walls. One small change follows in its
+  # thread and must be merged before stand/interfaces starts: the next count may start while the crew still works on the last
+  # firing. It touches the Procedures, Bench and Record documents, whose threads read it first.
   "ground/picture-checks",  # merged 2026-12-27 (pull request 35). X-04 passed: pictures can be checked without a graphics card
   "ground/campaign",  # merged 2026-12-26. Puyang left its open choices to us the same day
   "ground/night-engine",  # merged 2026-12-26, with a second change the same day (pull request 31). Its thread stays open for the
@@ -67,9 +70,10 @@ since = 2026-12-29
 waits_until = "nothing for the Stand can start. Until then it answers questions about the first half"
 
 [[running]]
-id = "ground/doc-teaching"
+id = "ground/doc-walls"  # the second half of the teaching document
 branch = "claude/project-thread-b52gwr"
 since = 2026-12-29
+waits_until = "nothing for the Stand can start. Until then it answers questions about the first half"
 
 [[running]]
 id = "ground/same-bits"
@@ -78,7 +82,7 @@ since = 2026-12-29
 
 [[running]]
 id = "ground/windows-kit"  # in the night engine's thread, so it takes no new place (plan, section 3)
-branch = "claude/night-engine-*"
+branch = "claude/windows-kit-179856063321522"
 since = 2026-12-29
 
 # It knows that five files belong to ground/windows-kit until the Windows test is prepared, because the benchmark must learn to
@@ -105,16 +109,9 @@ path = "conformance/register/rules"
 to = "ground/merge-job"
 since = 2026-12-26
 
-# A venue for checks that need the files of several machines. Afterwards xtask goes back to the merge job, if it isn't switched
-# on by then.
 [[loan]]
 path = "xtask"
-to = "ground/same-bits"
-since = 2026-12-29
-
-[[loan]]
-path = "conformance/register/src"
-to = "ground/same-bits"
+to = "ground/merge-job"
 since = 2026-12-29
 
 # What each finished package took, in its thread's own words. ground/way-of-working reads it.
@@ -165,3 +162,7 @@ tries = "Three pull requests, each with one builder and one fresh reviewer, who 
 [[cost]]
 id = "ground/planted-errors"
 tries = "One try, 45 minutes from the start to the count: 8 for the list, 2 for planting, and 21 for running verify on the ten. Verify caught all ten, so none went to a reviewer. Outside the count, a fresh reviewer got two errors, one of which every check had missed, and found the other. That took 25 minutes. The whole package took about a twentieth of a five-hour allowance."
+
+[[cost]]
+id = "ground/doc-teaching"
+tries = "One pull request, merged on the first try. Four fresh readers found about 50 points. A fresh reviewer of the change then called it not mergeable, with ten points: three steps would have been false on the screen. After the repairs a second one passed it with four small points, and the technical director read those repairs. So it took three looks where two were planned. The six helpers read about 1.7 million tokens, 1.17 of them the readers."
