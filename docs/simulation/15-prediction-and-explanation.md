@@ -158,11 +158,31 @@ Four tests on four separate stands give 0.203%. An agency that wrongly treats fo
 | Proof load on the flight article | Strength is at least $L$ | 0.5% on $L$ | none | How much more it can take |
 | Test to destruction | Strength of the unit destroyed | 1% | none | Unit offset of the others |
 | Flight | Every offset that moves a recorded trace | Tracking and sensor biases from [document 05](05-attitude-guidance-navigation-communication.md) | Weather and load of the day | Offsets that move no trace |
-| Teardown | Wear depth, cracks | 2% | 5% | Parts not opened |
+| Inspection in place, by the job `inspect` | Wear, cracks | 20%, per unit | 5% | What is hidden inside |
+| Teardown, or `inspect` on a lost unit | Wear, cracks | 2%, per workshop | 5% | Parts not opened |
 
 A stand also reads chamber and manifold pressure with a bias of 0.5%, temperatures with 1%, and shaft speed (PRP-M18). These narrow the injector, pump and mixture rows of PRE-M2 for the unit tested.
 
 A ground test counts at its own temperature, burn time and age. Conditions it can't produce, such as wind or dynamic pressure, are taken as those of the planned flight.
+
+**What the crew finds after a firing.** The job `inspect` ([BEN 5.7](../design/articles/05-a-firing.md#57-what-a-firing-costs)) looks at a unit in place, or takes it apart if it was lost ([FLR-M6](10-failures-and-reliability.md#flr-m6-build-defects-inspection-burn-in-and-spares)). What it finds enters the belief when the job is done. It counts for the next test too, even if that one has been started already.
+
+- **Wear gives one reading for each engine and inspection,** the logarithm of its damage $D$. In truth a firing $f$ adds $e^{x_f}\Delta D_f$. Here $\Delta D_f$ is what PRP-M11 counts, and $x_f$ is the wear offset of the type under the conditions of that firing plus the wear offset of the unit. The belief expects $\hat D=\sum_f\Delta D_f\,e^{m_f}$. The row of $H$ is the mean of the rows of the $x_f$, each weighted by the share of its firing in $\hat D$. An overhaul shrinks the parts that came before it. An engine that has never run gives no reading.
+- **The part that can't be seen in place** is held like a setup bias, one for each unit. A second look at the same engine therefore teaches almost nothing. Only taking it apart does.
+- **The wear a unit has used is believed and not counted.** The line `wear` of the Margin Sheet starts from $\hat D$ and adds the next firing at the believed rate. The count of rated lives on the page of the unit stays a count.
+- **A flaw moves a limit and no offset.** The bands stay those of a healthy vehicle. If a crack of size $a$ in mm makes a part weak, every limit of this unit that is a strength of that part (FLR-M4) is multiplied by $k_w=1-a/20$, but by no less than 0.2. If it shortens a life, that life is $X^{\ast}=10X/a$, with $X$ what its counter stands at. Where this is less than one rated life, the limit of the line that shows the counter is multiplied by it. Other units that may have the same flaw get no new number, because each has its own strength and life. For them the finding itself is the warning. Finding no flaw changes nothing, because the bands assume none.
+- **When wear is a finding.** Each reading moves the belief a little, and mostly there is nothing to report. It is a finding if it lies above the 90% range in which the belief expected it, as happens to one sound engine in twenty. It is also one if it takes a line of a test that is being got ready past its limit. A flaw always is one.
+- **What teaches nothing.** How long one bearing lasted says nothing about the next, because lives are drawn one by one (FLR-M2). The fillings of a tank are counted, so reading its fatigue adds nothing until a vehicle is reused often enough for the life of a unit to join the table of PRE-M2. The six firings from before the campaign left no reading of wear, so the first day has the full width of PRE-M2.
+
+An example: an engine of the first day has fired twice, which counts as 0.43 rated lives. The crew reads 0.60. The bands are those of the sheet, 99%:
+
+| | Before | After a reading in place | If it was taken apart instead |
+|---|---|---|---|
+| Used so far, in rated lives | 0.43 ± 0.40 | 0.55 ± 0.25 | 0.60 ± 0.08 |
+| `wear` after a third firing, limit 0.8 | 0.645 ± 0.60 | 0.83 ± 0.38 | the engine lies in parts |
+| `wear` after the first firing of another engine | 0.215 ± 0.20 | 0.26 ± 0.19 | 0.27 ± 0.18 |
+
+The reading takes the third firing past its limit, so it is a finding, although 0.60 lies well within the expected range, which ends at 0.85. The other engine learns little, and hardly more from a teardown, because units differ by 20% themselves.
 
 **A proof test gives a one-sided fact**, so it doesn't fit the update above. If the strength belief has mean $m$ and spread $s$ and the part survives load $L$, keep both and store $L$ as a floor. With $\alpha=(L-m)/s$ and $\Phi$ the normal distribution function, the value at probability $p$ is
 
@@ -186,7 +206,7 @@ In the example, the belief about another unit moves only from 1.500 ± 0.100 to 
 | Coverage of the 90% range | 89.7% | 89.9% | 90.0% | 89.9% | 90.3% |
 | Coverage if the agency ignores that offsets change with conditions | 89.7% | 86.0% | 78.5% | 69.4% | 67.4% |
 
-**What would a test teach?** $P$ after an update doesn't depend on the readings, so the Bench shows the narrowing beside each available test before it is run. If $\mathbf j$ is the sensitivity of a predicted quantity to the offsets, one reading with row $\mathbf h$ lowers its variance by $(\mathbf j^TP\mathbf h)^2/(\mathbf h^TP\mathbf h+r^2)$. In the untested example vehicle, dry mass causes 58% of the variance in apogee, specific impulse 20%, drag 11%, thrust 5%, the altitude part 4%, and load the rest.
+**What would a test teach?** $P$ after an update doesn't depend on the readings, so the Bench shows the narrowing beside each available test before it is run. The inspection that follows the test is counted with it. For wear, whose offsets are large, the width that is known beforehand is the one in percent of the center. If $\mathbf j$ is the sensitivity of a predicted quantity to the offsets, one reading with row $\mathbf h$ lowers its variance by $(\mathbf j^TP\mathbf h)^2/(\mathbf h^TP\mathbf h+r^2)$. In the untested example vehicle, dry mass causes 58% of the variance in apogee, specific impulse 20%, drag 11%, thrust 5%, the altitude part 4%, and load the rest.
 
 **Out of range.** Hold type spreads at 80% at most. Above 20%, use the 128 Sobol runs of PRE-M4, because the response is no longer nearly linear. If a reading lies more than 5 standard deviations ($\sqrt S$) from its prediction, don't absorb it. Log a "reading disagrees with belief" event, because the likely cause is a faulty sensor or a hidden flaw.
 
@@ -558,7 +578,7 @@ We budget 10 million operations per simulated second for a full run. At a billio
 
 ## 7. Validation
 
-The script makes 97 comparisons in under a minute: 90 pass, 4 miss and 3 are fits. Of the passes, 34 compare with a closed form, a converged run or an exhaustive search, 43 count how often a band holds the truth, and 13 are bookkeeping, where the right answer is known by construction and a pass shows only that the rule was coded as written.
+The script makes 102 comparisons in under a minute: 95 pass, 4 miss and 3 are fits. Of the passes, 35 compare with a closed form, a converged run or an exhaustive search, 47 count how often a band holds the truth, and 13 are bookkeeping, where the right answer is known by construction and a pass shows only that the rule was coded as written.
 
 ### Calibration
 
@@ -619,6 +639,9 @@ Every checked case runs in the design script. PRE-V6 and V17 are printed results
 | PRE-V21 | Right fault ranked first of six, full size | 84.9% | 100% (5 points) | Checked, **miss** |
 | PRE-V22 | Stock runs out inside its window, moment band | 90.5%, 89.9% | 90% (1 point) | Checked, pass |
 | PRE-V23 | Next unit inside its 90% band after a lucky escape, true spread twice the table's | 90.0% | 90% (2 points) | Fit: the factor of 4 was chosen here |
+| PRE-V24 | Wear believed after two firings under different conditions, each inspected in place: this engine now, after one more firing, and another engine after its first | 90.0%, 90.0%, 89.9% | 90% (1 point) | Checked, pass |
+| PRE-V24 | Sound engines whose first inspection reports wear as a finding, because the reading is above its 90% range | 5.1% | 5% (0.5 points) | Checked, pass |
+| PRE-V24 | Spread of one engine's wear rate after five inspections in place | 17.57% | 17.57%, closed form (10⁻⁶) | Checked, pass |
 
 **The misses.** With mass growth cut off at zero, the band before any test is a little too wide, which errs on the safe side. Weighing the vehicle ends the effect. In the PRE-V8 control, burnout speed was expected to show the mistake clearly. But 77% of its remaining variance comes from drag and the altitude part, which a static fire can't see, so an error in the engine estimate hardly matters there. The threshold was a poor choice, not an error in the model. The fault ranking (PRE-V21) falls short because a thrust loss and extra drag give the same readings, so the higher score is right only 55% of the time for those two, against 99.8% for the other four faults. PRE-V18 is discussed below.
 

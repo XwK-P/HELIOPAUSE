@@ -608,6 +608,9 @@ PRE-V20,1,"Same log, shares and chain at any warp and on any platform",Identical
 PRE-V21,1,"Right fault ranked first of six, full size",100%,5 points,%,see document,design script,miss,84.9%,"Checked, miss",,seat,15-prediction-and-explanation.md
 PRE-V22,1,"Stock runs out inside its window, moment band",90%,1 point,%,see document,design script,pass,"90.5%, 89.9%","Checked, pass",,orbit,15-prediction-and-explanation.md
 PRE-V23,1,"Next unit inside its 90% band after a lucky escape, true spread twice the table's",90%,2 points,%,see document,design script,fit,90.0%,Fit: the factor of 4 was chosen here,,seat,15-prediction-and-explanation.md
+PRE-V24,1,"Wear believed after two firings under different conditions, each inspected in place: this engine now, after one more firing, and another engine after its first",90%,1 point,%,see document,design script,pass,"90.0%, 90.0%, 89.9%","Checked, pass",,stand,15-prediction-and-explanation.md
+PRE-V24,2,"Sound engines whose first inspection reports wear as a finding, because the reading is above its 90% range",5%,0.5 points,%,see document,design script,pass,5.1%,"Checked, pass",,stand,15-prediction-and-explanation.md
+PRE-V24,3,Spread of one engine's wear rate after five inspections in place,"17.57%, closed form",10⁻⁶,%,see document,design script,pass,17.57%,"Checked, pass",,stand,15-prediction-and-explanation.md
 APO-V1a,1,"S-IC cutoff, s",161.63,2%,s,[1],design script,pass,159.68,Pass,,orbit,missions/apollo-11.md
 APO-V1b,1,"Speed there, ft/s","9,068.6",1%,ft/s,[1],design script,fit,"9,086",Fit,,orbit,missions/apollo-11.md
 APO-V1c,1,"Mach 1, s",66.3,2%,s,[1],design script,miss,64.8,Miss,,orbit,missions/apollo-11.md
