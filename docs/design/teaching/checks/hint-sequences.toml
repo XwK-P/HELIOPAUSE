@@ -3,7 +3,7 @@
 # Each row of "do" is [second, what begins (+) or ends (-)]. "act" is an order of the player to the control or axis that the hint is about,
 # "accept" their yes to the offer. Beside the facts of 6.4 and 6.6 there are "hints-off", "no-link", "ending-runs", "warning-lit",
 # "gate-waits", "clock-fast" and "loop-speaks". "then" is every level that is reached: [second, hint, level]. The seconds are the player's own.
-# "later = true" marks a case that needs the hints of 6.6.
+# "later = true" marks a case that needs the hints or the facts of 6.6.
 
 [[case]]
 name = "nobody acts, and the offer is taken"
@@ -132,6 +132,7 @@ then = [[5, "path", "asks"], [27, "path", "asks"]]
 
 [[case]]
 name = "too steep on a flight that never goes to orbit"
+later = true
 do = [[0, "+axis-mine +climbing +high-only +path-off"]]
 until = 10
 then = [[5, "path", "asks"]]

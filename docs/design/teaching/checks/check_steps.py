@@ -393,7 +393,7 @@ def ruled(words):
 
 check(all(ruled(w) <= 2 for _, w in calls), f"each of the {len(calls)} questions and offers fits into two rows of {PLACE} cells", str([n for n, w in calls if ruled(w) > 2]))
 said = [(n, w) for n, words in lines for w in NEVER if w in words.lower()] + [(s["id"], w) for s in new for k in ("words", "words-without-strips", "asked") if k in s for w in ACTS if w in s[k].lower()]
-said += [(n, w) for n, words in calls for w in NEVER if w in words.lower()] + [(h["id"], w) for h in hints for w in ("now", "quick", "careful", "press") if re.search(rf"\b{w}", h["asks"].lower())]
+said += [(n, w) for n, words in calls for w in NEVER if w in words.lower()] + [(h["id"], w) for h in hints for w in ("now", "quick", "careful", r"press\b") if re.search(rf"\b{w}", h["asks"].lower())]
 check(not said, "no later step, term or hint has a word that 3.1 or 6.7 rules out", str(said))
 check(all(h["asks"].endswith("?") and len(re.findall(r"[.?]", h["asks"])) <= 2 for h in hints), "every hint asks, in two sentences at most")
 check(all(len(h["after"]) == 1 + ("offers" in h) and ("offers" in h) == (("gives" in h) != ("does" in h)) for h in hints), "every offer has what it gives or does, and its seconds")

@@ -192,7 +192,7 @@ The second part of the same file. The facts are those of the path in 8.2. The fi
 | Fact | Holds while |
 |---|---|
 | `high-only` | the engine burns, the lowest point of the path is under the ground, and its highest point is over the band that the plan gives it for this moment. In a good ascent the high point is far up long before the low point moves, so its height alone says nothing |
-| `push-due` | the vehicle coasts, the axis "Engine" is the player's, and the moment at which the plan lights the last stage was 2 s ago or more |
+| `push-due` | the vehicle coasts, the axis "Engine" is the player's, the moment at which the plan lights the last stage was 2 s ago or more, and that stage hasn't been lit yet in this flight |
 | `enough` | the axis "Engine" is the player's, it burns, the lowest point of the path is above 140 km, and for half a second the speed has been past the one at which the plan stops the engine |
 | `burn-off` | within 60 s of the burn that leads home, the nose is more than 10° from where that burn wants it |
 | `not-home` | that burn has ended, the player had the engine or an angle during it, and the lowest point of the path is still above 80 km |

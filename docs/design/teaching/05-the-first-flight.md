@@ -77,7 +77,7 @@ The vehicle leaves the ground at 4:03, and the capsule is down at 18:56. That le
 
 They continue 2.3 and are frozen with the Seat's interfaces. The steps read them, the hints (6) read them, and in a session with players they go into the same file (3.3).
 
-**A test, in 2.3, is also a flight.** Where a fact of 2.3 is about "the run", "the gate", "a control" or "the starting Commit", it is about that of the stand or the vehicle at whose Console, in whose seat or before whose pad the player is. In all other places it is about the run that the player started last. `result-unseen` ends in the seat and at the desk of that flight too. A test with which a Scenario begins counts as the player's last one. A run that was handed over (7.4) counts for none of these facts until the player opens it. With one stand and no vehicle all this is what 2.3 already says.
+**A test, in 2.3, is also a flight.** Where a fact of 2.3 is about "the run", "the gate", "a control" or "the starting Commit", it is about that of the stand or the vehicle at whose Console, in whose seat or before whose pad the player is. In all other places it is about the run that the player started last. `result-unseen` ends in the seat and at the desk of that flight too. A test with which a Scenario begins counts as the player's last one, seen and kept. A run that was handed over (7.4) counts for none of these facts until the player opens it. With one stand and no vehicle all this is what 2.3 already says.
 
 **What holds:**
 
