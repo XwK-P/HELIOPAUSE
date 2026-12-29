@@ -61,7 +61,7 @@ for r in rows(happen_part):
             acts.add(name)
 bare = lambda f: f.removeprefix("not ").split()[0]
 
-check(len(set(ids)) == len(ids) == 15, "there are 15 steps, each with its own id", str(len(ids)))
+check(len(set(ids)) == len(ids) == 16, "there are 16 steps, each with its own id", str(len(ids)))
 unknown = [(s["id"], f) for s in steps for f in s["when"] if bare(f) not in holds]
 unknown += [(s["id"], f) for s in steps for f in s["until"] if bare(f) not in holds | happens or f.startswith("not ")]
 unknown += [(t["name"], f) for t in terms for f in t.get("when", []) if bare(f) not in holds]
@@ -69,7 +69,7 @@ check(not unknown, f"every fact in a row stands in 2.3 ({len(holds)} that hold, 
 check(not holds & happens, "no name is used for both kinds of fact", str(holds & happens))
 check(all(("at" in s) != ("leads" in s) for s in steps), "every step names one thing for its bracket")
 check(all(sum(k in t for k in ("when", "with", "given-by")) == 1 for t in terms), "every term has one condition")
-check(all(t.get("with", t.get("given-by", ids[0])) in ids for t in terms), "every step that a term goes with exists")
+check(all(set(t.get("with", [t.get("given-by", ids[0])])) <= set(ids) for t in terms), "every step that a term goes with exists")
 check([r[0].strip("`") for r in rows(section(D2, "2.5"))][:len(ids)] == ids, "2.5 has a row for every step, in the order of the table")
 fills = {n for r in rows(section(D2, "2.5"))[len(ids):] for n in re.findall(r"\{([a-z-]+)\}", r[0])}
 used = {n for s in steps for k in ("words", "words-without-strips", "asked") for n in re.findall(r"\{([a-z-]+)\}", s.get(k, ""))}
@@ -123,7 +123,7 @@ NEVER = ("chance", "probability", "reliability", "score", "grade", "rating", "ra
 ACTS = ("move the call", "move it", "change", "again and", "fire again", "throttle", "igniter", "duration", "70 s", "steel", "holes",
         "tank pressure", "guess", "predict")
 said = [(s["id"], w) for s in steps for k in ("words", "words-without-strips", "asked") if k in s for w in NEVER + ACTS if w in s[k].lower()]
-said += [(t["name"], w) for t in terms for w in NEVER if w in t["words"].lower() and (t["name"], w) != ("Call", "score")]
+said += [(t["name"], w) for t in terms for w in NEVER if w in t["words"].lower()]
 check(not said, "no step has a word of the two lists of 3.1", str(said))
 listed = section(D3, "3.1").lower()
 missing = [w for w in NEVER[:-1] + ACTS if f"\"{w}\"" not in listed]
@@ -135,14 +135,13 @@ check(not missing, "and those lists are the ones printed there", str(missing))
 def follow(case):
     """The rule of 2.2 and of 2.6, step for step."""
     now, opened, ended, given, hidden = set(), set(), set(case.get("ended", [])), set(case.get("given", [])), False
-    shown_step, shown_term, out = "", "", []
+    shown_term, asked, out = "", "", []
     is_open = lambda s: all((f[4:] not in now) if f.startswith("not ") else (f in now) for f in s["when"])
     for what, *_ in case["do"]:
-        true, words = set(), what.split()
-        acted = False
+        true, words, acted, newly = set(), what.split(), False, ""
         while words:
             w = words.pop(0)
-            name = w.lstrip("+-")
+            name = w.lstrip("+-~")
             if name not in holds | happens and not name.startswith("at-"):
                 raise SystemExit(f"FAIL  '{name}' in the case '{case['name']}' is no fact of 2.3")
             if w[0] == "+":
@@ -152,29 +151,32 @@ def follow(case):
             elif w[0] == "-":
                 now.discard(name)
             else:
-                acted |= name in acts
+                acted |= name in acts and w[0] != "~"
                 if name == "went":
                     place = "at-" + words.pop(0)
                     now -= {f for f in now if f.startswith("at-")}
                     now.add(place)
                     true.add(place)
-                elif name in ("selected", "close-up") and words and words[0][0] not in "+-":
+                elif name in ("selected", "close-up"):
                     true.add(f"{name} {words.pop(0)}")
+                elif name == "asked":
+                    newly = words.pop(0).replace("_", " ")
                 else:
                     true.add(name)
                 hidden = {"steps-hidden": True, "steps-shown": False}.get(name, hidden)
-        if acted and shown_term:
+        if acted:
             given.add(shown_term)
+            asked = newly
         opened |= {s["id"] for s in steps if is_open(s)}
         ended |= {s["id"] for s in steps if s["id"] in opened and set(s["until"]) & true}
         step = next((s["id"] for s in steps if is_open(s) and s["id"] not in ended), "")
         for t in terms:
             if step and t.get("given-by") == step and not hidden:
                 given.add(t["name"])
-        fits = lambda t: t["with"] == step if "with" in t else "when" in t and all(f in now for f in t["when"])
-        term = next((t["name"] for t in terms if t["name"] not in given and fits(t)), "")
-        shown_step, shown_term = ("", "") if hidden else (step, term)
-        out.append((shown_step, shown_term))
+        left = [t for t in terms if t["name"] not in given]
+        found = [t for t in left if step and step in t.get("with", [])] + [t for t in left if "when" in t and all(f in now for f in t["when"])]
+        shown_term = asked or ("" if hidden or not found else found[0]["name"])
+        out.append(("" if hidden else step, shown_term))
     return out
 
 
@@ -218,14 +220,16 @@ def walk(act=ACT, bench=BENCH, duration=70, ends=59.1, links=3):
     add(max(0, act - COUNT), "Stands at the observation point again", "closer, from 8 s after the start")
     add(lit + 30 + END - t, "The test has ended, the engine is whole", "result")
     add(act, "Stands before the result at the Console", "invitation")
-    add(act, "Keeps it, and goes to the Bench", "invitation")
+    add(act, "Keeps it", "invitation")
+    add(act, "Is at the Bench", "invitation")
     add(bench, "Has set the plan to 70 s" if duration == 70 else "Has set the throttle to 0.70", "invitation")
-    add(act, "Is at the Console, and closes the last result", "run-ahead")
+    add(act, "Is at the Console again, by \"To the stand\"", "run-ahead")
     add(act + AHEAD, "Has used Run Ahead. The crew is done, and the clock stands", "clock")
     add(act, "Starts the clock", "invitation")
     add(2 * act, "Has started the count, with guard and switch")
-    add(act + AHEAD, "Has used Run Ahead. The gate is open, and the clock stands")
-    add(3 * act, "Has started the clock, lifted the guard and thrown the switch")
+    add(act + AHEAD, "Has used Run Ahead. The gate is open, and the clock stands", "clock")
+    add(act, "Starts the clock")
+    add(2 * act, "Has lifted the guard and thrown the switch")
     add(COUNT, "The engine lights")
     second = t
     if ends is not None:
