@@ -98,16 +98,21 @@ fn a_new_origin_begins_at_a_grid_time_and_with_a_small_step() {
     let flight = flight(&sky);
     let first = flight.begin(START, FrameId::Body(body(&sky, "moon")), first);
     let all = legs(&flight, first, START.plus_ticks(40 * DAY));
-    let changes: Vec<_> = all.iter().filter_map(|(_, leg)| leg.after.as_ref().filter(|after| after.origin != leg.origin).map(|after| (leg, after))).collect();
-    let names: Vec<&str> = changes.iter().map(|(_, after)| sky.body(after.origin).name.as_str()).collect();
+    let changes: Vec<_> =
+        all.iter().filter_map(|(craft, leg)| leg.after.as_ref().filter(|after| after.origin != leg.origin).map(|after| (craft, leg, after))).collect();
+    let names: Vec<&str> = changes.iter().map(|(_, _, after)| sky.body(after.origin).name.as_str()).collect();
     assert_eq!(names, ["earth", "sun"]);
-    for (leg, after) in changes {
+    for (craft, leg, after) in changes {
         let left = leg.events.iter().find(|e| e.kind == EventKind::Leave).expect("it leaves what it was about");
         assert_eq!(after.at, left.at.ceil_to_grid());
         assert_eq!(left.body, leg.origin);
         // The path about the old origin says the same about the new one.
         let known = leg.seen_from(&sky, FrameId::Body(after.origin), after.at);
         assert!((after.state.r - known.r).length() < 2e-3 && (after.state.v - known.v).length() < 1e-6);
+        // But the state comes from one shorter step, to the last bit, and not from the path (ORB-M4).
+        let old = FrameId::Body(leg.origin);
+        let shorter = flight.cut(craft, leg, after.at, &mut 0).state;
+        assert_eq!(after.state, sky.shift(old, FrameId::Body(after.origin), after.at.into()).apply(shorter, old));
         let pace = Field::new(&sky, after.origin, after.at, CRAFT).pace(after.at, after.state);
         assert!((after.step.seconds() * pace - 0.01).abs() < 1e-6);
     }
@@ -230,11 +235,16 @@ fn flies_straight_where_nothing_pulls() {
     let sky = Ephemeris::at_rest([(Body::still("rock", 0.0, 1.0, None), DVec3::ZERO)].into());
     let flight = flight(&sky);
     let first = flight.begin(START, FrameId::Barycentric, state([1.0e6, 0.0, 0.0], [0.0, 10.0, 0.0]));
-    let until = START.plus_ticks(100 * DAY);
-    let all = legs(&flight, first, until);
-    assert!(all.len() < 100, "{} steps", all.len());
+    let until = START.plus_ticks(5000 * DAY);
+    let all = legs(&flight, first.clone(), until);
+    assert_eq!(all.iter().map(|(craft, leg)| leg.until.since(craft.at).0).max(), Some(1000 * DAY));
+    assert!(all.len() < 50, "{} steps", all.len());
     let place = all.last().expect("there are steps").1.path.at(until).r;
-    assert!((place - DVec3::new(1.0e6, 8.64e7, 0.0)).length() < 1e-3, "{place:?}");
+    assert!((place - DVec3::new(1.0e6, 4.32e9, 0.0)).length() < 1e-3, "{place:?}");
+    // The forces were worked out twelve times for the step, once at its end and three times for the path.
+    let mut work = 5;
+    flight.leg(&first, &mut work).expect("it flies");
+    assert_eq!(work, 5 + 16);
 }
 
 #[test]

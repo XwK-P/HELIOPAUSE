@@ -191,7 +191,7 @@ AUD-19 = { in = "docs/direction/20-audio.md", words = "b06a4e21" }
 AUD-20 = { in = "docs/direction/20-audio.md", words = "0baafc20" }
 AUD-21 = { in = "docs/direction/20-audio.md", words = "be7444d0" }
 AUD-22 = { in = "docs/direction/20-audio.md", words = "058bfcb5" }
-AUD-23 = { in = "docs/direction/20-audio.md", words = "5dde52e2" }
+AUD-23 = { in = "docs/direction/20-audio.md", words = "14639dbd" }
 AUD-24 = { in = "docs/direction/20-audio.md", words = "55f06313" }
 AUD-25 = { in = "docs/direction/20-audio.md", words = "ceb54f90" }
 AUD-26 = { in = "docs/direction/20-audio.md", words = "a96c0aa6" }
@@ -218,7 +218,7 @@ BEN-16 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "44
 BEN-17 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "bc05c585" }
 BEN-18 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "dc9e3f07" }
 BEN-19 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "d46e8f90" }
-BEN-20 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "0db3c23f" }
+BEN-20 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "2b9f7c6e" }
 BEN-21 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "57362c34" }
 BEN-22 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "00535e74" }
 BEN-23 = { in = "docs/design/articles/06-checks-and-open-points.md", words = "3e0d43bd" }
@@ -433,7 +433,7 @@ IFC-18 = { in = "docs/direction/30-interface.md", words = "aa164591" }
 IFC-19 = { in = "docs/direction/30-interface.md", words = "1b112fb9" }
 IFC-20 = { in = "docs/direction/30-interface.md", words = "ce97abb1" }
 IFC-21 = { in = "docs/direction/30-interface.md", words = "11cfb217" }
-IFC-22 = { in = "docs/direction/30-interface.md", words = "ff2f14c6" }
+IFC-22 = { in = "docs/direction/30-interface.md", words = "a8718ef6" }
 IFC-23 = { in = "docs/direction/30-interface.md", words = "60dfce38" }
 IFC-24 = { in = "docs/direction/30-interface.md", words = "393ddd44" }
 IFC-25 = { in = "docs/direction/30-interface.md", words = "ac8db0cd" }

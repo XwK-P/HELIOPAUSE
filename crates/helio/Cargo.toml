@@ -11,3 +11,14 @@ workspace = true
 
 [dependencies]
 helio-core.workspace = true
+helio-command.workspace = true
+helio-ephemeris.workspace = true
+helio-frames.workspace = true
+helio-math.workspace = true
+helio-sched.workspace = true
+helio-time.workspace = true
+helio-world.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sim-orbit.workspace = true
+toml.workspace = true

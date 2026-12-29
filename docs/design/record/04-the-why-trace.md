@@ -121,7 +121,7 @@ A branch of the trace ends in one of five ways.
 | **A gap** | A hatched, open box: **"Unknown beyond this point."** Below it the two lists |
 | **Lost contact** | "Contact was lost at 09:14:22. The last report shows nothing wrong." or the last event it does show |
 | **Many small causes** | The parents shown make up less than 70% of the sum, and each of the rest is under a tenth: "Many small causes, none above a tenth". This goes before "an origin" where both would fit |
-| **As planned** | Every cause was as planned: "This would have happened even as planned" (4.8) |
+| **As planned** | With every cause at its reference the limit would have been reached too, so no cause has a share: "This would have happened even as planned" (4.8). This goes before "an origin" |
 
 **Which category an origin has:** `decision/design` and `decision/block-frozen` are design. `ground-work/built` is build. `decision/procedure`, `decision/plan`, and a `command/by-procedure` or `abort/by-rule` without a parent are procedure. `command/by-hand`, `slip`, `gate` and `abort/by-hand` are command. Types 36 to 39 are environment. Any other `ground-work`, and use from earlier tests, is earlier damage.
 
@@ -166,8 +166,9 @@ The page of a test without an Inquiry makes its list from the history, by the sa
 | `engine-limit/wear` | `engine-stopped`, `engine-limit/oxygen-suction`, `engine-limit/fuel-suction`, `engine-limit/chug`, `ground-work/built`, `decision/block-frozen` |
 | `instability` | `decision`, `command/throttle`, `command/mixture_trim`, `ground-work/built`, `decision/block-frozen` |
 | `ran-out/dry` | `decision`, `ground-work/loaded`, `leak-or-fire/leaks` |
+| `ground-work/loaded` | `decision`, `command/oxygen_load`, `command/alcohol_load`, `command/oxygen_fill`, `command/alcohol_fill` |
 | `ran-out/line-empty` | `command/oxygen.feed_valve`, `command/alcohol.feed_valve`, `valve-failed` |
-| `tank-pressure` | `command/oxygen.gas_setting`, `command/oxygen.gas_supply`, `command/oxygen.vent`, `command/alcohol.gas_setting`, `command/alcohol.gas_supply`, `command/alcohol.vent`, `command/oxygen_drain`, `command/alcohol_drain`, `valve-failed`, `leak-or-fire/leaks`, `decision` |
+| `tank-pressure` | `command/oxygen.gas_setting`, `command/oxygen.gas_supply`, `command/oxygen.vent`, `command/alcohol.gas_setting`, `command/alcohol.gas_supply`, `command/alcohol.vent`, `command/oxygen_drain`, `command/alcohol_drain`, `ground-work/loaded`, `valve-failed`, `leak-or-fire/leaks`, `decision` |
 | `load-over-strength/wall-strength` | `decision`, `command/throttle`, `ground-work/built`, `decision/block-frozen` |
 | `load-over-strength/skin` | `tank-pressure`, `decision`, `ground-work/built`, `decision/block-frozen` |
 | `load-over-strength/outside-pressure` | `tank-pressure`, `ground-work/built`, `decision/block-frozen` |
@@ -242,7 +243,7 @@ Each sentence is chosen by type, word and quantity, and filled from the observat
 | `ground-work/loaded` | {Value} of {contents} was loaded. |
 
 - **`{what was done}`** is a phrase that the text pack holds for each control, for a switch one for each of its states: "the oxygen tank's vent was opened", "the engine was stopped", "the throttle was set to 0.70", "the igniter was set to 0.12 s after the propellant".
-- **`{phrase with …}`** is one for each value of a design, with a place for the number or the name: "a wall of steel", "injector holes of 2.5 mm", "a nozzle with area ratio 12", "a relief valve that opens at 17 bar". `{shown as}` is the name on the Bench in lower case.
+- **`{phrase with …}`** is one for each value of a design, with a place for the number or the name: "a wall of steel", "injector holes of 2.5 mm", "a nozzle with area ratio 12", "a relief valve that opens at 8 bar". `{shown as}` is the name on the Bench in lower case.
 - **A number nobody read is left out with its sentence.** If the skin was found torn but no gauge read the pressure, the sentence ends after "opened".
 - **A limit that may not be printed** (3.2) takes its clause or sentence with it: "The pumps raced to 12,310 rpm." and nothing about a limit.
 - **`{limit}` for the unit's own limit** (3.2) is printed only after an inspection measured it, and then as a sentence of its own: "This one gave way at {limit}."
@@ -317,10 +318,11 @@ Two figures answer that. The **share** is stored in the link when the event is l
 | Weather, space, a hit | The forecast, or no hit |
 | A choice that was `waiver` or `inquiry-closed` | Not tested. It is listed as a lesson from before the test |
 
-**The share** is PRE-M10's: the part that a parent has in the change of $M$, the logarithm of load over strength, between reference and what was, averaged over all orders of changing the inputs. Its inputs are those of the comparison that made the event. What isn't at an origin is compared like this: an input that an event of this same test has set, such as the pressure of a tank whose vent was opened, has as its reference what it was just before that event. So a share needs no second run. For a value of a design the design function works out the load for the reference block.
+**The share** is PRE-M10's: the part that a parent has in the change of $M$, the logarithm of load over strength, between reference and what was, averaged over all orders of changing the inputs. Its inputs are those of the comparison that made the event. What isn't at an origin is compared like this: an input that an event of this same test has set, such as the pressure of a tank whose vent was opened, has as its reference what it was just before that event. An event that only says that a quantity left its range (types 3 and 6) has set nothing itself. Its quantity has as its reference what it was before the first cause of that event, or the default where that cause is a value of the plan or of a design. A tank that was planned at 7.5 bar and burst at 5.1 is compared with the default of 2.2 bar, and not with the 4.8 bar at which it passed its limit. Against 4.8 bar the pressure would have next to no share, and the trace would leave out the plan. So a share needs no second run. For a value of a design the design function works out the load for the reference block. A load of propellant changes the pressure of the gas above it by the space that it leaves: the same gas, in the space over the load at its reference.
 
 - **We don't measure against the plan.** Nearly every way to break the supplied engine is planned: 70 s were ordered and 70 s would have run. Against the plan there would be nothing to explain.
 - **An order, a value or a load at its reference** has a share of 0. The plan that ran 70 s on the supplied load has one origin and not two, because the load was at its default. If both the load and the duration had been changed, both would stand there.
+- **When the limit would have been reached with every input at its reference too,** there is nothing to share out, and all shares are 0 (PRE-M10). The branch ends "as planned". A draft that came from a block with a wall of steel, and still has it, is such a case: that block would have burned through as well.
 - **Where a comparison is only yes or no,** every parent has an equal part, also one at its reference (PRE-M10). At the Stand every comparison is of numbers.
 - **Uses of one counter are one branch,** with the sum of their shares: "Earlier use: 12 firings, 360 s in all." The numbers come from the unit's tests. One that used over a tenth more than its plan is a branch of its own only if what made it so was seen, such as a chug in that firing. Otherwise it stands in the line with the rest, because no reading told that this firing cost more than another.
 
@@ -351,6 +353,7 @@ An explanation that leads nowhere is a wall. Under every end of a trace stand th
 | A build | "Order a unit" at another quality level, "Inspect the others": the block's units on hand with the hours it takes |
 | Earlier use | "Open the unit": its biography (6.5). "Mount another": the units on hand |
 | Weather | "Open the gate" with the limit that let it pass |
+| As planned | "Open the draft" at the Bench, with the line of the Margin Sheet for this limit selected. For a limit that has no line, "Open the plan" |
 | A gap | "Fit this sensor" to a unit on hand, or into the draft, with its hours and days |
 | Any, if there is a Last Good Moment | "Rehearse from here", from the Seat on |
 | Any of severity 3 or more | "Close the Inquiry" (5.4) |
@@ -374,7 +377,7 @@ The traces below are printed by [our script](checks/check_traces.py) from the ta
 |---|---|---|
 | Throttle 0.70 | The pressure drop at the injector was too small for a steady flame, and the engine chugged. *(Chamber pressure)*<br>By Procedure, the throttle was set to 0.70. *(the log of orders)*<br>The plan said: throttle 0.70. The default is 1.00. *(the plan)* | procedure |
 | 70 s with the supplied load | The pumps raced and burst. *(Chamber pressure)*<br>The pumps raced to {value}. They are built for {limit}. *(Pump speed)*<br>The oxygen tank ran dry 11 s before the planned end. *(Level)*<br>The plan said: run for 70 s. The default is 30 s. *(the plan)* | procedure |
-| 800 kg of alcohol, 45 s | The pumps raced and burst. *(Chamber pressure)*<br>The pumps raced to {value}. They are built for {limit}. *(Pump speed)*<br>The alcohol tank ran dry 6 s before the planned end. *(Level)*<br>The plan said: alcohol loaded 800 kg. The default is 1,200 kg. *(the plan)*<br>The plan said: run for 45 s. The default is 30 s. *(the plan)* | procedure |
+| 800 kg of alcohol, 45 s | The pumps raced and burst. *(Chamber pressure)*<br>The pumps raced to {value}. They are built for {limit}. *(Pump speed)*<br>The alcohol tank ran dry 6 s before the planned end. *(Level)*<br>800 kg of alcohol was loaded. *(the stand's record)*<br>The plan said: run for 45 s. The default is 30 s. *(the plan)*<br>The plan said: alcohol loaded 800 kg. The default is 1,200 kg. *(the plan)* | procedure |
 | Igniter 0.12 s late | The engine exploded. *(seen from the stand)*<br>The chamber burst on starting. *(Chamber pressure)*<br>The chamber pressure jumped to {value} on starting. The limit is {limit}. *(Chamber pressure)*<br>By Procedure, the igniter was set to 0.12 s after the propellant. *(the log of orders)*<br>The plan said: igniter 0.12 s. The default is −0.20 s. *(the plan)* | procedure |
 | Oxygen tank at 1.05 bar | The pressure at the inlet of the oxygen pump fell to {value}. The pump needs {limit}. *(Oxygen pump inlet)*<br>By Procedure, the oxygen tank was set to 1.05 bar. *(the log of orders)*<br>The plan said: oxygen tank pressure 1.05 bar. The default is 2.4 bar. *(the plan)* | procedure |
 | Alcohol gas supply off at ignition | The outside air crushed the alcohol tank. *(seen from the stand)*<br>The pressure in the alcohol tank fell to {value}. It should have held {expected}. *(Gas pressure)*<br>By hand, the alcohol tank's gas supply was turned off. *(the log of orders)* | command |
@@ -386,7 +389,7 @@ The traces below are printed by [our script](checks/check_traces.py) from the ta
 | A wall of steel | The chamber wall burned through at the throat. *(Chamber pressure)*<br>The throat wall reached {value}. Its limit is {limit}. *(Throat wall)*<br>The design has a wall of steel. Block 1 has a wall of nickel. *(the design)* | design |
 | A wall of 1.2 mm | The chamber wall burned through at the throat. *(Chamber pressure)*<br>The coolant pushed the throat wall in. It pressed with {value}, and the wall is rated for {limit}. *(Alcohol pump outlet)*<br>The design has a throat wall of 1.2 mm. Block 1 has a throat wall of 2.5 mm. *(the design)* | design |
 | A bell with area ratio 12 | The nozzle was shaken apart by a jet that had left its wall. *(Chamber pressure)*<br>The nozzle began to shake, as it does when the jet leaves its wall. *(Vibration)*<br>The design has a nozzle with area ratio 12. Block 1 has a nozzle with area ratio 4. *(the design)* | design |
-| An alcohol tank with a skin of 1.6 mm, a relief valve at 17 bar, set to 16.5 bar | The alcohol tank exploded. *(seen from the stand)*<br>The skin of the alcohol tank opened. The gas pressed with {value}, and the skin is rated for {limit}. *(found at the inspection)*<br>The design has a relief valve that opens at 17 bar. Block 2 has a relief valve that opens at 2.7 bar. *(the design)*<br>The pressure in the alcohol tank rose to {value}. Its limit is {limit}. *(Gas pressure)*<br>By Procedure, the alcohol tank was set to 16.5 bar. *(the log of orders)*<br>The plan said: alcohol tank pressure 16.5 bar. The default is 2.2 bar. *(the plan)* | design, procedure |
+| An alcohol tank of steel with a barrel of 0.4 mm and a relief valve at 8 bar, set to 7.5 bar | The alcohol tank exploded. *(seen from the stand)*<br>The skin of the alcohol tank opened. The gas pressed with {value}, and the skin is rated for {limit}. *(found at the inspection)*<br>The design has a barrel skin of 0.4 mm. Block 2 has a barrel skin of 1.6 mm. *(the design)*<br>The pressure in the alcohol tank rose to {value}. Its limit is {limit}. *(Gas pressure)*<br>The design has a relief valve that opens at 8 bar. Block 2 has a relief valve that opens at 2.7 bar. *(the design)*<br>The plan said: alcohol tank pressure 7.5 bar. The default is 2.2 bar. *(the plan)* | design, procedure |
 
 <!-- end -->
 
@@ -405,13 +408,13 @@ The traces below are printed by [our script](checks/check_traces.py) from the ta
 | Way | Taken off | What stays above the gap | The first list of the box | The second list |
 |---|---|---|---|---|
 | 70 s with the supplied load | `pump_speed` | The pumps raced and burst. | Pump speed | The plan said: run for 70 s. The default is 30 s. The oxygen tank ran dry 11 s before the planned end. |
-| 800 kg of alcohol, 45 s | `pump_speed` | The pumps raced and burst. | Pump speed | The plan said: alcohol loaded 800 kg. The default is 1,200 kg. The plan said: run for 45 s. The default is 30 s. The alcohol tank ran dry 6 s before the planned end. |
+| 800 kg of alcohol, 45 s | `pump_speed` | The pumps raced and burst. | Pump speed | The plan said: alcohol loaded 800 kg. The default is 1,200 kg. The plan said: run for 45 s. The default is 30 s. 800 kg of alcohol was loaded. The alcohol tank ran dry 6 s before the planned end. |
 | Oxygen feed valve shut after 10 s | `pump_speed` | The pumps raced and burst. | Pump speed | By hand, the oxygen tank's feed valve was shut. The line from the oxygen tank ran empty. |
 | One engine fired until its bearing fails | `vibration` | A bearing of the pumps wore out. | Vibration | Earlier use: 12 firings, 360 s in all. The pumps of this unit held less than most. |
 | A wall of steel | `throat_wall_temp` | The chamber wall burned through at the throat. | Throat wall | The design has a wall of steel. Block 1 has a wall of nickel. |
 | A bell with area ratio 12 | `vibration` | The nozzle was shaken apart by a jet that had left its wall. | Vibration | The design has a nozzle with area ratio 12. Block 1 has a nozzle with area ratio 4. |
 
-No single reading opens a gap in: throttle 0.70; igniter 0.12 s late; oxygen tank at 1.05 bar; alcohol gas supply off at ignition; oxygen vent open after 10 s; alcohol drained with vent shut and gas off; holes of 2.5 mm; a wall of 1.2 mm; an alcohol tank with a skin of 1.6 mm, a relief valve at 17 bar, set to 16.5 bar.
+No single reading opens a gap in: throttle 0.70; igniter 0.12 s late; oxygen tank at 1.05 bar; alcohol gas supply off at ignition; oxygen vent open after 10 s; alcohol drained with vent shut and gas off; holes of 2.5 mm; a wall of 1.2 mm; an alcohol tank of steel with a barrel of 0.4 mm and a relief valve at 8 bar, set to 7.5 bar.
 
 What else a missing reading can do:
 

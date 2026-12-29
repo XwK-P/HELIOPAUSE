@@ -36,7 +36,7 @@ later_models = [
   "SRF-M6", "SRF-M7", "SRF-M8", "SRF-M10", "SRF-M11", "SRF-M12", "SRF-M13", "SRF-M14", "STR-M15",
   "STR-M16", "SWX-M12", "THP-M8", "THP-M10", "THP-M14", "THP-M16", "THP-M17", "WLD-M8",
 ]
-pending_models = ["SRF-M15"]
+pending_models = []
 
 [sizes]
 S = 0.5

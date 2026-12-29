@@ -260,6 +260,19 @@ def starved(e, t, load=1200., p0=2.2e5, flow=None):
     return out
 
 
+def pressed(e, t, setting, load=1200., T0=290., same=False, flow=.3):
+    """The gas space of the alcohol tank in the supplied Procedure: gas on at -3 s, feed valve open at -2 s, engine from 0 to 30 s, gas off at 34 s. Highest pressure, and when it passes the rated, the average and the strongest barrel.
+    At most `flow` kg/s of nitrogen, held by the regulator of PRP-M17. It warms as it is pressed together, and 30 W/(m2 K) go into the liquid. `same` keeps it at one temperature. The line is empty until the valve opens."""
+    rl = 856.+.8*(290.-T0); V = t.V-load/rl; m = PA*V/(296.8*T0); T = T0; A = pi/4*t.d['diameter']**2; line = pi/4*t.d['outlet_diameter']**2*t.d['line_length']; top = 0.; out = {}; dt = .002
+    for tm in np.arange(-3., 34., dt):
+        p = m*296.8*T/V; top = max(top, p); g = min(flow, max(0., (setting-p)*V/(296.8*T0*.1))); Q = e.fu/rl*np.interp(tm, (.3, 1.1, 30., 33.), (0., 1., 1., 0.))
+        if tm > -2. and line > 0.: q = min(line/dt, pi/4*t.d['outlet_diameter']**2*np.sqrt(2*max(p-PA, 0.)/rl/3)); line -= q*dt; Q += q
+        for k in (1., 1.09, 1.2):
+            if p > PA+k*(t.burst-PA) and k not in out: out[k] = float(tm)
+        E = m*742.*T+dt*(g*1039.*T0-30*A*(T-T0)-p*Q); m += g*dt; V += Q*dt; T = T0 if same else E/(m*742.)
+    return top, [PA+k*(t.burst-PA) for k in (1., 1.09, 1.2)], [out.get(k) for k in (1., 1.09, 1.2)]
+
+
 # ---------------------------------------------------------------- what a test teaches: PRE-M1 to PRE-M3
 def kalman(m, H, r2):
     h = np.asarray(H, float); S = h@m@h+r2; k = m@h/S; m = m-np.outer(k, h@m); return .5*(m+m.T)
@@ -496,7 +509,7 @@ def main():
     print('igniter behind the propellant, spike over rated: '+', '.join(f"{t:.2f} s {spike(e, t):.2f}" for t in (.02, .04, .05, .06, .07, .08, .10, .12, .30)))
     print('the ways to break it that a new design or a plan takes (BEN 5.6)')
     for n_, kw in (('a wall of 1.2 mm', dict(wall_thickness=1.2e-3)), ('holes of 2.5 mm', dict(orifice_diameter=2.5e-3)), ('steel wall', dict(wall_material='steel-304l')), ('area ratio 12', dict(area_ratio=12.))): show(n_, engine(**kw)); x = engine(**kw); print(f"    coolant pushes with {x.load/1e5:.1f} bar on a wall that holds {x.holds/1e5:.1f}; {x.arc:.2f} m of wall")
-    t17 = tank(ALTANK, relief_pressure=17e5, barrel_skin=1.6e-3); st('alcohol, relief 17 bar, 1.6 mm', t17)
+    thin = tank(ALTANK, material='304L', relief_pressure=8e5, barrel_skin=.4e-3); st('alcohol, 304L 0.4 mm, 8 bar', thin); print('    lines past their limits: '+', '.join(f"{q} {v:.1f} of {l:.1f} {u}" for q, v, l, u, f in sheet(e, a, thin, reg=(2.4e5, 7.5e5)) if f and (f > 1.0001 or f < 0)))
     y = [stand(e, a, b, reg=(1.2e5, 2.2e5))[0]['at'](t) for t in range(0, 31)]; print('  oxygen tank at 1.2 bar: suction margin '+', '.join(f"{t} s {y[t]:.3f}" for t in (0, 10, 14, 15, 16, 20, 30)))
     for reg in (1.05e5, .98*1.05e5, 1.02*1.05e5):          # the level falls with the flow that is left; the regulator's setting is known to 2%
         x, z = stand(e, a, b, reg=(reg, 2.2e5)); pc = e.d['chamber_pressure']*1e5; rated = e.d['pump_inlet_pressure']+1e5; no, na = e.need[0]-OX['pv'], e.need[1]-AL['pv']; sag = []; u_ = 0.
@@ -506,6 +519,9 @@ def main():
     lag70 = .6e-3*(16*.70/70)**-.5; nd, fr = P.chug_need(1.0*P.chamber(FUEL, OXID, 1.3, 16., 4., 1.1e5, 'HC', .975, film=.10, tab=TAB)['cs']/e.RT/lag70); print(f"  throttle 0.70: needs a drop of {nd:.3f}, has {.25*.70:.3f}, chugs at {fr/lag70:.0f} Hz")
     print('  gas supply of the alcohol tank shut at ignition:', {k: (round(v[0], 1), round(float(v[1]), 2)) for k, v in starved(e, b).items()})
     print('  draining the alcohol tank with its vent shut and its gas off:', {k: (round(v[0], 1), round(float(v[1]), 2)) for k, v in starved(e, b, p0=PA, flow=10.).items()})
+    for n_, t_, p_ in (('steel, 0.4 mm, set to 7.5 bar', thin, 7.5e5), ('aluminum, 1.6 mm, set to 16.5 bar', tank(ALTANK, relief_pressure=17e5, barrel_skin=1.6e-3), 16.5e5)):
+        for how, kw in (('290 K', {}), ('275 K', dict(T0=275.)), ('305 K', dict(T0=305.)), ('gas at one temperature', dict(same=True)), ('both, 275 K', dict(T0=275., same=True))):
+            top_, hold, when = pressed(e, t_, p_, **kw); print(f"  thin alcohol tank, {n_}, {how}: at most {top_/1e5:.1f} bar. The rated, average and strongest barrel hold "+', '.join(f"{h/1e5:.1f} bar ("+(f"passed at {w:.1f} s)" if w is not None else 'never)') for h, w in zip(hold, when)))
     print('  feed valve shut: the line holds', round(pi/4*.01*3*1141, 1), 'kg of oxygen,', round(pi/4*.01*3*1141/e.ox, 2), 's')
     print('  plans of BEN 5.6, lines past their limits:')
     for n_, kw in (('throttle 0.70', {}), ('70 s', dict(duration=70.)), ('800 kg of alcohol, 45 s', dict(duration=45., load=(1560., 800.))), ('igniter 0.12 s late', dict(igniter_delay=.12)), ('oxygen tank at 1.05 bar', dict(reg=(1.05e5, 2.2e5)))):

@@ -1,9 +1,20 @@
 # helio-world
 
-The committed state of the world: what is saved, copied and hashed. Today that is one test stand with its engine, tanks and site air.
+The committed state of the world: what is saved, copied and hashed. There are two for now.
 
-**Governed by** [docs/tech/02](../../docs/tech/02-simulation-runtime.md), section 2.
+- `campaign::World` is that of the game: a clock and coasting craft among the planets.
+- `World` at the head of the crate is the test stand of the night engine, with its tanks and site air. `helio-core` runs it. The package `stand/interfaces` moves the stand into a table of the first and removes it.
+
+**Governed by** [docs/tech/02](../../docs/tech/02-simulation-runtime.md), sections 2 and 6, and [docs/tech/04](../../docs/tech/04-saves-and-replay.md), section 3, for the hash.
 
 **Rules**
-- Ordered containers only, and a digest over every field, so two runs can be compared by one number.
-- No clocks, files or threads.
+- Ordered containers only. No clocks, files or threads.
+- Every struct of the campaign is declared with `helio_math::state!`, which marks each field as `saved`, `label` or `cache`. An unmarked field doesn't compile. The hash walks the saved ones by name.
+- Each object has a hash of its own, and the World's goes over those. `object_hashes` names the object that differs.
+- The World holds what is certain: a craft at its anchor, the start of the step that spans the clock. Steps ahead of the clock belong to the Runner.
+- `waiting` holds commands that have not taken hold, because a saved campaign must carry them out, too.
+- `Craft::truth` is where a craft really is. Only tools may ask for it.
+
+**Ours, where the documents leave it open**
+- `warned` belongs to the state: warp stops once ahead of an impact, and a saved campaign must not stop for the same one again.
+- `HoldOrigin` exists for tests. It changes no force.

@@ -174,6 +174,8 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 - **`past-rule`** says that a reading passed the limit of a rule that watches it, whatever made it read so. It is known when made, because the Console shows it.
   When a rule gives up because it had no valid reading for 2 s, the row is the same with an empty `value`.
 - **A rule that stops the test** leaves a chain: the reading (42 `past-rule`), the stop (34 `by-rule`), the orders of the ending (32 `by-procedure`), and what those orders did, such as 2 `by-rule`. Each is the parent of the next. When the player stops the test, the chain begins with 34 `by-hand`.
+- **An order of the run that finds its control already there** leaves no row (technical design 05, section 4). What follows from where that control stands then has the parent that the order would have had: the value of the plan or the line of the Procedure that differs from its reference. A new tank with a relief valve at 8 bar starts at 7.5 bar, so a plan of 7.5 bar moves nothing, and the plan itself is the cause.
+- **`ground-work/loaded`** is written for each tank when its filling ends, with the amount that is then in it. Its parent is what decided that amount: the value of the plan, or the order by hand that moved the load or the fill switch. The run's own order for the load says the same as the plan and is no link of its own.
 - **Each limit of a gate that is past gets a row of its own,** so an override of two limits is two rows with one time. Its `component` says what the row is about: part and channel, as `alcohol.level`, or part and line of the Margin Sheet, as `oxygen.left`. Without that, both tanks would look the same.
 - **A hand that takes a control where it already stands** leaves a `command/by-hand` too, with the same value before and after. From then on the hand is why it stands there. An order of the run that the hand held off has no row ([Procedures, 4.3](../procedures/04-running-a-test.md)).
 - **An early `stop` in the text** has no row. It shows in the result of the test (1.3).
@@ -220,7 +222,7 @@ The groups of parents:
 | 40 | P, S, C, W, L, E, K, O |
 | 41 | P, S, C, W, 28, 35, 39, K, O |
 | 42 | every type but 42 and 45 |
-| 43 | 33, 35, 43, 44, 45 |
+| 43 | 32, 33, 35, 43, 44, 45 |
 | 44 | 32, 33, 42, 43, 44, 45 |
 | 45 | `observed` links only, to every type but 45, and to 45 when it is the arrival of a report |
 
