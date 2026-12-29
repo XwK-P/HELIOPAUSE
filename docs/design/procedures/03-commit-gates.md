@@ -31,7 +31,7 @@ Its panel stands at the foot of the right column, where every gate's panel stand
 | The plan | Each value that differs from its default, as "Run for 70 s, not 30 s". With none: "All eight values at their default" | one for each | 1 |
 | Lines past their limit | One line each, the worst first, with the figures of BEN 5.5: "Oxygen: short by 269 kg, dry after 59 s". With none, the closest limit | one for each | 1 |
 | What it costs | "384 h before the fire, 344 h after it". Then "Fire 6 January, stand free 9 January". Then "If it breaks: 2 days, 19 if it explodes" (BEN 5.7). While the crew still works on the last firing, one row before these: "First the crew finishes firing 7". With fewer rows this one goes first, because both dates contain it | 3, or 4 while the crew is busy | 1 |
-| An open Inquiry that this answers | Its line (REC 5.3) | 1, if there is one | 1 |
+| An open Inquiry that this answers | Its line (REC 5.4) | 1, if there is one | 1 |
 | The Call | The default, to move or leave (3.7) | 2 | 1 |
 | The answer | The Commit, under its guard | 2 | 1 |
 
@@ -92,6 +92,10 @@ There is one Commit for all of it. A part that has to be mounted is a day more i
 | Time | 2, in seconds |
 | Mass, temperature, speed of a shaft, water | none |
 | Thrust, flow, vibration | 1 |
+| Pressure of the air, inside a cabin and out, in kPa | 1, and none from 100 kPa on |
+| Height | 1 in km, none in m under 1 km |
+| Speed of a vehicle | 2 in km/s, none in m/s under 1 km/s |
+| Load, angle, turn rate, voltage | 1 |
 
 For the supplied firing:
 
@@ -122,12 +126,12 @@ It is always on the Console, at the lower right, with or without an open gate. F
 - **Its height is that of the largest gate** of the whole text and stays the same for the whole test. So nothing moves when a second gate with fewer limits comes next (5.7).
 - **If that leaves less than 3 rows for the steps,** it gives up one row at a time: first the second row of what it spends, then of the Call, then of the answer. Then the limits: those that read no go stay, then the first of those that read go, all in the order of the text. The last row counts the rest: "2 more are no go, 7 are go". One action on it shows all of them over the space for banks and strips.
 - **In one row** what it spends is the first of the three that there is.
-- **A finding concerns this test** if it was made at one of its units, or if it is a flaw of a subsystem that one of them shares with the unit where it was found (BEN 1.5). So a flaw that the wreck of engine 7 shows also stands there for engine 8, whatever block that one is of.
-- **It stands there from the moment it is made until the go,** also when the player has read its page. So nobody can Commit without having had it in view. With several the worst stands there, with "and 1 more". One action on the row shows it whole, with the date and with what can still be done: "None of the jobs of firing 8 has begun. Stopping the test costs nothing." The finding counts for this test: its band and its Margin Sheet are worked out once more, and are there before its first job begins. From then on there is no other band, and the test is judged against this one. A Call that the player hasn't moved goes along with the plan. One that they have moved stays where it is, with what the plan now says beside it (REC 2.2).
+- **A finding concerns this test** if it was made at one of its units, if it is a flaw of a subsystem that one of them shares with the unit where it was found (BEN 1.5), or if it takes a line of this test past its limit. The last can come from the wear of a lost engine, which changes what is believed of the others of its design (simulation document 15, PRE-M3). So a flaw that the wreck of engine 7 shows also stands there for engine 8, whatever block that one is of.
+- **It stands there from the moment it is made until the go,** also when the player has read its page. So nobody can Commit without having had it in view. With several the worst stands there, with "and 1 more". One action on the row shows it whole, with the date and with what can still be done: "None of the jobs of firing 8 has begun. Stopping the test costs nothing." If the finding puts a `repair` before the count (BEN 5.7), the new date stands there too: "Fire 8 January, not 6 January." The finding counts for this test: its band and its Margin Sheet are worked out once more, and are there before its first job begins. From then on there is no other band, and the test is judged against this one. A Call that the player hasn't moved goes along with the plan. One that they have moved stays where it is, with what the plan now says beside it (REC 2.2).
 - **A row of a limit** shows, from the left: its name, the live value, the limit in small letters 9 parts of 28 high, and never under 9 pixels, and in the last cell the mark of its state: a hollow circle for go, a filled one with a stroke through it for no go. It is round because a box is a caution or a warning (4.5). The unit stands once, with the limit. Where there is room, the word "go" or "no go" stands before the mark, and where there is more, the planned value with its band before that. Name, value and mark are never left out.
 - **A sentence that is wider than its row** ends at a whole word with an open mark, and one action on the row shows it whole at the place of the wordings (5.5). The sentences printed here for the supplied firing fit at every window and text size.
 - **"Opens in about"** comes from the prediction. Where there is none, or when its time has passed, it says "Opens later". What the text waits for just now is in the steps panel (4.1).
-- **The way out** of any gate is the first `note` of its `else` block. If it has none, it is the words of the `stop` or `abort` in it. If it has neither, it is "goes on with the text".
+- **The way out** of any gate is the first `note` of its `else` block. If it has none, it is the words of the `stop` or `abort` in it. If it has neither, it is "goes on with the text". Where the block starts another text or calls the ending, the rule of [8.8](08-the-first-flight.md#88-the-gates-and-the-ways-out) says what is shown.
 - **After the go gate,** when the text has no further gate, the panel keeps the answer that was given, with its time, and the locked Call. The place never becomes empty, and nothing else uses it until the test has ended.
 
 ## 3.5 Go, no go, and going past a limit
@@ -163,7 +167,7 @@ It is always on the Console, at the lower right, with or without an open gate. F
 | A plain `gate` | It waits | **Goes** | Runs its `else` |
 | `gate auto` | **Goes at once** | – | Runs its `else` |
 
-This is technical design 05, section 7, for a test that the player attends. What a delegated test does is in the second half.
+This is technical design 05, section 7, for a test that the player attends. What a delegated test does comes in a later document of this folder.
 
 - **Under 10 s** the time left is shown in tenths, and the shrinking bar begins at 60 s (first figure).
 - **When a gate opens that waits for an answer,** the clock goes back to 1x. If it ran at more than 10x it stops, as technical design 05 has it. If the player is in another place, an alert rises (4.7).
@@ -206,12 +210,12 @@ Every answer is an event 33, `gate` (REC 3.4), said of the test. Its `detail` na
 | The run ended | `result` |
 |---|---|
 | At its last statement | 1, reached its end |
-| Inside the `else` of a gate, after an answer no go or when the time ran out: at a `stop` or `abort` in it, or stopped there by an order or a rule | 2, no-go |
+| Inside the `else` of a gate, after an answer no go or when the time ran out: at a `stop`, `abort` or `start` in it, or stopped there by an order or a rule | 2, no-go |
 | By `AbortRun`, the player's "Stop the test" (4.4). Also before its first statement, while jobs were still booked | 3, stopped early by an order |
 | By a `limit`, by an `abort` in the text, by a `stop` that isn't its last statement, or by a fault of the run: a reading that stayed invalid, an order that was refused, too many orders at once (technical design 05, section 7). Also before its first job, when the inspection finds that a unit of this test is lost (4.4) | 4, stopped early by a rule |
 | In any of these ways, with a unit lost | 5, lost |
 
 - **5 stands before all others.** It is for a unit that this test lost. One that the last firing lost, and that only the inspection shows, is lost in that one. A player who answers no go and stops the test while the tanks drain has a no-go. A run that leaves the `else` and goes on with the text is judged by how it ends then.
 - **An early `stop`** outside the `else` of a gate is the text's own rule, so it counts as 4. It is no fault and leaves no event of its own. Its words, such as "Too little oxygen", stand in the steps panel and are captioned like a `note` of that text (4.9). A run that ended so hasn't shown that it reaches its end (technical design 05, section 11).
-- **When 6,** "went on after a failure", takes the place of 1 is for the Record to say, and 7 is for flights.
+- **When 6,** "went on after a failure", takes the place of 1 is for the Record to say, and 7 is for flights. A flight is several runs, and [8.11](08-the-first-flight.md#811-what-goes-on-record) says which of them counts.
 - **A player who stops the engine** by its own control hasn't stopped the run: it reaches its end. The order that is the parent of the event `engine-stopped` says who gave it.

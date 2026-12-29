@@ -17,7 +17,7 @@ use crate::passes::steam::Steam;
 use crate::passes::steam_light::SteamLight;
 use crate::passes::steam_march::{SteamImages, SteamMarch};
 use crate::passes::taa::{TaaImages, TaaPass};
-use crate::profile::{Profiler, Work};
+use crate::profile::{Profiler, Work, color};
 use crate::scene::Scene;
 use crate::{Quality, Site};
 
@@ -84,12 +84,13 @@ impl Passes {
         );
         self.lighting.run(work, frame, &on.lighting, &self.steam_light.read, &on.lit);
         work.mark("surfaces");
-        self.steam_march.composite_back(work, frame, steam, &on.lit);
-        work.mark(if mirror { "mirror lay" } else { "lay behind" });
-        self.plume.run(work, frame, &on.plume, &on.lit);
+        // One pass for all three: a chip that draws in tiles then keeps the picture at hand between them.
+        let mut pass = work.render("fire and steam", &[Some(color(&on.lit, LoadOp::Load))], None);
+        self.steam_march.composite_back(&mut pass, frame, steam);
+        self.plume.run(&mut pass, frame, &on.plume);
+        self.steam_march.composite_front(&mut pass, frame, steam);
+        drop(pass);
         work.mark(if mirror { "mirror jet" } else { "jet" });
-        self.steam_march.composite_front(work, frame, steam, &on.lit);
-        work.mark(if mirror { "mirror lay" } else { "lay before" });
     }
 }
 

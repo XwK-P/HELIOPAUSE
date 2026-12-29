@@ -32,6 +32,7 @@ pub struct PassTimes {
     sums: Vec<(&'static str, f64, f64)>,
     /// To measure only: what whole pictures take, by the parts of the cloud's step that they do.
     kinds: Vec<(String, Vec<f64>)>,
+    pub scene: u32,
     frames: u32,
 }
 
@@ -42,6 +43,7 @@ impl PassTimes {
         let parts: Vec<_> = frame.iter().map(|(name, _)| *name).filter(|name| name.starts_with("air ") || name.starts_with("first rays")).collect();
         let kind = if parts.is_empty() { "nothing".to_owned() } else { parts.join(" + ") };
         let whole = frame.iter().map(|(_, ms)| f64::from(*ms)).sum::<f64>();
+        let kind = format!("{kind}, from {} s", self.scene);
         match self.kinds.iter_mut().find(|(k, _)| *k == kind) {
             Some((_, all)) => all.push(whole),
             None => self.kinds.push((kind, vec![whole])),

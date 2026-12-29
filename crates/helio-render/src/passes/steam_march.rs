@@ -7,19 +7,26 @@ use super::shadows::Shadows;
 use super::steam::Steam;
 use super::steam_light::SteamLight;
 use crate::frame::FrameUniform;
-use crate::gpu::{Bind, Gpu, HDR, draw_fullscreen};
+use crate::gpu::{Bind, Gpu, HDR, cover};
 use crate::profile::Work;
 
-/// What a view of the scene needs whose size follows the window: for all of its view rays, and for one in four.
-pub struct SteamImages([Rays; 2]);
+/// Everything whose size follows the window.
+pub struct SteamImages {
+    every_ray: Rays,
+    /// For the pictures that follow one ray in four, at the settings that have such pictures.
+    few_rays: Option<Rays>,
+}
 
 impl SteamImages {
+    /// Those that the picture drawn with `now` fills.
     pub fn of(&self, now: &FrameUniform) -> &Rays {
-        &self.0[now.every_ray as usize]
+        self.few_rays.as_ref().filter(|_| now.every_ray == 0).unwrap_or(&self.every_ray)
     }
 
+    /// From each pixel to where its steam was in the last frame, and how much of the pixel is steam: in a picture that
+    /// follows few rays, and in one that follows them all.
     pub fn moved(&self) -> [&TextureView; 2] {
-        self.0.each_ref().map(|rays| &rays.moved)
+        [self.few_rays.as_ref().unwrap_or(&self.every_ray), &self.every_ray].map(|rays| &rays.moved)
     }
 }
 
@@ -30,7 +37,6 @@ pub struct Rays {
     share: BindGroup,
     air: BindGroup,
     composite: BindGroup,
-    /// From each pixel to where its steam was in the last frame, and how much of the pixel is steam.
     moved: TextureView,
 }
 
@@ -91,7 +97,7 @@ impl SteamMarch {
 
     /// `scale` is the pixels of the picture per view ray, along one side.
     pub fn images(&self, gpu: &Gpu, scale: u32, images: &GbufferImages, shadows: &Shadows, steam: &Steam, light: &SteamLight) -> SteamImages {
-        SteamImages([2, 1].map(|fewer| {
+        let rays = |fewer: u32| {
             let effort = gpu.uniform("steam effort", &[steam.quality.march_steps, scale, fewer, 0]);
             let size = [images.depth.texture().width(), images.depth.texture().height()].map(|n| n.div_ceil(scale * fewer));
             let parts = Parts::new(gpu, size);
@@ -103,7 +109,8 @@ impl SteamMarch {
                 composite: gpu.bind("steam composite", &self.composite_layout, &composite_binds(&parts, images)),
                 moved: parts.0[3].clone(),
             }
-        }))
+        };
+        SteamImages { every_ray: rays(1), few_rays: (!steam.quality.every_ray).then(|| rays(2)) }
     }
 
     pub fn run(&self, work: &mut Work, frame: &BindGroup, images: &Rays, light: &SteamLight, names: [&'static str; 3]) {
@@ -122,13 +129,13 @@ impl SteamMarch {
     }
 
     /// Lays what is behind the fire over the solid scene. Draw the fire after this.
-    pub fn composite_back(&self, work: &mut Work, frame: &BindGroup, images: &Rays, lit: &TextureView) {
-        draw_fullscreen(work, "steam behind the fire", lit, true, &self.back, &[frame, &images.composite]);
+    pub fn composite_back(&self, pass: &mut RenderPass, frame: &BindGroup, images: &Rays) {
+        cover(pass, &self.back, &[frame, &images.composite]);
     }
 
     /// Lays what is in front of the fire over everything.
-    pub fn composite_front(&self, work: &mut Work, frame: &BindGroup, images: &Rays, lit: &TextureView) {
-        draw_fullscreen(work, "steam in front of the fire", lit, true, &self.front, &[frame, &images.composite]);
+    pub fn composite_front(&self, pass: &mut RenderPass, frame: &BindGroup, images: &Rays) {
+        cover(pass, &self.front, &[frame, &images.composite]);
     }
 }
 

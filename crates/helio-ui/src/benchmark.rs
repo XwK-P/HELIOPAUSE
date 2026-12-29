@@ -39,6 +39,12 @@ const CUTS: [(f32, usize); 10] = [(0.0, 0), (4.0, 4), (7.0, 5), (9.5, 0), (16.0,
 /// The end, back in the first place with the cloud at its largest.
 const LAST_CUT: (f32, usize) = (36.0, 0);
 
+/// To measure only: from when the camera of this moment runs, s.
+pub fn scene_at(progress: f32) -> u32 {
+    let t = progress * LENGTH;
+    CUTS.iter().chain([&LAST_CUT]).rev().find(|(from, _)| t >= *from).map_or(0, |(from, _)| *from as u32)
+}
+
 pub fn camera_at(t: f32) -> usize {
     if t >= LAST_CUT.0 {
         return LAST_CUT.1;

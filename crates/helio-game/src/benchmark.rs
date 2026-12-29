@@ -114,6 +114,7 @@ fn measure(
         return;
     }
     if let Some(times) = &drawn.times {
+        bench.passes.scene = helio_ui::benchmark::scene_at(run.progress());
         bench.passes.add(times);
     }
     let renderer = drawn.record_seconds;

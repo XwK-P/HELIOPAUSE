@@ -30,6 +30,9 @@ pub struct SteamLight {
     scatter_black: Task,
     resolve: Task,
     shrink: Vec<Task>,
+    /// The step of the cloud that was thickened last, and the one whose shadows are known.
+    thickened: f32,
+    shaded: f32,
     /// Scattered light, times exposure.
     pub glow: TextureView,
     /// Light straight from its source, times exposure.
@@ -95,6 +98,8 @@ impl SteamLight {
             read: gpu.bind("steam read", &read_layout, &read_binds),
             read_layout,
             shared,
+            thickened: -1.0,
+            shaded: -1.0,
             glow,
             direct,
             toward,
@@ -102,20 +107,23 @@ impl SteamLight {
     }
 
     /// Lights the cloud as it is now. Runs once per picture, before anything asks for its light.
-    pub fn run(&self, gpu: &Gpu, work: &mut Work, frame: &BindGroup, steam: &mut Steam, lights: &FrameUniform) {
+    pub fn run(&mut self, gpu: &Gpu, work: &mut Work, frame: &BindGroup, steam: &mut Steam, lights: &FrameUniform) {
         steam.state.clusters = clusters(lights);
         gpu.queue.write_buffer(&steam.fields.uniform, 0, bytemuck::bytes_of(&steam.state));
         let mut pass = work.compute("steam light");
         pass.set_bind_group(0, frame, &[]);
         pass.set_bind_group(1, &self.shared, &[]);
         let mut run = |task: &Task| dispatch(&mut pass, &task.pipeline, &[(2, &task.group)], task.size);
-        let [now, before] = steam.stepped;
-        if now {
+        let before = self.thickened;
+        if steam.state.tick != before {
             run(&self.thicken);
+            self.thickened = steam.state.tick;
         }
-        // The cloud's shadows change slowly. They wait for the picture after a step, which has less to do.
-        if !now || before {
+        // The cloud's shadows change slowly. They wait for the picture after a step, which has less to do. After a cut
+        // they can't wait.
+        if self.shaded != before || lights.prev_exposure <= 0.0 {
             run(&self.shade);
+            self.shaded = before;
         }
         run(&self.shine);
         run(&self.settle);

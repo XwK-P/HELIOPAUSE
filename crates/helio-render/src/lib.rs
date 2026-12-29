@@ -47,7 +47,8 @@ const LOCAL_EYE: f32 = 0.6;
 const STIRRED_FOR: f32 = 0.12;
 const LEAST_REST: f32 = 1.0 / 60.0;
 
-/// For this long after a fire starts every view ray through the steam is followed, s. The cloud is new in every picture.
+/// For this long after a flame starts every view ray through the steam is followed, s. The cloud and its light are too new
+/// for the pictures before to fill in for the rest.
 const ALL_RAYS: f32 = 1.0;
 
 /// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
@@ -142,8 +143,8 @@ pub struct Renderer {
     burned: bool,
     /// The leftover flame in the last picture, over the most there is.
     leftover_before: Option<f32>,
-    /// How long the fire has burned, s, or 0 without one.
-    lit_for: f32,
+    /// Which flames burn: the igniter's, the leftover one and the jet. And the time since the last of them started, s.
+    burning: ([bool; 3], f32),
 }
 
 impl Renderer {
@@ -178,7 +179,7 @@ impl Renderer {
             level_before: None,
             burned: false,
             leftover_before: None,
-            lit_for: 0.0,
+            burning: ([false; 3], ALL_RAYS),
             fresh: true,
             camera: None,
             gpu,
@@ -264,7 +265,9 @@ impl Renderer {
         f.impact = v3(layout.impact);
         f.bucket_exit = v3(layout.bucket_exit);
         f.emitter_count = if f.engine_level + f.lazy + f.igniter > 0.0 { f.emitters.len() as u32 } else { 0 };
-        self.lit_for = if f.emitter_count > 0 { self.lit_for + dt } else { 0.0 };
+        let burning = [f.igniter, f.lazy, f.engine_level].map(|flame| flame > 0.0);
+        let started = burning.iter().zip(self.burning.0).any(|(now, before)| *now && !before);
+        self.burning = (burning, if started { 0.0 } else { self.burning.1 + dt });
         let mut emitters = self.scene.emitters;
         self.passes.plume.light(f, f.engine_level, &mut emitters);
         let before = all_light(f);
@@ -331,7 +334,8 @@ impl Renderer {
         let aspect = size.x / size.y;
         f.index += 1;
         f.jitter = halton(f.index % 16) * 2.0 / size;
-        let every_ray = self.passes.steam.quality.every_ray || self.lit_for > 0.0 && self.lit_for < ALL_RAYS || f.prev_exposure <= 0.0;
+        // After a cut nothing of the pictures before is of any use.
+        let every_ray = self.passes.steam.quality.every_ray || self.burning.1 < ALL_RAYS || f.prev_exposure <= 0.0;
         f.every_ray = u32::from(every_ray);
         f.ray_corner = ray_corner(f.index, every_ray);
         f.prev_view_proj = f.view_proj_steady;

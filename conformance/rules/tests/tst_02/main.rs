@@ -9,7 +9,7 @@ mod rows;
 mod words;
 
 use conformance_register::report;
-use conformance_rules::{Cases, lab, ready};
+use conformance_rules::{Among, Cases, lab, ready};
 
 #[test]
 fn the_register_and_the_tests_agree_with_the_documents() {
@@ -23,7 +23,7 @@ fn the_register_and_the_tests_agree_with_the_documents() {
     let mut tally = in_tests.run(&base);
 
     base.becomes_main().expect("Git can hold the honest repository");
-    let mut in_register = Cases::new(&["register"]);
+    let mut in_register = Cases::new(&["register"]).among(Among::Register);
     ids::add(&mut in_register);
     rows::add(&mut in_register);
     words::add(&mut in_register);

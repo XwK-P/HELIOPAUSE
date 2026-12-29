@@ -92,7 +92,7 @@ pub struct FrameUniform {
     pub stirred: f32,
     /// Where in its block of pixels a view ray through the steam passes, in units of the block from its middle.
     pub ray_corner: Vec2,
-    /// 1 if this picture follows all of them, 0 if one in four.
+    /// 1 if this picture follows as many as its quality has, 0 if one in four.
     pub every_ray: u32,
     pub ray_spare: u32,
     /// Color of the glow of the nozzle's hot lip, and its strength in cd/m².
