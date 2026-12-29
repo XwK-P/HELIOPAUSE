@@ -10,12 +10,12 @@ Which size a package has is a guess. What each size takes was measured on the fi
 |---|---|---|---|
 | [Groundwork](#groundwork) | 33 | 10.45 | 8% |
 | [The Stand](#the-stand) | 27 | 12.1 | 22% |
-| [The Seat](#the-seat) | 36 | 16.7 | 22% |
+| [The Seat](#the-seat) | 37 | 17.1 | 24% |
 | [The Handover](#the-handover) | 10 | 3.9 | 42% |
 | [Orbit and return](#orbit-and-return) | 32 | 17.05 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 0.85 | 0% |
 | [Release 1](#release-1) | 36 | 20.8 | 18% |
-| All | 176 | 81.85 | 19% |
+| All | 177 | 82.25 | 19% |
 
 ## Asks for Puyang
 
@@ -50,7 +50,7 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | Id | What | Starts after | Opens | Days, a guess |
 |---|---|---|---|---|
 | <a id="judgenight-engine"></a>`judge/night-engine` | **Judge the night engine firing.** Puyang watches the scene and the clip beside three photographs. Pass: "I would put this in the trailer" (X-01). Puyang may look earlier. A yes then counts once the tests pass too, unless a repair has visibly changed the scene. | [ground/night-engine-tests](#groundnight-engine-tests), [ground/references](#groundreferences), [ask/mac-screen](#askmac-screen) | [ground/windows-benchmark](#groundwindows-benchmark), [stand/interfaces](#standinterfaces), [stand/engine](#standengine), [stand/picture](#standpicture) and 1 more | 1 |
-| <a id="judgestand"></a>`judge/stand` | **Judge the Stand.** Puyang signs plume, sound and light against the reference sets. Eight first-time players predict, fire, diagnose and change the engine. | [stand/headless](#standheadless), [stand/nightly](#standnightly), [stand/session-kit](#standsession-kit), [ask/players](#askplayers) | [seat/shapes](#seatshapes), [seat/bands](#seatbands), [seat/simulator](#seatsimulator), [seat/saves](#seatsaves) and 7 more | 7 |
+| <a id="judgestand"></a>`judge/stand` | **Judge the Stand.** Puyang signs plume, sound and light against the reference sets. Eight first-time players predict, fire, diagnose and change the engine. | [stand/headless](#standheadless), [stand/nightly](#standnightly), [stand/session-kit](#standsession-kit), [ask/players](#askplayers) | [seat/shapes](#seatshapes), [seat/bands](#seatbands), [seat/simulator](#seatsimulator), [seat/saves](#seatsaves) and 8 more | 7 |
 | <a id="judgeearth"></a>`judge/earth` | **Judge Earth from space to ground.** Puyang compares the descent with three real photographs (X-02) and tries to point at the moment a flight enters a cloud (X-13). | [seat/planet](#seatplanet), [seat/sky](#seatsky) | [seat/effects](#seateffects), [seat/pull-back](#seatpull-back), [seat/graphics-lane](#seatgraphics-lane) | 1 |
 | <a id="judgeseat"></a>`judge/seat` | **Judge the Seat.** Puyang launches ten times and says whether the guarded switch still has weight. Eight new players fly with Help on. | [seat/headless](#seatheadless), [ask/players-seat](#askplayers-seat) | [handover/interfaces](#handoverinterfaces) | 10 |
 | <a id="judgehandover"></a>`judge/handover` | **Judge the Handover.** Puyang hands a flight over. At least eight players do the same. They may be the players of the Seat, starting from a prepared state. | [handover/headless](#handoverheadless) | [orbit/belief](#orbitbelief), [orbit/planner](#orbitplanner), [orbit/procedures](#orbitprocedures), [orbit/families](#orbitfamilies) and 7 more | 7 |
@@ -533,12 +533,12 @@ Every physics crate of the Stand called in the right order by the scheduler, and
 
 <a id="standpicture"></a>**Draw the Stand near final quality** (`stand/picture`)
 
-Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view.
+Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view. Fire and steam stay within 7.0 ms a picture on the Mac mini, twice their row, and are measured there again before the package is finished.
 
 - builder, picture, size L
 - Starts after: [stand/interfaces](#standinterfaces), [stand/shapes](#standshapes), [judge/night-engine](#judgenight-engine), [stand/tests](#standtests)
 - Owns: `crates/helio-render`, `crates/helio-render-plume`
-- Must turn to passing: REN-03, REN-04, REN-15, REN-18, CON-09, PLT-03, ART-15, ART-21 to 23, ART-27, ART-28
+- Must turn to passing: REN-03, REN-04, REN-15, REN-18, CON-09, PLT-03, ART-21 to 23, ART-27, ART-28
 
 <a id="standconsole"></a>**Generate the stand Console** (`stand/console`)
 
@@ -628,7 +628,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 |---|---|
 | 1 | [seat/inputs](#seatinputs), [seat/earth-tests](#seatearth-tests), [seat/interfaces](#seatinterfaces), [seat/earth-data](#seatearth-data) |
 | 2 | [seat/tests](#seattests), [seat/physics-tests](#seatphysics-tests), [seat/planet](#seatplanet), [seat/sky](#seatsky) |
-| 3 | [seat/paths](#seatpaths), [seat/motors](#seatmotors), [seat/vehicle](#seatvehicle), [seat/air](#seatair), [seat/entry](#seatentry), [seat/control](#seatcontrol), [seat/heat-and-power](#seatheat-and-power), [seat/person](#seatperson), [seat/contact](#seatcontact), [seat/failures](#seatfailures), [seat/runtime](#seatruntime), [seat/definitions](#seatdefinitions), [seat/pull-back](#seatpull-back), [seat/graphics-lane](#seatgraphics-lane) |
+| 3 | [seat/paths](#seatpaths), [seat/motors](#seatmotors), [seat/vehicle](#seatvehicle), [seat/air](#seatair), [seat/entry](#seatentry), [seat/control](#seatcontrol), [seat/heat-and-power](#seatheat-and-power), [seat/person](#seatperson), [seat/contact](#seatcontact), [seat/failures](#seatfailures), [seat/runtime](#seatruntime), [seat/definitions](#seatdefinitions), [seat/plume-cost](#seatplume-cost), [seat/pull-back](#seatpull-back), [seat/graphics-lane](#seatgraphics-lane) |
 | 4 | [seat/shapes](#seatshapes), [seat/wiring](#seatwiring), [seat/sound](#seatsound) |
 | 5 | [seat/mercury](#seatmercury), [seat/saves](#seatsaves), [seat/copilot](#seatcopilot), [seat/cockpit](#seatcockpit), [seat/effects](#seateffects) |
 | 6 | [seat/vehicle-cost](#seatvehicle-cost), [seat/bands](#seatbands), [seat/help](#seathelp) |
@@ -816,6 +816,15 @@ Hull sections with fins, capsule and heat shield, separation, thrusters, recover
 - Must turn to passing: CON-05
 - Delivers: Site: pad
 
+<a id="seatplume-cost"></a>**Halve what fire and steam cost** (`seat/plume-cost`)
+
+Fire, particles and shimmer in 3.5 ms a picture at the lowest settings, where the night engine takes 6.98 on the Mac mini. The Stand's scene has room for that, but the first launch draws them together with terrain. It comes after the Stand is judged, because a picture that still changes isn't worth tuning. What Puyang signed must look the same.
+
+- builder, picture, size M
+- Starts after: [judge/stand](#judgestand), [stand/picture](#standpicture), [seat/tests](#seattests)
+- Owns: `crates/helio-render`, `crates/helio-render-plume`
+- Must turn to passing: ART-15
+
 <a id="seatpull-back"></a>**Build the Pull-Back** (`seat/pull-back`)
 
 From a switch to the curve of the Earth, with trajectories drawn on it.
@@ -906,7 +915,7 @@ A cockpit of a few dozen working controls from the Article, with stick, throttle
 Parachute, splash, abort motors, separation, char, and the wear that a part's record gives it.
 
 - builder, picture, size M
-- Starts after: [judge/stand](#judgestand), [judge/earth](#judgeearth), [stand/picture](#standpicture), [seat/shapes](#seatshapes), [seat/tests](#seattests)
+- Starts after: [judge/stand](#judgestand), [judge/earth](#judgeearth), [stand/picture](#standpicture), [seat/plume-cost](#seatplume-cost), [seat/shapes](#seatshapes), [seat/tests](#seattests)
 - Owns: `crates/helio-render-effects`
 - Must turn to passing: ART-30
 
@@ -954,7 +963,7 @@ Rehearsal from belief alone, by code that cannot reach the truth, replay from th
 Cold panel to splashdown with no loading screen, and the same flight in the Simulator. Fixes what does not fit together.
 
 - builder, integration, size L
-- Starts after: [seat/simulator](#seatsimulator), [seat/saves](#seatsaves), [seat/copilot](#seatcopilot), [seat/cockpit](#seatcockpit), [seat/effects](#seateffects), [seat/pull-back](#seatpull-back), [seat/sound](#seatsound), [seat/help](#seathelp), [seat/graphics-lane](#seatgraphics-lane), [seat/mercury](#seatmercury), [seat/vehicle-cost](#seatvehicle-cost), [seat/earth-data](#seatearth-data), [seat/tests](#seattests)
+- Starts after: [seat/simulator](#seatsimulator), [seat/saves](#seatsaves), [seat/copilot](#seatcopilot), [seat/cockpit](#seatcockpit), [seat/plume-cost](#seatplume-cost), [seat/effects](#seateffects), [seat/pull-back](#seatpull-back), [seat/sound](#seatsound), [seat/help](#seathelp), [seat/graphics-lane](#seatgraphics-lane), [seat/mercury](#seatmercury), [seat/vehicle-cost](#seatvehicle-cost), [seat/earth-data](#seatearth-data), [seat/tests](#seattests)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
 - Must turn to passing: RUN-19, SAV-25, PRC-16, REN-21, TST-03, TST-11, TST-19, PLT-04, PLT-06, PLT-08, PLT-11
 

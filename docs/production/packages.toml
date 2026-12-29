@@ -1108,12 +1108,11 @@ title = "Draw the Stand near final quality"
 lane = "picture"
 who = "builder"
 size = "L"
-what = "Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view."
+what = "Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view. Fire and steam stay within 7.0 ms a picture on the Mac mini, twice their row, and are measured there again before the package is finished."
 needs = ["stand/interfaces", "stand/shapes", "judge/night-engine", "stand/tests"]
 owns = ["crates/helio-render", "crates/helio-render-plume"]
 checks = [
-  "REN-03", "REN-04", "REN-15", "REN-18", "CON-09", "PLT-03", "ART-15", "ART-21", "ART-22", "ART-23", "ART-27",
-  "ART-28",
+  "REN-03", "REN-04", "REN-15", "REN-18", "CON-09", "PLT-03", "ART-21", "ART-22", "ART-23", "ART-27", "ART-28",
 ]
 
 [[package]]
@@ -1647,13 +1646,24 @@ checks = ["ART-32", "IFC-09", "IFC-14", "IFC-16", "IFC-17"]
 covers = ["place-seat"]
 
 [[package]]
+id = "seat/plume-cost"
+title = "Halve what fire and steam cost"
+lane = "picture"
+who = "builder"
+size = "M"
+what = "Fire, particles and shimmer in 3.5 ms a picture at the lowest settings, where the night engine takes 6.98 on the Mac mini. The Stand's scene has room for that, but the first launch draws them together with terrain. It comes after the Stand is judged, because a picture that still changes isn't worth tuning. What Puyang signed must look the same."
+needs = ["judge/stand", "stand/picture", "seat/tests"]
+owns = ["crates/helio-render", "crates/helio-render-plume"]
+checks = ["ART-15"]
+
+[[package]]
 id = "seat/effects"
 title = "Draw splash, chute and separation"
 lane = "picture"
 who = "builder"
 size = "M"
 what = "Parachute, splash, abort motors, separation, char, and the wear that a part's record gives it."
-needs = ["judge/stand", "judge/earth", "stand/picture", "seat/shapes", "seat/tests"]
+needs = ["judge/stand", "judge/earth", "stand/picture", "seat/plume-cost", "seat/shapes", "seat/tests"]
 owns = ["crates/helio-render-effects"]
 checks = ["ART-30"]
 
@@ -1711,7 +1721,7 @@ who = "builder"
 size = "L"
 what = "Cold panel to splashdown with no loading screen, and the same flight in the Simulator. Fixes what does not fit together."
 needs = [
-  "seat/simulator", "seat/saves", "seat/copilot", "seat/cockpit", "seat/effects", "seat/pull-back",
+  "seat/simulator", "seat/saves", "seat/copilot", "seat/cockpit", "seat/plume-cost", "seat/effects", "seat/pull-back",
   "seat/sound", "seat/help", "seat/graphics-lane", "seat/mercury", "seat/vehicle-cost", "seat/earth-data",
   "seat/tests",
 ]

@@ -76,8 +76,14 @@ id = "ground/same-bits"
 branch = "claude/project-thread-p4790g"
 since = 2026-12-29
 
-# It knows that three files belong to ground/windows-kit until the Windows test is prepared: benchmark.rs and options.rs in
-# crates/helio-game/src, and crates/helio-ui/src/benchmark.rs. The benchmark must learn to measure Recommended settings.
+[[running]]
+id = "ground/windows-kit"  # in the night engine's thread, so it takes no new place (plan, section 3)
+branch = "claude/night-engine-*"
+since = 2026-12-29
+
+# It knows that five files belong to ground/windows-kit until the Windows test is prepared, because the benchmark must learn to
+# measure Recommended settings: benchmark.rs, options.rs and a few lines of desk.rs in crates/helio-game/src, and benchmark.rs
+# and benchmark/report.rs in crates/helio-ui/src.
 [[running]]
 id = "ground/engine-review"
 branch = "claude/project-thread-px3cjf"

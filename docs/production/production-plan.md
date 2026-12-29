@@ -41,7 +41,7 @@ Four rules carry the plan.
 
 1. **One milestone at a time.** Nothing of a later milestone is built before the one in front of it has passed. Only documents, figures and the numbered experiments run ahead.
 2. **At most five busy threads.** Our speed is set by the usage limits of Puyang's Claude plan and not by the number of threads. There are two limits: an allowance for five hours, and a week, which holds between 7 and 10 such allowances ([section 9](#9-money)). The first week was used up in two days, and then everything stood still for two more. In our simulation two threads finish as soon as five. More threads only use the week up sooner. A new week begins on Tuesdays at 11:00 UTC. So each week begins with what Puyang has to look at, because Puyang can judge while we wait.
-3. **One thread, one package, its own paths.** The work is cut into 176 packages for threads, 23 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
+3. **One thread, one package, its own paths.** The work is cut into 177 packages for threads, 23 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
 4. **The next judgment comes first.** Of all packages that can start, the one the next judgment needs goes before the rest.
 
 ## 2. What we need from Puyang
@@ -87,11 +87,11 @@ Two things we take as settled by your approval of the design on 25 December: the
 4. The coordinator passes on every ask in the list at once. People take longer than threads.
 5. After each judgment, the coordinator brings Puyang one short report: what passed, what it cost, what comes next, and which commits touched protected paths.
 
-**What to start next, as things stand on 29 December:** three threads have begun today and wait for nobody. One writes the teaching document, the last of the four that the Stand needs. One compares results on Mac, Windows and ARM. One reviews the night engine's code, while Puyang can already judge the scene.
+**What to start next, as things stand on 29 December:** four threads have begun today and wait for nobody. One writes the teaching document, the last of the four that the Stand needs. One compares results on Mac, Windows and ARM. One reviews the night engine's code, while Puyang can already judge the scene.
 
 | When this happens | Start |
 |---|---|
-| Now, in the night engine's thread | What we need for the test on a Windows PC: a program that measures by itself, the exact steps and the price (`ground/windows-kit`). Then Puyang gets that question together with the clip |
+| The night engine's thread has prepared the test on a Windows PC (`ground/windows-kit`, begun as well): a program that measures by itself, the exact steps and the price | Nothing yet. Puyang gets that question together with the clip |
 | The night engine is judged, and Puyang has said yes to renting the PC | The test on it |
 | The merge job's rule is on the main branch, and both of those are done | The Stand's interfaces, which also wait for the comparison and the review |
 | Another place is free | What the script lists first. The rest of the Bench, Record and Procedures documents and the numbers for the Seat only when nothing for the Stand can start, because nobody needs them before the Stand is judged |
@@ -157,7 +157,7 @@ The technical director freezes the interfaces first and creates every empty crat
 
 Four things settled here are expensive to change later: the layout of the event log, the order of random draws, the names of failure mechanisms, and the conditions a band is learned from. The interface package must fix them for the whole game and not only for one engine, so it waits for the documents that decide them.
 
-### The Seat: 36 packages, about 17 allowances
+### The Seat: 37 packages, about 17 allowances
 
 This is the largest step of the slice. The view of Earth is experiment X-02 and runs beside the Stand, with its tests and the packing of Earth's data. Everything else waits until the Stand has passed. The game design also exempts the reconstruction of Mercury-Redstone 3, but only its documents and figures can use that, because flying it needs nearly all of the Seat's physics.
 
