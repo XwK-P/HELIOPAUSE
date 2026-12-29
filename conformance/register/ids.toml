@@ -650,7 +650,7 @@ REC-03 = { in = "docs/design/record/07-checks-and-open-points.md", words = "2a82
 REC-04 = { in = "docs/design/record/07-checks-and-open-points.md", words = "c48194a7" }
 REC-05 = { in = "docs/design/record/07-checks-and-open-points.md", words = "59e7a377" }
 REC-06 = { in = "docs/design/record/07-checks-and-open-points.md", words = "03defdeb" }
-REC-07 = { in = "docs/design/record/07-checks-and-open-points.md", words = "5e5b5dba" }
+REC-07 = { in = "docs/design/record/07-checks-and-open-points.md", words = "181ea33b" }
 REC-08 = { in = "docs/design/record/07-checks-and-open-points.md", words = "67ac8011" }
 REC-09 = { in = "docs/design/record/07-checks-and-open-points.md", words = "57ffa934" }
 REC-10 = { in = "docs/design/record/07-checks-and-open-points.md", words = "4d02a605" }
@@ -723,7 +723,7 @@ RUN-20 = { in = "docs/tech/02-simulation-runtime.md", words = "8bb10889" }
 RUN-21 = { in = "docs/tech/02-simulation-runtime.md", words = "54ce660c" }
 RUN-22 = { in = "docs/tech/02-simulation-runtime.md", words = "5f103474" }
 RUN-23 = { in = "docs/tech/02-simulation-runtime.md", words = "b2a6aae6" }
-RUN-24 = { in = "docs/tech/02-simulation-runtime.md", words = "d9d253b8" }
+RUN-24 = { in = "docs/tech/02-simulation-runtime.md", words = "de87c543" }
 RUN-25 = { in = "docs/tech/02-simulation-runtime.md", words = "bbcb816d" }
 RUN-26 = { in = "docs/tech/02-simulation-runtime.md", words = "49595076" }
 RUN-27 = { in = "docs/tech/02-simulation-runtime.md", words = "99589896" }
@@ -772,6 +772,12 @@ SRF-V1b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "1
 SRF-V20a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "1%", words = "1777b396" }
 SRF-V20b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0.10 m", words = "d49555e7" }
 SRF-V20c = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0.10 m", words = "22f2cb84" }
+SRF-V21a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "2%", words = "1a255cd6" }
+SRF-V21b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0.5 °", words = "8877d3f2" }
+SRF-V21c = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0 cm", words = "544ef3ab" }
+SRF-V21d = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0 cm", words = "c333989e" }
+SRF-V22a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "15%", words = "2c8bfd1a" }
+SRF-V22b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0 cm", words = "af5ca68d" }
 SRF-V2a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "3%", words = "a970d8e3" }
 SRF-V2b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "5%", words = "ddf1aa65" }
 SRF-V3a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "6%", words = "03e31e7e" }

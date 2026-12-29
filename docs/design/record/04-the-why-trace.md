@@ -48,7 +48,7 @@ We open it one step at a time because each answer is the next question. A chain 
 | The strip of that reading, from 5 s before to 1 s after, with its Line, its band and a mark at the moment | |
 | The words that join it to the event below | *because they had lost their load:* |
 
-- **The joining words** come from the kind of the link: "because" for `caused`, "made possible by" for `enabled`, "with a part from" for `contributed`, "ordered by" for `commanded`. One pair has its own, since the step isn't plain to everybody: from racing pumps to a dry tank, an empty line or lost suction it is "because they had lost their load:".
+- **The joining words** come from the kind of the link: "because" for `caused`, "made possible by" for `enabled`, "with a part from" for `contributed`, "ordered by" for `commanded`, "a report of" for `observed`. One pair has its own, since the step isn't plain to everybody: from racing pumps to a dry tank, an empty line or lost suction it is "because they had lost their load:".
 - **Several observers:** the first by id is named, the others are listed when the player asks who saw it.
 - **A person, a record or a wreck** stands where the instrument stands otherwise: "Seen from the stand", "Build record", "Found at the inspection, 8 January".
 - **An order that a rule gave** is followed by the reading the rule acted on, and that by what made it read so (3.5).
@@ -120,9 +120,18 @@ A branch of the trace ends in one of five ways.
 **At a gap** the box carries two lists. Both are read from the public table below and from what the player can already see, never from the hidden log.
 
 1. **What would have shown more.** For each possible direct cause of the event above the gap, the readings of 4.4 that would show it and that weren't there: not fitted, or known to have stopped. Each is named as the player knows it: "Pump speed. This engine carried no such sensor." or "Pump speed. The sensor stopped at 12.1 s." Until the inspection is done, it stands first if the wreck can show one of these causes: "The inspection, on 8 January." If nothing is left to name, one sentence stands there: "Every reading that could show more was carried, and showed nothing." It says the same when a sensor stood still and nobody knows it.
-2. **What could have caused it.** Every event the player can see that comes before the gap's child and can be reached from it in the public table, in one step or several. Each keeps its own sentence and its strip. An order, a setting or a load that stands at its reference (4.8) isn't listed, because it can have no share in what happened. If there is none, the line is left out. Of more than 200, the latest 200 stand there (5.6), and a line says that there are earlier ones.
+2. **What could have caused it.** Every event of this test, and everything that still stood from before it, that the player can see, that comes before the gap's child and that can be reached from it in the public table, in one step or several. Each keeps its own sentence and its strip. An order, a setting or a load that stands at its reference (4.8) isn't listed, because it can have no share in what happened. If there is none, the line is left out. Of more than 200, the latest 200 stand there (5.6), and a line says that there are earlier ones.
 
 The words above the second list are "On record, and able to cause this:". They are true of an innocent event too, and nothing in the box ranks the entries: they stand in the order of time.
+
+**The second list may not tell which entry is guilty.** The World holds on to a true cause because something links to it, and lets go of an innocent event. A list made from whatever the World still holds would name the guilty chug of an earlier firing and leave out the innocent one. So it takes only what is there for guilty and innocent alike:
+
+- **From this test:** the latest events that an open test keeps ([technical design 04, section 2](../../tech/04-saves-and-replay.md)). An older one that stays only because of a link isn't listed.
+- **From before it, what still stood when the test began:** the decisions and the work on the ground that made the units, the stand and the plan what they were, and every open state of 3.6, such as a stuck valve that nobody had repaired.
+- **Earlier use of a unit is one line for all its tests:** "Earlier use: 12 firings, 360 s in all." Its event is the end of the latest of them. It names no single firing, also when one of them passed a limit, and it doesn't read which uses the unit's counters hold on their own, because they are chosen by what was truly used up. Beside the line stands the way to the unit's page (6.5) and from there to every firing, with each limit that was seen to be passed.
+- **After the result is kept,** entries leave the list as the trace grows. Only something that stands in a unit can join it: a broken part, or a finding of the inspection. If a loss is found so late that the events of its test are gone, the list holds what stood from before and says that the rest is on the page of the test.
+
+The page of a test without an Inquiry makes its list from the history, by the same rule.
 
 **The public table for the Stand.** It is the cause column of [the failure table](../../simulation/10-failures-and-reliability.md#7-failure-mode-table), spelled out in events. A weak unit and a flaw of the design can stand behind every failure of a part, because each part has a strength of its own.
 
@@ -156,7 +165,7 @@ The words above the second list are "On record, and able to cause this:". They a
 | `load-over-strength/outside-pressure` | `tank-pressure`, `ground-work/built`, `decision/block-frozen` |
 | `leak-or-fire/exploded` | `engine-part-failed`, `load-over-strength/skin` |
 | `leak-or-fire/leaks`, `leak-or-fire/burns` | `engine-part-failed`, `load-over-strength/skin`, `valve-failed`, `ground-work/built`, `decision/block-frozen` |
-| `valve-failed` | `engine-limit/chug`, `ground-work/built`, `decision/block-frozen` |
+| `valve-failed` | `engine-limit/chug`, `engine-stopped`, `ground-work/built`, `decision/block-frozen` |
 | `sensor-failed` | `ground-work/built`, `engine-part-failed` |
 | `command` | `decision` |
 | `command/by-rule` | `band-left` |
@@ -167,7 +176,7 @@ The words above the second list are "On record, and able to cause this:". They a
 
 **What a gap costs to close** stands beside the reading: "Fit one: 8 h, half a day." That is the job `fit_sensor` (BEN 1.4, 5.7).
 
-**A replica test** can close a gap afterward (PRE-M11): one candidate from the second list, or a cause from the public table that left no event, is built into another unit or into a test on the stand, and fired. The candidate is confirmed if it lies anywhere behind the gap on the true chain and every link between is one that the walk may follow: a share of 10% or more, and of one of the first four kinds. It then joins the trace. The steps between stay a gap, and the trace says so: "{Candidate}. How it led to this isn't known." If it doesn't lie there, it is struck off and stays in the list, crossed out. What the replica measured is printed as the replica's. Its hours are those of the test it is, and the Commit names them. At the Stand no replica is offered: engine number 8 with one more sensor is the better experiment and costs no more. Replicas come with the whole Record (production plan, `release/record`).
+**A replica test** can close a gap afterward (PRE-M11): one candidate from the second list, or a cause from the public table that left no event, is built into another unit or into a test on the stand, and fired. The candidate is confirmed if it lies anywhere behind the gap on the true chain and every link between is one that the walk may follow: a share of 10% or more, and of any kind but `ends` (3.5). It then joins the trace. The steps between stay a gap, and the trace says so: "{Candidate}. How it led to this isn't known." The line for earlier use is confirmed if any of the tests that it stands for lies there, and it stays one line. If a candidate doesn't lie there, it is struck off and stays in the list, crossed out. What the replica measured is printed as the replica's. Its hours are those of the test it is, and the Commit names them. At the Stand no replica is offered: engine number 8 with one more sensor is the better experiment and costs no more. Replicas come with the whole Record (production plan, `release/record`).
 
 ## 4.6 The sentences
 
@@ -292,7 +301,7 @@ Two figures answer that. The **share** is stored in the link when the event is l
 | A line changed in a Procedure | The Procedure it was copied from |
 | An order by hand | No order: the Procedure's own value at that moment |
 | A unit's own limit, life or offset | The center of the belief before the test |
-| Earlier use | What the plans of those tests said they would use, but no more than the limit of the counter's line allows, for the bearings 0.8 rated lives |
+| Earlier use | What the plans of those tests said they would use, but no more than the limit of the counter's line allows, for the bearings 0.8 rated lives. If the plans add up to more than that, each one's reference is cut in the same proportion |
 | Weather, space, a hit | The forecast, or no hit |
 | A choice that was `waiver` or `inquiry-closed` | Not tested. It is listed as a lesson from before the test |
 
@@ -301,7 +310,7 @@ Two figures answer that. The **share** is stored in the link when the event is l
 - **We don't measure against the plan.** Nearly every way to break the supplied engine is planned: 70 s were ordered and 70 s would have run. Against the plan there would be nothing to explain.
 - **An order, a value or a load at its reference** has a share of 0. The plan that ran 70 s on the supplied load has one origin and not two, because the load was at its default. If both the load and the duration had been changed, both would stand there.
 - **Where a comparison is only yes or no,** every parent has an equal part, also one at its reference (PRE-M10). At the Stand every comparison is of numbers.
-- **Uses of one counter that went as planned are one branch,** with the sum of their shares: "Earlier use: 12 firings, 360 s in all." The numbers come from the unit's tests. One that used over a tenth more than its plan is a branch of its own.
+- **Uses of one counter are one branch,** with the sum of their shares: "Earlier use: 12 firings, 360 s in all." The numbers come from the unit's tests. One that used over a tenth more than its plan is a branch of its own only if what made it so was seen, such as a chug in that firing. Otherwise it stands in the line with the rest, because no reading told that this firing cost more than another.
 
 An example of the last. A bearing is expected to last 2.9 rated lives. One unit's gives up after eight firings, at 1.72. The use past the limit of 0.8 is ln(1.72/0.8) = 0.77 of the change, the weak bearing is ln(2.9/1.72) = 0.52 of it. So earlier use has 59% and the build 41%, and both are shown. A bearing that lasts for sixteen firings was a strong one, and only the use is shown.
 

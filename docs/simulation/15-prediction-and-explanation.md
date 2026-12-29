@@ -293,7 +293,7 @@ What remains late in the burn is mostly how long the engine will still run. A ta
 
 ### PRE-M9 Range of demonstrated conditions
 
-**F1, Tuned limits.** The range says where a vehicle block and a procedure have been shown to work together. A flight can run unattended only inside it. Each pair stores up to 32 certifying flights (PRE-M6), each as a point in the 13 measured conditions below, divided by the length scale, with a flag for a crew aboard. The flag doesn't enter the distance. A flight is compared only with stored flights whose flag is the same, so flights without a crew never cover the first flight of a procedure with one. When the list is full, a new flight replaces whichever stored one lies closest to another.
+**F1, Tuned limits.** The range says where a vehicle block and a procedure have been shown to work together. A flight can run unattended only inside it. Each pair stores up to 32 certifying flights (PRE-M6), each as a point in the 13 measured conditions below, divided by the length scale, with the Site that it started from and a flag for a crew aboard. These two don't enter the distance. A flight is compared only with stored flights that have the same Site and the same flag. So flights without a crew never cover the first flight of a procedure with one, and flights from one Site never cover the first from another, whose water, gas and weather are its own. A procedure that starts away from any Site has none to match. When the list is full, a new flight replaces whichever stored one lies closest to another of the same Site and flag, and the oldest if no two are alike.
 
 | Condition | Length scale | Harsher is |
 |---|---|---|
@@ -306,6 +306,7 @@ What remains late in the burn is mostly how long the engine will still run. A ta
 | Touchdown speed over design limit | 0.2 | higher |
 | Time since launch or refurbishment, natural logarithm | 0.7 | higher |
 | Crew aboard, yes or no | must match exactly | |
+| Site that it starts from | must match exactly | |
 
 **Novelty** $\nu$, from 0 to 1, is the share of the condition-dependent offset that the demonstrated flights leave unknown at a new point $\mathbf z$. With $\mathbf k$ and $\mathcal K$ as in PRE-M3, taken over the stored flights, and $E$ the identity matrix:
 
@@ -326,6 +327,7 @@ Along one condition, the range reaches 0.49 lengths beyond a single flight, 0.53
 | Mixture ratio over best | 0.05 | neither |
 | Longest run over design life | 0.25 | higher |
 | Lowest pressure at each pump inlet over the lowest it was designed for | 0.15 | lower |
+| Site of the stand | must match exactly | |
 
 ## 5. Models: the record and its explanation
 
@@ -337,17 +339,26 @@ Along one condition, the range reaches 0.49 lengths beyond a single flight, 0.53
 |---|---|---|
 | time | 64-bit integer | 100 ns ticks from J2000 TDB |
 | id | 32-bit | Order within the campaign's log |
-| object, component | 32-bit each | Serial numbers |
+| object | 32-bit | Serial number of the unit, vehicle, Site or person that it happened to |
+| component | 32-bit | The part of it, or the sensor: its name in 24 bits, and in 8 bits which one of several |
 | type | 16-bit | From the [event table](#event-types) |
-| quantity | 16-bit | Which quantity, and through it the unit |
+| quantity | 16-bit | Which quantity, and through it the unit: a number from 1 to 9,999 in a list that is frozen like the event types, or a fault (below the event types) |
 | value, limit | 64-bit real each | Value at the event and the limit that it met |
 | expected | 32-bit real | Center of the prediction at that moment |
 | first link, number of links | 32-bit, 8-bit | Where its causes are stored |
-| severity, regime, flags | 8-bit each | Flags: known when made, automatic, crewed, on the ground |
+| severity, regime, flags | 8-bit each | Severity: 0 for the record only, 1 limit passed, 2 part failed, 3 unit lost, 4 several units or the vehicle lost, 5 person hurt, 6 person died. Flags: known when made, automatic, crewed, on the ground, two bits for the kind of limit, this row ends a state, this row stands for several |
+| words | 8-bit | Which of the sentences of its type holds, such as lit, did not light, spiked |
+| detail | 24-bit | A name from the campaign's list of names: a step, a gate, a value of a plan, a job, a phase, a cause. A name gets its number when the World takes the event in. In a rehearsal or a flight job the event carries the name itself |
+
+The design document on the Record fixes the numbers behind these fields: the words of each type, the names, what each type holds in value, limit and expected, and which type may cause which.
+
+**The kind of limit** says what may be printed. 0 is a limit that the agency knows and 1 one that a gate or a rule set, and both are always printed. 2 is the unit's own limit, which is printed only once that part itself has been tested or opened. 3 means that there is no limit. The rule holds for everything that a script or a query can read, and not only for what is printed. No instrument knows a unit's own limit. So when one is passed and nothing breaks, no sensor observes that, and the event stays hidden until the part is tested or opened. When the part breaks, the break is observed, and the reading at that moment is honest evidence of what it could bear. Where a limit may not be printed, or there is none, the sentence leaves out the clause that names it, with or without square brackets: "The shaft speed of the pumps reached 14,300 rpm". A replica is another unit with a limit of its own, so its number is printed as the replica's.
+
+**What lasts has a row that starts it and a row that ends it.** The row that ends a state carries a link of the kind "ends" to the row that began it. At a crossing the value equals the limit, which says nothing. So where the quantity has a limit, the row that ends the state holds the worst value. That is the truth and isn't shown. Its observation holds the worst value that the sensor read, and that is the {value} in the sentence of the row that began the state. While the state is open, it is the worst that the sensor has read so far. Such a state ends when the quantity has been back inside its limit for 1 s (Tuned), and the row is written, and dated, when the second is up, because ids follow time. If the part fails or the test ends first, the state ends at that moment, and the row says that it was cut short.
 
 A link takes 12 bytes: child and parent ids, kind, flags, and a signed 16-bit share in units of 0.01%. Ids are given out as the campaign clock passes each event, in order of time, then object, then the object's own count, so background jobs can't change them. Inside a flight job or rehearsal they are provisional. If cause and effect fall in the same tick, the effect moves one tick later. A parent then always has a smaller id than its child, and loops can't form.
 
-An undetected fault must not show in any log that the player or a script can query. The first observation is therefore a later event of its own. Its component is the sensor, person or investigation that made it, and an "observed" link points to the event it reveals. Until that row exists, displays, scripts, alarms and queries leave the event out, id included. Commands, procedure steps and ground decisions carry the flag "known when made" and need no such row.
+An undetected fault must not show in any log that the player or a script can query. The first observation is therefore a later event of its own. Its object and component name what made it: a sensor by its unit and its name, a person or a job on the ground by the object alone. Its value is what that sensor or person gave, error included. Its time is when they gave it, delay included and without any error, so it never comes before the event. An "observed" link points to the event it reveals. Reports are filled from the observation and not from the hidden event. Until that row exists, displays, scripts, alarms and queries leave the event out, id included. Commands, procedure steps and ground decisions carry the flag "known when made" and need no such row.
 
 | Kind of link | Meaning | Example |
 |---|---|---|
@@ -355,7 +366,8 @@ An undetected fault must not show in any log that the player or a script can que
 | Enabled | The parent made it possible, earlier | Switch rated for the wrong voltage |
 | Contributed | The parent supplied part of a sum | Hot turbine added wear |
 | Commanded | A person, script or autopilot ordered it | Fans on |
-| Observed | A sensor reported the parent | Pressure reading |
+| Observed | The child is an observation of the parent. The walk comes here only by way of a decision that acted on a report, and goes on to the event that the report was about | Pressure reading |
+| Ends | The child ends the state that the parent began. It is no cause, and the walk of PRE-M11 doesn't follow it | Turbine back within its limit |
 
 #### Event types
 
@@ -382,7 +394,7 @@ The number in the first column is the type field. New types go at the end, and n
 | 7 | Valve or regulator fails | 02 | S valve position, flow, pressure; P, R | {part} stuck open / stuck shut / leaked when it was ordered to {action}. |
 | 8 | Propellant or pressurant runs out | 02 | S level, tank pressure | {part} ran out {value} s before / after the planned time. |
 | 9 | Leak, fire or explosion | 02, 07, 10 | S pressure, temperature, smoke; O, C, P | {part} leaked / burned / exploded [and lost {value} kg]. |
-| 10 | Load passes strength | 03 | S strain, acceleration; P, R | {part} broke / buckled at {value} of its design load [; this unit could take {limit}]. |
+| 10 | Load passes strength | 03 | S strain, acceleration; P, R | {part} broke / buckled at {value}. It is rated for {limit}. |
 | 11 | Crack passes its critical size | 03 | G, P | A crack of {value} mm in {part} passed the critical {limit} mm. |
 | 12 | Separation or deployment | 03 | S separation switch, camera; O, C | {part} separated / opened / did not move {value} s after the order. |
 | 13 | Vehicle breaks up | 03 | O, end of all channels, P | The vehicle broke up at {part} [, where the load was {value} of its limit]. |
@@ -419,37 +431,39 @@ The number in the first column is the type field. New types go at the end, and n
 | 44 | Design or planning decision | 15 | G | {source} chose {action} for {part}. |
 | 45 | First observation, or its report | 15 | The observation itself | {source} showed {event}. / The report reached {console}. |
 
-A sentence begins with its time, or with its date for work on the ground. Slashes separate the words or sentences to choose from. A clause in square brackets is printed only if evidence supports its number, so a unit's hidden limit appears only after the part or a replica was tested. The same holds for {expected} when no prediction existed.
+A sentence begins with its time, or with its date for work on the ground. Slashes separate the words or sentences to choose from. A clause in square brackets is printed only if evidence supports its number, so a unit's hidden limit appears only after that part itself was tested or opened. The same holds for {expected} when no prediction existed. {fault} is printed once the part has been inspected, or once the crossing that caused the fault is itself shown. Until then the sentence is "{part} failed", because a chamber pressure that drops doesn't say what broke.
 
-**What is logged.** Commands and their source, procedure steps, phase changes, regime changes, limits crossed in either direction, fault onset and every change in HEALTH, first contact, environment onsets, first observation by each sensor, gap events, and on the ground every design decision, build, inspection, test, repair, transport and calibration.
+**What is logged.** Commands and their source, procedure steps, phase changes, regime changes, limits crossed in either direction, fault onset and every change in HEALTH, first contact, environment onsets, first observation by each sensor, the worst value it read when a state ends, gap events, and on the ground every design decision, build, inspection, test, repair, transport and calibration.
 
-**How links are made.** Each quantity that one event can set remembers the id of the last event that changed it. When a limit is crossed, the inputs of that comparison are known, and their remembered ids become the parents. The hidden limit is one of the inputs, and its parent is the build record of that unit. Wear, dose and fatigue are sums, so each counter of [document 10](10-failures-and-reliability.md) keeps a list of up to eight contributors: the event that closes a flight or logged episode, with the planned and the actual amount it added. When the list is full, the two smallest merge into "earlier use". Every contributor becomes a parent.
+**What every good firing does is no event.** An engine passes some limits on each start and shutdown: it chugs on the way up, its nozzle shakes, and the suction of its pumps dips. Such crossings are logged only between the end of the start and the order to stop. The start has ended when the chamber has reached 90% of its planned pressure, and at the latest after 3 s or twice the time to 90% of PRP-M7's table, whichever is longer (Tuned).
 
-**Shares.** Let $M$ be the natural logarithm of exposure over limit. Compare $M$ at the actual inputs with $M$ at the reference inputs, which are the planned amounts and the believed limit. The share of an input is the change it makes, averaged over all orders of switching the inputs from reference to actual (the Shapley value). This takes $2^k$ evaluations for $k$ inputs. Allow at most six and group the rest. When an input is a whole trace, such as chamber pressure during one burn, switching it means integrating the owner's wear law along the recorded or the predicted trace. Where the comparison is only yes or no, divide the share equally among the parents. If the plan itself already reached the limit, each contributor's share is its part of the sum. An input that worked against the failure has a negative share, which the report lists and the walk doesn't follow.
+**How links are made.** Each quantity that one event can set remembers the id of the last event that changed it. When a limit is crossed, the inputs of that comparison are known, and their remembered ids become the parents. The hidden limit is one of the inputs, and its parent is the build record of that unit. One job on the ground is one event for all the parts it built. A part gets an event of its own only when something about it was found or replaced, never because it has a hidden flaw, which such an event would give away. Wear, dose and fatigue are sums, so each counter of [document 10](10-failures-and-reliability.md) keeps a list of up to eight contributors: the event that closes a flight or logged episode, with the planned and the actual amount it added. Episodes that added at most a tenth more than planned share one entry, "earlier use", which holds the sums of both amounts and the latest of their events. When the list is full, the entry with the smallest excess joins it too. Every entry becomes a parent.
 
-Two examples use the damage law of PRP-M11. In one long burn, the plan reached 75% of the limit. In reality chamber pressure ran 3% high, the turbine 15 K hot, and the unit's limit was 20% low, so damage reached 216% of it. The turbine takes 57% of the change, pressure 22%, and the weaker unit 21%. In the other, four flights were each planned to use 15% of the limit. The second ran hot and used 35%, the unit's limit was 25% low, and it failed during the fourth. The second flight and the weak unit take 50% each, and the flights that went as planned take none.
+**Shares.** Let $M$ be the natural logarithm of exposure over limit. Compare $M$ at the actual inputs with $M$ at the reference inputs. The reference of a value in a plan is its default in the procedure, and that of a value in a design is its value in the block that the design came from. For a unit's own limit it is the believed one, and for earlier use what those plans said, but no more than the limit that the agency works to. If those plans add up to more, the reference of each is cut in the same proportion. The plan itself is no reference, because a plan that asks for too much would then leave nothing to explain. The design document on the Record lists them all. The share of an input is the change it makes, averaged over all orders of switching the inputs from reference to actual (the Shapley value). This takes $2^k$ evaluations for $k$ inputs. Allow at most six and group the rest. When an input is a whole trace, such as chamber pressure during one burn, switching it means integrating the owner's wear law along the recorded or the predicted trace. Where the comparison is only yes or no, divide the share equally among the parents. An input that worked against the failure has a negative share, which the report lists and the walk doesn't follow.
+
+Two examples use the damage law of PRP-M11. In one long burn, a plan with all its values at their defaults reached 75% of the limit. In reality chamber pressure ran 3% high, the turbine 15 K hot, and the unit's limit was 20% low, so damage reached 216% of it. The turbine takes 57% of the change, pressure 22%, and the weaker unit 21%. In the other, four flights were each planned to use 15% of the limit. The second ran hot and used 35%, the unit's limit was 25% low, and it failed during the fourth. The second flight and the weak unit take 50% each, and the flights that went as planned take none.
 
 **Storage.** Keep the fewest samples of each trace whose connecting lines stay within 0.1% of full scale: of 889 samples per trace in the example, 17 to 39 remained. Sensor noise isn't stored, because the keyed generator can remake it. We estimate 600 events for a 15-minute suborbital flight, 2,000 for an ascent and 20,000 for an 8-day Moon mission, or 0.04, 0.15 and 1.5 MB with their links, and 0.2, 0.4 and 20 MB of thinned traces. Keep the full record for failures, first flights and anything the player pins, and otherwise events, peaks and the demonstrated point. For a routine delegated flight, keep only its flight row, peaks, demonstrated conditions and every event that the campaign still links to.
 
 ### PRE-M11 Walking back to the causes
 
-**Exact algorithm.** The walk starts at the failure and goes from each event to its parents, latest first. What it may show depends on **evidence**. The [event table](#event-types) lists for each event type the kinds of evidence that would reveal it. The component that failed and the time are free, but only once an instrument or a person has detected the failure and, for an uncrewed craft, once that report can have reached the agency. If no report can arrive, the agency's account says "contact lost" and gives the time of the last report, until a later report, an inspection or a recovery brings the evidence. A fault that nobody has detected stays hidden.
+**Exact algorithm.** The walk starts at the failure and goes from each event to its parents, latest first. What it may show depends on **evidence**. The [event table](#event-types) lists for each event type the kinds of evidence that would reveal it. The component that failed and the time are free, but only once an instrument or a person has detected the failure and, for an uncrewed craft, once that report can have reached the agency. If no report can arrive, the agency's account says "contact lost" and gives the time of the last report, until a later report, an inspection or a recovery brings the evidence. A flight counts as fallen silent once its planned end and the time that light needs have passed without a report ([technical design 04](../tech/04-saves-and-replay.md), section 5). A fault that nobody has detected stays hidden.
 
 ```text
 shown = {failure};  todo = [failure]
 while todo is not empty:
     e = latest event in todo; remove it
-    for each link (e, parent, kind, share) with share >= 10%:
+    for each link (e, parent, kind, share) of any kind but "ends", with share >= 10%:
         if some evidence for parent is available:
             draw the link; if parent is new, add it to shown and todo
         else:
             mark a gap below e
-    if e has no links with share >= 10%: e is an origin
+    if e has no such links: e is an origin
 ```
 
 It visits each event and link at most once. Data counts only if it reached the ground or a recorder that was recovered. Document 05 gives the delay of each channel, and with it what was still aboard when the vehicle was lost.
 
-**At a gap** the report says "unknown beyond this point" and gives two lists, both built from public knowledge and never from the hidden log. The first holds logged events, innocent ones included, that could cause this kind of failure according to [document 10's fault table](10-failures-and-reliability.md). The second holds the instruments, from the same table, that would have told them apart. The player can then spend workforce time on a **replica test**: a rehearsal or stand test with one candidate built in. The result is read from the record: if the candidate is a true parent, the link becomes shown, and if not, it is struck off.
+**At a gap** the report says "unknown beyond this point" and gives two lists, both built from public knowledge and never from the hidden log. The first holds logged events, innocent ones included, that could cause this kind of failure according to [document 10's fault table](10-failures-and-reliability.md). The second holds the instruments, from the same table, that would have told them apart. The player can then spend workforce time on a **replica test**: a rehearsal or stand test with one candidate built in. The result is read from the record. If the candidate is a true cause, it becomes shown and is joined to the gap, and the walk goes on from it. If not, it is struck off. A true cause is any event beyond the gap that the walk could reach over links with a share of 10% or more, and not only a direct parent. Without a sensor on the pump, "the oxygen tank ran dry" is two links beyond the burst pump and still a right answer. The two are then joined "through steps that nobody saw".
 
 **Several causes.** After the walk, test the shown origins together, at most the five with the largest shares. Fly every combination with each origin either at its true value or at its reference value, and ask whether the same component still fails by the time of the failure plus one phase. Five origins need 31 runs, since the flight itself is the combination with all of them true.
 
@@ -462,7 +476,7 @@ It visits each event and link at most once. Data counts only if it reached the g
 
 If the failure comes even with every origin at reference, the report says "this would have happened even as planned". The idea that a cause is something whose removal, in the right circumstances, changes the outcome is from [7].
 
-For an origin in flight, the copy starts from the snapshot before it. For an origin on the ground, the copy starts at the beginning of the failed flight with one parameter changed: a weak unit gets the believed limit, an earlier flight its planned contribution, a design choice its reference value, and the unit's wear counters are added up again. This is exact when the origin acts only through parameters and counters. Otherwise the wording gains the word "probably".
+For an origin in flight, the copy starts from the snapshot before it. For an origin on the ground, the copy starts at the beginning of the failed flight with one parameter changed: a weak unit gets the believed limit, an earlier flight its reference use, a design choice its reference value, and the unit's wear counters are added up again. This is exact when the origin acts only through parameters and counters. Otherwise the wording gains the word "probably".
 
 **Text** comes from the sentences of the [event table](#event-types), filled with the record's fields. An origin gets a category: design, build, procedure, command, environment, or earlier damage.
 
@@ -474,7 +488,7 @@ $$t^\ast=\sup\{t<t_F: S(t)=1\}$$
 
 If nothing helps after the Commit that started the flight, the last good moment is that Commit. It is never earlier, because the player replays from it.
 
-"Avoids the loss" means that the crew survives, or for uncrewed flights that the vehicle is recovered or can continue. The action starts at $t$, so the report also gives the moment at which the order had to be decided, which is earlier by reaction time and by signal travel time.
+"Avoids the loss" means that the crew survives, or for uncrewed flights that the vehicle is recovered or can continue. The action starts at $t$, so the report also gives the moment at which the order had to be decided, which is earlier by reaction time and by signal travel time. Reaction time is 1.0 s for a person, and for a rule one step plus the time for which it asks its limit to be passed (Tuned). It is the same for everybody, because a crew member's own reaction time is hidden truth. One second fits an alarm that was expected and one action that was planned. A surprise takes people longer.
 
 **Computation.** $S(t)$ can switch more than once, so bisection over the whole flight is wrong. In the example, an escape system is blocked above 30 kPa and the engine fails at 70 s. Plain bisection returned 29.9 s, the start of the blocked interval, where the true answer was 69.0 s.
 
@@ -487,7 +501,7 @@ Copies start from snapshots taken every 10 s and at every mark, and run until sa
 
 **Lessons from the ground** are reported apart from the last good moment. For each ground decision on the shown chain, latest first, try "part rejected" or "step not done", as a parameter change at the start of the failed flight, and name those that would have prevented the loss.
 
-**The report gives three times together:** the last good moment, the last commit gate before it at which "no go" would have saved the flight, and the first moment at which any instrument showed a problem. If that first sign came after the last good moment, no action in flight could have been expected, and the lesson is about instruments or design. The report must say so plainly, especially after a loss of crew.
+**The report gives three times together:** the last good moment, the last commit gate before it at which "no go" would have saved the flight, and the first moment at which any instrument showed a problem. If that first sign came after the moment at which the order had to be decided, no action in flight could have been expected, and the lesson is about instruments or design. The report must say so plainly, especially after a loss of crew.
 
 **These copies use the truth and the same seed**, unlike rehearsals. They run only after the flight has ended, and they may show only a time, an action and the parts of the chain already revealed. When the player replays from the last good moment, set the revealed causes to their true values and leave everything else at belief. If the replay then doesn't fail, the chain is incomplete, and the game says so.
 
@@ -530,7 +544,7 @@ The band on a predicted path is the navigation covariance of document 05 carried
 | Factor of the drawn band, 200 channels × 200 samples | 1 value | 77 billion operations | Once per flight plan, in the background |
 | Gap test | 1 counter per channel | 10 operations per channel | 10 Hz |
 | Fault scores (PRE-M13), 60 faults × 30 readings | None; signatures are document 10's | 0.12 million operations | 1 Hz while a gap event is open |
-| Demonstrated range | 32 points × 13 values and a flag, 3 kB | 35,000 operations per query | On plan change |
+| Demonstrated range | 32 points × 13 values, a Site and a flag, 4 kB | 35,000 operations per query | On plan change |
 | Quick run, 90 steps | 10 values | about 0.1 million operations | Batches of 2n |
 | Full run, 9-minute ascent | One vehicle copy | 54,000 steps of 10 ms | 48 per prediction, up to 31 per cause test, about 15 per last good moment |
 
