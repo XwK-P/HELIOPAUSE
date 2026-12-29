@@ -5,7 +5,9 @@ A fit is a comparison whose inputs or coefficients were chosen with the answer i
 This is evidence for the design, not game code. Nothing in the game may import it.
 Standard library, numpy and scipy only. Run time is a few seconds.
 """
+import csv
 import math
+import os
 import numpy as np
 
 G0 = 9.80665
@@ -445,6 +447,27 @@ def pad_zone(F, ue, De, n, height):
     L = Lb + G - 10 * np.log10(4 * math.pi * dist**2) + 3
     even = LW - 10 * math.log10(4 * math.pi * ((10 * De) ** 2 + height**2)) + 3
     return 10 * math.log10((10 ** (L / 10)).sum()), even, f[int(np.argmax(Lb))]
+
+
+def wall_loss(f, m, D, cL=5100.0):
+    """Level outside minus level inside a cabin, dB: STR-M11. m is the wall's mass per area, D the cabin's diameter."""
+    fr = cL / (math.pi * D)
+    return 20 * math.log10(m * fr) - 53 + 15 * math.log10(max(1.0, f / fr))
+
+
+SKIN_MACH = (0.8, 1.0, 1.25, 1.65, 2.0, 3.2, 6.0, 10.0)
+SKIN_NOISE = {"no tower": (0.80, 0.92, 0.95, 0.71, 0.63, 0.40, 0.26, 0.18), "tower": (0.80, 0.88, 1.27, 1.56, 1.40, 0.75, 0.95, 0.95),
+              "tower and ring": (2.2, 2.5, 3.1, 4.5, 4.4, 4.4, 4.4, 4.4)}
+
+
+def skin_noise(q, M, nose="tower"):
+    """Root-mean-square pressure inside the Mercury capsule from the air over its skin, Pa: STR-M11."""
+    return 1e-3 * q * float(np.interp(M, SKIN_MACH, SKIN_NOISE[nose]))
+
+
+def room_level(W, area):
+    """Level in a cabin of an inside surface area from a sound power W, dB."""
+    return 10 * math.log10(W / 1e-12) + 6 - 10 * math.log10(0.3 * area)
 
 
 def crush_loads(R, t, tbar, E, Fty, dc=0.01, stiffened=False):
@@ -900,6 +923,27 @@ def worked():
     for qd in (10e3, 35e3):
         print(f"    boundary-layer level at q = {qd/1e3:.0f} kPa: attached {20*math.log10(0.005*qd/2e-5):.1f} dB, "
               f"separated {20*math.log10(0.03*qd/2e-5):.1f} dB")
+
+    # sound in a cabin, STR-M11: the wall of the Mercury capsule, 9.4 kg/m2 and 1.9 m across
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../oracles/seat/cabin_noise.csv"), encoding="utf-8") as f:
+        band = [r for r in csv.DictReader(x for x in f if x[0] != "#") if r["inside_dB"]]
+    off, inside = [], [0.0, 0.0]
+    for r in band:
+        mid, out, got = math.sqrt(float(r["low_Hz"]) * float(r["high_Hz"])), float(r["outside_dB"]), float(r["inside_dB"])
+        off.append(out - got - wall_loss(mid, 9.4, 1.9))
+        inside[0] += 10 ** ((out - wall_loss(mid, 9.4, 1.9)) / 10)
+        inside[1] += 10 ** (got / 10)
+    print(f"  Mercury wall, ring frequency {5100/math.pi/1.9:.0f} Hz: loss {wall_loss(100, 9.4, 1.9):.1f} dB below it, {wall_loss(3394, 9.4, 1.9):.1f} dB at 3.4 kHz; "
+          "measured minus computed " + ", ".join(f"{x:+.1f}" for x in off))
+    case("STR-V30", "Mercury cabin with an Atlas firing on the ground, whole level, dB", 10 * math.log10(inside[0]), 10 * math.log10(inside[1]), 3, "dB", "abs", fit=True)
+    for nm, nose, at in (("Big Joe", "no tower", ((1.5, 0.86), (2.5, 0.52), (8.0, 0.21))), ("Little Joe 2", "tower", ((1.5, 1.54), (2.5, 1.02), (4.5, 0.84))),
+                         ("Little Joe 1B", "tower and ring", ((1.4, 3.66), (1.8, 4.69)))):
+        for M, pq in at:                                    # read from figure 8 of the report between the table's Mach numbers
+            case("STR-V31", f"{nm}, 1000 times pressure inside over q at Mach {M:g}", 1e3 * skin_noise(1.0, M, nose), pq, 0.15, "", fit=True)
+    area, jet = 8.0, 0.5 * 347e3 * 2500
+    print(f"  capsule on a 347 kN engine: at ignition {pad_zone(347e3, 2350, 0.75, 1, 20)[0] - wall_loss(100, 9.4, 1.9):.0f} dB inside, "
+          f"q 36.2 kPa at Mach 1.3 {20 * math.log10(skin_noise(36.2e3, 1.3) / 2e-5):.0f} dB, engine through the structure {room_level(1e-11 * jet, area):.0f} dB, "
+          f"100 W fan {room_level(1e-7 * 100, area):.0f} dB; cabin of oxygen at 34 kPa and 295 K {20 * math.log10(34e3 / (259.8 * 295) * math.sqrt(1.4 * 259.8 * 295) / 410):+.1f} dB")
 
     # separation, STR-M12
     F, tb, m1, m2 = 8 * 88600 * LBF, 0.667, 164381.0, 659e3

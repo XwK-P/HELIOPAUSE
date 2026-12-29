@@ -157,6 +157,8 @@ STR-V17,1,"1975 torus, skin thickness, cm",2.1,10%,cm,[20][25],design script,pas
 STR-V17,2,"1975 torus, shell mass with allowance 1.3, t","156,000",10%,t,[25],design script,fit,"153,000",Fit: allowance from the same study,component,later,03-structures-and-mass.md
 STR-V20,1,"Apollo 11 at 161.6 s, axial load between first and second stage, MN",25.0,10%,MN,"[12], read from a graph",design script,pass,25.5,"Checked, pass",component,seat,03-structures-and-mass.md
 STR-V20,2,"Same, between second and third stage, MN",7.16,10%,MN,"[12], read from a graph",design script,pass,6.74,"Checked, pass",component,seat,03-structures-and-mass.md
+STR-V30,1,"Cabin of a Mercury capsule while its Atlas fires on the ground, whole level, dB",120.7,3 dB,dB,[28],design script,fit,119.3,Fit,component,seat,03-structures-and-mass.md
+STR-V31,1,"Noise inside three Mercury capsules in flight, thousandths of $q$, between the Mach numbers of the table: Big Joe at Mach 1.5, 2.5 and 8; Little Joe 2 at 1.5, 2.5 and 4.5; Little Joe 1B at 1.4 and 1.8","0.86, 0.52, 0.21; 1.54, 1.02, 0.84; 3.7, 4.7",15%,,"[28], figure 8",design script,fit,"0.80, 0.53, 0.22; 1.45, 1.13, 0.84; 3.6, 4.5","Fit, all",component,seat,03-structures-and-mass.md
 STR-V9,1,S-IC,"130,422",see document,kg,[15],design script,fit,"125,508",Fit,,orbit,03-structures-and-mass.md
 STR-V9,2,S-II,"36,158",see document,kg,[15],design script,fit,"40,807",Fit,,orbit,03-structures-and-mass.md
 STR-V9,3,S-IVB,"11,273",see document,kg,[15],design script,fit,"11,194",Fit,,orbit,03-structures-and-mass.md
@@ -226,10 +228,16 @@ AER-V40,1,Share of storms overhead from the cloud field against its input,0.070,
 AER-V42,1,"Mercury capsule: drag coefficient at Mach 2, 3 and 4.5","1.55, the average above Mach 1 in flight [45]",10%,,[45],design script,pass,"1.60, 1.65, 1.66",PASS,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V44,1,"The same capsule at Mach 0.5, 0.8, 1, 1.2, 2, 4 and 10","1.02, 1.15, 1.29, 1.35, 1.50, 1.58, 1.58 in wind tunnels [49]",10%,,[49],design script,pass,"1.05, 1.05, 1.18, 1.45, 1.60, 1.66, 1.68",PASS,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V43,1,Atlas–Centaur drawn as a plain cone and cylinder: axial coefficient at Mach 2,0.47 [44],10%,,[44],design script,pass,0.443,PASS,,seat,04-aerodynamics-atmospheres-entry.md
-AER-V43,2,"the same at Mach 0.6, 1.1, 3 and 5","0.32, 0.81, 0.325, 0.25 [44]",10%,,[44],design script,miss,"0.246, 0.632, 0.360, 0.296","MISS, all four",,seat,04-aerodynamics-atmospheres-entry.md
+AER-V43,2,"the same at Mach 0.6, 1.1, 3 and 5","0.32, 0.81, 0.325, 0.25 [44]",10%,,[44],design script,miss,"0.246, 0.714, 0.360, 0.296","MISS, all four",,seat,04-aerodynamics-atmospheres-entry.md
 AER-V45,1,"Peak loads of reefed ringsails, computed over measured, mean of 18 Gemini drops: reefed; from reefed to full",1; 1 [52],15%,,[52],design script,fit,1.12; 0.95,"Fit, both",,seat,04-aerodynamics-atmospheres-entry.md
 AER-V45,2,the same for three drops of the Century canopy,1; 1 [51],15%,,[51],design script,fit,1.05; 1.07,"Fit, both",,seat,04-aerodynamics-atmospheres-entry.md
 AER-V46,1,"Mercury-Redstone 3: larger of the two loads as the main parachute opens, with a reefed share of 15% cut after 4 s",4 g [54],10%,g,[54],design script,fit,4.08 g,Fit,,seat,04-aerodynamics-atmospheres-entry.md
+AER-V47,1,"Wind at 12 km that 95% of days stay below, from the means and spreads of the tables: Canaveral in January and July, Kourou in January and July, Kodiak in January","70.1, 22.3, 29.7, 18.2, 33.3 m/s, counted from the soundings [55]",10%,m/s,[55],design script,pass,"69.1, 22.2, 28.9, 17.9, 32.6 m/s",PASS,,seat,04-aerodynamics-atmospheres-entry.md
+AER-V47,2,the same for Kodiak in July,35.1 m/s [55],10%,m/s,[55],design script,miss,31.1 m/s,MISS,,seat,04-aerodynamics-atmospheres-entry.md
+AER-V48,1,Pressure drag of a cone nose three diameters long at Mach 1.6 and 2,"0.108, 0.100 [56]",10%,,[56],design script,pass,"0.108, 0.096",PASS,,seat,04-aerodynamics-atmospheres-entry.md
+AER-V49,1,"Sutton–Graves constant of Earth, Mars, Venus, Titan and Jupiter, 10⁻⁴ kg$^{1/2}$/m","1.748, 1.895, 1.894, 1.747, 0.686, from the report's table II [23]",5%,,[23],design script,pass,"1.742, 1.903, 1.896, 1.742, 0.656",PASS,,seat,04-aerodynamics-atmospheres-entry.md
+AER-V50,1,"Sonic boom of two Apollo returns at five ships: peak rise, computed over measured, mean","1 [60, 61]",30%,,see document,design script,fit,1.00,Fit,,seat,04-aerodynamics-atmospheres-entry.md
+AER-V51,1,The same: duration,"1 [60, 61]",50%,,see document,design script,fit,1.23,Fit,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V30,1,"Shuttle lower centerline heating at 10, 25, 50 and 90% of length on the first flights, including transition near 1,250 s at 25% and 1,300 s at 50% of length [37]",,"20% laminar, 30% turbulent",,see document,component test,target,,,component,later,04-aerodynamics-atmospheres-entry.md
 AER-V31,1,"Columbia: a 25 cm hole near wing leading-edge panel 8, time to spar failure",,50% in time,,see document,component test,target,,,component,orbit,04-aerodynamics-atmospheres-entry.md
 AER-V32,1,"Space Station decay over 30 days without reboost, near solar minimum and near maximum, with measured F10.7 and Kp (shared with ORB-V29)",,30%,,see document,component test,target,,,mission,orbit,04-aerodynamics-atmospheres-entry.md
@@ -240,6 +248,7 @@ AER-V36,4,"Galileo probe: shield mass lost to ablation, 79 ± 4 kg of 337 kg at 
 AER-V37,1,"Mars density from 0 to 100 km against the Mars Climate Database at 12 seasons, 4 local times and 3 dust loads",,"15% below 50 km, 30% above",,see document,component test,target,,,component,later,04-aerodynamics-atmospheres-entry.md
 AER-V38,1,Grid-fin and panel tables against published wind-tunnel data,,15%,,see document,component test,target,,,component,later,04-aerodynamics-atmospheres-entry.md
 AER-V39,1,Base heating of the Saturn V first stage against its flight evaluation reports [39],,A factor of 2,,see document,component test,target,,,component,orbit,04-aerodynamics-atmospheres-entry.md
+AER-V52,1,"Drag of the finned RM-10 research body from Mach 0.8 to 2, against NACA Report 1160",,15%,,see document,component test,target,,,component,seat,04-aerodynamics-atmospheres-entry.md
 AER-V41,1,"Density at 210 km in the small magnetic storm of February 3 and 4, 2022, which cost most of a batch of Starlink satellites, shared with SWX-V23. The model gives 13% more density at Kp 5 than at Kp 2.",,30%,,see document,component test,target,,,component,release 1,04-aerodynamics-atmospheres-entry.md
 GNC-V1,1,"Tumbling body, 600 s at 10 ms",Jacobi elliptic functions. 10⁻⁶ and 10⁻⁹.,in expected,,see document,design script,pass,Worst rate error 1.7 × 10⁻⁸. Energy drift 4 × 10⁻¹².,"Pass, pass",,seat,05-attitude-guidance-navigation-communication.md
 GNC-V2,1,Jet damping over a 100 s burn,"Closed form, 0.0001%",in expected,%,see document,design script,pass,0.0390155 rad/s,Pass,,seat,05-attitude-guidance-navigation-communication.md
@@ -331,13 +340,18 @@ THP-V18b,1,Energy ledger over a freeze and thaw of a stopped loop,0,10⁻⁶,,se
 THP-V19,1,"State of charge over 15 orbits, 120 s steps against 5 s",0,2 points,,see document,design script,pass,0.06 points,PASS,,orbit,06-thermal-and-power.md
 THP-V25,1,"Stored heat through a change from 40 nodes to 12 and back, with capacities changed meanwhile",0,10⁻⁹,,see document,design script,pass,2 × 10⁻¹⁶,PASS,,seat,06-thermal-and-power.md
 "THP-V27a, b",1,"Sea temperature of M8 at ten places on the US coast, coldest and warmest month, worst error [45]",0,10 K,,see document,design script,pass,+6.6; +8.3 K,PASS,,seat,06-thermal-and-power.md
+THP-V28a,1,"Clear days in January at 11 green stations: ground before dawn; hottest hour, worst error [47]",0,10 K,,see document,design script,fit,+2.1; −3.6 K,"FIT, both",,seat,06-thermal-and-power.md
+THP-V28b,1,The same in July at 9 green stations [47],0,10 K,,see document,design script,fit,−1.9; +6.9 K,"FIT, both",,seat,06-thermal-and-power.md
+THP-V28c,1,"The same in July on dry soil at Palestine, Texas: before dawn [47]",295.6 K,10 K,K,see document,design script,pass,293.0 K,PASS,,seat,06-thermal-and-power.md
+THP-V28c,2,hottest hour,328.9 K,10 K,K,see document,design script,miss,315.9 K,MISS,,seat,06-thermal-and-power.md
+THP-V28d,1,Clear days in January in the desert at Las Cruces: before dawn; hottest hour [47],265.8; 295.3 K,10 K,K,see document,design script,pass,262.5; 297.1 K,"PASS, both",,seat,06-thermal-and-power.md
+THP-V28e,1,The same in July [47],290.9; 328.6 K,10 K,K,see document,design script,pass,286.0; 334.6 K,"PASS, both",,seat,06-thermal-and-power.md
 THP-V20,1,Station outside loop over one orbit [3],"35 kW rejected, supply at 2.8 °C","5%, 10 K",kW,see document,component test,target,,,,later,06-thermal-and-power.md
 THP-V21,1,Station load carried over an orbit [2],84 to 120 kW,5%,kW,see document,headless mission,target,,,,later,06-thermal-and-power.md
 THP-V22,1,Curiosity rover temperatures over a sol,"flight data, not opened yet",10 K,,see document,headless mission,target,,,,later,06-thermal-and-power.md
 THP-V23,1,Whole Coast procedure against Live for 7 days,same extremes and charge,"5 K, 2 points",,see document,headless mission,target,,,,orbit,06-thermal-and-power.md
 THP-V24,1,"Lander through a lunar night, with and without heaters","flight data, not opened yet",10 K,,see document,headless mission,target,,,,later,06-thermal-and-power.md
 THP-V26,1,Frost thickness on a bare oxygen tank after a hold of known length and weather,"measurement, not found yet",factor of 2,,see document,component test,target,,,,stand,06-thermal-and-power.md
-THP-V28,1,Ground temperature on Earth over a clear day in January and in July,"station record, not opened yet",10 K,,see document,component test,target,,,,seat,06-thermal-and-power.md
 CRW-V1,1,"Daily energy from the activity table, long and short day (MJ)","12.778, 12.027 [1]",1%,MJ,[1],design script,pass,"12.78, 12.03","PASS, consistency with the source's own schedule",,orbit,07-life-support-and-crew.md
 CRW-V1c,1,"Metabolic water, and water out against water in, from the day's mass balance (kg)","0.490, 4.467 [2]",1%,kg,[2],design script,pass,"0.490, 4.467","PASS, closes exactly",,orbit,07-life-support-and-crew.md
 CRW-V2,1,"Daily O₂ and CO₂ from the Weir equation, long day (kg)","0.895, 1.085 [2]",5%,kg,[2],component test,pass,"0.891, 1.054",PASS,,orbit,07-life-support-and-crew.md
@@ -428,7 +442,7 @@ SRF-V10a,1,"Soft capture of 25 t at 0.10 m/s, peak load",Below 6.5,0,kN,[6],desi
 SRF-V10b,1,Soft capture stroke with no damping,0.10801,10⁻⁶,m,$v\sqrt{\mu_e/k_r}$,design script,pass,0.10801,"Checked, pass",analytic,later,09-surface-contact-and-landing.md
 SRF-V11a,1,Rover slip on level soil,2 to 5,5% of the upper end,%,[4],design script,pass,5.2,"Checked, pass",component,later,09-surface-contact-and-landing.md
 SRF-V11b,1,Steepest slope the rover climbs,18 to 23 in soil tests,0,°,[4],design script,miss,26.6,"Checked, miss",component,later,09-surface-contact-and-landing.md
-SRF-V12,1,"Command module water impact against model tests, by tilt",NASA drop tests,20%,g,To be opened,component test,target,,Target,component,seat,09-surface-contact-and-landing.md
+SRF-V12,1,"41 capsule drops onto water, computed over measured peak, mean of each group: flat; flat with sideways speed; tilted 5 to 8°, 17 to 21°, 23 to 27°, 33 to 38°",1,20%,ratio,[17],design script,fit,1.02; 1.01; 0.96; 0.88; 1.11; 1.06,"Fit, one number and one term for all",component,seat,09-surface-contact-and-landing.md
 SRF-V13,1,Mars Pathfinder peak load and first bounce,Flight accelerometers,20%,"g, m",To be opened,headless mission,target,,Target,mission,later,09-surface-contact-and-landing.md
 SRF-V14,1,Surveyor touchdown strut loads and pad depth,Surveyor reports,20%,"N, m",To be opened,headless mission,target,,Target,mission,later,09-surface-contact-and-landing.md
 SRF-V15,1,Odysseus and SLIM from their reported touchdown states,Both ended off their legs (unconfirmed),Right outcome,,To be opened,headless mission,target,,Target,mission,later,09-surface-contact-and-landing.md

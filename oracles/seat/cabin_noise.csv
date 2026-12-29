@@ -1,0 +1,11 @@
+# Rocket noise at the place of the Mercury capsule on an Atlas on the ground, dB re 20 micropascals by octave band, figure 4 of NASA TN D-450 [8].
+# outside: at the capsule's skin. inside: where the pilot's head would be, 15 cm from the wall. The inside curve stops at 4,800 Hz.
+low_Hz,high_Hz,outside_dB,inside_dB
+20,75,134,110
+75,150,136,116
+150,300,139,115
+300,600,139.5,114
+600,1200,135,109
+1200,2400,133,103
+2400,4800,130,95
+4800,9600,123,

@@ -627,7 +627,7 @@ Values without a source are unconfirmed. Thrust is $F=0.96 C_{F,v}(\varepsilon) 
 |---|---|---|---|
 | Escape, one motor with three nozzles | 231 kN | 0.78 s | [48] |
 | Escape tower jettison | 3.5 kN | 1.3 s | [48] |
-| Retrofire, three, fired 5 s apart (interval unconfirmed) | 4.45 kN each | 10 s each | [49] |
+| Retrofire, three, fired 5 s apart | 4.45 kN each | 10 s each | [49] |
 | Separation from the booster, three | 1.78 kN each | 1 s | [49] |
 
 ### PRP-M15 Hybrid motors
@@ -1439,7 +1439,7 @@ Read for engines, tanks and small motors:
 46. Keller, Wlokas, Kohns and Hasse, *Thermophysical properties of solutions of iron(III) nitrate-nonahydrate in mixtures of ethanol and water*, [engrXiv 1759](https://engrxiv.org/preprint/download/1759/3586). Its correlations for the solvent alone hold from 293 to 333 K.
 47. *Alcohol properties*, [viscosity of ethyl alcohol and its aqueous mixtures](https://chestofbooks.com/food/beverages/Alcohol-Properties/Viscosity-Of-Ethyl-Alcohol-And-Its-Aqueous-Mixtures.html). The value for 75% is interpolated between 70% and 80%.
 48. Baber, Carter and English, *Flight test of a Little Joe boosted full-scale spacecraft model and escape system for Project Mercury*, NASA technical memorandum, [NTRS 19670022650](https://ntrs.nasa.gov/citations/19670022650).
-49. Weebau, [Mercury](https://weebau.com/flights/mercury.htm).
+49. Weebau, [Mercury](https://weebau.com/flights/mercury.htm). The 5 s between the retrorockets are from the flight report of Mercury-Redstone 3, source 1 of the [mission page](missions/suborbital-mercury-redstone-3.md).
 50. Lee, *Qualification evaluation of the tower jettison motor for the Apollo spacecraft program launch escape system*, NASA technical note, [NTRS 19710015557](https://ntrs.nasa.gov/citations/19710015557).
 
 Read for the liquids and for limits of walls and tanks:

@@ -80,7 +80,13 @@ AER-V43 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit =
 AER-V44 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "10%", words = "d4110ef4" }
 AER-V45 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "15%", words = "43aa88b1" }
 AER-V46 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "10%", words = "72a5ea52" }
+AER-V47 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "10%", words = "457b5021" }
+AER-V48 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "10%", words = "64ede657" }
+AER-V49 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "5%", words = "5780825a" }
 AER-V5 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "5%", words = "5a7ea3af" }
+AER-V50 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "30%", words = "50cbc497" }
+AER-V51 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "50%", words = "5b43092d" }
+AER-V52 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "15%", words = "c78337fe" }
 AER-V6 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "1e−6", words = "75361480" }
 AER-V7 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "0.1%", words = "83deb831" }
 AER-V8 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "2%", words = "e10ff077" }
@@ -799,7 +805,7 @@ SRF-V10a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "
 SRF-V10b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "10⁻⁶ m", words = "0ada5f31" }
 SRF-V11a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "5% of the upper end", words = "0c7a2f9f" }
 SRF-V11b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0 °", words = "2dfee34a" }
-SRF-V12 = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "20%", words = "b0bd9c70" }
+SRF-V12 = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "20%", words = "a96999fc" }
 SRF-V13 = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "20%", words = "2d2a3da0" }
 SRF-V14 = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "20%", words = "165ba104" }
 SRF-V15 = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "Right outcome", words = "442cece8" }
@@ -860,6 +866,8 @@ STR-V27 = { in = "docs/simulation/03-structures-and-mass.md", limit = "1%", word
 STR-V28 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10%", words = "9b9641b2" }
 STR-V29 = { in = "docs/simulation/03-structures-and-mass.md", words = "3361d4cb" }
 STR-V3 = { in = "docs/simulation/03-structures-and-mass.md", limit = "1%; 2%", words = "42f04568" }
+STR-V30 = { in = "docs/simulation/03-structures-and-mass.md", limit = "3 dB", words = "ee5975f0" }
+STR-V31 = { in = "docs/simulation/03-structures-and-mass.md", limit = "15%", words = "acef605c" }
 STR-V4 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10⁻¹²", words = "277ed568" }
 STR-V5 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10⁻⁹", words = "b81abd3c" }
 STR-V6 = { in = "docs/simulation/03-structures-and-mass.md", limit = "10%", words = "7179ec3b" }
@@ -986,7 +994,11 @@ THP-V25 = { in = "docs/simulation/06-thermal-and-power.md", limit = "10⁻⁹", 
 THP-V26 = { in = "docs/simulation/06-thermal-and-power.md", limit = "factor of 2", words = "645c8635" }
 THP-V27a = { in = "docs/simulation/06-thermal-and-power.md", limit = "10 K", words = "b8b8d85c" }
 THP-V27b = { in = "docs/simulation/06-thermal-and-power.md", limit = "10 K", words = "b8b8d85c" }
-THP-V28 = { in = "docs/simulation/06-thermal-and-power.md", limit = "10 K", words = "0076128e" }
+THP-V28a = { in = "docs/simulation/06-thermal-and-power.md", limit = "10 K", words = "927d98ef" }
+THP-V28b = { in = "docs/simulation/06-thermal-and-power.md", limit = "10 K", words = "a92aa63b" }
+THP-V28c = { in = "docs/simulation/06-thermal-and-power.md", limit = "10 K", words = "ebb6f53f" }
+THP-V28d = { in = "docs/simulation/06-thermal-and-power.md", limit = "10 K", words = "86de6fe2" }
+THP-V28e = { in = "docs/simulation/06-thermal-and-power.md", limit = "10 K", words = "e34ebfe8" }
 THP-V3 = { in = "docs/simulation/06-thermal-and-power.md", limit = "10⁻⁶", words = "d6ba654d" }
 THP-V4a = { in = "docs/simulation/06-thermal-and-power.md", limit = "5", words = "87da5d52" }
 THP-V4b = { in = "docs/simulation/06-thermal-and-power.md", limit = "5", words = "87da5d52" }

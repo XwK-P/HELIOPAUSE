@@ -409,7 +409,7 @@ $$PF = \prod_i (1 - w_i d_i), \qquad t_{task} = \frac{t_{nominal}}{\max(PF, 0.05
 
 Fatigue uses $d = 1 - E_f/100$, clipped at 0. Hypoxia uses $d = y^4/(y^4+90^4)$, where $y = \max(0,\ 149 - p_I)$ mmHg (Tuned): 8% at 10,000 ft and 37% at 18,000 ft. An unconscious person has $PF = 0$ and does no tasks.
 
-The chance that an action is done wrong follows the SPAR-H method for human reliability [15], with nominal error rates of 0.001 for actions and 0.01 for diagnosis (unconfirmed):
+The chance that an action is done wrong follows the SPAR-H method for human reliability [15], with its nominal error rates of 0.001 for actions and 0.01 for diagnosis:
 
 $$f = \min\left(100,\ e^{6.44(1-PF)}\right), \qquad P_{err} = \frac{P_0 f}{P_0(f-1)+1}$$
 
@@ -556,7 +556,7 @@ Seen in search results only, not read:
 12. Weir formula. https://pmc.ncbi.nlm.nih.gov/articles/PMC1392602
 13. US Patent 6579233, *System and method for evaluating task effectiveness based on sleep pattern*. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6579233
 14. *Relationship between carbon dioxide levels and reported headaches on the International Space Station*. https://ntrs.nasa.gov/api/citations/20140003857/downloads/20140003857.pdf
-15. US NRC, *The SPAR-H Human Reliability Analysis Method*, NUREG/CR-6883, 2005. https://www.nrc.gov/reading-rm/doc-collections/nuregs/contract/cr6883
+15. US NRC, *The SPAR-H Human Reliability Analysis Method*, NUREG/CR-6883, 2005. https://www.nrc.gov/reading-rm/doc-collections/nuregs/contract/cr6883. The nominal rates as quoted in Idaho National Laboratory, INL/CON-08-14386, https://inldigitallibrary.inl.gov/sites/sti/sti/4074955.pdf
 16. Williamson and Feyer, sleep deprivation and alcohol, 2000. https://pmc.ncbi.nlm.nih.gov/articles/PMC1739867
 17. *The NASA Twins Study*, Science, 2019. https://pubmed.ncbi.nlm.nih.gov/30975860/
 18. NASA TN D-7883, metabolic rates on Apollo. https://www.nasa.gov/wp-content/uploads/static/history/alsj/tnD7883Metabolic.pdf
