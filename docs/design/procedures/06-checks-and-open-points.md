@@ -1,5 +1,7 @@
 # 6. Checks, needs and open points
 
+Those of the Stand. The checks PAC-25 to 39, and what is open for the first flight, are in [document 10](10-the-loop-and-the-checks.md).
+
 ## 6.1 Checks
 
 An id is never used twice. PRC-01 to 06 already check the language, the machine, a stop by the rule and what each kind of gate does. CON-08, CON-19 and IFC-01 to 21 check the drawn Console, BEN-18 flies the ways to break an engine, and REC-10 and 11 check the ways back. They aren't repeated here. "The fifteen ways" are the rows of BEN 5.6. "The supplied firing" is the supplied article with the supplied text and plan.
@@ -164,7 +166,6 @@ Eight of these were tried on a small model of our own of the engine and its tank
 
 ## 6.7 Open points
 
-- **How much of the ending should hold back the hand.** Now a hand can't move what the ending has moved until it is over, 4 s at the Stand. A longer ending in flight may need another rule. The document for the Seat decides.
 - **A text that a player shares** with another: which article it is shown on, and what is said of limits that make no sense there. That comes with sharing.
 - **More than one firing at once.** The first stand has one place. A second stand has a second Console, and nothing here speaks against it.
 - **Sentences in other languages.** Phrases are filled from names, so a language that bends its nouns needs more than one form of each (REC 7.5).
