@@ -355,6 +355,5 @@ The art direction adds four things that the game design document does not alread
 | The color of Earth's night lights, the factor that may dim them and the sizes of a cell in the view between which the map fades. All are first values | Art direction, when Earth from orbit is first reviewed |
 | What is shown at the moment a Crew member is lost outside a vehicle | Game design |
 | The thresholds at which the eye loses color, quoted here from memory of the standard ranges of vision, and the history of colored bands on real suits | Art direction confirms both before the first review |
-| The curve that maps light to the display. The technical design names exposure and does not yet name the curve | Technical design 03 |
 | More than 180 suited Crew serving at once, which would need a larger set of marks | Art direction, if a campaign reaches it |
 | The join between shell clouds and volume clouds at rocket speed, which the technical design lists as unsolved. A launch through a cloud deck is a signature view | Technical design |

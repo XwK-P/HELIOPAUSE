@@ -195,6 +195,8 @@ During the move, selection uses k = 4, about one sixteenth of the tiles, and the
 
 **Exposure.** Light is computed in physical units and scaled by the exposure before it is written to 16-bit float targets. Sunlight spans 23.4 photographic stops between 0.3 and 1,000 AU. "Eye" exposure closes down within about a second and opens again much more slowly, by the figures of the [art direction](../direction/10-art.md), section 1.2, so stars vanish beside sunlit surfaces; "Camera" exposure is manual. Reduced flash (game design 8.7) is a last pass over the finished scene that limits how fast it may brighten. It changes no light, exposure or instrument value. The interface is drawn over the scene and isn't held back, because a warning or the answer to an input may not come late. With reduced flash on, nothing on it blinks more than once a second, and a surface that covers more than a tenth of the screen fades in and out over at least half a second. REN-26 is measured on the finished picture, interface included.
 
+**The tone curve** is our own, one for every scene: the function `film` in `crates/helio-render/shaders/tone.wgsl`. It is an S-shaped curve on the logarithm of light. A fifth of the color is taken out before it and put back after it, so a hot source goes white in the middle and keeps its color at the edge. Its shape and its strength of color come from AgX, a look by Troy Sobotka, in the short form of Benjamin Wrensch ([license](../../LICENSES/MIT-minimal-agx.txt)). The rest is tuned by judgment. Puyang saw it in the clip of the night firing and liked it (29 December 2026). ART-22 tests it. The eye's own part, night vision and local adaptation, comes before the curve and isn't part of it. Whoever changes the curve changes every reference picture, so Puyang sees the new look first.
+
 ## 9. Physics-driven effects
 
 Each effect is a pure function of view quantities; none feeds back.
@@ -236,7 +238,7 @@ Targets in milliseconds. One scene is timed so far, the night engine on Puyang's
 | Plumes, particles, shimmer | Ours | 2.0 | 3.5 |
 | Console atlas | Ours | 0.8 | 1.5 |
 | Far bodies, sky, trajectories | Ours | 0.6 | 1.0 |
-| Exposure, bloom, tone mapping, anti-aliasing | Bevy | 1.5 | 2.5 |
+| Exposure, glare, tone curve, anti-aliasing | Ours | 1.5 | 2.5 |
 | Interface | Bevy | 0.5 | 1.0 |
 | Headroom | | 1.3 | 8.1 |
 | **Total** | | **16.7** | **33.3** |
