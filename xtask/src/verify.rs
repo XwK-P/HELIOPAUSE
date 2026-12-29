@@ -63,16 +63,14 @@ fn cargo(words: &[&str]) -> bool {
     out.status.success()
 }
 
-/// Our own tests. The acceptance tests only report, and `conform` runs them.
+/// Our own tests. The packages of tests that report are left to `conform`.
 fn unit_tests() -> bool {
-    let crates = match deps::read() {
-        Ok(crates) => crates,
+    let reporting = match conform::packages() {
+        Ok(reporting) => reporting,
         Err(e) => return report(&[e]),
     };
     let mut words = vec!["test", "--workspace", "--locked", "--quiet"];
-    for name in crates.iter().map(|c| c.name.as_str()).filter(|n| n.starts_with("conformance-") && *n != "conformance-register") {
-        words.extend(["--exclude", name]);
-    }
+    words.extend(reporting.iter().flat_map(|name| ["--exclude", name]));
     cargo(&words)
 }
 
