@@ -3,17 +3,8 @@
 use crate::Folder;
 use crate::odd::{LIST, NO_LINK, left_out};
 
-/// A test with rows of the register has to call this. `cargo xtask conform` judges rows, so it wouldn't notice that a test
-/// without any has failed.
-///
-/// # Panics
-/// If something is wrong. The test then reports nothing, and its rows fail.
-pub fn try_planting() {
-    leaving_out();
-    links();
-}
-
-fn leaving_out() {
+#[test]
+fn only_what_a_system_cannot_hold_is_left_out() {
     let errors: Vec<&str> = LIST.iter().map(|(_, _, reason)| reason.error).chain([NO_LINK, "No space left on device (os error 28)", ""]).collect();
     for (among, name, reason) in LIST {
         if let Some(system) = reason.systems.iter().find(|system| !["macos", "windows"].contains(system)) {
@@ -34,7 +25,8 @@ fn leaving_out() {
     }
 }
 
-fn links() {
+#[test]
+fn a_link_has_to_be_one() {
     let f = Folder::new();
     let link = |switch: &str, path: &str| {
         f.git(&["config", "core.symlinks", switch])?;
