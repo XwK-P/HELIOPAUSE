@@ -51,6 +51,10 @@ const LEAST_REST: f32 = 1.0 / 60.0;
 /// cloud and its light are too new for the pictures before to fill in for the rest.
 const ALL_RAYS: f32 = 1.0;
 
+/// The reflection on wet ground is drawn anew once it is older than this, s. The film of water is never flat, so nobody
+/// can tell that it follows 60 times a second and not faster. Tuned by judgment.
+const REFLECTION_LASTS: f32 = 1.0 / 70.0;
+
 /// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
 const LAZY_FLOW: f64 = 0.3;
 /// How long that flame takes to grow when more fuel comes, and to burn up what still hangs in the air once less does,
@@ -145,6 +149,8 @@ pub struct Renderer {
     leftover_before: Option<f32>,
     /// Whether any flame burns, and whether the jet does. And the time since one of these began, s.
     burning: ([bool; 2], f32),
+    /// The time that the reflection on wet ground shows, s, and its exposure.
+    reflection: (f32, f32),
 }
 
 impl Renderer {
@@ -180,6 +186,7 @@ impl Renderer {
             burned: false,
             leftover_before: None,
             burning: ([false; 2], ALL_RAYS),
+            reflection: (0.0, 0.0),
             fresh: true,
             camera: None,
             gpu,
@@ -305,9 +312,9 @@ impl Renderer {
 
     /// Records one picture into `target`.
     pub fn draw(&mut self, encoder: &mut CommandEncoder, camera: &Camera, target: &TextureView) {
-        self.aim(camera);
+        let mirror = self.aim(camera).then_some(&self.mirror_group);
         self.passes.reduced_flash.on = self.reduced_flash;
-        self.view.draw(encoder, &self.gpu, &mut self.passes, [&self.frame_group, &self.mirror_group], &self.scene, &self.frame, target);
+        self.view.draw(encoder, &self.gpu, &mut self.passes, (&self.frame_group, mirror), &self.scene, &self.frame, target);
     }
 
     /// The images the last `draw` left behind, for checks.
@@ -321,7 +328,8 @@ impl Renderer {
         self.view.draw_bend(encoder, &self.gpu, &self.passes, &self.frame_group, &self.frame, target);
     }
 
-    fn aim(&mut self, camera: &Camera) {
+    /// Points the next picture along `camera`, and tells whether its reflection on wet ground has to be drawn anew.
+    fn aim(&mut self, camera: &Camera) -> bool {
         let cut = self.camera.is_none_or(|before| before.cuts_to(camera));
         self.camera = Some(*camera);
         let f = &mut self.frame;
@@ -341,6 +349,13 @@ impl Renderer {
         f.prev_view_proj = f.view_proj_steady;
         f.view_proj_steady = projection(camera.fov, aspect, Vec2::ZERO) * view;
         f.view_proj = projection(camera.fov, aspect, f.jitter) * view;
+        let age = f.time - self.reflection.0;
+        let anew = every_ray || age <= 0.0 || age > REFLECTION_LASTS;
+        if anew {
+            self.reflection = (f.time, f.exposure);
+            f.reflected_from = f.view_proj_steady;
+        }
+        f.reflected = f.exposure / self.reflection.1;
         f.inv_view_proj = inverse(f.view_proj);
         f.camera = eye;
         f.size = size;
@@ -349,6 +364,7 @@ impl Renderer {
         f.local_eye = if matches!(self.exposure, Exposure::Fixed(_)) { 0.0 } else { self.local_eye };
         self.gpu.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(f));
         self.gpu.queue.write_buffer(&self.mirror_buffer, 0, bytemuck::bytes_of(&mirrored(f)));
+        anew
     }
 }
 

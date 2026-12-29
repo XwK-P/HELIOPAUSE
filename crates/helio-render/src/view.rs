@@ -172,25 +172,27 @@ impl View {
         p.output.bend(gpu, &mut Work::new(encoder, None), frame, &self.output[now.index as usize % 2], target);
     }
 
-    /// `frames` are the camera's own frame and the same frame seen from below the wet ground.
+    /// `frame` is the camera's own, `mirrored` the same seen from below the wet ground. Without that one the last
+    /// reflection stays.
     #[expect(clippy::too_many_arguments, reason = "every part of the renderer meets here once")]
     pub fn draw(
         &self,
         encoder: &mut CommandEncoder,
         gpu: &Gpu,
         p: &mut Passes,
-        frames: [&BindGroup; 2],
+        (frame, mirrored): (&BindGroup, Option<&BindGroup>),
         scene: &Scene,
         now: &FrameUniform,
         target: &TextureView,
     ) {
-        let [frame, mirrored] = frames;
         let turn = now.index as usize % 2;
         let mut clock = p.profiler.take();
         let work = &mut Work::new(encoder, clock.as_mut());
         p.steam_light.run(gpu, work, frame, &mut p.steam, now);
         work.mark("steam light");
-        p.paint(work, mirrored, scene, scene.reflected_count, &self.mirror, now);
+        if let Some(mirrored) = mirrored {
+            p.paint(work, mirrored, scene, scene.reflected_count, &self.mirror, now);
+        }
         p.paint(work, frame, scene, scene.index_count, &self.canvas, now);
         p.meter.run(work, frame, &self.meter, self.size);
         p.taa.run(work, frame, &self.taa, now);

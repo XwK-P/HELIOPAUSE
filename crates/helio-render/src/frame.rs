@@ -54,6 +54,8 @@ pub struct FrameUniform {
     pub inv_view_proj: Mat4,
     pub prev_view_proj: Mat4,
     pub view_proj_steady: Mat4,
+    /// `view_proj_steady` of the picture that the reflection on wet ground was drawn for.
+    pub reflected_from: Mat4,
     pub camera: Vec3,
     pub time: f32,
     pub size: Vec2,
@@ -94,7 +96,8 @@ pub struct FrameUniform {
     pub ray_corner: Vec2,
     /// 1 if this picture follows as many as its quality has, 0 if one in four.
     pub every_ray: u32,
-    pub ray_spare: u32,
+    /// What the light of the reflection is multiplied by: the exposure over the one it was drawn with.
+    pub reflected: f32,
     /// Color of the glow of the nozzle's hot lip, and its strength in cd/m².
     pub lip_glow: Vec4,
     pub emitters: [EmitterUniform; MAX_EMITTERS],

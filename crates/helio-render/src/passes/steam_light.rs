@@ -127,7 +127,9 @@ impl SteamLight {
         }
         run(&self.shine);
         run(&self.settle);
-        for _ in 0..steam.quality.light_sweeps {
+        // The faster the pictures, the less is left to do in each. While time stands still, all of it.
+        let passed = if steam.state.passed > 0.0 { (steam.state.passed * 60.0).min(1.0) } else { 1.0 };
+        for _ in 0..(steam.quality.light_sweeps as f32 * passed - 0.01).ceil() as u32 {
             run(&self.scatter_red);
             run(&self.scatter_black);
         }

@@ -31,6 +31,7 @@ struct Frame {
     inv_view_proj: mat4x4f,      // jittered
     prev_view_proj: mat4x4f,     // of the last frame, not jittered
     view_proj_steady: mat4x4f,   // not jittered
+    reflected_from: mat4x4f,     // the same of the picture that the reflection on wet ground was drawn for
     camera: vec3f,
     time: f32,                   // seconds since the scene's epoch
     size: vec2f,                 // of the full-resolution picture
@@ -63,7 +64,7 @@ struct Frame {
     stirred: f32,                // how far the light has changed of late, in stops
     ray_corner: vec2f,           // where in its block of pixels a view ray through the steam passes, in units of the block
     every_ray: u32,              // 1 if this picture follows as many as its quality has, 0 if one in four
-    ray_spare: u32,
+    reflected: f32,              // what the light of the reflection is multiplied by: the exposure over the one it has
     lip_glow: vec4f,             // color of the glow of the nozzle's hot lip, and its strength in cd/m²
     emitters: array<Emitter, 10>,
     lamps: array<Lamp, 8>,

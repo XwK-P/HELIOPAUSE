@@ -69,11 +69,11 @@ fn wet_reflection(p: vec3f, v: vec3f, n: vec3f, rough: f32, noise: vec4f) -> vec
     // Most of what is worth reflecting stands around the stand's foot.
     let far = clamp(distance(p, frame.impact), 3.0, 400.0);
     let hit = p + r * far;
-    let q = frame.view_proj_steady * vec4f(hit.x, -hit.y, hit.z, 1.0);
+    let q = frame.reflected_from * vec4f(hit.x, -hit.y, hit.z, 1.0);
     if q.w <= 0.0 { return vec3f(0.0); }
     let uv = vec2f(q.x, -q.y) / q.w * 0.5 + 0.5;
     let inside = smoothstep(vec2f(-0.05), vec2f(0.0), uv) * smoothstep(vec2f(1.05), vec2f(1.0), uv);
-    let c = textureSampleLevel(reflected, linear_clamp, uv, 0.0).rgb * inside.x * inside.y;
+    let c = textureSampleLevel(reflected, linear_clamp, uv, 0.0).rgb * (frame.reflected * inside.x * inside.y);
     return c / (1.0 + max(c.r, max(c.g, c.b)) * 0.02);
 }
 
