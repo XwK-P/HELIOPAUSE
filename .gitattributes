@@ -1,0 +1,2 @@
+# Every machine gets the bytes that were committed. Checksums cover them, and Git for Windows would change the line ends.
+* -text

@@ -1,5 +1,6 @@
 //! The files of the repository we stand in, and what git knows about them.
 
+use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -60,10 +61,10 @@ pub fn git(words: &[&str]) -> Result<String, String> {
     String::from_utf8(out.stdout).map_err(|_| format!("git {}: the answer is not UTF-8", words.join(" ")))
 }
 
-/// The branch `main`, as it was last fetched.
+/// The branch `main`, as it was last fetched. By its full name, because a tag called `origin/main` would win over the short one.
 pub fn main() -> Result<&'static str, String> {
     let has = |branch: &&str| git(&["rev-parse", "--quiet", "--verify", branch]).is_ok();
-    ["origin/main", "main"].into_iter().find(has).ok_or("git: there is no branch main to compare with. Fetch it first".into())
+    ["refs/remotes/origin/main", "refs/heads/main"].into_iter().find(has).ok_or("git: there is no branch main to compare with. Fetch it first".into())
 }
 
 /// The commit of `main` that a commit grew from. For `HEAD` that means the present state: in a merge that isn't committed yet
@@ -85,10 +86,41 @@ pub fn base(of: &str) -> Result<String, String> {
     })
 }
 
+/// What Git calls a plain file. A program is 100755, a link 120000 and another repository 160000.
+pub const PLAIN: &str = "100644";
+
+/// The kind of every file of a commit, in Git's words, and the id of what it holds.
+pub fn tree(commit: &str) -> Result<BTreeMap<String, (String, String)>, String> {
+    let listed = git(&["ls-tree", "-r", "-z", "--full-tree", commit])?;
+    let entry = |line: &str| {
+        let (about, path) = line.split_once('\t')?;
+        let mut words = about.split(' ');
+        Some((path.to_owned(), (words.next()?.to_owned(), words.nth(1)?.to_owned())))
+    };
+    listed.split_terminator('\0').map(entry).collect::<Option<_>>().ok_or(format!("git: could not list the files of {commit}"))
+}
+
+/// Those of these paths where something else than a plain file stands, at a commit or in the working tree.
+pub fn odd<'a>(commit: Option<&str>, paths: &[&'a str]) -> Result<Vec<&'a str>, String> {
+    let tree = commit.map(tree).transpose()?;
+    let holds = |tree: &BTreeMap<String, _>, path: &str| {
+        let folder = format!("{path}/");
+        tree.range(folder.clone()..).next().is_some_and(|(first, _)| first.starts_with(&folder))
+    };
+    let is_odd = |path: &&str| match &tree {
+        Some(tree) => tree.get(*path).map_or_else(|| holds(tree, path), |(kind, _)| kind != PLAIN),
+        None => fs::symlink_metadata(path).is_ok_and(|now| !now.is_file()),
+    };
+    Ok(paths.iter().copied().filter(is_odd).collect())
+}
+
 /// Files as they were at a commit, with None for each that wasn't there. All in one call, because there can be many.
+/// It asks for them by the ids of what they hold, because the name of a file can hold a line feed.
 pub fn at(commit: &str, paths: &[&str]) -> Result<Vec<Option<String>>, String> {
+    let tree = tree(commit)?;
+    let ids: Vec<Option<&str>> = paths.iter().map(|path| tree.get(*path).map(|(_, id)| id.as_str())).collect();
     let mut child = Command::new("git").args(["cat-file", "--batch"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().map_err(|e| format!("git: {e}"))?;
-    let wanted: String = paths.iter().map(|p| format!("{commit}:{p}\n")).collect();
+    let wanted: String = ids.iter().flatten().map(|id| format!("{id}\n")).collect();
     let mut pipe = child.stdin.take().ok_or("git takes no input")?;
     // Git answers while it reads, so somebody else has to write or both wait forever.
     let writer = thread::spawn(move || pipe.write_all(wanted.as_bytes()));
@@ -96,25 +128,24 @@ pub fn at(commit: &str, paths: &[&str]) -> Result<Vec<Option<String>>, String> {
     if !matches!(writer.join(), Ok(Ok(()))) || !out.status.success() {
         return Err(format!("git: could not read files of {commit}"));
     }
-    parts(&out.stdout, paths).ok_or(format!("git: could not read files of {commit}"))
+    parts(&out.stdout, &ids).ok_or(format!("git: could not read files of {commit}"))
 }
 
-/// Takes the answer of `git cat-file --batch` apart: `<hash> blob <size>`, the file, a line feed; or `<name> missing`.
-fn parts(mut answer: &[u8], paths: &[&str]) -> Option<Vec<Option<String>>> {
+/// Takes the answer of `git cat-file --batch` apart: for each id `<id> blob <size>`, the file and a line feed, and no more.
+fn parts(mut answer: &[u8], ids: &[Option<&str>]) -> Option<Vec<Option<String>>> {
     let mut found = Vec::new();
-    for _ in paths {
-        let end = answer.iter().position(|b| *b == b'\n')?;
-        let head = str::from_utf8(&answer[..end]).ok()?;
-        answer = &answer[end + 1..];
-        if head.ends_with(" missing") {
+    for id in ids {
+        let Some(id) = id else {
             found.push(None);
             continue;
-        }
-        let size: usize = head.rsplit(' ').next()?.parse().ok()?;
+        };
+        let end = answer.iter().position(|b| *b == b'\n')?;
+        let size: usize = str::from_utf8(&answer[..end]).ok()?.strip_prefix(id)?.strip_prefix(" blob ")?.parse().ok()?;
+        answer = &answer[end + 1..];
         found.push(Some(String::from_utf8(answer.get(..size)?.to_vec()).ok()?));
         answer = answer.get(size + 1..)?;
     }
-    Some(found)
+    answer.is_empty().then_some(found)
 }
 
 #[cfg(test)]
@@ -123,9 +154,11 @@ mod tests {
 
     #[test]
     fn takes_an_answer_with_empty_and_missing_files_apart() {
-        let answer = "ab12 blob 4\na\nb\n\nmain:x y missing\nab12 blob 0\n\n";
-        assert_eq!(parts(answer.as_bytes(), &["a", "x y", "c"]).unwrap(), [Some("a\nb\n".into()), None, Some(String::new())]);
-        assert_eq!(parts(b"ab12 blob 40\nshort", &["a"]), None);
+        let answer = b"ab12 blob 4\na\nb\n\ncd34 blob 0\n\n";
+        assert_eq!(parts(answer, &[Some("ab12"), None, Some("cd34")]).unwrap(), [Some("a\nb\n".into()), None, Some(String::new())]);
+        assert_eq!(parts(answer, &[Some("ab12")]), None);
+        assert_eq!(parts(answer, &[Some("cd34"), Some("ab12")]), None);
+        assert_eq!(parts(b"ab12 blob 40\nshort", &[Some("ab12")]), None);
     }
 
     #[test]
