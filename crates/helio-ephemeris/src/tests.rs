@@ -63,6 +63,26 @@ fn a_difference_of_places_loses_nothing_to_the_barycenter() {
     }
 }
 
+/// There and back, between any two frames, also those of the barycenter.
+#[test]
+fn a_shift_says_the_same_as_a_state() {
+    let sky = sky();
+    let frames: Vec<FrameId> = [FrameId::Barycentric].into_iter().chain(sky.bodies().map(|(id, _)| FrameId::Body(id))).collect();
+    let craft = State { r: DVec3::new(4e8, -3e8, 1e8), v: DVec3::new(1e3, 0.0, 5.0) };
+    for &from in &frames {
+        for &to in &frames {
+            let shift = sky.shift(from, to, SOME_TIME.into());
+            assert_eq!((shift.from, shift.to), (from, to));
+            let back = sky.shift(to, from, SOME_TIME.into()).apply(shift.apply(craft, from), to);
+            assert!((back.r - craft.r).length() < 3e-3 && (back.v - craft.v).length() < 1e-9, "{from:?} {to:?}");
+            // The center of a body is at zero in its own frame.
+            if let FrameId::Body(body) = to {
+                assert!(shift.apply(sky.state(body, from, SOME_TIME.into()), from).r.length() < 3e-3, "{from:?} {to:?}");
+            }
+        }
+    }
+}
+
 #[test]
 fn all_places_at_once_are_the_same_places() {
     let sky = sky();
@@ -87,9 +107,9 @@ fn jumps_a_little_at_its_joints_and_nowhere_else() {
         let joint = sky.next_joint(id, FrameId::Barycentric, SOME_TIME).expect("it moves");
         assert!(joint > SOME_TIME);
         assert_eq!(sky.next_joint(id, FrameId::Barycentric, joint.plus_ticks(-1)), Some(joint));
-        let jump = sky.jump(id, SOME_TIME, joint);
+        let jump = sky.jump(id, SOME_TIME, joint).by;
         assert!(jump.r.length() < 0.01 && jump.v.length() < 1e-5, "{id:?} jumps {} m and {} m/s", jump.r.length(), jump.v.length());
-        assert_eq!(sky.jump(id, SOME_TIME, SOME_TIME.plus_ticks(1)), State::default());
+        assert_eq!(sky.jump(id, SOME_TIME, SOME_TIME.plus_ticks(1)).by, State::default());
         // The old segments put the body where it is now plus the jump, and see every other body from there.
         let around = sky.around(id, SOME_TIME);
         let (old, new) = (around.motion(joint.into()), sky.state(id, FrameId::Barycentric, joint.into()));
@@ -187,6 +207,23 @@ fn state_speed(sky: &Ephemeris, a: BodyId, b: FrameId) -> f64 {
     sky.state(a, b, SOME_TIME.into()).v.length()
 }
 
+/// The search for events stands on it: a limit that is too low could hide one.
+#[test]
+fn no_body_is_faster_than_its_limit() {
+    let sky = sky();
+    for table in &sky.tables {
+        // The derivative of a series is largest at an end more often than anywhere else.
+        let ends = |n: usize| [0, table.length.0].map(|ticks| table.motion(n, table.start.plus_ticks(n as i64 * table.length.0 + ticks).into()).v.length());
+        let fastest = (0..table.segments.len()).flat_map(ends).fold(0.0, helio_math::max);
+        assert!((fastest..3.0 * fastest).contains(&table.limit), "{} m/s and a limit of {} m/s", fastest, table.limit);
+    }
+    // A single term reaches it at the end: T₁₃ rises there by 13² over half a segment.
+    let mut series = [[0.0; 14]; 3];
+    series[0][13] = 1.0;
+    let table = Table::new(SimTime(0), helio_time::SimDuration::from_seconds(2), Vec::from([series]));
+    assert_eq!((table.limit, table.motion(0, SimTime(20_000_000).into()).v.x), (169.0, 169.0));
+}
+
 #[test]
 fn the_pole_is_smooth_between_its_polynomials() {
     let sky = sky();
@@ -220,7 +257,7 @@ fn bodies_at_rest_stay_there() {
     let sky = Ephemeris::at_rest([still("rock", [1.0, 2.0, 3.0]), still("sun", [1.0, 0.0, 0.0])].into());
     let [rock, sun] = ["rock", "sun"].map(|name| body(&sky, name));
     assert_eq!(sky.state(rock, FrameId::Body(sun), SOME_TIME.into()).r, DVec3::new(0.0, 2.0, 3.0));
-    assert_eq!((sky.sun(), sky.known(), sky.next_joint(rock, FrameId::Barycentric, SOME_TIME)), (Some(sun), None, None));
+    assert_eq!((sky.sun(), sky.next_joint(rock, FrameId::Barycentric, SOME_TIME)), (Some(sun), None));
     assert_eq!(sky.axes(rock, SOME_TIME.into()), Axes::ICRF);
     let other = Ephemeris::at_rest([still("rock", [1.0, 2.0, 3.5]), still("sun", [1.0, 0.0, 0.0])].into());
     assert_ne!(sky.digest(), other.digest());

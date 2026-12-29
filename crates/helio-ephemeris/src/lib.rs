@@ -3,7 +3,8 @@
 //! `Ephemeris::from_file` reads the real sky. `Ephemeris::at_rest` makes one in which the right answers are known in closed
 //! form, and which has no first or last date.
 //!
-//! Times outside `known` are a mistake of the caller. A debug build stops at them, and at a joint that a question skips.
+//! Times outside `known` are a mistake of the caller, and so is a joint between two times where none may be. Where a place or a
+//! path is asked for, a debug build stops at both.
 #![no_std]
 extern crate alloc;
 
@@ -16,7 +17,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 pub use file::{FIRST, LAST, WrongFile};
-use helio_frames::{Axes, BodyId, FrameId, State};
+use helio_frames::{Axes, BodyId, FrameId, Shift, State};
 use helio_math::DVec3;
 use helio_math::bernstein::Bernstein;
 use helio_math::digest::Digest;
@@ -103,7 +104,7 @@ pub struct Ephemeris {
     /// From each body, one row after the other.
     between: Vec<Place>,
     sun: Option<BodyId>,
-    known: Option<(SimTime, SimTime)>,
+    known: (SimTime, SimTime),
     digest: u64,
 }
 
@@ -116,10 +117,10 @@ impl Ephemeris {
         for word in file.chunks(8) {
             digest.word(word.iter().fold(0, |sum, byte| sum << 8 | u64::from(*byte)));
         }
-        Ok(Ephemeris::new(bodies, places, tables, Some((FIRST, LAST)), digest))
+        Ok(Ephemeris::new(bodies, places, tables, (FIRST, LAST), digest))
     }
 
-    /// A sky in which each body stays at its place forever. The Sun's relativity term and its light come from a body named
+    /// A sky in which each body stays at its place, for as long as half of all times. The Sun's relativity term and its light come from a body named
     /// `sun`, if there is one.
     pub fn at_rest(bodies: Vec<(Body, DVec3)>) -> Ephemeris {
         let (bodies, places): (Vec<Body>, Vec<Place>) = bodies.into_iter().map(|(body, at)| (body, Place::sum(at, &[]))).unzip();
@@ -127,15 +128,14 @@ impl Ephemeris {
         for place in &places {
             digest.numbers(&place.at.to_array());
         }
-        Ephemeris::new(bodies, places, Vec::new(), None, digest)
+        // The other half is room to count in, so that no time near the end can overflow.
+        let half = i64::MAX / 2;
+        Ephemeris::new(bodies, places, Vec::new(), (SimTime(-half), SimTime(half)), digest)
     }
 
-    fn new(bodies: Vec<Body>, places: Vec<Place>, tables: Vec<Table>, known: Option<(SimTime, SimTime)>, mut digest: Digest) -> Ephemeris {
+    fn new(bodies: Vec<Body>, places: Vec<Place>, tables: Vec<Table>, known: (SimTime, SimTime), mut digest: Digest) -> Ephemeris {
         for body in &bodies {
-            digest.word(body.name.len() as u64);
-            for byte in body.name.bytes() {
-                digest.word(u64::from(byte));
-            }
+            digest.text(&body.name);
             digest.numbers(&[body.gm, body.radius, body.sphere.unwrap_or(0.0)]);
             digest.word(body.planet.map_or(u64::MAX, |planet| u64::from(planet.0)));
         }
@@ -149,13 +149,13 @@ impl Ephemeris {
         self.digest
     }
 
-    /// The first and the last time at which the bodies are known, both included. `None` if they always are.
-    pub fn known(&self) -> Option<(SimTime, SimTime)> {
+    /// The first and the last time at which the bodies are known, both included.
+    pub fn known(&self) -> (SimTime, SimTime) {
         self.known
     }
 
     pub fn is_known(&self, at: SimTime) -> bool {
-        self.known.is_none_or(|(first, last)| (first..=last).contains(&at))
+        (self.known.0..=self.known.1).contains(&at)
     }
 
     /// All bodies in the order of their numbers. In the real sky these are the Sun, the planets and then the Moon.
@@ -195,17 +195,29 @@ impl Ephemeris {
         })
     }
 
+    /// The change from one frame to another.
+    pub fn shift(&self, from: FrameId, to: FrameId, at: Moment) -> Shift {
+        let by = match (from, to) {
+            _ if from == to => State::default(),
+            (FrameId::Body(body), _) => self.state(body, to, at),
+            (FrameId::Barycentric, FrameId::Body(body)) => State::default() - self.state(body, from, at),
+            (FrameId::Barycentric, FrameId::Barycentric) => State::default(),
+        };
+        Shift { from, to, by }
+    }
+
     /// How far a body lies from itself where one of its segments gives way to the next: the place by the segments that hold an
-    /// earlier time, from the place by those that begin now. No joint may lie between the two times. It is zero if there is
-    /// none now either (ORB-M6).
-    pub fn jump(&self, body: BodyId, earlier: SimTime, now: SimTime) -> State {
-        debug_assert!(self.next_joint(body, FrameId::Barycentric, earlier).is_none_or(|joint| joint >= now));
+    /// earlier time, from the place by those that begin now. So it takes a state from the one to the other. No joint may lie
+    /// between the two times. It is zero if there is none now either (ORB-M6).
+    pub fn jump(&self, body: BodyId, earlier: SimTime, now: SimTime) -> Shift {
+        debug_assert!(self.holds(body, FrameId::Barycentric, earlier, now));
         let from_rest = State { r: DVec3::ZERO, v: DVec3::ZERO };
-        self.places[usize::from(body.0)].terms().iter().fold(from_rest, |sum, (table, share)| {
+        let by = self.places[usize::from(body.0)].terms().iter().fold(from_rest, |sum, (table, share)| {
             let table = &self.tables[*table];
             let [before, after] = [earlier, now].map(|at| table.motion(table.segment(at), now.into()));
             sum + State { r: before.r - after.r, v: before.v - after.v } * *share
-        })
+        });
+        Shift { from: FrameId::Body(body), to: FrameId::Body(body), by }
     }
 
     /// The first time after this one at which the segments of a body's place change. `None` if it doesn't move, or if there is
@@ -215,6 +227,11 @@ impl Ephemeris {
         joints.min().filter(|joint| self.is_known(*joint))
     }
 
+    /// Whether a body's place is known from one time to another and no joint lies between the two.
+    fn holds(&self, body: BodyId, from: FrameId, start: SimTime, end: SimTime) -> bool {
+        self.is_known(start) && self.is_known(end) && self.next_joint(body, from, start).is_none_or(|joint| joint >= end)
+    }
+
     /// A speed that a body never reaches as seen from another, m/s.
     pub fn speed_limit(&self, body: BodyId, from: FrameId) -> f64 {
         self.place(body, from).terms().iter().map(|(table, share)| share.abs() * self.tables[*table].limit).sum()
@@ -222,6 +239,7 @@ impl Ephemeris {
 
     /// Place and velocity from one time to another as polynomials. No joint may lie between the two.
     pub fn path(&self, body: BodyId, from: FrameId, start: SimTime, end: SimTime) -> [[Bernstein; 3]; 2] {
+        debug_assert!(self.holds(body, from, start, end));
         let place = self.place(body, from);
         let nothing = [Bernstein::constant(0.0); 3];
         let [mut r, mut v] = [place.at.to_array().map(Bernstein::constant), nothing];
