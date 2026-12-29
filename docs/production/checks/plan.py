@@ -558,9 +558,10 @@ def schedule(data, pk, anc):
     st = load_status()
     print("Weeks from now to each judgment. All of it is a guess until ground/way-of-working is done.")
     #        name        allowances a day, sizes times, threads, every judgment fails once, work ahead allowed
-    cases = [("fast", 3.0, 1.5, 3, False, False), ("middle", 2.0, 2.0, 3, False, False),
-             ("ahead", 2.0, 2.0, 3, False, True), ("one fail", 2.0, 2.0, 3, True, False),
-             ("slow", 1.0, 2.5, 3, True, False)]
+    # A week holds about ten allowances, as measured from 25 to 29 December 2026.
+    cases = [("fast", 1.4, 0.5, 5, False, False), ("middle", 1.4, 1.0, 5, False, False),
+             ("ahead", 1.4, 1.0, 5, False, True), ("one fail", 1.4, 1.0, 5, True, False),
+             ("slow", 1.4, 2.5, 5, True, False)]
     res = {n: simulate(data, pk, anc, st, *c) for n, *c in cases}
     print("  " + " " * 24 + "".join(f"{n:>9}" for n, *_ in cases))
     for i in JUDGE_ORDER:
