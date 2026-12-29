@@ -254,6 +254,11 @@ The example is shortened. The file the tests use has every parameter the schema 
 | `needs_power` | `false` for an instrument that works without power, such as a mechanical gauge. `true` is the default. Such an instrument is read where it hangs. It is on no Console, and a Procedure that names it doesn't pass its check |
 | `states`, `default` | For a switch: the names of its states, such as `["shut", "open"]`, and the one it starts in |
 | `min`, `max`, `step`, `default` | For a setting. The ends and the default may be expressions. The default is rounded to its step and has to lie between the ends. `step` is one click of the control. The simulation takes any value between the ends and refuses others |
+| `axis` | For a control: `pitch`, `yaw`, `roll`, `engine` or `sequence`, the axis that it is flown with ([design of Procedures](../design/procedures/09-the-cockpit.md), 9.6). A control on board without it belongs to `systems` |
+| `position` | The position on the loop that speaks for this channel, from the closed list of the [design of Procedures](../design/procedures/10-the-loop-and-the-checks.md), 10.1. At the head of the file it holds for the whole family |
+| `shown_in` | `"kPa"`, for a pressure of air. Any other pressure is shown in bar |
+
+A command is a `command.guarded`, a verb under a guard; a `command.switch`; a `command.setting`; or a `command.stick`, which goes from -1 to 1, is 0 when nobody holds it, and has no field but `axis`, `critical` and `regimes`.
 
 Every kind of measured channel has one dimension, frozen with its name, and one unit on the screen, in which the full scale is rounded up:
 
@@ -267,8 +272,15 @@ Every kind of measured channel has one dimension, frozen with its name, and one 
 | `measure.force` | force | kN |
 | `measure.level`, `measure.position` | a plain number | a share |
 | `measure.strain` | a plain number | millionths |
+| `measure.height` | length | km, and m under 1 km |
+| `measure.speed` | speed | km/s, and m/s under 1 km/s |
+| `measure.load` | acceleration, without that of gravity | g |
+| `measure.angle` | angle | ° |
+| `measure.turn` | angle per time | ° per second |
+| `measure.voltage` | voltage | V |
+| `measure.state` | true or false | the family's words for yes and no |
 
-How well a sensor measures, and what several of them do together, belongs to the simulation documents and is not in the file. No channel may be called `design`, because a Procedure reads the design of a part by that word ([05](05-procedures-and-mods.md), section 6).
+How well a sensor measures, and what several of them do together, belongs to the simulation documents and is not in the file. No channel may be called `design`, `sigma`, `age`, `valid` or `wanted`, because a Procedure reads the design of a part, and what goes with a reading or an order, by these words ([05](05-procedures-and-mods.md), section 6).
 
 **The order on the Console.** A file can say in which rows its channels stand:
 

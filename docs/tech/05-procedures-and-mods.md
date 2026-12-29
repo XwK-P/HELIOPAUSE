@@ -9,7 +9,7 @@ Status: approved by Puyang, 2026-12-25
 | Milestone | Built |
 |---|---|
 | The Stand | Grammar, checker, formatter, code view, machine, Stand statements (section 4), gates, taking a control by hand and giving it back, `AbortRun` |
-| The Seat | Seat statements, `start`, taking an axis by hand, `Leave`, the Copilot by axis and by phase, read-only sentences, stepping |
+| The Seat | Seat statements, `start`, `.wanted`, taking an axis by hand, what an abort takes out of the hand, `Leave`, the Copilot by axis and by phase, the ways out, read-only sentences, stepping |
 | The Handover | Sentence editing, flight to draft, certification |
 | Orbit and return | Flight plans (`burn` and aims), waits and limits in Coast and Campaign, ground runs, standing orders, the Watch Bill, a two-stage test ascent |
 | First public build | The whole grammar, `for site` and `for route` included; waivers; frozen instructions and costs; content packs; screen-reader use |
@@ -35,11 +35,11 @@ pub struct Run   { module: [u8; 32], source: [u8; 32], host: HostId,
                    ordered: Vec<(ChannelId, Value)> }  // its last order for each, dropped ones too
 ```
 
-`helio-procedure` depends only on `helio-math`, `helio-units`, `helio-time` and `helio-command` ([01](01-architecture.md)); `helio-sched` implements `Host`. So a Procedure cannot name truth tables or `helio-seen`. `source` is the hash of the text. `statement` is the number of a line (section 11).
+`helio-procedure` depends only on `helio-math`, `helio-units`, `helio-time` and `helio-command` ([01](01-architecture.md)); `helio-sched` implements `Host`. So a Procedure cannot name truth tables or `helio-seen`. `source` is the hash of the text. `statement` is the number of a line (section 11). What the hand holds, the last place of each stick, and what the Copilot has belong to no run and are tables of the World.
 
 ## 4. The language
 
-Values are illustrative. `base.static-fire` uses only Stand statements and is printed whole in the [design of Procedures](../design/procedures/02-the-static-fire.md).
+Values are illustrative. The ascent below is there for its statements, and the one that ships stands in the [design of Procedures](../design/procedures/08-the-first-flight.md), 8.4. `base.static-fire` uses only Stand statements and is printed whole in the [design of Procedures](../design/procedures/02-the-static-fire.md).
 
 ```
 procedure "Suborbital ascent" id base.first-hop-ascent language 1
@@ -111,7 +111,7 @@ Due at The Stand: the first four rows, `gate`, `given`, `let`, `if`, `step`, `no
 | `when B:`, `whenever B:` | Fires when `B` turns true or is true when armed. `when` fires once. `whenever` never overlaps itself and re-arms once `B` has cleared by the larger of 1% and 3 sigma (our choice) |
 | `burn` | Ends at cutoff, or at its bound. See below |
 | `quiet K` | In the Watch Bill only. Turns off one named warp stop, such as `sphere_change` |
-| `start id` | Only as a last statement. The new run inherits the claims |
+| `start id` | Only as a last statement. The new run inherits the claims and the last orders |
 
 **A flight plan is part of a Procedure.** The planner in the orbit view ([game design](../design/game-design-document.md) 5.3) edits a draft like this one. Dragging a burn rewrites the numbers in its `burn` and `aim` lines, or the `given` values they name, and nothing else.
 
@@ -196,7 +196,7 @@ whole    = "kg"|"min"|"h"|"d"|"yr"|"deg"|"t"|"AU"|"bar"|"g0"|"%"
 
 - A block is indented two spaces; four more continue a statement. `#` starts a comment. A block on the same line as its statement holds one statement without blocks of its own, so an `else:` always belongs to the statement it lines up with.
 - A `name` is lower-case letters, digits and `_`, starting with a letter. An `id` joins names and digits with `.` or `-`. A `type` is a dimension such as `speed`, or `date`, `number`, `count` or `bool`.
-- Quoted words in the statement grammar are reserved, except `on`. After a dot in an address any word is allowed, so `engine[1].start` is a channel. Only `design` has a meaning of its own there (section 6). A unit is read only directly after a number, so `min(a, b)` is a call.
+- Quoted words in the statement grammar are reserved, except `on`. After a dot in an address any word is allowed, so `engine[1].start` is a channel. Only `design`, `sigma`, `age`, `valid` and `wanted` have a meaning of their own there (section 6). A unit is read only directly after a number, so `min(a, b)` is a call.
 - A Procedure is stored as a text file whose name ends in `.procedure`.
 - `is` compares states, counts and truth values; quantities have no equality test. `?` is a gap from the sentence view, which saves but will not run. A new empty block holds one `?`.
 - Temperatures are written in kelvin. The interface can show Celsius, but text can't use it, because the minus sign in `-40 degC` would apply after the conversion.
@@ -214,6 +214,8 @@ A channel is one measured or commandable quantity of a vehicle or Site: `engine[
 **One reading, several sensors.** `engine.chamber_pc` is one reading, made of all sensors fitted (simulation document 10, FLR-M12). `engine.chamber_pc[2]` is the second sensor alone, invalid only when that one is silent.
 
 **The design of a part can be read too.** `engine.design.chamber_pressure` is a value of its block or one of its calculated figures, never the agency's estimate and never the truth. The host gives the number once, when the run starts, so a stored module can serve another block. It is always valid and has no `.sigma` and no `.age`. No family may call a channel `design`.
+
+**What the flight's run wants can be read too.** `guidance.pitch.wanted` is the value that the run of the flight (section 7) ordered last for a control, also if the order was dropped or the Copilot has the axis. Only a control with a state has one, because a verb is an act of its moment. It passes on with `start`. An abort in flight forgets it, and for the three angles so does a change of the zero that they count from. Without such an order, or when the part is gone, it is invalid, and that is never a fault, however long it lasts. It has no `.sigma` and no `.age`. On the ground it arrives with the telemetry. The Copilot flies by it.
 
 **What a vehicle stands on** has a name of its own in an address, by the kind of its works: `pad`, or `stand` for `work.test-stand/1`. `stand.design.thrust` reads a value of the works. The checker needs the Site of the plan for this. The Commit is refused if the vehicle can't be mounted on such works, and a run whose vehicle isn't mounted when it starts is a fault. When the vehicle leaves, these channels are gone, like those of a lost part.
 
@@ -233,26 +235,40 @@ A channel is one measured or commandable quantity of a vehicle or Site: `engine[
 - **Attitude modes.** `set attitude.mode` on a coasting craft is a slew of computed duration and propellant, legal in Coast and Campaign.
 - **Lead time** is 60 s if the statements after a wake issue a command that needs Live, otherwise zero. A burn's is in section 4.
 
-**Claims.** A run claims every channel it writes. A second run needing one is refused unless started with `take`, which drops the first run's writes there meanwhile. Editing never touches a running copy; "Send new orders" issues `ReplaceRun`, which swaps two runs at one grid time.
+**Claims.** A run claims every channel it writes, and every one that a text which it can reach by `start` writes. So nobody else has the parachutes when the entry begins. A second run needing one is refused unless started with `take`, which drops the first run's writes there meanwhile. Editing never touches a running copy; "Send new orders" issues `ReplaceRun`, which swaps two runs at one grid time.
 
 **Ownership is held, not decided step by step.** A write latches its channel at the writer's rank, and lower-ranked writes are dropped and logged. Steps and holds do not latch. The others, highest first:
 
-1. The hand with the guard lifted, until the guard closes. This is for guarded controls that have a state.
-2. An abort handler, until its run and any run it starts end. A run it starts writes at this rank.
-3. The hand, until `ReturnChannel` or `Leave`, and on a test stand until the test has ended.
+1. The hand with the guard lifted, until the guard closes or an abort (below). This is for guarded controls that have a state, which no family has yet.
+2. An abort handler, until its block ends, and in flight for each control at most 10 s after it was set (first figure). What it sets leaves the hand. A run that it starts is a run like any other.
+3. The hand, until `ReturnChannel`, `Leave` or an abort (below), and on a test stand until the test has ended.
 4. The body of a `when` or `whenever`, until it ends.
 
-An order by hand takes its control by itself, also if the control stands there already. `TakeChannel` alone is for a verb.
+An order by hand takes its control by itself, also if the control stands there already. `TakeChannel` alone is for a verb, and for all controls of an axis at once.
+
+**A stick takes its axis,** which is the setting and the stick of that angle. It does so only with an order that is more than a tenth of the way out, after one that was a tenth or less, or as the first of all. Any other order for a stick that isn't in the hand does nothing. So one that is let go, or trembles about the middle, takes nothing. When the link closes, the vehicle takes the stick as let go. The shell sends the place of each stick anew when the clock starts to run, after loading and when a link opens. Such a message moves a stick that is in the hand and never takes one.
 
 **A verb has no state that a hand could hold.** Pressing `engine.shutdown` latches nothing, and neither does its lifted guard. A run's order for the same verb always acts. Otherwise a player with a hand on Stop would hold back the rule that stops the engine. A player who wants a verb for themselves, such as the cutoff of a burn, sends `TakeChannel` for it on purpose.
 
-**Giving back** (`ReturnChannel`). A control with a state goes to the value that the run ordered last, also if that order was dropped. A verb that was taken and ordered meanwhile isn't made up, because it was an act of its moment. The Console names it.
+**Giving back** (`ReturnChannel`). A control with a state goes to the value that the run ordered last, also if that order was dropped. A verb that was taken and ordered meanwhile isn't made up, because it was an act of its moment. The Console names it. A control whose part is gone leaves the hand.
 
 **Verbs that need a go.** `start` of an engine is refused, with a reason in words, unless the vehicle has a test or flight under way whose go gate has been passed. After a no-go, while the run's handler runs, and after the end of the test it is refused again. The schema of the family says this (`family.engine/1`) and not the file, so a mod can't leave it out. On a test stand every other control is refused too while no test runs ([design of Procedures](../design/procedures/04-running-a-test.md), 4.2).
 
 **Aborts.** An abort cancels the run's other tasks, disarms its limits and runs the handler once. There, a command to an absent part, a refused command or a faulting statement is skipped, and every `if` needs an `else`, which an unreadable condition takes. Elsewhere a fault is an abort: a non-finite value, a missing or long-invalid channel, a refused command, or over 16 commands from one run in one step (our choice; a command to `[*]` counts as one). A write that the hand holds back, or that finds no power, isn't refused. It has no effect. If the run has no handler, it stops, the vehicle keeps its last commands and the player is alerted.
 
-**The player can order it.** `AbortRun` aborts a run at the next grid time, or one light-time later from a distant Console. It writes at the handler's rank, so it takes back what the hand holds. A run that hasn't reached its first statement just ends, and its handler doesn't run. The checker warns about a text without a handler, because then `AbortRun` leaves every control where it is.
+**What an abort takes out of the hand.** The run of a flight is the one that its starting Commit began, and after it any that follows by `start` or replaces it. If none of these is running any more, it is the next one that the player starts on the vehicle without `take`. When it aborts and has a handler that orders something or starts a text, three things happen at that grid time, before the first statement of the handler:
+
+- Every control of the vehicle, and of what it stands on, leaves the hand, and the Copilot ends. A guard that is up has to be closed once before it counts again. A hand-over that was to end at the next gate is forgotten.
+- Every claim that another run took from the flight's run goes back to it, and that run's latch there ends. The last orders are forgotten, so a control that is given back stays where it is until something orders it.
+- The stick goes to the middle. No other control moves until something orders it.
+
+So a run that the handler starts finds its controls free, and a player who flew every axis doesn't have to open the parachutes too. Without such a handler nothing leaves the hand, because nobody else would fly.
+
+While the handler's block runs, the hand can't have a control that the handler has set less than 10 s ago, and no run can `take` it. An ending can last for minutes, and when it runs because no reading is left, the player may have to steer. The hand can take any other control at once, and what it takes then stays in the hand when the next run begins. An order that left a distant Console before the abort could be seen there does nothing.
+
+When any other run aborts, and on a test stand, the hand loses only what the handler sets, when it sets it, and what a run that it starts writes itself, at that start. So nobody loses the stick because a small text beside the flight gives up.
+
+**The player can order it.** `AbortRun` aborts a run at the next grid time, or one light-time later from a distant Console. A run whose jobs are still under way just ends, and its handler doesn't run. One begun by `start` always runs its handler, also at its first grid time. The checker warns about a text without a handler, because then `AbortRun` leaves every control where it is.
 
 **Gates.** A `gate` is a Commit Gate. `needs` is checked at every grid time until the gate ends. While it holds, a player in the seat or at the Console may `Commit`. While it doesn't, the gate reads no-go and only lifting the guard commits. A `Commit` says whether its control showed no-go. The core judges `needs` when the command takes hold, one light-time after it was sent. If `needs` fails then, a `Commit` that didn't show no-go is refused, so nobody goes past a limit that they didn't see. If `needs` holds, the go is an ordinary one, whatever the control showed. Either way they may answer `NoGo` instead, which runs the gate's `else` block at once. If `within` expires first, the gate commits itself if its `needs` hold at that moment. Otherwise it runs its `else` block and, on a flight the player isn't flying, alerts them. In the Simulator the player may also send any gate, condition, bound or limit down the branch they choose, so that every branch can be rehearsed.
 
@@ -262,9 +278,16 @@ A `gate auto` commits itself as soon as `needs` holds. So does any gate on a fli
 
 **Light-time.** `runs on ground` executes at a Site: reads are one light-time old, and commands and uploads arrive one light-time later. A player at a Console has the light time between that Console and the vehicle. Consoles stand on Earth and wherever named Crew are, aboard a vehicle or at a Site (game design 5.13). Using a crew's Console means taking the seat there, and it needs a working link to the vehicle: line of sight and enough data rate. Every command, a `Commit` included, takes hold one light-time after it is sent, and only over an open link. The Console shows the last readings received there, with their age (simulation document 05, GNC-M17 and M18). An alert from a vehicle with no crew aboard stops the clock when its signal arrives, and not while the link is down. On a crewed vehicle the seat has no delay, and an alert stops the clock at once.
 
-**The Copilot** (game design 8.3) is a shipped Procedure that the player starts, with `take`, on the channels of one axis or one phase. It flies to the plan with the same commands as the hand, so the controls on the Console move, and it shares the player's light-time delay. Touching a control takes that channel back, and `ReturnChannel` hands it over again. The Copilot works only at the seat or Console in use: `Leave` ends it, and the vehicle's own Procedure has those channels again. If the vehicle has no running Procedure, the interface says so before it sends `Leave`.
+**The Copilot** (game design 8.3) flies what the player hands to it: one axis or all of them, until the player says otherwise or until the next gate, where each axis goes back to the one who had it. The controls of an axis are those whose family file names it (06, 7.1). The Copilot has no plan of its own. It does what the flight's run orders, with the same controls as the hand, so they move on the Console and carry its mark.
+
+- **Pitch, yaw and roll** it flies with the stick, and there it is a shipped Procedure, one for each. An order of the flight's run for the setting of that angle isn't carried out but kept, and the Copilot moves the stick until the vehicle stands where `.wanted` says (section 6). Without such an order it holds the angle that it found. As with the hand, the setting follows the attitude meanwhile. The Copilot has the delay of a person and the light time of the Console in use. When the angle goes back to the flight's run, the setting goes to the kept order. While the link is closed that is so too, so a flight never waits for a Copilot that can't reach it.
+- **Every other control** it moves when the flight's run orders it: at that grid time, in that place among the orders, and with the effect that the order has without a Copilot. So no order waits for a second run, and none is lost when one text goes on with the next.
+
+Touching a control takes it back, and `ReturnChannel` hands it over again. The Copilot works only at the seat or Console in use: `Leave` ends it, as an abort does, and the vehicle's own Procedure has those channels again. If the vehicle has no running Procedure, the interface says so before it sends `Leave`.
 
 **The Watch Bill** (game design 5.14) is the one Procedure `for agency`. It can read the estimates of every craft and Site, and may only use `when`, `whenever`, `if`, `note`, `alert flight` and `quiet`. It can add to the default warp stops of foundations section 4.2 and turn any of them off, except predicted impact, storm onset and newly detected failures on a crewed vehicle. On an unattended flight a planned event, such as a maneuver, an entry or a change of sphere, doesn't stop the clock unless the Watch Bill asks. A flight whose figures its text reads, in any branch, is run in full and never from a table (02, section 11), so a Watch Bill that reads every flight slows the highest warp.
+
+**What the core tells the Console about a flight,** beside its readings: who has each axis, and the ways out. A way out is what a no go or an abort would do first if it came now, with the moment until which that is so. What it would do is read off the checked tree with the present readings. The moment is the end of the gate's `within` for a no go, and comes from the predicted trace for an abort. The rules for both are in the [design of Procedures](../design/procedures/08-the-first-flight.md), 8.8.
 
 ## 8. Compiler and machine
 
@@ -349,8 +372,9 @@ A Procedure is shared as its text (04), without evidence. Import checks it again
 | PRC-13 | Orbit | The Moon flyby's corrections are the same bits on x86-64 and ARM64. An aim that can't be met, or needs more than its allowance, lights no engine. Dragging a burn changes only that burn's numbers. A burn reached after its ignition time lights no engine |
 | PRC-14 | Public build | Two packs patching one field fail to load. Every statement kind can be made and edited by keyboard alone and by gamepad alone |
 | PRC-15 | Public build | A certified Procedure scheduled 10% over its heaviest payload, and one on a new block, each raise a waiver when the worst case clears every limit, fly unattended once signed, and widen the Envelope after a clean flight. With one limit not cleared, or with a crew aboard for the first time, no waiver is offered and the flight waits for the player's own Commit. When new evidence takes the worst case of a scheduled flight inside the Envelope past a limit, that flight is held and the player alerted |
-| PRC-16 | Seat | With the Copilot on every axis the suborbital flight is completed. Any one axis can be taken back at any moment with one action. Every Copilot command appears as a moved control, and after `Leave` it issues none |
+| PRC-16 | Seat | With the Copilot on every axis the suborbital flight is completed, and so it is in six more flights with the Copilot on one axis each. Any one axis can be taken back at any moment with one action. `Leave` in the middle of the turn after the separation still ends with the heat shield ahead. Every Copilot command appears as a moved control, and after `Leave` it issues none |
 | PRC-17 | Orbit; storm onset at Public build | A delegated flight whose readings all stay inside the 99% band, and a planned Long Shot maneuver, don't stop Run Ahead. The three fixed stops on a crewed craft still do, whatever the Watch Bill says |
+| PRC-18 | Seat | At 50 moments from the start of the engine to the separation the flight's run aborts, each in a copy in which just before every control that is still there went into the hand, but for one axis that the Copilot has and for roll, which a side run has taken, and the stick is held out. At that grid time nothing is in the hand, the side run has lost roll, the Copilot has nothing, the stick stands in the middle, and what any other control is set to has changed by the handler's orders alone. The stick takes nothing until it has been let go. Where the handler lasts longer than a grid time, pitch taken again meanwhile is still in the hand when the next run has begun. When a second run beside the flight aborts instead, only what its handler sets, and what the run that it starts writes itself, has left the hand |
 
 ## Open questions
 
