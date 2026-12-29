@@ -684,6 +684,7 @@ Packets, frames, scenes and views for one vehicle from pad to sea. Creates the e
 - technical director, core, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
 - Starts after: [stand/game](#standgame), [ask/seat-budget](#askseat-budget), [ground/doc-cockpit](#grounddoc-cockpit)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
+- Must turn to passing: PAC-25
 
 <a id="seatearth-data"></a>**Build Earth from real data** (`seat/earth-data`)
 
@@ -912,7 +913,7 @@ Procedure statements for flight, the Copilot by axis and by phase, and taking an
 - builder, core, size L
 - Starts after: [judge/stand](#judgestand), [stand/procedures](#standprocedures), [seat/wiring](#seatwiring), [ground/doc-procedures](#grounddoc-procedures), [seat/tests](#seattests)
 - Owns: `crates/helio-procedure`, `packs/base/procedures/suborbital`
-- Must turn to passing: PRC-05
+- Must turn to passing: PRC-05, PAC-26, PAC-27, PAC-35, PAC-36
 - Makes bigger: GNC-M18
 - Delivers: The Copilot, Procedure: suborbital flight
 
@@ -923,7 +924,7 @@ A cockpit of a few dozen working controls from the Article, with stick, throttle
 - builder, interface, size L
 - Starts after: [judge/stand](#judgestand), [stand/console](#standconsole), [seat/shapes](#seatshapes), [seat/tests](#seattests)
 - Owns: `crates/helio-ui-console`, `crates/helio-ui-cockpit`, `crates/helio-ui-input`
-- Must turn to passing: ART-32, IFC-09, IFC-14, IFC-16, IFC-17
+- Must turn to passing: ART-32, IFC-09, IFC-14, IFC-16, IFC-17, PAC-32, PAC-33, PAC-38
 - Delivers: The Seat
 
 <a id="seateffects"></a>**Draw splash, chute and separation** (`seat/effects`)
@@ -981,7 +982,7 @@ Cold panel to splashdown with no loading screen, and the same flight in the Simu
 - builder, integration, size L
 - Starts after: [seat/simulator](#seatsimulator), [seat/saves](#seatsaves), [seat/copilot](#seatcopilot), [seat/cockpit](#seatcockpit), [seat/effects](#seateffects), [seat/pull-back](#seatpull-back), [seat/sound](#seatsound), [seat/help](#seathelp), [seat/graphics-lane](#seatgraphics-lane), [seat/mercury](#seatmercury), [seat/vehicle-cost](#seatvehicle-cost), [seat/earth-data](#seatearth-data), [seat/tests](#seattests)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: RUN-19, SAV-25, PRC-16, REN-21, TST-03, TST-11, TST-19, PLT-04, PLT-06, PLT-08, PLT-11
+- Must turn to passing: RUN-19, SAV-25, PRC-16, REN-21, TST-03, TST-11, TST-19, PLT-04, PLT-06, PLT-08, PLT-11, PAC-28 to 31, PAC-34, PAC-37, PAC-39
 
 <a id="seatheadless"></a>**Fly the Seat without a screen** (`seat/headless`)
 
