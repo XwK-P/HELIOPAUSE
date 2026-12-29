@@ -684,6 +684,7 @@ Packets, frames, scenes and views for one vehicle from pad to sea. Creates the e
 - technical director, core, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
 - Starts after: [stand/game](#standgame), [ask/seat-budget](#askseat-budget), [ground/doc-cockpit](#grounddoc-cockpit)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
+- Must turn to passing: PAC-25
 
 <a id="seatearth-data"></a>**Build Earth from real data** (`seat/earth-data`)
 
@@ -912,7 +913,7 @@ Procedure statements for flight, the Copilot by axis and by phase, and taking an
 - builder, core, size L
 - Starts after: [judge/stand](#judgestand), [stand/procedures](#standprocedures), [seat/wiring](#seatwiring), [ground/doc-procedures](#grounddoc-procedures), [seat/tests](#seattests)
 - Owns: `crates/helio-procedure`, `packs/base/procedures/suborbital`
-- Must turn to passing: PRC-05
+- Must turn to passing: PRC-05, PAC-26, PAC-27, PAC-35, PAC-36
 - Makes bigger: GNC-M18
 - Delivers: The Copilot, Procedure: suborbital flight
 
@@ -923,7 +924,7 @@ A cockpit of a few dozen working controls from the Article, with stick, throttle
 - builder, interface, size L
 - Starts after: [judge/stand](#judgestand), [stand/console](#standconsole), [seat/shapes](#seatshapes), [seat/tests](#seattests)
 - Owns: `crates/helio-ui-console`, `crates/helio-ui-cockpit`, `crates/helio-ui-input`
-- Must turn to passing: ART-32, IFC-09, IFC-14, IFC-16, IFC-17
+- Must turn to passing: ART-32, IFC-09, IFC-14, IFC-16, IFC-17, PAC-32, PAC-33, PAC-38
 - Delivers: The Seat
 
 <a id="seateffects"></a>**Draw splash, chute and separation** (`seat/effects`)
@@ -961,7 +962,7 @@ More guided steps, which go on from the file and the line of the Stand, radio hi
 - builder, interface, size M
 - Starts after: [judge/stand](#judgestand), [ground/doc-walls](#grounddoc-walls), [seat/copilot](#seatcopilot), [seat/tests](#seattests)
 - Owns: `crates/helio-ui-help`, `packs/base/text/help`
-- Must turn to passing: IFC-20
+- Must turn to passing: IFC-20, TCH-12, TCH-13, TCH-15 to 17
 - Delivers: Help: guided steps, Help: plain, working or raw wording, Help: flight-controller hints
 
 <a id="seatsimulator"></a>**Build the Simulator** (`seat/simulator`)
@@ -981,7 +982,7 @@ Cold panel to splashdown with no loading screen, and the same flight in the Simu
 - builder, integration, size L
 - Starts after: [seat/simulator](#seatsimulator), [seat/saves](#seatsaves), [seat/copilot](#seatcopilot), [seat/cockpit](#seatcockpit), [seat/effects](#seateffects), [seat/pull-back](#seatpull-back), [seat/sound](#seatsound), [seat/help](#seathelp), [seat/graphics-lane](#seatgraphics-lane), [seat/mercury](#seatmercury), [seat/vehicle-cost](#seatvehicle-cost), [seat/earth-data](#seatearth-data), [seat/tests](#seattests)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: RUN-19, SAV-25, PRC-16, REN-21, TST-03, TST-11, TST-19, PLT-04, PLT-06, PLT-08, PLT-11
+- Must turn to passing: RUN-19, SAV-25, PRC-16, REN-21, TST-03, TST-11, TST-19, PLT-04, PLT-06, PLT-08, PLT-11, PAC-28 to 31, PAC-34, PAC-37, PAC-39, TCH-14, TCH-18
 
 <a id="seatheadless"></a>**Fly the Seat without a screen** (`seat/headless`)
 
@@ -1378,7 +1379,7 @@ A new campaign from the first firing to the first hand-over, a start screen that
 - builder, interface, size L
 - Starts after: [orbit/workforce](#orbitworkforce), [orbit/planner](#orbitplanner), [orbit/families](#orbitfamilies), [orbit/launcher](#orbitlauncher), [orbit/procedures](#orbitprocedures), [ground/doc-walls](#grounddoc-walls), [ground/campaign](#groundcampaign), [orbit/tests](#orbittests)
 - Owns: `crates/helio-ui-help`, `crates/helio-ui-manifest`, `crates/helio-ui-start`, `packs/base/text`, `packs/base/procedures/sounding-rocket`, `packs/base/reference/sounding-rocket`
-- Must turn to passing: IFC-11
+- Must turn to passing: IFC-11, TCH-19 to 21
 - Delivers: A campaign from 1 January 1951, Procedure: sounding rocket, Help: guided steps
 
 <a id="orbitgame"></a>**Put orbit and return together** (`orbit/game`)
@@ -1742,6 +1743,7 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 - builder, integration, size L
 - Starts after: [release/agency](#releaseagency), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/way-home](#releaseway-home), [release/record](#releaserecord), [release/library](#releaselibrary), [ground/campaign](#groundcampaign), [release/wiring](#releasewiring), [release/worlds](#releaseworlds), [release/procedures](#releaseprocedures)
 - Owns: `packs/base/campaign`, `crates/helio-world-agency`, `crates/helio-ui-help`, `packs/base/text`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
+- Must turn to passing: TCH-22, TCH-23
 - Delivers: A campaign from 1 January 1951, The four Rules, Help: guided steps, Help: plain, working or raw wording, Help: flight-controller hints, Checkrides
 
 <a id="releaseheadless"></a>**Play the campaign without a screen** (`release/headless`)

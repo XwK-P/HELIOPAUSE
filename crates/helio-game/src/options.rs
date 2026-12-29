@@ -19,10 +19,12 @@ heliopause [options]
                          The folder of either may not hold another take
   --no-window            with a recorded take or the benchmark: draw into memory, 1920x1080 or as --window says,
                          which works while the computer's screen is locked
-  --benchmark            run the benchmark (X-03), save the result, and quit
+  --benchmark            run the benchmark at Minimum and 1920x1080 (X-03), save the result, and quit
+  --benchmark-both       the same at Recommended and 2560x1440 first (X-14), then at Minimum. WGPU_BACKEND=vulkan or dx12
+                         in the environment chooses how Windows talks to the graphics card
   --reduced-motion       a camera that stays put, and a short fade in place of the take's push
   --reduced-flash        brightness on the screen rises slowly, never at once
-  --quality NAME         minimum, recommended or high; the menu offers the same. The benchmark always takes minimum
+  --quality NAME         minimum, recommended or high; the menu offers the same. A benchmark takes its own
   --quick                coarse steam and shadows, for checks without a graphics card
   --out FOLDER           where results go, instead of Documents/HELIOPAUSE
   --seed N               another night: its gusts, flicker and instrument noise
@@ -49,6 +51,8 @@ pub struct Options {
     pub record: Option<String>,
     pub no_window: bool,
     pub benchmark: bool,
+    /// The benchmark at Recommended, and then at Minimum.
+    pub benchmark_both: bool,
     pub reduced_motion: bool,
     pub reduced_flash: bool,
     /// Its place in `QUALITIES`.
@@ -73,6 +77,7 @@ impl Default for Options {
             record: None,
             no_window: false,
             benchmark: false,
+            benchmark_both: false,
             reduced_motion: false,
             reduced_flash: false,
             quality: 0,
@@ -106,6 +111,7 @@ impl Options {
                 "--record" => o.record = Some(value()?),
                 "--no-window" => o.no_window = true,
                 "--benchmark" => o.benchmark = true,
+                "--benchmark-both" => (o.benchmark, o.benchmark_both) = (true, true),
                 "--reduced-motion" => o.reduced_motion = true,
                 "--reduced-flash" => o.reduced_flash = true,
                 "--quality" => o.quality = quality(&value()?)?,

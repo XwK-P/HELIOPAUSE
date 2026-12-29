@@ -12,7 +12,7 @@ The control room without its drawing: what the switch does, what the gauges say,
 | `captions` | Which line of the control room's loop is shown, and for how long |
 | `camera` | The seven places, the slow drift, and walking about |
 | `take` | "Three seconds": where the camera is at each moment |
-| `benchmark`, `frame_times` | The script of experiment X-03, and what its numbers mean |
+| `benchmark`, `frame_times` | The script of experiments X-03 and X-14, and what their numbers mean |
 | `picture_size` | Pixels drawn for a window of any size |
 
 **Rules**
