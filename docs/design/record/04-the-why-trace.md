@@ -59,35 +59,43 @@ We open it one step at a time because each answer is the next question. A chain 
 
 ## 4.4 Which reading shows which event
 
-An event stands in the trace only if one of these saw it. For the Stand, this table is complete and replaces the general column of PRE-M10. The names are channels of BEN 3.9 and 4.8. "{tank}" is the tank in question, "{side}" is `oxygen` or `fuel`. "Planned" is what the predicted trace has for that moment.
+An event stands in the trace only if one of these saw it. For the Stand, this table is complete and replaces the general column of PRE-M10. The names are channels of BEN 3.9 and 4.8. "{tank}" is the tank in question, "{side}" is `oxygen` or `fuel`.
+
+**What a reading is measured against** is the same here as at the annunciators of the Console ([Procedures, 4.5 and 4.6](../procedures/04-running-a-test.md)), so what lit during the test is what the trace names:
+
+- **Asked for** is the throttle as it stands, times the rated value of the engine.
+- **A sound engine's vibration** and **the pressure that a pump needs** at its speed are the two formulas of that table.
+- **Planned,** for the gas in a tank, is the outside air's pressure while the run wants the vent open, also after an early stop or a no-go. While it wants the vent shut, it is the predicted trace.
+
+The predicted trace alone would not do. It holds whatever the plan itself does wrong, and after an early stop it goes on as if nothing had happened, so every such stop would end with two tanks that had "lost" their pressure.
 
 | Event | During the firing, any one of | It shows it when it reads | After `inspect` |
 |---|---|---|---|
-| `engine-started/lit` | `chamber_pc`; seen | over half of the planned steady value | |
+| `engine-started/lit` | `chamber_pc`; seen | over half of the pressure asked for | |
 | `engine-started/did-not-light` | `chamber_pc`; seen | under a tenth of that, 1 s after the start command | |
 | `engine-started/spiked` | `chamber_pc` | over the limit of `chamber-pressure` in the first second of flame | |
-| `engine-stopped` | `chamber_pc`; seen | under a tenth of the planned steady value | |
+| `engine-stopped` | `chamber_pc`; seen | under a tenth of the pressure asked for | |
 | `engine-limit/pump-speed` | `pump_speed` | over the limit | |
 | `engine-limit/throat-wall` | `throat_wall_temp` | over the limit | |
 | `engine-limit/turbine-temp` | `turbine_temp` | over the limit | |
 | `engine-limit/chug` | `chamber_pc`, `oxygen_manifold`, `fuel_manifold` | a swing: the highest value of one second is more than a tenth above the lowest | |
 | `engine-limit/oxygen-suction` | `oxygen_inlet` | under the pressure that this pump needs at this speed | |
 | `engine-limit/fuel-suction` | `fuel_inlet` | the same | |
-| `engine-limit/separation` | `vibration` | over 1.5 times planned | |
-| `engine-limit/wear` | `vibration` | over 2 times planned | |
+| `engine-limit/separation` | `vibration` | over 1.5 times that of a sound engine | |
+| `engine-limit/wear` | `vibration` | over 2 times that of a sound engine | |
 | `engine-limit/turbine-gas` | `peroxide_level` | 0.02 or less | |
-| `engine-part-failed` | `chamber_pc`; seen | under half of the planned value while the engine was to run | yes |
-| `instability` | `vibration` | over 5 times planned | yes |
+| `engine-part-failed` | `chamber_pc`; seen | under half of the pressure asked for, from 1 s after the start command or an order to the throttle until the order to stop | yes |
+| `instability` | `vibration` | over 5 times that of a sound engine | yes |
 | `tank-pressure` | `{tank}.gas_pressure`, `{tank}.gas_gauge` | past the limit of 3.4 | |
 | `valve-failed` | the position reading of that valve | more than 0.05 from where it was ordered, 1 s after the order | yes |
 | `ran-out/dry` | `{tank}.level` | less than 0.01 above what can't be drawn | |
-| `ran-out/line-empty` | `{side}_inlet`, `{side}_flow` | under the pressure that the pump needs; under a tenth of planned | |
+| `ran-out/line-empty` | `{side}_inlet`, `{side}_flow` | under the pressure that the pump needs; under a tenth of the flow asked for | |
 | `leak-or-fire/leaks`, `leak-or-fire/burns`, `leak-or-fire/exploded` | seen | | yes |
 | `load-over-strength/wall-strength` | `fuel_pump_outlet` | less `chamber_pc`, more than the wall is rated for | yes |
 | `load-over-strength/skin` | `{tank}.shell_strain` | more than the strain at the rated load | yes |
 | `load-over-strength/outside-pressure` | seen | | yes |
 | `sensor-failed` | another reading of the same quantity | more than 5 times the spread of one sensor away from this one, for 1 s | yes |
-| `command`, `gate`, `phase`, `band-left` | known when made | | |
+| `command`, `gate`, `abort`, `phase`, `band-left` | known when made | | |
 | `decision`, `ground-work` | on record | | |
 | `decision/block-frozen`, `ground-work/built` | | | yes, with a finding |
 
@@ -168,7 +176,8 @@ The page of a test without an Inquiry makes its list from the history, by the sa
 | `valve-failed` | `engine-limit/chug`, `engine-stopped`, `ground-work/built`, `decision/block-frozen` |
 | `sensor-failed` | `ground-work/built`, `engine-part-failed` |
 | `command` | `decision` |
-| `command/by-rule` | `band-left` |
+| `command/engine.shutdown` | `abort`, `decision` |
+| `command/by-rule`, `abort/by-rule` | `band-left` |
 | `band-left` | `engine-started/spiked`, `engine-limit/pump-speed`, `engine-limit/throat-wall`, `engine-limit/turbine-temp`, `engine-limit/chug`, `engine-limit/oxygen-suction`, `engine-limit/fuel-suction`, `engine-limit/separation`, `engine-limit/wear`, `instability`, `tank-pressure`, `ran-out/dry`, `ran-out/line-empty`, `valve-failed`, `sensor-failed`, `command`, `decision` |
 
 - **A failure whose mechanism isn't known yet** takes the causes of every mechanism its part can have, by the table of parts in document 10 (FLR-M5) and the two kinds of wear F01 and F02. That holds for both lists: without it, the box would tell what the sentence leaves open.
@@ -191,8 +200,11 @@ Each sentence is chosen by type, word and quantity, and filled from the observat
 | `command/by-procedure` | By Procedure, {what was done}. |
 | `command/by-hand` | By hand, {what was done}. |
 | `command/by-rule` | By a rule of the Procedure, {what was done}. |
+| `band-left/past-rule`, no value | {Channel} gave no valid reading for 2 s, and its rule gave up. |
 | `band-left/past-rule` | {Channel} read {value}. The rule's limit is {limit}. |
 | `band-left` | {Channel} read {value}. The band ended at {limit}. |
+| `abort/by-rule` | A rule of the Procedure stopped the test: "{its words}". |
+| `abort/by-hand` | The test was stopped by hand. |
 | `gate/go-past-limit` | The go was given with this past its limit: {shown as}, {value} of {limit}. |
 | `engine-started/lit` | The engine lit {value} s after the order. |
 | `engine-started/did-not-light` | The engine did not light. |
@@ -257,7 +269,7 @@ Each sentence is chosen by type, word and quantity, and filled from the observat
 
 PRE-M12 defines it and how it is found: the latest moment at which an action that the test itself offered would still have avoided the loss, on the truth, to 0.05 s. Each outcome with a loss has its own.
 
-**For a firing the actions are** three: not beginning the count, a no-go at the gate at its end, and **the stop**, which is the Procedure's own ending, run early: the engine off, feed valves shut, gas off, vents open, drains shut. The stop can be ordered at any time after the first go, during the count too. "Avoided" means that no unit is lost.
+**For a firing the actions are** three: not beginning the count, a no-go at the gate at its end, and **the stop**, which is the Procedure's own ending (`on abort`, by the command `AbortRun`), run early: the engine off, feed valves shut, gas off, vents open, drains shut. The stop can be ordered at any time after the first go, during the count too. "Avoided" means that no unit is lost.
 
 **A trace of an outcome under severity 3 has no Last Good Moment,** because nothing was lost.
 
