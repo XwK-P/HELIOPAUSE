@@ -34,8 +34,7 @@ pub fn pow(x: f64, y: f64) -> f64 {
 
 #[inline]
 pub fn atan2(y: f64, x: f64) -> f64 {
-    let angle = libm::atan2(y, x);
-    if cfg!(target_arch = "aarch64") && angle > 3.0 { angle.next_down() } else { angle }
+    libm::atan2(y, x)
 }
 
 /// The smaller value. The built-in `min` treats NaN differently between targets.
