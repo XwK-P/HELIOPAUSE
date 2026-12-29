@@ -37,7 +37,8 @@ struct March {
     open: f32,      // share of the light behind that still gets through
     first: f32,     // where the steam begins, or 0
     steps: u32,
-    second: f32,    // how much the next billow shaded the last step
+    lit: f32,       // how much this billow let through to the last step,
+    second: f32,    // and how much the next one shaded it
 }
 
 fn cross_box(origin: vec3f, dir: vec3f) -> vec2f {
@@ -76,14 +77,14 @@ fn steam_glow(m: ptr<function, March>, p: vec3f, uv: vec3f, dir: vec3f, here: Lo
     let large = smoothstep(1.0, 4.0, eddy);
     let near = 0.12 * eddy;
     let far = 0.5 * eddy;
-    let first = hides(p + l * near, near, footprint);
-    let lit = 1.0 - first;
+    // Of the places behind the first one little is seen, and they take over what was found there.
+    if (*m).open > 0.25 { (*m).lit = 1.0 - hides(p + l * near, near, footprint); }
+    let lit = (*m).lit;
     // Where this billow already hides the light, the second look goes along the cloud's surface instead. What
     // reaches the shade comes past the billows beside it, and that gives them their shape there.
     let inside = textureSampleLevel(inward, linear_clamp, uv, 0.0).xyz;
     let along = l - inside * dot(l, inside) / max(dot(inside, inside), 0.01);
     let aside = normalize(mix(along - 0.5 * inside + vec3f(0.0, 0.3, 0.0), l, lit) + vec3f(0.0, 1e-4, 0.0));
-    // Of the places behind the first one little is seen, and they take over what was found there.
     if (*m).open > 0.8 { (*m).second = hides(p + aside * far, far, footprint); }
     let second = (*m).second;
     let shadow = lit * (1.0 - 0.7 * second);
@@ -211,9 +212,9 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     let noise = pixel_noise(id.xy);
     let first = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
 
-    var front = March(first, vec3f(0.0), 1.0, 0.0, 0u, 0.0);
+    var front = March(first, vec3f(0.0), 1.0, 0.0, 0u, 1.0, 0.0);
     part(&front, ray, min(air_begins(dir), split), split, noise);
-    var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, front.steps, front.second);
+    var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, front.steps, front.lit, front.second);
     if front.open > 0.012 { part(&back, ray, split, end, noise.yzwx); }
     textureStore(out_front, id.xy, vec4f(min(front.light, vec3f(6.0e4)), select(front.open, 0.0, front.open <= 0.012)));
     textureStore(out_back, id.xy, vec4f(min(back.light, vec3f(6.0e4)), select(back.open, 0.0, back.open <= 0.012)));
