@@ -2,7 +2,7 @@
 
 The desktop program, `heliopause`. Bevy gives the window, input and interface; our own renderer draws the picture on the same graphics device; `helio-session` runs the test.
 
-**Governed by** [docs/tech/00](../../docs/tech/00-engine-decision.md), [docs/tech/08](../../docs/tech/08-platforms-and-performance.md), and experiments X-01 and X-03 in [docs/tech/09](../../docs/tech/09-risks-and-first-experiments.md).
+**Governed by** [docs/tech/00](../../docs/tech/00-engine-decision.md), [docs/tech/08](../../docs/tech/08-platforms-and-performance.md), and experiments X-01, X-03 and X-14 in [docs/tech/09](../../docs/tech/09-risks-and-first-experiments.md).
 
 | Module | Does |
 |---|---|
@@ -11,7 +11,7 @@ The desktop program, `heliopause`. Bevy gives the window, input and interface; o
 | `input` | Keys and pointer into what was asked for |
 | `interface` | Guarded switch, strip, captions, choices, benchmark card |
 | `sound` | Our synthesizer on the speakers. Without any, the game is silent and goes on |
-| `benchmark`, `timing` | X-03: whole frames, processor time, time per pass, memory, two files |
+| `benchmark`, `timing` | X-03 and X-14: whole frames, processor time, time per pass, memory, two files |
 | `recording` | A take saved picture by picture, with its sound |
 
 **Use**
