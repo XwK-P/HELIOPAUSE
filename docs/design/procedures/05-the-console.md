@@ -40,9 +40,10 @@ The window is cut into square cells, counted from its upper left corner.
 
 - **Annunciators** stand by part: oxygen tank, alcohol tank, engine, stand. Within a part they stand in the order of its rows in 5.4. Neither the Procedure nor a change by the player moves them, so each is always found at the same place. An article has one for each reading of [4.6](04-running-a-test.md#46-the-limits-at-the-stand) that a sensor serves. The supplied article has 20.
 - **The gate panel** is the one of [3.4](03-commit-gates.md#34-the-panel-of-a-gate). While no test runs, the panel of the starting Commit stands there (3.2).
+- **The panel of the result** (REC 1.2) takes the whole right column when a test has ended, that of the steps too, and covers no strip. Its sentences are broken into rows and never cut. The words of each choice stand beside it. Where the column is too low for that, only those of the selected one are shown, at the place of the wordings (5.5), on as many rows as they need. If it is still too low, the two controls stay at its foot, and the rest scrolls by whole rows. It stays until the player closes it. Once the result is kept, also when that happens by itself, only the two controls and their words go.
 - **The gate panel and the steps panel** cut a sentence that is too wide by the rule of 3.4.
 - **The steps panel** has the steps from above and "Stop the test" in its last row, or in its last two from 6 rows on. Over that stands the row "By hand" (4.3) while a control is taken. That row is kept empty when none is. The other rows are given out in this order, as far as they go: the running step, the words of a rule that tripped or of a fault, what the run waits for with its time left, the last order that was dropped, and then the other steps, those nearest to the running one first. They always stand in the order of the text, and what belongs to the running step stands under it. **At 3 rows** one is left for all this. It has the running step at its left and the time left at its right, and the words of a rule or a fault take its place until the test has ended.
-- **The strips** are, in this order: chamber pressure with the Call, thrust, throat wall, and the level of each tank. That is the list of the Bench (BEN 2.1). They share one axis of time. Its figures stand inside the last strip, along its lower edge. A strip whose reading has no sensor falls out, and the next moves up.
+- **The strips** are, in this order: chamber pressure with the Call, thrust, throat wall, and the level of each tank. That is the list of the Bench (BEN 2.1). They share one axis of time, which holds the whole firing (5.5). Its figures stand inside the last strip, along its lower edge. A strip whose reading has no sensor falls out, and the next moves up.
 
 ## 5.3 Every control beside its answer
 
@@ -98,15 +99,25 @@ There is one bank for each part of the assembly and one for the stand. Its rows 
 | Level | A level that is always on the Console | 3 × 4 | Row 1: its name. Below: an upright tape with the same marks, and the figure |
 | Figure | Any other reading | 5 × 2 | Row 1: its name. Row 2: its figure, and a short tape with planned mark and band |
 | Annunciator | 4.6 | 5 × 1 | The name of the reading, as 4.6 has it |
-| Strip of time | 5.2 | the width of the space × 3 to 6 | The Line, 60 s long at first: 15 s back and 45 s ahead (first figures) |
+| Strip of time | 5.2 | the width of the space × 3 to 6 | The Line over the whole firing (below) |
 | Line | Any of these in a folded bank | 9 to 11 × 1 | At the left its name. At the right, for a reading: its figure, and under name and figure over the whole width a hatched bar for the band, 4 of 28 parts high, with a hollow stroke for the planned value and a solid one for the live one. For a setting: its figure, one step down, one step up, the cell of the hand. For a switch: its two states, 2 wide each, and the cell of the hand. For a guarded one: guard and switch, 2 wide each |
 
 - **The cell of the hand** is empty until the control is taken. Then it carries the mark of the hand, which gives the control back (4.3).
-- **Every reading has its Line,** the planned value with its band, on every face (interface direction, IFC-02). A strip shows it in time, the others for this moment.
+- **Every reading has its Line,** the planned value with its band, on every face (interface direction, IFC-02). A strip shows it in time, the others for this moment. Before the go the others show the planned value of the go itself, so the bar of a tank that fills climbs toward its mark.
 - **A control shows three things:** where it stands, the mark of the hand if it was taken, and the thin mark of where the run wants it (4.3).
 - **A control that can't act** keeps its face, in dim ink and crossed with one stroke, and says why (4.2).
 - **A reading without a valid value** shows "no reading", or "no power". The face stays.
 - **While the run waits at a step,** the bracket of the steps panel also stands around every control that this step has moved, for 2 s after each order (first figure). So the player sees what the Procedure just did.
+
+**A strip shows the whole firing on one axis, and the axis stands still.** It runs from the go to the end of the predicted trace (4.5). Its figures count from the start command. For the supplied firing it goes from −10 s to 44 s.
+
+| When | What the strip shows |
+|---|---|
+| Before the go | The firing ahead: the Line with its band, for the plan as it stands and tanks at their planned load, and on the first strip the Call, which can be moved there (REC 2.2). A solid mark at the left edge is the reading of this moment. Nothing is marked as outside its band yet |
+| From the go on | The live trace, which grows along the Line. When a wait ends at another time than planned, the Line ahead moves along (4.5). If the test runs on past the right end, the axis becomes longer in steps of 10 s |
+| When the test has ended | The same picture, now complete, with the outcome beside the Call (REC 2.4). It stays as long as the panel of the result (5.2). After that comes the next firing ahead, and the last one is on its page in the Record |
+
+So a player reads the Line and the Call before the go, sees the live trace follow them, and has the whole firing before their eyes at the end. Wherever there is room for a strip, the starting Commit has the Line of its firing in view. An axis that moves is for flights and comes with the Seat.
 
 **The three wordings keep the face.** What is written on it is the Working one. While an instrument is selected, one line more stands at one fixed place, over the last 3 rows of the space for banks and strips. If the instrument itself is there, it stands over the first 3. For an instrument set to Plain this is its Plain sentence, for one set to Raw its Raw line, and for one set to Working its full name, its figure, and the figures of plan and band. The control that changes the wording stands beside it. It moves nothing, and it goes with the selection.
 

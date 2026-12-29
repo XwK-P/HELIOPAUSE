@@ -21,7 +21,7 @@ A Commit Gate is a point where the player says go or no go before something that
 
 ## 3.2 The starting Commit
 
-Its panel stands at the foot of the right column, where every gate's panel stands. While no test runs, the steps panel over it has nothing to show, so it may grow up to the last 3 rows of cells of that column. From top to bottom:
+Its panel stands at the foot of the right column, where every gate's panel stands, as soon as no test runs and the panel of the last result is closed ([5.2](05-the-console.md#52-the-regions)). The steps panel over it has nothing to show then, so it may grow up to the last 3 rows of cells of that column. From top to bottom:
 
 | Part | For the supplied article | Rows | At least |
 |---|---|---|---|
@@ -122,9 +122,9 @@ It is always on the Console, at the lower right, with or without an open gate. F
 - **In one row** what it spends is the line past its limit, or the wear if there is none.
 - **A row of a limit** shows, from the left: its name, the live value, the limit in small letters 9 parts of 28 high, and never under 9 pixels, and in the last cell the mark of its state: a hollow circle for go, a filled one with a stroke through it for no go. It is round because a box is a caution or a warning (4.5). The unit stands once, with the limit. Where there is room, the word "go" or "no go" stands before the mark, and where there is more, the planned value with its band before that. Name, value and mark are never left out.
 - **A sentence that is wider than its row** ends at a whole word with an open mark, and one action on the row shows it whole at the place of the wordings (5.5). The sentences printed here for the supplied firing fit at every window and text size.
-- **"Opens in about"** comes from the prediction. Where there is none, it says "Opens later". What the text waits for just now is in the steps panel (4.1).
+- **"Opens in about"** comes from the prediction. Where there is none, or when its time has passed, it says "Opens later". What the text waits for just now is in the steps panel (4.1).
 - **The way out** of any gate is the first `note` of its `else` block. If it has none, it is the words of the `stop` or `abort` in it. If it has neither, it is "goes on with the text".
-- **After the go gate,** when the text has no further gate, the panel keeps the answer that was given, with its time, and the locked Call. The place never becomes empty and is never used for anything else.
+- **After the go gate,** when the text has no further gate, the panel keeps the answer that was given, with its time, and the locked Call. The place never becomes empty, and nothing else uses it until the test has ended.
 
 ## 3.5 Go, no go, and going past a limit
 
