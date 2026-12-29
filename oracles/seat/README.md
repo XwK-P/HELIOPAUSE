@@ -4,7 +4,7 @@ Measured numbers that the physics of a crewed flight reads, or is checked agains
 
 | File | What | Read by the game | Used in |
 |---|---|---|---|
-| `winds/<site>.csv` | Wind by month and height over Cape Canaveral, Kourou and Kodiak | Yes, from 2 km up and without the last two columns | AER-M5, AER-V47 |
+| `winds/<site>.csv` | Wind by month and height over Cape Canaveral, Kourou and Kodiak | Yes, from 2 km up, and for the direction near the ground at 0.5 km. The last two columns not | AER-M5, AER-V47 |
 | `winds/memory.csv` | How long and how far up a wind at those sites lasts | No, a comparison | AER-M5 |
 | `winds/1961-05-05.csv` | The balloon sounding on the morning of the first American crewed flight | Only for a replay of that flight | [Mission page](../../docs/simulation/missions/suborbital-mercury-redstone-3.md) |
 | `climate.csv` | Mean air temperature of each month at eight launch sites | Yes | THP-M8 |

@@ -370,7 +370,7 @@ In flight the noise comes from the air rushing past. [Document 04](04-aerodynami
 
 Each zone has a qualified level. The default is 145 dB outside and 140 dB inside a fairing, whose wall and blankets take off 12 dB (Tuned). Random vibration of a mounted part follows Miles' equation, $g_{rms}=\sqrt{\tfrac{\pi}{2}f_nQ\,W_g(f_n)}$, with $f_n$ its natural frequency, $Q$ = 10 and $W_g$ the base acceleration spectrum in g²/Hz. The default spectrum is 0.04 g²/Hz at 145 dB, scaled by 10 for every 10 dB (Tuned). The peak load on the part is three times $g_{rms}$. [Document 10](10-failures-and-reliability.md) adds up the time spent above the qualified level (fault F26).
 
-**Sound in a cabin.** *F1, fitted to one capsule, Tuned for machinery.* A cabin hears four things: the engine's roar through the wall, the air over the skin, the engine through the structure, and its own machines. Their powers add in every band. All four grow weaker as the cabin's air gets thinner, by $\Delta_c=20\log_{10}(\rho c/410)$ dB, with $\rho$ and $c$ the density and sound speed of the cabin's gas. In a cabin without gas a suited crew member hears only what comes through the couch and the suit's own fan.
+**Sound in a cabin.** *F1, fitted to Mercury capsules, Tuned for machinery.* A cabin hears four things: the engine's roar through the wall, the air over the skin, the engine through the structure, and its own machines. Their powers add in every band. All four grow weaker as the cabin's air gets thinner, by $\Delta_c=20\log_{10}(\rho c/410)$ dB, with $\rho$ and $c$ the density and sound speed of the cabin's gas. In a cabin without gas a suited crew member hears only what comes through the couch and the suit's own fan.
 
 - **Through the wall.** The level inside is the level outside minus
 
@@ -390,7 +390,7 @@ $$p_{in}=N(Ma)\,q\,10^{(TL_M-TL)/20},$$
 | With an escape tower (Little Joe 2) | 0.80 | 0.88 | 1.27 | 1.56 | 1.40 | 0.75 | 0.95 | holds |
 | With a tower and a ring that sticks out ahead of the cabin (Little Joe 1B) | 2.2 | 2.5 | 3.1 | 4.5 | 4.4 | holds | holds | holds |
 
-  What stands ahead of the cabin matters more than speed. From Mach 1.6 the cabin behind a tower was two to four times as loud, and the one behind a ring six to seven times. The report blames separated flow. In the first row the line from Mach 3.2 to 10 is dashed in the report, and its end belongs to the capsule on its way down, heat shield first. A cabin that falls that way takes 0.18 at every Mach number (Tuned below Mach 10). A cabin behind a smooth nose takes 0.3 of the first row, which matches the $0.005\,q$ outside that document 04 gives there (Tuned). The spectrum turns shriller with speed. It is linear in Mach number between the rows below, which are octave bands relative to the whole.
+  What stands ahead of the cabin matters more than speed. From Mach 1.6 the cabin behind a tower was two to four times as loud, and the one behind a ring six to seven times. For the ring the report suspects separated flow. In the first row the line from Mach 3.2 to 10 is dashed in the report, and its end belongs to the capsule on its way down, heat shield first. A cabin that falls that way takes 0.18 at every Mach number (Tuned below Mach 10). A cabin behind a smooth nose takes 0.3 of the first row, which matches the $0.005\,q$ outside that document 04 gives there (Tuned). The spectrum turns shriller with speed. It is linear in Mach number between the rows below, which are octave bands relative to the whole.
 
 | Octave band, Hz | 20–75 | 75–150 | 150–300 | 300–600 | 600–1,200 | 1,200–2,400 | 2,400–4,800 | 4,800–9,600 |
 |---|---|---|---|---|---|---|---|---|
@@ -406,7 +406,7 @@ For the last two, a sound power $W_c$ gives a level of $10\log_{10}(W_c/10^{-12}
 | A capsule like Mercury's, cabin at sea-level pressure | Level inside, dB |
 |---|---|
 | Ignition of the 347 kN engine on the pad, cabin 20 m above the deflector | 113 |
-| The loudest moment of the climb behind an escape tower, $q$ = 36 kPa at Mach 1.3 | 127 |
+| The greatest dynamic pressure of the climb behind an escape tower, $q$ = 36 kPa at Mach 1.3 | 127 |
 | The same engine near cutoff, outside the air | 99 |
 | A 100 W fan | 72 |
 

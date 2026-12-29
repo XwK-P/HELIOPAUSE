@@ -1106,9 +1106,10 @@ def seat_checks():
     case("AER-V50", "sonic boom of five Apollo returns, computed over measured rise", mean(rise), 1.0, 0.30, kind="fit")
     case("AER-V51", "the same, duration", mean(last), 1.0, 0.50, kind="fit")
     info("  scatter of one rise, of one duration", "factor %.2f, %.2f" % tuple(math.exp(math.sqrt(sum(x * x for x in q) / len(q))) for q in (rise, last)))
-    # Climbing Saturn V: the plume makes the boom. The first point is sample problem 3 of the report [59], 32.9 km from the pad. The second
-    # goes on from it for 10 s with 28 m/s2, the path bending down by 0.3 deg/s: the boom that a ship 79 km out hears.
-    for nm, h, M, g, x, got in (("Apollo 16, ship at 69 km", 36.1e3, 4.08, 31.6, 32.9, 134), ("Apollo 15, ship at 79 km", 43.1e3, 4.79, 28.6, 44.9, 50)):
+    # Climbing Saturn V: the plume makes the boom. The first point is sample problem 3 of the report [59], 32.9 km from the pad. The others go
+    # on from it for 10 and 19 s with 28 m/s2 along the path, which bends down by 0.3 deg/s: our estimate of the climb.
+    for nm, h, M, g, x, got in (("Apollo 16, ship at 69 km", 36.1e3, 4.08, 31.6, 32.9, 134), ("Apollo 16, ship at 92 km", 50.0e3, 5.45, 25.9, 58.2, 111),
+                                ("Apollo 15, ship at 79 km", 43.1e3, 4.79, 28.6, 44.9, 50)):
         p = ussa76(h)[1]
         A = 2.2 * (38.7e6 - 88 * p) / (0.7 * p * M ** 2)
         dp = boom_from(h, M, g, 0.65 * math.sqrt(A) / (1.3 * math.sqrt(A)) ** 0.25)
