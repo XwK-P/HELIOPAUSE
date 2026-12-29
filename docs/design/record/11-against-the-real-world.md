@@ -1,0 +1,58 @@
+# 11. Against the real world
+
+GDD 10.6 says that the game is checked against real missions, and that a player can test the claim. This is the page where they do it. It is a leaf at the back of the Record, beside the Almanac, and also behind "How this was checked" on the title page's credits. No campaign changes it.
+
+**It is written by the build and never by hand.** Every figure on it comes from the same files that decide whether a change may enter the game. If a check gets worse, the page of the next release says so without anybody's doing.
+
+## 11.1 What is on it
+
+| Part | What it lists | From |
+|---|---|---|
+| **Whole flights** | Each real flight that the program of this release flies from start to end: Mercury-Redstone 3, and later those of simulation document 13, section 4. For each its table of 11.2 | The cases of the documents under `docs/simulation/missions/` |
+| **Parts** | Measurements on real engines, tanks, wires, wings, entries, crews, one table for each document of the simulation | The other cases against a measured source |
+| **What we missed** | Every row of the two above whose comparison is outside its tolerance, once more together | Their state "miss" |
+| **What was set, not found** | The effects where no good public data exist and a number was chosen by us (evidence label Tuned), with what it was set against and how far off it may be | The table "Effect" at the head of each document of the simulation, the rows whose label has the word Tuned |
+| **What was never flown** | The families and technologies of this release that are ground-tested, studied or speculative, with one sentence on what kind of evidence there is | The technology status in the data of the families |
+| **What we didn't check** | The words of simulation document 13, section 7 | That section |
+
+- **The parts of the release only.** A case that no code of this release has run isn't on the page. How many there are says one line at its foot: "242 more comparisons wait for models that this release doesn't have."
+- **Comparisons with an exact solution** of the equations are named by their number alone: "168 further checks compare the program with an exact solution. They test the arithmetic and not the world." A player who wants to see them finds the list on the project's public page.
+- **The first sentence of the page** says what the claim is and where it ends: "These are the real flights and measurements that this simulation was compared with. It says nothing about machines that nobody has built."
+
+## 11.2 A flight and its table
+
+> **Mercury-Redstone 3**, 5 May 1961. Flown by the program from the vehicle's published data, from ignition to splashdown.
+>
+> | | Measured | The program | Apart by | Allowed | |
+> |---|---|---|---|---|---|
+> | Greatest height | 187.5 km | 186.7 km | 0.4% | 2% | |
+> | Engine cutoff | 142 s | 137.6 s | 3.1% | 2% | **missed** |
+> | Highest inertial speed | 2,295 m/s | 2,295 m/s | under 0.1% | 1% | |
+>
+> Sources: …
+> The Redstone's thrust in this flight was set so that its height comes out. So its height proves nothing, and is marked.
+
+(The figures are those of simulation document 13's list today. The page has whatever the list has when it is built.)
+
+1. **Each row has** the quantity, the published value, the program's own value, how far apart, how much is allowed, and one word if there is one: **missed**, or **set** for a row where a number was chosen with the answer in view. Nothing marks a row that is inside. There is no tick, no green and no count of good rows.
+2. **A row that was set isn't evidence,** and the flight's text says what was set. A flight in which only set rows are inside says so.
+3. **Sources are plain citations:** author, title, year, number of the report. A link where it is public. No picture, no badge, no name of a living person (GDD 9.7).
+4. **The order** is that of the flight, and among flights the year. The first thing below a flight's title is its worst row, if one was missed.
+5. **A target** that isn't built yet isn't there. **A provisional value,** whose source nobody has opened, says "source not seen by us".
+
+**Never on this page:** a figure for the whole, such as "accurate to 2%" or "412 of 450", a grade, a star, or a word like "realistic". The GDD forbids a percentage of success, and here it would also be untrue, because the rows can't be added.
+
+## 11.3 How it is made
+
+- **A generated file.** The build writes `validation` into the data packs from [validation-cases.csv](../../simulation/reference/validation-cases.csv) (what, expected, tolerance, unit, source, document) and from the results that the conformance run wrote for the very commit that is released (value, state, error). A value that a design script found is never used: it is evidence for the equations and not for the game (simulation document 13).
+- **A row without a value of its own run** isn't written, and the build says which ones it left out.
+- **The state** is that of the register (`conformance/register/simulation.toml`). `miss` gives the word "missed", `fit` the word "set".
+- **What is needed besides:** for each real flight a title, its date, and two or three sentences on what was put in and what was set. They stand at the head of its document, under "What we put in", and the build takes them from there. Where a document lacks them the build names it.
+- **The page has the release's name and the day of its check.** An update brings a new one with it. The Record keeps no old ones: what changed for the agency's own machines is told by 8.7.
+- **It needs no campaign** and reads nothing of one. It is the same for everybody.
+
+## 11.4 How the rest of the game leads there
+
+- **On a component's page,** below what a band consists of, "What the model leaves out" (the model's own margin, 6.2) leads to the rows of that effect: "How far this model is from real engines."
+- **On the Bench,** the technology status of a family leads to its line under "What was never flown", if it has one.
+- **Nowhere else.** No page of a player's flight has a comparison with a real one beside it, and no design is called better or worse than history's.
