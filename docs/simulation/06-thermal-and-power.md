@@ -180,20 +180,23 @@ On an Earth pad at 288 K under a clear sky, a 300 K plate with $\varepsilon$ = 0
 
 | Surface | α new | α aged | ε | Use |
 |---|---|---|---|---|
-| Quartz mirror tile | 0.08 | 0.20 | 0.80 | Best radiator |
+| Quartz mirror tile, silver behind | 0.07 | 0.20 | 0.80 | Best radiator |
 | Silvered Teflon | 0.08 | 0.25 | 0.78 | Radiator |
-| Zinc-oxide white paint | 0.17 | 0.25 | 0.91 | Radiator, station |
-| Aluminized Kapton, film outside | 0.39 | 0.55 | 0.63 | Outer blanket layer |
+| Zinc-oxide white paint | 0.17 | 0.25 | 0.92 | Radiator, station |
+| Titanium-dioxide white paint | 0.20 | 0.35 | 0.90 | Rockets, capsules |
+| Aluminum paint | 0.29 | 0.35 | 0.30 | Rockets |
+| Aluminized Kapton, 25 µm of film outside | 0.38 | 0.55 | 0.67 | Outer blanket layer |
 | Beta cloth | 0.40 | 0.45 | 0.86 | Impact blankets |
-| Black paint | 0.95 | 0.92 | 0.87 | Internal walls, star trackers |
-| Polished aluminum | 0.15 | 0.20 | 0.05 | Low-loss surfaces; hot in sun |
-| Gold film | 0.25 | 0.25 | 0.04 | Local shields |
-| Bare stainless steel | 0.45 | 0.50 | 0.15 | Uninsulated stages |
+| Black paint | 0.96 | 0.92 | 0.91 | Internal walls, star trackers |
+| Polished aluminum | 0.16 | 0.20 | 0.03 | Low-loss surfaces; hot in sun |
+| Gold plating | 0.23 | 0.23 | 0.03 | Local shields |
+| Bare stainless steel, as rolled | 0.39 | 0.50 | 0.11 | Uninsulated stages |
+| Bare nickel alloy, clean | 0.52 | 0.52 | 0.10 | Hot skins before their first heating |
 | Bare carbon composite | 0.92 | 0.92 | 0.85 | Interstages |
 | Orange tank foam | 0.70 | 0.85 | 0.80 | Cryogenic tanks |
 | Solar cell under glass | 0.92 | 0.92 | 0.85 | Subtract electric output |
 
-NASA's survey [25] lists new values of 0.07 to 0.09 for silvered Teflon and 0.38 to 0.41 for aluminized Kapton. The rest are typical handbook values (unconfirmed). Aging follows $\alpha(h)=\alpha_{new}+(\alpha_{aged}-\alpha_{new})(1-e^{-h/h_0})$ with $h$ in hours of full sun at 1 au equivalent and $h_0$ = 15,000 h (Tuned). Dust or soot covering a fraction $d$ of the surface gives $\alpha=(1-d)\alpha+0.9\,d$ and $\varepsilon=(1-d)\varepsilon+0.93\,d$. Rocket plume deposits from 09 use the same rule.
+The new values of the mirror tile, the paints, Kapton, aluminum, gold, steel and nickel alloy are measurements that NASA collected, good to 0.02 [46]. Silvered Teflon lies within the 0.07 to 0.09 of NASA's survey [25]. Beta cloth, carbon composite, tank foam and the glassed cell are typical handbook values (unconfirmed), and so are all aged values. The finish of the metal matters as much as its kind: the same report gives stainless steel 0.42 and 0.11 polished, 0.47 and 0.14 machined, and 0.58 and 0.38 sandblasted. Aging follows $\alpha(h)=\alpha_{new}+(\alpha_{aged}-\alpha_{new})(1-e^{-h/h_0})$ with $h$ in hours of full sun at 1 au equivalent and $h_0$ = 15,000 h (Tuned). Dust or soot covering a fraction $d$ of the surface gives $\alpha=(1-d)\alpha+0.9\,d$ and $\varepsilon=(1-d)\varepsilon+0.93\,d$. Rocket plume deposits from 09 use the same rule.
 
 ### THP-M4 Insulation
 
@@ -353,18 +356,18 @@ with $h$ from M9 for $L_c$ = 1 m, $L_v$ = 2.5 MJ/kg, $\rho_v$ from ENV and $\rho
 |---|---|---|---|---|---|
 | Concrete pad or runway | 0.30 | 0.92 | 1.4 | 2.1 | 0 |
 | Desert | 0.35 | 0.92 | 0.30 | 1.3 | 0 |
-| Coast | 0.25 | 0.95 | 1.0 | 2.0 | 0.3 |
-| Other land | 0.20 | 0.96 | 1.0 | 2.2 | 0.4 |
+| Coast | 0.25 | 0.95 | 1.0 | 2.0 | 0.7 |
+| Other land | 0.20 | 0.96 | 1.0 | 2.2 | 0.7 |
 | Ice and snow, never above 273.15 K | 0.75 | 0.97 | 0.30 | 0.7 | 1 |
 
-The surface class comes from the terrain tiles of [SRF-M1](09-surface-contact-and-landing.md), and a site file marks its concrete. All values are Tuned within ordinary handbook ranges.
+The surface class comes from the terrain tiles of [SRF-M1](09-surface-contact-and-landing.md), and a site file marks its concrete. The wetness of 0.7 is a fit to clear days at stations of the US climate network [47]: driven by the air measured there, the model's hottest hour in July is 3 K too warm on average at nine green places. The older value of 0.3 to 0.4 read up to 13 K too warm. The other values are Tuned within ordinary handbook ranges, and those of the desert were not touched (THP-V28). Ground that has dried out runs hotter than the table: a Texas pasture in July reached 329 K where the model gives 316.
 
-**Air at the site.** Document 04 publishes it in ENV from the values here (AER-M1). Where a site file gives no climate, the day's mean at height $z$ in m is $300-45|\sin\varphi|^3-0.0065z-A_y|\varphi|\cos\big(2\pi(d-d_0)/365.25\big)$ K, with $\varphi$ in degrees in the last term, and the air swings around it by $\pm A_d(1-0.6c)$, warmest at 15:00 local solar time (Tuned). $A_y$ is 0.21 on a coast, 0.35 inland and 0.18 on ice, $A_d$ is 4 K on a coast, 6 on other land, 9 in a desert and 4 on ice, and $d_0$ is 25 on a coast and 20 inland, 182.6 days later in the south. Over the sea the mean is $T_{sea}$ and $A_d$ = 1 K.
+**Air at the site.** Document 04 publishes it in ENV from the values here (AER-M1). The eight launch sites on Earth have measured monthly means from 1991 to 2020 [48], in `oracles/seat/climate.csv`. The day's mean there is linear between the middles of the months. Everywhere else the day's mean at height $z$ in m is $300-45|\sin\varphi|^3-0.0065z-A_y|\varphi|\cos\big(2\pi(d-d_0)/365.25\big)$ K, with $\varphi$ in degrees in the last term, and the air swings around it by $\pm A_d(1-0.6c)$, warmest at 15:00 local solar time (Tuned). $A_y$ is 0.21 on a coast, 0.35 inland and 0.18 on ice, $A_d$ is 4 K on a coast, 6 on other land, 9 in a desert and 4 on ice, and $d_0$ is 25 on a coast and 20 inland, 182.6 days later in the south. Over the sea the mean is $T_{sea}$ and $A_d$ = 1 K. A launch site keeps the swing of its class. The formula is good to 5 K at six of the eight sites. At Kodiak and Andøya, which the sea keeps mild, it reads 11 and 23 K too cold in January.
 
 | Clear day, 3 m/s of wind | Air, K | Ground before dawn and highest, mid-January | Air, K | The same, mid-July |
 |---|---|---|---|---|
 | Concrete pad on a coast at 28.5° N | 285 to 293 | 284 and 305 K | 297 to 305 | 298 and 330 K |
-| Scrub around it | 285 to 293 | 283 and 304 K | 297 to 305 | 295 and 322 K |
+| Scrub around it | 285 to 293 | 282 and 300 K | 297 to 305 | 294 and 315 K |
 | Concrete pad inland at 46° N | 261 to 273 | 261 and 275 K | 293 to 305 | 296 and 327 K |
 | Desert at 33° N and 1,200 m | 264 to 282 | 260 and 294 K | 287 to 305 | 282 and 331 K |
 
@@ -706,7 +709,7 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 
 ## 8. Validation
 
-[check_06_thermal_power.py](checks/check_06_thermal_power.py) runs every case in this table. Counting sub-cases, 21 pass, 12 miss and 4 are fits, which don't count as passes. Tolerances are the foundations' defaults: 10⁻⁶ for analytic cases, 5% for performance, 10% for temperature differences, 10 K for absolute temperatures, and 5 K and 2 points of charge for time warp. Four differ: V1 allows 0.1 K because the method is first order in time, V2 and V25 are held to 10⁻⁹, and V4 to 5 K, half the default.
+[check_06_thermal_power.py](checks/check_06_thermal_power.py) runs every case in this table. Counting sub-cases, 26 pass, 13 miss and 8 are fits, which don't count as passes. Tolerances are the foundations' defaults: 10⁻⁶ for analytic cases, 5% for performance, 10% for temperature differences, 10 K for absolute temperatures, and 5 K and 2 points of charge for time warp. Four differ: V1 allows 0.1 K because the method is first order in time, V2 and V25 are held to 10⁻⁹, and V4 to 5 K, half the default.
 
 | Case | Test | Computed | Expected | Error (limit) | Result |
 |---|---|---|---|---|---|
@@ -741,13 +744,20 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 | THP-V19 | State of charge over 15 orbits, 120 s steps against 5 s | 0.06 points | 0 | (2 points) | PASS |
 | THP-V25 | Stored heat through a change from 40 nodes to 12 and back, with capacities changed meanwhile | 2 × 10⁻¹⁶ | 0 | (10⁻⁹) | PASS |
 | THP-V27a, b | Sea temperature of M8 at ten places on the US coast, coldest and warmest month, worst error [45] | +6.6; +8.3 K | 0 | (10 K) | PASS |
+| THP-V28a | Clear days in January at 11 green stations: ground before dawn; hottest hour, worst error [47] | +2.1; −3.6 K | 0 | (10 K) | FIT, both |
+| THP-V28b | The same in July at 9 green stations [47] | −1.9; +6.9 K | 0 | (10 K) | FIT, both |
+| THP-V28c | The same in July on dry soil at Palestine, Texas: before dawn [47] | 293.0 K | 295.6 K | −2.6 K (10 K) | PASS |
+| | hottest hour | 315.9 K | 328.9 K | −13 K (10 K) | **MISS** |
+| THP-V28d | Clear days in January in the desert at Las Cruces: before dawn; hottest hour [47] | 262.5; 297.1 K | 265.8; 295.3 K | −3.3; +1.8 K (10 K) | PASS, both |
+| THP-V28e | The same in July [47] | 286.0; 334.6 K | 290.9; 328.6 K | −4.9; +6.0 K (10 K) | PASS, both |
 
-**What the passes prove.** Fourteen of the 21 test the solver, not nature. V27 compares a formula of latitude and season, set before the comparison, with monthly means between 21° and 58° N; the mean error is 2.9 K. V6 uses soil properties measured by the same satellite whose temperatures it is compared with, so it mainly tests our coarse grid. V11 tests Faraday's law with a published cell voltage.
+**What the passes prove.** Fourteen of the 26 test the solver, not nature. V28d and V28e test the ground model with values set before we saw the measurements. The air and its humidity come from the station, so they don't test the climate. V27 compares a formula of latitude and season, set before the comparison, with monthly means between 21° and 58° N; the mean error is 2.9 K. V6 uses soil properties measured by the same satellite whose temperatures it is compared with, so it mainly tests our coarse grid. V11 tests Faraday's law with a published cell voltage.
 
-**Why four cases are fits.** V7 takes the published front temperature as input and compares a stack without edge openings with the one spot where that is reasonable. The cell efficiency, cell temperature and wiring factor in V8 were chosen with the 31 kW figure in view. V12a uses constants fitted to Voyager 1, a sister ship with the same generators, partly on the same day. V12c uses constants fitted to the same spacecraft in other years.
+**Why eight results are fits.** V28a and V28b, four of them, use a wetness chosen on those stations. V7 takes the published front temperature as input and compares a stack without edge openings with the one spot where that is reasonable. The cell efficiency, cell temperature and wiring factor in V8 were chosen with the 31 kW figure in view. V12a uses constants fitted to Voyager 1, a sister ship with the same generators, partly on the same day. V12c uses constants fitted to the same spacecraft in other years.
 
 **Why the others miss.**
 
+- V28c: the model's soil never dries out. We read the hot ground at Palestine as dry soil, without having checked the station's soil moisture. The game keeps no history of rain, so it can't tell when ground has dried.
 - V9: see weak light in M12. Lucy's figures are plans, not measurements.
 - V10: the source gives 645 Wh on 1 June without an optical depth, and 22 Wh about a week later. We paired them with 0.6 (assumed) and the 10.8 estimated for 10 June. Dust settling during the storm is ignored, and the answer depends strongly on how much light dust absorbs (27 Wh at 90% scattering, 58 Wh at 94%). All are far below what the rover needs to survive.
 - V12b: the published loss is a one-digit figure, and 4.8% a year is a planning average.
@@ -765,14 +775,13 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 | THP-V23 | Whole Coast procedure against Live for 7 days | same extremes and charge | 5 K, 2 points | headless mission |
 | THP-V24 | Lander through a lunar night, with and without heaters | flight data, not opened yet | 10 K | headless mission |
 | THP-V26 | Frost thickness on a bare oxygen tank after a hold of known length and weather | measurement, not found yet | factor of 2 | component test |
-| THP-V28 | Ground temperature on Earth over a clear day in January and in July | station record, not opened yet | 10 K | component test |
 
 ## 9. What is uncertain, speculative or left out
 
 - **Speculative:** fission above 1 kW/kg. **Studied, never flown:** liquid droplet radiators, megawatt reactors, hot Brayton and Rankine cycles, kilometer-scale beamed power.
 - Insulation and joint conductance are the weakest numbers in ordinary spacecraft. The heat leak of each carries a hidden spread of ±40%: 35% shared by the design and 20% per unit (Tuned). A thermal vacuum test on the ground measures it. Battery capacity (±3%), cell output (±2%) and cooler efficiency (±10%) vary per unit. All are fixed at design or build, and all are zero while the campaign rule "hardware surprises" is off.
 - The unconfirmed values that matter most are surface properties, dust optical properties, solar-cell temperature coefficients and reactor plant masses.
-- Ground and air temperatures at sites on Earth are Tuned averages. They have no cold waves or heat waves, which move real launch sites by 10 K or more. In winter they read 10 K or more too cold in northern Europe and on the Alaskan coast, which the sea keeps mild (from memory, unconfirmed), so every launch site in the game gets its own monthly means in its site file.
+- Ground and air temperatures at sites on Earth are Tuned averages. They have no cold waves or heat waves, which move real launch sites by 10 K or more. Away from the eight launch sites, which have measured monthly means, they read 10 to 23 K too cold in winter on coasts that the sea keeps mild, such as Norway's and southern Alaska's.
 - Solar array output beyond 3 au rests on two fits and one comparison that misses by 15%.
 - Reactor constants come from one small reactor. Larger cores will differ, and moderated cores also have xenon poisoning, which we leave out. Restarts of moderated reactors are therefore too easy. Decay heat covers fission products of uranium-235 only.
 - Left out because no decision depends on it: thermal bending of structure, two-phase loop instabilities, electrical switching transients, partial-shadow hot spots, Saturn ring shine, and temperature-dependent emissivity.
@@ -781,7 +790,7 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 
 | ID | To | Request |
 |---|---|---|
-| THP-Q7 | Reference data | Before tuning starts we need sourced values for surface properties, radiator masses and solar-cell efficiency below 200 K. |
+| THP-Q7 | Reference data | Before tuning starts we need sourced values for radiator masses, solar-cell efficiency below 200 K, and how surfaces age. |
 
 ## 11. Sources
 
@@ -830,3 +839,6 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 43. L. Thaller, A. Zimmerman, [Overview of the Design, Development, and Application of Nickel-Hydrogen Batteries](https://ntrs.nasa.gov/api/citations/20030062140/downloads/20030062140.pdf), NASA/TP-2003-211905, 2003.
 44. J. Dunlop, G. Rao, T. Yi, [NASA Handbook for Nickel-Hydrogen Batteries](https://ntrs.nasa.gov/api/citations/19940008792/downloads/19940008792.pdf), NASA RP-1314, 1993.
 45. NOAA, [Coastal Water Temperature Guide, all regions](https://www.ncei.noaa.gov/access/coastal-water-temperature-guide/all_table.html). Monthly means, read December 2026.
+46. J. Henninger, [Solar Absorptance and Thermal Emittance of Some Common Spacecraft Thermal-Control Coatings](https://ntrs.nasa.gov/citations/19840015630), NASA RP-1121, 1984.
+47. NOAA, [U.S. Climate Reference Network, hourly data](https://www.ncei.noaa.gov/pub/data/uscrn/products/hourly02/). Twelve stations. Which days count and how they were averaged is in `oracles/seat/README.md`.
+48. NOAA, [Global Historical Climatology Network, monthly, version 4](https://www.ncei.noaa.gov/pub/data/ghcn/v4/). Mean temperatures of the stations in `oracles/seat/climate.csv`.
