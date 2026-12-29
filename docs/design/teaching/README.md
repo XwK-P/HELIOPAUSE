@@ -41,7 +41,7 @@ Most words are those of the GDD's glossary. These are used here in one sense onl
 - **What the engine does** is [Articles and the Bench](../articles/README.md), cited as BEN. **When** is [Procedures](../procedures/README.md), cited as PAC. **What the trace says** is [the Record](../record/README.md), cited as REC.
 - **The targets** are those of the [production plan](../../production/production-plan.md), section 6.
 - **The form on the screen** is the [interface direction](../../direction/30-interface.md), section 3.3.
-- **Times and widths** come out of [check_steps.py](checks/check_steps.py), which reads the tables of this folder. It follows the rule through [eleven ways](checks/sequences.toml) a player may go, adds up the minutes, measures every sentence, and compares the fifteen ways with the other documents. It is evidence, not game code. Run it again after any change to a table.
+- **Times and widths** come out of [check_steps.py](checks/check_steps.py), which reads the tables of this folder. It follows the rule through [twelve ways](checks/sequences.toml) a player may go, adds up the minutes, measures every sentence, and compares the fifteen ways with the other documents. It is evidence, not game code. Run it again after any change to a table.
 - The game design document wins over all of this.
 
 "First figure" marks a number chosen without a source, to be changed when the game can be played.
