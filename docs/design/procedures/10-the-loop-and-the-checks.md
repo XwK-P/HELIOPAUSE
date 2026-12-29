@@ -115,7 +115,7 @@ What a machine can't measure is on the feel list: whether the gate of the tower 
 - **Two new fields for each family:** `axis` for a control (9.6) and `position` (10.1). And the rows of 9.3.
 - **Rudders on the fins** of the booster, coupled with its vanes, so that the air can be felt to go (8.2, 9.4).
 - **Rated figures** that the texts and cautions use: `jets.design.gas_pressure`, the highest dynamic pressure of the hull, what the heat shield stands.
-- **The landing bag.** On water a capsule of this size at 8.9 m/s peaks at 26 g without one, and on land at 49 to 65 g (SRF-M9). An abort on the pad may come down on land.
+- **The landing bag.** On water a capsule of this size at 8.9 m/s peaks at 24 g without one, and on land at 49 to 65 g (SRF-M9). An abort on the pad may come down on land.
 - **Which engine the booster has.** GDD 12.3 says "the same engine", and the campaign (2.10) says another one. A rough run says that the supplied engine at 1.07 of its thrust lifts a capsule of 1.4 t to between 97 and 157 km, with a booster of 1.1 to 0.7 t without its liquids, and one of 1.8 t to less than 100 km. The texts are right for both, and only their numbers change.
 
 **The technical design** (documents 05 and 06)
