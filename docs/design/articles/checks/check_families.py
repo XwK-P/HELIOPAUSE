@@ -562,9 +562,9 @@ def reach_au(ra, name, rate): G, T, loop = STATION[name]; return ra.far(G, T, lo
 
 # ---------------------------------------------------------------- stage sheets of the two launchers, by the rocket equation
 def stages(rows, payload):
-    """rows from the top down: (name, burnout mass, propellant, specific impulse in flight s). Returns name, mass at ignition, speed gained."""
+    """rows from the top down: (name, empty mass, propellant, specific impulse in flight s, propellant it can't burn). Returns name, mass at ignition, speed gained."""
     m = payload; out = []
-    for name, dry, prop, I in rows: out.append((name, m+dry+prop, I*g0*math.log((m+dry+prop)/(m+dry)))); m += dry+prop
+    for name, dry, prop, I, *left in rows: out.append((name, m+dry+prop, I*g0*math.log((m+dry+prop)/(m+dry+sum(left))))); m += dry+prop
     return out
 
 
@@ -708,8 +708,12 @@ def vane_share(g, e=None):
 def away(o): return .7*o.f['maxq'][1]*pi*o.cap.d['base_diameter']**2/4+5*(o.craft+o.cap.tower)*g0      # [F] to get clear of a rocket that still pushes: the air on the capsule with its tower, and five times their weight
 
 
+def flight_isp(o): e = o.e; return e.Isl+(e.Iv-e.Isl)/3-o.lost/e.m/g0
+def unburned(o): return sum(p[2] for p in o.parts)-(o.st.M0-o.st.end)     # its peroxide is gone first
+
+
 def gained(o):
-    e = o.e; I = e.Isl+(e.Iv-e.Isl)/3-o.lost/e.m/g0; return n(I*g0*math.log(o.st.M0/o.st.end))      # [F] a first stage flies most of its burn in thin air: a third of the way from sea level to vacuum
+    return n(flight_isp(o)*g0*math.log(o.st.M0/o.st.end))      # [F] a first stage flies most of its burn in thin air: a third of the way from sea level to vacuum
 
 
 def vehicles(s, o, p, p2):
@@ -743,8 +747,8 @@ def vehicles(s, o, p, p2):
     table('hop-flight', ['', 'Ours', 'Mercury-Redstone 3'], [['Liftoff, thrust over weight', n(o.push, 2), '1.19'], ['Greatest air pressure', f"{n(f['maxq'][1]/1e3, 1)} kPa at {n(f['maxq'][0])} s", '28.1 kPa at 84 s'],
           ['Engine stops', f"{n(c['t'])} s, {n(c['h']/1e3, 1)} km up, {n(c['Vi'])} m/s", '142 s, 2,252 m/s'], ['Greatest load going up', f"{n(f['gup'][1], 1)} g", '6.2 g'], ['Peak', f"{n(f['apo'][1]/1e3, 1)} km, set", '187.5 km'],
           ['Distance', f"{n(land['rng']/1e3)} km, set", '487 km'], ['Greatest load coming down', f"{n(f['gent'][1], 1)} g", '11.0 g'], ['Splashdown', f"{n(land['t'])} s, at {n(o.rec.speed, 1)} m/s", '922 s, about 9.1 m/s']])
-    for key, rows, load in (('small-launcher', [('third', 75, 420, 278), ('second', 430, 3700, 278), ('first', round(o.booster, -1)+75, round(o.wet, -1), 232)], 90.), ('capsule-launcher', [('second', 3200, 38000, 320), ('first', 14000, 205000, 285)], 5500.)):
-        st = stages(rows, load); TABLES[key] = '\n'.join(f'| {a.capitalize()} | {n(b)} | {n(p_)} | {I} | {n(v)} |' for (a, b, p_, I), (_, _, v) in reversed(list(zip(rows, st))))+f"\n| **Together, {n(st[-1][1])} kg at liftoff** | | | | **{n(sum(x[2] for x in st))}** |"
+    for key, rows, load in (('small-launcher', [('third', 75, 420, 278), ('second', 430, 3700, 278), ('first', round(o.booster, -1)+75, round(o.wet, -1), flight_isp(o), unburned(o))], 90.), ('capsule-launcher', [('second', 3200, 38000, 320), ('first', 14000, 205000, 285)], 5500.)):
+        st = stages(rows, load); TABLES[key] = '\n'.join(f'| {a.capitalize()} | {n(b)} | {n(p_)} | {n(I)} | {n(v)} |' for (a, b, p_, I, *_), (_, _, v) in reversed(list(zip(rows, st))))+f"\n| **Together, {n(st[-1][1])} kg at liftoff** | | | | **{n(sum(x[2] for x in st))}** |"
     table('probe-link', ['Step, bit/s', 'Into 64 m of 1975, au', 'Into 70 m of 1995, au'], [[n(r), n(reach_au(p.ra, '64 m, 1975', r)), n(reach_au(p.ra, '70 m, 1995', r))] for r in p.ra.rates[:6]])
 
 
@@ -753,7 +757,7 @@ def facts(s, o, p, p2):
     c = o.f['cut']; dry = sounding(rocket=dict(water=0.)); dart = fall(s.f.apex, s.empty+650., .95*.3); sup = [supplied(b, k) for k in (1., 1.93) for b in (110, 125, 135)]; one = p.ra; dish_au = lambda share: n(reach_au(radio(**{**one.d, 'carrier_share': share}), '70 m, 1995', 2.))
     kW = o.gc.power+o.cap.power+sum(i.power for i in o.ins); two = capsule(**{**CAPSULE_1, 'crew': 2, 'base_diameter': 2.3, 'cap_radius': 2.46})
     FACTS.update({'s.m': n(s.st.M0), 's.l': n(s.st.L, 2), 's.n0': n(s.push, 2), 's.q': n(s.f.q/1e3), 's.tq': n(s.f.tq), 's.Mq': n(s.f.Mq, 1), 's.tb': n(s.f.tb, 1), 's.zb': n(s.f.zb/1e3, 1), 's.vb': n(s.f.vb), 's.gb': n(s.f.ab, 1), 's.apex': n(s.f.apex/1e3), 's.skin': n(s.f.skin),
-        's.need': n(s.need_side, 3), 's.useM': n(s.use_M, 1), 's.uset': n(s.use_t), 's.use': n(100*s.use), 's.leM': n(s.least_M, 1), 's.lost': n(100*s.lost/s.e.F, 1), 'o.lost': n(100*o.lost/o.e.F, 1), 's.turnt': n(s.turn[0]), 's.turnM': n(s.turn[1], 1), 'dry.turnt': n(dry.turn[0]), 'dry.turnM': n(dry.turn[1], 1), 'dry.least': n(dry.least, 1), 's.least': n(s.least, 1), 's.atq': n(s.at_q.margin, 2), 's.vane': n(s.vane, 3), 's.gd': n(s.down.fall.g), 's.v5': n(s.down.fall.v), 's.q5': n(s.down.fall.q5), 's.land': n(s.empty), 's.vl': n(s.rec.speed, 1), 's.dry': n(dry.f.apex/1e3), 's.worth': n(s.at_q.margin-dry.at_q.margin, 1), 's.dart': n(dart.v), 's.over': n(sum(p[2] for p in sounding(rocket=dict(ox=1.62, al=1.67)).parts)-49.-sounding(rocket=dict(ox=1.62, al=1.67)).burn*(s.e.ox+s.e.fu)),
+        's.need': n(s.need_side, 3), 's.useM': n(s.use_M, 1), 's.uset': n(s.use_t), 's.use': n(100*s.use), 's.leM': n(s.least_M, 1), 's.lost': n(100*s.lost/s.e.F, 1), 'o.lost': n(100*o.lost/o.e.F, 1), 'o.stays': n(round(unburned(o), -1)), 's.fallq': n(s.down.fall.q/1e3), 's.turnt': n(s.turn[0]), 's.turnM': n(s.turn[1], 1), 'dry.turnt': n(dry.turn[0]), 'dry.turnM': n(dry.turn[1], 1), 'dry.least': n(dry.least, 1), 's.least': n(s.least, 1), 's.atq': n(s.at_q.margin, 2), 's.vane': n(s.vane, 3), 's.gd': n(s.down.fall.g), 's.v5': n(s.down.fall.v), 's.q5': n(s.down.fall.q5), 's.land': n(s.empty), 's.vl': n(s.rec.speed, 1), 's.dry': n(dry.f.apex/1e3), 's.worth': n(s.at_q.margin-dry.at_q.margin, 1), 's.dart': n(dart.v), 's.over': n(sum(p[2] for p in sounding(rocket=dict(ox=1.62, al=1.67)).parts)-49.-sounding(rocket=dict(ox=1.62, al=1.67)).burn*(s.e.ox+s.e.fu)),
         's.mq': n(s.rec.opens.q), 's.mF': n(s.rec.opens.F/1e3), 'o.m': n(o.st.M0), 'o.l': n(o.st.L, 2), 'o.b': n(o.booster), 'o.craft': n(o.craft), 'o.tower': n(o.cap.tower), 'o.F': n(o.e.F/1e3), 'o.Fv': n(o.e.Fv/1e3), 'o.need': n(o.need_side, 3), 'o.vane': n(o.vane, 3), 'o.rud': n(o.gives-o.vane, 3), 'o.useM': n(o.use_M, 1), 'o.uset': n(o.use_t), 'o.use': n(100*o.use), 'o.leM': n(o.least_M, 1), 'o.atq': n(o.at_q.margin, 2), 'o.left': n(o.burn-c['t']),
         'o.lefts': n((o.ta.capacity+o.tb.capacity-(o.e.ox+o.e.fu)*c['t'])/1e3, 1), 'o.mq': n(o.rec.opens.q/1e3, 2), 'o.hours': n(.9*3000/kW, 1), 'o.W': n(kW), 'o.lands': n(o.lands), 'o.esc': n(231e3/((o.craft+o.cap.tower)*g0)), 'two.hours': n(.9*3000/(two.power+kW-o.cap.power), 1),
         'sup.light': f'{n(sup[0].f.apex/1e3)} to {n(sup[2].f.apex/1e3)}', 'sup.heavy': f'{n(sup[3].f.apex/1e3)} to {n(sup[5].f.apex/1e3)}', 'sup.t': f'{n(sup[0].M0/1e3, 1)} to {n(sup[5].M0/1e3, 1)}',

@@ -256,7 +256,7 @@ So the reference Procedure opens the water valve 10 seconds after the engine sto
 - **Longer tanks climb lower,** because the engine has peroxide for 75 s, and the turbine stops with 604 kg of propellant left. The line `turbine-gas` says so before the build. With peroxide for 105 s the player gets a new block of the engine, and a rocket that climbs higher than the reference. This is the design lesson of the campaign's minutes 75 to 95 (CAM 2.5).
 - **Larger fins ask more of the vanes than they have.** The wind turns such a rocket into itself, and holding it upright takes more side force than it has. That is worst near Mach 1.4, where fins lift most.
 - **Faster than Mach 3.3 the fins lose their hold.** Their lift fades with speed and that of the nose doesn't, so only the vanes keep the rocket straight. That is why its sheet shows a stability under 0.
-- **After the engine stops nothing steers.** Under 10 kPa a tumble breaks nothing, because the fall loads the rocket harder. An early cutoff at 20 kPa does break it.
+- **After the engine stops nothing steers.** Under 10 kPa a tumble breaks nothing (F). This rocket falls flat through 6 kPa later on in any case. The early cutoff in the last row, at nearly 20 kPa, does break it.
 
 | Foot of | Carries, kg | Line load, kN/m | Holds, kN/m | Skin, mm |
 |---|---|---|---|---|
@@ -496,12 +496,12 @@ These four are for later milestones. Their packages settle the blocks. What stan
 
 | Stage | Empty, kg | Propellant, kg | Specific impulse in flight, s | Speed gained, m/s |
 |---|---|---|---|---|
-| First | 1,985 | 22,690 | 232 | 3,364 |
+| First | 1,985 | 22,690 | 229 | 3,273 |
 | Second | 430 | 3,700 | 278 | 4,187 |
 | Third | 75 | 420 | 278 | 3,451 |
-| **Together, 29,390 kg at liftoff** | | | | **11,002** |
+| **Together, 29,390 kg at liftoff** | | | | **10,911** |
 
-An orbit 300 km up takes about 7,730 m/s, plus some 1,500 to 1,700 lost to gravity and air, less 400 from the turning Earth. So about 9.0 km/s are needed. What is left over is the allowance for walls and fittings that turn out heavier than our formulas say (6.5). Both upper stages burn alcohol in engines with an area ratio near 25, whose specific impulse the script of document 03 gives. The payload is 90 kg, instrumented last stage not counted. A joint stands between each two stages, a fairing covers the last, and spin motors on the last joint keep it pointed (8.4).
+The first stage is as light, and loses as much to its vanes, as in 7.9. Its peroxide is gone before its tanks are, so 140 kg stay in it. The line `speed-gained` counts both (7.6), and so does this table. An orbit 300 km up takes about 7,730 m/s, plus some 1,500 to 1,700 lost to gravity and air, less 400 from the turning Earth. So about 9.0 km/s are needed. What is left over is the allowance for walls and fittings that turn out heavier than our formulas say (6.5). Both upper stages burn alcohol in engines with an area ratio near 25, whose specific impulse the script of document 03 gives. The payload is 90 kg, instrumented last stage not counted. A joint stands between each two stages, a fairing covers the last, and spin motors on the last joint keep it pointed (8.4).
 
 **The capsule launcher** (rungs 10 to 16) carries five to seven tonnes (CAM 2.9).
 
