@@ -1,0 +1,425 @@
+# What the night engine firing sounds like, measured by conformance/night-engine on the real simulation.
+
+[[check]]
+id       = "AUD-01"
+quantity = "first sound at A after the first flame"
+expected = 0.18
+within   = 0.021
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "Measured on the real start: the first sample that an engine without a first flame would have left as it was. The sheet doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second: 0.021 s."
+
+[[check]]
+id       = "AUD-01"
+quantity = "first sound at B after the first flame"
+expected = 0.44
+within   = 0.021
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "Measured on the real start: the first sample that an engine without a first flame would have left as it was. The sheet doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second: 0.021 s."
+
+[[check]]
+id       = "AUD-01"
+quantity = "first sound at C after the first flame"
+expected = 2.94
+within   = 0.021
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "Measured on the real start: the first sample that an engine without a first flame would have left as it was. The sheet doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second: 0.021 s."
+
+[[check]]
+id       = "AUD-01"
+quantity = "start of the roar at A when the engine starts all at once"
+expected = 0.18
+within   = 0.021
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The first sound can come from the pump. A jet that is at full strength at once shows when the roar itself arrives, which is when it reaches half its strength in both ears. The sheet doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second: 0.021 s."
+
+[[check]]
+id       = "AUD-01"
+quantity = "start of the roar at B when the engine starts all at once"
+expected = 0.44
+within   = 0.021
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The first sound can come from the pump. A jet that is at full strength at once shows when the roar itself arrives, which is when it reaches half its strength in both ears. The sheet doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second: 0.021 s."
+
+[[check]]
+id       = "AUD-01"
+quantity = "start of the roar at C when the engine starts all at once"
+expected = 2.94
+within   = 0.021
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The first sound can come from the pump. A jet that is at full strength at once shows when the roar itself arrives, which is when it reaches half its strength in both ears. The sheet doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second: 0.021 s."
+
+[[check]]
+id       = "AUD-01"
+quantity = "start of the roar's fall at A after the cutoff command"
+expected = 0.18
+within   = 0.021
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The real jet takes over a second to die, so its roar has no sharp start of its fall. Measured is a jet that ends all at once with the command, until the roar has lost half its strength in both ears. The sheet doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second: 0.021 s."
+
+[[check]]
+id       = "AUD-01"
+quantity = "start of the roar's fall at B after the cutoff command"
+expected = 0.44
+within   = 0.021
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The real jet takes over a second to die, so its roar has no sharp start of its fall. Measured is a jet that ends all at once with the command, until the roar has lost half its strength in both ears. The sheet doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second: 0.021 s."
+
+[[check]]
+id       = "AUD-01"
+quantity = "start of the roar's fall at C after the cutoff command"
+expected = 2.94
+within   = 0.021
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The real jet takes over a second to die, so its roar has no sharp start of its fall. Measured is a jet that ends all at once with the command, until the roar has lost half its strength in both ears. The sheet doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second: 0.021 s."
+
+[[check]]
+id       = "AUD-02"
+quantity = "level at A, left ear"
+expected = 134.8
+within   = 2
+unit     = "dB"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "AUD-02"
+quantity = "level at A, right ear"
+expected = 134.8
+within   = 2
+unit     = "dB"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "AUD-02"
+quantity = "level at B, outside, left ear"
+expected = 116.5
+within   = 2
+unit     = "dB"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "AUD-02"
+quantity = "level at B, outside, right ear"
+expected = 116.5
+within   = 2
+unit     = "dB"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "AUD-02"
+quantity = "level at C, left ear"
+expected = 106.7
+within   = 2
+unit     = "dB"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "AUD-02"
+quantity = "level at C, right ear"
+expected = 106.7
+within   = 2
+unit     = "dB"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "AUD-02"
+quantity = "level inside the bunker, left ear"
+expected = 68.0
+within   = 2
+unit     = "dB"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "AUD-02"
+quantity = "level inside the bunker, right ear"
+expected = 68.0
+within   = 2
+unit     = "dB"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "AUD-03"
+quantity = "largest error of a third octave at A"
+at_most  = 3
+unit     = "dB"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The larger of the two ears."
+
+[[check]]
+id       = "AUD-03"
+quantity = "largest error of a third octave at B"
+at_most  = 3
+unit     = "dB"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The larger of the two ears."
+
+[[check]]
+id       = "AUD-03"
+quantity = "largest error of a third octave at C"
+at_most  = 3
+unit     = "dB"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The larger of the two ears."
+
+[[check]]
+id       = "AUD-04"
+quantity = "skewness of the pressure's rate of change at A, left ear"
+expected = 9.6
+within_percent = 30
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "AUD-04"
+quantity = "skewness of the pressure's rate of change at A, right ear"
+expected = 9.6
+within_percent = 30
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "AUD-04"
+quantity = "skewness of the pressure's rate of change at C, left ear"
+expected = 8.5
+within_percent = 30
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "AUD-04"
+quantity = "skewness of the pressure's rate of change at C, right ear"
+expected = 8.5
+within_percent = 30
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "AUD-04"
+quantity = "skewness of the pressure's rate of change at B, larger of the two ears"
+at_most  = 1
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "AUD-05"
+quantity = "largest change of the pitch during the move"
+at_most  = 0.5
+unit     = "%"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The source is the pump at rest, turned at the speed at which its blades give about 1 kHz. Nothing else sounds but the wind. Compared is the tone after the move, 996 Hz, because no document says how fast the pump turns."
+
+[[check]]
+id       = "AUD-05"
+quantity = "error of the delay at C, before the move"
+at_most  = 0.021
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "\"Correct\" is read as AUD-01 has it, within one audio block. An audio block is taken as 1,024 samples at 48,000 a second: 0.021 s."
+
+[[check]]
+id       = "AUD-05"
+quantity = "error of the delay at A, after the move"
+at_most  = 0.021
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "\"Correct\" is read as AUD-01 has it, within one audio block. An audio block is taken as 1,024 samples at 48,000 a second: 0.021 s."
+
+[[check]]
+id       = "AUD-06"
+quantity = "true peak of the take, highest of the three listening ranges"
+at_most  = -1
+unit     = "dB"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "AUD-06"
+quantity = "samples of the take whose wave is cut off"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The check allows no clipped sample. Counted are samples that stand at the highest level right beside another that does, in what the speakers get at each listening range and in the pressure before the ear. A single sample that is cut off can't be told from one that the limiter turned down, and isn't counted."
+
+[[check]]
+id       = "AUD-07"
+quantity = "time from the cutoff command until the night is back at A"
+at_least = 8
+at_most  = 15
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "Measured is how far the ear still turns the night down, at the default listening range. The night is back at the first moment from which that is no more than 3 dB beyond what it was before the water ran, for 2 s. What the ear does later, when the night itself swells, isn't judged."
+
+[[check]]
+id       = "AUD-07"
+quantity = "time from the cutoff command until the night is back at B, outside"
+at_least = 8
+at_most  = 15
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "As above."
+
+[[check]]
+id       = "AUD-07"
+quantity = "time from the cutoff command until the night is back at C"
+at_least = 8
+at_most  = 15
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "As above."
+
+[[check]]
+id       = "AUD-07"
+quantity = "time by which the night is back sooner in the bunker than outside its wall"
+at_least = 0.1
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "At the default listening range. Any time sooner will do, and the check looks at the ear 10 times a second."
+
+[[check]]
+id       = "AUD-07"
+quantity = "largest difference that the listening range makes to that time at any place"
+at_most  = 1
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The wide and the narrow range against the default one, at A, in front of the bunker, inside it and at C."
+
+[[check]]
+id       = "AUD-08"
+quantity = "largest rise of a third octave over the night at C in the 2.9 s after the first flame"
+at_most  = 1
+unit     = "dB"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The mean over the 2.9 s, larger of the two ears. The night is the same moments with no engine at all. The igniter, lit 0.31 s before the first flame, arrives inside the 2.9 s: for a fifth of a second it raises 100 Hz by 2 dB, to 0 dB, which nobody can hear."
+
+[[check]]
+id       = "AUD-09"
+quantity = "octaves by which half the exit diameter raises the roar"
+expected = 1
+within   = 0.333
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "A third-octave is 0.333 of an octave. The place of a spectrum is the frequency that has half of its power on either side."
+
+[[check]]
+id       = "AUD-09"
+quantity = "rise of the level with twice the thrust"
+expected = 3
+within   = 1
+unit     = "dB"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "Twice the thrust comes from twice the flow at the same speed."
+
+[[check]]
+id       = "AUD-10"
+quantity = "loudest sample from the count to 10 s after shutdown, with no air to carry the stand's own sounds"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The score has to be silent, so its loudest sample is 0. Without air the stand makes no sound, and what is left is music. No score exists yet. Searched is the synthesizer, through which all of the game's sound goes."
+
+[[check]]
+id       = "AUD-11"
+quantity = "callouts without a caption and its speaker in the same frame"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
+note     = "Every callout must have one, so none may be left over. Read is the caption that the session hands to the screen, through a whole test from the first callout to the last."
+
+[[check]]
+id       = "AUD-11"
+quantity = "longest time between ignition, mainstage or shutdown and its caption"
+at_most  = 0.1
+unit     = "s"
+source   = "docs/direction/scenes/night-engine-firing.md, section 8"
+venue    = "component test"
+state    = "target"
