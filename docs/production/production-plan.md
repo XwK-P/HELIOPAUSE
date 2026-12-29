@@ -25,20 +25,20 @@ flowchart LR
 | Milestone | What you can play for the first time | Who judges | Your time | Weeks from today if nothing fails | If each milestone fails once |
 |---|---|---|---|---|---|
 | Night engine | Watch one engine fire at night | Puyang | 1 h | 1 | 2 |
-| **The Stand** | Predict, fire, break and change an engine | Puyang, 8 players | 2 h | 9 | 12 |
-| Earth from space | Fall from 400 km to the pad | Puyang | 1 h | 8 | 9 |
-| **The Seat** | Fly a capsule above 100 km and home | Puyang, 8 players | 4 h | 15 | 22 |
-| **The Handover** | Watch your own flight leave without you | Puyang, 8 players | 2 h | 18 | 27 |
-| **Orbit and return** | Start a campaign, reach orbit, come home | Puyang, 8 players | 3 h | 26 | 39 |
-| Docking prototype | Dock by hand | Puyang, 8 players | 1 h | 27 | 42 |
-| **Release 1** | The whole first era, ending with the crossing | Puyang, 16 players | 10 h | 39 | 59 |
+| **The Stand** | Predict, fire, break and change an engine | Puyang, 8 players | 2 h | 7 | 10 |
+| Earth from space | Fall from 400 km to the pad | Puyang | 1 h | 6 | 7 |
+| **The Seat** | Fly a capsule above 100 km and home | Puyang, 8 players | 4 h | 13 | 19 |
+| **The Handover** | Watch your own flight leave without you | Puyang, 8 players | 2 h | 15 | 23 |
+| **Orbit and return** | Start a campaign, reach orbit, come home | Puyang, 8 players | 3 h | 22 | 34 |
+| Docking prototype | Dock by hand | Puyang, 8 players | 1 h | 23 | 36 |
+| **Release 1** | The whole first era, ending with the crossing | Puyang, 16 players | 10 h | 33 | 51 |
 
-Expect the right-hand column more than the left. Some milestone will fail. Both columns use the middle of our guesses, and the full range is 25 to 110 weeks. What decides it is how much AI use a week allows ([section 9](#9-money)).
+Expect the right-hand column more than the left. Some milestone will fail. Both columns use the middle of our guesses, and the full range is 22 to 88 weeks. What decides it is how much AI use a week allows ([section 9](#9-money)).
 
 Four rules carry the plan.
 
 1. **One milestone at a time.** Nothing of a later milestone is built before the one in front of it has passed. Only documents, figures and the numbered experiments run ahead.
-2. **At most three busy threads.** Our speed is set by the usage limit of Puyang's Claude plan and not by the number of threads. On 25 December, six busy threads used up a five-hour allowance in 33 minutes, and work ran for about 4 of 21 hours. On 26 December, five used one up in 27 minutes, six used up the next in 74, and after each everything waited about four hours. The third lasted almost three and a half hours, because the five threads busy in it used far fewer helpers. The fourth lasted almost two and a half, with about seven busy. The fifth was gone after about 80 minutes with about ten busy, and everything waited almost four hours again.
+2. **At most five busy threads.** Our speed is set by the usage limits of Puyang's Claude plan and not by the number of threads. There are two limits. An allowance for five hours lasted between half an hour and three and a half, depending less on the number of threads than on how many helpers each one started. And a week holds about ten such allowances, or 1.4 a day. We learned that between 25 and 29 December: nine and a part of the tenth were spent in two days, and then everything stood still for two more. The week seems to begin on Tuesdays at 11:00 UTC. More threads only use it up sooner. So each week begins with what Puyang has to look at, because Puyang can judge while we wait.
 3. **One thread, one package, its own paths.** The work is cut into 175 packages for threads, 22 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it.
 4. **The next judgment comes first.** Of all packages that can start, the one the next judgment needs goes before the rest.
 
@@ -49,7 +49,7 @@ Four rules carry the plan.
 | Now | Only if you want to: name documents you want to approve before they are merged. We suggest art and audio, the campaign, and teaching | We review and merge all of them, and tell you |
 | Now, until the first scene is measured | Keep the Mac mini awake with its screen unlocked, as you did on 26 December. A locked Mac draws no window | The night engine can't be recorded, measured or judged |
 | Now | Start looking for players: 12 for the Stand (8 and 4 in reserve) and 5 who have never coded ([section 8](#8-players)) | The Stand is ready and nobody is booked |
-| Soon after you have judged the night engine | One day on a Windows PC with a current gaming graphics card, your own, a friend's or a rented one. The rent is within the approved $1,000, and we bring you a proposal with a price first | The interfaces of the Stand wait for that measurement, so nothing of the Stand can be built |
+| Soon after you have judged the night engine | One day on a rented Windows PC with a graphics card like an RTX 4060 or better. On 27 December you told us that you have none and that we can consider renting one online. Shortly before we need it, we bring you the exact steps and the price, which we expect to be under $20. Nothing is rented before you say yes | The interfaces of the Stand wait for that measurement, so nothing of the Stand can be built |
 | Before the Stand is judged | Join Apple's developer program, $99 a year | Players with a Mac can't open the game, so the Stand can't be judged |
 | When we know what a finished change costs | Set a limit for release 1: a date, or an amount of work | Orbit and return can't be judged |
 | While the Stand is built | Approve the next budget | The Seat can't start |
@@ -98,10 +98,10 @@ Two things we take as settled by your approval of the design on 25 December: the
 - **A gate or milestone fails.** Work on later milestones stops, except documents. One repair thread starts, and may change what builders made for that milestone, never its tests. Puyang is asked for new players at the same moment. If only the view of Earth or the docking prototype fails, the work that doesn't build on it goes on.
 - **An experiment misses its mark.** It goes on the list of failures, not of finished work. The script then shows what the technical plan does in that case. One repair thread does it, and the experiment runs again.
 - **A finished package turns out to be faulty.** Whoever owns the path now fixes it. If nobody does, the thread that found it borrows the path, and the production thread notes the loan in `status.toml`. Packages that need the path wait.
-- **The usage limit stops a thread.** A thread that waits for a limit, or for an answer from Puyang, doesn't count as one of the three, so the next package can start in its place. Threads push unfinished work to their branch at every step, so nothing is lost. When the allowance returns, the most urgent thread goes first. A thread still silent a day later is replaced by a new one with the same brief and branch.
+- **The usage limit stops a thread.** A thread that waits for a limit, or for an answer from Puyang, doesn't count as one of the five, so the next package can start in its place. Threads push unfinished work to their branch at every step, so nothing is lost. When the allowance returns, the most urgent thread goes first. A thread still silent a day later is replaced by a new one with the same brief and branch.
 - **Puyang doesn't answer.** We ask again after three days, then once a week, with all open questions in one message. No answer never counts as a pass.
 
-**Working ahead.** While people judge, threads could build parts of the next milestone that no player sees. We counted what that would save: about one week of forty, because documents and experiments already fill most of the waiting. It isn't worth bending the design's rule. If players turn out to be hard to find and the waits grow, ask Puyang then. The packages it would free are marked "allowed" in [packages.toml](packages.toml).
+**Working ahead.** While people judge, threads could build parts of the next milestone that no player sees. We counted what that would save: about two weeks of thirty-two, because documents and experiments already fill most of the waiting. It isn't worth bending the design's rule. If players turn out to be hard to find and the waits grow, ask Puyang then. The packages it would free are marked "allowed" in [packages.toml](packages.toml).
 
 **What a thread's brief contains.** The package's entry from [work-packages.md](work-packages.md), the documents it must follow, the checks it must turn to passing, and these standing rules:
 
@@ -195,7 +195,7 @@ Packages from different lanes rarely need the same files. This is what each lane
 
 From the Stand on, four things belong to nobody but the technical director's interface packages: `Cargo.toml`, `Cargo.lock`, `xtask` and the shared packet crates. That rule prevents most collisions. In the groundwork they belong to the package that lists them, and the night engine and the test rules may each add rows to the other's lists.
 
-At three threads, a good mix is one long chain (picture or integration), one physics or core package, and one that waits for people or data.
+At five threads, a good mix is two long chains (picture and integration), two packages of physics, core or documents, and one that waits for people or data.
 
 If drawing and interface take more than half of all work between two milestones, the choice of engine reopens ([technical plan, section 4](../tech/09-risks-and-first-experiments.md#4-when-we-would-change-engine)). We expect 10% to 21% in every stage except the Handover, at 41%. The coordinator reports the real share at each milestone.
 
@@ -376,9 +376,12 @@ While the repository was private, we expected test machines to cost about $10,00
 
 | Allowances we can really use each day | The Stand is judged after | Release 1 after |
 |---|---|---|
-| 1 | 20 weeks | 93 weeks |
-| 2, our guess | 12 weeks | 59 weeks |
-| 3 | 9 weeks | 49 weeks |
+| 1 | 12 weeks | 60 weeks |
+| 1.4, as in the first week | 10 weeks | 51 weeks |
+| 2 | 8 weeks | 43 weeks |
+| 2.8, twice the first week | 7 weeks | 39 weeks |
+
+The table counts every package at its guessed size, with review and repair. The first week did better: six and a half allowances finished packages that we had sized at 14, and most of five more. That is about 0.4 of the guess. But most of it was documents and tests, and code may cost more, so we don't count on it.
 
 We don't ask for more AI use yet, because we don't know what a finished change costs. `ground/way-of-working` measures it, and then we bring Puyang this table with real numbers.
 
@@ -426,11 +429,11 @@ The game design lists [fifteen risks](../design/game-design-document.md#131-the-
 | Guess | Based on | Replaced by |
 |---|---|---|
 | Package sizes, 226 allowances in all | Our judgment, one package at a time | `ground/way-of-working` measures real ones |
-| Every size times 1.5 to 2.5 for review and repair | The long corrections of the first documents | The same |
-| 1 to 3 allowances a day | One day of use, and one model that reached a longer limit after it. We don't know how large that limit is | The coordinator's record of each week |
+| Every size times 0.5 to 2.5 with review and repair, and 1 in the middle | The first week, at about 0.4, mostly for documents and tests | The same |
+| 1.4 allowances a day | One week of use, with about ten allowances. It would be more if some of that week had been used before we started | The coordinator's record of each week |
 | What a failure costs: 15% of the stage's work, 7 days for new players, and the judging again | Nothing | The first failure |
 | People's waits, such as 14 days to find players | Nothing | The first real search |
-| Release 1 in 25 to 110 weeks | A small simulation of all the above. The short end has large allowances, little rework and no failure. The long end has every judgment failing once. The middle is 39 without a failure and 59 with all of them | `plan.py schedule`, run again at each milestone |
+| Release 1 in 22 to 88 weeks | A small simulation of all the above. The short end has little rework and no failure. The long end has much rework, and every judgment fails once. The middle is 33 without a failure and 51 with all of them | `plan.py schedule`, run again at each milestone |
 
 Two things would break this plan rather than stretch it. If the night engine fails twice, drawing stops and the engine choice may reopen. If our way of working fails its trial, we fix the process before more threads join it.
 
