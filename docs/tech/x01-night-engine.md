@@ -52,21 +52,26 @@ Meters, y up, the origin on the ground under the nozzle. The jet points down, st
 
 ## What it costs
 
-The Mac mini (M6, 12 graphics cores), 1920 × 1080, Minimum settings, steady burn with all its steam, before Bevy, the interface and the sound are added:
+The Mac mini (M6, 12 graphics cores), 1920 × 1080, Minimum settings, the whole game through one firing, 29 December 2026:
 
-| Camera | Typical frame | Worst of 721 frames |
+| What | Measured | Allowed |
 |---|---|---|
-| A, the close position | 14.4 ms | 15.8 ms |
-| A, zoomed in on the engine | 18.7 ms | 20.3 ms |
-| C, the observation point | 7.9 ms | 8.6 ms |
+| Frames a second, average | 115 | 20 at least, 30 wanted |
+| Slowest 1% of frames | 67 a second | |
+| Longest frame | 17 ms | 50 ms |
+| Memory | 0.88 GB | 10 GB |
+| Fire and steam | 6.97 to 7.00 ms in five runs | 7.0 ms, twice the 3.5 ms row in [03](03-rendering-and-planets.md) |
 
-It uses under 800 MB of memory. The whole frame, with the time of each pass, comes from the game's own benchmark (`--benchmark`). A computer whose screen is locked, or that is used from afar with nobody connected, shows no window and gives nothing to draw to. There `--no-window` lets the benchmark and a recorded take draw into memory instead. The picture and the work are the same, and only the hand-over to the screen is missing.
+The seven cameras of the benchmark average 82 (close to the stand) to 146 frames a second (C, the observation point). Fire and steam have no room left: steam takes 4.0 ms, the fire's light in the air 1.1, the jet 1.0 and the light in the steam 0.9. High settings follow one view ray for every pixel, where Minimum follows one for four. They record the 24-second take live at 41 frames a second on average and 35 at the lowest.
+
+The whole frame, with the time of each pass, comes from the game's own benchmark (`--benchmark`). A computer whose screen is locked, or that is used from afar with nobody connected, shows no window and gives nothing to draw to. There `--no-window` lets the benchmark and a recorded take draw into memory instead. The picture and the work are the same, and only the hand-over to the screen is missing.
 
 ## What to know before changing it
 
 - Look at every picture you make: `cargo run --release -p helio-shot -- --out out/a.png --camera A --firing 14 --from -1 --at 8`. `HELIO_SHADERS=crates/helio-render/shaders` reads shaders from disk, so a change needs no rebuild.
 - Thin bright things, such as a bulb or the far jet, are smaller than a pixel. Averaging over frames would lose their light, so the glare is made from the newest frame before averaging.
 - Wires strung through open air (`Mesh::wire`) are drawn at least a pixel wide and darker by as much, or they would break into dashes when the camera moves.
+- The fire is as large as what it lights is near, so a soft shadow looks its samples up beside the lit point. On a surface they have to stay on that surface (`surface_visibility` in `light.wgsl`), or half of them lie behind it and steel beside the engine shades itself.
 - A cloud's edge is averaged over frames only if everything beside it, the sky too, is taken from where the cloud was (`steam_nearby` in `taa.wgsl`).
 - The scene has no ambient light, no lens effects, no grain and no vignette (ART-20, ART-21). Anything that glows must be a source in the simulation.
 - The jet, its light on the stand and its sound all come from one `Plume`. Nothing is timed by hand.
