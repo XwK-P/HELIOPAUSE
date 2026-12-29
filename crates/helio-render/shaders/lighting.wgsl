@@ -108,7 +108,7 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
         light += s.diffuse / PI * e.intensity * (frame.haze * from_lit_air(n, l) / sqrt(r2));
         if dot(n, l) <= 0.0 && !wire { continue; }
         let spin = fract(noise + f32(i) * vec4f(0.618, 0.755, 0.570, 0.819));
-        let vis = emitter_visibility(i, start, spin.xyz * 2.0 - 1.0);
+        let vis = surface_visibility(i, start, n, spin.xyz * 2.0 - 1.0);
         let reflects = select(brdf(s, n, v, l, clamp(e.radius / sqrt(r2) * 0.5, 0.0, 0.5)), wire_brdf(s, v, l), wire);
         light += reflects * e.intensity * (vis * steam_shadow(i, p) * through_air(sqrt(r2)) / r2);
     }
