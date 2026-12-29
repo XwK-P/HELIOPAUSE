@@ -28,6 +28,8 @@ done = [
   "ground/night-engine-tests",  # merged 2026-12-29 (pull request 85, its rows set to passing in 93)
   "ground/merge-job",  # merged 2026-12-29 (pull requests 59 and 92). Not in use yet: it waits for its rule, ask/main-rule. Its
   # thread stays open to switch it on, and the paths it may still change are lent to it below.
+  "ground/benchmark",  # 2026-12-29, measured in the night engine's thread. X-03 passed: 115 frames a second on average on the Mac
+  # mini, where 20 were needed (docs/tech/x01-night-engine.md)
   "ground/way-of-working",  # 2026-12-29. The sizes and dates of the plan are measured now (production-plan.md, section 9)
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
@@ -64,17 +66,34 @@ branch = "claude/project-thread-xgloi4"
 since = 2026-12-29
 waits_until = "nothing for the Stand can start. Until then it answers questions about the first half"
 
-# Until the merge job is switched on. What the workflow files call lives in xtask, where it can be tested without GitHub. Its
-# thread also writes the nightly runs on Mac and Windows that ground/same-bits compares.
+[[running]]
+id = "ground/doc-teaching"
+branch = "claude/project-thread-b52gwr"
+since = 2026-12-29
+
+[[running]]
+id = "ground/same-bits"
+branch = "claude/project-thread-p4790g"
+since = 2026-12-29
+
+[[running]]
+id = "ground/windows-kit"  # in the night engine's thread, so it takes no new place (plan, section 3)
+branch = "claude/night-engine-*"
+since = 2026-12-29
+
+# It knows that five files belong to ground/windows-kit until the Windows test is prepared, because the benchmark must learn to
+# measure Recommended settings: benchmark.rs, options.rs and a few lines of desk.rs in crates/helio-game/src, and benchmark.rs
+# and benchmark/report.rs in crates/helio-ui/src.
+[[running]]
+id = "ground/engine-review"
+branch = "claude/project-thread-px3cjf"
+since = 2026-12-29
+
+# Until the merge job is switched on. Its thread also writes the nightly runs on Mac and Windows that ground/same-bits compares.
 [[loan]]
 path = ".github"
 to = "ground/merge-job"
 since = 2026-12-29
-
-[[loan]]
-path = "xtask"
-to = "ground/merge-job"
-since = 2026-12-26
 
 [[loan]]
 path = "conformance/rules"
@@ -86,35 +105,17 @@ path = "conformance/register/rules"
 to = "ground/merge-job"
 since = 2026-12-26
 
+# A venue for checks that need the files of several machines. Afterwards xtask goes back to the merge job, if it isn't switched
+# on by then.
 [[loan]]
-path = "crates/helio-render"
-to = "ground/night-engine"
-since = 2026-12-26
+path = "xtask"
+to = "ground/same-bits"
+since = 2026-12-29
 
 [[loan]]
-path = "crates/helio-render-plume"
-to = "ground/night-engine"
-since = 2026-12-26
-
-[[loan]]
-path = "crates/helio-audio"
-to = "ground/night-engine"
-since = 2026-12-26
-
-[[loan]]
-path = "crates/helio-ui"
-to = "ground/night-engine"
-since = 2026-12-26
-
-[[loan]]
-path = "crates/helio-game"
-to = "ground/night-engine"
-since = 2026-12-26
-
-[[loan]]
-path = "crates/helio-shape"
-to = "ground/night-engine"
-since = 2026-12-26
+path = "conformance/register/src"
+to = "ground/same-bits"
+since = 2026-12-29
 
 # What each finished package took, in its thread's own words. ground/way-of-working reads it.
 [[cost]]
@@ -123,7 +124,7 @@ tries = "One author of tests who saw only the documents, 10 rounds: 940 planted 
 
 [[cost]]
 id = "ground/night-engine"
-tries = "One builder, from 25 December 20:03 to 26 December 17:47 UTC, with long waits for the usage limit. Its thread counts about 80 findings in the review of the code and 26 more from the last fresh readers, all repaired."
+tries = "One builder, from 25 December 20:03 to 26 December 17:47 UTC, with long waits for the usage limit. Its thread counts about 80 findings in the review of the code and 26 more from the last fresh readers, all repaired. It wrote 3.3 million tokens until then, 2.4 of them by helpers, and 0.8 more for the repairs up to 29 December (pull requests 31, 48 and 96). Speed took four rounds on the Mac mini: fire and steam went from 14.4 ms to 6.94, where 7.0 are allowed. The clip took seven recordings, because its flaws show only in motion. The independent checks of the look and one fresh critic found faults that the thread had not seen itself."
 
 [[cost]]
 id = "stand/inputs"
