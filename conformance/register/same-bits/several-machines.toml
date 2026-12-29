@@ -13,13 +13,13 @@ note     = "The document says the same value and hash, so none may differ. An an
 
 [[check]]
 id       = "TST-07"
-quantity = "answers compared"
-at_least = 100_000
+quantity = "flights and functions compared"
+at_least = 54
 unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "several machines"
 state    = "target"
-note     = "Sheets with next to nothing in them agree too. The first ones had 101,613 answers of ours. Those about the systems' own functions don't count."
+note     = "Sheets with next to nothing in them agree too. The first ones had 22 flights, firings and the sky, and 32 functions of helio-math. The systems' own functions don't count. The number of answers would be a bad measure, because a change of the core may show other numbers and can't change this row."
 
 [[check]]
 id       = "TST-07"
@@ -55,7 +55,7 @@ note     = "A machine always agrees with itself, and two old programs may agree 
 
 [[check]]
 id       = "TST-07"
-quantity = "comparisons that count the answers or the machines wrongly"
+quantity = "comparisons that count the flights or the machines wrongly"
 expected = 0
 within   = 0
 unit     = ""
@@ -74,6 +74,17 @@ source   = "docs/tech/07, acceptance checks"
 venue    = "component test"
 state    = "target"
 note     = "A recorded hash stops nothing yet, so somebody has to be told that a flight is no longer as recorded."
+
+[[check]]
+id       = "TST-07"
+quantity = "sheets that give an order or fill the log with what they say"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Two lines of every comparison are always shown, and GitHub's machines obey some lines. So what a sheet or its folder says is cut and cleaned before."
 
 [[check]]
 id       = "TST-07"

@@ -11,6 +11,8 @@ use serde_json::Value;
 const FIRST: &str = "same-bits 1";
 /// Ours have about 10 MB.
 const LARGEST: u64 = 100_000_000;
+/// So much of a name or a refusal is shown.
+const SHOWN: usize = 200;
 /// The only thing that `helio` may refuse to a flight: where a craft is that hit something.
 const GONE: &str = r#"{"error":"The craft is gone."}"#;
 
@@ -42,9 +44,9 @@ pub struct Sheet {
 }
 
 impl Sheet {
-    /// What the machine flew, as far as it says so.
-    pub fn commit(&self) -> &str {
-        self.about.get("commit").map_or("unknown", String::as_str)
+    /// What the machine flew. Not `unknown`, and nothing with changes that no commit has.
+    pub fn commit(&self) -> Option<&str> {
+        self.about.get("commit").map(String::as_str).filter(|name| name.len() == 40 && name.chars().all(|c| c.is_ascii_hexdigit()))
     }
 
     pub fn text(&self) -> Result<String, String> {
@@ -129,10 +131,16 @@ fn has_no_refusal(flight: &[Answer]) -> Result<(), String> {
         // not a limit: which of two times comes first
         let is_gone = hit.is_some() && hit <= clock && answer.is == GONE;
         if answer.is.contains(r#""error""#) && !is_gone {
-            return Err(format!("{}, {}, {} was refused: {}", answer.to.flight, answer.to.moment, answer.to.what, answer.is));
+            let [flight, moment, what, is] = [&answer.to.flight, &answer.to.moment, &answer.to.what, &answer.is].map(|text| shown(text));
+            return Err(format!("{flight}, {moment}, {what} was refused: {is}"));
         }
     }
     Ok(())
+}
+
+/// What another machine wrote, or how its folder is called, in one line that is short and gives no orders.
+pub fn shown(text: &str) -> String {
+    one_line(&text.chars().take(SHOWN).collect::<String>())
 }
 
 /// Our own text without what would end a line, a column or the trust of whoever reads it.

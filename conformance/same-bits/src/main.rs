@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::process::ExitCode;
 
-use conformance_same_bits::sheet::Sheet;
+use conformance_same_bits::sheet::{Sheet, shown};
 use conformance_same_bits::{answers, compare, machine, maths, recorded};
 
 const HELP: &str = "\
@@ -57,16 +57,17 @@ fn told(folder: &Path, file: &str, everything: bool) -> Result<bool, String> {
     let (machines, wrong) = compare::read(folder, file)?;
     let differences = compare::differences(&machines);
     for machine in &machines {
-        let about: Vec<String> = machine.sheet.about.iter().map(|(key, value)| format!("{key} {value}")).collect();
+        let about: Vec<String> = machine.sheet.about.iter().map(|(key, value)| format!("{} {}", shown(key), shown(value))).collect();
         println!("{}: {}", machine.name, about.join("; "));
     }
     compare::told(&machines, &differences, everything).iter().chain(&wrong).for_each(|line| println!("{line}"));
     let ours = differences.iter().filter(|one| one.is_ours()).count();
-    println!("{ours} of {} answers differ between {} machines", compare::asked(&machines), machines.len());
+    let asked = compare::asked(&machines);
+    println!("{ours} of {asked} answers differ between {} machines", machines.len());
     if let (SHEET, Some(machine)) = (file, machines.first()) {
         recorded::told(&recorded::read()?, &machine.sheet).iter().for_each(|line| println!("{line}"));
     }
-    Ok(ours == 0 && wrong.is_empty() && machines.len() > 1) // not a limit: whether there is anything to compare
+    Ok(ours == 0 && wrong.is_empty() && machines.len() > 1 && asked > 0) // not a limit: whether there is anything to compare
 }
 
 fn record(folder: &Path) -> Result<bool, String> {

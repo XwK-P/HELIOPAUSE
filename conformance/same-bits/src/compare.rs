@@ -3,7 +3,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::Path;
 
-use crate::sheet::{Question, Sheet};
+use crate::sheet::{Question, Sheet, shown};
 
 /// The folder of a machine is called this and its name.
 const FOLDER: &str = "same-bits-";
@@ -16,12 +16,22 @@ const SHOWN: usize = 12;
 const LONG: usize = 160;
 
 pub struct Machine {
-    /// That of its folder.
+    /// That of its folder, as it can be shown.
     pub name: String,
     pub sheet: Sheet,
 }
 
 impl Machine {
+    /// The folder says whose sheet it is, and the sheet has to agree: `linux` may be called `linux-debug`, but not `mac`.
+    pub fn of(folder: &str, sheet: Sheet) -> Result<Machine, String> {
+        let name = shown(folder);
+        match sheet.about.get("machine") {
+            Some(own) if !own.is_empty() && name.starts_with(own.as_str()) => Ok(Machine { name, sheet }),
+            Some(own) => Err(format!("it says that it is of {}", shown(own))),
+            None => Err("it doesn't say whose it is".into()),
+        }
+    }
+
     /// What it says itself: two folders may hold sheets of one machine.
     pub fn own(&self) -> &str {
         self.sheet.about.get("machine").map_or("", String::as_str)
@@ -49,14 +59,15 @@ pub fn read(folder: &Path, file: &str) -> Result<(Vec<Machine>, Vec<String>), St
     for path in paths {
         let of = path.file_name().map(|name| name.to_string_lossy().into_owned());
         let Some(name) = of.as_deref().and_then(|name| name.strip_prefix(FOLDER)) else { continue };
-        match Sheet::read(&path.join(file)).and_then(|sheet| of_this_machine(name, sheet)) {
+        match Sheet::read(&path.join(file)).and_then(|sheet| Machine::of(name, sheet)) {
             Ok(machine) => machines.push(machine),
-            Err(e) => wrong.push(format!("the sheet of {name}: {e}")),
+            Err(e) => wrong.push(format!("the sheet of {}: {e}", shown(name))),
         }
     }
     // Nobody could fly these again.
-    for machine in machines.iter().filter(|machine| !is_commit(machine.sheet.commit())) {
-        wrong.push(format!("the sheet of {} is of no commit: {}", machine.name, machine.sheet.commit()));
+    // not a limit: which of them is named as wrong
+    for machine in machines.iter().filter(|machine| machine.sheet.commit().is_none()) {
+        wrong.push(format!("the sheet of {} names no commit", machine.name));
     }
     // Two programs may differ, and that would say nothing about the machines.
     let commits: HashSet<_> = machines.iter().map(|machine| machine.sheet.commit()).collect();
@@ -65,19 +76,6 @@ pub fn read(folder: &Path, file: &str) -> Result<(Vec<Machine>, Vec<String>), St
         wrong.push("they didn't all fly the same commit".into());
     }
     Ok((machines, wrong))
-}
-
-/// Not `unknown`, and nothing with changes that no commit has.
-fn is_commit(name: &str) -> bool {
-    name.len() == 40 && name.chars().all(|c| c.is_ascii_hexdigit())
-}
-
-/// The folder says whose sheet it is, and the sheet has to agree: `linux` may be called `linux-debug`, but not `mac`.
-fn of_this_machine(name: &str, sheet: Sheet) -> Result<Machine, String> {
-    match sheet.about.get("machine") {
-        Some(own) if name.starts_with(own.as_str()) => Ok(Machine { name: name.into(), sheet }),
-        own => Err(format!("it says that it is of {own:?}")),
-    }
 }
 
 /// What keeps the sheets from saying whether machines agree: one of those `expected` handed over none, or one of them two,
@@ -89,8 +87,9 @@ pub fn lacking(machines: &[Machine], expected: &[&str], commit: Option<&str>) ->
         1 => None,
         more => Some(format!("there are {more} sheets of {name}")),
     });
-    let other = machines.iter().filter(|machine| commit.is_some_and(|commit| commit != machine.sheet.commit()));
-    let old = other.map(|machine| format!("the sheet of {} is of commit {}, which is not the expected one", machine.name, machine.sheet.commit()));
+    // not a limit: which of them is named as wrong
+    let other = machines.iter().filter(|machine| commit.is_some() && commit != machine.sheet.commit());
+    let old = other.map(|machine| format!("the sheet of {} is not of the expected commit", machine.name));
     lines.chain(old).collect()
 }
 
@@ -110,6 +109,12 @@ pub fn asked(machines: &[Machine]) -> usize {
     all.filter(|to| !to.flight.starts_with(NOT_OURS)).collect::<HashSet<_>>().len()
 }
 
+/// How many different flights and functions of ours that were.
+pub fn flown(machines: &[Machine]) -> usize {
+    let all = machines.iter().flat_map(|machine| &machine.sheet.answers).map(|answer| answer.to.flight.as_str());
+    all.filter(|flight| !flight.starts_with(NOT_OURS)).collect::<HashSet<_>>().len()
+}
+
 /// The differences in lines for people: for each flight the first moment at which it differs, or everything.
 pub fn told(machines: &[Machine], differences: &[Difference], everything: bool) -> Vec<String> {
     let mut lines = Vec::new();
@@ -117,10 +122,15 @@ pub fn told(machines: &[Machine], differences: &[Difference], everything: bool) 
         let first = of_flight[0].to;
         let (at, moments, answers) = place(machines, first);
         let what = if of_flight[0].is_ours() { "differs" } else { "differs and doesn't count" };
-        lines.push(format!("{what}: {}, first at {} (moment {at} of {moments}), in {} of its {answers} answers", first.flight, first.moment, of_flight.len()));
-        let shown = of_flight.iter().filter(|one| everything || one.to.moment == first.moment);
-        for one in shown.take(if everything { usize::MAX } else { SHOWN }) {
-            lines.push(format!("  {}, {}", one.to.moment, one.to.what));
+        lines.push(format!(
+            "{what}: {}, first at {} (moment {at} of {moments}), in {} of its {answers} answers",
+            shown(&first.flight),
+            shown(&first.moment),
+            of_flight.len()
+        ));
+        let some = of_flight.iter().filter(|one| everything || one.to.moment == first.moment);
+        for one in some.take(if everything { usize::MAX } else { SHOWN }) {
+            lines.push(format!("  {}, {}", shown(&one.to.moment), shown(&one.to.what)));
             lines.extend(groups(one, everything));
         }
     }

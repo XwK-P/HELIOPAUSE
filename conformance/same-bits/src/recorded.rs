@@ -7,7 +7,7 @@ use toml::{Table, Value};
 use crate::compare::{Machine, NOT_OURS};
 use crate::machine::repository;
 use crate::maths::fingerprint;
-use crate::sheet::{Answer, Sheet};
+use crate::sheet::{Answer, Sheet, shown};
 
 pub const FILE: &str = "baselines/flights.toml";
 const HEAD: &str = "\
@@ -15,9 +15,8 @@ const HEAD: &str = "\
 # hash is that of the World at the end of a flight, as `helio run` prints it, and all is the fingerprint of every answer of
 # the flight. content is that of its file and of what was asked, so with another content the flight itself is another one.
 ";
-/// So many flights are named in the one line that is shown even if all is well, and so much of each name.
+/// So many flights are named in the one line that is shown even if all is well.
 const NAMED: usize = 5;
-const LONG: usize = 60;
 
 /// For each flight of ours its content, its last hash and the fingerprint of all its answers, as far as it has them.
 fn of(sheet: &Sheet) -> Vec<(&str, Table)> {
@@ -38,7 +37,7 @@ pub fn text(machines: &[Machine]) -> Result<String, String> {
     let first = machines.first().ok_or("There is no sheet to record.")?;
     let mut text = String::from(HEAD);
     let names: Vec<&str> = machines.iter().map(|machine| machine.name.as_str()).collect();
-    writeln!(text, "# From {} at commit {}.\n", names.join(", "), first.sheet.commit()).map_err(|e| e.to_string())?;
+    writeln!(text, "# From {} at commit {}.\n", names.join(", "), first.sheet.commit().unwrap_or("unknown")).map_err(|e| e.to_string())?;
     for (flight, record) in of(&first.sheet) {
         writeln!(text, "{} = {}", Value::from(flight), Value::from(record)).map_err(|e| e.to_string())?;
     }
@@ -72,8 +71,7 @@ pub fn told(recorded: &Table, sheet: &Sheet) -> Vec<String> {
     }
     let gone = recorded.keys().filter(|flight| now.iter().all(|(name, _)| name != flight));
     moved.extend(gone.map(|flight| (flight.as_str(), "is recorded and not flown any more".into())));
-    let short = |name: &str| name.chars().take(LONG).collect::<String>();
-    let mut names: Vec<String> = moved.iter().take(NAMED).map(|(flight, _)| short(flight)).collect();
+    let mut names: Vec<String> = moved.iter().take(NAMED).map(|(flight, _)| shown(flight)).collect();
     // not a limit: how many are named to people
     if moved.len() > NAMED {
         names.push("others".into());
@@ -82,5 +80,5 @@ pub fn told(recorded: &Table, sheet: &Sheet) -> Vec<String> {
         0 => format!("all {} flights and functions are as recorded in {FILE}", now.len()),
         n => format!("{n} not as recorded in {FILE}: {}", names.join(", ")),
     };
-    std::iter::once(first).chain(moved.iter().map(|(flight, what)| format!("{flight} {what}"))).collect()
+    std::iter::once(first).chain(moved.iter().map(|(flight, what)| format!("{} {what}", shown(flight)))).collect()
 }

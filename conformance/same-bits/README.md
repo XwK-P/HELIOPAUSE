@@ -41,10 +41,10 @@ differs: past 120 au, first at day 250 (moment 27 of 1281), in 2508 of its 3840 
 - Sheets that don't name their commit, or that were flown with changes that no commit has, are none either.
 - The check TST-07 also wants to know whose sheets it has. Linux and ARM must be there, and those that `SAME_BITS_OF` names besides them, as in `SAME_BITS_OF="mac windows"`. If one is missing or there twice, there is no result: a machine always agrees with itself.
 - `SAME_BITS_COMMIT` names the commit that all of them must have flown. Without it, sheets of an old one pass as well. The line that the check always prints says which it was.
-- It counts the answers too, so sheets with little in them don't pass.
+- It counts the flights and functions too, so sheets with little in them don't pass. Whoever takes one away lowers that row of the register in the same change.
 - `helio` may refuse only one thing, and only after an impact: to say where the craft is. A sheet with any other refusal is no sheet, and `fly` doesn't write one. Machines that all refuse a question agree, and nothing was calculated.
 - The comparison takes the names of the flights from the sheets and knows none itself. So a change can add a flight.
-- Sheets of other machines are only data. They have a largest size, and one with a control sign, `::` or `##[` is refused, because GitHub's machines obey a printed line with these.
+- Sheets of other machines are only data. They have a largest size, and one with a control sign, `::` or `##[` is refused, because GitHub's machines obey a printed line with these. Of what a sheet or its folder says, only a short piece is shown.
 
 Without `SAME_BITS` the check says that this machine alone can't measure it, and the tests only try the comparison itself: differences of one bit are planted in a sheet and in a function, and sheets that are spoiled, missing, old or nearly empty are handed over.
 
