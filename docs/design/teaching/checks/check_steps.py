@@ -268,6 +268,8 @@ if "write" in sys.argv[1:]:
     D1.write_text(text, encoding="utf-8")
 check(block in text, "the table of times in 1.2 is the one computed here")
 check(lit <= 300 and whole <= 900 and chug <= 900, f"it stays within the targets: lit {clock(lit)}, trace {clock(whole)} and {clock(chug)}")
+told = re.findall(r"^- \*\*(\d+:\d\d), ", section(D1, "1.2"), re.M)
+check(len(told) > 5 and set(told) <= {clock(t) for t, *_ in out}, "each time in the list under the table is one of the table", str(set(told) - {clock(t) for t, *_ in out}))
 check(all(not s or s.split(",")[0] in ids for _, _, s in out), "it names steps that exist")
 
 # ---------------------------------------------------------------- 6. the fifteen ways

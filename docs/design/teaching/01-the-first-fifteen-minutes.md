@@ -65,8 +65,8 @@ The engine lights at 3:25, and the target is 5:00. The trace is whole at 13:23, 
 - **From here on nobody is led.** The invitation stands at the bottom of the frame (2.8), and the panel says what keeping does.
 - **5:09, the Bench.** It has opened with the end of the first test (GDD 3.3). The engine, its plan in eight values, and the Margin Sheet with the limit it is closest to: "The closest limit is chugging. Under 83% of its rated pressure this engine shakes." With the first value that is moved, Lines and sheet move along.
 - **8:29, the way back.** "To the stand" takes the new plan along (BEN 2.1), and the panel of the old result is gone (4.3). The count can start although the crew is still busy with the first firing, and its panel says so: "First the crew finishes firing 7". Then five days lie before the next go. The steps show Run Ahead once. That the clock has to be started after it they say each time.
-- **12:28, the failure.** The oxygen level has gone to nothing, and its warning lights. The flame goes out, just where the Line said the pressure would fall. What it didn't say is what comes with it: the pumps race and burst. "Engine number 7, pumps. 59.1 s after the start." Until the player has kept this, that is all the game says about it (REC 4.1).
-- **13:33, the trace.** What went wrong stands at the top. Each "Why?" adds one line below, until it says: "The plan said: run for 70 s. The default is 30 s."
+- **11:48, the failure.** The oxygen level has gone to nothing, and its warning lights. The flame goes out, just where the Line said the pressure would fall. What it didn't say is what comes with it: the pumps race and burst. "Engine number 7, pumps. 59.1 s after the start." Until the player has kept this, that is all the game says about it (REC 4.1).
+- **12:53, the trace.** What went wrong stands at the top. Each "Why?" adds one line below, until it says: "The plan said: run for 70 s. The default is 30 s."
 
 ## 1.3 When it goes otherwise
 
