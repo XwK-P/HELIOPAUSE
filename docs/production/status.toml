@@ -5,7 +5,7 @@
 # The game design says no. Section 3 of the plan says when it would be worth asking Puyang.
 work_ahead = false
 
-# How many threads run at once. ground/way-of-working replaces this guess.
+# How many threads run at once, at most. The limits of the Claude plan set our speed, so more threads gain nothing.
 slots = 5
 
 # Merged, answered or judged. An experiment is done only when it is merged and met its pass mark.
@@ -24,6 +24,8 @@ done = [
   # clip from the Mac mini and for what the tests and Puyang find. The crates it still changes are lent to it below.
   "ground/test-rules",  # merged 2026-12-26, with two more changes the same day (pull requests 30 and 37)
   "ground/probe-tests",  # merged 2026-12-27 in two pull requests, 27 and 52. ground/planted-errors follows in its thread
+  "ground/planted-errors",  # merged 2026-12-29 (pull request 88). X-05 passed: the checks caught ten of ten, and nine were needed
+  "ground/way-of-working",  # 2026-12-29. The sizes and dates of the plan are measured now (production-plan.md, section 9)
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
   "ask/licenses",  # 2026-12-26: GPL 3.0 or later for code, with an exception for Steam's library. CC BY-SA 4.0 for the rest
@@ -63,11 +65,6 @@ id = "ground/doc-cockpit"  # what the Seat needs from the Procedures document
 branch = "claude/project-thread-xgloi4"
 since = 2026-12-29
 waits_until = "nothing for the Stand can start. Until then it answers questions about the first half"
-
-[[running]]
-id = "ground/planted-errors"  # in the thread that wrote the tests of the probe and the panel
-branch = "claude/project-thread-0tirme"
-since = 2026-12-29
 
 [[running]]
 id = "ground/merge-job"  # in the thread that set up the test rules. It follows from that work, so it takes no new place (plan, section 3)
@@ -160,3 +157,7 @@ tries = "About 1.5 hours of active work, 2,384 lines, a quarter of them tests. I
 [[cost]]
 id = "ground/probe"
 tries = "Three pull requests, each with one builder and one fresh reviewer, who read it twice. Verify passed on the third full try of the first: once the clean copy was too shallow, and once a fix came in between. On the other two it passed at the first try. The reviews found five things that had to be fixed: a missing test where two planet tables join, a craft at the center of a body that would have hung the program, a command to a lost craft judged by the wrong moment, a fault that could change the World, and a result without its build. The reviewers used about 280,000, 280,000 and 315,000 tokens. The builder's use was not counted."
+
+[[cost]]
+id = "ground/planted-errors"
+tries = "One try, 45 minutes from the start to the count: 8 for the list, 2 for planting, and 21 for running verify on the ten. Verify caught all ten, so none went to a reviewer. Outside the count, a fresh reviewer got two errors, one of which every check had missed, and found the other. That took 25 minutes. The whole package took about a twentieth of a five-hour allowance."
