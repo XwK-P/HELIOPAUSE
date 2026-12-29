@@ -176,7 +176,7 @@ A line of a Procedure and a line of a Why trace are made from these (Procedures 
 - **It is coarse:** 1.5% of the full scale above, one standard deviation (first figure).
 - **It costs nothing** on the sheet and in work, and a tank has one unless the player takes it off.
 - **Everything else is dead without power,** a level by float with a remote dial included. It shows nothing and says "no power" (interface direction 4.3). Its last reading is not left on the dial.
-- **No order acts without power,** by hand or by Procedure. The valves of the tanks and of the stand stay where they are. Those of an engine shut (3.8).
+- **No order acts without power,** by hand or by Procedure, except that of the hand on the power switch itself. The valves of the tanks and of the stand stay where they are. Those of an engine shut (3.8).
 - **The clock in the blockhouse** runs on a spring. It is part of the room and not a channel.
 - **A cockpit** will add an altimeter, a gauge for cabin pressure, a hand compass and a wrist watch. That is for this document's second half.
 

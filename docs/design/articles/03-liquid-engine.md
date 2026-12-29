@@ -247,7 +247,7 @@ The sturdy chamber is rated to burst at 1.8, and nearly every one holds a little
 
 A setting that costs nothing to misuse would be a trap without a lesson. The delay is on the Console because a real start is a sequence, and because the first hard start should be the player's own doing, with the times on record.
 
-**The pump has to be cold first.** While the oxygen feed valve is open and the engine is off, oxygen bleeds through the pump and out of the engine: 0.15 kg/s until the metal is within 30 K of the boiling point, then 0.04 kg/s (PRP-M7). From 285 K that takes 66 s and 10 kg. In another engine metal, bleed and heat from the air grow with the rated oxygen flow, so the time stays. `pump_temp` shows it. A start with a warmer pump isn't refused. It adds ten times as much to the exposure to a failed ignition.
+**The pump has to be cold first.** While the oxygen feed valve is open and the engine is off, oxygen bleeds through the pump and out of the engine: 0.15 kg/s until the metal is within 30 K of the boiling point, then 0.04 kg/s (PRP-M7). From 285 K that takes 66 s and 10 kg. In another engine the metal to cool, the bleed and the heat from the air all grow with the rated oxygen flow, so the time stays the same. `pump_temp` shows it. A start with a warmer pump isn't refused. It adds ten times as much to the exposure to a failed ignition.
 
 **Without power the engine stops.** Springs shut the turbine valve and both main valves, with the times of `shutdown`. The engine stays off when the power comes back, until someone starts it again. A player who turns the power off during a run loses the readings and the firing, and not the engine.
 
