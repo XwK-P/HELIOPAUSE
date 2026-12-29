@@ -7,7 +7,7 @@ use conformance_register::Report;
 use conformance_rules::{Cases, Folder, Planted, Wrong, xtask};
 use serde_json::Value;
 
-use crate::shared;
+use crate::{parts, rowless, shared};
 
 pub const ROWS: &str = "conformance/register/lab/checks.toml";
 const LAB: &str = "conformance/lab/tests/lab.rs";
@@ -33,17 +33,23 @@ const MEASURED: [(&str, &str); 8] =
 
 /// What a planted test does with the text that stands for its value. A name without a value reports nothing.
 const VALUES: &str = r##"
-/// The values that this copy measures, one for each word.
+/// The values that this copy measures, one for each word. Leaves a line for each time that a test asks.
 pub fn measured(name: &str) -> Vec<f64> {
+    append("../../ran.txt".into(), name);
     let text = std::fs::read_to_string("../../values.txt").expect("the values can be read");
     let line = text.lines().find_map(|line| line.strip_prefix(name)?.strip_prefix(':')).unwrap_or_default();
     line.split_whitespace().map(|word| word.parse().expect("this test can't finish")).collect()
 }
 
-fn write(line: &str) {
-    let Some(path) = std::env::var_os("CONFORMANCE_REPORTS") else { return };
+fn append(path: std::ffi::OsString, line: &str) {
     let file = std::fs::OpenOptions::new().create(true).append(true).open(path);
-    std::io::Write::write_all(&mut file.expect("the reports can be opened"), format!("{line}\n").as_bytes()).expect("the reports can be written");
+    std::io::Write::write_all(&mut file.expect("the file can be opened"), format!("{line}\n").as_bytes()).expect("the file can be written");
+}
+
+fn write(line: &str) {
+    if let Some(path) = std::env::var_os("CONFORMANCE_REPORTS") {
+        append(path, line);
+    }
 }
 
 pub fn report(id: &str, quantity: &str, value: f64) {
@@ -56,6 +62,17 @@ pub fn not_here(id: &str, quantity: &str, why: &str) {
 }
 "##;
 
+const NOTE: &str = "note  3 cases left out";
+/// A test of the lab that passes and says more than its note, partly past the harness, which keeps back the rest.
+const SPEAKS: &str = r#"
+#[test]
+fn speaks() {
+    println!("an aside to the harness");
+    let said = "\nnote  3 cases left out\nan aside past the harness\nan aside with a note  in it\n";
+    std::io::Write::write_all(&mut std::io::stdout(), said.as_bytes()).expect("the test can speak");
+}
+"#;
+
 pub fn repository() -> Result<Folder, String> {
     let f = Folder::new();
     f.write("conformance/register/Cargo.toml", &manifest("register", ""))?;
@@ -63,7 +80,7 @@ pub fn repository() -> Result<Folder, String> {
     for (folder, area) in [("lab", "LAB"), ("yard", "YAR"), ("barn", "BAR")] {
         f.write(&format!("conformance/{folder}/Cargo.toml"), &manifest(folder, USES))?;
         f.write(&format!("conformance/{folder}/src/lib.rs"), "")?;
-        f.write(&format!("conformance/{folder}/tests/{folder}.rs"), &tests(area))?;
+        f.write(&format!("conformance/{folder}/tests/{folder}.rs"), &tests(folder, area))?;
     }
     let page: String = CHECKS.iter().map(|[_, id, quantity, ..]| format!("| {id} | {quantity} |\n")).collect();
     let page = format!("{page}| {} | drops from two valves |\n", shared::ID);
@@ -81,17 +98,18 @@ pub fn repository() -> Result<Folder, String> {
 }
 
 const WORKSPACE: &str = "[workspace]\nresolver = \"3\"\nmembers = [\"conformance/*\"]\n\n[profile.dev]\ndebug = false\n";
-const USES: &str = "\n[dependencies]\nconformance-register = { path = \"../register\" }\n";
+pub const USES: &str = "\n[dependencies]\nconformance-register = { path = \"../register\" }\n";
 pub const SLOW: &str = "\n[package.metadata.conformance]\nslow = true\n";
 
-fn manifest(folder: &str, more: &str) -> String {
+pub fn manifest(folder: &str, more: &str) -> String {
     format!("[package]\nname = \"conformance-{folder}\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"GPL-3.0-or-later\"\n{more}")
 }
 
-/// Says in the manifests of the workspace, the yard and the barn how slow they are.
+/// Says in the manifests of the workspace, the yard and the barn how slow they are. The lab is quick.
 pub fn say(f: &Folder, workspace: &str, yard: &str, barn: &str) -> Planted {
     let write = |path: &str, text: String| if f.read(path).is_ok_and(|old| old == text) { Ok(()) } else { f.write(path, &text) };
     write("Cargo.toml", format!("{WORKSPACE}{workspace}"))?;
+    write("conformance/lab/Cargo.toml", manifest("lab", USES))?;
     write("conformance/yard/Cargo.toml", format!("{}{yard}", manifest("yard", USES)))?;
     write("conformance/barn/Cargo.toml", format!("{}{barn}", manifest("barn", USES)))
 }
@@ -107,17 +125,24 @@ fn reporter() -> Result<String, String> {
     Ok(format!("//! Reports what a test measured.\n\n{lines}{VALUES}"))
 }
 
-fn tests(area: &str) -> String {
+/// Each test asks for a second value after its report, and each package has a test without a row. Both only matter to a case
+/// that makes them fail.
+fn tests(folder: &str, area: &str) -> String {
     let one = |[name, id, quantity, ..]: &[&str; 6]| {
         let first = if *name == "pixel" {
             format!("if measured(\"driver\").is_empty() {{\n        return not_here(\"{id}\", \"{quantity}\", \"no driver\");\n    }}\n    ")
         } else {
             String::new()
         };
-        format!("\n#[test]\nfn {name}() {{\n    {first}for value in measured(\"{name}\") {{\n        report(\"{id}\", \"{quantity}\", value);\n    }}\n}}\n")
+        format!(
+            "\n#[test]\nfn {name}() {{\n    {first}for value in measured(\"{name}\") {{\n        report(\"{id}\", \"{quantity}\", value);\n    }}\n    measured(\"{name}_end\");\n}}\n"
+        )
     };
     let all: String = CHECKS.iter().filter(|check| check[1].starts_with(area) && !check[0].is_empty()).map(one).collect();
-    format!("#![allow(unused_imports)]\n\nuse conformance_register::{{measured, not_here, report}};\n{all}")
+    let more = if area == "LAB" { SPEAKS } else { "" };
+    format!(
+        "#![allow(unused_imports)]\n\nuse conformance_register::{{measured, not_here, report}};\n{all}\n#[test]\nfn {folder}_extra() {{\n    measured(\"{folder}_extra\");\n}}\n{more}"
+    )
 }
 
 fn in_order(f: &Folder) -> Planted {
@@ -142,7 +167,7 @@ pub fn write(f: &Folder, values: &[(&str, &str)], states: &[(&str, &str)]) -> Pl
     if f.path().join("out").exists() { fs::remove_dir_all(f.path().join("out")).map_err(|e| e.to_string()) } else { Ok(()) }
 }
 
-type Values = &'static [(&'static str, &'static str)];
+pub type Values = &'static [(&'static str, &'static str)];
 
 pub fn add(cases: &mut Cases) {
     broken(cases);
@@ -151,8 +176,11 @@ pub fn add(cases: &mut Cases) {
     slow(cases);
     not_slow(cases);
     quick(cases);
+    notes(cases);
     settled(cases);
     shared::add(cases);
+    parts::add(cases);
+    rowless::add(cases);
     not_built(cases);
 }
 
@@ -175,6 +203,10 @@ fn broken(cases: &mut Cases) {
     fault("a miss that grew", "LAB-04", &[("heat", "43")], &[]);
     fault("a miss whose value is no number", "LAB-04", &[("heat", "NaN")], &[]);
     fault("a miss whose test can't finish", "LAB-04", &[("heat", "stop")], &[]);
+    cases.fault("a passing check of several machines, whose test says nothing", &["LAB-03"], |f| {
+        write(f, &[("leaks", "")], &[])?;
+        f.swap(ROWS, "venue = \"headless mission\"", "venue = \"several machines\"")
+    });
 }
 
 fn not_broken(cases: &mut Cases) {
@@ -192,6 +224,10 @@ fn not_broken(cases: &mut Cases) {
     honest("a miss that is within its limit now", &[("heat", "49")], &[]);
     honest("a target for a graphics card, on a machine without one", &[], &[("pixel", "state = \"target\"")]);
     honest("a passing check for a graphics card, on a machine that has one", &[("pixel", "0.04")], &[]);
+    cases.honest("a passing check of several machines, on one alone that says so", |f| {
+        write(f, &[], &[])?;
+        f.swap(ROWS, "venue = \"graphics card\"", "venue = \"several machines\"")
+    });
 
     // Only these are asked for.
     cases.use_command(&["conform", "LAB-01"]);
@@ -392,6 +428,21 @@ fn quick(cases: &mut Cases) {
     cases.asked("results: only the quick packages", true, with(&[("rats", "0")], &[]), ask);
 }
 
+/// What a test leaves out has to be seen though nothing fails. The rest that it says would only bury it.
+fn notes(cases: &mut Cases) {
+    cases.asked("the note of a test that passes", true, in_order, |f| {
+        let outcome = xtask(f, &["conform".into()])?;
+        let mut wrong = Vec::new();
+        if !outcome.told().contains(NOTE) {
+            wrong.push(Wrong::LetThrough(format!("it doesn't pass on the note\n{}", outcome.told())));
+        }
+        if !outcome.passed() || outcome.told().contains("an aside") {
+            wrong.push(Wrong::Refused(format!("it should pass on the note and nothing else\n{}", outcome.told())));
+        }
+        Ok(wrong)
+    });
+}
+
 /// From the measurement to the state, and from then on the check may not fail.
 fn settled(cases: &mut Cases) {
     let passes = |f: &Folder| write(f, &[("load", "45")], &[]);
@@ -431,6 +482,6 @@ fn not_built(cases: &mut Cases) {
     cases.unjudged("tests that can't be built", |f| {
         shared::remove(f)?;
         in_order(f)?;
-        f.write(LAB, &format!("{}\n#[test]\nfn new() {{\n    lab::not_written_yet();\n}}\n", tests("LAB")))
+        f.write(LAB, &format!("{}\n#[test]\nfn new() {{\n    lab::not_written_yet();\n}}\n", tests("lab", "LAB")))
     });
 }

@@ -58,7 +58,7 @@ The sentences of the statements that a firing uses:
 
 - **A switch has a phrase for each of its states,** in the text of its family: an order ("Open the vent"), and what the Record says afterward ("the vent was opened", REC 4.6). Without one, the sentence is "Set {channel} to {state}."
 - **An expression with parentheses inside parentheses** is set as a formula under the sentence, with names in place of ids.
-- The full list, with the statements of the Seat and later, is in the second half of this document.
+- The full list, with the statements of the Seat and later, is in [document 7](07-every-sentence.md).
 
 ## 1.3 The plan as fields
 
@@ -100,7 +100,7 @@ Under the plan stand the limits, in groups: each gate by its name, then the rule
 - **It is the text as it is stored,** laid out by the formatter (technical design 05, section 9), with the number of each statement in the margin (1.7).
 - **It is checked while it is typed,** within 100 ms of the last key (first figure), against the assembly on the Bench and the stand that is planned for it. An error stands under its line in one sentence that names what is wrong and what would be right: "The throttle has no unit, and this is a time." "This engine has no reading 'vibration'. Fit the sensor, or take the line out."
 - **While there is an error,** the plan, the limits and the sentences show the last good text in dim ink and can't be changed, and no Commit can be made with it. The panel of the Commit says: "Line 63 of the Procedure has an error."
-- **Two warnings don't hold back a Commit:** a text without `on abort` ("If this test is stopped, every control stays where it is") and a text without a `gate` ("This test starts at once").
+- **Two warnings don't hold back a Commit:** a text without `on abort` ("If this test is stopped, every control stays where it is") and a text without a `gate` ("This test starts at once"). The second kind only waits for the inspection of the last firing, if one is still to come (3.2).
 - **Nothing is lost.** The text as typed is kept with the campaign's drafts, with its errors, after each pause of a second.
 
 ## 1.6 The supplied text, a copy, a draft, a version
@@ -110,7 +110,7 @@ Under the plan stand the limits, in groups: each gate by its name, then the rule
 - **A draft** is a text on the Bench. It can be changed at any time, survives a rewind and belongs to no test.
 - **A version** is a text that has been run. The starting Commit makes it, as a Commit makes a block out of a draft (BEN 1.4). It is the whole text with the defaults on its `given` lines, it never changes again, and it is named by a number that counts up for each id: "Static fire 2, version 3". The same text run again is the same version.
 - **What a test records** (REC 1.3) is the id, the version, and the value of every `given` line.
-- **The three-part rule of what a change means for a certification** is in technical design 05, section 11, and in the second half. At the Stand nothing is certified.
+- **The three-part rule of what a change means for a certification** is in technical design 05, section 11, and a later document of this folder has what the player meets of it. At the Stand nothing is certified.
 
 ## 1.7 The number of a line
 

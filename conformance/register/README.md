@@ -40,7 +40,7 @@ note     = "The limit for a window in section 5."  # needed here, because the ch
 
 **Every number in a limit must stand in the words of the check** in its document. If its table has a column for the tolerance, `within`, `within_percent` and `within_factor` must stand in there. That is a column whose name holds `tolerance`, `allowed`, `limit`, `permitted`, `largest error` or `maximum error`. A condition of the test, such as the load it runs under, never stands in such a column, because a smaller number there counts as stricter. A number with a percent sign counts for `within_percent`, and for `within` only if the row's unit is %. One without counts for `within` and `within_factor`. If a number can't stand there, because the document says "never" and the test counts to zero, a `note` says how it follows from the words.
 
-**The venue** is where it runs: `design script`, `component test`, `headless mission`, `software graphics` or `graphics card`. The first is evidence made before there was code, and no test may report such a row. When a test takes the script's place, the row gets the venue where the test runs, and may start again as a target, whatever its state was. The state of a design script's row repeats what the document says, and no test confirms it.
+**The venue** is where it runs: `design script`, `component test`, `headless mission`, `software graphics`, `graphics card` or `several machines`. The first is evidence made before there was code, and no test may report such a row. The last compares what several machines found, so one machine alone can't measure it: each of them writes a file first, and the test reads those files. When a test takes the script's place, the row gets the venue where the test runs, and may start again as a target, whatever its state was. The state of a design script's row repeats what the document says, and no test confirms it.
 
 **The state**
 
@@ -86,7 +86,7 @@ fn coast_returns_to_its_start() {
 - an id that is not in the register, or is not written out in the call, and a quantity written out there that has no row, in `report` and in `not_here`
 - a value written out in the call, such as `report("ORB-V1a", "...", 0.0)`, or under a name that stands for nothing else
 - `assert!` and its relatives, and `#[ignore]`
-- a row with the venue `software graphics` or `graphics card` that is `passing` or a `miss` and that no test reports any more. Rows of a `component test` or a `headless mission` are missed when the tests run
+- a row with the venue `software graphics`, `graphics card` or `several machines` that is `passing` or a `miss` and that no test reports any more. Rows of a `component test` or a `headless mission` are missed when the tests run
 - the keys `within`, `within_percent`, `within_factor`, `at_least`, `at_most`, `tolerance` and `limit` in a TOML file of a test
 - a macro that reports, asserts or compares in a form that can't be read, such as one the test defines itself
 - a script in another language. Tests are written in Rust, so that a limit in one can be found
@@ -108,7 +108,9 @@ A number with a name counts as a number. If something in the last group only ste
 
 Report each quantity once in a run, such as the largest of a list and not every value of it. A folder in `tests/` needs a `main.rs` that names its files, or Cargo never builds them. A test that can't finish may panic. Its rows then count as not measured, which fails for those that are `passing` or a `miss`, and `cargo xtask conform` prints what the test said.
 
-Only for the venues `software graphics` and `graphics card` may a test say that this machine can't measure: `conformance_register::not_here("REN-10", "worst pixel", "no graphics driver")`, once it has looked for a driver and found none. A test that ends with neither has failed, on every machine. For a row with another venue `cargo xtask limits` refuses the call.
+A test that reports nothing counts too. If one fails in a package that has met all its rows, `cargo xtask conform` fails and names it. Beside a row that is missed it can't tell the two apart, because a test that misses its row may panic as well. A package in which no test reports is tested with our own code, by `cargo xtask verify`.
+
+Only for the venues `software graphics`, `graphics card` and `several machines` may a test say that this machine can't measure: `conformance_register::not_here("REN-10", "worst pixel", "no graphics driver")`, once it has looked for a driver and found none. One that compares several machines says it when nobody handed it their files. Once it has any, it says how many machines it expects, and reports `f64::NAN` if one of them is missing or two files are of the same machine: a machine always agrees with itself. A test that ends with neither has failed, on every machine. For a row with another venue `cargo xtask limits` refuses the call. Of the tests of our own rules, `conformance/rules-planting/src/odd.rs` lists the cases whose file names a Mac or Windows can't hold: those alone are left out there, never on Linux, and `cargo xtask conform` prints how many and why.
 
 ## Running
 
@@ -117,6 +119,7 @@ cargo xtask conform                 run every test here and judge what it report
 cargo xtask conform ORB-V1a TST-12  only these
 cargo xtask conform --quick         only the packages of tests that `verify` runs too
 cargo xtask conform --slow          only those that say they are slow
+cargo xtask conform --slow=2/3      the second of three parts of these
 cargo xtask conform --settle        also set targets that pass now to passing
 ```
 
@@ -127,9 +130,9 @@ cargo xtask conform --settle        also set targets that pass now to passing
 slow = true
 ```
 
-`verify` and `conform --quick` name it, and its rows count as `not here`. If a slow and a quick package share an id, and one of them computes the quantity it reports, a row that only one of the two names in full belongs to that one, and a row that neither does belongs to the one that computes. The merge job runs the slow ones on a machine of their own, for every change that isn't only documents. Making a package slow that wasn't loosens a check for whoever reads only `verify`.
+`verify` and `conform --quick` name it, and its rows count as `not here`. If a slow and a quick package share an id, and one of them computes the quantity it reports, a row that only one of the two names in full belongs to that one, and a row that neither does belongs to the one that computes. The merge job runs the slow ones too, for every change that isn't only documents, on three machines side by side. `--slow=2/3` deals the slow packages out one by one in the order of their names and takes the second and every third after it. So a new one falls to a part by itself. A part with none says so, writes an empty list of results and passes, and a part that can't be, such as `4/3`, is refused. A run is as long as its longest part, so a test of more than about 7 minutes belongs in a package of its own, or in several. Making a package slow that wasn't loosens a check for whoever reads only `verify`.
 
-Without `--settle` it also writes `out/conformance/results.json`: a list with one entry for each row it judged, and with `--slow` only for the rows of the slow packages, such as
+Without `--settle` it also writes `out/conformance/results.json`: a list with one entry for each row it judged, and with `--slow` only for the rows of the slow packages that ran, such as
 
 ```json
 { "id": "ORB-V1a", "quantity": "position error in a low orbit after 1 day", "verdict": "first pass", "values": [0.0002] }
@@ -137,7 +140,7 @@ Without `--settle` it also writes `out/conformance/results.json`: a list with on
 
 The verdict is `holds`, `first pass` for a target or a miss that is now within its limit, `not yet` for one that isn't, `not here` for a row that this machine can't measure or `verify` left out, or `broken`. `values` holds what the test reported, with `null` for what isn't a number. An entry may hold more than that.
 
-`cargo xtask settle <file> ...` takes such files of several machines and sets a row to `passing` if one says `first pass` and none says `not yet` or `broken`. It leaves the row of a design script alone, because no test confirms it. It sets nothing and fails if a file can't be read, or if a row that is `passing` or a `miss` is `not here` in every file that has it, for then nothing measures it any more. Only a row for a graphics card may be, until there is a machine with one. That is how the merge job does it. A change that only settles states goes in by itself, and the technical director merges it.
+`cargo xtask settle <file> ...` takes such files of several machines and sets a row to `passing` if one says `first pass` and none says `not yet` or `broken`. It leaves the row of a design script alone, because no test confirms it. It sets nothing and fails if a file can't be read, or if a row that is `passing` or a `miss` is `not here` in every file that has it, for then nothing measures it any more. Only a row for a graphics card may be, until there is a machine with one. That is how the merge job does it. A change that only settles states goes in by itself, with the technical director's word.
 
 ## Changing a check
 

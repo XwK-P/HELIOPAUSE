@@ -1,0 +1,24 @@
+# The round orbit of ORB-V1a, 400 km high, around the Earth alone. The start is written out as the machine of Linux computed it,
+# because another machine's own sine gives another last digit.
+start = 0
+
+[craft]
+name = "probe"
+mass = 1000.0
+sunlit_area = 0.0
+about = "earth"
+r = [6475401.2222577715, 2003076.3288107892, 0.0]
+v = [-1408.701178924592, 4553.947947265629, 6006.988106667795]
+
+[[body]]
+name = "earth"
+gm = 3.98600435507e14
+radius = 6378136.6
+at = [0.0, 0.0, 0.0]
+
+[[check]]
+id = "TST-07"
+quantity = "distance"
+from = "earth"
+below = 1e14
+state = "passing"

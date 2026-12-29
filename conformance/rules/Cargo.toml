@@ -11,4 +11,5 @@ workspace = true
 
 [dependencies]
 conformance-register.workspace = true
+conformance-rules-planting = { path = "../rules-planting" }
 serde_json.workspace = true

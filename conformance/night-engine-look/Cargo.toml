@@ -10,20 +10,20 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+conformance-night-engine = { path = "../night-engine" }
 conformance-register.workspace = true
 conformance-views = { path = "../views" }
 glam.workspace = true
 helio-math.workspace = true
 helio-render.workspace = true
+helio-seen.workspace = true
+helio-session.workspace = true
 helio-shape.workspace = true
+helio-ui.workspace = true
 
 [dev-dependencies]
 bytemuck.workspace = true
-conformance-night-engine = { path = "../night-engine" }
-helio-seen.workspace = true
-helio-session.workspace = true
 helio-time.workspace = true
-helio-ui.workspace = true
 wgpu.workspace = true
 
 # Drawing takes minutes. `cargo xtask verify` leaves this package out, and the merge job runs it.

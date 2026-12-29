@@ -49,7 +49,6 @@ jobs:
       main: ${{ steps.make.outputs.main }}
       commit: ${{ steps.make.outputs.commit }}
       checks: ${{ steps.make.outputs.checks }}
-      by-hand: ${{ steps.make.outputs.by-hand }}
       state: ${{ steps.make.outputs.state }}
       why: ${{ steps.make.outputs.why }}
     steps:
@@ -72,7 +71,8 @@ jobs:
           # a text of the change.
           refuse() { printf 'state=%s\nwhy=%s\n' "$1" "$(head -n 1 <<< "$2" | cut -c 1-130)" >> "$GITHUB_OUTPUT"; sed 's/^/| /' <<< "$2"; exit 1; }
           [[ $CHANGE =~ ^[0-9]+$ && $HEAD =~ ^[0-9a-f]{40}$ ]] || refuse error "Name the number of a pull request and the full id of its commit"
-          git diff --quiet "$GITHUB_SHA" HEAD -- .github || refuse error "The merge job itself changed while this waited. Ask again"
+          # The nightly job has no part in this one.
+          git diff --quiet "$GITHUB_SHA" HEAD -- .github ':!.github/workflows/nightly.yml' ':!.github/libraries.sh' || refuse error "The merge job itself changed while this waited. Ask again"
           rules=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/$ONTO" --jq '[.[] | select(.type == "required_status_checks")] | length')
           [[ $rules != 0 ]] || refuse error "No rule guards $ONTO. The technical director has to switch it on again"
           gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" > pull.json
@@ -160,16 +160,20 @@ jobs:
           path: ${{ runner.temp }}/results
           retention-days: 14
 
-  # The tests that `verify` leaves out, because they take minutes.
+  # The tests that `verify` leaves out, because they take minutes. Three machines share them.
   slow:
     needs: make
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
       contents: read
     env:
       MACHINE: linux
-      PART: slow
+      PART: ${{ matrix.part }}/3
       MAIN: ${{ needs.make.outputs.main }}
       COMMIT: ${{ needs.make.outputs.commit }}
       CHECKS: ${{ needs.make.outputs.checks }}
@@ -186,7 +190,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: results-slow
+          name: results-slow-${{ matrix.part }}
           path: ${{ runner.temp }}/results
           retention-days: 14
 
@@ -243,6 +247,15 @@ jobs:
           shopt -s nullglob
           results=("$PWD"/handed/results-*/results.json)
           if [[ ${#results[@]} != 0 ]]; then
+            compared=true
+            .github/compare.sh "$COMMIT" linux arm > compared.txt 2>&1 || compared=false
+            sed 's/^/| /' compared.txt
+            if [[ $compared == false ]]; then
+              failed=$(sed -n 's/^same-bits: differs: /Linux and ARM differ: /p' compared.txt; sed -n 's/^FAIL  /Failed: /p' compared.txt)
+              [[ -z $failed ]] || refuse failure "$failed"
+              refuse error "The flights of Linux and ARM couldn't be compared. Ask again"
+            fi
+            results+=("$PWD/out/conformance/results.json")
             cargo xtask --in "$RUNNER_TEMP/next" settle "${results[@]}" 2> problems.txt || refuse failure "$(cat problems.txt)"
           fi
           git -C "$RUNNER_TEMP/next" diff --no-ext-diff --no-color "$COMMIT" -- conformance/register | tee settled.diff
@@ -291,7 +304,6 @@ jobs:
         env:
           MAIN: ${{ needs.make.outputs.main }}
           COMMIT: ${{ needs.make.outputs.commit }}
-          BY_HAND: ${{ needs.make.outputs.by-hand }}
         run: |
           say() { .github/say.sh "$HEAD" "$1" "$2"; exit 1; }
           [[ $(git rev-parse "refs/remotes/origin/$ONTO") == "$MAIN" ]] || say error "$ONTO moved meanwhile. Ask again"
@@ -315,12 +327,8 @@ jobs:
           fi
           now=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" --jq '[.state, .base.ref, .head.sha] | join(" ")')
           [[ $now == "open $ONTO $HEAD" ]] || say error "The pull request was closed or changed during the test"
-          if [[ $BY_HAND == true ]]; then
-            .github/say.sh "$HEAD" success "Tested with ${MAIN:0:7}. The technical director merges it by hand"
-            exit
-          fi
           # GitHub takes a status only for a commit that it has.
-          git push origin "$next:refs/heads/merge-job/$GITHUB_RUN_ID"
+          git push origin "$next:refs/heads/merge-job/$GITHUB_RUN_ID" || say error "GitHub refused the merge. The run says why"
           trap 'git push origin --delete "refs/heads/merge-job/$GITHUB_RUN_ID" || true' EXIT
           .github/say.sh "$next" success "Tested on GitHub's machines"
           git push origin "$next:refs/heads/$ONTO" || say error "$ONTO moved meanwhile, or refused it. Ask again"

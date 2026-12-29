@@ -327,9 +327,13 @@ fn not_measured(cases: &mut Cases) {
         ],
     );
     // Here the row passes on main, for each kind of place where it may run.
-    for (venue, end) in
-        [("graphics card", End::Well), ("design script", End::Well), ("software graphics", End::Naming("LAB-06")), ("headless mission", End::Naming("LAB-06"))]
-    {
+    for (venue, end) in [
+        ("graphics card", End::Well),
+        ("design script", End::Well),
+        ("software graphics", End::Naming("LAB-06")),
+        ("several machines", End::Naming("LAB-06")),
+        ("headless mission", End::Naming("LAB-06")),
+    ] {
         let change = move |f: &Folder| f.swap(LAB, PIXEL.3, &format!("venue = \"{venue}\"\nstate = \"passing\""));
         let machines = vec![machine(&[PIXEL.says("not here", &[])]), machine(&[PIXEL.says("not here", &[])])];
         let ask = move |f: &Folder| settled(f, &machines, end, &[f.files_in(".")?]);

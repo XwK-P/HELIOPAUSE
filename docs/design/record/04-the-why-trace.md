@@ -25,9 +25,9 @@ On a flight that goes on for days after a failure, the player may keep the loss 
 
 Four definitions, so that every program finds the same event:
 
-1. **The outcomes** of a test are its observed events of severity 3 or more. If there are none, they are those of the highest severity that was observed, and none if that is 0. From these, every event goes that is an ancestor of another one of them, so a burst goes when the explosion it caused stays. Two failures that have nothing to do with each other are two outcomes. They are ordered by severity, then by id, and four are kept. This is done when the test ends. A loss that only the inspection finds is added then, if it isn't an ancestor of one that stands there.
+1. **The outcomes** of a test are its observed events of severity 3 or more. If there are none, they are those of the highest severity that was observed, and none if that is 0. From these, every event goes that is an ancestor of another one of them, so a burst goes when the explosion it caused stays. Two failures that have nothing to do with each other are two outcomes. They are ordered by severity, then by id, and four are kept. This is done when the test ends. A loss that only the inspection finds is added on the page at that moment, if it isn't an ancestor of one that stands there. The row of the test stays as it was written (1.3).
 2. **The outcome,** where this folder speaks of one, is the first of them.
-3. **The free part** of an outcome is the first loss that led to it: walk back over observed events, and take the earliest one of severity 3 or more. If there is none, it is the outcome itself. Its part and its first observation are what 4.1 shows. This is done when the test ends, and stays as it was then. What the inspection finds goes into the trace and changes no free part.
+3. **The free part** of an outcome is the first loss that led to it: walk back over observed events, and take the earliest one of severity 3 or more. If there is none, it is the outcome itself. Its part and its first observation are what 4.1 shows. This is done when the test ends, and stays as it was then. What the inspection finds goes into the trace and changes no free part. A loss that it adds has its own free part from then on.
 4. **A trace** starts at an outcome. The player can also start one at any observed event of severity 1 or more, and at any reading that left its band: its mark on the strip has the control "Why?".
 
 An engine whose chamber bursts and then explodes has the explosion as outcome and "chamber, 0.4 s after the start" as free part. An engine that chugs and lives has the chugging as outcome, no loss and no Inquiry, and its trace can be asked for just the same. An engine that a rule stopped has the stop as outcome, and its trace leads back to what the rule saw.
@@ -54,7 +54,7 @@ We open it one step at a time because each answer is the next question. A chain 
 - **An order that a rule gave** is followed by the reading the rule acted on, and that by what made it read so (3.5).
 - **A fork** has one branch for each parent with a share of 10% or more. The largest comes first, at most five are drawn, and the rest is one line: "and 3 smaller ones". Equal shares stand in the order of time. Shares are printed only where the cause is a sum (wear, dose, fatigue, a burn's shortfall), as "57% of what went beyond the plan". On other links the wording of 4.8 says how much each mattered.
 - **An event with two children** is drawn once.
-- **An earlier test is where a trace ends.** Use from earlier firings is an origin, with a link to their pages. Each of them has its own trace if something passed a limit there.
+- **An earlier test is where a trace ends.** Use from earlier firings is an origin, with a link to their pages. Each of them has its own trace if something passed a limit there. In the same way the trace of a count that was ended by an inspection stops at what that found, with a link to the page of the firing it belongs to.
 - **The three wordings** (interface direction, 3.1): Plain is the sentence. Working adds the strip with the live value, the plan and the gap. Raw adds the row of the log as it is stored, but only fields that may be printed (3.2).
 
 ## 4.4 Which reading shows which event
@@ -103,7 +103,8 @@ The predicted trace alone would not do. It holds whatever the plan itself does w
 - **A reading shows an event that is there, and never makes one.** Noise can delay it or hide it. A threshold passed with no event behind it is at most a reading outside its band.
 - **"Seen"** is what the people and the camera at the stand see of every firing: a flame, its end, a burst, a tank that folds. It costs nothing, needs no sensor and gives no number.
 - **After `inspect`** means that the job is done (BEN 5.7), 2.0 days after the firing. The trace then gains what the wreck shows, and says so once on the test's page: "The inspection added two events." Until then a gap that the wreck may close says "The inspection may show more, on 8 January".
-- **A build or a frozen block as a cause** says something that no record knew: that this unit was weak, or that the design has a flaw. That takes the opened part, and it takes a finding: a flaw, or a strength or life that stands a tenth or more below the center of the belief. Without a finding the inspection says "Nothing found", and the build is neither shown as a cause nor listed at a gap. The build itself, with its date and quality level, is on record from the first day and stands in the biography.
+- **The inspection can find four things,** also several at once: a broken part, a flaw, a strength or life that stands a tenth or more below the center of the belief, and more wear than was expected. It says "Nothing found" only if it was none of them. The third takes a part that was opened after a loss. When wear is more than expected is in PRE-M3.
+- **A build or a frozen block as a cause** says something that no record knew: that this unit was weak, or that the design has a flaw. That takes a finding of the second or third kind: a flaw, or a low strength or life. Without one, the build is neither shown as a cause nor listed at a gap. More wear than expected isn't enough: it says how much was used and not why. The build itself, with its date and quality level, is on record from the first day and stands in the biography.
 - **The name of a mechanism** (3.8) needs more than the sight of a burst engine. It is known when the part has been inspected, or when the crossing that caused it is itself shown. A design, an order or a build among its causes doesn't make it known. Until then the sentence is "The pumps failed.", and the box at a gap names every mechanism's causes (4.5).
 - **A sensor counts only while it worked.** One that failed or was lost before the event doesn't show it. The two seconds after a burst are not evidence.
 - **The gauges on the tanks need no power** (BEN 1.8). The camera of the stand reads them. So they count as seen: they give a number, coarse as it is, and have no strip.
@@ -178,7 +179,8 @@ The page of a test without an Inquiry makes its list from the history, by the sa
 | `sensor-failed` | `ground-work/built`, `engine-part-failed` |
 | `command` | `decision` |
 | `command/engine.shutdown` | `abort`, `decision` |
-| `command/by-rule`, `abort/by-rule` | `band-left` |
+| `command/by-rule` | `band-left` |
+| `abort/by-rule` | `band-left`, `ground-work/inspected` |
 | `band-left` | `engine-started/spiked`, `engine-limit/pump-speed`, `engine-limit/throat-wall`, `engine-limit/turbine-temp`, `engine-limit/chug`, `engine-limit/oxygen-suction`, `engine-limit/fuel-suction`, `engine-limit/separation`, `engine-limit/wear`, `instability`, `tank-pressure`, `ran-out/dry`, `ran-out/line-empty`, `valve-failed`, `sensor-failed`, `command`, `decision` |
 
 - **A failure whose mechanism isn't known yet** takes the causes of every mechanism its part can have, by the table of parts in document 10 (FLR-M5) and the two kinds of wear F01 and F02. That holds for both lists: without it, the box would tell what the sentence leaves open.
@@ -205,6 +207,7 @@ Each sentence is chosen by type, word and quantity, and filled from the observat
 | `band-left/past-rule` | {Channel} read {value}. The rule's limit is {limit}. |
 | `band-left` | {Channel} read {value}. The band ended at {limit}. |
 | `abort/by-rule` | A rule of the Procedure stopped the test: "{its words}". |
+| `abort/by-rule`, by an inspection | The test ended before its first job, because {unit} can't be fired. |
 | `abort/by-hand` | The test was stopped by hand. |
 | `gate/go-past-limit` | The go was given with this past its limit: {shown as}, {value} of {limit}. |
 | `engine-started/lit` | The engine lit {value} s after the order. |
@@ -241,6 +244,8 @@ Each sentence is chosen by type, word and quantity, and filled from the observat
 | `ground-work/built` with a flaw | A flaw in the {part} of this unit, from when it was built. |
 | `ground-work/built` with less strength or life | The {part} of this unit held less than most. |
 | `ground-work/loaded` | {Value} of {contents} was loaded. |
+| `ground-work/inspected` with more wear than expected | The inspection of {firing} read more wear at the {part} of {unit} than expected: {value} rated lives, where {expected} was believed. |
+| `ground-work/inspected` with a loss | The inspection of {firing} found the {part} of {unit} broken. |
 
 - **`{what was done}`** is a phrase that the text pack holds for each control, for a switch one for each of its states: "the oxygen tank's vent was opened", "the engine was stopped", "the throttle was set to 0.70", "the igniter was set to 0.12 s after the propellant".
 - **`{phrase with …}`** is one for each value of a design, with a place for the number or the name: "a wall of steel", "injector holes of 2.5 mm", "a nozzle with area ratio 12", "a relief valve that opens at 8 bar". `{shown as}` is the name on the Bench in lower case.
@@ -398,6 +403,7 @@ The traces below are printed by [our script](checks/check_traces.py) from the ta
 - **70 s with the supplied load:** either tank can be the first to run dry. The supplied loads end within a few hundredths of a second of each other, and a unit's own mixture moves that by more.
 - **Oxygen tank at 1.05 bar, and the oxygen vent:** in about every second unit the pressure sinks so far that the engine chugs as well (BEN 5.6). The chugging then stands on top, because the lost suction is its cause. Without `oxygen_inlet` it has a gap below it.
 - **Alcohol gas supply off:** if the pumps race after the tank is gone, their burst stands on top of the crushed tank. The free part is the tank all the same.
+- **The steel tank:** about one barrel in twenty opens before the gas alone passes the rated pressure (BEN 5.6). Its trace has no sentence about the pressure in the tank, and the plan stands right below the opened skin.
 - **Many firings:** the number of firings, and whether the earlier use, the weak unit or both have a share of a tenth or more (4.8).
 - **Any way:** a branch "The {part} of this unit held less than most" is added when that has a share of a tenth or more and the inspection says so.
 

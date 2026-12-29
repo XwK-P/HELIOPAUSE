@@ -431,6 +431,15 @@ days = 2
 what = "Once the checks run, the merge job of docs/tech/07 merges what passes. Until then every pull request waits for you, unless you let someone else merge what a second reader has passed."
 
 [[package]]
+id = "ask/main-rule"
+title = "Let only tested changes into main"
+lane = "puyang"
+who = "Puyang"
+days = 2
+what = "Import a small file with a rule on GitHub, first for a practice branch and then for the main branch. About a minute each time. From then on nothing gets into the game's code but what the merge job has tested. Only the owner of the repository can add the rule."
+needs = ["ground/merge-job"]
+
+[[package]]
 id = "ask/licenses"
 title = "Choose the open source licenses"
 lane = "puyang"
@@ -452,7 +461,7 @@ title = "Unlock the Mac mini's screen"
 lane = "puyang"
 who = "Puyang"
 days = 1
-what = "About 15 minutes with the screen unlocked. A locked Mac draws no window, so the night engine's clip can't be recorded there and its speed can't be measured. We need it a few times until the benchmark is done, so a Mac that doesn't lock by itself during these weeks would save asking again."
+what = "About 15 minutes with the screen unlocked. A locked Mac draws no window, so the night engine's clip can't be recorded there and its speed can't be measured. We need it a few times until the night engine is judged, so a Mac that doesn't lock by itself during these weeks would save asking again."
 needs = ["ask/mac"]
 
 [[package]]
@@ -461,8 +470,8 @@ title = "Rent a Windows gaming PC for a day"
 lane = "puyang"
 who = "Puyang"
 days = 3
-what = "One day on a PC with a current gaming graphics card, to run the benchmark once (X-14)."
-needs = ["ask/budget"]
+what = "One day on a PC with a graphics card like an RTX 4060, rented online, to run the benchmark once (X-14). ground/windows-kit brings the steps and the price first, and ground/plume-cost makes the scene fast enough that one day is likely to do."
+needs = ["ask/budget", "ground/windows-kit", "ground/plume-cost"]
 
 [[package]]
 id = "ask/players"
@@ -662,10 +671,13 @@ lane = "tests"
 who = "test author"
 size = "S"
 if_fails = "Find the operation that differs between machines and replace it (X-08)."
-what = "The orbit test and a small throwaway touchdown test on GitHub's Apple, Windows and ARM machines (X-08). One result everywhere passes. Records the first baselines."
+what = "The orbit test and a small throwaway touchdown test on GitHub's Apple, Windows and ARM machines (X-08). One result everywhere passes. Records the first baselines, which block no change yet: that comes with stand/interfaces, together with a way to change results on purpose."
 needs = ["ground/probe", "ground/merge-job", "ask/budget"]
-owns = ["conformance/same-bits", "conformance/register/same-bits", "baselines", "prototypes/touchdown"]
-checks = ["TST-04", "TST-07"]
+owns = [
+  "conformance/same-bits", "conformance/register/same-bits", "baselines", "prototypes/touchdown",
+  "docs/tech/evidence/x08-same-bits.md",
+]
+checks = ["TST-07"]
 
 [[package]]
 id = "ground/picture-checks"
@@ -690,7 +702,7 @@ what = "Whether the drawn picture and the sound show what the simulation compute
 needs = ["ground/test-rules", "ground/night-engine", "ground/look-and-sound", "ground/picture-checks"]
 owns = [
   "conformance/night-engine", "conformance/register/night-engine", "conformance/night-engine-look",
-  "conformance/register/night-engine-look",
+  "conformance/register/night-engine-look", "conformance/night-engine-take", "conformance/night-engine-reduced-flash",
 ]
 checks = [
   "ART-01", "ART-02", "ART-03", "ART-04", "ART-05", "ART-06", "ART-07", "ART-08", "ART-09", "ART-10", "ART-11",
@@ -704,11 +716,10 @@ title = "Review the night engine's code"
 lane = "integration"
 who = "technical director"
 size = "S"
-what = "Its code was written before the test rules existed. A fresh thread reviews it under them and repairs it, before the Stand builds on it. The probe and the console panel do the same for the crates they take over."
+what = "Its code was written before the test rules existed. A fresh thread reviews it under them and repairs it, before the Stand builds on it. The two crates that draw follow in ground/drawing-review. The probe and the console panel do the same for the crates they take over."
 needs = ["ground/test-rules", "ground/night-engine-tests"]
 owns = [
-  "crates/helio-render", "crates/helio-render-plume", "crates/helio-shape", "crates/helio-shot",
-  "crates/helio-audio", "crates/helio-game", "crates/sim-propulsion", "crates/helio-seen", "crates/helio-core",
+  "crates/helio-shape", "crates/helio-shot", "crates/helio-audio", "crates/helio-game", "crates/sim-propulsion", "crates/helio-seen", "crates/helio-core",
   "crates/helio-driver", "crates/helio-ui", "crates/helio-session", "crates/helio-web",
 ]
 
@@ -729,10 +740,43 @@ lane = "tests"
 who = "builder"
 size = "S"
 if_fails = "Cut the cost of the slowest drawing step or replace it, before more is built on it (X-03)."
-what = "The night scene with a benchmark button on the Mac mini. Passes at 20 frames a second or better, a go-ahead to keep tuning toward 30 (X-03)."
-needs = ["judge/night-engine", "ask/mac"]
+what = "The night scene with a benchmark button on the Mac mini. Passes at 20 frames a second or better, a go-ahead to keep tuning toward 30 (X-03). A repair that changes the picture later measures again before it is merged."
+needs = ["ground/night-engine-tests", "ask/mac"]
 owns = ["bench/scene"]
+
+[[package]]
+id = "ground/plume-cost"
+title = "Halve what fire and steam cost"
+lane = "picture"
+who = "builder"
+size = "L"
+follows = "ground/night-engine"
+what = "At Recommended settings and 1440p fire and steam take 14.2 ms a picture on the Mac mini. On a PC with an RTX 4060 that would be about 9, and X-14 allows 4. So they are drawn faster before a PC is rented: at most 6.0 ms there, and 3.5 at the lowest settings and 1080p, where it was 6.98. The checks of the look still pass, and nobody should see a difference. It stops when its size is used up, and says what it reached."
+needs = ["ground/night-engine-tests", "ground/benchmark"]
+owns = ["crates/helio-render", "crates/helio-render-plume"]
 checks = ["ART-15"]
+
+[[package]]
+id = "ground/drawing-review"
+title = "Review the code that draws"
+lane = "integration"
+who = "technical director"
+size = "S"
+follows = "ground/engine-review"
+what = "The second half of the review of the night engine's code. It waits until fire and steam are drawn faster, because until then this code changes."
+needs = ["ground/engine-review", "ground/plume-cost"]
+owns = ["crates/helio-render", "crates/helio-render-plume"]
+
+[[package]]
+id = "ground/windows-kit"
+title = "Prepare the test on a Windows PC"
+lane = "tests"
+who = "builder"
+size = "S"
+follows = "ground/night-engine"
+what = "The night engine's own benchmark for Windows, at Recommended settings and 1440p, so simple that one double click measures and leaves one file to send back. Tried first on GitHub's Windows machine, which draws without a graphics card, so that the rented hour isn't lost to a crash. With it come the exact steps, the service and that day's price for Puyang. It rents nothing."
+needs = ["ground/benchmark", "ask/budget"]
+owns = ["bench/scene"]
 
 [[package]]
 id = "ground/windows-benchmark"
@@ -741,8 +785,8 @@ lane = "tests"
 who = "builder"
 size = "S"
 if_fails = "Cut the cost of the slowest drawing step or replace it, before more is built on it (X-14)."
-what = "The same benchmark on the rented PC. Passes at 40 frames a second or better (X-14)."
-needs = ["ground/benchmark", "ask/windows-day"]
+what = "The same benchmark on the rented PC, at Recommended settings and 1440p. Passes at 40 frames a second or better, with no drawing step over twice its row in docs/tech/03 (X-14)."
+needs = ["ground/windows-kit", "ground/plume-cost", "judge/night-engine", "ask/windows-day"]
 owns = ["bench/scene"]
 
 [[package]]
@@ -789,12 +833,23 @@ owns = ["docs/design/record"]
 
 [[package]]
 id = "ground/doc-teaching"
-title = "Design teaching and assists"
+title = "Design the first fifteen minutes"
 lane = "design"
 who = "design"
 size = "M"
-what = "Help, hints, Checkrides and the paths over the three walls, orbit first and docking later. The first firing and the first explained failure come first."
+what = "How a newcomer learns the game at the Stand, up to the first failure they understand: guided steps word for word, what counts as the player's own, and what the recording of a session must hold."
 needs = ["ground/look-and-sound"]
+owns = ["docs/design/teaching"]
+
+[[package]]
+id = "ground/doc-walls"
+title = "Design help beyond the Stand"
+lane = "design"
+who = "design"
+size = "M"
+follows = "ground/doc-teaching"
+what = "The second half of the teaching document: the rest of the first two hours, the steps of the suborbital flight first, then hints, Checkrides and the paths over the three walls, orbit first and docking later. Also what a returning player is shown, and how a second campaign begins. Nothing on the Stand waits for it."
+needs = ["ground/doc-teaching"]
 owns = ["docs/design/teaching"]
 
 [[package]]
@@ -865,19 +920,20 @@ title = "Freeze the Stand interfaces"
 lane = "core"
 who = "technical director"
 size = "M"
-what = "Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: the curve that maps light to the display, marks over the world drawn after exposure, and how fast the eye returns to the dark."
+what = "Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: the curve that maps light to the display, marks over the world drawn after exposure, and how fast the eye returns to the dark. From here on a change that alters a recorded result is refused, unless it carries the label \"alters results\", and then the merge job records the new one. The refusal and the label come together, because either alone would do harm. Also a short fixed list of what a player does on the screen and the core never hears of, such as selecting an instrument, lifting a guard or opening a page, because the guided steps wait for those acts, and the names of the controls around which a step can put its bracket."
 needs = [
   "ground/way-of-working", "ground/same-bits", "ground/merge-job", "judge/night-engine", "ground/benchmark",
-  "ground/windows-benchmark", "ground/picture-checks", "ground/doc-bench", "ask/budget", "ask/merging",
-  "ground/engine-review", "ground/doc-record", "ground/doc-procedures", "ground/validation-plan",
+  "ground/windows-benchmark", "ground/picture-checks", "ground/doc-bench", "ask/budget", "ask/merging", "ask/main-rule",
+  "ground/engine-review", "ground/doc-record", "ground/doc-procedures", "ground/doc-teaching",
+  "ground/validation-plan",
 ]
 owns = [
-  "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
+  ".github", "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
   "crates/helio-seen", "crates/helio-core", "crates/helio-terrain", "crates/helio-tiles",
   "crates/helio-content-tiles", "crates/helio-render-planet", "crates/helio-render-sky",
   "docs/tech/03-rendering-and-planets.md",
 ]
-checks = ["RUN-15", "REN-02", "REC-01", "REC-02", "PAC-01"]
+checks = ["TST-04", "RUN-15", "REN-02", "REC-01", "REC-02", "PAC-01", "TCH-01"]
 
 [[package]]
 id = "stand/tests"
@@ -908,7 +964,7 @@ title = "Run one engine live"
 lane = "core"
 who = "builder"
 size = "L"
-what = "Live steps for one fixed vehicle, commands, faults, copies and rewind to a gate of a firing."
+what = "Live steps for one fixed vehicle, commands, faults, copies and rewind to a gate of a firing. The clock with its rates, and Run Ahead to the next moment that needs the player, such as the open gate or a stand that is free again, because the crew needs days between two firings."
 needs = ["stand/interfaces", "stand/tests"]
 owns = ["crates/helio-world", "crates/helio-sched", "crates/helio-driver"]
 checks = ["ARC-03", "ARC-08", "ARC-09", "RUN-01", "RUN-03", "RUN-04", "RUN-16"]
@@ -1044,15 +1100,15 @@ title = "Load the game content"
 lane = "content"
 who = "builder"
 size = "M"
-what = "Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, the sentences of the Why trace, of Inquiries and of the choice after a test, the six firings of 1950 with which the campaign begins (REC 6.7), and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face."
-needs = ["stand/interfaces", "ground/doc-bench", "stand/tests"]
+what = "Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, the sentences of the Why trace, of Inquiries and of the choice after a test, the guided steps and glossary sentences for the first firing and the first failure, the six firings of 1950 with which the campaign begins (REC 6.7), and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face."
+needs = ["stand/interfaces", "ground/doc-bench", "ground/doc-teaching", "stand/tests"]
 owns = [
   "crates/helio-content", "crates/helio-content-load", "crates/helio-data", "packs/base/families/engine",
   "packs/base/families/tank", "packs/base/sites/stand", "packs/base/materials", "packs/base/pack.toml",
   "packs/base/text/stand", "packs/base/bodies/earth",
   "packs/base/campaign",
 ]
-checks = ["BEN-04", "REC-14", "PAC-24"]
+checks = ["BEN-04", "REC-14", "PAC-24", "TCH-02", "TCH-08"]
 covers = ["family-liquid-engine", "family-tank", "site-stand"]
 
 [[package]]
@@ -1085,8 +1141,8 @@ title = "Draw the Stand near final quality"
 lane = "picture"
 who = "builder"
 size = "L"
-what = "Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view."
-needs = ["stand/interfaces", "stand/shapes", "judge/night-engine", "stand/tests"]
+what = "Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view. Fire and steam cost no more on the Mac mini than after ground/plume-cost, and are measured there again before the package is finished."
+needs = ["stand/interfaces", "stand/shapes", "judge/night-engine", "ground/drawing-review", "stand/tests"]
 owns = ["crates/helio-render", "crates/helio-render-plume"]
 checks = [
   "REN-03", "REN-04", "REN-15", "REN-18", "CON-09", "PLT-03", "ART-21", "ART-22", "ART-23", "ART-27", "ART-28",
@@ -1109,14 +1165,15 @@ title = "Generate the stand Console"
 lane = "interface"
 who = "builder"
 size = "L"
-what = "The frame around every screen, with the clock, the seat, the alerts and the captions, which the Bench and the Why view then use. A Console laid out by rules from the Article, with the Line on every instrument, the Call at the Commit, controls that the player takes by hand and gives back, and cautions and warnings."
+what = "The frame around every screen, with the clock and its Run Ahead, the name of the place, which leads to the other places, the seat, the alerts and the captions, which the Bench and the Why view then use. A Console laid out by rules from the Article, with the Line on every instrument, the Call at the Commit, controls that the player takes by hand and gives back, and cautions and warnings. For a newcomer, one line that says the next step, a bracket around the control it means, a control that turns the steps off and on, and the sentence of a glossary term when it first comes up and whenever the player asks."
 needs = ["stand/interfaces", "stand/shapes", "ground/look-and-sound", "ground/doc-procedures", "stand/tests"]
 owns = ["crates/helio-ui-console", "crates/helio-ui"]
 checks = [
   "CON-08", "CON-19", "IFC-01", "IFC-02", "IFC-03", "IFC-05", "IFC-07", "IFC-08", "IFC-13", "IFC-18", "IFC-21",
-  "PAC-19",
+  "PAC-19", "TCH-07",
 ]
 covers = ["the-line", "the-call", "place-console"]
+tries = ["guided-steps"]
 
 [[package]]
 id = "stand/bench"
@@ -1150,7 +1207,7 @@ title = "Put the Stand together"
 lane = "integration"
 who = "builder"
 size = "L"
-what = "The playable program: start, fire, read, change, fire again. Joins bands, the Why trace, saves and the design calculation to the running simulation, adds replay to the headless program, and fixes what does not fit together."
+what = "The playable program: start, fire, read, change, fire again. Joins bands, the Why trace, saves and the design calculation to the running simulation, adds replay to the headless program, shows each guided step when the fact that starts it is there, and fixes what does not fit together. In a session with players, and only then, it writes what the player did on the screen to a file on that machine, each act with its time. Without it nobody could see afterwards when a player opened the Why trace or tried a Call."
 needs = [
   "stand/wiring", "stand/bands", "stand/why", "stand/saves", "stand/picture", "stand/sound", "stand/console",
   "stand/design", "stand/bench", "stand/why-view", "stand/tests",
@@ -1163,7 +1220,8 @@ checks = [
   "PRC-03", "PRC-06", "PLT-02", "SAV-02", "SAV-08", "CON-25", "BEN-08", "BEN-10", "BEN-11", "BEN-14", "BEN-16",
   "BEN-18", "BEN-19", "BEN-22", "BEN-26", "BEN-28", "BEN-29", "REC-05", "REC-06", "REC-08", "REC-09", "REC-10",
   "REC-13", "REC-18", "REC-19", "REC-20", "REC-22", "REC-23", "REC-28", "PAC-05", "PAC-07", "PAC-10", "PAC-12",
-  "PAC-13", "PAC-14", "PAC-16", "PAC-18", "PAC-21", "PAC-22", "PAC-23",
+  "PAC-13", "PAC-14", "PAC-16", "PAC-18", "PAC-21", "PAC-22", "PAC-23", "TCH-03", "TCH-04", "TCH-05",
+  "TCH-06", "TCH-09", "TCH-10", "TCH-11",
 ]
 
 [[package]]
@@ -1285,6 +1343,7 @@ owns = [
   "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
   "crates/helio-seen", "crates/helio-core",
 ]
+checks = ["PAC-25"]
 
 [[package]]
 id = "seat/tests"
@@ -1605,7 +1664,7 @@ size = "L"
 what = "Procedure statements for flight, the Copilot by axis and by phase, and taking an axis back."
 needs = ["judge/stand", "stand/procedures", "seat/wiring", "ground/doc-procedures", "seat/tests"]
 owns = ["crates/helio-procedure", "packs/base/procedures/suborbital"]
-checks = ["PRC-05"]
+checks = ["PRC-05", "PAC-26", "PAC-27", "PAC-35", "PAC-36"]
 extends = ["GNC-M18"]
 covers = ["copilot", "proc-suborbital"]
 
@@ -1618,7 +1677,7 @@ size = "L"
 what = "A cockpit of a few dozen working controls from the Article, with stick, throttle, keyboard and gamepad."
 needs = ["judge/stand", "stand/console", "seat/shapes", "seat/tests"]
 owns = ["crates/helio-ui-console", "crates/helio-ui-cockpit", "crates/helio-ui-input"]
-checks = ["ART-32", "IFC-09", "IFC-14", "IFC-16", "IFC-17"]
+checks = ["ART-32", "IFC-09", "IFC-14", "IFC-16", "IFC-17", "PAC-32", "PAC-33", "PAC-38"]
 covers = ["place-seat"]
 
 [[package]]
@@ -1661,8 +1720,8 @@ title = "Help a first-time pilot"
 lane = "interface"
 who = "builder"
 size = "M"
-what = "Guided steps, radio hints, and every reading as a sentence, a gauge or full data, as far as an assisted newcomer needs them for this flight."
-needs = ["judge/stand", "ground/doc-teaching", "seat/copilot", "seat/tests"]
+what = "More guided steps, which go on from the file and the line of the Stand, radio hints, and every reading as a sentence, a gauge or full data, as far as an assisted newcomer needs them for this flight."
+needs = ["judge/stand", "ground/doc-walls", "seat/copilot", "seat/tests"]
 owns = ["crates/helio-ui-help", "packs/base/text/help"]
 checks = ["IFC-20"]
 covers = ["guided-steps", "wording", "hints"]
@@ -1695,7 +1754,7 @@ owns = [
 ]
 checks = [
   "RUN-19", "SAV-25", "PRC-16", "REN-21", "TST-03", "TST-11", "TST-19", "PLT-04", "PLT-06", "PLT-08",
-  "PLT-11",
+  "PLT-11", "PAC-28", "PAC-29", "PAC-30", "PAC-31", "PAC-34", "PAC-37", "PAC-39",
 ]
 
 [[package]]
@@ -1795,7 +1854,7 @@ title = "Build the two-line schedule"
 lane = "interface"
 who = "builder"
 size = "M"
-what = "The first Manifest, with Run Ahead to carry the clock."
+what = "The first Manifest, along which the Run Ahead of the Stand carries the clock."
 needs = ["handover/interfaces", "ground/doc-sites", "handover/tests"]
 owns = ["crates/helio-ui-manifest"]
 covers = ["place-manifest", "run-ahead"]
@@ -2232,7 +2291,7 @@ size = "L"
 what = "A new campaign from the first firing to the first hand-over, a start screen that puts a player in a seat within five minutes, the orbit Scenario with its Copilot, and the path over the orbit wall."
 needs = [
   "orbit/workforce", "orbit/planner", "orbit/families", "orbit/launcher", "orbit/procedures",
-  "ground/doc-teaching", "ground/campaign", "orbit/tests",
+  "ground/doc-walls", "ground/campaign", "orbit/tests",
 ]
 owns = [
   "crates/helio-ui-help", "crates/helio-ui-manifest", "crates/helio-ui-start", "packs/base/text",
@@ -2277,7 +2336,7 @@ size = "L"
 what = "The same for the agency, its people and its Record."
 needs = [
   "judge/handover", "ground/campaign", "ground/doc-envelopes", "ground/doc-crew", "ground/doc-sites",
-  "ground/doc-teaching", "ground/doc-certification",
+  "ground/doc-walls", "ground/doc-certification",
 ]
 owns = ["prototypes/agency"]
 tries = [
@@ -2345,7 +2404,7 @@ lane = "design"
 who = "design"
 size = "S"
 what = "How a newcomer learns to dock, one axis at a time, from a decision to a latch."
-needs = ["judge/orbit", "ground/doc-teaching"]
+needs = ["judge/orbit", "ground/doc-walls"]
 owns = ["docs/design/docking"]
 
 [[package]]

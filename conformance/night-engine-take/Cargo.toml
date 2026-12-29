@@ -1,0 +1,18 @@
+[package]
+name = "conformance-night-engine-take"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+conformance-night-engine-look = { path = "../night-engine-look" }
+conformance-register.workspace = true
+
+# Filming takes minutes. `cargo xtask verify` leaves this package out, and the merge job runs it.
+[package.metadata.conformance]
+slow = true

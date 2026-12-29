@@ -424,7 +424,7 @@ fn other_machines(cases: &mut Cases) {
     const LOAD: &str = "load carried";
     const DAY: &str = "clock error after a day";
     const LOAD_REPORT: &str = r#"report("LAB-02", "load carried", error);"#;
-    for venue in ["software graphics", "graphics card"] {
+    for venue in ["software graphics", "graphics card", "several machines"] {
         let moved = move |f: &Folder, quantity: &str| edit_row(f, ROWS, quantity, "venue", &format!("venue = {venue:?}"));
         cases.fault(&format!("a passing row on {venue} that no test reports"), &["LAB-02", ROWS], move |f| moved(f, LOAD));
         cases.fault(&format!("a miss on {venue} that no test reports"), &["LAB-06", ROWS], move |f| moved(f, "heat given"));
@@ -449,7 +449,7 @@ fn other_machines(cases: &mut Cases) {
     cases.honest("a passing row of a mission that no test reports", |f| edit_row(f, ROWS, LOAD, "venue", "venue = \"headless mission\""));
 }
 
-/// Only on the graphics venues may a test say that this machine can't measure.
+/// Only on the venues that need more than this machine may a test say that it can't measure.
 fn not_here(cases: &mut Cases) {
     const RIGHT: &str = r#"conformance_register::not_here("LAB-02", "load carried", "no graphics driver")"#;
     let step = |f: &Folder, venue: &str, call: &str| {
@@ -457,7 +457,7 @@ fn not_here(cases: &mut Cases) {
         let report = r#"report("LAB-02", "load carried", error)"#;
         f.write(TESTS, &tests(&format!("if lab::driver().is_none() {{\n        {call};\n    }} else {{\n        {report};\n    }}"), ""))
     };
-    for venue in ["software graphics", "graphics card"] {
+    for venue in ["software graphics", "graphics card", "several machines"] {
         cases.honest(&format!("not_here for a row on {venue}"), move |f| step(f, venue, RIGHT));
     }
     for venue in ["component test", "headless mission"] {

@@ -1,9 +1,3 @@
-//! Tests of the project's own rules. Each plants copies of a tiny repository, some with one fault and some honest, and
-//! counts how often `cargo xtask` is wrong about them.
+//! Tests of the project's own rules. What they plant and how they count is in `conformance/rules-planting`.
 
-mod cases;
-mod folder;
-pub mod lab;
-
-pub use cases::{Cases, Outcome, Tally, Wrong, ready, xtask};
-pub use folder::{Folder, Planted};
+pub use conformance_rules_planting::*;

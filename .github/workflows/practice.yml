@@ -1,4 +1,4 @@
-# Whether GitHub lets a job push a merge whose workflow files are all on another branch already. Only for the practice branch.
+# Whether the tests of our own rules hold on a Mac and on Windows too, before the next night. Only for the practice branch.
 name: Practice
 on:
   push:
@@ -11,32 +11,30 @@ defaults:
     shell: bash
 
 jobs:
-  push:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+  elsewhere:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { machine: windows, on: windows-2025 }
+          - { machine: mac, on: macos-15 }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 60
     permissions:
-      contents: write
+      contents: read
     env:
-      GIT_AUTHOR_NAME: github-actions[bot]
-      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-      GIT_COMMITTER_NAME: github-actions[bot]
-      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      CARGO_TERM_COLOR: never
+      MACHINE: ${{ matrix.machine }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: practice
           fetch-depth: 0
+          persist-credentials: false
       - run: |
-          try() {
-            if git push origin "$2:refs/heads/merge-job/$GITHUB_RUN_ID-$1"; then
-              echo "ANSWER $1: allowed"
-              git push origin --delete "refs/heads/merge-job/$GITHUB_RUN_ID-$1"
-            else
-              echo "ANSWER $1: refused"
-            fi
-          }
-          merge() { git commit-tree "$(git merge-tree --write-tree "$1" "$2")" -p "$1" -p "$2" -m "Practice: a merge with a workflow file"; }
-          main=$(git rev-parse HEAD)
-          head=$(git rev-parse origin/practice-change)
-          git diff --name-status "$main" "$head" -- .github/workflows
-          try with-one-deleted "$(merge "$main" "$head")"
+          source .github/ready.sh
+          curl --fail --silent --show-error --location "https://github.com/$GITHUB_REPOSITORY/releases/download/libraries/$MACHINE.tar.zst" | zstd -d | tar -xf - || rm -rf target
+          cargo xtask fetch
+          passed=true
+          cargo test --locked --package conformance-rules-planting || passed=false
+          cargo xtask conform --quick || passed=false
+          [[ $passed == true ]]
