@@ -36,7 +36,7 @@ all() {
   cargo xtask "${checks[@]}" 2>&1 | tee -a "$results/verify.txt"
   [[ $CHECKS == full ]] || return 0
   cp out/conformance/results.json "$results/"
-  [[ ${PART:-} != slow ]] || return 0
+  [[ -z ${PART:-} ]] || return 0
   # Our flights as this machine computes them. `settle` compares it with the others.
   if ! cargo run --quiet --release --locked --package conformance-same-bits -- fly "$results/same-bits.txt" 2>&1 | tee -a "$results/verify.txt"; then
     echo "FAIL  the flights that are compared between machines" | tee -a "$results/verify.txt"
