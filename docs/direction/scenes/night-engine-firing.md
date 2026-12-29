@@ -309,6 +309,8 @@ Voices are optional for X-01, because the speech tool is not chosen yet (technic
 | Cutoff command | TEST CONDUCTOR | "Shutdown." |
 | A few seconds after the last flow | TEST CONDUCTOR | "Shutdown at fourteen seconds. All channels recorded. Good test." |
 
+These are the lines of the first build. The whole list for the Stand is the Procedures design's (its section 4.9): it adds the gate's roll call and what is said after a stop, a fault or a loss, and it ties each line to the instrument that shows its moment.
+
 The loop travels by wire, so at the observation point "Ignition" arrives with the light and three seconds before the sound. That is the first lesson in delay, and the game will teach it again at every distance up to the heliopause.
 
 **Should.** The stand's own loudspeaker repeats "All personnel stand clear" across the site. At position C the player hears it twice: at once on the loop, and three seconds later, faint, through the air. It costs almost nothing and it plants the delay before the engine lights.

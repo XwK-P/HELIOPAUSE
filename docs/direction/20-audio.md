@@ -161,16 +161,17 @@ Every callout is templated text before it is voice (GDD 9.6). The loop says five
 | A step | "Recorders on." | The Procedure reaching the step |
 | A gate | "Propulsion is go." | Each gate limit beside its live value (GDD 5.7) |
 | An event | "Mainstage." | The simulation's event log, as far as an instrument shows it |
-| An alert | "Chamber pressure low." | An instrument outside its limit |
+| An alert | "Chamber pressure low." | An instrument outside its limit, where a position on the loop watches that system |
 | A hint | "Your high point is climbing. What is your low point doing?" | A simulation fact that an instrument shows, such as a trace leaving its band. Hints are Help. They go from a question to a cue to a demonstration, and the teaching document owns them (GDD 8.3) |
 
+- **Must.** Which of the five kinds a place uses is said by the design of that place. At the Stand the loop has one speaker, TEST CONDUCTOR, who says steps, the gate and events. No caution and no warning is spoken there: they have their sounders (Procedures design 4.9).
 - **Must.** A hint is a callout like any other: captioned, late by the light time and lost in the blackout (GDD 8.3). A flight controller's voice speaks it, never a narrator's.
 - **Must.** The loop says only what an instrument shows. It never knows more than the agency knows, and it never warns before the instrument does.
 - **Must.** Phrases are short, in a fixed order and from fixed lists: who is called, who is calling, the message. Numbers are spoken as an operator would speak them, and a unit is said once.
-- **Must.** The tone is the game's: earnest, dry and warm (GDD 9.2). Nobody shouts, cheers or despairs. A good test ends with "Good test." A loss is reported in the same voice as anything else, and that restraint is where the weight comes from.
-- **Must.** The loop does not chatter. When calls queue behind one another at the speaker's end, a call that would have to wait more than two seconds to be spoken is dropped from the voice and kept in the caption log. This has nothing to do with light time, which delays a call and never drops it. During a dynamic phase the highest priority call wins.
+- **Must.** The tone is the game's: earnest, dry and warm (GDD 9.2). Nobody shouts, cheers or despairs. "Good test." means that the test gave its data and nothing else, so it is said of a loss too, as in the game design's own sample: "The engine is gone. All channels recorded. Good test." It is left out when not every channel was recorded (Procedures design 4.9). A loss is reported in the same voice as anything else, and that restraint is where the weight comes from.
+- **Must.** The loop does not chatter. When calls queue behind one another at the speaker's end, a call that would have to wait more than two seconds to be spoken is dropped from the voice and kept in the caption log. This has nothing to do with light time, which delays a call and never drops it. During a dynamic phase the highest priority call wins. A gate's roll call is one call: its lines are said in turn, and none is dropped for waiting behind the one before.
 - **Must.** A name the player typed is shown in the caption and never spoken (GDD 9.6).
-- **Should.** At a Commit Gate the positions answer in turn, one short "go" or "no go" for each group of gate limits. It is the gate's own state read aloud, and it gives the player the rhythm of a real count.
+- **Should.** At a Commit Gate the loop answers in turn, one short "go" or "no go" for each row of the gate: "Oxygen level is go." Where one speaker has the whole loop, as at the Stand, that speaker reads every row (Procedures design 4.9). A roll call has at most six lines. A gate with more rows than that is called by the rows that read no go, five of them at most, and one last line: "All other limits are go.", or how many more are no go. It is the gate's own state read aloud, and it gives the player the rhythm of a real count.
 
 ### 5.3 The signal
 
@@ -193,9 +194,9 @@ The loop is a simulated signal (GDD 9.6).
 
 | Sound | What it is | Rule |
 |---|---|---|
-| The alert | One short, calm pair of notes, the same in every place | Sounds once when an Attention Point raises an alert (GDD 5.14). The player is alerted, never called: it does not repeat or nag |
+| The alert | One short, calm pair of notes, the same in every place | Sounds once when an Attention Point raises an alert for a place the player is not in (GDD 5.14). In the place itself the instruments and their sounders speak (Procedures design 4.7). The player is alerted, never called: it does not repeat or nag |
 | A warning | The Console's sounder, repeating in a fixed rhythm | Sounds when a warning annunciator lights, and stops when the player acknowledges it |
-| A caution | One stroke of a second sounder | Sounds once when a caution annunciator lights |
+| A caution | One stroke of a second sounder | Sounds once when a caution annunciator lights. A reading that flickers about its limit is one caution and one stroke, until its annunciator has gone dark (Procedures design 4.5) |
 | A control | The control's own mechanical sound | World sound (section 2.4) |
 | The Commit | One firm, dry, mechanical sound, the same everywhere in the game | Sounds when the player Commits, and at no other time |
 
@@ -327,8 +328,7 @@ The audio direction adds five things that the game design document does not alre
 |---|---|
 | The speech tool and its license, and how many voices a phrase bank can afford | Technical design 06 |
 | The music: written as notes and played by the game, or bought (section 7.3) | Executive producer, after one trial piece |
-| The list of console positions and their call signs. This document supplies how they sound. The campaign design gives no such list: it names the Crew of Era I and says where Consoles stand away from Earth (campaign design 2.14, 3.4 and 6.5) | The Procedure language and the Console (GDD 14.4) |
-| The warning as a level above the caution. The design and the simulation name the caution and the alert. The warning is the direction's proposal, shared with the interface direction | The Procedure language and the Console |
+| The list of console positions and their call signs beyond the Stand, where the loop has one speaker, TEST CONDUCTOR (Procedures design 4.9). This document supplies how they sound. The campaign design gives no such list: it names the Crew of Era I and says where Consoles stand away from Earth (campaign design 2.14, 3.4 and 6.5) | The Procedure language and the Console (GDD 14.4) |
 | The sonic boom, which the simulation leaves out | Simulation |
 | How the simulation's level for a zone of the vehicle becomes sound in the cabin: the wall's loss by frequency, and the cabin's own air | Simulation and audio direction |
 | Absorption of sound in air that is not Earth's. The simulation's formula is for Earth's air | Simulation |
