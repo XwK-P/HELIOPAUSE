@@ -1,14 +1,32 @@
-//! Experiment X-03: a fixed test, filmed from every camera, with its frames timed.
+//! Experiments X-03 and X-14: a fixed firing, filmed from every camera, with its frames timed.
 
 mod report;
 
 use helio_command::Command;
 use helio_view::{Step, View};
 
-pub use report::{Card, GOALS, GoAhead, Goal, Machine, PassTime, PassTimes, Report};
+pub use report::{Card, GoAhead, Machine, PassTime, PassTimes, Report, summary};
 
-/// The picture is always this size inside, whatever the window.
-pub const SIZE: [u32; 2] = [1920, 1080];
+/// What a run draws, and how fast that has to be.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Test {
+    /// Its row in docs/tech/09.
+    pub id: &'static str,
+    /// Its name among the renderer's qualities.
+    pub quality: &'static str,
+    /// The picture is always this size inside, whatever the window.
+    pub size: [u32; 2],
+    /// Frames a second: the budget of docs/tech/08, section 5, and one and a half times that, the least to go ahead.
+    pub goal: f64,
+    pub least: f64,
+}
+
+/// For Puyang's Mac mini.
+pub const MINIMUM: Test = Test { id: "X-03", quality: "Minimum", size: [1920, 1080], goal: 30.0, least: 20.0 };
+/// For a Windows PC with a card like an RTX 4060.
+pub const RECOMMENDED: Test = Test { id: "X-14", quality: "Recommended", size: [2560, 1440], goal: 60.0, least: 40.0 };
+/// What the browser version measures at.
+pub const SIZE: [u32; 2] = MINIMUM.size;
 /// Length of the measured part, s.
 pub const LENGTH: f32 = 40.0;
 /// The engine runs from 10 s to 36 s, so that the last cameras see all the steam there will be.

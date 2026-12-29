@@ -1,4 +1,4 @@
-//! Runs the benchmark (experiment X-03): no waiting for the screen, a fixed picture size, every
+//! Runs the benchmark (experiments X-03 and X-14): no waiting for the screen, a fixed picture size, every
 //! frame timed. Then says what came out, on screen and in two files.
 
 use std::path::{Path, PathBuf};
@@ -6,10 +6,10 @@ use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use bevy::prelude::*;
-use bevy::render::renderer::RenderAdapterInfo;
+use bevy::render::renderer::{RenderAdapterInfo, RenderDevice};
 use bevy::time::Real;
 use bevy::window::{PresentMode, PrimaryWindow};
-use helio_ui::benchmark::{Machine, PassTimes, Report, Sample, Stage};
+use helio_ui::benchmark::{MINIMUM, Machine, PassTimes, RECOMMENDED, Report, Sample, Stage, summary};
 
 use crate::desk::{Desk, DeskSystems};
 use crate::picture::Drawn;
@@ -25,8 +25,12 @@ impl Plugin for BenchmarkPlugin {
 
 const HIDDEN: &str = "Nothing was drawn, because the window was hidden or nobody is connected to this computer's screen. \
                       Run it again with the window in front, or with --no-window.";
-/// A picture that takes this long isn't slow, it is not drawn at all, s.
-const LONGEST_WAIT: f32 = 5.0;
+/// Without a card one picture can take ten seconds, and the whole run hours.
+const NO_CARD: &str = "This computer has no graphics card that the game can use, or its driver is missing. \
+                       With --quick and a small --inside the benchmark runs all the same, to see that it works.";
+const LEFT: &str = "The benchmark was stopped before its end.";
+/// A picture that takes this long isn't slow, it is not drawn at all, s. The second is for a machine without a card.
+const LONGEST_WAIT: [f32; 2] = [5.0, 60.0];
 
 #[derive(Resource, Default)]
 pub struct Bench {
@@ -36,6 +40,9 @@ pub struct Bench {
     passes: PassTimes,
     memory: Arc<Mutex<Option<u64>>>,
     memory_asked: f32,
+    graphics_memory: Option<u64>,
+    /// Of this run so far, when it measures more than one quality.
+    reports: Vec<Report>,
     pub outcome: Option<Outcome>,
 }
 
@@ -63,24 +70,35 @@ fn vsync(desk: Res<Desk>, mut window: Single<&mut Window, With<PrimaryWindow>>) 
     }
 }
 
-fn measure(mut desk: ResMut<Desk>, mut bench: ResMut<Bench>, timing: Res<Timing>, drawn: Res<Drawn>, time: Res<Time<Real>>) {
+fn measure(
+    mut desk: ResMut<Desk>,
+    mut bench: ResMut<Bench>,
+    timing: Res<Timing>,
+    drawn: Res<Drawn>,
+    time: Res<Time<Real>>,
+    adapter: Res<RenderAdapterInfo>,
+    device: Res<RenderDevice>,
+) {
     let Some(run) = desk.session.benchmark() else {
         bench.waited = 0.0;
         return;
     };
+    let software = adapter.device_type == wgpu::DeviceType::Cpu;
     // Behind another window nothing is drawn, and the empty frames that follow each other then would look fast.
     let since = if drawn.building { 0.0 } else { bench.waited + time.delta_secs() };
     let fresh = std::mem::replace(&mut bench.pictures, drawn.pictures) != drawn.pictures;
     bench.waited = if fresh { 0.0 } else { since };
-    if bench.waited > LONGEST_WAIT {
+    let hidden = bench.waited > LONGEST_WAIT[usize::from(software)];
+    if hidden || software && !desk.options.quick {
         desk.session.stop();
-        bench.outcome = Some(Outcome::Stopped(HIDDEN));
+        bench.outcome = Some(Outcome::Stopped(if hidden { HIDDEN } else { NO_CARD }));
         return;
     }
     if run.stage() == Stage::Settling {
         bench.passes = PassTimes::default();
         *bench.memory.lock().unwrap_or_else(PoisonError::into_inner) = None;
         bench.memory_asked = 0.0;
+        bench.graphics_memory = None;
         bench.outcome = None;
         return;
     }
@@ -88,6 +106,8 @@ fn measure(mut desk: ResMut<Desk>, mut bench: ResMut<Bench>, timing: Res<Timing>
     if run.progress() >= bench.memory_asked {
         bench.memory_asked += 0.45;
         look_at_memory(bench.memory.clone());
+        let on_card = device.wgpu_device().generate_allocator_report().map(|r| r.total_reserved_bytes);
+        bench.graphics_memory = bench.graphics_memory.max(on_card);
     }
     if !fresh {
         return;
@@ -104,35 +124,54 @@ fn finish(mut desk: ResMut<Desk>, mut bench: ResMut<Bench>, adapter: Res<RenderA
         return;
     };
     let report = Report {
-        build: env!("CARGO_PKG_VERSION").into(),
+        test: desk.test,
+        build: option_env!("HELIO_BUILD").unwrap_or(env!("CARGO_PKG_VERSION")).into(),
         machine: machine(&adapter),
         quality: desk.quality_name().into(),
-        size: desk.options.inside.unwrap_or(report.size),
+        size: desk.options.inside.unwrap_or(desk.test.size),
         window: if desk.options.no_window { [0, 0] } else { [window.physical_width(), window.physical_height()] },
         vsync: "asked off",
         passes: bench.passes.list(),
         peak_memory: *bench.memory.lock().unwrap_or_else(PoisonError::into_inner),
+        graphics_memory: bench.graphics_memory,
         ..report
     };
     println!("{}", report.text());
+    bench.reports.push(report.clone());
+    let more = desk.options.benchmark_both && desk.test == RECOMMENDED;
+    // The first result is saved at once, because the second might never come.
+    let reports = if more { bench.reports.clone() } else { std::mem::take(&mut bench.reports) };
+    let saved = save_beside(reports, desk.options.out.clone());
+    if more {
+        desk.test = MINIMUM;
+        desk.session.start_benchmark();
+    } else {
+        bench.outcome = Some(Outcome::Measured(Box::new(report), saved));
+    }
+}
+
+/// Saves on a thread of its own. The first time, a Mac asks the player whether the game may write in their Documents.
+fn save_beside(reports: Vec<Report>, folder: Option<String>) -> Saved {
     let saved = Saved::default();
-    bench.outcome = Some(Outcome::Measured(Box::new(report.clone()), saved.clone()));
-    // The first time, a Mac asks the player whether the game may write in their Documents.
-    let folder = desk.options.out.clone();
+    let told = saved.clone();
     std::thread::spawn(move || {
-        let result = save(&report, folder.as_deref());
+        let result = save(&reports, folder.as_deref());
         match &result {
             Ok(path) => info!("saved {}", path.display()),
             Err(problem) => error!("{problem}"),
         }
-        *saved.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(result);
+        *told.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(result);
     });
+    saved
 }
 
 /// A benchmark asked for on the command line ends the program.
-fn leave(desk: Res<Desk>, bench: Res<Bench>, mut exit: MessageWriter<AppExit>) {
+fn leave(desk: Res<Desk>, mut bench: ResMut<Bench>, mut exit: MessageWriter<AppExit>) {
     if !desk.options.benchmark {
         return;
+    }
+    if bench.outcome.is_none() && desk.session.benchmark().is_none() {
+        bench.outcome = Some(Outcome::Stopped(LEFT));
     }
     match &bench.outcome {
         Some(Outcome::Measured(_, saved)) => {
@@ -159,16 +198,21 @@ fn machine(adapter: &RenderAdapterInfo) -> Machine {
     }
 }
 
-fn save(report: &Report, folder: Option<&str>) -> Result<PathBuf, String> {
+/// Saves everything that this run has measured so far.
+fn save(reports: &[Report], folder: Option<&str>) -> Result<PathBuf, String> {
     let folder = folder.map(PathBuf::from).or_else(documents).unwrap_or_else(|| PathBuf::from("."));
     let text = folder.join("benchmark.txt");
+    let texts: Vec<_> = reports.iter().map(Report::text).collect();
+    let head = if reports.len() > 1 { summary(reports) + "\n" } else { String::new() };
     let write = || {
         std::fs::create_dir_all(&folder)?;
-        keep_earlier(&folder)?;
-        std::fs::write(&text, report.text())?;
-        std::fs::write(folder.join("benchmark.json"), report.json())
+        if reports.len() == 1 {
+            keep_earlier(&folder)?;
+        }
+        std::fs::write(&text, head + &texts.join("\n"))?;
+        std::fs::write(folder.join("benchmark.json"), reports.iter().map(Report::json).collect::<String>())
     };
-    write().map(|()| text).map_err(|e| format!("The result could not be saved in {}: {e}", folder.display()))
+    write().map(|()| text.clone()).map_err(|e| format!("The result could not be saved in {}: {e}", folder.display()))
 }
 
 /// The result that is there gets the next free number, so that two can be compared.
@@ -229,13 +273,21 @@ fn memory() -> Option<u64> {
     amount(&line.replace(" kB", "K"))
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+/// The most main memory the program has ever used. What lies on the graphics card isn't in it.
+#[cfg(target_os = "windows")]
+fn memory() -> Option<u64> {
+    let ask = format!("(Get-Process -Id {}).PeakWorkingSet64", std::process::id());
+    let out = Command::new("powershell").args(["-NoProfile", "-NonInteractive", "-Command", &ask]).stdin(Stdio::null()).output().ok()?;
+    amount(&String::from_utf8(out.stdout).ok()?)
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
 fn memory() -> Option<u64> {
     None
 }
 
 /// `1234K`, `321M+` or `2G` in bytes.
-#[cfg_attr(not(any(target_os = "macos", target_os = "linux")), allow(dead_code))]
+#[cfg_attr(not(any(target_os = "macos", target_os = "linux", target_os = "windows")), allow(dead_code))]
 fn amount(text: &str) -> Option<u64> {
     let text = text.trim().trim_end_matches(['+', '-']);
     let unit = match text.chars().last()? {
@@ -264,6 +316,22 @@ mod tests {
         for kind in ["txt", "json"] {
             let read = |name: &str| std::fs::read_to_string(folder.join(format!("{name}.{kind}"))).unwrap();
             assert_eq!(["benchmark-1", "benchmark-2", "benchmark"].map(read), ["first", "second", "third"]);
+        }
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_run_of_two_ends_in_one_file() {
+        let folder = std::env::temp_dir().join(format!("heliopause-benchmark-both-{}", std::process::id()));
+        let samples = [(0, Sample { frame: 0.01, ..default() })];
+        let report = |test: helio_ui::benchmark::Test| Report { test, quality: test.quality.into(), ..Report::from_samples(&samples).unwrap() };
+        let reports = [report(RECOMMENDED), report(MINIMUM)];
+        for run in [1, 2] {
+            save(&reports[..1], folder.to_str()).unwrap();
+            let text = std::fs::read_to_string(save(&reports, folder.to_str()).unwrap()).unwrap();
+            assert!(text.starts_with("Recommended") && text.contains("(X-14)") && text.contains("(X-03)"), "{text}");
+            let json = std::fs::read_to_string(folder.join("benchmark.json")).unwrap();
+            assert_eq!((json.lines().count(), std::fs::read_dir(&folder).unwrap().count()), (2, 2 * run));
         }
         std::fs::remove_dir_all(&folder).unwrap();
     }
