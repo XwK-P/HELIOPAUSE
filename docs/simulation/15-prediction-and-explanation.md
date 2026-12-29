@@ -314,7 +314,7 @@ What remains late in the burn is mostly how long the engine will still run. A ta
 
 ### PRE-M9 Range of demonstrated conditions
 
-**F1, Tuned limits.** The range says where a vehicle block and a procedure have been shown to work together. A flight can run unattended only inside it. Each pair stores up to 32 certifying flights (PRE-M6), each as a point in the 13 measured conditions below, divided by the length scale, with the Site that it started from and a flag for a crew aboard. These two don't enter the distance. A flight is compared only with stored flights that have the same Site and the same flag. So flights without a crew never cover the first flight of a procedure with one, and flights from one Site never cover the first from another, whose water, gas and weather are its own. A procedure that starts away from any Site has none to match. When the list is full, a new flight replaces whichever stored one lies closest to another of the same Site and flag, and the oldest if no two are alike.
+**F1, Tuned limits.** The range says where a vehicle block and a procedure have been shown to work together. A flight can run unattended only inside it. Each pair stores up to 32 certifying flights (PRE-M6), each as a point in the 13 measured conditions below, divided by the length scale, with the Site that it started from, the Site where it came down, and a flag for a crew aboard. These three don't enter the distance. A flight is compared only with stored flights that have the same two Sites and the same flag. So flights without a crew never cover the first flight of a procedure with one, and flights from one Site never cover the first from another, whose water, gas and weather are its own. A landing at one Site shows nothing about another either, with other ground, air and guidance. A procedure that starts away from any Site, or ends in a splashdown or a landing away from one, has none to match there. When the list is full, a new flight replaces whichever stored one lies closest to another of the same Sites and flag, and the oldest if no two are alike.
 
 | Condition | Length scale | Harsher is |
 |---|---|---|
@@ -328,6 +328,7 @@ What remains late in the burn is mostly how long the engine will still run. A ta
 | Time since launch or refurbishment, natural logarithm | 0.7 | higher |
 | Crew aboard, yes or no | must match exactly | |
 | Site that it starts from | must match exactly | |
+| Site where it comes down | must match exactly | |
 
 **Novelty** $\nu$, from 0 to 1, is the share of the condition-dependent offset that the demonstrated flights leave unknown at a new point $\mathbf z$. With $\mathbf k$ and $\mathcal K$ as in PRE-M3, taken over the stored flights, and $E$ the identity matrix:
 
