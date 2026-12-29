@@ -104,9 +104,9 @@ PRE-M9 counts the inlets as one condition "at each pump inlet". They are two num
 | 7 | `payload-mass` | 0.3 of the design payload | higher | the mass loaded, on record | the Manifest |
 | 8 | `peak-air-pressure` | 0.15 of the limit | higher | air data, or tracking | the predicted trace |
 | 9 | `peak-acceleration` | 0.15 of the limit | higher | the accelerometer | the predicted trace |
-| 10 | `wind-aloft` | 15 m/s | higher | the balloon before launch | the forecast for the liftoff, before the go the balloon |
-| 11 | `surface-wind` | 4 m/s | higher | the pad | the forecast, before the go the pad |
-| 12 | `air-temperature` | 12 K | neither | the pad | the same |
+| 10 | `wind-aloft` | 15 m/s | higher | the last balloon before this part | the forecast for the time of this part, before the go the balloon |
+| 11 | `surface-wind` | 4 m/s | higher | the wind gauge where this part stands on the ground or touches it | the forecast for that place and time, before the go its gauge |
+| 12 | `air-temperature` | 12 K | neither | the thermometer where it stands | the same, with its thermometer |
 | 13 | `propellant-temperature` | 5 K | neither | `liquid_temp` of the tank, at the moment that 8.2 names | the predicted trace |
 | 14 | `burn-time` | 0.25 of the design life | higher | the events 1 and 2 of each engine over its whole life, the largest share | the life of the engine so far and the predicted trace |
 | 15 | `starts` | 0.25 of the design life | higher | the same | the same |

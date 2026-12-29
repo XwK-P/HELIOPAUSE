@@ -6,7 +6,7 @@ How a reading changes an estimate is the simulation's ([document 14](../../simul
 
 ## 9.1 The pages
 
-One page for each world of the installed release, one for the Sun, and one for the space between the planets. **Every world has the same sheets and the same rows,** whether or not there is anything to find, so a row that says "no data" tells nothing (9.5):
+One page for each world of the installed release, one for the Sun, and one for the space between the planets. **Every world has the same sheets with the same quantities,** whether or not there is anything to find, so a row that says "no data" tells nothing (9.5):
 
 | Sheet | Holds, by the quantities of WLD-M1 |
 |---|---|

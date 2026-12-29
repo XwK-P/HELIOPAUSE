@@ -72,7 +72,7 @@ A test that is stopped before the first statement of its Procedure has ended at 
 **What keeping does,** in this order, in one step of the World:
 
 1. The belief takes in the readings (PRE-M3). If a run was worse than a bad edge and nothing was lost, the band is widened just before (PRE-M6). The bands on the Bench narrow at that moment and not after `read_data`, which is work of the stand's crew and keeps it busy.
-2. Each run in the row (1.3) gets its verdict: its Procedure is certified, or which of the five questions said no first (Procedures 11.2). At the Stand nothing is certified yet. If it was clean, its point goes to the Envelope of its text (8.1).
+2. Each run in the row (1.3) gets its verdict: its Procedure is certified, or which of the five questions said no first (Procedures 11.2). At the Stand nothing is certified yet. If it was certified, its point goes to the Envelopes of its text and of its block. If only question 5 said no, because a hand had taken a control, it goes to that of the block alone (8.1).
 3. The row of the test (1.3) is closed and becomes history. Heritage follows from it.
 4. If something failed, an Inquiry opens or is joined (5.1).
 5. The facts that this test shows for the first time are set (10.3), and the Chronicle gets its lines. The Stand has neither yet.

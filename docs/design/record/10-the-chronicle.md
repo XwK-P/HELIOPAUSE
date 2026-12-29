@@ -41,7 +41,7 @@ An agency's own log: short, past tense, one fact to a line (interface direction,
 | 9 | A Site | A place opens, a large work ends, a place closes | "The second stand was ready." "{Site} was closed." |
 | 10 | An Inquiry | It closes | "Inquiry 1 closed: run for 45 s, was 70 s." or "Inquiry 3 closed, its cause unknown." |
 | 11 | Something found | A row of the Atlas gets its word (9.5) | "The Earth has belts of radiation. {Unit} measured them, {height} up." |
-| 12 | A service ends | A machine in space falls silent, is ordered down or is shut off | "{Name} fell silent after {days}." If its last report shows why, a second sentence: "Its battery was empty." "{Name} was brought down after {days}." "{Name} was shut off after {days}." 10.7 has the rest on silence |
+| 12 | A service ends | A machine in space falls silent, is ordered down or is shut off | If its last reports show why it fell silent: "{Name} fell silent after {days}. Its battery was empty." Otherwise the lines of 10.7. "{Name} was brought down after {days}." "{Name} was shut off after {days}." |
 | 13 | A contact | A machine touches a world other than the Earth | "{Name} came to rest on {world}." "{Name} struck {world}." Where the release has no ground, 9.7 |
 | 14 | The Sun | A storm broke or stopped something of the agency's | "A storm from the Sun stopped {Name}." If it was lost by it, once that is known: "A storm from the Sun ended {Name}." |
 | 15 | A Commitment | It is made, kept or missed (GDD 7.4) | "To do: {its own words}", "Kept: {its own words}", "Missed: {its own words}" |
@@ -167,7 +167,7 @@ A capstone is a fact, with its conditions from CAM 1.4. It is never a certificat
 | 102 | `moon-and-back` | For each flight plan: its vehicles, everybody who left the Earth on it, who was aboard a vehicle that stood on the Moon, and who went outside there | A vehicle of the plan came to rest on the Moon with a person aboard, upright (its axis within what its legs allow) and with nothing past a limit of its landing lines, and everybody who left the Earth on the plan was recovered alive on Earth | "{Those who went outside} stood on the Moon and came back." If nobody did: "{Those who were aboard that vehicle} landed on the Moon and came back." If others left the Earth on the plan: "{The others} came back with them." |
 | 103 | `station-year` | The ledger of 10.6 for each station | 365 days in a row by 10.6 | "{Station} was lived in for a year. What left by itself would have been enough to supply it." |
 | 104 | `mars-window` | The same for each colony on Mars | 780 days in a row by 10.6 | "{Colony} lived through a whole window. What it had and made would have been enough." |
-| 105 | `crossing` | Nothing new | A vehicle with a living named person aboard is beyond the heliopause, and an instrument aboard has read the crossing (10.4) | "{People} crossed the edge of the Sun's reach, {distance} out." |
+| 105 | `crossing` | Nothing new | A vehicle with a living named person aboard is beyond the heliopause, and an instrument aboard has read the crossing (10.4) | "{People} crossed the edge of the Sun's reach on {date}, {distance} out." |
 
 - **"Recovered alive"** means that the text of the recovery came to its last statement with that person in the care of a Site (CAM 2.6). A person who was hurt is recovered alive. One who left a damaged vehicle and came home in another is too.
 - **The count of a turn around the Earth.** It runs from the moment at which the vehicle's path has its lowest point above 100 km, which is the cutoff at insertion, to the moment at which it no longer has, which is the start of the burn that brings it down, or the air. In between engines may burn. The angle is swept about the Earth's center and not over the ground. When the count ends, the next begins at zero. Path and angle are those that tracking has, not the hidden ones. Facts 10 and 12 use the same count.
@@ -201,7 +201,7 @@ One pass over the days from the latest back to the earliest finds the first `a` 
 > As it is: air for 94 days, water for 71, food for 120. Reserve 30.
 > Without the 2 deliveries that don't count: air for 94, water for 52, food for 41.
 
-- **The second line** says for a colony "Without the 2 deliveries from Earth". While every delivery counts, it isn't there.
+- **The line "Without …"** says for a colony "Without the 2 deliveries from Earth". While every delivery counts, it isn't there.
 - **"Day 212" and nothing else.** It doesn't say "of 365", and nothing fills up. The player who wants to know the number finds it in the Study that asks for the capstone.
 - **When a delivery moves the first day,** the entry says so once: "Without the flight of 9 June, water would have been under its reserve on 2 August. The days count from 3 August."
 - **A player may save a failing supply flight,** and the period goes on, as long as the stores would have stood it.
@@ -215,7 +215,7 @@ One pass over the days from the latest back to the earliest finds the first `a` 
 | Out of reach as planned | "Behind the Moon until 14:32" | nothing |
 | Nothing heard when something was due | "Nothing heard since 4 March 1979, 11:20. The last report shows nothing wrong." or the last thing that it does show | "Nothing has been heard from {Name} since {date}." on the day on which the ground takes note (Procedures 12.7, `silence`) |
 | Heard again | "Heard again on 14 April, after 41 days." | "{Name} was heard again, after {days}." |
-| Its last reports show why | "The power had been falling since 1994." It is the shown chain, as far as it goes | in the line of the silence, as its second sentence |
+| Its last reports show why | "The power had been falling since 1994." It is the shown chain, as far as it goes | the line of kind 12 in 10.2, which has the reason as its second sentence |
 | Nobody gave it orders | "It flies on without orders. Its text ended on 3 July 1966, as written." | nothing until it is silent. Then: "{Name} fell silent {distance} out. It had been given no orders since {year}." |
 | Out of reach for good | "It is beyond what any antenna of the agency can hear. By its path it is {distance} out." | "{Name} went beyond hearing, {distance} out." |
 | Found by somebody | "Found by {Name} on 9 May 2061, {distance} out." with what its recorder held, if it had one | "{Name} found {the Long Shot}. It had been silent since {year}." |

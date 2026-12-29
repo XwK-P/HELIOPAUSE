@@ -49,7 +49,7 @@ MUST = ("site", "crew-aboard", "landing-site")
 
 class Envelope:
     """The clean runs of one text on one block, oldest first. A run and a plan are maps from a condition to its
-    value. One that isn't in the map has no value. `limits` is a map from a limit to its number, where more is
+    value. One that isn't in the map has no value. `flight` is the number of a run in the campaign. `limits` is a map from a limit to its number, where more is
     looser. `scales` has the conditions in the order of 6.6, each with its length scale and its harsher side:
     +1 higher, -1 lower, 0 neither."""
 
@@ -206,6 +206,10 @@ def safe(value, digits, side):
     return f"{v:.{digits}f}"
 
 
+def first(sentence):
+    return sentence[0].upper() + sentence[1:]
+
+
 def sentences(env, plan):
     """What the page says of a plan that lies outside (8.3)."""
     a = env.asked(plan)
@@ -218,28 +222,31 @@ def sentences(env, plan):
     if "landing-site" in a["off"]:
         out.append(f"Down at {plan.get('landing-site', 'no Site')}, flown to {like[0].get('landing-site', 'no Site')}.")
 
-    def said(c, end=""):
+    def said(c, end="", away=0):
         name, unit, digits = WORDS[c]
-        return f"{name} {unit.format(f'{plan[c]:.{digits}f}')}{end}"
+        value = safe(plan[c], digits, -away) if away else f"{plan[c]:.{digits}f}"
+        return f"{name} {unit.format(value)}{end}"
 
-    out += [said(c, ", never read.").capitalize() for c in a["off"] if c not in MUST]
+    out += [first(said(c, ", never read.")) for c in a["off"] if c not in MUST]
     far = [c for c in a["named"] if beyond(plan[c], a["shown"](c), env.scales[c][1])]
     near = [c for c in a["named"] if c not in far]
     for c in far:
         side, digits, shown = env.scales[c][1], WORDS[c][2], a["shown"](c)
         if side:
-            end = f", shown {'up' if side > 0 else 'down'} to {safe(shown, digits, side)}."
+            end, away = f", shown {'up' if side > 0 else 'down'} to {safe(shown, digits, side)}.", side
         else:
             end = ", shown " + " and ".join(f"from {safe(l, digits, -1)} to {WORDS[c][1].format(safe(h, digits, +1))}" for l, h in shown) + "."
-        out.append(said(c, end).capitalize())
+            edge = min((e for stretch in shown for e in stretch), key=lambda e: abs(e - plan[c]))
+            away = 1 if plan[c] > edge else -1
+        out.append(first(said(c, end, away)))
     if near:
         names = [said(c) for c in near]
         names = ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1]
         s, es = ("", "are") if len(near) > 1 else ("s", "is")
         if far:
-            out.append(f"{names} {es} inside alone, and not together with {'it' if len(far) == 1 else 'them'}.".capitalize())
+            out.append(first(f"{names} {es} inside alone, and not together with {'it' if len(far) == 1 else 'them'}."))
         else:
-            out.append(f"Small steps add up: each value alone is inside, all together aren't. Compared with flight {a['run'] + 1}, {names} add{s} the most.")
+            out.append(f"Small steps add up: each value alone is inside, all together aren't. Compared with flight {env.runs[a['run']]['flight']}, {names} add{s} the most.")
     return " ".join(out)
 
 
@@ -270,7 +277,7 @@ def envelopes():
     table = [r for r in rows(text, "| Condition | Flight 1 |") if r[0] in label]
     number = lambda cell: float(re.match(r"-?[\d.]+", cell).group())
     same = {"site": "Cape Canaveral", "crew-aboard": 0}
-    env = Envelope(ASCENT, [{**same, **{label[r[0]]: number(r[i]) for r in table}} for i in (1, 2, 3)])
+    env = Envelope(ASCENT, [{"flight": i, **same, **{label[r[0]]: number(r[i]) for r in table}} for i in (1, 2, 3)])
     shown = env.asked(env.runs[0])["shown"]
     for r in table:
         c = label[r[0]]
@@ -296,13 +303,14 @@ def envelopes():
     rng = random.Random(8)
     asked = bad = spare = negative = forms = 0
     for turn in range(300):
-        def near(spread):
-            out = {c: v + rng.gauss(0, spread) * ASCENT[c][0] for c, v in env.runs[0].items() if c in ASCENT}
+        def near(spread, number=0):
+            out = {"flight": number}
+            out.update({c: v + rng.gauss(0, spread) * ASCENT[c][0] for c, v in env.runs[0].items() if c in ASCENT})
             out.update({"site": rng.choice(("Cape Canaveral", "Cape Canaveral", "Kourou")), "crew-aboard": rng.choice((0, 0, 1)), "limits": {"wind": rng.choice((40, 45))}})
             if rng.random() < 0.2:
                 del out["air-temperature"]
             return out
-        e = Envelope(ASCENT, [near(0.6) for _ in range(rng.randint(1, 40 if turn % 10 == 0 else 10))])
+        e = Envelope(ASCENT, [near(0.6, i + 1) for i in range(rng.randint(1, 40 if turn % 10 == 0 else 10))])
         plan = near(1.0)
         a = e.asked(plan)
         negative += a["novelty"] < 0

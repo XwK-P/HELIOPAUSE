@@ -69,13 +69,13 @@ The rule is PRE-M9's: a plan is inside when its *novelty* is 0.25 or less, where
 
 **Which runs a plan is compared with:** those with the same Site, crew and landing Site, none of whose limits is stricter than the plan's (8.2). If no run is left for the reason of a limit, the text isn't certified, and nothing here is asked.
 
-**The two temperatures** have no mild side, so a missing value needs a rule of its own. As long as the plan has none, because its day isn't fixed yet, the condition is left out for all runs. If the plan has one, a run without it isn't compared, as with another Site.
+**The conditions without a harsher side,** the mixture on a stand and the two temperatures, have no mild edge, so a missing value needs a rule of its own. As long as the plan has none, because its day isn't fixed yet, the condition is left out for all runs. If the plan has one, a run without it isn't compared, as with another Site.
 
-**How far a condition has been shown** is worked out one way, and all pages print the same: go from the value of each stored run on, in steps of a hundredth of the length scale and with everything else as in that run, to the last step that is still inside. The furthest such value over all these runs counts. For a condition without a harsher side it is done both ways, which gives a stretch around each run. Stretches that meet are one. Every number is rounded toward the safe side at the last digit shown.
+**How far a condition has been shown** is worked out one way, and all pages print the same: go from the value of each stored run on, in steps of a hundredth of the length scale and with everything else as in that run, to the last step that is still inside. The furthest such value over all these runs counts. For a condition without a harsher side it is done both ways, which gives a stretch around each run. Stretches that meet are one. Every such number is rounded toward the safe side at the last digit shown, and a planned value that lies further out is rounded away from it, so the two never look the same.
 
 **What lies outside** is named, never only stated. The list is the shortest that is true:
 
-1. If no run agrees with the plan in all that has to be the same (Site, crew, landing Site, a temperature that was read), take the one that differs in the fewest of them, and of equal ones the latest. What it differs in is named first, with both names, and the plan is outside in any case. The rest of the plan is compared with this run and those that have the same as it.
+1. If no run agrees with the plan in all that has to be the same (Site, crew, landing Site, and that a condition without a harsher side was read), take the one that differs in the fewest of them, and of equal ones the latest. What it differs in is named first, with both names, and the plan is outside in any case. The rest of the plan is compared with this run and those that have the same as it.
 2. For each stored run, put conditions of the plan back to the value of that run, each time the one that lowers the novelty most, until the plan would be inside. Of equal ones take the lower number of 6.6.
 3. Of the lists that come of it, the shortest is shown. Of equal ones it is that of the nearest run, which is the one that gives the smallest novelty when the plan is raised to its harsher values, and then that of the older run.
 
@@ -83,9 +83,9 @@ The rule is PRE-M9's: a plan is inside when its *novelty* is 0.25 or less, where
 
 | When a named condition of the plan is | Sentence |
 |---|---|
-| something that has to be the same | "From {Site}, flown from {Site}." "With a crew, flown without one." or the reverse. "Down at {Site}, flown to {Site}." "{Temperature} {planned}, never read." |
+| something that has to be the same | "From {Site}, flown from {Site}." "With a crew, flown without one." or "Without a crew, flown with one." "Down at {Site}, flown to {Site}." Where there is none, "no Site". "{Condition} {planned}, never read." |
 | further out than it has been shown | "{Condition} {planned}, shown up to {value}." Where lower is harsher: "shown down to {value}". Without a harsher side all its stretches: "shown from {value} to {value} and from {value} to {value}" |
-| within what has been shown, beside one that is further out | "{Condition} {planned} and {condition} {planned} are inside alone, and not together with it." |
+| within what has been shown, beside one that is further out | "{Condition} {planned} and {condition} {planned} are inside alone, and not together with it." For a single one "is", and beside several that are further out "with them" |
 | within what has been shown, and so are all the others | "Small steps add up: each value alone is inside, all together aren't. Compared with flight {number}, {condition} {planned} and {condition} {planned} add the most." The flight is the one that the list comes from. If the list has one condition, it alone "adds the most" |
 
 An example. The ascent of the first hop has been flown clean three times without a crew:
@@ -107,24 +107,25 @@ An example. The ascent of the first hop has been flown clean three times without
 | Heavy and windy | 0.98, 0.72, 0.78, 27, 4.5, 292 | "Payload 0.98 of the design, shown up to 0.95. Wind aloft 27 m/s and highest acceleration 0.78 of its limit are inside alone, and not together with it." |
 | A little of all | 0.68, 0.78, 0.76, 25, 5.5, 299 | "Small steps add up: each value alone is inside, all together aren't. Compared with flight 1, payload 0.68 of the design and highest acceleration 0.76 of its limit add the most." |
 | Wind and payload | 0.70, 0.74, 0.76, 25, 4.5, 293 | "Small steps add up: each value alone is inside, all together aren't. Compared with flight 1, wind aloft 25 m/s adds the most." |
+| A hot day | 0.50, 0.68, 0.70, 5, 2.0, 304.2 | "Air temperature 305 K, shown from 282 to 301 K." |
 | A calm day elsewhere | 0.50, 0.68, 0.70, 5, 2.0, 292 | "From Kourou, flown from Cape Canaveral." |
 
 [check_envelopes.py](checks/check_envelopes.py) holds the whole rule in two short classes, and compares these two tables with it.
 
-**On record** a condition that made a waiver necessary has the planned value and the value up to which it was shown (3.4). If the planned value lies within what has been shown, small steps have added up.
+**On record** a condition that made a waiver necessary has the planned value and the value up to which it was shown (3.4). If the planned value lies within what has been shown, small steps have added up, or it is inside alone and not together with another.
 
 ## 8.4 The page
 
 A certified text has one page for each block it is certified on, in Heritage. From top to bottom:
 
-1. **The head:** "Suborbital ascent, on block 1 of First Hop. From Cape Canaveral, nobody aboard. 3 clean flights, the last on 4 March 1953." If it is certified from two Sites, or with and without a crew, each has a tab, because no point of one counts for the other.
+1. **The head:** "Suborbital ascent, on block 1 of First Hop. From Cape Canaveral, nobody aboard. 3 clean flights, the last on 4 March 1953." If it is certified from two Sites, to two landing Sites, or with and without a crew, each has a tab, because no point of one counts for the other.
 2. **One row for each condition,** in the order of 6.6, with its name, a scale, and the words "Flown at 8 to 21 m/s, shown up to 29". On the scale stand the stretch or stretches that have been shown, a dot for each run, and the plan if one is open. The scale begins at the mildest value on it and ends one length scale past whatever lies furthest. Conditions that nothing has touched are one line: "Not touched: heating, touchdown, distance from the Sun."
-3. **The map of two conditions** (interface direction, 4.5). The player picks two rows, and the page draws the region in which a plan would be inside if all its other conditions were those of the open plan, or without a plan those of the last run. Each run is a dot. Outside the region stand the axes and the runs that cover nothing, and no more. At first it shows the two conditions in which the plan is furthest from the nearest run, counted in length scales, or without a plan the two in which the runs differ most.
+3. **The map of two conditions** (interface direction, 4.5). The player picks two rows, and the page draws the region in which a plan would be inside if all its other conditions were those of the open plan, or without a plan those of the last run. Each run is a dot. Outside the region stand the axes and the dots of the runs, and no more. A run that covers can stand there too, when the other conditions of the plan are harsher than its own. At first it shows the two conditions in which the plan is furthest from the nearest run, counted in length scales, or without a plan the two in which the runs differ most.
 4. **What isn't covered,** with the sentences of 8.3, if an open plan lies outside.
 5. **The runs,** a line for each: date, test, the word of Procedures 11.2 with its reason, and "Nobody saw …" for each condition that wasn't read.
 
 - **Runs that certified nothing** are on the page too, as solid dots of half the size. A run in which a unit was lost has the mark of a loss. They cover nothing, and the player sees why the region ends before them.
-- **A run that gave way in the list of 32** (PRE-M9) keeps its line and its dot, drawn at half the size, with "Gave way to the flight of 9 May". The run goes that the others cover best: each stored run is asked as if it were a plan, against all the others, and the one with the smallest novelty goes, of equal ones the older. The new one always stays. So the region hardly ever gets smaller by it.
+- **A run that gave way in the list of 32** (PRE-M9) keeps its line and its dot, drawn at half the size, with "Gave way to the flight of 9 May". The run goes that the others cover best: each stored run is asked as if it were a plan, against all the others, and the one with the smallest novelty goes, of equal ones the older. The new one always stays. The date is that of the nearest run that is left, which is the one that gives the smallest novelty. So the region hardly ever gets smaller by it.
 - **The region has no color of its own** and no word such as safe. It is drawn as what was measured is drawn, because that is what it is.
 - **It is read aloud** as its rows, one sentence each, and the map isn't needed for anything.
 
@@ -175,10 +176,10 @@ and the band shrinks by the factor `√(V(g) / V)`, with `V = jᵀ P j`.
 
 **When it stands there without being asked.** One sentence, in small type at the band's figure, in two cases:
 
-- **The band is wide:** knowing everything that can be learned would at least halve it. This is all that "wide" means here. The sentence names the source that does so alone, or else the fewest that do it together, at most three.
+- **The band is wide:** knowing everything that can be learned would at least halve it. This is all that "wide" means here. The sentence names the source that does so alone, or else the fewest that do it together, at most three. If three aren't enough, it says: "No single thing. It is many small ones."
 - **The band costs something:** its bad edge is past a limit, or it makes a flight a first or needs a waiver. Then the source that would narrow it most is named, even if it wouldn't halve it.
 
-**When asked** there are up to three sources, the largest first, each with what it would leave: "Miss distance ±3,100 km. The distance of Jupiter: published, never measured. Known, it would be ±240 km." (The figures are only an example.) Sources that would take off less than a tenth aren't listed. If each is that small, and everything together would still take off a tenth or more, it says: "No single thing. It is many small ones." If nothing remains that can be learned, it says so: "Nothing more can be learned before the day."
+**When asked** there are up to three sources, the largest first, each with what it would leave: "Miss distance ±3,100 km. The distance of Jupiter: published, never measured. Known, it would be ±240 km." (The figures are only an example.) Sources that would take off less than a tenth aren't listed. Two or three that would do it only together are listed together. If even that takes off less than a tenth, and everything together would still take off a tenth or more, it says: "No single thing. It is many small ones." If nothing remains that can be learned, it says so: "Nothing more can be learned before the day."
 
 - **The sentence names a thing and not a way.** Whether a radar, a probe or waiting is the answer is the player's to find.
 - **Two sources can hide each other,** when either alone would leave the band wide. Then the sentence names both.
