@@ -103,8 +103,8 @@ WAYS = [
         c=('engine-limit/chug', 'chamber', None)), 'ab bc', 'c'),
     ('70 s with the supplied load', dict(a=(PLAN, 'plan', plan('run for', '70 s', '30 s')), b=('ran-out/dry', OX, 'The oxygen tank ran dry 11 s before the planned end.'),
         c=('engine-limit/pump-speed', 'pumps', None), d=('engine-part-failed/F03', 'pumps', None)), 'ab bc cd', 'd'),
-    ('800 kg of alcohol, 45 s', dict(a=(PLAN, 'plan', plan('alcohol loaded', '800 kg', '1,200 kg')), z=(PLAN, 'plan', plan('run for', '45 s', '30 s')),
-        b=('ran-out/dry', AL, 'The alcohol tank ran dry 6 s before the planned end.'), c=('engine-limit/pump-speed', 'pumps', None), d=('engine-part-failed/F03', 'pumps', None)), 'ab zb bc cd', 'd'),
+    ('800 kg of alcohol, 45 s', dict(a=(PLAN, 'plan', plan('alcohol loaded', '800 kg', '1,200 kg')), z=(PLAN, 'plan', plan('run for', '45 s', '30 s')), l=('ground-work/loaded', AL, '800 kg of alcohol was loaded.'),
+        b=('ran-out/dry', AL, 'The alcohol tank ran dry 6 s before the planned end.'), c=('engine-limit/pump-speed', 'pumps', None), d=('engine-part-failed/F03', 'pumps', None)), 'al lb zb bc cd', 'd'),
     ('Igniter 0.12 s late', dict(a=(PLAN, 'plan', plan('igniter', '0.12 s', '−0.20 s')), b=('command/igniter_delay', 'engine', proc('the igniter was set to 0.12 s after the propellant')),
         c=('engine-started/spiked', 'chamber', None), d=('engine-part-failed/F07', 'chamber', None), e=('leak-or-fire/exploded', 'engine', None)), 'ab bc cd de', 'e'),
     ('Oxygen tank at 1.05 bar', dict(a=(PLAN, 'plan', plan('oxygen tank pressure', '1.05 bar', '2.4 bar')), b=('command/oxygen.gas_setting', OX, proc('the oxygen tank was set to 1.05 bar')),
@@ -123,9 +123,9 @@ WAYS = [
     ('A wall of steel', dict(a=(DESIGN, 'cooling', made('a wall of {}', 'steel', 'nickel')), b=('engine-limit/throat-wall', 'cooling', None), c=('engine-part-failed/F06', 'cooling', None)), 'ab bc', 'c'),
     ('A wall of 1.2 mm', dict(a=(DESIGN, 'cooling', made('a throat wall of {}', '1.2 mm', '2.5 mm')), b=('load-over-strength/wall-strength', 'cooling', None), c=('engine-part-failed/F06', 'cooling', None)), 'ab bc', 'c'),
     ('A bell with area ratio 12', dict(a=(DESIGN, 'nozzle', made('a nozzle with area ratio {}', '12', '4')), b=('engine-limit/separation', 'nozzle', None), c=('engine-part-failed/F09', 'nozzle', None)), 'ab bc', 'c'),
-    ('An alcohol tank with a skin of 1.6 mm, a relief valve at 17 bar, set to 16.5 bar', dict(a=(DESIGN, AL, made('a relief valve that opens at {}', '17 bar', '2.7 bar', 2)), y=(PLAN, 'plan', plan('alcohol tank pressure', '16.5 bar', '2.2 bar')),
-        z=('command/alcohol.gas_setting', AL, proc('the alcohol tank was set to 16.5 bar')),
-        b=('tank-pressure/above', AL, None), c=('load-over-strength/skin', AL, None), d=('leak-or-fire/exploded', AL, None)), 'yz zb ac bc cd', 'd'),
+    ('An alcohol tank of steel with a barrel of 0.4 mm and a relief valve at 8 bar, set to 7.5 bar', dict(y=(PLAN, 'plan', plan('alcohol tank pressure', '7.5 bar', '2.2 bar')),   # its control starts at 7.5 bar, so no order is logged (3.4)
+        s=(DESIGN, AL, made('a barrel skin of {}', '0.4 mm', '1.6 mm', 2)), v=(DESIGN, AL, made('a relief valve that opens at {}', '8 bar', '2.7 bar', 2)),   # the steel is stronger, so it has no share
+        b=('tank-pressure/above', AL, None), c=('load-over-strength/skin', AL, None), d=('leak-or-fire/exploded', AL, None)), 'yb sb sc bc vc cd', 'd'),
 ]
 # what the supplied Procedure does in every firing: innocent, visible, and at its reference (4.8)
 ALWAYS_DONE = [(f'command/{t}.{c}', t) for t in (OX, AL) for c in ('vent', 'gas_supply', 'gas_setting', 'feed_valve')] + [('command/throttle', 'engine'), ('command/igniter_delay', 'engine'),
@@ -274,6 +274,7 @@ def who(way, e, fitted, inspected):
     ev = way[1][e]
     chans, wreck, always = readings(ev)
     if ev[0] == 'ground-work/built': return 'found at the inspection'
+    if ev[0].startswith('ground-work'): return "the stand's record"
     if ev[0].split('/')[0] in ('decision', 'command'):
         return {'decision': 'the plan' if ev[0].endswith('plan') else 'the design', 'command': 'the log of orders'}[ev[0].split('/')[0]]
     have = [c for c in chans if c in fitted]

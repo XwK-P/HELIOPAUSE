@@ -76,7 +76,6 @@ What a machine can't measure is on the feel list: whether a player who has read 
 **Articles and the Bench**
 
 - **Phrases** for each state of each control and for each value of a design, in the text of the family (4.6).
-- **BEN 5.6 says that a tank that runs out early has two causes,** its load and the duration. By 4.8 a load at its default has no share, so the plan of 70 s has one.
 - **The two marks of 6.4** may be drawn on the bars of the Margin Sheet. That is the Bench's choice.
 - **Lines beside a Commit:** that of 5.3 and the closing line of 5.4. And the line of 1.2 that a result waits to be kept.
 
@@ -118,7 +117,6 @@ It has agreed to these too, and they are on their way into document 15.
 
 ## 7.5 Open points
 
-- **The thin tank at 16.5 bar** may not burst with the supplied loads, because the stand's gas fills so large a space too slowly ([Procedures, 6.5](../procedures/06-checks-and-open-points.md)). If the Bench changes that row of BEN 5.6, the last trace of 4.11 and REC-05 follow it.
 - **A silent flight** (1.2, 5.1) can't happen at the Stand. Its check comes with the second half.
 - **Free Flight** has a Record of its own (CAM 2.13). Whether its firings can be looked at from the campaign is for the second half.
 - **A flight's columns of 4.4 and rows of 4.5** are written stage by stage. The first are due with the Seat.
