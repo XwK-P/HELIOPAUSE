@@ -42,7 +42,7 @@ How values, steps, `auto` and held results are stored is in [technical design 06
 - **Drag it or type it** (interface direction 4.2). A drag moves by whole steps. A typed number is rounded to the nearest step, and the rounded one is shown.
 - **Or step it.** With the focus on a value, two inputs move it down and up by one step, and two more set the stride to 1, 10, 100 or 1,000 steps. A dimension can be picked up with one input and put down with another. So a gamepad reaches every value, and no button has to be held (interface direction, section 8).
 - **A number typed outside the range** isn't taken. The Bench says where the range ends and why: "Our tables end at 400 bar." For a skin it is "This is the thinnest sheet that can be welded" or "The mill rolls 20 mm at most".
-- **`auto`** stands where the calculation can size a part, such as the skin of a tank. The schema lists these numbers: `wall_thickness` for an engine, `barrel_skin` and `dome_skin` for a tank. The Bench shows the number that `auto` gives and the rule behind it. Typing a number replaces it, and one action brings it back.
+- **`auto`** stands where the calculation can size a part, such as the skin of a tank. The schema lists these numbers: `wall_thickness` for an engine, `barrel_skin` and `dome_skin` for a tank, `skin` for a section of the hull, `rated_mass` for a bus and `rated_pressure` for a solid motor. The Bench shows the number that `auto` gives and the rule behind it. Typing a number replaces it, and one action brings it back.
 - **A result can be typed too,** where the family lists it (3.6, 4.6, 5.2), and can be held while other values change.
 - **Changing a choice** may move a number to a new default, because its range depends on the choice. The Bench names every number that moved, and one undo brings all of them back.
 - **Undo** goes back through every edit of the draft in this sitting, without limit.
@@ -151,7 +151,7 @@ A family lists its channels, and the Console is generated from them ([technical 
 
 First figures, except the last. In return it narrows bands and buys links of the Why trace (GDD 5.10). A second sensor of the same kind settles which of two readings is wrong only together with other channels, a third by itself.
 
-**Kinds of channel.** `command.guarded`, `command.switch`, `command.setting`, `measure.pressure`, `measure.temperature`, `measure.flow`, `measure.rotation`, `measure.vibration`, `measure.level`, `measure.position`, `measure.force`, `measure.strain`. Each has one dimension ([technical design 06, 7.1](../../tech/06-content-and-assets.md#71-family-files)). Later families add kinds.
+**Kinds of channel.** `command.guarded`, `command.switch`, `command.setting`, `measure.pressure`, `measure.temperature`, `measure.flow`, `measure.rotation`, `measure.vibration`, `measure.level`, `measure.position`, `measure.force`, `measure.strain`. Each has one dimension ([technical design 06, 7.1](../../tech/06-content-and-assets.md#71-family-files)). The parts that fly need more ([6.3](06-checks-and-open-points.md#63-what-this-document-needs-from-others)).
 
 **The words of a family** stand in the text pack (`packs/base/text/stand`) and not in its file. Beside the names of its parts, values and lines each family brings:
 
@@ -178,7 +178,7 @@ A line of a Procedure and a line of a Why trace are made from these (Procedures 
 - **Everything else is dead without power,** a level by float with a remote dial included. It shows nothing and says "no power" (interface direction 4.3). Its last reading is not left on the dial.
 - **No order acts without power,** by hand or by Procedure, except that of the hand on the power switch itself. The valves of the tanks and of the stand stay where they are. Those of an engine shut (3.8).
 - **The clock in the blockhouse** runs on a spring. It is part of the room and not a channel.
-- **A cockpit** will add an altimeter, a gauge for cabin pressure, a hand compass and a wrist watch. That is for this document's second half.
+- **A cockpit** adds an altimeter, a gauge for cabin pressure, a hand compass and a wrist watch ([9.4](09-spacecraft-families.md#94-capsule)).
 
 ## 1.9 Work
 

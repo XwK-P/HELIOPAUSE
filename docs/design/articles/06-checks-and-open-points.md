@@ -19,7 +19,7 @@ An id is never used twice. The file format, `settle` and the promise that Bench 
 | BEN-11 | Work for the runs: 50 edits, in 10 of which a tank runs dry in some of the runs only. Reported beside it: the time from the end of the drag until the edges of all bands shown are solid | 49 runs for an edit, and 129 for those 10. All runs of an older draft are canceled. A band with a solid edge never belongs to an older draft: 0 cases | 2.2. PRE-M4. Times gate later, with PLT-05: 1.1 s, 3.1 s for those 10, and 10 s for the last width | Headless mission |
 | BEN-12 | The shifted Lines against the new runs, for each number of 3.3 and 4.3 moved by 5% of its default, on to the next whole step, both ways, skins up only. Left out is a move after which the planned load no longer fits into the tank. Samples are lined up by event (PRE-M5) | Centers at most 0.10 half-widths apart and widths at most 10% apart, for every trace shown at first (2.1) | PRE-M7: 0.02 for an edit of 5% and 0.09 for one twice as large. The 10% is ours | Headless mission |
 | BEN-13 | Sheet and Lines are one: the supplied article and designs B, D and G on the stand, after the runs. Compared are `throat-wall`, `coolant-outlet`, `chamber-pressure`, `pump-speed`, `pump-power`, `thrust-on-stand`, both suctions, `relief`, `outside-pressure`, `left`, `turbine-gas` and `nitrogen` | The sheet's value is the extreme of the run at the mean where 5.5 judges it, to the last bit. What `design` showed before the runs was at most 3% away, 10 K for temperatures, and 2% of the load or of what is aboard for `left`, `turbine-gas` and `nitrogen` | 2.2, 5.5. A start overshoots by 6 to 9%, and `design` counts 9% | Headless mission |
-| BEN-14 | What a test would teach: the bands listed before each firing against the bands after it, for the rows of 2.6 without its fifth firing, in 20 campaigns with hardware surprises on. The row at 20 bar starts from the first day, in a copy of the campaign. A firing that stops early is repeated with the next seed and counted | Listed half-widths are those of 5.9 and 2.6 to 0.02 percentage points, and the days are those of 2.6 to 0.1. The band after a firing is the listed one to a tenth of its width, unless the agency doesn't absorb a reading (PRE-M3). At most 3 firings are repeated | 2.6, 5.9, PRE-M3 | Headless mission |
+| BEN-14 | What a test would teach: the bands listed before each firing against the bands after it, for the rows of 2.6 without its fifth firing, in 20 campaigns with hardware surprises on. The row at 20 bar starts from the first day, in a copy of the campaign. A firing that stops early is repeated with the next seed and counted | Listed half-widths are those of 5.9 and 2.6 to 0.02 percentage points, and the days are those of 2.6 to 0.1. The band after a firing, read before `inspect` is done, is the listed one to a tenth of its width, unless the agency doesn't absorb a reading (PRE-M3). At most 3 firings are repeated | 2.6, 5.9, PRE-M3 | Headless mission |
 | BEN-15 | "Teaches nothing new": five firings of number 7 with the supplied plan. Then, in a copy after the first of them, the plan at throttle 0.90 | The words stand beside the fifth and not beside the first four. The fourth and the fifth have `wear` past its limit. Beside the throttled plan stands which thrust it reaches, and never those words | 2.6. GDD 7.3, item 2 | Headless mission |
 | BEN-16 | What is shown is what is charged: 100 seeded pairs of a design and a plan without a line past its limit, each built and fired | Hours and days of each job shown before the Commit equal those charged: 0 differences. Left out are `repair` and `rebuild`, and `refit` when the engine was lost | 5.7. GDD 7.4 | Headless mission |
 | BEN-17 | The bill: a firing of the supplied article, the same with another engine, a unit of engine block 1 at each quality level from A to D, and the first unit of design B at levels C and A | 727 h and 5.1 days, 847 h and 6.1 days, 7,829 h, 5,872 h, 4,893 h and 3,914 h, 8,941 h and 27.9 days, and 12,073 h and 37.7 days, each within 1% | 1.7, 5.7, 5.8 | Component test |
@@ -53,6 +53,45 @@ BEN-14, 18 and 19 build new designs in a running campaign, and only `stand/game`
 
 What a machine can't measure is on the feel list: whether dragging a dimension feels like shaping an engine, and whether the sheet tells a newcomer which value to try next.
 
+**The parts that fly.** The same rules hold. "Its tables" are the tables of a section in documents 08 and 09: values, figures, channels, lines and work. Rows that print whole vehicles are met by the program's own calculation, which has to find the same walls.
+
+| Check | What is measured | Pass | Source of the pass value | Where it runs |
+|---|---|---|---|---|
+| BEN-30 | The slice's vehicle: every part of `base.first-hop` with the values of 7.9, joined and settled | Each dry mass and load of 7.9 is the one printed, within 2%, liftoff mass and length within 1%. The drafts `auto` of tail, middle, neck and both barrels settle in at most 4 rounds | 7.4, 7.9 | Component test |
+| BEN-31 | The channels of the seven kinds in the slice's vehicle (8.1 to 8.4, 8.6, 9.4 and 9.5): ids, types, ranges, states, defaults, "always", rows, `axis` and `position`. Then the same capsule without its bag, its tower and its cabin, one at a time | 0 differences from the tables. A channel "with" something is on the Console when the design has it, and isn't when it hasn't: 0 exceptions | 7.2, documents 08 and 09 | Component test |
+| BEN-32 | One unit steers: the slice's vehicle with the gyros of both its guidance units running, then those of the capsule off, then both off, and after the joint has opened. In each state the pitch is set 5° away | The vanes and rudders follow the capsule's unit, then the booster's, then nobody. After the joint opens, the capsule's setting moves the jets alone. 0 orders reach a part across an open joint | 7.5, 8.2 | Headless mission |
+| BEN-33 | The sheet of a vehicle: `base.sounding-rocket` and `base.first-hop` with their plans | All lines of 7.6 that have what they need are there, each in its group. Liftoff push, wind, steering, stability and what is left are the values printed in 7.8 and 7.9, within 3%. 0 lines are past a limit | 7.6, 7.8, 7.9 | Component test |
+| BEN-34 | Hull, guidance, recovery and instruments: every row of their tables, and what the files hold | Figures within 2%, hours within 1%. 0 differences in ids, ranges, steps, defaults, touches, channels, lines and entries of work | 8.1 to 8.3, 9.5 | Component test |
+| BEN-35 | Every price is real, for the four kinds of BEN-34: each number moved up and down by a tenth of its default, or by one step if that is more, and each other name of each choice | Each move makes at least 1 of these worse by 0.1% or more: dry mass, hours, power, a time, a reach, a speed at landing, the load it holds, or the used share of one of its lines. 0 moves are free | Rule 2 of 1.2 | Component test |
+| BEN-36 | The first sounding rocket flies: `base.sounding-rocket` straight up in still air. The same with the water kept. Then the first three changes of the table in 7.8 | Peak 224 km and landing at 8.2 m/s, each within 5%. It is above 60° to its path from the peak down to the parachute. With the water kept it is lost, and the trace names the valve. The three peaks are the ones printed, within 5% | 7.8, a point mass with the drag of AER-M8 | Headless mission |
+| BEN-37 | Walls follow the vehicle: `wind_allowance` of `base.sounding-rocket` from 500 to 6,000 Pa rad in 12 steps, as a draft and as a block that exists | In the draft each `auto` skin is the thinnest step that holds its `line_load`: one step less fails in 100% of the cases where it isn't the thinnest sheet. The block keeps its walls at every step, and its line `line-load` turns to past where the load passes `load_held` | 7.4 | Component test |
+| BEN-38 | What keeps a vehicle from standing: one example for each reason of 7.7 and for each table "Reason" of 8.1 to 8.3 | Each gives its reason and no other. The parts can be built in the cases of 7.7, and the Commit that puts them together is refused | 7.7, 8.1 to 8.3 | Component test |
+| BEN-39 | Work for an edit of a vehicle: 200 scripted edits of `base.sounding-rocket` and `base.first-hop`, a quarter of them of `wind_allowance`. Reported beside it: the time until sheet and figures appear | At most 4 rounds of `settle` over the vehicle and 1 call of `design` for each part in each round. Parts that no round changes aren't computed again after the second | 2.2, 7.4. Times gate with BEN-10 | Headless mission |
+| BEN-40 | Fairing, power and radio in the two-stage launcher, the joints between its stages, and the sheet of each stage in 7.11 | Figures of 8.4, 8.5, 9.1 and 9.2 within 2% for the rows without generators. Speed gained by each stage within 1% | 7.11, 8.4, 8.5, 9.1, 9.2 | Component test |
+| BEN-41 | Power, radio and bus: every row of their tables, and what the files hold. Prices as in BEN-35, with warmth, dose and reach added to the list | As BEN-34 and BEN-35 | 9.1 to 9.3 | Component test |
+| BEN-42 | The reference probe: masses, power at the three edges of its band with one generator and with two, reach at six steps into two stations, warmth near the Earth and far out | Masses within 2%, power within 2 W, reach within 3%, warmth within 5 K. `power-later` is past its limit at the late edge with one generator and at no edge with two | 7.10. CAM 6.5 asks for the three figures | Component test |
+| BEN-43 | Closed until its Study: a campaign on its first day, then after each Study of CAM 2.3 that opens a family or a technology | Before: 0 mentions of the kind, the names of the technology or their values in families, choices, lists of tests, reasons and words. After: the kinds and names of its row in 7.1, both kinds of a family together, and nothing else | 7.1, 2.9, GDD 6.7 | Component test |
+| BEN-44 | Capsule, jets, joint and fairing: every row of their tables, what the files hold, and prices as in BEN-35, with loads and clocks added to the list | As BEN-34 and BEN-35 | 8.4 to 8.6, 9.4 | Component test |
+| BEN-45 | Life support is planned once and then silent: the six cabins of 10.6. A flight of a day with everything as planned. The same with a fan that stops at 6 h, and with a leak of 0.05 kg/h of oxygen from 6 h on | Each clock is the one printed, within 2%. In the first flight 0 calls, cautions or panels are about air, water or food. In the other two there is 1 for each clock that leaves its band, within 60 s of leaving it. In all files 0 controls, jobs or reminders are for servicing | 10.5 to 10.7, GDD 7.7 | Headless mission |
+| BEN-46 | Use, teardown and overhaul: an engine fired once, taken apart, overhauled and fired again. Then two and four engines of its block taken apart. One guidance unit, one set of jets and one battery used to their lines | The one engine's use follows 10.1 and 10.4 exactly. `wear` of the next engine is known to the widths of 10.3, within half a point. The hours charged are those shown before the order. Each of the three lines turns to past at the count that 10.1 names | 10.1 to 10.4, PRE-M3, FLR-M2 and M6 | Headless mission |
+| BEN-47 | Solid motor: every row of its table, what its file holds, three pieces over the default throat, and prices as in BEN-35, with thrust and burn time added | As BEN-34 and BEN-35. The three pieces give `no-case-holds` and no design | 8.7 | Component test |
+
+**Who has to make them pass** (the packages may move them among each other):
+
+| Package | Checks |
+|---|---|
+| `seat/definitions` | BEN-30, 31 |
+| `seat/game` | BEN-32 |
+| `handover/margins` | BEN-33 |
+| `orbit/families` | BEN-34, 35, 37, 38 |
+| `orbit/game` | BEN-36, 39, 46 |
+| `orbit/launcher` | BEN-40 |
+| `release/families` | BEN-41, 42, 43 |
+| `release/crew-families` | BEN-44, 45 |
+| `release/solid-motors` | BEN-47 |
+
+On the feel list: whether a player who has built three rockets still finds the one value that matters, and whether taking an engine apart feels like finding out or like paying.
+
 ## 6.2 The six decision tests (GDD 2.6)
 
 | Question | Designing an engine and a tank | Paying for a firing | What a test would teach |
@@ -63,6 +102,15 @@ What a machine can't measure is on the feel list: whether dragging a dimension f
 | 4. Headless, and against what? | Yes, with the same functions. Engine and tank against published hardware in documents 02 and 03 (Redstone A-7 and others). Our ten designs are a second calculation, not an outside reference | Yes. The pace against the Redstone stand's record (5.7). No outside reference for single jobs | Yes. PRE-M3 has its own checks |
 | 5. Help: work or outcome? | Not Help. Typing a thrust in place of a throat saves arithmetic and changes no engine | Not Help | Not Help |
 | 6. Feel-review time | One moment: the first change to an engine, and what the player says it did | None | None |
+
+| Question | Joining a vehicle | Taking a unit apart | Planning a crew's air, water and food |
+|---|---|---|---|
+| 1. Which noun? | Article | Article, and what it teaches goes to the Record | Article |
+| 2. Prediction, Commit, finding out, hand-over | The sheet of the vehicle is the prediction, the Commit is to put it together, the flight finds out, and the block is what a Procedure is certified on | The width it would leave is the prediction. The Commit spends days on it. The reading finds out | The four clocks are the prediction. The Commit is that of the flight. They are heard only when it goes otherwise |
+| 3. Which place? | The Bench | The Bench, and the date on the Manifest | The Bench |
+| 4. Headless, and against what? | Yes. The slice's vehicle against Mercury-Redstone 3 (7.9), masses against published hardware (6.6) | Yes, against PRE-M3. No outside reference | Yes. Rates against CRW-M1, stores against Mercury |
+| 5. Help: work or outcome? | Not Help | Not Help | Not Help |
+| 6. Feel-review time | One moment: the first rocket that the player lengthens | None | None. If a player has to think of it twice, it has failed |
 
 ## 6.3 What this document needs from others
 
@@ -98,6 +146,38 @@ What a machine can't measure is on the feel list: whether dragging a dimension f
 **The simulation**
 
 - **Document 15:** new runs at every edit and not only after a move of 5% (PRE-M7, our 2.2).
+- **Document 04, AER-M12:** the main parachute of Mercury opened at 3.0 kPa, and the table allows 1 kPa reefed. Until that is settled our first capsule has a larger drogue (7.9).
+- **Loads of a stack in wind** (STR-M2) with fins and rudders, and what salt water does to an engine (10.4). Our figures are first ones.
+
+**The technical design,** for the parts that fly
+
+- **What a vehicle gives a part** (7.4): figures such as `line_load`, which a schema of a part may name as inputs, and rounds of `settle` over a vehicle from the tip down.
+- **`[values]` of a vehicle,** with one key now (7.3), and solved pairs in a vehicle's `[solve]` (7.12).
+- **New kinds of point:** `ring`, `inside` with a `height`, and `skin` (7.3).
+- **Channels that a design may not have** (7.2), new kinds of channel (below), and the fields `axis` and `position` (7.2).
+- **Two jobs** that a player orders for a unit, `teardown` and `overhaul` (10.3, 10.4), and `refit` for more kinds than the engine.
+
+| New kind | Dimension | Shown in |
+|---|---|---|
+| `command.stick` | a plain number, back to 0 when let go | a share |
+| `measure.state` | true or false | yes or no |
+| `measure.angle` | angle | ° |
+| `measure.turn-rate` | angle per time | °/s |
+| `measure.voltage` | voltage | V |
+| `measure.power` | power | W |
+| `measure.signal` | power, by its logarithm | dBm |
+| `measure.dose`, `measure.dose-rate` | absorbed dose, and per time | krad, mGy/h |
+| `measure.field` | magnetic field | nT |
+| `measure.speed`, `measure.count-rate` | speed, and one per time | m/s, 1/s |
+
+**Procedures, the seat and the Record,** for the parts that fly
+
+- **The readings of `nav`,** the laws of the stick, "The positions" and "Who flies" are theirs. The names of controls are ours, and stand in documents 08 and 09.
+- **A Procedure that lets the water go** for the sounding rocket (7.8), and the order of stages (7.5).
+- **How certification looks at a vehicle:** which lines of 7.6 are conditions of an Envelope, and what a changed part takes away. The sheet gives every line and its limit.
+- **REC 6.3** for a vehicle: Heritage is held by the parts and their subsystems. The vehicle itself has a biography and no Heritage of its own.
+
+**Production:** a stand that takes 400 kN before the first crewed flight, if the player is to fire that engine there (7.9).
 
 ## 6.4 Later names
 
@@ -110,8 +190,17 @@ Not in the files, not on the Bench, and not promised. They are the names we expe
 | `cooling` | `tubes`: the same alcohol jacket with a hot wall of thin tubes, which large engines need (PRP-M6). `ablative`, `radiative` | Orbit and return |
 | `injector` | `unlike`, `pintle`, `coaxial` for hydrogen | Orbit and return |
 | `build` | A class made to be flown again, 1.25 times the mass and work of `conventional` | Era III |
-| `pressurization` | `helium-bottle`, `heated-gas`, `own-vapor` | The first rocket |
-| `construction` | `stiffened`, common domes | The first rocket |
+| `pressurization` | `bottled-helium` (4.12). Then `heated-gas`, `own-vapor` | The first rocket. Orbit and return |
+| `construction` of a tank | `stiffened`, common domes | Orbit and return |
+| `steering` of a guidance unit | `verniers` | Orbit and return |
+| `cells` | `silicon-1977`, `gallium-arsenide` and others by the years of THP-M12 | After Era I |
+| `battery` | `nickel-hydrogen`, `lithium-ion` (THP-M13) | After Era I |
+| `generator` | Fission reactors, as a family of their own (THP-M16) | Era IV |
+| `band` of a radio | `8400-mhz`, `32-ghz` | After Era I |
+| `propellant` of jets | `helium`, electric thrusters as a family of their own | After Era I |
+| `shield` | Tiles and other shields that fly again | Era III |
+| What takes up carbon dioxide | `molecular-sieve`, `amine-bed`, then machines that win back oxygen and water (CRW-M7) | Longer stays, and Era IV |
+| Joints | `docking`, side boosters | The docking prototype, and later |
 
 ## 6.5 Open points
 
@@ -119,6 +208,9 @@ Not in the files, not on the Bench, and not promised. They are the names we expe
 - **The times of 2.2,** from 5 ms to 10 s, haven't been measured on any computer.
 - **Whether 48 runs fit into a second** hangs on how fast one firing can be flown, which nobody has tried.
 - **Four engines on hand** are enough for about 50 firings, if the player lets each bearing run to its end, as the words for `wear` allow. If players run out before the first design of their own is ready, the number of units is the first thing to change, not the physics.
+- **Which engine the first crewed booster has.** GDD 12.3 says "the same engine" as at the Stand, and CAM 2.10 says another one. We follow CAM, because the reconstruction and its tests rest on that size (7.9). We propose that the GDD say "an engine of the same family, which the player has fired on the stand". The game design document is Puyang's to change.
+- **First figures of the second half** are marked F, one by one. The ones that matter most are those of wear and teardown (10.3), the work of every kind, the wind allowance, and what sea water does.
+- **Our walls are too light.** STR-M2 computes a booster that weighs half of the Redstone (7.9). Real stages carry brackets, doors, pipes and paint. The growth allowance of 4.5 covers a part of that. If playtests show rockets that are too easy, the factor of 1.80 in 8.1 is the first number to change.
 - **Ten designs are checked, and most of the space isn't.** CON-24 tries 1,000 random drafts for closing, not for being right. The published engines in document 02 are the real test.
 
 ## 6.6 Sources outside the project
@@ -128,4 +220,12 @@ Not in the files, not on the Bench, and not promised. They are the names we expe
 | Pace of a stand (5.7) | [Redstone Test Stand](https://en.wikipedia.org/wiki/Redstone_Test_Stand): 362 static tests, 1953 to 1961 |
 | Repair after an explosion (5.7) | [J. Johnstone on testing in the 1950s](https://enginehistory.org/Rockets/hjohnstone.shtml): "We rebuilt the facility and static fired an engine in 21 days" |
 | Hours to build an engine (1.9) | [University of Maryland, vehicle costing](https://spacecraft.ssl.umd.edu/academics/483F24/483F24L07.costing/483F24L07.costing.pdf): first unit 0.2829 m^0.662 million dollars of 2023, m in kg |
+| Water let go in flight (7.8) | [Project Highwater](https://en.wikipedia.org/wiki/Project_Highwater): two Saturn I flights in 1962, at 105 and 167 km |
+| Fits through real hardware, marked R (documents 08 and 09): | |
+| Capsule, tower, retro motors, bag, cabin | [Weights of crewed spacecraft](https://ntrs.nasa.gov/api/citations/19710015949/downloads/19710015949.pdf), [a mass breakdown for crew systems](https://ntrs.nasa.gov/api/citations/19740075856/downloads/19740075856.pdf), [Mercury's life support](https://ntrs.nasa.gov/api/citations/19670029737/downloads/19670029737.pdf), [the last Mercury flight](https://ntrs.nasa.gov/api/citations/19630012071/downloads/19630012071.pdf) |
+| Parachutes | [Mercury's landing system](https://ntrs.nasa.gov/api/citations/19670008816/downloads/19670008816.pdf), [large ribbon parachutes](https://ntrs.nasa.gov/api/citations/19960047493/downloads/19960047493.pdf), [parachutes of sounding rockets](https://ntrs.nasa.gov/api/citations/19700020646/downloads/19700020646.pdf) |
+| Gyros, programs, telemetry | [The Vanguard launching vehicle](https://archive.org/stream/TheVanguardSatelliteLaunchingVehicle/The%20Vanguard%20Satellite%20Launching%20Vehicle_djvu.txt), [a survey of inertial units](https://ntrs.nasa.gov/api/citations/19750009327/downloads/19750009327.pdf), [payloads of sounding rockets](https://ntrs.nasa.gov/api/citations/19650013572/downloads/19650013572.pdf) |
+| Fins, nose, fairing, jets | [The Aerobee sounding rockets](https://www.sierrafoot.org/x-15/ebooks/The%20Aerobee%20Sounding%20Rockets.pdf), [mass estimating relations](https://spacecraft.ssl.umd.edu/academics/483F24/483F24L08.MERs/483F24L08.MERsx.pdf), [small valves and jets](https://ntrs.nasa.gov/api/citations/19730005053/downloads/19730005053.pdf) |
+| Power, radio, bus, recorder | [Mariner 4](https://ntrs.nasa.gov/api/citations/19670005554/downloads/19670005554.pdf), [Pioneer 6 to 9](https://ntrs.nasa.gov/api/citations/19730009155/downloads/19730009155.pdf), [Pioneer 10 and 11](https://ntrs.nasa.gov/api/citations/19750012367/downloads/19750012367.pdf), [spacecraft batteries](https://ntrs.nasa.gov/api/citations/19730004322/downloads/19730004322.pdf), [tape recorders](https://ntrs.nasa.gov/api/citations/19730006498/downloads/19730006498.pdf) |
+| Instruments | [Those of Pioneer 11](https://ntrs.nasa.gov/api/citations/19750002051/downloads/19750002051.pdf), [those of Voyager](https://ntrs.nasa.gov/archive/nasa/casi.ntrs.nasa.gov/19770079866.pdf), [those of Explorer 1](https://ntrs.nasa.gov/api/citations/19630040001/downloads/19630040001.pdf) |
 | Dollars to hours (1.9) | [200,000 dollars of the year 2000 for one person's year](https://core.ac.uk/download/357604024.pdf) |

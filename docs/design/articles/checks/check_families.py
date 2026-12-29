@@ -41,7 +41,7 @@ METAL = {'al-2219': (2840., 72.4e9, 434e6, 352e6, 1.6e-3, 1.0), 'steel-304l': (7
          'ti-6al-4v': (4430., 110e9, 896e6, 827e6, .5e-3, 2.5)}
 NOF = 1.80                                                                           # as-built over ideal wall, STR-M2
 HULL = dict(material='al-2219', construction='plain', fins='none', lower_diameter=1.10, upper_diameter=1.10, length=.85, skin=None,
-            engine_mounts=0, frame_thrust=0., fin_span=0., fin_root=0., fin_tip=0., water_ballast=0.)
+            engine_mounts=0, frame_thrust=0., fin_span=0., fin_root=0., fin_tip=0., rudders='none', water_ballast=0.)
 N_FIN = {'none': 0, 'three': 3, 'four': 4}
 
 
@@ -63,12 +63,13 @@ def hull(load=0., **kw):
     if o.skin > 20e-3: o.why.append('no-skin-holds')
     o.governs = 'the player' if d['skin'] else 'load' if need > gauge else 'thinnest sheet'; o.holds = holds(2*R, o.skin, d['material'], d['construction'])/STR.FS_ULT
     o.shell = NOF*rho*o.area*o.skin; T = d['frame_thrust'] if d['engine_mounts'] else 0.; o.frame = 2.55e-4*T                                   # [S] STR-M3
-    o.fin_area = (d['fin_root']+d['fin_tip'])/2*d['fin_span']; n = N_FIN[d['fins']]; o.fins = 9.2*n*o.fin_area                                    # [R] one light fin of the 1950s
+    o.fin_area = (d['fin_root']+d['fin_tip'])/2*d['fin_span']; n = N_FIN[d['fins']]; o.fins = 9.2*n*o.fin_area; rud = n if d['rudders'] == 'fitted' else 0     # [R] one light fin of the 1950s
+    o.rudder = 2*.15*o.fin_area*3.0*(rud > 0); o.fins += 3.*rud                                                                                # [F] two rudders of 15% of a fin: side force for each Pa and radian; 3 kg each
     W = d['water_ballast']; o.bag = 3+.03*W if W else 0.                             # [F] a bag, its two outlets and a bottle of gas
     o.mass = o.shell+o.frame+o.fins+o.bag; o.volume = pi*L/12*(D1*D1+D1*D2+D2*D2)
     if W/1000. > .85*o.volume: o.why.append('water-does-not-fit')
     rib = 1. if d['construction'] == 'plain' else 2.2                                                                                          # [F]
-    o.work = dict(shell=(60+45*o.area*rib)*kw_, frame=(100+6*math.sqrt(T/1e3)*d['engine_mounts']**.5*2 if T else 0.), fins=n*(20+40*o.fin_area), ballast=40.+.1*W if W else 0., assembly=40.)
+    o.work = dict(shell=(60+45*o.area*rib)*kw_, frame=(100+6*math.sqrt(T/1e3)*d['engine_mounts']**.5*2 if T else 0.), fins=n*(20+40*o.fin_area)+20*rud, ballast=40.+.1*W if W else 0., assembly=40.)
     return o
 
 
@@ -425,7 +426,7 @@ def PRP_exit(e):
 def hop_engine(): return ENG.engine(chamber_pressure=22., throat_diameter=.383, area_ratio=4.8, peroxide_time=140., wall_thickness=2.0e-3, orifice_diameter=5e-3, coolant_speed=20., film_cooling=.12, pump_inlet_pressure=1.9e5)
 
 
-CAPSULE_1 = dict(cabin='crew-cabin', crew=1, cabin_pressure=.35, stores=1., absorber=2., escape_thrust=231e3, couch_stroke=.15)
+CAPSULE_1 = dict(retro_motors=0, retro_impulse=0., cabin='crew-cabin', crew=1, cabin_pressure=.35, stores=1., absorber=2., escape_thrust=231e3, couch_stroke=.15)
 
 
 def hop(burn=138., wind=2000., fly=False):
@@ -436,22 +437,22 @@ def hop(burn=138., wind=2000., fly=False):
     tb = tank('ethanol75', 'helium', diameter=D, barrel_length=la, line_length=up(lo+Lm+.3, .1), outlet_diameter=.16, relief_pressure=2.8e5)
     gb = guidance(e.F, 22e5, 1, .19, inertial_unit='platform', vane_area=.06, battery_energy=600.)
     cap = capsule(**CAPSULE_1); gc = guidance(inertial_unit='free-gyros', program='clock', steering='none', battery_energy=3000., radio_power=2.)
-    rec = recovery(main_diameter=19.2, main_rating=45e3, drogue_diameter=1.83, drogue_rating=15e3, float_volume=.4); jt = jets(propellant='hydrogen-peroxide', layout='twelve', thrust=25., propellant_mass=15.)
+    rec = recovery(main_diameter=19.2, main_rating=45e3, drogue_diameter=4.0, drogue_rating=30e3, float_volume=.4); jt = jets(propellant='hydrogen-peroxide', layout='twelve', thrust=25., propellant_mass=15.)
     ins = [instrument('horizon-scanner', 2), instrument('pressure-gauge'), instrument('temperature-panel')]
     craft = cap.mass+gc.mass+rec.mass+jt.mass+jt.d['propellant_mass']+sum(i.mass for i in ins); N = (0.,)*5
     for _ in range(3):
         ta, tb = [tank(b, 'helium', load=l, diameter=D, barrel_length=x, line_length=y, outlet_diameter=z, relief_pressure=p) for b, l, x, y, z, p in (('lox', N[3], lo, .5, .17, 3.0e5), ('ethanol75', N[4], la, up(lo+Lm+.3, .1), .16, 2.8e5))]
-        tail = hull(N[0], lower_diameter=D, upper_diameter=D, length=Lt, engine_mounts=1, frame_thrust=3.5e5, fins='four', fin_span=.75, fin_root=1.4, fin_tip=.7); mid = hull(N[1], lower_diameter=D, upper_diameter=D, length=Lm)
+        tail = hull(N[0], lower_diameter=D, upper_diameter=D, length=Lt, engine_mounts=1, frame_thrust=3.5e5, fins='four', fin_span=.75, fin_root=1.4, fin_tip=.7, rudders='fitted'); mid = hull(N[1], lower_diameter=D, upper_diameter=D, length=Lm)
         neck = hull(N[2], lower_diameter=D, upper_diameter=1.90, length=2.0); low = tail.mass+e.mass+e.peroxide*.1+ta.dry+ta.gas+mid.mass+tb.dry+tb.gas+neck.mass+gb.mass
         jn = joint(craft, low, diameter=1.90, release='clamp-band', push='small-motors', push_impulse=4500.)
         parts = [('tail', tail.mass+e.mass+gb.steer+.2*ENG.N_SENSORS, e.peroxide, Lt, D), ('oxygen', ta.dry+ta.gas, ta.capacity, lo, D), ('middle', mid.mass, 0., Lm, D), ('alcohol', tb.dry+tb.gas, tb.capacity, la, D),
                  ('neck', neck.mass+gb.mass-gb.steer+jn.mass, 0., 2.0, D), ('capsule', craft+cap.tower, 0., cap.length, 1.90)]
         st = stack(parts, e.F, e.Fv, e.m, burn, wind=wind); N = tuple(st.cuts[i].N for i in (0, 2, 4, 1, 3))
-    o = NS(e=e, ta=ta, tb=tb, gb=gb, cap=cap, gc=gc, rec=recovery(craft-cap.retro-jt.d['propellant_mass'], main_diameter=19.2, main_rating=45e3, drogue_diameter=1.83, drogue_rating=15e3, float_volume=.4), jt=jt, ins=ins, tail=tail, mid=mid, neck=neck, jn=jn, st=st, parts=parts, craft=craft)
+    o = NS(e=e, ta=ta, tb=tb, gb=gb, cap=cap, gc=gc, rec=recovery(craft-cap.retro-jt.d['propellant_mass'], main_diameter=19.2, main_rating=45e3, drogue_diameter=4.0, drogue_rating=30e3, float_volume=.4), jt=jt, ins=ins, tail=tail, mid=mid, neck=neck, jn=jn, st=st, parts=parts, craft=craft)
     o.booster = st.M0-craft-cap.tower-sum(p[2] for p in parts); o.wet = sum(p[2] for p in parts); o.f = None
     if fly:
-        m = {**SUB.MR3, 'm0': st.M0, 'mdry': o.booster+craft+cap.tower, 'D': D, 'F0': e.F, 'I0': e.F/(e.m*g0), 'Ae': (e.Fv-e.F)/PA, 'body': dict(SUB.RED, L=st.L), 'mcap': craft, 'mentry': craft-cap.retro, 'mmain': craft-cap.retro-10,
-             'main_CDS': o.rec.drag, 'drogue_CDS': .55*pi/4*1.83**2, 'Dc': 1.90}
+        m = {**SUB.MR3, 'm0': st.M0, 'mdry': o.booster+craft+cap.tower, 'D': D, 'F0': e.F, 'I0': e.F/(e.m*g0), 'Ae': (e.Fv-e.F)/PA, 'body': dict(SUB.RED, L=st.L), 'mcap': craft, 'mentry': craft, 'mmain': craft-10, 'retro_t': None,
+             'main_CDS': o.rec.drag, 'drogue_CDS': .55*pi/4*4.0**2, 'Dc': 1.90}
         v = SUB.Veh(m); a, b = 1., 14.                                                  # the two settings of the simulation team's fit, from a wider start: this rocket climbs faster
         for _ in range(8):
             k = .5*(a+b); a, b = (k, b) if SUB.fly(v, kick=k, vcut=3050., dt=.1, stop='cut').get('cut', {'gam': -90.})['gam'] > 47. else (a, k)
@@ -515,7 +516,7 @@ def tables():
     tail = dict(engine_mounts=1, frame_thrust=1e5, fins='four', fin_span=.6, fin_root=1., fin_tip=.6, length=1.55)
     changes('hull', lambda **k: hull(20e3, **k), ['Skin, mm', 'Set by', 'Holds, kN/m', 'Room, m³', 'Dry mass, kg'], lambda o: [mm(o.skin), o.governs, n(o.holds/1e3), n(o.volume, 2), n(o.mass, 1)],
             [('**Default**: a plain ring', {}), ('Twice as long', dict(length=1.70)), ('`steel-304l`', dict(material='steel-304l')), ('`ti-6al-4v`', dict(material='ti-6al-4v')), ('`stiffened`', dict(construction='stiffened')), ('Skin 3.0 mm', dict(skin=3e-3)),
-             ('1.80 m wide at both ends', dict(lower_diameter=1.8, upper_diameter=1.8)), ('Water ballast, 500 kg', dict(water_ballast=500.)), ('The tail of the sounding rocket: 1.55 m, frame for 100 kN, four fins', tail)])
+             ('1.80 m wide at both ends', dict(lower_diameter=1.8, upper_diameter=1.8)), ('Water ballast, 500 kg', dict(water_ballast=500.)), ('The tail of the sounding rocket: 1.55 m, frame for 100 kN, four fins', tail), ('The same with rudders', {**tail, 'rudders': 'fitted'})])
     changes('guidance', guidance, ['Power, W', 'Battery lasts, min', 'Radio reaches, km', 'Side force of a pair of vanes, share of thrust', 'Dry mass, kg'],
             lambda o: [n(o.power), n(o.time/60) if o.time else '0', n(o.reach/1e3), n(vane_share(o), 3) if o.d['steering'] == 'jet-vanes' else 'none', n(o.mass, 1)],
             [('**Default**: the sounding rocket', {}), ('`platform`', dict(inertial_unit='platform')), ('`none` for the inertial unit', dict(inertial_unit='none')), ('`clock`', dict(program='clock')), ('`computer`', dict(program='computer')), ('`gimbal`, 5°', dict(steering='gimbal', steering_angle=5., vane_area=0.)),
@@ -528,7 +529,7 @@ def tables():
     changes('jets', jets, ['Specific impulse, s', 'Impulse aboard, N s', 'A valve takes, W', 'Dry mass, kg', 'With propellant, kg'], lambda o: [n(o.isp), n(o.impulse), n(o.valve, 1), n(o.dry, 1), n(o.dry+o.d['propellant_mass'], 1)],
             [('**Default**: nitrogen', {}), ('`hydrogen-peroxide`', dict(propellant='hydrogen-peroxide')), ('`hydrazine`', dict(propellant='hydrazine')), ('`nto-mmh`', dict(propellant='nto-mmh')), ('Thrust 50 N each', dict(thrust=50.)), ('`twelve`', dict(layout='twelve')), ('Two strings', dict(strings=2)), ('Propellant 20 kg', dict(propellant_mass=20.))])
     changes('solid', solid, ['Propellant, kg', 'Burns, s', 'Mean thrust in vacuum, kN', 'Highest pressure, bar', 'Specific impulse in vacuum, s', 'Case and nozzle, kg', 'Gives 100 kg, m/s'], lambda o: [n(o.propellant_mass), n(o.time, 1), n(o.thrust/1e3, 1), n(o.peak/1e5, 1), n(o.isp, 1), n(o.mass, 1), n(o.speed(100.))],
-            [('**Default**', {}), ('`htpb`', dict(propellant='htpb')), ('Bore 0.36 m', dict(bore=.36)), ('Two segments of 0.80 m', dict(segments=2, segment_length=.8)), ('Three segments of 1.60 m', dict(segments=3)), ('Throat 115 mm', dict(throat_diameter=.115)), ('Throat 180 mm', dict(throat_diameter=.18)), ('Area ratio 50', dict(area_ratio=50.))])
+            [('**Default**', {}), ('`htpb`', dict(propellant='htpb')), ('Bore 0.36 m', dict(bore=.36)), ('Two segments of 0.80 m', dict(segments=2, segment_length=.8)), ('Three segments of 1.60 m, throat 260 mm', dict(segments=3, throat_diameter=.26)), ('Throat 115 mm', dict(throat_diameter=.115)), ('Throat 180 mm', dict(throat_diameter=.18)), ('Area ratio 50', dict(area_ratio=50.))])
     changes('power', power, ['New in sunlight, W', 'New from generators, W', 'After 42 years, W', 'Battery, kg', 'Mass, kg'], lambda o: [n(o.sunlit), n(o.new), n(o.at(42)) if o.new else 'none', n(o.battery, 1), n(o.mass, 1)],
             [('**Default**: an early satellite that spins', {}), ('Cells on `paddles`, vehicle on three axes', dict(mounting='paddles', pointing='three-axis')), ('`thick` cover glass', dict(cover_glass=500.)), ('3.0 m² of cells', dict(cell_area=3.)), ('Battery 300 Wh', dict(battery_energy=300.)), ('`silver-zinc`, 300 Wh', dict(battery='silver-zinc', battery_energy=300.)), ('No spare control box', dict(spares=0)),
              ('Four `lead-telluride`, no cells, no battery, 160 W', dict(cells='none', battery='none', generator='lead-telluride', generators=4, rated_power=160.)), ('One `silicon-germanium`, no cells, no battery, 160 W', dict(cells='none', battery='none', generator='silicon-germanium', generators=1, rated_power=160.)),
@@ -565,10 +566,10 @@ def vehicles(s, o, p, p2):
     line = lambda c, h: [f'`{c.name}`', n(c.carried), n(c.N/1e3, 1), n(h/1e3)]
     table('sounding-loads', ['Foot of', 'Carries, kg', 'Line load, kN/m', 'Holds, kN/m'], [line(c, h) for c, h in zip(s.st.cuts, (s.tail.holds, s.ta.holds, s.mid.holds, s.tb.holds, s.ring.holds, s.nose.holds))])
     table('hop-loads', ['Foot of', 'Carries, kg', 'Line load, kN/m', 'Holds, kN/m'], [line(c, h) for c, h in zip(o.st.cuts, (o.tail.holds, o.ta.holds, o.mid.holds, o.tb.holds, o.neck.holds))])
-    P = s; rows = [('engine', s.e.mass, s.e.peroxide), ('tail', s.tail.mass, 0), ('oxygen', s.ta.dry+s.ta.gas, s.ta.capacity), ('middle', s.mid.mass, 0), ('alcohol', s.tb.dry+s.tb.gas, s.tb.capacity), ('ring', s.ring.mass, 650.), ('nose', s.nose.mass, 0), ('guidance', s.gu.mass, 0), ('parachute', s.rec.mass, 0), ('instrument', s.payload, 0)]
+    P = s; rows = [('engine', s.e.mass, s.e.peroxide), ('tail', s.tail.mass, 0), ('oxygen', s.ta.dry+s.ta.gas, s.ta.capacity), ('middle', s.mid.mass, 0), ('alcohol', s.tb.dry+s.tb.gas, s.tb.capacity), ('ring', s.ring.mass, 650.), ('nose', s.nose.mass, 0), ('guidance', s.gu.mass, 0), ('chutes', s.rec.mass, 0), ('instrument', s.payload, 0)]
     table('sounding-parts', ['Part', 'Dry, kg', 'What it holds, kg'], [[f'`{a}`', kg(b), n(c) if c else ''] for a, b, c in rows])
     rows = [('engine', o.e.mass, o.e.peroxide), ('tail', o.tail.mass, 0), ('oxygen', o.ta.dry+o.ta.gas, o.ta.capacity), ('middle', o.mid.mass, 0), ('alcohol', o.tb.dry+o.tb.gas, o.tb.capacity), ('neck', o.neck.mass, 0), ('booster_guidance', o.gb.mass, 0), ('joint', o.jn.mass, 0), ('capsule', o.cap.mass, 0), ('escape tower, part of `capsule`', o.cap.tower, 0),
-            ('jets', o.jt.dry, o.jt.d['propellant_mass']), ('guidance', o.gc.mass, 0), ('parachute', o.rec.mass, 0), ('horizon, pressure, skin', sum(i.mass for i in o.ins), 0)]
+            ('jets', o.jt.dry, o.jt.d['propellant_mass']), ('guidance', o.gc.mass, 0), ('chutes', o.rec.mass, 0), ('horizon, pressure, skin', sum(i.mass for i in o.ins), 0)]
     table('hop-parts', ['Part', 'Dry, kg', 'What it holds, kg'], [[f'`{a}`' if '`' not in a else a, kg(b), n(c) if c else ''] for a, b, c in rows])
     rows = [('bus', p.bus.mass, 0), ('power', p.po.mass, 0), ('radio', p.ra.mass, 0), ('jets', p.jt.dry, 25)]+[(k, i.mass, 0) for k, i in zip(('plasma', 'ions', 'cosmic_rays', 'waves', 'glow', 'field'), p.ins)]
     table('probe-parts', ['Part', 'Dry, kg', 'What it holds, kg'], [[f'`{a}`', kg(b), n(c) if c else ''] for a, b, c in rows])

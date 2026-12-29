@@ -4,9 +4,9 @@ Family `base.tank`, schema `family.tank/1`, file `packs/base/families/tank/tank.
 
 The physics is in [simulation document 03](../../simulation/03-structures-and-mass.md) for the shell (`STR-M` numbers) and in [document 02](../../simulation/02-propulsion.md) for gas, boil-off and the feed line (PRP-M8 and PRP-M17). All results come from [check_engine_and_tank.py](checks/check_engine_and_tank.py).
 
-This is one of two kinds of part in the GDD's family "tank and structure". The other, the thrust structure with its fins, follows in the second half, because no stand needs it.
+This is one of two kinds of part in the GDD's family "tank and structure". The other, a section of the hull with the frame for engines and the fins, is in [8.1](08-rocket-families.md#81-section-of-the-hull), because no stand needs it.
 
-A tank here is a stand tank and a flight tank alike: a round barrel between two domes, with an outlet and a line to the pump. The stand doesn't care that a tank is heavier than it has to be. The first rocket will.
+A tank here is a stand tank and a flight tank alike: a round barrel between two domes, with an outlet and a line to the pump. The stand doesn't care that a tank is heavier than it has to be. The first rocket does (4.12).
 
 ## 4.1 Four subsystems
 
@@ -210,3 +210,12 @@ They are block 1 and block 2 of the family.
 | `relief_pressure` | 2.9 bar | 2.7 bar |
 | Everything else | the defaults | the defaults |
 | `barrel_skin`, `dome_skin` as settled | 1.6 mm, 1.6 mm | 1.6 mm, 1.6 mm |
+
+## 4.12 What a tank needs to fly
+
+None of this is in the file at the Stand. It comes with the first rocket.
+
+- **One more name for `pressurization`: `bottled-helium`.** A tank on a stand takes nitrogen from the ground. A tank that flies brings a bottle of helium at 300 bar, on the subsystem `gas`. Gas and bottle weigh `13.5 m_g`, with `m_g = 1.49 p V / (R · 293 K)`, `p` half a bar below `relief_pressure`, `V` the tank's volume and `R` 2,077 J/(kg K) (PRP-M17, and R for the bottle). For the supplied oxygen tank that is 0.9 kg and 11 kg. It adds 40 hours to the entry `gas` (F). The controls stay the same: `gas_supply` opens the bottle in place of the pad's line.
+- **Two more points to attach to,** `lower_ring` and `upper_ring`, of the kind `ring`, at the rims of the two domes ([7.3](07-vehicles.md#73-how-parts-are-joined)).
+- **The barrel also carries what stands on it.** `barrel_skin` `auto` is then the thinnest that holds the pressure and the vehicle's `line_load` ([7.4](07-vehicles.md#74-what-a-part-is-given-by-its-vehicle)). It gains a figure `load_held`, by STR-M2 as for a section of the hull, plus the help of the gas, and the line `line-load` that compares the two.
+- **Its line `boil-off`** goes on counting after liftoff, and nothing tops the tank up any more.
