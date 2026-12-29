@@ -49,7 +49,6 @@ jobs:
       main: ${{ steps.make.outputs.main }}
       commit: ${{ steps.make.outputs.commit }}
       checks: ${{ steps.make.outputs.checks }}
-      by-hand: ${{ steps.make.outputs.by-hand }}
       state: ${{ steps.make.outputs.state }}
       why: ${{ steps.make.outputs.why }}
     steps:
@@ -72,7 +71,8 @@ jobs:
           # a text of the change.
           refuse() { printf 'state=%s\nwhy=%s\n' "$1" "$(head -n 1 <<< "$2" | cut -c 1-130)" >> "$GITHUB_OUTPUT"; sed 's/^/| /' <<< "$2"; exit 1; }
           [[ $CHANGE =~ ^[0-9]+$ && $HEAD =~ ^[0-9a-f]{40}$ ]] || refuse error "Name the number of a pull request and the full id of its commit"
-          git diff --quiet "$GITHUB_SHA" HEAD -- .github || refuse error "The merge job itself changed while this waited. Ask again"
+          # The nightly job has no part in this one.
+          git diff --quiet "$GITHUB_SHA" HEAD -- .github ':!.github/workflows/nightly.yml' ':!.github/libraries.sh' || refuse error "The merge job itself changed while this waited. Ask again"
           rules=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/$ONTO" --jq '[.[] | select(.type == "required_status_checks")] | length')
           [[ $rules != 0 ]] || refuse error "No rule guards $ONTO. The technical director has to switch it on again"
           gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" > pull.json
@@ -291,7 +291,6 @@ jobs:
         env:
           MAIN: ${{ needs.make.outputs.main }}
           COMMIT: ${{ needs.make.outputs.commit }}
-          BY_HAND: ${{ needs.make.outputs.by-hand }}
         run: |
           say() { .github/say.sh "$HEAD" "$1" "$2"; exit 1; }
           [[ $(git rev-parse "refs/remotes/origin/$ONTO") == "$MAIN" ]] || say error "$ONTO moved meanwhile. Ask again"
@@ -315,12 +314,8 @@ jobs:
           fi
           now=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" --jq '[.state, .base.ref, .head.sha] | join(" ")')
           [[ $now == "open $ONTO $HEAD" ]] || say error "The pull request was closed or changed during the test"
-          if [[ $BY_HAND == true ]]; then
-            .github/say.sh "$HEAD" success "Tested with ${MAIN:0:7}. The technical director merges it by hand"
-            exit
-          fi
           # GitHub takes a status only for a commit that it has.
-          git push origin "$next:refs/heads/merge-job/$GITHUB_RUN_ID"
+          git push origin "$next:refs/heads/merge-job/$GITHUB_RUN_ID" || say error "GitHub refused the merge. The run says why"
           trap 'git push origin --delete "refs/heads/merge-job/$GITHUB_RUN_ID" || true' EXIT
           .github/say.sh "$next" success "Tested on GitHub's machines"
           git push origin "$next:refs/heads/$ONTO" || say error "$ONTO moved meanwhile, or refused it. Ask again"
