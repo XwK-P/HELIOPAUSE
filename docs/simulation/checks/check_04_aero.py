@@ -11,12 +11,15 @@ range is an input there and not a test.
 
 Run: python check_04_aero.py   (standard library and numpy only, under 90 s)
 """
+import csv
 import math
+import os
 import time
 from bisect import bisect_right
 
 T_START = time.time()
 ROWS = []
+SEAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "oracles", "seat")   # tables the game reads
 SIG = 5.670374419e-8
 KB = 1.380649e-23
 NA = 6.02214076e23
@@ -965,6 +968,149 @@ def ringsail(q0, m, D0, cds, share, t_reef, h, extra=0.0, reefed=RING_REEFED, fu
     return peak[0], peak[1], q_rel
 
 
+# ----------------------------------------------------------------------------------------
+# Tables of oracles/seat: winds of AER-M5, noses of AER-M8, constants of AER-M14, sonic boom of AER-M20
+# ----------------------------------------------------------------------------------------
+def seat_table(name):
+    with open(os.path.join(SEAT, name), encoding="utf-8") as f:
+        return list(csv.DictReader(line for line in f if line[0] != "#"))
+
+
+NOSE_RISE = ((0.7, 0.0), (0.8, 0.18), (0.9, 0.35), (0.95, 0.66), (1.0, 0.97), (1.05, 1.41), (1.1, 1.37), (1.2, 1.22), (1.4, 1.06), (1.5, 1.0))
+
+
+def lerp(points, x):
+    xs = [q[0] for q in points]
+    i = min(max(bisect_right(xs, x) - 1, 0), len(xs) - 2)
+    f = min(max((x - xs[i]) / (xs[i + 1] - xs[i]), 0.0), 1.0)
+    return points[i][1] + f * (points[i + 1][1] - points[i][1])
+
+
+def nose_rise(M):
+    """AER-M8: pressure drag of a cone below Mach 1.5 over its value at Mach 1.5."""
+    return lerp(NOSE_RISE, M)
+
+
+def fast_share(mu, mv, su, sv, share, n=80):
+    """Speed that the given share of days stays below, when both components of the wind are normal and independent."""
+    x = [(i + 0.5) / n * 8 - 4 for i in range(n)]
+    w = [math.exp(-q * q / 2) for q in x]
+    t = sorted((math.hypot(mu + su * a, mv + sv * b), p * q) for a, p in zip(x, w) for b, q in zip(x, w))
+    goal, run = share * sum(q for _, q in t), 0.0
+    for speed, q in t:
+        run += q
+        if run >= goal:
+            return speed
+
+
+def boom_ray(hv, Me, n=30):
+    """AER-M20: ray from height hv (m) to the sea, Me the Mach number it has along the ground.
+    Returns the pressure and duration factors against uniform air at the geometric mean pressure, and the ground distance, or None."""
+    Tv, pv, _ = ussa76(hv)
+    pg = ussa76(0.0)[1]
+    a = lambda T: math.sqrt(1.4 * 287.053 * T)
+    cv, pr = a(Tv), math.sqrt(pv * pg)
+    sh = 1 / (Me * cv)
+    szv = math.sqrt(1 / cv ** 2 - sh ** 2)
+    rv, ru = 1.4 * pv / cv ** 2, 1.4 * pr / cv ** 2
+    J = Ju = tau = tu = X = 0.0
+    for i in range(n):
+        u = (i + 0.5) / n
+        w = 2 * u * hv / n                      # steps shrink toward the vehicle
+        T, p, _ = ussa76(hv * (1 - u * u))
+        c = a(T)
+        if c * sh >= 1:
+            return None                          # the ray turns back up
+        sz, r = math.sqrt(1 / c ** 2 - sh ** 2), 1.4 * p / c ** 2
+        J0, J0u = J, Ju
+        J, Ju, X = J + w / sz, Ju + w / szv, X + w * sh / sz
+        mean = lambda b, e: 2 * (math.sqrt(e) - math.sqrt(b)) / (e - b)
+        tau += pv * math.sqrt(r * szv / (rv * sz)) * mean(J0, J) / (r * c ** 4 * sz) * w
+        tu += pr * mean(J0u, Ju) / (ru * cv ** 4 * szv) * w
+    T, p, _ = ussa76(0.0)
+    c = a(T)
+    if c * sh >= 1:
+        return None
+    sz, r = math.sqrt(1 / c ** 2 - sh ** 2), 1.4 * p / c ** 2
+    P, Pu = pv * math.sqrt(r * szv / (rv * sz)) / math.sqrt(J), pr / math.sqrt(Ju)
+    return P / math.sqrt(tau) / (Pu / math.sqrt(tu)), math.sqrt(tau / tu), X
+
+
+def boom_from(h, M, path, size):
+    """Peak rise at the ground (Pa), duration (s) and distance ahead (m) of the boom made at height h (m), Mach M, flight path angle
+    path (deg, up positive), under the path. size: shape factor times root area over the fourth root of length."""
+    dip, side = math.degrees(math.acos(1 / M)) - path, 1.0          # ray below the horizontal; straight past the vertical it runs back
+    if dip > 90:
+        dip, side = 180 - dip, -1.0
+    ray = boom_ray(h, 1 / math.cos(RAD(min(dip, 89.9)))) if dip > 0 else None
+    if ray is None:
+        return None
+    beta, (T, p, _), X = math.sqrt(M * M - 1), ussa76(h), ray[2]
+    he = math.hypot(X, h) * beta / M
+    return (2 * ray[0] * math.sqrt(p * ussa76(0.0)[1]) * beta ** 0.25 * he ** -0.75 * size,
+            ray[1] * 3.42 / math.sqrt(1.4 * 287.053 * T) * M / beta ** 0.75 * he ** 0.25 * size, side * X)
+
+
+def boom_heard(h_over, M, path, size):
+    """The boom at a listener whom the vehicle passes at height h_over, and the height where it was made."""
+    h = h_over
+    for _ in range(40):
+        h += 0.5 * (h_over - boom_from(h, M, path, size)[2] * math.tan(RAD(path)) - h)
+    return boom_from(h, M, path, size) + (h,)
+
+
+def seat_checks():
+    head("Tables for the Seat")
+    winds = {site: {(int(r["month"]), float(r["height_km"])): [float(r[k]) for k in ("east", "north", "east_spread", "north_spread", "median", "most_95")]
+                    for r in seat_table("winds/%s.csv" % site)} for site in ("canaveral", "kourou", "kodiak")}
+    for site, t in winds.items():
+        for m in (1, 7):
+            w = t[m, 12.0]
+            case("AER-V47", "%s, month %d, 12 km: speed that 95%% of days stay below" % (site, m), fast_share(*w[:4], 0.95), w[5], 0.10, "m/s")
+    e = [math.log(fast_share(*t[m, h][:4], 0.95) / t[m, h][5]) for t in winds.values() for m in range(1, 13) for h in (3.0, 6.0, 9.0, 12.0, 15.0)]
+    info("the same for 180 cells from 3 to 15 km: mean ratio, worst", "%.3f, %.3f" % (math.exp(sum(e) / len(e)), math.exp(max(e, key=abs))))
+    for nm, m, V, wd in (("Apollo 11, July", 7, 9.6, 297.0), ("Apollo 9, March", 3, 76.2, 264.0)):
+        w = [0.5 * (a + b) for a, b in zip(winds["canaveral"][m, 11.0], winds["canaveral"][m, 12.0])]
+        info(nm + ": wind of the launch day; share of days with less", "%.1f m/s, %.0f%%" % (V, 100 * next(q / 500 for q in range(1, 500) if fast_share(*w[:4], q / 500) >= V)))
+    # Noses three diameters long: the cone of AER-M8 against models in free flight
+    th = math.degrees(math.atan(1 / 6))
+    nose = {float(r["mach"]): r for r in seat_table("nose_drag.csv")}
+    for M in (1.6, 2.0):
+        case("AER-V48", "cone nose three diameters long, pressure drag, Mach %g" % M, cone_cp(M, th), float(nose[M]["cone"]), 0.10)
+    c15 = cone_cp(1.5, th)
+    info("cone at Mach 1.5; measured rise over it", "%.4f; " % c15 + ", ".join("%g: %.2f" % (M, float(r["cone"]) / c15) for M, r in nose.items() if M < 1.5))
+    for k in ("parabola", "power_3_4", "power_1_2", "von_karman", "ellipsoid"):
+        info("  %s over the cone at the same Mach" % k, ", ".join("%g: %.2f" % (M, float(r[k]) / float(r["cone"])) for M, r in nose.items() if r[k]))
+    # Constants of AER-M14: heat-transfer coefficients of NASA TR R-376, table II, kg/(s m^1.5 atm^0.5), mixed by its equation 44
+    K = {"N2": 0.1112, "CO2": 0.1210, "H2": 0.0395, "He": 0.0797}
+    for body, used, mix in (("Earth", 1.7415e-4, None), ("Mars", 1.9027e-4, {"CO2": 0.97, "N2": 0.03}), ("Venus", 1.896e-4, {"CO2": 0.965, "N2": 0.035}),
+                            ("Titan", 1.7415e-4, {"N2": 1.0}), ("Jupiter", 6.56e-5, {"H2": 0.76, "He": 0.24})):
+        k = 0.1113 if mix is None else sum(c / K[g] ** 2 for g, c in mix.items()) ** -0.5
+        case("AER-V49", "Sutton-Graves constant, %s" % body, used, k / (2 * math.sqrt(101325)), 0.05, "SI")
+    # Sonic boom of the Apollo command module, 3.91 m across, cap 0.43 m deep. One number, 0.46, is fitted to the five rises.
+    size = 0.46 * math.sqrt(area(3.91)) / 0.43 ** 0.25
+    rise, last = [], []
+    for r in seat_table("sonic_boom.csv"):
+        dp, dt, X, h = boom_heard(float(r["height_m"]), float(r["mach"]), float(r["path_deg"]), size)
+        rise.append(math.log(dp / float(r["pressure_Pa"])))
+        last.append(math.log(dt / float(r["duration_s"])))
+        info("%s, %s: rise Pa, duration s; made at" % (r["flight"], r["ship"]), "%.1f (%s), %.3f (%s); %.1f km up, %.1f km before the ship" % (dp, r["pressure_Pa"], dt, r["duration_s"], h / 1e3, X / 1e3))
+    mean = lambda q: math.exp(sum(q) / len(q))
+    case("AER-V50", "sonic boom of five Apollo returns, computed over measured rise", mean(rise), 1.0, 0.30, kind="fit")
+    case("AER-V51", "the same, duration", mean(last), 1.0, 0.50, kind="fit")
+    info("  scatter of one rise, of one duration", "factor %.2f, %.2f" % tuple(math.exp(math.sqrt(sum(x * x for x in q) / len(q))) for q in (rise, last)))
+    # Climbing rocket: the plume makes the boom. Saturn V at 36.1 km, Mach 4.08, path 31.6 deg up, heard 69 km from the pad.
+    T, p, _ = ussa76(36.1e3)
+    A = 2.2 * (38.7e6 - 88 * p) / (0.7 * p * 4.08 ** 2)
+    dp = boom_from(36.1e3, 4.08, 31.6, 0.65 * math.sqrt(A) / (1.3 * math.sqrt(A)) ** 0.25)
+    info("Saturn V climbing, 36 km: plume area, rise, duration, heard ahead by", "%.0f m2, %.0f Pa, %.1f s, %.0f km" % (A, dp[0], dp[1], dp[2] / 1e3))
+    r, R = 0.946, 2.03
+    size = 0.46 * math.sqrt(math.pi) * r / (R - math.sqrt(R * R - r * r)) ** 0.25
+    for h, M, g in ((25e3, 4.0, -60.0), (15e3, 1.3, -75.0)):
+        dp = boom_from(h, M, g, size)
+        info("Mercury-size capsule falling, %g km, Mach %g" % (h / 1e3, M), "no boom reaches the ground" if dp is None else "%.0f Pa, %.2f s" % dp[:2])
+
+
 def ringsail_checks():
     D, cds = 84.2 * FT, 4080 * FT ** 2                         # Gemini: 84.2 ft; 4,080 and, reefed, 520 ft2 of drag area
     old = dict(reefed=(8.0, 1.0, 1.1), full=(8.0, 1.0, 1.1))
@@ -1127,13 +1273,7 @@ def main():
         rho, a, T = earth(z)[:3]
         Re = half_re * rho * M * a * Lb * (T + 110.4) / (1.458e-6 * T ** 1.5)
         fr = 0.455 / (math.log10(Re) ** 2.58 * (1 + 0.144 * M * M) ** 0.65) * wet * (1 + 60 / fin ** 3 + 0.0025 * fin if M < 1 else 1)
-        if M <= 0.8:
-            nose = 0.0
-        elif M < 1.5:
-            x, c15 = (M - 0.8) / 0.3, cone_cp(1.5, th)
-            nose = c15 * (1.1 * (3 * x * x - 2 * x ** 3) if M <= 1.1 else 1.1 - 0.1 * (M - 1.1) / 0.4)
-        else:
-            nose = cone_cp(M, th)
+        nose = cone_cp(1.5, th) * nose_rise(M) if M < 1.5 else cone_cp(M, th)
         return fr, nose, 0.12 + 0.13 * M * M if M < 1 else min(0.25 / M, 2 / (1.4 * M * M))
     for M, z, tot, bas in ((0.6, 4e3, 0.32, 0.095), (1.1, 9e3, 0.81, 0.145), (2.0, 17e3, 0.47, -0.06), (3.0, 25e3, 0.325, -0.08), (5.0, 40e3, 0.25, -0.08)):
         fr, nose, base = build_up(M, z)
@@ -1170,6 +1310,7 @@ def main():
     info("ASPIRE inflation distance / D0 at 317 m/s sound speed", *("%.1f" % (M * 317 * ti / 21.35) for _, _, M, ti in asp))
 
     ringsail_checks()
+    seat_checks()
 
     print("   info  log10 electron density (1/m3) behind a normal shock; columns 4 to 13 km/s")
     for lr in (-6, -5, -4, -3, -2):
