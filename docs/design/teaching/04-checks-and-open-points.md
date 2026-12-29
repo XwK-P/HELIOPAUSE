@@ -14,10 +14,10 @@ IFC-20 checks later that every glossary term can be asked for everywhere. TCH-10
 | TCH-04 | An agent goes through 1.2. Up to the invitation it has only the lines on the screen: it does what a step says 20 s after it appears, and leaves the Call. From 4:49 on it does the acts of the table in 1.2, at their times, whatever stands on the screen. In a second run it sets throttle 0.70 in place of the 70 s | In the first firing the engine lights within 5 min. The trace is whole within 15 min, in both runs. Every step that shows is that of the table, and each can be done as it says. This shows that the way exists, and nothing about newcomers | Production plan, section 6. 1.2 | Headless mission |
 | TCH-05 | The commands of the first run of TCH-04, sent again with the steps hidden from the first picture | The hash of the campaign at the end is the same | GDD 8.1. 2.2 | Headless mission |
 | TCH-06 | "Hide steps" on the first picture, in each place, with mouse, keys and controller. Then through the first firing, and "Show steps". Then the game is closed and opened again | One act. No step, bracket or sentence of a term is drawn until they are shown again, and then the one that the rule gives. The choice and the ended rows are there after the restart | 2.1, 2.2 | Component test |
-| TCH-07 | Every step and term as drawn, at the eight window sizes of PAC 5.1, with captions on and off, with a caption of one row and of two | Every sentence is whole, in its row, and within 25 cells. Nothing else is covered. There is one bracket at most, at least 2 cells wide, around the thing that `at` or `leads` names, or around the place's name when that isn't in view. With a caption of two rows in a window under 60 cells the step waits | 2.1 | Component test |
+| TCH-07 | Every step and term as drawn, at the eight window sizes of PAC 5.1, with captions on and off, with a caption of one row and of two | Every sentence is whole, in its row, and within 25 cells. Nothing else is covered. There is one bracket at most, at least 2 cells wide, around the thing that `at`, `at-without-strips` or `leads` names, or around the place's name when that isn't in view. With a caption of two rows in a window under 60 cells the step waits | 2.1 | Component test |
 | TCH-08 | Every sentence of the steps and of their `asked` in the text pack against both lists of 3.1, and every sentence of a term against that of rule 3. In each language, with the lists of that language | No word of them | 3.1 | Component test |
 | TCH-09 | The log of the sitting. The two runs of TCH-04 with it and without it, the first with a pause of 30 s in it. A third in which a draft gets a typed name, a line of the Procedure is written by the player, a result keeps itself and a gate runs out. And the option with something that isn't a number | Each time a fact of the second table of 2.3 happens there is one line, and each time one of the first begins or ends there is one with `now`, in order, with what "with" asks for. `t` is within 0.1 s of the moment at which the program had the fact, the pause included. The two facts that came alone have `by`. The campaign's hash is the same with and without. Without the option there is no file. No path, no name of a user or machine, no typed text. What isn't a number is refused | 3.3 | Headless mission |
-| TCH-10 | Ask on each term of 2.6 and on each step, wherever the word or the step stands, with steps shown and hidden, before its first time and after | The sentence of the term or the `asked` of the step, in the upper row, until the next act. A term that Ask has shown doesn't come up by itself any more | GDD 8.4. 2.4, 2.6 | Component test |
+| TCH-10 | Ask on each term of 2.6 and on each step, wherever the word or the step stands, with steps shown and hidden, before its first time and after | For a term its sentence. For a step its `asked`, else its term, else the answer for the thing in the bracket, as 2.4 has it. Each in the upper row, until the next act. A term that Ask has shown doesn't come up by itself any more | GDD 8.4. 2.4, 2.6 | Component test |
 | TCH-11 | A new player: the line of each instrument the first time it is selected, and the first Why trace. Then Raw for one instrument, 1 s after the first picture of the Console. Then the setting "Wording at first" on Raw, and a second assembly brought to the stand | Plain for all. The Raw line at once. On the second Console Raw for all | 2.7. GDD 8.4. PAC 5.8 | Component test |
 
 **Who has to make them pass:**
@@ -49,9 +49,9 @@ What a machine can't measure is on the feel list: whether the steps are felt as 
 **`stand/interfaces`**
 
 - **The facts of 2.3 as a list of the program,** each with its values. Those that are acts of the screen reach the steps and the log and never the core.
-- **The names for the brackets:** `view.stand`, `view.engine`, `strip.{channel}`, `gauge.{channel}`, `call`, `hand`, `gate.guard`, `gate.switch`, `start.guard`, `result`, `result.open-page`, `frame.alert`, `frame.clock`, `frame.run-ahead`, and the places for `leads`.
+- **The names for the brackets:** `view.stand`, `view.engine`, `strip.{channel}`, `gauge.{channel}`, `call`, `hand`, `gate.guard`, `gate.switch`, `stop-test`, `start.guard`, `result`, `result.open-page`, `frame.alert`, `frame.clock`, `frame.run-ahead`, and the places for `leads`.
 
-**`stand/runtime`** builds the clock and Run Ahead, and says when the clock stands and why, and when it is asked to run faster.
+**`stand/runtime`** builds the clock and Run Ahead, and says when the clock stands and why, at which rate it runs, and when Run Ahead is used.
 
 **`stand/console`**
 
@@ -78,7 +78,7 @@ What a machine can't measure is on the feel list: whether the steps are felt as 
 
 ## 4.4 Decided here, and easy to change
 
-- **There are guided steps at the Stand,** one line and sixteen rows (2).
+- **There are guided steps at the Stand,** one line and seventeen rows (2).
 - **The step `call` asks for a look at the Call and not for a Call.** CAM 2.5 has a step "make the Call on chamber pressure". The Call stands at the plan by itself, so it is made in any case, and asking a player to move it would make Gate 1 blind for the one thing it is there to see.
 - **The Bench opens when the first test has ended,** whatever came of it, and from then on for good. That is how we read GDD 3.3, which has it open straight after the first firing. "Opens" means that the player can go there. Nothing takes them there by itself. The Record opens at the same moment, the Console is open from the start, and the Manifest comes later (CAM 2.5).
 - **The Line comes before the fire** at the first firing, and the number of the band after it (2.6).
@@ -86,11 +86,11 @@ What a machine can't measure is on the feel list: whether the steps are felt as 
 - **One step sends the player outside during the count.** They miss ten seconds of trace, which is all there again when they come back.
 - **Plain at first, for everybody** (2.7).
 - **No word at the first hand on a control,** except when the gate is late for it (2.8).
-- **The invitation doesn't wait for "Keep it"** (2.9), and a shaking engine that lives doesn't end it.
+- **The invitation doesn't wait for "Keep it"** (2.9), and only the loss of an engine ends it. A shaking engine that lives doesn't, and neither does a crushed tank.
 - **A hand on a valve is no "change"** for Gate 1, and is reported beside it (3.2).
 - **A player without a failure hasn't passed** the second row of Gate 1, and one who said nothing can pass it by what they changed (3.4).
 - **A measured target is met when six of eight meet it** (3.5).
-- **The numbers marked as guesses or first figures:** 60 s until a gate is late, 8 s until the flame is called steady, 20 s for an act.
+- **The numbers marked as guesses or first figures:** 60 s until a gate is late, 8 s of flame until `closer`, 20 s for an act.
 
 ## 4.5 Open points
 
@@ -106,5 +106,5 @@ What a machine can't measure is on the feel list: whether the steps are felt as 
 By 1.2 the first firing has a minute and a half to spare, and the first explained failure less than one minute. If players are slower than we guess, these are the things to change, in this order. None of them says more to the player.
 
 1. **The next count can start while the crew still works on the last firing,** and its jobs queue. That takes one Run Ahead and one start of the clock out of the way, 45 s in our table, and changes neither days nor cost. This one is agreed and doesn't wait for the sessions. It follows in a pull request of its own, with BEN 5.7 and PAC 3.2, 3.4, 3.8, 4.4 and 4.7, and with the table of 1.2.
-2. **The clock could go on at 1x after a Run Ahead,** where it now stands. That is worth 20 s each time. It would change what the GDD says of an Attention Point (Appendix A), PAC 3.6 and 4.7, technical design 05, section 7, and the sentence about Run Ahead in 2.6. Then the row `clock` could go too.
+2. **The clock could go on at 1x after a Run Ahead,** where it now stands, and at a gate that opens while it runs faster than 10x. That is worth 20 s each time. It would change what the GDD says of an Attention Point (Appendix A), PAC 3.6 and 4.7, technical design 05, section 7, and the sentence about Run Ahead in 2.6. Then the row `clock` could go too.
 3. **The row `closer`** can go (2.5).

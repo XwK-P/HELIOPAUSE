@@ -61,12 +61,13 @@ for r in rows(happen_part):
             acts.add(name)
 bare = lambda f: f.removeprefix("not ").split()[0]
 
-check(len(set(ids)) == len(ids) == 16, "there are 16 steps, each with its own id", str(len(ids)))
+check(len(set(ids)) == len(ids) == 17, "there are 17 steps, each with its own id", str(len(ids)))
 unknown = [(s["id"], f) for s in steps for f in s["when"] if bare(f) not in holds]
 unknown += [(s["id"], f) for s in steps for f in s["until"] if bare(f) not in holds | happens or f.startswith("not ")]
 unknown += [(t["name"], f) for t in terms for f in t.get("when", []) if bare(f) not in holds]
 check(not unknown, f"every fact in a row stands in 2.3 ({len(holds)} that hold, {len(happens)} that happen)", str(unknown))
 check(not holds & happens, "no name is used for both kinds of fact", str(holds & happens))
+check(all("words-without-strips" in s or "at-without-strips" not in s for s in steps), "no bracket for windows without strips lacks its sentence")
 check(all(("at" in s) != ("leads" in s) for s in steps), "every step names one thing for its bracket")
 check(all(sum(k in t for k in ("when", "with", "given-by")) == 1 for t in terms), "every term has one condition")
 check(all(set(t.get("with", [t.get("given-by", ids[0])])) <= set(ids) for t in terms), "every step that a term goes with exists")
@@ -109,11 +110,16 @@ def lettering(path):
 
 CELL, CAPITAL, PLACE = 28, 12, 25  # PAC 5.1, and 2.1 here
 LONG = {"engine": "10", "step-in": "Page Down", "step-out": "Page Down", "pause": "Page Down", "fired": "Seven", "spare": "Three",
-        "control": "Alcohol gas supply", "ready": "26 September, 23:59"}
+        "firing": "12", "ready": "26 September, 23:59"}
+HAND = [f"\"{name}\" of the {part}" for path, part in (("03-liquid-engine", "engine"), ("04-tank", "alcohol tank"), ("05-a-firing", "stand"))
+        for names in re.findall(r"^\| `[^|]*\| ([^|]+) \| `command\.(?:setting|switch)`", (DESIGN / f"articles/{path}.md").read_text(encoding="utf-8"), re.M)
+        for name in names.split(", ")]  # every control that a hand can hold (BEN 3.8, 4.7, 5.3)
 face = lettering(REPO / "crates/helio-ui/fonts/B612-Regular.ttf")
 cells = lambda s: face(re.sub(r"\{([a-z-]+)\}", lambda m: LONG[m.group(1)], s), CAPITAL) / CELL
+LONG["control"] = max(HAND, key=lambda w: face(w, CAPITAL))
 sentences = [(s["id"], s[k]) for s in steps for k in ("words", "words-without-strips", "asked") if k in s] + [(t["name"], t["words"]) for t in terms]
 wide = [(n, round(cells(w), 1)) for n, w in sentences if cells(w) > PLACE]
+check(len(HAND) == 15, "a hand can hold 15 controls", str(HAND))
 check(not wide, f"each of the {len(sentences)} sentences fits into {PLACE} cells, the widest with {max(cells(w) for _, w in sentences):.1f}", str(wide))
 
 # ---------------------------------------------------------------- 3. words that a step may not have
@@ -217,7 +223,7 @@ def walk(act=ACT, bench=BENCH, duration=70, ends=59.1, links=3):
     add(act, "Throws the switch", "look")
     add(COUNT, "**The engine lights**", "look")
     lit = t
-    add(max(0, act - COUNT), "Stands at the observation point again", "closer, from 8 s after the start")
+    add(max(0, act - COUNT), "Stands at the observation point again", "closer, from 8 s after the light")
     add(lit + 30 + END - t, "The test has ended, the engine is whole", "result")
     add(act, "Stands before the result at the Console", "invitation")
     add(act, "Keeps it", "invitation")

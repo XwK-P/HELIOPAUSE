@@ -896,10 +896,10 @@ TCH-03 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "03
 TCH-04 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "167761a1" }
 TCH-05 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "4b4a9b68" }
 TCH-06 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "75ecafdc" }
-TCH-07 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "cafc9d87" }
+TCH-07 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "084ce802" }
 TCH-08 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "92594813" }
 TCH-09 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "12783b70" }
-TCH-10 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "403a1c92" }
+TCH-10 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "0b477479" }
 TCH-11 = { in = "docs/design/teaching/04-checks-and-open-points.md", words = "a7f5f806" }
 THP-V1 = { in = "docs/simulation/06-thermal-and-power.md", limit = "0.1", words = "c98f7100" }
 THP-V10 = { in = "docs/simulation/06-thermal-and-power.md", limit = "5%", words = "91efaacc" }

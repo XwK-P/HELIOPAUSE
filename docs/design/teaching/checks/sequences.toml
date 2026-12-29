@@ -18,9 +18,9 @@ do = [
   ["go -run-waits -gate-go -guard-up +firing", "look", ""],
   ["engine-lit +lit-once", "look", ""],
   ["went observation-point", "", ""],
-  ["+steady", "closer", ""],
+  ["+burning", "closer", ""],
   ["went engine", "", ""],
-  ["engine-stopped -steady -firing", "", ""],
+  ["engine-stopped -burning -firing", "", ""],
   ["test-ended +no-test +crew-at-work +result-unseen +engine-whole", "result", "alert"],
   ["went console -result-unseen +result-in-view +gap-in-view", "invitation", "gap"],
   ["result-kept", "invitation", "band"],
@@ -29,22 +29,22 @@ do = [
   ["value-changed +past-limit", "invitation", "limit"],
   ["value-changed", "invitation", ""],
   ["to-the-stand went console +start-in-view", "run-ahead", "Run Ahead"],
-  ["clock-faster", "invitation", "Procedure"],
+  ["ran-ahead", "invitation", "Procedure"],
   ["-crew-at-work +stand-free +clock-held", "clock", "Procedure"],
   ["clock-set -clock-held", "invitation", ""],
   ["guard-lifted", "invitation", ""],
   ["count-started -no-test -stand-free -start-in-view +crew-at-work", "", ""],
-  ["clock-faster", "", ""],
+  ["ran-ahead", "", ""],
   ["-crew-at-work +run-waits +gate-go +clock-held", "clock", ""],
   ["clock-set -clock-held", "", ""],
   ["guard-lifted +guard-up", "", ""],
   ["go -run-waits -gate-go -guard-up +firing", "", ""],
   ["engine-lit", "", ""],
-  ["+steady", "", ""],
+  ["+burning", "", ""],
   ["limit-lit", "", ""],
-  ["unit-lost engine-stopped -steady -firing +loss-waits", "", ""],
+  ["unit-lost engine-stopped -burning -firing +loss-waits", "", ""],
   ["test-ended +no-test +crew-at-work +result-in-view +gap-in-view", "", "Record"],
-  ["result-kept +loss-kept +trace-ready -loss-waits", "why", "Why trace"],
+  ["result-kept +loss-kept +engine-broken +trace-ready -loss-waits", "why", "Why trace"],
   ["trace-opened went record +loss-page -result-in-view -gap-in-view", "", "Inquiry"],
   ["why", "", "Last Good Moment"],
   ["why", "", ""],
@@ -61,7 +61,7 @@ do = [
   ["went console +result-in-view", "close", ""],
   ["result-kept", "close", ""],
   ["result-closed -result-in-view +start-in-view", "run-ahead", "Run Ahead"],
-  ["clock-faster", "", "Procedure"],
+  ["ran-ahead", "", "Procedure"],
   ["-crew-at-work +stand-free +clock-held", "clock", "Procedure"],
   ["clock-set -clock-held", "start-again", ""],
   ["count-started -no-test -stand-free -start-in-view +crew-at-work", "", ""],
@@ -73,15 +73,15 @@ name = "Straight for the switch, with Run Ahead"
 do = [
   ["begun +at-observation-point +run-waits +gate-shut", "step-in", "Console"],
   ["went console", "line", ""],
-  ["clock-faster", "line", ""],
+  ["ran-ahead", "line", ""],
   ["-gate-shut +gate-go +clock-held", "clock", ""],
   ["guard-lifted +guard-up", "clock", ""],
   ["clock-set -clock-held", "line", ""],
   ["go -run-waits -gate-go -guard-up +firing", "look", ""],
   ["went observation-point", "", ""],
   ["engine-lit +lit-once", "", ""],
-  ["+steady", "closer", ""],
-  ["engine-stopped -steady -firing", "", ""],
+  ["+burning", "closer", ""],
+  ["engine-stopped -burning -firing", "", ""],
   ["test-ended +no-test +crew-at-work +result-unseen +engine-whole", "result", "Call"],
 ]
 
@@ -94,7 +94,7 @@ do = [
   ["selected engine.chamber_pc", "call", "Call"],
   ["clock-set", "call", ""],
   ["selected call", "fill", ""],
-  ["clock-faster", "fill", ""],
+  ["ran-ahead", "fill", ""],
   ["-gate-shut +gate-go +clock-held", "clock", ""],
   ["clock-set -clock-held", "arm", "Commit Gate"],
 ]
@@ -120,7 +120,7 @@ do = [
   ["selected engine.chamber_pc", "call", "Call"],
   ["selected call", "fill", ""],
   ["control-taken +in-hand", "fill", ""],
-  ["clock-faster", "fill", ""],
+  ["ran-ahead", "fill", ""],
   ["+gate-late", "give-back", ""],
   ["-gate-shut +clock-held", "clock", ""],
   ["clock-set -clock-held", "give-back", ""],
@@ -139,8 +139,8 @@ do = [
   ["guard-lifted +guard-up", "commit", "Commit"],
   ["go -run-waits -gate-go -guard-up +firing", "look", ""],
   ["engine-lit +lit-once", "look", ""],
-  ["+steady", "look", ""],
-  ["engine-stopped -steady -firing", "", ""],
+  ["+burning", "look", ""],
+  ["engine-stopped -burning -firing", "", ""],
   ["test-ended +no-test +crew-at-work +engine-whole +result-in-view +gap-in-view", "invitation", "gap"],
   ["~result-kept", "invitation", "gap"],
   ["result-closed -result-in-view -gap-in-view +start-in-view", "run-ahead", "Run Ahead"],
@@ -160,7 +160,7 @@ do = [
   ["test-ended +no-test +crew-at-work +result-in-view", "close", ""],
   ["result-kept", "close", ""],
   ["result-closed -result-in-view +start-in-view", "run-ahead", "Run Ahead"],
-  ["clock-faster", "", "Procedure"],
+  ["ran-ahead", "", "Procedure"],
   ["-crew-at-work +stand-free +clock-held", "clock", "Procedure"],
   ["clock-set -clock-held", "start-again", ""],
 ]
@@ -176,6 +176,10 @@ do = [
   ["did-not-light -firing", "", ""],
   ["test-ended +no-test +crew-at-work", "", ""],
   ["went console +result-in-view", "close", ""],
+  ["result-kept +trace-ready", "why", "Why trace"],
+  ["trace-opened went record -result-in-view", "", ""],
+  ["went console +start-in-view", "run-ahead", "Run Ahead"],
+  ["ran-ahead -crew-at-work +stand-free", "start-again", "Procedure"],
 ]
 
 [[case]]
@@ -232,26 +236,38 @@ do = [
   ["control-taken control-moved +in-hand", "look", ""],
   ["unit-lost engine-stopped -firing +loss-waits", "", ""],
   ["test-ended +no-test +crew-at-work +result-in-view +gap-in-view", "", "gap"],
-  ["result-kept +loss-kept +trace-ready -loss-waits", "why", "Why trace"],
+  ["result-kept +loss-kept +engine-broken +trace-ready -loss-waits", "why", "Why trace"],
   ["trace-opened went record +loss-page -result-in-view -gap-in-view", "", "Inquiry"],
   ["why", "", "Last Good Moment"],
   ["went console -loss-page +start-in-view", "run-ahead", "Run Ahead"],
 ]
 
 [[case]]
-name = "Crushes a tank before any engine has lit"
+name = "Crushes a tank before any engine has lit, and fires after new tanks have come"
 do = [
   ["begun +at-observation-point +run-waits +gate-shut", "step-in", "Console"],
   ["went console", "line", ""],
   ["selected engine.chamber_pc", "call", "Call"],
   ["selected call", "fill", ""],
   ["control-taken control-moved +in-hand", "fill", ""],
-  ["unit-lost +loss-waits", "", ""],
-  ["test-stopped -run-waits -gate-shut", "", ""],
+  ["unit-lost +loss-waits", "stop", ""],
+  ["+gate-late", "stop", ""],
+  ["test-stopped -run-waits -gate-shut -gate-late", "", ""],
   ["test-ended +no-test +crew-at-work +result-in-view", "", ""],
   ["result-kept +loss-kept +trace-ready -loss-waits", "why", "Why trace"],
   ["trace-opened went record +loss-page -result-in-view", "", "Inquiry"],
   ["went console -loss-page +start-in-view", "run-ahead", "Run Ahead"],
+  ["ran-ahead", "", "Procedure"],
+  ["-crew-at-work +clock-held", "clock", "Procedure"],
+  ["clock-set -clock-held", "", ""],
+  ["+stand-free", "start-again", ""],
+  ["count-started -trace-ready -no-test -stand-free -start-in-view +crew-at-work", "", ""],
+  ["-crew-at-work +run-waits +gate-go", "arm", "Commit Gate"],
+  ["guard-lifted +guard-up", "commit", "Commit"],
+  ["go -run-waits -gate-go -guard-up +firing", "look", ""],
+  ["engine-lit +lit-once", "look", ""],
+  ["engine-stopped -firing", "", ""],
+  ["test-ended +no-test +crew-at-work +engine-whole +result-in-view +gap-in-view", "invitation", "gap"],
 ]
 
 [[case]]
@@ -270,7 +286,7 @@ do = [
   ["went bench -result-in-view -gap-in-view", "invitation", "Bench"],
   ["value-changed +past-limit", "invitation", "Margin Sheet"],
   ["to-the-stand went console -past-limit +start-in-view", "run-ahead", "Run Ahead"],
-  ["clock-faster -crew-at-work +stand-free", "invitation", "Procedure"],
+  ["ran-ahead -crew-at-work +stand-free", "invitation", "Procedure"],
   ["count-started -no-test -stand-free -start-in-view +crew-at-work", "", ""],
   ["-crew-at-work +run-waits +gate-go", "", ""],
   ["go -run-waits -gate-go +firing", "", ""],
@@ -278,6 +294,37 @@ do = [
   ["test-ended +no-test +crew-at-work +result-in-view +gap-in-view", "invitation", "Record"],
   ["result-kept +trace-ready", "why", "Why trace"],
   ["trace-opened went record -result-in-view -gap-in-view", "invitation", ""],
+]
+
+[[case]]
+name = "Keeps a shaking engine without opening its page, and then breaks one"
+ended = ["step-in", "line", "call", "fill", "arm", "commit", "look", "closer", "result", "run-ahead"]
+given = ["Console", "Line", "band", "Call", "Commit Gate", "Commit", "alert", "gap", "Record", "Run Ahead", "Procedure", "Bench", "Margin Sheet"]
+do = [
+  ["+at-console +no-test +crew-at-work +lit-once +engine-whole +result-in-view +gap-in-view", "invitation", ""],
+  ["result-kept +trace-ready", "why", "Why trace"],
+  ["went bench -result-in-view -gap-in-view", "why", ""],
+  ["to-the-stand went console +start-in-view", "why", ""],
+  ["ran-ahead -crew-at-work +stand-free", "why", ""],
+  ["count-started -trace-ready -no-test -stand-free -start-in-view +crew-at-work", "", ""],
+  ["-crew-at-work +run-waits +gate-go", "", ""],
+  ["go -run-waits -gate-go +firing", "", ""],
+  ["engine-lit unit-lost engine-stopped -firing +loss-waits", "", ""],
+  ["test-ended +no-test +crew-at-work +result-in-view +gap-in-view", "", ""],
+  ["result-kept +loss-kept +engine-broken +trace-ready -loss-waits", "why", ""],
+  ["trace-opened went record +loss-page -result-in-view -gap-in-view", "", "Inquiry"],
+]
+
+[[case]]
+name = "The clock at 100x until the first gate"
+do = [
+  ["begun +at-observation-point +run-waits +gate-shut", "step-in", "Console"],
+  ["went console", "line", ""],
+  ["selected engine.chamber_pc", "call", "Call"],
+  ["selected call", "fill", ""],
+  ["clock-set", "fill", ""],
+  ["-gate-shut +gate-go +clock-held", "clock", ""],
+  ["clock-set -clock-held", "arm", "Commit Gate"],
 ]
 
 [[case]]
@@ -301,8 +348,8 @@ do = [
   ["begun +at-observation-point +run-waits +gate-shut", "", ""],
   ["went console -gate-shut +gate-go", "", ""],
   ["go -run-waits -gate-go +firing", "", ""],
-  ["engine-lit +lit-once went observation-point +steady", "closer", ""],
-  ["engine-stopped -steady -firing", "", ""],
+  ["engine-lit +lit-once went observation-point +burning", "closer", ""],
+  ["engine-stopped -burning -firing", "", ""],
   ["test-ended +no-test +crew-at-work +result-unseen +engine-whole", "", ""],
   ["went console -result-unseen +result-in-view +gap-in-view", "invitation", ""],
 ]

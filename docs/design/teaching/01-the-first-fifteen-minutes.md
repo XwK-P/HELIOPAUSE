@@ -29,7 +29,7 @@ One player who does what the steps say and nothing else until the invitation com
 | 2:55 | Lifts the guard | `commit` |
 | 3:15 | Throws the switch | `look` |
 | 3:25 | **The engine lights** | `look` |
-| 3:35 | Stands at the observation point again | `closer`, from 8 s after the start |
+| 3:35 | Stands at the observation point again | `closer`, from 8 s after the light |
 | 4:09 | The test has ended, the engine is whole | `result` |
 | 4:29 | Stands before the result at the Console | `invitation` |
 | 4:49 | Keeps it | `invitation` |
@@ -78,26 +78,28 @@ The rule of 2.2 covers each of these. None needs a program of its own.
 |---|---|---|
 | Does nothing on the first picture | `step-in` stays until the gate's time runs out. Then the line is empty until the player is at the Console, and goes on as in the next row | The tanks fill, and the gate opens and waits two hours. Then the run drains the tanks. That is a no go on record |
 | Answers no go | `close`, then `run-ahead`, and when the stand is free `start-again` | The run drains the tanks, the panel of the result comes, and the crew works |
-| Stops the test in the count, or the engine doesn't light | The same | The same, and the panel says what happened |
+| Stops the test in the count | The same | The same, and the panel says what happened |
+| Has an engine that doesn't light | `close`, and once the result is kept `why`, for what kept it from lighting. Then `run-ahead` and `start-again` | The same |
 | Goes straight for the guard | `line` stands there until the go. With the go it ends, and so do `call`, `arm` and `commit`, unseen | The gate opens at 2:35 and not before. With Run Ahead it is there in seconds, and `clock` says that the clock has to be started |
+| Sets the clock faster and leaves Run Ahead alone | The step stays. If the gate's opening stops the clock, `clock` | At more than 10x the clock stops when the gate opens. Below that it goes back to 1x (PAC 3.6) |
 | Pauses to read | The step stays | Nothing goes on, and everything can be looked at |
-| Plays with a valve while the tanks fill | If the gate is a minute late, or opens and reads no go, `give-back` | The valve does what the hand says |
-| Crushes a tank that way before any engine has lit | `why`, once the loss is kept. The Bench has opened by then, but no step leads to a new tank | The starting Commit says which part has no unit (PAC 3.2). A new pair of tanks takes six days (BEN 5.7) |
+| Plays with a valve while the tanks fill | If the gate doesn't read go a minute after its time, `give-back` | The valve does what the hand says |
+| Crushes a tank that way before any engine has lit | `stop`, because the run would go on. Then `why`, once the loss is kept. No step leads to a new tank. When one stands there, `start-again`, and after a firing that goes well the invitation | The starting Commit says which part has no unit (PAC 3.2). The Bench has opened by then, and a new pair of tanks takes six days (BEN 5.7) |
 | Stays at the Console for the firing | `look` ends with the shutdown. `result` never comes, because the panel is in front of them | The strips show the firing, and the sound arrives as it does at the Console |
 | Stops the first firing early | The invitation, as after a whole one | The firing counts: the engine was lit |
 | Hides the steps | Nothing is shown. The rows go on ending (2.2) | The same as ever |
 | Looks for the Bench before the first test has ended | The steps wait at the Console | The name of the place says what opens it (GDD 3.3) |
 | Breaks the engine in the first firing | `why`, once the loss is kept. The invitation never comes, because its question has been answered | A loss like any other |
-| Takes 70% throttle and gets a shaking engine | `why`, for the cause of the shaking. The invitation stays, because nothing broke | The panel offers "Why?" (REC 1.2) |
+| Takes 70% throttle and gets a shaking engine | `why`, for the cause of the shaking, until the page is opened or the next count starts. The invitation stays, because nothing broke | The panel offers "Why?" (REC 1.2) |
 | Changes something harmless, such as 40 s | The invitation stays | A good firing. The sheet shows what is left |
-| Doesn't want to break anything | The invitation stays until a loss is kept, or the steps are hidden | Nothing presses. All of the Stand is open without it |
+| Doesn't want to break anything | The invitation stays until an engine is lost and the loss kept, or the steps are hidden | Nothing presses. All of the Stand is open without it |
 | Takes the loss back ("Go back") | The invitation is there again when no test runs | The Record loses this firing (REC 1.2) |
 | Goes back to the Console by the name of the place and not by "To the stand" | None. That a changed plan was left on the Bench is no matter for a step (3.1) | The panel of the starting Commit says "All eight values at their default" |
 | Leaves the game and comes back | The rows that have ended stay ended. The next open one shows | The campaign is where it was saved |
 
 **An expert** has a burning engine after five acts and ten seconds: in, Run Ahead, start the clock, guard, switch. Then everything is open to them. One act hides the steps for good. They never wait for a sentence, and there is nothing they have to close.
 
-**Our script has tried** the rule on seventeen such sequences, which stand in [checks/sequences.toml](checks/sequences.toml). They cover each row above but five: the look for the Bench, the harmless change, the player who breaks nothing, the way back by the name of the place, and the return to a saved game.
+**Our script has tried** the rule on nineteen such sequences, which stand in [checks/sequences.toml](checks/sequences.toml). They cover each row above but five: the look for the Bench, the harmless change, the player who breaks nothing, the way back by the name of the place, and the return to a saved game.
 
 ## 1.4 The fifteen ways to break it
 

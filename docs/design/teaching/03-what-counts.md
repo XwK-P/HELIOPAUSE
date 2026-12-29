@@ -5,7 +5,7 @@ Gate 1 asks whether players predict, change something and test again **unasked**
 ## 3.1 What a step may not say
 
 1. **No step asks for one of the three acts.** None tells the player to move the Call or to say what will happen, to change a value, or to fire again after an engine has burned.
-2. **No step names a value of the plan or of a design,** as a hint or as an example. These words appear in none: "throttle", "igniter", "duration", "70 s", "tank pressure", "steel", "holes". Neither do "move the Call", "move it", "change", "again and", "fire again", "guess" and "predict".
+2. **No step names a value of the plan or of a design,** as a hint or as an example. These words appear in none: "throttle", "igniter", "duration", "70 s", "tank pressure", "steel", "holes". Neither do "move the Call", "move it", "change", "again and", "fire again", "guess" and "predict". One thing is left out of this: `give-back` names the control that is in the player's own hand, whatever it is called.
 3. **No step says how somebody did,** and none hurries or praises. So none has a word of the lists in REC-14, which are "chance", "probability", "reliability", "score", "grade", "rating", "rank", "streak", "success rate", "correct", "wrong", "mistake", "well done", "blame" and "fault of". Nor has any "must", "should", "easy", "try again" or "congratulations", and none ends with an exclamation mark.
 4. **No step names a cause.** `why` says where the answer stands. If the trace is read aloud by the steps, nobody has diagnosed anything.
 
@@ -30,8 +30,8 @@ No sentence of a term has a word of rule 3 either. The second and third rule are
 - **An act that a step asked for never counts.** By 3.1 there is none after the first firing. Before it, steps ask for the start and the go, and so nothing before it counts as a change or as testing again.
 - **A Call set in the first firing counts.** The step beside it asks only to select it, and says that it may stay at the plan (2.4).
 - **Following the invitation counts** (GDD 12.2).
-- **A firing that was taken back** ("Go back") was a firing all the same, for the next change and the next test. A prediction for the same firing over again, with nothing changed, doesn't count: the player has seen how it goes, and it goes the same way (GDD 5.9).
-- **The strongest evidence is what comes later.** Once a loss is kept and its trace opened, the screen asks a player who followed the steps for nothing any more, but for starting a clock that stands. What they predict, change and fire from then on is theirs without any doubt. The report therefore has two columns, before and after that moment. The pass goes by both together.
+- **A firing that was taken back** ("Go back") was a firing all the same, for the next change and the next test, and for the steps too (`lit-once`). A prediction for the same firing over again, with nothing changed, doesn't count: the player has seen how it goes, and it goes the same way (GDD 5.9).
+- **The strongest evidence is what comes later.** Once a loss is kept and its trace opened, the screen asks a player who followed the steps for nothing any more, but to start a clock that stands and to help a run that is stuck (`stop`, `give-back`). What they predict, change and fire from then on is theirs without any doubt. The report therefore has two columns, before and after that moment. The pass goes by both together.
 
 **What is left as the player's own,** then, is everything after the first result: which value, how far, what they expect of it, whether they fire, what they make of it, and whether they do it again.
 
@@ -78,7 +78,7 @@ The clock starts at the alert and stops when the player says or writes what the 
 | Alcohol gas supply off at ignition | The gas for the alcohol tank was turned off | The tank collapsed. The pressure fell |
 | Oxygen feed valve shut after 10 s | The valve was shut | The pumps burst. No oxygen came |
 | Oxygen vent open after 10 s | The vent was opened | It got weaker. The pressure went out of the tank |
-| Alcohol drained with vent shut and gas off | It was drained, or it was drained with the vent shut | The tank collapsed. The pressure fell |
+| Alcohol drained with vent shut and gas off | It was drained, or the vent was shut | The tank collapsed. The pressure fell |
 | One engine fired until its bearing fails | It was worn from all the firings, or this one was weaker than most | The pumps failed. It shook more and more |
 | Holes of 2.5 mm | The holes were made too fine | It burned through. The chamber rang |
 | A wall of steel | The wall was made of steel, or steel can't take it | It burned through. The wall got too hot |
