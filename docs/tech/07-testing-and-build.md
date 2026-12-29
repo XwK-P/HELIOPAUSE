@@ -187,7 +187,7 @@ Frame time, stutter, Metal, driver faults and beauty need section 6. **Depends o
 
 So a change is tested on the two Linux machines, side by side, with the prebuilt libraries of section 8. Mac and Windows are for the night. Only the Linux machine that isn't ARM gets Mesa's driver, which draws without a graphics card.
 
-**Each night** all four test `main` from nothing, Mac and Windows without the slow tests, whose pictures need Mesa's driver. In the first run, on 2026-12-29, that took 13 minutes on ARM, 21 on the Mac, 31 on Linux with the slow tests, and 38 on Windows. Each machine keeps for a week what it found about every row, as `results-linux`, `results-arm`, `results-mac` and `results-windows` on the page of the run. `quick.json` in it is the `results.json` of `verify`, and `slow.json` that of the slow tests.
+**Each night** all four test `main` from nothing, Mac and Windows without the slow tests, whose pictures need Mesa's driver. On 2026-12-29 that took 9 to 13 minutes on ARM, 22 on the Mac, 31 to 38 on Linux with the slow tests, and 38 to 48 on Windows. There about 30 of the 48 went into building everything for the lints and the tests, and 9 into TST-01 and TST-02, which plant thousands of small files. Each machine keeps for a week what it found about every row, as `results-linux`, `results-arm`, `results-mac` and `results-windows` on the page of the run. `quick.json` in it is the `results.json` of `verify`, and `slow.json` that of the slow tests.
 
 **Strangers' code.** It runs only on GitHub's machines, only after one of us has read that very commit and started the merge job on it, without secrets and with a token that can only read. No workflow of ours starts by itself for a pull request. A stranger's pull request can bring a workflow of its own, so a repository setting asks for our approval of every run for an outside contributor (Puyang switched it on, 26 December 2026). Nobody approves one, because our merge job is what tests a stranger's change. A run of its own would prove nothing: any job in it can be called `merge job`, and the rule on `main` can't tell it from ours. A machine of ours is never registered with GitHub (section 6).
 
@@ -223,7 +223,7 @@ Minutes are our estimates, builds included. A **lane** is a set of jobs started 
 | Merge: repeatability | Linux 12, ARM 8, Windows 15 |
 | Merge: shell | Linux 18: build 4, views 10, other checks 4 |
 | **One merge run** | Longest job 20 |
-| Nightly, The Stand | Linux 60, macOS 20, Windows 40 |
+| Nightly, The Stand | Linux 60, macOS 20, Windows 50 |
 | Nightly, full | Linux 370, macOS 40, Windows 40, and 20 on a rented machine with a graphics card |
 | Weekly | Campaign 300, mutation testing 600 in several jobs |
 | Release candidate | macOS, Windows, Linux, 60 each |
