@@ -5,7 +5,7 @@ Where the Sun, the planets and the Moon are at any time from 1951 to 2149, how t
 **Governed by** [ORB-M1](../../docs/simulation/01-orbital-mechanics.md#orb-m1-ephemeris-and-body-rotation), the spheres of influence of ORB-M6, and [constants.md](../../docs/simulation/reference/constants.md). The data and their format are described in [tables/README.md](tables/README.md).
 
 **Use**
-- `Ephemeris::from_file(bytes)` is the real sky, `Ephemeris::at_rest(bodies)` one of fixed bodies for tests. The program hands in the bytes, because the core reads no files.
+- `Ephemeris::from_file(bytes)` is the real sky, `Ephemeris::at_rest(bodies)` one of fixed bodies for tests, known for 14,600 years either way. The program hands in the bytes, because the core reads no files.
 - `state` answers for one body and one time. `around` answers for all bodies at once, as an integrator needs it. `path` and `pole_path` give polynomials for the search for events.
 
 **Rules**

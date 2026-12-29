@@ -23,6 +23,13 @@ impl Digest {
         }
     }
 
+    pub fn text(&mut self, text: &str) {
+        self.word(text.len() as u64);
+        for bytes in text.as_bytes().chunks(8) {
+            self.word(bytes.iter().fold(0, |sum, byte| sum << 8 | u64::from(*byte)));
+        }
+    }
+
     pub fn finish(self) -> u64 {
         self.0
     }

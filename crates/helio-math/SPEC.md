@@ -12,6 +12,7 @@ The mathematics of the core. Every machine gets the same bits from it.
 | `bernstein.rs` | Polynomials on one stretch whose coefficients prove where there is no zero. The search for events stands on it |
 | `chance.rs` | Repeatable chance |
 | `digest.rs` | The fingerprint of a state |
+| `state.rs` | `state!`, which declares a struct of the campaign's state. Every field says whether it is saved and hashed, or it doesn't compile |
 
 **Rules**
 - No fused multiply-add, no clock, no global state. The core uses no other library, not even `glam`.
