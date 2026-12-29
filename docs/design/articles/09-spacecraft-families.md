@@ -292,7 +292,7 @@ assembly = "= 80 h + 8 h * sensor_count"
 | Mass of the cabin | `1.47 m_O2 + 5.9 sqrt(4.4 m_O2) + 0.96 V + 4 V^(2/3) + 2.2 n + 1.2 m_LiOH + 1.25 m_w + m_O2 + 0.9 n · days + 12 p V`, and `8 + 0.3 V` with nitrogen (R, the last two F). `V` is 46% of the volume. `m_O2 = 1.3 (1.0 n + 0.35) · days`, `m_w = 14.95 n · days`, of which 12.2 is evaporated to cool the cabin, as in Mercury |
 | `power` | 40 W, with a crew `50 + 63 n` more: 20 for the lights, 30 for pumps and regulators and 63 for the fans of each suit (9.1) |
 | `entry_load`, `shield_back` | AER-M13 and M17 for the plan. `lift` 0 without `balance_offset`, else by AER-M9 from the angle at which the capsule balances |
-| `escape_load` | `escape_thrust` over the weight of all that it pulls, which is everything above the joint under the capsule and the tower itself: 19 g for `base.first-hop` |
+| `escape_load` | `escape_thrust` over the weight of all that it pulls, which is everything above the joint under the capsule and the tower itself: 20 g for `base.first-hop` |
 | `oxygen_share` | 1 for `oxygen`. For `oxygen-nitrogen` the regulator holds 200 hPa of oxygen in what the crew breathes in, as at sea level: `200 hPa/(cabin_pressure − 63 hPa)`, at most 1 (F) |
 | `fire_growth` | CRW-M9: `(oxygen_share/0.21)² (cabin_pressure/101.3 kPa)^(2/3)` |
 

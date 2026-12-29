@@ -115,7 +115,7 @@ A wall can't be sized without knowing what stands on it. So `vehicle/1` works ou
 | `carried_mass` | kg | Bus | All that stands on it and in it | 60 kg |
 | `boxed_mass` | kg | Bus | What of it is electronics: a radio without its antenna, the control boxes of a power unit | 10 kg |
 | `mass_above`, `mass_below` | kg | Joint | The two sides when it opens: what is above it full, what is below it with a tenth of its peroxide left and no other propellant | 400 kg, 900 kg |
-| `landing_mass` | kg | Parachute pack | What is left between its joints when all propellant, retro motors and ballast are gone | 700 kg |
+| `landing_mass` | kg | Parachute pack | What is left between its joints when all propellant, retro motors and ballast are gone, up to the next whole kilogram, so that the passes of `settle` end | 700 kg |
 | `own_drag` | m² | Parachute pack | Drag area of what hangs on it: 1.05 of its base for a capsule, 0.3 of its cross-section for a rocket that hangs by its nose (AER-M8, M9) | 1.0 m² |
 | `tight_volume` | m³ | Parachute pack | `volume` of the capsules that land with it. Hull sections let water in, and the vents of empty tanks stand open, so the sheet counts neither (F) | 0 |
 | `carried_power` | W | Bus | What everything in it and on it draws, less what a sender sends out | 30 W |
@@ -129,9 +129,9 @@ $$N=\max\left[\frac{n_0\,m\,g_0}{2\pi R},\quad\frac{\max(1.25,n_0)\,m\,g_0}{2\pi
 
 $n_0$ is thrust at liftoff over weight, and $n_b$ the thrust in vacuum over the weight when its first tank is empty or its peroxide is gone, whatever the plan says, with $m_b$ the masses above at that time. What is left of the propellants then counts as the same share of each (F). $q\alpha$ is `wind_allowance`, $S$ the largest cross-section, $\ell$ the length of the vehicle and $\xi$ the distance from the tip over that length. For an upper stage $n_0$ is the acceleration of the stage below at its burnout.
 
-- **`auto` walls follow the vehicle,** and always end at the same ones. `settle` of a vehicle starts with every `auto` wall of its drafts at its thinnest step. Each pass takes the masses that the last pass left, works out `line_load` for every part, and lets a wall grow to the thinnest step that holds it. A wall never gets thinner again. It stops after a pass that changed nothing. So neither the order of the parts nor the walls of an older draft matter. If 20 passes aren't enough (F), it says `walls-never-settle` and names the part whose wall still grows, and nothing can be built. In the script two are enough. The `auto` of a bus (9.3) grows in the same passes.
+- **`auto` walls follow the vehicle,** and always end at the same ones. `settle` of a vehicle starts with every `auto` wall of its drafts at its thinnest step. Each pass takes the masses that the last pass left, works out `line_load` for every part, and lets a wall grow to the thinnest step that holds it. A wall never gets thinner again. It stops after a pass that changed nothing. So neither the order of the parts nor the walls of an older draft matter. If 20 passes aren't enough (F), it says `walls-never-settle` and names the part whose wall still grows, and nothing can be built. In the script two are enough for the walls, and three for the mass of a parachute pack, which is sewn for what hangs on it (8.3). The `auto` of a bus (9.3) grows in the same passes.
 - **A tank in a vehicle** has a barrel that also carries `line_load`, and its gas helps. `load_held` is $[N_{skin}+(p-p_a)R/2]/1.4$: $N_{skin}$ is what the bare skin takes before it buckles or yields, as for a section of the hull (8.1), $p$ half a bar below the relief pressure and $p_a$ the 25 kPa outside of STR-M2.
-- **What a part was sized for is part of its block,** beside its values. A part that is already a block keeps its walls. A guidance unit keeps the vanes or hinges of the engines it was made for, and so its mass and its hours. What a unit costs to build then depends on its block alone. The same guidance unit under other engines is another block. If the vehicle asks more of it than it was sized for, the line `line-load` of that part is past its limit, and the vehicle can still be built (2.5).
+- **What a part was sized for is part of its block,** beside its values. A part that is already a block keeps its walls. A guidance unit keeps the vanes or hinges of the engines it was made for, a parachute pack the mass and the drag that it was sewn for, and so both keep their mass and their hours. What a unit costs to build then depends on its block alone. The same guidance unit under other engines is another block, and so is the same pack on a heavier capsule. If the vehicle asks more of it than it was sized for, the line `line-load` of that part is past its limit, and the vehicle can still be built (2.5).
 - **Changing `wind_allowance` changes every `auto` wall it reaches,** so it makes new blocks of those parts, as any other value would.
 
 ## 7.5 Stages, electricity and orders
@@ -203,10 +203,10 @@ The first vehicle that flies (CAM 2.4, rung 4). It needs only the five families 
 | `ring` | 49.6 | 650 |
 | `nose` | 48.4 |  |
 | `guidance` | 69.9 |  |
-| `chutes` | 55.8 |  |
+| `chutes` | 43.5 |  |
 | `instrument` | 1.7 |  |
 
-It lifts off with 4,478 kg, is 7.79 m long and 1.10 m wide, and pushes 2.08 times its weight. Values that aren't defaults:
+It lifts off with 4,466 kg, is 7.79 m long and 1.10 m wide, and pushes 2.09 times its weight. Values that aren't defaults:
 
 | Part | Block | Values |
 |---|---|---|
@@ -225,17 +225,17 @@ It lifts off with 4,478 kg, is 7.79 m long and 1.10 m wide, and pushes 2.08 time
 | | |
 |---|---|
 | Greatest air pressure | 67 kPa, 40 s after liftoff at Mach 2.0 |
-| Engine stops | After 67.8 s, 40.5 km up, at 1,762 m/s and 8.0 g |
-| Peak | 205 km |
-| Nose skin, a meter behind the tip | 493 K. Aluminum of 1.6 mm would pass its 420 K |
+| Engine stops | After 67.8 s, 40.8 km up, at 1,776 m/s and 8.1 g |
+| Peak | 208 km |
+| Nose skin, a meter behind the tip | 495 K. Aluminum of 1.6 mm would pass its 420 K |
 | Steering in the design wind | At most 90% of what the vanes give, 32 s after liftoff at Mach 1.4: 0.068 of the thrust, from a pair of vanes that gives 0.076 |
-| Coming down with the water gone | 9 g, then 43 m/s at 5 km. There the drogue opens, at 672 Pa |
-| The main parachute | Opens at 3 km and 984 Pa, and pulls with 16 kN at most |
-| Landing in the sea | 722 kg at 8.4 m/s |
+| Coming down with the water gone | 10 g, then 42 m/s at 5 km. There the drogue opens, at 661 Pa |
+| The main parachute | Opens at 3 km and 968 Pa, is held for 8 s, and pulls with 20 kN at most |
+| Landing in the sea | 710 kg at 8.3 m/s |
 
 **Why there is water in its nose.** This engine is strong for so small a rocket, and three things follow. The player can find each of them on the Bench.
 
-1. Without the water the rocket climbs to 525 km, and as its tanks run empty the engine makes it tail-heavy. From Mach 2.2 on, 35 s after liftoff, only the vanes hold it, and its stability falls to -1.5 diameters.
+1. Without the water the rocket climbs to 537 km, and as its tanks run empty the engine makes it tail-heavy. From Mach 2.1 on, 35 s after liftoff, only the vanes hold it, and its stability falls to -1.5 diameters.
 2. The water keeps the nose ahead for longer, until Mach 3.3, 53 s after liftoff. From there on the vanes have little to do, because stability never falls under -0.4 diameters. At the greatest air pressure the water is worth 0.7 of a diameter.
 3. At the top the water has to go. With it, the rocket falls nose first like a dart, and passes 5 km at 1,128 m/s, where no parachute opens. Without it, the center of mass lies behind the middle of the outline, and the rocket falls flat across the wind, slow enough for a parachute.
 
@@ -245,46 +245,46 @@ So the reference Procedure opens the water valve 10 seconds after the engine sto
 
 | Change | Liftoff, kg | Peak, km | Stability at the greatest air pressure, diameters | Steering used, at its worst | Air pressure when the engine stops, kPa |
 |---|---|---|---|---|---|
-| **Reference** | 4,478 | 205 | 0.61 | 90% | 5.8 |
-| Water 400 kg | 4,220 | 280 | 0.37 | 81% | 3.6 |
-| No water | 3,805 | 525 | -0.09 | 66% | 1.5 |
-| Both barrels half a meter longer | 5,435 | 126 | 0.95 | 92% | 7.9 |
-| The same, with peroxide for 105 s | 5,456 | 280 | 0.94 | 90% | 1.0 |
-| Larger fins, 0.80 by 1.30 by 0.80 m | 4,491 | 201 | 1.09 | 171% | 6.0 |
-| Engine cut at 1,300 m/s | 4,478 | 116 | 0.61 | 90% | 18.9 |
+| **Reference** | 4,466 | 208 | 0.59 | 90% | 5.6 |
+| Water 400 kg | 4,208 | 285 | 0.35 | 81% | 3.5 |
+| No water | 3,793 | 537 | -0.11 | 66% | 1.4 |
+| Both barrels half a meter longer | 5,424 | 127 | 0.93 | 92% | 7.8 |
+| The same, with peroxide for 105 s | 5,444 | 283 | 0.93 | 91% | 1.0 |
+| Larger fins, 0.80 by 1.30 by 0.80 m | 4,479 | 204 | 1.08 | 171% | 5.8 |
+| Engine cut at 1,300 m/s | 4,466 | 115 | 0.59 | 90% | 19.2 |
 
 - **Longer tanks climb lower,** because the engine has peroxide for 75 s, and the turbine stops with 604 kg of propellant left. The line `turbine-gas` says so before the build. With peroxide for 105 s the player gets a new block of the engine, and a rocket that climbs higher than the reference. This is the design lesson of the campaign's minutes 75 to 95 (CAM 2.5).
 - **Larger fins ask more of the vanes than they have.** The wind turns such a rocket into itself, and holding it upright takes more side force than it has. That is worst near Mach 1.4, where fins lift most.
 - **Faster than Mach 3.3 the fins lose their hold.** Their lift fades with speed and that of the nose doesn't, so only the vanes keep the rocket straight. That is why its sheet shows a stability under 0.
-- **After the engine stops nothing steers.** Under 10 kPa a tumble breaks nothing (F). This rocket falls flat through 6 kPa later on in any case. The early cutoff in the last row, at nearly 20 kPa, does break it.
+- **After the engine stops nothing steers.** Under 10 kPa a tumble breaks nothing (F). This rocket falls flat through 6 kPa later on in any case. After the early cutoff in the last row nothing steers it at nearly 20 kPa, and there a tumble may break it.
 
 | Foot of | Carries, kg | Line load, kN/m | Holds, kN/m | Skin, mm |
 |---|---|---|---|---|
-| `tail` | 4,080 | 28.3 | 56 | 1.6 |
-| `oxygen` | 2,284 | 23.3 | 98 | 1.6 |
-| `middle` | 2,260 | 22.1 | 56 | 1.6 |
-| `alcohol` | 850 | 20.8 | 94 | 1.6 |
-| `ring` | 150 | 11.7 | 56 | 1.6 |
-| `nose` | 0 | 5.1 | 27 | 0.8 |
+| `tail` | 4,067 | 28.3 | 56 | 1.6 |
+| `oxygen` | 2,272 | 23.2 | 98 | 1.6 |
+| `middle` | 2,248 | 22.1 | 56 | 1.6 |
+| `alcohol` | 837 | 20.7 | 94 | 1.6 |
+| `ring` | 138 | 11.5 | 56 | 1.6 |
+| `nose` | 0 | 5.0 | 27 | 0.8 |
 
 **The sheets of the two reference rockets,** for the plans of 7.8 and 7.9. Stability and steering are each at their worst (7.6), so they belong to different moments. `wind` and `crew-load` have no number here, because the first hangs on the day and the second on each second of the flight.
 
 | Line | Limit | `base.sounding-rocket` | `base.first-hop` |
 |---|---|---|---|
-| `liftoff-mass` | 35,000 kg | 4,478 kg | 25,809 kg |
-| `liftoff-push` | at least 1.15 | 2.08 | 1.36 |
-| `speed-gained`, first stage | none | 2,510 m/s | 4,642 m/s |
-| `left`, oxygen | at least 0 | 0 kg | 2,022 kg |
-| `left`, alcohol | at least 0 | 7 kg | 1,565 kg |
+| `liftoff-mass` | 35,000 kg | 4,466 kg | 25,800 kg |
+| `liftoff-push` | at least 1.15 | 2.09 | 1.36 |
+| `speed-gained`, first stage | none | 2,523 m/s | 4,648 m/s |
+| `left`, oxygen | at least 0 | 0 kg | 2,026 kg |
+| `left`, alcohol | at least 0 | 7 kg | 1,568 kg |
 | `battery`, first stage | 100% | 41% | 8% |
 | `battery`, capsule | 100% |  | 5% |
-| `air-pressure` | none | 66.7 kPa | 35.7 kPa |
+| `air-pressure` | none | 66.9 kPa | 35.8 kPa |
 | `steering` | 100% | 90% | 49% |
-| `stability` | none, it steers | -0.36 | -1.48 |
+| `stability` | none, it steers | -0.39 | -1.48 |
 | `tail.frame-load` | the frame | 112.1 of 120 kN | 403.1 of 420 kN |
-| `chutes.main-pressure` | AER-M12 | 984 Pa | 893 Pa |
-| `chutes.main-pull` | its rating | 15.9 of 30 kN | 16.9 of 45 kN |
-| `chutes.afloat` | at least what lands | 769 for 722 kg | 2,999 for 901 kg |
+| `chutes.main-pressure` | `reefed_rating` | 968 of 1,500 Pa | 885 of 1,500 Pa |
+| `chutes.main-pull` | 100% | 85% | 84% |
+| `chutes.afloat` | at least what lands | 769 for 710 kg | 2,999 for 892 kg |
 | `capsule.escape` | `escape_thrust` |  | 130 of 231 kN |
 
 ## 7.9 The suborbital booster and capsule, `base.first-hop`
@@ -305,16 +305,16 @@ The slice's vehicle (GDD 12; CAM 2.4, rungs 6 and 13). Its answer key is Mercury
 | escape tower, part of `capsule` | 295.6 |  |
 | `jets` | 13.0 | 15 |
 | `guidance` | 49.4 |  |
-| `chutes` | 55.0 |  |
+| `chutes` | 46.0 |  |
 | `horizon` | 5.8 |  |
 | `pressure` | 1.7 |  |
 | `skin` | 1.2 |  |
 
 | | `base.first-hop` | Mercury-Redstone 3 |
 |---|---|---|
-| Liftoff mass | 25,809 kg | 29,982 kg |
+| Liftoff mass | 25,800 kg | 29,982 kg |
 | Booster, empty | 1,912 kg | 3,717 kg |
-| Capsule at separation, and its escape tower | 916 kg and 296 kg | 1,295 kg, and about 495 kg |
+| Capsule at separation, and its escape tower | 907 kg and 296 kg | 1,295 kg, and about 495 kg |
 | Thrust at sea level | 347 kN | 351 kN |
 
 It is 15.16 m long without its tower.
@@ -334,7 +334,7 @@ Our booster is lighter for a reason that the simulation documents know: the Reds
 | `capsule` | `base.hop-capsule` | `cabin` `crew-cabin` with the defaults of 9.4, `retro_pack` `none` |
 | `guidance`, in `capsule` | `base.hop-guidance` | `free-gyros`, `clock`, steering `none`, `battery_energy` 3,000 Wh |
 | `jets`, on `capsule` | `base.hop-jets` | `propellant` `hydrogen-peroxide`, `layout` `twelve`, `thrust` 25 N, `propellant_mass` 15 kg |
-| `chutes`, in `capsule` | `base.hop-chutes` | `main_diameter` 19.2 m, `main_rating` 45 kN, `float_volume` 0. The capsule floats by itself |
+| `chutes`, in `capsule` | `base.hop-chutes` | `main_diameter` 19.2 m, `reefed_time` 4.0 s, `main_rating` 1.00 kPa, `drogue_rating` 5.00 kPa, `float_volume` 0. The capsule floats by itself |
 | `horizon`, `pressure`, `skin`, in `capsule` | `base.horizon-scanner`, `base.pressure-gauge`, `base.temperature-panel` | `type` as their names, `copies` 2 for the first |
 
 **What it does.** Flown by the simulation team's program for the real flight, with our masses and engine. The program's angle, and the speed at which the engine stops, are set so that peak and distance are those of 5 May 1961. Everything else is a result.
@@ -342,26 +342,27 @@ Our booster is lighter for a reason that the simulation documents know: the Reds
 |  | Ours | Mercury-Redstone 3 |
 |---|---|---|
 | Liftoff, thrust over weight | 1.36 | 1.19 |
-| Greatest air pressure | 35.7 kPa at 63 s | 28.1 kPa at 84 s |
+| Greatest air pressure | 35.8 kPa at 63 s | 28.1 kPa at 84 s |
 | Engine stops | 118 s, 57.8 km up, 2,257 m/s | 142 s, 2,252 m/s |
 | Greatest load going up | 6.0 g | 6.2 g |
 | Peak | 187.5 km, set | 187.5 km |
 | Distance | 487 km, set | 487 km |
 | Greatest load coming down | 10.7 g | 11.0 g |
-| Splashdown | 975 s, at 8.3 m/s | 922 s, about 9.1 m/s |
+| Splashdown | 978 s, at 8.2 m/s | 922 s, about 9.1 m/s |
 
 | Foot of | Carries, kg | Line load, kN/m | Holds, kN/m | Skin, mm |
 |---|---|---|---|---|
-| `tail` | 24,418 | 61.8 | 67 | 2.3 |
-| `oxygen` | 11,528 | 46.1 | 99 | 1.6 |
-| `middle` | 11,455 | 41.6 | 42 | 1.9 |
-| `alcohol` | 1,427 | 35.5 | 93 | 1.6 |
-| `neck` | 1,211 | 29.1 | 33 | 1.8 |
+| `tail` | 24,409 | 61.7 | 67 | 2.3 |
+| `oxygen` | 11,519 | 46.0 | 99 | 1.6 |
+| `middle` | 11,446 | 41.5 | 42 | 1.9 |
+| `alcohol` | 1,418 | 35.4 | 93 | 1.6 |
+| `neck` | 1,202 | 29.0 | 33 | 1.8 |
 
 - **The engine stops with 22 seconds of propellant left,** 3.6 tonnes. A heavier capsule or a headwind may use them.
 - **Its steering has room.** The design wind asks most of it 94 s after liftoff at Mach 3.5: 0.018 of the thrust at sea level in side force. A pair of vanes gives 0.034, and the rudders 0.004 in the thin air up there. At the greatest air pressure its stability is 0.45 diameters. The capsule's wide front makes it turn away from the wind when it is fast.
 - **The rudders** give nothing above the air. That is the first boundary as the hand feels it (GDD 6.1).
-- **The drogue is larger than the real one,** 4.0 m in place of 1.8, for a gentler opening. Behind it the main parachute opens at 0.89 kPa. Behind the real one it opened at 3.
+- **The drogue is larger than the real one,** 4.0 m in place of 1.8, for a gentler opening. It opens at 3.2 kPa. Behind it the main parachute opens at 0.88 kPa, and behind the real one it opened at about 2.5 (AER-M12).
+- **The main parachute is held for 4 s and not for 8,** because after an abort from the pad it opens about 300 m up (Procedures 8.8). If its lines are taut at 5 m/s (F), it is open 125 m lower. Held for 8 s it would need 292 m. The price is a harder pull, up to 38 kN, so it is sewn for more.
 - **With 3,000 Wh its capsule runs for 6.1 hours.** So electricity is not what limits this flight, and it needs neither the power family nor the communications family (CAM 2.10).
 
 **The whole file.** Every point that has to meet another is in it.
@@ -416,11 +417,11 @@ The other reference vehicles are written the same way: the parts of their tables
 
 | Peroxide for | Liftoff, thrust over weight | Peak with walls as our formulas give them, km | Peak with walls 1.93 times as heavy, km |
 |---|---|---|---|
-| 118 s | 1.33 and 1.26 | 119 | 86 |
-| 133 s | 1.20 and 1.15 | 140 | 97 |
-| 143 s | 1.13 and 1.08 | 150 | 101 |
+| 118 s | 1.33 and 1.26 | 120 | 86 |
+| 133 s | 1.20 and 1.15 | 141 | 98 |
+| 143 s | 1.13 and 1.08 | 152 | 102 |
 
-The Redstone's walls weigh 1.93 times what STR-M2 computes (STR-M3), so the last column is the likely one. Space begins at 100 km. The only one of that column that gets so far leaves the pad with 1.08 times its weight, and `liftoff-push` asks for 1.15.
+The Redstone's walls weigh 1.93 times what STR-M2 computes (STR-M3), so the last column is the likely one. Space begins at 100 km. The only one of that column that gets so far does so by 2 km, and leaves the pad with 1.08 times its weight, where `liftoff-push` asks for 1.15.
 
 **The stand it needs** is that of 5.3 with three larger values, and everything else as it is there. Engine and tanks fit. In the campaign it is the first stand after it has grown (CAM 2.7). In a game without a campaign it is a Site of its own, `base.large-stand`, in `packs/base/sites/large-stand/large-stand.site.toml`.
 
