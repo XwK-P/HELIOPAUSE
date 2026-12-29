@@ -5,7 +5,9 @@ mod cases;
 mod folder;
 pub mod lab;
 mod odd;
+mod tried;
 
 pub use cases::{Cases, Outcome, Tally, Wrong, ready, xtask};
 pub use folder::{Folder, Planted};
 pub use odd::Among;
+pub use tried::try_planting;
