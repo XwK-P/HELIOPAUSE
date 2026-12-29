@@ -190,49 +190,74 @@ check("what is named brings 400 random plans inside, and the last name is always
 
 # ---- the ledger test -----------------------------------------------------------------------------------------------
 
-def earliest_start(stock, uncounted, reserve):
+def earliest_start(low, uncounted, reserve, last_reserve=None):
     """The first day from which on the stock would have stayed at or above its reserve without the uncounted
-    deliveries of that same period. `stock` is each day's lowest amount, `uncounted` what came that day."""
-    total, sums = 0.0, []
+    deliveries of that same period. `low` is each day's lowest amount, less what came uncounted on that very day.
+    `uncounted` is what came that day. With `last_reserve` the last day has to hold that as well (a colony)."""
+    before, total = [], 0.0                      # c(d) of 10.6: all uncounted deliveries before day d
     for u in uncounted:
+        before.append(total)
         total += u
-        sums.append(total)
-    start, low = len(stock), math.inf
-    for d in reversed(range(len(stock))):
-        if stock[d] < reserve:
-            break
-        low = min(low, stock[d] - sums[d])
-        if low + (sums[d - 1] if d else 0.0) >= reserve:
+    start, least = len(low), math.inf
+    for d in reversed(range(len(low))):
+        least = min(least, low[d] - before[d])
+        if least + before[d] >= reserve:
             start = d
-    return start
+    if last_reserve is None:
+        return start
+    fits = [d for d in range(len(low)) if low[-1] - before[-1] + before[d] >= last_reserve]
+    return max(start, fits[0] if fits else len(low))
 
 
-def by_hand(stock, uncounted, reserve):
-    for d0 in range(len(stock) + 1):
-        gone, good = 0.0, True
-        for d in range(d0, len(stock)):
-            gone += uncounted[d]
-            good = good and stock[d] >= reserve and stock[d] - gone >= reserve
+def by_hand(moments, reserve, last_reserve=None):
+    """The same from every moment of every day: a day is a list of (change, whether it counts)."""
+    for first in range(len(moments) + 1):
+        good, stock, least = True, None, math.inf
+        amount = START
+        for d, day in enumerate(moments):
+            if d == first:
+                gone = 0.0
+            least = math.inf
+            for change, counts in day:
+                amount += change
+                if d >= first:
+                    gone += 0.0 if counts else change
+                    least = min(least, amount - gone)
+            if d >= first:
+                good = good and least >= reserve
+        if first < len(moments) and last_reserve is not None:
+            good = good and least >= last_reserve
         if good:
-            return d0
+            return first
 
 
 print()
 print("The ledger test of 10.6")
-same = 0
+START, same, colony = 60.0, 0, 0
 for _ in range(300):
-    amount, stock, came = 60.0, [], []
+    amount, low, came, moments = START, [], [], []
     for d in range(rng.randint(20, 60)):
-        gift = rng.choice((0, 0, 0, 0, 0, 0, 25)) * 1.0
-        own = rng.choice((0, 0, 0, 0, 0, 0, 0, 30)) * 1.0
-        low = max(amount - 4 + rng.random(), 0.0)
-        amount = low + gift + own
-        stock.append(low)
+        # A day: some use, then perhaps a delivery at any hour, then the rest of the use. Whole numbers, so that
+        # no rounding decides.
+        day, gift = [(-rng.randint(1, 3), True)], 0
+        if rng.random() < 0.12:
+            day.append((30, True))
+        if rng.random() < 0.12:
+            gift = 25
+            day.append((gift, False))
+        day.append((-rng.randint(1, 3), True))
+        moments.append(day)
+        least, here = math.inf, 0
+        for change, counts in day:
+            amount += change
+            here += 0 if counts else change
+            least = min(least, amount - here)
+        low.append(least)
         came.append(gift)
-    # What arrives on a day is in the stock from the next day on, so it is taken away from then on.
-    late = [0.0] + came[:-1]
-    same += earliest_start(stock, late, 10.0) == by_hand(stock, late, 10.0)
-check("one pass over the days finds the same start as trying every day, in 300 made-up stocks", same == 300, f"{same}")
+    same += earliest_start(low, came, 10.0) == by_hand(moments, 10.0)
+    colony += earliest_start(low, came, 0.0, 20.0) == by_hand(moments, 0.0, 20.0)
+check("one pass finds the same first day as trying every day, for 300 made-up stations", same == 300, f"{same}")
+check("the same for 300 colonies, with a reserve on the last day alone", colony == 300, f"{colony}")
 
 
 # ---- the names -----------------------------------------------------------------------------------------------------

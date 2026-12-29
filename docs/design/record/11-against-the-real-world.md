@@ -25,19 +25,20 @@ GDD 10.6 says that the game is checked against real missions, and that a player 
 >
 > | | Measured | The program | Apart by | Allowed | |
 > |---|---|---|---|---|---|
-> | Greatest height | 187.5 km | 186.7 km | 0.4% | 2% | |
+> | Time of the highest air pressure | 84 s | 74.4 s | 11.4% | 2% | **missed** |
 > | Engine cutoff | 142 s | 137.6 s | 3.1% | 2% | **missed** |
-> | Highest inertial speed | 2,295 m/s | 2,295 m/s | under 0.1% | 1% | |
+> | Greatest height | 187.5 km | 187.5 km | under 0.1% | 5% | set |
+> | Highest speed, counted from the stars | 2,295 m/s | 2,295 m/s | under 0.1% | 1% | |
 >
+> The first turn after the liftoff and the speed at cutoff were chosen so that height and distance come out. So these two rows prove nothing, and are marked.
 > Sources: …
-> The Redstone's thrust in this flight was set so that its height comes out. So its height proves nothing, and is marked.
 
-(The figures are those of simulation document 13's list today. The page has whatever the list has when it is built.)
+(The figures are those of the design script today, case SUB-V3. The page has whatever the program's own run gives when it is built.)
 
 1. **Each row has** the quantity, the published value, the program's own value, how far apart, how much is allowed, and one word if there is one: **missed**, or **set** for a row where a number was chosen with the answer in view. Nothing marks a row that is inside. There is no tick, no green and no count of good rows.
 2. **A row that was set isn't evidence,** and the flight's text says what was set. A flight in which only set rows are inside says so.
-3. **Sources are plain citations:** author, title, year, number of the report. A link where it is public. No picture, no badge, no name of a living person (GDD 9.7).
-4. **The order** is that of the flight, and among flights the year. The first thing below a flight's title is its worst row, if one was missed.
+3. **Sources are plain citations:** author, title, year, number of the report. A link where it is public. No picture, no badge, and no living person but as the author of a source (GDD 9.7).
+4. **The order.** Rows that were missed come first, the worst on top. The others follow in the order of the flight. Among flights the year counts. A real flight that was flown in two ways, once with the published cutoff and once with one that was set, has a table for each.
 5. **A target** that isn't built yet isn't there. **A provisional value,** whose source nobody has opened, says "source not seen by us".
 
 **Never on this page:** a figure for the whole, such as "accurate to 2%" or "412 of 450", a grade, a star, or a word like "realistic". The GDD forbids a percentage of success, and here it would also be untrue, because the rows can't be added.
@@ -48,7 +49,8 @@ GDD 10.6 says that the game is checked against real missions, and that a player 
 - **In a developer's build,** where nothing was run, the page says so and has no tables: "Nothing was checked for this build."
 - **A value that a design script found** is never used. It is evidence for the equations and not for the game (simulation document 13).
 - **A row without a value of its own run** isn't written, and the build says which ones it left out.
-- **The state** is that of the register (`conformance/register/simulation.toml`). `miss` gives the word "missed", `fit` the word "set".
+- **The words.** A row whose state in the register (`conformance/register/simulation.toml`) is `miss` has "missed". One whose `status` in the list is `fit` has "set", because the register doesn't know which rows were chosen with the answer in view.
+- **What the list lacks today:** which real flight a row belongs to, whether it is compared with a measurement or with an exact solution (its column `kind` is mostly empty), and a figure for each tolerance that says "see document". The simulation's team fills them in before release 1. The build names each row without them and leaves it out.
 - **What is needed besides:** for each real flight a title, its date, and two or three sentences on what was put in and what was set. They stand in its document right after the introduction, one paragraph for each flight, and the build takes them from there: `**What we put in.** *Mercury-Redstone 3, 5 May 1961.* Two or three sentences.` Where a document lacks one the build names it.
 - **The page has the release's name and the day of its check.** An update brings a new one with it. The Record keeps no old ones: what changed for the agency's own machines is told by 8.7.
 - **It needs no campaign** and reads nothing of one. It is the same for everybody.

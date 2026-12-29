@@ -34,7 +34,7 @@ Each quantity is one row, and says three things: its value with its band, how th
 The numbers here are examples. The measuring unit is the last one that narrowed the band by a tenth or more, and the date is that on which its reading arrived.
 
 - **The band is the one band of the game,** the range that holds the truth 99 times in 100 (GDD 5.5), so from the 0.5% to the 99.5% point of the estimate. Document 14 prints ranges of 90%. They are for its own tests, and no page shows them.
-- **Two explanations are two rows.** Where the estimate is a set of rival explanations, each with a weight of 5% or more has a band of its own, with its name, the one that has more for it first: "Firm ground: …" and under it "Deep dust: …". No page shows a weight, because that would be a chance. When one falls under 5%, its row goes and a line of the history says so: "Deep dust: given up after Moon lander 1."
+- **Two explanations are two rows.** Where the estimate is a set of rival explanations, each with a weight of 5% or more has a band of its own, with its name, the one that has more for it first: "Firm ground: …" and under it "Deep dust: …". No page shows a weight, because that would be a chance. Under 5% its row goes, as it does from the branches of a plan (PRE-M4). Under 1% it is refuted (document 14), and a line of the history says so: "Deep dust: given up after Moon lander 1." The two components of an ordinary published value, as published and with its method in doubt, aren't rival explanations. They say the same with more or less trust, so they are one row with one band.
 - **A row opens to its history:** the published value, then a line for each measurement that narrowed the band by a tenth or more: date, unit, instrument, the band after it. A plot draws the bands one under the other. At most 16 lines are kept with each quantity, and when it is full, the one that narrowed least goes (first figure).
 - **What an instrument gets wrong in general** is part of the estimate, so three flybys leave a wider band than one flyby and one probe. The history shows it: the second line of the same kind moved almost nothing.
 - **"Why so wide?"** works on each row (8.6), and names what hasn't been measured.
@@ -68,7 +68,7 @@ A map shows what has been surveyed, at the detail at which it was surveyed, and 
 Three steps lead to it:
 
 1. **A warning.** A channel shows what the belief can't explain (WLD-M9). One line stands at the top of that world's page, and in the log of the flight: "Not as expected: the particle counter of Satellite 1, 2,100 km up, 3 May 1956. The counter, its power supply, or the world is not as believed." The names of the faults come from the simulation (PRE-M13). "Or the world is not as believed" is always the last.
-2. **A measurement.** The belief has taken in a day of readings, and the next day gave no warning. The row has a value now.
+2. **A measurement.** The belief has taken in the readings, and either the next day gave no warning, or the vehicle is no longer where it read them. A probe crosses the Earth's belts once, in hours. The row has a value now.
 3. **A name.** The row gets its word, and one line stands in the Chronicle: "The Earth has belts of radiation. Satellite 1 measured them, 2,100 km up." The warning goes from the head of the page and stands in the history of the row.
 
 If it was the counter, the line goes when the fault is known: "Not as expected, 3 May 1956: the counter had failed." If neither is ever settled, the line stays.
@@ -111,7 +111,7 @@ Every world with air has its air, its pull and its radiation in each release. Un
 | Below it, always | "The surface of the Moon is not modeled in the installed release, so its flight ends here. Every reading up to the touch is kept." | The same | – | "The surface of the Moon is not modeled in the installed release." |
 | Inquiry | None | None | None | As on any world, and its cause is in the flight |
 | The unit | "At rest on the Moon since 4 May 1966. It takes no commands: the surface was not modeled in the release of that time." | "Struck the Moon on 4 May 1966." | In use. Its page has the line for a crew, below | Lost, or as after a soft touch |
-| The Chronicle | "Moon probe 2 came to rest on the Moon. Contact ended with the touch." | "Moon probe 2 struck the Moon." | "Pathfinder 3 touched the Moon with Vance and Ortiz aboard, and came to rest." | The words of 10.8 if somebody died |
+| The Chronicle | "Moon probe 2 came to rest on the Moon. Contact ended with the touch." | "Moon probe 2 struck the Moon." | "Pathfinder 3 touched the Moon with Vance and Ortiz aboard, and came to rest." | The words of 10.7 if somebody died |
 
 (Names of units and people here are made up.)
 
