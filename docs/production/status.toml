@@ -32,8 +32,15 @@ done = [
   # stays open for the nightly tests on Mac and Windows and for the comparison between machines
   "ground/benchmark",  # 2026-12-29, measured in the night engine's thread. X-03 passed: 115 frames a second on average on the Mac
   # mini, where 20 were needed (docs/tech/x01-night-engine.md)
+  "ground/doc-cockpit",  # merged 2026-12-29 (pull request 118). A small change follows ground/doc-families, whose names and
+  # figures its four texts then use. The rest of the Procedures document is ground/doc-certification
+  "ground/windows-kit",  # merged 2026-12-29 (pull request 106). Puyang gets its page with that day's price after ground/plume-cost
+  "ground/engine-review",  # merged 2026-12-29 (pull request 102). The crates that draw follow as ground/drawing-review
   "ground/way-of-working",  # 2026-12-29. The sizes and dates of the plan are measured now (production-plan.md, section 9)
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
+  "judge/night-engine",  # 2026-12-29, on the clip from the Mac mini: "the engine clip looks really good. Excellent work." Counted as
+  # a pass, though Puyang didn't use the words of X-01. The look stays as the clip shows it, also while it gets faster
+  "ask/apple",  # 2026-12-29: "I have already joined Apple's developer program."
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
   "ask/licenses",  # 2026-12-26: GPL 3.0 or later for code, with an exception for Steam's library. CC BY-SA 4.0 for the rest
   "ask/mac-screen",  # 2026-12-26: "Mac mini is unlocked." It must stay unlocked until the speed test and the clip are done
@@ -63,15 +70,14 @@ since = 2026-12-27
 waits_until = "nothing for the Stand can start. Until then it answers questions about the first half"
 
 [[running]]
-id = "ground/doc-cockpit"  # what the Seat needs from the Procedures document
-branch = "claude/project-thread-xgloi4"
-since = 2026-12-29
-
-[[running]]
 id = "ground/doc-walls"  # the second half of the teaching document
 branch = "claude/project-thread-b52gwr"
 since = 2026-12-29
-waits_until = "nothing for the Stand can start. Until then it answers questions about the first half"
+
+[[running]]
+id = "seat/inputs"  # in the simulation thread
+branch = "claude/project-thread-uu4ci9"
+since = 2026-12-29
 
 [[running]]
 id = "ground/same-bits"
@@ -79,16 +85,8 @@ branch = "claude/project-thread-p4790g"
 since = 2026-12-29
 
 [[running]]
-id = "ground/windows-kit"  # in the night engine's thread, so it takes no new place (plan, section 3)
-branch = "claude/windows-kit-179856063321522"
-since = 2026-12-29
-
-# It knows that five files belong to ground/windows-kit until the Windows test is prepared, because the benchmark must learn to
-# measure Recommended settings: benchmark.rs, options.rs and a few lines of desk.rs in crates/helio-game/src, and benchmark.rs
-# and benchmark/report.rs in crates/helio-ui/src.
-[[running]]
-id = "ground/engine-review"
-branch = "claude/project-thread-px3cjf"
+id = "ground/plume-cost"  # in the night engine's thread
+branch = "claude/plume-cost-17985682268975"
 since = 2026-12-29
 
 # For the nightly tests on Mac and Windows, and for the step of the merge job that compares machines.
@@ -149,3 +147,15 @@ tries = "One try, 45 minutes from the start to the count: 8 for the list, 2 for 
 [[cost]]
 id = "ground/doc-teaching"
 tries = "One pull request, merged on the first try. Four fresh readers found about 50 points. A fresh reviewer of the change then called it not mergeable, with ten points: three steps would have been false on the screen. After the repairs a second one passed it with four small points, and the technical director read those repairs. So it took three looks where two were planned. The six helpers read about 1.7 million tokens, 1.17 of them the readers."
+
+[[cost]]
+id = "ground/engine-review"
+tries = "One pull request, no failed merge. A fresh reviewer passed it three times, because the thread took up remarks twice. Two errors in the calculation repaired, neither of which showed in a firing so far. The thread wrote about 234,000 tokens. By its own estimate it took about a tenth of a five-hour allowance, perhaps without the reviewer. The builders of single parts in helio-shape and the layout code of helio-game were not read closely."
+
+[[cost]]
+id = "ground/windows-kit"
+tries = "One pull request, merged at the first try of the merge job, 71 minutes after it was asked for, 50 of them in line. The independent reviewer read it twice. The package ran from start to end on GitHub's Windows machine without a graphics card, with Vulkan and with Direct3D 12. About 460 lines. Its use of AI was not counted apart from the rest of its thread."
+
+[[cost]]
+id = "ground/doc-cockpit"
+tries = "One pull request, merged at the first try, about 25 minutes of testing and 80 in line. One fresh reader who saw only the documents, about 280,000 tokens, found 25 points, all worked in. The owners of its 15 new checks were settled with the production thread before."
