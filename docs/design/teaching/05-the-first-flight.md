@@ -550,6 +550,6 @@ The same flight, the same panel, the same gates. This is all that differs on the
 ## 5.13 Open points
 
 - **Which jobs lie between the firing and the vehicle on the pad,** and what orders them, is for the package that builds the Seat's game. The steps only need `vehicle-at-work` and `vehicle-ready`. We take it that the crew sets the fired engine under the booster as a job of its own, once the firing is kept.
-- **The larger engine** is a decision of 29 December that two other documents don't have yet. The sheet of its vehicle comes with Articles and the Bench as BEN 7.9, and the line in GDD 12.3 that says "the same engine" has to be changed by a pull request of its own.
+- **The larger engine** (BEN 7.9) is a decision of 29 December that the game design doesn't have yet. The line in GDD 12.3 that says "the same engine" has to be changed by a pull request of its own.
 - **The window of the capsule.** `out` and `stick` count on the horizon being in it when the shield points ahead. If it isn't, the step `stick` should come while the capsule still points up.
 - **Whether five minutes above the air are long or short** for somebody who has just learned what a stick does, only the sessions show. A third step there would fill the silence that the audio direction asks for (its section 3), so there is none.
