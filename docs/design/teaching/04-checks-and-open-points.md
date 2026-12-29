@@ -20,17 +20,17 @@ IFC-20 checks later that every glossary term can be asked for everywhere. TCH-10
 | TCH-10 | Ask on each term of 2.6 and on each step, wherever the word or the step stands, with steps shown and hidden, before its first time and after | For a term its sentence. For a step its `asked`, else its term, else the answer for the thing in the bracket, as 2.4 has it. Each in the upper row, until the next act. A term that Ask has shown doesn't come up by itself any more | GDD 8.4. 2.4, 2.6 | Component test |
 | TCH-11 | A new player: the line of each instrument the first time it is selected, and the first Why trace. Then Raw for one instrument, 1 s after the first picture of the Console. Then the setting "Wording at first" on Raw, and a second assembly brought to the stand | Plain for all. The Raw line at once. On the second Console Raw for all | 2.7. GDD 8.4. PAC 5.8 | Component test |
 | TCH-12 | The files `packs/base/text/help/steps.toml` and `help/hints.toml`, as far as the first flight goes | Their rows are those of 5.4, 5.6 and 6.4, to the letter and in their order. Every fact, every name for a bracket, every channel and every name in braces is on the program's list: 0 left over | 5.3 to 5.6, 6.4 | Component test |
-| TCH-13 | The rule with more than one file: the first six cases of `checks/flight-sequences.toml` with the files that are there, and every case of `sequences.toml` with the same files | The step and the term named there after each moment: 0 differences | 2.2, 2.6, 5.4 | Component test |
-| TCH-14 | The flight of TCH-18, three times by the same commands: with steps, hints and Plain, then with "Hide steps", "No hints" and Raw from the first picture, then with every axis at "Procedure" in place of "Copilot" | The first two: the hash of the campaign at the end is the same, and every caution, limit, band, call and gate comes at the same moment. Their pictures differ in what 5.11 lists and in nothing else. The third: the same result of the flight, and the highest point and the splashdown within 0.1 km of the first | GDD 8.1. 5.7, 5.11 | Headless mission |
-| TCH-15 | Hints. Every case of `checks/hint-sequences.toml`. Every question and offer as drawn, at the eight window sizes of PAC 5.1. "No hints" while one stands there | The levels named there, each in its second: 0 differences. Every caption is whole, in two rows at most. One act silences them all, and the steps stay | 6.2 to 6.4, 6.7 | Component test |
+| TCH-13 | The rule with more than one file: the cases of `checks/flight-sequences.toml` that aren't marked `later`, with the files that are there, and every case of `sequences.toml` with the same files | The step and the term named there after each moment: 0 differences | 2.2, 2.6, 5.4 | Component test |
+| TCH-14 | The flight of TCH-18, three times by the same commands: with steps, hints and Plain, then with "Hide steps", "No hints" and Raw from the first picture, then with every axis at "Procedure" in place of "Copilot" | The first two: the hash of the campaign at the end is the same, and every caution, limit, band, call and gate comes at the same moment. Their pictures differ in what 5.11 lists and in nothing else. The third: the same result of the flight, and the highest point and the splashdown inside the band that the plan gave them | GDD 8.1. 5.7, 5.11 | Headless mission |
+| TCH-15 | Hints. Every case of `checks/hint-sequences.toml`. The facts of 6.4, worked out from made-up readings a little on each side of every figure there, and from an example recording of a good flight with pitch by hand on the way down. Every question and offer as drawn, at the eight window sizes of PAC 5.1. "No hints" while one stands there | The levels named there, each in its second: 0 differences. Each fact begins and ends where 6.4 says, within 0.1 s, and the good flight raises no hint. Every caption is whole, in two rows at most. One act silences them all, and the steps stay | 6.2 to 6.4, 6.7 | Component test |
 | TCH-16 | "Who flies": a new player's first flight, in the seat and at the desk. The setting on each of its three values. One row changed by hand. An abort | All six rows at "Copilot" at first, and then as the setting says. The title row names a state of 5.7 exactly while the rows are its rows, and none otherwise. After an abort the text has all six, whatever the setting | 5.7. PAC 9.7 | Component test |
 | TCH-17 | Each reading of PAC 8.2 at Plain: on the plan, off it on each side, outside the band, without a valid value, and at each case of the table in 5.8 | The sentence of the template or of that table, to the letter, with the value as the gauge has it | 2.7, 5.8 | Component test |
-| TCH-18 | An agent flies the first flight and has only the lines on the screen: it does what a step says 20 s after it appears, and answers the gate for the tower 4 s after it opens. Then once more, as the same player. Then each act of the table in 5.10, in the Simulator | First: the steps are those of 5.2 in their order, each can be done as it says, and the capsule is down with result 1 within 45 min of taking the seat. Second: no step shows but `flight-clock`. The mistakes: what "at once" and "afterward" say is on the screen. This shows that the way exists, and nothing about newcomers | Production plan, section 6. 5.2, 5.10 | Headless mission |
+| TCH-18 | An agent flies the first flight and has only the lines on the screen: it does what a step says 20 s after it appears, and answers the gate for the tower 4 s after it opens. Then once more, as the same player. Then each act of the table in 5.10, and a no go on the pad with a second count, in the Simulator | First: the steps are those of 5.2 in their order, each can be done as it says, no hint is asked, each fact of 5.3 begins and ends where 5.3 says, and the capsule is down with result 1 within 45 min of taking the seat. Second, up to the splashdown: no step shows but `flight-clock`. The mistakes: what "at once" and "afterward" say is on the screen. After the no go the steps lead back to a count. This shows that the way exists, and nothing about newcomers | Production plan, section 6. 5.2, 5.10 | Headless mission |
 | TCH-19 | Four agents, one for each type of 7.2, go its way in a new campaign or from "Take a seat". Then each of the Scenarios 1 to 6 with a new player | The facts of the table in 7.2 are in the log within two hours. Each Scenario begins with a step that can be done, and each step that shows can be done as it says | GDD 3.3. 7.2, 8.7 | Headless mission |
 | TCH-20 | The way to orbit: the five points of 8.2 | What each point says | GDD 8.5. 8.2 | Headless mission |
 | TCH-21 | The files `help/campaign.toml`, `help/orbit.toml` and the second part of `help/hints.toml`. Every case of `checks/flight-sequences.toml` | Their rows are those of 7.4, 8.2 and 6.6, to the letter. The step and the term named there after each moment: 0 differences | 6.6, 7.4, 8.2 | Component test |
-| TCH-22 | Each Checkride: by an agent that can do it, by one that does nothing, and started twice. Then "Show its steps again" | The first passes, by the facts in their order, and its rows and hints never show again, until the last act brings them back. The second doesn't pass, and nothing is counted. The two starts differ. No step and no hint shows in any of them. The campaign's hash is the same before and after | GDD 8.6. 8.6 | Headless mission |
-| TCH-23 | A sitting that ends at the Bench with a draft, in a count, in a flight, and with an alert open, each opened again. Then a second campaign, by a player whose rows have all ended | The panel "Where you are" has the rows of 7.6 with what is so, the clock stands, and one act closes it. In the second campaign no step shows before a flight and none after it, but for those that never end, and what 7.7 keeps with the player is kept | 7.6, 7.7 | Headless mission |
+| TCH-22 | Each Checkride: by an agent that can do it, by one that does nothing, by one that takes the axes and hands them back at once, by one that aborts or answers no go, and started twice. Then "Show its steps again" | The first passes, by the facts in their order, and its rows and hints never show again, until the last act brings them back. None of the others passes, nothing is counted, and every row and hint is as it was. The two starts differ. No step and no hint shows in any of them. The campaign's hash is the same before and after | GDD 8.6. 8.6 | Headless mission |
+| TCH-23 | A sitting that ends at the Bench with a draft, in a count, in a flight, and with an alert open, each opened again. Then a second campaign, by a player whose rows have all ended | The panel "Where you are" has the rows of 7.6 with what is so, the clock stands, and one act closes it. In the second campaign no step shows but those that never end, and what 7.7 keeps with the player is kept | 7.6, 7.7 | Headless mission |
 
 **Who has to make them pass:**
 
@@ -131,12 +131,20 @@ By 1.2 the first firing and the first explained failure each have about a minute
 
 **`seat/interfaces`**
 
-- **The facts of 5.3 and 6.4,** as those of 2.3. And the levels of a hint for the log (6.5).
+- **The facts of 5.3 and 6.4,** as those of 2.3, and whether they hold, from the recordings. And the levels of a hint for the log (6.5).
 - **The names for the brackets** of 5.5, and `gate.row`, `path.in-air`, `path.burn` and `path.low-point`.
 - **One action "accept",** bound to a key, a button of the controller and a click on the offer.
 - **Three settings of the player:** "Who flies at first", "No hints", and the list of ended rows by the names of their files.
 
-**`seat/copilot`** needs one thing that PAC 9.6 doesn't have: the Copilot does a single verb once after a yes, such as opening the drogue, without getting its axis for good (6.2).
+**Procedures** has these to add, for `seat/copilot` and `seat/cockpit` to build:
+
+- **The Copilot does a single verb once after a yes,** such as opening the drogue, without getting its axis for good (6.2).
+- **A control that was set before the starting Commit isn't in the hand** when the count begins. Otherwise the battery, which has to be on first, stays there through the whole flight.
+- **Which controls act before the count,** and what the others say.
+- **The strips show the whole flight until the liftoff,** and go to two minutes then (PAC 9.8). Before the go the Line's top and the Call stand five minutes ahead, off a strip of two.
+- **Run Ahead also stops when a vehicle is ready on its pad** (PAC 4.7).
+- **The airflow angle has two parts,** up or down and left or right, for the hint that names the side.
+- **A caution when the capsule falls past the height of its last parachute and none was ever ordered.** PAC 9.9 counts from the order. For a player who has hidden the hints that is a silent end.
 
 **`seat/cockpit`** makes "Who flies" and the row over the abort selectable, and gives the title row of the table its three names (5.7).
 
@@ -146,13 +154,11 @@ By 1.2 the first firing and the first explained failure each have about a minute
 
 **`seat/game`** orders the jobs between the firing of the larger engine and the vehicle on its pad, and begins the hour of Gate 2 when the seat is taken (5.1).
 
-**Procedures.** Nobody warns when the capsule falls past the height of its last parachute and none was ever ordered, because PAC 9.9 counts from the order. For a player who has hidden the hints that is a silent end. A caution there would be worth its row.
-
 **The audio direction.** A hint is the last in the order of calls (its 5.1), and an offer is text and never a voice.
 
 **The Procedure of the ascent to orbit** (`orbit/procedures`) names the burn that ends the climb and the burn that leads home, so that `last-burn` and `home-soon` can be told, and gives the low point of the path as a reading, `nav.low_point`.
 
-**`orbit/first-hours`** may reword every row of 7.4 and 8.2 after the sessions of the Seat and the Handover, with the script and by the rules of 7.5.
+**`orbit/first-hours`** puts "To the pad" on the Bench beside "To the stand" (7.4), and may reword every row of 7.4 and 8.2 after the sessions of the Seat and the Handover, with the script and by the rules of 7.5.
 
 **`release/campaign`** makes the saved states from which the Checkrides start.
 
@@ -174,5 +180,7 @@ By 1.2 the first firing and the first explained failure each have about a minute
 - **One open question more,** `higher`, at the end of the second hour (7.4).
 - **"Where you are" comes with every opening of a campaign** and gives no advice (7.6).
 - **Rows, sentences and Checkrides belong to the player and not to the campaign,** and the game has no profiles (7.7).
-- **A Checkride has no word for failing** and no count of tries (8.6).
+- **A Checkride has no word for failing** and no count of tries, and only a pass ends a row (8.6).
+- **After an abort the line is empty** (5.5).
+- **`higher` is silent at the Bench and while a run that was handed over is under way** (7.4). That is for Gate 3, which asks whether players leave it alone.
 - **The numbers marked as guesses or first figures:** 40 s of notice before a gate, 60 s before the air, 4 s for an answer, the seconds and angles of the hints, 140 km for an orbit that lasts.

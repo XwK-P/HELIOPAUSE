@@ -14,7 +14,7 @@ The target is the Seat's own: a newcomer with Help on finishes the flight within
 | **Above the air,** five minutes | The player. Three steps, none of them pressing | Why they come back down. What a stick does where there is no air |
 | **The way down** | Whoever has the stick | To hold one thing steady while everything shakes |
 
-- **The engine comes first** because nobody should sit on an engine they have never seen burn. Puyang decided that on 29 December. It is the same family as the Stand's and a larger block (BEN 7.9). For a newcomer it is also the calm place in which they meet the Line, the Call, the guard and the gate, so the flight needs no step for these but one look at each.
+- **The engine comes first** because nobody should sit on an engine they have never seen burn. Puyang decided that on 29 December. It is the same family as the Stand's and a larger block (5.13). For a newcomer it is also the calm place in which they meet the Line, the Call, the guard and the gate, so the flight needs no step for these but one look at each.
 - **Its firing isn't part of the hour.** Gate 2 measures the flight. The hour begins when the player takes the seat.
 - **The rows of the invitation come after those of the flight** (5.4). Whoever wants to break the larger engine first may, and loses days.
 - **Nothing here is a lesson with an end.** The steps are gone after one flight. What the player does in the second flight is up to them.
@@ -77,25 +77,31 @@ The vehicle leaves the ground at 4:03, and the capsule is down at 18:56. That le
 
 They continue 2.3 and are frozen with the Seat's interfaces. The steps read them, the hints (6) read them, and in a session with players they go into the same file (3.3).
 
-**A test, in 2.3, is also a flight.** Where a fact of 2.3 is about "the run", "the gate", "a control" or "the starting Commit", it is about that of the stand or the vehicle at whose Console, in whose seat or before whose pad the player is. In all other places it is about the run that the player started last. `result-unseen` ends in the seat and at the desk of that flight too. With one stand and no vehicle all this is what 2.3 already says.
+**A test, in 2.3, is also a flight.** Where a fact of 2.3 is about "the run", "the gate", "a control" or "the starting Commit", it is about that of the stand or the vehicle at whose Console, in whose seat or before whose pad the player is. In all other places it is about the run that the player started last. `result-unseen` ends in the seat and at the desk of that flight too. A run that was handed over (7.4) counts for none of these facts until the player opens it. With one stand and no vehicle all this is what 2.3 already says.
 
 **What holds:**
 
 | Fact | Holds while | Known from |
 |---|---|---|
-| `in-seat` | the player is in the seat of a vehicle and looks at the cabin, its panel or one instrument | the screen |
+| `seated` | the player holds the seat of a vehicle: from Take the Seat, or from the start of a Scenario that begins there, until Leave or until the crew climbs out. Whatever they look at meanwhile (5.9) | the run, the screen |
+| `in-seat` | `seated`, and the player looks at the cabin, its panel or one instrument | the screen |
 | `at-flight-desk` | the player is at the ground's Console of a flight, at any depth | the screen |
 | `at-flight` | `in-seat` or `at-flight-desk` holds | the screen |
+| `attends` | the player holds the seat or the desk of a flight. Also while they look from outside | the screen |
 | `outside` | the player looks at a vehicle from outside, from any distance | the screen |
 | `path-in-view` | the view is so far out that the whole predicted path of the vehicle, from here to its end, is in the picture. `outside` holds too | the screen |
+| `path-seen` | `path-in-view` has held in this flight | the screen |
 | `vehicle-at-work` | the crew makes a vehicle ready for its count, by jobs that are booked and not done. With the date on which they end | the jobs |
-| `vehicle-ready` | a vehicle with a seat stands on the pad, a person can board it, and nothing is missing but its starting Commit | the gate of the start |
+| `vehicle-ready` | a vehicle with a seat stands on the pad, the person named for it is aboard, and nothing is missing but its starting Commit | the gate of the start |
+| `rocket-ready` | a vehicle without a seat stands on the pad, and nothing is missing but its starting Commit | the gate of the start |
 | `flown` | a vehicle has left the ground while the player was in its seat or at its Console, in this campaign or Scenario. Like `lit-once` it goes on holding when that flight is taken back | the log of events, the screen |
 | `panel-alive` | the panel of the vehicle has power | the readings |
 | `battery-by-hand` | the battery is off, and the player's hand switched it off or keeps it off | the run (PAC 4.3) |
+| `in-the-way` | a control in the player's hand stands elsewhere than the run wants it | the run (PAC 4.3) |
+| `copilot-flies` | at least one row of "Who flies" is at "Copilot" | the run (PAC 9.6) |
 | `climbing` | from `lifted-off` until the last engine that the plan burns on the way up has stopped, or until `separated` | the log of events |
-| `asks-soon` | in a flight, from 40 s before the moment for which a gate that waits for an answer is predicted to open, until it has been answered or has decided by itself. The go gate is none of these | the prediction, the gate |
-| `above-air` | the gauge of the dynamic pressure says "no air" (PAC 9.4), no engine burns, the plan has no burn of the climb left, and `air-near` doesn't hold | the readings, the plan |
+| `asks-soon` | in a flight, from 40 s before the moment for which a gate that waits for an answer is predicted to open, until it has been answered or has decided by itself. The go gate is none of these. Not after `aborted` | the prediction, the gate |
+| `above-air` | the gauge of the dynamic pressure says "no air" (PAC 9.4), no engine burns, the plan has no burn of the climb left, and `air-near` hasn't begun yet in this flight. Not after `aborted`, and not on the ground | the readings, the plan |
 | `in-orbit` | no engine burns, and the lowest point of the path is above 140 km (8.2). On this flight never | the readings |
 | `past-peak` | the vehicle has begun to come down | the readings |
 | `air-near` | from 60 s before the moment at which the load is predicted to pass 0.05 g on the way down, until `chute-open` or `down` | the prediction, the log of events |
@@ -107,13 +113,13 @@ They continue 2.3 and are frozen with the Seat's interfaces. The steps read them
 |---|---|---|---|
 | `seat-taken`, `seat-left` | Take the Seat. Leave (PAC 9.6) | act | the command |
 | `axis-given {axis} {to}` | The player hands an axis over. `{axis}` is one of the six or `all`, `{to}` is `you`, `copilot` or `procedure`. A stick that is moved gives its axis to `you` | act | the command |
-| `answered {gate}` | The player answers a gate that isn't the go gate. With go, no go or past the limit. If it decided by itself, it has `by` (3.3) and is no act | act | the command |
+| `answered {gate}` | The player answers a gate that isn't the go gate. With go, no go or past the limit: `answered go` is one with go. If it decided by itself, it has `by` (3.3) and is no act | act | the command |
 | `lifted-off`, `separated`, `down` | It is observed (PAC 8.7) | | the log of events |
 | `chute-open` | A parachute has opened, the drogue or the main one. With its name | | the log of events |
-| `aborted` | An ending takes the flight over. With what called it: the handle, a rule, the text or a fault | | the run |
+| `aborted` | An ending takes the flight over, or the text leaves its way at a gate in flight that reads or got no go. With what called it: the handle, a rule, a gate, the text or a fault | | the run |
 
 - **`went`** (2.3) has two more places, `seat` and `flight-desk`, and two more views, `outside` and `path`.
-- **`selected`** has two more things: `who-flies`, the table of PAC 9.6, and `way-out`, the row over the abort (PAC 9.7).
+- **`selected`** has two more things: `who-flies`, the table of PAC 9.6, `way-out`, the row over the abort (PAC 9.7), and `attitude`, the one face of the three angles.
 - **`gate-late`** in a count is measured like at the Stand, against the prediction made when the run began.
 
 ## 5.4 The table
@@ -124,7 +130,9 @@ This is `packs/base/text/help/steps.toml`, to the letter, as far as the Seat nee
 |---|---|
 | `before` | This row and those after it in the file, up to the next `before`, stand in the one list directly before the row that is named |
 
-Rows in front of the first `before` of a file go to the end of the list. The files are read in a fixed order: `stand/steps.toml`, `help/steps.toml`, `help/campaign.toml` (7.4), `help/orbit.toml` (8.2). So there is still one list, one rule (2.2) and one line on the screen. The rows of a flight stand before all of the Stand's. The two that lead to the vehicle stand just before the invitation, where nothing more urgent is open.
+An entry with nothing but `id` and `when` names a row that the list has already, and adds these facts to its `when`.
+
+Rows in front of the first `before` of a file go to the end of the list. The files are read in a fixed order: `stand/steps.toml`, `help/steps.toml`, `help/campaign.toml` (7.4), `help/orbit.toml` (8.2). So there is still one list, one rule (2.2) and one line on the screen. The rows of a flight stand before all of the Stand's. Those that lead to the vehicle stand just before the invitation, where nothing more urgent is open. The invitation itself is silent in a seat and at the desk of a flight.
 
 Most rows hold in the seat and at the ground's Console alike, by `at-flight`. In a campaign the first flight is an uncrewed one, from the desk (7.3), and whoever has flown that meets only the rows of the cabin when they first take a seat.
 
@@ -149,34 +157,41 @@ words = "Your hand has switched the battery off, and the panel is dead. Switch i
 [[step]]
 id = "wake"
 when = ["in-seat", "not panel-alive", "not battery-by-hand"]
-until = ["panel-alive"]
+until = ["lifted-off"]
 at = "control.capsule.power"
 words = "The panel is dead. Switch the battery on: the lamps come up, and the cabin wakes."
 
 [[step]]
 id = "flight-give-back"
-when = ["at-flight", "gate-late", "in-hand"]
+when = ["at-flight", "gate-late", "in-the-way"]
 until = ["go"]
 at = "hand"
 words = "The run waits. Give back {control}, and the run moves it."
+
+[[step]]
+id = "flight-close"
+when = ["at-flight", "result-in-view", "not flown", "not loss-waits"]
+until = []
+at = "result"
+words = "This count is over. Keep it and close its panel: the start of the next stands behind it."
 
 [[step]]
 id = "count"
 when = ["at-flight", "can-start", "start-in-view"]
 until = ["lifted-off"]
 at = "start.guard"
-words = "Start the count. It fills the tanks and stops at a gate: nothing burns before your go."
+words = "Start the count. It readies the vehicle and stops at a gate: nothing burns before your go."
 
 [[step]]
 id = "gate-ahead"
 when = ["at-flight", "asks-soon"]
 until = ["answered"]
 at = "gate"
-words = "Next gate: \"{gate}\". If every row reads go, answer go. It is open for {seconds} seconds."
+words = "Next gate: \"{gate}\". It opens for {seconds} seconds. If every row reads go, answer go."
 
 [[step]]
 id = "climb-line"
-when = ["at-flight", "run-waits"]
+when = ["at-flight", "run-waits", "not to-orbit"]
 until = ["selected nav.altitude_msl", "close-up nav.altitude_msl", "go"]
 at = "strip.nav.altitude_msl"
 words = "Select the height. Its Line climbs to {peak} and falls: you come down where it ends."
@@ -192,7 +207,7 @@ words = "Select your Call: what you expect of this flight. It stands at the plan
 
 [[step]]
 id = "who"
-when = ["at-flight", "run-waits"]
+when = ["at-flight", "run-waits", "copilot-flies"]
 until = ["selected who-flies", "axis-given", "go"]
 at = "who-flies"
 words = "Select \"Who flies\". The Copilot moves the controls for you, and any row can be yours."
@@ -234,21 +249,21 @@ words = "Select the dynamic pressure: how hard the air pushes. It peaks, and abo
 
 [[step]]
 id = "out"
-when = ["in-seat", "above-air", "not past-peak", "not in-orbit"]
+when = ["seated", "above-air", "not path-in-view", "not past-peak", "not in-orbit"]
 until = ["path-in-view"]
 leads = "path"
 words = "The engine is off. Step out until the whole path is there: up, over, and down to the sea."
 
 [[step]]
 id = "back-in"
-when = ["path-in-view", "above-air", "not in-orbit"]
+when = ["seated", "outside", "path-seen", "above-air", "not in-orbit"]
 until = ["in-seat"]
 at = "view.vehicle"
 words = "You fall back because you aren't fast enough to miss the Earth. Step in again: {step-in}."
 
 [[step]]
 id = "stick"
-when = ["in-seat", "above-air", "not axis-mine"]
+when = ["in-seat", "above-air", "not axis-mine", "not in-orbit"]
 until = ["axis-mine"]
 at = "stick"
 words = "Push the stick: the jets turn you, and pitch is yours. Let go, and it holds where it points."
@@ -264,19 +279,30 @@ words = "The air comes back. Keep the solid mark in the hollow one: then the hea
 id = "vehicle-ahead"
 before = "invitation"
 when = ["no-test", "vehicle-at-work"]
-until = ["ran-ahead"]
+until = ["vehicle-ready", "rocket-ready"]
 at = "frame.run-ahead"
-words = "Your vehicle will be ready on {ready}. Run Ahead goes there, day by day."
+words = "The rocket is ready on {ready}. Run Ahead goes there, or to what needs you."
+
+[[step]]
+id = "seat-clock"
+when = ["clock-held", "vehicle-ready", "not seated"]
+until = []
+at = "frame.clock"
+words = "The clock stands still, and nobody can board until it runs. Start it: {pause}."
 
 [[step]]
 id = "take-seat"
-when = ["no-test", "vehicle-ready", "not in-seat"]
-until = ["in-seat"]
+when = ["no-test", "vehicle-ready", "not seated"]
+until = ["lifted-off"]
 leads = "seat"
 words = "Your vehicle is on the pad, and {name} is aboard. Take the Seat: you act through them."
+
+[[step]]
+id = "invitation"
+when = ["not attends"]
 ```
 
-**Two sentences of 2.4 are now worded for both,** because a flight needs them too: `result` says "what happened" where it said "what the engine did", and `why` says "the page of {test}" where it said "of firing {firing}". Nothing had been built from them yet.
+**Two sentences of 2.4 and two of 2.6 are now worded for both,** because a flight needs them too: `result` says "what happened" where it said "what the engine did", `why` says "the page of {test}" where it said "of firing {firing}", and those of "Procedure" and "band" no longer speak of an engine. Nothing had been built from them yet.
 
 ## 5.5 Step by step
 
@@ -286,6 +312,7 @@ words = "Your vehicle is on the pad, and {name} is aboard. Take the Seat: you ac
 | `power-gone` | The battery | The panel is there again. Until then the radio is dead too, so no hint and no call could say this |
 | `wake` | The battery, the one lit thing in the bracket | Lamps, needles, the hiss of the radio. The gate's panel shows the starting Commit |
 | `flight-give-back` | The mark of the hand on the control | As `give-back` in 2.5 |
+| `flight-close` | "Keep it" and then "Close", on the panel of the result (PAC 5.2) | The panel of the starting Commit takes its place |
 | `count` | The guard of the starting Commit | The Copilot's hand goes over the switches, one after another, and the tanks begin to fill |
 | `gate-ahead` | The gate's panel, which shows its rows before it opens (PAC 3.4) | When it opens, the position calls it and its bar shrinks. After the go the tower leaves with a flash in the window |
 | `climb-line` | The strip of the height, or its gauge | The whole flight as a dashed arc, 15 minutes long, before anything has burned |
@@ -295,19 +322,21 @@ words = "Your vehicle is on the pad, and {name} is aboard. Take the Seat: you ac
 | `ahead` | Run Ahead, on the clock | The tanks fill in seconds. The clock stops at the open gate |
 | `launch-arm`, `launch` | Guard and switch on the gate's panel | "We are go." The water runs, the tower's lamp says "armed", and ten seconds later the seat pushes |
 | `air` | The gauge of the dynamic pressure | The needle climbs with the shaking, peaks and falls. Later it says "no air" |
-| `out` | The action "Step out", or the vehicle's name in the frame | The Pull-Back, from the panel through the window to the arc of the whole flight, with the vehicle on it |
+| `out` | The action "Step out", as often as it takes, or the vehicle's name in the frame | The Pull-Back, from the panel through the window to the arc of the whole flight, with the vehicle on it |
 | `back-in` | The vehicle on its path | The cabin again |
 | `stick` | The stick at the right hand | The horizon turns in the window, and the jets knock. The cell "You" in the row "Pitch" fills |
 | `shield` | The Attitude: the solid mark for where the nose points, the hollow one for where the run wants it | The shield meets the air first. Weight returns, and the marks stay together |
-| `vehicle-ahead` | Run Ahead | Days pass, and the engine that the player has fired sits under the booster |
+| `vehicle-ahead` | Run Ahead | Days pass, and the engine that the player has fired sits under the booster. If something else stops the clock on the way, the step stays |
+| `seat-clock` | The clock in the frame, at whatever place | The clock runs, and the crew at the pad moves again. Boarding takes some seconds of the campaign, so it needs a clock that runs (GDD 5.14) |
 | `take-seat` | The name of the place in the frame, which leads to the seat | The move into the cabin, which takes some seconds of the campaign |
 
 - **`gate-ahead` teaches the first gate in flight and then is silent.** The gate for the tower comes with a step, the one for the drogue seven minutes later without. Whether players answer the second one themselves is the first sign that something was learned (8.8). A gate that nobody answers decides by its rows, so nothing is lost if they don't.
 - **`gate-ahead` stands before `air`,** because the gate has a time and the gauge hasn't.
 - **`out` can be missed.** It is there until the highest point. After that `stick` takes its place, so nobody who ignores the first loses the second.
+- **`flight-close`, `wake`, `take-seat` and `count` lead back** after a count that came to nothing. The crew climbs out while the tanks drain, the battery is off again, and when the pad is ready the person is aboard once more. So these four end only when something has flown.
 - **`stick` is the first thing that a newcomer flies,** and it is there where nothing can go wrong: no air pushes, and five minutes are left. Pitch then stays theirs until they give it back. So a newcomer who follows the steps has flown the entry in one axis, with the Copilot on the others. That is GDD 8.5's "fly with me".
 - **No step asks for the abort, for a no go, or for a change of the plan.** Rule 1 of 3.1 holds for a flight too.
-- **After an abort there is no step.** CONTROL has just said what happens, the row of the way out says what comes, and nothing is asked of the player.
+- **After an abort there is no step,** and a no go at the gate for the tower is one. CONTROL has just said what happens, the row of the way out says what comes, and nothing is asked of the player. Only somebody who then takes an axis themselves gets `shield`, because now it is true for them.
 - **In the Simulator the same rows show,** at the same moments. A row that ended there has ended.
 
 **The names in braces that 2.5 doesn't have:**
@@ -401,6 +430,7 @@ PAC 10.5 asks what the Help sets in "Who flies".
 | "I fly" | All six at "You", with the text running along: its hollow marks are the Line you fly against | You fly by hand |
 
 - **The names are the same for every ascent, every entry and every descent** of the whole game (8.2).
+- **What is set before the count begins belongs to nobody.** The battery that the step `wake` asks for isn't "in the hand" when the count starts, so "Systems" stays at "Copilot" (needed from Procedures, 4.7).
 - **An abort gives everything to the text** (PAC 9.7), and the setting doesn't undo that in the same flight. The player can.
 - **It changes no outcome** and nothing in the Record but who flew. A flight by the Copilot certifies like any other (GDD 5.11).
 
@@ -415,21 +445,24 @@ The three wordings are those of the interface direction (3.1), and where the lin
 | Reading | Plain | In place of it, when |
 |---|---|---|
 | Attitude | "The nose is 3° above where the run wants it, and 1° to the left." | Within 1° in every angle: "The nose points where the run wants it." Nothing runs: "The nose points 40° above the horizon." |
-| Dynamic pressure | The template | The gauge says "no air": "There is no air to push. Only the jets can turn you now." |
+| Dynamic pressure | The template | In flight, and the gauge says "no air": "There is no air to push. Only the jets can turn you now." On the ground: "You aren't moving through the air." |
 | Load | "You weigh 4.4 times your weight, as planned." | Under 0.05 g: "You weigh nothing." |
 | Climb rate | "You climb 1.2 km each second, as planned." | Below zero: "You fall 1.2 km each second, as planned." |
-| Angle to the airflow | The template | Under 5 kPa: "The air is too thin for this to matter." |
-| Turn rate | "The vehicle turns 2° each second, as asked." | Under 0.1°: "The vehicle isn't turning." |
+| Angle to the airflow | The template | In flight and under 5 kPa: "The air is too thin for this to matter." On the ground: "You aren't moving through the air." |
+| Turn rate | "The vehicle turns 2° each second, as asked." | More than 1° a second off what is asked: "The vehicle turns 6° each second, and nobody asked for it." Under 0.1°: "The vehicle isn't turning." |
 | Distance from the zone | "By this path you come down 4 km from the middle of the zone." | No path meets the ground yet: "No splashdown can be computed yet." |
 | Radio link | "The ground hears you." At the desk: "We hear the capsule." | "Nobody hears you. The capsule is below the horizon of every station." The reason is one of three: horizon, blackout, switched off |
 | Gyros level | "The gyros are level." | "The gyros aren't level yet, so no angle can be read." |
 | Tower on | "The tower is on the capsule." | "The tower is gone." |
 | Parachute | "The main parachute is 0.4 open." | "The main parachute is packed." "The main parachute is open." |
+| Down | "The capsule is down." | "The capsule hasn't come down yet." |
 | Oxygen left | "Oxygen for 5 h 40 min at this rate." | – |
 | Charge | "Charge for 5 h at this rate." | – |
 | Any without a valid value | "No reading. The gyros are off." with the first cause that the panel knows | Without power: "No power." |
 | On the ground, older than 2 s | The sentence, then "Heard 14 s ago." | – |
 
+- **At the ground's Console "you" is the vehicle:** "It climbs 1.2 km each second", "It falls", "Everything aboard weighs 4.4 times its weight", "Everything aboard floats", "It isn't moving through the air", "Only the jets can turn it now".
+- **Any other reading that is yes or no** says its phrase of PAC 8.2, or the phrase with "not".
 - **Nobody writes a sentence for one vehicle.** A family brings the phrase of each of its channels, and those of this table where it has such a reading. So a vehicle that a player builds reads the same way.
 - **Working and Raw** are the interface direction's for every one of them.
 - **For every reading that has a Line** the sentence can be heard, seen and read off as a number. That is GDD 8.4's order, and none is taken away by choosing another.
@@ -460,9 +493,9 @@ Gate 2 asks whether a newcomer "can explain one mistake they made". So each like
 | Pulled the abort, to see what it does or by accident | "Abort, abort, abort", and the words of the way out | The result, with the moment | I pulled the handle, and it takes me away from the booster at once | It aborted by itself |
 | Took pitch in the climb and pointed the nose out of the airflow | The airflow angle lights, then the rule "Flying sideways in thick air" | The Why trace ends in the hand on the stick | I turned it across the air while the air was still thick | The computer stopped me |
 | Took pitch in the climb and held it, while the path should bend | The hollow mark walks away from the solid one | The gap of the Call: higher and closer, or lower and farther | I didn't follow the path, so it went up in place of along | It flew wrong |
-| Set the stick to `direct` and let go | The horizon goes on turning | The turn rate on its strip, and the gas that is gone | Nothing stops a turn up there. I have to push the other way | The stick is broken |
+| Set the stick to `direct` and let go | The horizon goes on turning | The turn rate on the page of the flight, and the gas that is gone | Nothing stops a turn up there. I have to push the other way | The stick is broken |
 | Let the shield point elsewhere when the air came back | The capsule swings, the turn rate lights | The page of the flight, with the attitude at the first air | The shield wasn't ahead | It shook |
-| Took a verb and forgot it, such as the drogue | "Dropped: Open the drogue. It is yours" | The same line in the log of the flight | I took it, so nobody opened it | The parachute failed |
+| Took a verb and forgot it, such as the drogue | "Dropped: Open the drogue. It is yours" | The dropped order in the log of the flight (PAC 8.11) | I took it, so nobody opened it | The parachute failed |
 | Switched the battery off | Everything goes dark, and `power-gone` | The Why trace ends in the switch | I switched off what feeds the panel | It broke |
 | Changed the cutoff speed or a height of the parachutes | The Line and the sheet moved with it on the Bench | The gap of the Call, and the row of the result with the value | The later the engine stops, the higher and farther it goes | It went too far |
 
@@ -475,7 +508,7 @@ Gate 2 asks whether a newcomer "can explain one mistake they made". So each like
 |---|---|---|
 | Held the shield ahead by hand until the parachute | "You turned the capsule before the air came. What if you had let go of the stick for good after your first push?" | The stick stays in the middle from there on |
 | Took an axis above the air and gave it back before the air returned | "You gave the axis back. What if you had kept it and done nothing more?" | The axis stays at "You", with the stick in the middle |
-| Left the flying to the Copilot from the pad to the sea | "You gave the go on the pad. What if nobody had answered that gate?" | The gate runs out |
+| Anything else, such as leaving all the flying to the Copilot | "You gave the go on the pad. What if nobody had answered that gate?" | The gate runs out |
 
 - **No other act is worth asking about.** Without the battery nothing begins. And the gates in flight decide by their rows when nobody answers, so leaving them out changes nothing.
 
@@ -502,12 +535,13 @@ The same flight, the same panel, the same gates. This is all that differs on the
 | The player | What the steps do | What the game does |
 |---|---|---|
 | Takes the seat after the count has begun, from the desk | `wake` never shows, because the panel lives. The others show as they fit | The count goes on |
-| Sits still and never touches anything | Each step stays | The gate waits two hours and then drains the tanks. After it `count` comes again |
-| Answers no go at the go gate | Nothing | The tanks drain, the crew climbs out, and `count` leads back when the pad is ready |
+| Takes the seat and touches nothing | `wake` stays | Nothing begins, and nothing is lost |
+| Starts the count and then touches nothing | Each step stays | The gate waits two hours and then drains the tanks, as after a no go |
+| Answers no go at the go gate | `flight-close`. When the pad is ready again `take-seat`, `wake` and `count`, one after another | The tanks drain, the battery goes off, and the crew climbs out |
 | Takes an axis in the first minute | `air` and `gate-ahead` show as before | They fly. `stick` doesn't come above the air, because one of the angles is theirs already |
 | Gives pitch back before the air returns | `shield` doesn't come, or goes | The Copilot flies the entry |
 | Is outside when the gate for the tower opens | No step, because `gate-ahead` needs the seat | An alert. If nobody comes in 8 s, the gate decides by its rows |
-| Aborts | Nothing until the capsule is down | The entry flies itself (PAC 8.5) |
+| Aborts | Nothing until the capsule is down, unless they take an axis again (5.5) | The entry flies itself (PAC 8.5) |
 | Loses the capsule | `result` and `why` | The alert, the hold, and the choice to keep it or go back to a gate (REC 1.2) |
 | Has hidden the steps | Nothing shows. The rows go on ending | The flight is the same |
 | Rehearses in the Simulator first | The rows come there, and are over in the real flight | REHEARSAL stands around every frame |
@@ -515,5 +549,6 @@ The same flight, the same panel, the same gates. This is all that differs on the
 ## 5.13 Open points
 
 - **Which jobs lie between the firing and the vehicle on the pad,** and what orders them, is for the package that builds the Seat's game. The steps only need `vehicle-at-work` and `vehicle-ready`. We take it that the crew sets the fired engine under the booster as a job of its own, once the firing is kept.
+- **The larger engine** is a decision of 29 December that two other documents don't have yet. The sheet of its vehicle comes with Articles and the Bench as BEN 7.9, and the line in GDD 12.3 that says "the same engine" has to be changed by a pull request of its own.
 - **The window of the capsule.** `out` and `stick` count on the horizon being in it when the shield points ahead. If it isn't, the step `stick` should come while the capsule still points up.
 - **Whether five minutes above the air are long or short** for somebody who has just learned what a stick does, only the sessions show. A third step there would fill the silence that the audio direction asks for (its section 3), so there is none.

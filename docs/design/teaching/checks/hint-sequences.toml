@@ -40,13 +40,62 @@ then = [[5, "shield", "asks"]]
 name = "a gate waits first, then the voice is busy"
 do = [[0, "+gate-waits +axis-mine +climbing +path-off"], [12, "-gate-waits +loop-speaks"], [15, "-loop-speaks"]]
 until = 20
-then = [[15, "path", "asks"]]
+then = [[16, "path", "asks"]]
 
 [[case]]
 name = "two at once, and the first in the table goes"
 do = [[0, "+axis-mine +climbing +path-off +across-the-air"], [3, "-across-the-air"]]
 until = 30
 then = [[1, "airflow", "asks"], [23, "path", "asks"]]
+
+[[case]]
+name = "somebody who moves the stick all the time"
+do = [[0, "+axis-mine +air-near +off-the-mark"], [7, "act"], [9, "act"], [12, "act"], [16, "act"], [20, "act"], [25, "act"], [28, "act"]]
+until = 60
+then = [[5, "shield", "asks"], [22, "shield", "cue"], [40, "shield", "offers"]]
+
+[[case]]
+name = "both parachutes in the hand and forgotten"
+do = [[0, "+drogue-late"], [8, "accept -drogue-late"], [40, "+main-late"], [48, "accept -main-late"]]
+until = 60
+then = [[1, "drogue", "asks"], [4, "drogue", "cue"], [7, "drogue", "offers"], [41, "main", "asks"], [44, "main", "cue"], [47, "main", "offers"]]
+
+[[case]]
+name = "half the gas is gone"
+do = [[0, "+axis-mine +above-air +gas-going"], [15, "-axis-mine"]]
+until = 60
+then = [[1, "gas", "asks"], [11, "gas", "cue"]]
+
+[[case]]
+name = "a row that waits on the pad, and has no offer"
+do = [[0, "+row-waits"]]
+until = 100
+then = [[20, "row", "asks"], [40, "row", "cue"]]
+
+[[case]]
+name = "a turn on the way back, after the separation, with the air around it"
+do = [[0, "+axis-mine +across-the-air"]]
+until = 60
+then = []
+
+[[case]]
+name = "to orbit by hand: too steep, then too late with the last stage, then too long"
+do = [
+  [0, "+axis-mine +climbing +high-only"], [15, "-high-only"], [60, "+push-due"], [70, "act -push-due"], [100, "+enough"], [103, "accept -enough"],
+]
+until = 140
+then = [
+  [3, "low-point", "asks"], [11, "low-point", "cue"], [61, "push", "asks"], [69, "push", "cue"], [100, "enough", "asks"], [101, "enough", "cue"],
+  [102, "enough", "offers"],
+]
+
+[[case]]
+name = "home by hand: the wrong way round, then too short, then into the quiet"
+do = [
+  [0, "+axis-mine +burn-off"], [10, "-burn-off"], [60, "+not-home"], [80, "-not-home"], [120, "+quiet-soon +off-the-mark"], [130, "-off-the-mark"],
+]
+until = 160
+then = [[5, "way-home", "asks"], [65, "not-home", "asks"], [75, "not-home", "cue"], [125, "quiet", "asks"]]
 
 [[case]]
 name = "nothing in the hand, nothing said"

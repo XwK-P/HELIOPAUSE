@@ -26,7 +26,7 @@ It stands on the suborbital flight. Whoever has flown that knows the seat, the g
 |---|---|---|---|---|
 | A | **The arc that comes back** | "Fly with me" | Scenario 2, or the campaign | The player has seen the whole path from outside, and come down |
 | B | **Show me** | The Copilot. The player makes the Call, answers the gates, and goes outside to look | Scenario 3, in the seat of the capsule launcher, with the count near its end | The low point is above the air and nothing burns |
-| C | **Fly with me** | Pitch is the player's, from the gate after the air is gone | The same ascent in the Simulator, from any of its gates. Or a whole ascent | The same |
+| C | **Fly with me** | Pitch is the player's, in the last burn | The same ascent in the Simulator, from any of its gates. Or a whole ascent | The same |
 | D | **I fly** | All six axes are the player's, against the hollow marks | The same, whole | The same |
 | E | **Home** | One axis at least is the player's from the end of the burn to the parachute | The orbit that B, C or D reached, or Scenario 4 | The capsule is down |
 
@@ -36,14 +36,14 @@ It stands on the suborbital flight. Whoever has flown that knows the seat, the g
 |---|---|---|---|
 | Count and Call | The player | The player | The player |
 | Every gate | The player | The player | The player |
-| Off the pad and through the air | Copilot | Copilot | The player, pitch against the hollow mark |
+| Off the pad and through the air | Copilot | Copilot, or the player if they picked the name earlier | The player, pitch against the hollow mark |
 | First stage off, second lit | Copilot | Copilot | The player, by the verbs of "Sequence" and "Engine" |
-| Above the air to cutoff: nose down toward the horizon | Copilot | **The player has pitch** | The player |
+| The last burn, above the air to cutoff: nose down toward the horizon | Copilot | **The player has pitch** | The player |
 | Cutoff | Copilot, at the measured speed | Copilot | The player, when the low point is where the plan has it |
 | What stays on the screen | Line, band, hollow marks, the path in the Pull-Back, at every level | | |
 
 - **What they show the player is the same picture at every level:** the low point of the path climbs out of the Earth while the engine burns. At the start of the last burn it is thousands of kilometers under the ground. In its last seconds it rushes up through the surface and through the air. This is the moment in which the wall is understood, and the step `rise` sends the player outside for it.
-- **From one level to the next** nothing pushes. `one-axis` offers pitch once, after a first orbit by the Copilot.
+- **From one level to the next** nothing pushes. `one-axis` offers pitch once, in the last burn of the first ascent after one by the Copilot. A name fills its rows at the moment it is picked (5.7), so whoever picks "Fly with me" on the pad flies pitch through the air too.
 - **The slow clock** helps most at the cutoff, where a second too long at four times the weight lifts the far side by some 130 km. At a quarter rate it is four seconds to look.
 - **In the campaign** the first orbit is uncrewed, near hour five, and is flown from the ground's Console (GDD 8.5; CAM 2.4). All rows here hold at the desk too. The launcher may be the player's own or the reference launcher.
 - **A player who fails** goes back to a gate, or into the Simulator from the Last Good Moment (GDD 5.9, 5.10). The most likely failure is a burn that points too high: the high point climbs, the low point stays under the ground, and the hint `low-point` asks about it (6.6).
@@ -53,14 +53,15 @@ It stands on the suborbital flight. Whoever has flown that knows the seat, the g
 | Fact | Holds while | Known from |
 |---|---|---|
 | `to-orbit` | the plan of this flight ends its climb in an orbit | the plan |
+| `burn-home` | the plan of this flight has a burn that leads home. A satellite has none | the plan |
 | `last-burn` | the engine burns that the plan lets run to orbit, and the dynamic pressure says "no air" | the readings, the plan |
 | `in-orbit` | as in 5.3: no engine burns, and the lowest point of the path is above 140 km (first figure: from there down the air ends an orbit within a day) | the readings |
-| `shown-once` | an ascent to orbit has ended `in-orbit` with every axis at "Copilot" or "Procedure", in the Simulator or for real | the log of events |
+| `shown-once` | an ascent to orbit has ended `in-orbit` with every axis at "Copilot" or "Procedure", in the Simulator, in a Scenario or for real. It belongs to the player and goes with them into every campaign (7.7) | the log of events |
 | `home-soon` | the flight is in orbit, and the gate of the burn that leads home is less than 10 min away or open | the prediction |
 | `way-down` | that burn has ended, the capsule is alone, and `air-near` doesn't hold yet | the log of events |
 | `quiet-soon` | as in 6.6 | the prediction |
 
-`link-lost` and `link-back` happen when the radio link ends and is there again (PAC 10.2). `selected` has the reading `nav.low_point` and the marks of a path, `path.burn` and `path.low-point`.
+`link-lost` and `link-back` happen when the radio link ends and is there again (PAC 10.2). `selected` has the reading `nav.low_point`.
 
 ```toml
 # The guided steps on the way to orbit and home. They join the list.
@@ -77,15 +78,15 @@ words-without-strips = "Select the low point of your path. It is under the groun
 
 [[step]]
 id = "one-axis"
-when = ["at-flight", "run-waits", "to-orbit", "shown-once"]
-until = ["axis-given", "go"]
+before = "air"
+when = ["at-flight", "last-burn", "shown-once", "not axis-mine"]
+until = ["axis-given"]
 at = "who-flies"
 words = "Pick \"Fly with me\": pitch is yours, the Copilot has the rest, and takes it back any time."
 
 [[step]]
 id = "rise"
-before = "air"
-when = ["at-flight", "last-burn"]
+when = ["attends", "last-burn", "not path-in-view"]
 until = ["path-in-view"]
 leads = "path"
 words = "Step out, {step-out}, until you see your whole path. Its far side is rising."
@@ -95,21 +96,28 @@ id = "miss"
 when = ["path-in-view", "last-burn"]
 until = ["in-orbit"]
 at = "path.low-point"
-words = "This is your low point. Once it is above the air, you still fall, and miss the Earth."
+words = "This is the low point. Once it is above the air, the fall goes on, and misses the Earth."
 
 [[step]]
 id = "round"
-when = ["to-orbit", "in-orbit", "not home-soon"]
+when = ["attends", "in-orbit", "burn-home", "not home-soon"]
 until = ["ran-ahead"]
 at = "frame.run-ahead"
 words = "Nothing burns, and you don't come down. Look around. Run Ahead goes to the way home."
 
 [[step]]
+id = "home-in"
+when = ["attends", "outside", "home-soon"]
+until = ["at-flight"]
+at = "view.vehicle"
+words = "The way home is close, and its gate needs you. Step in again: {step-in}."
+
+[[step]]
 id = "home"
 when = ["at-flight", "home-soon"]
-until = ["selected path.burn", "answered"]
-at = "path.burn"
-words = "To come home, push against your path: the low point sinks into the air. Select the burn."
+until = ["selected attitude", "answered"]
+at = "gauge.attitude"
+words = "To come home, push against your path: the low point sinks into the air. Select Attitude."
 
 [[step]]
 id = "down"
@@ -124,10 +132,16 @@ when = ["in-seat", "quiet-soon"]
 until = ["link-lost"]
 at = "gauge.attitude"
 words = "Soon the glowing air shuts out the radio. Nobody will answer. The needles go on working."
+
+[[term]]
+name = "Line"
+with = ["low-line"]
 ```
 
 This is `packs/base/text/help/orbit.toml`. The vehicle, its Procedures and its gates aren't designed yet, so the figures in the facts may move, and the sentences hold for any launcher. No glossary term comes up here that hasn't had its sentence before: "low point" and "path" are plain words.
 
+- **`climb-line` and `stick` keep silent on this flight** until it comes down (5.4). The one says that the path falls into the sea, and the other would take the nose off the mark just before the burn for home. `down` offers the stick after it.
+- **A satellite** that nobody is aboard of has the same rows as far as `miss`. Then it is where it belongs, and the line is empty.
 - **`miss` says what `rise` shows,** at the moment at which it happens, because GDD 8.4 wants the effect on the world itself. Whether the player has understood it is asked later, in their own words (7.5).
 - **The flown path and the path ahead** are the solid and the dashed line of the interface direction (7.2). The part under the ground is drawn thin and the part inside the air heavier (6.6).
 - **`down` is there because the milestone asks for an entry flown by hand,** and a newcomer who isn't told may not know that they can. Not doing it costs nothing.
@@ -135,8 +149,8 @@ This is `packs/base/text/help/orbit.toml`. The vehicle, its Procedures and its g
 **What an agent shows before any player is asked** (TCH-20):
 
 1. In "Show me" an agent that does what the steps say, and nothing else, is in orbit and home again.
-2. In "Fly with me" a pilot with the delay of a person (GNC-M7) who only holds the solid mark in the hollow one reaches the orbit inside its band.
-3. In "I fly" the same pilot does it on all axes.
+2. In "Fly with me" a pilot with the delay of a person (GNC-M7) who only holds the solid mark in the hollow one reaches the orbit inside its band, and gets no hint.
+3. In "I fly" the same pilot does it on all axes, with the engine stopped at the mark, and gets no hint.
 4. A pilot who holds the nose 20° too high in the last burn gets the hint `low-point`. If they accept its offer, they still reach orbit with the reserve of the reference Procedure.
 5. From liftoff to splashdown, by the shortest way home and with Run Ahead, all of B and E fits into 60 minutes, so that 30 of the 90 are left for reading and for errors.
 
@@ -158,7 +172,7 @@ The second release builds this. What is known now:
 | 4 | **Lands from orbit:** "Show me", then "Fly with me", then "I fly" | When to begin braking. The later, the cheaper, and the less room is left |
 | 5 | **Comes back.** The ascent from the ground there, to the orbit in which the rest waits | What was brought is what there is. The Margin Sheet had said so before the Commit on Earth |
 
-- **The path must contain:** the predicted landing as a hatched ellipse on the ground, the gate from which an abort still reaches orbit ("until when" is the row of PAC 9.7 again), the reserve as seconds of hover, a replay from the Last Good Moment as a rehearsal, and a flight without a crew first.
+- **The path must contain:** a reference Procedure for the descent and one for the return (GDD 8.5), the predicted landing as a hatched ellipse on the ground, the gate from which an abort still reaches orbit ("until when" is the row of PAC 9.7 again), the reserve as seconds of hover, a replay from the Last Good Moment as a rehearsal, and a flight without a crew first.
 - **It has to make visible** why a landing fails: too fast sideways, too late, too little left. Each is a hint with a question.
 - **It will be measured like orbit is,** by newcomers who land and come back, and say in their own words why the last kilometers cost what they cost. The figure belongs to the plan of that release.
 
@@ -184,6 +198,7 @@ The second release builds this. What is known now:
 A Checkride is for somebody who can do it already. It starts in the middle of the thing, in the Simulator, says in one sentence what to do, and shows no step and no hint. Who does it never sees the teaching for that idea again. It grants nothing (GDD 8.6).
 
 - **Where they are:** one page in the Simulator with all of them, from the first minute. And with Ask on any guided step, which shows "I know this" beside its sentence and leads to the one that ends it.
+- **During a Checkride no row and no hint shows, and none ends.** Only a pass ends them. So whoever tries and doesn't make it has lost nothing.
 - **What a pass does:** every row, sentence and hint of the idea has ended, by the same list that a step uses (2.2). One line says so: "The steps for this stay away now." One act brings them back, "Show its steps again".
 - **What it doesn't do:** it narrows no band, certifies nothing, is no entry in the Chronicle, and no other thing in the game asks whether it was passed.
 - **If it doesn't end as it should,** the panel says what happened like after any rehearsal: "The shield was 40° off when the air came." "Take it again" stands beside it. No word says "failed", nothing is counted, and any number of tries is free.
@@ -191,7 +206,7 @@ A Checkride is for somebody who can do it already. It starts in the middle of th
 - **Other Help is allowed,** a pause and the slow clock among it. Only what is tested has to be the player's own: an axis at "You", an answer at a gate.
 - **It has no time limit** but that of the thing itself.
 
-This is `packs/base/text/help/checkrides.toml`. `steps` and `hints` are what a pass ends. The terms that go with those steps have been given then too. `start` names a saved state, which `release/campaign` makes. The facts of `pass` have to come true in this order, and each act among them has to be the player's.
+This is `packs/base/text/help/checkrides.toml`. `steps` and `hints` are what a pass ends. The terms that go with those steps have been given then too. `start` names a saved state, which `release/campaign` makes. The facts of `pass` have to come true in this order, and each act among them has to be the player's. `yours` names the axes that have to be at "You", without a break, from the fact in `from` until the last one of `pass`. A run in which a unit is lost or `aborted` happens is never a pass.
 
 ```toml
 # The Checkrides of release 1.
@@ -201,7 +216,7 @@ id = "firing"
 title = "Fire an engine"
 start = "The supplied engine on its stand, nothing booked"
 task = "Fire it by the plan that is there, and keep the result."
-pass = ["count-started", "go", "engine-lit", "result-kept"]
+pass = ["count-started", "go", "engine-lit", "ended-whole"]
 steps = ["step-in", "line", "call", "fill", "arm", "commit", "look", "closer", "result", "start-again", "run-ahead", "close"]
 hints = []
 
@@ -210,7 +225,7 @@ id = "cause"
 title = "Find a cause"
 start = "The page of a firing in which an engine was lost. Which one, the draw decides"
 task = "Find what caused it, and show in a rehearsal that it needn't happen."
-pass = ["trace-whole", "rehearsed-from last-good-moment", "ended-whole"]
+pass = ["trace-whole", "cause-changed", "ended-whole"]
 steps = ["why"]
 hints = []
 
@@ -219,8 +234,8 @@ id = "seat"
 title = "From the dead panel to the separation"
 start = "The seat of the first flight's vehicle, panel dead, ready for its count"
 task = "Take it up until the capsule is free."
-pass = ["count-started", "go", "lifted-off", "answered", "separated"]
-steps = ["wake", "count", "gate-ahead", "climb-line", "flight-call", "who", "way-out", "ahead", "launch-arm", "launch", "air", "vehicle-ahead", "take-seat", "to-the-pad"]
+pass = ["count-started", "go", "lifted-off", "answered go", "separated"]
+steps = ["wake", "count", "gate-ahead", "climb-line", "flight-call", "who", "way-out", "ahead", "launch-arm", "launch", "air", "flight-close", "vehicle-ahead", "take-seat"]
 hints = ["row"]
 
 [[checkride]]
@@ -228,8 +243,10 @@ id = "attitude"
 title = "Point a capsule"
 start = "Above the air, 3 min before it comes back, the shield 120° away, 0.6 of the gas"
 task = "Turn the shield ahead by hand and hold it until the load has passed its highest."
-pass = ["axis-given all you", "held-on-the-mark", "chute-open"]
-steps = ["out", "back-in", "stick", "shield"]
+yours = ["pitch", "yaw", "roll"]
+from = "air-near"
+pass = ["held-on-the-mark"]
+steps = ["stick", "shield"]
 hints = ["shield", "turning", "gas"]
 
 [[checkride]]
@@ -237,7 +254,9 @@ id = "climb"
 title = "Fly a climb"
 start = "The first flight's vehicle, 10 s before its engine lights"
 task = "Fly pitch by hand until the engine stops, and come out at the height that the plan has."
-pass = ["axis-given pitch you", "lifted-off", "path-in-band"]
+yours = ["pitch"]
+from = "lifted-off"
+pass = ["lifted-off", "engine-stopped", "path-in-band"]
 steps = []
 hints = ["airflow", "path"]
 
@@ -246,8 +265,10 @@ id = "orbit"
 title = "Reach orbit"
 start = "The capsule launcher on its pad, the gate open"
 task = "Bring it into orbit with every axis yours."
-pass = ["axis-given all you", "go", "in-orbit"]
-steps = ["low-line", "one-axis", "rise", "miss", "round"]
+yours = ["pitch", "yaw", "roll", "engine", "sequence", "systems"]
+from = "lifted-off"
+pass = ["go", "lifted-off", "in-orbit"]
+steps = ["low-line", "one-axis", "rise", "miss", "round", "out", "back-in"]
 hints = ["low-point", "push", "enough"]
 
 [[checkride]]
@@ -255,8 +276,10 @@ id = "home"
 title = "Come home from orbit"
 start = "In orbit, 20 min before the burn that leads home"
 task = "Bring it down with the angles in your hand."
-pass = ["axis-given all you", "chute-open", "down"]
-steps = ["home", "down", "quiet"]
+yours = ["pitch", "yaw", "roll"]
+from = "way-down"
+pass = ["way-down", "chute-open", "down", "ended-whole"]
+steps = ["home-in", "home", "down", "quiet"]
 hints = ["way-home", "not-home", "quiet", "drogue", "main"]
 
 [[checkride]]
@@ -265,18 +288,18 @@ title = "Hand something over"
 start = "The Manifest with a certified firing that is due"
 task = "Let it run without you, and see that it did."
 pass = ["handed-over", "ended-whole"]
-steps = ["hand-over", "sign", "rocket", "instrument", "watch", "came-back", "study"]
+steps = ["hand-over", "sign"]
 hints = []
 ```
 
 | Fact | When |
 |---|---|
-| `rehearsed-from {moment}` | act. A rehearsal is started from the Last Good Moment or from a gate, with one change |
-| `ended-whole` | The run that was started here has ended with no unit lost and inside its band |
+| `cause-changed` | act. A rehearsal of that firing is started, from its beginning or from the Last Good Moment, with exactly one change: to the setting, the value or the act in which the trace ends |
+| `ended-whole` | The run that was started last has ended, with no unit lost, and nobody stopped it by hand |
 | `held-on-the-mark` | Each angle was within 5° of the hollow mark from 0.05 g until the load has fallen by a fifth from its highest |
 | `path-in-band` | The engine has stopped, and the predicted highest point lies inside the band of the go |
 
-- **Six rows have no Checkride,** because each is there for a trouble and shows whenever that is there: `clock`, `stop`, `give-back`, `flight-clock`, `flight-give-back` and `power-gone`. Two have none because they ask an open question: `invitation` and `higher`. "Hide steps" takes these away too.
+- **Seven rows have no Checkride,** because each is there for a trouble and shows whenever that is there: `clock`, `stop`, `give-back`, `flight-clock`, `seat-clock`, `flight-give-back` and `power-gone`. Two have none because they ask an open question: `invitation` and `higher`. And eight only lead to a place once: `rocket`, `instrument`, `order`, `to-the-pad`, `watch`, `came-back`, `study-offer` and `study`. "Hide steps" takes all of these away too.
 - **Later releases add theirs** with the paths they build. The next are the landing and the last 50 m of a docking.
 
 ## 8.7 What each Scenario teaches
@@ -295,7 +318,7 @@ The nine of CAM 2.11. In each the ordinary rows show, as far as they are new to 
 | 8 | The step | Out there an instrument finds something before any eye could | None. It is for looking | – |
 | 9 | Last watts | What it is like to give up one instrument for another year, and what a campaign adds up to | None | – |
 
-- **Scenario 2 begins with the panel dead and the tanks full** (CAM 2.11), so its count waits for nothing but the two minutes in which the gyros level. The same steps show as in 5.2.
+- **Scenario 2 begins with the panel dead and the tanks full** (CAM 2.11), so its count waits only for the gyros, which take two minutes to level, and for the two minutes that the text gives the filling (PAC 8.3). The same steps show as in 5.2.
 - **1 to 6 can be somebody's very first contact** with the game, so they have to work without anything before them. TCH-19 begins each with a new player.
 - **7 to 9 are for whoever knows the game or watches.** They show no step, and Ask answers for everything.
 - **The sentence under each title** says what one does there and how long it takes: "Fly to orbit with the Copilot. About twenty minutes."
@@ -320,6 +343,7 @@ The figures are those of the GDD (3.3, 8.4, 8.8, 12) and of the [production plan
 | They go on when told that they may stop | at the end of those 2 h | Pass | Orbit, first sitting | Release 1 |
 | First orbit in a campaign, with Help | about 5 h | Target | Release 1, the eight who play an era | – |
 | Docked from 200 m, and why a straight push misses | within 45 min | Pass | Docking prototype | Release 2 |
+| In a seat within 5 min, and an entry flown by hand, by the same eight | within the 2 h | Pass | Release 1 | – |
 | Era I finished | 25 to 40 h, by five of eight, one of them without the code view | Pass | Release 1 | – |
 | Landed on another world and back | set by the plan of release 2 | – | Release 2 | – |
 | A sitting of thirty minutes finishes one thing | 30 min | Requirement of the GDD | Release 1, by Puyang's feel list | – |
@@ -340,6 +364,7 @@ The figures are those of the GDD (3.3, 8.4, 8.8, 12) and of the [production plan
 
 ## 8.9 Open points
 
+- **Release 1 asks the same eight players for more than fits.** In two hours they should fire, explain a failure, fly their own vehicle and hand a flight over, and also sit in a seat within five minutes and fly an entry by hand. 7.3 fills the two hours without the seat, and the seat's flight takes about twenty minutes more. The production plan could give the seat a sitting of its own, as it does at Orbit and return.
 - **The gates of an ascent to orbit** aren't written, so whether `gate-ahead` is enough for three to seven of them is open.
 - **How long a newcomer looks** at the path during the last burn, while the gates and the cutoff come. If it is too much at once, `rise` moves to the coast before the last stage, and the burn is seen from the seat.
 - **140 km as the height above which an orbit lasts** is a guess that depends on the size of the capsule and on the Sun. The game should take it from the predicted life of the orbit, one day.

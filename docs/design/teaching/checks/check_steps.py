@@ -114,7 +114,7 @@ def lettering(path):
 CELL, CAPITAL, PLACE = 28, 12, 25  # PAC 5.1, and 2.1 here
 LONG = {"ready": "26 September, 23:59", "gate": "Let the tower go", "seconds": "8", "peak": "189 km", "name": "Alexandra",
         "study": "Separation and fairing", "accept": "Page Down", "side": "the right", "high": "189 km", "low": "100 km",
-        "row": "The wind", "position": "PROPULSION",
+        "row": "Alcohol level", "due": "The next flight of the sounding rocket", "position": "PROPULSION",
         "engine": "10", "step-in": "Page Down", "step-out": "Page Down", "pause": "Page Down", "fired": "Seven", "spare": "Three",
         "test": "flight 12", "opens": "26 September, 23:59"}
 HAND = [f"\"{name}\" of the {part}" for path, part in (("03-liquid-engine", "engine"), ("04-tank", "alcohol tank"), ("05-a-firing", "stand"))
@@ -144,8 +144,9 @@ check(not missing, "and those lists are the ones printed there", str(missing))
 
 # ---------------------------------------------------------------- 4. the rule
 
-PLACES = {"seat": "in-seat at-flight", "flight-desk": "at-flight-desk at-flight", "outside": "outside", "path": "outside path-in-view"}  # 5.3
-ALL_PLACES = {f for facts in PLACES.values() for f in facts.split()}
+PLACES = {"seat": "in-seat at-flight seated attends", "flight-desk": "at-flight-desk at-flight attends", "outside": "outside",
+          "path": "outside path-in-view path-seen"}  # 5.3
+VIEWS = {"in-seat", "at-flight", "at-flight-desk", "outside", "path-in-view"}  # and "seated" and "attends" last while the player only looks
 
 
 def follow(case, steps, terms, names, acts):
@@ -171,7 +172,7 @@ def follow(case, steps, terms, names, acts):
                 if name == "went":
                     place = words.pop(0)
                     place = set(PLACES.get(place, "at-" + place).split())
-                    now -= {f for f in now if f.startswith("at-") or f in ALL_PLACES}
+                    now -= {f for f in now if f.startswith("at-") or f in VIEWS or f in ("seated", "attends") and "outside" not in place}
                     now |= place
                     true |= place
                 elif name in ("selected", "close-up", "axis-given", "answered"):
@@ -332,6 +333,10 @@ whole, whole_terms = list(steps), [dict(t) for t in terms]
 for n in ("05", "07", "08"):
     before = None
     for s in (s for pack in packs[n] for s in pack.get("step", [])):
+        if set(s) == {"id", "when"}:  # it adds facts to a row that is there
+            i = next(i for i, o in enumerate(whole) if o["id"] == s["id"])
+            whole[i] = whole[i] | {"when": whole[i]["when"] + s["when"]}
+            continue
         before = s.get("before", before)
         whole.insert(next(i for i, o in enumerate(whole) if o["id"] == before) if before else len(whole), s)
     for t in (t for pack in packs[n] for t in pack.get("term", [])):
@@ -341,7 +346,7 @@ for n in ("05", "07", "08"):
             known["with"] = known.get("with", []) + t["with"]
         else:
             whole_terms.append(dict(t))
-new, new_terms = [s for s in whole if s not in steps], whole_terms[len(terms):]
+new, new_terms = [s for s in whole if s["id"] not in ids], whole_terms[len(terms):]
 hints = [h for pack in packs["06"] for h in pack["hint"]]
 rides = packs["08"][-1]["checkride"]
 every = [s["id"] for s in whole]
@@ -350,7 +355,8 @@ check(len(set(every)) == len(every), f"{len(every)} steps, {len(hints)} hints an
 unknown = [(s["id"], f) for s in new + hints for f in s["when"] if bare(f) not in all_holds]
 unknown += [(s["id"], f) for s in new for f in s["until"] if bare(f) not in names or f.startswith("not ")]
 unknown += [(t["name"], f) for t in new_terms for f in t.get("when", []) if bare(f) not in all_holds]
-unknown += [(c["id"], f) for c in rides for f in c["pass"] if bare(f) not in names]
+unknown += [(c["id"], f) for c in rides for f in c["pass"] + [c.get("from", "go")] if bare(f) not in names]
+unknown += [(s["id"], f) for s in whole for f in s["when"] if bare(f) not in all_holds]
 check(not unknown, f"every fact in a later row stands in a table ({len(more_holds)} more that hold, {len(more_happens)} more that happen)", str(unknown))
 read = {bare(f) for s in new + hints for f in s["when"] + s.get("until", [])} | {bare(f) for t in new_terms for f in t.get("when", [])}
 read |= {bare(f) for c in rides for f in c["pass"]}
@@ -362,7 +368,7 @@ check(all(t["name"] in glossary for t in new_terms), f"each of the {len(new_term
 check(all(t["name"].lower() in t["words"].split(":")[0].lower() for t in new_terms), "every sentence of a later term opens with the term")
 check(all(set(t.get("with", [])) <= set(every) for t in whole_terms), "every step that a later term goes with exists")
 walked = [n for r in rows(section(LATER["05"], "5.5")) for n in re.findall(r"`([a-z-]+)`", r[0]) if n in every]
-check(walked == [s["id"] for pack in packs["05"] for s in pack.get("step", [])], "5.5 has every step of the flight, in the order of the table", str(walked))
+check(walked == [s["id"] for pack in packs["05"] for s in pack.get("step", []) if "words" in s], "5.5 has every step of the flight, in the order of the table", str(walked))
 explained = set(used) | {n for p in LATER.values() for n in re.findall(r"`\{([a-z-]+)\}`", p.read_text(encoding="utf-8"))}
 lines = [(s["id"], s[k]) for s in new for k in ("words", "words-without-strips", "asked") if k in s] + [(t["name"], t["words"]) for t in new_terms]
 calls = [(h["id"], h["who"] + ": " + h["asks"]) for h in hints] + [(h["id"], "Copilot: " + h["offers"]) for h in hints if "offers" in h]
@@ -393,9 +399,15 @@ flight = DESIGN / "procedures/08-the-first-flight.md"
 channels = {c for r in rows(section(flight, "8.2")) for c in re.findall(r"^`([a-z0-9_.]+)`", r[0])} | {"nav.low_point", "engine.shutdown"}
 meant = {m for s in new + hints for k in ("at", "at-without-strips", "cue", "until") for v in ([s.get(k, "")] if isinstance(s.get(k, ""), str) else s[k])
          for m in re.findall(r"^(?:strip|gauge|control|selected|close-up)[. ]((?:[a-z]+\.)+[a-z0-9_]+)$", v)} | {h["does"] for h in hints if "does" in h}
-check(meant <= channels | {"path.burn"}, f"the {len(meant)} channels in later rows are those of PAC 8.2", str(meant - channels - {"path.burn"}))
+check(meant <= channels, f"the {len(meant)} channels in later rows are those of PAC 8.2", str(meant - channels))
+check(all(("yours" in c) == ("from" in c) and set(c.get("yours", [])) <= {"pitch", "yaw", "roll", "engine", "sequence", "systems"} for c in rides), "every Checkride that asks for axes names them, and from when")
 
 seen_steps, seen_terms = play("flight-sequences.toml", whole, whole_terms, names, acts)
+early = [s for s in whole if s["id"] in ids + [o["id"] for pack in packs["05"] for o in pack.get("step", [])]]
+early_terms = [t for t in whole_terms if t["name"] in {o["name"] for o in terms} | {o["name"] for pack in packs["05"] for o in pack.get("term", [])}]
+for case in tomllib.loads((HERE / "checks/flight-sequences.toml").read_text(encoding="utf-8"))["case"]:
+    if not case.get("later") and follow(case, early, early_terms, names, acts) != follow(case, whole, whole_terms, names, acts):
+        check(False, f"'{case['name']}' goes the same way without the rows of 07 and 08")
 check({s["id"] for s in new} <= seen_steps, "every later step comes up in at least one of them", str({s["id"] for s in new} - seen_steps))
 rest = {t["name"] for t in new_terms} - seen_terms
 check(not rest, "and every later term", str(rest))
@@ -409,12 +421,11 @@ for case in tomllib.loads((HERE / "checks/sequences.toml").read_text(encoding="u
 
 def ask(case):
     """The rule of 6.3, second for second. Gives [second, id, level] for each level that is reached."""
-    now, since, out, running, begun, over, moved, last_end = set(), {}, [], None, {}, set(), None, -99
-    marks = {}
+    now, since, out, running, begun, over, last_end, marks = set(), {}, [], None, {}, set(), -99, {}
     for at, what in case["do"]:
         marks.setdefault(at, []).append(what)
     for second in range(case["until"] + 1):
-        acted = False
+        acted, spoke = False, "loop-speaks" in now
         for what in " ".join(marks.get(second, [])).split():
             if what[0] == "+":
                 now.add(what[1:])
@@ -434,20 +445,20 @@ def ask(case):
         quiet = {"hints-off", "no-link", "ending-runs", "warning-lit", "gate-waits", "clock-fast"} & now
         if running and (running["id"] not in since or "no-link" in now or "hints-off" in now):
             running, last_end = None, second
-        if running and acted:
-            running["next"] = second + 15
+        if running and acted and not running["acted"]:
+            running["next"], running["acted"] = second + 15, True
         if running and second >= running["next"]:
             h = next(h for h in hints if h["id"] == running["id"])
             if running["level"] <= len(h["after"]):
-                running["level"] += 1
+                running["level"], running["acted"] = running["level"] + 1, False
                 running["next"] = second + h["after"][running["level"] - 1] if running["level"] <= len(h["after"]) else 10 ** 9
                 out.append([second, h["id"], ("asks", "cue", "offers")[running["level"] - 1]])
         if not running and not quiet and second - last_end >= 20:
             for h in hints:
                 i = h["id"]
-                if i in since and second - since[i] >= h["held"] and begun.get(i, 0) < 2 and i not in over and "loop-speaks" not in now:
+                if i in since and second - since[i] >= h["held"] and begun.get(i, 0) < 2 and i not in over and "loop-speaks" not in now and not spoke:
                     begun[i] = begun.get(i, 0) + 1
-                    running = {"id": i, "level": 1, "next": second + h["after"][0]}
+                    running = {"id": i, "level": 1, "next": second + h["after"][0], "acted": False}
                     out.append([second, i, "asks"])
                     break
     return out
@@ -459,7 +470,7 @@ for case in tomllib.loads((HERE / "checks/hint-sequences.toml").read_text(encodi
 check([(s in every) for c in rides for s in c["steps"]].count(False) == 0 and all(i in {h["id"] for h in hints} for c in rides for i in c["hints"]), "every row that a Checkride ends exists")
 ended = [(k, s) for c in rides for k in ("steps", "hints") for s in c[k]]
 check(len(ended) == len(set(ended)) and {("hints", h["id"]) for h in hints} <= set(ended), "no row belongs to two of them, and every hint to one", str([e for e in ended if ended.count(e) > 1] + [h["id"] for h in hints if ("hints", h["id"]) not in ended]))
-free = re.search(r"\*\*Six rows have no Checkride.*", LATER["08"].read_text(encoding="utf-8")).group(0)
+free = re.search(r"\*\*Seven rows have no Checkride.*", LATER["08"].read_text(encoding="utf-8")).group(0)
 without = {s for s in every if ("steps", s) not in ended}
 check(without == set(re.findall(r"`([a-z-]+)`", free)), "the steps without one are those that 8.6 names", str(without))
 

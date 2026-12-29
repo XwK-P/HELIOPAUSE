@@ -72,7 +72,7 @@ The list is short on purpose and frozen with the Stand's interfaces. The steps r
 | `no-test` | no test runs, and none is being got ready | the state of the test (PAC 4.1) |
 | `crew-at-work` | a job of the stand is booked and not done, before a firing or after it (BEN 5.7) | the jobs |
 | `can-start` | the starting Commit could be made: no reason of PAC 3.2 stands against it. A crew that still works on the last firing is none, unless the text has no gate | the gate of the start |
-| `clock-held` | the clock stands and the player didn't pause it: Run Ahead came to its end, or an open gate or a finding of the inspection stopped a clock that ran at more than 10x (PAC 4.7). It doesn't hold while the clock waits for the choice after a loss, once the test has ended (REC 1.2) | the driver |
+| `clock-held` | the clock stands and the player didn't pause it: Run Ahead came to its end, or an open gate or a finding of the inspection stopped a clock that ran at more than 10x (PAC 4.7), or a campaign was opened again (7.6). It doesn't hold while the clock waits for the choice after a loss, once the test has ended (REC 1.2) | the driver |
 | `result-unseen` | a test of the player's in which the engine lit has ended, and they haven't been at the Console since | the state of the test, the screen |
 | `result-in-view` | the panel of a result is on the screen (REC 1.2) | the screen |
 | `gap-in-view` | that panel shows a Call with what happened and the gap (REC 2.4). After a no go it doesn't | the screen |
@@ -356,7 +356,7 @@ words = "The gap: what happened, less what was predicted. Every gap has a physic
 [[term]]
 name = "band"
 when = ["gap-in-view"]
-words = "The band: the hatching. 99 of 100 healthy engines stay inside it for the whole run."
+words = "The band: the hatching. 99 of 100 runs with sound hardware stay inside it to the end."
 
 [[term]]
 name = "Record"
@@ -391,7 +391,7 @@ words = "Run Ahead: the clock runs fast to the next moment that needs you, and s
 [[term]]
 name = "Procedure"
 when = ["at-console", "start-in-view"]
-words = "A Procedure: anything done over time, written as steps. This one fires the engine."
+words = "A Procedure: anything done over time, written as steps. What you start here is one."
 
 [[term]]
 name = "Why trace"
