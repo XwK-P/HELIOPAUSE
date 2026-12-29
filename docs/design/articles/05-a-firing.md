@@ -38,7 +38,7 @@ to   = "engine.fuel_inlet"
 - **The file names no Site.** The article could go onto another stand. When it is mounted, the stand takes each free point of the article with a free point of its own of the same kind, the parts in alphabetical order. Here these are the engine's `mount` and the two `saddle` points.
 - **A joint says what is connected, not where it stands.** The stand's points say where: the engine hangs in the frame, and the two tanks stand on the deck 3 m apart, each at the height that puts the lower end of its line level with the inlet it feeds. A level pipe is drawn from there to the inlet (4.10).
 
-Three reasons keep an assembly off a stand. Each part of it is whole, has its figures and can be built. Only this article on this stand is impossible, so the core refuses the Commit that mounts or fires it, and not the one that builds a part. A larger stand may come later.
+Three reasons keep an assembly off a stand. Each part of it is whole, has its figures and can be built. Only this article on this stand is impossible, so the core refuses the Commit that mounts it and starts the count, and not the one that builds a part. A larger stand may come later.
 
 | Reason | When | What the Bench says |
 |---|---|---|
@@ -152,8 +152,9 @@ shortest = "0.5 d"
 
 | Control | Shown as | Type | States or range | Starts at | Always on the Console | What it does |
 |---|---|---|---|---|---|---|
-| `power` | Power | `command.switch` | `off`, `on` | `on` | | All electric power of stand and article |
-| `oxygen_fill`, `alcohol_fill` | Fill oxygen, Fill alcohol | `command.switch` | `off`, `on` | `off` | yes | Fills that tank with `fill_flow` up to its planned load, then keeps it there |
+| `power` | Power | `command.switch` | `off`, `on` | `on` | | All electric power of stand and article. What stops without it is in 1.8 and 3.8. Only this switch itself works without power |
+| `oxygen_load`, `alcohol_load` | Fill oxygen to, Fill alcohol to | `command.setting` | 0 to 5,000,000 kg in steps of 1 kg, and never over the `capacity` of the tank that stands here | that `capacity` | | How far the fill switch fills that tank |
+| `oxygen_fill`, `alcohol_fill` | Fill oxygen, Fill alcohol | `command.switch` | `off`, `on` | `off` | yes | Fills that tank with `fill_flow` up to `oxygen_load` or `alcohol_load`, then keeps it there |
 | `oxygen_drain`, `alcohol_drain` | Drain oxygen, Drain alcohol | `command.switch` | `shut`, `open` | `shut` | | Lets that tank run back to the stand's own storage with `fill_flow` |
 | `deluge` | Water | `command.switch` | `off`, `on` | `off` | yes | Water on the deflector |
 
@@ -167,13 +168,15 @@ shortest = "0.5 d"
 | `nitrogen_gauge` | `measure.pressure` | Gauge on the bottles | 1.25 × `bottle_pressure` | 1 | **no** |
 | `air_thermometer` | `measure.temperature` | Thermometer on the wall | 330 K | 1 | **no** |
 
+The stand's type is another file than the tank and can't name its capacity. So the file has the range alone, and the schema `work.test-stand/1` holds the rest: a load ends at the capacity of its tank, and starts there when the tank is mounted. 5,000,000 kg is just over what the largest tank of 4.3 holds.
+
 All work in `live`, `coast` and `campaign`, but for `thrust` and `deluge_flow`, which work in `live`. A stand has no block that could keep a chosen number of sensors, so in the file fewest, most and fitted are the same number.
 
 ## 5.4 The plan
 
 A firing is a Procedure, and the plan is the set of values it is given: the `given` lines of `base.static-fire`, the Procedure supplied with the game ([technical design 05](../../tech/05-procedures-and-mods.md)). The Bench always has a plan, and the supplied article starts with the defaults below. All of them can be accepted by going ahead (GDD 5.3).
 
-The schema `vehicle/1` fixes the ranges of the first and of the two loads, because a `given` line holds none.
+A `given` line holds no range. The schema `vehicle/1` fixes that of the first value and ends the two loads at the capacity of their tanks. The others have the range of their control.
 
 | Value | Shown as | Default | Range | Sets |
 |---|---|---|---|---|
@@ -181,13 +184,15 @@ The schema `vehicle/1` fixes the ranges of the first and of the two loads, becau
 | `throttle` | Throttle | 1.00 | as the control | `engine.throttle` |
 | `mixture_trim` | Mixture | 0 | as the control | `engine.mixture_trim` |
 | `igniter_delay` | Igniter | −0.20 s | as the control | `engine.igniter_delay` |
-| `oxygen_load` | Oxygen loaded | 1,560 kg | 0 to the tank's `capacity` | How far the stand fills. The figure `loaded_mass` of the oxygen tank |
+| `oxygen_load` | Oxygen loaded | 1,560 kg | 0 to the tank's `capacity` | `stand.oxygen_load`. Also the figure `loaded_mass` of the oxygen tank, which the Bench needs before anything runs |
 | `alcohol_load` | Alcohol loaded | 1,200 kg | 0 to the tank's `capacity` | The same for alcohol |
 | `oxygen_pressure` | Oxygen tank pressure | 2.4 bar | as the control | `oxygen.gas_setting` |
 | `alcohol_pressure` | Alcohol tank pressure | 2.2 bar | as the control | `alcohol.gas_setting` |
 
-- **Two Commits stand on the Console.** The first starts the count. It fixes the plan and books `check_out`, `load` and `count` (5.7). The second is the Commit Gate at the end of the count, and it fires. A no-go there drains the tanks and costs `make_safe` besides what has been done.
-- **What the supplied Procedure does:** fill both tanks with their vents open, and wait at the gate. After the go it counts ten seconds: water at −5 s, vents shut and both gas supplies on at −3 s, both feed valves open at −2 s, start at 0. It stops the engine after `duration`. When the flow has ended, it closes the feed valves, turns off gas and water, and opens the vents.
+- **Two Commits stand on the Console.** The first, "Start the count", fixes the plan and books `check_out`, `load` and `count` (5.7), and `mount` before them if a part isn't on the stand yet. The second is the Commit Gate at the end of the count, and it fires. A no-go there drains the tanks and costs `make_safe` besides what has been done.
+- **Both are gates one can go back to.** After a loss the player may return to the second, where the plan stands, or to the first, where it can be changed (REC 1.2).
+- **The run begins when `count` is done,** so the tanks fill at its end. On the first day these jobs lie behind the player, and the gate opens 155 s after the campaign does.
+- **What the supplied Procedure does:** it sets the controls to the plan. It opens the oxygen feed valve, which cools the pump (3.8), fills both tanks with their vents open, and waits at the gate, 120 s after the valve opened at the earliest. After the go it counts ten seconds: water at −5 s, vents shut and both gas supplies on at −3 s, the alcohol feed valve open at −2 s, start at 0. It stops the engine after `duration`. When the flow has ended, it closes the feed valves, turns off gas and water, and opens the vents. The [design of Procedures](../procedures/02-the-static-fire.md) has the whole text.
 - **The gate needs,** as first figures, both `level` readings within 0.01 of the planned load, and `nitrogen_pressure` over 150 bar. A line past its limit doesn't close it. The panel names the line (GDD 5.7).
 - **It watches one limit.** When the chamber pressure passes 1.2 times its rated value, it stops the engine. Nothing else stops an engine by itself. The player can add rules, remove this one, or throw the switches by hand.
 - **A changed design keeps the plan** of the assembly it came from. A load over the new `capacity` drops to it. An assembly that comes from no other starts with full tanks and the other defaults.
@@ -333,7 +338,7 @@ The loads were chosen to break the strongest unit and not only the average one. 
 |---|---|---|---|---|---|
 | **Fire the same engine again and again, 30 s each** | `wear` passes 0.8 at the fourth firing | F01, a worn bearing. The line is a warning and not a sentence: 1 or 2 units in 100 are gone by the fourth firing, half by the 13th, five in six by the 20th, nearly all by the 30th | `vibration` rises to five times its usual level over the last tenth of the bearing's life | every cause with a tenth of the share or more, which are firings (engine stops 2), "earlier use", or the build of a weak unit (ground work 43), then limit crossed 3 (life used), part fails 4 | 17 within 30 firings |
 
-**With a new design,** each with the plan of 5.4 or the pressure named:
+**With a new design,** each with the plan of 5.4 but for what the row names:
 
 | Do this | Line that says so | What happens | What the instruments show | Chain, from the cause | Of 20 |
 |---|---|---|---|---|---|
@@ -341,13 +346,14 @@ The loads were chosen to break the strongest unit and not only the average one. 
 | **A wall of steel** | `throat-wall` 1,161 of 1,100 K | F06. Burns through some ten seconds after the first sign | `throat_wall_temp` over its limit, then `chamber_pc` falls | design decision 44, limit crossed 3 (wall temperature), part fails 4 | 18 within 30 s |
 | **A wall of 1.2 mm** | `wall-strength` 16.9 of 13.6 bar | F06. The coolant pushes the wall in at the start | `fuel_pump_outlet` less `chamber_pc` gives the pressure on the wall, then `coolant_temp` and `chamber_pc` fall | design decision 44, load passes strength 10, part fails 4 | 20 |
 | **A bell with area ratio 12** | `separation` 0.89 | F09. The jet leaves the wall, shakes the nozzle and breaks it within half a second | `vibration` doubles, `thrust` | design decision 44, limit crossed 3 (separation), part fails 4 | 20 |
-| **An alcohol tank with a barrel of 1.6 mm and a relief valve at 17 bar, set to 16.5** | `alcohol.skin` 17.2 of 13.6 bar | F19. The barrel opens on the way up. The average one holds 14.8 bar, the strongest 16.2 | `gas_pressure`, and `shell_strain` if fitted | design decision 44, command 32, tank pressure 6, load passes strength 10, explosion 9 | 20 |
+| **An alcohol tank with a barrel of 1.6 mm and a relief valve at 17 bar, filled with 1,332 kg and set to 16.5 bar** | `alcohol.skin` 17.2 of 13.6 bar | F19. The barrel opens on the way up, about a second before the start. The average one holds 14.8 bar, the strongest 16.2 | `gas_pressure`, and `shell_strain` if fitted | design decision 44, command 32, tank pressure 6, load passes strength 10, explosion 9 | 20 |
 
 - **A unit can also fail for a flaw of its own** (FLR-M6), such as a blocked passage. Its trace ends at "a flaw in this unit's {part}", when a reading or an opened part shows it.
 - **Every chain here works with the 21 sensors and two tanks as supplied.** Take a sensor off, and the chain can stop where that sensor would have spoken. The Why trace then says "unknown beyond this point" and names the reading that would have shown it (GDD 5.10). Not every sensor leaves such a gap: a second reading or the wreck itself often shows the same. 6.1 names the pairs that a test has to try.
 - **The wreck is evidence too,** once `inspect` is done (5.7). Before that, the trace shows only what the instruments recorded.
 - **None of these is locked, hidden or warned away.** The line is past its limit, the Bench says so, and the player goes ahead with the same two actions as for any other plan ([2.5](02-the-bench.md#25-four-answers)).
-- **A tank that runs out before the planned stop** has two causes in the trace, its load and the planned duration.
+- **A tank that runs out before the planned stop** has as causes in the trace what differs from its default (REC 4.8): the duration for the plan of 70 s, load and duration for that of 800 kg.
+- **The thin tank has to be full.** The stand brings 0.3 kg/s of nitrogen (5.3). Over the supplied load, with the engine drinking, that never makes more than 11 bar, and nothing breaks. Over a full tank there is so little space that the pressure is there before the start.
 - **A rule that waits for the flame to go out is almost always too late.** The turbine valve takes 1.2 s to close, and the shaft needs a fifth of a second to pass its limit (PRP-M7). The rule that saves the engine watches `level` and stops while both tanks still hold enough for the shutdown. The Bench doesn't say so unasked. It is what the first broken pump teaches.
 - **A mistake costs a unit and days, never the campaign.** Four engines are on hand at the start, and more can be built.
 
@@ -367,6 +373,8 @@ Jobs run one after another, in the order of this table, and all belong to the st
 | `inspect` | `work.turnaround` | 60 h | 27.8 h | 70 h | 158 h | 1 day | 1.0 |
 | `refit` | `work.turnaround` | | 60 h | | 60 h | 0.5 day | 0.5 |
 | **Total** | | | | | **727 h** | | **5.1** |
+
+`load` is the crew's work before the filling. The filling itself is the first part of the run and ends `count` (5.4). At the end of `make_safe` the crew has set every control of tanks, engine and stand back to where it starts, so no test begins with what a hand left behind.
 
 So the supplied article is ready to fire 2.6 days after the plan is made, and the stand is free again 2.5 days after the fire. With another engine it is 847 hours and 6.1 days.
 
@@ -433,7 +441,7 @@ The campaign document owns the first session. This document has to make these mo
 | Moment | What the Bench or the stand needs |
 |---|---|
 | Minute 4, the first firing | The defaults of 5.4 fire without a field to fill in, and nothing is past a limit |
-| Straight after, the Bench opens | It shows the article that just fired, with the bands that just narrowed marked, and the closest limit named |
+| Straight after, the Bench opens | It shows the article that just fired and the closest limit. Once the result is kept, the bands that narrowed are marked (2.1) |
 | The second firing, "find where it breaks": the first explained failure | One value of the plan is freed, and the player makes the Call on when the engine will fail (CAM 2.5). The surest is `duration`. At 70 s the sheet says that both tanks run dry, the Lines show when, and 20 of 20 engines break about 59 s after ignition. The Why trace runs from the planned duration to the broken pump, complete with the supplied sensors. The late igniter does the same in a second, with a bang |
 | Or a gentler one | The head of the sheet names chugging. The throttle at 0.70 takes it past its limit. The engine shakes and lives, and the trace names the cause |
 | The first change to a design | One dragged dimension changes the thrust, the sheet and the days at once |

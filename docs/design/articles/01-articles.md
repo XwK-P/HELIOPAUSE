@@ -114,6 +114,7 @@ Every Article has one, from the first draft on. It is always in view beside the 
 - **The head also says whose bands these are:** "Number 7, fired once", "The next engine of block 1, never fired" or "The first engine of a new block" ([2.1](02-the-bench.md#21-what-is-on-it)).
 - **The status of the family** stands at the head too, and wherever the family is named (GDD 6.7), in words that don't sound like a fact about this design: "Engines of this family: flown".
 - **Beside each value stands the change** from the block the draft came from: "980 K, +140". No change, no figure.
+- **Two small solid strokes on the bar** show how far the present values of a subsystem have been pushed in tests: "held" and "failed at", each with its unit and its test ([REC 6.4](../record/06-heritage.md#64-how-far-has-it-been-pushed)). They are readings. They move no band and close no Commit, and where nothing was read there are none.
 - **Figures are rounded to their band** (interface direction 2.3). The tables of these documents print more digits, for the tests.
 - **No line is a chance.** No percentage of success, reliability figure, grade or score may appear on the sheet, or in the words a line says when asked (GDD 5.6). Where a limit was set by a chance, as for `tone`, the words name what happens past it and not how often. A hidden flaw or a unit's own strength is never on it either, because the agency doesn't know them. The sheet says "times the strength of this unit" where that decides.
 - **An assembly has one sheet.** It holds the lines of its parts and its own: what is summed over all parts, and what the Site limits. A line's full id is the names of the parts, joined with dots, then the line: `engine.throat-wall`, and in a rocket one day `stage1.engine.throat-wall`.
@@ -152,6 +153,18 @@ First figures, except the last. In return it narrows bands and buys links of the
 
 **Kinds of channel.** `command.guarded`, `command.switch`, `command.setting`, `measure.pressure`, `measure.temperature`, `measure.flow`, `measure.rotation`, `measure.vibration`, `measure.level`, `measure.position`, `measure.force`, `measure.strain`. Each has one dimension ([technical design 06, 7.1](../../tech/06-content-and-assets.md#71-family-files)). Later families add kinds.
 
+**The words of a family** stand in the text pack (`packs/base/text/stand`) and not in its file. Beside the names of its parts, values and lines each family brings:
+
+| For | Words | Example |
+|---|---|---|
+| Each control, for a switch each of its states | One for the order, and one for what was done | "Open the vent of the oxygen tank", "the oxygen tank's vent was opened" |
+| Each value of a design | One phrase, with a place for the number or the name | "a wall of steel", "injector holes of 2.5 mm" |
+| Each channel | A name short enough for its face | "Vent position" |
+
+A line of a Procedure and a line of a Why trace are made from these (Procedures 1.2 and 5.5, [REC 4.6](../record/04-the-why-trace.md#46-the-sentences)).
+
+**The rows on the Console** are `[console] rows` in the files of engine, tank and stand. They are those of [Procedures 5.4](../procedures/05-the-console.md#54-the-banks), without the controls that stand there from another file.
+
 **Instruments without power.** An instrument works without power only if the quantity itself moves the needle, with no wire between. At the Stand there are three kinds of channel for them:
 
 | Instrument | Moved by | Channel | Full scale |
@@ -163,6 +176,7 @@ First figures, except the last. In return it narrows bands and buys links of the
 - **It is coarse:** 1.5% of the full scale above, one standard deviation (first figure).
 - **It costs nothing** on the sheet and in work, and a tank has one unless the player takes it off.
 - **Everything else is dead without power,** a level by float with a remote dial included. It shows nothing and says "no power" (interface direction 4.3). Its last reading is not left on the dial.
+- **No order acts without power,** by hand or by Procedure. The valves of the tanks and of the stand stay where they are. Those of an engine shut (3.8).
 - **The clock in the blockhouse** runs on a spring. It is part of the room and not a channel.
 - **A cockpit** will add an altimeter, a gauge for cabin pressure, a hand compass and a wrist watch. That is for this document's second half.
 

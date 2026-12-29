@@ -260,6 +260,18 @@ def starved(e, t, load=1200., p0=2.2e5, flow=None):
     return out
 
 
+def pressed(e, t, load, setting=16.5e5, flow=.3, levels=(14.8e5, 16.2e5)):
+    """The gas space of the alcohol tank from 3 s before the start, when its gas goes on, to 30 s after it: the highest pressure and when it passes each of `levels`.
+    Nitrogen of 290 K, at most `flow` kg/s, held by the regulator of PRP-M17. It warms as it is pressed together, and 30 W/(m2 K) go into the liquid."""
+    V = t.V-load/856.; m = PA*V/(296.8*290.); T = 290.; A = pi/4*t.d['diameter']**2; top = 0.; out = {}; dt = .005
+    for tm in np.arange(-3., 30., dt):
+        p = m*296.8*T/V; top = max(top, p); g = min(flow, max(0., (setting-p)*V/(296.8*290.*.1))); Q = e.fu*min(1., max(0., (tm-.3)/.8))/856.
+        for l in levels:
+            if p > l and l not in out: out[l] = float(tm)
+        E = m*742.*T+dt*(g*1039.*290.-30*A*(T-290.)-p*Q); m += g*dt; V += Q*dt; T = E/(m*742.)
+    return top, out
+
+
 # ---------------------------------------------------------------- what a test teaches: PRE-M1 to PRE-M3
 def kalman(m, H, r2):
     h = np.asarray(H, float); S = h@m@h+r2; k = m@h/S; m = m-np.outer(k, h@m); return .5*(m+m.T)
@@ -506,6 +518,7 @@ def main():
     lag70 = .6e-3*(16*.70/70)**-.5; nd, fr = P.chug_need(1.0*P.chamber(FUEL, OXID, 1.3, 16., 4., 1.1e5, 'HC', .975, film=.10, tab=TAB)['cs']/e.RT/lag70); print(f"  throttle 0.70: needs a drop of {nd:.3f}, has {.25*.70:.3f}, chugs at {fr/lag70:.0f} Hz")
     print('  gas supply of the alcohol tank shut at ignition:', {k: (round(v[0], 1), round(float(v[1]), 2)) for k, v in starved(e, b).items()})
     print('  draining the alcohol tank with its vent shut and its gas off:', {k: (round(v[0], 1), round(float(v[1]), 2)) for k, v in starved(e, b, p0=PA, flow=10.).items()})
+    for l_ in (1200., np.floor(t17.capacity)): top_, out_ = pressed(e, t17, l_); print(f"  the thin alcohol tank set to 16.5 bar, {l_:.0f} kg: at most {top_/1e5:.1f} bar", ', '.join(f"{k/1e5:.1f} bar at {v:.1f} s" for k, v in out_.items()))
     print('  feed valve shut: the line holds', round(pi/4*.01*3*1141, 1), 'kg of oxygen,', round(pi/4*.01*3*1141/e.ox, 2), 's')
     print('  plans of BEN 5.6, lines past their limits:')
     for n_, kw in (('throttle 0.70', {}), ('70 s', dict(duration=70.)), ('800 kg of alcohol, 45 s', dict(duration=45., load=(1560., 800.))), ('igniter 0.12 s late', dict(igniter_delay=.12)), ('oxygen tank at 1.05 bar', dict(reg=(1.05e5, 2.2e5)))):

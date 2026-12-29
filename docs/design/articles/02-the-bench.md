@@ -15,7 +15,7 @@ The Bench is the place where the player designs (GDD 2.5). It draws, and does no
 | **The bill** | Work and days: to build this unit, to the next firing, and for a firing and its turnaround, with the date on the calendar | its totals |
 | **What a test would teach** | 2.6 | in reach |
 | **The Commit to build** | 2.7 | in reach |
-| **To the stand, to the Simulator** | Two controls that take article, unit and plan along. The Commits to mount and to fire are on the Console (5.4) | yes |
+| **To the stand, to the Simulator** | Two controls that take article, unit and plan along. The Commit that starts the count, and mounts what isn't on the stand yet, is on the Console (5.4) | yes |
 
 **The order of the values.** A few of them carry most designs, so these stand first:
 
@@ -28,7 +28,9 @@ All others follow under the names of the subsystems, each once, under the first 
 
 **When an assembly is open,** the drawing shows all its parts. Picking one opens it, and the sheet keeps showing the whole, with the lines of that part first.
 
-**The first time.** The Bench opens straight after the first firing (GDD 3.3), with the article that just fired and its plan. A band that the firing narrowed has its old range beside it until the first edit: "was 806 to 866 K". Nothing has to be filled in, and nothing blocks the way back to the stand.
+**The first time.** The Bench opens straight after the first firing (GDD 3.3), with the article that just fired and its plan. Once the result is kept, a band that the firing narrowed has its old range beside it until the first edit: "was 806 to 866 K". Nothing has to be filled in, and nothing blocks the way back to the stand.
+
+**While a result waits to be kept** ([REC 1.2](../record/01-the-record.md#12-when-a-test-ends-and-when-its-result-is-kept)), the bands are still the old ones. One line at the head of the sheet says so: "3 bands will narrow when firing 7 is kept", with the control "Keep it" beside it. A band counts if it would narrow by more than 1% of its width, for this unit or the next (2.6).
 
 **Whose bands these are.** After a firing the sheet shows the unit that fired. The player can pick any other unit on hand, or the next one of the block. When a value of the design changes, it becomes the first unit of a new block. Its bands are wider for two reasons, and only one of them is the change, so one sentence says it: "Wider, because this will be another engine. Number 7 keeps its bands." Without it, the thrust band of a draft at 17 bar would go from ±0.7% to ±2.2% and seem to say that any change makes the agency forget.
 
