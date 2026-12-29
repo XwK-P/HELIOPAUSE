@@ -491,7 +491,6 @@ The interface direction adds six things that the game design document does not a
 
 | Point | Owner |
 |---|---|
-| The technical design draws trajectories and markers before exposure (technical design 03, section 4). Marks over the world must not follow the eye, so they need to be drawn after it | Technical design |
 | The drawn lettering of section 2.5 is not made yet. Instruments are set in B612 until it is | Art direction and the technical design (06) |
 | The dotted outline of an unlit annunciator, the lozenge of the hand, the cut corners of a control that ends a run and the circles of a gate's row are first forms, to be judged on the first contact sheet of a Console | Interface direction, when the first Console is reviewed |
 | The text face: which licensed face, and which languages the game ships in. A script beyond Latin needs a face of its own | Technical design 06 |
