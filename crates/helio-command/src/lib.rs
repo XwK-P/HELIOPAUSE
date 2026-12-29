@@ -1,6 +1,11 @@
 //! What a player can ask for, and what the simulation reports back (docs/tech/01, section 4).
 //! Drawing and sound may not depend on this crate.
 #![no_std]
+extern crate alloc;
+
+mod channel;
+
+pub use channel::{ChannelId, Throw};
 
 use helio_time::SimTime;
 

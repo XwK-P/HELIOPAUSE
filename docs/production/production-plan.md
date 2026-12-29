@@ -84,14 +84,15 @@ Two things we take as settled by your approval of the design on 25 December: the
 4. The coordinator passes on every ask in the list at once. People take longer than threads.
 5. After each judgment, the coordinator brings Puyang one short report: what passed, what it cost, what comes next, and which commits touched protected paths.
 
-**What to start next, as things stand on 27 December:**
+**What to start next, as things stand on 29 December:**
 
 | When this happens | Start |
 |---|---|
-| The merge job is finished | The teaching document, the last of the four that the Stand waits for |
+| Puyang has the night engine to look at | The teaching document, the last of the four that the Stand waits for |
+| The probe is merged | Ten planted errors, and then the judgment on our way of working |
 | Another place is free | What the script lists first. The rest of the Bench, Record and Procedures documents and the numbers for the Seat only when nothing for the Stand can start, because nobody needs them before the Stand is judged |
 | The night engine's tests pass, and its clip is recorded on the Mac mini | Ask Puyang to judge it |
-| The Procedures document, the merge job and the way of working are finished, and the night engine is judged | The Stand's interfaces, which wait for a few more packages of the groundwork |
+| The merge job and the way of working are finished, and the night engine is judged | The Stand's interfaces, which wait for a few more packages of the groundwork |
 
 **When things go wrong:**
 
@@ -135,7 +136,7 @@ Two things we take as settled by your approval of the design on 25 December: the
 
 ### Groundwork: 32 packages, about 29 allowances
 
-The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, the check of pictures, the first halves of the Bench and the Record documents, the tests of the probe and the console panel, and the night engine, whose thread stays open for repairs. Five packages are being worked on: the probe, the console panel, the night engine's tests, the merge job, and the Procedures document. The second halves of the Bench and the Record documents wait. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
+The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, the check of pictures, the first halves of the Bench, the Record and the Procedures documents, the tests of the probe and the console panel, the console panel itself, and the night engine, whose thread stays open for repairs. Three packages are being worked on: the probe, the night engine's tests, and the merge job. The second halves of the three documents wait. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
 
 Then, in this order:
 
@@ -143,7 +144,7 @@ Then, in this order:
 2. **The 120 AU probe** with its tests, and **one console panel**. Together they are experiment X-05, a trial of how we work. Once both are merged, `ground/planted-errors` plants ten errors in copies of them, each written from the documents alone. Our checks and an ordinary review must catch nine. The list doesn't exist while the two are being built, so nobody has to hide it.
 3. **The night engine is tested, then judged**, then measured on the Mac mini and on a rented Windows PC. Someone who didn't build it writes its tests (`ground/night-engine-tests`), and its numbers are met before Puyang looks. Its code was started before the test rules existed, so `ground/engine-review` checks it under them before the Stand builds on it.
 4. **Our way of working is judged** (`ground/way-of-working`). It reports what a finished change really costs. The coordinator then replaces the sizes in this plan, the number of threads and the dates.
-5. **Four design documents** for the Stand: Bench, Record, teaching, Procedures. Each starts with the part the Stand needs. For the Bench and the Record that part is merged. What later milestones need are packages of their own: `ground/doc-families` for the Bench, `ground/doc-envelopes` for the Record, and `ground/doc-cockpit` and `ground/doc-certification` for Procedures.
+5. **Four design documents** for the Stand: Bench, Record, teaching, Procedures. Each starts with the part the Stand needs. For the Bench, the Record and Procedures that part is merged. What later milestones need are packages of their own: `ground/doc-families` for the Bench, `ground/doc-envelopes` for the Record, and `ground/doc-cockpit` and `ground/doc-certification` for Procedures.
 
 All seven experiments that [the technical plan](../tech/09-risks-and-first-experiments.md#3-the-first-experiments) puts before feature work end here. The probe's tests were written beside X-01. The probe and the panel don't wait for the night engine's judgment, which changes the order given there.
 

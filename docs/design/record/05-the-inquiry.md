@@ -98,7 +98,7 @@ While it is open it stands in the World. When it closes, it is written once to t
 | `opened`, `closed` | Two times. The second is empty while it is open |
 | `tests` | The tests it covers, the first one first |
 | `outcomes` | For each test, the events of 4.2 and of their free parts. The World keeps these events and what led to them as long as the Inquiry is open (3.1) |
-| `listed` | For each outcome, the events of the second list at its gaps (4.5): 200 at most, the latest (first figure). Worked out when the Inquiry opens and each time a trace grows, from the events that the World holds at that moment and never from the history |
+| `listed` | For each outcome, the events of the second list at its gaps (4.5): 200 at most, the latest (first figure). Worked out when the Inquiry opens, by the rule of 4.5 that keeps it from telling who is guilty. When a trace grows, it changes only in the ways that 4.5 allows. It is never made from the history, nor from whatever else the World still holds |
 | `covers` | The blocks involved, and the subsystem. Worked out when it opens, and again for each block made while it is open |
 | `grounds` | Whether it grounds crewed flight |
 | `taken` | The candidate that the player takes to be the cause, or none |

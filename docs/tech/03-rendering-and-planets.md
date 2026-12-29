@@ -84,7 +84,10 @@ Opaque surfaces are drawn front to back: cockpit, vehicles and Site, terrain and
 1. Atmosphere, over everything behind it, so the Moon and stars redden near the horizon.
 2. Rings, then clouds and plumes in one reduced-resolution pass that steps along each view ray (ray marching) in depth order, so a cloud dims a plume behind it. It stores transmittance (the fraction of light passing) and mean depth per pixel.
 3. Sorted particles, dimmed by that transmittance when behind that depth.
-4. Trajectories and markers, exposure, then the interface.
+4. Exposure, bloom, the tone curve, anti-aliasing and reduced flash (section 8), which finish the scene.
+5. Trajectories and other marks over the world, then the interface.
+
+**Marks over the world come after the scene is finished,** because they are instruments: neither the eye nor fog, glare or blur may change them ([principles of the direction](../direction/00-principles.md), section 2, and IFC-06). A mark's shader reads the scene's depth buffer, which is kept for it, and leaves out what a body in front hides. It takes the depth at the mark's own place without the shift that anti-aliasing gives each frame, so the end of a line that goes behind a body does not tremble. Its edges are smoothed in the shader.
 
 ## 5. Planet surface
 
@@ -190,7 +193,7 @@ During the move, selection uses k = 4, about one sixteenth of the tiles, and the
 
 **The join is unsolved.** With one field, coverage can be made to match, but lighting and parallax differ between shell and volume across the 60 to 30 km cross-fade, and reprojection is weakest at rocket speed.
 
-**Exposure.** Light is computed in physical units and scaled by the exposure before it is written to 16-bit float targets. Sunlight spans 23.4 photographic stops between 0.3 and 1,000 AU. "Eye" exposure adapts over about a second, so stars vanish beside sunlit surfaces; "Camera" exposure is manual. Reduced flash (game design 8.7) is a last pass over the finished scene that limits how fast it may brighten. It changes no light, exposure or instrument value. The interface is drawn over the scene and isn't held back, because a warning or the answer to an input may not come late. With reduced flash on, nothing on it blinks more than once a second, and a surface that covers more than a tenth of the screen fades in and out over at least half a second. REN-26 is measured on the finished picture, interface included.
+**Exposure.** Light is computed in physical units and scaled by the exposure before it is written to 16-bit float targets. Sunlight spans 23.4 photographic stops between 0.3 and 1,000 AU. "Eye" exposure closes down within about a second and opens again much more slowly, by the figures of the [art direction](../direction/10-art.md), section 1.2, so stars vanish beside sunlit surfaces; "Camera" exposure is manual. Reduced flash (game design 8.7) is a last pass over the finished scene that limits how fast it may brighten. It changes no light, exposure or instrument value. The interface is drawn over the scene and isn't held back, because a warning or the answer to an input may not come late. With reduced flash on, nothing on it blinks more than once a second, and a surface that covers more than a tenth of the screen fades in and out over at least half a second. REN-26 is measured on the finished picture, interface included.
 
 ## 9. Physics-driven effects
 

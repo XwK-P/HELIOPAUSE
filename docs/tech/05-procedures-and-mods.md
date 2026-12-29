@@ -8,8 +8,8 @@ Status: approved by Puyang, 2026-12-25
 
 | Milestone | Built |
 |---|---|
-| The Stand | Grammar, checker, formatter, code view, machine, Stand statements (section 4), gates |
-| The Seat | Seat statements, `start`, hand takeover, the Copilot by axis and by phase, read-only sentences, stepping |
+| The Stand | Grammar, checker, formatter, code view, machine, Stand statements (section 4), gates, taking a control by hand and giving it back, `AbortRun` |
+| The Seat | Seat statements, `start`, taking an axis by hand, `Leave`, the Copilot by axis and by phase, read-only sentences, stepping |
 | The Handover | Sentence editing, flight to draft, certification |
 | Orbit and return | Flight plans (`burn` and aims), waits and limits in Coast and Campaign, ground runs, standing orders, the Watch Bill, a two-stage test ascent |
 | First public build | The whole grammar, `for site` and `for route` included; waivers; frozen instructions and costs; content packs; screen-reader use |
@@ -31,14 +31,15 @@ pub struct Cause { run: u64, statement: u32 }
 pub trait Host   { fn read(&self, c: ChannelId) -> Estimate;
                    fn emit(&mut self, c: Command, why: Cause); }
 pub struct Run   { module: [u8; 32], source: [u8; 32], host: HostId,
-                   tasks: Vec<TaskState>, claims: Vec<ChannelId>, latched: Vec<ChannelId> }
+                   tasks: Vec<TaskState>, claims: Vec<ChannelId>, latched: Vec<ChannelId>,
+                   ordered: Vec<(ChannelId, Value)> }  // its last order for each, dropped ones too
 ```
 
-`helio-procedure` depends only on `helio-math`, `helio-units`, `helio-time` and `helio-command` ([01](01-architecture.md)); `helio-sched` implements `Host`. So a Procedure cannot name truth tables or `helio-seen`. `source` is the hash of the text.
+`helio-procedure` depends only on `helio-math`, `helio-units`, `helio-time` and `helio-command` ([01](01-architecture.md)); `helio-sched` implements `Host`. So a Procedure cannot name truth tables or `helio-seen`. `source` is the hash of the text. `statement` is the number of a line (section 11).
 
 ## 4. The language
 
-Values are illustrative. `base.static-fire`, not shown, uses only Stand statements.
+Values are illustrative. `base.static-fire` uses only Stand statements and is printed whole in the [design of Procedures](../design/procedures/02-the-static-fire.md).
 
 ```
 procedure "Suborbital ascent" id base.first-hop-ascent language 1
@@ -98,12 +99,12 @@ Due at The Stand: the first four rows, `gate`, `given`, `let`, `if`, `step`, `no
 
 | Statement | Rules |
 |---|---|
-| `set C to E`, `do C` | A `set` to the current value sends no command, but claims and latches all the same |
+| `set C to E`, `do C` | A `set` to the current value sends no command, but claims and latches all the same. A setting stands at a value if the two differ by less than a hundredth of its step. The checker refuses a plain number outside the control's range |
 | `wait T`; `wait until B, bound` | Ends when `B` is true, even at once, or at the bound. A missing bound is an error, here and in `hold` |
 | `stop`, `abort`, `alert flight` | `stop` skips the handler. `alert flight` sends a message, and warp stops when it is received (section 7, Light-time) |
 | `limit B else abort` | Lasts with the run; trips when `B` is false. An unknown `B` doesn't trip it (section 6) |
 | `hold C at E until B, bound` | Recomputes `E` ten times a second until `B`; the last value stays |
-| `gate` | Ends when it commits or its `else` runs, at the latest when `within` expires (section 7) |
+| `gate` | Ends when it commits or its `else` runs, at the latest when `within` expires (section 7). `calls` names the quantity of its Call, or two to choose from, by the ids of the [Record](../design/record/02-the-call.md) (2.1) |
 | `var x = E`, `set x to E` | A `var` can change; a `let` cannot |
 | `together:` with `and:` | Branches run in written order; ends with the last |
 | `repeat N times:`, `repeat every T:` | An overrunning turn skips the missed start |
@@ -160,7 +161,8 @@ stmt     = "step" string ":" block | "set" (address|name) "to" expr
          | ("var"|"let") name "=" expr | "do" address | "wait" expr
          | "wait until" expr "," bound
          | "hold" address "at" expr "until" expr "," bound
-         | "gate" ["auto" | "hold"] string "needs" expr "within" expr "else:" block
+         | "gate" ["auto" | "hold"] string ["calls" id ["or" id]]
+           "needs" expr "within" expr "else:" block
          | "burn" string "with" address "at" expr
            ("by" expr "," expr "," expr | "toward" (name|"?") "using" expr) "," bound
          | "if" expr ":" block ["else:" block] | ("when"|"whenever") expr ":" block
@@ -194,7 +196,8 @@ whole    = "kg"|"min"|"h"|"d"|"yr"|"deg"|"t"|"AU"|"bar"|"g0"|"%"
 
 - A block is indented two spaces; four more continue a statement. `#` starts a comment. A block on the same line as its statement holds one statement without blocks of its own, so an `else:` always belongs to the statement it lines up with.
 - A `name` is lower-case letters, digits and `_`, starting with a letter. An `id` joins names and digits with `.` or `-`. A `type` is a dimension such as `speed`, or `date`, `number`, `count` or `bool`.
-- Quoted words in the statement grammar are reserved, except `on`. After a dot in an address any word is allowed, so `engine[1].start` is a channel. A unit is read only directly after a number, so `min(a, b)` is a call.
+- Quoted words in the statement grammar are reserved, except `on`. After a dot in an address any word is allowed, so `engine[1].start` is a channel. Only `design` has a meaning of its own there (section 6). A unit is read only directly after a number, so `min(a, b)` is a call.
+- A Procedure is stored as a text file whose name ends in `.procedure`.
 - `is` compares states, counts and truth values; quantities have no equality test. `?` is a gap from the sentence view, which saves but will not run. A new empty block holds one `?`.
 - Temperatures are written in kelvin. The interface can show Celsius, but text can't use it, because the minus sign in `-40 degC` would apply after the conversion.
 
@@ -206,11 +209,17 @@ Content files ([06](06-content-and-assets.md)) use `sum` and below with `sqrt`, 
 
 A channel is one measured or commandable quantity of a vehicle or Site: `engine[3].chamber_pc`. Indices count from 1; `[*]` means every such part still attached. Navigation channels name their reference: `nav.ground_speed`, `nav.inertial_speed`, `nav.altitude_msl`. A part family's file (06) lists the regimes each channel and verb works in.
 
-**A Procedure reads only estimates,** as the instruments do, each with `.sigma`, `.age` and `.valid`. While a value is invalid, a comparison on it is unknown, and so is its `not`. An unknown condition doesn't end a wait or hold, fire a `when` or trip a limit; an `if` takes its `else`. When the input of a wait, hold or limit has been invalid for 2 s (our choice), that is a fault.
+**A Procedure reads only estimates,** as the instruments do, each with `.sigma`, `.age` and `.valid`. While a value is invalid, a comparison on it is unknown, and so is its `not`. `or` is true if one side is true, `and` is false if one side is false, whatever the other is. Otherwise one unknown side makes the whole unknown. An unknown condition doesn't end a wait or hold, fire a `when` or trip a limit; an `if` takes its `else`. When the condition of a wait, hold or limit has been unknown for 2 s (our choice), that is a fault.
+
+**One reading, several sensors.** `engine.chamber_pc` is one reading, made of all sensors fitted (simulation document 10, FLR-M12). `engine.chamber_pc[2]` is the second sensor alone, invalid only when that one is silent.
+
+**The design of a part can be read too.** `engine.design.chamber_pressure` is a value of its block or one of its calculated figures, never the agency's estimate and never the truth. The host gives the number once, when the run starts, so a stored module can serve another block. It is always valid and has no `.sigma` and no `.age`. No family may call a channel `design`.
+
+**What a vehicle stands on** has a name of its own in an address, by the kind of its works: `pad`, or `stand` for `work.test-stand/1`. `stand.design.thrust` reads a value of the works. The checker needs the Site of the plan for this. The Commit is refused if the vehicle can't be mounted on such works, and a run whose vehicle isn't mounted when it starts is a fault. When the vehicle leaves, these channels are gone, like those of a lost part.
 
 ## 7. Running, warp and control
 
-**Runs execute at grid times** (multiples of 10 ms, [02](02-simulation-runtime.md)), after commands are delivered and in order of run id. Their commands take hold at once.
+**Runs execute at grid times** (multiples of 10 ms, [02](02-simulation-runtime.md)), after commands are delivered and in order of run id. Their commands take hold at once. A run starts with its first statement. Before that, while the jobs that its Commit booked are still under way, no limit is armed and nothing is read, neither a channel nor the design.
 
 **Each wait and limit compiles to a `WakeExpr` that the scheduler owns.** A wake records the exact tick of its crossing; the run resumes at the next grid time.
 
@@ -220,7 +229,7 @@ A channel is one measured or commandable quantity of a vehicle or Site: `engine[
 | Findable: `nav.sun_distance > 85 AU`. Every channel offers its estimate as a segment in the object's regime | By the event search of 02; also checked when armed and on both sides of each segment boundary, so no jump is missed |
 | Sampled: `engine[1].throat_wall_temp > 900 K`, or anything using `.sigma` | At the channel's update period in simulation time: up to one period late, at every warp |
 
-- **Regimes.** A wait holds its vehicle in the coarsest regime that offers its channels. A limit holds nothing; in a regime that doesn't offer its channel, it shows as suspended. A channel whose part is gone is a fault.
+- **Regimes.** A wait holds its vehicle in the coarsest regime that offers its channels. A limit holds nothing; in a regime that doesn't offer its channel, it shows as suspended. A channel whose part is gone is a fault. Gone means separated or taken off. A part that broke where it stands keeps its channels: its readings are invalid, and the 2 s of section 6 apply.
 - **Attitude modes.** `set attitude.mode` on a coasting craft is a slew of computed duration and propellant, legal in Coast and Campaign.
 - **Lead time** is 60 s if the statements after a wake issue a command that needs Live, otherwise zero. A burn's is in section 4.
 
@@ -228,16 +237,28 @@ A channel is one measured or commandable quantity of a vehicle or Site: `engine[
 
 **Ownership is held, not decided step by step.** A write latches its channel at the writer's rank, and lower-ranked writes are dropped and logged. Steps and holds do not latch. The others, highest first:
 
-1. The hand with the guard lifted, until the guard closes.
+1. The hand with the guard lifted, until the guard closes. This is for guarded controls that have a state.
 2. An abort handler, until its run and any run it starts end. A run it starts writes at this rank.
-3. The hand (moving a control sends `TakeChannel`), until `ReturnChannel` or `Leave`.
+3. The hand, until `ReturnChannel` or `Leave`, and on a test stand until the test has ended.
 4. The body of a `when` or `whenever`, until it ends.
 
-**Aborts.** An abort cancels the run's other tasks, disarms its limits and runs the handler once. There, a command to an absent part or a faulting statement is skipped, and every `if` needs an `else`, which an unreadable condition takes. Elsewhere a fault is an abort: a non-finite value, a missing or long-invalid channel, or over 16 commands from one run in one step (our choice; a command to `[*]` counts as one). If the run has no handler, it stops, the vehicle keeps its last commands and the player is alerted.
+An order by hand takes its control by itself, also if the control stands there already. `TakeChannel` alone is for a verb.
 
-**Gates.** A `gate` is a Commit Gate. `needs` is checked at every grid time until the gate ends. While it holds, a player in the seat or at the Console may `Commit`. While it doesn't, the gate reads no-go and only lifting the guard commits. Either way they may answer `NoGo` instead, which runs the gate's `else` block at once. If `within` expires first, the gate commits itself if its `needs` hold at that moment. Otherwise it runs its `else` block and, on a flight the player isn't flying, alerts them. In the Simulator the player may also send any gate, condition, bound or limit down the branch they choose, so that every branch can be rehearsed.
+**A verb has no state that a hand could hold.** Pressing `engine.shutdown` latches nothing, and neither does its lifted guard. A run's order for the same verb always acts. Otherwise a player with a hand on Stop would hold back the rule that stops the engine. A player who wants a verb for themselves, such as the cutoff of a burn, sends `TakeChannel` for it on purpose.
+
+**Giving back** (`ReturnChannel`). A control with a state goes to the value that the run ordered last, also if that order was dropped. A verb that was taken and ordered meanwhile isn't made up, because it was an act of its moment. The Console names it.
+
+**Verbs that need a go.** `start` of an engine is refused, with a reason in words, unless the vehicle has a test or flight under way whose go gate has been passed. After a no-go, while the run's handler runs, and after the end of the test it is refused again. The schema of the family says this (`family.engine/1`) and not the file, so a mod can't leave it out. On a test stand every other control is refused too while no test runs ([design of Procedures](../design/procedures/04-running-a-test.md), 4.2).
+
+**Aborts.** An abort cancels the run's other tasks, disarms its limits and runs the handler once. There, a command to an absent part, a refused command or a faulting statement is skipped, and every `if` needs an `else`, which an unreadable condition takes. Elsewhere a fault is an abort: a non-finite value, a missing or long-invalid channel, a refused command, or over 16 commands from one run in one step (our choice; a command to `[*]` counts as one). A write that the hand holds back, or that finds no power, isn't refused. It has no effect. If the run has no handler, it stops, the vehicle keeps its last commands and the player is alerted.
+
+**The player can order it.** `AbortRun` aborts a run at the next grid time, or one light-time later from a distant Console. It writes at the handler's rank, so it takes back what the hand holds. A run that hasn't reached its first statement just ends, and its handler doesn't run. The checker warns about a text without a handler, because then `AbortRun` leaves every control where it is.
+
+**Gates.** A `gate` is a Commit Gate. `needs` is checked at every grid time until the gate ends. While it holds, a player in the seat or at the Console may `Commit`. While it doesn't, the gate reads no-go and only lifting the guard commits. A `Commit` says whether its control showed no-go. The core judges `needs` when the command takes hold, one light-time after it was sent. If `needs` fails then, a `Commit` that didn't show no-go is refused, so nobody goes past a limit that they didn't see. If `needs` holds, the go is an ordinary one, whatever the control showed. Either way they may answer `NoGo` instead, which runs the gate's `else` block at once. If `within` expires first, the gate commits itself if its `needs` hold at that moment. Otherwise it runs its `else` block and, on a flight the player isn't flying, alerts them. In the Simulator the player may also send any gate, condition, bound or limit down the branch they choose, so that every branch can be rehearsed.
 
 A `gate auto` commits itself as soon as `needs` holds. So does any gate on a flight the player isn't attending (02, section 7), or whose signal round trip is longer than its `within`, whether the flight is delegated, waived or a first left to run on its Procedures. Asking for more than 10x releases the vehicle but doesn't end attendance: the clock stops when the next gate opens, and the gate waits. Two kinds of gate never commit themselves, and run their `else` when `within` expires without an answer. One is the gate that starts a test or flight, unless that is delegated or waived. The other is a `gate hold`, a hold point (game design 5.7) that a Procedure places where the vehicle can wait. On any flight it stops the clock and alerts the player when it opens, so that a Console up to about 2 minutes away can approve or abort. Every gate passed is a point the player can rewind to ([04](04-saves-and-replay.md)).
+
+**The starting Commit and the go gate.** A run that the player starts begins with a Commit that is no line of its text. It is a gate all the same: an event, and a copy to go back to, the one that is always kept. The go gate is the first `gate` that such a run reaches, and it is what this document calls the gate that starts a test or flight. It doesn't commit itself, also if it says `auto`, unless the flight is delegated or waived. A text without a `gate` has only the starting Commit, which is then its go gate. A run begun by `start` has neither, and its first gate is like any other.
 
 **Light-time.** `runs on ground` executes at a Site: reads are one light-time old, and commands and uploads arrive one light-time later. A player at a Console has the light time between that Console and the vehicle. Consoles stand on Earth and wherever named Crew are, aboard a vehicle or at a Site (game design 5.13). Using a crew's Console means taking the seat there, and it needs a working link to the vehicle: line of sight and enough data rate. Every command, a `Commit` included, takes hold one light-time after it is sent, and only over an open link. The Console shows the last readings received there, with their age (simulation document 05, GNC-M17 and M18). An alert from a vehicle with no crew aboard stops the clock when its signal arrives, and not while the link is down. On a crewed vehicle the seat has no delay, and an alert stops the clock at once.
 
@@ -260,7 +281,7 @@ The tree, checked against the vehicle, compiles to a module for a register machi
 **The text is the stored form, and both views edit one lossless syntax tree,** comments included.
 
 - **Layout is fixed** by one formatter on every commit, so `print(parse(t)) == t`.
-- **Sentences** come from translated templates: one per statement, a display name per channel, a phrase per operator and function. The ascent's cutoff reads "inertial speed, less twice its uncertainty, is above cutoff"; its table is a two-column grid.
+- **Sentences** come from translated templates: one per statement, a display name per channel, a phrase per operator and function. The rules for them are in the [design of Procedures](../design/procedures/01-one-text.md), 1.2. The ascent's cutoff reads "inertial speed, less twice its uncertainty, is above cutoff"; its table is a two-column grid.
 - **Sentence editing is structural.** The player picks a statement and fills each slot from this vehicle's channels of the right dimension, or with nested slots for arithmetic. An empty slot is `?`. While the code has a syntax error, sentences show the last good version, grayed.
 - **Access.** Each statement is one accessible item named by its sentence and state. **Depends on the engine choice:** AccessKit under Bevy (to be confirmed on 0.20), Slate under Unreal.
 
@@ -280,7 +301,9 @@ The unedited draft is flown as a flight job from the original launch record. If 
 
 ## 11. Identity, certification and sharing
 
-A Procedure is named by its `id`. Its **logic hash** covers the checked tree without comments, notes, step names, messages and the values on `given` lines, plus the language version and the logic hashes of Procedures it starts, whose modules are stored with it. A certification records the logic hash, the module that flew, the vehicle block, an Envelope (the conditions covered, and whether a crew was aboard) and the evidence, which is its clean flights. A flight is clean when it succeeded and nothing a limit depends on was worse than the bad edge of its band (game design 5.11). The limits are every gate limit and every limit on the Margin Sheet, and a flight that passed a gate on an override is not clean. A run succeeded when it ended at its last statement. One ended by an earlier `stop`, an abort or a fault, or inside a gate's `else`, did not. Each run in a long flight is judged on its own part. Simulation document 15 owns the statistics and the shape of the Envelope. A flight in which the hand or the Copilot took a channel is evidence only for the draft made from it.
+A Procedure is named by its `id`. Its **logic hash** covers the checked tree without comments, notes, step names, messages, `calls` and the values on `given` lines, plus the language version and the logic hashes of Procedures it starts, whose modules are stored with it. A certification records the logic hash, the module that flew, the vehicle block, an Envelope (the conditions covered, the Site it starts from if there is one, and whether a crew was aboard) and the evidence, which is its clean flights. A flight is clean when it succeeded and nothing a limit depends on was worse than the bad edge of its band (game design 5.11). The limits are every gate limit and every limit on the Margin Sheet, and a flight that passed a gate on an override is not clean. A run succeeded when it ended at its last statement. One ended by an earlier `stop`, an abort or a fault, or inside a gate's `else`, did not. Each run in a long flight is judged on its own part. Simulation document 15 owns the statistics and the shape of the Envelope. A flight in which the hand or the Copilot took a channel is evidence only for the draft made from it.
+
+**Version, plan, number.** A version is a committed text with the defaults on its `given` lines, and `source` names it. The plan is the set of values that the starting Commit carries, and is no part of the version. A line's number counts every `decl` and every `stmt` in the order of the text from 1, those in blocks included. Comments don't count. 0 is the starting Commit. What a player writes has ids that begin with `own.`, and no pack may be called `own`. Two players can both have an `own.ascent`. So the id in the header is no part of the logic hash either, `start` counts through the logic hash of what it starts and not through its name, and an import whose id is taken asks for a new one.
 
 | Change | Effect |
 |---|---|
@@ -313,7 +336,7 @@ A Procedure is shared as its text (04), without evidence. Import checks it again
 |---|---|---|
 | PRC-01 | Stand | For 100,000 generated trees, `parse(print(tree)) == tree` |
 | PRC-02 | Stand | Every Procedure here and every expression in `packs/base` parses, as do `3 s`, `min(a, b)` and `-2^2` (as -4); `nav.altitude_msl == 70 km`, `-40 degC` and 48 other listed strings fail |
-| PRC-03 | Stand | `base.static-fire` shuts down at the first grid time after a seeded overpressure. With each sensor failed in turn, the engine is shut down within 3 s |
+| PRC-03 | Stand | After a seeded overpressure `base.static-fire` orders the shutdown at the first grid time at which the reading of the chamber pressure is past its limit, and the same with either of the two sensors of that reading silent. With both silent, or with one that jumps by 10 of its spreads, it orders the shutdown within 3 s, for want of a valid reading. A dead sensor that no line of the text reads stops nothing |
 | PRC-04 | Stand | A run cut by budget stops at the same instruction on x86-64, ARM64, debug and release. 32 runs spending full budgets on the costliest instruction mix take under 200 µs per step on the machine of section 8 |
 | PRC-05 | Seat | Aborted at every statement, with the engine missing, and with every `nav` channel invalid, the ascent always separates the capsule, and later throttle commands change nothing |
 | PRC-06 | Stand; unattended flights at Handover | A gate waits for the player's `Commit` on a flight the player attends, also above 10x, reads no-go whenever its `needs` fail, and runs its `else` at once on a `NoGo`, even while they hold. At expiry it commits if its `needs` hold and runs its `else` if not, but a `gate hold`, and the gate that starts a test or flight that isn't delegated or waived, always run their `else`. Any other gate on a delegated, waived or first flight nobody attends commits itself when `needs` holds, and a no-go alerts the player |

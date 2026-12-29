@@ -353,8 +353,8 @@ Packages in one row can run at the same time. A row can start before the row abo
 |---|---|
 | 1 | [stand/inputs](#standinputs), [stand/interfaces](#standinterfaces) |
 | 2 | [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests), [stand/session-kit](#standsession-kit) |
-| 3 | [stand/runtime](#standruntime), [stand/engine](#standengine), [stand/structure](#standstructure), [stand/air](#standair), [stand/failures](#standfailures), [stand/procedures](#standprocedures), [stand/content](#standcontent), [stand/sound](#standsound) |
-| 4 | [stand/calendar](#standcalendar), [stand/saves](#standsaves), [stand/shapes](#standshapes), [stand/design](#standdesign) |
+| 3 | [stand/runtime](#standruntime), [stand/engine](#standengine), [stand/structure](#standstructure), [stand/air](#standair), [stand/failures](#standfailures), [stand/content](#standcontent), [stand/sound](#standsound) |
+| 4 | [stand/calendar](#standcalendar), [stand/saves](#standsaves), [stand/procedures](#standprocedures), [stand/shapes](#standshapes), [stand/design](#standdesign) |
 | 5 | [stand/wiring](#standwiring), [stand/picture](#standpicture), [stand/console](#standconsole) |
 | 6 | [stand/bands](#standbands), [stand/why](#standwhy), [stand/bench](#standbench), [stand/why-view](#standwhy-view) |
 | 7 | [stand/game](#standgame) |
@@ -375,7 +375,7 @@ Commands, events, channels, campaign Rules, both views and the event links, laid
 - technical director, core, size M
 - Starts after: [ground/way-of-working](#groundway-of-working), [ground/same-bits](#groundsame-bits), [ground/merge-job](#groundmerge-job), [judge/night-engine](#judgenight-engine), [ground/benchmark](#groundbenchmark), [ground/windows-benchmark](#groundwindows-benchmark), [ground/picture-checks](#groundpicture-checks), [ground/doc-bench](#grounddoc-bench), [ask/budget](#askbudget), [ask/merging](#askmerging), [ground/engine-review](#groundengine-review), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/validation-plan](#groundvalidation-plan)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`, `crates/helio-terrain`, `crates/helio-tiles`, `crates/helio-content-tiles`, `crates/helio-render-planet`, `crates/helio-render-sky`, `docs/tech/03-rendering-and-planets.md`
-- Must turn to passing: RUN-15, REN-02, REC-01, REC-02
+- Must turn to passing: RUN-15, REN-02, REC-01, REC-02, PAC-01
 
 <a id="standtests"></a>**Write the Stand tests** (`stand/tests`)
 
@@ -447,16 +447,6 @@ Hidden limits, use against life, load against strength, flaws of a design and of
 - Builds models: FLR-M1, FLR-M2, FLR-M4 to M6, FLR-M8, FLR-M9, FLR-M12 to M14
 - Delivers: Instruments that can be wrong
 
-<a id="standprocedures"></a>**Build the Procedure machine** (`stand/procedures`)
-
-Grammar, checker, formatter, code view, machine, gates and the verbs a stand needs.
-
-- builder, core, size L
-- Starts after: [stand/interfaces](#standinterfaces), [stand/tests](#standtests)
-- Owns: `crates/helio-procedure`, `packs/base/procedures/stand`
-- Must turn to passing: PRC-01, PRC-02, PRC-04
-- Builds models: GNC-M18
-
 <a id="standcontent"></a>**Load the game content** (`stand/content`)
 
 Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, the sentences of the Why trace, of Inquiries and of the choice after a test, the six firings of 1950 with which the campaign begins (REC 6.7), and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face.
@@ -464,7 +454,7 @@ Typed definitions, the text files, the engine, tank and stand families with ever
 - builder, content, size M
 - Starts after: [stand/interfaces](#standinterfaces), [ground/doc-bench](#grounddoc-bench), [stand/tests](#standtests)
 - Owns: `crates/helio-content`, `crates/helio-content-load`, `crates/helio-data`, `packs/base/families/engine`, `packs/base/families/tank`, `packs/base/sites/stand`, `packs/base/materials`, `packs/base/pack.toml`, `packs/base/text/stand`, `packs/base/bodies/earth`, `packs/base/campaign`
-- Must turn to passing: BEN-04, REC-14
+- Must turn to passing: BEN-04, REC-14, PAC-24
 - Delivers: Family: liquid engine, Family: tank and structure, Site: test stand
 
 <a id="standsound"></a>**Make the engine heard** (`stand/sound`)
@@ -495,6 +485,16 @@ The campaign file, autosave, crash recovery, rewinds, Permanence and Inquiry rec
 - Owns: `crates/helio-save`
 - Must turn to passing: SAV-01, SAV-03, SAV-04, REC-11
 
+<a id="standprocedures"></a>**Build the Procedure machine** (`stand/procedures`)
+
+Grammar, checker, formatter, code view, machine, the verbs a stand needs, the supplied Procedure of a firing, Commit Gates and what goes past one, and the rules for taking a control by hand, giving it back and stopping a test.
+
+- builder, core, size L
+- Starts after: [stand/interfaces](#standinterfaces), [stand/content](#standcontent), [stand/tests](#standtests)
+- Owns: `crates/helio-procedure`, `packs/base/procedures/stand`
+- Must turn to passing: PRC-01, PRC-02, PRC-04, PAC-02 to 04, PAC-06, PAC-08, PAC-09, PAC-11
+- Builds models: GNC-M18
+
 <a id="standshapes"></a>**Generate engine and stand shapes** (`stand/shapes`)
 
 Geometry of one engine, tank and stand from the same files as the physics, and the rules that lay out a Console from an Article.
@@ -502,7 +502,7 @@ Geometry of one engine, tank and stand from the same files as the physics, and t
 - builder, content, size L
 - Starts after: [stand/content](#standcontent), [stand/tests](#standtests)
 - Owns: `crates/helio-shape`
-- Must turn to passing: CON-01 to 04, CON-07, ART-31, ART-34, BEN-21
+- Must turn to passing: CON-01 to 04, CON-07, ART-31, ART-34, BEN-21, PAC-17, PAC-20
 
 <a id="standdesign"></a>**Work out what a design is worth** (`stand/design`)
 
@@ -515,12 +515,12 @@ The calculation behind the Bench: sizes the walls, solves the throat for a thrus
 
 <a id="standwiring"></a>**Connect the Stand's physics** (`stand/wiring`)
 
-Every physics crate of the Stand called in the right order by the scheduler, and the headless program able to fire the engine, drive it by command and check content.
+Every physics crate of the Stand called in the right order by the scheduler, and the headless program able to fire the engine, drive it by command and check content. Also which caution or warning is lit, and what it does to the clock.
 
 - builder, core, size M
 - Starts after: [stand/runtime](#standruntime), [stand/engine](#standengine), [stand/structure](#standstructure), [stand/air](#standair), [stand/failures](#standfailures), [stand/calendar](#standcalendar), [stand/procedures](#standprocedures), [stand/content](#standcontent), [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests)
 - Owns: `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: CON-11, CON-23, BEN-20
+- Must turn to passing: CON-11, CON-23, BEN-20, PAC-15
 
 <a id="standpicture"></a>**Draw the Stand near final quality** (`stand/picture`)
 
@@ -533,12 +533,12 @@ Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the 
 
 <a id="standconsole"></a>**Generate the stand Console** (`stand/console`)
 
-The frame around every screen, with the clock, the seat, the alerts and the captions, which the Bench and the Why view then use. A Console laid out by rules from the Article, with the Line on every instrument and the Call at the Commit.
+The frame around every screen, with the clock, the seat, the alerts and the captions, which the Bench and the Why view then use. A Console laid out by rules from the Article, with the Line on every instrument, the Call at the Commit, controls that the player takes by hand and gives back, and cautions and warnings.
 
 - builder, interface, size L
 - Starts after: [stand/interfaces](#standinterfaces), [stand/shapes](#standshapes), [ground/look-and-sound](#groundlook-and-sound), [ground/doc-procedures](#grounddoc-procedures), [stand/tests](#standtests)
 - Owns: `crates/helio-ui-console`, `crates/helio-ui`
-- Must turn to passing: CON-08, CON-19, IFC-01 to 03, IFC-05, IFC-07, IFC-08, IFC-13, IFC-18, IFC-21
+- Must turn to passing: CON-08, CON-19, IFC-01 to 03, IFC-05, IFC-07, IFC-08, IFC-13, IFC-18, IFC-21, PAC-19
 - Delivers: The Line on every instrument, The Call, The Console
 
 <a id="standbands"></a>**Predict every reading with bands** (`stand/bands`)
@@ -590,7 +590,7 @@ The playable program: start, fire, read, change, fire again. Joins bands, the Wh
 - builder, integration, size L
 - Starts after: [stand/wiring](#standwiring), [stand/bands](#standbands), [stand/why](#standwhy), [stand/saves](#standsaves), [stand/picture](#standpicture), [stand/sound](#standsound), [stand/console](#standconsole), [stand/design](#standdesign), [stand/bench](#standbench), [stand/why-view](#standwhy-view), [stand/tests](#standtests)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: ARC-04 to 07, REN-01, REN-10, REN-17, SAV-23, SAV-24, SAV-27, SAV-28, PRC-03, PRC-06, PLT-02, SAV-02, SAV-08, CON-25, BEN-08, BEN-10, BEN-11, BEN-14, BEN-16, BEN-18, BEN-19, BEN-22, BEN-26, BEN-28, BEN-29, REC-05, REC-06, REC-08 to 10, REC-13, REC-18 to 20, REC-22, REC-23, REC-28
+- Must turn to passing: ARC-04 to 07, REN-01, REN-10, REN-17, SAV-23, SAV-24, SAV-27, SAV-28, PRC-03, PRC-06, PLT-02, SAV-02, SAV-08, CON-25, BEN-08, BEN-10, BEN-11, BEN-14, BEN-16, BEN-18, BEN-19, BEN-22, BEN-26, BEN-28, BEN-29, REC-05, REC-06, REC-08 to 10, REC-13, REC-18 to 20, REC-22, REC-23, REC-28, PAC-05, PAC-07, PAC-10, PAC-12 to 14, PAC-16, PAC-18, PAC-21 to 23
 
 <a id="standnightly"></a>**Build for Mac and Windows every night** (`stand/nightly`)
 

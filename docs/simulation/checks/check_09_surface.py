@@ -985,11 +985,11 @@ show("on Phobos, arriving at 0.3 m/s: speed away from the ground", float(slow["v
 show("   time until it is back", 2*float(slow["v"][0, 2])/0.0057, "s")
 
 
-def rims(rim, mass, inertia, alpha, axis, v0=0.0, n_pt=72, crush=6.4e3, mu=0.4, g=G_MOON, t_end=20.0, dt=1e-3):
+def rims(rim, mass, inertia, alpha, axis, v0=0.0, n_pt=72, crush=6.4e3, mu=0.4, g=G_MOON, t_end=20.0, dt=1e-3, roll=0.0):
     """A rigid body on round rims, each given by its height on the axis and its radius, let go on a rigid slope: the hull points of
     SRF-M3. x points downhill, z along the normal, and the axis of the body starts along `axis`. New contacts are looked for at the
-    lowest place, the one on either side of it and 8 spread evenly. Returns the speed at the end, the deepest dip, the deepest dent and
-    the time at which it leaned 40 deg, if it did."""
+    lowest place, the one on either side of it and 8 spread evenly. `roll` is the speed at which it already rolls
+    downhill. Returns the speed at the end, the deepest dip, the deepest dent and the time at which it leaned 40 deg, if it did."""
     turn = np.arange(n_pt)*2*math.pi/n_pt
     P = np.concatenate([np.stack([rr*np.cos(turn), rr*np.sin(turn), np.full(n_pt, h)], 1) for h, rr in rim])
     I, up = np.array(inertia, float), np.array([-math.sin(alpha), 0, math.cos(alpha)])
@@ -998,7 +998,7 @@ def rims(rim, mass, inertia, alpha, axis, v0=0.0, n_pt=72, crush=6.4e3, mu=0.4, 
     b = np.cross([0, 1.0, 0] if abs(c[1]) < 0.9 else [1.0, 0, 0], c)
     b /= np.linalg.norm(b)
     Q = np.stack([b, np.cross(c, b), c], 1)
-    x, v, w = np.array([0, 0, 1e-6 - (P@Q.T)[:, 2].min()]), -v0*up, np.zeros(3)
+    x, v, w = np.array([0, 0, 1e-6 - (P@Q.T)[:, 2].min()]), -v0*up + [roll, 0, 0], np.array([0, roll/rim[0][1], 0])
     on, A, dent, dip = np.zeros(len(P), bool), np.zeros_like(P), np.zeros_like(P), 0.0
     ninth, leans = np.arange(len(P)) % n_pt % (n_pt//8) == 0, abs(c@up) > 0.5
     for i in range(int(t_end/dt)):
@@ -1057,13 +1057,25 @@ for n_pt in (8, 16, 72):
 case("SRF-V22a", "speed of that tank after 20 s on 12 deg, 72 places", rims(*tank, a12, (0, 1.0, 0))[0], smooth(a12), 0.15, "m/s")
 case("SRF-V22b", "deepest dip of its rim into the ground on 5 deg, 72 places", 100*dip, (0.0, px), 0.0, "cm", "range")
 
+show("   the same tank from rest on 0.2 deg: speed after 20 s", rims(*tank, math.radians(0.2), (0, 1.0, 0))[0], "m/s")
+show("   the same tank rolling on level ground at 0.3 m/s: part of its speed left after 20 s", 100*rims(*tank, 0.0, (0, 1.0, 0), roll=0.3)[0]/0.3, "%")
+gr, rng, at = generated("mare", 59.0, 4, 400, 11, 16.0), np.random.default_rng(5), (400, 20)
+lane, x, y, turn = np.broadcast_to(np.arange(400)[:, None], at), rng.uniform(-60, 60, at), rng.uniform(-60, 60, at), np.arange(72)*math.pi/36
+with np.errstate(over="ignore"):
+    h0, nn = pad_plane(gr, lane, x, y, 0.1)
+    for R in (0.5, 1.83, 4.5):
+        edge = [(R*math.cos(a), R*math.sin(a)) for a in turn]
+        high = 100*np.stack([gr(lane, x + u, y + w) - h0 + (nn[..., 0]*u + nn[..., 1]*w)/nn[..., 2] for u, w in edge])[:, nn[..., 2] > math.cos(math.radians(18.0))]
+        gap = high.max(0) - high[::9].max(0)
+        show(f"mare, rim of {R:g} m radius: ground at its edge above the plane under its middle, middle and largest", f"{np.median(high.max(0)):.1f}, {high.max():.0f}", "cm")
+        show("   of that, not seen by every ninth of 72 places, middle and largest", f"{np.median(gap):.1f}, {gap.max():.0f}", "cm")
+
 show("5 t on a nozzle 1 m across that takes 17 kN, center of mass 3 m up: static limit", math.degrees(math.atan(0.5/3)), "deg")
-for name, v0, side, slopes in (("upright at 0.05 m/s", 0.05, 0, (2.0, 2.5)), ("upright at 1 m/s", 1.0, 0, (0.0, 4.0, 5.0)), ("upright at 2 m/s", 2.0, 0, (0.0, 7.0)),
-                               ("parallel to the ground at 0.05 m/s", 0.05, 0, (8.0, 8.5)), ("parallel but for 0.3 deg sideways", 0.05, 0.3, (6.0, 7.0))):
+for name, v0, off, slopes in (("upright at 0.05 m/s", 0.05, 0, (2.0, 2.5)), ("upright at 1 m/s", 1.0, 0, (0.0, 4.0, 5.0)), ("upright at 2 m/s", 2.0, 0, (0.0, 7.0)),
+                               ("parallel to the ground at 0.05 m/s", 0.05, 0, (8.0, 8.5)), ("parallel but for 0.3 deg uphill", 0.05, 0.3, (6.0, 6.5))):
     for deg in slopes:
-        a, tilt = math.radians(deg), 0.0 if "par" in name else math.radians(deg)
-        axis = np.array([-math.sin(tilt), math.sin(math.radians(side)), math.cos(tilt)])
-        _, _, dent, gone = rims([(-3.0, 0.5)], 5000.0, (16000.0, 16000.0, 2000.0), a, axis/np.linalg.norm(axis), v0=v0, crush=17e3)
+        a, tilt = math.radians(deg), math.radians(off if "par" in name else deg)
+        _, _, dent, gone = rims([(-3.0, 0.5)], 5000.0, (16000.0, 16000.0, 2000.0), a, (-math.sin(tilt), 0, math.cos(tilt)), v0=v0, crush=17e3)
         show(f"   {name} on {deg:g} deg: {'topples' if gone else 'stands'}, rim dented by", 100*dent, "cm")
 
 n_miss = sum(not k[-1] for k in results)
