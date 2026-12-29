@@ -34,7 +34,7 @@ Grades: **A** is a figure from the organization that built or flew the vehicle. 
 | Retrorockets | Three, 10 s each, lit at 314, 319 and 324 s, 34° pitch | [1] | B |
 | Parachutes | 6 ft drogue at 21,000 ft, 63 ft main at 10,000 ft | [1] | A |
 | Capsule mass at separation, entry and landing | 1,295, 1,099 and 1,051 kg | Estimates; landing from [8] | D, D, C |
-| Retrorocket thrust and specific impulse; separation push; reefed share of the main parachute | 1,000 lbf and 230 s; 15 ft/s; 10% | Estimates | D |
+| Retrorocket thrust and specific impulse; separation push; reefed share of the main parachute, open at once, and the time it is held | 1,000 lbf and 230 s; 15 ft/s; 10% and 3 s | Estimates | D |
 | Fin area, nose angle, wind (none) | In the script | Estimates | D |
 | A-7 engine: chamber pressure, mixture ratio, area ratio | 318 psi, 1.324, 3.61 | [4] | C |
 | V-2: launch mass, thrust, specific impulse, burn | 12,700 kg, 25 t, 203 s, 65 s | [4], [7] | C |
@@ -94,7 +94,9 @@ Tolerances are the foundations defaults: 2% on times, 1% on speeds, 5% on engine
 | SUB-V3 | Splashdown, s | 934.7 | 922 [1], 928 [3] | +1.4% | Pass |
 | SUB-V3 | Splashdown point, km from the published one | 16.3 | 0 [1] | | **Miss** (10 km) |
 
-The capsule hits the water at 8.5 m/s, against about 9.1 m/s in the report [1]. The entry load reaches 64% of the crew limit in CRW-M12, at 10.4 g held for 3.7 s. Document 07 finds 76% from a simpler pulse. Heating peaks at 7.6 W/cm² and totals 165 J/cm², low enough for the solid beryllium heat shield of this flight [1].
+The capsule hits the water at 8.5 m/s, against about 9.1 m/s in the report [1]. Its main parachute comes to line stretch at 75 m/s and 2.5 kPa, well inside what a reefed ringsail is made for. The script opens it in a simple way: 10% of the full drag at once, held for 3 s, then the rest in 2 s. That is enough for the time of the splashdown, but not for the opening loads. The full rule of [AER-M12](../04-aerodynamics-atmospheres-entry.md#aer-m12-parachutes) lets the canopy grow over seconds. With a reefed share of 15% and the line around the skirt cut after 4 s it gives 1.7 and 4.1 g, where the flight had two spikes of at most 4 g [1] (AER-V46). We found no source for the real share or the real time.
+
+The entry load reaches 64% of the crew limit in CRW-M12, at 10.4 g held for 3.7 s. Document 07 finds 76% from a simpler pulse. Heating peaks at 7.6 W/cm² and totals 165 J/cm², low enough for the solid beryllium heat shield of this flight [1].
 
 ### Other flights with the same code
 

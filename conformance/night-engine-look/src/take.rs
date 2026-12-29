@@ -1,19 +1,15 @@
-//! ART-10: the whole take is safe to watch, and reduced flash holds back the start and the flare.
-
-use std::thread;
+//! The recorded take of the night firing on film, for ART-10. Each package that measures it takes minutes, so they are apart
+//! from each other and from the checks here.
 
 use conformance_night_engine::firing::{is_burning, is_shutting_down};
-use conformance_night_engine_look::flash::Film;
-use conformance_night_engine_look::look::mean;
-use conformance_night_engine_look::screen::values;
-use conformance_register::{largest, not_here, report};
 use conformance_views::picture::Picture;
 use conformance_views::studio::Studio;
 use helio_render::Exposure;
 use helio_seen::Seen;
 use helio_session::{Controls, Session, USUAL_NIGHT};
 
-use crate::{check, quantities, through};
+use crate::flash::Film;
+use crate::look::through;
 
 /// At this size a pixel covers just under a tenth of a degree, the finest pattern that the web's rule counts.
 const SIZE: [u32; 2] = [320, 180];
@@ -23,7 +19,7 @@ const QUIET: f32 = 25.0;
 
 /// How the take is seen.
 #[derive(Clone, Copy, PartialEq)]
-enum Seeing {
+pub enum Seeing {
     Usual,
     /// With reduced flash on.
     Reduced,
@@ -33,7 +29,7 @@ enum Seeing {
 
 /// The parts of the take whose light reduced flash has to hold back.
 #[derive(Clone, Copy, PartialEq)]
-enum Swell {
+pub enum Swell {
     Ignition,
     Flare,
 }
@@ -63,15 +59,18 @@ fn is_alight(seen: &Seen) -> bool {
 }
 
 /// One recorded picture.
-struct Shown {
+pub struct Shown {
     /// Clip time, s.
-    time: f32,
-    picture: Picture,
-    swell: Option<Swell>,
+    pub time: f32,
+    pub picture: Picture,
+    pub swell: Option<Swell>,
 }
 
 /// Films the take as the game shows it.
-fn film(seeing: Seeing) -> Vec<Shown> {
+///
+/// # Panics
+/// If there is no software driver any more.
+pub fn film(seeing: Seeing) -> Vec<Shown> {
     let studio = Studio::open().expect("the driver was there a moment ago");
     let mut stage = studio.night_stand(SIZE, None);
     stage.renderer.reduced_flash = seeing == Seeing::Reduced;
@@ -108,34 +107,8 @@ fn film(seeing: Seeing) -> Vec<Shown> {
     film
 }
 
-#[test]
-fn the_take_is_safe_to_watch() {
-    let missing = |why: &str| quantities("ART-10").for_each(|row| not_here("ART-10", &row, why));
-    check("take::the_take_is_safe_to_watch", missing, |_| {
-        let [usual, reduced, settled] = thread::scope(|all| {
-            let films = [Seeing::Usual, Seeing::Reduced, Seeing::Settled].map(|seeing| all.spawn(move || film(seeing)));
-            films.map(|film| film.join().expect("the take can be filmed"))
-        });
-        // Each picture beside those that a settled eye sees in the tenth of a second from then on. They differ a little from
-        // one to the next, because the cloud moves.
-        let brightness = |shown: &Shown| mean(values(&shown.picture));
-        let settled: Vec<_> = settled.iter().map(|shown| (shown.time, brightness(shown))).collect();
-        let over = |shown: &Shown| {
-            // not a limit: the settled pictures that follow
-            let follows = settled.iter().filter(|(time, _)| (shown.time..shown.time + 0.1).contains(time));
-            brightness(shown) - largest(follows.map(|(_, brightness)| *brightness))
-        };
-        // not a limit: the pictures of this part of the take
-        let excess = |swell: Swell| largest(reduced.iter().filter(|shown| shown.swell == Some(swell)).map(over));
-        report("ART-10", "how much brighter than settled a picture of the ignition gets with reduced flash", excess(Swell::Ignition));
-        report("ART-10", "how much brighter than settled a picture of the flare gets with reduced flash", excess(Swell::Flare));
-        let [usual, reduced] = [usual, reduced].map(|film| {
-            let (times, pictures) = film.into_iter().map(|shown| (f64::from(shown.time), shown.picture)).unzip();
-            Film { pictures, times }
-        });
-        report("ART-10", "most flashes in any second of the take", usual.flashes());
-        report("ART-10", "most flashes in any second with reduced flash", reduced.flashes());
-        let swings = reduced.swings_of_areas(5.0);
-        report("ART-10", "most swings by over 5% of display white in any second with reduced flash", swings);
-    });
+/// What was shown, to count the flashes in it.
+pub fn in_order(film: Vec<Shown>) -> Film {
+    let (times, pictures) = film.into_iter().map(|shown| (f64::from(shown.time), shown.picture)).unzip();
+    Film { pictures, times }
 }

@@ -1,4 +1,4 @@
-# What is too slow for every change, or must be seen by somebody each day: docs/tech/07, sections 1 and 8.  # practice
+# What is too slow for every change, or must be seen by somebody each day: docs/tech/07, sections 1 and 8.
 name: Nightly
 on:
   schedule:
@@ -48,14 +48,14 @@ jobs:
           tar -cf "$RUNNER_TEMP/fetched.tar" -C "$RUNNER_TEMP/store" fetched
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: fetched
+          name: attach-fetched
           path: ${{ runner.temp }}/fetched.tar
           retention-days: 1
 
   linux:
     name: From nothing on Linux
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: read
     env:
@@ -69,7 +69,13 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: linux
+          name: results-linux
+          path: ${{ runner.temp }}/results
+          retention-days: 7
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: attach-linux
           path: ${{ runner.temp }}/linux.tar.zst
           compression-level: 0
           retention-days: 1
@@ -91,15 +97,77 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: arm
+          name: results-arm
+          path: ${{ runner.temp }}/results
+          retention-days: 7
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: attach-arm
           path: ${{ runner.temp }}/arm.tar.zst
+          compression-level: 0
+          retention-days: 1
+
+  mac:
+    name: From nothing on a Mac
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      MACHINE: mac
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: .github/libraries.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-mac
+          path: ${{ runner.temp }}/results
+          retention-days: 7
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: attach-mac
+          path: ${{ runner.temp }}/mac.tar.zst
+          compression-level: 0
+          retention-days: 1
+
+  windows:
+    name: From nothing on Windows
+    runs-on: windows-2025
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      MACHINE: windows
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: .github/libraries.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-windows
+          path: ${{ runner.temp }}/results
+          retention-days: 7
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: attach-windows
+          path: ${{ runner.temp }}/windows.tar.zst
           compression-level: 0
           retention-days: 1
 
   # May write, so it runs nothing but this. Everybody's later tests link what it attaches, so it takes it only from main.
   attach:
     name: Attach them for the merge job and for authors
-    needs: [fetched, linux, arm]
+    needs: [fetched, linux, arm, mac, windows]
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -111,6 +179,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          pattern: attach-*
           path: handed
           merge-multiple: true
       - run: |

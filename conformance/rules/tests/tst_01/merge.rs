@@ -26,11 +26,10 @@ pub type Judged = Result<Vec<Wrong>, String>;
 pub struct Told {
     pub director: bool,
     pub fast: bool,
-    pub by_hand: bool,
 }
 
 /// An ordinary change of code.
-pub const PLAIN: Told = Told { director: false, fast: false, by_hand: false };
+pub const PLAIN: Told = Told { director: false, fast: false };
 pub const DIRECTED: Told = Told { director: true, ..PLAIN };
 pub const FAST: Told = Told { fast: true, ..PLAIN };
 
@@ -157,21 +156,16 @@ pub fn taken_with(f: &Folder, told: Told, more: &[&str]) -> Judged {
     let answer: Vec<(&str, &str)> = outcome.printed().lines().map(|line| line.split_once('=').unwrap_or((line, ""))).collect();
     let mut keys: Vec<&str> = answer.iter().map(|(key, _)| *key).collect();
     keys.sort_unstable();
-    if keys != ["by-hand", "checks", "commit", "main"] {
-        wrong.push(Wrong::Refused(format!("not the four lines\n{}", outcome.told())));
+    if keys != ["checks", "commit", "main"] {
+        wrong.push(Wrong::Refused(format!("not the three lines\n{}", outcome.told())));
         return Ok(wrong);
     }
     let answer: BTreeMap<&str, &str> = answer.into_iter().collect();
-    for (key, right, wanted) in
-        [("checks", if told.fast { "fast" } else { "full" }, told.fast), ("by-hand", if told.by_hand { "true" } else { "false" }, !told.by_hand)]
-    {
-        let said = format!("{key} should be {right}\n{}", outcome.told());
-        match answer[key] == right {
-            true => {}
-            // The other answer would only cost time.
-            false if wanted => wrong.push(Wrong::Refused(said)),
-            false => wrong.push(Wrong::LetThrough(said)),
-        }
+    let right = if told.fast { "fast" } else { "full" };
+    if answer["checks"] != right {
+        let said = format!("checks should be {right}\n{}", outcome.told());
+        // The full ones would only cost time.
+        wrong.push(if told.fast { Wrong::Refused(said) } else { Wrong::LetThrough(said) });
     }
     wrong.extend(commit(f, answer["main"], answer["commit"])?);
     Ok(wrong)

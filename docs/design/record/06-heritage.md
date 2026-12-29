@@ -71,10 +71,10 @@ Every unit has a page, from the day it was built, also after it is gone. It is r
 |---|---|---|
 | Built | `ground-work/built` | "Built at quality level C, in 4,893 hours" |
 | A sensor fitted or taken off | `sensor-fitted`, `sensor-removed` | "Vibration, a second sensor. Now of block 2" |
-| Inspected, with a finding if there was one | `inspected` | "Inspected. Nothing found" |
+| Inspected, with whatever was found, in one line | `inspected` | "Inspected. Nothing found", or "Inspected. More wear than expected: 0.50 rated lives, where 0.22 was believed" |
 | Each test | the row of the test | "Firing 7: 30.0 s. Used 0.215 of its bearings. 93.6 kN" |
 | Moved or mounted, once for each change of place | `moved` | "Mounted on the stand" |
-| Repaired, lost, scrapped | `repaired`, the outcome, `scrapped` | "Lost in firing 8, after 59.1 s: the pumps raced and burst" |
+| Repaired, lost, scrapped | `repaired`, the outcome, `scrapped` | "Lost in firing 8, after 59.1 s: the pumps raced and burst". If only the inspection showed it: "Found lost at the inspection of firing 8" |
 
 Routine lines of the same kind in a row are drawn as one: "12 firings, 30 s each, 3 January to 9 March". The allowance of the save, 12 kB for the service life of a vehicle or Site ([technical design 04, section 7](../../tech/04-saves-and-replay.md)), is enough for several hundred tests of one unit.
 
@@ -138,14 +138,14 @@ The agency has a past when the campaign begins (GDD 6.4, BEN 5.9). The scenario 
 | Units | Engines number 1 to 10, oxygen tank number 1 and alcohol tank number 2, each with `ground-work/built` at quality level C |
 | Six firings | On 17 and 24 November and 1, 8, 15 and 22 December 1950, engines 1 to 6 in this order, 30.0 s each, with the supplied plan. They are firings 1 to 6, so the player's first is number 7 |
 | What they left | For each a row of a test with its point and its extremes, the events of start and stop with their observations, and the belief of BEN 5.9 |
-| Engines 1 to 6 | `inspected`, then `scrapped` two days after their firing, with the finding "Taken apart to be measured. Nothing wrong found" |
+| Engines 1 to 6 | `inspected`, then `scrapped` two days after their firing, with the finding "Taken apart. Nothing wrong found" |
 | Engine 7 | `moved` to the stand on 30 December 1950 |
 | The tanks | Filled six times, weighed |
 | Certifications, Inquiries, Calls, failures | None |
 
 - **The dates and the quality level are first figures.** The scenario file holds them, and the campaign document may change them.
 - **The six firings aren't flown.** Their readings come from the hidden truth of this campaign's units by the rule for a static fire (PRE-M3), so two campaigns differ in them as they do in everything else. If a unit would have failed in its 30 s, the scenario takes the next draw for that unit, because this history says that none did.
-- **Their pages say so:** "From before the campaign. Only the figures were kept." They have no traces, no recording and no "Why?".
+- **Their pages say so:** "From before the campaign. Only the figures were kept." They have no traces, no recording and no "Why?". How far the six engines were worn wasn't written down either, so the band of `wear` has its full width on the first day (PRE-M3).
 - **They certify nothing.** Their crews worked from paper, and no Procedure was captured, so there is none that could be certified. The first certified Procedure is the player's.
 
 ## 6.8 The page of Heritage at the Stand

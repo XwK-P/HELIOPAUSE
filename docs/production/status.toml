@@ -18,6 +18,8 @@ done = [
   "ground/probe",  # merged 2026-12-29 in three pull requests, 57, 60 and 67. Its rows set to passing in 79
   "ground/console-panel",  # merged 2026-12-29 (pull request 61, its rows set to passing in 76)
   "ground/doc-procedures",  # merged 2026-12-29 (pull request 69). The rest is ground/doc-cockpit and ground/doc-certification
+  "ground/doc-teaching",  # merged 2026-12-29 (pull request 108), with a small change after it (110): the next count may start
+  # while the crew still works on the last firing. The rest is ground/doc-walls
   "ground/picture-checks",  # merged 2026-12-27 (pull request 35). X-04 passed: pictures can be checked without a graphics card
   "ground/campaign",  # merged 2026-12-26. Puyang left its open choices to us the same day
   "ground/night-engine",  # merged 2026-12-26, with a second change the same day (pull request 31). Its thread stays open for the
@@ -25,12 +27,18 @@ done = [
   "ground/test-rules",  # merged 2026-12-26, with two more changes the same day (pull requests 30 and 37)
   "ground/probe-tests",  # merged 2026-12-27 in two pull requests, 27 and 52. ground/planted-errors follows in its thread
   "ground/planted-errors",  # merged 2026-12-29 (pull request 88). X-05 passed: the checks caught ten of ten, and nine were needed
+  "ground/night-engine-tests",  # merged 2026-12-29 (pull request 85, its rows set to passing in 93)
+  "ground/merge-job",  # merged 2026-12-29 (pull requests 59 and 92). It guards the main branch since that day. Its thread
+  # stays open for the nightly tests on Mac and Windows and for the comparison between machines
+  "ground/benchmark",  # 2026-12-29, measured in the night engine's thread. X-03 passed: 115 frames a second on average on the Mac
+  # mini, where 20 were needed (docs/tech/x01-night-engine.md)
   "ground/way-of-working",  # 2026-12-29. The sizes and dates of the plan are measured now (production-plan.md, section 9)
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
   "ask/budget",  # 2026-12-26: $1,000 until the Stand is judged, no AI spending beyond the Claude plan
   "ask/licenses",  # 2026-12-26: GPL 3.0 or later for code, with an exception for Steam's library. CC BY-SA 4.0 for the rest
   "ask/mac-screen",  # 2026-12-26: "Mac mini is unlocked." It must stay unlocked until the speed test and the clip are done
   "ask/mac",  # 2026-12-26: "Mac mini should be connected." It answers under Remote Control
+  "ask/main-rule",  # 2026-12-29: "Ruleset is imported and created." On for the main branch the same day
   "ask/merging",  # 2026-12-26: "The GitHub repo is all yours. Merge any PR if look good to you."
 ]
 
@@ -44,15 +52,9 @@ failed = []
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
 
 [[running]]
-id = "ground/night-engine-tests"  # in the thread that made the check of pictures
-branch = "claude/project-thread-dq0xm5"
-since = 2026-12-26
-
-[[running]]
 id = "ground/doc-families"  # the second half of the Bench document
 branch = "claude/project-thread-5k1peb"
 since = 2026-12-27
-waits_until = "every document the Stand needs has a thread. Until then it makes two small corrections"
 
 [[running]]
 id = "ground/doc-envelopes"  # the second half of the Record document
@@ -64,58 +66,36 @@ waits_until = "nothing for the Stand can start. Until then it answers questions 
 id = "ground/doc-cockpit"  # what the Seat needs from the Procedures document
 branch = "claude/project-thread-xgloi4"
 since = 2026-12-29
+
+[[running]]
+id = "ground/doc-walls"  # the second half of the teaching document
+branch = "claude/project-thread-b52gwr"
+since = 2026-12-29
 waits_until = "nothing for the Stand can start. Until then it answers questions about the first half"
 
 [[running]]
-id = "ground/merge-job"  # in the thread that set up the test rules. It follows from that work, so it takes no new place (plan, section 3)
-branch = "claude/project-thread-o32hnr"
-since = 2026-12-26
+id = "ground/same-bits"
+branch = "claude/project-thread-p4790g"
+since = 2026-12-29
 
-# What the workflow files call lives in xtask, where it can be tested without GitHub.
+[[running]]
+id = "ground/windows-kit"  # in the night engine's thread, so it takes no new place (plan, section 3)
+branch = "claude/windows-kit-179856063321522"
+since = 2026-12-29
+
+# It knows that five files belong to ground/windows-kit until the Windows test is prepared, because the benchmark must learn to
+# measure Recommended settings: benchmark.rs, options.rs and a few lines of desk.rs in crates/helio-game/src, and benchmark.rs
+# and benchmark/report.rs in crates/helio-ui/src.
+[[running]]
+id = "ground/engine-review"
+branch = "claude/project-thread-px3cjf"
+since = 2026-12-29
+
+# For the nightly tests on Mac and Windows, and for the step of the merge job that compares machines.
 [[loan]]
-path = "xtask"
+path = ".github"
 to = "ground/merge-job"
-since = 2026-12-26
-
-[[loan]]
-path = "conformance/rules"
-to = "ground/merge-job"
-since = 2026-12-26
-
-[[loan]]
-path = "conformance/register/rules"
-to = "ground/merge-job"
-since = 2026-12-26
-
-[[loan]]
-path = "crates/helio-render"
-to = "ground/night-engine"
-since = 2026-12-26
-
-[[loan]]
-path = "crates/helio-render-plume"
-to = "ground/night-engine"
-since = 2026-12-26
-
-[[loan]]
-path = "crates/helio-audio"
-to = "ground/night-engine"
-since = 2026-12-26
-
-[[loan]]
-path = "crates/helio-ui"
-to = "ground/night-engine"
-since = 2026-12-26
-
-[[loan]]
-path = "crates/helio-game"
-to = "ground/night-engine"
-since = 2026-12-26
-
-[[loan]]
-path = "crates/helio-shape"
-to = "ground/night-engine"
-since = 2026-12-26
+since = 2026-12-29
 
 # What each finished package took, in its thread's own words. ground/way-of-working reads it.
 [[cost]]
@@ -124,7 +104,7 @@ tries = "One author of tests who saw only the documents, 10 rounds: 940 planted 
 
 [[cost]]
 id = "ground/night-engine"
-tries = "One builder, from 25 December 20:03 to 26 December 17:47 UTC, with long waits for the usage limit. Its thread counts about 80 findings in the review of the code and 26 more from the last fresh readers, all repaired."
+tries = "One builder, from 25 December 20:03 to 26 December 17:47 UTC, with long waits for the usage limit. Its thread counts about 80 findings in the review of the code and 26 more from the last fresh readers, all repaired. It wrote 3.3 million tokens until then, 2.4 of them by helpers, and 0.8 more for the repairs up to 29 December (pull requests 31, 48 and 96). Speed took four rounds on the Mac mini: fire and steam went from 14.4 ms to 6.94, where 7.0 are allowed. The clip took seven recordings, because its flaws show only in motion. The independent checks of the look and one fresh critic found faults that the thread had not seen itself."
 
 [[cost]]
 id = "stand/inputs"
@@ -147,6 +127,10 @@ id = "ground/picture-checks"
 tries = "X-04 and the checks were each merged at the third version. The measurements of X-04 held from the start, and both rounds of corrections were to the write-up. The first version of the checks had the steam at half speed, a least visible hole that was only the least of 32, and pictures older than main. Reviews: one fresh agent for three rounds, about 660,000 tokens and 48 minutes, then three fresh agents at once and a fourth on the repaired version, about 830,000 tokens and 110 minutes. The thread's own writing isn't counted. In its words, reviews cost about as much as they saved in repairs later, and three narrow reviewers found more than one broad one."
 
 [[cost]]
+id = "ground/night-engine-tests"
+tries = "One author, who didn't build the scene. The tests went in at the second version, because the words of a check changed meanwhile. Before that, three fresh readers, on light, on time and on sound, had most of the look checks rewritten once. They read 828,000 tokens, after 566,000 were lost to a usage limit at the first start. Of 15 faults planted in the renderer the tests notice 13, and the pull request names the other two. On the first night engine four checks of the look failed, and it was repaired. About 3,600 lines. With the check of pictures, made in the same thread, it took 0.37 five-hour allowances."
+
+[[cost]]
 id = "ground/doc-procedures"
 tries = "Merged at the first try, about 85 minutes of work, for the half that the Stand needs. Before that, four fresh readers found 67 points, and three more read the corrections and found 32 smaller gaps. One of them wrote the Console's layout as a program from the text alone, and all 24 layouts came out the same. The last commit was checked by script and by its author only. Then the technical director read it and changed nothing."
 
@@ -161,3 +145,7 @@ tries = "Three pull requests, each with one builder and one fresh reviewer, who 
 [[cost]]
 id = "ground/planted-errors"
 tries = "One try, 45 minutes from the start to the count: 8 for the list, 2 for planting, and 21 for running verify on the ten. Verify caught all ten, so none went to a reviewer. Outside the count, a fresh reviewer got two errors, one of which every check had missed, and found the other. That took 25 minutes. The whole package took about a twentieth of a five-hour allowance."
+
+[[cost]]
+id = "ground/doc-teaching"
+tries = "One pull request, merged on the first try. Four fresh readers found about 50 points. A fresh reviewer of the change then called it not mergeable, with ten points: three steps would have been false on the screen. After the repairs a second one passed it with four small points, and the technical director read those repairs. So it took three looks where two were planned. The six helpers read about 1.7 million tokens, 1.17 of them the readers."

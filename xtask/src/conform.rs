@@ -14,7 +14,7 @@ use crate::{deps, files, limits, report};
 const OUT: &str = "out/conformance";
 /// What each run found, for the merge job, which has several machines measure the same rows.
 const RESULTS: &str = "out/conformance/results.json";
-const LOST: &str = "nothing measures it any more. If its test needs graphics that this machine doesn't have, it says so with conformance_register::not_here";
+const LOST: &str = "nothing measures it any more. If its test needs graphics or the files of other machines, and this machine has none, it says so with conformance_register::not_here";
 const MUTE: &str = "its test ended without a report, or never ran. A folder of tests needs a main.rs that names its files";
 
 /// What this machine found about one row.
@@ -40,8 +40,36 @@ pub enum Pace {
     /// What `verify` runs.
     Quick,
     /// What the merge job runs beside it.
-    Slow,
+    Slow(Part),
     All,
+}
+
+/// One of several machines that share the slow packages.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct Part {
+    /// From 1.
+    number: usize,
+    of: usize,
+}
+
+impl Part {
+    /// `--slow` is all of them, and `--slow=2/3` the second of three.
+    pub fn from(option: &str) -> Option<Part> {
+        let part = match option.strip_prefix("--slow")? {
+            "" => Part { number: 1, of: 1 },
+            part => {
+                let (number, of) = part.strip_prefix('=')?.split_once('/')?;
+                Part { number: number.parse().ok()?, of: of.parse().ok()? }
+            }
+        };
+        (1..=part.of).contains(&part.number).then_some(part)
+    }
+
+    /// Those that fall to this part. They are dealt out one by one in the order of their names, so every one falls to one part,
+    /// also a new one that nobody thought of here.
+    fn share(self, slow: BTreeSet<String>) -> BTreeSet<String> {
+        slow.into_iter().skip(self.number - 1).step_by(self.of).collect()
+    }
 }
 
 /// Runs the tests of the ids named, or all of that pace. `settle` also sets targets that pass to passing.
@@ -56,7 +84,7 @@ fn conform(only: &[&str], pace: Pace, settle: bool) -> Result<bool, String> {
     }
     let asked = |id: &str| only.is_empty() || only.contains(&id);
     let measured = measure(only, pace)?;
-    let rows: Vec<&Placed> = all.iter().filter(|p| asked(&p.row.id) && (pace != Pace::Slow || measured.runs(p))).collect();
+    let rows: Vec<&Placed> = all.iter().filter(|p| asked(&p.row.id) && (!matches!(pace, Pace::Slow(_)) || measured.runs(p))).collect();
     let (found, silent) = judged(&rows, &measured, !only.is_empty());
     let count = |word: &str| found.iter().filter(|f| f.verdict == word).count();
     let mut broken = count(BROKEN);
@@ -184,19 +212,21 @@ fn verdict(placed: &Placed, values: &[f64], excuse: Option<&str>) -> Verdict {
         return Verdict::Broken(limits::by_script(placed));
     }
     match judge(row, values, runs_here(row, excuse)) {
-        Verdict::Broken(_) if values.is_empty() && row.limit().is_ok() && matches!(row.venue, Venue::SoftwareGraphics | Venue::GraphicsCard) => {
-            Verdict::Broken(LOST.into())
-        }
+        Verdict::Broken(_) if values.is_empty() && row.limit().is_ok() && may_be_elsewhere(row.venue) => Verdict::Broken(LOST.into()),
         other => other,
     }
 }
 
-/// Whether a test on this machine can measure a row. Only one that needs graphics may say no.
+/// Whether a test on this machine can measure a row. Only one that needs more than this machine may say no.
 fn runs_here(row: &Row, excuse: Option<&str>) -> bool {
-    match row.venue {
-        Venue::DesignScript => false,
-        Venue::ComponentTest | Venue::HeadlessMission => true,
-        Venue::SoftwareGraphics | Venue::GraphicsCard => excuse.is_none(),
+    row.venue != Venue::DesignScript && !(may_be_elsewhere(row.venue) && excuse.is_some())
+}
+
+/// Whether it needs graphics, or what other machines found.
+fn may_be_elsewhere(venue: Venue) -> bool {
+    match venue {
+        Venue::DesignScript | Venue::ComponentTest | Venue::HeadlessMission => false,
+        Venue::SoftwareGraphics | Venue::GraphicsCard | Venue::SeveralMachines => true,
     }
 }
 
@@ -229,11 +259,20 @@ impl Measured {
 fn measure(only: &[&str], pace: Pace) -> Result<Measured, String> {
     let name = |folder: &str| format!("conformance-{folder}");
     let slow: BTreeSet<String> = deps::read()?.into_iter().filter(|c| c.slow).map(|c| c.name).collect();
-    let runs = |c: &limits::Call| pace == Pace::All || (pace == Pace::Slow) == slow.contains(&name(folder(c)));
+    let part = if let Pace::Slow(part) = pace { part.share(slow.clone()) } else { BTreeSet::new() };
+    let runs = |c: &limits::Call| match pace {
+        Pace::Quick => !slow.contains(&name(folder(c))),
+        Pace::Slow(_) => part.contains(&name(folder(c))),
+        Pace::All => true,
+    };
     let (calls, left_out): (Vec<limits::Call>, Vec<limits::Call>) = limits::reports()?.calls.into_iter().filter(|c| !c.excuse).partition(runs);
     let wanted = calls.iter().filter(|c| only.is_empty() || only.contains(&c.id.as_str()));
     let crates: BTreeSet<String> = wanted.map(|c| name(folder(c))).collect();
     let mut found = Measured { calls, left_out, ..Measured::default() };
+    if let Pace::Slow(Part { number, of }) = pace {
+        let whose = if crates.is_empty() { "none".into() } else { Vec::from_iter(crates.iter().map(String::as_str)).join(", ") };
+        println!("slow packages in part {number} of {of}: {whose}");
+    }
     if crates.is_empty() {
         return Ok(found);
     }
@@ -266,7 +305,8 @@ fn measure(only: &[&str], pace: Pace) -> Result<Measured, String> {
 }
 
 /// Runs the tests and gives back all they said. What Cargo says about one that takes long is passed on at once, or nobody
-/// would learn which test never ends.
+/// would learn which test never ends, and so is a line of a test that starts with `note` and two spaces, which somebody should
+/// read though nothing failed.
 fn listen(tests: &mut Command) -> io::Result<String> {
     let mut child = tests.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
     let errors = child.stderr.take().map(|mut pipe| {
@@ -281,6 +321,8 @@ fn listen(tests: &mut Command) -> io::Result<String> {
             let line = String::from_utf8_lossy(&line?).into_owned();
             if line.contains("has been running for over") {
                 eprintln!("{line}");
+            } else if line.starts_with("note  ") {
+                println!("{line}");
             }
             said.push_str(&line);
             said.push('\n');
@@ -359,7 +401,24 @@ mod tests {
         };
         let why = Some("no graphics driver");
         assert_eq!([kind("graphics card", &[], None), kind("graphics card", &[], why), kind("graphics card", &[1.0], None)], ["broken", "not here", "holds"]);
+        let alone = Some("no files of other machines");
+        assert_eq!(
+            [kind("several machines", &[], None), kind("several machines", &[], alone), kind("several machines", &[2.0], None)],
+            ["broken", "not here", "broken"]
+        );
         assert_eq!([kind("component test", &[], why), kind("design script", &[], None), kind("design script", &[1.0], None)], ["broken", "not here", "broken"]);
+    }
+
+    #[test]
+    fn every_slow_package_falls_to_one_part() {
+        for (count, of) in [(0, 3), (1, 3), (3, 3), (7, 3), (2, 1)] {
+            let all: BTreeSet<String> = (0..count).map(|n| format!("conformance-{n}")).collect();
+            let parts = (1..=of).map(|number| Part::from(&format!("--slow={number}/{of}")).unwrap().share(all.clone()));
+            let mut dealt: Vec<String> = parts.flatten().collect();
+            dealt.sort_unstable();
+            assert_eq!(dealt, Vec::from_iter(all));
+        }
+        assert!(["--slow=0/3", "--slow=4/3", "--slow=1/0", "--slow=1", "--slow=", "--slowly", "--slow=-1/3"].iter().all(|part| Part::from(part).is_none()));
     }
 
     #[test]

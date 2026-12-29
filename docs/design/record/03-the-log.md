@@ -151,7 +151,7 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 | 31 | `slip` | person | the control or the value | what was entered; –; what was meant | 1 skipped, 2 wrong-switch, 3 wrong-value | the step |
 | 32 | `command` | the control that was moved | plain, 1 to 22 of 3.9 | new value; –; value before | 1 by-hand, 2 by-procedure, 3 by-rule | the line, or the Console and person |
 | 33 | `gate` | the test or flight | the line or reading that is past its limit or closest to it | value; limit; predicted | 1 go, 2 no-go, 3 go-past-limit, 4 time-ran-out | the gate |
-| 34 | `abort` | the test or vehicle | – | – | 1 by-hand, 2 by-rule | the line, or the Console and person |
+| 34 | `abort` | the test or vehicle | – | – | 1 by-hand, 2 by-rule | the line, the job, or the Console and person |
 | 35 | `phase` | vehicle or test | `time-after-plan` (s) | seconds after the planned time, negative before it; –; – | 1 began, 2 regime, 3 test-ended | the phase |
 | 36 | `weather` | Site or vehicle | `wind`, `temperature`, `cloud` | value; –; forecast | 1 differs, 2 as-forecast | – |
 | 37 | `lightning` | vehicle or Site | `height` (m) | height; –; – | 1 struck | – |
@@ -181,6 +181,7 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 - **An early `stop` in the text** has no row. It shows in the result of the test (1.3).
 - **`decision` is logged only for a value that differs from its reference.** A plan with every default leaves none. The Commit that starts a count writes those of the plan (BEN 5.4), and the Commit that builds a unit those of the design.
 - **`block-frozen`** is one row for each part of a new block whose values are new, written with the Commit that makes the block. That is the moment at which a design takes its flaws (FLR-M5), so a flaw of the design has this row as its parent.
+- **`inspected`** is one row for each thing that was found. A unit that was taken apart also has a row for its wear, whether that was a finding or not, because the reading always enters the belief (PRE-M3). If there is neither, one row without a value says that the inspection was done. For wear the value is what the crew read, `expected` what the agency believed, and `limit` the reading above which it is a finding.
 - **`built`** is the parent of whatever is peculiar to one unit: a flaw from the workshop (FLR-M6), or a limit, a life or an offset that differs from the average.
 - **`reading-refused`** is a reading so far off that the agency didn't take it in (PRE-M3). The test's page shows it.
 
@@ -214,7 +215,7 @@ The groups of parents:
 | 29 to 31 | P, S, C, W, L, E, K, O, G |
 | 32 | 31, 32, 33, 34, 35, 41, 42, 44, 45 |
 | 33 | 33, 35, 42, 44, 45 |
-| 34 | 32, 33, 42, 45 |
+| 34 | 32, 33, 42, 43, 45 |
 | 35 | P, S, C, W, L, K, O, 33, 39, 41 |
 | 36, 39 | none |
 | 37 | O, because a launch can draw lightning |
@@ -231,7 +232,7 @@ The groups of parents:
 Four rules stand behind the table, and a build for testing refuses a link that breaks one:
 
 1. **A reading causes only decisions.** Hardware never fails because of a `band-left` or an `observation`. An engine that was stopped by a wrong reading was stopped by a `command` of the ending. Its parent is the stop by the rule (34), whose parent is the reading that passed the rule's limit (42 `past-rule`), whose parent is the failed sensor.
-2. **A decision links to what it acted on,** never straight to the hidden event behind it: to the reading (42), to the report (45), to the gate or to the order before. What made the reading read so is the reading's own parent. The walk goes on to it as to any other event, and if nobody saw it there is a gap. So a trace never shows by way of a decision what no instrument did.
+2. **A decision links to what it acted on,** never straight to the hidden event behind it: to the reading (42), to the report (45), to the finding of a job (43), to the gate or to the order before. What made the reading read so is the reading's own parent. The walk goes on to it as to any other event, and if nobody saw it there is a gap. So a trace never shows by way of a decision what no instrument did. An inspection counts as an instrument here: a count that ends because the inspection of the last firing found its engine broken is a 34 `by-rule` with `inspect` as its `detail` and that inspection, an event 43, as its parent.
 3. **A phase can cause something, a regime can't.** The load of the last seconds before cutoff belongs to that phase. A row `phase/regime` is the simulation's own affair, causes nothing and is caused by nothing.
 4. **A parent has a smaller id than its child.**
 
