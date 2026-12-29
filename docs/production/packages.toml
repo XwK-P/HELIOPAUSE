@@ -833,12 +833,23 @@ owns = ["docs/design/record"]
 
 [[package]]
 id = "ground/doc-teaching"
-title = "Design teaching and assists"
+title = "Design the first fifteen minutes"
 lane = "design"
 who = "design"
 size = "M"
-what = "Help, hints, Checkrides and the paths over the three walls, orbit first and docking later. The first firing and the first explained failure come first."
+what = "How a newcomer learns the game at the Stand, up to the first failure they understand: guided steps word for word, what counts as the player's own, and what the recording of a session must hold."
 needs = ["ground/look-and-sound"]
+owns = ["docs/design/teaching"]
+
+[[package]]
+id = "ground/doc-walls"
+title = "Design help beyond the Stand"
+lane = "design"
+who = "design"
+size = "M"
+follows = "ground/doc-teaching"
+what = "The second half of the teaching document: the rest of the first two hours, the steps of the suborbital flight first, then hints, Checkrides and the paths over the three walls, orbit first and docking later. Also what a returning player is shown, and how a second campaign begins. Nothing on the Stand waits for it."
+needs = ["ground/doc-teaching"]
 owns = ["docs/design/teaching"]
 
 [[package]]
@@ -1709,7 +1720,7 @@ lane = "interface"
 who = "builder"
 size = "M"
 what = "More guided steps, which go on from the file and the line of the Stand, radio hints, and every reading as a sentence, a gauge or full data, as far as an assisted newcomer needs them for this flight."
-needs = ["judge/stand", "ground/doc-teaching", "seat/copilot", "seat/tests"]
+needs = ["judge/stand", "ground/doc-walls", "seat/copilot", "seat/tests"]
 owns = ["crates/helio-ui-help", "packs/base/text/help"]
 checks = ["IFC-20"]
 covers = ["guided-steps", "wording", "hints"]
@@ -2279,7 +2290,7 @@ size = "L"
 what = "A new campaign from the first firing to the first hand-over, a start screen that puts a player in a seat within five minutes, the orbit Scenario with its Copilot, and the path over the orbit wall."
 needs = [
   "orbit/workforce", "orbit/planner", "orbit/families", "orbit/launcher", "orbit/procedures",
-  "ground/doc-teaching", "ground/campaign", "orbit/tests",
+  "ground/doc-walls", "ground/campaign", "orbit/tests",
 ]
 owns = [
   "crates/helio-ui-help", "crates/helio-ui-manifest", "crates/helio-ui-start", "packs/base/text",
@@ -2324,7 +2335,7 @@ size = "L"
 what = "The same for the agency, its people and its Record."
 needs = [
   "judge/handover", "ground/campaign", "ground/doc-envelopes", "ground/doc-crew", "ground/doc-sites",
-  "ground/doc-teaching", "ground/doc-certification",
+  "ground/doc-walls", "ground/doc-certification",
 ]
 owns = ["prototypes/agency"]
 tries = [
@@ -2392,7 +2403,7 @@ lane = "design"
 who = "design"
 size = "S"
 what = "How a newcomer learns to dock, one axis at a time, from a decision to a latch."
-needs = ["judge/orbit", "ground/doc-teaching"]
+needs = ["judge/orbit", "ground/doc-walls"]
 owns = ["docs/design/docking"]
 
 [[package]]

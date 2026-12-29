@@ -8,14 +8,14 @@ Which size a package has is a guess. What each size takes was measured on the fi
 
 | Stage | Packages | Allowances | Drawing and interface |
 |---|---|---|---|
-| [Groundwork](#groundwork) | 35 | 11.3 | 14% |
+| [Groundwork](#groundwork) | 36 | 11.7 | 13% |
 | [The Stand](#the-stand) | 27 | 12.1 | 22% |
 | [The Seat](#the-seat) | 36 | 16.7 | 22% |
 | [The Handover](#the-handover) | 10 | 3.9 | 42% |
 | [Orbit and return](#orbit-and-return) | 32 | 17.05 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 0.85 | 0% |
 | [Release 1](#release-1) | 36 | 20.8 | 18% |
-| All | 178 | 82.7 | 20% |
+| All | 179 | 83.1 | 19% |
 
 ## Asks for Puyang
 
@@ -69,7 +69,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 | 1 | [ground/simulation-docs](#groundsimulation-docs), [ground/workspace](#groundworkspace), [ground/references](#groundreferences), [ground/campaign](#groundcampaign), [ground/open-source](#groundopen-source) |
 | 2 | [ground/plume-models](#groundplume-models), [ground/night-engine](#groundnight-engine), [ground/look-and-sound](#groundlook-and-sound), [ground/test-rules](#groundtest-rules), [ground/doc-bench](#grounddoc-bench), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/doc-crew](#grounddoc-crew) |
 | 3 | [ground/validation-plan](#groundvalidation-plan), [ground/merge-job](#groundmerge-job), [ground/probe-tests](#groundprobe-tests), [ground/picture-checks](#groundpicture-checks), [ground/doc-families](#grounddoc-families), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-teaching](#grounddoc-teaching), [ground/doc-cockpit](#grounddoc-cockpit), [ground/doc-sites](#grounddoc-sites) |
-| 4 | [ground/probe](#groundprobe), [ground/console-panel](#groundconsole-panel), [ground/night-engine-tests](#groundnight-engine-tests), [ground/doc-certification](#grounddoc-certification) |
+| 4 | [ground/probe](#groundprobe), [ground/console-panel](#groundconsole-panel), [ground/night-engine-tests](#groundnight-engine-tests), [ground/doc-walls](#grounddoc-walls), [ground/doc-certification](#grounddoc-certification) |
 | 5 | [ground/planted-errors](#groundplanted-errors), [ground/same-bits](#groundsame-bits), [ground/engine-review](#groundengine-review), [ground/benchmark](#groundbenchmark) |
 | 6 | [ground/way-of-working](#groundway-of-working), [ground/plume-cost](#groundplume-cost), [ground/windows-kit](#groundwindows-kit) |
 | 7 | [ground/drawing-review](#grounddrawing-review), [ground/windows-benchmark](#groundwindows-benchmark) |
@@ -233,9 +233,9 @@ The second half of the Record document: Envelopes for every kind of Procedure an
 - Starts after: [ground/doc-record](#grounddoc-record)
 - Owns: `docs/design/record`
 
-<a id="grounddoc-teaching"></a>**Design teaching and assists** (`ground/doc-teaching`)
+<a id="grounddoc-teaching"></a>**Design the first fifteen minutes** (`ground/doc-teaching`)
 
-Help, hints, Checkrides and the paths over the three walls, orbit first and docking later. The first firing and the first explained failure come first.
+How a newcomer learns the game at the Stand, up to the first failure they understand: guided steps word for word, what counts as the player's own, and what the recording of a session must hold.
 
 - design, design, size M
 - Starts after: [ground/look-and-sound](#groundlook-and-sound)
@@ -284,6 +284,14 @@ Whether the drawn picture and the sound show what the simulation computed: secti
 - Starts after: [ground/test-rules](#groundtest-rules), [ground/night-engine](#groundnight-engine), [ground/look-and-sound](#groundlook-and-sound), [ground/picture-checks](#groundpicture-checks)
 - Owns: `conformance/night-engine`, `conformance/register/night-engine`, `conformance/night-engine-look`, `conformance/register/night-engine-look`
 - Must turn to passing: ART-01 to 14, ART-16 to 19, AUD-01 to 11
+
+<a id="grounddoc-walls"></a>**Design help beyond the Stand** (`ground/doc-walls`)
+
+The second half of the teaching document: the rest of the first two hours, the steps of the suborbital flight first, then hints, Checkrides and the paths over the three walls, orbit first and docking later. Also what a returning player is shown, and how a second campaign begins. Nothing on the Stand waits for it.
+
+- design, design, size M, goes on in the thread of [ground/doc-teaching](#grounddoc-teaching)
+- Starts after: [ground/doc-teaching](#grounddoc-teaching)
+- Owns: `docs/design/teaching`
 
 <a id="grounddoc-certification"></a>**Design certification and the planner** (`ground/doc-certification`)
 
@@ -951,7 +959,7 @@ Bands for ascent, entry and splashdown, and the scoring that names a fault.
 More guided steps, which go on from the file and the line of the Stand, radio hints, and every reading as a sentence, a gauge or full data, as far as an assisted newcomer needs them for this flight.
 
 - builder, interface, size M
-- Starts after: [judge/stand](#judgestand), [ground/doc-teaching](#grounddoc-teaching), [seat/copilot](#seatcopilot), [seat/tests](#seattests)
+- Starts after: [judge/stand](#judgestand), [ground/doc-walls](#grounddoc-walls), [seat/copilot](#seatcopilot), [seat/tests](#seattests)
 - Owns: `crates/helio-ui-help`, `packs/base/text/help`
 - Must turn to passing: IFC-20
 - Delivers: Help: guided steps, Help: plain, working or raw wording, Help: flight-controller hints
@@ -1133,7 +1141,7 @@ Earth at 60 m everywhere, inside the size limit X-09 set. Also finds one measure
 The same for the agency, its people and its Record.
 
 - builder, integration, size L
-- Starts after: [judge/handover](#judgehandover), [ground/campaign](#groundcampaign), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-crew](#grounddoc-crew), [ground/doc-sites](#grounddoc-sites), [ground/doc-teaching](#grounddoc-teaching), [ground/doc-certification](#grounddoc-certification)
+- Starts after: [judge/handover](#judgehandover), [ground/campaign](#groundcampaign), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-crew](#grounddoc-crew), [ground/doc-sites](#grounddoc-sites), [ground/doc-walls](#grounddoc-walls), [ground/doc-certification](#grounddoc-certification)
 - Owns: `prototypes/agency`
 - Tries out: Commitments, Crew, Grounding by Inquiry, Record: Heritage, Record: Atlas, Record: Chronicle with its Almanac page, Record: Inquiries, The validation page, Waivers, Shareable files, The four Rules, Checkrides, The accessibility floor, Six Scenarios, Disclosure of AI authorship, A headless campaign, static fire to crossing
 
@@ -1368,7 +1376,7 @@ A probe made of parts that release 1 has, with a plain probe bus and standing or
 A new campaign from the first firing to the first hand-over, a start screen that puts a player in a seat within five minutes, the orbit Scenario with its Copilot, and the path over the orbit wall.
 
 - builder, interface, size L
-- Starts after: [orbit/workforce](#orbitworkforce), [orbit/planner](#orbitplanner), [orbit/families](#orbitfamilies), [orbit/launcher](#orbitlauncher), [orbit/procedures](#orbitprocedures), [ground/doc-teaching](#grounddoc-teaching), [ground/campaign](#groundcampaign), [orbit/tests](#orbittests)
+- Starts after: [orbit/workforce](#orbitworkforce), [orbit/planner](#orbitplanner), [orbit/families](#orbitfamilies), [orbit/launcher](#orbitlauncher), [orbit/procedures](#orbitprocedures), [ground/doc-walls](#grounddoc-walls), [ground/campaign](#groundcampaign), [orbit/tests](#orbittests)
 - Owns: `crates/helio-ui-help`, `crates/helio-ui-manifest`, `crates/helio-ui-start`, `packs/base/text`, `packs/base/procedures/sounding-rocket`, `packs/base/reference/sounding-rocket`
 - Must turn to passing: IFC-11
 - Delivers: A campaign from 1 January 1951, Procedure: sounding rocket, Help: guided steps
@@ -1413,7 +1421,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 How a newcomer learns to dock, one axis at a time, from a decision to a latch.
 
 - design, design, size S
-- Starts after: [judge/orbit](#judgeorbit), [ground/doc-teaching](#grounddoc-teaching)
+- Starts after: [judge/orbit](#judgeorbit), [ground/doc-walls](#grounddoc-walls)
 - Owns: `docs/design/docking`
 
 <a id="dockingprototype"></a>**Build the docking prototype** (`docking/prototype`)
