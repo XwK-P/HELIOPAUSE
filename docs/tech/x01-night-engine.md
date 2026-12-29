@@ -58,11 +58,11 @@ The Mac mini (M6, 12 graphics cores), 1920 × 1080, Minimum settings, the whole 
 |---|---|---|
 | Frames a second, average | 115 | 20 at least, 30 wanted |
 | Slowest 1% of frames | 67 a second | |
-| Longest frame | 17 ms | 50 ms |
+| Longest frame | 16 ms | 50 ms |
 | Memory | 0.88 GB | 10 GB |
-| Fire and steam | 6.95 to 6.98 ms in three runs | 7.0 ms, twice the 3.5 ms row in [03](03-rendering-and-planets.md) |
+| Fire and steam | 6.91 to 6.98 ms in five runs | 7.0 ms, twice the 3.5 ms row in [03](03-rendering-and-planets.md) |
 
-The seven cameras of the benchmark average 82 (close to the stand) to 146 frames a second (C, the observation point). Fire and steam have no room left: steam takes 4.0 ms, the fire's light in the air 1.1, the jet 1.0 and the light in the steam 0.9. High settings follow one view ray for every pixel, where Minimum follows one for four. They take shorter steps through the cloud as well, which finds the thinnest wisps. The 24-second take was recorded live with them at 40 frames a second on average and 33 at the lowest.
+The seven cameras of the benchmark average 87 (the stand from 34 m) to 147 frames a second (C, the observation point). Fire and steam have no room left: steam takes 4.0 ms, the fire's light in the air 1.1, the jet 1.0 and the light in the steam 0.9. High settings follow one view ray for every pixel, where Minimum follows one for four. They take shorter steps through the cloud as well, which finds the thinnest wisps. Within 8 m of the camera Minimum does so too, or its cloud would have grainy holes there. The 24-second take was recorded live with them at 40 frames a second on average and 33 at the lowest.
 
 The whole frame, with the time of each pass, comes from the game's own benchmark (`--benchmark`). A computer whose screen is locked, or that is used from afar with nobody connected, shows no window and gives nothing to draw to. There `--no-window` lets the benchmark and a recorded take draw into memory instead. The picture and the work are the same, and only the hand-over to the screen is missing.
 
