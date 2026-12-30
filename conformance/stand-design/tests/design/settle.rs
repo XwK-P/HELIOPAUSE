@@ -155,21 +155,29 @@ enum Sized {
     Wall { room: f64, thinner_lacks: Option<f64> },
     /// `settle` says that no wall holds. The least that any wall there is lacks.
     None { lacks: f64 },
+    /// The wall is sized, and with it the design doesn't close, such as where a thin one lets the coolant boil away. So nothing tells what
+    /// its rule asks for.
+    Unknown,
 }
 
 fn sized(kind: Kind, part: &OpenPart, name: &'static str, needed: impl Fn(&Worked) -> f64) -> Sized {
-    let with = |change: Set| {
+    let draft = |change: Set| {
         let mut other = part.clone();
         set(&mut other, (name, change));
-        work_out(&article::alone(other), None)
+        article::alone(other)
     };
+    let with = |change: Set| work_out(&draft(change), None);
     // The wall itself may keep an engine from closing: with a thinner one the coolant gets hotter. Then that wall doesn't hold either, and lacks as much as a meter.
     // A tank closes with any skin that is offered.
     let refused = if kind.0 == ENGINE { 1.0 } else { f64::NAN };
     // not a limit: the largest lack there is, where the least of all is asked for
     let lacks = |steps: i64| with(Set::Steps(steps)).map_or(refused, |worked| needed(&worked) - value(only(&worked.values), name));
     let range = range(family(kind.0), &part.values, name);
-    let Ok(worked) = with(Set::Auto) else { return Sized::None { lacks: smallest((range.min..=range.max).map(lacks)) } };
+    let worked = match (settle(&draft(Set::Auto)), with(Set::Auto)) {
+        (Err(_), _) => return Sized::None { lacks: smallest((range.min..=range.max).map(lacks)) },
+        (Ok(_), Err(_)) => return Sized::Unknown,
+        (Ok(_), Ok(worked)) => worked,
+    };
     let steps = steps_of(only(&worked.values), name);
     Sized::Wall { room: value(only(&worked.values), name) - needed(&worked), thinner_lacks: (steps != range.min).then(|| lacks(steps - 1)) }
 }
@@ -182,7 +190,7 @@ fn walls(kind: impl Fn(u64) -> Kind + Sync, name: &'static str, needed: impl Fn(
         let (part, _) = closing(&mut random, kind(n));
         sized(kind(n), &part, name, &needed)
     });
-    let (mut room, mut thinner, mut none) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut room, mut thinner, mut none, mut unknown) = (Vec::new(), Vec::new(), Vec::new(), 0);
     for wall in all {
         match wall {
             Sized::Wall { room: its, thinner_lacks } => {
@@ -190,9 +198,10 @@ fn walls(kind: impl Fn(u64) -> Kind + Sync, name: &'static str, needed: impl Fn(
                 thinner.extend(thinner_lacks);
             }
             Sized::None { lacks } => none.push(lacks),
+            Sized::Unknown => unknown += 1,
         }
     }
-    println!("{name}: {} walls sized, {} of them thicker than the least, and none found {} times", room.len(), thinner.len(), none.len());
+    println!("{name}: {} walls sized, {} of them thicker than the least, none found {} times, {unknown} not judged", room.len(), thinner.len(), none.len());
     [room, thinner, none].map(|all| smallest(all) / MM)
 }
 

@@ -319,7 +319,7 @@ fn a_tank_with_nothing_to_give_comes_first() {
     let worked = worked(case("no alcohol, for 600 s")).expect("the supplied article closes");
     let used = |line: &MarginLine| line.used.map_or(f64::NAN, |used| used[0]);
     let first = line(&worked.design, "alcohol.left").map_or(f64::NAN, used);
-    let others = lines(&worked.design).filter(|line| line.limit.is_some() && name(line) != "alcohol.left");
+    let others = lines(&worked.design).filter(|line| line.limit.is_some() && name(line) != "alcohol.left"); // not a limit: a line without one uses no share of it
     let rivals: Vec<String> = others.filter(|line| used(line).partial_cmp(&first) != Some(Ordering::Less)).map(name).collect(); // not a limit: which of two comes first
     println!("alcohol.left uses {first}, and no less does {rivals:?}");
     report("BEN-24", "no alcohol, for 600 s: lines that use as much of their limit as alcohol.left", rivals.len() as f64);
