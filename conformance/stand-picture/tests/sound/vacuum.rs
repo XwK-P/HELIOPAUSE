@@ -66,6 +66,7 @@ fn nothing_is_left_once_the_air_is_gone() {
     // Until then even the farthest of the three hears what was on its way.
     let after = loudest(7.0, 9.0, scene);
     let before = loudest(0.0, 2.0, scene);
+    // not a limit: nothing at all to hear
     report("CON-15", "loudest pressure outside from 5 s after the air has gone, with everything going on", if before == 0.0 { f64::NAN } else { after });
 }
 
@@ -84,6 +85,7 @@ fn recorded(recording: Recording) -> f64 {
             .collect();
         speakers(Range::Wide, &frames)
     };
+    // not a limit: nothing at all to hear
     if hear(1.0).loudest(0.0, 8.0) == 0.0 { f64::NAN } else { hear(0.0).loudest(0.0, 8.0) }
 }
 

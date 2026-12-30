@@ -61,6 +61,7 @@ impl Sound {
 
     /// How many samples of the two are not the same. Not a number if one is longer, or if there is nothing to hear in one.
     pub fn differ(&self, other: &Sound) -> f64 {
+        // not a limit: nothing at all to hear
         let silent = |sound: &Sound| sound.samples.iter().all(|x| *x == 0.0);
         if self.samples.len() != other.samples.len() || silent(self) || silent(other) {
             return f64::NAN;
@@ -82,6 +83,7 @@ pub fn render(mut synth: Synth, frames: &[Frame], mut show: impl FnMut(&mut Synt
         show(&mut synth, frame);
         until += frame.2;
         let from = samples.len();
+        // not a limit: a picture ends with the sample nearest to its time
         samples.resize(2 * (until * f64::from(rate)).round() as usize, 0.0);
         play(&mut synth, &mut samples[from..]);
     }

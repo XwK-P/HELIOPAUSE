@@ -54,7 +54,7 @@ fn another_program_sounds_the_same() {
     let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("another-program.samples");
     let this = std::env::current_exe().expect("a program knows where it is");
     let ended = Command::new(this).args(["repeat::another_program_sounds_the_same", "--exact"]).env(LEAVE_IT, &path).status();
-    let left = std::fs::read(&path).unwrap_or_default();
+    let left = std::fs::read(&path).unwrap_or_default(); // not a limit: `differ` takes nothing for no measurement
     std::fs::remove_file(&path).ok();
     let samples = left.as_chunks::<4>().0.iter().map(|x| f32::from_le_bytes(*x)).collect();
     let differ = sound.differ(&Sound { samples, rate: RATE });

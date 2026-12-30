@@ -74,6 +74,7 @@ fn left_over(source: Source, clocks: &[f64], begins: fn(f64) -> f64, listened: f
         let with = pressure(&played(END, PICTURE, at_a(), clock, |t| source.since(begins(*fast), windy(t))));
         let without = pressure(&played(END, PICTURE, at_a(), clock, windy));
         let ambience = without.loudest(END - 2.0, END);
+        // not a limit: nothing at all to hear
         if heard.is_nan() || ambience == 0.0 { f64::NAN } else { with.without(&without).loudest(listened, END) }
     }))
 }

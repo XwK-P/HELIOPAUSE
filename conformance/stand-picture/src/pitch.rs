@@ -49,6 +49,7 @@ pub fn higher(sound: &[f64], than: &[f64]) -> f64 {
     // The spread of the distance between the two curves, if this one is so many parts of an octave higher. A higher band
     // holds more of the sound's ups and downs, and counts for more.
     let misfit = |shift: i32| {
+        // not a limit: the bands that both curves have
         let pairs = (0..BANDS as i32).filter_map(|i| Some((i, other[i as usize], this.get(usize::try_from(i + shift).ok()?)?)));
         let mut sums = [0.0; 3];
         for (i, a, b) in pairs {

@@ -70,7 +70,9 @@ fn the_manifest_has_no_sound_of_an_engine() {
     let mut found = Vec::new();
     for ledger in shipped.iter().filter(|path| path.file_name().is_some_and(|name| name == "licenses.toml")) {
         let entries: toml::Table = text(ledger).parse().expect("the ledger is TOML");
+        // not a limit: a ledger may be without assets
         for asset in entries.get("asset").and_then(|assets| assets.as_array()).into_iter().flatten() {
+            // not a limit: an asset may be without this line
             let word = |key: &str| asset.get(key).map(ToString::to_string).unwrap_or_default();
             let is_sound = word("use").contains("sound-effect") || sounds.iter().any(|ending| word("files").to_lowercase().contains(&format!(".{ending}")));
             if is_sound && ["id", "files", "source"].iter().any(|key| names_an_engine(&word(key))) {
