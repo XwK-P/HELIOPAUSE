@@ -154,14 +154,15 @@ What a machine can't measure is on the feel list: whether the cut to the Console
 
 ## 7.6 What this document needs from others
 
-**Done with this change,** in files that their owners lent us: type 46 `person` in REC 3.4 with its causes and its words, the same row in PRE-M10 of the simulation's document 15, "1 to 46" in the Record's `check_traces.py`, REC 5.3, 5.7, 10.2, 10.7 and 12 brought into line with documents 3 and 5 here, `crew` of BEN 9.4 at 1 to 1 for release 1 until Puyang answers, and the owners of the 25 checks in `docs/production/packages.toml`, written by the production thread.
+**Done in the change that brought this folder in,** in files that their owners lent us: type 46 `person` in REC 3.4 with its causes and its words, the same row in PRE-M10 of the simulation's document 15, "1 to 46" in the Record's `check_traces.py`, REC 5.3, 5.7, 10.2, 10.7 and 12 brought into line with documents 3 and 5 here, `crew` of BEN 9.4 at 1 to 1 for release 1 until Puyang answers, and the owners of the 25 checks in `docs/production/packages.toml`, written by the production thread.
+
+**Done since, by their own threads:** PAC 3.2 has the seven reasons of 2.4 in the place of its two, PAC 10.2 the three more triggers for the question into the silence (5.4), and PAC 10.7 "when they can't act" in the place of "when they are hurt or unconscious" (pull request 157).
 
 **Still asked for,** each from the thread that owns it:
 
 - **The technical design** (taken over by its thread): that a silent flight with somebody aboard hasn't ended while anybody aboard doesn't answer, and that from the frame in which nobody aboard can act a vehicle's events, alerts and end count for the ground as they do with no crew aboard (5.3, 5.6). Its document 04, sections 2 and 5. REC 1.2 and 10.7 say the first with this change, in their author's words.
 - **The simulation** (settled, and in that folder's next change): the multiplier scales the nine thresholds no longer and isn't shown (1.3), a tolerance that is drawn again comes from the seed, the person's number and the count of their cases, and CRW-M18 says that the days off are this document's (5.7). The days themselves, and the 60 days for a dose, came from that thread. **One thing there has no owner,** and 7.8 has it: what ends each state in which a person can't act.
-- **Procedures:** the seven reasons of 2.4 in the place of its two, three triggers more for the question into the silence (5.4), and in PAC 10.7 "when they can't act" in the place of "when they are hurt or unconscious", because somebody who is hurt and awake speaks.
-- **The campaign:** "the first flight controller" in CAM 1.5 and 2.14, because only CONTROL is there on the first day (1.2).
+- **The campaign:** "the first flight controller" in CAM 1.5 and 2.14, which say flight controllers in the plural, because only CONTROL is there on the first day (1.2).
 - **The art, sound and interface direction** (agreed): the cut of 5.3, a voice for life, and the rule for outside a vehicle in its section 7. New: the coating of the capsule's window (7.3), and the words of 4.4 and 4.5 as the final ones of its section 5, which IFC leaves open.
 - **The Bench:** `crew` back to 1 to 3 if Puyang says yes to figures (7.3).
 - **Sites** (agreed): the training building with its simulator and its crew of 6, the board of 10, the ship's 15 knots and the longest wait for a splashdown, which its script now works out as 19 hours with one ship, 13 with two and 9 with three. Its 8.8 lets "Ask for pilots" book the building in the same Commit where none stands, since building it takes 120 days, so the player still has one decision and the training waits for the building (1.2).
