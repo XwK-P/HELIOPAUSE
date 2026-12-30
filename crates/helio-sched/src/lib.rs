@@ -12,37 +12,25 @@ mod random;
 #[cfg(test)]
 mod tests;
 
+mod whole;
+
 use alloc::collections::BTreeMap;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use ahead::Ahead;
-pub use helio_command::{Malformed, SourceId};
+pub use helio_command::{Command, Malformed, Refusal, SourceId, Stamped};
+pub use helio_data::{DataHash, StaticData};
 use helio_ephemeris::Ephemeris;
 use helio_frames::BodyId;
+pub use helio_record::ObjectId;
 use helio_time::{GRID_TICKS, SimDuration, SimTime};
-use helio_world::campaign::{Command, DataHash, ObjectId, Stamped, StateHash, World};
+use helio_world::campaign::{StateHash, World};
+pub use whole::{Executor, Need, OneThread, Published, Rehearsed, Reset};
 
 /// How long before an event an object changes regime, and the longest such time of any kind. The search always goes this far
 /// past the clock, because results depend on it (docs/tech/02, section 6).
 pub const LEAD: SimDuration = SimDuration::from_seconds(60);
-
-/// What never changes during a campaign: today the planets alone.
-pub struct StaticData {
-    pub ephemeris: Ephemeris,
-    hash: DataHash,
-}
-
-impl StaticData {
-    pub fn new(ephemeris: Ephemeris) -> StaticData {
-        let hash = DataHash(ephemeris.digest());
-        StaticData { ephemeris, hash }
-    }
-
-    pub fn hash(&self) -> DataHash {
-        self.hash
-    }
-}
 
 /// How much one call of `advance` may do. It changes how far the call gets, never the result of getting there.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -60,7 +48,7 @@ pub struct EventId {
     pub at: SimTime,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Progress {
     /// The clock is at the last grid time that is not after the one asked for, nor after the end of the known sky.
     Reached(SimTime),
@@ -69,6 +57,8 @@ pub enum Progress {
     RanOutOfEffort(SimTime),
     /// The numbers of this object aren't finite soon after the clock. The World stays as it is, and no call gets any further.
     Fault(SimTime, ObjectId),
+    /// The clock waits for data that isn't in memory.
+    NeedsData(SimTime, Vec<Need>),
     /// The World was made with other planets.
     WrongData,
 }
@@ -77,8 +67,8 @@ pub enum Progress {
 pub enum What {
     /// The craft has passed a point of its path, or hit something.
     Flight(sim_orbit::EventKind, BodyId),
-    /// A command came to a craft that no longer exists, or named a body that this sky doesn't have.
-    Refused,
+    /// A command had no effect. The object is what it named, or 0 if it named none.
+    Refused(Refusal),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -93,7 +83,10 @@ pub struct Event {
 /// What has happened since the last one was taken, for the campaign file.
 #[derive(Clone, Debug, Default)]
 pub struct HistoryBatch {
+    /// Of craft that coast.
     pub events: Vec<Event>,
+    /// The rows of the Record (docs/design/record/03-the-log.md). `stand/runtime` writes the first.
+    pub rows: helio_record::HistoryBatch,
 }
 
 /// A World, plus what can be worked out from it again.
@@ -131,8 +124,10 @@ impl Runner {
         Ok(())
     }
 
-    /// Moves the clock toward `until`. How the time is split between calls changes nothing.
-    pub fn advance(&mut self, until: SimTime, data: &Arc<StaticData>, effort: Effort) -> Progress {
+    /// Moves the clock toward `until`. How the time is split between calls changes nothing, and neither does the order in which
+    /// the executor runs what it is given. Nothing is split up for it yet.
+    pub fn advance(&mut self, until: SimTime, data: &Arc<StaticData>, effort: Effort, exec: &dyn Executor) -> Progress {
+        let _ = exec;
         if data.hash() != self.world.data {
             return Progress::WrongData;
         }
@@ -172,9 +167,11 @@ impl Runner {
                     let is_there = origin.is_none_or(|body| sky.bodies().any(|(known, _)| known == body));
                     match self.world.crafts.0.get_mut(&id).filter(|_| is_there) {
                         Some(craft) => self.ahead.entry(id).or_default().hold(craft, origin, sky, self.world.clock, &mut self.evaluations),
-                        None => self.log(self.world.clock, id, What::Refused),
+                        None => self.log(self.world.clock, id, What::Refused(Refusal::NoSuchThing)),
                     }
                 }
+                // This World has crafts that coast and nothing else that could be asked.
+                other => self.log(self.world.clock, other.object().unwrap_or_default(), What::Refused(Refusal::NoSuchThing)),
             }
         }
     }

@@ -1,9 +1,7 @@
 //! Reads the requests and carries them out.
 
-use helio_command::{ChannelId, Throw};
-use helio_ui_console::{Channel, Instrument, Panel, Scale};
-use helio_view::Unit;
-use helio_view::console::{ConsoleView, Position, Reading};
+use helio_record::{ChannelId, Unit};
+use helio_ui_console::{Channel, Instrument, Panel, Position, Reading, Scale, Shown, Throw};
 use serde_json::{Map, Value};
 
 /// The place of the one panel that is open.
@@ -82,7 +80,7 @@ fn unit(symbol: &str) -> Result<Unit, String> {
     })
 }
 
-fn view(mut request: Keys) -> Result<ConsoleView, String> {
+fn view(mut request: Keys) -> Result<Shown, String> {
     let reading = |mut keys: Keys| {
         let channel = ChannelId::new(&keys.text("address")?);
         let live = if keys.is_null("value") { keys.take("value").map(|_| None)? } else { Some(keys.number("value")?) };
@@ -93,7 +91,7 @@ fn view(mut request: Keys) -> Result<ConsoleView, String> {
         let position = Position { channel: ChannelId::new(&keys.text("address")?), on: keys.flag("on")? };
         keys.end().map(|()| position)
     };
-    let view = ConsoleView { readings: request.each("readings", reading)?, switches: request.each("switches", switch)? };
+    let view = Shown { readings: request.each("readings", reading)?, switches: request.each("switches", switch)? };
     request.end().map(|()| view)
 }
 

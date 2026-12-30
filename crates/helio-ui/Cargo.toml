@@ -11,7 +11,8 @@ workspace = true
 
 [dependencies]
 glam.workspace = true
-helio-time.workspace = true
 helio-command.workspace = true
-helio-view.workspace = true
+helio-content.workspace = true
 helio-shape.workspace = true
+helio-time.workspace = true
+helio-view.workspace = true

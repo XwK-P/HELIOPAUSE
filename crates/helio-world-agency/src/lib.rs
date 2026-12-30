@@ -1,0 +1,115 @@
+//! What the agency's people do and by when: the jobs of a Site, one after another, and what its stores hold
+//! (docs/design/articles/05-a-firing.md, section 5.7). A part of the World.
+#![no_std]
+extern crate alloc;
+
+use alloc::string::String;
+use alloc::sync::Arc;
+use alloc::vec::Vec;
+
+use helio_content::Site;
+use helio_math::digest::Digest;
+use helio_math::state::Hashed;
+use helio_record::{JobId, ObjectId, TestId};
+use helio_time::SimTime;
+
+helio_math::state! {
+    /// A job that waits or is done now.
+    #[derive(Clone, Debug, PartialEq)]
+    pub struct Job {
+        saved pub id: JobId,
+        /// By the name of the Site file, such as `check_out`.
+        saved pub job: String,
+        /// The one that booked it.
+        saved pub test: Option<TestId>,
+        saved pub unit: Option<ObjectId>,
+        /// Of one person's work.
+        saved pub hours: f64,
+        saved pub begins: SimTime,
+        saved pub ends: SimTime,
+    }
+}
+
+/// What somebody orders.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Order {
+    pub job: String,
+    pub hours: f64,
+    pub test: Option<TestId>,
+    pub unit: Option<ObjectId>,
+}
+
+/// The work of one Site.
+#[derive(Clone, Debug)]
+pub struct Calendar {
+    /// The object that the Site is in the World.
+    pub site: ObjectId,
+    pub file: Arc<Site>,
+    /// In the order in which they are done.
+    jobs: Vec<Job>,
+    /// What each store holds, kg, and since when it fills up again.
+    stores: Vec<(f64, SimTime)>,
+    next: u64,
+}
+
+impl Calendar {
+    /// Nobody works, and the stores are full.
+    pub fn new(site: ObjectId, file: Arc<Site>, at: SimTime) -> Calendar {
+        let stores = file.stores.iter().map(|store| (store.holds, at)).collect();
+        Calendar { site, file, jobs: Vec::new(), stores, next: 0 }
+    }
+
+    /// Books jobs, each behind the one that the Site file names.
+    pub fn book(&mut self, orders: &[Order], at: SimTime) -> Vec<JobId> {
+        let _ = (orders, at, &mut self.next);
+        unimplemented!("stand/calendar")
+    }
+
+    /// Takes away what a test had booked and nobody has begun.
+    pub fn cancel(&mut self, test: TestId) {
+        let _ = test;
+        unimplemented!("stand/calendar")
+    }
+
+    /// Takes the jobs out that are done by this time, in the order in which they ended.
+    pub fn done(&mut self, by: SimTime) -> Vec<Job> {
+        let _ = by;
+        unimplemented!("stand/calendar")
+    }
+
+    /// Takes this much out of a store, and gives what there was if that is less.
+    pub fn take(&mut self, store: &str, amount: f64, at: SimTime) -> f64 {
+        let _ = (store, amount, at);
+        unimplemented!("stand/calendar")
+    }
+
+    /// kg.
+    pub fn left(&self, store: &str, at: SimTime) -> Option<f64> {
+        let _ = (store, at, &self.stores);
+        unimplemented!("stand/calendar")
+    }
+
+    pub fn jobs(&self) -> &[Job] {
+        &self.jobs
+    }
+
+    /// The next moment at which a job begins or ends.
+    pub fn next_change(&self, after: SimTime) -> Option<SimTime> {
+        self.jobs.iter().flat_map(|job| [job.begins, job.ends]).filter(|at| *at > after).min()
+    }
+
+    /// When a stand is free again. Nothing if it is.
+    pub fn busy_until(&self, work: &str, at: SimTime) -> Option<SimTime> {
+        let _ = (work, at);
+        unimplemented!("stand/calendar")
+    }
+}
+
+impl Hashed for Calendar {
+    fn walk(&self, d: &mut Digest) {
+        self.site.walk(d);
+        self.jobs.walk(d);
+        self.stores.walk(d);
+        d.word(self.next);
+    }
+}

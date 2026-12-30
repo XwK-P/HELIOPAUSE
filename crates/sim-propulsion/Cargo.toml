@@ -12,3 +12,4 @@ workspace = true
 [dependencies]
 helio-math.workspace = true
 helio-packets.workspace = true
+helio-record.workspace = true

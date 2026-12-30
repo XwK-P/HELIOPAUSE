@@ -38,27 +38,49 @@ conformance-register = { path = "conformance/register" }
 
 helio = { path = "crates/helio" }
 helio-audio = { path = "crates/helio-audio" }
+helio-belief = { path = "crates/helio-belief" }
+helio-belief-why = { path = "crates/helio-belief-why" }
 helio-command = { path = "crates/helio-command" }
+helio-content = { path = "crates/helio-content" }
+helio-content-load = { path = "crates/helio-content-load" }
+helio-content-tiles = { path = "crates/helio-content-tiles" }
 helio-core = { path = "crates/helio-core" }
+helio-data = { path = "crates/helio-data" }
+helio-design = { path = "crates/helio-design" }
 helio-driver = { path = "crates/helio-driver" }
 helio-ephemeris = { path = "crates/helio-ephemeris" }
 helio-frames = { path = "crates/helio-frames" }
 helio-math = { path = "crates/helio-math" }
 helio-packets = { path = "crates/helio-packets" }
+helio-procedure = { path = "crates/helio-procedure" }
+helio-record = { path = "crates/helio-record" }
 helio-render = { path = "crates/helio-render" }
+helio-render-planet = { path = "crates/helio-render-planet" }
 helio-render-plume = { path = "crates/helio-render-plume" }
+helio-render-sky = { path = "crates/helio-render-sky" }
+helio-save = { path = "crates/helio-save" }
 helio-sched = { path = "crates/helio-sched" }
 helio-seen = { path = "crates/helio-seen" }
+helio-seen-example = { path = "crates/helio-seen-example" }
 helio-session = { path = "crates/helio-session" }
 helio-shape = { path = "crates/helio-shape" }
+helio-terrain = { path = "crates/helio-terrain" }
+helio-tiles = { path = "crates/helio-tiles" }
 helio-time = { path = "crates/helio-time" }
 helio-ui = { path = "crates/helio-ui" }
+helio-ui-bench = { path = "crates/helio-ui-bench" }
 helio-ui-console = { path = "crates/helio-ui-console" }
+helio-ui-record = { path = "crates/helio-ui-record" }
 helio-units = { path = "crates/helio-units" }
 helio-view = { path = "crates/helio-view" }
+helio-view-example = { path = "crates/helio-view-example" }
 helio-world = { path = "crates/helio-world" }
+helio-world-agency = { path = "crates/helio-world-agency" }
+sim-atmosphere = { path = "crates/sim-atmosphere" }
+sim-failure = { path = "crates/sim-failure" }
 sim-orbit = { path = "crates/sim-orbit" }
 sim-propulsion = { path = "crates/sim-propulsion" }
+sim-structure = { path = "crates/sim-structure" }
 
 [profile.dev]
 opt-level = 1
@@ -98,6 +120,9 @@ unused_must_use = "deny"
 # The size limits of docs/tech/07, section 9. The numbers are in clippy.toml.
 too_many_lines = "warn"
 cognitive_complexity = "warn"
+# What the core may not use, by the list in clippy.toml. Elsewhere it is allowed, and `cargo xtask verify` forbids it in the core.
+disallowed_methods = "allow"
+disallowed_types = "allow"
 
 [workspace.lints.cargo]
 # Every crate has its line above before anything needs it, so that threads don't edit this file at the same time.

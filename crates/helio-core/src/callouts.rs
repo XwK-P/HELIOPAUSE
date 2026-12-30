@@ -2,8 +2,8 @@
 
 use alloc::format;
 use alloc::string::String;
-use helio_command::CutoffCause;
-use helio_view::{Callout, Speaker};
+use helio_command::night::CutoffCause;
+use helio_view::night::{Callout, Speaker};
 use helio_world::{Line, Said};
 
 pub fn callout(said: &Said) -> Callout {

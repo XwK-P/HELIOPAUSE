@@ -2,7 +2,10 @@
 //!
 //! The clock follows real time in 10 ms steps. The picture is one step behind, so a command given
 //! now can still take hold in the next step (docs/tech/01, section 5).
+//!
+//! What stands at the head of this crate drives the night engine. The whole game's is in [`campaign`].
 
+pub mod campaign;
 mod rehearsal;
 
 use std::sync::Arc;

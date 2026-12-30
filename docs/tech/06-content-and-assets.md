@@ -24,28 +24,29 @@ The files of the Stand (section 7) grow once, at the Seat, by what a vehicle tha
 `helio-shape` is a core library that uses only `helio-math`: no GPU, files or clock. Rejected: meshes modeled offline, which cannot follow a parameter; a solid-modeling kernel such as OpenCascade, a large C++ dependency with no promise of identical results across platforms.
 
 ```rust
-fn build_physical(def: &ShapeDef, p: &Params) -> Result<Physical, ShapeError>;
-fn build_mesh(def: &ShapeDef, p: &Params, level: Level) -> Result<Mesh, ShapeError>;
-fn layout_console(channels: &[ChannelAnchor], rules: &ConsoleRules) -> ConsoleDef;
+fn build_physical(def: &ShapeDef) -> Result<Physical, ShapeError>;
+fn build_mesh(def: &ShapeDef, level: Level) -> Result<Mesh, ShapeError>;
+fn layout_console(of: &ConsoleOf, rules: &ConsoleRules) -> ConsoleDef;
+fn change(of: &ConsoleOf, asked: &Change) -> Result<Changes, NoChange>;
 
+struct ShapeDef { /* the pieces of a part, every field a number by now */ }
 struct Physical {                 // f64, SI, part frame
     elements: Vec<Element>,
-    stations: Vec<Station>,       // x, section area, second moments, thickness, material
-    collision: Vec<ConvexPiece>,
-    attach: Vec<AttachPoint>,     // stable id, kind, frame, diameter, clearance volume
-    channels: Vec<ChannelAnchor>, // address, type, position
+    stations: Vec<Station>,       // along, section area, second moments, thickness
+    collision: Vec<Vec<DVec3>>,   // the corners of each convex piece
+    attach: Vec<AttachPoint>,     // stable id, kind, place, axis, diameter
 }
 struct Element {
-    material: MaterialId,
-    wall_volume: f64,
-    fill_table: Vec<(f64, f64, [f64; 3])>, // fill height, enclosed volume, centroid
+    name: String, material: String,
+    mass: f64, wall_volume: f64,
+    fill: Vec<(f64, f64, DVec3)>,          // fill height, enclosed volume, centroid
     outer_area: f64, inner_area: f64,
-    centroid: [f64; 3],
+    center: DVec3,
     second_moments: [f64; 6],              // of the wall, per unit density
 }
 ```
 
-- **Physics never depends on pictures.** The core calls `build_physical` synchronously when a block is committed; it has no level argument. `sim-structure` multiplies by density, adds fluids and owns mass ([foundations](../simulation/00-foundations.md), section 6). Where a family's schema has the figure `dry_mass`, that figure is the mass: every element's share is scaled by one factor, so that they add up to it.
+- **Physics never depends on pictures.** The core calls `build_physical` synchronously when a block is committed; it has no level argument. Each piece brings its density. `sim-structure` adds fluids and owns the mass of a vehicle ([foundations](../simulation/00-foundations.md), section 6). Where a family's schema has the figure `dry_mass`, that figure is the mass: every element's share is scaled by one factor, so that they add up to it.
 - **Meshes belong to the shell.** `build_mesh` runs on worker threads, cached by a hash of definition, parameters, level and library version. The old mesh shows until the new one is ready. Targets shared with [03-rendering-and-planets.md](03-rendering-and-planets.md), unmeasured: 100 ms per Article, 1 s per vehicle.
 - **Integrals are exact**: closed-form or polygon integrals, never sampled from triangles. A shell has constant thickness along the surface normal.
 - **No volume is counted twice.** There are no general boolean operations, only parametric openings (hatch, vent, window). Features meet at a declared joint that trims one to the other's surface: a bracket ends on the skin, truss members at the node fitting.
@@ -68,7 +69,7 @@ struct Element {
 2. Profiles are built-in generators with named arguments: `bell` (throat and exit diameter, length percent), `chamber` (throat diameter, contraction ratio, length), `dome` (diameter, aspect: depth over radius), `ogive`, `cone`, `polyline`.
 3. Wall thickness is always a field: a number, or an expression, which may name a parameter that was sized at the Bench ([section 7.3](#73-the-design-calculation)). Sizing ends there. `build_physical` takes the number as it stands, and in a running World `sim-structure` judges it against true loads and never changes it.
 
-**Consoles.** `layout_console` takes the channels of a whole vehicle. A channel is one commandable or measured quantity with an address such as `engine[3].chamber_pc`, shared with Commands and Procedures ([05-procedures-and-mods.md](05-procedures-and-mods.md)). The generator groups channels by system, picks an instrument by channel type (guarded switch, gauge, tape, annunciator), places by criticality, and folds identical units into one bank. Player edits are an overlay keyed by instrument id, re-applied after regeneration; an edit whose channel has gone is reported. The lever of a switch shows the ordered position. The view changes it as soon as `apply` takes the command, and changes it back if the command is refused. What the craft itself reports is shown by the reading beside the switch.
+**Consoles.** `layout_console` takes a `ConsoleOf`: the parts of a stand or a whole vehicle in their banks, their channels, which of them the text moves first, and what the player has changed. It gives the place of everything in whole cells ([Procedures design](../design/procedures/05-the-console.md), sections 5.1 to 5.8). A channel is one commandable or measured quantity with an address such as `engine[3].chamber_pc`, shared with Commands and Procedures ([05-procedures-and-mods.md](05-procedures-and-mods.md)). The generator groups channels by system, picks an instrument by channel type (guarded switch, gauge, tape, annunciator), places by criticality, and folds identical units into one bank. Player edits are an overlay keyed by channel, kept with the draft or the vehicle and re-applied after regeneration; an edit whose channel has gone is reported. `change` carries out one edit or says why it isn't allowed. The lever of a switch shows the ordered position. The view changes it as soon as `apply` takes the command, and changes it back if the command is refused. What the craft itself reports is shown by the reading beside the switch.
 
 ## 3. Making generated hardware read as real
 

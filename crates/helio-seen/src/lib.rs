@@ -4,7 +4,9 @@
 extern crate alloc;
 
 use alloc::vec::Vec;
+use helio_math::DVec3;
 use helio_packets::Plume;
+use helio_record::{DefinitionHash, ObjectId};
 use helio_time::SimTime;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -73,10 +75,89 @@ impl SiteAir {
     }
 }
 
+/// Where something is and how it is turned, in meters of the scene around the stand. A vehicle that leaves it gets a frame with
+/// the Seat.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Pose {
+    pub at: DVec3,
+    /// A unit quaternion: x, y, z, w.
+    pub turn: [f64; 4],
+}
+
+impl Default for Pose {
+    fn default() -> Pose {
+        Pose { at: DVec3::ZERO, turn: [0.0, 0.0, 0.0, 1.0] }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Wholeness {
+    #[default]
+    Whole,
+    /// It still stands where it stood, and doesn't work any more.
+    Broken,
+    /// Only pieces are left of it.
+    Gone,
+}
+
+/// A unit that stands somewhere: an engine, a tank. Its shape follows from its block.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct UnitFx {
+    pub unit: ObjectId,
+    pub block: DefinitionHash,
+    /// The number that is painted on it.
+    pub serial: u32,
+    pub wholeness: Wholeness,
+    pub pose: Pose,
+    /// How thick the frost on its skin is, m.
+    pub frost: f64,
+    /// Of its skin, K.
+    pub skin: f64,
+    /// Firings it has had, for the marks of heat on it.
+    pub firings: u32,
+    /// Its place in `engines`, if it is one that runs.
+    pub engine: Option<u32>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum VisualKind {
+    /// Gas under pressure tears its vessel open.
+    #[default]
+    Burst,
+    /// Spilled propellants burn at once.
+    Fireball,
+    /// The flame comes through the side of a wall.
+    BurnThrough,
+    /// Something comes off, such as blades or a line.
+    Shed,
+}
+
+/// Something that is seen and heard at a moment, and isn't a state of a unit.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct VisualEvent {
+    /// Counted up in the campaign, so that nobody draws or plays one twice.
+    pub number: u64,
+    pub at: SimTime,
+    pub kind: VisualKind,
+    pub unit: ObjectId,
+    /// In the scene.
+    pub place: DVec3,
+    /// What it sets free, J.
+    pub energy: f64,
+    /// Of the propellants that burn or fly off, kg.
+    pub propellant: f64,
+    /// Of the pieces, kg.
+    pub pieces: f64,
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Seen {
     pub time: SimTime,
     pub engines: Vec<EngineFx>,
     pub stand: StandFx,
     pub air: SiteAir,
+    /// What stands on the stand.
+    pub units: Vec<UnitFx>,
+    /// Those of the last ten seconds, the oldest first.
+    pub events: Vec<VisualEvent>,
 }

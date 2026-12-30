@@ -120,6 +120,21 @@ impl<T: Hashed> Hashed for Vec<T> {
     }
 }
 
+impl<T: Hashed, const N: usize> Hashed for [T; N] {
+    fn walk(&self, d: &mut Digest) {
+        for value in self {
+            value.walk(d);
+        }
+    }
+}
+
+impl<A: Hashed, B: Hashed> Hashed for (A, B) {
+    fn walk(&self, d: &mut Digest) {
+        self.0.walk(d);
+        self.1.walk(d);
+    }
+}
+
 impl<A: Hashed, B: Hashed, C: Hashed> Hashed for (A, B, C) {
     fn walk(&self, d: &mut Digest) {
         self.0.walk(d);

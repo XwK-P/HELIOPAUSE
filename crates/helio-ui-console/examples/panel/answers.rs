@@ -1,7 +1,6 @@
 //! Writes what a panel asked for and everything it draws.
 
-use helio_command::Throw;
-use helio_ui_console::{Color, Control, Kind, Mark, Panel, Part, Rect, Shape, Stroke};
+use helio_ui_console::{Color, Control, Kind, Mark, Panel, Part, Rect, Shape, Stroke, Throw};
 use serde_json::{Map, Value, json};
 
 pub fn answer(panel: &Panel, command: Option<Throw>) -> Value {
@@ -74,6 +73,7 @@ fn color(color: Color) -> &'static str {
         Color::Dim => "dim ink",
         Color::Hand => "hand",
         Color::Caution => "caution",
+        Color::Warning => "warning",
     }
 }
 

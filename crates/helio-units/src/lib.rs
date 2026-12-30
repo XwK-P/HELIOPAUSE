@@ -1,7 +1,17 @@
-//! Physical constants, and the units of the documents turned into ours (docs/simulation/00-foundations.md, section 3).
+//! Physical constants, the units of the documents turned into ours (docs/simulation/00-foundations.md, section 3), and the grammar
+//! of numbers and expressions that content files and Procedures share (docs/tech/05, section 5).
 //!
 //! The simulation computes in SI alone. The constants are those of docs/simulation/reference/constants.md.
 #![no_std]
+extern crate alloc;
+
+mod dimension;
+mod expression;
+mod step;
+
+pub use dimension::Dimension;
+pub use expression::{Address, Expression, Index, Segment, Sign, Written, Wrong};
+pub use step::Step;
 
 /// Speed of light, m/s. Exact.
 pub const LIGHT: f64 = 299_792_458.0;
@@ -34,6 +44,12 @@ mod tests {
     #[test]
     fn light_takes_the_known_time_for_an_au() {
         assert!((AU / LIGHT - 499.004_784).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_force_over_an_area_is_a_pressure() {
+        assert_eq!(Dimension::FORCE.over(Dimension::AREA), Dimension::PRESSURE);
+        assert_eq!(Dimension::PRESSURE.times(Dimension::AREA).id(), Some("force"));
     }
 
     #[test]

@@ -1,8 +1,8 @@
 //! Committing to a firing in two movements: lift the guard, then throw the switch (game design 5.7).
 //! The same key or button cuts a running engine off.
 
-use helio_command::{Command, Event, EventKind};
-use helio_view::{Step, View};
+use helio_command::night::{Command, Event, EventKind};
+use helio_view::night::{Step, View};
 
 /// How long it takes to lift the guard, s.
 pub const LIFT: f32 = 0.8;

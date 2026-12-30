@@ -2,8 +2,8 @@
 
 mod report;
 
-use helio_command::Command;
-use helio_view::{Step, View};
+use helio_command::night::Command;
+use helio_view::night::{Step, View};
 
 pub use report::{Card, GoAhead, Machine, PassTime, PassTimes, Report, gather, summary};
 

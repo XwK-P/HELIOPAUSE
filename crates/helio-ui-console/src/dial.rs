@@ -2,14 +2,12 @@
 
 use std::f64::consts::FRAC_PI_4;
 
-use helio_command::ChannelId;
-use helio_view::Unit;
-use helio_view::console::Reading;
+use helio_record::{ChannelId, Unit};
+use helio_ui::draw::{Color, Face, Line, Point, Rect, Shape, Stroke, toward};
 
-use crate::geometry::{Point, Rect, toward};
+use crate::Reading;
 use crate::hatching::Sector;
-use crate::lettering::{Face, Line};
-use crate::mark::{Color, Kind, Mark, Shape, Stroke};
+use crate::mark::{Kind, Mark};
 use crate::scale::{SAME, Tick, digits, printed, ticks};
 use crate::sizes::Sizes;
 

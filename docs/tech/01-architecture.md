@@ -63,7 +63,7 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 | Campaign | `helio-command`, `helio-procedure`, `helio-belief`, `helio-world`, `helio-view`, `helio-seen`, `helio-design`, `helio-sched`, `helio-core` | Foundations, physics, earlier campaign crates |
 | Outside the core | `helio-content-load` (reads text files), `helio-save` (the campaign file), `helio-tiles` (which terrain to load, in what order), `helio-driver` (runs the core) | The core, but `helio-tiles` never sees `helio-core` |
 | Shell | `helio-render`, `helio-audio`, `helio-ui`, `helio-session` | Named crates only, see below |
-| Programs and tools | `helio`, `helio-game`, `helio-web` (a preview in the browser, not a platform we release on), `helio-shot` (takes pictures of a scene without a window), `xtask` (our own checks) | Everything. They connect the parts and hold no rules. Only `xtask` may use none of our crates but `conformance-register`, which uses none, so that no other code can judge |
+| Programs and tools | `helio`, `helio-game`, `helio-web` (a preview in the browser, not a platform we release on), `helio-shot` (takes pictures of a scene without a window), `helio-content-tiles` (makes a release's tiles of the ground), `helio-view-example` and `helio-seen-example` (recordings written by hand, [10](10-how-a-test-reaches-each-part.md), section 3), `xtask` (our own checks) | Everything. They connect the parts and hold no rules. Only `xtask` may use none of our crates but `conformance-register`, which uses none, so that no other code can judge |
 
 **A crate is created by the first change that needs it.** We built this whole graph as empty crates with the interface below: it compiles, has no cycles, and the core compiles without Rust's standard library.
 
@@ -74,7 +74,8 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 | `helio-terrain` | The height function, tile decoding and `TileStore`, the tile cache |
 | `helio-shape` | Geometry as plain arrays, with no graphics. It is in the core because mass, collision shape and attachment points come from the same geometry as the picture |
 | `helio-content` | Typed definitions and their checks. Reading text files is outside the core, in `helio-content-load` |
-| `helio-command` | What a player, a Procedure or a program can ask for. Drawing and sound may not depend on it. `helio-view` still does, and stops when The Stand's interfaces have moved what it needs into `helio-record`. From then on the build refuses it for both view crates |
+| `helio-data` | `StaticData`: planets, terrain heights and content together, with one hash |
+| `helio-command` | What a player, a Procedure or a program can ask for. Drawing, sound and both view crates may not depend on it |
 | `helio-belief` | What the agency knows: estimates, bands, predicted paths (simulation documents 14 and 15) |
 | `helio-view`, `helio-seen` | Two halves of what leaves the core: estimates and instruments, and true positions for drawing |
 | `helio-design` | What a design is worth, from its numbers and from what the agency knows: sizing, figures with bands, Margin Sheet and work ([06](06-content-and-assets.md), section 7.3). Pure functions, never given the truth |
@@ -92,7 +93,7 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 
 ## 4. The interface between core and shell
 
-This is the most important boundary in the project. It is small on purpose.
+This is the most important boundary in the project. It is small on purpose. `helio_core::campaign` has it. Which function reaches each part, and what a test hands it, is in [10](10-how-a-test-reaches-each-part.md).
 
 ```rust
 pub struct SimTime(i64);                            // 100 ns ticks of TDB since J2000
@@ -105,20 +106,20 @@ impl Runner {
     fn apply(&mut self, c: Stamped) -> Result<(), Malformed>;
     fn advance(&mut self, until: SimTime, data: &Arc<StaticData>, effort: Effort,
                exec: &dyn Executor) -> Progress;
-    fn publish(&self, data: &StaticData, open: &[VehicleId], before: Option<&Published>) -> Published;
+    fn publish(&self, data: &StaticData, open: &[ObjectId], before: Option<&Published>) -> Published;
     fn take_history(&mut self) -> HistoryBatch;     // to the campaign file
-    fn supply(&mut self, job: RecordHash, result: Arc<JobTimeline>);
-    fn supply_band(&mut self, band: BandHash, result: Arc<Band>); // the band a Commit names (04, section 3)
+    fn supply_band(&mut self, band: BandHash, result: Arc<Prediction>); // what a Commit names (04, section 3)
     fn fork(&self) -> Runner;                       // a copy with an empty batch
-    fn rehearsal(&self, from: Option<&KeptState>, seed: Seed) -> Runner; // from the agency's estimates
-    fn what_if(&self, change: &CauseReset) -> Runner; // after a flight: the truth with one cause reset
+    fn rehearsal(&self, data: &StaticData, what: &Rehearsed, seed: u64) -> Runner; // from the agency's estimates
+    fn what_if(&self, data: &StaticData, resets: &[Reset]) -> Runner; // after a flight: the truth with causes reset
+    fn empty(&mut self);                            // forgets what can be derived again. Changes no result
     fn world(&self) -> &World;                      // for helio-save
     fn hash(&self) -> StateHash;
 }
 
 pub enum Progress {
     Reached(SimTime), Stopped(SimTime, EventId), RanOutOfEffort(SimTime),
-    NeedsData(SimTime, Vec<Need>),                  // a terrain tile, flight job, committed band or table
+    NeedsData(SimTime, Vec<Need>),                  // a terrain tile, flight job or committed band
     WrongData,                                      // the World expects other static data
     Fault(SimTime, ObjectId),                       // this object's numbers go bad soon after (02, section 16)
 }
@@ -133,7 +134,7 @@ pub trait Executor { fn run(&self, count: usize, task: &(dyn Fn(usize) + Sync));
 - **`Stopped`** is how warp ends before danger. The list of reasons is in simulation foundations, section 4.2.
 - **`StaticData`** holds the ephemeris, terrain heights and content. It never changes: a new content pack makes a new `StaticData`, adopted by a logged command that puts its hash in the World ([06](06-content-and-assets.md)). `advance` returns `WrongData` if the two don't match. Its hash covers what the data is, not which tiles happen to be loaded. The tile cache inside can only be filled, from any thread.
 - **Missing data.** If the core needs a height that isn't in memory, `advance` returns `NeedsData` and the clock waits. It never uses a coarser height instead, because then the result would depend on disk speed. Where the installed release ships no heights for a body, its reference surface is the ground, so the clock never waits for a tile that doesn't exist.
-- **`rehearsal` and `what_if`** build a new World and never change an existing one. A rehearsal knows only what the agency believes. From a `KeptState`, which is the craft as the agency estimated it at a kept moment, it is the player's replay from the Last Good Moment, with the causes already revealed set to their true values. `what_if` serves the Why trace after a flight has ended. Its result may show only a time, an action and causes already revealed (foundations, section 7). If the cause lies long before the flight, the copy starts from the flight's starting gate with that one value reset.
+- **`rehearsal` and `what_if`** build a new World and never change an existing one. A rehearsal knows only what the agency believes. From a `KeptState`, which is the craft as the agency estimated it at a kept moment, it is the player's replay from the Last Good Moment, with the causes already revealed set to their true values. That start, and `supply` for a flight job's result, come with the first flights (Handover). `what_if` serves the Why trace after a flight has ended. Its result may show only a time, an action and causes already revealed (foundations, section 7). If the cause lies long before the flight, the copy starts from the flight's starting gate with that one value reset.
 - **`View` and `Seen`.** The view holds predicted paths, instrument values and estimates with their uncertainty. `Seen` holds where things really are, their true trajectories up to the clock included, for drawing and sound. It covers only what is near the seat or Console named by the last logged `Attend`, or near Earth when none is taken. Near means a round trip of light under 0.3 s, about 45,000 km. There the outside view shows where things really are. Consoles, the orbit and Solar System views and any view of something farther away are instruments (game design 9.5): they draw from `View`, which holds the agency's estimate of every craft and Site it tracks, with its band and the time of the last signal. While a job or a table computes a phase of an unattended flight, `View` holds only its plan, and `Seen` nothing of it, until the player opens it ([02](02-simulation-runtime.md), section 11). `open` names the flights that are open, and no hash includes it. They are separate crates so the compiler keeps instruments honest. `publish` shares unchanged parts with the one before.
 - **Truth** beyond what a camera could see, such as a hidden flaw, is in neither. Only debugging tools and the Record's failure analysis read it.
 
