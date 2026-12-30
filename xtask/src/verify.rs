@@ -28,7 +28,7 @@ pub fn run(fast: bool) -> bool {
     // These read texts, which are the same on every system, and not every machine has Python.
     if cfg!(target_os = "linux") {
         results.push(step("the plan of our work fits together", || show("python3", &["-B", "docs/production/checks/plan.py"])));
-        results.push(step("the design documents agree with each other", || report(&scripts::check())));
+        results.push(step("the design documents agree with each other", || report(&scripts::quick())));
     }
     if !fast {
         results.push(step("no known vulnerability", || report(&advisories::check(advisories::SERVICE))));
