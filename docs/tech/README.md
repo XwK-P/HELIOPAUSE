@@ -55,13 +55,15 @@ Choices about the game itself are listed in the [game design document](../design
 
 **Decided on 2026-12-29:** Puyang has judged the night engine (X-01) and likes it, the rule on GitHub that lets only tested changes into the main branch is on, and Puyang has joined Apple's developer program.
 
+**Decided on 2026-12-30:** no Windows gaming PC is rented for now. We build on speeds measured on the Mac mini, and the test on such a PC (X-14) comes with the one that The Seat needs ([09](09-risks-and-first-experiments.md)).
+
 | When | Decision | If you don't answer |
 |---|---|---|
 | Before The Seat, then before orbit and return | A new limit. It covers a rented machine with a graphics card, about $31 a month, and days on a gaming PC, for which we have no quote. Other test machines are free ([07](07-testing-and-build.md)) | The next milestone's code doesn't start. We warn you at 75% and work stops at the limit |
 | Soon | A certificate for test builds, made on your Mac mini, so that players with a Mac can open the game ([07](07-testing-and-build.md), section 6). Everyone who has a signed copy can read the name of your developer account in it | Players with a Mac have to override a warning by hand |
 | When it is built, beside The Stand | Will you judge the view from space to the ground? ([09](09-risks-and-first-experiments.md), X-02) | What builds on that view waits |
 | Before The Stand is judged | Your time and test players. We guess two hours of play per milestone, plus X-02. Someone must find at least eight first-time players per gate and five people who have never coded (X-12) | The milestone waits. The search for the Stand's players began on 29 December 2026 |
-| Before The Seat | A Windows gaming PC for regular use, bought or rented ([08](08-platforms-and-performance.md)) | Rented by the day |
+| Before The Seat | A Windows gaming PC for regular use, bought or rented. The speed test X-14 is its first job ([08](08-platforms-and-performance.md)) | Rented by the day |
 | Before orbit and return | Music, bought or commissioned ([06](06-content-and-assets.md)) | The milestone can't be finished |
 | After orbit and return | The license of a speech tool for the synthetic radio voices, if the one we pick isn't free ([06](06-content-and-assets.md)) | Radio stays as captions unless a free speech tool is good enough |
 | Before orbit and return is finished | Do we sell the game at all, now that its source is open? If so, Early Access, or full releases only? Early Access would mean selling the game at that point, so everything below marked "Before the first public build" would be due by then ([08](08-platforms-and-performance.md)) | Full releases only. Nothing is sold until the first one is finished, including the crossing |
