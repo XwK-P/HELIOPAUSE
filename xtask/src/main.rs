@@ -17,6 +17,7 @@ mod lints;
 mod lock;
 mod numbers;
 mod register;
+mod scripts;
 mod size;
 mod spdx;
 mod store;
@@ -51,6 +52,7 @@ One check alone:
   register    the register says what the documents say, and nothing got looser unseen
   limits      no limit inside an acceptance test
   tuned       no case tests a number it was used to pick
+  scripts     the scripts of the design documents pass (Linux, Python 3.11 or newer)
   licenses    every shipped file has an entry in the license ledger (--fingerprints prints their sha256)
   libraries   every library has a good license, an exact version and a reason
   advisories  no library has a known vulnerability (asks osv.dev)
@@ -133,6 +135,7 @@ fn single(name: &str) -> Option<fn() -> Vec<String>> {
         "register" => register::check,
         "limits" => limits::check,
         "tuned" => tuned::check,
+        "scripts" => scripts::check,
         "licenses" => licenses::check,
         "libraries" => libraries::check,
         "advisories" => || advisories::check(advisories::SERVICE),
