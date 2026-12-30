@@ -1,5 +1,6 @@
 //! Runs the benchmark (experiments X-03 and X-14): no waiting for the screen, a fixed picture size, every
-//! frame timed. Then says what came out, on screen and in two files.
+//! frame timed. Asked for on the command line it fires a second time, with the work that a picture has at a steady rate.
+//! Then says what came out, on screen and in two files.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -9,7 +10,7 @@ use bevy::prelude::*;
 use bevy::render::renderer::{RenderAdapterInfo, RenderDevice};
 use bevy::time::Real;
 use bevy::window::{PresentMode, PrimaryWindow, WindowCloseRequested};
-use helio_ui::benchmark::{MINIMUM, Machine, PassTimes, RECOMMENDED, Report, Sample, Stage, summary};
+use helio_ui::benchmark::{Machine, PassTimes, Report, Sample, Stage, gather, summary};
 
 use crate::desk::{Desk, DeskSystems};
 use crate::picture::Drawn;
@@ -41,7 +42,7 @@ pub struct Bench {
     memory: Arc<Mutex<Option<u64>>>,
     memory_asked: f32,
     graphics_memory: Option<u64>,
-    /// Of this run so far, when it measures more than one quality.
+    /// Of this run so far, when it fires more than once.
     reports: Vec<Report>,
     pub outcome: Option<Outcome>,
 }
@@ -126,6 +127,7 @@ fn finish(mut desk: ResMut<Desk>, mut bench: ResMut<Bench>, adapter: Res<RenderA
     };
     let report = Report {
         test: desk.test,
+        pace: desk.pace,
         build: option_env!("HELIO_BUILD").unwrap_or(env!("CARGO_PKG_VERSION")).into(),
         machine: machine(&adapter),
         quality: desk.quality_name().into(),
@@ -137,26 +139,25 @@ fn finish(mut desk: ResMut<Desk>, mut bench: ResMut<Bench>, adapter: Res<RenderA
         graphics_memory: bench.graphics_memory,
         ..report
     };
-    println!("{}", report.text());
-    bench.reports.push(report.clone());
-    let more = desk.options.benchmark_both && desk.test == RECOMMENDED;
-    // The first result is saved at once, because the second might never come.
-    let reports = if more { bench.reports.clone() } else { std::mem::take(&mut bench.reports) };
-    let saved = save_beside(reports, desk.options.out.clone());
-    if more {
-        desk.test = MINIMUM;
-        desk.session.start_benchmark();
-    } else {
-        bench.outcome = Some(Outcome::Measured(Box::new(report), saved));
+    let first = bench.reports.is_empty();
+    gather(&mut bench.reports, report);
+    let reports = bench.reports.clone();
+    let report = reports.iter().find(|r| r.test == desk.test).cloned();
+    // Every result is saved at once, because the next might never come.
+    let saved = save_beside(reports, desk.options.out.clone(), first);
+    println!("{}", report.as_ref().map_or(String::new(), Report::text));
+    if !desk.fire_again() {
+        bench.reports.clear();
+        bench.outcome = report.map(|report| Outcome::Measured(Box::new(report), saved));
     }
 }
 
 /// Saves on a thread of its own. The first time, a Mac asks the player whether the game may write in their Documents.
-fn save_beside(reports: Vec<Report>, folder: Option<String>) -> Saved {
+fn save_beside(reports: Vec<Report>, folder: Option<String>, first: bool) -> Saved {
     let saved = Saved::default();
     let told = saved.clone();
     std::thread::spawn(move || {
-        let result = save(&reports, folder.as_deref());
+        let result = save(&reports, folder.as_deref(), first);
         match &result {
             Ok(path) => info!("saved {}", path.display()),
             Err(problem) => error!("{problem}"),
@@ -200,15 +201,16 @@ fn machine(adapter: &RenderAdapterInfo) -> Machine {
     }
 }
 
-/// Saves everything that this run has measured so far.
-fn save(reports: &[Report], folder: Option<&str>) -> Result<PathBuf, String> {
+/// Saves everything that this run has measured so far. What an earlier run left there is kept, and the `first` result of
+/// this one makes room.
+fn save(reports: &[Report], folder: Option<&str>, first: bool) -> Result<PathBuf, String> {
     let folder = folder.map(PathBuf::from).or_else(documents).unwrap_or_else(|| PathBuf::from("."));
     let text = folder.join("benchmark.txt");
     let texts: Vec<_> = reports.iter().map(Report::text).collect();
     let head = summary(reports) + "\n";
     let write = || {
         std::fs::create_dir_all(&folder)?;
-        if reports.len() == 1 {
+        if first {
             keep_earlier(&folder)?;
         }
         std::fs::write(&text, head + &texts.join("\n"))?;
@@ -303,6 +305,8 @@ fn amount(text: &str) -> Option<u64> {
 
 #[cfg(test)]
 mod tests {
+    use helio_ui::benchmark::{MINIMUM, Pace, RECOMMENDED, Test};
+
     use super::*;
 
     #[test]
@@ -323,16 +327,20 @@ mod tests {
     }
 
     #[test]
-    fn a_run_of_two_ends_in_one_file() {
+    fn a_run_of_several_firings_ends_in_one_file() {
         let folder = std::env::temp_dir().join(format!("heliopause-benchmark-both-{}", std::process::id()));
         let samples = [(0, Sample { frame: 0.01, ..default() })];
-        let report = |test: helio_ui::benchmark::Test| Report { test, quality: test.quality.into(), ..Report::from_samples(&samples).unwrap() };
-        let reports = [report(RECOMMENDED), report(MINIMUM)];
+        let report = |test: Test, pace| Report { test, pace, quality: test.quality.into(), ..Report::from_samples(&samples).unwrap() };
         for run in [1, 2] {
-            let first = std::fs::read_to_string(save(&reports[..1], folder.to_str()).unwrap()).unwrap();
-            assert!(first.starts_with("Recommended"), "{first}");
-            let text = std::fs::read_to_string(save(&reports, folder.to_str()).unwrap()).unwrap();
-            assert!(text.starts_with("Recommended") && text.contains("(X-14)") && text.contains("(X-03)"), "{text}");
+            let (mut reports, mut text) = (vec![], String::new());
+            for (test, pace) in [(RECOMMENDED, Pace::Free), (MINIMUM, Pace::Free), (RECOMMENDED, Pace::Steady(60.0)), (MINIMUM, Pace::Steady(60.0))] {
+                let first = reports.is_empty();
+                gather(&mut reports, report(test, pace));
+                text = std::fs::read_to_string(save(&reports, folder.to_str(), first).unwrap()).unwrap();
+                assert!(text.starts_with("Recommended"), "{text}");
+            }
+            assert!(text.contains("(X-14)") && text.contains("(X-03)"), "{text}");
+            assert_eq!(text.matches("Steady 60").count(), 4, "one for each test, in the summary and in the text: {text}");
             let json = std::fs::read_to_string(folder.join("benchmark.json")).unwrap();
             assert_eq!((json.lines().count(), std::fs::read_dir(&folder).unwrap().count()), (2, 2 * run));
         }

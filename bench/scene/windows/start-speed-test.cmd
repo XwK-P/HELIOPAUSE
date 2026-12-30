@@ -12,7 +12,7 @@ if not exist program\heliopause.exe goto packed
 
 echo HELIOPAUSE speed test
 echo.
-echo It fires a rocket engine on your whole screen, four times, and takes about six minutes.
+echo It fires a rocket engine on your whole screen, eight times, and takes about ten minutes.
 echo Each time the screen may stay black for a while first.
 echo Please touch neither mouse nor keyboard until a text opens.
 echo.
@@ -52,7 +52,7 @@ set "again_%1=%errorlevel%"
 exit /b 0
 
 :write
-echo HELIOPAUSE speed test
+echo HELIOPAUSE speed test. Free run: as fast as it goes. Steady 60: with the work that a picture has at 60 a second.
 echo.
 for %%f in (vulkan vulkan-no-window dx12 dx12-no-window) do if exist "%found%\%%f\benchmark.txt" findstr /b /c:"Recommended  " /c:"Minimum  " /c:"Check  " "%found%\%%f\benchmark.txt"
 if not "%ended_vulkan%"=="0" echo Vulkan stopped early with %ended_vulkan%, and without a window it ended with %again_vulkan%.

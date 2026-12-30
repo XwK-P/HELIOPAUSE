@@ -1,5 +1,7 @@
 //! The player's desk: the running session, the settings, and what they put on the screen.
 
+use std::collections::VecDeque;
+
 use bevy::prelude::*;
 use bevy::time::Real;
 use bevy::window::PrimaryWindow;
@@ -7,7 +9,7 @@ use bevy::winit::{UpdateMode, WinitSettings};
 use helio_audio::Range;
 use helio_render::{Camera as Eye, QUALITIES, Quality};
 use helio_session::{Controls, Session};
-use helio_ui::benchmark::{self, Test};
+use helio_ui::benchmark::{MINIMUM, Pace, RECOMMENDED, Test};
 use helio_ui::frame_times::Recent;
 use helio_ui::picture_size::{HEIGHTS, USUAL_HEIGHT, fitted};
 
@@ -16,10 +18,15 @@ use crate::options::{Options, TakeChoice};
 use crate::picture::{Drawn, Shown};
 use crate::recording::{self, Beat, Recording};
 
-/// The scene doesn't try to keep up below this rate, s.
+/// The scene doesn't try to keep up below this rate, s. A benchmark that only checks whether all works takes larger steps:
+/// without a graphics card a picture takes a second or two, and four hundred of them for each firing would take an hour.
 const LONGEST_STEP: f32 = 0.1;
+const LONGEST_CHECK: f32 = 0.5;
 /// In the background (docs/tech/08, section 5), s.
 const RESTING_FRAME: f32 = 1.0 / 30.0;
+/// The benchmark's second column: what a picture costs at the rate that Recommended aims for. For the check the same holds.
+const STEADY: Pace = Pace::Steady(60.0);
+const STEADY_CHECK: Pace = Pace::Steady(1.0 / LONGEST_CHECK);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Settings {
@@ -46,8 +53,10 @@ pub struct Desk {
     /// Pictures are coming.
     pub ready: bool,
     pub options: Options,
-    /// What a benchmark measures.
+    /// What a benchmark measures, and what it still has to.
     pub test: Test,
+    pub pace: Pace,
+    to_come: VecDeque<(Test, Pace)>,
     beat: Beat,
     /// The quality that the picture is drawn with. A new choice waits for the end of a test, because a new
     /// renderer starts without the cloud.
@@ -90,10 +99,11 @@ impl Desk {
             range: Range::default(),
             reduced_flash: options.reduced_flash,
         };
-        let test = if options.benchmark_both { benchmark::RECOMMENDED } else { benchmark::MINIMUM };
+        let mut to_come = firings(&options);
+        let (test, pace) = to_come.pop_front().unwrap_or((MINIMUM, Pace::Free));
         let drawn_with = if options.benchmark { quality_of(test) } else { options.quality };
         let (recent, beat) = (Recent::default(), Beat::default());
-        Desk { session, settings, recent, idle: 0.0, fade: 1.0, slit: false, ready: false, options, test, beat, drawn_with }
+        Desk { session, settings, recent, idle: 0.0, fade: 1.0, slit: false, ready: false, options, test, pace, to_come, beat, drawn_with }
     }
 
     /// Something to extract before the first step.
@@ -131,6 +141,16 @@ impl Desk {
         }
     }
 
+    /// Goes on with the next firing of a benchmark, if there is one.
+    pub fn fire_again(&mut self) -> bool {
+        let Some(next) = self.to_come.pop_front() else {
+            return false;
+        };
+        (self.test, self.pace) = next;
+        self.session.start_benchmark();
+        true
+    }
+
     /// The picture's own size for a window of this many pixels.
     pub fn inside(&self, window: [u32; 2]) -> [u32; 2] {
         if let Some(size) = self.options.inside {
@@ -166,13 +186,26 @@ impl Desk {
             self.session.play_take(stay);
         }
         if asked.benchmark {
-            self.test = benchmark::MINIMUM;
+            (self.test, self.pace) = (MINIMUM, Pace::Free);
+            self.to_come.clear();
             self.session.start_benchmark();
         }
         if asked.stop {
             self.session.stop();
         }
     }
+}
+
+/// What a benchmark asked for on the command line measures, in this order. The free runs come first, so that nothing before
+/// them has warmed the computer up more than it always has, and so that they are there if anything stops the rest.
+fn firings(options: &Options) -> VecDeque<(Test, Pace)> {
+    let tests: &[Test] = match (options.benchmark, options.benchmark_both) {
+        (_, true) => &[RECOMMENDED, MINIMUM],
+        (true, false) => &[MINIMUM],
+        _ => &[],
+    };
+    let steady = if options.quick { STEADY_CHECK } else { STEADY };
+    [Pace::Free, steady].into_iter().flat_map(|pace| tests.iter().map(move |test| (*test, pace))).collect()
 }
 
 /// Its place in `QUALITIES`.
@@ -212,8 +245,13 @@ fn step(
         return;
     }
     let controls = if desk.session.is_playing() { asked.controls } else { Controls::default() };
-    let passed = frame.min(LONGEST_STEP);
-    let step = if desk.session.take().is_some() && desk.options.record.is_some() { desk.beat.step(passed) } else { passed };
+    let checking = desk.options.quick && desk.session.benchmark().is_some();
+    let passed = frame.min(if checking { LONGEST_CHECK } else { LONGEST_STEP });
+    let step = match (desk.session.benchmark(), desk.session.take()) {
+        (Some(_), _) => desk.pace.step(passed),
+        (_, Some(_)) if desk.options.record.is_some() => desk.beat.step(passed),
+        _ => passed,
+    };
     let next = desk.session.update(&controls, step);
     shown.seen = next.seen;
     shown.eye = eye(next.pose);
@@ -239,12 +277,25 @@ mod tests {
     fn a_benchmark_draws_what_its_test_says() {
         let options = |line: &str| Options::parse(line.split_whitespace().map(str::to_owned)).unwrap();
         let mut desk = Desk::new(options("--benchmark-both --quality high"));
-        assert_eq!((desk.quality_name(), desk.inside([800, 600])), ("Recommended", [2560, 1440]));
-        desk.test = benchmark::MINIMUM;
-        desk.session.start_benchmark();
-        desk.choose_quality(true);
-        assert_eq!((desk.quality_name(), desk.inside([800, 600])), ("Minimum", [1920, 1080]));
-        assert_eq!(Desk::new(options("--benchmark")).quality_name(), "Minimum");
+        let mut seen = vec![];
+        loop {
+            desk.choose_quality(true);
+            seen.push((desk.quality_name(), desk.inside([800, 600]), desk.pace));
+            if !desk.fire_again() {
+                break;
+            }
+        }
+        let (recommended, minimum) = (("Recommended", [2560, 1440]), ("Minimum", [1920, 1080]));
+        let all = [(recommended, Pace::Free), (minimum, Pace::Free), (recommended, STEADY), (minimum, STEADY)];
+        assert_eq!(seen, all.map(|((name, size), pace)| (name, size, pace)));
+
+        let mut desk = Desk::new(options("--benchmark"));
+        assert_eq!((desk.quality_name(), desk.pace), ("Minimum", Pace::Free));
+        // One that is asked for in the menu is a single firing.
+        let mut asked = Asked::default();
+        asked.benchmark = true;
+        desk.apply(&asked);
+        assert!(desk.session.benchmark().is_some() && !desk.fire_again());
     }
 
     #[test]
