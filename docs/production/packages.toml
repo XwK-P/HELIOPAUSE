@@ -1925,7 +1925,7 @@ id = "handover/game"
 title = "Put the Handover together"
 lane = "integration"
 who = "builder"
-size = "M"
+size = "L"
 what = "Fly, capture, edit, supervise, certify, then let it leave without you. Fixes what does not fit together."
 needs = [
   "handover/jobs", "handover/certify", "handover/draft", "handover/schedule", "handover/margins",
@@ -2527,7 +2527,7 @@ lane = "data"
 who = "simulation team"
 size = "L"
 early = "documents"
-what = "The tables that document 13, section 6, lists for release 1: moons of Jupiter and Saturn, gravity fields, radiation belts and cosmic rays, debris, and 20,000 sampled atmospheres. The belt data stay out of the repository until a lawyer has read their terms. Also check values from JPL Horizons, solid grain tables, and monthly temperatures for each of the three launch sites, because our general formula is 10 K or more too cold in winter in northern Europe and on the Alaskan coast. And the campaign document's open asks for release 1, S1 to S10 in docs/design/campaign/06. Start from the notes in /mnt/project-files/production/simulation-inputs.md."
+what = "The tables that document 13, section 6, lists for release 1: moons of Jupiter and Saturn, gravity fields, radiation belts and cosmic rays, debris, and 20,000 sampled atmospheres. The belt data stay out of the repository until a lawyer has read their terms. Also check values from JPL Horizons, solid grain tables, and monthly temperatures for each of the three launch sites, because our general formula is 10 K or more too cold in winter in northern Europe and on the Alaskan coast. And the campaign document's open asks for release 1, S1 to S10 in docs/design/campaign/06. Start from the notes in /mnt/project-files/production/simulation-inputs.md. Also what ends a state in which a person can't act, which docs/design/crew/07, section 7.8, leaves open."
 needs = ["orbit/inputs"]
 owns = ["docs/simulation", "oracles/release"]
 
