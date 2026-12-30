@@ -1,6 +1,9 @@
 //! The shell in .github/workflows/merge.yml, which reads the label of a pull request and decides what `main` gets. The scripts
 //! are taken out of that file and run as GitHub runs them, beside a planted repository. Only on Linux, because the tools of a
 //! Mac differ.
+//!
+//! This stands beside the register and not in `xtask/`, because Cargo builds the programs of a package anew for a test in its
+//! folder `tests/`. `cargo xtask verify` would lose the program that it runs from, and Windows wouldn't let it go.
 #![cfg(target_os = "linux")]
 
 use std::collections::BTreeMap;
@@ -12,7 +15,7 @@ use std::{env, fs, thread};
 
 use serde_json::json;
 
-const HERE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../");
+const HERE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../");
 const LABEL: &str = "alters results";
 
 /// The lines below this one that stand further right, moved to the left.
