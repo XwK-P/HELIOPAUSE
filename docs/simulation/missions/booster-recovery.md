@@ -16,6 +16,12 @@ For the player, the landing comes down to when the engine lights. At a fixed thr
 
 The numbers come from [check_mission_booster.py](../checks/check_mission_booster.py), which is evidence for the design and not game code.
 
+**What we put in.** *SAOCOM 1A, 8 October 2018.* The booster's thrust as read from the first 46 s of its own climb, the maker's figure for the upper stage, masses from secondary sources, and the flight computer's commands as read from the webcast. The first lean was set to give the altitude just before the engines stop. Three things were set on another flight, CRS-11: the strength of the drag on the way down, how far a firing engine shields the booster from it, and the flow of the entry burn. How the drag changes with speed is an average of six flights, this one among them. So the way down was also flown with the drag of CRS-11 alone, and what depends on drag has to agree both times.
+
+**What we put in.** *CRS-11, 3 June 2017.* The same kinds of input. This is the flight that the model was set on: the strength of its drag, how far a firing engine shields the booster, and the flow of the entry burn. So how its booster comes back proves nothing and isn't counted.
+
+**What we put in.** *CRS-12, 14 August 2017.* The same kinds of input as for SAOCOM 1A, and the same three things set on CRS-11. This flight too is one of the six behind the drag, and its way down was also flown with the drag of CRS-11 alone.
+
 ## 1. What this flight tests
 
 After separation the booster turns around and makes three more burns. The boostback burn sends it toward the launch site, and the entry burn slows it before the dense air. The landing burn uses one engine, whose lowest thrust is more than the vehicle weighs, so it can't hover.
