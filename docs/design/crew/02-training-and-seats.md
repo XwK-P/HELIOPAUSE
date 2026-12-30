@@ -59,7 +59,7 @@ So training never decides the date of the first crewed flight, if the player thi
 
 ## 2.4 What a seat asks for
 
-A flight plan with a crew cabin has a row for each seat. The player puts people into seats when they make the plan, and can change that until the starting Commit. In release 1 a cabin has one seat (7.3). The rules are written for several, so that none of them changes when the second one comes.
+A flight plan with a crew cabin has a row for each seat. The player puts people into seats when they make the plan, and can change that until the starting Commit. In release 1 a cabin has one seat, which follows from 7.3 and waits for Puyang with it. The rules are written for several, so that none of them changes when the second one comes.
 
 - **What the plan proposes:** the people who are ready on that day and qualified for every text of the plan, in the order in which they joined, as many as there are seats. If there are none, it proposes those who are ready, and shows which training they lack.
 - **A seat can stay empty.** A flight with nobody aboard is an uncrewed flight, whatever the cabin has (PAC 11.2, `crew-aboard`).

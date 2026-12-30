@@ -137,6 +137,8 @@ Who sits where is a part of the flight plan and comes with the starting Commit.
 | `release/campaign` | PPL-09, 12, 16, 17, 18, 22, 23 |
 | `release/headless` | PPL-25 |
 
+**Four of them rest on the two open points of 7.8,** and change with Puyang's answer: PPL-03 and PPL-05 on the cut to the Console and on one seat, PPL-06 and PPL-16 on the words at a death. Until the answer they measure this document's proposal, and whoever writes them should read 7.8 first.
+
 What a machine can't measure is on the feel list: whether the cut to the Console is understood as what it is, whether the minute of silence is right, and whether a player who has kept a loss says afterward that the game was honest with them.
 
 ## 7.5 The six decision tests (GDD 2.6)

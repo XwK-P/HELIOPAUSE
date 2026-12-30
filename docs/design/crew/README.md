@@ -4,6 +4,11 @@ The named people of the agency: how they join, what they have to learn before th
 
 Status: 30 December 2026. Documents 1 to 5 and 7 cover release 1. Document 6 is one page on releases 2 to 5.
 
+**Two things in it are proposals and wait for Puyang** (7.8). Until each is answered the approved game design holds, and nothing here settles it:
+
+1. **Whether release 1 draws a figure in a suit** (7.3). This folder is written for the answer "no", and so for a cabin of one seat. The rules are written for several seats all the same, so a yes changes only 7.3 and the range of `crew` in BEN 9.4.
+2. **Three places where the words at a death go past the letter of GDD 7.6 and 9.4:** the cut to the ground Console (5.3), "died" in the place of "lost" (5.1), and the list of what would have changed the outcome (5.6). Each is marked where it stands.
+
 ## In one paragraph
 
 A person has a name, a call sign, a voice and a page that remembers what they did. Flight controllers are there from the first firing. Pilots join when the player asks for them, a few at a time, and learn to fly while the crew cabin is being built. Nobody has a score. What a person can do is a list of flights they are qualified for, and training costs days and the time of the people who train them. Every flight says how its crew comes home, and nobody leaves without that unless the player decides it. When someone dies, the game says so in plain words and at once, shows nothing of it, and holds back every other crew from the same hardware until the player has answered what happened.
