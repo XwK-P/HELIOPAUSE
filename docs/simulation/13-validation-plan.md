@@ -96,10 +96,12 @@ Three groups of tests run at every milestone, whatever it contains.
 | Page | What is flown | What it tests |
 |---|---|---|
 | [First static firing at night](missions/first-static-firing.md) | A 93 kN alcohol engine of about 1950 on a stand, 30 s | Start, burn, shutdown, plume, light, sound, steam, failures. No single real firing is published in enough detail, so its parts are checked against the V-2, the Viking and the Redstone. |
-| [Mercury-Redstone 3](missions/suborbital-mercury-redstone-3.md) | Launch to splashdown, then Mercury-Redstone 4 and a V-2 with the same code | Ascent, coast, entry load, parachutes, dispersion of the landing point |
-| [Escape probe](missions/escape-probe.md) | Pioneer 10 and Voyager 1 past Jupiter and out | Gravity assist, power and radio over decades, launch windows from 1955 to 1980 |
+| [Mercury-Redstone 3](missions/suborbital-mercury-redstone-3.md) | Launch to splashdown, then Mercury-Redstone 4, Mercury-Redstone 2 and a V-2 with the same code | Ascent, coast, entry load, parachutes, dispersion of the landing point |
+| [Escape probe](missions/escape-probe.md) | Pioneer 10 and Voyager 1 past Jupiter and out, and New Horizons as far as Pluto | Gravity assist, power and radio over decades, launch windows from 1955 to 1980 |
 | [Apollo 11](missions/apollo-11.md) | Climb, coast to the Moon, landing, ascent and return | Staging, guidance, lunar gravity, entry from the Moon |
 | [Booster recovery](missions/booster-recovery.md) | Three Falcon 9 launches with booster landings | Engine relight, supersonic flight engines first, landing guidance, and the cost of a delegated flight |
+
+The game has a page that shows these comparisons to the player. For each real flight it takes a title, a date and a few sentences from the end of the page's introduction, in this form: `**What we put in.** *Title, date.* What went in, and what was set.` A new page needs one such paragraph for each real flight. The first static firing isn't one, so it has none.
 
 ## 5. Misses that a player could notice
 

@@ -11,6 +11,14 @@ The same code also flies Mercury-Redstone 4, Mercury-Redstone 2 and a V-2. The n
 | Give every engine its own shutdown length | A tenth of a second is worth 2.4 km |
 | Don't tune the engine model to the published engine tables | They contradict themselves and the flights |
 
+**What we put in.** *Mercury-Redstone 3, 5 May 1961.* The published masses, the engine's thrust and efficiency as measured in this flight, the launch direction, the tilt program, the times of the retrorockets, and the heights at which the parachutes open. How far the rocket first leans over and the speed at which its engine stops were set, once to the published speed and direction at cutoff and once to the published height and distance. Where the height and distance were set, they prove nothing. The capsule's mass after separation and the force of its retrorockets are our estimates.
+
+**What we put in.** *Mercury-Redstone 4, 21 July 1961.* This flight's own liftoff mass, launch direction, engine figures, and speed and direction at cutoff. Everything else is as in Mercury-Redstone 3. Nothing was set to its height or distance.
+
+**What we put in.** *Mercury-Redstone 2, 31 January 1961.* This flight's own engine figures, highest speed and direction at cutoff. Its liftoff mass was never published where we looked, so it has that of Mercury-Redstone 3. Its escape rocket gave the last of the speed, and here the engine burns longer instead.
+
+**What we put in.** *V-2 at its longest range, Second World War.* The published mass, thrust, efficiency and burn time of the type, not of one flight. It is tilted for the longest range, and nothing was set. The published figures disagree with each other, so its misses say little.
+
 ## 1. What this flight tests
 
 This is the Mercury-Redstone 3 entry in the [reference missions](../00-foundations.md#reference-missions). It covers a static fire, a powered climb through the air, separation, a coast, three small retrorockets, an entry, two parachutes and a landing at sea. All of it except the static fire can be checked against two reports on the flight.

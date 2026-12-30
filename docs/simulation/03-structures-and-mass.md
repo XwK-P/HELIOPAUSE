@@ -123,7 +123,7 @@ Until the player flies the design and replaces it with real loads from STR-M5, t
 
 $$M_d(s)=2\,(q\alpha)_d\,S\,\ell\;\xi(1-\xi)^2,\qquad \xi=s/\ell$$
 
-The 2 is the slender-body normal force slope per radian. $(q\alpha)_d$, dynamic pressure times angle of attack, is the player's structural design choice. Its default of 2,000 Pa rad is Tuned, a little over twice the 855 that the sizing course quotes for the Saturn V in flight [2]. It gives a Saturn V a design moment of 5.2 MN m. Apollo 11 met 3.75 MN m, less than 15% of the Saturn V's real design criterion [12], so a player who wants that much tolerance to wind has to raise it.
+The 2 is the slender-body normal force slope per radian. $(q\alpha)_d$, dynamic pressure times angle of attack, is the player's structural design choice. Its default on the Bench is 3,000 Pa rad (Tuned, [Articles 7.3](../design/articles/07-vehicles.md)), with which the wind aloft lets the first crewed rocket fly on more than nine of ten winter days at Cape Canaveral. The stages in section 8 are checked with 2,000, a little over twice the 855 that the sizing course quotes for the Saturn V in flight [2]. That gives a Saturn V a design moment of 5.2 MN m. Apollo 11 met 3.75 MN m, less than 15% of the Saturn V's real design criterion [12], so a player who wants that much tolerance to wind has to raise it.
 
 The wall that carries $N$ depends on how it is built:
 
@@ -661,7 +661,7 @@ The kind is Component. The tolerance is ±30% per stage and ±10% on the average
 
 The script lists each stage's tank pressures, load factors, engine masses and masses carried on top, most of them unconfirmed. These rules matter to the totals:
 
-- **Design $q\alpha$.** All stages use the default 2,000 Pa rad except the External Tanks, which are given no bending. At 855 the average error of the fourteen is −9% and the root-mean-square 20%. At 4,000 they are +3% and 38%.
+- **Design $q\alpha$.** All stages use 2,000 Pa rad except the External Tanks, which are given no bending. At 855 the average error of the fourteen is −9% and the root-mean-square 20%. At 4,000 they are +3% and 38%.
 - **Skirts and intertanks** of STR-M2. Without skirts the average falls to −21.5%.
 - **External Tank.** Half of the oxygen weight is assumed to reach the hydrogen tank, because the boosters lift the rest through the intertank beam. With none or all of it the lightweight tank comes out 13% light or 11% heavy.
 - **Oxygen tank foam** is counted for both External Tanks, the SLS and Delta IV cores and the H-IIA first stage.
@@ -669,7 +669,7 @@ The script lists each stage's tank pressures, load factors, engine masses and ma
 The scatter has a pattern:
 
 - **Cores built to fly with side boosters** (Atlas V, Delta IV, H-IIA) come out 30 to 36% light. They carry attachment loads that the inputs do not show.
-- **Centaur** comes out 48% heavy. Half of that is the bending default: at 855 Pa rad it is 24% heavy. The rest is avionics and wiring relationships that are too heavy for a 2 t stage, and an allowance that assumes more frames than a balloon tank has.
+- **Centaur** comes out 48% heavy. Half of that is the bending allowance of 2,000 Pa rad: at 855 Pa rad it is 24% heavy. The rest is avionics and wiring relationships that are too heavy for a 2 t stage, and an allowance that assumes more frames than a balloon tank has.
 - **The Mercury-Redstone booster** is 40% light. The rules were built on much larger stages. They have no entry for its instrument section, and the default alloy is probably stronger than the metal of its tanks (unconfirmed).
 - The rest are within 28%. For the Saturn stages, both External Tanks and the SLS core, the allowance that would match lies between 1.45 and 1.96.
 

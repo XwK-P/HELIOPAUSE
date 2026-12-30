@@ -45,7 +45,8 @@ GDD 10.6 says that the game is checked against real missions, and that a player 
 
 ## 11.3 How it is made
 
-- **A generated file.** The build writes `validation` into the data packs from [validation-cases.csv](../../simulation/reference/validation-cases.csv) (what, expected, tolerance, unit, source, document) and from the results that the conformance run wrote for the very commit that is released, `out/conformance/results.json` (value, state, error). So it is made after that run, and no check of that run reads the finished page.
+- **A generated file.** The build writes `validation` from [validation-cases.csv](../../simulation/reference/validation-cases.csv) (what, expected, tolerance, unit, source, document) and from the results that the conformance run wrote for the very commit that is released, `out/conformance/results.json` (value, state, error). So it is made after that run, and no check of that run reads the finished page.
+- **It lies beside the data packs and in none of them.** A pack that got it would have another hash than the one that was tested, and a campaign would take it over with the pack.
 - **In a developer's build,** where nothing was run, the page says so and has no tables: "Nothing was checked for this build."
 - **A value that a design script found** is never used. It is evidence for the equations and not for the game (simulation document 13).
 - **A row without a value of its own run** isn't written, and the build says which ones it left out.

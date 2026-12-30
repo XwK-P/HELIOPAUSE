@@ -80,9 +80,10 @@ The engine's sound is synthesized from the engine (technical design 06). The nig
 - **Must.** Outdoors there is no reverberation, only echoes: each named surface of a Site returns the sound at its true delay.
 - **Must.** Wind, rain and surf come from the weather the simulation flies in. Thunder follows its lightning by three seconds for every kilometer.
 - **Must.** A world's air is that world's sound. On Mars the air is about a sixtieth as dense as Earth's: everything is far quieter, the high bands die within tens of meters, and sound travels at about 240 m/s, so it is later than on Earth. The same model runs with each world's air, and no world gets a sound of its own by hand. Every world that has air has it from the first release (campaign design 4.5), so the model runs with each of those airs from then on, for anything that carries an ear into them.
-- **Must.** Flight through air is heard. Inside, the rush over the skin grows with dynamic pressure, peaks where the simulation says the loads peak, and is gone by the edge of space. On the outside of the vehicle, once it is faster than sound, the engines cannot be heard through the air at all.
+- **Must.** Flight through air is heard. Inside, the rush over the skin grows with dynamic pressure, is loudest near its greatest value, and is gone by the edge of space (section 2.3). On the outside of the vehicle, once it is faster than sound, the engines cannot be heard through the air at all.
 - **Must.** An explosion is a pressure pulse with the size the simulation gives it, late by its distance. From far away it is a flash, a silence and then one blunt thump. Nothing lingers and nothing is added.
-- **Open.** The simulation leaves out the sonic boom, so a returning vehicle is not yet heard from the ground the way a real one is. Until it has a model it is silent, and it **must not** be played as an effect.
+- **Must.** A body faster than sound is heard by its boom, as the simulation computes it (simulation AER-M20): one or two bangs at the moment when the cone of pressure that the body drags along passes the listener, with the simulation's rise and its time between the two. A returning capsule is a double thump out of a clear sky, minutes before the splash: 25 to 77 pascals from a capsule of Mercury's size, and 9 to 38 under an Apollo's path with 0.14 to 0.5 seconds between the bangs. A climbing rocket lays a louder one on the ground far downrange, because its plume is far wider than the rocket. Beyond the edge that the simulation gives, nobody hears it. A camera that travels with the body is never passed by its cone, so it hears none.
+- **Must.** The boom is a pressure wave like every other sound here: two sharp rises with a slow fall between them, each rise as long as the simulation draws it, between 4 and 43 thousandths of a second. A short front is a crack. A long one is a dull thud that small speakers hardly play. It **must not** be a recording or an effect, and it is not sharpened, lengthened or given a rumble so as to be noticed. Indoors it comes through the wall, as everything does.
 
 ### 2.3 The cabin
 
@@ -90,17 +91,20 @@ The engine's sound is synthesized from the engine (technical design 06). The nig
 
 | Sound | Character | Driven by |
 |---|---|---|
-| Engines | A rumble and a vibration, lower and duller than the roar outside. Rough running is felt at once | The zone's simulated level, chug and thrust |
-| Air over the skin | A rising roar with a rattle through the speed of sound, fading as the air thins | Dynamic pressure and Mach number |
+| Engines | A rumble and a vibration, lower and duller than the roar outside. Rough running is felt at once | The roar through the wall while there is air outside, and the engine through the structure always (simulation STR-M11). Chug and thrust |
+| Air over the skin | A rising roar with a rattle through the speed of sound, fading as the air thins. It turns shriller as the vehicle gets faster. What stands ahead of the cabin makes it louder: behind an escape tower the sound pressure is two to four times as high from Mach 1.6 on, which is 6 to 12 dB | Dynamic pressure, Mach number and what stands ahead of the cabin (STR-M11) |
 | Staging and separation | One sharp bang through the structure and a change in everything that follows | Separation events |
 | Thrusters | Knocks, each one a real pulse. A busy autopilot can be heard working | Actuator commands |
-| Pumps, fans and valves | The cabin's constant hum. It is the sound of the vehicle being alive, and its stopping is the first sign of lost power | The power state of each load |
-| Cabin air | A cabin at low pressure carries sound poorly: everything aboard grows thin and quiet as pressure falls. A leak hisses | Cabin pressure and its rate of change |
+| Pumps, fans and valves | The cabin's constant hum. It is the sound of the vehicle being alive, and its stopping is the first sign of lost power | The electric power that each load draws (STR-M11) |
+| Cabin air | A cabin at low pressure carries sound poorly: everything aboard grows thin and quiet as pressure falls. In a cabin without gas a suited crew member hears only what the couch carries and the suit's own fan. A leak hisses | The density and the sound speed of the cabin's gas (STR-M11), and how fast its pressure falls |
 | Entry | The air returns as a low roar that builds with the heating. Thrusters knock. The loop is gone. Then the jolt of each parachute stage, and the water | Dynamic pressure, events |
 | Landing on an airless world | The descent engine through the structure, a thud through the legs, engine stop, and the fans | Contact events |
 | A touch on a world that is not yet landable | The same, through whatever touches first: the rim of the nozzle or the hull, where the vehicle has no legs. If it topples, the fall and the second blow come through the structure too. No dust and no grit on the skin, because the plain surface has none (simulation document 09, SRF-M15) | Contact events |
 
-- **Must.** Engine cutoff in orbit is quiet. The hum of the cabin is all that is left, and the player should notice the quiet arrive.
+- **Must.** The cabin is as loud as the simulation says, band by band (STR-M11). Its worked cabin, a capsule like Mercury's at sea-level pressure, hears 113 dB at ignition on the pad, 127 dB at the greatest dynamic pressure behind its escape tower, 99 dB from the same engine near cutoff outside the air, and 72 dB from a fan of 100 W. So the loudest thing on the way up is the air and not the engine.
+- **Must.** Engine cutoff in orbit is quiet. The hum of the cabin is all that is left, and the player should notice the quiet arrive. In the worked cabin with one such fan running, it is a fall of 27 dB.
+- **Must.** The ear in a cabin is the ear of the Crew member whose seat the player has taken. With the helmet closed it hears the cabin 20 dB quieter, as the simulation counts it for that person's noise dose (STR-M11).
+- **Must.** Above 120 dB outside a helmet, talk over the radio becomes doubtful (STR-M11), and a cabin can pass that around the greatest dynamic pressure. The loop is not turned up to save it. It is heard under the noise, a call may be missed, and its caption stands (section 5.4).
 - **Should.** A game controller carries the low part of what the structure carries.
 
 ### 2.4 Mechanisms and small sounds
@@ -267,6 +271,7 @@ When the audio budget is short, quality gives way in this order: the number of e
 | The cabin | The Seat | An ascent recorded from inside: rumble, the air, staging, cutoff and the quiet after |
 | The loop | The Seat | Flight controllers and a crew on a loop through an ascent, for the cadence and brevity of the calls. For rhythm only: no voice or tone is imitated |
 | Entry and landing | Orbit and return | A cabin through entry, parachutes and landing |
+| The boom | Orbit and return | A returning capsule or stage recorded from the ground: the double thump, and how long before the landing it comes |
 | Another world | Release 4 | Microphone recordings made on Mars |
 | A world with thick air | Release 5, when Titan becomes landable (campaign design 4.4) | Any recording made in Titan's air. From memory, a probe recorded sound during its descent there in 2005. Unconfirmed |
 | The score | Orbit and return | Three pieces of existing music that have the wanted restraint, named and not kept |
@@ -279,7 +284,7 @@ Each set says what it cannot show, as the night firing set does. Recordings are 
 |---|---|---|
 | The Stand | Engine synthesis, the paths through air and wall, the ear, the alert, the Commit, captions. Voices are optional | Engine synthesis, captions |
 | The Seat | The cabin, flight through air, sounders, the loop as captions, and voices if the speech tool is chosen | Cabin layers, radio as captions |
-| Orbit and return | The signal's delay and loss, entry, the score | Phrase bank, music |
+| Orbit and return | The signal's delay and loss, entry, the boom of a return, the score | Phrase bank, music |
 | Release 1 | The phrase bank and its voices. The production plan chooses the speech tool after orbit and return is judged | |
 
 ## 12. Checks
@@ -330,8 +335,7 @@ The audio direction adds five things that the game design document does not alre
 | The speech tool and its license, and how many voices a phrase bank can afford | Technical design 06 |
 | The music: written as notes and played by the game, or bought (section 7.3) | Executive producer, after one trial piece |
 | The list of console positions and their call signs beyond the Stand, where the loop has one speaker, TEST CONDUCTOR (Procedures design 4.9). This document supplies how they sound. The campaign design gives no such list: it names the Crew of Era I and says where Consoles stand away from Earth (campaign design 2.14, 3.4 and 6.5) | The Procedure language and the Console (GDD 14.4) |
-| The sonic boom, which the simulation leaves out | Simulation |
-| How the simulation's level for a zone of the vehicle becomes sound in the cabin: the wall's loss by frequency, and the cabin's own air | Simulation and audio direction |
+| A check that the rendered boom has the simulation's moment, rise and time between its bangs, as AUD-12 has for other sources. A new check needs an owner in the production plan first | Audio direction and the production plan, before orbit and return is built |
 | Absorption of sound in air that is not Earth's. The simulation's formula is for Earth's air | Simulation |
 | A clean recording that crackles, and any recording of an alcohol engine | Audio direction |
 | The loudness targets in the night firing sheet, which are starting values to be tuned at the first listening | Executive producer |

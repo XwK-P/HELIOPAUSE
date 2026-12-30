@@ -427,7 +427,7 @@ One line: `bits`, group propellant, value the bits it makes in a day, no limit. 
 
 ```toml
 [work.build]
-instrument = "= copies * type_work"                         # the column above less the assembly. camera: 250 h + 3000 h * aperture / 1 m
+instrument = "= copies * (type_work + 3000 h * aperture / 1 m)"      # the column above less the assembly, and 250 h for the camera
 boom       = "= 20 h * has_boom"
 assembly   = "= 30 h + 8 h * sensor_count"
 ```
