@@ -153,7 +153,8 @@ mod tests {
     }
 
     /// Section 6 of first-static-firing and PRP-M8: chamber pressure at shares of the suction that the pump needs at
-    /// rated speed and flow.
+    /// rated speed and flow, for warm propellant. The pumps start from their rated inlets here. Where the tanks have
+    /// lost their gas they start from less, and the engine settles lower: at 93, 86, 79, 71, 63, 53 and 31%.
     #[test]
     fn prp_m8_a_starved_engine_settles_where_the_pages_say() {
         let (speed, rated) = (1047.0, 25.4);
