@@ -108,7 +108,7 @@ Nothing used this field so far. It decides where a trace starts and whether an I
 | 2 | A part failed or works worse, and its unit can be used or repaired | `engine-part-failed/works-worse`, `instability/began`, `valve-failed/stuck`, `valve-failed/leaks`, `valve-failed/slow`, `leak-or-fire/burns`, `separation/did-not-move`, `separation/partly`, `parachute/tore`, `parachute/did-not-open`, `control/lost`, `actuator-failed/works-worse`, `sensor-failed`, `computer-stopped/stopped`, `power-bus/lost`, `cooling-lost/lost`, `part-failed/works-worse` |
 | 3 | One unit lost | `engine-part-failed/failed`, `load-over-strength`, `heat-shield/burned-through`, `actuator-failed/failed`, `part-failed/failed`, `contact/struck` |
 | 4 | Several units, the vehicle or part of a Site lost | `leak-or-fire/exploded`, `breakup` |
-| 5 | A person hurt for longer than this flight | |
+| 5 | A person's life in danger, or a person hurt for more than 30 days after the flight | |
 | 6 | A person died | `health/died` |
 
 - **`failed` has 2 instead of 3** where the part can be replaced without scrapping its unit. At the Stand no part of an engine can.

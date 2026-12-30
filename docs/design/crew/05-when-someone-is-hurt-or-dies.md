@@ -131,7 +131,7 @@ If the gate lies before the boarding, the words are "{Name} is on the ground". W
 
 ## 5.6 What stands in the Record
 
-**A flight with somebody aboard who doesn't answer isn't kept by the World by itself.** REC 1.2 and technical design 04, section 5, let a flight that has fallen silent end as "contact lost" and keep its own result, and its gates are given up with it. With a crew that would take the choice of 5.5 away before anybody knew what had happened. So while anybody aboard is not known to be well, hurt or dead, the result waits for the player, as a loss does, and the gates stay. 7.6 asks both documents for that sentence.
+**A silent flight with somebody aboard hasn't ended** before it is known of each person on it that they are well, hurt or dead (5.2). REC 1.2 and technical design 04, section 5, let a flight that has fallen silent end as "contact lost" and keep its own result, and its gates are given up with it. With a crew that would take the choice of 5.5 away before anybody knew what had happened. Until then, therefore, there is no panel and no result, the clock runs, so that the ship can arrive and the air can run out, and the gates stay: the player can go back to one of them as during every flight (REC 1.2, GDD 5.9). The words are the Record's author's.
 
 **The Chronicle** has one line for each person, with the full name, first of its day, and never put together with others (REC 10.7). It is one of these:
 

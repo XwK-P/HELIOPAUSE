@@ -158,7 +158,7 @@ What a machine can't measure is on the feel list: whether the cut to the Console
 
 **Still asked for,** each from the thread that owns it:
 
-- **The Record:** one sentence in REC 1.2, that a flight with somebody aboard who doesn't answer isn't kept by the World by itself, so that the choice of 5.5 is never lost (5.6). Agreed in substance, and the wording is theirs.
+- **The technical design, with the Record:** that a silent flight with somebody aboard hasn't ended before it is known how each person on it is (5.6). REC 1.2 and 10.7 say it with this change, in their author's words. Its document 04, section 5, says the other thing today.
 - **The simulation:** one table saying, for each condition of its document 07, when a person can act again and what ends the state, so that nobody here invents it (5.2). Asked for. The days off and the 60 days for a dose came from the same thread. Two smaller asks: that the multiplier leave the nine thresholds alone and not be shown (1.3), and that its section 6 print the nine values of the typical person (7.1).
 - **The technical design:** that from the frame in which nobody aboard can act, a vehicle's events, alerts and end count for the ground as they do with no crew aboard, one light time later (5.3). Its document 04, sections 2 and 5, delays only an uncrewed vehicle today.
 - **Procedures:** the seven reasons of 2.4 in the place of its two, three triggers more for the question into the silence (5.4), and in PAC 10.7 "when they can't act" in the place of "when they are hurt or unconscious", because somebody who is hurt and awake speaks.

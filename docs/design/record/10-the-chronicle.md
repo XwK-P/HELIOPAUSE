@@ -222,7 +222,7 @@ One pass over the days from the latest back to the earliest finds the first `a` 
 
 - **A probe that nobody tended isn't a failure and isn't blamed on anyone** (CAM 2.9). "It had no orders" is a fact, like an empty battery. No Inquiry opens, and no line says that it should have been otherwise.
 - **A silent flight and an Inquiry.** Silence opens none (5.1). If the last report shows a loss, that is an outcome like any other, and it does.
-- **When such a flight ends.** A flight whose plan has an end is over when that and the time that light needs have passed (1.2), with the result 7, contact lost. A probe's plan has no end. Its flight stays open for as long as the campaign lasts, with "silent since" at its head, because it may be heard or found.
+- **When such a flight ends.** A flight whose plan has an end is over when that and the time that light needs have passed (1.2), with the result 7, contact lost. With somebody aboard it isn't over before it is known how each of them is (1.2). A probe's plan has no end. Its flight stays open for as long as the campaign lasts, with "silent since" at its head, because it may be heard or found.
 - **What it did unheard isn't known.** The page of a silent probe says from the day on which it fell silent: "By its path it crosses the edge between 1996 and 2058." When the last year of that band is over, it says: "By its path it crossed the edge between 1996 and 2058. Nobody heard it." So the page tells nothing on the day of the crossing itself. Fact 23 isn't true until its recorder is read, if it has one. Then it comes true, on the day of the finding.
 - **It coasts on,** and its page has its distance by its path for ever.
 
