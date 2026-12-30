@@ -25,7 +25,7 @@ use helio_ephemeris::Ephemeris;
 use helio_frames::BodyId;
 pub use helio_record::ObjectId;
 use helio_time::{GRID_TICKS, SimDuration, SimTime};
-use helio_world::campaign::{StateHash, World};
+use helio_world::campaign::{Planted, StateHash, World};
 pub use whole::{Executor, Need, OneThread, Published, Rehearsed, Reset};
 
 /// How long before an event an object changes regime, and the longest such time of any kind. The search always goes this far
@@ -240,6 +240,12 @@ impl Runner {
     /// What has happened since this was last called.
     pub fn take_history(&mut self) -> HistoryBatch {
         core::mem::take(&mut self.history)
+    }
+
+    /// Makes something happen that nobody ordered. **Only a test may do this.** What has happened so far stays.
+    pub fn plant(&mut self, what: Planted) {
+        self.world.plant(what);
+        self.ahead.clear();
     }
 
     /// A copy with an empty batch. What has happened so far is told by this Runner alone (docs/tech/04, section 2).

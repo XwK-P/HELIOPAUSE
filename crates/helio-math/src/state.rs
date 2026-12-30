@@ -33,6 +33,7 @@ extern crate alloc;
 
 use alloc::collections::BTreeMap;
 use alloc::string::String;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use crate::DVec3;
@@ -99,6 +100,13 @@ impl Hashed for DVec3 {
 impl Hashed for String {
     fn walk(&self, d: &mut Digest) {
         d.text(self);
+    }
+}
+
+/// Whether something is shared makes no difference.
+impl<T: Hashed> Hashed for Arc<T> {
+    fn walk(&self, d: &mut Digest) {
+        T::walk(self, d);
     }
 }
 

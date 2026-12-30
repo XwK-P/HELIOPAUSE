@@ -17,7 +17,7 @@ mod site;
 pub use call::{CallLine, CallPanel};
 pub use console::ConsoleView;
 pub use helio_record::{PageId, Place};
-pub use screen::{ClockFace, Given};
+pub use screen::{Chosen, ClockFace, Given};
 pub use site::{BlockView, CrewView, JobView, SiteView, StoreView, UnitState, UnitView};
 
 use alloc::string::String;

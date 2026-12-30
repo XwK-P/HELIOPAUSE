@@ -6,7 +6,9 @@
 //! What stands at the head of this crate drives the night engine. The whole game's is in [`campaign`].
 
 pub mod campaign;
+mod file;
 mod rehearsal;
+mod report;
 
 use std::sync::Arc;
 

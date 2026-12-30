@@ -33,21 +33,24 @@ Each row is a part, the package that builds it, and its door. "Whole" in the las
 |---|---|---|---|---|
 | Every model of the simulation documents | `stand/engine`, `stand/structure`, `stand/air`, `stand/failures`, `stand/bands` | `ask` in `sim_propulsion`, `sim_structure`, `sim_atmosphere`, `sim_failure` and `helio_belief` | A `Question`: the id of the model and numbers by name (section 4) | An `Answer`: numbers, names and curves by name, or `NoAnswer` with its reason |
 | A whole run of the engine on its stand | `stand/engine` | `sim_propulsion::ask` with the model `firing` | The designs, the plan and the site by name | Every channel over time, and what the run comes to |
-| What the agency knows | `stand/bands` | `helio_belief::Known` | A first day, tests that are kept | Factors with their bands, what is proven, offsets |
-| The calculation behind the Bench | `stand/design` | `helio_design::{settle, design, nearest, movers, differ, drawings, bill}` | A `Draft`, a `Firing`, a `Known` | `Values`; figures with bands, the Margin Sheet, hours; or every `Reason` why nothing closes |
+| What the agency knows | `stand/bands` | `helio_belief::Known` | A first day, tests that are kept, and the blocks of their units | Factors with their bands, offsets, and for each subsystem of a block or a draft what is proven: by which block, how near that is, how many tests and units, what broke |
+| The calculation behind the Bench | `stand/design` | `helio_design::{settle, design, nearest, movers, differ, drawings, bill}` | A `Draft`, a `Firing`, a `Known` | `Values`; figures with bands, the Margin Sheet, hours; or every `Reason` why nothing closes. `bill` takes the hours of `design`, adds the Site's own and gives days |
 | The walk back to the cause | `stand/why` | `helio_belief_why::{walk, fly_again, time_to_act}` | A `Log` of events that the test has written, and its own `Again`, which says what flying again would show | A `Trace` for each outcome |
 | Which event may lead to which | finished | `helio_record::{may_cause, refused, Kind, LinkKind}` | Two types | Whether the table of the Record has the link |
-| The Site's calendar | `stand/calendar` | `helio_world_agency::Calendar` | Orders with hours, times, amounts | When each job begins and ends, what a store holds |
+| The Site's calendar | `stand/calendar` | `helio_world_agency::{Calendar, toll}` | Orders with hours, times, amounts; the failures of a test and the units that stood there | When each job begins and ends, what a store holds; which units are lost, which job that adds and which falls away |
 
 ### 2.3 Running, saving and commanding
 
 | Part | Built by | Door | A test gives it | And reads |
 |---|---|---|---|---|
 | The core | `stand/runtime`, `stand/wiring` | `helio_core::campaign::Runner` | A `World`, stamped commands, a time, an `Effort`, an `Executor` of its own | `Progress`, `Published`, the history, the hash |
-| What the core may never do by itself | `stand/runtime` | `World::plant` with `Planted` | A failure, a false reading, a hidden number, a crash | What follows from it |
+| What the core may never do by itself | `stand/runtime` | `plant` with `Planted`, on a `World`, a `Runner` or a `Campaign` | A failure, a false reading, a hidden number, a crash | What follows from it |
 | The hidden truth | `stand/runtime` | `World::truth` | An object | Its numbers by the names of the simulation documents |
 | A campaign with its clock, drafts, gates and background runs | `stand/runtime`, `stand/game` | `helio_driver::campaign::Campaign` | `Request`s, real seconds or a time to run to | `Given`, `Seen`, the `Log`, how much was worked out |
-| Procedures | `stand/procedures` | `helio_procedure::{read, written, check, sentences, fields, limits, Run}` | A text, a `Channels` and a `Host` of its own | The tree, the module, problems by line, and what the run asked of the host |
+| The same, kept in a file | `stand/saves` | `Campaign::{create, open, saved, trouble}` | A path, after the program was closed or killed too | The campaign where it was, with its drafts and its gates; the names it was kept under; why it can't be written |
+| What is left when the core breaks off | `stand/runtime` | `Campaign::report` and `helio_driver::campaign::Report::again` | A crash or a bad number that was planted | The last commit, and the same fault once more |
+| Procedures | `stand/procedures` | `helio_procedure::{read, written, check, sentences, fields, limits, Run}` | A text, a `Channels` and a `Host` of its own; an answer at a gate; a value typed into a field | The tree, the module, problems by line, what the run asked of the host, what became of the answer, where the value went |
+| Taking a control by hand, and giving it back | `stand/procedures` | `helio_procedure::Hands` | Orders of a hand and of a run | Which of them reach the control, where it goes when it is given back, whether the test was flown by hand |
 | The campaign file | `stand/saves` | `helio_save::{File, encoded, decoded}` | A `World`, a `Second`, a path | The same again, also after the program was killed between two calls |
 | The version of the core | finished | `helio_core::VERSION` | | 16 digits that change with the core's source, the locked libraries and the compiler |
 
@@ -58,15 +61,16 @@ Each row is a part, the package that builds it, and its door. "Whole" in the las
 | The Console | `stand/console` | `helio_ui_console::Console`, a `Screen`; its `layout`; `laid_out_from` for what an article's Console is laid out from | A `Given`, the content, a window, what the hand does | `Drawn`, the requests and acts that came of it, and where everything stands in cells |
 | The Bench | `stand/bench` | `helio_ui_bench::Bench`, a `Screen` | The same | The same |
 | The pages of the Record | `stand/why-view` | `helio_ui_record::Record`, a `Screen` | The same | The same |
-| The frame around every place, with the guided steps | `stand/console` | `helio_ui::frame::Frame`, a `Screen`; `teach` says which step and term are due | The same, and what the screen below has drawn | The same |
-| Which guided step is due | `stand/game` | `helio_session::steps::Steps` | The texts, and moments with facts | The step and the term, what is kept |
+| The frame around every place, with the guided steps | `stand/console` | `helio_ui::frame::Frame`, a `Screen`; `teach` says which step is due, what stands over it, whether the steps are hidden, and what the keys are called | The same, and what the screen below has drawn | The same |
+| Which guided step is due | `stand/game` | `helio_session::steps::Steps` | The texts, moments with facts, an Ask | The step, the term or the answer over it, what is kept |
 | The picture | `stand/picture` | `helio_render::Renderer`, or `helio-shot` for the finished image | A `Seen` for each picture, a camera, a quality | The image, the light in cd/m², the time of each pass |
+| Parts by themselves, and where a point falls | `stand/picture` | `helio_render::stage::{Studio, on_screen}`; `Renderer::shapes` for the blocks that stand on the stand | Meshes, lamps and an eye turned any way; a point as far off as one likes | The light of each pixel; pixels with their fractions |
 | The sound | `stand/sound` | `helio_audio::Synth` | A `Seen` for each picture, a listener | Samples, or pressure in pascals |
 | One sitting with the whole game, without a window | `stand/game` | `helio_session::sitting::Sitting` | What the hand does, and real seconds | Everything drawn, the picture's input, the campaign, the log of the sitting |
 
 **How a screen is read.** `Screen::show` takes in what there is to show, `Screen::input` what the hand does, and `Screen::drawn` gives every piece with its role, its thing, its place and its color, every control with its id and the reason why it can't act, and the place of every name that a bracket can stand around. So a test finds a needle by its channel, reads its angle, presses the switch by its id, and reads the `Request` that came of it. Places are in points from the upper left corner of the window. Where everything has to stand on the worked Consoles of the design, `docs/design/procedures/checks/check_procedures.py rects` prints in cells.
 
-**The roles** are the enum `helio_ui::draw::Role`, and `helio_ui::draw::styles` says how each mark is drawn. The list is closed and the same for every screen. The color of a piece is its role in the palette, and `Color::{on_dark, on_light}` have the values.
+**The roles** are the enum `helio_ui::draw::Role`, and `helio_ui::draw::styles` says how each mark is drawn. The list is closed and the same for every screen. The color of a piece is its role in the palette, and `Color::{on_dark, on_light, in_high_contrast}` have the values.
 
 **The ids of controls** follow these patterns, in small letters with the names of the design documents:
 
@@ -82,6 +86,7 @@ Each row is a part, the package that builds it, and its door. "Whole" in the las
 | `bank.<part>.fold`, `bank.<part>.closer`, `bank.<part>.<gauge>` | The title row of a bank |
 | `start.guard`, `start.switch` | The starting Commit |
 | `gate.guard`, `gate.switch`, `gate.no-go`, `gate.more` | The answer at a gate; the rows that have no room |
+| `gate.take-back` | Takes back the answer that was given while the clock stands. It is there only until the clock runs |
 | `call.<quantity>`, `call.mark` | Which quantity is called; the mark of the Call, to drag or to move by steps |
 | `stop-test.guard`, `stop-test.switch`, `give-all-back` | In the steps panel |
 | `result.keep`, `result.go-back`, `result.gate.<n>`, `result.open-page`, `result.why`, `result.close` | The panel of the result. The gates count from 1, the last one first |
@@ -99,7 +104,9 @@ A control that none of these patterns covers gets an id in the same manner, and 
 
 ## 3. Whole campaigns, recordings and planted trouble
 
-**A whole campaign without a screen** is `helio_driver::campaign::Campaign`. `Campaign::new` takes the content, a seed and the Rules, and stands on the first day. `request` sends what a screen would send. `advance` lets real seconds go by, and `run_to` goes to a time at once. `given` is what a screen would be given then. Three things only a test does: it reads the whole `log`, not only what somebody has seen of it; it plants trouble with `plant`; and it asks a `World` for the `truth`.
+**A whole campaign without a screen** is `helio_driver::campaign::Campaign`. `Campaign::new` takes the content, a seed and the Rules, and stands on the first day. No file keeps it. `Campaign::create` does the same with a file, and `Campaign::open` goes on with one, so a test of saving throws the campaign away between two calls and opens its file again. `request` sends what a screen would send. `advance` lets real seconds go by, and `run_to` goes to a time at once. `given` is what a screen would be given then. Three things only a test does: it reads the whole `log`, not only what somebody has seen of it; it plants trouble with `plant`; and it asks a `World` for the `truth`.
+
+**While the clock stands,** nothing reaches the core. `Given.chosen` has what waits for the first step after it: the answer at a gate, which `Request::TakeBack` takes back, and an acknowledgment, for which the sounder is silent at once ([Procedures, 3.5 and 4.2](../design/procedures/03-commit-gates.md#35-go-no-go-and-going-past-a-limit)).
 
 **A recording** (`helio_driver::campaign::Recording`) is a campaign as its commands. `Campaign::replay` does it again, and the hashes are equal in the same version of the core. The campaign file keeps the same commands ([04](04-saves-and-replay.md)).
 
@@ -247,6 +254,6 @@ Tests call the functions above. The program is for what only a program can show,
 |---|---|---|
 | `{"do":"commands"}` | `{"commands":{"order":["channel","to"],…}}` | Every kind of command and its keys, made from the program's own list and not written by hand (ARC-07) |
 | `{"do":"send","command":"order","channel":"stand.deluge","to":"open"}` | `{"clock":T}` | One command for the next step. Its name is that of `helio_command::Command` in small letters with hyphens, and its keys are those of the type. A value is a number in SI units or a name, an object is its number, a hash is text |
-| `{"do":"advance","until":T}` | `{"clock":T}` | As for the probe, but it stops where the core stops, and then the answer has `"stopped"` with the number of the event |
+| `{"do":"advance","until":T}` | `{"clock":T}` | As for the probe, but it stops where the core stops, and then the answer has `"stopped"` with the `object` and the time `at` of what lies ahead |
 | `{"do":"read","channel":"engine.chamber_pc"}` | `{"center":x,"band":[a,b]}` | What the Console shows on it now. `null` for a channel that has no valid reading |
 | `{"do":"events"}`, `{"do":"hash"}` | As for the probe | Every event with its type, object, quantity and value; the hash of the World |

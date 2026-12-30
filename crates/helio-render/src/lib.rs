@@ -11,6 +11,7 @@ pub mod passes;
 pub mod profile;
 pub mod scene;
 mod shaders;
+pub mod stage;
 mod trace;
 mod view;
 

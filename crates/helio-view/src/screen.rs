@@ -3,11 +3,12 @@
 
 use alloc::sync::Arc;
 
-use helio_record::{Names, Phrase, Place};
+use helio_record::{Names, Phrase, Place, RunId};
 use helio_time::SimTime;
 
 use crate::View;
-use crate::bench::BenchView;
+use crate::bench::{BenchView, DraftLine};
+use crate::console::Answer;
 use crate::pages::Page;
 
 /// The clock as the frame shows it.
@@ -26,11 +27,23 @@ pub struct ClockFace {
     pub no_run_ahead: Option<Phrase>,
 }
 
+/// What the player has done while the clock stands. The core hears of it in the first step after the clock runs again.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Chosen {
+    /// The answer at the gate of this run in this line. Until then it can be taken back.
+    pub answer: Option<(RunId, u32, Answer)>,
+    /// Every caution and warning that was lit at this time is acknowledged, and the sounder is silent for them already.
+    pub acknowledged: Option<SimTime>,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct Given {
     pub place: Place,
     pub view: Arc<View>,
     pub clock: ClockFace,
+    pub chosen: Chosen,
+    /// Every draft, in the order in which the player began them. `Edit::Open` and `Edit::Discard` name one by its place here.
+    pub drafts: Arc<[DraftLine]>,
     /// As long as a draft is open.
     pub bench: Option<Arc<BenchView>>,
     /// The page of the Record that is open.

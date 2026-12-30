@@ -37,8 +37,10 @@ refusals! {
     PersonInTraining = "person-in-training",
     PersonNotQualified = "person-not-qualified",
     PersonUntrained = "person-untrained",
-    /// The article doesn't go on this stand.
+    // The article doesn't go on this stand (docs/design/articles/05, section 5.1).
+    WrongPropellant = "wrong-propellant",
     DoesNotFit = "does-not-fit",
+    TooStrong = "too-strong",
     TextHasError = "text-has-error",
     /// The prediction that the command names isn't there yet.
     BandsOpen = "bands-open",
@@ -51,6 +53,8 @@ refusals! {
     /// The ending has set this control.
     EndingHasIt = "ending-has-it",
     NoPower = "no-power",
+    /// There is no run that could be stopped.
+    NoRun = "no-run",
     // Of a gate.
     GateNotOpen = "gate-not-open",
     /// The go was given for a gate that had every limit held, and one doesn't hold any more.

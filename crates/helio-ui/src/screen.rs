@@ -7,11 +7,12 @@ use helio_command::Request;
 use helio_content::Content;
 use helio_content::acts::{Act, Thing};
 use helio_content::bracket;
+use helio_shape::console::Wording;
 use helio_view::Given;
 
 use crate::draw::{Color, Point, Rect, Role, Shape};
 
-/// What it is drawn for.
+/// What it is drawn for: the window, and what the player has set for everything that is shown.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Window {
     /// Width and height in points. Everything a screen says of places is in points from the upper left corner.
@@ -21,6 +22,17 @@ pub struct Window {
     pub high_contrast: bool,
     /// Dark ink on a light ground.
     pub light: bool,
+    /// What is said on the loop stands in the frame.
+    pub captions: bool,
+    /// "Wording at first": for every instrument and every trace whose wording nobody has chosen yet.
+    pub wording: Wording,
+}
+
+impl Window {
+    /// Of this size, with everything else as it is for a new player.
+    pub fn new(size: [f64; 2]) -> Window {
+        Window { size, text: 1.0, high_contrast: false, light: false, captions: true, wording: Wording::Plain }
+    }
 }
 
 /// What the hand does.

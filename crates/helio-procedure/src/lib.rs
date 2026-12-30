@@ -5,11 +5,13 @@
 extern crate alloc;
 
 mod check;
+mod hand;
 mod machine;
 mod sentence;
 mod tree;
 
 pub use check::{Channels, Checked, Kind, Module, Of, Problem, check};
-pub use machine::{BUDGET, Cause, Ended, Host, RESERVED, Run, State};
+pub use hand::Hands;
+pub use machine::{Answer, Answered, BUDGET, Cause, Ended, Host, RESERVED, Run, State};
 pub use sentence::{Field, Limit, Row, fields, limits, sentences};
 pub use tree::{Aim, Bound, Branch, Declaration, For, GateAnswers, Line, Procedure, RunsOn, Steer, Step, read, written};

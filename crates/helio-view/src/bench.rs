@@ -141,6 +141,8 @@ pub struct ValueView {
     pub auto: bool,
     /// The result that the player holds by it: its figure and what that is to be.
     pub held: Option<(String, f64)>,
+    /// The player asked for more than its range has, or for less, and it went to the end of that.
+    pub at_its_end: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -236,6 +238,15 @@ pub struct Narrowed {
 pub struct Moves {
     pub line: LineId,
     pub values: Vec<Phrase>,
+}
+
+/// One of the drafts that the player has.
+#[derive(Clone, Debug, PartialEq)]
+pub struct DraftLine {
+    pub name: String,
+    /// The block that it came from, and nothing for one whose block was taken back.
+    pub from: Option<ObjectId>,
+    pub open: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]

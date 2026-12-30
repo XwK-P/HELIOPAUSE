@@ -6,6 +6,7 @@ What the agency's people do and by when: the jobs of a Site, one after another, 
 
 **Rules**
 - Every hour is one of the Site file or of a design. This crate makes none up.
+- `toll` alone decides what a failure costs: which units are lost, and whether `repair` or `rebuild` follows the inspection.
 - `next_change` is the next time at which something begins or ends, so the clock can go there at once.
 
 **Built by** `stand/calendar`. Until then its functions are there with their types and panic when they are called.

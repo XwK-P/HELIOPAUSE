@@ -6,7 +6,7 @@ extern crate alloc;
 use alloc::vec::Vec;
 use helio_math::DVec3;
 use helio_packets::Plume;
-use helio_record::{DefinitionHash, ObjectId};
+pub use helio_record::{DefinitionHash, ObjectId};
 use helio_time::SimTime;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -108,6 +108,7 @@ pub struct UnitFx {
     /// The number that is painted on it.
     pub serial: u32,
     pub wholeness: Wholeness,
+    /// Of the origin of its shape, which for an engine is the middle of the throat.
     pub pose: Pose,
     /// How thick the frost on its skin is, m.
     pub frost: f64,

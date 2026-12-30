@@ -8,9 +8,7 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use helio_content::Site;
-use helio_math::digest::Digest;
-use helio_math::state::Hashed;
-use helio_record::{JobId, ObjectId, TestId};
+use helio_record::{JobId, Mechanism, ObjectId, TestId};
 use helio_time::SimTime;
 
 helio_math::state! {
@@ -39,29 +37,68 @@ pub struct Order {
     pub unit: Option<ObjectId>,
 }
 
-/// The work of one Site.
-#[derive(Clone, Debug)]
-pub struct Calendar {
-    /// The object that the Site is in the World.
-    pub site: ObjectId,
-    pub file: Arc<Site>,
-    /// In the order in which they are done.
-    jobs: Vec<Job>,
-    /// What each store holds, kg, and since when it fills up again.
-    stores: Vec<(f64, SimTime)>,
-    next: u64,
+/// What went wrong in a test, as the log has it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Broken {
+    /// Every unit that stood there, by the name of its part, such as `engine`.
+    pub units: Vec<(String, ObjectId)>,
+    /// Each failure, and the unit in which it happened.
+    pub failures: Vec<(Mechanism, ObjectId)>,
+    /// Something exploded (event 9).
+    pub exploded: bool,
+}
+
+/// What that costs besides the bill.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Toll {
+    pub lost: Vec<ObjectId>,
+    /// `repair` or `rebuild`, which comes after `inspect`. Nothing if nothing is lost.
+    pub job: Option<String>,
+    /// The engine is lost, and nobody refits it.
+    pub no_refit: bool,
+}
+
+/// How the end of a test decides what is lost and what the stand needs. The worst that happened counts.
+pub fn toll(broken: &Broken) -> Toll {
+    let _ = broken;
+    unimplemented!("stand/calendar")
+}
+
+helio_math::state! {
+    /// The work of one Site.
+    #[derive(Clone, Debug)]
+    pub struct Calendar {
+        /// The object that the Site is in the World.
+        saved pub site: ObjectId,
+        /// The id of its file.
+        saved pub id: String,
+        /// The file itself, which the content has under that id.
+        cache pub file: Arc<Site>,
+        /// In the order in which they are done.
+        saved jobs: Vec<Job>,
+        /// What each store holds, kg, and since when it fills up again.
+        saved stores: Vec<(f64, SimTime)>,
+        saved next: u64,
+    }
 }
 
 impl Calendar {
     /// Nobody works, and the stores are full.
     pub fn new(site: ObjectId, file: Arc<Site>, at: SimTime) -> Calendar {
         let stores = file.stores.iter().map(|store| (store.holds, at)).collect();
-        Calendar { site, file, jobs: Vec::new(), stores, next: 0 }
+        Calendar { site, id: file.id.clone(), file, jobs: Vec::new(), stores, next: 0 }
     }
 
     /// Books jobs, each behind the one that the Site file names.
     pub fn book(&mut self, orders: &[Order], at: SimTime) -> Vec<JobId> {
         let _ = (orders, at, &mut self.next);
+        unimplemented!("stand/calendar")
+    }
+
+    /// A test has cost more than its bill. Books the job of the toll behind the `inspect` of that test, and takes its `refit` away if
+    /// there is nothing left to refit.
+    pub fn broke(&mut self, test: TestId, toll: &Toll, at: SimTime) {
+        let _ = (test, toll, at);
         unimplemented!("stand/calendar")
     }
 
@@ -102,14 +139,5 @@ impl Calendar {
     pub fn busy_until(&self, work: &str, at: SimTime) -> Option<SimTime> {
         let _ = (work, at);
         unimplemented!("stand/calendar")
-    }
-}
-
-impl Hashed for Calendar {
-    fn walk(&self, d: &mut Digest) {
-        self.site.walk(d);
-        self.jobs.walk(d);
-        self.stores.walk(d);
-        d.word(self.next);
     }
 }

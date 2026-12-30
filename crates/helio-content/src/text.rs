@@ -39,6 +39,11 @@ impl Texts {
         unimplemented!("stand/content")
     }
 
+    /// The name under this key. If the pack has none, as for a value of a text that the player wrote, it is the id with spaces.
+    pub fn named(&self, key: &str, id: &str) -> String {
+        self.words.get(key).cloned().unwrap_or_else(|| id.replace(['-', '_'], " "))
+    }
+
     pub fn step(&self, id: &str) -> Option<&Step> {
         self.steps.iter().find(|step| step.id == id)
     }

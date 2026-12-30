@@ -4,7 +4,7 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use helio_command::{Command, GateId};
+use helio_command::{Command, GateId, Refusal};
 use helio_math::digest::Digest;
 use helio_math::state::Hashed;
 use helio_record::{ChannelId, Estimate, RunId, Value};
@@ -55,20 +55,42 @@ pub enum Ended {
     Aborted(String, u32),
 }
 
-/// A text under way.
-#[derive(Clone, Debug)]
-pub struct Run {
-    pub id: RunId,
-    pub module: Arc<Module>,
-    /// The plan: a value for each `given` line, in their order.
-    pub given: Vec<Value>,
-    pub state: State,
-    /// What each task remembers.
-    tasks: Vec<u64>,
-    claims: Vec<ChannelId>,
-    latched: Vec<ChannelId>,
-    /// Its last order for each channel, also if that was dropped.
-    ordered: Vec<(ChannelId, Value)>,
+/// What somebody says at a gate.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Answer {
+    Go {
+        /// The control showed "Go past the limit".
+        past: bool,
+    },
+    NoGo,
+}
+
+/// What became of it (docs/design/procedures/03, section 3.5).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Answered {
+    Go,
+    GoPastLimit,
+    NoGo,
+    /// The gate stays open.
+    Refused(Refusal),
+}
+
+helio_math::state! {
+    /// A text under way.
+    #[derive(Clone, Debug)]
+    pub struct Run {
+        saved pub id: RunId,
+        saved pub module: Arc<Module>,
+        /// The plan: a value for each `given` line, in their order.
+        saved pub given: Vec<Value>,
+        saved pub state: State,
+        /// What each task remembers.
+        saved tasks: Vec<u64>,
+        saved claims: Vec<ChannelId>,
+        saved latched: Vec<ChannelId>,
+        /// Its last order for each channel, also if that was dropped.
+        saved ordered: Vec<(ChannelId, Value)>,
+    }
 }
 
 impl Run {
@@ -82,9 +104,9 @@ impl Run {
         unimplemented!("stand/procedures")
     }
 
-    /// The answer to the gate at which it waits.
-    pub fn answer(&mut self, gate: GateId, go: bool) {
-        let _ = (gate, go);
+    /// The answer to the gate at which it waits. Whether the `needs` of the gate hold is asked of the host at this moment.
+    pub fn answer(&mut self, gate: GateId, answer: Answer, host: &dyn Host) -> Answered {
+        let _ = (gate, answer, host);
         unimplemented!("stand/procedures")
     }
 
@@ -110,13 +132,9 @@ impl Run {
     }
 }
 
-impl Hashed for Run {
+impl Hashed for State {
     fn walk(&self, d: &mut Digest) {
-        let words = |d: &mut Digest, words: &str| d.text(words);
-        self.id.walk(d);
-        d.word(u64::from_le_bytes(self.module.logic[..8].try_into().unwrap_or_default()));
-        self.given.walk(d);
-        match &self.state {
+        match self {
             State::Runs => d.word(1),
             State::AtGate(gate, until) => {
                 d.word(2);
@@ -125,22 +143,18 @@ impl Hashed for Run {
             }
             State::Ending(why) => {
                 d.word(3);
-                words(d, why);
+                why.walk(d);
             }
             State::Ended(Ended::AtItsEnd) => d.word(4),
             State::Ended(Ended::Stopped(why)) => {
                 d.word(5);
-                words(d, why);
+                why.walk(d);
             }
             State::Ended(Ended::Aborted(why, line)) => {
                 d.word(6);
-                words(d, why);
+                why.walk(d);
                 line.walk(d);
             }
         }
-        self.tasks.walk(d);
-        self.claims.walk(d);
-        self.latched.walk(d);
-        self.ordered.walk(d);
     }
 }

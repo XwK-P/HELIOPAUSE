@@ -156,7 +156,13 @@ fn controls(recording: Recording, channels: &[Channel], t: f64) -> Vec<Control> 
             Some(Value::Name(_)) => ControlKind::Switch,
             Some(Value::Number(_)) => ControlKind::Setting,
         };
-        let refused = (channel.name == "shutdown" && !(0.0..ends).contains(&t)).then(|| Phrase::new("refused.engine-off"));
+        // The table of docs/design/procedures/04, section 4.2.
+        let why = match channel.name.as_str() {
+            _ if t >= recording.times().test_ends => Some("refused.stand-locked"),
+            "start" if t < recording.times().go => Some("refused.before-the-go"),
+            _ => None,
+        };
+        let refused = why.map(Phrase::new);
         Control { channel: channel.address.clone(), kind, run_wants: stands_at.clone(), stands_at, in_hand: false, refused }
     };
     let is_control = |channel: &&Channel| channel.sensors == 0;

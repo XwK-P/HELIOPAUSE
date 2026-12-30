@@ -3,11 +3,15 @@
 #![no_std]
 extern crate alloc;
 
+use alloc::collections::BTreeMap;
 use alloc::string::String;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use helio_content::{Block, Content};
-use helio_record::{Answer, Band, DefinitionHash, NoAnswer, ObjectId, Question, TestId};
+use helio_math::digest::Digest;
+use helio_math::state::Hashed;
+use helio_record::{Answer, Band, Likeness, Mechanism, NoAnswer, ObjectId, Proven, Question, TestId};
 
 /// Any model of the document, by its id. docs/tech/10, section 4, lists what each takes and gives.
 ///
@@ -18,25 +22,31 @@ pub fn ask(question: &Question) -> Result<Answer, NoAnswer> {
     unimplemented!("stand/bands")
 }
 
-/// Everything that the agency has learned of its blocks and units. It is part of the World.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Known {
-    /// The offsets that are uncertain, in the order of `spread`.
-    offsets: Vec<Offset>,
-    /// Their most likely values, as logarithms.
-    means: Vec<f64>,
-    /// How they hang together, row by row.
-    spread: Vec<f64>,
-    /// What was fired, with whom and how, for Heritage and for "teaches nothing new".
-    tested: Vec<Tested>,
+helio_math::state! {
+    /// Everything that the agency has learned of its blocks and units. It is part of the World.
+    #[derive(Clone, Debug, Default, PartialEq)]
+    pub struct Known {
+        /// The offsets that are uncertain, in the order of `spread`.
+        saved offsets: Vec<Offset>,
+        /// Their most likely values, as logarithms.
+        saved means: Vec<f64>,
+        /// How they hang together, row by row.
+        saved spread: Vec<f64>,
+        /// What was fired, with whom and how, for Heritage and for "teaches nothing new".
+        saved tested: Vec<Tested>,
+        /// The blocks of `tested`. How near a new block is to one of them follows from its values.
+        saved blocks: BTreeMap<ObjectId, Arc<Block>>,
+    }
 }
 
-/// One number that nobody knows exactly.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub struct Offset {
-    /// By the names of PRE-M2, such as `thrust`.
-    pub parameter: String,
-    pub of: OffsetOf,
+helio_math::state! {
+    /// One number that nobody knows exactly.
+    #[derive(Clone, Debug, PartialEq, Eq, Hash)]
+    pub struct Offset {
+        /// By the names of PRE-M2, such as `thrust`.
+        saved pub parameter: String,
+        saved pub of: OffsetOf,
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -48,27 +58,50 @@ pub enum OffsetOf {
     Stand(ObjectId),
 }
 
-/// A test that was kept.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Tested {
-    pub test: TestId,
-    /// Each part's block and unit.
-    pub units: Vec<(ObjectId, ObjectId)>,
-    /// What was read, by the names of PRE-M3, SI.
-    pub read: Vec<(String, f64)>,
-    pub lost: bool,
+impl Hashed for OffsetOf {
+    fn walk(&self, d: &mut Digest) {
+        let (which, of) = match self {
+            OffsetOf::Block(block) => (1, block),
+            OffsetOf::Unit(unit) => (2, unit),
+            OffsetOf::Stand(stand) => (3, stand),
+        };
+        d.word(which);
+        of.walk(d);
+    }
+}
+
+helio_math::state! {
+    /// A test that was kept.
+    #[derive(Clone, Debug, PartialEq)]
+    pub struct Tested {
+        saved pub test: TestId,
+        /// Each part's block and unit.
+        saved pub units: Vec<(ObjectId, ObjectId)>,
+        /// What was read, by the names of PRE-M3, SI.
+        saved pub read: Vec<(String, f64)>,
+        /// The subsystems that worked, each with its unit: those of an engine if it ran for 3 s or more, those of a tank if it was
+        /// filled and under pressure.
+        saved pub worked: Vec<(ObjectId, String)>,
+        /// What broke, in which subsystem of which unit.
+        saved pub failed: Vec<(ObjectId, String, Mechanism)>,
+    }
 }
 
 /// What is proven of a subsystem (docs/design/record/06-heritage.md, section 6.2).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Proof {
     pub subsystem: String,
-    /// The block that it is the same in. Nothing if no test had it.
-    pub from: Option<ObjectId>,
-    /// Another block of its family was tested, and this one differs from all of those in it.
-    pub changed: bool,
-    pub firings: u32,
+    pub proven: Proven,
+    /// For `Kept` the tested block in which it is the same, and for `Changed` the nearest one that was tested.
+    pub block: Option<ObjectId>,
+    /// For `Changed`: how near that block is.
+    pub likeness: Option<Likeness>,
+    /// Of that block: the tests in which the subsystem worked, how many units did, and what broke in it how often.
+    pub tests: u32,
     pub units: u32,
+    pub failed: Vec<(Mechanism, u32)>,
+    /// A block in which it is the same, and which was built and never tested.
+    pub untested_twin: Option<ObjectId>,
 }
 
 impl Known {
@@ -78,20 +111,21 @@ impl Known {
         unimplemented!("stand/bands")
     }
 
-    /// A test is kept.
-    pub fn learn(&mut self, content: &Content, test: Tested) {
-        let _ = (content, test);
+    /// A test is kept. `blocks` are those of its units, by the numbers that `test` has for them.
+    pub fn learn(&mut self, content: &Content, test: Tested, blocks: &[(ObjectId, Arc<Block>)]) {
+        let _ = (content, test, blocks);
         unimplemented!("stand/bands")
     }
 
     /// How a parameter of PRE-M2 is believed to differ from the drawing: a factor and its band. Without a unit, for the next one.
+    /// The block may be a draft that nobody has built.
     pub fn factor(&self, block: &Block, unit: Option<ObjectId>, parameter: &str) -> (f64, Band) {
         let _ = (block, unit, parameter);
         unimplemented!("stand/bands")
     }
 
-    /// For each subsystem of a design what is proven of it.
-    pub fn proven(&self, content: &Content, block: &Block, built: &[(ObjectId, DefinitionHash)]) -> Vec<Proof> {
+    /// For each subsystem of a block or a draft what is proven of it. `built` is every block that has a unit, tested or not.
+    pub fn proven(&self, content: &Content, block: &Block, built: &[(ObjectId, Arc<Block>)]) -> Vec<Proof> {
         let _ = (content, block, built);
         unimplemented!("stand/bands")
     }

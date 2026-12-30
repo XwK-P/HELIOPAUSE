@@ -4,6 +4,8 @@ use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::vec::Vec;
 
+use helio_math::digest::Digest;
+use helio_math::state::Hashed;
 use helio_record::DefinitionHash;
 use helio_shape::console::Changes;
 
@@ -42,6 +44,31 @@ impl Block {
     pub fn hash(&self, family: &Family) -> DefinitionHash {
         let _ = family;
         unimplemented!("stand/content")
+    }
+}
+
+impl Hashed for Chosen {
+    fn walk(&self, d: &mut Digest) {
+        match self {
+            Chosen::Steps(steps) => {
+                d.word(1);
+                steps.walk(d);
+            }
+            Chosen::Name(name) => {
+                d.word(2);
+                name.walk(d);
+            }
+        }
+    }
+}
+
+impl Hashed for Block {
+    /// `id` is a name and counts for nothing.
+    fn walk(&self, d: &mut Digest) {
+        self.family.walk(d);
+        self.values.walk(d);
+        self.sensors.walk(d);
+        self.given.walk(d);
     }
 }
 

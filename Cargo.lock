@@ -2562,6 +2562,7 @@ name = "helio-belief"
 version = "0.1.0"
 dependencies = [
  "helio-content",
+ "helio-math",
  "helio-record",
 ]
 
@@ -2651,6 +2652,7 @@ dependencies = [
  "helio-core",
  "helio-packets",
  "helio-record",
+ "helio-save",
  "helio-time",
  "helio-view",
 ]
@@ -2866,6 +2868,7 @@ dependencies = [
  "helio-shape",
  "helio-time",
  "helio-view",
+ "helio-view-example",
 ]
 
 [[package]]

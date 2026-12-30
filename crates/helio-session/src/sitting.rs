@@ -3,6 +3,7 @@
 //!
 //! A test sits here as a player does: it gives inputs, lets time go by, and reads what is drawn.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use helio_content::Content;
@@ -21,6 +22,8 @@ use crate::steps::{Kept, Steps};
 pub struct Options {
     pub window: Window,
     pub steps: Kept,
+    /// How the key or the button of each action is called.
+    pub keys: BTreeMap<String, String>,
     /// Writes the log of the sitting (docs/design/teaching/03, section 3.3), under this number. Only if asked to.
     pub log_as: Option<u32>,
 }
@@ -46,7 +49,8 @@ pub struct Picture {
 impl Sitting {
     /// Opens a campaign. Its first picture stands after the first `advance`.
     pub fn new(campaign: Campaign, content: Arc<Content>, options: Options) -> Sitting {
-        let steps = Steps::new(options.steps.clone());
+        let mut steps = Steps::new(options.steps.clone());
+        steps.call_keys(options.keys.clone());
         Sitting { campaign, content, options, steps, frame: Frame::default(), page: None, lines: Vec::new() }
     }
 
@@ -68,6 +72,13 @@ impl Sitting {
         unimplemented!("stand/game")
     }
 
+    /// Another device is used, or the player has put an action on another key.
+    pub fn call_keys(&mut self, keys: BTreeMap<String, String>) {
+        self.steps.call_keys(keys.clone());
+        self.options.keys = keys;
+    }
+
+    /// The window has another size, or the player has changed what holds for everything that is shown.
     pub fn resize(&mut self, window: Window) {
         self.options.window = window;
     }

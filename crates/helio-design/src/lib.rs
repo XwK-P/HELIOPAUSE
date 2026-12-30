@@ -35,6 +35,8 @@ pub struct Firing {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Life {
     pub unit: ObjectId,
+    /// It is on the stand already, so nobody has to mount it.
+    pub mounted: bool,
     /// From 1, which is A, to 4.
     pub level: u8,
     /// Rated amounts: starts, seconds, fillings.
@@ -95,8 +97,13 @@ pub fn drawings(content: &Content, block: &Block, built: &[Block]) -> f64 {
     unimplemented!("stand/design")
 }
 
-/// Hours into days: when each job of a Site is done if they begin at this time, with what runs there already.
-pub fn bill(site: &Site, hours: &[(String, f64)], begins: SimTime, waiting: &[BillLine]) -> Bill {
-    let _ = (site, hours, begins, waiting);
+/// The whole bill of a firing, and of building one unit of the design, in hours and in days.
+///
+/// `design` has the hours that the parts need, under the names of the tables. The Site's own share, its crews and the shortest time
+/// of each job come from `site`. `drawings` is what the function above says for a block that has none yet, and 0 for another one.
+/// The jobs begin at `begins`, behind `waiting`, which is what the crew still has to do. From `repair` and `rebuild` of the Site
+/// follows what it costs if the engine breaks.
+pub fn bill(site: &Site, design: &Design, drawings: f64, begins: SimTime, waiting: &[BillLine]) -> Bill {
+    let _ = (site, design, drawings, begins, waiting);
     unimplemented!("stand/design")
 }

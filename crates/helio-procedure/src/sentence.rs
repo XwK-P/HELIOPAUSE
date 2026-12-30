@@ -31,6 +31,15 @@ pub struct Field {
     pub changes_during_the_run: bool,
 }
 
+impl Field {
+    /// A value that somebody typed or dragged to, put on its step. If it was beyond the range, it goes to the end of that, and
+    /// the second is true, so that the field can say so.
+    pub fn takes(&self, typed: &Value) -> (Value, bool) {
+        let _ = typed;
+        unimplemented!("stand/procedures")
+    }
+}
+
 /// A comparison in the `needs` of a gate or in a `limit` line, as a row.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Limit {

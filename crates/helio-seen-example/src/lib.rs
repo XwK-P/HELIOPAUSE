@@ -17,6 +17,8 @@ use helio_time::{SimDuration, SimTime, TICKS_PER_DAY, TICKS_PER_SECOND};
 
 const ENGINE: ObjectId = ObjectId(17);
 const AIR: f64 = 101_325.0;
+/// The nozzle's exit over the ground, m, as in the layout of the night engine's stand.
+const EXIT: f64 = 6.32;
 /// The start command, 210 s after the campaign has begun.
 const ZERO: SimTime = SimTime(-35_795 * TICKS_PER_DAY / 2 + 210 * TICKS_PER_SECOND);
 
@@ -84,7 +86,7 @@ impl Recording {
             engine: (unit == ENGINE.0).then_some(0),
         };
         vec![
-            unit(ENGINE.0, 2, 7, engine, DVec3::new(0.0, 6.0, 0.0), 0.0, 293.0),
+            unit(ENGINE.0, 2, 7, engine, DVec3::new(0.0, EXIT + 0.4, 0.0), 0.0, 293.0),
             unit(31, 3, 1, tanks, DVec3::new(-1.4, 12.0, 0.0), 0.004 * cold, lerp(293.0, 200.0, cold)),
             unit(32, 4, 2, tanks, DVec3::new(1.4, 12.0, 0.0), 0.0, 293.0),
         ]
@@ -104,10 +106,10 @@ impl Recording {
         };
         match self {
             Recording::FirstFiring => Vec::new(),
-            Recording::LostEngine => vec![event(1, 0.0, VisualKind::Shed, 6.8, 0.6e6, 0.0, 9.0)],
+            Recording::LostEngine => vec![event(1, 0.0, VisualKind::Shed, 7.6, 0.6e6, 0.0, 9.0)],
             Recording::HardStart => vec![
-                event(1, 0.0, VisualKind::Burst, 6.4, 1.5e6, 2.0, 120.0),
-                event(2, 0.12, VisualKind::Fireball, 7.0, 9.0e9, 2_700.0, 0.0),
+                event(1, 0.0, VisualKind::Burst, 6.9, 1.5e6, 2.0, 120.0),
+                event(2, 0.12, VisualKind::Fireball, 7.5, 9.0e9, 2_700.0, 0.0),
                 event(3, 0.12, VisualKind::Burst, 12.0, 4.0e6, 0.0, 90.0),
             ],
         }
@@ -152,7 +154,7 @@ fn engine(t: f64, ends: f64) -> EngineFx {
         turbine_exhaust: 0.656 * chamber,
         wall_temperature: [hot(810.0, 3.0), hot(640.0, 4.0)],
         plume: Plume {
-            exit: DVec3::new(0.0, 5.6, 0.0),
+            exit: DVec3::new(0.0, EXIT, 0.0),
             direction: DVec3::new(0.0, -1.0, 0.0),
             exit_radius: 0.240,
             separation_radius: 0.240 * clamp(chamber / 0.3, 0.3, 1.0),

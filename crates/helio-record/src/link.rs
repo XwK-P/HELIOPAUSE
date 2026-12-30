@@ -3,7 +3,7 @@
 use helio_math::digest::Digest;
 use helio_math::state::Hashed;
 
-use crate::{Event, EventId, Kind, What};
+use crate::{Event, EventId, Kind, Lasting, What};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(u8)]
@@ -116,14 +116,23 @@ pub fn may_cause(parent: Kind, child: Kind) -> bool {
     parents(child) & one(parent) != 0
 }
 
+/// Whether both rows tell of the same state, and not of the same trouble with another engine or another quantity (section 3.6). A
+/// row of another type names its own part, such as the pump whose failure ends the ringing of a chamber, so nothing is compared.
+fn of_one_state(began: &Event, ends: &Event) -> bool {
+    let of_a_quantity = matches!(began.what.begins(), Some(Lasting::LimitPassed | Lasting::OutsideBand));
+    let same = began.object == ends.object && began.component == ends.component && (!of_a_quantity || began.quantity == ends.quantity);
+    same || began.kind() != ends.kind()
+}
+
 /// Why the log may not hold this link, or nothing if it may. A build for testing asks it of every link that is written.
 pub fn refused(link: &Link, parent: &Event, child: &Event) -> Option<&'static str> {
     if link.parent != parent.id || parent.id >= child.id {
         return Some("a parent has a smaller id than its child");
     }
     match link.kind {
-        LinkKind::Ends if child.what.ends(parent.what) => None,
-        LinkKind::Ends => Some("only the row that ends a state points to the one that began it"),
+        LinkKind::Ends if !child.what.ends(parent.what) => Some("only the row that ends a state points to the one that began it"),
+        LinkKind::Ends if !of_one_state(parent, child) => Some("it ends a state of something else"),
+        LinkKind::Ends => None,
         LinkKind::Observed if child.kind() != Kind::Observation => Some("only an observation observes"),
         LinkKind::Observed if parent.kind() == Kind::Observation && child.what != What::ObservationReport => {
             Some("of an observation only its arrival is observed")
@@ -132,6 +141,7 @@ pub fn refused(link: &Link, parent: &Event, child: &Event) -> Option<&'static st
         _ if child.kind() == Kind::Observation => Some("an observation has no other causes"),
         _ if !may_cause(parent.kind(), child.kind()) => Some("such an event doesn't lead to such a one"),
         _ if parent.what == What::PhaseRegime || child.what == What::PhaseRegime => Some("a regime causes nothing"),
+        _ if matches!(parent.what, What::ContactRestedUnmodeled | What::ContactStruckUnmodeled) => Some("a touch on ground without a model causes nothing"),
         _ => None,
     }
 }

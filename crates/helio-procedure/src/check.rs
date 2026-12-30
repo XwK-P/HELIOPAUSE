@@ -4,6 +4,8 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
+use helio_math::digest::Digest;
+use helio_math::state::Hashed;
 use helio_units::{Address, Dimension, Step};
 
 use crate::Procedure;
@@ -82,6 +84,13 @@ pub struct Module {
     pub code: Vec<u32>,
     pub numbers: Vec<u64>,
     pub words: Vec<String>,
+}
+
+impl Hashed for Module {
+    /// The logic hash stands for it, because the module follows from the text.
+    fn walk(&self, d: &mut Digest) {
+        self.logic.walk(d);
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]

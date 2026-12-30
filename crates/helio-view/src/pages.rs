@@ -5,6 +5,7 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
+pub use helio_record::Proven;
 use helio_record::trace::Trace;
 use helio_record::{ChannelId, EventId, InquiryId, InquiryRow, ObjectId, Phrase, TestId, TestRow};
 use helio_time::SimTime;
@@ -145,13 +146,6 @@ pub struct SubsystemHeritage {
     pub tests: Vec<TestId>,
     /// "Held" and "failed at", each with its unit and its test.
     pub pushed: Vec<Phrase>,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum Proven {
-    Kept,
-    Changed,
-    Untested,
 }
 
 #[derive(Clone, Debug, PartialEq)]

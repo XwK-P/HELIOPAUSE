@@ -1,7 +1,7 @@
 //! Which guided step and which term stand on the screen (docs/design/teaching/02, sections 2.2 and 2.6). It is fed with facts and
 //! knows nothing else, so a test can feed it with a list.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use helio_content::acts::Thing;
 use helio_content::{Happens, Holds, Texts};
@@ -44,7 +44,8 @@ pub struct Steps {
 
 impl Steps {
     pub fn new(kept: Kept) -> Steps {
-        Steps { kept, ..Steps::default() }
+        let showing = Showing { hidden: kept.hidden, ..Showing::default() };
+        Steps { kept, showing, ..Steps::default() }
     }
 
     /// Takes in a moment. Two moments aren't the same as one with both.
@@ -53,7 +54,8 @@ impl Steps {
         unimplemented!("stand/game")
     }
 
-    /// Ask, on a term, a step, a mark or a control. The answer stands in the row of the term until the next act.
+    /// Ask, on a term, a step, a mark or a control. The answer stands in the row of the term until the next act. For a step without
+    /// an `asked` of its own it is the first term that names the step, or else what the bracket stands around.
     pub fn ask(&mut self, texts: &Texts, thing: &Thing) {
         let _ = (texts, thing);
         unimplemented!("stand/game")
@@ -61,6 +63,12 @@ impl Steps {
 
     pub fn hide(&mut self, hidden: bool) {
         self.kept.hidden = hidden;
+        self.showing.hidden = hidden;
+    }
+
+    /// The names of the keys, whenever they change or another device is used.
+    pub fn call_keys(&mut self, keys: BTreeMap<String, String>) {
+        self.showing.keys = keys;
     }
 
     /// Every row and every term is new again.
@@ -69,7 +77,7 @@ impl Steps {
         self.kept.given.clear();
     }
 
-    /// What stands there, whether the steps are hidden or not.
+    /// What is due, whether the steps are hidden or not.
     pub fn due(&self) -> &Showing {
         &self.showing
     }

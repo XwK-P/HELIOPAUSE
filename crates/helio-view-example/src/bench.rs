@@ -9,8 +9,8 @@ use alloc::vec::Vec;
 use helio_record::{Band, DefinitionHash, Estimate, Phrase, Place, Quantity, Said, Unit, Value, Work};
 use helio_view::Given;
 use helio_view::bench::{
-    BenchView, Bill, BillLine, Design, Figure, Hours, Lesson, LimitRow, LineState, MarginLine, Narrowed, Offers, PartDesign, TextView, ValueView, Verdict,
-    Worked,
+    BenchView, Bill, BillLine, Design, DraftLine, Figure, Hours, Lesson, LimitRow, LineState, MarginLine, Narrowed, Offers, PartDesign, TextView, ValueView,
+    Verdict, Worked,
 };
 use helio_view::console::LineId;
 
@@ -117,12 +117,12 @@ fn design(long: bool) -> Design {
 
 fn range(part: &str, name: &str, value: f64, [min, max, step]: [f64; 3]) -> ValueView {
     let offers = Offers::Range { min, max, step };
-    ValueView { part: part.into(), name: name.into(), value: value.into(), offers, was: None, auto: false, held: None }
+    ValueView { part: part.into(), name: name.into(), value: value.into(), offers, was: None, auto: false, held: None, at_its_end: false }
 }
 
 fn choice(part: &str, name: &str, value: &str, names: &[&str]) -> ValueView {
     let offers = Offers::OneOf(names.iter().map(|name| String::from(*name)).collect());
-    ValueView { part: part.into(), name: name.into(), value: Value::from(value), offers, was: None, auto: false, held: None }
+    ValueView { part: part.into(), name: name.into(), value: Value::from(value), offers, was: None, auto: false, held: None, at_its_end: false }
 }
 
 fn values() -> Vec<ValueView> {
@@ -246,7 +246,8 @@ fn view(long: bool) -> BenchView {
 
 fn given(long: bool) -> Given {
     let firing = Recording::FirstFiring;
-    Given { place: Place::Bench, bench: Some(Arc::new(view(long))), ..firing.at(firing.times().last_picture + 60.0) }
+    let drafts = Arc::new([DraftLine { name: "Block 1".into(), from: Some(ASSEMBLY), open: true }]);
+    Given { place: Place::Bench, drafts, bench: Some(Arc::new(view(long))), ..firing.at(firing.times().last_picture + 60.0) }
 }
 
 /// The supplied article with the supplied plan, after its first firing was kept.

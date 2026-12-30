@@ -4,7 +4,7 @@ use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use helio_record::{Band, CallOutcome, CallQuantity, CallValue, ChannelId, Component, EventId, Phrase, Quantity, RunId, Said, Value};
+use helio_record::{Band, CallOutcome, CallQuantity, CallValue, ChannelId, EventId, Phrase, Quantity, RunId, Said, Value};
 use helio_view::console::{Answer, Choice, CountPanel, Free, GatePanel, GateRow, GateState, Live, Panel, ResultPanel, RowForm, RowLimit, RowState, WayBack};
 use helio_view::{CallLine, CallPanel};
 
@@ -148,7 +148,7 @@ fn result(recording: Recording) -> ResultPanel {
     let free = lost.then(|| Free {
         event: page::PUMPS_BURST,
         unit: ENGINE,
-        part: Component::default(),
+        part: page::part("pumps"),
         sentence: Phrase::new("result.free")
             .with("engine", Said::Count(7))
             .with("part", Said::Name("pumps".into()))

@@ -63,6 +63,6 @@ pub fn steps(recording: Recording, t: f64) -> Steps {
         words,
         in_hand: Vec::new(),
         dropped: None,
-        no_stop: over.then(|| Phrase::new("refused.nothing-to-stop")),
+        no_stop: over.then(|| Phrase::new("refused.no-run")),
     }
 }

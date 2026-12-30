@@ -17,6 +17,7 @@ mod names;
 pub mod night;
 mod phrase;
 mod place;
+mod proven;
 mod quantity;
 mod row;
 mod rules;
@@ -35,6 +36,7 @@ pub use link::{Link, LinkKind, may_cause, refused};
 pub use names::{Component, Name, NameId, NameKind, Names};
 pub use phrase::{Phrase, Said};
 pub use place::{PageId, Place};
+pub use proven::{Likeness, Proven};
 pub use quantity::{Quantity, Unit};
 pub use row::{
     Aboard, CallKind, CallOutcome, CallQuantity, CallRow, CallValue, ClosedBy, Closing, Counter, Extreme, Finding, InquiryRow, RunRow, StartedBy, TestKind,

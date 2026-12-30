@@ -81,6 +81,11 @@ impl Color {
         }
     }
 
+    /// In high contrast a color says nothing any more, and shape and pattern say it all: white on black, or black on white.
+    pub fn in_high_contrast(self, light: bool) -> [u8; 3] {
+        if (self == Color::Ground) == light { [0xff; 3] } else { [0; 3] }
+    }
+
     /// The same on the light ground that is offered for the Bench and the Record.
     pub fn on_light(self) -> [u8; 3] {
         match self {
@@ -90,6 +95,23 @@ impl Color {
             Color::Hand => [0x1b, 0x46, 0xa6],
             Color::Caution => [0x6e, 0x47, 0x00],
             Color::Warning => [0x9e, 0x12, 0x38],
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ALL: [Color; 6] = [Color::Ground, Color::Ink, Color::Dim, Color::Hand, Color::Caution, Color::Warning];
+
+    #[test]
+    fn in_high_contrast_every_mark_is_black_on_white_or_white_on_black() {
+        for light in [false, true] {
+            let (ground, mark) = if light { ([0xff; 3], [0; 3]) } else { ([0; 3], [0xff; 3]) };
+            for color in ALL {
+                assert_eq!(color.in_high_contrast(light), if color == Color::Ground { ground } else { mark }, "{color:?}");
+            }
         }
     }
 }

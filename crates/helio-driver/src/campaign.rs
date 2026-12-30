@@ -9,7 +9,10 @@ use std::sync::Arc;
 use helio_command::{Request, Stamped};
 use helio_core::campaign::{Planted, Progress, Runner, Seen, SimTime, StaticData, World};
 use helio_record::{CallRow, Event, EventId, InquiryRow, Names, Rules, SampleBlock, TestRow};
+use helio_save::{File, Trouble};
 use helio_view::Given;
+
+pub use crate::report::{Fault, Report};
 
 pub struct Campaign {
     data: Arc<StaticData>,
@@ -17,6 +20,11 @@ pub struct Campaign {
     log: Log,
     kept: Vec<Kept>,
     work: Work,
+    /// Nothing for a campaign that nobody keeps.
+    #[expect(dead_code, reason = "stand/saves writes it")]
+    file: Option<File>,
+    pub(crate) trouble: Option<Trouble>,
+    report: Option<Report>,
 }
 
 /// Everything that has happened, as the campaign file holds it. **A test may read it.** The game shows of it what somebody has
@@ -60,15 +68,15 @@ pub struct Work {
 }
 
 impl Campaign {
-    /// A new campaign on its first day.
+    /// A new campaign on its first day that no file keeps, for tests and tools. The game uses [`Campaign::create`] and
+    /// [`Campaign::open`].
     pub fn new(data: Arc<StaticData>, seed: u64, rules: Rules) -> Campaign {
         let world = World::first_day(&data, seed, rules);
-        Campaign::resume(data, world, Log::default())
+        Campaign::begin(data, world, None)
     }
 
-    /// One that goes on from a World that was kept, with what has happened until then.
-    pub fn resume(data: Arc<StaticData>, world: World, log: Log) -> Campaign {
-        Campaign { data, runner: Runner::new(world), log, kept: Vec::new(), work: Work::default() }
+    pub(crate) fn begin(data: Arc<StaticData>, world: World, file: Option<File>) -> Campaign {
+        Campaign { data, runner: Runner::new(world), log: Log::default(), kept: Vec::new(), work: Work::default(), file, trouble: None, report: None }
     }
 
     /// What a screen has asked for. A command goes to the core with the time of the next step, everything else happens here.
@@ -77,7 +85,8 @@ impl Campaign {
         unimplemented!("stand/runtime")
     }
 
-    /// So many real seconds go by, and the clock runs as fast as it was asked to and may.
+    /// So many real seconds go by, and the clock runs as fast as it was asked to and may. Once something has gone wrong in the
+    /// core it stands, and `report` says what.
     pub fn advance(&mut self, dt: f64) {
         let _ = dt;
         unimplemented!("stand/runtime")
@@ -117,15 +126,27 @@ impl Campaign {
 
     /// Makes something happen that nobody ordered. Only a test may do this.
     pub fn plant(&mut self, what: Planted) {
-        let mut world = self.runner.world().clone();
-        world.plant(what);
-        self.runner = Runner::new(world);
+        self.runner.plant(what);
     }
 
-    /// A copy that goes on by itself, with its drafts and its gates.
+    /// A copy that goes on by itself, with its drafts and its gates. No file keeps it.
     pub fn copy(&self) -> Campaign {
         let kept = self.kept.iter().map(|kept| Kept { gate: kept.gate, world: kept.world.clone() }).collect();
-        Campaign { data: self.data.clone(), runner: self.runner.fork(), log: self.log.clone(), kept, work: self.work }
+        Campaign {
+            data: self.data.clone(),
+            runner: self.runner.fork(),
+            log: self.log.clone(),
+            kept,
+            work: self.work,
+            file: None,
+            trouble: None,
+            report: self.report.clone(),
+        }
+    }
+
+    /// What went wrong in the core. Nothing as long as nothing has.
+    pub fn report(&self) -> Option<&Report> {
+        self.report.as_ref()
     }
 
     pub fn data(&self) -> &Arc<StaticData> {

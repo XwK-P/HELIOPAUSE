@@ -51,7 +51,7 @@ pub fn names() -> Names {
     NAMES.into_iter().map(|(kind, id)| Name::new(kind, id)).collect()
 }
 
-fn part(id: &str) -> Component {
+pub fn part(id: &str) -> Component {
     let name = names().find(&Name::new(NameKind::Part, id)).unwrap_or_default();
     Component { name, which: 0 }
 }

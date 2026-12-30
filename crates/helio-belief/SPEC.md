@@ -6,6 +6,6 @@ What the agency knows: how far a kind of engine and one engine may be from the d
 
 **Rules**
 - It is never given the truth. What it knows comes from readings.
-- `Known` is part of the World.
+- `Known` is part of the World. It keeps every block that a test has had, because how near a new one is follows from its values.
 
 **Built by** `stand/bands`. Until then its functions are there with their types and panic when they are called.

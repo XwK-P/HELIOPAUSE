@@ -2,7 +2,8 @@
 
 use std::collections::BTreeSet;
 
-use helio_record::{Condition, Kind, LinkKind, Name, NameKind, Names, Quantity, What, may_cause};
+use helio_record::{Condition, Event, EventId, Kind, Link, LinkKind, Name, NameKind, Names, ObjectId, Quantity, What, may_cause, refused};
+use helio_time::SimTime;
 
 /// Two with the same name could not be told apart in a file.
 fn all_differ<'a>(ids: impl Iterator<Item = &'a str>) {
@@ -55,4 +56,29 @@ fn a_name_keeps_its_number() {
     assert_eq!(names.find(&Name::new(NameKind::Channel, "tank")), None);
     let again: Names = names.all().iter().cloned().collect();
     assert_eq!(again.all(), names.all());
+}
+
+#[test]
+fn a_state_is_ended_only_by_a_row_of_its_own() {
+    let (one, other) = (ObjectId::default(), ObjectId(7));
+    let row = |id: u64, what, object, quantity| Event { quantity, ..Event::new(EventId(id), SimTime(id as i64), object, what) };
+    let speed = Some(Quantity::PUMP_SPEED);
+    let began = row(1, What::EngineLimitPassed, one, speed);
+    let link = Link::new(began.id, LinkKind::Ends);
+    let ended = |what, object, quantity| refused(&link, &began, &row(2, what, object, quantity)).is_none();
+    assert!(ended(What::EngineLimitBackWithin, one, speed));
+    assert!(!ended(What::EngineLimitBackWithin, other, speed));
+    assert!(!ended(What::EngineLimitBackWithin, one, Some(Quantity::THROAT_WALL)));
+    assert!(!ended(What::EngineStoppedOrdered, one, speed));
+}
+
+/// Nobody has worked out what such a touch does, so nothing may be laid at its door.
+#[test]
+fn a_touch_without_a_model_causes_nothing() {
+    let row = |id: u64, what| Event::new(EventId(id), SimTime(id as i64), ObjectId::default(), what);
+    let broken = row(2, What::ALL.iter().copied().find(|what| what.kind() == Kind::LoadOverStrength).expect("there is one"));
+    for (touch, may) in [(What::ContactStruck, true), (What::ContactStruckUnmodeled, false), (What::ContactRestedUnmodeled, false)] {
+        let touched = row(1, touch);
+        assert_eq!(refused(&Link::new(touched.id, LinkKind::Caused), &touched, &broken).is_none(), may, "{touch:?}");
+    }
 }

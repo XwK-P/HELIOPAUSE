@@ -23,7 +23,7 @@ use alloc::vec::Vec;
 
 use helio_record::{Phrase, Place, Rules, Said, TestId};
 use helio_time::{SimDuration, SimTime, TICKS_PER_DAY, TICKS_PER_SECOND};
-use helio_view::console::{ConsoleView, Panel, Steps, TestState};
+use helio_view::console::{ConsoleView, Control, Panel, Steps, TestState};
 use helio_view::{Alert, AlertKind, Callout, ClockFace, ForClock, Given, Speaker, View};
 
 /// Midnight at the beginning of 1951.
@@ -120,8 +120,10 @@ impl Recording {
     pub fn before_the_count(self) -> Given {
         let given = self.at(self.times().begins);
         let mut view = (*given.view).clone();
+        let locked = |control: &Control| Control { refused: Some(Phrase::new("refused.stand-locked")), ..control.clone() };
         let console = ConsoleView {
             state: TestState::NoTest,
+            controls: view.consoles[0].controls.iter().map(locked).collect(),
             test: None,
             zero: None,
             steps: Steps::default(),
