@@ -19,9 +19,10 @@ heliopause [options]
                          The folder of either may not hold another take
   --no-window            with a recorded take or the benchmark: draw into memory, 1920x1080 or as --window says,
                          which works while the computer's screen is locked
-  --benchmark            run the benchmark at Minimum and 1920x1080 (X-03), save the result, and quit
-  --benchmark-both       the same at Recommended and 2560x1440 first (X-14), then at Minimum. WGPU_BACKEND=vulkan or dx12
-                         in the environment chooses how Windows talks to the graphics card
+  --benchmark            run the benchmark at Minimum and 1920x1080 (X-03), then once more with the work that a picture has
+                         at a steady 60 a second, save the results, and quit
+  --benchmark-both       the same at Recommended and 2560x1440 (X-14) and at Minimum. WGPU_BACKEND=vulkan or dx12 in the
+                         environment chooses how Windows talks to the graphics card
   --reduced-motion       a camera that stays put, and a short fade in place of the take's push
   --reduced-flash        brightness on the screen rises slowly, never at once
   --quality NAME         minimum, recommended or high; the menu offers the same. A benchmark takes its own
@@ -51,7 +52,7 @@ pub struct Options {
     pub record: Option<String>,
     pub no_window: bool,
     pub benchmark: bool,
-    /// The benchmark at Recommended, and then at Minimum.
+    /// The benchmark at Recommended and at Minimum.
     pub benchmark_both: bool,
     pub reduced_motion: bool,
     pub reduced_flash: bool,

@@ -5,7 +5,7 @@ mod report;
 use helio_command::Command;
 use helio_view::{Step, View};
 
-pub use report::{Card, GoAhead, Machine, PassTime, PassTimes, Report, summary};
+pub use report::{Card, GoAhead, Machine, PassTime, PassTimes, Report, gather, summary};
 
 /// What a run draws, and how fast that has to be.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -25,6 +25,29 @@ pub struct Test {
 pub const MINIMUM: Test = Test { id: "X-03", quality: "Minimum", size: [1920, 1080], goal: 30.0, least: 20.0 };
 /// For a Windows PC with a card like an RTX 4060.
 pub const RECOMMENDED: Test = Test { id: "X-14", quality: "Recommended", size: [2560, 1440], goal: 60.0, least: 40.0 };
+
+/// How far the scene goes on from one picture to the next.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Pace {
+    /// By the time that the last picture took. Some work comes so many times a second, such as moving the cloud's air. The
+    /// faster the pictures, the thinner it is spread over them. X-03 and X-14 are judged by this.
+    #[default]
+    Free,
+    /// By the same step in every picture, as if so many were shown a second. Each then has the work that it has in a game
+    /// that keeps to this rate, however fast it is drawn here.
+    Steady(f32),
+}
+
+impl Pace {
+    /// How far the scene goes on, s, when the last picture took `passed`.
+    pub fn step(self, passed: f32) -> f32 {
+        match self {
+            Pace::Free => passed,
+            Pace::Steady(rate) => 1.0 / rate,
+        }
+    }
+}
+
 /// What the browser version measures at.
 pub const SIZE: [u32; 2] = MINIMUM.size;
 /// Length of the measured part, s.
@@ -143,5 +166,11 @@ mod tests {
         }
         assert_eq!(camera_at(39.0), 0);
         assert_eq!(camera_at(5.0), 4);
+    }
+
+    #[test]
+    fn a_steady_pace_asks_nothing_about_the_last_picture() {
+        assert_eq!([0.004, 0.09].map(|passed| Pace::Free.step(passed)), [0.004, 0.09]);
+        assert_eq!([0.004, 0.09].map(|passed| Pace::Steady(60.0).step(passed)), [1.0 / 60.0; 2]);
     }
 }

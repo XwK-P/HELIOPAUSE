@@ -2,7 +2,7 @@
 
 use std::fmt::Write;
 
-use super::{MINIMUM, RECOMMENDED, Sample, Test};
+use super::{MINIMUM, Pace, RECOMMENDED, Sample, Test};
 use crate::camera::SHOTS;
 use crate::frame_times::Summary;
 
@@ -78,7 +78,13 @@ pub struct Report {
     /// Bytes on the graphics card, if it has memory of its own and says so.
     pub graphics_memory: Option<u64>,
     pub shots: Vec<(&'static str, Summary)>,
+    pub pace: Pace,
+    /// The same firing at a steady rate, for the second column. Nothing is judged by it.
+    pub steady: Option<Box<Report>>,
 }
+
+/// Where the second column begins.
+const SECOND: usize = 56;
 
 /// A row of docs/tech/03, section 11, and the parts of the picture that share it.
 struct Row {
@@ -148,6 +154,8 @@ impl Report {
             peak_memory: None,
             graphics_memory: None,
             shots: shots.collect(),
+            pace: Pace::Free,
+            steady: None,
         })
     }
 
@@ -224,17 +232,80 @@ impl Report {
 
     pub fn text(&self) -> String {
         let mut t = String::new();
-        let f = &self.frames;
         let _ = writeln!(t, "HELIOPAUSE benchmark ({}), build {}", self.test.id, self.build);
-        let _ = writeln!(t, "{}", self.verdict());
-        let _ = writeln!(t, "\nAverage        {:6.1} fps  {:6.2} ms", f.average_fps(), f.average_ms);
-        let _ = writeln!(t, "1% low         {:6.1} fps  {:6.2} ms", f.low_fps(), f.worst_percent_ms);
-        let _ = writeln!(t, "Median                     {:6.2} ms", f.median_ms);
-        let _ = writeln!(t, "Longest frame              {:6.2} ms   of {} frames", f.longest_ms, f.frames);
+        let _ = writeln!(t, "{}\n", self.verdict());
+        if let Some(steady) = &self.steady {
+            let _ = writeln!(t, "{:SECOND$}{}", self.pace_name(), steady.pace_name());
+        }
+        self.both(&mut t, |r| {
+            let f = &r.frames;
+            vec![
+                format!("Average        {:6.1} fps  {:6.2} ms", f.average_fps(), f.average_ms),
+                format!("1% low         {:6.1} fps  {:6.2} ms", f.low_fps(), f.worst_percent_ms),
+                format!("Median                     {:6.2} ms", f.median_ms),
+                format!("Longest frame              {:6.2} ms   of {} frames", f.longest_ms, f.frames),
+            ]
+        });
         for (name, fps) in [("Goal", self.test.goal), ("Least", self.test.least)] {
             let _ = writeln!(t, "{name:<16} {fps:4.0} fps  {}", yes(self.reaches(fps)));
         }
         let _ = writeln!(t, "Go-ahead ({})  {}", self.test.id, self.go_ahead());
+        self.write_computer(&mut t);
+        self.both(&mut t, |r| {
+            vec![
+                "Processor per frame, ms".into(),
+                format!("  our renderer             {:6.2}", r.renderer_ms),
+                format!("  engine, input, simulation{:6.2}", r.host_ms),
+            ]
+        });
+        if self.passes.is_empty() {
+            let _ = writeln!(t, "Graphics per pass: this graphics card or browser doesn't time its own work");
+        } else {
+            self.both(&mut t, Report::pass_lines);
+        }
+        self.both(&mut t, |r| {
+            let of_shot = |(name, s): &(&str, Summary)| format!("  {name:<24} {:5.1}   {:5.1} fps", s.average_fps(), s.low_fps());
+            [String::from("By camera                  average  1% low")].into_iter().chain(r.shots.iter().map(of_shot)).collect()
+        });
+        if self.steady.is_some() {
+            t += "\nIn the free run some work, such as moving the cloud's air, comes so many times a second, and fast pictures share it.\n\
+                  In the steady one each picture has as much of it as in a game that keeps to that rate, however fast it is drawn.\n\
+                  The goals and the go-ahead count the free run.\n";
+        }
+        t
+    }
+
+    /// Writes the lines of this firing, and beside each the same line of the steady one.
+    fn both(&self, t: &mut String, lines: impl Fn(&Report) -> Vec<String>) {
+        let mut beside = self.steady.as_deref().map(&lines).unwrap_or_default().into_iter();
+        for line in lines(self) {
+            let _ = match beside.next() {
+                Some(second) => writeln!(t, "{line:SECOND$}{second}"),
+                None => writeln!(t, "{line}"),
+            };
+        }
+    }
+
+    fn pace_name(&self) -> String {
+        match self.pace {
+            Pace::Free => "Free run".into(),
+            Pace::Steady(rate) => format!("Steady {rate}"),
+        }
+    }
+
+    /// The time of every part of the picture under the row that it shares. Only a free run has limits.
+    fn pass_lines(&self) -> Vec<String> {
+        let judged = |text: String| if self.pace == Pace::Free { text } else { String::new() };
+        let row_lines = |row: &Row| {
+            let parts = row.parts.iter().filter_map(|part| self.passes.iter().find(|p| p.name == *part));
+            let whole = format!("  {:<26} {:9.2}{}", row.name, self.together(row), judged(format!(" {:15.1}", self.limit(row))));
+            [whole].into_iter().chain(parts.map(|p| format!("    {:<24} {:9.2} {:7.2}", p.name, p.average, p.worst))).collect::<Vec<_>>()
+        };
+        ["Graphics per frame, ms         average   worst".to_owned() + &judged("   limit".into())].into_iter().chain(ROWS.iter().flat_map(row_lines)).collect()
+    }
+
+    /// What it was drawn on, and how.
+    fn write_computer(&self, t: &mut String) {
         let window = match self.window {
             [0, 0] => "no window".into(),
             [w, h] => format!("window {w} x {h}, vsync {}", self.vsync),
@@ -248,43 +319,20 @@ impl Report {
         if let Some(bytes) = self.graphics_memory {
             let _ = writeln!(t, "Graphics mem.  {:.2} GB", bytes as f64 / 1e9);
         }
-        let _ =
-            writeln!(t, "\nProcessor per frame: our renderer {:.2} ms, everything else (engine, input, simulation) {:.2} ms", self.renderer_ms, self.host_ms);
-        if self.passes.is_empty() {
-            let _ = writeln!(t, "Graphics per pass: this graphics card or browser doesn't time its own work");
-        } else {
-            let _ = writeln!(t, "Graphics per frame, ms         average   worst   limit");
-            for row in &ROWS {
-                let _ = writeln!(t, "  {:<26} {:9.2} {:15.1}", row.name, self.together(row), self.limit(row));
-                for p in row.parts.iter().filter_map(|part| self.passes.iter().find(|p| p.name == *part)) {
-                    let _ = writeln!(t, "    {:<24} {:9.2} {:7.2}", p.name, p.average, p.worst);
-                }
-            }
-        }
-        let _ = writeln!(t, "By camera                  average  1% low");
-        for (name, s) in &self.shots {
-            let _ = writeln!(t, "  {name:<24} {:5.1}   {:5.1} fps", s.average_fps(), s.low_fps());
-        }
-        t
+        t.push('\n');
     }
 
     pub fn json(&self) -> String {
-        let f = &self.frames;
         let m = &self.machine;
-        let passes: Vec<_> =
-            self.passes.iter().map(|p| format!("{{\"name\":{},\"average_ms\":{:.3},\"worst_ms\":{:.3}}}", quoted(&p.name), p.average, p.worst)).collect();
         let bytes = |amount: Option<u64>| amount.map_or("null".into(), |b| b.to_string());
-        let shots: Vec<_> = self
-            .shots
-            .iter()
-            .map(|(name, s)| format!("{{\"camera\":{},\"fps\":{:.2},\"low_fps\":{:.2},\"frames\":{}}}", quoted(name), s.average_fps(), s.low_fps(), s.frames))
-            .collect();
+        let steady = self.steady.as_ref().map_or("null".into(), |r| {
+            let rate = if let Pace::Steady(rate) = r.pace { rate.to_string() } else { "null".into() };
+            format!("{{\"rate\":{rate},{},{}}}", r.json_of_frames(), r.json_of_parts())
+        });
         format!(
-            "{{\"schema\":\"heliopause.benchmark.2\",\"test\":{},\"build\":{},\"system\":{},\"graphics\":{},\"interface\":{},\"driver\":{},\"software\":{},\"quality\":{},\
-             \"size\":[{},{}],\"window\":[{},{}],\"vsync\":{},\"frames\":{},\"average_fps\":{:.2},\"low_fps\":{:.2},\"average_ms\":{:.3},\"median_ms\":{:.3},\
-             \"worst_percent_ms\":{:.3},\"longest_ms\":{:.3},\"renderer_cpu_ms\":{:.3},\"host_cpu_ms\":{:.3},\"peak_memory_bytes\":{},\"graphics_memory_bytes\":{},\
-             \"goal_fps\":{},\"least_fps\":{},\"go_ahead\":{},\
-             \"passes\":[{}],\"cameras\":[{}]}}\n",
+            "{{\"schema\":\"heliopause.benchmark.3\",\"test\":{},\"build\":{},\"system\":{},\"graphics\":{},\"interface\":{},\"driver\":{},\"software\":{},\"quality\":{},\
+             \"size\":[{},{}],\"window\":[{},{}],\"vsync\":{},{},\"peak_memory_bytes\":{},\"graphics_memory_bytes\":{},\
+             \"goal_fps\":{},\"least_fps\":{},\"go_ahead\":{},{},\"steady\":{steady}}}\n",
             quoted(self.test.id),
             quoted(&self.build),
             quoted(&m.system),
@@ -298,6 +346,22 @@ impl Report {
             self.window[0],
             self.window[1],
             quoted(self.vsync),
+            self.json_of_frames(),
+            bytes(self.peak_memory),
+            bytes(self.graphics_memory),
+            self.test.goal,
+            self.test.least,
+            quoted(&self.go_ahead().to_string()),
+            self.json_of_parts(),
+        )
+    }
+
+    /// The whole picture's times, as members of an object.
+    fn json_of_frames(&self) -> String {
+        let f = &self.frames;
+        format!(
+            "\"frames\":{},\"average_fps\":{:.2},\"low_fps\":{:.2},\"average_ms\":{:.3},\"median_ms\":{:.3},\"worst_percent_ms\":{:.3},\
+             \"longest_ms\":{:.3},\"renderer_cpu_ms\":{:.3},\"host_cpu_ms\":{:.3}",
             f.frames,
             f.average_fps(),
             f.low_fps(),
@@ -307,27 +371,45 @@ impl Report {
             f.longest_ms,
             self.renderer_ms,
             self.host_ms,
-            bytes(self.peak_memory),
-            bytes(self.graphics_memory),
-            self.test.goal,
-            self.test.least,
-            quoted(&self.go_ahead().to_string()),
-            passes.join(","),
-            shots.join(","),
         )
+    }
+
+    /// The times of its parts and from each camera, the same way.
+    fn json_of_parts(&self) -> String {
+        let pass = |p: &PassTime| format!("{{\"name\":{},\"average_ms\":{:.3},\"worst_ms\":{:.3}}}", quoted(&p.name), p.average, p.worst);
+        let shot = |(name, s): &(&str, Summary)| {
+            format!("{{\"camera\":{},\"fps\":{:.2},\"low_fps\":{:.2},\"frames\":{}}}", quoted(name), s.average_fps(), s.low_fps(), s.frames)
+        };
+        let (passes, shots): (Vec<_>, Vec<_>) = (self.passes.iter().map(pass).collect(), self.shots.iter().map(shot).collect());
+        format!("\"passes\":[{}],\"cameras\":[{}]", passes.join(","), shots.join(","))
     }
 }
 
-/// Two lines for each run, for somebody who sends back nothing but a picture of the screen. They begin with the quality,
-/// by which `bench/scene/windows/start-speed-test.cmd` finds them.
+/// Adds the result of one firing. A steady one goes beside the free one of the same test.
+pub fn gather(reports: &mut Vec<Report>, next: Report) {
+    let free = reports.iter_mut().find(|r| next.pace != Pace::Free && r.test == next.test);
+    match free {
+        Some(free) => free.steady = Some(Box::new(next)),
+        None => reports.push(next),
+    }
+}
+
+/// Up to three lines for each test, for somebody who sends back nothing but a picture of the screen: what it was, how fast
+/// it went, and the same at a steady rate. They begin with the quality, by which
+/// `bench/scene/windows/start-speed-test.cmd` finds them, and are short enough for a window as wide as the screen.
 pub fn summary(reports: &[Report]) -> String {
+    let speed = |r: &Report| {
+        let f = &r.frames;
+        let rows: Vec<_> = ROWS.iter().map(|row| format!("{} {:.2}", row.name, r.together(row))).collect();
+        let passes = if r.passes.is_empty() { "this graphics card doesn't time its own work".into() } else { rows.join(", ") + " ms" };
+        let (name, pace) = (&r.quality, r.pace_name());
+        let whole = format!("{:6.1} fps, {:6.2} ms, slowest 1% {:6.1} fps, longest {:4.0} ms", f.average_fps(), f.average_ms, f.low_fps(), f.longest_ms);
+        format!("{name:<12} {pace:<9} {whole}, {passes}\n")
+    };
     let lines = |r: &Report| {
-        let (f, [w, h]) = (&r.frames, r.size);
-        let speed = format!("{:6.1} fps, slowest 1% {:6.1} fps, longest frame {:4.0} ms", f.average_fps(), f.low_fps(), f.longest_ms);
-        let rows: Vec<_> = ROWS.iter().map(|row| format!("{} {:.2} of {:.1} ms", row.name, r.together(row), r.limit(row))).collect();
-        let passes = if r.passes.is_empty() { "this graphics card doesn't time its own work".into() } else { rows.join(", ") };
-        let name = &r.quality;
-        format!("{name:<12} {w} x {h}, {:<7} {speed}, go-ahead on this card {}\n{name:<12} {passes}\n", r.machine.interface, r.go_ahead())
+        let [w, h] = r.size;
+        let what = format!("{:<12} {w} x {h}, {} on {}, go-ahead: {}\n", r.quality, r.machine.interface, r.machine.graphics, r.go_ahead());
+        what + &speed(r) + &r.steady.as_deref().map(speed).unwrap_or_default()
     };
     reports.iter().map(lines).collect()
 }
@@ -385,14 +467,48 @@ mod tests {
         assert_eq!(limits(RECOMMENDED), [("stand", 4.0), ("fire and steam", 4.0), ("lens", 3.0), ("interface", 1.0)]);
     }
 
+    /// Free runs at both qualities, and a steady one beside the first.
+    fn sitting() -> Vec<Report> {
+        let (test, quality) = (RECOMMENDED, "Recommended".to_owned());
+        let machine = Machine { graphics: "NVIDIA GeForce RTX 4060 Laptop GPU".into(), interface: "Vulkan".into(), ..Machine::default() };
+        let free = Report { test, quality, machine, size: test.size, passes: vec![pass("jet", 1.25), pass("steam", 7.5)], ..report(0.020) };
+        let steady = Report { frames: report(0.025).frames, passes: vec![pass("jet", 1.25), pass("steam", 9.0)], pace: Pace::Steady(60.0), ..free.clone() };
+        let mut all = vec![];
+        for next in [free, Report { quality: "Minimum".into(), ..report(0.010) }, steady] {
+            gather(&mut all, next);
+        }
+        all
+    }
+
+    #[test]
+    fn a_steady_run_goes_beside_the_free_one_and_judges_nothing() {
+        let all = sitting();
+        assert_eq!((all.len(), all[1].steady.is_none()), (2, true));
+        assert_eq!(all[0].steady.as_ref().map(|r| r.pace), Some(Pace::Steady(60.0)));
+        let alone = Report { steady: None, ..all[0].clone() };
+        assert_eq!((all[0].go_ahead(), all[0].verdict()), (alone.go_ahead(), alone.verdict()));
+        // Whatever stood in the text of a free run still does, in the same place.
+        let (text, before) = (all[0].text(), alone.text());
+        for line in before.lines() {
+            assert!(text.lines().any(|l| l.starts_with(line)), "{line} is missing in:\n{text}");
+        }
+        let line = |start: &str| text.lines().find(|l| l.trim_start().starts_with(start)).unwrap().split_whitespace().collect::<Vec<_>>().join(" ");
+        assert_eq!(line("Average"), "Average 50.0 fps 20.00 ms Average 40.0 fps 25.00 ms");
+        assert_eq!(line("fire and steam"), "fire and steam 8.75 4.0 fire and steam 10.25");
+        assert!(all[0].json().contains("\"steady\":{\"rate\":60,\"frames\":100,\"average_fps\":40.00") && alone.json().contains("\"steady\":null"));
+    }
+
     #[test]
     fn a_summary_says_how_fast_each_run_was_and_what_took_how_long() {
-        let recommended = Report { test: RECOMMENDED, quality: "Recommended".into(), passes: vec![pass("jet", 1.25), pass("steam", 7.5)], ..report(0.020) };
-        let text = summary(&[recommended, Report { quality: "Minimum".into(), ..report(0.010) }]);
+        let text = summary(&sitting());
         let lines: Vec<_> = text.lines().collect();
-        assert!(lines.len() == 4 && lines[0].contains("  50.0 fps") && lines[2].contains(" 100.0 fps"), "{text}");
-        assert!(lines[1].starts_with("Recommended  stand 0.00 of 4.0 ms, fire and steam 8.75 of 4.0 ms, lens"), "{text}");
-        assert!(lines[3].starts_with("Minimum      this graphics card doesn't time"), "{text}");
+        assert_eq!(lines.len(), 5, "{text}");
+        assert!(lines[0].starts_with("Recommended  2560 x 1440, Vulkan on NVIDIA GeForce RTX 4060 Laptop GPU, go-ahead: no, over twice"), "{text}");
+        assert!(lines[1].starts_with("Recommended  Free run    50.0 fps,  20.00 ms") && lines[1].contains("fire and steam 8.75, lens"), "{text}");
+        assert!(lines[2].starts_with("Recommended  Steady 60   40.0 fps,  25.00 ms") && lines[2].contains("fire and steam 10.25, lens"), "{text}");
+        assert!(lines[4].starts_with("Minimum      Free run   100.0 fps") && lines[4].ends_with("this graphics card doesn't time its own work"), "{text}");
+        // A picture of a window as wide as an HD screen shows them whole, even with letters half as large again.
+        assert!(lines.iter().all(|line| line.len() <= 155), "{text}");
     }
 
     #[test]
