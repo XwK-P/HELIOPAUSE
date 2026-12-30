@@ -20,25 +20,32 @@ fn steam_shadow(i: u32, p: vec3f) -> f32 {
     return textureSampleLevel(steam_shade, linear_clamp, uv, 0.0)[part];
 }
 
+// The same for all four parts of the fire, `fire_part` by `fire_part`.
+fn steam_shadows(p: vec3f) -> vec4f {
+    let uv = grid_uv(p);
+    if all(uv >= vec3f(0.0)) && all(uv <= vec3f(1.0)) { return textureSampleLevel(steam_shade, linear_clamp, uv, 0.0); }
+    return vec4f(steam_shadow(0u, p), steam_shadow(4u, p), steam_shadow(8u, p), steam_shadow(9u, p));
+}
+
 // Light that the glowing cloud throws on a surface at `p` facing `n`, lux.
 fn steam_ambient(p: vec3f, n: vec3f) -> vec3f {
     if steam.level <= 0.0 && steam.clusters[0].w <= 0.0 && frame.lamp_count == 0u { return vec3f(0.0); }
+    // From farther away than the last look reaches, nothing is found.
+    if distance(p, clamp(p, box_low(), box_high())) > 21.0 { return vec3f(0.0); }
     let heart = steam.exit + vec3f(7.0, 4.0, 0.0) - p;
     let dir = normalize(n + 0.8 * heart / (length(heart) + 1.0));
     var light = vec3f(0.0);
     var open = 1.0;
     var d = 0.8;
     for (var k = 0; k < 6; k++) {
-        let q = p + n * 0.3 + dir * d;
-        let uv = grid_uv(q);
-        if any(uv.xz < vec2f(0.0)) || any(uv.xz > vec2f(1.0)) || uv.y > 1.0 { d *= 1.9; continue; }
-        let size = dot(cell_size(q), vec3f(2.0 / 3.0));
-        let s = textureSampleLevel(steam_veil, linear_clamp, uv, log2(max(d * 1.1 / size, 1.0)));
+        let q = grid_place(p + n * 0.3 + dir * d);
+        if any(q.xz < vec2f(0.0)) || any(q.xz > vec2f(1.0)) || q.y > 1.0 { d *= 1.9; continue; }
+        let s = textureSampleLevel(steam_veil, linear_clamp, q.xyz, log2(max(d * 0.55 / q.w, 1.0)));
         light += open * s.rgb;
         open *= 1.0 - s.a;
         d *= 1.9;
     }
-    return light * PI * max(dot(n, dir), 0.0) / max(frame.exposure, 1e-9);
+    return light * PI * max(dot(n, dir), 0.0) * frame.steam_lit / max(frame.exposure, 1e-9);
 }
 
 // Distance along a ray to the fire's middle: what is nearer goes in front of the flame, the rest behind it.

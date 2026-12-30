@@ -1,4 +1,4 @@
-// Air that the lamps light, with three looks along each beam.
+// Air that the lamps light, with three looks along each beam that can be seen.
 // The including shader includes frame, light and air.
 
 // The stretch of a ray that lies in the beam of lamp `i`, within `a` to `b`. Nothing if the second is not larger.
@@ -26,21 +26,27 @@ fn in_beam(i: u32, origin: vec3f, dir: vec3f, a: f32, b: f32) -> vec2f {
     return vec2f(max(part.x + near, a), min(part.y + near, b));
 }
 
-// Air lit by the lamps between `a` and `b` along a ray, per unit of haze.
-fn lamp_air(origin: vec3f, dir: vec3f, a: f32, b: f32, dice: vec4f) -> vec3f {
-    let end = min(b, AIR_REACH);
-    if end <= a { return vec3f(0.0); }
-    var light = vec3f(0.0);
+// Light that the lamps' beams in the air send along a ray up to `end`: what comes from before `split`, and from behind it.
+// Of each beam's light from beyond the steam at `first`, x before the split and y behind it, only the share `open` is left.
+struct Beams { front: vec3f, back: vec3f }
+
+fn beams(origin: vec3f, dir: vec3f, start: f32, split: f32, end: f32, first: vec2f, open: vec2f, dice: vec4f) -> Beams {
+    var out = Beams(vec3f(0.0), vec3f(0.0));
+    let reach = min(end, AIR_REACH);
+    if frame.haze <= 0.0 || reach <= start { return out; }
     for (var i = 0u; i < frame.lamp_count; i++) {
-        let part = in_beam(i, origin, dir, a, end);
+        let part = in_beam(i, origin, dir, start, reach);
         if part.y <= part.x { continue; }
         let w = passing(frame.lamps[i].position, origin, dir, part.x, part.y);
-        var beam = vec3f(0.0);
+        let light = airlight(w) * frame.haze * frame.exposure;
+        if luminance(frame.lamps[i].intensity) * light < FAINT { continue; }
         for (var k = 0; k < 3; k++) {
-            let p = origin + dir * place_along(w, (fract(dice.w + 0.618 * f32(i)) + f32(k)) / 3.0);
-            beam += lamp_beam(i, p) * lamp_visibility(i, p, dice.xy * 2.0 - 1.0);
+            let t = place_along(w, (fract(dice.w + 0.618 * f32(i)) + f32(k)) / 3.0);
+            let p = origin + dir * t;
+            let one = lamp_beam(i, p) * lamp_visibility(i, p, dice.xy * 2.0 - 1.0) * (light / 3.0);
+            if t < split { out.front += one * select(1.0, open.x, t > first.x); } else { out.back += one * select(1.0, open.y, t > first.y); }
         }
-        light += beam * (airlight(w) / 3.0);
     }
-    return light;
+    return out;
 }
+const FAINT: f32 = 0.00002;     // of light times exposure: nobody sees a beam in the air that adds less. Tuned by judgment.

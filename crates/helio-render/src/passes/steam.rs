@@ -33,7 +33,7 @@ pub struct SteamQuality {
     pub cells: [u32; 3],
     /// Cells of the noise tile along one side.
     pub noise: u32,
-    /// Sweeps of the scattered light per frame.
+    /// Sweeps of the scattered light each time it is worked out.
     pub light_sweeps: u32,
     /// Pixels of the picture per view ray, along one side.
     pub march_scale: u32,
