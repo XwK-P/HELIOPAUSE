@@ -66,7 +66,7 @@ A flight plan with a crew cabin has a row for each seat. The player puts people 
 - **Seat 1 has the commander.** The player acts through that person unless they pick another seat. The flight has the commander's call sign (1.5).
 - **With two people in one cabin,** each can do everything that the panel can. Changing from one to the other is a Pull-Back of a few seconds (GDD 5.12).
 
-**When a crewed start can't be made.** [PAC 3.2](../procedures/03-commit-gates.md#32-the-starting-commit) has the list of reasons, of which the first that holds is shown in the place of the control. With somebody aboard these seven stand in it, in this order, where that list has its two about a crew. One row of the panel has room for about 37 characters, so the words are short, and one action on the row shows the whole.
+**When a crewed start can't be made.** [PAC 3.2](../procedures/03-commit-gates.md#32-the-starting-commit) has the list of reasons, of which the first that holds is shown in the place of the control. With somebody aboard these seven stand in it, in this order, where that list has its two about a crew. One row of the panel has room for about 37 characters, so the words are short, a month is written in three letters, and one action on the row shows the whole.
 
 **Each of them is asked for the planned day of the liftoff,** which the plan gives, and not for the day of the Commit. So a plan that flies on 12 June can be Committed on 1 May with somebody who trains until 30 May or is hurt until then. Whoever is aboard another flight on that day is the third row, and the dose is asked for the whole flight (3.2).
 
@@ -75,8 +75,8 @@ A flight plan with a crew cabin has a row for each seat. The player puts people 
 | A part of the vehicle is grounded (5.8) | "Block 2 is grounded for crews." | "Inquiry 3 is open on the escape motor of block 2." Opens the Inquiry |
 | Someone in a seat has stopped flying or has died | "Bishop doesn't fly any more." | "{Name} stopped flying on {date}." or "{Name} died on {date}." Choose another |
 | Someone is aboard another vehicle, or on an earlier plan that isn't over by then | "Bishop is on another flight." | "{Name} is aboard {vehicle} until {date}." Choose another |
-| Someone is hurt or ill | "Bishop is hurt until 30 May." With "ill" for an illness | "{Name} was hurt on {date} and can fly again on {date}." Choose another |
-| Someone is in training | "Bishop trains until 30 May." | "{Name} is in training for {texts} until {date}." The plan moves to that date |
+| Someone is hurt or ill | "Bishop is hurt until 30 Sep." With "ill" for an illness | "{Name} was hurt on {date} and can fly again on {date}." Choose another |
+| Someone is in training | "Bishop trains until 30 Sep." | "{Name} is in training for {texts} until {date}." The plan moves to that date |
 | Someone isn't qualified for a text of the plan | "The commander isn't qualified." For another seat "Bishop isn't qualified." | "{Name} hasn't trained {text} in this cabin. That takes {days} days and is done on {date}." Books the training, with a Commit of its own, and the plan moves to that date |
 | Someone hasn't finished basic training | "Bishop can't fly yet." | "{Name} is not a pilot yet. Basic training takes 180 days." Books it, with a Commit of its own |
 

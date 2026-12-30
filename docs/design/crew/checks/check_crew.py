@@ -122,15 +122,24 @@ real = (date(1961, 1, 18) - date(1960, 3, 15)).days
 check('the first cosmonauts: ten months from the first day to the choice of three', round(real / 30.4) == 10, f'{real} days')
 
 calls = signs + [f'{s} Two' for s in signs]
+months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 short = [r[1] for r in rows(TEXT['02'], '| Reason | In the row |')]
-worst = 0
+worst, longest = 0, ''
 for cell in short:
     for line in re.findall(r'"([^"]+)"', cell):
         if line in ('ill',):
             continue
         for sign in calls:
-            worst = max(worst, len(line.replace('Bishop', sign)))
-check('every reason fits the row', worst <= 37, f'{worst} characters at most, up to the 40th pilot')
+            for month in months:
+                full = line.replace('Bishop', sign)
+                full = re.sub(r'\b(?:' + '|'.join(months) + r')\b', month, full)
+                if len(full) > worst:
+                    worst, longest = len(full), full
+check('every reason fits the row, with any call sign and any month', worst <= 37,
+      f'{worst} characters at most, up to the 40th pilot: "{longest}"')
+check('a month in the rows is written in three letters',
+      not re.search(r'"[^"]*(?:January|February|March|April|June|July|August|September|October|November|December)[^"]*"',
+                    '\n'.join(short)))
 
 # ---- 3. dose and careers -------------------------------------------------------------------------------------------
 
@@ -194,6 +203,14 @@ for name, text in TEXT.items():
     for target in re.findall(r'\]\((?!http)([^)#]+)', text):
         check(f'{name}: {target}', (HERE / target).exists())
 check('no em-dash', '—' not in ALL + (HERE / 'README.md').read_text())
+for name, text in list(TEXT.items()) + [('README', (HERE / 'README.md').read_text())]:
+    fences = [i for i, l in enumerate(text.splitlines()) if l.lstrip().startswith('```')]
+    shut = len(fences) % 2 == 0
+    opens = [l for l in text.splitlines() if l.lstrip().startswith('```') and l.strip() not in ('```',)]
+    check(f'{name}: every code block is opened and closed on a line of its own',
+          shut and all(re.fullmatch(r'```[a-z]*', l.strip()) for l in opens),
+          f'{len(fences)} lines with three backticks' if not shut else
+          '; '.join(l.strip()[:40] for l in opens if not re.fullmatch(r'```[a-z]*', l.strip())))
 
 print('all good' if not FAILS else f'{FAILS} wrong')
 sys.exit(1 if FAILS else 0)

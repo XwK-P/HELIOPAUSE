@@ -58,6 +58,8 @@ An Inquiry holds no field in which the player must type. A note can be added to 
 | A crew aboard, after an Inquiry in which nobody was hurt | The same line, and no grounding |
 | After a person died, or was hurt with severity 5 (3.3) | The covered blocks are grounded for crewed flight until the Inquiry closes (GDD 7.6) |
 
+**For a death or an injury of severity 5 the Crew's own rule says which block is involved,** and takes the place of the free part here, because the free part follows the worst loss and not the cause. It is the earliest seen event on a part of the vehicle that led to it and has severity 2 or more, or is a leak or a crack ([Crew, 5.9](../crew/05-when-someone-is-hurt-or-dies.md#59-what-is-grounded)). Every other block with the same subsystem and the same values is covered as above.
+
 **The document on the Crew has the rest:** what is grounded in each case and what a crew does that is already flying a covered block ([5.9 and 5.10](../crew/05-when-someone-is-hurt-or-dies.md#59-what-is-grounded)), and that an Inquiry into a death takes at least 56 days and has words of its own (5.8 there). It keeps the definition of "blocks involved" given here.
 
 ## 5.4 How it closes

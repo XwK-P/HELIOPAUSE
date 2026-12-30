@@ -29,7 +29,7 @@ The simulation knows at every moment how each person is. The game shows only wha
 |---|---|---|
 | **Well** | The liftoff. Then whenever they speak | Something else is known |
 | **Hurt**, **ill** | They say so, somebody beside them says so, or RECOVERY is with them | They can fly again (5.7) |
-| **Doesn't answer** | The third question of 5.4 has had no answer | They speak, or one of the lines below holds |
+| **Doesn't answer** | The third question of 5.4 has had no answer, or the flight has fallen silent (REC 1.2) and nothing has been heard from them since | They speak, or one of the lines below holds |
 | **Died** | One of the four ways below | – |
 
 **A death is known** as soon as one of these holds, and not before:
@@ -39,6 +39,7 @@ The simulation knows at every moment how each person is. The game shows only wha
 3. **RECOVERY** is with them.
 4. **Nobody could be alive.** Nothing has been heard from them, and in a cabin that nobody can have left the late edge of the later of the two clocks `oxygen` and `carbon-dioxide` has passed (BEN 10.6), with 6 hours (F) added for the cabin's own air, which that sheet doesn't count on. The clocks are those of the last forecast that reached the ground, and the plan's own if none did. Nothing has to have been asked: with the link gone for good nobody can answer, and this way holds as well.
 
+- **None of these four says it of somebody whom the simulation has alive.** Each is what the agency may conclude, and the agency can be wrong in the one direction that costs nothing: if the person lives, the state stays "Doesn't answer", nobody is called dead, and the agency waits. So a very sturdy person who lived through a blow of 3.7, and a cabin whose air ran out where the simulation stops at unconsciousness, are not deaths.
 - **Until then nothing gives it away.** A cabin in which somebody has fainted and one in which somebody has died look the same: on the Console, in the list, in the words, in the steps of the clock. PPL-05 tests this with pairs of flights.
 - **A person who is awake sees themself.** If the player is in their seat, there is nothing to report.
 - **When a death is learned late,** the date of the death is the one that is known: the moment of the breakup, the last sign of life, or "by 13 June" for the fourth way.
@@ -97,7 +98,7 @@ After a death the panel has these parts and no others. REC 1.2 says so for its o
 | Who | One line for each: "Adaeze Okafor died on 12 June 1960 at 14:09, 41 km above the Atlantic Ocean." The full name first, then date, time and place. "By 13 June" if only that is known |
 | Of what | One sentence of the table below |
 | The others | One line for each person aboard who lives: "{Name} is well." "{Name} is hurt." |
-| The free part | As in REC 4.1: "Capsule number 2, main parachute. 14 min 2 s after the liftoff." It says which part and when, and not why |
+| The part | The same one that 5.9 grounds, in the words of REC 4.1: "Capsule number 2, main parachute. 14 min 2 s after the liftoff." It says which part and when, and not why. With no such part the row reads "No part of the vehicle was seen to fail." |
 | Two controls | **Keep it** and **Go back.** Neither has the focus. The clock holds until the player has chosen |
 
 **The Call isn't on it.** It stands on the page of the flight, and nobody has to read it now. Nor are what is left on hand, how long the ground will take, or what was past its limit at the gate. The last of these is the first thing on the page of the Inquiry (5.8), after the result is kept, when it can be read without paying for it (REC 4.1).
@@ -106,7 +107,7 @@ After a death the panel has these parts and no others. REC 1.2 says so for its o
 
 | Choice | Words |
 |---|---|
-| Keep it | "The Record keeps this flight and every reading of it, and that {Name} died. An Inquiry opens, and no crew flies on this block until it closes. This flight can't be undone afterward." |
+| Keep it | "The Record keeps this flight and every reading of it, and that {Name} died. An Inquiry opens. This flight can't be undone afterward." With blocks to ground (5.9), one sentence more before the last: "Until it closes no crew flies on {the blocks it covers}." |
 | Go back | "The campaign returns to {gate}, {date and time}. {Name} is aboard {vehicle}, and nothing of this flight has happened. Nothing about them or the vehicle is drawn anew." Then the lines of REC 1.2 on what else is undone |
 
 If the gate lies before the boarding, the words are "{Name} is on the ground". With Permanence on there is only "Keep it" (GDD 8.1).
@@ -131,7 +132,7 @@ If the gate lies before the boarding, the words are "{Name} is on the ground". W
 
 ## 5.6 What stands in the Record
 
-**A silent flight with somebody aboard hasn't ended** before it is known of each person on it that they are well, hurt or dead (5.2). REC 1.2 and technical design 04, section 5, let a flight that has fallen silent end as "contact lost" and keep its own result, and its gates are given up with it. With a crew that would take the choice of 5.5 away before anybody knew what had happened. Until then, therefore, there is no panel and no result, the clock runs, so that the ship can arrive and the air can run out, and the gates stay: the player can go back to one of them as during every flight (REC 1.2, GDD 5.9). The words are the Record's author's.
+**A silent flight with somebody aboard hasn't ended** while anybody aboard doesn't answer (5.2). REC 1.2 and technical design 04, section 5, let a flight that has fallen silent end as "contact lost" and keep its own result, and its gates are given up with it. With a crew that would take the choice of 5.5 away before anybody knew what had happened. Until then, therefore, there is no panel and no result, the clock runs, so that the ship can arrive and the air can run out, and the gates stay: the player can go back to one of them as during every flight (REC 1.2, GDD 5.9). The words are the Record's author's.
 
 **The Chronicle** has one line for each person, with the full name, first of its day, and never put together with others (REC 10.7). It is one of these:
 
@@ -210,19 +211,19 @@ Sentence 5 is there after a death in every case, and in the same place, because 
 
 **While such an Inquiry is open, the blocks that it covers are grounded for crews.** Which these are is the Record's rule (REC 5.3): the block of the unit that failed first, and every other block that has the same subsystem with the same values.
 
-**When nothing on the vehicle failed** the Record's free part is the death itself, whose object is a person and no unit (REC 4.2). The oxygen that ran out, the cabin that leaked, the dose, the entry that was too steep and the parachute that tore are all of that kind, because none of them has severity 3. So this document says which blocks such an Inquiry covers: those of the earliest seen event of severity 2 or more that stands on a part of the vehicle, and every block with the same subsystem and the same values. A parachute that didn't open therefore grounds the parachutes and not the capsule.
+**Which blocks an Inquiry into a death or an injury of severity 5 covers** is said here and not by the free part, because the free part follows the worst loss and not the cause: after a parachute that didn't open it is the capsule's blow on the sea, and after a cabin that leaked it is the death itself, whose object is a person and no unit (REC 4.2). So: **the earliest seen event on a part of the vehicle that led to the death or the injury and has severity 2 or more, or is a leak or a crack,** and every block with the same subsystem and the same values (REC 5.3). A parachute that didn't open therefore grounds the parachutes and not the capsule, and a cabin that leaked grounds the cabin. The panel of 5.5 names that same part.
 
-**If there is no such event either,** nobody is grounded. The Inquiry opens all the same and the player can answer it, but nothing waits for it. That is the case when the plan itself was too thin: the capsule did what it was built to do. The alert says so: "Nothing of the vehicle failed. No block is grounded."
+**If there is no such event at all,** nobody is grounded. The Inquiry opens all the same and the player can answer it, but nothing waits for it. That is the case when the plan itself was too thin: the capsule did what it was built to do. The alert says so: "Nothing of the vehicle failed. No block is grounded."
 
 | What | Grounded? |
 |---|---|
 | A start with somebody aboard, with a part of a covered block | Yes. The starting Commit can't be made (2.4). There is no override, no waiver, and no Rule for it |
-| A start that was Committed but hasn't lifted off | Yes. The program stops the count, as "Stop the test" does (PAC 4), and the entry is held |
+| A start that was Committed and hasn't had its go | Yes. The program stops the count, as "Stop the test" does (PAC 4), and the entry is held |
 | An entry of the Manifest with a crew | Held, with the reason |
 | A new block in which that subsystem has other values | No. This is one way to go on before the Inquiry closes |
 | A flight without a crew, a firing, a build | No. The player decides (GDD 7.6). The Commit has the line "Inquiry 3 is open on the escape motor of block 2." |
 | Training, also with the covered block | No |
-| A crew that is already up | No (5.10) |
+| A crew that has had its go, on the pad or in the air | No (5.10). From the go on, stopping would fire the tower with somebody inside |
 | A Scenario, the Simulator, Free Flight | No (CAM 2.12) |
 
 An Inquiry into an injury of severity 5 grounds in the same way. With severity 1 or 2 nobody is grounded.

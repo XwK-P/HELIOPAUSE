@@ -16,7 +16,7 @@
 The line `crew-dose` of the Margin Sheet has the dose of the plan with its band. Its limit is BEN 9.4's: what is left of the budget of the person aboard who has the least left, and 250 mGy-Eq to the blood-forming organs in 30 days, whichever binds first (CRW-M17). The line names that person and says which of the two it is against.
 
 - **Past its limit it is a line like any other,** and no gate limit. It stands past its limit beside the Commit and on the gate's panel, and changes nothing about either (PAC 3.2, GDD 5.7, BEN 2.5). So somebody can be sent on a flight that uses up their budget, with one act and no second question, as a decision with a name on it. The crossing of the last era needs that (CAM 3.5). The program never does it by itself: a flight whose worst case doesn't clear every line isn't authorized, so no waiver is offered and no delegated flight starts (GDD 5.11, 7.3).
-- **Going past it sets the limit for that flight.** For each person whose budget the plan passes, the limit is from then on the worst case of that plan. Otherwise every gate of a long flight would read no go for something that was decided at the first.
+- **Going past it sets the limit for that flight.** For each person whose budget the plan passes in its worst case, the limit is from then on that worst case. The line at the Commit says so: "Bishop's budget: 640 mSv at worst, and 600 are left. This flight sets that as their limit." The way home is read at its worst case too (4.2), so the two agree and no gate of a long flight reads "none" for something that was decided at the first.
 - **The way home counts it too** (4.2).
 - **The 500 mGy-Eq of a year** (CRW-M17) stand under the line when a plan takes more than half of them. They hold nobody back, as no line does.
 

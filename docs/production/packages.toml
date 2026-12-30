@@ -2710,7 +2710,7 @@ size = "L"
 what = "Joining, with the name and the mark a person keeps for life, training and qualifications, dose budgets, careers, the page of a person, loss, and grounding by an Inquiry. Works out the best return still open for every crewed flight."
 needs = [
   "release/interfaces", "ground/doc-crew", "release/hazards", "release/radiation", "release/record",
-  "release/names", "release/tests",
+  "release/names", "release/sites", "release/tests",
 ]
 owns = ["crates/helio-world-crew", "crates/helio-ui-crew"]
 checks = ["PPL-08", "PPL-10", "PPL-11", "PPL-13", "PPL-14", "PPL-15", "PPL-19", "PPL-21", "PPL-24"]

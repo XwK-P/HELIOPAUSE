@@ -43,8 +43,8 @@ A person is a number in a row: pilot 1, pilot 2, and for each position its first
 | Name | 1.4 |
 | Age on 1 January of the year in which they join | A pilot 28 to 38, a controller 28 to 45, every year equally likely (F) |
 | Birthday | A day of the year |
-| Nine tolerances and the multiplier | CRW, section 6. Those for decompression and for illness are drawn again after each case, from the seed, the person's number and the number of cases they have had, so that a rewind changes nothing (CRW-M11, M18). The other six and the multiplier never change |
-| Mark (art direction 7), for pilots | A pattern of bands and a shape. The lowest free place of the 180 in an order that the seed has shuffled. A place is free if no pilot who is still with the agency has it |
+| Nine tolerances and the multiplier | CRW, section 6. Five of the nine are drawn again after each case, two for decompression and three for illness, from the seed, the person's number and the number of cases they have had, so that a rewind changes nothing (CRW-M11, M18). The other four and the multiplier never change |
+| Mark (art direction 7), for pilots | A pattern of bands and a shape. The lowest free place of the 180 in an order that the seed has shuffled. A place is free if it belongs to no pilot who is still with the agency and to none who died (5.6) |
 | Call sign, for pilots | 1.5 |
 | Voice | 1.6 |
 | Height | 1.55 to 1.90 m, for the figures of release 2 (F). Mass and use of air are the simulation's reference person and the multiplier |
@@ -98,6 +98,7 @@ wikidata = "Q234567"
 
 - **At least 40 given and 40 family names in each.** Of the given names at least 15 are mostly given to women and at least 15 mostly to men. The file says which in two lists for whoever checks it, and the game doesn't read it. No text says "he" or "she" of anybody.
 - **Latin letters,** with the accents that belong to the name, all of which the game's typeface has. A name is 2 to 14 letters long, without spaces, hyphens or apostrophes.
+- **A campaign keeps the lists that it began with.** A name more or less would give every tradition another order, and everybody who joined later another name. A pack that changes a list reaches the campaigns that start after it.
 - **How two names are compared,** for every rule below and against `never.toml`: capitals become small letters, and a letter with an accent becomes its base letter. These are not a base letter with an accent, so they are written out: đ and ð become d, ł becomes l, ø and œ become o, ß becomes ss, æ becomes ae, ħ becomes h, ŋ becomes n, ı becomes i, þ becomes th. In a real person's name a space, a hyphen and an apostrophe are left out as well, so that "O'Hara" and "Ohara" are one name, and "Van Allen" and "VanAllen" too.
 - **A family name has one form for everybody.** Where a language changes the ending for women and men, as some Slavic names do, the list has names that don't change.
 - **No family name stands in two traditions,** also after its accents are taken off.
@@ -114,7 +115,9 @@ wikidata = "Q7327"
 flew_before_1975 = true              # flew in space before that year
 died_in_flight_or_training = false   # died in a spacecraft or training for one
 own_list = false                     # the short list of our own, rule 3
-``` Building the pack fails if one of these holds, after accents and capitals are taken off:
+```
+
+Building the pack fails if one of these holds, with names compared as above:
 
 1. A given and a family name of the same tradition together are the full name of one of them, in either order. Every pair is tried, not only those that come up.
 2. A family name is that of somebody who flew in space before 1975 or who died in a spacecraft or in training for one. These names say too much, whatever stands before them.
@@ -179,10 +182,11 @@ Crew are a part of the Manifest and no place of their own (GDD 4). The list has 
 
 | Now | Words |
 |---|---|
-| Aboard | "Aboard {vehicle}." |
 | Doesn't answer | "Aboard {vehicle}. Doesn't answer since 14:02." |
+| Aboard | "Aboard {vehicle}." |
 | Hurt or ill | "Hurt. Can fly again on 3 May 1960." "Ill. Can fly again on 3 May 1960." |
 | In basic training | "In training to fly, until 29 June 1959." |
+| Basic training was stopped | "Can't fly yet." |
 | In training | "In training for {texts} in {cabin}, until 3 May 1960." |
 | Waiting for a training | "Waits for the simulator, from 3 May 1960." |
 | On a plan | "Seat 1 of {flight}, 12 June 1960." |
