@@ -21,8 +21,8 @@ struct Measured {
     /// Answers of ours that differ. If a machine is missing, came twice or can't be read, or flew another commit, nobody
     /// knows, and that is no number.
     differ: f64,
-    /// The same of the shapes alone, and with them what one of the machines couldn't build.
-    shapes: f64,
+    /// Parts of shapes that one of the machines couldn't build. All of them agree about that as long as nobody has built any.
+    not_built: f64,
     /// Flights and functions of ours that were compared, and different machines that flew them.
     flights: usize,
     machines: usize,
@@ -45,13 +45,12 @@ fn judged(machines: &[Machine], mut wrong: Vec<String>, besides: &str, commit: O
     let flown = machines.first().and_then(|machine| machine.sheet.commit()).unwrap_or("nobody knows");
     let moved = machines.first().map_or(vec!["no sheet to compare with the recorded hashes".into()], |machine| recorded::told(recorded, &machine.sheet));
     let what = if wrong.is_empty() { String::new() } else { format!(", which proves nothing: {}", wrong.join(", and ")) };
-    let of_shapes = differences.iter().filter(|one| one.to.flight == shapes::NAME).count();
     let not_built =
         machines.iter().flat_map(|machine| &machine.sheet.answers).filter(|answer| answer.to.flight == shapes::NAME && answer.is == shapes::NOT_BUILT).count();
     let number = |count: usize| if wrong.is_empty() { count as f64 } else { f64::NAN };
     Measured {
         differ: number(ours),
-        shapes: number(of_shapes + not_built),
+        not_built: number(not_built),
         flights: flights(machines),
         machines: machines.iter().map(Machine::own).collect::<HashSet<_>>().len(),
         notes: [format!("{ours} of {} answers differ between {} at commit {flown}{what}", asked(machines), names.join(", ")), moved[0].clone()],
@@ -65,11 +64,7 @@ fn all_machines_give_the_same_answers() {
         not_here("TST-07", "answers that differ between machines", "SAME_BITS names no folder with the sheets of several machines");
         not_here("TST-07", "flights and functions compared", "SAME_BITS names no folder with the sheets of several machines");
         not_here("TST-07", "machines compared", "SAME_BITS names no folder with the sheets of several machines");
-        not_here(
-            "CON-01",
-            "parts of shapes that differ between machines, or that one of them can't build",
-            "SAME_BITS names no folder with the sheets of several machines",
-        );
+        not_here("TST-07", "parts of shapes that a machine can't build", "SAME_BITS names no folder with the sheets of several machines");
         return;
     };
     // not a limit: names of machines, and mostly there are none
@@ -84,7 +79,7 @@ fn all_machines_give_the_same_answers() {
     report("TST-07", "answers that differ between machines", measured.differ);
     report("TST-07", "flights and functions compared", measured.flights as f64);
     report("TST-07", "machines compared", measured.machines as f64);
-    report("CON-01", "parts of shapes that differ between machines, or that one of them can't build", measured.shapes);
+    report("TST-07", "parts of shapes that a machine can't build", measured.not_built);
     // not a limit: the other lines are only passed on if the test fails. The register judges the number
     if measured.differ != 0.0 {
         panic!("see above what differs or can't be compared");

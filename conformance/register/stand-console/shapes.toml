@@ -9,7 +9,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "Everything about 141 fixed shapes, to the last bit: their mass and five levels each. First in order, then backward and twice each, then by eight workers that take different times."
+note     = "Everything about 141 fixed shapes, to the last bit: their mass and five levels each. First in order, then backward and twice each, then by eight workers that take different times. TST-07 compares the same list between the machines, and counts a part that differs like any other answer."
 
 [[check]]
 id       = "CON-01"
@@ -21,17 +21,6 @@ source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
 note     = "The same for the ten designs of docs/design/articles/03 (3.12) and the two supplied tanks, out of packs/base."
-
-[[check]]
-id       = "CON-01"
-quantity = "parts of shapes that differ between machines, or that one of them can't build"
-expected = 0
-within   = 0
-unit     = ""
-source   = "docs/tech/06, acceptance checks"
-venue    = "several machines"
-state    = "target"
-note     = "Measured by conformance/same-bits from the sheets of the machines. As long as nothing is built the machines agree about that, so what isn't built counts too. When stand/shapes builds them, its change needs the label \"alters results\", because the recorded sheet says that nothing is built. So does every later change to a family file that gives one of them another shape."
 
 [[check]]
 id       = "CON-02"

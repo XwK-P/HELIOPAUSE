@@ -33,6 +33,17 @@ note     = "The document says a second machine, so there are at least two. Two s
 
 [[check]]
 id       = "TST-07"
+quantity = "parts of shapes that a machine can't build"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "several machines"
+state    = "target"
+note     = "CON-01 of docs/tech/06 between machines: a part that differs counts above like any other answer. But as long as nothing is built, the machines agree about that, so what isn't built counts here. When stand/shapes builds them, its change needs the label \"alters results\", because the recorded sheet says that nothing is built."
+
+[[check]]
+id       = "TST-07"
 quantity = "planted differences that the comparison doesn't name, or names wrongly"
 expected = 0
 within   = 0
