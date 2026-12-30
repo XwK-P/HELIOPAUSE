@@ -135,7 +135,7 @@ Standard output carries one JSON object per quantity; standard error carries at 
  "repeat":"helio conform ORB-V3 --seed 7"}
 ```
 
-Hash results add the first differing tick and object; image results add the worst window's position and both file paths. Document 04 defines `.rec` and `.bundle`. What the acceptance tests of the probe and of the first panel send to `helio drive`, `helio run` and the panel's example program, and what they expect back, is in [conformance/ground/README.md](../../conformance/ground/README.md).
+Hash results add the first differing tick and object; image results add the worst window's position and both file paths. Document 04 defines `.rec` and `.bundle`. What the acceptance tests of the probe and of the first panel send to `helio drive`, `helio run` and the panel's example program, and what they expect back, is in [conformance/ground/README.md](../../conformance/ground/README.md). The same for The Stand is in [10](10-how-a-test-reaches-each-part.md), section 6.
 
 **Depends on the engine choice.** `helio shot` and `--shell` use the control port (01) of a windowless `helio-game` (Bevy 0.20.1), so `helio` never links the renderer. Under Unreal they would call a rented graphics machine.
 

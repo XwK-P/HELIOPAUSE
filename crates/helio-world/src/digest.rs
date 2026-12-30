@@ -1,6 +1,6 @@
 //! The World's fingerprint. Every field is named, so a new one cannot be forgotten.
 
-use helio_command::{Command, CutoffCause, EventKind};
+use helio_command::night::{Command, CutoffCause, EventKind};
 use helio_math::digest::Digest;
 use helio_time::SimTime;
 

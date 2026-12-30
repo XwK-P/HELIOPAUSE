@@ -1,10 +1,8 @@
 //! What the acceptance tests in conformance/ground can't see: colors, patterns, and lettering that would mislead
 //! (docs/direction/30, sections 2.1 to 2.4).
 
-use helio_command::ChannelId;
-use helio_ui_console::{Channel, Color, Instrument, Kind, Mark, Panel, Scale, Shape, Stroke};
-use helio_view::Unit;
-use helio_view::console::{ConsoleView, Position, Reading};
+use helio_record::{ChannelId, Unit};
+use helio_ui_console::{Channel, Color, Instrument, Kind, Mark, Panel, Position, Reading, Scale, Shape, Shown, Stroke};
 
 const PRESSURE: &str = "engine[1].chamber_pc";
 const FIRE: &str = "engine[1].run";
@@ -30,7 +28,7 @@ fn show(panel: &mut Panel, live: Option<f64>, plan: f64, band: [f64; 2], on: boo
     let address = |n: usize, first: &str, rest: &str| ChannelId::new(&if n == 0 { first.into() } else { format!("spare[{n}].{rest}") });
     let readings = (0..6).map(|n| Reading { channel: address(n, PRESSURE, "chamber_pc"), live, plan, band }).collect();
     let switches = (0..4).map(|n| Position { channel: address(n, FIRE, "run"), on }).collect();
-    panel.show(ConsoleView { readings, switches })
+    panel.show(Shown { readings, switches })
 }
 
 /// What one channel has drawn.
@@ -160,7 +158,7 @@ fn a_band_has_one_bright_edge_and_is_deep_enough_for_its_hatching_on_the_smalles
         let instrument = Instrument::Gauge(Scale { unit: Unit::Pascal, ends: [0.0, 3.0e6] });
         let mut panel = Panel::new([1920, 1080], 2.0, (0..count).map(|n| Channel { address: address(n), name: "Tank".into(), instrument }).collect()).unwrap();
         let readings = (0..count).map(|n| Reading { channel: address(n), live: None, plan: 1.0e6, band: [1.0e6, 1.02e6] }).collect();
-        panel.show(ConsoleView { readings, switches: Vec::new() }).unwrap();
+        panel.show(Shown { readings, switches: Vec::new() }).unwrap();
         let marks = marks(&panel, address(0).as_str());
         let ends = sides(&marks);
         let deep = (ends[0][2] - ends[0][0]).hypot(ends[0][3] - ends[0][1]);

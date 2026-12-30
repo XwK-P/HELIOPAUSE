@@ -148,7 +148,7 @@ fn near(x: f64, z: f64, p: V3) -> f64 {
 
 /// Meters to the closest camera that is set up on the ground.
 fn watched_from(x: f64, z: f64, bunker: V3) -> f64 {
-    [[30.0, 0.0, 52.0], [-15.0, 0.0, 30.0], bunker].into_iter().map(|c| near(x, z, c)).fold(f64::MAX, f64::min)
+    [[30.0, 0.0, 52.0], [-15.0, 0.0, 30.0], bunker].into_iter().map(|c| near(x, z, c)).fold(f64::MAX, min)
 }
 
 /// How much of a bush is drawn.

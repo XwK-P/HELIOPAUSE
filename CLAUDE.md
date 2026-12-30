@@ -42,8 +42,9 @@ Nothing tells you when it changes, so look again after 20 minutes. If the pull r
 - `failure`: something in your change. The words name the first problem, and the run shows the rest. Mend it, have the mend read, and ask again with the new commit. If only the link to the technical director's word is missing, ask again with it. If a commit of your branch shows somebody's own address, that commit has to be written anew, and one on top doesn't help.
 - `error`: no verdict on your change. If the words say that the pull request or the commit isn't what you asked for, because you pushed or it is closed, ask with the right one, read again if it is new. Otherwise `main` moved or a machine was lost, and the same command does it. If it happens twice, tell whoever looks after the merge job.
 
-**Three more things:**
+**Four more things:**
 
+- A change that is meant to alter a recorded result needs the label "alters results". Ask once without it: the refusal names the flights and shows by how much each one moved. When the reviewer has read that, set the label and ask again ([docs/tech/07](docs/tech/07-testing-and-build.md), section 3).
 - Leave a row of the register that passes for the first time on `target`. The job sets it to passing.
 - The job also runs the slow tests. `cargo xtask verify` leaves them out and names them, and `cargo xtask conform --slow` runs them.
 - It refuses a commit that shows somebody's own email address. Use one that ends in `@users.noreply.github.com`, or `noreply@anthropic.com`.

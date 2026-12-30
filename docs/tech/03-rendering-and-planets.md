@@ -19,32 +19,23 @@ Status: approved by Puyang, 2026-12-25
 **Decision.** The renderer reads the `View`, an immutable snapshot of the World owned by [01-architecture.md](01-architecture.md), and the read-only `StaticData`. It sends no Commands and holds nothing a save needs, so a run gives the same result with or without a window. It needs these contents:
 
 ```rust
-struct View {                          // helio-view: estimates
+struct View {                          // helio-view: estimates and instruments
     time: SimTime,
-    instruments: Vec<InstrumentView>,
-    predicted: Vec<TrajectoryRef>,     // predicted and estimated paths, for the map
-    tracked: Vec<TrackedView>,         // each craft and Site as the agency knows it: shape,
-                                       // estimated path, attitude, band, time of last signal
-    terrain: TerrainId,                // truth or estimate, with data hash
+    consoles: Vec<Arc<ConsoleView>>,   // readings, plan and run of each stand and vehicle
+    tracks: Vec<Arc<Track>>,           // each craft as the agency knows it: estimated path, band,
+                                       // time of the last signal
+    // ... rules, alerts, refusals, the loop, Sites, units, blocks
 }
-struct Seen {                          // helio-seen: true positions
-    trajectories: Vec<TrajectoryRef>,  // true segments since the last view, none past the clock
-    events: Vec<VisualEvent>,          // staging, breakup, burst, splash
-    vehicles: Vec<VehicleView>, debris: Vec<DebrisView>, sites: Vec<SiteView>,
-    weather: WeatherRef, sea: Option<SeaState>,
-}
-struct VehicleView {
-    id: ObjectId,
-    alive: (SimTime, Option<SimTime>),
-    attitude: (FrameId, DQuat), attitude_mode: Option<AttitudeMode>,
-    shape: ShapeId,
-    joints: Vec<f64>,                  // legs, gimbals, parachute
-    engines: Vec<EngineFx>,            // pressures, mixture, flow, propellant, health
-    nodes: Vec<(NodeId, f32)>,         // kelvin
-    air: AirFx,                        // heat flux, Mach, dynamic pressure
-    contacts: Vec<FramePos>,
+struct Seen {                          // helio-seen: what an eye near the seat would see
+    time: SimTime,
+    engines: Vec<EngineFx>,            // pressures, flows, wall temperatures, the plume
+    stand: StandFx, air: SiteAir,
+    units: Vec<UnitFx>,                // block, number, pose, wholeness, frost, skin, firings
+    events: Vec<VisualEvent>,          // burst, fireball, burn-through, something shed
 }
 ```
+
+**What `Seen` gets later.** With the first flight and The Seat: true path segments since the last view, none past the clock, each object's `alive` span, attitude with its frame and mode, joints, air on the skin (heat flux, Mach, dynamic pressure), contacts, debris, weather and sea. The table below already counts on them.
 
 Body data comes from `StaticData`. The camera belongs to the shell, so Sun direction, eclipse fraction and air at the camera are not in the view: the shell calls pure functions of `sim-orbit` and `sim-atmosphere`. The Bench has no World and hands `helio-shape` output to the renderer.
 

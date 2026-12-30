@@ -8,7 +8,8 @@ mod stand;
 
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
-use helio_command::{Command, CutoffCause, Event, EventKind, SourceId, StandId};
+use helio_command::SourceId;
+use helio_command::night::{Command, CutoffCause, Event, EventKind, StandId};
 use helio_time::SimTime;
 use sim_propulsion::Built;
 pub use stand::{RESIDUAL, Stage, Stand};

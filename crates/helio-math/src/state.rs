@@ -33,6 +33,7 @@ extern crate alloc;
 
 use alloc::collections::BTreeMap;
 use alloc::string::String;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use crate::DVec3;
@@ -102,6 +103,13 @@ impl Hashed for String {
     }
 }
 
+/// Whether something is shared makes no difference.
+impl<T: Hashed> Hashed for Arc<T> {
+    fn walk(&self, d: &mut Digest) {
+        T::walk(self, d);
+    }
+}
+
 impl<T: Hashed> Hashed for Option<T> {
     fn walk(&self, d: &mut Digest) {
         d.word(u64::from(self.is_some()));
@@ -117,6 +125,21 @@ impl<T: Hashed> Hashed for Vec<T> {
         for value in self {
             value.walk(d);
         }
+    }
+}
+
+impl<T: Hashed, const N: usize> Hashed for [T; N] {
+    fn walk(&self, d: &mut Digest) {
+        for value in self {
+            value.walk(d);
+        }
+    }
+}
+
+impl<A: Hashed, B: Hashed> Hashed for (A, B) {
+    fn walk(&self, d: &mut Digest) {
+        self.0.walk(d);
+        self.1.walk(d);
     }
 }
 

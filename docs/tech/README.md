@@ -18,6 +18,7 @@ Status: approved by Puyang, 2026-12-25.
 | [07 Testing and build](07-testing-and-build.md) | How do we trust code that AI wrote, and what does that cost each month? |
 | [08 Platforms and performance](08-platforms-and-performance.md) | Which computers, and how fast must it be? |
 | [09 Risks and first experiments](09-risks-and-first-experiments.md) | What could sink us, and which cheap test finds out first? |
+| [10 How a test reaches each part](10-how-a-test-reaches-each-part.md) | Which function does a test call, with what, before the part is built? |
 
 To read only two, read 00 and 09. What the game is comes from the [game design document](../design/game-design-document.md), and the physics from the [simulation documents](../simulation/00-foundations.md). These say how both run as software.
 

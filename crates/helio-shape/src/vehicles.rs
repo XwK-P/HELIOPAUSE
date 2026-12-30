@@ -60,7 +60,7 @@ fn cab(m: &mut Mesh, paint: Skin) {
         m.sheet(14, 8, paint, |u, v| {
             let (a, b) = (3.3 - 3.5 * u, PI * v);
             let r = 0.60 + 0.10 * helio_math::sin(b);
-            [x - 0.20 * helio_math::cos(b), 0.46 + r * helio_math::sin(a).max(-0.2), 0.05 - r * helio_math::cos(a)]
+            [x - 0.20 * helio_math::cos(b), 0.46 + r * helio_math::max(helio_math::sin(a), -0.2), 0.05 - r * helio_math::cos(a)]
         });
     }
     // Hood: a rounded box that narrows forward, and a grille.
@@ -68,7 +68,7 @@ fn cab(m: &mut Mesh, paint: Skin) {
         let a = PI * (1.0 - u);
         let round = |t: f64| t.signum() * helio_math::pow(t.abs(), 0.6);
         let w = 0.62 - 0.16 * v;
-        [w * round(helio_math::cos(a)), 0.75 + (0.72 - 0.10 * v) * round(helio_math::sin(a).max(0.0)), -0.55 + 1.15 * v]
+        [w * round(helio_math::cos(a)), 0.75 + (0.72 - 0.10 * v) * round(helio_math::max(helio_math::sin(a), 0.0)), -0.55 + 1.15 * v]
     });
     for i in 0..9 {
         let y = 0.72 + 0.075 * f64::from(i);

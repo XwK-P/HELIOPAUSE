@@ -7,71 +7,19 @@ use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use helio_command::SourceId;
+use helio_command::Command;
+pub use helio_data::DataHash;
+use helio_data::StaticData;
 use helio_ephemeris::Ephemeris;
 use helio_frames::{BodyId, FrameId, State};
 use helio_math::digest::Digest;
 use helio_math::state::Hashed;
+use helio_record::{ChannelId, Mechanism, ObjectId, Rules, Value};
 use helio_time::SimTime;
 use sim_orbit::{Bulk, Coast, Flight};
 
-/// Of anything in the World, for good.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct ObjectId(pub u64);
-
-/// The fingerprint of the planets, terrain and content that a World was made with.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct DataHash(pub u64);
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct StateHash(pub u64);
-
-impl Hashed for ObjectId {
-    fn walk(&self, d: &mut Digest) {
-        d.word(self.0);
-    }
-}
-
-impl Hashed for DataHash {
-    fn walk(&self, d: &mut Digest) {
-        d.word(self.0);
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Command {
-    /// Keep a craft's numbers about a body whatever the spheres of influence say, or let them choose again. It changes no force.
-    /// Tests use it, and no player ever will.
-    HoldOrigin { craft: ObjectId, origin: Option<BodyId> },
-    /// Whether objects may be computed as coarsely as the fastest warp needs.
-    AllowCampaign(bool),
-}
-
-impl Hashed for Command {
-    fn walk(&self, d: &mut Digest) {
-        match self {
-            Command::HoldOrigin { craft, origin } => {
-                d.word(1);
-                craft.walk(d);
-                origin.walk(d);
-            }
-            Command::AllowCampaign(allow) => {
-                d.word(2);
-                allow.walk(d);
-            }
-        }
-    }
-}
-
-/// A command and when it takes hold. Times round up to the next 10 ms.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Stamped {
-    pub at: SimTime,
-    pub source: SourceId,
-    /// Each source numbers its own from zero.
-    pub seq: u64,
-    pub cmd: Command,
-}
 
 /// Objects of one kind by their ids. Each has a fingerprint of its own, so a difference can be traced to an object.
 #[derive(Clone, Debug)]
@@ -147,6 +95,32 @@ impl World {
         World { clock, data, allow_campaign: false, crafts: Table(BTreeMap::new()), waiting: BTreeMap::new(), next_number: BTreeMap::new(), event_count: 0 }
     }
 
+    /// A campaign on its first day (docs/design/record/06-heritage.md, section 6.7). The seed decides everything that is drawn.
+    pub fn first_day(data: &StaticData, seed: u64, rules: Rules) -> World {
+        let _ = (data, seed, rules);
+        unimplemented!("stand/runtime")
+    }
+
+    /// A World in which every field has a value of its own, for the tests of saving. Another seed gives another value to each.
+    pub fn varied(data: &StaticData, seed: u64) -> World {
+        let _ = (data, seed);
+        unimplemented!("stand/runtime")
+    }
+
+    /// Makes something happen that nobody ordered. **Only a test may do this.** It is part of the state from then on, so a copy
+    /// has it too.
+    pub fn plant(&mut self, what: Planted) {
+        let _ = what;
+        unimplemented!("stand/runtime")
+    }
+
+    /// Everything that is true of an object, by the addresses of its channels and by the names of its hidden numbers in the
+    /// simulation documents. **Only tests and the analysis of a failure may ask.**
+    pub fn truth(&self, object: ObjectId) -> BTreeMap<String, Value> {
+        let _ = object;
+        unimplemented!("stand/runtime")
+    }
+
     pub fn hash(&self) -> StateHash {
         StateHash(self.digest())
     }
@@ -155,6 +129,44 @@ impl World {
     pub fn object_hashes(&self) -> impl Iterator<Item = (ObjectId, u64)> {
         self.crafts.0.iter().map(|(id, craft)| (*id, craft.digest()))
     }
+}
+
+/// What a test can put into a World.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Planted {
+    /// This goes wrong with this unit at this time, whatever its state.
+    Failure {
+        unit: ObjectId,
+        mechanism: Mechanism,
+        at: SimTime,
+    },
+    /// From this time on a sensor of a channel reads this, or nothing. Sensors count from 1, and 0 is all of them.
+    Reading {
+        channel: ChannelId,
+        sensor: u8,
+        from: SimTime,
+        reads: Option<f64>,
+    },
+    /// The channel reads what is true again.
+    TrueReading {
+        channel: ChannelId,
+        from: SimTime,
+    },
+    /// A hidden number of a unit or a block, by its name in the simulation documents.
+    Truth {
+        object: ObjectId,
+        name: String,
+        value: f64,
+    },
+    /// The numbers of this object stop being numbers, or the program that computes it breaks off.
+    NotANumber {
+        object: ObjectId,
+        at: SimTime,
+    },
+    Crash {
+        object: ObjectId,
+        at: SimTime,
+    },
 }
 
 #[cfg(test)]

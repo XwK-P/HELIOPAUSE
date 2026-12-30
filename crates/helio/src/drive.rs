@@ -218,7 +218,7 @@ mod tests {
         let mut probe = probe();
         probe.hold(Some(helio_frames::BodyId(9))).expect("only the sky knows");
         ask(&mut probe, "{\"do\":\"advance\",\"until\":10000000}").expect("it can");
-        assert_eq!(probe.events.iter().map(|event| event.what).collect::<Vec<_>>(), [What::Refused]);
+        assert_eq!(probe.events.iter().map(|event| event.what).collect::<Vec<_>>(), [What::Refused(helio_sched::Refusal::NoSuchThing)]);
         assert_eq!(ask(&mut probe, "{\"do\":\"events\"}"), Ok(json!({"events": []})));
     }
 

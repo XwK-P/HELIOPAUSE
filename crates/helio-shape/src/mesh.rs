@@ -2,7 +2,7 @@
 
 use alloc::vec;
 use alloc::vec::Vec;
-use helio_math::{PI, cos, floor, sin, sqrt};
+use helio_math::{PI, cos, floor, max, sin, sqrt};
 
 use crate::vec::{Place, V3, add, cross, dot, length, scale, sides_of, step, sub, unit};
 
@@ -119,7 +119,7 @@ impl Mesh {
 
     /// Sides enough for a round part of this radius, and no more than `asked`.
     pub(crate) fn sides(&self, radius: f64, asked: u32) -> u32 {
-        let c = (1.0 - self.tolerance / radius).max(0.0);
+        let c = max(1.0 - self.tolerance / radius, 0.0);
         let half_side = helio_math::atan2(sqrt(1.0 - c * c), c);
         (-floor(-PI / half_side) as u32).clamp(3, asked.max(3))
     }
@@ -213,7 +213,7 @@ impl Mesh {
     /// Going from the start of the axis outward and forward gives outward normals.
     pub fn revolve(&mut self, origin: V3, axis: V3, profile: &[(f64, f64)], sides: u32, skin: Skin) {
         let axis = unit(axis);
-        let sides = self.sides(profile.iter().map(|p| p.1).fold(1e-6, f64::max), sides);
+        let sides = self.sides(profile.iter().map(|p| p.1).fold(1e-6, max), sides);
         let (side, up) = sides_of(axis);
         let around: Vec<(V3, f64)> = (0..=sides)
             .map(|i| {
@@ -233,7 +233,7 @@ impl Mesh {
             for (radial, t) in &around {
                 for (x, r, v, n) in [(x0, r0, along, n[0]), (x1, r1, along + slant, n[1])] {
                     let normal = add(scale(*radial, n.0), scale(axis, n.1));
-                    self.vertex(step(step(origin, axis, x), *radial, r), normal, [t * r0.max(r1), v], skin);
+                    self.vertex(step(step(origin, axis, x), *radial, r), normal, [t * max(r0, r1), v], skin);
                 }
             }
             for i in 0..sides {
@@ -326,7 +326,7 @@ fn profile_normals(profile: &[(f64, f64)]) -> Vec<[(f64, f64); 2]> {
         .windows(2)
         .map(|w| {
             let (dx, dr) = (w[1].0 - w[0].0, w[1].1 - w[0].1);
-            let slant = sqrt(dx * dx + dr * dr).max(1e-12);
+            let slant = max(sqrt(dx * dx + dr * dr), 1e-12);
             (dx / slant, -dr / slant)
         })
         .collect();

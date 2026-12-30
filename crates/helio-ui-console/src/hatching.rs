@@ -2,7 +2,7 @@
 
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4, TAU};
 
-use crate::geometry::{Point, toward};
+use helio_ui::draw::{Point, toward};
 
 /// The part of a ring from one direction clockwise to another.
 #[derive(Clone, Copy, Debug)]

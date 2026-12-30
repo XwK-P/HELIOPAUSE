@@ -26,16 +26,19 @@ Rejected: Luau (typed Lua) inside WebAssembly, which our research recommended. A
 ## 3. A Procedure in the code
 
 ```rust
-// from helio-command: ChannelId, Value, Estimate (section 6), Command
-pub struct Cause { run: u64, statement: u32 }
-pub trait Host   { fn read(&self, c: ChannelId) -> Estimate;
-                   fn emit(&mut self, c: Command, why: Cause); }
-pub struct Run   { module: [u8; 32], source: [u8; 32], host: HostId,
-                   tasks: Vec<TaskState>, claims: Vec<ChannelId>, latched: Vec<ChannelId>,
+// from helio-record: ChannelId, Value, Estimate, RunId. From helio-command: Command, GateId
+pub struct Cause { run: RunId, line: u32 }
+pub trait Host   { fn read(&self, channel: &ChannelId) -> Option<Estimate>; // none if it is gone
+                   fn state(&self, channel: &ChannelId) -> Option<Value>;   // of a switch
+                   fn read_at(&self, channel: &ChannelId) -> Option<SimTime>;
+                   fn emit(&mut self, command: Command, why: Cause);
+                   fn say(&mut self, words: &str, why: Cause); }
+pub struct Run   { id: RunId, module: Arc<Module>, given: Vec<Value>, state: State,
+                   tasks: Vec<u64>, claims: Vec<ChannelId>, latched: Vec<ChannelId>,
                    ordered: Vec<(ChannelId, Value)> }  // its last order for each, dropped ones too
 ```
 
-`helio-procedure` depends only on `helio-math`, `helio-units`, `helio-time` and `helio-command` ([01](01-architecture.md)); `helio-sched` implements `Host`. So a Procedure cannot name truth tables or `helio-seen`. `source` is the hash of the text. `statement` is the number of a line (section 11). What the hand holds, the last place of each stick, and what the Copilot has belong to no run and are tables of the World.
+`helio-procedure` depends only on foundations and `helio-command` ([01](01-architecture.md)); `helio-sched` implements `Host`. So a Procedure cannot name truth tables or `helio-seen`. `line` is the number of a line (section 11), and the module holds the hash of its text. What the hand holds, the last place of each stick, and what the Copilot has belong to no run and are tables of the World.
 
 ## 4. The language
 

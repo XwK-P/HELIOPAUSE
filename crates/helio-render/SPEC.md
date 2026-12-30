@@ -12,6 +12,7 @@ Our renderer. It takes `Seen`, a camera and a target image, and draws one frame 
 | Steam: a small wind tunnel on the graphics card | `passes/steam*.rs`, `shaders/steam*.wgsl` |
 | The eye: meter, averaging, glare, film curve | `passes/{meter,taa,glare,output}.rs` |
 | Time per pass | `profile.rs` |
+| Parts by themselves, shapes by block, and an eye turned any way. **Built by** `stand/picture` | `stage.rs` |
 
 **Rules**
 - Light is photometric (candela, lux, cd/m²) and linear Rec. 709 until the last pass.

@@ -15,7 +15,7 @@
 //! | +10 s | Water off |
 //! | +12 s | Safe |
 
-use helio_command::{Command, CutoffCause, EventKind, Refusal};
+use helio_command::night::{Command, CutoffCause, EventKind, Refusal};
 use helio_time::SimTime;
 use helio_world::{Line, Stage, Stand, World};
 use sim_propulsion::{Engine, EngineState, OXYGEN, Orders, Phase, TAIL_RESERVE, Trip, cold};

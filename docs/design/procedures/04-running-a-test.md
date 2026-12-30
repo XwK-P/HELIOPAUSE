@@ -34,6 +34,7 @@ At a `wait duration` it adds the planned stop: "Stops in 14.2 s". While the endi
 | After a no go, and when a run is over that had begun and never had a go | **Acts** until the test has ended | Refused: "There was no go for this test." | While a run is there |
 
 - **Refusals come from the core** and hold for a script as for the hand. The control stays in its place, drawn as one that can't act, with these words (interface direction, 4.3).
+- **Where there is no run to stop,** the switch of "Stop the test" says so: "Nothing is running."
 - **An order of the run itself that is refused** is a fault and stops the run like a rule (technical design 05, section 7). That happens to a text that starts the engine before its gate, or goes on to the start after a no go.
 - **Readings live in every state.** So do the gauges that hang on a tank.
 - **Between two tests the crew sets every control back to its default,** the power included. That is part of `make_safe`. So no test begins with what a hand left behind in the one before, and the two loads begin at the capacity of their tanks (6.5). What the crew moves leaves no event 32. For the Record the state "a control stands somewhere" (REC 3.6) ends with the test, and in the next one a control without an order stands at its default.

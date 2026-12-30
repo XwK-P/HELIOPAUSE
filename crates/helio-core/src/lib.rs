@@ -6,20 +6,27 @@
 extern crate alloc;
 
 mod callouts;
+pub mod campaign;
 mod instruments;
 mod physics;
 mod publish;
 mod sequence;
 
 use alloc::sync::Arc;
-pub use helio_command::{self as command, Command, Malformed, SourceId, Stamped, StandId};
+/// The names of the night engine. Those of the whole game are in `campaign`.
+pub use helio_command::night::{self as command, Command, Stamped, StandId};
+pub use helio_command::{Malformed, SourceId};
 use helio_packets::Plume;
 pub use helio_seen::{self as seen, Seen};
 use helio_time::GRID_TICKS;
 pub use helio_time::SimTime;
-pub use helio_view::{self as view, View};
+pub use helio_view::night::{self as view, View};
 pub use helio_world::World;
 use sim_propulsion::{Engine, EngineDesign};
+
+/// A fingerprint of the core's source, of the locked libraries and of the compiler, but not of any content. Only in the same
+/// version do the same commands give the same bits (docs/tech/07, section 3).
+pub const VERSION: &str = env!("HELIO_CORE_VERSION");
 
 /// A World, plus what can be worked out from it again.
 #[derive(Clone, Debug)]

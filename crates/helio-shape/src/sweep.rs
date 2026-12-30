@@ -2,7 +2,7 @@
 
 use alloc::vec;
 use alloc::vec::Vec;
-use helio_math::{PI, atan2, cos, max, min, sin, sqrt, tan};
+use helio_math::{PI, atan2, clamp, cos, max, min, sin, sqrt, tan};
 
 use crate::mesh::{Mesh, Skin};
 use crate::vec::{Place, V3, add, cross, dot, length, mix, scale, sides_of, step, sub, unit};
@@ -111,7 +111,7 @@ impl Mesh {
     pub fn taper(&mut self, path: &[V3], radius: impl Fn(f64) -> f64, sides: u32, skin: Skin) {
         let whole = (path.len() - 1) as f64;
         let all: Vec<(V3, f64)> = path.iter().enumerate().map(|(i, p)| (*p, radius(i as f64 / whole))).collect();
-        let sides = self.sides(all.iter().map(|p| p.1).fold(1e-6, f64::max), sides);
+        let sides = self.sides(all.iter().map(|p| p.1).fold(1e-6, max), sides);
         let (path, radii): (Vec<V3>, Vec<f64>) = thinned(&all, self.tolerance).into_iter().unzip();
         let n = path.len();
         let mut side = sides_of(unit(sub(path[1], path[0]))).0;
@@ -139,7 +139,7 @@ impl Mesh {
             }
         }
         // Nobody sees the ends of a wire.
-        let ends = if self.resolves(2.0 * radii[0].max(radii[n - 1])) { &[(0, 1), (n - 1, n - 2)][..] } else { &[] };
+        let ends = if self.resolves(2.0 * max(radii[0], radii[n - 1])) { &[(0, 1), (n - 1, n - 2)][..] } else { &[] };
         for &(end, inward) in ends {
             self.cap(base + end as u32 * ring, sides, unit(sub(path[end], path[inward])), end > 0, skin);
         }
@@ -182,7 +182,7 @@ fn thinned(path: &[(V3, f64)], tolerance: f64) -> Vec<(V3, f64)> {
     let chord = sub(b, a);
     let size = dot(chord, chord);
     let off = |(p, r): (V3, f64)| {
-        let t = if size > 1e-12 { (dot(sub(p, a), chord) / size).clamp(0.0, 1.0) } else { 0.0 };
+        let t = if size > 1e-12 { clamp(dot(sub(p, a), chord) / size, 0.0, 1.0) } else { 0.0 };
         length(sub(p, mix(a, b, t))) + (r - ra - (rb - ra) * t).abs()
     };
     let farthest = (1..last).map(|i| (i, off(path[i]))).fold((0, 0.0), |m, x| if x.1 > m.1 { x } else { m });

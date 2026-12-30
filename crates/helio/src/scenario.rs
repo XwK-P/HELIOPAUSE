@@ -4,9 +4,9 @@ use std::sync::Arc;
 
 use helio_ephemeris::{Body, Ephemeris};
 use helio_frames::{BodyId, FrameId, State};
-use helio_sched::StaticData;
+use helio_sched::{ObjectId, StaticData};
 use helio_time::SimTime;
-use helio_world::campaign::{Craft, ObjectId, World};
+use helio_world::campaign::{Craft, World};
 use serde::{Deserialize, Serialize};
 use sim_orbit::{Bulk, Flight};
 
@@ -109,7 +109,7 @@ impl Scenario {
             body(&sky, &check.from)?;
             finite("below", &[check.below])?;
         }
-        let data = Arc::new(StaticData::new(sky));
+        let data = Arc::new(StaticData::planets(sky));
         let mut world = World::new(start, data.hash());
         world.crafts.0.insert(CRAFT, craft);
         Ok(Scenario { data, world, checks: file.check })

@@ -1,17 +1,15 @@
 //! A panel: what it was built from, the last view, and what the player has done to it.
 
-use helio_command::{ChannelId, Throw};
-use helio_view::console::ConsoleView;
+use helio_record::ChannelId;
+use helio_ui::draw::{Color, Face, Point, Rect, Shape};
 
 use crate::dial::{FARTHEST, Scale};
-use crate::geometry::{Point, Rect};
 use crate::layout::{Place, Placed, laid_out};
-use crate::lettering::Face;
 use crate::lever::bracket;
-use crate::mark::{Color, Kind, Mark, Shape};
+use crate::mark::{Kind, Mark};
 use crate::scale::SAME;
 use crate::sizes::Sizes;
-use crate::{Channel, Instrument};
+use crate::{Channel, Instrument, Shown, Throw};
 
 /// The text sizes that a player may choose.
 const TEXT: std::ops::RangeInclusive<f64> = 0.75..=2.0;
@@ -41,7 +39,7 @@ pub struct Panel {
     channels: Vec<Channel>,
     /// In the order of the channels.
     placed: Vec<Placed>,
-    view: Option<ConsoleView>,
+    view: Option<Shown>,
     /// The channels whose guard is lifted.
     lifted: Vec<ChannelId>,
     /// The place in `controls` that has the focus.
@@ -74,7 +72,7 @@ impl Panel {
                 return Err(format!("Numbers can't tell the two ends of the scale of {} apart, or are too large to be written.", channel.address));
             }
         }
-        let (face, size) = (Face::new(), size.map(f64::from));
+        let (face, size) = (Face::default(), size.map(f64::from));
         let sizes = Sizes::new(size[1], text);
         let placed = laid_out(&face, &channels, size, sizes);
         let placed = placed.ok_or_else(|| format!("These channels don't fit on {} by {} pixels at text size {text}.", size[0], size[1]))?;
@@ -85,7 +83,7 @@ impl Panel {
     ///
     /// # Errors
     /// A sentence that says what is wrong with it. The panel then goes on showing the last one.
-    pub fn show(&mut self, view: ConsoleView) -> Result<(), String> {
+    pub fn show(&mut self, view: Shown) -> Result<(), String> {
         let gauges = self.channels.iter().filter(|c| matches!(c.instrument, Instrument::Gauge(_)));
         same_channels(gauges, &view.readings.iter().map(|r| &r.channel).collect::<Vec<_>>())?;
         let switches = self.channels.iter().filter(|c| matches!(c.instrument, Instrument::Switch { .. }));
@@ -171,8 +169,7 @@ impl Panel {
         let ground = Rect { left: 0.0, top: 0.0, width: self.size[0], height: self.size[1] };
         let mut marks = vec![Mark { of: None, kind: Kind::Ground, shape: Shape::Fill(ground), color: Color::Ground }];
         for (Channel { address, .. }, placed) in self.channels.iter().zip(&self.placed) {
-            let name =
-                |line: &crate::lettering::Line| Mark { of: Some(address.clone()), kind: Kind::Text, shape: Shape::Text(line.clone()), color: Color::Ink };
+            let name = |line: &helio_ui::draw::Line| Mark { of: Some(address.clone()), kind: Kind::Text, shape: Shape::Text(line.clone()), color: Color::Ink };
             marks.extend(placed.name.iter().map(name));
             match &placed.place {
                 Place::Gauge { dial, pivot } => {

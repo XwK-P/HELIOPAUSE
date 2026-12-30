@@ -1,7 +1,7 @@
 //! What the engine gives the rest of the world: thrust and the PLUME packet.
 
-use helio_math::{G0, PI, clamp, exp, log, max, sqrt};
-use helio_packets::{Plume, PropellantClass};
+use helio_math::{DVec3, G0, PI, clamp, exp, log, max, sqrt};
+use helio_packets::{Exhaust, Plume, PropellantClass};
 
 use crate::design::Engine;
 use crate::jet::open_chamber;
@@ -54,6 +54,9 @@ impl Engine {
         let pressure = open_chamber(share * self.rated.chamber_pressure, outside);
         let jet = self.jets.jet(mixture, pressure, outside);
         Plume {
+            exit: DVec3::ZERO,
+            direction: DVec3::ZERO,
+            exhaust: Exhaust::default(),
             propellant: PropellantClass::LoxAlcohol,
             exit_radius: self.exit_radius,
             separation_radius: self.exit_radius * sqrt(jet.area_ratio / self.design.area_ratio),

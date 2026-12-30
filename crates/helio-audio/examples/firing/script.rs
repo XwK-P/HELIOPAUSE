@@ -213,6 +213,6 @@ impl Script {
         let after = t - self.cutoff - 3.3;
         let vent = if after > 0.0 { 0.06 + 0.55 * (1.0 - after / 7.0).max(0.0) } else { 0.06 * (1.0 - smooth(-3.1, -3.0, t - self.command)) };
         let stand = StandFx { deluge_flow: 180.0 * water, tank_vent: vent, floodlights: 1.0, beacon: t < self.cutoff };
-        Seen { time: SimTime::from_millis((t * 1_000.0) as i64), engines: vec![self.engine(t)], stand, air: Script::air() }
+        Seen { time: SimTime::from_millis((t * 1_000.0) as i64), engines: vec![self.engine(t)], stand, air: Script::air(), ..Seen::default() }
     }
 }

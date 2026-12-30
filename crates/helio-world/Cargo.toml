@@ -11,9 +11,11 @@ workspace = true
 
 [dependencies]
 helio-command.workspace = true
+helio-data.workspace = true
 helio-ephemeris.workspace = true
 helio-frames.workspace = true
 helio-math.workspace = true
+helio-record.workspace = true
 helio-time.workspace = true
 sim-orbit.workspace = true
 sim-propulsion.workspace = true

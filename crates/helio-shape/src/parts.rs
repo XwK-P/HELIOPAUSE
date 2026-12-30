@@ -2,7 +2,7 @@
 
 use alloc::vec;
 use alloc::vec::Vec;
-use helio_math::{PI, cos, sin};
+use helio_math::{PI, clamp, cos, sin};
 
 use crate::mesh::{MaterialId, Mesh, Skin};
 use crate::sweep::{Section, hang, turn};
@@ -38,7 +38,7 @@ impl Mesh {
         self.revolve(step(at, axis, -0.002), axis, &[(0.0, r * 0.94), (0.004, r * 0.94)], sides, MaterialId::Rubber.of(skin.seed));
         let count = if pipe > 0.05 { 8 } else { 4 };
         let steel = MaterialId::BareSteel.of(skin.seed);
-        let across = (pipe * 0.3).clamp(0.014, 0.04);
+        let across = clamp(pipe * 0.3, 0.014, 0.04);
         self.bolt_circle(step(at, axis, t + 0.002), axis, (r + pipe) * 0.5 + 0.002, count, across, steel);
         self.bolt_circle(step(at, axis, -t - 0.002), scale(axis, -1.0), (r + pipe) * 0.5 + 0.002, count, across, steel);
     }
@@ -88,7 +88,7 @@ impl Mesh {
             16,
             body,
         );
-        self.bolt_circle(step(at, stem, r * 1.72), stem, r * 0.95, 6, (pipe * 0.3).clamp(0.012, 0.035), MaterialId::BareSteel.of(body.seed));
+        self.bolt_circle(step(at, stem, r * 1.72), stem, r * 0.95, 6, clamp(pipe * 0.3, 0.012, 0.035), MaterialId::BareSteel.of(body.seed));
         let top = r * 4.2;
         for s in [-1.0, 1.0] {
             let (foot, head) = (step(at, axis, s * r * 0.5), step(at, axis, s * r * 0.25));

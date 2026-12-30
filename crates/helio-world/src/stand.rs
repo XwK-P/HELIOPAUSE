@@ -1,6 +1,6 @@
 //! One test stand.
 
-use helio_command::{CutoffCause, StandId, USUAL_TEST};
+use helio_command::night::{CutoffCause, StandId, USUAL_TEST};
 use helio_time::SimTime;
 use sim_propulsion::{Built, EngineState, TankDesign, TankState};
 

@@ -2,7 +2,7 @@
 //! Everything here is measured from the center of the nozzle exit, y up.
 
 use alloc::vec;
-use helio_math::{PI, cos, sin, tan};
+use helio_math::{PI, cos, max, sin, tan};
 
 use crate::mesh::{MaterialId, Mesh};
 use crate::parts::dome;
@@ -146,7 +146,7 @@ fn bands(m: &mut Mesh, e: &EngineShape) {
     for (i, y) in heights.into_iter().enumerate() {
         let seed = 10 + i as u32;
         let half = if i < 4 { 0.009 } else { 0.012 };
-        let r = e.skin(y - half).max(e.skin(y + half)) - 0.001;
+        let r = max(e.skin(y - half), e.skin(y + half)) - 0.001;
         let skin = MaterialId::BareSteel.of(seed);
         m.revolve([0.0, y, 0.0], UP, &[(-half, r - 0.01), (-half, r + 0.007), (half, r + 0.007), (half, r - 0.01)], 64, skin);
         let turned = 0.5 + 1.9 * i as f64;

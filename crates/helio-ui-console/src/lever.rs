@@ -1,10 +1,9 @@
 //! A switch with two positions, and the guard above it if it has one.
 
-use helio_command::ChannelId;
+use helio_record::ChannelId;
+use helio_ui::draw::{Color, Face, Point, Rect, Shape, Stroke};
 
-use crate::geometry::{Point, Rect};
-use crate::lettering::Face;
-use crate::mark::{Color, Kind, Mark, Shape, Stroke};
+use crate::mark::{Kind, Mark};
 use crate::sizes::Sizes;
 
 // Sizes and gaps in pixels at 1080 lines and the default text size.

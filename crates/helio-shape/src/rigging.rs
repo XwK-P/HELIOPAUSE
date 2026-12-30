@@ -1,7 +1,7 @@
 //! What is strung from the top of the tower: guy wires, overhead leads, wind instruments.
 
 use alloc::vec::Vec;
-use helio_math::{PI, cos, sin};
+use helio_math::{PI, cos, max, sin};
 
 use crate::buildings::{LAMP_POSTS, POST_TOP};
 use crate::desert::ground_height;
@@ -24,7 +24,7 @@ pub fn rigging(m: &mut Mesh, l: &StandLayout) {
     .into_iter()
     .enumerate()
     {
-        guy(m, top, [x, ground_height(x, z).max(0.0), z], 1200 + i as u32);
+        guy(m, top, [x, max(ground_height(x, z), 0.0), z], 1200 + i as u32);
     }
     overhead_leads(m, l);
     wind_mast(m, [-h, l.tower_top, FRONT]);
