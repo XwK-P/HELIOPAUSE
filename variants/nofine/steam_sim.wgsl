@@ -63,9 +63,7 @@ fn advect(@builtin(global_invocation_id) id: vec3u) {
 fn folding(p: vec3f) -> f32 { return FOLDING * min(steam.level, 1.0) * smoothstep(10.0, 32.0, p.x); }
 
 // Sharpens the carried value with what the trip back shows was lost, within the range it came from.
-fn corrected(id: vec3u, p: vec3f) -> vec4f {
-    let now = textureLoad(flow, id, 0);
-    let moved = textureLoad(ahead, id, 0);
+fn corrected(id: vec3u, p: vec3f, now: vec4f, moved: vec4f) -> vec4f {
     let back = sample_flow(ahead, p + steam.dt * moved.xyz);
     let start_at = grid_uv(departure(p, now.xyz));
     if any(start_at < vec3f(0.0)) || any(start_at > vec3f(1.0)) { return moved; }
@@ -148,7 +146,9 @@ fn eddies(p: vec3f, w: f32) -> vec3f {
     let present = smoothstep(0.004, 0.05, w) * sqrt(min(steam.level, 1.0));
     if present <= 0.0 || away > 110.0 { return vec3f(0.0); }
     let t = steam.time;
-    let near = shake((p - vec3f(13.0 * t, 1.5 * t, 0.0)) / 1.3) * 70.0 * exp(-away / 9.0);
+    // Beyond 45 m less than half a meter per second squared is left of the first.
+    var near = vec3f(0.0);
+    if away < 45.0 { near = shake((p - vec3f(13.0 * t, 1.5 * t, 0.0)) / 1.3) * 70.0 * exp(-away / 9.0); }
     let far = shake((p - vec3f(5.0 * t, 2.0 * t, 0.0)) / 5.0) * 55.0 * exp(-away / 35.0);
     return (near + far) * present;
 }
@@ -214,11 +214,15 @@ fn push(@builtin(global_invocation_id) id: vec3u) {
     let c = cell(id);
     let p = c.center;
     if walls(id, c).solid { textureStore(out_flow, id, vec4f(0.0)); return; }
-    var f = corrected(id, p);
+    let now = textureLoad(flow, id, 0);
+    var f = textureLoad(ahead, id, 0);
+    // Nobody sees how finely clear air turns.
+    let steamy = now.w != 0.0 || f.w != 0.0;
+    if steamy { f = corrected(id, p, now, f); }
     let dt = steam.dt;
 
     var push = vec3f(0.0, lift(p, f.w), 0.0) + stream_push(p, f.xyz);
-    push += confinement(id, c.size) + eddies(p, f.w);
+    if steamy { push += confinement(id, c.size) + eddies(p, f.w); }
     let rough = exp(-p.y * 1.5) * 0.8;
     f = vec4f(f.xyz + dt * push, f.w);
     f = vec4f(f.xyz * vec3f(1.0 - dt * rough, 1.0, 1.0 - dt * rough), f.w);

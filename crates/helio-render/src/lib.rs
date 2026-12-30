@@ -490,3 +490,8 @@ impl Shared {
         (layout, group)
     }
 }
+
+/// A number to try out, from the environment.
+pub(crate) fn attempt(name: &str, usual: f32) -> f32 {
+    std::env::var(format!("HELIO_TRY_{name}")).ok().and_then(|v| v.parse().ok()).unwrap_or(usual)
+}

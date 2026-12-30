@@ -69,8 +69,8 @@ const FINEST_SHADE: f32 = 0.26;    // m; from here on `billow_layer` drops its t
 
 // Light sent toward the camera by steam at `p`, per unit of extinction.
 fn steam_glow(m: ptr<function, March>, p: vec3f, uv: vec3f, dir: vec3f, here: Look, footprint: f32) -> vec3f {
-    let soft = textureSampleLevel(glow, linear_clamp, uv, 0.0).rgb;
-    let sharp = textureSampleLevel(direct, linear_clamp, uv, 0.0).rgb;
+    let soft = textureSampleLevel(glow, linear_clamp, uv, 0.0).rgb * frame.steam_lit;
+    let sharp = textureSampleLevel(direct, linear_clamp, uv, 0.0).rgb * frame.steam_lit;
     let aim = textureSampleLevel(toward, linear_clamp, uv, 0.0).xyz;
     let one_sided = min(length(aim), 1.0);
     let l = aim / max(one_sided, 1e-3);
@@ -148,8 +148,11 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
         let uv = grid_uv(p);
         let last = before;
         before = t;
-        if textureSampleLevel(cover, linear_clamp, uv, 0.0).y <= 0.0 { t += empty_stretch(r, p, uv); clear = true; continue; }
+        let around = textureSampleLevel(cover, linear_clamp, uv, 0.0);
+        if around.y <= 0.0 { t += empty_stretch(r, p, uv); clear = true; continue; }
         let ds = max(0.10 + 0.13 * eddy_size(p), r.footprint * t * 1.5);
+        // Half as much steam as the air dissolves: no billow reaches this far.
+        if around.x < 0.5 * DRY { t += ds * stride(t, -1.0); clear = true; continue; }
         var here = detailed(p, uv, r.footprint * t, 0.0);
         if here.thick <= 0.0 { t += ds * stride(t, here.depth); clear = true; continue; }
         if clear && here.thick * ds > 0.7 {

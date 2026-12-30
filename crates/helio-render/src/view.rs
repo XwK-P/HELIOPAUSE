@@ -135,7 +135,7 @@ impl View {
         let nothing = gpu.target("no reflection", [1, 1], HDR);
         let scale = passes.steam.quality.march_scale;
         // The film of water is never flat, so nobody can tell how finely the cloud in it was drawn.
-        let mirror = Canvas::new(gpu, passes, size.map(|s| s.div_ceil(2)), &nothing, 2 * scale);
+        let mirror = Canvas::new(gpu, passes, size.map(|s| s.div_ceil(crate::attempt("MIRROR", 2.0) as u32)), &nothing, 2 * scale);
         let canvas = Canvas::new(gpu, passes, size, &mirror.lit, scale);
         let taa = passes.taa.images(gpu, size, &canvas.lit, &canvas.images.depth, canvas.steam.moved());
         let glare = passes.glare.images(gpu, size, &taa.results, &canvas.lit);
