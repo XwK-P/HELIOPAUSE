@@ -271,7 +271,7 @@ for c in [c for c in names if c.split(".")[0] in FAMILY]:
     if k == "command.switch" and [x for x in their_states if x in states[c]] != states[c]:
         off.append(f"{c}: BEN has the states {their_states}")
 check(not off, "the channels of 8.2 are those of BEN" + "".join("\n      " + x for x in off))
-WITHOUT = {"capsule.retro_fire", "capsule.retro_drop", "jets.push_x", "jets.push_y", "jets.push_z", "chutes.line_pull"}   # base.first-hop has no retro motors, jets that only turn it, and no such sensor
+WITHOUT = {"capsule.retro_fire", "capsule.retro_drop", "jets.push_x", "jets.push_y", "jets.push_z", "jets.string", "chutes.line_pull"}   # base.first-hop has no retro motors, one set of jets that only turn it, and no such sensor
 left = sorted(c for c in theirs if c not in names and c not in WITHOUT and not c.startswith("booster_guidance."))
 check(not left, "8.2 has every channel that base.first-hop has aboard" + (f": not {left}" if left else ""))
 PARTS = {"oxygen": "the oxygen tank", "alcohol": "the alcohol tank", "engine": "the engine", "pad": "the pad"}

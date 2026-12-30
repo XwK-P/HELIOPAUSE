@@ -385,7 +385,7 @@ Our booster is lighter for a reason that the simulation documents know: the Reds
 | October | 750 | 98% | 100% | 570 | 97% | 100% |
 
 - **In the worst month** the hop can fly on 99% of the days and the sounding rocket on 99%. Built for 2,000 Pa rad it would be about 76% and 86%. The rest are winter days with a strong wind from the west, 6 to 11 km up. Clouds, lightning and the wind at the pad take other days (AER-M6).
-- **How hard the air pushes from the side decides much of it,** because that carries the rocket along with the wind. AER-M8 gives the hop 4.0 per radian when it is slow and 6.0 at Mach 1.4. The simulation team's program for the real flight takes 3.0 at every speed, and flown with it the worst month leaves the hop 94% at 3,000 Pa rad. The count leaves out the side force of the vanes, which at 3,000 costs less than one day in a hundred.
+- **How hard the air pushes from the side decides much of it,** because that carries the rocket along with the wind. AER-M8 gives the hop 4.0 per radian when it is slow and 6.0 at Mach 1.4. The simulation team's program for the real flight takes 3.0 at every speed, and flown with it the worst month leaves the hop 94% at 3,000 Pa rad. The count leaves out the side force of the vanes. A separate run that has it finds 3 or 4 more days in a thousand too windy at 3,000.
 - **The hop pays nothing for it.** The end of the burn asks for thicker walls than the wind does, so mass and peak are the same at 2,000 and at 3,000. Only its steering has more to do.
 - **The sounding rocket pays with its vanes.** They turn 15° and not 10, which weighs 2 kg.
 
