@@ -92,12 +92,12 @@ const MIDDLE: f32 = 0.67;
 struct Layers { age: vec2f, weight: vec2f }
 
 fn quick_layers() -> Layers {
-    let at = fract(steam.time / QUICK_LIFE + vec2f(0.0, 0.5));
+    let at = fract((steam.time + steam.since) / QUICK_LIFE + vec2f(0.0, 0.5));
     return Layers(at * QUICK_LIFE, 1.0 - abs(2.0 * at - 1.0));
 }
 
 fn quick_shift(k: f32) -> vec3f {
-    return fract(floor(steam.time / QUICK_LIFE + 0.5 * k) * vec3f(0.7549, 0.5698, 0.6180) + 0.31 * k) * TILE;
+    return fract(floor((steam.time + steam.since) / QUICK_LIFE + 0.5 * k) * vec3f(0.7549, 0.5698, 0.6180) + 0.31 * k) * TILE;
 }
 
 fn quickness(p: vec3f) -> f32 { return smoothstep(17.0, 10.0, length(p - steam.exit)); }
@@ -111,8 +111,8 @@ fn billow_speed(p: vec3f, v: vec3f) -> vec3f {
 
 // Beside the bucket the stream shears everything apart within a moment, so billows there live briefly.
 // Farther off they are carried along for as long as they keep their shape, and where the flow has torn
-// them (w of the drift), brief ones take their place.
-fn billow(p: vec3f, uv: vec3f, v: vec3f, eddy: f32, blur: f32) -> f32 {
+// them (w of the drift), brief ones take their place. `now` is the place itself, and `p` where its air was at the last step.
+fn billow(now: vec3f, p: vec3f, uv: vec3f, v: vec3f, eddy: f32, blur: f32) -> f32 {
     var quick = quickness(p);
     var a = vec4f(0.0);
     var b = vec4f(0.0);
@@ -120,8 +120,8 @@ fn billow(p: vec3f, uv: vec3f, v: vec3f, eddy: f32, blur: f32) -> f32 {
     let one = smoothstep(0.25, 0.75, steam.layer_weight.x);
     var slow = vec2f(one, 1.0 - one) * (1.0 - quick);
     if quick < 1.0 {
-        a = textureSampleLevel(drift_a, linear_clamp, uv, 0.0);
-        b = textureSampleLevel(drift_b, linear_clamp, uv, 0.0);
+        if one > 0.0 { a = textureSampleLevel(drift_a, linear_clamp, uv, 0.0); }
+        if one < 1.0 { b = textureSampleLevel(drift_b, linear_clamp, uv, 0.0); }
         let torn = slow * vec2f(a.w, b.w);
         slow -= torn;
         quick += torn.x + torn.y;
@@ -134,7 +134,7 @@ fn billow(p: vec3f, uv: vec3f, v: vec3f, eddy: f32, blur: f32) -> f32 {
         for (var k = 0; k < 2; k++) {
             let w = l.weight[k] * quick;
             if w < 0.03 { continue; }
-            sum += w * billow_layer(p - along * l.age[k] + quick_shift(f32(k)), eddy, blur);
+            sum += w * billow_layer(now - along * l.age[k] + quick_shift(f32(k)), eddy, blur);
             parts += w * w;
         }
     }
@@ -173,13 +173,21 @@ struct Look {
 }
 
 // Where the cloud ends more than `clear` below what even the highest crest reaches, no billow is looked for.
-fn detailed(p: vec3f, uv: vec3f, blur: f32, clear: f32) -> Look {
+fn detailed(now: vec3f, uv_now: vec3f, blur: f32, clear: f32) -> Look {
+    var p = now;
+    var uv = uv_now;
+    if steam.since > 0.0 {
+        // The cloud took no step for this picture, so its air is carried on from where the last one left it. Beside the
+        // bucket the stream stays where it is, and only its billows move.
+        p -= steam.since * (1.0 - quickness(now)) * textureSampleLevel(flow, linear_clamp, uv_now, 0.0).xyz;
+        uv = grid_uv(p);
+    }
     let eddy = eddy_size(p);
     let bulge = bulge(p, uv, eddy);
     let most = steam_at(grid_uv(p + 0.5 * bulge));
     let highest = fullness(p, most) - LOWEST_CUT;
     if most.level <= DRY || highest < -clear { return Look(0.0, 0.0, min(highest, 0.0) - 0.5); }
-    let n = billow(p, uv, most.flow, eddy, blur * 1.6);
+    let n = billow(now, p, uv, most.flow, eddy, blur * 1.6);
     let soft = mix(0.12, 0.25, smoothstep(3.0, 12.0, eddy));
     // The stream is whole where it leaves the bucket, and folds air in on its way.
     let deepest = mix(0.40, DEEPEST_CUT, smoothstep(1.0, 12.0, length(p - steam.exit)));

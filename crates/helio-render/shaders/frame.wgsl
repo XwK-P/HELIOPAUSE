@@ -61,6 +61,9 @@ struct Frame {
     kindled: f32,                // light of the fire and the lamps over what it was in the last picture
     parts_ahead: f32,            // share of the light that the eye's parts already adapt to, 1 with reduced flash on
     stirred: f32,                // how far the light has changed of late, in stops
+    ray_corner: vec2f,           // where in its block of pixels a view ray through the steam passes, in units of the block
+    every_ray: u32,              // 1 if this picture follows as many as its quality has, 0 if one in four
+    ray_spare: u32,
     lip_glow: vec4f,             // color of the glow of the nozzle's hot lip, and its strength in cd/m²
     emitters: array<Emitter, 10>,
     lamps: array<Lamp, 8>,
@@ -82,13 +85,6 @@ fn world_from_depth(uv: vec2f, d: f32) -> vec3f {
 // instead would lose whole pixels to rounding a kilometer from the origin.
 fn view_ray(uv: vec2f) -> vec3f {
     return normalize((frame.inv_view_proj * vec4f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, 0.0, 1.0)).xyz);
-}
-
-// Where in its block of pixels a ray drawn at half size passes, in units of the block from its middle.
-// It takes turns, so that over four frames every pixel is seen.
-fn corner_of_block() -> vec2f {
-    let k = frame.index & 3u;
-    return vec2f(f32(k & 1u), f32((k ^ (k >> 1u)) & 1u)) * 0.5 - 0.25;
 }
 
 // Share of light that clear air lets through over this many meters (PRP-M22).

@@ -53,7 +53,7 @@ fn share_air(@builtin(global_invocation_id) id: vec3u) {
         textureStore(out_share, id.xy, vec4f(0.0, 0.0, span.x, 0.0));
         return;
     }
-    let dir = view_ray((vec2f(pixel) + 0.5 + corner_of_block()) / vec2f(n));
+    let dir = view_ray((vec2f(pixel) + 0.5 + frame.ray_corner) / vec2f(n));
     let start = air_begins(dir);
     let split = clamp(max(fire_split(frame.camera, dir), start), 0.0, span.x);
     // Any 3 by 3 neighbors start their looks at evenly spread places, so steam_air_smooth.wgsl finds one answer.

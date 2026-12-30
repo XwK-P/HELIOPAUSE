@@ -90,6 +90,11 @@ pub struct FrameUniform {
     pub parts_ahead: f32,
     /// How far the light has changed of late, in stops. Forgotten within a few pictures.
     pub stirred: f32,
+    /// Where in its block of pixels a view ray through the steam passes, in units of the block from its middle.
+    pub ray_corner: Vec2,
+    /// 1 if this picture follows as many as its quality has, 0 if one in four.
+    pub every_ray: u32,
+    pub ray_spare: u32,
     /// Color of the glow of the nozzle's hot lip, and its strength in cd/m².
     pub lip_glow: Vec4,
     pub emitters: [EmitterUniform; MAX_EMITTERS],
@@ -123,9 +128,28 @@ pub fn halton(i: u32) -> Vec2 {
     Vec2::new(radical(i + 1, 2) - 0.5, radical(i + 1, 3) - 0.5)
 }
 
+/// Where in its block of pixels the ray of picture `index` passes, in units of the block from its middle. Rays take turns,
+/// so that over 4 pictures, or 16 while one ray in four is followed, every pixel is seen.
+pub fn ray_corner(index: u32, every_ray: bool) -> Vec2 {
+    let quarter = |k: u32| Vec2::new((k & 1) as f32, ((k ^ (k >> 1)) & 1) as f32) * 0.5 - 0.25;
+    if every_ray { quarter(index) } else { quarter(index) + 0.5 * quarter(index >> 2) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rays_see_every_pixel_of_their_block_in_turn() {
+        for (every_ray, count) in [(true, 4), (false, 16)] {
+            let side = f32::sqrt(count as f32);
+            let places: std::collections::BTreeSet<_> =
+                (7..7 + count).map(|i| ((ray_corner(i, every_ray) + 0.5) * side).to_array().map(|v| (v * 2.0) as u32)).collect();
+            assert_eq!(places.len(), count as usize, "{places:?}");
+            // The middle of a pixel each.
+            assert!(places.iter().flatten().all(|v| v % 2 == 1), "{places:?}");
+        }
+    }
 
     fn camera(distance: f64, target: [f64; 3], fov: f32) -> Camera {
         Camera { position: DVec3::new(0.26, 0.01, 0.966) * distance, target: DVec3::from_array(target), fov: fov.to_radians() }

@@ -22,7 +22,7 @@ use helio_shape::{EngineShape, Mesh, StandLayout};
 use wgpu::*;
 
 pub use frame::Camera;
-use frame::{FrameUniform, halton, inverse, projection};
+use frame::{FrameUniform, halton, inverse, projection, ray_corner};
 use gpu::{Bind, Gpu};
 use passes::meter::Adaptation;
 use passes::plume::FIRE_DIAL;
@@ -46,6 +46,10 @@ const LOCAL_EYE: f32 = 0.6;
 /// takes at least, so that a paused game settles too.
 const STIRRED_FOR: f32 = 0.12;
 const LEAST_REST: f32 = 1.0 / 60.0;
+
+/// For this long after a fire starts, and again after the jet does, every view ray through the steam is followed, s. The
+/// cloud and its light are too new for the pictures before to fill in for the rest.
+const ALL_RAYS: f32 = 1.0;
 
 /// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
 const LAZY_FLOW: f64 = 0.3;
@@ -139,6 +143,8 @@ pub struct Renderer {
     burned: bool,
     /// The leftover flame in the last picture, over the most there is.
     leftover_before: Option<f32>,
+    /// Whether any flame burns, and whether the jet does. And the time since one of these began, s.
+    burning: ([bool; 2], f32),
 }
 
 impl Renderer {
@@ -173,6 +179,7 @@ impl Renderer {
             level_before: None,
             burned: false,
             leftover_before: None,
+            burning: ([false; 2], ALL_RAYS),
             fresh: true,
             camera: None,
             gpu,
@@ -258,6 +265,9 @@ impl Renderer {
         f.impact = v3(layout.impact);
         f.bucket_exit = v3(layout.bucket_exit);
         f.emitter_count = if f.engine_level + f.lazy + f.igniter > 0.0 { f.emitters.len() as u32 } else { 0 };
+        let burning = [f.igniter + f.lazy + f.engine_level, f.engine_level].map(|flame| flame > 0.0);
+        let started = burning.iter().zip(self.burning.0).any(|(now, before)| *now && !before);
+        self.burning = (burning, if started { 0.0 } else { self.burning.1 + dt });
         let mut emitters = self.scene.emitters;
         self.passes.plume.light(f, f.engine_level, &mut emitters);
         let before = all_light(f);
@@ -324,6 +334,10 @@ impl Renderer {
         let aspect = size.x / size.y;
         f.index += 1;
         f.jitter = halton(f.index % 16) * 2.0 / size;
+        // After a cut nothing of the pictures before is of any use.
+        let every_ray = self.passes.steam.quality.every_ray || self.burning.1 < ALL_RAYS || f.prev_exposure <= 0.0;
+        f.every_ray = u32::from(every_ray);
+        f.ray_corner = ray_corner(f.index, every_ray);
         f.prev_view_proj = f.view_proj_steady;
         f.view_proj_steady = projection(camera.fov, aspect, Vec2::ZERO) * view;
         f.view_proj = projection(camera.fov, aspect, f.jitter) * view;

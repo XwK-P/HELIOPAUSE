@@ -8,8 +8,7 @@ use wgpu::*;
 
 use super::gbuffer::GbufferImages;
 use crate::frame::{EmitterUniform, FrameUniform};
-use crate::gpu::{Bind, Gpu, HDR, half_float};
-use crate::profile::Work;
+use crate::gpu::{Bind, Gpu, HDR, cover, half_float};
 use crate::smoothstep;
 
 /// Mirrors `JET_TABLE_SCALE` in shaders/plume.wgsl.
@@ -49,8 +48,8 @@ impl PlumePass {
         gpu.bind("plume", &self.layout, &[Bind::Depth(&images.depth, TextureViewDimension::D2), Bind::Tex(&self.table, TextureViewDimension::D3)])
     }
 
-    pub fn run(&self, work: &mut Work, frame: &BindGroup, group: &BindGroup, target: &TextureView) {
-        crate::gpu::draw_fullscreen(work, "plume", target, true, &self.pipeline, &[frame, group]);
+    pub fn run(&self, pass: &mut RenderPass, frame: &BindGroup, group: &BindGroup) {
+        cover(pass, &self.pipeline, &[frame, group]);
     }
 
     /// Light the whole exhaust sends out from each emitter's place, so that the scene is lit by
