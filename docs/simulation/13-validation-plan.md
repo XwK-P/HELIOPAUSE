@@ -48,13 +48,13 @@ The milestones are those of the production plan. A row can hold several comparis
 | Milestone | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
 | Probe | 7 | 0 | 0 | 0 | 0 | 8 | 15 |
-| Stand | 64 | 0 | 4 | 10 | 14 | 22 | 114 |
-| Seat | 79 | 0 | 18 | 14 | 1 | 6 | 118 |
+| Stand | 60 | 0 | 4 | 8 | 14 | 22 | 108 |
+| Seat | 84 | 0 | 18 | 14 | 1 | 6 | 123 |
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
-| Orbit | 74 | 0 | 12 | 27 | 4 | 26 | 143 |
+| Orbit | 74 | 0 | 12 | 29 | 4 | 26 | 145 |
 | Release 1 | 80 | 2 | 24 | 42 | 3 | 22 | 173 |
 | Later | 113 | 1 | 52 | 34 | 2 | 41 | 243 |
-| **All** | 419 | 3 | 110 | 127 | 24 | 126 | 809 |
+| **All** | 420 | 3 | 110 | 127 | 24 | 126 | 810 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
@@ -73,13 +73,13 @@ The milestones are those of the production plan. A row can hold several comparis
 | [11-off-world-industry](11-off-world-industry.md) | 17 | 0 | 7 | 6 | 0 | 4 | 34 |
 | [12-advanced-propulsion-and-deep-space](12-advanced-propulsion-and-deep-space.md) | 17 | 0 | 6 | 2 | 0 | 3 | 28 |
 | [14-world-knowledge](14-world-knowledge.md) | 14 | 0 | 2 | 7 | 0 | 5 | 28 |
-| [15-prediction-and-explanation](15-prediction-and-explanation.md) | 30 | 0 | 4 | 2 | 2 | 0 | 38 |
+| [15-prediction-and-explanation](15-prediction-and-explanation.md) | 31 | 0 | 4 | 2 | 2 | 0 | 39 |
 | [missions/apollo-11](missions/apollo-11.md) | 24 | 0 | 6 | 9 | 0 | 0 | 39 |
 | [missions/booster-recovery](missions/booster-recovery.md) | 22 | 0 | 6 | 7 | 0 | 2 | 37 |
 | [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
 | [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 419 | 3 | 110 | 127 | 24 | 126 | 809 |
+| **All** | 420 | 3 | 110 | 127 | 24 | 126 | 810 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.
@@ -92,7 +92,7 @@ These are the few results that decide whether a milestone's physics can be trust
 |---|---|---|
 | Probe | A craft coasts for years at every warp factor and arrives at the same place | ORB-V1, ORB-V3, ESC-T3 |
 | Stand | One engine fires for 30 s: thrust, pressure, light, sound and steam match the worked firing, and nothing changes with the frame rate or at 10×. A firing outside its limits fails for the stated cause. | FIR-V7 to FIR-V15, PRP-V3, PRP-V6, PRP-V15, FLR-V1 |
-| | The prediction holds what it promises: 99% of healthy firings stay inside the drawn band | PRE-V9, PRE-V19 |
+| | The prediction holds what it promises: 99% of healthy firings stay inside the drawn band | PRE-V19 |
 | Seat | Mercury-Redstone 3 from ignition to splashdown, 5 May 1961 | SUB-V2, SUB-V3, SRF-V19 |
 | | Mercury-Redstone 4 with the same settings | SUB-V5 |
 | Handover | A delegated flight and the same flight watched in Live end identically | MBR-V11 |

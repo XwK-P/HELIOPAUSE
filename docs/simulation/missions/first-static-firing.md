@@ -48,11 +48,11 @@ Grades: **B** is a published measurement or period record, **C** a secondary sou
 |---|---|---|---|
 | Thrust at sea level; in vacuum | 93 kN; 111 kN. Viking: 92.5; 110.3 to 110.5 kN | [1], [2] | C |
 | Flow; sea-level specific impulse of the Viking engine | 50 kg/s from its pumps, so 189 s [2]. 179.6 s [1] would need 52.5 kg/s. The pump figure fits better: 7,000 lb of propellant [5] over the planned 65 s [2] is 49 kg/s. | [1], [2], [5] | C |
-| Pump speed | 10,000 rpm | [2] | C |
+| Pump speed | 9,944 rpm, which is what the Bench gives this engine ([Articles, 3.5](../../design/articles/03-liquid-engine.md#35-calculated-figures)). Viking: 10,000 rpm | Chosen; [2] | D; C |
 | Chamber pressure | 16 bar. The V-2 had 15.0 bar [3]. No figure was found for the Viking. | Chosen | D |
 | Area ratio; mixture ratio; exit diameter | 4; 1.3; 0.480 m | Chosen | D |
 | Chamber | 0.42 m across, 0.045 m³. Injector pressure drop 0.25 of chamber pressure. A sturdy build ([PRP-M4](../02-propulsion.md#prp-m4-from-choices-to-an-engine)), which bursts at 1.8 times rated pressure. | Chosen | D |
-| Throat wall | Nickel, 2.5 mm, 60 W/(m K), 8,900 kg/m³, 520 J/(kg K). All the alcohol cools it through a 2 mm gap at 15 m/s and 26 bar, the pressure its pump delivers ([PRP-M5](../02-propulsion.md#prp-m5-engine-cycles-and-power-balance)): 856 kg/m³, 0.25 W/(m K), 9 × 10⁻⁴ Pa s, 3,200 J/(kg K), Prandtl number 12. | Chosen | D |
+| Throat wall | Nickel, 2.5 mm, 60 W/(m K), 8,900 kg/m³, 520 J/(kg K). All the alcohol cools it at 15 m/s, through a gap of 1.98 mm, and at 26 bar, the pressure its pump delivers ([PRP-M5](../02-propulsion.md#prp-m5-engine-cycles-and-power-balance)). It counts at every temperature with the fixed values of [PRP-M6](../02-propulsion.md#prp-m6-heat-flux-and-cooling): 856 kg/m³, 0.25 W/(m K), 9 × 10⁻⁴ Pa s, 3,200 J/(kg K), Prandtl number 12. | Chosen | D |
 | Burn | 30 s, the nominal static firing of a Viking, which an alcohol level sensor ended | [5] | B |
 | Combustion and film losses | [PRP-M2](../02-propulsion.md#prp-m2-delivered-thrust-and-specific-impulse) | Tuned | D |
 | Valves, start | Alcohol opens from 0.27 to 0.67 s, oxygen from 0.30 to 0.70 s, turbine from 0.6 to 1.1 s. The starter adds 0.25 of rated power from 0.3 to 1.3 s. $u_m$ in [PRP-M7](../02-propulsion.md#prp-m7-start-throttle-and-shutdown) is the smaller of the two main valves. | Tuned, chosen | D |
@@ -104,9 +104,9 @@ The firing runs in Live or Fast. The engine reads COMMAND and ENV and writes PLU
 | **Lux on a card facing the engine at A, B, C** | **3.1, 0.49, 0.009** | **960, 150, 2.9** |
 | Sound at A | 135 dB | 135 dB |
 
-$D_e$ is the exit diameter. The impact zone is a layer 6 cm thick over 0.31 m² of the plate. It faces away from B. If the plate hides it there, B gets 0.30 lux from the free jet alone. The flow leaves out the turbine's 0.66 kg/s, which would lower specific impulse to 208 s.
+$D_e$ is the exit diameter. The impact zone is a layer 6 cm thick over 0.31 m² of the plate. It faces away from B. If the plate hides it there, B gets 0.30 lux from the free jet alone. Thrust and flow are those of the nozzle alone. With the turbine's 0.66 kg/s of peroxide in the flow, specific impulse is 208.1 s. Its exhaust also pushes, with 0.65 kN. With both counted it is 209.6 s, the figure that the Bench shows.
 
-The throat wall settles at 835 K on its hot side, against a limit of 1,100 K, and gets 90% of the way in 1.6 s. The throat takes 8.7 MW/m². Alcohol boiling at the wall holds the cold side at 474 K, 5 K above its boiling point, as long as the flux stays under the burnout limit of 12.9 MW/m² (PRP-M6). A steel wall of the same thickness would run at 1,190 K, above its limit.
+The throat wall settles at 835 K on its hot side, against a limit of 1,100 K, and gets 90% of the way in 1.6 s. The throat takes 8.7 MW/m². Alcohol boiling at the wall holds the cold side at 474 K, 5 K above its boiling point, as long as the flux stays under the burnout limit of 12.99 MW/m² (PRP-M6). A steel wall of the same thickness would run at 1,190 K, above its limit.
 
 ### Start and shutdown
 
@@ -127,7 +127,7 @@ The throat wall settles at 835 K on its hot side, against a limit of 1,100 K, an
 | 32.4 | 7 | 1.14 | 2 | 0.147 | none | 0 | 80,500 | 22 | 1 |
 | 33.2 | 0 | | 0 | | none | 0 | 9,700 | 2.7 | 0 |
 
-The flow separates from the nozzle wall below about a third of rated pressure. Its radius at the nozzle is then smaller than the exit's 0.240 m. The impulse after cutoff equals 0.86 s of full thrust at sea level. Chamber pressure alone, summed over time, gives 1.04 s, the figure to compare with PRP-M7.
+The flow separates from the nozzle wall below about a third of rated pressure. Its radius at the nozzle is then smaller than the exit's 0.240 m. Two sums say how slowly the engine stops, both from the cutoff command on. **The shutdown impulse** of [PRP-M7](../02-propulsion.md#prp-m7-start-throttle-and-shutdown) is chamber pressure over rated pressure, summed over time: 1.04 s. **The impulse of the thrust** is thrust over full thrust at sea level, summed the same way: 0.86 s. It is less because the outside air takes nearly the same force off a weak jet as off a strong one.
 
 ### The jet along its axis
 
@@ -309,9 +309,9 @@ No failure is drawn by chance during the firing. Each follows from how the unit 
 |---|---|---|---|
 | Hard start | Propellant gathers unlit. After 0.08 s at the ignition flow of 5% ([PRP-M7](../02-propulsion.md#prp-m7-start-throttle-and-shutdown)) the chamber holds 0.13 kg, which burns to more than 1.8 times rated pressure. | Late light after the valves open. No other warning. | A bang and a white flash. 0.1 kg gives 146 dB peak at A and 122 dB at C, 1 kg gives 153 and 129 dB. The chamber may split. |
 | Chug, a slow pulsing between chamber and feed lines | Injector pressure drop below what the chamber needs: under 83% of rated pressure with a rated drop of 0.25 | Every start and stop passes through it. In mainstage: low manifold pressure. | ±10% in pressure at 230 Hz, falling to 100 Hz near 10% pressure. A tone of up to 134 dB at A. The spots swing in and out by about 6%, too fast to see, and the total light hardly changes. Lines crack over time. |
-| Burn-through at the throat | Blocked or lost cooling | None. Boiling holds the wall at 835 K until less than 45% of the coolant is left. Below that a film of vapor cuts the wall off, and it passes 1,100 K in 0.4 s. | Nickel melts after 1.6 s. An orange streak runs down one side of the jet, then a second flame leaves the side of the nozzle and thrust falls. |
+| Burn-through at the throat | Blocked or lost cooling | None. Boiling holds the wall at 835 K until less than 44% of the coolant is left. Below that a film of vapor cuts the wall off, and it passes 1,100 K in 0.4 s. | Nickel melts after 1.6 s. An orange streak runs down one side of the jet, then a second flame leaves the side of the nozzle and thrust falls. |
 | Combustion instability | An injector that feeds the chamber's own tone. With 5 mm orifices 0.1% of engines do so in 30 s, with 3 mm 17%. | Vibration jumps for half a second | A scream near 1,560 Hz. The injector face burns through, the jet turns ragged and bright, then breakup. |
-| Pump cavitation, vapor forming at the inlet | Oxygen inlet under 1.44 bar or alcohol inlet under 1.20 bar, from low tank pressure or warm propellant | Inlet pressure falls, pressure and thrust wander | A slower pump needs less margin, so the loss is gentle at first: at 90% of the rated need chamber pressure drops to 94%, at 80% to 88%, at 70% to 81%, at 50% to 65% and at 20% to 33%. The jet shortens and the spots crowd. If the margin is lost altogether, the flame goes out, and the peroxide turbine, with little or no load, passes 1.2 times rated speed within 0.1 to 0.4 s (F03). |
+| Pump cavitation, vapor forming at the inlet | Oxygen inlet under 1.44 bar or alcohol inlet under 1.19 bar, from low tank pressure or warm propellant | Inlet pressure falls, pressure and thrust wander | A slower pump needs less margin, so the loss is gentle at first: at 90% of the rated need chamber pressure drops to 94%, at 80% to 88%, at 70% to 81%, at 50% to 65% and at 20% to 33%. The jet shortens and the spots crowd. If the margin is lost altogether, the flame goes out, and the peroxide turbine, with little or no load, passes 1.2 times rated speed within 0.1 to 0.4 s (F03). |
 | Propellants run out unevenly | Mixture trim. An error of 1.5% empties one tank 0.45 s before the other in 30 s. | Tank levels drift apart | Oxygen first: the flame cools to about 1,150 K inside and turns into a smoky orange fireball of unburned alcohol. Alcohol first: the flame goes out with its fuel, too soon for the wall to burn through. In both cases the peroxide turbine keeps its gas and loses much of its load. The shaft passes 1.2 times rated speed after 0.22 s without oxygen and after 0.14 s without alcohol (F03), unless a cutoff comes at once. |
 
 The alcohol level sensor stops the engine before the alcohol runs out, as it did on the Viking. Against oxygen that runs out first, load a little more of it than the alcohol can burn, or give its tank a sensor too.
@@ -335,31 +335,42 @@ The design script runs these. A *fit* used the answer to choose an input and is 
 
 **The miss.** The real Viking engine used 15% more propellant for its thrust than this model says. The pump flow of 50 kg/s fits its propellant load (section 2). Its combustion was therefore poorer, about 85% efficient if the rest of the design matches, and not the 97.5% assumed. Build the game's engine with 44.9 kg/s, and don't tune the model to the Viking. For a Viking replica, set the combustion efficiency to 0.85. The V-2 comes within 5% of its quoted 203 s, but the thrust and flow in the same source give only 192 s, which the model would miss by 9%. The game's engine is therefore better than its relatives of the time.
 
-These are targets for the real implementation. All run as headless missions, and the expected values come from this page.
+These are targets for the real implementation, and the expected values come from this page. They run in two ways:
 
-| Case | Quantity at steady burn unless stated | Expected | Allowed |
-|---|---|---|---|
-| FIR-V7 | Thrust; propellant flow | 93.0 kN; 44.9 kg/s | 1% |
-| FIR-V7 | Exit pressure; expanded jet speed | 0.767 atm; 2,275 m/s | 5%; 3% |
-| FIR-V7 | Throat wall, hot side | 835 K | 10 K |
-| FIR-V8 | Command to 90% pressure | 1.07 s | 0.05 s |
-| FIR-V8 | Cutoff to half pressure; to 10% | 0.91; 2.04 s | 0.1 s |
-| FIR-V8 | Impulse after cutoff, seconds of full thrust | 0.86 s | 10% |
-| FIR-V9 | Cell length; first bright spot | 1.22 m; 0.48 m | 10% |
-| FIR-V9 | Bright spots in the gap, each dimmer than the last | 4 | exact |
-| FIR-V9 | Pressure, temperature and outline along the axis, to 5 $D_e$ | Table in section 4 | 10% |
-| FIR-V10 | Afterburning heat released at the plate | 46% | 5 points |
-| FIR-V10 | End of afterburning without a deflector | 15.3 $D_e$ | 15% |
-| FIR-V11 | Light of jet and impact: alcohol; kerosene | 11,300 cd; 3.50 million cd | 20% |
-| FIR-V11 | Lux at A; B; C, alcohol | 3.11; 0.489; 0.0093 | 20% |
-| FIR-V11 | Highest light after cutoff, over steady | 8.1 | 20% |
-| FIR-V12 | Outflow temperature; speed; steam made | 366 K; 352 m/s; 132 kg/s | 10 K; 10%; 5% |
-| FIR-V13 | Overall level at A; B; C; inside the bunker, glazed | 134.8; 116.5; 106.7; 68.0 dB | 2 dB |
-| FIR-V13 | Each one-third-octave band, 31.5 Hz to 8 kHz, at A, B and C | Table in section 4 | 3 dB |
-| FIR-V14 | Delay at A; at C | 0.176; 2.938 s | 0.02 s |
-| FIR-V14 | Skewness of the pressure rate at A | 9.6 | 30% |
-| FIR-V15 | Light and sound with all valves shut | 0 | exact |
-| FIR-V15 | The same firing at 1× and 10×, every quantity | No difference | exact |
+- **A headless mission** flies this whole firing: the stand, both tanks, the engine and its valves, with the inputs of section 2 and the loads and tank pressures of the [supplied plan](../../design/articles/05-a-firing.md#54-the-plan). For the light after cutoff, the PLUME packet of each moment goes through the functions of PRP-M22. The rows of FIR-V7 and V8 also hold for the engine alone with rated pressure at its inlets, so whoever builds the engine can try them before the stand is there.
+- **A component test** needs no firing. It gives the functions of PRP-M21 to M23 one PLUME packet, with the plate 4.3 m below the nozzle, the deflector, water, bunker and air of section 2 and the positions of section 1, and judges what comes back.
+
+The packets of the component tests:
+
+- **Alcohol:** the worked engine at steady burn, as printed in [PRP, section 5](../02-propulsion.md#5-inputs-and-outputs).
+- **Kerosene:** the same engine at the same pressure. Section 4 has its thrust, flow, and exit Mach number, pressure and temperature. The isentropic exponent is 1.181, the gas constant 361 J/(kg K), the soot share 0.004, and the exhaust in moles H₂O 0.34, CO 0.36, CO₂ 0.15, H₂ 0.14 and H 0.01.
+- **All valves shut:** no flow and no tail-off.
+
+The row of FIR-V9 for the axis has no formula in PRP-M21. It asks the flow solution from which the drawn jet is made, before mixing.
+
+| Case | Quantity at steady burn unless stated | Expected | Allowed | Venue |
+|---|---|---|---|---|
+| FIR-V7 | Thrust of the nozzle; flow of oxygen and alcohol, both without the turbine's exhaust | 93.0 kN; 44.9 kg/s | 1% | Headless mission |
+| FIR-V7 | Exit pressure; expanded jet speed | 0.767 atm; 2,275 m/s | 5%; 3% | Headless mission |
+| FIR-V7 | Throat wall, hot side | 835 K | 10 K | Headless mission |
+| FIR-V8 | Command to 90% pressure | 1.07 s | 0.05 s | Headless mission |
+| FIR-V8 | Cutoff to half pressure; to 10% | 0.91; 2.04 s | 0.1 s | Headless mission |
+| FIR-V8 | Impulse of the thrust after the cutoff command, in seconds of full thrust at sea level | 0.86 s | 10% | Headless mission |
+| FIR-V9 | Cell length; first bright spot | 1.22 m; 0.48 m | 10% | Component test |
+| FIR-V9 | Bright spots in the gap, each dimmer than the last | 4 | exact | Component test |
+| FIR-V9 | Pressure, temperature and outline along the axis, to 5 $D_e$ | Table in section 4 | 10% | Component test |
+| FIR-V10 | Afterburning heat released at the plate | 46% | 5 points | Component test |
+| FIR-V10 | End of afterburning without a deflector | 15.3 $D_e$ | 15% | Component test |
+| FIR-V11 | Light of jet and impact: alcohol; kerosene | 11,300 cd; 3.50 million cd | 20% | Component test |
+| FIR-V11 | Lux at A; B; C, alcohol | 3.11; 0.489; 0.0093 | 20% | Component test |
+| FIR-V11 | Highest light after cutoff, over steady | 8.1 | 20% | Headless mission |
+| FIR-V12 | Outflow temperature; speed; steam made | 366 K; 352 m/s; 132 kg/s | 10 K; 10%; 5% | Component test |
+| FIR-V13 | Overall level at A; B; C; inside the bunker, glazed | 134.8; 116.5; 106.7; 68.0 dB | 2 dB | Component test |
+| FIR-V13 | Each one-third-octave band, 31.5 Hz to 8 kHz, at A, B and C | Table in section 4 | 3 dB | Component test |
+| FIR-V14 | Delay at A; at C | 0.176; 2.938 s | 0.02 s | Component test |
+| FIR-V14 | Skewness of the pressure rate at A | 9.6 | 30% | Component test |
+| FIR-V15 | Light and sound with all valves shut | 0 | exact | Component test |
+| FIR-V15 | The same firing at 1× and 10×, every quantity | No difference | exact | Headless mission |
 
 ## 8. What is uncertain
 

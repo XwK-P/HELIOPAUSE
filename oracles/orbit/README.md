@@ -4,7 +4,7 @@ Liquids that spacecraft engines burn, and measurements that the physics of an or
 
 | File | What | Read by the game | Used in |
 |---|---|---|---|
-| `liquids/<liquid>.csv` | Density, vapor pressure, latent heat, heat capacity, conductivity and viscosity of nitrogen tetroxide, hydrazine, MMH, UDMH and Aerozine-50 | Yes | PRP-M17, PRP-V33 |
+| `liquids/<liquid>.csv` | Density, vapor pressure, latent heat, heat capacity, conductivity and viscosity of nitrogen tetroxide, hydrazine, MMH, UDMH and Aerozine-50 | Yes | PRP-M17, PRP-V36 |
 | `rl10_transients.csv` | Chamber pressure of a hydrogen engine while it starts and stops, on a stand and in space | No, a check | PRP-M7, PRP-V16 |
 | `rl10_start_times.csv` | How long nine starts of that engine took | No, a check | PRP-M7 |
 | `hydrogen_tank.csv` | Pressure in a closed tank of liquid hydrogen over hours and days | No, a check | PRP-M17, PRP-V18 |
@@ -31,7 +31,7 @@ Density is that of the liquid at its own vapor pressure.
 | UDMH | Density 212 to 333 K and at 373 to 463 K, heat capacity to 344 K, conductivity 255 to 395 K, viscosity to 333 K [3], vapor pressure 238 to 463 K [3, 4] | Density in one curve through the points to the critical one. Latent heat by Watson's rule. Heat capacity and conductivity along the handbook's formulas. Viscosity above 333 K straight in 1/T | Density 1%, vapor pressure 6% from 238 to 350 K and 10% outside, where the two sources come to differ by up to 14%, heat capacity 4% where measured and 10% at the hot end, the rest as for MMH |
 | Aerozine-50, half hydrazine and half UDMH | Density and viscosity 273 to 343 K, vapor pressure 263 to 518 K, heat capacity 275 to 322 K, conductivity 283 to 425 K [3] | Density above 343 K as if the volumes of the two liquids add, which holds within 2% where it was tested [4]. Latent heat from the two liquids, less the heat of mixing | Density 1% where measured and 2% above, vapor pressure 10%, latent heat 5%, heat capacity 3%, conductivity 2%, viscosity 5% where measured and 30% at the hot end |
 
-RocketProps, a public collection made in part from the same handbooks, agrees with these files at 280 and 340 K: within 0.5% in density, 7.2% in vapor pressure, 3.7% in latent heat, 1.3% in heat capacity, 0.9% in conductivity and 6.6% in viscosity (PRP-V33). Three things differ for a reason:
+RocketProps, a public collection made in part from the same handbooks, agrees with these files at 280 and 340 K: within 0.5% in density, 7.2% in vapor pressure, 3.7% in latent heat, 1.3% in heat capacity, 0.9% in conductivity and 6.6% in viscosity (PRP-V36). Three things differ for a reason:
 
 - **The latent heat of nitrogen tetroxide.** RocketProps lets it fall as the liquid warms, as it does for most liquids. Here it rises, from 0.41 MJ/kg at 293 K to 0.46 at 360 K. Its vapor splits into NO2 as it leaves the liquid, 16% of it at 293 K and 33% at 350 K, and splitting takes heat too. We take the slope of the vapor pressure times the volume of the split vapor (Clapeyron's rule), times 0.99, so that it meets the value measured at 294 K. The heats of formation in the JANAF tables [6] give the same within 3% at 300 and 350 K.
 - **The conductivity of hydrazine.** Published values run from 0.05 to 0.54 W/(m K). The handbook's 0.49 is a calculation. We use the measurement of 0.32 [5], whose authors reviewed the others.

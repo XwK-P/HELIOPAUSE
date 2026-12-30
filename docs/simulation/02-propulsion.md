@@ -212,7 +212,7 @@ Slow pumps, fast coolant, a high injector drop, a long bell and a long chamber a
 
 An engine for many starts weighs 1.25 times as much (Tuned, PRP-M11). A light one pays for it in work alone, because the engines behind the 0.53 include some that fly many times. Injector parts add the shares in PRP-M10.
 
-At 111 kN, 16 bar and an area ratio of 4 the fit gives 161 kg for a conventional engine and 207 kg for a sturdy one. The engine of the [first static firing](missions/first-static-firing.md) is sturdy. Its walls weigh 30.6 kg against 25.4 kg by default. Its pumps at 10,000 rpm carry more load than the reference at 12,200 rpm, and $T$ is 1.25. So the engine weighs 232 kg.
+At 111 kN, 16 bar and an area ratio of 4 the fit gives 161 kg for a conventional engine and 207 kg for a sturdy one. The engine of the [first static firing](missions/first-static-firing.md) is sturdy. Its walls weigh 30.6 kg against 25.4 kg by default. Its pumps at 10,000 rpm carry more load than the reference at 12,200 rpm, and $T$ is 1.25. So it comes to 232 kg here, for 93.0 kN at 10,000 rpm. **The engine that the game builds weighs 234.1 kg and turns at 9,944 rpm.** The Bench starts from the drawing, with a throat of 240 mm and a lowest inlet pressure of 1.57 bar ([Articles, 3.4](../design/articles/03-liquid-engine.md#34-what-single-changes-do)).
 
 Other hardware (Tuned, unconfirmed unless sourced; document 03 owns tanks and structure):
 
@@ -318,6 +318,8 @@ $$\rho_w c_w t_w\frac{dT_w}{dt}=h_g(T_{aw}-T_w)-\frac{T_w-T_{co}}{t_w/k_w+1/h_c}
 
 $T_w$ is the hot-side temperature, $t_w$ and $k_w$ wall thickness and conductivity, and subscript $r$ the rated value. The rated coolant coefficient comes from $h_c=0.023 (k/D_h)Re^{0.8}Pr^{0.4}$ in channels of hydraulic diameter $D_h$, with the coolant's properties at the mean of its inlet and outlet temperatures. Coolant leaves at $T_{co}=T_{ci}+Q/(\dot m_c c_{p,c})$. Document 06 receives the heat averaged over its 1 s step.
 
+**75% alcohol is the exception.** In the cooling passage it counts at every temperature with 856 kg/m³, 9 × 10⁻⁴ Pa s, 0.25 W/(m K) and 3,200 J/(kg K) (Tuned), on the Bench and in the running engine. That saves a loop. It changes little, because the boiling point of the alcohol holds the wall in nearly every design. The [figures of the Bench](../design/articles/03-liquid-engine.md#35-calculated-figures) say how much.
+
 | Cooling | Limit | Value |
 |---|---|---|
 | Regenerative, copper alloy | hot-side wall temperature | 800 K. A design study allows 811 K [58]. |
@@ -335,7 +337,7 @@ Below burnout, a coolant that boils at the wall holds the cold side 5 K above th
 
 $$\Delta p_{jacket}=\tfrac12\rho v^2\left(3+f\,\frac{\ell_e}{2h}\right),\quad f=0.11\left(\frac{100}{Re}+\frac{k_s}{2h}\right)^{1/4},\quad h=\frac{\dot m_c}{\rho v\pi(D_t+2t_w)},\quad Re=\frac{2\rho vh}{\mu},\quad \ell_e=\int\left(\frac{D_t}{D}\right)^2ds$$
 
-Density is that of the tank. Viscosity is taken at 330 K for liquids stored warm, and at the tank's temperature for cryogens. The second term is pipe friction with a roughness $k_s$ of 5 µm. It keeps within 16% of a sum along the wall for alcohol, RP-1, storables, methane and hydrogen, in engines of 30 kN to 2 MN. The 3 stands for inlet, turn and outlet (Tuned). The first engine has $\ell_e$ = 0.36 m:
+Density is that of the tank. Viscosity is taken at 330 K for liquids stored warm, and at the tank's temperature for cryogens. For 75% alcohol both are the fixed values above. The second term is pipe friction with a roughness $k_s$ of 5 µm. It keeps within 16% of a sum along the wall for alcohol, RP-1, storables, methane and hydrogen, in engines of 30 kN to 2 MN. The 3 stands for inlet, turn and outlet (Tuned). The first engine has $\ell_e$ = 0.36 m:
 
 | Coolant speed at the throat, m/s | 8 | 10 | 12 | 15 | 18 | 20 |
 |---|---|---|---|---|---|---|
@@ -357,7 +359,7 @@ with $\overline T$ the mean of the wall's two sides and $p_d$ the pressure at th
 
 Past its last value the yield falls to nothing in a straight line (Tuned): nickel at 1,300 K and copper at 1,000 K. Steel holds 62 MPa at 1,200 K and nothing at 1,400 K. This departs from STR-M1, which keeps its last value. It matters only for a wall that is already failing. A wall without yield has failed and needs no $t_{min}$.
 
-The first engine has 2.5 mm of nickel, and $t_{min}$ is 2.35 mm. **A thicker wall is hotter**, by about 110 K per millimeter here, and reaches 1,100 K near 5 mm.
+The first engine has 2.5 mm of nickel, and $t_{min}$ is 2.36 mm on the Bench. **A thicker wall is hotter**, by about 110 K per millimeter here, and reaches 1,100 K near 5 mm.
 
 Two things can go wrong at a throat, and their cures differ:
 
@@ -424,13 +426,15 @@ A tenth of a second of delay adds 0.04 to 0.3. So a cutoff at once can save the 
 
 Step with the explicit midpoint method at 10 ms. $E$ may not fall below 0. Rated conditions ($u_m=u_t=1$, $p_{in}=p_{in,r}=0.03$) are an exact steady state. Chamber filling is instant.
 
-| Cycle | Main valve opens in | Turbine valve starts, then ramps | $P_{start}$, duration | Spool time $\tau_s$ | Time to 90% | Shutdown impulse, seconds of full thrust |
+| Cycle | Main valve opens in | Turbine valve starts, then ramps | $P_{start}$, duration | Spool time $\tau_s$ | Time to 90% | Shutdown impulse, s |
 |---|---|---|---|---|---|---|
 | Gas generator, peroxide turbine | 0.4 s | 0.3 s, 0.5 s | 0.25, 1.0 s | 0.35 s | 0.77 s | 0.37, with a peroxide turbine 1.05 |
 | Expander | 0.5 s | 1.4 s, 0.2 s | 0.02, 3.0 s | 0.25 s | 1.89 s | 0.085 |
 | Oxygen-rich staged | 0.5 s | 0.5 s, 1.5 s | 0.25, 1.0 s | 0.90 s | 2.52 s | 0.45 |
 | Fuel-rich staged | 0.7 s | 0.7 s, 3.0 s | 0.20, 1.5 s | 0.90 s | 3.93 s | 0.45 |
 | Full flow | 0.5 s | 0.5 s, 1.5 s | 0.25, 1.0 s | 0.60 s | 2.22 s | 0.42 |
+
+**The shutdown impulse** is $m$ summed over time from the cutoff command on. In vacuum it equals seconds of full thrust. At sea level the thrust gives less: 0.86 s where the first engine has a shutdown impulse of 1.04 s.
 
 For the expander and the fuel-rich hydrogen cycle, $P_{start}$ is heat stored in the cooling jacket. For the others it is a cartridge, spin bottle or peroxide charge, one per start.
 
@@ -439,6 +443,8 @@ Shutdown closes the turbine valve over 0.25 s, then the main valve between 0.3 a
 **The expander is fitted to a real engine,** the RL10A-3-3A [19]. Its chamber lights at a tenth of rated pressure or less and stays there while the cooling jacket warms the turbine's gas. Full thrust then comes within about 0.3 s. Its main valve closes between 0.05 and 0.11 s, so hardly any impulse follows a cutoff. The model has one start, and the real engine never starts twice alike. Nine starts took 1.43 to 2.56 s to reach 42% of the pressure [19]. The model takes 1.92 s, which is their mean. Single starts came up to 0.5 s earlier and 0.6 s later. A second start in space took 0.8 s longer than the first one of another flight, and the model doesn't have that (PRP-V16). NASA's own model of the engine gets it from a colder jacket, which the report calls a guess.
 
 **Peroxide-turbine engines of the 1950s stop slowly.** Close their turbine valve over 1.2 s and the main valve between 0.3 and 3.2 s. Thrust falls to half after 0.9 s, to 10% after 2.1 s and to nothing after 3.2 s, which decides how a night firing ends. This is a fit to one flight. A Redstone gained 43 m/s after cutoff, which takes about 1.0 s of full thrust, and its report expected zero thrust 3.2 s after cutoff ([reconstruction](missions/suborbital-mercury-redstone-3.md)). The shorter schedule gives 13 m/s.
+
+**Two main valves.** The table and these times count one. Where the oxygen valve and the fuel valve move at different times, $u_m$ is the smaller opening at a start and the mean of the two at a shutdown. In the first engine the alcohol leads by 0.03 s at the start, because it has to fill the cooling jacket. After the cutoff command the oxygen valve closes from 0.2 to 3.1 s and the alcohol valve from 0.3 to 3.2 s, so $u_m$ falls from 0.25 to 3.15 s and the shutdown impulse is 1.04 s ([first static firing](missions/first-static-firing.md)).
 
 One record disagrees. When the first Mercury-Redstone was cut off just as it lifted from its pad, its chamber pressure was gone 0.7 to 0.8 s later [41], as the shorter schedule gives (0.70 s). The reason for the difference isn't known. Use the shorter schedule for a cutoff in the first 2 s of thrust and the longer one after that (Tuned).
 
@@ -1212,7 +1218,7 @@ Measured levels agree within 4 dB out to 12 km (section 8). Farther out, wind an
 | Propellant class | design | LOX/alcohol |
 | Exhaust composition in moles, and soot share of mass | PRP-M1, M22 | H₂O 0.60, CO₂ 0.22, CO 0.12, H₂ 0.06; 2 × 10⁻⁶ |
 | Radius at which the flow has separated, equal to the exit radius when full | PRP-M3 | 0.240 m |
-| Tail-off after shutdown: seconds of full thrust still to come | PRP-M7 | 1.05 s |
+| Tail-off: the thrust still to come if the engine were cut off now, or what is left of it once it has been, in seconds of full thrust. Both thrusts count at the outside pressure of the moment | PRP-M2, M7 | 0.86 s |
 
 A reader gets everything else ($M_j$, $D_j$, $L$, $x_c$, $Y_{st}$, light, sound power) from these fields through the functions of PRP-M21 to M23, and the free-stream state from ENV. The wall layer, sodium and alumina come from the class. A test stand supplies nozzle height, deflector angle and water flow as part of its own design.
 
@@ -1319,8 +1325,6 @@ Of the script's 502 comparisons, 372 are checked and pass, 17 are checked and mi
 | PRP-V33 | 75% alcohol file: density at 283, 293, 303 and 313 K; conductivity at 299 and 338 K | 0.5%; 5% | worst −0.08%; −2.6% | [74]; [77] | Pass |
 | PRP-V33 | Latent heat at 298 K: three peroxide files, from heats of formation; 75% alcohol file, from the pure liquids | 2% | worst +0.4%; +0.1% | [5], memory; [76] | Pass |
 | PRP-V33 | Files of oxygen at 70, 90 and 110 K, hydrogen at 16, 20 and 26 K, methane at 100, 120 and 150 K and nitrogen at 80 and 100 K, against surveys by NASA and the National Bureau of Standards: density and latent heat; vapor pressure; heat capacity; viscosity; conductivity | 0.5%; 2%; 5%; 7%; 9% | worst −0.3%; +1.3%; +4.1%; +4.5%; +6.3%. Nothing judges colder liquid, where the sources differ by up to 21% ([README of the tables](../../oracles/stand/README.md#liquids)) | [68] to [73] | Pass |
-| PRP-V33 | Files of nitrogen tetroxide, hydrazine, MMH, UDMH and Aerozine-50 at 280 and 340 K against RocketProps, which comes in part from the same handbooks: density; vapor pressure; latent heat and heat capacity; conductivity; viscosity. Three columns that differ for a known reason are left out | 0.5%; 10%; 5%; 2%; 7% | worst −0.48%; −7.2%; +3.6%; +0.8%; −6.5% | [64] | Fit |
-| PRP-V33 | Latent heat of nitrogen tetroxide at 300 and 350 K against heats of formation | 5% | −0.01%, −2.3% | JANAF tables | Fit |
 | PRP-V34 | Turbine inlet of the Redstone A-7 from 76% peroxide; files of 76%, 90% and 98% against the check solver; $c^{\ast}$ of 13 strengths against a gas that keeps its composition | 2%; 0.5%; 0.5% | −0.1%; 0.01%; 0.18% | [9]; [1]; Analytic | Pass |
 | PRP-V34 | The same file at 13 strengths against the check solver: molar mass, $\gamma$, heat capacity, sound speed, share of steam; viscosity against simple kinetic theory | 0.5%; 25% | worst 0.07%; +9% | [1]; [67] | Pass |
 | PRP-V35 | Pressure lost by gas heated in a narrow chamber, as a share of $p_c$: $0.21/(A_c/A_t)^2$ against heated flow, 60 cases | 0.01 | worst 0.007 | Analytic | Fit |
@@ -1332,6 +1336,8 @@ Of the script's 502 comparisons, 372 are checked and pass, 17 are checked and mi
 | PRP-V35 | Mass over the fit of 600 engines drawn at random, 5 kN to 8 MN: lightest; heaviest sturdy one or one with tubes; heaviest conventional one with two plain walls | 55%; 80%; 200% | 0.78; 1.62; 2.22 | Analytic | Pass |
 | PRP-V35 | Mass over the fit of 300 default engines; most that one of 3,600 steps toward a price takes off an engine | exact; 0.1% | exact; 0.03% | Analytic | Pass |
 | PRP-V35 | Time for a peroxide turbine without load to pass 1.2 times rated speed: shaft equation against its closed form | 2% | 0.071 s, +1.2% | Analytic | Pass |
+| PRP-V36 | Files of nitrogen tetroxide, hydrazine, MMH, UDMH and Aerozine-50 at 280 and 340 K against RocketProps, which comes in part from the same handbooks: density; vapor pressure; latent heat and heat capacity; conductivity; viscosity. Three columns that differ for a known reason are left out | 0.5%; 10%; 5%; 2%; 7% | worst −0.48%; −7.2%; +3.6%; +0.8%; −6.5% | [64] | Fit |
+| PRP-V36 | Latent heat of nitrogen tetroxide at 300 and 350 K against heats of formation | 5% | −0.01%, −2.3% | JANAF tables | Fit |
 | PRP-V31 | Redstone A-7 sea-level $I$ against the mean of four flights, 216.4 s | 2.5% | **+3.0%** | [41] | **Miss** |
 | PRP-V31 | A-7 shutdown impulse against 1.0 s, longer schedule | 10% | +5.3% | [41] | Fit |
 | PRP-V31 | A-7 cut off on its pad, time until chamber pressure is gone, 0.73 s: shorter schedule; longer | 10% | −4.5%; **+326%** | [41] | Pass; **miss** |

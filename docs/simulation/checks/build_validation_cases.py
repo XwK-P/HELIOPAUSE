@@ -24,15 +24,15 @@ COLUMNS = ["id", "row", "quantity", "expected", "tolerance", "unit", "source", "
 # letter goes with its number unless the letter is listed itself.
 MILESTONES = {
     "probe": "ORB-V1, ORB-V3, ORB-V11, ORB-V18, ORB-V24, ORB-V38, ORB-V45 to V48, ESC-T3",
-    "stand": "FIR-V1 to V20, PRP-V1 to V8, PRP-V12, PRP-V15, PRP-V22 to V40, STR-V8, FLR-V1, FLR-V2, FLR-V4, "
-             "FLR-V8, PRE-V1, PRE-V2, PRE-V4 to V7, PRE-V9, PRE-V13 to V16, PRE-V19, PRE-V20, PRE-V24, THP-V26",
+    "stand": "FIR-V1 to V20, PRP-V1 to V8, PRP-V12, PRP-V15, PRP-V22 to V35, STR-V8, FLR-V1, FLR-V2, FLR-V4, "
+             "FLR-V8, PRE-V1, PRE-V2, PRE-V6, PRE-V13 to V15, PRE-V19, PRE-V20, PRE-V24, PRE-V25, THP-V26",
     "seat": "SUB-V1 to V9, ORB-V1c, ORB-V2, ORB-V27, ORB-V33, ORB-V37, ORB-V39 to V41, PRP-V10, PRP-V11, STR-V3, STR-V4, "
             "STR-V14, STR-V20, STR-V27, STR-V29 to V31, AER-V1, AER-V6 to V8, AER-V11, AER-V12, AER-V15, AER-V42 to V52, "
             "SRF-V12, SRF-V19, SRF-V20, GNC-V1, GNC-V2, GNC-V13, THP-V1, THP-V2, THP-V17a, THP-V25, THP-V27, THP-V28, CRW-V5 to V8, CRW-V10, "
-            "CRW-V20, FLR-V5, FLR-V10, FLR-F1, PRE-V8, PRE-V10, PRE-V11, PRE-V17, PRE-V21, PRE-V23, WLD-T2",
+            "CRW-V20, FLR-V5, FLR-V10, FLR-F1, PRE-V4, PRE-V5, PRE-V7 to V11, PRE-V16, PRE-V17, PRE-V21, PRE-V23, WLD-T2",
     "handover": "PRE-V12, MBR-V11",
     "orbit": "ORB-V4, ORB-V5, ORB-V16, ORB-V17, ORB-V19, ORB-V29, ORB-V34, ORB-V35, ORB-V43, ORB-V44, PRP-V16, PRP-V18, PRP-V19, "
-             "PRP-V21, STR-V1, STR-V2, STR-V9, STR-V10, STR-V12, STR-V13, STR-V15, STR-V21 to V23, STR-V26, "
+             "PRP-V21, PRP-V36, STR-V1, STR-V2, STR-V9, STR-V10, STR-V12, STR-V13, STR-V15, STR-V21 to V23, STR-V26, "
              "STR-V28, AER-V2, AER-V3, AER-V9, AER-V17, AER-V20, AER-V31, AER-V32, AER-V35, AER-V39, AER-V53, "
              "SRF-V17, GNC-V4 to V8, GNC-V11, GNC-V16a, GNC-V18, GNC-V26 to V28, GNC-V31, THP-V3, THP-V4, "
              "THP-V8, THP-V15, THP-V17b, THP-V18, THP-V19, THP-V23, CRW-V1 to V4, CRW-V9, CRW-V15, CRW-V16, "
@@ -65,7 +65,7 @@ AGAINST = {
              "GNC-V26 to V28, GNC-V31, GNC-V33, THP-V1 to V5, THP-V15, THP-V17 to V19, THP-V23, THP-V25, CRW-V6, CRW-V8, "
              "CRW-V9, CRW-V11, SWX-V21, FLR-V1 to V5, FLR-V8, FLR-V9, FLR-V11a, FLR-V13a, IND-V1, IND-V4 to V10, IND-V20, IND-V26, "
              "WLD-V1 to V6, WLD-V9, WLD-V10, WLD-V12, WLD-V13, WLD-V15, WLD-V17 to V19, WLD-T2 to T5, PRE-V1 to V5, PRE-V7 to V16, "
-             "PRE-V19 to V24, FIR-V2, FIR-V3, FIR-V5 to V15, SUB-V7, MBR-V6, MBR-V8, MBR-V11, ESC-T3",
+             "PRE-V19 to V25, FIR-V2, FIR-V3, FIR-V5 to V15, SUB-V7, MBR-V6, MBR-V8, MBR-V11, ESC-T3",
     # Measured on a real machine, place or person.
     "measured": "ORB-V7 to V10, ORB-V29 to V32, PRP-V5, PRP-V9, PRP-V13, PRP-V14, PRP-V16 to V20, "
                 "PRP-V24.3, PRP-V25, PRP-V27, PRP-V28, PRP-V30, PRP-V31, PRP-V33, STR-V10, STR-V11, "
@@ -85,7 +85,7 @@ AGAINST = {
     # Worked out or estimated by somebody else: another program, a standard, a reference table, a textbook.
     # Or by us, with one of our own models.
     "model": "ORB-V6, ORB-V13, ORB-V19, ORB-V45 to V47, PRP-V1, PRP-V7, PRP-V15, PRP-V30.4, PRP-V32, "
-             "PRP-V33.2, PRP-V33.3, PRP-V33.5, PRP-V33.7, PRP-V33.8, PRP-V33.9, PRP-V33.10, PRP-V34, STR-V14, AER-V1 to V3, AER-V5, AER-V13, AER-V20.1, AER-V21.2, "
+             "PRP-V33.2, PRP-V33.3, PRP-V33.5, PRP-V33.7, PRP-V33.8, PRP-V34, PRP-V36, STR-V14, AER-V1 to V3, AER-V5, AER-V13, AER-V20.1, AER-V21.2, "
              "AER-V21.3, AER-V37, AER-V49, GNC-V10a, GNC-V25, GNC-V30, THP-V14, CRW-V1 to V3, CRW-V7c, CRW-V10, CRW-V20, SWX-V3, "
              "SWX-V8 to V11, SWX-V14, SWX-V16, SRF-V5d, SRF-V5e, SRF-V7, SRF-V10a, FLR-V10, FLR-V11b, FLR-V13b, FLR-V14, FLR-V26, "
              "FLR-F4, IND-V3, IND-V17, ADV-V3i, ADV-V14, MBR-V1, MBR-V3, MBR-V4.7, MBR-V5.7, MBR-V7, APO-V3e, FIR-V4",
@@ -119,7 +119,6 @@ ROW_WORDS = {
     "PRP-V13.2": "Nuclear engine, NERVA flight design", "PRP-V13.4": "Nuclear engine start", "PRP-V24.3": "Mach disk position",
     "PRP-V30.4": "Air absorption", "PRP-V33.2": "RP-1 file against reference models", "PRP-V33.3": "90% peroxide file",
     "PRP-V33.5": "Peroxide files", "PRP-V33.7": "Latent heat", "PRP-V33.8": "Files of oxygen",
-    "PRP-V33.9": "Files of nitrogen tetroxide", "PRP-V33.10": "Latent heat of nitrogen tetroxide",
     "PRP-V35.4": "Turbopump mass", "PRP-V35.5": "The same rule", "PRP-V35.6": "Share of the turbopumps", "STR-V10.1": "Bending mode 3",
     "AER-V20.1": "Stardust: peak load", "AER-V21.2": "Apollo 11: peak heating", "AER-V21.3": "Apollo 11: total heat",
     "SUB-V5.5": "Mercury-Redstone 2", "SUB-V5.6": "Mercury-Redstone 2", "MBR-V2.2": "CRS-12 speed", "MBR-V2.3": "CRS-11, CRS-12 altitude",
