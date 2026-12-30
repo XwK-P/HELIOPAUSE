@@ -53,7 +53,7 @@ FIRST_WEEK = 9.9  # what the week before it gave
 AI_SHARE_LANES = {"interface", "picture"}
 LANES = {"design", "data", "core", "physics", "content", "picture", "interface", "integration", "tests",
          "puyang", "judge"}
-KEYS = {"id", "title", "lane", "who", "size", "days", "early", "cut", "what", "needs",
+KEYS = {"id", "title", "lane", "who", "size", "days", "early", "cut", "what", "needs", "tests",
         "owns", "checks", "models", "extends", "covers", "tries", "follows", "if_fails"}
 
 
@@ -188,6 +188,19 @@ def verify(data, pk):
             for j, q in pk.items():
                 if i in q.get("needs", []) and q["lane"] != "integration":
                     bad.append(f"{j} needs {i}, which may be cut")
+
+    # Where a stage has several authors of tests, each package waits for the ones who write what judges it.
+    authors = collections.defaultdict(list)
+    for i, p in pk.items():
+        for n in p.get("tests", []):
+            authors[n].append(i)
+            if n not in pk or stage(pk[n]) != stage(p):
+                bad.append(f"{i} writes the tests of {n}, which is no package of its stage")
+    for i, p in pk.items():
+        bad += [f"{i} does not wait for {a}, which writes its tests" for a in authors.get(i, []) if a not in anc[i]]
+        judged = p["lane"] in TESTED_LANES and not i.endswith("/interfaces") or i in JOINS.values()
+        if judged and i not in authors and any(stage(pk[n]) == stage(p) for n in authors if n in pk):
+            bad.append(f"nobody writes the tests of {i}")
 
     for st, i in JOINS.items():
         bad += [f"{i} joins the {STAGE_NAMES[st]} but does not own {c}" for c in CORE if c not in pk[i]["owns"]]
@@ -345,6 +358,8 @@ def render(data, pk, anc):
                   f"- {', '.join(tags)}",
                   f"- Starts after: {', '.join(link(n) for n in p.get('needs', [])) or 'nothing'}",
                   f"- Owns: {', '.join(f'`{x}`' for x in p['owns'])}"]
+            if p.get("tests"):
+                o.append(f"- Writes what judges: {', '.join(link(n) for n in p['tests'])}")
             if p.get("checks"):
                 o.append(f"- Must turn to passing: {shorten(p['checks'])}")
             if p.get("models"):
