@@ -291,6 +291,7 @@ GNC-V16b,1,"Pioneer 10's last telemetry, margin",At least 0 [28],in expected,,[2
 GNC-V16c,1,"Voyager at Jupiter, 115.2 kbit/s to a 64 m antenna, margin",At least 0 [34],in expected,,[34],design script,pass,3.9 dB,Pass,,release 1,05-attitude-guidance-navigation-communication.md
 GNC-V16d,1,"New Horizons rate at 50 au, 2 dB reserve",Above 700 bit/s [35],in expected,bit/s,[35],design script,pass,930 bit/s,Pass,,release 1,05-attitude-guidance-navigation-communication.md
 GNC-V16e,1,"Pioneer 10's carrier then, above the lock floor","At least 0. ""Only a few dB"" [38].",in expected,,[38],design script,fit,4.2 dB,Fit,,release 1,05-attitude-guidance-navigation-communication.md
+GNC-V16f,1,"Pioneer 10's carrier over the noise density into a 64 m antenna, April and May 1987","12.2 dB-Hz, the mean of 15 readings from 9.8 to 13.5 [60], 2 dB",in expected,dB,[60],design script,fit,10.9 dB-Hz,"Fit, −1.2 dB",,release 1,05-attitude-guidance-navigation-communication.md
 GNC-V17,1,Laser link at 226 million km,"25 Mbit/s [17], 5%",in expected,%,[17],design script,pass,24.7 Mbit/s,"Pass, 1.1%",,later,05-attitude-guidance-navigation-communication.md
 GNC-V18,1,Station pitch angle with no net torque,"7.5° [21], 5%",in expected,°,[21],design script,pass,7.71°,"Pass, 2.8%",,orbit,05-attitude-guidance-navigation-communication.md
 GNC-V19a,1,"Backup landing law, worst of five cases","Own limit, 2 m/s",in expected,m/s,see document,design script,pass,1.6 m/s,Pass,,later,05-attitude-guidance-navigation-communication.md
@@ -323,6 +324,7 @@ THP-V10,1,Opportunity in the 2018 storm [18],22 Wh,5%,Wh,see document,design scr
 THP-V12a,1,Voyager 2 power in October 2011 [9],269.2 W,5%,W,see document,design script,fit,267.8 W,FIT,,release 1,06-thermal-and-power.md
 THP-V12b,1,"Curiosity power lost in 80 sols, 2018 [12]",about 1 W,5%,W,see document,design script,miss,0.93 W,MISS,,later,06-thermal-and-power.md
 THP-V12c,1,"Pioneer 10 power in 1984, 1992 and 1996, worst of three [32]",105 W,5%,W,see document,design script,fit,101 W,FIT,,release 1,06-thermal-and-power.md
+THP-V12d,1,"Next silicon-germanium generator after 17 years, by Voyager's aging law [50]","177 W, NASA's estimate",5%,W,see document,design script,pass,177.3 W,PASS,,release 1,06-thermal-and-power.md
 THP-V13a,1,KRUSTY period after 0.15 dollars [6],about 50 s,5%,s,see document,design script,miss,55 s,MISS,,later,06-thermal-and-power.md
 THP-V13b,1,KRUSTY first power peak [6],3.7 kW,5%,kW,see document,design script,miss,3.1 kW,MISS,,later,06-thermal-and-power.md
 THP-V13c,1,"KRUSTY fuel overshoot, cooling lost at 27 h [6]",16 K,10%,K,see document,design script,miss,10.0 K,MISS,,later,06-thermal-and-power.md

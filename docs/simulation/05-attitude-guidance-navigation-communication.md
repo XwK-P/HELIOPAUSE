@@ -462,31 +462,45 @@ The ladder is a design input and can't change after launch. Pioneer 10's doubles
 
 $$P_r+10\log_{10}\kappa-N_0-10\log_{10}B_L\ \ge\ 10\ \mathrm{dB}$$
 
-$B_L$ is the narrowest tracking loop of the receiver, one-sided. It is 0.2 Hz at stations with digital receivers [40], which came into service in May 1995 [50]. Before that it is 0.5 Hz back to about 1975, and 6 Hz earlier (both unconfirmed). JPL counted on a 3 Hz loop for the receivers of 1976 [50]. If that is a two-sided width, 0.5 Hz is 5 dB too kind. The 6 Hz has some support: with it the model loses Pioneer 10 at 19 au into a 64 m antenna, and in 1976 JPL expected to lose its 16 bit/s at 22 au [50]. The loop is 10 Hz on vehicles (unconfirmed). The 10 dB is the Deep Space Network's own design value [27]. The default $\kappa$ is fitted to Pioneer 10, whose published −178 dBm [38] is 10 dB below the total power in this model. With a 3 dB coding threshold, lock is what limits a link below 6 bit/s with the 0.2 Hz loop, 16 bit/s with 0.5 Hz and 190 bit/s with 6 Hz. $\kappa$ is also a design input: a radio meant for 2 bit/s does best with a quarter of its power in the carrier.
+$B_L$ is the receiver's narrowest tracking loop, one-sided. Most reports give the two-sided width, which is twice as large.
+
+| Receiver | In service from | $B_L$, Hz | Evidence |
+|---|---|---|---|
+| Ground, 0.96 GHz | 1958 | 10 | 20 Hz, two-sided [57] |
+| Ground, S band | 1964 | 6 | 12 Hz, two-sided [57] [58]. From 1967 a few stations had 3 Hz for the Pioneer probes [58]. |
+| Ground, Block IV | 1976 | 0.5 | Its settings began at 1 and 3 Hz, two-sided [59]. The everyday one was 3 Hz [60]. |
+| Ground, digital | May 1995 [50] | 0.2 | [40] |
+| Vehicle | Any year | 10 | 18 Hz two-sided in a deep-space radio of 1991 [61]. Pioneer 10's receiver needed −149 dBm [62], which is this loop with 900 K of noise. |
+
+**A steady carrier.** A loop can be that narrow only if the carrier holds still. A crystal oscillator on the vehicle wanders. For Pioneer 10's, in 1987, the best loop was 0.8 to 1.0 Hz [60], so a carrier made on board uses at least 0.8 Hz. Two things remove that limit. One is a two-way link: the vehicle locks to a station's signal and sends it back at a fixed ratio. For that a station must have sent one round trip earlier, and the vehicle's receiver must hold its signal. The other is an ultra-stable oscillator on board (Tuned). In April 2001 Pioneer 10 was silent until a signal from Earth reached it, which told its team that its own oscillator had failed. So its last telemetry, a year later, must have come over a two-way link [62].
+
+The 10 dB is the Deep Space Network's own design value [27]. The default $\kappa$ is fitted to Pioneer 10, whose published −178 dBm of 2002 [38] is 10 dB below the total power in this model. It is on the safe side. The same carrier measured in 1987 fits a share of 13% (GNC-V16f), and the link budget for the Jupiter flyby has 19% [62]. With a 3 dB coding threshold, lock is what limits a link below 6 bit/s with the 0.2 Hz loop, 16 bit/s with 0.5 Hz, 25 bit/s with 0.8 Hz and 190 bit/s with 6 Hz. $\kappa$ is also a design input: a radio meant for 2 bit/s does best with a quarter of its power in the carrier.
 
 | Coding | $(E_b/N_0)_{req}$, dB |
 |---|---|
 | None | 9.6, for one wrong bit in 100,000 (exact for phase-shift keying) |
 | Long convolutional code with sequential decoding, Pioneer 10 class | 3 (Tuned). At least 2.65 with a perfect carrier reference, and several dB more at 16 bit/s with a loop of 3 to 24 Hz [49]. |
 | Voyager telemetry at 160 bit/s | 2.34 [15] |
-| Modern turbo or low-density parity-check code | 0.0 (unconfirmed) |
+| Modern turbo code at rate 1/6 | 0.0. The standard's guide gives −0.1, and 1.1 at rate 1/2, for one wrong bit in a million [63]. |
 | Physical limit | −1.59 |
 
 | Ground antenna | In service from | S band (2.3 GHz): gain, dBi; noise, K | X band (8.4 GHz): gain, dBi; noise, K |
 |---|---|---|---|
 | Minitrack array | 1957 | 16 at 108 MHz [48]; 1,500 (Tuned) | None |
-| 26 m, before maser amplifiers | 1958 | 46 at 0.96 GHz (scaled); 1,000 (Tuned) | None |
-| 26 m | 1961 | 53.7; 16, on the best-equipped station in 1972 [25] | None |
+| 26 m, at 0.96 GHz | 1958 | 46 (scaled); 1,500, from 1961 150 and from 1962 60 [57] | None |
+| 26 m | 1964 [57] | 53.7; 55 [57]. The best-equipped station had 16 in 1972 [25]. | None |
 | 64 m | 1966 | 61.4; 25 in 1971 [30], 20 in 1987 [24] | 72.1; 22 [24] |
 | 70 m | 1988 | 63.3; 20 [24] [26] | 74.2; 20 [24] [26] |
 | 34 m, high efficiency | 1984 | 56.0; 38 [26] [27] | 68.3; 20 [26] [27] |
-| 11.3 m, near-Earth network | 1990s (unconfirmed) | 45.1; 200 [51] | 57.5; 117 [51] |
+| 11.3 m, near-Earth network | 1997, when the Svalbard station opened [64] | 45.1; 200 [51] | 57.5; 117 [51] |
 
-Service dates are those of the first antenna, at Goldstone, from [50] unless marked. Noise is for a station pointing high in a clear sky, except for the 11.3 m antenna, whose values are for 5° (S band) and 10° of elevation (X band).
+Service dates are those of the first antenna, at Goldstone, from [50] unless marked. Noise is for a station pointing high in a clear sky, except for the 11.3 m antenna, whose values are for 5° (S band) and 10° of elevation (X band). A large antenna that only listens has less noise at S band, 14.5 K from about 1984 and 12.9 K at best later [62]. The table leaves out that gain of 1.4 to 1.9 dB.
+
+**Sending.** The 26 m stations sent with 50 W and then 200 W in 1961, and with 10 kW from 1962. The 64 m antenna had 20 kW from 1967, and 400 kW was planned for the years after 1970 [57]. The noise of a vehicle's receiver is 1,500 K in the 1960s [57] and 900 K from Pioneer 10 on. Pioneer 10's receiver could hold the signal of a 64 m antenna with 20 kW out to about 390 au, so on a long flight the way back to Earth is the harder one.
 
 **Laser links** (F1, Tuned). The peak rate is $R=8.3\ \mathrm{Mbit/s}\,(390\ \mathrm{Gm}/\rho)^2$, up to 267 Mbit/s, for the terminal flown on Psyche into a 5 m telescope [16]. It scales with transmitter power and with both aperture areas. The same law gives 24.7 Mbit/s at 226 Gm, where 25 was flown [17]. The sustained rate was 6.25 Mbit/s at 390 Gm, so plan on 75% of peak. Cloud over the station, from 04's cloud field, blocks the link. Pointing error above 5 µrad breaks it (Tuned).
 
-**What the model gives.** Pioneer 10 radiated 70 dBm toward Earth, and its last telemetry came from 80 au on 27 April 2002 [28]. At 16 bit/s into a 70 m antenna the model leaves 0.2 dB there and runs out at 82 au. With 2 dB held back it would lose the probe at 65 au, so slow links hold back nothing. However low its data rate, the same radio loses a 0.2 Hz loop's lock beyond 130 au into a 70 m antenna, 104 au into a 64 m one at 20 K and 48 au into a 26 m one. Voyager 2's radio at the heliopause crossing, 121.6 au out, has 5.9 dB in hand at 160 bit/s into a 70 m antenna and exactly 0.0 into a 34 m one.
+**What the model gives.** Pioneer 10 radiated 70 dBm toward Earth, and its last telemetry came from 80 au on 27 April 2002 [28]. At 16 bit/s into a 70 m antenna the model leaves 0.2 dB there and runs out at 82 au. With 2 dB held back it would lose the probe at 65 au, so slow links hold back nothing. However low its data rate, over a two-way link the same radio loses a 0.2 Hz loop's lock beyond 130 au into a 70 m antenna, 104 au into a 64 m one at 20 K and 48 au into a 26 m one. On its own oscillator it is lost beyond 65, 52 and 24 au. Voyager 2's radio at the heliopause crossing, 121.6 au out, has 5.9 dB in hand at 160 bit/s into a 70 m antenna and exactly 0.0 into a 34 m one.
 
 ### 3.18 GNC-M17 Visibility and light time
 
@@ -622,7 +636,7 @@ Everything here uses fixed iteration counts. The functions needed from the share
 
 ## 8. Validation
 
-The script is [checks/check_05_gnc.py](checks/check_05_gnc.py). It also reproduces the worked examples in section 3 and holds the inputs of the vehicles we invented for them. It makes 48 comparisons in about 30 seconds: 35 pass, 5 miss and 8 are fits, meaning that an input or a limit was chosen after seeing the answer.
+The script is [checks/check_05_gnc.py](checks/check_05_gnc.py). It also reproduces the worked examples in section 3 and holds the inputs of the vehicles we invented for them. It makes 49 comparisons in about 30 seconds: 35 pass, 5 miss and 9 are fits, meaning that an input or a limit was chosen after seeing the answer.
 
 ### Checked and fitted
 
@@ -669,6 +683,7 @@ The script is [checks/check_05_gnc.py](checks/check_05_gnc.py). It also reproduc
 | GNC-V16c | Voyager at Jupiter, 115.2 kbit/s to a 64 m antenna, margin | 3.9 dB | At least 0 [34] | Pass |
 | GNC-V16d | New Horizons rate at 50 au, 2 dB reserve | 930 bit/s | Above 700 bit/s [35] | Pass |
 | GNC-V16e | Pioneer 10's carrier then, above the lock floor | 4.2 dB | At least 0. "Only a few dB" [38]. | Fit |
+| GNC-V16f | Pioneer 10's carrier over the noise density into a 64 m antenna, April and May 1987 | 10.9 dB-Hz | 12.2 dB-Hz, the mean of 15 readings from 9.8 to 13.5 [60], 2 dB | Fit, −1.2 dB |
 | GNC-V17 | Laser link at 226 million km | 24.7 Mbit/s | 25 Mbit/s [17], 5% | Pass, 1.1% |
 | GNC-V18 | Station pitch angle with no net torque | 7.71° | 7.5° [21], 5% | Pass, 2.8% |
 | GNC-V19a | Backup landing law, worst of five cases | 1.6 m/s | Own limit, 2 m/s | Pass |
@@ -706,7 +721,7 @@ The script is [checks/check_05_gnc.py](checks/check_05_gnc.py). It also reproduc
 - **Mathematics:** V1 to V6 (without V3b and V5e), V7a and V12 show that the equations are solved correctly. V13 uses one model for both the filter and the truth, so it shows only that the two agree.
 - **Limits we set ourselves:** V7c, V10b, V11 and V19a show that the methods work, not that they match history.
 - **Flight and published data:** V7b, V8, V9d, V15 and V17 are the strongest. In V8 a change of 1 s in specific impulse moves the burn by 0.4 s and the final mass by 5 kg. We use 310 s. Apollo 9's ascent engine averaged 309.7 s [37].
-- **One-sided:** V16b to V16d show that links known to have worked also close here. They can't show that the model is too generous, and V16b rests on a 3 dB coding threshold that is only 0.35 dB above the least possible. The published −178 dBm [38] is 10 dB below this model. No code could carry 16 bit/s at that level, so we read it as the carrier alone. V16c assumes the 18 W transmitter setting and a 64 m antenna, and V16d a 12 W transmitter (unconfirmed).
+- **One-sided:** V16b to V16d show that links known to have worked also close here. They can't show that the model is too generous, and V16b rests on a 3 dB coding threshold that is only 0.35 dB above the least possible. The published −178 dBm [38] is 10 dB below this model. No code could carry 16 bit/s at that level, so we read it as the carrier alone. V16f compares a measured level and finds the model 1.2 dB too weak. Nothing in it is fitted to that level, but its limit was set after the first run, so we count it as a fit. V16c assumes the 18 W transmitter setting and a 64 m antenna, and V16d a 12 W transmitter (unconfirmed).
 
 ## 9. Uncertain or speculative
 
@@ -715,12 +730,12 @@ Nothing here is speculative physics. These parts are uncertain:
 - **Quality factors** for energy dissipation (GNC-M2) span a factor of 2,700 between vehicles, and only the two Explorers rest on flight data.
 - **Handling ratings** (GNC-M7) turn task error into a score by thresholds of our own. A real rating is a pilot's opinion.
 - **The convex solver's** iteration count and cost (GNC-M11) are estimates.
-- **Carrier lock** (GNC-M16) rests on one published signal level and on tracking loops of older stations that we could check only in part.
+- **Carrier lock** (GNC-M16) rests on the signals of one probe, Pioneer 10, in 1987 and 2002. How much steadier an ultra-stable oscillator makes a carrier is our guess.
 - **Instruments of the 1950s** (GNC-M14) are Tuned. We found no measured drift for a missile platform of that time.
 - **Laser links** (GNC-M16) are scaled from one flown terminal, read out to 390 million km.
 - **Pulsar navigation** has been shown only in low Earth orbit. Its deep-space accuracy is an extrapolation.
 - **Halo station-keeping** (GNC-M13) is a standard method that the check script doesn't run.
-- **Values marked (unconfirmed)** couldn't be read in a source. The main ones are the threshold of modern codes, the LN-200's accelerometer noise, the tracking loops of stations before 1995, and the loop on vehicles.
+- **Values marked (unconfirmed)** couldn't be read in a source. The main one is the LN-200's accelerometer noise.
 
 ## 10. Questions for other teams
 
@@ -786,3 +801,11 @@ No questions are open.
 54. NASA, [The Mercury-Redstone Project](https://ntrs.nasa.gov/api/citations/19670028606/downloads/19670028606.pdf), TM X-53107, 1964 (year from memory).
 55. Wikipedia, [SCR-584 radar](https://en.wikipedia.org/wiki/SCR-584_radar). A secondary source.
 56. NASA, [Vanguard: A History, chapter 9](https://www.nasa.gov/wp-content/uploads/static/history/sputnik/chapter9.html). Beam and stations of Minitrack.
+57. N. Renzetti (editor), JPL, [A History of the Deep Space Network From Inception to January 1, 1969](https://ntrs.nasa.gov/api/citations/19710025828/downloads/19710025828.pdf), Technical Report 32-1533, volume I, 1971. Figures V-3 and V-4: antennas, noise, loops and transmitters by fiscal year, which began on 1 July.
+58. JPL, [Tracking and Data System support for the Pioneer project, Pioneer VII extended mission](https://ntrs.nasa.gov/api/citations/19710016338/downloads/19710016338.pdf), 15 April 1971. The loops of 12, 5 and 3 Hz tried in 1967, and a link budget for the 12 Hz one.
+59. C. J. Ruggier, JPL, [The Effects of Sinusoidal Interference on the Second-Order Carrier Tracking Loop in the Block IV Receiver](https://ntrs.nasa.gov/api/citations/19900010133/downloads/19900010133.pdf), TDA Progress Report 42-99, 1989. Table 1.
+60. V. Vilnrotter, W. Hurd, D. Brown, JPL, [Optimized Tracking of RF Carriers With Phase Noise, Including Pioneer 10 Results](https://ntrs.nasa.gov/api/citations/19880003312/downloads/19880003312.pdf), TDA Progress Report 42-91, 1987. Table 1.
+61. N. Mysoor, J. Perret, A. Kermode, JPL, [Design Concepts and Performance of NASA X-Band Transponder for Deep-Space Spacecraft Applications](https://ntrs.nasa.gov/api/citations/19910009015/downloads/19910009015.pdf), TDA Progress Report 42-104, 1991.
+62. S. Turyshev, V. Toth, [The Pioneer Anomaly](https://arxiv.org/pdf/1001.3686), 2010. Sections 2.2 and 3.1, table 3.2.
+63. CCSDS, [TM Synchronization and Channel Coding, Summary of Concept and Rationale](https://public.ccsds.org/Pubs/130x1g3e1.pdf), 130.1-G-3, 2020. Section 7.4.
+64. Wikipedia, [Svalbard Satellite Station](https://en.wikipedia.org/wiki/Svalbard_Satellite_Station). Read December 2026.

@@ -397,6 +397,7 @@ GNC-V16b = { in = "docs/simulation/05-attitude-guidance-navigation-communication
 GNC-V16c = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "At least 0", words = "aec4315d" }
 GNC-V16d = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Above 700 bit/s", words = "2f2bdc32" }
 GNC-V16e = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = 'At least 0. "Only a few dB".', words = "3d2ef2c9" }
+GNC-V16f = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "12.2 dB-Hz, the mean of 15 readings from 9.8 to 13.5, 2 dB", words = "3b72eeec" }
 GNC-V17 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "25 Mbit/s, 5%", words = "c897b0cf" }
 GNC-V18 = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "7.5°, 5%", words = "be0f7960" }
 GNC-V19a = { in = "docs/simulation/05-attitude-guidance-navigation-communication.md", limit = "Own limit, 2 m/s", words = "6071affe" }
@@ -996,6 +997,7 @@ THP-V11b = { in = "docs/simulation/06-thermal-and-power.md", limit = "5%", words
 THP-V12a = { in = "docs/simulation/06-thermal-and-power.md", limit = "5%", words = "1f8fe6a3" }
 THP-V12b = { in = "docs/simulation/06-thermal-and-power.md", limit = "5%", words = "0f2a619f" }
 THP-V12c = { in = "docs/simulation/06-thermal-and-power.md", limit = "5%", words = "d7004009" }
+THP-V12d = { in = "docs/simulation/06-thermal-and-power.md", limit = "5%", words = "f685f783" }
 THP-V13a = { in = "docs/simulation/06-thermal-and-power.md", limit = "5%", words = "1d00af5f" }
 THP-V13b = { in = "docs/simulation/06-thermal-and-power.md", limit = "5%", words = "146840f6" }
 THP-V13c = { in = "docs/simulation/06-thermal-and-power.md", limit = "10%", words = "b29d1121" }

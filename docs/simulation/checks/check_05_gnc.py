@@ -1302,8 +1302,21 @@ def check_link():
     bound("GNC-V16e", "Pioneer 10's carrier above the lock floor of a 0.2 Hz loop, April 2002", c - floor_total(.2), 0.0, " dB", least=True, fit=True)
     reach = lambda G, T, loop, share=SHARE: 80.2*10**((total_over_noise(70.0, 2.292e9, 80.2*AU, G, T) - floor_total(loop, share))/20)
     for name, G, T in (("70 m", 63.3, 20.0), ("64 m", 61.4, 20.0), ("26 m", 53.7, 16.0)):
-        info(f"a Pioneer-class carrier is lost beyond {reach(G, T, .2):.0f} au into {name} with a 0.2 Hz loop, {reach(G, T, .5):.0f} au with 0.5 Hz, {reach(G, T, 6):.0f} au with 6 Hz")
-    info(f"the floor is {floor_total(.2):.1f} dB-Hz; with a 3 dB code it rules below {10**((floor_total(.2) - L_SYS - 3)/10):.1f} bit/s at 0.2 Hz, {10**((floor_total(.5) - L_SYS - 3)/10):.0f} at 0.5 Hz and {10**((floor_total(6) - L_SYS - 3)/10):.0f} at 6 Hz")
+        info(f"a Pioneer-class carrier is lost beyond {reach(G, T, .2):.0f} au into {name} with a 0.2 Hz loop, {reach(G, T, .5):.0f} au with 0.5 Hz, {reach(G, T, .8):.0f} au with the 0.8 Hz of its own oscillator, {reach(G, T, 6):.0f} au with 6 Hz")
+    # Pioneer 10 into the 64 m antenna on days 119, 128, 140 and 141 of 1987: the 15 readings of table 1 of the report, dB-Hz.
+    # Distance from the Sun: 5,985,144,906 km on 1 January 1987 and 12.8 km/s outward; from Earth by the angle to the Sun.
+    got = (11.6, 12.0, 10.6, 9.8, 13.2, 13.5, 12.2, 12.6, 11.8, 12.6, 12.3, 11.9, 12.6, 12.9, 12.7)
+    day, sep = [119]*4 + [140]*3 + [128]*3 + [141]*4 + [140], [32.4]*4 + [11.8]*3 + [23.7]*3 + [11.8]*5
+    r87 = lambda d: (5.985144906e12 + 12.8e3*86400*(d - 1))/AU
+    away = lambda d, s: math.cos(s*DEG) + math.sqrt(r87(d)**2 - math.sin(s*DEG)**2)
+    calc = [total_over_noise(70.0, 2.292e9, away(d, s)*AU, 61.4, 20.0) + db(SHARE) for d, s in zip(day, sep)]
+    a, b = sum(calc)/15, sum(got)/15
+    report("GNC-V16f", f"Pioneer 10's carrier over the noise density in April and May 1987, {away(119, 32.4):.1f} to {away(141, 11.8):.1f} au from Earth", a, b, 2.0, relative=False, unit=" dB-Hz", note="limit set after the first run", fit=True)
+    info(f"the measured mean asks for a carrier share of {SHARE*10**((b - a)/10):.2f}")
+    up = lambda au, P=20e3: db(P) + 30 + 61.4 + 32.7 + 2*db((2.11/2.292)**2) - space_loss(au*AU, 2.11e9) - L_POINT - .05 - L_POL
+    hold = 82.0*10**((up(82.0) + 149)/20)
+    info(f"uplink from a 64 m antenna with 20 kW: {up(82.0):.1f} dBm at Pioneer 10 from 82 au, and the -149 dBm that its receiver needs at {hold:.0f} au; -149 dBm in a 10 Hz loop at 10 dB is a noise of {10**((-149 - 30 - 20)/10)/KB:.0f} K")
+    info(f"the floor is {floor_total(.2):.1f} dB-Hz; with a 3 dB code it rules below {10**((floor_total(.2) - L_SYS - 3)/10):.1f} bit/s at 0.2 Hz, {10**((floor_total(.5) - L_SYS - 3)/10):.0f} at 0.5 Hz, {10**((floor_total(.8) - L_SYS - 3)/10):.0f} at 0.8 Hz and {10**((floor_total(6) - L_SYS - 3)/10):.0f} at 6 Hz")
     need = lambda k, R: max(floor_total(.2, k), db(R) + 3 + 1.54 - db(1 - k))
     k = min(np.arange(.05, .9, .01), key=lambda k: need(k, 2))
     info(f"for 2 bit/s the best carrier share is {k:.2f} and needs {need(k, 2):.1f} dB-Hz in all, against {need(.1, 2):.1f} at a share of 0.1; receiver loss plus carrier share at 0.1: {1.54 - db(.9):.2f} dB")

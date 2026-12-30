@@ -37,9 +37,9 @@ The milestones are those of the production plan. A row can hold several comparis
 | Seat | 79 | 0 | 18 | 14 | 1 | 6 | 118 |
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Orbit | 74 | 0 | 11 | 22 | 2 | 27 | 136 |
-| Release 1 | 79 | 2 | 24 | 41 | 3 | 22 | 171 |
+| Release 1 | 80 | 2 | 24 | 42 | 3 | 22 | 173 |
 | Later | 112 | 1 | 52 | 34 | 2 | 41 | 242 |
-| **All** | 417 | 3 | 109 | 119 | 22 | 127 | 797 |
+| **All** | 418 | 3 | 109 | 120 | 22 | 127 | 799 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
@@ -49,8 +49,8 @@ The milestones are those of the production plan. A row can hold several comparis
 | [02-propulsion](02-propulsion.md) | 36 | 0 | 1 | 9 | 14 | 5 | 65 |
 | [03-structures-and-mass](03-structures-and-mass.md) | 28 | 0 | 11 | 14 | 0 | 8 | 61 |
 | [04-aerodynamics-atmospheres-entry](04-aerodynamics-atmospheres-entry.md) | 31 | 3 | 12 | 8 | 0 | 12 | 66 |
-| [05-attitude-guidance-navigation-communication](05-attitude-guidance-navigation-communication.md) | 32 | 0 | 5 | 8 | 0 | 14 | 59 |
-| [06-thermal-and-power](06-thermal-and-power.md) | 18 | 0 | 13 | 6 | 0 | 6 | 43 |
+| [05-attitude-guidance-navigation-communication](05-attitude-guidance-navigation-communication.md) | 32 | 0 | 5 | 9 | 0 | 14 | 60 |
+| [06-thermal-and-power](06-thermal-and-power.md) | 19 | 0 | 13 | 6 | 0 | 6 | 44 |
 | [07-life-support-and-crew](07-life-support-and-crew.md) | 14 | 0 | 2 | 0 | 1 | 8 | 25 |
 | [08-space-weather-and-radiation](08-space-weather-and-radiation.md) | 23 | 0 | 15 | 8 | 1 | 1 | 48 |
 | [09-surface-contact-and-landing](09-surface-contact-and-landing.md) | 20 | 0 | 6 | 9 | 0 | 9 | 44 |
@@ -64,7 +64,7 @@ The milestones are those of the production plan. A row can hold several comparis
 | [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
 | [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 417 | 3 | 109 | 119 | 22 | 127 | 797 |
+| **All** | 418 | 3 | 109 | 120 | 22 | 127 | 799 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.
