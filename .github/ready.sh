@@ -17,3 +17,8 @@ else
   # Macs and Windows machines have everything already. No thread works on one, so Cargo keeps its usual folder.
   export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
 fi
+# One of GitHub's machines came with half of our toolchain, and rustup can't complete that (2026-12-30). So it goes first.
+rustup toolchain install --no-self-update || {
+  rustup toolchain uninstall "$(sed -nE 's/^channel = "(.*)"$/\1/p' rust-toolchain.toml)"
+  rustup toolchain install --no-self-update
+}
