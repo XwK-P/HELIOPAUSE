@@ -63,7 +63,7 @@ impl Parts {
     fn new(gpu: &Gpu, size: [u32; 2]) -> Parts {
         let few = size.map(|n| n.div_ceil(SHARE));
         let names = ["steam front", "steam back", "steam span", "steam moved", "lit front", "lit back", "air share"];
-        Parts(names.map(|label| gpu.target(label, if label == "air share" { few } else { size }, HDR)))
+        Parts(names.map(|label| gpu.image(label, if label == "air share" { few } else { size }, HDR)))
     }
 }
 

@@ -73,11 +73,10 @@ impl Passes {
         work.mark("solids");
         self.steam_march.run(work, frame, steam, &self.steam_light);
         work.mark("steam");
-        // In one pass, or the whole picture would go out to memory and come back in between.
-        let mut pass = work.render("light", &[Some(color(&on.lit, LoadOp::Clear(Color::TRANSPARENT)))], None);
-        self.lighting.run(&mut pass, frame, &on.lighting, &self.steam_light.read);
-        self.plume.run(&mut pass, frame, &on.plume, steam);
-        drop(pass);
+        self.lighting.run(work, frame, &on.lighting, &self.steam_light.read, &on.lit);
+        work.mark("surfaces");
+        // In a pass of its own. Together with the one before, it would have to wait until the rays are all through.
+        self.plume.run(&mut work.render("fire and steam", &[Some(color(&on.lit, LoadOp::Load))], None), frame, &on.plume, steam);
         work.mark("jet");
     }
 }

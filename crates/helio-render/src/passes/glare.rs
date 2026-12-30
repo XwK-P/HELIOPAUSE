@@ -2,7 +2,7 @@
 
 use wgpu::*;
 
-use crate::gpu::{Bind, Gpu, HDR, draw_fullscreen};
+use crate::gpu::{Bind, Gpu, HDR};
 use crate::profile::Work;
 
 const SCALES: usize = 7;
@@ -11,86 +11,97 @@ const SCALES: usize = 7;
 const TRUE_FROM: usize = 3;
 
 pub struct GlarePass {
-    one: BindGroupLayout,
-    two: BindGroupLayout,
-    down: RenderPipeline,
-    up: RenderPipeline,
-    settle: RenderPipeline,
+    layout: BindGroupLayout,
+    down: ComputePipeline,
+    up: ComputePipeline,
+    settle: ComputePipeline,
 }
 
 /// The same picture at half, quarter, ... size, going down and coming back up.
 pub struct GlareImages {
-    down: Vec<TextureView>,
-    up: Vec<TextureView>,
-    down_groups: Vec<BindGroup>,
-    up_groups: Vec<BindGroup>,
-    first: [BindGroup; 2],
-    /// All the light in the newest frame, on its way to scale `TRUE_FROM`.
-    newest: Vec<TextureView>,
-    newest_groups: Vec<BindGroup>,
+    quarter: TextureView,
+    veil: TextureView,
+    /// What makes them, in order, for each of the two images the picture alternates between.
+    steps: [Vec<Step>; 2],
+}
+
+#[derive(Clone, Copy)]
+enum Kind {
+    Down,
+    Settle,
+    Up,
+}
+
+struct Step {
+    kind: Kind,
+    images: BindGroup,
+    size: [u32; 2],
 }
 
 impl GlareImages {
     pub fn veil(&self) -> &TextureView {
-        &self.up[0]
+        &self.veil
     }
 
     /// The picture without its glare, at a quarter of its size.
     pub fn quarter(&self) -> &TextureView {
-        &self.down[1]
+        &self.quarter
     }
 }
 
 impl GlarePass {
     pub fn new(gpu: &Gpu, frame_layout: &BindGroupLayout) -> GlarePass {
-        let any = gpu.target("any", [1, 1], HDR);
-        let bind = || Bind::Tex(&any, TextureViewDimension::D2);
-        let one = gpu.layout("glare down", ShaderStages::FRAGMENT, &[bind()]);
-        let two = gpu.layout("glare up", ShaderStages::FRAGMENT, &[bind(), bind()]);
+        let any = gpu.image("any", [1, 1], HDR);
+        let layout = gpu.layout("glare", ShaderStages::COMPUTE, &binds([&any, &any], &any));
         let module = gpu.shader("glare");
-        GlarePass {
-            down: gpu.fullscreen(&module, "glare_down_fs", &[frame_layout, &one], HDR, None),
-            up: gpu.fullscreen(&module, "glare_up_fs", &[frame_layout, &two], HDR, None),
-            settle: gpu.fullscreen(&module, "glare_settle_fs", &[frame_layout, &one], HDR, Some(BlendState::PREMULTIPLIED_ALPHA_BLENDING)),
-            one,
-            two,
-        }
+        let pipeline = |entry| gpu.compute(&module, entry, &[frame_layout, &layout]);
+        GlarePass { down: pipeline("glare_down"), up: pipeline("glare_up"), settle: pipeline("glare_settle"), layout }
     }
 
     /// `sources` are the two images the picture alternates between and `lit` the newest frame by itself.
     pub fn images(&self, gpu: &Gpu, size: [u32; 2], sources: &[TextureView; 2], lit: &TextureView) -> GlareImages {
-        let make = |count: usize| -> Vec<TextureView> { (0..count).map(|i| gpu.target("glare", size.map(|s| s >> (i + 1)), HDR)).collect() };
-        let (down, mut up) = (make(SCALES), make(SCALES - 1));
-        up.push(down[SCALES - 1].clone());
-        let single = |v: &TextureView| gpu.bind("glare", &self.one, &[Bind::Tex(v, TextureViewDimension::D2)]);
+        let make = |count: usize| -> Vec<TextureView> { (0..count).map(|i| gpu.image("glare", size.map(|s| s >> (i + 1)), HDR)).collect() };
+        let (down, up) = (make(SCALES), make(SCALES - 1));
+        // All the light in the newest frame, on its way to scale `TRUE_FROM`. That scale remembers the last picture's.
         let newest = make(TRUE_FROM);
-        GlareImages {
-            newest_groups: std::iter::once(lit).chain(&newest).map(single).collect(),
-            newest,
-            first: [single(&sources[0]), single(&sources[1])],
-            down_groups: down[..SCALES - 1].iter().map(single).collect(),
-            up_groups: (0..SCALES - 1)
-                .map(|i| gpu.bind("glare", &self.two, &[Bind::Tex(&down[i], TextureViewDimension::D2), Bind::Tex(&up[i + 1], TextureViewDimension::D2)]))
-                .collect(),
-            down,
-            up,
-        }
+        let settled = [down[TRUE_FROM].clone(), gpu.image("glare", size.map(|s| s >> (TRUE_FROM + 1)), HDR)];
+        let step = |kind, from: [&TextureView; 2], to: &TextureView| Step {
+            kind,
+            images: gpu.bind("glare", &self.layout, &binds(from, to)),
+            size: [to.texture().width(), to.texture().height()],
+        };
+        let halve = |from: &TextureView, to: &TextureView| step(Kind::Down, [from, from], to);
+        let steps = [0, 1].map(|turn: usize| {
+            let down = |i: usize| if i == TRUE_FROM { &settled[turn] } else { &down[i] };
+            let counted = (0..TRUE_FROM).map(|i| halve(if i == 0 { lit } else { &newest[i - 1] }, &newest[i]));
+            let going_down = (0..SCALES).map(|i| match i {
+                0 => halve(&sources[turn], down(0)),
+                TRUE_FROM => step(Kind::Settle, [&newest[TRUE_FROM - 1], &settled[1 - turn]], down(i)),
+                _ => halve(down(i - 1), down(i)),
+            });
+            let coming_up = (0..SCALES - 1).rev().map(|i| step(Kind::Up, [down(i), up.get(i + 1).unwrap_or(down(i + 1))], &up[i]));
+            counted.chain(going_down).chain(coming_up).collect()
+        });
+        GlareImages { quarter: down[1].clone(), veil: up[0].clone(), steps }
     }
 
+    /// In a single pass, because on some cards a pass by itself takes longer than all that is done in it at the small scales.
     pub fn run(&self, work: &mut Work, frame: &BindGroup, images: &GlareImages, turn: usize) {
-        for (target, group) in images.newest.iter().zip(&images.newest_groups) {
-            draw_fullscreen(work, "glare newest", target, false, &self.down, &[frame, group]);
-        }
-        for (i, target) in images.down.iter().enumerate() {
-            if i == TRUE_FROM {
-                draw_fullscreen(work, "glare settle", target, true, &self.settle, &[frame, &images.newest_groups[TRUE_FROM]]);
-                continue;
-            }
-            let group = if i == 0 { &images.first[turn] } else { &images.down_groups[i - 1] };
-            draw_fullscreen(work, "glare down", target, false, &self.down, &[frame, group]);
-        }
-        for i in (0..SCALES - 1).rev() {
-            draw_fullscreen(work, "glare up", &images.up[i], false, &self.up, &[frame, &images.up_groups[i]]);
+        let mut pass = work.compute("glare");
+        pass.set_bind_group(0, frame, &[]);
+        for step in &images.steps[turn] {
+            pass.set_pipeline(match step.kind {
+                Kind::Down => &self.down,
+                Kind::Settle => &self.settle,
+                Kind::Up => &self.up,
+            });
+            pass.set_bind_group(1, &step.images, &[]);
+            pass.dispatch_workgroups(step.size[0].div_ceil(8), step.size[1].div_ceil(8), 1);
         }
     }
+}
+
+fn binds<'a>([from, other]: [&'a TextureView; 2], to: &'a TextureView) -> [Bind<'a>; 3] {
+    let d2 = TextureViewDimension::D2;
+    [Bind::Tex(from, d2), Bind::Tex(other, d2), Bind::StorageTex(to, HDR, d2)]
 }
