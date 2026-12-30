@@ -1604,7 +1604,7 @@ who = "builder"
 size = "M"
 early = "allowed"
 what = "Hull sections with fins, capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. Also a larger test stand, because the engine of the first crew is fired on one before it flies. The separation half of CON-06 already holds here. The docking prototype completes it."
-needs = ["seat/interfaces", "stand/content", "stand/shapes", "stand/bands", "ground/doc-families", "seat/tests"]
+needs = ["seat/interfaces", "stand/content", "stand/shapes", "stand/bands", "ground/doc-families", "seat/tests", "ground/doc-sites"]
 owns = [
   "crates/helio-shape", "crates/helio-content", "crates/helio-design", "packs/base/families/capsule",
   "packs/base/families/separation", "packs/base/families/thrusters", "packs/base/families/recovery",
@@ -1829,13 +1829,13 @@ title = "Freeze the Handover interfaces"
 lane = "core"
 who = "technical director"
 size = "S"
-what = "Flight job records, Envelopes and alerts. Creates the empty crates."
-needs = ["judge/seat", "ground/doc-envelopes", "ground/doc-certification"]
+what = "Flight job records, the entries of the schedule with their commands, Envelopes and alerts. Creates the empty crates."
+needs = ["judge/seat", "ground/doc-envelopes", "ground/doc-certification", "ground/doc-sites"]
 owns = [
   "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
   "crates/helio-seen", "crates/helio-core",
 ]
-checks = ["REC-32", "PAC-40"]
+checks = ["REC-32", "PAC-40", "SIT-01"]
 
 [[package]]
 id = "handover/tests"
@@ -1885,14 +1885,27 @@ checks = ["PRC-08"]
 covers = ["sentences"]
 
 [[package]]
+id = "handover/entries"
+title = "Keep the schedule"
+lane = "core"
+who = "builder"
+size = "M"
+what = "The entries of the schedule, the line at each Site, what holds an entry, and the forecast that every date on the Manifest comes from. Also the hours of the pad and of the assembly building."
+needs = ["handover/interfaces", "ground/doc-sites", "handover/tests"]
+owns = ["crates/helio-world-agency", "packs/base/sites/pad", "packs/base/sites/stand"]
+checks = ["SIT-02", "SIT-03", "SIT-04", "SIT-05", "SIT-07", "SIT-09", "SIT-10"]
+covers = ["place-manifest"]
+
+[[package]]
 id = "handover/schedule"
 title = "Build the two-line schedule"
 lane = "interface"
 who = "builder"
 size = "M"
-what = "The first Manifest, along which the Run Ahead of the Stand carries the clock."
-needs = ["handover/interfaces", "ground/doc-sites", "handover/tests"]
+what = "The first Manifest: its chart, its lines and its list, along which the Run Ahead of the Stand carries the clock."
+needs = ["handover/entries", "handover/tests"]
 owns = ["crates/helio-ui-manifest"]
+checks = ["SIT-11"]
 covers = ["place-manifest", "run-ahead"]
 
 [[package]]
@@ -1922,7 +1935,7 @@ owns = [
   "crates/helio-game", "crates/helio-save", "crates/helio-world", "crates/helio-sched",
   "crates/helio-driver", "crates/helio",
 ]
-checks = ["IFC-12", "REC-34", "REC-35", "REC-37", "PAC-42", "PAC-43", "PAC-44", "PAC-46", "PAC-47"]
+checks = ["IFC-12", "REC-34", "REC-35", "REC-37", "PAC-42", "PAC-43", "PAC-44", "PAC-46", "PAC-47", "SIT-06", "SIT-08", "SIT-12", "SIT-13"]
 
 [[package]]
 id = "handover/headless"

@@ -1,5 +1,7 @@
 //! Motion around one body in closed form, on an ellipse. The answer that a numerical flight is compared with.
 
+use helio_math::{cos, sin};
+
 use crate::vector::{Vector, dot, length, plus, times};
 
 #[derive(Clone, Copy, Debug)]
@@ -67,9 +69,12 @@ impl Ellipse {
 
 /// A state at periapsis from the lowest and highest distance and three turns in radians: tilt of the orbit, the direction
 /// in which it rises through the plane of the first two axes, and the angle from there to periapsis.
+///
+/// With the sine of `helio-math`, so a flight starts alike on every machine, down to the last bit. The systems' own differ
+/// there, and a day later the flight has made micrometers of that (docs/tech/evidence/x08-same-bits.md).
 pub fn at_periapsis(low: f64, high: f64, tilt: f64, node: f64, along: f64, gm: f64) -> State {
     let speed = (2.0 * gm * high / (low * (low + high))).sqrt();
-    let ((st, ct), (sn, cn), (sa, ca)) = (tilt.sin_cos(), node.sin_cos(), along.sin_cos());
+    let ((st, ct), (sn, cn), (sa, ca)) = ((sin(tilt), cos(tilt)), (sin(node), cos(node)), (sin(along), cos(along)));
     let out = [cn * ca - sn * sa * ct, sn * ca + cn * sa * ct, sa * st];
     let ahead = [-cn * sa - sn * ca * ct, -sn * sa + cn * ca * ct, ca * st];
     State { r: times(low, out), v: times(speed, ahead) }

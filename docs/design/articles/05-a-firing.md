@@ -84,11 +84,11 @@ The Site gives the values, and the default of each is the first stand's:
 schema = "site/1"
 id     = "base.stand"
 
-[position]                          # to be replaced when the Sites document chooses a place
+[position]                          # SIT 3.1
 body      = "base.earth"
-latitude  = "30 deg"
-longitude = "-90 deg"
-height    = "0 m"
+latitude  = "28.47 deg"
+longitude = "-80.58 deg"
+height    = "3 m"
 
 [works.stand]
 type   = "base.test-stand"
@@ -125,17 +125,17 @@ shortest = "0.5 d"
 
 The other jobs of 5.7 follow in the same form. `hours` is what the Site itself adds, and 0 if left out. `after` names the job before, or `firing`, and is left out where nothing comes before.
 
-**The assembly building** is a Site of its own (GDD 11.2, CAM 2.7), in `packs/base/sites/stand/assembly-building.site.toml`, at the same place:
+**The assembly building** is a Site of its own (GDD 11.2, CAM 2.7), in `packs/base/sites/stand/assembly-building.site.toml`, 2 km north of it:
 
 ```toml
 schema = "site/1"
 id     = "base.assembly-building"
 
-[position]
+[position]                          # SIT 3.1
 body      = "base.earth"
-latitude  = "30 deg"
-longitude = "-90 deg"
-height    = "0 m"
+latitude  = "28.49 deg"
+longitude = "-80.58 deg"
+height    = "3 m"
 
 [crews]
 assembly = { people = 40, each = "8 h" }
@@ -145,6 +145,22 @@ fitters  = { people = 40, each = "8 h" }     # so that a sensor doesn't wait beh
 crew     = "assembly"
 
 [jobs.fit_sensor]                   # on a finished unit (1.4)
+crew     = "fitters"
+shortest = "0.5 d"
+
+[jobs.inspect]                      # what came back from a flight: this and the next three (SIT 3.5)
+crew     = "fitters"
+shortest = "1 d"
+
+[jobs.teardown]                     # 10.3
+crew     = "fitters"
+shortest = "1 d"
+
+[jobs.overhaul]                     # 10.4
+crew     = "fitters"
+shortest = "2 d"
+
+[jobs.refit]                        # 10.4
 crew     = "fitters"
 shortest = "0.5 d"
 ```
@@ -391,7 +407,7 @@ One firing in five to six days is a brisk pace for the time. The Army's Redstone
 - **What the inspection finds may come after the start.** It stops a clock that runs fast, and stands on the panel of the go until the go is given ([Procedures, 3.4](../procedures/03-commit-gates.md#34-the-panel-of-a-gate)). Whoever then wants another plan stops the test. That costs nothing as long as none of its jobs has begun.
 - **If it finds a unit of the waiting count lost,** though no sensor had shown it, the count ends by itself, also at no cost ([Procedures, 4.4](../procedures/04-running-a-test.md#44-stopping-the-test)). If it finds another unit lost, `repair` goes in before the count, and if it was the engine, `refit` falls away. The dates move by that, up to two days. They would have moved by the same if the player had waited.
 
-**In the assembly building** two jobs run beside these (5.3). `build` takes the hours of a unit (1.9). `fit_sensor` takes 8 hours for each sensor fitted to a finished unit or taken off it, and at least half a day. If that unit is on the stand, the stand waits for it.
+**In the assembly building** two jobs run beside these (5.3). `build` takes the hours of a unit (1.9). `fit_sensor` takes 8 hours for each sensor fitted to a finished unit or taken off it, and at least half a day. If that unit is on the stand, the stand waits for it. What comes back from a flight adds four more, by the same fitters: `inspect`, `teardown`, `overhaul` and `refit` (SIT 3.5).
 
 **If it breaks,** the Site adds one job after `inspect`. It is booked when the test has ended, so that every date shown from then on contains it, and only a loss that nobody had seen adds it when the inspection finds it. The worst thing on the record decides which:
 

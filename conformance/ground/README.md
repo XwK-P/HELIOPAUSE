@@ -1,6 +1,6 @@
 # Tests of the 120 AU probe and the first console panel
 
-These tests were written before the code, by someone who doesn't write the code. They use no function of the game. They run two programs, talk to them in lines of JSON, and report what they measure. The limits are in the [register](../register/ground), as for every check.
+These tests were written before the code, by someone who doesn't write the code. They use no function of the game but the sine and cosine of `helio-math`, and those only to set the lowest point of a test orbit alike on every machine. Where the orbit leads from there is worked out without them. The tests run two programs, talk to them in lines of JSON, and report what they measure. The limits are in the [register](../register/ground), as for every check.
 
 - **The probe** is `helio drive` and `helio run`. It proves the clock, the planets, the coasting integrator, the search for events and the hash.
 - **The panel** is an example program of `helio-ui-console`. It proves that needles and switches act only through views and commands.

@@ -875,6 +875,19 @@ SAV-25 = { in = "docs/tech/04-saves-and-replay.md", words = "b12cb30e" }
 SAV-26 = { in = "docs/tech/04-saves-and-replay.md", words = "c1650a93" }
 SAV-27 = { in = "docs/tech/04-saves-and-replay.md", words = "2df5d6b3" }
 SAV-28 = { in = "docs/tech/04-saves-and-replay.md", words = "46600564" }
+SIT-01 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "e0e12c12" }
+SIT-02 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "2e87d953" }
+SIT-03 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "4f92b50f" }
+SIT-04 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "8afbfb35" }
+SIT-05 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "3950f523" }
+SIT-06 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "ea7d03f0" }
+SIT-07 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "211657ec" }
+SIT-08 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "2ab1edc2" }
+SIT-09 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "d4b85811" }
+SIT-10 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "3593e8ae" }
+SIT-11 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "e0948d14" }
+SIT-12 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "1dc33ad4" }
+SIT-13 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "4a91abe7" }
 SRF-V10a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0 kN", words = "5ebfb52f" }
 SRF-V10b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "10⁻⁶ m", words = "0ada5f31" }
 SRF-V11a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "5% of the upper end", words = "0c7a2f9f" }

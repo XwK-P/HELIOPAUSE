@@ -60,7 +60,7 @@ It ran once on each machine. All 37,295 answers agree: 19,244 of the landings, 1
 
 When the acceptance tests first ran on the four machines, 21 rows about the game differed a little between them. One was an orbit, ORB-V1a: the Mac was 0.11341948 m from the known answer and the others 0.11341638 m.
 
-That comes from the test and not from the game. The test computes the orbit's start with the system's own sine and cosine. We changed the last bit of one of the six numbers of that start on Linux. Linux then measured 0.11341948156583234 m, the Mac's result to the last digit. The same orbit, started from written numbers, is among the flights above and agrees everywhere.
+That comes from the test and not from the game. The test computed the orbit's start with the system's own sine and cosine. We changed the last bit of one of the six numbers of that start on Linux. Linux then measured 0.11341948156583234 m, the Mac's result to the last digit. The same orbit, started from written numbers, is among the flights above and agrees everywhere. The test now takes the start from `helio-math`.
 
 We haven't traced the other 20. 19 are measurements of sound that differ by 0.0002 or less, and one is a gauge's error at the 13th decimal. None changes whether its row passes. Whoever wants a test to give one number everywhere takes its sines from `helio-math`. Some tests of our own merge rules also came out differently on the Mac and on Windows. They calculate nothing of the game, so they are no part of this question.
 
