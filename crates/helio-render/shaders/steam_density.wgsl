@@ -2,6 +2,9 @@
 // The including shader declares `flow`, `cover`, `inward`, `drift_a`, `drift_b` and `billows`.
 //!include steam_grid
 
+// Billows with their finest folds, torn rims and deeper shade, for the fastest graphics cards.
+override FINEST: bool = false;
+
 const THICKNESS: f32 = 300.0;   // extinction per share of steam, 1/m: fresh droplets of 3 to 4 micrometers
 const THICKEST: f32 = 14.0;     // no steam hides more than this, 1/m
 const DRY: f32 = 0.0040;        // the air dissolves steam this thin, and sooner in the creases
@@ -55,9 +58,25 @@ fn eddy_size(p: vec3f) -> f32 {
     return 0.8 + 0.16 * length(max(abs(p - steam.exit) - vec3f(2.0, 1.0, 1.0), vec3f(0.0)));
 }
 
-// One look at the tile where the air now at `p` was when the layer was laid down.
-// x: how far above the average, y: how much lies in the largest billows.
-fn billow_layer(q: vec3f, eddy: f32, blur: f32) -> f32 {
+// Eddies wind the billows up: each place is looked up a little aside, by a vector that turns within a billow's size. It
+// belongs to the layer, and so it goes with the air.
+fn bent(q: vec3f, eddy: f32, blur: f32) -> vec3f {
+    let size = clamp(0.8 * eddy, 0.6, 5.0);
+    let at = q / (size * 5.0);
+    let level = log2(max(blur / (size * 5.0) * f32(textureDimensions(billows).x), 1.0));
+    let turn = vec3f(textureSampleLevel(billows, linear_repeat, at, level).x,
+        textureSampleLevel(billows, linear_repeat, at.yzx + 0.37, level).x,
+        textureSampleLevel(billows, linear_repeat, at.zxy + 0.71, level).x);
+    return (turn - MIDDLE) * size * 0.42;
+}
+
+// How far the billows at `place` stand out from the average, in one look at the tile where the air now there was when the
+// layer was laid down.
+fn billow_layer(place: vec3f, eddy: f32, blur: f32) -> f32 {
+    var bend = vec3f(0.0);
+    if FINEST { bend = bent(place, eddy, blur); }
+    // The large billows bend less, and the finer ones on them more.
+    let q = place + 0.35 * bend;
     let texels = f32(textureDimensions(billows).x) / TILE;
     let lump = TILE / 5.0;
     let sizes = lump * vec4f(1.0, 0.5, 0.25, 0.125);
@@ -76,12 +95,24 @@ fn billow_layer(q: vec3f, eddy: f32, blur: f32) -> f32 {
         sum += dot(large - MIDDLE, c);
         total += dot(c, c);
     }
+    // Large billows keep a smooth face, and tear at their rims.
+    var torn = 1.0;
+    if FINEST { torn = mix(1.0, 0.35, smoothstep(-0.2, 0.9, sum / sqrt(total))); }
     if blur < 0.4 {
-        let turned = vec3f(q.x * 0.8 + q.z * 0.6, q.y, q.z * 0.8 - q.x * 0.6) + 3.1;
+        let r = place + bend;
+        let turned = vec3f(r.x * 0.8 + r.z * 0.6, r.y, r.z * 0.8 - r.x * 0.6) + 3.1;
         let fine = textureSampleLevel(billows, linear_repeat, turned * FINE / TILE, log2(max(blur * FINE * texels, 1.0)));
         let small = sizes / FINE;
         let b = pow(small / eddy, vec4f(SLOPE)) * smoothstep(vec4f(2.2 * eddy), vec4f(0.8 * eddy), small);
-        sum += dot(fine - MIDDLE, b);
+        sum += torn * dot(fine - MIDDLE, b);
+        total += dot(b, b);
+    }
+    if FINEST && blur < 0.08 {
+        let r = place + 1.3 * bend;
+        let turned = vec3f(r.y, r.x * 0.6 + r.z * 0.8, r.z * 0.6 - r.x * 0.8) + 9.7;
+        let folds = textureSampleLevel(billows, linear_repeat, turned * FINE * FINE / TILE, log2(max(blur * FINE * FINE * texels, 1.0)));
+        let b = pow(sizes / (FINE * FINE) / eddy, vec4f(SLOPE));
+        sum += torn * dot(folds - MIDDLE, b);
         total += dot(b, b);
     }
     return sum / sqrt(total);

@@ -41,7 +41,8 @@ struct March {
     half: f32,      // where it has taken half of the light, or 0
     steps: u32,
     lit: f32,       // how much this billow let through to the last step,
-    second: f32,    // and how much the next one shaded it
+    second: f32,    // and how much the next one shaded it,
+    third: f32,     // and one farther toward the light
 }
 
 fn cross_box(origin: vec3f, dir: vec3f) -> vec2f {
@@ -88,17 +89,21 @@ fn steam_glow(m: ptr<function, March>, p: vec3f, uv: vec3f, dir: vec3f, here: Lo
     let inside = textureSampleLevel(inward, linear_clamp, uv, 0.0).xyz;
     let along = l - inside * dot(l, inside) / max(dot(inside, inside), 0.01);
     let aside = normalize(mix(along - 0.5 * inside + vec3f(0.0, 0.3, 0.0), l, lit) + vec3f(0.0, 1e-4, 0.0));
-    if (*m).open > 0.8 { (*m).second = hides(p + aside * far, far, footprint); }
-    let second = (*m).second;
-    let shadow = lit * (1.0 - 0.7 * second);
-    let relief = mix(mix(1.0, 0.3, second), 1.0, lit);
+    if (*m).open > 0.8 {
+        (*m).second = hides(p + aside * far, far, footprint);
+        if FINEST { (*m).third = hides(p + l * 1.5 * eddy, eddy, 0.2 * eddy); }
+    }
+    let second = max((*m).second, 0.9 * (*m).third);
+    let shadow = lit * (1.0 - select(0.7, 0.85, FINEST) * second);
+    let relief = mix(mix(1.0, select(0.3, 0.18, FINEST), second), select(1.0, 1.1, FINEST), lit) * (1.0 - 0.35 * (*m).third * one_sided);
     let c = dot(l, dir);
     let phase = 0.3 * forward(c, 0.8 * one_sided) + 0.7 * forward(c, 0.25 * one_sided);
     let fold = mix(0.35, 1.0, smoothstep(0.0, 0.7, here.crest));
     // On the cloud's far side no light comes straight, and what has wandered through reaches every side of a billow.
     let straight = luminance(sharp) / max(luminance(sharp) + 0.3 * luminance(soft), 1e-9);
     // The light grid itself knows the shade behind the largest billows, so little is added there.
-    let sided = min(one_sided * 1.6, mix(0.85, 0.4, large)) * mix(0.3, 1.0, straight);
+    let most = select(mix(0.85, 0.4, large), mix(0.9, 0.75, large), FINEST);
+    let sided = min(one_sided * 1.6, most) * mix(select(0.3, 0.4, FINEST), 1.0, straight);
     // Its creases are what shapes it there, and in the shade of another billow.
     let shape = mix(mix(0.3, 1.1, smoothstep(0.2, 0.95, here.crest)), fold, straight * shadow);
     return shape * soft * relief * mix(1.0, shadow, sided) * 1.5 + fold * sharp * phase * shadow;
@@ -210,9 +215,9 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     let noise = pixel_noise(id.xy);
     let start = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
 
-    var front = March(start, vec3f(0.0), 1.0, 0.0, 0.0, 0u, 1.0, 0.0);
+    var front = March(start, vec3f(0.0), 1.0, 0.0, 0.0, 0u, 1.0, 0.0, 0.0);
     walk(&front, ray, split);
-    var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, 0.0, front.steps, front.lit, front.second);
+    var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, 0.0, front.steps, front.lit, front.second, front.third);
     if front.open > 0.012 { walk(&back, ray, end); }
     let first = select(vec2f(front.first, back.first), vec2f(1e9), vec2f(front.first, back.first) <= vec2f(0.0));
     let lamps = beams(frame.camera, dir, min(air_begins(dir), split), split, end, first, vec2f(front.open, back.open), noise);

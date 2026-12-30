@@ -75,12 +75,15 @@ impl Quality {
     pub const MINIMUM: Quality = Quality { shadow_resolution: 512, steam: SteamQuality::MINIMUM };
     pub const RECOMMENDED: Quality = Quality { shadow_resolution: 1024, steam: SteamQuality::RECOMMENDED };
     pub const HIGH: Quality = Quality { shadow_resolution: 1024, steam: SteamQuality::HIGH };
+    /// High with a finer cloud, for the fastest graphics cards.
+    pub const ULTRA: Quality = Quality { shadow_resolution: 1024, steam: SteamQuality::ULTRA };
     /// For checks on a machine without a graphics card.
     pub const CHECK: Quality = Quality { shadow_resolution: 256, steam: SteamQuality::CHECK };
 }
 
 /// The choices for players, by name.
-pub const QUALITIES: [(&str, Quality); 3] = [("Minimum", Quality::MINIMUM), ("Recommended", Quality::RECOMMENDED), ("High", Quality::HIGH)];
+pub const QUALITIES: [(&str, Quality); 4] =
+    [("Minimum", Quality::MINIMUM), ("Recommended", Quality::RECOMMENDED), ("High", Quality::HIGH), ("Ultra", Quality::ULTRA)];
 
 /// What stands on the site and never changes.
 #[derive(Clone, Copy, Debug)]

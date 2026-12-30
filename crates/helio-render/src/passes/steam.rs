@@ -30,7 +30,12 @@ const LAYER_LIFE: f32 = 1.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SteamQuality {
+    /// Of the grid for the light in the cloud and for all that changes slowly from place to place.
     pub cells: [u32; 3],
+    /// Of the grid that the air moves in: the same one, or a finer one.
+    pub flow_cells: [u32; 3],
+    /// Whether billows are drawn with their finest folds, torn rims and deeper shade. `FINEST` in shaders/steam_density.wgsl.
+    pub finest: bool,
     /// Cells of the noise tile along one side.
     pub noise: u32,
     /// Sweeps of the scattered light each time it is worked out.
@@ -44,11 +49,21 @@ pub struct SteamQuality {
 }
 
 impl SteamQuality {
-    pub const MINIMUM: SteamQuality = SteamQuality { cells: [144, 72, 88], noise: 128, light_sweeps: 5, march_scale: 2, every_ray: false, march_steps: 96 };
-    pub const RECOMMENDED: SteamQuality =
-        SteamQuality { cells: [192, 96, 112], noise: 128, light_sweeps: 6, march_scale: 2, every_ray: false, march_steps: 128 };
+    pub const MINIMUM: SteamQuality = SteamQuality { light_sweeps: 5, march_steps: 96, ..SteamQuality::even([144, 72, 88]) };
+    pub const RECOMMENDED: SteamQuality = SteamQuality::even([192, 96, 112]);
     pub const HIGH: SteamQuality = SteamQuality { march_scale: 1, every_ray: true, ..SteamQuality::RECOMMENDED };
-    pub const CHECK: SteamQuality = SteamQuality { cells: [96, 48, 56], noise: 64, light_sweeps: 8, march_scale: 2, every_ray: false, march_steps: 96 };
+    pub const ULTRA: SteamQuality = SteamQuality { flow_cells: [288, 144, 168], finest: true, ..SteamQuality::HIGH };
+    pub const CHECK: SteamQuality = SteamQuality { noise: 64, light_sweeps: 8, march_steps: 96, ..SteamQuality::even([96, 48, 56]) };
+
+    /// One grid for everything.
+    pub const fn even(cells: [u32; 3]) -> SteamQuality {
+        SteamQuality { cells, flow_cells: cells, finest: false, noise: 128, light_sweeps: 6, march_scale: 2, every_ray: false, march_steps: 128 }
+    }
+
+    /// Values for the constants of shaders/steam_density.wgsl.
+    pub fn constants(&self) -> [(&'static str, f64); 1] {
+        [("FINEST", f64::from(u8::from(self.finest)))]
+    }
 }
 
 #[repr(C)]
@@ -118,7 +133,7 @@ impl SteamFields {
         SteamFields {
             uniform: gpu.uniform("steam", state),
             axes: gpu.buffer_with("steam axes", bytemuck::cast_slice(&grid.axes()), BufferUsages::STORAGE),
-            flow: image("steam flow", quality.cells),
+            flow: image("steam flow", quality.flow_cells),
             cover: image("steam cover", quarter),
             inward: image("steam inward", quarter),
             drift: [image("steam drift a", half), image("steam drift b", half)],
@@ -131,6 +146,7 @@ impl SteamFields {
 
 pub struct Steam {
     pub quality: SteamQuality,
+    pub grid: SteamGrid,
     /// The cloud as the picture shows it, since its last whole step.
     pub state: SteamUniform,
     /// The step in the making, and how many parts of its work are done.
@@ -153,10 +169,11 @@ pub struct Steam {
 
 impl Steam {
     pub fn new(gpu: &Gpu, layout: &StandLayout, engine: &EngineShape, quality: SteamQuality) -> Steam {
-        let grid = SteamGrid::new(quality.cells, layout);
-        let state = grid.uniform(layout, engine);
+        let grid = SteamGrid::new(quality.flow_cells, layout);
+        let state = grid.uniform(quality.cells, layout, engine);
         let half = quality.cells.map(|c| c / 2);
         let quarter = quality.cells.map(|c| c / 4);
+        let air = quality.flow_cells;
         let image = |label, size| gpu.grid(label, size, GRID);
         let fields = SteamFields::new(gpu, &grid, &state, quality);
         let clamp = linear_clamp(gpu);
@@ -166,7 +183,7 @@ impl Steam {
         let shared_layout = gpu.layout("steam", ShaderStages::COMPUTE, &shared_binds);
         let shared = gpu.bind("steam", &shared_layout, &shared_binds);
 
-        let (ahead, next, spin) = (image("steam ahead", quality.cells), image("steam next", quality.cells), image("steam spin", quality.cells));
+        let (ahead, next, spin) = (image("steam ahead", air), image("steam next", air), image("steam spin", air));
         let rough = image("steam rough cover", quarter);
         let carried = [image("steam carried a", half), image("steam carried b", half)];
 
@@ -180,10 +197,10 @@ impl Steam {
             Task { pipeline: gpu.compute(module, entry, &[&shared_layout, &layout]), group, size }
         };
         Steam {
-            advect: task(&sim, "advect", quality.cells, &[Some(read(&fields.flow)), None, None, None, Some(write(&ahead))]),
-            push: task(&sim, "push", quality.cells, &[Some(read(&fields.flow)), Some(read(&ahead)), Some(read(&spin)), None, Some(write(&next))]),
-            measure: task(&sim, "measure", quality.cells, &[Some(read(&next)), None, None, None, Some(write(&spin)), Some(Bind::StorageRw(&fields.source))]),
-            project: task(&sim, "project", quality.cells, &[Some(read(&next)), None, None, Some(Bind::Storage(&fields.pressure)), Some(write(&fields.flow))]),
+            advect: task(&sim, "advect", air, &[Some(read(&fields.flow)), None, None, None, Some(write(&ahead))]),
+            push: task(&sim, "push", air, &[Some(read(&fields.flow)), Some(read(&ahead)), Some(read(&spin)), None, Some(write(&next))]),
+            measure: task(&sim, "measure", air, &[Some(read(&next)), None, None, None, Some(write(&spin)), Some(Bind::StorageRw(&fields.source))]),
+            project: task(&sim, "project", air, &[Some(read(&next)), None, None, Some(Bind::Storage(&fields.pressure)), Some(write(&fields.flow))]),
             carry: task(
                 &moving,
                 "carry",
@@ -194,6 +211,7 @@ impl Steam {
             widen: task(&moving, "widen", quarter, &[None, None, None, Some(write(&fields.cover)), Some(write(&fields.inward)), Some(read(&rough))]),
             solver: Solver::new(gpu, &grid, &fields, &next_buffer, &gates),
             quality,
+            grid,
             state,
             next: state,
             done: 0,

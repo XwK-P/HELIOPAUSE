@@ -45,6 +45,8 @@ pub struct SteamUniform {
     pub spare: [f32; 2],
     pub turbine: Vec4,
     pub clusters: [Vec4; 4],
+    pub flow_cells: Vec3,
+    pub spare_end: f32,
 }
 
 /// Cells get larger with the distance from `center`, along each axis on its own.
@@ -107,8 +109,10 @@ impl SteamGrid {
         out
     }
 
-    pub fn uniform(&self, layout: &StandLayout, engine: &EngineShape) -> SteamUniform {
-        let cells = Vec3::from_array(self.cells.map(|c| c as f32));
+    /// What the shaders know when the air moves in this grid, and light and the rest lie in one of `cells`.
+    pub fn uniform(&self, cells: [u32; 3], layout: &StandLayout, engine: &EngineShape) -> SteamUniform {
+        let count = |cells: [u32; 3]| Vec3::from_array(cells.map(|c| c as f32));
+        let cells = count(cells);
         SteamUniform {
             center: self.center,
             stretch: self.stretch,
@@ -116,6 +120,7 @@ impl SteamGrid {
             span: self.span,
             cells,
             light_cells: cells * 0.5,
+            flow_cells: count(self.cells),
             nozzle: v3(layout.nozzle_exit),
             nozzle_radius: engine.exit_radius as f32,
             impact: v3(layout.impact),

@@ -80,14 +80,17 @@ fn thickest(@builtin(global_invocation_id) id: vec3u) {
     if any(id >= n) { return; }
     var most = 0.0;
     var sum = 0.0;
-    for (var k = 0u; k < 8u; k++) {
-        let at = vec3f(id * 4u) + vec3f(vec3u(k & 1u, (k >> 1u) & 1u, k >> 2u)) * 2.0 + 1.0;
+    // Each look lies between the flow's own cells and finds the mean of eight.
+    let side = u32(round(2.0 * steam.flow_cells.x / steam.cells.x));
+    let looks = side * side * side;
+    for (var k = 0u; k < looks; k++) {
+        let at = vec3f(id * 4u) + (vec3f(vec3u(k % side, k / side % side, k / side / side)) + 0.5) * (4.0 / f32(side));
         let w = abs(textureSampleLevel(flow, linear_clamp, at / steam.cells, 0.0).w);
         most = max(most, w);
         sum += w;
     }
     // y: how much of the block is steam.
-    textureStore(out_a, id, select(vec4f(0.0), vec4f(most, sum / 8.0 / most, 0.0, 0.0), most > 0.002));
+    textureStore(out_a, id, select(vec4f(0.0), vec4f(most, sum / f32(looks) / most, 0.0, 0.0), most > 0.002));
 }
 
 // x: smooth level of the steam nearby. y: the most there can be within a block, for skipping.

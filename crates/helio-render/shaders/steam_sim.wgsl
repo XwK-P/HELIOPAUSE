@@ -29,7 +29,7 @@ const BLOCK: f32 = 1.6;         // length of the region that throws the steam, m
 struct Cell { center: vec3f, size: vec3f }
 
 fn cell(id: vec3u) -> Cell {
-    let n = vec3u(steam.cells);
+    let n = vec3u(steam.flow_cells);
     let x = axes[id.x];
     let y = axes[n.x + id.y];
     let z = axes[n.x + n.y + id.z];
@@ -51,7 +51,7 @@ fn departure(p: vec3f, v: vec3f) -> vec3f {
 
 @compute @workgroup_size(4, 4, 4)
 fn advect(@builtin(global_invocation_id) id: vec3u) {
-    if any(id >= vec3u(steam.cells)) { return; }
+    if any(id >= vec3u(steam.flow_cells)) { return; }
     let p = cell(id).center;
     if steam.tick < 0.5 { textureStore(out_flow, id, still_air(p)); return; }
     let v = textureLoad(flow, id, 0).xyz;
@@ -67,8 +67,8 @@ fn corrected(id: vec3u, p: vec3f, now: vec4f, moved: vec4f) -> vec4f {
     let back = sample_flow(ahead, p + steam.dt * moved.xyz);
     let start_at = grid_uv(departure(p, now.xyz));
     if any(start_at < vec3f(0.0)) || any(start_at > vec3f(1.0)) { return moved; }
-    let base = vec3i(floor(start_at * steam.cells - 0.5));
-    let last = vec3i(steam.cells) - 1;
+    let base = vec3i(floor(start_at * steam.flow_cells - 0.5));
+    let last = vec3i(steam.flow_cells) - 1;
     var low = vec4f(1e9);
     var high = vec4f(-1e9);
     for (var i = 0; i < 8; i++) {
@@ -84,7 +84,7 @@ fn corrected(id: vec3u, p: vec3f, now: vec4f, moved: vec4f) -> vec4f {
 // Keeps small eddies turning that the grid would otherwise smear out.
 fn confinement(id: vec3u, size: vec3f) -> vec3f {
     let at = vec3i(id);
-    let last = vec3i(steam.cells) - 1;
+    let last = vec3i(steam.flow_cells) - 1;
     let w = textureLoad(spin, at, 0);
     let g = vec3f(
         textureLoad(spin, min(at + vec3i(1, 0, 0), last), 0).w - textureLoad(spin, max(at - vec3i(1, 0, 0), vec3i(0)), 0).w,
@@ -170,7 +170,7 @@ fn boil(p: vec3f) -> vec4f {
 
 // Cold vapor falling from the tank's vent and, before ignition, from the nozzle.
 fn cold(p: vec3f) -> Source {
-    let h = cell_size(p);
+    let h = flow_cell_size(p);
     let a = p - steam.vent_place - vec3f(0.0, 0.25, 0.0);
     let vent_size = max(vec3f(0.35), h * 0.9);
     let vent = exp(-dot(a / vent_size, a / vent_size)) * steam.vent;
@@ -183,7 +183,7 @@ fn cold(p: vec3f) -> Source {
 
 // The turbine's exhaust blows down from its pipe and turns white a few pipe widths below it.
 fn turbine_jet(p: vec3f) -> Source {
-    let size = max(vec3f(0.3), cell_size(p) * 0.9);
+    let size = max(vec3f(0.3), flow_cell_size(p) * 0.9);
     let d = (p - steam.turbine.xyz + vec3f(0.0, 0.5, 0.0)) / size;
     return Source(exp(-dot(d, d)) * smoothstep(0.02, 0.2, steam.turbine.w), vec4f(0.0, -12.0, 0.0, 0.28 * steam.turbine.w));
 }
@@ -210,7 +210,7 @@ fn blend(f: vec4f, s: Source) -> vec4f {
 
 @compute @workgroup_size(4, 4, 4)
 fn push(@builtin(global_invocation_id) id: vec3u) {
-    if any(id >= vec3u(steam.cells)) { return; }
+    if any(id >= vec3u(steam.flow_cells)) { return; }
     let c = cell(id);
     let p = c.center;
     if walls(id, c).solid { textureStore(out_flow, id, vec4f(0.0)); return; }
@@ -245,14 +245,14 @@ fn push(@builtin(global_invocation_id) id: vec3u) {
 fn walls(id: vec3u, c: Cell) -> Faces {
     let ground = vec3f(1.0, f32(id.y > 0u), 1.0);
     if !near_solids(c.center, c.size) { return Faces(ground, vec3f(1.0), false); }
-    let n = vec3u(steam.cells);
+    let n = vec3u(steam.flow_cells);
     return faces(id.x + n.x * (id.y + n.y * id.z), n.x, n.x * n.y);
 }
 
 // Divergence for the pressure solver, and the spin that `push` feeds next time.
 @compute @workgroup_size(4, 4, 4)
 fn measure(@builtin(global_invocation_id) id: vec3u) {
-    let n = vec3u(steam.cells);
+    let n = vec3u(steam.flow_cells);
     if any(id >= n) { return; }
     let c = cell(id);
     let at = vec3i(id);
@@ -292,7 +292,7 @@ fn pressure_at(at: vec3i, n: vec3i) -> f32 {
 // Takes the pressure's slope from the velocity.
 @compute @workgroup_size(4, 4, 4)
 fn project(@builtin(global_invocation_id) id: vec3u) {
-    let n = vec3i(steam.cells);
+    let n = vec3i(steam.flow_cells);
     let at = vec3i(id);
     if any(at >= n) { return; }
     let c = cell(id);

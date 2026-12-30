@@ -35,6 +35,7 @@ struct Steam {
     spare: vec2f,
     turbine: vec4f,         // where the turbine's exhaust pipe ends, and its flow, kg/s
     clusters: array<vec4f, 4>,  // brightness-weighted places of the fire's parts
+    flow_cells: vec3f,      // of the grid that the air moves in, which may be finer than `cells`
 }
 
 // Which of the fire's four parts an emitter belongs to.
@@ -65,6 +66,9 @@ fn cell_size(p: vec3f) -> vec3f {
     let d = (p - steam.center) / steam.stretch;
     return steam.stretch * steam.span / steam.cells * sqrt(1.0 + d * d);
 }
+
+// The same for the grid that the air moves in.
+fn flow_cell_size(p: vec3f) -> vec3f { return cell_size(p) * (steam.cells / steam.flow_cells); }
 
 fn box_low() -> vec3f { return grid_point(vec3f(0.0)); }
 fn box_high() -> vec3f { return grid_point(vec3f(1.0)); }

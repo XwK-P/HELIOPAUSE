@@ -130,11 +130,9 @@ fn scatter(half_id: vec3u, color: u32) {
     let id = vec3u(half_id.x * 2u + ((half_id.y + half_id.z + color) & 1u), half_id.yz);
     if outside(id) { return; }
     let n = vec3u(steam.light_cells);
-    let full = vec3u(steam.cells);
-    let start = full.x + full.y + full.z;
-    let x = axes[start + id.x];
-    let y = axes[start + n.x + id.y];
-    let z = axes[start + n.x + n.y + id.z];
+    let x = axes[id.x];
+    let y = axes[n.x + id.y];
+    let z = axes[n.x + n.y + id.z];
     let i = index(id, n);
     let here = spread[i];
     let d = spreading(here.w);
