@@ -1,0 +1,746 @@
+# What the Stand sounds like, measured by conformance/stand-picture.
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest pressure outside in a vacuum from the roar"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. The largest of listeners at 30, 60, 150 and 1,000 m. No measurement if the same thing is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest pressure outside in a vacuum from the pumps"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. The largest of listeners at 30, 60, 150 and 1,000 m. No measurement if the same thing is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest pressure outside in a vacuum from the turbine's steam"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. The largest of listeners at 30, 60, 150 and 1,000 m. No measurement if the same thing is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest pressure outside in a vacuum from the oxygen that chills the engine"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. The largest of listeners at 30, 60, 150 and 1,000 m. No measurement if the same thing is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest pressure outside in a vacuum from the igniter"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. The largest of listeners at 30, 60, 150 and 1,000 m. No measurement if the same thing is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest pressure outside in a vacuum from the leftover flame"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. The largest of listeners at 30, 60, 150 and 1,000 m. No measurement if the same thing is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest pressure outside in a vacuum from the water"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. The largest of listeners at 30, 60, 150 and 1,000 m. No measurement if the same thing is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest pressure outside in a vacuum from the tank's vent"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. The largest of listeners at 30, 60, 150 and 1,000 m. No measurement if the same thing is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest pressure outside in a vacuum from a burst"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. The largest of listeners at 30, 60, 150 and 1,000 m. No measurement if the same thing is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest pressure outside in a vacuum from a fireball"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. The largest of listeners at 30, 60, 150 and 1,000 m. No measurement if the same thing is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest pressure outside in a vacuum from a flame through a wall"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. The largest of listeners at 30, 60, 150 and 1,000 m. No measurement if the same thing is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest pressure outside in a vacuum from something shed"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. The largest of listeners at 30, 60, 150 and 1,000 m. No measurement if the same thing is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest pressure outside in a vacuum without a temperature, with everything going on"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. A vacuum has no temperature, so the scene says 0 K, and with it 0 m/s for the speed of sound."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest pressure outside from 5 s after the air has gone, with everything going on"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says silence. Taken is 20 micropascals, the threshold of hearing, because a filter that rings out never quite reaches zero. After 5 s nothing is left on its way: sound needs 2.94 s to the farthest listener, at 1,000 m."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest sample at the speakers from the first firing in a vacuum"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. 1 is the loudest sample that speakers can play. No measurement if the recording is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest sample at the speakers from the lost engine in a vacuum"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. 1 is the loudest sample that speakers can play. No measurement if the recording is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "loudest sample at the speakers from the hard start in a vacuum"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Silence is zero. 1 is the loudest sample that speakers can play. No measurement if the recording is not heard in air either."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival of the pumps"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The largest of 18 cases: listeners at 30, 60, 150, 1,000 and 1,500 m and 60 m above the stand, at −20, 15 and 40 °C."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival of the turbine's steam"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The largest of 18 cases: listeners at 30, 60, 150, 1,000 and 1,500 m and 60 m above the stand, at −20, 15 and 40 °C."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival of the oxygen that chills the engine"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The largest of 18 cases: listeners at 30, 60, 150, 1,000 and 1,500 m and 60 m above the stand, at −20, 15 and 40 °C."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival of the igniter"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The largest of 18 cases: listeners at 30, 60, 150, 1,000 and 1,500 m and 60 m above the stand, at −20, 15 and 40 °C."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival of the leftover flame"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The largest of 18 cases: listeners at 30, 60, 150, 1,000 and 1,500 m and 60 m above the stand, at −20, 15 and 40 °C."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival of the water"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The largest of 18 cases: listeners at 30, 60, 150, 1,000 and 1,500 m and 60 m above the stand, at −20, 15 and 40 °C."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival of the tank's vent"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The largest of 18 cases: listeners at 30, 60, 150, 1,000 and 1,500 m and 60 m above the stand, at −20, 15 and 40 °C."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival of the roar"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The largest of 18 cases: listeners at 30, 60, 150, 1,000 and 1,500 m and 60 m above the stand, at −20, 15 and 40 °C."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival of a burst"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The largest of 18 cases: listeners at 30, 60, 150, 1,000 and 1,500 m and 60 m above the stand, at −20, 15 and 40 °C."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival of a fireball"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The largest of 18 cases: listeners at 30, 60, 150, 1,000 and 1,500 m and 60 m above the stand, at −20, 15 and 40 °C."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival of a flame through a wall"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The largest of 18 cases: listeners at 30, 60, 150, 1,000 and 1,500 m and 60 m above the stand, at −20, 15 and 40 °C."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival of something shed"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The largest of 18 cases: listeners at 30, 60, 150, 1,000 and 1,500 m and 60 m above the stand, at −20, 15 and 40 °C."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival of a burst with ten pictures a second"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The first picture with the burst comes 96 ms after it."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival at 1,000 m with 44,100 samples a second"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The largest of the roar, the pumps and a burst."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival at 1,000 m with 96,000 samples a second"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01. The largest of the roar, the pumps and a burst."
+
+[[check]]
+id       = "CON-15"
+quantity = "largest error of the arrival of a second burst, 0.12 s after the first and somewhere else"
+expected = 0
+within   = 0.021
+unit     = "s"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check doesn't say how long an audio block is. Taken are 1,024 samples at 48,000 a second, 0.021 s, as for AUD-01."
+
+[[check]]
+id       = "AUD-27"
+quantity = "largest change of the roar's pitch from a quarter to 10 times normal speed"
+expected = 0
+within   = 1
+unit     = "%"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The largest of four clocks: a quarter of normal speed, and 2, 5 and 10 times. The shift at which the spectrum of 200 s fits best over the one at normal speed."
+
+[[check]]
+id       = "AUD-27"
+quantity = "largest change of the pumps' pitch from a quarter to 10 times normal speed"
+expected = 0
+within   = 1
+unit     = "%"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The largest of four clocks: a quarter of normal speed, and 2, 5 and 10 times. The strongest tone in 20 s."
+
+[[check]]
+id       = "AUD-27"
+quantity = "largest change of the pitch of the turbine's steam from a quarter to 10 times normal speed"
+expected = 0
+within   = 1
+unit     = "%"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The largest of four clocks: a quarter of normal speed, and 2, 5 and 10 times. The shift at which the spectrum of 200 s fits best over the one at normal speed."
+
+[[check]]
+id       = "AUD-27"
+quantity = "largest change of the pitch of the oxygen that chills the engine from a quarter to 10 times normal speed"
+expected = 0
+within   = 1
+unit     = "%"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The largest of four clocks: a quarter of normal speed, and 2, 5 and 10 times. The shift at which the spectrum of 200 s fits best over the one at normal speed."
+
+[[check]]
+id       = "AUD-27"
+quantity = "largest change of the igniter's pitch from a quarter to 10 times normal speed"
+expected = 0
+within   = 1
+unit     = "%"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The largest of four clocks: a quarter of normal speed, and 2, 5 and 10 times. The shift at which the spectrum of 200 s fits best over the one at normal speed."
+
+[[check]]
+id       = "AUD-27"
+quantity = "largest change of the pitch of the leftover flame from a quarter to 10 times normal speed"
+expected = 0
+within   = 1
+unit     = "%"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The largest of four clocks: a quarter of normal speed, and 2, 5 and 10 times. The shift at which the spectrum of 200 s fits best over the one at normal speed."
+
+[[check]]
+id       = "AUD-27"
+quantity = "largest change of the water's pitch from a quarter to 10 times normal speed"
+expected = 0
+within   = 1
+unit     = "%"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The largest of four clocks: a quarter of normal speed, and 2, 5 and 10 times. The shift at which the spectrum of 200 s fits best over the one at normal speed."
+
+[[check]]
+id       = "AUD-27"
+quantity = "largest change of the pitch of the tank's vent from a quarter to 10 times normal speed"
+expected = 0
+within   = 1
+unit     = "%"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The largest of four clocks: a quarter of normal speed, and 2, 5 and 10 times. The shift at which the spectrum of 200 s fits best over the one at normal speed."
+
+[[check]]
+id       = "AUD-27"
+quantity = "loudest that is left of the roar above 10 times normal speed"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none. Taken is 20 micropascals, the threshold of hearing. The largest at 12, 100 and 100,000 times normal speed, once the clock has run that fast for four seconds."
+
+[[check]]
+id       = "AUD-27"
+quantity = "loudest that is left of the pumps above 10 times normal speed"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none. Taken is 20 micropascals, the threshold of hearing. The largest at 12, 100 and 100,000 times normal speed, once the clock has run that fast for four seconds."
+
+[[check]]
+id       = "AUD-27"
+quantity = "loudest that is left of the turbine's steam above 10 times normal speed"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none. Taken is 20 micropascals, the threshold of hearing. The largest at 12, 100 and 100,000 times normal speed, once the clock has run that fast for four seconds."
+
+[[check]]
+id       = "AUD-27"
+quantity = "loudest that is left of the oxygen that chills the engine above 10 times normal speed"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none. Taken is 20 micropascals, the threshold of hearing. The largest at 12, 100 and 100,000 times normal speed, once the clock has run that fast for four seconds."
+
+[[check]]
+id       = "AUD-27"
+quantity = "loudest that is left of the igniter above 10 times normal speed"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none. Taken is 20 micropascals, the threshold of hearing. The largest at 12, 100 and 100,000 times normal speed, once the clock has run that fast for four seconds."
+
+[[check]]
+id       = "AUD-27"
+quantity = "loudest that is left of the leftover flame above 10 times normal speed"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none. Taken is 20 micropascals, the threshold of hearing. The largest at 12, 100 and 100,000 times normal speed, once the clock has run that fast for four seconds."
+
+[[check]]
+id       = "AUD-27"
+quantity = "loudest that is left of the water above 10 times normal speed"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none. Taken is 20 micropascals, the threshold of hearing. The largest at 12, 100 and 100,000 times normal speed, once the clock has run that fast for four seconds."
+
+[[check]]
+id       = "AUD-27"
+quantity = "loudest that is left of the tank's vent above 10 times normal speed"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none. Taken is 20 micropascals, the threshold of hearing. The largest at 12, 100 and 100,000 times normal speed, once the clock has run that fast for four seconds."
+
+[[check]]
+id       = "AUD-27"
+quantity = "loudest that is heard of a burst above 10 times normal speed"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none. Taken is 20 micropascals, the threshold of hearing. The largest at 12 and 100 times normal speed."
+
+[[check]]
+id       = "AUD-27"
+quantity = "loudest that is heard of a fireball above 10 times normal speed"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none. Taken is 20 micropascals, the threshold of hearing. The largest at 12 and 100 times normal speed."
+
+[[check]]
+id       = "AUD-27"
+quantity = "loudest that is heard of a flame through a wall above 10 times normal speed"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none. Taken is 20 micropascals, the threshold of hearing. The largest at 12 and 100 times normal speed."
+
+[[check]]
+id       = "AUD-27"
+quantity = "loudest that is heard of something shed above 10 times normal speed"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none. Taken is 20 micropascals, the threshold of hearing. The largest at 12 and 100 times normal speed."
+
+[[check]]
+id       = "AUD-28"
+quantity = "files among the synthesizer's source that hold no code"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none."
+
+[[check]]
+id       = "AUD-28"
+quantity = "places where the synthesizer takes in a file"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none."
+
+[[check]]
+id       = "AUD-28"
+quantity = "sounds of an engine in the manifest"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none."
+
+[[check]]
+id       = "AUD-28"
+quantity = "recordings that are named after an engine among what ships"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says none."
+
+[[check]]
+id       = "AUD-30"
+quantity = "samples of the first firing that differ in a second run"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "Identical means that no sample differs in any bit."
+
+[[check]]
+id       = "AUD-30"
+quantity = "samples of the lost engine that differ in a second run"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "Identical means that no sample differs in any bit."
+
+[[check]]
+id       = "AUD-30"
+quantity = "samples of the hard start that differ in a second run"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "Identical means that no sample differs in any bit."
+
+[[check]]
+id       = "AUD-30"
+quantity = "samples of the hard start at the speakers that differ in a second run, all three ranges"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "Identical means that no sample differs in any bit."
+
+[[check]]
+id       = "AUD-30"
+quantity = "samples of the hard start that differ in a run of another program"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "Identical means that no sample differs in any bit."
+
+[[check]]
+id       = "AUD-30"
+quantity = "samples of the recordings that differ if another thread sends the pictures"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "Identical means that no sample differs in any bit."
+
+[[check]]
+id       = "AUD-30"
+quantity = "samples of the recordings that differ if the pictures come as plain numbers"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "Identical means that no sample differs in any bit."
+
+[[check]]
+id             = "AUD-31"
+quantity       = "highest pressure of a burst of 1.5 MJ at 60 m"
+expected       = 0.83
+within_percent = 30
+unit           = "kPa"
+source         = "docs/direction/20-audio.md, section 12"
+venue          = "component test"
+state          = "target"
+
+[[check]]
+id             = "AUD-31"
+quantity       = "highest pressure of a burst of 4 MJ at 60 m"
+expected       = 1.31
+within_percent = 30
+unit           = "kPa"
+source         = "docs/direction/20-audio.md, section 12"
+venue          = "component test"
+state          = "target"
+
+[[check]]
+id             = "AUD-31"
+quantity       = "highest pressure of a burst of 4 MJ at 150 m"
+expected       = 0.36
+within_percent = 30
+unit           = "kPa"
+source         = "docs/direction/20-audio.md, section 12"
+venue          = "component test"
+state          = "target"
+
+[[check]]
+id       = "AUD-31"
+quantity = "samples that differ if a burst stands in the list for ten seconds and not in one picture alone"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says once. A burst that began anew with every picture that has it in its list would differ."

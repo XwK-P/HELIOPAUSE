@@ -155,6 +155,11 @@ pub fn close_by() -> Listener {
     outside([-10.0, 1.7, 28.0])
 }
 
+/// 60 m above the stand, where a source that is taken for another stands out: the vent is 43 m away, and the ground 60 m.
+pub fn above() -> Listener {
+    outside([0.0, 60.0, 5.0])
+}
+
 /// As far as a player can walk.
 pub fn far_off() -> Listener {
     outside([-400.0, 1.7, 1_445.0])

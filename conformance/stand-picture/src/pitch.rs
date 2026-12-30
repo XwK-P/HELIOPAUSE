@@ -31,6 +31,17 @@ fn curve(sound: &[f64]) -> Vec<f64> {
     (0..BANDS).map(|i| (hz(i as f64 - 0.5), hz(i as f64 + 0.5))).map(|(low, high)| log((up_to(high) - up_to(low)) / (high - low))).collect()
 }
 
+/// The strongest tone above 100 Hz, Hz. Not a number in silence.
+pub fn tone(sound: &[f64]) -> f64 {
+    let power = spectrum::<LONG>(sound);
+    let bin = 48_000.0 / LONG as f64;
+    // not a limit: finds the peak
+    let peak = ((100.0 / bin) as usize..LONG / 2 - 1).max_by(|a, b| power[*a].total_cmp(&power[*b])).expect("a spectrum has bins");
+    // The top of the parabola through the peak and its neighbors, in logarithms.
+    let [a, b, c] = [peak - 1, peak, peak + 1].map(|i| log(power[i]));
+    bin * (peak as f64 + 0.5 * (a - c) / (a - 2.0 * b + c))
+}
+
 /// By how many percent a sound is higher than another, by the shift at which the curve of its spectrum fits best over the
 /// other's. Its loudness doesn't count. Both have to go on evenly, for some minutes if they are noise.
 pub fn higher(sound: &[f64], than: &[f64]) -> f64 {

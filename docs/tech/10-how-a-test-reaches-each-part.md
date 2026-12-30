@@ -68,6 +68,13 @@ Each row is a part, the package that builds it, and its door. "Whole" in the las
 | The sound | `stand/sound` | `helio_audio::Synth` | A `Seen` for each picture, a listener | Samples, or pressure in pascals |
 | One sitting with the whole game, without a window | `stand/game` | `helio_session::sitting::Sitting` | What the hand does, and real seconds | Everything drawn, the picture's input, the campaign, the log of the sitting |
 
+**How the sound learns the speed of the clock.** Nothing tells it. The speed is how far `Seen.time` moves from one picture to the next, over the `dt_until_next` of the first of the two. Two cases need care:
+
+- Until the second picture the speed isn't known, and the sound takes it as normal.
+- When `SceneSender::send` has refused a picture, the next one owes its time too, so the seconds of both count.
+
+A jump in time, as when a flight is opened again, then reads as a fast clock for one picture. That is right: only the ambience remains. Slower than normal is a case of its own ([audio direction](../direction/20-audio.md), section 8): events come slower, and the pitch stays.
+
 **How a screen is read.** `Screen::show` takes in what there is to show, `Screen::input` what the hand does, and `Screen::drawn` gives every piece with its role, its thing, its place and its color, every control with its id and the reason why it can't act, and the place of every name that a bracket can stand around. So a test finds a needle by its channel, reads its angle, presses the switch by its id, and reads the `Request` that came of it. Places are in points from the upper left corner of the window. Where everything has to stand on the worked Consoles of the design, `docs/design/procedures/checks/check_procedures.py rects` prints in cells.
 
 **The roles** are the enum `helio_ui::draw::Role`, and `helio_ui::draw::styles` says how each mark is drawn. The list is closed and the same for every screen. The color of a piece is its role in the palette, and `Color::{on_dark, on_light, in_high_contrast}` have the values.

@@ -2,7 +2,7 @@
 
 use conformance_register::{largest, report};
 use conformance_stand_picture::ear::{PICTURE, Sound, normal, played, pressure};
-use conformance_stand_picture::pitch::higher;
+use conformance_stand_picture::pitch::{higher, tone};
 use conformance_stand_picture::scene::{MILD, SEA_LEVEL, Source, at_a, quiet, windy};
 use helio_seen::Seen;
 
@@ -11,12 +11,18 @@ const LONG: f64 = 200.0;
 /// From here on the sound has begun and the first fade is over, s.
 const GOING: f64 = 5.0;
 
-/// The largest change of a source's pitch in percent, at a quarter of normal speed and at 2, 5 and 10 times.
+/// The largest change of the pitch of a source without a tone in percent, at a quarter of normal speed and at 2, 5 and 10
+/// times.
 fn bent(source: Source) -> f64 {
+    changed(source, LONG, higher)
+}
+
+/// `higher` says by how many percent the first of two sounds of so many seconds is higher than the second.
+fn changed(source: Source, seconds: f64, higher: impl Fn(&[f64], &[f64]) -> f64) -> f64 {
     let hear = |clock: f64| {
-        let frames = played(GOING + LONG, PICTURE, at_a(), |_| clock, |t| source.since(0.0, quiet(SEA_LEVEL, MILD, t)));
+        let frames = played(GOING + seconds, PICTURE, at_a(), |_| clock, |t| source.since(0.0, quiet(SEA_LEVEL, MILD, t)));
         let sound = pressure(&frames);
-        Sound { samples: sound.between(GOING, GOING + LONG).to_vec(), ..sound }.left()
+        Sound { samples: sound.between(GOING, GOING + seconds).to_vec(), ..sound }.left()
     };
     let as_usual = hear(1.0);
     let bends = [0.25, 2.0, 5.0, 10.0].map(|clock| higher(&hear(clock), &as_usual).abs());
@@ -31,7 +37,11 @@ fn the_roar_keeps_its_pitch() {
 
 #[test]
 fn the_machinery_keeps_its_pitch() {
-    report("AUD-27", "largest change of the pumps' pitch from a quarter to 10 times normal speed", bent(Source::Pumps));
+    report(
+        "AUD-27",
+        "largest change of the pumps' pitch from a quarter to 10 times normal speed",
+        changed(Source::Pumps, 20.0, |a, b| 100.0 * (tone(a) / tone(b) - 1.0)),
+    );
     report("AUD-27", "largest change of the pitch of the turbine's steam from a quarter to 10 times normal speed", bent(Source::TurbineSteam));
     report("AUD-27", "largest change of the pitch of the oxygen that chills the engine from a quarter to 10 times normal speed", bent(Source::Chill));
 }

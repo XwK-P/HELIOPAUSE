@@ -11,9 +11,7 @@ const PLACE: DVec3 = DVec3::new(0.0, 7.0, 0.0);
 /// The highest pressure of a burst of so many joules, so many meters from it, kPa.
 fn blow(energy: f64, meters: f64) -> f64 {
     let event = burst(3, 1.0, PLACE, energy);
-    let hear = |scene: &dyn Fn(Seen) -> Seen| {
-        pressure(&played(3.0, PICTURE, from_place(PLACE, meters), normal, |t| scene(quiet(SEA_LEVEL, MILD, t))))
-    };
+    let hear = |scene: &dyn Fn(Seen) -> Seen| pressure(&played(3.0, PICTURE, from_place(PLACE, meters), normal, |t| scene(quiet(SEA_LEVEL, MILD, t))));
     let blow = hear(&|seen| with_event(seen, &event)).without(&hear(&|seen| seen));
     largest(blow.samples.iter().map(|x| f64::from(*x))) / 1_000.0
 }

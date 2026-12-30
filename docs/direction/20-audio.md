@@ -254,7 +254,7 @@ The proposal is to try the first way on one short piece for the Pull-Back and le
 
 ## 8. The clock
 
-- **Must.** Up to ten times normal speed, steady sounds keep their normal pitch (technical design 06). Above that, only ambience remains.
+- **Must.** Up to ten times normal speed, steady sounds keep their normal pitch (technical design 06). Above that, only ambience remains: a burst that happens then is not heard, and not made up for later.
 - **Must.** A voice is never played faster or higher than it was made. Under a fast clock, calls appear as captions only.
 - **Must.** Paused, the world is silent. The slow clock (GDD 8.1) slows events and does not lower pitch.
 
@@ -311,10 +311,11 @@ These checks hold for every scene. Checks AUD-01 to AUD-11 are in the night firi
 | AUD-24 | Nothing by sound alone: every alert, caution, warning and callout template | Each has a visible state or a caption | GDD 8.7 and 9.6 | Build |
 | AUD-25 | Safe output everywhere: one scene of each kind, at each of the three ranges | True peak at or under −1 dBTP. No clipped sample | Section 4. The night firing sheet, AUD-06 | Offline render |
 | AUD-26 | Mono holds: the same scenes folded to one channel as half the sum of left and right | Each third-octave band no more than 4 dB under the mean power of the two channels | Section 4 | Offline render |
-| AUD-27 | The clock: steady sources at 2 to 10 times normal speed, and above 10 | Pitch within 1% of normal up to 10 times. Above it, no engine, mechanism or voice | Technical design 06, section 8 | Offline render |
+| AUD-27 | The clock: steady sources at a quarter of normal speed, at 2 to 10 times, and above 10 | Pitch within 1% of normal up to 10 times. Above it, no engine, mechanism, event or voice, and the ambience goes on | Technical design 06, section 8 | Offline render |
 | AUD-28 | Engines have no recording: the inputs of the engine synthesizer | No sample is played. The manifest holds no engine sound | Technical design 06, section 8 | Build |
 | AUD-29 | Layers are driven: every sound-effect layer | Each has a named driver for its level or its rate | Section 2.4 | Build |
-| AUD-30 | Repeatable: `render_audio` run twice on the same views | Identical samples | Technical design 06, section 8 | Offline render |
+| AUD-30 | Repeatable: `render_audio` run twice on the same views, in one program and in two, and with the views handed over from another thread | Identical samples | Technical design 06, section 8 | Offline render |
+| AUD-31 | A burst is one blow as strong as the simulation says: 1.5 MJ heard from 60 m, and 4 MJ from 60 and from 150 m, in the open at sea level, in the list of events for its ten seconds | Highest pressure 0.83, 1.31 and 0.36 kPa, each within 30%. It is heard once | Simulation FLR-M9, with one kilogram of TNT for every 4.184 MJ | Offline render |
 
 Whether any of it sounds right is not a check. It is judged, beside a reference set, by one person (GDD 10.3).
 

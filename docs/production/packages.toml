@@ -1009,7 +1009,8 @@ what = "Acceptance tests for what the Stand draws and plays, written before the 
 needs = ["stand/interfaces", "ground/look-and-sound"]
 tests = ["stand/picture", "stand/sound"]
 owns = [
-  "conformance/stand-picture", "conformance/register/stand-picture", "docs/direction/reference/stand",
+  "conformance/stand-picture", "conformance/register/stand-picture", "conformance/stand-picture-look",
+  "conformance/register/stand-picture-look", "docs/direction/reference/README.md", "docs/direction/reference/stand",
   "docs/direction/10-art.md", "docs/direction/20-audio.md",
 ]
 
@@ -1239,7 +1240,7 @@ size = "S"
 what = "Engine sound built from the simulation, arriving late by distance, with captions. Also mends the two points that the review of the night engine's code left for the sound."
 needs = ["stand/interfaces", "judge/night-engine", "stand/picture-tests"]
 owns = ["crates/helio-audio"]
-checks = ["CON-15", "AUD-27", "AUD-28", "AUD-30"]
+checks = ["CON-15", "AUD-27", "AUD-28", "AUD-30", "AUD-31"]
 
 [[package]]
 id = "stand/console"

@@ -40,8 +40,23 @@ fn the_synthesizer_has_no_recording() {
 
 /// Words in the name of a sound that say it is one of an engine or its exhaust.
 const ENGINE: [&str; 17] = [
-    "engine", "rocket", "roar", "crackle", "plume", "exhaust", "thruster", "motor", "booster", "nozzle", "turbine", "turbopump", "ignition",
-    "liftoff", "launch", "firing", "afterburner",
+    "engine",
+    "rocket",
+    "roar",
+    "crackle",
+    "plume",
+    "exhaust",
+    "thruster",
+    "motor",
+    "booster",
+    "nozzle",
+    "turbine",
+    "turbopump",
+    "ignition",
+    "liftoff",
+    "launch",
+    "firing",
+    "afterburner",
 ];
 
 fn names_an_engine(text: &str) -> bool {
