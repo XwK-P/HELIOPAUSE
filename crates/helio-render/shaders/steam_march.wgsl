@@ -176,16 +176,6 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
     (*m).t = max(t, (*m).t);
 }
 
-// Steam from `a` to `b`, and the air there that the lamps light.
-fn part(m: ptr<function, March>, r: Ray, a: f32, b: f32, noise: vec4f) {
-    walk(m, r, b);
-    if frame.haze <= 0.0 { return; }
-    let first = select(b, clamp((*m).first, a, b), (*m).first > 0.0);
-    var lamps = lamp_air(r.origin, r.dir, a, first, noise);
-    if first < b && (*m).open > 0.05 { lamps += (*m).open * lamp_air(r.origin, r.dir, first, b, noise.yzwx); }
-    (*m).light += lamps * frame.haze * frame.exposure;
-}
-
 // Where on the picture the steam at distance `t` was in the last frame, as seen from where it is now. The ray
 // was drawn with this frame's sub-pixel shift, the last frame's matrix has none.
 fn movement(r: Ray, uv: vec2f, t: f32) -> vec2f {
@@ -215,14 +205,16 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     let ray = Ray(frame.camera, dir, across.x, across.y, footprint);
     let split = clamp(max(fire_split(frame.camera, dir), air_begins(dir)), 0.0, end);
     let noise = pixel_noise(id.xy);
-    let first = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
+    let start = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
 
-    var front = March(first, vec3f(0.0), 1.0, 0.0, 0u, 1.0, 0.0);
-    part(&front, ray, min(air_begins(dir), split), split, noise);
+    var front = March(start, vec3f(0.0), 1.0, 0.0, 0u, 1.0, 0.0);
+    walk(&front, ray, split);
     var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, front.steps, front.lit, front.second);
-    if front.open > 0.012 { part(&back, ray, split, end, noise.yzwx); }
-    textureStore(out_front, id.xy, vec4f(min(front.light, vec3f(6.0e4)), select(front.open, 0.0, front.open <= 0.012)));
-    textureStore(out_back, id.xy, vec4f(min(back.light, vec3f(6.0e4)), select(back.open, 0.0, back.open <= 0.012)));
+    if front.open > 0.012 { walk(&back, ray, end); }
+    let first = select(vec2f(front.first, back.first), vec2f(1e9), vec2f(front.first, back.first) <= vec2f(0.0));
+    let lamps = beams(frame.camera, dir, min(air_begins(dir), split), split, end, first, vec2f(front.open, back.open), noise);
+    textureStore(out_front, id.xy, vec4f(min(front.light + lamps.front, vec3f(6.0e4)), select(front.open, 0.0, front.open <= 0.012)));
+    textureStore(out_back, id.xy, vec4f(min(back.light + lamps.back, vec3f(6.0e4)), select(back.open, 0.0, back.open <= 0.012)));
     textureStore(out_span, id.xy, vec4f(end, front.first, back.first, 0.0));
     let t = select(back.first, front.first, front.first > 0.0 && front.open < 0.5);
     var moved = vec4f(0.0);
