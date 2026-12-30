@@ -491,11 +491,11 @@ IND-V6 = { in = "docs/simulation/11-off-world-industry.md", limit = "10⁻⁷; 0
 IND-V7 = { in = "docs/simulation/11-off-world-industry.md", limit = "10⁻⁹", words = "bcbb9b76" }
 IND-V8 = { in = "docs/simulation/11-off-world-industry.md", limit = "1%; 10⁻⁹", words = "ea91a6f8" }
 IND-V9 = { in = "docs/simulation/11-off-world-industry.md", limit = "0", words = "5363d958" }
-MBR-V1 = { in = "docs/simulation/missions/booster-recovery.md", limit = "5%", words = "f08eb597" }
+MBR-V1 = { in = "docs/simulation/missions/booster-recovery.md", limit = "5%", words = "c32cf82d" }
 MBR-V10 = { in = "docs/simulation/missions/booster-recovery.md", limit = "As in that table", words = "ab4e124b" }
 MBR-V11 = { in = "docs/simulation/missions/booster-recovery.md", limit = "None", words = "d53ba86e" }
 MBR-V2 = { in = "docs/simulation/missions/booster-recovery.md", limit = "1%; 2%", words = "6a20b838" }
-MBR-V3 = { in = "docs/simulation/missions/booster-recovery.md", limit = "10%", words = "27490238" }
+MBR-V3 = { in = "docs/simulation/missions/booster-recovery.md", limit = "10%", words = "84f0b179" }
 MBR-V4 = { in = "docs/simulation/13-validation-plan.md", words = "a5d61aac" }
 MBR-V5 = { in = "docs/simulation/13-validation-plan.md", words = "5a358df3" }
 MBR-V6 = { in = "docs/simulation/missions/booster-recovery.md", limit = "10⁻⁶", words = "0f7953f4" }
@@ -661,7 +661,7 @@ PRP-V1 = { in = "docs/simulation/02-propulsion.md", limit = "0.2%", words = "3fe
 PRP-V10 = { in = "docs/simulation/02-propulsion.md", limit = "0.5%", words = "3500d7d6" }
 PRP-V11 = { in = "docs/simulation/02-propulsion.md", limit = "5%", words = "3a2276a7" }
 PRP-V12 = { in = "docs/simulation/02-propulsion.md", limit = "0.3%; 0.5%; 10⁻⁶", words = "57729e76" }
-PRP-V13 = { in = "docs/simulation/02-propulsion.md", limit = "5%; 0.5%", words = "17fa7ccb" }
+PRP-V13 = { in = "docs/simulation/02-propulsion.md", limit = "5%; 0.5%", words = "247c46cb" }
 PRP-V14 = { in = "docs/simulation/02-propulsion.md", limit = "3%; 5%; 3%; 5%", words = "3921cff9" }
 PRP-V15 = { in = "docs/simulation/02-propulsion.md", limit = "15%", words = "e4975745" }
 PRP-V16 = { in = "docs/simulation/02-propulsion.md", limit = "10% in time and impulse", words = "d6f98c93" }
@@ -906,7 +906,7 @@ SUB-V1 = { in = "docs/simulation/13-validation-plan.md", limit = "5%", words = "
 SUB-V2 = { in = "docs/simulation/missions/suborbital-mercury-redstone-3.md", limit = "5%; 2%", words = "35fa143f" }
 SUB-V3 = { in = "docs/simulation/missions/suborbital-mercury-redstone-3.md", limit = "1%; 2%; 10%; 5%; 10 km", words = "0a8fff93" }
 SUB-V4 = { in = "docs/simulation/13-validation-plan.md", words = "d0b9ef1f" }
-SUB-V5 = { in = "docs/simulation/missions/suborbital-mercury-redstone-3.md", limit = "5%; 10%; 5%; 2%; 10%; 2%", words = "fe58183b" }
+SUB-V5 = { in = "docs/simulation/missions/suborbital-mercury-redstone-3.md", limit = "5%; 10%; 5%; 2%; 10%; 2%", words = "a6d1c0a3" }
 SUB-V6 = { in = "docs/simulation/missions/suborbital-mercury-redstone-3.md", limit = "5%; 10%", words = "c001dcc6" }
 SUB-V7 = { in = "docs/simulation/missions/suborbital-mercury-redstone-3.md", limit = "0.01%; 0.1%", words = "41e7c282" }
 SWX-V1 = { in = "docs/simulation/08-space-weather-and-radiation.md", words = "48a810de" }

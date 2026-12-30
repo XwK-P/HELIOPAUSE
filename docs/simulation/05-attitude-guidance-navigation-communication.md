@@ -475,8 +475,8 @@ $B_L$ is the width of the receiver's tracking loop, one-sided. A receiver can us
 
 **A steady carrier.** A loop can be that narrow only if the carrier holds still. A crystal oscillator on the vehicle wanders. For Pioneer 10's, at S band in 1987, the best loop was 0.8 to 1.0 Hz [60]. So a carrier made on board uses at least 0.8 Hz at S band. By the same report's model that is 1.9 Hz at X band (both Tuned). Two things remove this limit:
 
-- **A two-way link.** The vehicle locks to a station's signal and sends it back at a fixed ratio. The station must have been sending one round trip before, for as long as the link is to last. The vehicle's receiver must hold that signal by the same rule. A station that only holds the link sends a bare carrier, so $\kappa$ = 1. While it sends commands, $\kappa$ is the share that they leave in the carrier. Within 2° of the Sun nothing gets through to the vehicle ([GNC-M17](#318-gnc-m17-visibility-and-light-time)), and the link is one-way.
-- **An ultra-stable oscillator on board** (Tuned). Voyager had one in 1977 (from memory).
+- **A two-way link.** The vehicle locks to a station's signal and sends it back at a fixed ratio. The station must have been sending one round trip before, for as long as the link is to last. The vehicle's receiver must hold that signal by the same rule. A station that only holds the link sends a bare carrier, so $\kappa$ = 1. While it sends commands, $\kappa$ is the share that they leave in the carrier. Close to the Sun nothing gets through to the vehicle, within 2° at S and X band and 1° at Ka band ([GNC-M17](#318-gnc-m17-visibility-and-light-time)). There the link is one-way.
+- **An ultra-stable oscillator on board,** in the game from 1977 (Tuned). Voyager was launched with one that year (from memory).
 
 In April 2001 Pioneer 10 was silent until a signal from Earth reached it, which told its team that its own oscillator had failed. So its last telemetry, a year later, must have come over a two-way link [28].
 

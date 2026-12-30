@@ -4,8 +4,9 @@ and write the counts into 13-validation-plan.md and README.md.
 The tables in the documents are the source. Run this after changing one:
     python docs/simulation/checks/build_validation_cases.py
 It reports rows it can't read, cases without a milestone, a tolerance or a word on what they are
-compared with, rows of a mission page without a flight, and identifiers used twice in different
-documents, and exits with 1 if there are any. Standard library only.
+compared with, rows of a mission page without a flight, entries below whose row has moved, and
+identifiers used twice in different documents, and exits with 1 if there are any. It also counts the
+rows with a result and without a value or a source of their own. Standard library only.
 """
 import collections
 import csv
@@ -53,38 +54,44 @@ MILESTONES = {
              "APO-V4 to V8",
 }
 # What the expected value is. A case with a letter goes with its number unless the letter is listed
-# itself. "PRP-V13.3" is the third row of PRP-V13. Rows that a document calls analytic are "exact"
-# unless they are listed.
+# itself. "PRP-V13.4" is the fourth row of PRP-V13. ROW_WORDS below holds the first words of each such
+# row, so that a new row above it can't shift the entry without notice. Rows that a document calls
+# analytic are "exact" unless they are listed.
 AGAINST = {
     # An exact solution, a law of conservation, or our own equations solved another way or more finely.
     # It tests the arithmetic and not the world.
-    "exact": "ORB-V8c, ORB-V12, ORB-V48, PRP-V2, PRP-V8, PRP-V10, PRP-V12, PRP-V13.3, PRP-V21, PRP-V22, PRP-V24, PRP-V26, PRP-V35, "
+    "exact": "ORB-V8c, ORB-V12, ORB-V48, PRP-V2, PRP-V8, PRP-V10, PRP-V12, PRP-V13.4, PRP-V21, PRP-V22, PRP-V24, PRP-V26, PRP-V35, "
              "STR-V10.1, STR-V26, STR-V27, AER-V6 to V11, AER-V40, GNC-V1, GNC-V2, GNC-V3a, GNC-V4 to V6, GNC-V7a, GNC-V12, GNC-V13, "
              "GNC-V26 to V28, GNC-V31, GNC-V33, THP-V1 to V5, THP-V15, THP-V17 to V19, THP-V23, THP-V25, CRW-V6, CRW-V8, "
              "CRW-V9, CRW-V11, SWX-V21, FLR-V1 to V5, FLR-V8, FLR-V9, FLR-V11a, FLR-V13a, IND-V1, IND-V4 to V10, IND-V20, IND-V26, "
              "WLD-V1 to V6, WLD-V9, WLD-V10, WLD-V12, WLD-V13, WLD-V15, WLD-V17 to V19, WLD-T2 to T5, PRE-V1 to V5, PRE-V7 to V16, "
              "PRE-V19 to V24, FIR-V2, FIR-V3, FIR-V5 to V15, SUB-V7, MBR-V6, MBR-V8, MBR-V11, ESC-T3",
-    # Measured on a real machine, place or person, or published for one that was built.
-    "measured": "ORB-V4, ORB-V7 to V10, ORB-V29 to V32, PRP-V3, PRP-V5, PRP-V6, PRP-V9, PRP-V11, PRP-V13, PRP-V14, PRP-V16 to V20, "
-                "PRP-V25, PRP-V27, PRP-V28, PRP-V30, PRP-V31, PRP-V33, PRP-V35.4, PRP-V35.6, STR-V8 to V11, STR-V13, "
-                "STR-V15, STR-V16, STR-V20 to V22, STR-V24, STR-V25, STR-V28 to V31, AER-V4, AER-V12, AER-V15 to V17, "
+    # Measured on a real machine, place or person.
+    "measured": "ORB-V7 to V10, ORB-V29 to V32, PRP-V5, PRP-V9, PRP-V13, PRP-V14, PRP-V16 to V20, "
+                "PRP-V24.3, PRP-V25, PRP-V27, PRP-V28, PRP-V30, PRP-V31, PRP-V33, STR-V10, STR-V11, "
+                "STR-V16, STR-V20 to V22, STR-V25, STR-V28, STR-V30, STR-V31, AER-V4, AER-V15 to V17, "
                 "AER-V20 to V25, AER-V30 to V36, AER-V38, AER-V39, AER-V41 to V48, AER-V50 to V52, GNC-V3b, GNC-V7b, "
-                "GNC-V8c, GNC-V16, GNC-V17, GNC-V19b, GNC-V20, GNC-V21, GNC-V23, GNC-V24, GNC-V29, THP-V6, THP-V8, "
-                "THP-V10 to V14, THP-V16, THP-V22, THP-V24, THP-V26 to V28, CRW-V4, CRW-V5, CRW-V7, CRW-V12 to V19, "
-                "SWX-V1, SWX-V2, SWX-V4 to V7, SWX-V12, SWX-V13, SWX-V15 to V20, SWX-V22, SWX-V23, SRF-V5, SRF-V7 to V9, "
+                "GNC-V8c, GNC-V14, GNC-V16, GNC-V17, GNC-V19b, GNC-V20, GNC-V21, GNC-V23, GNC-V24, GNC-V29, THP-V6, "
+                "THP-V10 to V13, THP-V16, THP-V22, THP-V24, THP-V26 to V28, CRW-V4, CRW-V5, CRW-V7, CRW-V12 to V19, "
+                "SWX-V1, SWX-V2, SWX-V4 to V7, SWX-V12, SWX-V13, SWX-V15, SWX-V17 to V20, SWX-V22, SWX-V23, SRF-V5, SRF-V8, SRF-V9, "
                 "SRF-V11 to V16, SRF-V19, SRF-V20b, SRF-V20c, FLR-V6, FLR-V7, FLR-V12, FLR-V13c, FLR-V14b, "
                 "FLR-V17 to V25, FLR-V27, FLR-V28, FLR-F1 to F3, FLR-F5, FLR-F6, IND-V2, IND-V12, IND-V15, IND-V16, "
                 "IND-V21, ADV-V3f, ADV-V6, WLD-V7, WLD-V8, WLD-V11, WLD-V14, WLD-V16, PRE-V18, FIR-V1, FIR-V4, SUB-V1 to V3, SUB-V5, SUB-V6, "
-                "MBR-V1 to V5, MBR-V7, MBR-V10, ESC-V2, ESC-V3, ESC-V5, ESC-V7, ESC-V8, ESC-T1, ESC-T2, ESC-T4, APO-V1 to V8",
-    # Worked out by somebody else: another program, a standard, a reference table, a textbook.
-    "model": "ORB-V6, ORB-V13, ORB-V19, ORB-V45, ORB-V47, PRP-V1, PRP-V7, PRP-V15, PRP-V24.3, PRP-V30.4, PRP-V32, "
-             "PRP-V33.2, PRP-V33.3, PRP-V33.7, PRP-V33.8, PRP-V34, STR-V14, AER-V1 to V3, AER-V5, AER-V13, AER-V37, "
-             "AER-V49, GNC-V10a, GNC-V14, GNC-V30, THP-V12d, CRW-V1 to V3, CRW-V7c, CRW-V10, CRW-V20, SWX-V3, "
-             "SWX-V8 to V11, SWX-V14, FLR-V10, FLR-V11b, FLR-V13b, FLR-V14, FLR-V26, FLR-F4, IND-V3, IND-V17, ADV-V3i, ADV-V14",
-    # A plan, a design or a study, also of machines that nobody has built.
-    "plan": "ORB-V14, ORB-V23b, PRP-V35.5, STR-V17, GNC-V8, GNC-V9, GNC-V15, GNC-V16a, GNC-V16d, GNC-V18, GNC-V22, "
-            "GNC-V25, THP-V7, THP-V9, THP-V20, THP-V21, SRF-V4, SRF-V10a, IND-V11, IND-V13, IND-V14, IND-V18, IND-V19, "
-            "IND-V22, ADV-V3g, ADV-V3h, ADV-V4, ADV-V5, MBR-V9, APO-V5b",
+                "MBR-V1 to V5, MBR-V10, ESC-V2, ESC-V3, ESC-V5, ESC-V7, ESC-V8, ESC-T1, ESC-T2, ESC-T4, APO-V1 to V8",
+    # Published for a machine that exists, by its maker, its operator or a handbook: a rating, a capacity,
+    # a mass, a size or a design value. Nobody says how it was measured, or on which one.
+    "rating": "ORB-V4, PRP-V3, PRP-V6, PRP-V11, PRP-V35.4, PRP-V35.6, STR-V8, STR-V9, STR-V13, STR-V15, STR-V24, STR-V29, AER-V12, "
+              "GNC-V22, THP-V8, THP-V20, THP-V21, MBR-V9",
+    # Worked out or estimated by somebody else: another program, a standard, a reference table, a textbook.
+    "model": "ORB-V6, ORB-V13, ORB-V19, ORB-V45 to V47, PRP-V1, PRP-V7, PRP-V15, PRP-V30.4, PRP-V32, "
+             "PRP-V33.2, PRP-V33.3, PRP-V33.5, PRP-V33.7, PRP-V33.8, PRP-V34, STR-V14, AER-V1 to V3, AER-V5, AER-V13, AER-V20.1, AER-V21.2, "
+             "AER-V21.3, AER-V37, AER-V49, GNC-V10a, GNC-V25, GNC-V30, THP-V14, CRW-V1 to V3, CRW-V7c, CRW-V10, CRW-V20, SWX-V3, "
+             "SWX-V8 to V11, SWX-V14, SWX-V16, SRF-V5d, SRF-V5e, SRF-V7, SRF-V10a, FLR-V10, FLR-V11b, FLR-V13b, FLR-V14, FLR-V26, "
+             "FLR-F4, IND-V3, IND-V17, ADV-V3i, ADV-V14, MBR-V7, APO-V3e",
+    # A plan, a design or a study of something that hasn't been built or flown, or of a flight before it was flown.
+    "plan": "ORB-V14, ORB-V23b, PRP-V13.2, PRP-V35.5, STR-V17, GNC-V8, GNC-V9, GNC-V15, GNC-V16a, GNC-V16d, GNC-V18, "
+            "THP-V7, THP-V9, THP-V12d, SRF-V4, IND-V11, IND-V13, IND-V14, IND-V18, IND-V19, "
+            "IND-V22, ADV-V3g, ADV-V3h, ADV-V4, ADV-V5, APO-V5b",
     # A limit that we set for our own machines, crews or program.
     "limit": "ORB-V36, ORB-V42, STR-V23, GNC-V7c, GNC-V10b, GNC-V11, GNC-V19a, GNC-V32, SRF-V23, WLD-T1",
 }
@@ -105,6 +112,15 @@ FLIGHTS = {
     "CRS-11; CRS-12": "MBR-V2.3, MBR-V3",
     "SAOCOM 1A; CRS-12": "MBR-V10",
     None: "SUB-V1",
+}
+# How the rows begin that AGAINST and FLIGHTS name by their place in a table.
+ROW_WORDS = {
+    "PRP-V13.2": "Nuclear engine, NERVA flight design", "PRP-V13.4": "Nuclear engine start", "PRP-V24.3": "Mach disk position",
+    "PRP-V30.4": "Air absorption", "PRP-V33.2": "RP-1 file against reference models", "PRP-V33.3": "90% peroxide file",
+    "PRP-V33.5": "Peroxide files", "PRP-V33.7": "Latent heat", "PRP-V33.8": "Files of oxygen",
+    "PRP-V35.4": "Turbopump mass", "PRP-V35.5": "The same rule", "PRP-V35.6": "Share of the turbopumps", "STR-V10.1": "Bending mode 3",
+    "AER-V20.1": "Stardust: peak load", "AER-V21.2": "Apollo 11: peak heating", "AER-V21.3": "Apollo 11: total heat",
+    "SUB-V5.5": "Mercury-Redstone 2", "SUB-V5.6": "Mercury-Redstone 2", "MBR-V2.2": "CRS-12 speed", "MBR-V2.3": "CRS-11, CRS-12 altitude",
 }
 PREFIX = {"01": "ORB", "02": "PRP", "03": "STR", "04": "AER", "05": "GNC", "06": "THP", "07": "CRW",
           "08": "SWX", "09": "SRF", "10": "FLR", "11": "IND", "12": "ADV", "14": "WLD", "15": "PRE"}
@@ -157,14 +173,14 @@ def look_up(table, row, used):
     return "", False
 
 
-def allowed(tolerance, expected, status):
+def allowed(row):
     """The tolerance in words of its own where the document leaves it open."""
-    low = expected.lower()
+    low = row["expected"].lower()
     if re.match(r"(at least|at most|at or|above|below|under|over)\b", low) or re.search(r"\bor (less|more)$", low):
         return "in expected"
-    if low == "identical" or re.fullmatch(r"\d+(, \d+)*", low):
+    if row["against"] == "exact" and row["status"] != "fit" and re.match(r"(identical\b|no difference|\d+(, \d+)*$)", low):
         return "exact"
-    return "none" if status == "fit" else "see document"
+    return "none" if row["status"] == "fit" or row["tolerance"].lower() == "none" else "see document"
 
 
 def status_of(text):
@@ -214,6 +230,8 @@ def name_reference(rows):
         if page not in titles:
             text = open(os.path.join(ROOT, page), encoding="utf-8").read() if page.startswith("missions") else ""
             titles[page] = set(re.findall(r"^\*\*What we put in\.\*\* \*([^*,]+), [^*]+\*", text, re.M))
+        if r["tolerance"].lower() in ("", "none"):
+            r["tolerance"] = allowed(r)
         title, listed = look_up(flights, r, used)
         r["flight"] = title or ""
         for one in filter(None, r["flight"].split("; ")):
@@ -227,6 +245,10 @@ def name_reference(rows):
             problems.append(f"{ident} has no tolerance")
     for page, names in titles.items():
         problems += [f"{page}: no row belongs to {n}" for n in sorted(names - flown[page])]
+    words = {f"{r['id']}.{r['row']}": r["quantity"] for r in rows}
+    for key in sorted({k for k in used if "." in k} | ROW_WORDS.keys()):
+        if key not in ROW_WORDS or not words.get(key, "").startswith(ROW_WORDS[key]):
+            problems.append(f"{key}: the row now begins '{words.get(key, '')[:40]}'. Check the entries of AGAINST, FLIGHTS and ROW_WORDS")
     return problems + [f"{key} is listed and has no row" for key in sorted((against.keys() | flights.keys()) - used)]
 
 
@@ -239,11 +261,17 @@ def main():
         name = os.path.relpath(path, ROOT)
         prefix = PREFIX.get(os.path.basename(path)[:2], "")
         last, count = "", collections.Counter()
-        header_before = None
+        header_before, subject, source_before = None, "", ""
+        lines = open(path, encoding="utf-8").read().split("\n")
         for line, header, cells in table_rows(path):
             wide = [(k, m[0]) for k, h in enumerate(header) if (m := re.search(r"[A-Z]{3}-V\d+[a-z]?", h))]
             if wide and header[0].lower() == "quantity":
                 # One column per flight, holding "computed / published", with its error in the next column.
+                # The paragraph above the table names the source.
+                if header != header_before:
+                    header_before = header
+                    text = next(t for t in reversed(lines[:line - 3]) if t.strip())
+                    source_before = " ".join(dict.fromkeys(re.findall(r"\[\d+\]", text)))
                 for k, ident in wide:
                     computed, _, expected = plain(cells[k]).partition(" / ")
                     unit = re.search(rf", ({UNITS})$", plain(cells[0]))
@@ -252,7 +280,7 @@ def main():
                     status = status_of(raw) or "pass"
                     rows.append(dict(zip(COLUMNS, [
                         ident, count[ident], plain(header[k]).split(",")[0] + ": " + plain(cells[0]), expected,
-                        plain(cells[1]), unit[1] if unit else "", "see document", "design script", status, computed, raw, "",
+                        plain(cells[1]), unit[1] if unit else "", source_before or "see document", "design script", status, computed, raw, "",
                         "", "", stage.get(ident) or "", name])))
                     home.setdefault(ident, name)
                     if ident not in stage:
@@ -261,7 +289,7 @@ def main():
             if not re.fullmatch(r"case|id|test|target", header[0].strip(), re.I) or len(header) < 3:
                 continue
             if header != header_before:
-                last, header_before = "", header
+                last, header_before, subject, source_before = "", header, "", ""
             ident = plain(cells[0]) or last
             if re.match(r"[VT]\d", ident) and prefix:
                 ident = f"{prefix}-{ident}"
@@ -300,16 +328,22 @@ def main():
                 problems.append(f"{name}:{line} {ident}: no status in '{raw}'")
             source = plain(pick(row, "source", "source of the mass"))
             if not source:
-                source = " ".join(dict.fromkeys(re.findall(r"\[\d+\]", expected)))
+                source = " ".join(dict.fromkeys(re.findall(r"\[\d+(?:, \d+)*\]", expected)))
             if not source:
-                source = " ".join(dict.fromkeys(re.findall(r"\[\d+\]", quantity)))
+                source = " ".join(dict.fromkeys(re.findall(r"\[\d+(?:, \d+)*\]", quantity)))
+            if not plain(cells[0]):
+                # A row that follows on has the subject and the source of the row above: "Stardust: peak load".
+                source = source or source_before
+                if subject and ": " not in quantity:
+                    quantity = subject + quantity
+            m = re.match(r"([^:]{3,60}: )", quantity)
+            subject, source_before = m[1] if m else "", source
             source = source or "see document"
             if "reference and tolerance" in row:
                 # "147.13 s [22], 2%". Where the reference is a limit or a sentence, it holds the tolerance itself.
                 m = re.fullmatch(rf"(.*\d.*), (10⁻\d+|\d[\d.]*(?:%| (?:{UNITS})))", expected)
                 if m and not re.match(r"own limit", expected, re.I):
                     expected, tolerance = m[1], m[2]
-            tolerance = tolerance or allowed(tolerance, expected, status)
             unit = plain(row.get("unit", ""))
             if "published, kg" in row:
                 unit = "kg"
@@ -380,6 +414,9 @@ def main():
             cited.setdefault(ident, os.path.relpath(path, ROOT))
     for ident in sorted(set(cited) - known - NOT_SCORED):
         problems.append(f"{ident} is cited in {cited[ident]} and is in no table")
+    judged = [r for r in rows if r["against"] in ("measured", "rating") and r["computed"]]
+    print(len(judged), "rows with a result against a machine or a measurement;", sum(not r["expected"] for r in judged),
+          "of them have no expected value of their own,", sum(r["source"] == "see document" for r in judged), "no source")
     for p in problems:
         print("PROBLEM", p)
     return 1 if problems else 0

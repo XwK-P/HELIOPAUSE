@@ -621,7 +621,7 @@ for t in (0, 10, 20, 25, 30, 35, 40, 45, 50, 60):
 head("ESC-V8  radio link (GNC-M16)")
 db = lambda x: 10 * math.log10(x)
 LSMALL, LREC = .3 + .05 / math.sin(math.radians(30)), 1.54   # polarization and ground pointing, air at 30 deg elevation; receiver
-LOOPS = ((.2, "from 1995, two-way"), (.5, "1973 to 1995, two-way"), (.8, "the least for a carrier made by the probe's own crystal"), (1.5, "the narrow setting of 1967"), (6., "from 1964"))      # one-sided carrier loop, Hz
+LOOPS = ((.2, "from 1995, two-way"), (.5, "1973 to 1995, two-way"), (.8, "the least at S band for a carrier made by the probe's own crystal"), (1.5, "the narrow setting of 1967"), (6., "from 1964"))      # one-sided carrier loop, Hz
 S_BAND = (("26 m", 53.7, 16.), ("64 m", 61.4, 20.), ("70 m", 63.3, 20.))          # gain (dBi) and noise (K), GNC-M16
 X_BAND = (("34 m", 68.3, 20.), ("64 m", 72.1, 22.), ("70 m", 74.2, 20.))
 P_EIRP, P_F, P_EB = 70., 2.292e9, 3.                                              # Pioneer: 8 W, 2.74 m dish, coded
@@ -682,7 +682,7 @@ for nm, eirp, f, eb, band, slow in (("Pioneer radio, 70 dBm radiated at 2.292 GH
     info(f"{nm}: its {slow} bit/s rate runs out at " + ", ".join(f"{link_end(eirp, f, G, T, eb, slow):.0f} au into {g}" for g, G, T in band))
 for loop, when in LOOPS:
     info(f"carrier with a tenth of the power is lost in a {loop} Hz loop ({when}) beyond " + "; ".join(f"{nm} " + ", ".join(f"{ends(e, f, G, T, need_lock(.1, loop)):.0f} au into {g}" for g, G, T in band)
-         for nm, e, f, band in (("Pioneer radio", P_EIRP, P_F, S_BAND), ("Voyager radio", V_EIRP, V_F, X_BAND))))
+         for nm, e, f, band in (("Pioneer radio", P_EIRP, P_F, S_BAND), ("Voyager radio", V_EIRP, V_F, X_BAND))[:1 if loop == .8 else 2]))
 for kap in (.1, .25, .41):
     info(f"Pioneer radio with {100 * kap:.0f}% of its power in the carrier: " + "; ".join(f"{R} bit/s to " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, R, kap):.0f} au into {g}" for g, G, T in S_BAND) for R in (16, 8, 4, 2, 1)))
 info("a quarter in the carrier and 2 bit/s, with the 0.5 Hz loop of 1973 to 1995: " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, 2, .25, .5):.0f} au into {g}" for g, G, T in S_BAND))

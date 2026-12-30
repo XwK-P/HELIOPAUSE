@@ -4,7 +4,7 @@ ORB-V1b,1,"Coast position error, transfer orbit, 3 days",0,10 m,,closed form,des
 ORB-V1c,1,"Live position error, LEO, 1 day at 10 ms, scaled by h² from a 1 s run",0,1 m,,closed form,design script,pass,0.028 m,"Checked, pass",analytic,exact,,seat,01-orbital-mechanics.md
 "ORB-V2a, b",1,"Relative change of energy and polar angular momentum with J₂ to J₄, 1 day",0,10⁻⁹,,conservation,design script,pass,"1.3 × 10⁻¹⁰, 0.7 × 10⁻¹⁰","Checked, pass",analytic,exact,,seat,01-orbital-mechanics.md
 ORB-V3,1,Apsis time error on a transfer orbit,0,1 ms,,closed form,design script,pass,0.28 ms,"Checked, pass",analytic,exact,,probe,01-orbital-mechanics.md
-ORB-V4,1,Sun-synchronous inclination at 705 km,98.2°,0.1°,°,Landsat 8 [28],design script,pass,98.23°,"Checked, pass",component,measured,,orbit,01-orbital-mechanics.md
+ORB-V4,1,Sun-synchronous inclination at 705 km,98.2°,0.1°,°,Landsat 8 [28],design script,pass,98.23°,"Checked, pass",component,rating,,orbit,01-orbital-mechanics.md
 ORB-V5,1,"Critical inclination with second-order terms, 12 h orbit",63.435°,0.1°,°,arccos(1/√5),design script,pass,63.42°,"Checked, pass",analytic,exact,,orbit,01-orbital-mechanics.md
 "ORB-V6a, b",1,"Geostationary inclination drift from the equator, 1997 and 2006","0.75, 0.95",0.05,,textbook range (unconfirmed),design script,pass,"0.765, 0.952° a year","Checked, pass",component,model,,release 1,01-orbital-mechanics.md
 ORB-V7,1,"LRO position error after one revolution, degree 26",0,0.5 km,,JPL Horizons [15],design script,fit,0.34 km,Fit: the tolerance was set after the first run,component,measured,,release 1,01-orbital-mechanics.md
@@ -53,26 +53,27 @@ ORB-V43,1,Sunlit share of one low orbit from its shadow edges,0.60988,0.1%,,"40,
 ORB-V44,1,"Sunlight force on a sphere of 200,000 flat plates, as a share of pressure × area",1.0444,0.1%,,closed form,design script,pass,1.0444,"Checked, pass",analytic,exact,,orbit,01-orbital-mechanics.md
 ORB-V45a,1,"Sun, Mercury, Venus, Earth, Moon and the barycenters of the systems of Mars to Pluto, each from the Solar System barycenter and from each other, 1951 to 2149, also at the ends of segments: largest distance",0,1 m,,"DE440 [1], read with SPICE [30]",component test,target,,"Target, component test",component,model,,probe,01-orbital-mechanics.md
 ORB-V45b,1,The same bodies at the same times: largest error of a velocity,0,1 mm/s,,"DE440 [1], read with SPICE [30]",component test,target,,"Target, component test",component,model,,probe,01-orbital-mechanics.md
-ORB-V46,1,"UTC dates turned into TDB, 1951 to 2149, around and inside every leap second, and given as the start of a flight: largest error",0,1 µs,,"SPICE's formula with the leap seconds of naif0012 [31], worked out in more digits than a double holds",component test,target,,"Target, component test",analytic,exact,,probe,01-orbital-mechanics.md
+ORB-V46,1,"UTC dates turned into TDB, 1951 to 2149, around and inside every leap second, and given as the start of a flight: largest error",0,1 µs,,"SPICE's formula with the leap seconds of naif0012 [31], worked out in more digits than a double holds",component test,target,,"Target, component test",analytic,model,,probe,01-orbital-mechanics.md
 ORB-V47,1,"Body-fixed axes of the Sun, the planets and the Moon, 1951 to 2149: largest angle",0,10⁻⁸ rad,,"pck00011 [25], read with SPICE [30]",component test,target,,"Target, component test",component,model,,probe,01-orbital-mechanics.md
 ORB-V48a,1,"Six flights among the real planets: past the Moon 4,500 km from its center, past Earth 40,000 km from its center, past Jupiter 2 million km from its center, into the Moon, into Earth, and 200 days around the Sun. Largest error of an apsis, a node, a closest approach or an impact",0,1 ms,,"flights with DE440 [1] in fixed steps, by two methods",component test,target,,"Target, component test",component,exact,,probe,01-orbital-mechanics.md
 ORB-V48b,1,The same flights: largest error of entering or leaving a sphere of influence,0,1 s,,the same,component test,target,,"Target, component test",component,exact,,probe,01-orbital-mechanics.md
-ORB-V48c,1,"The same flights: events missed, invented, or told too early or too late, and times at which the origin is not the dominant body of ORB-M6",0,none,,the same,component test,target,,"Target, component test",component,exact,,probe,01-orbital-mechanics.md
+ORB-V48c,1,"The same flights: events missed, invented, or told too early or too late, and times at which the origin is not the dominant body of ORB-M6",0,exact,,the same,component test,target,,"Target, component test",component,exact,,probe,01-orbital-mechanics.md
 PRP-V1,1,Check solver against CEA 3.3.4: $c^{\ast}$ and vacuum $I$ at 14 conditions,,0.2%,,"[1], [5]",design script,pass,worst 0.06%,Pass,component,model,,stand,02-propulsion.md
 PRP-V2,1,Table interpolation: 60 points for each of 6 pairs; 22 engines; the two worst places found by a dense scan,,0.1%; 0.1%; 0.25%,,Analytic,design script,pass,worst 0.083%; 0.007%; 0.20%,Pass,analytic,exact,,stand,02-propulsion.md
-"PRP-V3, V4",1,"Specific impulse, vacuum and sea level, 22 engines",,2.5%,,Next table,design script,mixed,next table,"13 pass, 2 miss, 19 fit",component,measured,,stand,02-propulsion.md
-PRP-V3,1,"Throat diameter, RL10A-3-3A and -3-3",,3%,,[3],design script,pass,"−0.5%, +1.8%",Pass,component,measured,,stand,02-propulsion.md
+"PRP-V3, V4",1,"Specific impulse, vacuum and sea level, 22 engines",,2.5%,,Next table,design script,mixed,next table,"13 pass, 2 miss, 19 fit",component,rating,,stand,02-propulsion.md
+PRP-V3,1,"Throat diameter, RL10A-3-3A and -3-3",,3%,,[3],design script,pass,"−0.5%, +1.8%",Pass,component,rating,,stand,02-propulsion.md
 PRP-V5,1,"Eight nozzles, full or separated at sea level",,all,,"Memory, J-2 [16]",design script,pass,"8 of 8, two trivial",Pass,component,measured,,stand,02-propulsion.md
-PRP-V6,1,"Pump power: F-1; J-2 fuel, oxidizer; Redstone A-7; RD-180 balance. Turbine flow: F-1, A-7",,10%; flow 15%,,"[42], RD-180 memory",design script,pass,"−0.9%; +3.2%, −2.9%; −2.6%; −9.1%. +7.7%, −12%",Pass,component,measured,,stand,02-propulsion.md
+PRP-V6,1,"Pump power: F-1; J-2 fuel, oxidizer; Redstone A-7; RD-180 balance. Turbine flow: F-1, A-7",,10%; flow 15%,,"[42], RD-180 memory",design script,pass,"−0.9%; +3.2%, −2.9%; −2.6%; −9.1%. +7.7%, −12%",Pass,component,rating,,stand,02-propulsion.md
 PRP-V7,1,"RS-25 throat, 144 against 163 MW/m²; RL10A-3-3A jacket heat",,20%; 10%,,Memory; [3],design script,mixed,−11.8%; +1.6%,Pass; fit,component,model,,stand,02-propulsion.md
 PRP-V8,1,"Engine transient, 10 ms against 1 ms, 5 cycles",,0.5%,,Analytic,design script,pass,0.05%,Pass,analytic,exact,,stand,02-propulsion.md
 PRP-V9,1,"Shuttle motor: mean pressure, web burn time, vacuum $I$",,"10%, 5%, 2.5%",,"[11], throat and web memory",design script,pass,"+5.0%, −4.2%, −1.7%",Pass,component,measured,,release 1,02-propulsion.md
 PRP-V10,1,Grain mass balance,,0.5%,,Analytic,design script,pass,0.008%,Pass,analytic,exact,,seat,02-propulsion.md
-PRP-V11,1,Nitrogen and hydrazine thrusters,,5%,,Memory,design script,pass,"−4.3%, −1.6%",Pass,component,measured,,seat,02-propulsion.md
+PRP-V11,1,Nitrogen and hydrazine thrusters,,5%,,Memory,design script,pass,"−4.3%, −1.6%",Pass,component,rating,,seat,02-propulsion.md
 PRP-V12,1,Adiabatic helium expulsion; 20 ms against 2 ms; mass and energy balance,,0.3%; 0.5%; 10⁻⁶,,Analytic,design script,pass,−0.08%; below 0.001%; met,Pass,analytic,exact,,stand,02-propulsion.md
-PRP-V13,1,"NRX-A6 power; $I$. $I$ of NERVA flight design, Pewee",,5%,,[14]; memory,design script,mixed,"+3.8%; −5.5%; −1.5%, +0.7%",Pass; miss; pass,component,measured,,later,02-propulsion.md
-PRP-V13,2,"XE′ power, with one of two published flows. Its $I$ lacks an area ratio and is not scored",,5%,,[14],design script,fit,+2.4%,Fit,component,measured,,later,02-propulsion.md
-PRP-V13,3,"Nuclear engine start, 10 ms against 1 ms",,0.5%,,Analytic,design script,pass,−0.01%,Pass,analytic,exact,,later,02-propulsion.md
+PRP-V13,1,Nuclear engines on their stand: NRX-A6 power; its $I$; $I$ of Pewee,,5%,,[14]; memory,design script,mixed,+3.8%; −5.5%; +0.7%,Pass; miss; pass,component,measured,,later,02-propulsion.md
+PRP-V13,2,"Nuclear engine, NERVA flight design: $I$",,5%,,[14]; memory,design script,pass,−1.5%,Pass,component,plan,,later,02-propulsion.md
+PRP-V13,3,"XE′ power, with one of two published flows. Its $I$ lacks an area ratio and is not scored",,5%,,[14],design script,fit,+2.4%,Fit,component,measured,,later,02-propulsion.md
+PRP-V13,4,"Nuclear engine start, 10 ms against 1 ms",,0.5%,,Analytic,design script,pass,−0.01%,Pass,analytic,exact,,later,02-propulsion.md
 PRP-V14,1,"Thrust, NEXT; NSTAR thrust, flow, $I$",,3%,,"[12], [13]",design script,pass,"−0.3%; 0.0%, −0.5%, −0.9%",Pass,component,measured,,later,02-propulsion.md
 PRP-V14,2,SPT-100D thrust; $I$,,5%,,[15],design script,mixed,−5.1%; +0.5%,Miss; pass,component,measured,,later,02-propulsion.md
 PRP-V14,3,"NEXT flow, $I$; SPT-100B thrust, $I$",,3%; 5%,,"[12], [15]",design script,fit,"+0.2%, −0.8%; −2.3%, −2.3%",Fit,component,measured,,later,02-propulsion.md
@@ -81,7 +82,7 @@ PRP-V21,1,"Tank in Coast: 1 h against Live, 24 h against a converged solution; g
 PRP-V22,1,"Helium bottle, adiabatic, final temperature",,0.1%,,Analytic,design script,pass,−0.03%,Pass,analytic,exact,,stand,02-propulsion.md
 PRP-V24,1,"Shock-cell length at $q$ 0.74 and 1.25, flow solution against the formula",,10%,,Analytic,design script,mixed,"+1.2%, −10.3%",Pass; miss,analytic,exact,,stand,02-propulsion.md
 PRP-V24,2,"Outline formula against the flow solution, 4 values of $q$",,10%,,Analytic,design script,fit,worst −3.7%,Fit,analytic,exact,,stand,02-propulsion.md
-PRP-V24,3,"Mach disk position: flow solution; formula, worst of 11 points",,10%,,[22],design script,pass,−8.5%; −6.1%,Pass,component,model,,stand,02-propulsion.md
+PRP-V24,3,"Mach disk position: flow solution; formula, worst of 11 points",,10%,,[22],design script,pass,−8.5%; −6.1%,Pass,component,measured,,stand,02-propulsion.md
 PRP-V25,1,"Core length: Mach 2.22 cold jet; engines of 150,000 and 80,000 lbf",,20%,,[37]; [38],design script,mixed,"−2.6%; +12%, +67%","2 pass, 1 miss",component,measured,,stand,02-propulsion.md
 PRP-V25,2,"Axis temperature 95, 137 and 180 ft below an engine",,20%,,[38],design script,mixed,"+46%, +1.3%, +1.1%","2 pass, 1 miss",component,measured,,stand,02-propulsion.md
 PRP-V26,1,Momentum and exhaust conserved along the jet,,2%,,Analytic,design script,pass,"−0.7%, −1.3%",Pass,analytic,exact,,stand,02-propulsion.md
@@ -100,7 +101,7 @@ PRP-V33,1,RP-1 file against NIST's measurements: density at 296 K; viscosity at 
 PRP-V33,2,RP-1 file against reference models: conductivity at 289 K; heat capacity at 293 K,,5%,,[65]; [56],design script,pass,+1.5%; +3.7%,Pass,component,model,,stand,02-propulsion.md
 PRP-V33,3,"90% peroxide file: vapor pressure at 448 K, against the handbook's calculated table",,10%,,[52],design script,pass,+4.1%,Pass,component,model,,stand,02-propulsion.md
 PRP-V33,4,"75% alcohol file: viscosity at 343 K; vapor pressure at 316, 381 and 424 K",,5%,,[47]; [57],design script,mixed,"−0.3%; +1.9%, −1.4%, −0.4%",Pass; fit,component,measured,,stand,02-propulsion.md
-PRP-V33,5,"Peroxide files of 98%, 90% and 76% against a maker's table: density; viscosity and heat capacity",,0.5%; 2%,,[75],design script,pass,worst −0.05%; +0.8%,Pass,component,measured,,stand,02-propulsion.md
+PRP-V33,5,"Peroxide files of 98%, 90% and 76% against a maker's table: density; viscosity and heat capacity",,0.5%; 2%,,[75],design script,pass,worst −0.05%; +0.8%,Pass,component,model,,stand,02-propulsion.md
 PRP-V33,6,"75% alcohol file: density at 283, 293, 303 and 313 K; conductivity at 299 and 338 K",,0.5%; 5%,,[74]; [77],design script,pass,worst −0.08%; −2.6%,Pass,component,measured,,stand,02-propulsion.md
 PRP-V33,7,"Latent heat at 298 K: three peroxide files, from heats of formation; 75% alcohol file, from the pure liquids",,2%,,"[5], memory; [76]",design script,pass,worst +0.4%; +0.1%,Pass,component,model,,stand,02-propulsion.md
 PRP-V33,8,"Files of oxygen at 70, 90 and 110 K, hydrogen at 16, 20 and 26 K, methane at 100, 120 and 150 K and nitrogen at 80 and 100 K, against surveys by NASA and the National Bureau of Standards: density and latent heat; vapor pressure; heat capacity; viscosity; conductivity",,0.5%; 2%; 5%; 7%; 9%,,[68] to [73],design script,pass,"worst −0.3%; +1.3%; +4.1%; +4.5%; +6.3%. Nothing judges colder liquid, where the sources differ by up to 21% (README of the tables)",Pass,component,model,,stand,02-propulsion.md
@@ -109,9 +110,9 @@ PRP-V34,2,"The same file at 13 strengths against the check solver: molar mass, $
 PRP-V35,1,"Pressure lost by gas heated in a narrow chamber, as a share of $p_c$: $0.21/(A_c/A_t)^2$ against heated flow, 60 cases",,0.01,,Analytic,design script,fit,worst 0.007,Fit,analytic,exact,,stand,02-propulsion.md
 PRP-V35,2,Chamber pressure with the turbine valve at 1.1: engine transient against the root of its equations,,0.1%,,Analytic,design script,pass,"1.070, below 0.001%",Pass,analytic,exact,,stand,02-propulsion.md
 PRP-V35,3,"Friction in the cooling jacket: rule against a sum along the wall, 60 cases with five liquids",,20%,,Analytic,design script,fit,worst −16%,Fit,analytic,exact,,stand,02-propulsion.md
-PRP-V35,4,Turbopump mass from torque: 13 turbopumps,,25% rms,,[42],design script,fit,17% rms,Fit,component,measured,,stand,02-propulsion.md
+PRP-V35,4,Turbopump mass from torque: 13 turbopumps,,25% rms,,[42],design script,fit,17% rms,Fit,component,rating,,stand,02-propulsion.md
 PRP-V35,5,"The same rule for the oxygen and the hydrogen pump of the RS-25, as designed in 1973",,30%,,[42],design script,mixed,"+28%, +68%",Pass; miss,component,plan,,stand,02-propulsion.md
-PRP-V35,6,"Share of the turbopumps in the mass of six engines, against 0.20",,0.06,,[42]; [3],design script,fit,worst +0.045,Fit,component,measured,,stand,02-propulsion.md
+PRP-V35,6,"Share of the turbopumps in the mass of six engines, against 0.20",,0.06,,[42]; [3],design script,fit,worst +0.045,Fit,component,rating,,stand,02-propulsion.md
 PRP-V35,7,"Mass over the fit of 600 engines drawn at random, 5 kN to 8 MN: lightest; heaviest sturdy one or one with tubes; heaviest conventional one with two plain walls",,55%; 80%; 200%,,Analytic,design script,pass,0.78; 1.62; 2.22,Pass,analytic,exact,,stand,02-propulsion.md
 PRP-V35,8,"Mass over the fit of 300 default engines; most that one of 3,600 steps toward a price takes off an engine",,exact; 0.1%,,Analytic,design script,pass,exact; 0.03%,Pass,analytic,exact,,stand,02-propulsion.md
 PRP-V35,9,Time for a peroxide turbine without load to pass 1.2 times rated speed: shaft equation against its closed form,,2%,,Analytic,design script,pass,"0.071 s, +1.2%",Pass,analytic,exact,,stand,02-propulsion.md
@@ -132,10 +133,10 @@ STR-V4,2,"Breakup, linear momentum, kg m/s, and angular momentum, N m s","4.003 
 STR-V5,1,"Pogo, largest real part at critical gain, frequency ratios 1.0 and 0.4",0,10⁻⁹,,Root of the characteristic equation,design script,pass,< 10⁻⁹,"Checked, 2 pass",analytic,exact,,release 1,03-structures-and-mass.md
 STR-V6,1,"Vibration damage in 40,000 s, exponent 4","635,170",10%,,Rainflow count of a synthetic record,design script,pass,"640,000","Checked, pass",analytic,exact,,later,03-structures-and-mass.md
 STR-V6,2,"Same, exponent 8",3.004 × 10⁷,10%,,Same,design script,pass,3.072 × 10⁷,"Checked, pass",analytic,exact,,later,03-structures-and-mass.md
-STR-V8,1,"S-IC oxygen tank skin, bottom of barrel, mm",6.45,10%,mm,[5],design script,pass,6.20,"Checked, pass",component,measured,,stand,03-structures-and-mass.md
-STR-V8,2,"Same, top of barrel, mm",4.83,10%,mm,[5],design script,miss,3.39,"Checked, miss",component,measured,,stand,03-structures-and-mass.md
-STR-V8,3,"S-IC kerosene tank skin, bottom of barrel, mm",4.90,10%,mm,[5],design script,pass,4.76,"Checked, pass",component,measured,,stand,03-structures-and-mass.md
-STR-V8,4,"Same, top of barrel, mm",4.32,10%,mm,[5],design script,miss,3.82,"Checked, miss",component,measured,,stand,03-structures-and-mass.md
+STR-V8,1,"S-IC oxygen tank skin, bottom of barrel, mm",6.45,10%,mm,[5],design script,pass,6.20,"Checked, pass",component,rating,,stand,03-structures-and-mass.md
+STR-V8,2,"Same, top of barrel, mm",4.83,10%,mm,[5],design script,miss,3.39,"Checked, miss",component,rating,,stand,03-structures-and-mass.md
+STR-V8,3,"S-IC kerosene tank skin, bottom of barrel, mm",4.90,10%,mm,[5],design script,pass,4.76,"Checked, pass",component,rating,,stand,03-structures-and-mass.md
+STR-V8,4,"Same, top of barrel, mm",4.32,10%,mm,[5],design script,miss,3.82,"Checked, miss",component,rating,,stand,03-structures-and-mass.md
 STR-V10,1,"Bending mode 3, 1 m against 0.5 m elements, Hz",3.621,1%,Hz,Finer mesh,design script,pass,3.622,"Checked, pass",analytic,exact,,orbit,03-structures-and-mass.md
 STR-V10,2,"First bending frequency, empty over 85% full",1.112,10%,,[7],design script,pass,1.162,"Checked, pass",component,measured,,orbit,03-structures-and-mass.md
 STR-V10,3,"First bending frequency, 50% over 85% full",1.030,10%,,[7],design script,pass,1.046,"Checked, pass",component,measured,,orbit,03-structures-and-mass.md
@@ -147,7 +148,7 @@ STR-V12,1,"Slosh mass height at $h/R$ = 1.5, m",1.086,10⁻⁴,m,Integrated wave
 STR-V12,2,"Slosh masses of all modes in a shallow tank, over liquid mass",1,10⁻⁴,,Conservation,design script,pass,0.99999,"Checked, pass",analytic,exact,,orbit,03-structures-and-mass.md
 STR-V12,3,"197 t of slosh on 700 t, coupled frequency at 20 and 10 ms, Hz",0.6486,0.1%,Hz,$\frac{\omega}{2\pi}\sqrt{1+m_1/M_0}$,design script,pass,"0.6483, 0.6486","Checked, 2 pass",analytic,exact,,orbit,03-structures-and-mass.md
 STR-V12,4,"Energy after 1,000 s over energy at the start: same case at 20 and 10 ms, and two tanks with pitch at 10 ms",1,10⁻⁶,,Conservation,design script,pass,1,"Checked, 3 pass",analytic,exact,,orbit,03-structures-and-mass.md
-STR-V13,1,"Mass saved by the External Tank's change of alloy, kg","3,402",30%,kg,[16],design script,miss,"5,900","Checked, miss",component,measured,,orbit,03-structures-and-mass.md
+STR-V13,1,"Mass saved by the External Tank's change of alloy, kg","3,402",30%,kg,[16],design script,miss,"5,900","Checked, miss",component,rating,,orbit,03-structures-and-mass.md
 STR-V14,1,"Thrust of the External Tank's hydrogen tank losing its aft dome, MN",12.5,10%,MN,"[6], pressure from [17]",design script,pass,11.9,"Checked, pass",component,model,,seat,03-structures-and-mass.md
 STR-V16,1,"Life of welded 2219 at ±30 ksi (±207 MPa), cycles","3,780",factor 3,,[23],design script,miss,689,"Checked, miss",component,measured,,later,03-structures-and-mass.md
 STR-V16,2,"Same at ±20 ksi (±138 MPa), cycles","34,800",factor 3,,[23],design script,miss,"9,250","Checked, miss",component,measured,,later,03-structures-and-mass.md
@@ -159,27 +160,27 @@ STR-V20,1,"Apollo 11 at 161.6 s, axial load between first and second stage, MN",
 STR-V20,2,"Same, between second and third stage, MN",7.16,10%,MN,"[12], read from a graph",design script,pass,6.74,"Checked, pass",component,measured,,seat,03-structures-and-mass.md
 STR-V30,1,"Cabin of a Mercury capsule while its Atlas fires on the ground, whole level, dB",120.7,3 dB,dB,[28],design script,fit,119.3,Fit,component,measured,,seat,03-structures-and-mass.md
 STR-V31,1,"Noise inside three Mercury capsules in flight, thousandths of $q$, between the Mach numbers of the table: Big Joe at Mach 1.5, 2.5 and 8; Little Joe 2 at 1.5, 2.5 and 4.5; Little Joe 1B at 1.4 and 1.8","0.86, 0.52, 0.21; 1.54, 1.02, 0.84; 3.7, 4.7",15%,,"[28], figure 8",design script,fit,"0.80, 0.53, 0.22; 1.45, 1.13, 0.84; 3.6, 4.5","Fit, all",component,measured,,seat,03-structures-and-mass.md
-STR-V9,1,S-IC,"130,422",30%,kg,[15],design script,fit,"125,508",Fit,component,measured,,orbit,03-structures-and-mass.md
-STR-V9,2,S-II,"36,158",30%,kg,[15],design script,fit,"40,807",Fit,component,measured,,orbit,03-structures-and-mass.md
-STR-V9,3,S-IVB,"11,273",30%,kg,[15],design script,fit,"11,194",Fit,component,measured,,orbit,03-structures-and-mass.md
-STR-V9,4,"External Tank, lightweight","29,937",30%,kg,[16][17],design script,fit,"30,464",Fit,component,measured,,orbit,03-structures-and-mass.md
-STR-V9,5,"External Tank, super light","26,535",30%,kg,[16],design script,fit,"24,564",Fit,component,measured,,orbit,03-structures-and-mass.md
-STR-V9,6,SLS core,"85,275",30%,kg,[18],design script,fit,"80,758",Fit,component,measured,,orbit,03-structures-and-mass.md
-STR-V9,7,Atlas V core,"20,743",30%,kg,[19],design script,fit,"14,517","Fit, just outside the tolerance",component,measured,,orbit,03-structures-and-mass.md
-STR-V9,8,Delta IV core,"26,760",30%,kg,[19],design script,fit,"18,774",Fit,component,measured,,orbit,03-structures-and-mass.md
-STR-V9,9,Centaur III,"1,914",30%,kg,[19],design script,fit,"2,833","Fit, outside the tolerance",component,measured,,orbit,03-structures-and-mass.md
-STR-V9,10,Delta IV 5 m upper stage,"3,490",30%,kg,[19],design script,fit,"4,037",Fit,component,measured,,orbit,03-structures-and-mass.md
-STR-V9,11,"Mean of the ten, computed over published",1,10%,kg,see document,design script,fit,1.001,Fit,component,measured,,orbit,03-structures-and-mass.md
-STR-V15,1,Ariane 5 EPC,"14,700",30%,kg,[22],design script,pass,"12,314","Checked, pass",component,measured,,orbit,03-structures-and-mass.md
-STR-V15,2,Ariane 5 ESC-A,"4,540",30%,kg,[22],design script,pass,"3,292","Checked, pass",component,measured,,orbit,03-structures-and-mass.md
-STR-V15,3,H-IIA first stage,"13,600",30%,kg,[21],design script,miss,"8,669","Checked, miss",component,measured,,orbit,03-structures-and-mass.md
-STR-V15,4,H-IIA second stage,"3,000",30%,kg,[21],design script,pass,"2,688","Checked, pass",component,measured,,orbit,03-structures-and-mass.md
-STR-V15,5,"Mean of the four, computed over published",1,10%,kg,see document,design script,miss,0.774,"Checked, miss",component,measured,,orbit,03-structures-and-mass.md
-STR-V29,1,Mercury-Redstone booster,"3,717",30%,kg,Mission,design script,miss,"2,239","Checked, miss",component,measured,,seat,03-structures-and-mass.md
+STR-V9,1,S-IC,"130,422",30%,kg,[15],design script,fit,"125,508",Fit,component,rating,,orbit,03-structures-and-mass.md
+STR-V9,2,S-II,"36,158",30%,kg,[15],design script,fit,"40,807",Fit,component,rating,,orbit,03-structures-and-mass.md
+STR-V9,3,S-IVB,"11,273",30%,kg,[15],design script,fit,"11,194",Fit,component,rating,,orbit,03-structures-and-mass.md
+STR-V9,4,"External Tank, lightweight","29,937",30%,kg,[16][17],design script,fit,"30,464",Fit,component,rating,,orbit,03-structures-and-mass.md
+STR-V9,5,"External Tank, super light","26,535",30%,kg,[16],design script,fit,"24,564",Fit,component,rating,,orbit,03-structures-and-mass.md
+STR-V9,6,SLS core,"85,275",30%,kg,[18],design script,fit,"80,758",Fit,component,rating,,orbit,03-structures-and-mass.md
+STR-V9,7,Atlas V core,"20,743",30%,kg,[19],design script,fit,"14,517","Fit, just outside the tolerance",component,rating,,orbit,03-structures-and-mass.md
+STR-V9,8,Delta IV core,"26,760",30%,kg,[19],design script,fit,"18,774",Fit,component,rating,,orbit,03-structures-and-mass.md
+STR-V9,9,Centaur III,"1,914",30%,kg,[19],design script,fit,"2,833","Fit, outside the tolerance",component,rating,,orbit,03-structures-and-mass.md
+STR-V9,10,Delta IV 5 m upper stage,"3,490",30%,kg,[19],design script,fit,"4,037",Fit,component,rating,,orbit,03-structures-and-mass.md
+STR-V9,11,"Mean of the ten, computed over published",1,10%,kg,see document,design script,fit,1.001,Fit,component,rating,,orbit,03-structures-and-mass.md
+STR-V15,1,Ariane 5 EPC,"14,700",30%,kg,[22],design script,pass,"12,314","Checked, pass",component,rating,,orbit,03-structures-and-mass.md
+STR-V15,2,Ariane 5 ESC-A,"4,540",30%,kg,[22],design script,pass,"3,292","Checked, pass",component,rating,,orbit,03-structures-and-mass.md
+STR-V15,3,H-IIA first stage,"13,600",30%,kg,[21],design script,miss,"8,669","Checked, miss",component,rating,,orbit,03-structures-and-mass.md
+STR-V15,4,H-IIA second stage,"3,000",30%,kg,[21],design script,pass,"2,688","Checked, pass",component,rating,,orbit,03-structures-and-mass.md
+STR-V15,5,"Mean of the four, computed over published",1,10%,kg,see document,design script,miss,0.774,"Checked, miss",component,rating,,orbit,03-structures-and-mass.md
+STR-V29,1,Mercury-Redstone booster,"3,717",30%,kg,Mission,design script,miss,"2,239","Checked, miss",component,rating,,seat,03-structures-and-mass.md
 STR-V21,1,"Saturn V first bending frequency, full, Hz. The model gives 1.13 full and 1.33 with an empty first stage",About 1,10%,,[11],component test,target,,,component,measured,,orbit,03-structures-and-mass.md
 STR-V22,1,"Slosh frequency and damping with baffles, against the tank tests in the slosh monograph",Curves in the source,5% and 20%,,[8],component test,target,,,component,measured,,orbit,03-structures-and-mass.md
 STR-V23,1,"Apollo 11, first and second stage separation: smallest clearance, m",Above 0,No contact,m,[12],headless mission,target,,,component,limit,,orbit,03-structures-and-mass.md
-STR-V24,1,Falcon 9 first and second stage dry mass,No manufacturer's figure is public. Third-party estimates are not used,30%,,None yet,component test,target,,,component,measured,,later,03-structures-and-mass.md
+STR-V24,1,Falcon 9 first and second stage dry mass,No manufacturer's figure is public. Third-party estimates are not used,30%,,None yet,component test,target,,,component,rating,,later,03-structures-and-mass.md
 STR-V25,1,Skylab's meteoroid shield: a tunnel that cannot vent lifts the shield off,"About 63 s, 28,600 ft and Mach 1","Same cause, time within 10 s",s,[13],headless mission,target,,,component,measured,,release 1,03-structures-and-mass.md
 STR-V26,1,"Energy, mass and momentum through Live, Coast and back with a sloshing upper stage",Unchanged,10⁻⁹ relative,,Conservation,component test,target,,,analytic,exact,,orbit,03-structures-and-mass.md
 STR-V27,1,Peak bending moment with 10 ms and 5 ms steps,Equal,1%,,Convergence,component test,target,,,analytic,exact,,seat,03-structures-and-mass.md
@@ -199,36 +200,36 @@ AER-V10,1,"Speed lost in one Mars aerobraking pass, closed form against integrat
 AER-V11,1,"Cone fit against exact cones, worst case to Mach 3",1,10%,,see document,design script,fit,,Fit,analytic,exact,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V11,2,The same at Mach 5,1,10%,,see document,design script,miss,,MISS,analytic,exact,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V11,3,"Panel rule on slender cones, 5 to 30°, Mach 5 to 10, worst",1,10%,,see document,design script,miss,,MISS,analytic,exact,,seat,04-aerodynamics-atmospheres-entry.md
-AER-V12,1,"Lift-to-drag ratio: MSL at 16°, Apollo at 20°","0.24, the design value at Mach 24 [16], 0.300 [17]",5%,,[16] [17],design script,pass,"0.247, 0.304",PASS,component,measured,,seat,04-aerodynamics-atmospheres-entry.md
+AER-V12,1,"Lift-to-drag ratio: MSL at 16°, Apollo at 20°","0.24, the design value at Mach 24 [16], 0.300 [17]",5%,,[16] [17],design script,pass,"0.247, 0.304",PASS,component,rating,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V13,1,"Tauber–Sutton against the whole Sutton–Hartung table, 10 to 16 km/s, mean",1,30%,,see document,design script,pass,,PASS,component,model,,release 1,04-aerodynamics-atmospheres-entry.md
 AER-V13,2,"the same, worst point",1,30%,,see document,design script,miss,,MISS,component,model,,release 1,04-aerodynamics-atmospheres-entry.md
 AER-V15,1,Opening load of the MSL parachute,153.8 kN [16],10%,kN,[16],design script,pass,145.8 kN,PASS,component,measured,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V16,1,Stardust recession near the stagnation point,5.7 mm (unconfirmed),20%,mm,see document,design script,fit,4.63 mm,Fit,component,measured,,release 1,04-aerodynamics-atmospheres-entry.md
 AER-V17,1,Two Delta II titanium spheres survive entry,100% [32],5%,%,[32],design script,pass,100% of mass,PASS,component,measured,,orbit,04-aerodynamics-atmospheres-entry.md
-AER-V20,1,Stardust: peak load,32.89 g [34],10%,g,[34],design script,pass,32.72 g,PASS,component,measured,,orbit,04-aerodynamics-atmospheres-entry.md
-AER-V20,2,time from entry to Mach 1.23,137.9 s,2%,s,see document,design script,pass,136.7 s,PASS,component,measured,,orbit,04-aerodynamics-atmospheres-entry.md
-AER-V20,3,altitude at Mach 1.23,31.0 km,5%,km,see document,design script,pass,31.2 km,PASS,component,measured,,orbit,04-aerodynamics-atmospheres-entry.md
+AER-V20,1,Stardust: peak load,32.89 g [34],10%,g,[34],design script,pass,32.72 g,PASS,component,model,,orbit,04-aerodynamics-atmospheres-entry.md
+AER-V20,2,Stardust: time from entry to Mach 1.23,137.9 s,2%,s,[34],design script,pass,136.7 s,PASS,component,measured,,orbit,04-aerodynamics-atmospheres-entry.md
+AER-V20,3,Stardust: altitude at Mach 1.23,31.0 km,5%,km,[34],design script,pass,31.2 km,PASS,component,measured,,orbit,04-aerodynamics-atmospheres-entry.md
 AER-V21,1,Apollo 11: peak load,6.56 g [17],10%,g,[17],design script,pass,6.66 g,PASS,component,measured,,release 1,04-aerodynamics-atmospheres-entry.md
-AER-V21,2,peak heating,325 W/cm²,20%,W,see document,design script,pass,353 W/cm²,PASS,component,measured,,release 1,04-aerodynamics-atmospheres-entry.md
-AER-V21,3,total heat,30.1 kJ/cm²,10%,kJ,see document,design script,miss,23.0 kJ/cm²,MISS,component,measured,,release 1,04-aerodynamics-atmospheres-entry.md
+AER-V21,2,Apollo 11: peak heating,325 W/cm²,20%,W,[17],design script,pass,353 W/cm²,PASS,component,model,,release 1,04-aerodynamics-atmospheres-entry.md
+AER-V21,3,Apollo 11: total heat,30.1 kJ/cm²,10%,kJ,[17],design script,miss,23.0 kJ/cm²,MISS,component,model,,release 1,04-aerodynamics-atmospheres-entry.md
 AER-V22,1,Artemis I: skip apogee,87.6 km [2],5%,km,[2],design script,fit,90.3 km,Fit,component,measured,,later,04-aerodynamics-atmospheres-entry.md
-AER-V22,2,entry interface to 7.3 km,950.1 s,2%,s,see document,design script,miss,885.8 s,MISS,component,measured,,later,04-aerodynamics-atmospheres-entry.md
+AER-V22,2,Artemis I: entry interface to 7.3 km,950.1 s,2%,s,[2],design script,miss,885.8 s,MISS,component,measured,,later,04-aerodynamics-atmospheres-entry.md
 AER-V23,1,Pathfinder: peak load,15.9 g (unconfirmed),10%,g,see document,design script,provisional,16.1 g,Provisional,component,measured,,later,04-aerodynamics-atmospheres-entry.md
 AER-V24,1,MSL: peak load,12.61 g [16],10%,g,[16],design script,pass,12.00 g,PASS,component,measured,,later,04-aerodynamics-atmospheres-entry.md
-AER-V24,2,time to Mach 1.757,259.1 s,2%,s,see document,design script,pass,256.0 s,PASS,component,measured,,later,04-aerodynamics-atmospheres-entry.md
-AER-V24,3,altitude at Mach 1.757,7.54 km,10%,km,see document,design script,miss,6.66 km,MISS,component,measured,,later,04-aerodynamics-atmospheres-entry.md
-AER-V24,4,dynamic pressure at Mach 1.757,494 Pa,10%,Pa,see document,design script,miss,555 Pa,MISS,component,measured,,later,04-aerodynamics-atmospheres-entry.md
+AER-V24,2,MSL: time to Mach 1.757,259.1 s,2%,s,[16],design script,pass,256.0 s,PASS,component,measured,,later,04-aerodynamics-atmospheres-entry.md
+AER-V24,3,MSL: altitude at Mach 1.757,7.54 km,10%,km,[16],design script,miss,6.66 km,MISS,component,measured,,later,04-aerodynamics-atmospheres-entry.md
+AER-V24,4,MSL: dynamic pressure at Mach 1.757,494 Pa,10%,Pa,[16],design script,miss,555 Pa,MISS,component,measured,,later,04-aerodynamics-atmospheres-entry.md
 AER-V25,1,Huygens: entry to Mach 1.5,268 s [35],2%,s,[35],design script,pass,271.7 s,PASS,component,measured,,later,04-aerodynamics-atmospheres-entry.md
-AER-V25,2,descent time under parachutes,"8,870 s",2%,s,see document,design script,miss,"8,684 s",MISS,component,measured,,later,04-aerodynamics-atmospheres-entry.md
-AER-V25,3,landing speed,about 5 m/s,10%,m/s,see document,design script,pass,4.7 m/s,PASS,component,measured,,later,04-aerodynamics-atmospheres-entry.md
+AER-V25,2,Huygens: descent time under parachutes,"8,870 s",2%,s,[35],design script,miss,"8,684 s",MISS,component,measured,,later,04-aerodynamics-atmospheres-entry.md
+AER-V25,3,Huygens: landing speed,about 5 m/s,10%,m/s,[35],design script,pass,4.7 m/s,PASS,component,measured,,later,04-aerodynamics-atmospheres-entry.md
 AER-V36,1,Jupiter density 100 and 200 km above 1 bar,"1.23e−3, 2.16e−5 [36]",10%,,[36],design script,miss,"1.39e−3, 2.44e−5","MISS, both",component,measured,,release 1,04-aerodynamics-atmospheres-entry.md
 AER-V36,2,Galileo probe: mean deceleration from 110 to 100 km,224 g [36],10%,g,[36],design script,pass,220 g,PASS,component,measured,,release 1,04-aerodynamics-atmospheres-entry.md
-AER-V36,3,time from 450 km to 6.352 km/s,74.55 s,2%,s,see document,design script,pass,74.7 s,PASS,component,measured,,release 1,04-aerodynamics-atmospheres-entry.md
+AER-V36,3,Galileo probe: time from 450 km to 6.352 km/s,74.55 s,2%,s,[36],design script,pass,74.7 s,PASS,component,measured,,release 1,04-aerodynamics-atmospheres-entry.md
 AER-V40,1,Share of storms overhead from the cloud field against its input,0.070,10%,,see document,design script,pass,0.068,PASS,analytic,exact,,release 1,04-aerodynamics-atmospheres-entry.md
 AER-V42,1,"Mercury capsule: drag coefficient at Mach 2, 3 and 4.5","1.55, the average above Mach 1 in flight [45]",10%,,[45],design script,pass,"1.60, 1.65, 1.66",PASS,component,measured,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V44,1,"The same capsule at Mach 0.5, 0.8, 1, 1.2, 2, 4 and 10","1.02, 1.15, 1.29, 1.35, 1.50, 1.58, 1.58 in wind tunnels [49]",10%,,[49],design script,pass,"1.05, 1.05, 1.18, 1.45, 1.60, 1.66, 1.68",PASS,component,measured,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V43,1,Atlas–Centaur drawn as a plain cone and cylinder: axial coefficient at Mach 2,0.47 [44],10%,,[44],design script,pass,0.443,PASS,component,measured,,seat,04-aerodynamics-atmospheres-entry.md
-AER-V43,2,"the same at Mach 0.6, 1.1, 3 and 5","0.32, 0.81, 0.325, 0.25 [44]",10%,,[44],design script,miss,"0.246, 0.714, 0.360, 0.296","MISS, all four",component,measured,,seat,04-aerodynamics-atmospheres-entry.md
+AER-V43,2,"Atlas–Centaur drawn as a plain cone and cylinder: the same at Mach 0.6, 1.1, 3 and 5","0.32, 0.81, 0.325, 0.25 [44]",10%,,[44],design script,miss,"0.246, 0.714, 0.360, 0.296","MISS, all four",component,measured,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V45,1,"Peak loads of reefed ringsails, computed over measured, mean of 18 Gemini drops: reefed; from reefed to full",1; 1 [52],15%,,[52],design script,fit,1.12; 0.95,"Fit, both",component,measured,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V45,2,the same for three drops of the Century canopy,1; 1 [51],15%,,[51],design script,fit,1.05; 1.07,"Fit, both",component,measured,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V46,1,"Mercury-Redstone 3: larger of the two loads as the main parachute opens, with a reefed share of 15% cut after 4 s",4 g [54],10%,g,[54],design script,fit,4.08 g,Fit,component,measured,,seat,04-aerodynamics-atmospheres-entry.md
@@ -236,8 +237,8 @@ AER-V47,1,"Wind at 12 km that 95% of days stay below, from the means and spreads
 AER-V47,2,the same for Kodiak in July,35.1 m/s [55],10%,m/s,[55],design script,miss,31.1 m/s,MISS,component,measured,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V48,1,Pressure drag of a cone nose three diameters long at Mach 1.6 and 2,"0.108, 0.100 [56]",10%,,[56],design script,pass,"0.108, 0.096",PASS,component,measured,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V49,1,"Sutton–Graves constant of Earth, Mars, Venus, Titan and Jupiter, 10⁻⁴ kg$^{1/2}$/m","1.748, 1.895, 1.894, 1.747, 0.686, from the report's table II [23]",5%,,[23],design script,pass,"1.742, 1.903, 1.896, 1.742, 0.656",PASS,component,model,,seat,04-aerodynamics-atmospheres-entry.md
-AER-V50,1,"Sonic boom of two Apollo returns at five ships: peak rise, computed over measured, mean","1 [60, 61]",30%,,see document,design script,fit,1.00,Fit,component,measured,,seat,04-aerodynamics-atmospheres-entry.md
-AER-V51,1,The same: duration,"1 [60, 61]",50%,,see document,design script,fit,1.23,Fit,component,measured,,seat,04-aerodynamics-atmospheres-entry.md
+AER-V50,1,"Sonic boom of two Apollo returns at five ships: peak rise, computed over measured, mean","1 [60, 61]",30%,,"[60, 61]",design script,fit,1.00,Fit,component,measured,,seat,04-aerodynamics-atmospheres-entry.md
+AER-V51,1,The same: duration,"1 [60, 61]",50%,,"[60, 61]",design script,fit,1.23,Fit,component,measured,,seat,04-aerodynamics-atmospheres-entry.md
 AER-V30,1,"Shuttle lower centerline heating at 10, 25, 50 and 90% of length on the first flights, including transition near 1,250 s at 25% and 1,300 s at 50% of length [37]",,"20% laminar, 30% turbulent",,[37],component test,target,,,component,measured,,later,04-aerodynamics-atmospheres-entry.md
 AER-V31,1,"Columbia: a 25 cm hole near wing leading-edge panel 8, time to spar failure",,50% in time,,see document,component test,target,,,component,measured,,orbit,04-aerodynamics-atmospheres-entry.md
 AER-V32,1,"Space Station decay over 30 days without reboost, near solar minimum and near maximum, with measured F10.7 and Kp (shared with ORB-V29)",,30%,,see document,component test,target,,,mission,measured,,orbit,04-aerodynamics-atmospheres-entry.md
@@ -282,7 +283,7 @@ GNC-V10b,1,"Closed loop, engines 3% weak","Own limits, 1 m and 1.5 m/s",in expec
 GNC-V11,1,"Entry guidance, worst of seven cases","Own limit, 2 km",in expected,km,see document,design script,pass,1.13 km,Pass,component,limit,,orbit,05-attitude-guidance-navigation-communication.md
 GNC-V12,1,"Linear relative motion, 1 km, quarter orbit","Two exact orbits, own limit 1 m",in expected,m,see document,design script,pass,0.54 m,Pass,analytic,exact,,later,05-attitude-guidance-navigation-communication.md
 GNC-V13,1,"Honesty of the navigation error, 3,000 runs","15, statistical ideal",2%,,see document,design script,pass,14.95,Pass,analytic,exact,,seat,05-attitude-guidance-navigation-communication.md
-GNC-V14,1,"Pulsar navigation after one day, 3 σ",Under 30 km [14],in expected,km,[14],design script,fit,22.5 km,Fit,component,model,,later,05-attitude-guidance-navigation-communication.md
+GNC-V14,1,"Pulsar navigation after one day, 3 σ",Under 30 km [14],in expected,km,[14],design script,fit,22.5 km,Fit,component,measured,,later,05-attitude-guidance-navigation-communication.md
 GNC-V15a,1,"Days with Mars within 2° of the Sun, 2017",10 days without commands [29],2 days,days,[29],design script,pass,10.7,Pass,component,plan,,release 1,05-attitude-guidance-navigation-communication.md
 GNC-V15b,1,"The same, 2019",10 [18],2 days,,[18],design script,pass,10.1,Pass,component,plan,,release 1,05-attitude-guidance-navigation-communication.md
 GNC-V15c,1,"The same, 2013",17 [33],2 days,,[33],design script,pass,17.4,Pass,component,plan,,release 1,05-attitude-guidance-navigation-communication.md
@@ -298,10 +299,10 @@ GNC-V19a,1,"Backup landing law, worst of five cases","Own limit, 2 m/s",in expec
 GNC-V19b,1,"Time from 50 m/s to touchdown on SAOCOM 1A, CRS-11 and CRS-12, backup law, 60 m gate","6.6, 7.3 and 7.4 s on webcasts",10%,s,see document,design script,fit,"7.2, 7.7 and 7.8 s","Fit, worst +9.5%",component,measured,,later,05-attitude-guidance-navigation-communication.md
 GNC-V20,1,Explorer 1 with flexible antennas,"60° cone within one orbit [1], from a first cone of 0.1 to 5°",in expected,°,[1],component test,target,,,component,measured,,release 1,05-attitude-guidance-navigation-communication.md
 GNC-V21,1,"Apollo 11 landing as flown, with the crew's long hover","Mass at landing 16,153 lb [22], within 2% of the 18,184 lb of propellant loaded",in expected,lb,[22],headless mission,target,,,component,measured,,later,05-attitude-guidance-navigation-communication.md
-GNC-V22,1,Station attitude held for one day on gyros alone,"Momentum stays under 19,040 N m s [2]",in expected,N m,[2],headless mission,target,,,component,plan,,later,05-attitude-guidance-navigation-communication.md
+GNC-V22,1,Station attitude held for one day on gyros alone,"Momentum stays under 19,040 N m s [2]",in expected,N m,[2],headless mission,target,,,component,rating,,later,05-attitude-guidance-navigation-communication.md
 GNC-V23,1,Mars Science Laboratory entry from its real state and winds,"Miss at parachute opening 2.4 km [36], within a factor of 2",in expected,km,[36],headless mission,target,,,component,measured,,later,05-attitude-guidance-navigation-communication.md
 GNC-V24,1,"Booster recovery flown with GNC-M11's convex plan, 60 m gate","From 50 m/s to touchdown 6.6 s on SAOCOM 1A, 7.3 s on CRS-11 and 7.4 s on CRS-12, each within 10%. A fit, because the gate was chosen on these flights.",in expected,m/s,see document,headless mission,target,,,component,measured,,later,05-attitude-guidance-navigation-communication.md
-GNC-V25,1,"Automated docking, 1,000 runs with navigation errors",99% inside the contact limits of the docking standard [6],in expected,%,[6],headless mission,target,,,component,plan,,later,05-attitude-guidance-navigation-communication.md
+GNC-V25,1,"Automated docking, 1,000 runs with navigation errors",99% inside the contact limits of the docking standard [6],in expected,%,[6],headless mission,target,,,component,model,,later,05-attitude-guidance-navigation-communication.md
 GNC-V26,1,"Attitude propellant over 10 days on three coupled axes with a disturbance that varies around the orbit, Coast against Live",0.1%,in expected,%,see document,component test,target,,,analytic,exact,,orbit,05-attitude-guidance-navigation-communication.md
 GNC-V27,1,"Navigation error over 10 days at any mix of Live, Fast, Coast and, in cruise, Campaign",Identical to the last bit,in expected,,see document,component test,target,,,analytic,exact,,orbit,05-attitude-guidance-navigation-communication.md
 GNC-V28,1,PEG and GNC-M11 on every supported processor,Identical to the last bit,in expected,,see document,component test,target,,,analytic,exact,,orbit,05-attitude-guidance-navigation-communication.md
@@ -317,21 +318,21 @@ THP-V3,1,"View factor against numerical integration, worst of 18",0,10⁻⁶,,se
 THP-V5,1,Best $T_c/T_h$ for an ideal cycle,0.750,10⁻⁶,,see document,design script,pass,0.750,PASS,analytic,exact,,later,06-thermal-and-power.md
 "THP-V6a, b, c",1,"Lunar equator at noon, midnight, dawn [7]","385, 101, 95 K",10,K,[7],design script,pass,"385, 100, 93 K",PASS,component,measured,,later,06-thermal-and-power.md
 THP-V7,1,"Webb sunshield, warmest part of layer 5 [21]",221 K,10,K,[21],design script,fit,222 K,FIT,component,plan,,later,06-thermal-and-power.md
-THP-V8,1,New station solar wing [1],31 kW,5%,kW,[1],design script,fit,32.3 kW,FIT,component,measured,,orbit,06-thermal-and-power.md
+THP-V8,1,New station solar wing [1],31 kW,5%,kW,[1],design script,fit,32.3 kW,FIT,component,rating,,orbit,06-thermal-and-power.md
 THP-V9,1,"Lucy's arrays at 5.7 au, from 18 kW near Earth [24][29]",504 W,5%,W,[24] [29],design script,miss,580 W,MISS,component,plan,,release 1,06-thermal-and-power.md
 THP-V10,1,Opportunity in the 2018 storm [18],22 Wh,5%,Wh,[18],design script,miss,39 Wh,MISS,component,measured,,later,06-thermal-and-power.md
 "THP-V11a, b",1,"Apollo 14 fuel cells, 435 kWh: water; hydrogen [19]",342.3; 38.26 lb,5%,lb,[19],design script,pass,344.5; 38.6 lb,PASS,component,measured,,later,06-thermal-and-power.md
 THP-V12a,1,Voyager 2 power in October 2011 [9],269.2 W,5%,W,[9],design script,fit,267.8 W,FIT,component,measured,,release 1,06-thermal-and-power.md
 THP-V12b,1,"Curiosity power lost in 80 sols, 2018 [12]",about 1 W,5%,W,[12],design script,miss,0.93 W,MISS,component,measured,,later,06-thermal-and-power.md
 THP-V12c,1,"Pioneer 10 power in 1984, 1992 and 1996, worst of three [32]",105 W,5%,W,[32],design script,fit,101 W,FIT,component,measured,,release 1,06-thermal-and-power.md
-THP-V12d,1,"Next silicon-germanium generator after 17 years, by Voyager's aging law [50]","177 W, NASA's estimate",5%,W,[50],design script,pass,177.3 W,PASS,component,model,,release 1,06-thermal-and-power.md
+THP-V12d,1,"Next silicon-germanium generator after 17 years, by Voyager's aging law [50]","177 W, NASA's estimate",5%,W,[50],design script,pass,177.3 W,PASS,component,plan,,release 1,06-thermal-and-power.md
 THP-V13a,1,KRUSTY period after 0.15 dollars [6],about 50 s,5%,s,[6],design script,miss,55 s,MISS,component,measured,,later,06-thermal-and-power.md
 THP-V13b,1,KRUSTY first power peak [6],3.7 kW,5%,kW,[6],design script,miss,3.1 kW,MISS,component,measured,,later,06-thermal-and-power.md
 THP-V13c,1,"KRUSTY fuel overshoot, cooling lost at 27 h [6]",16 K,10%,K,[6],design script,miss,10.0 K,MISS,component,measured,,later,06-thermal-and-power.md
 THP-V13d,1,"KRUSTY lowest power, cooling lost at 20 h [6]",1.25 kW,5%,kW,[6],design script,miss,1.37 kW,MISS,component,measured,,later,06-thermal-and-power.md
 THP-V13e,1,KRUSTY oscillation period after 20 h [6],21 min,5%,min,[6],design script,miss,25 min,MISS,component,measured,,later,06-thermal-and-power.md
 THP-V13f,1,KRUSTY fuel overshoot after 20 h [6],15 K,10%,K,[6],design script,miss,8.0 K,MISS,component,measured,,later,06-thermal-and-power.md
-THP-V14,1,KRUSTY decay heat at shutdown [6],80 W,5%,W,[6],design script,miss,91 W,MISS,component,measured,,later,06-thermal-and-power.md
+THP-V14,1,KRUSTY decay heat at shutdown [6],80 W,5%,W,[6],design script,miss,91 W,MISS,component,model,,later,06-thermal-and-power.md
 "THP-V15a, b",1,"Coast steps of 120 s against 5 s, hot and cold extremes, two Sun angles",0,5 K,,see document,design script,pass,3.1; 3.0 K,PASS,analytic,exact,,orbit,06-thermal-and-power.md
 THP-V16a,1,"Decay heat after a 24-hour run, worst of 25 times from 1 to 10,414 s [28]",1,5%,,[28],design script,miss,1.064 of measured,MISS,component,measured,,later,06-thermal-and-power.md
 THP-V16b,1,"The same after 89,320 s [28]",0.146,5%,,[28],design script,miss,0.156 MeV per fission,MISS,component,measured,,later,06-thermal-and-power.md
@@ -345,11 +346,11 @@ THP-V25,1,"Stored heat through a change from 40 nodes to 12 and back, with capac
 THP-V28a,1,"Clear days in January at 11 green stations: ground before dawn; hottest hour, worst error [47]",0,10 K,,[47],design script,fit,+2.1; −3.6 K,"FIT, both",component,measured,,seat,06-thermal-and-power.md
 THP-V28b,1,The same in July at 9 green stations [47],0,10 K,,[47],design script,fit,−1.9; +6.9 K,"FIT, both",component,measured,,seat,06-thermal-and-power.md
 THP-V28c,1,"The same in July on dry soil at Palestine, Texas: before dawn [47]",295.6 K,10 K,K,[47],design script,pass,293.0 K,PASS,component,measured,,seat,06-thermal-and-power.md
-THP-V28c,2,hottest hour,328.9 K,10 K,K,see document,design script,miss,315.9 K,MISS,component,measured,,seat,06-thermal-and-power.md
+THP-V28c,2,"The same in July on dry soil at Palestine, Texas: hottest hour",328.9 K,10 K,K,[47],design script,miss,315.9 K,MISS,component,measured,,seat,06-thermal-and-power.md
 THP-V28d,1,Clear days in January in the desert at Las Cruces: before dawn; hottest hour [47],265.8; 295.3 K,10 K,K,[47],design script,pass,262.5; 297.1 K,"PASS, both",component,measured,,seat,06-thermal-and-power.md
 THP-V28e,1,The same in July [47],290.9; 328.6 K,10 K,K,[47],design script,pass,286.0; 334.6 K,"PASS, both",component,measured,,seat,06-thermal-and-power.md
-THP-V20,1,Station outside loop over one orbit [3],"35 kW rejected, supply at 2.8 °C","5%, 10 K",kW,[3],component test,target,,,component,plan,,later,06-thermal-and-power.md
-THP-V21,1,Station load carried over an orbit [2],84 to 120 kW,5%,kW,[2],headless mission,target,,,component,plan,,later,06-thermal-and-power.md
+THP-V20,1,Station outside loop over one orbit [3],"35 kW rejected, supply at 2.8 °C","5%, 10 K",kW,[3],component test,target,,,component,rating,,later,06-thermal-and-power.md
+THP-V21,1,Station load carried over an orbit [2],84 to 120 kW,5%,kW,[2],headless mission,target,,,component,rating,,later,06-thermal-and-power.md
 THP-V22,1,Curiosity rover temperatures over a sol,"flight data, not opened yet",10 K,,see document,headless mission,target,,,component,measured,,later,06-thermal-and-power.md
 THP-V23,1,Whole Coast procedure against Live for 7 days,same extremes and charge,"5 K, 2 points",,see document,headless mission,target,,,analytic,exact,,orbit,06-thermal-and-power.md
 THP-V24,1,"Lander through a lunar night, with and without heaters","flight data, not opened yet",10 K,,see document,headless mission,target,,,component,measured,,later,06-thermal-and-power.md
@@ -407,7 +408,7 @@ SWX-V12d,1,"Artemis I, cosmic rays behind 45 g/cm²",0.96,30%,mSv/day,[4],design
 SWX-V13,1,"Station crew, effective dose, quiet Sun",0.4 to 0.8†,range,mSv/day,Not opened,design script,fit,0.67,Fit,component,measured,,release 1,08-space-weather-and-radiation.md
 SWX-V14a–f,1,"Proton dose behind 0.5 to 20 g/cm², August 1972 spectrum, six depths",SHIELDOSE-2,10%,Gy,[11],design script,pass,−2.5% to −5.7%,Pass (6),component,model,,release 1,08-space-weather-and-radiation.md
 SWX-V15,1,Apollo 11 mission skin dose,1.8†,30%,mGy,[25],design script,miss,2.56,Miss (+42%),component,measured,,later,08-space-weather-and-radiation.md
-SWX-V16,1,"Galileo, 32 orbits, behind 2.2 g/cm²",650†,50%,krad,[8],design script,pass,923,Pass,component,measured,,release 1,08-space-weather-and-radiation.md
+SWX-V16,1,"Galileo, 32 orbits, behind 2.2 g/cm²",650†,50%,krad,[8],design script,pass,923,Pass,component,model,,release 1,08-space-weather-and-radiation.md
 SWX-V17,1,"Voyager 2 at the shock, scale from Voyager 1 alone",83.7†,5%,au,[26],design script,pass,84.4,Pass,component,measured,,release 1,08-space-weather-and-radiation.md
 SWX-V18,1,"Voyager 2 at the heliopause, scale from Voyager 1 alone",119.0†,5%,au,[26],design script,miss,126.2,Miss (+6.1%),component,measured,,release 1,08-space-weather-and-radiation.md
 SWX-V19,1,Plasma tone at 0.08 electrons/cm³,2.6†,5%,kHz,"Voyager 1, not opened",design script,pass,2.54,Pass,component,measured,,release 1,08-space-weather-and-radiation.md
@@ -430,17 +431,17 @@ SRF-V4b,1,Largest main stroke in those landings,Below 0.812,0,m,[2],design scrip
 SRF-V5a,1,Apollo 11: largest pad slide,2.5 to 7.6,0,cm,"[11], [1]",design script,miss,55,"Checked, miss",mission,measured,,later,09-surface-contact-and-landing.md
 SRF-V5b,1,Apollo 11: deepest pad penetration,2.0 to 7.6 in photographs,0,cm,[1],design script,fit,6.2,Fit,mission,measured,,later,09-surface-contact-and-landing.md
 SRF-V5c,1,Apollo 11: largest main strut stroke,Below 2.5,0,cm,[11],design script,miss,3.6,"Checked, miss",mission,measured,,later,09-surface-contact-and-landing.md
-SRF-V5d,1,"Apollo 11: summed stroke error over all struts, against photographs","No worse than five published simulations, 25 to 31",0,cm,[1],design script,miss,37.1,"Checked, miss",mission,measured,,later,09-surface-contact-and-landing.md
-SRF-V5e,1,"Apollo 11: side struts, largest summed difference from four published simulations",Below 31,0,cm,[1],design script,fit,26.9,Fit,mission,measured,,later,09-surface-contact-and-landing.md
+SRF-V5d,1,"Apollo 11: summed stroke error over all struts, against photographs","No worse than five published simulations, 25 to 31",0,cm,[1],design script,miss,37.1,"Checked, miss",mission,model,,later,09-surface-contact-and-landing.md
+SRF-V5e,1,"Apollo 11: side struts, largest summed difference from four published simulations",Below 31,0,cm,[1],design script,fit,26.9,Fit,mission,model,,later,09-surface-contact-and-landing.md
 SRF-V6a,1,"rms slope of generated ground, 0.6 to 10 m baselines, $H$ 0.6 to 0.95",Power law,5%,,SRF-M1,design script,fit,Worst 4.3% off,Fit ($A_H$ was set on this statistic),analytic,exact,,release 1,09-surface-contact-and-landing.md
 SRF-V6b,1,Detail added at the measured grid points,0,10⁻¹²,m,SRF-M1,design script,pass,0,"Checked, pass",analytic,exact,,release 1,09-surface-contact-and-landing.md
 SRF-V6c,1,Same ground on a second visit in reverse order,0,0,m,SRF-M1,design script,pass,0,"Checked, pass",analytic,exact,,release 1,09-surface-contact-and-landing.md
-SRF-V7a,1,"Scour depth at 1 to 2 m radius, one Apollo landing",6,1,cm,[7],design script,fit,6.5,Fit ($\Lambda$ fitted to it),component,measured,,later,09-surface-contact-and-landing.md
-SRF-V7b,1,Soil removed by one Apollo landing,11 to 26,0,t,[7],design script,fit,22,"Fit ($C_f$, $\Lambda$ and descent speed)",component,measured,,later,09-surface-contact-and-landing.md
+SRF-V7a,1,"Scour depth at 1 to 2 m radius, one Apollo landing",6,1,cm,[7],design script,fit,6.5,Fit ($\Lambda$ fitted to it),component,model,,later,09-surface-contact-and-landing.md
+SRF-V7b,1,Soil removed by one Apollo landing,11 to 26,0,t,[7],design script,fit,22,"Fit ($C_f$, $\Lambda$ and descent speed)",component,model,,later,09-surface-contact-and-landing.md
 SRF-V8,1,"Philae's first hop, 0.325 m/s outward",111,20%,min,[12]; inputs unconfirmed,design script,fit,124,Fit,mission,measured,,later,09-surface-contact-and-landing.md
 SRF-V9a,1,"OSIRIS-REx: time from contact to reversal, soil pressure from the first 0.7 s",9,2%,s,"[5], [13], [14]",design script,fit,8.9,Fit,mission,measured,,later,09-surface-contact-and-landing.md
 SRF-V9b,1,OSIRIS-REx: deepest point,"0.49 (unconfirmed; ""nearly half a meter"" in [13])",10%,m,"[5], [13], [14]",design script,miss,0.59,"Checked, miss",mission,measured,,later,09-surface-contact-and-landing.md
-SRF-V10a,1,"Soft capture of 25 t at 0.10 m/s, peak load",Below 6.5,0,kN,[6],design script,fit,3.0,Fit (ring values Tuned),component,plan,,later,09-surface-contact-and-landing.md
+SRF-V10a,1,"Soft capture of 25 t at 0.10 m/s, peak load",Below 6.5,0,kN,[6],design script,fit,3.0,Fit (ring values Tuned),component,model,,later,09-surface-contact-and-landing.md
 SRF-V10b,1,Soft capture stroke with no damping,0.10801,10⁻⁶,m,$v\sqrt{\mu_e/k_r}$,design script,pass,0.10801,"Checked, pass",analytic,exact,,later,09-surface-contact-and-landing.md
 SRF-V11a,1,Rover slip on level soil,2 to 5,5% of the upper end,%,[4],design script,pass,5.2,"Checked, pass",component,measured,,later,09-surface-contact-and-landing.md
 SRF-V11b,1,Steepest slope the rover climbs,18 to 23 in soil tests,0,°,[4],design script,miss,26.6,"Checked, miss",component,measured,,later,09-surface-contact-and-landing.md
@@ -652,7 +653,7 @@ APO-V3a,1,"Correction needed from the injection state, m/s",0,5,m/s,[2],design s
 APO-V3b,1,The same from the state at correction ignition,0,5,,[2],design script,pass,0.11,Pass,mission,measured,Apollo 11,release 1,missions/apollo-11.md
 APO-V3c,1,The same from the state at correction cutoff,0,5,,[2],design script,pass,0.09,Pass,mission,measured,Apollo 11,release 1,missions/apollo-11.md
 APO-V3d,1,"Speed at lunar orbit insertion, ft/s","8,250 (+0.14%)",1%,ft/s,[2],design script,pass,"8,261",Pass,mission,measured,Apollo 11,release 1,missions/apollo-11.md
-APO-V3e,1,"Altitude gained per 1.6 ft/s at injection, n mi",177.4 (−0.31%),5%,n mi,[2],design script,pass,176.8,Pass,mission,measured,Apollo 11,release 1,missions/apollo-11.md
+APO-V3e,1,"Altitude gained per 1.6 ft/s at injection, n mi",177.4 (−0.31%),5%,n mi,[2],design script,pass,176.8,Pass,mission,model,Apollo 11,release 1,missions/apollo-11.md
 APO-V4a,1,"Insertion burn at rated thrust, s",357.53,2%,s,[1],design script,miss,370.9,Miss,mission,measured,Apollo 11,later,missions/apollo-11.md
 APO-V4b,1,"Propellant used, lb","24,024",2%,lb,[1],design script,pass,"24,179",Pass,mission,measured,Apollo 11,later,missions/apollo-11.md
 APO-V4c,1,"Velocity change, ft/s","2,917.5",1%,ft/s,[1],design script,pass,"2,934",Pass,mission,measured,Apollo 11,later,missions/apollo-11.md
@@ -670,41 +671,41 @@ APO-V7b,1,"Velocity change, ft/s","3,279",1%,ft/s,[1],design script,miss,"3,241"
 APO-V7c,1,"Correction needed on the way home, m/s",0,5,m/s,[1],design script,pass,1.36,Pass,mission,measured,Apollo 11,later,missions/apollo-11.md
 APO-V8a,1,"Peak deceleration, g",6.56,10%,g,[1],design script,pass,6.50,Pass,mission,measured,Apollo 11,later,missions/apollo-11.md
 APO-V8b,1,"Entry interface to drogue parachutes, s",541.2,2%,s,[1],design script,pass,543.5,Pass,mission,measured,Apollo 11,later,missions/apollo-11.md
-MBR-V1,1,"SAOCOM 1A liftoff thrust from webcast speed, MN",7.605,5%,MN,[1],design script,pass,7.49,Pass,mission,measured,SAOCOM 1A,orbit,missions/booster-recovery.md
+MBR-V1,1,"SAOCOM 1A liftoff thrust, the maker's figure [1] against the one behind the webcast's speed, MN",7.49,5%,MN,[3],design script,pass,7.605,Pass,mission,measured,SAOCOM 1A,orbit,missions/booster-recovery.md
 MBR-V2,1,"CRS-11 speed at cutoff, m/s","1,684",1%,m/s,[3],design script,miss,"1,741",Miss,mission,measured,CRS-11,orbit,missions/booster-recovery.md
 MBR-V2,2,"CRS-12 speed at cutoff, m/s","1,655.5",1%,m/s,[3],design script,pass,"1,661",Pass,mission,measured,CRS-12,orbit,missions/booster-recovery.md
 MBR-V2,3,"CRS-11, CRS-12 altitude at T+100 s, km","23.79, 22.52",2%,km,[3],design script,fit,"23.75, 22.67","Fit, both",mission,measured,CRS-11; CRS-12,orbit,missions/booster-recovery.md
-MBR-V3,1,"CRS-11, CRS-12 maximum dynamic pressure, kPa","22.9, 21.9",10%,kPa,[3],design script,fit,"23.3, 21.8","Fit, both",mission,measured,CRS-11; CRS-12,orbit,missions/booster-recovery.md
-MBR-V4,1,"SAOCOM 1A: Boostback end, s",199.3,2%,s,see document,design script,pass,198.4,−0.4%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
-MBR-V5,1,"CRS-12: Boostback end, s",212.5,2%,s,see document,design script,pass,212.9,+0.2%,mission,measured,CRS-12,later,missions/booster-recovery.md
-MBR-V4,2,"SAOCOM 1A: Apogee, s",232.0,2%,s,see document,design script,pass,232.3,+0.1%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
-MBR-V5,2,"CRS-12: Apogee, s",249.6,2%,s,see document,design script,pass,249.1,−0.2%,mission,measured,CRS-12,later,missions/booster-recovery.md
-MBR-V4,3,"SAOCOM 1A: Speed at apogee, m/s",301.1,1%,m/s,see document,design script,pass,303.5,+0.8%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
-MBR-V5,3,"CRS-12: Speed at apogee, m/s",460.6,1%,m/s,see document,design script,miss,477.4,+3.6% Miss,mission,measured,CRS-12,later,missions/booster-recovery.md
-MBR-V4,4,"SAOCOM 1A: Entry burn start, s",360.7,2%,s,see document,design script,pass,361.2,+0.2%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
-MBR-V5,4,"CRS-12: Entry burn start, s",369.6,2%,s,see document,design script,pass,368.8,−0.2%,mission,measured,CRS-12,later,missions/booster-recovery.md
-MBR-V4,5,"SAOCOM 1A: Speed there, m/s","1,252",1%,m/s,see document,design script,pass,"1,255",+0.2%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
-MBR-V5,5,"CRS-12: Speed there, m/s","1,227",1%,m/s,see document,design script,pass,"1,232",+0.4%,mission,measured,CRS-12,later,missions/booster-recovery.md
-MBR-V4,6,"SAOCOM 1A: Entry burn duration, s",25.1,10%,s,see document,design script,pass,23.8,−5.1%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
-MBR-V5,6,"CRS-12: Entry burn duration, s",13.9,10%,s,see document,design script,pass,13.7,−1.1%,mission,measured,CRS-12,later,missions/booster-recovery.md
-MBR-V4,7,"SAOCOM 1A: Peak dynamic pressure, kPa",45.0,10%,kPa,see document,design script,pass,44.3,−1.6%; +2.8%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
-MBR-V5,7,"CRS-12: Peak dynamic pressure, kPa",60.0,10%,kPa,see document,design script,pass,62.9,+4.8%; +5.5%,mission,measured,CRS-12,later,missions/booster-recovery.md
-MBR-V4,8,"SAOCOM 1A: Peak drag deceleration, m/s²",27.4,10%,m/s²,see document,design script,pass,27.2,−0.8%; −0.6%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
-MBR-V5,8,"CRS-12: Peak drag deceleration, m/s²",38.6,10%,m/s²,see document,design script,pass,40.9,+6.0%; +2.0%,mission,measured,CRS-12,later,missions/booster-recovery.md
-MBR-V4,9,"SAOCOM 1A: Landing burn start, s",436.5,2%,s,see document,design script,pass,437.8,+0.3%; +0.1%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
-MBR-V5,9,"CRS-12: Landing burn start, s",433.2,2%,s,see document,design script,pass,428.6,−1.1%; −1.2%,mission,measured,CRS-12,later,missions/booster-recovery.md
-MBR-V4,10,"SAOCOM 1A: Altitude there, km",4.88,10%,km,see document,design script,fit,4.45,−8.8%; −7.4% Fit,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
-MBR-V5,10,"CRS-12: Altitude there, km",4.59,10%,km,see document,design script,fit,4.89,+6.5%; +8.7% Fit,mission,measured,CRS-12,later,missions/booster-recovery.md
-MBR-V4,11,"SAOCOM 1A: Speed there, m/s",310.6,1%,m/s,see document,design script,miss,312.5,+0.6%; +2.3% Miss,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
-MBR-V5,11,"CRS-12: Speed there, m/s",316.9,1%,m/s,see document,design script,miss,329.2,+3.9%; +6.5% Miss,mission,measured,CRS-12,later,missions/booster-recovery.md
-MBR-V4,12,"SAOCOM 1A: Landing burn duration, s",33.5,10%,s,see document,design script,fit,30.8,−8.0%; −8.0% Fit,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
-MBR-V5,12,"CRS-12: Landing burn duration, s",32.6,10%,s,see document,design script,fit,32.9,+1.0%; +1.3% Fit,mission,measured,CRS-12,later,missions/booster-recovery.md
-MBR-V4,13,"SAOCOM 1A: Touchdown, s",470,2%,s,see document,design script,pass,468.7,−0.3%; −0.5%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
-MBR-V5,13,"CRS-12: Touchdown, s",465.8,2%,s,see document,design script,pass,461.5,−0.9%; −1.0%,mission,measured,CRS-12,later,missions/booster-recovery.md
+MBR-V3,1,"CRS-11, CRS-12 maximum dynamic pressure, from the webcast's speed in our own air, kPa","22.9, 21.9",10%,kPa,[3],design script,fit,"23.3, 21.8","Fit, both",mission,measured,CRS-11; CRS-12,orbit,missions/booster-recovery.md
+MBR-V4,1,"SAOCOM 1A: Boostback end, s",199.3,2%,s,[3],design script,pass,198.4,−0.4%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V5,1,"CRS-12: Boostback end, s",212.5,2%,s,[3],design script,pass,212.9,+0.2%,mission,measured,CRS-12,later,missions/booster-recovery.md
+MBR-V4,2,"SAOCOM 1A: Apogee, s",232.0,2%,s,[3],design script,pass,232.3,+0.1%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V5,2,"CRS-12: Apogee, s",249.6,2%,s,[3],design script,pass,249.1,−0.2%,mission,measured,CRS-12,later,missions/booster-recovery.md
+MBR-V4,3,"SAOCOM 1A: Speed at apogee, m/s",301.1,1%,m/s,[3],design script,pass,303.5,+0.8%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V5,3,"CRS-12: Speed at apogee, m/s",460.6,1%,m/s,[3],design script,miss,477.4,+3.6% Miss,mission,measured,CRS-12,later,missions/booster-recovery.md
+MBR-V4,4,"SAOCOM 1A: Entry burn start, s",360.7,2%,s,[3],design script,pass,361.2,+0.2%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V5,4,"CRS-12: Entry burn start, s",369.6,2%,s,[3],design script,pass,368.8,−0.2%,mission,measured,CRS-12,later,missions/booster-recovery.md
+MBR-V4,5,"SAOCOM 1A: Speed there, m/s","1,252",1%,m/s,[3],design script,pass,"1,255",+0.2%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V5,5,"CRS-12: Speed there, m/s","1,227",1%,m/s,[3],design script,pass,"1,232",+0.4%,mission,measured,CRS-12,later,missions/booster-recovery.md
+MBR-V4,6,"SAOCOM 1A: Entry burn duration, s",25.1,10%,s,[3],design script,pass,23.8,−5.1%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V5,6,"CRS-12: Entry burn duration, s",13.9,10%,s,[3],design script,pass,13.7,−1.1%,mission,measured,CRS-12,later,missions/booster-recovery.md
+MBR-V4,7,"SAOCOM 1A: Peak dynamic pressure, from the webcast's speed in our own air, kPa",45.0,10%,kPa,[3],design script,pass,44.3,−1.6%; +2.8%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V5,7,"CRS-12: Peak dynamic pressure, from the webcast's speed in our own air, kPa",60.0,10%,kPa,[3],design script,pass,62.9,+4.8%; +5.5%,mission,measured,CRS-12,later,missions/booster-recovery.md
+MBR-V4,8,"SAOCOM 1A: Peak drag deceleration, m/s²",27.4,10%,m/s²,[3],design script,pass,27.2,−0.8%; −0.6%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V5,8,"CRS-12: Peak drag deceleration, m/s²",38.6,10%,m/s²,[3],design script,pass,40.9,+6.0%; +2.0%,mission,measured,CRS-12,later,missions/booster-recovery.md
+MBR-V4,9,"SAOCOM 1A: Landing burn start, s",436.5,2%,s,[3],design script,pass,437.8,+0.3%; +0.1%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V5,9,"CRS-12: Landing burn start, s",433.2,2%,s,[3],design script,pass,428.6,−1.1%; −1.2%,mission,measured,CRS-12,later,missions/booster-recovery.md
+MBR-V4,10,"SAOCOM 1A: Altitude there, km",4.88,10%,km,[3],design script,fit,4.45,−8.8%; −7.4% Fit,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V5,10,"CRS-12: Altitude there, km",4.59,10%,km,[3],design script,fit,4.89,+6.5%; +8.7% Fit,mission,measured,CRS-12,later,missions/booster-recovery.md
+MBR-V4,11,"SAOCOM 1A: Speed there, m/s",310.6,1%,m/s,[3],design script,miss,312.5,+0.6%; +2.3% Miss,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V5,11,"CRS-12: Speed there, m/s",316.9,1%,m/s,[3],design script,miss,329.2,+3.9%; +6.5% Miss,mission,measured,CRS-12,later,missions/booster-recovery.md
+MBR-V4,12,"SAOCOM 1A: Landing burn duration, s",33.5,10%,s,[3],design script,fit,30.8,−8.0%; −8.0% Fit,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V5,12,"CRS-12: Landing burn duration, s",32.6,10%,s,[3],design script,fit,32.9,+1.0%; +1.3% Fit,mission,measured,CRS-12,later,missions/booster-recovery.md
+MBR-V4,13,"SAOCOM 1A: Touchdown, s",470,2%,s,[3],design script,pass,468.7,−0.3%; −0.5%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V5,13,"CRS-12: Touchdown, s",465.8,2%,s,[3],design script,pass,461.5,−0.9%; −1.0%,mission,measured,CRS-12,later,missions/booster-recovery.md
 MBR-V6,1,"Orbital energy after 200 s without thrust or air, relative change",0,10⁻⁶,,see document,design script,pass,Below 10⁻¹²,Pass,analytic,exact,,later,missions/booster-recovery.md
-MBR-V7,1,"SAOCOM 1A mass at touchdown, t",22.2 empty [2],"8.2 t, 2% of the load",t,[2],design script,miss,34.6,"Miss, +12.4 t",mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V7,1,"SAOCOM 1A mass at touchdown, t",22.2 empty [2],"8.2 t, 2% of the load",t,[2],design script,miss,34.6,"Miss, +12.4 t",mission,model,SAOCOM 1A,later,missions/booster-recovery.md
 MBR-V10,1,"SAOCOM 1A and CRS-12 with the full models (rotation, tank state, GNC-M11's convex plan, AER-M11), from the commands in section 2",The webcast values of the recovery table; touchdown at or below 2 m/s,As in that table,m/s,[3],headless mission,target,,Target,mission,measured,SAOCOM 1A; CRS-12,later,missions/booster-recovery.md
-MBR-V11,1,The same flight as a delegated job and in Live,"Identical event times, propellant and peak loads",None,,Foundations 4.4,headless mission,target,,Target,analytic,exact,,handover,missions/booster-recovery.md
+MBR-V11,1,The same flight as a delegated job and in Live,"Identical event times, propellant and peak loads",exact,,Foundations 4.4,headless mission,target,,Target,analytic,exact,,handover,missions/booster-recovery.md
 ESC-V2a,1,Pioneer 10 escape speed,11.332,1%,,[1],design script,pass,11.318 km/s,"Checked, pass",mission,measured,Pioneer 10,release 1,missions/escape-probe.md
 ESC-V2b,1,Eccentricity,1.7336,1%,,[1],design script,fit,1.7318,Fit (limit),mission,measured,Pioneer 10,release 1,missions/escape-probe.md
 ESC-V2c,1,Inclination to Earth's equator,26.25°,0.5°,°,[1],design script,fit,26.28°,Fit (plane),mission,measured,Pioneer 10,release 1,missions/escape-probe.md
@@ -779,7 +780,7 @@ SUB-V5,2,"Highest dynamic pressure, kPa",29.0 [2],10%,kPa,[2],design script,pass
 SUB-V5,3,"Peak load up; on entry, g",6.3; 11.1 [2],10%,g,[2],design script,pass,5.78; 11.3,"Pass, both",mission,measured,Mercury-Redstone 4,seat,missions/suborbital-mercury-redstone-3.md
 SUB-V5,4,"Weightless time; flight time, s",300 [2]; 937 [5],5%; 2%,s,[2] [5],design script,mixed,315.4; 945.5,Miss; pass,mission,measured,Mercury-Redstone 4,seat,missions/suborbital-mercury-redstone-3.md
 SUB-V5,5,"Mercury-Redstone 2: apogee; range, km",252.7; 672.3 [5],5%,km,[5],design script,pass,254.6; 681.8,"Pass, both",mission,measured,Mercury-Redstone 2,seat,missions/suborbital-mercury-redstone-3.md
-SUB-V5,6,"Peak entry load, g; flight time, s",14.7 [2]; 999 [5],10%; 2%,s,[2] [5],design script,pass,"15.0; 1,002","Pass, both",mission,measured,Mercury-Redstone 2,seat,missions/suborbital-mercury-redstone-3.md
+SUB-V5,6,"Mercury-Redstone 2: peak entry load, g; flight time, s",14.7 [2]; 999 [5],10%; 2%,s,[2] [5],design script,pass,"15.0; 1,002","Pass, both",mission,measured,Mercury-Redstone 2,seat,missions/suborbital-mercury-redstone-3.md
 SUB-V6,1,"V-2: highest speed, m/s","1,600 [7]",5%,m/s,[7],design script,miss,"1,490",Miss,mission,measured,V-2 at its longest range,seat,missions/suborbital-mercury-redstone-3.md
 SUB-V6,2,"V-2: range; peak altitude, km",320 [7]; 88 [8],10%,km,[7] [8],design script,miss,277.9; 76.1,"Miss, both",mission,measured,V-2 at its longest range,seat,missions/suborbital-mercury-redstone-3.md
 SUB-V7,1,"Range and peak entry load, 50 ms against 25 ms steps",,0.01%; 0.1%,,see document,design script,pass,Equal to 0.01% and 0.1%,"Pass, both",analytic,exact,,seat,missions/suborbital-mercury-redstone-3.md
@@ -796,5 +797,5 @@ FLR-V26,1,Debris flux at five altitudes,NASA's ORDEM model,Factor 2,,10,componen
 FLR-V27,1,Craters on Station covers brought back to Earth,Published counts,Factor 2,,10,component test,target,,Target,component,measured,,release 1,10-failures-and-reliability.md
 FLR-V28,1,Station parts replaced in orbit,Published counts,Factor 2,,10,component test,target,,Target,component,measured,,later,10-failures-and-reliability.md
 MBR-V8,1,Touchdown speed for four times the ignition error over once the error,2; computed 1.98,10%,,Square-root law,design script,fit,,Fit,analytic,exact,,later,missions/booster-recovery.md
-MBR-V9,1,"Expendable payload to a 200 km orbit, t",22.8; computed 24.3,5%,t,Published by the maker,design script,miss,,Miss,component,plan,,later,missions/booster-recovery.md
+MBR-V9,1,"Expendable payload to a 200 km orbit, t",22.8; computed 24.3,5%,t,Published by the maker,design script,miss,,Miss,component,rating,,later,missions/booster-recovery.md
 SUB-V1,1,"Redstone A-7 engine at sea level and in vacuum, specific impulse, s",Published table and four flights,5%,s,"02, PRP-V31",component test,target,,Target,component,measured,,seat,missions/suborbital-mercury-redstone-3.md

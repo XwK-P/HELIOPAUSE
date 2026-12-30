@@ -117,7 +117,7 @@ Each row uses that vehicle's own published engine and cutoff data, with two subs
 | SUB-V5 | Peak load up; on entry, g | 5.78; 11.3 | 6.3; 11.1 [2] | −8.3%; +2.0% | 10% | Pass, both |
 | SUB-V5 | Weightless time; flight time, s | 315.4; 945.5 | 300 [2]; 937 [5] | +5.1%; +0.9% | 5%; 2% | **Miss**; pass |
 | SUB-V5 | Mercury-Redstone 2: apogee; range, km | 254.6; 681.8 | 252.7; 672.3 [5] | +0.7%; +1.4% | 5% | Pass, both |
-| SUB-V5 | Peak entry load, g; flight time, s | 15.0; 1,002 | 14.7 [2]; 999 [5] | +2.0%; +0.3% | 10%; 2% | Pass, both |
+| SUB-V5 | Mercury-Redstone 2: peak entry load, g; flight time, s | 15.0; 1,002 | 14.7 [2]; 999 [5] | +2.0%; +0.3% | 10%; 2% | Pass, both |
 | SUB-V6 | V-2: highest speed, m/s | 1,490 | 1,600 [7] | −6.9% | 5% | **Miss** |
 | SUB-V6 | V-2: range; peak altitude, km | 277.9; 76.1 | 320 [7]; 88 [8] | −13.2%; −13.5% | 10% | **Miss**, both |
 | SUB-V7 | Range and peak entry load, 50 ms against 25 ms steps | Equal to 0.01% and 0.1% | | | 0.01%; 0.1% | Pass, both |
