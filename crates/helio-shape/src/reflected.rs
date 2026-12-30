@@ -64,8 +64,8 @@ impl Piece {
     fn add(&mut self, t: [&Vertex; 3]) {
         for v in t {
             for k in 0..3 {
-                self.low[k] = self.low[k].min(v.position[k]);
-                self.high[k] = self.high[k].max(v.position[k]);
+                self.low[k] = if v.position[k] < self.low[k] { v.position[k] } else { self.low[k] };
+                self.high[k] = if v.position[k] > self.high[k] { v.position[k] } else { self.high[k] };
             }
         }
         let [a, b, c] = t.map(|v| v.position);
@@ -77,7 +77,15 @@ impl Piece {
 
     fn shows(&self) -> bool {
         let long = length([0, 1, 2].map(|k| self.high[k] - self.low[k]));
-        let away = |k: usize| self.low[k].max(-self.high[k]).max(0.0);
+        let away = |k: usize| {
+            if self.low[k] > 0.0 {
+                self.low[k]
+            } else if self.high[k] < 0.0 {
+                -self.high[k]
+            } else {
+                0.0
+            }
+        };
         !self.ground && self.high[1] > 0.3 && self.area > AREA && self.area > GIRTH * long && length([away(0), 0.0, away(2)]) < REACH
     }
 }

@@ -1,7 +1,7 @@
 //! The water-cooled steel elbow that turns the jet, and the concrete trench it blows along.
 
 use alloc::vec::Vec;
-use helio_math::{PI, cos, max, sin, sqrt};
+use helio_math::{PI, cos, max, min, sin, sqrt};
 
 use crate::layout::StandLayout;
 use crate::mesh::{MaterialId, Mesh};
@@ -56,7 +56,7 @@ impl Curve {
 
     /// A point `out` meters off the surface, toward the jet if positive.
     fn off(&self, t: f64, out: f64, z: f64) -> V3 {
-        let (a, b) = (self.at(max(t - 0.01, 0.0)), self.at((t + 0.01).min(1.0)));
+        let (a, b) = (self.at(max(t - 0.01, 0.0)), self.at(min(t + 0.01, 1.0)));
         let d = unit([b[0] - a[0], b[1] - a[1], 0.0]);
         let p = self.at(t);
         [p[0] - d[1] * out, p[1] + d[0] * out, z]
@@ -85,7 +85,7 @@ fn plate(m: &mut Mesh, c: &Curve, w: f64) {
     for s in [-1.0, 1.0] {
         let skin = MaterialId::ScorchedSteel.of(402);
         // Low at the lip, so that the end of the jet stays in view from the side.
-        let low = |t: f64| 0.13 + 0.09 * (t * 3.0).min(1.0);
+        let low = |t: f64| 0.13 + 0.09 * min(t * 3.0, 1.0);
         for (z, flip) in [(s * w, s < 0.0), (s * (w + 0.03), s > 0.0)] {
             m.sheet(48, 3, skin, |u, v| c.off(if flip { u } else { 1.0 - u }, -0.14 + (0.14 + low(u)) * v, z));
         }
@@ -188,7 +188,7 @@ fn deluge(m: &mut Mesh, c: &Curve, w: f64) {
         for i in 0..11 {
             let t = 0.10 + 0.075 * f64::from(i);
             let p = c.off(t, 0.02, z);
-            let high = 0.17 + 0.09 * (t * 3.0).min(1.0);
+            let high = 0.17 + 0.09 * min(t * 3.0, 1.0);
             let q = c.off(t, high, s * (w + 0.11));
             m.tube(&[p, c.off(t, high - 0.07, z), q], 0.012, 8, brass);
             let d = unit([0.15, -0.35, -s]);
@@ -279,8 +279,8 @@ fn wall(m: &mut Mesh, w: &Wall) {
         let y = top(u) - dice.between(0.03, 0.10);
         let half = dice.between(0.15, 0.4) / long;
         m.rod(
-            [x((u - half).max(0.0)), y, w.z + w.out * 0.012],
-            [x((u + half).min(1.0)), y - 0.01, w.z + w.out * 0.012],
+            [x(max(u - half, 0.0)), y, w.z + w.out * 0.012],
+            [x(min(u + half, 1.0)), y - 0.01, w.z + w.out * 0.012],
             0.008,
             6,
             MaterialId::RustySteel.of(dice.seed()),
@@ -312,7 +312,7 @@ pub fn trench(m: &mut Mesh, l: &StandLayout) {
     });
     for s in [-1.0, 1.0] {
         let z = [s * half, s * (PIT_HALF + 0.02)];
-        m.cuboid([end, -0.3, z[0].min(z[1])], [PIT_X[1], -0.004, z[0].max(z[1])], skin);
+        m.cuboid([end, -0.3, min(z[0], z[1])], [PIT_X[1], -0.004, max(z[0], z[1])], skin);
     }
     block(m, l);
 }

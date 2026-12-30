@@ -122,8 +122,12 @@ fn conduits(m: &mut Mesh, l: &StandLayout, dice: &mut Dice) {
             let k = f64::from(i) * 0.045;
             let s = if x1 > x0 { 1.0 } else { -1.0 };
             let z = FRONT + depth;
-            let path =
-                [[x0 + s * k, PLINTH, z], [x0 + s * k, y1 - k, z], [x1 - s * k * 0.3, y1 - k, z], [x1, (y1 + 1.5 - 0.3 * f64::from(i % 3)).min(l.deck), z]];
+            let path = [
+                [x0 + s * k, PLINTH, z],
+                [x0 + s * k, y1 - k, z],
+                [x1 - s * k * 0.3, y1 - k, z],
+                [x1, helio_math::min(y1 + 1.5 - 0.3 * f64::from(i % 3), l.deck), z],
+            ];
             let path = if y1 > l.deck - 0.5 { vec![path[0], [x0 + s * k, 3.0, z], [x1 + s * k, 3.6, z], [x1 + s * k, y1, z]] } else { path.to_vec() };
             m.tube(&bend(&path, 0.16, 5), 0.0135, 8, MaterialId::Galvanized.of(dice.seed()));
         }
