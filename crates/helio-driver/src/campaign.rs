@@ -8,9 +8,10 @@ use std::sync::Arc;
 
 use helio_command::{Request, Stamped};
 use helio_core::campaign::{Planted, Progress, Runner, Seen, SimTime, StaticData, World};
-use helio_record::{CallRow, Event, EventId, InquiryRow, Names, Rules, SampleBlock, TestRow};
+use helio_record::{BandHash, CallRow, Event, EventId, InquiryRow, Names, Rules, SampleBlock, TestRow};
 use helio_save::{File, Trouble};
 use helio_view::Given;
+use helio_view::bench::Prediction;
 
 pub use crate::report::{Fault, Report};
 
@@ -120,6 +121,13 @@ impl Campaign {
 
     /// What an eye at the stand would see.
     pub fn seen(&self) -> Arc<Seen> {
+        unimplemented!("stand/runtime")
+    }
+
+    /// The prediction that a panel shows or that a Commit has named, as [`Runner::supply_band`] takes it. Nothing for one that is
+    /// still being worked out, or that nothing here names any more.
+    pub fn prediction(&self, band: BandHash) -> Option<Arc<Prediction>> {
+        let _ = band;
         unimplemented!("stand/runtime")
     }
 

@@ -5,7 +5,9 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use helio_record::{Band, CallKind, CallQuantity, ChannelId, Component, EventId, InquiryId, ObjectId, Phrase, Quantity, RunId, SampleBlock, TestId, Value};
+use helio_record::{
+    Band, BandHash, CallKind, CallQuantity, ChannelId, Component, EventId, InquiryId, ObjectId, Phrase, Quantity, RunId, SampleBlock, TestId, Value,
+};
 use helio_shape::console::Changes;
 use helio_time::{SimDuration, SimTime};
 
@@ -290,6 +292,8 @@ pub struct CountPanel {
     pub closes: Vec<(InquiryId, Phrase)>,
     /// One for each quantity that it offers. The first is shown until the player takes another.
     pub calls: Vec<CallPanel>,
+    /// What this Commit names. Nothing while its bands are being worked out, and `refused` says so then.
+    pub prediction: Option<BandHash>,
     /// Why it can't be made. Nothing if it can.
     pub refused: Option<Phrase>,
 }
@@ -311,6 +315,8 @@ pub struct GatePanel {
     /// Findings, the worst line past its limit, the wear.
     pub spends: Vec<Phrase>,
     pub calls: Vec<CallPanel>,
+    /// What a go names. Nothing while its bands are being worked out.
+    pub prediction: Option<BandHash>,
     /// The go stands under a guard.
     pub guarded: bool,
     pub answer: Option<(Answer, SimTime)>,
