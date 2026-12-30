@@ -14,8 +14,8 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | [The Handover](#the-handover) | 11 | 4.3 | 38% |
 | [Orbit and return](#orbit-and-return) | 32 | 17.05 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 0.85 | 0% |
-| [Release 1](#release-1) | 37 | 20.9 | 18% |
-| All | 183 | 84.4 | 20% |
+| [Release 1](#release-1) | 38 | 21.05 | 18% |
+| All | 184 | 84.55 | 20% |
 
 ## Asks for Puyang
 
@@ -700,9 +700,9 @@ Acceptance tests for tiles, terrain, sky and sea, from public elevation data and
 Packets, frames, scenes and views for one vehicle from pad to sea. Creates the empty crates, and example recordings of a whole flight with a gate, alerts and warnings, for the cockpit and the sound to be built against.
 
 - technical director, core, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
-- Starts after: [stand/game](#standgame), [ask/seat-budget](#askseat-budget), [ground/doc-cockpit](#grounddoc-cockpit), [ground/doc-envelopes](#grounddoc-envelopes)
+- Starts after: [stand/game](#standgame), [ask/seat-budget](#askseat-budget), [ground/doc-cockpit](#grounddoc-cockpit), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-crew](#grounddoc-crew)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
-- Must turn to passing: PAC-25, REC-31
+- Must turn to passing: PAC-25, REC-31, PPL-01
 
 <a id="seatearth-data"></a>**Build Earth from real data** (`seat/earth-data`)
 
@@ -821,6 +821,7 @@ Breathing, cabin air, leaks, hypoxia, acceleration and landing injury, and the o
 - builder, physics, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
 - Starts after: [seat/interfaces](#seatinterfaces), [seat/inputs](#seatinputs), [seat/physics-tests](#seatphysics-tests)
 - Owns: `crates/sim-life`, `crates/helio-world-crew`
+- Must turn to passing: PPL-02
 - Builds models: CRW-M1, CRW-M2, CRW-M4, CRW-M5, CRW-M12, CRW-M20
 
 <a id="seatcontact"></a>**Touch ground and sea** (`seat/contact`)
@@ -899,7 +900,7 @@ Every flight model called in the right order for one vehicle from pad to sea, he
 
 <a id="seatsound"></a>**Make the cabin heard** (`seat/sound`)
 
-Cabin layers, sound inside and outside the air, and radio calls as captions. Also one short trial piece of music for the Pull-Back, written as notes and played by the game, which Puyang hears before choosing the music.
+Cabin layers, sound inside and outside the air, and radio calls as captions, with the lines for somebody who is hurt, does not answer or has died. Also one short trial piece of music for the Pull-Back, written as notes and played by the game, which Puyang hears before choosing the music.
 
 - builder, picture, size M
 - Starts after: [judge/stand](#judgestand), [stand/sound](#standsound), [seat/tests](#seattests), [seat/vehicle](#seatvehicle)
@@ -937,11 +938,11 @@ Procedure statements for flight, the Copilot by axis and by phase, and taking an
 
 <a id="seatcockpit"></a>**Generate the cockpit and controls** (`seat/cockpit`)
 
-A cockpit of a few dozen working controls from the Article, with stick, throttle, keyboard and gamepad.
+A cockpit of a few dozen working controls from the Article, with stick, throttle, keyboard and gamepad. Also the way to the Console when the person in the seat can no longer act, and the panel after a death.
 
 - builder, interface, size L
 - Starts after: [judge/stand](#judgestand), [stand/console](#standconsole), [seat/shapes](#seatshapes), [seat/tests](#seattests)
-- Owns: `crates/helio-ui-console`, `crates/helio-ui-cockpit`, `crates/helio-ui-input`
+- Owns: `crates/helio-ui-console`, `crates/helio-ui-cockpit`, `crates/helio-ui-input`, `crates/helio-ui-record`
 - Must turn to passing: ART-32, IFC-09, IFC-14, IFC-16, IFC-17, PAC-32, PAC-33, PAC-38
 - Delivers: The Seat
 
@@ -1000,7 +1001,7 @@ The larger engine on its stand, then cold panel to splashdown with no loading sc
 - builder, integration, size L
 - Starts after: [seat/simulator](#seatsimulator), [seat/saves](#seatsaves), [seat/copilot](#seatcopilot), [seat/cockpit](#seatcockpit), [seat/effects](#seateffects), [seat/pull-back](#seatpull-back), [seat/sound](#seatsound), [seat/help](#seathelp), [seat/graphics-lane](#seatgraphics-lane), [seat/mercury](#seatmercury), [seat/vehicle-cost](#seatvehicle-cost), [seat/earth-data](#seatearth-data), [seat/tests](#seattests)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: RUN-19, SAV-25, PRC-16, REN-21, TST-03, TST-11, TST-19, PLT-04, PLT-06, PLT-08, PLT-11, PAC-28 to 31, PAC-34, PAC-37, PAC-39, BEN-32, TCH-14, TCH-18
+- Must turn to passing: RUN-19, SAV-25, PRC-16, REN-21, TST-03, TST-11, TST-19, PLT-04, PLT-06, PLT-08, PLT-11, PAC-28 to 31, PAC-34, PAC-37, PAC-39, BEN-32, TCH-14, TCH-18, PPL-03 to 06
 
 <a id="seatheadless"></a>**Fly the Seat without a screen** (`seat/headless`)
 
@@ -1479,7 +1480,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 |---|---|
 | 1 | [release/inputs](#releaseinputs), [release/interfaces](#releaseinterfaces) |
 | 2 | [release/tests](#releasetests), [release/physics-tests](#releasephysics-tests) |
-| 3 | [release/paths](#releasepaths), [release/weather](#releaseweather), [release/storms](#releasestorms), [release/hardware](#releasehardware), [release/hazards](#releasehazards), [release/worlds](#releaseworlds), [release/agency](#releaseagency), [release/families](#releasefamilies), [release/worlds-close](#releaseworlds-close), [release/sites](#releasesites), [release/voices](#releasevoices), [release/procedures](#releaseprocedures), [release/saves](#releasesaves) |
+| 3 | [release/paths](#releasepaths), [release/weather](#releaseweather), [release/storms](#releasestorms), [release/hardware](#releasehardware), [release/hazards](#releasehazards), [release/worlds](#releaseworlds), [release/agency](#releaseagency), [release/names](#releasenames), [release/families](#releasefamilies), [release/worlds-close](#releaseworlds-close), [release/sites](#releasesites), [release/voices](#releasevoices), [release/procedures](#releaseprocedures), [release/saves](#releasesaves) |
 | 4 | [release/radiation](#releaseradiation), [release/founding](#releasefounding), [release/record](#releaserecord), [release/crew-families](#releasecrew-families), [release/more-sites](#releasemore-sites) |
 | 5 | [release/wiring](#releasewiring), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/solid-motors](#releasesolid-motors), [release/satellites](#releasesatellites) |
 | 6 | [release/long-shot](#releaselong-shot), [release/access](#releaseaccess) |
@@ -1593,6 +1594,16 @@ Every kind of promise and what a kept one earns, and all Studies with their prer
 - Owns: `crates/helio-world-agency`, `packs/base/campaign`
 - Must turn to passing: SIT-21, SIT-26
 - Delivers: Workforce, Commitments, Studies
+
+<a id="releasenames"></a>**Write the lists of names** (`release/names`)
+
+Given and family names from 24 naming traditions for the people of the agency, each checked against an open source, and the tool that keeps the names of real astronauts out.
+
+- builder, content, size S
+- Starts after: [release/interfaces](#releaseinterfaces), [ground/doc-crew](#grounddoc-crew), [release/tests](#releasetests)
+- Owns: `packs/base/names`, `tools/names`
+- Must turn to passing: PPL-07
+- Delivers: Crew
 
 <a id="releasefamilies"></a>**Finish the probe families** (`release/families`)
 
@@ -1724,11 +1735,12 @@ Many flights at once, stores, queues, alerts by exception, the panel of a waiver
 
 <a id="releasecrew"></a>**Build crew careers** (`release/crew`)
 
-Joining, with the mark a person keeps for life, qualifications, dose budgets, loss, and grounding by an Inquiry. Works out the best return still open for every crewed flight.
+Joining, with the name and the mark a person keeps for life, training and qualifications, dose budgets, careers, the page of a person, loss, and grounding by an Inquiry. Works out the best return still open for every crewed flight.
 
 - builder, core, size L
-- Starts after: [release/interfaces](#releaseinterfaces), [ground/doc-crew](#grounddoc-crew), [release/hazards](#releasehazards), [release/radiation](#releaseradiation), [release/record](#releaserecord), [release/tests](#releasetests)
+- Starts after: [release/interfaces](#releaseinterfaces), [ground/doc-crew](#grounddoc-crew), [release/hazards](#releasehazards), [release/radiation](#releaseradiation), [release/record](#releaserecord), [release/names](#releasenames), [release/sites](#releasesites), [release/tests](#releasetests)
 - Owns: `crates/helio-world-crew`, `crates/helio-ui-crew`
+- Must turn to passing: PPL-08, PPL-10, PPL-11, PPL-13 to 15, PPL-19, PPL-21, PPL-24
 - Delivers: Crew, Grounding by Inquiry
 
 <a id="releasesolid-motors"></a>**Add the solid motor family** (`release/solid-motors`)
@@ -1787,7 +1799,7 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 - builder, interface, size S
 - Starts after: [release/long-shot](#releaselong-shot), [release/crew](#releasecrew), [release/sites](#releasesites), [release/tests](#releasetests)
 - Owns: `crates/helio-ui-map`, `crates/helio-ui-console`
-- Must turn to passing: IFC-23, IFC-24
+- Must turn to passing: IFC-23, IFC-24, PPL-20
 - Delivers: Trajectory planning, interplanetary included, Crew
 
 <a id="releasecampaign"></a>**Build the whole Era I campaign** (`release/campaign`)
@@ -1797,7 +1809,7 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 - builder, integration, size L
 - Starts after: [release/agency](#releaseagency), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/way-home](#releaseway-home), [release/record](#releaserecord), [release/library](#releaselibrary), [ground/campaign](#groundcampaign), [release/wiring](#releasewiring), [release/worlds](#releaseworlds), [release/procedures](#releaseprocedures), [release/saves](#releasesaves)
 - Owns: `packs/base/campaign`, `crates/helio-world-agency`, `crates/helio-ui-help`, `packs/base/text`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: BEN-43, TCH-22, TCH-23, REC-42 to 44, REC-46, REC-47, REC-50, REC-38, REC-40, PAC-53, PAC-58, SIT-19, SIT-20
+- Must turn to passing: BEN-43, TCH-22, TCH-23, REC-42 to 44, REC-46, REC-47, REC-50, REC-38, REC-40, PAC-53, PAC-58, PPL-09, PPL-12, PPL-16 to 18, PPL-22, PPL-23, SIT-19, SIT-20
 - Delivers: A campaign from 1 January 1951, The four Rules, Help: guided steps, Help: plain, working or raw wording, Help: flight-controller hints, Checkrides
 
 <a id="releaseheadless"></a>**Play the campaign without a screen** (`release/headless`)
@@ -1807,7 +1819,7 @@ An agent plays from the first firing to the crossing every week, and writes the 
 - test author, tests, size L
 - Starts after: [release/campaign](#releasecampaign), [release/tests](#releasetests), [release/saves](#releasesaves), [release/worlds-close](#releaseworlds-close), [release/physics-tests](#releasephysics-tests)
 - Owns: `conformance/headless-release`, `conformance/register/headless-release`, `packs/base/scenarios/last-watts`
-- Must turn to passing: TST-16, CON-12, REC-48, REC-49, REC-51, REC-55, REC-57
+- Must turn to passing: TST-16, CON-12, REC-48, REC-49, REC-51, REC-55, REC-57, PPL-25
 - Delivers: A headless campaign, static fire to crossing, Six Scenarios
 
 <a id="releasegame"></a>**Put release 1 together** (`release/game`)
@@ -1880,7 +1892,7 @@ What [game design](../design/game-design-document.md) 11.2 and 11.7 ask of relea
 | Workforce | 7.4 | [stand/calendar](#standcalendar), [release/agency](#releaseagency), [release/founding](#releasefounding) |
 | Commitments | 7.4 | [release/agency](#releaseagency) |
 | Studies | 6.7 | [orbit/workforce](#orbitworkforce), [release/agency](#releaseagency) |
-| Crew | 7.6 | [release/crew](#releasecrew), [release/way-home](#releaseway-home) |
+| Crew | 7.6 | [release/names](#releasenames), [release/crew](#releasecrew), [release/way-home](#releaseway-home) |
 | Grounding by Inquiry | 7.6 | [release/crew](#releasecrew) |
 | Launch weather | 11.2 | [release/weather](#releaseweather) |
 | Space weather | 11.2 | [release/storms](#releasestorms), [release/radiation](#releaseradiation) |

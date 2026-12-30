@@ -56,9 +56,11 @@ An Inquiry holds no field in which the player must type. A note can be added to 
 | Nobody aboard, nobody hurt | **Nothing is held up** (GDD 7.6). A Commit that uses a covered block carries one more line beside it: "Inquiry 1 is open on the pumps of block 1." |
 | A test or flight of a covered block that runs on the program's authority | It goes on. A loss that proves a band wrong has widened it, and the worst case then decides as always (GDD 5.11) |
 | A crew aboard, after an Inquiry in which nobody was hurt | The same line, and no grounding |
-| After the loss of a Crew member | The covered blocks are grounded for crewed flight until the Inquiry closes (GDD 7.6) |
+| After a person died, or was hurt with severity 5 (3.3) | The covered blocks are grounded for crewed flight until the Inquiry closes (GDD 7.6) |
 
-**What we leave to the Crew document:** whether a person who was hurt but lives also grounds, what happens to a crew already flying a covered block beyond the alert of GDD 7.6, how long an Inquiry into a death takes at least, and its words. That document must keep the definition of "blocks involved" given here or change it for both.
+**For a death or an injury of severity 5 the Crew's own rule says which block is involved,** and takes the place of the free part here, because the free part follows the worst loss and not the cause. It is the earliest seen event on a part of the vehicle that led to it and has severity 2 or more, or is a leak or a crack ([Crew, 5.9](../crew/05-when-someone-is-hurt-or-dies.md#59-what-is-grounded)). Every other block with the same subsystem and the same values is covered as above.
+
+**The document on the Crew has the rest:** what is grounded in each case and what a crew does that is already flying a covered block ([5.9 and 5.10](../crew/05-when-someone-is-hurt-or-dies.md#59-what-is-grounded)), and that an Inquiry into a death takes at least 56 days and has words of its own (5.8 there). It keeps the definition of "blocks involved" given here.
 
 ## 5.4 How it closes
 
@@ -134,5 +136,5 @@ With a wall of steel and no sensor on it: "Engine number 11 failed 11 seconds in
 For a tank drained with its vent shut: "Alcohol tank number 2 failed at 22:14, while it was drained. The alcohol tank buckled. It began with 2 causes: an order by hand: the alcohol tank's vent was shut; an order by hand: the alcohol tank's drain was opened. Every channel it carried was recorded."
 
 - **Time** is given to a tenth of a second in a firing, and in whole seconds in a sentence that a voice reads.
-- **When a person was hurt or lost** these sentences aren't used. The Crew document writes its own, plain and without any understatement (GDD 9.2).
+- **When a person died or was hurt with severity 5** the page begins with the sentences of the [document on the Crew, 5.8](../crew/05-when-someone-is-hurt-or-dies.md#58-the-inquiry), plain and without any understatement (GDD 9.2). They take over 3a to 3c from here.
 - **No sentence starts with a judgment.** "Good test" is the flight controller's to say, on the loop.

@@ -55,7 +55,7 @@ Grades: **A** is a figure from the organization that built or flew the vehicle. 
 |---|---|---|---|
 | All | ORB-M2 gravity with Earth's oblateness, ORB-M10 thrust, fourth-order Runge–Kutta steps of 50 ms, longer in the coast and under the main parachute | [01](../01-orbital-mechanics.md) | F2 |
 | Static fire | PRP-M1 and PRP-M2, with the 0.975 throat flow coefficient | [02](../02-propulsion.md#prp-m2-delivered-thrust-and-specific-impulse) | F1 |
-| Burn and cutoff | Thrust rising as outside pressure falls; a shutdown worth 0.38 s of full thrust, the shorter schedule of PRP-M7. Its longer schedule for peroxide turbines, 1.05 s, was fitted to this flight, so using it here would prove nothing | [02](../02-propulsion.md#prp-m7-start-throttle-and-shutdown) | F2 |
+| Burn and cutoff | Thrust rising as outside pressure falls; a shutdown worth 0.38 s of full thrust, close to the 0.37 s of the shorter schedule of PRP-M7. Its longer schedule for peroxide turbines, 1.05 s, was fitted to this flight, so using it here would prove nothing | [02](../02-propulsion.md#prp-m7-start-throttle-and-shutdown) | F2 |
 | Steering | Open-loop part of GNC-M9: a small kick, then thrust along the airflow, then a fixed direction | [05](../05-attitude-guidance-navigation-communication.md#310-gnc-m9-ascent-guidance) | F2 |
 | Air | AER-M1 and AER-M2, AER-M8 drag for the rocket and for the slow capsule, AER-M12 parachutes, AER-M14 heating | [04](../04-aerodynamics-atmospheres-entry.md) | F2 |
 | Crew load | CRW-M12 | [07](../07-life-support-and-crew.md#crw-m12-acceleration) | F2 |

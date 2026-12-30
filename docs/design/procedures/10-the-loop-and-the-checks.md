@@ -55,7 +55,7 @@ The rules of 4.9 hold: nothing is said that no instrument has shown, each line i
 | A warning | The same | "Cabin pressure, warning." with the reading: "30 kilopascal." |
 | An abort, a rule that trips, a run that gives up | CONTROL | "Abort, abort, abort." and the words of the rule. Then the note of the ending |
 | A radio link that was lost for more than 10 s is back | CONTROL | "We read you again." |
-| A line is due from the person aboard, the link is open, and it hasn't come after 5 s (first figure) | CONTROL | "Bishop, do you hear us?", up to three times, 10 s apart. Then "Bishop does not answer." |
+| A line is due from the person aboard, the link is open, and it hasn't come after 5 s. Also 5 s after a warning of the cabin has lit, after the load has been past its warning and has fallen under 1.5 g, and after a link is back that was gone for more than 10 s (first figures) | HOME, or CONTROL if nobody is HOME | "Bishop, do you hear us?", up to three times. Then "Bishop does not answer." How long it waits between them, and what the person says, is in the design of the Crew, section 5.4 |
 | The ship is there after that | RECOVERY | How they are |
 
 - **A position with rows that are go and rows that aren't** says that it is no go and names the first row that isn't. So a call has at most six lines, one for each position on the ground, and CONTROL's last one.
@@ -156,5 +156,5 @@ The families of Articles and the Bench have answered what stood here. Their answ
 ## 10.7 Open points
 
 - **Where the zone of the splashdown is** and how large. The campaign has the ground track, and this document only its distance.
-- **Sounds and words of the person aboard** when they are hurt or unconscious. The rule is that they say nothing then, and 10.2 has what the ground says into the silence. The rest is for the document about the Crew.
+- **Sounds and words of the person aboard** when they can't act. The rule is that they say nothing then, and 10.2 has what the ground says into the silence. Whoever is hurt and can still act does speak. The words are in the design of the Crew.
 - **Two people in one cabin,** with two seats and one panel, comes with the next vehicle.

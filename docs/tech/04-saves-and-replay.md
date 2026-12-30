@@ -50,7 +50,7 @@ These sit in the per-user application data folder, not in Documents, where a syn
 
 Anything a rule reads is in the World. That includes the four campaign Rules (Permanence, hardware surprises, navigation errors, pace). Changing one is a logged command, so a rewind or a replay brings back the Rules in force at that moment. Of the game's Record, that is:
 
-- the Atlas, certifications and Envelopes, and of Heritage what a rule needs: for each block and subsystem how many tests and units were kept, and the conditions they reached;
+- the Atlas, certifications with their points and with the bands of the last flight of each, and of Heritage what a rule needs: for each block and subsystem how many tests and units were kept, and the conditions they reached;
 - each thing done that a capstone or the prerequisite of a Study can name, with the test that showed it (campaign design 1.3);
 - the open rows of tests, Calls and Inquiries, and the list of names that events use;
 - the causes of what may still fail, as below.
@@ -140,6 +140,8 @@ While the player watches or flies a flight, the game keeps a copy of the World i
 
 **When a result is accepted.** The World accepts it by itself one minute of campaign time after the flight is seen to have ended (first figure), unless a loss has been observed. A command can do it earlier: the player's, or the driver's, which sends one for each open result without an observed loss at the moment the player asks for more than 1x. For a flight that ends while the clock already runs faster, the driver sends nothing. So the moment never depends on the speed of a computer. The end of the flight and the loss are what was *observed*. Otherwise the moment at which the choice appears, or closes, would tell of a leak that nobody saw.
 
+**A flight goes on, and what it has taught is taken in part by part.** A minute of campaign time after one text has ended and the next has begun, or at a Commit Gate of the next text before that, the World takes in what the first one showed, unless a loss has been observed: its verdict and its point (05, section 11), what the agency believes, and what has been done for the first time ([Record](../design/record/01-the-record.md), 1.2). Nothing is accepted by that. The row of the flight stays open, all its gates are kept as before, and a rewind takes everything back with the World. The flight itself goes on with the belief and the bands that it was launched with, sharpened only by its own readings. Otherwise the readings of the climb would count twice, and a flight job (02, section 12) would have to run again.
+
 **A flight that has fallen silent** counts as ended once its planned end and the time that light needs have passed without a report. Its result is then accepted like any other, as "contact lost", which is not an observed loss. When a later report, an inspection or a recovery shows a failure, that opens an Inquiry of its own.
 
 **The limit matters once dozens of flights are under way for years.** Beyond it the oldest later gates of delegated flights go first, and never a gate of the flight the player is on. The flight's entry on the Manifest shows which gates remain. A gate takes up to about 10 MB (section 6), so 24 take 250 MB and fifty starting gates 520 MB, on this computer only. The cloud copy and the backups hold the newest three, so on a second computer older gates are missing, and the entry says so.
@@ -167,10 +169,11 @@ Our estimates, for 5,000 flights, 50 sites and 300 vehicles of 250 components. A
 | Delegated flights in progress | 4 × 0.7 MB | 3 |
 | Certified tables; ground patches (section 9) | 100 × 20 kB; 100 × 10 kB | 3 |
 | Long Shot science | 6 channels, one 4-byte value a day | 1 |
-| SQLite overhead | 6%, measured here | 5.5 |
-| **Total** | | **98** |
+| Points of certifications, facts, history of the Atlas, Chronicle | Cap (REC-55) | 1 |
+| SQLite overhead | 6%, measured here | 5.6 |
+| **Total** | | **99** |
 
-That is at the target, with no room to spare: the file passes 100 MB if the parts of a vehicle that change need about 2 kB more. A file closed in the middle of a flight also holds that flight's band (section 3), which takes it to about 107 MB until the flight ends. The first remedy is to leave gates out of the cloud copy, which saves about 30 MB.
+That is at the target, with no room to spare: the file passes 100 MB if the parts of a vehicle that change need about 0.5 kB more. A file closed in the middle of a flight also holds that flight's band (section 3), which takes it to about 107 MB until the flight ends. The first remedy is to leave gates out of the cloud copy, which saves about 30 MB.
 
 The open file is larger. Two more autosaves and results for coming flights bring it to about 125 MB. Full recordings of 400 notable flights add about 220 MB, and all gates, with fifty flights under way, about 810 MB, so it can pass 1 GB. A named save is about the size of the closed file, plus up to 10 MB for each gate it must always keep. A bookmark leaves out gates and recordings and is about 55 MB. Commands need little room, because they are kept only back to the older autosave.
 

@@ -100,7 +100,7 @@ It has agreed to these too, and they are on their way into document 15.
 
 **The technical design** has taken in the three stores, the causes that stay in the World, the tables `test`, `call` and `inquiry`, the list of names and the moment at which a result counts as kept.
 
-**The Crew document:** what 5.3 and 5.7 leave to it.
+**The Crew document** has answered what 5.3 and 5.7 left to it, in its sections 5.7 to 5.10.
 
 **The campaign:** the history of 6.7, whose dates and quality level are ours until it has its own.
 

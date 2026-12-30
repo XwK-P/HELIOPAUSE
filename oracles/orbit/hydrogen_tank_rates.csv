@@ -1,0 +1,9 @@
+# How fast that pressure rises once the rise is steady, printed in [9] (83% full) and [10]. uniform: what it would be if all liquid, vapor and wall had one temperature.
+heat_W_m2,liquid_percent,from_kPa,to_kPa,measured_kPa_h,uniform_kPa_h
+0.35,83,121,128,0.223,0.198
+2,29,159,172,3.82,2.73
+2,49,145,159,2.72,1.86
+2,83,159,172,3.47,1.46
+3.5,29,186,200,8.21,4.83
+3.5,49,186,200,6.07,3.71
+3.5,83,186,200,8.14,2.63

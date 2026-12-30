@@ -104,7 +104,7 @@ REC-01 stays as it is. It counts the names of the first half, as the Stand freez
 
 **The simulation** fills three things into its list of cases for the page against the real world: the real flight a row belongs to, whether it is compared with a measurement or with an exact solution, and a figure for each tolerance (11.3).
 
-**Crew.** The words after a death (10.7), "recovered alive", and who counts as living at a place.
+**Crew.** The words after a death (10.7) are there. "Recovered alive" stays as CAM 2.6 has it. Who counts as living at a place comes with the first Site away from the Earth.
 
 **The campaign.** That a crossing counts as detected, for the Long Shot and for the last capstone, once it has been read for 34 days or the density has changed (10.4), so that the Chronicle doesn't answer the Call at a false edge. The Scenario that starts from the game's own bookmark carries its facts and its Chronicle (10.8).
 

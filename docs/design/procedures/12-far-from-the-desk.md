@@ -74,7 +74,7 @@ A running text can't be edited. What can be done is to send another version in i
 - **Any other line** acts when the run comes to it. So a changed or a new one before the place does nothing.
 - **If the text has ended** by the time its new orders arrive, they do nothing. Whatever runs then goes on, and the next report says so.
 - So a new aim point for a probe under way doesn't order its departure a second time, and no correction is left out.
-- **A new version is a changed text** (11.8). A vehicle that had been handed over is the player's own from the "Send" on, and flies on like a first that is left to run. If the new version ends well, this flight certifies it only if every line that had run before goes on in it. Otherwise it stays uncertified until somebody flies it from the start.
+- **A new version is a changed text** (11.8). A vehicle that had been handed over is the player's own from the change of places on, and flies on like a first that is left to run. If the orders arrive before the go, the program's go falls away, because it was for the old text, and the go gate waits for the player. A go by "Let it run" (11.10) stands. If the new version has no gate left for a go that is still to come, the vehicle keeps the old one. If the new version ends well, this flight certifies it only if every line that had run before goes on in it. Otherwise it stays uncertified until somebody flies it from the start.
 - **Standing orders go by the same rule.** There the place is the `repeat` at the end, so every `when` stands before it, and whichever is changed is armed anew. The supplied ones look at how things stand and not at how often something has happened, so that does no harm.
 
 ## 12.6 Standing orders, and the Long Shot's
@@ -203,7 +203,7 @@ Each has a name for the Watch Bill. "Stops" means that the clock goes back to 1x
 | `caution` | One lights | at most 100x until it is acknowledged | stops | stops | yes |
 | `alert` | A flight's own text says `alert flight` | stops | stops | stops | yes |
 | `gave_up` | A run was stopped and has no ending | stops | stops | stops | yes |
-| `no_go` | A gate says no go, or its time ran out | stops | stops | stops | yes |
+| `no_go` | A gate says no go, or its time ran out, or a count was ended by its own text before the engine was ordered to start | stops | stops | stops | yes |
 | `trace` | A trace has left its band | marks it, no more | stops | stops | yes |
 | `attitude` | It turns against its order | stops | stops | stops | yes |
 | `reserve` | Something used up falls below what the plan holds back | stops | stops | stops | yes |
@@ -217,7 +217,7 @@ Each has a name for the Watch Bill. "Stops" means that the clock goes back to 1x
 | `contact` | The link has opened, and an order that waited for it has left (12.2) | stops | stops | stops | yes |
 | `silence` | The ground has heard nothing for three times the longest gap that the plan has, and at least a day (first figures) | stops | stops | stops | yes |
 | `out_of_reach` | In 5 years no station of the agency will hear it any more | stops | stops | stops | yes |
-| `to_sign`, `held`, `first_ready` | A waiver, a held entry, a first for which only the player's Commit is missing: a vehicle is ready on its pad, or a firing has its unit and a free stand | – | stops | stops | yes |
+| `to_sign`, `held`, `first_ready` | A waiver, a held entry, or one for which only the player's Commit is missing: a vehicle is ready on its pad, or a firing has its unit and a free stand | – | stops | stops | yes |
 | `job_done` | The place is free, a unit is finished that no open entry has, an inspection has found something (4.7) | – | only Run Ahead | only Run Ahead | yes |
 
 - **The first three are the simulation's** (foundations, 4.2, rule 6), and are locked for every vehicle with a crew, attended or not.

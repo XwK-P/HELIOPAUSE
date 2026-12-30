@@ -175,7 +175,7 @@ A **flight job** computes one powered or atmospheric phase of any flight running
 
 | Topic | Rule |
 |---|---|
-| Record | Launch time, vehicle with its design truth and hidden flaws, the settings of hardware surprises and navigation errors, site, payload, Procedure version, seed, static data hash, and the objects its plan will meet |
+| Record | Launch time, vehicle with its design truth and hidden flaws, the settings of hardware surprises and navigation errors, site, payload, Procedure version, the belief and the bands it was launched with, seed, static data hash, and the objects its plan will meet |
 | Unplanned meetings | If a finished timeline passes within joining distance of another object, that is added and the job reruns |
 | Running early | The timeline depends only on the record. If that has changed at launch, the job reruns while the clock waits |
 | Playback | The World and its hash hold the record and what has happened by the clock. Events, wear, debris and used stores enter the tables only then |
@@ -187,6 +187,8 @@ A **flight job** computes one powered or atmospheric phase of any flight running
 | Trouble ahead | The job knows how the flight ends, and that must never show. The job stops the clock only for what the vehicle's own instruments show (foundations, section 4.4): a caution, a newly detected failure, a gate that ends in its `else`, or a reading outside the band that holds the whole trace on 99% of healthy flights. The clock stops at that moment and never earlier. `alert flight`, the Watch Bill and the three fixed stops on a crewed vehicle stop it as on any other flight ([05](05-procedures-and-mods.md), section 7). With no crew aboard, the moment is when the signal reaches the Console that commands the vehicle. A failure that gives no warning stops the clock when it happens, and a fault nobody has detected yet doesn't stop it. The test is the same for every flight, so about one healthy flight in a hundred stops the clock for nothing. Until the stop, a flight nobody has opened shows its plan (section 11), and an opened one shows what the instruments read up to the clock and nothing from beyond it |
 
 **The Simulator** uses a World built from belief, by code that can't reach the truth tables. Design truth and hidden flaws are drawn from the agency's uncertainty with a new seed, so rehearsals vary (simulation document 15). A rehearsal can also start from a kept moment of a flight, for the player's replay from the Last Good Moment ([01](01-architecture.md), section 4). The campaign clock waits while the player is in the Simulator (game design 5.8).
+
+**The schedule** ([design of Sites](../design/sites/01-the-schedule.md)). The World keeps the entries, the line at each Site and the booked jobs. It begins a job or a count by itself, at the first grid time at which the rules allow it. That is no command from outside, so the log doesn't hold it and a replay does it again ([04](04-saves-and-replay.md), section 2). Dates aren't kept. One function works them out by playing the same rules ahead on a copy, without physics, and it never looks at a flight job that has run early, so no date gives away how a flight ends. The World holds an entry whose window can't be met by the same function, so a change to it can alter results ([07](07-testing-and-build.md), section 3).
 
 ## 13. Views and predicted paths
 

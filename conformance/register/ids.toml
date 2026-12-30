@@ -64,7 +64,7 @@ AER-V25 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit =
 AER-V3 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "30%", words = "cecc6167" }
 AER-V30 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "20% laminar, 30% turbulent", words = "c0f4e951" }
 AER-V31 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "50% in time", words = "04d6436e" }
-AER-V32 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "30%", words = "3730f6b6" }
+AER-V32 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "30%", words = "7045e0e5" }
 AER-V33 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "10%, 20%, 25%", words = "ceae8bc2" }
 AER-V34 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "3% in speed", words = "2749106a" }
 AER-V35 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "10 s", words = "ce35566c" }
@@ -529,7 +529,7 @@ ORB-V25 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1%", words 
 ORB-V26 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "10 m", words = "e835d2fd" }
 ORB-V27 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "0.1 m", words = "20f4a607" }
 ORB-V28 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1 m", words = "144775e2" }
-ORB-V29 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "30%, the default for upper-atmosphere density", words = "a9d4d809" }
+ORB-V29 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "30%, the default for upper-atmosphere density", words = "29c08ec7" }
 ORB-V2a = { in = "docs/simulation/01-orbital-mechanics.md", limit = "10⁻⁹", words = "32088903" }
 ORB-V2b = { in = "docs/simulation/01-orbital-mechanics.md", limit = "10⁻⁹", words = "32088903" }
 ORB-V3 = { in = "docs/simulation/01-orbital-mechanics.md", limit = "1 ms", words = "54f720ac" }
@@ -612,7 +612,7 @@ PAC-43 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "20cf
 PAC-44 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "2c5aa1d8" }
 PAC-45 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "26eea789" }
 PAC-46 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "3c15a089" }
-PAC-47 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "f4b2c39d" }
+PAC-47 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "bff2232e" }
 PAC-48 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "7650cb16" }
 PAC-49 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "396ab90e" }
 PAC-50 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "80e148d7" }
@@ -636,19 +636,44 @@ PLT-08 = { in = "docs/tech/08-platforms-and-performance.md", words = "2c042a10" 
 PLT-09 = { in = "docs/tech/08-platforms-and-performance.md", words = "581d571b" }
 PLT-10 = { in = "docs/tech/08-platforms-and-performance.md", words = "2e3c0425" }
 PLT-11 = { in = "docs/tech/08-platforms-and-performance.md", words = "31530c09" }
+PPL-01 = { in = "docs/design/crew/07-building-it.md", words = "769660ca" }
+PPL-02 = { in = "docs/design/crew/07-building-it.md", words = "a016192f" }
+PPL-03 = { in = "docs/design/crew/07-building-it.md", words = "e9cc16d2" }
+PPL-04 = { in = "docs/design/crew/07-building-it.md", words = "ad765a6f" }
+PPL-05 = { in = "docs/design/crew/07-building-it.md", words = "8511959a" }
+PPL-06 = { in = "docs/design/crew/07-building-it.md", words = "6a8310b2" }
+PPL-07 = { in = "docs/design/crew/07-building-it.md", words = "fd1900e5" }
+PPL-08 = { in = "docs/design/crew/07-building-it.md", words = "a8572057" }
+PPL-09 = { in = "docs/design/crew/07-building-it.md", words = "7e38e34d" }
+PPL-10 = { in = "docs/design/crew/07-building-it.md", words = "0f4f70b2" }
+PPL-11 = { in = "docs/design/crew/07-building-it.md", words = "d1574c4c" }
+PPL-12 = { in = "docs/design/crew/07-building-it.md", words = "85ff7f83" }
+PPL-13 = { in = "docs/design/crew/07-building-it.md", words = "68438d70" }
+PPL-14 = { in = "docs/design/crew/07-building-it.md", words = "28b6ccff" }
+PPL-15 = { in = "docs/design/crew/07-building-it.md", words = "8e1dd446" }
+PPL-16 = { in = "docs/design/crew/07-building-it.md", words = "07c23718" }
+PPL-17 = { in = "docs/design/crew/07-building-it.md", words = "fcfe3079" }
+PPL-18 = { in = "docs/design/crew/07-building-it.md", words = "563c7e2a" }
+PPL-19 = { in = "docs/design/crew/07-building-it.md", words = "bb456c52" }
+PPL-20 = { in = "docs/design/crew/07-building-it.md", words = "dc059f9e" }
+PPL-21 = { in = "docs/design/crew/07-building-it.md", words = "160c87b2" }
+PPL-22 = { in = "docs/design/crew/07-building-it.md", words = "13a92c1a" }
+PPL-23 = { in = "docs/design/crew/07-building-it.md", words = "a027088d" }
+PPL-24 = { in = "docs/design/crew/07-building-it.md", words = "3f35cf23" }
+PPL-25 = { in = "docs/design/crew/07-building-it.md", words = "80ecbf55" }
 PRC-01 = { in = "docs/tech/05-procedures-and-mods.md", words = "6a48e817" }
 PRC-02 = { in = "docs/tech/05-procedures-and-mods.md", words = "292d8eda" }
 PRC-03 = { in = "docs/tech/05-procedures-and-mods.md", words = "7b580aa5" }
 PRC-04 = { in = "docs/tech/05-procedures-and-mods.md", words = "e06282a1" }
 PRC-05 = { in = "docs/tech/05-procedures-and-mods.md", words = "5d3c3492" }
-PRC-06 = { in = "docs/tech/05-procedures-and-mods.md", words = "d8d37911" }
-PRC-07 = { in = "docs/tech/05-procedures-and-mods.md", words = "2b4625d2" }
+PRC-06 = { in = "docs/tech/05-procedures-and-mods.md", words = "44f6a7e6" }
+PRC-07 = { in = "docs/tech/05-procedures-and-mods.md", words = "cbd40c8f" }
 PRC-08 = { in = "docs/tech/05-procedures-and-mods.md", words = "1b930a1c" }
 PRC-09 = { in = "docs/tech/05-procedures-and-mods.md", words = "72d1f1b1" }
-PRC-10 = { in = "docs/tech/05-procedures-and-mods.md", words = "3aa641a8" }
+PRC-10 = { in = "docs/tech/05-procedures-and-mods.md", words = "ade83624" }
 PRC-11 = { in = "docs/tech/05-procedures-and-mods.md", words = "d9a7cdb9" }
 PRC-12 = { in = "docs/tech/05-procedures-and-mods.md", words = "86d954a1" }
-PRC-13 = { in = "docs/tech/05-procedures-and-mods.md", words = "411bf53c" }
+PRC-13 = { in = "docs/tech/05-procedures-and-mods.md", words = "a59b3d13" }
 PRC-14 = { in = "docs/tech/05-procedures-and-mods.md", words = "6b9e79e9" }
 PRC-15 = { in = "docs/tech/05-procedures-and-mods.md", words = "648b240e" }
 PRC-16 = { in = "docs/tech/05-procedures-and-mods.md", words = "7b1382b4" }
@@ -684,9 +709,9 @@ PRP-V12 = { in = "docs/simulation/02-propulsion.md", limit = "0.3%; 0.5%; 10⁻�
 PRP-V13 = { in = "docs/simulation/02-propulsion.md", limit = "5%; 0.5%", words = "247c46cb" }
 PRP-V14 = { in = "docs/simulation/02-propulsion.md", limit = "3%; 5%; 3%; 5%", words = "3921cff9" }
 PRP-V15 = { in = "docs/simulation/02-propulsion.md", limit = "15%", words = "e4975745" }
-PRP-V16 = { in = "docs/simulation/02-propulsion.md", limit = "10% in time and impulse", words = "d6f98c93" }
+PRP-V16 = { in = "docs/simulation/02-propulsion.md", limit = "10%", words = "2d58481c" }
 PRP-V17 = { in = "docs/simulation/02-propulsion.md", limit = "5%", words = "53e47a34" }
-PRP-V18 = { in = "docs/simulation/02-propulsion.md", limit = "20% in pressure rate", words = "b5834ca9" }
+PRP-V18 = { in = "docs/simulation/02-propulsion.md", limit = "20%", words = "9e04fa41" }
 PRP-V19 = { in = "docs/simulation/02-propulsion.md", limit = "2% of load", words = "dceb6c4f" }
 PRP-V2 = { in = "docs/simulation/02-propulsion.md", limit = "0.1%; 0.1%; 0.25%", words = "0c5692eb" }
 PRP-V20 = { in = "docs/simulation/02-propulsion.md", limit = "2%", words = "00c01126" }
@@ -702,7 +727,7 @@ PRP-V3 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%; 3%", words = 
 PRP-V30 = { in = "docs/simulation/02-propulsion.md", limit = "3 dB; 5 dB; 5%", words = "53059bcb" }
 PRP-V31 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%; 10%", words = "27bdbbd3" }
 PRP-V32 = { in = "docs/simulation/02-propulsion.md", limit = "0.2%; 0.01; 0.5%; 5%; 0.3%; 3%; 0.01; 25%", words = "c013bec9" }
-PRP-V33 = { in = "docs/simulation/02-propulsion.md", limit = "1%; 5%; 10%; 0.5%; 2%; 0.5%; 5%; 0.5%; 2%; 5%; 7%; 9%", words = "3f590069" }
+PRP-V33 = { in = "docs/simulation/02-propulsion.md", limit = "1%; 5%; 10%; 0.5%; 2%; 0.5%; 5%; 0.5%; 2%; 5%; 7%; 9%; 0.5%; 10%; 5%; 2%; 7%", words = "87ad3e6f" }
 PRP-V34 = { in = "docs/simulation/02-propulsion.md", limit = "2%; 0.5%; 0.5%; 0.5%; 25%", words = "8053c5cd" }
 PRP-V35 = { in = "docs/simulation/02-propulsion.md", limit = "0.01; 0.1%; 20%; 25% rms; 30%; 0.06; 55%; 80%; 200%; exact; 0.1%; 2%", words = "0fb4f9ce" }
 PRP-V4 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%", words = "84ccb7e5" }
