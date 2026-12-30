@@ -1268,7 +1268,7 @@ A 33-engine booster with two tanks takes about 15,000 operations per 10 ms step,
 
 ## 8. Validation
 
-Of the script's 502 comparisons, 372 are checked and pass, 17 are checked and miss, and 113 are fits, where a setting or a tolerance was chosen with the case in view. The script runs in one to two minutes. Another 3 are targets for the real implementation: a component test (V17) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
+Of the script's 502 comparisons, 372 are checked and pass, 17 are checked and miss, and 113 are fits, where a setting or a tolerance was chosen with the case in view. Two of the fits lie outside their tolerance, and the table calls them misses (PRP-V16 and V18). The script runs in one to two minutes. Another 3 are targets for the real implementation: a component test (V17) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
 
 | Case | What | Tolerance | Result | Source | Status |
 |---|---|---|---|---|---|

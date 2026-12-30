@@ -1,8 +1,8 @@
 """Makes station_height.csv, the slow fall of the International Space Station. Run: python -I make_station.py <folder>
 
 <folder> holds NASA's files as README.md says. Each is NASA's own forecast from the day it was made, so the table uses
-only its first twelve orbits. The rest shows whether an engine fired before the next file: then the Station is higher
-than the file said."""
+only its first twelve orbits. The rest shows whether an engine fired that wasn't planned: then the next file starts
+higher than this one said. Burns that were planned stand in the list at the head of a file, and the forecast has them."""
 import datetime as dt
 import pathlib
 import re
@@ -32,9 +32,9 @@ def read(path):
     every = np.array([height(x[:3], x[3:]) for x in (np.array(w[1:], float) for w in rows)])
     if hours[-1] < 7*24: raise SystemExit(f"{path.name} isn't a whole file")
 
-    def later(time):                                                    # mean height over the twelve orbits that start at this time
+    def later(time):                                                    # mean height over eight orbits from this time. A burn planned for 21 December 2024 comes after them
         after = hours-(time-start).total_seconds()/3600
-        return np.mean(every[(after > -0.01) & (after <= ORBITS)])
+        return np.mean(every[(after > -0.01) & (after <= ORBITS*8/12)])
     h = every[hours <= ORBITS]
     number = lambda key: float(re.search(key+r"\s*=\s*([\d.]+)", text)[1])
     return start, np.mean(h), np.std(h), number("MASS"), number("DRAG_AREA"), number("DRAG_COEFF"), rows[0][1:], later
@@ -59,7 +59,7 @@ def main():
         days = (rows[-1][0]-rows[0][0]).total_seconds()/86400; fall = (rows[0][1]-rows[-1][1])*1000
         print(f"{name}: {len(rows)} files, {days:.1f} days, {fall:.0f} m, {fall/days:.1f} m a day; mass {min(r[3] for r in rows):.0f} to {max(r[3] for r in rows):.0f} kg, "
               f"area {min(r[4] for r in rows):.0f} to {max(r[4] for r in rows):.0f} m², "
-              f"at most {max(b[1]-a[7](b[0]) for a, b in zip(rows, rows[1:]))*1000:.0f} m above the file before")
+              f"at most {max(b[7](b[0])-a[7](b[0]) for a, b in zip(rows, rows[1:]))*1000:.0f} m above the file before")
     pathlib.Path(__file__).with_name("station_height.csv").write_text("\n".join(out)+"\n", encoding="utf-8")
 
 
