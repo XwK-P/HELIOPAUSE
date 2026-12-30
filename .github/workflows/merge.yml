@@ -340,13 +340,19 @@ jobs:
             git apply --cached handed/settled/settled.diff
             others=$(git diff --cached --raw "$COMMIT" | grep -vP '^:100644 100644 \w+ \w+ M\t(baselines/flights\.toml|conformance/register/(?!(.*/)?Cargo\.)[\w/-]+\.toml)$' || true)
             # The head of each file ends where its first piece begins, whatever the lines in it say.
-            changed() { git diff --cached --text --no-ext-diff --no-color --unified=0 "$COMMIT" -- "$1" | tr '\0' '?' | awk '/^diff /{head=1} /^@@ /{head=0} !head' | grep "^[$2]" || true; }
+            changed() { git diff --cached --text --no-ext-diff --no-color --unified="${3:-0}" "$COMMIT" -- "$1" | tr '\0' '?' | awk '/^diff /{head=1} /^@@ /{head=0} !head' | grep "^[$2]" || true; }
             lines=$(changed conformance/register -+)
-            # A new line is an old one with another state, none goes back, and only an error goes for good.
+            # A new line is an old one with another state, none goes back, and only the error of a row that passes goes for good.
             state='(state *= *)"([a-z]+)"( *(#.*)?)'
             others+=$(grep -vE "^([-+]$state\$|-error *=)" <<< "$lines" || true)
             said() { sed -nE "s/^$1$state\$/$2/p" <<< "$lines"; }
             others+=$(paste <(said - '\2') <(said '\+' '\2') | grep -vxP '(target|miss)\tpassing|target\tmiss' || true)
+            others+=$(changed conformance/register '+ -' 99999 | awk '
+              function row() { if (gone && !passes) print "error"; gone = passes = 0 }
+              /^.\[\[check\]\]/ { row() }
+              /^-error *=/ { gone = 1 }
+              /^\+state *= *"passing"/ { passes = 1 }
+              END { row() }')
             [[ -z $others && $(said - '\1\3') == "$(said '\+' '\1\3')" ]] || say error "The new states of checks change something else too"
             # Of a flight its name and its fingerprints, and one line that says who flew them.
             print='(all|content|hash) = "[0-9a-f]{16}"'

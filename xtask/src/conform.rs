@@ -159,7 +159,7 @@ fn judged(rows: &[&Placed], measured: &Measured, aloud: bool) -> (Vec<Found>, us
         } else if word != NOT_YET || aloud || !is_silent || mute {
             let shown = match word {
                 HOLDS | FIRST => "pass",
-                _ if is_known_miss(placed, &one) => "miss",
+                NOT_YET if is_known_miss(placed, &one) => "miss",
                 _ => word,
             };
             println!("{shown}  {id}, {quantity}: {text}");
@@ -207,7 +207,7 @@ fn told(placed: &Placed, values: &[f64], excuse: Option<&str>) -> (&'static str,
         Verdict::Holds(text) if placed.row.state == State::Miss => (NOT_YET, text),
         Verdict::Holds(text) => (HOLDS, text),
         Verdict::FirstPass(text) => (FIRST, format!("{text}. For the first time")),
-        Verdict::FirstMiss(text) => (FIRST_MISS, format!("{text}. For the first time")),
+        Verdict::FirstMiss(text) => (FIRST_MISS, text),
         Verdict::Broken(text) => (BROKEN, text),
         Verdict::NotYet(_) if values.is_empty() && !runs_here(&placed.row, excuse) => (NOT_HERE, excuse.unwrap_or("measured by a design script").into()),
         Verdict::NotYet(text) => (NOT_YET, text),
