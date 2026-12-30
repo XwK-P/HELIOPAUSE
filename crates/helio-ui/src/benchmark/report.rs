@@ -417,7 +417,8 @@ pub fn summary(reports: &[Report]) -> String {
     };
     let lines = |r: &Report| {
         let [w, h] = r.size;
-        let what = format!("{:<12} {w} x {h}, {} on {}, go-ahead: {}\n", r.quality, r.machine.interface, r.machine.graphics, r.go_ahead());
+        let window = if r.window == [0, 0] { "no window, " } else { "" };
+        let what = format!("{:<12} {w} x {h}, {window}{} on {}, go-ahead: {}\n", r.quality, r.machine.interface, r.machine.graphics, r.go_ahead());
         what + &speed(r) + &r.steady.as_deref().map(speed).unwrap_or_default()
     };
     reports.iter().map(lines).collect()
@@ -487,7 +488,7 @@ mod tests {
     fn sitting() -> Vec<Report> {
         let (test, quality) = (RECOMMENDED, "Recommended".to_owned());
         let machine = Machine { graphics: "NVIDIA GeForce RTX 4060 Laptop GPU".into(), interface: "Vulkan".into(), ..Machine::default() };
-        let free = Report { test, quality, machine, size: test.size, passes: vec![pass("jet", 1.25), pass("steam", 7.5)], ..report(0.020) };
+        let free = Report { test, quality, machine, size: test.size, window: test.size, passes: vec![pass("jet", 1.25), pass("steam", 7.5)], ..report(0.020) };
         let steady = Report { frames: report(0.025).frames, passes: vec![pass("jet", 1.25), pass("steam", 9.0)], pace: Pace::Steady(60.0), ..free.clone() };
         let mut all = vec![];
         for next in [free, Report { quality: "Minimum".into(), ..report(0.010) }, steady] {
@@ -522,6 +523,7 @@ mod tests {
         assert!(lines[0].starts_with("Recommended  2560 x 1440, Vulkan on NVIDIA GeForce RTX 4060 Laptop GPU, go-ahead: no, over twice"), "{text}");
         assert!(lines[1].starts_with("Recommended  Free run    50.0 fps,  20.00 ms") && lines[1].contains("fire and steam 8.75, lens"), "{text}");
         assert!(lines[2].starts_with("Recommended  Steady 60   40.0 fps,  25.00 ms") && lines[2].contains("fire and steam 10.25, lens"), "{text}");
+        assert!(lines[3].contains(", no window, "), "{text}");
         assert!(lines[4].starts_with("Minimum      Free run   100.0 fps") && lines[4].ends_with("this graphics card doesn't time its own work"), "{text}");
         // A picture of a window as wide as an HD screen shows them whole, even with letters half as large again.
         assert!(lines.iter().all(|line| line.len() <= 155), "{text}");
