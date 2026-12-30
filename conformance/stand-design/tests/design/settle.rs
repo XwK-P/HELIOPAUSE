@@ -405,7 +405,12 @@ fn an_article_settles_like_its_parts() {
             joints: draft.joints.clone(),
             ..Draft::default()
         };
-        [names_and_joints, changed, usize::from(settle(&again).ok().as_ref() != Some(&values))]
+        // The supplied blocks have an id, and what a person typed has none.
+        let nameless = |mut values: Values| {
+            values.parts.iter_mut().for_each(|(_, block)| block.id = None);
+            values
+        };
+        [names_and_joints, changed, usize::from(settle(&again).ok().map(nameless) != Some(nameless(values)))]
     });
     let sum = |at: usize| all.iter().map(|odd| odd[at]).sum::<usize>() as f64;
     report("CON-24", "article: drafts that are refused, or that lose a part or a joint", sum(0));

@@ -670,7 +670,7 @@ state    = "target"
 
 [[check]]
 id       = "BEN-02"
-quantity = "engine, Wall metal `copper-chromium`: largest difference from the printed row"
+quantity = "engine, Wall metal copper-chromium: largest difference from the printed row"
 at_most  = 2
 unit     = "%"
 source   = "docs/design/articles/03, section 3.4"
@@ -679,7 +679,7 @@ state    = "target"
 
 [[check]]
 id       = "BEN-02"
-quantity = "engine, Wall metal `steel-304l`: largest difference from the printed row"
+quantity = "engine, Wall metal steel-304l: largest difference from the printed row"
 at_most  = 2
 unit     = "%"
 source   = "docs/design/articles/03, section 3.4"
@@ -796,7 +796,7 @@ state    = "target"
 
 [[check]]
 id       = "BEN-02"
-quantity = "oxygen tank, `steel-304l`: largest difference from the printed row"
+quantity = "oxygen tank, steel-304l: largest difference from the printed row"
 at_most  = 2
 unit     = "%"
 source   = "docs/design/articles/04, section 4.4"
@@ -805,7 +805,7 @@ state    = "target"
 
 [[check]]
 id       = "BEN-02"
-quantity = "oxygen tank, `foam`: largest difference from the printed row"
+quantity = "oxygen tank, foam: largest difference from the printed row"
 at_most  = 2
 unit     = "%"
 source   = "docs/design/articles/04, section 4.4"

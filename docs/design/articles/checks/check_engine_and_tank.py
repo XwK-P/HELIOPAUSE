@@ -439,23 +439,28 @@ def prices():
 
 # ---------------------------------------------------------------- results the player types: BEN 3.6, 3.7, 4.6 and 5.2
 def solve(thrust=None, exit_diameter=None, chamber_length=None, **kw):
-    """Throat, area ratio and characteristic length for held results, round after round from the defaults, each kept inside its range and rounded once at the end."""
-    d = {**FIRST, **kw}; n = 0
-    while n < 20:
-        n += 1; old = d['throat_diameter'], d['area_ratio'], d['characteristic_length']
-        if thrust:
-            for _ in range(6): d['throat_diameter'] *= np.sqrt(thrust/engine(**d).F)
-        if exit_diameter: d['area_ratio'] = (exit_diameter/d['throat_diameter'])**2
-        if chamber_length:
-            q = np.sqrt(d['contraction_ratio']); Lc = np.sqrt(3)*d['throat_diameter']/2*(q-1); d['characteristic_length'] = (chamber_length-Lc)*q*q+Lc*(q*q+q+1)/3
-        for k, lo, hi in (('throat_diameter', .005, 1.5), ('area_ratio', 1.5, 400.), ('characteristic_length', .5, 2.)): d[k] = float(np.clip(d[k], lo, hi))
-        if all(abs(a-b) < .01*s_ for a, b, s_ in zip(old, (d['throat_diameter'], d['area_ratio'], d['characteristic_length']), (1e-4, .01, .01))): break
-    out = {k: float(np.round(d[k]/STEPS[k])*STEPS[k]) for k in ('throat_diameter', 'area_ratio', 'characteristic_length')}; return n, {k: round(v, 5) for k, v in out.items()}, engine(**{**d, **out})
+    """Throat, area ratio and characteristic length for held results. The last two follow from the throat by a formula, so they go along while the throat is sought for the thrust. From the defaults,
+    each kept inside its range and rounded once at the end. Also returns how many engines it had to work out."""
+    d = {**FIRST, **kw}; q = np.sqrt(d['contraction_ratio']); n = 0; ends = dict(throat_diameter=(.005, 1.5), area_ratio=(1.5, 400.), characteristic_length=(.5, 2.))
+    put = lambda k, v: d.update({k: float(np.clip(v, *ends[k]))})
+    def off(ln):
+        """How far the thrust is from the one that is held, for a throat of e to this power, with the other two along."""
+        put('throat_diameter', np.exp(ln)); Dt = d['throat_diameter']
+        if exit_diameter: put('area_ratio', (exit_diameter/Dt)**2)
+        if chamber_length: Lc = np.sqrt(3)*Dt/2*(q-1); put('characteristic_length', (chamber_length-Lc)*q*q+Lc*(q*q+q+1)/3)
+        return np.log(max(engine(**d).F, 1.)/thrust) if thrust else 0.
+    a = np.log(d['throat_diameter']); fa = off(a); b = a-fa/2
+    while thrust and n < 20:
+        n += 1; fb = off(b)
+        if abs(b-a) < 1e-10 or fb == fa: break
+        a, fa, b = b, fb, b-fb*(b-a)/(fb-fa)
+    out = {k: float(np.round(d[k]/STEPS[k])*STEPS[k]) for k in ends}; return n+1, {k: round(v, 5) for k, v in out.items()}, engine(**{**d, **out})
 
 
 def typed():
     for held in (dict(thrust=120e3), dict(exit_diameter=.6), dict(chamber_length=.5), dict(thrust=120e3, exit_diameter=.6, chamber_length=.5), dict(thrust=230e3, exit_diameter=1.1, chamber_length=.7), dict(thrust=230e3, exit_diameter=1.1, chamber_length=.8)):
-        n, v, e = solve(**held); print(f"  {held}: {n} rounds, {v}, {e.F/1e3:.1f} kN, exit {e.De:.3f} m, chamber {e.lch:.3f} m {' '.join(e.why)}")
+        n, v, e = solve(**held); print(f"  {held}: {n} engines worked out, {v}, {e.F/1e3:.1f} kN, exit {e.De:.3f} m, chamber {e.lch:.3f} m {' '.join(e.why)}")
+    for eps in (8., 12., 14.): o = engine(throat_diameter=.30, area_ratio=eps); n, v, e = solve(thrust=o.F, exit_diameter=o.De); print(f"  thrust {o.F/1e3:.1f} kN and exit {o.De:.3f} m of a throat of 300 mm with the area ratio {eps:.0f}, typed: {n} engines worked out, {v}")
     print('  holding 120 kN from 16 to 20 bar, throat in mm: '+', '.join(f"{pc:.0f} bar {1e3*solve(thrust=120e3, chamber_pressure=pc)[1]['throat_diameter']:.1f}" for pc in (16., 18., 20.)))
     good, bad = .24, .08
     while bad-good < -1.5e-4 or good-bad > 1.5e-4: mid = np.round(.5*(good+bad)*1e4)/1e4; good, bad = (mid, bad) if not engine(throat_diameter=mid, orifice_diameter=8e-3).why else (good, mid)

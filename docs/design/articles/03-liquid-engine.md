@@ -198,7 +198,7 @@ The player may type the result in the first column. The Bench solves for the val
 | Exit diameter | `area_ratio` | `area_ratio = "exit_diameter = 0.6 m"` gives 6.25 |
 | Chamber length, injector to throat | `characteristic_length` | `characteristic_length = "chamber_length = 0.5 m"` gives 1.33 m |
 
-When several are held, they depend on each other: the exit and the chamber length on the throat, and the thrust on both. So the calculation goes through them in this order, round after round, until no value moves by more than a hundredth of its step, in at most 20 rounds. Only then is each rounded, once. It starts from the defaults and not from what is on the screen, so the same draft gives the same values however the player got there ([technical design 06, 7.3](../../tech/06-content-and-assets.md#73-the-design-calculation)). A single one of these takes 2 rounds. All three together take 6, and the hardest case we found, 230 kN with an exit of 1.1 m and a chamber of 0.7 m, takes 11. While they are solved, a wall on `auto` counts as its default of 2.5 mm, because the thrust feels the wall by a few newtons. It is sized afterward, and the thrust shown is the one with the sized wall.
+When several are held, they depend on each other: the exit and the chamber length on the throat, and the thrust on both. The first two follow from the throat by a formula. So they go along, unrounded, while the throat is sought for the thrust, until no value moves by more than a hundredth of its step. Only then is each rounded, once. The search starts from the defaults and not from what is on the screen, so the same draft gives the same values however the player got there ([technical design 06, 7.3](../../tech/06-content-and-assets.md#73-the-design-calculation)). To solve one after the other, round after round, isn't enough here. A nozzle that is far too wide for its pressure, such as an area ratio of 12 at 16 bar, loses so much thrust to its exit that such rounds never end. While they are solved, a wall on `auto` counts as its default of 2.5 mm, because the thrust feels the wall by a few newtons. It is sized afterward, and the thrust shown is the one with the sized wall.
 
 ## 3.7 When no engine closes
 
@@ -213,7 +213,7 @@ A design closes when every part of it can be made and the calculation has an ans
 | `inlet-too-high` | `pump_inlet_pressure` above half of `chamber_pressure` (PRP-M8) | Pumps for this chamber can't be built for an inlet above {limit} bar, half the chamber pressure. | chamber pressure 10 bar, then a lowest inlet of 6 bar |
 | `no-wall-holds` | `wall_thickness` is `auto` and no wall up to 10 mm holds | No wall of this metal holds the coolant: a thicker one gets too hot. More film cooling or less pressure would help. | wall `auto`, then a chamber pressure of 25 bar |
 | `out-of-range` | A held result needs a value outside its range | {result} can't be reached: {value} ends at {limit}. | thrust 4,000 kN at 16 bar; or a chamber of 0.8 m with a thrust of 230 kN |
-| `results-do-not-agree` | Held results that still move after 20 rounds | These results can't all hold: {list}. | none known. The reason exists so that the calculation always ends |
+| `results-do-not-agree` | Held results that still move after 20 steps of the search | These results can't all hold: {list}. | none known. The reason exists so that the calculation always ends |
 
 12 holes, 0.5 mm and 10 mm are first figures. With the supplied throat and nickel, `auto` still finds a wall at 23 bar and none at 24: the wall that would hold gets too hot to hold.
 
