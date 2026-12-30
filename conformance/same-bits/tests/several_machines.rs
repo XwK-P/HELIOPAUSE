@@ -247,7 +247,7 @@ fn counts_what_was_compared() {
     report("TST-07", "comparisons that count the flights or the machines wrongly", wrong.count() as f64);
 }
 
-/// They stop nothing, so somebody has to be told.
+/// At night and by hand they stop nothing, so somebody has to be told.
 #[test]
 fn names_what_is_not_as_recorded() {
     let machine = |change: &dyn Fn(&mut Vec<Answer>)| {
@@ -294,6 +294,58 @@ fn names_what_is_not_as_recorded() {
         !is_right
     });
     report("TST-07", "flights that moved from their recorded hash without being named, or were named wrongly", wrong.count() as f64);
+}
+
+/// What the merge job does with a change, and what it writes into a protected file.
+#[test]
+fn judges_a_change_by_what_is_recorded() {
+    let print = |digit: &str| digit.repeat(16);
+    let machine = |change: &dyn Fn(&mut Vec<Answer>)| {
+        let sheet = Sheet::from_text(&flown("linux", |answers| {
+            let first = Answer::new("a flight", "the file", "content", print("1"));
+            let end = Answer::new("a flight", "the end", "hash", format!(r#"{{"hash":"{}"}}"#, print("a")));
+            let another = Answer::new("another", "second 0", "height", "1".into());
+            *answers = [vec![first], std::mem::take(answers), vec![end, another]].concat();
+            change(answers);
+        }));
+        Machine { name: "linux".into(), sheet: sheet.expect("it is a good one") }
+    };
+    let recorded: Table = recorded::text(&[machine(&|_| ())]).expect("it can be recorded").parse().expect("it is a table");
+    let and = |answers: &mut Vec<Answer>, flight: &str| answers.push(Answer::new(flight, "second 9", "height", "1".into()));
+    let alter = |answers: &mut Vec<Answer>| answers[2].is.push('0');
+    let refly = |answers: &mut Vec<Answer>| answers[0].is = print("2");
+    // What was changed, and whether it may go in: without a word, with the label, as a change to this package, and as both.
+    type Change<'a> = &'a dyn Fn(&mut Vec<Answer>);
+    let cases: [(&str, Change, [bool; 4]); 11] = [
+        ("nothing", &|_| (), [true, true, true, true]),
+        ("one answer", &alter, [false, true, false, true]),
+        ("a flight that is gone", &|answers| drop(answers.pop()), [false, true, false, true]),
+        ("a new flight", &|answers| and(answers, "helio-math a_third: once, twice"), [false, false, true, true]),
+        ("what is flown", &refly, [false, false, true, true]),
+        ("a new flight and one answer", &|answers| (alter(answers), and(answers, "a third")).1, [false, false, false, true]),
+        ("a flight whose name is a letter", &|answers| and(answers, "Write to a@b.example"), [false; 4]),
+        ("a flight whose name is long", &|answers| and(answers, &"a".repeat(81)), [false; 4]),
+        (
+            "a flight in two pieces",
+            &|answers| (and(answers, "a third"), and(answers, "a fourth"), answers.push(Answer::new("a third", "second 10", "height", "1".into()))).2,
+            [false; 4],
+        ),
+        ("a content that is no fingerprint", &|answers| answers[0].is = "any other text".into(), [false; 4]),
+        ("a hash that is none", &|answers| answers[9].is = "any other text".into(), [false; 4]),
+    ];
+    let wrong = cases.iter().flat_map(|(case, change, may)| {
+        let machines = [machine(change)];
+        let says = [(false, false), (true, false), (false, true), (true, true)].map(|(alters, asks)| recorded::Says { alters, asks });
+        let judged = says.map(|says| recorded::settle(&recorded, &machines, says).expect("there is a sheet"));
+        let told = |text: &str| recorded::told(&text.parse().expect("it is a table"), &machines[0].sheet).swap_remove(0);
+        // What goes in is recorded then, and nothing is written for a change that doesn't.
+        let is_kept = |one: &recorded::Settled| match &one.text {
+            Some(text) => one.may && told(text).starts_with("all ") && *case != "nothing",
+            None => !one.may || *case == "nothing",
+        };
+        judged.iter().zip(may).filter(|(one, may)| one.may != **may || !is_kept(one)).map(|(one, _)| println!("{case}: {:?}", one.lines)).collect::<Vec<_>>()
+    });
+    report("TST-07", "changes that the merge job judges wrongly by the recorded results, or whose new ones it records wrongly", wrong.count() as f64);
 }
 
 /// The notes are shown even if all is well, and GitHub's machines read every line of them.
