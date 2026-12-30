@@ -8,7 +8,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/02, section 14"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says each fails the build, so none may get through, however it is written. Section 14 names the check for each rule, and that one has to refuse it: bare for the standard library, banned for the rest, and lints for code that these two can't see."
 
 [[check]]
@@ -19,7 +19,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/02, section 14"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says what is banned, and that a crate's own tests may use it. Code without any of it must pass bare, banned and lints, so none may be refused."
 
 [[check]]
@@ -30,7 +30,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/03, section 2"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says the build fails on each, so none may get through, also one that comes by way of another crate."
 
 [[check]]
@@ -41,7 +41,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/01, section 3"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says who may depend on whom. A manifest that keeps to it must pass, so none may be refused."
 
 [[check]]
@@ -52,7 +52,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, section 3"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says each changes the version, so none may keep it."
 
 [[check]]
@@ -63,5 +63,5 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, section 3"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The document says what the version is computed from, and that packs/base isn't part of it. So nothing else may change it, nor another folder."

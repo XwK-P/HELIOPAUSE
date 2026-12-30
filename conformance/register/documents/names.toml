@@ -8,7 +8,7 @@ within   = 0
 unit     = ""
 source   = "docs/design/record/03-the-log.md, sections 3.2 to 3.9"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id       = "REC-01"
@@ -18,7 +18,7 @@ within   = 0
 unit     = ""
 source   = "docs/design/record/03-the-log.md, sections 3.2 to 3.9"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 
 [[check]]
 id       = "REC-01"
@@ -28,7 +28,7 @@ within   = 0
 unit     = ""
 source   = "docs/design/record/02-the-call.md, section 2.1"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "Each of the 3 has to agree, so none may be missing."
 
 [[check]]
@@ -39,7 +39,7 @@ within   = 0
 unit     = ""
 source   = "docs/design/record/03-the-log.md, section 3.2"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "Each of the 7 has to agree, so none may be missing."
 
 [[check]]
@@ -50,7 +50,7 @@ within   = 0
 unit     = ""
 source   = "docs/design/record/03-the-log.md, section 3.3"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "Each of the 7 has to agree, so none may be missing. The table prints for each number which events have it."
 
 [[check]]
@@ -61,7 +61,7 @@ within   = 0
 unit     = ""
 source   = "docs/design/record/03-the-log.md, section 3.4"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "Each of the 45 has to agree, so none may be missing."
 
 [[check]]
@@ -72,7 +72,7 @@ within   = 0
 unit     = ""
 source   = "docs/design/record/03-the-log.md, section 3.5"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "Each of the 6 has to agree, so none may be missing."
 
 [[check]]
@@ -83,7 +83,7 @@ within   = 0
 unit     = ""
 source   = "docs/design/record/03-the-log.md, section 3.8"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "Each of the 85 has to agree, so none may be missing."
 
 [[check]]
@@ -94,7 +94,7 @@ within   = 0
 unit     = ""
 source   = "docs/design/record/03-the-log.md, section 3.9"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "Each of the 81 has to agree, so none may be missing."
 
 [[check]]
@@ -105,5 +105,5 @@ within   = 0
 unit     = ""
 source   = "docs/design/record/06-heritage.md, section 6.6"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "Each of the 21 has to agree, so none may be missing."
