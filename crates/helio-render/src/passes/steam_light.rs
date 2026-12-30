@@ -106,8 +106,9 @@ impl SteamLight {
         }
     }
 
-    /// Lights the cloud as it is now. Runs once per picture, before anything asks for its light.
-    pub fn run(&mut self, gpu: &Gpu, work: &mut Work, frame: &BindGroup, steam: &mut Steam, lights: &FrameUniform) {
+    /// Lights the cloud as it is now, before anything asks for its light: how it hides the fire after every step, and how
+    /// the light spreads in it when that has to be worked out `anew`.
+    pub fn run(&mut self, gpu: &Gpu, work: &mut Work, frame: &BindGroup, steam: &mut Steam, lights: &FrameUniform, anew: bool) {
         steam.state.clusters = clusters(lights);
         gpu.queue.write_buffer(&steam.fields.uniform, 0, bytemuck::bytes_of(&steam.state));
         let mut pass = work.compute("steam light");
@@ -125,11 +126,12 @@ impl SteamLight {
             run(&self.shade);
             self.shaded = before;
         }
+        if !anew {
+            return;
+        }
         run(&self.shine);
         run(&self.settle);
-        // The faster the pictures, the less is left to do in each. While time stands still, all of it.
-        let passed = if steam.state.passed > 0.0 { (steam.state.passed * 60.0).min(1.0) } else { 1.0 };
-        for _ in 0..(steam.quality.light_sweeps as f32 * passed - 0.01).ceil() as u32 {
+        for _ in 0..steam.quality.light_sweeps {
             run(&self.scatter_red);
             run(&self.scatter_black);
         }

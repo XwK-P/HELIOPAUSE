@@ -195,7 +195,7 @@ fn the_cloud_has_no_light_of_its_own() {
     let mut brightest = |steam: &mut Steam, frame: &FrameUniform| {
         gpu.queue.write_buffer(&buffer, 0, bytemuck::bytes_of(frame));
         let mut encoder = gpu.device.create_command_encoder(&Default::default());
-        light.run(&gpu, &mut Work::new(&mut encoder, None), &group, steam, frame);
+        light.run(&gpu, &mut Work::new(&mut encoder, None), &group, steam, frame, true);
         gpu.queue.submit([encoder.finish()]);
         [&light.glow, &light.direct].map(|image| read_grid(&gpu, image).iter().flat_map(|c| [c[0], c[1], c[2]]).fold(0.0, f32::max))
     };

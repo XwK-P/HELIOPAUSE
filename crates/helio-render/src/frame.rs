@@ -98,6 +98,11 @@ pub struct FrameUniform {
     pub every_ray: u32,
     /// What the light of the reflection is multiplied by: the exposure over the one it was drawn with.
     pub reflected: f32,
+    /// The same for the light inside the steam.
+    pub steam_lit: f32,
+    /// Light of the fire and the lamps over what it was when the light inside the steam was last worked out.
+    pub steam_kindled: f32,
+    pub spare: Vec2,
     /// Color of the glow of the nozzle's hot lip, and its strength in cd/m².
     pub lip_glow: Vec4,
     pub emitters: [EmitterUniform; MAX_EMITTERS],

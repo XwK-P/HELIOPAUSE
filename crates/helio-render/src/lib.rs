@@ -51,9 +51,9 @@ const LEAST_REST: f32 = 1.0 / 60.0;
 /// cloud and its light are too new for the pictures before to fill in for the rest.
 const ALL_RAYS: f32 = 1.0;
 
-/// The reflection on wet ground is drawn anew once it is older than this, s. The film of water is never flat, so nobody
-/// can tell that it follows 60 times a second and not faster. Tuned by judgment.
-const REFLECTION_LASTS: f32 = 1.0 / 70.0;
+/// The reflection on wet ground and the light inside the steam are worked out anew once they are older than this, s: in
+/// every picture at 60 a second, and in every other or third one where pictures come faster. Tuned by judgment.
+const STAYS_FRESH: f32 = 1.0 / 70.0;
 
 /// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
 const LAZY_FLOW: f64 = 0.3;
@@ -149,8 +149,9 @@ pub struct Renderer {
     leftover_before: Option<f32>,
     /// Whether any flame burns, and whether the jet does. And the time since one of these began, s.
     burning: ([bool; 2], f32),
-    /// The time that the reflection on wet ground shows, s, and its exposure.
-    reflection: (f32, f32),
+    /// What the reflection on wet ground was last drawn for, and what the light inside the steam was last worked out for.
+    reflection: Kept,
+    steam_light: Kept,
 }
 
 impl Renderer {
@@ -186,7 +187,8 @@ impl Renderer {
             burned: false,
             leftover_before: None,
             burning: ([false; 2], ALL_RAYS),
-            reflection: (0.0, 0.0),
+            reflection: Kept::default(),
+            steam_light: Kept::default(),
             fresh: true,
             camera: None,
             gpu,
@@ -312,9 +314,9 @@ impl Renderer {
 
     /// Records one picture into `target`.
     pub fn draw(&mut self, encoder: &mut CommandEncoder, camera: &Camera, target: &TextureView) {
-        let mirror = self.aim(camera).then_some(&self.mirror_group);
+        let anew = self.aim(camera);
         self.passes.reduced_flash.on = self.reduced_flash;
-        self.view.draw(encoder, &self.gpu, &mut self.passes, (&self.frame_group, mirror), &self.scene, &self.frame, target);
+        self.view.draw(encoder, &self.gpu, &mut self.passes, [&self.frame_group, &self.mirror_group], &self.scene, (&self.frame, anew), target);
     }
 
     /// The images the last `draw` left behind, for checks.
@@ -328,8 +330,8 @@ impl Renderer {
         self.view.draw_bend(encoder, &self.gpu, &self.passes, &self.frame_group, &self.frame, target);
     }
 
-    /// Points the next picture along `camera`, and tells whether its reflection on wet ground has to be drawn anew.
-    fn aim(&mut self, camera: &Camera) -> bool {
+    /// Points the next picture along `camera`.
+    fn aim(&mut self, camera: &Camera) -> Anew {
         let cut = self.camera.is_none_or(|before| before.cuts_to(camera));
         self.camera = Some(*camera);
         let f = &mut self.frame;
@@ -349,13 +351,7 @@ impl Renderer {
         f.prev_view_proj = f.view_proj_steady;
         f.view_proj_steady = projection(camera.fov, aspect, Vec2::ZERO) * view;
         f.view_proj = projection(camera.fov, aspect, f.jitter) * view;
-        let age = f.time - self.reflection.0;
-        let anew = every_ray || age <= 0.0 || age > REFLECTION_LASTS;
-        if anew {
-            self.reflection = (f.time, f.exposure);
-            f.reflected_from = f.view_proj_steady;
-        }
-        f.reflected = f.exposure / self.reflection.1;
+        let anew = keep(f, [&mut self.reflection, &mut self.steam_light], every_ray);
         f.inv_view_proj = inverse(f.view_proj);
         f.camera = eye;
         f.size = size;
@@ -366,6 +362,44 @@ impl Renderer {
         self.gpu.queue.write_buffer(&self.mirror_buffer, 0, bytemuck::bytes_of(&mirrored(f)));
         anew
     }
+}
+
+/// The moment that something was last worked out for: its time, s, the exposure and `all_light`.
+#[derive(Clone, Copy, Debug, Default)]
+struct Kept {
+    time: f32,
+    exposure: f32,
+    light: f32,
+}
+
+/// What the next picture has to work out anew, and doesn't keep from the ones before.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Anew {
+    reflection: bool,
+    steam_light: bool,
+}
+
+/// Decides that, and tells the shaders how what is kept differs from now. `all` takes nothing from earlier pictures.
+fn keep(f: &mut FrameUniform, [reflection, steam_light]: [&mut Kept; 2], all: bool) -> Anew {
+    let now = Kept { time: f.time, exposure: f.exposure, light: all_light(f) };
+    // While time stands still, the camera may still move.
+    let old = |kept: &Kept, most: f32| all || now.time <= kept.time || now.time - kept.time > most;
+    let mut anew = Anew { reflection: old(reflection, STAYS_FRESH), steam_light: old(steam_light, STAYS_FRESH) };
+    // Where pictures come fast, the two take turns.
+    if anew.reflection && f.dt < STAYS_FRESH && !old(steam_light, 2.0 * STAYS_FRESH) {
+        anew.steam_light = false;
+    }
+    if anew.reflection {
+        *reflection = now;
+        f.reflected_from = f.view_proj_steady;
+    }
+    f.reflected = now.exposure / reflection.exposure;
+    f.steam_kindled = if steam_light.light > 0.0 { (now.light / steam_light.light).clamp(0.1, 10.0) } else { 1.0 };
+    if anew.steam_light {
+        *steam_light = now;
+    }
+    f.steam_lit = now.exposure / steam_light.exposure;
+    anew
 }
 
 /// How hard the jet blows: chamber pressure over rated, or 0 while no gas leaves the nozzle. In a firing the two begin

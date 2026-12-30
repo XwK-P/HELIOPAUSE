@@ -54,19 +54,25 @@ Meters, y up, the origin on the ground under the nozzle. The jet points down, st
 
 ## What it costs
 
-The Mac mini (M6, 12 graphics cores), 1920 × 1080, Minimum settings, the whole game through one firing, 29 December 2026:
+The Mac mini (M6, 12 graphics cores), the whole game through one firing, five runs for each setting, 29 December 2026:
 
-| What | Measured | Allowed |
-|---|---|---|
-| Frames a second, average | 115 | 20 at least, 30 wanted |
-| Slowest 1% of frames | 67 a second | |
-| Longest frame | 16 ms | 50 ms |
-| Memory | 0.88 GB | 10 GB |
-| Fire and steam | 6.91 to 6.98 ms in five runs | 7.0 ms, twice the 3.5 ms row in [03](03-rendering-and-planets.md) |
+| What | Recommended, 2560 × 1440 | Minimum, 1920 × 1080 | Allowed at Minimum |
+|---|---|---|---|
+| Frames a second, average | 91 | 164 | 20 at least, 30 wanted |
+| Slowest 1% of frames | 50 a second | 99 a second | |
+| Longest frame | 24 ms | 13 ms | 50 ms |
+| Memory | 1.28 GB | 0.97 GB | 10 GB |
+| Fire and steam | 7.7 ms | 4.0 ms | 7.0 ms, twice the 3.5 ms row in [03](03-rendering-and-planets.md) |
+| Of that, drawing the steam | 4.5 ms | 2.6 ms | |
+| Moving its air | 1.9 ms | 0.5 ms | |
+| The light in it | 0.3 ms | 0.3 ms | |
+| The jet | 1.0 ms | 0.6 ms | |
 
-The seven cameras of the benchmark average 87 (the stand from 34 m) to 147 frames a second (C, the observation point). Fire and steam have no room left: steam takes 4.0 ms, the fire's light in the air 1.1, the jet 1.0 and the light in the steam 0.9. High settings follow one view ray for every pixel, where Minimum follows one for four. They take shorter steps through the cloud as well, which finds the thinnest wisps. Within 8 m of the camera Minimum does so too, or its cloud would have grainy holes there. The 24-second take was recorded live with them at 40 frames a second on average and 33 at the lowest.
+The seven cameras of the benchmark average 75 (the stand from 34 m) to 109 frames a second (C, the observation point) at Recommended, and 137 to 196 at Minimum. The cloud moves 30 times a second at any rate of pictures, so a picture that carries no part of a step takes less time than one that does. On this Mac the rows overlap: with fire, steam and the reflection left out altogether, a picture is 5.1 ms shorter at Recommended and 2.4 ms at Minimum.
 
-At Recommended settings and 2560 × 1440 the same Mac draws 60 frames a second on average and 34 in the slowest 1%, with 1.29 GB of memory. Fire and steam take 14.2 ms there: steam 7.5, its moving air 3.2, the light in the steam 2.1 and the jet 1.4. X-14 allows 4.0 ms for them on a Windows PC with a card like an RTX 4060, which public tests put at 1.1 to 1.6 times the speed of this Mac.
+X-14 allows 4.0 ms for fire and steam at Recommended on a Windows PC with a card like an RTX 4060, which public tests put at 1.1 to 1.6 times the speed of this Mac. The work to get there goes on.
+
+High follows one view ray for every pixel in every picture. Recommended and Minimum follow one ray in 16 pixels, and four times as many while a fire is new. High takes shorter steps through the cloud as well, which finds the thinnest wisps. Within 8 m of the camera the others do so too, or their cloud would have grainy holes there. At full size their cloud is a little softer than High's. The 24-second take was recorded live at High at 40 frames a second on average and 33 at the lowest, before the cloud's work was spread evenly.
 
 The whole frame, with the time of each pass, comes from the game's own benchmark (`--benchmark`, or `--benchmark-both` for Recommended and then Minimum). `bench/scene/windows/pack.sh` makes a zip that measures both on any Windows PC after a double click, with Vulkan and with Direct3D 12. A computer whose screen is locked, or that is used from afar with nobody connected, shows no window and gives nothing to draw to. There `--no-window` lets the benchmark and a recorded take draw into memory instead. The picture and the work are the same, and only the hand-over to the screen is missing.
 

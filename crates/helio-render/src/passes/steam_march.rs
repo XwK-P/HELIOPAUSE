@@ -7,7 +7,7 @@ use super::shadows::Shadows;
 use super::steam::Steam;
 use super::steam_light::SteamLight;
 use crate::frame::FrameUniform;
-use crate::gpu::{Bind, Gpu, HDR, cover};
+use crate::gpu::{Bind, Gpu, HDR};
 use crate::profile::Work;
 
 /// Everything whose size follows the window.
@@ -36,7 +36,8 @@ pub struct Rays {
     march: BindGroup,
     share: BindGroup,
     air: BindGroup,
-    composite: BindGroup,
+    /// The two parts for `PlumePass`, which lays them over the picture.
+    pub around: BindGroup,
     moved: TextureView,
 }
 
@@ -44,12 +45,10 @@ pub struct SteamMarch {
     march_layout: BindGroupLayout,
     share_layout: BindGroupLayout,
     air_layout: BindGroupLayout,
-    composite_layout: BindGroupLayout,
+    pub around_layout: BindGroupLayout,
     march: ComputePipeline,
     share: ComputePipeline,
     air: ComputePipeline,
-    back: RenderPipeline,
-    front: RenderPipeline,
 }
 
 /// The view rays along each side of a block of which one looks closely at how much of the lit air lies in shadow.
@@ -75,23 +74,15 @@ impl SteamMarch {
         let march_layout = gpu.layout("steam march", ShaderStages::COMPUTE, &march_binds(&effort, &parts, images, shadows, steam, light));
         let share_layout = gpu.layout("steam air share", ShaderStages::COMPUTE, &share_binds(&parts, shadows));
         let air_layout = gpu.layout("steam air", ShaderStages::COMPUTE, &air_binds(&parts));
-        let composite_layout = gpu.layout("steam composite", ShaderStages::FRAGMENT, &composite_binds(&parts, images));
-        let over = BlendState {
-            color: BlendComponent { src_factor: BlendFactor::One, dst_factor: BlendFactor::SrcAlpha, operation: BlendOperation::Add },
-            alpha: BlendComponent { src_factor: BlendFactor::Zero, dst_factor: BlendFactor::One, operation: BlendOperation::Add },
-        };
-        let composite = gpu.shader("steam_composite");
-        let draw = |entry| gpu.fullscreen(&composite, entry, &[frame_layout, &composite_layout], HDR, Some(over));
+        let around_layout = gpu.layout("steam around", ShaderStages::FRAGMENT, &around_binds(&parts));
         SteamMarch {
             march: gpu.compute(&gpu.shader("steam_march"), "march", &[frame_layout, &march_layout, &light.read_layout]),
             share: gpu.compute(&gpu.shader("steam_air_share"), "share_air", &[frame_layout, &share_layout, &light.read_layout]),
             air: gpu.compute(&gpu.shader("steam_air_smooth"), "smooth_air", &[frame_layout, &air_layout, &light.read_layout]),
-            back: draw("composite_back_fs"),
-            front: draw("composite_front_fs"),
             march_layout,
             share_layout,
             air_layout,
-            composite_layout,
+            around_layout,
         }
     }
 
@@ -106,7 +97,7 @@ impl SteamMarch {
                 march: gpu.bind("steam march", &self.march_layout, &march_binds(&effort, &parts, images, shadows, steam, light)),
                 share: gpu.bind("steam air share", &self.share_layout, &share_binds(&parts, shadows)),
                 air: gpu.bind("steam air", &self.air_layout, &air_binds(&parts)),
-                composite: gpu.bind("steam composite", &self.composite_layout, &composite_binds(&parts, images)),
+                around: gpu.bind("steam around", &self.around_layout, &around_binds(&parts)),
                 moved: parts.0[3].clone(),
             }
         };
@@ -123,16 +114,6 @@ impl SteamMarch {
             }
             pass.dispatch_workgroups(images.size[0].div_ceil(block), images.size[1].div_ceil(block), 1);
         }
-    }
-
-    /// Lays what is behind the fire over the solid scene. Draw the fire after this.
-    pub fn composite_back(&self, pass: &mut RenderPass, frame: &BindGroup, images: &Rays) {
-        cover(pass, &self.back, &[frame, &images.composite]);
-    }
-
-    /// Lays what is in front of the fire over everything.
-    pub fn composite_front(&self, pass: &mut RenderPass, frame: &BindGroup, images: &Rays) {
-        cover(pass, &self.front, &[frame, &images.composite]);
     }
 }
 
@@ -181,8 +162,6 @@ fn air_binds(parts: &Parts) -> [Bind<'_>; 6] {
     [read(0), read(1), read(2), read(6), write(4), write(5)]
 }
 
-fn composite_binds<'a>(parts: &'a Parts, images: &'a GbufferImages) -> [Bind<'a>; 4] {
-    let d2 = TextureViewDimension::D2;
-    let read = |i: usize| Bind::Tex(&parts.0[i], d2);
-    [read(4), read(5), read(2), Bind::Depth(&images.depth, d2)]
+fn around_binds(parts: &Parts) -> [Bind<'_>; 3] {
+    [4, 5, 2].map(|i| Bind::Tex(&parts.0[i], TextureViewDimension::D2))
 }

@@ -38,7 +38,7 @@ fn steam_ambient(p: vec3f, n: vec3f) -> vec3f {
         open *= 1.0 - s.a;
         d *= 1.9;
     }
-    return light * PI * max(dot(n, dir), 0.0) / max(frame.exposure, 1e-9);
+    return light * PI * max(dot(n, dir), 0.0) * frame.steam_lit / max(frame.exposure, 1e-9);
 }
 
 // Distance along a ray to the fire's middle: what is nearer goes in front of the flame, the rest behind it.

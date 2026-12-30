@@ -7,6 +7,7 @@ use helio_render_plume::table::{ACROSS, ALONG, JetTable, LEVELS, PIECES, pressur
 use wgpu::*;
 
 use super::gbuffer::GbufferImages;
+use super::steam_march::Rays;
 use crate::frame::{EmitterUniform, FrameUniform};
 use crate::gpu::{Bind, Gpu, HDR, cover, half_float};
 use crate::smoothstep;
@@ -27,8 +28,8 @@ pub struct PlumePass {
 }
 
 impl PlumePass {
-    /// `length` is the free distance between nozzle and deflector.
-    pub fn new(gpu: &Gpu, frame_layout: &BindGroupLayout, rated: &Plume, length: f64) -> PlumePass {
+    /// `length` is the free distance between nozzle and deflector, and `steam` the layout of `Rays::around`.
+    pub fn new(gpu: &Gpu, frame_layout: &BindGroupLayout, steam: &BindGroupLayout, rated: &Plume, length: f64) -> PlumePass {
         let jet = JetTable::new(rated, length);
         let table = upload(gpu, &jet);
         let layout = gpu.layout(
@@ -37,10 +38,10 @@ impl PlumePass {
             &[Bind::Depth(&gpu.target("any depth", [1, 1], crate::gpu::DEPTH), TextureViewDimension::D2), Bind::Tex(&table, TextureViewDimension::D3)],
         );
         let over = BlendState {
-            color: BlendComponent { src_factor: BlendFactor::One, dst_factor: BlendFactor::OneMinusSrcAlpha, operation: BlendOperation::Add },
-            alpha: BlendComponent::OVER,
+            color: BlendComponent { src_factor: BlendFactor::One, dst_factor: BlendFactor::SrcAlpha, operation: BlendOperation::Add },
+            alpha: BlendComponent { src_factor: BlendFactor::Zero, dst_factor: BlendFactor::One, operation: BlendOperation::Add },
         };
-        let pipeline = gpu.fullscreen(&gpu.shader("plume_march"), "plume_fs", &[frame_layout, &layout], HDR, Some(over));
+        let pipeline = gpu.fullscreen(&gpu.shader("plume_march"), "fire_and_steam_fs", &[frame_layout, &layout, steam], HDR, Some(over));
         PlumePass { table, pieces: jet.pieces, layout, pipeline }
     }
 
@@ -48,8 +49,9 @@ impl PlumePass {
         gpu.bind("plume", &self.layout, &[Bind::Depth(&images.depth, TextureViewDimension::D2), Bind::Tex(&self.table, TextureViewDimension::D3)])
     }
 
-    pub fn run(&self, pass: &mut RenderPass, frame: &BindGroup, group: &BindGroup) {
-        cover(pass, &self.pipeline, &[frame, group]);
+    /// Lays the fire over the picture, and the steam behind it and before it.
+    pub fn run(&self, pass: &mut RenderPass, frame: &BindGroup, group: &BindGroup, steam: &Rays) {
+        cover(pass, &self.pipeline, &[frame, group, &steam.around]);
     }
 
     /// Light the whole exhaust sends out from each emitter's place, so that the scene is lit by
