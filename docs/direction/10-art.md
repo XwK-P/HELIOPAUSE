@@ -37,6 +37,7 @@ Exposure is the eye's adaptation, and the technical design provides two kinds (t
 - **Must.** The tenth of a stop of that rule and of its check is counted in the light of the finished screen, after the curve of section 1.1, because that is what an eye sees. It is read from the picture before the picture is rounded to the display's steps, and a difference smaller than one of the 255 steps of an 8-bit display does not count. The curve is steep near black, so a difference that no such screen can show would otherwise count as a large one.
 - **Must.** Glare is the scatter inside an eye: about a tenth of the light from a bright source spreads into a soft veil around it, with no threshold. It conserves energy. A source that looks like a point may carry short streaks, as it does to a real eye (the night firing sheet, section 4.8). That is the whole of bloom.
 - **Should.** In very dim light the eye loses color, as eyes do. Below about 3 cd/m² color fades, and below about 0.01 cd/m² the world is nearly gray, a gray weighted toward blue-green as night vision is (the night firing sheet, section 4.7). This is a property of the eye model that depends only on brightness, and it is what makes moonlight and the outer Solar System look as they do. Instruments are not affected.
+- **Must.** From a seat the eye is the eye of the person whose seat it is. Under a load from head to foot it sees less: the view narrows from its edge when the simulation's blood pressure at the eye falls below 50 mmHg, and it is dark below 20 (simulation CRW-M12). The picture darkens from the edge inward and does nothing else. It gets no blur, no tint and no pulse. Whoever faints that way has seen the dark first (Crew design 5.3). The frame of the interface is not affected.
 - **Must.** A frame shows the average light over the time it stands for. Fast flicker is averaged, never sampled, and fast motion smears by exactly that much.
 - **Must.** White balance is fixed per kind of place and stated here. It never adjusts itself.
 
@@ -53,6 +54,7 @@ Exposure is the eye's adaptation, and the technical design provides two kinds (t
 - **Must.** The camera is always somewhere a witness could be: in a seat, at a Console's window, on the ground of a Site, on the outside of a vehicle, or along the Pull-Back from a switch to the Solar System (GDD 2.5). It does not pass through hardware, and in a cockpit it keeps the technical design's distance from the panels.
 - **Must.** The camera moves only when the thing it stands on moves or the player moves it. It shakes when the simulation says its support accelerates: a seat under thrust, ground under a pressure wave. The reduced motion setting damps the shake on screen and changes nothing else.
 - **Must not** stage a shot. No slow motion, no cut to a better angle, no automatic framing of the interesting thing.
+- **Must.** The game has one kind of cut. In the first frame in which the person whose seat the player has taken can no longer act, the picture is at that flight's Console on the ground, without a fade and without a move of the camera. There is no way to move along, because the eye was that person's (Crew design 5.3, where it is a proposal that waits for the executive producer). Nothing of the cabin from that frame on is shown anywhere: in no replay, in no recording and from no camera. From outside the vehicle is drawn as it is.
 
 ### 1.4 The same world at every distance
 
@@ -232,6 +234,7 @@ The cockpit is a Console inside the vehicle (GDD 2.5). It is where the two regis
 - **Must.** What an instrument shows on its face is the instrument register, legible whatever the cabin's light (principles, section 3).
 - **Must.** The window shows the world, through glass that reflects the cabin faintly when the cabin is brighter than the outside.
 - **Must not** show the player. There is no avatar, no hands, no body, no reflection of a face (GDD 9.1, 9.4).
+- **Must not** show the inside of a cabin from outside (GDD 9.4). The pane of a cabin's window is coated against glare. From outside it is a dark mirror, and when the cabin is lit at night it is a glow without shapes (Crew design 7.3).
 
 ### 6.5 Sites and launch structures
 
@@ -245,6 +248,8 @@ The cockpit is a Console inside the vehicle (GDD 2.5). It is where the two regis
 
 Crew are seen as suited figures with the visor down, aboard a vehicle or at work outside it. Flight controllers are never shown. No face appears anywhere: not behind a visor, not in a service record, not on a patch.
 
+Whether the first release draws any figure is a question that the Crew design has put to the executive producer. It recommends none, with cabins of one seat, because a neighbor's knee and glove could not be hidden and an empty couch where somebody sits would show the world wrong (Crew design 7.3). The rules of this section hold from the first figure on. The mark is given when a person joins in either case, and on that person's page it is drawn flat, as an instrument sign.
+
 A figure is told from another in four ways, and the first three do not depend on color.
 
 1. **Bands.** Every Crew member has a personal mark, given when they join and kept for life: a pattern of one to four bands, each narrow or wide, worn on the upper arms and the lower legs, and one of six plain shapes on the crown of the helmet, so that the mark can be seen from any side. The pattern is what identifies. That gives 180 marks that can be told apart in gray, and color multiplies them. No two people who serve at the same time share a mark in gray. Real spacesuits have used colored stripes for exactly this.
@@ -256,7 +261,7 @@ A figure is told from another in four ways, and the first three do not depend on
 - **Must.** Figures move as people in suits move: slowly, stiffly, with the bounce of the local gravity. Their motion comes from the task the simulation says they are doing. They do not gesture, act or perform (GDD 9.4, 11.3).
 - **Must.** Figures differ in height and build as their records say, within what a suit shows.
 - **Must not** show injury or death. A figure is never shown limp, damaged or drifting. A loss is reported on the loop and in the Record (GDD 7.6, 9.4).
-- **Open.** What the picture does at the moment a Crew member is lost outside a vehicle, since the camera may be looking. The art direction's rule is only that nothing of it is shown. The game design should say what is.
+- **Must.** When somebody outside a vehicle can no longer act, nothing of it is shown (Crew design 5.11). If it is the player's own person, or a camera is looking at them, the view is in that frame at the nearest Console with a person at it, as from a seat (section 1.3), and the outside cameras of that place are not offered until the flight, or the work outside, has ended. From that frame on neither the figure nor its suit is drawn, from any camera. Its mark on the instruments stays where the last reading was and reads "no reading". A companion is still drawn, at work. This is one of the two things that the world leaves out on purpose (principles, section 2).
 
 Affection in this game comes from knowing someone's record and hearing their voice (GDD 9.3). The picture's part is small and exact: the player should be able to say "that one is Okafor" from across a crater.
 
@@ -356,7 +361,6 @@ The art direction adds four things that the game design document does not alread
 | How the simulated heating of a zone and of the gas in front of it becomes light at a window. The surface is a black body at its temperature. The gas needs a stated model | Simulation and art direction |
 | Which measured map of Earth's night lights is cleared for use, and its credit. Two candidates are in the reference sets, and neither is cleared | Technical design 06, section 5 |
 | The color of Earth's night lights, the factor that may dim them and the sizes of a cell in the view between which the map fades. All are first values | Art direction, when Earth from orbit is first reviewed |
-| What is shown at the moment a Crew member is lost outside a vehicle | Game design |
 | The thresholds at which the eye loses color, quoted here from memory of the standard ranges of vision, and the history of colored bands on real suits | Art direction confirms both before the first review |
 | More than 180 suited Crew serving at once, which would need a larger set of marks | Art direction, if a campaign reaches it |
 | The join between shell clouds and volume clouds at rocket speed, which the technical design lists as unsolved. A launch through a cloud deck is a signature view | Technical design |
