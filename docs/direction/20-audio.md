@@ -53,6 +53,7 @@ The paths are the lessons. At the first static firing the light arrives, then th
 
 - **Must.** The Simulator sounds like the real thing, because it is a Console in rehearsal fed by what the agency believes (GDD 5.8).
 - **Must.** Nothing is heard from inside a place that is never shown. There is no control room murmur, no crowd and no applause (GDD 9.4). The loop is the only human presence.
+- **Must.** When the person whose seat the player has taken can no longer act, the sound of the cabin ends in that frame, together with the picture (Crew design 5.3). Nothing fades and nothing rings on. What is heard next is the Console on the ground. Its ear starts fresh: how far the cabin had closed the ear is not carried over (section 4).
 
 ## 2. The world
 
@@ -127,6 +128,7 @@ Silence is the material this game has most of, and it is never filled for comfor
 | The loop in blackout | The link is really lost |
 | The gap before a distant crew answers | Light time, which grows with every boundary crossed |
 | After a loss | Nothing the game could play would be right |
+| The loop for a minute after somebody is said to have died | No step and no event is spoken. Aborts, warnings and whoever else is aboard are heard, and everything else is a caption (Crew design 5.4) |
 
 - **Must.** A silence that carries information has a visible counterpart: a caption line for the lost link, an age on a delayed call, the instruments of an engine that is running unheard.
 
@@ -152,8 +154,9 @@ The real difference between a quiet night and a rocket is more than a hundred de
 
 - **Must.** Voices are openly synthetic and never passed off as human actors. They are made ahead of time as a bank of phrases by a licensed speech tool (technical design 06).
 - **Must.** Every voice passes through the radio: a narrow band from about 300 to 3,400 Hz, with the link's own noise. The band is the costume. It makes a synthetic voice sound like what it is, a voice on a radio.
-- **Must.** The set is small and its voices cannot be confused: they differ in pitch, pace and timbre. Each console position has a voice, and each named Crew member is given one that stays with them for life, so a veteran is known by ear.
-- **Must.** A speaker is identified by call sign or position at the start of a call, in the caption always.
+- **Must.** The set is small and its voices cannot be confused: they differ in pitch, pace and timbre. Each position on the loop has a voice of its own, and a controller who takes a position over sounds like the one before (Procedures design 10.1). Each pilot is given a voice on joining, and it stays with them for life, so a veteran is known by ear. They keep it when they later speak from the ground at the position HOME, which only somebody whose flying has ended can hold (Crew design 1.6 and 3.5).
+- **Must.** AUD-19 leaves room for 28 voices: seven steps of 3 semitones between a mean pitch of 85 and 255 Hz, times four steps of 15% in pace between 110 and 190 words a minute. Six belong to the positions and 22 to pilots (Crew design 1.6). When none is free, a new pilot shares the voice that has been silent longest, by the Crew design's order, which is the one the player hears least. The voice of somebody who died is given to nobody else in that campaign.
+- **Must.** A speaker is identified by call sign or position at the start of a call, in the caption always. No flight hangs on telling two voices apart by ear.
 - **Must not** imitate a real person, a real recording, or the signalling tones of any real program. The loop has its own keying sound: a soft click as a speaker opens and closes the channel.
 - **Must not** suggest a nation by accent (GDD 9.7).
 
@@ -173,7 +176,7 @@ Every callout is templated text before it is voice (GDD 9.6). The loop says five
 - **Must.** A hint is a callout like any other: captioned, late by the light time and lost in the blackout (GDD 8.3). A flight controller's voice speaks it, never a narrator's.
 - **Must.** The loop says only what an instrument shows. It never knows more than the agency knows, and it never warns before the instrument does.
 - **Must.** Phrases are short, in a fixed order and from fixed lists: who is called, who is calling, the message. Numbers are spoken as an operator would speak them, and a unit is said once.
-- **Must.** The tone is the game's: earnest, dry and warm (GDD 9.2). Nobody shouts, cheers or despairs. "Good test." means that the test gave its data and nothing else, so it is said of a loss too, as in the game design's own sample: "The engine is gone. All channels recorded. Good test." It is said of every firing whose engine lit and whose channels were all recorded. It is left out when the engine did not light, when the power was off at any time since the start, and when somebody was hurt or has died (Procedures design 4.9). A loss is reported in the same voice as anything else, and that restraint is where the weight comes from.
+- **Must.** The tone is the game's: earnest, dry and warm (GDD 9.2). Nobody shouts, cheers or despairs. "Good test." means that the test gave its data and nothing else, so it is said of a loss too, as in the game design's own sample: "The engine is gone. All channels recorded. Good test." It is said of every firing whose engine lit and whose channels were all recorded. It is left out when the engine did not light, when the power was off at any time since the start, and when somebody was hurt or has died (Procedures design 4.9). A loss is reported in the same voice as anything else, and that restraint is where the weight comes from. What is said when somebody is hurt or dies is the Crew design's (its 5.1 and 5.4). Whoever can no longer act says nothing, and the ground asks into the silence.
 - **Must.** The loop does not chatter. When calls queue behind one another at the speaker's end, a call that would have to wait more than two seconds to be spoken is dropped from the voice and kept in the caption log. This has nothing to do with light time, which delays a call and never drops it. During a dynamic phase the highest priority call wins. A gate's roll call is one call: its lines are said in turn, and none is dropped for waiting behind the one before.
 - **Must.** A name the player typed is shown in the caption and never spoken (GDD 9.6).
 - **Should.** At a Commit Gate the loop answers in turn, one short "go" or "no go" for each row of the gate: "Oxygen level is go." Where one speaker has the whole loop, as at the Stand, that speaker reads every row (Procedures design 4.9). A roll call has at most six lines. A gate with more rows than that is called by the rows that read no go, five of them at most, and one last line: "All other limits are go.", or how many more are no go. It is the gate's own state read aloud, and it gives the player the rhythm of a real count.
@@ -223,7 +226,7 @@ The Commit is the one verb of the game, so it gets one sound. It is not a reward
 | At the Bench, the Manifest and the Record | From the Commit that starts a test or a burn until ten seconds after its instruments show the last engine stopped, whether the engine is heard or not |
 | On the Pull-Back, once the listener has left the vehicle | From shortly before a Commit Gate opens until it is answered |
 | In coasting flight, with nothing pending | While a warning is unacknowledged |
-| During Run Ahead | During a failure, and after a loss until the player has accepted it in the Record |
+| During Run Ahead | During a failure, and after a loss until the player has chosen on the panel of the result. After somebody has died, also not before the next place that would have music anyway (Crew design 5.4) |
 
 - **Must.** The score reads only what the instruments show: the place, whether an engine runs, whether a gate or a warning is open. It never reads the true state of the world. A fault that no instrument has shown cannot change one note.
 - **Must.** Music enters and leaves by fading over several seconds. It has no stings, no hits and no swells timed to events.
@@ -340,3 +343,4 @@ The audio direction adds five things that the game design document does not alre
 | A clean recording that crackles, and any recording of an alcohol engine | Audio direction |
 | The loudness targets in the night firing sheet, which are starting values to be tuned at the first listening | Executive producer |
 | Figures quoted here from memory and still to be confirmed against a source: the density of the air on Mars, the speed of sound there and how fast that air takes the high bands, and the band of a voice radio | Audio direction, before the first review |
+| Whether 28 voices that pass AUD-19 can be told apart by ear through the radio's band. Only seven of them differ in pitch alone, pace cannot be heard in a call of two words, and the check does not measure timbre. The count is a reckoning, and no voice has been made yet | Audio direction with the technical director, when the speech tool is chosen (technical design 06) |
