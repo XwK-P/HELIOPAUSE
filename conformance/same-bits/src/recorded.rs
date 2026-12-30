@@ -125,6 +125,7 @@ pub fn told(recorded: &Table, sheet: &Sheet) -> Vec<String> {
 /// What stands in the sheet and may not be recorded. Anybody's code wrote the sheet, and the file is protected.
 fn unfit(sheet: &Sheet) -> Vec<String> {
     let mut seen = BTreeSet::new();
+    // not a limit: which names a protected file may hold
     let is_name = |flight: &str| flight.len() <= LONGEST && !flight.is_empty() && flight.chars().all(|c| c.is_ascii_alphanumeric() || SIGNS.contains(c));
     let is_print = |value: &Value| value.as_str().is_some_and(|text| text.len() == 16 && text.chars().all(|c| c.is_ascii_hexdigit()));
     let unfit = of(sheet).into_iter().filter_map(|(flight, record)| {
